@@ -69,7 +69,9 @@ export function htmlToSpans(html: string, base: { bold: boolean; italic: boolean
       ...(s.href ? { links: [{ start: 0, end: text.length, href: s.href }] } : {}),
     });
   };
-  const TAG = /<(\/?)([a-z]+)([^>]*)>/gi;
+  // The attributes start past the name's last letter, so no two parts of the
+  // pattern compete for the same letters.
+  const TAG = /<(\/?)([a-z]+)((?:[^>a-z][^>]*)?)>/gi;
   let last = 0;
   for (let m = TAG.exec(html); m; m = TAG.exec(html)) {
     push(decodeEntities(html.slice(last, m.index)));

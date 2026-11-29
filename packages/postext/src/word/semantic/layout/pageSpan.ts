@@ -169,8 +169,17 @@ function gapParagraph(ctx: WriterContext): string {
  *  that carries the outline level 1 (Word's Heading 1 carries it in the
  *  style). */
 function titleParagraphStyle(xml: string): string | undefined {
-  for (const m of xml.matchAll(/<w:pPr><w:pStyle w:val="([^"]+)"\/>(.*?)<\/w:pPr>/g)) {
-    if (m[2]!.includes('<w:outlineLvl w:val="0"/>') || (m[1] === 'Heading1' && !m[2]!.includes('<w:outlineLvl'))) return m[1];
+  // Scanned by hand: a lazy `(.*?)<\/w:pPr>` runs in quadratic time on a
+  // paragraph property block that never closes.
+  const OPEN = '<w:pPr><w:pStyle w:val="';
+  for (let at = xml.indexOf(OPEN); at >= 0; at = xml.indexOf(OPEN, at + 1)) {
+    const idEnd = xml.indexOf('"/>', at + OPEN.length);
+    const close = xml.indexOf('</w:pPr>', at);
+    if (idEnd < 0 || close < 0) break;
+    const id = xml.slice(at + OPEN.length, idEnd);
+    if (id === '' || id.includes('"') || idEnd > close) continue;
+    const rest = xml.slice(idEnd + 3, close);
+    if (rest.includes('<w:outlineLvl w:val="0"/>') || (id === 'Heading1' && !rest.includes('<w:outlineLvl'))) return id;
   }
   return undefined;
 }
