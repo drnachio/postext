@@ -1,0 +1,42 @@
+---
+title: "La une d’un quotidien grec sur trois colonnes"
+summary: "Une une en grec : titre du journal en Didot, manchette en capitales sans tonos, une lettrine de trois lignes avec attaque en capitales, brèves en pied."
+plain: "La une d’un journal local grec imaginaire : le nom en haut, une grande manchette en capitales, l’article principal sur trois colonnes qui commence par une grande lettre, une carte, des horaires de bateaux et des brèves."
+description: "Une une de quotidien grec composée avec Postext : trois colonnes avec filets, césure 'el', capitales sans accent et une lettrine en GFS Didot."
+question: "Comment composer la une d’un quotidien grec avec une manchette en capitales et une lettrine ?"
+aliases: ["grec", "journal", "quotidien", "une", "manchette", "lettrine", "initiale", "trois colonnes", "filet de colonne", "titre du journal", "tonos", "capitales grecques", "brèves", "Greek", "newspaper", "drop cap"]
+---
+
+## Ce que vous allez composer
+
+La une d’*Ο Φάρος* (« Le Phare »), un quotidien imaginaire d’une ville portuaire imaginaire, au format compact de 246 × 328 mm. Le titre du journal est en GFS Didot entre deux oreilles ; l’article principal court sous une manchette de deux lignes en capitales étroites et un chapô, puis sur trois colonnes de Noto Serif séparées de filets, à partir d’une lettrine de trois lignes. Une carte de la baie, large d’une colonne, occupe la colonne centrale. Un second article avec un tableau des départs de bateaux et une bande de brèves, sur trois colonnes à elle, ferment la page. Tout le texte est original et grec ; l’ours suit la langue de l’édition.
+
+## Préparation
+
+### 1 · Trois colonnes de grec
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `layoutType: 'multiple'` avec `columnCount: 3` installe trois colonnes avec un filet fin entre elles ([mise en page](/fr/docs/configuration-page-layout)). `locale: 'el'` les coupe selon les motifs monotoniques, ce qui compte dans une colonne de 69 mm où un mot grec prend souvent le tiers de la ligne. Des espaces de 0,8 à 1,6 fois la normale et jusqu’à 14 ‰ d’approche ne laissent qu’une ligne de la page au-delà de 1,6.
+
+### 2 · Une manchette en capitales, écrite en minuscules
+
+La manchette s’écrit « Ο φάρος του Αγίου Νικολάου ανάβει ξανά ύστερα από σαράντα χρόνια » et son style fixe `textTransform: 'uppercase'`. Dans un document grec, les capitales perdent le tonos ; la page imprime ΑΝΑΒΕΙ ΞΑΝΑ et ΥΣΤΕΡΑ, comme s’écrivent les manchettes grecques. Le surtitre, les oreilles et le titre des brèves prennent la même transformation.
+
+<Excerpt region="banner" />
+
+La manchette et son chapô sont dans une boîte `banner` avec `span: 'page'` et sans cadre ([boîtes](/fr/docs/configuration-callouts)) : les colonnes en dessous partent à la même hauteur, et le second article reprend le procédé.
+
+### 3 · La lettrine et son attaque
+
+Le style de paragraphe `lede` donne au premier paragraphe de son groupe une lettrine de trois lignes en GFS Didot, et `leadIn` met les quatre mots suivants en capitales : ΜΕ ΜΙΑ ΓΙΟΡΤΗ ΠΟΥ. Ils perdent aussi leurs accents ([lettrines](/fr/docs/configuration-text)). L’article s’ouvre sur Μ ; pour un article qui s’ouvre sur une capitale accentuée (Έ, Ό), regardez la lettrine sur la page, car les livres grecs composent leurs initiales sans accent.
+
+### 4 · Le titre du journal
+
+<Excerpt region="nameplate" />
+
+Le titre du journal, « Ο Φάρος » dans le frontmatter, est composé en capitales Didot espacées : ΦΑΡΟΣ. Les oreilles lisent les attributs du titre, `issue`, `city` et `price`, et le `publishDate` du frontmatter.
+
+## Erreurs fréquentes
+
+- Une boîte qui demande une lettrine est composée sans elle : le premier paragraphe d’un article doit être dans le flux, après la boîte, pas dedans.
+- Les brèves sont une boîte avec `placement="bottom"` : si la page déborde d’une ligne, toute la bande passe à la page suivante. Coupez du texte jusqu’à ce qu’elle tienne.
+- Les oreilles font 52 mm. Une ligne de numéro plus longue passe à la ligne, et sa seconde ligne court sous la première lettre du titre ; mesurez les oreilles à l’espace que laisse le nom.

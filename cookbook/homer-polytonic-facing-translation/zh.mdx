@@ -1,0 +1,37 @@
+---
+title: "多调希腊语荷马与译文对照"
+summary: "左页是《奥德赛》开头，右页是Eftaliotis的现代希腊语译文，用grc模式断词，每五行标一个行号。"
+plain: "荷马《奥德赛》开头几行古希腊语原文，带全部重音和气符，排在左页；右页是现代希腊语诗体译文，每行与所译的原文对齐。"
+description: "用Postext排古典对照本：locale 'grc'，加载多调字母的GFS Didot，外侧页边的行号，两个对页。"
+question: "怎样排多调古希腊语，带断词和行号，并与译文对照？"
+aliases: ["古希腊语", "多调", "grc", "气符", "下标iota", "荷马", "奥德赛", "Eftaliotis", "Hesychius", "双语对照", "对照本", "行号", "六音步", "Ancient Greek", "polytonic", "facing translation"]
+---
+
+## 成品一览
+
+一本14 × 21.5 cm的小型古典文本，用GFS Didot排，这是希腊字体协会的多调字体。开头一页是拜占庭时代的《荷马传》，《苏达辞书》把它归在米利都的Hesychius名下，附荷马在伊奥斯岛的墓志铭。接着是两个对页：左页是《奥德赛》第一卷第1至27行，右页是Argyris Eftaliotis用十五音节诗行写的现代希腊语译文，逐行对应，每五行在外侧页边标号。三份文本都属公有领域，取自希腊语维基文库。书眉和章首把标题排成大写，去掉所有气符和重音。
+
+## 做法
+
+### 1 · 把文本标为grc并加载带重音的字母
+
+代码就是上面的[简短回答](#简短回答)。`locale: 'grc'`选用多调断词模式（[断词](/zh/docs/configuration-language)），把气符、扬抑符、下标iota或分音符当作所在字母的一部分。第1页断成Βατρα-χομυομαχία、ἐπι-δειξάμενος和τυράν-νου。Fontsource按文字系统拆分每款字体，`loadFonts`只加入latin和greek文件。预组合的多调字母U+1F00–1FFF在第三个文件greek-ext里，由`loadGreekExtended`在排版前为每款字体加入。要在`loadFonts`之后调用，否则引擎会认为字体已加载而跳过greek文件。
+
+### 2 · 在外侧页边每五行标号
+
+<Excerpt region="lines" />
+
+`count: 'verse'`只给诗行编号，`restart: 'poem'`让每个`:::verse`块从自己的起点计数。每页诗行是单独的一块。第二个对页的原文和译文都以`{lineStart=11}`开头，所以对页上的行号一致。`position: 'outer'`把行号放在左页的左边、右页的右边（[行号](/zh/docs/configuration-text)）。墓志铭用`{numbered=false}`，不编号。
+
+### 3 · 大写的章首和书眉
+
+<Excerpt region="heads" />
+
+`textTransform: 'uppercase'`把Ὀδύσσεια排成ΟΔΥΣΣΕΙΑ，把Ῥαψῳδία排成ΡΑΨΩΔΙΑ：希腊语大写不带气符、重音和下标iota，引擎排字时去掉它们。`original`样式让原文从左页开始，`translation`让译文在对面的右页开始。`:::pagebreak{parity="even"}`和`{parity="odd"}`对第二个对页做同样的事。标题文字和PDF文字保持原样，所有符号都在。
+
+## 常见问题
+
+- 没有greek-ext文件，每个带重音的元音都会落到很少匹配的系统字体上。捕获会对照已加载的文件检查每个字形（C36），并判这样的页面不合格。
+- GFS Didot只有一个字重，没有斜体：强调会被渲染器硬斜。所以文本说明用正体。
+- 工具包的PDF字体提供器只加载latin和greek，所以本例只显示画布，不提供PDF。
+- 译文的每一行都不能超出行宽。转行的一行会把该页其余部分往下推一行，两页就不再逐行对应；10.2 pt下的103 mm能容纳Eftaliotis最长的一行，59个字母。

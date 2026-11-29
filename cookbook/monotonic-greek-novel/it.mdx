@@ -1,0 +1,36 @@
+---
+title: "Un romanzo greco con sillabazione monotonica"
+summary: "Il primo capitolo di «Η τιμή και το χρήμα» di Theotokis in un libro di 13,5 × 20,5 cm: schemi del greco monotonico, virgolette «» e maiuscole senza accento."
+plain: "Il primo capitolo di un romanzo greco del 1914, composto come un piccolo tascabile. Le parole vanno a capo come insegna la grammatica scolastica greca, e le testatine sono in maiuscolo, che in greco non porta accenti."
+description: "«Η τιμή και το χρήμα» di Theotokis composto con Postext: sillabazione con locale 'el', Literata su 31 righe, numero di capitolo in Didot, maiuscole senza tonos."
+question: "Come compongo un romanzo in greco moderno, con una buona sillabazione e le testatine in maiuscolo?"
+aliases: ["greco", "greco moderno", "monotonico", "sillabazione greca", "tonos", "accento greco", "maiuscole greche", "virgolette basse", "Theotokis", "romanzo", "testatine", "Greek", "monotonic", "Greek hyphenation"]
+---
+
+## Che cosa comporrai
+
+Il primo capitolo di *Η τιμή και το χρήμα* (*L’onore e il denaro*, 1914) di Konstantinos Theotokis, preso dalla Wikisource greca, in un libro di 13,5 × 20,5 cm. Lo precedono un frontespizio e una nota sul testo; il capitolo si apre su pagina dispari sotto il suo numero, Αʹ, in GFS Didot, abbassato di dieci righe. Il testo è Literata 9,7 su 14,2 pt, 31 righe per pagina, giustificato e sillabato con gli schemi del greco monotonico. Le testatine portano l’autore sulle pagine pari e il titolo sulle dispari, in maiuscole spaziate che perdono l’accento, come vogliono le maiuscole greche. La nota e il colophon seguono la lingua dell’edizione; il romanzo resta greco in tutte e tre.
+
+## Preparazione
+
+### 1 · Dichiara la lingua: el
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'el'` prende gli schemi del greco monotonico ([sillabazione](/it/docs/configuration-language)). Tengono interi i digrammi μπ, ντ, γκ, τσ, τζ e i dittonghi e dividono tra due consonanti come una grammatica scolastica greca: la pagina 3 divide εση-κώθηκε e μεσο-φόρι. `leftMin` e `rightMin` a 2 vietano una lettera sola da un lato del taglio, e `hyphenateAcrossColumns: false` impedisce che una pagina finisca su una parola divisa. Le parole greche sono lunghe; spazi da 0,8 a 1,6 volte quello del carattere, e poi fino al 12 ‰ di spaziatura, pareggiano le righe.
+
+### 2 · Testatine in maiuscolo
+
+<Excerpt region="caps" />
+
+In un documento greco, `textTransform: 'uppercase'` scrive ΚΩΝΣΤΑΝΤΙΝΟΣ ΘΕΟΤΟΚΗΣ per Κωνσταντίνος Θεοτόκης: le maiuscole greche non portano tonos, e il motore lo toglie mentre compone le lettere, mentre la dieresi resta (ΑΫΠΝΙΑ). Il Markdown e il testo del PDF conservano le parole accentate, e la ricerca le trova. I numeri di pagina non hanno maiuscolo e minuscolo e restano nel peso 400.
+
+### 3 · Un numero di capitolo in Didot
+
+<Excerpt region="opener" />
+
+Il titolo `# Αʹ {style="chapter"}` è il numero stesso: una maiuscola e la keraia ʹ, come i libri greci numerano i capitoli. Il disegno lo mette a 30 pt in GFS Didot sotto il titolo del libro, con un filetto corto, e `minHeight` abbassa il testo di dieci righe. `breakBefore` con parità `odd` apre il capitolo su dispari; uno stile di titolo fissa da sé il lato del salto.
+
+## Errori frequenti
+
+- Una maiuscola che apre una parola nel testo corrente conserva il tonos, alla sua sinistra (Ό,τι, Ή κάνεις). Solo un `textTransform: 'uppercase'` toglie gli accenti; il Markdown deve portarli sempre.
+- GFS Didot non ha il fleurone ❦ né il corsivo. Un ornamento o un’*enfasi* in quel carattere ricade su un altro font o su un tondo inclinato; questa ricetta usa la Didot solo per il titolo e il numero.
+- Le battute brevi di dialogo in una giustezza di 96 mm lasciano poca scelta alla giustificazione. La cattura conta 3 righe su 97 oltre 1,6 volte lo spazio normale, la peggiore a pagina 4; una giustezza più larga o un corpo minore ne riducono il numero.

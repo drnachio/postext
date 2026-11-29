@@ -1,0 +1,43 @@
+---
+title: "A Greek maths textbook chapter with formulas"
+summary: "Three pages on Pythagoras's theorem for Greek pupils: sections 3.1 to 3.3 in capitals without tonos, Εικόνα and Πίνακας labels, and MathJax formulas."
+plain: "Three pages of a Greek school maths book about the right-angled triangle. The section titles are in capitals, the picture and the table are labelled in Greek, and the formulas use Greek letters."
+description: "A Greek textbook chapter set with Postext: locale 'el' labels, section heads 3.1 in capitals, a theorem box, worked examples, a table of triples and a figure."
+question: "How do I set a maths textbook in Greek, with Greek figure labels, numbered sections and formulas?"
+aliases: ["Greek", "textbook", "σχολικό βιβλίο", "maths", "Μαθηματικά", "Pythagorean theorem", "Πυθαγόρειο θεώρημα", "Εικόνα", "Πίνακας", "figure label", "theorem box", "worked example", "MathJax", "Greek capitals", "tonos"]
+pageNotes: { "1": "A deep teal band across the top with ΚΕΦΑΛΑΙΟ 3 and the title «Το Πυθαγόρειο θεώρημα» in white, an opening paragraph, section 3.1 in teal capitals, the theorem in a pale teal box with α² = β² + γ² displayed, the start of the converse and section 3.2.", "2": "Figure 3.1 at the head of the page: a right triangle ΑΒΓ with gridded squares of 9, 16 and 25 cells on its sides; then two worked examples with an ochre stripe, and section 3.3.", "3": "Table 3.1 of five Pythagorean triples under its caption, a framed history note, the unnumbered exercises with four teal numbers, and the colophon." }
+---
+
+## What you'll build
+
+The opening of chapter 3 of an imaginary second-year secondary maths book, on Pythagoras's theorem. A teal band carries ΚΕΦΑΛΑΙΟ 3 and the title; sections 3.1 to 3.3 follow in spaced capitals; the theorem sits on a teal tint, two worked examples hang from an ochre stripe, and a framed note tells where the theorem comes from. Figure 3.1 draws the squares on the sides of a 3-4-5 triangle; Table 3.1 checks five Pythagorean triples. The text is Source Serif 4 at 10.5 on 15 pt, the heads and labels Fira Sans; formulas are MathJax. The page is Greek in every edition, written for this recipe; only the colophon changes language.
+
+## Method
+
+### 1 · One locale for the text, the labels and the capitals
+
+The code is [the short answer](#the-short-answer) above. `locale: 'el'` hyphenates the text with the monotonic patterns, names the resource types Εικόνα and Πίνακας, and makes `textTransform: 'uppercase'` drop the tonos ([document language](/en/docs/configuration-language)). The maths is TeX between `$` signs, set by MathJax after `await initMathEngine()` ([maths](/en/docs/configuration-lists-math)); `\alpha`, `\beta` and `\gamma` give the Greek letters of the formulas. `math.fontSizeScale` lifts them so their x-height meets Source Serif's.
+
+### 2 · Chapter 3, sections 3.1 in capitals
+
+<Excerpt region="headings" />
+
+`# Το Πυθαγόρειο θεώρημα {startAt=3 kicker="Κεφάλαιο"}` makes the chapter number 3, so its sections count 3.1, 3.2 and its figure and table 3.1. The H2s are written in sentence case, «Τι λέει το θεώρημα», and print ΤΙ ΛΕΕΙ ΤΟ ΘΕΩΡΗΜΑ. `## Ασκήσεις {style="exercises"}` takes a heading style with `numbered: false`, so the exercises have the same head without a number.
+
+### 3 · Εικόνα and Πίνακας from the locale
+
+<Excerpt region="labels" />
+
+`defaultResourceTypes('el')` hands over the built-in Greek types numbered by chapter ([resources](/en/docs/configuration-resources)). Only the table's caption moves, above its table. In the text, `Η :ref{id="tetragona" style="full"}` prints «Η Εικόνα 3.1» and `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: write the article in the Markdown, since εικόνα is feminine and πίνακας masculine.
+
+### 4 · A figure labelled by MathJax
+
+<Excerpt region="figure" />
+
+An SVG drawn as an image cannot use the page's fonts, so its labels are MathJax paths from `renderMath`: `\mathrm{A}`, `\mathrm{B}` and `\Gamma` are the capitals Α, Β, Γ, since Alpha and Beta share their shapes with A and B. The figure takes `placement: { position: 'top' }` and half the measure, so it heads page 2 and the text of page 1 runs on beneath the theorem.
+
+## Pitfalls
+
+- Keep units on the line of their number with a no-break space (U+00A0) in the Markdown: «10 cm» split over two lines reads badly in a textbook.
+- A formula is one unbreakable word. A sentence that ends on `$30^2 + 40^2 = 900 + 1600 = 2500 = 50^2$` stretches the lines before it; here that sum is displayed between `$$`.
+- Write triangle names, ΑΒΓ, as Greek capitals in the text, not between `$`: MathJax would set them in its own italic.

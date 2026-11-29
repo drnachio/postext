@@ -1,0 +1,42 @@
+---
+title: "Die Titelseite einer griechischen Tageszeitung, dreispaltig"
+summary: "Eine Titelseite auf Griechisch: Zeitungskopf in Didot, Schlagzeile in Versalien ohne Tonos, ein Initial über drei Zeilen mit Versalauftakt, Meldungen am Fuß."
+plain: "Die Titelseite einer erdachten griechischen Lokalzeitung: oben der Name, eine große Schlagzeile in Versalien, der Aufmacher in drei Spalten mit großem Anfangsbuchstaben, eine Karte, Fährzeiten und Kurzmeldungen."
+description: "Die Titelseite einer griechischen Zeitung in Postext: drei Spalten mit Linien, Trennung mit 'el', Versalien ohne Akzent und ein Initial in GFS Didot."
+question: "Wie setze ich die Titelseite einer griechischen Zeitung mit Schlagzeile in Versalien und einem Initial?"
+aliases: ["Griechisch", "Zeitung", "Tageszeitung", "Titelseite", "Schlagzeile", "Initial", "Anfangsbuchstabe", "drei Spalten", "Spaltenlinie", "Zeitungskopf", "Tonos", "griechische Versalien", "Kurzmeldungen", "Greek", "newspaper", "drop cap"]
+---
+
+## Was Sie setzen
+
+Die Titelseite von *Ο Φάρος* („Der Leuchtturm“), einer erdachten Tageszeitung einer erdachten Hafenstadt, im Kompaktformat 246 × 328 mm. Der Zeitungskopf steht in GFS Didot zwischen zwei Ohren; der Aufmacher läuft unter einer zweizeiligen Schlagzeile in schmalen Versalien und einem Vorspann, dann in drei Spalten Noto Serif mit Spaltenlinien, von einem Initial über drei Zeilen aus. Eine einspaltige Karte der Bucht steht in der mittleren Spalte. Ein zweiter Artikel mit einem Fahrplan und ein Streifen Kurzmeldungen in eigenen drei Spalten schließen die Seite. Alle Texte sind griechische Originale; das Impressum folgt der Sprache der Ausgabe.
+
+## Zubereitung
+
+### 1 · Drei Spalten Griechisch
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `layoutType: 'multiple'` mit `columnCount: 3` legt drei Spalten mit einer feinen Linie dazwischen an ([Seitenlayout](/de/docs/configuration-page-layout)). `locale: 'el'` trennt sie mit den monotonischen Mustern, was in einer 69-mm-Spalte zählt, in der ein griechisches Wort oft ein Drittel der Zeile füllt. Wortabstände vom 0,8- bis 1,6-Fachen und bis 14 ‰ Laufweite lassen nur eine Zeile der Seite über dem 1,6-Fachen.
+
+### 2 · Eine Schlagzeile in Versalien, klein geschrieben
+
+Die Schlagzeile wird geschrieben als «Ο φάρος του Αγίου Νικολάου ανάβει ξανά ύστερα από σαράντα χρόνια», und ihr Stil setzt `textTransform: 'uppercase'`. In einem griechischen Dokument verlieren die Versalien den Tonos, also druckt die Seite ΑΝΑΒΕΙ ΞΑΝΑ und ΥΣΤΕΡΑ, wie griechische Schlagzeilen geschrieben werden. Dachzeile, Ohren und der Titel der Kurzmeldungen bekommen dieselbe Umwandlung.
+
+<Excerpt region="banner" />
+
+Schlagzeile und Vorspann stehen in einem Kasten `banner` mit `span: 'page'` und ohne Rahmen ([Kästen](/de/docs/configuration-callouts)): Die Spalten darunter beginnen auf einer Höhe, und der zweite Artikel wiederholt das Mittel.
+
+### 3 · Das Initial und sein Auftakt
+
+Der Absatzstil `lede` gibt dem ersten Absatz seiner Gruppe ein Initial über drei Zeilen in GFS Didot, und `leadIn` setzt die nächsten vier Wörter in Versalien: ΜΕ ΜΙΑ ΓΙΟΡΤΗ ΠΟΥ. Auch sie verlieren ihre Akzente ([Initialen](/de/docs/configuration-text)). Der Artikel beginnt mit Μ; bei einem, der mit einem akzentuierten Großbuchstaben beginnt (Έ, Ό), sehen Sie sich das Initial auf der Seite an, denn griechische Bücher setzen ihre Initialen ohne Akzent.
+
+### 4 · Der Zeitungskopf
+
+<Excerpt region="nameplate" />
+
+Der Titel der Zeitung, «Ο Φάρος» im Frontmatter, wird in gesperrten Didot-Versalien gesetzt: ΦΑΡΟΣ. Die Ohren lesen die Attribute der Überschrift, `issue`, `city` und `price`, und das `publishDate` des Frontmatters.
+
+## Häufige Fehler
+
+- Ein Kasten, der ein Initial verlangt, wird ohne gesetzt: Der erste Absatz eines Artikels muss im Fluss stehen, nach dem Kasten, nicht darin.
+- Die Kurzmeldungen sind ein Kasten mit `placement="bottom"`: Läuft die Seite um eine Zeile über, wandert der ganze Streifen auf die nächste Seite. Kürzen Sie, bis er passt.
+- Die Ohren sind 52 mm breit. Eine längere Ausgabezeile bricht um, und ihre zweite Zeile läuft unter den ersten Buchstaben des Kopfes; messen Sie die Ohren am Raum, den der Name lässt.

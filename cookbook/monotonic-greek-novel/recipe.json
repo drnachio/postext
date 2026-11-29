@@ -1,0 +1,124 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 201,
+  "status": "published",
+  "chapter": "type",
+  "order": 430,
+  "level": 2,
+  "genres": [
+    "novel"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "hyphenation-languages",
+      "knuth-plass",
+      "running-heads"
+    ],
+    "also": [
+      "body-typography",
+      "paragraph-indents",
+      "widows-orphans-runts",
+      "opener-design",
+      "heading-styles",
+      "heading-attributes",
+      "design-elements",
+      "page-role-filters",
+      "mirrored-margins",
+      "page-background",
+      "paragraph-styles",
+      "frontmatter",
+      "color-palette",
+      "pdf-export",
+      "pdf-fonts"
+    ]
+  },
+  "answers": [
+    "Q20",
+    "Q30",
+    "Q54"
+  ],
+  "gotchas": [
+    "style-inherits-break"
+  ],
+  "explainsWarnings": [],
+  "related": [
+    "catalan-pocket-novella",
+    "spanish-pocket-novel",
+    "homer-polytonic-facing-translation",
+    "justification-lab"
+  ],
+  "engine": {
+    "postext": "1.99.1",
+    "postextPdf": "1.99.1"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es",
+      "el"
+    ]
+  },
+  "capture": {
+    "hero": [
+      4,
+      5
+    ],
+    "card": "spread",
+    "pages": "all"
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "Η τιμή και το χρήμα (1914), chapter I, complete, from the monotonic transcription of el.wikisource (revision 101144), with one misprint corrected, one opening guillemet restored, elision marks as ’ and each line of dialogue a paragraph",
+          "es": "Η τιμή και το χρήμα (1914), capítulo I, completo, según la transcripción monotónica de el.wikisource (revisión 101144), con una errata corregida, una comilla de apertura repuesta, los apóstrofos de elisión como ’ y cada réplica del diálogo en un párrafo"
+        },
+        "who": "Konstantinos Theotokis",
+        "source": "https://el.wikisource.org/wiki/Η_Τιμή_και_το_Χρήμα/Κεφάλαιο_Α'",
+        "license": "PD"
+      },
+      {
+        "what": {
+          "en": "The note on the text and the colophon",
+          "es": "La nota sobre el texto y el colofón"
+        },
+        "who": "Postext Cookbook",
+        "license": "original"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      {
+        "family": "Literata",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "GFS Didot",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "MIT"
+  },
+  "created": "2026-11-29",
+  "updated": "2026-11-29"
+}

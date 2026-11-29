@@ -1,0 +1,42 @@
+---
+title: "A primeira página de um jornal grego em três colunas"
+summary: "Uma primeira página em grego: cabeçalho em Didot, manchete em versais sem tonos, uma capitular de três linhas com abertura em maiúsculas e notas no pé."
+plain: "A primeira página de um jornal local grego imaginário: o nome no alto, uma grande manchete em maiúsculas, a notícia principal em três colunas que começa com uma letra grande, um mapa, horários de barcos e notas curtas."
+description: "Uma primeira página de jornal grego composta com Postext: três colunas com fio, hifenização 'el', maiúsculas sem acento e uma capitular em GFS Didot."
+question: "Como componho a primeira página de um jornal grego com a manchete em maiúsculas e uma capitular?"
+aliases: ["grego", "jornal", "diário", "primeira página", "manchete", "capitular", "letra capitular", "três colunas", "fio entre colunas", "cabeçalho", "tonos", "maiúsculas gregas", "notas curtas", "Greek", "newspaper", "drop cap"]
+---
+
+## O que você vai compor
+
+A primeira página de *Ο Φάρος* («O Farol»), um diário imaginário de uma cidade portuária imaginária, em formato compacto de 246 × 328 mm. O cabeçalho vai em GFS Didot entre duas orelhas; a notícia principal corre sob uma manchete de duas linhas em versais estreitas e um lide, e depois por três colunas de Noto Serif com fio, a partir de uma capitular de três linhas. Um mapa da baía, de uma coluna, ocupa a coluna do meio. Uma segunda notícia com uma tabela de saídas de barcos e uma faixa de notas curtas, em três colunas próprias, fecham a página. Todo o texto é original em grego; o expediente segue a língua da edição.
+
+## Preparo
+
+### 1 · Três colunas de grego
+
+O código é [a resposta curta](#a-resposta-curta) acima. `layoutType: 'multiple'` com `columnCount: 3` monta três colunas com um fio fino entre elas ([layout da página](/pt/docs/configuration-page-layout)). `locale: 'el'` as hifeniza com os padrões monotônicos, o que conta numa coluna de 69 mm, onde uma palavra grega muitas vezes ocupa um terço da linha. Espaços de 0,8 a 1,6 vez o normal e até 14 ‰ de tracking deixam uma única linha da página acima de 1,6.
+
+### 2 · Uma manchete em versais, escrita em minúsculas
+
+A manchete é escrita «Ο φάρος του Αγίου Νικολάου ανάβει ξανά ύστερα από σαράντα χρόνια» e o seu estilo define `textTransform: 'uppercase'`. Num documento grego as maiúsculas perdem o tonos, e a página imprime ΑΝΑΒΕΙ ΞΑΝΑ e ΥΣΤΕΡΑ, como se escrevem as manchetes gregas. O chapéu, as orelhas e o título das notas levam a mesma transformação.
+
+<Excerpt region="banner" />
+
+A manchete e o lide ficam numa caixa `banner` com `span: 'page'` e sem moldura ([caixas](/pt/docs/configuration-callouts)): as colunas abaixo começam na mesma altura, e a segunda notícia repete o recurso.
+
+### 3 · A capitular e a abertura
+
+O estilo de parágrafo `lede` dá ao primeiro parágrafo do grupo uma capitular de três linhas em GFS Didot, e `leadIn` põe as quatro palavras seguintes em maiúsculas: ΜΕ ΜΙΑ ΓΙΟΡΤΗ ΠΟΥ. Elas também perdem os acentos ([capitulares](/pt/docs/configuration-text)). A notícia abre com Μ; numa que abra com maiúscula acentuada (Έ, Ό), olhe a capitular na página, porque os livros gregos compõem as iniciais sem acento.
+
+### 4 · O cabeçalho
+
+<Excerpt region="nameplate" />
+
+O título do jornal, «Ο Φάρος» no frontmatter, é composto em versais Didot espaçadas: ΦΑΡΟΣ. As orelhas leem os atributos do título, `issue`, `city` e `price`, e o `publishDate` do frontmatter.
+
+## Erros comuns
+
+- Uma caixa que pede capitular é composta sem ela: o primeiro parágrafo de uma notícia deve ficar no fluxo, depois da caixa, não dentro.
+- As notas curtas são uma caixa com `placement="bottom"`: se a página passar uma linha, a faixa inteira vai para a página seguinte. Corte texto até caber.
+- As orelhas têm 52 mm. Uma linha de número mais longa quebra, e a segunda linha corre sob a primeira letra do cabeçalho; meça as orelhas pelo espaço que o nome deixa.

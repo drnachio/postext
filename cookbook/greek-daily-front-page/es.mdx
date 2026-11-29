@@ -1,0 +1,42 @@
+---
+title: "La portada de un diario griego a tres columnas"
+summary: "Una portada en griego: cabecera en Didot, titular en versales sin tonos, una capitular de tres líneas con entrada en mayúsculas y breves al pie."
+plain: "La portada de un periódico local griego imaginario: el nombre del diario arriba, un gran titular en mayúsculas, la noticia principal en tres columnas que empieza con una letra grande, un mapa pequeño, horarios de barcos y breves abajo."
+description: "Una portada de diario griego compuesta con Postext: tres columnas con corondel, partición 'el', mayúsculas sin acento y una capitular en GFS Didot."
+question: "¿Cómo compongo la portada de un diario griego con el titular en mayúsculas y una capitular?"
+aliases: ["griego", "periódico", "diario", "portada", "titular", "capitular", "letra capital", "tres columnas", "corondel", "cabecera", "tonos", "mayúsculas griegas", "breves", "Greek", "newspaper", "drop cap"]
+---
+
+## Lo que vas a componer
+
+La portada de *Ο Φάρος* («El Faro»), un diario imaginario de una ciudad portuaria imaginaria, en formato compacto de 246 × 328 mm. La cabecera va en GFS Didot entre dos orejas; la noticia principal corre bajo un titular de dos líneas en versales estrechas y una entradilla, y después por tres columnas de Noto Serif con corondel, desde una capitular de tres líneas. Un mapa de la bahía, de una columna, ocupa la columna central. Una segunda noticia con una tabla de salidas de barcos y una franja de breves, en tres columnas propias, cierran la página. Todo el texto es original en griego; el pie de imprenta sigue la lengua de la edición.
+
+## Elaboración
+
+### 1 · Tres columnas de griego
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `layoutType: 'multiple'` con `columnCount: 3` monta tres columnas con un filete fino entre ellas ([maquetación de página](/es/docs/configuration-page-layout)). `locale: 'el'` las parte con los patrones monotónicos, algo que cuenta en una columna de 69 mm donde una palabra griega ocupa a menudo un tercio de la línea. Espacios de 0,8 a 1,6 veces el normal y hasta 14 ‰ de tracking dejan una sola línea de la página por encima de 1,6.
+
+### 2 · Un titular en versales, escrito en minúscula
+
+El titular se escribe «Ο φάρος του Αγίου Νικολάου ανάβει ξανά ύστερα από σαράντα χρόνια» y su estilo fija `textTransform: 'uppercase'`. En un documento griego las mayúsculas pierden el tonos, así que la página imprime ΑΝΑΒΕΙ ΞΑΝΑ y ΥΣΤΕΡΑ, como se escriben los titulares griegos. El antetítulo, las orejas y el título de los breves llevan la misma transformación.
+
+<Excerpt region="banner" />
+
+El titular y su entradilla van en una caja `banner` con `span: 'page'` y sin marco ([cajas](/es/docs/configuration-callouts)): las columnas de debajo empiezan a la misma altura, y la segunda noticia repite el recurso.
+
+### 3 · La capitular y su entrada
+
+El estilo de párrafo `lede` da al primer párrafo de su grupo una capitular de tres líneas en GFS Didot, y `leadIn` pone las cuatro palabras siguientes en mayúsculas: ΜΕ ΜΙΑ ΓΙΟΡΤΗ ΠΟΥ. También pierden los acentos ([capitulares](/es/docs/configuration-text)). La noticia abre con Μ; en una que abra con mayúscula acentuada (Έ, Ό), mira la capitular en la página, porque los libros griegos componen sus iniciales sin acento.
+
+### 4 · La cabecera
+
+<Excerpt region="nameplate" />
+
+El título del diario, «Ο Φάρος» en el frontmatter, se compone en versales Didot espaciadas: ΦΑΡΟΣ. Las orejas leen los atributos del encabezado, `issue`, `city` y `price`, y el `publishDate` del frontmatter.
+
+## Errores frecuentes
+
+- Una caja que pide capitular se compone sin ella: el primer párrafo de una noticia debe estar en el flujo, después de la caja, no dentro.
+- Los breves son una caja con `placement="bottom"`: si la página se pasa una línea, toda la franja salta a la página siguiente. Recorta texto hasta que quepa.
+- Las orejas miden 52 mm. Una línea de número más larga se parte, y su segunda línea corre bajo la primera letra de la cabecera; mide las orejas con el hueco que deja el nombre.

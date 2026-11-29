@@ -1,0 +1,36 @@
+---
+title: "Ein griechischer Roman mit monotonischer Silbentrennung"
+summary: "Das erste Kapitel von Theotokis’ «Η τιμή και το χρήμα» als Buch in 13,5 × 20,5 cm: monotonische Trennmuster, Guillemets «» und Versalien ohne Akzent."
+plain: "Das erste Kapitel eines griechischen Romans von 1914 als Taschenbuch. Die Wörter werden getrennt, wie es die griechische Schulgrammatik lehrt; die Kolumnentitel stehen in Versalien, die im Griechischen keine Akzente tragen."
+description: "Theotokis’ «Η τιμή και το χρήμα» mit Postext: Trennung mit locale 'el', Literata auf 31 Zeilen, Kapitelziffer in Didot und Versalien ohne Tonos."
+question: "Wie setze ich einen Roman in Neugriechisch, mit richtiger Silbentrennung und Kolumnentiteln in Versalien?"
+aliases: ["Griechisch", "Neugriechisch", "monotonisch", "griechische Silbentrennung", "Tonos", "griechischer Akzent", "griechische Versalien", "Guillemets", "Theotokis", "Roman", "Kolumnentitel", "Greek", "monotonic", "Greek hyphenation"]
+---
+
+## Was Sie setzen
+
+Das erste Kapitel von Konstantinos Theotokis’ Roman *Η τιμή και το χρήμα* (*Ehre und Geld*, 1914), aus dem griechischen Wikisource, als Buch in 13,5 × 20,5 cm. Davor stehen eine Titelseite und eine Notiz zum Text; das Kapitel beginnt auf einer rechten Seite unter seiner Ziffer Αʹ in GFS Didot, zehn Zeilen abgesenkt. Der Text ist Literata 9,7 auf 14,2 pt, 31 Zeilen je Seite, im Blocksatz und mit den monotonischen Mustern getrennt. Die Kolumnentitel tragen den Autor links und den Titel rechts, in gesperrten Versalien, die ihre Akzente verlieren, wie es griechische Großbuchstaben verlangen. Notiz und Kolophon folgen der Sprache der Ausgabe; der Roman bleibt in allen dreien griechisch.
+
+## Zubereitung
+
+### 1 · Die Sprache angeben: el
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `locale: 'el'` wählt die monotonischen griechischen Muster ([Silbentrennung](/de/docs/configuration-language)). Sie lassen die Digraphe μπ, ντ, γκ, τσ, τζ und die Diphthonge ganz und trennen zwischen zwei Konsonanten wie eine griechische Schulgrammatik: Seite 3 trennt εση-κώθηκε und μεσο-φόρι. `leftMin` und `rightMin` mit 2 verbieten einen einzelnen Buchstaben vor oder nach der Trennung, und `hyphenateAcrossColumns: false` lässt keine Seite mit einem getrennten Wort enden. Griechische Wörter sind lang; Wortabstände vom 0,8- bis 1,6-Fachen des Schriftabstands und danach bis 12 ‰ Laufweite gleichen die Zeilen aus.
+
+### 2 · Kolumnentitel in Versalien
+
+<Excerpt region="caps" />
+
+In einem griechischen Dokument schreibt `textTransform: 'uppercase'` ΚΩΝΣΤΑΝΤΙΝΟΣ ΘΕΟΤΟΚΗΣ für Κωνσταντίνος Θεοτόκης: Griechische Großbuchstaben tragen keinen Tonos, und die Engine entfernt ihn beim Setzen, während das Trema bleibt (ΑΫΠΝΙΑ). Das Markdown und der Text des PDF behalten die akzentuierten Wörter, die Suche findet sie. Die Seitenzahlen haben keine Groß- und Kleinform und behalten das Gewicht 400.
+
+### 3 · Eine Kapitelziffer in Didot
+
+<Excerpt region="opener" />
+
+Die Überschrift `# Αʹ {style="chapter"}` ist die Ziffer selbst: ein Großbuchstabe und die Keraia ʹ, wie griechische Bücher ihre Kapitel zählen. Das Design setzt sie in GFS Didot 30 pt unter den Buchtitel, mit einer kurzen Linie, und `minHeight` senkt den Text um zehn Zeilen ab. `breakBefore` mit der Parität `odd` öffnet das Kapitel rechts; ein Überschriftenstil legt die Seite seines Umbruchs selbst fest.
+
+## Häufige Fehler
+
+- Ein Großbuchstabe am Wortanfang im Fließtext behält seinen Tonos, links davon (Ό,τι, Ή κάνεις). Nur ein `textTransform: 'uppercase'` entfernt die Akzente; das Markdown sollte sie immer tragen.
+- GFS Didot hat weder das Fleuron ❦ noch eine Kursive. Ein Schmuckzeichen oder eine *Betonung* in dieser Schrift fällt auf eine andere Schrift oder eine schräg gestellte Antiqua zurück; dieses Rezept nutzt die Didot nur für Titel und Ziffer.
+- Kurze Dialogzeilen in einer Satzbreite von 96 mm lassen dem Umbruch wenig Spiel. Die Aufnahme zählt 3 von 97 Zeilen über dem 1,6-Fachen des normalen Abstands, die schlimmste auf Seite 4; eine breitere Satzbreite oder ein kleinerer Grad senken die Zahl.
