@@ -1,0 +1,1055 @@
+{/* docs/configuration-programmatic-usage-el.mdx */}
+
+export const metadata = {
+  title: 'Διαμόρφωση: προγραμματική χρήση',
+  sidebarTitle: 'Προγραμματική χρήση',
+  description: 'Κλήση του Postext από κώδικα: το buildDocument και οι προειδοποιήσεις του, οι προεπιλογές, οι γραμματοσειρές, οι κρυφές μνήμες και το Web Worker',
+  lang: 'el',
+  lastUpdated: '2026-11-10',
+  readingTime: '28 min',
+  order: 21,
+  parent: 'configuration',
+  plainSummary: "Αυτή η σελίδα απευθύνεται σε όσους γράφουν κώδικα. Δείχνει πώς φτιάχνεται ένα βιβλίο με μία κλήση συνάρτησης και πώς διαβάζονται οι προειδοποιήσεις που αναφέρει. Δείχνει πώς συμπληρώνονται οι προεπιλεγμένες ρυθμίσεις, πώς φορτώνονται οι γραμματοσειρές πριν αρχίσει η δουλειά και πώς κρατιούνται οι μετρήσεις για αργότερα. Εξηγεί πώς τρέχει η δουλειά στο παρασκήνιο, ώστε η σελίδα να μένει γρήγορη. Το αρχείο PDF, η προβολή στον ιστό, το τρισδιάστατο βιβλίο, το ηλεκτρονικό βιβλίο EPUB και τα αρχεία του βιβλίου έχουν δικές τους σελίδες.",
+};
+
+# Διαμόρφωση: προγραμματική χρήση
+
+
+## Προγραμματική χρήση
+
+> **Συνιστώμενος δρόμος: χρησιμοποιήστε το Web Worker.** Στον browser, οδηγήστε τη σελιδοποίηση μέσω του `createLayoutWorker()` από το `postext/worker` αντί να καλείτε το `buildDocument` στο κύριο νήμα. Ο worker κρατά τη σελίδα αποκρίσιμη κατά τη διάρκεια μιας κατασκευής, διατηρεί τις μετρήσεις του κειμένου στην κρυφή μνήμη από τη μία κατασκευή στην άλλη και ακυρώνει μια κατασκευή σε εξέλιξη όταν αρχίζει μια νεότερη, ώστε ένα πάτημα πλήκτρου να μην περιμένει ποτέ τη σελιδοποίηση παλαιότερου κειμένου. Η συνταγή βρίσκεται στην ενότητα [Σελιδοποίηση σε Web Worker](#σελιδοποίηση-σε-web-worker). Η υπόλοιπη ενότητα (άμεσο `buildDocument`, συναρτήσεις επίλυσης, συναρτήσεις αφαίρεσης προεπιλογών, κρυφές μνήμες) εξακολουθεί να ισχύει: ο worker δέχεται τις ίδιες εισόδους και επιστρέφει τις ίδιες εξόδους. Καλέστε το `buildDocument` στο κύριο νήμα μόνο για εξαγωγές μιας φοράς, απόδοση στον διακομιστή (Node) ή δοκιμές.
+
+### Εγκατάσταση
+
+Οι βιβλιοθήκες βρίσκονται στο npm και στο [JSR](https://jsr.io/@postext), με τον ίδιο κώδικα και τους ίδιους αριθμούς έκδοσης και στα δύο.
+
+<table>
+  <thead>
+    <tr>
+      <th>Βιβλιοθήκη</th>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Η μηχανή</td><td><code>postext</code></td><td><code>@postext/postext</code></td></tr>
+    <tr><td>PDF</td><td><code>postext-pdf</code></td><td><code>@postext/pdf</code></td></tr>
+    <tr><td>EPUB 3</td><td><code>postext-epub</code></td><td><code>@postext/epub</code></td></tr>
+    <tr><td>Το πρόγραμμα προβολής τρισδιάστατου βιβλίου</td><td><code>postext-folio</code> (με <code>three</code>)</td><td><code>@postext/folio</code></td></tr>
+    <tr><td>Παραπομπές</td><td><code>postext-citeproc</code></td><td><code>@postext/citeproc</code></td></tr>
+    <tr><td>SCORM</td><td><code>postext-scorm</code></td><td><code>@postext/scorm</code></td></tr>
+  </tbody>
+</table>
+
+```bash
+# Από το npm
+npm install postext
+
+# Από το JSR
+deno add jsr:@postext/postext   # Deno
+pnpm add jsr:@postext/postext   # pnpm 10.9 or later
+npx jsr add @postext/postext    # npm
+bunx jsr add @postext/postext   # Bun
+```
+
+Από το JSR, τα ονόματα εισαγωγής είναι τα ονόματα του JSR: `import { buildDocument } from '@postext/postext'`, και το `postext/worker` γίνεται `@postext/postext/worker`. Τα παραδείγματα αυτής της τεκμηρίωσης χρησιμοποιούν τα ονόματα του npm. Τα προφίλ ICC (`postext/icc/*`) υπάρχουν μόνο στο npm.
+
+- **Παραπομπές με npm και Bun.** Τα `npx jsr add` και `bunx jsr add` εγκαθιστούν το `@postext/postext` ως ψευδώνυμο του `@jsr/postext__postext`, από το οποίο εξαρτάται και το `@postext/citeproc`, και τα δύο ονόματα καταλήγουν σε δύο αντίγραφα της μηχανής. Το `@postext/citeproc/register` καταχωρίζει τη μηχανή παραπομπών στο αντίγραφο που χρησιμοποιεί το citeproc, οπότε ένα έγγραφο που κατασκευάζεται με το άλλο αντίγραφο αφήνει τις παραπομπές του χωρίς μορφοποίηση. Σε αυτή την περίπτωση εισαγάγετε τη μηχανή ως `@jsr/postext__postext`. Το Deno και το pnpm εγκαθιστούν ένα μόνο αντίγραφο και δεν χρειάζονται τίποτα.
+- **Εκτός browser.** Η μηχανή μετρά το κείμενο σε ένα `OffscreenCanvas`. Το Node, το Bun και το Deno δεν διαθέτουν, οπότε δώστε τους ένα πριν από την πρώτη κατασκευή, για παράδειγμα από το `@napi-rs/canvas`, και καταχωρίστε τις γραμματοσειρές με τις οποίες το βιβλίο στοιχειοθετεί το κείμενο:
+
+```js
+import { createCanvas, DOMMatrix, GlobalFonts, ImageData, Path2D } from '@napi-rs/canvas';
+
+GlobalFonts.registerFromPath('fonts/EBGaramond-Regular.ttf', 'EB Garamond');
+globalThis.OffscreenCanvas = class {
+  constructor(width, height) {
+    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
+  }
+};
+globalThis.Path2D ??= Path2D;
+globalThis.DOMMatrix ??= DOMMatrix;
+globalThis.ImageData ??= ImageData;
+```
+
+Το `postext-folio` μπορεί να εισαχθεί στο Node, αλλά το ίδιο το πρόγραμμα προβολής τρισδιάστατου βιβλίου χρειάζεται browser.
+
+### Κατασκευή εγγράφου
+
+Η συνάρτηση `buildDocument` εκτελεί ολόκληρη τη διαδικασία σελιδοποίησης και επιστρέφει ένα Virtual Document Tree (VDT) με ακριβείς συντεταγμένες για κάθε στοιχείο. Είναι το σημείο εισόδου του χαμηλότερου επιπέδου· ο κώδικας διεπαφής καλό είναι να προτιμά τον [μηχανισμό του Web Worker](#σελιδοποίηση-σε-web-worker), ο οποίος καλεί το `buildDocument` μέσα σε ένα αποκλειστικό νήμα worker με τα ίδια ορίσματα.
+
+```ts
+import { buildDocument } from 'postext';
+
+const content = {
+  markdown: '# Chapter One\n\nThe story begins here...',
+};
+
+const config = {
+  page: { sizePreset: '17x24' },
+  layout: { layoutType: 'double' },
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 9, unit: 'pt' } }, // 9 pt overrides the 8 pt default
+};
+
+// Build the layout — produces a VDT with one entry per page in `vdt.pages`
+const vdt = buildDocument(content, config);
+console.log(`Document has ${vdt.pages.length} pages`);
+```
+
+### Προειδοποιήσεις στο έγγραφο
+
+Το `buildDocument` δεν σταματά σε μια λανθασμένη αναφορά ή σε ένα άγνωστο στιλ: ορίζει μια εναλλακτική λύση και καταγράφει τι έκανε στο `doc.contentWarnings`. Τα πλαίσια που η σελιδοποίηση αναγκάστηκε να τοποθετήσει παρά ταύτα βρίσκονται στο `doc.warnings`, το οποίο κρατά τη μορφή που είχε στο postext 1.4: κάθε καταχώριση εκεί είναι ένα `calloutOverflow` με τα `pageIndex`, `columnIndex` και `overflowPx` του. Κάθε πεδίο απουσιάζει όταν δεν υπάρχει τίποτα να αναφερθεί. Κάθε καταχώριση έχει ένα `kind`. Τα είδη περιεχομένου φέρουν το εύρος της πηγής της κατασκευής – `sourceStart` / `sourceEnd`, θέσεις στο Markdown που δώσατε, μαζί με το frontmatter – και, όταν η κατασκευή κατέληξε σε μια σελίδα, το `pageIndex` της.
+
+<table>
+  <thead>
+    <tr>
+      <th>Είδος</th>
+      <th>Πότε εμφανίζεται</th>
+      <th>Τι κάνει η έξοδος</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>calloutOverflow</code></td>
+      <td>Ένα πλαίσιο <code>:::callout</code> δεν χωρά σε καμία στήλη και καμία τομή δεν μπορεί να το χωρίσει. Το ίδιο ισχύει για ένα πλαίσιο <code>span: 'side'</code> ψηλότερο από μια άδεια πλευρική στήλη (από το postext 1.25).</td>
+      <td>Τοποθετείται παρά ταύτα και ξεχειλίζει από τη στήλη του κατά <code>overflowPx</code> (στα <code>pageIndex</code> / <code>columnIndex</code>). Είναι το μόνο είδος που καταγράφεται στο <code>doc.warnings</code>· τα παρακάτω είδη βρίσκονται στο <code>doc.contentWarnings</code>.</td>
+    </tr>
+    <tr>
+      <td><code>invalidFrontmatter</code></td>
+      <td>Τα προκαταρκτικά μεταδεδομένα (front matter) δεν είναι έγκυρο YAML (ένα εισαγωγικό που δεν κλείνει, κείμενο μετά από τιμή σε εισαγωγικά). Το <code>message</code> είναι η αιτία που δίνει ο αναλυτής, με τη γραμμή και τη στήλη της.</td>
+      <td>Το έγγραφο στοιχειοθετείται χωρίς τα μεταδεδομένα του· το σώμα μετά το <code>---</code> που κλείνει σελιδοποιείται κανονικά.</td>
+    </tr>
+    <tr>
+      <td><code>unknownResourceId</code></td>
+      <td>Μια ενσωμάτωση <code>::resource</code> (<code>usage: 'embed'</code>), μια εντός κειμένου αναφορά <code>:ref</code> (<code>'ref'</code>) ή η εικόνα ενός κελιού πίνακα (<code>'cellImage'</code>) ονομάζει ένα id που δεν έχει κανένας πόρος.</td>
+      <td>Η ενσωμάτωση παραλείπεται, η αναφορά τυπώνει <code>?</code> (ή την ετικέτα του <code>text=</code>) χωρίς αριθμό ή σύνδεσμο, το κελί μένει μόνο με κείμενο. Το <code>inResource</code> ονομάζει τον πόρο του οποίου η λεζάντα, η σημείωση ή το κελί περιέχει την αναφορά.</td>
+    </tr>
+    <tr>
+      <td><code>unknownDirective</code></td>
+      <td>Μια γραμμή <code>:::name</code> της οποίας το όνομα δεν είναι ούτε οδηγία ούτε περιέκτης.</td>
+      <td>Η γραμμή στοιχειοθετείται ως κείμενο.</td>
+    </tr>
+    <tr>
+      <td><code>malformedEmbed</code></td>
+      <td>Μια γραμμή <code>::name</code> που δεν είναι σωστά σχηματισμένη αυτόνομη ενσωμάτωση: <code>::resource</code> με id χωρίς εισαγωγικά ή σε μονά εισαγωγικά ή με άλλο χαρακτηριστικό, ή μια γραμμή κολλημένη κάτω από μια παράγραφο χωρίς κενή γραμμή.</td>
+      <td>Η γραμμή στοιχειοθετείται ως κείμενο.</td>
+    </tr>
+    <tr>
+      <td><code>fullwidthMarkup</code></td>
+      <td>Μια γραμμή περιέχει σήμανση πληκτρολογημένη με μέθοδο εισαγωγής κινεζικών ή ιαπωνικών: ένα όριο <code>：：：</code>, μια επικεφαλίδα <code>＃</code>, έναν δείκτη υποσημείωσης <code>［＾…］</code>, χαρακτηριστικά <code>｛…｝</code> μετά από όριο ή επικεφαλίδα, ή έντονα <code>＊＊…＊＊</code>. Το <code>typed</code> είναι η σήμανση όπως γράφτηκε, το <code>ascii</code> η μορφή που πρέπει να πληκτρολογηθεί. Μία ανά γραμμή.</td>
+      <td>Η γραμμή στοιχειοθετείται ως κείμενο· τίποτα δεν μετατρέπεται.</td>
+    </tr>
+    <tr>
+      <td><code>attributeKeyInvalid</code></td>
+      <td>Ένα κλειδί χαρακτηριστικού περιέχει γράμματα εκτός ASCII (<code>作者=曹雪芹</code>)· δείχνει το κλειδί.</td>
+      <td>Το χαρακτηριστικό αγνοείται.</td>
+    </tr>
+    <tr>
+      <td><code>unknownParagraphStyle</code></td>
+      <td>Το <code>:::paragraphs{'{'}style{'}'}</code> δεν ονομάζει κανένα στιλ παραγράφου.</td>
+      <td>Οι παράγραφοι στοιχειοθετούνται ως κυρίως κείμενο.</td>
+    </tr>
+    <tr>
+      <td><code>chapterStyleUnknown</code>, <code>partStyleMidChapter</code></td>
+      <td><a href="/el/docs/configuration-styles#στιλ-κεφαλαίων">Στιλ κεφαλαίων</a></td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><code>unknownCalloutType</code></td>
+      <td>Το <code>:::callout{'{'}type{'}'}</code> δεν ονομάζει κανένα από τα <code>calloutStyles</code> – εμφανίζεται μόνο όταν έχουν ρυθμιστεί κάποια.</td>
+      <td>Το πλαίσιο παίρνει το πρώτο στιλ πλαισίου.</td>
+    </tr>
+    <tr>
+      <td><code>columnsFlowUnknown</code></td>
+      <td>Το <code>:::columns{'{'}flow{'}'}</code> δεν είναι ούτε <code>snake</code> ούτε <code>parallel</code>· το <code>value</code> είναι αυτό που γράφει.</td>
+      <td>Η ομάδα παίρνει την προεπιλογή: <code>parallel</code> με <code>breaks</code>, <code>snake</code> χωρίς.</td>
+    </tr>
+    <tr>
+      <td><code>templateUnknown</code></td>
+      <td>Μια στοιχειοθετημένη σελίδα (<code>::::page&#123;template&#125;</code>) δεν ονομάζει καμία καταχώριση των <code>pageTemplates</code>, ή κανένα πρότυπο· το <code>template</code> είναι το id όπως γράφτηκε και το <code>fenceIndex</code> η θέση της σελίδας ανάμεσα στις στοιχειοθετημένες σελίδες του κεφαλαίου.</td>
+      <td>Οι θέσεις της δεν ελέγχονται. Μέχρι να σελιδοποιηθούν τα πρότυπα, το περιεχόμενό της στοιχειοθετείται στο συνεχές κείμενο, σε δικές του σελίδες.</td>
+    </tr>
+    <tr>
+      <td><code>slotUnknown</code></td>
+      <td>Περιεχόμενο μιας στοιχειοθετημένης σελίδας ονομάζει ένα <code>slot</code> που δεν είναι πλαίσιο κειμένου του προτύπου της σελίδας (<code>slot</code>, <code>template</code>, <code>fenceIndex</code>· <code>frame</code>, το πλαίσιο ροής που το παίρνει).</td>
+      <td>Το περιεχόμενο πηγαίνει στο πλαίσιο ροής του προτύπου.</td>
+    </tr>
+    <tr>
+      <td><code>slotEmpty</code></td>
+      <td>Ένα πλαίσιο κειμένου του προτύπου δεν δέχεται τίποτα στη σελίδα (<code>frame</code>, <code>template</code>, <code>fenceIndex</code>). Δεν εμφανίζεται για πλαίσιο <code>optional</code>, ούτε για πλαίσιο που δέχεται μόνο ό,τι συνεχίζει μέσα του ένα άλλο πλαίσιο.</td>
+      <td>Το πλαίσιο μένει άδειο. Το <code>postext check</code> το καταγράφει ως σημείωση.</td>
+    </tr>
+    <tr>
+      <td><code>pageFenceLength</code></td>
+      <td>Ένα <code>:::page</code> με τρεις άνω και κάτω τελείες φέρει <code>template=</code>.</td>
+      <td>Διαβάζεται ως σελίδα κόμικ· μια στοιχειοθετημένη σελίδα χρειάζεται τέσσερις.</td>
+    </tr>
+    <tr>
+      <td><code>frameOverflow</code></td>
+      <td>Το περιεχόμενο που τοποθετήθηκε σε ένα πλαίσιο κειμένου στοιχειοθετημένης σελίδας δεν χωρά σε αυτό μετά την κλίμακα αναδιάταξης (τις διορθώσεις που δοκιμάζει διαδοχικά η σελιδοποίηση), και στο πλαίσιο δεν απομένει πλαίσιο <code>next</code> (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>locale</code>· <code>overflowMm</code>, το ύψος που κόπηκε· <code>configPath</code>, ο δείκτης JSON του πλαισίου στο πρότυπο, π.χ. <code>/pageTemplates/0/frames/2</code>· <code>stepsTried</code>· <code>scale</code> και <code>imageScale</code>, όπου έμειναν το κείμενο και οι εικόνες του· <code>proposals</code>, το καθένα <code>{'{'} kind, path, value {'}'}</code>). Εμφανίζεται από τη σελιδοποίηση, με το <code>pageIndex</code> της σελίδας.</td>
+      <td>Η σελιδοποιημένη έξοδος κόβει ό,τι δεν χωρά στο κάτω άκρο του πλαισίου· μένει στο έγγραφο, στον χάρτη πηγής και στο ρευστό EPUB.</td>
+    </tr>
+    <tr>
+      <td><code>frameContinuationLimit</code></td>
+      <td>Το περιεχόμενο ενός πλαισίου συνέχισε σε σελίδες που προστέθηκαν μετά τη στοιχειοθετημένη του σελίδα (<code>overflow.continueIn: 'next-page'</code> ή <code>'template:&lt;id&gt;'</code>) τόσες φορές όσες σελίδες επιτρέπεται να προσθέσει μια στοιχειοθετημένη σελίδα, 16, και ακόμη δεν χωρά (<code>template</code> και <code>frame</code> της τελευταίας σελίδας που προστέθηκε, <code>fenceIndex</code>, <code>pages</code>, <code>overflowMm</code>, <code>configPath</code>). Εμφανίζεται από τη σελιδοποίηση, με το <code>pageIndex</code> της τελευταίας σελίδας που προστέθηκε.</td>
+      <td>Η σελιδοποιημένη έξοδος κόβει το υπόλοιπο στο κάτω άκρο εκείνου του πλαισίου· μένει στο έγγραφο, στον χάρτη πηγής και στο ρευστό EPUB.</td>
+    </tr>
+    <tr>
+      <td><code>continueTargetMissing</code></td>
+      <td>Το <code>overflow.continueIn: 'page:&lt;id&gt;'</code> ενός πλαισίου δεν ονομάζει κανένα όριο σελίδας μετά από εκείνο στο οποίο βρίσκεται η ιστορία του (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>target</code>, <code>before</code> όταν εκείνο το όριο προηγείται, <code>configPath</code>). Εμφανίζεται από τη σελιδοποίηση, με το <code>pageIndex</code> της σελίδας που στέλνει.</td>
+      <td>Το υπόλοιπο συνεχίζει σε σελίδα που προστίθεται μετά τη σελίδα που στέλνει, όπως με το <code>'next-page'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>spreadMismatch</code></td>
+      <td>Το όριο μιας στοιχειοθετημένης σελίδας και το πρότυπό της διαφωνούν ως προς τα δισέλιδα (<code>template</code>, <code>fenceIndex</code>· <code>fence</code>, το <code>spread</code> του ορίου· <code>templateSpread</code>, του προτύπου).</td>
+      <td>Αποφασίζει το πρότυπο: ένα πρότυπο δισέλιδου απλώνεται σε δύο αντικριστές σελίδες, κάθε άλλο σε μία σελίδα.</td>
+    </tr>
+    <tr>
+      <td><code>labelAnchorUnknown</code></td>
+      <td>Ένα <code>::label</code> μιας <code>:::figure</code> ονομάζει, με το <code>at</code>, ένα σημείο αγκύρωσης που δεν έχει ο πόρος της εικόνας του (<code>resourceId</code>, <code>anchor</code>, <code>known</code>, τα σημεία αγκύρωσης του πόρου· <code>locale</code>).</td>
+      <td>Η ετικέτα δεν σχεδιάζεται· το ρευστό EPUB την καταγράφει ακόμη.</td>
+    </tr>
+    <tr>
+      <td><code>anchorUnlabelled</code></td>
+      <td>Ένα σημείο αγκύρωσης του πόρου της εικόνας ονομάζει ένα στιλ ετικέτας, και κανένα <code>::label</code> της εικόνας δεν στέκεται σε αυτό σε αυτή τη γλώσσα (<code>resourceId</code>, <code>anchor</code>, <code>style</code>, <code>locale</code>). Σημείωση.</td>
+      <td>Τίποτα δεν σχεδιάζεται στο σημείο αγκύρωσης.</td>
+    </tr>
+    <tr>
+      <td><code>labelOverflow</code></td>
+      <td>Η ετικέτα μιας εικόνας είναι ακόμη πλατύτερη από το <code>width</code> του σημείου αγκύρωσής της στη μικρότερη κλίμακα που επιτρέπει το στιλ ετικέτας της (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>widthPct</code>, <code>scale</code>, <code>locale</code>).</td>
+      <td>Η ετικέτα σχεδιάζεται σε αυτή την κλίμακα και ξεπερνά το πλάτος στοιχειοθεσίας της.</td>
+    </tr>
+    <tr>
+      <td><code>labelOverlap</code></td>
+      <td>Οι γραμμές δύο ετικετών της ίδιας εικόνας συναντιούνται (<code>resourceId</code>, <code>text</code>, <code>anchor</code>, <code>with</code>, <code>withAnchor</code>, <code>withSymbol</code>, <code>count</code>, <code>locale</code>). Τη φέρει η μεταγενέστερη ετικέτα, με τη σειρά που γράφτηκαν.</td>
+      <td>Και οι δύο ετικέτες σχεδιάζονται εκεί όπου βρίσκονται.</td>
+    </tr>
+    <tr>
+      <td><code>figureWordsShared</code></td>
+      <td>Μια <code>:::figure</code> δίνει λέξεις (<code>alt</code>, <code>caption</code>, <code>note</code>) σε έναν πόρο στον οποίο έδωσε ήδη λέξεις μια προηγούμενη εικόνα του κεφαλαίου, και διαφέρουν (<code>resourceId</code>, <code>words</code>).</td>
+      <td>Οι σελίδες δείχνουν τις λέξεις της πρώτης εικόνας· της μεταγενέστερης παραλείπονται.</td>
+    </tr>
+    <tr>
+      <td><code>frameCovered</code></td>
+      <td>Μελάνι ενός πλαισίου κειμένου στοιχειοθετημένης σελίδας βρίσκεται κάτω από ένα άλλο πλαίσιο που ζωγραφίζεται από πάνω του (<code>template</code>, <code>frame</code>, <code>coveredBy</code>, <code>coveredByPath</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>overlapMm2</code>, <code>text</code> ή <code>picture</code>, <code>locale</code>· <code>proposals</code>: <code>layer</code>, <code>exclude</code>, <code>move</code>). Εμφανίζεται από τη σελιδοποίηση, με το <code>pageIndex</code> της σελίδας. Από το postext 1.48.</td>
+      <td>Και τα δύο πλαίσια ζωγραφίζονται όπως λέει το πρότυπο· το μελάνι που καλύπτεται κρύβεται.</td>
+    </tr>
+    <tr>
+      <td><code>frameOutsideArea</code></td>
+      <td>Ένα πλαίσιο κειμένου στοιχειοθετημένης σελίδας ξεπερνά το κομμένο μέγεθος (το κείμενό του), το περιθώριο αιμορραγίας (το γέμισμα ή τις εικόνες του) ή το πλαίσιο ή την ομάδα μέσα στην οποία είναι αγκυρωμένο (<code>template</code>, <code>frame</code>, <code>fenceIndex</code>, <code>configPath</code>, <code>past</code>, <code>target</code>, <code>excessMm</code>, <code>sides</code>, <code>locale</code>· <code>proposals</code>: <code>maxHeight</code>, <code>minHeight</code>, <code>continueNextPage</code>, <code>move</code>). Εμφανίζεται από τη σελιδοποίηση. Από το postext 1.48.</td>
+      <td>Το πλαίσιο ζωγραφίζεται εκεί όπου βρίσκεται· ό,τι ξεπερνά το κομμένο μέγεθος κόβεται.</td>
+    </tr>
+    <tr>
+      <td><code>folioMissing</code></td>
+      <td>Μια στοιχειοθετημένη σελίδα δεν σχεδιάζει τίποτα από έναν αριθμό σελίδας ή μια τρέχουσα κεφαλίδα (<code>template</code>, <code>elementId</code>, <code>slot</code>: <code>'header'</code>, <code>'footer'</code> ή <code>'decoration'</code>, <code>folio</code>, <code>side</code>, <code>drawnOn</code>, <code>siblings</code>) που σχεδιάζουν <code>drawnOn</code> από τις <code>siblings</code> άλλες σελίδες του ίδιου προτύπου και της ίδιας πλευράς: ένα κείμενο <code>header</code> ή <code>footer</code>, ή ένα κείμενο διακόσμησης που γράφει <code>&#123;pageNumber&#125;</code>, ένα τρέχον όνομα ή <code>&#123;attr.x&#125;</code>. Μια σελίδα της οποίας το όριο απενεργοποιεί το στοιχείο (<code>when</code> / <code>unless</code>), ή της οποίας η θέση δεν έχει τέτοιο στοιχείο, δεν μετριέται· χρειάζονται δύο σελίδες που το σχεδιάζουν. Εμφανίζεται από τη σελιδοποίηση, με το <code>pageIndex</code>, και δείχνει το όριο της σελίδας. Από το postext 1.53.</td>
+      <td>Η σελίδα τυπώνεται χωρίς αυτό. Ορίστε στο όριο εκείνο το χαρακτηριστικό που διαβάζει το στοιχείο, ή απενεργοποιήστε εκεί το στοιχείο σκόπιμα με <code>when</code> ή <code>unless</code>.</td>
+    </tr>
+    <tr>
+      <td><code>repeatOverflow</code></td>
+      <td>Ένα επαναλαμβανόμενο πλέγμα στοιχειοθετημένης σελίδας χωρά <code>max</code> στοιχεία και η σελίδα του δίνει περισσότερα (<code>template</code>, <code>group</code>, <code>frame</code>, <code>item</code>, <code>max</code>, <code>flowFrame</code>, <code>fenceIndex</code>). Μία για κάθε στοιχείο που περισσεύει. Από το postext 1.48.</td>
+      <td>Το στοιχείο πηγαίνει στο πλαίσιο ροής ή μετά τη σελίδα.</td>
+    </tr>
+    <tr>
+      <td><code>moduleUnknown</code></td>
+      <td>Ένα <code>:::module</code> που η σελίδα δεν τοποθετεί (<code>template</code>, <code>module</code>, <code>name</code>, <code>fenceIndex</code>· <code>reason</code>: <code>'unknown'</code>, <code>'notModule'</code>, <code>'noGroup'</code>). Από το postext 1.48.</td>
+      <td>Το περιεχόμενό του πηγαίνει στο πλαίσιο ροής.</td>
+    </tr>
+    <tr>
+      <td><code>moduleAsPage</code></td>
+      <td>Ένα όριο σελίδας ονομάζει πρότυπο μονάδας (module) (<code>template</code>, <code>fenceIndex</code>). Από το postext 1.48.</td>
+      <td>Το περιεχόμενο του ορίου στοιχειοθετείται στη ροή.</td>
+    </tr>
+    <tr>
+      <td><code>moduleNested</code></td>
+      <td>Ένα <code>:::module</code> μέσα σε άλλη μονάδα (<code>template</code>, <code>module</code>, <code>fenceIndex</code>). Από το postext 1.48.</td>
+      <td>Τα μπλοκ του ανήκουν στην εξωτερική μονάδα.</td>
+    </tr>
+    <tr>
+      <td><code>moduleNameRejected</code></td>
+      <td>Το <code>name</code> μιας μονάδας είναι ήδη πιασμένο στη σελίδα ή περιέχει κενό, <code>.</code>, <code>#</code>, <code>[</code> ή <code>]</code> (<code>template</code>, <code>module</code>, <code>name</code>, <code>used</code>, <code>reason</code>: <code>'taken'</code>, <code>'invalid'</code>, <code>fenceIndex</code>). Από το postext 1.48.</td>
+      <td>Η μονάδα ονομάζεται <code>used</code> και οι θέσεις της αναφέρονται με αυτό το όνομα.</td>
+    </tr>
+    <tr>
+      <td><code>unknownChipStyle</code></td>
+      <td>Το <code>:chip[…]{'{'}style{'}'}</code> δεν ονομάζει κανένα στιλ ετικέτας.</td>
+      <td>Η ετικέτα παίρνει το πρώτο στιλ ετικέτας.</td>
+    </tr>
+    <tr>
+      <td><code>unknownMarkStyle</code></td>
+      <td>Το <code>:mark[…]{'{'}style{'}'}</code> δεν ονομάζει κανένα στιλ επισήμανσης.</td>
+      <td>Η επισήμανση παίρνει το πρώτο στιλ επισήμανσης.</td>
+    </tr>
+    <tr>
+      <td><code>undefinedFootnote</code></td>
+      <td>Ένας δείκτης υποσημείωσης <code>[^id]</code> που δεν ορίζει καμία παράγραφος <code>[^id]:</code> (το <code>id</code> είναι της σημείωσης).</td>
+      <td>Ο αριθμός τυπώνεται· η σημείωση είναι κενή.</td>
+    </tr>
+    <tr>
+      <td><code>unusedFootnote</code></td>
+      <td>Ένας ορισμός υποσημείωσης <code>[^id]:</code> που δεν τον παραθέτει κανένας δείκτης.</td>
+      <td>Η σημείωση δεν στοιχειοθετείται.</td>
+    </tr>
+    <tr>
+      <td><code>indexMarkInvalid</code></td>
+      <td>Ένα σημάδι ευρετηρίου χωρίς όρο: <code>:index{'{}'}</code>, ή χαρακτηριστικά χωρίς <code>term</code> σε σημάδι χωρίς κείμενο σε αγκύλες.</td>
+      <td>Το σημάδι δεν καταχωρίζει τίποτα στο ευρετήριο.</td>
+    </tr>
+    <tr>
+      <td><code>indexSeeUnknown</code></td>
+      <td>Ένας στόχος <code>see</code> ή <code>seealso</code> (<code>target</code>) που δεν είναι λήμμα του ευρετηρίου του (<code>index</code>, <code>''</code> για το κύριο). Δείχνει τη γραμμή <code>:::index</code>.</td>
+      <td>Η παραπομπή τυπώνεται παρά ταύτα.</td>
+    </tr>
+    <tr>
+      <td><code>indexRangeUnclosed</code></td>
+      <td>Ένα σημάδι <code>range="start"</code> χωρίς αντίστοιχο <code>range="end"</code>, ή το αντίστροφο (το <code>missing</code> λέει ποιο άκρο λείπει· το <code>term</code> ονομάζει το λήμμα). Δείχνει τη γραμμή <code>:::index</code>.</td>
+      <td>Το εύρος τυπώνει τη μία του σελίδα.</td>
+    </tr>
+    <tr>
+      <td><code>unknownHeadingStyle</code></td>
+      <td>Το <code>{'{'}style="…"{'}'}</code> μιας επικεφαλίδας δεν ονομάζει κανένα στιλ επικεφαλίδας (το <code>level</code> είναι της επικεφαλίδας).</td>
+      <td>Η επικεφαλίδα και η ενότητά της κρατούν τις ρυθμίσεις του δικού τους επιπέδου.</td>
+    </tr>
+    <tr>
+      <td><code>unknownTableStyle</code></td>
+      <td>Το <code>table.styleId</code> ενός πόρου πίνακα δεν ονομάζει καμία καταχώριση των <code>tableStyles</code>.</td>
+      <td>Ο πίνακας στοιχειοθετείται με το <code>tableStyle</code>.</td>
+    </tr>
+    <tr>
+      <td><code>raggedTableGrid</code></td>
+      <td>Το πλέγμα ενός πίνακα δεν είναι ορθογώνιο όταν μετρηθούν οι συγχωνεύσεις του (βλ. <a href="/el/docs/configuration-resources#κατασκευή-μοντέλων-πινάκων">Κατασκευή μοντέλων πίνακα</a>).</td>
+      <td>Κελιά μετατοπίζονται πάνω σε μια συγχώνευση ή αφήνουν κενό. Τα <code>reason</code> (<code>'spanOverlap'</code> / <code>'missingCells'</code>), <code>row</code> και <code>col</code> εντοπίζουν το πρώτο πρόβλημα· το <code>count</code> λέει πόσα είναι.</td>
+    </tr>
+    <tr>
+      <td><code>lineNumberOverlap</code></td>
+      <td>Με <code>lineNumbers.position: 'side'</code>, ένας αριθμός γραμμής επικαλύπτει ένα πλευρικό πλαίσιο, μια πλευρική λεζάντα ή μια εικόνα στην πλευρική στήλη. Δείχνει την αριθμημένη γραμμή· το <code>number</code> είναι ο αριθμός όπως τυπώνεται.</td>
+      <td>Ο αριθμός ζωγραφίζεται παρά ταύτα, και κανένα από τα δύο δεν μετακινείται.</td>
+    </tr>
+    <tr>
+      <td><code>dropCap</code></td>
+      <td>Μια παράγραφος που ανοίγει με <a href="/el/docs/configuration-text#αρχιγράμματα">αρχίγραμμα</a> το οποίο δεν μπορεί να πάρει όπως έχει ρυθμιστεί. <code>reason</code>: <code>'shortParagraph'</code> (λιγότερες γραμμές από όσες βυθίζεται το αρχίγραμμα· το <code>handling</code> είναι ό,τι έκανε το <code>shortParagraph</code>, το <code>lines</code> οι γραμμές που καλύπτει ένα σμικρυμένο αρχίγραμμα), <code>'split'</code> (σπάει πριν από την τελευταία γραμμή του αρχιγράμματος, μόνη σε στήλη πολύ κοντή), <code>'joiningScript'</code> (το πρώτο της γράμμα ενώνεται με το επόμενο), <code>'verticalText'</code> ή <code>'noLetter'</code> (ανοίγει με αναφορά, τύπο ή δείκτη σημείωσης). Το <code>text</code> είναι η πρώτη της γραμμή. <code>'inBox'</code>: μια ομάδα <code>:::paragraphs</code> ή ένα στιλ παραγράφου ζητά αρχίγραμμα μέσα σε πλαίσιο <code>:::callout</code>, όπου δεν στοιχειοθετείται κανένα.</td>
+      <td>Ο χώρος κρατιέται, το αρχίγραμμα σμικρύνεται ή παραλείπεται, όπως λέει η προειδοποίηση.</td>
+    </tr>
+    <tr>
+      <td><code>codeOverflow</code></td>
+      <td>Μια <a href="/el/docs/configuration-styles#κατάλογοι-κώδικα">λίστα κώδικα</a> έχει γραμμές πλατύτερες από το πλαίσιό της. Το <code>mode</code> είναι ό,τι έκανε το <code>codeStyle.overflow</code> (<code>'wrap'</code>, <code>'shrink'</code>, <code>'clip'</code>), το <code>lines</code> πόσες γραμμές της πηγής ήταν πολύ πλατιές, το <code>scale</code> το μέγεθος στο οποίο στοιχειοθετήθηκε μια σμικρυμένη λίστα (ποσοστό του <code>fontSize</code>), το <code>lang</code> η γλώσσα του ορίου. Δείχνει τη λίστα.</td>
+      <td>Οι γραμμές αναδιπλώνονται, στοιχειοθετούνται μικρότερες ή κόβονται, όπως λέει το <code>mode</code>.</td>
+    </tr>
+    <tr>
+      <td><code>floatShrunk</code></td>
+      <td>Μια κινητή εικόνα στοιχειοθετήθηκε μικρότερη από το μέγεθός της για να χωρέσει στον χώρο της θέσης της (<code>placement.shrink</code>). Το <code>resourceId</code> την ονομάζει, το <code>scale</code> είναι το ποσοστό του πλάτους της που κρατά, και το <code>overflowPx</code>, όταν υπάρχει, πόσο ακόμη ξεπερνά το κάτω άκρο του σώματος κειμένου στη μικρότερη κλίμακά της (<code>placement.minScale</code>), σε μια νέα σελίδα όπου δεν είχε πού αλλού να πάει. Δείχνει την παράγραφο που την παραθέτει πρώτη.</td>
+      <td>Η εικόνα τυπώνεται σε αυτή την κλίμακα· πέρα από το σώμα κειμένου μόνο όταν το λέει το <code>overflowPx</code>.</td>
+    </tr>
+    <tr>
+      <td><code>floatCropped</code></td>
+      <td>Μια κινητή εικόνα περικόπηκε μέσα στην ασφαλή ζώνη της (<code>Resource.safeArea</code>) για να μείνει στη σελίδα που την παραθέτει, λόγω του <code>layout.pullFloatsToCitation</code>. Το <code>resourceId</code> την ονομάζει, το <code>share</code> είναι το ποσοστό του ύψους της που περικόπηκε, το <code>pageIndex</code> η σελίδα. Δείχνει την παράγραφο που την παραθέτει πρώτη.</td>
+      <td>Η εικόνα τυπώνεται περικομμένη, ποτέ πέρα από την ασφαλή ζώνη της. Το <code>pullFloatsToCitation</code> δεν συνιστάται: τα <code>placement.citingPage</code> και <code>placement.shrink: 'slot'</code> κρατούν μια εικόνα κοντά στην παραπομπή της χωρίς περικοπή.</td>
+    </tr>
+    <tr>
+      <td><code>floatPinMissed</code></td>
+      <td>Ένα κινητό στοιχείο τοποθετημένο με το χέρι (<code>placement.pin</code>) δεν βρίσκεται εκεί όπου το ζητά η καρφίτσα του. Το <code>resourceId</code> το ονομάζει, το <code>pageIndex</code> είναι η σελίδα στην οποία πήγε και το <code>requestedPage</code> η σελίδα που ονομάζει η καρφίτσα. <code>reason</code>: <code>notTaken</code> (η θέση δεν μπορούσε να το χωρέσει: πολύ ψηλό για τον χώρο που απέμενε, πιασμένη, πάνω από την παραπομπή του, ή το κεφάλαιο τελείωσε πρώτα), <code>tooFar</code> (περισσότερες από <code>MAX_PIN_PAGE_OFFSET</code>, 3, σελίδες μετά από εκείνη που το παραθέτει), <code>column</code> (η σελίδα δεν έχει τέτοια στήλη) ή <code>unsupported</code> (πόρος στοιχειοθετημένος στο κείμενο, κινητό στοιχείο πλευρικής στήλης ή περιστραμμένο, ολοσέλιδη εικόνα). Δείχνει την παράγραφο που το παραθέτει πρώτη.</td>
+      <td>Το κινητό στοιχείο τοποθετείται όπως χωρίς την καρφίτσα, στη σελίδα που ονομάζει η καρφίτσα όταν μια θέση εκεί το χωρά. Οι καρφίτσες δεν συνιστώνται: τα <code>placement.citingPage</code>, <code>position</code> και <code>shrink</code> κρατούν μια εικόνα κοντά στο κείμενό της σε κάθε έκδοση.</td>
+    </tr>
+    <tr>
+      <td><code>pictureBelowPrintSize</code></td>
+      <td>Μια εικόνα bitmap με μέγεθος εκτύπωσης (το δικό της <code>bitmap.resolution</code>, ή έναν αριθμό στο <code>layout.bitmapResolution</code>· όχι ανάλυση που διαβάστηκε από το αρχείο) στοιχειοθετημένη σε στήλη που την κρατά σε λιγότερο από το μισό αυτού του μεγέθους, σε σελίδα της οποίας το σώμα κειμένου είναι πλατύτερο από τη στήλη. Το <code>resourceId</code> την ονομάζει, το <code>scale</code> είναι το ποσοστό του πλάτους εκτύπωσης που κρατά, τα <code>printWidthPx</code>, <code>widthPx</code> και <code>pageWidthPx</code> τα πλάτη εκτύπωσης, στήλης και σώματος κειμένου. Δεν αναφέρεται εικόνα που στενεύει με το <code>placement.width</code>, σμικρύνεται για τη θέση της, περιστρέφεται ή στοιχειοθετείται σε πλαίσιο κειμένου στοιχειοθετημένης σελίδας. Δείχνει την παράγραφο που την παραθέτει πρώτη. Από το postext 1.37.</td>
+      <td>Η εικόνα τυπώνεται στο πλάτος της στήλης της. Μια εικόνα στη ροή δεν είναι ποτέ πλατύτερη από τη στήλη της και η προεπιλεγμένη σελίδα έχει δύο (<code>layout.layoutType: 'double'</code>): στοιχειοθετήστε τη σελίδα σε μία στήλη, κάντε την κινητή σε όλο το πλάτος της σελίδας (<code>placement.span: 'page'</code>), ή αυξήστε την ανάλυσή της αν αυτό είναι το μέγεθος που θέλετε.</td>
+    </tr>
+    <tr>
+      <td><code>emptyCaption</code></td>
+      <td>Ένας πόρος τύπου με πρόθεμα λεζάντας δεν έχει δική του λεζάντα, οπότε η γραμμή λεζάντας τυπώνει μόνο την ετικέτα και τον αριθμό. Το <code>resourceId</code> τον ονομάζει, το <code>label</code> είναι η γραμμή που τυπώνεται. Πληροφορία: αναφέρεται μία φορά ανά πόρο, στην παράγραφο που τον παραθέτει ή στην ενσωμάτωσή του. Από το postext 1.52.</td>
+      <td>Τυπώνεται η ετικέτα. Γράψτε τη λεζάντα, ή κρατήστε μόνο την ετικέτα αν πρόκειται για αριθμημένη ολοσέλιδη εικόνα.</td>
+    </tr>
+    <tr>
+      <td><code>resourceMoved</code></td>
+      <td>Ένας πόρος στοιχειοθετημένος στο κείμενο (<code>position: 'here'</code>) ήταν πολύ ψηλός για τον χώρο που απέμενε στη στήλη του και μετακινήθηκε ολόκληρος στην επόμενη. Το <code>resourceId</code> τον ονομάζει, τα <code>emptyPx</code> και <code>emptyMm</code> δίνουν τον χώρο που άφησε άδειο, το <code>pageIndex</code> τη σελίδα. Αναφέρεται όταν αυτός ο χώρος είναι δύο γραμμές του πλέγματος του κυρίως κειμένου ή περισσότερο· μια εικόνα με ροή κειμένου γύρω της το λέει με <code>textWrap</code> <code>'moved'</code>. Δείχνει την ενσωμάτωση. Από το postext 1.52.</td>
+      <td>Ο πόρος στέκεται στην κορυφή της επόμενης στήλης. Μικρύνετέ τον, μετακινήστε τη γραμμή <code>::resource</code> του, ή κάντε τον κινητό (<code>placement.position: 'auto'</code>).</td>
+    </tr>
+    <tr>
+      <td><code>textWrap</code></td>
+      <td>Ένας πόρος ή ένα πλαίσιο ρυθμισμένο ώστε το κείμενο να ρέει γύρω του (<code>placement.wrap</code>, το <code>wrap</code> ενός πλαισίου) που δεν το κάνει όπως ζητήθηκε. <code>reason</code>: <code>'tooNarrow'</code> (το κείμενο δίπλα του θα ήταν στενότερο από το <code>layout.wrap.minTextWidth</code>), <code>'fewLines'</code> (είναι κοντύτερο από <code>layout.wrap.minLinesBeside</code> γραμμές), <code>'moved'</code> (ένα εντός κειμένου στοιχείο πολύ ψηλό για τον χώρο που απέμενε στη στήλη του μετακινήθηκε στην επόμενη, μαζί με την άγκυρά του), <code>'verticalText'</code>, ή <code>'noContour'</code> (ροή κατά το περίγραμμα γύρω από εικόνα της οποίας το σχήμα δεν είναι γνωστό: SVG χωρίς <code>contour.points</code>, bitmap χωρίς διαφάνεια, ή κανάλι άλφα που ο host δεν ιχνηλάτησε). Το <code>resourceId</code> ονομάζει έναν πόρο, το <code>box</code> το στιλ ενός πλαισίου. Δείχνει την ενσωμάτωση ή το πλαίσιο.</td>
+      <td>Το στοιχείο παίρνει ολόκληρη τη ζώνη του, ή στέκεται στην επόμενη στήλη, όπως λέει η αιτία· με το <code>'noContour'</code> το κείμενο ρέει γύρω από το ορθογώνιο της εικόνας. Δώστε στην εικόνα ένα πολύγωνο, χρησιμοποιήστε PNG με διαφάνεια, ή διαβάστε την μέσω του <code>readBundle</code> ή του Sandbox, που την ιχνηλατούν.</td>
+    </tr>
+    <tr>
+      <td><code>columnsTooNarrow</code></td>
+      <td>Οι υποστήλες μιας ομάδας <code>:::columns</code> είναι στενότερες από έξι em του κειμένου τους: <code>columns</code> υποστήλες, <code>widthPx</code> η καθεμία. Δείχνει το όριο της ομάδας.</td>
+      <td>Η ομάδα στοιχειοθετείται όπως ζητήθηκε, με λίγες λέξεις ανά γραμμή.</td>
+    </tr>
+    <tr>
+      <td><code>afterText</code></td>
+      <td>Ένα πλαίσιο <code>span: 'side'</code>, ή μια εικόνα ή ένας πίνακας της πλευρικής στήλης (<code>resourceId</code>), στοιχειοθετημένο σε σελίδα που δεν έχει κείμενο: το κείμενο του κεφαλαίου του, ή του εγγράφου, τελείωσε ενώ αυτό περίμενε ακόμη χώρο στην πλευρική στήλη. Μία ανά πλαίσιο ή κινητό στοιχείο· δείχνει το πλαίσιο (το μπλοκ που παραθέτει το κινητό στοιχείο), με τη σελίδα του. Από το postext 1.25.</td>
+      <td>Στέκεται στην πλευρική στήλη μιας σελίδας που ανοίγει μετά το κείμενο, τα πλαίσια με τη σειρά των ορίων τους.</td>
+    </tr>
+    <tr>
+      <td><code>unplaced</code></td>
+      <td>Ένα πλαίσιο ή ένας κινητός πόρος (<code>resourceId</code>) που περίμενε ακόμη θέση όταν τελείωσε η σελιδοποίηση: οι σελίδες που άνοιξαν γι’ αυτό δεν μπορούσαν να το δεχτούν (για παράδειγμα, ένα πλευρικό πλαίσιο όπου εκείνες οι σελίδες δεν έχουν πλευρική στήλη). Δείχνει το πλαίσιο ή το μπλοκ που παραθέτει τον πόρο· χωρίς σελίδα. Από το postext 1.25.</td>
+      <td>Δεν βρίσκεται σε καμία σελίδα. Μέχρι το postext 1.24 χανόταν χωρίς προειδοποίηση.</td>
+    </tr>
+    <tr>
+      <td><code>paragraphCitedInNote</code></td>
+      <td>Ένας πόρος που τοποθετείται μετά την παράγραφο που τον παραθέτει (<code>position: 'paragraph'</code>) και τον παραθέτουν μόνο υποσημειώσεις, μαζί με τις σημειώσεις τέλους κεφαλαίου: κανένα <code>:ref</code> στο συνεχές κείμενο, καμία γραμμή <code>::resource</code>, και κανένα προηγούμενο κεφάλαιο δεν τον τοποθέτησε. Μια σημείωση στοιχειοθετείται χωριστά από τη ροή, οπότε δεν υπάρχει παράγραφος να ακολουθήσει. Το <code>resourceId</code> τον ονομάζει. Δείχνει το πρώτο του <code>:ref</code> σε σημείωση· χωρίς σελίδα.</td>
+      <td>Δεν βρίσκεται σε καμία σελίδα. Παραθέστε τον και στο συνεχές κείμενο, ενσωματώστε τον με <code>::resource</code>, ή δώστε του κινητή θέση.</td>
+    </tr>
+    <tr>
+      <td><code>shortListSplit</code></td>
+      <td>Μια λίστα <code>items</code> στοιχείων, σύντομη κατά το <code>bodyText.shortListMaxItems</code>, που κόβεται ανάμεσα σε δύο στήλες ή σελίδες. Με <code>bodyText.shortListSplit: 'warn'</code> αναφέρεται κάθε τέτοια λίστα· με <code>'avoid'</code>, μόνο όσες δεν χωρούσαν ολόκληρες σε καμία στήλη. Μία ανά λίστα· δείχνει τη λίστα, με τη σελίδα του πρώτου της στοιχείου. Από το postext 1.28.</td>
+      <td>Η λίστα κόβεται εκεί όπου τελειώνει η στήλη.</td>
+    </tr>
+    <tr>
+      <td><code>stack</code>, <code>citationBreak</code>, <code>operatorBreak</code></td>
+      <td>Δύο διαδοχικές γραμμές μιας παραγράφου, στην ίδια στήλη, που τελειώνουν (<code>edge: 'end'</code>) ή αρχίζουν (<code>'start'</code>) με την ίδια λέξη ή τους ίδιους <code>bodyText.stackMinCharacters</code> χαρακτήρες (<code>stack</code>, 1.73)· μια γραμμή που αρχίζει με αριθμημένη παραπομπή μετά από λέξη, ή με κομμάτι της (<code>citationBreak</code>, 1.79)· μια γραμμή που τελειώνει ή αρχίζει με μοναχικό σύμβολο, <code>=</code> ή <code>±</code> (<code>operatorBreak</code>, 1.79). Το <code>text</code> είναι η επανάληψη, η παραπομπή ή το σύμβολο· το <code>lines</code>, οι δύο γραμμές. Το <code>'warn'</code> (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>) τα αναφέρει όλα· το <code>'avoid'</code>, όσα έμειναν. Μία ανά αλλαγή γραμμής, στις δύο γραμμές και τη σελίδα τους.</td>
+      <td>Οι γραμμές στοιχειοθετούνται όπως είναι.</td>
+    </tr>
+    <tr>
+      <td><code>hyphenLadder</code></td>
+      <td>Περισσότερες από <code>max</code> διαδοχικές γραμμές μιας παραγράφου που τελειώνουν σε ενωτικό (<code>bodyText.hyphenation.maxConsecutive</code>): το <code>lines</code> λέει πόσες, το <code>text</code> τις γραμμές. Με <code>bodyText.hyphenation.ladders: 'warn'</code> αναφέρεται κάθε σκάλα· με <code>'avoid'</code>, όσες κράτησε ο αλγόριθμος αλλαγής γραμμών. Μία ανά σκάλα· δείχνει τις γραμμές της, με τη σελίδα της πρώτης. Από το postext 1.74.</td>
+      <td>Οι γραμμές στοιχειοθετούνται όπως είναι.</td>
+    </tr>
+    <tr>
+      <td><code>lastWordDivided</code></td>
+      <td>Η τελευταία γραμμή μιας παραγράφου περιέχει μόνο το υπόλοιπο μιας λέξης που χωρίστηκε στην προηγούμενη γραμμή: το <code>word</code> είναι η λέξη όπως την τυπώνουν οι δύο γραμμές, μαζί με το ενωτικό. Με <code>bodyText.hyphenation.lastWord: 'warn'</code> αναφέρεται κάθε τέτοια περίπτωση· με <code>'avoid'</code>, όσες κράτησε ο αλγόριθμος αλλαγής γραμμών. Δείχνει τις δύο τελευταίες γραμμές, με τη σελίδα τους. Από το postext 1.74.</td>
+      <td>Οι γραμμές στοιχειοθετούνται όπως είναι.</td>
+    </tr>
+    <tr>
+      <td><code>tocGroupSplit</code></td>
+      <td>Ένα μπλοκ του πίνακα περιεχομένων που διατηρείται μαζί (<code>toc.groups.keepTogether</code>, <code>:::toc{'{keep="…"}'}</code>), με επικεφαλίδα το <code>title</code>, στοιχειοθετημένο σε <code>columns</code> στήλες: είναι ψηλότερο από μια ολόκληρη στήλη, ή η στήλη στην οποία αρχίζει είναι κοντή (κάτω από πλαίσιο σε όλο το πλάτος της σελίδας, δίπλα σε κινητό στοιχείο). Μία ανά μπλοκ· δείχνει την οδηγία <code>:::toc</code>, με τη σελίδα στην οποία αρχίζει το μπλοκ. Από το postext 1.34.</td>
+      <td>Το μπλοκ κόβεται· με το <code>toc.groups.continuation</code> κάθε στήλη στην οποία συνεχίζει ανοίγει με τη γραμμή κεφαλής του και το σημάδι συνέχειας.</td>
+    </tr>
+    <tr>
+      <td><code>openerFloat</code></td>
+      <td>Ένα κινητό στοιχείο στοιχειοθετημένο σε εναρκτήρια σελίδα με <code>layout.openerFloats: 'warn'</code>: μια εικόνα, ένας πίνακας ή μια ταινία (<code>resourceId</code>), ή ένα κινητό πλαίσιο. Μία ανά κινητό στοιχείο· δείχνει το μπλοκ που το παραθέτει (το πλαίσιο), με τη σελίδα του. Από το postext 1.28.</td>
+      <td>Το κινητό στοιχείο στέκεται στην εναρκτήρια σελίδα· το <code>'avoid'</code> το μετακινεί στην πρώτη θέση μετά από αυτήν.</td>
+    </tr>
+    <tr>
+      <td><code>headingClaimsColumn</code></td>
+      <td>Μια επικεφαλίδα μέσα στη στήλη (<code>span: 'column'</code>) της οποίας η σχεδίαση δεσμεύει ολόκληρη τη στήλη της, οπότε το κείμενο μετά από αυτήν αρχίζει στην επόμενη στήλη ή σελίδα (<code>level</code>, <code>element</code>: το στοιχείο σχεδίασης που φτάνει χαμηλότερα, απουσιάζει όταν το ύψος το ορίζει το <code>minHeight</code>). Μία ανά επικεφαλίδα· δείχνει την επικεφαλίδα, με τη σελίδα της. Δεν αναφέρονται μια εναρκτήρια σελίδα σε όλο το πλάτος της σελίδας, μια επικεφαλίδα σε σελίδα μίας στήλης και μια επικεφαλίδα που ακολουθείται από ρητή αλλαγή. Από το postext 1.43.</td>
+      <td>Το κείμενο μετά την επικεφαλίδα αρχίζει στην επόμενη στήλη ή σελίδα. Το <code>reserve: false</code> στο στοιχείο, ένα χαμηλότερο <code>minHeight</code> ή το <code>span: 'page'</code> το διορθώνουν.</td>
+    </tr>
+    <tr>
+      <td><code>fontFallback</code></td>
+      <td>Μια παραλλαγή στην οποία στοιχειοθετήθηκε το κείμενο (<code>family</code>, <code>weight</code>, <code>style</code>) και που το σύνολο γραμματοσειρών δεν μπορούσε να δώσει όταν έτρεξε η κατασκευή: <code>reason: 'missing'</code>, καμία παραλλαγή της οικογένειας δεν φορτώθηκε ούτε ήταν εγκατεστημένη, ή εκείνη που απαντά για αυτό το βάρος και την κλίση δεν είχε φορτωθεί ακόμη· <code>'synthesized'</code>, η οικογένεια δεν έχει παραλλαγή αυτού του βάρους ή της κλίσης και ο browser την παίρνει από άλλη, όπως είναι ή σχεδιασμένη εντονότερη ή πλάγια (ένα 600 από το 700, ένα πλάγιο 700 που ζητείται από οικογένεια με μόνο κανονικό 400). Ελέγχεται όπου υπάρχει σύνολο γραμματοσειρών (<code>document.fonts</code>, το <code>self.fonts</code> ενός worker, ή <code>BuildDocumentOptions.fontSet</code>), υπό το <code>debug.warnings.missingFont</code>. Χωρίς σελίδα και χωρίς εύρος πηγής.</td>
+      <td>Το κείμενο μετριέται και σχεδιάζεται με την εναλλακτική γραμματοσειρά, ή με άλλη παραλλαγή της οικογένειας, όπως είναι ή εντονότερη ή πλάγια· οι αλλαγές γραμμής του αλλάζουν μόλις φτάσει η παραλλαγή. Βλ. <a href="#φόρτωση-γραμματοσειρών-πριν-από-τη-σελιδοποίηση">Φόρτωση γραμματοσειρών πριν από τη σελιδοποίηση</a>.</td>
+    </tr>
+    <tr>
+      <td><code>glyphFallback</code></td>
+      <td>Χαρακτήρες που το κείμενο στοιχειοθετεί σε μια παραλλαγή (<code>family</code>, <code>weight</code>, <code>style</code>) η οποία δεν έχει γλύφο γι’ αυτούς: το <code>characters</code> καταγράφει τους πρώτους 24, τον καθένα μία φορά, το <code>count</code> λέει πόσοι είναι συνολικά, και το <code>supplier</code> ονομάζει την οικογένεια που τους σχεδίασε (μια γενική οικογένεια όπως <code>serif</code>), και απουσιάζει όταν τους σχεδίασε παραλλαγή που επέλεξε το σύστημα. Μία ανά παραλλαγή. Σε browser ή worker η μηχανή ρωτά μια δοκιμαστική γραμματοσειρά που δηλώνει στο σύνολο γραμματοσειρών (<code>installGlyphProbe</code>, που καλούν το <code>prepareFonts</code> και ο worker σελιδοποίησης)· αλλού διαβάζει τον πίνακα <code>cmap</code> των αρχείων που καταχωρίστηκαν με το <code>registerFontCoverage</code>, όπως κάνει η γραμμή εντολών. Υπό το <code>debug.warnings.missingFont</code>. Χωρίς σελίδα και χωρίς εύρος πηγής. Από το postext 1.52.</td>
+      <td>Οι χαρακτήρες σχεδιάζονται από άλλη γραμματοσειρά, της οποίας η σχεδίαση και τα πλάτη μπορεί να μην ταιριάζουν με τη γραμματοσειρά του κειμένου. Επιλέξτε μια οικογένεια που τους καλύπτει.</td>
+    </tr>
+    <tr>
+      <td><code>glyphFallbackAt</code></td>
+      <td>Ένα μπλοκ που στοιχειοθετεί χαρακτήρες για τους οποίους η γραμματοσειρά του δεν έχει γλύφο: η θέση που δεν δίνει ένα <code>glyphFallback</code>. Μία ανά μπλοκ, παραλλαγή, σελίδα και οικογένεια που τους σχεδιάζει (το πολύ 200 ανά έγγραφο): το <code>characters</code> τους καταγράφει, το <code>supplier</code> την οικογένεια της λίστας γραμματοσειρών που τους σχεδιάζει (το <code>symbolFont</code>), και απουσιάζει για όσους δεν έχει καμία οικογένεια. Δείχνει το μπλοκ, που ονομάζεται με το <code>blockId</code>. Οι χαρακτήρες που σχεδιάζει το <code>symbolFont</code> δεν αναφέρονται ως <code>glyphFallback</code>.</td>
+      <td>Σχεδιάζονται από το <code>supplier</code>· χωρίς αυτό το PDF τους τυπώνει ως άδεια κουτάκια. Ονομάστε ένα <code>symbolFont</code> που τους καλύπτει.</td>
+    </tr>
+  </tbody>
+</table>
+
+Ο πίνακας καταγράφει τα είδη που μπορεί να εμφανίσει οποιοδήποτε έγγραφο. Τα είδη μιας λειτουργίας περιγράφονται μαζί της: τα κόμικ (`comicPanelCount`, `comicBalloonOverflow`…) στη σελίδα [Κόμικ](/el/docs/comics), τα βίντεο (`videoWithoutUrl`, `videoUrlInvalid`, `videoWithoutPoster`) στους [Πόρους](/el/docs/document-format-resources), οι παραπομπές και το ευρετήριο (`unknownCitationKey`, `referencesUnreadable`, `indexMark`…) στις [Σημειώσεις και αναφορές](/el/docs/document-format-notes-references), το κινεζικό, το ιαπωνικό και το αραβικό κείμενο (`cjkLooseLine`, `rubyExceedsLeading`, `arabicMarksExceedLeading`…) στις σελίδες αυτών των γραφών, και του αλγορίθμου αλλαγής γραμμών (`raggedLine`, `unbreakableWordOverflow`, `numberOverflow`, `wordDividedByCharacter`, `wordDividedBySyllable`) στην [Πλήρη στοίχιση](/el/docs/justification).
+
+Οι προειδοποιήσεις για έναν πόρο – το στιλ πίνακα, το πλέγμα του, μια αναφορά μέσα στη λεζάντα, τη σημείωση ή τα κελιά του – δείχνουν την πρώτη ενσωμάτωση ή αναφορά του πόρου στο κείμενο, και η καθεμία καταγράφεται μία φορά ανά πόρο. Ελέγχονται μόνο οι πόροι που χρησιμοποιεί το έγγραφο: ένα κεφάλαιο ενός βιβλίου αναφέρει τους πίνακες που παραθέτει, όχι κάθε πίνακα που περιέχει το βιβλίο.
+
+```ts
+import { buildDocument, formatWarning } from 'postext';
+
+const doc = buildDocument({ markdown: 'See :ref{id="fig-map"}.\n\n:::sidebar\nNotes.' }, config);
+for (const w of [...(doc.warnings ?? []), ...(doc.contentWarnings ?? []), ...(doc.configWarnings ?? [])]) console.warn(formatWarning(w));
+// Unknown resource id "fig-map" in :ref — it prints "?" (or its text= label), with no number or link (page 1, offset 4)
+// Unknown directive ":::sidebar" — the line is set as text (page 1, offset 25)
+
+// Narrow on `kind` to read the fields of a kind.
+const missing = (doc.contentWarnings ?? []).flatMap((w) => (w.kind === 'unknownResourceId' ? [w.resourceId] : []));
+```
+
+Το `formatWarning(w)` επιστρέφει περιγραφή μίας γραμμής στα αγγλικά. Ένας host που μεταφράζει τα μηνύματά του διακλαδώνεται αντί γι’ αυτό με βάση το `kind` – και κρατά έναν προεπιλεγμένο κλάδο, αφού οι δευτερεύουσες εκδόσεις μπορεί να προσθέσουν είδη. Το `collectContentWarnings(markdown, config, resources)` επιστρέφει τις προειδοποιήσεις περιεχομένου χωρίς να σελιδοποιήσει τίποτα (τη λίστα που προσθέτει η κατασκευή, χωρίς `pageIndex`), για έναν επεξεργαστή που ελέγχει το κείμενο καθώς πληκτρολογείται. Το `collectHeadingDesignCuts(doc)` ελέγχει μια ολοκληρωμένη σελιδοποίηση για σχεδιάσεις επικεφαλίδων των οποίων το κείμενο ξεπερνά το κάτω άκρο της σελίδας ή της στήλης τους (`kind: 'headingDesignCut'`· βλ. [Δεσμευμένο ύψος](/el/docs/configuration-headings#δεσμευμένο-ύψος)), κάτι που η ίδια η σελιδοποίηση δεν αναφέρει, και το `formatWarning` περιγράφει και τα αποτελέσματά του. Ο πίνακας **Έλεγχοι** του Sandbox τα καταγράφει όλα.
+
+Οι αποδοτές αναφέρουν ό,τι δεν μπορούν να ζωγραφίσουν όπως ζητήθηκε μέσω μιας επιλογής `onWarning`: τα `renderPageToCanvas`, `renderPage` και `renderToCanvas` (`RenderPageOptions`), τα `renderToHtml` και `renderToHtmlIndexed` (`RenderHtmlOptions`), και το `renderToPdf` (`RenderToPdfOptions`, και μέσω του worker PDF). Το κύριο είδος απόδοσης είναι το `missingImage`: μια εικόνα – μια εικόνα του κειμένου, η εικόνα ενός κελιού πίνακα, ένα εικονίδιο πλαισίου, μια εικόνα σχεδίασης – χωρίς τίποτα να σχεδιαστεί ζωγραφίζεται ως ουδέτερο σύμβολο θέσης και αναφέρεται, μία φορά ανά `fileId` και κλήση απόδοσης, με το `pageIndex` της, το `resourceId` όταν το γνωρίζει ο ζωγράφος (εικόνες και εικόνες κελιών), και στο PDF το `documentIndex` μιας απόδοσης πολλών εγγράφων. «Τίποτα να σχεδιαστεί» σημαίνει κανένα `registerResourceImage` για το `fileId` στον καμβά, κανένα URL από το `resourceImageUrl` στην HTML, και κανένα byte από το `resourceBytes` – ή byte που δεν αποκωδικοποιούνται – στο PDF. Ένας πόρος bitmap ή SVG που δεν ονομάζει κανένα `fileId` δεν έχει τίποτα να ζητήσει: σχεδιάζεται ως σύμβολο θέσης χωρίς αναφορά. Δύο ακόμη είδη προέρχονται από τους host που ενσωματώνουν γραμματοσειρές σε εικόνες SVG (`registerSvgImage`, `registerBundleImages`, `bundleImageUrl`, `renderToHtml` με `inlineSvgFonts`, postext-epub· βλ. [Γραμματοσειρές σε κείμενο SVG](/el/docs/configuration-resources#γραμματοσειρές-στο-κείμενο-svg)), με το `fileId` και το `resourceId` της εικόνας: το `svgFontUnavailable` (`family`, `weight`, `style`), μια οικογένεια που ονομάζει το κείμενό της χωρίς παραλλαγή για ενσωμάτωση, οπότε η εικόνα στοιχειοθετεί εκείνο το κείμενο σε εναλλακτική γραμματοσειρά· και το `svgFontsTooLarge` (`bytes`, `maxBytes`), παραλλαγές πάνω από το όριο μεγέθους, από τις οποίες δεν ενσωματώνεται καμία. Οι προειδοποιήσεις απόδοσης δεν αποθηκεύονται στο VDT: ό,τι μπορεί να παράσχει ένας host αλλάζει μετά τη σελιδοποίηση.
+
+```ts
+import { buildDocument, renderPage, type RenderWarning, type Resource } from 'postext';
+
+const map: Resource = {
+  id: 'fig-map', typeId: 'figure', kind: 'bitmap', caption: 'The route.', createdAt: 0, updatedAt: 0,
+  bitmap: { fileId: 'map-file', format: 'png', width: 1200, height: 800 },
+};
+const doc = buildDocument({ markdown: 'See :ref{id="fig-map"}.', resources: [map] }, config);
+
+const warnings: RenderWarning[] = [];
+const canvas = renderPage(doc.pages[0], doc, { onWarning: (w) => warnings.push(w) });
+// Until 'map-file' is registered with registerResourceImage:
+// [{ kind: 'missingImage', fileId: 'map-file', resourceId: 'fig-map', pageIndex: 0 }]
+```
+
+### Απόδοση σελίδας σε bitmap
+
+Κάθε σελίδα μπορεί να ραστεροποιηθεί ανεξάρτητα. Χρησιμοποιήστε το `renderPage(page, doc)` για να πάρετε ένα `HTMLCanvasElement` για μια δεδομένη σελίδα – ο καμβάς είναι ένα bitmap με μέγεθος ακριβώς ίσο με τις διαστάσεις της σελίδας σε pixel (στα DPI που έχουν ρυθμιστεί), ώστε να μπορείτε να τον εμφανίσετε, να τον εξαγάγετε ή να τον δώσετε σε οποιαδήποτε αλυσίδα επεξεργασίας εικόνας:
+
+```ts
+import { buildDocument, renderPage } from 'postext';
+
+const vdt = buildDocument(content, config);
+
+// Render page 3 (zero-indexed) to a bitmap canvas
+const pageNumber = 2;
+const page = vdt.pages[pageNumber];
+if (!page) throw new Error(`Page ${pageNumber} does not exist`);
+
+const canvas = renderPage(page, vdt);
+// canvas.width / canvas.height are the page bitmap size in pixels
+
+// Show it in the DOM
+document.body.appendChild(canvas);
+
+// …or export it as a PNG data URL
+const pngDataUrl = canvas.toDataURL('image/png');
+
+// …or get a Blob for download / upload
+canvas.toBlob((blob) => {
+  if (blob) saveAs(blob, `page-${pageNumber + 1}.png`);
+}, 'image/png');
+
+// …or grab raw RGBA pixels
+const ctx = canvas.getContext('2d')!;
+const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+```
+
+Αν προτιμάτε να σχεδιάζετε σε έναν καμβά που ήδη έχετε (για παράδειγμα έναν συνδεδεμένο στο DOM με συγκεκριμένη διάταξη), χρησιμοποιήστε το `renderPageToCanvas(page, doc, canvas)` – αλλάζει το μέγεθος του καμβά που του δίνετε και ζωγραφίζει μέσα του, αντί να δημιουργήσει νέο.
+
+Για να αποδώσετε κάθε σελίδα, διατρέξτε το `vdt.pages`:
+
+```ts
+const bitmaps = vdt.pages.map((page) => renderPage(page, vdt));
+```
+
+#### Ζωντανό παράδειγμα: μια σελίδα ως εικόνα
+
+Όλα τα παραπάνω, σε λειτουργία μέσα στον browser. Το pen εισάγει την τελευταία έκδοση του `postext` από ένα CDN, περιμένει τις γραμματοσειρές ιστού, σελιδοποιεί ένα σύντομο έγγραφο δύο στηλών, ζωγραφίζει την πρώτη του σελίδα σε έναν καμβά και προσφέρει αυτό το bitmap ως PNG. Πατήστε *Run on CodePen* για να φορτώσετε τον επεξεργαστή και να αλλάξετε το Markdown ή τη ρύθμιση· η σελίδα ξαναζωγραφίζεται σε κάθε αλλαγή.
+
+<CodePenExample name="render-page" title="Postext · απόδοση σελίδας σε εικόνα" description="Σελιδοποίηση εγγράφου Markdown με το postext και ραστεροποίηση της πρώτης του σελίδας σε καμβά / PNG." height={600} />
+
+### React
+
+Το `postext/react` εξάγει το `createLayout(content, config?)`: ένα component που σελιδοποιεί το έγγραφο μία φορά, όταν προσαρτάται, και δείχνει κάθε σελίδα ως `<canvas>` μέσα σε ένα `<div>`.
+
+```tsx
+import { createLayout } from 'postext/react';
+
+const Article = createLayout(
+  { markdown: '# Hello\n\nThe first paragraph of the article.' },
+  { page: { sizePreset: '17x24' } },
+);
+
+export function ArticlePage() {
+  return <Article className="pages" style={{ maxWidth: 480 }} />;
+}
+```
+
+- **Κύριο νήμα, μία φορά.** Οι σελίδες ζωγραφίζονται στην ανάλυση του εγγράφου και κλιμακώνονται στο πλάτος του περιέκτη. Τα `content` και `config` καθορίζονται όταν καλείτε το `createLayout`· δημιουργήστε άλλο component για να δείξετε κάτι άλλο. Για ζωντανή προεπισκόπηση, κατασκευάστε στο [Web Worker](#σελιδοποίηση-σε-web-worker) και ζωγραφίστε με το `renderPageToCanvas`, όπως στο παράδειγμα React εκεί.
+- **Πρώτα γραμματοσειρές και εικόνες.** Φορτώστε τις γραμματοσειρές ιστού του εγγράφου πριν προσαρτηθεί το component, και καταχωρίστε τις εικόνες του με το `registerResourceImage`. Όταν το Markdown περιέχει `$`, το component ξεκινά μόνο του τη [μηχανή μαθηματικών](/el/docs/configuration-lists-math#εκκίνηση-της-μηχανής-μαθηματικών).
+- **Το React μένει έξω από την κύρια είσοδο.** Το `postext` δεν εισάγει ποτέ το React· μόνο το `postext/react` το κάνει. Το `createLayout` εξάγεται ακόμη από το `postext` ώστε ο υπάρχων κώδικας να συνεχίσει να λειτουργεί, αλλά έχει καταργηθεί: φορτώνει το `postext/react` όταν το καλείτε, και το component αναστέλλεται μέχρι να φτάσει αυτό (το React το αποδίδει ξανά μόνο του). Εισαγάγετέ το από το `postext/react`.
+- **Το καταργημένο component αναστέλλεται.** Μέχρι να φτάσει το `postext/react`, το `createLayout` από το `postext` χρειάζεται μια ταυτόχρονη ρίζα (`createRoot`) ή ένα όριο `<Suspense>` πάνω του. Σε παλαιού τύπου ρίζα `ReactDOM.render`, ή στο `renderToString`, χωρίς όριο, το React αναφέρει σφάλμα. Το `react` παραμένει υποχρεωτική εξάρτηση peer, ώστε οι bundlers να μπορούν να επιλύσουν αυτή την καθυστερημένη εισαγωγή.
+
+### Επίλυση προεπιλογών
+
+Οι συναρτήσεις επίλυσης συμπληρώνουν προεπιλεγμένες τιμές σε μερικά αντικείμενα ρύθμισης. Αυτό είναι χρήσιμο όταν χρειάζεστε μια πλήρη ρύθμιση για επιθεώρηση ή σύγκριση:
+
+```ts
+import { resolvePageConfig, resolveBodyTextConfig } from 'postext';
+
+const fullPage = resolvePageConfig({ sizePreset: '21x28' });
+// => { sizePreset: '21x28', width: { value: 21, unit: 'cm' }, height: { value: 28, unit: 'cm' },
+//      margins: { top: { value: 2, unit: 'cm' }, ... }, dpi: 300, cutLines: { enabled: false, ... }, ... }
+
+const fullBody = resolveBodyTextConfig({ fontFamily: 'Inter' });
+// => { fontFamily: 'Inter', fontSize: { value: 8, unit: 'pt' }, lineHeight: { value: 1.5, unit: 'em' }, ... }
+```
+
+Διαθέσιμες συναρτήσεις επίλυσης, μία για κάθε ενότητα ανώτατου επιπέδου: `resolvePageConfig`, `resolveLayoutConfig`, `resolveBodyTextConfig`, `resolveHeadingsConfig`, `resolveHeadingStylesConfig`, `resolveTocConfig`, `resolvePartsConfig`, `resolveUnorderedListsConfig`, `resolveOrderedListsConfig`, `resolveMathConfig`, `resolveTableStyleConfig`, `resolveCaptionStyleConfig`, `resolveDiagramStyleConfig`, `resolveParagraphStylesConfig`, `resolveCalloutStylesConfig`, `resolveHeaderFooterConfig`, `resolveDebugConfig`, `resolveHtmlViewerConfig`, `resolvePdfGenerationConfig` – και επιπλέον το `resolveDesignSlot` για μία μόνο θέση σχεδίασης. Οι χρωματικές παλέτες εφαρμόζονται χωριστά μέσω των `applyPaletteToConfig(config)`, `applyPaletteToResolvedConfig(resolved, palette)` και `resolveColorValue(value, palette, fallback)` – βλ. [Χρωματική παλέτα](/el/docs/configuration-fonts-colors-viewers#παλέτα-χρωμάτων).
+
+Οι συναρτήσεις επίλυσης των οποίων οι προεπιλογές προκύπτουν διαδοχικά από άλλη ενότητα παίρνουν εκείνη την ενότητα, ήδη επιλυμένη, ως επιπλέον όρισμα. Τα `resolveUnorderedListsConfig` και `resolveOrderedListsConfig` παίρνουν το επιλυμένο κυρίως κείμενο, επειδή οι προεπιλογές των λιστών για `fontFamily` και `color` προέρχονται από αυτό· το `resolveCalloutStylesConfig` παίρνει το επιλυμένο κυρίως κείμενο, τις επικεφαλίδες και τις λίστες με κουκκίδες (βλ. το παράδειγμα στα [Στιλ πλαισίων](/el/docs/configuration-callouts#στιλ-πλαισίων)), και το `resolveHeadingStylesConfig` την επιλυμένη σελίδα, το κυρίως κείμενο και τις δύο ενότητες λιστών. Ελέγξτε τις δηλώσεις τύπων του πακέτου για την ακριβή υπογραφή της καθεμίας:
+
+```ts
+import { resolveBodyTextConfig, resolveUnorderedListsConfig } from 'postext';
+
+const body = resolveBodyTextConfig({ fontFamily: 'Inter' });
+const lists = resolveUnorderedListsConfig({ bulletChar: '—' }, body);
+// => lists.fontFamily === 'Inter' (inherited)
+```
+
+Εξάγονται επίσης στατικά σύνολα προεπιλογών – οι τιμές που χρησιμοποιούνται όταν δεν υπάρχει διαδοχική κληρονομιά: `DEFAULT_PAGE_CONFIG`, `DEFAULT_CUT_LINES`, `DEFAULT_PAGE_NUMBERING`, `PAGE_SIZE_PRESETS`, `DEFAULT_LAYOUT_CONFIG`, `DEFAULT_COLUMN_RULE`, `DEFAULT_COLUMN_BALANCING`, `DEFAULT_BODY_TEXT_CONFIG`, `DEFAULT_HYPHENATION_CONFIG`, `DEFAULT_HEADINGS_CONFIG`, `DEFAULT_UNORDERED_LISTS_STATIC`, `DEFAULT_ORDERED_LISTS_STATIC`, `DEFAULT_PARAGRAPH_STYLES`, `DEFAULT_CALLOUT_STYLES`, `DEFAULT_CALLOUT_STYLE_STATIC`, `DEFAULT_PARTS_CONFIG`, `DEFAULT_HEADING_STYLES`, `DEFAULT_TOC_CONFIG`, `DEFAULT_MATH_CONFIG`, `DEFAULT_DIAGRAM_STYLE_CONFIG`, `DEFAULT_DEBUG_CONFIG`, `DEFAULT_HTML_VIEWER_CONFIG`, `DEFAULT_PDF_GENERATION_CONFIG`, `DEFAULT_COLOR_PALETTE`, `DEFAULT_MAIN_COLOR`, `DEFAULT_MAIN_COLOR_ID`, `DEFAULT_MAIN_COLOR_NAME`, `DEFAULT_MAIN_COLOR_HEX`, καθώς και οι προεπιλογές των στοιχείων κεφαλίδας και υποσέλιδου (`DEFAULT_HEADER_FOOTER_SLOT`, `DEFAULT_HEADER_SLOT`, `DEFAULT_FOOTER_SLOT`, `DEFAULT_TEXT_ELEMENT`, `DEFAULT_RULE_ELEMENT`, `DEFAULT_BOX_ELEMENT`) και το `defaultResourceTypes(locale)`, που λαμβάνει υπόψη τη γλώσσα (βλ. [Τύποι πόρων](/el/docs/configuration-resources#τύποι-πόρων)).
+
+### Αφαίρεση προεπιλογών
+
+Όταν αποθηκεύετε μια ρύθμιση (π.χ. στο localStorage ή σε αρχείο), χρησιμοποιήστε το `stripConfigDefaults` για να αφαιρέσετε τις τιμές που συμπίπτουν με τις προεπιλογές. Έτσι οι αποθηκευμένες ρυθμίσεις μένουν ελάχιστες – αποθηκεύονται μόνο οι σκόπιμες παρακάμψεις:
+
+```ts
+import { stripConfigDefaults } from 'postext';
+
+const minimal = stripConfigDefaults(fullConfig);
+// Only properties that differ from defaults remain
+```
+
+Υπάρχουν και μεμονωμένες συναρτήσεις αφαίρεσης, μία για κάθε συνάρτηση επίλυσης: `stripPageDefaults`, `stripLayoutDefaults`, `stripBodyTextDefaults`, `stripHeadingsDefaults`, `stripHeadingStylesDefaults`, `stripTocDefaults`, `stripPartsDefaults`, `stripUnorderedListsDefaults`, `stripOrderedListsDefaults`, `stripMathDefaults`, `stripTableStyleDefaults`, `stripCaptionStyleDefaults`, `stripDiagramStyleDefaults`, `stripParagraphStylesDefaults`, `stripCalloutStylesDefaults`, `stripHeaderFooterDefaults`, `stripDesignSlotDefaults`, `stripDebugDefaults`, `stripHtmlViewerDefaults`, `stripPdfGenerationDefaults`.
+
+Ορισμένες προεπιλογές εξαρτώνται από την υπόλοιπη ρύθμιση: η εξισορρόπηση στηλών είναι ανενεργή σε πλέγμα χαρακτήρων και σε κατακόρυφο κείμενο, το `bodyText.avoidWidows` είναι ανενεργό σε πλέγμα χαρακτήρων (και το `bodyText.avoidOrphans` επίσης στην περιοχή `japan`), και οι υποσημειώσεις, οι λεζάντες και το ευρετήριο ακολουθούν τη γλώσσα του εγγράφου. Το `stripConfigDefaults` συγκρίνει κάθε τιμή με την προεπιλογή της ρύθμισης που του δίνεται, οπότε το `headings.balancing.enabled: true` μένει εκεί όπου η εξισορρόπηση είναι εξ ορισμού ανενεργή, και το `false` αφαιρείται εκεί. Με τον ίδιο τρόπο το `bodyText.avoidWidows: true` μένει σε πλέγμα χαρακτήρων. Μια συνάρτηση αφαίρεσης που καλείται μόνη της παίρνει αυτό το πλαίσιο ως ορίσματα: `stripHeadingsDefaults(headings, balancingOnByDefault(config))`, `stripIndexDefaults(index, locale)`, `stripCaptionStyleDefaults(captionStyle, locale)`, `stripFootnotesDefaults(footnotes, locale, writingMode)`, `stripBodyTextDefaults(bodyText, locale, avoidWidowsByDefault(config), avoidOrphansByDefault(config))`.
+
+Μια τιμή που λέει «τίποτα» κρατιέται όπου το τίποτα δεν είναι η προεπιλογή. Ένα στιλ επικεφαλίδας παίρνει την κεφαλίδα και το υποσέλιδο του εγγράφου όταν δεν ορίζει δικά του, οπότε ένα στιλ που τα αδειάζει (`footer: { elements: [] }` σε εξώφυλλο) κρατά την άδεια θέση, και τα `margins`, `layout` και `bodyStyle` του κρατιούνται ακόμη κι όταν είναι κενά. Ένα επίπεδο επικεφαλίδας που επανέρχεται στην προεπιλογή του κάτω από διαφορετικές τιμές που ισχύουν για όλες τις επικεφαλίδες κρατά την τιμή. Τα `calloutStyles: []` και `chipStyles: []` μένουν κενές λίστες: αν παραλείπονταν, θα επέστρεφε το ενσωματωμένο στιλ. Σε κάθε περίπτωση το `resolveAllConfig(stripConfigDefaults(config))` επιλύεται όπως το `resolveAllConfig(config)`.
+
+### Ανάλυση
+
+Η μηχανή εκθέτει τον λεκτικό αναλυτή Markdown και τον αναγνώστη frontmatter της. Χρησιμοποιήστε τους για να επιθεωρήσετε ένα έγγραφο πριν το κατασκευάσετε, ή για να τροφοδοτήσετε άλλα εργαλεία με την ίδια δομή μπλοκ που βλέπει το Postext:
+
+```ts
+import { parseMarkdown, extractFrontmatter } from 'postext';
+
+const source = '---\ntitle: Chapter One\n---\n\n# Opening\n\nThe story begins here.';
+
+const { metadata, content } = extractFrontmatter(source);
+// metadata.title === 'Chapter One'
+
+const blocks = parseMarkdown(content);
+// => [ { type: 'heading', level: 1, text: 'Opening', … },
+//      { type: 'paragraph', text: 'The story begins here.', … } ]
+```
+
+Δείτε τη σελίδα [Μορφή εγγράφου](/el/docs/document-format) για την πλήρη λίστα των δομών Markdown που αναγνωρίζει το Postext.
+
+### Χάρτης πηγής σελιδοποιημένου εγγράφου
+
+Το `sourceAt(doc, pageIndex, x, y, options?)` επιστρέφει ό,τι δείχνει ένα σημείο μιας σελίδας, από το εσωτερικότερο προς τα έξω, κάθε στοιχείο με το σταθερό του `id`, την `source` του (ένα εύρος του Markdown, έναν δείκτη JSON της ρύθμισης, ένα χαρακτηριστικό του ορίου σελίδας ή έναν πόρο) και το `rect` του. Το `elementsForSource(doc, start, end, options?)` επιστρέφει τι έγινε ένα εύρος του Markdown, σελίδα προς σελίδα, και το `findElement(doc, id)` ξαναβρίσκει ένα στοιχείο μετά από νέα σελιδοποίηση. Διαβάζουν ό,τι σφράγισε η σελιδοποίηση στο VDT και δεν σελιδοποιούν τίποτα. Το `composedPagePaintKey(page)` λέει αν μια στοιχειοθετημένη σελίδα ζωγραφίζει ό,τι ζωγράφιζε πριν. Τα είδη πηγής, τα id και ο τρόπος με τον οποίο μια στοιχειοθετημένη σελίδα σελιδοποιείται ξανά μόνο εκεί όπου άλλαξε βρίσκονται στις [Στοιχειοθετημένες σελίδες › Χάρτης πηγής](/el/docs/composed-pages#χάρτης-πηγής).
+
+### Φόρτωση γραμματοσειρών πριν από τη σελιδοποίηση
+
+Η σελιδοποίηση μετρά το κείμενο με τις παραλλαγές που έχει το σύνολο γραμματοσειρών τη στιγμή που τρέχει. Το `prepareFonts` φορτώνει κάθε παραλλαγή που ζητούν μια ρύθμιση και το κείμενό της πριν από την πρώτη κατασκευή: το κυρίως κείμενο, τις επικεφαλίδες, τις λίστες, τους τίτλους και τα σώματα των πλαισίων, τους πίνακες, τα κείμενα σχεδίασης, τις τρέχουσες κεφαλίδες, τα περιεχόμενα, τον κώδικα και τα γράμματα των κόμικ, σε κάθε βάρος και κλίση που ορίζει η ρύθμιση (τις τέσσερις της οικογένειας του κυρίως κειμένου, αφού τα `**` και `*` στοιχειοθετούν έντονα και πλάγια σε αυτήν). Κάθε παραλλαγή φορτώνεται για τους χαρακτήρες που στοιχειοθετεί το έγγραφο, οπότε μια οικογένεια που σερβίρεται σε τμήματα `unicode-range` (Latin Extended, ελληνικά, αραβικά, τα τμήματα CJK των Google Fonts και του Fontsource) φέρνει τα αρχεία που χρειάζεται το κείμενο.
+
+```ts
+import { prepareFonts, buildDocument, buildDocumentWithFonts } from 'postext';
+
+// The host's files: the PDF font provider's contract, so one function serves both.
+async function resolve(family: string, weight: number, style: 'normal' | 'italic') {
+  const id = family.toLowerCase().replace(/\s+/g, '-');
+  return `https://cdn.jsdelivr.net/npm/@fontsource/${id}@5/files/${id}-latin-${weight}-${style}.woff2`;
+}
+
+const report = await prepareFonts(content, config, { resolve });
+// report.loaded, report.missing, report.synthesized: { family, weight, style }[]
+const doc = buildDocument(content, config);
+
+// Or in one call: prepare, build, load any face the pages used that was not there, build again.
+const same = await buildDocumentWithFonts(content, config, { resolve });
+```
+
+- **Οι παραλλαγές που δηλώνει η σελίδα** (ένας κανόνας `@font-face`, ένα `FontFace` που έχει ήδη προστεθεί) φορτώνονται μέσω του συνόλου γραμματοσειρών (`document.fonts.load`, ή `self.fonts` σε worker). **Οι παραλλαγές που δεν δηλώνει** ζητούνται από το `resolve(family, weight, style, { text, codePoints })`, το οποίο απαντά με ένα αρχείο (bytes ή URL), με περισσότερα αρχεία (τα τμήματα μιας παραλλαγής), με `{ source, unicodeRange, weight, style }` για ένα τμήμα ή ένα μεταβλητό εύρος, ή με `null`. Η μηχανή τα προσθέτει ως `FontFace` μόλις φορτωθούν όλα, με τη σειρά της ρύθμισης και κάθε απάντησης (latin, μετά latin-ext, μετά greek όταν έτσι απαντά η συνάρτηση επίλυσης), ώστε το σύνολο γραμματοσειρών να είναι το ίδιο όποια σειρά κι αν φτάσουν τα αρχεία. Τα καταχωρίζει επίσης στο μητρώο γραμματοσειρών που διαβάζουν οι [εικόνες SVG](/el/docs/configuration-resources#γραμματοσειρές-στο-κείμενο-svg) και οι worker σελιδοποίησης. Μια συνάρτηση επίλυσης μπορεί να δηλώσει μόνη της την παραλλαγή (προσθέτοντας ένα φύλλο στιλ) και να απαντήσει `null`.
+- **Η αναφορά** καταγράφει στο `loaded` τις παραλλαγές για τις οποίες απαντά μια φορτωμένη παραλλαγή (ή μια εγκατεστημένη οικογένεια), στο `missing` όσες λείπουν ακόμη, και στο `synthesized` όσες ο browser θα σχεδίαζε από άλλο βάρος ή κλίση· το `added` μετρά τα `FontFace` που προστέθηκαν από τα αρχεία της συνάρτησης επίλυσης. Το `timeoutMs` (10.000 εξ ορισμού) οριοθετεί την αναμονή· μια παραλλαγή που φορτώνεται ακόμη μετράει τότε ως ελλείπουσα. Όπου δεν υπάρχει σύνολο γραμματοσειρών (Node), το `prepareFonts` δεν κάνει τίποτα και αναφέρει όλες τις παραλλαγές φορτωμένες.
+- **Το `buildDocumentWithFonts(content, config, options)`** προετοιμάζει, κατασκευάζει με το `buildDocumentAsync`, διαβάζει τις παραλλαγές με τις οποίες οι σελίδες στοιχειοθέτησαν πράγματι κείμενο, φορτώνει όσες δεν μπορούσε να δώσει το σύνολο γραμματοσειρών (ένα βάρος που αποκαλύπτουν μόνο οι σελίδες ζητείται από το `resolve` ακόμη κι όταν άλλο βάρος της οικογένειας θα απαντούσε γι’ αυτό), και κατασκευάζει ξανά (το πολύ δύο επιπλέον κατασκευές). Το `withLoadedFonts(build, options)` κάνει το ίδιο γύρω από οποιαδήποτε συνάρτηση κατασκευής, για ένα βιβλίο που κατασκευάζεται κεφάλαιο προς κεφάλαιο ή για ένα πακέτο (`buildBundle`) που επιστρέφει πολλά έγγραφα. Το `options.onFonts` λαμβάνει την τελική αναφορά.
+- **Μετά την κατασκευή**, κάθε παραλλαγή στην οποία στοιχειοθετήθηκε το κείμενο και που δεν μπορούσε να δώσει το σύνολο γραμματοσειρών καταγράφεται στο `doc.contentWarnings` ως `fontFallback` (βλ. [Προειδοποιήσεις στο έγγραφο](#προειδοποιήσεις-στο-έγγραφο)).
+
+**Στιλ ψηφίων.** Ένα στιλ με [`figureStyle`](/el/docs/configuration-fonts-colors-viewers#στιλ-ψηφίων) στοιχειοθετεί το κείμενό του σε μια οικογένεια χαρακτηριστικών: το όνομα της βασικής οικογένειας με τα χαρακτηριστικά OpenType της μετά από `@` (`EB Garamond@onum`). Το `prepareFonts` και το `resolve` ερωτώνται για τη βασική οικογένεια, και η μηχανή δηλώνει τις παραλλαγές της οικογένειας χαρακτηριστικών από τα ίδια αρχεία με τον περιγραφέα `featureSettings`. Το `FontPayload` ενός worker σελιδοποίησης δέχεται ένα προαιρετικό `featureSettings` για μια τέτοια παραλλαγή, με `family` την οικογένεια χαρακτηριστικών και buffer το αρχείο της βασικής οικογένειας. Το `configFeatureFamilies(config)` καταγράφει τις οικογένειες χαρακτηριστικών στις οποίες μια ρύθμιση στοιχειοθετεί κείμενο. Ένας host που στοιχειοθετεί κείμενο σε παραλλαγές των οποίων δεν έχει αρχεία ονομάζει τις οικογένειες που μπορούν να πάρουν χαρακτηριστικά με το `setFigureStyleFamilies((family) => boolean)`· οι υπόλοιπες κρατούν τα δικά τους ψηφία. Τα `baseFontFamily` και `featureFamilyParts` αναλύουν ένα τέτοιο όνομα, το `withFigureStyle(fontFamily, figureStyle)` το συνθέτει, και το `freezeFontFeatures(bytes, features)` επιστρέφει ένα αντίγραφο ενός αρχείου TrueType ή OpenType του οποίου ο πίνακας `cmap` αντιστοιχίζει τους χαρακτήρες στους γλύφους που δίνουν οι απλές αντικαταστάσεις των χαρακτηριστικών, για έναν καμβά που δεν εφαρμόζει χαρακτηριστικά (Skia στο Node).
+
+Οι παραλλαγές που φτάνουν αργότερα εντοπίζονται αυτόματα. Για κάθε σύνολο γραμματοσειρών, η μηχανή καταγράφει ποιες παραλλαγές κάθε οικογένειας ήταν φορτωμένες την τελευταία φορά που κοίταξε· μια κατασκευή κοιτάζει ξανά στην αρχή της (μόνο όταν το σύνολο μεγάλωσε ή μίκρυνε, φορτώνει, ή τελείωσε τη φόρτωση μιας παραλλαγής) και απορρίπτει ό,τι είχε μετρηθεί στις οικογένειες των οποίων οι παραλλαγές άλλαξαν. Το `watchFonts(fontSet)` κάνει το ίδιο καθώς φορτώνονται οι παραλλαγές, το πολύ μία φορά ανά καρέ κίνησης όσα τμήματα κι αν φέρει μια ριπή, και το `onFontsChanged(listener)` λέει στον host ποιες οικογένειες άλλαξαν, ώστε να μπορεί να σελιδοποιήσει ξανά τις σελίδες:
+
+```ts
+import { watchFonts, onFontsChanged } from 'postext';
+
+const stop = watchFonts();                         // document.fonts by default
+const off = onFontsChanged((families) => relayout());
+```
+
+Το `prepareFonts` ξεκινά την παρακολούθηση στο σύνολο στο οποίο φορτώνει (το `watch: false` την αφήνει ανενεργή).
+
+### Κρυφή μνήμη μετρήσεων
+
+Η μέτρηση του κειμένου είναι το ακριβό βήμα της σελιδοποίησης. Δύο είδη κρυφής μνήμης το κρατούν φθηνό:
+
+- **Μια κρυφή μνήμη μπλοκ που σας ανήκει.** Το `createMeasurementCache()` επιστρέφει ένα `MeasurementCache` που θυμάται κάθε μετρημένη παράγραφο, με κλειδί το κείμενό της, τις γραμματοσειρές, το πλάτος, τις επιλογές αλλαγής γραμμών και το ενεργό λεξικό συλλαβισμού. Δώστε το ως τρίτο όρισμα του `buildDocument` (ή του `buildDocumentAsync`) για να επαναχρησιμοποιείτε μετρήσεις στα περάσματα τοποθέτησης μιας κατασκευής και από κατασκευή σε κατασκευή: ένας επεξεργαστής που σελιδοποιεί το έγγραφο σε κάθε πάτημα πλήκτρου μετρά τότε μόνο τις παραγράφους που άλλαξαν. Χωρίς αυτήν, κάθε πέρασμα μετρά ξανά κάθε μπλοκ. Μια παράγραφος που διαβάζεται από την κρυφή μνήμη είναι ίδια με μια που μετρήθηκε από την αρχή, οπότε μια κατασκευή με κρυφή μνήμη στοιχειοθετεί κάθε γραμμή όπως μια κατασκευή χωρίς αυτήν· στο postext 1.4.1 μια παράγραφος από την κρυφή μνήμη έχανε το σημάδι της κοντής τελευταίας γραμμής, και η σύσφιξη κοντών γραμμών και η εξισορρόπηση στηλών μπορούσαν τότε να τη σπάσουν διαφορετικά. Η κρυφή μνήμη φέρει τη γενιά μετρήσεων με την οποία γεμίστηκε: όταν παραλλαγές μιας οικογένειας φτάνουν ή φεύγουν, η επόμενη αναζήτησή της απορρίπτει τα μπλοκ που στοιχειοθετήθηκαν σε εκείνη την οικογένεια, οπότε μια κρυφή μνήμη που διατηρείται κατά τις φορτώσεις γραμματοσειρών δεν σερβίρει ποτέ γραμμές μετρημένες με εναλλακτική γραμματοσειρά.
+- **Καθολικές κρυφές μνήμες πλατών.** Τα πλάτη των λέξεων αποθηκεύονται ανά συμβολοσειρά γραμματοσειράς σε κατάσταση επιπέδου module που μοιράζεται κάθε κατασκευή της σελίδας, και το pretext κρατά δική του κρυφή μνήμη. Η μηχανή απορρίπτει τα πλάτη μιας οικογένειας όταν αλλάζουν οι παραλλαγές της (στην αρχή μιας κατασκευής, από το `watchFonts`, από το `prepareFonts` και το `loadBundleFonts`)· η κρυφή μνήμη του pretext δεν έχει ευρετήριο οικογενειών και αδειάζει ολόκληρη.
+
+```ts
+import { buildDocument, createMeasurementCache, evictFontFamilies, clearMeasurementCache } from 'postext';
+
+const cache = createMeasurementCache();
+let doc = buildDocument(content, config, cache);
+
+// A face of "EB Garamond" was added to document.fonts: the next build sees it,
+// with the same cache, and measures that family again.
+doc = buildDocument(content, config, cache);
+
+// A host that changes faces the engine cannot see (a font set of its own) says so:
+evictFontFamilies(['EB Garamond']);   // that family's widths and cached blocks
+clearMeasurementCache();              // every family
+```
+
+Για εφαρμογές που μετρούν κείμενο κομμάτι κομμάτι, τα `cachedMeasureBlock(text, font, maxWidthPx, lineHeightPx, options, cache)` και `cachedMeasureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cache)` δέχονται τα ορίσματα των `measureBlock` και `measureRichBlock` και, τελευταία, την κρυφή μνήμη.
+
+### Ο αλγόριθμος αλλαγής γραμμών (WebAssembly)
+
+Οι παράγραφοι χωρίζονται σε γραμμές με τον αλγόριθμο Knuth–Plass. Από το postext 1.33 η μηχανή τον εκτελεί σε έναν αλγόριθμο αλλαγής γραμμών γραμμένο σε Rust και μεταγλωττισμένο σε WebAssembly (30 KB, μέσα στο πακέτο). Επιλέγει τις ίδιες αλλαγές γραμμής με τον αλγόριθμο σε TypeScript, με την ίδια αριθμητική με την ίδια σειρά, και ένα ολόκληρο βιβλίο σελιδοποιείται περίπου 15% γρηγορότερα. Δεν χρειάζεται καμία προετοιμασία:
+
+- Σε worker, στο Node και στο Bun, το module μεταγλωττίζεται στην πρώτη παράγραφο.
+- Στο κύριο νήμα μιας σελίδας, όπου ένας browser μεταγλωττίζει ένα module αυτού του μεγέθους μόνο ασύγχρονα, μεταγλωττίζεται στο παρασκήνιο και μέχρι τότε απαντά ο αλγόριθμος σε TypeScript. Ένα `await initLineBreaker()` πριν από την πρώτη σελιδοποίηση τον βάζει σε λειτουργία από την πρώτη παράγραφο· επιλύεται σε `false` όπου το WebAssembly δεν είναι διαθέσιμο.
+- Όπου λείπει το WebAssembly, ή το απορρίπτει μια Content Security Policy (`script-src` χωρίς `'wasm-unsafe-eval'`), ο αλγόριθμος σε TypeScript απαντά για κάθε παράγραφο.
+
+Και οι δύο επιλέγουν τις ίδιες αλλαγές γραμμής, οπότε το ποιος απάντησε δεν αλλάζει ποτέ μια σελιδοποίηση. Το `useWasmLineBreaker(false)` κρατά τον αλγόριθμο σε TypeScript, για σύγκριση των δύο.
+
+```ts
+import { initLineBreaker, buildDocument } from 'postext';
+
+await initLineBreaker(); // optional: the first layout already uses it
+const doc = buildDocument({ markdown }, config);
+```
+
+
+### Καθολική κατάσταση κοινή σε μία σελίδα
+
+Μέρος της κατάστασης του Postext βρίσκεται σε μεταβλητές επιπέδου module. Ό,τι εισάγει το `postext` στο ίδιο JavaScript realm τη μοιράζεται: μια σελίδα και τα scripts της μοιράζονται ένα αντίγραφο, ενώ κάθε iframe και κάθε worker έχει το δικό του. Ένα έγγραφο ανά σελίδα δεν το αντιλαμβάνεται ποτέ. Πολλά έγγραφα σε μία σελίδα – δύο ζωντανές προεπισκοπήσεις, μια συλλογή παραδειγμάτων – το αντιλαμβάνονται:
+
+- **Εικόνες πόρων.** Το `registerResourceImage(fileId, image)` γεμίζει ένα μητρώο με κλειδί το `fileId`, το οποίο διαβάζουν τα `renderPage` και `renderPageToCanvas`. Δύο έγγραφα που καταχωρίζουν και τα δύο το `figure.svg` μοιράζονται αυτή την καταχώριση: η τελευταία καταχώριση ισχύει, και για τα δύο. Δώστε στα id αρχείων ένα πρόθεμα ανά έγγραφο, και καλέστε το `unregisterResourceImage(fileId)` ή το `clearResourceImages()` όταν ένα έγγραφο φεύγει. Τα ράστερ που κρατά στην κρυφή μνήμη το backend του καμβά έχουν το ίδιο κλειδί και απορρίπτονται μαζί με την εικόνα.
+- **Μετρήσεις κειμένου.** Τα μετρημένα πλάτη αποθηκεύονται ανά συμβολοσειρά γραμματοσειράς και κείμενο για ολόκληρο το realm. Όταν παραλλαγές μιας οικογένειας φτάνουν ή φεύγουν, η μηχανή απορρίπτει τα πλάτη εκείνης της οικογένειας για κάθε έγγραφο (βλ. [Φόρτωση γραμματοσειρών πριν από τη σελιδοποίηση](#φόρτωση-γραμματοσειρών-πριν-από-τη-σελιδοποίηση))· το `clearMeasurementCache()` τα απορρίπτει όλα.
+- **Επιλυμένες ρυθμίσεις.** Κάθε αντικείμενο ρύθμισης επιλύεται μία φορά και το αποτέλεσμα αποθηκεύεται στην κρυφή μνήμη για εκείνο το αντικείμενο. Κάθε κατασκευή συγκρίνει πρώτα το αντικείμενο με το κείμενο που είχε όταν επιλύθηκε (ένα `JSON.stringify`, περίπου 0,1 ms για ρύθμιση βιβλίου 55 KB και 1,5 ms για ρύθμιση 240 KB), οπότε μια ρύθμιση που άλλαξε επί τόπου, σε οποιοδήποτε βάθος (`config.bodyText.fontSize = …`, ένα χρώμα της παλέτας), επιλύεται ξανά. Το `invalidateConfig(config)` απορρίπτει την επίλυση με το χέρι. Τα `stableStringify` και `hashString` δίνουν ένα κλειδί περιεχομένου που δεν εξαρτάται από τη σειρά των κλειδιών, για host που κρατούν σελιδοποιήσεις στην κρυφή μνήμη ανά ρύθμιση.
+- **Γλώσσα συλλαβισμού.** Κάθε κατασκευή ορίζει τη γλώσσα συλλαβισμού όλης της διεργασίας στο `bodyText.hyphenation.locale` του εγγράφου της. Τα εξαγόμενα `hyphenateText(text)` και `layoutDesignSlot` χρησιμοποιούν τη γλώσσα της τελευταίας κατασκευής εκτός αν δώσετε μία: καλέστε `hyphenateText(text, 'es')`.
+- **Μηχανή μαθηματικών.** Υπάρχει μία μηχανή MathJax και μία κρυφή μνήμη αποδοσμένων τύπων για το realm· το `initMathEngine()` την ξεκινά για όλους.
+- **Αλγόριθμος αλλαγής γραμμών.** Υπάρχει ένας αλγόριθμος αλλαγής γραμμών WebAssembly για το realm, μεταγλωττισμένος μία φορά· το `useWasmLineBreaker(false)` τον απενεργοποιεί για όλους.
+
+Η απλούστερη απομόνωση είναι ένα realm ανά έγγραφο: ένα iframe ανά ζωντανό παράδειγμα (μια ενσωμάτωση CodePen είναι τέτοιο), ή ένας [worker σελιδοποίησης](#σελιδοποίηση-σε-web-worker) ανά έγγραφο για τις μετρήσεις και τον συλλαβισμό (οι εικόνες εξακολουθούν να καταχωρίζονται στη σελίδα).
+
+### Έγγραφα Word (`postext/word`)
+
+Η υποδιαδρομή `postext/word` γράφει και διαβάζει έγγραφα Word (`.docx`) χωρίς DOM, στον browser, σε Worker ή στο Node. Οι διάλογοι Word του Sandbox και οι εντολές `docx` και `import-docx` της γραμμής εντολών βασίζονται σε αυτήν (βλ. [Γραμμή εντολών › docx και import-docx](/el/docs/command-line#docx-και-import-docx) και [Sandbox › Έγγραφα Word](/el/docs/sandbox-books-saving#έγγραφα-word)). Από το postext 1.68.
+
+```ts
+import { buildDocument } from 'postext';
+import { semanticDocx, facsimileDocx, planWordFonts, isExportedDocx, applyDocxEdits } from 'postext/word';
+import { decompressWoff2 } from 'postext-pdf';
+
+const chapters = [{ id: 'ch1', title: 'Field notes', markdown }];   // the same ids at export and import
+
+// Μορφοποιημένο: ρέον κείμενο με τη σχεδίαση του βιβλίου, με ενσωματωμένες τις γραμματοσειρές του.
+const fonts = await planWordFonts(faces, { decompressWoff2 });   // faces: { family, weight, style, files }[]
+const formatted = await semanticDocx({ chapters, config, resources, resourceBytes, fonts, title: 'Field notes' });
+
+// Σημασιολογικό: το ίδιο κείμενο ως σκέτο περιεχόμενο, σε απλά στιλ του Word.
+const semantic = await semanticDocx({ chapters, config, resources, resourceBytes, design: 'plain', title: 'Field notes' });
+
+// Πανομοιότυπο σελίδων: οι σελιδοποιημένες σελίδες, κάθε γραμμή σε σταθερό πλαίσιο κειμένου.
+const docs = chapters.map((c) => buildDocument({ markdown: c.markdown, resources }, config));
+const facsimile = await facsimileDocx({ docs, chapters, resources, resourceBytes, fonts });
+
+// Το διορθωμένο αρχείο, συγχωνευμένο στο βιβλίο όπως είναι τώρα.
+if (isExportedDocx(edited)) {
+  const result = applyDocxEdits(edited, { chapters: current, resources });
+  for (const e of result.edits) console.log(e.status, e.reason ?? '', e.before, '→', e.after);
+  if (result.changed) save(result.chapters, result.resources);
+}
+```
+
+- **Το `semanticDocx(options)`** επιλύεται στα bytes του `.docx` (ένα `Uint8Array`). Δέχεται `chapters` (`{ id, title?, markdown }`), `config`, `resources` με `resourceBytes(fileId)` για τα bytes των εικόνων τους, `rasterizeSvg(svg, width, height)` για το PNG που χρειάζεται το Word δίπλα σε ένα SVG (χωρίς αυτό ένα SVG παραλείπεται), `fonts` (ένα σχέδιο από το `planWordFonts`), `title`, `author`, `date` (μια σταθερή ημερομηνία ISO κάνει τα bytes αναπαραγώγιμα) και `onWarning` για ό,τι το Word στοιχειοθετεί με τον δικό του τρόπο (`{ code, message, chapter? }`). Οι εξισώσεις χρειάζονται τον μετατροπέα από TeX σε Word, που φορτώνεται στην πρώτη χρήση· χωρίς αυτόν μένουν σε TeX, με προειδοποίηση `mathUnavailable`. Το `design` επιλέγει την εμφάνιση: το `'book'` (η προεπιλογή) στοιχειοθετεί το κείμενο με τη σχεδίαση του βιβλίου όσο το επιτρέπει το Word, και το `'plain'` γράφει μόνο το περιεχόμενο (A4, μία στήλη, Arial) σε στιλ του Word που ονομάζουν κάθε μέρος.
+- **Το `facsimileDocx(options)`** δέχεται `docs`, ένα `VDTDocument` ανά κεφάλαιο με τη σειρά των `chapters` (την αλυσίδα εκτύπωσης από την οποία σχεδιάζεται το PDF), και τα ίδια `resources`, `resourceBytes`, `rasterizeSvg`, `fonts`, `title`, `author`, `date` και `onWarning`. Το `onProgress(done, total)` μετρά τις σελίδες που γράφτηκαν. Γράφει το πανομοιότυπο σελίδων: κάθε γραμμή σε σταθερό πλαίσιο κειμένου, όπως την τυπώνει το PDF, για να δει κανείς τη σελιδοποίηση στο Word για υπολογιστή. Το `formattedDocx` είναι το παλιό του όνομα, που διατηρείται.
+- **Το `planWordFonts(faces, options)`** μετατρέπει τις παραλλαγές του βιβλίου (`{ family, weight, style, files }`: WOFF2 ή sfnt, οποιονδήποτε αριθμό τμημάτων unicode-range) στις στατικές παραλλαγές TrueType που ενσωματώνει το Word. Το `decompressWoff2` από το `postext-pdf` διαβάζει WOFF2· τα `usedText` και `fontStrings` παραλείπουν τα τμήματα και τις παραλλαγές που δεν χρησιμοποιεί η εξαγωγή· το `familySuffix` (προεπιλογή `' PTX'`) προστίθεται σε κάθε ενσωματωμένη οικογένεια. Τα `warnings` του ονομάζουν τις παραλλαγές που παραλείφθηκαν (`restricted`, `cff`, `variable`, `missing`, `merge-failed`) και όσες ενσωματώθηκαν μόνο για προεπισκόπηση και εκτύπωση (`preview-print`).
+- **Το `isExportedDocx(bytes)`** λέει αν ένα αρχείο φέρει τον χάρτη εξαγωγής, και δεν προκαλεί ποτέ εξαίρεση. Το `readExportMap(files)` διαβάζει τον ίδιο τον χάρτη από τα αποσυμπιεσμένα μέρη (το `unzipSync` του fflate): `exportId`, `variant`, `engine`, τα κεφάλαια με τα hash τους, και το αντίγραφο του κειμένου που εξήχθη.
+- **Το `applyDocxEdits(bytes, { chapters, resources })`** είναι σύγχρονο. Επιστρέφει κάθε κεφάλαιο με τις διορθώσεις εφαρμοσμένες (`chapters`), βαθιά αντίγραφα των πόρων των οποίων η διατύπωση άλλαξε (`resources`), `edits`, `comments`, `variant` (`formatted`, `semantic` ή `facsimile`), `writer`, `design`, `exportId` και `changed`. Κάθε επεξεργασία έχει `chapter`, ή `resourceId` και `field` (`caption`, `note`, `alt`, `cell:<row>:<col>`)· `start` και `end` στο τρέχον κείμενο· `before`, `after`· `kind` (`text`, `format`, `paragraph`, `tracked`)· και `status` με το `reason` του: `applied`, `conflict` (`changed-since-export`, `target-missing`, `no-snapshot`, `overlap`) ή `rejected` (`generated`, `citation`, `citation-part`, `format-crosses-markup`, `format-partial`, `bookmarks-lost`, `resource-removed`). Μια επεξεργασία μέσα σε παραπομπή έχει επίσης `citation` και `citationPart`. Κάθε σχόλιο έχει τον `author`, το `text` και τη θέση του (το `start` είναι -1 για σχόλιο που δεν αφορά κείμενο της εξαγωγής). Ένα αρχείο που δεν είναι εξαγόμενο `.docx` προκαλεί `DocxReadError`. Τα id των κεφαλαίων πρέπει να είναι εκείνα της εξαγωγής: μια επεξεργασία σε άγνωστο κεφάλαιο αναφέρεται, δεν εφαρμόζεται.
+
+Οποιοδήποτε άλλο αρχείο Word διαβάζεται σε Markdown με ένα πρότυπο στιλ:
+
+```ts
+import { readDocx, parseTemplate, emptyTemplate, analyzeDocx, wordToPostext } from 'postext/word';
+
+const word = readDocx(bytes);                                    // a Uint8Array or an ArrayBuffer
+const template = parseTemplate(word.embeddedTemplate) ?? emptyTemplate();
+const report = analyzeDocx(word, template, config);              // report.verdict, report.findings
+const { chapters, pictures, tables } = wordToPostext(word, {
+  template, config, chapters: 'split', existingIds: new Set(), untitledChapter: 'Untitled',
+});
+```
+
+- **Το `readDocx(bytes)`** διαβάζει το αρχείο σε ένα μοντέλο Word: τα στιλ, τις παραγράφους, τις σημειώσεις και τις εικόνες του, τον `title` του εγγράφου, και το πρότυπο εισαγωγής που φέρει το αρχείο (`embeddedTemplate`, που γράφουν οι εξαγωγές Word του postext 1.67 και παλαιότερων). Ένα αρχείο που δεν είναι έγγραφο Word προκαλεί `DocxReadError`.
+- **Το `wordToPostext(word, settings)`** μετατρέπει το μοντέλο σε κεφάλαια (`{ title, markdown }`), εικόνες και πίνακες. Το πρότυπο αντιστοιχίζει κάθε στιλ του Word σε μια επικεφαλίδα, ένα στιλ παραγράφου, ένα πλαίσιο, ένα παράθεμα ή μια λεζάντα της ρύθμισης. Το `chapters: 'split'` ανοίγει κεφάλαιο σε κάθε επικεφαλίδα επιπέδου 1, το `'single'` κρατά ένα. Οι εικόνες (`id`, `media.bytes`, `caption`, `alt`) και οι πίνακες (`id`, `model`, `caption`) αποθηκεύονται από τον host ως πόροι· το `skippedPictures` ονομάζει τις εικόνες EMF, WMF και TIFF που παραλείφθηκαν.
+- **Το `analyzeDocx(word, template, config)`** είναι η αναφορά ποιότητας που δείχνει το Sandbox πριν από μια εισαγωγή: τα στιλ σε χρήση, πόσες παράγραφοι έχουν στιλ, και ευρήματα όπως `directFormatting`, `manualHeadings` και `typedNumbering`, το καθένα με πλήθος και παραδείγματα.
+- **Τα `wordStyleTracking(word, template, config)`** και **`applyStyleTracking(config, tracking)`** μεταφέρουν την αραίωση χαρακτήρων των στιλ του Word στα στιλ της ρύθμισης που δεν ορίζουν καμία.
+
+
+### Πακέτα InDesign (`postext-idml`)
+
+Το πακέτο `postext-idml` γράφει τις σελιδοποιημένες σελίδες ως πακέτο InDesign Markup (`.idml`), ώστε ένας σχεδιαστής να ολοκληρώσει το βιβλίο στο InDesign, και διαβάζει ένα `.idml` σε βιβλίο Postext. Όπως το πανομοιότυπο σελίδων για το Word, η εξαγωγή βασίζεται στη λίστα σχεδίασης των σελίδων, χωρίς DOM. Η εντολή `idml` της γραμμής εντολών βασίζεται σε αυτό (βλ. [Γραμμή εντολών › idml](/el/docs/command-line#idml)). Είναι ξεχωριστό πακέτο από το postext 1.76 (`npm install postext-idml`· στο JSR, `@postext/idml`)· από την 1.71 έως την 1.75 η εξαγωγή ήταν η υποδιαδρομή `postext/idml`, την οποία η 1.76 δεν έχει πια.
+
+```ts
+import { buildDocument } from 'postext';
+import { idmlDocument } from 'postext-idml';
+
+const docs = chapters.map((c) => buildDocument({ markdown: c.markdown, resources }, config));
+const { bytes, links } = idmlDocument({ docs, resourceBytes, images: 'embed', title: 'Field notes' });
+```
+
+- **Το `idmlDocument(options)`** επιστρέφει τα bytes του πακέτου (`bytes`, ένα `Uint8Array`) και, με `images: 'link'`, τις εικόνες που πρέπει να γραφτούν δίπλα του (`links`: `{ path, bytes }`, διαδρομές όπως `Links/photo.jpg` σχετικές με το `.idml`). Δέχεται `docs` (ένα `VDTDocument` ανά κεφάλαιο, με τη σειρά του βιβλίου), `resourceBytes(fileId)` για τα bytes των εικόνων, `images` (`'embed'`, η προεπιλογή, ή `'link'`), `title`, `fontStyleName(family, weight, italic)` για το όνομα που δίνει το InDesign σε μια παραλλαγή (η προεπιλογή παράγει `Regular`, `Bold Italic`… από το βάρος και την κλίση· δώστε τα δικά τους ονόματα στιλ των παραλλαγών όταν διαφέρουν, όπως `Roman`), `styleNames` για τα στιλ παραγράφου του κειμένου εκτός στοιχειοθετημένων πλαισίων (ανά ρόλο: `body`, `heading`, `list`…), `forms` (προεπιλογή `true`: οι ετικέτες με πεδίο φόρμας γίνονται πεδία φόρμας του InDesign) και `onWarning` (`{ code, message }`).
+- Το `lineBreaks` είναι `'keep'` (η προεπιλογή) ή `'reflow'`. Με `'keep'` κάθε γραμμή τελειώνει εκεί όπου την τελείωσε το Postext, οπότε το InDesign δείχνει τις ίδιες γραμμές με το PDF. Με `'reflow'` ο συνθέτης του InDesign σπάει ξανά τις παραγράφους και οι αλλαγές γραμμής μπορεί να διαφέρουν. Το `spreads` είναι `'facing'` (δύο σελίδες ανά δισέλιδο γύρω από τη ράχη, η πρώτη μόνη) ή `'single'`· η προεπιλογή είναι `'facing'` για βιβλίο με περιθώρια αντικριστών σελίδων (`page.margins.mirror`). Το `fontFile(family, weight, italic)` επιστρέφει το αρχείο γραμματοσειράς μιας παραλλαγής (bytes TrueType ή OpenType): το πακέτο ονομάζει τότε κάθε παραλλαγή όπως ο πίνακας name του αρχείου, που είναι ο τρόπος με τον οποίο τη βρίσκει το InDesign, και το αποτέλεσμα φέρει `fonts` (`{ path, bytes }`, για να γραφτούν ως `Document fonts/<file>` δίπλα στο `.idml`). Το `inlineObjects: false` παραλείπει τα εντός κειμένου μαθηματικά, τη μουσική και τα χρωματικά δείγματα, με προειδοποίηση `text.inline`.
+- Οι σελίδες στέκονται στο κομμένο μέγεθός τους σε δισέλιδα (`spreads`), σε ενότητες που φέρουν το στιλ αρίθμησης σελίδων (αραβικοί ή λατινικοί αριθμοί), με το περιθώριο αιμορραγίας της πρώτης σελίδας ως περιθώριο του εγγράφου. Οι γραμμές, τα πλαίσια, οι διαδρομές και οι εικόνες γίνονται γραμμές, ορθογώνια, πολύγωνα και πλαίσια γραφικών· τα χρώματα CMYK του συγγραφέα γίνονται δείγματα τετραχρωμίας, με τα ονόματα της παλέτας τους όταν τα ονομάζει το `colorPalette`.
+- Το κείμενο κάθε πλαισίου κειμένου στοιχειοθετημένης σελίδας είναι ένα πλαίσιο κειμένου με μία ιστορία, με στιλ παραγράφου που παίρνει το όνομά του από το στιλ πλαισίου του πλαισίου· τα πλαίσια που συνδέονται με `next` μοιράζονται μία ιστορία μέσω συνδεδεμένων πλαισίων κειμένου, και μια παράγραφος που χώρισε μια αλλαγή πλαισίου μένει μία παράγραφος. Το κείμενο εκτός στοιχειοθετημένων πλαισίων είναι ένα πλαίσιο κειμένου ανά μπλοκ, στη θέση όπου το στοιχειοθέτησε το Postext. Ένα πλαίσιο του οποίου το κείμενο σμίκρυνε η προσαρμογή (`fit.shrinkText`) κρατά τα σμικρυμένα μεγέθη και το διάστιχο, και οι εσοχές, οι στάσεις στηλοθέτη και τα διαστήματα παραγράφων σμικρύνονται μαζί τους (το εσωτερικό περιθώριο του πλαισίου όχι). Ο δείκτης ενός στοιχείου λίστας ανοίγει την παράγραφό του, ακολουθούμενος από στηλοθέτη, με κρεμαστή εσοχή. Μια παράγραφος κρατά τις εσοχές της (αριστερή, πρώτης γραμμής και δεξιά, όπως διαβάζονται από τη θέση όπου το Postext στοιχειοθέτησε τις γραμμές της), τις στάσεις στηλοθέτη της με τη στοίχιση και τους οδηγούς τους, και το διάστημα μετά από αυτήν· το στιλ παραγράφου της παίρνει εκείνα της πρώτης της παραγράφου, και το εσωτερικό περιθώριο ενός πλαισίου γίνεται η εσοχή του πλαισίου κειμένου. Μια αναγκαστική αλλαγή γραμμής μένει μία. Οι λέξεις μιας ετικέτας μένουν στο κείμενο, το κουτί της (γέμισμα και περίγραμμα) είναι ένα ορθογώνιο πίσω της, και μια κενή ετικέτα είναι χώρος σε λεπτά διαστήματα.
+- Μια ετικέτα που φέρει πεδίο φόρμας (`field="…"`, βλ. [Έξοδος PDF › Πεδία φόρμας](/el/docs/configuration-pdf-output#πεδία-φόρμας)) γίνεται πεδίο φόρμας του InDesign πάνω στο κουτί της, σχεδιασμένο με το γέμισμα και το περίγραμμα της ετικέτας: ένα πλαίσιο κειμένου για κείμενο και αριθμούς (με το όνομα του πεδίου, στο μέγεθος κειμένου της ετικέτας, με `multiline`, `readonly`, `required` και `tooltip`), ένα σύνθετο πλαίσιο για επιλογή (με τις επιλογές του) και ένα πλαίσιο ελέγχου με τις δύο εμφανίσεις του (τσεκαρισμένο εξ ορισμού όταν το λέει η τιμή του). Οι λέξεις του πεδίου παραλείπονται από το κείμενο, που κρατά τον χώρο. Τα πεδία φόρμας του InDesign δεν έχουν προεπιλεγμένη τιμή, μορφή αριθμού, υπολογισμό ή στοίχιση: αυτά ταξιδεύουν ως ετικέτες script του πεδίου (`postext:value`, `postext:format`, και `postext:calc` γραμμένο όπως το χαρακτηριστικό `calc`, μαζί με αριθμούς και ένθετους υπολογισμούς), με προειδοποίηση `field.value` ή `field.script`. Το `forms: false` γράφει τέτοιες ετικέτες όπως κάθε άλλη ετικέτα, με την τιμή ως κείμενο.
+- Ένας πίνακας είναι πίνακας του InDesign· το στρογγυλεμένο πλαίσιο ενός πίνακα γράφεται τετράγωνο (`table.radius`). Τα εντός κειμένου μαθηματικά, η μουσική και τα χρωματικά δείγματα είναι αγκυρωμένα εντός κειμένου αντικείμενα στη γραμμή τους. Οι σύνδεσμοι είναι υπερσύνδεσμοι του InDesign, προς URL ή προς σελίδα. Το κείμενο από δεξιά προς τα αριστερά γράφεται σε ιστορίες από δεξιά προς τα αριστερά (από αριστερά προς τα δεξιά με `lineBreaks: 'reflow'`, με προειδοποίηση `text.rtl`). Το κατακόρυφο κείμενο μπαίνει σε κατακόρυφες ιστορίες· οι προειδοποιήσεις `text.vertical.*` λένε τι δεν μπορεί. Μια εικόνα SVG τοποθετείται ως SVG, που το διαβάζει το InDesign 2020 και νεότερα (`image.svg`).
+
+Προς την άλλη κατεύθυνση, το `idmlToPostext` διαβάζει ένα `.idml` ως τα κεφάλαια, τη ρύθμιση και τους πόρους ενός βιβλίου Postext, με μια αναφορά για ό,τι δεν έχει ισοδύναμο στο Postext:
+
+```ts
+import { createBundle } from 'postext/bundle';
+import { idmlToPostext, importBundleInput } from 'postext-idml';
+
+const result = idmlToPostext(bytes, { layout: 'auto', linkBytes: (link) => pictures.get(link.name) });
+console.log(result.report.verdict, result.report.findings);
+const { bytes: book } = await createBundle(importBundleInput(result));
+```
+
+- **Το `idmlToPostext(bytes, options)`** είναι σύγχρονο. Το `layout` είναι `'pages'` (στοιχειοθετημένες σελίδες που ακολουθούν την πηγή σελίδα προς σελίδα), `'flow'` (ένα βιβλίο με ροή) ή `'auto'` (η προεπιλογή· το αποτέλεσμα δίνει το `reason` του). Το `linkBytes(link)` παρέχει μια συνδεδεμένη εικόνα· οι σύνδεσμοι που μένουν χωρίς bytes καταγράφονται στο `missingLinks`. Το αποτέλεσμα περιέχει `chapters`, `config`, `resources` με τα `files` τους, τα ονόματα των `fonts` που χρειάζεται το βιβλίο και `report`: ένα `verdict` (`faithful`, `approximate` ή `lossy`) και `findings` με τα `severity`, `message` και `count` τους. **Το `importBundleInput(result)`** είναι η είσοδος του `createBundle` από το `postext/bundle`.
+- Οι γραμμές που η πηγή τελειώνει με αναγκαστικές αλλαγές γραμμής μένουν οι γραμμές του βιβλίου (ο εισαγωγέας ενεργοποιεί το `bodyText.justifyHardBreaks`), οπότε ένα βιβλίο που εξήχθη από το Postext επιστρέφει με τις ίδιες γραμμές. Ένα έγγραφο φτιαγμένο στο InDesign διαβάζεται με απώλειες, τις οποίες καταγράφει η αναφορά. Για να μεταφέρετε ένα βιβλίο InDesign, χρησιμοποιήστε την [ικανότητα για πράκτορες (agent skill)](/el/docs/skill) (βλ. [InDesign](/el/docs/indesign)). Η γραμμή εντολών δέχεται το `spreads` ως `--spreads` από το postext 1.78.
+- **Τα `readIdml(bytes)`** και **`inspectIdml(doc)`** είναι ο τυποποιημένος αναγνώστης μόνος του. **Το `openIdmlArchive(zip)`** διαβάζει ένα συμπιεσμένο πακέτο.
+
+## Σελιδοποίηση σε Web Worker
+
+**Αυτός είναι ο συνιστώμενος τρόπος χρήσης του Postext στον browser.** Αν φτιάχνετε οτιδήποτε διαδραστικό – μια ζωντανή προεπισκόπηση, έναν επεξεργαστή, ένα πρόγραμμα προβολής που αντιδρά στην αλλαγή μεγέθους ή ένα περιβάλλον δοκιμών τύπου sandbox – οδηγήστε τη διαδικασία μέσω του `createLayoutWorker()` από το `postext/worker`. Μην καλείτε το `buildDocument` απευθείας στο κύριο νήμα σε κώδικα διεπαφής.
+
+Η κλήση του `buildDocument` στο κύριο νήμα εκτελεί ολόκληρη τη διαδικασία – ανάλυση, μέτρηση, τοποθέτηση, και κάθε επανάληψη του περάσματος τοποθέτησης που χρειάζεται η σελιδοποίηση – σε όποιο νήμα την κάλεσε. Για μια εξαγωγή μιας φοράς αυτό είναι εντάξει. Για μια διαδραστική διεπαφή είναι το λάθος νήμα: μια σελιδοποίηση 150 ms μπλοκάρει τα συμβάντα εισόδου, τα πατήματα πλήκτρων συσσωρεύονται και η κύλιση κολλάει. Ο worker μεταφέρει κάθε ένα από αυτά τα χιλιοστά του δευτερολέπτου σε νήμα παρασκηνίου.
+
+Το Postext περιλαμβάνει ένα αποκλειστικό σημείο εισόδου Web Worker – το `postext/worker` – που βγάζει τη διαδικασία από το κύριο νήμα. Είναι ο δρόμος που αναμένουμε να ακολουθεί η πλειονότητα των ενσωματώσεων: οι περιοχές προβολής Canvas, HTML και PDF του Sandbox μοιράζονται όλες τον ίδιο χειριστή `createLayoutWorker()` μέσω ενός μόνο hook `useLayoutWorker` (`packages/postext-sandbox/src/worker/useLayoutWorker.ts`) και τον οδηγούν με ακύρωση όπου κερδίζει η τελευταία – ένα νέο πάτημα πλήκτρου ακυρώνει την κατασκευή σε εξέλιξη πριν καν τελειώσει.
+
+Με μια ματιά, η κανονική ενσωμάτωση είναι:
+
+1. **Δημιουργία** ενός worker μία φορά ανά περιοχή προβολής με το `createLayoutWorker()`.
+2. **Καταχώριση γραμματοσειρών** μία φορά ανά οικογένεια, με αποστολή μεταβιβάσιμων `ArrayBuffer` μέσω του `registerFonts(payloads)`.
+3. **Κατασκευή** με το `build(content, config, { signal })`, δίνοντας ένα νέο `AbortSignal` σε κάθε κλήση ώστε να μπορούν να ακυρωθούν οι παρωχημένες κατασκευές.
+4. **Αντικατάσταση** κάθε προηγούμενης κατασκευής με ακύρωση του σήματός της *πριν* ξεκινήσει η επόμενη – αυτό είναι το μοτίβο όπου κερδίζει η τελευταία.
+5. **Απελευθέρωση** του worker όταν αποπροσαρτάται το component στο οποίο ανήκει.
+
+Το ίδιο `VDTDocument` που επιστρέφει το `build(...)` τροφοδοτεί κάθε επόμενο αποδότη: τα `renderPage`/`renderPageToCanvas` για καμβά, το `renderToHtmlIndexed` για HTML, και το `renderToPdf` (από το `postext-pdf`) για PDF. Κατασκευάζετε μία φορά στον worker και ραστεροποιείτε όσες φορές χρειάζεται η διεπαφή στο κύριο νήμα.
+
+### Τι σας δίνει ο worker
+
+- **Το κύριο νήμα μένει ελεύθερο.** Η ανάλυση, η μέτρηση και κάθε πέρασμα τοποθέτησης εκτελούνται μέσα στον worker. Το κύριο νήμα αγγίζεται μόνο όταν το ολοκληρωμένο `VDTDocument` αποστέλλεται πίσω.
+- **Ακύρωση όπου κερδίζει η τελευταία.** Το `build(content, config, { signal })` περνά ένα `AbortSignal` στον worker. Η ακύρωση πριν από την ολοκλήρωση προκαλεί `AbortError` στην κύρια πλευρά· μέσα στον worker η διαδικασία προκαλεί `BuildCancelledError` στο επόμενο σημείο ελέγχου ακύρωσης ανά μπλοκ και σταματά αμέσως.
+- **Κρυφή μνήμη μετρήσεων ανά worker.** Ο worker κρατά ένα μόνο `MeasurementCache` σε όλη τη διάρκεια ζωής του. Οι επόμενες κατασκευές που μοιράζονται γραμματοσειρά, κείμενο και πλάτος επαναχρησιμοποιούν τις αποθηκευμένες μετρήσεις γραμμών – η πληκτρολόγηση ενός χαρακτήρα σε ένα μακρύ έγγραφο ξαναμετρά μόνο τα μπλοκ των οποίων η είσοδος άλλαξε πράγματι.
+- **Μετρικές ίδιες με του κύριου νήματος.** Οι γραμματοσειρές στέλνονται στον worker ως μεταβιβάσιμα `ArrayBuffer` και καταχωρίζονται μέσω `new FontFace(...)` στο δικό του `FontFaceSet` του worker. Ο worker μετρά με τις ίδιες μετρικές γραμματοσειράς του καμβά που θα χρησιμοποιούσε το κύριο νήμα, οπότε οι αλλαγές γραμμής και τα ύψη των στηλών είναι ταυτόσημα μέχρι το τελευταίο byte.
+- **Η κρυφή μνήμη ράστερ των μαθηματικών επιβιώνει στις κατασκευές του worker.** Ο αποδότης μαθηματικών διαθέτει μια κρυφή μνήμη ράστερ με κλειδί το περιεχόμενο δίπλα σε εκείνη με κλειδί την ταυτότητα – η δομημένη κλωνοποίηση ενός `MathRender` μέσα από το όριο του worker θα έχανε αλλιώς την κρυφή μνήμη ταυτότητας σε κάθε νέα κατασκευή.
+- **Οι ίδιες γραμμές με τη σελίδα.** Ένας καμβάς φτιαγμένος σε worker δεν έχει σελίδα από την οποία να πάρει γλώσσα, και μια γραμματοσειρά μπορεί να δώσει διαφορετικούς γλύφους ανάλογα με τη γλώσσα. Η μηχανή ορίζει τη γλώσσα του εγγράφου (`locale`) σε κάθε περιβάλλον με το οποίο μετρά, στον worker όπως και στη σελίδα, οπότε το `build()` επιστρέφει τις γραμμές που δίνει το `buildDocument` σε μια σελίδα σε οποιαδήποτε γλώσσα ([`bodyText.shapingLanguage: 'document'`](/el/docs/configuration-text#κυρίως-κείμενο), η προεπιλογή από το postext 1.30). Με `'host'`, που το κρατά μια ρύθμιση αποθηκευμένη πριν από την 1.30, ένας worker μετρά χωρίς γλώσσα και μια σελίδα με τη δική της, όπως μέχρι το postext 1.28.
+
+### Δημόσιο API
+
+Ο πελάτης του worker βρίσκεται στην υποδιαδρομή `postext/worker` και αποτελείται από λίγα ονόματα:
+
+- **`createLayoutWorker(opts?): LayoutWorkerHandle`** – δημιουργεί έναν αποκλειστικό worker (ή τυλίγει έναν που δίνετε μέσω του `opts.worker`, ή ξεκινά την είσοδο του worker στο `opts.url`) και επιστρέφει έναν τυποποιημένο χειριστή. Βλ. [Φόρτωση του worker από CDN](#φόρτωση-του-worker-από-cdn).
+- **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`** – στέλνει τα bytes των γραμματοσειρών στον worker. Τα buffer μεταβιβάζονται, οπότε κρατήστε ένα νέο αντίγραφο στο κύριο νήμα αν χρειαστεί να τα ξαναστείλετε.
+- **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`** – απορρίπτει τις παραλλαγές του worker για εκείνες τις οικογένειες, ώστε το επόμενο `registerFonts` για μια οικογένεια να ισχύσει αντί να αντιστοιχιστεί με την παραλλαγή που ήδη κρατά.
+- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`** – εκτελεί τη διαδικασία. Το `options` είναι `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. Η ακύρωση του `signal` ακυρώνει την κατασκευή σε εξέλιξη. Το `onProgress({ pass, blocks, totalBlocks, pages })` καλείται καθώς προχωρά η τοποθέτηση· το `onStats({ passes, totalMs, cached?, missingFonts? })` λαμβάνει τους χρόνους των περασμάτων της ολοκληρωμένης κατασκευής. Το `resourcesKey` είναι αποτύπωμα του `content.resources`: οι κατασκευές με το ίδιο κλειδί στέλνουν τη λίστα μία φορά. Το `cacheKey` είναι αποτύπωμα ολόκληρης της κατασκευής: μια κατασκευή της οποίας το κλειδί κρατά ο worker απαντιέται από τα τελευταία του έγγραφα. Το `tapesKey` ονομάζει το κεφάλαιο που επεξεργάζεστε, το οποίο σελιδοποιείται από την προηγούμενη κατασκευή του ([Νέα σελιδοποίηση](/el/docs/architecture#νέα-σελιδοποίηση)).
+- **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`** – κατασκευάζει στην κρυφή μνήμη εγγράφων του worker χωρίς να στείλει πίσω το έγγραφο, για ένα κεφάλαιο που ο αναγνώστης μπορεί να ανοίξει μετά· το επόμενο `build` με εκείνο το `cacheKey` απαντιέται από την κρυφή μνήμη.
+- **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`** – το `prepareFonts` στη σελίδα, και μετά οι παραλλαγές που βρήκε στέλνονται στον worker· βλ. [Φόρτωση του worker από CDN](#φόρτωση-του-worker-από-cdn).
+- **`LayoutWorkerHandle.dispose(): void`** – τερματίζει τον worker και απορρίπτει κάθε εκκρεμή κατασκευή με `AbortError`.
+- **`FontPayload`** – `{ family, weight, style, unicodeRange?, buffer: ArrayBuffer }`. Το `weight` είναι συμβολοσειρά βάρους CSS (`'700'`, `'bold'`)· το `registerFonts` το δέχεται και ως αριθμό (`700`). Το `buffer` μεταβιβάζεται στον worker όταν καλείτε το `registerFonts`.
+- **`BuildCancelledError`** (επανεξάγεται από το `postext`) – αυτό που προκαλεί εσωτερικά το `buildDocument` όταν το `options.shouldCancel` επιστρέφει `true`. Συνήθως δεν το βλέπετε στο κύριο νήμα: το πρωτόκολλο του worker το μετατρέπει σε `AbortError` πριν φτάσει στον κώδικά σας.
+
+Το πακέτο δημοσιεύει επίσης μια διαδρομή `postext/worker/entry` που δείχνει στο μεταγλωττισμένο script του worker. Το `createLayoutWorker()` επιλύει αυτό το URL αυτόματα· χρειάζεται να αναφερθείτε σε αυτό ρητά μόνο όταν ο bundler σας απαιτεί μια χειροποίητη κλήση `new Worker(new URL(...), { type: 'module' })`, ή όταν σερβίρετε μόνοι σας την είσοδο (`opts.url`).
+
+### Ελάχιστη ενσωμάτωση
+
+```ts
+import { createLayoutWorker } from 'postext/worker';
+import type { FontPayload, LayoutWorkerHandle } from 'postext/worker';
+import type { PostextConfig, VDTDocument } from 'postext';
+
+// 1. Create the worker once and keep the handle for the lifetime of your viewport.
+const layout: LayoutWorkerHandle = createLayoutWorker();
+
+// 2. Register fonts once per family (transferable ArrayBuffers).
+//    getConfigFontFamilies(config) is a helper that lists the families your config will render.
+const payloads: FontPayload[] = await collectFontPayloadsForFamilies([
+  'EB Garamond',
+  'Open Sans',
+]);
+await layout.registerFonts(payloads);
+
+// 3. Drive builds with last-wins cancellation: abort the previous signal
+//    before starting a new build. A stale build is thrown away inside the worker.
+let pending: AbortController | null = null;
+
+async function rebuild(
+  markdown: string,
+  config: PostextConfig,
+): Promise<VDTDocument | null> {
+  pending?.abort();
+  pending = new AbortController();
+  try {
+    return await layout.build({ markdown }, config, { signal: pending.signal });
+  } catch (err) {
+    if ((err as { name?: string } | null)?.name === 'AbortError') return null;
+    throw err;
+  }
+}
+
+// 4. Dispose when the component that owns the worker unmounts.
+//    Pending builds reject with AbortError.
+layout.dispose();
+```
+
+Τυλιγμένο σε component του React, το σχήμα είναι:
+
+```tsx
+import { useEffect, useRef } from 'react';
+import { createLayoutWorker } from 'postext/worker';
+import type { LayoutWorkerHandle } from 'postext/worker';
+import { renderPageToCanvas } from 'postext';
+import type { PostextConfig } from 'postext';
+
+export function CanvasPreview({
+  markdown,
+  config,
+}: {
+  markdown: string;
+  config: PostextConfig;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const workerRef = useRef<LayoutWorkerHandle | null>(null);
+  const pendingRef = useRef<AbortController | null>(null);
+
+  // Mount: spin up the worker and ship the fonts once.
+  useEffect(() => {
+    const handle = createLayoutWorker();
+    workerRef.current = handle;
+    (async () => {
+      const payloads = await collectFontPayloadsForFamilies(
+        getConfigFontFamilies(config),
+      );
+      await handle.registerFonts(payloads);
+    })();
+    return () => {
+      pendingRef.current?.abort();
+      handle.dispose();
+    };
+  }, []); // fonts registered once; re-register only when the family set changes
+
+  // Every keystroke or config change: supersede the in-flight build and kick a new one.
+  useEffect(() => {
+    const handle = workerRef.current;
+    if (!handle) return;
+    pendingRef.current?.abort();
+    const ac = new AbortController();
+    pendingRef.current = ac;
+    (async () => {
+      try {
+        const vdt = await handle.build({ markdown }, config, { signal: ac.signal });
+        const canvas = canvasRef.current;
+        if (!canvas || !vdt.pages[0]) return;
+        renderPageToCanvas(vdt.pages[0], vdt, canvas); // rasterise on the main thread
+      } catch (err) {
+        if ((err as { name?: string } | null)?.name !== 'AbortError') throw err;
+      }
+    })();
+  }, [markdown, config]);
+
+  return <canvas ref={canvasRef} />;
+}
+```
+
+Το μοτίβο είναι πάντα το ίδιο: **δημιουργία μία φορά, καταχώριση γραμματοσειρών μία φορά, κατασκευή με AbortSignal πολλές φορές, απελευθέρωση κατά την αποπροσάρτηση.**
+
+### Φόρτωση του worker από CDN
+
+Ένα script worker πρέπει να προέρχεται από την ίδια προέλευση με τη σελίδα, οπότε ένα αντίγραφο του `postext/worker` που σερβίρεται από CDN δεν μπορεί να ξεκινήσει το αρχείο `layout.worker.js` που βρίσκεται δίπλα του. Το `createLayoutWorker()` το χειρίζεται:
+
+- **esm.sh, χωρίς επιλογές.** Όταν το ίδιο το `postext/worker` φορτώθηκε από το esm.sh (το URL του module του μοιάζει με `https://esm.sh/postext@1.5.0/es2022/worker.mjs`), ο πελάτης ξεκινά το αντίστοιχο `https://esm.sh/postext@1.5.0/worker/entry` μέσω ενός module blob μίας γραμμής, της ίδιας προέλευσης, που το εισάγει. Το ίδιο ισχύει για εισαγωγές που προσθέτουν `?deps=`, `?external=` ή `?alias=`, και για τη μορφή `https://esm.sh/*postext@1.5.0/worker`. Ο worker παίρνει πάντα την απλή έκδοση εκείνης της έκδοσης, επειδή ένας worker δεν έχει import map για να επιλύσει εξωτερικές εξαρτήσεις.
+- **Οποιοσδήποτε άλλος διακομιστής, με `url`.** Άλλα CDN, όπως το jsDelivr (`/+esm`) ή το unpkg, δεν εντοπίζονται. Το `createLayoutWorker({ url })` ξεκινά το module εισόδου του worker στο `url`: ένα URL της ίδιας προέλευσης απευθείας, ένα URL άλλης προέλευσης μέσω του ίδιου περιτυλίγματος blob. Ο διακομιστής αυτός πρέπει να επιτρέπει αιτήματα από άλλες προελεύσεις (CORS).
+- **Οι bundlers δεν αλλάζουν τίποτα.** Με Vite, webpack ή Next.js, συνεχίστε να καλείτε το `createLayoutWorker()` χωρίς επιλογές: παράγουν τον worker ως τμήμα (chunk) της εφαρμογής σας.
+
+```js
+import { createLayoutWorker } from 'https://esm.sh/postext/worker';
+
+const layout = createLayoutWorker();
+const face = async (weight, style) => ({
+  family: 'EB Garamond',
+  weight,
+  style,
+  buffer: await (await fetch(`https://cdn.jsdelivr.net/npm/@fontsource/eb-garamond@5/files/eb-garamond-latin-${weight}-${style}.woff2`)).arrayBuffer(),
+});
+await layout.registerFonts(await Promise.all([face(400, 'normal'), face(700, 'normal'), face(400, 'italic')]));
+const doc = await layout.build({ markdown }, { bodyText: { fontFamily: 'EB Garamond' } });
+```
+
+**Ένας worker δεν βλέπει τις γραμματοσειρές της σελίδας.** Έχει δικό του σύνολο γραμματοσειρών, που περιέχει μόνο τις παραλλαγές που στάλθηκαν με το `registerFonts` και τις γραμματοσειρές που είναι εγκατεστημένες στο σύστημα. Όταν μια κατασκευή στοιχειοθετεί κείμενο σε οικογένεια που ο worker δεν βρίσκει, αυτό το κείμενο μετριέται με εναλλακτική γραμματοσειρά, οπότε οι αλλαγές γραμμής του δεν θα ταιριάζουν με τη σελίδα. Ο πελάτης τότε τυπώνει μία προειδοποίηση στην κονσόλα ανά οικογένεια (`"EB Garamond" is not available inside the layout worker…`), και καταγράφει τις οικογένειες στο `BuildStats.missingFonts`, το οποίο λαμβάνει η συνάρτηση `onStats` του `build`. Το ίδιο το έγγραφο φέρει τις ίδιες παραλλαγές ως προειδοποιήσεις περιεχομένου `fontFallback`.
+
+Το `handle.prepareFonts(content, config, options)` εκτελεί το [`prepareFonts`](#φόρτωση-γραμματοσειρών-πριν-από-τη-σελιδοποίηση) στη σελίδα και μετά στέλνει στον worker τα αρχεία κάθε παραλλαγής που βρήκε και που κρατά το μητρώο γραμματοσειρών (τα αρχεία της συνάρτησης επίλυσης, τις παραλλαγές ενός πακέτου, τους αναγνώσιμους κανόνες `@font-face` της σελίδας), περιορισμένα στα τμήματα που περιέχουν τους χαρακτήρες του εγγράφου. Όταν φτάνουν παραλλαγές στον worker, απορρίπτει μόνο τις μετρήσεις εκείνων των οικογενειών και την κρυφή μνήμη ολοκληρωμένων εγγράφων του.
+
+Παραλλαγές μπορεί επίσης να φτάσουν στον worker μετά από μια κατασκευή: ένα βάρος που αποδεικνύεται ότι χρειάζονται οι σελίδες, ένα ακόμη τμήμα `unicode-range` μιας κοπής, ένα αρχείο που ανέβηκε ξανά με το ίδιο όνομα οικογένειας. Η επόμενη κατασκευή μετρά με αυτές. Ο καμβάς ενός worker δεν θα το έκανε μόνος του: στο Chrome επιλύει μια γραμματοσειρά την πρώτη φορά που ορίζεται μια συντομογραφία font και δεν ξανακοιτάζει το σύνολο γραμματοσειρών για εκείνη τη συντομογραφία, οπότε το κείμενο θα κρατούσε τα πλάτη της παραλλαγής που απάντησε πρώτη. Γι’ αυτό, μόλις μια παραλλαγή μιας οικογένειας φτάσει καθυστερημένα, ο worker ονομάζει εκείνη την οικογένεια δύο φορές στις συντομογραφίες που ορίζει (`Geist, Geist`): για τον καμβά αυτό είναι νέα λίστα οικογενειών, αλλά δίνει την ίδια γραμματοσειρά και τα ίδια πλάτη. Τα έγγραφα που επιστρέφει κρατούν τις συμβολοσειρές γραμματοσειράς όπως τις γράφει η μηχανή, και ένας worker που έχει τις παραλλαγές του πριν από την πρώτη του κατασκευή ορίζει κάθε συντομογραφία όπως είναι γραμμένη.
+
+### Συλλογή φορτίων γραμματοσειρών (Fontsource / Google Fonts)
+
+Το `registerFonts` δέχεται ακατέργαστα bytes γραμματοσειρών. Το κύριο νήμα είναι το σωστό μέρος για να τα ανακτήσετε, επειδή μια κεντρική κρυφή μνήμη επιτρέπει σε πολλά στιγμιότυπα worker να μοιράζονται τα ίδια bytes.
+
+Το `collectFontPayloadsForFamilies` του Sandbox (`packages/postext-sandbox/src/controls/fonts/fontLoader.ts`) είναι μια υλοποίηση αναφοράς. Αυτό:
+
+1. Ρωτά το `https://api.fontsource.org/v1/fonts/{family-id}` για τα βάρη και τα στιλ που έχει η οικογένεια.
+2. Διαβάζει τα υποσύνολα της οικογένειας και το `unicode-range` τους από το πακέτο της στο jsDelivr (`@fontsource/{family-id}@5/400.css`), μία φορά ανά οικογένεια. Τα αρχεία ζητούνται έπειτα από την ακριβή έκδοση που σέρβιρε εκείνο το φύλλο στιλ (το `x-jsd-version` του jsDelivr), ώστε μια οικογένεια να μη φτάνει ποτέ από δύο εκδόσεις του πακέτου της.
+3. Κατεβάζει κάθε αρχείο των κανονικών, έντονων, πλάγιων και έντονων πλάγιων παραλλαγών κάθε οικογένειας (`files/{family-id}-{subset}-{weight}-{style}.woff2`)· το `collectFontPayloadsForConfig(config, markdown)` παίρνει αντ’ αυτών τα βάρη και τα στιλ που ζητά μια ρύθμιση. Είναι στατικά αρχεία, αυτά που ενσωματώνει το PDF, οπότε ο worker μετρά με ό,τι σχεδιάζει το PDF. Ένα μεταβλητό αρχείο δίνει άλλα πλάτη προώθησης ανάμεσα σε δύο από τα master του, και μια γραμμή που απέχει κλάσμα του pixel από το πλάτος στοιχειοθεσίας της σπάει αλλού.
+4. Επιστρέφει ένα `FontPayload[]` όπου το `buffer` είναι νέο `ArrayBuffer` σε κάθε κλήση – σημαντικό, επειδή το `registerFonts` μεταβιβάζει το buffer και αφήνει αποσυνδεδεμένο το αντίγραφο του αποστολέα.
+
+Τα αρχεία μιας παραλλαγής μπαίνουν με τη σειρά που τα δηλώνει ένα pen του Συνταγολογίου (ένα παράδειγμα CodePen), πρώτα το `latin` και τελευταία τα αρχεία της ίδιας της γραφής (`arabic`, τα αριθμημένα τμήματα μιας κινεζικής ή ιαπωνικής οικογένειας), αφού, όταν δύο αρχεία περιέχουν τον ίδιο χαρακτήρα, απαντά γι’ αυτόν το αρχείο που προστέθηκε τελευταίο. Μια οικογένεια για την οποία το Fontsource δεν έχει αρχεία διαβάζεται αντ’ αυτού από το φύλλο στιλ CSS2 της Google, το οποίο επιστρέφει WOFF2 μόνο σε συμβολοσειρές User-Agent που μοιάζουν με browser.
+
+Συνδυάστε το με το `getConfigFontFamilies(config)` για να πάρετε τη λίστα των οικογενειών που θα αποδώσει πράγματι ένα δεδομένο `PostextConfig` (κυρίως κείμενο, επικεφαλίδες, κουκκίδες λιστών, αριθμοί αριθμημένων λιστών).
+
+### Συνεργατική ακύρωση μέσα στη μηχανή
+
+Αν οδηγείτε μόνοι σας το `buildDocument` – για παράδειγμα μέσα σε δικό σας worker – η διαδικασία εκθέτει ένα hook `shouldCancel` που μπορείτε να χρησιμοποιήσετε απευθείας:
+
+```ts
+import { buildDocument, BuildCancelledError } from 'postext';
+
+let superseded = false;
+try {
+  const vdt = buildDocument(content, config, cache, {
+    shouldCancel: () => superseded,
+  });
+} catch (err) {
+  if (err instanceof BuildCancelledError) return; // a newer build took over
+  throw err;
+}
+```
+
+Το `shouldCancel` καλείται μία φορά ανά μπλοκ ανώτατου επιπέδου κατά την τοποθέτηση. Το hook είναι σκόπιμα συνεργατικό – δεν μπορεί να σταματήσει την κλήση σελιδοποίησης του ίδιου του pretext στη μέση μιας γραμμής, αλλά κρατά τη λεπτομέρεια της ακύρωσης αρκετά μικρή (χιλιοστά του δευτερολέπτου) ώστε ένας χρήστης που πληκτρολογεί γρήγορα να μην περιμένει ποτέ μια παρωχημένη κατασκευή.
+
+### Εξαγωγή PDF μέσω του worker
+
+Το backend PDF παίρνει ένα έτοιμο `VDTDocument` και το μετατρέπει σε bytes PDF. **Δεν** εκτελεί ξανά τη σελιδοποίηση. Αυτό σημαίνει ότι η κανονική ροή PDF στον browser συνδυάζεται απλά με τον worker: κατασκευάστε το VDT στον worker (εκτός κύριου νήματος, με δυνατότητα ακύρωσης, με επαναχρησιμοποίηση της κρυφής μνήμης), και μετά καλέστε το `renderToPdf` στο κύριο νήμα πάνω στο ίδιο VDT.
+
+```ts
+import type { LayoutWorkerHandle } from 'postext/worker';
+import { renderToPdf } from 'postext-pdf';
+import type { PostextConfig } from 'postext';
+import { createPdfFontProvider } from './pdfFontProvider';
+
+const fontProvider = createPdfFontProvider();
+
+export async function exportPdf(
+  layout: LayoutWorkerHandle,
+  markdown: string,
+  config: PostextConfig,
+): Promise<Uint8Array> {
+  // 1. Build the VDT in the worker — UI stays responsive during the layout passes.
+  const vdt = await layout.build({ markdown }, config);
+
+  // 2. Rasterise to PDF on the main thread. renderToPdf is fast once the VDT exists
+  //    because it is walking precomputed coordinates, not remeasuring text.
+  return renderToPdf(vdt, {
+    fontProvider,
+    // pdfGeneration config on `vdt.config` is honoured automatically.
+  });
+}
+```
+
+Αν διατηρείτε ήδη έναν χειριστή worker για τη ζωντανή προεπισκόπηση, επαναχρησιμοποιήστε τον για την εξαγωγή αντί να ξεκινήσετε δεύτερο worker – η κρυφή μνήμη μετρήσεων μέσα στον worker κάνει μια εξαγωγή PDF που ακολουθεί μια προεπισκόπηση στην οθόνη ουσιαστικά δωρεάν.
+
+Για ένα μακρύ βιβλίο, και η ίδια η εγγραφή του PDF παίρνει δευτερόλεπτα· το `postext-pdf/worker` εκτελεί αυτό το βήμα σε δικό του worker (βλ. [Απόδοση του PDF σε worker](/el/docs/configuration-pdf-output#απόδοση-του-pdf-σε-worker)).
+
+### Πότε να χρησιμοποιείτε τον worker και πότε όχι
+
+Χρησιμοποιήστε τον worker για:
+
+- **Ζωντανές προεπισκοπήσεις, επεξεργαστές και περιβάλλοντα δοκιμών.** Οτιδήποτε όπου το έγγραφο κατασκευάζεται ξανά ως απόκριση σε είσοδο του χρήστη.
+- **Προγράμματα προβολής HTML που αντιδρούν στην αλλαγή μεγέθους** και εκτελούν ξανά τη σελιδοποίηση σε κάθε ενημέρωση του `ResizeObserver`.
+- **Εξαγωγή PDF μέσα στον browser** που ξεκινά από διεπαφή η οποία έχει ήδη ζωντανή προεπισκόπηση – επαναχρησιμοποιήστε τον υπάρχοντα χειριστή worker ώστε η εξαγωγή να εκμεταλλευτεί την κρυφή μνήμη μετρήσεων.
+- **Πολλές καρτέλες εξόδου** που χρειάζονται όλες το ίδιο VDT (οι περιοχές προβολής Canvas / HTML / PDF του Sandbox μοιράζονται έναν χειριστή worker ανά προσάρτηση περιοχής προβολής).
+
+Παραλείψτε τον worker για:
+
+- **Παραγωγή στον διακομιστή** – το Node δεν έχει `FontFaceSet` browser, και ελέγχετε έτσι κι αλλιώς το νήμα.
+- **Μεμονωμένες εξαγωγές μιας φοράς** (ένα CLI, ένα script εξαγωγής χωρίς διεπαφή, μια Cloud Function) όπου δεν υπάρχει διαδραστική διεπαφή για να μπλοκαριστεί. Η απευθείας κλήση του `buildDocument` είναι απλούστερη και αποφεύγει το κόστος της αρχικής μεταφοράς γραμματοσειρών.
+
+

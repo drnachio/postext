@@ -59,6 +59,11 @@ const SANDBOX_UI = byLang(
     aria: 'disposizione dell’interfaccia della Sandbox', chapter: '3 · Comporre la riga', scope: 'Libro intero',
     panels: ['Libri', 'Capitoli', 'Testo', 'Risorse', 'Font', 'Grafica', 'Verifiche'],
   },
+  {
+    // The Greek interface's own words (messages/el.json).
+    aria: 'διάταξη της διεπαφής του Sandbox', chapter: '3 · Στοιχειοθεσία γραμμής', scope: 'Όλο το βιβλίο',
+    panels: ['Βιβλία', 'Κεφάλαια', 'Κείμενο', 'Πόροι', 'Γραμματοσειρές', 'Σχεδίαση', 'Έλεγχοι'],
+  },
 );
 
 /** The Sandbox interface: activity bar with its seven panels, the text
@@ -163,6 +168,10 @@ const EPUB_RENDITIONS = byLang(
   {
     aria: 'una stessa impaginazione scritta come EPUB a layout fisso e come EPUB fluido', page: 'L’impaginazione', pageNote: 'pagine, colonne, righe',
     fixed: 'Layout fisso', fixedNote: 'un documento per pagina stampata', flow: 'Layout fluido', flowNote: 'un documento per capitolo', marker: 'p. 12',
+  },
+  {
+    aria: 'μία σελιδοποίηση γραμμένη ως EPUB σταθερής διάταξης και ως ρευστό EPUB', page: 'Η σελιδοποίηση', pageNote: 'σελίδες, στήλες, γραμμές',
+    fixed: 'Σταθερή διάταξη', fixedNote: 'ένα έγγραφο ανά τυπωμένη σελίδα', flow: 'Ρευστό', flowNote: 'ένα έγγραφο ανά κεφάλαιο', marker: 'σ. 12',
   },
 );
 

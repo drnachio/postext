@@ -565,7 +565,7 @@ headings: {
   </tbody>
 </table>
 
-英文、西班牙文、法文、意大利文、德文、加泰罗尼亚文、葡萄牙文、中文、日文和阿拉伯文会用文字书写；其他语言采用英文词，与内置的表格续表字符串相同。中文按`locale`的书写系统采用`simp-chinese-informal`或`trad-chinese-informal`的小写数字（一万 / 一萬），序数前加“第”；汉字没有大小写，所以同一后缀的三种写法输出相同。英文遵循美式用法（*one hundred five*，不加*and*）。西班牙文默认用阳性形式，与*capítulo*或*libro*的编号方式一致（*capítulo primero*、*tercero*、*veintiuno*），13到29的序数按RAE推荐的写法连写为一个词（*decimotercero*、*vigesimoprimero*）。基数最多拼写到999 999，西班牙文、加泰罗尼亚文和葡萄牙文序数最多到999；更大的数字以阿拉伯数字输出。
+英文、西班牙文、法文、意大利文、德文、加泰罗尼亚文、葡萄牙文、希腊文、中文、日文和阿拉伯文会用文字书写；其他语言采用英文词，与内置的表格续表字符串相同。中文按`locale`的书写系统采用`simp-chinese-informal`或`trad-chinese-informal`的小写数字（一万 / 一萬），序数前加“第”；汉字没有大小写，所以同一后缀的三种写法输出相同。英文遵循美式用法（*one hundred five*，不加*and*）。西班牙文默认用阳性形式，与*capítulo*或*libro*的编号方式一致（*capítulo primero*、*tercero*、*veintiuno*），13到29的序数按RAE推荐的写法连写为一个词（*decimotercero*、*vigesimoprimero*）。希腊文用单调正字法，默认用中性，与*κεφάλαιο*的编号方式一致（*Κεφάλαιο πρώτο*、*είκοσι ένα*）；`-feminine`和`-masculine`使它与*ενότητα*或*τόμος*一致（*πρώτη*、*πρώτος*），大写时去掉重音（*ΕΙΚΟΣΤΟ ΠΡΩΤΟ*），古希腊文（`grc`）采用同样的词。基数最多拼写到999 999，西班牙文、加泰罗尼亚文、葡萄牙文和希腊文序数最多到999；更大的数字以阿拉伯数字输出。
 
 法文采用传统拼写（*vingt et un*、*soixante et onze*、*quatre-vingts*、*deux cent un*），“一”的序数写作*premier*（*Chapitre premier*，但*vingt et unième*）；意大利文把每个数写成一个词（*ventuno*、*ventitré*、*duemilaventiquattro*；*primo*、*ventunesimo*），德文也一样（*einundzwanzig*、*hunderteins*；*erste*、*einundzwanzigste*），瑞士德文（`de-CH`）以*ss*代替*ß*；加泰罗尼亚文遵循IEC（*vint-i-u*、*dos-cents*；*primer*、*cinquè*、*vint-i-unè*）；葡萄牙文默认采用巴西用法（*dezesseis*），`locale`指明其他地区时采用欧洲用法（`pt-PT`：*dezasseis*），序数用拉丁式（*vigésimo primeiro*）。加泰罗尼亚文和葡萄牙文的序数与西班牙文一样，最多拼写到999。
 

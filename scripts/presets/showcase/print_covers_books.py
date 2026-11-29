@@ -642,7 +642,7 @@ BOOKS: dict[str, Callable[[], Spec]] = {
 
 PEPPER_NAMES = {
     "en": "Hardcover", "es": "Cartoné", "ca": "Cartoné", "fr": "Relié", "it": "Cartonato",
-    "pt-BR": "Capa dura", "de": "Hardcover", "ja": "上製本", "zh-Hans": "精装", "ar": "غلاف مقوى",
+    "pt-BR": "Capa dura", "de": "Hardcover", "el": "Σκληρόδετο", "ja": "上製本", "zh-Hans": "精装", "ar": "غلاف مقوى",
 }
 
 PEPPER_BLURBS = {
@@ -660,6 +660,8 @@ PEPPER_BLURBS = {
               "Episódio 8 do webcomic de David Revoy, livre para ler, compartilhar e adaptar sob a licença CC BY 4.0."],
     "de": ["Bald ist Peppers Geburtstag, und sie hat keine Freunde, mit denen sie feiern kann. Carrot hat eine Idee: die Hexen vom Wettbewerb einladen. Der Tisch ist gedeckt, die Einladungen sind verschickt … doch niemand kommt. Pepper kennt noch andere Zaubersprüche.",
            "Episode 8 des Webcomics von David Revoy, frei zu lesen, zu teilen und zu bearbeiten unter der Lizenz CC BY 4.0."],
+    "el": ["Τα γενέθλια της Πιπεριάς πλησιάζουν και δεν έχει φίλους να τα γιορτάσει. Ο Καροτούλης έχει μια ιδέα: να προσκαλέσουν τις μάγισσες που γνώρισαν στον διαγωνισμό φίλτρων. Το τραπέζι είναι στρωμένο και οι προσκλήσεις σταλμένες… αλλά δεν έρχεται κανείς. Η Πιπεριά όμως ξέρει κι άλλα ξόρκια.",
+           "Το 8ο επεισόδιο του διαδικτυακού κόμικ του David Revoy, ελεύθερο για ανάγνωση, διαμοιρασμό και διασκευή με άδεια CC BY 4.0."],
     "ja": ["もうすぐペッパーの誕生日。でも、いっしょに祝ってくれる友達がいない。キャロットの思いつきで、魔法薬コンテストで会った魔女たちを招待することに。テーブルの準備はできたのに、だれも来ない……。でもペッパーは魔女だ。",
            "David Revoyのウェブコミック第8話。CC BY 4.0ライセンスのもとで公開されている。"],
     "zh-Hans": ["小辣椒的生日就要到了，但她没有朋友一起庆祝。萝卜头有了主意：邀请魔药大赛上认识的魔女们。她一直等，可是没有人来……但是，小辣椒会魔法。",
@@ -670,6 +672,8 @@ PEPPER_BLURBS = {
 
 # The faces of each language's title page (its `title` heading design).
 PEPPER_FACES = {
+    # Comic Neue has no Greek (build.py: the Greek edition's faces).
+    "el": {"display": "Dela Gothic One", "text": "Comic Relief", "weight": 700},
     "ja": {"display": "Dela Gothic One", "text": "Zen Antique", "weight": 400},
     "zh-Hans": {"display": "ZCOOL KuaiLe", "text": "Noto Sans SC", "weight": 400},
     "ar": {"display": "Lalezar", "text": "Playpen Sans Arabic", "weight": 400},

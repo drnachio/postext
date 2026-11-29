@@ -1,0 +1,36 @@
+---
+title: "Una novel·la grega amb partició monotònica"
+summary: "El primer capítol de «Η τιμή και το χρήμα» de Theotokis en un llibre de 13,5 × 20,5 cm: patrons del grec monotònic, cometes «» i versals sense accent."
+plain: "El primer capítol d’una novel·la grega del 1914, compost com un llibre de butxaca. Els mots es parteixen a final de línia com ensenya la gramàtica escolar grega, i els titolets van en majúscules, que en grec no porten accents."
+description: "«Η τιμή και το χρήμα» de Theotokis composta amb Postext: partició amb locale 'el', Literata en pàgina de 31 línies, numeral en Didot i versals sense tonos."
+question: "Com componc una novel·la en grec modern, amb una bona partició i titolets en majúscules?"
+aliases: ["grec", "grec modern", "monotònic", "partició grega", "tonos", "accent grec", "majúscules gregues", "cometes", "Theotokis", "novel·la", "titolets", "Greek", "monotonic", "Greek hyphenation"]
+---
+
+## Què compondràs
+
+El primer capítol d’*Η τιμή και το χρήμα* (*L’honor i els diners*, 1914), de Konstantinos Theotokis, pres de la Wikisource grega, en un llibre de 13,5 × 20,5 cm. Abans hi ha una portada i una nota sobre el text; el capítol obre en pàgina senar sota el seu numeral, Αʹ, en GFS Didot, enfonsat deu línies. El text és Literata de 9,7 sobre 14,2 pt, 31 línies per pàgina, justificat i partit amb els patrons del grec monotònic. Els titolets porten l’autor a les parells i el títol a les senars, en versals espaiades que perden l’accent, com demanen les majúscules gregues. La nota i el colofó segueixen la llengua de l’edició; la novel·la és grega a totes tres.
+
+## Elaboració
+
+### 1 · Declara la llengua: el
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. `locale: 'el'` pren els patrons del grec monotònic ([partició](/ca/docs/configuration-language)). Mantenen sencers els dígrafs μπ, ντ, γκ, τσ, τζ i els diftongs, i parteixen entre dues consonants com una gramàtica escolar grega: la pàgina 3 talla εση-κώθηκε i μεσο-φόρι. `leftMin` i `rightMin` a 2 impedeixen deixar una sola lletra a un costat del tall, i `hyphenateAcrossColumns: false` evita que una pàgina acabi en mot partit. Els mots grecs són llargs; espais de 0,8 a 1,6 vegades el de la lletra, i després fins a 12 ‰ de tracking, igualen les línies.
+
+### 2 · Titolets en versals
+
+<Excerpt region="caps" />
+
+En un document grec, `textTransform: 'uppercase'` escriu ΚΩΝΣΤΑΝΤΙΝΟΣ ΘΕΟΤΟΚΗΣ per Κωνσταντίνος Θεοτόκης: les majúscules gregues no porten tonos, i el motor el treu en compondre les lletres, mentre la dièresi es manté (ΑΫΠΝΙΑ). El Markdown i el text del PDF conserven els mots accentuats, i la cerca els troba. Els folis no tenen caixa i conserven el pes 400.
+
+### 3 · Un numeral de capítol en Didot
+
+<Excerpt region="opener" />
+
+L’encapçalament `# Αʹ {style="chapter"}` és el numeral mateix: una majúscula i la keraia ʹ, com numeren els capítols els llibres grecs. El disseny el posa a 30 pt en GFS Didot sota el títol del llibre, amb un filet curt, i `minHeight` enfonsa el text deu línies. `breakBefore` amb paritat `odd` obre el capítol en senar; un estil d’encapçalament fixa el seu propi costat de salt.
+
+## Errors freqüents
+
+- Una majúscula que obre mot al text seguit conserva el tonos, a la seva esquerra (Ό,τι, Ή κάνεις). Només un `textTransform: 'uppercase'` treu els accents; el Markdown els ha de dur sempre.
+- GFS Didot no té el floró ❦ ni cursiva. Un ornament o un *èmfasi* en aquesta lletra cau en una altra font o en una rodona inclinada; aquesta recepta fa servir la Didot només per al títol i el numeral.
+- Les rèpliques curtes de diàleg en una caixa de 96 mm deixen poc marge a la justificació. La captura compta 3 de 97 línies per sobre d’1,6 vegades l’espai normal, la pitjor a la pàgina 4; una caixa més ampla o un cos més petit en redueixen el compte.

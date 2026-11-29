@@ -7,6 +7,7 @@ export const LOCALE_INFO = {
   es: { name: "Español", code: "ES", htmlLang: "es", dir: "ltr", ogLocale: "es_ES" },
   ca: { name: "Català", code: "CA", htmlLang: "ca", dir: "ltr", ogLocale: "ca_ES" },
   de: { name: "Deutsch", code: "DE", htmlLang: "de", dir: "ltr", ogLocale: "de_DE" },
+  el: { name: "Ελληνικά", code: "EL", htmlLang: "el", dir: "ltr", ogLocale: "el_GR" },
   fr: { name: "Français", code: "FR", htmlLang: "fr", dir: "ltr", ogLocale: "fr_FR" },
   it: { name: "Italiano", code: "IT", htmlLang: "it", dir: "ltr", ogLocale: "it_IT" },
   pt: { name: "Português", code: "PT", htmlLang: "pt-BR", dir: "ltr", ogLocale: "pt_BR" },
@@ -17,10 +18,14 @@ export const LOCALE_INFO = {
 
 export type SiteLocale = keyof typeof LOCALE_INFO;
 
+/** The locales without narrated cuts of their own yet: they play the
+ *  English cut, with transcripts in their language (Greek, #1730). */
+const NO_CUT = ["el"] as const;
+
 /** Each locale's YouTube playlist, opened on its first video (the showreel)
  *  so the rest of the list plays on in the same language. Ids come from the
  *  motion-graphics repo's `youtube/playlist-<locale>.json`. */
-const YOUTUBE_PLAYLIST: Record<SiteLocale, { video: string; list: string }> = {
+const YOUTUBE_PLAYLIST: Record<MediaLang, { video: string; list: string }> = {
   en: { video: "pTVl1TWvu-A", list: "PLXV_YSL9ROv0" },
   es: { video: "X7DEVCVz5sk", list: "PLb9LUQYJSvyg" },
   ca: { video: "s18kxneB05w", list: "PLbA04WsEy-wQ" },
@@ -35,17 +40,18 @@ const YOUTUBE_PLAYLIST: Record<SiteLocale, { video: string; list: string }> = {
 
 /** The cuts of the narrated videos on the media CDN: one per site locale
  *  (#510; Brazilian Portuguese since #611; French, German and Italian since
- *  #843). */
-export type MediaLang = SiteLocale;
+ *  #843), Greek excepted for now. */
+export type MediaLang = Exclude<SiteLocale, (typeof NO_CUT)[number]>;
 
-/** The cut a route locale plays. */
+/** The cut a route locale plays: its own, or the English one. */
 export function mediaLang(locale: string): MediaLang {
-  return siteLocale(locale);
+  const l = siteLocale(locale);
+  return (NO_CUT as readonly string[]).includes(l) ? "en" : (l as MediaLang);
 }
 
 /** The header's YouTube link for a route locale. */
 export function youtubeUrl(locale: string): string {
-  const { video, list } = YOUTUBE_PLAYLIST[siteLocale(locale)];
+  const { video, list } = YOUTUBE_PLAYLIST[mediaLang(locale)];
   return `https://www.youtube.com/watch?v=${video}&list=${list}`;
 }
 

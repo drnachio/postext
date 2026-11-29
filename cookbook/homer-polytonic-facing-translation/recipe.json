@@ -1,0 +1,135 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 202,
+  "status": "draft",
+  "chapter": "type",
+  "order": 440,
+  "level": 2,
+  "genres": [
+    "poetry"
+  ],
+  "outputs": [
+    "canvas"
+  ],
+  "features": {
+    "primary": [
+      "hyphenation-languages",
+      "line-numbers",
+      "verse"
+    ],
+    "also": [
+      "font-loading",
+      "heading-styles",
+      "heading-attributes",
+      "opener-design",
+      "design-elements",
+      "running-heads",
+      "page-role-filters",
+      "page-breaks",
+      "mirrored-margins",
+      "page-background",
+      "paragraph-styles",
+      "frontmatter",
+      "color-palette",
+      "canvas-rendering"
+    ]
+  },
+  "answers": [
+    "Q103",
+    "Q82",
+    "Q43",
+    "Q20"
+  ],
+  "gotchas": [
+    "style-inherits-break"
+  ],
+  "explainsWarnings": [],
+  "related": [
+    "tang-poems-facing-english",
+    "critical-edition-line-numbers",
+    "bilingual-facing-verse",
+    "monotonic-greek-novel"
+  ],
+  "engine": {
+    "postext": "1.100.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es",
+      "el"
+    ]
+  },
+  "capture": {
+    "hero": [
+      2,
+      3
+    ],
+    "card": "spread",
+    "pages": "all"
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "Odyssey, Book I, lines 1–27, in the polytonic text of el.wikisource (revision 165777)",
+          "es": "Odisea, canto I, versos 1-27, en el texto politónico de el.wikisource (revisión 165777)"
+        },
+        "who": "Homer",
+        "source": "https://el.wikisource.org/wiki/Οδύσσεια/α",
+        "license": "PD"
+      },
+      {
+        "what": {
+          "en": "The modern Greek translation of the same lines, line for line, from el.wikisource (revision 166701), with one accent corrected",
+          "es": "La traducción al griego moderno de los mismos versos, verso a verso, de el.wikisource (revisión 166701), con un acento corregido"
+        },
+        "who": "Argyris Eftaliotis",
+        "source": "https://el.wikisource.org/wiki/Οδύσσεια_(Μετάφραση_Εφταλιώτη)/α",
+        "license": "PD"
+      },
+      {
+        "what": {
+          "en": "Life of Homer, §§ 6–7 and the epitaph, from the Suda (ed. A. Westermann, 1845), via el.wikisource (revision 152483), with four slips corrected",
+          "es": "Vida de Homero, §§ 6-7 y el epitafio, de la Suda (ed. A. Westermann, 1845), vía el.wikisource (revisión 152483), con cuatro erratas corregidas"
+        },
+        "who": "Hesychius of Miletus",
+        "source": "https://el.wikisource.org/wiki/Ησυχίου_Βίος_Ομήρου",
+        "license": "PD"
+      },
+      {
+        "what": {
+          "en": "The note on the text and the colophon",
+          "es": "La nota sobre el texto y el colofón"
+        },
+        "who": "Postext Cookbook",
+        "license": "original"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      {
+        "family": "GFS Didot",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-11-29",
+  "updated": "2026-11-29"
+}

@@ -1,0 +1,37 @@
+---
+title: "A Greek novel hyphenated in monotonic Greek"
+summary: "The first chapter of Theotokis's Honour and Money as a 13.5 × 20.5 cm novel: monotonic Greek patterns, «» quotes, and running heads in capitals without accents."
+plain: "The opening chapter of a Greek novel from 1914, set as a small paperback. Words are divided at the end of a line the way Greek schoolbooks teach, and the running heads are in capitals, which in Greek carry no accents."
+description: "Theotokis's Η τιμή και το χρήμα set with Postext: locale 'el' hyphenation, Literata on a 31-line page, a Didot chapter numeral and capitals that drop the tonos."
+question: "How do I set a novel in modern Greek, with correct hyphenation and running heads in capitals?"
+aliases: ["Greek", "modern Greek", "monotonic", "μονοτονικό", "Greek hyphenation", "συλλαβισμός", "tonos", "τόνος", "Greek capitals", "guillemets", "Theotokis", "Θεοτόκης", "novel", "paperback"]
+pageNotes: { "1": "The title page on ivory paper: the author's name in small spaced capitals, ΚΩΝΣΤΑΝΤΙΝΟΣ ΘΕΟΤΟΚΗΣ, then «Η τιμή και το χρήμα» large in blue-grey Didot, the word Μυθιστόρημα, a short rule and the year 1914 low on the page.", "3": "The chapter opener: the book's title in small capitals, the numeral Αʹ in blue-grey Didot and a short rule, sunk ten lines; below them the chapter starts, justified Greek text with words divided at line ends.", "4": "A full verso: the author's name in capitals over the text, the folio outside, and dialogue in «» quotes." }
+---
+
+## What you'll build
+
+The first chapter of Konstantinos Theotokis's *Η τιμή και το χρήμα* (*Honour and Money*, 1914), from the Greek Wikisource, as a 13.5 × 20.5 cm paperback. A title page and a note on the text come first; the chapter opens on a recto under its numeral Αʹ in GFS Didot, sunk ten lines. The text is Literata at 9.7 on 14.2 pt, 31 lines a page, justified and hyphenated by the monotonic Greek patterns. The running heads carry the author over the versos and the title over the rectos, in spaced capitals that lose their accents as Greek capitals should. The note and the colophon follow the edition's language; the novel stays Greek in all three.
+
+## Method
+
+### 1 · Name the language: el
+
+The code is [the short answer](#the-short-answer) above. `locale: 'el'` takes the monotonic Greek patterns ([hyphenation](/en/docs/configuration-language)). They keep the digraphs μπ, ντ, γκ, τσ, τζ and the diphthongs whole and divide between two consonants as a Greek school grammar does: the vdt of page 3 shows εση-κώθηκε and μεσο-φόρι. `leftMin` and `rightMin` of 2 forbid a single letter on either side of a break, and `hyphenateAcrossColumns: false` keeps a page from ending on a divided word. Greek words run long; spaces from 0.8 to 1.6 times the face's own, then up to 12 ‰ of tracking, keep the lines even.
+
+### 2 · Running heads in capitals
+
+<Excerpt region="caps" />
+
+`textTransform: 'uppercase'` in a Greek document writes ΚΩΝΣΤΑΝΤΙΝΟΣ ΘΕΟΤΟΚΗΣ for Κωνσταντίνος Θεοτόκης: Greek capitals take no tonos, and the engine drops it as it sets the letters, while a dialytika stays (ΑΫΠΝΙΑ). The Markdown and the PDF's text keep the accented words, so search still finds them. The folios have no case and keep their weight 400.
+
+### 3 · A chapter numeral in Didot
+
+<Excerpt region="opener" />
+
+The heading `# Αʹ {style="chapter"}` is the numeral itself: a capital and the Greek numeral sign ʹ, as Greek books number their chapters. The design sets it at 30 pt in GFS Didot under the book's title, with a short rule, and `minHeight` sinks the text ten lines. `breakBefore` with parity `odd` opens the chapter on a recto; a heading style sets its own break side.
+
+## Pitfalls
+
+- A capital that opens a word in running text keeps its tonos, set to its left (Ό,τι, Ή κάνεις). Only a `textTransform: 'uppercase'` setting removes accents; the Markdown should always carry them.
+- GFS Didot has no fleuron ❦ and no italic. An ornament or an *emphasis* in that face falls back to another font or a slanted Roman; this recipe uses Didot only for the title and the numeral.
+- Short lines of dialogue in a 96 mm measure leave the breaker few choices. The capture counts 3 of 97 lines past 1.6 times the normal space, the worst on page 4; a wider measure or a smaller size lowers the count.

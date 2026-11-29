@@ -160,7 +160,7 @@ export function localImports(): Record<string, string> {
     "postext-scorm": `${LOCAL_PREFIX}postext-scorm/index.js`,
   };
   for (const dep of ["@chenglou/pretext", "fflate", "gray-matter", "hypher", "react"]) imports[dep] = esm("postext", dep);
-  for (const lang of ["ca", "de", "en-us", "es", "fr", "it", "nl", "pt"]) imports[`hyphenation.${lang}`] = esm("postext", `hyphenation.${lang}`);
+  for (const lang of ["ca", "de", "el-monoton", "el-polyton", "en-us", "es", "fr", "it", "nl", "pt"]) imports[`hyphenation.${lang}`] = esm("postext", `hyphenation.${lang}`);
   // The music engraver (#1172), loaded by the engine's music module when a
   // document holds a score: its subpaths (verovio/esm, verovio/wasm-hum).
   imports["verovio/"] = `${esm("postext", "verovio")}/`;

@@ -13,10 +13,10 @@ const preset = (extra: Partial<Parameters<typeof createPostextGuidePreset>[0]> =
 const svgFileIds = (resources: { kind: string; svg?: { fileId: string } }[]) =>
   resources.filter((r) => r.kind === 'svg').map((r) => r.svg!.fileId);
 
-describe('the built-in guide in ten languages', () => {
-  it('lists Spanish, Catalan, English, Arabic, Simplified Chinese, Japanese, Brazilian Portuguese, French, German and Italian, shown as ES, CA, EN, ع, 简, 日, PT, FR, DE and IT', () => {
+describe('the built-in guide in eleven languages', () => {
+  it('lists Spanish, Catalan, English, Arabic, Simplified Chinese, Japanese, Brazilian Portuguese, French, German, Italian and Greek, shown as ES, CA, EN, ع, 简, 日, PT, FR, DE, IT and EL', () => {
     const { summary } = preset();
-    expect(summary.locales).toEqual(['es', 'ca', 'en', 'ar', 'zh-Hans', 'ja', 'pt-BR', 'fr', 'de', 'it']);
+    expect(summary.locales).toEqual(['es', 'ca', 'en', 'ar', 'zh-Hans', 'ja', 'pt-BR', 'fr', 'de', 'it', 'el']);
     expect([...BUILTIN_PRESET_LOCALES]).toEqual(summary.locales);
     expect(localeShortTag('zh-Hans', summary.locales!)).toEqual({ text: '简', lang: 'zh-Hans' });
     expect(localeShortTag('ar', summary.locales!)).toEqual({ text: 'ع', lang: 'ar' });
@@ -28,6 +28,33 @@ describe('the built-in guide in ten languages', () => {
     expect(localeShortTag('fr', summary.locales!).text).toBe('fr');
     expect(localeShortTag('de', summary.locales!).text).toBe('de');
     expect(localeShortTag('it', summary.locales!).text).toBe('it');
+    expect(localeShortTag('el', summary.locales!).text).toBe('el');
+  });
+
+  it('loads the Greek edition for any Greek tag, hyphenated in Greek, in faces with Greek letters (#1730)', async () => {
+    for (const tag of ['el', 'el-GR', 'el_CY']) {
+      const loaded = await preset().load(tag);
+      expect(loaded.locale).toBe('el');
+      expect(loaded.config.locale).toBe('el');
+      expect(loaded.config.bodyText?.hyphenation?.locale).toBe('el');
+      // The Latin design in Greek-capable faces; the cover's title, the
+      // brand in Latin letters, keeps Fraunces.
+      expect(loaded.config.bodyText?.fontFamily).toBe('Literata');
+      expect(loaded.config.headings?.fontFamily).toBe('Noto Serif Display');
+      expect(loaded.config.headings?.levels?.find((l) => l.level === 2)?.fontFamily).toBe('Commissioner');
+      expect(loaded.config.captionStyle?.fontFamily).toBe('Inter');
+      expect(JSON.stringify(loaded.config)).not.toMatch(/"(Lora|Geist|Geist Mono|Bricolage Grotesque)"/);
+      const cover = loaded.config.headingStyles?.find((h) => h.id === 'cover')?.advancedDesign?.slot?.elements.find((e) => e.id === 'coverTitle');
+      expect(cover && cover.kind === 'text' ? cover.fontFamily : null).toBe('Fraunces');
+      expect(loaded.config.resourceTypes?.map((t) => t.captionPrefix)).toEqual(['Εικόνα', 'Πίνακας', 'Βίντεο']);
+      expect(loaded.chapters[0]!.markdown).toContain('Ένας προγραμματιζόμενος στοιχειοθέτης για τον ιστό');
+      expect(svgFileIds(loaded.resources).every((id) => id.endsWith('-el'))).toBe(true);
+      expect(loaded.resources.find((r) => r.id === 'preset-sizes')!.caption).toBe('Προκαθορισμένα μεγέθη σελίδας και η συνήθης χρήση τους.');
+      // The English cut, captioned in Greek and saying so.
+      const showreel = loaded.resources.find((r) => r.kind === 'video')!;
+      expect(showreel.video?.url).toContain('/showreel/v1/en/');
+      expect(showreel.caption).toContain('στα αγγλικά');
+    }
   });
 
   it('loads the Brazilian Portuguese edition for any Portuguese tag, hyphenated in Portuguese, with its own figures', async () => {

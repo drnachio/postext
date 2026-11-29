@@ -401,7 +401,7 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // 未設定の�
 
 ## 相互参照
 
-`crossRefs`プロパティは、[相互参照](/ja/docs/document-format-notes-references#相互参照とアンカー)が番号やページの前後に印字する語と、スタイルを指定しない`:ref`に使うスタイルを設定します。各テンプレートには、番号が入る位置に`{n}`を書きます。これを含まないテンプレートでは、ノーブレークスペースの後に番号が入ります（`"§"`は「*§ 3.2*」と印字されます）。未設定のテンプレートは文書の言語に従い、英語では*chapter / section / p.*、スペイン語では*capítulo / sección / pág.*、中国語では`第{n}章` / `第{n}节` / `第{n}页`、日本語では`第{n}章` / `{n}節` / `{n}ページ`、アラビア語では`الفصل {n}` / `القسم {n}` / `ص {n}`となります。フランス語、ドイツ語、イタリア語、ポルトガル語、カタルーニャ語、オランダ語も同様です。
+`crossRefs`プロパティは、[相互参照](/ja/docs/document-format-notes-references#相互参照とアンカー)が番号やページの前後に印字する語と、スタイルを指定しない`:ref`に使うスタイルを設定します。各テンプレートには、番号が入る位置に`{n}`を書きます。これを含まないテンプレートでは、ノーブレークスペースの後に番号が入ります（`"§"`は「*§ 3.2*」と印字されます）。未設定のテンプレートは文書の言語に従い、英語では*chapter / section / p.*、スペイン語では*capítulo / sección / pág.*、中国語では`第{n}章` / `第{n}节` / `第{n}页`、日本語では`第{n}章` / `{n}節` / `{n}ページ`、アラビア語では`الفصل {n}` / `القسم {n}` / `ص {n}`となります。フランス語、ドイツ語、イタリア語、ポルトガル語、カタルーニャ語、オランダ語、ギリシャ語も同様です。
 
 ```ts
 interface CrossRefsConfig {
@@ -946,7 +946,7 @@ const config: PostextConfig = {
       <td><code>groups.continuation</code></td>
       <td>object</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>分割したグループの続きが入る各段の頭で繰り返す先頭行です。番号とタイトルに<code>mark</code>を続けてイタリックで組み、リーダーとページ番号は付けません（部の行では、この印は<code>{'{titleText}'}</code>の一部になってデザイン自身の文字組みで組まれ、<code>{'{pageNumber}'}</code>は何も出力しません）。<code>mark</code>の既定値は、文書の言語で表の続きを示す接尾辞です。英語、スペイン語、カタルーニャ語、ポルトガル語では<em>(cont.)</em>、フランス語では<em>(suite)</em>、ドイツ語では<em>(Forts.)</em>、イタリア語では<em>(segue)</em>、中国語では<em>（续）</em>、日本語では<em>（続き）</em>、アラビア語では<em>(تابع)</em>です。全角文字で始まる印は、タイトルに詰めて組みます。繰り返した先頭行は、EPUBのナビゲーションにも、リフロー型EPUBの目次にも含まれません。<code>enabled: false</code>にすると、先頭行を繰り返さずにグループを分割します。</td>
+      <td>分割したグループの続きが入る各段の頭で繰り返す先頭行です。番号とタイトルに<code>mark</code>を続けてイタリックで組み、リーダーとページ番号は付けません（部の行では、この印は<code>{'{titleText}'}</code>の一部になってデザイン自身の文字組みで組まれ、<code>{'{pageNumber}'}</code>は何も出力しません）。<code>mark</code>の既定値は、文書の言語で表の続きを示す接尾辞です。英語、スペイン語、カタルーニャ語、ポルトガル語では<em>(cont.)</em>、フランス語では<em>(suite)</em>、ドイツ語では<em>(Forts.)</em>、イタリア語では<em>(segue)</em>、中国語では<em>（续）</em>、日本語では<em>（続き）</em>、アラビア語では<em>(تابع)</em>、ギリシャ語では<em>(συνέχεια)</em>です。全角文字で始まる印は、タイトルに詰めて組みます。繰り返した先頭行は、EPUBのナビゲーションにも、リフロー型EPUBの目次にも含まれません。<code>enabled: false</code>にすると、先頭行を繰り返さずにグループを分割します。</td>
     </tr>
   </tbody>
 </table>
@@ -1040,7 +1040,7 @@ const config: PostextConfig = {
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td>言語による（既定は<code>'. '</code>）</td>
-      <td>相互参照の前に印字する区切りです。日本語は全角スペース（<code>夏目漱石 12　→漱石</code>）、中国語は<code>'。'</code>、英語・スペイン語・アラビア語はピリオド（<em>The Chicago Manual of Style</em>の<code>Firearms. See weapons</code>）、フランス語・イタリア語・ドイツ語はコンマ（<code>pierrier, voir éboulis</code>）、ポルトガル語（ABNT NBR 6034の<code>Aviação ver Aeronáutica</code>）とカタルーニャ語は空白です。索引の<code>locale</code>、なければ文書の言語で決まります。既定のラベルは区切りに合わせて、ピリオド・<code>!</code>・<code>?</code>のあとでは大文字、それ以外では小文字で始まります。自分で設定したラベルは書いたとおりに印字されます。</td>
+      <td>相互参照の前に印字する区切りです。日本語は全角スペース（<code>夏目漱石 12　→漱石</code>）、中国語は<code>'。'</code>、英語・スペイン語・アラビア語はピリオド（<em>The Chicago Manual of Style</em>の<code>Firearms. See weapons</code>）、フランス語・イタリア語・ドイツ語・ギリシャ語はコンマ（<code>pierrier, voir éboulis</code>）、ポルトガル語（ABNT NBR 6034の<code>Aviação ver Aeronáutica</code>）とカタルーニャ語は空白です。索引の<code>locale</code>、なければ文書の言語で決まります。既定のラベルは区切りに合わせて、ピリオド・<code>!</code>・<code>?</code>のあとでは大文字、それ以外では小文字で始まります。自分で設定したラベルは書いたとおりに印字されます。</td>
     </tr>
     <tr>
       <td><code>locale</code></td>

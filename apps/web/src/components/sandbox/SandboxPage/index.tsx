@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { PostextSandbox, DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_ZH_HANS, DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT } from "postext-sandbox";
+import { PostextSandbox, DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_ZH_HANS, DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_EL } from "postext-sandbox";
 import { useTranslations, useLocale } from "next-intl";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CompactLanguageSwitcher } from "@/components/sandbox/CompactLanguageSwitcher";
@@ -29,8 +29,9 @@ const SHIPPED_DESIGNS = [
 
 /** The guide's text for each interface language: the Chinese interface
  *  opens its Simplified Chinese edition, the Japanese one its Japanese
- *  edition (set vertically), the Portuguese one its Brazilian edition, the
- *  French one its French edition, the German one its German edition, the Italian one its Italian edition. */
+ *  edition (set vertically), the Portuguese one its Brazilian edition, and
+ *  the French, German, Italian and Greek ones the edition in their own
+ *  language. */
 const GUIDE_MARKDOWN: Record<SiteLocale, string> = {
   en: DEFAULT_MARKDOWN_EN,
   es: DEFAULT_MARKDOWN_ES,
@@ -42,6 +43,7 @@ const GUIDE_MARKDOWN: Record<SiteLocale, string> = {
   fr: DEFAULT_MARKDOWN_FR,
   de: DEFAULT_MARKDOWN_DE,
   it: DEFAULT_MARKDOWN_IT,
+  el: DEFAULT_MARKDOWN_EL,
 };
 
 /** `#recipe=<slug>&lang=<tag>` opens a Cookbook recipe's bundle: the edition

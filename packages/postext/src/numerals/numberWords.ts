@@ -3,15 +3,16 @@
  * "vigesimoprimero", 二十一, 第二十一, الحادي والعشرون — for heading numbering
  * templates (`{1:words}`, `{1:ordinal}`) and the `{numberWords}` /
  * `{numberOrdinalWords}` design placeholders. English, Spanish, French,
- * Italian, German, Catalan, Portuguese, Chinese (in the document's script:
- * 一万 / 一萬), Japanese (百一, where Chinese writes 一百零一) and Arabic;
+ * Italian, German, Catalan, Portuguese, Greek, Chinese (in the document's
+ * script: 一万 / 一萬), Japanese (百一, where Chinese writes 一百零一) and Arabic;
  * any other language takes the English words, like the other localised
  * strings (table continuation labels). Masculine forms by default, as a
  * chapter or a part is numbered ("capítulo primero", « chapitre premier »,
  * الفصل الأول); the Romance languages and Arabic also have the feminine
  * ("lección primera", الليلة الأولى), German the strong endings of a
  * heading without an article ("Erstes Kapitel", see
- * {@link NumberWordsOptions}).
+ * {@link NumberWordsOptions}). Greek is neuter by default, as a κεφάλαιο
+ * is numbered ("Κεφάλαιο πρώτο"), and has the other two genders.
  */
 import { stringsKeyOf } from '../hyphenation/locale.js';
 import { chineseNumeral } from './chineseNumerals.js';
@@ -22,12 +23,14 @@ import {
   portugueseCardinal, portugueseOrdinal, type RomanceGender,
 } from './romanceNumberWords.js';
 import { germanCardinal, germanOrdinal } from './germanNumberWords.js';
+import { greekCardinal, greekOrdinal, type GreekGender } from './greekNumberWords.js';
+import { toCapitals } from '../pipeline/text/greekCaps.js';
 
 /** Cardinal ("twenty-one") or ordinal ("twenty-first"). */
 export type NumberWordsKind = 'cardinal' | 'ordinal';
 
-/** The gender of the counted noun. `'neuter'` is German's; the other
- *  languages read it as masculine. */
+/** The gender of the counted noun. `'neuter'` is German's and Greek's;
+ *  the other languages read it as masculine. */
 export type NumberWordsGender = 'masculine' | 'feminine' | 'neuter';
 
 /** How a language that inflects its number words writes them. Arabic reads
@@ -39,7 +42,8 @@ export interface NumberWordsOptions {
    *  "capitolo primo" but "parte prima". Default `'masculine'`, except in
    *  German, where no gender gives the weak ordinal after the article
    *  ("das erste Kapitel") and a gender the strong one ("Erster Teil",
-   *  "Erste Lektion", "Erstes Kapitel"). */
+   *  "Erste Lektion", "Erstes Kapitel"), and in Greek, where it is
+   *  `'neuter'` («κεφάλαιο πρώτο», but «ενότητα πρώτη», «τόμος πρώτος»). */
   gender?: NumberWordsGender;
   /** `'classical'` spells the Arabic hundreds مائة (Bulaq orthography);
    *  default `'modern'`, مئة. */
@@ -48,15 +52,17 @@ export interface NumberWordsOptions {
 
 /** Largest number spelled out; anything past it prints in digits. */
 const MAX_CARDINAL = 999_999;
-/** Largest Spanish, Catalan and Portuguese ordinal spelled out. */
+/** Largest Spanish, Catalan, Portuguese and Greek ordinal spelled out. */
 const MAX_ORDINAL_IBERIAN = 999;
 
-type Language = 'en' | 'es' | 'fr' | 'it' | 'de' | 'ca' | 'pt' | 'zh-hans' | 'zh-hant' | 'ja' | 'ar';
+type Language = 'en' | 'es' | 'fr' | 'it' | 'de' | 'ca' | 'pt' | 'el' | 'zh-hans' | 'zh-hant' | 'ja' | 'ar';
 
-const LANGUAGES: ReadonlySet<string> = new Set<Language>(['es', 'fr', 'it', 'de', 'ca', 'pt', 'zh-hans', 'zh-hant', 'ja', 'ar']);
+const LANGUAGES: ReadonlySet<string> = new Set<Language>(['es', 'fr', 'it', 'de', 'ca', 'pt', 'el', 'zh-hans', 'zh-hant', 'ja', 'ar']);
 
 function language(locale: string | undefined): Language {
   const key = stringsKeyOf(locale ?? 'en');
+  // Ancient Greek takes the modern Greek words, as for the other strings.
+  if (key === 'grc') return 'el';
   return LANGUAGES.has(key) ? key as Language : 'en';
 }
 
@@ -195,12 +201,12 @@ function esOrdinal(n: number): string {
 /**
  * `n` spelled out in lower case, in the document language (`locale`:
  * `'es'` or a Spanish tag gives Spanish, and likewise French, Italian,
- * German, Catalan and Portuguese — Brazilian unless the tag names another
- * region; German with *ss* in Switzerland — a Chinese tag Chinese numerals
+ * German, Catalan, Portuguese — Brazilian unless the tag names another
+ * region; German with *ss* in Switzerland — and Greek (`grc` too), a Chinese tag Chinese numerals
  * in its script, a Japanese tag Japanese kanji numerals, an Arabic tag
  * Arabic words in the spelling of `options`, anything else English; the
  * inflecting languages in the gender of `options`). Numbers past 999 999
- * (Spanish, Catalan and Portuguese ordinals: past 999; Chinese and
+ * (Spanish, Catalan, Portuguese and Greek ordinals: past 999; Chinese and
  * Japanese: past 10¹⁶ − 1; Arabic: cardinals past 99 999, ordinals past
  * 9 999) print in digits; zero and below print nothing, like the other
  * numeral formats.
@@ -217,6 +223,12 @@ export function numberToWords(n: number, kind: NumberWordsKind = 'cardinal', loc
     // Informal numerals; the ordinal is 第 before them (第十二).
     const numeral = chineseNumeral(n, 'informal', lang === 'zh-hant');
     return kind === 'ordinal' ? `第${numeral}` : numeral;
+  }
+  if (lang === 'el') {
+    // Neuter unless the template names another gender: κεφάλαιο πρώτο.
+    const greek: GreekGender = options.gender ?? 'neuter';
+    if (kind === 'ordinal') return n > MAX_ORDINAL_IBERIAN ? String(n) : greekOrdinal(n, greek);
+    return n > MAX_CARDINAL ? String(n) : greekCardinal(n, greek);
   }
   if (lang === 'ja') {
     // The counted kanji numerals as they are read (二十一, 百一, 一万一:
@@ -259,10 +271,13 @@ export type WordsCase = 'lower' | 'capital' | 'upper';
 
 export function caseWords(words: string, wordsCase: WordsCase, locale?: string): string {
   // Han and Arabic characters have no case: the variants print alike.
-  // German capitals follow the language's own rules: ß becomes SS.
+  // German capitals follow the language's own rules: ß becomes SS; Greek
+  // capitals drop the accents (ΕΙΚΟΣΤΟ ΠΡΩΤΟ).
   const lang = language(locale);
   const tag = lang === 'zh-hans' || lang === 'zh-hant' || lang === 'ja' || lang === 'ar' ? 'en' : lang;
-  if (wordsCase === 'upper') return words.toLocaleUpperCase(tag);
-  if (wordsCase === 'capital') return words.charAt(0).toLocaleUpperCase(tag) + words.slice(1);
+  if (wordsCase === 'upper') return toCapitals(words, tag);
+  // A Greek capital before lower-case letters keeps its accent (Ένα), which
+  // the Greek locale's uppercasing would drop.
+  if (wordsCase === 'capital') return words.charAt(0).toLocaleUpperCase(lang === 'el' ? 'en' : tag) + words.slice(1);
   return words;
 }

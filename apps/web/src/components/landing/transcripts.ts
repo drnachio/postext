@@ -17,9 +17,10 @@ import { TRANSCRIPTS_PT } from "./transcripts/pt";
 import { TRANSCRIPTS_FR } from "./transcripts/fr";
 import { TRANSCRIPTS_DE } from "./transcripts/de";
 import { TRANSCRIPTS_IT } from "./transcripts/it";
+import { TRANSCRIPTS_EL } from "./transcripts/el";
 
 export type TranscriptVideo = "showreel" | "tutorial";
-export type TranscriptLocale = "en" | "es" | "zh" | "ca" | "ar" | "ja" | "pt" | "fr" | "de" | "it";
+export type TranscriptLocale = "en" | "es" | "zh" | "ca" | "ar" | "ja" | "pt" | "fr" | "de" | "it" | "el";
 export interface TranscriptBlock {
   /** Start time in the cut, "m:ss". */
   time: string;
@@ -41,6 +42,7 @@ export const TRANSCRIPTS: Record<TranscriptVideo, Record<TranscriptLocale, Trans
     fr: TRANSCRIPTS_FR.showreel,
     de: TRANSCRIPTS_DE.showreel,
     it: TRANSCRIPTS_IT.showreel,
+    el: TRANSCRIPTS_EL.showreel,
   },
   tutorial: {
     en: TRANSCRIPTS_EN.tutorial,
@@ -53,5 +55,6 @@ export const TRANSCRIPTS: Record<TranscriptVideo, Record<TranscriptLocale, Trans
     fr: TRANSCRIPTS_FR.tutorial,
     de: TRANSCRIPTS_DE.tutorial,
     it: TRANSCRIPTS_IT.tutorial,
+    el: TRANSCRIPTS_EL.tutorial,
   },
 };

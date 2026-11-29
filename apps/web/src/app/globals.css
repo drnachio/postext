@@ -59,6 +59,17 @@ html {
   --font-noto-naskh-arabic: "Noto Naskh Arabic";
   --font-noto-sans-arabic: "Noto Sans Arabic";
   --font-noto-kufi-arabic: "Noto Kufi Arabic";
+  --font-noto-serif-greek: "Noto Serif";
+  --font-noto-sans-greek: "Noto Sans";
+}
+
+/* Greek pages: Noto Serif behind the serifs, Noto Sans behind the sans and
+   the section heads (the brand faces have no Greek letters), then the
+   system's Greek faces. Outside Greek pages the `--el-*` fallbacks are left
+   undefined and the stacks fall through. */
+:root:lang(el) {
+  --el-serif: var(--font-noto-serif-greek), "Times New Roman", "Georgia", serif;
+  --el-sans: var(--font-noto-sans-greek), "Helvetica Neue", "Arial", sans-serif;
 }
 
 :root:lang(zh) {
@@ -242,11 +253,11 @@ html {
   --color-red-band: var(--brand-vermilion-band);
   --color-gold-display: var(--brand-gilt-display);
   --color-tint: var(--brand-tint);
-  --font-display: var(--font-fraunces), var(--ar-serif, var(--cjk-serif));
-  --font-head: var(--font-bricolage), var(--ar-head, var(--cjk-sans));
-  --font-body: var(--font-lora), var(--ar-serif, var(--cjk-serif));
+  --font-display: var(--font-fraunces), var(--el-serif, var(--ar-serif, var(--cjk-serif)));
+  --font-head: var(--font-bricolage), var(--el-sans, var(--ar-head, var(--cjk-sans)));
+  --font-body: var(--font-lora), var(--el-serif, var(--ar-serif, var(--cjk-serif)));
   --font-mono: var(--font-jetbrains), var(--ar-sans, var(--cjk-sans));
-  --font-sans: var(--font-geist), var(--ar-sans, var(--cjk-sans));
+  --font-sans: var(--font-geist), var(--el-sans, var(--ar-sans, var(--cjk-sans)));
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);

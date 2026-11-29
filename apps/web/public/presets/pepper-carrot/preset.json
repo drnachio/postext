@@ -3,7 +3,7 @@
  "configVersion": 22,
  "id": "pepper-carrot",
  "name": "Pepper&Carrot · Pepper's Birthday Party",
- "description": "El episodio 8 del cómic de David Revoy en diez idiomas: las viñetas originales sin texto, con los bocadillos y la rotulación que el motor compone a partir de las traducciones oficiales; la edición japonesa se rotula en vertical y, como la árabe, se lee de derecha a izquierda y se abre por la derecha · Episode 8 of David Revoy's webcomic in ten languages: the original text-free panels, with balloons and lettering the engine sets from the official translations; the Japanese edition is lettered vertically and, like the Arabic one, reads right to left and opens from the right",
+ "description": "El episodio 8 del cómic de David Revoy en once idiomas: las viñetas originales sin texto, con los bocadillos y la rotulación que el motor compone a partir de las traducciones oficiales; la edición japonesa se rotula en vertical y, como la árabe, se lee de derecha a izquierda y se abre por la derecha · Episode 8 of David Revoy's webcomic in eleven languages: the original text-free panels, with balloons and lettering the engine sets from the official translations; the Japanese edition is lettered vertically and, like the Arabic one, reads right to left and opens from the right",
  "locale": "en",
  "locales": [
   "en",
@@ -13,6 +13,7 @@
   "it",
   "pt-BR",
   "de",
+  "el",
   "ja",
   "zh-Hans",
   "ar"
@@ -128,6 +129,20 @@
    {
     "title": "Impressum",
     "file": "chapters/de/02-credits.md"
+   }
+  ],
+  "el": [
+   {
+    "title": "Σελίδα τίτλου",
+    "file": "chapters/el/00-title.md"
+   },
+   {
+    "title": "Το Πάρτυ Γενεθλίων Της Πιπεριάς",
+    "file": "chapters/el/01-episode-8.md"
+   },
+   {
+    "title": "Συντελεστές",
+    "file": "chapters/el/02-credits.md"
    }
   ],
   "ja": [
@@ -1515,6 +1530,276 @@
    ],
    "coverMarkdown": "cover/de.md"
   },
+  "el": {
+   "config": {
+    "resourceTypes": [
+     {
+      "name": "Εικονογράφηση",
+      "namePlural": "Εικονογραφήσεις",
+      "shortLabel": "Εικονογράφηση",
+      "id": "art"
+     }
+    ],
+    "bodyText": {
+     "fontFamily": "Comic Relief",
+     "emphasis": "bold"
+    },
+    "headings": {
+     "fontFamily": "Dela Gothic One"
+    },
+    "headingStyles": [
+     {
+      "id": "title",
+      "advancedDesign": {
+       "slot": {
+        "elements": [
+         {
+          "id": "title",
+          "fontFamily": "Dela Gothic One"
+         },
+         {
+          "id": "art",
+          "fontFamily": "Comic Relief"
+         },
+         {
+          "id": "credit",
+          "fontFamily": "Comic Relief"
+         },
+         {
+          "id": "site",
+          "fontFamily": "Comic Relief"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "id": "colophon",
+      "fontFamily": "Dela Gothic One"
+     }
+    ],
+    "footer": {
+     "elements": [
+      {
+       "id": "folio",
+       "fontFamily": "Comic Relief"
+      }
+     ]
+    },
+    "comics": {
+     "lettering": {
+      "fontFamily": "Comic Relief"
+     },
+     "balloonStyles": [
+      {
+       "id": "sfx",
+       "fontFamily": "Dela Gothic One",
+       "fontScale": 2.6
+      },
+      {
+       "id": "writing",
+       "italic": false
+      },
+      {
+       "id": "inner",
+       "italic": false
+      }
+     ]
+    },
+    "locale": "el",
+    "production": {
+     "versions": [
+      {
+       "id": "hardcover",
+       "name": "Σκληρόδετο",
+       "binding": "case-flat",
+       "caseMaterial": "printed",
+       "spineText": {
+        "minSpine": 4
+       }
+      }
+     ]
+    },
+    "paragraphStyles": [
+     {
+      "id": "cover-title",
+      "name": "Cover: title",
+      "fontFamily": "Dela Gothic One",
+      "fontSize": {
+       "value": 34,
+       "unit": "pt"
+      },
+      "lineHeight": {
+       "value": 44,
+       "unit": "pt"
+      },
+      "color": {
+       "hex": "#1d1a17",
+       "model": "hex"
+      },
+      "italicColor": {
+       "hex": "#1d1a17",
+       "model": "hex"
+      },
+      "boldColor": {
+       "hex": "#1d1a17",
+       "model": "hex"
+      },
+      "textAlign": "center",
+      "hyphenation": false,
+      "firstLineIndent": {
+       "value": 0,
+       "unit": "mm"
+      },
+      "marginTop": {
+       "value": 4,
+       "unit": "pt"
+      }
+     },
+     {
+      "id": "cover-author",
+      "name": "Cover: author",
+      "fontFamily": "Comic Relief",
+      "fontSize": {
+       "value": 15,
+       "unit": "pt"
+      },
+      "lineHeight": {
+       "value": 19,
+       "unit": "pt"
+      },
+      "color": {
+       "hex": "#1d1a17",
+       "model": "hex"
+      },
+      "italicColor": {
+       "hex": "#1d1a17",
+       "model": "hex"
+      },
+      "boldColor": {
+       "hex": "#1d1a17",
+       "model": "hex"
+      },
+      "textAlign": "center",
+      "hyphenation": false,
+      "firstLineIndent": {
+       "value": 0,
+       "unit": "mm"
+      },
+      "fontWeight": 700,
+      "marginTop": {
+       "value": 12,
+       "unit": "pt"
+      }
+     },
+     {
+      "id": "cover-credit",
+      "name": "Cover: credits",
+      "fontFamily": "Comic Relief",
+      "fontSize": {
+       "value": 10,
+       "unit": "pt"
+      },
+      "lineHeight": {
+       "value": 13,
+       "unit": "pt"
+      },
+      "color": {
+       "hex": "#6b625a",
+       "model": "hex"
+      },
+      "italicColor": {
+       "hex": "#6b625a",
+       "model": "hex"
+      },
+      "boldColor": {
+       "hex": "#6b625a",
+       "model": "hex"
+      },
+      "textAlign": "center",
+      "hyphenation": false,
+      "firstLineIndent": {
+       "value": 0,
+       "unit": "mm"
+      }
+     },
+     {
+      "id": "cover-blurb",
+      "name": "Cover: blurb",
+      "fontFamily": "Comic Relief",
+      "fontSize": {
+       "value": 13,
+       "unit": "pt"
+      },
+      "lineHeight": {
+       "value": 22,
+       "unit": "pt"
+      },
+      "color": {
+       "hex": "#1d1a17",
+       "model": "hex"
+      },
+      "italicColor": {
+       "hex": "#1d1a17",
+       "model": "hex"
+      },
+      "boldColor": {
+       "hex": "#1d1a17",
+       "model": "hex"
+      },
+      "textAlign": "center",
+      "hyphenation": false,
+      "firstLineIndent": {
+       "value": 0,
+       "unit": "mm"
+      },
+      "fontWeight": 700,
+      "spaceBetween": {
+       "value": 9,
+       "unit": "pt"
+      }
+     },
+     {
+      "id": "cover-site",
+      "name": "Cover: site",
+      "fontFamily": "Comic Relief",
+      "fontSize": {
+       "value": 9,
+       "unit": "pt"
+      },
+      "lineHeight": {
+       "value": 12,
+       "unit": "pt"
+      },
+      "color": {
+       "hex": "#6b625a",
+       "model": "hex"
+      },
+      "italicColor": {
+       "hex": "#6b625a",
+       "model": "hex"
+      },
+      "boldColor": {
+       "hex": "#6b625a",
+       "model": "hex"
+      },
+      "textAlign": "center",
+      "hyphenation": false,
+      "firstLineIndent": {
+       "value": 0,
+       "unit": "mm"
+      }
+     }
+    ]
+   },
+   "resources": [
+    {
+     "id": "e08-cover",
+     "altText": "Η Πιπεριά, με τα χέρια ψηλά από χαρά, και ο Καροτούλης μπροστά σε ένα χαμηλό τραπέζι στρωμένο για πάρτι: μια τσαγιέρα, κεκάκια και μια τούρτα γενεθλίων με κεριά, κάτω από γιρλάντες με σημαιάκια."
+    }
+   ],
+   "coverMarkdown": "cover/el.md"
+  },
   "ja": {
    "config": {
     "resourceTypes": [
@@ -2167,7 +2452,15 @@
      }
     ],
     "cover": {
+     "background": {
+      "hex": "#fbf3dc",
+      "model": "hex"
+     },
      "zones": {
+      "jointBack": {
+       "hex": "#b4402a",
+       "model": "hex"
+      },
       "jointFront": {
        "hex": "#b4402a",
        "model": "hex"
@@ -2175,15 +2468,7 @@
       "spine": {
        "hex": "#b4402a",
        "model": "hex"
-      },
-      "jointBack": {
-       "hex": "#b4402a",
-       "model": "hex"
       }
-     },
-     "background": {
-      "hex": "#fbf3dc",
-      "model": "hex"
      },
      "textBoxes": [
       {
@@ -2828,7 +3113,15 @@
      }
     ],
     "cover": {
+     "background": {
+      "hex": "#fbf3dc",
+      "model": "hex"
+     },
      "zones": {
+      "jointBack": {
+       "hex": "#b4402a",
+       "model": "hex"
+      },
       "jointFront": {
        "hex": "#b4402a",
        "model": "hex"
@@ -2836,15 +3129,7 @@
       "spine": {
        "hex": "#b4402a",
        "model": "hex"
-      },
-      "jointBack": {
-       "hex": "#b4402a",
-       "model": "hex"
       }
-     },
-     "background": {
-      "hex": "#fbf3dc",
-      "model": "hex"
      },
      "textBoxes": [
       {
@@ -3510,6 +3795,22 @@
      "weight": 700,
      "style": "italic",
      "file": "fonts/ComicNeue-BoldItalic.woff2"
+    }
+   ],
+   "redistributable": true
+  },
+  {
+   "name": "Comic Relief",
+   "variants": [
+    {
+     "weight": 400,
+     "style": "normal",
+     "file": "fonts/ComicRelief-Regular.woff2"
+    },
+    {
+     "weight": 700,
+     "style": "normal",
+     "file": "fonts/ComicRelief-Bold.woff2"
     }
    ],
    "redistributable": true

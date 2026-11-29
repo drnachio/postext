@@ -30,6 +30,14 @@ describe('comics config', () => {
     expect(defaultComicFont('ar')).toBe('Playpen Sans Arabic');
     expect(defaultComicSfxFont('es')).toBe('Bangers');
     expect(defaultComicSfxFont('ja')).toBe('Dela Gothic One');
+    // Comic Neue and Bangers have no Greek letters.
+    for (const tag of ['el', 'el-GR', 'grc', 'el-polyton']) {
+      expect(defaultComicFont(tag)).toBe('Comic Relief');
+      expect(defaultComicSfxFont(tag)).toBe('Dela Gothic One');
+    }
+    const greek = resolvedComics(resolveAllConfig({ locale: 'el' }));
+    expect(greek.lettering.fontFamily).toBe('Comic Relief');
+    expect(pickBalloonStyle(greek, 'sfx')).toMatchObject({ fontFamily: 'Dela Gothic One' });
     expect(resolvedComics(resolveAllConfig({ locale: 'ja' })).lettering.fontFamily).toBe('Zen Antique');
   });
 

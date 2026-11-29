@@ -13,7 +13,7 @@ import type { InkFinish, PostextConfig, SpotColor } from '../../types.js';
 const kind = (name: string) => guessInkFinish(name)?.kind;
 
 describe('guessInkFinish', () => {
-  it('reads the finish words of the ten site languages', () => {
+  it('reads the finish words of the eleven site languages', () => {
     const cases: Array<[string, InkFinish['kind']]> = [
       // English
       ['Gold', 'metallic'], ['PANTONE 871 C', 'metallic'], ['PANTONE 8003 C', 'metallic'], ['Metallic silver', 'metallic'],
@@ -35,6 +35,11 @@ describe('guessInkFinish', () => {
       ['Bianco coprente', 'white'], ['Vernice lucida', 'varnish'],
       // Portuguese
       ['Ouro', 'metallic'], ['Prata', 'metallic'], ['Hot stamping', 'foil'], ['Branco', 'white'], ['Verniz localizado', 'varnish'],
+      // Greek, with and without accents (capitals drop them)
+      ['Χρυσό', 'metallic'], ['Χρυσός', 'metallic'], ['ΧΡΥΣΟ', 'metallic'], ['Ασημί', 'metallic'], ['Ασημένιο', 'metallic'],
+      ['Μεταλλικό μπλε', 'metallic'], ['Χάλκινο', 'metallic'], ['Θερμοτυπία', 'foil'], ['Χρυσοτυπία', 'foil'],
+      ['Χρυσό φόιλ', 'foil'], ['Φθορίζον ροζ', 'fluorescent'], ['Λευκό', 'white'], ['Αδιαφανές λευκό', 'white'],
+      ['Άσπρο', 'white'], ['Βερνίκι UV', 'varnish'], ['ΒΕΡΝΙΚΙ', 'varnish'], ['Βερνίκι χρυσό', 'varnish'],
       // Japanese
       ['ゴールド', 'metallic'], ['金インキ', 'metallic'], ['銀', 'metallic'], ['箔押し', 'foil'], ['蛍光ピンク', 'fluorescent'],
       ['白インキ', 'white'], ['ホワイト', 'white'], ['UVニス', 'varnish'],
@@ -52,7 +57,7 @@ describe('guessInkFinish', () => {
     for (const name of [
       'Color', 'Colour', 'Orange', 'Corporate blue', 'Black or white', 'PANTONE 286 C', 'PANTONE 185 C', 'Goldenrod',
       'Silverado', 'Coral', 'Uvula', 'Lackey', 'Blancmange', 'Whitesmoke', 'Neonate', 'Floral', 'PANTONE 8 C', 'Magenta',
-      'Golden yellow', 'Rouge', 'Grün', '红色', '藍', 'أحمر',
+      'Golden yellow', 'Rouge', 'Grün', '红色', '藍', 'أحمر', 'Κόκκινο', 'Χρυσάνθεμο', 'Λευκωσία', 'Μπλε ματιού',
     ]) {
       // 'Black or white' names white: it is the one exception here.
       if (name === 'Black or white') {
@@ -74,6 +79,10 @@ describe('guessInkFinish', () => {
     expect(guessInkFinish('Gold matt')).toEqual({ kind: 'metallic', sheen: 'matte' });
     expect(guessInkFinish('マットニス')).toEqual({ kind: 'varnish', sheen: 'matte' });
     expect(guessInkFinish('哑光油')).toEqual({ kind: 'varnish', sheen: 'matte' });
+    expect(guessInkFinish('Βερνίκι ματ')).toEqual({ kind: 'varnish', sheen: 'matte' });
+    expect(guessInkFinish('Βερνίκι απαλή αφή')).toEqual({ kind: 'varnish', sheen: 'softTouch' });
+    expect(guessInkFinish('Σατινέ βερνίκι')).toEqual({ kind: 'varnish', sheen: 'satin' });
+    expect(guessInkFinish('Γυαλιστερό χρυσό')).toEqual({ kind: 'metallic', sheen: 'gloss' });
     // Soft touch is a varnish's only; a white or fluorescent ink has no sheen.
     expect(guessInkFinish('Soft touch gold')).toEqual({ kind: 'metallic' });
     expect(guessInkFinish('Matte white')).toEqual({ kind: 'white' });

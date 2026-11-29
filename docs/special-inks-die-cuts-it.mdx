@@ -141,7 +141,7 @@ guessInkFinish('Barniz UVI mate'); // { kind: 'varnish', sheen: 'matte' }
 guessInkFinish('PANTONE 286 C');   // undefined
 ```
 
-`guessInkFinish(name)` legge il nome che un campione, una separazione o una tabella degli inchiostri dà a un inchiostro e restituisce la finitura che suggerisce, oppure `undefined`. Conosce le parole di ogni finitura e lucentezza nelle dieci lingue del sito e nei nomi delle mazzette di colori, e i numeri Pantone: da 801 a 814 sono fluorescenti, da 871 a 877, la serie 8000 e la serie 10000 metallizzati. Una parola di vernice o di lamina prevale su una parola di colore (`Gold foil` è una lamina, `Barniz oro` una vernice), una di fluorescenza sul bianco, un metallo sul bianco (`白金`, platino). Il francese `or` è escluso, perché è anche la congiunzione inglese; `Or métallisé` si legge comunque come metallizzato grazie alla seconda parola.
+`guessInkFinish(name)` legge il nome che un campione, una separazione o una tabella degli inchiostri dà a un inchiostro e restituisce la finitura che suggerisce, oppure `undefined`. Conosce le parole di ogni finitura e lucentezza nelle undici lingue del sito e nei nomi delle mazzette di colori, e i numeri Pantone: da 801 a 814 sono fluorescenti, da 871 a 877, la serie 8000 e la serie 10000 metallizzati. Una parola di vernice o di lamina prevale su una parola di colore (`Gold foil` è una lamina, `Barniz oro` una vernice), una di fluorescenza sul bianco, un metallo sul bianco (`白金`, platino). Il francese `or` è escluso, perché è anche la congiunzione inglese; `Or métallisé` si legge comunque come metallizzato grazie alla seconda parola.
 
 È un suggerimento e niente lo applica in silenzio: la Sandbox lo propone come pulsante, e la [skill postext-port](/it/docs/skill) lo riporta.
 

@@ -1,0 +1,132 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 204,
+  "status": "draft",
+  "chapter": "page",
+  "order": 200,
+  "level": 2,
+  "genres": [
+    "newsletter"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "body-drop-caps",
+      "multiple-columns",
+      "hyphenation-languages"
+    ],
+    "also": [
+      "column-rule",
+      "span-boxes",
+      "callout-columns",
+      "floated-callouts",
+      "callout-styles",
+      "heading-styles",
+      "heading-attributes",
+      "opener-design",
+      "design-elements",
+      "resource-types",
+      "table-model",
+      "captions",
+      "paragraph-styles",
+      "pdf-export"
+    ]
+  },
+  "answers": [
+    "Q78",
+    "Q28",
+    "Q27",
+    "Q20"
+  ],
+  "gotchas": [],
+  "related": [
+    "arabic-newspaper-two-columns",
+    "monotonic-greek-novel",
+    "greek-maths-textbook",
+    "homer-polytonic-facing-translation"
+  ],
+  "engine": {
+    "postext": "1.100.0",
+    "postextPdf": "1.100.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf",
+    "images"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es",
+      "el"
+    ]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "crop",
+    "focus": {
+      "page": 1,
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 0.5625
+    },
+    "pages": "all"
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [],
+    "images": [],
+    "fonts": [
+      {
+        "family": "GFS Didot",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Fira Sans Condensed",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Noto Serif",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-11-29",
+  "updated": "2026-11-29",
+  "folio": {
+    "paper": {
+      "type": "newsprint",
+      "grammage": 45,
+      "shade": "#fcfbf8"
+    },
+    "binding": {
+      "type": "saddleStitch",
+      "cover": "pages"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "overcast"
+    }
+  }
+}

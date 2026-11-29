@@ -17,27 +17,27 @@ export type FeatureKey = (typeof FEATURE_KEYS)[number];
 const FEATURE_DOCS: Record<FeatureKey, DocAnchor> = {
   justification: {
     slug: "justification",
-    heading: { en: "Knuth-Plass: Seeing the Whole Paragraph", es: "Knuth-Plass: ver el párrafo completo", ca: "Knuth-Plass: veure el paràgraf sencer", zh: "Knuth-Plass：通观整个段落", ar: "Knuth-Plass: النظر إلى الفقرة كاملة", ja: "Knuth-Plass：段落全体を見渡す", pt: "Knuth-Plass: o parágrafo inteiro de uma vez", fr: "Knuth-Plass : voir le paragraphe entier", de: "Knuth-Plass: der Blick auf den ganzen Absatz", it: "Knuth-Plass: vedere l’intero paragrafo" },
+    heading: { en: "Knuth-Plass: Seeing the Whole Paragraph", es: "Knuth-Plass: ver el párrafo completo", ca: "Knuth-Plass: veure el paràgraf sencer", zh: "Knuth-Plass：通观整个段落", ar: "Knuth-Plass: النظر إلى الفقرة كاملة", ja: "Knuth-Plass：段落全体を見渡す", pt: "Knuth-Plass: o parágrafo inteiro de uma vez", fr: "Knuth-Plass : voir le paragraphe entier", de: "Knuth-Plass: der Blick auf den ganzen Absatz", it: "Knuth-Plass: vedere l’intero paragrafo", el: "Knuth-Plass: η ματιά σε ολόκληρη την παράγραφο" },
   },
   resources: {
     slug: "document-format-resources",
-    heading: { en: "Resources", es: "Recursos", ca: "Recursos", zh: "资源", ar: "الموارد", ja: "リソース", pt: "Recursos", fr: "Ressources", de: "Ressourcen", it: "Risorse" },
+    heading: { en: "Resources", es: "Recursos", ca: "Recursos", zh: "资源", ar: "الموارد", ja: "リソース", pt: "Recursos", fr: "Ressources", de: "Ressourcen", it: "Risorse", el: "Πόροι" },
   },
   tables: {
     slug: "configuration-resources",
-    heading: { en: "Table style", es: "Estilo de tablas", ca: "Estil de taules", zh: "表格样式", ar: "نمط الجداول", ja: "表スタイル", pt: "Estilo de tabela", fr: "Style de tableau", de: "Tabellenstil", it: "Stile delle tabelle" },
+    heading: { en: "Table style", es: "Estilo de tablas", ca: "Estil de taules", zh: "表格样式", ar: "نمط الجداول", ja: "表スタイル", pt: "Estilo de tabela", fr: "Style de tableau", de: "Tabellenstil", it: "Stile delle tabelle", el: "Στιλ πινάκων" },
   },
   singleInk: {
     slug: "configuration-resources",
-    heading: { en: "Diagram style", es: "Estilo de diagramas", ca: "Estil dels diagrames", zh: "图示样式", ar: "نمط المخططات", ja: "ダイアグラムスタイル", pt: "Estilo de diagramas", fr: "Style des diagrammes", de: "Diagrammstil", it: "Stile dei diagrammi" },
+    heading: { en: "Diagram style", es: "Estilo de diagramas", ca: "Estil dels diagrames", zh: "图示样式", ar: "نمط المخططات", ja: "ダイアグラムスタイル", pt: "Estilo de diagramas", fr: "Style des diagrammes", de: "Diagrammstil", it: "Stile dei diagrammi", el: "Στιλ διαγραμμάτων" },
   },
   math: {
     slug: "document-format-inline",
-    heading: { en: "Mathematical formulas", es: "Fórmulas matemáticas", ca: "Fórmules matemàtiques", zh: "数学公式", ar: "الصيغ الرياضية", ja: "数式", pt: "Fórmulas matemáticas", fr: "Formules mathématiques", de: "Mathematische Formeln", it: "Formule matematiche" },
+    heading: { en: "Mathematical formulas", es: "Fórmulas matemáticas", ca: "Fórmules matemàtiques", zh: "数学公式", ar: "الصيغ الرياضية", ja: "数式", pt: "Fórmulas matemáticas", fr: "Formules mathématiques", de: "Mathematische Formeln", it: "Formule matematiche", el: "Μαθηματικοί τύποι" },
   },
   output: {
     slug: "architecture",
-    heading: { en: "Backend Interface", es: "Interfaz del backend", ca: "Interfície del backend", zh: "后端接口", ar: "واجهة المُخرِجات", ja: "バックエンドインターフェース", pt: "Interface dos renderizadores", fr: "Interface des moteurs de rendu", de: "Backend-Schnittstelle", it: "Interfaccia dei backend" },
+    heading: { en: "Backend Interface", es: "Interfaz del backend", ca: "Interfície del backend", zh: "后端接口", ar: "واجهة المُخرِجات", ja: "バックエンドインターフェース", pt: "Interface dos renderizadores", fr: "Interface des moteurs de rendu", de: "Backend-Schnittstelle", it: "Interfaccia dei backend", el: "Διεπαφή backend" },
   },
 };
 

@@ -1,0 +1,1096 @@
+{/* docs/configuration-notes-references-el.mdx */}
+
+export const metadata = {
+  title: 'Διαμόρφωση: σημειώσεις και παραπομπές',
+  sidebarTitle: 'Σημειώσεις και παραπομπές',
+  description: 'Υποσημειώσεις, αρίθμηση γραμμών, εσωτερικές παραπομπές και βιβλιογραφικές παραπομπές, ο πίνακας περιεχομένων και το ευρετήριο',
+  lang: 'el',
+  lastUpdated: '2026-10-31',
+  readingTime: '27 min',
+  order: 12,
+  parent: 'configuration',
+  plainSummary: "Αυτή η σελίδα καλύπτει τις ρυθμίσεις για τα μέρη ενός βιβλίου που παραπέμπουν κάπου αλλού. Οι υποσημειώσεις βρίσκονται στο κάτω μέρος της σελίδας και οι αριθμοί γραμμών στέκονται στο περιθώριο. Οι εσωτερικές παραπομπές κατονομάζουν μια εικόνα, μια ενότητα ή μια σελίδα, και οι βιβλιογραφικές παραπομπές κατονομάζουν τα έργα που παραθέτετε. Ο πίνακας περιεχομένων απαριθμεί τα κεφάλαια και το ευρετήριο στο τέλος απαριθμεί όρους με τις σελίδες τους. Κάθε ενότητα εξηγεί πώς φαίνονται αυτά τα στοιχεία και πώς αριθμούνται.",
+};
+
+# Διαμόρφωση: σημειώσεις και παραπομπές
+
+
+## Υποσημειώσεις
+
+Η ιδιότητα `footnotes` ορίζει πού πηγαίνουν οι σημειώσεις που παραπέμπονται με `[^id]`, πώς αριθμούνται και πώς φαίνονται. Η σήμανση περιγράφεται στη [Μορφή εγγράφου](/el/docs/document-format-notes-references#υποσημειώσεις).
+
+```ts
+interface FootnotesConfig {
+  placement?: 'column' | 'chapterEnd' | 'spread'; // Foot of the citing column, after the chapter, or beside the text of a spread.
+  numbering?: 'chapter' | 'document' | 'page' | 'column' | 'spread'; // Start again at each chapter, run on, or start again on each page / column / spread.
+  numberFormat?: string;      // decimal, lower-roman, circled-decimal (①)…
+  symbols?: string[];         // The note symbols of numberFormat: 'symbols'.
+  markerPosition?: 'auto' | 'superscript' | 'inline' | 'side' | 'right'; // Raised, on the baseline, beside the word, or right of a vertical line.
+  markerSize?: Dimension;     // Inline, side or right marker size; em is the text around it.
+  markerTemplate?: string;    // How the number is written: '({n})' gives «(١)».
+  noteNumberPosition?: 'auto' | 'superscript' | 'inline'; // The note's own number, raised or on the line.
+  numberGap?: 'en' | 'em';    // Space after the note's own number.
+  chapterEndAlign?: 'foot' | 'text';   // chapterEnd: notes at the column foot, or under the text.
+  fontSize?: Dimension;       // Note size; em is the body size.
+  lineHeight?: Dimension;     // Note leading; em is the note size.
+  color?: ColorValue;         // Note colour; the body colour when unset.
+  textAlign?: TextAlign;      // The body alignment when unset.
+  wordBreak?: 'normal' | 'keep-all'; // The document's cjk.wordBreak when unset.
+  hangingIndent?: Dimension;  // Indent of a note's turnover lines.
+  spaceBetween?: Dimension;   // Space between two notes.
+  spaceAbove?: Dimension;     // Space between the text and the rule; em is the body size.
+  spaceBelowRule?: Dimension; // Space between the rule and the first note.
+  separator?: {
+    enabled?: boolean;        // Draw the rule.
+    width?: number;           // Rule length, a fraction of the column width.
+    lineWidth?: Dimension;    // Rule thickness.
+    color?: ColorValue;       // The note colour when unset.
+  };
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>placement</code></td>
+      <td><code>'column' | 'chapterEnd' | 'spread'</code></td>
+      <td><code>'column'</code> (ιαπωνικά βιβλία με κατακόρυφη γραφή: <code>'chapterEnd'</code>)</td>
+      <td>Το <code>'column'</code> στοιχειοθετεί κάθε σημείωση στο πόδι της στήλης που περιέχει τη γραμμή που παραπέμπει σε αυτήν, κάτω από μια κοντή γραμμή· σε διάταξη μίας στήλης αυτό είναι το πόδι της σελίδας. Το <code>'chapterEnd'</code> στοιχειοθετεί όλες τις σημειώσεις ενός κεφαλαίου μετά το τελευταίο του μπλοκ, με τη σειρά των παραπομπών. Το <code>'spread'</code> (傍注, μόνο σε κατακόρυφο κείμενο) στοιχειοθετεί τις σημειώσεις που παραπέμπονται και στις δύο σελίδες ενός δισέλιδου στο τέλος της μονής του σελίδας, της αριστερής σελίδας σε βιβλίο με δεξιά βιβλιοδεσία, κάτω από τη γραμμή: οι σημειώσεις που παραπέμπονται στη ζυγή σελίδα την περιμένουν, μια σημείωση που θα άφηνε στη μονή σελίδα λιγότερο από μία γραμμή κειμένου μένει στο πόδι της ζυγής σελίδας μαζί με όσες ακολουθούν, και ένα κεφάλαιο που τελειώνει σε ζυγή σελίδα κρατά εκεί τις σημειώσεις που περιμένουν. Σε οριζόντιο κείμενο επιστρέφει στο <code>'column'</code> με προειδοποίηση <code>unknownConfigValue</code>. Από το postext 1.16.</td>
+    </tr>
+    <tr>
+      <td><code>numbering</code></td>
+      <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
+      <td><code>'chapter'</code> (ιαπωνικά βιβλία με οριζόντια γραφή: <code>'page'</code>· με <code>placement: 'spread'</code>: <code>'spread'</code>· με <code>numberFormat: 'symbols'</code> στο πόδι της στήλης: <code>'page'</code>)</td>
+      <td>Το <code>'chapter'</code> ξεκινά πάλι από το 1 κάτω από κάθε επικεφαλίδα επιπέδου 1 και στην αρχή κάθε εγγράφου. Το <code>'document'</code> συνεχίζει σε όλο το έγγραφο και, σε βιβλίο που σελιδοποιείται κεφάλαιο προς κεφάλαιο, από το ένα κεφάλαιο στο επόμενο (το <code>continuationAfter</code> μεταφέρει τον τελευταίο αριθμό ως <code>continuation.footnoteNumber</code>). Το <code>'page'</code> ξεκινά πάλι από το 1 σε κάθε σελίδα και το <code>'column'</code> σε κάθε στήλη, μετρώντας τις σημειώσεις εκεί όπου τις στοιχειοθετεί η σελιδοποίηση (τις στήλες μιας σελίδας με σειρά ανάγνωσης): το συνηθισμένο 页下注 ενός κινεζικού βιβλίου. Το έγγραφο σελιδοποιείται, αριθμείται εκεί όπου έπεσαν οι σημειώσεις του και σελιδοποιείται ξανά μέχρι να σταθεροποιηθούν οι αριθμοί (το πολύ τρεις ακόμη κατασκευές). Και τα δύο ισχύουν για σημειώσεις στο πόδι της στήλης: με <code>placement: 'chapterEnd'</code> οι σημειώσεις αριθμούνται ανά κεφάλαιο. Το <code>'spread'</code> ξεκινά πάλι σε κάθε δισέλιδο (σελίδες 2–3, 4–5…), με τη σειρά των παραπομπών, για το <code>placement: 'spread'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>numberFormat</code></td>
+      <td><code>string</code></td>
+      <td><code>'decimal'</code></td>
+      <td>Πώς γράφονται οι αριθμοί, σε οποιαδήποτε γραφή δέχονται οι ρυθμίσεις αρίθμησης: <code>'decimal'</code>, <code>'lower-roman'</code>, <code>'lower-alpha'</code>, <code>'circled-decimal'</code> (ή <code>'①'</code>), <code>'cjk-decimal'</code>, <code>'一'</code>… Τη χρησιμοποιούν τόσο ο δείκτης όσο και ο αριθμός που ανοίγει τη σημείωση. Το <code>circled-decimal</code> γράφει τους αριθμούς μετά το 50 σε δεκαδική μορφή. Ένα άγνωστο όνομα αριθμεί δεκαδικά, με προειδοποίηση <code>unknownNumberFormat</code>. Το <code>'symbols'</code> (ή <code>'&#42;'</code>) σημαδεύει τις σημειώσεις με σύμβολα παραπομπής, τα <code>symbols</code> με τη σειρά: &#42; † ‡ § ‖ ¶, έπειτα διπλά (&#42;&#42; †† ‡‡…) και τριπλά· οι σημειώσεις τότε μετρώνται ξανά σε κάθε σελίδα, εκτός αν οριστεί το <code>numbering</code>. Από το postext 1.19.</td>
+    </tr>
+    <tr>
+      <td><code>symbols</code></td>
+      <td><code>string[]</code></td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code></td>
+      <td>Η ακολουθία που γράφει το <code>numberFormat: 'symbols'</code>, διπλή και έπειτα τριπλή όταν εξαντληθεί. Τα λατινικά αρχεία του Google Fonts και του Fontsource περιέχουν τα &#42; † § ¶ (τον σταυρό στο <code>latin-ext</code>) αλλά ούτε το ‡ ούτε το ‖, τα οποία το PDF σχεδιάζει τότε ως τον γλύφο <code>.notdef</code> της γραμματοσειράς με προειδοποίηση <code>missingGlyph</code>: με τέτοια γραμματοσειρά, παραλείψτε τα (<code>['&#42;', '†', '§', '¶']</code>) ή στοιχειοθετήστε τις σημειώσεις σε γραμματοσειρά που τα έχει. Οι κενές συμβολοσειρές αφαιρούνται και μια κενή λίστα κρατά την προεπιλογή. Από το postext 1.19.</td>
+    </tr>
+    <tr>
+      <td><code>markerPosition</code></td>
+      <td><code>'auto' | 'superscript' | 'inline' | 'side' | 'right'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Το <code>'superscript'</code> ανυψώνει τον δείκτη στο κείμενο και τον αριθμό που ανοίγει τη σημείωση, σε μειωμένο μέγεθος. Το <code>'inline'</code> τα στοιχειοθετεί στη γραμμή βάσης: τον δείκτη σε μέγεθος <code>markerSize</code>, τον αριθμό της σημείωσης στο μέγεθος της σημείωσης· σε κατακόρυφο κείμενο ένας εντός γραμμής κυκλωμένος δείκτης στέκεται όρθιος σε δικό του κελί. Το <code>'right'</code> στοιχειοθετεί έναν μειωμένο δείκτη στο ίδιο ύψος με τη δεξιά πλευρά μιας κατακόρυφης γραμμής, όπως τα ιαπωνικά βιβλία κατακόρυφης γραφής στοιχειοθετούν το （1）· σε οριζόντιο κείμενο είναι εκθέτης. Το <code>'side'</code> (合印) στοιχειοθετεί έναν μικρό δείκτη δίπλα στη σημειωμένη λέξη, στην πλευρά του ruby της, ώστε να τελειώνει εκεί όπου τελειώνει ο τελευταίος χαρακτήρας της λέξης· δεν πιάνει χώρο στη γραμμή, που αλλάζει και στοιχίζεται σαν να μην υπήρχε, και ένα διάστιχο πολύ στενό γι’ αυτόν αναφέρεται ως <code>rubyExceedsLeading</code>. Το <code>'auto'</code> είναι εντός γραμμής για το <code>circled-decimal</code>, <code>'right'</code> σε ιαπωνικό βιβλίο κατακόρυφης γραφής και εκθέτης στις άλλες περιπτώσεις. Σε κάθε περίπτωση ο δείκτης μένει με τον χαρακτήρα πριν από αυτόν και δεν ανοίγει ποτέ γραμμή.</td>
+    </tr>
+    <tr>
+      <td><code>markerSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1em</code>· <code>0.6em</code> για το <code>'side'</code>, <code>0.7em</code> για το <code>'right'</code></td>
+      <td>Μέγεθος ενός δείκτη εντός γραμμής, πλάγιου ή δεξιού· το <code>em</code> είναι το μέγεθος του κειμένου γύρω του (το <code>0.75em</code> είναι συνηθισμένη μείωση). Δεν επηρεάζει δείκτη σε εκθέτη.</td>
+    </tr>
+    <tr>
+      <td><code>numberGap</code></td>
+      <td><code>'en' | 'em'</code></td>
+      <td><code>'en'</code> (ιαπωνικές σημειώσεις μετά το κεφάλαιο: <code>'em'</code>)</td>
+      <td>Το διάστημα μετά τον αριθμό που ανοίγει μια σημείωση: ένα διάστημα en ή ένα πλήρες em της σημείωσης (ιδεογραφικό διάστημα όταν ο αριθμός ή η σημείωση περιέχει κείμενο CJK), που ποτέ δεν τεντώνεται ούτε σπάει. Από το postext 1.16.</td>
+    </tr>
+    <tr>
+      <td><code>markerTemplate</code></td>
+      <td><code>string</code></td>
+      <td><code>'&#123;n&#125;'</code> (ιαπωνικά βιβλία με κατακόρυφη γραφή: <code>'（&#123;n&#125;）'</code>)</td>
+      <td>Πώς γράφεται ο αριθμός μιας σημείωσης, με το <code>&#123;n&#125;</code> να τον αντιπροσωπεύει στη μορφή αρίθμησης και με τα ψηφία του εγγράφου: το <code>'(&#123;n&#125;)'</code> δίνει τους δείκτες σε παρένθεση των αραβικών βιβλίων, «(١)». Γράφει με τον ίδιο τρόπο τον δείκτη στο κείμενο και τον αριθμό που ανοίγει τη σημείωση. Ένα πρότυπο χωρίς <code>&#123;n&#125;</code> διαβάζεται ως η προεπιλογή.</td>
+    </tr>
+    <tr>
+      <td><code>noteNumberPosition</code></td>
+      <td><code>'auto' | 'superscript' | 'inline'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Πού στέκεται ο αριθμός που ανοίγει τη σημείωση, ανυψωμένος ή πάνω στη γραμμή στο μέγεθος της σημείωσης. Το <code>'auto'</code> ακολουθεί το <code>markerPosition</code>. Τα αραβικά βιβλία ανυψώνουν τον δείκτη στο κείμενο και στοιχειοθετούν τον αριθμό της ίδιας της σημείωσης πάνω στη γραμμή.</td>
+    </tr>
+    <tr>
+      <td><code>chapterEndAlign</code></td>
+      <td><code>'foot' | 'text'</code></td>
+      <td><code>'foot'</code></td>
+      <td>Με <code>placement: 'chapterEnd'</code>: το <code>'foot'</code> στοιχειοθετεί τις σημειώσεις που κλείνουν μια στήλη στο πόδι της, αφήνοντας τις περισσευούμενες γραμμές ανάμεσα στο κείμενο και τις σημειώσεις, όπως με τις σημειώσεις στο πόδι της στήλης. Το <code>'text'</code> τις στοιχειοθετεί αμέσως κάτω από το κείμενο.</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.8em</code></td>
+      <td>Μέγεθος του κειμένου των σημειώσεων. Τα <code>em</code> και <code>rem</code> είναι το μέγεθος του κυρίως κειμένου. Οι σημειώσεις χρησιμοποιούν την οικογένεια και τα βάρη του κυρίως κειμένου.</td>
+    </tr>
+    <tr>
+      <td><code>lineHeight</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1.25em</code></td>
+      <td>Διάστιχο του κειμένου των σημειώσεων· το <code>em</code> είναι το μέγεθος της σημείωσης. Οι σημειώσεις βρίσκονται εκτός πλέγματος γραμμών βάσης: στοιβάζονται από το πόδι της στήλης προς τα πάνω και το κείμενο πάνω από αυτές μένει στο πλέγμα.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>χρώμα κυρίως κειμένου</td>
+      <td>Χρώμα του κειμένου των σημειώσεων.</td>
+    </tr>
+    <tr>
+      <td><code>textAlign</code></td>
+      <td><code>TextAlign</code></td>
+      <td>στοίχιση κυρίως κειμένου</td>
+      <td>Στοίχιση του κειμένου των σημειώσεων.</td>
+    </tr>
+    <tr>
+      <td><code>wordBreak</code></td>
+      <td><code>'normal' | 'keep-all'</code></td>
+      <td><code>cjk.wordBreak</code></td>
+      <td>Πού αλλάζουν γραμμή οι σημειώσεις ανάμεσα σε κινεζικούς, ιαπωνικούς και κορεατικούς χαρακτήρες, ανεξάρτητα από το κυρίως κείμενο (βλ. <a href="/el/docs/configuration-east-asian#τυπογραφία-ανατολικής-ασίας"><code>cjk.wordBreak</code></a>). Το <code>'keep-all'</code> κρατά ακέραιη μια σειρά τέτοιων χαρακτήρων: οι αναγνώσεις που παραθέτει μια αγγλική σημείωση (<code>看月光</code>) δεν χρειάζονται πλέον συνδετικό λέξεων ανάμεσα σε κάθε δύο χαρακτήρες, ενώ τα ποιήματα της σελίδας συνεχίζουν να αλλάζουν γραμμή ανάμεσα σε οποιουσδήποτε δύο. Το <code>'normal'</code> κάνει το αντίστροφο κάτω από ένα έγγραφο που ορίζει <code>'keep-all'</code>. Το δέχονται οι σημειώσεις στο πόδι της στήλης, στο τέλος του κεφαλαίου και δίπλα σε δισέλιδο. Από το postext 1.28.</td>
+    </tr>
+    <tr>
+      <td><code>hangingIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code></td>
+      <td>Εσοχή της δεύτερης και των επόμενων γραμμών μιας σημείωσης, ώστε να ευθυγραμμίζονται μετά τον αριθμό της.</td>
+    </tr>
+    <tr>
+      <td><code>spaceBetween</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code></td>
+      <td>Διάστημα ανάμεσα σε δύο σημειώσεις.</td>
+    </tr>
+    <tr>
+      <td><code>spaceAbove</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.5em</code></td>
+      <td>Διάστημα ανάμεσα στην τελευταία γραμμή κειμένου και τη γραμμή διαχωρισμού· το <code>em</code> είναι το μέγεθος του κυρίως κειμένου. Με <code>'chapterEnd'</code> και <code>chapterEndAlign: 'text'</code>, το <code>spaceAbove</code> + <code>spaceBelowRule</code> είναι το διάστημα ανάμεσα στο κείμενο και την πρώτη σημείωση.</td>
+    </tr>
+    <tr>
+      <td><code>spaceBelowRule</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.4em</code></td>
+      <td>Διάστημα ανάμεσα στη γραμμή διαχωρισμού και την πρώτη σημείωση.</td>
+    </tr>
+    <tr>
+      <td><code>separator.enabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Σχεδίαση της γραμμής πάνω από τις σημειώσεις κάθε στήλης. Με <code>false</code> τα παραπάνω διαστήματα παραμένουν.</td>
+    </tr>
+    <tr>
+      <td><code>separator.width</code></td>
+      <td><code>number</code></td>
+      <td><code>0.3</code></td>
+      <td>Μήκος της γραμμής ως κλάσμα του πλάτους της στήλης (0–1), από την αριστερή άκρη της στήλης.</td>
+    </tr>
+    <tr>
+      <td><code>separator.lineWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.5pt</code></td>
+      <td>Πάχος της γραμμής.</td>
+    </tr>
+    <tr>
+      <td><code>separator.color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>χρώμα σημειώσεων</td>
+      <td>Χρώμα της γραμμής.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+footnotes: {
+  fontSize: { value: 7.5, unit: 'pt' },
+  lineHeight: { value: 9.5, unit: 'pt' },
+  hangingIndent: { value: 0.8, unit: 'em' },
+  separator: { width: 0.25, lineWidth: { value: 0.4, unit: 'pt' } },
+}
+```
+
+**Ιαπωνικά βιβλία.** Ένα ιαπωνικό έγγραφο (`locale: 'ja'`, από το postext 1.16) δίνει στα πεδία που αφήνει χωρίς τιμή τις τιμές του JLReq §4.2. Ένα βιβλίο κατακόρυφης γραφής στοιχειοθετεί τις σημειώσεις του μετά το κεφάλαιο (`placement: 'chapterEnd'`, 後注), αριθμημένες ανά κεφάλαιο, με δείκτες `（{n}）` δεξιά της γραμμής (`markerPosition: 'right'`, ψηφία όρθια μέσω του `cjk.uprightDigits`)· ένα βιβλίο οριζόντιας γραφής τις στοιχειοθετεί στο πόδι της σελίδας, αριθμημένες ανά σελίδα, με δείκτες σε εκθέτη. Και τα δύο σχεδιάζουν τη γραμμή με μήκος το ένα τρίτο του πλάτους στοιχειοθεσίας (`separator.width: 1/3`), και οι σημειώσεις μετά το κεφάλαιο παίρνουν `numberGap: 'em'` και κρεμαστή εσοχή δύο em. Μια ρητή τιμή υπερισχύει και διατηρείται κατά την αποθήκευση (το `stripFootnotesDefaults` συγκρίνει με τις προεπιλογές του ίδιου του εγγράφου)· τα κινεζικά, αραβικά και λατινικά έγγραφα επιλύονται όπως πριν. Το `footnoteDocumentDefaults(locale, writingMode, placement?)` επιστρέφει αυτές τις τιμές. Γράψτε τον δείκτη πριν από ένα τελικό 。 της πρότασης (`先生[^1]。`): μένει με τον χαρακτήρα πριν από αυτόν και το 。 δεν ανοίγει ποτέ γραμμή. Βλ. [Ιαπωνική σελιδοποίηση › Σημειώσεις](/el/docs/japanese-layout#σημειώσεις).
+
+Πώς στοιχειοθετούνται οι σημειώσεις στο πόδι της στήλης:
+
+- **Η σημείωση και η παραπομπή μοιράζονται μια στήλη.** Πριν τοποθετήσει μια γραμμή, η σελιδοποίηση προσθέτει το ύψος των σημειώσεων στις οποίες η γραμμή αυτή παραπέμπει για πρώτη φορά (και τη γραμμή διαχωρισμού, για την πρώτη σημείωση της στήλης). Μια γραμμή της οποίας οι σημειώσεις δεν χωρούν κάτω από αυτήν πηγαίνει στην επόμενη στήλη μαζί με την υπόλοιπη παράγραφό της, σύμφωνα με τους κανόνες για ορφανές και χήρες γραμμές. Η περιοχή κειμένου της στήλης μικραίνει κατά το ύψος των σημειώσεων, έτσι η εξισορρόπηση στηλών και η ζώνη κλεισίματος ενός κεφαλαίου μετρούν μόνο το κείμενο.
+- **Πολλές σημειώσεις** σε μία στήλη στοιβάζονται με τη σειρά των παραπομπών κάτω από μία γραμμή. Μια σημείωση στην οποία παραπέμπει ξανά το κείμενο αργότερα κρατά τον αριθμό της και δεν στοιχειοθετείται ξανά.
+- **Κινητά στοιχεία στο κάτω μέρος.** Μια εικόνα που καταλαμβάνει το πόδι μιας στήλης αφού στοιχειοθετήθηκαν οι σημειώσεις της μπαίνει πάνω από αυτές· οι σημειώσεις που στοιχειοθετούνται μετά την εικόνα μπαίνουν πάνω από αυτήν. Στην τελευταία σελίδα ενός κεφαλαίου, όπου οι εικόνες πλάτους σελίδας ανεβαίνουν κάτω από το τελευταίο κείμενο (`layout.hugClosingFloats`), οι σημειώσεις στο πόδι μιας στήλης ανεβαίνουν μαζί με την εικόνα και μένουν πάνω από αυτήν.
+- **Πλαίσια.** Μια σημείωση στην οποία παραπέμπει κείμενο μέσα σε πλαίσιο (εντός ροής, κινητό ή σταθερό) πηγαίνει στο πόδι της στήλης όπου βρίσκεται η γραμμή που παραπέμπει, όταν χωρά κάτω από όσα περιέχει η στήλη· το κείμενο μετά το πλαίσιο συνήθως συνεχίζει σε αυτή τη στήλη, πάνω από τη σημείωση. Όταν η στήλη δεν έχει πια χώρο γι’ αυτήν, η σημείωση πηγαίνει στο πόδι της στήλης όπου συνεχίζει το κείμενο. Ένα πλαίσιο που κλείνει κεφάλαιο κρατά τις σημειώσεις του στη δική του σελίδα.
+- **Όρια.** Μια σημείωση δεν χωρίζεται ποτέ: μια σημείωση ψηλότερη από τη στήλη την υπερχειλίζει. Οι δείκτες σε λεζάντες, κελιά πινάκων και επικεφαλίδες δεν διαβάζονται (τυπώνονται όπως είναι γραμμένοι).
+- **Έξοδος.** Ο καμβάς, η HTML και το PDF ζωγραφίζουν τις σημειώσεις, τους δείκτες (έναν αριθμό σε εκθέτη) και τη γραμμή. Στο PDF κάθε δείκτης συνδέεται με τη σημείωσή του, και ένα PDF με ετικέτες ορίζει κάθε σημείωση ως στοιχείο `Note` με μοναδικό `/ID` που καταγράφεται στο `/IDTree` του δέντρου δομής (PDF/UA-1). Οι σημειώσεις είναι `VDTBlock` με ορισμένο το `footnoteNote`, στο `page.floats`· οι γραμμές βρίσκονται στο `page.footnoteAreas`.
+- **Προειδοποιήσεις.** `undefinedFootnote` (δείκτης χωρίς ορισμό: ο αριθμός τυπώνεται πάνω από μια κενή σημείωση) και `unusedFootnote` (ορισμός στον οποίο δεν παραπέμπει κανένας δείκτης: δεν στοιχειοθετείται).
+
+Ο επιλυτής και η συνάρτηση αφαίρεσης προεπιλογών λειτουργούν όπως στις άλλες ενότητες:
+
+```ts
+import { DEFAULT_FOOTNOTES_CONFIG, resolveFootnotesConfig, stripFootnotesDefaults, footnoteDocumentDefaults } from 'postext';
+
+resolveFootnotesConfig(config.footnotes, 'ja', 'vertical-rl'); // unset fields take the Japanese vertical defaults
+```
+
+
+## Αρίθμηση γραμμών
+
+Η ιδιότητα `lineNumbers` τυπώνει τον αριθμό κάθε πέμπτης γραμμής (ή κάθε νιοστής) στο περιθώριο δίπλα της, όπως κάνουν οι κριτικές εκδόσεις, οι ανθολογίες ποίησης, τα νομικά κείμενα και οι σχολικές εκδόσεις. Μετρά τους στίχους των ποιημάτων `:::verse` ή κάθε γραμμή του κειμένου. Είναι απενεργοποιημένη από προεπιλογή. Κάθε αριθμός ζωγραφίζεται στη γραμμή βάσης της γραμμής του, σε δικό του μέγεθος, και δεν μετακινεί ποτέ καμία γραμμή: η σελίδα σελιδοποιείται ακριβώς όπως θα σελιδοποιούνταν χωρίς αριθμούς. Από το postext 1.23.
+
+```ts
+interface LineNumbersConfig {
+  enabled?: boolean;        // Off by default.
+  count?: 'verse' | 'all';  // The lines of poems, or every line of the text.
+  interval?: number;        // Print the multiples of N.
+  numberFirst?: boolean;    // Also print the first line after each restart.
+  restart?: 'document' | 'chapter' | 'section' | 'page' | 'poem'; // Where the count starts again.
+  startAt?: number;         // The number of the first line after a restart.
+  position?: 'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side';
+  multiColumn?: 'each' | 'gutter' | 'outer-edges'; // Pages of two or more columns.
+  gap?: Dimension;          // From the text to the number; em is the number's size.
+  align?: 'auto' | 'left' | 'right';
+  fontFamily?: string;      // The body family when unset.
+  fontSize?: Dimension;     // em is the body size.
+  fontWeight?: number;      // The body weight when unset.
+  italic?: boolean;
+  color?: ColorValue;       // The body colour when unset.
+  format?: string;          // decimal, lower-roman, arabic-indic, 一…
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Εκτύπωση αριθμών γραμμών. Ένα έγγραφο κατακόρυφης γραφής (<code>layout.writingMode: 'vertical-rl'</code>) δεν παίρνει αριθμούς, και το <code>true</code> εκεί αναφέρεται ως <code>lineNumbersUnsupported</code>.</td>
+    </tr>
+    <tr>
+      <td><code>count</code></td>
+      <td><code>'verse' | 'all'</code></td>
+      <td><code>'verse'</code></td>
+      <td>Το <code>'verse'</code> μετρά τους στίχους των ποιημάτων <code>:::verse</code>, κάθε στίχο μία φορά: μια συνέχεια στίχου (το υπόλοιπο ενός στίχου πολύ μακριού για το πλάτος στοιχειοθεσίας, που στοιχειοθετείται στην επόμενη γραμμή) δεν παίρνει αριθμό, και το διάστημα ανάμεσα στις στροφές δεν μετριέται. Ένα ποίημα στην κλασική αραβική διάταξη μετρά μία γραμμή ανά bayt· η δεύτερη γραμμή ενός κλιμακωτού bayt δεν μετριέται. Το <code>'all'</code> μετρά κάθε γραμμή των παραγράφων του κυρίως κειμένου, των στοιχείων λίστας, των παραθεμάτων και των στίχων, με σειρά ανάγνωσης: σελίδα προς σελίδα, στήλη προς στήλη, από πάνω προς τα κάτω.</td>
+    </tr>
+    <tr>
+      <td><code>interval</code></td>
+      <td><code>number</code></td>
+      <td><code>5</code></td>
+      <td>Εκτύπωση του αριθμού κάθε γραμμής που είναι πολλαπλάσιο αυτού (5, 10, 15…). Ένα ποίημα του οποίου η πρώτη γραμμή είναι η 37 τυπώνει 40, 45… Ο φράκτης ενός ποιήματος μπορεί να ορίσει το δικό του (<code>interval=N</code>).</td>
+    </tr>
+    <tr>
+      <td><code>numberFirst</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Εκτύπωση και του αριθμού της πρώτης μετρούμενης γραμμής μετά από κάθε επανεκκίνηση.</td>
+    </tr>
+    <tr>
+      <td><code>restart</code></td>
+      <td><code>'document' | 'chapter' | 'section' | 'page' | 'poem'</code></td>
+      <td><code>'poem'</code> με <code>count: 'verse'</code>, <code>'page'</code> με <code>count: 'all'</code></td>
+      <td>Πού ξεκινά πάλι η μέτρηση: ποτέ (<code>'document'</code>, που συνεχίζει μέσα από τα κεφάλαια ενός βιβλίου), σε κάθε επικεφαλίδα επιπέδου 1 (<code>'chapter'</code>), σε κάθε επικεφαλίδα επιπέδου 1 ή 2 (<code>'section'</code>), σε κάθε σελίδα (<code>'page'</code>) ή σε κάθε ποίημα <code>:::verse</code> (<code>'poem'</code>). Το <code>lineStart=N</code> ενός ποιήματος και το <code>lines=N</code> της οδηγίας <code>:::numbering</code> την ξεκινούν πάλι οπουδήποτε, σε κάθε λειτουργία.</td>
+    </tr>
+    <tr>
+      <td><code>startAt</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Ο αριθμός της πρώτης γραμμής μετά από επανεκκίνηση.</td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side'</code></td>
+      <td><code>'outer'</code></td>
+      <td>Η πλευρά όπου στέκονται οι αριθμοί. Το <code>'outer'</code> είναι μακριά από τη ράχη: δεξιά σε μονή σελίδα και αριστερά σε ζυγή, ανάποδα σε βιβλίο με δεξιά βιβλιοδεσία. Το <code>'inner'</code> είναι η πλευρά της ράχης. Τα <code>'left'</code> και <code>'right'</code> είναι ίδια σε κάθε σελίδα. Τα <code>'start'</code> και <code>'end'</code> ακολουθούν την κατεύθυνση του εγγράφου: το <code>'start'</code> είναι δεξιά σε βιβλίο από δεξιά προς τα αριστερά. Το <code>'side'</code> τους στοιχειοθετεί στην πλευρική στήλη μιας διάταξης <code>'oneAndHalf'</code> με <code>layout.sideColumnRole: 'floats'</code>, στο ίδιο ύψος με την άκρη της πλευρικής στήλης δίπλα στο κείμενο (το <code>gap</code> δεν χρησιμοποιείται)· σε σελίδα χωρίς πλευρική στήλη επιστρέφει στο <code>'outer'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>multiColumn</code></td>
+      <td><code>'each' | 'gutter' | 'outer-edges'</code></td>
+      <td><code>'outer-edges'</code></td>
+      <td>Σελίδες με δύο ή περισσότερες στήλες κειμένου τη μία δίπλα στην άλλη. Το <code>'outer-edges'</code> βάζει τους αριθμούς της πρώτης στήλης αριστερά της και της τελευταίας δεξιά της· οι στήλες ανάμεσά τους ακολουθούν το <code>'each'</code>. Το <code>'gutter'</code> τους βάζει στα διάκενα: της πρώτης στήλης δεξιά της, των άλλων αριστερά τους. Το <code>'each'</code> βάζει τους αριθμούς κάθε στήλης στην πλευρά του <code>position</code>.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1em</code></td>
+      <td>Η απόσταση από την άκρη της στήλης μέχρι τον αριθμό· το <code>em</code> είναι το μέγεθος του ίδιου του αριθμού.</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'auto' | 'left' | 'right'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Το <code>'auto'</code> στοιχίζει κάθε αριθμό προς το κείμενο: δεξιά σε αριστερό περιθώριο, αριστερά σε δεξί. Τα <code>'left'</code> και <code>'right'</code> στοιχίζουν τους αριθμούς μέσα στο πλάτος του πλατύτερου αριθμού της σελίδας.</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>string</code></td>
+      <td>οικογένεια κυρίως κειμένου</td>
+      <td>Οικογένεια γραμματοσειράς των αριθμών. Φορτώνεται και ενσωματώνεται όπως κάθε άλλη οικογένεια.</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.8em</code></td>
+      <td>Μέγεθος των αριθμών· το <code>em</code> είναι το μέγεθος του κυρίως κειμένου.</td>
+    </tr>
+    <tr>
+      <td><code>fontWeight</code></td>
+      <td><code>number</code></td>
+      <td>βάρος κυρίως κειμένου</td>
+      <td>Βάρος των αριθμών.</td>
+    </tr>
+    <tr>
+      <td><code>italic</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Στοιχειοθέτηση των αριθμών σε πλάγια.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>χρώμα κυρίως κειμένου</td>
+      <td>Χρώμα των αριθμών. Ένα χρώμα συνδεδεμένο με την παλέτα ακολουθεί τις παλέτες των μερών και των ενοτήτων.</td>
+    </tr>
+    <tr>
+      <td><code>format</code></td>
+      <td><code>string</code></td>
+      <td>δεκαδικοί</td>
+      <td>Πώς γράφονται οι αριθμοί, σε οποιαδήποτε από τις <a href="/el/docs/configuration-page-layout#γραφές-των-μορφών-αρίθμησης">γραφές μορφής αρίθμησης</a> (<code>'lower-roman'</code>, <code>'arabic-indic'</code>, <code>'一'</code>…). Οι δεκαδικοί αριθμοί γράφονται με τα ψηφία του εγγράφου (<code>numerals</code>). Ένα άγνωστο όνομα αριθμεί δεκαδικά, με προειδοποίηση <code>unknownNumberFormat</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+lineNumbers: {
+  enabled: true,
+  count: 'verse',
+  interval: 5,
+  restart: 'document',          // one count through the whole book
+  position: 'outer',
+  fontSize: { value: 0.75, unit: 'em' },
+  italic: true,
+}
+```
+
+Τι μετριέται και τι όχι:
+
+- **Δεν μετριούνται ποτέ**: επικεφαλίδες, λεζάντες, πίνακες και εικόνες, τύποι σε προβολή, κείμενο σχεδίασης (εναρκτήριες σελίδες, τρέχουσες κεφαλίδες), υποσημειώσεις και σημειώσεις τέλους κεφαλαίου, τα περιεχόμενα, τα λήμματα του ευρετηρίου και της βιβλιογραφίας, και οι λευκές σελίδες.
+- **Πλαίσια και πεζός λόγος.** Το κείμενο ενός πλαισίου δεν μετριέται, και με `count: 'verse'` ούτε ο πεζός λόγος, εκτός αν το στιλ παραγράφου στο οποίο στοιχειοθετείται ορίζει `lineNumbers: true`· ένα στιλ με `lineNumbers: false` δεν μετριέται ποτέ (βλ. [Στιλ παραγράφου](/el/docs/configuration-styles#στιλ-παραγράφων)).
+- **Ένα ποίημα.** Ο φράκτης ενός ποιήματος δέχεται `numbered=false` (οι στίχοι του δεν μετριούνται), `lineStart=N` (ο πρώτος του στίχος είναι ο N και η μέτρηση ξεκινά πάλι εκεί) και `interval=N`. Το `:::numbering{lines=N}` δίνει στην επόμενη μετρούμενη γραμμή τον αριθμό N, όπου κι αν βρίσκεται. Βλ. [Μορφή εγγράφου › `:::verse`](/el/docs/document-format-directives#verse) και [`:::numbering`](/el/docs/document-format-directives#numbering).
+
+Σε βιβλίο που σελιδοποιείται κεφάλαιο προς κεφάλαιο, το `restart: 'document'` μεταφέρει τη μέτρηση από το ένα κεφάλαιο στο επόμενο μέσω του `continuation.lineNumber`. Το `continuationAfter` μετρά τους στίχους από το κείμενο· με `count: 'all'` η μέτρηση εξαρτάται από τη σελιδοποίηση, γι’ αυτό το περιβάλλον υποδοχής μεταβιβάζει το `lastLineNumber` του εγγράφου του προηγούμενου κεφαλαίου, όπως κάνει το Sandbox.
+
+Με `position: 'side'` οι αριθμοί μοιράζονται την πλευρική στήλη με πλευρικά πλαίσια, πλευρικές λεζάντες και πλευρικές εικόνες. Ένας αριθμός που επικαλύπτει κάποιο από αυτά ζωγραφίζεται ούτως ή άλλως, κανένα από τα δύο δεν μετακινείται, και η κατασκευή αναφέρει προειδοποίηση περιεχομένου `lineNumberOverlap` που δείχνει την αριθμημένη γραμμή.
+
+**Έξοδος.** Ο καμβάς, το PDF, η προβολή HTML και το EPUB σταθερής διάταξης ζωγραφίζουν τους αριθμούς. Σε PDF με ετικέτες είναι τεχνουργήματα σελιδοποίησης (artifacts) και καθένας φέρει κενό `/ActualText`, έτσι το κείμενο που αντιγράφεται ή εξάγεται περνά από γραμμή σε γραμμή χωρίς αυτούς. Η έξοδος HTML τους κρύβει από τις υποστηρικτικές τεχνολογίες (`aria-hidden`), από την επιλογή και από το αντιγραμμένο κείμενο. Το ρευστό EPUB, του οποίου τις γραμμές ορίζει το σύστημα ανάγνωσης, κρατά μόνο τους αριθμούς των στίχων: ένα span `pt-line-number` (επίσης `aria-hidden`) στο αρχικό περιθώριο της στροφής, δίπλα σε κάθε στίχο που φέρει αριθμό στην έντυπη μορφή. Στο VDT οι αριθμοί είναι μια θέση σχεδίασης κάθε σελίδας (`page.lineNumbers`, με τα μπλοκ κειμένου της σημαδεμένα ως `artifact`) και μια λίστα σημαδιών (`page.lineNumberMarks`: `number`, `label`, `columnIndex`, `blockId`, `lineIndex`)· το έγγραφο καταγράφει το `lastLineNumber`.
+
+**Δεν υποστηρίζονται**: αριθμοί γραμμών σε κατακόρυφο κείμενο, εσωτερική παραπομπή που τυπώνει τον αριθμό μιας γραμμής, σημειώσεις που αντιστοιχίζονται σε αριθμούς γραμμών, και αριθμοί για τις γραμμές κελιών πινάκων, λεζαντών ή λιστών κώδικα.
+
+Στο Sandbox αυτές οι ρυθμίσεις είναι η ενότητα **Αριθμοί γραμμών** του πάνελ Σχεδίαση. Ο επιλυτής και η συνάρτηση αφαίρεσης προεπιλογών λειτουργούν όπως στις άλλες ενότητες· η γραμματοσειρά, το βάρος και το χρώμα προέρχονται από το κυρίως κείμενο:
+
+```ts
+import { DEFAULT_LINE_NUMBERS_CONFIG, resolveLineNumbersConfig, stripLineNumbersDefaults } from 'postext';
+
+resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // unset font, weight and colour follow the body
+```
+
+
+## Εσωτερικές παραπομπές
+
+Η ιδιότητα `crossRefs` ορίζει τις λέξεις που τυπώνει μια [εσωτερική παραπομπή](/el/docs/document-format-notes-references#εσωτερικές-παραπομπές-και-άγκυρες) γύρω από έναν αριθμό ή μια σελίδα, και το στιλ που παίρνει ένα `:ref` όταν δεν ορίζει κανένα. Κάθε πρότυπο περιέχει το `{n}` εκεί όπου μπαίνει ο αριθμός· ένα πρότυπο χωρίς αυτό παίρνει τον αριθμό μετά από αδιάσπαστο διάστημα (το `"§"` τυπώνει *§ 3.2*). Ένα πρότυπο χωρίς τιμή ακολουθεί τη γλώσσα του εγγράφου: *chapter / section / p.* στα αγγλικά, *capítulo / sección / pág.* στα ισπανικά, `第{n}章` / `第{n}节` / `第{n}页` στα κινεζικά, `第{n}章` / `{n}節` / `{n}ページ` στα ιαπωνικά, `الفصل {n}` / `القسم {n}` / `ص {n}` στα αραβικά, και ανάλογα για τα γαλλικά, γερμανικά, ιταλικά, πορτογαλικά, καταλανικά και ολλανδικά.
+
+```ts
+interface CrossRefsConfig {
+  chapter?: string;  // Words around a level-1 heading's number: "chapter {n}".
+  section?: string;  // Around any other heading's number: "section {n}".
+  page?: string;     // Around a page number: "p. {n}".
+  defaultStyle?: 'default' | 'number' | 'title' | 'page'; // A :ref without style=.
+  breakLabels?: boolean; // A label of words breaks at its spaces.
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>chapter</code></td>
+      <td><code>string</code></td>
+      <td>ανάλογα με τη γλώσσα</td>
+      <td>Παραπομπή σε επικεφαλίδα επιπέδου 1: <code>"chapter &#123;n&#125;"</code>. Ένας αριθμός επικεφαλίδας του οποίου το πρότυπο γράφει ήδη τη λέξη (<code>Chapter &#123;1&#125;</code>, <code>第&#123;1:一&#125;章</code>) τυπώνεται όπως είναι.</td>
+    </tr>
+    <tr>
+      <td><code>section</code></td>
+      <td><code>string</code></td>
+      <td>ανάλογα με τη γλώσσα</td>
+      <td>Παραπομπή σε επικεφαλίδα επιπέδου 2 έως 6: <code>"section &#123;n&#125;"</code>, <code>"§ &#123;n&#125;"</code>.</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>string</code></td>
+      <td>ανάλογα με τη γλώσσα</td>
+      <td>Παραπομπή σε σελίδα (<code>style=page</code>): <code>"p. &#123;n&#125;"</code>, <code>"page &#123;n&#125;"</code>.</td>
+    </tr>
+    <tr>
+      <td><code>defaultStyle</code></td>
+      <td><code>'default' | 'number' | 'title' | 'page'</code></td>
+      <td><code>'default'</code></td>
+      <td>Τι τυπώνει ένα <code>:ref</code> σε επικεφαλίδα ή άγκυρα χωρίς <code>style=</code>. <code>'default'</code>: μια αριθμημένη επικεφαλίδα με τη λέξη και τον αριθμό της, μια μη αριθμημένη με τον τίτλο της, μια άγκυρα με το κείμενό της. Μια παραπομπή που ορίζει <code>style</code> το κρατά, και οι παραπομπές σε εικόνες και πίνακες δεν επηρεάζονται.</td>
+    </tr>
+    <tr>
+      <td><code>breakLabels</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Επιτρέπει αλλαγή γραμμής στα διαστήματα μιας παραπομπής της οποίας η ετικέτα αποτελείται από λέξεις: το κείμενο μιας άγκυρας <code>[words]{'{#id}'}</code>, ο τίτλος μιας επικεφαλίδας ή ενός πλαισίου, μια αντικατάσταση <code>text="…"</code> (και σε παραπομπή σε εικόνα ή πίνακα). Τα διαστήματα της ετικέτας τότε τεντώνουν και συμπιέζονται μαζί με τη γραμμή, και η παραπομπή μένει ένας σύνδεσμος· οι λέξεις της δεν συλλαβίζονται. Ένας αριθμός, ένας λατινικός αριθμός ή ένα μεμονωμένο γράμμα μέσα σε τέτοια ετικέτα μένει με τη λέξη πριν από αυτό (<code>Fig. 1a</code>, <code>plate IV</code>). Μια ετικέτα με αριθμό ή σελίδα (<em>section 3.2</em>, <em>p. 112</em>, <em>Fig. 1.7</em>, <em>Theorem 2</em>) δεν σπάει ποτέ, ακόμη κι όταν το πρότυπό της περιέχει κοινό διάστημα. Το <code>false</code> στοιχειοθετεί κάθε ετικέτα ως μία λέξη μέσα στην οποία δεν αλλάζει γραμμή, όπως μέχρι το postext 1.27. Μια διαμόρφωση αποθηκευμένη πριν από το <code>configVersion</code> 12 της οποίας το κείμενο περιέχει παραπομπή διαβάζεται με <code>false</code>, ώστε οι γραμμές της να μένουν εκεί όπου ήταν (βλ. <a href="/el/docs/configuration-bundles#πακέτα-γραμμένα-από-το-postext-14-ή-παλαιότερο">Πακέτα γραμμένα από το postext 1.4 ή παλαιότερο</a>).</td>
+    </tr>
+  </tbody>
+</table>
+
+Οι παραπομπές παίρνουν το χρώμα, το βάρος και την κλίση όλων των παραπομπών (`bodyText.referenceColor`, `referenceBold`, `referenceItalic`).
+
+## Βιβλιογραφικές παραπομπές
+
+Η ιδιότητα `citations` επιλέγει το στιλ παραπομπών και το πώς φαίνονται οι παραπομπές και η βιβλιογραφία. Η σήμανση περιγράφεται στις [Παραπομπές και βιβλιογραφία](/el/docs/document-format-notes-references#βιβλιογραφικές-παραπομπές-και-βιβλιογραφία)· το στιλ το εφαρμόζει το πακέτο `postext-citeproc`.
+
+<YouTubeVideo film="citationStyles" />
+
+```ts
+interface CitationsConfig {
+  style?: string;          // 'apa', 'ieee', 'chicago-notes-bibliography'… or 'custom'
+  customStyle?: string;    // a whole CSL style (.csl XML), used with style: 'custom'
+  locale?: string;         // CSL locale; the document language when unset
+  link?: boolean;          // citations link to their entries
+  marker?: 'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner';
+  collapseRanges?: boolean;
+  notes?: 'footnote' | 'warichu';
+  numbering?: 'book' | 'chapter';
+  hyphenateNames?: boolean; // false: the cited authors' names are never divided
+  bibliography?: {
+    title?: string;        // unset: the document language's word; '' or ' ': none
+    scope?: 'book' | 'chapter';
+    auto?: boolean;
+    fontSize?: Dimension;
+    lineHeight?: Dimension;
+    hangingIndent?: Dimension;
+    entrySpacing?: Dimension;
+    labelWidth?: Dimension;
+    labelAlign?: 'left' | 'right';
+    doi?: 'link' | 'text' | 'hide';
+    includeUncited?: boolean;
+    groupByLanguage?: boolean;
+  };
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>style</code></td>
+      <td><code>string</code></td>
+      <td><code>'apa'</code></td>
+      <td>Το αναγνωριστικό ενός ενσωματωμένου στιλ (βλ. <a href="/el/docs/document-format-notes-references#στιλ">Στιλ</a>) ή <code>'custom'</code>. Το στιλ αποφασίζει τι λένε οι παραπομπές και τα λήμματα: ονόματα, ημερομηνίες, σειρά, στίξη, και αν οι παραπομπές είναι σημειώσεις.</td>
+    </tr>
+    <tr>
+      <td><code>customStyle</code></td>
+      <td><code>string</code></td>
+      <td>—</td>
+      <td>Ένα ολόκληρο στιλ CSL, η XML ενός αρχείου <code>.csl</code>, που χρησιμοποιείται όταν το <code>style</code> είναι <code>'custom'</code>. Το Sandbox το φορτώνει από αρχείο.</td>
+    </tr>
+    <tr>
+      <td><code>locale</code></td>
+      <td><code>string</code></td>
+      <td>γλώσσα εγγράφου</td>
+      <td>Η τοπική ρύθμιση CSL στην οποία το στιλ γράφει τις λέξεις του (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>…). Ένα ιαπωνικό έγγραφο διαβάζεται ως <code>ja-JP</code>: οι αφηγηματικές παραπομπές ενώνουν δύο συγγραφείς με と και συντομεύουν περισσότερους με ほか.</td>
+    </tr>
+    <tr>
+      <td><code>link</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Μια παραπομπή συνδέεται με το λήμμα της στη βιβλιογραφία (σύνδεσμος PDF, άγκυρα HTML, κλικ στο Sandbox).</td>
+    </tr>
+    <tr>
+      <td><code>marker</code></td>
+      <td><code>'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner'</code></td>
+      <td><code>'style'</code></td>
+      <td>Πώς ένα αριθμημένο στιλ σημαδεύει μια παραπομπή: όπως τη γράφει το στιλ, <code>[1]</code>, <code>(1)</code>, σε εκθέτη ή <code>〔1〕</code> (όρθιο σε κατακόρυφο κείμενο). Ένας εντοπιστής ακολουθεί τον αριθμό.</td>
+    </tr>
+    <tr>
+      <td><code>collapseRanges</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Διαδοχικοί αριθμοί ως εύρος: <code>1–3</code> σε δικό του δείκτη, <code>[2]–[4]</code> σε αυτόν του IEEE. Το <code>false</code> τους κρατά χωριστά.</td>
+    </tr>
+    <tr>
+      <td><code>notes</code></td>
+      <td><code>'footnote' | 'warichu'</code></td>
+      <td><code>'footnote'</code></td>
+      <td>Πού στοιχειοθετεί ένα στιλ σημειώσεων τις παραπομπές του: σε υποσημειώσεις (τοποθετημένες και αριθμημένες όπως ορίζει το <code>footnotes</code>) ή σε σημειώσεις δύο σειρών μέσα στη γραμμή (夹注).</td>
+    </tr>
+    <tr>
+      <td><code>numbering</code></td>
+      <td><code>'book' | 'chapter'</code></td>
+      <td><code>'book'</code></td>
+      <td>Παραπομπές σε όλο το βιβλίο ή κάθε κεφάλαιο ξεχωριστά (κάθε έγγραφο, και κάθε επικεφαλίδα επιπέδου 1 μετά από παραπομπή): ένα αριθμημένο στιλ αριθμεί κάθε κεφάλαιο από το 1 και ένα έργο που παραπέμπεται σε δύο κεφάλαια παίρνει τον αριθμό κάθε κεφαλαίου· ένα στιλ σημειώσεων γράφει ένα έργο πλήρως στην πρώτη του παραπομπή σε κάθε κεφάλαιο. Προορίζεται για χρήση με <code>bibliography.scope: 'chapter'</code>, οι λίστες του οποίου παίρνουν τότε τους αριθμούς του κεφαλαίου.</td>
+    </tr>
+    <tr>
+      <td><code>hyphenateNames</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Επιτρέπει στο λεξικό να συλλαβίζει τα ονόματα των συγγραφέων στους οποίους γίνεται παραπομπή. Το <code>false</code> κρατά ακέραιο το επώνυμο κάθε προσώπου στις αναφορές (συγγραφείς, επιμελητές, μεταφραστές) και κάθε όνομα που δίνεται ως μία συμβολοσειρά, όπου κι αν βρίσκεται με το κεφαλαίο του: σε παραπομπή, στο κυρίως κείμενο και στη λίστα, ώστε καμία γραμμή να μην τελειώνει σε <code>(Lup-</code>. Ένα διπλό όνομα διαβάζεται μέρος προς μέρος, και ένας συγγραφέας με το όνομα Baker δεν κρατά ακέραιη τη λέξη <code>baker</code>. Βλ. <a href="/el/docs/configuration-language#λέξεις-που-μένουν-ακέραιες">Λέξεις που μένουν ακέραιες</a>.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.title</code></td>
+      <td><code>string</code></td>
+      <td>ανάλογα με τη γλώσσα</td>
+      <td>Τίτλος πάνω από τη λίστα, μια παράγραφος με έντονα. Κενό: κανένας. Μια δική σας επικεφαλίδα μπαίνει πάνω από το <code>:::bibliography</code>.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.scope</code></td>
+      <td><code>'book' | 'chapter'</code></td>
+      <td><code>'book'</code></td>
+      <td>Μία λίστα με όλα τα έργα στα οποία παραπέμπει το βιβλίο ή μία ανά κεφάλαιο με τα έργα στα οποία παραπέμπει εκείνο. Σε έγγραφο πολλών κεφαλαίων κάθε H1 ξεκινά νέα λίστα κεφαλαίου· με <code>auto</code> ένα κεφάλαιο που δεν τοποθετεί <code>:::bibliography</code> παίρνει τη λίστα του στο τέλος του.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.auto</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Στοιχειοθέτηση της λίστας μετά το κείμενο (το τελευταίο κεφάλαιο, για λίστα όλου του βιβλίου) όταν δεν την τοποθετεί κανένα <code>:::bibliography</code>.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.fontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.9em</code></td>
+      <td>Μέγεθος των λημμάτων· το em είναι το μέγεθος του κυρίως κειμένου.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.lineHeight</code></td>
+      <td><code>Dimension</code></td>
+      <td>διάστιχο κυρίως κειμένου</td>
+      <td>Διάστιχο των λημμάτων.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.hangingIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>2em</code></td>
+      <td>Εσοχή των γραμμών συνέχειας ενός μη αριθμημένου λήμματος.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.entrySpacing</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.3em</code></td>
+      <td>Διάστημα ανάμεσα σε δύο λήμματα.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.labelWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td>μακρύτερη ετικέτα</td>
+      <td>Πλάτος της στήλης όπου στέκονται οι αριθμοί μιας αριθμημένης λίστας: το κείμενο κάθε λήμματος ξεκινά τόσο μέσα, στην πρώτη του γραμμή όπως και στις γραμμές συνέχειας, έτσι το <code>9.</code> και το <code>10.</code> μοιράζονται τη στήλη. Η ετικέτα παραμένει μέρος του κειμένου του λήμματος.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.labelAlign</code></td>
+      <td><code>'left' | 'right'</code></td>
+      <td><code>'left'</code></td>
+      <td>Πού κάθεται μια ετικέτα μέσα στη στήλη της: στην αριστερή της άκρη ή κολλητά στο κείμενο (το <code>9.</code> και το <code>10.</code> τελειώνουν μαζί).</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.doi</code></td>
+      <td><code>'link' | 'text' | 'hide'</code></td>
+      <td><code>'link'</code></td>
+      <td>Τα DOI και τα URL ως σύνδεσμοι, ως απλό κείμενο ή παραλείπονται.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.includeUncited</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Καταγραφή κάθε αναφοράς, είτε παραπέμπεται είτε όχι (όπως το <code>nocite: "@*"</code>).</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.groupByLanguage</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Πρώτα τα έργα στα κινεζικά, ιαπωνικά και κορεατικά, έπειτα τα υπόλοιπα. Μόνο για στιλ συγγραφέα-χρονολογίας και συγγραφέα-σελίδας: μια αριθμημένη λίστα κρατά τη σειρά των αριθμών της.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Σύνδεσμοι στην έντυπη έκδοση
+
+Η ιδιότητα `links` αποφασίζει τι δείχνει μια τυπωμένη σελίδα από τη διεύθυνση πίσω από έναν σύνδεσμο γραμμένο ως `[text](https://…)`. Ο σύνδεσμος μένει ενεργός σε κάθε έξοδο που μπορεί να τον ακολουθήσει (ο καμβάς του Sandbox, το PDF, η HTML, το EPUB, το SCORM και το Folio)· στο χαρτί θα φαινόταν μόνο το κείμενό του, έτσι ο αναγνώστης δεν θα ήξερε πού οδηγεί. Το πώς γράφονται οι σύνδεσμοι περιγράφεται στη [Μορφή εγγράφου](/el/docs/document-format-notes-references#σύνδεσμοι-στην-έντυπη-έκδοση). Από το postext 1.65.
+
+```ts
+interface LinksConfig {
+  print?: 'none' | 'inline' | 'notes'; // Τίποτα, η διεύθυνση σε παρένθεση ή μια σημείωση.
+  show?: 'url' | 'qr' | 'both';        // print: 'notes': τι τυπώνει η σημείωση.
+  urlDisplay?: 'full' | 'short';       // short: χωρίς https://, χωρίς αρχικό www. ούτε τελικό /.
+  repeat?: 'every' | 'first';          // first: μια διεύθυνση ήδη σημειωμένη στο κεφάλαιο ξαναχρησιμοποιεί εκείνη τη σημείωση.
+  visibleUrls?: 'skip' | 'note';       // Ένας σύνδεσμος του οποίου το κείμενο είναι η ίδια του η διεύθυνση.
+  qr?: {
+    size?: Dimension;                  // Πλευρά του κώδικα μαζί με τη ζώνη ησυχίας.
+    errorCorrection?: 'L' | 'M' | 'Q' | 'H';
+    quietZone?: number;                // Ανοιχτόχρωμα modules γύρω από τον κώδικα (0–8).
+    color?: ColorValue;                // Χωρίς τιμή, το χρώμα των σημειώσεων.
+    side?: 'start' | 'end';            // Σε ποια πλευρά των γραμμών της σημείωσης στέκεται ο κώδικας.
+    gap?: Dimension;                   // Διάστημα ανάμεσα στον κώδικα και τις γραμμές· το em είναι το μέγεθος της σημείωσης.
+  };
+  style?: LinkStyleConfig;             // Η εμφάνιση του κειμένου ενός συνδέσμου (παρακάτω).
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>print</code></td>
+      <td><code>'none' | 'inline' | 'notes'</code></td>
+      <td><code>'none'</code></td>
+      <td>Το <code>'none'</code> τυπώνει μόνο το κείμενο του συνδέσμου, όπως το δείχνει η οθόνη. Το <code>'inline'</code> προσθέτει τη διεύθυνση σε παρένθεση μετά το κείμενο του συνδέσμου, με την έμφαση του κειμένου γύρω του· η διεύθυνση είναι η ίδια σύνδεσμος και αλλάζει γραμμή όπως ένα URL. Το <code>'notes'</code> προσθέτει έναν δείκτη σημείωσης μετά το κείμενο του συνδέσμου και στοιχειοθετεί μια σημείωση που τυπώνει τη διεύθυνση, έναν κώδικα QR ή και τα δύο (<code>show</code>). Οι σημειώσεις συνδέσμων είναι υποσημειώσεις: μοιράζονται την αρίθμηση των σημειώσεων που γράφονται με <code>[^id]</code> και ακολουθούν τα <code>footnotes.placement</code>, <code>numbering</code>, <code>numberFormat</code> και το στιλ των σημειώσεων.</td>
+    </tr>
+    <tr>
+      <td><code>show</code></td>
+      <td><code>'url' | 'qr' | 'both'</code></td>
+      <td><code>'url'</code></td>
+      <td>Με <code>print: 'notes'</code>: η διεύθυνση, ένας κώδικας QR που την ανοίγει ή και τα δύο. Με κώδικα, οι γραμμές της σημείωσης τρέχουν δίπλα του και η σημείωση είναι τουλάχιστον τόσο ψηλή όσο ο κώδικας. Το κατακόρυφο κείμενο τυπώνει τη διεύθυνση χωρίς κώδικα.</td>
+    </tr>
+    <tr>
+      <td><code>urlDisplay</code></td>
+      <td><code>'full' | 'short'</code></td>
+      <td><code>'full'</code></td>
+      <td>Πώς γράφεται η διεύθυνση. Το <code>'short'</code> παραλείπει το <code>https://</code> ή <code>http://</code>, ένα αρχικό <code>www.</code> και ένα τελικό <code>/</code>: το <code>https://www.example.com/</code> τυπώνει <code>example.com</code>. Ο σύνδεσμος κρατά την πλήρη διεύθυνση.</td>
+    </tr>
+    <tr>
+      <td><code>repeat</code></td>
+      <td><code>'every' | 'first'</code></td>
+      <td><code>'every'</code></td>
+      <td>Με <code>print: 'notes'</code>: κάθε σύνδεσμος παίρνει δική του σημείωση ή (<code>'first'</code>) ένας σύνδεσμος προς διεύθυνση που έχει ήδη σημειώσει προηγούμενος σύνδεσμος του ίδιου κεφαλαίου τυπώνει τον αριθμό εκείνης της σημείωσης και δεν προσθέτει σημείωση. Η μέτρηση ξεκινά πάλι σε κάθε επικεφαλίδα επιπέδου 1.</td>
+    </tr>
+    <tr>
+      <td><code>visibleUrls</code></td>
+      <td><code>'skip' | 'note'</code></td>
+      <td><code>'skip'</code></td>
+      <td>Ένας σύνδεσμος του οποίου το κείμενο είναι ήδη η διεύθυνσή του, <code>[https://example.com](https://example.com)</code>. Το <code>'skip'</code> τον αφήνει όπως είναι, εκτός από το ότι με <code>show: 'qr'</code> ή <code>'both'</code> παίρνει παρ’ όλα αυτά σημείωση για τον κώδικα. Το <code>'note'</code> τον χειρίζεται όπως κάθε άλλο σύνδεσμο.</td>
+    </tr>
+    <tr>
+      <td><code>qr.size</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>15mm</code></td>
+      <td>Πλευρά του κώδικα, μαζί με τη ζώνη ησυχίας. Ο κώδικας δεν πιάνει ποτέ περισσότερο από το 40% της στήλης. Κρατήστε κάθε module πλάτους τουλάχιστον ενός τρίτου του χιλιοστού ώστε να το διαβάζει η κάμερα ενός κινητού: μια μακριά διεύθυνση χρειάζεται περισσότερα modules, άρα μεγαλύτερο κώδικα.</td>
+    </tr>
+    <tr>
+      <td><code>qr.errorCorrection</code></td>
+      <td><code>'L' | 'M' | 'Q' | 'H'</code></td>
+      <td><code>'M'</code></td>
+      <td>Επίπεδο διόρθωσης σφαλμάτων. Ο κωδικοποιητής το ανεβάζει όταν η διεύθυνση αφήνει χώρο για υψηλότερο επίπεδο με τον ίδιο αριθμό modules.</td>
+    </tr>
+    <tr>
+      <td><code>qr.quietZone</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Ανοιχτόχρωμα modules γύρω από τον κώδικα, από 0 έως 8. Ένα αρκεί στη σελίδα: το χαρτί της σημείωσης και το διάκενο δίπλα στον κώδικα τη συμπληρώνουν.</td>
+    </tr>
+    <tr>
+      <td><code>qr.color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>χρώμα σημειώσεων</td>
+      <td>Χρώμα των σκούρων modules, το <code>footnotes.color</code> όταν δεν έχει τιμή. Κρατήστε το σκούρο σε σχέση με το χαρτί.</td>
+    </tr>
+    <tr>
+      <td><code>qr.side</code></td>
+      <td><code>'start' | 'end'</code></td>
+      <td><code>'end'</code></td>
+      <td>Πού στέκεται ο κώδικας δίπλα στις γραμμές της σημείωσης: στο τέλος της γραμμής (δεξιά σε κείμενο από αριστερά προς τα δεξιά) ή στην αρχή της. Ο κώδικας στοιχειοθετείται στο ύψος της πρώτης γραμμής της σημείωσης.</td>
+    </tr>
+    <tr>
+      <td><code>qr.gap</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1em</code></td>
+      <td>Διάστημα ανάμεσα στον κώδικα και τις γραμμές της σημείωσης· το <code>em</code> είναι το μέγεθος της σημείωσης.</td>
+    </tr>
+  </tbody>
+</table>
+
+Μια έντυπη έκδοση που στέλνει τους αναγνώστες στο web με κώδικα και σύντομη διεύθυνση:
+
+```ts
+links: {
+  print: 'notes',
+  show: 'both',
+  urlDisplay: 'short',
+  repeat: 'first',
+  qr: { size: { value: 18, unit: 'mm' } },
+}
+```
+
+- **Ποιοι σύνδεσμοι.** Μόνο διευθύνσεις `http:` και `https:`. Ένα `mailto:`, ένα `tel:` και ένας σύνδεσμος προς σημείο του βιβλίου τυπώνονται όπως είναι. Το Postext διαβάζει το `<https://…>` και μια γυμνή διεύθυνση ως απλό κείμενο, ήδη ορατό, γι’ αυτό δεν παίρνουν τίποτα.
+- **Πού.** Παράγραφοι, στοιχεία λίστας, παραθέματα και το κείμενο των πλαισίων. Οι επικεφαλίδες (το κείμενό τους πηγαίνει στα περιεχόμενα και στις τρέχουσες κεφαλίδες) και τα λήμματα της βιβλιογραφίας (τα DOI και τα URL των οποίων ακολουθούν το `citations.bibliography.doi`) μένουν ανέγγιχτα. Ένας σύνδεσμος μέσα σε υποσημείωση παίρνει τη διεύθυνσή του σε παρένθεση, ό,τι κι αν λέει το `print`, αφού μια σημείωση δεν μπορεί να φέρει δική της σημείωση.
+- **Μία διαμόρφωση ανά έκδοση.** Ένας εκδότης συνήθως κρατά `print: 'none'` στην ψηφιακή έκδοση και ορίζει `print: 'notes'` με `show: 'both'` στη διαμόρφωση της έντυπης έκδοσης· το Markdown είναι ίδιο και στις δύο.
+- **PDF.** Ο κώδικας σχεδιάζεται ως διανυσματικό γραφικό και είναι σύνδεσμος προς τη διεύθυνση. Ένα PDF με ετικέτες τον ορίζει ως `Figure` μέσα σε `Link`, με τη διεύθυνση ως εναλλακτικό κείμενο.
+
+### Στιλ συνδέσμων
+
+Το `links.style` ορίζει πώς φαίνεται το κείμενο ενός συνδέσμου: ένα χρώμα και μια γραμμή από κάτω. Το στιλ ζωγραφίζεται, δεν μετριέται, έτσι μια σελίδα σελιδοποιείται ίδια με ή χωρίς αυτό, και κάθε έξοδος μπορεί να το δείχνει ή όχι. Η συνηθισμένη ρύθμιση χρωματίζει και υπογραμμίζει τους συνδέσμους στις εξόδους όπου ο αναγνώστης κάνει κλικ (HTML, EPUB, SCORM) και αφήνει το χαρτί στο `print: 'notes'`. Από το postext 1.68.
+
+```ts
+interface LinkStyleConfig {
+  color?: ColorValue;                                  // Χωρίς τιμή, το χρώμα του κειμένου.
+  underline?: 'none' | 'solid' | 'dotted' | 'dashed';
+  underlineColor?: ColorValue;                         // Χωρίς τιμή, το χρώμα του συνδέσμου.
+  outputs?: ('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[];
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>style.color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>χρώμα κειμένου</td>
+      <td>Χρώμα του κειμένου του συνδέσμου. Χωρίς τιμή, ένας σύνδεσμος κρατά το χρώμα του κειμένου γύρω του (το χρώμα των έντονων ή των πλαγίων μέσα σε αυτά). Ένα χρώμα συνδεδεμένο με την παλέτα την ακολουθεί.</td>
+    </tr>
+    <tr>
+      <td><code>style.underline</code></td>
+      <td><code>'none' | 'solid' | 'dotted' | 'dashed'</code></td>
+      <td><code>'none'</code></td>
+      <td>Η γραμμή κάτω από το κείμενο του συνδέσμου: καμία, συνεχής, διάστικτη ή διακεκομμένη.</td>
+    </tr>
+    <tr>
+      <td><code>style.underlineColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td>χρώμα συνδέσμου</td>
+      <td>Χρώμα της υπογράμμισης· το χρώμα του συνδέσμου όταν δεν έχει τιμή, αλλιώς του κειμένου.</td>
+    </tr>
+    <tr>
+      <td><code>style.outputs</code></td>
+      <td><code>('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[]</code></td>
+      <td><code>['html', 'epub', 'scorm']</code></td>
+      <td>Πού ζωγραφίζεται το στιλ: ο καμβάς του Sandbox, το Folio, το PDF, η προβολή HTML και το <code>renderToHtml</code>, ένα EPUB και ένα πακέτο SCORM. Οι άλλες έξοδοι στοιχειοθετούν τους συνδέσμους όπως το κείμενο γύρω τους· μια κενή λίστα δεν ζωγραφίζει το στιλ πουθενά.</td>
+    </tr>
+  </tbody>
+</table>
+
+Μια έντυπη έκδοση με σημειώσεις QR της οποίας οι ψηφιακές έξοδοι χρωματίζουν και υπογραμμίζουν τους συνδέσμους:
+
+```ts
+links: {
+  print: 'notes',
+  show: 'qr',
+  style: {
+    color: { hex: '#1a5fb4', model: 'hex' },
+    underline: 'solid',
+  },
+}
+```
+
+- **Ποιοι σύνδεσμοι.** Κάθε σύνδεσμος Markdown: διευθύνσεις web, `mailto:`, `tel:` και σύνδεσμοι προς σημείο του βιβλίου. Μια παραπομπή συνδεδεμένη με το λήμμα της στη βιβλιογραφία, ένα `:ref` και ένας αριθμός σελίδας του ευρετηρίου κρατούν τα δικά τους χρώματα.
+- **Η υπογράμμιση.** Τρέχει 0,13 em κάτω από τη γραμμή βάσης, με πάχος 0,06 em, κάτω από τις λέξεις του συνδέσμου και τα διαστήματα ανάμεσά τους· ένας σύνδεσμος που σπάει σε δύο γραμμές υπογραμμίζεται σε καθεμία. Το κατακόρυφο κείμενο παίρνει το χρώμα χωρίς την υπογράμμιση.
+- **Βάρος και κλίση.** Δεν είναι μέρος του στιλ: αλλάζουν το πλάτος των λέξεων, και οι έξοδοι που μοιράζονται μία σελιδοποίηση δεν θα μπορούσαν πια να διαφέρουν.
+- **Περιβάλλοντα υποδοχής.** Ένα περιβάλλον υποδοχής που ζωγραφίζει μόνο του τις σελίδες δηλώνει ποια έξοδο ζωγραφίζει: `renderPageToCanvas(page, doc, canvas, { output: 'folio' })`, `renderToHtml(doc, { output: 'epub' })`. Οι συντάκτες PDF, EPUB και SCORM το ορίζουν μόνοι τους. Το `linkStyleFor(doc.config.links, output)` δίνει το στιλ που παίρνει μια έξοδος ή `undefined`.
+- **Ρευστό EPUB.** Χωρίς στιλ οι σύνδεσμοί του μένουν υπογραμμισμένοι στο χρώμα του κειμένου, όπως πριν. Ένα στιλ που περιλαμβάνει το `epub` ορίζει το χρώμα και τη γραμμή τους στο φύλλο στιλ.
+
+Ο επιλυτής και η συνάρτηση αφαίρεσης προεπιλογών λειτουργούν όπως στις άλλες ενότητες:
+
+```ts
+import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkStyleFor, stripLinksDefaults } from 'postext';
+```
+
+## Πίνακας περιεχομένων
+
+Η ιδιότητα `toc` διαμορφώνει τι τυπώνει μια οδηγία `:::toc` (βλ. [Μορφή εγγράφου](/el/docs/document-format-directives#toc)). Τα περιεχόμενα συναρμολογούνται από το **διάγραμμα** του εγγράφου – κάθε επικεφαλίδα με τον αριθμό και την ετικέτα σελίδας της, κάθε `:::part` – έτσι ακολουθούν τα κεφάλαια: μετονομάστε ένα, μετακινήστε το σε άλλο μέρος, αλλάξτε τους συγγραφείς του, και τα λήμματα αλλάζουν μαζί του. Ένα λήμμα είναι ο αριθμός της επικεφαλίδας σε δική του στήλη, ο τίτλος, μια σειρά οδηγών σημείων και η ετικέτα σελίδας στη δεξιά άκρη, και έπειτα μια προαιρετική γραμμή υπότιτλου· ένα μέρος είναι μια σειρά σχεδιασμένη από το `parts.design`.
+
+<YouTubeVideo film="contents" />
+
+```ts
+const config: PostextConfig = {
+  toc: {
+    levels: [{ level: 1, fontWeight: 700, color: { hex: '#00507b', model: 'hex' }, numberWidth: { value: 7.4, unit: 'mm' } }],
+    unnumbered: { color: { hex: '#000000', model: 'hex' } },
+    pageNumber: { fontWeight: 400, width: { value: 8, unit: 'mm' } },
+    leader: { char: '.', gap: { value: 1, unit: 'mm' } },
+    subtitle: { enabled: true, attr: 'author', italic: true, fontSize: { value: 8.5, unit: 'pt' } },
+    parts: {
+      height: { value: 23, unit: 'pt' },
+      marginTop: { value: 11.5, unit: 'pt' },
+      design: { elements: [/* a band box, 'SECTION {number}', '{titleText}', '{pageNumber}' */] },
+    },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>levels</code></td>
+      <td><code>TocLevelConfig[]</code></td>
+      <td>επίπεδο 1</td>
+      <td>Τα επίπεδα επικεφαλίδων που καταγράφονται, το καθένα με την τυπογραφία των λημμάτων του: <code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code> (προεπιλογή το διάστιχο του κυρίως κειμένου, ώστε τα περιεχόμενα να κάθονται στο πλέγμα), <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>indent</code> (ολόκληρου του λήμματος), <code>numberWidth</code> / <code>numberGap</code> (η στήλη αριθμών μετά την οποία ξεκινά ο τίτλος· οι αριθμοί στοιχίζονται δεξιά μέσα σε αυτήν, και ένας αριθμός πλατύτερος από το <code>numberWidth</code>, όπως το <code>الفصل الحادي عشر</code> ή το <code>Chapter 12</code>, πλαταίνει τη στήλη του επιπέδου του ώσπου να χωρέσει τον πλατύτερο), <code>numberFontFamily</code>, <code>numberFontSize</code>, <code>numberFontWeight</code>, <code>numberColor</code>, <code>marginTop</code>, <code>marginBottom</code>. Τα πεδία χωρίς τιμή κληρονομούν από το κυρίως κείμενο. Ο αριθμός κάθεται στη γραμμή βάσης της πρώτης γραμμής του τίτλου, όποια κι αν είναι η γραμματοσειρά και το μέγεθός του, στον καμβά, στην HTML και στο PDF (μέχρι το postext 1.4 κεντραριζόταν στο ύψος x σαν κουκκίδα λίστας, έτσι μια γραμματοσειρά τίτλων ή ένα μεγαλύτερο μέγεθος ανέβαινε πάνω από τον τίτλο). Ένας δικός σας renderer βρίσκει αυτή τη γραμμή βάσης στο <code>bulletBaselineY</code> του μπλοκ του λήμματος· το <code>bulletY</code> εξακολουθεί να είναι το μέσο του em-box του αριθμού, όπως στο 1.4, έτσι ένας renderer προγενέστερος του νέου πεδίου σχεδιάζει τους αριθμούς εκεί όπου τους σχεδίαζε πάντα.</td>
+    </tr>
+    <tr>
+      <td><code>unnumbered</code></td>
+      <td><code>TocEntryStyleConfig</code></td>
+      <td>—</td>
+      <td>Παρακάμψεις για επικεφαλίδες των οποίων το στιλ έχει <code>numbered: false</code> (ένας πρόλογος): δεν τυπώνουν αριθμό και ξεκινούν ακριβώς στο <code>indent</code> του επιπέδου.</td>
+    </tr>
+    <tr>
+      <td><code>pageNumber</code></td>
+      <td>object</td>
+      <td>γραμματοσειρά επιπέδου 1, βάρος κυρίως κειμένου</td>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code> της ετικέτας σελίδας, και <code>width</code> (προεπιλογή <code>2em</code>): η στήλη που δεσμεύεται γι’ αυτήν στη δεξιά άκρη, όπου στοιχίζεται δεξιά.</td>
+    </tr>
+    <tr>
+      <td><code>leader</code></td>
+      <td>object</td>
+      <td><code>{"{ enabled: true, char: '.', gap: 0.5em }"}</code></td>
+      <td>Το <code>char</code> επαναλαμβάνεται στο κενό ανάμεσα στον τίτλο και τον αριθμό σελίδας, στοιχισμένο δεξιά ώστε οι τελείες διαδοχικών λημμάτων να ευθυγραμμίζονται (το <code>'. '</code> τις αραιώνει)· το <code>gap</code> είναι ο ελάχιστος χώρος που μένει ανάμεσα στον τίτλο και τα οδηγά σημεία. Τα οδηγά σημεία παίρνουν όσους χαρακτήρες χωρούν, μετρημένους ως ενιαία σειρά στη γραμματοσειρά τους, έτσι μια γραμματοσειρά που απομακρύνει με kerning τις διαδοχικές τελείες παίρνει λιγότερες τελείες αντί για τελείες που φτάνουν μέχρι τον αριθμό σελίδας. (Μέχρι το postext 1.4 το πλήθος υπολογιζόταν από μία τελεία, και σε τέτοια γραμματοσειρά τα οδηγά σημεία έτρεχαν από τον τίτλο μέσα στον αριθμό.) Ένας τίτλος που δεν θα άφηνε χώρο στην ετικέτα αλλάζει γραμμή λίγο νωρίτερα. Τα οδηγά σημεία στοιχειοθετούνται με τρεις χαρακτήρες ή περισσότερους: όπου χωρούν μόνο ένας ή δύο, η σειρά δεν έχει καθόλου, αφού μια μοναχική τελεία πριν από τον αριθμό σελίδας διαβάζεται ως τελεία πρότασης. Σε PDF με ετικέτες οι τελείες είναι τεχνουργήματα, εκτός του εξαγόμενου κειμένου. Το κυρίως κείμενο στοιχειοθετεί τα ίδια οδηγά σημεία στις <a href="/el/docs/configuration-text#στάσεις-στηλοθέτη">στάσεις στηλοθέτη</a> του.</td>
+    </tr>
+    <tr>
+      <td><code>leader.color</code>, <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
+      <td><code>ColorValue</code>, <code>string</code>, <code>Dimension</code>, <code>number</code></td>
+      <td>του αριθμού σελίδας</td>
+      <td>Τα οδηγά σημεία σε δικό τους χρώμα, γραμματοσειρά, μέγεθος και βάρος (από το postext 1.52), όπως τα περιεχόμενα μιας πηγής στοιχειοθετούν μικρές χρωματιστές τελείες χωριστά από τους αριθμούς σελίδας. Καθένα που παραλείπεται κρατά ό,τι θα είχαν οι τελείες χωρίς αυτό: του αριθμού σελίδας σε σειρά λήμματος. Το <code>fontSize</code> σε <code>em</code> αναφέρεται σε εκείνο το μέγεθος. Αν το <code>parts.leader</code> δεν ορίζει δικά του, τα παίρνει και το <code>{'{leader}'}</code> μιας σειράς μέρους.</td>
+    </tr>
+    <tr>
+      <td><code>subtitle</code></td>
+      <td>object</td>
+      <td><code>{"{ enabled: false, attr: 'author' }"}</code></td>
+      <td>Μια δεύτερη γραμμή κάτω από το λήμμα, παρμένη από ένα χαρακτηριστικό της επικεφαλίδας (<code>attr</code>) – οι συγγραφείς του κεφαλαίου – με δικά της <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code> (προεπιλογή <code>true</code>), <code>color</code> και επιπλέον <code>indent</code>. Η γραμμή μοιράζεται το διάστιχο του λήμματος και δεν χωρίζεται ποτέ από τον τίτλο της.</td>
+    </tr>
+    <tr>
+      <td><code>parts.enabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Αν τα διαχωριστικά μερών παίρνουν σειρά.</td>
+    </tr>
+    <tr>
+      <td><code>parts.breakBefore</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Άνοιγμα νέας σελίδας πριν από κάθε σειρά μέρους εκτός από την πρώτη, ώστε τα κεφάλαια κάθε μέρους να καταγράφονται σε δική τους σελίδα. Σε πλαίσιο κειμένου στοιχειοθετημένης σελίδας κόβει εκεί το πλαίσιο όταν το πλαίσιο μπορεί να συνεχιστεί. Από το postext 1.43.</td>
+    </tr>
+    <tr>
+      <td><code>parts.design</code></td>
+      <td><code>DesignSlot</code></td>
+      <td>κενό</td>
+      <td>Σχεδίαση της σειράς· ο περιέκτης της είναι η σειρά (πλάτος στήλης × <code>height</code>). Σύμβολα κράτησης θέσης: <code>{'{number}'}</code>, <code>{'{numberDecimal}'}</code>, <code>{'{numberRoman}'}</code>…, <code>{'{titleText}'}</code> και <code>{'{pageNumber}'}</code> (η ετικέτα της σελίδας του μέρους· με <code>parts.page: false</code>, που δεν ανοίγει σελίδα μέρους, η ετικέτα της σελίδας όπου ξεκινά το περιεχόμενο του μέρους, όπου οι τρέχουσες κεφαλίδες του αλλάζουν σε αυτό· σε βιβλίο που σελιδοποιείται κεφάλαιο προς κεφάλαιο, ένας φράκτης που κλείνει το κεφάλαιό του δείχνει την πρώτη σελίδα περιεχομένου του επόμενου κεφαλαίου). Τα χρώματα συνδεδεμένα με την παλέτα παίρνουν τη δική του <code>palette</code> του μέρους, έτσι η σειρά κάθε ενότητας εμφανίζεται στο χρώμα της. Όταν είναι κενό, το <code>{'{number} {titleText}'}</code> (με το <code>numberSeparator</code> του H1 ανάμεσά τους) και ο αριθμός σελίδας στοιχειοθετούνται με την τυπογραφία των λημμάτων επιπέδου 1. Το <code>{'{leader}'}</code> στοιχειοθετεί τα οδηγά σημεία (<code>leader</code>) των περιεχομένων ανάμεσα στο κείμενο πριν από αυτό και στο κείμενο μετά από αυτό, σε ένα στοιχείο κειμένου: το <code>{'{number} {titleText}{leader}{pageNumber}'}</code> βάζει τον τίτλο στην αρχή της σειράς, τον αριθμό σελίδας στο τέλος της και τις τελείες ανάμεσα, ευθυγραμμισμένες με τον αριθμό και σε απόσταση <code>gap</code> από κάθε κείμενο, όπως τις στοιχειοθετεί μια σειρά λήμματος. Το στοιχείο τότε παίρνει όλο το πλάτος της σειράς (ένα πλάτος <code>auto</code> γεμίζει μέχρι την άκρη του περιέκτη)· ένας τίτλος πολύ μακρύς για τη σειρά κόβεται, ποτέ ο αριθμός, και τα οδηγά σημεία όταν είναι απενεργοποιημένα (<code>leader.enabled: false</code>) αφήνουν τον χώρο κενό. Εκτός σειράς μέρους, και σε σελίδα κατακόρυφης γραφής, το <code>{'{leader}'}</code> δεν τυπώνει τίποτα. Σε PDF με ετικέτες και στην HTML οι τελείες μένουν εκτός του κειμένου που διαβάζεται.</td>
+    </tr>
+    <tr>
+      <td><code>parts.leader</code></td>
+      <td>object</td>
+      <td>—</td>
+      <td>Η εμφάνιση του <code>{'{leader}'}</code> μιας σειράς μέρους: <code>color</code>, <code>fontFamily</code>, <code>fontSize</code> (<code>em</code> του μεγέθους του στοιχείου) και <code>fontWeight</code>, πεδίο προς πεδίο πάνω από την εμφάνιση του <code>leader</code>· ένα πεδίο που δεν το ορίζει κανένα από τα δύο κρατά αυτό του ίδιου του στοιχείου κειμένου. Από το postext 1.52. Για να στοιχειοθετήσετε τον αριθμό σελίδας σε δικό του στοιχείο (άλλη γραμματοσειρά, ένα πλαίσιο), φτιάξτε τη σειρά με τρία στοιχεία: τον τίτλο αγκυρωμένο στα αριστερά της σειράς, τον αριθμό σελίδας στα δεξιά της, και τα οδηγά σημεία ανάμεσά τους σε στοιχείο του οποίου το περιεχόμενο είναι μόνο το <code>{'{leader}'}</code>, αγκυρωμένο <code>{"{ to: '#title', edge: 'right-of' }"}</code> με <code>{"width: { to: '#page', edge: 'left' }"}</code>. Οι τελείες του σταματούν σε απόσταση <code>gap</code> των οδηγών σημείων πριν από το στοιχείο του αριθμού σελίδας, όπου κι αν καταλήξει εκείνο το στοιχείο.</td>
+    </tr>
+    <tr>
+      <td><code>parts.height</code>, <code>marginTop</code>, <code>marginBottom</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>2em</code>, <code>0</code>, <code>0</code></td>
+      <td>Ύψος της σειράς και ο χώρος γύρω της. Το <code>em</code> είναι το μέγεθος του κυρίως κειμένου, έτσι η προεπιλεγμένη σειρά έχει ύψος το διπλάσιο του μεγέθους του κυρίως κειμένου, όχι δύο γραμμές του: με κυρίως κείμενο 9,5/13,5 pt είναι 19 pt. Για σειρά δύο γραμμών κυρίως κειμένου, δώστε το ύψος σε <code>pt</code> (<code>27pt</code> σε αυτή την περίπτωση).</td>
+    </tr>
+    <tr>
+      <td><code>groups.keepTogether</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Διατήρηση κάθε ομάδας των περιεχομένων σε μία στήλη και σελίδα: μια σειρά κεφαλής (βλ. <code>groups.head</code>) και κάθε λήμμα κάτω από αυτήν, μέχρι την επόμενη κεφαλή ίδιας ή ανώτερης βαθμίδας. Μια ομάδα που δεν χωρά στον χώρο που μένει στη στήλη της ανοίγει την επόμενη στήλη ή σελίδα, μαζί με τη σειρά κεφαλής της, και η στήλη που αφήνει τελειώνει κοντή. Οι επικεφαλίδες ακριβώς πάνω από τα περιεχόμενα (ο δικός τους τίτλος) πηγαίνουν με την πρώτη ομάδα όταν αυτή μετακινείται. Μια ομάδα ψηλότερη από ολόκληρη στήλη κόβεται: ξεκινά εκεί όπου χωρούν η κεφαλή της και <code>groups.minEntriesAfterHead</code> λήμματα, και κάθε στήλη στην οποία συνεχίζει ανοίγει ξανά με τη σειρά κεφαλής της (<code>groups.continuation</code>). Κάθε ομάδα που κόβεται ανάμεσα σε στήλες αναφέρεται ως προειδοποίηση <code>tocGroupSplit</code> (βλ. <a href="/el/docs/configuration-programmatic-usage#προειδοποιήσεις-στο-έγγραφο">Προειδοποιήσεις στο έγγραφο</a>). Ένα <code>:::toc{'{keep="…"}'}</code> το παρακάμπτει για ένα συγκεκριμένο πίνακα περιεχομένων (βλ. <a href="/el/docs/document-format-directives#toc">Μορφή εγγράφου</a>). Από το postext 1.34.</td>
+    </tr>
+    <tr>
+      <td><code>groups.head</code></td>
+      <td><code>'part'</code> | <code>1</code>…<code>6</code></td>
+      <td><code>'part'</code></td>
+      <td>Τι βρίσκεται στην κεφαλή μιας ομάδας: μια σειρά μέρους (<code>'part'</code>: ένα μέρος και τα κεφάλαιά του) ή το λήμμα ενός επιπέδου επικεφαλίδας (<code>1</code>: ένα κεφάλαιο και οι ενότητές του, που χρειάζεται το <code>levels</code> ή το <code>:::toc{'{levels="1-2"}'}</code> για να καταγραφούν οι ενότητες). Με επίπεδο επικεφαλίδας, μια σειρά μέρους ακριβώς πάνω από την κεφαλή πηγαίνει με την ομάδα της, έτσι μια σειρά μέρους δεν μένει ποτέ μόνη στο πόδι μιας στήλης· τα λήμματα ανώτερης βαθμίδας από την κεφαλή (ένα κεφάλαιο όταν η κεφαλή είναι <code>2</code>) στέκονται μόνα τους. Μια κεφαλή χωρίς λήμμα κάτω της δεν σχηματίζει ομάδα. Οποιαδήποτε άλλη τιμή διαβάζεται ως <code>'part'</code> και αναφέρεται.</td>
+    </tr>
+    <tr>
+      <td><code>groups.minEntriesAfterHead</code></td>
+      <td><code>number</code></td>
+      <td><code>2</code></td>
+      <td>Τα ελάχιστα λήμματα που κρατά μια κομμένη ομάδα μαζί με τη σειρά κεφαλής της: όταν η κεφαλή και τόσα λήμματα δεν χωρούν στον χώρο που μένει, η ομάδα ξεκινά στην επόμενη στήλη. Το <code>0</code> επιτρέπει σε μια κεφαλή να κλείσει μόνη της μια στήλη.</td>
+    </tr>
+    <tr>
+      <td><code>groups.continuation</code></td>
+      <td>object</td>
+      <td><code>{"{ enabled: true }"}</code></td>
+      <td>Η σειρά κεφαλής που επαναλαμβάνεται στην κορυφή κάθε στήλης στην οποία συνεχίζει μια κομμένη ομάδα: ο αριθμός και ο τίτλος της ακολουθούμενοι από το <code>mark</code>, σε πλάγια, χωρίς οδηγά σημεία και χωρίς αριθμό σελίδας (σε σειρά μέρους το σημάδι είναι μέρος του <code>{'{titleText}'}</code>, στοιχειοθετημένο με την τυπογραφία της ίδιας της σχεδίασης, και το <code>{'{pageNumber}'}</code> δεν τυπώνει τίποτα). Το <code>mark</code> έχει ως προεπιλογή την κατάληξη συνέχειας πίνακα της γλώσσας του εγγράφου: <em>(cont.)</em> στα αγγλικά, τα ισπανικά, τα καταλανικά και τα πορτογαλικά, <em>(suite)</em> στα γαλλικά, <em>(Forts.)</em> στα γερμανικά, <em>(segue)</em> στα ιταλικά, <em>（续）</em> στα κινεζικά, <em>（続き）</em> στα ιαπωνικά, <em>(تابع)</em> στα αραβικά. Ένα σημάδι που ανοίγει με πλατύ χαρακτήρα στοιχειοθετείται κολλητά μετά τον τίτλο. Η επανάληψη μένει εκτός της πλοήγησης του EPUB και των ρευστών περιεχομένων. Το <code>enabled: false</code> κόβει την ομάδα χωρίς επανάληψη.</td>
+    </tr>
+  </tbody>
+</table>
+
+Οι ετικέτες σελίδας είναι αυτές που τυπώνει το έγγραφο. Το `buildDocument()` σελιδοποιεί ξανά ένα έγγραφο με `:::toc`, χρησιμοποιώντας τις ετικέτες του προηγούμενου περάσματος, μέχρι να σταθεροποιηθούν (το πολύ τρία επιπλέον περάσματα)· ένα περιβάλλον υποδοχής που σελιδοποιεί ένα βιβλίο κεφάλαιο προς κεφάλαιο παρέχει αντί γι’ αυτό το διάγραμμα όλου του βιβλίου ως `PostextContent.outline`, συναρμολογημένο από το `contentOutline()` (επικεφαλίδες και μέρη μόνο από το κείμενο) και το `outlineFromDoc()` (τα ίδια λήμματα με τις ετικέτες σελίδας μιας σελιδοποίησης), και σελιδοποιεί ξανά το κεφάλαιο των περιεχομένων κάθε φορά που αλλάζει το `outlineKey()` εκείνου του διαγράμματος. Κάθε λήμμα επικεφαλίδας φέρει τον `number` που τυπώνουν τα περιεχόμενα και, για αριθμημένη επικεφαλίδα, τον `counter` της: τη συνεχή μέτρηση του επιπέδου μετά από οποιοδήποτε `startAt`, ό,τι κι αν τυπώνει το πρότυπο – αυτό που δείχνει ένα περιβάλλον υποδοχής δίπλα σε ένα κεφάλαιο στις δικές του λίστες.
+
+## Ευρετήριο
+
+Η ιδιότητα `index` διαμορφώνει τι τυπώνει μια οδηγία `:::index` (βλ. [Μορφή εγγράφου](/el/docs/document-format-notes-references#ευρετήριο)): τους όρους που σημειώνονται με `:index[…]` και `:index{term="…"}` στο κείμενο, ταξινομημένους, ομαδοποιημένους κατά αρχικό γράμμα (κατά αρχικό pinyin ή πλήθος πινελιών στα κινεζικά, κατά σειρά gojūon στα ιαπωνικά, βλ. `groupBy`), τον καθένα με τις σελίδες στις οποίες εμφανίζεται. Ένα λήμμα είναι ο όρος του, ένα διαχωριστικό και οι αριθμοί σελίδων του· τα υπολήμματά του ακολουθούν, ένα βήμα εσοχής ανά επίπεδο, και οι γραμμές συνέχειας κρέμονται κατά `turnoverIndent` ώστε να μην ευθυγραμμίζονται ποτέ με κάποιο υπολήμμα.
+
+```ts
+const config: PostextConfig = {
+  headingStyles: [
+    // The index in two columns, under its own heading.
+    { id: 'index', numbered: false, layout: { layoutType: 'double', gutterWidth: { value: 6, unit: 'mm' } } },
+  ],
+  index: {
+    fontSize: { value: 8.5, unit: 'pt' },
+    lineHeight: { value: 11, unit: 'pt' },
+    rangeFormat: 'chicago',
+    groups: { fontFamily: 'Source Sans 3', fontWeight: 700, color: { hex: '#8a1c1c', model: 'hex' } },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>color</code></td>
+      <td>—</td>
+      <td>το κυρίως κείμενο</td>
+      <td>Τυπογραφία των λημμάτων. Κάθε γραμμή του ευρετηρίου, μαζί με τις κεφαλές γραμμάτων, στοιχειοθετείται με <code>lineHeight</code>· το ευρετήριο κρατά τον δικό του ρυθμό και δεν προσκολλάται στο πλέγμα γραμμών βάσης.</td>
+    </tr>
+    <tr>
+      <td><code>indent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1em</code></td>
+      <td>Εσοχή κάθε επιπέδου υπολημμάτων.</td>
+    </tr>
+    <tr>
+      <td><code>turnoverIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>2em</code></td>
+      <td>Επιπλέον εσοχή των γραμμών συνέχειας ενός λήμματος, πέρα από το δικό του επίπεδο.</td>
+    </tr>
+    <tr>
+      <td><code>entrySpacing</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code></td>
+      <td>Διάστημα πάνω από κάθε κύριο λήμμα.</td>
+    </tr>
+    <tr>
+      <td><code>separator</code>, <code>locatorSeparator</code>, <code>rangeSeparator</code></td>
+      <td><code>string</code></td>
+      <td><code>', '</code>, <code>', '</code>, <code>'–'</code>· τα δύο πρώτα <code>'، '</code> σε αραβική γραφή</td>
+      <td>Τι τυπώνεται ανάμεσα στον όρο και την πρώτη του σελίδα, ανάμεσα σε δύο σελίδες και ανάμεσα στα άκρα ενός εύρους.</td>
+    </tr>
+    <tr>
+      <td><code>mergeRanges</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Ένωση διαδοχικών σελίδων μίας μορφής αρίθμησης σε εύρος: το <code>12, 13, 14</code> τυπώνει <code>12–14</code>. Οι κύριες σελίδες δεν ενώνονται ποτέ.</td>
+    </tr>
+    <tr>
+      <td><code>rangeFormat</code></td>
+      <td><code>'full' | 'chicago'</code></td>
+      <td><code>'full'</code></td>
+      <td>Πώς γράφεται ο δεύτερος αριθμός ενός εύρους: πλήρως (<code>234–237</code>) ή χωρίς τα ψηφία που μοιράζεται με τον πρώτο, όπως ζητά το <em>The Chicago Manual of Style</em> (9.64): <code>71–72</code>, <code>100–104</code>, <code>101–8</code>, <code>321–28</code>, <code>1496–500</code>. Οι λατινικές ετικέτες γράφονται πάντα πλήρως.</td>
+    </tr>
+    <tr>
+      <td><code>main</code></td>
+      <td><code>{'{ bold?, italic? }'}</code></td>
+      <td>έντονα</td>
+      <td>Πώς στοιχειοθετείται μια κύρια σελίδα (<code>main</code> στο σημάδι).</td>
+    </tr>
+    <tr>
+      <td><code>see</code></td>
+      <td><code>{'{ label?, alsoLabel?, italic?, separator? }'}</code></td>
+      <td>ανάλογα με τη γλώσσα, πλάγια (όρθια σε αραβική γραφή και στα ιαπωνικά)</td>
+      <td>Οι λέξεις πριν από μια εσωτερική παραπομπή. Χωρίς τιμή, ακολουθούν τη γλώσσα του εγγράφου: <em>See</em> / <em>See also</em>, <em>Véase</em> / <em>Véase también</em>, <em>Voir</em> / <em>Voir aussi</em>, 见 / 另见 (見 / 另見 στα παραδοσιακά κινεζικά)… Ένα κινεζικό ευρετήριο στοιχειοθετεί την παραπομπή μετά από τελεία, χωρίς διάστημα: <code>贾琏 12。见贾政</code>.</td>
+    </tr>
+    <tr>
+      <td><code>see.separator</code></td>
+      <td><code>string</code></td>
+      <td><code>'. '</code> ανάλογα με τη γλώσσα</td>
+      <td>Τι τυπώνεται πριν από μια εσωτερική παραπομπή. Τελεία στα αγγλικά, τα ισπανικά και τα αραβικά, όπως τη στοιχειοθετεί το <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>)· κόμμα στα γαλλικά, τα ιταλικά και τα γερμανικά (<code>pierrier, voir éboulis</code>, <code>Geröllhalde, siehe Schutthalde</code>)· διάστημα στα πορτογαλικά, όπως ζητά το ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>), και στα καταλανικά, όπως κάνει το <em>Manual d'estil</em> του IEC· <code>'。'</code> στα κινεζικά και ιδεογραφικό διάστημα στα ιαπωνικά. Αποφασίζει το <code>locale</code> του ίδιου του ευρετηρίου, αλλιώς του εγγράφου. Μια ενσωματωμένη ετικέτα παίρνει τη μορφή γραμμάτων που ζητά το διαχωριστικό: κεφαλαίο μετά από τελεία, <code>!</code> ή <code>?</code>, πεζό μετά από οτιδήποτε άλλο (<code>scree, see talus</code> με <code>', '</code> στα αγγλικά). Μια δική σας ετικέτα τυπώνεται όπως είναι γραμμένη.</td>
+    </tr>
+    <tr>
+      <td><code>locale</code></td>
+      <td><code>string</code></td>
+      <td>του εγγράφου</td>
+      <td>Η γλώσσα της οποίας η αλφαβητική σειρά ταξινομεί τα λήμματα (μια ετικέτα BCP 47, που τη διαβάζει το <code>Intl.Collator</code>). Στα ισπανικά το <em>ñ</em> ταξινομείται μετά το <em>n</em> και σχηματίζει δική του ομάδα· οι τόνοι δεν αλλάζουν ποτέ τη σειρά.</td>
+    </tr>
+    <tr>
+      <td><code>groupBy</code></td>
+      <td><code>'auto' | 'letter' | 'pinyin' | 'stroke' | 'gojuon' | 'kana' | 'none'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Ποιες είναι οι κεφαλές ομάδων. <code>'letter'</code>: το πρώτο γράμμα του κλειδιού ταξινόμησης. <code>'pinyin'</code>: ένα λήμμα που αρχίζει με χαρακτήρα Han καταχωρίζεται κάτω από το λατινικό αρχικό της ανάγνωσής του σε pinyin (το 贾宝玉 κάτω από το <code>J</code>), και ένα λατινικό κλειδί ταξινόμησης κάτω από το γράμμα του, μετά τα κινεζικά λήμματα εκείνου του γράμματος (ο collator βάζει τα λατινικά γράμματα μετά τους κινεζικούς χαρακτήρες): το <code>sort="jia mu"</code> κλείνει το <code>J</code>. <code>'stroke'</code>: κάτω από το πλήθος πινελιών του πρώτου χαρακτήρα, <code>一畫</code>, <code>二畫</code>… (<code>一画</code>… στα απλοποιημένα κινεζικά). <code>'gojuon'</code>: ένα λήμμα kana καταχωρίζεται κάτω από τη σειρά gojūon του, あ行, か行 … わ行, και το <code>'kana'</code> κάτω από το πρώτο του kana (katakana και hiragana μοιράζονται κεφαλές), με τη σειρά JIS X 4061 ενός ιαπωνικού ευρετηρίου: κατά την ανάγνωση (<code>yomi</code> του σημαδιού, αλλιώς η ανάγνωση kana του ruby του, αλλιώς <code>sort</code>, αλλιώς το κείμενο), τα katakana ως hiragana, τα μικρά kana ως μεγάλα, το ー ως το φωνήεν πριν από αυτό, 清 πριν από 濁 πριν από 半濁· σύμβολα, έπειτα αριθμοί κατά τιμή, έπειτα λατινικές λέξεις κάτω από τα γράμματά τους, έπειτα kana· ένα λήμμα που εξακολουθεί να αρχίζει με kanji αναφέρεται ως <code>indexReadingMissing</code> και στοιχειοθετείται μετά τα kana χωρίς κεφαλή. <code>'none'</code>: χωρίς κεφαλές· σύμβολα, αριθμοί και λέξεις χωρίζονται μόνο με το <code>groups.marginTop</code>. Το <code>'auto'</code> ομαδοποιεί ένα ιαπωνικό ευρετήριο (<code>ja</code>, <code>ja-*</code>) κατά σειρά gojūon, ένα απλοποιημένο κινεζικό (<code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code>) κατά pinyin, ένα παραδοσιακό (<code>zh-Hant</code>, <code>zh-TW</code>, <code>zh-HK</code>) κατά πινελιές, και κάθε άλλη γλώσσα κατά γράμμα. Τα λήμματα ταξινομούνται με τη σειρά ταξινόμησης από την οποία προέρχονται οι κεφαλές: ένα ευρετήριο <code>zh-Hant</code> ομαδοποιημένο κατά pinyin ταξινομείται κατά pinyin. Οι αναγνώσεις και τα πλήθη πινελιών είναι του collator (CLDR)· όπου διαβάζει λάθος έναν χαρακτήρα (το 重 ως <em>zhòng</em> στο 重阳, το 行 ως <em>xíng</em> στο 行业), δώστε στο σημάδι ένα κλειδί <code>sort</code> με χαρακτήρες που έχουν μόνο την ανάγνωση που θέλετε, το οποίο ταξινομείται στη σωστή θέση: <code>sort="崇阳"</code> για το 重阳, <code>sort="航业"</code> για το 行业. Ένα πρόγραμμα περιήγησης χωρίς δεδομένα κινεζικής ταξινόμησης τυπώνει ένα ευρετήριο pinyin ή πινελιών χωρίς κεφαλές.</td>
+    </tr>
+    <tr>
+      <td><code>ignoreArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code> στα αραβικά</td>
+      <td>Ταξινόμηση και ομαδοποίηση των αραβικών λημμάτων σαν να μην υπήρχε ένα αρχικό άρθρο <code>ال</code> (<code>ٱل</code>): το البصرة καταχωρίζεται κάτω από το ب, ανάμεσα στο بدر και το بغداد, και τυπώνεται όπως είναι γραμμένο. Το <code>الله</code> κρατά το άρθρο του, και ένα λήμμα με δικό του κλειδί <code>sort</code> ταξινομείται κατά εκείνο το κλειδί όπως δίνεται. Ό,τι κι αν ορίζει αυτό, ένα αραβικό ευρετήριο αγνοεί τα σημεία φωνηέντων και το tatweel, καταχωρίζει τα أ إ آ ٱ κάτω από το ا, και ταξινομεί το ؤ ως و, τα ئ και ى ως ي, το ة ως ه.</td>
+    </tr>
+    <tr>
+      <td><code>groups.enabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Εκτύπωση κεφαλής πάνω από κάθε ομάδα λημμάτων (<code>A</code>, <code>B</code>… ή το πλήθος πινελιών, <code>0–9</code> για τους αριθμούς, <code>Symbols</code> για τα υπόλοιπα· <code>数字</code> / <code>數字</code> και <code>符号</code> / <code>符號</code> στα κινεζικά).</td>
+    </tr>
+    <tr>
+      <td><code>groups.fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code></td>
+      <td>—</td>
+      <td>των λημμάτων, βάρος <code>700</code></td>
+      <td>Η εμφάνιση της κεφαλής γράμματος. Στοιχειοθετείται στο βήμα γραμμών των λημμάτων.</td>
+    </tr>
+    <tr>
+      <td><code>groups.marginTop</code></td>
+      <td><code>Dimension</code></td>
+      <td>μία γραμμή του ευρετηρίου</td>
+      <td>Διάστημα πάνω από κάθε ομάδα, με ή χωρίς κεφαλή· κανένα πάνω από την πρώτη ομάδα, της οποίας η απόσταση από την επικεφαλίδα είναι αυτή της επικεφαλίδας, και κανένα στην κορυφή μιας στήλης.</td>
+    </tr>
+    <tr>
+      <td><code>groups.splitMinEntries</code></td>
+      <td><code>number</code></td>
+      <td><code>2</code></td>
+      <td>Όταν μια στήλη ή μια σελίδα τελειώνει μέσα σε μια ομάδα, τα ελάχιστα λήμματα της ομάδας που μένουν στο πόδι της στήλης και τα ελάχιστα που μεταφέρονται στην κορυφή της επόμενης. Με <code>2</code> κανένα λήμμα δεν στέκεται μόνο κάτω από την κεφαλή του στο πόδι μιας στήλης και κανένα δεν ανοίγει μόνο του μια στήλη πριν από την επόμενη ομάδα: μια ομάδα δύο ή τριών λημμάτων μετακινείται ολόκληρη, και μία τεσσάρων ή περισσότερων χωρίζεται μόνο εκεί όπου δύο μένουν και δύο φεύγουν. Ένα λήμμα είναι ένα μπλοκ λήμματος (ένα κύριο λήμμα ή ένα υπολήμμα, με την κεφαλή και τα λήμματα χωρίς σελίδα που στοιχειοθετούνται πάνω από αυτό)· μια ομάδα ψηλότερη από μια στήλη χωρίζεται εκεί όπου πρέπει. Η ισόπεδη τομή μιας ζώνης κλεισίματος ακολουθεί επίσης τον κανόνα, έτσι μια τελευταία ομάδα που δεν μπορεί να μοιραστεί μπορεί να αφήσει τις στήλες άνισες κατά τις γραμμές της. Το <code>1</code> επιτρέπει σε μια στήλη να τελειώσει ανάμεσα σε οποιαδήποτε δύο λήμματα, όπως μέχρι το postext 1.27. Από το postext 1.28· τα έγγραφα που αποθηκεύτηκαν νωρίτερα και τυπώνουν ευρετήριο κρατούν το <code>1</code> (<code>pinLegacyIndexGroupSplit</code>).</td>
+    </tr>
+    <tr>
+      <td><code>groups.symbolsLabel</code>, <code>numbersLabel</code></td>
+      <td><code>string</code></td>
+      <td>ανάλογα με τη γλώσσα· <code>'0–9'</code>, <code>'数字'</code> / <code>'數字'</code> στα κινεζικά</td>
+      <td>Οι κεφαλές των λημμάτων που αρχίζουν με σύμβολο και με ψηφίο.</td>
+    </tr>
+  </tbody>
+</table>
+
+Οι αριθμοί σελίδων προέρχονται από το διάγραμμα του βιβλίου, όπως και των περιεχομένων: τα `computeOutline()` και `contentOutline()` καταγράφουν τα σημάδια ευρετηρίου ενός κειμένου ως λήμματα τύπου `'indexMark'` (με `indexMark.path`, `sort`, `see`, `seeAlso`, `main`, `range` και `index`), και το `outlineFromDoc()` δίνει στο καθένα τη σελίδα όπου κατέληξε, την οποία η κατασκευή καταγράφει στο `doc.indexMarks` (`{ sourceStart, pageIndex }` ανά σημάδι). Το `buildDocument()` σελιδοποιεί ξανά ένα έγγραφο που τυπώνει το δικό του ευρετήριο μέχρι να σταθεροποιηθούν οι αριθμοί· ένα περιβάλλον υποδοχής που σελιδοποιεί ένα βιβλίο κεφάλαιο προς κεφάλαιο δίνει στο κεφάλαιο που περιέχει το `:::index` το διάγραμμα όλου του βιβλίου ως `PostextContent.outline`. Τα `tocOutline()` και `indexOutline()` χωρίζουν ένα διάγραμμα σε όσα διαβάζουν τα περιεχόμενα και το ευρετήριο, ώστε ένα περιβάλλον υποδοχής να μπορεί να συνδέσει κάθε κεφάλαιο με το μέρος που τυπώνει: το Sandbox σελιδοποιεί ξανά το κεφάλαιο του ευρετηρίου μόνο όταν μετακινείται ένα σημάδι, και το κεφάλαιο των περιεχομένων μόνο όταν μετακινείται μια επικεφαλίδα. Το `contentOutline()` λέει επίσης αν ένα κείμενο τυπώνει ευρετήριο (`hasIndex`).

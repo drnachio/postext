@@ -115,10 +115,10 @@ export const characterStylesOf = (config: PostextConfig) => config.characterStyl
 
 /** The prefix of a Word character style the export names after a
  *  character style (`Postext Style: Key term`), and the same words in the
- *  ten languages of the site, for a document whose styles a translator or
- *  an editor renamed. */
+ *  eleven languages of the site, for a document whose styles a translator
+ *  or an editor renamed. */
 const CHARACTER_STYLE_NAME = new RegExp(
-  '^(?:postext style|character style|estilo de car[aá]cter|estil de car[aà]cter|字符样式|文字スタイル|نمط الأحرف|نمط الحروف|estilo de caractere|style de caract[eè]re|zeichenformat|zeichenstil|stile (?:di )?carattere)\\s*[:：·]\\s*(\\S.*)$',
+  '^(?:postext style|character style|estilo de car[aá]cter|estil de car[aà]cter|字符样式|文字スタイル|نمط الأحرف|نمط الحروف|estilo de caractere|style de caract[eè]re|zeichenformat|zeichenstil|stile (?:di )?carattere|στ[υι]λ χαρακτ[ήη]ρ(?:α|ων))\\s*[:：·]\\s*(\\S.*)$',
   'iu',
 );
 

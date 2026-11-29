@@ -7,11 +7,13 @@ import dynamic from "next/dynamic";
 // would put its `@font-face` rules in front of every page.
 const CjkFonts = dynamic(() => import("./CjkFonts"));
 const ArabicFonts = dynamic(() => import("./ArabicFonts"));
+const GreekFonts = dynamic(() => import("./GreekFonts"));
 
 /** The web fonts for the non-Latin scripts a locale is written in. Other
- *  pages set Han or Arabic snippets in the system faces globals.css lists. */
+ *  pages set Han, Arabic or Greek snippets in the system faces globals.css lists. */
 export function ScriptFonts({ locale }: { locale: string }) {
   if (locale === "zh" || locale === "ja") return <CjkFonts />;
   if (locale === "ar") return <ArabicFonts />;
+  if (locale === "el") return <GreekFonts />;
   return null;
 }

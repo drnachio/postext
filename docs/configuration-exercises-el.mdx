@@ -1,0 +1,502 @@
+{/* docs/configuration-exercises-el.mdx */}
+
+export const metadata = {
+  title: 'Διαμόρφωση: ασκήσεις',
+  sidebarTitle: 'Ρυθμίσεις ασκήσεων',
+  description: 'Στιλ ασκήσεων (exerciseStyles) και ρυθμίσεις ασκήσεων του βιβλίου (exercises): σήματα αριθμού, γραμματοσειρά της εκφώνησης, ετικέτες και σημάδια επιλογών, κενά, απαντήσεις σωστού ή λάθους, αντιστοίχιση, τράπεζες λέξεων, χώροι γραφής, πλέγματα, κάθετη διαίρεση, σημάδια δυσκολίας, εικονίδια, το χρώμα των απαντήσεων, πού τυπώνονται οι λύσεις, η έκδοση του εκπαιδευτικού και οι εκδόσεις οθόνης',
+  lang: 'el',
+  lastUpdated: '2026-10-25',
+  readingTime: '12 min',
+  order: 17,
+  parent: 'configuration',
+  plainSummary: "Αυτή η σελίδα απαριθμεί κάθε ρύθμιση για την όψη των ασκήσεων. Ένα στιλ άσκησης αποφασίζει πώς τυπώνεται ο αριθμός, πώς σημειώνονται οι επιλογές, πώς φαίνεται ένα κενό προς συμπλήρωση, πώς χαράζονται οι γραμμές για γράψιμο και πώς σχεδιάζονται τα πλέγματα και οι πράξεις. Οι ρυθμίσεις του βιβλίου αποφασίζουν πού τυπώνονται οι λύσεις και αν το βιβλίο είναι η έκδοση του μαθητή ή του εκπαιδευτικού. Αποφασίζουν επίσης πώς απαντούν οι αναγνώστες στις ασκήσεις στην οθόνη. Η σελίδα Ασκήσεις εξηγεί πώς γράφονται οι ίδιες οι ασκήσεις.",
+};
+
+# Διαμόρφωση: ασκήσεις
+
+
+## Στιλ ασκήσεων
+
+Η ιδιότητα `exerciseStyles` δηλώνει τα στιλ με όνομα που επιλέγει μια άσκηση με `:::exercise{style="…"}`. Ένα στιλ είναι η μορφή μιας οικογένειας ασκήσεων· οι ερωτήσεις και οι απαντήσεις μένουν στο Markdown (βλ. [Ασκήσεις](/el/docs/exercises)). Ένα στιλ, το `exercise`, παρέχεται από προεπιλογή, οπότε ο περιέκτης λειτουργεί χωρίς καμία ρύθμιση· η δήλωση του `exerciseStyles` το αντικαθιστά, και το πρώτο στιλ που δηλώνεται είναι αυτό που παίρνει μια άσκηση χωρίς `style`. Κάθε πεδίο είναι προαιρετικό, και οι προεπιλογές ακολουθούν τη γλώσσα του εγγράφου εκεί όπου τα σχολεία διαφέρουν: ετικέτες επιλογών, γράμματα σωστού ή λάθους, διάταξη της κάθετης διαίρεσης, λέξεις που τυπώνονται.
+
+```ts
+const config: PostextConfig = {
+  exerciseStyles: [
+    {
+      id: 'activity',
+      box: 'activity-frame',
+      number: { shape: 'disc', background: { hex: '#2a5ea8', model: 'hex' } },
+      instruction: { fontFamily: 'Source Sans 3' },
+      options: { marker: 'circle' },
+      blank: { look: 'dots', width: 'answer' },
+      area: { kind: 'grid', lines: 4 },
+      level: { glyph: '★', empty: '☆' },
+      icons: { pair: { glyph: '👥' } },
+    },
+    { id: 'quiz', extends: 'activity', options: { layout: 'row', columns: 4 } },
+  ],
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td>Αναγνωριστικό που επιλέγεται με <code>:::exercise&#123;style="…"&#125;</code>. Ένα άγνωστο αναγνωριστικό καταφεύγει στο πρώτο στιλ και αναφέρεται (<code>exerciseUnknownStyle</code>).</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>Όνομα για τον αναγνώστη (μόνο στη διεπαφή του επεξεργαστή).</td></tr>
+    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>Το αναγνωριστικό ενός στιλ πάνω στο οποίο βασίζεται αυτό. Κάθε ομάδα (<code>number</code>, <code>options</code>, <code>blank</code>…) συγχωνεύεται πεδίο προς πεδίο, τα <code>icons</code> ανά αναγνωριστικό.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>Ένα αναγνωριστικό <a href="/el/docs/configuration-callouts#στιλ-πλαισίων"><code>calloutStyles</code></a> για το πλαίσιο της άσκησης: φόντο, περίγραμμα, λωρίδα, εσωτερικό περιθώριο, τοποθέτηση, χωρισμός. Αν δεν οριστεί, η άσκηση στοιχειοθετείται μέσα στο τρέχον κείμενο χωρίς πλαίσιο και κρατιέται ολόκληρη σε μία σελίδα.</td></tr>
+    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>Πώς τυπώνεται ο αριθμός. Βλ. <a href="#αριθμός">Αριθμός</a>.</td></tr>
+    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>Η γραμματοσειρά της εκφώνησης. Βλ. <a href="#εκφώνηση">Εκφώνηση</a>.</td></tr>
+    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>Οι επιλογές μιας ερώτησης πολλαπλής επιλογής. Βλ. <a href="#επιλογές">Επιλογές</a>.</td></tr>
+    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td>Πώς τυπώνεται ένα <code>[[…]]</code>. Βλ. <a href="#κενά">Κενά</a>.</td></tr>
+    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>Οι απαντήσεις μιας πρότασης σωστού ή λάθους. Βλ. <a href="#σωστό-ή-λάθος">Σωστό ή λάθος</a>.</td></tr>
+    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>Δύο στήλες για ένωση. Βλ. <a href="#αντιστοίχιση">Αντιστοίχιση</a>.</td></tr>
+    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>Η τράπεζα λέξεων. Βλ. <a href="#τράπεζα-λέξεων">Τράπεζα λέξεων</a>.</td></tr>
+    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>Χώροι γραφής. Βλ. <a href="#χώρος-γραφής">Χώρος γραφής</a>.</td></tr>
+    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>Τα κελιά των κρυπτόλεξων, των σταυρόλεξων και των πράξεων. Βλ. <a href="#πλέγματα">Πλέγματα</a>.</td></tr>
+    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>Κάθετες πράξεις. Βλ. <a href="#αριθμητική">Αριθμητική</a>.</td></tr>
+    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>Σημάδια δυσκολίας. Βλ. <a href="#δυσκολία">Δυσκολία</a>.</td></tr>
+    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>Εικονίδια δραστηριοτήτων ανά αναγνωριστικό, που τα ονομάζει το <code>icon</code> ενός περιέκτη. Βλ. <a href="#εικονίδια">Εικονίδια</a>.</td></tr>
+    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>Πώς τυπώνονται οι απαντήσεις στην έκδοση του εκπαιδευτικού, σε ένα στοιχείο-υπόδειγμα και στις λύσεις. Βλ. <a href="#απαντήσεις">Απαντήσεις</a>.</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>Το <a href="#λύσεις"><code>exercises.solutions</code></a> του βιβλίου για τις ασκήσεις αυτού του στιλ: αλλάζουν μόνο τα πεδία που ορίζονται εδώ.</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Χρώματα των εκδόσεων οθόνης. Βλ. <a href="#χρώματα-οθόνης">Χρώματα οθόνης</a>.</td></tr>
+    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Χώρος πάνω από μια άσκηση χωρίς <code>box</code>.</td></tr>
+    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Χώρος κάτω από μια άσκηση χωρίς <code>box</code>.</td></tr>
+    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>Χώρος ανάμεσα σε δύο στοιχεία: επιλογές, ερωτήσεις, προτάσεις, ζεύγη.</td></tr>
+  </tbody>
+</table>
+
+### Αριθμός
+
+Το `number` ορίζει τον αριθμό της άσκησης. Ένας σκέτος αριθμός είναι έντονος, στο κύριο χρώμα, με τελεία μετά από αυτόν· ένας αριθμός μέσα σε σχήμα είναι λευκό ψηφίο σε δίσκο, τετράγωνο ή τετράγωνο με στρογγυλεμένες γωνίες στο κύριο χρώμα, χωρίς τίποτα μετά.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Τύπωση του αριθμού. Η αρίθμηση συνεχίζεται σε κάθε περίπτωση.</td></tr>
+    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>Μια λέξη πριν από τον αριθμό: το <code>true</code> παίρνει τη λέξη της γλώσσας του εγγράφου (Άσκηση, Exercise, Ejercicio, Exercice, Übung, 练习, 練習, تمرين…), μια συμβολοσειρά είναι η ίδια η λέξη (<code>'Activity'</code>).</td></tr>
+    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>Το σχήμα μέσα στο οποίο στοιχειοθετείται ο αριθμός.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>λευκό σε σχήμα, αλλιώς το κύριο χρώμα</td><td>Το χρώμα του αριθμού.</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>το κύριο χρώμα</td><td>Το γέμισμα του σχήματος.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>του γύρω κειμένου</td><td>Η οικογένεια γραμματοσειράς του αριθμού.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Το μέγεθος του αριθμού· ένα em είναι εκείνο της εκφώνησης.</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>600 ή περισσότερο τον κάνει έντονο.</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>, κανένα σε σχήμα</td><td>Τυπώνεται μετά από έναν σκέτο αριθμό και την ετικέτα του: <code>'.'</code>, <code>')'</code>, <code>'、'</code>.</td></tr>
+    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>Τι γράφει ο αριθμός: <code>&#123;n&#125;</code> η αρίθμηση της άσκησης, <code>&#123;h1&#125;</code> και <code>&#123;h2&#125;</code> οι αριθμοί του κεφαλαίου και της ενότητας (το <code>'&#123;h1&#125;.&#123;n&#125;'</code> τυπώνει 3.4).</td></tr>
+    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>Το επίπεδο επικεφαλίδας που ξεκινά ξανά την αρίθμηση· το <code>'never'</code> αριθμεί σε όλο το βιβλίο.</td></tr>
+    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>Ο μετρητής που προωθεί το στιλ. Τα στιλ που ονομάζουν τον ίδιο μετρητή τον μοιράζονται· ένα στιλ με δικό του μετρητή (<code>'review'</code>) αριθμεί χωριστά τις ασκήσεις του.</td></tr>
+    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td>Τα αριθμητικά ψηφία του <code>&#123;n&#125;</code>, όπως τα έχει ένας μετρητής πόρων: <code>'roman-upper'</code>, <code>'alpha-lower'</code>, <code>'simp-chinese-informal'</code> (一, 二), <code>'circled-decimal'</code> (①, ②), <code>'arabic-indic'</code>…</td></tr>
+  </tbody>
+</table>
+
+### Εκφώνηση
+
+Το `instruction` ορίζει τις αρχικές παραγράφους της άσκησης. Τα πεδία που δεν ορίζονται παίρνουν τις τιμές του κυρίως κειμένου.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>bold</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Στοιχειοθέτηση της εκφώνησης σε έντονα.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Στοιχειοθέτηση σε πλάγια. Ο αριθμός της άσκησης μένει όρθιος.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>του κειμένου</td><td>Το χρώμα της, μαζί με τα έντονα τμήματα.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>του κειμένου</td><td>Η οικογένεια γραμματοσειράς της: μια εκφώνηση σε γραμματοσειρά χωρίς πατούρες πάνω από κείμενο με πατούρες είναι συνηθισμένη στα σχολικά βιβλία.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>του κειμένου</td><td>Το μέγεθός της.</td></tr>
+  </tbody>
+</table>
+
+### Επιλογές
+
+Το `options` ορίζει τις επιλογές μιας ερώτησης πολλαπλής επιλογής (<code>- [ ] …</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>ανά γλώσσα</td><td>Πώς αριθμούνται οι επιλογές: <code>'alpha-lower'</code> (a, b, c), <code>'alpha-upper'</code> στα κινεζικά (A, B, C), <code>'katakana'</code> στα ιαπωνικά (ア, イ, ウ), <code>'abjad'</code> στα αραβικά (أ, ب, ج). Επίσης <code>'decimal'</code>, <code>'katakana-iroha'</code>, <code>'circled-decimal'</code>… Το <code>'none'</code> δεν τυπώνει ετικέτα.</td></tr>
+    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>Πριν από την ετικέτα: <code>'('</code> για το (a).</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>')'</code>· <code>'.'</code> στα κινεζικά, κανένα στα ιαπωνικά</td><td>Μετά από την ετικέτα.</td></tr>
+    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>Ένα τετραγωνάκι ή ένας κύκλος πριν από κάθε επιλογή, για σημείωση. Με το <code>'none'</code> ο αναγνώστης κυκλώνει την ετικέτα.</td></tr>
+    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code>: μία επιλογή ανά γραμμή, με τις γραμμές συνέχειας κρεμασμένες κάτω από το κείμενό της. <code>'row'</code>: οι επιλογές δίπλα δίπλα. Το <code>columns=n</code> ενός περιέκτη τις στοιχίζει επίσης σε σειρές.</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td>όλες</td><td>Επιλογές ανά σειρά στη διάταξη <code>'row'</code> (έως 6).</td></tr>
+    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Τύπωση των επιλογών σε ανακατεμένη σειρά, την ίδια σε κάθε έξοδο και στο κλειδί λύσεων.</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Η εσοχή των επιλογών από την άκρη του κειμένου, για ερώτηση χωρίς κορμό.</td></tr>
+    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Μια παρένθεση <code>（　）</code> στο τέλος του κορμού κάθε ερώτησης για να γραφτεί μέσα το γράμμα, όπως την τυπώνουν τα κινεζικά και τα ιαπωνικά τεστ. Η έκδοση του εκπαιδευτικού γράφει το γράμμα μέσα της.</td></tr>
+  </tbody>
+</table>
+
+### Κενά
+
+Το `blank` ορίζει πώς τυπώνεται ένα `[[…]]` στο κείμενο του μαθητή: χώρος στο μέγεθος της απάντησης με γραμμή, στιγμές ή τετραγωνάκι, χωρίς να ζωγραφίζεται η ίδια η απάντηση.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>Μια γραμμή για γράψιμο, μια γραμμή από στιγμές, ένα τετραγωνάκι ή κενός χώρος.</td></tr>
+    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code>: κάθε κενό της άσκησης όσο φαρδύ είναι η μεγαλύτερη απάντησή της, ώστε κανένα κενό να μη μαρτυρά την απάντησή του. <code>'answer'</code>: το καθένα όσο φαρδύ είναι η δική του απάντηση. Ένα μήκος: αυτό το πλάτος για όλα. Το <code>&#123;width=N&#125;</code> ενός κενού υπερισχύει.</td></tr>
+    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>Χώρος που προστίθεται στο πλάτος της απάντησης, σε ολόκληρα em.</td></tr>
+    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>Το στενότερο κενό.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>μαύρο</td><td>Το χρώμα της γραμμής, των στιγμών ή του τετραγώνου. Όταν οριστεί, χρωματίζει επίσης τα τετραγωνάκια και τους κύκλους για σημείωση και τα πλαίσια των λέξεων της τράπεζας, που αλλιώς είναι στο κύριο χρώμα.</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>Το πάχος της γραμμής.</td></tr>
+  </tbody>
+</table>
+
+### Σωστό ή λάθος
+
+Το `trueFalse` ορίζει τις απαντήσεις μιας πρότασης, στο τέλος της ή πριν από αυτήν.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>ανά γλώσσα</td><td>Οι δύο απαντήσεις: <code>['T', 'F']</code> στα αγγλικά· Σ Λ στα ελληνικά· V F στα ισπανικά, τα καταλανικά, τα γαλλικά, τα ιταλικά και τα πορτογαλικά· R F στα γερμανικά· √ × στα κινεζικά· ○ × στα ιαπωνικά· صح خطأ στα αραβικά.</td></tr>
+    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code>: κάθε ετικέτα με ένα τετραγωνάκι για σημείωση, στο τέλος της γραμμής. <code>'bracket'</code>: ένα κενό για να γραφτεί η απάντηση.</td></tr>
+    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>Πού βρίσκονται τα τετραγωνάκια ή η παρένθεση: <code>'end'</code>, στο ίδιο ύψος με το τέλος της γραμμής· <code>'start'</code>, πριν από την πρόταση, όπως τυπώνουν τα βραζιλιάνικα βιβλία <code>( ) frase</code>.</td></tr>
+  </tbody>
+</table>
+
+### Αντιστοίχιση
+
+Το `match` ορίζει μια άσκηση με ζεύγη.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code>: δύο στήλες με μια τελεία δίπλα σε κάθε στοιχείο, για ένωση με γραμμή. <code>'letters'</code>: η δεξιά στήλη με γράμματα, ένα κενό δίπλα σε κάθε στοιχείο της αριστερής για το γράμμα.</td></tr>
+    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>Χώρος ανάμεσα στις δύο στήλες.</td></tr>
+    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>Η διάμετρος των τελειών.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>το κύριο χρώμα</td><td>Οι τελείες, και το πλαίσιο της τράπεζας λέξεων.</td></tr>
+  </tbody>
+</table>
+
+### Τράπεζα λέξεων
+
+Το `bank` ορίζει το πλαίσιο λέξεων μιας άσκησης συμπλήρωσης κενών με `bank` ή <code>::bank[…]</code>, και κάθε άσκησης ταξινόμησης. Το πλαίσιο βρίσκεται εκεί όπου είναι γραμμένη μια γραμμή `::bank`, αλλιώς κάτω από την εκφώνηση.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>ένα πλαίσιο στο χρώμα της αντιστοίχισης</td><td>Ένα αναγνωριστικό <code>calloutStyles</code> για το πλαίσιο της τράπεζας.</td></tr>
+    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>Οι λέξεις ανακατεμένες (με σπόρο), σε αλφαβητική σειρά στη γλώσσα του εγγράφου, ή όπως γράφτηκαν.</td></tr>
+    <tr><td><code>separator</code></td><td><code>string</code></td><td>ένα διάστημα em</td><td>Ανάμεσα σε δύο λέξεις. Κάθε λέξη στοιχειοθετείται σε ετικέτα με λεπτό πλαίσιο.</td></tr>
+  </tbody>
+</table>
+
+### Χώρος γραφής
+
+Το `area` ορίζει τον χώρο κάτω από μια ερώτηση ανάπτυξης, κάτω από μια ανακατεμένη πρόταση και στις στήλες μιας άσκησης ταξινόμησης.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>Γραμμές, μια σειρά από στιγμές, τετραγωνισμένο χαρτί, γαλλική χάραξη Seyès, τετράγωνα 田字格, ένα κενό πλαίσιο ή λευκός χώρος. Το <code>area</code> ενός περιέκτη υπερισχύει.</td></tr>
+    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>Πόσες γραμμές ύψος. Το <code>lines</code> ενός περιέκτη υπερισχύει.</td></tr>
+    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>1,35 φορές το διάστιχο του κειμένου (1,2 για τα πλέγματα)</td><td>Η απόσταση ανάμεσα σε δύο γραμμές.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>ένα ανοιχτό γκρι</td><td>Το χρώμα της χάραξης.</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>Το πάχος της χάραξης.</td></tr>
+  </tbody>
+</table>
+
+### Πλέγματα
+
+Το `grid` ορίζει τα κελιά των κρυπτόλεξων, των σταυρόλεξων και των κάθετων πράξεων.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>Η πλευρά ενός κελιού. Τα κελιά των κάθετων πράξεων είναι το 0,8 αυτής.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>του κειμένου</td><td>Η οικογένεια γραμματοσειράς των γραμμάτων και των ψηφίων, και των στοιχείων μιας αντιστοίχισης με τελείες.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>το 0,58 της πλευράς του κελιού</td><td>Το μέγεθος των γραμμάτων και των ψηφίων· ένα em είναι εκείνο του κειμένου.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>του κειμένου</td><td>Το χρώμα των γραμμάτων και των ψηφίων.</td></tr>
+    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>ένα μεσαίο γκρι</td><td>Οι γραμμές των κελιών.</td></tr>
+    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>Το πάχος τους.</td></tr>
+    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>Το γέμισμα των κελιών του σταυρόλεξου που δεν παίρνει καμία λέξη. Αν δεν οριστεί, το πλέγμα τυπώνει μόνο τα κελιά των λέξεών του.</td></tr>
+    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Στοιχειοθέτηση των γραμμάτων των κρυπτόλεξων και των σταυρόλεξων σε κεφαλαία, με τους κανόνες κεφαλαίων της γλώσσας του εγγράφου.</td></tr>
+  </tbody>
+</table>
+
+### Αριθμητική
+
+Το `arithmetic` ορίζει τις κάθετες πράξεις.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>ανά γλώσσα</td><td>Κάθετη διαίρεση. <code>'bracket'</code>: ο διαιρέτης αριστερά από τον διαιρετέο, μια αγκύλη πάνω από αυτόν, το πηλίκο από πάνω (αγγλικά, κινεζικά, ιαπωνικά, αραβικά και κάθε γλώσσα χωρίς δική της διάταξη). <code>'potence'</code>: ο διαιρέτης δεξιά από τον διαιρετέο κάτω από ένα L, το πηλίκο κάτω από τον διαιρέτη (ισπανικά, καταλανικά, γαλλικά, ιταλικά, πορτογαλικά). <code>'inline'</code>: <code>864 : 4 =</code> με το πηλίκο στη γραμμή και τα βήματα από κάτω (γερμανικά).</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>Πράξεις ανά σειρά, λιγότερες όταν η στήλη είναι πολύ στενή.</td></tr>
+    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Ένας πολλαπλασιασμός με αριθμό δύο ή περισσότερων ψηφίων τυπώνει μια σειρά για κάθε μερικό γινόμενο, μία για κάθε μη μηδενικό ψηφίο του πολλαπλασιαστή, η καθεμία μία θέση πιο αριστερά, και έπειτα το αποτέλεσμα κάτω από μια δεύτερη γραμμή. Το <code>false</code> αφήνει μόνο το αποτέλεσμα.</td></tr>
+    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>ανά γλώσσα</td><td>Οι σειρές που μένουν κάτω από μια κάθετη διαίρεση για τις πράξεις. <code>'products'</code>: το γινόμενο κάθε βήματος και ό,τι απομένει, δύο σειρές ανά βήμα. <code>'remainders'</code>: μόνο ό,τι απομένει, με την αφαίρεση να γίνεται με τον νου, μία σειρά ανά βήμα (ισπανικά, καταλανικά και ιταλικά). Ένα βήμα με ψηφίο πηλίκου 0 δεν παίρνει σειρά.</td></tr>
+  </tbody>
+</table>
+
+### Δυσκολία
+
+Το `level` ορίζει τα σημάδια που τυπώνει το `level` ενός περιέκτη μετά από τον αριθμό, σε μικρότερο μέγεθος.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>Ένα επίπεδο που έχει επιτευχθεί: <code>'★'</code>, <code>'■'</code>.</td></tr>
+    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>Ένα επίπεδο που δεν έχει επιτευχθεί· το <code>''</code> δεν τυπώνει τίποτα.</td></tr>
+    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>Το υψηλότερο επίπεδο: το <code>level=2</code> με <code>max: 3</code> τυπώνει ●●○.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>το κύριο χρώμα</td><td>Το χρώμα των σημαδιών.</td></tr>
+  </tbody>
+</table>
+
+### Εικονίδια
+
+Το `icons` αντιστοιχίζει ένα αναγνωριστικό σε ένα εικονίδιο δραστηριότητας (προφορική, γραπτή, εργασία σε ζευγάρια, ακρόαση, αριθμομηχανή), που τυπώνεται μετά από τον αριθμό όταν το ονομάζει ένας περιέκτης: `icon="pair"`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>Ένας χαρακτήρας για τύπωση: <code>'✎'</code>, <code>'🎧'</code>, ένας γλύφος μιας γραμματοσειράς εικονιδίων.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>Η οικογένεια μιας γραμματοσειράς εικονιδίων.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>—</td><td>Το χρώμα του εικονιδίου.</td></tr>
+    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>Ένας πόρος bitmap ή SVG που τυπώνεται ως εικονίδιο, στη θέση ενός γλύφου.</td></tr>
+    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>Τι σημαίνει το εικονίδιο, για τους αναγνώστες οθόνης και το PDF με ετικέτες.</td></tr>
+    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>Το ύψος του εικονιδίου σε em της εκφώνησης: από προεπιλογή το ύψος ενός κεφαλαίου. Δίπλα σε αριθμό μέσα σε σχήμα (<code>number.shape</code>), ένα εικονίδιο έχει το ύψος του σχήματος και κάθεται στην ίδια ζώνη· ένα εικονίδιο με δικό του μέγεθος κεντράρεται σε αυτήν.</td></tr>
+  </tbody>
+</table>
+
+Ένα εικονίδιο τυπώνεται ως σύμβολο μέσα στη γραμμή μετά από τον αριθμό: η εικόνα του `resourceId` όταν αυτό ονομάζει μία, αλλιώς ο `glyph` στη γραμματοσειρά `fontFamily`, στο χρώμα `color` (του κειμένου όταν δεν ορίζεται). Στέκεται στη γραμμή βάσης της εκφώνησης, με ύψος `size` em, και στη θέση του διαβάζεται το `alt` του.
+
+### Απαντήσεις
+
+Το `answers` ορίζει τις απαντήσεις όπου κι αν εμφανίζονται: στην έκδοση του εκπαιδευτικού, στο στοιχείο-υπόδειγμα μιας άσκησης `example`, σε κύκλους και γεμάτα τετραγωνάκια, σε γραμμές ανάμεσα σε ζεύγη, σε γράμματα και ψηφία στα πλέγματα.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code>, ένα κόκκινο ματζέντα</td><td>Το χρώμα των απαντήσεων, όπως τις τυπώνει από πάνω το βιβλίο του εκπαιδευτικού.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>του κειμένου</td><td>Μια γραμματοσειρά για τις απαντήσεις: συνηθίζεται μια γραμματοσειρά χειρόγραφης γραφής.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Στοιχειοθέτηση των απαντήσεων στα κενά σε πλάγια.</td></tr>
+  </tbody>
+</table>
+
+### Χρώματα οθόνης
+
+Το `digital` ορίζει πώς δείχνουν μια ελεγμένη απάντηση το πρόγραμμα προβολής HTML, τα βιβλία EPUB και τα πακέτα SCORM, καθώς και τα όρια μιας προσπάθειας για τις ασκήσεις του στιλ, πάνω από εκείνα του βιβλίου (βλ. [Αξιολόγηση](#αξιολόγηση)).
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>ένα πράσινο (<code>#1e8e3e</code>)</td><td>Μια σωστή απάντηση.</td></tr>
+    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>ένα κόκκινο (<code>#c5221f</code>)</td><td>Μια λάθος απάντηση.</td></tr>
+    <tr><td><code>maxChecks</code>, <code>reset</code>, <code>maxResets</code>, <code>showSolution</code></td><td></td><td>του βιβλίου</td><td>Τα όρια μιας προσπάθειας για τις ασκήσεις του στιλ: ένα στιλ για διαγώνισμα δίπλα στην εξάσκηση του βιβλίου. Βλ. <a href="#αξιολόγηση">Αξιολόγηση</a>.</td></tr>
+  </tbody>
+</table>
+
+## Ρυθμίσεις βιβλίου
+
+Η ιδιότητα `exercises` περιέχει τις ρυθμίσεις ολόκληρου του βιβλίου: την έκδοση, πού τυπώνονται οι λύσεις, τον σπόρο κάθε ανακατέματος και τις εκδόσεις οθόνης. Ένα βιβλίο που δεν ορίζει ούτε `exercises` ούτε `exerciseStyles` σελιδοποιείται και παίρνει hash όπως πριν.
+
+```ts
+const config: PostextConfig = {
+  exercises: {
+    edition: 'student',
+    solutions: { placement: 'chapterEnd', layout: 'key' },
+    seed: 3,
+    digital: { check: 'instant' },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td>Το <code>'teacher'</code> τυπώνει κάθε απάντηση στη θέση της στο χρώμα του <code>answers</code>: ένα βιβλίο του εκπαιδευτικού από το κείμενο του μαθητή.</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>Πού και πώς τυπώνονται οι λύσεις. Βλ. <a href="#λύσεις">Λύσεις</a>.</td></tr>
+    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>Από πού προκύπτει κάθε ανακάτεμα: επιλογές, δεξιές στήλες, στοιχεία προς ταξινόμηση, ανακατεμένες λέξεις, τράπεζες, γεμίσματα κρυπτόλεξων. Αλλάξτε τον για μια άλλη εκδοχή ενός διαγωνίσματος· η εκτύπωση, η οθόνη και το κλειδί λύσεων συμφωνούν μεταξύ τους.</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Το πρόγραμμα προβολής HTML και τα βιβλία EPUB. Βλ. <a href="#εκδόσεις-οθόνης">Εκδόσεις οθόνης</a>.</td></tr>
+  </tbody>
+</table>
+
+### Λύσεις
+
+Το `exercises.solutions`, και το `solutions` ενός στιλ πάνω από αυτό για τις ασκήσεις εκείνου του στιλ.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code>: καμία λύση στην εκτύπωση. <code>'after'</code>: μετά από κάθε άσκηση, με μικρότερα στοιχεία. <code>'inverted'</code>: μετά από κάθε άσκηση, ανάποδα. <code>'chapterEnd'</code>: στο τέλος του κεφαλαίου, κάτω από το <code>heading</code>. <code>'directive'</code>: εκεί όπου βρίσκεται μια γραμμή <code>:::solutions</code>.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>ένα πλαίσιο χωρίς περίγραμμα με μικρότερα στοιχεία</td><td>Ένα αναγνωριστικό <code>calloutStyles</code> για το πλαίσιο μιας λύσης, και για τον κατάλογο των λύσεων ενός κεφαλαίου.</td></tr>
+    <tr><td><code>heading</code></td><td><code>string</code></td><td>η λέξη της γλώσσας του εγγράφου</td><td>Η επικεφαλίδα των λύσεων στο τέλος ενός κεφαλαίου: Λύσεις, Solutions, Soluciones, Solucions, Corrigés, Lösungen, Soluzioni, Gabarito, 参考答案, 解答, الحلول. Μια γραμμή <code>:::solutions&#123;title="…"&#125;</code> ορίζει τη δική της.</td></tr>
+    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code>: μόνο οι απαντήσεις (1 b · 2 water). <code>'full'</code>: το κλειδί, και έπειτα το <code>:::solution</code> της άσκησης.</td></tr>
+  </tbody>
+</table>
+
+### Εκδόσεις οθόνης
+
+Το `exercises.digital` ορίζει πώς συμπεριφέρονται οι ασκήσεις στο πρόγραμμα προβολής HTML, στα βιβλία EPUB και στα πακέτα SCORM.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Ασκήσεις στις οποίες μπορεί να απαντήσει ο αναγνώστης. Το <code>false</code> τις δείχνει όπως τυπώνονται.</td></tr>
+    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Διατήρηση των απαντήσεων του αναγνώστη στον browser, ανά βιβλίο.</td></tr>
+    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code>: οι απαντήσεις ελέγχονται όταν το ζητήσει ο αναγνώστης. <code>'instant'</code>: κάθε απάντηση ελέγχεται τη στιγμή που δίνεται.</td></tr>
+    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>Πόσα πατήματα του Έλεγχος επιτρέπει μια προσπάθεια. <code>0</code>: χωρίς όριο. Βλ. <a href="#αξιολόγηση">Αξιολόγηση</a>.</td></tr>
+    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Προσφορά του Από την αρχή, που καθαρίζει τις απαντήσεις και ξεκινά νέα προσπάθεια.</td></tr>
+    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>Πόσες χρήσεις του Από την αρχή επιτρέπονται. <code>0</code>: χωρίς όριο.</td></tr>
+    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>Πότε η γραμμή εργαλείων προσφέρει τη λύση.</td></tr>
+    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>Το ποσοστό σωστών βαθμολογούμενων απαντήσεων που δίνει επιτυχία· ένα πακέτο SCORM αναφέρει επιτυχία ή αποτυχία με βάση αυτό. <code>0</code>: κανένα.</td></tr>
+  </tbody>
+</table>
+
+Η οθόνη μπορεί να έχει δικές της ρυθμίσεις ασκήσεων: το `htmlViewer.overrides` δέχεται κι αυτό `exercises` και `exerciseStyles`, που συγχωνεύονται πάνω σε εκείνες του βιβλίου πριν σελιδοποιήσει το πρόγραμμα προβολής HTML· έτσι η εκτύπωση κρατά τις λύσεις της στο τέλος του κεφαλαίου ενώ η οθόνη τις κρύβει, ή η οθόνη παραλείπει τους χώρους γραφής που δεν χρειάζεται ένας αναγνώστης.
+
+```ts
+const config: PostextConfig = {
+  htmlViewer: {
+    overrides: {
+      exercises: { solutions: { placement: 'none' } },
+      exerciseStyles: [{ id: 'exercise', area: { kind: 'none' }, blank: { minWidth: { value: 6, unit: 'em' } } }],
+    },
+  },
+};
+```
+
+### Αξιολόγηση
+
+Από προεπιλογή, μια άσκηση είναι εξάσκηση: ο αναγνώστης ελέγχει όσες φορές θέλει, ξεκινά από την αρχή και κοιτάζει τη λύση. Τέσσερις ρυθμίσεις την κάνουν διαγώνισμα, για το βιβλίο στο `exercises.digital` και για ένα στιλ στο `digital` του, που υπερισχύει για τις ασκήσεις εκείνου του στιλ:
+
+```ts
+const config: PostextConfig = {
+  exercises: { digital: { passingScore: 60 } },
+  exerciseStyles: [
+    { id: 'exercise' },
+    { id: 'test', extends: 'exercise', digital: { maxChecks: 1, maxResets: 1, showSolution: 'noChecksLeft' } },
+  ],
+};
+```
+
+- Το **`maxChecks`** μετρά τα πατήματα του Έλεγχος σε μια προσπάθεια. Το κουμπί δείχνει πόσα απομένουν («Έλεγχος (απομένουν 2)»)· όταν εξαντληθούν, γράφει «Δεν απομένουν έλεγχοι», οι απαντήσεις κλειδώνουν και η βαθμολογία μένει στη γραμμή εργαλείων.
+- Τα **`reset`** και **`maxResets`**: το Από την αρχή καθαρίζει τις απαντήσεις και ξεκινά νέα προσπάθεια, με τους ελέγχους της ξανά διαθέσιμους. Το `maxResets: 1` επιτρέπει ένα νέο ξεκίνημα, δύο προσπάθειες συνολικά, και το κουμπί δείχνει πόσα απομένουν· το `reset: false` αφαιρεί το κουμπί.
+- Το **`showSolution`**: `'always'`· `'afterCheck'`, αφού ελεγχθεί η προσπάθεια· `'noChecksLeft'`, αφού εξαντληθούν οι έλεγχοί της ή ελεγχθούν όλες οι απαντήσεις της ως σωστές· `'never'`. Όσο οι έλεγχοι είναι περιορισμένοι, η εμφάνιση της λύσης τερματίζει την προσπάθεια.
+- Το **`passingScore`** είναι αυτό με βάση το οποίο ένα πακέτο SCORM αναφέρει επιτυχία ή αποτυχία (βλ. [Πακέτα SCORM](/el/docs/configuration-html-folio-epub#πακέτα-scorm-postext-scorm)).
+
+Οι λέξεις στα κουμπιά ακολουθούν τη γλώσσα του εγγράφου. Με το `check: 'instant'` δεν υπάρχει κουμπί Έλεγχος, οπότε το `maxChecks` δεν ισχύει· οι άλλες ρυθμίσεις ισχύουν. Οι έλεγχοι και τα νέα ξεκινήματα που έχουν χρησιμοποιηθεί κρατιούνται μαζί με τις απαντήσεις: σε ένα LMS, ένα πακέτο SCORM τα κρατά στο LMS, οπότε ισχύουν σε κάθε συσκευή· σε μια σελίδα HTML ή σε ένα βιβλίο EPUB βρίσκονται στον browser του αναγνώστη, και ένας αναγνώστης που καθαρίζει την αποθήκευσή του ξεκινά από την αρχή.

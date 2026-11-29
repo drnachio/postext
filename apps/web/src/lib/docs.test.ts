@@ -82,7 +82,7 @@ describe("docs table of contents", () => {
       "webmcp",
     ]);
     for (const doc of docs) {
-      expect(Object.keys(doc.locales).sort(), doc.slug).toEqual(["ar", "ca", "de", "en", "es", "fr", "it", "ja", "pt", "zh"]);
+      expect(Object.keys(doc.locales).sort(), doc.slug).toEqual(["ar", "ca", "de", "el", "en", "es", "fr", "it", "ja", "pt", "zh"]);
       expect(doc.locales.en!.order, doc.slug).toBe(doc.locales.es!.order);
       expect(doc.locales.en!.order, doc.slug).toBe(doc.locales.zh!.order);
       expect(doc.locales.zh!.lang, doc.slug).toBe("zh");

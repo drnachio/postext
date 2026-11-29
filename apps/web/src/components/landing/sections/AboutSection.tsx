@@ -169,6 +169,23 @@ tipografia a stampa, come mostra
 Cambia una parola: la pagina
 si ricompone.
 :::`,
+  el: `:::part{number="I" title="Θεμέλια"
+  palette="band=#2b4acb"}
+:::
+
+# Γιατί Postext {lead="Η τυπογραφία
+πέρασε πέντε αιώνες…"}
+
+Το Postext είναι μια **μηχανή
+σελιδοποίησης ανοιχτού κώδικα**
+που φέρνει στον ιστό την τέχνη
+της τυπογραφίας, όπως δείχνει
+η :ref{id="fig-flow"}.
+
+:::callout{type="try"}
+Αλλάξτε μια λέξη: η σελίδα
+στοιχειοθετείται ξανά.
+:::`,
 };
 
 export async function AboutSection() {

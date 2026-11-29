@@ -1,0 +1,42 @@
+---
+title: "Un capítol d’un llibre de matemàtiques grec"
+summary: "Tres pàgines sobre el teorema de Pitàgores per a alumnes grecs: seccions 3.1 a 3.3 en versals sense tonos, rètols Εικόνα i Πίνακας i fórmules de MathJax."
+plain: "Tres pàgines d’un llibre escolar grec de matemàtiques sobre el triangle rectangle. Els títols de secció van en majúscules, el dibuix i la taula porten rètols en grec i les fórmules fan servir lletres gregues."
+description: "Un capítol de llibre de text grec compost amb Postext: rètols del locale 'el', seccions 3.1 en versals, un requadre de teorema, exemples, taula i figura."
+question: "Com componc un llibre de matemàtiques en grec, amb rètols de figura en grec, seccions numerades i fórmules?"
+aliases: ["grec", "llibre de text", "matemàtiques", "teorema de Pitàgores", "ternes pitagòriques", "Εικόνα", "Πίνακας", "rètol de figura", "teorema", "exemple resolt", "exercicis", "MathJax", "majúscules gregues", "Greek", "textbook", "maths"]
+---
+
+## Què compondràs
+
+L’inici del capítol 3 d’un llibre imaginari de matemàtiques de segon de secundària, sobre el teorema de Pitàgores. Una banda verd blavós porta ΚΕΦΑΛΑΙΟ 3 i el títol; segueixen les seccions 3.1 a 3.3 en versals espaiades. El teorema va sobre un fons verd blavós, dos exemples resolts pengen d’una franja ocre i un requadre amb filet explica d’on ve el teorema. La Figura 3.1 dibuixa els quadrats sobre els costats d’un triangle 3-4-5; la Taula 3.1 comprova cinc ternes pitagòriques. El text és Source Serif 4 de 10,5 sobre 15 pt, els títols i rètols Fira Sans, les fórmules MathJax. La pàgina és grega a totes les edicions i s’ha escrit per a aquesta recepta; només el colofó canvia de llengua.
+
+## Elaboració
+
+### 1 · Un locale per al text, els rètols i les versals
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. `locale: 'el'` parteix el text amb els patrons monotònics, anomena els tipus de recurs Εικόνα i Πίνακας i fa que `textTransform: 'uppercase'` tregui el tonos ([idioma del document](/ca/docs/configuration-language)). Les matemàtiques són TeX entre `$`, compost per MathJax després d’`await initMathEngine()` ([matemàtiques](/ca/docs/configuration-lists-math)); `\alpha`, `\beta` i `\gamma` donen les lletres gregues de les fórmules. `math.fontSizeScale` les fa créixer perquè l’altura de la x s’iguali amb la de Source Serif.
+
+### 2 · Capítol 3, seccions 3.1 en versals
+
+<Excerpt region="headings" />
+
+`# Το Πυθαγόρειο θεώρημα {startAt=3 kicker="Κεφάλαιο"}` dona al capítol el número 3, i les seves seccions compten 3.1, 3.2 i la figura i la taula 3.1. Els H2 s’escriuen en minúscula, «Τι λέει το θεώρημα», i s’imprimeixen ΤΙ ΛΕΕΙ ΤΟ ΘΕΩΡΗΜΑ. `## Ασκήσεις {style="exercises"}` pren un estil d’encapçalament amb `numbered: false`, i els exercicis porten el mateix títol sense número.
+
+### 3 · Εικόνα i Πίνακας des del locale
+
+<Excerpt region="labels" />
+
+`defaultResourceTypes('el')` lliura els tipus grecs incorporats, numerats per capítol ([recursos](/ca/docs/configuration-resources)). Només el peu de la taula canvia de lloc, a sobre. Al text, `Η :ref{id="tetragona" style="full"}` imprimeix «Η Εικόνα 3.1» i `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: escriu l’article al Markdown, perquè εικόνα és femení i πίνακας masculí.
+
+### 4 · Una figura retolada per MathJax
+
+<Excerpt region="figure" />
+
+Un SVG dibuixat com a imatge no pot fer servir les fonts de la pàgina, així que els rètols són traçats de MathJax que dona `renderMath`: `\mathrm{A}`, `\mathrm{B}` i `\Gamma` són les majúscules Α, Β, Γ, perquè alfa i beta comparteixen forma amb A i B. La figura duu `placement: { position: 'top' }` i mitja caixa, i encapçala la pàgina 2 mentre el text de la pàgina 1 continua sota el teorema.
+
+## Errors freqüents
+
+- Mantén la unitat a la línia del número amb un espai no separable (U+00A0) al Markdown: un «10 cm» partit entre dues línies es llegeix malament en un llibre de text.
+- Una fórmula és un mot que no es parteix. Una frase que acaba en `$30^2 + 40^2 = 900 + 1600 = 2500 = 50^2$` estira les línies anteriors; aquí la suma va destacada, entre `$$`.
+- Escriu els noms de triangles, ΑΒΓ, amb majúscules gregues al text, no entre `$`: MathJax els posaria en la seva cursiva.

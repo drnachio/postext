@@ -1,0 +1,37 @@
+---
+title: "Omero in greco politonico, a fronte della traduzione"
+summary: "L’inizio dell’Odissea sulle pagine pari e la versione in greco moderno di Eftaliotis sulle dispari, sillabati con gli schemi grc e numerati ogni cinque versi."
+plain: "I primi versi dell’Odissea di Omero in greco antico, con tutti gli accenti e gli spiriti, sulle pagine di sinistra, e una traduzione in versi in greco moderno a destra, ogni verso all’altezza di quello che traduce."
+description: "Un classico con testo a fronte in Postext: locale 'grc', GFS Didot con le lettere politoniche, numeri di verso nel margine esterno e due doppie pagine."
+question: "Come compongo il greco antico politonico, con sillabazione e numeri di verso, a fronte di una traduzione?"
+aliases: ["greco antico", "politonico", "grc", "spiriti", "iota sottoscritto", "Omero", "Odissea", "Eftaliotis", "Esichio", "edizione bilingue", "testo a fronte", "numeri di verso", "esametro", "Ancient Greek", "polytonic", "facing translation"]
+---
+
+## Che cosa comporrai
+
+Un piccolo classico di 14 × 21,5 cm in GFS Didot, il carattere politonico della Greek Font Society. Si apre con una pagina della *Vita di Omero* bizantina che la Suda tramanda sotto il nome di Esichio di Mileto, con l’epitaffio di Omero a Io. Seguono due doppie pagine: i versi da 1 a 27 del primo libro dell’*Odissea* sulle pari e la versione in quindecasillabi di Argyris Eftaliotis sulle dispari, verso per verso, numerati ogni cinque nel margine esterno. I tre testi sono di pubblico dominio e vengono dalla Wikisource greca. Testatine e aperture mettono i titoli in maiuscolo, che perde ogni spirito e accento.
+
+## Preparazione
+
+### 1 · Etichetta il testo come grc e carica le sue lettere accentate
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'grc'` prende gli schemi politonici ([sillabazione](/it/docs/configuration-language)), che leggono uno spirito, un circonflesso, uno iota sottoscritto o una dieresi come parte della lettera su cui stanno. La pagina 1 divide Βατρα-χομυομαχία, ἐπι-δειξάμενος e τυράν-νου. Fontsource divide ogni famiglia per sistema di scrittura, e `loadFonts` aggiunge solo i file latin e greek. Le lettere politoniche precomposte, U+1F00–1FFF, stanno in un terzo file, greek-ext, che `loadGreekExtended` aggiunge a ogni famiglia prima della composizione. Chiamala dopo `loadFonts`, o il motore dà la famiglia per caricata e salta il file greek.
+
+### 2 · Numera ogni cinque versi nel margine esterno
+
+<Excerpt region="lines" />
+
+`count: 'verse'` numera solo i versi, e `restart: 'poem'` conta ogni blocco `:::verse` dal suo inizio. Ogni pagina di versi è un blocco. Il greco e la traduzione della seconda doppia pagina si aprono entrambi con `{lineStart=11}`, così i numeri delle pagine affrontate coincidono. `position: 'outer'` li porta nel margine sinistro di una pari e in quello destro di una dispari ([numeri di riga](/it/docs/configuration-text)). L’epitaffio ha `{numbered=false}` e non prende numero.
+
+### 3 · Aperture e testatine in maiuscolo
+
+<Excerpt region="heads" />
+
+`textTransform: 'uppercase'` trasforma Ὀδύσσεια in ΟΔΥΣΣΕΙΑ e Ῥαψῳδία in ΡΑΨΩΔΙΑ: le maiuscole greche non portano spirito, accento né iota sottoscritto, e il motore li toglie componendo. Lo stile `original` apre il greco su una pari e `translation` la versione sulla dispari di fronte. `:::pagebreak{parity="even"}` e `{parity="odd"}` fanno lo stesso nella seconda doppia pagina. Il testo del titolo e quello del PDF restano come sono scritti, con tutti i segni.
+
+## Errori frequenti
+
+- Senza il file greek-ext, ogni vocale accentata ricade su un font di sistema che raramente si accorda. La cattura confronta ogni glifo con i file caricati (C36) e respinge una pagina così.
+- GFS Didot ha un solo peso e nessun corsivo: un’enfasi verrebbe inclinata dal renderer. Per questo la nota sul testo è in tondo.
+- Il fornitore di font PDF del kit carica solo latin e greek, perciò questa ricetta mostra il canvas e non offre il PDF.
+- Nessun verso della traduzione deve superare la giustezza. Un verso che va a capo spinge in giù di una riga il resto della pagina, e le due pagine smettono di corrispondersi verso per verso; 103 mm a 10,2 pt contengono il verso più lungo di Eftaliotis, 59 lettere.

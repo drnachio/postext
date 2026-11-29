@@ -25,6 +25,7 @@ const ROSETTE = byLang(
   { aria: 'rosace vectorielle de pétales, d’anneaux et de microtexte', micro: 'Postext · vectoriel · zoom · ' },
   { aria: 'Vektorrosette aus Blütenblättern, Ringen und Mikroschrift', micro: 'Postext · Vektor · Zoom · ' },
   { aria: 'rosetta vettoriale di petali, anelli e microtesto', micro: 'Postext · vettoriale · zoom · ' },
+  { aria: 'διανυσματικός ρόδακας από πέταλα, δακτυλίους και μικροκείμενο', micro: 'Postext · διανυσματικό · μεγέθυνση · ' },
 );
 
 export function vectorRosetteSvg(lang: GuideLang): string {
@@ -61,6 +62,7 @@ const CHART = byLang(
   { aria: 'graphique vectoriel en aires et en ligne avec axes et étiquettes', months: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août'], pages: 'pages par seconde', chapters: 'chapitres' },
   { aria: 'Vektordiagramm mit Fläche und Linie, mit Achsen und Beschriftungen', months: ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.'], pages: 'Seiten pro Sekunde', chapters: 'Kapitel' },
   { aria: 'grafico vettoriale ad area e a linea con assi ed etichette', months: ['gen.', 'feb.', 'mar.', 'apr.', 'mag.', 'giu.', 'lug.', 'ago.'], pages: 'pagine al secondo', chapters: 'capitoli' },
+  { aria: 'διανυσματικό διάγραμμα επιφάνειας και γραμμής με άξονες και ετικέτες', months: ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν', 'Ιουλ', 'Αυγ'], pages: 'σελίδες ανά δευτερόλεπτο', chapters: 'κεφάλαια' },
 );
 
 export function vectorChartSvg(lang: GuideLang): string {
@@ -103,6 +105,7 @@ const CLIP = byLang(
   { aria: 'composition vectorielle avec détourages, éléments réutilisés et transparences', clip: 'détourage', opacity: 'opacité' },
   { aria: 'Vektorkomposition mit Beschneidungspfaden, wiederverwendeten Elementen und Transparenz', clip: 'Beschneidungspfad', opacity: 'Deckkraft' },
   { aria: 'composizione vettoriale con tracciati di ritaglio, elementi riutilizzati e trasparenze', clip: 'ritaglio', opacity: 'opacità' },
+  { aria: 'διανυσματική σύνθεση με διαδρομές αποκοπής, επαναχρησιμοποιούμενα στοιχεία και διαφάνεια', clip: 'αποκοπή', opacity: 'αδιαφάνεια' },
 );
 
 export function vectorClipSvg(lang: GuideLang): string {

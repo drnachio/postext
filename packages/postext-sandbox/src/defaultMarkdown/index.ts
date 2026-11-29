@@ -8,3 +8,4 @@ export { DEFAULT_MARKDOWN_PT_BR } from './pt-BR.js';
 export { DEFAULT_MARKDOWN_FR } from './fr.js';
 export { DEFAULT_MARKDOWN_DE } from './de.js';
 export { DEFAULT_MARKDOWN_IT } from './it.js';
+export { DEFAULT_MARKDOWN_EL } from './el.js';

@@ -565,7 +565,7 @@ headings: {
   </tbody>
 </table>
 
-英語、スペイン語、フランス語、イタリア語、ドイツ語、カタルーニャ語、ポルトガル語、中国語、日本語、アラビア語は語で綴ります。ほかの言語は、組み込みの表の続き文字列と同じく英語の語を使います。中国語は`locale`の字体に従い、`simp-chinese-informal`または`trad-chinese-informal`の通常の漢数字（一万 / 一萬）で書き、序数の前に第を付けます。漢字には大文字・小文字がないので、接尾辞の3つの書き方は同じ結果になります。英語はアメリカ式です（*one hundred five*、*and*なし）。スペイン語は、*capítulo*や*libro*に番号を付けるときと同じく既定では男性形を使い（*capítulo primero*、*tercero*、*veintiuno*）、13から29の序数はRAEが推奨するとおり1語で書きます（*decimotercero*、*vigesimoprimero*）。基数は999 999まで、スペイン語・カタルーニャ語・ポルトガル語の序数は999まで語で綴り、それより大きい数は数字で出力します。
+英語、スペイン語、フランス語、イタリア語、ドイツ語、カタルーニャ語、ポルトガル語、ギリシャ語、中国語、日本語、アラビア語は語で綴ります。ほかの言語は、組み込みの表の続き文字列と同じく英語の語を使います。中国語は`locale`の字体に従い、`simp-chinese-informal`または`trad-chinese-informal`の通常の漢数字（一万 / 一萬）で書き、序数の前に第を付けます。漢字には大文字・小文字がないので、接尾辞の3つの書き方は同じ結果になります。英語はアメリカ式です（*one hundred five*、*and*なし）。スペイン語は、*capítulo*や*libro*に番号を付けるときと同じく既定では男性形を使い（*capítulo primero*、*tercero*、*veintiuno*）、13から29の序数はRAEが推奨するとおり1語で書きます（*decimotercero*、*vigesimoprimero*）。ギリシャ語は単調表記で、*κεφάλαιο*に番号を付けるときと同じく既定では中性を使います（*Κεφάλαιο πρώτο*、*είκοσι ένα*）。`-feminine`と`-masculine`は*ενότητα*や*τόμος*に一致させ（*πρώτη*、*πρώτος*）、大文字ではアクセントを落とし（*ΕΙΚΟΣΤΟ ΠΡΩΤΟ*）、古代ギリシャ語（`grc`）も同じ語を使います。基数は999 999まで、スペイン語・カタルーニャ語・ポルトガル語・ギリシャ語の序数は999まで語で綴り、それより大きい数は数字で出力します。
 
 フランス語は伝統的な綴りで書き（*vingt et un*、*soixante et onze*、*quatre-vingts*、*deux cent un*）、1の序数は*premier*です（*Chapitre premier*。ただし*vingt et unième*）。イタリア語は数を1語で書き（*ventuno*、*ventitré*、*duemilaventiquattro*。*primo*、*ventunesimo*）、ドイツ語も同様です（*einundzwanzig*、*hunderteins*。*erste*、*einundzwanzigste*）。スイスのドイツ語（`de-CH`）では*ß*を*ss*と書きます。カタルーニャ語はIECに従い（*vint-i-u*、*dos-cents*。*primer*、*cinquè*、*vint-i-unè*）、ポルトガル語は`locale`がほかの地域を示さない限りブラジル式で（*dezesseis*。`pt-PT`では*dezasseis*）、序数はラテン系の形です（*vigésimo primeiro*）。カタルーニャ語とポルトガル語の序数は、スペイン語と同じく999まで綴ります。
 

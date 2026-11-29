@@ -117,7 +117,7 @@ The source is kept in files a reader (or an agent) can take in at once (#1276):
 
 ### Documentation Convention
 
-The documentation lives in the top-level `docs/` folder as one MDX file per topic and locale, `<topic>-<locale>.mdx`, in ten locales: `en`, `es`, `ca`, `fr`, `de`, `it`, `pt` (Brazilian Portuguese), `zh` (Simplified Chinese), `ja` and `ar` (e.g. `configuration-en.mdx`, `configuration-es.mdx`…). English is the reference, and every locale says the same thing: never change one without the others. Each file starts with an exported metadata object:
+The documentation lives in the top-level `docs/` folder as one MDX file per topic and locale, `<topic>-<locale>.mdx`, in eleven locales: `en`, `es`, `ca`, `fr`, `de`, `it`, `pt` (Brazilian Portuguese), `zh` (Simplified Chinese), `ja`, `ar` and `el` (Greek) (e.g. `configuration-en.mdx`, `configuration-es.mdx`…). English is the reference, and every locale says the same thing: never change one without the others. Each file starts with an exported metadata object:
 
 ```ts
 export const metadata = {
@@ -140,7 +140,7 @@ Every new user-facing string in the sandbox UI must be wired in **thirteen place
 1. `packages/postext-sandbox/src/types/labels.ts` — the labels type.
 2. `packages/postext-sandbox/src/types/defaultLabels.ts` — the English fallback values.
 3. The web app's labels bridge (`apps/web/src/components/sandbox/SandboxPage/labels.ts`) — maps translated messages into the sandbox labels object.
-4. `apps/web/messages/<locale>.json` for each of the ten locales (`en`, `es`, `ca`, `fr`, `de`, `it`, `pt`, `zh`, `ja`, `ar`) — the translations.
+4. `apps/web/messages/<locale>.json` for each of the eleven locales (`en`, `es`, `ca`, `fr`, `de`, `it`, `pt`, `zh`, `ja`, `ar`, `el`) — the translations.
 
 Dynamic strings use `__token__` placeholders (e.g. `"Page __current__ of __total__"`) rather than ICU message syntax.
 
@@ -177,7 +177,7 @@ The project especially welcomes contributors with experience in:
 - **PDF generation** (low-level PDF construction, font embedding)
 - **Editorial design** (magazine/newspaper layout, book typesetting — you do not need to write code to contribute design knowledge)
 - **Text rendering** (canvas, SVG, font metrics)
-- **Documentation and translations** (the docs are in ten languages; more are welcome)
+- **Documentation and translations** (the docs are in eleven languages; more are welcome)
 - **Testing** (cross-browser, cross-platform, and edge case testing)
 
 ## License
