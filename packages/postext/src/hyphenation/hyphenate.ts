@@ -46,19 +46,15 @@ const PATTERNS: Record<HyphenationLocale, HyphenationLanguage> = {
   // package ships three.
   'ca': { ...ca, leftmin: 2, rightmin: 2, exceptions: CATALAN_EXCEPTIONS },
   'nl': nl,
-  // Modern Greek in the monotonic system (one accent, the tonos, and the
-  // dialytika), and polytonic Greek (Ancient Greek, Katharevousa, older
-  // editions). The TeX patterns of Dimitrios Filippou keep the vowels of a
-  // digraph or diphthong together (`ευ-χα-ρι-στώ`, `δια-δι-κα-σία`) and the
-  // consonants that can start a Greek word in the next syllable
-  // (`πε-τρέ-λαιο`), with two letters at least on either side.
+  // Monotonic and polytonic Greek, the TeX patterns of Dimitrios Filippou:
+  // diphthongs kept whole (`ευ-χα-ρι-στώ`), word-initial clusters carried
+  // over (`πε-τρέ-λαιο`), two letters at least on either side.
   'el': el,
   'grc': grc,
 };
 
-/** A letter of the Greek Extended block (U+1F00–U+1FFF): breathings,
- *  grave and circumflex accents, iota subscript. A word that carries one is
- *  polytonic, which the monotonic patterns do not read. */
+/** A Greek Extended letter (U+1F00–U+1FFF): a word with one is polytonic,
+ *  which the monotonic patterns do not read. */
 const POLYTONIC_RE = /[\u1F00-\u1FFF]/;
 
 /** The patterns of `locale` under the limits in force. */

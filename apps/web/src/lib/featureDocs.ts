@@ -25,11 +25,11 @@ const FEATURE_DOCS: Record<FeatureKey, DocAnchor> = {
   },
   tables: {
     slug: "configuration-resources",
-    heading: { en: "Table style", es: "Estilo de tablas", ca: "Estil de taules", zh: "表格样式", ar: "نمط الجداول", ja: "表スタイル", pt: "Estilo de tabela", fr: "Style de tableau", de: "Tabellenstil", it: "Stile delle tabelle", el: "Στιλ πινάκων" },
+    heading: { en: "Table style", es: "Estilo de tablas", ca: "Estil de taules", zh: "表格样式", ar: "نمط الجداول", ja: "表スタイル", pt: "Estilo de tabela", fr: "Style de tableau", de: "Tabellenstil", it: "Stile delle tabelle", el: "Στιλ πίνακα" },
   },
   singleInk: {
     slug: "configuration-resources",
-    heading: { en: "Diagram style", es: "Estilo de diagramas", ca: "Estil dels diagrames", zh: "图示样式", ar: "نمط المخططات", ja: "ダイアグラムスタイル", pt: "Estilo de diagramas", fr: "Style des diagrammes", de: "Diagrammstil", it: "Stile dei diagrammi", el: "Στιλ διαγραμμάτων" },
+    heading: { en: "Diagram style", es: "Estilo de diagramas", ca: "Estil dels diagrames", zh: "图示样式", ar: "نمط المخططات", ja: "ダイアグラムスタイル", pt: "Estilo de diagramas", fr: "Style des diagrammes", de: "Diagrammstil", it: "Stile dei diagrammi", el: "Στιλ διαγράμματος" },
   },
   math: {
     slug: "document-format-inline",
@@ -37,7 +37,7 @@ const FEATURE_DOCS: Record<FeatureKey, DocAnchor> = {
   },
   output: {
     slug: "architecture",
-    heading: { en: "Backend Interface", es: "Interfaz del backend", ca: "Interfície del backend", zh: "后端接口", ar: "واجهة المُخرِجات", ja: "バックエンドインターフェース", pt: "Interface dos renderizadores", fr: "Interface des moteurs de rendu", de: "Backend-Schnittstelle", it: "Interfaccia dei backend", el: "Διεπαφή backend" },
+    heading: { en: "Backend Interface", es: "Interfaz del backend", ca: "Interfície del backend", zh: "后端接口", ar: "واجهة المُخرِجات", ja: "バックエンドインターフェース", pt: "Interface dos renderizadores", fr: "Interface des moteurs de rendu", de: "Backend-Schnittstelle", it: "Interfaccia dei backend", el: "Διεπαφή των backend" },
   },
 };
 
