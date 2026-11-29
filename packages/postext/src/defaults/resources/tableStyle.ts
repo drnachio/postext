@@ -66,6 +66,7 @@ const CONTINUATION_STRINGS: Record<string, { continuedSuffix: string; continuesM
   fr: { continuedSuffix: '(suite)', continuesMarker: 'À suivre' },
   de: { continuedSuffix: '(Forts.)', continuesMarker: 'Wird fortgesetzt' },
   it: { continuedSuffix: '(segue)', continuesMarker: 'Continua' },
+  el: { continuedSuffix: '(συνέχεια)', continuesMarker: 'Συνεχίζεται' },
   pt: { continuedSuffix: '(cont.)', continuesMarker: 'Continua' },
   ca: { continuedSuffix: '(cont.)', continuesMarker: 'Continua' },
   nl: { continuedSuffix: '(vervolg)', continuesMarker: 'Wordt vervolgd' },

@@ -7,6 +7,8 @@ import it from 'hyphenation.it';
 import pt from 'hyphenation.pt';
 import ca from 'hyphenation.ca';
 import nl from 'hyphenation.nl';
+import el from 'hyphenation.el-monoton';
+import grc from 'hyphenation.el-polyton';
 import type { HyphenationLocale, LocaleTag, HyphenationLimits } from '../types.js';
 import { hyphenationLocaleFor } from './locale.js';
 import { joiningScriptIn } from '../measure/rtl/joining.js';
@@ -44,7 +46,20 @@ const PATTERNS: Record<HyphenationLocale, HyphenationLanguage> = {
   // package ships three.
   'ca': { ...ca, leftmin: 2, rightmin: 2, exceptions: CATALAN_EXCEPTIONS },
   'nl': nl,
+  // Modern Greek in the monotonic system (one accent, the tonos, and the
+  // dialytika), and polytonic Greek (Ancient Greek, Katharevousa, older
+  // editions). The TeX patterns of Dimitrios Filippou keep the vowels of a
+  // digraph or diphthong together (`ευ-χα-ρι-στώ`, `δια-δι-κα-σία`) and the
+  // consonants that can start a Greek word in the next syllable
+  // (`πε-τρέ-λαιο`), with two letters at least on either side.
+  'el': el,
+  'grc': grc,
 };
+
+/** A letter of the Greek Extended block (U+1F00–U+1FFF): breathings,
+ *  grave and circumflex accents, iota subscript. A word that carries one is
+ *  polytonic, which the monotonic patterns do not read. */
+const POLYTONIC_RE = /[\u1F00-\u1FFF]/;
 
 /** The patterns of `locale` under the limits in force. */
 function getHyphenator(locale: HyphenationLocale): Hypher {
@@ -122,6 +137,9 @@ export function hyphenateText(text: string, locale?: LocaleTag): string {
 export function hyphenateByDictionary(text: string, locale?: LocaleTag): string {
   const loc = typeof locale === 'string' && locale.trim() !== '' ? hyphenationLocaleFor(locale) : dictionaryInForce();
   if (loc === null) return text;
+  // A polytonic word in a monotonic document (a quotation from Homer in a
+  // modern Greek book) takes the polytonic patterns.
+  if (loc === 'el' && POLYTONIC_RE.test(text)) return eachToken(text, (word) => hyphenateByDictionary(word, POLYTONIC_RE.test(word) ? 'grc' : 'el'));
   const hyphenator = getHyphenator(loc);
   const { limits } = activeLimits();
   const memo = memoFor(loc);

@@ -14,6 +14,7 @@ import { languageOf } from '../../hyphenation/locale.js';
 import { buildFontString } from '../../measure/index.js';
 import { measureTextWidth } from '../../measure/canvas.js';
 import type { LetteringStyle, LetteringText } from './types.js';
+import { greekCapital } from '../../pipeline/text/greekCaps.js';
 
 /** How one character of the prepared text is set. */
 export interface CharStyle {
@@ -276,7 +277,7 @@ function uppercasePrepared(p: PreparedText, locale: string): PreparedText {
   for (let i = 0; i < p.text.length;) {
     const cp = p.text.codePointAt(i)!;
     const ch = String.fromCodePoint(cp);
-    const up = /\p{Lowercase}/u.test(ch) ? ch.toLocaleUpperCase(tag) : ch;
+    const up = /\p{Lowercase}/u.test(ch) ? greekCapital(ch) ?? ch.toLocaleUpperCase(tag) : ch;
     for (let k = 0; k < up.length; k++) {
       out.text += up[k]!;
       out.style.push(p.style[i]!);

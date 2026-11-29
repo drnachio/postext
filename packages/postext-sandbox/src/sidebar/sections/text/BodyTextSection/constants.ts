@@ -15,6 +15,8 @@ export const LOCALE_OPTIONS = [
   { value: 'pt', label: 'Português' },
   { value: 'ca', label: 'Català' },
   { value: 'nl', label: 'Nederlands' },
+  { value: 'el', label: 'Ελληνικά' },
+  { value: 'grc', label: 'Ἀρχαία ἑλληνικά' },
 ];
 
 /** The options of a language select whose value is `value`: the bundled

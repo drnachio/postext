@@ -113,6 +113,8 @@
     "gray-matter": "^4.0.3",
     "hyphenation.ca": "^0.2.1",
     "hyphenation.de": "^0.2.1",
+    "hyphenation.el-monoton": "^0.2.1",
+    "hyphenation.el-polyton": "^0.2.1",
     "hyphenation.en-us": "^0.2.1",
     "hyphenation.es": "^0.2.1",
     "hyphenation.fr": "^0.2.1",

@@ -541,6 +541,7 @@ const WORDS: Record<string, ScormWords> = {
   fr: { previous: 'Précédent', next: 'Suivant', contents: 'Sommaire', position: '{n} sur {total}', content: 'Contenu' },
   de: { previous: 'Zurück', next: 'Weiter', contents: 'Inhalt', position: '{n} von {total}', content: 'Inhalt' },
   it: { previous: 'Precedente', next: 'Successivo', contents: 'Indice', position: '{n} di {total}', content: 'Contenuto' },
+  el: { previous: 'Προηγούμενο', next: 'Επόμενο', contents: 'Περιεχόμενα', position: '{n} από {total}', content: 'Περιεχόμενο' },
   pt: { previous: 'Anterior', next: 'Próximo', contents: 'Sumário', position: '{n} de {total}', content: 'Conteúdo' },
   zh: { previous: '上一页', next: '下一页', contents: '目录', position: '{n} / {total}', content: '内容' },
   ja: { previous: '前へ', next: '次へ', contents: '目次', position: '{n} / {total}', content: '本文' },

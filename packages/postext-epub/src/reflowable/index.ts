@@ -41,6 +41,7 @@ const BACK_LABELS: Record<string, string> = {
   fr: 'Retour au texte',
   de: 'Zurück zum Text',
   it: 'Torna al testo',
+  el: 'Επιστροφή στο κείμενο',
   pt: 'Voltar ao texto',
   zh: '返回正文',
   ja: '本文に戻る',

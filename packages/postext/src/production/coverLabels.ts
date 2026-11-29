@@ -10,6 +10,7 @@ const WORK_ISBN: Readonly<Record<string, string>> = {
   ca: 'ISBN obra completa',
   fr: 'ISBN de l’ouvrage complet',
   it: 'ISBN opera completa',
+  el: 'ISBN του πλήρους έργου',
   de: 'ISBN Gesamtwerk',
   pt: 'ISBN da obra completa',
   ja: '全巻 ISBN',

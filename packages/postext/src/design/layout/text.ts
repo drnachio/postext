@@ -11,6 +11,7 @@ import { hasJoiningScript } from '../../writing/bidi.js';
 import { type CjkDesignFonts, composesDesignAsCjk, composeCjkDesignParagraph } from '../cjkText.js';
 import { ellipsisEndCut, ellipsisStartCut, ellipsisMiddleCut, type DesignTextRun, plainDesignText, RichMeasurer, wrapRich, type RichLine, singleRichLine } from '../richText.js';
 import type { WrappedLine } from './primitives.js';
+import { toCapitals } from '../../pipeline/text/greekCaps.js';
 
 // ---------------------------------------------------------------------------
 // Text layout — wrap / ellipsis / clip
@@ -337,7 +338,7 @@ export function mirroredTextSeams(el: ResolvedDesignTextElement, printed: string
   const print = (template: string): string => {
     const resolved = resolveDesignText(template, placeholders, el.inlineMarks === true);
     const plain = el.inlineMarks ? plainDesignText(resolved, placeholders.heading?.chipStyles !== undefined) : resolved;
-    return upper ? plain.toLocaleUpperCase() : plain;
+    return upper ? toCapitals(plain) : plain;
   };
   let whole: string | undefined;
   const out = new Set<number>();

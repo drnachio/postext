@@ -35,6 +35,7 @@ const GROUP_BY: readonly IndexGroupBy[] = ['auto', 'letter', 'pinyin', 'stroke',
 const SEE_SEPARATORS: Readonly<Record<string, string>> = {
   fr: ', ',
   it: ', ',
+  el: ', ',
   de: ', ',
   pt: ' ',
   ca: ' ',

@@ -86,6 +86,7 @@ const LABELS: Record<string, IndexLabels> = {
   pt: { see: 'Ver', seeAlso: 'Ver também', symbols: 'Símbolos' },
   fr: { see: 'Voir', seeAlso: 'Voir aussi', symbols: 'Symboles' },
   it: { see: 'Vedi', seeAlso: 'Vedi anche', symbols: 'Simboli' },
+  el: { see: 'Βλ.', seeAlso: 'Βλ. επίσης', symbols: 'Σύμβολα' },
   de: { see: 'Siehe', seeAlso: 'Siehe auch', symbols: 'Symbole' },
   'zh-hans': { see: '见', seeAlso: '另见', symbols: '符号', numbers: '数字', refPunctuation: CHINESE_REF_PUNCTUATION },
   'zh-hant': { see: '見', seeAlso: '另見', symbols: '符號', numbers: '數字', refPunctuation: CHINESE_REF_PUNCTUATION },

@@ -357,6 +357,7 @@ const GRID_NOTE: Record<string, string> = {
   fr: 'La grille figure dans le PDF.',
   de: 'Das Gitter steht im PDF.',
   it: 'La griglia è nel PDF.',
+  el: 'Το πλέγμα βρίσκεται στο PDF.',
   pt: 'A grade está no PDF.',
   zh: '方格见 PDF。',
   ja: 'マス目は PDF にあります。',

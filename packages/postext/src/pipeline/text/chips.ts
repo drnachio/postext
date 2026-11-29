@@ -20,6 +20,7 @@ import { INLINE_CODE_CHIP_STYLE } from '../code/codeInline.js';
 import { resolveTextDots } from '../../paint/textDots.js';
 import { pickCharacterStyle } from '../../defaults/text/characterStyles.js';
 import { resolvedLocale } from '../config.js';
+import { greekCapital, withGreekCapitals } from './greekCaps.js';
 
 /** What chip resolution needs from the resolved config. */
 export interface ChipContext {
@@ -72,10 +73,10 @@ export function uppercaseInLocale(text: string, locale: string | undefined): str
     }
   };
   const whole = upper(text);
-  if (whole.length === text.length) return whole;
+  if (whole.length === text.length) return withGreekCapitals(text, whole);
   let out = '';
   for (const ch of text) {
-    const up = upper(ch);
+    const up = greekCapital(ch) ?? upper(ch);
     out += up.length === ch.length ? up : ch;
   }
   return out;

@@ -18,6 +18,14 @@ declare module 'hyphenation.en-us' {
   const language: import('hypher').HyphenationLanguage;
   export default language;
 }
+declare module 'hyphenation.el-monoton' {
+  const language: import('hypher').HyphenationLanguage;
+  export default language;
+}
+declare module 'hyphenation.el-polyton' {
+  const language: import('hypher').HyphenationLanguage;
+  export default language;
+}
 declare module 'hyphenation.es' {
   const language: import('hypher').HyphenationLanguage;
   export default language;

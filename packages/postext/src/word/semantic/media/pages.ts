@@ -52,6 +52,7 @@ const WORDS: Record<string, PageWords> = {
   fr: { composedPage: 'Page composée', comicPage: 'Planche de bande dessinée', strip: 'Strip de bande dessinée', see: 'voir le PDF' },
   de: { composedPage: 'Gestaltete Seite', comicPage: 'Comicseite', strip: 'Comicstreifen', see: 'siehe das PDF' },
   it: { composedPage: 'Pagina composta', comicPage: 'Tavola a fumetti', strip: 'Striscia a fumetti', see: 'vedi il PDF' },
+  el: { composedPage: 'Στοιχειοθετημένη σελίδα', comicPage: 'Σελίδα κόμικ', strip: 'Κόμικ σε λωρίδα', see: 'δείτε το PDF' },
   pt: { composedPage: 'Página composta', comicPage: 'Página de quadrinhos', strip: 'Tirinha', see: 'veja o PDF' },
   zh: { composedPage: '版式页', comicPage: '漫画页', strip: '条漫', see: '见 PDF' },
   ja: { composedPage: '組版ページ', comicPage: 'マンガのページ', strip: 'コマ漫画', see: 'PDF を参照' },
