@@ -1,0 +1,1082 @@
+{
+  "schemaVersion": 1,
+  "slug": "greek-daily-front-page",
+  "sourceHash": "6633df9866ac98d908786c93b8830693f9ee3cec10af1b74e92ca5b77c2c887a",
+  "engine": {
+    "postext": "1.99.1",
+    "postextPdf": "1.99.1",
+    "source": "npm"
+  },
+  "chrome": "158.0.8127.88",
+  "capturedAt": "2026-11-29T19:51:20.297Z",
+  "variants": {
+    "en": {
+      "hash8": "a90d97d9",
+      "vdtHash": "7593cd83ddae18a3c75df30cc9554ede81928389",
+      "timings": {
+        "importMs": 837,
+        "fontsMs": 29,
+        "buildMs": 137,
+        "totalMs": 1964,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          246,
+          328
+        ],
+        "dpi": 150,
+        "layoutType": "multiple",
+        "columnCount": 3,
+        "gutterMm": 5,
+        "mirror": false,
+        "body": {
+          "family": "Noto Serif",
+          "sizePt": 9,
+          "leadingPt": 13.5
+        },
+        "families": [
+          "Fira Sans Condensed",
+          "GFS Didot",
+          "Noto Serif"
+        ],
+        "pages": 1,
+        "ownLines": 160
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1333,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 147438,
+          "alt": "Opening page 1: Ο Φάρος. Ο κόλπος του Αγίου Νικολάου. Ο φάρος στο ακρωτήρι και οι δύο γραμμές των πλοίων από το λιμάνι. · Δρομολόγια από το λιμάνι, Πέμπτη 1 Οκτωβρίου."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "crop"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "greek-daily-front-page.pdf",
+        "bytes": 69756,
+        "pages": 1
+      },
+      "sandbox": {
+        "file": "greek-daily-front-page.postext",
+        "bytes": 44775,
+        "folio": "7d33b710",
+        "chapters": [
+          {
+            "pages": 1,
+            "hash": "d865368fad884727",
+            "lines": "15f8e72c6345bcb6"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].body",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].columnGap",
+          "calloutStyles[].id",
+          "calloutStyles[].marginBottom",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].span",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.gap",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
+          "captionStyle",
+          "captionStyle.color",
+          "captionStyle.fontFamily",
+          "captionStyle.fontSize",
+          "captionStyle.fontWeight",
+          "captionStyle.gap",
+          "captionStyle.note",
+          "captionStyle.note.color",
+          "captionStyle.note.fontSize",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "header",
+          "header.elements",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].letterSpacing",
+          "headingStyles[].lineHeight",
+          "headingStyles[].marginBottom",
+          "headingStyles[].textTransform",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginTop",
+          "headings.levels[].span",
+          "headings.marginBottom",
+          "layout",
+          "layout.columnCount",
+          "layout.columnRule",
+          "layout.columnRule.color",
+          "layout.columnRule.enabled",
+          "layout.columnRule.lineWidth",
+          "layout.gutterWidth",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].dropCap",
+          "paragraphStyles[].dropCap.color",
+          "paragraphStyles[].dropCap.fontFamily",
+          "paragraphStyles[].dropCap.gap",
+          "paragraphStyles[].dropCap.leadIn",
+          "paragraphStyles[].dropCap.lines",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].fontWeight",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "resourceTypes",
+          "resourceTypes[].captionPrefix",
+          "resourceTypes[].captionStyle",
+          "resourceTypes[].captionStyle.position",
+          "resourceTypes[].counterFormat",
+          "resourceTypes[].id",
+          "resourceTypes[].name",
+          "resourceTypes[].numberingTemplate",
+          "resourceTypes[].resetOn",
+          "resourceTypes[].shortLabel",
+          "tableStyle",
+          "tableStyle.bodyColor",
+          "tableStyle.bodyFontFamily",
+          "tableStyle.bodyFontSize",
+          "tableStyle.borderColor",
+          "tableStyle.borderWidth",
+          "tableStyle.cellPadding",
+          "tableStyle.headerBackground",
+          "tableStyle.headerColor",
+          "tableStyle.headerFontFamily",
+          "tableStyle.headerFontSize",
+          "tableStyle.rules"
+        ],
+        "configSections": [
+          "bodyText",
+          "calloutStyles",
+          "captionStyle",
+          "colorPalette",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "resourceTypes",
+          "tableStyle"
+        ],
+        "configLeaves": 280,
+        "designElements": 7,
+        "directives": [
+          ":::callout",
+          ":::paragraphs",
+          "::resource",
+          ":::columns"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 1,
+          "bitmap": 0,
+          "table": 1
+        },
+        "fonts": [
+          {
+            "family": "Fira Sans Condensed",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Fira Sans Condensed",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Fira Sans Condensed",
+            "weight": 800,
+            "style": "normal"
+          },
+          {
+            "family": "GFS Didot",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "body-drop-caps",
+          "callout-columns",
+          "callout-styles",
+          "column-rule",
+          "floated-callouts",
+          "heading-attributes",
+          "heading-styles",
+          "inline-embeds",
+          "multiple-columns",
+          "opener-band",
+          "opener-design",
+          "page-background",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "resource-types",
+          "resources",
+          "section-running-heads",
+          "span-boxes"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 9,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.6
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 10
+        },
+        "findings": [
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “Η βιβλιοθήκη ανοίγει τα βράδια. Η δημοτική βιβλι…”"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es, el"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es, el"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "b6d187c9",
+      "vdtHash": "fa006c50cca797ea8d043f010a64581abac83a9e",
+      "timings": {
+        "importMs": 846,
+        "fontsMs": 28,
+        "buildMs": 138,
+        "totalMs": 1888,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          246,
+          328
+        ],
+        "dpi": 150,
+        "layoutType": "multiple",
+        "columnCount": 3,
+        "gutterMm": 5,
+        "mirror": false,
+        "body": {
+          "family": "Noto Serif",
+          "sizePt": 9,
+          "leadingPt": 13.5
+        },
+        "families": [
+          "Fira Sans Condensed",
+          "GFS Didot",
+          "Noto Serif"
+        ],
+        "pages": 1,
+        "ownLines": 160
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1333,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 147752,
+          "alt": "Página de apertura 1: Ο Φάρος. Ο κόλπος του Αγίου Νικολάου. Ο φάρος στο ακρωτήρι και οι δύο γραμμές των πλοίων από το λιμάνι. · Δρομολόγια από το λιμάνι, Πέμπτη 1 Οκτωβρίου."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "crop"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "greek-daily-front-page.pdf",
+        "bytes": 69590,
+        "pages": 1
+      },
+      "sandbox": {
+        "file": "greek-daily-front-page.postext",
+        "bytes": 44787,
+        "folio": "7d33b710",
+        "chapters": [
+          {
+            "pages": 1,
+            "hash": "6d781539b8147779",
+            "lines": "fcea7d90dfd45dbe"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].body",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].columnGap",
+          "calloutStyles[].id",
+          "calloutStyles[].marginBottom",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].span",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.gap",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
+          "captionStyle",
+          "captionStyle.color",
+          "captionStyle.fontFamily",
+          "captionStyle.fontSize",
+          "captionStyle.fontWeight",
+          "captionStyle.gap",
+          "captionStyle.note",
+          "captionStyle.note.color",
+          "captionStyle.note.fontSize",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "header",
+          "header.elements",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].letterSpacing",
+          "headingStyles[].lineHeight",
+          "headingStyles[].marginBottom",
+          "headingStyles[].textTransform",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginTop",
+          "headings.levels[].span",
+          "headings.marginBottom",
+          "layout",
+          "layout.columnCount",
+          "layout.columnRule",
+          "layout.columnRule.color",
+          "layout.columnRule.enabled",
+          "layout.columnRule.lineWidth",
+          "layout.gutterWidth",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].dropCap",
+          "paragraphStyles[].dropCap.color",
+          "paragraphStyles[].dropCap.fontFamily",
+          "paragraphStyles[].dropCap.gap",
+          "paragraphStyles[].dropCap.leadIn",
+          "paragraphStyles[].dropCap.lines",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].fontWeight",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "resourceTypes",
+          "resourceTypes[].captionPrefix",
+          "resourceTypes[].captionStyle",
+          "resourceTypes[].captionStyle.position",
+          "resourceTypes[].counterFormat",
+          "resourceTypes[].id",
+          "resourceTypes[].name",
+          "resourceTypes[].numberingTemplate",
+          "resourceTypes[].resetOn",
+          "resourceTypes[].shortLabel",
+          "tableStyle",
+          "tableStyle.bodyColor",
+          "tableStyle.bodyFontFamily",
+          "tableStyle.bodyFontSize",
+          "tableStyle.borderColor",
+          "tableStyle.borderWidth",
+          "tableStyle.cellPadding",
+          "tableStyle.headerBackground",
+          "tableStyle.headerColor",
+          "tableStyle.headerFontFamily",
+          "tableStyle.headerFontSize",
+          "tableStyle.rules"
+        ],
+        "configSections": [
+          "bodyText",
+          "calloutStyles",
+          "captionStyle",
+          "colorPalette",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "resourceTypes",
+          "tableStyle"
+        ],
+        "configLeaves": 280,
+        "designElements": 7,
+        "directives": [
+          ":::callout",
+          ":::paragraphs",
+          "::resource",
+          ":::columns"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 1,
+          "bitmap": 0,
+          "table": 1
+        },
+        "fonts": [
+          {
+            "family": "Fira Sans Condensed",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Fira Sans Condensed",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Fira Sans Condensed",
+            "weight": 800,
+            "style": "normal"
+          },
+          {
+            "family": "GFS Didot",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "body-drop-caps",
+          "callout-columns",
+          "callout-styles",
+          "column-rule",
+          "floated-callouts",
+          "heading-attributes",
+          "heading-styles",
+          "inline-embeds",
+          "multiple-columns",
+          "opener-band",
+          "opener-design",
+          "page-background",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "resource-types",
+          "resources",
+          "section-running-heads",
+          "span-boxes"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 9,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.6
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 10
+        },
+        "findings": [
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “Η βιβλιοθήκη ανοίγει τα βράδια. Η δημοτική βιβλι…”"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en, el"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en, el"
+          }
+        ]
+      }
+    },
+    "el": {
+      "hash8": "edd8ff2f",
+      "vdtHash": "77d055765bd32e9ff707e41aff785bc0b83f9906",
+      "timings": {
+        "importMs": 950,
+        "fontsMs": 27,
+        "buildMs": 137,
+        "totalMs": 1934,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          246,
+          328
+        ],
+        "dpi": 150,
+        "layoutType": "multiple",
+        "columnCount": 3,
+        "gutterMm": 5,
+        "mirror": false,
+        "body": {
+          "family": "Noto Serif",
+          "sizePt": 9,
+          "leadingPt": 13.5
+        },
+        "families": [
+          "Fira Sans Condensed",
+          "GFS Didot",
+          "Noto Serif"
+        ],
+        "pages": 1,
+        "ownLines": 160
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1333,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 149260,
+          "alt": "Εναρκτήρια σελίδα 1: Ο Φάρος. Ο κόλπος του Αγίου Νικολάου. Ο φάρος στο ακρωτήρι και οι δύο γραμμές των πλοίων από το λιμάνι. · Δρομολόγια από το λιμάνι, Πέμπτη 1 Οκτωβρίου."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "crop"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "greek-daily-front-page.pdf",
+        "bytes": 69281,
+        "pages": 1
+      },
+      "sandbox": {
+        "file": "greek-daily-front-page.postext",
+        "bytes": 44780,
+        "folio": "7d33b710",
+        "chapters": [
+          {
+            "pages": 1,
+            "hash": "188320fee8db4042",
+            "lines": "e4c06634b902c514"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "calloutStyles",
+          "calloutStyles[].background",
+          "calloutStyles[].backgroundEnabled",
+          "calloutStyles[].body",
+          "calloutStyles[].body.firstLineIndent",
+          "calloutStyles[].body.fontFamily",
+          "calloutStyles[].body.fontSize",
+          "calloutStyles[].body.lineHeight",
+          "calloutStyles[].body.textAlign",
+          "calloutStyles[].columnGap",
+          "calloutStyles[].id",
+          "calloutStyles[].marginBottom",
+          "calloutStyles[].marginTop",
+          "calloutStyles[].padding",
+          "calloutStyles[].padding.bottom",
+          "calloutStyles[].padding.left",
+          "calloutStyles[].padding.right",
+          "calloutStyles[].padding.top",
+          "calloutStyles[].span",
+          "calloutStyles[].titleStyle",
+          "calloutStyles[].titleStyle.color",
+          "calloutStyles[].titleStyle.fontFamily",
+          "calloutStyles[].titleStyle.fontSize",
+          "calloutStyles[].titleStyle.fontWeight",
+          "calloutStyles[].titleStyle.gap",
+          "calloutStyles[].titleStyle.letterSpacing",
+          "calloutStyles[].titleStyle.textTransform",
+          "captionStyle",
+          "captionStyle.color",
+          "captionStyle.fontFamily",
+          "captionStyle.fontSize",
+          "captionStyle.fontWeight",
+          "captionStyle.gap",
+          "captionStyle.note",
+          "captionStyle.note.color",
+          "captionStyle.note.fontSize",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "header",
+          "header.elements",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].fontSize",
+          "headingStyles[].fontWeight",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].letterSpacing",
+          "headingStyles[].lineHeight",
+          "headingStyles[].marginBottom",
+          "headingStyles[].textTransform",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginTop",
+          "headings.levels[].span",
+          "headings.marginBottom",
+          "layout",
+          "layout.columnCount",
+          "layout.columnRule",
+          "layout.columnRule.color",
+          "layout.columnRule.enabled",
+          "layout.columnRule.lineWidth",
+          "layout.gutterWidth",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].dropCap",
+          "paragraphStyles[].dropCap.color",
+          "paragraphStyles[].dropCap.fontFamily",
+          "paragraphStyles[].dropCap.gap",
+          "paragraphStyles[].dropCap.leadIn",
+          "paragraphStyles[].dropCap.lines",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].fontWeight",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "resourceTypes",
+          "resourceTypes[].captionPrefix",
+          "resourceTypes[].captionStyle",
+          "resourceTypes[].captionStyle.position",
+          "resourceTypes[].counterFormat",
+          "resourceTypes[].id",
+          "resourceTypes[].name",
+          "resourceTypes[].numberingTemplate",
+          "resourceTypes[].resetOn",
+          "resourceTypes[].shortLabel",
+          "tableStyle",
+          "tableStyle.bodyColor",
+          "tableStyle.bodyFontFamily",
+          "tableStyle.bodyFontSize",
+          "tableStyle.borderColor",
+          "tableStyle.borderWidth",
+          "tableStyle.cellPadding",
+          "tableStyle.headerBackground",
+          "tableStyle.headerColor",
+          "tableStyle.headerFontFamily",
+          "tableStyle.headerFontSize",
+          "tableStyle.rules"
+        ],
+        "configSections": [
+          "bodyText",
+          "calloutStyles",
+          "captionStyle",
+          "colorPalette",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "resourceTypes",
+          "tableStyle"
+        ],
+        "configLeaves": 280,
+        "designElements": 7,
+        "directives": [
+          ":::callout",
+          ":::paragraphs",
+          "::resource",
+          ":::columns"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 1,
+          "bitmap": 0,
+          "table": 1
+        },
+        "fonts": [
+          {
+            "family": "Fira Sans Condensed",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Fira Sans Condensed",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Fira Sans Condensed",
+            "weight": 800,
+            "style": "normal"
+          },
+          {
+            "family": "GFS Didot",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif",
+            "weight": 700,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "body-drop-caps",
+          "callout-columns",
+          "callout-styles",
+          "column-rule",
+          "floated-callouts",
+          "heading-attributes",
+          "heading-styles",
+          "inline-embeds",
+          "multiple-columns",
+          "opener-band",
+          "opener-design",
+          "page-background",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "resource-types",
+          "resources",
+          "section-running-heads",
+          "span-boxes"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 9,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.6
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 10
+        },
+        "findings": [
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 1 −10‰ “Η βιβλιοθήκη ανοίγει τα βράδια. Η δημοτική βιβλι…”"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: el, en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: el, en, es"
+          }
+        ]
+      }
+    }
+  }
+}

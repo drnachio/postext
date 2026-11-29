@@ -1,0 +1,943 @@
+{
+  "schemaVersion": 1,
+  "slug": "homer-polytonic-facing-translation",
+  "sourceHash": "4971fdbc3c3c802b47602e79975675c3311359a580ddf42f2b99eb36deaefcb2",
+  "engine": {
+    "postext": "1.99.1",
+    "source": "npm"
+  },
+  "chrome": "158.0.8127.88",
+  "capturedAt": "2026-11-29T19:51:20.236Z",
+  "variants": {
+    "en": {
+      "hash8": "ccab6327",
+      "vdtHash": "2277effdeabd3b057e1a16bc960eace13b21da1c",
+      "timings": {
+        "importMs": 624,
+        "fontsMs": 51,
+        "buildMs": 43,
+        "totalMs": 1471,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          140,
+          215
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "GFS Didot",
+          "sizePt": 10.2,
+          "leadingPt": 15
+        },
+        "families": [
+          "GFS Didot"
+        ],
+        "pages": 6,
+        "ownLines": 150
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1536,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 93874,
+          "alt": "Opening page 1: Βίος Ὁμήρου."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1536,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 47370,
+          "alt": "Opening page 2: Ὀδύσσεια."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1536,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 53416,
+          "alt": "Opening page 3: Ὀδύσσεια."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "body",
+          "w": 1000,
+          "h": 1536,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 72478,
+          "alt": "Page 4."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "body",
+          "w": 1000,
+          "h": 1536,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 79820,
+          "alt": "Page 5."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "opener",
+          "w": 1000,
+          "h": 1536,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 45066,
+          "alt": "Opening page 6: A note on the text."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "spread"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "homer-polytonic-facing-translation.postext",
+        "bytes": 24072,
+        "chapters": [
+          {
+            "pages": 6,
+            "hash": "a88067f575496c21",
+            "lines": "d95e60892597c3ad"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "renderPageToCanvas"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.verse",
+          "bodyText.verse.indentStep",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headings",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "layout",
+          "layout.layoutType",
+          "lineNumbers",
+          "lineNumbers.color",
+          "lineNumbers.count",
+          "lineNumbers.enabled",
+          "lineNumbers.fontFamily",
+          "lineNumbers.fontSize",
+          "lineNumbers.gap",
+          "lineNumbers.interval",
+          "lineNumbers.position",
+          "lineNumbers.restart",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hangingIndent",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].hyphenation.locale",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "lineNumbers",
+          "locale",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 249,
+        "designElements": 11,
+        "directives": [
+          ":::verse",
+          ":::pagebreak",
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "GFS Didot",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "bibliography",
+          "heading-attributes",
+          "heading-styles",
+          "line-numbers",
+          "opener-design",
+          "page-background",
+          "page-breaks",
+          "page-role-filters",
+          "paragraph-styles",
+          "section-running-heads",
+          "verse"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.54
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es, el"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es, el"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "ca64963a",
+      "vdtHash": "db25fb1aad1c1b201ea6b2b2b5ef01a0d0c52759",
+      "timings": {
+        "importMs": 631,
+        "fontsMs": 43,
+        "buildMs": 42,
+        "totalMs": 1428,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          140,
+          215
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "GFS Didot",
+          "sizePt": 10.2,
+          "leadingPt": 15
+        },
+        "families": [
+          "GFS Didot"
+        ],
+        "pages": 6,
+        "ownLines": 150
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1536,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 93874,
+          "alt": "Página de apertura 1: Βίος Ὁμήρου."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1536,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 47370,
+          "alt": "Página de apertura 2: Ὀδύσσεια."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1536,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 53416,
+          "alt": "Página de apertura 3: Ὀδύσσεια."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "body",
+          "w": 1000,
+          "h": 1536,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 72478,
+          "alt": "Página 4."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "body",
+          "w": 1000,
+          "h": 1536,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 79820,
+          "alt": "Página 5."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "opener",
+          "w": 1000,
+          "h": 1536,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 48052,
+          "alt": "Página de apertura 6: Nota sobre el texto."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "spread"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "homer-polytonic-facing-translation.postext",
+        "bytes": 24071,
+        "chapters": [
+          {
+            "pages": 6,
+            "hash": "eb01feb3baa78b19",
+            "lines": "7632e36132da1769"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "renderPageToCanvas"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.verse",
+          "bodyText.verse.indentStep",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headings",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "layout",
+          "layout.layoutType",
+          "lineNumbers",
+          "lineNumbers.color",
+          "lineNumbers.count",
+          "lineNumbers.enabled",
+          "lineNumbers.fontFamily",
+          "lineNumbers.fontSize",
+          "lineNumbers.gap",
+          "lineNumbers.interval",
+          "lineNumbers.position",
+          "lineNumbers.restart",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hangingIndent",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].hyphenation.locale",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "lineNumbers",
+          "locale",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 249,
+        "designElements": 11,
+        "directives": [
+          ":::verse",
+          ":::pagebreak",
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "GFS Didot",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "bibliography",
+          "heading-attributes",
+          "heading-styles",
+          "line-numbers",
+          "opener-design",
+          "page-background",
+          "page-breaks",
+          "page-role-filters",
+          "paragraph-styles",
+          "section-running-heads",
+          "verse"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.54
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en, el"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en, el"
+          }
+        ]
+      }
+    },
+    "el": {
+      "hash8": "b9d88e38",
+      "vdtHash": "37788d5e009e8ca5d1bd83e861873412e367a0bd",
+      "timings": {
+        "importMs": 644,
+        "fontsMs": 32,
+        "buildMs": 45,
+        "totalMs": 1425,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          140,
+          215
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "GFS Didot",
+          "sizePt": 10.2,
+          "leadingPt": 15
+        },
+        "families": [
+          "GFS Didot"
+        ],
+        "pages": 6,
+        "ownLines": 150
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1536,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 93874,
+          "alt": "Εναρκτήρια σελίδα 1: Βίος Ὁμήρου."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1536,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 47370,
+          "alt": "Εναρκτήρια σελίδα 2: Ὀδύσσεια."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1536,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 53416,
+          "alt": "Εναρκτήρια σελίδα 3: Ὀδύσσεια."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "body",
+          "w": 1000,
+          "h": 1536,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 72478,
+          "alt": "Σελίδα 4."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "body",
+          "w": 1000,
+          "h": 1536,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 79820,
+          "alt": "Σελίδα 5."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "opener",
+          "w": 1000,
+          "h": 1536,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 54728,
+          "alt": "Εναρκτήρια σελίδα 6: Σημείωμα για το κείμενο."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "spread"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "homer-polytonic-facing-translation.postext",
+        "bytes": 24067,
+        "chapters": [
+          {
+            "pages": 6,
+            "hash": "c9db0c4320dcb049",
+            "lines": "086497aed443bde6"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "renderPageToCanvas"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenateAcrossColumns",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.verse",
+          "bodyText.verse.indentStep",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headings",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "layout",
+          "layout.layoutType",
+          "lineNumbers",
+          "lineNumbers.color",
+          "lineNumbers.count",
+          "lineNumbers.enabled",
+          "lineNumbers.fontFamily",
+          "lineNumbers.fontSize",
+          "lineNumbers.gap",
+          "lineNumbers.interval",
+          "lineNumbers.position",
+          "lineNumbers.restart",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hangingIndent",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].hyphenation.locale",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italicColor",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "lineNumbers",
+          "locale",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 249,
+        "designElements": 11,
+        "directives": [
+          ":::verse",
+          ":::pagebreak",
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "GFS Didot",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "bibliography",
+          "heading-attributes",
+          "heading-styles",
+          "line-numbers",
+          "opener-design",
+          "page-background",
+          "page-breaks",
+          "page-role-filters",
+          "paragraph-styles",
+          "section-running-heads",
+          "verse"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.54
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: el, en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: el, en, es"
+          }
+        ]
+      }
+    }
+  }
+}

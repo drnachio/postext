@@ -1,0 +1,42 @@
+---
+title: "Ein Kapitel aus einem griechischen Mathematikbuch"
+summary: "Drei Seiten zum Satz des Pythagoras für griechische Schüler: Abschnitte 3.1 bis 3.3 in Versalien ohne Tonos, Εικόνα und Πίνακας, Formeln mit MathJax."
+plain: "Drei Seiten aus einem griechischen Schulbuch für Mathematik über das rechtwinklige Dreieck. Die Abschnittstitel stehen in Großbuchstaben, Zeichnung und Tabelle tragen griechische Bezeichnungen und die Formeln griechische Buchstaben."
+description: "Ein griechisches Schulbuchkapitel in Postext: Bezeichnungen aus locale 'el', Abschnitte 3.1 in Versalien, Satzkasten, Beispiele, Tabelle und Abbildung."
+question: "Wie setze ich ein Mathematikbuch auf Griechisch, mit griechischen Bildbezeichnungen, Abschnitten und Formeln?"
+aliases: ["Griechisch", "Schulbuch", "Mathematik", "Satz des Pythagoras", "pythagoreische Tripel", "Εικόνα", "Πίνακας", "Abbildungsbezeichnung", "Lehrsatz", "Rechenbeispiel", "Aufgaben", "MathJax", "griechische Versalien", "Greek", "textbook", "maths"]
+---
+
+## Was Sie setzen
+
+Den Anfang von Kapitel 3 eines erdachten Mathematikbuchs für die zweite Klasse des griechischen Gymnasiums, zum Satz des Pythagoras. Ein petrolfarbenes Band trägt ΚΕΦΑΛΑΙΟ 3 und den Titel; es folgen die Abschnitte 3.1 bis 3.3 in gesperrten Versalien. Der Lehrsatz steht auf einem petrolfarbenen Fond, zwei Rechenbeispiele hängen an einem ockerfarbenen Streifen, und ein gerahmter Kasten erzählt, woher der Satz kommt. Abbildung 3.1 zeichnet die Quadrate über den Seiten eines 3-4-5-Dreiecks; Tabelle 3.1 prüft fünf pythagoreische Tripel. Der Text ist Source Serif 4 in 10,5 auf 15 pt, Überschriften und Bezeichnungen Fira Sans, die Formeln MathJax. Die Seite ist in jeder Ausgabe griechisch und für dieses Rezept geschrieben; nur das Kolophon wechselt die Sprache.
+
+## Zubereitung
+
+### 1 · Ein locale für Text, Bezeichnungen und Versalien
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `locale: 'el'` trennt den Text mit den monotonischen Mustern, nennt die Ressourcentypen Εικόνα und Πίνακας und lässt `textTransform: 'uppercase'` den Tonos entfernen ([Dokumentsprache](/de/docs/configuration-language)). Die Mathematik ist TeX zwischen `$`, gesetzt von MathJax nach `await initMathEngine()` ([Mathematik](/de/docs/configuration-lists-math)); `\alpha`, `\beta` und `\gamma` geben die griechischen Buchstaben der Formeln. `math.fontSizeScale` vergrößert sie, damit ihre x-Höhe die der Source Serif trifft.
+
+### 2 · Kapitel 3, Abschnitte 3.1 in Versalien
+
+<Excerpt region="headings" />
+
+`# Το Πυθαγόρειο θεώρημα {startAt=3 kicker="Κεφάλαιο"}` gibt dem Kapitel die Nummer 3, also zählen seine Abschnitte 3.1, 3.2 und seine Abbildung und Tabelle 3.1. Die H2 werden klein geschrieben, «Τι λέει το θεώρημα», und gedruckt als ΤΙ ΛΕΕΙ ΤΟ ΘΕΩΡΗΜΑ. `## Ασκήσεις {style="exercises"}` nimmt einen Überschriftenstil mit `numbered: false`, und die Aufgaben tragen dieselbe Überschrift ohne Nummer.
+
+### 3 · Εικόνα und Πίνακας aus dem locale
+
+<Excerpt region="labels" />
+
+`defaultResourceTypes('el')` übergibt die eingebauten griechischen Typen, nach Kapitel gezählt ([Ressourcen](/de/docs/configuration-resources)). Nur die Legende der Tabelle wandert, über die Tabelle. Im Text druckt `Η :ref{id="tetragona" style="full"}` «Η Εικόνα 3.1» und `Ο :ref{id="triades" style="full"}` «Ο Πίνακας 3.1»: Schreiben Sie den Artikel ins Markdown, denn εικόνα ist weiblich und πίνακας männlich.
+
+### 4 · Eine Abbildung mit MathJax-Beschriftung
+
+<Excerpt region="figure" />
+
+Ein als Bild gezeichnetes SVG kann die Schriften der Seite nicht nutzen; seine Beschriftungen sind daher MathJax-Pfade aus `renderMath`: `\mathrm{A}`, `\mathrm{B}` und `\Gamma` sind die Großbuchstaben Α, Β, Γ, da Alpha und Beta die Form von A und B teilen. Die Abbildung bekommt `placement: { position: 'top' }` und die halbe Satzbreite, so steht sie oben auf Seite 2, und der Text von Seite 1 läuft unter dem Lehrsatz weiter.
+
+## Häufige Fehler
+
+- Halten Sie die Einheit mit einem geschützten Leerzeichen (U+00A0) im Markdown auf der Zeile ihrer Zahl: Ein auf zwei Zeilen verteiltes «10 cm» liest sich in einem Schulbuch schlecht.
+- Eine Formel ist ein unteilbares Wort. Ein Satz, der auf `$30^2 + 40^2 = 900 + 1600 = 2500 = 50^2$` endet, dehnt die Zeilen davor; hier steht die Summe abgesetzt zwischen `$$`.
+- Schreiben Sie Dreiecksnamen wie ΑΒΓ als griechische Großbuchstaben im Text, nicht zwischen `$`: MathJax würde sie in seine eigene Kursive setzen.

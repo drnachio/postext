@@ -1,0 +1,37 @@
+---
+title: "Homero em grego politônico, diante da sua tradução"
+summary: "O início da Odisseia nas pares e a versão em grego moderno de Eftaliotis nas ímpares, hifenizados com os padrões grc e numerados a cada cinco versos."
+plain: "Os primeiros versos da Odisseia de Homero em grego antigo, com todos os acentos e espíritos, nas páginas da esquerda, e uma tradução em verso para o grego moderno à direita, cada verso na altura do que traduz."
+description: "Um clássico com texto em face composto com Postext: locale 'grc', GFS Didot com as letras politônicas, números de verso na margem externa e duas aberturas."
+question: "Como componho grego antigo politônico, com a sua hifenização e números de verso, diante de uma tradução?"
+aliases: ["grego antigo", "politônico", "grc", "espíritos", "iota subscrito", "Homero", "Odisseia", "Eftaliotis", "Hesíquio", "edição bilíngue", "texto em face", "números de verso", "hexâmetro", "Ancient Greek", "polytonic", "facing translation"]
+---
+
+## O que você vai compor
+
+Um pequeno clássico de 14 × 21,5 cm em GFS Didot, a fonte politônica da Greek Font Society. Abre com uma página da *Vida de Homero* bizantina que a Suda dá sob o nome de Hesíquio de Mileto, com o epitáfio de Homero em Íos. Seguem duas aberturas: os versos 1 a 27 do primeiro canto da *Odisseia* nas pares e a versão em versos de quinze sílabas de Argyris Eftaliotis nas ímpares, verso a verso, numerados de cinco em cinco na margem externa. Os três textos são de domínio público e vêm da Wikisource grega. Cabeços e aberturas põem os títulos em versais, que perdem todo espírito e acento.
+
+## Preparo
+
+### 1 · Marque o texto como grc e carregue as letras acentuadas
+
+O código é [a resposta curta](#a-resposta-curta) acima. `locale: 'grc'` usa os padrões politônicos ([hifenização](/pt/docs/configuration-language)), que leem um espírito, um circunflexo, um iota subscrito ou um trema como parte da letra em que estão. A página 1 divide Βατρα-χομυομαχία, ἐπι-δειξάμενος e τυράν-νου. O Fontsource separa cada família por sistema de escrita, e `loadFonts` acrescenta só os arquivos latin e greek. As letras politônicas pré-compostas, U+1F00–1FFF, estão num terceiro arquivo, greek-ext, que `loadGreekExtended` acrescenta a cada família antes da composição. Chame-a depois de `loadFonts`, senão o motor dá a família por carregada e pula o arquivo greek.
+
+### 2 · Numere a cada cinco versos na margem externa
+
+<Excerpt region="lines" />
+
+`count: 'verse'` numera só versos, e `restart: 'poem'` conta cada bloco `:::verse` desde o próprio início. Cada página de verso é um bloco. O grego e a tradução da segunda abertura abrem os dois com `{lineStart=11}`, e os números das páginas em face coincidem. `position: 'outer'` os leva à margem esquerda de uma par e à direita de uma ímpar ([números de linha](/pt/docs/configuration-text)). O epitáfio leva `{numbered=false}` e não recebe número.
+
+### 3 · Aberturas e cabeços em versais
+
+<Excerpt region="heads" />
+
+`textTransform: 'uppercase'` transforma Ὀδύσσεια em ΟΔΥΣΣΕΙΑ e Ῥαψῳδία em ΡΑΨΩΔΙΑ: as maiúsculas gregas não levam espírito, acento nem iota subscrito, e o motor os tira ao compor. O estilo `original` abre o grego numa par e `translation` a versão na ímpar em frente. `:::pagebreak{parity="even"}` e `{parity="odd"}` fazem o mesmo na segunda abertura. O texto do título e o do PDF ficam como foram escritos, com todas as marcas.
+
+## Erros comuns
+
+- Sem o arquivo greek-ext, cada vogal acentuada cai numa fonte do sistema que raramente combina. A captura confere cada glifo com os arquivos carregados (C36) e reprova essa página.
+- A GFS Didot tem um só peso e não tem itálico: uma ênfase seria inclinada pelo renderizador. Por isso a nota sobre o texto vai em redondo.
+- O provedor de fontes PDF do kit carrega só latin e greek, e esta receita mostra o canvas sem oferecer PDF.
+- Nenhum verso da tradução pode passar da mancha. Um verso que quebra empurra uma linha o resto da página, e as duas páginas deixam de se corresponder verso a verso; 103 mm a 10,2 pt comportam o verso mais longo de Eftaliotis, 59 letras.
