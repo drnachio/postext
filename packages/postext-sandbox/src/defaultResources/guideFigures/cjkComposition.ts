@@ -102,6 +102,12 @@ const CJK_COMPOSITION = byLang(
     vertical: 'In verticale', ems: (n: number) => `${String(n).replace('.', ',')} quadratini`,
     legend: ['la metà bianca di un segno a larghezza piena', 'un segno composto su mezzo quadratino'],
   },
+  {
+    aria: 'μια κινεζική γραμμή σε πλήρες πλάτος, στο ύφος Kaiming και κατακόρυφα',
+    full: 'Πλήρες πλάτος: κάθε σημείο παίρνει ολόκληρο τετράγωνο', kaiming: 'Kaiming (ηπειρωτική Κίνα): οι παρενθέσεις και η τελική τελεία παίρνουν μισό τετράγωνο',
+    vertical: 'Κατακόρυφα', ems: (n: number) => `${String(n).replace('.', ',')} τετράγωνα`,
+    legend: ['το λευκό μισό ενός σημείου πλήρους πλάτους', 'ένα σημείο στοιχειοθετημένο σε μισό τετράγωνο'],
+  },
 );
 
 /** One character of the sample, in the edition's body face (the Chinese

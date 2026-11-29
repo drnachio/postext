@@ -1,4 +1,4 @@
-import { siteLocale } from "@/i18n/locales";
+import { mediaLang, siteLocale } from "@/i18n/locales";
 
 /** The narrated films on the Postext YouTube channel that the docs embed, one
  *  cut per site locale (#1374). The showreel and the postext-port tutorial are
@@ -294,7 +294,7 @@ export function isYouTubeFilm(value: string): value is YouTubeFilm {
 
 /** A film's cut for a route locale. */
 export function youtubeCut(film: YouTubeFilm, locale: string): { id: string; duration: string } {
-  return YOUTUBE_VIDEOS[film][siteLocale(locale)];
+  return YOUTUBE_VIDEOS[film][mediaLang(locale)];
 }
 
 /** The film's page on YouTube. */

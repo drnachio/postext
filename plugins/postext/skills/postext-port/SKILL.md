@@ -204,7 +204,7 @@ python3 scripts/composed_check.py round      # reads postext --version (or the n
   (build a template, fill it from the Markdown, label a map, translate,
   review overflows) and [Moving a book to composed pages](https://postext.dev/en/docs/migrating-to-composed-pages)
   (a book that keeps its text in heading styles; the Sandbox's *Move the
-  text to the Markdown*, or by hand). Both come in the ten site languages,
+  text to the Markdown*, or by hand). Both come in the eleven site languages,
   and every page has a `.md` rendition (append `.md`).
 - **Round 1, older engines: the ladder** of playbooks J (fixed callouts, page
   grounds in an opener design, live-text SVG labels), first rung first:

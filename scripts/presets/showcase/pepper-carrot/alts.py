@@ -5,7 +5,8 @@ What each picture shows, for a reader who cannot see it: one or two
 sentences, the balloons left out (the reader gets them as text). Pepper and
 Carrot carry the names each translation gives them (Pimienta and Zanahoria
 in Spanish, 小辣椒 and 萝卜头 in Chinese, فُلفُل and جزر in Arabic; Brazilian
-Portuguese, German and Italian keep Pepper and Carrot). The three witches of page 2 are named
+Portuguese, German and Italian keep Pepper and Carrot; Greek has Πιπεριά and
+Καροτούλης, the name the Greek balloons call him). The three witches of page 2 are named
 only in English and French, the languages
 whose names for them are David Revoy's own; this episode never names them,
 so the other editions describe them instead of guessing a translation.
@@ -30,6 +31,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Pepper, de braços erguidos de alegria, e Carrot diante de uma mesa baixa arrumada para uma festa: um bule, cupcakes e um bolo de aniversário com velas, sob varais de bandeirinhas.",
         "de": "Pepper, die Arme vor Freude hochgerissen, und Carrot an einem niedrigen, für ein Fest gedeckten Tisch: eine Teekanne, Muffins und ein Geburtstagskuchen mit Kerzen, darüber Wimpelketten.",
         "it": "Pepper, con le braccia alzate per la gioia, e Carrot davanti a un tavolino apparecchiato per una festa: una teiera, dei cupcake e una torta di compleanno con le candeline, sotto festoni di bandierine.",
+        "el": "Η Πιπεριά, με τα χέρια ψηλά από χαρά, και ο Καροτούλης μπροστά σε ένα χαμηλό τραπέζι στρωμένο για πάρτι: μια τσαγιέρα, κεκάκια και μια τούρτα γενεθλίων με κεριά, κάτω από γιρλάντες με σημαιάκια.",
     },
     "e08p01-1": {
         "en": "Pepper sits on the edge of her bed in an attic lit by a skylight, her hands on her knees. Carrot watches her from the floor.",
@@ -42,6 +44,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Pepper está sentada na beirada da cama, num sótão iluminado por uma claraboia, com as mãos nos joelhos. Carrot a observa do chão.",
         "de": "Pepper sitzt auf der Bettkante in einer Dachkammer, die ein Dachfenster erhellt, die Hände auf den Knien. Carrot schaut vom Boden zu ihr auf.",
         "it": "Pepper è seduta sul bordo del letto, in una soffitta illuminata da un lucernario, con le mani sulle ginocchia. Carrot la guarda dal pavimento.",
+        "el": "Η Πιπεριά κάθεται στην άκρη του κρεβατιού της, σε μια σοφίτα που φωτίζει ένας φεγγίτης, με τα χέρια στα γόνατα. Ο Καροτούλης την κοιτάζει από το πάτωμα.",
     },
     "e08p01-2": {
         "en": "Close-up: Pepper gazes into the distance, downcast. Carrot, at her shoulder, looks up at her.",
@@ -54,6 +57,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Primeiro plano: Pepper olha para longe, abatida. Carrot, junto ao ombro dela, ergue os olhos para ela.",
         "de": "Nahaufnahme: Pepper blickt niedergeschlagen in die Ferne. Carrot an ihrer Schulter sieht zu ihr hoch.",
         "it": "Primo piano: Pepper guarda lontano, abbattuta. Carrot, accanto alla sua spalla, alza gli occhi verso di lei.",
+        "el": "Κοντινό: η Πιπεριά κοιτάζει μακριά, αποκαρδιωμένη. Ο Καροτούλης, δίπλα στον ώμο της, σηκώνει τα μάτια προς το μέρος της.",
     },
     "e08p01-3": {
         "en": "Pepper buries her face in her hand, a few tears falling. Carrot clings to her arm, worried.",
@@ -66,6 +70,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Pepper esconde o rosto na mão, e algumas lágrimas caem. Carrot se agarra ao braço dela, preocupado.",
         "de": "Pepper vergräbt das Gesicht in der Hand, ein paar Tränen fallen. Carrot klammert sich besorgt an ihren Arm.",
         "it": "Pepper si copre il viso con la mano e le scende qualche lacrima. Carrot, preoccupato, le si aggrappa al braccio.",
+        "el": "Η Πιπεριά κρύβει το πρόσωπο στο χέρι της και κυλούν μερικά δάκρυα. Ο Καροτούλης κρατιέται από το μπράτσο της, ανήσυχος.",
     },
     "e08p01-4": {
         "en": "Carrot, wide-eyed, points at a framed drawing of the witches of the Potion Contest, propped beside the winner’s gold coin.",
@@ -78,6 +83,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Carrot, de olhos arregalados, aponta para um desenho emoldurado das bruxas do Torneio de Poções, apoiado ao lado da moeda de ouro da vencedora.",
         "de": "Carrot zeigt mit großen Augen auf ein gerahmtes Bild der Hexen vom Zaubertrank-Wettbewerb, das neben der Goldmünze der Siegerin lehnt.",
         "it": "Carrot, con gli occhi sgranati, indica un disegno incorniciato delle streghe della Gara delle Pozioni, appoggiato accanto alla moneta d’oro della vincitrice.",
+        "el": "Ο Καροτούλης, με ορθάνοιχτα μάτια, δείχνει μια κορνιζαρισμένη ζωγραφιά με τις μάγισσες του διαγωνισμού φίλτρων, ακουμπισμένη δίπλα στο χρυσό νόμισμα της νικήτριας.",
     },
     "e08p02-1": {
         "en": "Pepper sits up on her bed and lifts her hands, delighted by the idea. Carrot sits facing her, smiling.",
@@ -90,6 +96,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Pepper, sentada na cama, levanta as mãos, encantada com a ideia. Carrot, sentado diante dela, sorri.",
         "de": "Pepper richtet sich auf dem Bett auf und hebt begeistert von der Idee die Hände. Carrot sitzt ihr lächelnd gegenüber.",
         "it": "Pepper, seduta sul letto, alza le mani, entusiasta dell’idea. Carrot, seduto di fronte a lei, sorride.",
+        "el": "Η Πιπεριά ανακάθεται στο κρεβάτι και σηκώνει τα χέρια, ενθουσιασμένη με την ιδέα. Ο Καροτούλης κάθεται απέναντί της και χαμογελά.",
     },
     "e08p02-2": {
         "en": "Pepper, smiling, writes invitations with a quill while Carrot holds up an envelope. A small white bird waits on the windowsill.",
@@ -102,6 +109,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Pepper, sorridente, escreve os convites com uma pena enquanto Carrot segura um envelope. Um passarinho branco espera no parapeito da janela.",
         "de": "Pepper schreibt lächelnd mit einer Feder Einladungen, während Carrot einen Umschlag hochhält. Auf dem Fensterbrett wartet ein kleiner weißer Vogel.",
         "it": "Pepper, sorridente, scrive gli inviti con una penna d’oca mentre Carrot tiene in mano una busta. Un uccellino bianco aspetta sul davanzale.",
+        "el": "Η Πιπεριά γράφει χαμογελαστή προσκλήσεις με φτερό, ενώ ο Καροτούλης κρατά ψηλά έναν φάκελο. Ένα μικρό άσπρο πουλί περιμένει στο περβάζι.",
     },
     "e08p02-3": {
         "en": "Coriander, at her window with her invitation, gives a thumbs-up as Pepper and Carrot fly past on a broom. A grumpy black hen sits beside her.",
@@ -114,6 +122,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Uma bruxa de cabelos cacheados, na janela e com o convite na mão, faz sinal de positivo enquanto Pepper e Carrot passam voando numa vassoura. Ao lado dela, uma galinha preta de cara amarrada.",
         "de": "Eine Hexe mit lockigem Haar hält an ihrem Fenster die Einladung in der Hand und reckt den Daumen hoch, als Pepper und Carrot auf einem Besen vorbeifliegen. Neben ihr sitzt ein mürrisches schwarzes Huhn.",
         "it": "Una strega dai capelli ricci, alla finestra con l’invito in mano, alza il pollice mentre Pepper e Carrot passano in volo su una scopa. Accanto a lei, una gallina nera imbronciata.",
+        "el": "Μια μάγισσα με σγουρά μαλλιά, στο παράθυρό της με την πρόσκληση στο χέρι, σηκώνει τον αντίχειρα καθώς η Πιπεριά και ο Καροτούλης περνούν πετώντας με μια σκούπα. Δίπλα της κάθεται μια κατσουφιασμένη μαύρη κότα.",
     },
     "e08p02-4": {
         "en": "Seen from above, Shichimi waves from a green clearing by a steaming cauldron, her invitation in her other hand and her fox at her feet. Pepper waves back from her broom.",
@@ -126,6 +135,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Vista de cima: uma jovem bruxa de cabelos claros acena de uma clareira verde, ao lado de um caldeirão fumegante, com o convite na outra mão e a raposa aos pés. Pepper acena de volta da vassoura.",
         "de": "Von oben gesehen: Eine junge Hexe mit hellem Haar winkt von einer grünen Lichtung neben einem dampfenden Kessel, die Einladung in der anderen Hand, ihren Fuchs zu Füßen. Pepper winkt von ihrem Besen zurück.",
         "it": "Vista dall’alto: una giovane strega dai capelli chiari saluta con la mano da una radura verde, accanto a un calderone fumante, con l’invito nell’altra mano e la sua volpe ai piedi. Pepper ricambia il saluto dalla scopa.",
+        "el": "Από ψηλά: μια νεαρή μάγισσα με ανοιχτόχρωμα μαλλιά χαιρετά από ένα πράσινο ξέφωτο δίπλα σε ένα καζάνι που αχνίζει, με την πρόσκληση στο άλλο χέρι και την αλεπού της στα πόδια της. Η Πιπεριά της ανταποδίδει τον χαιρετισμό από τη σκούπα της.",
     },
     "e08p02-5": {
         "en": "Saffron reads her invitation with a smile on a balcony above the rooftops, her white cat beside her. Pepper and Carrot fly off towards the setting sun.",
@@ -138,6 +148,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Uma bruxa ruiva lê o convite sorrindo numa sacada acima dos telhados, com o gato branco ao lado. Pepper e Carrot se afastam voando rumo ao pôr do sol.",
         "de": "Eine rothaarige Hexe liest lächelnd ihre Einladung auf einem Balkon über den Dächern, ihre weiße Katze neben sich. Pepper und Carrot fliegen der untergehenden Sonne entgegen.",
         "it": "Una strega dai capelli rossi legge l’invito sorridendo su un balcone sopra i tetti, con il suo gatto bianco accanto. Pepper e Carrot volano via verso il tramonto.",
+        "el": "Μια μάγισσα διαβάζει χαμογελαστή την πρόσκλησή της σε ένα μπαλκόνι πάνω από τις στέγες, με τη λευκή γάτα της δίπλα της. Η Πιπεριά και ο Καροτούλης πετούν μακριά προς τον ήλιο που δύει.",
     },
     "e08p03-1": {
         "en": "Pepper’s cottage, its roof overgrown with greenery, stands at the edge of a wood beside a pond on a fine day. Bunting hangs across the porch.",
@@ -150,6 +161,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "A casinha de Pepper, com o telhado coberto de plantas, fica na beira de um bosque, junto a um lago, num dia de sol. Bandeirinhas pendem da varanda.",
         "de": "Peppers Häuschen mit grün überwachsenem Dach steht an einem schönen Tag am Waldrand neben einem Teich. Über der Veranda hängen Wimpelketten.",
         "it": "La casetta di Pepper, con il tetto coperto di verde, sorge al limitare di un bosco, accanto a uno stagno, in una bella giornata. Sotto il portico pendono le bandierine.",
+        "el": "Το σπιτάκι της Πιπεριάς, με τη στέγη σκεπασμένη από πρασινάδα, στέκει στην άκρη ενός δάσους δίπλα σε μια λιμνούλα, μια όμορφη μέρα. Σημαιάκια κρέμονται στη βεράντα.",
     },
     "e08p03-2": {
         "en": "Inside, bunting hangs from the beams and cupcakes, a cake and a teapot wait on the low table. Pepper throws up her arms; Carrot grins.",
@@ -162,6 +174,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Lá dentro, bandeirinhas pendem das vigas, e cupcakes, um bolo e um bule esperam na mesa baixa. Pepper ergue os braços; Carrot sorri de orelha a orelha.",
         "de": "Drinnen hängen Wimpelketten von den Balken, und auf dem niedrigen Tisch warten Muffins, ein Kuchen und eine Teekanne. Pepper reißt die Arme hoch; Carrot grinst.",
         "it": "All’interno, le bandierine pendono dalle travi; sul tavolino aspettano cupcake, una torta e una teiera. Pepper alza le braccia; Carrot è raggiante.",
+        "el": "Μέσα, σημαιάκια κρέμονται από τα δοκάρια, και κεκάκια, μια τούρτα και μια τσαγιέρα περιμένουν στο χαμηλό τραπέζι. Η Πιπεριά σηκώνει τα χέρια ψηλά· ο Καροτούλης χαμογελά πλατιά.",
     },
     "e08p03-3": {
         "en": "Later: Pepper waits at the table, chin in one hand, a cupcake in the other. Carrot dozes with his head on the table.",
@@ -174,6 +187,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Mais tarde: Pepper espera à mesa, com o queixo apoiado numa mão e um cupcake na outra. Carrot cochila com a cabeça sobre a mesa.",
         "de": "Später: Pepper wartet am Tisch, das Kinn in eine Hand gestützt, einen Muffin in der anderen. Carrot döst mit dem Kopf auf dem Tisch.",
         "it": "Più tardi: Pepper aspetta al tavolo, il mento appoggiato a una mano e un cupcake nell’altra. Carrot sonnecchia con la testa sul tavolo.",
+        "el": "Αργότερα: η Πιπεριά περιμένει στο τραπέζι, με το πιγούνι στο ένα χέρι και ένα κεκάκι στο άλλο. Ο Καροτούλης λαγοκοιμάται με το κεφάλι πάνω στο τραπέζι.",
     },
     "e08p04-1": {
         "en": "Rain pours down around the awning over the party table. Pepper, anxious, holds out a hand to the rain; Carrot sits soaked beside the table.",
@@ -186,6 +200,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Chove forte em volta do toldo armado sobre a mesa da festa. Pepper, aflita, estende a mão para a chuva; Carrot, encharcado, está sentado ao lado da mesa.",
         "de": "Rund um das Sonnensegel über dem Festtisch prasselt der Regen. Pepper streckt besorgt eine Hand in den Regen; Carrot sitzt durchnässt neben dem Tisch.",
         "it": "Piove a dirotto intorno alla tenda tesa sopra il tavolo della festa. Pepper, inquieta, tende una mano verso la pioggia; Carrot, fradicio, è seduto accanto al tavolo.",
+        "el": "Η βροχή πέφτει με το τουλούμι γύρω από την τέντα πάνω από το τραπέζι του πάρτι. Η Πιπεριά, ανήσυχη, απλώνει το χέρι στη βροχή· ο Καροτούλης κάθεται μουσκεμένος δίπλα στο τραπέζι.",
     },
     "e08p04-2": {
         "en": "Night and rain: Pepper sits alone by a lantern at the party table, scowling. Carrot sleeps curled up on the table.",
@@ -198,6 +213,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Noite e chuva: Pepper, sozinha junto a uma lanterna na mesa da festa, está de cara fechada. Carrot dorme enrolado sobre a mesa.",
         "de": "Nacht und Regen: Pepper sitzt allein und finster dreinblickend neben einer Laterne am Festtisch. Carrot schläft zusammengerollt auf dem Tisch.",
         "it": "Notte e pioggia: Pepper, sola accanto a una lanterna al tavolo della festa, aggrotta la fronte. Carrot dorme acciambellato sul tavolo.",
+        "el": "Νύχτα και βροχή: η Πιπεριά κάθεται μόνη δίπλα σε ένα φανάρι στο τραπέζι του πάρτι, συνοφρυωμένη. Ο Καροτούλης κοιμάται κουλουριασμένος πάνω στο τραπέζι.",
     },
     "e08p04-3": {
         "en": "Close-up of Pepper’s face under her hat in the rain, her eyes burning red, her mouth set in anger.",
@@ -210,6 +226,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Primeiro plano do rosto de Pepper sob o chapéu, na chuva: os olhos ardem em vermelho e a boca se crispa de raiva.",
         "de": "Nahaufnahme von Peppers Gesicht unter dem Hut im Regen: Ihre Augen glühen rot, der Mund ist vor Wut verkniffen.",
         "it": "Primo piano del viso di Pepper sotto il cappello, nella pioggia: gli occhi ardono di rosso e la bocca è serrata dalla rabbia.",
+        "el": "Κοντινό στο πρόσωπο της Πιπεριάς κάτω από το καπέλο της στη βροχή, με τα μάτια να καίνε κόκκινα και το στόμα σφιγμένο από θυμό.",
     },
     "e08p05-1": {
         "en": "Lightning. Pepper, furious, pulls a book with a demon’s face on its cover from the shelf. Carrot is terrified.",
@@ -222,6 +239,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Relâmpagos. Pepper, furiosa, tira da estante um livro com a cara de um demônio na capa. Carrot está apavorado.",
         "de": "Blitze. Pepper zieht wütend ein Buch mit einem Dämonengesicht auf dem Einband aus dem Regal. Carrot ist zu Tode erschrocken.",
         "it": "Lampi. Pepper, furiosa, estrae dallo scaffale un libro con il volto di un demone sulla copertina. Carrot è terrorizzato.",
+        "el": "Αστραπή. Η Πιπεριά, έξαλλη, τραβά από το ράφι ένα βιβλίο με πρόσωπο δαίμονα στο εξώφυλλο. Ο Καροτούλης είναι τρομοκρατημένος.",
     },
     "e08p05-2": {
         "en": "From above, in the rain, Pepper draws three glowing red magic circles on the ground with her wand, the open book in her other hand. Carrot watches.",
@@ -234,6 +252,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Vista de cima, sob a chuva, Pepper traça com a varinha três círculos mágicos vermelhos e brilhantes no chão, com o livro aberto na outra mão. Carrot observa.",
         "de": "Von oben, im Regen: Pepper zieht mit ihrem Zauberstab drei rot leuchtende Zauberkreise auf den Boden, das aufgeschlagene Buch in der anderen Hand. Carrot sieht zu.",
         "it": "Dall’alto, sotto la pioggia, Pepper traccia con la bacchetta tre cerchi magici rossi e luminosi sul terreno, con il libro aperto nell’altra mano. Carrot osserva.",
+        "el": "Από ψηλά, στη βροχή, η Πιπεριά χαράζει με το ραβδί της τρεις κόκκινους μαγικούς κύκλους που λάμπουν στο έδαφος, με το ανοιχτό βιβλίο στο άλλο χέρι. Ο Καροτούλης παρακολουθεί.",
     },
     "e08p05-3": {
         "en": "Red light from the circles floods the scene. Pepper, grim, holds the open book in the rain.",
@@ -246,6 +265,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "A luz vermelha dos círculos inunda a cena. Pepper, séria, segura o livro aberto na chuva.",
         "de": "Rotes Licht aus den Kreisen überflutet die Szene. Pepper hält mit grimmiger Miene das aufgeschlagene Buch in den Regen.",
         "it": "La luce rossa dei cerchi inonda la scena. Pepper, cupa, tiene il libro aperto sotto la pioggia.",
+        "el": "Κόκκινο φως από τους κύκλους πλημμυρίζει τη σκηνή. Η Πιπεριά, σκυθρωπή, κρατά το ανοιχτό βιβλίο στη βροχή.",
     },
     "e08p06-1": {
         "en": "Seen from behind, Pepper, the book in her hand, faces three huge demons with glowing red eyes rising in the storm, one holding a trident. Carrot, at her feet, is terrified.",
@@ -258,6 +278,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "De costas, Pepper, com o livro na mão, enfrenta três demônios enormes de olhos vermelhos e brilhantes que se erguem na tempestade; um deles empunha um tridente. Carrot, aos pés dela, está apavorado.",
         "de": "Von hinten gesehen: Pepper steht mit dem Buch in der Hand drei riesigen Dämonen mit rot glühenden Augen gegenüber, die sich im Sturm erheben; einer hält einen Dreizack. Carrot zu ihren Füßen ist zu Tode erschrocken.",
         "it": "Vista di spalle, Pepper, con il libro in mano, affronta tre enormi demoni dagli occhi rossi e luminosi che si ergono nella tempesta; uno impugna un tridente. Carrot, ai suoi piedi, è terrorizzato.",
+        "el": "Από πίσω, η Πιπεριά, με το βιβλίο στο χέρι, αντικρίζει τρεις τεράστιους δαίμονες με κόκκινα μάτια που λάμπουν, να υψώνονται μέσα στην καταιγίδα· ο ένας κρατά τρίαινα. Ο Καροτούλης, στα πόδια της, είναι τρομοκρατημένος.",
     },
     "e08p06-2": {
         "en": "Pepper, lit red, smiles a sly smile.",
@@ -270,6 +291,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "Pepper, iluminada de vermelho, abre um sorriso malicioso.",
         "de": "Pepper, rot beleuchtet, lächelt verschmitzt.",
         "it": "Pepper, illuminata di rosso, fa un sorriso furbo.",
+        "el": "Η Πιπεριά, φωτισμένη κόκκινα, χαμογελά πονηρά.",
     },
     "e08p06-3": {
         "en": "The party after all: by candlelight, Pepper clinks teacups with the biggest demon while Carrot laughs, and the other two demons smile around the table.",
@@ -282,6 +304,7 @@ ALT: dict[str, dict[str, str]] = {
         "pt": "No fim, a festa acontece: à luz de velas, Pepper brinda com sua xícara de chá com o maior dos demônios enquanto Carrot ri, e os outros dois demônios sorriem em volta da mesa.",
         "de": "Das Fest findet doch statt: Bei Kerzenschein stößt Pepper mit dem größten Dämon mit Teetassen an, während Carrot lacht, und die beiden anderen Dämonen lächeln am Tisch.",
         "it": "Alla fine la festa si fa: a lume di candela, Pepper brinda con la tazza da tè insieme al demone più grande mentre Carrot ride, e gli altri due demoni sorridono intorno al tavolo.",
+        "el": "Τελικά το πάρτι γίνεται: στο φως των κεριών, η Πιπεριά τσουγκρίζει φλιτζάνια τσαγιού με τον μεγαλύτερο δαίμονα ενώ ο Καροτούλης γελά, και οι άλλοι δύο δαίμονες χαμογελούν γύρω από το τραπέζι.",
     },
 }
 

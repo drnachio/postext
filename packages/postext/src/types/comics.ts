@@ -81,7 +81,7 @@ export interface LetteringConfig {
   /** Default: the lettering face of the document language
    *  (`defaultComicFont`): `Comic Neue`, `Zen Antique` for Japanese, `Noto
    *  Sans SC` for Simplified Chinese, `LXGW WenKai TC` for Traditional
-   *  Chinese, `Playpen Sans Arabic` for Arabic. */
+   *  Chinese, `Playpen Sans Arabic` for Arabic, `Comic Relief` for Greek. */
   fontFamily?: string;
   /** Default `7.5pt`. */
   fontSize?: Dimension;

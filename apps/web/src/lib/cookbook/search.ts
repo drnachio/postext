@@ -118,11 +118,21 @@ export const STOP_WORDS: Record<Locale, ReadonlySet<string>> = {
     "quale", "quando", "questo", "questa", "se", "si", "su", "sul", "sulla", "ti", "tra", "tu", "tuo",
     "tua", "un", "una", "uno",
   ]),
+  // Folded as the terms are: no tonos or dialytika, final sigma as σ
+  // ("πώς" → "πωσ", "τι" → "τι").
+  el: new Set([
+    "αν", "απο", "αυτα", "αυτη", "αυτο", "αυτοσ", "για", "δεν", "εινα", "ειναι", "ενα", "εναν",
+    "ενασ", "επι", "η", "θα", "και", "κατα", "με", "μετα", "μια", "μου", "να", "ο", "οι", "οπωσ",
+    "ου", "παρα", "περι", "ποιο", "ποια", "ποιοσ", "ποτε", "που", "προσ", "πωσ", "σασ", "σε",
+    "στα", "στη", "στην", "στο", "στον", "στουσ", "στισ", "τα", "την", "τησ", "τι", "τισ", "το",
+    "τον", "του", "τουσ", "των", "ωσ",
+  ]),
 };
 
 /** Lowercase and without diacritics: "Cómo" → "como", "Título" → "titulo". */
 export function foldText(text: string): string {
-  return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  // Greek final sigma folds into σ, so "τύπος" and "τύπου" share a stem.
+  return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ς/g, "σ");
 }
 
 /** Arabic spellings a reader types interchangeably, folded alike: no
@@ -187,6 +197,13 @@ function singular(term: string, locale: Locale): string {
     if (/[aeio]$/.test(term)) return term.slice(0, -1);
     return term;
   }
+  if (locale === "el") {
+    // πίνακες / πίνακας → πινακ, σελίδες / σελίδα → σελιδ, στήλες /
+    // στήλη → στηλ, γραμματοσειρές → γραμματοσειρ (folded)
+    if (term.length > 5 && /(εσ|ασ|οσ|ου|ων|ησ|ια)$/.test(term)) return term.slice(0, -2);
+    if (term.length > 4 && /[αεηοιυω]$/.test(term)) return term.slice(0, -1);
+    return term;
+  }
   if (locale === "ca") {
     // taules / taula → taul, imatges / imatge → imatg, colors → color
     if (term.length > 4 && /es$/.test(term)) return term.slice(0, -2);
@@ -220,7 +237,7 @@ export function makeProcessTerm(locale: Locale): (term: string) => string | null
 
 /** The search locale of a site locale segment, English for anything else. */
 export function searchLocale(locale: string): Locale {
-  return locale === "es" || locale === "ca" || locale === "pt" || locale === "fr" || locale === "de" || locale === "it" || locale === "zh" || locale === "ja" || locale === "ar" ? locale : "en";
+  return locale === "es" || locale === "ca" || locale === "pt" || locale === "fr" || locale === "de" || locale === "it" || locale === "el" || locale === "zh" || locale === "ja" || locale === "ar" ? locale : "en";
 }
 
 // ─── MiniSearch ─────────────────────────────────────────────────────────────
@@ -259,6 +276,7 @@ export const MINISEARCH_OPTIONS: Record<Locale, Options<SearchDocument>> = {
   fr: miniSearchOptions("fr"),
   de: miniSearchOptions("de"),
   it: miniSearchOptions("it"),
+  el: miniSearchOptions("el"),
   zh: miniSearchOptions("zh"),
   ja: miniSearchOptions("ja"),
   ar: miniSearchOptions("ar"),

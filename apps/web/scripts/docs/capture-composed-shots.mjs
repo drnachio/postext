@@ -29,7 +29,7 @@ import puppeteer from 'puppeteer-core';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []));
 const BASE = new URL(args.base ?? 'http://localhost:3112');
-const LOCALES = (args.locales ?? 'en,es,ca,fr,de,it,pt,zh,ja,ar').split(',');
+const LOCALES = (args.locales ?? 'en,es,ca,fr,de,it,pt,zh,ja,ar,el').split(',');
 const SHOTS = new Set((args.shots ?? 'sandbox-modes,template,tree,modules,map-notes,leader,grid,overlap,glyph-tab,reshape').split(','));
 const CHROME = process.env.COOKBOOK_CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const WEB = fileURLToPath(new URL('../../', import.meta.url));

@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildDocument, resolveCjkConfig, type CjkRegion, type PostextConfig } from 'postext';
 import { folioOfBook } from 'postext/production';
-import { DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_ZH_HANS } from './index.js';
+import { DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_EL, DEFAULT_MARKDOWN_ZH_HANS } from './index.js';
 import { createPostextGuideConfig } from '../context/guideConfig.js';
 import { GUIDE_FOLIO } from '../context/guideKit.js';
 import { SETTINGS_GROUPS, type SettingsGroupId } from '../sidebar/sections/registry.js';
@@ -43,14 +43,17 @@ const german = (await import(/* @vite-ignore */ new URL('../../../../apps/web/me
 const italian = (await import(/* @vite-ignore */ new URL('../../../../apps/web/messages/it.json', import.meta.url).href)) as {
   default: { Sandbox: Record<string, string> };
 };
+const greek = (await import(/* @vite-ignore */ new URL('../../../../apps/web/messages/el.json', import.meta.url).href)) as {
+  default: { Sandbox: Record<string, string> };
+};
 const siteLocales = (await import(/* @vite-ignore */ new URL('../../../../apps/web/src/i18n/locales.ts', import.meta.url).href)) as {
   LOCALE_INFO: Record<string, unknown>;
 };
 
-type Edition = 'en' | 'es' | 'ca' | 'zh-Hans' | 'ar' | 'ja' | 'pt-BR' | 'fr' | 'de' | 'it';
+type Edition = 'en' | 'es' | 'ca' | 'zh-Hans' | 'ar' | 'ja' | 'pt-BR' | 'fr' | 'de' | 'it' | 'el';
 const EDITIONS: Record<Edition, string> = {
   en: DEFAULT_MARKDOWN_EN, es: DEFAULT_MARKDOWN_ES, ca: DEFAULT_MARKDOWN_CA, 'zh-Hans': DEFAULT_MARKDOWN_ZH_HANS, ar: DEFAULT_MARKDOWN_AR,
-  ja: DEFAULT_MARKDOWN_JA, 'pt-BR': DEFAULT_MARKDOWN_PT_BR, fr: DEFAULT_MARKDOWN_FR, de: DEFAULT_MARKDOWN_DE, it: DEFAULT_MARKDOWN_IT,
+  ja: DEFAULT_MARKDOWN_JA, 'pt-BR': DEFAULT_MARKDOWN_PT_BR, fr: DEFAULT_MARKDOWN_FR, de: DEFAULT_MARKDOWN_DE, it: DEFAULT_MARKDOWN_IT, el: DEFAULT_MARKDOWN_EL,
 };
 
 const KANJI_DIGITS = '〇一二三四五六七八九';
@@ -77,7 +80,7 @@ function kanjiNumber(written: string): number {
 
 /** A number as an edition writes it — Arabic-Indic digits and the Arabic
  *  decimal separator ٫ in the Arabic one, a decimal comma in the Spanish,
- *  Catalan, Portuguese, French, German and Italian ones, kanji in the Japanese one — as a JavaScript number. */
+ *  Catalan, Portuguese, French, German, Italian and Greek ones, kanji in the Japanese one — as a JavaScript number. */
 const numberOf = (written: string | undefined): number =>
   /^[〇一二三四五六七八九十百千・]+$/.test(written ?? '')
     ? kanjiNumber(written!)
@@ -121,6 +124,7 @@ describe('what the guide says about itself and the Sandbox', () => {
       fr: /ce livre utilise (\d+(?:,\d+)?) points sur (\d+(?:,\d+)?)/,
       de: /dieses Buch verwendet (\d+(?:,\d+)?) auf (\d+(?:,\d+)?) Punkt/,
       it: /questo libro usa (\d+(?:,\d+)?) punti su (\d+(?:,\d+)?)/,
+      el: /αυτό το βιβλίο χρησιμοποιεί (\d+(?:,\d+)?) στιγμές σε (\d+(?:,\d+)?)/,
     };
     for (const edition of Object.keys(stated) as Edition[]) {
       const [, size, leading] = claim(edition, stated[edition]);
@@ -149,6 +153,7 @@ describe('what the guide says about itself and the Sandbox', () => {
       fr: SETTINGS_GROUPS.map((g) => french.default.Sandbox[g.labelKey]!.toLowerCase()),
       de: SETTINGS_GROUPS.map((g) => german.default.Sandbox[g.labelKey]!.replace(/&/g, 'und').toLowerCase()),
       it: SETTINGS_GROUPS.map((g) => italian.default.Sandbox[g.labelKey]!.toLowerCase()),
+      el: SETTINGS_GROUPS.map((g) => greek.default.Sandbox[g.labelKey]!.toLowerCase()),
     };
     const lists: Record<Edition, RegExp> = {
       en: /The \*\*Design\*\* panel edits[^:]*: ([^.]*)\./,
@@ -161,6 +166,7 @@ describe('what the guide says about itself and the Sandbox', () => {
       fr: /Le panneau \*\*Maquette\*\* édite[^:]*: ([^.]*)\./,
       de: /Das Bedienfeld \*\*Gestaltung\*\* bearbeitet[^:]*: ([^.]*)\./,
       it: /Il pannello \*\*Grafica\*\* modifica[^:]*: ([^.]*)\./,
+      el: /Το πάνελ \*\*Σχεδίαση\*\* επεξεργάζεται[^:]*: ([^.]*)\./,
     };
     for (const edition of Object.keys(lists) as Edition[]) {
       const list = claim(edition, lists[edition])[1]!.toLowerCase();
@@ -185,6 +191,7 @@ describe('what the guide says about itself and the Sandbox', () => {
       fr: french.default.Sandbox,
       de: german.default.Sandbox,
       it: italian.default.Sandbox,
+      el: greek.default.Sandbox,
     };
     const COUNT: Record<Edition, string[]> = {
       en: ['four', 'five', 'six'],
@@ -197,6 +204,7 @@ describe('what the guide says about itself and the Sandbox', () => {
       fr: ['quatre', 'cinq', 'six'],
       de: ['vier', 'fünf', 'sechs'],
       it: ['quattro', 'cinque', 'sei'],
+      el: ['τέσσερις', 'πέντε', 'έξι'],
     };
     const said: Record<Edition, [RegExp, RegExp, RegExp]> = {
       en: [/shows the same layout in (\w+) tabs: ([^.]*)\./, /, | and /, /^## The (\w+) views$/m],
@@ -209,6 +217,7 @@ describe('what the guide says about itself and the Sandbox', () => {
       fr: [/montre la même mise en page dans (\w+) onglets\u00a0: ([^.]*)\./, /, | et /, /^## Les (\w+) vues$/m],
       de: [/zeigt dasselbe Layout in (\p{L}+) Tabs: ([^.]*)\./u, /, | und /, /^## Die (\p{L}+) Ansichten$/mu],
       it: [/mostra la stessa impaginazione in (\w+) schede: ([^.]*)\./, /, | ed? /, /^## Le (\w+) viste$/m],
+      el: [/δείχνει την ίδια σελιδοποίηση σε (\p{L}+) καρτέλες: ([^.]*)\./u, /, | και /, /^## Οι (\p{L}+) προβολές$/mu],
     };
     const count = (edition: Edition, word: string) => COUNT[edition].indexOf(word) + 4;
     for (const edition of Object.keys(said) as Edition[]) {
@@ -240,6 +249,7 @@ describe('what the guide says about itself and the Sandbox', () => {
       fr: { mainland: 'Chine continentale', taiwan: 'Taïwan', hongkong: 'Hong Kong' },
       de: { mainland: 'Festland', taiwan: 'Taiwan', hongkong: 'Hongkong' },
       it: { mainland: 'Cina continentale', taiwan: 'Taiwan', hongkong: 'Hong Kong' },
+      el: { mainland: 'ηπειρωτική Κίνα', taiwan: 'Ταϊβάν', hongkong: 'Χονγκ Κονγκ' },
     };
     // The sentence that says so, up to the mark that ends it.
     const sentences: Record<Edition, RegExp> = {
@@ -253,6 +263,7 @@ describe('what the guide says about itself and the Sandbox', () => {
       fr: /([^.]*)chaque signe sur un carré entier/,
       de: /([^.]*)jedem Zeichen ein volles Quadrat/,
       it: /([^.]*)conserva ogni segno a quadrato pieno/,
+      el: /([^.]*)κάθε σημείο σε ολόκληρο τετράγωνο/,
     };
     for (const edition of Object.keys(sentences) as Edition[]) {
       const subject = claim(edition, sentences[edition])[1]!;
@@ -274,10 +285,10 @@ describe('what the guide says about itself and the Sandbox', () => {
       figures: figure?.name === '图' && figure.resetOn === 'h1',
     };
     const features: [keyof typeof uses, RegExp][] = [
-      ['grid', /\bgrid\b|retícula|\bgrade\b|grille|Raster|griglia|شبكة/],
-      ['pageNumbers', /page numbers|folios|folis|fólios|numéros de page|Paginas|Seitenzahlen|i folio|numeri di pagina|أرقام (?:ال)?صفح|ترقيم (?:ال)?صفح/],
-      ['chapters', /\bchapters\b|capítulos|capítols|chapitres|\bKapitel\b|capitoli|فصول/],
-      ['figures', /\bfigures\b|figuras|Abbildungen|أشكال/],
+      ['grid', /\bgrid\b|retícula|\bgrade\b|grille|Raster|griglia|πλέγμα|شبكة/],
+      ['pageNumbers', /page numbers|folios|folis|fólios|numéros de page|Paginas|Seitenzahlen|i folio|numeri di pagina|αριθμ\S* σελίδ|أرقام (?:ال)?صفح|ترقيم (?:ال)?صفح/],
+      ['chapters', /\bchapters\b|capítulos|capítols|chapitres|\bKapitel\b|capitoli|κεφάλαια|فصول/],
+      ['figures', /\bfigures\b|figuras|Abbildungen|εικόνες|أشكال/],
     ];
     const sentences: Partial<Record<Edition, RegExp>> = {
       en: /The Chinese edition of this guide ([^.]*)\./,
@@ -288,11 +299,12 @@ describe('what the guide says about itself and the Sandbox', () => {
       fr: /L’édition chinoise de ce guide ([^.]*)\./,
       de: /Die chinesische Ausgabe dieses Leitfadens ([^.]*)\./,
       it: /L’edizione cinese di questa guida ([^.]*)\./,
+      el: /Η κινεζική έκδοση αυτού του οδηγού ([^.]*)\./,
     };
     for (const edition of Object.keys(sentences) as Edition[]) {
       const said = claim(edition, sentences[edition]!)[1]!;
       // “All of it”: everything the paragraph lists.
-      if (/\ball of it\b|lo usa todo|ho fa servir tot|usa tudo|utilise tout|nutzt alles|usa tutto/.test(said)) expect(Object.values(uses).every(Boolean), `${edition}: “${said}”`).toBe(true);
+      if (/\ball of it\b|lo usa todo|ho fa servir tot|usa tudo|utilise tout|nutzt alles|usa tutto|τα χρησιμοποιεί όλα/.test(said)) expect(Object.values(uses).every(Boolean), `${edition}: “${said}”`).toBe(true);
       for (const [feature, words] of features) {
         if (words.test(said)) expect(uses[feature], `${edition}: ${feature} in “${said}”`).toBe(true);
       }
@@ -332,16 +344,17 @@ describe('what the guide says about itself and the Sandbox', () => {
     // The site's locales, as its language switcher offers them.
     const site = Object.keys(siteLocales.LOCALE_INFO);
     const names: Record<Edition, Record<string, string>> = {
-      en: { en: 'English', es: 'Spanish', ca: 'Catalan', pt: 'Brazilian Portuguese', zh: 'Simplified Chinese', ja: 'Japanese', ar: 'Arabic', fr: 'French', de: 'German', it: 'Italian' },
-      es: { en: 'inglés', es: 'español', ca: 'catalán', pt: 'portugués de Brasil', zh: 'chino simplificado', ja: 'japonés', ar: 'árabe', fr: 'francés', de: 'alemán', it: 'italiano' },
-      ca: { en: 'anglès', es: 'castellà', ca: 'català', pt: 'portuguès del Brasil', zh: 'xinès simplificat', ja: 'japonès', ar: 'àrab', fr: 'francès', de: 'alemany', it: 'italià' },
-      'zh-Hans': { en: '英文', es: '西班牙文', ca: '加泰罗尼亚文', pt: '巴西葡萄牙文', zh: '简体中文', ja: '日文', ar: '阿拉伯文', fr: '法文', de: '德文', it: '意大利文' },
-      ar: { en: 'الإنجليزية', es: 'الإسبانية', ca: 'الكتالانية', pt: 'البرتغالية البرازيلية', zh: 'الصينية المبسّطة', ja: 'اليابانية', ar: 'العربية', fr: 'الفرنسية', de: 'الألمانية', it: 'الإيطالية' },
-      ja: { en: '英語', es: 'スペイン語', ca: 'カタルーニャ語', pt: 'ブラジル・ポルトガル語', zh: '簡体字中国語', ja: '日本語', ar: 'アラビア語', fr: 'フランス語', de: 'ドイツ語', it: 'イタリア語' },
-      'pt-BR': { en: 'inglês', es: 'espanhol', ca: 'catalão', pt: 'português do Brasil', zh: 'chinês simplificado', ja: 'japonês', ar: 'árabe', fr: 'francês', de: 'alemão', it: 'italiano' },
-      fr: { en: 'anglais', es: 'espagnol', ca: 'catalan', pt: 'portugais du Brésil', zh: 'chinois simplifié', ja: 'japonais', ar: 'arabe', fr: 'français', de: 'allemand', it: 'italien' },
-      de: { en: 'Englisch', es: 'Spanisch', ca: 'Katalanisch', pt: 'brasilianisches Portugiesisch', zh: 'vereinfachtes Chinesisch', ja: 'Japanisch', ar: 'Arabisch', fr: 'Französisch', de: 'Deutsch', it: 'Italienisch' },
-      it: { en: 'inglese', es: 'spagnolo', ca: 'catalano', pt: 'portoghese del Brasile', zh: 'cinese semplificato', ja: 'giapponese', ar: 'arabo', fr: 'francese', de: 'tedesco', it: 'italiano' },
+      en: { en: 'English', es: 'Spanish', ca: 'Catalan', pt: 'Brazilian Portuguese', zh: 'Simplified Chinese', ja: 'Japanese', ar: 'Arabic', fr: 'French', de: 'German', it: 'Italian', el: 'Greek' },
+      es: { en: 'inglés', es: 'español', ca: 'catalán', pt: 'portugués de Brasil', zh: 'chino simplificado', ja: 'japonés', ar: 'árabe', fr: 'francés', de: 'alemán', it: 'italiano', el: 'griego' },
+      ca: { en: 'anglès', es: 'castellà', ca: 'català', pt: 'portuguès del Brasil', zh: 'xinès simplificat', ja: 'japonès', ar: 'àrab', fr: 'francès', de: 'alemany', it: 'italià', el: 'grec' },
+      'zh-Hans': { en: '英文', es: '西班牙文', ca: '加泰罗尼亚文', pt: '巴西葡萄牙文', zh: '简体中文', ja: '日文', ar: '阿拉伯文', fr: '法文', de: '德文', it: '意大利文', el: '希腊文' },
+      ar: { en: 'الإنجليزية', es: 'الإسبانية', ca: 'الكتالانية', pt: 'البرتغالية البرازيلية', zh: 'الصينية المبسّطة', ja: 'اليابانية', ar: 'العربية', fr: 'الفرنسية', de: 'الألمانية', it: 'الإيطالية', el: 'اليونانية' },
+      ja: { en: '英語', es: 'スペイン語', ca: 'カタルーニャ語', pt: 'ブラジル・ポルトガル語', zh: '簡体字中国語', ja: '日本語', ar: 'アラビア語', fr: 'フランス語', de: 'ドイツ語', it: 'イタリア語', el: 'ギリシャ語' },
+      'pt-BR': { en: 'inglês', es: 'espanhol', ca: 'catalão', pt: 'português do Brasil', zh: 'chinês simplificado', ja: 'japonês', ar: 'árabe', fr: 'francês', de: 'alemão', it: 'italiano', el: 'grego' },
+      fr: { en: 'anglais', es: 'espagnol', ca: 'catalan', pt: 'portugais du Brésil', zh: 'chinois simplifié', ja: 'japonais', ar: 'arabe', fr: 'français', de: 'allemand', it: 'italien', el: 'grec' },
+      de: { en: 'Englisch', es: 'Spanisch', ca: 'Katalanisch', pt: 'brasilianisches Portugiesisch', zh: 'vereinfachtes Chinesisch', ja: 'Japanisch', ar: 'Arabisch', fr: 'Französisch', de: 'Deutsch', it: 'Italienisch', el: 'Griechisch' },
+      it: { en: 'inglese', es: 'spagnolo', ca: 'catalano', pt: 'portoghese del Brasile', zh: 'cinese semplificato', ja: 'giapponese', ar: 'arabo', fr: 'francese', de: 'tedesco', it: 'italiano', el: 'greco' },
+      el: { en: 'αγγλικά', es: 'ισπανικά', ca: 'καταλανικά', pt: 'πορτογαλικά Βραζιλίας', zh: 'απλοποιημένα κινεζικά', ja: 'ιαπωνικά', ar: 'αραβικά', fr: 'γαλλικά', de: 'γερμανικά', it: 'ιταλικά', el: 'ελληνικά' },
     };
     const lists: Record<Edition, RegExp> = {
       en: /The interface speaks ([^;.]*)/,
@@ -354,6 +367,7 @@ describe('what the guide says about itself and the Sandbox', () => {
       fr: /L’interface parle ([^;.]*)/,
       de: /Die Oberfläche spricht ([^;.]*)/,
       it: /L’interfaccia parla ([^;.]*)/,
+      el: /Η διεπαφή μιλά ([^;.]*)/,
     };
     for (const edition of Object.keys(lists) as Edition[]) {
       const list = claim(edition, lists[edition])[1]!;
@@ -456,6 +470,22 @@ describe('what the guide says about itself and the Sandbox', () => {
     for (const [, name] of md.matchAll(/gruppo \*\*([^*]+)\*\*/g)) expect(groupNames.has(name!), name).toBe(true);
   });
 
+  it('names the Greek interface’s panels and groups by their labels', () => {
+    const md = DEFAULT_MARKDOWN_EL;
+    const labels = greek.default.Sandbox;
+    // The activity bar's panels, in its order (`ActivityBar.tsx`).
+    const panels = ['navBooks', 'navChapters', 'navManuscript', 'navResources', 'navFonts', 'navDesign', 'navCover', 'navWarnings'];
+    const tour = claim('el', /εναλλάσσει οκτώ πάνελ – ([^.]*?), ο τελευταίος/)[1]!;
+    expect(tour.split(/, | και /)).toEqual(panels.map((key) => labels[key]));
+    // Every “πάνελ **…**” is a panel and every “ομάδα **…**” a group of
+    // the Design panel; a panel is never a πίνακας, the word for a table.
+    const panelNames = new Set(panels.map((key) => labels[key]));
+    for (const [, name] of md.matchAll(/πάνελ \*\*([^*]+)\*\*/g)) expect(panelNames.has(name!), name).toBe(true);
+    const groupNames = new Set(SETTINGS_GROUPS.map((g) => labels[g.labelKey]));
+    for (const [, name] of md.matchAll(/ομάδα \*\*([^*]+)\*\*/g)) expect(groupNames.has(name!), name).toBe(true);
+    for (const name of panelNames) expect(md, name).not.toMatch(new RegExp(`πίνακ\\p{L}* \\**${name}`, 'u'));
+  });
+
   it('describes the book in 3D as the Folio settings set it', () => {
     // Paper weight, stock, binding, surface and light, as the chapter on the
     // Folio view states them.
@@ -471,6 +501,7 @@ describe('what the guide says about itself and the Sandbox', () => {
       fr: [/Ce guide est relié ([^.]*)\./, /dos carré collé/, /couché brillant de (\d+) grammes/, /feutre/, /lumière de studio/],
       de: [/Dieser Leitfaden ist als ([^.]*)\./, /klebegebunden/, /glänzend gestrichenem Papier von (\d+) Gramm/, /Filz/, /Studiolicht/],
       it: [/Questa guida è una brossura ([^.]*)\./, /fresata/, /patinata lucida da (\d+) grammi/, /feltro/, /luce da studio/],
+      el: [/Αυτός ο οδηγός είναι δεμένος ως ([^.]*)\./, /κολλητός/, /γυαλιστερό χαρτί (\d+) γραμμαρίων/, /τσόχα/, /φωτισμό στούντιο/],
     };
     for (const edition of Object.keys(said) as Edition[]) {
       const [sentence, binding, paper, surface, light] = said[edition];
@@ -520,6 +551,7 @@ describe('what the guide says about itself and the Sandbox', () => {
       fr: [new RegExp(`${vertical}la vue HTML ([^;.]*)`), /\bhauteur\b/, /\blargeur\b/],
       de: [new RegExp(`${vertical}die HTML-Ansicht ([^;.]*)`), /Höhe/, /Breite/],
       it: [new RegExp(`${vertical}la vista HTML ([^;.]*)`), /altezza/, /larghezza/],
+      el: [new RegExp(`${vertical}η προβολή HTML ([^;.]*)`), /ύψος/, /πλάτος/],
     };
     for (const edition of Object.keys(clauses) as Edition[]) {
       const [sentence, height, width] = clauses[edition];

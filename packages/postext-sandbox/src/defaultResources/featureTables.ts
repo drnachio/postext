@@ -99,6 +99,21 @@ export function featureTableModel(lang: GuideLang): TableModel {
       ],
     );
   }
+  if (lang === 'el') {
+    const yes = '**Ναι**';
+    return table(
+      ['Δυνατότητα', 'CSS', 'Postext'],
+      [
+        ['Στήλες εξισορροπημένες με βάση το περιεχόμενο', 'Μερικώς', yes],
+        ['Ορφανές, χήρες και κοντές τελευταίες γραμμές', 'Άνισα', yes],
+        ['Βέλτιστη αλλαγή γραμμών στην παράγραφο (Knuth-Plass)', 'Όχι', yes],
+        ['Εικόνες που κινούνται μετά την παραπομπή τους', 'Όχι', yes],
+        ['Πλέγμα γραμμών βάσης ανάμεσα στις στήλες', 'Όχι', yes],
+        ['Τρέχουσες κεφαλίδες, αριθμοί σελίδων και σελιδοποιημένα περιεχόμενα', 'Όχι', yes],
+        ['PDF με ετικέτες από την ίδια πηγή', 'Όχι', yes],
+      ],
+    );
+  }
   if (lang === 'it') {
     const yes = '**Sì**';
     return table(
@@ -249,6 +264,22 @@ export function toolsTableModel(lang: GuideLang): TableModel {
       ],
     );
   }
+  if (lang === 'el') {
+    const full = '**Πλήρης**';
+    const yes = '**Ναι**';
+    const basic = 'Βασικός';
+    const partial = 'Μερικώς';
+    return table(
+      ['Εργαλείο', 'Εκδοτικός έλεγχος', 'Στον ιστό', 'Ενσωματώσιμο', 'Ανοιχτού κώδικα'],
+      [
+        ['Επεξεργαστές κειμένου', basic, partial, 'Όχι', 'Όχι'],
+        ['Adobe InDesign', full, 'Όχι', 'Όχι', 'Όχι'],
+        ['LaTeX', full, 'Όχι', 'Όχι', yes],
+        ['CSS σελιδοποίησης', partial, yes, partial, yes],
+        ['Postext', full, yes, yes, yes],
+      ],
+    );
+  }
   if (lang === 'it') {
     const full = '**Completo**';
     const yes = '**Sì**';
@@ -388,6 +419,19 @@ export function placementTableModel(lang: GuideLang): TableModel {
         ['`align`', '`left` · `center` · `right`', 'Position dans cette largeur'],
         ['`rotate`', '`ccw` · `cw`', 'Un quart de tour, sur une page à part'],
         ['`captionSide`', 'oui · non', 'Légende dans la colonne latérale'],
+      ],
+    );
+  }
+  if (lang === 'el') {
+    return table(
+      ['Πεδίο', 'Τιμές', 'Αποτέλεσμα'],
+      [
+        ['`position`', '`auto` · `top` · `bottom` · `here`', 'Η πρώτη ελεύθερη θέση, η κορυφή ή η βάση της στήλης, ή το ακριβές σημείο'],
+        ['`span`', '`column` · `page` · `side`', 'Μία στήλη, όλη η σελίδα ή η πλευρική στήλη'],
+        ['`width`', '0–1', 'Κλάσμα του διαθέσιμου πλάτους'],
+        ['`align`', '`left` · `center` · `right`', 'Θέση μέσα σε αυτό το πλάτος'],
+        ['`rotate`', '`ccw` · `cw`', 'Ένα τέταρτο της στροφής, σε δική του σελίδα'],
+        ['`captionSide`', 'ναι · όχι', 'Λεζάντα στην πλευρική στήλη'],
       ],
     );
   }

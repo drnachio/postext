@@ -15,6 +15,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Markdown", "Manière d’écrire du texte mis en forme en texte brut : # pour les titres, * pour l’emphase, - pour les listes. Postext lit les chapitres de livres écrits ainsi."],
     de: ["Markdown", "Eine Klartextschreibweise für formatierten Text: # für Überschriften, * für Hervorhebungen, - für Listen. Postext liest Buchkapitel, die darin geschrieben sind."],
     it: ["Markdown", "Un modo di scrivere testo formattato in testo semplice: # per i titoli, * per l’enfasi, - per gli elenchi. Postext legge i capitoli dei libri scritti così."],
+    el: ["Markdown", "Τρόπος γραφής μορφοποιημένου κειμένου σε απλό κείμενο: # για τις επικεφαλίδες, * για την έμφαση, - για τις λίστες. Το Postext διαβάζει κεφάλαια βιβλίων γραμμένα σε αυτό."],
   }),
   term("directive", "web", {
     en: ["Directive", "Postext's extension to Markdown for things Markdown lacks, written with colons: :::callout for a box, :ref[…] for a cross-reference."],
@@ -27,6 +28,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Directive", "L’extension de Markdown propre à Postext pour ce qui manque à Markdown, écrite avec des deux-points : :::callout pour un encadré, :ref[…] pour un renvoi."],
     de: ["Direktive", "Die Erweiterung von Markdown in Postext für das, was Markdown fehlt, mit Doppelpunkten geschrieben: :::callout für einen Kasten, :ref[…] für einen Querverweis."],
     it: ["Direttiva", "L’estensione di Postext a Markdown per ciò che a Markdown manca, scritta con i due punti: :::callout per un riquadro, :ref[…] per un rimando."],
+    el: ["Οδηγία", "Η επέκταση του Postext στο Markdown για ό,τι λείπει από το Markdown, γραμμένη με άνω και κάτω τελείες: :::callout για ένα πλαίσιο, :ref[…] για μια εσωτερική παραπομπή (directive)."],
   }),
   term("frontmatter", "web", {
     en: ["Frontmatter", "A block of settings at the top of a file, between two lines of ---, such as the title and author of a chapter. Not the same as a book's front matter."],
@@ -39,6 +41,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Frontmatter", "Bloc de réglages en tête d’un fichier, entre deux lignes de ---, comme le titre et l’auteur d’un chapitre. À ne pas confondre avec les pages liminaires d’un livre (front matter en anglais)."],
     de: ["Frontmatter", "Ein Block mit Einstellungen am Anfang einer Datei, zwischen zwei Zeilen aus ---, etwa Titel und Autor eines Kapitels. Nicht zu verwechseln mit der Titelei eines Buchs (englisch front matter)."],
     it: ["Frontmatter", "Blocco di impostazioni in testa a un file, tra due righe di ---, come il titolo e l’autore di un capitolo. Da non confondere con le pagine preliminari di un libro (front matter in inglese)."],
+    el: ["Frontmatter", "Ένα τμήμα ρυθμίσεων στην αρχή ενός αρχείου, ανάμεσα σε δύο γραμμές ---, όπως ο τίτλος και ο συγγραφέας ενός κεφαλαίου. Δεν πρέπει να συγχέεται με τα προκαταρκτικά ενός βιβλίου (front matter)."],
   }),
   term("vdt", "web", {
     en: ["Virtual Document Tree", "Postext's laid-out book: every page, line and glyph with its position, ready for a renderer to draw."],
@@ -51,6 +54,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Arbre de document virtuel (VDT)", "Le livre mis en page par Postext : chaque page, chaque ligne et chaque glyphe avec sa position, prêts à être dessinés par un moteur de rendu."],
     de: ["Virtueller Dokumentbaum", "Das gesetzte Buch in Postext: jede Seite, jede Zeile und jede Glyphe mit ihrer Position, bereit, von einem Renderer gezeichnet zu werden."],
     it: ["Albero virtuale del documento (VDT)", "Il libro impaginato da Postext: ogni pagina, riga e glifo con la sua posizione, pronti perché un renderer li disegni."],
+    el: ["Εικονικό δέντρο εγγράφου (VDT)", "Το σελιδοποιημένο βιβλίο του Postext: κάθε σελίδα, γραμμή και γλύφος με τη θέση του, έτοιμα για να τα σχεδιάσει ένας renderer (Virtual Document Tree)."],
   }),
   term("renderer", "web", {
     en: ["Renderer", "The part that draws the laid-out pages in one output: canvas, HTML or PDF. The layout is the same for all three."],
@@ -63,6 +67,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Moteur de rendu", "La partie qui dessine les pages mises en page dans une sortie : canvas, HTML ou PDF. La mise en page est la même pour les trois."],
     de: ["Renderer", "Der Teil, der die gesetzten Seiten in einer Ausgabe zeichnet: Canvas, HTML oder PDF. Das Layout ist für alle drei dasselbe."],
     it: ["Renderer", "La parte che disegna le pagine impaginate in un output: canvas, HTML o PDF. L’impaginazione è la stessa per tutti e tre."],
+    el: ["Renderer", "Το τμήμα που σχεδιάζει τις σελιδοποιημένες σελίδες σε μία έξοδο: καμβά, HTML ή PDF. Η σελιδοποίηση είναι η ίδια και για τις τρεις."],
   }),
   term("canvas", "web", {
     en: ["Canvas", "The HTML element a web page draws pixels on with JavaScript. The Sandbox previews pages on it."],
@@ -75,6 +80,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Canvas", "L’élément HTML sur lequel une page web dessine des pixels avec JavaScript. Le Sandbox y affiche l’aperçu des pages."],
     de: ["Canvas", "Das HTML-Element, auf das eine Webseite mit JavaScript Pixel zeichnet. Die Sandbox zeigt darauf die Vorschau der Seiten."],
     it: ["Canvas", "L’elemento HTML su cui una pagina web disegna pixel con JavaScript. La Sandbox vi mostra l’anteprima delle pagine."],
+    el: ["Καμβάς (canvas)", "Το στοιχείο HTML πάνω στο οποίο μια ιστοσελίδα σχεδιάζει pixel με JavaScript. Το Sandbox δείχνει εκεί την προεπισκόπηση των σελίδων."],
   }),
   term("web-worker", "web", {
     en: ["Web Worker", "A script the browser runs in the background, apart from the page, so long work such as laying out a book does not freeze the interface."],
@@ -87,6 +93,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Web Worker", "Script que le navigateur exécute en arrière-plan, à l’écart de la page, pour qu’un long travail comme la mise en page d’un livre ne fige pas l’interface."],
     de: ["Web Worker", "Ein Skript, das der Browser im Hintergrund, getrennt von der Seite, ausführt, damit lange Arbeiten wie das Setzen eines Buchs die Oberfläche nicht einfrieren."],
     it: ["Web Worker", "Script che il browser esegue in background, separato dalla pagina, perché un lavoro lungo come impaginare un libro non blocchi l’interfaccia."],
+    el: ["Web Worker", "Σενάριο κώδικα που ο φυλλομετρητής εκτελεί στο παρασκήνιο, χωριστά από τη σελίδα, ώστε μια μακρά εργασία, όπως η σελιδοποίηση ενός βιβλίου, να μην παγώνει το περιβάλλον χρήσης."],
   }),
   term("wasm", "web", {
     en: ["WebAssembly (WASM)", "A compact binary format browsers run at near-native speed, used by libraries that need heavy computation, such as font decompression."],
@@ -99,6 +106,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["WebAssembly (WASM)", "Format binaire compact que les navigateurs exécutent à une vitesse proche du natif, utilisé par les bibliothèques qui demandent de lourds calculs, comme la décompression des polices."],
     de: ["WebAssembly (WASM)", "Ein kompaktes Binärformat, das Browser nahezu mit nativer Geschwindigkeit ausführen. Bibliotheken, die viel rechnen müssen, nutzen es, etwa für das Entpacken von Schriften."],
     it: ["WebAssembly (WASM)", "Formato binario compatto che i browser eseguono a velocità quasi nativa, usato dalle librerie che richiedono calcoli pesanti, come la decompressione dei font."],
+    el: ["WebAssembly (WASM)", "Συμπαγής δυαδική μορφή που οι φυλλομετρητές εκτελούν με ταχύτητα σχεδόν εγγενή, για βιβλιοθήκες που χρειάζονται βαριούς υπολογισμούς, όπως η αποσυμπίεση γραμματοσειρών."],
   }),
   term("indexeddb", "web", {
     en: ["IndexedDB", "A database built into the browser. The Sandbox keeps your books and drafts in it, on your own device."],
@@ -111,6 +119,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["IndexedDB", "Base de données intégrée au navigateur. Le Sandbox y conserve vos livres et vos brouillons, sur votre propre appareil."],
     de: ["IndexedDB", "Eine in den Browser eingebaute Datenbank. Die Sandbox speichert darin Ihre Bücher und Entwürfe, auf Ihrem eigenen Gerät."],
     it: ["IndexedDB", "Database integrato nel browser. La Sandbox vi conserva i tuoi libri e le tue bozze, sul tuo dispositivo."],
+    el: ["IndexedDB", "Βάση δεδομένων ενσωματωμένη στον φυλλομετρητή. Το Sandbox φυλάει εκεί τα βιβλία και τα πρόχειρά σας, στη δική σας συσκευή."],
   }),
   term("headless", "web", {
     en: ["Headless", "Running without a visible window, for example generating PDFs on a server or in a script."],
@@ -123,6 +132,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Sans interface (headless)", "Exécution sans fenêtre visible, par exemple pour générer des PDF sur un serveur ou dans un script."],
     de: ["Headless", "Ausführung ohne sichtbares Fenster, etwa um PDFs auf einem Server oder in einem Skript zu erzeugen."],
     it: ["Headless", "Esecuzione senza una finestra visibile, per esempio per generare PDF su un server o in uno script."],
+    el: ["Headless", "Εκτέλεση χωρίς ορατό παράθυρο, για παράδειγμα για τη δημιουργία PDF σε έναν διακομιστή ή σε ένα σενάριο κώδικα."],
   }),
   term("opentype", "web", {
     en: ["OpenType", "The standard font format, which can hold features such as ligatures, small caps and vertical punctuation forms."],
@@ -135,6 +145,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["OpenType", "Le format de police standard, qui peut contenir des fonctionnalités comme les ligatures, les petites capitales et les formes verticales de la ponctuation."],
     de: ["OpenType", "Das Standardformat für Schriften, das Funktionen wie Ligaturen, Kapitälchen und vertikale Formen von Satzzeichen enthalten kann."],
     it: ["OpenType", "Il formato standard dei font, che può contenere funzioni come legature, maiuscoletto e forme verticali della punteggiatura."],
+    el: ["OpenType", "Η τυπική μορφή γραμματοσειρών, που μπορεί να περιέχει λειτουργίες όπως συμπλέκτες, μικρά κεφαλαία και κάθετες μορφές στίξης."],
   }),
   term("variable-font", "web", {
     en: ["Variable font", "One font file that holds a range of weights or widths, picked by a number instead of a separate file for each."],
@@ -147,6 +158,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Police variable", "Un seul fichier de police qui contient une gamme de graisses ou de chasses, choisies par un nombre au lieu d’un fichier distinct pour chacune."],
     de: ["Variable Font", "Eine einzige Schriftdatei, die einen ganzen Bereich von Stärken oder Breiten enthält, ausgewählt über eine Zahl statt über eine eigene Datei für jede."],
     it: ["Font variabile", "Un solo file di font che contiene una gamma di pesi o di larghezze, scelti con un numero invece che con un file separato per ciascuno."],
+    el: ["Μεταβλητή γραμματοσειρά", "Ένα μόνο αρχείο γραμματοσειράς που περιέχει μια κλίμακα βαρών ή πλατών, τα οποία επιλέγονται με έναν αριθμό αντί για ξεχωριστό αρχείο για το καθένα."],
   }),
   term("font-subset", "web", {
     en: ["Font subset", "A copy of a font that keeps only the characters a document uses, so the file is smaller. PDFs embed subsets."],
@@ -159,6 +171,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Sous-ensemble de police", "Copie d’une police qui ne garde que les caractères qu’utilise un document, pour un fichier plus léger. Les PDF incorporent des sous-ensembles."],
     de: ["Schrift-Subset", "Eine Kopie einer Schrift, die nur die Zeichen enthält, die ein Dokument verwendet, damit die Datei kleiner wird. PDFs betten Subsets ein."],
     it: ["Sottoinsieme di font", "Copia di un font che conserva solo i caratteri usati da un documento, così il file è più leggero. I PDF incorporano sottoinsiemi."],
+    el: ["Υποσύνολο γραμματοσειράς", "Αντίγραφο μιας γραμματοσειράς που κρατά μόνο τους χαρακτήρες που χρησιμοποιεί ένα έγγραφο, ώστε το αρχείο να είναι μικρότερο. Τα PDF ενσωματώνουν υποσύνολα."],
   }),
   term("vector-raster", "web", {
     en: ["Vector and raster", "A vector image is drawn from shapes and stays sharp at any size (SVG); a raster image is a grid of pixels (PNG, JPEG)."],
@@ -171,6 +184,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Vectoriel et matriciel", "Une image vectorielle est dessinée à partir de formes et reste nette à toute taille (SVG) ; une image matricielle est une grille de pixels (PNG, JPEG)."],
     de: ["Vektor- und Rastergrafik", "Eine Vektorgrafik wird aus Formen gezeichnet und bleibt in jeder Größe scharf (SVG); eine Rastergrafik ist ein Raster aus Pixeln (PNG, JPEG)."],
     it: ["Vettoriale e raster", "Un’immagine vettoriale è disegnata con forme e resta nitida a qualunque dimensione (SVG); un’immagine raster è una griglia di pixel (PNG, JPEG)."],
+    el: ["Διανυσματική και ψηφιογραφική εικόνα", "Η διανυσματική εικόνα σχεδιάζεται από σχήματα και μένει καθαρή σε κάθε μέγεθος (SVG)· η ψηφιογραφική (raster) είναι ένα πλέγμα από pixel (PNG, JPEG)."],
   }),
   term("tagged-pdf", "web", {
     en: ["Tagged PDF", "A PDF that carries a structure tree of headings, paragraphs, lists and figures with alternative text, so screen readers can read it in order."],
@@ -183,6 +197,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["PDF balisé", "PDF qui contient un arbre de structure de titres, paragraphes, listes et figures avec leur texte alternatif, pour que les lecteurs d’écran puissent le lire dans l’ordre."],
     de: ["Getaggtes PDF", "Ein PDF mit einem Strukturbaum aus Überschriften, Absätzen, Listen und Abbildungen mit Alternativtext, sodass Screenreader es in der richtigen Reihenfolge vorlesen können."],
     it: ["PDF con tag", "PDF che contiene un albero di struttura di titoli, paragrafi, elenchi e figure con testo alternativo, così i lettori di schermo possono leggerlo nell’ordine giusto."],
+    el: ["PDF με ετικέτες", "PDF που περιέχει ένα δέντρο δομής με επικεφαλίδες, παραγράφους, λίστες και εικόνες με εναλλακτικό κείμενο, ώστε οι αναγνώστες οθόνης να το διαβάζουν με τη σωστή σειρά."],
   }),
   term("alt-text", "web", {
     en: ["Alternative text", "A short description of an image for people who cannot see it, read aloud by screen readers."],
@@ -195,6 +210,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Texte alternatif", "Courte description d’une image pour les personnes qui ne peuvent pas la voir, lue à voix haute par les lecteurs d’écran."],
     de: ["Alternativtext", "Eine kurze Beschreibung eines Bildes für Menschen, die es nicht sehen können; Screenreader lesen sie vor."],
     it: ["Testo alternativo", "Breve descrizione di un’immagine per chi non può vederla, letta ad alta voce dai lettori di schermo."],
+    el: ["Εναλλακτικό κείμενο", "Σύντομη περιγραφή μιας εικόνας για όσους δεν μπορούν να τη δουν, που τη διαβάζουν φωναχτά οι αναγνώστες οθόνης."],
   }),
   term("bundle", "web", {
     en: ["Bundle (.postext)", "A single file that packs a book's chapters, configuration, fonts and images, so it opens the same anywhere."],
@@ -207,6 +223,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Paquet (.postext)", "Un seul fichier qui réunit les chapitres, la configuration, les polices et les images d’un livre, pour qu’il s’ouvre à l’identique partout."],
     de: ["Paket (.postext)", "Eine einzige Datei, die Kapitel, Konfiguration, Schriften und Bilder eines Buchs bündelt, sodass es sich überall gleich öffnet."],
     it: ["Pacchetto (.postext)", "Un unico file che raccoglie i capitoli, la configurazione, i font e le immagini di un libro, così si apre uguale ovunque."],
+    el: ["Πακέτο (.postext)", "Ένα μόνο αρχείο που περιέχει τα κεφάλαια, τη διαμόρφωση, τις γραμματοσειρές και τις εικόνες ενός βιβλίου, ώστε να ανοίγει ίδιο παντού."],
   }),
   term("preset", "web", {
     en: ["Preset", "A ready-made book in the Sandbox, with its design and sample text, to start from or study."],
@@ -219,6 +236,7 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Préréglage", "Un livre prêt à l’emploi dans le Sandbox, avec sa maquette et son texte d’exemple, pour partir de lui ou l’étudier."],
     de: ["Vorlage", "Ein fertiges Buch in der Sandbox mit Gestaltung und Beispieltext, um davon auszugehen oder es zu studieren."],
     it: ["Preset", "Un libro già pronto nella Sandbox, con il suo progetto grafico e un testo di esempio, da cui partire o da studiare."],
+    el: ["Preset", "Έτοιμο βιβλίο στο Sandbox, με τη σχεδίασή του και δείγμα κειμένου, για να ξεκινήσετε από αυτό ή να το μελετήσετε."],
   }),
   term("sandbox", "web", {
     en: ["Sandbox", "Postext's editor in the browser: write a book, change its design and see the pages update."],
@@ -231,5 +249,6 @@ export const WEB_TERMS: readonly GlossaryTerm[] = [
     fr: ["Sandbox", "L’éditeur de Postext dans le navigateur : écrivez un livre, changez sa maquette et voyez les pages se mettre à jour."],
     de: ["Sandbox", "Der Editor von Postext im Browser: Sie schreiben ein Buch, ändern seine Gestaltung und sehen, wie sich die Seiten aktualisieren."],
     it: ["Sandbox", "L’editor di Postext nel browser: scrivi un libro, cambi il progetto grafico e vedi le pagine aggiornarsi."],
+    el: ["Sandbox", "Ο επεξεργαστής του Postext στον φυλλομετρητή: γράψτε ένα βιβλίο, αλλάξτε τη σχεδίασή του και δείτε τις σελίδες να ενημερώνονται."],
   }),
 ];

@@ -50,7 +50,9 @@ export type HyphenationLocale =
   | 'it'
   | 'pt'
   | 'ca'
-  | 'nl';
+  | 'nl'
+  | 'el'
+  | 'grc';
 
 /**
  * A BCP 47 language tag: one of the bundled {@link HyphenationLocale} ids,

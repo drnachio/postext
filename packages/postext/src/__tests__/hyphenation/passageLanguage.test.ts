@@ -65,12 +65,12 @@ describe('the dictionary of a passage (#1547)', () => {
 
   it('divides no word in a language with no patterns, unless it is the text\'s own', () => {
     setHyphenationLocale('es');
-    expect(withHyphenationLanguage('el', () => hyphenateText(WORD))).toBe(WORD);
-    expect(withHyphenationLanguage('el', () => dictionaryInForce())).toBeNull();
-    // A Greek book is hyphenated with the English patterns: a passage in
-    // Greek keeps them.
-    setHyphenationLocale('el');
-    expect(withHyphenationLanguage('el-GR', () => dictionaryInForce())).toBe('en-us');
+    expect(withHyphenationLanguage('sv', () => hyphenateText(WORD))).toBe(WORD);
+    expect(withHyphenationLanguage('sv', () => dictionaryInForce())).toBeNull();
+    // A Swedish book is hyphenated with the English patterns: a passage in
+    // Swedish keeps them.
+    setHyphenationLocale('sv');
+    expect(withHyphenationLanguage('sv-SE', () => dictionaryInForce())).toBe('en-us');
   });
 
   it('applies the list of words kept whole of the passage\'s language', () => {

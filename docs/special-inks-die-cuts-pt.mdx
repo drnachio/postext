@@ -141,7 +141,7 @@ guessInkFinish('Barniz UVI mate'); // { kind: 'varnish', sheen: 'matte' }
 guessInkFinish('PANTONE 286 C');   // undefined
 ```
 
-`guessInkFinish(name)` lê o nome que uma amostra, uma separação ou uma tabela de tintas dá a uma tinta e devolve o acabamento que ele sugere, ou `undefined`. Conhece as palavras de cada acabamento e brilho nos dez idiomas do site e nos nomes usados pelos catálogos de cores, e os números da Pantone: de 801 a 814 são fluorescentes, de 871 a 877, as séries 8000 e 10000, metálicos. Uma palavra de verniz ou de hot stamping prevalece sobre uma de cor (`Gold foil` é um hot stamping, `Barniz oro` um verniz), uma de fluorescente sobre o branco, e um metal sobre o branco (`白金`, platina). O francês `or` fica de fora, porque também é a conjunção inglesa; `Or métallisé` continua sendo lido como metálico pela segunda palavra.
+`guessInkFinish(name)` lê o nome que uma amostra, uma separação ou uma tabela de tintas dá a uma tinta e devolve o acabamento que ele sugere, ou `undefined`. Conhece as palavras de cada acabamento e brilho nos onze idiomas do site e nos nomes usados pelos catálogos de cores, e os números da Pantone: de 801 a 814 são fluorescentes, de 871 a 877, as séries 8000 e 10000, metálicos. Uma palavra de verniz ou de hot stamping prevalece sobre uma de cor (`Gold foil` é um hot stamping, `Barniz oro` um verniz), uma de fluorescente sobre o branco, e um metal sobre o branco (`白金`, platina). O francês `or` fica de fora, porque também é a conjunção inglesa; `Or métallisé` continua sendo lido como metálico pela segunda palavra.
 
 É uma sugestão, e nada a aplica em silêncio: o Sandbox a oferece como um botão, e o skill de portabilidade a informa no relatório.
 

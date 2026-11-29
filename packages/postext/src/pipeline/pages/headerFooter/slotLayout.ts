@@ -10,6 +10,7 @@ import { type DesignFrames, layoutDesignSlot, type ResolvedTextPrimitive } from 
 import { type DesignPlaceholderContext, resolveDesignText } from '../../../design/placeholders.js';
 import { plainDesignText } from '../../../design/richText.js';
 import { primitiveToBlock } from './primitives.js';
+import { toCapitals } from '../../text/greekCaps.js';
 
 /** Optional page-level inputs for `layoutSlotToVdt`. */
 export interface SlotLayoutExtras {
@@ -157,10 +158,10 @@ function withPrintedTitle(
   const print = (template: string): string => {
     const resolved = resolveDesignText(template, placeholders, el.inlineMarks === true);
     const plain = el.inlineMarks ? plainDesignText(resolved) : resolved;
-    return upper ? plain.toLocaleUpperCase() : plain;
+    return upper ? toCapitals(plain) : plain;
   };
   const text = print(el.content);
-  const title = upper ? src.text.toLocaleUpperCase() : src.text;
+  const title = upper ? toCapitals(src.text) : src.text;
   if (text === title) return title === src.text ? src : { ...src, text };
   const prefixLen = print(el.content.slice(0, at)).length;
   if (title.length !== src.text.length || text.slice(prefixLen, prefixLen + title.length) !== title) return src;

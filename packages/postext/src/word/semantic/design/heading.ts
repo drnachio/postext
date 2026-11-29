@@ -128,8 +128,8 @@ function aroundTitle(ctx: WriterContext, b: ContentBlock, el: ResolvedDesignText
   const all = el.inlineMarks ? plainDesignText(raw) : raw;
   const at = all.indexOf(MARK);
   if (at < 0) return {};
-  const head = all.slice(0, at).replace(/^\s+/, '');
-  const tail = all.slice(at + MARK.length).split(MARK).join('').replace(/\s+$/, '');
+  const head = all.slice(0, at).trimStart();
+  const tail = all.slice(at + MARK.length).split(MARK).join('').trimEnd();
   const runs = (t: string): (() => string) | undefined => (/[^\s]/u.test(t) ? () => generatedRuns(ctx, [{ text: t }], `design:${el.id}`) : undefined);
   return { before: runs(head), after: runs(tail) };
 }

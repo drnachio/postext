@@ -302,6 +302,25 @@ def tidy(s: str) -> str:
     return s
 
 
+LINE_PX = 40  # page px: blocks whose centres are this close in height share a line
+
+
+def sort_lines(blocks: list[TextBlock], rtl: bool) -> list[TextBlock]:
+    """Blocks in reading order: lines top to bottom (a block joins the line
+    of the block above it when their centres are less than LINE_PX apart in
+    height), each line left to right, or right to left for `rtl`. Grouping
+    by distance, not by rounding the height, keeps two blocks of one line
+    together when they straddle a rounding boundary (the Greek "ΕΜΕΝΑ" and
+    its "!!!" on page 5, 2 px apart)."""
+    lines: list[list[TextBlock]] = []
+    for b in sorted(blocks, key=lambda b: b.centre[1]):
+        if lines and b.centre[1] - lines[-1][-1].centre[1] < LINE_PX / 2:
+            lines[-1].append(b)
+        else:
+            lines.append([b])
+    return [b for line in lines for b in sorted(line, key=lambda b: -b.centre[0] if rtl else b.centre[0])]
+
+
 def language_texts(lang: str, page: str, slots: list[Slot]) -> dict[str, str]:
     """{slot id: text} for `lang`: every text block is sorted into the slot
     whose balloon holds it (matched through the language's own balloon
@@ -345,7 +364,7 @@ def language_texts(lang: str, page: str, slots: list[Slot]) -> dict[str, str]:
         if slot.kind == "caption" and all(b.id in en_ids for b in blocks):
             blocks.sort(key=lambda b: en_ids.index(b.id))  # title, then FIN
         else:
-            blocks.sort(key=lambda b: (round(b.centre[1] / 40), -b.centre[0] if rtl else b.centre[0]))
+            blocks = sort_lines(blocks, rtl)
         shares = style_shares(blocks)
         parts = [block_text(b, slot.kind, shares) for b in blocks]
         if slot.kind == "caption":

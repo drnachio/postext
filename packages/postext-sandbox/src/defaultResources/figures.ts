@@ -28,6 +28,7 @@ const PIPELINE = byLang(
   { parse: 'Analyse', measure: 'Mesure', layout: 'Mise en page', config: 'Configuration', loop: ['jusqu’à', '5 passes'], aria: 'chaîne de traitement de Postext' },
   { parse: 'Parsen', measure: 'Messen', layout: 'Setzen', config: 'Konfiguration', loop: ['höchstens', '5 Läufe'], aria: 'Verarbeitungskette von Postext' },
   { parse: 'Analisi', measure: 'Misura', layout: 'Impaginazione', config: 'Configurazione', loop: ['fino a', '5 passate'], aria: 'catena di elaborazione di Postext' },
+  { parse: 'Ανάλυση', measure: 'Μέτρηση', layout: 'Σελιδοποίηση', config: 'Διαμόρφωση', loop: ['έως', '5 περάσματα'], aria: 'ροή επεξεργασίας του Postext' },
 );
 
 /** The Postext pipeline: Markdown and configuration → parse → measure →
@@ -77,6 +78,7 @@ const CONVERGENCE = byLang(
   { place: 'Placer', check: 'Vérifier', adjust: 'Ajuster', done: 'Convergé', ok: 'satisfait', conflict: 'conflit', iters: 'au plus 5 itérations', aria: 'boucle de convergence de la mise en page', itersWidth: 112 },
   { place: 'Platzieren', check: 'Prüfen', adjust: 'Anpassen', done: 'Konvergiert', ok: 'erfüllt', conflict: 'Konflikt', iters: 'höchstens 5 Durchläufe', aria: 'Konvergenzschleife des Layouts', itersWidth: 124 },
   { place: 'Collocare', check: 'Verificare', adjust: 'Regolare', done: 'Convergenza', ok: 'soddisfatto', conflict: 'conflitto', iters: 'fino a 5 iterazioni', aria: 'ciclo di convergenza dell’impaginazione', itersWidth: 110 },
+  { place: 'Τοποθέτηση', check: 'Έλεγχος', adjust: 'Διόρθωση', done: 'Σύγκλιση', ok: 'ικανοποιείται', conflict: 'σύγκρουση', iters: 'έως 5 επαναλήψεις', aria: 'βρόχος σύγκλισης της σελιδοποίησης', itersWidth: 106 },
 );
 
 /** The convergence loop: place → check → (conflict ⇒ adjust ⇒ back) until the
@@ -112,6 +114,7 @@ const SPEED = byLang(
   { withDom: 'Avec DOM', withoutDom: 'Sans DOM', faster: 'plus rapide', time: 'temps', aria: 'comparaison de vitesse entre la mesure avec DOM et sans DOM' },
   { withDom: 'Mit DOM', withoutDom: 'Ohne DOM', faster: 'schneller', time: 'Zeit', aria: 'Geschwindigkeitsvergleich zwischen der Messung mit DOM und ohne DOM' },
   { withDom: 'Con DOM', withoutDom: 'Senza DOM', faster: 'più veloce', time: 'tempo', aria: 'confronto di velocità tra la misura con DOM e quella senza DOM' },
+  { withDom: 'Με DOM', withoutDom: 'Χωρίς DOM', faster: 'ταχύτερη', time: 'χρόνος', aria: 'σύγκριση ταχύτητας ανάμεσα στη μέτρηση με DOM και χωρίς DOM' },
 );
 
 /** A two-bar chart contrasting DOM-based measurement with DOM-free measurement,
@@ -157,6 +160,7 @@ const ORPHAN_WIDOW = byLang(
   { foot: 'Veuve', head: 'Orpheline', aria: 'lignes veuve et orpheline de part et d’autre des colonnes' },
   { foot: 'Waise', head: 'Witwe', aria: 'Waise und Witwe zu beiden Seiten eines Spaltenumbruchs' },
   { foot: 'Vedova', head: 'Orfana', aria: 'righe vedova e orfana tra le colonne' },
+  { foot: 'Χήρα', head: 'Ορφανή', aria: 'χήρα και ορφανή γραμμή ανάμεσα σε στήλες' },
 );
 
 /** Two columns of text lines illustrating a widow (lone last line at the foot of
@@ -228,6 +232,10 @@ const KNUTH_PLASS = byLang(
     box: 'Scatola', glue: 'Colla', penalty: 'Penalità', measure: 'giustezza della riga · r = 0,42 · bruttezza 7',
     aria: 'primitive di Knuth-Plass: scatole, colle e penalità',
   },
+  {
+    box: 'Κουτί', glue: 'Ελαστικό', penalty: 'Ποινή', measure: 'πλάτος γραμμής · r = 0,42 · κακότητα 7',
+    aria: 'τα στοιχεία του Knuth-Plass: κουτιά, ελαστικά διαστήματα και ποινές',
+  },
 );
 /** The words of the example line. The hyphenated line is a Western one, so
  *  the Chinese and Arabic editions show the English line (Arabic is never
@@ -242,6 +250,7 @@ const KP_WORDS = byLang(
   ['Chaque', 'paragraphe', 'est', 'équili', 'bré'],
   ['Jeder', 'Absatz', 'ist', 'ausge', 'wogen'],
   ['Ogni', 'paragrafo', 'è', 'equili', 'brato'],
+  ['Κάθε', 'παράγραφος', 'έχει', 'ισορ', 'ροπία'],
 );
 
 /** The Knuth-Plass primitives on a real line: word boxes, glue springs
@@ -296,6 +305,7 @@ const BASELINE = byLang(
   { label: 'Grille de ligne de base', aria: 'alignement sur la grille de ligne de base', pillW: 156 },
   { label: 'Grundlinienraster', aria: 'Ausrichtung am Grundlinienraster', pillW: 120 },
   { label: 'Griglia della linea di base', aria: 'allineamento alla griglia della linea di base', pillW: 184 },
+  { label: 'Πλέγμα γραμμών βάσης', aria: 'στοίχιση στο πλέγμα γραμμών βάσης', pillW: 150 },
 );
 
 /** Two columns whose text lines snap to a shared horizontal baseline grid, with

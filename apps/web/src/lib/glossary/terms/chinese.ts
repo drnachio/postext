@@ -15,6 +15,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Caractères han", "Les caractères chinois (hanzi), employés aussi en japonais et, autrefois, en coréen. Chacun occupe une case carrée d’un cadratin de côté."],
     de: ["Han-Schriftzeichen", "Die chinesischen Schriftzeichen (Hanzi), die auch im Japanischen und früher im Koreanischen verwendet werden. Jedes nimmt eine quadratische Zelle von einem Geviert Breite ein."],
     it: ["Caratteri han", "I caratteri cinesi (hanzi), usati anche in giapponese e, in passato, in coreano. Ognuno occupa una cella quadrata larga un em."],
+    el: ["Χαρακτήρες han", "Οι κινεζικοί χαρακτήρες (hanzi), που χρησιμοποιούνται και στα ιαπωνικά και, παλαιότερα, στα κορεατικά. Ο καθένας πιάνει ένα τετράγωνο κελί πλάτους ενός em."],
   }, "汉字"),
   term("clreq", "cjk", {
     en: ["clreq", "Requirements for Chinese Text Layout, the W3C document that describes how Chinese text is set. The Postext docs cite it by section."],
@@ -27,6 +28,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["clreq", "Requirements for Chinese Text Layout, le document du W3C qui décrit la composition du texte chinois. La documentation de Postext le cite par section."],
     de: ["clreq", "Requirements for Chinese Text Layout, das Dokument des W3C, das beschreibt, wie chinesischer Text gesetzt wird. Die Postext-Dokumentation zitiert es nach Abschnitten."],
     it: ["clreq", "Requirements for Chinese Text Layout, il documento del W3C che descrive come si compone il testo cinese. La documentazione di Postext lo cita per sezione."],
+    el: ["clreq", "Requirements for Chinese Text Layout, το έγγραφο του W3C που περιγράφει πώς στοιχειοθετείται το κινεζικό κείμενο. Η τεκμηρίωση του Postext το παραθέτει ανά ενότητα."],
   }, "中文排版需求"),
   term("full-width", "cjk", {
     en: ["Full-width", "Occupying a whole em cell, like a Han character. Chinese punctuation and full-width digits (１２) are full-width; Latin letters are not."],
@@ -39,6 +41,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Pleine chasse", "Qui occupe toute une case d’un cadratin, comme un caractère han. La ponctuation chinoise et les chiffres pleine chasse (１２) le sont ; les lettres latines, non."],
     de: ["Vollbreit", "Eine ganze Geviertzelle einnehmend, wie ein Han-Zeichen. Chinesische Satzzeichen und vollbreite Ziffern (１２) sind vollbreit, lateinische Buchstaben nicht."],
     it: ["A larghezza piena", "Che occupa un’intera cella di un em, come un carattere han. La punteggiatura cinese e le cifre a larghezza piena (１２) lo sono; le lettere latine no."],
+    el: ["Πλήρους πλάτους", "Που πιάνει ολόκληρο κελί ενός em, όπως ένας χαρακτήρας han. Η κινεζική στίξη και τα ψηφία πλήρους πλάτους (１２) είναι πλήρους πλάτους· τα λατινικά γράμματα όχι."],
   }, "全角"),
   term("ideographic-space", "cjk", {
     en: ["Ideographic space", "A blank one em wide (U+3000), the width of a Han character, used for indents and after chapter numbers."],
@@ -51,6 +54,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Espace idéographique", "Blanc d’un cadratin de large (U+3000), la largeur d’un caractère han, employé pour les retraits et après les numéros de chapitre."],
     de: ["Ideografisches Leerzeichen", "Ein Leerraum von einem Geviert Breite (U+3000), so breit wie ein Han-Zeichen, für Einzüge und nach Kapitelnummern."],
     it: ["Spazio ideografico", "Bianco largo un em (U+3000), la larghezza di un carattere han, usato per i rientri e dopo i numeri di capitolo."],
+    el: ["Ιδεογραφικό διάστημα", "Κενό πλάτους ενός em (U+3000), όσο ένας χαρακτήρας han, που χρησιμοποιείται για εσοχές και μετά τους αριθμούς κεφαλαίων."],
   }, "全角空格"),
   term("line-start-end-rules", "cjk", {
     en: ["Line-start and line-end rules", "The rules that keep certain marks off the start of a line (a comma, a closing bracket) and others off the end (an opening bracket). Japanese calls them kinsoku."],
@@ -63,6 +67,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Règles de début et de fin de ligne", "Les règles qui interdisent certains signes en début de ligne (une virgule, une parenthèse fermante) et d’autres en fin de ligne (une parenthèse ouvrante). Le japonais les appelle kinsoku."],
     de: ["Regeln für Zeilenanfang und Zeilenende", "Die Regeln, die bestimmte Zeichen vom Zeilenanfang fernhalten (ein Komma, eine schließende Klammer) und andere vom Zeilenende (eine öffnende Klammer). Im Japanischen heißen sie Kinsoku."],
     it: ["Regole di inizio e fine riga", "Le regole che tengono certi segni lontani dall’inizio di una riga (una virgola, una parentesi di chiusura) e altri dalla fine (una parentesi di apertura). In giapponese si chiamano kinsoku."],
+    el: ["Κανόνες αρχής και τέλους γραμμής", "Οι κανόνες που κρατούν ορισμένα σημεία μακριά από την αρχή της γραμμής (ένα κόμμα, μια παρένθεση που κλείνει) και άλλα μακριά από το τέλος της (μια παρένθεση που ανοίγει). Στα ιαπωνικά λέγονται kinsoku."],
   }, "避头尾"),
   term("punctuation-compression", "cjk", {
     en: ["Punctuation width and compression", "A Chinese mark is half an em of glyph and half an em of blank. Compression removes some of that blank, for example where two marks meet, so 。」 takes one and a half ems instead of two."],
@@ -75,6 +80,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Chasse et compression de la ponctuation", "Un signe chinois se compose d’un demi-cadratin de glyphe et d’un demi-cadratin de blanc. La compression retire une partie de ce blanc, par exemple là où deux signes se suivent, si bien que 。」 occupe un cadratin et demi au lieu de deux."],
     de: ["Breite und Stauchung der Satzzeichen", "Ein chinesisches Satzzeichen besteht aus einem halben Geviert Glyphe und einem halben Geviert Leerraum. Die Stauchung entfernt einen Teil dieses Leerraums, etwa wo zwei Zeichen aufeinandertreffen, sodass 。」 anderthalb statt zwei Gevierte einnimmt."],
     it: ["Larghezza e compressione della punteggiatura", "Un segno cinese è fatto di mezzo em di glifo e mezzo em di bianco. La compressione toglie parte di quel bianco, per esempio dove due segni si incontrano, così 。」 occupa un em e mezzo invece di due."],
+    el: ["Πλάτος και συμπίεση της στίξης", "Ένα κινεζικό σημείο στίξης αποτελείται από μισό em γλύφου και μισό em κενού. Η συμπίεση αφαιρεί μέρος αυτού του κενού, για παράδειγμα όπου συναντώνται δύο σημεία, ώστε το 。」 να πιάνει ενάμισι em αντί για δύο."],
   }, "标点挤压"),
   term("hanging-punctuation", "cjk", {
     en: ["Hanging punctuation", "Letting a comma or full stop that does not fit sit just past the end of the line instead of pushing a character down."],
@@ -87,6 +93,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Ponctuation suspendue", "Laisser une virgule ou un point qui ne tient pas dans la ligne se placer juste après sa fin, au lieu de renvoyer un caractère à la ligne suivante."],
     de: ["Hängende Interpunktion", "Ein Komma oder einen Punkt, der nicht mehr in die Zeile passt, knapp hinter das Zeilenende ragen lassen, statt ein Zeichen in die nächste Zeile zu schieben."],
     it: ["Punteggiatura sporgente", "Lasciare che una virgola o un punto che non ci sta si collochi appena oltre la fine della riga, invece di mandare a capo un carattere."],
+    el: ["Κρεμαστή στίξη", "Ένα κόμμα ή μια τελεία που δεν χωρά μπαίνει λίγο πέρα από το τέλος της γραμμής, αντί να σπρώξει έναν χαρακτήρα στην επόμενη."],
   }, "标点悬挂"),
   term("han-latin-spacing", "cjk", {
     en: ["Han–Latin spacing", "A quarter-em gap set between a Han character and a Latin letter or digit next to it, as in 1999 年."],
@@ -99,6 +106,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Espacement han–latin", "Blanc d’un quart de cadratin placé entre un caractère han et une lettre ou un chiffre latin voisin, comme dans 1999 年."],
     de: ["Han-Latein-Abstand", "Ein Viertelgeviert Abstand zwischen einem Han-Zeichen und einem benachbarten lateinischen Buchstaben oder einer Ziffer, wie in 1999 年."],
     it: ["Spaziatura han–latino", "Bianco di un quarto di em inserito tra un carattere han e una lettera o una cifra latina accanto, come in 1999 年."],
+    el: ["Διάστημα han–λατινικών", "Κενό ενός τετάρτου του em ανάμεσα σε έναν χαρακτήρα han και σε ένα λατινικό γράμμα ή ψηφίο δίπλα του, όπως στο 1999 年."],
   }, "中西文间距"),
   term("character-grid", "cjk", {
     en: ["Character grid", "The Chinese way to specify a type area: so many characters per line and so many lines per page, every character on a square cell."],
@@ -111,6 +119,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Grille de caractères", "La manière chinoise de définir un bloc de texte : tant de caractères par ligne et tant de lignes par page, chaque caractère sur une case carrée."],
     de: ["Zeichenraster", "Die chinesische Art, einen Satzspiegel festzulegen: so viele Zeichen pro Zeile und so viele Zeilen pro Seite, jedes Zeichen in einer quadratischen Zelle."],
     it: ["Griglia dei caratteri", "Il modo cinese di definire la gabbia del testo: tanti caratteri per riga e tante righe per pagina, ogni carattere su una cella quadrata."],
+    el: ["Πλέγμα χαρακτήρων", "Ο κινεζικός τρόπος να ορίζεται η επιφάνεια κειμένου: τόσοι χαρακτήρες ανά γραμμή και τόσες γραμμές ανά σελίδα, κάθε χαρακτήρας σε ένα τετράγωνο κελί."],
   }, "字格"),
   term("chinese-point-sizes", "cjk", {
     en: ["Chinese point sizes", "Named type sizes used in China: 五号 is 10.5 pt, the usual book size; 小五 is 9 pt; 四号 is 14 pt."],
@@ -123,6 +132,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Corps chinois", "Tailles de caractères nommées en usage en Chine : 五号 vaut 10,5 pt, le corps courant des livres ; 小五, 9 pt ; 四号, 14 pt."],
     de: ["Chinesische Schriftgrade", "Benannte Schriftgrößen, die in China üblich sind: 五号 entspricht 10,5 pt, der üblichen Buchschriftgröße; 小五 entspricht 9 pt; 四号 entspricht 14 pt."],
     it: ["Corpi cinesi", "Dimensioni di carattere con un nome, in uso in Cina: 五号 vale 10,5 pt, il corpo abituale dei libri; 小五 vale 9 pt; 四号 vale 14 pt."],
+    el: ["Κινεζικά μεγέθη στοιχείων", "Μεγέθη στοιχείων με όνομα που χρησιμοποιούνται στην Κίνα: το 五号 είναι 10,5 pt, το συνηθισμένο μέγεθος βιβλίου· το 小五 είναι 9 pt· το 四号 είναι 14 pt."],
   }, "字号"),
   term("vertical-writing", "cjk", {
     en: ["Vertical writing", "Text set in columns that run from top to bottom, read from right to left, as in Japanese novels and in many Taiwanese and classical Chinese books."],
@@ -135,6 +145,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Écriture verticale", "Texte composé en colonnes qui vont de haut en bas et se lisent de droite à gauche, comme dans les romans japonais et dans beaucoup de livres taïwanais et chinois classiques."],
     de: ["Vertikaler Satz", "Text in Spalten, die von oben nach unten laufen und von rechts nach links gelesen werden, wie in japanischen Romanen und in vielen taiwanischen und klassischen chinesischen Büchern."],
     it: ["Scrittura verticale", "Testo composto in colonne che vanno dall’alto in basso e si leggono da destra a sinistra, come nei romanzi giapponesi e in molti libri taiwanesi e cinesi classici."],
+    el: ["Κάθετη γραφή", "Κείμενο στοιχειοθετημένο σε στήλες από πάνω προς τα κάτω, που διαβάζονται από τα δεξιά προς τα αριστερά, όπως στα ιαπωνικά μυθιστορήματα και σε πολλά ταϊβανέζικα και κλασικά κινεζικά βιβλία."],
   }, "竖排"),
   term("right-binding", "cjk", {
     en: ["Right binding", "A book bound on its right edge, opened from what a Western reader thinks of as the back. Vertical Chinese and Japanese books and Arabic books are bound this way."],
@@ -147,6 +158,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Reliure à droite", "Livre relié sur son bord droit, qui s’ouvre par ce qu’un lecteur occidental prend pour la fin. Les livres chinois et japonais en écriture verticale et les livres arabes sont reliés ainsi."],
     de: ["Rechtsbindung", "Ein am rechten Rand gebundenes Buch, das von dem Ende her aufgeschlagen wird, das westlichen Lesern als Rückseite gilt. So sind vertikal gesetzte chinesische und japanische Bücher und arabische Bücher gebunden."],
     it: ["Rilegatura a destra", "Libro rilegato sul bordo destro, che si apre da quella che un lettore occidentale considera la fine. Così sono rilegati i libri cinesi e giapponesi in scrittura verticale e i libri arabi."],
+    el: ["Βιβλιοδεσία στα δεξιά", "Βιβλίο δεμένο στη δεξιά του πλευρά, που ανοίγει από εκεί που ένας δυτικός αναγνώστης θεωρεί το τέλος. Έτσι δένονται τα κινεζικά και ιαπωνικά βιβλία με κάθετη γραφή και τα αραβικά βιβλία."],
   }, "右装"),
   term("tier", "cjk", {
     en: ["Tier", "In vertical writing, one of the horizontal bands a page is divided into, the vertical counterpart of a column."],
@@ -159,6 +171,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Étage", "En écriture verticale, l’une des bandes horizontales entre lesquelles la page est divisée, l’équivalent vertical d’une colonne."],
     de: ["Etage (Tier)", "Im vertikalen Satz eines der waagerechten Bänder, in die eine Seite geteilt wird, das vertikale Gegenstück einer Spalte."],
     it: ["Fascia", "Nella scrittura verticale, una delle bande orizzontali in cui è divisa la pagina, l’equivalente verticale di una colonna."],
+    el: ["Ζώνη", "Στην κάθετη γραφή, μία από τις οριζόντιες ζώνες στις οποίες χωρίζεται η σελίδα, το κάθετο αντίστοιχο της στήλης."],
   }, "栏"),
   term("tate-chu-yoko", "cjk", {
     en: ["Tate-chū-yoko", "Setting a short number or acronym across the column, upright in a single cell, inside vertical text. The name is Japanese, 縦中横, “horizontal in vertical”."],
@@ -171,6 +184,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Tate-chū-yoko", "Composer un nombre court ou un sigle en travers de la colonne, debout dans une seule case, au sein d’un texte vertical. Le nom est japonais, 縦中横, « horizontal dans le vertical »."],
     de: ["Tate-chū-yoko", "Das Setzen einer kurzen Zahl oder Abkürzung quer zur Spalte, aufrecht in einer einzigen Zelle, innerhalb von vertikalem Text. Der Name ist japanisch, 縦中横, „waagerecht im Senkrechten“."],
     it: ["Tate-chū-yoko", "Comporre un numero breve o una sigla di traverso rispetto alla colonna, dritto in una sola cella, dentro un testo verticale. Il nome è giapponese, 縦中横, «orizzontale nel verticale»."],
+    el: ["Tate-chū-yoko", "Στοιχειοθεσία ενός σύντομου αριθμού ή ακρωνυμίου εγκάρσια στη στήλη, όρθιου σε ένα μόνο κελί, μέσα σε κάθετο κείμενο. Το όνομα είναι ιαπωνικό, 縦中横, «οριζόντιο μέσα στο κάθετο»."],
   }, "纵中横"),
   term("emphasis-dots", "cjk", {
     en: ["Emphasis dots", "Dots set under each character (beside it in vertical text) to stress a phrase. Chinese uses them where Latin text uses italics."],
@@ -183,6 +197,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Points d’emphase", "Points placés sous chaque caractère (à côté en texte vertical) pour mettre une expression en relief. Le chinois les emploie là où le texte latin emploie l’italique."],
     de: ["Betonungspunkte", "Punkte unter jedem Zeichen (im vertikalen Text daneben), die eine Wendung hervorheben. Das Chinesische setzt sie dort, wo lateinischer Text kursiv gesetzt wird."],
     it: ["Punti di enfasi", "Punti posti sotto ogni carattere (accanto, nel testo verticale) per mettere in risalto un’espressione. Il cinese li usa dove il testo latino usa il corsivo."],
+    el: ["Τελείες έμφασης", "Τελείες κάτω από κάθε χαρακτήρα (δίπλα του στο κάθετο κείμενο) για να τονιστεί μια φράση. Τα κινεζικά τις χρησιμοποιούν εκεί που το λατινικό κείμενο χρησιμοποιεί πλάγια."],
   }, "着重号"),
   term("proper-name-mark", "cjk", {
     en: ["Proper-name mark", "A straight line under a personal or place name (beside it in vertical text), found in classical and Taiwanese editions."],
@@ -195,6 +210,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Trait de nom propre", "Trait droit sous un nom de personne ou de lieu (à côté en texte vertical), que l’on trouve dans les éditions classiques et taïwanaises."],
     de: ["Eigennamenstrich", "Eine gerade Linie unter einem Personen- oder Ortsnamen (im vertikalen Text daneben), zu finden in klassischen und taiwanischen Ausgaben."],
     it: ["Segno dei nomi propri", "Linea dritta sotto un nome di persona o di luogo (accanto, nel testo verticale), che si trova nelle edizioni classiche e taiwanesi."],
+    el: ["Σημάδι κυρίων ονομάτων", "Ευθεία γραμμή κάτω από ένα όνομα προσώπου ή τόπου (δίπλα του στο κάθετο κείμενο), που συναντάται σε κλασικές και ταϊβανέζικες εκδόσεις."],
   }, "专名号"),
   term("book-title-mark", "cjk", {
     en: ["Book-title mark", "The marks that set off the title of a book or article: 《》 in modern mainland text, or a wavy line under it in classical and Taiwanese editions."],
@@ -207,6 +223,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Marque de titre", "Les signes qui encadrent le titre d’un livre ou d’un article : 《》 dans le texte moderne de Chine continentale, ou une ligne ondulée dessous dans les éditions classiques et taïwanaises."],
     de: ["Buchtitelzeichen", "Die Zeichen, die den Titel eines Buchs oder Artikels abgrenzen: 《》 in modernen Texten aus der Volksrepublik oder eine Wellenlinie darunter in klassischen und taiwanischen Ausgaben."],
     it: ["Segno dei titoli", "I segni che racchiudono il titolo di un libro o di un articolo: 《》 nel testo moderno della Cina continentale, o una linea ondulata sotto il titolo nelle edizioni classiche e taiwanesi."],
+    el: ["Σημάδι τίτλων", "Τα σημάδια που ξεχωρίζουν τον τίτλο ενός βιβλίου ή άρθρου: 《》 στο σύγχρονο κείμενο της ηπειρωτικής Κίνας, ή μια κυματιστή γραμμή κάτω από τον τίτλο σε κλασικές και ταϊβανέζικες εκδόσεις."],
   }, "书名号"),
   term("ruby", "cjk", {
     en: ["Ruby", "Small text set above or beside characters to give their reading, such as pinyin, zhuyin or Japanese furigana."],
@@ -219,6 +236,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Ruby", "Petit texte placé au-dessus ou à côté des caractères pour en donner la lecture, comme le pinyin, le zhuyin ou les furigana japonais."],
     de: ["Ruby", "Kleiner Text über oder neben Schriftzeichen, der ihre Aussprache angibt, etwa Pinyin, Zhuyin oder japanische Furigana."],
     it: ["Ruby", "Piccolo testo posto sopra o accanto ai caratteri per indicarne la lettura, come il pinyin, lo zhuyin o i furigana giapponesi."],
+    el: ["Ruby", "Μικρό κείμενο πάνω ή δίπλα σε χαρακτήρες που δίνει την ανάγνωσή τους, όπως το pinyin, το zhuyin ή τα ιαπωνικά furigana."],
   }, "注音"),
   term("pinyin", "cjk", {
     en: ["Pinyin", "The official romanisation of Mandarin, with tone marks: hóng lóu."],
@@ -231,6 +249,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Pinyin", "La romanisation officielle du mandarin, avec les marques de ton : hóng lóu."],
     de: ["Pinyin", "Die amtliche Umschrift des Mandarin in lateinische Buchstaben, mit Tonzeichen: hóng lóu."],
     it: ["Pinyin", "La romanizzazione ufficiale del mandarino, con i segni dei toni: hóng lóu."],
+    el: ["Pinyin", "Η επίσημη λατινική μεταγραφή των μανδαρινικών, με σημάδια τόνων: hóng lóu."],
   }, "拼音"),
   term("zhuyin", "cjk", {
     en: ["Zhuyin (bopomofo)", "A phonetic alphabet for Mandarin used in Taiwan (ㄅㄆㄇㄈ), set in a column beside each character."],
@@ -243,6 +262,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Zhuyin (bopomofo)", "Alphabet phonétique du mandarin en usage à Taïwan (ㄅㄆㄇㄈ), composé en colonne à côté de chaque caractère."],
     de: ["Zhuyin (Bopomofo)", "Ein Lautschriftalphabet für Mandarin, das in Taiwan verwendet wird (ㄅㄆㄇㄈ) und in einer Spalte neben jedem Zeichen steht."],
     it: ["Zhuyin (bopomofo)", "Alfabeto fonetico del mandarino in uso a Taiwan (ㄅㄆㄇㄈ), composto in colonna accanto a ogni carattere."],
+    el: ["Zhuyin (bopomofo)", "Φωνητικό αλφάβητο των μανδαρινικών που χρησιμοποιείται στην Ταϊβάν (ㄅㄆㄇㄈ), στοιχειοθετημένο σε στήλη δίπλα σε κάθε χαρακτήρα."],
   }, "注音符号"),
   term("warichu", "cjk", {
     en: ["Warichu", "A note set in two half-size rows inside the line, the form of commentary in classical Chinese editions and of short glosses in Japanese books. The name is Japanese, 割注."],
@@ -255,6 +275,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Warichu", "Note composée sur deux rangées de demi-taille à l’intérieur de la ligne, forme du commentaire dans les éditions chinoises classiques et des courtes gloses dans les livres japonais. Le nom est japonais, 割注."],
     de: ["Warichu", "Eine Anmerkung in zwei Zeilen halber Größe innerhalb der Zeile, die Form des Kommentars in klassischen chinesischen Ausgaben und kurzer Glossen in japanischen Büchern. Der Name ist japanisch, 割注."],
     it: ["Warichu", "Nota composta su due righe a mezzo corpo all’interno della riga, la forma del commento nelle edizioni cinesi classiche e delle brevi glosse nei libri giapponesi. Il nome è giapponese, 割注."],
+    el: ["Warichu", "Σημείωση στοιχειοθετημένη σε δύο σειρές μισού μεγέθους μέσα στη γραμμή, η μορφή του σχολιασμού στις κλασικές κινεζικές εκδόσεις και των σύντομων σχολίων στα ιαπωνικά βιβλία. Το όνομα είναι ιαπωνικό, 割注."],
   }, "双行夹注"),
   term("kaiming", "cjk", {
     en: ["Kaiming style", "A punctuation style that sets pause marks (、，) half-width and stops (。) full-width, a compromise between full-width and half-width setting."],
@@ -267,6 +288,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Style kaiming", "Style de ponctuation qui compose les signes de pause (、，) en demi-chasse et les points (。) en pleine chasse, un compromis entre composition pleine chasse et demi-chasse."],
     de: ["Kaiming-Stil", "Ein Interpunktionsstil, der Pausenzeichen (、，) halbbreit und Schlusszeichen (。) vollbreit setzt, ein Kompromiss zwischen vollbreitem und halbbreitem Satz."],
     it: ["Stile kaiming", "Stile di punteggiatura che compone i segni di pausa (、，) a mezza larghezza e i punti fermi (。) a larghezza piena, un compromesso tra composizione a larghezza piena e a mezza larghezza."],
+    el: ["Στυλ kaiming", "Τρόπος στίξης που στοιχειοθετεί τα σημεία παύσης (、，) με μισό πλάτος και τις τελείες (。) με πλήρες πλάτος, ένας συμβιβασμός ανάμεσα στη στοιχειοθεσία πλήρους και μισού πλάτους."],
   }, "开明式"),
   term("fore-edge-heads", "cjk", {
     en: ["Fore-edge heads", "In vertical books, the chapter title and folio set down the outer margin of the page rather than across its top."],
@@ -279,6 +301,7 @@ export const CHINESE_TERMS: readonly GlossaryTerm[] = [
     fr: ["Titres courants en marge extérieure", "Dans les livres verticaux, le titre du chapitre et le folio composés le long de la marge extérieure de la page plutôt qu’en travers de son haut."],
     de: ["Kolumnentitel am Außensteg", "In vertikalen Büchern Kapiteltitel und Pagina, die längs des äußeren Rands der Seite stehen statt quer über ihrem Kopf."],
     it: ["Testatine sul margine esterno", "Nei libri verticali, il titolo del capitolo e il folio composti lungo il margine esterno della pagina invece che di traverso in cima."],
+    el: ["Κεφαλίδες στο εξωτερικό περιθώριο", "Στα κάθετα βιβλία, ο τίτλος του κεφαλαίου και ο αριθμός σελίδας στοιχειοθετούνται κατά μήκος του εξωτερικού περιθωρίου της σελίδας αντί για εγκάρσια στην κορυφή της."],
   }, "书口"),
 
 ];

@@ -53,7 +53,7 @@ describe("the site's WebMCP tools", () => {
     const { call } = harness();
     const context = await call("site_get_context");
     expect(context.page).toEqual({ path: "/docs/sandbox", title: "The Sandbox" });
-    expect(context.languages).toHaveLength(10);
+    expect(context.languages).toHaveLength(11);
     expect(context.docs.map((d: { path: string }) => d.path)).toContain("/docs/configuration");
   });
 

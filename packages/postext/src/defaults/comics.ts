@@ -22,20 +22,24 @@ const PT = (value: number): Dimension => ({ value, unit: 'pt' });
 const MM = (value: number): Dimension => ({ value, unit: 'mm' });
 const EM = (value: number): Dimension => ({ value, unit: 'em' });
 
-/** Whether a tag names Chinese, Japanese or Arabic, and which. */
-function comicScript(locale: string | undefined): 'ja' | 'zh-Hans' | 'zh-Hant' | 'arab' | 'latin' {
+/** Whether a tag names Chinese, Japanese, Arabic or Greek, and which. */
+function comicScript(locale: string | undefined): 'ja' | 'zh-Hans' | 'zh-Hant' | 'arab' | 'grek' | 'latin' {
   if (isJapaneseLanguage(locale)) return 'ja';
   const zh = chineseScriptOf(locale);
   if (zh === 'Hant') return 'zh-Hant';
   if (zh === 'Hans') return 'zh-Hans';
-  if (localeScript(locale) === 'Arab') return 'arab';
+  const script = localeScript(locale);
+  if (script === 'Arab') return 'arab';
+  // Greek, monotonic and polytonic (`el`, `grc`, `el-polyton`).
+  if (script === 'Grek') return 'grek';
   return 'latin';
 }
 
 /**
  * The lettering face of a document language (all on Google Fonts, loaded
- * by family name like any other face): `Comic Neue` (Latin, Greek,
- * Cyrillic and most others), `Zen Antique` for Japanese (kana in Mincho,
+ * by family name like any other face): `Comic Neue` (Latin and most
+ * others), `Comic Relief` for Greek (Comic Neue has no Greek letters),
+ * `Zen Antique` for Japanese (kana in Mincho,
  * kanji in Gothic, the antique style of manga lettering), `Noto Sans SC`
  * for Simplified Chinese (LXGW WenKai, the usual pick, is not on Google
  * Fonts in its Simplified cut), `LXGW WenKai TC` for Traditional Chinese,
@@ -47,17 +51,20 @@ export function defaultComicFont(locale: string | undefined): string {
     case 'zh-Hans': return 'Noto Sans SC';
     case 'zh-Hant': return 'LXGW WenKai TC';
     case 'arab': return 'Playpen Sans Arabic';
+    case 'grek': return 'Comic Relief';
     default: return 'Comic Neue';
   }
 }
 
 /** The face of sound effects (`sfx`) in a document language: `Bangers`
- *  for Latin scripts, `Dela Gothic One` for Japanese, `ZCOOL KuaiLe` for
+ *  for Latin scripts, `Dela Gothic One` for Japanese and for Greek (Bangers
+ *  has no Greek letters), `ZCOOL KuaiLe` for
  *  Simplified Chinese, the lettering face for Traditional Chinese, `Lalezar`
  *  for Arabic. */
 export function defaultComicSfxFont(locale: string | undefined): string {
   switch (comicScript(locale)) {
-    case 'ja': return 'Dela Gothic One';
+    case 'ja':
+    case 'grek': return 'Dela Gothic One';
     case 'zh-Hans': return 'ZCOOL KuaiLe';
     case 'zh-Hant': return 'LXGW WenKai TC';
     case 'arab': return 'Lalezar';

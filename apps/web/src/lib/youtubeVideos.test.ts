@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { isSiteLocale, LOCALE_INFO } from "@/i18n/locales";
-import { isYouTubeFilm, YOUTUBE_VIDEOS, youtubePoster, type YouTubeFilm } from "./youtubeVideos";
+import { isSiteLocale, LOCALE_INFO, mediaLang } from "@/i18n/locales";
+import { isYouTubeFilm, YOUTUBE_VIDEOS, youtubeCut, youtubePoster, type YouTubeFilm } from "./youtubeVideos";
 
 const WEB_DIR = process.cwd();
 const DOCS_DIR = path.join(WEB_DIR, "../../docs");
@@ -27,9 +27,12 @@ describe("the docs' YouTube films (#1374)", () => {
       expect(isSiteLocale(locale)).toBe(true);
       const messages = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "messages", `${locale}.json`), "utf8"));
       for (const film of FILMS) {
-        const { id, duration } = YOUTUBE_VIDEOS[film][locale as keyof (typeof YOUTUBE_VIDEOS)[YouTubeFilm]];
-        expect(ids.has(id), `${film} ${locale}: ${id} used twice`).toBe(false);
-        ids.add(id);
+        const { id, duration } = youtubeCut(film, locale);
+        // A locale without its own cut (Greek, for now) plays the English one.
+        if (mediaLang(locale) === locale) {
+          expect(ids.has(id), `${film} ${locale}: ${id} used twice`).toBe(false);
+          ids.add(id);
+        }
         expect(duration).toMatch(/^\d+:\d\d$/);
         expect(messages.YouTubeVideos[film], `${film} ${locale}`).toBeTruthy();
         expect(fs.existsSync(path.join(WEB_DIR, "public", youtubePoster(id))), `${film} ${locale} poster`).toBe(true);

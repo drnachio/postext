@@ -277,3 +277,81 @@ describe('spelled-out heading templates in French, Italian and German (#834)', (
     expect(prefixes('KAPITEL {1:WORDS}', 'de')).toEqual(['KAPITEL EINS', 'KAPITEL ZWEI', 'KAPITEL DREI']);
   });
 });
+
+describe('Greek number words (#1730)', () => {
+  it('spells 1–100, neuter by default', () => {
+    expect(upTo100('el')).toEqual(table(
+      'ένα|δύο|τρία|τέσσερα|πέντε|έξι|επτά|οκτώ|εννέα|δέκα',
+      'έντεκα|δώδεκα|δεκατρία|δεκατέσσερα|δεκαπέντε|δεκαέξι|δεκαεπτά|δεκαοκτώ|δεκαεννέα|είκοσι',
+      'είκοσι ένα|είκοσι δύο|είκοσι τρία|είκοσι τέσσερα|είκοσι πέντε|είκοσι έξι|είκοσι επτά|είκοσι οκτώ|είκοσι εννέα|τριάντα',
+      'τριάντα ένα|τριάντα δύο|τριάντα τρία|τριάντα τέσσερα|τριάντα πέντε|τριάντα έξι|τριάντα επτά|τριάντα οκτώ|τριάντα εννέα|σαράντα',
+      'σαράντα ένα|σαράντα δύο|σαράντα τρία|σαράντα τέσσερα|σαράντα πέντε|σαράντα έξι|σαράντα επτά|σαράντα οκτώ|σαράντα εννέα|πενήντα',
+      'πενήντα ένα|πενήντα δύο|πενήντα τρία|πενήντα τέσσερα|πενήντα πέντε|πενήντα έξι|πενήντα επτά|πενήντα οκτώ|πενήντα εννέα|εξήντα',
+      'εξήντα ένα|εξήντα δύο|εξήντα τρία|εξήντα τέσσερα|εξήντα πέντε|εξήντα έξι|εξήντα επτά|εξήντα οκτώ|εξήντα εννέα|εβδομήντα',
+      'εβδομήντα ένα|εβδομήντα δύο|εβδομήντα τρία|εβδομήντα τέσσερα|εβδομήντα πέντε|εβδομήντα έξι|εβδομήντα επτά|εβδομήντα οκτώ|εβδομήντα εννέα|ογδόντα',
+      'ογδόντα ένα|ογδόντα δύο|ογδόντα τρία|ογδόντα τέσσερα|ογδόντα πέντε|ογδόντα έξι|ογδόντα επτά|ογδόντα οκτώ|ογδόντα εννέα|ενενήντα',
+      'ενενήντα ένα|ενενήντα δύο|ενενήντα τρία|ενενήντα τέσσερα|ενενήντα πέντε|ενενήντα έξι|ενενήντα επτά|ενενήντα οκτώ|ενενήντα εννέα|εκατό',
+    ));
+  });
+
+  it('writes εκατόν before a number and χιλιάδες in the feminine', () => {
+    const el = (n: number) => numberToWords(n, 'cardinal', 'el-GR');
+    expect(el(101)).toBe('εκατόν ένα');
+    expect(el(200)).toBe('διακόσια');
+    expect(el(913)).toBe('εννιακόσια δεκατρία');
+    expect(el(1000)).toBe('χίλια');
+    expect(el(1001)).toBe('χίλια ένα');
+    expect(el(2024)).toBe('δύο χιλιάδες είκοσι τέσσερα');
+    expect(el(3000)).toBe('τρεις χιλιάδες');
+    expect(el(21_000)).toBe('είκοσι μία χιλιάδες');
+    expect(el(100_000)).toBe('εκατό χιλιάδες');
+    expect(el(201_003)).toBe('διακόσιες μία χιλιάδες τρία');
+    expect(el(999_999)).toBe('εννιακόσιες ενενήντα εννέα χιλιάδες εννιακόσια ενενήντα εννέα');
+    expect(el(1_000_000)).toBe('1000000');
+  });
+
+  it('agrees the cardinal with a masculine or feminine noun', () => {
+    const m = (n: number) => numberToWords(n, 'cardinal', 'el', { gender: 'masculine' });
+    const f = (n: number) => numberToWords(n, 'cardinal', 'el', { gender: 'feminine' });
+    expect([m(1), m(3), m(4), m(13), m(14), m(21), m(300), m(1000)])
+      .toEqual(['ένας', 'τρεις', 'τέσσερις', 'δεκατρείς', 'δεκατέσσερις', 'είκοσι ένας', 'τριακόσιοι', 'χίλιοι']);
+    expect([f(1), f(3), f(24), f(101), f(200), f(1000)])
+      .toEqual(['μία', 'τρεις', 'είκοσι τέσσερις', 'εκατόν μία', 'διακόσιες', 'χίλιες']);
+    expect(numberToWords(1, 'cardinal', 'el', { gender: 'neuter' })).toBe('ένα');
+  });
+
+  it('spells the ordinals up to 999 in the three genders', () => {
+    const ordinals = Array.from({ length: 20 }, (_, i) => numberToWords(i + 1, 'ordinal', 'el'));
+    expect(ordinals).toEqual(table(
+      'πρώτο|δεύτερο|τρίτο|τέταρτο|πέμπτο|έκτο|έβδομο|όγδοο|ένατο|δέκατο',
+      'ενδέκατο|δωδέκατο|δέκατο τρίτο|δέκατο τέταρτο|δέκατο πέμπτο|δέκατο έκτο|δέκατο έβδομο|δέκατο όγδοο|δέκατο ένατο|εικοστό',
+    ));
+    const el = (n: number, gender?: 'masculine' | 'feminine') => numberToWords(n, 'ordinal', 'el', gender ? { gender } : {});
+    expect(el(21)).toBe('εικοστό πρώτο');
+    expect(el(48)).toBe('τεσσαρακοστό όγδοο');
+    expect(el(100)).toBe('εκατοστό');
+    expect(el(101)).toBe('εκατοστό πρώτο');
+    expect(el(999)).toBe('εννεακοσιοστό ενενηκοστό ένατο');
+    expect(el(1000)).toBe('1000');
+    expect(el(1, 'masculine')).toBe('πρώτος');
+    expect(el(21, 'masculine')).toBe('εικοστός πρώτος');
+    expect(el(1, 'feminine')).toBe('πρώτη');
+    expect(el(8, 'feminine')).toBe('όγδοη');
+    expect(el(21, 'feminine')).toBe('εικοστή πρώτη');
+  });
+
+  it('drops the accents in capitals, and Ancient Greek takes the same words', () => {
+    expect(caseWords(numberToWords(21, 'ordinal', 'el'), 'upper', 'el')).toBe('ΕΙΚΟΣΤΟ ΠΡΩΤΟ');
+    expect(caseWords(numberToWords(1, 'cardinal', 'el'), 'capital', 'el')).toBe('Ένα');
+    expect(numberToWords(3, 'ordinal', 'grc')).toBe('τρίτο');
+  });
+
+  it('prints the words in a heading template', () => {
+    const blocks = parseMarkdown('# A\n\n# B\n\n# C');
+    const prefixes = (template: string) =>
+      computeHeadingNumbering(blocks, { 1: template }, undefined, undefined, { locale: 'el' }).prefixes;
+    expect(prefixes('Κεφάλαιο {1:ordinal}')).toEqual(['Κεφάλαιο πρώτο', 'Κεφάλαιο δεύτερο', 'Κεφάλαιο τρίτο']);
+    expect(prefixes('{1:Ordinal-f} ενότητα')).toEqual(['Πρώτη ενότητα', 'Δεύτερη ενότητα', 'Τρίτη ενότητα']);
+    expect(prefixes('ΚΕΦΑΛΑΙΟ {1:WORDS}')).toEqual(['ΚΕΦΑΛΑΙΟ ΕΝΑ', 'ΚΕΦΑΛΑΙΟ ΔΥΟ', 'ΚΕΦΑΛΑΙΟ ΤΡΙΑ']);
+  });
+});

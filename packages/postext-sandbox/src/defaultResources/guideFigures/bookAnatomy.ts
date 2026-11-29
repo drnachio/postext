@@ -20,6 +20,7 @@ const BOOK_ANATOMY = byLang(
   { aria: 'anatomie d’un livre composé avec Postext', names: ['Couverture', 'Sommaire', 'Partie', 'Ouverture', 'Page courante', 'Page courante'] },
   { aria: 'Aufbau eines mit Postext gesetzten Buches', names: ['Umschlag', 'Inhalt', 'Teil', 'Auftakt', 'Textseite', 'Textseite'] },
   { aria: 'anatomia di un libro composto con Postext', names: ['Copertina', 'Indice', 'Parte', 'Apertura', 'Testo', 'Testo'] },
+  { aria: 'ανατομία ενός βιβλίου στοιχειοθετημένου με το Postext', names: ['Εξώφυλλο', 'Περιεχόμενα', 'Μέρος', 'Έναρξη', 'Κείμενο', 'Κείμενο'] },
 );
 
 /** Vertical text-line bars: columns from `right` leftward to `left`, each

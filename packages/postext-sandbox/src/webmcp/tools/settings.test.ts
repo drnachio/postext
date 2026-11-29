@@ -306,7 +306,7 @@ describe('the lists of words kept whole by language', () => {
   it('are written, read back by dictionary and cleared through the config tools', async () => {
     const { call } = harness(book());
     const path = 'bodyText.hyphenation.exceptionsByLanguage';
-    const lists = { 'es-ES': ['ca-mi-no', 'Ma-drid'], en: ['ta-ble'], el: ['λέ-ξη'] };
+    const lists = { 'es-ES': ['ca-mi-no', 'Ma-drid'], en: ['ta-ble'], sv: ['or-det'] };
     const done = await call('sandbox_set_config', { changes: [{ path, value: lists }], wait: false });
     expect(done.ok, text(done)).toBe(true);
     expect((await call('sandbox_get_config', { path, effective: false })).set).toEqual(lists);

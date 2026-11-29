@@ -321,6 +321,12 @@ importers:
       hyphenation.de:
         specifier: ^0.2.1
         version: 0.2.1
+      hyphenation.el-monoton:
+        specifier: ^0.2.1
+        version: 0.2.1
+      hyphenation.el-polyton:
+        specifier: ^0.2.1
+        version: 0.2.1
       hyphenation.en-us:
         specifier: ^0.2.1
         version: 0.2.1
@@ -3116,6 +3122,12 @@ packages:
 
   hyphenation.de@0.2.1:
     resolution: {integrity: sha512-s6Y4TFA8xWjRLneOPI6HV/+wzfm2c2yurTvFaXlznmsbeI6waZhMpxu94fSXGNGsrPxrzI1zTtYDEWeEeaANnw==}
+
+  hyphenation.el-monoton@0.2.1:
+    resolution: {integrity: sha512-42ax4QMs2SuFOHm3dV3qLfkWZ1rm3Z+iNw+Dp7Ql6H8YCIusT55+ncmaoEl2qQ9OR1sbuUbG8KpKhKfVENGqWw==}
+
+  hyphenation.el-polyton@0.2.1:
+    resolution: {integrity: sha512-Y3/T2J6z02EqYcb7mYV8nVHAgqTr6GuUn8ROVSaSt3/pdotrsOcyAlvPEX1cd3V4Q3KE8EwirYFx1eN0Ali2Sw==}
 
   hyphenation.en-us@0.2.1:
     resolution: {integrity: sha512-ItXYgvIpfN8rfXl/GTBQC7DsSb5PPsKh9gGzViK/iWzCS5mvjDebFJ6xCcIYo8dal+nSp2rUzvTT7BosrKlL8A==}
@@ -7076,6 +7088,14 @@ snapshots:
       hypher: 0.2.5
 
   hyphenation.de@0.2.1:
+    dependencies:
+      hypher: 0.2.5
+
+  hyphenation.el-monoton@0.2.1:
+    dependencies:
+      hypher: 0.2.5
+
+  hyphenation.el-polyton@0.2.1:
     dependencies:
       hypher: 0.2.5
 

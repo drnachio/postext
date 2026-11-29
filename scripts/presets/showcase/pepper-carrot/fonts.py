@@ -9,8 +9,14 @@ the bundle's WOFF2 files.
 | Japanese | Zen Antique (credits: Noto Sans JP 400/700) | Dela Gothic One |
 | Chinese  | Noto Sans SC 400/700            | ZCOOL KuaiLe             |
 | Arabic   | Playpen Sans Arabic 400/700     | Lalezar                  |
+| Greek    | Comic Relief 400/700            | Dela Gothic One          |
 
-These are the faces the engine picks by itself for each language
+Comic Neue and Bangers have no Greek: the Greek edition letters in Comic
+Relief (a Comic Sans cut like Comic Neue, with Greek and Cyrillic; no
+italics) and sets its titles and its sound effect in Dela Gothic One, the
+heavy display face the Japanese edition already carries, which has Greek.
+
+The other faces are the ones the engine picks by itself for each language
 (`defaultComicFont` / `defaultComicSfxFont` in
 packages/postext/src/defaults/comics.ts); the bundle carries them so the
 Sandbox, the PDF and the EPUB use the same files.
@@ -79,6 +85,9 @@ FACES: list[dict] = [
     {"family": "Comic Neue", "weight": 700, "style": "normal", "src": "comicneue/ComicNeue-Bold.ttf", "file": "ComicNeue-Bold"},
     {"family": "Comic Neue", "weight": 400, "style": "italic", "src": "comicneue/ComicNeue-Italic.ttf", "file": "ComicNeue-Italic"},
     {"family": "Comic Neue", "weight": 700, "style": "italic", "src": "comicneue/ComicNeue-BoldItalic.ttf", "file": "ComicNeue-BoldItalic"},
+    # The Greek edition (Comic Neue has no Greek).
+    {"family": "Comic Relief", "weight": 400, "style": "normal", "src": "comicrelief/ComicRelief-Regular.ttf", "file": "ComicRelief-Regular"},
+    {"family": "Comic Relief", "weight": 700, "style": "normal", "src": "comicrelief/ComicRelief-Bold.ttf", "file": "ComicRelief-Bold"},
     {"family": "Bangers", "weight": 400, "style": "normal", "src": "bangers/Bangers-Regular.ttf", "file": "Bangers-Regular"},
     {"family": "Zen Antique", "weight": 400, "style": "normal", "src": "zenantique/ZenAntique-Regular.ttf", "file": "ZenAntique-Regular", "scope": "cjk"},
     {"family": "Dela Gothic One", "weight": 400, "style": "normal", "src": "delagothicone/DelaGothicOne-Regular.ttf", "file": "DelaGothicOne-Regular", "scope": "cjk"},
@@ -95,6 +104,7 @@ FACES: list[dict] = [
 
 LICENCES = {
     "comicneue": "ComicNeue-OFL.txt",
+    "comicrelief": "ComicRelief-OFL.txt",
     "bangers": "Bangers-OFL.txt",
     "zenantique": "ZenAntique-OFL.txt",
     "delagothicone": "DelaGothicOne-OFL.txt",

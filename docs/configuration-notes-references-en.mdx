@@ -401,7 +401,7 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // unset font, w
 
 ## Cross-references
 
-The `crossRefs` property sets the words a [cross-reference](/en/docs/document-format-notes-references#cross-references-and-anchors) prints around a number or a page, and the style a `:ref` takes when it sets none. Each template holds `{n}` where the number goes; one without it gets the number after a no-break space (`"§"` prints *§ 3.2*). An unset template follows the document language: *chapter / section / p.* in English, *capítulo / sección / pág.* in Spanish, `第{n}章` / `第{n}节` / `第{n}页` in Chinese, `第{n}章` / `{n}節` / `{n}ページ` in Japanese, `الفصل {n}` / `القسم {n}` / `ص {n}` in Arabic, and so on for French, German, Italian, Portuguese, Catalan and Dutch.
+The `crossRefs` property sets the words a [cross-reference](/en/docs/document-format-notes-references#cross-references-and-anchors) prints around a number or a page, and the style a `:ref` takes when it sets none. Each template holds `{n}` where the number goes; one without it gets the number after a no-break space (`"§"` prints *§ 3.2*). An unset template follows the document language: *chapter / section / p.* in English, *capítulo / sección / pág.* in Spanish, `第{n}章` / `第{n}节` / `第{n}页` in Chinese, `第{n}章` / `{n}節` / `{n}ページ` in Japanese, `الفصل {n}` / `القسم {n}` / `ص {n}` in Arabic, and so on for French, German, Italian, Portuguese, Catalan, Dutch and Greek.
 
 ```ts
 interface CrossRefsConfig {
@@ -946,7 +946,7 @@ const config: PostextConfig = {
       <td><code>groups.continuation</code></td>
       <td>object</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>The head row repeated at the top of each column a cut block goes on in: its number and title followed by <code>mark</code>, in italics, with no leader and no page number (in a part row the mark is part of <code>{'{titleText}'}</code>, set in the design's own typography, and <code>{'{pageNumber}'}</code> prints nothing). <code>mark</code> defaults to the continued-table suffix of the document's language: <em>(cont.)</em> in English, Spanish, Catalan and Portuguese, <em>(suite)</em> in French, <em>(Forts.)</em> in German, <em>(segue)</em> in Italian, <em>（续）</em> in Chinese, <em>（続き）</em> in Japanese, <em>(تابع)</em> in Arabic. A mark that opens with a wide character is set solid after the title. The repeat is left out of the EPUB navigation and of the reflowable contents. <code>enabled: false</code> cuts the block with no repeat.</td>
+      <td>The head row repeated at the top of each column a cut block goes on in: its number and title followed by <code>mark</code>, in italics, with no leader and no page number (in a part row the mark is part of <code>{'{titleText}'}</code>, set in the design's own typography, and <code>{'{pageNumber}'}</code> prints nothing). <code>mark</code> defaults to the continued-table suffix of the document's language: <em>(cont.)</em> in English, Spanish, Catalan and Portuguese, <em>(suite)</em> in French, <em>(Forts.)</em> in German, <em>(segue)</em> in Italian, <em>（续）</em> in Chinese, <em>（続き）</em> in Japanese, <em>(تابع)</em> in Arabic, <em>(συνέχεια)</em> in Greek. A mark that opens with a wide character is set solid after the title. The repeat is left out of the EPUB navigation and of the reflowable contents. <code>enabled: false</code> cuts the block with no repeat.</td>
     </tr>
   </tbody>
 </table>
@@ -1040,7 +1040,7 @@ const config: PostextConfig = {
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td><code>'. '</code> by language</td>
-      <td>What is printed before a cross-reference. A full stop in English, Spanish and Arabic, as <em>The Chicago Manual of Style</em> sets it (<code>Firearms. See weapons</code>); a comma in French, Italian and German (<code>pierrier, voir éboulis</code>, <code>Geröllhalde, siehe Schutthalde</code>); a space in Portuguese, as ABNT NBR 6034 asks (<code>Aviação ver Aeronáutica</code>), and in Catalan, as the IEC's <em>Manual d'estil</em> does; <code>'。'</code> in Chinese and an ideographic space in Japanese. The index's own <code>locale</code> decides, else the document's. A built-in label takes the case the separator asks for: a capital after a full stop, <code>!</code> or <code>?</code>, a small letter after anything else (<code>scree, see talus</code> with <code>', '</code> in English). A label of your own prints as written.</td>
+      <td>What is printed before a cross-reference. A full stop in English, Spanish and Arabic, as <em>The Chicago Manual of Style</em> sets it (<code>Firearms. See weapons</code>); a comma in French, Italian, German and Greek (<code>pierrier, voir éboulis</code>, <code>Geröllhalde, siehe Schutthalde</code>); a space in Portuguese, as ABNT NBR 6034 asks (<code>Aviação ver Aeronáutica</code>), and in Catalan, as the IEC's <em>Manual d'estil</em> does; <code>'。'</code> in Chinese and an ideographic space in Japanese. The index's own <code>locale</code> decides, else the document's. A built-in label takes the case the separator asks for: a capital after a full stop, <code>!</code> or <code>?</code>, a small letter after anything else (<code>scree, see talus</code> with <code>', '</code> in English). A label of your own prints as written.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>

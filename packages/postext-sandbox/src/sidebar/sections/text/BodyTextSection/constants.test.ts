@@ -19,9 +19,9 @@ describe('localeOptionsFor', () => {
 });
 
 describe('documentLocaleOptionsFor', () => {
-  it('offers the hyphenation languages, Chinese in both scripts, Japanese and Arabic', () => {
-    expect(DOCUMENT_LOCALE_OPTIONS.map((o) => o.value)).toEqual(['en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl', 'zh-Hans', 'zh-Hant', 'zh-Hant-HK', 'ja', 'ar', 'ar-EG', 'ar-MA']);
-    expect(DOCUMENT_LOCALE_OPTIONS.slice(8, 12).map((o) => o.label)).toEqual(['中文（简体）', '中文（繁體）', '中文（香港）', '日本語']);
+  it('offers the hyphenation languages, Greek in both systems, Chinese in both scripts, Japanese and Arabic', () => {
+    expect(DOCUMENT_LOCALE_OPTIONS.map((o) => o.value)).toEqual(['en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl', 'el', 'grc', 'zh-Hans', 'zh-Hant', 'zh-Hant-HK', 'ja', 'ar', 'ar-EG', 'ar-MA']);
+    expect(DOCUMENT_LOCALE_OPTIONS.slice(10, 14).map((o) => o.label)).toEqual(['中文（简体）', '中文（繁體）', '中文（香港）', '日本語']);
     expect(DOCUMENT_LOCALE_OPTIONS.slice(-3).map((o) => o.label)).toEqual(['العربية', 'العربية (مصر)', 'العربية (المغرب)']);
     expect(documentLocaleOptionsFor('ar-MA')).toBe(DOCUMENT_LOCALE_OPTIONS);
     expect(documentLocaleOptionsFor('zh-Hant')).toBe(DOCUMENT_LOCALE_OPTIONS);

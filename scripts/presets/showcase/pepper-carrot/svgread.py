@@ -269,6 +269,15 @@ def _runs(el, inherited: dict, out: list):
     paragraph is handled by the caller."""
     st = {**inherited, **_style(el)}
     bold = st.get("font-weight", "normal") in ("bold", "bolder", "600", "700", "800", "900")
+    # A letterer's faux bold: a run outlined when the text around it is not
+    # (the Greek "ΕΜΕΝΑ" on page 5, where English sets "me" in bold). A
+    # whole block drawn with an outline (the closing "FIN") is its style,
+    # not an emphasis.
+    own = _style(el)
+    stroke_w = re.match(r"[\d.]+", own.get("stroke-width", "0"))
+    if (own.get("stroke", "none") not in ("none", "") and inherited.get("stroke", "none") in ("none", "")
+            and stroke_w and float(stroke_w.group()) >= 2):
+        bold = True
     italic = st.get("font-style", "normal") in ("italic", "oblique")
     size = st.get("font-size", "")
     if el.text:

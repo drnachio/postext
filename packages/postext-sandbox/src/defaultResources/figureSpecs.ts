@@ -26,7 +26,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
     id: DEFAULT_RESOURCE_IDS.cover,
     fileId: 'default-guide-cover',
     placement: { position: 'auto', span: 'page' },
-    caption: byLang('Cover art of the guide.', 'Arte de cubierta de la guía.', '本指南的封面图。', 'Art de coberta de la guia.', 'صورة غلاف الدليل.', 'ガイドの表紙画。', 'Arte da capa do guia.', 'Illustration de couverture du guide.', 'Umschlagillustration des Leitfadens.', 'Illustrazione di copertina della guida.'),
+    caption: byLang('Cover art of the guide.', 'Arte de cubierta de la guía.', '本指南的封面图。', 'Art de coberta de la guia.', 'صورة غلاف الدليل.', 'ガイドの表紙画。', 'Arte da capa do guia.', 'Illustration de couverture du guide.', 'Umschlagillustration des Leitfadens.', 'Illustrazione di copertina della guida.', 'Η εικόνα του εξωφύλλου του οδηγού.'),
     altText: byLang(
       'An open spread drawn the way the engine sees it: justified lines of word boxes, a chapter band, a floated figure and one line opened into boxes, glue and a penalty.',
       'Un pliego abierto dibujado como lo ve el motor: líneas justificadas de cajas de palabra, una banda de capítulo, una figura flotante y una línea abierta en cajas, gomas y una penalización.',
@@ -38,6 +38,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Une double page ouverte dessinée comme le moteur la voit : des lignes justifiées de boîtes de mots, un bandeau de chapitre, une figure flottante et une ligne ouverte en boîtes, ressorts et une pénalité.',
       'Eine aufgeschlagene Doppelseite, so gezeichnet, wie die Engine sie sieht: Zeilen im Blocksatz aus Wortboxen, ein Kapitelband, eine gleitende Abbildung und eine Zeile, aufgelöst in Boxen, Leim und einen Strafpunkt.',
       'Una doppia pagina aperta disegnata come la vede il motore: righe giustificate di scatole di parole, una fascia di capitolo, una figura flottante e una riga aperta in scatole, colle e una penalità.',
+      'Ένα ανοιχτό δισέλιδο σχεδιασμένο όπως το βλέπει η μηχανή: γραμμές με πλήρη στοίχιση από κουτιά λέξεων, μια ταινία κεφαλαίου, μια κινητή εικόνα και μια γραμμή ανοιγμένη σε κουτιά, ελαστικά διαστήματα και μια ποινή.',
     ),
   },
   {
@@ -55,6 +56,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'La chaîne de traitement : le Markdown et une configuration sont analysés, mesurés et mis en page, dans une boucle d’au plus cinq passes, jusqu’au VDT que dessinent les trois moteurs de rendu.',
       'Die Pipeline: Markdown und eine Konfiguration werden geparst, gemessen und gesetzt, in einer Schleife von höchstens fünf Durchläufen, bis zum VDT, den alle drei Renderer zeichnen.',
       'La catena di elaborazione: il Markdown e una configurazione vengono analizzati, misurati e impaginati, in un ciclo di al massimo cinque passate, fino al VDT che disegnano tutti e tre i renderer.',
+      'Η ροή επεξεργασίας: το Markdown και μια διαμόρφωση αναλύονται, μετρώνται και σελιδοποιούνται, σε έναν βρόχο το πολύ πέντε περασμάτων, ως το VDT που σχεδιάζουν και οι τρεις αποδοτές.',
     ),
     altText: byLang(
       'Markdown and Configuration flow into Parse, Measure and Layout, which loops on itself, then into the VDT and out to Canvas, HTML and PDF.',
@@ -67,6 +69,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Markdown et Configuration passent par Analyse, Mesure et Mise en page, qui reboucle sur elle-même, puis vers le VDT et en sortie vers Canvas, HTML et PDF.',
       'Markdown und Konfiguration durchlaufen Parsen, Messen und Setzen, das in sich zurückläuft, dann den VDT und gehen als Canvas, HTML und PDF hinaus.',
       'Markdown e Configurazione passano per Analisi, Misura e Impaginazione, che torna su sé stessa, poi al VDT e in uscita verso Canvas, HTML e PDF.',
+      'Το Markdown και η Διαμόρφωση περνούν στην Ανάλυση, τη Μέτρηση και τη Σελιδοποίηση, που επιστρέφει στον εαυτό της, έπειτα στο VDT και βγαίνουν ως Canvas, HTML και PDF.',
     ),
   },
   {
@@ -84,6 +87,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Mesurer avec les métriques du canvas et de simples calculs, plutôt qu’en provoquant des reflows du DOM, va de 300 à 600 fois plus vite.',
       'Mit den Metriken des Canvas und Arithmetik zu messen statt mit Reflows des DOM ist 300- bis 600-mal schneller.',
       'Misurare con le metriche del canvas e semplici calcoli, invece di provocare reflow del DOM, è da 300 a 600 volte più veloce.',
+      'Η μέτρηση με τις μετρικές του καμβά και με αριθμητική, αντί για επαναδιάταξη του DOM, είναι 300 έως 600 φορές ταχύτερη.',
     ),
     altText: byLang(
       'A tall bar for DOM-based measurement beside a tiny bar for DOM-free measurement, annotated 300–600× faster.',
@@ -96,6 +100,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Une barre haute pour la mesure avec DOM à côté d’une barre minuscule pour la mesure sans DOM, annotée 300–600× plus rapide.',
       'Ein hoher Balken für die Messung mit DOM neben einem winzigen Balken für die Messung ohne DOM, beschriftet mit 300–600× schneller.',
       'Una barra alta per la misura con DOM accanto a una barra minuscola per la misura senza DOM, con l’annotazione 300–600× più veloce.',
+      'Μια ψηλή μπάρα για τη μέτρηση με DOM δίπλα σε μια μικροσκοπική μπάρα για τη μέτρηση χωρίς DOM, με την ένδειξη 300–600× ταχύτερη.',
     ),
   },
   {
@@ -113,6 +118,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'La boucle de convergence : placer, vérifier, ajuster ce qui entre en conflit et placer de nouveau, jusqu’à ce que plus rien ne bouge ; cinq itérations au plus, le plus souvent une ou deux.',
       'Die Konvergenzschleife: platzieren, prüfen, anpassen, was kollidiert, und erneut platzieren, bis sich nichts mehr bewegt – höchstens fünf Durchläufe, meist einer oder zwei.',
       'Il ciclo di convergenza: collocare, verificare, regolare ciò che va in conflitto e collocare di nuovo, finché nulla si muove; al massimo cinque iterazioni, di solito una o due.',
+      'Ο βρόχος σύγκλισης: τοποθέτηση, έλεγχος, διόρθωση ό,τι συγκρούεται και νέα τοποθέτηση, ώσπου να μη μετακινείται τίποτα – πέντε επαναλήψεις το πολύ, συνήθως μία ή δύο.',
     ),
     altText: byLang(
       'A flow from Place to Check to Converged, with a conflict branch through Adjust looping back to Place, capped at five iterations.',
@@ -125,6 +131,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Un flux de Placer à Vérifier puis à Convergé, avec une branche de conflit qui passe par Ajuster et revient à Placer, limitée à cinq itérations.',
       'Ein Ablauf von Platzieren über Prüfen zu Konvergiert, mit einem Konfliktzweig, der über Anpassen zu Platzieren zurückführt, begrenzt auf fünf Durchläufe.',
       'Un flusso da Collocare a Verificare e a Convergenza, con un ramo di conflitto che passa per Regolare e torna a Collocare, limitato a cinque iterazioni.',
+      'Μια ροή από την Τοποθέτηση στον Έλεγχο και στη Σύγκλιση, με έναν κλάδο σύγκρουσης που περνά από τη Διόρθωση και γυρίζει στην Τοποθέτηση, με όριο τις πέντε επαναλήψεις.',
     ),
   },
   {
@@ -142,6 +149,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Knuth-Plass voit une ligne comme des boîtes, des ressorts et des pénalités ; la pénalité marquée d’un drapeau est un point de césure, et le rapport r mesure de combien les ressorts s’étirent.',
       'Knuth-Plass sieht eine Zeile als Boxen, Leim und Strafpunkte; der Strafpunkt mit dem Fähnchen ist eine Trennstelle, und das Verhältnis r misst, wie weit sich der Leim dehnt.',
       'Knuth-Plass vede una riga come scatole, colle e penalità; la penalità segnata da una bandierina è un punto di sillabazione, e il rapporto r misura quanto si allungano le colle.',
+      'Ο Knuth-Plass βλέπει μια γραμμή ως κουτιά, ελαστικά διαστήματα και ποινές· η ποινή με τη σημαία είναι σημείο συλλαβισμού, και ο λόγος r μετρά πόσο τεντώνονται τα διαστήματα.',
     ),
     altText: byLang(
       'The words Every paragraph is balan- ced as boxes joined by springs, a hyphen penalty with a flag, and a legend.',
@@ -154,6 +162,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Les mots Chaque paragraphe est équili- bré sous forme de boîtes reliées par des ressorts, une pénalité de césure avec un drapeau, et une légende.',
       'Die Wörter Jeder Absatz ist ausge- wogen als Boxen, verbunden durch Federn, ein Strafpunkt für den Trennstrich mit einem Fähnchen und eine Legende.',
       'Le parole Ogni paragrafo è equili- brato come scatole unite da molle, una penalità di sillabazione con una bandierina, e una legenda.',
+      'Οι λέξεις «Κάθε παράγραφος έχει ισορ- ροπία» ως κουτιά ενωμένα με ελατήρια, μια ποινή συλλαβισμού με σημαία και ένα υπόμνημα.',
     ),
   },
   {
@@ -171,6 +180,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Une même ligne chinoise de trois façons : chaque signe sur un cadratin entier ; dans le style Kaiming de Chine continentale, où les parenthèses et le point final en fin de ligne prennent un demi-cadratin ; et composée verticalement, les parenthèses tournées et le point déplacé dans le coin de sa case.',
       'Eine chinesische Zeile auf drei Arten: jedes Zeichen auf einem ganzen Quadrat; im Kaiming-Stil des Festlands, in dem Klammern und der Punkt am Zeilenende ein halbes Quadrat einnehmen; und vertikal gesetzt, die Klammern gedreht und der Punkt in die Ecke seines Feldes gerückt.',
       'Una stessa riga cinese in tre modi: ogni segno su un quadratino intero; nello stile Kaiming della Cina continentale, dove le parentesi e il punto fermo a fine riga occupano mezzo quadratino; e composta in verticale, con le parentesi ruotate e il punto spostato nell’angolo della sua casella.',
+      'Μια κινεζική γραμμή με τρεις τρόπους: κάθε σημείο σε ολόκληρο τετράγωνο· στο ύφος Kaiming της ηπειρωτικής Κίνας, όπου οι παρενθέσεις και η τελεία στο τέλος παίρνουν μισό τετράγωνο· και στοιχειοθετημένη κατακόρυφα, με τις παρενθέσεις στραμμένες και την τελεία μετακινημένη στη γωνία του κελιού της.',
     ),
     altText: byLang(
       'Two rows of the same Chinese sentence on a grid of em squares, the second shorter because its brackets take half a square, and the sentence again in two vertical columns.',
@@ -183,6 +193,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Deux rangées de la même phrase chinoise sur une grille de cadratins, la seconde plus courte parce que ses parenthèses prennent un demi-cadratin, et la phrase à nouveau en deux colonnes verticales.',
       'Zwei Reihen desselben chinesischen Satzes auf einem Raster aus Quadraten, die zweite kürzer, weil ihre Klammern ein halbes Quadrat einnehmen, und der Satz noch einmal in zwei senkrechten Spalten.',
       'Due file della stessa frase cinese su una griglia di quadratini, la seconda più corta perché le sue parentesi occupano mezzo quadratino, e la frase di nuovo in due colonne verticali.',
+      'Δύο σειρές με την ίδια κινεζική πρόταση πάνω σε πλέγμα τετραγώνων, η δεύτερη πιο κοντή επειδή οι παρενθέσεις της παίρνουν μισό τετράγωνο, και η πρόταση ξανά σε δύο κατακόρυφες στήλες.',
     ),
   },
   {
@@ -200,6 +211,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Une veuve au pied d’une colonne et une orpheline en tête de la suivante : les deux défauts auxquels l’optimiseur de coupures attribue un coût.',
       'Eine Waise am Fuß einer Spalte und eine Witwe am Kopf der nächsten: die beiden Fehler, die der Optimierer der Spaltenteilung mit Kosten belegt.',
       'Una vedova al piede di una colonna e un’orfana in testa alla successiva: i due difetti a cui l’ottimizzatore delle divisioni assegna un costo.',
+      'Μια χήρα στη βάση μιας στήλης και μια ορφανή στην κορυφή της επόμενης: τα δύο ελαττώματα που κοστολογεί ο βελτιστοποιητής του χωρισμού.',
     ),
     altText: byLang(
       'Two columns: the left ends with a lone short line, the right begins with a lone line.',
@@ -212,6 +224,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Deux colonnes : celle de gauche se termine par une ligne courte isolée, celle de droite commence par une ligne isolée.',
       'Zwei Spalten: Die linke endet mit der allein stehenden ersten Zeile eines Absatzes, die rechte beginnt mit der allein stehenden letzten Zeile des Absatzes davor.',
       'Due colonne: quella di sinistra finisce con una riga corta isolata, quella di destra comincia con una riga isolata.',
+      'Δύο στήλες: η αριστερή τελειώνει με μια μοναχική κοντή γραμμή, η δεξιά αρχίζει με μια μοναχική γραμμή.',
     ),
   },
   {
@@ -229,6 +242,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Les structures de colonnes : une colonne, deux, et une colonne et demie dont la colonne latérale porte du texte ou seulement des flottants.',
       'Die Spaltenaufbauten: eine Spalte, zwei und anderthalb Spalten, deren Nebenspalte Text oder nur Gleitobjekte trägt.',
       'Le strutture di colonne: una colonna, due, e una colonna e mezza la cui colonna laterale porta testo o solo elementi flottanti.',
+      'Οι δομές στηλών: μία στήλη, δύο, και μιάμιση στήλη, της οποίας η πλευρική στήλη κρατά κείμενο ή μόνο κινητά στοιχεία.',
     ),
     altText: byLang(
       'Four page thumbnails: single column, two columns, a main column with a narrow text column, and a main column with figures and boxes in the side column.',
@@ -241,6 +255,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Quatre vignettes de page : une colonne, deux colonnes, une colonne principale avec une étroite colonne de texte, et une colonne principale avec des figures et des encadrés dans la colonne latérale.',
       'Vier Seitenminiaturen: eine Spalte, zwei Spalten, eine Hauptspalte mit einer schmalen Textspalte und eine Hauptspalte mit Abbildungen und Kästen in der Nebenspalte.',
       'Quattro miniature di pagina: una colonna, due colonne, una colonna principale con una stretta colonna di testo, e una colonna principale con figure e riquadri nella colonna laterale.',
+      'Τέσσερις μικρογραφίες σελίδων: μία στήλη, δύο στήλες, μια κύρια στήλη με μια στενή στήλη κειμένου, και μια κύρια στήλη με εικόνες και πλαίσια στην πλευρική στήλη.',
     ),
   },
   {
@@ -258,6 +273,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'La grille de ligne de base pose chaque ligne sur un rythme commun, si bien que les lignes se font face de part et d’autre de la gouttière.',
       'Das Grundlinienraster setzt jede Zeile auf einen gemeinsamen Rhythmus, sodass die Zeilen einander über den Spaltenabstand hinweg gegenüberstehen.',
       'La griglia della linea di base posa ogni riga su un ritmo comune, così le righe si fronteggiano da una parte e dall’altra dell’intercolonna.',
+      'Το πλέγμα γραμμών βάσης βάζει κάθε γραμμή σε κοινό ρυθμό, ώστε οι γραμμές να αντικρίζονται πάνω από το διάκενο των στηλών.',
     ),
     altText: byLang(
       'Two columns of lines resting on a shared horizontal grid, with a dashed alignment guide.',
@@ -270,6 +286,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Deux colonnes de lignes posées sur une grille horizontale commune, avec un repère d’alignement en pointillés.',
       'Zwei Spalten von Zeilen auf einem gemeinsamen waagerechten Raster, mit einer gestrichelten Hilfslinie für die Ausrichtung.',
       'Due colonne di righe appoggiate su una griglia orizzontale comune, con una guida di allineamento tratteggiata.',
+      'Δύο στήλες γραμμών που πατούν σε ένα κοινό οριζόντιο πλέγμα, με μια διακεκομμένη οδηγό στοίχισης.',
     ),
   },
   {
@@ -287,6 +304,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Équilibrer une colonne courte : une ligne de grille au-dessus d’un titre, une ligne après une liste et un paragraphe composé une ligne plus lâche la mettent au niveau de sa voisine.',
       'Eine kurze Spalte ausgleichen: eine Rasterzeile über einer Überschrift, eine Zeile nach einer Liste und ein um eine Zeile lockerer gesetzter Absatz bringen sie auf die Höhe ihrer Nachbarin.',
       'Bilanciare una colonna corta: una riga di griglia sopra un titolo, una riga dopo un elenco e un paragrafo composto una riga più lasco la portano allo stesso livello della vicina.',
+      'Η εξισορρόπηση μιας κοντής στήλης: μια γραμμή του πλέγματος πάνω από μια επικεφαλίδα, μια γραμμή μετά από μια λίστα και μια παράγραφος στοιχειοθετημένη μία γραμμή αραιότερα τη φέρνουν στο ύψος της διπλανής της.',
     ),
     altText: byLang(
       'Two page sketches: before, the second column ends three lines short; after, the three levers are highlighted and both columns end level.',
@@ -299,6 +317,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Deux croquis de page : avant, la deuxième colonne finit trois lignes plus haut ; après, les trois leviers sont mis en évidence et les deux colonnes finissent au même niveau.',
       'Zwei Seitenskizzen: Vorher endet die zweite Spalte drei Zeilen zu früh; nachher sind die drei Hebel hervorgehoben, und beide Spalten enden auf gleicher Höhe.',
       'Due schizzi di pagina: prima, la seconda colonna finisce tre righe più corta; dopo, le tre leve sono evidenziate e le due colonne finiscono allo stesso livello.',
+      'Δύο σκίτσα σελίδας: πριν, η δεύτερη στήλη τελειώνει τρεις γραμμές πιο κοντά· μετά, οι τρεις μοχλοί είναι τονισμένοι και οι δύο στήλες τελειώνουν στο ίδιο ύψος.',
     ),
   },
   {
@@ -316,6 +335,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Où tombe un flottant : les emplacements qui suivent son renvoi sont essayés dans l’ordre (le pied de la même colonne, la tête de la suivante, un bandeau sur la page suivante), et le premier qui a de la place l’emporte.',
       'Wo ein Gleitobjekt landet: Die Stellen nach seinem Verweis werden der Reihe nach geprüft – der Fuß derselben Spalte, der Kopf der nächsten, ein Streifen auf der nächsten Seite –, und die erste mit Platz gewinnt.',
       'Dove finisce un elemento flottante: le posizioni dopo il suo rimando vengono provate in ordine (il piede della stessa colonna, la testa della successiva, una fascia nella pagina seguente), e vince la prima che ha spazio.',
+      'Πού καταλήγει ένα κινητό στοιχείο: οι θέσεις μετά την παραπομπή του δοκιμάζονται με τη σειρά – η βάση της ίδιας στήλης, η κορυφή της επόμενης, μια ζώνη στην επόμενη σελίδα – και κερδίζει η πρώτη που έχει χώρο.',
     ),
     altText: byLang(
       'A page with a reference near the foot of column 1; slot 1 below it has no room, slot 2 at the head of column 2 is filled; slot 3 on the next page is not needed.',
@@ -328,6 +348,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Une page avec un renvoi près du pied de la colonne 1 ; l’emplacement 1, en dessous, n’a pas de place, et l’emplacement 2, en tête de la colonne 2, est occupé ; l’emplacement 3, sur la page suivante, n’est pas nécessaire.',
       'Eine Seite mit einem Verweis nahe dem Fuß von Spalte 1; Stelle 1 darunter hat keinen Platz, Stelle 2 am Kopf von Spalte 2 wird belegt; Stelle 3 auf der nächsten Seite wird nicht gebraucht.',
       'Una pagina con un rimando vicino al piede della colonna 1; la posizione 1, sotto di esso, non ha spazio, e la posizione 2, in testa alla colonna 2, viene occupata; la posizione 3, nella pagina seguente, non serve.',
+      'Μια σελίδα με μια παραπομπή κοντά στη βάση της στήλης 1· η θέση 1 κάτω από αυτήν δεν έχει χώρο, η θέση 2 στην κορυφή της στήλης 2 γεμίζει· η θέση 3 στην επόμενη σελίδα δεν χρειάζεται.',
     ),
   },
   {
@@ -345,6 +366,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'L’anatomie de ce livre : une couverture composée par un style de titre, une table des matières qui se numérote seule, une page de partie, une ouverture de chapitre et des pages courantes avec titres courants.',
       'Der Aufbau dieses Buches: ein Umschlag, gesetzt von einem Überschriftenstil, ein Inhaltsverzeichnis, das sich selbst paginiert, ein Teiltitel, ein Kapitelauftakt und Textseiten mit Kolumnentiteln.',
       'L’anatomia di questo libro: una copertina composta con uno stile di titolo, un indice che si numera da sé, una pagina di parte, un’apertura di capitolo e pagine di testo con testatine.',
+      'Η ανατομία αυτού του βιβλίου: ένα εξώφυλλο που το στοιχειοθετεί ένα στιλ επικεφαλίδας, περιεχόμενα που αριθμούνται μόνα τους, μια σελίδα τίτλου μέρους, μια εναρκτήρια σελίδα κεφαλαίου και σελίδες κειμένου με τρέχουσες κεφαλίδες.',
     ),
     altText: byLang(
       'Six page thumbnails: a dark cover, a contents page with leaders, a gilt part page, a chapter opener with a band, and two body pages.',
@@ -357,6 +379,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Six vignettes de page : une couverture sombre, une table des matières avec points de conduite, une page de partie dorée, une ouverture de chapitre avec bandeau et deux pages courantes.',
       'Sechs Seitenminiaturen: ein dunkler Umschlag, eine Inhaltsseite mit Führungspunkten, eine goldene Teiltitelseite, ein Kapitelauftakt mit Band und zwei Textseiten.',
       'Sei miniature di pagina: una copertina scura, un indice con puntini di guida, una pagina di parte dorata, un’apertura di capitolo con una fascia e due pagine di testo.',
+      'Έξι μικρογραφίες σελίδων: ένα σκούρο εξώφυλλο, μια σελίδα περιεχομένων με στιγμές οδηγούς, μια χρυσή σελίδα μέρους, μια εναρκτήρια σελίδα κεφαλαίου με ταινία και δύο σελίδες κειμένου.',
     ),
   },
   {
@@ -374,6 +397,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Le Sandbox : la barre d’activité et ses sept panneaux, l’éditeur de texte et son sélecteur de chapitres, et la zone d’affichage et ses cinq onglets, de Canvas à EPUB 3.',
       'Die Sandbox: die Aktivitätsleiste mit ihren sieben Bedienfeldern, der Texteditor mit der Kapitelauswahl und der Anzeigebereich mit seinen fünf Tabs, von Canvas bis EPUB 3.',
       'La Sandbox: la barra delle attività con i suoi sette pannelli, l’editor di testo con il selettore dei capitoli e l’area di visualizzazione con le sue cinque schede, da Canvas a EPUB 3.',
+      'Το Sandbox: η γραμμή δραστηριοτήτων με τα επτά πάνελ της, ο επεξεργαστής κειμένου με τον επιλογέα κεφαλαίων και η περιοχή προβολής με τις πέντε καρτέλες της, από τον Καμβά ως το EPUB 3.',
     ),
     altText: byLang(
       'Interface sketch: a column of seven icons, an editor panel with a chapter title, and a viewport showing a two-page spread.',
@@ -386,6 +410,7 @@ export const FIGURE_SPECS: FigureSpec[] = [
       'Croquis de l’interface : une colonne de sept icônes, un panneau d’éditeur avec un titre de chapitre et une zone d’affichage montrant une double page.',
       'Skizze der Oberfläche: eine Spalte aus sieben Symbolen, ein Editorbereich mit einem Kapiteltitel und ein Anzeigebereich mit einer Doppelseite.',
       'Schizzo dell’interfaccia: una colonna di sette icone, un pannello dell’editor con il titolo di un capitolo e un’area di visualizzazione che mostra una doppia pagina.',
+      'Σκίτσο της διεπαφής: μια στήλη με επτά εικονίδια, ένα πάνελ επεξεργαστή με τον τίτλο ενός κεφαλαίου, και μια περιοχή προβολής που δείχνει ένα δισέλιδο.',
     ),
   },
 ];
@@ -406,6 +431,7 @@ FIGURE_SPECS.push(
       'Pétales de Bézier, anneaux en filet fin et une ligne de microtexte : zoomez autant que vous voulez dans le PDF, chaque contour reste net.',
       'Bézier-Blütenblätter, Ringe aus Haarlinien und eine Zeile Mikroschrift: Vergrößern Sie das PDF, so weit Sie wollen, jede Kante bleibt scharf.',
       'Petali di Bézier, anelli a filo sottile e una riga di microtesto: ingrandisci il PDF quanto vuoi e ogni contorno resta nitido.',
+      'Πέταλα Bézier, λεπτότατοι δακτύλιοι και μια γραμμή μικροκειμένου: μεγεθύνετε το PDF όσο θέλετε και κάθε περίγραμμα μένει καθαρό.',
     ),
     altText: byLang(
       'A rosette of eighteen overlapping blue and gilt petals inside thin rings, above five lines of tiny text.',
@@ -418,6 +444,7 @@ FIGURE_SPECS.push(
       'Une rosace de dix-huit pétales bleus et dorés qui se chevauchent dans des anneaux fins, au-dessus de cinq lignes de texte minuscule.',
       'Eine Rosette aus achtzehn einander überlappenden blauen und goldenen Blütenblättern in dünnen Ringen, über fünf Zeilen winziger Schrift.',
       'Una rosetta di diciotto petali blu e dorati sovrapposti dentro anelli sottili, sopra cinque righe di testo minuscolo.',
+      'Ένας ρόδακας από δεκαοκτώ αλληλοεπικαλυπτόμενα μπλε και χρυσά πέταλα μέσα σε λεπτούς δακτυλίους, πάνω από πέντε γραμμές μικροσκοπικού κειμένου.',
     ),
   },
   {
@@ -435,6 +462,7 @@ FIGURE_SPECS.push(
       'Un graphique dessiné en tracés et en texte : dans le PDF, ses étiquettes sont du vrai texte, que l’on peut sélectionner et rechercher.',
       'Ein Diagramm aus Pfaden und Text: Im PDF sind seine Beschriftungen echter Text, auswählbar und durchsuchbar.',
       'Un grafico disegnato con tracciati e testo: nel PDF le sue etichette sono testo vero, che si può selezionare e cercare.',
+      'Ένα διάγραμμα σχεδιασμένο με διαδρομές και κείμενο: στο PDF οι ετικέτες του είναι πραγματικό κείμενο, που επιλέγεται και αναζητείται.',
     ),
     altText: byLang(
       'An area chart with a solid blue line and a dashed gilt line over eight months, with axis labels and a legend.',
@@ -447,6 +475,7 @@ FIGURE_SPECS.push(
       'Un graphique en aires avec une ligne bleue continue et une ligne dorée en pointillés sur huit mois, avec des étiquettes d’axes et une légende.',
       'Ein Flächendiagramm mit einer durchgezogenen blauen und einer gestrichelten goldenen Linie über acht Monate, mit Achsenbeschriftungen und einer Legende.',
       'Un grafico ad area con una linea blu continua e una linea dorata tratteggiata lungo otto mesi, con le etichette degli assi e una legenda.',
+      'Ένα διάγραμμα επιφάνειας με μια συνεχή μπλε γραμμή και μια διακεκομμένη χρυσή γραμμή σε οκτώ μήνες, με ετικέτες στους άξονες και υπόμνημα.',
     ),
   },
   {
@@ -464,6 +493,7 @@ FIGURE_SPECS.push(
       'Un tracé de détourage, trois cercles translucides et une étoile réutilisée cinq fois : tout est converti en opérations de dessin natives du PDF.',
       'Ein Beschneidungspfad, drei durchscheinende Kreise und ein fünfmal wiederverwendeter Stern: All das wird in native Zeichenoperationen des PDF umgewandelt.',
       'Un tracciato di ritaglio, tre cerchi traslucidi e una stella riutilizzata cinque volte: tutto viene convertito in operazioni di disegno native del PDF.',
+      'Μια διαδρομή αποκοπής, τρεις ημιδιαφανείς κύκλοι και ένα αστέρι που επαναχρησιμοποιείται πέντε φορές: όλα μετατρέπονται σε εγγενείς εντολές σχεδίασης του PDF.',
     ),
     altText: byLang(
       'Blue stripes clipped to a disc, three overlapping translucent circles in vermilion, blue and gilt, and five gilt stars.',
@@ -476,6 +506,7 @@ FIGURE_SPECS.push(
       'Des bandes bleues détourées dans un disque, trois cercles translucides superposés vermillon, bleu et or, et cinq étoiles dorées.',
       'Blaue Streifen, auf eine Scheibe beschnitten, drei einander überlappende durchscheinende Kreise in Zinnoberrot, Blau und Gold und fünf goldene Sterne.',
       'Strisce blu ritagliate in un disco, tre cerchi traslucidi sovrapposti in vermiglio, blu e oro, e cinque stelle dorate.',
+      'Μπλε λωρίδες αποκομμένες σε έναν δίσκο, τρεις αλληλοεπικαλυπτόμενοι ημιδιαφανείς κύκλοι σε κιννάβαρι, μπλε και χρυσό, και πέντε χρυσά αστέρια.',
     ),
   },
   {
@@ -493,6 +524,7 @@ FIGURE_SPECS.push(
       'Une mise en page, deux livres numériques : la mise en page fixe conserve chaque page imprimée, le livre recomposable garde le texte et laisse le système de lecture le composer à nouveau, avec un repère là où commence chaque page imprimée.',
       'Ein Layout, zwei E-Books: Das feste Layout bewahrt jede gedruckte Seite, das umfließende Buch bewahrt den Text und lässt ihn vom Lesesystem neu setzen, mit einer Marke, wo jede gedruckte Seite beginnt.',
       'Un’impaginazione, due libri digitali: il layout fisso conserva ogni pagina stampata; quello fluido conserva il testo e lascia che il sistema di lettura lo componga di nuovo, con un segno dove comincia ogni pagina stampata.',
+      'Μία σελιδοποίηση, δύο ηλεκτρονικά βιβλία: το σταθερής διάταξης κρατά κάθε τυπωμένη σελίδα, το ρευστό κρατά το κείμενο και αφήνει το σύστημα ανάγνωσης να το στοιχειοθετήσει ξανά, με ένα σημάδι εκεί όπου αρχίζει κάθε τυπωμένη σελίδα.',
     ),
     altText: byLang(
       'A two-column page in the middle, with arrows to a tablet on one side showing the same spread and to a phone on the other showing one column of larger text, a figure and a page marker.',
@@ -505,6 +537,7 @@ FIGURE_SPECS.push(
       'Une page à deux colonnes au centre, avec des flèches vers une tablette d’un côté, qui montre la même double page, et vers un téléphone de l’autre, qui montre une seule colonne de texte plus gros, une figure et un repère de page.',
       'In der Mitte eine zweispaltige Seite, mit Pfeilen zu einem Tablet auf der einen Seite, das dieselbe Doppelseite zeigt, und zu einem Telefon auf der anderen, das eine Spalte in größerer Schrift, eine Abbildung und eine Seitenmarke zeigt.',
       'Una pagina a due colonne al centro, con frecce verso un tablet da un lato, che mostra la stessa doppia pagina, e verso un telefono dall’altro, che mostra una sola colonna di testo più grande, una figura e un segno di pagina.',
+      'Μια σελίδα δύο στηλών στη μέση, με βέλη προς ένα tablet από τη μία πλευρά, που δείχνει το ίδιο δισέλιδο, και προς ένα κινητό από την άλλη, που δείχνει μία στήλη με μεγαλύτερα γράμματα, μια εικόνα και ένα σημάδι σελίδας.',
     ),
   },
   {
@@ -522,6 +555,7 @@ FIGURE_SPECS.push(
       'Une découpe : le texte s’écarte de la fenêtre, le verso du feuillet est découpé en miroir, et un trou qui traverse trois feuillets tombe au même endroit sur chacun.',
       'Eine Stanzung: Der Text hält Abstand zum Fenster, die Rückseite des Blatts wird gespiegelt gestanzt, und ein Loch durch drei Blätter liegt auf jedem an derselben Stelle.',
       'Una fustellatura: il testo si scosta dalla finestra, il retro del foglio è tagliato a specchio e un foro che attraversa tre fogli cade nello stesso punto su ciascuno.',
+      'Μια κοπή (die-cut): το κείμενο κρατιέται μακριά από το παράθυρο, η πίσω όψη του φύλλου κόβεται κατοπτρικά, και μια τρύπα που περνά τρία φύλλα βρίσκεται στο ίδιο σημείο σε καθένα.',
     ),
     altText: byLang(
       'Three drawings. A page with a rounded window outlined by a dashed magenta die line, the lines of text stopping short of it on both sides. The front and back of one leaf side by side, the window near the left edge of one and near the right edge of the other. A stack of four staggered pages with a round hole through the front three, a gold disc showing at the bottom of the hole.',
@@ -534,6 +568,7 @@ FIGURE_SPECS.push(
       'Trois dessins. Une page avec une fenêtre arrondie, cernée d’un filet de découpe magenta en tirets, les lignes de texte s’arrêtant avant elle des deux côtés. Le recto et le verso d’un feuillet côte à côte, la fenêtre près du bord gauche de l’un et du bord droit de l’autre. Une pile de quatre pages décalées percées d’un trou rond dans les trois de devant, un disque doré au fond du trou.',
       'Drei Zeichnungen. Eine Seite mit einem abgerundeten Fenster, umrandet von einer gestrichelten magentafarbenen Stanzlinie; die Textzeilen enden zu beiden Seiten vor ihm. Vorder- und Rückseite eines Blatts nebeneinander, das Fenster nahe dem linken Rand der einen und nahe dem rechten Rand der anderen. Ein Stapel aus vier versetzten Seiten mit einem runden Loch durch die vorderen drei, am Grund des Lochs eine goldene Scheibe.',
       'Tre disegni. Una pagina con una finestra arrotondata, contornata da una linea di fustella magenta tratteggiata, con le righe di testo che si fermano prima di essa da entrambi i lati. Il recto e il verso di un foglio affiancati, la finestra vicino al bordo sinistro dell’uno e al bordo destro dell’altro. Una pila di quattro pagine sfalsate con un foro rotondo nelle tre davanti e un disco dorato in fondo al foro.',
+      'Τρία σχέδια. Μια σελίδα με ένα στρογγυλεμένο παράθυρο που το περιγράφει μια διακεκομμένη ματζέντα γραμμή κοπτικού, και οι γραμμές του κειμένου σταματούν πριν από αυτό και από τις δύο πλευρές. Η μπροστινή και η πίσω όψη ενός φύλλου δίπλα δίπλα, με το παράθυρο κοντά στην αριστερή άκρη της μίας και κοντά στη δεξιά άκρη της άλλης. Μια στοίβα από τέσσερις κλιμακωτές σελίδες με μια στρογγυλή τρύπα στις τρεις μπροστινές και έναν χρυσό δίσκο να φαίνεται στον πάτο της τρύπας.',
     ),
   },
 );

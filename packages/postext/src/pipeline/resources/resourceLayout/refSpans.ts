@@ -11,6 +11,7 @@ import { hasAnnotations, resolveAnnotationSpans } from '../../text/annotations.j
 import { fontSizePxOf, type ChipContext, resolveChipSpans } from '../../text/chips.js';
 import type { ResourceNumberingMap } from '../resourceNumbering.js';
 import type { CellFontSet } from './tableLayout.js';
+import { toCapitals } from '../../text/greekCaps.js';
 
 /**
  * A caption's, a note's or a cell's spans with their Chinese and Japanese
@@ -182,7 +183,7 @@ function applyRefCase(label: string, refCase: RefCase | undefined): string {
     case 'lower':
       return label.toLocaleLowerCase();
     case 'upper':
-      return label.toLocaleUpperCase();
+      return toCapitals(label);
     case 'capitalize': {
       const first = [...label][0]!;
       return first.toLocaleUpperCase() + label.slice(first.length);

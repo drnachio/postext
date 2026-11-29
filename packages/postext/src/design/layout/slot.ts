@@ -15,6 +15,7 @@ import { type AnchorResult, type AnchorReference, anchorTargetId, sizeTargetIds,
 import { type ResolvedPrimitive, type DesignFrames, type LayoutIssue, type ResolvedPathPrimitive, type LayoutContext, type DesignSlotLayout, pageMatchesParity, pageMatchesRole, applyPaletteOverrides } from './primitives.js';
 import { mirroredTextSeams } from './text.js';
 import { layoutTextElement } from './textElement.js';
+import { toCapitals } from '../../pipeline/text/greekCaps.js';
 
 // ---------------------------------------------------------------------------
 // Main engine
@@ -260,7 +261,7 @@ export function layoutDesignSlot(
   for (const el of ordered) {
     if (el.kind === 'text') {
       const text = resolveDesignText(el.content, placeholdersOf(el), el.inlineMarks === true);
-      textContent.set(el.id, el.textTransform === 'uppercase' ? text.toLocaleUpperCase() : text);
+      textContent.set(el.id, el.textTransform === 'uppercase' ? toCapitals(text) : text);
     }
   }
   // Where a number the layout wrote meets a text mirrored from the

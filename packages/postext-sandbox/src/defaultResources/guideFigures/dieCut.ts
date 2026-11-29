@@ -73,6 +73,12 @@ const DIE_CUT = byLang(
     sides: 'Le due facce del foglio', sidesNote: 'il retro è tagliato a specchio',
     stack: 'Attraverso i fogli', stackNote: 'un foro, tre fogli, a registro',
   },
+  {
+    aria: 'ένα παράθυρο κοπής, κομμένο και στις δύο όψεις ενός φύλλου και μέσα από πολλά φύλλα',
+    window: 'Ένα παράθυρο', windowNote: 'το κείμενο μένει μακριά από την κοπή',
+    sides: 'Οι δύο όψεις του φύλλου', sidesNote: 'η πίσω όψη κόβεται κατοπτρικά',
+    stack: 'Μέσα από τα φύλλα', stackNote: 'μία τρύπα, τρία φύλλα, σε σύμπτωση',
+  },
 );
 
 /** A rounded hole with its dashed die line. */

@@ -2,7 +2,7 @@ import type { CjkRegion, DigitSystem, HyphenationLocale, LocaleTag, NumeralsSett
 
 /** The languages whose hyphenation patterns ship with the engine. */
 export const HYPHENATION_LOCALES: readonly HyphenationLocale[] = Object.freeze([
-  'en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl',
+  'en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl', 'el', 'grc',
 ] as const);
 
 const BUNDLED = new Set<string>(HYPHENATION_LOCALES);
@@ -255,7 +255,8 @@ export function shapingTagOf(lang: string): string {
  */
 export function stringsFor<T>(table: Readonly<Record<string, T>>, tag: unknown): T {
   const key = stringsKeyOf(tag);
-  return table[key] ?? (key === 'zh-hant' ? table['zh-hans'] : undefined) ?? table.en!;
+  // Ancient Greek prints the modern Greek words (Εικόνα, Πίνακας).
+  return table[key] ?? (key === 'zh-hant' ? table['zh-hans'] : key === 'grc' ? table.el : undefined) ?? table.en!;
 }
 
 /** A document language the engine has built-in strings for (figure and
@@ -267,7 +268,8 @@ export interface DocumentLanguage {
 }
 
 /** The document languages with built-in strings, in the order a language
- *  picker lists them: the eight hyphenation languages, then Chinese in
+ *  picker lists them: the hyphenation languages (Greek, monotonic and
+ *  polytonic, last of them), then Chinese in
  *  Simplified characters, in Traditional characters (Taiwan) and in
  *  Traditional characters as set in Hong Kong, then Japanese, then Arabic
  *  — bare, as set in Egypt and as set in Morocco. The strings are the same
@@ -283,6 +285,8 @@ export const DOCUMENT_LANGUAGES: readonly DocumentLanguage[] = Object.freeze([
   { tag: 'pt', name: 'Português' },
   { tag: 'ca', name: 'Català' },
   { tag: 'nl', name: 'Nederlands' },
+  { tag: 'el', name: 'Ελληνικά' },
+  { tag: 'grc', name: 'Ἀρχαία ἑλληνικά' },
   { tag: 'zh-Hans', name: '中文（简体）' },
   { tag: 'zh-Hant', name: '中文（繁體）' },
   { tag: 'zh-Hant-HK', name: '中文（香港）' },
@@ -306,6 +310,9 @@ export function matchHyphenationLocale(tag: string): HyphenationLocale | undefin
   if (BUNDLED.has(t)) return t as HyphenationLocale;
   const lang = languageOf(t);
   if (lang === 'en') return 'en-us';
+  // Greek written with the polytonic accents (`el-polyton`, the registered
+  // variant) takes the polytonic patterns, as Ancient Greek (`grc`) does.
+  if (lang === 'el' && /(?:^|-)polyton(?:-|$)/.test(t)) return 'grc';
   return BUNDLED.has(lang) ? (lang as HyphenationLocale) : undefined;
 }
 

@@ -9,6 +9,7 @@
 import type { ContentBlock, InlineSpan, RefCase } from '../../parse/index.js';
 import type { OutlineEntry } from '../../types.js';
 import { stringsFor } from '../../hyphenation/locale.js';
+import { toCapitals } from '../text/greekCaps.js';
 
 const NBSP = ' ';
 
@@ -106,6 +107,7 @@ const CROSS_REF_STRINGS: Readonly<Record<string, CrossRefStrings>> = {
   fr: { chapter: `chapitre${NBSP}{n}`, section: `section${NBSP}{n}`, page: `p.${NBSP}{n}` },
   de: { chapter: `Kapitel${NBSP}{n}`, section: `Abschnitt${NBSP}{n}`, page: `S.${NBSP}{n}` },
   it: { chapter: `capitolo${NBSP}{n}`, section: `sezione${NBSP}{n}`, page: `p.${NBSP}{n}` },
+  el: { chapter: `κεφάλαιο${NBSP}{n}`, section: `ενότητα${NBSP}{n}`, page: `σ.${NBSP}{n}` },
   // "seção": the Brazilian spelling, which Portugal accepts as well (AO90).
   pt: { chapter: `capítulo${NBSP}{n}`, section: `seção${NBSP}{n}`, page: `p.${NBSP}{n}` },
   ca: { chapter: `capítol${NBSP}{n}`, section: `secció${NBSP}{n}`, page: `p.${NBSP}{n}` },
@@ -144,7 +146,7 @@ function applyCase(text: string, refCase: RefCase | undefined): string {
     case 'lower':
       return text.toLocaleLowerCase();
     case 'upper':
-      return text.toLocaleUpperCase();
+      return toCapitals(text);
     case 'capitalize': {
       const first = [...text][0]!;
       return first.toLocaleUpperCase() + text.slice(first.length);

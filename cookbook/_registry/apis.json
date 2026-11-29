@@ -12,7 +12,8 @@
       "pt": "Compilar um documento",
       "fr": "Construire un document",
       "de": "Ein Dokument erzeugen",
-      "it": "Costruire un documento"
+      "it": "Costruire un documento",
+      "el": "Κατασκευή εγγράφου"
     }
   },
   "renderPage": {
@@ -27,7 +28,8 @@
       "pt": "Renderizar uma página como bitmap",
       "fr": "Rendre une page en bitmap",
       "de": "Eine Seite als Bitmap rendern",
-      "it": "Rasterizzare una pagina"
+      "it": "Rasterizzare una pagina",
+      "el": "Απόδοση σελίδας σε bitmap"
     }
   },
   "renderPageToCanvas": {
@@ -42,7 +44,8 @@
       "pt": "Renderizar uma página como bitmap",
       "fr": "Rendre une page en bitmap",
       "de": "Eine Seite als Bitmap rendern",
-      "it": "Rasterizzare una pagina"
+      "it": "Rasterizzare una pagina",
+      "el": "Απόδοση σελίδας σε bitmap"
     }
   },
   "renderToCanvas": {
@@ -57,7 +60,8 @@
       "pt": "Renderizar uma página como bitmap",
       "fr": "Rendre une page en bitmap",
       "de": "Eine Seite als Bitmap rendern",
-      "it": "Rasterizzare una pagina"
+      "it": "Rasterizzare una pagina",
+      "el": "Απόδοση σελίδας σε bitmap"
     }
   },
   "registerResourceImage": {
@@ -72,7 +76,8 @@
       "pt": "Superfície da API",
       "fr": "Surface de l’API",
       "de": "API-Oberfläche",
-      "it": "Superficie dell’API"
+      "it": "Superficie dell’API",
+      "el": "Η επιφάνεια του API"
     }
   },
   "unregisterResourceImage": {
@@ -87,7 +92,8 @@
       "pt": "Superfície da API",
       "fr": "Surface de l’API",
       "de": "API-Oberfläche",
-      "it": "Superficie dell’API"
+      "it": "Superficie dell’API",
+      "el": "Η επιφάνεια του API"
     }
   },
   "clearResourceImages": {
@@ -102,7 +108,8 @@
       "pt": "Superfície da API",
       "fr": "Surface de l’API",
       "de": "API-Oberfläche",
-      "it": "Superficie dell’API"
+      "it": "Superficie dell’API",
+      "el": "Η επιφάνεια του API"
     }
   },
   "buildDocumentWithFonts": {
@@ -117,7 +124,8 @@
       "pt": "Carregar as fontes antes da diagramação",
       "fr": "Charger les polices avant la mise en page",
       "de": "Schriften vor dem Layout laden",
-      "it": "Caricare i font prima dell’impaginazione"
+      "it": "Caricare i font prima dell’impaginazione",
+      "el": "Φόρτωση γραμματοσειρών πριν από τη σελιδοποίηση"
     }
   },
   "prepareFonts": {
@@ -132,7 +140,8 @@
       "pt": "Carregar as fontes antes da diagramação",
       "fr": "Charger les polices avant la mise en page",
       "de": "Schriften vor dem Layout laden",
-      "it": "Caricare i font prima dell’impaginazione"
+      "it": "Caricare i font prima dell’impaginazione",
+      "el": "Φόρτωση γραμματοσειρών πριν από τη σελιδοποίηση"
     }
   },
   "withLoadedFonts": {
@@ -147,7 +156,8 @@
       "pt": "Carregar as fontes antes da diagramação",
       "fr": "Charger les polices avant la mise en page",
       "de": "Schriften vor dem Layout laden",
-      "it": "Caricare i font prima dell’impaginazione"
+      "it": "Caricare i font prima dell’impaginazione",
+      "el": "Φόρτωση γραμματοσειρών πριν από τη σελιδοποίηση"
     }
   },
   "inlineSvgFonts": {
@@ -162,7 +172,8 @@
       "pt": "Fontes no texto dos SVG",
       "fr": "Polices du texte SVG",
       "de": "Schriften in SVG-Text",
-      "it": "Font nel testo SVG"
+      "it": "Font nel testo SVG",
+      "el": "Γραμματοσειρές στο κείμενο SVG"
     }
   },
   "clearMeasurementCache": {
@@ -177,7 +188,8 @@
       "pt": "Cache de medidas",
       "fr": "Cache de mesures",
       "de": "Mess-Cache",
-      "it": "Cache delle misure"
+      "it": "Cache delle misure",
+      "el": "Κρυφή μνήμη μετρήσεων"
     }
   },
   "createMeasurementCache": {
@@ -192,7 +204,8 @@
       "pt": "Cache de medidas",
       "fr": "Cache de mesures",
       "de": "Mess-Cache",
-      "it": "Cache delle misure"
+      "it": "Cache delle misure",
+      "el": "Κρυφή μνήμη μετρήσεων"
     }
   },
   "measureGlyphWidth": {
@@ -207,7 +220,8 @@
       "pt": "Integração do visualizador HTML",
       "fr": "Intégrer la visionneuse HTML",
       "de": "Den HTML-Betrachter einbinden",
-      "it": "Integrare il visualizzatore HTML"
+      "it": "Integrare il visualizzatore HTML",
+      "el": "Ενσωμάτωση της προβολής HTML"
     }
   },
   "BuildCancelledError": {
@@ -222,7 +236,8 @@
       "pt": "Cancelamento cooperativo dentro do motor",
       "fr": "Annulation coopérative dans le moteur",
       "de": "Kooperativer Abbruch in der Engine",
-      "it": "Annullamento cooperativo nel motore"
+      "it": "Annullamento cooperativo nel motore",
+      "el": "Συνεργατική ακύρωση μέσα στη μηχανή"
     }
   },
   "defaultResourceTypes": {
@@ -237,7 +252,8 @@
       "pt": "Tipos de recurso",
       "fr": "Types de ressources",
       "de": "Ressourcentypen",
-      "it": "Tipi di risorsa"
+      "it": "Tipi di risorsa",
+      "el": "Τύποι πόρων"
     }
   },
   "applyHtmlViewerOverrides": {
@@ -252,7 +268,8 @@
       "pt": "Visualizador HTML",
       "fr": "Visionneuse HTML",
       "de": "HTML-Betrachter",
-      "it": "Visualizzatore HTML"
+      "it": "Visualizzatore HTML",
+      "el": "Προβολή HTML"
     }
   },
   "applySingleInkToSvg": {
@@ -267,7 +284,8 @@
       "pt": "Como funciona a tinta única",
       "fr": "Fonctionnement de l’encre unique",
       "de": "Wie der Einfarbmodus arbeitet",
-      "it": "Come funziona l’inchiostro unico"
+      "it": "Come funziona l’inchiostro unico",
+      "el": "Πώς λειτουργεί το ένα μελάνι"
     }
   },
   "resolvePageConfig": {
@@ -282,7 +300,8 @@
       "pt": "Resolver valores padrão",
       "fr": "Résoudre les valeurs par défaut",
       "de": "Standardwerte auflösen",
-      "it": "Risolvere i valori predefiniti"
+      "it": "Risolvere i valori predefiniti",
+      "el": "Επίλυση προεπιλογών"
     }
   },
   "stripConfigDefaults": {
@@ -297,7 +316,8 @@
       "pt": "Remover valores padrão",
       "fr": "Élaguer les valeurs par défaut",
       "de": "Standardwerte entfernen",
-      "it": "Eliminare i valori predefiniti"
+      "it": "Eliminare i valori predefiniti",
+      "el": "Αφαίρεση προεπιλογών"
     }
   },
   "PAGE_SIZE_PRESETS": {
@@ -312,7 +332,8 @@
       "pt": "Predefinições de tamanho de página",
       "fr": "Formats de page prédéfinis",
       "de": "Vorgegebene Seitenformate",
-      "it": "Formati di pagina predefiniti"
+      "it": "Formati di pagina predefiniti",
+      "el": "Προκαθορισμένα μεγέθη σελίδας"
     }
   },
   "parseMarkdown": {
@@ -327,7 +348,8 @@
       "pt": "Análise do Markdown",
       "fr": "Analyse",
       "de": "Einlesen",
-      "it": "Parsing"
+      "it": "Parsing",
+      "el": "Ανάλυση"
     }
   },
   "parseMarkdownWithIssues": {
@@ -342,7 +364,8 @@
       "pt": "Análise do Markdown",
       "fr": "Analyse",
       "de": "Einlesen",
-      "it": "Parsing"
+      "it": "Parsing",
+      "el": "Ανάλυση"
     }
   },
   "extractFrontmatter": {
@@ -357,7 +380,8 @@
       "pt": "Análise do Markdown",
       "fr": "Analyse",
       "de": "Einlesen",
-      "it": "Parsing"
+      "it": "Parsing",
+      "el": "Ανάλυση"
     }
   },
   "KNOWN_DIRECTIVES": {
@@ -372,7 +396,8 @@
       "pt": "Diretivas",
       "fr": "Directives",
       "de": "Direktiven",
-      "it": "Direttive"
+      "it": "Direttive",
+      "el": "Οδηγίες"
     }
   },
   "KNOWN_CONTAINERS": {
@@ -387,7 +412,8 @@
       "pt": "Contêineres",
       "fr": "Conteneurs",
       "de": "Container",
-      "it": "Contenitori"
+      "it": "Contenitori",
+      "el": "Περιέκτες"
     }
   },
   "initMathEngine": {
@@ -402,7 +428,8 @@
       "pt": "Fórmulas matemáticas",
       "fr": "Formules mathématiques",
       "de": "Mathematische Formeln",
-      "it": "Formule matematiche"
+      "it": "Formule matematiche",
+      "el": "Μαθηματικοί τύποι"
     }
   },
   "parseTSV": {
@@ -417,7 +444,8 @@
       "pt": "Inserção em bloco (opcional, posição explícita no fluxo)",
       "fr": "Insertion en bloc (facultative, placement explicite dans le texte)",
       "de": "Blockeinbettung (optional, ausdrückliche Platzierung im Text)",
-      "it": "Inserimento di blocco (facoltativo, collocazione in linea esplicita)"
+      "it": "Inserimento di blocco (facoltativo, collocazione in linea esplicita)",
+      "el": "Ενσωμάτωση μπλοκ (προαιρετική, ρητή τοποθέτηση μέσα στη ροή)"
     }
   },
   "mergeCells": {
@@ -432,7 +460,8 @@
       "pt": "Inserção em bloco (opcional, posição explícita no fluxo)",
       "fr": "Insertion en bloc (facultative, placement explicite dans le texte)",
       "de": "Blockeinbettung (optional, ausdrückliche Platzierung im Text)",
-      "it": "Inserimento di blocco (facoltativo, collocazione in linea esplicita)"
+      "it": "Inserimento di blocco (facoltativo, collocazione in linea esplicita)",
+      "el": "Ενσωμάτωση μπλοκ (προαιρετική, ρητή τοποθέτηση μέσα στη ροή)"
     }
   },
   "setCellBackground": {
@@ -447,7 +476,8 @@
       "pt": "Inserção em bloco (opcional, posição explícita no fluxo)",
       "fr": "Insertion en bloc (facultative, placement explicite dans le texte)",
       "de": "Blockeinbettung (optional, ausdrückliche Platzierung im Text)",
-      "it": "Inserimento di blocco (facoltativo, collocazione in linea esplicita)"
+      "it": "Inserimento di blocco (facoltativo, collocazione in linea esplicita)",
+      "el": "Ενσωμάτωση μπλοκ (προαιρετική, ρητή τοποθέτηση μέσα στη ροή)"
     }
   },
   "setCellImage": {
@@ -462,7 +492,8 @@
       "pt": "Inserção em bloco (opcional, posição explícita no fluxo)",
       "fr": "Insertion en bloc (facultative, placement explicite dans le texte)",
       "de": "Blockeinbettung (optional, ausdrückliche Platzierung im Text)",
-      "it": "Inserimento di blocco (facoltativo, collocazione in linea esplicita)"
+      "it": "Inserimento di blocco (facoltativo, collocazione in linea esplicita)",
+      "el": "Ενσωμάτωση μπλοκ (προαιρετική, ρητή τοποθέτηση μέσα στη ροή)"
     }
   },
   "setAlignment": {
@@ -477,7 +508,8 @@
       "pt": "Inserção em bloco (opcional, posição explícita no fluxo)",
       "fr": "Insertion en bloc (facultative, placement explicite dans le texte)",
       "de": "Blockeinbettung (optional, ausdrückliche Platzierung im Text)",
-      "it": "Inserimento di blocco (facoltativo, collocazione in linea esplicita)"
+      "it": "Inserimento di blocco (facoltativo, collocazione in linea esplicita)",
+      "el": "Ενσωμάτωση μπλοκ (προαιρετική, ρητή τοποθέτηση μέσα στη ροή)"
     }
   },
   "continuationAfter": {
@@ -492,7 +524,8 @@
       "pt": "Diagramar e renderizar um pacote",
       "fr": "Mettre en page et rendre un paquet",
       "de": "Ein Paket setzen und rendern",
-      "it": "Impaginare e disegnare un pacchetto"
+      "it": "Impaginare e disegnare un pacchetto",
+      "el": "Σελιδοποίηση και απόδοση πακέτου"
     }
   },
   "contentOutline": {
@@ -507,7 +540,8 @@
       "pt": "Sumário",
       "fr": "Table des matières",
       "de": "Inhaltsverzeichnis",
-      "it": "Indice dei contenuti"
+      "it": "Indice dei contenuti",
+      "el": "Πίνακας περιεχομένων"
     }
   },
   "outlineFromDoc": {
@@ -522,7 +556,8 @@
       "pt": "Sumário",
       "fr": "Table des matières",
       "de": "Inhaltsverzeichnis",
-      "it": "Indice dei contenuti"
+      "it": "Indice dei contenuti",
+      "el": "Πίνακας περιεχομένων"
     }
   },
   "computeOutline": {
@@ -537,7 +572,8 @@
       "pt": "Sumário",
       "fr": "Table des matières",
       "de": "Inhaltsverzeichnis",
-      "it": "Indice dei contenuti"
+      "it": "Indice dei contenuti",
+      "el": "Πίνακας περιεχομένων"
     }
   },
   "openBundle": {
@@ -552,7 +588,8 @@
       "pt": "Abrir um pacote",
       "fr": "Ouvrir un paquet",
       "de": "Ein Paket öffnen",
-      "it": "Aprire un pacchetto"
+      "it": "Aprire un pacchetto",
+      "el": "Άνοιγμα πακέτου"
     }
   },
   "createBundle": {
@@ -567,7 +604,8 @@
       "pt": "Criar um pacote",
       "fr": "Créer un paquet",
       "de": "Ein Paket erstellen",
-      "it": "Creare un pacchetto"
+      "it": "Creare un pacchetto",
+      "el": "Δημιουργία πακέτου"
     }
   },
   "buildBundle": {
@@ -582,7 +620,8 @@
       "pt": "Diagramar e renderizar um pacote",
       "fr": "Mettre en page et rendre un paquet",
       "de": "Ein Paket setzen und rendern",
-      "it": "Impaginare e disegnare un pacchetto"
+      "it": "Impaginare e disegnare un pacchetto",
+      "el": "Σελιδοποίηση και απόδοση πακέτου"
     }
   },
   "loadBundleFonts": {
@@ -597,7 +636,8 @@
       "pt": "Diagramar e renderizar um pacote",
       "fr": "Mettre en page et rendre un paquet",
       "de": "Ein Paket setzen und rendern",
-      "it": "Impaginare e disegnare un pacchetto"
+      "it": "Impaginare e disegnare un pacchetto",
+      "el": "Σελιδοποίηση και απόδοση πακέτου"
     }
   },
   "registerBundleImages": {
@@ -612,7 +652,8 @@
       "pt": "Diagramar e renderizar um pacote",
       "fr": "Mettre en page et rendre un paquet",
       "de": "Ein Paket setzen und rendern",
-      "it": "Impaginare e disegnare un pacchetto"
+      "it": "Impaginare e disegnare un pacchetto",
+      "el": "Σελιδοποίηση και απόδοση πακέτου"
     }
   },
   "bundleImageUrl": {
@@ -627,7 +668,8 @@
       "pt": "Diagramar e renderizar um pacote",
       "fr": "Mettre en page et rendre un paquet",
       "de": "Ein Paket setzen und rendern",
-      "it": "Impaginare e disegnare un pacchetto"
+      "it": "Impaginare e disegnare un pacchetto",
+      "el": "Σελιδοποίηση και απόδοση πακέτου"
     }
   },
   "bundleResourceBytes": {
@@ -642,7 +684,8 @@
       "pt": "Diagramar e renderizar um pacote",
       "fr": "Mettre en page et rendre un paquet",
       "de": "Ein Paket setzen und rendern",
-      "it": "Impaginare e disegnare un pacchetto"
+      "it": "Impaginare e disegnare un pacchetto",
+      "el": "Σελιδοποίηση και απόδοση πακέτου"
     }
   },
   "bundleFontProvider": {
@@ -657,7 +700,8 @@
       "pt": "Diagramar e renderizar um pacote",
       "fr": "Mettre en page et rendre un paquet",
       "de": "Ein Paket setzen und rendern",
-      "it": "Impaginare e disegnare un pacchetto"
+      "it": "Impaginare e disegnare un pacchetto",
+      "el": "Σελιδοποίηση και απόδοση πακέτου"
     }
   },
   "readBundle": {
@@ -672,7 +716,8 @@
       "pt": "API de baixo nível",
       "fr": "API de bas niveau",
       "de": "API der unteren Ebene",
-      "it": "API di basso livello"
+      "it": "API di basso livello",
+      "el": "API χαμηλού επιπέδου"
     }
   },
   "zipBundle": {
@@ -687,7 +732,8 @@
       "pt": "API de baixo nível",
       "fr": "API de bas niveau",
       "de": "API der unteren Ebene",
-      "it": "API di basso livello"
+      "it": "API di basso livello",
+      "el": "API χαμηλού επιπέδου"
     }
   },
   "renderToHtml": {
@@ -702,7 +748,8 @@
       "pt": "Integração do visualizador HTML",
       "fr": "Intégrer la visionneuse HTML",
       "de": "Den HTML-Betrachter einbinden",
-      "it": "Integrare il visualizzatore HTML"
+      "it": "Integrare il visualizzatore HTML",
+      "el": "Ενσωμάτωση της προβολής HTML"
     }
   },
   "renderToHtmlIndexed": {
@@ -717,7 +764,8 @@
       "pt": "Indo além",
       "fr": "Aller plus loin",
       "de": "Weiterführende Schritte",
-      "it": "Andare oltre"
+      "it": "Andare oltre",
+      "el": "Πιο πέρα"
     }
   },
   "createLayoutWorker": {
@@ -732,7 +780,8 @@
       "pt": "Executar a diagramação em um Web Worker",
       "fr": "Mise en page dans un Web Worker",
       "de": "Layout in einem Web Worker ausführen",
-      "it": "Eseguire l’impaginazione in un Web Worker"
+      "it": "Eseguire l’impaginazione in un Web Worker",
+      "el": "Σελιδοποίηση σε Web Worker"
     }
   },
   "renderToPdf": {
@@ -747,7 +796,8 @@
       "pt": "Geração de PDF",
       "fr": "Générer des PDF",
       "de": "PDFs erzeugen",
-      "it": "Generare PDF"
+      "it": "Generare PDF",
+      "el": "Παραγωγή PDF"
     }
   },
   "decompressWoff2": {
@@ -762,7 +812,8 @@
       "pt": "Provedor de fontes no navegador (Fontsource + WOFF2)",
       "fr": "Fournisseur de polices dans le navigateur (Fontsource + WOFF2)",
       "de": "Font-Provider im Browser (Fontsource + WOFF2)",
-      "it": "Provider di font per il browser (Fontsource + WOFF2)"
+      "it": "Provider di font per il browser (Fontsource + WOFF2)",
+      "el": "Πάροχος γραμματοσειρών για τον browser (Fontsource + WOFF2)"
     }
   },
   "createPdfWorker": {
@@ -777,7 +828,8 @@
       "pt": "Conduzir a exportação de PDF a partir do worker",
       "fr": "Piloter l’export PDF depuis le worker",
       "de": "PDF-Export über den Worker",
-      "it": "Guidare l’esportazione PDF dal worker"
+      "it": "Guidare l’esportazione PDF dal worker",
+      "el": "Εξαγωγή PDF μέσω του worker"
     }
   },
   "registerCitationEngine": {
@@ -792,7 +844,8 @@
       "pt": "Citações e bibliografia",
       "fr": "Citations et bibliographie",
       "de": "Zitationen und Literaturverzeichnis",
-      "it": "Citazioni e bibliografia"
+      "it": "Citazioni e bibliografia",
+      "el": "Βιβλιογραφικές παραπομπές και βιβλιογραφία"
     }
   },
   "createCiteprocEngine": {
@@ -807,7 +860,8 @@
       "pt": "Citações e bibliografia",
       "fr": "Citations et bibliographie",
       "de": "Zitationen und Literaturverzeichnis",
-      "it": "Citazioni e bibliografia"
+      "it": "Citazioni e bibliografia",
+      "el": "Βιβλιογραφικές παραπομπές και βιβλιογραφία"
     }
   },
   "STYLES": {
@@ -822,7 +876,8 @@
       "pt": "Citações e bibliografia",
       "fr": "Citations et bibliographie",
       "de": "Zitationen und Literaturverzeichnis",
-      "it": "Citazioni e bibliografia"
+      "it": "Citazioni e bibliografia",
+      "el": "Βιβλιογραφικές παραπομπές και βιβλιογραφία"
     }
   },
   "LOCALES": {
@@ -837,7 +892,8 @@
       "pt": "Citações e bibliografia",
       "fr": "Citations et bibliographie",
       "de": "Zitationen und Literaturverzeichnis",
-      "it": "Citazioni e bibliografia"
+      "it": "Citazioni e bibliografia",
+      "el": "Βιβλιογραφικές παραπομπές και βιβλιογραφία"
     }
   },
   "createFolioFromDocument": {
@@ -852,7 +908,8 @@
       "pt": "Um livro em 3D (`postext-folio`)",
       "fr": "Un livre en 3D (`postext-folio`)",
       "de": "Ein 3D-Buch (`postext-folio`)",
-      "it": "Un libro in 3D (`postext-folio`)"
+      "it": "Un libro in 3D (`postext-folio`)",
+      "el": "Ένα τρισδιάστατο βιβλίο (`postext-folio`)"
     }
   },
   "createFolio": {
@@ -867,7 +924,8 @@
       "pt": "Um livro em 3D (`postext-folio`)",
       "fr": "Un livre en 3D (`postext-folio`)",
       "de": "Ein 3D-Buch (`postext-folio`)",
-      "it": "Un libro in 3D (`postext-folio`)"
+      "it": "Un libro in 3D (`postext-folio`)",
+      "el": "Ένα τρισδιάστατο βιβλίο (`postext-folio`)"
     }
   },
   "renderToEpub": {
@@ -882,7 +940,8 @@
       "pt": "Gravar um livro",
       "fr": "Écrire un livre",
       "de": "Ein Buch schreiben",
-      "it": "Scrivere un libro"
+      "it": "Scrivere un libro",
+      "el": "Παραγωγή ενός βιβλίου"
     }
   },
   "readEpub": {
@@ -897,7 +956,8 @@
       "pt": "Gravar um livro",
       "fr": "Écrire un livre",
       "de": "Ein Buch schreiben",
-      "it": "Scrivere un libro"
+      "it": "Scrivere un libro",
+      "el": "Παραγωγή ενός βιβλίου"
     }
   },
   "renderToScorm": {
@@ -912,7 +972,8 @@
       "pt": "Pacotes SCORM (`postext-scorm`)",
       "fr": "Paquets SCORM (`postext-scorm`)",
       "de": "SCORM-Pakete (`postext-scorm`)",
-      "it": "Pacchetti SCORM (`postext-scorm`)"
+      "it": "Pacchetti SCORM (`postext-scorm`)",
+      "el": "Πακέτα SCORM (`postext-scorm`)"
     }
   },
   "scormTree": {
@@ -927,7 +988,8 @@
       "pt": "Pacotes SCORM (`postext-scorm`)",
       "fr": "Paquets SCORM (`postext-scorm`)",
       "de": "SCORM-Pakete (`postext-scorm`)",
-      "it": "Pacchetti SCORM (`postext-scorm`)"
+      "it": "Pacchetti SCORM (`postext-scorm`)",
+      "el": "Πακέτα SCORM (`postext-scorm`)"
     }
   },
   "treeLeaves": {
@@ -942,7 +1004,8 @@
       "pt": "Pacotes SCORM (`postext-scorm`)",
       "fr": "Paquets SCORM (`postext-scorm`)",
       "de": "SCORM-Pakete (`postext-scorm`)",
-      "it": "Pacchetti SCORM (`postext-scorm`)"
+      "it": "Pacchetti SCORM (`postext-scorm`)",
+      "el": "Πακέτα SCORM (`postext-scorm`)"
     }
   },
   "parseVideoUrl": {
@@ -957,7 +1020,8 @@
       "pt": "Vídeos",
       "fr": "Vidéos",
       "de": "Videos",
-      "it": "Video"
+      "it": "Video",
+      "el": "Βίντεο"
     }
   },
   "youtubePosterUrls": {
@@ -972,7 +1036,8 @@
       "pt": "Vídeos",
       "fr": "Vidéos",
       "de": "Videos",
-      "it": "Video"
+      "it": "Video",
+      "el": "Βίντεο"
     }
   },
   "resourceVideoLink": {
@@ -987,7 +1052,8 @@
       "pt": "Vídeos",
       "fr": "Vidéos",
       "de": "Videos",
-      "it": "Video"
+      "it": "Video",
+      "el": "Βίντεο"
     }
   },
   "videoWatchUrl": {
@@ -1002,7 +1068,8 @@
       "pt": "Vídeos",
       "fr": "Vidéos",
       "de": "Videos",
-      "it": "Video"
+      "it": "Video",
+      "el": "Βίντεο"
     }
   },
   "bundleVideoUrl": {
@@ -1017,7 +1084,8 @@
       "pt": "Vídeos",
       "fr": "Vidéos",
       "de": "Videos",
-      "it": "Video"
+      "it": "Video",
+      "el": "Βίντεο"
     }
   },
   "encodeQr": {
@@ -1032,7 +1100,8 @@
       "pt": "Código QR",
       "fr": "Code QR",
       "de": "QR-Code",
-      "it": "Codice QR"
+      "it": "Codice QR",
+      "el": "Κωδικός QR"
     }
   },
   "resolveVideoStyleConfig": {
@@ -1047,7 +1116,8 @@
       "pt": "Estilo de vídeo",
       "fr": "Style des vidéos",
       "de": "Videostil",
-      "it": "Stile dei video"
+      "it": "Stile dei video",
+      "el": "Στιλ βίντεο"
     }
   },
   "initMusicEngine": {
@@ -1062,7 +1132,8 @@
       "pt": "Uma partitura no texto",
       "fr": "Une partition dans le texte",
       "de": "Noten im Text",
-      "it": "Una partitura nel testo"
+      "it": "Una partitura nel testo",
+      "el": "Μια παρτιτούρα μέσα στο κείμενο"
     }
   },
   "buildCover": {
@@ -1077,7 +1148,8 @@
       "pt": "No código",
       "fr": "Depuis le code",
       "de": "Im Code",
-      "it": "Dal codice"
+      "it": "Dal codice",
+      "el": "Από κώδικα"
     }
   },
   "coverZoneBox": {
@@ -1092,7 +1164,8 @@
       "pt": "No código",
       "fr": "Depuis le code",
       "de": "Im Code",
-      "it": "Dal codice"
+      "it": "Dal codice",
+      "el": "Από κώδικα"
     }
   },
   "versionSheets": {
@@ -1107,7 +1180,8 @@
       "pt": "No código",
       "fr": "Depuis le code",
       "de": "Im Code",
-      "it": "Dal codice"
+      "it": "Dal codice",
+      "el": "Από κώδικα"
     }
   },
   "parseIsbn": {
@@ -1122,7 +1196,8 @@
       "pt": "No código",
       "fr": "Depuis le code",
       "de": "Im Code",
-      "it": "Dal codice"
+      "it": "Dal codice",
+      "el": "Από κώδικα"
     }
   },
   "isbnBarcodeSvg": {
@@ -1137,7 +1212,8 @@
       "pt": "No código",
       "fr": "Depuis le code",
       "de": "Im Code",
-      "it": "Dal codice"
+      "it": "Dal codice",
+      "el": "Από κώδικα"
     }
   },
   "coverPage": {
@@ -1152,7 +1228,8 @@
       "pt": "No código",
       "fr": "Depuis le code",
       "de": "Im Code",
-      "it": "Dal codice"
+      "it": "Dal codice",
+      "el": "Από κώδικα"
     }
   },
   "coverSource": {
@@ -1167,7 +1244,8 @@
       "pt": "No código",
       "fr": "Depuis le code",
       "de": "Im Code",
-      "it": "Dal codice"
+      "it": "Dal codice",
+      "el": "Από κώδικα"
     }
   },
   "resolveBindingMeasures": {
@@ -1182,7 +1260,8 @@
       "pt": "No código",
       "fr": "Depuis le code",
       "de": "Im Code",
-      "it": "Dal codice"
+      "it": "Dal codice",
+      "el": "Από κώδικα"
     }
   },
   "spineFromRuns": {
@@ -1197,7 +1276,8 @@
       "pt": "No código",
       "fr": "Depuis le code",
       "de": "Im Code",
-      "it": "Dal codice"
+      "it": "Dal codice",
+      "el": "Από κώδικα"
     }
   },
   "folioOfBook": {
@@ -1212,7 +1292,8 @@
       "pt": "Folio e EPUB",
       "fr": "Folio et EPUB",
       "de": "Folio und EPUB",
-      "it": "Folio ed EPUB"
+      "it": "Folio ed EPUB",
+      "el": "Folio και EPUB"
     }
   }
 }

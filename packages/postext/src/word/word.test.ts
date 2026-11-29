@@ -540,6 +540,8 @@ describe('character styles in Word', () => {
       'Style de caractère : Subrayado',
       'Zeichenformat: Subrayado',
       'Stile carattere: Subrayado',
+      'Στυλ χαρακτήρα: Subrayado',
+      'ΣΤΥΛ ΧΑΡΑΚΤΗΡΩΝ: Subrayado',
     ]) expect(guessCharacterTarget(name, styled)).toEqual({ kind: 'charStyle', style: 'sub' });
   });
 

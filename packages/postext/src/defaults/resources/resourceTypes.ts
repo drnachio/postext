@@ -48,6 +48,12 @@ const BUILTIN_TYPE_STRINGS: Record<string, { figure: ResourceTypeStrings; table:
     video: { name: 'Video', namePlural: 'Video', shortLabel: 'Video', captionPrefix: 'Video' },
     example: { name: 'Esempio', namePlural: 'Esempi', shortLabel: 'Es.', captionPrefix: 'Esempio' },
   },
+  el: {
+    figure: { name: 'Εικόνα', namePlural: 'Εικόνες', shortLabel: 'Εικ.', captionPrefix: 'Εικόνα' },
+    table: { name: 'Πίνακας', namePlural: 'Πίνακες', shortLabel: 'Πίν.', captionPrefix: 'Πίνακας' },
+    video: { name: 'Βίντεο', namePlural: 'Βίντεο', shortLabel: 'Βίντεο', captionPrefix: 'Βίντεο' },
+    example: { name: 'Παράδειγμα', namePlural: 'Παραδείγματα', shortLabel: 'Παρ.', captionPrefix: 'Παράδειγμα' },
+  },
   pt: {
     figure: { name: 'Figura', namePlural: 'Figuras', shortLabel: 'Fig.', captionPrefix: 'Figura' },
     table: { name: 'Tabela', namePlural: 'Tabelas', shortLabel: 'Tab.', captionPrefix: 'Tabela' },

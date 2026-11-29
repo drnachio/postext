@@ -86,7 +86,7 @@ describe('lists in the configuration', () => {
     expect(hyphenationExceptionsFor(h)).toEqual(['Alice']);
     expect(hyphenationExceptionsFor(h, '*')).toEqual(['Alice']);
     expect(hyphenationExceptionsFor(h, 'en')).toEqual(['co-lour']);
-    expect(hyphenationExceptionsFor(h, 'el')).toEqual([]);
+    expect(hyphenationExceptionsFor(h, 'sv')).toEqual([]);
     // The tag already written for English keeps the list.
     expect(withHyphenationExceptions(h, ['fla-vour', 'co-lour'], 'en-US')).toEqual({ exceptions: ['Alice'], exceptionsByLanguage: { es: ['ca-mi-no'], 'en-GB': ['co-lour', 'fla-vour'] } });
     expect(withHyphenationExceptions(h, [], 'es')).toEqual({ exceptions: ['Alice'], exceptionsByLanguage: { 'en-GB': ['co-lour'] } });
@@ -99,9 +99,9 @@ describe('lists in the configuration', () => {
     const plain = mergeHyphenationExceptionsFile(h, parseHyphenationExceptionsFile('cami-no ma-pa 42'), 'es');
     expect(plain).toEqual({ hyphenation: { enabled: true, exceptions: ['Alice'], exceptionsByLanguage: { es: ['cami-no', 'ma-pa'] } }, added: 1, replaced: 1, dropped: 1, unknownLanguages: [] });
     expect(mergeHyphenationExceptionsFile(h, parseHyphenationExceptionsFile('Bob')).hyphenation.exceptions).toEqual(['Alice', 'Bob']);
-    const keyed = mergeHyphenationExceptionsFile(h, parseHyphenationExceptionsFile('{"*": ["Bob"], "en-US": ["ta-ble"], "el": ["λέ-ξη", "κό-σμος"]}'), 'es');
+    const keyed = mergeHyphenationExceptionsFile(h, parseHyphenationExceptionsFile('{"*": ["Bob"], "en-US": ["ta-ble"], "sv": ["bok-stav", "or-det"]}'), 'es');
     expect(keyed.hyphenation).toEqual({ enabled: true, exceptions: ['Alice', 'Bob'], exceptionsByLanguage: { es: ['ca-mi-no'], 'en-US': ['ta-ble'] } });
-    expect(keyed).toMatchObject({ added: 2, replaced: 0, dropped: 2, unknownLanguages: ['el'] });
+    expect(keyed).toMatchObject({ added: 2, replaced: 0, dropped: 2, unknownLanguages: ['sv'] });
   });
 
   it('reads long runs of hyphens and escaped percent signs in linear time (CodeQL #347, #348)', () => {

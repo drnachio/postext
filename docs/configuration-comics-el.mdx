@@ -1,0 +1,554 @@
+{/* docs/configuration-comics-el.mdx */}
+
+export const metadata = {
+  title: 'Διαμόρφωση: κόμικ',
+  sidebarTitle: 'Ρυθμίσεις κόμικ',
+  description: 'Οι ρυθμίσεις των κόμικ: το πλαίσιο και τα διάκενα των σελίδων κόμικ, τα στιλ καρέ, τα γράμματα, τα στιλ συννεφακιών και οι χαρακτήρες',
+  lang: 'el',
+  lastUpdated: '2026-10-19',
+  readingTime: '7 min',
+  order: 18,
+  parent: 'configuration',
+  plainSummary: "Αυτή η σελίδα καλύπτει τις ρυθμίσεις για τις σελίδες κόμικ. Ορίζετε το πλαίσιο της σελίδας και τον χώρο ανάμεσα στα καρέ. Επιλέγετε τη γραμματοσειρά και το μέγεθος των γραμμάτων. Ορίζετε πώς σχεδιάζονται τα συννεφάκια ομιλίας, οι λεζάντες και τα ηχητικά εφέ. Μπορείτε επίσης να απαριθμήσετε τους χαρακτήρες, ώστε ο καθένας να μιλά με το δικό του στιλ. Ο οδηγός Κόμικ εξηγεί πώς γράφονται οι ίδιες οι σελίδες.",
+};
+
+# Διαμόρφωση: κόμικ
+
+
+## Κόμικ
+
+Η ιδιότητα `comics` διαμορφώνει τις σελίδες κόμικ (`:::page`), τα στριπ (`:::strip`) και τα δισέλιδα: το πλαίσιο και τα διάκενα από τα οποία κόβονται τα καρέ, τα στιλ καρέ, τα γράμματα, τα στιλ συννεφακιών και τους χαρακτήρες. Τη διαβάζουν μόνο τα έγγραφα με κόμικ· ένα έγγραφο χωρίς κόμικ σελιδοποιείται ακριβώς όπως πριν, και ένα έγγραφο με κόμικ και χωρίς ενότητα `comics` παίρνει τις προεπιλογές της γλώσσας του. Η σήμανση και ο τρόπος με τον οποίο γράφονται τα γράμματα στις σελίδες εξηγούνται στα [Κόμικ](/el/docs/comics).
+
+```ts
+const config: PostextConfig = {
+  comics: {
+    readingDirection: 'auto',
+    gutter: { horizontal: { value: 5, unit: 'mm' }, vertical: { value: 2.5, unit: 'mm' } },
+    panel: { borderWidth: { value: 0.8, unit: 'pt' }, borderStyle: 'rough' },
+    panelStyles: [{ id: 'night', background: { hex: '#14142b', model: 'hex' }, borderColor: { hex: '#ffffff', model: 'hex' } }],
+    lettering: { fontSize: { value: 8.5, unit: 'pt' }, textTransform: 'uppercase' },
+    balloonStyles: [{ id: 'eerie', shape: 'wavy', italic: true }],
+    cast: [{ id: 'maya', name: 'Maya' }, { id: 'tomas', name: 'Grandpa Tomás' }],
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>readingDirection</code></td>
+      <td><code>'auto' | 'ltr' | 'rtl'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Η διαδοχή των καρέ σε μια σειρά. Το <code>'auto'</code> διαβάζει από δεξιά προς τα αριστερά σε ένα έγγραφο από δεξιά προς τα αριστερά, σε ένα κατακόρυφο έγγραφο και στα ιαπωνικά και τα παραδοσιακά κινεζικά, και αλλιώς προς την κατεύθυνση του <code>artDirection</code> (μαζί με τα απλοποιημένα κινεζικά και τα κορεατικά). Το χαρακτηριστικό <code>direction</code> μιας σελίδας υπερισχύει. Με <code>page.binding: 'auto'</code>, ένα βιβλίο του οποίου τα κόμικ διαβάζονται από δεξιά προς τα αριστερά δένεται στα δεξιά.</td>
+    </tr>
+    <tr>
+      <td><code>artDirection</code></td>
+      <td><code>'ltr' | 'rtl'</code></td>
+      <td><code>'ltr'</code></td>
+      <td>Η κατεύθυνση ανάγνωσης για την οποία σχεδιάστηκαν οι εικόνες: <code>'rtl'</code> για τα manga.</td>
+    </tr>
+    <tr>
+      <td><code>mirrorArt</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Αντικατοπτρίζει τις εικόνες μιας σελίδας που διαβάζεται αντίθετα από το <code>artDirection</code>. Ένα καρέ κρατά την εικόνα του όπως σχεδιάστηκε με <code>mirror=false</code>.</td>
+    </tr>
+    <tr>
+      <td><code>frame.margins</code></td>
+      <td><code>PageMargins</code></td>
+      <td>τα περιθώρια της σελίδας</td>
+      <td>Δικά τους περιθώρια για τις σελίδες κόμικ (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Τα καρέ κόβονται από το κουτί που αφήνουν αυτά τα περιθώρια· όταν δεν ορίζονται, από την επιφάνεια στοιχειοθεσίας της σελίδας.</td>
+    </tr>
+    <tr>
+      <td><code>gutter.horizontal</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>4mm</code></td>
+      <td>Ο χώρος ανάμεσα στις σειρές. Το χαρακτηριστικό <code>gutter</code> μιας σελίδας υπερισχύει.</td>
+    </tr>
+    <tr>
+      <td><code>gutter.vertical</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>2mm</code></td>
+      <td>Ο χώρος ανάμεσα σε καρέ δίπλα δίπλα στην ίδια σειρά.</td>
+    </tr>
+    <tr>
+      <td><code>panel</code></td>
+      <td><code>PanelStyleConfig</code></td>
+      <td>δείτε παρακάτω</td>
+      <td>Το προεπιλεγμένο στιλ καρέ.</td>
+    </tr>
+    <tr>
+      <td><code>panelStyles</code></td>
+      <td><code>NamedPanelStyleConfig[]</code></td>
+      <td><code>[]</code></td>
+      <td>Στιλ καρέ με όνομα, που επιλέγονται με <code>:::page&#123;style=…&#125;</code> ή <code>::panel&#123;style=…&#125;</code>. Καθένα έχει ένα <code>id</code>, ένα προαιρετικό <code>name</code> (μόνο για τα περιβάλλοντα επεξεργασίας) και τα πεδία ενός στιλ καρέ· τα πεδία που δεν ορίζονται ακολουθούν το <code>panel</code>.</td>
+    </tr>
+    <tr>
+      <td><code>lettering</code></td>
+      <td><code>LetteringConfig</code></td>
+      <td>δείτε παρακάτω</td>
+      <td>Η γραμματοσειρά, το μέγεθος και οι κανόνες του εκδοτικού οίκου για κάθε συννεφάκι του βιβλίου.</td>
+    </tr>
+    <tr>
+      <td><code>balloonStyles</code></td>
+      <td><code>BalloonStyleConfig[]</code></td>
+      <td>τα εννέα ενσωματωμένα στιλ</td>
+      <td>Στιλ συννεφακιών ανά είδος. Τα ενσωματωμένα υπάρχουν πάντα· μια καταχώριση με ένα από τα id τους το αλλάζει, μια καταχώριση με νέο id προσθέτει ένα στιλ που εφαρμόζεται πάνω στο <code>speech</code>.</td>
+    </tr>
+    <tr>
+      <td><code>cast</code></td>
+      <td><code>ComicCastMember[]</code></td>
+      <td><code>[]</code></td>
+      <td>Οι χαρακτήρες (δείτε <a href="#χαρακτήρες">Χαρακτήρες</a>).</td>
+    </tr>
+    <tr>
+      <td><code>runningHeads</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Τυπώνει τις τρέχουσες κεφαλίδες και τους αριθμούς σελίδας στις σελίδες κόμικ. Όταν είναι ανενεργό, μια σελίδα κόμικ περιέχει μόνο καρέ, και ο αριθμός της εξακολουθεί να μετρά.</td>
+    </tr>
+    <tr>
+      <td><code>viewerLeaf</code></td>
+      <td><code>ComicViewerLeafConfig</code></td>
+      <td>χωρίς τιμή</td>
+      <td>Για περιβάλλοντα των οποίων οι σελίδες δεν είναι φύλλα: στήνει τις σελίδες κόμικ πάνω σε ένα φύλλο εκτύπωσης (<code>width</code>, <code>height</code>, <code>margins</code>) κλιμακωμένο στα <code>fitWidth</code> px (και το πολύ <code>fitHeight</code> px σε ύψος) στην κορυφή της σελίδας. Το ορίζει ο προβολέας HTML του Sandbox· δεν αποθηκεύεται ποτέ μαζί με ένα έγγραφο.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Στιλ καρέ
+
+Το `comics.panel` και κάθε καταχώριση του `comics.panelStyles`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>borderWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1pt</code></td>
+      <td>Πάχος περιγράμματος· με <code>0</code> δεν σχεδιάζεται περίγραμμα. Το περίγραμμα χαράσσεται πάνω στο όριο του καρέ.</td>
+    </tr>
+    <tr>
+      <td><code>borderColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td>μαύρο</td>
+      <td>Χρώμα περιγράμματος (μπορεί να συνδεθεί με την παλέτα).</td>
+    </tr>
+    <tr>
+      <td><code>borderRadius</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code></td>
+      <td>Ακτίνα γωνιών ενός ορθογώνιου καρέ, περιορισμένη στο μισό της μικρότερης πλευράς του. Ένα καρέ κομμένο από μια πλάγια γραμμή κρατά αιχμηρές γωνίες.</td>
+    </tr>
+    <tr>
+      <td><code>borderStyle</code></td>
+      <td><code>'solid' | 'rough' | 'none'</code></td>
+      <td><code>'solid'</code></td>
+      <td>Μια καθαρή γραμμή, μια γραμμή σχεδιασμένη με το χέρι που τρέμει λίγο (με σπόρο από το καρέ, άρα ίδια σε κάθε κατασκευή) ή καμία.</td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>ColorValue</code></td>
+      <td>λευκό</td>
+      <td>Το γέμισμα κάτω από την εικόνα: το χρώμα ενός άδειου καρέ και των ζωνών γύρω από μια εικόνα που φαίνεται ολόκληρη.</td>
+    </tr>
+    <tr>
+      <td><code>fit</code></td>
+      <td><code>'cover' | 'contain'</code></td>
+      <td><code>'cover'</code></td>
+      <td>Το <code>cover</code> περικόπτει την εικόνα ώστε να γεμίσει το καρέ, ποτέ μέσα στην ασφαλή ζώνη της· το <code>contain</code> τη δείχνει ολόκληρη.</td>
+    </tr>
+    <tr>
+      <td><code>bleed</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Τα καρέ με αυτό το στιλ περνούν πέρα από το πλαίσιο ως την κοπή και το περιθώριο αιμορραγίας σε κάθε πλευρά που αγγίζει το πλαίσιο.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Γράμματα
+
+Το `comics.lettering` ορίζει κάθε συννεφάκι του βιβλίου. Υπάρχει ένα μέγεθος: ένα στιλ συννεφακιού μπορεί να το κλιμακώσει (`fontScale`), και το κείμενο δεν μικραίνει ποτέ για να χωρέσει σε ένα συννεφάκι.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>string</code></td>
+      <td>ανά γλώσσα</td>
+      <td>Η γραμματοσειρά των γραμμάτων. Χωρίς τιμή: <code>Comic Neue</code>· <code>Zen Antique</code> στα ιαπωνικά, <code>Noto Sans SC</code> στα απλοποιημένα κινεζικά, <code>LXGW WenKai TC</code> στα παραδοσιακά κινεζικά, <code>Playpen Sans Arabic</code> στα αραβικά, τα περσικά και τα ούρντου, <code>Comic Relief</code> στα ελληνικά (<code>defaultComicFont(locale)</code>).</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>7.5pt</code></td>
+      <td>Το μέγεθος του κειμένου των συννεφακιών. Τα κόμικ γράφονται συνήθως σε 7 έως 9 pt στην τυπωμένη σελίδα.</td>
+    </tr>
+    <tr>
+      <td><code>lineHeight</code></td>
+      <td><code>number</code></td>
+      <td><code>1.15</code></td>
+      <td>Απόσταση ανάμεσα στις γραμμές, πολλαπλάσιο του μεγέθους. Με την προεπιλογή, τα κατακόρυφα, τα κινεζικά και τα ιαπωνικά συννεφάκια παίρνουν 1,5 και τα αραβικά 1,45.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>μαύρο</td>
+      <td>Χρώμα κειμένου.</td>
+    </tr>
+    <tr>
+      <td><code>bold</code>, <code>italic</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Στοιχειοθετεί όλα τα γράμματα έντονα ή πλάγια. Τα κινεζικά, τα ιαπωνικά και τα αραβικά γράμματα δεν γέρνουν ποτέ.</td>
+    </tr>
+    <tr>
+      <td><code>letterSpacing</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code></td>
+      <td>Επιπλέον χώρος ανάμεσα στα γράμματα· το <code>em</code> είναι σχετικό με το μέγεθος του κειμένου. Δεν εφαρμόζεται ποτέ στα αραβικά. Δεν αλλάζει τους γλύφους: οι συμπλέκτες μένουν.</td>
+    </tr>
+    <tr>
+      <td><code>writingMode</code></td>
+      <td><code>'auto' | 'horizontal' | 'vertical'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Το <code>'auto'</code> γράφει τα ιαπωνικά και τα παραδοσιακά κινεζικά, καθώς και κάθε έγγραφο σε κατακόρυφη γραφή, σε κατακόρυφες στήλες, και όλα τα άλλα οριζόντια. Η σημαία <code>vertical</code> ή <code>horizontal</code> μιας γραμμής του σεναρίου στοιχειοθετεί αυτή τη γραμμή διαφορετικά (δείτε <a href="/el/docs/comics#γράμματα">Κόμικ › Γράμματα</a>).</td>
+    </tr>
+    <tr>
+      <td><code>textTransform</code></td>
+      <td><code>'none' | 'uppercase'</code></td>
+      <td><code>'none'</code></td>
+      <td>Όλα κεφαλαία, η κλασική εμφάνιση των αμερικανικών και των ευρωπαϊκών γραμμάτων. Οι γραφές χωρίς πεζά και κεφαλαία μένουν όπως είναι.</td>
+    </tr>
+    <tr>
+      <td><code>dropFinalStop</code></td>
+      <td><code>'auto' | boolean</code></td>
+      <td><code>'auto'</code></td>
+      <td>Παραλείπει την τελεία που κλείνει ένα συννεφάκι (<code>。</code> στα manga). <code>'auto'</code>: μόνο στα ιαπωνικά και τα κινεζικά.</td>
+    </tr>
+    <tr>
+      <td><code>doubleDash</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Γράφει την παύλα em ως <code>--</code>, μια συνήθεια των αμερικανικών γραμμάτων.</td>
+    </tr>
+    <tr>
+      <td><code>inset</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1.5mm</code></td>
+      <td>Χώρος που κρατιέται ανάμεσα σε ένα συννεφάκι και το περίγραμμα του καρέ του. Μια λεζάντα κολλημένη στο περίγραμμα τον αγνοεί.</td>
+    </tr>
+    <tr>
+      <td><code>joinSameSpeaker</code></td>
+      <td><code>'butt' | 'connector' | 'none'</code></td>
+      <td><code>'butt'</code></td>
+      <td>Δύο διαδοχικά συννεφάκια του ίδιου ομιλητή: σώματα συγχωνευμένα σε ένα περίγραμμα, συνδεδεμένα με έναν στενό λαιμό ή χωριστά. Μια γραμμή του σεναρίου ζητά το δικό της με <code>join</code> ή <code>join=false</code>.</td>
+    </tr>
+    <tr>
+      <td><code>maxColumnChars</code></td>
+      <td><code>number</code></td>
+      <td><code>8</code></td>
+      <td>Κατακόρυφα γράμματα: οι περισσότεροι χαρακτήρες σε μία στήλη ενός συννεφακιού. Τα ηχητικά εφέ σπάνε μετά από πέντε.</td>
+    </tr>
+    <tr>
+      <td><code>strictPlacement</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Ένα συννεφάκι που αλλάζει σχήμα για να χωρέσει στο καρέ του δεν χωρίζει γι’ αυτό μια κινεζική λέξη: κάθε λέξη που το προτιμώμενο σχήμα του κρατά ακέραιη και οι νέες γραμμές του θα έκοβαν κοστίζει περισσότερο από ένα συννεφάκι που διαβάζεται εκτός σειράς, οπότε η τοποθέτηση πρώτα μετακινεί το συννεφάκι ή αλλάζει τη σειρά. Τα ιαπωνικά γράμματα, που σπάνε κατά φράσεις, δεν επηρεάζονται. Με <code>false</code> τα γράμματα γράφονται όπως στο postext 1.27· ένα έγγραφο αποθηκευμένο πριν από το 1.28 που περιέχει κόμικ διαβάζεται με <code>false</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Στιλ συννεφακιών
+
+Κάθε καταχώριση του `comics.balloonStyles` εφαρμόζεται πάνω στο ενσωματωμένο στιλ με το ίδιο id (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`), ή πάνω στο `speech` για ένα νέο id. Οι παρακάτω προεπιλογές είναι εκείνες του `speech`· η [σελίδα Κόμικ](/el/docs/comics#στιλ-συννεφακιών) παραθέτει τι αλλάζει κάθε ενσωματωμένο στιλ. Τα μήκη σε `em` είναι σχετικά με το μέγεθος του κειμένου του συννεφακιού.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>υποχρεωτικό</td>
+      <td>Η λέξη με την οποία μια γραμμή του σεναρίου κατονομάζει το στιλ: <code>ben&#123;whisper&#125;: …</code> ή <code>style=whisper</code>.</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>id</code></td>
+      <td>Όνομα για ανθρώπους, μόνο για τα περιβάλλοντα επεξεργασίας.</td>
+    </tr>
+    <tr>
+      <td><code>shape</code></td>
+      <td><code>'oval' | 'rounded' | 'rectangle' | 'cloud' | 'burst' | 'wavy' | 'electric' | 'none'</code></td>
+      <td><code>'oval'</code></td>
+      <td>Το περίγραμμα γύρω από το κείμενο. Το <code>'none'</code> στοιχειοθετεί το κείμενο κατευθείαν πάνω στην εικόνα.</td>
+    </tr>
+    <tr>
+      <td><code>fill</code></td>
+      <td><code>ColorValue</code></td>
+      <td>λευκό</td>
+      <td>Γέμισμα του συννεφακιού.</td>
+    </tr>
+    <tr>
+      <td><code>stroke</code></td>
+      <td><code>ColorValue</code></td>
+      <td>μαύρο</td>
+      <td>Χρώμα περιγράμματος.</td>
+    </tr>
+    <tr>
+      <td><code>strokeWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.6pt</code></td>
+      <td>Πάχος περιγράμματος.</td>
+    </tr>
+    <tr>
+      <td><code>dash</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Διακεκομμένο περίγραμμα (ψίθυρος).</td>
+    </tr>
+    <tr>
+      <td><code>double</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Διπλό περίγραμμα.</td>
+    </tr>
+    <tr>
+      <td><code>wobble</code></td>
+      <td><code>number</code></td>
+      <td><code>0</code></td>
+      <td>Τρέμουλο του περιγράμματος σαν σχεδιασμένου με το χέρι, από 0 έως 1, με σπόρο από το συννεφάκι, ώστε να μην αλλάζει ποτέ από κατασκευή σε κατασκευή.</td>
+    </tr>
+    <tr>
+      <td><code>roundness</code></td>
+      <td><code>number</code></td>
+      <td><code>2.2</code></td>
+      <td>Ο εκθέτης υπερέλλειψης ενός οβάλ: το 2 είναι έλλειψη, μεγαλύτερες τιμές είναι πιο τετράγωνες.</td>
+    </tr>
+    <tr>
+      <td><code>burstPoints</code></td>
+      <td><code>number</code></td>
+      <td><code>14</code></td>
+      <td>Οι αιχμές μιας έκρηξης· με <code>0</code> μετρώνται από την περίμετρο.</td>
+    </tr>
+    <tr>
+      <td><code>burstDepth</code></td>
+      <td><code>number</code></td>
+      <td><code>0.22</code></td>
+      <td>Το βάθος των αιχμών μιας έκρηξης, κλάσμα της ακτίνας του σώματος.</td>
+    </tr>
+    <tr>
+      <td><code>padding</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.55em</code></td>
+      <td>Ο αέρας ανάμεσα στο κείμενο και το περίγραμμα.</td>
+    </tr>
+    <tr>
+      <td><code>aspect</code></td>
+      <td><code>number</code></td>
+      <td><code>1.6</code></td>
+      <td>Ο λόγος πλάτους προς ύψος που επιδιώκει η αλλαγή γραμμών στο μπλοκ κειμένου (οριζόντια γράμματα).</td>
+    </tr>
+    <tr>
+      <td><code>tail</code></td>
+      <td><code>'curved' | 'wedge' | 'bubbles' | 'zigzag' | 'none'</code></td>
+      <td><code>'curved'</code></td>
+      <td>Η ουρά.</td>
+    </tr>
+    <tr>
+      <td><code>tailWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.9em</code></td>
+      <td>Το πλάτος της ουράς εκεί όπου βγαίνει από το περίγραμμα.</td>
+    </tr>
+    <tr>
+      <td><code>tailReach</code></td>
+      <td><code>number</code></td>
+      <td><code>0.55</code></td>
+      <td>Πόσο φτάνει η ουρά προς τον ομιλητή της, κλάσμα της απόστασης από το περίγραμμα ως το στόμα.</td>
+    </tr>
+    <tr>
+      <td><code>target</code></td>
+      <td><code>'mouth' | 'head'</code></td>
+      <td><code>'mouth'</code></td>
+      <td>Πού δείχνει η ουρά: στο στόμα της άγκυρας ή στο κεφάλι της (συννεφάκια σκέψης).</td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>'auto' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'top' | 'bottom'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Πού μπαίνει το συννεφάκι όταν η γραμμή του δεν καθορίζει θέση: όπου το τοποθετούν τα γράμματα ή σε μια γωνία ή ακμή του καρέ.</td>
+    </tr>
+    <tr>
+      <td><code>butt</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Βάζει ένα συννεφάκι γωνίας ή ακμής κολλητά στο περίγραμμα του καρέ (λεζάντες).</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>string</code></td>
+      <td>η γραμματοσειρά των γραμμάτων</td>
+      <td>Η γραμματοσειρά αυτού του στιλ. Το <code>sfx</code> παίρνει από προεπιλογή τη γραμματοσειρά ηχητικών εφέ της γλώσσας: <code>Bangers</code>, <code>Dela Gothic One</code> στα ιαπωνικά και τα ελληνικά, <code>ZCOOL KuaiLe</code> στα απλοποιημένα κινεζικά, <code>LXGW WenKai TC</code> στα παραδοσιακά κινεζικά, <code>Lalezar</code> στα αραβικά (<code>defaultComicSfxFont(locale)</code>).</td>
+    </tr>
+    <tr>
+      <td><code>fontScale</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Το μέγεθος του κειμένου, πολλαπλάσιο του μεγέθους των γραμμάτων.</td>
+    </tr>
+    <tr>
+      <td><code>bold</code>, <code>italic</code></td>
+      <td><code>boolean</code></td>
+      <td>των γραμμάτων</td>
+      <td>Έντονο ή πλάγιο κείμενο.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>των γραμμάτων</td>
+      <td>Χρώμα κειμένου.</td>
+    </tr>
+    <tr>
+      <td><code>textTransform</code></td>
+      <td><code>'none' | 'uppercase'</code></td>
+      <td>των γραμμάτων</td>
+      <td>Όλα κεφαλαία για αυτό το στιλ.</td>
+    </tr>
+    <tr>
+      <td><code>letterSpacing</code></td>
+      <td><code>Dimension</code></td>
+      <td>των γραμμάτων</td>
+      <td>Επιπλέον χώρος ανάμεσα στα γράμματα.</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'center' | 'start'</code></td>
+      <td><code>'center'</code></td>
+      <td>Στοίχιση των γραμμών μέσα στο συννεφάκι.</td>
+    </tr>
+    <tr>
+      <td><code>halo</code></td>
+      <td><code>Dimension</code></td>
+      <td>κανένα</td>
+      <td>Το πάχος ενός περιγράμματος που σχεδιάζεται γύρω από τα γράμματα, ώστε το κείμενο να διαβάζεται πάνω στην εικόνα (ηχητικά εφέ).</td>
+    </tr>
+    <tr>
+      <td><code>haloColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td>λευκό</td>
+      <td>Το χρώμα του φωτοστέφανου.</td>
+    </tr>
+    <tr>
+      <td><code>rotate</code></td>
+      <td><code>number</code></td>
+      <td><code>0</code></td>
+      <td>Περιστροφή σε μοίρες, δεξιόστροφα. Υπερισχύει το χαρακτηριστικό <code>rotate</code> μιας γραμμής.</td>
+    </tr>
+    <tr>
+      <td><code>skew</code></td>
+      <td><code>number</code></td>
+      <td><code>0</code></td>
+      <td>Γέρσιμο των γραμμάτων σε μοίρες, που εφαρμόζεται πριν από το <code>rotate</code>: θετικό προς τα εμπρός όπως τα πλάγια, αρνητικό προς τα πίσω. Κείμενο γραμμένο πάνω σε ένα αντικείμενο που φαίνεται σε προοπτική (μια πινακίδα, ένα εξώφυλλο βιβλίου) ακολουθεί την πάνω ακμή του με το <code>rotate</code> και τις πλευρές του με το <code>skew</code>. Υπερισχύει το χαρακτηριστικό <code>skew</code> μιας γραμμής.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Χαρακτήρες
+
+Κάθε καταχώριση του `comics.cast` περιγράφει έναν χαρακτήρα:
+
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Τύπος</th>
+      <th>Προεπιλογή</th>
+      <th>Περιγραφή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>υποχρεωτικό</td>
+      <td>Το κλειδί ομιλητή του σεναρίου και των αγκυρών των εικόνων.</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>id</code></td>
+      <td>Το όνομα που τυπώνεται πριν από τις γραμμές του χαρακτήρα στην έξοδο HTML και στο ρευστό EPUB, και εμφανίζεται στα περιβάλλοντα επεξεργασίας.</td>
+    </tr>
+    <tr>
+      <td><code>balloonStyle</code></td>
+      <td><code>string</code></td>
+      <td><code>speech</code></td>
+      <td>Το στιλ των γραμμών του χαρακτήρα που δεν κατονομάζουν κάποιο.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>του στιλ</td>
+      <td>Χρώμα κειμένου των συννεφακιών του χαρακτήρα.</td>
+    </tr>
+    <tr>
+      <td><code>fill</code></td>
+      <td><code>ColorValue</code></td>
+      <td>του στιλ</td>
+      <td>Γέμισμα των συννεφακιών του χαρακτήρα.</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>string</code></td>
+      <td>του στιλ</td>
+      <td>Η γραμματοσειρά των συννεφακιών του χαρακτήρα.</td>
+    </tr>
+  </tbody>
+</table>
+
+Το δικό της `color` και `font` μιας γραμμής υπερισχύουν των χαρακτήρων, και οι χαρακτήρες του στιλ συννεφακιού. Κάθε χρώμα κόμικ μπορεί να είναι καταχώριση της παλέτας, που ακολουθεί την παλέτα όπως κάθε συνδεδεμένο χρώμα.
+
+```ts
+const resolved = resolveComicsConfig(config.comics, 'ja');
+// => every field filled; Zen Antique and Dela Gothic One as the faces
+
+const minimal = stripComicsDefaults(config.comics, 'ja');
+// => undefined when everything is a default
+
+const shout = pickBalloonStyle(resolved, 'shout'); // the built-in shout with the book's changes
+const night = pickPanelStyle(resolved, 'night');   // a named panel style, else the default panel
+```
