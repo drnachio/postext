@@ -310,7 +310,9 @@ function SandboxLayout({
               </>
             )}
           />
-          <div className="relative min-h-0 flex-1 overflow-hidden">
+          {/* isolate: the preview's floating bars (the edition rail is
+              z-index 35) stack inside it, under an open panel (z-30). */}
+          <div className="relative isolate min-h-0 flex-1 overflow-hidden">
             {renderViewport()}
             <SelectionBreadcrumb />
             {loadingCover}

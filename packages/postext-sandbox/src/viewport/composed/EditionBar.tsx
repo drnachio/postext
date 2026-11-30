@@ -46,6 +46,10 @@ const RAIL_COMPACT: CSSProperties = {
   borderRadius: 8,
   padding: 4,
   boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+  // A book in many languages scrolls the row instead of running off a phone.
+  maxWidth: 'calc(100% - 16px)',
+  overflowX: 'auto',
+  scrollbarWidth: 'none',
 };
 
 export function EditionRail({ comparing, onToggleCompare }: { comparing: boolean; onToggleCompare: () => void }) {
