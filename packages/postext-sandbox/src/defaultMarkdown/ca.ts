@@ -185,7 +185,7 @@ Les pàgines registren també per a què serveixen. Una pàgina pot ser de cos, 
 
 ## Fora del fil principal
 
-Una maquetació pot trigar més que una pulsació de tecla, així que el motor es pot executar en un Web Worker:index{term="Web Worker"}. El worker conserva la seva pròpia memòria cau de mesura entre compilacions i es cancel·la de manera cooperativa: quan es demana una compilació nova, l'anterior s'atura al seu punt de control següent i guanya l'última petició. El Sandbox maqueta així totes les seves vistes, i el renderitzador de PDF i el generador d'EPUB tenen cadascun un worker propi, de manera que la interfície continua responent mentre es compon un llibre sencer o se'n genera el fitxer. El worker guarda també una memòria cau de les fórmules ja rasteritzades. Fora del Sandbox el worker és opcional: la mateixa compilació també es pot fer al fil principal.
+Una maquetació pot trigar més que una pulsació de tecla, així que el motor es pot executar en un Web Worker:index{term="Web Worker"}. El worker conserva la seva pròpia memòria cau de mesura entre compilacions i es cancel·la de manera cooperativa: quan es demana una compilació nova, l'anterior s'atura al seu punt de control següent i guanya l'última petició. El Sandbox maqueta així totes les seves vistes, i el renderitzador de PDF i el generador d'EPUB tenen cadascun un worker propi, de manera que la interfície continua responent mentre es compon un llibre sencer o se'n genera el fitxer. El worker guarda també una memòria cau de les fórmules ja rasteritzades. Fora del Sandbox el worker és opcional: la mateixa compilació també es pot fer al fil principal, i dona exactament el mateix resultat pàgina a pàgina.
 
 :::callout{type="note" title="En codi"}
 \`buildDocument(content, config)\` retorna el VDT. \`renderPage\` dibuixa una pàgina en un canvas, \`renderToHtml\` retorna HTML posicionat i \`renderToPdf\`, del paquet _postext-pdf_, retorna els bytes d'un PDF, d'un document o d'un llibre sencer passat com una llista de capítols. \`renderToEpub\`, de _postext-epub_, escriu els mateixos capítols com un fitxer EPUB 3. \`createLayoutWorker\`, de _postext/worker_, executa la compilació fora del fil principal.
@@ -233,7 +233,7 @@ La partició actua en el text justificat, on es guanya el sou, i en el text en b
 
 Els guionets opcionals escrits en el text es respecten com a punts de tall, al mateix preu que els del patró. El català segueix les normes de l'Institut d'Estudis Catalans: una paraula amb _l·l_ geminada, com _col·lecció_, es divideix entre les dues _l_, i el guionet ocupa el lloc del punt volat, _col-_ a final d'una línia i _lecció_ a principi de la següent. Cada edició d'un llibre en diverses llengües, com aquest, divideix les paraules segons les seves pròpies regles, i dins d'un capítol un passatge marcat en una altra llengua, un \`:::paragraphs{lang=fr}\` o un tram \`:ltr[…]{lang=de}\`, es divideix amb el diccionari d'aquella llengua. Un nombre no es divideix mai com si fos una paraula.
 
-:index{term="partició de mots!paraules senceres"}Un diccionari divideix un nom propi com qualsevol altra paraula, _Ams-ter-dam_ o _You-Tu-be_. \`hyphenation.exceptions\` llista les paraules que un llibre no divideix mai, o que només divideix allà on l'entrada posa els guionets, com fa \`\\hyphenation\` a TeX. El tauler Disseny importa una llista d'un fitxer de text pla, d'un fitxer TeX o de JSON, i la línia d'ordres n'afegeix una per a una execució amb \`--hyphenation-exceptions\`. Una marca o el nom d'una persona hi solen anar sencers.
+:index{term="partició de mots!paraules senceres"}Un diccionari divideix un nom propi com qualsevol altra paraula, _Ams-ter-dam_ o _You-Tu-be_. \`hyphenation.exceptions\` llista les paraules que un llibre no divideix mai, o que només divideix allà on l'entrada posa els guionets, com fa \`\\hyphenation\` a TeX. El tauler Disseny importa una llista d'un fitxer de text pla, d'un fitxer TeX o de JSON, i la línia d'ordres n'afegeix una per a una execució amb \`--hyphenation-exceptions\`. Una marca, un topònim o el nom d'una persona hi solen anar sencers, perquè partits costen més de reconèixer.
 
 ## Espaiat i línies en bandera
 
@@ -267,7 +267,7 @@ Dins d'una línia, els nombres, les paraules llatines i les cites continuen lleg
 
 Les lletres àrabs s'enllacen, i cadascuna pren la forma que li demanen les veïnes, de manera que una paraula es mesura i es pinta com una sola cadena conformada, mai lletra a lletra; el PDF la conforma amb HarfBuzz i associa cada glif als seus caràcters, perquè el text copiat i els lectors de pantalla rebin les paraules que es van escriure. D'aquí surten tres regles: no hi ha partició de mots, ni espaiat entre lletres, ni tall dins d'una paraula, que desborda la línia i queda assenyalada en lloc de dividir-se. Les línies justificades s'estiren primer pels espais i després amb la **kashida**, l'allargament que un cal·lígraf traça entre dues lletres unides, posada només on ho permeten les regles del naskh i exclosa del text copiat. L'èmfasi es compon en negreta, perquè la lletra àrab no té cursiva, i el motor no inclina mai una lletra àrab.
 
-Els signes vocàlics s'apilen damunt i davall de les lletres, dins de l'interlineat, que no creix mai pel seu compte: el tauler **Revisió** assenyala un paràgraf els signes del qual tocarien la línia de sobre, amb l'interlineat que necessitaria. Els números generats —folis i números de capítol, de figura i de nota— prenen les xifres de la regió, les aràbigues orientals a l'est del món àrab i les occidentals al Magrib, mentre que els números que escriu l'autor no es reescriuen mai. Els poemes clàssics s'escriuen en \`:::verse\`, un vers per línia amb els dos hemistiquis separats per \`||\`: cada hemistiqui es porta a una mateixa amplada, primer amb kashides, perquè les rimes quedin alineades al llarg del poema. L'edició àrab d'aquesta guia es compon així, enquadernada per la dreta, i entre els llibres d'exemple _Les mil i una nits_ compon l'obra sencera en àrab, a la manera de la impremta de Bulaq.
+Els signes vocàlics s'apilen damunt i davall de les lletres, dins de l'interlineat, que no creix mai pel seu compte: el tauler **Revisió** assenyala un paràgraf els signes del qual tocarien la línia de sobre, amb l'interlineat que necessitaria perquè no la toquessin. Els números generats —folis i números de capítol, de figura i de nota— prenen les xifres de la regió, les aràbigues orientals a l'est del món àrab i les occidentals al Magrib, mentre que els números que escriu l'autor no es reescriuen mai. Els poemes clàssics s'escriuen en \`:::verse\`, un vers per línia amb els dos hemistiquis separats per \`||\`: cada hemistiqui es porta a una mateixa amplada, primer amb kashides, perquè les rimes quedin alineades al llarg del poema. L'edició àrab d'aquesta guia es compon així, enquadernada per la dreta, i entre els llibres d'exemple _Les mil i una nits_ compon l'obra sencera en àrab, a la manera de la impremta de Bulaq.
 
 ## Èmfasi i trams
 
@@ -299,15 +299,15 @@ $$
 \\int_0^{\\infty} e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}
 $$
 
-El canvas, la vista HTML i el PDF dibuixen els mateixos traçats, de manera que les fórmules coincideixen en les tres sortides i continuen sent vectors a la impremta.
+El canvas, la vista HTML i el PDF dibuixen els mateixos traçats, i les fórmules coincideixen a les tres sortides i són vectors també a la impremta.
 
-El primer d'uns quants exemples més és una sèrie infinita, la suma dels inversos dels quadrats que Euler va resoldre el 1734. En una fórmula destacada, els límits del sumatori es col·loquen a sobre i a sota del símbol, com en un llibre d'anàlisi, i la fracció del resultat pren la mida completa en lloc de la versió reduïda que s'utilitza dins d'una línia.
+El primer d'uns quants exemples més és una sèrie infinita, la suma dels inversos dels quadrats que Euler va resoldre el 1734. En una fórmula destacada, els límits del sumatori van a sobre i a sota del símbol, com en un llibre d'anàlisi, i la fracció del resultat pren la mida completa, no la reduïda de dins d'una línia.
 
 $$
 \\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6}
 $$
 
-Les matrius són una altra prova habitual, perquè exigeixen alinear files i columnes i ajustar l'alçada dels parèntesis a la del contingut. MathJax estira els delimitadors fins a abastar-la, i Postext reserva exactament l'espai que ocupa el resultat abans de tornar el text a la retícula. El determinant d'una matriu de dos per dos es llegeix així.
+Les matrius són una altra prova, perquè cal alinear files i columnes i ajustar l'alçada dels parèntesis al contingut. MathJax estira els delimitadors fins a abastar-la, i Postext reserva l'espai exacte del resultat abans de tornar el text a la retícula. El determinant d'una matriu de dos per dos es llegeix així.
 
 $$
 \\det \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = ad - bc
@@ -319,7 +319,7 @@ $$
 f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}}\\, e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}
 $$
 
-Les definicions per casos tanquen la sèrie. Una clau agrupa les branques de la definició, cadascuna amb la seva condició alineada a la dreta, i l'alçada de la clau creix amb el nombre de casos.
+Les definicions per casos tanquen la sèrie. Una clau agrupa les branques, cadascuna amb la seva condició alineada a la dreta, i creix amb els casos.
 
 $$
 |x| = \\begin{cases} x & \\text{si } x \\ge 0 \\\\ -x & \\text{si } x < 0 \\end{cases}
@@ -451,7 +451,7 @@ Els diagrames SVG es dibuixen com a vectors a tot arreu. El PDF converteix el su
 
 El text d'un SVG continua sent text. Al PDF es compon amb fonts reals i es pot seleccionar i cercar, i al Sandbox es pot editar al seu lloc: el tauler Recursos obre el codi del diagrama amb només el text editable, de manera que una etiqueta es pot corregir o traduir sense obrir un programa de dibuix. Els diagrames d'aquest llibre es generen per a cada llengua, i per això les seves etiquetes són en català en aquesta edició.
 
-Tres figures compostes aquí ho demostren. La roseta de :ref{id="vector-rosette"} està feta de corbes de Bézier, traços finíssims i una línia de microtext de dos punts i mig d'alçada; el gràfic de :ref{id="vector-chart"} combina una àrea emplenada, una línia discontínua i etiquetes de text; i :ref{id="vector-clip"} fa servir un traçat de retall, un grup dibuixat amb transparència i una mateixa forma reutilitzada cinc vegades. Amplia el PDF i mira'n les vores: continuen tan nítides com el text que les envolta.
+Tres figures compostes aquí ho demostren. La roseta de :ref{id="vector-rosette"} està feta de corbes de Bézier, traços finíssims i una línia de microtext de dos punts i mig d'alçada; el gràfic de :ref{id="vector-chart"} combina una àrea emplenada, una línia discontínua i etiquetes de text; i :ref{id="vector-clip"} fa servir un traçat de retall, un grup dibuixat amb transparència i una mateixa forma reutilitzada cinc vegades. Amplia el PDF tant com vulguis i mira'n les vores: continuen tan nítides com el text que les envolta.
 
 :::callout{type="try"}
 Fes clic al peu de qualsevol figura del canvas, canvia'n la col·locació d'_auto_ a _top_ al tauler Recursos i mira com es mou.
@@ -505,13 +505,13 @@ Quan una marca no n'hi ha prou, un estil pot dibuixar el requadre sencer amb un 
 
 ## Marques dins de la línia
 
-:index{term="xips"}\`:chip[…]\` posa una paraula dins d'una caixeta arrodonida que flueix amb el text, per a tecles, estats i etiquetes: un ajust que pot valer :chip[allow]{style="state"}, :chip[warn]{style="state"} o :chip[avoid]{style="state"}, o una tecla com :chip[Esc]. Un xip té un estil, com un requadre, definit a la configuració.
+:index{term="xips"}\`:chip[…]\` posa una paraula dins d'una caixeta arrodonida que flueix amb el text, per a tecles, estats i etiquetes: un ajust que pot valer :chip[allow]{style="state"}, :chip[warn]{style="state"} o :chip[avoid]{style="state"}, o una tecla com :chip[Esc]. Un xip té un estil, com un requadre, definit a la configuració, i mai no es parteix ni es divideix amb guionet.
 
-Les mostres de color en són una segona mena. Escrita \`:swatch{color="#c0452f"}\`, una mostra posa dins de la línia un quadradet d'aquell color, :swatch{color="#c0452f"} com aquest. Com una lletra, el quadradet s'assenta a la línia de base i no es parteix mai. El capítol 5 en fa servir quatre per als colors de part d'aquest llibre.
+Les mostres de color en són una segona mena. Escrita \`:swatch{color="#c0452f"}\`, una mostra posa dins de la línia un quadradet d'aquell color, :swatch{color="#c0452f"} com aquest. Com una lletra qualsevol, el quadradet s'assenta a la línia de base i no es parteix mai. El capítol 5 en fa servir quatre, una per al color de cada part d'aquest llibre.
 
 ## Notes a peu de pàgina
 
-:index{term="notes a peu de pàgina"}Una nota es crida amb \`[^id]\` just després de la paraula o del signe de puntuació a què pertany,[^first-note] i s'escriu en qualsevol lloc del capítol com un paràgraf que comença amb \`[^id]:\`. Les notes es numeren en l'ordre en què es criden per primera vegada, començant per u a cada capítol; \`footnotes.numbering\` pot continuar la numeració al llarg del llibre o reiniciar-la a cada pàgina.
+:index{term="notes a peu de pàgina"}Una nota es crida amb \`[^id]\` just després de la paraula o del signe de puntuació a què pertany,[^first-note] i s'escriu en qualsevol lloc del capítol com un paràgraf que comença amb \`[^id]:\`. Les notes es numeren en l'ordre en què es criden per primera vegada, començant per u a cada capítol, i una nota citada dues vegades conserva el primer número i es compon una sola vegada; \`footnotes.numbering\` pot continuar la numeració al llarg del llibre o reiniciar-la a cada pàgina.
 
 [^first-note]: Aquesta n'és una, escrita més avall al Markdown com un paràgraf propi.
 
@@ -521,9 +521,9 @@ Una nota es compon al peu de la columna que conté la línia que la crida, sota 
 
 ## Un índex analític al final
 
-:index{term="índex analític"}Un índex analític s'escriu allà on el text tracta cada terme. \`:index[anèmia]\` imprimeix la paraula i la registra; \`:index{term="Cor!vàlvules"}\` no imprimeix res i registra la pàgina sota una subentrada. Un indicador \`main\` posa la pàgina en negreta, \`range="start"\` i \`range="end"\` delimiten una explicació que ocupa diverses pàgines, i \`see\` i \`seealso\` escriuen remissions. \`:::index\` imprimeix l'índex allà on és, normalment sota un títol l'estil del qual el compon a dues columnes.
+:index{term="índex analític"}Un índex analític s'escriu allà on el text tracta cada terme. \`:index[anèmia]\` imprimeix la paraula i la registra; \`:index{term="Cor!vàlvules"}\` no imprimeix res i registra la pàgina sota una subentrada. Un indicador \`main\` posa en negreta la pàgina principal del terme, \`range="start"\` i \`range="end"\` delimiten una explicació que ocupa diverses pàgines, i \`see\` i \`seealso\` escriuen remissions a altres entrades. \`:::index\` imprimeix l'índex allà on és, normalment sota un títol l'estil del qual el compon a dues columnes.
 
-El motor llegeix la pàgina de cada marca després de maquetar, de manera que els números segueixen el text. Les entrades s'ordenen segons l'ordre alfabètic de la llengua del document i s'agrupen sota la seva inicial, les pàgines consecutives s'uneixen en un interval i cada número és un enllaç al PDF. L'índex analític que tanca aquest llibre es compon així, en l'ordre alfabètic de cada edició.
+El motor llegeix la pàgina de cada marca després de maquetar, de manera que els números segueixen el text quan es mou. Les entrades s'ordenen segons l'ordre alfabètic de la llengua del document i s'agrupen sota la seva lletra inicial, les pàgines consecutives s'uneixen en un sol interval i cada número és un enllaç a la seva pàgina al PDF. L'índex analític que tanca aquest llibre es compon així, en l'ordre alfabètic de cada edició.
 
 # Llibres, parts i capçaleres {lead="Un llibre és més que els seus capítols: una coberta, un índex que es manté al dia, portadelles de part, obertures que anuncien cada capítol i capçaleres que saben on és el lector. Tot això és configuració." summary="Capítols, estils de títol, dissenys, parts, índex i folis"}
 
@@ -631,11 +631,11 @@ Cap tipus de lletra no té tots els caràcters. A un tipus llatí li poden falta
 
 Les edicions llatines i la grega es componen d'esquerra a dreta, justificades i amb partició de mots. L'edició **àrab** es llegeix des de la dreta i s'enquaderna per la dreta: les seves línies es justifiquen allargant les lletres amb kashida allà on l'escriptura ho permet, i no només eixamplant els espais; els nombres i les paraules llatines conserven la seva pròpia direcció dins de la línia.
 
-Les edicions **xinesa** i **japonesa** es componen en vertical, en columnes que van de dalt a baix i de dreta a esquerra, enquadernades per la dreta com l'àrab. Les seves línies segueixen les regles que cada llengua ha fixat per escrit: quins signes de puntuació poden obrir o tancar una línia, quant d'espai ocupa una coma, on es tomben les paraules llatines i on els nombres curts es mantenen drets a la columna. El japonès hi afegeix el **ruby**:index{term="ruby"}, petites lectures compostes al costat dels caràcters difícils, escrites al Markdown com \`:ruby[…]{rt="…"}\`.
+Les edicions **xinesa** i **japonesa** es componen en vertical, en columnes que van de dalt a baix i de dreta a esquerra, enquadernades per la dreta com l'àrab. Les línies segueixen les regles escrites de cada llengua: quins signes de puntuació poden obrir o tancar una línia, quant d'espai ocupa una coma, on es tomben les paraules llatines i on els nombres curts es mantenen drets a la columna. El japonès hi afegeix el **ruby**:index{term="ruby"}, petites lectures al costat dels caràcters difícils, escrites al Markdown com \`:ruby[…]{rt="…"}\`.
 
 ## Traduir amb el motor a la vista
 
-Com que les pàgines es componen mentre escrius, una traducció es pot jutjar a mesura que s'escriu. Una frase alemanya un terç més llarga que l'original anglès en mostra el cost de seguida, en una columna que passa una línia o en un títol que ja no cap a la seva banda. Cada edició d'aquesta guia es va compondre pàgina a pàgina amb el tauler Revisió obert i les columnes llegides a la recerca de forats i de finals curts. Quan una traducció s'allarga, sovint n'hi ha prou de reescriure una frase o d'escurçar-ne una altra perquè la columna torni a acabar al peu, sense tocar el disseny. Aquesta edició catalana es va ajustar així, columna a columna.
+Com que les pàgines es componen mentre escrius, una traducció es pot jutjar a mesura que s'escriu. Una frase alemanya un terç més llarga que l'original anglès en mostra el cost de seguida, en una columna que passa una línia o en un títol que ja no cap a la seva banda. Cada edició d'aquesta guia es va compondre pàgina a pàgina amb el tauler Revisió obert i les columnes llegides a la recerca de forats i de finals curts. Quan una traducció s'allarga, sovint n'hi ha prou de reescriure o escurçar una frase perquè la columna torni a acabar al peu, sense tocar el disseny. Aquesta edició catalana també es va ajustar així, columna a columna.
 
 :::callout{type="try"}
 Obre el tauler Llibres i canvia aquesta guia d'una llengua a una altra amb els botons de la seva fila. Després obre el tauler Disseny, posa l'interruptor de la capçalera només en la llengua actual i llegeix la llista del que aquesta edició fixa per si mateixa.
@@ -1259,7 +1259,7 @@ Les eines que destrueixen feina, esborrar un capítol, un recurs o un llibre, es
 
 Portar un llibre existent a Postext és sobretot qüestió de llegir-ne el disseny: el format, els marges, les columnes, els cossos, la manera com s'obren els capítols i on se situen les figures. L'skill **postext-port**:index{term="skill postext-port"} ensenya un agent a fer-ho a partir del que tingui l'editorial: un PDF, un fitxer de Word o d'InDesign, un EPUB, LaTeX, HTML o pàgines escanejades. Per a un llibre fet a InDesign, el millor original és la carpeta que crea l'ordre **Empaqueta** d'InDesign, amb l'IDML i el PDF d'impressió marcats. L'skill fa inventari de l'original, mesura les pàgines, proposa una fitxa d'especificacions, escriu la configuració i els capítols, i després revisa la seva pròpia feina: dibuixa com a imatge cada pàgina que compon i la compara amb l'original, pàgina a pàgina, fins que coincideixen.
 
-L'skill s'instal·la amb una sola ordre en qualsevol agent que llegeixi skills, i a Claude Code com a connector. Coneix les escriptures d'aquest llibre: llibres xinesos i japonesos compostos en vertical, llibres àrabs compostos des de la dreta, còmics retolats de nou en una altra llengua, llibres de text construïts amb pàgines compostes, i les tintes especials i els troquels d'un treball d'impremta.
+L'skill s'instal·la amb una sola ordre en qualsevol agent que llegeixi skills, i a Claude Code com a connector. Coneix les escriptures d'aquest llibre: llibres xinesos i japonesos compostos en vertical, llibres àrabs compostos des de la dreta, còmics i manga retolats de nou en una altra llengua, llibres de text i revistes construïts amb pàgines compostes, partitures escrites en notació musical, i les tintes especials i els troquels d'un treball d'impremta.
 
 # Full de ruta i comunitat {lead="Postext és jove i obert. La cadena principal, el format del document i el sistema de configuració ja estan fets; el que vindrà després es decideix en públic." summary="On és el projecte i com participar-hi"}
 
@@ -1350,7 +1350,7 @@ Un llibre viatja com un sol fitxer .postext amb capítols, disseny, imatges i fo
 :::
 
 :::frame{slot="key" label="Tecles"}
-Aquest full és una pàgina composta: una plantilla amb un títol, un marc de flux, una retícula de targetes i una caixa al peu, omplerta amb el Markdown de l'últim capítol. A l'editor, :chip[⌘ Z] desfà i :chip[⌘ F] cerca; :chip[Esc] tanca un diàleg.
+Aquest full és una pàgina composta: una plantilla amb un títol, un marc de flux, una retícula de targetes i una caixa al peu, omplerta amb el Markdown de l'últim capítol. A l'editor, :chip[⌘ Z] desfà i :chip[⌘ F] cerca, amb Ctrl en lloc de Cmd al Windows i al Linux; :chip[Esc] tanca un diàleg.
 :::
 ::::
 

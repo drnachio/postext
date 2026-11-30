@@ -181,7 +181,7 @@ Balancing converges segment by segment, between chapter openers and explicit pag
 
 :index{term="VDT (virtual document tree)"}What survives the loop is the **VDT**, the virtual document tree: pages that hold columns, columns that hold blocks, blocks that hold lines, each with its box in real units, alongside a flat list of every block for quick access. The tree is pure geometry — it knows nothing about canvas, HTML, PDF or EPUB — and that is exactly what lets every renderer draw matching output. Every line also remembers the stretch of Markdown it came from, which is how a click on the page puts the editor's cursor on the right word.
 
-Pages also record what they are for. A page can be a body page, a chapter opener, a part divider or a blank page inserted to reach the right parity, and that role is what lets running heads, folios and decorations choose where to appear. Page labels — the printed page number in its sequence — are computed once, in the tree, so the canvas, the HTML and the PDF agree on them without doing their own counting. A preface numbered in roman numerals and a body that restarts at one need no special case in any renderer: each prints the label the tree gives it. The EPUB's list of printed page numbers comes from the same labels, and so do the page numbers the contents page prints and the index refers to.
+Pages also record what they are for. A page can be a body page, a chapter opener, a part divider or a blank page inserted so that the chapter or part after it opens on the side the design asks for, and that role is what lets running heads, folios and decorations choose where to appear. Page labels — the printed page number in its sequence — are computed once, in the tree, so the canvas, the HTML and the PDF agree on them without doing their own counting. A preface numbered in roman numerals and a body that restarts at one need no special case in any renderer: each prints the label the tree gives it. The EPUB's list of printed page numbers comes from the same labels, and so do the page numbers the contents page prints and the index refers to.
 
 ## Off the main thread
 
@@ -462,7 +462,7 @@ Click the caption of any figure in the canvas, change its placement in the Resou
 
 :index{term="videos"}A video is one more resource. It is mentioned, numbered on its own (Video 1.1 next to Figure 1.1) and floats to the first free slot like a figure. It can come from YouTube or Vimeo, from a file kept in the book, or from a web address.
 
-Print carries its poster, a chosen frame, with a play mark and a QR code that opens the video; in the PDF the poster is also a link. The HTML view and the EPUB play it, except YouTube, Vimeo and HLS videos, which an e-book can only link to. The videos in this book, such as :ref{id="postext-showreel"}, are HLS streams.
+Print carries its poster, a chosen frame, with a play mark and a QR code that opens the video; in the PDF the poster is also a link. The HTML view and the EPUB play it, except YouTube, Vimeo and HLS videos, which an e-book can only link to. The videos in this book, such as :ref{id="postext-showreel"}, are HLS streams, and the Folio view plays them on their page.
 
 # Boxes, notes and marks {#boxes lead="Around the running text a book keeps a second layer: boxes that set an aside apart, notes at the foot of the column, small marks inside the line and an index that remembers every page. Each is written in the Markdown and drawn by the configuration." summary="Callouts, nested and floated boxes, chips, footnotes and the index"}
 
@@ -624,19 +624,19 @@ Those numbers are shown in :ref{id="edition-layers"}. The split is not an accide
 
 ## What a language changes
 
-The document's language is a setting, \`locale\`, and it reaches further than hyphenation. It chooses the hyphenation patterns, nine languages of them built in; the names of the built-in figure and table types, _Figure_ in English, _Figura_ in Spanish, _Abbildung_ in German; the words a split table or a continued box prints; the order of an index; and the digits, which an Arabic book can set in Arabic-Indic numerals. A heading or a paragraph can change language for itself, and a few words in another language can be marked inline, so a French quotation in an English chapter breaks by French rules and with the French list of words kept whole. A language also has its composition convention, when it has one, which an edition can take apart from its type.
+The document's language is a setting, \`locale\`, and it reaches beyond hyphenation. It picks the hyphenation patterns, built in for nine languages; the names of the built-in figure and table types, _Figure_ in English, _Figura_ in Spanish, _Abbildung_ in German; the words a split table or a continued box prints; the order of an index; and the digits, which an Arabic book can set in Arabic-Indic numerals. A heading or a paragraph can change language for itself, and words in another language can be marked inline, so a French quotation in an English chapter breaks by French rules and keeps the French list of words whole. A language may also have a composition convention, which an edition can take apart from its type.
 
 No typeface holds every character. A Latin face may lack the mathematical letters, the arrows or the Greek of a quotation, and the **symbol font** of the Typography group sets those characters, on screen, in the PDF and in the EPUB, where the face would leave an empty box. The Checks panel names each paragraph whose characters no face of the book can draw, before any of them reaches the press.
 
 ## Five scripts, two directions
 
-The editions of this guide use every kind of typesetting the engine knows. The Latin editions and the Greek one are set left to right, justified and hyphenated. The **Arabic** edition reads from the right and is bound on the right: its lines are justified by stretching letters with kashida where the script allows it rather than only by widening spaces, numbers and Latin words keep their own direction inside the line, and the figures are drawn as mirror images where their layout follows the reading order.
+The editions of this guide use every kind of typesetting the engine knows. The Latin editions and the Greek one are set left to right, justified and hyphenated. The **Arabic** edition reads from the right and is bound on the right: its lines are justified with kashida, stretching letters where the script allows, not only by widening spaces, numbers and Latin words keep their direction inside the line, and figures whose layout follows reading order are mirrored.
 
-The **Chinese** and **Japanese** editions are set vertically, in columns that run from top to bottom and from right to left, bound on the right like the Arabic one. Their lines follow the rules each language has written down for itself: which punctuation can start or end a line, how much space a comma takes, where Latin words turn on their side and where short numbers stand upright in the column. Japanese adds **ruby**:index{term="ruby"}, small readings set beside difficult characters, written in the Markdown as \`:ruby[…]{rt="…"}\`, or in a shorter form between braces that gives each character its own reading, with a bar before each reading.
+The **Chinese** and **Japanese** editions are set vertically, in columns read top to bottom and right to left, bound on the right like the Arabic one. Their lines follow the rules each language has written down for itself: which punctuation can start or end a line, how much space a comma takes, where Latin words turn on their side and where short numbers stand upright in the column. Japanese adds **ruby**:index{term="ruby"}, small readings set beside difficult characters, written in the Markdown as \`:ruby[…]{rt="…"}\`, or in a shorter form between braces that gives each character its reading after a bar.
 
 ## Translating with the engine in view
 
-Because the pages are set as you type, a translation can be judged as it is written. A German sentence a third longer than its English source shows its cost at once, in a column that runs one line over or a heading that no longer fits its band. The editions of this guide were each set page by page with the Checks panel open and the columns read for holes and short ends, in the same way a typesetter would set them by hand. A column that ran short was fixed by rewording.
+Because the pages are set as you type, a translation can be judged as it is written. A German sentence a third longer than its English source shows its cost at once, in a column that runs one line over or a heading that no longer fits its band. Each edition of this guide was set page by page, with the Checks panel open and its columns read for holes and short ends, as a typesetter sets them by hand. A column that ran short was fixed by rewording.
 
 :::callout{type="try"}
 Open the Books panel and switch this guide between its languages with the buttons of its row. Then open the Design panel, set the switch at its head to the current language only, and read the list of what this edition sets for itself.
@@ -1351,7 +1351,7 @@ A book travels as one .postext file with its chapters, design, pictures and font
 :::
 
 :::frame{slot="key" label="Keys"}
-This sheet is a composed page: a template with a title, a flow frame, a grid of cards and a box on the foot of the page, filled from the Markdown of the last chapter. In the editor, :chip[⌘ Z] undoes and :chip[⌘ F] finds; :chip[Esc] closes a dialog.
+This sheet is a composed page: a template with a title, a flow frame, a grid of cards and a box on the foot of the page, filled from the Markdown of the last chapter. In the editor, :chip[⌘ Z] undoes and :chip[⌘ F] finds; in the Design panel, :chip[⌘ K] searches the settings, and :chip[Esc] closes a dialog.
 :::
 ::::
 

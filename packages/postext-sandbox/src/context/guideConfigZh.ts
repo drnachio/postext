@@ -212,7 +212,7 @@ export function createChineseGuideConfig(): PostextConfig {
     exerciseStyles: guideExerciseStyles(FEATURE_FACES, FEATURE_NAMES['zh-Hans']),
     chipStyles: guideChipStyles(FEATURE_FACES, FEATURE_NAMES['zh-Hans']),
     markStyles: guideMarkStyles(FEATURE_NAMES['zh-Hans']),
-    pageTemplates: [sheetTemplate(FEATURE_NAMES['zh-Hans'].sheet)],
+    pageTemplates: [sheetTemplate(FEATURE_NAMES['zh-Hans'].sheet, 52)],
     parts: {
       // A part opens on a recto (the left-hand page) facing a verso in its
       // colour, and its first chapter opens on the back of the divider.
