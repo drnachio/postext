@@ -495,7 +495,7 @@ function createLatinGuideConfig(lang: LatinLang): PostextConfig {
     exerciseStyles: guideExerciseStyles(FACES, FEATURE_NAMES[lang]),
     chipStyles: guideChipStyles(FACES, FEATURE_NAMES[lang]),
     markStyles: guideMarkStyles(FEATURE_NAMES[lang]),
-    pageTemplates: [sheetTemplate(FEATURE_NAMES[lang].sheet, 84)],
+    pageTemplates: [sheetTemplate(FEATURE_NAMES[lang].sheet, 79.8)],
     parts: {
       // A part opens on a recto facing a verso in its colour: `always-odd` lays one
       // blank leaf before it (the coloured verso) and pads a white recto first

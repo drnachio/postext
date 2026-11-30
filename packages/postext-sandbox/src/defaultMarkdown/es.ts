@@ -461,9 +461,9 @@ Haz clic en el pie de cualquier figura del canvas, cambia su colocación en el p
 
 ## Vídeos
 
-:index{term="vídeos"}Un vídeo es un recurso más. Se menciona, se numera aparte y flota hasta el primer hueco libre, como una figura. Puede venir de YouTube o de Vimeo, de un archivo guardado en el libro o de una dirección web.
+:index{term="vídeos"}Un vídeo es un recurso más. Se menciona, se numera aparte (Vídeo 1.1 junto a Figura 1.1) y flota hasta el primer hueco libre, como una figura. Puede venir de YouTube o de Vimeo, de un archivo guardado en el libro o de una dirección web.
 
-En papel se imprime su portada, un fotograma elegido, con una marca de reproducción y un código QR que abre el vídeo. La vista HTML y el EPUB lo reproducen, salvo los de YouTube, Vimeo y HLS, que un libro electrónico solo puede enlazar. Los vídeos de este libro, como :ref{id="postext-showreel"}, son flujos HLS.
+En papel se imprime su portada, un fotograma elegido, con una marca de reproducción y un código QR que abre el vídeo; en el PDF, la portada es además un enlace. La vista HTML y el EPUB lo reproducen, salvo los de YouTube, Vimeo y HLS, que un libro electrónico solo puede enlazar. Los vídeos de este libro, como :ref{id="postext-showreel"}, son flujos HLS.
 
 # Recuadros, notas y marcas {#boxes lead="Alrededor del texto corrido un libro guarda una segunda capa: recuadros que apartan un comentario, notas al pie de la columna, pequeñas marcas dentro de la línea y un índice que recuerda cada página. Todo se escribe en el Markdown y lo dibuja la configuración." summary="Recuadros, recuadros anidados y flotantes, chips, notas al pie y el índice analítico"}
 
@@ -625,19 +625,19 @@ Esas cifras aparecen en :ref{id="edition-layers"}.
 
 ## Lo que cambia un idioma
 
-El idioma del documento es un ajuste, \`locale\`, y llega más lejos que la separación silábica. Elige los patrones de separación, de los que vienen nueve idiomas de serie; los nombres de los tipos de figura y de tabla incorporados, _Figure_ en inglés, _Figura_ en español, _Abbildung_ en alemán; las palabras que imprimen una tabla partida o un recuadro que continúa; el orden de un índice; y las cifras, que un libro árabe puede componer en numerales arábigo-índicos. Un título o un párrafo pueden cambiar de idioma por su cuenta, y unas pocas palabras en otro idioma pueden marcarse dentro de la línea, y una cita en francés se corta entonces con las reglas del francés y con su lista de palabras que no se dividen. Si el idioma tiene convención de composición, una edición puede tomarla aparte de su letra.
+El idioma del documento es un ajuste, \`locale\`, y llega más lejos que la separación silábica. Elige los patrones de separación, con nueve idiomas de serie; los nombres de los tipos de figura y de tabla incorporados, _Figure_ en inglés, _Figura_ en español, _Abbildung_ en alemán; las palabras que imprimen una tabla partida o un recuadro que continúa; el orden de un índice; y las cifras, que un libro árabe puede componer en numerales arábigo-índicos. Un título o un párrafo pueden cambiar de idioma por su cuenta, y también unas pocas palabras marcadas dentro de la línea, de modo que una cita en francés se corta con las reglas del francés y su lista de palabras que no se dividen. Si el idioma tiene convención de composición, una edición puede tomarla aparte de su letra.
 
 Ningún tipo de letra tiene todos los caracteres. La **fuente de símbolos** del grupo Tipografía compone los que le faltan, las letras matemáticas, las flechas o el griego de una cita, donde el tipo dejaría una caja vacía, y el panel Revisión nombra cada párrafo con caracteres que ninguna fuente del libro puede dibujar.
 
 ## Cinco escrituras, dos direcciones
 
-Las ediciones de esta guía usan todas las clases de composición que conoce el motor. Las latinas y la griega se componen de izquierda a derecha, justificadas y con separación silábica. La edición **árabe** se lee desde la derecha y se encuaderna por la derecha: sus líneas se justifican alargando letras con cachida donde la escritura lo permite, y no solo ensanchando los espacios; los números y las palabras latinas conservan su propia dirección dentro de la línea, y las figuras se dibujan en espejo cuando su disposición sigue el orden de lectura.
+Las ediciones de esta guía usan todas las clases de composición que conoce el motor. Las latinas y la griega se componen de izquierda a derecha, justificadas y con separación silábica. La edición **árabe** se lee y se encuaderna por la derecha: sus líneas se justifican alargando letras con cachida donde la escritura lo permite, y no solo ensanchando los espacios; los números y las palabras latinas conservan su dirección dentro de la línea, y las figuras se dibujan en espejo si su disposición sigue el orden de lectura.
 
-Las ediciones **china** y **japonesa** se componen en vertical, en columnas que van de arriba abajo y de derecha a izquierda, encuadernadas por la derecha como la árabe. Sus líneas siguen las reglas que cada idioma ha puesto por escrito: qué signos pueden empezar o terminar una línea, cuánto espacio ocupa una coma, dónde se tumban las palabras latinas y dónde los números cortos se quedan de pie en la columna. El japonés añade el **ruby**:index{term="ruby"}, lecturas pequeñas compuestas junto a los caracteres difíciles, escritas como \`:ruby[…]{rt="…"}\`.
+Las ediciones **china** y **japonesa** se componen en vertical, en columnas que van de arriba abajo y de derecha a izquierda, encuadernadas por la derecha como la árabe. Sus líneas siguen las reglas que cada idioma ha puesto por escrito: qué signos pueden empezar o terminar una línea, cuánto espacio ocupa una coma, dónde se tumban las palabras latinas y dónde quedan de pie los números cortos. El japonés añade el **ruby**:index{term="ruby"}, lecturas pequeñas junto a los caracteres difíciles, escritas como \`:ruby[…]{rt="…"}\`.
 
 ## Traducir con el motor a la vista
 
-Como las páginas se componen mientras escribes, una traducción se puede juzgar a medida que se escribe. Una frase alemana un tercio más larga que su original inglés enseña enseguida lo que cuesta: una columna que se pasa una línea o un título que ya no cabe en su banda. Por eso las ediciones de esta guía no son traducciones literales. Cada una ajusta su texto para que sus columnas terminen a la par y cada capítulo ocupe un número par de páginas, y una frase que se alarga en una edición puede quedarse como estaba en las demás.
+Como las páginas se componen mientras escribes, una traducción se juzga sobre la marcha. Una frase alemana un tercio más larga que su original inglés enseña enseguida lo que cuesta: una columna que se pasa una línea o un título que ya no cabe en su banda. Por eso las ediciones de esta guía no son traducciones literales. Cada una ajusta su texto para que sus columnas terminen a la par y cada capítulo ocupe un número par de páginas, y una frase alargada en una edición puede quedar igual en las demás.
 
 :::callout{type="try"}
 Abre el panel Libros y cambia el idioma de esta guía con los botones de su fila. Después abre el panel Diseño, pon el selector de su cabecera en el idioma actual y lee la lista de lo que esta edición fija por su cuenta.
@@ -1324,7 +1324,7 @@ postext.dev · github.com/drnachio/postext
 ::::page{template="sheet"}
 ## Postext en una página
 
-Postext compone libros a partir de dos entradas: un Markdown que dice qué es el texto y una configuración que dice cómo se ve. Si cambia cualquiera de las dos, las páginas se componen de nuevo, en el navegador, en una fracción de segundo.
+Postext compone libros con dos entradas: un Markdown que dice qué es el texto y una configuración que dice cómo se ve. Si cambia una de las dos, las páginas se recomponen en el navegador, en una fracción de segundo.
 
 :::frame{slot="card" label="Escribir"}
 Markdown y unas pocas directivas: \`:::callout\` para un recuadro, \`:ref\` para una figura, \`[^id]\` para una nota, \`::::page\` para una página como esta. El texto nunca dice dónde va nada.
@@ -1351,7 +1351,7 @@ Un libro viaja en un archivo .postext con capítulos, diseño, imágenes y fuent
 :::
 
 :::frame{slot="key" label="Teclas"}
-Esta hoja es una página compuesta: una plantilla con un título, un marco de flujo, una retícula de tarjetas y un recuadro al pie, llena con el Markdown del último capítulo. En el editor, :chip[⌘ Z] deshace y :chip[⌘ F] busca; :chip[Esc] cierra un diálogo.
+Esta hoja es una página compuesta: una plantilla con un título, un marco de flujo, una retícula de tarjetas y un recuadro al pie, llena con el Markdown del último capítulo. En el editor, :chip[⌘ Z] deshace y :chip[⌘ F] busca, con Ctrl en vez de Cmd en Windows y Linux; :chip[Esc] cierra un diálogo.
 :::
 ::::
 

@@ -243,7 +243,7 @@ export function createJapaneseGuideConfig(): PostextConfig {
     exerciseStyles: guideExerciseStyles(FEATURE_FACES, FEATURE_NAMES['ja']),
     chipStyles: guideChipStyles(FEATURE_FACES, FEATURE_NAMES['ja']),
     markStyles: guideMarkStyles(FEATURE_NAMES['ja']),
-    pageTemplates: [sheetTemplate(FEATURE_NAMES['ja'].sheet)],
+    pageTemplates: [sheetTemplate(FEATURE_NAMES['ja'].sheet, 52)],
     parts: {
       // A part opens on a recto (the left-hand page) facing a verso in its
       // colour, and its first chapter opens on the back of the divider.

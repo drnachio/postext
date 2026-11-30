@@ -188,7 +188,7 @@ Les pages enregistrent aussi leur fonction. Une page peut être une page courant
 Une mise en page peut durer plus longtemps qu’une frappe : le moteur peut donc s’exécuter dans un Web Worker:index{term="Web Worker"}. Le worker garde son propre cache de mesure d’une construction à l’autre et s’interrompt de façon coopérative : quand une nouvelle construction est demandée, la précédente s’arrête à son prochain point de contrôle et la dernière demande l’emporte. Le fil principal reste ainsi libre : la page répond à la frappe pendant la construction, et une frappe n’attend jamais la fin de la mise en page d’un texte déjà dépassé. Une application l’obtient avec \`createLayoutWorker\`, du module \`postext/worker\`, qui prend les mêmes arguments que \`buildDocument\` ; c’est ainsi que le Sandbox compose ce livre, sans jamais bloquer son éditeur.
 
 :::callout{type="note" title="Dans le code"}
-\`buildDocument(content, config)\` renvoie le VDT. \`renderPage\` dessine une page sur un canvas, \`renderToHtml\` renvoie du HTML positionné, et \`renderToPdf\`, du paquet _postext-pdf_, renvoie les octets d’un PDF, d’un seul document ou d’un livre entier passé sous forme de tableau de chapitres. \`renderToEpub\`, de _postext-epub_, écrit ces mêmes chapitres dans un fichier EPUB 3. \`createLayoutWorker\`, de _postext/worker_, exécute la construction hors du fil principal.
+\`buildDocument(content, config)\` renvoie le VDT, l’arbre de document virtuel. \`renderPage\` dessine une page sur un canvas, \`renderToHtml\` renvoie du HTML positionné, et \`renderToPdf\`, du paquet _postext-pdf_, renvoie les octets d’un PDF, d’un seul document ou d’un livre entier passé sous forme de tableau de chapitres. \`renderToEpub\`, de _postext-epub_, écrit ces mêmes chapitres dans un fichier EPUB 3. \`createLayoutWorker\`, de _postext/worker_, exécute la construction hors du fil principal.
 :::
 
 :::part{number="II" title="Le métier" palette="band=#8f6408"}
@@ -458,7 +458,7 @@ Cliquez sur la légende de n’importe quelle figure dans le canvas, changez son
 
 ## Vidéos
 
-:index{term="vidéos"}Une vidéo est une ressource de plus, numérotée dans sa propre séquence, qui flotte comme une figure. Elle peut venir de YouTube ou de Vimeo, d’un fichier du livre ou d’une adresse web. L’imprimé porte son affiche avec un symbole de lecture et un code QR qui ouvre la vidéo. La vue HTML et l’EPUB la lisent, sauf les vidéos YouTube, Vimeo et HLS, qu’un livre numérique ne peut que lier. Les vidéos de ce livre, comme :ref{id="postext-showreel"}, sont des flux HLS.
+:index{term="vidéos"}Une vidéo est une ressource de plus, numérotée dans sa propre séquence, qui flotte comme une figure. Elle peut venir de YouTube ou de Vimeo, d’un fichier du livre ou d’une adresse web. L’imprimé porte son affiche avec un symbole de lecture et un code QR qui ouvre la vidéo ; dans le PDF, l’affiche est aussi un lien. La vue HTML et l’EPUB la lisent, sauf les vidéos YouTube, Vimeo et HLS, qu’un livre numérique ne peut que lier. Les vidéos de ce livre, comme :ref{id="postext-showreel"}, sont des flux HLS.
 
 # Encadrés, notes et marques {#boxes lead="Autour du texte courant, un livre garde une seconde couche : des encadrés qui mettent un aparté à part, des notes au pied de la colonne, de petites marques dans la ligne et un index qui se souvient de chaque page. Chacun s’écrit dans le Markdown et se dessine par la configuration." summary="Encadrés, encadrés imbriqués et flottants, pastilles, notes de bas de page et index"}
 
@@ -520,7 +520,7 @@ Une note se compose au pied de la colonne qui contient la ligne où elle est app
 
 :index{term="index"}L’index s’écrit là où le texte traite de chaque terme. \`:index[anémie]\` imprime le mot et l’enregistre ; \`:index{term="Cœur!valvules"}\` n’imprime rien et enregistre la page sous une sous-entrée. Un drapeau \`main\` met la page en gras, \`range="start"\` et \`range="end"\` délimitent un développement qui court sur plusieurs pages, et \`see\` et \`seealso\` écrivent des renvois. \`:::index\` imprime l’index là où il se trouve.
 
-Le moteur lit la page de chaque marque après la mise en page, si bien que les numéros suivent le texte. Les entrées sont triées dans l’ordre alphabétique de la langue du document et regroupées sous leurs lettres initiales, les pages consécutives se réunissent en une plage, et chaque numéro est un lien dans le PDF.
+Le moteur lit la page de chaque marque après la mise en page, si bien que les numéros suivent le texte. Les entrées sont triées dans l’ordre alphabétique de la langue du document, une lettre accentuée avec sa lettre de base, et regroupées sous leurs lettres initiales, les pages consécutives se réunissent en une plage, et chaque numéro est un lien dans le PDF.
 
 # Livres, parties et titres courants {lead="Un livre est plus que ses chapitres : une couverture, une table des matières qui se tient à jour, des pages de partie, des ouvertures qui annoncent chaque chapitre et des titres courants qui savent où se trouve le lecteur. Tout cela relève de la configuration." summary="Chapitres, styles de titre, emplacements de design, parties, table des matières et numéros de page"}
 
@@ -599,44 +599,44 @@ Une partie peut aussi changer les couleurs du livre. Les couleurs de la configur
 
 # Un livre, plusieurs langues {#languages lead="Ce guide existe en onze éditions, dans cinq écritures et deux sens de lecture, et elles partagent une même maquette. Chaque édition ne garde que ce que sa langue doit dire autrement." summary="Éditions, réglages généraux, réglages propres, écritures et sens de lecture"}
 
-Un livre traduit est d’ordinaire un second livre. Postext garde au contraire ensemble les éditions d’un livre : un seul projet, avec un jeu de chapitres pour chaque langue, une maquette commune et, pour chaque langue, une courte liste des réglages qu’elle fixe autrement.
+Un livre traduit est d’ordinaire un second livre. Postext garde au contraire ensemble les éditions d’un livre : un seul projet, une maquette commune et, pour chaque langue, ses chapitres et une courte liste des réglages qu’elle fixe autrement.
 
 ## Éditions
 
-:index{term="éditions"}Un livre du Sandbox peut contenir plusieurs langues. Chaque **édition** a ses propres chapitres, son propre nom et sa propre description et, là où une figure le demande, ses propres illustrations ; les ressources, les polices et la maquette appartiennent au livre. Le panneau **Livres** affiche une étiquette pour chaque langue que contient un livre.
+:index{term="éditions"}Un livre du Sandbox peut contenir plusieurs langues. Chaque **édition** a ses chapitres, son nom, sa description et, là où une figure le demande, ses illustrations ; les ressources, les polices et la maquette appartiennent au livre. Le panneau **Livres** affiche une étiquette par langue du livre.
 
-Une nouvelle édition naît comme une copie de celle qui est à l’écran, encore à traduire, depuis **Ajouter une langue…** dans le menu du livre. Quand la nouvelle langue est l’arabe, le chinois ou le japonais, la copie prend au passage les valeurs par défaut de cette langue : le sens de lecture, le mode d’écriture, les caractères et les règles de sa typographie.
+Une nouvelle édition naît comme une copie de celle qui est à l’écran, encore à traduire, depuis **Ajouter une langue…** dans le menu du livre. Pour l’arabe, le chinois ou le japonais, la copie prend les valeurs par défaut de la langue : sens de lecture, mode d’écriture, caractères et règles typographiques.
 
 ## Réglages généraux et réglages propres
 
-La maquette d’un livre en plusieurs langues tient en deux couches. Les **réglages généraux** sont ceux qu’utilisent toutes les éditions:index{term="réglages généraux"} ; chaque langue a ensuite ses **réglages propres**, qui ne nomment que les champs qu’elle fixe autrement, fusionnés champ par champ par-dessus les réglages généraux. Une couleur, un corps ou une marge modifiés dans la couche générale atteignent toutes les éditions à la fois ; modifiés dans les réglages propres d’une langue, ils n’atteignent que cette édition.
+La maquette d’un livre multilingue tient en deux couches. Les **réglages généraux** sont ceux qu’utilisent toutes les éditions:index{term="réglages généraux"} ; chaque langue a ensuite ses **réglages propres**, qui ne nomment que les champs qu’elle fixe autrement, fusionnés champ par champ par-dessus la couche générale. Une couleur, un corps ou une marge modifiés dans celle-ci atteignent toutes les éditions ; modifiés dans les réglages propres d’une langue, ils n’atteignent que cette édition.
 
-Le panneau **Maquette** montre les deux couches avec un sélecteur en tête, entre _Toutes les langues_ et la seule langue en cours. Quand le sélecteur est sur une langue, un champ que cette langue fixe elle-même porte une marque, et le panneau peut envoyer une valeur vers la couche générale ou ramener une édition à celle-ci. Une courte liste en tête du panneau nomme chaque réglage que la langue fixe pour elle-même. Une langue sans réglages propres suit donc la couche générale en tout, et change dès que celle-ci change.
+Le panneau **Maquette** montre les deux couches avec un sélecteur en tête, entre _Toutes les langues_ et la seule langue en cours. Sur une langue, chaque champ qu’elle fixe elle-même porte une marque, et le panneau peut envoyer une valeur vers la couche générale ou ramener une édition à celle-ci. Une courte liste en tête du panneau nomme chaque réglage que la langue fixe pour elle-même. Une langue sans réglages propres suit en tout la couche générale, et change avec elle.
 
 :::callout{type="note" title="Comment ce guide est réglé"}
-Les sept éditions en écriture latine partagent presque tout : des réglages qui font la maquette, chacune n’en fixe que quelques dizaines pour elle-même, et ce sont tous des mots, les titres de ses encadrés, les noms de ses couleurs, de ses styles et de ses figures, le titre de ses titres courants et la langue de sa césure. L’édition grecque compose la même maquette dans des caractères qui ont l’alphabet grec. Les éditions arabe, chinoise et japonaise gardent la même page, la même palette et les mêmes parties, et règlent leurs caractères, leur sens de lecture et leur mode d’écriture pour leurs écritures.
+Les sept éditions en écriture latine partagent presque tout : chacune ne fixe pour elle-même que quelques dizaines des réglages de la maquette, et ce sont tous des mots (titres des encadrés, noms des couleurs, des styles et des figures, titre courant, langue de la césure). L’édition grecque compose la même maquette dans des caractères qui ont l’alphabet grec. Les éditions arabe, chinoise et japonaise gardent la même page, la même palette et les mêmes parties, et adaptent à leur écriture les caractères, le sens de lecture et le mode d’écriture.
 :::
 
-Ces chiffres figurent dans :ref{id="edition-layers"}. Ce partage n’est pas un hasard de la rédaction du guide : ce sont les plus petits réglages propres que chaque édition puisse avoir, calculés par le moteur à partir des éditions elles-mêmes. Une édition latine n’en fixe qu’une quarantaine, l’édition arabe un peu plus de trois cents et une édition à écriture verticale environ cinq cents, comme le montre la dernière colonne du tableau ci-dessous.
+Ces chiffres figurent dans :ref{id="edition-layers"}. Ce partage ne doit rien au hasard de la rédaction : ce sont les plus petits réglages propres que chaque édition puisse avoir, calculés par le moteur à partir des éditions elles-mêmes.
 
 ## Ce que change une langue
 
-La langue du document est un réglage, \`locale\`, et sa portée va au-delà de la césure. Elle choisit les motifs de césure, dont neuf langues sont intégrées ; les noms des types de figure et de tableau intégrés, _Figure_ en français, _Figura_ en espagnol, _Abbildung_ en allemand ; l’ordre d’un index ; et les chiffres, qu’un livre arabe peut composer en chiffres indo-arabes. Un titre ou un paragraphe peut changer de langue pour lui seul, et quelques mots d’une autre langue peuvent se marquer dans la ligne : une citation allemande dans un chapitre français se coupe alors selon les règles allemandes et avec la liste allemande des mots non coupés. Une langue a aussi sa convention de composition, quand elle en a une, qu’une édition peut prendre indépendamment de ses caractères.
+La langue du document est un réglage, \`locale\`, et sa portée va au-delà de la césure. Elle choisit les motifs de césure, dont neuf langues sont intégrées ; le nom des figures et des tableaux, _Figura_ en espagnol, _Abbildung_ en allemand ; l’ordre d’un index ; et les chiffres, qu’un livre arabe peut composer en chiffres indo-arabes. Un titre ou un paragraphe peut changer de langue pour lui seul, et quelques mots d’une autre langue peuvent se marquer dans la ligne : une citation allemande dans un chapitre français se coupe alors selon les règles et la liste de mots non coupés de l’allemand. Une langue a parfois sa convention de composition, qu’une édition peut adopter indépendamment de ses caractères.
 
-Aucune police ne dessine tous les signes. Une police latine peut ne pas avoir les lettres mathématiques, les flèches ou le grec d’une citation, et la **police des symboles** du groupe Typographie compose ces caractères, à l’écran, dans le PDF et dans l’EPUB, là où la police laisserait une case vide. Elle ne remplace que les caractères manquants : tout le reste garde la police du texte. Le panneau **Vérifications** nomme chaque paragraphe dont un caractère ne peut être dessiné par aucune police du livre, avant qu’il n’arrive sous presse.
+Aucune police ne dessine tous les signes. Une police latine peut ne pas avoir les lettres mathématiques, les flèches ou le grec d’une citation, et la **police des symboles** du groupe Typographie compose ces caractères, à l’écran, dans le PDF et dans l’EPUB, là où la police laisserait une case vide. Elle ne remplace que les caractères manquants. Le panneau **Vérifications** nomme chaque paragraphe dont un caractère n’a de dessin dans aucune police du livre, avant l’impression.
 
 ## Cinq écritures, deux sens de lecture
 
-L’édition **arabe** se lit à partir de la droite et se relie à droite : ses lignes se justifient en étirant les lettres par la kashida là où l’écriture le permet, les nombres et les mots latins gardent leur propre sens à l’intérieur de la ligne, et les figures sont dessinées en miroir là où leur disposition suit l’ordre de lecture.
+L’édition **arabe** se lit à partir de la droite et se relie à droite : ses lignes se justifient en étirant les lettres par la kashida là où l’écriture le permet, et pas seulement en élargissant les espaces, les nombres et les mots latins gardent leur propre sens à l’intérieur de la ligne, et les figures sont dessinées en miroir là où leur disposition suit l’ordre de lecture.
 
-Les éditions **chinoise** et **japonaise** se composent verticalement, en colonnes qui vont de haut en bas et de droite à gauche, reliées à droite comme l’édition arabe. Leurs lignes suivent les règles que chaque langue a fixées pour elle-même : quelle ponctuation peut ouvrir ou fermer une ligne, quelle place prend une virgule. Le japonais ajoute le **ruby**:index{term="ruby"}, de petites lectures composées à côté des caractères difficiles, écrites dans le Markdown sous la forme \`:ruby[…]{rt="…"}\`.
+Les éditions **chinoise** et **japonaise** se composent verticalement, en colonnes qui vont de haut en bas et de droite à gauche, reliées à droite elles aussi. Leurs lignes suivent les règles que chaque langue a fixées pour elle-même : quelle ponctuation peut ouvrir ou fermer une ligne, quelle place prend une virgule, où les mots latins se couchent et où les nombres courts restent debout dans la colonne. Le japonais ajoute le **ruby**:index{term="ruby"}, de petites lectures composées à côté des caractères difficiles, écrites dans le Markdown sous la forme \`:ruby[…]{rt="…"}\`, ou sous une forme plus courte entre accolades qui donne à chaque caractère sa lecture, précédée d’une barre.
 
 ## Traduire sous les yeux du moteur
 
-Comme les pages se composent au fil de la frappe, une traduction peut se juger à mesure qu’elle s’écrit. Une phrase allemande plus longue d’un tiers que sa source anglaise montre aussitôt ce qu’elle coûte, dans une colonne qui déborde d’une ligne ou un titre qui ne tient plus dans son bandeau. Le traducteur peut resserrer la phrase sur-le-champ, avant de passer à la suivante.
+Comme les pages se composent au fil de la frappe, une traduction peut se juger à mesure qu’elle s’écrit. Une phrase allemande plus longue d’un tiers que sa source anglaise montre aussitôt ce qu’elle coûte, dans une colonne qui déborde d’une ligne ou un titre qui ne tient plus dans son bandeau. Le traducteur peut la resserrer sur-le-champ, avant de passer à la suivante.
 
 :::callout{type="try"}
-Ouvrez le panneau **Livres** et faites passer ce guide d’une langue à l’autre avec les boutons de sa ligne. Ouvrez ensuite le panneau **Maquette**, mettez le sélecteur de son en-tête sur la seule langue en cours, et lisez la liste de ce que cette édition fixe pour elle-même.
+Ouvrez le panneau **Livres** et changez la langue de ce guide avec les boutons de sa ligne. Ouvrez ensuite le panneau **Maquette**, mettez le sélecteur de son en-tête sur la langue en cours et lisez la liste de ce que cette édition fixe pour elle-même.
 :::
 
 :::part{number="III" title="Au-delà du texte courant" palette="band=#1f7a6d"}
@@ -1320,7 +1320,7 @@ postext.dev · github.com/drnachio/postext
 ::::page{template="sheet"}
 ## Postext en une page
 
-Postext compose des livres à partir de deux entrées : du Markdown qui dit ce qu’est le texte, et une configuration qui dit à quoi il ressemble. Changez l’un ou l’autre et les pages se recomposent, dans le navigateur, en une fraction de seconde.
+Postext compose des livres à partir de deux entrées : du Markdown qui dit ce qu’est le texte, et une configuration qui dit à quoi il ressemble. Changez l’un ou l’autre et les pages se recomposent aussitôt dans le navigateur.
 
 :::frame{slot="card" label="Écrire"}
 Du Markdown et quelques directives : \`:::callout\` pour un encadré, \`:ref\` pour une figure, \`[^id]\` pour une note, \`::::page\` pour une page comme celle-ci. Le texte ne dit jamais où va quoi.

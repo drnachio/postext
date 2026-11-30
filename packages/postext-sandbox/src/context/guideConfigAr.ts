@@ -448,7 +448,7 @@ export function createArabicGuideConfig(): PostextConfig {
     exerciseStyles: guideExerciseStyles(FEATURE_FACES, FEATURE_NAMES['ar']),
     chipStyles: guideChipStyles(FEATURE_FACES, FEATURE_NAMES['ar']),
     markStyles: guideMarkStyles(FEATURE_NAMES['ar']),
-    pageTemplates: [sheetTemplate(FEATURE_NAMES['ar'].sheet)],
+    pageTemplates: [sheetTemplate(FEATURE_NAMES['ar'].sheet, 82)],
     parts: {
       // A part opens on an odd page (the left-hand one) facing an even page
       // in its colour, and its first chapter opens on the back of the

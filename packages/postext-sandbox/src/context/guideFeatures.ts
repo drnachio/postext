@@ -162,7 +162,8 @@ export function sheetCallouts(f: FeatureFaces, o: FeatureOptions, names: Feature
     {
       id: 'sheet-key', name: names.sheetKey,
       backgroundEnabled: true, background: col('tint'), border: { enabled: false }, borderRadius: mm(1.2),
-      padding: { top: mm(3), right: mm(3.5), bottom: mm(2.6), left: mm(4.5) }, icon: { kind: 'none' },
+      // The label tab is 5 mm tall: the text starts clear of it.
+      padding: { top: mm(7), right: mm(3.5), bottom: mm(2.6), left: mm(4.5) }, icon: { kind: 'none' },
       stripe: { enabled: true, side: 'left', width: pt(3), color: col('band') },
       titleStyle: { ...labelType(f, o), color: col('band'), gap: mm(1.6) },
       label: { ...labelType(f, o), color: col('band'), background: col('tint'), position: 'top-left', height: mm(5), paddingX: mm(0), inset: mm(4.5) },

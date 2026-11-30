@@ -185,10 +185,10 @@ Le pagine registrano anche a che cosa servono. Una pagina può essere una pagina
 
 ## Fuori dal thread principale
 
-Un’impaginazione può durare più di un tasto premuto, perciò il motore può girare in un Web Worker:index{term="Web Worker"}. Il worker conserva la propria cache di misura tra una costruzione e l’altra e si annulla in modo cooperativo: quando si chiede una nuova costruzione, la precedente si ferma al suo prossimo punto di controllo e vince l’ultima richiesta. La Sandbox impagina ogni vista in questo modo, e i writer PDF ed EPUB hanno worker propri, così l’interfaccia resta reattiva mentre un intero libro viene composto o scritto. Il worker riceve i font come byte.
+Un’impaginazione può durare più di un tasto premuto, perciò il motore può girare in un Web Worker:index{term="Web Worker"}. Il worker conserva la propria cache di misura tra una costruzione e l’altra e si annulla in modo cooperativo: quando si chiede una nuova costruzione, la precedente si ferma al suo prossimo punto di controllo e vince l’ultima richiesta. La Sandbox impagina ogni vista in questo modo, e i writer PDF ed EPUB hanno worker propri, così l’interfaccia resta reattiva mentre un intero libro viene composto o scritto. Il worker riceve i font come byte e restituisce lo stesso albero di \`buildDocument\`.
 
 :::callout{type="note" title="Nel codice"}
-\`buildDocument(content, config)\` restituisce il VDT. \`renderPage\` disegna una pagina su un canvas, \`renderToHtml\` restituisce HTML posizionato e \`renderToPdf\` del pacchetto _postext-pdf_ restituisce i byte di un PDF, di un solo documento o di un intero libro passato come array di capitoli. \`renderToEpub\` di _postext-epub_ scrive gli stessi capitoli come file EPUB 3. \`createLayoutWorker\` di _postext/worker_ esegue la costruzione fuori dal thread principale.
+\`buildDocument(content, config)\` restituisce il VDT. \`renderPage\` disegna una pagina su un canvas, \`renderToHtml\` restituisce HTML posizionato e \`renderToPdf\` del pacchetto _postext-pdf_ restituisce i byte di un PDF, anche di un intero libro passato come array di capitoli. \`renderToEpub\` di _postext-epub_ scrive gli stessi capitoli in EPUB 3. \`createLayoutWorker\` di _postext/worker_ costruisce fuori dal thread principale.
 :::
 
 :::part{number="II" title="Il mestiere" palette="band=#8f6408"}
@@ -615,13 +615,13 @@ Una nuova edizione nasce come copia di quella sullo schermo, ancora da tradurre,
 
 La grafica di un libro in più lingue sta su due livelli. Le **impostazioni generali** sono quelle che ogni edizione usa:index{term="impostazioni generali"}; ogni lingua ha poi le sue **impostazioni proprie**, che nominano solo i campi che fissa in modo diverso e si fondono campo per campo con quelle generali. Un colore, un corpo o un margine cambiato nel livello generale raggiunge subito ogni edizione; cambiato nelle impostazioni proprie di una lingua, raggiunge solo quell’edizione.
 
-Il pannello Grafica mostra i due livelli con un selettore in cima, tra _Tutte le lingue_ e la sola lingua corrente. Con il selettore su una lingua, un campo che quella lingua imposta da sé porta un segno. Un breve elenco in cima al pannello nomina ogni impostazione che la lingua fissa per sé. Un campo cambiato con il selettore su _Tutte le lingue_ vale per ogni edizione che non lo fissa per sé.
+Il pannello Grafica mostra i due livelli con un selettore in cima, tra _Tutte le lingue_ e la sola lingua corrente. Con il selettore su una lingua, un campo che quella lingua imposta da sé porta un segno. Un breve elenco in cima al pannello nomina ogni impostazione che la lingua fissa per sé.
 
 :::callout{type="note" title="Come è composta questa guida"}
 Le sette edizioni in scrittura latina condividono quasi tutto: delle impostazioni che fanno la grafica, ciascuna ne fissa per sé qualche decina, e sono tutte parole: i titoli dei suoi riquadri, i nomi dei suoi colori, stili e figure, il titolo nelle testatine e la lingua della sillabazione. L’edizione greca compone la stessa grafica in caratteri che hanno l’alfabeto greco. Le edizioni araba, cinese e giapponese tengono la stessa pagina, la stessa palette e le stesse parti, e impostano caratteri, direzione e verso di scrittura per le loro scritture.
 :::
 
-Questi numeri sono riportati nella :ref{id="edition-layers"}. La divisione non dipende da come è stata scritta la guida: è la più piccola serie di impostazioni proprie che ogni edizione possa avere, calcolata dal motore a partire dalle edizioni stesse. Ciò che resta fuori dall’elenco di un’edizione lo decide la grafica comune, e una correzione fatta lì si vede in tutte e undici.
+Questi numeri sono riportati nella :ref{id="edition-layers"}. La divisione non dipende da come è stata scritta la guida: è la più piccola serie di impostazioni proprie che ogni edizione possa avere, calcolata dal motore a partire dalle edizioni stesse. Ciò che resta fuori dall’elenco di un’edizione lo decide la grafica comune, e una correzione fatta lì si vede in tutte e undici, senza doverla ripetere a mano.
 
 ## Che cosa cambia una lingua
 
@@ -633,11 +633,11 @@ Nessun carattere contiene ogni segno. Dove un carattere latino non ha le lettere
 
 Le edizioni di questa guida usano ogni tipo di composizione che il motore conosce. Le edizioni latine e quella greca si compongono da sinistra a destra, giustificate e sillabate. L’edizione **araba** si legge da destra e si rilega a destra: le sue righe si giustificano allungando le lettere con la kashida dove la scrittura lo permette, non solo allargando gli spazi, numeri e parole latine conservano la loro direzione dentro la riga.
 
-Le edizioni **cinese** e **giapponese** si compongono in verticale, in colonne che scorrono dall’alto in basso e si susseguono da destra a sinistra, rilegate a destra come quella araba. Le loro righe seguono le regole che ciascuna lingua ha messo per iscritto: quale punteggiatura può aprire o chiudere una riga, quanto spazio occupa una virgola, dove le parole latine si girano su un fianco e dove i numeri brevi stanno diritti nella colonna. Il giapponese aggiunge il **ruby**:index{term="ruby"}, piccole letture composte accanto ai caratteri difficili, scritte nel Markdown come \`:ruby[…]{rt="…"}\`.
+Le edizioni **cinese** e **giapponese** si compongono in verticale, in colonne che scorrono dall’alto in basso e si susseguono da destra a sinistra, rilegate a destra come quella araba. Le loro righe seguono le regole scritte di ciascuna lingua: quale punteggiatura può aprire o chiudere una riga, quanto spazio occupa una virgola, dove le parole latine si girano su un fianco e dove i numeri brevi stanno diritti nella colonna. Il giapponese aggiunge il **ruby**:index{term="ruby"}, piccole letture accanto ai caratteri difficili, scritte nel Markdown come \`:ruby[…]{rt="…"}\`.
 
 ## Tradurre con il motore sotto gli occhi
 
-Poiché le pagine si compongono mentre scrivi, una traduzione si può giudicare mentre la si scrive. Una frase tedesca più lunga di un terzo della sua fonte inglese mostra subito il suo costo, in una colonna che sborda di una riga o in un titolo che non entra più nella sua fascia. Le edizioni di questa guida sono state composte ciascuna pagina per pagina con il pannello Verifiche aperto, leggendo le colonne in cerca di buchi e di chiusure corte, come le comporrebbe a mano un tipografo.
+Poiché le pagine si compongono mentre scrivi, una traduzione si può giudicare mentre la si scrive. Una frase tedesca più lunga di un terzo della sua fonte inglese mostra subito il suo costo, in una colonna che sborda di una riga o in un titolo che non entra più nella sua fascia. Le edizioni di questa guida sono state composte ciascuna pagina per pagina con il pannello Verifiche aperto, leggendo le colonne in cerca di buchi e di chiusure corte, come farebbe un tipografo.
 
 :::callout{type="try"}
 Apri il pannello Libri e passa da una lingua all’altra di questa guida con i pulsanti della sua riga. Poi apri il pannello Grafica, porta il selettore in cima sulla sola lingua corrente e leggi l’elenco di ciò che questa edizione fissa per sé.
@@ -1143,7 +1143,7 @@ Apri la scheda Folio su questa guida, gira qualche pagina trascinandone gli ango
 
 ## Carta
 
-La carta si sceglie come la ordinerebbe un tipografo: per **tipo**, il genere di carta, e per **grammatura**, il suo peso in grammi per metro quadrato. Ogni tipo porta con sé i valori che gli sono propri, elencati nella :ref{id="paper-stocks"}, e ognuno si può cambiare per conto suo: una carta usomano da 70 grammi anziché da 80, una carta non patinata in una tinta più calda.
+La carta si sceglie come la ordinerebbe un tipografo: per **tipo**, il genere di carta, e per **grammatura**, il suo peso in grammi per metro quadrato. Ogni tipo porta con sé i valori che gli sono propri, elencati nella :ref{id="paper-stocks"}, e ognuno si può cambiare per conto suo: una carta usomano da 70 grammi anziché da 80, una carta non patinata in una tinta più calda o un po’ più trasparente.
 
 Lo spessore deriva da due numeri. La **mano** di una carta, in centimetri cubi per grammo, dice quanto spazio occupa un grammo di quella carta; la grammatura moltiplicata per la mano dà lo **spessore** di un singolo foglio, in micrometri. Il blocco di un libro è il numero dei suoi fogli moltiplicato per quello spessore, ed è per questo che le stesse trecento pagine fanno un volume sottile su carta patinata e uno grosso su una carta usomano voluminosa. Folio conta l’intero libro, così un capitolo mostrato da solo sta comunque tra le pagine che lo precedono e lo seguono, al loro spessore reale.
 
@@ -1175,14 +1175,14 @@ Questa guida è una brossura fresata, con il titolo sul dorso, su carta patinata
 
 ## Inchiostri e fori in mano
 
-Folio mostra gli inchiostri speciali come li mostrerebbe la carta sotto le sue lampade. Un inchiostro metallizzato e una lamina riflettono la stanza come metallo tinto del loro colore, la lamina quasi come uno specchio, ed è così che l’oro della copertina di questa guida cattura la luce mentre la copertina gira. Un inchiostro fluorescente risalta più luminoso della carta, un bianco coprente copre il tono di un cartoncino kraft, e una vernice lucida cattura i riflessi quando un foglio gira, dove una soft touch li toglie. Un foro fustellato mostra le pagine sottostanti, fin dove i fori sono allineati, con la parete del taglio lungo il bordo; resta aperto mentre il foglio gira e dopo che si posa, e gli angoli arrotondati e un libro sagomato si tagliano su ogni foglio.
+Folio mostra gli inchiostri speciali come li mostrerebbe la carta sotto le sue lampade. Un inchiostro metallizzato e una lamina riflettono la stanza come metallo tinto del loro colore, la lamina quasi come uno specchio, ed è così che l’oro della copertina di questa guida cattura la luce. Un inchiostro fluorescente brilla più della carta, un bianco coprente copre il tono di un cartoncino kraft, e una vernice lucida cattura i riflessi quando un foglio gira, dove una soft touch li toglie. Un foro fustellato mostra le pagine sottostanti, fin dove i fori sono allineati, con la parete del taglio lungo il bordo; resta aperto mentre il foglio gira e dopo che si posa, e gli angoli arrotondati e un libro sagomato si tagliano su ogni foglio.
 
 ## Dove funziona Folio
 
 Folio disegna con WebGL2, la grafica tridimensionale del browser, con una texture per ogni lato di ogni pagina dipinta. Dipingere solo le doppie pagine intorno a quella aperta riduce la memoria di un libro lungo a quella di poche pagine, ma un telefono concede comunque a una scheda del browser meno memoria di quanta ne serva a un libro, così la Sandbox offre la scheda Folio su computer e tablet e la omette sui telefoni e nei browser senza WebGL2. Su un telefono le altre viste restano: il canvas, l’HTML e l’EPUB si leggono nella pagina, e il PDF si apre nel lettore del sistema. Il libro non cambia per questo: sono le stesse pagine, e le sue impostazioni di carta e di legatura lo aspettano per il giorno in cui lo si apre su un computer o su un tablet, dove la scheda Folio c’è.
 
 :::callout{type="note" title="Nel codice"}
-Il visualizzatore è un pacchetto a sé, _postext-folio_, costruito su three.js. \`createFolioFromDocument(container, doc)\` mostra un documento impaginato come un libro; \`setDocument\` mostra l’impaginazione successiva nella stessa pagina, \`setAppearance\` cambia la carta, la rilegatura o la luce, e \`resetView\` riporta la vista all’inizio. \`createFolio\` fa lo stesso con qualsiasi insieme di immagini di pagina.
+Il visualizzatore è un pacchetto a sé, _postext-folio_, costruito su three.js. \`createFolioFromDocument(container, doc)\` mostra un documento impaginato come un libro; \`setDocument\` mostra l’impaginazione successiva nella stessa pagina, \`setAppearance\` cambia la carta, la rilegatura o la luce, e \`resetView\` riporta la vista all’inizio. \`createFolio\` fa lo stesso con qualsiasi insieme di immagini di pagina. Quando il libro non serve più, \`dispose\` lo toglie dalla pagina e libera la scena tridimensionale che lo disegnava.
 :::
 
 Lo stesso pacchetto sfoglia le pagine delle [ricette del Ricettario](https://postext.dev/it/cookbook), e può stare in qualsiasi pagina web che voglia presentare un libro come un libro: il catalogo di un editore, una bozza inviata a un autore, un’anteprima prima che l’ordine parta per la tipografia.
@@ -1204,9 +1204,9 @@ Il motore al centro di questo libro è una libreria, e una libreria si può chia
 Il programma legge un file \`.postext\`, una cartella che contiene un libro, o file Markdown sciolti presi come capitoli nell’ordine dei loro nomi. Ogni output ha il suo comando: \`pdf\`, \`epub\`, \`html\`, \`image\` e \`images\`, \`docx\`. Le opzioni coprono ciò che la Sandbox offre nei suoi pannelli: uno standard PDF/X e un profilo, un EPUB fisso o fluido, una singola pagina o un intervallo di pagine nella numerazione che il libro stampa, una risoluzione, un’anteprima di stampa. \`--set\` cambia qualsiasi impostazione per una sola esecuzione, \`--locale\` sceglie un’edizione e \`--chapters\` una parte del libro. \`--design\` compone un libro in un file di progetto o nel progetto grafico di un altro libro, \`--composition\` nelle regole di una tradizione, \`--hyphenation-exceptions\` aggiunge un file di parole da non dividere, e \`--die-line\` tiene o toglie la linea di fustella di un libro fustellato. \`idml\` scrive un pacchetto InDesign e \`import-idml\` ne legge uno.
 
 :::callout{type="note" title="Da un manoscritto a un PDF"}
-1. \`postext pdf book.postext\` scrive l’intero libro come PDF
+1. \`postext pdf book.postext\` scrive il libro in PDF
 2. \`postext images book.postext --pages 12-15 --dpi 200\` disegna quattro pagine come immagini
-3. \`postext check book.postext --strict\` fallisce a qualsiasi avviso
+3. \`postext check book.postext --strict\` fallisce a ogni avviso
 4. \`postext build book/ --watch\` ricompone il libro ogni volta che si salva un capitolo
 :::
 
