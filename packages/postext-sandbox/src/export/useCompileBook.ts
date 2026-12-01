@@ -33,7 +33,7 @@ export function useCompileBook(): (projectId: string, format: CompiledFormat, lo
       if (!isCompileCancelled(err)) console.error('[compileBook]', err);
       return;
     }
-    downloadBytes(book.bytes, book.fileName, book.mime);
+    downloadBytes(book.bytes, book.fileName, book.mime, projectId);
     const notes = [...book.warnings, ...(book.epubNotices ?? []).map((n) => noticeText(n, labels))];
     const message = notes.length > 0
       ? labels.projectCompiledNotes.replace('__file__', book.fileName).replace('__count__', String(notes.length)).replace('__list__', () => notes.join('; '))

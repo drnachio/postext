@@ -3,9 +3,13 @@
 // persistence.ts).
 import { type PostextConfig, stripConfigDefaults } from 'postext';
 import { PROJECT_RECORD_VERSION, migrateConfig } from '../projectMigration.js';
+import { guardTakeOut } from '../takeOut.js';
 
-/** Trigger a browser download of `data` under `filename`. */
-export function downloadBytes(data: Uint8Array | string, filename: string, mime: string): void {
+/** Trigger a browser download of `data` under `filename`, a file of the
+ *  book `book` (the one on screen when left out; null for none). Refused
+ *  (TakeOutRefused) when that book may not leave the tab. */
+export function downloadBytes(data: Uint8Array | string, filename: string, mime: string, book?: string | null): void {
+  guardTakeOut(book);
   const blob = new Blob([data as BlobPart], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

@@ -7,6 +7,8 @@
 // are created in the same upgrade transaction so the DB version stays
 // consistent regardless of which module opens the DB first.
 
+import { ephemeralMemory, isEphemeralFile } from './ephemeral.js';
+
 export const DB_NAME = 'postext-sandbox';
 export const DB_VERSION = 5;
 
@@ -177,6 +179,11 @@ export function putBlobAt(
   contentType: string,
 ): Promise<string> {
   const record: BlobRecord = { fileId, contentType, bytes };
+  // An ephemeral book's files stay in memory (ephemeral.ts).
+  if (isEphemeralFile(fileId)) {
+    ephemeralMemory.blobs.set(fileId, record);
+    return Promise.resolve(fileId);
+  }
   return runInStore(BLOBS_STORE, 'readwrite', (store) =>
     store.put(record) as IDBRequest<IDBValidKey>,
   ).then(() => fileId);
@@ -184,7 +191,12 @@ export function putBlobAt(
 
 /** Store several records in one transaction (a preset's whole resource
  *  set), overwriting existing ones. */
-export function putBlobsAt(records: readonly BlobRecord[]): Promise<void> {
+export function putBlobsAt(all: readonly BlobRecord[]): Promise<void> {
+  const records = all.filter((record) => {
+    if (!isEphemeralFile(record.fileId)) return true;
+    ephemeralMemory.blobs.set(record.fileId, record);
+    return false;
+  });
   if (records.length === 0) return Promise.resolve();
   return withTransaction(BLOBS_STORE, 'readwrite', async (store) => {
     for (const record of records) store.put(record);
@@ -192,12 +204,17 @@ export function putBlobsAt(records: readonly BlobRecord[]): Promise<void> {
 }
 
 export function getBlob(fileId: string): Promise<BlobRecord | null> {
+  if (isEphemeralFile(fileId)) return Promise.resolve(ephemeralMemory.blobs.get(fileId) ?? null);
   return runInStore(BLOBS_STORE, 'readonly', (store) =>
     store.get(fileId) as IDBRequest<BlobRecord | undefined>,
   ).then((value) => value ?? null);
 }
 
 export function deleteBlob(fileId: string): Promise<void> {
+  if (isEphemeralFile(fileId)) {
+    ephemeralMemory.blobs.delete(fileId);
+    return Promise.resolve();
+  }
   return runInStore(BLOBS_STORE, 'readwrite', (store) =>
     store.delete(fileId) as IDBRequest<undefined>,
   ).then(() => undefined);

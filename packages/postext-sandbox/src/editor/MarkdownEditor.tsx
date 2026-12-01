@@ -14,6 +14,7 @@ import { runHistoryFromUi } from '../history/historyKeys.js';
 import { anchorsOf, referencesOf, type RefCompletionContext } from './completion/refCompletion.js';
 import { indexTermsOf } from './syntax/indexSyntax.js';
 import { useEditMode } from '../editing/editMode.js';
+import { useReviewMode } from '../review/reviewStore.js';
 import { Button } from '../ui/index.js';
 
 interface MarkdownEditorProps {
@@ -70,7 +71,10 @@ export function MarkdownEditor({ isDark = true }: MarkdownEditorProps) {
   const hintId = useId();
   // Design mode (#864): the text is read only.
   const [editMode, setEditMode] = useEditMode();
-  const readOnly = editMode === 'design';
+  // Review mode (a book opened from a server to proofread): read only too.
+  const review = useReviewMode().on;
+  const designReadOnly = editMode === 'design';
+  const readOnly = designReadOnly || review;
   const rtl = useUiRtl();
   // The text is in the document's language (the interface's when it
   // names none), not the interface's.
@@ -167,10 +171,12 @@ export function MarkdownEditor({ isDark = true }: MarkdownEditorProps) {
           className="flex flex-wrap items-center gap-2 border-b px-3 py-1.5 text-[0.7rem]"
           style={{ borderColor: 'var(--rule)', backgroundColor: 'var(--surface)', color: 'var(--slate)' }}
         >
-          <span>{state.labels.editorDesignModeNotice}</span>
-          <Button size="sm" variant="ghost" onClick={() => { setEditMode('content'); viewRef.current?.focus(); }}>
-            {state.labels.editorSwitchToContent}
-          </Button>
+          <span>{review ? state.labels.reviewEditorNotice : state.labels.editorDesignModeNotice}</span>
+          {designReadOnly && !review && (
+            <Button size="sm" variant="ghost" onClick={() => { setEditMode('content'); viewRef.current?.focus(); }}>
+              {state.labels.editorSwitchToContent}
+            </Button>
+          )}
         </div>
       )}
       <p id={hintId} className="sr-only">{state.labels.editorKeyboardHint}</p>

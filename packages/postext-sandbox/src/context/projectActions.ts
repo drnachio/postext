@@ -14,12 +14,13 @@ import { putBlobAt, getBlob } from '../storage/blobStore.js';
 import { putFontFile, getFontFile } from '../storage/fontStorage.js';
 import { saveProjectId, savePresetId, clearPresetApplied, saveBook, saveConfig, readFileBytes, downloadBytes } from '../storage/persistence.js';
 import { singleChapterBook, cloneBook } from '../book/chapterOps.js';
-import type { BookContent } from '../book/types.js';
+import type { BookContent, Chapter } from '../book/types.js';
 import { cloneEditionsForProject, cloneContentForProject, projectFileId, projectFontFileId } from '../storage/projectFiles.js';
 import { projectEditionFields, editionTitlesOf, withNewEdition, recordLocaleOf } from '../storage/projectEditions.js';
 import { localeDisplayName } from '../presets/localeNames.js';
 import { type ProjectRecord, getProject, putProject, toSummary, generateProjectId, type ProjectContent, generateChapterId, updateProject, renameEditionPatch, renamePatch, deleteProject, allEditionChapters, type ProjectThumbnail, withActiveEdition } from '../storage/projects.js';
 import { renameFrameInEdition } from '../templates/slotRename.js';
+import { generateEphemeralId, isEphemeralId } from '../storage/ephemeral.js';
 import { withDefaultResourceTypes, createBlankBookConfig } from './defaultConfig.js';
 import type { SandboxState } from './SandboxContext.js';
 import { deleteChapterLayouts, putChapterLayouts } from '../storage/layouts.js';
@@ -31,6 +32,8 @@ import { bundleCoverImage } from '../covers/renderCover.js';
 import { bookOfState, newRecord, ownEditions, copyThumbnail, adoptPresetThumbnail, withEditionsOf, ownContent, adoptLoadedPreset, storeThumbnail, bookFromLoaded, presetThumbnailBytes, PRESET_THUMBNAIL_ID, storedCurrentLayouts, localizedOf, BUNDLE_COVER_ID } from './projectActions/copies.js';
 import type { ProjectActionDeps, ProjectActions } from './projectActions/types.js';
 import { cancelCompileFor, startCompile } from '../export/compileStore.js';
+import { hashesById, setBaseHashes } from '../chapterUpdate/chapterHash.js';
+import { stampBundle } from '../chapterUpdate/origin.js';
 
 export type { ProjectActionDeps, DuplicateSource, ProjectActions } from './projectActions/types.js';
 
@@ -82,6 +85,7 @@ export function createProjectActions(deps: ProjectActionDeps): ProjectActions {
     const book: BookContent = { chapters: record.chapters, activeChapterId: record.activeChapterId, ...(record.canvasScope ? { canvasScope: record.canvasScope } : {}), ...(record.start ? { start: record.start } : {}), ...(record.coverMarkdown ? { coverMarkdown: record.coverMarkdown } : {}) };
     if (wantsMarkdown) dispatch({ type: 'SET_BOOK', payload: book });
     clearMeasurementCache();
+    if (isEphemeralId(record.id)) return; // Kept out of the working copy (storage/ephemeral.ts).
     saveProjectId(record.id);
     savePresetId(record.sourcePresetId ?? deps.getBuiltin().summary.id);
     clearPresetApplied();
@@ -249,7 +253,8 @@ export function createProjectActions(deps: ProjectActionDeps): ProjectActions {
   const importBundleBytes: ProjectActions['importBundleBytes'] = (bytes, fileName, opts = {}) =>
     run(async () => {
       const s = deps.getState();
-      const id = generateProjectId();
+      // An ephemeral book's ids mark it to be kept in memory (storage/ephemeral.ts).
+      const id = opts.ephemeral ? generateEphemeralId() : generateProjectId();
       const opened = openBundleZip(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
       const manifestId = (opened.manifest as { id?: unknown } | null)?.id;
       const summaryId = typeof manifestId === 'string' ? manifestId : slugify(fileName) || 'project';
@@ -257,7 +262,7 @@ export function createProjectActions(deps: ProjectActionDeps): ProjectActions {
         locale,
         summary: { id: summaryId, name: summaryId, source: 'private', available: true },
         ids: { blob: (f) => projectFileId(id, f), font: (f) => projectFontFileId(id, f) },
-        chapterIds: generateChapterId,
+        chapterIds: opts.ephemeral ? () => generateEphemeralId('chapter') : generateChapterId,
         untitledChapter: (n) => deps.labels().chapterUntitled.replace('__n__', String(n)),
       });
       // The content locale picked on import (a bundle in several
@@ -274,6 +279,9 @@ export function createProjectActions(deps: ProjectActionDeps): ProjectActions {
         asides.push(await readEdition(tag));
       }
       const everyEdition = [loaded, ...asides];
+      // The book agrees with the bundle it is read from (an update tells
+      // what changed since by these).
+      await Promise.all(everyEdition.map((l) => setBaseHashes(l.chapters)));
       const written = new Set<string>();
       await Promise.all([
         ...everyEdition.flatMap((l) => l.blobs).map(async (b) => {
@@ -388,102 +396,118 @@ export function createProjectActions(deps: ProjectActionDeps): ProjectActions {
 
   const exportProject: ProjectActions['exportProject'] = (target) =>
     run(async () => {
-      const s = deps.getState();
-      let meta: { id: string; name: string; description?: string; locale?: string };
-      let content: BundleContent;
-      let readBlob = async (fileId: string) => (await getBlob(fileId))?.bytes ?? null;
-      let readFont = async (fileId: string) => (await getFontFile(fileId))?.buffer ?? null;
-
-      if (target?.kind === 'preset') {
-        const provider = deps.getProviders().find((p) => p.summary.id === target.id);
-        if (!provider) throw new Error('Preset not found');
-        const loaded = await provider.load(target.locale ?? s.locale);
-        const blobs = new Map(loaded.blobs.map((b) => [b.fileId, b.bytes]));
-        const fonts = new Map(loaded.fonts.map((f) => [f.fileId, f.buffer]));
-        // The showcase cover picture: fetched from the source, handed to the
-        // bundle under an id of its own (it is no resource of the book).
-        const cover = await presetThumbnailBytes(loaded.summary, loaded.locale);
-        if (cover) blobs.set(PRESET_THUMBNAIL_ID, cover.bytes);
-        const fromIdb = { readBlob, readFont };
-        readBlob = async (fileId) => blobs.get(fileId) ?? fromIdb.readBlob(fileId);
-        readFont = async (fileId) => fonts.get(fileId) ?? fromIdb.readFont(fileId);
-        meta = { id: loaded.summary.id, name: loaded.summary.name, description: loaded.summary.description, locale: loaded.summary.locale };
-        // Its pagination: the records kept while it was the working book
-        // (still in memory when it is, and unedited).
-        const inMemory = !s.activeProjectId && s.activePresetId === target.id ? deps.currentLayouts() : {};
-        const layouts = await storedCurrentLayouts(loaded.chapters, loaded.config, loaded.resources, inMemory, loaded.start);
-        content = {
-          ...bookFromLoaded(loaded),
-          config: loaded.config,
-          resources: loaded.resources,
-          layouts,
-          ...(cover ? { thumbnail: { fileId: PRESET_THUMBNAIL_ID, mime: cover.mime } } : {}),
-        };
-      } else if (target?.kind === 'project' && target.id !== s.activeProjectId) {
-        const record = await getProject(target.id);
-        if (!record) throw new Error('Project not found');
-        meta = { id: record.bundleId ?? (slugify(record.name) || 'project'), name: record.name, description: record.description, locale: record.locale };
-        // The configuration as the working book had it (`applyRecord`), so
-        // the records written then still fingerprint the same.
-        const config = withDefaultResourceTypes(record.config, s.locale);
-        const layouts = await storedCurrentLayouts(record.chapters, config, record.resources, {}, record.start);
-        const localized = await localizedOf(record);
-        const sharedConfig = localized ? recordSharedConfig(record) : null;
-        content = { ...record, config, layouts, ...(localized ? { localized } : {}), ...(sharedConfig ? { sharedConfig } : {}) };
-      } else {
-        await deps.flushWorkingSave();
-        const cur = deps.getState();
-        const active = cur.activeProjectId ? cur.projects.find((p) => p.id === cur.activeProjectId) : undefined;
-        const preset = cur.presetSummaries.find((p) => p.id === cur.activePresetId);
-        const name = activeName();
-        meta = {
-          id: active?.bundleId ?? (active ? slugify(name) || 'project' : cur.activePresetId),
-          name,
-          description: active?.description ?? preset?.description,
-          locale: active?.locale ?? preset?.locale ?? cur.locale,
-        };
-        // The cover: the project's own, or the preset's (shipped, or taken
-        // from its first page) for an edited preset on screen. One taken
-        // from the first page is sized for the Books rows: the bundle gets
-        // its first page painted now at a file manager's icon size (#1210).
-        let thumbnail = active?.thumbnail;
-        const chosen = active ? !!thumbnail && !thumbnail.generated : !!preset?.thumbnailUrl;
-        const painted = chosen ? null : await bundleCoverImage(cur.chapters[0]);
-        if (painted) {
-          const fromIdb = readBlob;
-          readBlob = async (fileId) => (fileId === BUNDLE_COVER_ID ? painted.bytes : fromIdb(fileId));
-          thumbnail = { fileId: BUNDLE_COVER_ID, mime: painted.mime };
-        } else if (!active && preset) {
-          const cover = await presetThumbnailBytes(preset, cur.presetApplied?.presetId === preset.id ? cur.presetApplied.locale : undefined);
-          if (cover) {
-            const fromIdb = readBlob;
-            readBlob = async (fileId) => (fileId === PRESET_THUMBNAIL_ID ? cover.bytes : fromIdb(fileId));
-            thumbnail = { fileId: PRESET_THUMBNAIL_ID, mime: cover.mime };
-          }
-        }
-        // The other editions of a project in several languages go along.
-        const record = active ? await getProject(active.id).catch(() => null) : null;
-        const localized = record ? await localizedOf(record) : undefined;
-        const sharedConfig = localized && record ? recordSharedConfig(record) : null;
-        if (localized && meta.locale === undefined) meta = { ...meta, locale: record!.locale };
-        content = {
-          ...bookOfState(cur),
-          config: cur.config,
-          resources: cur.resources,
-          layouts: deps.currentLayouts(),
-          ...(thumbnail ? { thumbnail } : {}),
-          ...(localized ? { localized } : {}),
-          ...(sharedConfig ? { sharedConfig } : {}),
-        };
-      }
-
-      const built = await buildBundleFiles(meta, content, { readBlob, readFont });
-      const zip = zipBundle(built.files);
-      downloadBytes(zip, `${slugify(meta.name) || 'project'}${POSTEXT_EXTENSION}`, POSTEXT_MIME);
-      if (built.warnings.length > 0) {
-        dispatch({ type: 'SET_PROJECT_NOTICE', payload: deps.labels().projectExportWarnings.replace('__list__', built.warnings.join('; ')) });
+      const packed = await pack(target);
+      downloadBytes(packed.bytes, packed.fileName, POSTEXT_MIME, target ? (target.kind === 'project' ? target.id : null) : undefined);
+      if (packed.warnings.length > 0) {
+        dispatch({ type: 'SET_PROJECT_NOTICE', payload: deps.labels().projectExportWarnings.replace('__list__', packed.warnings.join('; ')) });
       }
     });
+
+  const packProject: ProjectActions['packProject'] = (target) => run(() => pack(target));
+
+  /** A book as a `.postext` bundle: its bytes, a file name and what was
+   *  left out of it. */
+  const pack = async (target?: Parameters<ProjectActions['exportProject']>[0]): Promise<{ bytes: Uint8Array; fileName: string; warnings: string[] }> => {
+    const s = deps.getState();
+    let meta: { id: string; name: string; description?: string; locale?: string };
+    let content: BundleContent;
+    let readBlob = async (fileId: string) => (await getBlob(fileId))?.bytes ?? null;
+    let readFont = async (fileId: string) => (await getFontFile(fileId))?.buffer ?? null;
+    // The working book's chapters, when the project on screen is packed.
+    let exported: readonly Chapter[] | null = null;
+
+    if (target?.kind === 'preset') {
+      const provider = deps.getProviders().find((p) => p.summary.id === target.id);
+      if (!provider) throw new Error('Preset not found');
+      const loaded = await provider.load(target.locale ?? s.locale);
+      const blobs = new Map(loaded.blobs.map((b) => [b.fileId, b.bytes]));
+      const fonts = new Map(loaded.fonts.map((f) => [f.fileId, f.buffer]));
+      // The showcase cover picture: fetched from the source, handed to the
+      // bundle under an id of its own (it is no resource of the book).
+      const cover = await presetThumbnailBytes(loaded.summary, loaded.locale);
+      if (cover) blobs.set(PRESET_THUMBNAIL_ID, cover.bytes);
+      const fromIdb = { readBlob, readFont };
+      readBlob = async (fileId) => blobs.get(fileId) ?? fromIdb.readBlob(fileId);
+      readFont = async (fileId) => fonts.get(fileId) ?? fromIdb.readFont(fileId);
+      meta = { id: loaded.summary.id, name: loaded.summary.name, description: loaded.summary.description, locale: loaded.summary.locale };
+      // Its pagination: the records kept while it was the working book
+      // (still in memory when it is, and unedited).
+      const inMemory = !s.activeProjectId && s.activePresetId === target.id ? deps.currentLayouts() : {};
+      const layouts = await storedCurrentLayouts(loaded.chapters, loaded.config, loaded.resources, inMemory, loaded.start);
+      content = {
+        ...bookFromLoaded(loaded),
+        config: loaded.config,
+        resources: loaded.resources,
+        layouts,
+        ...(cover ? { thumbnail: { fileId: PRESET_THUMBNAIL_ID, mime: cover.mime } } : {}),
+      };
+    } else if (target?.kind === 'project' && target.id !== s.activeProjectId) {
+      const record = await getProject(target.id);
+      if (!record) throw new Error('Project not found');
+      meta = { id: record.bundleId ?? (slugify(record.name) || 'project'), name: record.name, description: record.description, locale: record.locale };
+      // The configuration as the working book had it (`applyRecord`), so
+      // the records written then still fingerprint the same.
+      const config = withDefaultResourceTypes(record.config, s.locale);
+      const layouts = await storedCurrentLayouts(record.chapters, config, record.resources, {}, record.start);
+      const localized = await localizedOf(record);
+      const sharedConfig = localized ? recordSharedConfig(record) : null;
+      content = { ...record, config, layouts, ...(localized ? { localized } : {}), ...(sharedConfig ? { sharedConfig } : {}) };
+    } else {
+      await deps.flushWorkingSave();
+      const cur = deps.getState();
+      const active = cur.activeProjectId ? cur.projects.find((p) => p.id === cur.activeProjectId) : undefined;
+      const preset = cur.presetSummaries.find((p) => p.id === cur.activePresetId);
+      const name = activeName();
+      meta = {
+        id: active?.bundleId ?? (active ? slugify(name) || 'project' : cur.activePresetId),
+        name,
+        description: active?.description ?? preset?.description,
+        locale: active?.locale ?? preset?.locale ?? cur.locale,
+      };
+      // The cover: the project's own, or the preset's (shipped, or taken
+      // from its first page) for an edited preset on screen. One taken
+      // from the first page is sized for the Books rows: the bundle gets
+      // its first page painted now at a file manager's icon size (#1210).
+      let thumbnail = active?.thumbnail;
+      const chosen = active ? !!thumbnail && !thumbnail.generated : !!preset?.thumbnailUrl;
+      const painted = chosen ? null : await bundleCoverImage(cur.chapters[0]);
+      if (painted) {
+        const fromIdb = readBlob;
+        readBlob = async (fileId) => (fileId === BUNDLE_COVER_ID ? painted.bytes : fromIdb(fileId));
+        thumbnail = { fileId: BUNDLE_COVER_ID, mime: painted.mime };
+      } else if (!active && preset) {
+        const cover = await presetThumbnailBytes(preset, cur.presetApplied?.presetId === preset.id ? cur.presetApplied.locale : undefined);
+        if (cover) {
+          const fromIdb = readBlob;
+          readBlob = async (fileId) => (fileId === PRESET_THUMBNAIL_ID ? cover.bytes : fromIdb(fileId));
+          thumbnail = { fileId: PRESET_THUMBNAIL_ID, mime: cover.mime };
+        }
+      }
+      // The other editions of a project in several languages go along.
+      const record = active ? await getProject(active.id).catch(() => null) : null;
+      const localized = record ? await localizedOf(record) : undefined;
+      const sharedConfig = localized && record ? recordSharedConfig(record) : null;
+      if (localized && meta.locale === undefined) meta = { ...meta, locale: record!.locale };
+      if (cur.activeProjectId) exported = cur.chapters;
+      content = {
+        ...bookOfState(cur),
+        config: cur.config,
+        resources: cur.resources,
+        layouts: deps.currentLayouts(),
+        ...(thumbnail ? { thumbnail } : {}),
+        ...(localized ? { localized } : {}),
+        ...(sharedConfig ? { sharedConfig } : {}),
+      };
+    }
+
+    const built = await buildBundleFiles(meta, content, { readBlob, readFont });
+    await stampBundle(built.files, built.manifest);
+    const bytes = zipBundle(built.files);
+    // The project on screen and the bundle now agree (a download, or a save
+    // to a shared server).
+    if (exported) dispatch({ type: 'SET_CHAPTER_BASE_HASHES', payload: await hashesById(exported) });
+    return { bytes, fileName: `${slugify(meta.name) || 'project'}${POSTEXT_EXTENSION}`, warnings: built.warnings };
+  };
 
   // Not run(): the other books stay at hand while one compiles.
   const compile: ProjectActions['compile'] = async (id, format, opts = {}) => {
@@ -572,5 +596,5 @@ export function createProjectActions(deps: ProjectActionDeps): ProjectActions {
       applyRecord({ ...merged, config }, parts);
     });
 
-  return { activate, create, duplicate, rename, remove, importBundle, importBundleBytes, switchEdition, addEdition, exportProject, compile, setThumbnail, adoptGeneratedThumbnail, renameFrameInEditions, resetToSource };
+  return { activate, create, duplicate, rename, remove, importBundle, importBundleBytes, switchEdition, addEdition, exportProject, packProject, compile, setThumbnail, adoptGeneratedThumbnail, renameFrameInEditions, resetToSource };
 }

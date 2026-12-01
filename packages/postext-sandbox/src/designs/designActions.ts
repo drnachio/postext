@@ -40,6 +40,7 @@ import { deleteSavedDesign, generateDesignId, putSavedDesign } from './designSto
 import { loadDesign, readDesignFile, type DesignEntry, type DesignSourcesContext, type ReadyDesign } from './designSources.js';
 import { bookKey, designTrialOf, setDesignTrial, type DesignTrial } from './designTrial.js';
 import { designFileFromTemplate, legacyTemplateFromFile } from './legacyTemplates.js';
+import { guardTakeOut } from '../storage/takeOut.js';
 
 /** What the design actions work on. */
 export interface DesignHost {
@@ -216,6 +217,8 @@ export async function saveDesign(host: DesignHost, input: { name: string; descri
   const name = input.name.trim();
   if (!name) throw new Error('A design needs a name');
   const s = host.getState();
+  // A book that may not leave the tab gives no design (storage/takeOut.ts).
+  guardTakeOut(input.from ?? s.activeProjectId);
   const source = await sourceConfig(s, input.from);
   const design = extractDesign(source.config, input.parts && input.parts.length > 0 ? input.parts : DESIGN_PARTS);
   const made = await createDesignBundle({ name, ...(input.description ? { description: input.description } : {}), locale: s.locale, design, files: await storedFiles(design) });
@@ -272,6 +275,7 @@ export async function exportDesign(host: DesignHost, input: { entryId?: string; 
     name = input.name?.trim() || ready.entry.name;
     description = ready.entry.description;
   } else {
+    guardTakeOut(s.activeProjectId);
     const source = await sourceConfig(s, undefined);
     design = extractDesign(source.config, input.parts && input.parts.length > 0 ? input.parts : DESIGN_PARTS);
     files = await storedFiles(design);

@@ -9,6 +9,7 @@ import { isAcceptedWarning } from '../warnings/categories.js';
 import { Tooltip, cn } from '../ui/index.js';
 import { bookEditionsOf } from '../editions/bookLocales.js';
 import { localeDisplayName } from '../presets/localeNames.js';
+import { REVIEW_HIDDEN_PANELS, useReviewMode } from '../review/reviewStore.js';
 
 interface ActivityBarProps {
   themeToggle?: ReactNode;
@@ -33,6 +34,13 @@ const PANEL_ICONS: { id: PanelId; Icon: typeof FileCode; labelKey: NavLabelKey; 
   { id: 'cover', Icon: BookMarked, labelKey: 'navCover', hintKey: 'navCoverHint' },
   { id: 'warnings', Icon: AlertTriangle, labelKey: 'navWarnings', hintKey: 'navWarningsHint' },
 ];
+
+/** The panels the bar offers: all, or in review mode (a book opened from a
+ *  server to proofread) those of the text. */
+function usePanelIcons(): typeof PANEL_ICONS {
+  const review = useReviewMode().on;
+  return review ? PANEL_ICONS.filter((p) => !REVIEW_HIDDEN_PANELS.has(p.id)) : PANEL_ICONS;
+}
 
 /** The accessible name of the Checks entry: the count is that of the
  *  edition on screen (#903, #999), which a book in several languages says. */
@@ -60,6 +68,7 @@ function PanelNav() {
 
   const warningCount = useSandboxWarnings().filter((w) => !isAcceptedWarning(w)).length;
   const checksName = useChecksName(labels.navWarnings, warningCount);
+  const panelIcons = usePanelIcons();
 
   const updateIndicator = useCallback(() => {
     if (activePanel === null) {
@@ -87,9 +96,9 @@ function PanelNav() {
   }, [updateIndicator]);
 
   // Roving focus: one tab stop for the whole bar, arrow keys move within.
-  const focusable = activePanel ?? PANEL_ICONS[0]!.id;
+  const focusable = activePanel ?? panelIcons[0]!.id;
   const onKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
-    const ids = PANEL_ICONS.map((p) => p.id);
+    const ids = panelIcons.map((p) => p.id);
     const current = ids.findIndex((id) => buttonRefs.current.get(id) === document.activeElement);
     if (current === -1) return;
     let next: number | null = null;
@@ -120,7 +129,7 @@ function PanelNav() {
           }}
         />
       )}
-      {PANEL_ICONS.map(({ id, Icon, labelKey, hintKey }) => {
+      {panelIcons.map(({ id, Icon, labelKey, hintKey }) => {
         const isActive = activePanel === id;
         const label = labels[labelKey];
         const hint = labels[hintKey];
@@ -257,9 +266,10 @@ export function MobileNavBar() {
   const presetStale = useSandboxPresetStale();
   const warningCount = useSandboxWarnings().filter((w) => !isAcceptedWarning(w)).length;
   const checksName = useChecksName(labels.navWarnings, warningCount);
+  const panelIcons = usePanelIcons();
   const items: { id: PanelId | null; Icon: typeof FileCode; label: string; hint: string }[] = [
     { id: null, Icon: Eye, label: labels.navPreview, hint: labels.navPreviewHint },
-    ...PANEL_ICONS.map(({ id, Icon, labelKey, hintKey }) => ({ id, Icon, label: labels[labelKey], hint: labels[hintKey] })),
+    ...panelIcons.map(({ id, Icon, labelKey, hintKey }) => ({ id, Icon, label: labels[labelKey], hint: labels[hintKey] })),
   ];
 
   return (

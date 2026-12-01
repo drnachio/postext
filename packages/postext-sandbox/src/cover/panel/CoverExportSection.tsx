@@ -1,7 +1,8 @@
 'use client';
 
 import { Download, Image as ImageIcon } from 'lucide-react';
-import { useSandboxLabels } from '../../context/SandboxContext.js';
+import { useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
+import { canTakeOut } from '../../storage/takeOut.js';
 import { titleFor } from '../../sidebar/WarningsPanel/titles.js';
 import { Button } from '../../ui/index.js';
 import { ProgressMeter } from '../../viewport/epub/EpubPreview.js';
@@ -13,6 +14,9 @@ import { useCoverExport } from './useCoverExport.js';
 export function CoverExportSection({ state }: { state: CoverState }) {
   const labels = useSandboxLabels();
   const ex = useCoverExport(state);
+  // A book that may not leave the tab writes no cover file.
+  const takeOut = useSandboxSelector((s) => canTakeOut(s.activeProjectId));
+  if (!takeOut) return null;
   const ready = state.status === 'ready' && !!state.doc;
   const fraction = ex.progress && ex.progress.totalPages > 0 ? ex.progress.pages / ex.progress.totalPages : 0;
   return (

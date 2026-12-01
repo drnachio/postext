@@ -29,6 +29,8 @@ import type { SandboxLabels } from '../../../../types/labels.js';
 import type { ComposedBook } from '../../../../book/types.js';
 import type { StitchedBook } from '../../../../book/stitch.js';
 import type { ChapterDocument } from '../../../../context/SandboxContext/hooks.js';
+import { onReviewMarksChange, reviewMarksNow } from '../../../../review/reviewStore.js';
+import { drawReviewMarks, reviewBoxes, type PageReviewRange } from '../../../../review/reviewMarks.js';
 
 /** What useOverlays takes from the canvas preview. */
 export interface UseOverlaysDeps {
@@ -86,6 +88,8 @@ export function useOverlays(deps: UseOverlaysDeps) {
   useEffect(() => onReflowViewChange(() => setEditModeTick((t) => t + 1)), []);
   // …and the fit marks the reader chose to see (#1160).
   useEffect(() => onFitMarksChange(() => setEditModeTick((t) => t + 1)), []);
+  // …and the places of a review's suggestions.
+  useEffect(() => onReviewMarksChange(() => setEditModeTick((t) => t + 1)), []);
   useEffect(() => {
     const doc = docRef.current;
     if (!doc) return;
@@ -133,6 +137,15 @@ export function useOverlays(deps: UseOverlaysDeps) {
       }, chapterPages, stitched ? carriedPosition(activeChapterId) : undefined);
     }
     const picked = selectionOn(doc, chapterOfPages((i) => (pageSourceRef.current ? pageSourceRef.current(i) : builtSourceRef.current)));
+    // The review's suggestions in the chapter on screen, in the
+    // document's offsets as the selection maps them.
+    const reviewRanges: PageReviewRange[] = [];
+    for (const m of reviewMarksNow()) {
+      if (m.chapterId !== activeChapterId || !source) continue;
+      const b = toBookSelection(source, activeChapterId, { from: m.from, to: m.to, head: m.to }, markdownRef.current);
+      if (b) reviewRanges.push({ from: b.from, to: b.to, selected: m.selected, kind: m.kind, text: m.text });
+    }
+    const reviewMarks = reviewRanges.length > 0 ? reviewBoxes(doc, reviewRanges) : null;
 
     let activeCursorRect: SVGRectElement | null = null;
     const drawn = drawnOverlaysRef.current;
@@ -156,6 +169,7 @@ export function useOverlays(deps: UseOverlaysDeps) {
       if (!page) continue;
       if (chapterPages && (pageIndex < chapterPages.from || pageIndex >= chapterPages.to) && pageIndex !== resourcePage) {
         if (drawn.delete(pageIndex)) clearOverlay(overlay);
+        drawReviewMarks(overlay, undefined);
         if (page.composed) clearFrameMarks(overlay);
         // The selection of the chapter being edited over the words one of
         // its stories carried here (#988): offsets in that chapter's file.
@@ -175,6 +189,7 @@ export function useOverlays(deps: UseOverlaysDeps) {
       }
       const rect = drawOverlay(overlay, doc, pageIndex, selection, debug, focused, caretBlockIdx, resourceSelection);
       drawPickedMark(overlay, doc, pageIndex, picked);
+      drawReviewMarks(overlay, reviewMarks?.get(pageIndex));
       // A composed page's empty frames, the caret's frame, the frames in
       // Design mode (#864): in the overlay, never on the page itself.
       if (page.composed) {

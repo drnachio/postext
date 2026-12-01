@@ -15,6 +15,11 @@ import { DEFAULT_MARKDOWN_EN } from '../defaultMarkdown/index.js';
 import { withDefaultResourceTypes } from './defaultConfig.js';
 import { createPostextGuideConfig } from './guideConfig.js';
 import { type ProjectActions, createProjectActions } from './projectActions.js';
+import { guardedProjectActions } from './projectActions/takeOut.js';
+import { watchTakeOut } from '../storage/takeOut.js';
+import { announce } from '../ui/announcer.js';
+import { guardTextWrites } from '../review/textLock.js';
+import { serverStore, textLocked } from '../server/connection.js';
 import { type SandboxHistory, createSandboxHistory, setActiveHistory } from '../history/sandboxHistory.js';
 import { installHistoryKeys } from '../history/historyKeys.js';
 import { presetCoverKey } from '../covers/autoCover.js';
@@ -232,7 +237,8 @@ export function SandboxProvider({
   const historyRef = useRef<SandboxHistory | null>(null);
   if (historyRef.current === null) {
     historyRef.current = createSandboxHistory({
-      dispatch: reducerDispatch,
+      // A book a proofreader opened from a server keeps its text.
+      dispatch: guardTextWrites(reducerDispatch, () => stateRef.current.activeProjectId, (id) => textLocked(serverStore().link(id))),
       getState: () => stateRef.current,
       editorStates: () => editorStatesRef.current,
     });
@@ -318,7 +324,18 @@ export function SandboxProvider({
   });
   Object.assign(late, { editorStatesRef, stateRef });
 
-  const projectActions = useMemo<ProjectActions>(() => createProjectActions({
+  // A book that may not leave the tab (a proofreader's, a reader's) is
+  // never copied nor downloaded (storage/takeOut.ts).
+  useEffect(() => watchTakeOut({
+    book: () => stateRef.current.activeProjectId,
+    refused: () => stateRef.current.labels.bookTakeOutRefused,
+    notify: (message) => {
+      dispatch({ type: 'SET_PROJECT_NOTICE', payload: message });
+      announce(message);
+    },
+  }), [dispatch, stateRef]);
+
+  const projectActions = useMemo<ProjectActions>(() => guardedProjectActions(createProjectActions({
     dispatch,
     getState: () => stateRef.current,
     getProviders: () => presetProvidersRef.current,
@@ -344,8 +361,9 @@ export function SandboxProvider({
       }
     },
     labels: () => stateRef.current.labels,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [dispatch]);
+  }), () => stateRef.current.activeProjectId),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [dispatch]);
   Object.assign(late, { projectActions });
 
   const store = useMemo<SandboxStore>(() => ({

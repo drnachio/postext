@@ -38,6 +38,12 @@ import { setOutputProfileBaseUrl } from './print/printSetup.js';
 import { setDesignUrls } from './designs/designSources.js';
 import { watchDesignTrial } from './designs/designTrial.js';
 import { SandboxWebMcp } from './webmcp/SandboxWebMcp.js';
+import { useReviewEffects } from './review/useReviewEffects.js';
+import { useSharedLink } from './server/useSharedLink.js';
+import { useEphemeralBook } from './server/useEphemeralBook.js';
+import { useBookChangesWatch } from './server/bookSignature.js';
+import { useReviewMode } from './review/reviewStore.js';
+import { ReaderLayout } from './review/ReaderLayout.js';
 
 // three.js loads with the Folio tab, not with the sandbox.
 const FolioViewport = lazy(() => import('./viewport/folio/FolioViewport.js').then((m) => ({ default: m.FolioViewport })));
@@ -95,7 +101,20 @@ function SandboxLayout({
   const loadingLabel = useSandboxSelector((s) => s.labels.bookLoading);
   const labels = useSandboxSelector((s) => s.labels);
   const panelLabel = activePanel ? labels[PANEL_LABEL_KEYS[activePanel]] : undefined;
+  // A work-table link (`#shared=…&server=…`) opens its book; read before
+  // the fragment is written over.
+  useSharedLink();
+  // A proofreader's or a reader's book is kept in memory only, and goes
+  // with the session.
+  useEphemeralBook();
+  // A book linked to a server: whether it changed since its revision (and
+  // closing the tab with changes not saved there asks first).
+  useBookChangesWatch();
   useChapterHashSync();
+  // Review mode (a book opened from a server to proofread).
+  useReviewEffects();
+  // A proofreader (or a reader) reviews on a screen of their own.
+  const review = useReviewMode();
   // Contour wraps (#883): the alpha traces of the pictures they run round.
   useContourTraces();
   const compact = useCompactLayout();
@@ -279,6 +298,17 @@ function SandboxLayout({
       <span>{loadingLabel}</span>
     </div>
   );
+
+  if (review.reader && review.link) {
+    return (
+      <ReaderLayout
+        link={review.link}
+        heading={<SandboxHeading />}
+        cover={loadingCover}
+        chrome={<><SandboxAnnouncer /><PortalHost /><BundleReplaceDialog /><TextMigrationDialog /></>}
+      />
+    );
+  }
 
   if (compact) {
     // Phone layout: the preview fills the window above the panel bar, and

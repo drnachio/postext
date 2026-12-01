@@ -40,7 +40,7 @@ import { applyTextChanges, changesApply } from '../book/textChanges.js';
 import { applyPatch, carryPatch, diffConfig, patchCovers, patchIsEmpty, patchSettingPaths, patchTopKeys, type ConfigPatch } from './configPatch.js';
 import { depthsOf, editSaved, runSaved, savedState, stateJSON } from './textHistory.js';
 import { coverRecorder, type CoverStep } from './coverHistory.js';
-import { chapterText, configMeta, sameResource } from './historyHelpers.js';
+import { chapterText, configMeta, sameResource, type GroupBases } from './historyHelpers.js';
 export { activeHistory, setActiveHistory } from './activeHistory.js';
 
 /** Writes of the same settings closer than this are one step. */
@@ -62,12 +62,13 @@ type ConfigStep = {
 };
 type ResourceStep = { kind: 'resource'; resourceId: string; before: Resource; after: Resource; at: number; open: boolean };
 /** Steps of several chapters and resources taken back and put back as one
- *  (#1397: an edited Word export's changes; a replace-all over the book). */
-type GroupStep = { kind: 'group'; source: HistoryGroupSource; steps: (TextStep | ResourceStep)[]; at: number };
+ *  (#1397: an edited Word export's changes; a replace-all over the book;
+ *  chapters updated from a file; suggestions accepted in a review). */
+type GroupStep = { kind: 'group'; source: HistoryGroupSource; steps: (TextStep | ResourceStep)[]; at: number; bases?: GroupBases };
 type Step = TextStep | ConfigStep | ResourceStep | GroupStep | CoverStep;
 
 /** What made a group of steps, for the words that name it. */
-export type HistoryGroupSource = 'word' | 'find';
+export type HistoryGroupSource = 'word' | 'find' | 'update' | 'review';
 
 /** A group being gathered: see {@link SandboxHistory.group}. */
 export interface HistoryGroup {
@@ -135,8 +136,9 @@ export interface SandboxHistory {
   /** Gather the text steps of `expect.chapters` and the resource steps of
    *  `expect.resources` recorded from now on into one step, undone and
    *  redone as a whole. The group closes once every one has come, on
-   *  `close()`, or after `timeoutMs`; a group of one step is that step. */
-  group(source: HistoryGroupSource, expect: { chapters?: readonly string[]; resources?: readonly string[] }, timeoutMs?: number): HistoryGroup;
+   *  `close()`, or after `timeoutMs`; a group of one step is that step.
+   *  `bases`: the chapters' base fingerprints it puts back with them. */
+  group(source: HistoryGroupSource, expect: { chapters?: readonly string[]; resources?: readonly string[]; bases?: GroupBases }, timeoutMs?: number): HistoryGroup;
   clear(): void;
 }
 
@@ -194,7 +196,7 @@ export function createSandboxHistory(deps: SandboxHistoryDeps): SandboxHistory {
     gathering = null;
     if (g.timer !== undefined) clearTimeout(g.timer);
     if (g.step.steps.length === 0) return;
-    push(g.step.steps.length === 1 ? g.step.steps[0]! : g.step);
+    push(g.step.steps.length === 1 && !g.step.bases ? g.step.steps[0]! : g.step);
     notify();
   };
   /** Whether `step` went into the group being gathered. */
@@ -431,6 +433,7 @@ export function createSandboxHistory(deps: SandboxHistoryDeps): SandboxHistory {
     for (const s of order) {
       if (s.kind === 'text' ? runText(s, dir, false) : runResource(s, dir)) ran = true;
     }
+    if (ran && step.bases) deps.dispatch({ type: 'SET_CHAPTER_BASE_HASHES', payload: step.bases[dir === 'undo' ? 'before' : 'after'] });
     return ran;
   };
 
@@ -577,7 +580,7 @@ export function createSandboxHistory(deps: SandboxHistoryDeps): SandboxHistory {
     group: (source, expect, timeoutMs = GROUP_WAIT_MS) => {
       finishGroup();
       const g: NonNullable<typeof gathering> = {
-        step: { kind: 'group', source, steps: [], at: now() },
+        step: { kind: 'group', source, steps: [], at: now(), ...(expect.bases ? { bases: expect.bases } : {}) },
         chapters: new Set(expect.chapters ?? []),
         resources: new Set(expect.resources ?? []),
         timer: undefined,

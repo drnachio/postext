@@ -3,6 +3,7 @@
 import { type Resource, stripConfigDefaults } from 'postext';
 import { saveBook, saveConfig, saveWorkingLayers, savePresetGeneral, saveHiddenPresetIds } from '../../storage/persistence.js';
 import { bookOf } from './reducer.js';
+import { isEphemeralId } from '../../storage/ephemeral.js';
 import { updateProject, type ProjectPatch } from '../../storage/projects.js';
 import { recordSharedConfig, rebaseEditions } from '../../editions/configLayers.js';
 import { decideDraftSave, type PresetDraftRecord, putPresetDraft, toDraftSummary, deletePresetDraft, type PresetDraftSummary } from '../../storage/presetDrafts.js';
@@ -41,9 +42,13 @@ export function useWorkingSave(deps: UseWorkingSaveDeps) {
     // the new one. The switch flushed the old one before it started.
     if (switchingRef.current > 0) return;
     const s = late.stateRef.current;
-    saveBook(bookOf(s));
-    saveConfig(s.config);
-    saveWorkingLayers(s.activeProjectId ? null : s.presetApplied?.presetId ?? null, s.activeProjectId ? null : s.configLayers?.shared ?? null, s.configLayers?.base);
+    // An ephemeral book (storage/ephemeral.ts) is kept in memory only: the
+    // working copy stays the last stored book's.
+    if (!isEphemeralId(s.activeProjectId)) {
+      saveBook(bookOf(s));
+      saveConfig(s.config);
+      saveWorkingLayers(s.activeProjectId ? null : s.presetApplied?.presetId ?? null, s.activeProjectId ? null : s.configLayers?.shared ?? null, s.configLayers?.base);
+    }
     const resources = resourcesOverride ?? (s.storeReady ? s.resources : null);
     if (!resources) return;
     if (s.activeProjectId) {

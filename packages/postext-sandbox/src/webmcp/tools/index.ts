@@ -1,5 +1,6 @@
 import type { SandboxToolHost } from '../host.js';
 import type { WebMcpTool } from '../modelContext.js';
+import { guardTakeOutTools } from '../takeOutTools.js';
 import { bookTools } from './book.js';
 import { chapterStyleTools } from './chapterStyles.js';
 import { checkTools } from './checks.js';
@@ -26,10 +27,11 @@ import { wordEditTools } from './exchange/wordEdits.js';
 
 /** Every tool the Sandbox hands an agent, in the order an agent meets
  *  them: what is open, the pages, the text, the design, how it is shown,
- *  resources and fonts, comic pages, the books and their files, the checks. */
+ *  resources and fonts, comic pages, the books and their files, the checks.
+ *  None takes out a book that may not leave the tab (takeOutTools.ts). */
 export function createSandboxTools(host: SandboxToolHost): WebMcpTool[] {
   const [getState, ...text] = bookTools(host);
-  return [
+  return guardTakeOutTools([
     getState!,
     ...pageTools(host),
     ...text,
@@ -55,5 +57,5 @@ export function createSandboxTools(host: SandboxToolHost): WebMcpTool[] {
     ...answerTools(host),
     ...checkTools(host),
     ...editionCheckTools(host),
-  ];
+  ], () => host.store.getSnapshot().activeProjectId);
 }

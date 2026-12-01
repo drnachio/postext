@@ -10,6 +10,7 @@ import {
   useSandboxProjects,
   useSandboxSelector,
 } from '../context/SandboxContext.js';
+import { canTakeOut } from '../storage/takeOut.js';
 import { MenuItem, MenuSeparator, PanelHeader, RowTag } from '../ui/index.js';
 import { AddChapterButton, ChapterList } from './chapters/ChapterList.js';
 import { presetLocales } from '../presets/locale.js';
@@ -29,6 +30,8 @@ export function ChaptersPanel() {
   const name = project?.name ?? preset?.name ?? labels.projectUntitled;
   const locale = project ? project.locale : activeLocale;
   const busy = status === 'busy';
+  // A book that may not leave the tab is neither copied nor downloaded.
+  const takeOut = canTakeOut(activeProjectId);
   const chapterCount = useBookContent().chapters.length;
   // The background pagination of a long book, while it runs.
   const storeReady = useSandboxSelector((s) => s.storeReady);
@@ -119,8 +122,8 @@ export function ChaptersPanel() {
           {(askRestore) => (
             <>
               {project && <MenuItem icon={<Pencil size={13} />} disabled={renaming} onClick={startRename}>{labels.projectRename}</MenuItem>}
-              <MenuItem icon={<Copy size={13} />} onClick={makeCopy}>{project ? labels.projectDuplicate : labels.presetDuplicate}</MenuItem>
-              <MenuItem icon={<Download size={13} />} onClick={download}>{labels.projectExport}</MenuItem>
+              {takeOut && <MenuItem icon={<Copy size={13} />} onClick={makeCopy}>{project ? labels.projectDuplicate : labels.presetDuplicate}</MenuItem>}
+              {takeOut && <MenuItem icon={<Download size={13} />} onClick={download}>{labels.projectExport}</MenuItem>}
               {!project && edited && preset?.available !== false && (
                 <>
                   <MenuSeparator />

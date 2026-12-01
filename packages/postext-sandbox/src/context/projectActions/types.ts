@@ -62,8 +62,10 @@ export interface ProjectActions {
   importBundle: (file: File) => Promise<string>;
   /** Import a bundle's bytes as a new project and open it. `origin` marks
    *  a book opened from a host link (see `ProjectRecord.origin`); `locale`
-   *  picks the language of a bundle in several (the viewer's otherwise). */
-  importBundleBytes: (bytes: ArrayBuffer | Uint8Array, fileName: string, opts?: { origin?: string; locale?: string }) => Promise<string>;
+   *  picks the language of a bundle in several (the viewer's otherwise);
+   *  `ephemeral` keeps the book in this tab's memory only, never among the
+   *  reader's books (storage/ephemeral.ts). */
+  importBundleBytes: (bytes: ArrayBuffer | Uint8Array, fileName: string, opts?: { origin?: string; locale?: string; ephemeral?: boolean }) => Promise<string>;
   /** Open another edition of a project that keeps several (#903), the one
    *  on screen going aside. Opens the project too when it is not the one
    *  on screen. */
@@ -75,6 +77,9 @@ export interface ProjectActions {
    *  already has that language. */
   addEdition: (id: string, locale: string) => Promise<boolean>;
   exportProject: (target?: DuplicateSource) => Promise<void>;
+  /** The book as `exportProject` downloads it, handed back instead: the
+   *  bundle's bytes, its file name and what was left out of it. */
+  packProject: (target?: DuplicateSource) => Promise<{ bytes: Uint8Array; fileName: string; warnings: string[] }>;
   /** Compile a project to one PDF, HTML or EPUB 3 file (#1526), in the
    *  edition `locale` (the one it opens with by default), laid out apart
    *  from the book on screen (`export/compileBook.ts`); an EPUB in

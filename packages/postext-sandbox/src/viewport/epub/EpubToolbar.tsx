@@ -2,7 +2,8 @@
 
 import { memo, useRef, useState, type FocusEventHandler, type Ref } from 'react';
 import { AArrowDown, AArrowUp, ArrowRight, ChevronLeft, ChevronRight, Download, ListTree, RefreshCw, TriangleAlert } from 'lucide-react';
-import { useSandboxLabels } from '../../context/SandboxContext.js';
+import { useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
+import { canTakeOut } from '../../storage/takeOut.js';
 import { useCompactLayout } from '../../hooks/useCompactLayout.js';
 import { useLargeTargets } from '../../ui/largeTargets.js';
 import { Popover } from '../../ui/index.js';
@@ -87,6 +88,7 @@ export const EpubToolbar = memo(function EpubToolbar({
   onBlur,
 }: EpubToolbarProps) {
   const labels = useSandboxLabels();
+  const takeOut = useSandboxSelector((s) => canTakeOut(s.activeProjectId));
   const rootProps = useToolbarRootProps(hidden, true);
   const compact = useCompactLayout();
   const showDirtyArrow = dirty && !generating && !hidden && !compact;
@@ -137,12 +139,14 @@ export const EpubToolbar = memo(function EpubToolbar({
       <ToolbarSeparator />
       <PinToolbarButton pinned={pinned} onToggle={onTogglePin} pinLabel={labels.toolbarPin} unpinLabel={labels.toolbarUnpin} />
       <ToolbarSeparator />
-      <ToolbarButton
-        icon={<Download size={16} aria-hidden="true" />}
-        label={fileSize !== null ? labels.epubDownloadSize.replace('__size__', formatBytes(fileSize)) : labels.epubDownload}
-        onClick={onDownload}
-        disabled={!ready}
-      />
+      {takeOut && (
+        <ToolbarButton
+          icon={<Download size={16} aria-hidden="true" />}
+          label={fileSize !== null ? labels.epubDownloadSize.replace('__size__', formatBytes(fileSize)) : labels.epubDownload}
+          onClick={onDownload}
+          disabled={!ready}
+        />
+      )}
       {notices.length > 0 && !generating && <WarningsButton notices={notices} labels={labels} />}
       <ToolbarSeparator />
       <ContentsButton entries={toc} disabled={!ready || toc.length === 0} label={labels.epubContents} onGoTo={onGoTo} />

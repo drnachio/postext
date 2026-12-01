@@ -17,3 +17,11 @@ export function configMeta(action: SandboxAction): ConfigHistoryMeta | undefined
 export function sameResource(a: Resource, b: Resource): boolean {
   return JSON.stringify({ ...a, updatedAt: 0 }) === JSON.stringify({ ...b, updatedAt: 0 });
 }
+
+/** Chapters' base fingerprints (`Chapter.baseHash`) before and after a
+ *  group of steps (chapters updated from a file), put back with its
+ *  texts; null for a chapter that had none. */
+export interface GroupBases {
+  before: Record<string, string | null>;
+  after: Record<string, string | null>;
+}

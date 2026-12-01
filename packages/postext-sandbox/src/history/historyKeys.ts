@@ -46,9 +46,13 @@ export function describeStep(step: HistoryStepInfo, state: Pick<SandboxState, 'c
   if (step.kind === 'resource') return labels.historyStepResource.replace('__resource__', step.resourceId);
   // The cover's text (#1669).
   if (step.kind === 'cover') return labels.historyStepCover;
-  // The changes of an edited Word export (#1397), or of a replace-all over
-  // the book, all at once.
-  if (step.kind === 'group') return step.source === 'find' ? labels.historyStepReplaceAll : labels.historyStepWordEdits;
+  // The changes of an edited Word export (#1397), of a replace-all over
+  // the book, or of chapters updated from a file, all at once.
+  if (step.kind === 'group') {
+    if (step.source === 'find') return labels.historyStepReplaceAll;
+    if (step.source === 'review') return labels.historyStepReview;
+    return step.source === 'update' ? labels.historyStepChapterUpdate : labels.historyStepWordEdits;
+  }
   // The Design panel sections of the settings it touched, by their names.
   const names: string[] = [];
   for (const key of step.keys) {

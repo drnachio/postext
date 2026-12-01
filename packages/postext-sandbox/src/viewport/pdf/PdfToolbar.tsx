@@ -2,7 +2,8 @@
 
 import { memo, type FocusEventHandler } from 'react';
 import { ArrowRight, Download, Printer, RefreshCw, ShieldCheck } from 'lucide-react';
-import { useSandboxLabels } from '../../context/SandboxContext.js';
+import { useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
+import { canTakeOut } from '../../storage/takeOut.js';
 import { useCompactLayout } from '../../hooks/useCompactLayout.js';
 import {
   FindToolbarButton,
@@ -49,6 +50,7 @@ export const PdfToolbar = memo(function PdfToolbar({
   onBlur,
 }: PdfToolbarProps) {
   const labels = useSandboxLabels();
+  const takeOut = useSandboxSelector((s) => canTakeOut(s.activeProjectId));
   const rootProps = useToolbarRootProps(hidden);
   // The arrow points at the toolbar from its left, which the docked phone
   // toolbar does not have room for.
@@ -110,18 +112,22 @@ export const PdfToolbar = memo(function PdfToolbar({
         onClick={onCheck}
         disabled={!canDownload}
       />
-      <ToolbarButton
-        icon={<Download size={16} aria-hidden="true" />}
-        label={labels.pdfDownload}
-        onClick={onDownload}
-        disabled={!canDownload}
-      />
-      <ToolbarButton
-        icon={<Printer size={16} aria-hidden="true" />}
-        label={labels.pdfPrint}
-        onClick={onPrint}
-        disabled={!canPrint}
-      />
+      {takeOut && (
+        <>
+          <ToolbarButton
+            icon={<Download size={16} aria-hidden="true" />}
+            label={labels.pdfDownload}
+            onClick={onDownload}
+            disabled={!canDownload}
+          />
+          <ToolbarButton
+            icon={<Printer size={16} aria-hidden="true" />}
+            label={labels.pdfPrint}
+            onClick={onPrint}
+            disabled={!canPrint}
+          />
+        </>
+      )}
     </div>
   );
 });

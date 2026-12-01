@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un libro, varias personas</title>
+<style>
+/* Página de lectura: una columna, tres pantallas lado a lado y el contrato con el servidor en tablas. Sin recursos externos: se abre igual desde el repositorio. */
+:root {
+  --papel: #f5f4f0; --hoja: #ffffff; --tinta: #1d2027; --suave: #5d6270; --raya: #dcdad3;
+  --maq: #2f7a4b; --maq-f: #e6f2ea;
+  --corr: #b9322a; --corr-f: #f8e9e7;
+  --jefe: #2346a8; --jefe-f: #e7ecf8;
+  --serv: #8a6212; --serv-f: #f6eedc;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papel: #14161b; --hoja: #1c1f26; --tinta: #e7e8ec; --suave: #9ea3b0; --raya: #30343e;
+    --maq: #7fc99a; --maq-f: #1c3326; --corr: #f08a80; --corr-f: #3a2222;
+    --jefe: #8fa9f0; --jefe-f: #1f2a45; --serv: #e2b45c; --serv-f: #3a2f18; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papel: #14161b; --hoja: #1c1f26; --tinta: #e7e8ec; --suave: #9ea3b0; --raya: #30343e;
+  --maq: #7fc99a; --maq-f: #1c3326; --corr: #f08a80; --corr-f: #3a2222;
+  --jefe: #8fa9f0; --jefe-f: #1f2a45; --serv: #e2b45c; --serv-f: #3a2f18; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font-family: var(--sans); font-size: 15.5px; line-height: 1.58; padding: 0 16px; }
+.marco { max-width: 1040px; margin: 0 auto; padding: 44px 0 72px; display: grid; gap: 52px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0; line-height: 1.18; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 4.6vw, 2.9rem); }
+h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); }
+h3 { font-size: 1.12rem; }
+p { margin: 0; max-width: 70ch; }
+code { font-family: var(--mono); font-size: .88em; background: var(--hoja); border: 1px solid var(--raya); border-radius: 4px; padding: 0 4px; word-break: break-word; }
+section { display: grid; gap: 16px; min-width: 0; }
+.etiqueta { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.entrada { display: grid; gap: 14px; }
+.entrada p { font-size: 1.08rem; color: var(--suave); }
+.aviso { background: var(--serv-f); border-left: 3px solid var(--serv); border-radius: 6px; padding: 12px 16px; font-size: 14.5px; max-width: 78ch; }
+.nota { font-size: 13.5px; color: var(--suave); }
+
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 900px) { .tres { grid-template-columns: 1fr; } }
+.pantalla { background: var(--hoja); border: 1px solid var(--raya); border-top: 4px solid var(--c); border-radius: 10px; padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.pantalla .papel { font-family: var(--mono); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--c); }
+.pantalla ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+.pantalla .estado { font-size: 12.5px; border-radius: 6px; padding: 6px 9px; background: var(--f); }
+.maq { --c: var(--maq); --f: var(--maq-f); }
+.corr { --c: var(--corr); --f: var(--corr-f); }
+.jefe { --c: var(--jefe); --f: var(--jefe-f); }
+
+/* Esquema de pantallas */
+.boceto { border: 1px solid var(--raya); border-radius: 7px; background: var(--papel); padding: 6px; display: grid; gap: 4px; font-size: 10.5px; color: var(--suave); font-family: var(--mono); }
+.boceto .fila { display: flex; gap: 4px; min-height: 92px; }
+.boceto .z { border: 1px dashed var(--raya); border-radius: 4px; padding: 4px; background: var(--hoja); display: flex; align-items: flex-start; }
+.boceto .z.c { border: 1px solid var(--c); background: var(--f); color: var(--tinta); }
+
+.tabla-c { overflow-x: auto; border: 1px solid var(--raya); border-radius: 10px; background: var(--hoja); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.ancha table { min-width: 720px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--raya); }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--suave); font-weight: 500; background: var(--papel); }
+tr:last-child td { border-bottom: 0; }
+td.si { color: var(--maq); font-weight: 600; }
+td.no { color: var(--suave); }
+td.m { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+
+.recorrido { list-style: none; margin: 0; padding: 0; counter-reset: paso; }
+.recorrido li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid var(--raya); counter-increment: paso; }
+.recorrido li:last-child { border-bottom: 1px solid var(--raya); }
+.recorrido li::before { content: counter(paso); font-family: var(--serif); font-size: 1.55rem; color: var(--suave); line-height: 1; padding-top: 2px; }
+.quien { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.recorrido p { font-size: 14.5px; }
+.recorrido .api { font-family: var(--mono); font-size: 12px; color: var(--suave); margin-top: 3px; }
+.serv { --c: var(--serv); }
+
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .dos { grid-template-columns: 1fr; } }
+.bloque { background: var(--hoja); border: 1px solid var(--raya); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.bloque ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; }
+svg text { font-family: var(--sans); }
+.diagrama { background: var(--hoja); border: 1px solid var(--raya); border-radius: 10px; padding: 12px; }
+footer { font-size: 13px; color: var(--suave); border-top: 1px solid var(--raya); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="marco">
+
+  <header class="entrada">
+    <span class="etiqueta">Postext · Sandbox · prototipo, no para integrar</span>
+    <h1>Un libro, varias personas</h1>
+    <p>Cómo un maquetador y un corrector de estilo externos entran en el proyecto de un libro, qué pantalla ve cada uno, cómo se pasan el trabajo a través del servidor y por qué todos pueden hacerlo sobre la misma versión de Postext.</p>
+    <p class="aviso">Esta rama no es para fusionarla. La mandamos para enseñar cómo lo hemos resuelto y cómo se ve, por si algo te sirve. El servidor con el que habla es nuestro y no va aquí. Aquí está lo que se le ha añadido al Sandbox para hablar con él, el contrato que espera y un servidor de demostración, pequeño y simulado, para probarlo en tu máquina (<a href="#demo">cómo verla</a>).</p>
+  </header>
+
+  <section id="demo">
+    <span class="etiqueta">0 · La demo</span>
+    <h2>Cómo verla y probarla</h2>
+    <p><code>proposals/demo/demo-server.mjs</code> hace de servidor: unas 350 líneas de Node, sin dependencias, que guardan todo en memoria y lo olvidan al pararlo. No es el nuestro, solo la parte del contrato que usa el Sandbox, con el libro de ejemplo «Un año de colmenar» del Cookbook, cuatro cuentas y una entrega esperando en la bandeja.</p>
+    <ol class="recorrido">
+      <li><div><p>En esta rama, arranca Postext como siempre: <code>pnpm install</code> y <code>pnpm dev</code>. El Sandbox queda en <code>http://localhost:3000/es/sandbox</code>.</p></div></li>
+      <li><div><p>En otra terminal: <code>node proposals/demo/demo-server.mjs</code>. Escucha en <code>http://127.0.0.1:8795</code> y deja entrar a cualquier origen. Si tu Sandbox está en otra dirección, añade <code>--sandbox http://localhost:XXXX/es/sandbox</code>; para otro puerto, <code>--port</code>.</p></div></li>
+      <li><div><p>Abre <code>http://127.0.0.1:8795</code>: es la mesa de trabajo, reducida a una tabla con las cuentas (maquetacion@demo, correccion@demo, jefa@demo y lectura@demo, todas con la contraseña <code>demo</code>) y un enlace por persona que abre el libro en el Sandbox.</p></div></li>
+      <li><div><p>La sesión se guarda en el navegador. Para ver las pantallas a la vez, abre cada persona en una ventana con su propio almacenamiento: una normal, una privada, otro perfil u otro navegador. En una sola ventana también se puede: al abrir el enlace de otra persona, el Sandbox ofrece «Cambiar de cuenta».</p></div></li>
+    </ol>
+    <h3>Un recorrido de cinco minutos</h3>
+    <ol class="recorrido">
+      <li><div><span class="quien maq">Marta · maquetación</span><p>Entra con su enlace. En «Libros» ve el libro enlazado y «Entregas pendientes (1)». «Revisar y aplicar» abre el diálogo de actualizar capítulos, con «Invierno» cambiado fuera. Aplica y pulsa «Guardar en el servidor»: revisión 2, con la nota «Entrega … aplicada».</p></div></li>
+      <li><div><span class="quien corr">Carlos · corrección</span><p>Su enlace le abre la pantalla de corrección, con el libro en memoria. En «Invierno» selecciona una palabra en la página, «Sustituir por…», escribe y pulsa Intro: la sugerencia se dibuja sobre el texto. Después, «Terminar la revisión», con una nota.</p></div></li>
+      <li><div><span class="quien jefe">Elena · jefa de proyecto</span><p>En «Libros» ve que Carlos terminó la revisión 2 y cuántas sugerencias dejó abiertas. En el panel del texto activa «Modo corrección», acepta la sugerencia (un solo paso de deshacer) y guarda: revisión 3, con la nota de lo aplicado. Aquí se nota que el panel se queda corto.</p></div></li>
+      <li><div><span class="quien corr">Carlos otra vez</span><p>Si seguía con el libro abierto, en menos de un minuto le sale la banda «Hay una versión nueva del libro (3)».</p></div></li>
+    </ol>
+    <p class="nota">Si cambias de cuenta en la misma ventana, la maquetadora y la jefa comparten la copia local del libro, y al volver a cargar puede salir «Cambios sin guardar» sin haber tocado nada. Es por compartir esa copia: con una ventana por persona, cada una tiene la suya.</p>
+  </section>
+
+  <section>
+    <span class="etiqueta">1 · La idea</span>
+    <h2>El libro vive en el servidor; cada uno abre el mismo</h2>
+    <p>Hoy, si un libro lo tocan varias personas, el <code>.postext</code> viaja por correo, se pisan versiones y el corrector trabaja sobre un PDF que no es la página real. La idea es la contraria: el libro se guarda en un servidor como una serie de revisiones numeradas, cada persona tiene un <b>papel</b> en ese proyecto, y el Sandbox, al abrirlo, se recorta según ese papel. Nadie se manda archivos: se abre, se trabaja y se guarda o se sugiere.</p>
+    <div class="tabla-c ancha">
+      <table>
+        <thead><tr><th>Papel (en la API)</th><th>Quién es</th><th>Edita el texto y el diseño</th><th>Guarda revisiones</th><th>Sugiere</th><th>Decide sugerencias</th><th>Copia en su navegador</th></tr></thead>
+        <tbody>
+          <tr><td><b>diseno</b></td><td>Maquetador (interno o externo)</td><td class="si">sí</td><td class="si">sí</td><td class="no">no</td><td class="no">no</td><td class="si">sí, como cualquier libro</td></tr>
+          <tr><td><b>jefe</b></td><td>Jefa de proyecto</td><td class="si">sí</td><td class="si">sí</td><td class="si">sí</td><td class="si">sí</td><td class="si">sí</td></tr>
+          <tr><td><b>correccion</b></td><td>Corrector de estilo externo</td><td class="no">no: texto bloqueado</td><td class="no">no</td><td class="si">sí</td><td class="no">no</td><td class="no">no: libro efímero, sin descargas</td></tr>
+          <tr><td><b>lectura</b></td><td>Quien solo tiene que verlo</td><td class="no">no</td><td class="no">no</td><td class="no">no</td><td class="no">no</td><td class="no">no</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">Las reglas son cuatro funciones en <code>server/connection.ts</code>: <code>canSave</code>, <code>canSuggest</code>, <code>canDecide</code> y <code>textLocked</code>. La interfaz pregunta siempre a ellas, y el servidor vuelve a comprobarlo por su cuenta.</p>
+  </section>
+
+  <section>
+    <span class="etiqueta">2 · Las tres pantallas</span>
+    <h2>Lo que ve cada uno</h2>
+    <div class="tres">
+
+      <article class="pantalla maq">
+        <span class="papel">Maquetador · diseno</span>
+        <h3>El Sandbox de siempre, con el libro enlazado</h3>
+        <div class="boceto" aria-hidden="true">
+          <div class="fila">
+            <div class="z" style="flex:0 0 18px">▮</div>
+            <div class="z c" style="flex:1">Libros › Proyectos compartidos · caja del libro enlazado</div>
+            <div class="z" style="flex:1.6">Página</div>
+          </div>
+        </div>
+        <ul>
+          <li>Todo el Sandbox: editor, diseño, vistas, exportar.</li>
+          <li>En «Libros», un grupo <b>Proyectos compartidos</b>: conectar con el servidor, abrir el libro de un proyecto y sus revisiones anteriores (en solo lectura).</li>
+          <li>La <b>caja del libro enlazado</b>: proyecto, revisión, papel, «Cambios sin guardar» y <b>Guardar en el servidor</b> con una nota.</li>
+          <li><b>Entregas pendientes (N)</b>: capítulos nuevos que esperan. «Revisar y aplicar» abre «Actualizar capítulos desde un archivo».</li>
+          <li>Si otro guardó mientras tanto: «El servidor va por la revisión N». Nunca se fusiona: se ofrece abrir la del servidor como otro libro.</li>
+        </ul>
+        <p class="estado">Hecho y probado de punta a punta.</p>
+      </article>
+
+      <article class="pantalla corr">
+        <span class="papel">Corrector · correccion</span>
+        <h3>Una pantalla propia: la página y nada más</h3>
+        <div class="boceto" aria-hidden="true">
+          <div class="fila">
+            <div class="z c" style="flex:0 0 34%">Capítulos · sugerencias · Terminar la revisión</div>
+            <div style="flex:1;display:grid;gap:4px;grid-template-rows:auto 1fr">
+              <div class="z c">Banda: Sustituir por… · Suprimir · Insertar · Comentar</div>
+              <div class="z">Página (Canvas)</div>
+            </div>
+          </div>
+        </div>
+        <ul>
+          <li>Sin editor, sin barra de actividad, sin pestañas de vista, sin Contenido/Diseño. Lee las páginas tal como saldrán, un capítulo cada vez.</li>
+          <li>Selecciona en la página y, en la banda de arriba, propone <b>sustituir</b>, <b>suprimir</b>, <b>insertar</b> o <b>comentar</b>.</li>
+          <li>Las sugerencias se <b>dibujan sobre el texto</b>: tachado, sustitución con su texto entre líneas, signo de inserción, comentario con banderita.</li>
+          <li>Puede editar o retirar las suyas mientras estén abiertas.</li>
+          <li><b>Terminar la revisión</b>: avisa a la jefa con una nota; puede seguir sugiriendo y volver a avisar.</li>
+          <li>Si hay revisión nueva, una banda lo dice cada minuto que mire, y al abrirla sus sugerencias abiertas se vuelven a encontrar.</li>
+          <li>El libro no se queda en su navegador ni se puede copiar ni descargar.</li>
+        </ul>
+        <p class="estado">Hecho y probado de punta a punta.</p>
+      </article>
+
+      <article class="pantalla jefe">
+        <span class="papel">Jefa de proyecto · jefe</span>
+        <h3>El Sandbox entero, más el modo corrección</h3>
+        <div class="boceto" aria-hidden="true">
+          <div class="fila">
+            <div class="z" style="flex:0 0 18px">▮</div>
+            <div style="flex:1;display:grid;gap:4px;grid-template-rows:1fr auto">
+              <div class="z">Editor (bloqueado en modo corrección)</div>
+              <div class="z c">Panel de revisión: sugerir · guardar · lista</div>
+            </div>
+            <div class="z" style="flex:1.3">Página con marcas</div>
+          </div>
+        </div>
+        <ul>
+          <li>Ve lo mismo que el maquetador y, además, el interruptor <b>Modo corrección</b> en el panel Manuscrito.</li>
+          <li>Con él, bajo el editor aparece el <b>panel de revisión</b>: las sugerencias de todos, con <b>Aceptar</b> y <b>Rechazar</b>.</li>
+          <li>Aceptar cambia el texto en un solo paso de deshacer y arrastra las demás sugerencias abiertas del capítulo para que sigan en su sitio.</li>
+          <li>Guardar propone como nota «Sugerencias … aplicadas».</li>
+          <li>Ve quién ha terminado su revisión, cuándo, cuántas dejó abiertas y su nota. Desde la mesa del servidor, un enlace le abre directamente las sugerencias de una persona.</li>
+        </ul>
+        <p class="estado"><b>A medias.</b> Funciona, pero el panel vive debajo del editor y ocupa como mucho la mitad del alto: con muchas sugerencias no se puede trabajar cómodo. Le haría falta una vista propia para decidir, como la del corrector.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">3 · Cómo se comunican</span>
+    <h2>Nunca entre pantallas: siempre a través del servidor</h2>
+    <p>Las tres pantallas no se hablan entre sí. Cada una habla con el servidor por HTTP, con la sesión de su cuenta, y se entera de lo que han hecho las demás porque el servidor se lo cuenta: una revisión nueva, una sugerencia, una decisión, un aviso de terminado o una entrega en la bandeja.</p>
+    <div class="diagrama">
+      <svg viewBox="0 0 980 300" width="100%" role="img" aria-labelledby="dgt">
+        <title id="dgt">Las tres pantallas hablan con el servidor, que guarda revisiones, sugerencias, avisos y entregas</title>
+        <defs><marker id="pt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--suave)"/></marker></defs>
+        <g font-size="14">
+          <rect x="20" y="20" width="230" height="64" rx="8" fill="var(--maq-f)" stroke="var(--maq)"/>
+          <text x="135" y="47" text-anchor="middle" fill="var(--tinta)" font-weight="600">Maquetador</text>
+          <text x="135" y="68" text-anchor="middle" fill="var(--suave)" font-size="12.5">Sandbox completo</text>
+          <rect x="20" y="118" width="230" height="64" rx="8" fill="var(--corr-f)" stroke="var(--corr)"/>
+          <text x="135" y="145" text-anchor="middle" fill="var(--tinta)" font-weight="600">Corrector</text>
+          <text x="135" y="166" text-anchor="middle" fill="var(--suave)" font-size="12.5">pantalla de corrección</text>
+          <rect x="20" y="216" width="230" height="64" rx="8" fill="var(--jefe-f)" stroke="var(--jefe)"/>
+          <text x="135" y="243" text-anchor="middle" fill="var(--tinta)" font-weight="600">Jefa de proyecto</text>
+          <text x="135" y="264" text-anchor="middle" fill="var(--suave)" font-size="12.5">Sandbox + modo corrección</text>
+
+          <line x1="250" y1="52" x2="560" y2="110" stroke="var(--suave)" marker-end="url(#pt)" marker-start="url(#pt)"/>
+          <text x="400" y="62" text-anchor="middle" fill="var(--suave)" font-size="12">libro, guardar, entregas</text>
+          <line x1="250" y1="150" x2="560" y2="150" stroke="var(--suave)" marker-end="url(#pt)" marker-start="url(#pt)"/>
+          <text x="400" y="140" text-anchor="middle" fill="var(--suave)" font-size="12">libro, sugerencias, terminadas</text>
+          <line x1="250" y1="248" x2="560" y2="190" stroke="var(--suave)" marker-end="url(#pt)" marker-start="url(#pt)"/>
+          <text x="400" y="246" text-anchor="middle" fill="var(--suave)" font-size="12">libro, decisiones, guardar</text>
+
+          <rect x="560" y="60" width="400" height="180" rx="10" fill="var(--serv-f)" stroke="var(--serv)"/>
+          <text x="760" y="90" text-anchor="middle" fill="var(--tinta)" font-weight="600">Nuestro servidor (fuera de esta rama)</text>
+          <text x="590" y="122" fill="var(--tinta)" font-size="13">· revisiones del libro (1, 2, 3…), con nota y autor</text>
+          <text x="590" y="147" fill="var(--tinta)" font-size="13">· sugerencias ancladas a una revisión</text>
+          <text x="590" y="172" fill="var(--tinta)" font-size="13">· avisos de «revisión terminada»</text>
+          <text x="590" y="197" fill="var(--tinta)" font-size="13">· bandeja de entregas de capítulos</text>
+          <text x="590" y="222" fill="var(--tinta)" font-size="13">· cuentas y un papel por proyecto</text>
+        </g>
+      </svg>
+    </div>
+
+    <h3>Un capítulo, de principio a fin</h3>
+    <ol class="recorrido">
+      <li><div><span class="quien serv">Quien prepara el texto</span>
+        <p>Deja en la bandeja del proyecto un <code>.postext</code> con solo los capítulos 3 y 5, con su <code>origin.json</code>. El libro no cambia todavía.</p>
+        <p class="api">POST …/entregas (lo hace la otra herramienta, no el Sandbox)</p></div></li>
+      <li><div><span class="quien maq">Maquetador</span>
+        <p>Ve «Entregas pendientes (1)», pulsa «Revisar y aplicar»: el diálogo empareja por título, dice qué ha cambiado fuera, qué ha cambiado aquí y qué choca. Aplica y guarda la revisión 8 con la nota «Entrega e_… aplicada».</p>
+        <p class="api">GET …/entregas · GET …/entregas/{id} · PUT …/libro (If-Match: "7") · POST …/entregas/{id}/estado</p></div></li>
+      <li><div><span class="quien corr">Corrector</span>
+        <p>Entra desde el enlace de su mesa. Se le abre la revisión 8 en su pantalla, como libro efímero. Selecciona «severo» en la página y propone «grave» con un comentario.</p>
+        <p class="api">GET …/libro → ETag "8" · POST …/sugerencias {capitulo, revision: 8, ancla, tipo, nuevo, comentario}</p></div></li>
+      <li><div><span class="quien corr">Corrector</span>
+        <p>Pulsa «Terminar la revisión»: «Vas a avisar de que has terminado la revisión 8. Dejas 12 sugerencias abiertas».</p>
+        <p class="api">POST …/terminadas {nota}</p></div></li>
+      <li><div><span class="quien jefe">Jefa de proyecto</span>
+        <p>En su caja ve quién ha terminado. Activa el modo corrección, acepta unas y rechaza otras. Las aceptadas entran en el texto; guarda la revisión 9 con la nota de lo aplicado.</p>
+        <p class="api">GET …/sugerencias?revision=8 · POST …/sugerencias/{id}/decision · PUT …/libro (If-Match: "8")</p></div></li>
+      <li><div><span class="quien corr">Corrector</span>
+        <p>Si sigue con el libro abierto, en menos de un minuto le sale «Hay una versión nueva del libro (9). Ábrela». Al abrirla, las sugerencias que siguen abiertas aparecen en su sitio de la revisión 9.</p>
+        <p class="api">GET …/revisiones (cada minuto mientras la página está a la vista) · GET …/sugerencias?revision=9</p></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <span class="etiqueta">4 · La misma versión de Postext para todos</span>
+    <h2>Una sola compilación; el papel decide qué se enseña</h2>
+    <p>No hay un Postext para correctores y otro para maquetadores. Es el mismo Sandbox, servido desde la misma dirección y con la misma versión del motor. El papel llega del servidor al abrir el proyecto (<code>papel</code> en <code>GET /api/proyectos</code>) y se guarda en el enlace del libro. A partir de ahí:</p>
+    <div class="dos">
+      <div class="bloque">
+        <h3>Qué cambia según el papel</h3>
+        <ul>
+          <li><code>PostextSandbox.tsx</code> monta <code>ReaderLayout</code> en lugar del Sandbox cuando el papel es de corrección o lectura.</li>
+          <li><code>ActivityBar</code> solo ofrece, en modo corrección, los paneles que tienen sentido.</li>
+          <li><code>textLock</code> deja el editor en solo lectura a quien no guarda.</li>
+          <li><code>canTakeOut</code> cierra copiar y descargar a un libro efímero, en la interfaz y en las acciones (también las herramientas WebMCP).</li>
+          <li>El almacenamiento guarda en memoria, y no en IndexedDB, lo que lleva ids efímeros (<code>storage/ephemeral.ts</code>).</li>
+        </ul>
+      </div>
+      <div class="bloque">
+        <h3>Por qué importa que sea la misma</h3>
+        <ul>
+          <li>El corrector ve <b>la misma paginación</b> que el maquetador: si una sugerencia dice «página 214», es la 214 de los dos.</li>
+          <li>Las anclas se calculan sobre el Markdown, y la posición en la página sale del mismo motor (<code>sourceAt</code>), así que una marca cae donde el corrector la puso.</li>
+          <li>Si el motor cambiase a mitad de un libro, la página podría moverse sola. Por eso fijamos una versión de Postext por libro y solo actualiza entre libros.</li>
+          <li>Sin servidor, o con un libro que no está enlazado, todo esto no se ve: el Sandbox es exactamente el de siempre.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">5 · Detalles que costaron</span>
+    <h2>Anclas, revisiones y lo que sale del navegador</h2>
+    <div class="dos">
+      <div class="bloque">
+        <h3>Anclas de las sugerencias</h3>
+        <p>Cada sugerencia guarda el capítulo, la revisión en que se hizo y un ancla: desplazamientos UTF-16 en el Markdown, el texto y hasta 32 caracteres a cada lado. Para encontrarla en otra revisión se busca primero donde dice, con el mismo contexto; si no, el único sitio del capítulo donde aparecen juntos antes, texto y después. Nunca se adivina entre dos. El servidor hace la misma búsqueda (<code>review/anchors.ts</code>), así que los dos encuentran el mismo sitio.</p>
+      </div>
+      <div class="bloque">
+        <h3>Revisiones sin fusiones</h3>
+        <p>Guardar manda el libro entero con <code>If-Match</code> de la revisión de partida. Si alguien guardó antes, el servidor contesta 409 con su revisión, y el Sandbox lo dice y ofrece abrir esa versión como otro libro. Una huella del libro (<code>bookSignature</code>) dice si hay cambios sin guardar y desactiva «Guardar» cuando no los hay.</p>
+      </div>
+      <div class="bloque">
+        <h3>Entregas de capítulos</h3>
+        <p>«Actualizar capítulos desde un archivo» cambia el texto y los recursos de los capítulos emparejados sin tocar el diseño. La marca de origen (<code>origin.json</code> y la huella base de cada capítulo) separa lo cambiado fuera de lo cambiado aquí, avisa de los choques y no deshace una corrección hecha en Postext si la otra herramienta manda el capítulo igual que la vez anterior.</p>
+      </div>
+      <div class="bloque">
+        <h3>Lo que sale y lo que no</h3>
+        <p>Al corrector y al lector el libro se les abre efímero: vive en la memoria de la pestaña, el enlace en <code>sessionStorage</code>, y al cerrar la sesión se borra todo. No ven copiar, duplicar, descargar, exportar, imprimir ni guardar el diseño, y las acciones lo rechazan aunque se llamen por otro camino. Lo que no se puede evitar es una captura de pantalla.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">6 · El contrato que espera el Sandbox</span>
+    <h2>La API, tal como la habla <code>server/client.ts</code></h2>
+    <p class="nota">Los nombres de los campos están en español porque el servidor es nuestro. Sesión con <code>Authorization: Bearer</code>; un 401 cierra la sesión en ese navegador.</p>
+    <div class="tabla-c ancha">
+      <table>
+        <thead><tr><th>Llamada</th><th>Para qué</th><th>Quién la usa</th></tr></thead>
+        <tbody>
+          <tr><td class="m">POST/DELETE /api/sesion</td><td>Entrar con correo y contraseña (se guarda el token, nunca la contraseña) y salir</td><td>todos</td></tr>
+          <tr><td class="m">GET /api/yo</td><td>La cuenta con la que se ha entrado</td><td>todos</td></tr>
+          <tr><td class="m">GET /api/proyectos</td><td>Los proyectos de la cuenta, con su papel y su revisión actual</td><td>todos</td></tr>
+          <tr><td class="m">GET …/revisiones</td><td>Las revisiones del libro (y saber si hay una nueva)</td><td>todos</td></tr>
+          <tr><td class="m">GET …/libro[?revision=N]</td><td>El <code>.postext</code> de una revisión; la revisión viene en el <code>ETag</code></td><td>todos</td></tr>
+          <tr><td class="m">PUT …/libro</td><td>Guardar una revisión nueva, con <code>If-Match</code> y nota en <code>X-Nota</code>; 409 si otro guardó antes</td><td>diseno, jefe</td></tr>
+          <tr><td class="m">GET/POST …/sugerencias</td><td>Leer (por estado o resueltas en una revisión) y crear sugerencias</td><td>todos / correccion, jefe</td></tr>
+          <tr><td class="m">PATCH …/sugerencias/{id}</td><td>Cambiar o retirar una sugerencia propia abierta</td><td>su autor</td></tr>
+          <tr><td class="m">POST …/sugerencias/{id}/decision</td><td>Aceptar o rechazar</td><td>jefe</td></tr>
+          <tr><td class="m">GET/POST/DELETE …/terminadas</td><td>Avisos de «revisión terminada»</td><td>correccion / jefe</td></tr>
+          <tr><td class="m">GET …/entregas, …/entregas/{id}, POST …/estado</td><td>La bandeja de entregas: listar, bajar una y marcarla aplicada o descartada</td><td>diseno, jefe</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">Enlaces desde la mesa del servidor: <code>&lt;Sandbox&gt;#shared=&lt;proyecto&gt;&amp;server=&lt;dirección&gt;&amp;cuenta=&lt;cuenta&gt;&amp;revisar=&lt;cuenta&gt;</code>. Se leen al cargar (<code>server/sharedLink.ts</code>), se quitan de la dirección y nunca llevan el token.</p>
+  </section>
+
+  <section>
+    <span class="etiqueta">7 · Si algo de esto te sirve</span>
+    <h2>Lo que nos habría hecho falta en Postext</h2>
+    <p>Hemos tenido que tocar el Sandbox por dentro. Con unos pocos puntos de enganche, esta capa podría vivir fuera, sin tocar Postext:</p>
+    <div class="dos">
+      <div class="bloque">
+        <h3>En el Sandbox</h3>
+        <ul>
+          <li>De dónde se lee y dónde se guarda un libro (un adaptador de almacenamiento, en memoria o remoto).</li>
+          <li>Un modo de solo lectura del texto.</li>
+          <li>Qué paneles y vistas se ofrecen.</li>
+          <li>Dibujar marcas propias sobre la página.</li>
+          <li>Un aviso cuando cambia la selección en la página.</li>
+          <li>Vetar copias, descargas y exportaciones de un libro.</li>
+        </ul>
+      </div>
+      <div class="bloque">
+        <h3>En el motor</h3>
+        <ul>
+          <li>Junto a <code>sourceAt</code>, los rectángulos de un trozo de texto dentro de la línea.</li>
+          <li>La posición exacta del cursor bajo un punto de la página.</li>
+        </ul>
+        <p class="nota">Hoy los calcula el Sandbox, y para tachar una palabra fuera de él hay que copiar unas 1.700 líneas de geometría.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="etiqueta">8 · Dónde está cada cosa</span>
+    <h2>Mapa de la rama</h2>
+    <div class="tabla-c ancha">
+      <table>
+        <thead><tr><th>Carpeta</th><th>Qué hay</th></tr></thead>
+        <tbody>
+          <tr><td class="m">packages/postext-sandbox/src/server/</td><td>Cliente de la API, enlace del libro con el servidor (papel, revisión), Proyectos compartidos, caja del libro enlazado, bandeja de entregas, avisos de revisión nueva y de sesión, enlaces de la mesa, libro efímero</td></tr>
+          <tr><td class="m">packages/postext-sandbox/src/review/</td><td>Modo corrección: pantalla del corrector (<code>ReaderLayout</code>, <code>ReaderColumn</code>), banda de sugerir, lista de sugerencias, anclas, marcas sobre la página, terminar la revisión, panel de la jefa (<code>ReviewPane</code>)</td></tr>
+          <tr><td class="m">packages/postext-sandbox/src/chapterUpdate/</td><td>Actualizar capítulos desde un archivo y la marca de origen</td></tr>
+          <tr><td class="m">packages/postext-sandbox/src/storage/</td><td><code>ephemeral.ts</code> (en memoria) y <code>takeOut.ts</code> (qué puede salir)</td></tr>
+          <tr><td class="m">proposals/demo/demo-server.mjs</td><td>El servidor de demostración (simulado, en memoria)</td></tr>
+          <tr><td class="m">apps/web/messages/*.json</td><td>Los textos de la interfaz, en los diez idiomas</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">Cada carpeta tiene sus pruebas al lado (<code>*.test.ts</code>). No hay cambios en el motor.</p>
+  </section>
+
+  <footer>Prototipo sobre Postext 1.99.5 (develop, fb77d9bb8). Lo hemos probado de punta a punta con nuestro servidor: entrega, maquetación, corrección, decisión y choques. El servidor y el resto de nuestras herramientas no van en esta rama.</footer>
+</div>
+</body>
+</html>

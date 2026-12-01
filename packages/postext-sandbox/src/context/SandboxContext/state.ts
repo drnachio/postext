@@ -251,6 +251,9 @@ export type SandboxAction =
   | { type: 'REMOVE_CHAPTER'; payload: string }
   | { type: 'RENAME_CHAPTER'; payload: { id: string; title: string } }
   | { type: 'MOVE_CHAPTER'; payload: { id: string; to: number } }
+  /** Chapters' base fingerprints (`Chapter.baseHash`), by chapter id;
+   *  null takes a chapter's away. */
+  | { type: 'SET_CHAPTER_BASE_HASHES'; payload: Record<string, string | null> }
   | { type: 'SET_ACTIVE_CHAPTER'; payload: string }
   | { type: 'SET_PDF_SCOPE'; payload: LayoutScope }
   | { type: 'SET_CANVAS_SCOPE'; payload: LayoutScope }

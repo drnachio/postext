@@ -10,6 +10,7 @@ import { setCustomFonts } from '../../controls/fonts/fontLoader.js';
 import { withDefaultResourceTypes } from '../defaultConfig.js';
 import { PRESET_WATCH_INTERVAL_MS, PRESET_NOTICE_MS } from './timings.js';
 import { saveResource, deleteResource } from '../../storage/resources.js';
+import { isEphemeralId } from '../../storage/ephemeral.js';
 import type { SandboxState, SandboxAction } from './state.js';
 import type { Resource } from 'postext';
 import type { SandboxProviderLate } from './providerState.js';
@@ -161,6 +162,9 @@ export function usePresetWatch(deps: UsePresetWatchDeps) {
     const prev = prevResourcesRef.current;
     const next = state.resources;
     if (prev === next) return;
+    // An ephemeral book's resources stay out of the working copy, which
+    // keeps the last stored book's: the next book is diffed against those.
+    if (isEphemeralId(state.activeProjectId)) return;
 
     const prevById = new Map(prev.map((r) => [r.id, r]));
     const nextById = new Map(next.map((r) => [r.id, r]));

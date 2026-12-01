@@ -10,6 +10,7 @@ import { stripConfigDefaults } from 'postext';
 import type { BookContent } from '../book/types.js';
 import { PROJECTS_STORE, hasIndexedDB, runInStore, withTransaction } from './blobStore.js';
 import { generateId } from './ids.js';
+import { ephemeralMemory, isEphemeralId } from './ephemeral.js';
 import { PROJECT_RECORD_VERSION, migrateProjectRecord, type MigrationDeps } from './projectMigration.js';
 
 /** The three working slices a project owns: its chapters (with the active
@@ -261,6 +262,8 @@ export function listProjects(migration: MigrationDeps = DEFAULT_MIGRATION): Prom
 }
 
 export function getProject(id: string, migration: MigrationDeps = DEFAULT_MIGRATION): Promise<ProjectRecord | null> {
+  // An ephemeral book is kept in memory, as it was put (ephemeral.ts).
+  if (isEphemeralId(id)) return Promise.resolve(ephemeralMemory.projects.get(id) ?? null);
   return runInStore(PROJECTS_STORE, 'readonly', (store) =>
     store.get(id) as IDBRequest<unknown>,
   ).then((v) => (v === undefined ? null : migrateProjectRecord(v, migration)));
@@ -269,6 +272,10 @@ export function getProject(id: string, migration: MigrationDeps = DEFAULT_MIGRAT
 /** Write a record as-is (config stored stripped of defaults, like
  *  localStorage, so records stay small and survive default changes). */
 export function putProject(record: ProjectRecord): Promise<void> {
+  if (isEphemeralId(record.id)) {
+    ephemeralMemory.projects.set(record.id, { ...record, version: PROJECT_RECORD_VERSION });
+    return Promise.resolve();
+  }
   const editions = strippedEditions(record.editions);
   const stored: ProjectRecord = { ...record, version: PROJECT_RECORD_VERSION, config: stripConfigDefaults(record.config), ...(editions ? { editions } : {}) };
   return runInStore(PROJECTS_STORE, 'readwrite', (store) =>
@@ -287,6 +294,15 @@ export function updateProject(
   id: string,
   patch: ProjectPatch | ((existing: ProjectRecord) => ProjectPatch | null),
 ): Promise<ProjectRecord | null> {
+  if (isEphemeralId(id)) {
+    const existing = ephemeralMemory.projects.get(id) ?? null;
+    if (!existing) return Promise.resolve(null);
+    const changes = typeof patch === 'function' ? patch(existing) : patch;
+    if (!changes) return Promise.resolve(existing);
+    const next: ProjectRecord = { ...existing, ...changes, id, createdAt: existing.createdAt, updatedAt: Date.now() };
+    ephemeralMemory.projects.set(id, next);
+    return Promise.resolve(next);
+  }
   return withTransaction(PROJECTS_STORE, 'readwrite', async (store) => {
     const raw = await new Promise<unknown>((resolve, reject) => {
       const req = store.get(id);
@@ -305,6 +321,10 @@ export function updateProject(
 }
 
 export function deleteProject(id: string): Promise<void> {
+  if (isEphemeralId(id)) {
+    ephemeralMemory.projects.delete(id);
+    return Promise.resolve();
+  }
   return runInStore(PROJECTS_STORE, 'readwrite', (store) =>
     store.delete(id) as IDBRequest<undefined>,
   ).then(() => undefined);

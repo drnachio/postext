@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus, ChevronDown, Copy, FilePlus, FileInput, LayoutTemplate, FileArchive, Upload, X, Files, ChevronRight } from 'lucide-react';
-import { type ReactNode, useRef, useState } from 'react';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { pickBundleMeta } from 'postext/bundle';
 import { sameContentLocale } from 'postext';
 import { useSandboxLabels, useSandboxPresets, useSandboxProjects, useSandboxSelector, useSandboxDispatch, type ProjectSummary } from '../context/SandboxContext.js';
@@ -23,6 +23,9 @@ import { NewBookWithDesign } from './designs/NewBookWithDesign.js';
 import { IdmlPackageDialog } from '../idml/IdmlPackageDialog.js';
 import { readIdmlPackage, type IdmlPackageFile } from '../idml/sandboxIdmlImport.js';
 import { isolate } from '../word/WordImportDialog.js';
+import { ServerSection } from '../server/ServerSection.js';
+import { isEphemeralId } from '../storage/ephemeral.js';
+import { canTakeOut } from '../storage/takeOut.js';
 
 function GroupTitle({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
   return (
@@ -44,7 +47,7 @@ export function ProjectsPanel() {
   const { presets, activePresetId, status, error, stale, updatedAt, hiddenIds, activeLocale, edited, drafts, covers, load, reload, restoreOriginal, hide, unhide } = useSandboxPresets();
   const projectsValue = useSandboxProjects();
   const {
-    projects,
+    projects: allProjects,
     activeProjectId,
     status: projectStatus,
     error: projectError,
@@ -61,6 +64,11 @@ export function ProjectsPanel() {
     exportProject,
     setThumbnail,
   } = projectsValue;
+  // An ephemeral book (a proofreader's, a reader's) is not one of the
+  // reader's books (storage/ephemeral.ts).
+  const projects = useMemo(() => allProjects.filter((p) => !isEphemeralId(p.id)), [allProjects]);
+  // Nor is it copied into a new book (storage/takeOut.ts).
+  const copyCurrent = canTakeOut(activeProjectId);
   const compileProject = useCompileBook();
   const viewerLocale = useSandboxSelector((s) => s.locale);
   const dispatch = useSandboxDispatch();
@@ -210,7 +218,7 @@ export function ProjectsPanel() {
                 </Button>
               }
             >
-              <MenuItem icon={<Copy size={13} />} onClick={() => { void create({ from: 'current' }); }}>{labels.projectNewFromCurrentShort}</MenuItem>
+              {copyCurrent && <MenuItem icon={<Copy size={13} />} onClick={() => { void create({ from: 'current' }); }}>{labels.projectNewFromCurrentShort}</MenuItem>}
               <MenuItem icon={<FilePlus size={13} />} onClick={() => { void create({ from: 'blank' }); }}>{labels.projectNewBlankShort}</MenuItem>
               <MenuItem icon={<LayoutTemplate size={13} />} onClick={() => setWithDesign(true)}>{labels.projectNewWithDesign}</MenuItem>
               <MenuSeparator />
@@ -380,17 +388,20 @@ export function ProjectsPanel() {
           </div>
         )}
 
+        {/* Shared projects on a server (folded until used). */}
+        <ServerSection />
+
         <GroupTitle>{labels.projectsGroupMine}</GroupTitle>
         {projects.length === 0 ? (
           <EmptyState
             icon={<Files size={28} />}
             title={labels.projectsEmptyTitle}
             description={labels.projectsEmptyDescription}
-            action={
+            action={copyCurrent ? (
               <Button variant="outline" size="xs" icon={<Plus size={12} />} disabled={busy} onClick={() => { void create({ from: 'current' }); }}>
                 {labels.projectNewFromCurrentShort}
               </Button>
-            }
+            ) : undefined}
           />
         ) : (
           <ul className="m-0 list-none p-0" aria-label={labels.projectsGroupMine}>

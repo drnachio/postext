@@ -53,6 +53,18 @@ describe('migrateProjectRecord', () => {
     expect(migrateProjectRecord({ id: 'p', name: 'P' }, deps)).toBeNull();
     expect(migrateProjectRecord({ id: 'p', name: 'P', chapters: [{ nope: 1 }] }, deps)).toBeNull();
   });
+  it('keeps a chapter’s base fingerprint, and a chapter without one stays without', () => {
+    const book = normalizeBookContent({
+      chapters: [
+        { id: 'a', title: 'A', markdown: 'a', createdAt: 1, updatedAt: 1, baseHash: 'abc' },
+        { id: 'b', title: 'B', markdown: 'b', createdAt: 1, updatedAt: 1 },
+        { id: 'c', title: 'C', markdown: 'c', createdAt: 1, updatedAt: 1, baseHash: 7 },
+      ],
+      activeChapterId: 'a',
+    }, deps)!;
+    expect(book.chapters.map((c) => c.baseHash)).toEqual(['abc', undefined, undefined]);
+    expect(book.chapters[1]).not.toHaveProperty('baseHash');
+  });
   it('fills an empty chapter list with an untitled chapter', () => {
     const book = normalizeBookContent({ chapters: [] }, deps)!;
     expect(book.chapters).toHaveLength(1);

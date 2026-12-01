@@ -1,4 +1,5 @@
 import type { CustomFontFormat } from 'postext';
+import { ephemeralMemory, isEphemeralFile } from './ephemeral.js';
 
 const DB_NAME = 'postext-sandbox-fonts';
 const DB_VERSION = 1;
@@ -85,7 +86,13 @@ function runInStore<T>(
 }
 
 /** Store several font files in one transaction (a preset's fonts). */
-export function putFontFiles(files: readonly StoredFontFile[]): Promise<void> {
+export function putFontFiles(all: readonly StoredFontFile[]): Promise<void> {
+  // An ephemeral book's faces stay in memory (ephemeral.ts).
+  const files = all.filter((file) => {
+    if (!isEphemeralFile(file.fileId)) return true;
+    ephemeralMemory.fonts.set(file.fileId, file);
+    return false;
+  });
   if (files.length === 0) return Promise.resolve();
   return runInStore('readwrite', (store) => new Promise<void>((resolve, reject) => {
     let last: IDBRequest | null = null;
@@ -97,18 +104,27 @@ export function putFontFiles(files: readonly StoredFontFile[]): Promise<void> {
 }
 
 export function putFontFile(file: StoredFontFile): Promise<void> {
+  if (isEphemeralFile(file.fileId)) {
+    ephemeralMemory.fonts.set(file.fileId, file);
+    return Promise.resolve();
+  }
   return runInStore('readwrite', (store) => store.put(file) as IDBRequest<IDBValidKey>).then(
     () => undefined,
   );
 }
 
 export function getFontFile(fileId: string): Promise<StoredFontFile | null> {
+  if (isEphemeralFile(fileId)) return Promise.resolve(ephemeralMemory.fonts.get(fileId) ?? null);
   return runInStore('readonly', (store) =>
     store.get(fileId) as IDBRequest<StoredFontFile | undefined>,
   ).then((value) => value ?? null);
 }
 
 export function deleteFontFile(fileId: string): Promise<void> {
+  if (isEphemeralFile(fileId)) {
+    ephemeralMemory.fonts.delete(fileId);
+    return Promise.resolve();
+  }
   return runInStore('readwrite', (store) => store.delete(fileId) as IDBRequest<undefined>).then(
     () => undefined,
   );

@@ -33,6 +33,7 @@ import { isCancellation } from './cancellation.js';
 import { PdfCheckDialog } from './PdfCheckDialog.js';
 import { pdfCheckData, usePdfCheck } from './usePdfCheck.js';
 import { printCheckReport } from './printCheckReport.js';
+import { takeOutAllowed } from '../../storage/takeOut.js';
 
 /** The PDF tab is the one place the whole book can be rendered as one
  *  continuous document; by default it shows the active chapter continued
@@ -354,7 +355,7 @@ export function PdfViewport() {
 
   const handleDownload = useCallback(() => {
     const bytes = bytesRef.current;
-    if (!bytes) return;
+    if (!bytes || !takeOutAllowed()) return;
     const copy = bytes.slice();
     const blob = new Blob([copy.buffer], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
@@ -395,7 +396,7 @@ export function PdfViewport() {
   );
 
   const handlePrint = useCallback(() => {
-    if (!bytesUrl) return;
+    if (!bytesUrl || !takeOutAllowed()) return;
     const iframe = document.querySelector<HTMLIFrameElement>('iframe[data-postext-pdf="true"]');
     // No embedded viewer (a phone): the browser's own viewer prints it.
     if (!iframe?.contentWindow) {

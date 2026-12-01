@@ -100,6 +100,7 @@ export function normalizeBookContent(raw: unknown, deps: MigrationDeps): BookCon
       markdown: c.markdown,
       createdAt: typeof c.createdAt === 'number' ? c.createdAt : now,
       updatedAt: typeof c.updatedAt === 'number' ? c.updatedAt : now,
+      ...(typeof c.baseHash === 'string' && c.baseHash ? { baseHash: c.baseHash } : {}),
     }));
   } else if (typeof raw.markdown === 'string') {
     // Legacy single-document shape.

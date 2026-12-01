@@ -24,6 +24,11 @@ export interface Chapter {
   markdown: string;
   createdAt: number;
   updatedAt: number;
+  /** The fingerprint (`chapterHash`) of the text the last time the book and
+   *  the outside agreed on it: when it was opened from a bundle, exported to
+   *  one, or replaced by an update. An update tells by it what changed
+   *  outside, here, or on both sides. None in a book that never went out. */
+  baseHash?: string;
 }
 
 /** What a viewer lays out: every chapter, as one continuous document

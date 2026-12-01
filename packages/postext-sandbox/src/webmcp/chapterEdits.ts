@@ -86,7 +86,11 @@ export async function undoChapterEdit(host: SandboxToolHost, redo: boolean, only
       : step.kind === 'group'
         ? step.source === 'find'
           ? 'a replace-all of the find bar, to several chapters at once'
-          : 'the changes of an edited Word export, to several chapters at once'
+          : step.source === 'update'
+            ? 'chapters updated from a file, several at once'
+            : step.source === 'review'
+              ? 'suggestions of a review accepted, applied at once'
+              : 'the changes of an edited Word export, to several chapters at once'
         : step.kind === 'cover'
           ? 'to the cover\'s text'
           : `to the design (${step.paths.join(', ')})`;

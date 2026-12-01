@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { DESIGN_PARTS, type DesignPart, type MissingStyle } from 'postext';
 import { useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
+import { canTakeOut } from '../../storage/takeOut.js';
 import { Button, Select, announce, type SelectOption } from '../../ui/index.js';
 import { downloadBytes } from '../../storage/persistence.js';
 import { fill } from '../../print/fillTokens.js';
@@ -31,6 +32,7 @@ function missingList(missing: readonly MissingStyle[]): string {
  */
 export function DesignsPage() {
   const labels = useSandboxLabels();
+  const takeOut = useSandboxSelector((s) => canTakeOut(s.activeProjectId));
   const host = useDesignHost();
   // Only what the page shows: the whole state would draw it again on every keystroke.
   const config = useSandboxSelector((s) => s.config);
@@ -159,12 +161,16 @@ export function DesignsPage() {
         <PartChoice legend={labels.designsParts} available={DESIGN_PARTS} value={parts} onChange={setParts} />
         <p className="m-0 text-xs text-(--slate)">{labels.designsExportIntro}</p>
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={() => void exportBook()} disabled={busy || parts.length === 0 || from !== THIS_BOOK}>
-            {labels.designsExport}
-          </Button>
-          <Button variant="primary" size="sm" onClick={() => void save()} disabled={busy || !name.trim() || parts.length === 0}>
-            {labels.designsSave}
-          </Button>
+          {takeOut && (
+            <Button variant="outline" size="sm" onClick={() => void exportBook()} disabled={busy || parts.length === 0 || from !== THIS_BOOK}>
+              {labels.designsExport}
+            </Button>
+          )}
+          {(takeOut || from !== THIS_BOOK) && (
+            <Button variant="primary" size="sm" onClick={() => void save()} disabled={busy || !name.trim() || parts.length === 0}>
+              {labels.designsSave}
+            </Button>
+          )}
         </div>
       </section>
     </div>

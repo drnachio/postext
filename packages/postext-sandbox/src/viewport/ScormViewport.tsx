@@ -12,6 +12,7 @@ import { withHyphenationLocale } from '../controls/language/hyphenation.js';
 import { collectEpubFonts, epubResourceBytes, epubSvgFonts } from '../epub/inputs.js';
 import { epubMetadataOf, type EpubBookIdentity } from '../epub/metadata.js';
 import { downloadBytes, loadScormLeftOut, saveScormLeftOut } from '../storage/persistence.js';
+import { canTakeOut } from '../storage/takeOut.js';
 import type { ScormVersion } from '../types/index.js';
 import { useLayoutWorker } from '../worker/useLayoutWorker.js';
 import { announce } from '../ui/announcer.js';
@@ -71,6 +72,7 @@ export function ScormViewport() {
   const config = useSandboxSelector((s) => s.config);
   const resources = useSandboxSelector((s) => s.resources);
   const locale = useSandboxSelector((s) => s.locale);
+  const takeOut = useSandboxSelector((s) => canTakeOut(s.activeProjectId));
   const layout = useSandboxSelector((s) => s.scormLayout);
   const version = useSandboxSelector((s) => s.scormVersion);
   const labels = useSandboxSelector((s) => s.labels);
@@ -259,15 +261,17 @@ export function ScormViewport() {
           <ul role="tree" aria-label={labels.scormTree} aria-multiselectable="true">{tree.map(row)}</ul>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button
-            size="sm"
-            variant="primary"
-            icon={<Download size={13} />}
-            disabled={generating || items.length === 0}
-            onClick={() => { void download(); }}
-          >
-            {labels.scormDownload}
-          </Button>
+          {takeOut && (
+            <Button
+              size="sm"
+              variant="primary"
+              icon={<Download size={13} />}
+              disabled={generating || items.length === 0}
+              onClick={() => { void download(); }}
+            >
+              {labels.scormDownload}
+            </Button>
+          )}
           <span className={cn('text-(--slate)', items.length === 0 && 'text-(--foreground)')} aria-live="polite">
             {items.length === 0 ? labels.scormNothing : labels.scormSummary.replace('__n__', String(scoCount))}
           </span>

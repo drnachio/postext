@@ -6,6 +6,9 @@ import { listPresetDrafts } from '../../storage/presetDrafts.js';
 import { keepMigrationSnapshots } from '../../migrate/textMigration.js';
 import { pruneFontFiles } from '../../storage/fontStorage.js';
 import { pruneBlobs } from '../../storage/blobStore.js';
+import { isEphemeralId } from '../../storage/ephemeral.js';
+import { loadResources } from '../../storage/resources.js';
+import { loadConfig } from '../../storage/persistence.js';
 import { useRef, useEffect } from 'react';
 import { GC_DEBOUNCE_MS } from './timings.js';
 import type { PostextConfig } from 'postext';
@@ -54,6 +57,13 @@ export function useFontsAndGc(deps: UseFontsAndGcDeps) {
     const stored = await collectProjectFileIds();
     for (const id of stored.blobIds) live.blobIds.add(id);
     for (const id of stored.fontIds) live.fontIds.add(id);
+    // Under an ephemeral book the working copy is still the last stored
+    // book's (storage/ephemeral.ts): its payloads stay for its return.
+    if (isEphemeralId(s.activeProjectId)) {
+      const kept = referencedFileIds({ resources: await loadResources(), config: loadConfig() ?? {} });
+      for (const id of kept.blobIds) live.blobIds.add(id);
+      for (const id of kept.fontIds) live.fontIds.add(id);
+    }
     // Edited presets keep their payloads too (they point at the preset's
     // own files, or at copies of their own).
     for (const draft of await listPresetDrafts()) {

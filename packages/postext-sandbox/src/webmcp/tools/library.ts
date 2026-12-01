@@ -459,6 +459,8 @@ export function libraryTools(host: SandboxToolHost): WebMcpTool[] {
       if (compilesFromLibrary(format, args) || format === 'pdf' || format === 'epub') {
         let file: { name: string; bytes: Uint8Array; mime: string };
         let about = {};
+        // The book the file is of: a project of the Books panel, or the one on screen.
+        const of = compilesFromLibrary(format, args) ? (args.book as { id?: string } | undefined)?.id ?? s.activeProjectId : undefined;
         if (compilesFromLibrary(format, args)) {
           ({ file, about } = await compileFromLibrary(host, args, format));
         } else {
@@ -471,7 +473,7 @@ export function libraryTools(host: SandboxToolHost): WebMcpTool[] {
           if (file.bytes.byteLength > MAX_DATA_BYTES) throw new ToolError(`The ${format} is ${Math.round(file.bytes.byteLength / 1048576)} MB, too large to hand back in a result; ask for it as a download.`);
           return { ...answer, base64: toBase64(file.bytes) };
         }
-        downloadBytes(file.bytes, file.name, file.mime);
+        downloadBytes(file.bytes, file.name, file.mime, of);
         return { ...answer, downloaded: true };
       }
       switch (format) {

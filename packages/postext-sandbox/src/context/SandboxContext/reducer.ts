@@ -60,6 +60,14 @@ function withBook(state: SandboxState, book: BookContent, resetSelection = false
 }
 
 /** Drop the layout records of chapters that are no longer in the book. */
+/** A chapter with its base fingerprint set, or (null) without one. */
+function withBaseHash(c: Chapter, hash: string | null): Chapter {
+  if (hash !== null) return { ...c, baseHash: hash };
+  const rest = { ...c };
+  delete rest.baseHash;
+  return rest;
+}
+
 function pruneChapterLayouts(layouts: Record<string, ChapterLayout>, chapters: Chapter[]): Record<string, ChapterLayout> {
   const ids = new Set(chapters.map((c) => c.id));
   const stale = Object.keys(layouts).filter((id) => !ids.has(id));
@@ -119,6 +127,12 @@ export function sandboxReducer(state: SandboxState, action: SandboxAction): Sand
     }
     case 'RENAME_CHAPTER':
       return withBook(state, renameChapter(bookOf(state), action.payload.id, action.payload.title));
+    case 'SET_CHAPTER_BASE_HASHES': {
+      const hashes = action.payload;
+      const differs = (c: Chapter) => hashes[c.id] !== undefined && (hashes[c.id] ?? undefined) !== c.baseHash;
+      if (!state.chapters.some(differs)) return state;
+      return { ...state, chapters: state.chapters.map((c) => (differs(c) ? withBaseHash(c, hashes[c.id] ?? null) : c)) };
+    }
     case 'MOVE_CHAPTER':
       return withBook(state, moveChapter(bookOf(state), action.payload.id, action.payload.to));
     case 'SET_ACTIVE_CHAPTER': {
