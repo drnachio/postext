@@ -1,4 +1,4 @@
-import { mediaLang, siteLocale } from "@/i18n/locales";
+import { type MediaLang, mediaLang, siteLocale } from "@/i18n/locales";
 
 /** The narrated films on the Postext YouTube channel that the docs embed, one
  *  cut per site locale (#1374). The showreel and the postext-port tutorial are
@@ -6,7 +6,9 @@ import { mediaLang, siteLocale } from "@/i18n/locales";
  *  the ids and the durations come from the motion-graphics repository
  *  (`youtube/*.json`, `timeline_<lang>.json`), the titles are the
  *  `YouTubeVideos` messages and the posters are in
- *  `public/docs-video-posters/<id>.webp`. */
+ *  `public/docs-video-posters/<id>.webp`. A film whose cut in a locale is not
+ *  public yet leaves that locale out and plays the English cut (the last Greek
+ *  films, #1737). */
 export const YOUTUBE_VIDEOS = {
   editing: {
     en: { id: "A0DTz1LMv_Y", duration: "6:20" },
@@ -18,6 +20,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "AzU8TKev044", duration: "6:23" },
     fr: { id: "2ujpMLfNVjQ", duration: "6:08" },
     de: { id: "99zzoLocE6c", duration: "6:19" },
+    el: { id: "HxBFJ8q00DY", duration: "6:28" },
     it: { id: "FBWO2GX-El0", duration: "6:21" },
   },
   contents: {
@@ -30,6 +33,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "dveINjSxrpM", duration: "4:20" },
     fr: { id: "l8NtzJgjg84", duration: "4:11" },
     de: { id: "FUtsvcNMMpo", duration: "4:22" },
+    el: { id: "t2SmbgclexE", duration: "4:21" },
     it: { id: "4uDXI-jlHrE", duration: "4:09" },
   },
   resources: {
@@ -42,6 +46,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "_rN_SHKRV9M", duration: "4:40" },
     fr: { id: "-663_LtBypk", duration: "4:25" },
     de: { id: "QtAv1Ct05RU", duration: "4:32" },
+    el: { id: "TqAarmu0eNE", duration: "4:31" },
     it: { id: "qvgfZVUItNw", duration: "4:30" },
   },
   footnotes: {
@@ -54,6 +59,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "V24pEkUFSZs", duration: "3:13" },
     fr: { id: "XozUAAgOfsY", duration: "3:05" },
     de: { id: "aGLxkkhuDtk", duration: "3:19" },
+    el: { id: "BT5Do3XXxpI", duration: "3:15" },
     it: { id: "WquKtJyIVSQ", duration: "3:11" },
   },
   backIndex: {
@@ -66,6 +72,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "0YJi8l6rLPs", duration: "3:44" },
     fr: { id: "kJb1-KzsB3A", duration: "3:38" },
     de: { id: "bju8sZGgocc", duration: "3:46" },
+    el: { id: "FVcYMzV-pRo", duration: "3:41" },
     it: { id: "xvipF2JIqtk", duration: "3:38" },
   },
   citations: {
@@ -78,6 +85,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "V_2XxoWtxqM", duration: "3:56" },
     fr: { id: "2NsgN6aP6tI", duration: "3:43" },
     de: { id: "14mZ7bVaPUk", duration: "3:54" },
+    el: { id: "tXRKjUuP0Bc", duration: "3:57" },
     it: { id: "GIzRBhaP9Gg", duration: "3:47" },
   },
   citationStyles: {
@@ -90,6 +98,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "ZbL_biofZ5M", duration: "3:45" },
     fr: { id: "TqOlsfJxK1g", duration: "3:37" },
     de: { id: "0inKZ6Mh620", duration: "3:41" },
+    el: { id: "oSUxcwP8D2I", duration: "3:45" },
     it: { id: "2zX86Im4DZM", duration: "3:36" },
   },
   crossReferences: {
@@ -102,6 +111,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "s2p6ULducGQ", duration: "3:33" },
     fr: { id: "n4-t9RDvWXk", duration: "3:24" },
     de: { id: "rrv9Bj7k26A", duration: "3:25" },
+    el: { id: "_vY2mSpAFv4", duration: "3:35" },
     it: { id: "yXmpqm9FZTE", duration: "3:26" },
   },
   comics: {
@@ -114,6 +124,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "9igvD-Y-INA", duration: "7:42" },
     fr: { id: "IxStM8T5T5w", duration: "7:03" },
     de: { id: "CC-ROm5e4nI", duration: "7:26" },
+    el: { id: "EBi-SXVL7t4", duration: "7:33" },
     it: { id: "1dlwUjD2eDE", duration: "7:25" },
   },
   composedPages: {
@@ -126,6 +137,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "GtY6UujtRaQ", duration: "5:04" },
     fr: { id: "hTcbjB__BRM", duration: "4:46" },
     de: { id: "BVaB6MHrKoo", duration: "5:08" },
+    el: { id: "edOEdhWTQRw", duration: "4:59" },
     it: { id: "efYxWNeZpAo", duration: "5:00" },
   },
   labelledImages: {
@@ -138,6 +150,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "B3gwHygZYRM", duration: "5:31" },
     fr: { id: "WW-gvnY2nsY", duration: "5:07" },
     de: { id: "oOZi45DZXu0", duration: "5:20" },
+    el: { id: "NMQTkJNUgwo", duration: "5:25" },
     it: { id: "b1498dWHPj8", duration: "5:24" },
   },
   everyScript: {
@@ -150,6 +163,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "E-r3e3YRHKw", duration: "4:54" },
     fr: { id: "sjHZGoP6kII", duration: "4:23" },
     de: { id: "iPszXNrcrO4", duration: "4:49" },
+    el: { id: "v_HHZ807EOQ", duration: "4:45" },
     it: { id: "HMHTS7z6Ohg", duration: "4:41" },
   },
   checks: {
@@ -162,6 +176,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "CjbjMQNpZFo", duration: "5:04" },
     fr: { id: "YXIgfOCnuJU", duration: "4:49" },
     de: { id: "gCf0BBfW3e0", duration: "5:18" },
+    el: { id: "KxBFju2UlVc", duration: "5:12" },
     it: { id: "OkFcr7L54R8", duration: "5:02" },
   },
   music: {
@@ -174,6 +189,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "JNZexD85_ho", duration: "4:40" },
     fr: { id: "wMHCq-ThBiw", duration: "4:22" },
     de: { id: "zNAdFe1zSl4", duration: "4:46" },
+    el: { id: "0UIaTa8OV7c", duration: "4:37" },
     it: { id: "SC59xqUAFBo", duration: "4:35" },
   },
   exercises: {
@@ -186,6 +202,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "BY7PTtLHBqM", duration: "4:33" },
     fr: { id: "kH-SvygKcOY", duration: "4:05" },
     de: { id: "5s0Ce7cOOmc", duration: "4:31" },
+    el: { id: "ww_MuCgELOs", duration: "4:15" },
     it: { id: "ldyZcFUbtqA", duration: "4:19" },
   },
   everyLanguage: {
@@ -198,6 +215,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "OqhBYDHIN64", duration: "4:00" },
     fr: { id: "fFsHzUMw28c", duration: "3:39" },
     de: { id: "U_APE3c7yTk", duration: "3:57" },
+    el: { id: "o8NSsonCgSI", duration: "3:54" },
     it: { id: "diU4amjZgGI", duration: "3:43" },
   },
   everyOutput: {
@@ -210,6 +228,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "k48DeOEyhBk", duration: "4:43" },
     fr: { id: "UIN2S9FMilo", duration: "4:28" },
     de: { id: "zMCgo_INXJI", duration: "4:39" },
+    el: { id: "ZtN-1IXch28", duration: "4:38" },
     it: { id: "x5RfF2IHIcg", duration: "4:33" },
   },
   justification: {
@@ -222,6 +241,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "4Dfw8rc0c-4", duration: "4:05" },
     fr: { id: "oLP5wS6DDAQ", duration: "3:49" },
     de: { id: "e9eqJroTL84", duration: "4:04" },
+    el: { id: "wfncFDkVpOA", duration: "4:05" },
     it: { id: "2uNNhVzBNVQ", duration: "3:55" },
   },
   wordFiles: {
@@ -292,9 +312,17 @@ export function isYouTubeFilm(value: string): value is YouTubeFilm {
   return Object.prototype.hasOwnProperty.call(YOUTUBE_VIDEOS, value);
 }
 
-/** A film's cut for a route locale. */
-export function youtubeCut(film: YouTubeFilm, locale: string): { id: string; duration: string } {
-  return YOUTUBE_VIDEOS[film][mediaLang(locale)];
+export type YouTubeCut = { id: string; duration: string };
+
+/** The cut a film has of its own in a locale, if it has one yet. */
+export function ownYouTubeCut(film: YouTubeFilm, lang: MediaLang): YouTubeCut | undefined {
+  const cuts: Partial<Record<MediaLang, YouTubeCut>> = YOUTUBE_VIDEOS[film];
+  return cuts[lang];
+}
+
+/** A film's cut for a route locale: its own, or the English one. */
+export function youtubeCut(film: YouTubeFilm, locale: string): YouTubeCut {
+  return ownYouTubeCut(film, mediaLang(locale)) ?? YOUTUBE_VIDEOS[film].en;
 }
 
 /** The film's page on YouTube. */
