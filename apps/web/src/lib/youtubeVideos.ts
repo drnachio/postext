@@ -7,8 +7,8 @@ import { type MediaLang, mediaLang, siteLocale } from "@/i18n/locales";
  *  (`youtube/*.json`, `timeline_<lang>.json`), the titles are the
  *  `YouTubeVideos` messages and the posters are in
  *  `public/docs-video-posters/<id>.webp`. A film whose cut in a locale is not
- *  public yet leaves that locale out and plays the English cut (the last Greek
- *  films, #1737). */
+ *  public yet leaves that locale out and plays the English cut until it is up
+ *  (the last five Greek films between #1737 and #1739). */
 export const YOUTUBE_VIDEOS = {
   editing: {
     en: { id: "A0DTz1LMv_Y", duration: "6:20" },
@@ -254,6 +254,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "bf3DMVBQPxg", duration: "3:52" },
     fr: { id: "vPCH8agCUqM", duration: "3:33" },
     de: { id: "B8QQycV1yUs", duration: "3:52" },
+    el: { id: "RBFlD3iYrGw", duration: "3:53" },
     it: { id: "wdb7vZiTkNI", duration: "3:41" },
   },
   indesign: {
@@ -266,6 +267,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "mjyGcX7TEgg", duration: "4:23" },
     fr: { id: "fRHJeLf-vBM", duration: "4:16" },
     de: { id: "-gMnnuenwtI", duration: "4:36" },
+    el: { id: "OKK8_BCc47Y", duration: "4:28" },
     it: { id: "J_MNweWbeho", duration: "4:24" },
   },
   specialInks: {
@@ -278,6 +280,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "GgZ6IHo1F-U", duration: "4:14" },
     fr: { id: "ib_XVe2RsJ4", duration: "4:03" },
     de: { id: "xJ2pArS9ogo", duration: "4:22" },
+    el: { id: "LTX02ktLgBY", duration: "4:16" },
     it: { id: "RHImjz3XECE", duration: "4:18" },
   },
   videos: {
@@ -290,6 +293,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "0hU88AWEKmk", duration: "4:11" },
     fr: { id: "lwfTsqtFyiM", duration: "4:01" },
     de: { id: "QMO6KU1VyQ4", duration: "4:27" },
+    el: { id: "va9LMyn9JWs", duration: "4:18" },
     it: { id: "zPR_kTn9qoE", duration: "4:13" },
   },
   printCovers: {
@@ -302,6 +306,7 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "xRzXG3fORnY", duration: "4:27" },
     fr: { id: "VmzFgbMzvfg", duration: "4:08" },
     de: { id: "sYIetdRYi54", duration: "4:33" },
+    el: { id: "zef31YK_TS4", duration: "4:31" },
     it: { id: "UNVpOpee7Kg", duration: "4:19" },
   },
 } as const;
