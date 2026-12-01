@@ -2,7 +2,7 @@
  * Text alternatives for the narrated videos (WCAG 1.2.3 and 1.2.8): what is said, verbatim from the captions, and
  * what is shown, from the animation sources. One list of blocks per video and locale; each follows its own cut. Every
  * site locale has a cut of its own (Catalan, Arabic and Japanese since #510, Brazilian Portuguese since #611, French,
- * German and Italian since #843), with its own narration, timings and on-screen text: the Chinese and Japanese films
+ * German and Italian since #843, Greek since #1737), with its own narration, timings and on-screen text: the Chinese and Japanese films
  * are set vertically, with scenes of their own where the English film is about space-separated text, and the Arabic
  * film is mirrored right to left. The French narration takes the site's French spacing (no-break spaces before
  * colons and inside « », narrow ones before ; ? !), which the captions leave out.

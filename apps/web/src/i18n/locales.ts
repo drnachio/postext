@@ -18,10 +18,6 @@ export const LOCALE_INFO = {
 
 export type SiteLocale = keyof typeof LOCALE_INFO;
 
-/** The locales without narrated cuts of their own yet: they play the
- *  English cut, with transcripts in their language (Greek, #1730). */
-const NO_CUT = ["el"] as const;
-
 /** Each locale's YouTube playlist, opened on its first video (the showreel)
  *  so the rest of the list plays on in the same language. Ids come from the
  *  motion-graphics repo's `youtube/playlist-<locale>.json`. */
@@ -30,6 +26,7 @@ const YOUTUBE_PLAYLIST: Record<MediaLang, { video: string; list: string }> = {
   es: { video: "X7DEVCVz5sk", list: "PLb9LUQYJSvyg" },
   ca: { video: "s18kxneB05w", list: "PLbA04WsEy-wQ" },
   de: { video: "hWSZAA8E99A", list: "PLL_dspLQRyVM" },
+  el: { video: "4CXUikv9e7M", list: "PLLUaXOZ8BnHM" },
   fr: { video: "dzDx0kxrYeM", list: "PLQtapzaWVIRw" },
   it: { video: "NeWt96_fK4A", list: "PLDohi5agrPmY" },
   pt: { video: "YAqLxlfTMoU", list: "PLQnmecBIhr0w" },
@@ -40,13 +37,12 @@ const YOUTUBE_PLAYLIST: Record<MediaLang, { video: string; list: string }> = {
 
 /** The cuts of the narrated videos on the media CDN: one per site locale
  *  (#510; Brazilian Portuguese since #611; French, German and Italian since
- *  #843), Greek excepted for now. */
-export type MediaLang = Exclude<SiteLocale, (typeof NO_CUT)[number]>;
+ *  #843; Greek since #1737). */
+export type MediaLang = SiteLocale;
 
-/** The cut a route locale plays: its own, or the English one. */
+/** The cut a route locale plays: its own, English for an unknown locale. */
 export function mediaLang(locale: string): MediaLang {
-  const l = siteLocale(locale);
-  return (NO_CUT as readonly string[]).includes(l) ? "en" : (l as MediaLang);
+  return siteLocale(locale);
 }
 
 /** The header's YouTube link for a route locale. */

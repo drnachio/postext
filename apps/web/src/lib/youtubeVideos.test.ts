@@ -2,12 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { isSiteLocale, LOCALE_INFO, mediaLang } from "@/i18n/locales";
-import { isYouTubeFilm, YOUTUBE_VIDEOS, youtubeCut, youtubePoster, type YouTubeFilm } from "./youtubeVideos";
+import { isYouTubeFilm, ownYouTubeCut, YOUTUBE_VIDEOS, youtubeCut, youtubePoster, type YouTubeFilm } from "./youtubeVideos";
 
 const WEB_DIR = process.cwd();
 const DOCS_DIR = path.join(WEB_DIR, "../../docs");
 const LOCALES = Object.keys(LOCALE_INFO);
 const FILMS = Object.keys(YOUTUBE_VIDEOS) as YouTubeFilm[];
+/** The Greek cuts still uploading (#1737): they play the English cut. */
+const PENDING_EL = ["wordFiles", "indesign", "specialInks", "videos", "printCovers"];
 
 function placements(locale: string): string[] {
   const films: string[] = [];
@@ -28,8 +30,10 @@ describe("the docs' YouTube films (#1374)", () => {
       const messages = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "messages", `${locale}.json`), "utf8"));
       for (const film of FILMS) {
         const { id, duration } = youtubeCut(film, locale);
-        // A locale without its own cut (Greek, for now) plays the English one.
-        if (mediaLang(locale) === locale) {
+        // A film whose cut in a locale is not public yet plays the English one.
+        const own = !(locale === "el" && PENDING_EL.includes(film));
+        expect(Boolean(ownYouTubeCut(film, mediaLang(locale))), `${film} ${locale} own cut`).toBe(own);
+        if (own) {
           expect(ids.has(id), `${film} ${locale}: ${id} used twice`).toBe(false);
           ids.add(id);
         }
