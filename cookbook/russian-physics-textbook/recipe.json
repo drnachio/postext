@@ -1,0 +1,136 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 207,
+  "status": "published",
+  "chapter": "textbooks",
+  "order": 260,
+  "level": 3,
+  "genres": [
+    "textbook"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "cyrillic-language",
+      "math",
+      "localised-labels"
+    ],
+    "also": [
+      "word-ties",
+      "hyphenation-languages",
+      "footnotes",
+      "numbered-lists",
+      "opener-design",
+      "heading-attributes",
+      "figure-citations",
+      "figure-numbering",
+      "captions",
+      "table-model",
+      "table-style",
+      "callout-styles",
+      "design-elements",
+      "running-heads",
+      "mirrored-margins",
+      "pdf-export"
+    ]
+  },
+  "answers": [
+    "Q241",
+    "Q48",
+    "Q63",
+    "Q53"
+  ],
+  "gaps": [],
+  "gotchas": [
+    "math-bundle"
+  ],
+  "explainsWarnings": [],
+  "related": [
+    "greek-maths-textbook",
+    "lab-report-formulas",
+    "textbook-box-family",
+    "exam-paper"
+  ],
+  "engine": {
+    "postext": "1.100.0",
+    "postextPdf": "1.100.0",
+    "math": true
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf",
+    "images",
+    "cyrillic"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es",
+      "ru"
+    ]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "crop",
+    "focus": {
+      "page": 1,
+      "x": 0.1,
+      "y": 0,
+      "w": 0.8,
+      "h": 0.75
+    },
+    "pages": "all"
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [],
+    "images": [],
+    "fonts": [
+      {
+        "family": "PT Serif",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Golos Text",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-02",
+  "updated": "2026-12-02",
+  "folio": {
+    "paper": {
+      "type": "uncoated",
+      "grammage": 70
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverColor": "#1c4c86"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "overcast"
+    }
+  }
+}

@@ -233,6 +233,27 @@
       "hiragana-picture-book", "katakana-majiri-proclamation", "kanji-numerals-and-dates", "romaji-nikki"
     ]
   },
+  "cyrillic-layout": {
+    "title": { "en": "Cyrillic layout", "es": "Composición cirílica", "ca": "Composició ciríl·lica", "zh": "西里尔文排版", "ar": "التنضيد الكيريلي", "ja": "キリル文字の組版", "pt": "Composição cirílica", "fr": "Mise en page cyrillique", "de": "Kyrillischer Satz", "it": "Impaginazione cirillica", "el": "Κυριλλική σελιδοποίηση", "ru": "Кириллическая вёрстка" },
+    "summary": {
+      "en": "Russian and the other languages written in Cyrillic set as their books set them: dialogue dashes, notes renumbered on each page, table titles on two lines, stepped verse, and the letterforms of each language, from a novel and a school textbook to an anthology of the steppe.",
+      "es": "El ruso y las demás lenguas de alfabeto cirílico compuestas como las componen sus libros: rayas de diálogo, notas numeradas por página, títulos de tabla en dos líneas, verso en escalera y las formas de letra de cada lengua, de una novela y un libro de texto a una antología de la estepa.",
+      "ca": "El rus i les altres llengües d'alfabet ciríl·lic compostes com les componen els seus llibres: guions de diàleg, notes numerades per pàgina, títols de taula en dues línies, vers en escala i les formes de lletra de cada llengua, d'una novel·la i un llibre de text a una antologia de l'estepa.",
+      "zh": "按俄语等西里尔字母语言图书的规矩排版：对话破折号、按页编号的脚注、分两行的表题、阶梯诗，以及各语言的字形；从长篇小说、学校课本到草原文选。",
+      "ar": "الروسية وسائر اللغات الكيريلية منضَّدة كما تنضدها كتبها: شرطات الحوار، وحواشٍ تُرقَّم من جديد في كل صفحة، وعناوين جداول على سطرين، وشعر متدرّج، وأشكال الحروف في كل لغة، من الرواية والكتاب المدرسي إلى مختارات من السهوب.",
+      "ja": "ロシア語をはじめキリル文字の言語を、その本の作法どおりに組みます。会話のダッシュ、ページごとに振り直す注、2行の表題、階段状の詩、言語ごとの字形。小説や教科書から草原の詞華集まで。",
+      "pt": "O russo e os outros idiomas de alfabeto cirílico compostos como os compõem os seus livros: travessões de diálogo, notas numeradas por página, títulos de tabela em duas linhas, verso em escada e as formas de letra de cada idioma, de um romance e um livro didático a uma antologia da estepe.",
+      "fr": "Le russe et les autres langues en cyrillique composés comme dans leurs livres : tirets de dialogue, notes renumérotées à chaque page, titres de tableau sur deux lignes, vers en escalier et formes de lettres propres à chaque langue, d’un roman et d’un manuel scolaire à une anthologie de la steppe.",
+      "de": "Russisch und die anderen kyrillisch geschriebenen Sprachen, gesetzt wie in ihren Büchern: Dialogstriche, seitenweise gezählte Fußnoten, Tabellentitel auf zwei Zeilen, Treppenvers und die Buchstabenformen jeder Sprache, vom Roman und Schulbuch bis zur Anthologie der Steppe.",
+      "it": "Il russo e le altre lingue in cirillico composte come nei loro libri: lineette di dialogo, note rinumerate a ogni pagina, titoli di tabella su due righe, verso a scaletta e le forme delle lettere di ciascuna lingua, da un romanzo e un manuale scolastico a un’antologia della steppa.",
+      "el": "Τα ρωσικά και οι άλλες γλώσσες με κυριλλικό αλφάβητο στοιχειοθετημένες όπως στα βιβλία τους: παύλες διαλόγου, σημειώσεις αριθμημένες ανά σελίδα, τίτλοι πινάκων σε δύο γραμμές, κλιμακωτός στίχος και οι μορφές γραμμάτων κάθε γλώσσας, από μυθιστόρημα και σχολικό βιβλίο έως ανθολογία της στέπας.",
+      "ru": "Русский и другие языки с кириллицей, набранные как в их книгах: тире в диалогах, сноски с постраничной нумерацией, заголовки таблиц в две строки, лесенка и формы букв каждого языка — от романа и школьного учебника до антологии степи."
+    },
+    "recipes": [
+      "russian-novel-notes-by-page", "stepped-verse-lesenka", "russian-physics-textbook",
+      "kobzar-ukrainian-poems", "cyrillic-specimen-twelve-languages", "abai-kazakh-anthology"
+    ]
+  },
   "scientific-papers": {
     "title": { "en": "Scientific papers", "es": "Artículos científicos", "ca": "Articles científics", "zh": "科学论文", "ar": "الأوراق العلمية", "ja": "学術論文", "pt": "Artigos científicos", "fr": "Articles scientifiques", "de": "Wissenschaftliche Aufsätze", "it": "Articoli scientifici", "el": "Επιστημονικά άρθρα", "ru": "Научные статьи" },
     "summary": {
