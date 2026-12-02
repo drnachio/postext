@@ -88,6 +88,11 @@ export interface ResolvedBodyTextConfig {
   citationBreakPenalty: number;
   operatorBreaks: CompositionRule;
   operatorBreakPenalty: number;
+  wordTies: CompositionRule;
+  wordTiePenalty: number;
+  /** The language whose words `wordTies` keeps together: the document's,
+   *  when it is written in Cyrillic. */
+  wordTieLanguage?: string;
   avoidRuntsInLists: boolean;
   tightenRunts: boolean;
   maxRuntTracking: number;

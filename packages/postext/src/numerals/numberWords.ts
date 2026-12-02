@@ -3,7 +3,8 @@
  * "vigesimoprimero", 二十一, 第二十一, الحادي والعشرون — for heading numbering
  * templates (`{1:words}`, `{1:ordinal}`) and the `{numberWords}` /
  * `{numberOrdinalWords}` design placeholders. English, Spanish, French,
- * Italian, German, Catalan, Portuguese, Greek, Chinese (in the document's
+ * Italian, German, Catalan, Portuguese, Greek, the Slavic languages of the Cyrillic script
+ * (Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian), Chinese (in the document's
  * script: 一万 / 一萬), Japanese (百一, where Chinese writes 一百零一) and Arabic;
  * any other language takes the English words, like the other localised
  * strings (table continuation labels). Masculine forms by default, as a
@@ -12,7 +13,9 @@
  * ("lección primera", الليلة الأولى), German the strong endings of a
  * heading without an article ("Erstes Kapitel", see
  * {@link NumberWordsOptions}). Greek is neuter by default, as a κεφάλαιο
- * is numbered ("Κεφάλαιο πρώτο"), and has the other two genders.
+ * is numbered ("Κεφάλαιο πρώτο"), and has the other two genders;
+ * the Slavic ordinals take the gender of their chapter («Глава первая»,
+ * «Розділ перший», «Поглавље прво») and have all three.
  */
 import { stringsKeyOf } from '../hyphenation/locale.js';
 import { chineseNumeral } from './chineseNumerals.js';
@@ -23,18 +26,20 @@ import {
   portugueseCardinal, portugueseOrdinal, type RomanceGender,
 } from './romanceNumberWords.js';
 import { germanCardinal, germanOrdinal } from './germanNumberWords.js';
+import { slavicCardinal, slavicOrdinal, SLAVIC_HEADING_GENDER, type SlavicLanguage } from './slavicNumberWords.js';
 import { greekCardinal, greekOrdinal, type GreekGender } from './greekNumberWords.js';
 import { toCapitals } from '../pipeline/text/greekCaps.js';
 
 /** Cardinal ("twenty-one") or ordinal ("twenty-first"). */
 export type NumberWordsKind = 'cardinal' | 'ordinal';
 
-/** The gender of the counted noun. `'neuter'` is German's and Greek's;
+/** The gender of the counted noun. `'neuter'` is German's, Greek's and the
+ *  Slavic languages';
  *  the other languages read it as masculine. */
 export type NumberWordsGender = 'masculine' | 'feminine' | 'neuter';
 
 /** How a language that inflects its number words writes them. Arabic reads
- *  both fields, the Romance languages and German the gender; English,
+ *  both fields, the Romance languages, German and the Slavic languages the gender; English,
  *  Chinese and Japanese ignore them. */
 export interface NumberWordsOptions {
   /** The gender of the counted noun: الفصل الأول but الليلة الأولى, واحد
@@ -43,7 +48,9 @@ export interface NumberWordsOptions {
    *  German, where no gender gives the weak ordinal after the article
    *  ("das erste Kapitel") and a gender the strong one ("Erster Teil",
    *  "Erste Lektion", "Erstes Kapitel"), and in Greek, where it is
-   *  `'neuter'` («κεφάλαιο πρώτο», but «ενότητα πρώτη», «τόμος πρώτος»). */
+   *  `'neuter'` («κεφάλαιο πρώτο», but «ενότητα πρώτη», «τόμος πρώτος»), and in the
+   *  Slavic ordinals, where it is the gender of the chapter («Глава
+   *  первая», «Розділ перший», «Поглавље прво»). */
   gender?: NumberWordsGender;
   /** `'classical'` spells the Arabic hundreds مائة (Bulaq orthography);
    *  default `'modern'`, مئة. */
@@ -52,12 +59,12 @@ export interface NumberWordsOptions {
 
 /** Largest number spelled out; anything past it prints in digits. */
 const MAX_CARDINAL = 999_999;
-/** Largest Spanish, Catalan, Portuguese and Greek ordinal spelled out. */
+/** Largest Spanish, Catalan, Portuguese, Greek and Slavic ordinal spelled out. */
 const MAX_ORDINAL_IBERIAN = 999;
 
-type Language = 'en' | 'es' | 'fr' | 'it' | 'de' | 'ca' | 'pt' | 'el' | 'zh-hans' | 'zh-hant' | 'ja' | 'ar';
+type Language = 'en' | 'es' | 'fr' | 'it' | 'de' | 'ca' | 'pt' | 'el' | 'zh-hans' | 'zh-hant' | 'ja' | 'ar' | SlavicLanguage;
 
-const LANGUAGES: ReadonlySet<string> = new Set<Language>(['es', 'fr', 'it', 'de', 'ca', 'pt', 'el', 'zh-hans', 'zh-hant', 'ja', 'ar']);
+const LANGUAGES: ReadonlySet<string> = new Set<Language>(['es', 'fr', 'it', 'de', 'ca', 'pt', 'el', 'zh-hans', 'zh-hant', 'ja', 'ar', 'ru', 'uk', 'be', 'bg', 'sr', 'mk']);
 
 function language(locale: string | undefined): Language {
   const key = stringsKeyOf(locale ?? 'en');
@@ -202,11 +209,11 @@ function esOrdinal(n: number): string {
  * `n` spelled out in lower case, in the document language (`locale`:
  * `'es'` or a Spanish tag gives Spanish, and likewise French, Italian,
  * German, Catalan, Portuguese — Brazilian unless the tag names another
- * region; German with *ss* in Switzerland — and Greek (`grc` too), a Chinese tag Chinese numerals
+ * region; German with *ss* in Switzerland — and Greek (`grc` too), the Slavic languages of the Cyrillic script, a Chinese tag Chinese numerals
  * in its script, a Japanese tag Japanese kanji numerals, an Arabic tag
  * Arabic words in the spelling of `options`, anything else English; the
  * inflecting languages in the gender of `options`). Numbers past 999 999
- * (Spanish, Catalan, Portuguese and Greek ordinals: past 999; Chinese and
+ * (Spanish, Catalan, Portuguese, Greek and Slavic ordinals: past 999; Chinese and
  * Japanese: past 10¹⁶ − 1; Arabic: cardinals past 99 999, ordinals past
  * 9 999) print in digits; zero and below print nothing, like the other
  * numeral formats.
@@ -229,6 +236,11 @@ export function numberToWords(n: number, kind: NumberWordsKind = 'cardinal', loc
     const greek: GreekGender = options.gender ?? 'neuter';
     if (kind === 'ordinal') return n > MAX_ORDINAL_IBERIAN ? String(n) : greekOrdinal(n, greek);
     return n > MAX_CARDINAL ? String(n) : greekCardinal(n, greek);
+  }
+  if (lang in SLAVIC_HEADING_GENDER) {
+    const slavic = lang as SlavicLanguage;
+    if (kind === 'ordinal') return n > MAX_ORDINAL_IBERIAN ? String(n) : slavicOrdinal(n, slavic, options.gender ?? SLAVIC_HEADING_GENDER[slavic]);
+    return n > MAX_CARDINAL ? String(n) : slavicCardinal(n, slavic, options.gender);
   }
   if (lang === 'ja') {
     // The counted kanji numerals as they are read (二十一, 百一, 一万一:

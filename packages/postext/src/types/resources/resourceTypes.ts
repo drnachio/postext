@@ -1,4 +1,4 @@
-import type { ArabicNumeralStyle, EastAsianNumeralStyle } from '../../numerals/numbering.js';
+import type { ArabicNumeralStyle, CyrillicNumeralStyle, EastAsianNumeralStyle } from '../../numerals/numbering.js';
 import type { Dimension } from '../page.js';
 import type { CaptionStyleConfig } from './tableStyles.js';
 
@@ -32,7 +32,8 @@ export type ResourceCounterFormat =
   | 'alpha-lower'
   | 'alpha-upper'
   | EastAsianNumeralStyle
-  | ArabicNumeralStyle;
+  | ArabicNumeralStyle
+  | CyrillicNumeralStyle;
 
 /** When the per-type counter resets back to its starting value. `'never'`
  *  yields a single document-wide running count; `'h1'..'h6'` resets the

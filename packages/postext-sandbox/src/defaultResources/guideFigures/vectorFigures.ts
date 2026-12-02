@@ -26,6 +26,7 @@ const ROSETTE = byLang(
   { aria: 'Vektorrosette aus Blütenblättern, Ringen und Mikroschrift', micro: 'Postext · Vektor · Zoom · ' },
   { aria: 'rosetta vettoriale di petali, anelli e microtesto', micro: 'Postext · vettoriale · zoom · ' },
   { aria: 'διανυσματικός ρόδακας από πέταλα, δακτυλίους και μικροκείμενο', micro: 'Postext · διανυσματικό · μεγέθυνση · ' },
+  { aria: 'векторная розетка из лепестков, колец и микротекста', micro: 'Postext · вектор · масштаб · ' },
 );
 
 export function vectorRosetteSvg(lang: GuideLang): string {
@@ -63,6 +64,7 @@ const CHART = byLang(
   { aria: 'Vektordiagramm mit Fläche und Linie, mit Achsen und Beschriftungen', months: ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.'], pages: 'Seiten pro Sekunde', chapters: 'Kapitel' },
   { aria: 'grafico vettoriale ad area e a linea con assi ed etichette', months: ['gen.', 'feb.', 'mar.', 'apr.', 'mag.', 'giu.', 'lug.', 'ago.'], pages: 'pagine al secondo', chapters: 'capitoli' },
   { aria: 'διανυσματικό διάγραμμα επιφάνειας και γραμμής με άξονες και ετικέτες', months: ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν', 'Ιουλ', 'Αυγ'], pages: 'σελίδες ανά δευτερόλεπτο', chapters: 'κεφάλαια' },
+  { aria: 'векторная диаграмма с областью и линией, осями и подписями', months: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг'], pages: 'страниц в секунду', chapters: 'главы' },
 );
 
 export function vectorChartSvg(lang: GuideLang): string {
@@ -106,6 +108,7 @@ const CLIP = byLang(
   { aria: 'Vektorkomposition mit Beschneidungspfaden, wiederverwendeten Elementen und Transparenz', clip: 'Beschneidungspfad', opacity: 'Deckkraft' },
   { aria: 'composizione vettoriale con tracciati di ritaglio, elementi riutilizzati e trasparenze', clip: 'ritaglio', opacity: 'opacità' },
   { aria: 'διανυσματική σύνθεση με διαδρομές αποκοπής, επαναχρησιμοποιούμενα στοιχεία και διαφάνεια', clip: 'αποκοπή', opacity: 'αδιαφάνεια' },
+  { aria: 'векторная композиция с обтравочными контурами, повторяемыми элементами и прозрачностью', clip: 'обтравка', opacity: 'непрозрачность' },
 );
 
 export function vectorClipSvg(lang: GuideLang): string {

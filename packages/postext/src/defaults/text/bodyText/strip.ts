@@ -6,7 +6,7 @@ import { dimensionsEqual, colorsEqual } from '../../shared.js';
 import { stripVerseDefaults } from '../verse.js';
 import { isArabicScriptLanguage, DEFAULT_KASHIDA_CONFIG } from './arabic.js';
 import { DEFAULT_BODY_TEXT_CONFIG, hyphenationEqual } from './defaults.js';
-import { stripBlockquoteDefaults } from './resolve.js';
+import { defaultWordTies, stripBlockquoteDefaults } from './resolve.js';
 import { legacyBindingRule } from './legacyBinding.js';
 
 /** Whether `hyphenation` names patterns other than the ones a document in
@@ -301,6 +301,15 @@ export function stripBodyTextDefaults(
       (result as Record<string, unknown>)[key] = value;
       hasOverride = true;
     }
+  }
+  // The word-tie rule (#1747): its default follows the document's language.
+  if (bodyText.wordTies !== undefined && bodyText.wordTies !== defaultWordTies(documentLocale)) {
+    result.wordTies = bodyText.wordTies;
+    hasOverride = true;
+  }
+  if (bodyText.wordTiePenalty !== undefined && bodyText.wordTiePenalty !== DEFAULT_BODY_TEXT_CONFIG.wordTiePenalty) {
+    result.wordTiePenalty = bodyText.wordTiePenalty;
+    hasOverride = true;
   }
   if (bodyText.avoidRuntsInLists !== undefined && bodyText.avoidRuntsInLists !== DEFAULT_BODY_TEXT_CONFIG.avoidRuntsInLists) {
     result.avoidRuntsInLists = bodyText.avoidRuntsInLists;

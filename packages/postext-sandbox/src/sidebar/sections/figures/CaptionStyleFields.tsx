@@ -242,6 +242,24 @@ export function CaptionStyleFields({
           isDefault={unset('labelSeparator')}
           onReset={() => resetField('labelSeparator')}
         />
+        <ToggleSwitch
+          label={labels.captionLabelOwnLine}
+          tooltip={labels.captionLabelOwnLineTooltip}
+          checked={cs.labelLine === 'own'}
+          onChange={(own) => update({ labelLine: own ? 'own' : 'inline' })}
+          isDefault={unset('labelLine')}
+          onReset={() => resetField('labelLine')}
+        />
+        {cs.labelLine === 'own' && (
+          <SelectInput
+            label={labels.alignmentLabel} tooltip={labels.alignmentHelp}
+            value={cs.labelAlign ?? (cs.align === 'center' || cs.align === 'right' ? cs.align : 'left')}
+            options={alignOptions}
+            onChange={(v) => update({ labelAlign: v as 'left' | 'center' | 'right' })}
+            isDefault={unset('labelAlign')}
+            onReset={() => resetField('labelAlign')}
+          />
+        )}
       </CollapsibleSection>
 
       <CollapsibleSection title={labels.captionDescriptionGroup} sectionId={`${sectionIdPrefix}.description`} variant="subsection">

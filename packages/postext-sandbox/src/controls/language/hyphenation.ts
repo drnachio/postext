@@ -3,7 +3,7 @@ import { chineseScriptOf, isJapaneseLanguage, type HyphenationLocale, type Poste
 /** Hyphenation dictionary for each app locale, used when the document's
  *  configuration does not name one. */
 export const LOCALE_TO_HYPHENATION: Record<string, HyphenationLocale> = {
-  en: 'en-us', es: 'es', fr: 'fr', de: 'de', it: 'it', pt: 'pt', ca: 'ca', nl: 'nl', el: 'el',
+  en: 'en-us', es: 'es', fr: 'fr', de: 'de', it: 'it', pt: 'pt', ca: 'ca', nl: 'nl', el: 'el', ru: 'ru',
 };
 
 /** The language a document that names none is read in: the interface's.

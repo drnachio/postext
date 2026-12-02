@@ -375,6 +375,8 @@ const LEANING_WORDS = new Set([
   'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'de', 'del', 'al', 'y', 'o', 'en', 'con', 'por', 'para', 'mi', 'tu', 'su', 'que',
   'le', 'les', 'une', 'des', 'du', 'et', 'ou', 'au', 'aux', 'ce', 'ma', 'ta', 'sa', 'mon', 'ton', 'son', 'je', 'tu', 'il', 'ne',
   'els', 'l', 'd', 'per', 'amb', 'es', 'em', 'et',
+  'а', 'без', 'в', 'во', 'до', 'за', 'и', 'из', 'к', 'ко', 'на', 'не', 'ни', 'но', 'о', 'об', 'от', 'по', 'под', 'при', 'про', 'с', 'со', 'у', 'я', 'мы', 'ты', 'вы',
+  'і', 'й', 'та', 'що', 'з', 'із', 'від', 'для', 'се', 'су', 'са', 'да', 'је', 'ја',
 ]);
 
 /** Penalty of a break at the space starting at `k`: cheap after the end of

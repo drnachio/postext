@@ -7,7 +7,7 @@
  * corner by the spine.
  */
 
-import { DEFAULT_SPINE_TEXT } from '../defaults/output/production.js';
+import { defaultSpineText } from '../defaults/output/production.js';
 import type { PageTemplate } from '../composed/types/templates.js';
 import type { FrameConfig } from '../composed/types/frames.js';
 import type { DesignElement, DesignImageElement } from '../types/designElements.js';
@@ -57,8 +57,10 @@ export const BARCODE_RESOURCE_ID = `${COVER_ID_PREFIX}-isbn`;
 export interface CoverPageOptions {
   /** The cover's design (`PostextConfig.cover`). */
   cover?: CoverConfig;
-  /** How the spine is lettered (see `DEFAULT_SPINE_TEXT`). */
+  /** How the spine is lettered (see `defaultSpineText`). */
   spineText?: ProductionVersion['spineText'];
+  /** The document language, whose spines are lettered its way. */
+  locale?: string;
   /** The ISBN as written: its barcode goes in the back cover. */
   isbn?: string;
   isbnAddOn?: string;
@@ -175,7 +177,7 @@ function svgResource(id: string, w: number, h: number, extra: Partial<Resource> 
 export function coverPage(sheet: ProductionSheet, options: CoverPageOptions = {}): CoverPage {
   const cover = options.cover;
   const issues: CoverIssue[] = [];
-  const spineText = { ...DEFAULT_SPINE_TEXT, ...options.spineText };
+  const spineText = { ...defaultSpineText(options.locale), ...options.spineText };
   const frames: FrameConfig[] = [];
   for (const zone of sheet.zones) {
     if (!SLOT_ZONES.has(zone.name)) continue;

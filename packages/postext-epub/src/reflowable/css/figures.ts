@@ -85,6 +85,9 @@ export function createFigureRules(deps: FigureRulesDeps) {
         color(c.labelColor),
         c.labelBold ? 'font-weight: bold' : undefined,
         `font-style: ${c.labelItalic ? 'italic' : 'normal'}`,
+        // A label on a line of its own (#1747).
+        c.labelLine === 'own' && 'display: block',
+        c.labelLine === 'own' && `text-align: ${ALIGN[c.labelAlign ?? c.align] ?? 'start'}`,
       ],
       note: [
         `font-size: ${em(note.fontSize)}`,

@@ -1,5 +1,5 @@
-import type { PostextConfig, ResourceType } from '../../types.js';
-import { presentTag, stringsFor } from '../../hyphenation/locale.js';
+import type { CaptionStyleConfig, PostextConfig, ResourceType } from '../../types.js';
+import { cyrillicLanguageOf, presentTag, stringsFor } from '../../hyphenation/locale.js';
 
 /** Localised display strings for a built-in resource type. The numbering
  *  behaviour (template, reset, counter format) is language-independent and
@@ -53,6 +53,78 @@ const BUILTIN_TYPE_STRINGS: Record<string, { figure: ResourceTypeStrings; table:
     table: { name: 'Πίνακας', namePlural: 'Πίνακες', shortLabel: 'Πίν.', captionPrefix: 'Πίνακας' },
     video: { name: 'Βίντεο', namePlural: 'Βίντεο', shortLabel: 'Βίντεο', captionPrefix: 'Βίντεο' },
     example: { name: 'Παράδειγμα', namePlural: 'Παραδείγματα', shortLabel: 'Παρ.', captionPrefix: 'Παράδειγμα' },
+  },
+  ru: {
+    figure: { name: 'Рисунок', namePlural: 'Рисунки', shortLabel: 'Рис.', captionPrefix: 'Рис.' },
+    table: { name: 'Таблица', namePlural: 'Таблицы', shortLabel: 'Табл.', captionPrefix: 'Таблица' },
+    video: { name: 'Видео', namePlural: 'Видео', shortLabel: 'Видео', captionPrefix: 'Видео' },
+    example: { name: 'Пример', namePlural: 'Примеры', shortLabel: 'Пример', captionPrefix: 'Пример' },
+  },
+  uk: {
+    figure: { name: 'Рисунок', namePlural: 'Рисунки', shortLabel: 'Рис.', captionPrefix: 'Рис.' },
+    table: { name: 'Таблиця', namePlural: 'Таблиці', shortLabel: 'Табл.', captionPrefix: 'Таблиця' },
+    video: { name: 'Відео', namePlural: 'Відео', shortLabel: 'Відео', captionPrefix: 'Відео' },
+    example: { name: 'Приклад', namePlural: 'Приклади', shortLabel: 'Приклад', captionPrefix: 'Приклад' },
+  },
+  be: {
+    figure: { name: 'Малюнак', namePlural: 'Малюнкі', shortLabel: 'Мал.', captionPrefix: 'Мал.' },
+    table: { name: 'Табліца', namePlural: 'Табліцы', shortLabel: 'Табл.', captionPrefix: 'Табліца' },
+    video: { name: 'Відэа', namePlural: 'Відэа', shortLabel: 'Відэа', captionPrefix: 'Відэа' },
+    example: { name: 'Прыклад', namePlural: 'Прыклады', shortLabel: 'Прыклад', captionPrefix: 'Прыклад' },
+  },
+  bg: {
+    figure: { name: 'Фигура', namePlural: 'Фигури', shortLabel: 'Фиг.', captionPrefix: 'Фиг.' },
+    table: { name: 'Таблица', namePlural: 'Таблици', shortLabel: 'Табл.', captionPrefix: 'Таблица' },
+    video: { name: 'Видео', namePlural: 'Видеа', shortLabel: 'Видео', captionPrefix: 'Видео' },
+    example: { name: 'Пример', namePlural: 'Примери', shortLabel: 'Пример', captionPrefix: 'Пример' },
+  },
+  sr: {
+    figure: { name: 'Слика', namePlural: 'Слике', shortLabel: 'Сл.', captionPrefix: 'Слика' },
+    table: { name: 'Табела', namePlural: 'Табеле', shortLabel: 'Таб.', captionPrefix: 'Табела' },
+    video: { name: 'Видео', namePlural: 'Видео', shortLabel: 'Видео', captionPrefix: 'Видео' },
+    example: { name: 'Пример', namePlural: 'Примери', shortLabel: 'Прим.', captionPrefix: 'Пример' },
+  },
+  mk: {
+    figure: { name: 'Слика', namePlural: 'Слики', shortLabel: 'Сл.', captionPrefix: 'Слика' },
+    table: { name: 'Табела', namePlural: 'Табели', shortLabel: 'Таб.', captionPrefix: 'Табела' },
+    video: { name: 'Видео', namePlural: 'Видеа', shortLabel: 'Видео', captionPrefix: 'Видео' },
+    example: { name: 'Пример', namePlural: 'Примери', shortLabel: 'Пример', captionPrefix: 'Пример' },
+  },
+  kk: {
+    figure: { name: 'Сурет', namePlural: 'Суреттер', shortLabel: 'Сурет', captionPrefix: 'Сурет' },
+    table: { name: 'Кесте', namePlural: 'Кестелер', shortLabel: 'Кесте', captionPrefix: 'Кесте' },
+    video: { name: 'Бейне', namePlural: 'Бейнелер', shortLabel: 'Бейне', captionPrefix: 'Бейне' },
+    example: { name: 'Мысал', namePlural: 'Мысалдар', shortLabel: 'Мысал', captionPrefix: 'Мысал' },
+  },
+  ky: {
+    figure: { name: 'Сүрөт', namePlural: 'Сүрөттөр', shortLabel: 'Сүрөт', captionPrefix: 'Сүрөт' },
+    table: { name: 'Таблица', namePlural: 'Таблицалар', shortLabel: 'Табл.', captionPrefix: 'Таблица' },
+    video: { name: 'Видео', namePlural: 'Видеолор', shortLabel: 'Видео', captionPrefix: 'Видео' },
+    example: { name: 'Мисал', namePlural: 'Мисалдар', shortLabel: 'Мисал', captionPrefix: 'Мисал' },
+  },
+  tt: {
+    figure: { name: 'Рәсем', namePlural: 'Рәсемнәр', shortLabel: 'Рәс.', captionPrefix: 'Рәсем' },
+    table: { name: 'Таблица', namePlural: 'Таблицалар', shortLabel: 'Табл.', captionPrefix: 'Таблица' },
+    video: { name: 'Видео', namePlural: 'Видеолар', shortLabel: 'Видео', captionPrefix: 'Видео' },
+    example: { name: 'Мисал', namePlural: 'Мисаллар', shortLabel: 'Мисал', captionPrefix: 'Мисал' },
+  },
+  ba: {
+    figure: { name: 'Һүрәт', namePlural: 'Һүрәттәр', shortLabel: 'Һүр.', captionPrefix: 'Һүрәт' },
+    table: { name: 'Таблица', namePlural: 'Таблицалар', shortLabel: 'Табл.', captionPrefix: 'Таблица' },
+    video: { name: 'Видео', namePlural: 'Видеолар', shortLabel: 'Видео', captionPrefix: 'Видео' },
+    example: { name: 'Миҫал', namePlural: 'Миҫалдар', shortLabel: 'Миҫал', captionPrefix: 'Миҫал' },
+  },
+  tg: {
+    figure: { name: 'Расм', namePlural: 'Расмҳо', shortLabel: 'Расм', captionPrefix: 'Расм' },
+    table: { name: 'Ҷадвал', namePlural: 'Ҷадвалҳо', shortLabel: 'Ҷадв.', captionPrefix: 'Ҷадвал' },
+    video: { name: 'Видео', namePlural: 'Видеоҳо', shortLabel: 'Видео', captionPrefix: 'Видео' },
+    example: { name: 'Мисол', namePlural: 'Мисолҳо', shortLabel: 'Мисол', captionPrefix: 'Мисол' },
+  },
+  mn: {
+    figure: { name: 'Зураг', namePlural: 'Зургууд', shortLabel: 'Зураг', captionPrefix: 'Зураг' },
+    table: { name: 'Хүснэгт', namePlural: 'Хүснэгтүүд', shortLabel: 'Хүснэгт', captionPrefix: 'Хүснэгт' },
+    video: { name: 'Видео', namePlural: 'Видеонууд', shortLabel: 'Видео', captionPrefix: 'Видео' },
+    example: { name: 'Жишээ', namePlural: 'Жишээнүүд', shortLabel: 'Жишээ', captionPrefix: 'Жишээ' },
   },
   pt: {
     figure: { name: 'Figura', namePlural: 'Figuras', shortLabel: 'Fig.', captionPrefix: 'Figura' },
@@ -122,6 +194,19 @@ export function documentLocale(config: PostextConfig | undefined): string {
   return presentTag(config?.locale) ?? presentTag(config?.bodyText?.hyphenation?.locale) ?? 'en';
 }
 
+/** Cyrillic languages whose tables carry their captions as in most Latin
+ *  books, on one line. */
+const INLINE_TABLE_CAPTIONS: ReadonlySet<string> = new Set(['mk', 'sr']);
+
+/** The caption of a table in the Russian tradition (#1747), Bulgarian
+ *  included: over the table, «Таблица 1» on a line of its own set right and
+ *  the title centred under it. */
+function defaultTableCaption(locale: string): CaptionStyleConfig | undefined {
+  const language = cyrillicLanguageOf(locale);
+  if (language === undefined || INLINE_TABLE_CAPTIONS.has(language)) return undefined;
+  return { position: 'above', labelLine: 'own', labelAlign: 'right', align: 'center' };
+}
+
 /** Built-in resource types provided when a config does not define its own,
  *  localised to `locale` (defaults to English): figures, tables and videos
  *  (#454), each numbered on its own. All reset their counter on
@@ -132,6 +217,7 @@ export function documentLocale(config: PostextConfig | undefined): string {
 export function defaultResourceTypes(locale = 'en'): ResourceType[] {
   const s = stringsForLocale(locale);
   const numberingTemplate = s.numberingTemplate ?? '{h1}.{n}';
+  const tableCaption = defaultTableCaption(locale);
   return [
     {
       id: 'figure',
@@ -146,6 +232,7 @@ export function defaultResourceTypes(locale = 'en'): ResourceType[] {
       numberingTemplate,
       resetOn: 'h1',
       counterFormat: 'decimal',
+      ...(tableCaption ? { captionStyle: tableCaption } : {}),
     },
     defaultVideoResourceType(locale),
   ];

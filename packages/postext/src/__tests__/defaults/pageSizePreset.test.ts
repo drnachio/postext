@@ -29,7 +29,9 @@ describe('resolvePageConfig size presets', () => {
     ['berliner', 315, 470],
     ['tabloid', 280, 430],
     ['compact', 297, 420],
-  ] as const)('sizes the %s newspaper format in millimetres (#506)', (preset, w, h) => {
+    ['84x108/32', 130, 200],
+    ['60x90/16', 145, 215],
+  ] as const)('sizes the %s format in millimetres (#506, #1747)', (preset, w, h) => {
     const page = resolvePageConfig({ sizePreset: preset });
     expect(page.width).toEqual({ value: w, unit: 'mm' });
     expect(page.height).toEqual({ value: h, unit: 'mm' });

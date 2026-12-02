@@ -600,9 +600,9 @@ A part can also recolour the book. Colours in the configuration can be linked to
 
 \`:::pagebreak\` starts a new page, and can ask for an odd or even one, adding a blank page when needed. \`:::numbering\` switches the page-number sequence from the next page on, which is how front matter numbered in roman numerals hands over to arabic page numbers at chapter one. And where a passage wants a little more air above it, \`:::space\` leaves a blank line, or \`:::space{lines=2}\` two; extra blank lines in the Markdown add nothing, as in any Markdown.
 
-# One book, many languages {#languages lead="This guide exists in eleven editions, in five scripts and two directions, and they share one design. Each edition keeps only what its language needs to say differently." summary="Editions, general settings, overrides, scripts and directions"}
+# One book, many languages {#languages lead="This guide exists in twelve editions, in six scripts and two directions, and they share one design. Each edition keeps only what its language needs to say differently." summary="Editions, general settings, overrides, scripts and directions"}
 
-A translated book is usually a second book. Its designer opens the first one, saves a copy and starts changing things, and from then on every correction to the design has to be made twice, or eleven times, by hand. Postext keeps the editions of a book together instead: one project with a set of chapters for each language, one shared design and, for each language, a short list of the settings it sets otherwise. This guide is one such project, with eleven editions.
+A translated book is usually a second book. Its designer opens the first one, saves a copy and starts changing things, and from then on every correction to the design has to be made twice, or twelve times, by hand. Postext keeps the editions of a book together instead: one project with a set of chapters for each language, one shared design and, for each language, a short list of the settings it sets otherwise. This guide is one such project, with twelve editions.
 
 ## Editions
 
@@ -617,7 +617,7 @@ The design of a book in several languages is held in two layers. The **general s
 The Design panel shows the two layers with a switch at its head, between _All languages_ and the current language only. With the switch on one language, a field that language overrides carries a mark, and the panel can send a value to the general layer or bring an edition back to it. A short list at the head of the panel names every setting the language sets for itself, so an override never hides in a corner of five hundred fields.
 
 :::callout{type="note" title="How this guide is set"}
-The seven editions in the Latin script share almost everything: of the settings that make the design, each sets a few dozen for itself, and all of them are words, the titles of its boxes, the names of its colours, styles and figures, the title in its running heads and the language of its hyphenation. The Greek edition sets the same design in typefaces that have the Greek alphabet. The Arabic, Chinese and Japanese editions keep the same page, palette and parts, and set their type, direction and writing mode for their scripts.
+The seven editions in the Latin script share almost everything: of the settings that make the design, each sets a few dozen for itself, and all of them are words, the titles of its boxes, the names of its colours, styles and figures, the title in its running heads and the language of its hyphenation. The Greek and Russian editions set the same design in typefaces that have their alphabets. The Arabic, Chinese and Japanese editions keep the same page, palette and parts, and set their type, direction and writing mode for their scripts.
 :::
 
 Those numbers are shown in :ref{id="edition-layers"}. The split is not an accident of how the guide was written: it is the smallest override each edition can have, computed by the engine from the editions themselves.
@@ -628,9 +628,9 @@ The document's language is a setting, \`locale\`, and it reaches beyond hyphenat
 
 No typeface holds every character. A Latin face may lack the mathematical letters, the arrows or the Greek of a quotation, and the **symbol font** of the Typography group sets those characters, on screen, in the PDF and in the EPUB, where the face would leave an empty box. The Checks panel names each paragraph whose characters no face of the book can draw, before any of them reaches the press.
 
-## Five scripts, two directions
+## Six scripts, two directions
 
-The editions of this guide use every kind of typesetting the engine knows. The Latin editions and the Greek one are set left to right, justified and hyphenated. The **Arabic** edition reads from the right and is bound on the right: its lines are justified with kashida, stretching letters where the script allows, not only by widening spaces, numbers and Latin words keep their direction inside the line, and figures whose layout follows reading order are mirrored.
+The editions of this guide use every kind of typesetting the engine knows. The Latin editions, the Greek one and the Russian one are set left to right, justified and hyphenated. The **Arabic** edition reads from the right and is bound on the right: its lines are justified with kashida, stretching letters where the script allows, not only by widening spaces, numbers and Latin words keep their direction inside the line, and figures whose layout follows reading order are mirrored.
 
 The **Chinese** and **Japanese** editions are set vertically, in columns read top to bottom and right to left, bound on the right like the Arabic one. Their lines follow the rules each language has written down for itself: which punctuation can start or end a line, how much space a comma takes, where Latin words turn on their side and where short numbers stand upright in the column. Japanese adds **ruby**:index{term="ruby"}, small readings set beside difficult characters, written in the Markdown as \`:ruby[…]{rt="…"}\`, or in a shorter form between braces that gives each character its reading after a bar.
 
@@ -656,7 +656,7 @@ The chapters so far set text in columns that run from page to page, and the engi
 
 :index{term="composed pages"}A **page template** is part of the configuration:index{term="page templates"}, under \`pageTemplates\`. It names a set of **frames**: rectangles placed on the page by an anchor and an offset or by a cell of a grid, with a width, a height and a box style drawn from the callout styles of the book. A frame can be as tall as its content, fixed, or run to the edge of the page; frames can be stacked or set in a row as a **group**, so when one grows the others move with it. A template also carries a **decoration**: rules, bands, pictures and short texts placed once the frames are in place, so a band can hang from a box and follow it.
 
-No words live in a template. A frame has a name, a size and a look; the title it prints, the text it holds and the picture it frames all come from the page that uses it. That is what lets the eleven editions of this guide share one template for the quick-reference sheet that closes the book, before the index: each fills the same frames with its own words.
+No words live in a template. A frame has a name, a size and a look; the title it prints, the text it holds and the picture it frames all come from the page that uses it. That is what lets the twelve editions of this guide share one template for the quick-reference sheet that closes the book, before the index: each fills the same frames with its own words.
 
 ## Filling the frames from the Markdown
 
@@ -894,7 +894,7 @@ Everything described in this book can be tried right now, without writing code. 
 
 ## A tour of the interface
 
-:index{term="Sandbox"}The interface follows the layout of a familiar code editor, sketched in :ref{id="sandbox-ui"}. An **activity bar** on the left switches between eight panels — Books, Chapters, Text, Resources, Fonts, Design, Cover and Checks, the last with a count of open issues. A resizable **sidebar** holds the active panel; clicking the active icon collapses it. The **viewport** on the right shows the same layout in six tabs: Canvas, PDF, Folio, HTML, EPUB 3 and SCORM. The interface speaks English, Spanish, Catalan, French, German, Italian, Greek, Brazilian Portuguese, Simplified Chinese, Japanese and Arabic, and runs from right to left in Arabic; a setting for large buttons and fields makes every control easier to reach by touch or with an unsteady hand.
+:index{term="Sandbox"}The interface follows the layout of a familiar code editor, sketched in :ref{id="sandbox-ui"}. An **activity bar** on the left switches between eight panels — Books, Chapters, Text, Resources, Fonts, Design, Cover and Checks, the last with a count of open issues. A resizable **sidebar** holds the active panel; clicking the active icon collapses it. The **viewport** on the right shows the same layout in six tabs: Canvas, PDF, Folio, HTML, EPUB 3 and SCORM. The interface speaks English, Spanish, Catalan, French, German, Italian, Greek, Russian, Brazilian Portuguese, Simplified Chinese, Japanese and Arabic, and runs from right to left in Arabic; a setting for large buttons and fields makes every control easier to reach by touch or with an unsteady hand.
 
 The sidebar and the viewport share the window, and the boundary between them can be dragged. Every panel and the viewport remember their state between visits: the zoom and view mode of the canvas, the column mode of the HTML view, the groups open in the Design panel. The theme and the interface language are switched from the foot of the activity bar, and the language of the interface is independent of the language of the book.
 
@@ -938,7 +938,7 @@ The **Checks** panel lists everything the engine noticed while setting the book:
 
 Your work is saved in the browser as you type. **Projects** are books stored locally, listed under **My books** in the **Books** panel, each with its name, description and cover image; they can be duplicated, exported and imported. **Presets** are read-only books to start from, listed under **Sample books**: this guide and a gallery of showcase editions — an astronomy magazine, an illustrated _Don Quixote_, an environmental magazine, an exhibition catalogue, two university textbooks, _Dream of the Red Chamber_ in Chinese, _One Thousand and One Nights_ in Arabic, bound on the right, and an annotated _Paradise Lost_ with Doré's plates — each set with a design of its own. **Make my own copy** turns one into a project of yours. The menu of a book's row also writes it whole as a PDF, a page of HTML or an EPUB 3, open or not: it is laid out apart from the book on screen, in the language you choose, and the book you are working on is left as it was. The **New** menu opens a .postext file or an InDesign document as a new book.
 
-Presets follow their source. When a preset bundle changes on the server, the Sandbox notices within seconds: an untouched preset is reloaded on its own, and one you have edited shows a banner offering to reload it, so work in progress is never overwritten. Presets can be hidden from the list and shown again, and each one can be opened in any of its languages when it has more than one, like this guide, which comes in English, Spanish, Catalan, French, German, Italian, Greek, Brazilian Portuguese, Simplified Chinese, Arabic and Japanese.
+Presets follow their source. When a preset bundle changes on the server, the Sandbox notices within seconds: an untouched preset is reloaded on its own, and one you have edited shows a banner offering to reload it, so work in progress is never overwritten. Presets can be hidden from the list and shown again, and each one can be opened in any of its languages when it has more than one, like this guide, which comes in English, Spanish, Catalan, French, German, Italian, Greek, Russian, Brazilian Portuguese, Simplified Chinese, Arabic and Japanese.
 
 A book travels as a single **.postext** file: its chapters, configuration, resources and fonts, plus the pagination already computed, so it opens paginated. The recipes of the [Cookbook](https://postext.dev/en/cookbook) open in the Sandbox the same way, as books of your own; a recipe you have opened before asks whether to open your copy, with your changes, or replace it with the published version, which may have been corrected since. And the address bar always holds a permalink to what you are looking at — the book, the language, the viewer, the chapter and the page.
 
@@ -948,7 +948,7 @@ Scroll to a page you like and copy the address from the browser: opening that li
 
 ## Embedding the Sandbox
 
-The Sandbox is itself a package, _postext-sandbox_, a React component that any web application can embed. Its host decides the initial Markdown and configuration, the interface language and every label, the sources of presets it offers, and the theme toggle, language switcher and home link it shows. The Sandbox you are using is exactly that component, embedded in the Postext website, which gives it its labels in the site's eleven languages.
+The Sandbox is itself a package, _postext-sandbox_, a React component that any web application can embed. Its host decides the initial Markdown and configuration, the interface language and every label, the sources of presets it offers, and the theme toggle, language switcher and home link it shows. The Sandbox you are using is exactly that component, embedded in the Postext website, which gives it its labels in the site's twelve languages.
 
 # Output: canvas, HTML, PDF and EPUB {#output lead="One tree, four outputs. The canvas previews, the HTML reads on screen, the PDF goes to press and the EPUB goes to the reader's device, and all of them are written from the same layout." summary="The renderers, accessible PDF, EPUB books and using the library"}
 
@@ -1282,9 +1282,9 @@ The usual path from idea to code is short: an issue describes the problem, a dis
 
 ## Where help counts
 
-Every part of the project welcomes contributors. The **engine** has deep problems — line breaking, balancing, numbering, float placement — and approachable ones in its tests and benchmarks. The **PDF backend** has font embedding, colour management and accessibility. The **Sandbox** has its panels, its editors and its translations, organised so every interface string is added the same way in every language. **Design and typography** need people who know editorial traditions, especially those of scripts the engine does not yet serve well. And the **documentation** and its translations, currently in English, Spanish, Catalan, French, German, Italian, Greek, Brazilian Portuguese, Simplified Chinese, Japanese and Arabic, are open to anyone who can explain something clearly.
+Every part of the project welcomes contributors. The **engine** has deep problems — line breaking, balancing, numbering, float placement — and approachable ones in its tests and benchmarks. The **PDF backend** has font embedding, colour management and accessibility. The **Sandbox** has its panels, its editors and its translations, organised so every interface string is added the same way in every language. **Design and typography** need people who know editorial traditions, especially those of scripts the engine does not yet serve well. And the **documentation** and its translations, currently in English, Spanish, Catalan, French, German, Italian, Greek, Russian, Brazilian Portuguese, Simplified Chinese, Japanese and Arabic, are open to anyone who can explain something clearly.
 
-The best first step is small: read the contributing guide in the repository, introduce yourself in the discussions, pick an issue labelled _good first issue_, or translate a page of the documentation, which is published in eleven languages.
+The best first step is small: read the contributing guide in the repository, introduce yourself in the discussions, pick an issue labelled _good first issue_, or translate a page of the documentation, which is published in twelve languages.
 
 Most contributions do not require writing code:
 

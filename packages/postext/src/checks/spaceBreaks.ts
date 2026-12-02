@@ -5,7 +5,8 @@
 // prices under `bodyText.citationBreaks` and `operatorBreaks: 'avoid'`
 // (`measure/spaceBreaks.ts`). What `'warn'` and `'avoid'` report.
 import type { VDTBlock, VDTDocument } from '../vdt.js';
-import { ruledSpaces } from '../knuthPlass/spaceBreaks.js';
+import type { ResolvedBodyTextConfig } from '../types.js';
+import { ruledSpaces, type SpaceBreakRules } from '../knuthPlass/spaceBreaks.js';
 import { pageIsVertical } from '../vdt/flowFrames.js';
 import { paragraphLines } from './paragraphLines.js';
 
@@ -20,12 +21,14 @@ export interface SpaceBreakFault {
   nextBlock: VDTBlock;
   /** Index of the line after the break in `nextBlock.lines`. */
   nextLine: number;
-  rule: 'citation' | 'operator';
+  rule: 'citation' | 'operator' | 'tie';
+  /** For a tie: one no editor breaks. */
+  strict?: boolean;
   /** For an operator: whether the line before ends on it (`'end'`) or the
    *  line after starts with it (`'start'`). A citation always opens the
-   *  line after. */
+   *  line after, and a tie lies across the break (`'start'`). */
   edge: 'end' | 'start';
-  /** The citation or the operator, as the text prints it. */
+  /** The citation, the operator or the two words tied, as the text prints it. */
   text: string;
 }
 
@@ -34,9 +37,27 @@ export interface FindSpaceBreaksOptions {
   /** The rules to read. Default: those of the document not at `'allow'`. */
   citations?: boolean;
   operators?: boolean;
+  ties?: boolean;
   /** Only the faults whose line after the break is on this page. Default:
    *  every page. */
   pageIndex?: number;
+}
+
+/** The rules of `body` not at `'allow'` (or those `options` names), or
+ *  undefined when there is none. */
+export function reportedRules(body: ResolvedBodyTextConfig, options: FindSpaceBreaksOptions = {}): SpaceBreakRules | undefined {
+  const citations = options.citations ?? body.citationBreaks !== 'allow';
+  const operators = options.operators ?? body.operatorBreaks !== 'allow';
+  const ties = (options.ties ?? body.wordTies !== 'allow') ? body.wordTieLanguage : undefined;
+  if (!citations && !operators && ties === undefined) return undefined;
+  return { citations, operators, ...(ties !== undefined ? { tieLanguage: ties } : {}) };
+}
+
+/** Whether a fault is reported: under `wordTies: 'avoid'` only the ties no
+ *  editor breaks, a preposition the word spacing left at a line end being
+ *  what the breaker chose. */
+export function reportsTie(body: ResolvedBodyTextConfig, fault: Pick<SpaceBreakFault, 'rule' | 'strict'>): boolean {
+  return fault.rule !== 'tie' || fault.strict === true || body.wordTies === 'warn';
 }
 
 /**
@@ -49,12 +70,9 @@ export interface FindSpaceBreaksOptions {
  */
 export function findSpaceBreaks(doc: VDTDocument, options: FindSpaceBreaksOptions = {}): SpaceBreakFault[] {
   const body = doc.config.bodyText;
-  const rules = {
-    citations: options.citations ?? body.citationBreaks !== 'allow',
-    operators: options.operators ?? body.operatorBreaks !== 'allow',
-  };
+  const rules = reportedRules(body, options);
   const out: SpaceBreakFault[] = [];
-  if (!rules.citations && !rules.operators) return out;
+  if (!rules) return out;
   const vertical = (b: VDTBlock) => {
     const page = doc.pages[b.pageIndex];
     return page !== undefined && pageIsVertical(page);
@@ -66,7 +84,7 @@ export function findSpaceBreaks(doc: VDTDocument, options: FindSpaceBreaksOption
       if (options.pageIndex !== undefined && b.block.pageIndex !== options.pageIndex) continue;
       if (vertical(a.block) || vertical(b.block)) continue;
       const hit = spaceBreakBetween(a.at.text, b.at.text, rules);
-      if (hit) out.push({ block: a.block, line: a.line, nextBlock: b.block, nextLine: b.line, ...hit });
+      if (hit && reportsTie(body, hit)) out.push({ block: a.block, line: a.line, nextBlock: b.block, nextLine: b.line, ...hit });
     }
   }
   return out;
@@ -75,7 +93,7 @@ export function findSpaceBreaks(doc: VDTDocument, options: FindSpaceBreaksOption
 /** The fault of the break between two consecutive lines of one text whose
  *  texts are `before` and `after`, if they were broken at a ruled space
  *  (#1519): also those of a caption, a note or a table cell (#1542). */
-export function spaceBreakBetween(before: string, after: string, rules: { citations: boolean; operators: boolean }): Pick<SpaceBreakFault, 'rule' | 'edge' | 'text'> | undefined {
+export function spaceBreakBetween(before: string, after: string, rules: SpaceBreakRules): Pick<SpaceBreakFault, 'rule' | 'edge' | 'text' | 'strict'> | undefined {
   // Broken at a word space: the line before keeps no hyphen, and both
   // lines have text at the break.
   const head = before.trimEnd();
@@ -85,6 +103,6 @@ export function spaceBreakBetween(before: string, after: string, rules: { citati
   const at = head.length;
   const hit = ruledSpaces(joined, rules).find((s) => s.at === at);
   if (!hit) return undefined;
-  const edge = hit.rule === 'citation' || joined.startsWith(hit.text, at + 1) ? 'start' : 'end';
-  return { rule: hit.rule, edge, text: hit.text };
+  const edge = hit.rule !== 'operator' || joined.startsWith(hit.text, at + 1) ? 'start' : 'end';
+  return { rule: hit.rule, edge, text: hit.text, ...(hit.strict !== undefined ? { strict: hit.strict } : {}) };
 }

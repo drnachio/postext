@@ -53,10 +53,10 @@ export { wordSpacingProfile } from './measureContentBlock/helpers.js';
 const composedFrameCtxs = new WeakMap<BlockMeasureContext, BlockMeasureContext>();
 export function composedFrameMeasureContext(ctx: BlockMeasureContext): BlockMeasureContext {
   const body = ctx.resolved.bodyText;
-  if (body.stacks !== 'avoid' && body.citationBreaks !== 'avoid' && body.operatorBreaks !== 'avoid') return ctx;
+  if (body.stacks !== 'avoid' && body.citationBreaks !== 'avoid' && body.operatorBreaks !== 'avoid' && body.wordTies !== 'avoid') return ctx;
   let out = composedFrameCtxs.get(ctx);
   if (!out) {
-    const allowed = { stacks: 'allow', citationBreaks: 'allow', operatorBreaks: 'allow' } as const;
+    const allowed = { stacks: 'allow', citationBreaks: 'allow', operatorBreaks: 'allow', wordTies: 'allow' } as const;
     out = { ...ctx, resolved: { ...ctx.resolved, bodyText: { ...body, ...allowed } } };
     composedFrameCtxs.set(ctx, out);
   }

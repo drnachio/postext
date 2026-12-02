@@ -42,8 +42,8 @@ afterEach(() => {
 });
 
 describe('hyphenation locale tags (BCP 47)', () => {
-  it('bundles ten dictionaries', () => {
-    expect([...HYPHENATION_LOCALES]).toEqual(['en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl', 'el', 'grc']);
+  it('bundles its dictionaries', () => {
+    expect([...HYPHENATION_LOCALES]).toEqual(['en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl', 'el', 'grc', 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn']);
   });
 
   it('region, script and variant subtags pick the language\'s patterns', () => {

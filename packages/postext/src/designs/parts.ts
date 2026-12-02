@@ -73,6 +73,7 @@ export const DESIGN_PART_KEYS = {
     'bodyText.stacks', 'bodyText.stackMinCharacters', 'bodyText.stackPenalty',
     'bodyText.citationBreaks', 'bodyText.citationBreakPenalty',
     'bodyText.operatorBreaks', 'bodyText.operatorBreakPenalty',
+    'bodyText.wordTies', 'bodyText.wordTiePenalty',
   ],
   headings: ['headings', 'headingStyles', 'toc', 'index', 'crossRefs'],
   lists: ['unorderedLists', 'orderedLists'],

@@ -144,6 +144,7 @@ export function spaceBreakWarnings(doc: VDTDocument): ContentWarning[] {
       ...(f.nextBlock.pageIndex >= 0 ? { pageIndex: f.nextBlock.pageIndex } : {}),
     };
     const lines: [string, string] = [a.text, b.text];
+    if (f.rule === 'tie') return { kind: 'wordTie', text: f.text, lines, ...where };
     return f.rule === 'citation'
       ? { kind: 'citationBreak', text: f.text, lines, ...where }
       : { kind: 'operatorBreak', edge: f.edge, text: f.text, lines, ...where };
@@ -169,8 +170,8 @@ export function snippetEdgeWarnings(
       ...(range ? { sourceStart: range.start, sourceEnd: range.end } : {}),
       pageIndex: f.pageIndex,
     };
-    return f.kind === 'citationBreak'
-      ? { kind: 'citationBreak', text: f.text, lines: f.lines, ...where }
+    return f.kind === 'citationBreak' || f.kind === 'wordTie'
+      ? { kind: f.kind, text: f.text, lines: f.lines, ...where }
       : { kind: f.kind, edge: f.edge, text: f.text, lines: f.lines, ...where };
   });
 }

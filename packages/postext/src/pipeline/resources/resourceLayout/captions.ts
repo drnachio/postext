@@ -15,7 +15,7 @@ import { resolveBodyStyle } from '../../styles.js';
 import type { ResourceNumberingMap } from '../resourceNumbering.js';
 import { type CaptionCitations, resolveCitationSpans } from '../../references/citations.js';
 import { captionLabelText, annotatedSpans, resolveSwatchSpans, resolveRefSpans } from './refSpans.js';
-import { withSnippetCache, snippetMathSpans, measureSnippetLines, snippetRuleBreaking, type SnippetFonts } from './snippets.js';
+import { withSnippetCache, snippetMathSpans, measureSnippetLines, shiftLines, snippetRuleBreaking, type SnippetFonts } from './snippets.js';
 
 /**
  * Measure a resource block (image / svg / table) plus its caption into a
@@ -137,16 +137,28 @@ function layoutCaptionTextIn(input: CaptionTextInput): CaptionTextLayout {
     const suffixSpans: InlineSpan[] = suffix.length > 0
       ? [{ text: `${descSpans.length > 0 ? suffixJoiner(suffix) : ''}${suffix}`, bold: false, italic: true }]
       : [];
-    const allSpans: InlineSpan[] = prefixText.length > 0
-      ? [{ text: prefixText, bold: cs.labelBold, italic: cs.labelItalic, captionLabel: true }, ...descSpans, ...suffixSpans]
+    const bandWidth = Math.max(1, input.width - captionPaddingPx * 2);
+    const captionFonts: SnippetFonts = [captionFontString, captionBoldFontString, captionItalicFontString, captionBoldItalicFontString];
+    const labelSpan = (text: string): InlineSpan => ({ text, bold: cs.labelBold, italic: cs.labelItalic, captionLabel: true });
+    // A label on a line of its own (`labelLine: 'own'`, #1747): no separator
+    // after it, its own alignment, the description under it.
+    const ownLabel = cs.labelLine === 'own' && number !== '' ? prefixText.slice(0, prefixText.length - cs.labelSeparator.length) : '';
+    if (ownLabel.length > 0) {
+      measuredCaption = measureSnippetLines([labelSpan(ownLabel)], captionFonts, bandWidth, captionLineHeightPx, { textAlign: cs.labelAlign ?? cs.align, hyphenate: false });
+    }
+    const allSpans: InlineSpan[] = prefixText.length > 0 && ownLabel.length === 0
+      ? [labelSpan(prefixText), ...descSpans, ...suffixSpans]
       : [...descSpans, ...suffixSpans];
-    measuredCaption = measureSnippetLines(
-      allSpans,
-      [captionFontString, captionBoldFontString, captionItalicFontString, captionBoldItalicFontString],
-      Math.max(1, input.width - captionPaddingPx * 2),
-      captionLineHeightPx,
-      { textAlign: cs.align, ...snippetRuleBreaking(cs.align, resolved, cs.hyphenation ? { fontSizePx: captionFontPx } : undefined) },
-    );
+    if (ownLabel.length === 0 || allSpans.some((s) => s.text.length > 0)) {
+      const text = measureSnippetLines(
+        allSpans,
+        captionFonts,
+        bandWidth,
+        captionLineHeightPx,
+        { textAlign: cs.align, ...snippetRuleBreaking(cs.align, resolved, cs.hyphenation ? { fontSizePx: captionFontPx } : undefined) },
+      );
+      measuredCaption = [...measuredCaption, ...shiftLines(text, 0, measuredCaption.length * captionLineHeightPx)];
+    }
   }
   const captionTextHeight = measuredCaption.length * captionLineHeightPx;
   // Height of the caption band: the text plus the bar padding on both sides.

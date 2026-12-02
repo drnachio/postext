@@ -3,9 +3,9 @@
 // One version's fields: its name, binding, ISBNs, flaps or jacket, the
 // case's material and the spine as the printer gives it.
 
-import { BUILT_IN_BINDING_PROFILES, DEFAULT_SPINE_TEXT, parseIsbn, type BindingMeasures, type ProductionConfig, type ProductionVersion, type ResolvedBindingMeasures } from 'postext/production';
+import { BUILT_IN_BINDING_PROFILES, DEFAULT_SPINE_TEXT, defaultSpineText, parseIsbn, type BindingMeasures, type ProductionConfig, type ProductionVersion, type ResolvedBindingMeasures } from 'postext/production';
 import type { SandboxLabels } from '../../types/labels.js';
-import { useSandboxLabels } from '../../context/SandboxContext.js';
+import { useSandboxLabels, useSandboxSelector } from '../../context/SandboxContext.js';
 import { ShowingDefaultsContext } from '../../controls/fieldContext.js';
 import { CollapsibleSection, NumberInput, SelectInput, TextInput, ToggleSwitch } from '../../controls/index.js';
 import { MEASURE_GROUPS } from '../profiles.js';
@@ -20,6 +20,7 @@ export function VersionFields({ production, version, measures, onChange }: {
   onChange: (patch: Partial<ProductionVersion>) => void;
 }) {
   const labels = useSandboxLabels();
+  const locale = useSandboxSelector((s) => s.config.locale);
   const profiles = bindingProfiles(production);
   const profile = versionProfile(production, version);
   const isCase = profile?.style === 'caseFlat' || profile?.style === 'caseRound';
@@ -62,7 +63,7 @@ export function VersionFields({ production, version, measures, onChange }: {
       )}
       <SelectInput
         label={labels.coverSpineDirection}
-        value={version.spineText?.direction ?? DEFAULT_SPINE_TEXT.direction}
+        value={version.spineText?.direction ?? defaultSpineText(locale).direction}
         variant="segmented"
         options={[{ value: 'topToBottom', label: labels.coverSpineDown }, { value: 'bottomToTop', label: labels.coverSpineUp }]}
         onChange={(d) => onChange({ spineText: { ...version.spineText, direction: d === 'topToBottom' ? 'topToBottom' : 'bottomToTop' } })}

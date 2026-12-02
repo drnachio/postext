@@ -231,7 +231,7 @@ export interface MeasureBlockOptions {
    *  #1463). Joins the cache key only when set. */
   stacks?: { minChars: number; demerits: number };
   /** Breaks before a numbered citation or around a lone operator avoided
-   *  (#1519, `bodyText.citationBreaks` and `operatorBreaks: 'avoid'`):
+   *  (#1519, `bodyText.citationBreaks`, `operatorBreaks` and `wordTies: 'avoid'`):
    *  the demerits of each, 0 when free. Joins the cache key only when set. */
   spaceBreaks?: SpaceBreakCosts;
   /** The hyphen rules (#1466: `KPOptions.ladders`, `lastWordDemerits`,

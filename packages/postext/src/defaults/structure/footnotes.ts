@@ -1,5 +1,5 @@
 import type { Dimension, FootnoteNumberFormat, FootnoteNumbering, FootnotePlacement, FootnotesConfig, ResolvedFootnotesConfig } from '../../types.js';
-import { isJapaneseLanguage } from '../../hyphenation/locale.js';
+import { cyrillicLanguageOf, isJapaneseLanguage } from '../../hyphenation/locale.js';
 import { parseNumberFormat } from '../../numerals/numbering.js';
 import { dimensionsEqual, colorsEqual, startEndAsLeftRight } from '../shared.js';
 
@@ -13,6 +13,7 @@ export const DEFAULT_FOOTNOTES_CONFIG: ResolvedFootnotesConfig = {
   fontSize: { value: 0.8, unit: 'em' },
   lineHeight: { value: 1.25, unit: 'em' },
   hangingIndent: { value: 0, unit: 'em' },
+  firstLineIndent: { value: 0, unit: 'em' },
   spaceBetween: { value: 0, unit: 'em' },
   spaceAbove: { value: 0.5, unit: 'em' },
   spaceBelowRule: { value: 0.4, unit: 'em' },
@@ -40,6 +41,19 @@ function markerSizeFor(position: FootnotesConfig['markerPosition']): Dimension {
 /** The reference-symbol sequence (#538), as `pipeline/footnotes` writes it. */
 const DEFAULT_SYMBOLS: readonly string[] = ['*', '†', '‡', '§', '‖', '¶'];
 
+/** Cyrillic languages whose books follow another tradition than the
+ *  Russian one: their notes count through the chapter, set flush. */
+const OTHER_CYRILLIC: ReadonlySet<string> = new Set(['bg', 'mk', 'sr']);
+/** The asterisks of a Russian page's notes: *, **, ***. */
+const RUSSIAN_SYMBOLS: readonly string[] = ['*'];
+const RUSSIAN_FIRST_LINE: Dimension = { value: 1.5, unit: 'em' };
+
+/** Whether a document sets its notes the way Russian books do (#1747). */
+function followsRussianTradition(locale: string | undefined): boolean {
+  const language = cyrillicLanguageOf(locale);
+  return language !== undefined && !OTHER_CYRILLIC.has(language);
+}
+
 /** A footnote `numberFormat` in any spelling: `'symbols'` (or `'*'`) for
  *  the reference symbols, else any spelling of a numeral style (see
  *  `parseNumberFormat`). `undefined` for anything else. */
@@ -50,10 +64,10 @@ export function parseFootnoteNumberFormat(value: unknown, locale?: string): Foot
 
 /** `footnotes.symbols` with its empty entries dropped, `undefined` when
  *  that leaves the default sequence (or nothing). */
-function symbolsOf(symbols: unknown): string[] | undefined {
+function symbolsOf(symbols: unknown, documentSymbols: readonly string[] = DEFAULT_SYMBOLS): string[] | undefined {
   if (!Array.isArray(symbols)) return undefined;
   const seq = symbols.filter((v): v is string => typeof v === 'string' && v.length > 0);
-  if (seq.length === 0 || (seq.length === DEFAULT_SYMBOLS.length && seq.every((v, i) => v === DEFAULT_SYMBOLS[i]))) return undefined;
+  if (seq.length === 0 || (seq.length === documentSymbols.length && seq.every((v, i) => v === documentSymbols[i]))) return undefined;
   return seq;
 }
 
@@ -82,6 +96,8 @@ const JAPANESE_ENDNOTE_HANG: Dimension = { value: 2, unit: 'em' };
  * by writing mode, and the per-spread numbering of `placement: 'spread'`.
  * `placement` is the author's, when set: the endnote setting (a full em
  * after the number, turnover lines hung 2 note-ems) goes with endnotes.
+ * A document in the Russian tradition counts its column-foot notes by page,
+ * with a first-line indent and asterisks for symbols (#1747).
  * Empty for every other document, which resolves exactly as before.
  */
 export function footnoteDocumentDefaults(
@@ -96,9 +112,18 @@ export function footnoteDocumentDefaults(
   numberGap?: 'em';
   hangingIndent?: Dimension;
   separatorWidth?: number;
+  firstLineIndent?: Dimension;
+  symbols?: readonly string[];
 } {
   const vertical = writingMode === 'vertical-rl';
   const spread = placement === 'spread';
+  if (followsRussianTradition(locale)) {
+    return {
+      ...((placement ?? 'column') === 'column' ? { numbering: 'page' as const } : spread ? { numbering: vertical ? 'spread' as const : 'page' as const } : {}),
+      firstLineIndent: RUSSIAN_FIRST_LINE,
+      symbols: RUSSIAN_SYMBOLS,
+    };
+  }
   if (!isJapaneseLanguage(locale)) return spread ? { numbering: vertical ? 'spread' : 'page' } : {};
   // 後注 in a vertical book, 脚注 numbered per page in a horizontal one.
   const where = placement ?? (vertical ? 'chapterEnd' : 'column');
@@ -127,7 +152,7 @@ export function resolveFootnotesConfig(
   const sep = p.separator;
   const width = sep?.width;
   const numberFormat = parseFootnoteNumberFormat(p.numberFormat, locale) ?? d.numberFormat;
-  const symbols = numberFormat === 'symbols' ? symbolsOf(p.symbols) : undefined;
+  const symbols = numberFormat === 'symbols' ? symbolsOf(p.symbols, doc.symbols) ?? (doc.symbols ? [...doc.symbols] : undefined) : undefined;
   const position = p.markerPosition;
   const markerPosition: ResolvedFootnotesConfig['markerPosition'] = position === 'superscript' || position === 'inline' || position === 'side' || position === 'right'
     ? position
@@ -158,6 +183,7 @@ export function resolveFootnotesConfig(
     ...(p.textAlign ? { textAlign: startEndAsLeftRight(p.textAlign) } : {}),
     ...(p.wordBreak === 'normal' || p.wordBreak === 'keep-all' ? { wordBreak: p.wordBreak } : {}),
     hangingIndent: p.hangingIndent ?? doc.hangingIndent ?? d.hangingIndent,
+    firstLineIndent: p.firstLineIndent ?? doc.firstLineIndent ?? d.firstLineIndent,
     ...(numberGap === 'em' ? { numberGap } : {}),
     spaceBetween: p.spaceBetween ?? d.spaceBetween,
     spaceAbove: p.spaceAbove ?? d.spaceAbove,
@@ -189,7 +215,7 @@ export function stripFootnotesDefaults(
   const placement = footnotes.placement ?? doc.placement ?? d.placement;
   if (footnotes.numbering !== undefined && footnotes.numbering !== defaultNumbering(doc, numberFormat, placement)) result.numbering = footnotes.numbering;
   if (footnotes.numberFormat !== undefined && numberFormat !== d.numberFormat) result.numberFormat = footnotes.numberFormat;
-  if (footnotes.symbols !== undefined && symbolsOf(footnotes.symbols)) result.symbols = footnotes.symbols;
+  if (footnotes.symbols !== undefined && symbolsOf(footnotes.symbols, doc.symbols)) result.symbols = footnotes.symbols;
   if (footnotes.markerPosition !== undefined && footnotes.markerPosition !== 'auto' && footnotes.markerPosition !== doc.markerPosition) result.markerPosition = footnotes.markerPosition;
   if (footnotes.markerSize && !dimensionsEqual(footnotes.markerSize, markerSizeFor(footnotes.markerPosition ?? doc.markerPosition))) result.markerSize = footnotes.markerSize;
   if (footnotes.markerTemplate !== undefined && footnotes.markerTemplate !== (doc.markerTemplate ?? '{n}')) result.markerTemplate = footnotes.markerTemplate;
@@ -203,6 +229,7 @@ export function stripFootnotesDefaults(
   // `'normal'` under a `keep-all` document says something (#705).
   if (footnotes.wordBreak === 'normal' || footnotes.wordBreak === 'keep-all') result.wordBreak = footnotes.wordBreak;
   if (footnotes.hangingIndent && !dimensionsEqual(footnotes.hangingIndent, doc.hangingIndent ?? d.hangingIndent)) result.hangingIndent = footnotes.hangingIndent;
+  if (footnotes.firstLineIndent && !dimensionsEqual(footnotes.firstLineIndent, doc.firstLineIndent ?? d.firstLineIndent)) result.firstLineIndent = footnotes.firstLineIndent;
   if (footnotes.numberGap !== undefined && footnotes.numberGap !== (doc.numberGap ?? 'en')) result.numberGap = footnotes.numberGap;
   if (footnotes.spaceBetween && !dimensionsEqual(footnotes.spaceBetween, d.spaceBetween)) result.spaceBetween = footnotes.spaceBetween;
   if (footnotes.spaceAbove && !dimensionsEqual(footnotes.spaceAbove, d.spaceAbove)) result.spaceAbove = footnotes.spaceAbove;

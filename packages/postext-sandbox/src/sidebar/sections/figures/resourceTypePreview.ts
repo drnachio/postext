@@ -2,8 +2,8 @@ import type { DigitSystem, NumberFormatStyle, ResourceCounterFormat, ResourceTyp
 import { parseNumberFormat, renderTemplateNumber } from 'postext';
 
 /** The resource spelling of each numeral style: `counterFormat` says
- *  `roman-lower` where page labels say `lower-roman`; the East Asian and
- *  Arabic styles keep their CSS names everywhere. */
+ *  `roman-lower` where page labels say `lower-roman`; the East Asian,
+ *  Arabic and Cyrillic styles keep their CSS names everywhere. */
 const RESOURCE_COUNTER_FORMATS: Record<NumberFormatStyle, ResourceCounterFormat> = {
   decimal: 'decimal',
   'lower-roman': 'roman-lower',
@@ -31,6 +31,18 @@ const RESOURCE_COUNTER_FORMATS: Record<NumberFormatStyle, ResourceCounterFormat>
   'arabic-abjad-maghrebi': 'arabic-abjad-maghrebi',
   abjad: 'abjad',
   hijai: 'hijai',
+  'lower-russian': 'lower-russian',
+  'upper-russian': 'upper-russian',
+  'lower-ukrainian': 'lower-ukrainian',
+  'upper-ukrainian': 'upper-ukrainian',
+  'lower-belorussian': 'lower-belorussian',
+  'upper-belorussian': 'upper-belorussian',
+  'lower-bulgarian': 'lower-bulgarian',
+  'upper-bulgarian': 'upper-bulgarian',
+  'lower-serbian': 'lower-serbian',
+  'upper-serbian': 'upper-serbian',
+  'lower-macedonian': 'lower-macedonian',
+  'upper-macedonian': 'upper-macedonian',
 };
 
 /** A type's `counterFormat` in the resource spelling, read as the engine

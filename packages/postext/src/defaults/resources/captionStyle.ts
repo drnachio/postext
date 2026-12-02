@@ -43,6 +43,14 @@ export function defaultCaptionLabels(locale?: string): { labelNumberGap: string;
     : { labelNumberGap: STATIC_DEFAULTS.labelNumberGap, labelSeparator: STATIC_DEFAULTS.labelSeparator };
 }
 
+/** The label's own line, as the resolved style carries it. */
+function labelPlace(line: CaptionStyleConfig['labelLine'], align: CaptionStyleConfig['labelAlign']): Pick<ResolvedCaptionStyleConfig, 'labelLine' | 'labelAlign'> {
+  return {
+    ...(line === 'own' ? { labelLine: 'own' as const } : {}),
+    ...(align === 'left' || align === 'center' || align === 'right' ? { labelAlign: align } : {}),
+  };
+}
+
 /** Static note defaults (size and colour derive from the caption). */
 const NOTE_STATIC_DEFAULTS = {
   italic: false,
@@ -106,6 +114,7 @@ export function resolveCaptionStyleConfig(
     note: resolveNote(p.note, fontSize, color),
     labelNumberGap: typeof p.labelNumberGap === 'string' ? p.labelNumberGap : labels.labelNumberGap,
     labelSeparator: typeof p.labelSeparator === 'string' ? p.labelSeparator : labels.labelSeparator,
+    ...labelPlace(p.labelLine, p.labelAlign),
   };
 }
 
@@ -160,6 +169,7 @@ export function mergeCaptionStyle(
     },
     labelNumberGap: typeof o.labelNumberGap === 'string' ? o.labelNumberGap : base.labelNumberGap,
     labelSeparator: typeof o.labelSeparator === 'string' ? o.labelSeparator : base.labelSeparator,
+    ...labelPlace(o.labelLine ?? base.labelLine, o.labelAlign ?? base.labelAlign),
   };
 }
 
@@ -213,6 +223,8 @@ export function stripCaptionStyleDefaults(
   if (note) { r.note = note; has = true; }
   if (captionStyle.labelNumberGap !== undefined && captionStyle.labelNumberGap !== labels.labelNumberGap) { r.labelNumberGap = captionStyle.labelNumberGap; has = true; }
   if (captionStyle.labelSeparator !== undefined && captionStyle.labelSeparator !== labels.labelSeparator) { r.labelSeparator = captionStyle.labelSeparator; has = true; }
+  if (captionStyle.labelLine === 'own') { r.labelLine = 'own'; has = true; }
+  if (captionStyle.labelAlign !== undefined) { r.labelAlign = captionStyle.labelAlign; has = true; }
 
   return has ? r : undefined;
 }

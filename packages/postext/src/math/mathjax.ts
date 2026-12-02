@@ -32,13 +32,19 @@ export interface MathJaxConverter {
   xHeight: number;
 }
 
+/** The functions Russian mathematics writes its own way (#1747): `\\tg x`,
+ *  `\\arcctg x`, `\\sh x`. */
+const RUSSIAN_FUNCTIONS: Readonly<Record<string, string>> = Object.fromEntries(
+  ['tg', 'ctg', 'cosec', 'arctg', 'arcctg', 'arcsec', 'arccosec', 'sh', 'ch', 'th', 'cth'].map((f) => [f, `\\operatorname{${f}}`]),
+);
+
 export function createMathJaxConverter(): MathJaxConverter {
   const adaptor = liteAdaptor();
   // The document is built from the handler itself, not through
   // `mathjax.document()` and MathJax's global handler registry: nothing is
   // registered, so a page that runs MathJax of its own is left untouched.
   const handler = new HTMLHandler(adaptor);
-  const tex = new TeX({ packages: AllPackages });
+  const tex = new TeX({ packages: AllPackages, macros: RUSSIAN_FUNCTIONS });
   const svg = new SVG({ fontCache: 'local', exFactor: 0.5 });
   const document = handler.create('', { InputJax: tex, OutputJax: svg });
   const xHeight = (svg as unknown as { font?: { params?: { x_height?: number } } }).font?.params?.x_height;

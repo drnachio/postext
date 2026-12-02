@@ -59,6 +59,7 @@ export function collectChoiceWarnings(config: PostextConfig): ConfigWarning[] {
   rule('bodyText.stacks', config.bodyText?.stacks);
   rule('bodyText.citationBreaks', config.bodyText?.citationBreaks);
   rule('bodyText.operatorBreaks', config.bodyText?.operatorBreaks);
+  rule('bodyText.wordTies', config.bodyText?.wordTies);
   rule('bodyText.hyphenation.ladders', config.bodyText?.hyphenation?.ladders);
   rule('bodyText.hyphenation.lastWord', config.bodyText?.hyphenation?.lastWord);
   rule('layout.openerFloats', config.layout?.openerFloats);
