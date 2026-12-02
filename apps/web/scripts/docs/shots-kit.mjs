@@ -222,12 +222,13 @@ export function labelsOf(locale) {
   return { ...m.Sandbox, rejectAll: m.CookieBanner?.rejectAll };
 }
 
-/** A fresh browser context on `<locale>-<tag>.localhost`, its Sandbox open at `hash`. */
+/** A fresh browser context on `<locale>-<tag>.localhost` (or the deployed site), its Sandbox open at `hash`. */
 export async function openPage(browser, locale, hash, { tag = 'd4', viewport = { width: W, height: H, deviceScaleFactor: 2 } } = {}) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   await page.setViewport(viewport);
-  const origin = `${BASE.protocol}//${locale}-${tag}.localhost:${BASE.port}`;
+  // A deployed site (--base https://postext.dev) has one origin; the context is fresh either way.
+  const origin = BASE.hostname === 'localhost' ? `${BASE.protocol}//${locale}-${tag}.localhost:${BASE.port}` : BASE.origin;
   await page.goto(`${origin}/${locale}/sandbox${hash}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
   for (let i = 0; i < 240 && !(await page.evaluate(() => !!window.postextWebMcp)); i++) await sleep(500);
   // The dev server's own badge ("Compiling…") is no part of the Sandbox.

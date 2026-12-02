@@ -489,6 +489,32 @@ html {
   font-variation-settings: "SOFT" 30, "WONK" 0;
 }
 
+/* The Russian headline opens with a fifteen-letter word («Программируемая»,
+   9.8 em wide), so it is set smaller to stay in its column. */
+.hero-title:lang(ru) {
+  font-size: clamp(1.35rem, calc((100vw - 3rem) / 10.4), 2.6rem);
+}
+@media (min-width: 40rem) {
+  .hero-title:lang(ru) {
+    font-size: 3.1rem;
+  }
+}
+@media (min-width: 64rem) {
+  .hero-title:lang(ru) {
+    font-size: 2.6rem;
+  }
+}
+@media (min-width: 80rem) {
+  .hero-title:lang(ru) {
+    font-size: 3.2rem;
+  }
+}
+@media (min-width: 96rem) {
+  .hero-title:lang(ru) {
+    font-size: 3.5rem;
+  }
+}
+
 .hero-title em,
 .hero-em {
   font-style: italic;
