@@ -17,7 +17,7 @@ describe("abbreviation dictionary", () => {
     const ids = ABBREVIATIONS.map((a) => a.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const a of ABBREVIATIONS) {
-      for (const l of ["en", "es", "zh", "ca", "ar", "ja", "pt", "fr", "de", "it", "el"] as const) expect(a.expansion[l], `${a.id} ${l}`).toBeTruthy();
+      for (const l of ["en", "es", "zh", "ca", "ar", "ja", "pt", "fr", "de", "it", "el", "ru"] as const) expect(a.expansion[l], `${a.id} ${l}`).toBeTruthy();
     }
   });
 
@@ -29,6 +29,7 @@ describe("abbreviation dictionary", () => {
     expect(find("según el RGPD", "es")).toEqual(["RGPD"]);
     expect(find("un PDF en CMJN à 300 ppp, selon le RGPD", "fr")).toEqual(["PDF", "CMJN", "ppp", "RGPD"]);
     expect(find("ein PDF in CMYK mit 300 dpi, z. B. nach der DSGVO, d. h. ohne Tracking", "de")).toEqual(["PDF", "CMYK", "z. B.", "DSGVO", "d. h."]);
+    expect(find("файл PDF в CMYK, 300 dpi, напр. 10 мм, т.\u00a0е. без GIFов и PDFы", "ru")).toEqual(["PDF", "CMYK", "напр.", "мм", "т.\u00a0е."]);
     expect(abbreviationsFor("de").get("DSGVO")?.title).toMatch(/Datenschutz-Grundverordnung/);
     expect(abbreviationsFor("es").get("RGPD")?.title).toMatch(/Reglamento General/);
   });

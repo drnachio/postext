@@ -1,0 +1,588 @@
+{/* docs/configuration-lists-math-ru.mdx */}
+
+export const metadata = {
+  title: 'Конфигурация: списки и формулы',
+  sidebarTitle: 'Списки и формулы',
+  description: 'Маркированные и нумерованные списки, их маркеры, отступы и вложенность, списки задач, а также кегль, цвет и отбивки математических формул',
+  lang: 'ru',
+  lastUpdated: '2026-11-10',
+  readingTime: '17 мин',
+  order: 11,
+  parent: 'configuration',
+  plainSummary: "Эта страница посвящена спискам и формулам. Маркированный список помечает каждый пункт знаком, а нумерованный считает пункты цифрами или буквами. Вы задаёте маркер, отступ и отбивки каждого списка и меняете их для списков внутри списков. В списках задач рисуется квадратик, который можно отметить. Последний раздел задаёт кегль, цвет и отбивки математических формул.",
+};
+
+# Конфигурация: списки и формулы
+
+
+## Маркированные списки
+
+Свойство `unorderedLists` управляет видом маркированных списков (`-`, `*`, `+`) и списков задач GFM (`- [ ]`, `- [x]`). Поддерживается до пяти уровней вложенности.
+
+### Значения по умолчанию для маркированных списков
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>string</code></td>
+      <td>как <code>bodyText.fontFamily</code></td>
+      <td>Шрифт текста пунктов.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>Основной цвет (<code>#295AA3</code>)</td>
+      <td>Цвет текста и маркеров. Связан с элементом <code>main-color</code> палитры по умолчанию.</td>
+    </tr>
+    <tr>
+      <td><code>fontWeight</code></td>
+      <td><code>number</code></td>
+      <td><code>700</code></td>
+      <td>Насыщенность текста пунктов (100–900). Маркеры наследуют её, если на уровне не задано иное.</td>
+    </tr>
+    <tr>
+      <td><code>italic</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Набирать текст пунктов курсивом.</td>
+    </tr>
+    <tr>
+      <td><code>bulletChar</code></td>
+      <td><code>string</code></td>
+      <td><code>'•'</code></td>
+      <td>Знак, который служит маркером.</td>
+    </tr>
+    <tr>
+      <td><code>bulletFontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1 em</code></td>
+      <td>Кегль маркера. Относительные единицы считаются от кегля основного текста.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.5 em</code></td>
+      <td>Расстояние по горизонтали между маркером и текстом пункта.</td>
+    </tr>
+    <tr>
+      <td><code>indent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0 em</code></td>
+      <td>Базовый отступ уровня 1. Более глубокие уровни отсчитываются каскадом от начала текста родителя, если не заданы явно (см. ниже).</td>
+    </tr>
+    <tr>
+      <td><code>bulletVerticalOffset</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0 em</code></td>
+      <td>Тонкая подстройка маркера по вертикали. Отрицательные значения сдвигают маркер вверх, положительные — вниз.</td>
+    </tr>
+    <tr>
+      <td><code>marginTop</code> / <code>marginBottom</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1.5 em</code></td>
+      <td>Отбивки до и после всего списка.</td>
+    </tr>
+    <tr>
+      <td><code>itemSpacing</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0 em</code></td>
+      <td>Дополнительная отбивка между пунктами сверх интерлиньяжа. Вокруг списка, вложенного в пункт другого списка, с обеих сторон действует отбивка внешнего: перед первым пунктом вложенного и после последнего (до postext 1.4 включительно пункт после вложенного списка брал отбивку вложенного).</td>
+    </tr>
+    <tr>
+      <td><code>snapTopToGrid</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Округлять отбивку над списком вверх так, чтобы первый маркер встал на сетку базовых линий, как текст под заголовком; тогда <code>marginTop</code> — это минимум. Конец списка в любом случае возвращает поток на сетку, поэтому при <code>itemSpacing</code>, равном 0, каждый пункт стоит вровень с текстом соседней колонки. По умолчанию выключено, как до postext 1.4: если <code>marginTop</code> не равен целому числу строк, пункты до конца списка стоят вне сетки. Списки внутри врезок, которые верстаются вне сетки, не затрагиваются.</td>
+    </tr>
+    <tr>
+      <td><code>hangingIndent</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Если включено, последующие строки выравниваются по первому знаку текста, а не под маркером.</td>
+    </tr>
+    <tr>
+      <td><code>levels</code></td>
+      <td><code>UnorderedListLevelConfig[]</code></td>
+      <td>—</td>
+      <td>Переопределения по уровням 1–5. См. ниже.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Расширения для списков задач
+
+Пункты задач GFM (`- [ ] …`, `- [x] …`) выводятся как пункты маркированного списка с квадратиком вместо маркера. Квадратик движок рисует сам: контур, а у выполненного пункта — с галочкой. Шрифт для этого не нужен, поэтому квадратик одинаков на любой машине, на холсте, в PDF, в HTML и в EPUB, а вспомогательные технологии читают `☐` или `☑`. Его сторона — 0,6 em от кегля маркера (`bulletFontSize` или `fontSize` уровня); столько же места он занимает перед `gap`. При кегле текста он стоит на базовой линии первой строки пункта. Толщина линии следует `fontWeight` маркера, цвет — `color` маркера. Поля ниже относятся только к пунктам задач:
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>taskCheckboxChar</code></td>
+      <td><code>string</code></td>
+      <td><code>'☐'</code></td>
+      <td>Знак невыполненной задачи. Значение по умолчанию не набирается текстом: квадратик рисует движок. Любой другой знак набирается шрифтом списка, и этот знак в шрифте должен быть.</td>
+    </tr>
+    <tr>
+      <td><code>taskCheckedChar</code></td>
+      <td><code>string</code></td>
+      <td><code>'☑'</code></td>
+      <td>Знак выполненной задачи. Значение по умолчанию тоже рисуется, как квадратик с галочкой; любой другой знак набирается шрифтом списка.</td>
+    </tr>
+    <tr>
+      <td><code>taskBox</code></td>
+      <td><code>'drawn' | 'character'</code></td>
+      <td><code>'drawn'</code></td>
+      <td>Как выводятся два знака по умолчанию. <code>'drawn'</code>: квадратик рисует движок. <code>'character'</code>: <code>☐</code> и <code>☑</code> — текст в шрифте списка, как до postext 1.28; если в шрифте их нет, браузер подбирает системный шрифт, и текст пункта начинается после той ширины, которую этот шрифт даёт. Конфигурация, сохранённая до <code>configVersion</code> 13, читается с <code>'character'</code> (<code>pinLegacyTaskBox</code>), поэтому её строки остаются на своих местах.</td>
+    </tr>
+    <tr>
+      <td><code>taskCompletedStrikethrough</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Зачёркивать текст выполненных задач.</td>
+    </tr>
+    <tr>
+      <td><code>taskCompletedColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td>как цвет пункта</td>
+      <td>Необязательный цвет текста выполненных задач. Если не задан, берётся обычный цвет пункта.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Переопределения по уровням для маркированных списков
+
+Каждая запись `levels` относится к одному уровню (1–5) и может переопределить любое из этих полей:
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>bulletChar</code></td><td><code>string</code></td><td>Маркер этого уровня.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>Шрифт пунктов этого уровня.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>Кегль маркера этого уровня.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>Цвет пунктов.</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td>Насыщенность пунктов.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td>Курсив.</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td>Явный отступ маркера на этом уровне. См. правило каскада ниже.</td></tr>
+    <tr><td><code>verticalOffset</code></td><td><code>Dimension</code></td><td>Подстройка маркера этого уровня по вертикали.</td></tr>
+  </tbody>
+</table>
+
+**Каскад отступов.** Уровень 1 всегда начинается с общего значения `indent` (по умолчанию `0 em` — маркеры стоят у края колонки). Если на уровнях 2–5 не задавать `indent`, движок ставит маркер там, где начинается текст *предыдущего* уровня (отступ родителя + ширина маркера + `gap`). Задайте `indent` для уровня явно, чтобы прервать каскад и закрепить этот уровень где угодно.
+
+```ts
+unorderedLists: {
+  bulletChar: '—',
+  gap: { value: 0.4, unit: 'em' },
+  hangingIndent: true,
+  levels: [
+    { level: 2, bulletChar: '·' },
+    { level: 3, bulletChar: '◦', color: { hex: '#666666', model: 'hex' } },
+  ],
+}
+```
+
+
+## Нумерованные списки
+
+Свойство `orderedLists` управляет нумерованными списками (`1.`, `2)` и т. д.). Поддерживается до пяти уровней вложенности, и у каждого уровня может быть свой формат номера.
+
+### Значения по умолчанию для нумерованных списков
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>string</code></td>
+      <td>как <code>bodyText.fontFamily</code></td>
+      <td>Шрифт текста пунктов и номеров.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>Основной цвет (<code>#295AA3</code>)</td>
+      <td>Цвет текста и номеров. Связан с элементом <code>main-color</code> палитры по умолчанию.</td>
+    </tr>
+    <tr>
+      <td><code>fontWeight</code></td>
+      <td><code>number</code></td>
+      <td><code>700</code></td>
+      <td>Насыщенность текста пунктов и номеров (100–900).</td>
+    </tr>
+    <tr>
+      <td><code>italic</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Набирать текст пунктов курсивом.</td>
+    </tr>
+    <tr>
+      <td><code>numberFormat</code></td>
+      <td><code>OrderedListNumberFormat</code></td>
+      <td><code>'arabic'</code></td>
+      <td>Вид нумерации: <code>'arabic'</code>, <code>'lower-alpha'</code>, <code>'upper-alpha'</code>, <code>'lower-roman'</code>, <code>'upper-roman'</code>, а также восточноазиатские и арабские виды (<code>'simp-chinese-informal'</code>, <code>'circled-decimal'</code>, <code>'arabic-indic'</code>, <code>'abjad'</code>…). Годятся и написания из других настроек (<code>'decimal'</code>, <code>'roman-lower'</code>, <code>'i'</code>…; см. <a href="/ru/docs/configuration-page-layout#написания-форматов-нумерации">Написания форматов нумерации</a>); при неизвестном значении нумерация идёт арабскими цифрами, и движок об этом сообщает.</td>
+    </tr>
+    <tr>
+      <td><code>prefix</code></td>
+      <td><code>string</code></td>
+      <td><code>''</code></td>
+      <td>Текст перед номером, в стиле разделителя: с <code>'（'</code> здесь и <code>'）'</code> в качестве разделителя китайский список читается （一）, （二）. Если разделитель рисуется отдельным фрагментом, то и префикс — тоже отдельный фрагмент, сразу перед номером.</td>
+    </tr>
+    <tr>
+      <td><code>separator</code></td>
+      <td><code>string</code></td>
+      <td><code>'.'</code></td>
+      <td>Знак между номером и текстом, обычно <code>'.'</code> или <code>')'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>separatorFontFamily</code></td>
+      <td><code>string</code></td>
+      <td>как <code>fontFamily</code></td>
+      <td>Шрифт разделителя. Если хоть одна черта стиля разделителя отличается от номера, разделитель рисуется отдельным фрагментом после номера (выровненного вправо): например, <code>1</code> чёрным Optima Bold, а за ним <code>•</code> синим DIN Pro Bold.</td>
+    </tr>
+    <tr>
+      <td><code>separatorFontWeight</code></td>
+      <td><code>number</code></td>
+      <td>как <code>fontWeight</code></td>
+      <td>Насыщенность разделителя (100–900).</td>
+    </tr>
+    <tr>
+      <td><code>separatorItalic</code></td>
+      <td><code>boolean</code></td>
+      <td>как <code>italic</code></td>
+      <td>Набирать разделитель курсивом.</td>
+    </tr>
+    <tr>
+      <td><code>separatorColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td>как <code>color</code></td>
+      <td>Цвет разделителя. Ссылки на палитру учитываются.</td>
+    </tr>
+    <tr>
+      <td><code>separatorGap</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0 em</code></td>
+      <td>Расстояние между номером и разделителем. Текст пункта по-прежнему начинается через <code>gap</code> после разделителя.</td>
+    </tr>
+    <tr>
+      <td><code>numberFontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1 em</code></td>
+      <td>Кегль номера.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.5 em</code></td>
+      <td>Расстояние по горизонтали между номером и текстом пункта.</td>
+    </tr>
+    <tr>
+      <td><code>indent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0 em</code></td>
+      <td>Базовый отступ уровня 1; более глубокие уровни отсчитываются каскадом от начала текста родителя, если не заданы явно.</td>
+    </tr>
+    <tr>
+      <td><code>numberVerticalOffset</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0 em</code></td>
+      <td>Тонкая подстройка номера по вертикали.</td>
+    </tr>
+    <tr>
+      <td><code>marginTop</code> / <code>marginBottom</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1.5 em</code></td>
+      <td>Отбивки до и после всего списка.</td>
+    </tr>
+    <tr>
+      <td><code>itemSpacing</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0 em</code></td>
+      <td>Дополнительная отбивка между пунктами. Вокруг списка, вложенного в пункт другого списка, с обеих сторон действует отбивка внешнего: перед первым пунктом вложенного и после последнего (до postext 1.4 включительно пункт после вложенного списка брал отбивку вложенного).</td>
+    </tr>
+    <tr>
+      <td><code>snapTopToGrid</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Округлять отбивку над списком вверх так, чтобы первый номер встал на сетку базовых линий, как текст под заголовком; тогда <code>marginTop</code> — это минимум. Конец списка в любом случае возвращает поток на сетку, поэтому при <code>itemSpacing</code>, равном 0, каждый пункт стоит вровень с текстом соседней колонки. По умолчанию выключено, как до postext 1.4: если <code>marginTop</code> не равен целому числу строк, пункты до конца списка стоят вне сетки. Списки внутри врезок, которые верстаются вне сетки, не затрагиваются.</td>
+    </tr>
+    <tr>
+      <td><code>numberWidth</code></td>
+      <td><code>'run' | 'level' | 'item'</code></td>
+      <td><code>'run'</code></td>
+      <td>Ширина колонки номера, от которой зависит, где начинается текст пункта; номера в ней выключены вправо. <code>'run'</code>: самый широкий номер в серии этого пункта (пункты одного уровня, между которыми есть только более глубокие пункты). Рисунок, абзац или врезка между двумя пунктами начинает новую серию, поэтому текст <code>ii)</code> после таблицы может начаться чуть правее, чем текст <code>i)</code> до неё, а текст списка из девяти пунктов стоит левее, чем текст списка из двенадцати. <code>'level'</code>: самый широкий номер на этом уровне во всём документе (в книге — в главе), поэтому каждый список и каждая часть прерванного списка начинают текст в одном месте, как уже делают отступы более глубоких уровней. <code>'item'</code>: собственный номер пункта, поэтому текст каждого пункта начинается через один <code>gap</code> после своей метки: за <span lang="ja" className="font-body">第九條</span> и <span lang="ja" className="font-body">第十一條</span> стоит одинаковый пробел, а их тексты начинаются в разных местах, как печатает статьи законов японский официальный вестник. Последующие строки следуют <code>hangingIndent</code>: <code>false</code> возвращает их к отступу списка, <code>true</code> подвешивает под текст самого пункта. Отступ более глубокого уровня остаётся одним на уровень. Начиная с postext 1.28.</td>
+    </tr>
+    <tr>
+      <td><code>numberAlign</code></td>
+      <td><code>'end' | 'start'</code></td>
+      <td><code>'end'</code></td>
+      <td>Как номер стоит в своей колонке. <code>'end'</code>: у текста, так что номера серии кончаются вместе, а <code>9.</code> и <code>10.</code> выровнены по точкам. <code>'start'</code>: в начале колонки (слева на странице с письмом слева направо, справа — с письмом справа налево, вверху строки в вертикальном тексте), так что метки разной длины начинаются вместе, как статьи закона (<span lang="ja" className="font-body">第九條</span>, <span lang="ja" className="font-body">第十一條</span>). Ширину колонки задаёт <code>numberWidth</code>, поэтому текст пунктов в обоих случаях начинается в одном месте; если у разделителя свой стиль, он следует за номером. Начиная с postext 1.26. При <code>numberWidth: 'item'</code> колонка — это сам номер, и оба значения дают одинаковый список.</td>
+    </tr>
+    <tr>
+      <td><code>hangingIndent</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Последующие строки выравниваются по первому знаку текста, а не под номером.</td>
+    </tr>
+    <tr>
+      <td><code>levels</code></td>
+      <td><code>OrderedListLevelConfig[]</code></td>
+      <td>—</td>
+      <td>Переопределения по уровням 1–5.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Переопределения по уровням для нумерованных списков
+
+Каждая запись `levels` может переопределить `numberFormat`, `prefix`, `separator`, `fontFamily`, `fontSize`, `color`, `fontWeight`, `italic`, `indent`, `verticalOffset` и стиль разделителя (`separatorFontFamily`, `separatorFontWeight`, `separatorItalic`, `separatorColor`, `separatorGap`); действует тот же каскад отступов, что и в маркированных списках. Стиль разделителя уровня наследует стиль номера этого уровня, если разделитель не задан для всего списка.
+
+**Выравнивание вправо.** Конвейер измеряет самый широкий отформатированный номер в серии и сдвигает все её пункты так, чтобы номера выровнялись по правому краю. В списке из десяти пунктов, набранном как `1.` – `10.`, однозначные номера дополняются слева, и разделитель остаётся в одной вертикали.
+
+```ts
+orderedLists: {
+  numberFormat: 'arabic',
+  separator: '.',
+  levels: [
+    { level: 2, numberFormat: 'lower-alpha' },
+    { level: 3, numberFormat: 'lower-roman', separator: ')' },
+  ],
+}
+```
+
+Получается классическое вложение:
+
+```
+1. First item
+   a. Sub-item
+      i) Deep note
+   b. Sub-item
+2. Second item
+```
+
+Иерархия китайских документов (GB/T 15834—2011, приложение B.3) состоит из пяти уровней: 一、, затем （一）, затем 1., затем （1）, затем ①:
+
+```ts
+orderedLists: {
+  levels: [
+    { level: 1, numberFormat: 'simp-chinese-informal', separator: '、' },
+    { level: 2, numberFormat: 'simp-chinese-informal', prefix: '（', separator: '）' },
+    { level: 3, numberFormat: 'arabic', separator: '.' },
+    { level: 4, numberFormat: 'arabic', prefix: '（', separator: '）' },
+    { level: 5, numberFormat: 'circled-decimal', separator: '' },
+  ],
+}
+```
+
+
+## Формулы
+
+Свойство `math` управляет тем, как разбираются и выводятся формулы LaTeX внутри ограничителей `$...$` (в строке) и `$$...$$` (выключные). В основе лежит MathJax (пакет `mathjax-full`) в режиме вывода SVG; формулы растрируются на холсте и встраиваются в PDF как масштабируемые глифы.
+
+```ts
+interface MathConfig {
+  enabled?: boolean;        // Render LaTeX. When false, spans pass through as literal TeX.
+  fontSizeScale?: number;   // × the surrounding text's size (the body size for display maths).
+  color?: ColorValue;       // Formula colour; inherits body colour if omitted.
+  marginTop?: Dimension;    // Space above display math blocks.
+  marginBottom?: Dimension; // Minimum space below; baseline grid snap may enlarge it.
+  indentAfterDisplay?: boolean; // Indent a paragraph that follows a display formula.
+  keepWithLeadIn?: boolean; // Keep a display formula with the line that leads into it.
+  equationNumbering?: {      // Number the display formulas that carry a \label.
+    enabled?: boolean;           // default true
+    numberingTemplate?: string;  // '{n}'; '{h1}.{n}' numbers by chapter
+    resetOn?: ResourceCounterReset; // 'never' | 'h1' … 'h6'
+    counterFormat?: ResourceCounterFormat; // 'decimal'
+    format?: string;             // '({n})': what the formula and \eqref print
+  };
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>При false фрагменты `$...$` и `$$...$$` по-прежнему разбираются (и предупреждения о незакрытых ограничителях срабатывают), но выводятся как исходный код TeX. Полезно, когда в тексте намеренно стоят знаки доллара или когда формулы нужно отключить совсем.</td>
+    </tr>
+    <tr>
+      <td><code>fontSizeScale</code></td>
+      <td><code>number</code></td>
+      <td><code>1.0</code></td>
+      <td>Множитель, который перед отрисовкой применяется к кеглю окружающего текста: один em TeX-шрифта формулы равен этому кеглю × `fontSizeScale` — `bodyText.fontSize` для выключной формулы и для формул в строке основного текста, кегль содержащего блока для формул в строке заголовка, стиля абзаца, подписи или текста врезки. 1,0 соответствует окружающему тексту; обычны значения 0,9–1,1, когда математический шрифт выглядит чуть крупнее или мельче шрифта текста. **Изменено в postext 1.5:** до 1.4 включительно формулы выходили примерно на 13 % крупнее (см. ниже).</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>как цвет основного текста</td>
+      <td>Цвет формулы. Если не задан, наследуется `bodyText.color`. Задайте явно, когда формулы должны отличаться от текста цветом, например в тон заголовкам.</td>
+    </tr>
+    <tr>
+      <td><code>marginTop</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.8em</code></td>
+      <td>Отбивка над выключной формулой. Для формул в строке не учитывается.</td>
+    </tr>
+    <tr>
+      <td><code>marginBottom</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.8em</code></td>
+      <td>Отбивка под выключной формулой. Это **минимум**: возврат к сетке может увеличить её, чтобы следующая базовая линия легла на линию сетки (независимо от того, рисует ли <code>page.baselineGrid</code> саму сетку).</td>
+    </tr>
+    <tr>
+      <td><code>indentAfterDisplay</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Ставить абзацный отступ в абзаце после выключной формулы, как в любом другом. <code>false</code> набирает без отступа каждый абзац сразу после выключной формулы, как продолжение прерванной ею фразы («где <em>L</em> — …»). После формулы, записанной внутри абзаца (без пустых строк над ней и под ней), отступа нет никогда: текст под закрывающими <code>$$</code> продолжает этот абзац и никогда не получает отступа (см. <a href="/ru/docs/document-format-inline#математические-формулы">Математические формулы</a>).</td>
+    </tr>
+    <tr>
+      <td><code>keepWithLeadIn</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Держать выключную формулу в одной колонке со строкой, которая к ней подводит: штраф predisplay в TeX. Если формула не помещается под последней строкой абзаца перед ней, эта строка уходит вместе с формулой в следующую колонку или на следующую страницу; если остающихся строк было бы меньше <code>bodyText.widowMinLines</code> (меньше одной, когда <code>bodyText.avoidWidows</code> выключено), абзац, который начинается в этой колонке, переходит целиком (вместе с заголовками, замыкающими колонку над ним, при <code>headings.keepWithNext</code>). Перенесённая строка стоит одна вверху следующей колонки, что бы ни требовало правило о висячих строках (orphan). При <code>false</code> переходит только формула, а вводящая её строка может замыкать колонку или стоять над рисунком вверху следующей.</td>
+    </tr>
+    <tr>
+      <td><code>snapToGrid</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Стоит ли выключная формула на сетке базовых линий: под формулой поток возвращается на сетку. <code>false</code> сохраняет её точные отбивки. В Sandbox: <strong>Возврат к сетке после формулы</strong>.</td>
+    </tr>
+    <tr>
+      <td><code>snapTopToGrid</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Начинать выключную формулу на линии сетки: отбивка над ней округляется вверх до следующей линии, как бы ни кончился предыдущий блок. По умолчанию выключено. В Sandbox: <strong>Начинать формулу на линии сетки</strong>.</td>
+    </tr>
+    <tr>
+      <td><code>equationNumbering</code></td>
+      <td><code>&#123; enabled, numberingTemplate, resetOn, counterFormat, format &#125;</code></td>
+      <td><code>true</code>, <code>'&#123;n&#125;'</code>, <code>'never'</code>, <code>'decimal'</code>, <code>'(&#123;n&#125;)'</code></td>
+      <td>Как нумеруются выключные формулы с <code>\label</code> (см. <em>Нумерованные формулы</em> ниже). <code>numberingTemplate</code>, <code>resetOn</code> и <code>counterFormat</code> работают так же, как у типа ресурсов: <code>'&#123;h1&#125;.&#123;n&#125;'</code> с <code>resetOn: 'h1'</code> нумерует (2.1), (2.2)… по главам, <code>'&#123;h1&#125;.&#123;h2&#125;.&#123;n&#125;'</code> с <code>'h2'</code> — по разделам. <code>format</code> — номер, каким его печатают формула и <code>\eqref</code>; <code>&#123;n&#125;</code> обозначает номер: <code>'[&#123;n&#125;]'</code> даёт [3]. <code>enabled: false</code> ничего не нумерует: <code>\label</code> отбрасывается, а ссылка на него печатает страницу. Токен тоже принимает вид нумерации после двоеточия (<code>'&#123;h1:A&#125;.&#123;n&#125;'</code>: (A.1) в приложении с буквой).</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+math: {
+  enabled: true,
+  fontSizeScale: 1.0,
+  color: { hex: '#295AA3', model: 'hex' },
+  marginTop: { value: 1, unit: 'em' },
+  marginBottom: { value: 1, unit: 'em' },
+}
+```
+
+**Размер формул, изменён в postext 1.5.** MathJax даёт размер формулы в `ex`, а один `ex` его TeX-шрифта равен 0,442 em. До postext 1.4 включительно движок считал его за половину em, поэтому каждая формула набиралась примерно на 13 % крупнее, чем `bodyText.fontSize × fontSizeScale`. Теперь формулы выходят описанного размера, а строки и страницы с формулами перевёрстываются. Конфигурация, написанная в коде для 1.4, сохраняет размер формул 1.4, если один раз, в исходном виде, пропустить её через `pinLegacyMathSize` из `postext/bundle`:
+
+```ts
+import { pinLegacyMathSize } from 'postext/bundle';
+
+config = pinLegacyMathSize(config); // formulas, and the space around display formulas, as 1.4 set them
+```
+
+Другие изменения правил в 1.5 тоже могут сдвинуть её страницы: разрывы в заголовках, отбивка вокруг рисунка в строке (в тексте и во врезках), строчная разметка в заголовках, размер буквиц, место под строкой с двоеточием для списка, который она вводит, строки абзаца или пункта списка, которые оставляет разрез во врезке, переносы строк после тире, деление флагового текста на строки, разделение абзаца под заголовком, переносы после дефиса в сложном слове и отбивка под контейнером `:::paragraphs`. `migrateConfig`, запущенная один раз вместе с markdown, который эта конфигурация верстает, закрепляет те из них, которые нужны этому тексту, в том числе размер формул (см. [Пакеты, записанные postext 1.4 или раньше](/ru/docs/configuration-bundles#пакеты-записанные-postext-14-и-старше)):
+
+```ts
+import { migrateConfig } from 'postext/bundle';
+
+config = migrateConfig(config, undefined, { content: markdown }); // heading breaks, formulas, inline gaps, heading marks, drop caps, colon lines, box cuts, dash breaks, compound breaks, ragged breaking, splits under a heading and container space as 1.4 set them
+```
+
+Это удерживает то, что сдвинули бы изменения правил, но не сохраняет каждую страницу 1.4. Версия 1.5 исправляет и ошибки вёрстки, а у исправления нет закрепления: старая конфигурация получает его наравне с новой, поэтому затронутая им страница всё же может сдвинуться. Среди исправлений: заголовок на всю ширину страницы без собственного дизайна измеряется по ширине страницы и набирается интерлиньяжем своего уровня; под базовой линией буквицы в дизайне заголовка ничего не резервируется; буквица берёт цвет палитры раздела и ставится даже в тексте дизайна, у которого `overflow` не равен `'wrap'`, — тогда он переносится по строкам; абзац во врезке рисуется с тем трекингом, с которым измерен; разделённая врезка сохраняет колонку со значком в каждом фрагменте; строка врезки, в которой пробелы растянулись бы больше чем в 3 раза, набирается флагом, как в основном тексте; рычаг разреженных абзацев никогда не делает строку, выключенную по формату, шире, чем допускает `maxWordSpacing`; вынесенная врезка сохраняет `marginBottom` (в верхней зоне) или `marginTop` (в нижней), если он больше отбивки плавающих объектов; текст дизайна с трекингом, выключенный по центру или вправо (колонтитул, название на начальной полосе), ставится по буквам, без трекинга после последней; под начальной полосой на всю ширину страницы текст, который открывает вторую колонку, начинается там же, где начался бы текст сразу под ней, и тогда, когда за ней идёт заголовок; отточие в содержании останавливается перед номером страницы в шрифте, который кернингом раздвигает ряд точек; колонтитул читает заголовок так, как он написан, без пробела там, где одна из его строк кончается после дефиса или тире либо внутри слова, разрезанного по ширине (`MEDIOAMBIENTALES`, а не `MEDIOAMBIENTALE S`), и `{titleText}` в дизайне заголовка читает его так же (`thousand-colour`, а не `thousand- colour`); текст, привязанный к низу или середине зоны дизайна заголовка, держит её достаточно высокой, чтобы в ней поместиться, и больше не поднимается на текст над заголовком; слово шире строки, разрезанное рядом с собственным дефисом, режется после этого дефиса и не получает второго; пункт после вложенного списка берёт `itemSpacing` своего списка, а не вложенного; остаток слова, разрезанного из-за ширины, сохраняет собственные места переноса, поэтому веб-адрес и дальше делится в своих сочленениях, а сложное слово — по дефисам, а не по слогам словаря.
+
+`pinLegacyMathSize` умножает масштаб на 1,1312 (0,5 ÷ 0,442) и делит отбивки выключных формул в `em` на тот же множитель. Одного масштаба книге с выключными формулами мало: их отбивки заданы в размерах самой формулы, поэтому выросли бы на те же 13 % и сдвинули текст ниже. Для отбивок по умолчанию три значения выглядят так:
+
+```ts
+math: {
+  fontSizeScale: 1.131,
+  marginTop: { value: 0.7072, unit: 'em' },
+  marginBottom: { value: 0.7072, unit: 'em' },
+} // formulas as large as 1.4 set them, with the space 1.4 left around them
+```
+
+Когда конфигурация берётся из хранилища, движок сам видит, что она старая, и делает это за вас: `openBundle` / `readBundle` для пакета `.postext`, записанного до 1.5 (см. [Пакеты, записанные postext 1.4 или раньше](/ru/docs/configuration-bundles#пакеты-записанные-postext-14-и-старше)), и Sandbox для книг, рабочей копии и файлов `postext-config.json`, сохранённых тогда (см. **Sandbox → Хранение данных**). Они читаются через `migrateConfig`, которая закрепляет размер (`pinLegacyMathSize`): `fontSizeScale` становится сохранённым масштабом (1, если не задан) × 1,1312, а отбивка выключной формулы в `em` или `rem` — в размерах самой формулы — делится на тот же множитель, так что пространство вокруг выключной формулы остаётся таким, каким его оставлял 1.4 (0,8 em по умолчанию становятся 0,7072 em). Отбивка в единицах страницы (`pt`, `mm`…) не меняется, как и конфигурация с `enabled: false` или та, в книге которой нет `$`. Тогда старая книга верстается так, как её верстал 1.4, а её раздел `math` показывает размер, которым она набрана. Чтобы набрать такую книгу сегодняшним размером, сбросьте эти значения: **Формулы → Масштаб**, *Отступ над формулой* и *Отступ под формулой* в Sandbox или в коде:
+
+```ts
+math: { ...config.math, fontSizeScale: 1, marginTop: undefined, marginBottom: undefined } // today's size and margins
+```
+
+**Нумерованные формулы.** Выключная формула с номером занимает весь формат набора (колонку или внутреннюю ширину врезки, в которой стоит): сама формула по центру, номер выключен вправо на её строке, в каждой нумерованной строке `align`. Номер даёт `\label{eq:x}` (начиная с postext 1.19): формулы с меткой и строки с меткой в `align`, `gather`, `alignat`, `flalign` или `eqnarray` нумеруются в порядке чтения по `equationNumbering`, если в строке нет `\nonumber` или `\notag`. Окружения вроде `equation` сами по себе не нумеруются: у формулы без метки номера нет. `\tag{…}` печатает указанную вами метку в скобках, а `\tag*{…}` — как написано; ни та ни другая не учитывается в счёте, а `\label` рядом с ними даёт имя, по которому можно сослаться. Нумерованная формула шире своего формата выступает вправо, как любая выключная формула. (До postext 1.4 включительно формула с `\tag` не рисовалась вовсе; до 1.18 номер давал только `\tag`.)
+
+`\eqref{eq:x}` в тексте печатает номер в его `format`, (3), а `\ref{eq:x}` — сам номер; так же работают `:ref{id="eq:x"}` и `@eq:x` (см. [Перекрёстные ссылки](/ru/docs/document-format-notes-references#перекрёстные-ссылки-и-якоря)), а внутри формулы `\eqref` печатает его как текст. В книге, которая верстается по главам, счётчик продолжается с предыдущей главы: `continuationAfter` передаёт его в `LayoutContinuation.statementCounters` (`equation`), а план книги хранит номер каждой метки (`OutlineEntry.numberLabel`), так что ссылка на формулу другой главы его печатает.
+
+```ts
+math: {
+  equationNumbering: { numberingTemplate: '{h1}.{n}', resetOn: 'h1' }, // (1.1), (1.2)… (2.1)
+}
+```
+
+Функция разрешения и функция очистки работают так же, как в других разделах:
+
+```ts
+import {
+  DEFAULT_MATH_CONFIG,
+  resolveMathConfig,
+  stripMathDefaults,
+} from 'postext';
+
+const resolved = resolveMathConfig(config.math);
+const minimal  = stripMathDefaults(config.math);
+```
+
+### Запуск математического движка
+
+MathJax загружается по требованию, а не вместе с остальным движком. Если вы верстаете в основном потоке, запустите его до сборки документа с формулами:
+
+```ts
+import { buildDocument, initMathEngine, renderPage } from 'postext';
+
+await initMathEngine(); // loads MathJax once; later calls resolve at once
+const doc = buildDocument({ markdown: 'Euler: $e^{i\\pi}+1=0$.' }, config);
+document.body.append(renderPage(doc.pages[0], doc));
+```
+
+- **Пока движок не работает, вместо формул стоят заглушки.** Каждая верстается как серый прямоугольник примерного размера. Если документ с формулами свёрстан до первого вызова `initMathEngine()`, консоль показывает об этом одно предупреждение.
+- **Воркер вёрстки запускает его сам.** Сборка в `postext/worker` сама вызывает `initMathEngine()`, если в markdown есть `$`.
+- **Сверстать сейчас и ещё раз, когда будет готово.** `isMathReady()` сообщает, работает ли движок. `onMathReady(fn)` вызывает `fn`, когда он заработает (сразу, если уже работает), и возвращает функцию, отменяющую вызов. Редактор может сразу показать заглушки и сверстать заново, когда MathJax загрузится; пока `initMathEngine()` выполняется, предупреждение не печатается.
+- **Ошибка.** `initMathEngine()` отклоняется, если MathJax не удалось загрузить; следующий вызов пробует снова.
+- **Любой сборщик, Node или CDN.** MathJax поставляется внутри пакета одним заранее собранным модулем (около 1,8 МБ до сжатия, загружается только функцией `initMathEngine`). Обычный `import { initMathEngine } from 'https://esm.sh/postext'` работает; `?bundle` не нужен. Пакет `mathjax-full` требуется только для сборки postext, поэтому вместе с postext он не устанавливается. MathJax и входящий в него парсер mhchem распространяются по лицензии Apache-2.0: их уведомления и текст лицензии лежат рядом с модулем, в `dist/math/THIRD_PARTY_LICENSES.txt`.
+- **Один движок на страницу.** Движок и его кеш отрисованных формул общие для всего, что импортирует `postext` в одной среде JavaScript (см. [Глобальное состояние на одной странице](/ru/docs/configuration-programmatic-usage#глобальное-состояние-на-одной-странице)).
+
+О записи формул в документе (`$...$`, `$$...$$`, экранирование знака доллара) см. [Формат документа](/ru/docs/document-format-inline#математические-формулы).

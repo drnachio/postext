@@ -8,7 +8,8 @@ import { type MediaLang, mediaLang, siteLocale } from "@/i18n/locales";
  *  `YouTubeVideos` messages and the posters are in
  *  `public/docs-video-posters/<id>.webp`. A film whose cut in a locale is not
  *  public yet leaves that locale out and plays the English cut until it is up
- *  (the last five Greek films between #1737 and #1739). */
+ *  (the last five Greek films between #1737 and #1739). A locale without any
+ *  cut (Russian, #1747) is out of `MediaLang` and plays the English ones. */
 export const YOUTUBE_VIDEOS = {
   editing: {
     en: { id: "A0DTz1LMv_Y", duration: "6:20" },

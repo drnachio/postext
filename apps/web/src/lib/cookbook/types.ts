@@ -28,8 +28,8 @@ export type { ComposedPen, CapturePage, CaptureFinding, CaptureVariant, CaptureB
  */
 
 /** Site locales: the write-ups, the registries and the gallery. */
-export type Locale = "en" | "es" | "ca" | "zh" | "ar" | "ja" | "pt" | "fr" | "de" | "it" | "el";
-export const LOCALES: readonly Locale[] = ["en", "es", "ca", "zh", "ar", "ja", "pt", "fr", "de", "it", "el"];
+export type Locale = "en" | "es" | "ca" | "zh" | "ar" | "ja" | "pt" | "fr" | "de" | "it" | "el" | "ru";
+export const LOCALES: readonly Locale[] = ["en", "es", "ca", "zh", "ar", "ja", "pt", "fr", "de", "it", "el", "ru"];
 export type Localized<T = string> = Record<Locale, T>;
 
 /** Languages a recipe's sample document (the pen, its content.<locale>.md,

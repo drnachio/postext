@@ -1,0 +1,297 @@
+{/* docs/sandbox-embedding-ru.mdx */}
+
+export const metadata = {
+  title: 'Sandbox: агенты, встраивание и пресеты',
+  sidebarTitle: 'Агенты, встраивание и пресеты',
+  description: 'Инструменты WebMCP для агентов ИИ, компонент PostextSandbox в вашем приложении с его пропсами и CSS и формат пакета пресета',
+  lang: 'ru',
+  lastUpdated: '2026-11-12',
+  readingTime: '12 мин',
+  order: 48,
+  parent: 'sandbox',
+  plainSummary: "Эта страница для тех, кто делает сайты или пользуется помощниками на основе ИИ. Помощник, работающий в браузере, может читать и менять книгу в Sandbox с помощью набора инструментов. Sandbox можно поместить на собственный сайт как один компонент; здесь перечислены его параметры и нужные ему стили. Последний раздел описывает файлы книги-примера, которую Sandbox умеет открывать.",
+};
+
+# Sandbox: агенты, встраивание и пресеты
+
+
+## Агенты: WebMCP
+
+Sandbox передаёт агенту в браузере собственные инструменты через [WebMCP](https://webmachinelearning.github.io/webmcp/) (`document.modelContext`), чтобы помощник работал с самой книгой, а не щёлкал по интерфейсу. Настраивать ничего не нужно: инструменты зарегистрированы, пока Sandbox на экране, а остальной сайт на каждой странице регистрирует несколько своих (поиск по документации и «Рецептам», чтение страницы как Markdown, открытие рецепта в Sandbox, смена языка и темы).
+
+Они рассчитаны на тот цикл, который дизайнер проходит на глаз: изменить, посмотреть на страницу, изменить ещё раз:
+
+- **Смотреть** — `sandbox_get_state`, `sandbox_render_page`, `sandbox_inspect_pages`, `sandbox_inspect_point`, `sandbox_inspect_comic`, `sandbox_get_warnings`: книга с её главами и диапазонами страниц и то, что происходит в интерфейсе (выделение, уведомление, вопрос, который ждёт ответа); любая страница в JPEG, PNG или WebP нужной ширины или её фрагмент крупно, по запросу — с просмотром печати; та же страница как данные (её блоки и строки, насколько заполнена каждая колонка, какие строки разрежены или кончаются переносом); что лежит в точке страницы (строка исходного текста, ссылка и куда она ведёт, ячейка таблицы); кадры и облачка страницы комикса; и что нашли проверки в любой главе или во всей книге, какая бы глава и какой бы просмотр ни были на экране.
+- **Менять** — `sandbox_set_config`, `sandbox_get_config`, `sandbox_find_setting`, `sandbox_rename_design_item`, `sandbox_remove_design_item`, `sandbox_language_defaults`, `sandbox_print_profile`, `sandbox_save_layout_as_template`, `sandbox_edit_text`, `sandbox_write_text`, `sandbox_read_text`, `sandbox_search_text`, `sandbox_replace_text`, `sandbox_select_text`, `sandbox_undo_text`, `sandbox_manage_chapters`, `sandbox_save_resource`, `sandbox_save_font`, `sandbox_edit_comic`, `sandbox_import_word`, `sandbox_apply_word_edits`: любая настройка по её пути (`bodyText.fontSize`, `page.margins.top`, `headings.levels[level=2].fontSize`, `header.elements[id=titleOdd].italic`), текст точным поиском и заменой, с отменой, главы, изображения, рисунки SVG, видео, таблицы с их оформлением, шрифты, кадры и облачка комикса и документ Word, импортированный с сопоставлением стилей. В ответ на изменение приходит каждое значение до и после и число страниц каждой главы; для настройки сообщается ещё, во что её превратил движок и какие другие настройки изменились вслед за ней, а значение, которое движок не может принять, отклоняется, и ничего не меняется. В книге на нескольких языках `scope` указывает, где читать или записывать настройку: в общих настройках всех языков или только в языковой версии на экране.
+- **Показывать** — `sandbox_set_view`, `sandbox_go_to_page`, `sandbox_run_viewer`: вкладка просмотра, боковая панель, глава или вся книга, масштаб, подгонка и развороты, кегль читателя, просмотр печати, направляющие на страницах, лупа Folio и страница на экране (по номеру, по фрагменту текста, по якорю или по пункту содержания EPUB); повторная запись PDF или EPUB, печать и воспроизведение видео на странице.
+- **Сохранять** — `sandbox_list_books`, `sandbox_open_book`, `sandbox_save_book`, `sandbox_import_book`, `sandbox_import_chapters`, `sandbox_import_idml`, `sandbox_export`, `sandbox_word_templates`, `sandbox_answer`: примеры и ваши проекты с обложками, импорт файла `.postext`, документ InDesign (IDML), прочитанный в новую книгу, запись книги — открытой или нет — в PDF, EPUB, HTML, `.postext`, Word, IDML, Markdown или её настроек в JSON, шаблоны импорта Word и ответ на вопрос, который задаёт Sandbox.
+- **Дизайны** — `sandbox_list_designs`, `sandbox_save_design`, `sandbox_try_design`, `sandbox_end_design_trial`, `sandbox_apply_design`, `sandbox_import_design`, `sandbox_export_design`, `sandbox_delete_design`: галерея панели «Дизайн», дизайн, который сохраняют, примеряют и оставляют или отбрасывают, применяют сразу или как стиль главы, а также чтение и запись файлов дизайна.
+
+Инструмент, который меняет книгу, ждёт вёрстки, поэтому следующая картинка всегда показывает новые страницы; страница верстается и рисуется для инструмента, какая бы вкладка ни была на экране. То, что нельзя вернуть — удаление главы, ресурса или проекта, восстановление оригинала, импорт документа Word поверх текста, замена вашей копии книги, — помечено как имеющее последствия, чтобы браузер мог сначала спросить вас. Как и в интерфейсе, всё остаётся в вашем браузере: инструментам доступно только то, что доступно самому Sandbox.
+
+WebMCP — черновик: Chrome предлагает его как origin trial и через `chrome://flags/#enable-webmcp-testing`. В браузере без него те же инструменты лежат в `window.postextWebMcp` (`listTools()`, `executeTool(name, args)`) для агента, который может выполнять скрипт на странице. Когда вы встраиваете Sandbox, `webmcp={false}` отключает инструменты (см. [Пропсы](#пропсы)).
+
+Страница [WebMCP](/ru/docs/webmcp) показывает с примерами, о чём можно попросить агента и как вызывается каждый инструмент.
+
+
+## Самостоятельное использование
+
+Sandbox — это пакет React `postext-sandbox`, который живёт в репозитории postext и не публикуется в npm. Приложение React в том же рабочем пространстве pnpm подключает его так же, как сайт (`apps/web`), через `"postext-sandbox": "workspace:*"`; его одноранговые зависимости — React и React DOM (18 или новее) и `postext`:
+
+```bash
+pnpm add postext-sandbox@workspace:* postext@workspace:*
+```
+
+```tsx
+import { PostextSandbox } from 'postext-sandbox';
+
+function App() {
+  return (
+    <PostextSandbox
+      initialMarkdown="# Hello World"
+      initialConfig={{ layout: { layoutType: 'double' } }}
+      onMarkdownChange={(md) => console.log(md)}
+      onConfigChange={(cfg) => console.log(cfg)}
+    />
+  );
+}
+```
+
+### Пропсы
+
+<table>
+  <thead>
+    <tr>
+      <th>Проп</th>
+      <th>Тип</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>initialMarkdown</code></td>
+      <td><code>string</code></td>
+      <td>Начальный текст Markdown</td>
+    </tr>
+    <tr>
+      <td><code>initialConfig</code></td>
+      <td><code>PostextConfig</code></td>
+      <td>Начальная конфигурация вёрстки</td>
+    </tr>
+    <tr>
+      <td><code>className</code></td>
+      <td><code>string</code></td>
+      <td>Класс CSS корневого контейнера</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td><code>Partial&lt;SandboxLabels&gt;</code></td>
+      <td>Замены надписей интерфейса, которые накладываются на встроенные английские; при встраивании на другом языке передайте переведённые надписи вместе с <code>locale</code></td>
+    </tr>
+    <tr>
+      <td><code>locale</code></td>
+      <td><code>string</code></td>
+      <td>Локаль интерфейса (по умолчанию <code>'en'</code>). Выбирает локализованные типы ресурсов по умолчанию и ресурсы-примеры (пресет или файл на одном языке получает типы ресурсов своего языка) и задаёт язык переносов в просмотрах, когда он не настроен</td>
+    </tr>
+    <tr>
+      <td><code>presetSources</code></td>
+      <td><code>&#123; url: string; private?: boolean &#125;[]</code></td>
+      <td>Удалённые источники пресетов, которые проверяются по порядку после встроенного пресета. Каждый <code>url</code> — базовый URL, по которому доступен <code>index.json</code> (см. <a href="#формат-пакета-пресета">Формат пакета пресета</a>); <code>private: true</code> помечает пресеты источника как закрытые и позволяет автоматически загружать пресет с их флагом <code>default</code>. Источник, который не отвечает, просто ничего не добавляет</td>
+    </tr>
+    <tr>
+      <td><code>hashBundles</code></td>
+      <td><code>Record&lt;string, (id: string, lang: string | null) =&gt; string | string[] | null&gt;</code></td>
+      <td>Книги, на которые ведут ссылки с собственным ключом фрагмента приложения: <code>&#123; recipe: (slug, lang) =&gt; `/cookbook/$&#123;slug&#125;/$&#123;lang&#125;/$&#123;slug&#125;.postext` &#125;</code> заставляет <code>#recipe=&lt;slug&gt;&amp;lang=es</code> открыть этот пакет. Верните URL файла <code>.postext</code> на том же источнике (origin), что и страница, несколько URL для проверки по порядку (берётся первый, который ответит) или <code>null</code> для id, которого у приложения нет. Первое посещение импортирует файл как проект, за которым записана ссылка (<code>recipe:&lt;slug&gt;:&lt;lang&gt;</code>); при следующем посещении предлагается открыть этот проект с вашими правками или заменить его файлом в нынешнем виде. Затем фрагмент переписывается в <code>#project=&lt;id&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>hashBundleEditions</code></td>
+      <td><code>Record&lt;string, (id: string) =&gt; string[] | null | Promise&lt;string[] | null&gt;&gt;</code></td>
+      <td>Языки, на которых опубликована каждая из связанных книг, с теми же ключами, что в <code>hashBundles</code>; каждый язык — пакет, который та же ссылка открывает с <code>lang=</code>. Книга, открытая по такой ссылке, показывает их в столбце языковых версий холста и в режиме <strong>Рядом</strong>; переключение открывает ссылку на этом языке. Сайт возвращает языки, на которых снят рецепт из «Рецептов». <code>null</code>, если они неизвестны (начиная с postext 1.44)</td>
+    </tr>
+    <tr>
+      <td><code>outputProfileBaseUrl</code></td>
+      <td><code>string</code></td>
+      <td>Откуда берутся выходные профили печати, в виде <code>&lt;base&gt;/&lt;id&gt;.icc</code> (файлы папки <code>icc/</code> пакета <code>postext</code>). По умолчанию — копия в CDN npm, <code>https://cdn.jsdelivr.net/npm/postext/icc/</code>; сайт отдаёт свои из <code>/icc/</code></td>
+    </tr>
+    <tr>
+      <td><code>designUrls</code></td>
+      <td><code>readonly string[]</code></td>
+      <td>Файлы дизайна, с которыми поставляется галерея <strong>Дизайны</strong> панели «Дизайн»: URL файлов дизайна <code>.postext</code> того же источника, которые читаются как дизайн, импортированный читателем. Сайт передаёт четыре файла, которые записывает в <code>public/designs/</code>. Если не указано, галерея показывает только сохранённые дизайны и дизайны книг-примеров</td>
+    </tr>
+    <tr>
+      <td><code>onConfigChange</code></td>
+      <td><code>(config) =&gt; void</code></td>
+      <td>Колбэк при изменении конфигурации</td>
+    </tr>
+    <tr>
+      <td><code>onMarkdownChange</code></td>
+      <td><code>(markdown) =&gt; void</code></td>
+      <td>Колбэк при изменении Markdown</td>
+    </tr>
+    <tr>
+      <td><code>webmcp</code></td>
+      <td><code>boolean</code></td>
+      <td>Регистрирует <a href="#агенты-webmcp">инструменты WebMCP</a> Sandbox для агентов в браузере, пока он смонтирован. По умолчанию <code>true</code></td>
+    </tr>
+    <tr>
+      <td><code>themeToggle</code></td>
+      <td><code>ReactNode</code></td>
+      <td>Собственный переключатель темы, который помещается внизу панели действий</td>
+    </tr>
+    <tr>
+      <td><code>languageSwitcher</code></td>
+      <td><code>ReactNode</code></td>
+      <td>Собственный переключатель языка, который помещается внизу панели действий</td>
+    </tr>
+    <tr>
+      <td><code>homeUrl</code></td>
+      <td><code>string</code></td>
+      <td>Если задан, вверху панели действий появляется логотип со ссылкой на этот URL</td>
+    </tr>
+    <tr>
+      <td><code>homeLink</code></td>
+      <td><code>ReactNode</code></td>
+      <td>Собственный узел вместо логотипа со ссылкой (имеет приоритет над <code>homeUrl</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+### Требования к CSS
+
+Пакет использует служебные классы Tailwind CSS, которые обращаются к пользовательским свойствам CSS. Ваше приложение должно определить такие переменные:
+
+- `--background`, `--foreground` — основные цвета
+- `--surface` — цвет приподнятой поверхности; `--surface-2` — строки под указателем и выделенные варианты (если не задан, берётся `--background`)
+- `--slate` — цвет приглушённого текста
+- `--rule` — цвет рамок и разделителей; `--rule-strong` — более заметная линия для элементов под указателем (если не задан, берётся `--slate`)
+- `--brand` — акцентный цвет: отметка активной панели, кольца фокуса, переключатели и выбранные варианты
+- `--brand-hover` — акцентный цвет под указателем
+- `--brand-soft` — полупрозрачная акцентная заливка за выбранными вариантами (если не задан, берётся `--surface`)
+- `--brand-contrast` — ручка включённого переключателя (если не задан, берётся `--background`)
+- `--destructive` — цвет разрушительных действий и ошибок
+- `--accent-blue` — цвет ссылок и акцентов
+- `--font-sans` — шрифт интерфейса
+- `--font-mono` — моноширинный шрифт (для редактора кода)
+- `--font-display`, `--brand-blue`, `--brand-gilt` — необязательные шрифт и цвета логотипа по умолчанию в панели действий (если не заданы, берутся Georgia, `#2b4acb` и `#d8a21a`)
+
+Сайт делает `--brand` золотым в тёмной теме и синим в светлой. Прежние версии читали `--gilt` и `--gilt-hover`; теперь Sandbox ими не пользуется.
+
+Всплывающие окна, меню и подсказки выводятся в портале на `document.body`, поэтому задайте переменные на `:root` (или `body`), а не только на элементе, который содержит Sandbox. Сборка Tailwind вашего приложения должна просматривать исходники пакета (`@source "…/postext-sandbox/src/**/*.tsx"` в Tailwind 4), чтобы создать нужные служебные классы.
+
+
+## Формат пакета пресета
+
+Приложение. Источник пресетов — это каталог (доступный по HTTP), в корне которого лежит `index.json` со списком каталогов пресетов; в каждом каталоге лежат манифест `preset.json` и файлы Markdown, ресурсов и шрифтов, на которые он ссылается. Инструменты `scripts/presets/` в репозитории создают пакеты именно такого вида, а файл `.postext`, экспортированный из Sandbox, — один такой каталог в архиве zip (без `index.json`).
+
+```
+<presets-root>/
+  index.json
+  <preset-dir>/
+    preset.json
+    chapters/              one .md per chapter, in order (a version 1 manifest names a single document instead)
+    resources/             figures: .svg / .png / .jpg / .jpeg / .webp / .gif (+ optional .pdf print masters)
+    fonts/                 .otf / .ttf / .woff2 single faces
+```
+
+### `index.json`
+
+```jsonc
+{
+  "version": 1,
+  "presets": [
+    {
+      "id": "acme-journal",          // stable id, [a-z0-9-]
+      "dir": "acme-journal",         // directory name relative to index.json
+      "name": "Acme Journal",
+      "description": "Two-column journal article",   // optional
+      "locale": "en",                 // optional
+      "default": true,                // optional, at most one
+      "locales": ["en", "es"],        // optional: every locale the bundle carries
+      "openLocale": "en",             // optional: the locale it opens in when none is asked for
+      "thumbnail": "thumbnail.jpg",   // optional: preview shown in the picker
+      "license": "CC BY 4.0",         // optional: shown as a tag
+      "credits": "Text and images: ESO",  // optional: one line under the description
+      "tags": ["magazine", "two-column"], // optional
+      "binding": "left"               // optional: the edge the website's shelf draws the spine on ("right" for a right-bound book)
+    }
+  ]
+}
+```
+
+### `preset.json`
+
+```jsonc
+{
+  "version": 2,
+  "id": "acme-journal",
+  "name": "Acme Journal",
+  "description": "Two-column journal article",       // optional
+  "locale": "en",                                     // optional
+  "default": true,                                    // optional
+  "configVersion": 22,                                // optional: the configuration rules `config` is written for
+  // The same optional showcase fields as the index entry:
+  // "locales", "openLocale", "thumbnail", "license", "credits", "tags"
+
+  // The book's chapters, in order — or one list per locale
+  "chapters": [
+    { "title": "Introduction", "file": "chapters/01-introduction.md" },
+    { "title": "Methods", "file": "chapters/02-methods.md" }
+  ],
+  // "chapters": { "en": [ … ], "es": [ … ] },
+  // Version 1 manifests use a single document instead and are still accepted:
+  // "version": 1, "markdown": "article.md"  (or a locale → file map)
+
+  // Optional PostextConfig JSON (page, margins, columns, typography...).
+  // Do NOT put customFonts here: fonts come from the `fonts` array below.
+  "config": { },
+
+  "resources": [
+    {
+      "id": "fig-1-1",                 // referenced from markdown (:ref)
+      "typeId": "figure",              // resource type id (figure, table, ...)
+      "kind": "svg",                   // "svg" | "bitmap" | "table"
+      "file": "resources/fig-1-1.svg", // svg/bitmap only, relative to preset.json
+      "width": 240.5,                  // optional, pt (svg) / px (bitmap)
+      "resolution": 300,               // optional, bitmap only: ppi at its natural print size
+      "pdfFile": "resources/fig-1-1.pdf", // optional, svg only: vector print master (see notes)
+      "height": 180,                   // optional
+      "caption": "Caption text",
+      "altText": "Accessible description",            // optional
+      "safeArea": { "x": 0.18, "y": 0.25, "width": 0.5, "height": 0.6 }, // optional, svg/bitmap only: the part always shown, in fractions of the picture
+      "placement": { "position": "top", "span": "column" },  // optional
+      "note": "Source: ...",                          // optional
+      "table": { "model": { "rows": [[{ "content": "A", "isHeader": true }]], "headerRowCount": 1 } }
+                                                      // kind "table" only
+    }
+  ],
+
+  "fonts": [
+    {
+      "name": "Some Family",           // family name used by the config
+      "fallback": "Source Serif 4",    // optional: an open family of similar width for faces the bundle leaves out
+      "variants": [
+        { "weight": 400, "style": "normal", "file": "fonts/SomeFamily-Regular.otf" },
+        { "weight": 400, "style": "italic", "file": "fonts/SomeFamily-Italic.otf" },
+        { "weight": 700, "style": "normal", "file": "fonts/SomeFamily-Bold.otf" }
+      ]
+    }
+  ]
+}
+```
+
+Примечания:
+
+- `id` в `preset.json` должен совпадать с записью в `index.json`; `description`, `locale` и `default` из манифеста после загрузки пресета заменяют значения индекса, как и поля витрины `locales`, `openLocale`, `license`, `credits` и `tags`. `openLocale`, один из `locales`, — язык, на котором книга открывается, когда ссылка или щелчок не просят никакого (на него ведёт и полка на главной странице): задайте его, если оригинал не на языке читателя, как делает витринный пример 紅樓夢 с `zh-Hant`, чтобы его английский перевод не открывался каждому англоязычному читателю. Без него выбирает язык интерфейса. Список показывает все локали из `locales` (или `locale`) и лицензию метками, сведения об авторах под описанием, а `thumbnail` — небольшое изображение страницы, путь относительно каталога пресета — вместо столбца с галочкой в строке; книга, скопированная с пресета (**Сделать свою копию**), сохраняет его как обложку. Публичные витринные пресеты в `apps/web/public/presets/` используют все поля и содержат `CREDITS.md` с лицензией и источником каждого текста и изображения.
+- `configVersion` (необязательно) называет правила конфигурации, для которых написаны `config` и конфигурации в `localized`. Все программы записи ставят туда `CONFIG_VERSION` движка, в этой версии 21. Манифест без него записан postext 1.4 или раньше, и его разрывы в заголовках, кегль формул, место вокруг рисунков в тексте и во врезках, разметка в заголовках, буквицы, место под строкой с двоеточием, разрезы врезок, разрывы на тире и на дефисах составных слов, флаговый набор, разрывы под заголовком и место под контейнерами абзацев читаются так, как их верстала версия 1.4 (см. *Разрывы в заголовках, сохранённые в postext 1.4 и раньше*, *Кегль формул, сохранённый до postext 1.5*, *Рисунки в тексте, сохранённые до postext 1.5*, *Рисунки в тексте врезок, сохранённые до postext 1.5*, *Разметка в заголовках и буквицы, сохранённые до postext 1.5*, *Списки после двоеточия, сохранённые до postext 1.5*, *Разрезы врезок, сохранённые до postext 1.5*, *Тире и флаговый набор, сохранённые до postext 1.5*, *Составные слова, сохранённые до postext 1.5*, *Разрывы под заголовком, сохранённые до postext 1.5* и *Контейнеры абзацев, сохранённые до postext 1.5* в разделе [Хранение](/ru/docs/sandbox-books-saving#хранение)); манифест с отметкой от 3 до 7 (предварительные выпуски 1.5) получает закреплённые значения только более поздних правил. При 3 это кегль формул, просвет рисунков в тексте, пять значений правил 6, два правил 7 и три правил 8; при 4 — просвет рисунков в тексте и значения правил 6, 7 и 8; при 5 — значения правил 6, 7 и 8; при 6 — значения правил 7 и 8; при 7 — только значения правил 8. Манифест с отметкой от 8 до 20, записанный postext 1.5–1.57, получает закреплённые значения правил после своей отметки, они перечислены в разделе [Пакеты, записанные postext 1.4 и раньше](/ru/docs/configuration-bundles#пакеты-записанные-postext-14-и-старше), а при отметке 20 или меньше каждая конфигурация в `localized` читается по ключам: её ключи верхнего уровня целиком заменяют общие. Если вы пишете манифест вручную по нынешним правилам, поставьте 21.
+- `view` (необязательно) говорит, как Sandbox открывает пакет: `{ "canvasScope": "book" }` показывает на холсте всю книгу (см. [Книги и главы](/ru/docs/sandbox-books-saving#книги-и-главы)); без него холст показывает по одной главе. Экспортированные книги содержат его, если он задан. Книга, в которой больше 200 глав, открывается по одной главе, что бы в нём ни было.
+- `start` (необязательно) говорит, откуда начинается книга, если пакет содержит часть более длинной: `{ "pageIndexOffset": 57, "pageNumbering": { "startAt": 58 }, "headings": { "h1": 3 } }` открывает её на странице 58, чётной, в главе 4. Это `continuation` первой главы (`buildDocument`); Sandbox верстает книгу с этого места, хранит его вместе с книгой, когда она сохранена как проект, и записывает обратно при экспорте. Ни одна панель его не правит. Запись `localized` может содержать собственный `start` для своей языковой версии.
+- `localized` (необязательно) содержит переопределения по локалям для двуязычного пакета: `{ "es": { "config": { … }, "resources": [ { "id": "fig-1", "caption": "…", "note": "…", "altText": "…" } ] } }`. Переопределения той локали, из которой взяты главы, накладываются на общие `config` (поля, которые на этом языке заданы иначе, слияние по полям при `configVersion` 21: см. [Общие настройки и переопределения по языкам](/ru/docs/configuration-bundles#общие-настройки-и-переопределения-по-языкам)) и `resources` (подпись, примечание, альтернативный текст и ячейки таблиц, слияние по id); локаль без записи сохраняет общие тексты. Запись может содержать и собственный `view`, который для этой версии накладывается на общий: 紅樓夢 открывает китайские издания всей книгой, а английское издание Джоли, которое целиком рисуется намного медленнее, — по главе (`"en": { "view": { "canvasScope": "chapter" } }`).
+- `chapters` (версия 2) — список `{ title, file }` в порядке книги или соответствие «локаль → список»; `markdown` (версия 1) — имя файла или соответствие «локаль → файл». В обоих случаях Sandbox выбирает запись для запрошенной локали (точный тег без учёта регистра; затем тот же язык и письменность, так что `zh-TW` читает `zh-Hant` раньше `zh-Hans`; затем тот же язык в другой письменности, так что читатель с `zh-TW` получает китайский текст пакета, где есть только `zh`; затем собственная `locale` пресета, затем первая запись) и читает файлы глав только этой локали. Пустой `title` главы берётся из первого заголовка 1-го уровня в файле. Sandbox всегда записывает версию 2.
+- `width` / `height` необязательны для ресурсов `svg` и `bitmap`: если их нет, они читаются из файла при загрузке. Растровый ресурс может также содержать `resolution` (его ppi в естественном печатном размере) и `fileResolution` (то, которое указано в файле; читается при загрузке, когда конфигурация задаёт `layout.bitmapResolution: 'file'`).
+- `pdfFile` (только для ресурсов svg) указывает на одностраничный PDF с тем же рисунком в векторах — обычно исходный экспорт из Illustrator или в PDF, из которого получен SVG. Экспорт в PDF встраивает эту страницу как есть (шрифты, градиенты и цветовые пространства целы) вместо SVG; просмотры на холсте и в HTML по-прежнему используют SVG. В режиме одной краски он не действует, потому что перекраска работает только с разметкой SVG, а если файла нет, теряется только печатный оригинал, но не рисунок. Правка исходного SVG в карточке ресурса отсоединяет печатный оригинал (он сделан для прежнего исходного кода), поэтому с этого момента экспорт в PDF следует исправленному SVG; чтобы вернуть его, восстановите оригинал (**Восстановить оригинал…** в панели «Книги»). SVG без печатного оригинала записываются векторными контурами, пока не выходят за подмножество, которое поддерживает вывод в PDF (простые фигуры, пути, группы, `use`, контуры обрезки, сплошные заливки и обводки, непрозрачность и фрагменты `text` / `tspan` шрифтами, которые документ может загрузить, — сначала собственные шрифты, затем семейства Google), а в остальных случаях растрируются с разрешением 600 dpi.
+- `text` в SVG везде выводится шрифтами книги: просмотры и EPUB перед показом встраивают в SVG начертания, которые называет его текст (тег `<img>` не видит шрифтов страницы): собственные семейства — как загружены, семейства Google — файлами Fontsource с нужными знаками, а экспорт в PDF набирает фрагменты настоящим выделяемым текстом в тех же встроенных начертаниях. Называйте семейство в `font-family` точно так, как оно записано в панели «Шрифты». Отказаться для отдельного ресурса можно через `"inlineFonts": false` в его записи манифеста (`svg.inlineFonts`).
+- Редактор исходного SVG даёт печатать только внутри текстовых узлов (они подкрашены), чтобы рисунок нельзя было случайно сломать; кнопка с замком в его заголовке открывает весь исходный код — координаты, цвета, структуру, — а повторная блокировка заново находит текстовые узлы.
+- `table.model` — это `TableModel` из Postext: `rows` — массив ячеек по строкам (`content`, необязательные `colSpan`, `rowSpan`, `isHeader`, `align`, `verticalAlign`), `headerRowCount` — число начальных строк заголовка, `columnWidths` — необязательный массив относительных ширин колонок. `table.styleId` может называть один из `tableStyles` конфигурации.
+- Файлы шрифтов хранятся в IndexedDB под id, составленными из id пресета и пути файла, а семейства добавляются в `config.customFonts` при применении пресета; отсутствующий или испорченный `index.json` даёт пустой список пресетов, а не ошибку.
+- Семейство, которое пакет не вправе передавать, записывается с `"redistributable": false` и пустым `variants`; добавьте `"fallback"` с именем открытого семейства примерно той же ширины, и Sandbox, командная строка и программы на основе движка наберут его начертания этим семейством (начиная с postext 1.42). Без этого книга набирается шрифтом по умолчанию, и её строки разбиваются в других местах.
+- `<preset-dir>/fingerprint.json` необязателен, а на маршруте для разработки он **виртуальный**: если такого файла нет, `GET` отвечает `{ "fingerprint": "<sha1 hex>", "files": <n> }`, вычисленным по метаданным файлов каталога (относительный путь, время изменения и размер каждого файла до четырёх уровней вглубь, без файлов с точкой в начале имени и без `node_modules`), никогда по их содержимому, с `Cache-Control: no-store`. Sandbox опрашивает его, чтобы следить за правками пакета (см. [Панель «Книги»](/ru/docs/sandbox#панель-книги)). Статический сервер может отдавать настоящий `fingerprint.json` того же вида или не отдавать никакого — тогда за изменениями его пресетов не следят.

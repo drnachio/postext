@@ -16,6 +16,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Kanji", "Die chinesischen Schriftzeichen, wie sie im Japanischen geschrieben werden, im Fließtext mit Kana gemischt. Die meisten haben eine japanische Lesung (kun) und eine oder mehrere aus dem Chinesischen übernommene Lesungen (on); 2.136 sind für den Alltagsgebrauch festgelegt (Jōyō-Kanji)."],
     it: ["Kanji", "I caratteri cinesi come si scrivono in giapponese, mescolati ai kana nel testo corrente. Quasi tutti hanno una lettura giapponese (kun) e una o più letture prese dal cinese (on); 2.136 sono elencati per l’uso quotidiano (jōyō kanji)."],
     el: ["Kanji", "Οι κινεζικοί χαρακτήρες όπως γράφονται στα ιαπωνικά, ανάμεικτοι με kana στο συνεχές κείμενο. Οι περισσότεροι έχουν μια ιαπωνική ανάγνωση (kun) και μία ή περισσότερες αναγνώσεις που προέρχονται από τα κινεζικά (on)· 2.136 περιλαμβάνονται στον κατάλογο για καθημερινή χρήση (jōyō kanji)."],
+    ru: ["Кандзи", "Китайские иероглифы в японском письме, чередующиеся в тексте с каной. У большинства есть японское чтение (кун) и одно или несколько чтений, пришедших из китайского (он); в список для повседневного употребления (дзёё-кандзи) входят 2136 знаков."],
   }, "漢字"),
   term("kana", "japanese", {
     en: ["Kana", "The two Japanese syllabaries, hiragana and katakana, in which each sign stands for a syllable. Japanese text mixes them with kanji."],
@@ -29,6 +30,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Kana", "Die beiden japanischen Silbenschriften Hiragana und Katakana, in denen jedes Zeichen für eine Silbe steht. Japanischer Text mischt sie mit Kanji."],
     it: ["Kana", "I due sillabari giapponesi, hiragana e katakana, in cui ogni segno indica una sillaba. Il testo giapponese li mescola ai kanji."],
     el: ["Kana", "Τα δύο ιαπωνικά συλλαβάρια, hiragana και katakana, στα οποία κάθε σημείο αντιστοιχεί σε μια συλλαβή. Το ιαπωνικό κείμενο τα αναμειγνύει με kanji."],
+    ru: ["Кана", "Две японские слоговые азбуки, хирагана и катакана, где каждый знак обозначает слог. В японском тексте их чередуют с кандзи."],
   }, "仮名"),
   term("hiragana", "japanese", {
     en: ["Hiragana", "The rounded kana. It writes grammatical endings and particles, native words with no kanji or a rare one, and furigana."],
@@ -42,6 +44,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Hiragana", "Die gerundeten Kana. Mit ihnen schreibt man grammatische Endungen und Partikeln, japanische Wörter ohne Kanji oder mit einem seltenen sowie Furigana."],
     it: ["Hiragana", "I kana arrotondati. Scrivono le desinenze grammaticali e le particelle, le parole giapponesi senza kanji o con un kanji raro, e i furigana."],
     el: ["Hiragana", "Τα στρογγυλά kana. Με αυτά γράφονται οι γραμματικές καταλήξεις και τα μόρια, οι ιαπωνικές λέξεις χωρίς kanji ή με σπάνιο kanji, και τα furigana."],
+    ru: ["Хирагана", "Округлая кана. Ею пишут грамматические окончания и частицы, исконные слова без кандзи или с редким кандзи, а также фуригану."],
   }, "平仮名"),
   term("katakana", "japanese", {
     en: ["Katakana", "The angular kana. It writes words taken from other languages (コーヒー, coffee), foreign names and sound words, and sometimes stands in for italics to stress a word."],
@@ -55,6 +58,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Katakana", "Die eckigen Kana. Mit ihnen schreibt man Wörter aus anderen Sprachen (コーヒー, Kaffee), fremde Namen und Lautmalereien, und manchmal vertreten sie die Kursive, um ein Wort hervorzuheben."],
     it: ["Katakana", "I kana spigolosi. Scrivono le parole prese da altre lingue (コーヒー, caffè), i nomi stranieri e le onomatopee, e a volte sostituiscono il corsivo per mettere in risalto una parola."],
     el: ["Katakana", "Τα γωνιώδη kana. Με αυτά γράφονται οι λέξεις που προέρχονται από άλλες γλώσσες (コーヒー, καφές), τα ξένα ονόματα και οι ηχομιμητικές λέξεις, και μερικές φορές παίρνουν τη θέση των πλάγιων για να τονιστεί μια λέξη."],
+    ru: ["Катакана", "Угловатая кана. Ею пишут слова из других языков (コーヒー, «кофе»), иностранные имена и звукоподражания; иногда она заменяет курсив."],
   }, "片仮名"),
   term("romaji", "japanese", {
     en: ["Rōmaji", "Japanese written in Latin letters. Books mostly use Hepburn romanisation, which marks long vowels with a macron: Tōkyō, Sōseki."],
@@ -68,6 +72,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Rōmaji", "Japanisch in lateinischen Buchstaben. Bücher verwenden meist die Hepburn-Umschrift, die lange Vokale mit einem Makron kennzeichnet: Tōkyō, Sōseki."],
     it: ["Rōmaji", "Il giapponese scritto in lettere latine. I libri usano soprattutto la romanizzazione Hepburn, che segna le vocali lunghe con un macron: Tōkyō, Sōseki."],
     el: ["Rōmaji", "Τα ιαπωνικά γραμμένα με λατινικά γράμματα. Τα βιβλία χρησιμοποιούν κυρίως τη μεταγραφή Hepburn, που σημειώνει τα μακρά φωνήεντα με μακρόν: Tōkyō, Sōseki."],
+    ru: ["Ромадзи", "Японский текст латинскими буквами. В книгах чаще всего применяют систему Хэпбёрна, где долгие гласные отмечены макроном: Tōkyō, Sōseki."],
   }, "ローマ字"),
   term("furigana", "japanese", {
     en: ["Furigana", "Small kana set over kanji (to their right in vertical text) to give the reading: in children's books, over rare characters and over names. It is the Japanese use of ruby."],
@@ -81,6 +86,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Furigana", "Kleine Kana über Kanji (im vertikalen Text rechts davon), die die Lesung angeben: in Kinderbüchern, über seltenen Zeichen und über Namen. Furigana sind die japanische Form von Ruby."],
     it: ["Furigana", "Piccoli kana posti sopra i kanji (alla loro destra nel testo verticale) per indicarne la lettura: nei libri per bambini, sopra i caratteri rari e sopra i nomi. È l’uso giapponese del ruby."],
     el: ["Furigana", "Μικρά kana πάνω από τα kanji (στα δεξιά τους στο κάθετο κείμενο) που δίνουν την ανάγνωση: στα παιδικά βιβλία, πάνω από σπάνιους χαρακτήρες και πάνω από ονόματα. Είναι η ιαπωνική χρήση του ruby."],
+    ru: ["Фуригана", "Мелкая кана над кандзи (в вертикальном тексте справа), передающая чтение: в детских книгах, у редких иероглифов и у имён. Это японское применение руби."],
   }, "振り仮名"),
   term("jukugo-ruby", "japanese", {
     en: ["Jukugo ruby", "Ruby for a compound of two or more kanji. Each reading sits over its own kanji, a longer one may spread over its neighbour in the same word, and the word may still break between its kanji at a line end."],
@@ -94,6 +100,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Jukugo-Ruby", "Ruby für ein Kompositum aus zwei oder mehr Kanji. Jede Lesung steht über ihrem eigenen Kanji, eine längere darf über das Nachbarzeichen im selben Wort reichen, und das Wort darf am Zeilenende trotzdem zwischen seinen Kanji umbrechen."],
     it: ["Ruby di composto (jukugo)", "Ruby per un composto di due o più kanji. Ogni lettura sta sopra il proprio kanji, una lettura più lunga può estendersi sul vicino nella stessa parola, e la parola può comunque andare a capo tra i suoi kanji a fine riga."],
     el: ["Ruby σύνθετης λέξης (jukugo)", "Ruby για σύνθετη λέξη από δύο ή περισσότερα kanji. Κάθε ανάγνωση βρίσκεται πάνω από το δικό της kanji, μια μακρύτερη μπορεί να απλωθεί πάνω από το διπλανό της στην ίδια λέξη, και η λέξη μπορεί ακόμη να κοπεί ανάμεσα στα kanji της στο τέλος της γραμμής."],
+    ru: ["Руби для сложного слова (дзюкуго)", "Руби для слова из двух и более кандзи. Каждое чтение стоит над своим знаком, длинное может заходить на соседний знак того же слова, а слово можно разорвать между знаками в конце строки."],
   }, "熟語ルビ"),
   term("group-ruby", "japanese", {
     en: ["Group ruby", "Ruby whose reading belongs to the whole word and is spread evenly over it, as for a name or a word with a special reading (今日 read きょう). The word never breaks across lines."],
@@ -107,6 +114,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Gruppen-Ruby", "Ruby für ein ganzes Wort: Die Lesung gehört zum Wort als Ganzem und wird gleichmäßig darüber verteilt, etwa bei einem Namen oder einem Wort mit besonderer Lesung (今日 gelesen als きょう). Das Wort wird nie über Zeilen getrennt."],
     it: ["Ruby di gruppo", "Ruby la cui lettura appartiene all’intera parola e si distribuisce in modo uniforme su di essa, come per un nome o una parola con una lettura particolare (今日 letto きょう). La parola non va mai a capo."],
     el: ["Ruby ομάδας", "Ruby του οποίου η ανάγνωση ανήκει σε ολόκληρη τη λέξη και απλώνεται ομοιόμορφα πάνω της, όπως για ένα όνομα ή μια λέξη με ιδιαίτερη ανάγνωση (今日 που διαβάζεται きょう). Η λέξη δεν χωρίζεται ποτέ σε δύο γραμμές."],
+    ru: ["Групповое руби", "Руби, чтение которого относится ко всему слову и равномерно распределено над ним, как у имени или слова с особым чтением (今日 читается きょう). Такое слово не разрывается между строками."],
   }, "グループルビ"),
   term("boten", "japanese", {
     en: ["Bōten (kenten)", "Marks set beside each character to stress a word, the Japanese counterpart of italics: usually a sesame dot (﹅), over each character in horizontal text and to its right in vertical text. Chinese puts its emphasis dots under the text."],
@@ -120,6 +128,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Bōten (Kenten)", "Zeichen neben jedem Schriftzeichen, die ein Wort hervorheben, das japanische Gegenstück zur Kursiven: meist ein Sesampunkt (﹅), im waagerechten Text über jedem Zeichen, im vertikalen rechts davon. Das Chinesische setzt seine Betonungspunkte unter den Text."],
     it: ["Bōten (kenten)", "Segni posti accanto a ogni carattere per mettere in risalto una parola, l’equivalente giapponese del corsivo: di solito un punto a seme di sesamo (﹅), sopra ogni carattere nel testo orizzontale e alla sua destra in quello verticale. Il cinese mette i suoi punti di enfasi sotto il testo."],
     el: ["Bōten (kenten)", "Σημάδια δίπλα σε κάθε χαρακτήρα για να τονιστεί μια λέξη, το ιαπωνικό αντίστοιχο των πλάγιων: συνήθως μια τελεία σαν σπόρος σουσαμιού (﹅), πάνω από κάθε χαρακτήρα στο οριζόντιο κείμενο και στα δεξιά του στο κάθετο. Τα κινεζικά βάζουν τις τελείες έμφασης κάτω από το κείμενο."],
+    ru: ["Ботэн (кэнтэн)", "Значки сбоку от каждого знака, которыми выделяют слово; японский аналог курсива. Обычно это кунжутная точка (﹅): в горизонтальном тексте над знаком, в вертикальном справа. В китайском точки выделения ставят под текстом."],
   }, "傍点・圏点"),
   term("bosen", "japanese", {
     en: ["Bōsen", "A line drawn beside a run of text, to its right in vertical writing and under it in horizontal, to stress it or mark a passage. It can be single, double, dashed or wavy."],
@@ -133,6 +142,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Bōsen", "Eine Linie neben einer Textstrecke, im vertikalen Satz rechts davon und im waagerechten darunter, die sie hervorhebt oder eine Passage markiert. Sie kann einfach, doppelt, gestrichelt oder gewellt sein."],
     it: ["Bōsen", "Linea tracciata accanto a un tratto di testo, alla sua destra nella scrittura verticale e sotto in quella orizzontale, per metterlo in risalto o segnalare un passaggio. Può essere singola, doppia, tratteggiata od ondulata."],
     el: ["Bōsen", "Γραμμή δίπλα σε ένα τμήμα κειμένου, στα δεξιά του στην κάθετη γραφή και από κάτω στην οριζόντια, για να τονιστεί ή να επισημανθεί ένα χωρίο. Μπορεί να είναι μονή, διπλή, διακεκομμένη ή κυματιστή."],
+    ru: ["Босэн", "Черта вдоль фрагмента текста (справа в вертикальном наборе, снизу в горизонтальном), которая выделяет его или отмечает отрывок. Бывает одинарной, двойной, пунктирной и волнистой."],
   }, "傍線"),
   term("yakumono", "japanese", {
     en: ["Yakumono", "Japanese punctuation and other marks: brackets, 、 and 。, the middle dot ・, dashes and ellipses. Most are a full em wide, half glyph and half blank, and that blank is what the spacing rules compress or keep."],
@@ -146,6 +156,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Yakumono", "Japanische Satzzeichen und andere Zeichen: Klammern, 、 und 。, der Mittelpunkt ・, Striche und Auslassungspunkte. Die meisten sind ein volles Geviert breit, halb Glyphe und halb Leerraum, und diesen Leerraum stauchen oder erhalten die Abstandsregeln."],
     it: ["Yakumono", "La punteggiatura giapponese e gli altri segni: parentesi, 、 e 。, il punto mediano ・, trattini e puntini di sospensione. Quasi tutti occupano un em intero, metà glifo e metà bianco, ed è quel bianco che le regole di spaziatura comprimono o conservano."],
     el: ["Yakumono", "Η ιαπωνική στίξη και τα άλλα σημεία: αγκύλες, 、 και 。, η μέση τελεία ・, παύλες και αποσιωπητικά. Τα περισσότερα έχουν πλάτος ενός ολόκληρου em, μισό γλύφος και μισό κενό, και αυτό το κενό είναι που οι κανόνες διαστημάτων συμπιέζουν ή διατηρούν."],
+    ru: ["Якумоно", "Японские знаки препинания и другие знаки: скобки, 、 и 。, средняя точка ・, тире и многоточия. Большинство занимает целую круглую, половина которой рисунок, а половина пуста; эту пустоту правила отбивки сжимают или сохраняют."],
   }, "約物"),
   term("kinsoku-shori", "japanese", {
     en: ["Kinsoku shori", "The Japanese line-breaking rules: closing brackets, 、 and 。, small kana, ー and iteration marks may not start a line, and opening brackets may not end one. Books follow a strict set; newspapers a looser one that lets small kana and ー start a line."],
@@ -159,6 +170,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Kinsoku shori", "Die japanischen Zeilenumbruchregeln: Schließende Klammern, 、 und 。, kleine Kana, ー und Wiederholungszeichen dürfen keine Zeile beginnen, öffnende Klammern keine beenden. Bücher folgen einem strengen Regelsatz, Zeitungen einem lockereren, der kleine Kana und ー am Zeilenanfang erlaubt."],
     it: ["Kinsoku shori", "Le regole giapponesi di divisione in righe: parentesi di chiusura, 、 e 。, kana piccoli, ー e segni di ripetizione non possono iniziare una riga, e le parentesi di apertura non possono chiuderla. I libri seguono un insieme di regole rigido; i giornali uno più permissivo, che lascia iniziare una riga con i kana piccoli e con ー."],
     el: ["Kinsoku shori", "Οι ιαπωνικοί κανόνες αλλαγής γραμμής: οι αγκύλες που κλείνουν, τα 、 και 。, τα μικρά kana, το ー και τα σημεία επανάληψης δεν μπορούν να αρχίζουν γραμμή, και οι αγκύλες που ανοίγουν δεν μπορούν να την τελειώνουν. Τα βιβλία ακολουθούν ένα αυστηρό σύνολο κανόνων· οι εφημερίδες ένα πιο χαλαρό, που επιτρέπει στα μικρά kana και στο ー να αρχίζουν γραμμή."],
+    ru: ["Кинсоку-сёри", "Японские правила переноса строк: закрывающие скобки, 、 и 。, малая кана, ー и знаки повтора не могут начинать строку, а открывающие скобки не могут её заканчивать. В книгах действует строгий набор правил; газеты допускают в начале строки малую кану и ー."],
   }, "禁則処理"),
   term("oikomi-oidashi", "japanese", {
     en: ["Oikomi and oidashi", "The two ways to keep a forbidden mark off the start of a line: oikomi tightens the line so the mark fits at its end; oidashi sends the line's last character down with the mark and spaces out what remains. JLReq prefers oikomi."],
@@ -172,6 +184,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Oikomi und Oidashi", "Die beiden Wege, ein verbotenes Zeichen vom Zeilenanfang fernzuhalten: Oikomi verengt die Zeile, damit das Zeichen an ihr Ende passt; Oidashi schickt das letzte Zeichen der Zeile mit dem Zeichen in die nächste Zeile und sperrt den Rest aus. JLReq bevorzugt Oikomi."],
     it: ["Oikomi e oidashi", "I due modi per tenere un segno vietato lontano dall’inizio di una riga: l’oikomi stringe la riga perché il segno ci stia alla fine; l’oidashi manda a capo l’ultimo carattere della riga insieme al segno e spazia ciò che resta. JLReq preferisce l’oikomi."],
     el: ["Oikomi και oidashi", "Οι δύο τρόποι να κρατηθεί ένα απαγορευμένο σημείο μακριά από την αρχή της γραμμής: το oikomi σφίγγει τη γραμμή ώστε το σημείο να χωρέσει στο τέλος της· το oidashi στέλνει τον τελευταίο χαρακτήρα της γραμμής στην επόμενη μαζί με το σημείο και αραιώνει ό,τι μένει. Το JLReq προτιμά το oikomi."],
+    ru: ["Оикоми и оидаси", "Два способа не пустить запрещённый знак в начало строки: оикоми сжимает строку, чтобы знак поместился в её конце; оидаси уводит вниз вместе с ним последний знак строки и раздвигает оставшиеся. JLReq предпочитает оикоми."],
   }, "追い込み・追い出し"),
   term("burasagari", "japanese", {
     en: ["Burasagari", "Hanging 、 or 。 just past the end of a full line instead of moving a character down. Japanese books do it only for these marks (and ， and ．), and only when the mark would otherwise start the next line."],
@@ -185,6 +198,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Burasagari", "Das Hängenlassen von 、 oder 。 knapp hinter das Ende einer vollen Zeile, statt ein Zeichen in die nächste zu verschieben. Japanische Bücher tun das nur für diese Zeichen (und ， und ．) und nur dann, wenn das Zeichen sonst die nächste Zeile beginnen würde."],
     it: ["Burasagari", "Lasciare 、 o 。 appena oltre la fine di una riga piena invece di mandare a capo un carattere. I libri giapponesi lo fanno solo per questi segni (e per ， e ．), e solo quando altrimenti il segno inizierebbe la riga successiva."],
     el: ["Burasagari", "Το 、 ή το 。 κρέμεται λίγο πέρα από το τέλος μιας γεμάτης γραμμής αντί να μετακινηθεί ένας χαρακτήρας στην επόμενη. Τα ιαπωνικά βιβλία το κάνουν μόνο για αυτά τα σημεία (και για τα ， και ．), και μόνο όταν αλλιώς το σημείο θα άρχιζε την επόμενη γραμμή."],
+    ru: ["Бурасагари", "Знак 、 или 。 висит сразу за концом полной строки, вместо того чтобы увести вниз ещё один знак. В японских книгах так поступают только с этими знаками (и с ， и ．) и только когда иначе знак начал бы следующую строку."],
   }, "ぶら下げ"),
   term("gyodori", "japanese", {
     en: ["Gyōdori", "Sizing a heading by the body lines it takes up: a heading set 3行取り is centred in the space of three lines, so the text after it stays on the line grid."],
@@ -198,6 +212,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Gyōdori", "Das Bemessen einer Überschrift nach den Grundtextzeilen, die sie einnimmt: Eine Überschrift mit 3行取り steht mittig im Raum von drei Zeilen, sodass der folgende Text im Zeilenraster bleibt."],
     it: ["Gyōdori", "Dimensionare un titolo in base alle righe del testo che occupa: un titolo composto 3行取り è centrato nello spazio di tre righe, così il testo che segue resta sulla griglia delle righe."],
     el: ["Gyōdori", "Ο ορισμός του μεγέθους μιας επικεφαλίδας με βάση τις γραμμές κειμένου που πιάνει: μια επικεφαλίδα 3行取り κεντράρεται στον χώρο τριών γραμμών, ώστε το κείμενο που ακολουθεί να μένει στο πλέγμα των γραμμών."],
+    ru: ["Гёдори", "Размер заголовка в строках основного текста: заголовок 3行取り стоит посередине пространства в три строки, и текст после него остаётся на сетке строк."],
   }, "行取り"),
   term("gojuon", "japanese", {
     en: ["Gojūon order", "The order of the kana table, あいうえお, かきくけこ and so on: one row per consonant, five vowels to a row. Japanese dictionaries and indexes sort by it, using each entry's reading in kana."],
@@ -211,6 +226,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Gojūon-Reihenfolge", "Die Reihenfolge der Kana-Tafel, あいうえお, かきくけこ und so weiter: eine Reihe je Konsonant, fünf Vokale je Reihe. Japanische Wörterbücher und Register sortieren danach, anhand der Lesung jedes Eintrags in Kana."],
     it: ["Ordine gojūon", "L’ordine della tabella dei kana, あいうえお, かきくけこ e così via: una riga per consonante, cinque vocali per riga. I dizionari e gli indici giapponesi ordinano così, in base alla lettura in kana di ogni voce."],
     el: ["Σειρά gojūon", "Η σειρά του πίνακα των kana, あいうえお, かきくけこ κ.ο.κ.: μία σειρά ανά σύμφωνο, πέντε φωνήεντα σε κάθε σειρά. Τα ιαπωνικά λεξικά και ευρετήρια ταξινομούν με αυτήν, με βάση την ανάγνωση κάθε λήμματος σε kana."],
+    ru: ["Порядок годзюон", "Порядок таблицы каны: あいうえお, かきくけこ и так далее; на каждую согласную ряд из пяти гласных. По нему сортируют японские словари и указатели, беря чтение статьи каной."],
   }, "五十音"),
   term("yomi", "japanese", {
     en: ["Yomi", "The reading of a word written in kanji, spelled out in kana. An index files kanji entries by their yomi, and furigana prints it on the page."],
@@ -224,6 +240,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Yomi", "Die Lesung eines in Kanji geschriebenen Wortes, in Kana ausgeschrieben. Ein Register ordnet Kanji-Einträge nach ihrer Yomi ein, und Furigana drucken sie auf die Seite."],
     it: ["Yomi", "La lettura di una parola scritta in kanji, trascritta in kana. Un indice ordina le voci in kanji in base al loro yomi, e i furigana lo stampano sulla pagina."],
     el: ["Yomi", "Η ανάγνωση μιας λέξης γραμμένης σε kanji, γραμμένη με kana. Ένα ευρετήριο ταξινομεί τα λήμματα σε kanji με βάση το yomi τους, και τα furigana το τυπώνουν στη σελίδα."],
+    ru: ["Ёми", "Чтение слова, написанного кандзи, переданное каной. По ёми указатель располагает статьи в кандзи, а фуригана печатает его на странице."],
   }, "読み"),
   term("hashira", "japanese", {
     en: ["Hashira", "The running head of a Japanese book: the book, part or chapter title set small in a margin, often on only one page of each spread."],
@@ -237,6 +254,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Hashira", "Der Kolumnentitel eines japanischen Buchs: der Titel des Buchs, Teils oder Kapitels, klein an einem Rand gesetzt, oft nur auf einer Seite jeder Doppelseite."],
     it: ["Hashira", "La testatina di un libro giapponese: il titolo del libro, della parte o del capitolo composto in piccolo su un margine, spesso in una sola pagina di ogni doppia pagina."],
     el: ["Hashira", "Η τρέχουσα κεφαλίδα ενός ιαπωνικού βιβλίου: ο τίτλος του βιβλίου, του μέρους ή του κεφαλαίου με μικρά στοιχεία σε ένα περιθώριο, συχνά μόνο στη μία σελίδα κάθε δισέλιδου."],
+    ru: ["Хасира", "Колонтитул японской книги: название книги, части или главы, мелко набранное на поле, часто только на одной странице разворота."],
   }, "柱"),
   term("nombre", "japanese", {
     en: ["Nombre", "The page number, in the words of Japanese printers, who took it from French. It is usually in Arabic numerals, even in vertical books; a folio set vertically uses kanji numerals (一, 二, 三)."],
@@ -250,6 +268,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Nombre", "Die Seitenzahl in der Sprache japanischer Drucker, die das Wort aus dem Französischen übernommen haben. Sie steht meist in arabischen Ziffern, auch in vertikalen Büchern; eine vertikal gesetzte Pagina verwendet Kanji-Ziffern (一, 二, 三)."],
     it: ["Nombre", "Il numero di pagina, nel gergo degli stampatori giapponesi, che l’hanno preso dal francese. Di solito è in cifre arabe, anche nei libri verticali; un folio composto in verticale usa i numerali in kanji (一, 二, 三)."],
     el: ["Nombre", "Ο αριθμός σελίδας, στη γλώσσα των Ιαπώνων τυπογράφων, που τον δανείστηκαν από τα γαλλικά. Συνήθως γράφεται με αραβικά ψηφία, ακόμη και στα κάθετα βιβλία· ένας αριθμός σελίδας στοιχειοθετημένος κάθετα χρησιμοποιεί αριθμούς σε kanji (一, 二, 三)."],
+    ru: ["Номбуру", "Номер страницы у японских печатников, взявших слово из французского. Обычно это арабские цифры, даже в вертикальных книгах; вертикальная колонцифра набирается иероглифическими числами (一, 二, 三)."],
   }, "ノンブル"),
   term("bunko", "japanese", {
     en: ["Bunko", "The Japanese pocket paperback, A6 (105 × 148 mm) and usually set vertically: the cheap edition a novel gets a few years after its first one (tankōbon)."],
@@ -263,6 +282,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Bunko", "Das japanische Taschenbuch im Format A6 (105 × 148 mm), meist vertikal gesetzt: die günstige Ausgabe, die ein Roman einige Jahre nach seiner Erstausgabe (Tankōbon) erhält."],
     it: ["Bunko", "Il tascabile giapponese, in formato A6 (105 × 148 mm) e di solito composto in verticale: l’edizione economica che un romanzo riceve qualche anno dopo la prima (tankōbon)."],
     el: ["Bunko", "Το ιαπωνικό βιβλίο τσέπης, σε μέγεθος A6 (105 × 148 mm) και συνήθως με κάθετη στοιχειοθεσία: η φτηνή έκδοση που παίρνει ένα μυθιστόρημα λίγα χρόνια μετά την πρώτη (tankōbon)."],
+    ru: ["Бунко", "Японская карманная книга в мягкой обложке, формата A6 (105 × 148 мм), обычно с вертикальным набором: дешёвое издание романа через несколько лет после первого (танкобона)."],
   }, "文庫"),
   term("tankobon", "japanese", {
     en: ["Tankōbon", "A book published as a volume of its own, not in a magazine or a pocket series: the first edition of a novel, larger than a bunko (often 四六判, about 127 × 188 mm), and the collected volumes of a manga."],
@@ -276,6 +296,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Tankōbon", "Ein Buch, das als eigener Band erscheint, nicht in einer Zeitschrift oder einer Taschenbuchreihe: die Erstausgabe eines Romans, größer als ein Bunko (oft 四六判, etwa 127 × 188 mm), und die Sammelbände eines Mangas."],
     it: ["Tankōbon", "Libro pubblicato come volume a sé, non in una rivista né in una collana tascabile: la prima edizione di un romanzo, più grande di un bunko (spesso 四六判, circa 127 × 188 mm), e i volumi raccolti di un manga."],
     el: ["Tankōbon", "Βιβλίο που εκδίδεται ως αυτοτελής τόμος, όχι σε περιοδικό ούτε σε σειρά βιβλίων τσέπης: η πρώτη έκδοση ενός μυθιστορήματος, μεγαλύτερη από ένα bunko (συχνά 四六判, περίπου 127 × 188 mm), και οι συγκεντρωτικοί τόμοι ενός manga."],
+    ru: ["Танкобон", "Книга, вышедшая отдельным томом, а не в журнале и не в карманной серии: первое издание романа, крупнее бунко (часто 四六判, около 127 × 188 мм), а также собранные тома манги."],
   }, "単行本"),
   term("genko-yoshi", "japanese", {
     en: ["Genkō yōshi", "Japanese manuscript paper with a grid of squares, usually 20 by 20, one character or mark to a square. Lengths are still counted in these 400-character sheets."],
@@ -289,6 +310,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Genkō yōshi", "Japanisches Manuskriptpapier mit einem Raster aus Quadraten, meist 20 mal 20, ein Zeichen oder Satzzeichen je Feld. Textlängen werden noch heute in diesen Blättern zu 400 Zeichen gezählt."],
     it: ["Genkō yōshi", "Carta giapponese da manoscritto con una griglia di quadretti, di solito 20 per 20, un carattere o un segno per quadretto. Le lunghezze si contano ancora in questi fogli da 400 caratteri."],
     el: ["Genkō yōshi", "Ιαπωνικό χαρτί χειρογράφου με πλέγμα από τετράγωνα, συνήθως 20 επί 20, ένας χαρακτήρας ή ένα σημείο σε κάθε τετράγωνο. Τα μήκη κειμένων μετριούνται ακόμη σε αυτά τα φύλλα των 400 χαρακτήρων."],
+    ru: ["Гэнко-ёси", "Японская бумага для рукописей с сеткой квадратов, обычно 20 на 20, по одному знаку в квадрате. Объём текста до сих пор считают такими листами по 400 знаков."],
   }, "原稿用紙"),
   term("aozora-notation", "japanese", {
     en: ["Aozora Bunko notation", "The plain-text markup of Aozora Bunko, the Japanese online library of out-of-copyright books: ruby written 漢字《かんじ》, and notes in ［＃…］ that call for emphasis marks, indents, headings, page breaks and characters outside the usual set."],
@@ -302,6 +324,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Aozora-Bunko-Notation", "Das Klartext-Markup von Aozora Bunko, der japanischen Online-Bibliothek gemeinfreier Bücher: Ruby wird 漢字《かんじ》 geschrieben, und Anmerkungen in ［＃…］ verlangen Betonungszeichen, Einzüge, Überschriften, Seitenumbrüche und Zeichen außerhalb des üblichen Zeichensatzes."],
     it: ["Notazione Aozora Bunko", "Il markup in testo semplice di Aozora Bunko, la biblioteca giapponese online di libri fuori diritti: il ruby si scrive 漢字《かんじ》, e note tra ［＃…］ richiedono segni di enfasi, rientri, titoli, interruzioni di pagina e caratteri fuori dall’insieme abituale."],
     el: ["Σήμανση Aozora Bunko", "Η σήμανση απλού κειμένου του Aozora Bunko, της ιαπωνικής διαδικτυακής βιβλιοθήκης βιβλίων ελεύθερων δικαιωμάτων: το ruby γράφεται 漢字《かんじ》, και σημειώσεις μέσα σε ［＃…］ ζητούν σημάδια έμφασης, εσοχές, επικεφαλίδες, αλλαγές σελίδας και χαρακτήρες εκτός του συνηθισμένου συνόλου."],
+    ru: ["Разметка Aozora Bunko", "Текстовая разметка «Аодзоры бунко», японской сетевой библиотеки книг с истёкшими правами: руби записывают как 漢字《かんじ》, а пометы ［＃…］ задают знаки выделения, отступы, заголовки, разрывы страниц и знаки вне обычного набора."],
   }, "青空文庫注記"),
   term("gaiji", "japanese", {
     en: ["Gaiji", "A character outside the standard character set, such as a rare kanji variant. Aozora Bunko texts describe each one in a note and give its JIS X 0213 position or its Unicode code point when it has one."],
@@ -315,6 +338,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Gaiji", "Ein Zeichen außerhalb des Standardzeichensatzes, etwa eine seltene Kanji-Variante. Aozora-Bunko-Texte beschreiben jedes in einer Anmerkung und geben seine Position in JIS X 0213 oder seinen Unicode-Codepunkt an, wenn es einen hat."],
     it: ["Gaiji", "Carattere che non fa parte dell’insieme di caratteri standard, come una variante rara di un kanji. I testi di Aozora Bunko descrivono ciascuno in una nota e ne danno la posizione in JIS X 0213 o il punto di codice Unicode, se ne ha uno."],
     el: ["Gaiji", "Χαρακτήρας εκτός του τυπικού συνόλου χαρακτήρων, όπως μια σπάνια παραλλαγή ενός kanji. Τα κείμενα του Aozora Bunko περιγράφουν τον καθένα σε μια σημείωση και δίνουν τη θέση του στο JIS X 0213 ή το σημείο κώδικα Unicode, όταν υπάρχει."],
+    ru: ["Гайдзи", "Знак, которого нет в стандартном наборе, например редкий вариант кандзи. В текстах Aozora Bunko каждый такой знак описан в помете; указывают его место в JIS X 0213 или код Юникода, если он есть."],
   }, "外字"),
   term("choon", "japanese", {
     en: ["Chōon mark", "The long-vowel mark ー, used mostly in katakana (コーヒー). In vertical text it turns to run down the column, and it may not start a line."],
@@ -328,6 +352,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Chōon-Zeichen", "Das Langvokalzeichen ー, vor allem in Katakana (コーヒー). Im vertikalen Text dreht es sich und läuft die Spalte hinunter, und es darf keine Zeile beginnen."],
     it: ["Segno chōon", "Il segno di vocale lunga ー, usato soprattutto in katakana (コーヒー). Nel testo verticale ruota per seguire la colonna, e non può iniziare una riga."],
     el: ["Σημείο chōon", "Το σημείο μακρού φωνήεντος ー, που χρησιμοποιείται κυρίως στα katakana (コーヒー). Στο κάθετο κείμενο περιστρέφεται ώστε να ακολουθεί τη στήλη, και δεν μπορεί να αρχίζει γραμμή."],
+    ru: ["Знак тёон", "Знак долгой гласной ー, который встречается в основном в катакане (コーヒー). В вертикальном тексте он поворачивается вдоль столбца; начинать строку не может."],
   }, "長音符"),
   term("small-kana", "japanese", {
     en: ["Small kana", "The reduced kana that attach to the sign before them: っ (sokuon) doubles the next consonant, ゃ ゅ ょ make contracted sounds, ァ ィ ゥ ェ ォ spell loanwords. Strict kinsoku keeps them off the start of a line; in vertical text they sit toward the upper right of their cell."],
@@ -341,6 +366,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Kleine Kana", "Die verkleinerten Kana, die sich an das vorangehende Zeichen anschließen: っ (Sokuon) verdoppelt den folgenden Konsonanten, ゃ ゅ ょ bilden zusammengezogene Laute, ァ ィ ゥ ェ ォ schreiben Lehnwörter. Strenges Kinsoku hält sie vom Zeilenanfang fern; im vertikalen Text sitzen sie zur oberen rechten Ecke ihrer Zelle hin."],
     it: ["Kana piccoli", "I kana ridotti che si legano al segno che li precede: っ (sokuon) raddoppia la consonante successiva, ゃ ゅ ょ formano suoni contratti, ァ ィ ゥ ェ ォ servono a scrivere i prestiti. Il kinsoku rigido li tiene lontani dall’inizio della riga; nel testo verticale si collocano verso l’alto a destra della loro cella."],
     el: ["Μικρά kana", "Τα σμικρυμένα kana που δένονται με το σημείο που προηγείται: το っ (sokuon) διπλασιάζει το επόμενο σύμφωνο, τα ゃ ゅ ょ σχηματίζουν συνηρημένους ήχους, τα ァ ィ ゥ ェ ォ γράφουν δάνειες λέξεις. Το αυστηρό kinsoku τα κρατά μακριά από την αρχή της γραμμής· στο κάθετο κείμενο κάθονται προς τα πάνω δεξιά στο κελί τους."],
+    ru: ["Малая кана", "Уменьшенные знаки каны, которые примыкают к предыдущему: っ (сокуон) удваивает следующую согласную, ゃ ゅ ょ образуют смягчённые слоги, ァ ィ ゥ ェ ォ служат для заимствованных слов. Строгие правила кинсоку не пускают их в начало строки; в вертикальном тексте они стоят в правой верхней части клетки."],
   }, "小書き仮名"),
   term("bochu", "japanese", {
     en: ["Bōchū", "Sidenotes in a vertical book: the notes of a spread gathered on the fore-edge side of its left-hand page, after the last line of text. They interrupt the reading least, though endnotes are more common."],
@@ -354,6 +380,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Bōchū", "Marginalien in einem vertikalen Buch: die Anmerkungen einer Doppelseite, gesammelt an der Außenkante ihrer linken Seite nach der letzten Textzeile. Sie unterbrechen das Lesen am wenigsten, auch wenn Endnoten häufiger sind."],
     it: ["Bōchū", "Note laterali di un libro verticale: le note di una doppia pagina raccolte sul lato del taglio esterno della pagina sinistra, dopo l’ultima riga del testo. Sono quelle che interrompono meno la lettura, anche se le note di chiusura sono più comuni."],
     el: ["Bōchū", "Πλευρικές σημειώσεις σε κάθετο βιβλίο: οι σημειώσεις ενός δισέλιδου συγκεντρωμένες στην πλευρά της εξωτερικής κόψης της αριστερής του σελίδας, μετά την τελευταία γραμμή του κειμένου. Διακόπτουν λιγότερο από κάθε άλλη την ανάγνωση, αν και οι σημειώσεις τέλους είναι πιο συνηθισμένες."],
+    ru: ["Ботю", "Боковые примечания вертикальной книги: примечания разворота собраны у внешнего края левой страницы, после последней строки текста. Они меньше всего мешают чтению, но концевые сноски встречаются чаще."],
   }, "傍注"),
   term("kochu", "japanese", {
     en: ["Kōchū", "Notes gathered after the text they belong to: at the end of a paragraph, a section, a chapter or the book. They are the usual notes in vertical books, where footnotes are rare."],
@@ -367,6 +394,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Kōchū", "Anmerkungen, die nach dem Text gesammelt werden, zu dem sie gehören: am Ende eines Absatzes, eines Abschnitts, eines Kapitels oder des Buchs. Sie sind die üblichen Anmerkungen in vertikalen Büchern, in denen Fußnoten selten sind."],
     it: ["Kōchū", "Note raccolte dopo il testo a cui appartengono: alla fine di un paragrafo, di una sezione, di un capitolo o del libro. Sono le note abituali dei libri verticali, dove le note a piè di pagina sono rare."],
     el: ["Kōchū", "Σημειώσεις συγκεντρωμένες μετά το κείμενο στο οποίο ανήκουν: στο τέλος μιας παραγράφου, μιας ενότητας, ενός κεφαλαίου ή του βιβλίου. Είναι οι συνηθισμένες σημειώσεις στα κάθετα βιβλία, όπου οι υποσημειώσεις είναι σπάνιες."],
+    ru: ["Котю", "Примечания, собранные после текста, к которому относятся: в конце абзаца, раздела, главы или книги. Для вертикальных книг они обычны, подстрочные сноски там редки."],
   }, "後注"),
   term("kunten", "japanese", {
     en: ["Kunten", "Reading marks added to classical Chinese (kanbun) so a Japanese reader can read it in Japanese order. In vertical text, kaeriten (レ, 一, 二, 上, 下) at the lower left of a character show where to jump back, and okurigana in small katakana at the lower right add the Japanese endings; the characters themselves are not reordered."],
@@ -380,6 +408,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["Kunten", "Lesehilfszeichen, die klassischem Chinesisch (Kanbun) hinzugefügt werden, damit es ein japanischer Leser in japanischer Wortfolge lesen kann. Im vertikalen Text zeigen Kaeriten (レ, 一, 二, 上, 下) links unten an einem Zeichen, wohin zurückgesprungen wird, und Okurigana in kleinen Katakana rechts unten ergänzen die japanischen Endungen; die Zeichen selbst werden nicht umgestellt."],
     it: ["Kunten", "Segni di lettura aggiunti al cinese classico (kanbun) perché un lettore giapponese possa leggerlo nell’ordine giapponese. Nel testo verticale, i kaeriten (レ, 一, 二, 上, 下) in basso a sinistra di un carattere indicano dove tornare indietro, e gli okurigana in piccoli katakana in basso a destra aggiungono le desinenze giapponesi; i caratteri stessi non cambiano ordine."],
     el: ["Kunten", "Σημάδια ανάγνωσης που προστίθενται στα κλασικά κινεζικά (kanbun) ώστε ένας Ιάπωνας αναγνώστης να τα διαβάζει με την ιαπωνική σειρά. Στο κάθετο κείμενο, τα kaeriten (レ, 一, 二, 上, 下) κάτω αριστερά από έναν χαρακτήρα δείχνουν πού να γυρίσει πίσω, και τα okurigana με μικρά katakana κάτω δεξιά προσθέτουν τις ιαπωνικές καταλήξεις· οι ίδιοι οι χαρακτήρες δεν αλλάζουν σειρά."],
+    ru: ["Кунтэн", "Пометы к классическому китайскому тексту (камбуну), по которым японский читатель читает его в японском порядке. В вертикальном тексте каэритэн (レ, 一, 二, 上, 下) слева внизу от знака показывают, куда вернуться, а окуригана мелкой катаканой справа внизу добавляет японские окончания; сами иероглифы не переставляются."],
   }, "訓点・返り点"),
   term("jlreq", "japanese", {
     en: ["JLReq", "Requirements for Japanese Text Layout, the W3C document, in Japanese and English, that describes how Japanese text is set. It follows JIS X 4051; the Postext docs cite it by section."],
@@ -393,6 +422,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["JLReq", "Requirements for Japanese Text Layout, das Dokument des W3C auf Japanisch und Englisch, das beschreibt, wie japanischer Text gesetzt wird. Es folgt JIS X 4051; die Postext-Dokumentation zitiert es nach Abschnitten."],
     it: ["JLReq", "Requirements for Japanese Text Layout, il documento del W3C, in giapponese e in inglese, che descrive come si compone il testo giapponese. Segue la JIS X 4051; la documentazione di Postext lo cita per sezione."],
     el: ["JLReq", "Requirements for Japanese Text Layout, το έγγραφο του W3C, στα ιαπωνικά και στα αγγλικά, που περιγράφει πώς στοιχειοθετείται το ιαπωνικό κείμενο. Ακολουθεί το JIS X 4051· η τεκμηρίωση του Postext το παραθέτει ανά ενότητα."],
+    ru: ["JLReq", "Requirements for Japanese Text Layout, документ W3C на японском и английском о том, как набирают японский текст. Он следует JIS X 4051; документация Postext ссылается на его разделы."],
   }, "日本語組版処理の要件"),
   term("jis-x-4051", "japanese", {
     en: ["JIS X 4051", "The Japanese Industrial Standard for the composition of Japanese documents, first issued in 1993 and last revised in 2004. JLReq describes the same rules in English."],
@@ -406,6 +436,7 @@ export const JAPANESE_TERMS: readonly GlossaryTerm[] = [
     de: ["JIS X 4051", "Die japanische Industrienorm für den Satz japanischer Dokumente, erstmals 1993 erschienen und zuletzt 2004 überarbeitet. JLReq beschreibt dieselben Regeln auf Englisch."],
     it: ["JIS X 4051", "La norma industriale giapponese sulla composizione dei documenti in giapponese, pubblicata nel 1993 e rivista l’ultima volta nel 2004. JLReq descrive le stesse regole in inglese."],
     el: ["JIS X 4051", "Το ιαπωνικό βιομηχανικό πρότυπο για τη στοιχειοθεσία ιαπωνικών εγγράφων, που εκδόθηκε το 1993 και αναθεωρήθηκε τελευταία φορά το 2004. Το JLReq περιγράφει τους ίδιους κανόνες στα αγγλικά."],
+    ru: ["JIS X 4051", "Японский промышленный стандарт на набор японских документов, изданный в 1993 году и в последний раз пересмотренный в 2004-м. JLReq излагает те же правила на английском."],
   }, "日本語文書の組版方法"),
 
 ];

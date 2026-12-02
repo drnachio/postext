@@ -15,6 +15,7 @@
  *
  * Isomorphic and pure.
  */
+import { HARD_RU, SOFT_RU, SOFT_RU_OPENINGS } from "./style/russian.ts";
 import type { Locale } from "./types.ts";
 
 export interface StyleFinding {
@@ -50,6 +51,9 @@ const itRule = ptRule;
 
 /** A Greek phrase as a whole word or words: `\\b` only sees ASCII letters. */
 const elRule = ptRule;
+
+/** A Russian phrase as a whole word or words, for the same reason. */
+const ruRule = ptRule;
 
 const HARD: Record<Locale, Rule[]> = {
   en: [
@@ -193,6 +197,7 @@ const HARD: Record<Locale, Rule[]> = {
     elRule("(ένα|μια) (ευρύ|ευρεία|πλούσιο|πλούσια|ατελείωτο|ατελείωτη) (φάσμα|γκάμα|ποικιλία) (δυνατοτήτων|επιλογών|εργαλείων|στιλ)", "ένα ευρύ φάσμα δυνατοτήτων"),
     elRule("(αξιοποι(ήστε|ήσετε|εί|ούν)|εκμεταλλευτείτε) (στο έπακρο|στο μέγιστο)", "αξιοποιήστε στο έπακρο"),
   ],
+  ru: HARD_RU.map(([source, label]) => ruRule(source, label)),
   // HARD_ZH, below, checks Chinese prose in every locale.
   zh: [],
   ar: [
@@ -316,6 +321,7 @@ const SOFT: Record<Locale, Rule[]> = {
     elRule("ανακαλύψτε (πώς|τα πάντα|όλα)", "ανακαλύψτε πώς"),
     elRule("δεν είναι (απλώς|μόνο|απλά) (ένα|μια|ένας)", "δεν είναι απλώς ένα"),
   ],
+  ru: [...SOFT_RU.map(([source, label]) => ruRule(source, label)), ...SOFT_RU_OPENINGS.map(([source, label]) => rule(source, label))],
   // SOFT_ZH, below, checks Chinese prose in every locale.
   zh: [],
   ar: [
@@ -561,7 +567,8 @@ export function styleFindings(text: string, locale: Locale, { emDashLimit = 90 }
   scan(SOFT[locale], "warn");
   scan(SOFT_ZH, "warn", other);
   scan(SOFT_JA, "warn", japanese);
-  if (emDashLimit > 0) {
+  // Russian sets an em dash where other languages have "is".
+  if (emDashLimit > 0 && locale !== "ru") {
     const words = textLength(prose).total;
     const dashes = latinDashes(prose);
     if (dashes > 2 && dashes > words / emDashLimit) {

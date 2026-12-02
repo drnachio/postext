@@ -8,12 +8,15 @@ import dynamic from "next/dynamic";
 const CjkFonts = dynamic(() => import("./CjkFonts"));
 const ArabicFonts = dynamic(() => import("./ArabicFonts"));
 const GreekFonts = dynamic(() => import("./GreekFonts"));
+const CyrillicFonts = dynamic(() => import("./CyrillicFonts"));
 
 /** The web fonts for the non-Latin scripts a locale is written in. Other
- *  pages set Han, Arabic or Greek snippets in the system faces globals.css lists. */
+ *  pages set Han, Arabic or Greek snippets in the system faces globals.css lists, and
+ *  Cyrillic ones in the brand faces that have it (Lora, Geist, JetBrains Mono). */
 export function ScriptFonts({ locale }: { locale: string }) {
   if (locale === "zh" || locale === "ja") return <CjkFonts />;
   if (locale === "ar") return <ArabicFonts />;
   if (locale === "el") return <GreekFonts />;
+  if (locale === "ru") return <CyrillicFonts />;
   return null;
 }

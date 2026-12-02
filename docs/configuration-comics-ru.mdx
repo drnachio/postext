@@ -1,0 +1,554 @@
+{/* docs/configuration-comics-ru.mdx */}
+
+export const metadata = {
+  title: 'Конфигурация: комиксы',
+  sidebarTitle: 'Настройки комиксов',
+  description: 'Настройки комиксов: рамка и промежутки страниц, стили кадров, леттеринг, стили облачков и состав персонажей',
+  lang: 'ru',
+  lastUpdated: '2026-10-19',
+  readingTime: '7 мин',
+  order: 18,
+  parent: 'configuration',
+  plainSummary: "На этой странице описаны настройки страниц комикса. Вы задаёте рамку страницы и расстояние между кадрами. Выбираете шрифт и кегль леттеринга. Определяете, как рисуются облачка с речью, подписи и звукоподражания. Ещё можно перечислить персонажей, чтобы каждый говорил в своём стиле. Как писать сами страницы, объясняет руководство по комиксам.",
+};
+
+# Конфигурация: комиксы
+
+
+## Комиксы
+
+Свойство `comics` настраивает страницы комикса (`:::page`), стрипы (`:::strip`) и развороты: рамку и промежутки, по которым нарезаются кадры, стили кадров, леттеринг, стили облачков и состав персонажей. Его читают только документы с комиксами; документ без них верстается ровно как раньше, а документ с комиксами без раздела `comics` берёт значения по умолчанию для своего языка. Разметка и порядок леттеринга страниц описаны на странице [Комиксы](/ru/docs/comics).
+
+```ts
+const config: PostextConfig = {
+  comics: {
+    readingDirection: 'auto',
+    gutter: { horizontal: { value: 5, unit: 'mm' }, vertical: { value: 2.5, unit: 'mm' } },
+    panel: { borderWidth: { value: 0.8, unit: 'pt' }, borderStyle: 'rough' },
+    panelStyles: [{ id: 'night', background: { hex: '#14142b', model: 'hex' }, borderColor: { hex: '#ffffff', model: 'hex' } }],
+    lettering: { fontSize: { value: 8.5, unit: 'pt' }, textTransform: 'uppercase' },
+    balloonStyles: [{ id: 'eerie', shape: 'wavy', italic: true }],
+    cast: [{ id: 'maya', name: 'Maya' }, { id: 'tomas', name: 'Grandpa Tomás' }],
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>readingDirection</code></td>
+      <td><code>'auto' | 'ltr' | 'rtl'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Порядок кадров в ряду. <code>'auto'</code> читает справа налево в документе с письмом справа налево, в вертикальном, а также в японском и традиционном китайском; в остальных случаях — в направлении <code>artDirection</code> (включая упрощённый китайский и корейский). Атрибут <code>direction</code> страницы имеет приоритет. При <code>page.binding: 'auto'</code> книга, комиксы которой читаются справа налево, получает переплёт справа.</td>
+    </tr>
+    <tr>
+      <td><code>artDirection</code></td>
+      <td><code>'ltr' | 'rtl'</code></td>
+      <td><code>'ltr'</code></td>
+      <td>Направление чтения, для которого нарисованы иллюстрации: <code>'rtl'</code> для манги.</td>
+    </tr>
+    <tr>
+      <td><code>mirrorArt</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Зеркально отражать иллюстрации страницы, которая читается в направлении, обратном <code>artDirection</code>. Кадр с <code>mirror=false</code> сохраняет иллюстрацию такой, как она нарисована.</td>
+    </tr>
+    <tr>
+      <td><code>frame.margins</code></td>
+      <td><code>PageMargins</code></td>
+      <td>поля страницы</td>
+      <td>Собственные поля страниц комикса (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, <code>mirror</code>). Кадры нарезаются из прямоугольника, который остаётся внутри этих полей; если свойство не задано — из полосы набора страницы.</td>
+    </tr>
+    <tr>
+      <td><code>gutter.horizontal</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>4mm</code></td>
+      <td>Расстояние между рядами. Атрибут <code>gutter</code> страницы имеет приоритет.</td>
+    </tr>
+    <tr>
+      <td><code>gutter.vertical</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>2mm</code></td>
+      <td>Расстояние между соседними кадрами одного ряда.</td>
+    </tr>
+    <tr>
+      <td><code>panel</code></td>
+      <td><code>PanelStyleConfig</code></td>
+      <td>см. ниже</td>
+      <td>Стиль кадра по умолчанию.</td>
+    </tr>
+    <tr>
+      <td><code>panelStyles</code></td>
+      <td><code>NamedPanelStyleConfig[]</code></td>
+      <td><code>[]</code></td>
+      <td>Именованные стили кадров; выбираются через <code>:::page&#123;style=…&#125;</code> или <code>::panel&#123;style=…&#125;</code>. У каждого есть <code>id</code>, необязательное <code>name</code> (только для интерфейса редакторов) и поля стиля кадра; незаданные поля следуют <code>panel</code>.</td>
+    </tr>
+    <tr>
+      <td><code>lettering</code></td>
+      <td><code>LetteringConfig</code></td>
+      <td>см. ниже</td>
+      <td>Шрифт, кегль и правила набора всех облачков книги.</td>
+    </tr>
+    <tr>
+      <td><code>balloonStyles</code></td>
+      <td><code>BalloonStyleConfig[]</code></td>
+      <td>девять встроенных стилей</td>
+      <td>Стили облачков по видам. Встроенные есть всегда; запись с id одного из них изменяет его, запись с новым id добавляет стиль, наложенный поверх <code>speech</code>.</td>
+    </tr>
+    <tr>
+      <td><code>cast</code></td>
+      <td><code>ComicCastMember[]</code></td>
+      <td><code>[]</code></td>
+      <td>Персонажи (см. раздел <a href="#состав-персонажей">Состав персонажей</a>).</td>
+    </tr>
+    <tr>
+      <td><code>runningHeads</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Печатать колонтитулы и колонцифры на страницах комикса. Если выключено, на странице комикса только кадры, но её номер учитывается.</td>
+    </tr>
+    <tr>
+      <td><code>viewerLeaf</code></td>
+      <td><code>ComicViewerLeafConfig</code></td>
+      <td>не задано</td>
+      <td>Для хостов, страницы которых не листы: верстает страницы комикса на печатном листе (<code>width</code>, <code>height</code>, <code>margins</code>), масштабированном до <code>fitWidth</code> px (и не выше <code>fitHeight</code> px), в верхней части страницы. Его задаёт HTML-просмотр в Sandbox; в документе оно никогда не сохраняется.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Стили кадров
+
+`comics.panel` и каждая запись `comics.panelStyles`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>borderWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1pt</code></td>
+      <td>Толщина рамки; <code>0</code> — без рамки. Линия проводится по контуру кадра.</td>
+    </tr>
+    <tr>
+      <td><code>borderColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td>чёрный</td>
+      <td>Цвет рамки (можно связать с палитрой).</td>
+    </tr>
+    <tr>
+      <td><code>borderRadius</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code></td>
+      <td>Радиус углов прямоугольного кадра, не больше половины его короткой стороны. У кадра, срезанного наклонной линией, углы остаются острыми.</td>
+    </tr>
+    <tr>
+      <td><code>borderStyle</code></td>
+      <td><code>'solid' | 'rough' | 'none'</code></td>
+      <td><code>'solid'</code></td>
+      <td>Чистая линия, слегка дрожащая линия от руки (её случайность зависит от кадра, поэтому она одинакова при каждой сборке) или никакой.</td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>ColorValue</code></td>
+      <td>белый</td>
+      <td>Заливка под иллюстрацией: цвет пустого кадра и полос вокруг иллюстрации, показанной целиком.</td>
+    </tr>
+    <tr>
+      <td><code>fit</code></td>
+      <td><code>'cover' | 'contain'</code></td>
+      <td><code>'cover'</code></td>
+      <td><code>cover</code> кадрирует иллюстрацию, чтобы заполнить кадр, но никогда не заходит в её безопасную зону; <code>contain</code> показывает её целиком.</td>
+    </tr>
+    <tr>
+      <td><code>bleed</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Кадры этого стиля выходят за рамку до обреза и вылета с каждой стороны, которой касаются рамки.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Леттеринг
+
+`comics.lettering` задаёт набор всех облачков книги. Кегль один: стиль облачка может масштабировать его (`fontScale`), но текст никогда не уменьшается, чтобы поместиться в облачко.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>string</code></td>
+      <td>по языку</td>
+      <td>Шрифт леттеринга. Если не задан: <code>Comic Neue</code>; <code>Zen Antique</code> для японского, <code>Noto Sans SC</code> для упрощённого китайского, <code>LXGW WenKai TC</code> для традиционного китайского, <code>Playpen Sans Arabic</code> для арабского, персидского и урду, <code>Comic Relief</code> для греческого (<code>defaultComicFont(locale)</code>).</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>7.5pt</code></td>
+      <td>Кегль текста в облачках. На печатной странице комиксы обычно набирают кеглем от 7 до 9 пт.</td>
+    </tr>
+    <tr>
+      <td><code>lineHeight</code></td>
+      <td><code>number</code></td>
+      <td><code>1.15</code></td>
+      <td>Расстояние между строками, кратное кеглю. Если оставить значение по умолчанию, вертикальные, китайские и японские облачка берут 1,5, а арабские — 1,45.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>чёрный</td>
+      <td>Цвет текста.</td>
+    </tr>
+    <tr>
+      <td><code>bold</code>, <code>italic</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Набирать весь леттеринг полужирным или курсивом. Китайский, японский и арабский леттеринг никогда не наклоняется.</td>
+    </tr>
+    <tr>
+      <td><code>letterSpacing</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code></td>
+      <td>Дополнительное расстояние между буквами; <code>em</code> считается от кегля текста. К арабскому не применяется. Глифы не меняет: лигатуры остаются.</td>
+    </tr>
+    <tr>
+      <td><code>writingMode</code></td>
+      <td><code>'auto' | 'horizontal' | 'vertical'</code></td>
+      <td><code>'auto'</code></td>
+      <td><code>'auto'</code> набирает японский и традиционный китайский, как и любой документ с вертикальным письмом, вертикальными столбцами, а всё остальное — горизонтально. Флаг <code>vertical</code> или <code>horizontal</code> в строке сценария меняет набор этой строки (см. <a href="/ru/docs/comics#леттеринг">Комиксы › Леттеринг</a>).</td>
+    </tr>
+    <tr>
+      <td><code>textTransform</code></td>
+      <td><code>'none' | 'uppercase'</code></td>
+      <td><code>'none'</code></td>
+      <td>Всё прописными — классический вид американского и европейского леттеринга. Письменности без регистра остаются как есть.</td>
+    </tr>
+    <tr>
+      <td><code>dropFinalStop</code></td>
+      <td><code>'auto' | boolean</code></td>
+      <td><code>'auto'</code></td>
+      <td>Опускать точку в конце облачка (<code>。</code> в манге). <code>'auto'</code>: только в японском и китайском.</td>
+    </tr>
+    <tr>
+      <td><code>doubleDash</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Набирать длинное тире как <code>--</code>, по обычаю американского леттеринга.</td>
+    </tr>
+    <tr>
+      <td><code>inset</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1.5mm</code></td>
+      <td>Расстояние между облачком и рамкой его кадра. Подпись, примыкающая к рамке, его не учитывает.</td>
+    </tr>
+    <tr>
+      <td><code>joinSameSpeaker</code></td>
+      <td><code>'butt' | 'connector' | 'none'</code></td>
+      <td><code>'butt'</code></td>
+      <td>Два облачка подряд от одного персонажа: их тела сливаются в один контур, соединяются узкой перемычкой или стоят раздельно. Строка сценария задаёт своё через <code>join</code> или <code>join=false</code>.</td>
+    </tr>
+    <tr>
+      <td><code>maxColumnChars</code></td>
+      <td><code>number</code></td>
+      <td><code>8</code></td>
+      <td>Вертикальный леттеринг: наибольшее число знаков в одном столбце облачка. Звукоподражания переносятся после пяти.</td>
+    </tr>
+    <tr>
+      <td><code>strictPlacement</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Облачко, форму которого меняют, чтобы оно поместилось в кадр, не разрывает ради этого китайское слово: каждое слово, целое в предпочтительной форме и разрезанное новыми строками, стоит дороже облачка, прочитанного не по порядку. Поэтому сначала размещение сдвигает облачко или меняет порядок. Японский леттеринг, который делится по фразам, не затрагивается. <code>false</code> набирает так, как postext 1.27; документ с комиксом, сохранённый до версии 1.28, читается с <code>false</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Стили облачков
+
+Каждая запись `comics.balloonStyles` накладывается на встроенный стиль с тем же id (`speech`, `thought`, `whisper`, `shout`, `radio`, `caption`, `inner`, `note`, `sfx`) или на `speech`, если id новый. Значения по умолчанию ниже относятся к `speech`; что меняет каждый встроенный стиль, перечислено на странице [Комиксы](/ru/docs/comics#стили-облачков). Длины в `em` считаются от кегля текста облачка.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>обязательно</td>
+      <td>Слово, которым строка сценария называет стиль: <code>ben&#123;whisper&#125;: …</code> или <code>style=whisper</code>.</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>id</code></td>
+      <td>Понятное человеку имя, только для интерфейса редакторов.</td>
+    </tr>
+    <tr>
+      <td><code>shape</code></td>
+      <td><code>'oval' | 'rounded' | 'rectangle' | 'cloud' | 'burst' | 'wavy' | 'electric' | 'none'</code></td>
+      <td><code>'oval'</code></td>
+      <td>Контур вокруг текста. <code>'none'</code> ставит текст прямо на иллюстрацию.</td>
+    </tr>
+    <tr>
+      <td><code>fill</code></td>
+      <td><code>ColorValue</code></td>
+      <td>белый</td>
+      <td>Заливка облачка.</td>
+    </tr>
+    <tr>
+      <td><code>stroke</code></td>
+      <td><code>ColorValue</code></td>
+      <td>чёрный</td>
+      <td>Цвет контура.</td>
+    </tr>
+    <tr>
+      <td><code>strokeWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.6pt</code></td>
+      <td>Толщина контура.</td>
+    </tr>
+    <tr>
+      <td><code>dash</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Пунктирный контур (шёпот).</td>
+    </tr>
+    <tr>
+      <td><code>double</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Двойной контур.</td>
+    </tr>
+    <tr>
+      <td><code>wobble</code></td>
+      <td><code>number</code></td>
+      <td><code>0</code></td>
+      <td>Дрожание контура, нарисованного от руки, от 0 до 1; его случайность зависит от облачка, поэтому между сборками оно не меняется.</td>
+    </tr>
+    <tr>
+      <td><code>roundness</code></td>
+      <td><code>number</code></td>
+      <td><code>2.2</code></td>
+      <td>Показатель суперэллипса для овала: 2 — эллипс, чем больше значение, тем ближе к прямоугольнику.</td>
+    </tr>
+    <tr>
+      <td><code>burstPoints</code></td>
+      <td><code>number</code></td>
+      <td><code>14</code></td>
+      <td>Число зубцов взрывного облачка; <code>0</code> считает их по периметру.</td>
+    </tr>
+    <tr>
+      <td><code>burstDepth</code></td>
+      <td><code>number</code></td>
+      <td><code>0.22</code></td>
+      <td>Глубина зубцов взрывного облачка, доля радиуса тела.</td>
+    </tr>
+    <tr>
+      <td><code>padding</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.55em</code></td>
+      <td>Воздух между текстом и контуром.</td>
+    </tr>
+    <tr>
+      <td><code>aspect</code></td>
+      <td><code>number</code></td>
+      <td><code>1.6</code></td>
+      <td>Отношение ширины к высоте текстового блока, к которому стремится деление на строки (горизонтальный леттеринг).</td>
+    </tr>
+    <tr>
+      <td><code>tail</code></td>
+      <td><code>'curved' | 'wedge' | 'bubbles' | 'zigzag' | 'none'</code></td>
+      <td><code>'curved'</code></td>
+      <td>Хвостик.</td>
+    </tr>
+    <tr>
+      <td><code>tailWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.9em</code></td>
+      <td>Ширина хвостика там, где он отходит от контура.</td>
+    </tr>
+    <tr>
+      <td><code>tailReach</code></td>
+      <td><code>number</code></td>
+      <td><code>0.55</code></td>
+      <td>Насколько хвостик дотягивается до персонажа: доля расстояния от контура до рта.</td>
+    </tr>
+    <tr>
+      <td><code>target</code></td>
+      <td><code>'mouth' | 'head'</code></td>
+      <td><code>'mouth'</code></td>
+      <td>Куда указывает хвостик: на рот в якоре персонажа или на его голову (облачка с мыслями).</td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>'auto' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'top' | 'bottom'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Где стоит облачко, если его строка не закрепляет положение: его выбирает леттеринг, либо это угол или край кадра.</td>
+    </tr>
+    <tr>
+      <td><code>butt</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Ставить облачко в углу или у края вплотную к рамке кадра (подписи).</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>string</code></td>
+      <td>шрифт леттеринга</td>
+      <td>Шрифт этого стиля. <code>sfx</code> по умолчанию берёт шрифт звукоподражаний для языка: <code>Bangers</code>, <code>Dela Gothic One</code> для японского и греческого, <code>ZCOOL KuaiLe</code> для упрощённого китайского, <code>LXGW WenKai TC</code> для традиционного китайского, <code>Lalezar</code> для арабского (<code>defaultComicSfxFont(locale)</code>).</td>
+    </tr>
+    <tr>
+      <td><code>fontScale</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Кегль текста, кратный кеглю леттеринга.</td>
+    </tr>
+    <tr>
+      <td><code>bold</code>, <code>italic</code></td>
+      <td><code>boolean</code></td>
+      <td>как у леттеринга</td>
+      <td>Полужирный или курсивный текст.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>как у леттеринга</td>
+      <td>Цвет текста.</td>
+    </tr>
+    <tr>
+      <td><code>textTransform</code></td>
+      <td><code>'none' | 'uppercase'</code></td>
+      <td>как у леттеринга</td>
+      <td>Всё прописными для этого стиля.</td>
+    </tr>
+    <tr>
+      <td><code>letterSpacing</code></td>
+      <td><code>Dimension</code></td>
+      <td>как у леттеринга</td>
+      <td>Дополнительное расстояние между буквами.</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'center' | 'start'</code></td>
+      <td><code>'center'</code></td>
+      <td>Выключка строк внутри облачка.</td>
+    </tr>
+    <tr>
+      <td><code>halo</code></td>
+      <td><code>Dimension</code></td>
+      <td>нет</td>
+      <td>Толщина обводки вокруг букв, благодаря которой текст читается поверх иллюстрации (звукоподражания).</td>
+    </tr>
+    <tr>
+      <td><code>haloColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td>белый</td>
+      <td>Цвет обводки.</td>
+    </tr>
+    <tr>
+      <td><code>rotate</code></td>
+      <td><code>number</code></td>
+      <td><code>0</code></td>
+      <td>Поворот в градусах по часовой стрелке. Атрибут <code>rotate</code> строки имеет приоритет.</td>
+    </tr>
+    <tr>
+      <td><code>skew</code></td>
+      <td><code>number</code></td>
+      <td><code>0</code></td>
+      <td>Наклон букв в градусах, применяется до <code>rotate</code>: положительный — вперёд, как курсив, отрицательный — назад. Текст на предмете, показанном в перспективе (вывеска, обложка книги), следует его верхнему краю с помощью <code>rotate</code> и боковым сторонам с помощью <code>skew</code>. Атрибут <code>skew</code> строки имеет приоритет.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Состав персонажей
+
+Каждая запись `comics.cast` описывает персонажа:
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>обязательно</td>
+      <td>Ключ персонажа в сценарии и в якорях иллюстраций.</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td><code>id</code></td>
+      <td>Имя, которое печатается перед репликами персонажа в HTML и в EPUB с перетекающим текстом и показывается в редакторах.</td>
+    </tr>
+    <tr>
+      <td><code>balloonStyle</code></td>
+      <td><code>string</code></td>
+      <td><code>speech</code></td>
+      <td>Стиль реплик персонажа, в которых стиль не назван.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>как у стиля</td>
+      <td>Цвет текста в облачках персонажа.</td>
+    </tr>
+    <tr>
+      <td><code>fill</code></td>
+      <td><code>ColorValue</code></td>
+      <td>как у стиля</td>
+      <td>Заливка облачков персонажа.</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>string</code></td>
+      <td>как у стиля</td>
+      <td>Шрифт облачков персонажа.</td>
+    </tr>
+  </tbody>
+</table>
+
+Собственные `color` и `font` строки важнее состава персонажей, а он важнее стиля облачка. Любой цвет комикса может быть элементом палитры и тогда следует ей, как всякий связанный цвет.
+
+```ts
+const resolved = resolveComicsConfig(config.comics, 'ja');
+// => every field filled; Zen Antique and Dela Gothic One as the faces
+
+const minimal = stripComicsDefaults(config.comics, 'ja');
+// => undefined when everything is a default
+
+const shout = pickBalloonStyle(resolved, 'shout'); // the built-in shout with the book's changes
+const night = pickPanelStyle(resolved, 'night');   // a named panel style, else the default panel
+```

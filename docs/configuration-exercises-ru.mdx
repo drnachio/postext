@@ -1,0 +1,502 @@
+{/* docs/configuration-exercises-ru.mdx */}
+
+export const metadata = {
+  title: 'Конфигурация: упражнения',
+  sidebarTitle: 'Настройки упражнений',
+  description: 'Стили упражнений (exerciseStyles) и настройки упражнений книги (exercises): номера, шрифт задания, метки и маркеры вариантов, пропуски, ответы «верно/неверно», соединение пар, банки слов, места для записи, сетки, деление столбиком, знаки трудности, значки, цвет ответов, место решений, издание для учителя и экранные версии',
+  lang: 'ru',
+  lastUpdated: '2026-10-25',
+  readingTime: '12 мин',
+  order: 17,
+  parent: 'configuration',
+  plainSummary: "Здесь перечислены все настройки вида упражнений. Стиль упражнения решает, как печатается номер, как обозначены варианты, как выглядит пропуск, как разлинованы строки для записи и как нарисованы сетки и примеры. Настройки книги решают, где печатаются решения и какое это издание — для ученика или для учителя. Они же решают, как читатели отвечают на упражнения на экране. Как писать сами упражнения, объясняет страница «Упражнения».",
+};
+
+# Конфигурация: упражнения
+
+
+## Стили упражнений
+
+Свойство `exerciseStyles` объявляет именованные стили, которые упражнение выбирает через `:::exercise{style="…"}`. Стиль — это форма целого семейства упражнений; вопросы и ответы остаются в Markdown (см. [Упражнения](/ru/docs/exercises)). Один стиль, `exercise`, есть по умолчанию, поэтому ограждение работает без всякой конфигурации; объявленное `exerciseStyles` его заменяет, и первый объявленный стиль получает упражнение без `style`. Все поля необязательны, а значения по умолчанию следуют языку документа там, где школы расходятся: метки вариантов, буквы «верно/неверно», запись деления столбиком, печатаемые слова.
+
+```ts
+const config: PostextConfig = {
+  exerciseStyles: [
+    {
+      id: 'activity',
+      box: 'activity-frame',
+      number: { shape: 'disc', background: { hex: '#2a5ea8', model: 'hex' } },
+      instruction: { fontFamily: 'Source Sans 3' },
+      options: { marker: 'circle' },
+      blank: { look: 'dots', width: 'answer' },
+      area: { kind: 'grid', lines: 4 },
+      level: { glyph: '★', empty: '☆' },
+      icons: { pair: { glyph: '👥' } },
+    },
+    { id: 'quiz', extends: 'activity', options: { layout: 'row', columns: 4 } },
+  ],
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>—</td><td>Идентификатор, который выбирает <code>:::exercise&#123;style="…"&#125;</code>. При неизвестном id берётся первый стиль, и об этом сообщается (<code>exerciseUnknownStyle</code>).</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><code>id</code></td><td>Название для людей (только в интерфейсе редактора).</td></tr>
+    <tr><td><code>extends</code></td><td><code>string</code></td><td>—</td><td>Id стиля, на котором основан этот. Каждая группа (<code>number</code>, <code>options</code>, <code>blank</code>…) объединяется по полям, <code>icons</code> — по id.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>—</td><td>Id из <a href="/ru/docs/configuration-callouts#стили-врезок"><code>calloutStyles</code></a> для рамки упражнения: фон, граница, полоска, внутренние отступы, размещение, разрыв. Если не задан, упражнение набирается в основном тексте без рамки и не разрывается между страницами.</td></tr>
+    <tr><td><code>number</code></td><td><code>object</code></td><td>—</td><td>Как печатается номер. См. <a href="#номер">Номер</a>.</td></tr>
+    <tr><td><code>instruction</code></td><td><code>object</code></td><td>—</td><td>Шрифт задания. См. <a href="#задание">Задание</a>.</td></tr>
+    <tr><td><code>options</code></td><td><code>object</code></td><td>—</td><td>Варианты вопроса с выбором. См. <a href="#варианты">Варианты</a>.</td></tr>
+    <tr><td><code>blank</code></td><td><code>object</code></td><td>—</td><td>Как печатается <code>[[…]]</code>. См. <a href="#пропуски">Пропуски</a>.</td></tr>
+    <tr><td><code>trueFalse</code></td><td><code>object</code></td><td>—</td><td>Ответы на утверждение «верно/неверно». См. <a href="#верно-или-неверно">Верно или неверно</a>.</td></tr>
+    <tr><td><code>match</code></td><td><code>object</code></td><td>—</td><td>Две колонки, которые нужно соединить. См. <a href="#соединение-пар">Соединение пар</a>.</td></tr>
+    <tr><td><code>bank</code></td><td><code>object</code></td><td>—</td><td>Банк слов. См. <a href="#банк-слов">Банк слов</a>.</td></tr>
+    <tr><td><code>area</code></td><td><code>object</code></td><td>—</td><td>Места для записи. См. <a href="#место-для-записи">Место для записи</a>.</td></tr>
+    <tr><td><code>grid</code></td><td><code>object</code></td><td>—</td><td>Клетки филвордов, кроссвордов и примеров. См. <a href="#сетки">Сетки</a>.</td></tr>
+    <tr><td><code>arithmetic</code></td><td><code>object</code></td><td>—</td><td>Примеры столбиком. См. <a href="#арифметика">Арифметика</a>.</td></tr>
+    <tr><td><code>level</code></td><td><code>object</code></td><td>—</td><td>Знаки трудности. См. <a href="#трудность">Трудность</a>.</td></tr>
+    <tr><td><code>icons</code></td><td><code>Record&lt;string, ExerciseIcon&gt;</code></td><td><code>&#123;&#125;</code></td><td>Значки заданий по id, который называет <code>icon</code> в ограждении. См. <a href="#значки">Значки</a>.</td></tr>
+    <tr><td><code>answers</code></td><td><code>object</code></td><td>—</td><td>Как печатаются ответы в издании для учителя, в образце и в решениях. См. <a href="#ответы">Ответы</a>.</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td><a href="#решения"><code>exercises.solutions</code></a> книги для упражнений этого стиля: меняются только заданные здесь поля.</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Цвета экранных версий. См. <a href="#цвета-на-экране">Цвета на экране</a>.</td></tr>
+    <tr><td><code>marginTop</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Отступ над упражнением без <code>box</code>.</td></tr>
+    <tr><td><code>marginBottom</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Отступ под упражнением без <code>box</code>.</td></tr>
+    <tr><td><code>itemSpacing</code></td><td><code>Dimension</code></td><td><code>0.25em</code></td><td>Расстояние между двумя пунктами: вариантами, вопросами, утверждениями, парами.</td></tr>
+  </tbody>
+</table>
+
+### Номер
+
+`number` задаёт номер упражнения. Простой номер — полужирный, основного цвета, с точкой после него; номер в фигуре — белая цифра в круге, квадрате или скруглённом квадрате основного цвета, без знака после.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>show</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Печатать номер. Счёт идёт в любом случае.</td></tr>
+    <tr><td><code>label</code></td><td><code>boolean | string</code></td><td><code>false</code></td><td>Слово перед номером: <code>true</code> берёт слово языка документа (Exercise, Ejercicio, Exercice, Übung, 练习, 練習, تمرين…), строка — само слово (<code>'Activity'</code>).</td></tr>
+    <tr><td><code>shape</code></td><td><code>'none' | 'disc' | 'square' | 'rounded'</code></td><td><code>'none'</code></td><td>Фигура, в которой стоит номер.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>белый в фигуре, иначе основной цвет</td><td>Цвет номера.</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>основной цвет</td><td>Заливка фигуры.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>как в тексте вокруг</td><td>Гарнитура номера.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Кегль номера; em — кегль задания.</td></tr>
+    <tr><td><code>fontWeight</code></td><td><code>number</code></td><td><code>700</code></td><td>От 600 — полужирный.</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>'.'</code>, в фигуре нет</td><td>Печатается после простого номера и его слова: <code>'.'</code>, <code>')'</code>, <code>'、'</code>.</td></tr>
+    <tr><td><code>template</code></td><td><code>string</code></td><td><code>'&#123;n&#125;'</code></td><td>Как читается номер: <code>&#123;n&#125;</code> — счёт упражнений, <code>&#123;h1&#125;</code> и <code>&#123;h2&#125;</code> — номера главы и раздела (<code>'&#123;h1&#125;.&#123;n&#125;'</code> печатает 3.4).</td></tr>
+    <tr><td><code>resetOn</code></td><td><code>'never' | 'h1' … 'h6'</code></td><td><code>'h1'</code></td><td>Уровень заголовка, с которого счёт начинается заново; <code>'never'</code> считает через всю книгу.</td></tr>
+    <tr><td><code>counter</code></td><td><code>string</code></td><td><code>'exercise'</code></td><td>Счётчик, который ведёт стиль. Стили с одним счётчиком его делят; стиль со своим (<code>'review'</code>) нумерует упражнения отдельно.</td></tr>
+    <tr><td><code>format</code></td><td><code>ResourceCounterFormat</code></td><td><code>'decimal'</code></td><td>Вид чисел <code>&#123;n&#125;</code>, как у счётчика ресурсов: <code>'roman-upper'</code>, <code>'alpha-lower'</code>, <code>'simp-chinese-informal'</code> (一, 二), <code>'circled-decimal'</code> (①, ②), <code>'arabic-indic'</code>…</td></tr>
+  </tbody>
+</table>
+
+### Задание
+
+`instruction` задаёт вид начальных абзацев упражнения. Незаданные поля берутся из основного текста.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>bold</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Набирать задание полужирным.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Набирать его курсивом. Номер упражнения остаётся прямым.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>как в тексте</td><td>Его цвет, вместе с полужирными фрагментами.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>как в тексте</td><td>Его гарнитура: рубленый шрифт задания при антикве в тексте обычен в школьных книгах.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>как в тексте</td><td>Его кегль.</td></tr>
+  </tbody>
+</table>
+
+### Варианты
+
+`options` задаёт варианты вопроса с выбором (<code>- [ ] …</code>).
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>labels</code></td><td><code>ResourceCounterFormat | 'none'</code></td><td>по языку</td><td>Как считаются варианты: <code>'alpha-lower'</code> (a, b, c), <code>'alpha-upper'</code> в китайском (A, B, C), <code>'katakana'</code> в японском (ア, イ, ウ), <code>'abjad'</code> в арабском (أ, ب, ج). Также <code>'decimal'</code>, <code>'katakana-iroha'</code>, <code>'circled-decimal'</code>… <code>'none'</code> не печатает метку.</td></tr>
+    <tr><td><code>prefix</code></td><td><code>string</code></td><td><code>''</code></td><td>Перед меткой: <code>'('</code> для (a).</td></tr>
+    <tr><td><code>suffix</code></td><td><code>string</code></td><td><code>')'</code>; в китайском <code>'.'</code>, в японском нет</td><td>После метки.</td></tr>
+    <tr><td><code>marker</code></td><td><code>'none' | 'box' | 'circle'</code></td><td><code>'none'</code></td><td>Квадратик или кружок перед каждым вариантом, чтобы отметить. При <code>'none'</code> читатель обводит метку.</td></tr>
+    <tr><td><code>layout</code></td><td><code>'stack' | 'row'</code></td><td><code>'stack'</code></td><td><code>'stack'</code>: по варианту на строку, продолжение строки висит под его текстом. <code>'row'</code>: варианты рядом. <code>columns=n</code> в ограждении тоже ставит их рядами.</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td>все</td><td>Вариантов в ряду при <code>'row'</code> (до 6).</td></tr>
+    <tr><td><code>shuffle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Печатать варианты вперемешку, в одном и том же порядке во всех видах вывода и в ключе.</td></tr>
+    <tr><td><code>indent</code></td><td><code>Dimension</code></td><td><code>1em</code></td><td>Отступ вариантов от края текста для вопроса без вводной фразы.</td></tr>
+    <tr><td><code>bracket</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Скобки <code>（　）</code> в конце вопроса, куда вписывают букву, как в китайских и японских тестах. Издание для учителя пишет букву в них.</td></tr>
+  </tbody>
+</table>
+
+### Пропуски
+
+`blank` задаёт, как `[[…]]` печатается в тексте ученика: место размером с ответ с линией, точками или рамкой, сам ответ не рисуется.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>look</code></td><td><code>'line' | 'dots' | 'box' | 'none'</code></td><td><code>'line'</code></td><td>Линия для записи, точечная линия, рамка или пустое место.</td></tr>
+    <tr><td><code>width</code></td><td><code>'answer' | 'longest' | Dimension</code></td><td><code>'longest'</code></td><td><code>'longest'</code>: все пропуски упражнения шириной с самый длинный ответ, чтобы ни один не выдавал свой. <code>'answer'</code>: каждый шириной со свой ответ. Длина: эта ширина для всех. <code>&#123;width=N&#125;</code> у пропуска важнее.</td></tr>
+    <tr><td><code>extra</code></td><td><code>Dimension</code></td><td><code>1.5em</code></td><td>Добавка к ширине ответа, в целых em.</td></tr>
+    <tr><td><code>minWidth</code></td><td><code>Dimension</code></td><td><code>3em</code></td><td>Самый узкий пропуск.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>чёрный</td><td>Цвет линии, точек или рамки. Если задан, красит и квадратики и кружки для отметки и рамки слов банка, которые иначе основного цвета.</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>Толщина линии.</td></tr>
+  </tbody>
+</table>
+
+### Верно или неверно
+
+`trueFalse` задаёт ответы утверждения, в его конце или перед ним.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>labels</code></td><td><code>[string, string]</code></td><td>по языку</td><td>Два ответа: <code>['T', 'F']</code> в английском; V F в испанском, каталанском, французском, итальянском и португальском; R F в немецком; √ × в китайском; ○ × в японском; صح خطأ в арабском; Σ Λ в греческом.</td></tr>
+    <tr><td><code>look</code></td><td><code>'boxes' | 'bracket'</code></td><td><code>'boxes'</code></td><td><code>'boxes'</code>: у каждой метки квадратик для отметки, в конце строки. <code>'bracket'</code>: один пропуск, куда вписывают ответ.</td></tr>
+    <tr><td><code>place</code></td><td><code>'end' | 'start'</code></td><td><code>'end'</code></td><td>Где стоят квадратики или скобки: <code>'end'</code> — вровень с концом строки; <code>'start'</code> — перед утверждением, как печатают бразильские книги: <code>( ) frase</code>.</td></tr>
+  </tbody>
+</table>
+
+### Соединение пар
+
+`match` задаёт упражнение на пары.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>look</code></td><td><code>'dots' | 'letters'</code></td><td><code>'dots'</code></td><td><code>'dots'</code>: две колонки с точкой у каждого пункта, чтобы соединить линией. <code>'letters'</code>: правая колонка с буквами, у каждого левого пункта пропуск для буквы.</td></tr>
+    <tr><td><code>gap</code></td><td><code>Dimension</code></td><td><code>4em</code></td><td>Расстояние между двумя колонками.</td></tr>
+    <tr><td><code>dotSize</code></td><td><code>Dimension</code></td><td><code>0.35em</code></td><td>Диаметр точек.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>основной цвет</td><td>Точки и рамка банка слов.</td></tr>
+  </tbody>
+</table>
+
+### Банк слов
+
+`bank` задаёт блок слов для упражнения с пропусками, у которого есть `bank` или <code>::bank[…]</code>, и для любого упражнения на распределение. Блок стоит там, где написана строка `::bank`, иначе под заданием.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>рамка цвета пар</td><td>Id из <code>calloutStyles</code> для блока банка.</td></tr>
+    <tr><td><code>order</code></td><td><code>'shuffle' | 'alpha' | 'written'</code></td><td><code>'shuffle'</code></td><td>Слова вперемешку (по начальному числу), по алфавиту языка документа или как написаны.</td></tr>
+    <tr><td><code>separator</code></td><td><code>string</code></td><td>пробел в em</td><td>Между двумя словами. Каждое слово стоит в плашке с тонкой рамкой.</td></tr>
+  </tbody>
+</table>
+
+### Место для записи
+
+`area` задаёт место под открытым вопросом, под предложением с перемешанными словами и в колонках упражнения на распределение.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>kind</code></td><td><code>'lines' | 'dots' | 'grid' | 'seyes' | 'tianzige' | 'box' | 'none'</code></td><td><code>'lines'</code></td><td>Линейки, ряд точек, клетка, французская разлиновка Сейеса, квадраты 田字格, пустая рамка или пустое место. <code>area</code> в ограждении важнее.</td></tr>
+    <tr><td><code>lines</code></td><td><code>number</code></td><td><code>3</code></td><td>Высота в строках. <code>lines</code> в ограждении важнее.</td></tr>
+    <tr><td><code>spacing</code></td><td><code>Dimension</code></td><td>1,35 интерлиньяжа текста (1,2 для клетки)</td><td>Расстояние между двумя линейками.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>светло-серый</td><td>Цвет разлиновки.</td></tr>
+    <tr><td><code>weight</code></td><td><code>Dimension</code></td><td><code>0.5pt</code></td><td>Толщина разлиновки.</td></tr>
+  </tbody>
+</table>
+
+### Сетки
+
+`grid` задаёт клетки филвордов, кроссвордов и примеров столбиком.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>cell</code></td><td><code>Dimension</code></td><td><code>1.6em</code></td><td>Сторона клетки. Клетки примеров столбиком — 0,8 от неё.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>как в тексте</td><td>Гарнитура букв и цифр и пунктов соединения с точками.</td></tr>
+    <tr><td><code>fontSize</code></td><td><code>Dimension</code></td><td>0,58 стороны клетки</td><td>Кегль букв и цифр; em — кегль текста.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>как в тексте</td><td>Цвет букв и цифр.</td></tr>
+    <tr><td><code>rule</code></td><td><code>ColorValue</code></td><td>средне-серый</td><td>Линии клеток.</td></tr>
+    <tr><td><code>ruleWidth</code></td><td><code>Dimension</code></td><td><code>0.6pt</code></td><td>Их толщина.</td></tr>
+    <tr><td><code>blocked</code></td><td><code>ColorValue</code></td><td>—</td><td>Заливка клеток кроссворда, которых не занимает ни одно слово. Если не задана, печатаются только клетки слов.</td></tr>
+    <tr><td><code>uppercase</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Набирать буквы филвордов и кроссвордов прописными по правилам языка документа.</td></tr>
+  </tbody>
+</table>
+
+### Арифметика
+
+`arithmetic` задаёт примеры столбиком.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>division</code></td><td><code>'bracket' | 'potence' | 'inline'</code></td><td>по языку</td><td>Деление столбиком. <code>'bracket'</code>: делитель слева от делимого, скобка над делимым, частное сверху (английский, китайский, японский, арабский и любой язык без собственной записи). <code>'potence'</code>: делитель справа от делимого под уголком, частное под делителем (испанский, каталанский, французский, итальянский, португальский). <code>'inline'</code>: <code>864 : 4 =</code> с частным в строке и действиями под ней (немецкий).</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>4</code></td><td>Примеров в ряду; меньше, если колонка слишком узкая.</td></tr>
+    <tr><td><code>partialProducts</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Умножение на число из двух и более цифр печатает по строке на каждое неполное произведение — одну на каждую цифру множителя, кроме нуля, каждую на разряд левее, — а затем результат под второй чертой. <code>false</code> оставляет только результат.</td></tr>
+    <tr><td><code>working</code></td><td><code>'products' | 'remainders'</code></td><td>по языку</td><td>Строки под делением столбиком для вычислений. <code>'products'</code>: произведение каждого шага и остаток, две строки на шаг. <code>'remainders'</code>: только остаток, вычитание в уме, одна строка на шаг (испанский, каталанский и итальянский). Шаг, у которого цифра частного — 0, строки не занимает.</td></tr>
+  </tbody>
+</table>
+
+### Трудность
+
+`level` задаёт знаки, которые `level` ограждения печатает после номера, кеглем помельче.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td><code>'●'</code></td><td>Достигнутый уровень: <code>'★'</code>, <code>'■'</code>.</td></tr>
+    <tr><td><code>empty</code></td><td><code>string</code></td><td><code>'○'</code></td><td>Недостигнутый уровень; <code>''</code> ничего не печатает.</td></tr>
+    <tr><td><code>max</code></td><td><code>number</code></td><td><code>3</code></td><td>Самый высокий уровень: <code>level=2</code> при <code>max: 3</code> печатает ●●○.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>основной цвет</td><td>Цвет знаков.</td></tr>
+  </tbody>
+</table>
+
+### Значки
+
+`icons` сопоставляет id и значок вида работы (устно, письменно, в паре, на слух, с калькулятором), который печатается после номера, если его называет ограждение: `icon="pair"`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>glyph</code></td><td><code>string</code></td><td>—</td><td>Знак для печати: <code>'✎'</code>, <code>'🎧'</code>, глиф шрифта со значками.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>—</td><td>Гарнитура шрифта со значками.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>—</td><td>Цвет значка.</td></tr>
+    <tr><td><code>resourceId</code></td><td><code>string</code></td><td>—</td><td>Растровый ресурс или SVG, который печатается вместо глифа.</td></tr>
+    <tr><td><code>alt</code></td><td><code>string</code></td><td>—</td><td>Что означает значок, для программ экранного доступа и размеченного PDF.</td></tr>
+    <tr><td><code>size</code></td><td><code>number</code></td><td><code>0.75</code></td><td>Высота значка в em задания: по умолчанию высота прописной. Рядом с номером в фигуре (<code>number.shape</code>) значок той же высоты, что фигура, и стоит на той же линии; значок с собственным размером выравнивается по её центру.</td></tr>
+  </tbody>
+</table>
+
+Значок печатается как строчный знак после номера: изображение `resourceId`, если оно названо, иначе `glyph` гарнитурой `fontFamily` и цветом `color` (если не задан — цветом текста). Он стоит на базовой линии задания, высотой в `size` em, а вместо него читается его `alt`.
+
+### Ответы
+
+`answers` задаёт ответы везде, где они видны: в издании для учителя, в образце упражнения с `example`, в кружках и закрашенных квадратиках, в линиях между парами, в буквах и цифрах сеток.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td><code>#d6246e</code>, красно-пурпурный</td><td>Цвет ответов, которыми книга для учителя печатает поверх текста.</td></tr>
+    <tr><td><code>fontFamily</code></td><td><code>string</code></td><td>как в тексте</td><td>Шрифт ответов: часто рукописный.</td></tr>
+    <tr><td><code>italic</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Набирать ответы в пропусках курсивом.</td></tr>
+  </tbody>
+</table>
+
+### Цвета на экране
+
+`digital` задаёт, как просмотр HTML, книги EPUB и пакеты SCORM показывают проверенный ответ, и пределы попытки для упражнений стиля поверх настроек книги (см. [Оценивание](#оценивание)).
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>correctColor</code></td><td><code>ColorValue</code></td><td>зелёный (<code>#1e8e3e</code>)</td><td>Верный ответ.</td></tr>
+    <tr><td><code>wrongColor</code></td><td><code>ColorValue</code></td><td>красный (<code>#c5221f</code>)</td><td>Неверный ответ.</td></tr>
+    <tr><td><code>maxChecks</code>, <code>reset</code>, <code>maxResets</code>, <code>showSolution</code></td><td></td><td>как у книги</td><td>Пределы попытки для упражнений стиля: стиль контрольной рядом с тренировкой книги. См. <a href="#оценивание">Оценивание</a>.</td></tr>
+  </tbody>
+</table>
+
+## Настройки книги
+
+Свойство `exercises` содержит настройки всей книги: издание, место печати решений, начальное число всех перемешиваний и экранные версии. Книга, в которой не задано ни `exercises`, ни `exerciseStyles`, верстается и хешируется как раньше.
+
+```ts
+const config: PostextConfig = {
+  exercises: {
+    edition: 'student',
+    solutions: { placement: 'chapterEnd', layout: 'key' },
+    seed: 3,
+    digital: { check: 'instant' },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>edition</code></td><td><code>'student' | 'teacher'</code></td><td><code>'student'</code></td><td><code>'teacher'</code> печатает каждый ответ на его месте цветом <code>answers</code>: книга для учителя из текста ученика.</td></tr>
+    <tr><td><code>solutions</code></td><td><code>ExerciseSolutionsConfig</code></td><td>—</td><td>Где и как печатаются решения. См. <a href="#решения">Решения</a>.</td></tr>
+    <tr><td><code>seed</code></td><td><code>number</code></td><td><code>1</code></td><td>Число, от которого зависит каждое перемешивание: вариантов, правых колонок, пунктов на упорядочение, слов, банков, заполнения филвордов. Измените его для другого варианта контрольной; печать, экран и ключ останутся согласованными.</td></tr>
+    <tr><td><code>digital</code></td><td><code>object</code></td><td>—</td><td>Просмотр HTML и книги EPUB. См. <a href="#экранные-версии">Экранные версии</a>.</td></tr>
+  </tbody>
+</table>
+
+### Решения
+
+`exercises.solutions` и поверх него `solutions` стиля — для упражнений этого стиля.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>placement</code></td><td><code>'none' | 'after' | 'inverted' | 'chapterEnd' | 'directive'</code></td><td><code>'none'</code></td><td><code>'none'</code>: в печати решений нет. <code>'after'</code>: после каждого упражнения, кеглем помельче. <code>'inverted'</code>: после каждого упражнения вверх ногами. <code>'chapterEnd'</code>: в конце главы под <code>heading</code>. <code>'directive'</code>: там, где стоит строка <code>:::solutions</code>.</td></tr>
+    <tr><td><code>box</code></td><td><code>string</code></td><td>врезка без рамки кеглем помельче</td><td>Id из <code>calloutStyles</code> для врезки с решением и для списка решений главы.</td></tr>
+    <tr><td><code>heading</code></td><td><code>string</code></td><td>слово языка документа</td><td>Заголовок решений в конце главы: Solutions, Soluciones, Solucions, Corrigés, Lösungen, Soluzioni, Gabarito, 参考答案, 解答, الحلول. Строка <code>:::solutions&#123;title="…"&#125;</code> задаёт собственный.</td></tr>
+    <tr><td><code>layout</code></td><td><code>'key' | 'full'</code></td><td><code>'full'</code></td><td><code>'key'</code>: только ответы (1 b · 2 water). <code>'full'</code>: ключ, затем <code>:::solution</code> упражнения.</td></tr>
+  </tbody>
+</table>
+
+### Экранные версии
+
+`exercises.digital` задаёт, как упражнения ведут себя в просмотре HTML, в книгах EPUB и в пакетах SCORM.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>interactive</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Упражнения, на которые читатель может ответить. <code>false</code> показывает их как в печати.</td></tr>
+    <tr><td><code>persist</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Хранить ответы читателя в браузере, отдельно для каждой книги.</td></tr>
+    <tr><td><code>check</code></td><td><code>'button' | 'instant'</code></td><td><code>'button'</code></td><td><code>'button'</code>: ответы проверяются, когда попросит читатель. <code>'instant'</code>: каждый ответ проверяется сразу.</td></tr>
+    <tr><td><code>maxChecks</code></td><td><code>number</code></td><td><code>0</code></td><td>Сколько раз за попытку можно нажать «Проверить». <code>0</code>: без ограничения. См. <a href="#оценивание">Оценивание</a>.</td></tr>
+    <tr><td><code>reset</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Предлагать «Начать заново»: ответы стираются и начинается новая попытка.</td></tr>
+    <tr><td><code>maxResets</code></td><td><code>number</code></td><td><code>0</code></td><td>Сколько раз можно начать заново. <code>0</code>: без ограничения.</td></tr>
+    <tr><td><code>showSolution</code></td><td><code>'always' | 'afterCheck' | 'noChecksLeft' | 'never'</code></td><td><code>'always'</code></td><td>Когда панель предлагает решение.</td></tr>
+    <tr><td><code>passingScore</code></td><td><code>number</code></td><td><code>0</code></td><td>Какой процент верных оцениваемых ответов считается сдачей; пакет SCORM по нему сообщает «сдано» или «не сдано». <code>0</code>: без порога.</td></tr>
+  </tbody>
+</table>
+
+У экрана могут быть собственные настройки упражнений: `htmlViewer.overrides` принимает и `exercises`, и `exerciseStyles`, которые накладываются на настройки книги до вёрстки в просмотре HTML, поэтому в печати решения остаются в конце главы, а на экране скрыты, или с экрана убраны места для записи, которые читателю там ни к чему.
+
+```ts
+const config: PostextConfig = {
+  htmlViewer: {
+    overrides: {
+      exercises: { solutions: { placement: 'none' } },
+      exerciseStyles: [{ id: 'exercise', area: { kind: 'none' }, blank: { minWidth: { value: 6, unit: 'em' } } }],
+    },
+  },
+};
+```
+
+### Оценивание
+
+По умолчанию упражнение — тренировка: читатель проверяет сколько угодно раз, начинает заново и смотрит решение. Четыре настройки превращают его в контрольную — для книги в `exercises.digital`, а для стиля в его `digital`, который важнее для упражнений этого стиля:
+
+```ts
+const config: PostextConfig = {
+  exercises: { digital: { passingScore: 60 } },
+  exerciseStyles: [
+    { id: 'exercise' },
+    { id: 'test', extends: 'exercise', digital: { maxChecks: 1, maxResets: 1, showSolution: 'noChecksLeft' } },
+  ],
+};
+```
+
+- **`maxChecks`** считает нажатия «Проверить» за попытку. Кнопка показывает, сколько осталось («Проверить (осталось 2)»); когда они кончились, на ней написано «Проверок не осталось», ответы блокируются, а результат остаётся на панели.
+- **`reset`** и **`maxResets`**: «Начать заново» стирает ответы и начинает новую попытку с полным числом проверок. `maxResets: 1` разрешает начать заново один раз, всего две попытки, и кнопка показывает, сколько осталось; `reset: false` убирает кнопку.
+- **`showSolution`**: `'always'`; `'afterCheck'`, когда попытка проверена; `'noChecksLeft'`, когда проверки кончились или все ответы проверены и верны; `'never'`. Если число проверок ограничено, показ решения завершает попытку.
+- **`passingScore`** — порог, по которому пакет SCORM сообщает «сдано» или «не сдано» (см. [Пакеты SCORM](/ru/docs/configuration-html-folio-epub#пакеты-scorm-postext-scorm)).
+
+Слова на кнопках следуют языку документа. При `check: 'instant'` кнопки «Проверить» нет, поэтому `maxChecks` не действует; остальные настройки действуют. Использованные проверки и новые попытки хранятся вместе с ответами: в системе дистанционного обучения пакет SCORM хранит их в ней, и они сохраняются на любом устройстве; на странице HTML или в книге EPUB они лежат в браузере читателя, и читатель, очистивший хранилище, начинает сначала.

@@ -40,7 +40,7 @@ import path from "node:path";
 import GithubSlugger from "github-slugger";
 import { headings, bodyLines, fail, metaOf, trimEnd, readingTime, readingMinutes, metadataLines } from "./split-pages/read.mjs";
 
-const LOCALES = ["en", "es", "ca", "zh", "ar", "ja", "pt", "fr", "de", "it", "el"];
+const LOCALES = ["en", "es", "ca", "zh", "ar", "ja", "pt", "fr", "de", "it", "el", "ru"];
 const LAST_UPDATED = "2026-11-11";
 const ROOT = path.resolve(import.meta.dirname, "../../../..");
 const DOCS = path.join(ROOT, "docs");
@@ -234,7 +234,7 @@ function relinkInPage(line, locale, from, current, where) {
 }
 
 const SPLIT = [...FROM].sort((a, b) => b.length - a.length).join("|");
-const ABSOLUTE = new RegExp(`((?:https://postext\\.dev)?)/(en|es|ca|zh|ja|ar|pt|fr|de|it|el)/docs/(${SPLIT})#([^)"\\s'<>\`\\]]+)`, "g");
+const ABSOLUTE = new RegExp(`((?:https://postext\\.dev)?)/(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru)/docs/(${SPLIT})#([^)"\\s'<>\`\\]]+)`, "g");
 const LOCALELESS = new RegExp(`(["'(])/docs/(${SPLIT})#([^)"\\s'<>\`\\]]+)`, "g");
 
 /** Links to `/<locale>/docs/<split page>#id`, in any file. On page `current`
@@ -355,7 +355,7 @@ for (const l of LOCALES) {
 
 // Every other docs page: links, order and reading time.
 for (const file of fs.readdirSync(DOCS)) {
-  const m = file.match(/^(.+)-(en|es|ca|zh|ja|ar|pt|fr|de|it|el)\.mdx$/);
+  const m = file.match(/^(.+)-(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru)\.mdx$/);
   if (!m) continue;
   const [, slug, locale] = m;
   if (pagesOut[locale][slug]) continue;

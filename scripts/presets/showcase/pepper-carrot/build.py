@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Write the `pepper-carrot` showcase bundle (apps/web/public/presets/
 pepper-carrot): episode 8 of David Revoy's webcomic Pepper&Carrot,
-"Pepper's Birthday Party" (CC BY 4.0), in eleven editions — en, es, ca, fr,
-it, pt-BR (the `pt` translation), de, el, ja, zh-Hans (the `cn`
+"Pepper's Birthday Party" (CC BY 4.0), in twelve editions — en, es, ca, fr,
+it, pt-BR (the `pt` translation), de, el, ru, ja, zh-Hans (the `cn`
 translation) and ar — over the text-free art, with the balloons and the lettering laid
 out by the engine.
 
@@ -64,7 +64,7 @@ CONFIG_VERSION = 8
 
 # Edition locale -> Pepper&Carrot language code. The bundle opens in the
 # reader's language; English is its own locale (`locale`).
-EDITIONS = {"en": "en", "es": "es", "ca": "ca", "fr": "fr", "it": "it", "pt-BR": "pt", "de": "de", "el": "el", "ja": "ja", "zh-Hans": "cn", "ar": "ar"}
+EDITIONS = {"en": "en", "es": "es", "ca": "ca", "fr": "fr", "it": "it", "pt-BR": "pt", "de": "de", "el": "el", "ru": "ru", "ja": "ja", "zh-Hans": "cn", "ar": "ar"}
 DEFAULT = "en"
 
 EPISODE_SOURCE = "https://www.peppercarrot.com/0_sources/ep08_Pepper-s-Birthday-Party/"
@@ -74,11 +74,13 @@ LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/"
 
 # Lettering (balloons, credits) and display (titles; the engine's sound
 # effects use the same faces by default) per edition. Comic Neue and
-# Bangers have no Greek: the Greek edition letters in Comic Relief (a Comic
-# Sans cut like Comic Neue, with Greek; no italics) and sets its titles and
-# sound effect in Dela Gothic One, the Japanese display face, which has Greek.
-LETTERING = {"el": "Comic Relief", "ja": "Zen Antique", "zh-Hans": "Noto Sans SC", "ar": "Playpen Sans Arabic"}
-DISPLAY = {"el": "Dela Gothic One", "ja": "Dela Gothic One", "zh-Hans": "ZCOOL KuaiLe", "ar": "Lalezar"}
+# Bangers have neither Greek nor Cyrillic: the Greek and Russian editions
+# letter in Comic Relief (a Comic Sans cut like Comic Neue, with both; no
+# italics) and set their titles and sound effect in Dela Gothic One, the
+# Japanese display face, which has both too.
+COMIC_RELIEF = ("el", "ru")
+LETTERING = {"el": "Comic Relief", "ru": "Comic Relief", "ja": "Zen Antique", "zh-Hans": "Noto Sans SC", "ar": "Playpen Sans Arabic"}
+DISPLAY = {"el": "Dela Gothic One", "ru": "Dela Gothic One", "ja": "Dela Gothic One", "zh-Hans": "ZCOOL KuaiLe", "ar": "Lalezar"}
 
 
 def lettering_face(loc: str) -> str:
@@ -289,6 +291,21 @@ WORDS: dict[str, dict] = {
         ),
         "fonts": "Γράμματα σε {f}, με άδεια SIL Open Font License.",
         "source": "Αρχεία πηγής του επεισοδίου: <" + EPISODE_SOURCE + ">",
+    },
+    "ru": {
+        "titlePage": "Титульная страница", "credits": "Выходные данные",
+        "art": "Рисунки и сценарий: David Revoy", "translation": "Перевод: {x}",
+        "contribution": "При участии: {x}", "proofreading": "Корректура: {x}", "original": "Оригинальная версия",
+        "and": " и ", "sep": ", ",
+        "episode": "«{t}» — восьмой эпизод веб-комикса Pepper&Carrot, опубликованный в июне 2015 года.",
+        "attribution": (
+            "По мотивам веб-комикса Pepper&Carrot Давида Ревуа (David Revoy). <https://www.peppercarrot.com> "
+            "Распространяется по лицензии Creative Commons «С указанием авторства» 4.0 (CC BY 4.0). <" + LICENCE_URL + "deed.ru> "
+            "Основано на вселенной Hereva, которую создал David Revoy при участии Craig Maloney. "
+            "Исправления: Willem Sonke, Moini, Hali, CGand и Alex Gryson."
+        ),
+        "fonts": "Леттеринг набран шрифтами {f} по лицензии SIL Open Font License.",
+        "source": "Исходные файлы эпизода: <" + EPISODE_SOURCE + ">",
     },
     "ja": {
         "titlePage": "扉", "credits": "クレジット",
@@ -571,6 +588,7 @@ ART_TYPE_NAMES = {
     "en": ("Artwork", "Artwork"), "es": ("Ilustración", "Ilustraciones"), "ca": ("Il·lustració", "Il·lustracions"),
     "fr": ("Illustration", "Illustrations"), "it": ("Illustrazione", "Illustrazioni"), "pt-BR": ("Ilustração", "Ilustrações"), "de": ("Illustration", "Illustrationen"),
     "el": ("Εικονογράφηση", "Εικονογραφήσεις"),
+    "ru": ("Иллюстрация", "Иллюстрации"),
     "ja": ("原画", "原画"), "zh-Hans": ("原画", "原画"), "ar": ("رسم", "رسوم"),
 }
 
@@ -606,8 +624,9 @@ def heading_styles(loc: str) -> list[dict]:
 
 # The one sound effect at the size it is drawn in the original; the
 # Chinese one is eight characters and an ellipsis, set smaller so it stays
-# in its panel, as is the Greek one, in the wide Dela Gothic One.
-SFX_SCALE = {"zh-Hans": 2.1, "el": 2.6}
+# in its panel, as are the Greek and Russian ones, in the wide Dela Gothic
+# One.
+SFX_SCALE = {"zh-Hans": 2.1, "el": 2.6, "ru": 2.6}
 
 
 def comics_config(loc: str) -> dict:
@@ -617,22 +636,22 @@ def comics_config(loc: str) -> dict:
         "gutter": {"horizontal": mm(5.42), "vertical": mm(2.37)},
         "panel": {"borderWidth": mm(0), "borderStyle": "none"},
         "panelStyles": [{"id": "rounded", "name": "Rounded", "borderRadius": mm(5.8), "borderStyle": "none"}],
-        # The engine's own pick for Greek is Comic Neue and Bangers, which
-        # have no Greek: the Greek edition names its faces.
-        "lettering": {"fontSize": pt(9), **({"fontFamily": lettering_face(loc)} if loc == "el" else {})},
+        # The Greek and Russian editions name their faces (an engine older
+        # than its Greek and Cyrillic picks sets Comic Neue and Bangers).
+        "lettering": {"fontSize": pt(9), **({"fontFamily": lettering_face(loc)} if loc in COMIC_RELIEF else {})},
         "balloonStyles": [
             # The sound-effect faces (Bangers, Dela Gothic One, ZCOOL KuaiLe,
             # Lalezar) have one regular cut: not the built-in style's bold.
-            {"id": "sfx", "fontScale": SFX_SCALE.get(loc, 3.4), "bold": False, **({"fontFamily": display_face(loc)} if loc == "el" else {})},
+            {"id": "sfx", "fontScale": SFX_SCALE.get(loc, 3.4), "bold": False, **({"fontFamily": display_face(loc)} if loc in COMIC_RELIEF else {})},
             # Zen Antique has no bold: the Japanese shouts take the heavy
             # display face, as manga letterers do.
             *([{"id": "shout", "fontFamily": "Dela Gothic One", "bold": False}] if loc == "ja" else []),
             # Comic Relief has no italics: the built-in inner voice stays upright.
-            *([{"id": "inner", "italic": False}] if loc == "el" else []),
+            *([{"id": "inner", "italic": False}] if loc in COMIC_RELIEF else []),
             {
                 "id": "writing", "name": "Writing on objects", "shape": "none", "tail": "none",
-                # Comic Relief has no italics: the Greek writing stays upright.
-                "fontScale": 0.85, "bold": False, "italic": loc != "el", "color": col("writing"),
+                # Comic Relief has no italics: the writing stays upright.
+                "fontScale": 0.85, "bold": False, "italic": loc not in COMIC_RELIEF, "color": col("writing"),
                 "halo": pt(1.4), "haloColor": col("cream"), "strokeWidth": pt(0),
             },
         ],
@@ -658,9 +677,9 @@ def config(loc: str) -> dict:
         "avoidWidows": True,
         "avoidOrphans": True,
     }
-    if loc in ("en", "es", "ca", "fr", "it", "pt-BR", "de", "el"):
+    if loc in ("en", "es", "ca", "fr", "it", "pt-BR", "de", "el", "ru"):
         body["hyphenation"] = {"enabled": False}
-    if loc == "el":
+    if loc in COMIC_RELIEF:
         # Comic Relief has no italics: `*…*` is set in bold, as in Arabic.
         body["emphasis"] = "bold"
     return {
@@ -778,10 +797,10 @@ META = {
     "id": PRESET_ID,
     "name": "Pepper&Carrot · Pepper's Birthday Party",
     "description": (
-        "El episodio 8 del cómic de David Revoy en once idiomas: las viñetas originales sin texto, con los "
+        "El episodio 8 del cómic de David Revoy en doce idiomas: las viñetas originales sin texto, con los "
         "bocadillos y la rotulación que el motor compone a partir de las traducciones oficiales; la edición "
         "japonesa se rotula en vertical y, como la árabe, se lee de derecha a izquierda y se abre por la "
-        "derecha · Episode 8 of David Revoy's webcomic in eleven languages: the original text-free panels, "
+        "derecha · Episode 8 of David Revoy's webcomic in twelve languages: the original text-free panels, "
         "with balloons and lettering the engine sets from the official translations; the Japanese edition "
         "is lettered vertically and, like the Arabic one, reads right to left and opens from the right"
     ),
@@ -820,7 +839,7 @@ def write_credits_md(out: str, credits: dict) -> None:
     faces = "\n".join(f"- {n}: `fonts/{lic}`" for n, lic in fontkit.LICENCES.items())
     text = (
         "# Credits — Pepper&Carrot · Pepper's Birthday Party\n\n"
-        "Showcase preset for the Postext sandbox: episode 8 of the webcomic Pepper&Carrot (June 2015), in eleven\n"
+        "Showcase preset for the Postext sandbox: episode 8 of the webcomic Pepper&Carrot (June 2015), in twelve\n"
         "languages, re-lettered and re-laid out by Postext.\n\n"
         "## The comic\n\n"
         "Based on the webcomic Pepper&Carrot by David Revoy. https://www.peppercarrot.com\n"
@@ -836,10 +855,11 @@ def write_credits_md(out: str, credits: dict) -> None:
         "marked for the port. The title page and the credits page are new.\n\n"
         "## Fonts\n\n"
         "All under the SIL Open Font License 1.1, from google/fonts; the Chinese, Japanese and Arabic faces are\n"
-        "subset (Dela Gothic One also sets the Greek titles; the Greek balloons are in Comic Relief, as Comic Neue\n"
-        "has no Greek). Comic Neue, Zen Antique, ZCOOL KuaiLe and Playpen Sans Arabic carry letters composed from\n"
-        "their own glyphs (ồ ự for a translator's name, ŗ for the monsters' voice, Ā for the German spell\n"
-        "book's title), which they lack; none of these faces has a Reserved Font Name.\n\n" + faces + "\n\n"
+        "subset (Dela Gothic One also sets the Greek and Russian titles; the Greek and Russian balloons are in\n"
+        "Comic Relief, as Comic Neue has neither script). Comic Neue, Zen Antique, ZCOOL KuaiLe and Playpen Sans\n"
+        "Arabic carry letters composed from their own glyphs (ồ ự for a translator's name, ŗ for the monsters'\n"
+        "voice, Ā for the German spell book's title), which they lack; none of these faces has a Reserved Font\n"
+        "Name.\n\n" + faces + "\n\n"
         "## Build\n\n"
         "`scripts/presets/showcase/pepper-carrot/` in the Postext repository: `fetch.py`, `fonts.py`, `panels.py`,\n"
         "`anchors.py`, `manifest.py` and `text.py` prepare the pictures and the text, `build.py` writes this\n"

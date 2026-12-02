@@ -16,6 +16,7 @@ export const ARABIC_TERMS: readonly GlossaryTerm[] = [
     de: ["Bidirektionaler Text", "Text, der von rechts nach links geschriebene Schriften wie Arabisch mit Zahlen und lateinischen Wörtern mischt, die von links nach rechts gelesen werden. Der Unicode Bidirectional Algorithm bestimmt die Reihenfolge der Teile in jeder Zeile."],
     it: ["Testo bidirezionale", "Testo che mescola scritture da destra a sinistra, come l’arabo, con numeri e parole latine che si leggono da sinistra a destra. L’algoritmo bidirezionale di Unicode decide l’ordine dei pezzi su ogni riga."],
     el: ["Αμφίδρομο κείμενο", "Κείμενο που αναμειγνύει γραφές από τα δεξιά προς τα αριστερά, όπως η αραβική, με αριθμούς και λατινικές λέξεις που διαβάζονται από τα αριστερά προς τα δεξιά. Ο αλγόριθμος αμφίδρομου κειμένου του Unicode ορίζει τη σειρά των τμημάτων σε κάθε γραμμή."],
+    ru: ["Двунаправленный текст", "Текст, в котором письменность справа налево, например арабская, смешана с числами и латинскими словами, читаемыми слева направо. Порядок фрагментов в строке определяет двунаправленный алгоритм Юникода."],
   }),
   term("bidi-isolate", "arabic", {
     en: ["Isolate", "A run of text ordered on its own inside a paragraph of the other direction, which the paragraph treats as a single neutral character. In Postext it is written :ltr[…] or :rtl[…]."],
@@ -29,6 +30,7 @@ export const ARABIC_TERMS: readonly GlossaryTerm[] = [
     de: ["Isolat", "Eine Textstrecke innerhalb eines Absatzes der anderen Schreibrichtung, die für sich geordnet wird und die der Absatz als ein einziges neutrales Zeichen behandelt (englisch isolate). In Postext schreibt man sie :ltr[…] oder :rtl[…]."],
     it: ["Isolato", "Tratto di testo ordinato a sé all’interno di un paragrafo di direzione opposta, che il paragrafo tratta come un unico carattere neutro. In Postext si scrive :ltr[…] o :rtl[…]."],
     el: ["Απομόνωση (isolate)", "Τμήμα κειμένου που ταξινομείται ανεξάρτητα μέσα σε μια παράγραφο αντίθετης κατεύθυνσης, και που η παράγραφος το χειρίζεται σαν έναν ουδέτερο χαρακτήρα. Στο Postext γράφεται :ltr[…] ή :rtl[…]."],
+    ru: ["Изолят", "Фрагмент, который упорядочивается сам по себе внутри абзаца другого направления; для абзаца он ведёт себя как один нейтральный знак. В Postext записывается как :ltr[…] или :rtl[…]."],
   }),
   term("kashida", "arabic", {
     en: ["Kashida", "The lengthened join between two connected Arabic letters, used to stretch a justified line instead of spacing its letters apart. Postext inserts it as tatweel characters."],
@@ -42,6 +44,7 @@ export const ARABIC_TERMS: readonly GlossaryTerm[] = [
     de: ["Kashida", "Die verlängerte Verbindung zwischen zwei verbundenen arabischen Buchstaben, mit der eine Zeile im Blocksatz gedehnt wird, statt ihre Buchstaben zu sperren. Postext fügt sie als Tatweel-Zeichen ein."],
     it: ["Kashida", "Il prolungamento del legamento tra due lettere arabe unite, usato per allungare una riga giustificata invece di spaziarne le lettere. Postext lo inserisce come caratteri tatweel."],
     el: ["Kashida", "Η επιμήκυνση της ένωσης ανάμεσα σε δύο συνδεδεμένα αραβικά γράμματα, που χρησιμοποιείται για να απλωθεί μια γραμμή με πλήρη στοίχιση αντί να αραιωθούν τα γράμματά της. Το Postext την εισάγει ως χαρακτήρες tatweel."],
+    ru: ["Кашида", "Удлинённое соединение двух связанных арабских букв. Им растягивают строку при выключке по формату, вместо того чтобы раздвигать буквы. Postext вставляет его знаками татвиль."],
   }, "كشيدة"),
   term("tatweel", "arabic", {
     en: ["Tatweel", "The Arabic elongation character (U+0640, ـ), a stretch of baseline stroke between two joined letters. A run of them draws a kashida."],
@@ -55,6 +58,7 @@ export const ARABIC_TERMS: readonly GlossaryTerm[] = [
     de: ["Tatweel", "Das arabische Dehnungszeichen (U+0640, ـ), ein Stück Grundlinienstrich zwischen zwei verbundenen Buchstaben. Eine Folge davon ergibt eine Kashida."],
     it: ["Tatweel", "Il carattere arabo di allungamento (U+0640, ـ), un tratto di linea di base tra due lettere unite. Una serie di tatweel disegna una kashida."],
     el: ["Tatweel", "Ο αραβικός χαρακτήρας επιμήκυνσης (U+0640, ـ), ένα κομμάτι πινελιάς στη γραμμή βάσης ανάμεσα σε δύο ενωμένα γράμματα. Μια σειρά από αυτούς σχηματίζει μια kashida."],
+    ru: ["Татвиль", "Арабский знак удлинения (U+0640, ـ), отрезок штриха по базовой линии между двумя соединёнными буквами. Ряд таких знаков рисует кашиду."],
   }, "تطويل"),
   term("harakat", "arabic", {
     en: ["Harakat", "The Arabic vowel marks written above and below the letters, such as fatḥa, kasra and shadda. Fully vocalised text needs more leading."],
@@ -68,6 +72,7 @@ export const ARABIC_TERMS: readonly GlossaryTerm[] = [
     de: ["Harakat", "Die arabischen Vokalzeichen über und unter den Buchstaben, etwa Fatḥa, Kasra und Shadda. Voll vokalisierter Text braucht mehr Zeilenabstand."],
     it: ["Harakat", "I segni vocalici arabi scritti sopra e sotto le lettere, come fatḥa, kasra e shadda. Un testo completamente vocalizzato richiede più interlinea."],
     el: ["Harakat", "Τα αραβικά φωνηεντικά σημάδια που γράφονται πάνω και κάτω από τα γράμματα, όπως η fatḥa, η kasra και η shadda. Ένα πλήρως φωνηεντισμένο κείμενο χρειάζεται μεγαλύτερο διάστιχο."],
+    ru: ["Харакат", "Арабские огласовки над и под буквами, такие как фатха, кясра и шадда. Полностью огласованному тексту нужен больший интерлиньяж."],
   }, "حركات"),
   term("tashkil", "arabic", {
     en: ["Tashkīl", "The vocalisation of an Arabic text, that is the set of vowel marks it carries. An edition may print it in full, in part or not at all."],
@@ -81,6 +86,7 @@ export const ARABIC_TERMS: readonly GlossaryTerm[] = [
     de: ["Tashkīl", "Die Vokalisierung eines arabischen Textes, also die Gesamtheit seiner Vokalzeichen. Eine Ausgabe kann sie vollständig, teilweise oder gar nicht drucken."],
     it: ["Tashkīl", "La vocalizzazione di un testo arabo, cioè l’insieme dei segni vocalici che porta. Un’edizione può stamparla per intero, in parte o per niente."],
     el: ["Tashkīl", "Η φωνηεντική σήμανση ενός αραβικού κειμένου, δηλαδή το σύνολο των φωνηεντικών σημαδιών που φέρει. Μια έκδοση μπορεί να την τυπώσει πλήρη, εν μέρει ή καθόλου."],
+    ru: ["Ташкиль", "Огласовка арабского текста, то есть набор его гласных знаков. Издание может печатать её полностью, частично или не печатать совсем."],
   }, "تشكيل"),
   term("abjad", "arabic", {
     en: ["Abjad numerals", "Numbers written with Arabic letters, each worth a fixed value (ا 1, ي 10, ق 100, غ 1000) and added up. Classical books use them for front matter and dates."],
@@ -94,6 +100,7 @@ export const ARABIC_TERMS: readonly GlossaryTerm[] = [
     de: ["Abdschad-Zahlen", "Zahlen in arabischen Buchstaben, von denen jeder einen festen Wert hat (ا 1, ي 10, ق 100, غ 1000); die Werte werden addiert. Klassische Bücher verwenden sie für die Titelei und für Jahreszahlen."],
     it: ["Numerali abjad", "Numeri scritti con lettere arabe, ciascuna con un valore fisso (ا 1, ي 10, ق 100, غ 1000), che si sommano. I libri classici li usano per le pagine preliminari e per le date."],
     el: ["Αριθμοί abjad", "Αριθμοί γραμμένοι με αραβικά γράμματα, το καθένα με σταθερή αξία (ا 1, ي 10, ق 100, غ 1000), που προστίθενται. Τα κλασικά βιβλία τους χρησιμοποιούν για τα προκαταρκτικά και τις χρονολογίες."],
+    ru: ["Числа абджад", "Числа, записанные арабскими буквами: у каждой буквы своё значение (ا 1, ي 10, ق 100, غ 1000), значения складываются. В классических книгах так нумеруют вводную часть и пишут даты."],
   }, "أبجد"),
   term("bayt", "arabic", {
     en: ["Bayt", "A verse of classical Arabic poetry, set on one line in two halves: the first (ṣadr) on the right and the second (ʿajuz) on the left."],
@@ -107,6 +114,7 @@ export const ARABIC_TERMS: readonly GlossaryTerm[] = [
     de: ["Bayt", "Ein Vers der klassischen arabischen Dichtung, in einer Zeile in zwei Hälften gesetzt: die erste (ṣadr) rechts und die zweite (ʿajuz) links."],
     it: ["Bayt", "Un verso della poesia araba classica, composto su una riga in due metà: la prima (ṣadr) a destra e la seconda (ʿajuz) a sinistra."],
     el: ["Bayt", "Στίχος της κλασικής αραβικής ποίησης, στοιχειοθετημένος σε μία γραμμή σε δύο μισά: το πρώτο (ṣadr) δεξιά και το δεύτερο (ʿajuz) αριστερά."],
+    ru: ["Бейт", "Стих классической арабской поэзии, который ставится в одну строку двумя половинами: первая (садр) справа, вторая (аджуз) слева."],
   }, "بيت"),
   term("hemistich", "arabic", {
     en: ["Hemistich", "One half of a verse. In an Arabic poem every hemistich is set to one common width, so the rhyme letters line up down the page."],
@@ -120,6 +128,7 @@ export const ARABIC_TERMS: readonly GlossaryTerm[] = [
     de: ["Halbvers (Hemistichion)", "Eine Hälfte eines Verses. In einem arabischen Gedicht wird jeder Halbvers auf eine gemeinsame Breite gesetzt, sodass die Reimbuchstaben auf der ganzen Seite untereinanderstehen."],
     it: ["Emistichio", "Una metà di un verso. In una poesia araba ogni emistichio è composto su una stessa larghezza, così le lettere della rima si allineano lungo la pagina."],
     el: ["Ημιστίχιο", "Το μισό ενός στίχου. Σε ένα αραβικό ποίημα κάθε ημιστίχιο στοιχειοθετείται σε ένα κοινό πλάτος, ώστε τα γράμματα της ομοιοκαταληξίας να ευθυγραμμίζονται κατά μήκος της σελίδας."],
+    ru: ["Полустишие", "Половина стиха. В арабской поэме все полустишия набираются на одну ширину, чтобы рифмующиеся буквы стояли друг под другом по всей странице."],
   }, "شطر"),
   term("naskh", "arabic", {
     en: ["Naskh", "The rounded Arabic book hand on which most text typefaces are based, such as Amiri and Noto Naskh Arabic."],
@@ -133,6 +142,7 @@ export const ARABIC_TERMS: readonly GlossaryTerm[] = [
     de: ["Naskh", "Die gerundete arabische Buchschrift, auf der die meisten Textschriften beruhen, etwa Amiri und Noto Naskh Arabic."],
     it: ["Naskh", "La scrittura araba arrotondata dei libri, su cui si basano quasi tutti i caratteri da testo, come Amiri e Noto Naskh Arabic."],
     el: ["Naskh", "Η στρογγυλή αραβική γραφή των βιβλίων πάνω στην οποία βασίζονται οι περισσότερες γραμματοσειρές κειμένου, όπως η Amiri και η Noto Naskh Arabic."],
+    ru: ["Насх", "Округлый арабский книжный почерк, на котором основано большинство текстовых гарнитур, например Amiri и Noto Naskh Arabic."],
   }, "نسخ"),
 
 ];

@@ -12,7 +12,8 @@
       "fr": "Blocs de code délimités",
       "de": "Eingezäunte Codeblöcke",
       "it": "Blocchi di codice recintati",
-      "el": "Περιφραγμένα μπλοκ κώδικα"
+      "el": "Περιφραγμένα μπλοκ κώδικα",
+      "ru": "Ограждённые блоки кода"
     },
     "aliases": {
       "en": [
@@ -90,7 +91,8 @@
         "testo preformattato",
         "blocco monospaziato"
       ],
-      "el": ["μπλοκ κώδικα", "κατάλογος κώδικα", "προμορφοποιημένο κείμενο", "μπλοκ σταθερού πλάτους", "code block", "```", "code listing", "preformatted text", "monospace block"]
+      "el": ["μπλοκ κώδικα", "κατάλογος κώδικα", "προμορφοποιημένο κείμενο", "μπλοκ σταθερού πλάτους", "code block", "```", "code listing", "preformatted text", "monospace block"],
+      "ru": ["блок кода", "```", "листинг", "исходный код", "моноширинный текст", "code block"]
     },
     "explanation": {
       "en": "Fixed in postext 1.23: a ``` or ~~~ fence is a code listing, set line by line as typed in a box that codeStyle designs: indents, tabs and runs of spaces kept, long lines turned over behind a mark, set smaller or cut, line numbers, highlighted lines and a title from the info string. codeStyle.indentedCode reads indented code too, and codeStyle.inline sets `code` in the code face. Up to 1.22 a fence's lines were set as ordinary paragraphs, so listings were monospace paragraph styles in :::paragraphs or a callout, with escapes and no-break spaces.",
@@ -103,7 +105,8 @@
       "fr": "Corrigé dans postext 1.23 : un bloc délimité par ``` ou ~~~ est un listing de code, composé ligne par ligne tel que saisi dans un encadré que codeStyle met en forme : retraits, tabulations et suites d’espaces conservés, lignes longues renvoyées derrière une marque, composées plus petit ou coupées, numéros de ligne, lignes surlignées et un titre tiré de la chaîne d’information. codeStyle.indentedCode lit aussi le code en retrait, et codeStyle.inline compose `code` dans le caractère du code. Jusqu’à la 1.22, les lignes d’un bloc délimité étaient composées comme des paragraphes ordinaires, si bien que les listings étaient des styles de paragraphe à chasse fixe dans :::paragraphs ou dans un encadré, avec des échappements et des espaces insécables.",
       "de": "Behoben in postext 1.23: ein ```- oder ~~~-Block ist ein Code-Listing, Zeile für Zeile wie getippt in einem Kasten gesetzt, den codeStyle gestaltet: Einzüge, Tabulatoren und Folgen von Leerzeichen bleiben erhalten, lange Zeilen werden hinter einem Zeichen umbrochen, kleiner gesetzt oder abgeschnitten, dazu Zeilennummern, hervorgehobene Zeilen und ein Titel aus dem Info-String. codeStyle.indentedCode liest auch eingerückten Code, und codeStyle.inline setzt `code` in der Codeschrift. Bis 1.22 wurden die Zeilen eines solchen Blocks als gewöhnliche Absätze gesetzt, Listings waren also Monospace-Absatzformate in :::paragraphs oder einem Kasten, mit Maskierungen und geschützten Leerzeichen.",
       "it": "Risolto in postext 1.23: una recinzione ``` o ~~~ è un listato di codice, composto riga per riga come è stato scritto in un riquadro disegnato da codeStyle: rientri, tabulazioni e sequenze di spazi conservati, righe lunghe mandate a capo dietro un segno, ridotte di corpo o tagliate, numeri di riga, righe evidenziate e un titolo dalla info string. codeStyle.indentedCode legge anche il codice rientrato, e codeStyle.inline compone `code` nel carattere del codice. Fino alla 1.22 le righe di una recinzione si componevano come paragrafi normali, quindi i listati erano stili di paragrafo monospaziati in :::paragraphs o in un riquadro, con escape e spazi non separabili.",
-      "el": "Διορθώθηκε στο postext 1.23: ένα μπλοκ ``` ή ~~~ είναι κατάλογος κώδικα, στοιχειοθετημένος γραμμή προς γραμμή όπως πληκτρολογήθηκε, μέσα σε πλαίσιο που σχεδιάζει το codeStyle: οι εσοχές, οι στηλοθέτες και οι σειρές διαστημάτων διατηρούνται, οι μεγάλες γραμμές συνεχίζουν στην επόμενη πίσω από ένα σημάδι, στοιχειοθετούνται μικρότερες ή κόβονται, με αριθμούς γραμμών, επισημασμένες γραμμές και τίτλο από το info string. Το codeStyle.indentedCode διαβάζει και κώδικα με εσοχή, και το codeStyle.inline στοιχειοθετεί το `code` στη γραμματοσειρά του κώδικα. Ως την έκδοση 1.22 οι γραμμές ενός μπλοκ στοιχειοθετούνταν ως κανονικές παράγραφοι, οπότε οι κατάλογοι κώδικα ήταν στιλ παραγράφων σταθερού πλάτους σε :::paragraphs ή σε πλαίσιο, με διαφυγές και αδιάσπαστα διαστήματα."
+      "el": "Διορθώθηκε στο postext 1.23: ένα μπλοκ ``` ή ~~~ είναι κατάλογος κώδικα, στοιχειοθετημένος γραμμή προς γραμμή όπως πληκτρολογήθηκε, μέσα σε πλαίσιο που σχεδιάζει το codeStyle: οι εσοχές, οι στηλοθέτες και οι σειρές διαστημάτων διατηρούνται, οι μεγάλες γραμμές συνεχίζουν στην επόμενη πίσω από ένα σημάδι, στοιχειοθετούνται μικρότερες ή κόβονται, με αριθμούς γραμμών, επισημασμένες γραμμές και τίτλο από το info string. Το codeStyle.indentedCode διαβάζει και κώδικα με εσοχή, και το codeStyle.inline στοιχειοθετεί το `code` στη γραμματοσειρά του κώδικα. Ως την έκδοση 1.22 οι γραμμές ενός μπλοκ στοιχειοθετούνταν ως κανονικές παράγραφοι, οπότε οι κατάλογοι κώδικα ήταν στιλ παραγράφων σταθερού πλάτους σε :::paragraphs ή σε πλαίσιο, με διαφυγές και αδιάσπαστα διαστήματα.",
+      "ru": "Исправлено в postext 1.23: блок ``` или ~~~ — это листинг, набранный строка за строкой, как введено, в рамке, которую оформляет codeStyle: отступы, табуляции и цепочки пробелов сохраняются, длинные строки переносятся со знаком, набираются мельче или обрезаются; есть номера строк, выделенные строки и заголовок из строки info. codeStyle.indentedCode читает и код с отступом, а codeStyle.inline набирает `code` шрифтом кода. До 1.22 включительно строки блока набирались обычными абзацами, и листинги делали моноширинными стилями абзаца в :::paragraphs или во врезке, с экранированием и неразрывными пробелами."
     },
     "docs": {
       "slug": "document-format",
@@ -118,7 +121,8 @@
         "fr": "Blocs de code",
         "de": "Codeblöcke",
         "it": "Blocchi di codice",
-        "el": "Μπλοκ κώδικα"
+        "el": "Μπλοκ κώδικα",
+        "ru": "Блоки кода"
       }
     },
     "fixedIn": "1.23.0"
@@ -135,7 +139,8 @@
       "fr": "Coloration syntaxique",
       "de": "Syntaxhervorhebung",
       "it": "Evidenziazione della sintassi",
-      "el": "Χρωματισμός σύνταξης"
+      "el": "Χρωματισμός σύνταξης",
+      "ru": "Подсветка синтаксиса"
     },
     "aliases": {
       "en": [
@@ -197,7 +202,8 @@
         "codice colorato",
         "syntax highlighting"
       ],
-      "el": ["χρώματα κώδικα", "επισημασμένος κώδικας", "χρωματιστός κώδικας", "code colours", "highlighted code", "coloured code"]
+      "el": ["χρώματα κώδικα", "επισημασμένος κώδικας", "χρωματιστός κώδικας", "code colours", "highlighted code", "coloured code"],
+      "ru": ["подсветка кода", "раскраска кода", "цвета кода", "цветной код", "syntax highlighting"]
     },
     "explanation": {
       "en": "Fixed in postext 1.23: a fence's language (```js, ```python, ```bash, ```console …) colours its listing with the built-in tokenizer, and codeStyle.tokens sets the colour, bold and italic of each kind of token (keyword, string, comment, prompt, output …). registerCodeHighlighter plugs in a highlighter for other languages; highlight: 'none' sets every listing plain. Up to 1.22 a listing could only use bold and italic runs whose colours the style set, written by hand.",
@@ -210,7 +216,8 @@
       "fr": "Corrigé dans postext 1.23 : le langage d’un bloc délimité (```js, ```python, ```bash, ```console …) colore son listing avec le tokeniseur intégré, et codeStyle.tokens règle la couleur, le gras et l’italique de chaque sorte de jeton (keyword, string, comment, prompt, output …). registerCodeHighlighter branche un colorateur pour d’autres langages ; highlight: 'none' compose tous les listings sans couleur. Jusqu’à la 1.22, un listing ne pouvait utiliser que des passages en gras et en italique dont le style fixait les couleurs, écrits à la main.",
       "de": "Behoben in postext 1.23: die Sprache eines Blocks (```js, ```python, ```bash, ```console …) färbt sein Listing mit dem eingebauten Tokenizer, und codeStyle.tokens legt Farbe, Fett und Kursiv jeder Token-Art fest (keyword, string, comment, prompt, output …). registerCodeHighlighter bindet einen Highlighter für andere Sprachen ein; highlight: 'none' setzt jedes Listing ohne Farben. Bis 1.22 konnte ein Listing nur fette und kursive Passagen verwenden, deren Farben das Format festlegte, von Hand geschrieben.",
       "it": "Risolto in postext 1.23: il linguaggio di una recinzione (```js, ```python, ```bash, ```console …) colora il suo listato con il tokenizzatore integrato, e codeStyle.tokens imposta colore, grassetto e corsivo di ogni tipo di token (keyword, string, comment, prompt, output …). registerCodeHighlighter collega un evidenziatore per altri linguaggi; highlight: 'none' compone ogni listato senza colori. Fino alla 1.22 un listato poteva usare solo tratti in grassetto e corsivo con i colori impostati dallo stile, scritti a mano.",
-      "el": "Διορθώθηκε στο postext 1.23: η γλώσσα ενός μπλοκ (```js, ```python, ```bash, ```console …) χρωματίζει τον κατάλογό του με τον ενσωματωμένο αναλυτή, και το codeStyle.tokens ορίζει το χρώμα, τα έντονα και τα πλάγια κάθε είδους στοιχείου (λέξη-κλειδί, συμβολοσειρά, σχόλιο, προτροπή, έξοδος …). Το registerCodeHighlighter συνδέει έναν χρωματιστή για άλλες γλώσσες· το highlight: 'none' στοιχειοθετεί κάθε κατάλογο χωρίς χρώματα. Ως την έκδοση 1.22 ένας κατάλογος μπορούσε να χρησιμοποιεί μόνο τμήματα σε έντονα και πλάγια, με χρώματα που όριζε το στιλ, γραμμένα με το χέρι."
+      "el": "Διορθώθηκε στο postext 1.23: η γλώσσα ενός μπλοκ (```js, ```python, ```bash, ```console …) χρωματίζει τον κατάλογό του με τον ενσωματωμένο αναλυτή, και το codeStyle.tokens ορίζει το χρώμα, τα έντονα και τα πλάγια κάθε είδους στοιχείου (λέξη-κλειδί, συμβολοσειρά, σχόλιο, προτροπή, έξοδος …). Το registerCodeHighlighter συνδέει έναν χρωματιστή για άλλες γλώσσες· το highlight: 'none' στοιχειοθετεί κάθε κατάλογο χωρίς χρώματα. Ως την έκδοση 1.22 ένας κατάλογος μπορούσε να χρησιμοποιεί μόνο τμήματα σε έντονα και πλάγια, με χρώματα που όριζε το στιλ, γραμμένα με το χέρι.",
+      "ru": "Исправлено в postext 1.23: язык блока (```js, ```python, ```bash, ```console …) раскрашивает листинг встроенным токенизатором, а codeStyle.tokens задаёт цвет, полужирное и курсивное начертания для каждого вида токенов (ключевое слово, строка, комментарий, приглашение, вывод…). registerCodeHighlighter подключает подсветку для других языков; highlight: 'none' набирает все листинги без цвета. До 1.22 включительно в листинге были доступны только полужирные и курсивные фрагменты с цветами из стиля, размеченные вручную."
     },
     "docs": {
       "slug": "configuration-styles",
@@ -225,7 +232,8 @@
         "fr": "Coloration syntaxique",
         "de": "Syntaxhervorhebung",
         "it": "Colorazione della sintassi",
-        "el": "Χρωματισμός σύνταξης"
+        "el": "Χρωματισμός σύνταξης",
+        "ru": "Раскраска синтаксиса"
       }
     },
     "fixedIn": "1.23.0"
@@ -242,7 +250,8 @@
       "fr": "Tableaux à barres verticales",
       "de": "Pipe-Tabellen",
       "it": "Tabelle con barre verticali",
-      "el": "Πίνακες με κάθετες γραμμές"
+      "el": "Πίνακες με κάθετες γραμμές",
+      "ru": "Таблицы с вертикальными чертами"
     },
     "aliases": {
       "en": [
@@ -304,7 +313,8 @@
         "tabella GFM",
         "pipe table"
       ],
-      "el": ["πίνακας markdown", "πίνακας GFM", "markdown table", "| a | b |", "GFM table"]
+      "el": ["πίνακας markdown", "πίνακας GFM", "markdown table", "| a | b |", "GFM table"],
+      "ru": ["таблица в Markdown", "таблица Markdown", "| a | b |", "GFM table"]
     },
     "explanation": {
       "en": "| a | b | prints literally. Tables are resources with a structured model; parseTSV turns pasted spreadsheet data into one and mergeCells joins cells.",
@@ -317,7 +327,8 @@
       "fr": "| a | b | s’imprime tel quel. Les tableaux sont des ressources avec un modèle structuré ; parseTSV transforme en tableau des données collées depuis un tableur et mergeCells fusionne des cellules.",
       "de": "| a | b | wird wörtlich gedruckt. Tabellen sind Ressourcen mit einem strukturierten Modell; parseTSV macht aus eingefügten Tabellenkalkulationsdaten eine Tabelle, und mergeCells verbindet Zellen.",
       "it": "| a | b | si stampa alla lettera. Le tabelle sono risorse con un modello strutturato; parseTSV trasforma in una tabella i dati incollati da un foglio di calcolo e mergeCells unisce le celle.",
-      "el": "Το | a | b | τυπώνεται κατά λέξη. Οι πίνακες είναι πόροι με δομημένο μοντέλο· το parseTSV μετατρέπει σε πίνακα δεδομένα επικολλημένα από υπολογιστικό φύλλο και το mergeCells συγχωνεύει κελιά."
+      "el": "Το | a | b | τυπώνεται κατά λέξη. Οι πίνακες είναι πόροι με δομημένο μοντέλο· το parseTSV μετατρέπει σε πίνακα δεδομένα επικολλημένα από υπολογιστικό φύλλο και το mergeCells συγχωνεύει κελιά.",
+      "ru": "| a | b | печатается буквально. Таблицы — это ресурсы со структурированной моделью; parseTSV превращает в таблицу данные, вставленные из электронной таблицы, а mergeCells объединяет ячейки."
     },
     "docs": {
       "slug": "document-format",
@@ -332,7 +343,8 @@
         "fr": "Ce qui n’est PAS pris en charge",
         "de": "Was NICHT unterstützt wird",
         "it": "Che cosa NON è supportato",
-        "el": "Τι ΔΕΝ υποστηρίζεται"
+        "el": "Τι ΔΕΝ υποστηρίζεται",
+        "ru": "Что НЕ поддерживается"
       }
     }
   },
@@ -348,7 +360,8 @@
       "fr": "Images Markdown ![]()",
       "de": "Markdown-Bilder ![]()",
       "it": "Immagini Markdown ![]()",
-      "el": "Εικόνες Markdown ![]()"
+      "el": "Εικόνες Markdown ![]()",
+      "ru": "Изображения Markdown ![]()"
     },
     "aliases": {
       "en": [
@@ -413,7 +426,8 @@
         "immagine nel markdown",
         "tag img"
       ],
-      "el": ["εικόνα μέσα στη ροή", "εικόνα σε markdown", "ετικέτα img", "![alt](src)", "inline image", "image in markdown", "img tag"]
+      "el": ["εικόνα μέσα στη ροή", "εικόνα σε markdown", "ετικέτα img", "![alt](src)", "inline image", "image in markdown", "img tag"],
+      "ru": ["![alt](src)", "картинка в тексте", "изображение в Markdown", "вставить картинку", "тег img"]
     },
     "explanation": {
       "en": "![alt](src) is stripped on purpose, because pictures are placed by the float engine, which works with the columns. Declare the picture as a resource and cite it with :ref or embed it with ::resource.",
@@ -426,7 +440,8 @@
       "fr": "![alt](src) est supprimé volontairement, parce que les images sont placées par le moteur de flottants, qui travaille avec les colonnes. Déclarez l’image comme ressource et citez-la avec :ref ou intégrez-la avec ::resource.",
       "de": "![alt](src) wird absichtlich entfernt, weil Bilder von der Gleitobjekt-Engine platziert werden, die mit den Spalten arbeitet. Deklarieren Sie das Bild als Ressource und verweisen Sie mit :ref darauf oder betten Sie es mit ::resource ein.",
       "it": "![alt](src) viene eliminato di proposito, perché le immagini le colloca il motore degli elementi flottanti, che lavora con le colonne. Dichiara l’immagine come risorsa e citala con :ref o inseriscila con ::resource.",
-      "el": "Το ![alt](src) αφαιρείται σκόπιμα, επειδή τις εικόνες τις τοποθετεί η μηχανή κινητών στοιχείων, που δουλεύει με τις στήλες. Δηλώστε την εικόνα ως πόρο και παραπέμψτε σε αυτήν με :ref ή ενσωματώστε την με ::resource."
+      "el": "Το ![alt](src) αφαιρείται σκόπιμα, επειδή τις εικόνες τις τοποθετεί η μηχανή κινητών στοιχείων, που δουλεύει με τις στήλες. Δηλώστε την εικόνα ως πόρο και παραπέμψτε σε αυτήν με :ref ή ενσωματώστε την με ::resource.",
+      "ru": "![alt](src) удаляется намеренно: иллюстрации размещает механизм плавающих объектов, который работает с колонками. Объявите иллюстрацию ресурсом и сошлитесь на неё через :ref или вставьте через ::resource."
     },
     "docs": {
       "slug": "document-format",
@@ -441,7 +456,8 @@
         "fr": "Ce qui n’est PAS pris en charge",
         "de": "Was NICHT unterstützt wird",
         "it": "Che cosa NON è supportato",
-        "el": "Τι ΔΕΝ υποστηρίζεται"
+        "el": "Τι ΔΕΝ υποστηρίζεται",
+        "ru": "Что НЕ поддерживается"
       }
     }
   },
@@ -457,7 +473,8 @@
       "fr": "Trois colonnes de texte ou plus",
       "de": "Drei oder mehr Textspalten",
       "it": "Tre o più colonne di testo",
-      "el": "Τρεις ή περισσότερες στήλες κειμένου"
+      "el": "Τρεις ή περισσότερες στήλες κειμένου",
+      "ru": "Три и более колонки текста"
     },
     "aliases": {
       "en": [
@@ -523,7 +540,8 @@
         "quotidiano a più colonne",
         "quattro colonne"
       ],
-      "el": ["τρεις στήλες", "3 στήλες", "εφημερίδα πολλών στηλών", "τέσσερις στήλες", "three columns", "3 columns", "multi-column newspaper", "four columns"]
+      "el": ["τρεις στήλες", "3 στήλες", "εφημερίδα πολλών στηλών", "τέσσερις στήλες", "three columns", "3 columns", "multi-column newspaper", "four columns"],
+      "ru": ["три колонки", "3 колонки", "многоколоночная газета", "четыре колонки", "three columns"]
     },
     "explanation": {
       "en": "Fixed in postext 1.18: layoutType 'multiple' sets 3 to 8 equal body columns, and placement.columns sets a figure or a floated box across several of them. Up to 1.17 three or more columns existed only inside a box: a :::columns group in a page-span callout.",
@@ -536,7 +554,8 @@
       "fr": "Corrigé dans postext 1.18 : layoutType 'multiple' compose de 3 à 8 colonnes de texte égales, et placement.columns place une figure ou un encadré flottant sur plusieurs d’entre elles. Jusqu’à la 1.17, trois colonnes ou plus n’existaient qu’à l’intérieur d’un encadré : un groupe :::columns dans un encadré sur toute la largeur de la page.",
       "de": "Behoben in postext 1.18: layoutType 'multiple' setzt 3 bis 8 gleich breite Textspalten, und placement.columns setzt eine Abbildung oder einen gleitenden Kasten über mehrere davon. Bis 1.17 gab es drei oder mehr Spalten nur innerhalb eines Kastens: eine :::columns-Gruppe in einem Kasten über die ganze Seitenbreite.",
       "it": "Risolto in postext 1.18: layoutType 'multiple' compone da 3 a 8 colonne di testo uguali, e placement.columns stende una figura o un riquadro flottante su più di esse. Fino alla 1.17 tre o più colonne esistevano solo dentro un riquadro: un gruppo :::columns in un riquadro a tutta larghezza.",
-      "el": "Διορθώθηκε στο postext 1.18: το layoutType 'multiple' ορίζει από 3 έως 8 ίσες στήλες κειμένου, και το placement.columns στοιχειοθετεί μια εικόνα ή ένα κινητό πλαίσιο σε πολλές από αυτές. Ως την έκδοση 1.17 τρεις ή περισσότερες στήλες υπήρχαν μόνο μέσα σε πλαίσιο: μια ομάδα :::columns σε πλαίσιο πλήρους πλάτους σελίδας."
+      "el": "Διορθώθηκε στο postext 1.18: το layoutType 'multiple' ορίζει από 3 έως 8 ίσες στήλες κειμένου, και το placement.columns στοιχειοθετεί μια εικόνα ή ένα κινητό πλαίσιο σε πολλές από αυτές. Ως την έκδοση 1.17 τρεις ή περισσότερες στήλες υπήρχαν μόνο μέσα σε πλαίσιο: μια ομάδα :::columns σε πλαίσιο πλήρους πλάτους σελίδας.",
+      "ru": "Исправлено в postext 1.18: layoutType 'multiple' задаёт от 3 до 8 равных колонок текста, а placement.columns ставит рисунок или плавающую врезку на несколько из них. До 1.17 включительно три и более колонки были только внутри врезки: группа :::columns во врезке на всю страницу."
     },
     "docs": {
       "slug": "configuration-page-layout",
@@ -551,7 +570,8 @@
         "fr": "Types de mise en page",
         "de": "Layout-Typen",
         "it": "Tipi di impaginazione",
-        "el": "Τύποι διάταξης"
+        "el": "Τύποι διάταξης",
+        "ru": "Схемы колонок"
       }
     },
     "fixedIn": "1.18.0"
@@ -568,7 +588,8 @@
       "fr": "Habillage du texte autour des images",
       "de": "Textumfluss um Bilder",
       "it": "Scontorno del testo attorno alle immagini",
-      "el": "Ροή κειμένου γύρω από εικόνες"
+      "el": "Ροή κειμένου γύρω από εικόνες",
+      "ru": "Обтекание иллюстраций текстом"
     },
     "aliases": {
       "en": [
@@ -637,7 +658,8 @@
         "immagine a sinistra con il testo",
         "text wrap"
       ],
-      "el": ["ροή κειμένου", "κείμενο γύρω από εικόνα", "εικόνα αριστερά με κείμενο", "text wrap", "wrap around image", "runaround", "float left with text"]
+      "el": ["ροή κειμένου", "κείμενο γύρω από εικόνα", "εικόνα αριστερά με κείμενο", "text wrap", "wrap around image", "runaround", "float left with text"],
+      "ru": ["обтекание", "обтекание картинки текстом", "оборка", "текст вокруг изображения", "text wrap", "runaround"]
     },
     "explanation": {
       "en": "Fixed in postext 1.24: placement.wrap sets a picture narrower than its column at one side of it, and the text after it runs beside it, then full width under it: a ::resource placed 'here', or a one-column float at the head or foot of a column. layout.wrap holds the gap, the narrowest text beside it and the default width. A box takes :::callout{wrap=\"right\" width=0.4}. Up to 1.23 the text beside a picture needed a :::columns group holding both.",
@@ -650,7 +672,8 @@
       "fr": "Corrigé dans postext 1.24 : placement.wrap place une image plus étroite que sa colonne d’un côté de celle-ci, et le texte qui la suit court à côté, puis sur toute la largeur en dessous : une ::resource placée 'here', ou un flottant d’une colonne en tête ou en pied de colonne. layout.wrap contient l’écart, la justification minimale du texte à côté et la largeur par défaut. Un encadré prend :::callout{wrap=\"right\" width=0.4}. Jusqu’à la 1.23, le texte à côté d’une image demandait un groupe :::columns contenant les deux.",
       "de": "Behoben in postext 1.24: placement.wrap setzt ein Bild, das schmaler als seine Spalte ist, an eine Seite der Spalte, und der Text danach läuft daneben und darunter wieder über die volle Breite: ein mit 'here' platziertes ::resource oder ein einspaltiges Gleitobjekt an Kopf oder Fuß einer Spalte. layout.wrap enthält den Abstand, die schmalste Textbreite daneben und die Standardbreite. Ein Kasten erhält :::callout{wrap=\"right\" width=0.4}. Bis 1.23 brauchte der Text neben einem Bild eine :::columns-Gruppe, die beides enthielt.",
       "it": "Risolto in postext 1.24: placement.wrap mette un’immagine più stretta della sua colonna su un lato di essa, e il testo che la segue scorre al suo fianco, poi a tutta larghezza sotto: un ::resource collocato 'here', o un elemento flottante a una colonna in testa o al piede di una colonna. layout.wrap contiene la distanza, il testo più stretto ammesso accanto e la larghezza predefinita. Un riquadro prende :::callout{wrap=\"right\" width=0.4}. Fino alla 1.23 il testo accanto a un’immagine richiedeva un gruppo :::columns che contenesse entrambi.",
-      "el": "Διορθώθηκε στο postext 1.24: το placement.wrap τοποθετεί μια εικόνα στενότερη από τη στήλη της στη μία πλευρά της, και το κείμενο που ακολουθεί τρέχει δίπλα της και έπειτα σε όλο το πλάτος από κάτω της: ένα ::resource με θέση 'here' ή ένα κινητό στοιχείο μίας στήλης στην κορυφή ή στο κάτω μέρος μιας στήλης. Το layout.wrap ορίζει την απόσταση, το στενότερο κείμενο δίπλα στην εικόνα και το προεπιλεγμένο πλάτος. Ένα πλαίσιο δέχεται :::callout{wrap=\"right\" width=0.4}. Ως την έκδοση 1.23 το κείμενο δίπλα σε μια εικόνα χρειαζόταν μια ομάδα :::columns που να περιέχει και τα δύο."
+      "el": "Διορθώθηκε στο postext 1.24: το placement.wrap τοποθετεί μια εικόνα στενότερη από τη στήλη της στη μία πλευρά της, και το κείμενο που ακολουθεί τρέχει δίπλα της και έπειτα σε όλο το πλάτος από κάτω της: ένα ::resource με θέση 'here' ή ένα κινητό στοιχείο μίας στήλης στην κορυφή ή στο κάτω μέρος μιας στήλης. Το layout.wrap ορίζει την απόσταση, το στενότερο κείμενο δίπλα στην εικόνα και το προεπιλεγμένο πλάτος. Ένα πλαίσιο δέχεται :::callout{wrap=\"right\" width=0.4}. Ως την έκδοση 1.23 το κείμενο δίπλα σε μια εικόνα χρειαζόταν μια ομάδα :::columns που να περιέχει και τα δύο.",
+      "ru": "Исправлено в postext 1.24: placement.wrap ставит иллюстрацию у́же колонки к одному её краю; следующий текст идёт рядом с ней, а под ней — на полную ширину. Работает для ::resource в позиции 'here' и для плавающего объекта в одну колонку вверху или внизу колонки. layout.wrap хранит отступ, наименьшую ширину текста рядом и ширину по умолчанию. Для врезки — :::callout{wrap=\"right\" width=0.4}. До 1.23 включительно тексту рядом с иллюстрацией нужна была общая группа :::columns."
     },
     "docs": {
       "slug": "document-format-resources",
@@ -665,7 +688,8 @@
         "fr": "Habillage du texte",
         "de": "Textumfluss",
         "it": "Testo intorno alle immagini",
-        "el": "Ροή κειμένου γύρω από στοιχεία"
+        "el": "Ροή κειμένου γύρω από στοιχεία",
+        "ru": "Обтекание текстом"
       }
     },
     "fixedIn": "1.24.0"
@@ -682,7 +706,8 @@
       "fr": "Lettrines dans les paragraphes",
       "de": "Initialen in Textabsätzen",
       "it": "Capilettera nei paragrafi del testo corrente",
-      "el": "Αρχίγραμμα σε παραγράφους κυρίως κειμένου"
+      "el": "Αρχίγραμμα σε παραγράφους κυρίως κειμένου",
+      "ru": "Буквицы в абзацах текста"
     },
     "aliases": {
       "en": [
@@ -741,7 +766,8 @@
         "lettera iniziale",
         "capolettera ornato"
       ],
-      "el": ["αρχίγραμμα", "αρχικό γράμμα", "drop cap", "initial letter", "versal"]
+      "el": ["αρχίγραμμα", "αρχικό γράμμα", "drop cap", "initial letter", "versal"],
+      "ru": ["буквица", "инициал", "большая первая буква", "drop cap", "versal"]
     },
     "explanation": {
       "en": "Fixed in postext 1.23: a heading level's or heading style's dropCap opens the first paragraph after the heading with its first letter set large, and a paragraph style's opens the first paragraph of each :::paragraphs group (every one with each: true). The lines beside the letter are shortened and set with the rest of the text: justified, hyphenated, never broken before the letter's last line. lines, sink (a raised initial), punctuation, a lead-in in small capitals and {dropcap=false} or {dropcap=2} on a heading or a fence; the cap heights are measured from the faces. Up to 1.22 a drop cap existed only in a design text element: the lead paragraph went into a heading attribute and the opener design drew it with its initial.",
@@ -754,7 +780,8 @@
       "fr": "Corrigé dans postext 1.23 : le dropCap d’un niveau de titre ou d’un style de titre ouvre le premier paragraphe qui suit le titre avec sa première lettre composée en grand, et celui d’un style de paragraphe ouvre le premier paragraphe de chaque groupe :::paragraphs (tous avec each: true). Les lignes à côté de la lettre sont raccourcies et composées avec le reste du texte : justifiées, avec césure, jamais coupées avant la dernière ligne de la lettre. lines, sink (une initiale montante), la ponctuation, une attaque en petites capitales et {dropcap=false} ou {dropcap=2} sur un titre ou un bloc ; les hauteurs de capitale sont mesurées sur les caractères. Jusqu’à la 1.22, une lettrine n’existait que dans un élément de texte de maquette : le paragraphe d’attaque allait dans un attribut de titre et la maquette d’ouverture le dessinait avec son initiale.",
       "de": "Behoben in postext 1.23: dropCap einer Überschriftenebene oder eines Überschriftenformats eröffnet den ersten Absatz nach der Überschrift mit seinem ersten Buchstaben groß gesetzt, und dropCap eines Absatzformats den ersten Absatz jeder :::paragraphs-Gruppe (mit each: true jeden). Die Zeilen neben dem Buchstaben werden verkürzt und mit dem übrigen Text gesetzt: im Blocksatz, mit Silbentrennung, nie vor der letzten Zeile des Buchstabens umbrochen. Dazu lines, sink (eine hochgestellte Initiale), Interpunktion, ein Auftakt in Kapitälchen und {dropcap=false} oder {dropcap=2} an einer Überschrift oder einem Block; die Versalhöhen werden an den Schriften gemessen. Bis 1.22 gab es eine Initiale nur in einem gestalteten Textelement: der Einstiegsabsatz kam in ein Überschriftenattribut, und die Auftaktgestaltung zeichnete ihn mit seiner Initiale.",
       "it": "Risolto in postext 1.23: dropCap su un livello di titolo o su uno stile di titolo apre il primo paragrafo dopo il titolo con la prima lettera in grande, e quello di uno stile di paragrafo apre il primo paragrafo di ogni gruppo :::paragraphs (tutti con each: true). Le righe accanto alla lettera si accorciano e si compongono con il resto del testo: giustificate, sillabate, mai spezzate prima dell’ultima riga della lettera. lines, sink (un’iniziale sporgente), punctuation, un attacco in maiuscoletto e {dropcap=false} o {dropcap=2} su un titolo o su una recinzione; le altezze delle maiuscole si misurano dai caratteri. Fino alla 1.22 un capolettera esisteva solo in un elemento di testo del progetto: il paragrafo d’attacco andava in un attributo del titolo e il progetto dell’apertura lo disegnava con la sua iniziale.",
-      "el": "Διορθώθηκε στο postext 1.23: το dropCap ενός επιπέδου ή στιλ επικεφαλίδας ανοίγει την πρώτη παράγραφο μετά την επικεφαλίδα με το πρώτο της γράμμα σε μεγάλο μέγεθος, και το dropCap ενός στιλ παραγράφου ανοίγει την πρώτη παράγραφο κάθε ομάδας :::paragraphs (όλες, με each: true). Οι γραμμές δίπλα στο γράμμα κονταίνουν και στοιχειοθετούνται μαζί με το υπόλοιπο κείμενο: σε πλήρη στοίχιση, με συλλαβισμό, χωρίς ποτέ αλλαγή σελίδας πριν από την τελευταία γραμμή του γράμματος. Υπάρχουν τα lines, sink (υπερυψωμένο αρχικό), punctuation, εισαγωγικές λέξεις σε μικρά κεφαλαία και {dropcap=false} ή {dropcap=2} σε επικεφαλίδα ή μπλοκ· τα ύψη των κεφαλαίων μετριούνται από τις γραμματοσειρές. Ως την έκδοση 1.22 αρχίγραμμα υπήρχε μόνο σε στοιχείο κειμένου σχεδίασης: η εισαγωγική παράγραφος έμπαινε σε ιδιότητα επικεφαλίδας και η σχεδίαση της εναρκτήριας σελίδας τη ζωγράφιζε με το αρχικό της."
+      "el": "Διορθώθηκε στο postext 1.23: το dropCap ενός επιπέδου ή στιλ επικεφαλίδας ανοίγει την πρώτη παράγραφο μετά την επικεφαλίδα με το πρώτο της γράμμα σε μεγάλο μέγεθος, και το dropCap ενός στιλ παραγράφου ανοίγει την πρώτη παράγραφο κάθε ομάδας :::paragraphs (όλες, με each: true). Οι γραμμές δίπλα στο γράμμα κονταίνουν και στοιχειοθετούνται μαζί με το υπόλοιπο κείμενο: σε πλήρη στοίχιση, με συλλαβισμό, χωρίς ποτέ αλλαγή σελίδας πριν από την τελευταία γραμμή του γράμματος. Υπάρχουν τα lines, sink (υπερυψωμένο αρχικό), punctuation, εισαγωγικές λέξεις σε μικρά κεφαλαία και {dropcap=false} ή {dropcap=2} σε επικεφαλίδα ή μπλοκ· τα ύψη των κεφαλαίων μετριούνται από τις γραμματοσειρές. Ως την έκδοση 1.22 αρχίγραμμα υπήρχε μόνο σε στοιχείο κειμένου σχεδίασης: η εισαγωγική παράγραφος έμπαινε σε ιδιότητα επικεφαλίδας και η σχεδίαση της εναρκτήριας σελίδας τη ζωγράφιζε με το αρχικό της.",
+      "ru": "Исправлено в postext 1.23: dropCap уровня или стиля заголовка начинает первый абзац после заголовка крупной первой буквой, а dropCap стиля абзаца — первый абзац каждой группы :::paragraphs (или каждый, если each: true). Строки рядом с буквой укорачиваются и набираются вместе с остальным текстом: с выключкой по формату, с переносами, без разрыва раньше последней строки буквы. Настраиваются lines, sink (приподнятый инициал), пунктуация, начало капителью, а на заголовке или блоке — {dropcap=false} или {dropcap=2}; высота прописных измеряется по начертаниям. До 1.22 включительно буквица была только у текстового элемента оформления: вводный абзац помещали в атрибут заголовка, и начальная полоса рисовала его с инициалом."
     },
     "docs": {
       "slug": "configuration-text",
@@ -769,7 +796,8 @@
         "fr": "Lettrines",
         "de": "Initialen",
         "it": "Capilettera",
-        "el": "Αρχιγράμματα"
+        "el": "Αρχιγράμματα",
+        "ru": "Буквицы"
       }
     },
     "fixedIn": "1.23.0"
@@ -786,7 +814,8 @@
       "fr": "Taquets de tabulation",
       "de": "Tabulatoren",
       "it": "Tabulazioni",
-      "el": "Στάσεις στηλοθέτη"
+      "el": "Στάσεις στηλοθέτη",
+      "ru": "Позиции табуляции"
     },
     "aliases": {
       "en": [
@@ -892,7 +921,8 @@
         ":tab",
         "tabStops"
       ],
-      "el": ["στηλοθέτες", "γραμμές οδηγοί", "στοιχισμένες στήλες κειμένου", "στιγμές οδηγοί", "δεξιός στηλοθέτης", "στηλοθέτης υποδιαστολής", "tabs", "tab leaders", "aligned columns of text", "dot leaders", "right tab", "decimal tab", ":tab", "tabStops"]
+      "el": ["στηλοθέτες", "γραμμές οδηγοί", "στοιχισμένες στήλες κειμένου", "στιγμές οδηγοί", "δεξιός στηλοθέτης", "στηλοθέτης υποδιαστολής", "tabs", "tab leaders", "aligned columns of text", "dot leaders", "right tab", "decimal tab", ":tab", "tabStops"],
+      "ru": ["табуляция", "отточие", "точки до номера страницы", "выравнивание колонок текста", "правая табуляция", "десятичная табуляция", ":tab", "tabStops", "tab leaders"]
     },
     "explanation": {
       "en": "Fixed in postext 1.23: tab stops align text inside a paragraph. Write :tab where the text jumps to a stop (Soup :tab 8.50) and set tabStops on a paragraph style, on bodyText or on a callout's body. A stop stands at a length, at 'end' (the end of the line) or at a percentage, and aligns the text after it by its start, its end, its centre or its decimal separator. Its leader fills the room before it with dots ('.', '. ', '·') or with a line ('rule') for a form's blank, and the leaders of several lines line up. :tab{at=120mm align=end leader=\".\"} sets a stop for that one tab with no style, and a tab character is a tab in any paragraph whose style has stops. Menus, price lists, cast lists, exam marks and indexes with page numbers at the margin are set as text. A paragraph holding a tab is broken line by line, and vertical text has no tab stops. Up to 1.22 tab characters were set as word spaces, aligned values needed a two-column table resource, and dot leaders existed only in the table of contents.",
@@ -905,7 +935,8 @@
       "fr": "Corrigé dans postext 1.23 : les taquets de tabulation alignent le texte à l’intérieur d’un paragraphe. Écrivez :tab là où le texte saute à un taquet (Soup :tab 8.50) et réglez tabStops sur un style de paragraphe, sur bodyText ou sur le corps d’un encadré. Un taquet se place à une longueur, à 'end' (la fin de la ligne) ou à un pourcentage, et aligne le texte qui le suit par son début, sa fin, son centre ou son séparateur décimal. Ses points de conduite remplissent l’espace qui le précède avec des points ('.', '. ', '·') ou avec un trait ('rule') pour le blanc d’un formulaire, et les points de conduite de plusieurs lignes s’alignent. :tab{at=120mm align=end leader=\".\"} fixe un taquet pour cette seule tabulation sans style, et un caractère de tabulation est une tabulation dans tout paragraphe dont le style a des taquets. Menus, listes de prix, distributions, barèmes d’examen et index avec les numéros de page à la marge se composent en texte. Un paragraphe qui contient une tabulation est coupé ligne par ligne, et le texte vertical n’a pas de taquets de tabulation. Jusqu’à la 1.22, les caractères de tabulation étaient composés comme des espaces entre mots, les valeurs alignées demandaient une ressource tableau à deux colonnes, et les points de conduite n’existaient que dans la table des matières.",
       "de": "Behoben in postext 1.23: Tabstopps richten Text innerhalb eines Absatzes aus. Schreiben Sie :tab dort, wo der Text zu einem Tabstopp springt (Soup :tab 8.50), und legen Sie tabStops an einem Absatzformat, an bodyText oder am Inhalt eines Kastens fest. Ein Tabstopp steht bei einer Länge, bei 'end' (dem Zeilenende) oder bei einem Prozentwert und richtet den Text danach an dessen Anfang, Ende, Mitte oder Dezimaltrennzeichen aus. Sein Füllzeichen füllt den Raum davor mit Punkten ('.', '. ', '·') oder mit einer Linie ('rule') für ein Formularfeld, und die Füllzeichen mehrerer Zeilen fluchten. :tab{at=120mm align=end leader=\".\"} setzt einen Tabstopp nur für diesen einen Tabulator ohne Format, und ein Tabulatorzeichen ist in jedem Absatz, dessen Format Tabstopps hat, ein Tabulator. Speisekarten, Preislisten, Besetzungslisten, Prüfungspunkte und Register mit Seitenzahlen am Rand werden als Text gesetzt. Ein Absatz mit einem Tabulator wird Zeile für Zeile umbrochen, und senkrechter Text hat keine Tabstopps. Bis 1.22 wurden Tabulatorzeichen als Wortabstände gesetzt, ausgerichtete Werte brauchten eine zweispaltige Tabellenressource, und Füllpunkte gab es nur im Inhaltsverzeichnis.",
       "it": "Risolto in postext 1.23: le tabulazioni allineano il testo dentro un paragrafo. Scrivi :tab dove il testo salta a un arresto (Soup :tab 8.50) e imposta tabStops su uno stile di paragrafo, su bodyText o sul corpo di un riquadro. Un arresto sta a una lunghezza, a 'end' (la fine della riga) o a una percentuale, e allinea il testo che lo segue per l’inizio, la fine, il centro o il separatore decimale. Il suo riempitivo occupa lo spazio prima di esso con puntini ('.', '. ', '·') o con una linea ('rule') per lo spazio da compilare di un modulo, e i riempitivi di più righe si allineano. :tab{at=120mm align=end leader=\".\"} imposta un arresto solo per quella tabulazione senza alcuno stile, e un carattere di tabulazione è una tabulazione in qualsiasi paragrafo il cui stile abbia arresti. Menu, listini prezzi, elenchi di personaggi, punteggi d’esame e indici con i numeri di pagina al margine si compongono come testo. Un paragrafo che contiene una tabulazione si divide riga per riga, e il testo verticale non ha tabulazioni. Fino alla 1.22 i caratteri di tabulazione si componevano come spazi tra parole, i valori allineati richiedevano una risorsa tabella a due colonne e i puntini di guida esistevano solo nell’indice.",
-      "el": "Διορθώθηκε στο postext 1.23: οι στάσεις στηλοθέτη στοιχίζουν κείμενο μέσα σε μια παράγραφο. Γράψτε :tab εκεί όπου το κείμενο πηδά σε μια στάση (Σούπα :tab 8,50) και ορίστε tabStops σε ένα στιλ παραγράφου, στο bodyText ή στο σώμα ενός πλαισίου. Μια στάση βρίσκεται σε ένα μήκος, στο 'end' (το τέλος της γραμμής) ή σε ένα ποσοστό, και στοιχίζει το κείμενο που ακολουθεί με βάση την αρχή, το τέλος, το κέντρο ή το δεκαδικό του διαχωριστικό. Η γραμμή οδηγός της γεμίζει τον χώρο πριν από αυτήν με στιγμές ('.', '. ', '·') ή με γραμμή ('rule') για το κενό ενός εντύπου, και οι γραμμές οδηγοί πολλών γραμμών ευθυγραμμίζονται. Το :tab{at=120mm align=end leader=\".\"} ορίζει στάση μόνο για αυτόν τον στηλοθέτη χωρίς στιλ, και ένας χαρακτήρας στηλοθέτη λειτουργεί ως στηλοθέτης σε κάθε παράγραφο της οποίας το στιλ έχει στάσεις. Μενού, τιμοκατάλογοι, διανομές ρόλων, βαθμολογίες διαγωνισμάτων και ευρετήρια με αριθμούς σελίδας στο περιθώριο στοιχειοθετούνται ως κείμενο. Μια παράγραφος με στηλοθέτη σπάει γραμμή προς γραμμή, και το κατακόρυφο κείμενο δεν έχει στάσεις στηλοθέτη. Ως την έκδοση 1.22 οι χαρακτήρες στηλοθέτη στοιχειοθετούνταν ως διαστήματα λέξεων, οι στοιχισμένες τιμές χρειάζονταν έναν πόρο πίνακα δύο στηλών και οι στιγμές οδηγοί υπήρχαν μόνο στον πίνακα περιεχομένων."
+      "el": "Διορθώθηκε στο postext 1.23: οι στάσεις στηλοθέτη στοιχίζουν κείμενο μέσα σε μια παράγραφο. Γράψτε :tab εκεί όπου το κείμενο πηδά σε μια στάση (Σούπα :tab 8,50) και ορίστε tabStops σε ένα στιλ παραγράφου, στο bodyText ή στο σώμα ενός πλαισίου. Μια στάση βρίσκεται σε ένα μήκος, στο 'end' (το τέλος της γραμμής) ή σε ένα ποσοστό, και στοιχίζει το κείμενο που ακολουθεί με βάση την αρχή, το τέλος, το κέντρο ή το δεκαδικό του διαχωριστικό. Η γραμμή οδηγός της γεμίζει τον χώρο πριν από αυτήν με στιγμές ('.', '. ', '·') ή με γραμμή ('rule') για το κενό ενός εντύπου, και οι γραμμές οδηγοί πολλών γραμμών ευθυγραμμίζονται. Το :tab{at=120mm align=end leader=\".\"} ορίζει στάση μόνο για αυτόν τον στηλοθέτη χωρίς στιλ, και ένας χαρακτήρας στηλοθέτη λειτουργεί ως στηλοθέτης σε κάθε παράγραφο της οποίας το στιλ έχει στάσεις. Μενού, τιμοκατάλογοι, διανομές ρόλων, βαθμολογίες διαγωνισμάτων και ευρετήρια με αριθμούς σελίδας στο περιθώριο στοιχειοθετούνται ως κείμενο. Μια παράγραφος με στηλοθέτη σπάει γραμμή προς γραμμή, και το κατακόρυφο κείμενο δεν έχει στάσεις στηλοθέτη. Ως την έκδοση 1.22 οι χαρακτήρες στηλοθέτη στοιχειοθετούνταν ως διαστήματα λέξεων, οι στοιχισμένες τιμές χρειάζονταν έναν πόρο πίνακα δύο στηλών και οι στιγμές οδηγοί υπήρχαν μόνο στον πίνακα περιεχομένων.",
+      "ru": "Исправлено в postext 1.23: позиции табуляции выравнивают текст внутри абзаца. Поставьте :tab там, где текст переходит к позиции (Суп :tab 8,50), и задайте tabStops в стиле абзаца, в bodyText или в тексте врезки. Позиция задаётся расстоянием, значением 'end' (конец строки) или процентом и выравнивает следующий текст по началу, концу, середине или десятичному разделителю. Отточие заполняет место перед ней точками ('.', '. ', '·') или линией ('rule') для бланка, и точки соседних строк стоят друг под другом. :tab{at=120mm align=end leader=\".\"} задаёт позицию для одной табуляции без стиля, а символ табуляции работает как табуляция в любом абзаце, у стиля которого есть позиции. Меню, прейскуранты, списки действующих лиц, баллы в экзаменационных листах и указатели с номерами страниц у поля набираются текстом. Абзац с табуляцией разбивается построчно; в вертикальном тексте позиций табуляции нет. До 1.22 включительно символы табуляции набирались межсловными пробелами, выровненным значениям нужна была таблица-ресурс из двух колонок, а отточие было только в содержании."
     },
     "docs": {
       "slug": "configuration-text",
@@ -920,7 +951,8 @@
         "fr": "Taquets de tabulation",
         "de": "Tabulatoren",
         "it": "Tabulatori",
-        "el": "Στάσεις στηλοθέτη"
+        "el": "Στάσεις στηλοθέτη",
+        "ru": "Позиции табуляции"
       }
     },
     "fixedIn": "1.23.0"
@@ -937,7 +969,8 @@
       "fr": "Plus de six niveaux de titre",
       "de": "Mehr als sechs Überschriftenebenen",
       "it": "Più di sei livelli di titolo",
-      "el": "Περισσότερα από έξι επίπεδα επικεφαλίδων"
+      "el": "Περισσότερα από έξι επίπεδα επικεφαλίδων",
+      "ru": "Больше шести уровней заголовков"
     },
     "aliases": {
       "en": [
@@ -994,7 +1027,8 @@
         "settimo livello di titolo",
         "struttura profonda"
       ],
-      "el": ["έβδομο επίπεδο επικεφαλίδας", "βαθιά διάρθρωση", "H7", "seventh heading level", "deep outline"]
+      "el": ["έβδομο επίπεδο επικεφαλίδας", "βαθιά διάρθρωση", "H7", "seventh heading level", "deep outline"],
+      "ru": ["H7", "седьмой уровень заголовка", "глубокая структура", "уровни заголовков"]
     },
     "explanation": {
       "en": "Headings stop at H6. A seventh level can be an H6 whose text is wrapped in bold or italic, styled apart through the level-6 typography.",
@@ -1007,7 +1041,8 @@
       "fr": "Les titres s’arrêtent à H6. Un septième niveau peut être un H6 dont le texte est en gras ou en italique, mis en forme à part grâce à la typographie du niveau 6.",
       "de": "Überschriften enden bei H6. Eine siebte Ebene kann eine H6 sein, deren Text fett oder kursiv ausgezeichnet ist und über die Typografie der Ebene 6 eigens gestaltet wird.",
       "it": "I titoli si fermano a H6. Un settimo livello può essere un H6 il cui testo è racchiuso in grassetto o corsivo, distinto tramite la tipografia del livello 6.",
-      "el": "Οι επικεφαλίδες σταματούν στο H6. Ένα έβδομο επίπεδο μπορεί να είναι ένα H6 με το κείμενό του σε έντονα ή πλάγια, με ξεχωριστό στιλ μέσω της τυπογραφίας του επιπέδου 6."
+      "el": "Οι επικεφαλίδες σταματούν στο H6. Ένα έβδομο επίπεδο μπορεί να είναι ένα H6 με το κείμενό του σε έντονα ή πλάγια, με ξεχωριστό στιλ μέσω της τυπογραφίας του επιπέδου 6.",
+      "ru": "Заголовки заканчиваются на H6. Седьмым уровнем может служить H6, текст которого выделен полужирным или курсивом и отличается типографикой шестого уровня."
     },
     "docs": {
       "slug": "document-format",
@@ -1022,7 +1057,8 @@
         "fr": "Ce qui n’est PAS pris en charge",
         "de": "Was NICHT unterstützt wird",
         "it": "Che cosa NON è supportato",
-        "el": "Τι ΔΕΝ υποστηρίζεται"
+        "el": "Τι ΔΕΝ υποστηρίζεται",
+        "ru": "Что НЕ поддерживается"
       }
     }
   },
@@ -1038,7 +1074,8 @@
       "fr": "Mise en page côté serveur ou dans Node",
       "de": "Layout auf dem Server oder in Node",
       "it": "Impaginazione lato server o in Node",
-      "el": "Σελιδοποίηση σε διακομιστή ή Node"
+      "el": "Σελιδοποίηση σε διακομιστή ή Node",
+      "ru": "Вёрстка на сервере или в Node"
     },
     "aliases": {
       "en": [
@@ -1120,7 +1157,8 @@
         "headless",
         "SSR"
       ],
-      "el": ["απόδοση σε διακομιστή", "γραμμή εντολών", "χωρίς γραφικό περιβάλλον", "Node", "server rendering", "CLI", "headless", "SSR"]
+      "el": ["απόδοση σε διακομιστή", "γραμμή εντολών", "χωρίς γραφικό περιβάλλον", "Node", "server rendering", "CLI", "headless", "SSR"],
+      "ru": ["Node", "рендеринг на сервере", "командная строка", "CLI", "headless", "SSR"]
     },
     "explanation": {
       "en": "Layout measures text with a canvas, so the postext package runs in a browser or a Web Worker, and importing it in Node needs a canvas of your own. For batch jobs use the postext command line (postext-cli, since postext 1.22): one executable that lays a book out and writes the PDF, HTML, EPUB, page images or Word file with no browser. A headless browser remains the other way; postext-pdf can read fonts from disk once the layout exists.",
@@ -1133,7 +1171,8 @@
       "fr": "La mise en page mesure le texte avec un canvas : le paquet postext s’exécute donc dans un navigateur ou un Web Worker, et l’importer dans Node demande votre propre canvas. Pour les traitements par lots, utilisez la ligne de commande postext (postext-cli, depuis postext 1.22) : un exécutable unique qui met un livre en page et écrit le PDF, le HTML, l’EPUB, les images des pages ou le fichier Word sans navigateur. Un navigateur headless reste l’autre solution ; postext-pdf peut lire les polices sur le disque une fois la mise en page faite.",
       "de": "Das Layout misst Text mit einem Canvas, deshalb läuft das Paket postext in einem Browser oder einem Web Worker, und um es in Node zu importieren, brauchen Sie ein eigenes Canvas. Für Stapelverarbeitung verwenden Sie die Postext-Kommandozeile (postext-cli, seit postext 1.22): ein einziges Programm, das ein Buch setzt und PDF, HTML, EPUB, Seitenbilder oder eine Word-Datei ohne Browser schreibt. Ein Headless-Browser bleibt der andere Weg; postext-pdf kann Schriften von der Festplatte lesen, sobald das Layout vorliegt.",
       "it": "L’impaginazione misura il testo con un canvas, quindi il pacchetto postext gira in un browser o in un Web Worker, e importarlo in Node richiede un canvas tuo. Per i lavori in batch usa la riga di comando di postext (postext-cli, da postext 1.22): un solo eseguibile che impagina un libro e scrive PDF, HTML, EPUB, immagini delle pagine o file Word senza browser. Un browser headless resta l’altra strada; postext-pdf può leggere i font dal disco una volta che l’impaginazione esiste.",
-      "el": "Η σελιδοποίηση μετρά το κείμενο με έναν καμβά, γι' αυτό το πακέτο postext εκτελείται σε πρόγραμμα περιήγησης ή σε Web Worker, και η εισαγωγή του σε Node χρειάζεται δικό σας καμβά. Για μαζικές εργασίες χρησιμοποιήστε τη γραμμή εντολών του postext (postext-cli, από το postext 1.22): ένα εκτελέσιμο που σελιδοποιεί ένα βιβλίο και γράφει το PDF, την HTML, το EPUB, εικόνες σελίδων ή αρχείο Word χωρίς πρόγραμμα περιήγησης. Ο άλλος τρόπος παραμένει ένα πρόγραμμα περιήγησης χωρίς γραφικό περιβάλλον· το postext-pdf μπορεί να διαβάσει γραμματοσειρές από τον δίσκο μόλις υπάρξει η σελιδοποίηση."
+      "el": "Η σελιδοποίηση μετρά το κείμενο με έναν καμβά, γι' αυτό το πακέτο postext εκτελείται σε πρόγραμμα περιήγησης ή σε Web Worker, και η εισαγωγή του σε Node χρειάζεται δικό σας καμβά. Για μαζικές εργασίες χρησιμοποιήστε τη γραμμή εντολών του postext (postext-cli, από το postext 1.22): ένα εκτελέσιμο που σελιδοποιεί ένα βιβλίο και γράφει το PDF, την HTML, το EPUB, εικόνες σελίδων ή αρχείο Word χωρίς πρόγραμμα περιήγησης. Ο άλλος τρόπος παραμένει ένα πρόγραμμα περιήγησης χωρίς γραφικό περιβάλλον· το postext-pdf μπορεί να διαβάσει γραμματοσειρές από τον δίσκο μόλις υπάρξει η σελιδοποίηση.",
+      "ru": "Вёрстка измеряет текст через canvas, поэтому пакет postext работает в браузере или в Web Worker, а при импорте в Node ему нужен ваш собственный canvas. Для пакетных задач берите командную строку postext (postext-cli, начиная с postext 1.22): один исполняемый файл верстает книгу и записывает PDF, HTML, EPUB, изображения страниц или файл Word без браузера. Остаётся и путь через headless-браузер; когда вёрстка готова, postext-pdf может читать шрифты с диска."
     },
     "docs": {
       "slug": "architecture",
@@ -1148,7 +1187,8 @@
         "fr": "Hors du périmètre",
         "de": "Nicht-Ziele",
         "it": "Fuori dagli obiettivi",
-        "el": "Τι δεν επιδιώκει"
+        "el": "Τι δεν επιδιώκει",
+        "ru": "Чего мы не делаем"
       }
     }
   },
@@ -1164,7 +1204,8 @@
       "fr": "Réduire les flottants trop hauts",
       "de": "Zu hohe Gleitobjekte verkleinern",
       "it": "Ridurre gli elementi flottanti troppo alti",
-      "el": "Σμίκρυνση πολύ ψηλών κινητών στοιχείων"
+      "el": "Σμίκρυνση πολύ ψηλών κινητών στοιχείων",
+      "ru": "Уменьшение слишком высоких плавающих объектов"
     },
     "aliases": {
       "en": [
@@ -1222,7 +1263,8 @@
         "scalare la figura per farla entrare",
         "ridurre la tavola"
       ],
-      "el": ["πολύ ψηλή εικόνα", "κλιμάκωση εικόνας για να χωρέσει", "σμίκρυνση ολοσέλιδης εικόνας", "figure too tall", "scale figure to fit", "shrink plate"]
+      "el": ["πολύ ψηλή εικόνα", "κλιμάκωση εικόνας για να χωρέσει", "σμίκρυνση ολοσέλιδης εικόνας", "figure too tall", "scale figure to fit", "shrink plate"],
+      "ru": ["рисунок слишком высокий", "уменьшить рисунок", "вписать рисунок в страницу", "масштаб иллюстрации"]
     },
     "explanation": {
       "en": "Fixed in postext 1.24: placement.shrink scales a floated picture, proportions kept, to the room of its slot instead of moving it on. 'page' shrinks a float too tall for the band of a fresh page (the content area less an opener, other floats and footnotes) to that band; 'slot' also shrinks it to stay on the page that cites it when it fits there at minScale (default 0.7) or more. A safe area is cropped first, captionMeasure: 'body' sets the caption at the picture's width, and layout.floatShrink gives the document default. Up to 1.23 a float either fitted at its size or moved on (fitFiguresToPage acts only on figures taller than the page), so plates were narrowed with a width computed from their aspect ratio.",
@@ -1235,7 +1277,8 @@
       "fr": "Corrigé dans postext 1.24 : placement.shrink met à l’échelle une image flottante, proportions conservées, à la place disponible dans son emplacement au lieu de la repousser plus loin. 'page' réduit un flottant trop haut pour la bande d’une page vierge (la zone de contenu moins une ouverture, les autres flottants et les notes de bas de page) à cette bande ; 'slot' le réduit aussi pour qu’il reste sur la page qui le cite quand il y tient à minScale (0.7 par défaut) ou plus. Une zone sûre est rognée d’abord, captionMeasure: 'body' compose la légende à la largeur de l’image, et layout.floatShrink donne la valeur par défaut du document. Jusqu’à la 1.23, un flottant soit tenait à sa taille, soit était repoussé (fitFiguresToPage n’agit que sur les figures plus hautes que la page), si bien que les planches étaient rétrécies avec une largeur calculée à partir de leurs proportions.",
       "de": "Behoben in postext 1.24: placement.shrink skaliert ein gleitendes Bild unter Beibehaltung der Proportionen auf den Raum seines Platzes, statt es weiterzuschieben. 'page' verkleinert ein Gleitobjekt, das für den Bereich einer frischen Seite zu hoch ist (die Inhaltsfläche abzüglich eines Auftakts, anderer Gleitobjekte und Fußnoten), auf diesen Bereich; 'slot' verkleinert es außerdem, damit es auf der Seite bleibt, die darauf verweist, sofern es dort mit minScale (Standard 0.7) oder mehr passt. Ein sicherer Bereich wird zuerst beschnitten, captionMeasure: 'body' setzt die Bildunterschrift in der Breite des Bildes, und layout.floatShrink gibt den Standard des Dokuments vor. Bis 1.23 passte ein Gleitobjekt entweder in seiner Größe oder wurde weitergeschoben (fitFiguresToPage wirkt nur auf Abbildungen, die höher als die Seite sind), deshalb wurden Tafeln mit einer aus ihrem Seitenverhältnis berechneten Breite schmaler gemacht.",
       "it": "Risolto in postext 1.24: placement.shrink scala un’immagine flottante, mantenendo le proporzioni, allo spazio del suo posto invece di spostarla oltre. 'page' riduce un elemento flottante troppo alto per la fascia di una pagina nuova (l’area del contenuto meno un’apertura, altri elementi flottanti e note) a quella fascia; 'slot' lo riduce anche per farlo restare sulla pagina che lo cita quando ci sta a minScale (0.7 per impostazione predefinita) o più. Prima si ritaglia la zona sicura, captionMeasure: 'body' compone la didascalia alla larghezza dell’immagine e layout.floatShrink dà il valore predefinito del documento. Fino alla 1.23 un elemento flottante o entrava alla sua dimensione o veniva spostato oltre (fitFiguresToPage agisce solo sulle figure più alte della pagina), quindi le tavole si restringevano con una larghezza calcolata dal loro rapporto d’aspetto.",
-      "el": "Διορθώθηκε στο postext 1.24: το placement.shrink κλιμακώνει μια κινητή εικόνα, με τις αναλογίες της, στον χώρο της θέσης της αντί να τη μεταφέρει παρακάτω. Το 'page' σμικρύνει ένα κινητό στοιχείο πολύ ψηλό για τη ζώνη μιας καινούργιας σελίδας (η επιφάνεια στοιχειοθεσίας μείον την εναρκτήρια σελίδα, άλλα κινητά στοιχεία και υποσημειώσεις) σε αυτή τη ζώνη· το 'slot' το σμικρύνει επίσης για να μείνει στη σελίδα που παραπέμπει σε αυτό, όταν χωρά εκεί σε κλίμακα minScale (προεπιλογή 0,7) ή μεγαλύτερη. Η ασφαλής ζώνη περικόπτεται πρώτα, το captionMeasure: 'body' στοιχειοθετεί τη λεζάντα στο πλάτος της εικόνας, και το layout.floatShrink δίνει την προεπιλογή του εγγράφου. Ως την έκδοση 1.23 ένα κινητό στοιχείο είτε χωρούσε στο μέγεθός του είτε μετακινούνταν παρακάτω (το fitFiguresToPage ενεργεί μόνο σε εικόνες ψηλότερες από τη σελίδα), οπότε οι ολοσέλιδες εικόνες στένευαν με ένα πλάτος υπολογισμένο από την αναλογία διαστάσεών τους."
+      "el": "Διορθώθηκε στο postext 1.24: το placement.shrink κλιμακώνει μια κινητή εικόνα, με τις αναλογίες της, στον χώρο της θέσης της αντί να τη μεταφέρει παρακάτω. Το 'page' σμικρύνει ένα κινητό στοιχείο πολύ ψηλό για τη ζώνη μιας καινούργιας σελίδας (η επιφάνεια στοιχειοθεσίας μείον την εναρκτήρια σελίδα, άλλα κινητά στοιχεία και υποσημειώσεις) σε αυτή τη ζώνη· το 'slot' το σμικρύνει επίσης για να μείνει στη σελίδα που παραπέμπει σε αυτό, όταν χωρά εκεί σε κλίμακα minScale (προεπιλογή 0,7) ή μεγαλύτερη. Η ασφαλής ζώνη περικόπτεται πρώτα, το captionMeasure: 'body' στοιχειοθετεί τη λεζάντα στο πλάτος της εικόνας, και το layout.floatShrink δίνει την προεπιλογή του εγγράφου. Ως την έκδοση 1.23 ένα κινητό στοιχείο είτε χωρούσε στο μέγεθός του είτε μετακινούνταν παρακάτω (το fitFiguresToPage ενεργεί μόνο σε εικόνες ψηλότερες από τη σελίδα), οπότε οι ολοσέλιδες εικόνες στένευαν με ένα πλάτος υπολογισμένο από την αναλογία διαστάσεών τους.",
+      "ru": "Исправлено в postext 1.24: placement.shrink уменьшает плавающую иллюстрацию с сохранением пропорций под доступное место, вместо того чтобы переносить её дальше. 'page' уменьшает объект, слишком высокий для области новой страницы (область содержимого без начальной полосы, других объектов и сносок), до высоты этой области; 'slot' вдобавок уменьшает его, чтобы оставить на странице со ссылкой, если он помещается там при minScale (по умолчанию 0,7) или крупнее. Сначала обрезается всё вне безопасной зоны, captionMeasure: 'body' набирает подпись по ширине иллюстрации, а layout.floatShrink задаёт значение для документа. До 1.23 включительно объект либо помещался в своём размере, либо переходил дальше (fitFiguresToPage действует только на рисунки выше страницы), и иллюстрации сужали, вычисляя ширину по соотношению сторон."
     },
     "docs": {
       "slug": "document-format-resources",
@@ -1250,7 +1293,8 @@
         "fr": "Placement",
         "de": "Platzierung",
         "it": "Collocazione",
-        "el": "Τοποθέτηση"
+        "el": "Τοποθέτηση",
+        "ru": "Размещение"
       }
     },
     "fixedIn": "1.24.0"
@@ -1267,7 +1311,8 @@
       "fr": "Mathématiques dans les légendes, les cellules ou les attributs",
       "de": "Mathematik in Bildunterschriften, Zellen oder Attributen",
       "it": "Matematica in didascalie, celle o attributi",
-      "el": "Μαθηματικά σε λεζάντες, κελιά ή ιδιότητες"
+      "el": "Μαθηματικά σε λεζάντες, κελιά ή ιδιότητες",
+      "ru": "Формулы в подписях, ячейках и атрибутах"
     },
     "aliases": {
       "en": [
@@ -1325,7 +1370,8 @@
         "LaTeX in tabella",
         "matematica negli attributi del titolo"
       ],
-      "el": ["τύπος σε λεζάντα", "LaTeX σε πίνακα", "μαθηματικά σε ιδιότητα επικεφαλίδας", "formula in caption", "LaTeX in table", "math in heading attribute"]
+      "el": ["τύπος σε λεζάντα", "LaTeX σε πίνακα", "μαθηματικά σε ιδιότητα επικεφαλίδας", "formula in caption", "LaTeX in table", "math in heading attribute"],
+      "ru": ["формула в подписи", "LaTeX в таблице", "формула в ячейке", "формула в заголовке"]
     },
     "explanation": {
       "en": "Fixed in postext 1.19: inline maths $…$ is set in captions, notes and table cells, in the line with the text and with the cell's alignment; by Pandoc's rule, so the prices of \"$5 to $10\" stay text. Heading attributes still print a formula as written. Up to 1.18 formulas were set only in body text, and captions and cells used ^superscripts^, ~subscripts~ and Unicode symbols.",
@@ -1338,7 +1384,8 @@
       "fr": "Corrigé dans postext 1.19 : les maths en ligne $…$ sont composées dans les légendes, les notes et les cellules de tableau, dans la ligne avec le texte et avec l’alignement de la cellule ; selon la règle de Pandoc, si bien que les prix de « $5 to $10 » restent du texte. Les attributs de titre impriment toujours une formule telle qu’elle est écrite. Jusqu’à la 1.18, les formules n’étaient composées que dans le texte courant, et les légendes et les cellules utilisaient ^exposants^, ~indices~ et des symboles Unicode.",
       "de": "Behoben in postext 1.19: Mathematik im Text, $…$, wird in Bildunterschriften, Fußnoten und Tabellenzellen gesetzt, in der Zeile mit dem Text und mit der Ausrichtung der Zelle; nach der Regel von Pandoc, sodass die Preise in „$5 bis $10“ Text bleiben. Überschriftenattribute drucken eine Formel weiterhin wie geschrieben. Bis 1.18 wurden Formeln nur im Fließtext gesetzt, und Bildunterschriften und Zellen verwendeten ^Hochstellungen^, ~Tiefstellungen~ und Unicode-Symbole.",
       "it": "Risolto in postext 1.19: la matematica in linea $…$ si compone in didascalie, note e celle di tabella, nella riga con il testo e con l’allineamento della cella; secondo la regola di Pandoc, così i prezzi di «$5 to $10» restano testo. Gli attributi dei titoli stampano ancora una formula così come è scritta. Fino alla 1.18 le formule si componevano solo nel testo corrente, e didascalie e celle usavano ^apici^, ~pedici~ e simboli Unicode.",
-      "el": "Διορθώθηκε στο postext 1.19: τα μαθηματικά μέσα στη γραμμή $…$ στοιχειοθετούνται σε λεζάντες, σημειώσεις και κελιά πινάκων, στη γραμμή μαζί με το κείμενο και με τη στοίχιση του κελιού· κατά τον κανόνα του Pandoc, οπότε οι τιμές του «$5 to $10» μένουν κείμενο. Οι ιδιότητες επικεφαλίδων εξακολουθούν να τυπώνουν τον τύπο όπως είναι γραμμένος. Ως την έκδοση 1.18 οι τύποι στοιχειοθετούνταν μόνο στο κυρίως κείμενο, και οι λεζάντες και τα κελιά χρησιμοποιούσαν ^εκθέτες^, ~δείκτες~ και σύμβολα Unicode."
+      "el": "Διορθώθηκε στο postext 1.19: τα μαθηματικά μέσα στη γραμμή $…$ στοιχειοθετούνται σε λεζάντες, σημειώσεις και κελιά πινάκων, στη γραμμή μαζί με το κείμενο και με τη στοίχιση του κελιού· κατά τον κανόνα του Pandoc, οπότε οι τιμές του «$5 to $10» μένουν κείμενο. Οι ιδιότητες επικεφαλίδων εξακολουθούν να τυπώνουν τον τύπο όπως είναι γραμμένος. Ως την έκδοση 1.18 οι τύποι στοιχειοθετούνταν μόνο στο κυρίως κείμενο, και οι λεζάντες και τα κελιά χρησιμοποιούσαν ^εκθέτες^, ~δείκτες~ και σύμβολα Unicode.",
+      "ru": "Исправлено в postext 1.19: строчные формулы $…$ набираются в подписях, примечаниях и ячейках таблиц, в одной строке с текстом и с выравниванием ячейки; действует правило Pandoc, поэтому цены «от $5 до $10» остаются текстом. Атрибуты заголовков по-прежнему печатают формулу как записано. До 1.18 включительно формулы набирались только в основном тексте, а в подписях и ячейках брали ^верхние^ и ~нижние~ индексы и символы Unicode."
     },
     "docs": {
       "slug": "document-format-inline",
@@ -1353,7 +1400,8 @@
         "fr": "Formules mathématiques",
         "de": "Mathematische Formeln",
         "it": "Formule matematiche",
-        "el": "Μαθηματικοί τύποι"
+        "el": "Μαθηματικοί τύποι",
+        "ru": "Математические формулы"
       }
     },
     "fixedIn": "1.19.0"
@@ -1370,7 +1418,8 @@
       "fr": "Texte pivoté sur une page horizontale",
       "de": "Gedrehter Text auf einer waagerechten Seite",
       "it": "Testo ruotato su una pagina orizzontale",
-      "el": "Στραμμένο κείμενο σε οριζόντια σελίδα"
+      "el": "Στραμμένο κείμενο σε οριζόντια σελίδα",
+      "ru": "Повёрнутый текст на горизонтальной странице"
     },
     "aliases": {
       "en": [
@@ -1446,7 +1495,8 @@
         "didascalia ruotata",
         "testo a 90 gradi"
       ],
-      "el": ["στραμμένη ετικέτα", "κείμενο ράχης", "πλαγιαστή επικεφαλίδα", "στραμμένη λεζάντα", "κείμενο στις 90 μοίρες", "rotated label", "spine text", "sideways heading", "turned caption", "text at 90 degrees"]
+      "el": ["στραμμένη ετικέτα", "κείμενο ράχης", "πλαγιαστή επικεφαλίδα", "στραμμένη λεζάντα", "κείμενο στις 90 μοίρες", "rotated label", "spine text", "sideways heading", "turned caption", "text at 90 degrees"],
+      "ru": ["повёрнутая надпись", "текст на корешке", "заголовок сбоку", "повёрнутая подпись", "текст под углом 90 градусов"]
     },
     "explanation": {
       "en": "On a horizontal page, text elements and paragraphs stay horizontal; only whole floats rotate. A whole book or a section can be set vertically (layout.writingMode 'vertical-rl'), but that is Chinese or Japanese vertical writing, not a turned line. Draw a turned label inside an SVG resource, or rotate the whole table or figure onto its own page.",
@@ -1459,7 +1509,8 @@
       "fr": "Sur une page horizontale, les éléments de texte et les paragraphes restent horizontaux ; seuls des flottants entiers pivotent. Un livre entier ou une section peut être composé verticalement (layout.writingMode 'vertical-rl'), mais il s’agit de l’écriture verticale chinoise ou japonaise, pas d’une ligne tournée. Dessinez une étiquette tournée à l’intérieur d’une ressource SVG, ou faites pivoter le tableau ou la figure entière sur une page à part.",
       "de": "Auf einer waagerechten Seite bleiben Textelemente und Absätze waagerecht; nur ganze Gleitobjekte werden gedreht. Ein ganzes Buch oder ein Abschnitt lässt sich senkrecht setzen (layout.writingMode 'vertical-rl'), aber das ist chinesische oder japanische senkrechte Schrift, keine gedrehte Zeile. Zeichnen Sie eine gedrehte Beschriftung in einer SVG-Ressource, oder drehen Sie die ganze Tabelle oder Abbildung auf eine eigene Seite.",
       "it": "Su una pagina orizzontale gli elementi di testo e i paragrafi restano orizzontali; ruotano solo gli elementi flottanti interi. Un libro intero o una sezione si possono comporre in verticale (layout.writingMode 'vertical-rl'), ma quella è la scrittura verticale cinese o giapponese, non una riga ruotata. Disegna un’etichetta ruotata dentro una risorsa SVG, o ruota l’intera tabella o figura su una pagina tutta sua.",
-      "el": "Σε οριζόντια σελίδα, τα στοιχεία κειμένου και οι παράγραφοι μένουν οριζόντια· περιστρέφονται μόνο ολόκληρα κινητά στοιχεία. Ένα ολόκληρο βιβλίο ή μια ενότητα μπορεί να στοιχειοθετηθεί κατακόρυφα (layout.writingMode 'vertical-rl'), αλλά αυτό είναι η κατακόρυφη γραφή των κινεζικών ή των ιαπωνικών, όχι μια στραμμένη γραμμή. Σχεδιάστε μια στραμμένη ετικέτα μέσα σε έναν πόρο SVG ή περιστρέψτε ολόκληρο τον πίνακα ή την εικόνα σε δική του σελίδα."
+      "el": "Σε οριζόντια σελίδα, τα στοιχεία κειμένου και οι παράγραφοι μένουν οριζόντια· περιστρέφονται μόνο ολόκληρα κινητά στοιχεία. Ένα ολόκληρο βιβλίο ή μια ενότητα μπορεί να στοιχειοθετηθεί κατακόρυφα (layout.writingMode 'vertical-rl'), αλλά αυτό είναι η κατακόρυφη γραφή των κινεζικών ή των ιαπωνικών, όχι μια στραμμένη γραμμή. Σχεδιάστε μια στραμμένη ετικέτα μέσα σε έναν πόρο SVG ή περιστρέψτε ολόκληρο τον πίνακα ή την εικόνα σε δική του σελίδα.",
+      "ru": "На горизонтальной странице текстовые элементы и абзацы остаются горизонтальными; поворачиваются только плавающие объекты целиком. Книгу или раздел можно набрать вертикально (layout.writingMode 'vertical-rl'), но это китайское или японское вертикальное письмо, а не повёрнутая строка. Нарисуйте повёрнутую надпись внутри SVG-ресурса или поверните таблицу или рисунок целиком на отдельной странице."
     },
     "docs": {
       "slug": "document-format",
@@ -1474,7 +1525,8 @@
         "fr": "Ce qui n’est PAS pris en charge",
         "de": "Was NICHT unterstützt wird",
         "it": "Che cosa NON è supportato",
-        "el": "Τι ΔΕΝ υποστηρίζεται"
+        "el": "Τι ΔΕΝ υποστηρίζεται",
+        "ru": "Что НЕ поддерживается"
       }
     }
   },
@@ -1490,7 +1542,8 @@
       "fr": "Mise à l’échelle horizontale des caractères",
       "de": "Horizontale Schriftskalierung",
       "it": "Scalatura orizzontale dei caratteri",
-      "el": "Οριζόντια κλιμάκωση γραμματοσειράς"
+      "el": "Οριζόντια κλιμάκωση γραμματοσειράς",
+      "ru": "Горизонтальное масштабирование шрифта"
     },
     "aliases": {
       "en": [
@@ -1551,7 +1604,8 @@
         "scala orizzontale",
         "stringere il testo"
       ],
-      "el": ["στενά γράμματα", "οριζόντια κλίμακα", "συμπίεση κειμένου", "condensed type", "horizontal scale", "squeeze text"]
+      "el": ["στενά γράμματα", "οριζόντια κλίμακα", "συμπίεση κειμένου", "condensed type", "horizontal scale", "squeeze text"],
+      "ru": ["узкий шрифт", "горизонтальный масштаб", "сжать текст", "сузить шрифт"]
     },
     "explanation": {
       "en": "Glyphs cannot be stretched or squeezed. Choose a condensed family, or build a scaled copy of the font.",
@@ -1564,7 +1618,8 @@
       "fr": "Les glyphes ne peuvent être ni étirés ni resserrés. Choisissez une famille étroite, ou construisez une copie mise à l’échelle de la police.",
       "de": "Glyphen lassen sich weder dehnen noch stauchen. Wählen Sie eine schmal laufende Schriftfamilie oder erstellen Sie eine skalierte Kopie der Schrift.",
       "it": "I glifi non si possono allargare né stringere. Scegli una famiglia condensata, o costruisci una copia scalata del font.",
-      "el": "Οι γλύφοι δεν μπορούν να τεντωθούν ή να συμπιεστούν. Επιλέξτε μια στενή οικογένεια γραμματοσειράς ή φτιάξτε ένα κλιμακωμένο αντίγραφο της γραμματοσειράς."
+      "el": "Οι γλύφοι δεν μπορούν να τεντωθούν ή να συμπιεστούν. Επιλέξτε μια στενή οικογένεια γραμματοσειράς ή φτιάξτε ένα κλιμακωμένο αντίγραφο της γραμματοσειράς.",
+      "ru": "Глифы нельзя растянуть или сжать. Возьмите узкую гарнитуру или подготовьте масштабированную копию шрифта."
     },
     "docs": {
       "slug": "document-format",
@@ -1579,7 +1634,8 @@
         "fr": "Ce qui n’est PAS pris en charge",
         "de": "Was NICHT unterstützt wird",
         "it": "Che cosa NON è supportato",
-        "el": "Τι ΔΕΝ υποστηρίζεται"
+        "el": "Τι ΔΕΝ υποστηρίζεται",
+        "ru": "Что НЕ поддерживается"
       }
     }
   },
@@ -1595,7 +1651,8 @@
       "fr": "Titres Setext, filets, liens automatiques",
       "de": "Setext-Überschriften, Linien, Autolinks",
       "it": "Titoli setext, filetti, link automatici",
-      "el": "Επικεφαλίδες Setext, γραμμές, αυτόματοι σύνδεσμοι"
+      "el": "Επικεφαλίδες Setext, γραμμές, αυτόματοι σύνδεσμοι",
+      "ru": "Заголовки Setext, линейки, автоссылки"
     },
     "aliases": {
       "en": [
@@ -1670,7 +1727,8 @@
         "link automatico",
         "link per riferimento"
       ],
-      "el": ["οριζόντια γραμμή", "αυτόματος σύνδεσμος", "σύνδεσμοι αναφοράς", "horizontal rule", "---", "setext", "autolink", "reference links"]
+      "el": ["οριζόντια γραμμή", "αυτόματος σύνδεσμος", "σύνδεσμοι αναφοράς", "horizontal rule", "---", "setext", "autolink", "reference links"],
+      "ru": ["горизонтальная линия", "---", "setext", "автоссылка", "autolink", "ссылки-сноски Markdown"]
     },
     "explanation": {
       "en": "These Markdown forms print as text. Write ATX headings (#), mark a section break with :::space or a design rule, and write URLs as plain text.",
@@ -1683,7 +1741,8 @@
       "fr": "Ces formes de Markdown s’impriment comme du texte. Écrivez des titres ATX (#), marquez un changement de section avec :::space ou un filet de maquette, et écrivez les URL en texte simple.",
       "de": "Diese Markdown-Formen werden als Text gedruckt. Schreiben Sie ATX-Überschriften (#), markieren Sie einen Abschnittswechsel mit :::space oder einer gestalteten Linie, und schreiben Sie URLs als einfachen Text.",
       "it": "Queste forme di Markdown si stampano come testo. Scrivi titoli ATX (#), segna una cesura di sezione con :::space o con un filetto del progetto, e scrivi gli URL come testo semplice.",
-      "el": "Αυτές οι μορφές του Markdown τυπώνονται ως κείμενο. Γράψτε επικεφαλίδες ATX (#), σημειώστε μια αλλαγή ενότητας με :::space ή με μια γραμμή σχεδίασης, και γράψτε τις διευθύνσεις URL ως απλό κείμενο."
+      "el": "Αυτές οι μορφές του Markdown τυπώνονται ως κείμενο. Γράψτε επικεφαλίδες ATX (#), σημειώστε μια αλλαγή ενότητας με :::space ή με μια γραμμή σχεδίασης, και γράψτε τις διευθύνσεις URL ως απλό κείμενο.",
+      "ru": "Эти формы Markdown печатаются как текст. Пишите заголовки ATX (#), разделяйте фрагменты через :::space или линейку оформления, а адреса вводите обычным текстом."
     },
     "docs": {
       "slug": "document-format",
@@ -1698,7 +1757,8 @@
         "fr": "Ce qui n’est PAS pris en charge",
         "de": "Was NICHT unterstützt wird",
         "it": "Che cosa NON è supportato",
-        "el": "Τι ΔΕΝ υποστηρίζεται"
+        "el": "Τι ΔΕΝ υποστηρίζεται",
+        "ru": "Что НЕ поддерживается"
       }
     }
   },
@@ -1714,7 +1774,8 @@
       "fr": "HTML brut et MDX",
       "de": "Rohes HTML und MDX",
       "it": "HTML grezzo e MDX",
-      "el": "Ακατέργαστη HTML και MDX"
+      "el": "Ακατέργαστη HTML και MDX",
+      "ru": "HTML и MDX в тексте"
     },
     "aliases": {
       "en": [
@@ -1781,7 +1842,8 @@
         "<span>",
         "componenti MDX"
       ],
-      "el": ["ετικέτες HTML", "στοιχεία MDX", "HTML tags", "<br>", "<span>", "MDX components"]
+      "el": ["ετικέτες HTML", "στοιχεία MDX", "HTML tags", "<br>", "<span>", "MDX components"],
+      "ru": ["теги HTML", "<br>", "<span>", "компоненты MDX", "HTML в Markdown"]
     },
     "explanation": {
       "en": "Tags are not interpreted, since Postext reads only Markdown and its own directives. Use heading attributes, chips, paragraph styles and callouts for what HTML would do.",
@@ -1794,7 +1856,8 @@
       "fr": "Les balises ne sont pas interprétées, puisque Postext ne lit que le Markdown et ses propres directives. Utilisez les attributs de titre, les pastilles, les styles de paragraphe et les encadrés pour ce que ferait le HTML.",
       "de": "Tags werden nicht interpretiert, da Postext nur Markdown und seine eigenen Direktiven liest. Verwenden Sie Überschriftenattribute, Chips, Absatzformate und Kästen für das, was HTML leisten würde.",
       "it": "I tag non vengono interpretati, perché Postext legge solo Markdown e le sue direttive. Usa attributi dei titoli, chip, stili di paragrafo e riquadri per ciò che farebbe l’HTML.",
-      "el": "Οι ετικέτες δεν ερμηνεύονται, αφού το Postext διαβάζει μόνο Markdown και τις δικές του οδηγίες. Για ό,τι θα έκανε η HTML, χρησιμοποιήστε ιδιότητες επικεφαλίδων, ετικέτες, στιλ παραγράφων και πλαίσια."
+      "el": "Οι ετικέτες δεν ερμηνεύονται, αφού το Postext διαβάζει μόνο Markdown και τις δικές του οδηγίες. Για ό,τι θα έκανε η HTML, χρησιμοποιήστε ιδιότητες επικεφαλίδων, ετικέτες, στιλ παραγράφων και πλαίσια.",
+      "ru": "Теги не обрабатываются: Postext читает только Markdown и собственные директивы. Для того, что делает HTML, берите атрибуты заголовков, плашки, стили абзаца и врезки."
     },
     "docs": {
       "slug": "document-format",
@@ -1809,7 +1872,8 @@
         "fr": "Ce qui n’est PAS pris en charge",
         "de": "Was NICHT unterstützt wird",
         "it": "Che cosa NON è supportato",
-        "el": "Τι ΔΕΝ υποστηρίζεται"
+        "el": "Τι ΔΕΝ υποστηρίζεται",
+        "ru": "Что НЕ поддерживается"
       }
     }
   },
@@ -1825,7 +1889,8 @@
       "fr": "Césure dans le texte en drapeau",
       "de": "Silbentrennung im Flattersatz",
       "it": "Sillabazione nel testo in bandiera",
-      "el": "Συλλαβισμός σε κείμενο με στοίχιση αριστερά"
+      "el": "Συλλαβισμός σε κείμενο με στοίχιση αριστερά",
+      "ru": "Переносы во флаговом наборе"
     },
     "aliases": {
       "en": [
@@ -1885,7 +1950,8 @@
         "sillabazione con allineamento a sinistra",
         "in bandiera"
       ],
-      "el": ["συλλαβισμός με στοίχιση αριστερά", "ζώνη συλλαβισμού", "συλλαβισμός σε αριστερή στοίχιση", "hyphenate ragged right", "hyphenation zone", "left-aligned hyphenation"]
+      "el": ["συλλαβισμός με στοίχιση αριστερά", "ζώνη συλλαβισμού", "συλλαβισμός σε αριστερή στοίχιση", "hyphenate ragged right", "hyphenation zone", "left-aligned hyphenation"],
+      "ru": ["переносы во флаговом наборе", "зона переноса", "переносы при выключке влево", "рваный край"]
     },
     "explanation": {
       "en": "Fixed in postext 1.5: bodyText.hyphenation.ragged: true hyphenates ragged text too, within a hyphenation zone (3 em by default), so a word is divided only when sending it down whole would leave more than the zone empty. It is off by default: ragged text keeps its words whole until you ask. Up to 1.4 only justified text was hyphenated, and the lines that ended far short were justified or reworded by hand.",
@@ -1898,7 +1964,8 @@
       "fr": "Corrigé dans postext 1.5 : bodyText.hyphenation.ragged: true applique aussi la césure au texte en drapeau, dans une zone de césure (3 em par défaut), si bien qu’un mot n’est coupé que lorsque le renvoyer entier à la ligne laisserait vide plus que la zone. C’est désactivé par défaut : le texte en drapeau garde ses mots entiers tant que vous ne le demandez pas. Jusqu’à la 1.4, seul le texte justifié recevait la césure, et les lignes qui finissaient très court étaient justifiées ou reformulées à la main.",
       "de": "Behoben in postext 1.5: bodyText.hyphenation.ragged: true trennt auch Flattersatz, innerhalb einer Trennzone (standardmäßig 3 em), sodass ein Wort nur dann getrennt wird, wenn es ganz in die nächste Zeile zu schicken mehr als die Zone leer ließe. Standardmäßig ist es aus: Flattersatz lässt seine Wörter ganz, bis Sie es anders verlangen. Bis 1.4 wurde nur Blocksatz getrennt, und Zeilen, die weit zu kurz endeten, wurden von Hand in Blocksatz gesetzt oder umformuliert.",
       "it": "Risolto in postext 1.5: bodyText.hyphenation.ragged: true sillaba anche il testo in bandiera, entro una zona di sillabazione (3 em per impostazione predefinita), così una parola si divide solo quando mandarla intera alla riga successiva lascerebbe vuoto più della zona. È disattivata per impostazione predefinita: il testo in bandiera tiene intere le parole finché non lo chiedi. Fino alla 1.4 si sillabava solo il testo giustificato, e le righe che finivano molto corte si giustificavano o si riformulavano a mano.",
-      "el": "Διορθώθηκε στο postext 1.5: το bodyText.hyphenation.ragged: true συλλαβίζει και το κείμενο με στοίχιση αριστερά, μέσα σε μια ζώνη συλλαβισμού (3 em από προεπιλογή), ώστε μια λέξη να χωρίζεται μόνο όταν, αν κατέβαινε ολόκληρη στην επόμενη γραμμή, θα άφηνε κενό μεγαλύτερο από τη ζώνη. Είναι ανενεργό από προεπιλογή: το κείμενο με στοίχιση αριστερά κρατά τις λέξεις του ακέραιες ώσπου να το ζητήσετε. Ως την έκδοση 1.4 συλλαβιζόταν μόνο το κείμενο σε πλήρη στοίχιση, και οι γραμμές που τελείωναν πολύ κοντές στοιχίζονταν πλήρως ή ξαναγράφονταν με το χέρι."
+      "el": "Διορθώθηκε στο postext 1.5: το bodyText.hyphenation.ragged: true συλλαβίζει και το κείμενο με στοίχιση αριστερά, μέσα σε μια ζώνη συλλαβισμού (3 em από προεπιλογή), ώστε μια λέξη να χωρίζεται μόνο όταν, αν κατέβαινε ολόκληρη στην επόμενη γραμμή, θα άφηνε κενό μεγαλύτερο από τη ζώνη. Είναι ανενεργό από προεπιλογή: το κείμενο με στοίχιση αριστερά κρατά τις λέξεις του ακέραιες ώσπου να το ζητήσετε. Ως την έκδοση 1.4 συλλαβιζόταν μόνο το κείμενο σε πλήρη στοίχιση, και οι γραμμές που τελείωναν πολύ κοντές στοιχίζονταν πλήρως ή ξαναγράφονταν με το χέρι.",
+      "ru": "Исправлено в postext 1.5: bodyText.hyphenation.ragged: true переносит слова и во флаговом наборе, в пределах зоны переноса (по умолчанию 3 em): слово делится, только если при переходе целиком на следующую строку пустым осталось бы больше зоны. По умолчанию настройка выключена: во флаговом наборе слова остаются целыми, пока вы её не включите. До 1.4 включительно переносы были только в тексте с выключкой по формату, и слишком короткие строки приходилось выключать по формату или переписывать вручную."
     },
     "docs": {
       "slug": "configuration-language",
@@ -1913,7 +1980,8 @@
         "fr": "Césure",
         "de": "Silbentrennung",
         "it": "Sillabazione",
-        "el": "Συλλαβισμός"
+        "el": "Συλλαβισμός",
+        "ru": "Перенос слов"
       }
     },
     "fixedIn": "1.5.0"
@@ -1930,7 +1998,8 @@
       "fr": "Filets booktabs",
       "de": "Booktabs-Linien",
       "it": "Filetti booktabs",
-      "el": "Γραμμές booktabs"
+      "el": "Γραμμές booktabs",
+      "ru": "Линейки booktabs"
     },
     "aliases": {
       "en": [
@@ -1996,7 +2065,8 @@
         "filetto solo sotto l’intestazione",
         "tabella a tre filetti"
       ],
-      "el": ["γραμμή μόνο κάτω από την κεφαλίδα", "πίνακας τριών γραμμών", "booktabs", "toprule midrule bottomrule", "rule under the header only", "three-rule table"]
+      "el": ["γραμμή μόνο κάτω από την κεφαλίδα", "πίνακας τριών γραμμών", "booktabs", "toprule midrule bottomrule", "rule under the header only", "three-rule table"],
+      "ru": ["booktabs", "toprule midrule bottomrule", "линейка только под шапкой", "таблица с тремя линейками", "научная таблица"]
     },
     "explanation": {
       "en": "Fixed in postext 1.24: tableStyle.rules 'booktabs' draws a heavy rule above the table and under its last row, a light rule under the header rows and no vertical rules, with short rules under heads that span several columns (trimmed at both ends by default) and, with groupRules, a light rule above group-head rows. heavyRuleWidth, lightRuleWidth and spanRuleWidth default to 0.08em, 0.05em and 0.03em of the body cell size; a part of a split table that goes on closes with continuedFootRule. Up to 1.23 the nearest pattern was 'horizontal' with pale hairlines, which ruled every row.",
@@ -2009,7 +2079,8 @@
       "fr": "Corrigé dans postext 1.24 : tableStyle.rules 'booktabs' trace un filet épais au-dessus du tableau et sous sa dernière ligne, un filet fin sous les lignes d’en-tête et aucun filet vertical, avec des filets courts sous les en-têtes qui couvrent plusieurs colonnes (raccourcis aux deux bouts par défaut) et, avec groupRules, un filet fin au-dessus des lignes d’en-tête de groupe. heavyRuleWidth, lightRuleWidth et spanRuleWidth valent par défaut 0.08em, 0.05em et 0.03em du corps des cellules ; une partie de tableau coupé qui continue se ferme avec continuedFootRule. Jusqu’à la 1.23, le motif le plus proche était 'horizontal' avec des filets fins pâles, qui réglaient chaque ligne.",
       "de": "Behoben in postext 1.24: tableStyle.rules 'booktabs' zeichnet eine kräftige Linie über der Tabelle und unter ihrer letzten Zeile, eine feine Linie unter den Kopfzeilen und keine senkrechten Linien, mit kurzen Linien unter Köpfen, die mehrere Spalten überspannen (standardmäßig an beiden Enden gekürzt), und mit groupRules einer feinen Linie über Gruppenkopfzeilen. heavyRuleWidth, lightRuleWidth und spanRuleWidth betragen standardmäßig 0.08em, 0.05em und 0.03em der Zellgröße des Tabellenkörpers; ein Teil einer geteilten Tabelle, der weitergeht, schließt mit continuedFootRule. Bis 1.23 war das nächstliegende Muster 'horizontal' mit blassen Haarlinien, das jede Zeile linierte.",
       "it": "Risolto in postext 1.24: tableStyle.rules 'booktabs' disegna un filetto spesso sopra la tabella e sotto la sua ultima riga, un filetto sottile sotto le righe d’intestazione e nessun filetto verticale, con filetti corti sotto le intestazioni che coprono più colonne (accorciati a entrambi i capi per impostazione predefinita) e, con groupRules, un filetto sottile sopra le righe di testa di gruppo. heavyRuleWidth, lightRuleWidth e spanRuleWidth valgono per impostazione predefinita 0.08em, 0.05em e 0.03em del corpo delle celle; una parte di una tabella divisa che prosegue si chiude con continuedFootRule. Fino alla 1.23 lo schema più vicino era 'horizontal' con filetti chiari sottilissimi, che rigava ogni riga.",
-      "el": "Διορθώθηκε στο postext 1.24: το tableStyle.rules 'booktabs' σχεδιάζει μια παχιά γραμμή πάνω από τον πίνακα και κάτω από την τελευταία του γραμμή, μια λεπτή γραμμή κάτω από τις γραμμές κεφαλίδας και καμία κατακόρυφη γραμμή, με κοντές γραμμές κάτω από κεφαλίδες που καλύπτουν πολλές στήλες (κομμένες και στα δύο άκρα από προεπιλογή) και, με το groupRules, μια λεπτή γραμμή πάνω από τις γραμμές κεφαλίδας ομάδων. Τα heavyRuleWidth, lightRuleWidth και spanRuleWidth έχουν προεπιλογή 0,08em, 0,05em και 0,03em του μεγέθους των κελιών του σώματος· ένα τμήμα χωρισμένου πίνακα που συνεχίζει κλείνει με το continuedFootRule. Ως την έκδοση 1.23 το πλησιέστερο μοτίβο ήταν το 'horizontal' με αχνές λεπτές γραμμές, που χάραζε κάθε γραμμή."
+      "el": "Διορθώθηκε στο postext 1.24: το tableStyle.rules 'booktabs' σχεδιάζει μια παχιά γραμμή πάνω από τον πίνακα και κάτω από την τελευταία του γραμμή, μια λεπτή γραμμή κάτω από τις γραμμές κεφαλίδας και καμία κατακόρυφη γραμμή, με κοντές γραμμές κάτω από κεφαλίδες που καλύπτουν πολλές στήλες (κομμένες και στα δύο άκρα από προεπιλογή) και, με το groupRules, μια λεπτή γραμμή πάνω από τις γραμμές κεφαλίδας ομάδων. Τα heavyRuleWidth, lightRuleWidth και spanRuleWidth έχουν προεπιλογή 0,08em, 0,05em και 0,03em του μεγέθους των κελιών του σώματος· ένα τμήμα χωρισμένου πίνακα που συνεχίζει κλείνει με το continuedFootRule. Ως την έκδοση 1.23 το πλησιέστερο μοτίβο ήταν το 'horizontal' με αχνές λεπτές γραμμές, που χάραζε κάθε γραμμή.",
+      "ru": "Исправлено в postext 1.24: tableStyle.rules 'booktabs' проводит жирную линейку над таблицей и под её последней строкой, тонкую под строками шапки и не рисует вертикальных; под заголовками, охватывающими несколько колонок, стоят короткие линейки (по умолчанию укороченные с обеих сторон), а groupRules добавляет тонкую линейку над строками-заголовками групп. heavyRuleWidth, lightRuleWidth и spanRuleWidth по умолчанию равны 0,08, 0,05 и 0,03 em от кегля ячеек; часть разделённой таблицы, у которой есть продолжение, закрывает continuedFootRule. До 1.23 включительно ближайшим вариантом был 'horizontal' с бледными волосными линейками под каждой строкой."
     },
     "docs": {
       "slug": "configuration-resources",
@@ -2024,7 +2095,8 @@
         "fr": "Filets booktabs",
         "de": "Booktabs-Linien",
         "it": "Filetti booktabs",
-        "el": "Γραμμές booktabs"
+        "el": "Γραμμές booktabs",
+        "ru": "Линейки booktabs"
       }
     },
     "fixedIn": "1.24.0"
@@ -2041,7 +2113,8 @@
       "fr": "PDF/X, zones de format et profils ICC",
       "de": "PDF/X, Trim-Boxen und ICC-Profile",
       "it": "PDF/X, trim box e profili ICC",
-      "el": "PDF/X, πλαίσια κοπής και προφίλ ICC"
+      "el": "PDF/X, πλαίσια κοπής και προφίλ ICC",
+      "ru": "PDF/X, обрезные рамки и профили ICC"
     },
     "aliases": {
       "en": [
@@ -2135,7 +2208,8 @@
         "gestione del colore",
         "colore di registro"
       ],
-      "el": ["προφίλ ICC", "διαχείριση χρωμάτων", "χρώμα σύμπτωσης", "PDF/X", "TrimBox", "BleedBox", "ICC profile", "output intent", "colour management", "registration colour"]
+      "el": ["προφίλ ICC", "διαχείριση χρωμάτων", "χρώμα σύμπτωσης", "PDF/X", "TrimBox", "BleedBox", "ICC profile", "output intent", "colour management", "registration colour"],
+      "ru": ["PDF/X", "TrimBox", "BleedBox", "профиль ICC", "цветовой профиль", "output intent", "управление цветом", "цвет приводки"]
     },
     "explanation": {
       "en": "postext-pdf writes each page as a single MediaBox, the sheet with its bleed and crop marks, with no TrimBox, BleedBox or output intent, and turns colours into CMYK with a plain formula, without an ICC profile. The crop marks show where to cut; a print master carries exact inks for a figure; a prepress tool adds the boxes and the profile when a printer asks for PDF/X.",
@@ -2148,7 +2222,8 @@
       "fr": "postext-pdf écrit chaque page comme une seule MediaBox, la feuille avec son fond perdu et ses traits de coupe, sans TrimBox, BleedBox ni output intent, et convertit les couleurs en CMJN avec une formule simple, sans profil ICC. Les traits de coupe montrent où couper ; un original d’impression porte les encres exactes d’une figure ; un outil de prépresse ajoute les zones et le profil quand un imprimeur demande du PDF/X.",
       "de": "postext-pdf schreibt jede Seite als einzelne MediaBox, den Bogen mit Anschnitt und Schnittmarken, ohne TrimBox, BleedBox oder Output Intent, und wandelt Farben mit einer einfachen Formel ohne ICC-Profil in CMYK um. Die Schnittmarken zeigen, wo geschnitten wird; eine Druckvorlage trägt exakte Farben für eine Abbildung; ein Druckvorstufenwerkzeug fügt die Boxen und das Profil hinzu, wenn eine Druckerei PDF/X verlangt.",
       "it": "postext-pdf scrive ogni pagina come un’unica MediaBox, il foglio con l’abbondanza e i segni di taglio, senza TrimBox, BleedBox né output intent, e converte i colori in CMYK con una formula semplice, senza profilo ICC. I segni di taglio mostrano dove tagliare; un master di stampa porta gli inchiostri esatti di una figura; uno strumento di prestampa aggiunge le box e il profilo quando uno stampatore chiede un PDF/X.",
-      "el": "Το postext-pdf γράφει κάθε σελίδα ως ένα μόνο MediaBox, το φύλλο με το περιθώριο αιμορραγίας και τα σημάδια κοπής του, χωρίς TrimBox, BleedBox ή output intent, και μετατρέπει τα χρώματα σε CMYK με έναν απλό τύπο, χωρίς προφίλ ICC. Τα σημάδια κοπής δείχνουν πού κόβεται το φύλλο· ένα πρωτότυπο εκτύπωσης φέρει ακριβή μελάνια για μια εικόνα· ένα εργαλείο προεκτύπωσης προσθέτει τα πλαίσια και το προφίλ όταν το τυπογραφείο ζητά PDF/X."
+      "el": "Το postext-pdf γράφει κάθε σελίδα ως ένα μόνο MediaBox, το φύλλο με το περιθώριο αιμορραγίας και τα σημάδια κοπής του, χωρίς TrimBox, BleedBox ή output intent, και μετατρέπει τα χρώματα σε CMYK με έναν απλό τύπο, χωρίς προφίλ ICC. Τα σημάδια κοπής δείχνουν πού κόβεται το φύλλο· ένα πρωτότυπο εκτύπωσης φέρει ακριβή μελάνια για μια εικόνα· ένα εργαλείο προεκτύπωσης προσθέτει τα πλαίσια και το προφίλ όταν το τυπογραφείο ζητά PDF/X.",
+      "ru": "postext-pdf записывает каждую страницу одной рамкой MediaBox: лист с вылетом и метками обреза, без TrimBox, BleedBox и выходного профиля (output intent), и переводит цвета в CMYK простой формулой, без профиля ICC. Метки показывают, где резать; печатный оригинал хранит точные краски рисунка; если типография просит PDF/X, рамки и профиль добавит программа допечатной подготовки."
     },
     "docs": {
       "slug": "configuration-pdf-output",
@@ -2163,7 +2238,8 @@
         "fr": "PDF prêts pour l’impression",
         "de": "Druckfertige PDFs",
         "it": "PDF pronti per la stampa",
-        "el": "PDF έτοιμα για εκτύπωση"
+        "el": "PDF έτοιμα για εκτύπωση",
+        "ru": "PDF для типографии"
       }
     },
     "fixedIn": "1.22.0"
@@ -2180,7 +2256,8 @@
       "fr": "Sauts de ligne et espaces de début dans un paragraphe",
       "de": "Zeilenumbrüche und führende Leerzeichen in einem Absatz",
       "it": "A capo e spazi iniziali in un paragrafo",
-      "el": "Αλλαγές γραμμής και αρχικά διαστήματα σε παράγραφο"
+      "el": "Αλλαγές γραμμής και αρχικά διαστήματα σε παράγραφο",
+      "ru": "Разрывы строк и начальные пробелы в абзаце"
     },
     "aliases": {
       "en": [
@@ -2282,7 +2359,8 @@
         "rientro delle poesie",
         "barra rovesciata a fine riga"
       ],
-      "el": ["αναγκαστική αλλαγή γραμμής", "χειροκίνητη αλλαγή γραμμής", "αλλαγές γραμμής σε στίχους", "αρχικά διαστήματα", "στίχος με εσοχή", "εσοχή ποιήματος", "ανάποδη κάθετος στο τέλος της γραμμής", "hard line break", "manual line break", "soft return", "line breaks in verse", "leading spaces", "indented line of verse", "poem indentation", "backslash at the end of a line"]
+      "el": ["αναγκαστική αλλαγή γραμμής", "χειροκίνητη αλλαγή γραμμής", "αλλαγές γραμμής σε στίχους", "αρχικά διαστήματα", "στίχος με εσοχή", "εσοχή ποιήματος", "ανάποδη κάθετος στο τέλος της γραμμής", "hard line break", "manual line break", "soft return", "line breaks in verse", "leading spaces", "indented line of verse", "poem indentation", "backslash at the end of a line"],
+      "ru": ["принудительный разрыв строки", "перенос строки вручную", "мягкий возврат", "строки стихотворения", "начальные пробелы", "отступ строки стиха", "лесенка", "обратная косая черта в конце строки"]
     },
     "explanation": {
       "en": "Fixed in postext 1.23: a :::verse block keeps a poem as it is written. Each line of Markdown is a line of verse, a blank line starts a new stanza and leading spaces indent the line (two spaces an em). An overlong line turns over with a hanging indent, or flush right behind a bracket, and keepStanzas keeps a haiku or a tanka whole. A paragraph style that sets its own firstLineIndent pairs it with its hangingIndent. In running text a backslash at the end of a line, or \\\\ before a space, breaks the line without starting a new paragraph (an address, the greeting of a letter). Up to 1.22 every line of a poem needed a paragraph of its own in a :::paragraphs container, its indent written as em spaces (U+2003) behind a word joiner (U+2060), and a backslash ending a line printed.",
@@ -2295,7 +2373,8 @@
       "fr": "Corrigé dans postext 1.23 : un bloc :::verse garde un poème tel qu’il est écrit. Chaque ligne de Markdown est un vers, une ligne vide commence une nouvelle strophe et les espaces de début mettent la ligne en retrait (deux espaces pour un cadratin). Un vers trop long passe à la ligne avec un retrait suspendu, ou au fer à droite derrière un crochet, et keepStanzas garde un haïku ou un tanka entier. Un style de paragraphe qui fixe son propre firstLineIndent l’associe à son hangingIndent. Dans le texte courant, une barre oblique inverse en fin de ligne, ou \\\\ devant une espace, coupe la ligne sans commencer un nouveau paragraphe (une adresse, la formule d’appel d’une lettre). Jusqu’à la 1.22, chaque vers d’un poème demandait son propre paragraphe dans un conteneur :::paragraphs, son retrait écrit en espaces cadratin (U+2003) derrière un word joiner (U+2060), et une barre oblique inverse en fin de ligne s’imprimait.",
       "de": "Behoben in postext 1.23: ein :::verse-Block bewahrt ein Gedicht so, wie es geschrieben ist. Jede Markdown-Zeile ist eine Verszeile, eine Leerzeile beginnt eine neue Strophe, und führende Leerzeichen rücken die Zeile ein (zwei Leerzeichen ein Geviert). Eine überlange Zeile bricht mit hängendem Einzug um oder rechtsbündig hinter einer Klammer, und keepStanzas hält ein Haiku oder Tanka zusammen. Ein Absatzformat, das seinen eigenen firstLineIndent festlegt, kombiniert ihn mit seinem hangingIndent. Im laufenden Text bricht ein Backslash am Zeilenende, oder \\\\ vor einem Leerzeichen, die Zeile um, ohne einen neuen Absatz zu beginnen (eine Anschrift, die Anrede eines Briefs). Bis 1.22 brauchte jede Zeile eines Gedichts einen eigenen Absatz in einem :::paragraphs-Container, ihr Einzug wurde als Geviert-Leerzeichen (U+2003) hinter einem Wortverbinder (U+2060) geschrieben, und ein Backslash am Zeilenende wurde gedruckt.",
       "it": "Risolto in postext 1.23: un blocco :::verse conserva una poesia così come è scritta. Ogni riga di Markdown è un verso, una riga vuota comincia una nuova strofa e gli spazi iniziali fanno rientrare il verso (due spazi un em). Un verso troppo lungo va a capo con un rientro sospeso, o allineato a destra dietro una parentesi quadra, e keepStanzas tiene intero un haiku o un tanka. Uno stile di paragrafo che imposta il suo firstLineIndent lo accoppia con il suo hangingIndent. Nel testo corrente una barra rovesciata a fine riga, o \\\\ prima di uno spazio, manda a capo la riga senza cominciare un nuovo paragrafo (un indirizzo, il saluto di una lettera). Fino alla 1.22 ogni verso di una poesia richiedeva un paragrafo tutto suo in un contenitore :::paragraphs, con il rientro scritto come spazi em (U+2003) dietro un word joiner (U+2060), e una barra rovesciata a fine riga si stampava.",
-      "el": "Διορθώθηκε στο postext 1.23: ένα μπλοκ :::verse κρατά ένα ποίημα όπως είναι γραμμένο. Κάθε γραμμή Markdown είναι ένας στίχος, μια κενή γραμμή αρχίζει νέα στροφή και τα αρχικά διαστήματα δίνουν εσοχή στη γραμμή (δύο διαστήματα ένα em). Ένας στίχος που δεν χωρά συνεχίζει στην επόμενη γραμμή με κρεμαστή εσοχή ή στοιχισμένος δεξιά πίσω από αγκύλη, και το keepStanzas κρατά ένα χαϊκού ή ένα τάνκα ακέραιο. Ένα στιλ παραγράφου που ορίζει δικό του firstLineIndent το συνδυάζει με το hangingIndent του. Στο συνεχές κείμενο, μια ανάποδη κάθετος στο τέλος της γραμμής ή το \\\\ πριν από διάστημα σπάει τη γραμμή χωρίς να αρχίσει νέα παράγραφος (μια διεύθυνση, η προσφώνηση μιας επιστολής). Ως την έκδοση 1.22 κάθε στίχος ενός ποιήματος χρειαζόταν δική του παράγραφο σε περιέκτη :::paragraphs, με την εσοχή του γραμμένη ως διαστήματα em (U+2003) πίσω από συνδετήρα λέξεων (U+2060), και μια ανάποδη κάθετος στο τέλος της γραμμής τυπωνόταν."
+      "el": "Διορθώθηκε στο postext 1.23: ένα μπλοκ :::verse κρατά ένα ποίημα όπως είναι γραμμένο. Κάθε γραμμή Markdown είναι ένας στίχος, μια κενή γραμμή αρχίζει νέα στροφή και τα αρχικά διαστήματα δίνουν εσοχή στη γραμμή (δύο διαστήματα ένα em). Ένας στίχος που δεν χωρά συνεχίζει στην επόμενη γραμμή με κρεμαστή εσοχή ή στοιχισμένος δεξιά πίσω από αγκύλη, και το keepStanzas κρατά ένα χαϊκού ή ένα τάνκα ακέραιο. Ένα στιλ παραγράφου που ορίζει δικό του firstLineIndent το συνδυάζει με το hangingIndent του. Στο συνεχές κείμενο, μια ανάποδη κάθετος στο τέλος της γραμμής ή το \\\\ πριν από διάστημα σπάει τη γραμμή χωρίς να αρχίσει νέα παράγραφος (μια διεύθυνση, η προσφώνηση μιας επιστολής). Ως την έκδοση 1.22 κάθε στίχος ενός ποιήματος χρειαζόταν δική του παράγραφο σε περιέκτη :::paragraphs, με την εσοχή του γραμμένη ως διαστήματα em (U+2003) πίσω από συνδετήρα λέξεων (U+2060), και μια ανάποδη κάθετος στο τέλος της γραμμής τυπωνόταν.",
+      "ru": "Исправлено в postext 1.23: блок :::verse сохраняет стихотворение таким, как оно записано. Каждая строка Markdown — строка стиха, пустая строка начинает новую строфу, начальные пробелы задают отступ (два пробела на em). Слишком длинная строка переходит на следующую с висячим отступом или прижимается вправо за скобкой, а keepStanzas не разрывает хокку или танка. Стиль абзаца, который задаёт собственный firstLineIndent, сочетает его со своим hangingIndent. В обычном тексте обратная косая черта в конце строки или \\\\ перед пробелом разрывает строку без нового абзаца (адрес, обращение в письме). До 1.22 включительно каждой строке стихотворения нужен был свой абзац в контейнере :::paragraphs с отступом из пробелов em (U+2003) после соединителя слов (U+2060), а обратная косая черта в конце строки печаталась."
     },
     "docs": {
       "slug": "document-format-directives",
@@ -2310,7 +2389,8 @@
         "fr": "`:::verse`",
         "de": "`:::verse`",
         "it": "`:::verse`",
-        "el": "`:::verse`"
+        "el": "`:::verse`",
+        "ru": "`:::verse`"
       }
     },
     "fixedIn": "1.23.0"
@@ -2327,7 +2407,8 @@
       "fr": "Numéros de ligne",
       "de": "Zeilennummern",
       "it": "Numeri di riga",
-      "el": "Αριθμοί γραμμών"
+      "el": "Αριθμοί γραμμών",
+      "ru": "Номера строк"
     },
     "aliases": {
       "en": [
@@ -2421,7 +2502,8 @@
         "edizione critica",
         "lineNumbers"
       ],
-      "el": ["αρίθμηση γραμμών", "αριθμημένες γραμμές", "αριθμοί στίχων", "αριθμοί γραμμών στο περιθώριο", "κάθε πέμπτη γραμμή", "κριτική έκδοση", "line numbering", "numbered lines", "verse numbers", "line numbers in the margin", "every fifth line", "critical edition", "lineNumbers"]
+      "el": ["αρίθμηση γραμμών", "αριθμημένες γραμμές", "αριθμοί στίχων", "αριθμοί γραμμών στο περιθώριο", "κάθε πέμπτη γραμμή", "κριτική έκδοση", "line numbering", "numbered lines", "verse numbers", "line numbers in the margin", "every fifth line", "critical edition", "lineNumbers"],
+      "ru": ["нумерация строк", "пронумерованные строки", "номера стихов", "номера строк на поле", "каждая пятая строка", "критическое издание", "lineNumbers"]
     },
     "explanation": {
       "en": "Fixed in postext 1.23: the lineNumbers setting prints the number of every fifth line (or every Nth) in the margin, the gutter or the side column. With count 'verse' it counts the lines of :::verse poems, a turnover taking no number; with 'all', every line of the text. The count starts again at each poem, page, chapter or section, or runs on through the book; :::verse{lineStart=37} resumes a poem part-way, numbered=false leaves one out and :::numbering{lines=1} restarts the count anywhere. The numbers never move a line, stay out of copied text and are artifacts in a tagged PDF. Vertical text gets no numbers. Up to 1.22 each line of verse needed a paragraph of its own, and a preprocessor added after every fifth line a side box holding the number, in a side column reserved for floats.",
@@ -2434,7 +2516,8 @@
       "fr": "Corrigé dans postext 1.23 : le réglage lineNumbers imprime le numéro d’une ligne sur cinq (ou d’une ligne sur N) dans la marge, la gouttière ou la colonne latérale. Avec count 'verse', il compte les vers des poèmes :::verse, un rejet ne prenant pas de numéro ; avec 'all', toutes les lignes du texte. Le compte recommence à chaque poème, page, chapitre ou section, ou continue sur tout le livre ; :::verse{lineStart=37} reprend un poème en cours de route, numbered=false en exclut un et :::numbering{lines=1} relance le compte n’importe où. Les numéros ne déplacent jamais une ligne, restent hors du texte copié et sont des artefacts dans un PDF balisé. Le texte vertical n’a pas de numéros. Jusqu’à la 1.22, chaque vers demandait son propre paragraphe, et un préprocesseur ajoutait toutes les cinq lignes un encadré latéral contenant le numéro, dans une colonne latérale réservée aux flottants.",
       "de": "Behoben in postext 1.23: die Einstellung lineNumbers druckt die Nummer jeder fünften (oder jeder n-ten) Zeile in den Rand, den Spaltenabstand oder die Nebenspalte. Mit count 'verse' zählt sie die Zeilen von :::verse-Gedichten, wobei eine umbrochene Fortsetzung keine Nummer erhält; mit 'all' jede Zeile des Texts. Die Zählung beginnt bei jedem Gedicht, jeder Seite, jedem Kapitel oder Abschnitt neu oder läuft durch das Buch; :::verse{lineStart=37} setzt ein Gedicht mittendrin fort, numbered=false lässt eines aus, und :::numbering{lines=1} beginnt die Zählung an beliebiger Stelle neu. Die Nummern verschieben nie eine Zeile, bleiben aus kopiertem Text heraus und sind Artefakte in einem getaggten PDF. Senkrechter Text erhält keine Nummern. Bis 1.22 brauchte jede Verszeile einen eigenen Absatz, und ein Präprozessor fügte nach jeder fünften Zeile einen Seitenkasten mit der Nummer ein, in einer für Gleitobjekte reservierten Nebenspalte.",
       "it": "Risolto in postext 1.23: l’impostazione lineNumbers stampa il numero di ogni quinta riga (o di ogni N-esima) nel margine, nell’intercolonna o nella colonna laterale. Con count 'verse' conta i versi delle poesie :::verse, e la parte mandata a capo di un verso non prende numero; con 'all', ogni riga del testo. Il conteggio riparte a ogni poesia, pagina, capitolo o sezione, o prosegue per tutto il libro; :::verse{lineStart=37} riprende una poesia a metà, numbered=false ne esclude una e :::numbering{lines=1} fa ripartire il conteggio in qualsiasi punto. I numeri non spostano mai una riga, restano fuori dal testo copiato e sono artefatti in un PDF con tag. Il testo verticale non riceve numeri. Fino alla 1.22 ogni verso richiedeva un paragrafo tutto suo, e un preprocessore aggiungeva dopo ogni quinta riga un riquadro laterale con il numero, in una colonna laterale riservata agli elementi flottanti.",
-      "el": "Διορθώθηκε στο postext 1.23: η ρύθμιση lineNumbers τυπώνει τον αριθμό κάθε πέμπτης γραμμής (ή κάθε Ν-οστής) στο περιθώριο, στο διάκενο ή στην πλευρική στήλη. Με count 'verse' μετρά τους στίχους των ποιημάτων :::verse, χωρίς αριθμό για τις γραμμές συνέχειας· με 'all', κάθε γραμμή του κειμένου. Η μέτρηση ξαναρχίζει σε κάθε ποίημα, σελίδα, κεφάλαιο ή ενότητα ή συνεχίζεται σε όλο το βιβλίο· το :::verse{lineStart=37} συνεχίζει ένα ποίημα από τη μέση, το numbered=false αφήνει ένα έξω και το :::numbering{lines=1} ξαναρχίζει τη μέτρηση οπουδήποτε. Οι αριθμοί δεν μετακινούν ποτέ γραμμή, μένουν έξω από το κείμενο που αντιγράφεται και είναι artifacts σε ένα PDF με ετικέτες. Το κατακόρυφο κείμενο δεν παίρνει αριθμούς. Ως την έκδοση 1.22 κάθε στίχος χρειαζόταν δική του παράγραφο, και ένας προεπεξεργαστής πρόσθετε μετά από κάθε πέμπτη γραμμή ένα πλευρικό πλαίσιο με τον αριθμό, σε πλευρική στήλη δεσμευμένη για κινητά στοιχεία."
+      "el": "Διορθώθηκε στο postext 1.23: η ρύθμιση lineNumbers τυπώνει τον αριθμό κάθε πέμπτης γραμμής (ή κάθε Ν-οστής) στο περιθώριο, στο διάκενο ή στην πλευρική στήλη. Με count 'verse' μετρά τους στίχους των ποιημάτων :::verse, χωρίς αριθμό για τις γραμμές συνέχειας· με 'all', κάθε γραμμή του κειμένου. Η μέτρηση ξαναρχίζει σε κάθε ποίημα, σελίδα, κεφάλαιο ή ενότητα ή συνεχίζεται σε όλο το βιβλίο· το :::verse{lineStart=37} συνεχίζει ένα ποίημα από τη μέση, το numbered=false αφήνει ένα έξω και το :::numbering{lines=1} ξαναρχίζει τη μέτρηση οπουδήποτε. Οι αριθμοί δεν μετακινούν ποτέ γραμμή, μένουν έξω από το κείμενο που αντιγράφεται και είναι artifacts σε ένα PDF με ετικέτες. Το κατακόρυφο κείμενο δεν παίρνει αριθμούς. Ως την έκδοση 1.22 κάθε στίχος χρειαζόταν δική του παράγραφο, και ένας προεπεξεργαστής πρόσθετε μετά από κάθε πέμπτη γραμμή ένα πλευρικό πλαίσιο με τον αριθμό, σε πλευρική στήλη δεσμευμένη για κινητά στοιχεία.",
+      "ru": "Исправлено в postext 1.23: настройка lineNumbers печатает номер каждой пятой строки (или каждой N-й) на поле, в среднике или в боковой колонке. При count 'verse' она считает строки стихов в :::verse, и перенесённая часть строки номера не получает; при 'all' — все строки текста. Счёт начинается заново в каждом стихотворении, на странице, в главе или разделе либо идёт через всю книгу; :::verse{lineStart=37} продолжает стихотворение с середины, numbered=false исключает его, а :::numbering{lines=1} начинает счёт заново в любом месте. Номера не сдвигают строк, не попадают в скопированный текст и в размеченном PDF считаются артефактами. В вертикальном тексте номеров нет. До 1.22 включительно каждой строке стиха нужен был свой абзац, а препроцессор после каждой пятой строки добавлял врезку с номером в боковую колонку, отведённую под плавающие объекты."
     },
     "docs": {
       "slug": "configuration-notes-references",
@@ -2449,7 +2532,8 @@
         "fr": "Numéros de ligne",
         "de": "Zeilennummern",
         "it": "Numeri di riga",
-        "el": "Αρίθμηση γραμμών"
+        "el": "Αρίθμηση γραμμών",
+        "ru": "Номера строк"
       }
     },
     "fixedIn": "1.23.0"
@@ -2466,7 +2550,8 @@
       "fr": "Règles de composition coréennes",
       "de": "Koreanische Satzregeln",
       "it": "Regole di composizione del coreano",
-      "el": "Κανόνες στοιχειοθεσίας κορεατικών"
+      "el": "Κανόνες στοιχειοθεσίας κορεατικών",
+      "ru": "Правила корейского набора"
     },
     "aliases": {
       "en": [
@@ -2547,7 +2632,8 @@
         "한글",
         "divisione in righe del coreano"
       ],
-      "el": ["κορεατικά", "χανγκούλ", "αλλαγή γραμμής στα κορεατικά", "Korean", "KLREQ", "hangul", "한국어", "한글", "Korean line breaking"]
+      "el": ["κορεατικά", "χανγκούλ", "αλλαγή γραμμής στα κορεατικά", "Korean", "KLREQ", "hangul", "한국어", "한글", "Korean line breaking"],
+      "ru": ["корейский", "корейский язык", "KLREQ", "хангыль", "한국어", "한글", "перенос строк в корейском"]
     },
     "explanation": {
       "en": "Korean text breaks between syllables and justifies like Chinese, with the mainland Chinese defaults: there are no Korean (KLREQ) rules yet, nor Korean labels or punctuation. Set cjk.lineBreak, punctuationWidth and latinSpacing by hand to come close, and cjk.wordBreak 'keep-all' to break only at the spaces between words (어절). Japanese has had its own rules since 1.16.0: tag the document 'ja'.",
@@ -2560,7 +2646,8 @@
       "fr": "Le texte coréen se coupe entre les syllabes et se justifie comme le chinois, avec les valeurs par défaut du chinois continental : il n’y a pas encore de règles coréennes (KLREQ), ni de libellés ou de ponctuation coréens. Réglez à la main cjk.lineBreak, punctuationWidth et latinSpacing pour s’en approcher, et cjk.wordBreak 'keep-all' pour ne couper qu’aux espaces entre les mots (어절). Le japonais a ses propres règles depuis la 1.16.0 : balisez le document 'ja'.",
       "de": "Koreanischer Text bricht zwischen Silben um und wird wie Chinesisch in Blocksatz gesetzt, mit den Voreinstellungen für Festlandchinesisch: es gibt noch keine koreanischen Regeln (KLREQ), auch keine koreanischen Bezeichnungen oder Satzzeichen. Stellen Sie cjk.lineBreak, punctuationWidth und latinSpacing von Hand ein, um nahe heranzukommen, und cjk.wordBreak 'keep-all', um nur an den Leerzeichen zwischen Wörtern (어절) umzubrechen. Japanisch hat seit 1.16.0 eigene Regeln: zeichnen Sie das Dokument als 'ja' aus.",
       "it": "Il testo coreano si divide tra le sillabe e si giustifica come il cinese, con i valori predefiniti del cinese continentale: non esistono ancora regole coreane (KLREQ), né etichette o punteggiatura coreane. Imposta a mano cjk.lineBreak, punctuationWidth e latinSpacing per avvicinarti, e cjk.wordBreak 'keep-all' per andare a capo solo agli spazi tra le parole (어절). Il giapponese ha regole proprie dalla 1.16.0: assegna al documento il tag 'ja'.",
-      "el": "Το κορεατικό κείμενο σπάει ανάμεσα σε συλλαβές και στοιχίζεται όπως τα κινεζικά, με τις προεπιλογές της ηπειρωτικής Κίνας: δεν υπάρχουν ακόμη κορεατικοί κανόνες (KLREQ), ούτε κορεατικές ετικέτες ή στίξη. Για να πλησιάσετε, ορίστε με το χέρι τα cjk.lineBreak, punctuationWidth και latinSpacing, και το cjk.wordBreak 'keep-all' ώστε η γραμμή να σπάει μόνο στα διαστήματα ανάμεσα σε λέξεις (어절). Τα ιαπωνικά έχουν δικούς τους κανόνες από την 1.16.0: δώστε στο έγγραφο την ετικέτα 'ja'."
+      "el": "Το κορεατικό κείμενο σπάει ανάμεσα σε συλλαβές και στοιχίζεται όπως τα κινεζικά, με τις προεπιλογές της ηπειρωτικής Κίνας: δεν υπάρχουν ακόμη κορεατικοί κανόνες (KLREQ), ούτε κορεατικές ετικέτες ή στίξη. Για να πλησιάσετε, ορίστε με το χέρι τα cjk.lineBreak, punctuationWidth και latinSpacing, και το cjk.wordBreak 'keep-all' ώστε η γραμμή να σπάει μόνο στα διαστήματα ανάμεσα σε λέξεις (어절). Τα ιαπωνικά έχουν δικούς τους κανόνες από την 1.16.0: δώστε στο έγγραφο την ετικέτα 'ja'.",
+      "ru": "Корейский текст переносится между слогами и выключается как китайский, с настройками материкового Китая: корейских правил (KLREQ), корейских подписей и пунктуации пока нет. Чтобы приблизиться к ним, задайте вручную cjk.lineBreak, punctuationWidth и latinSpacing, а cjk.wordBreak 'keep-all' разрешит разрывы только по пробелам между словами (어절). У японского свои правила с версии 1.16.0: пометьте документ тегом 'ja'."
     },
     "docs": {
       "slug": "configuration-east-asian",
@@ -2575,7 +2662,8 @@
         "fr": "Typographie d’Asie de l’Est",
         "de": "Ostasiatische Typografie",
         "it": "Tipografia dell’Asia orientale",
-        "el": "Τυπογραφία Ανατολικής Ασίας"
+        "el": "Τυπογραφία Ανατολικής Ασίας",
+        "ru": "Восточноазиатская типографика"
       }
     }
   },
@@ -2591,7 +2679,8 @@
       "fr": "Texte vertical et horizontal sur une même page",
       "de": "Senkrechter und waagerechter Text auf einer Seite",
       "it": "Testo verticale e orizzontale sulla stessa pagina",
-      "el": "Κατακόρυφο και οριζόντιο κείμενο στην ίδια σελίδα"
+      "el": "Κατακόρυφο και οριζόντιο κείμενο στην ίδια σελίδα",
+      "ru": "Вертикальный и горизонтальный текст на одной странице"
     },
     "aliases": {
       "en": [
@@ -2666,7 +2755,8 @@
         "横排插图说明",
         "writing-mode in un riquadro"
       ],
-      "el": ["μεικτός προσανατολισμός", "οριζόντιο πλαίσιο σε κάθετο κείμενο", "κάθετο πλαίσιο", "κατεύθυνση γραφής σε πλαίσιο", "mixed orientation", "horizontal box in vertical text", "vertical box", "横排插图说明", "writing-mode in a box"]
+      "el": ["μεικτός προσανατολισμός", "οριζόντιο πλαίσιο σε κάθετο κείμενο", "κάθετο πλαίσιο", "κατεύθυνση γραφής σε πλαίσιο", "mixed orientation", "horizontal box in vertical text", "vertical box", "横排插图说明", "writing-mode in a box"],
+      "ru": ["смешанное направление", "горизонтальная врезка в вертикальном тексте", "вертикальная врезка", "横排插图说明", "writing-mode во врезке"]
     },
     "explanation": {
       "en": "The writing mode belongs to the document or to a section (a heading style's layout): a single box, sidebar or table cell cannot run vertically on a horizontal page, or horizontally in vertical text. Running heads, folios and captions stay horizontal on a vertical page. Give the passage a section of its own, or draw it as an SVG resource.",
@@ -2679,7 +2769,8 @@
       "fr": "Le mode d’écriture appartient au document ou à une section (la mise en page d’un style de titre) : un encadré, un encadré latéral ou une cellule de tableau isolés ne peuvent pas courir verticalement sur une page horizontale, ni horizontalement dans un texte vertical. Les titres courants, les folios et les légendes restent horizontaux sur une page verticale. Donnez au passage sa propre section, ou dessinez-le comme ressource SVG.",
       "de": "Die Schreibrichtung gehört zum Dokument oder zu einem Abschnitt (dem Layout eines Überschriftenformats): ein einzelner Kasten, Infokasten oder eine Tabellenzelle kann auf einer waagerechten Seite nicht senkrecht laufen und in senkrechtem Text nicht waagerecht. Kolumnentitel, Seitenzahlen und Bildunterschriften bleiben auf einer senkrechten Seite waagerecht. Geben Sie der Passage einen eigenen Abschnitt, oder zeichnen Sie sie als SVG-Ressource.",
       "it": "La modalità di scrittura appartiene al documento o a una sezione (il layout di uno stile di titolo): un singolo riquadro, un box laterale o una cella di tabella non possono andare in verticale su una pagina orizzontale, né in orizzontale nel testo verticale. Testatine, folio e didascalie restano orizzontali su una pagina verticale. Dai al passo una sezione tutta sua, o disegnalo come risorsa SVG.",
-      "el": "Η κατεύθυνση γραφής ανήκει στο έγγραφο ή σε μια ενότητα (τη διάταξη ενός στιλ επικεφαλίδας): ένα μεμονωμένο πλαίσιο, πλευρικό πλαίσιο ή κελί πίνακα δεν μπορεί να γράφεται κατακόρυφα σε οριζόντια σελίδα ή οριζόντια σε κατακόρυφο κείμενο. Οι τρέχουσες κεφαλίδες, οι αριθμοί σελίδας και οι λεζάντες μένουν οριζόντιες σε κατακόρυφη σελίδα. Δώστε στο απόσπασμα δική του ενότητα ή σχεδιάστε το ως πόρο SVG."
+      "el": "Η κατεύθυνση γραφής ανήκει στο έγγραφο ή σε μια ενότητα (τη διάταξη ενός στιλ επικεφαλίδας): ένα μεμονωμένο πλαίσιο, πλευρικό πλαίσιο ή κελί πίνακα δεν μπορεί να γράφεται κατακόρυφα σε οριζόντια σελίδα ή οριζόντια σε κατακόρυφο κείμενο. Οι τρέχουσες κεφαλίδες, οι αριθμοί σελίδας και οι λεζάντες μένουν οριζόντιες σε κατακόρυφη σελίδα. Δώστε στο απόσπασμα δική του ενότητα ή σχεδιάστε το ως πόρο SVG.",
+      "ru": "Направление письма принадлежит документу или разделу (layout стиля заголовка): отдельная врезка, врезка на полях или ячейка таблицы не может идти вертикально на горизонтальной странице или горизонтально в вертикальном тексте. Колонтитулы, колонцифры и подписи на вертикальной странице остаются горизонтальными. Вынесите фрагмент в отдельный раздел или нарисуйте его SVG-ресурсом."
     },
     "docs": {
       "slug": "configuration-page-layout",
@@ -2694,7 +2785,8 @@
         "fr": "Écriture verticale",
         "de": "Vertikale Schrift",
         "it": "Scrittura verticale",
-        "el": "Κατακόρυφη γραφή"
+        "el": "Κατακόρυφη γραφή",
+        "ru": "Вертикальное письмо"
       }
     }
   },
@@ -2710,7 +2802,8 @@
       "fr": "Tableaux composés en texte vertical",
       "de": "Tabellen in senkrechtem Text",
       "it": "Tabelle composte nel testo verticale",
-      "el": "Πίνακες σε κατακόρυφο κείμενο"
+      "el": "Πίνακες σε κατακόρυφο κείμενο",
+      "ru": "Таблицы в вертикальном наборе"
     },
     "aliases": {
       "en": [
@@ -2775,7 +2868,8 @@
         "竖排表格",
         "didascalie accanto alle figure"
       ],
-      "el": ["κάθετος πίνακας", "πίνακας που διαβάζεται από τα δεξιά", "λεζάντες δίπλα στις εικόνες", "vertical table", "table read from the right", "竖排表格", "captions beside figures"]
+      "el": ["κάθετος πίνακας", "πίνακας που διαβάζεται από τα δεξιά", "λεζάντες δίπλα στις εικόνες", "vertical table", "table read from the right", "竖排表格", "captions beside figures"],
+      "ru": ["вертикальная таблица", "таблица справа налево", "竖排表格", "подписи рядом с рисунками"]
     },
     "explanation": {
       "en": "In a vertical book, figures and tables stand upright and their captions and cells are set horizontally, as most modern vertical books print them. A table whose cells run top to bottom with its header on the right, or a caption set vertically beside its figure, is not available: draw such a table as an SVG resource.",
@@ -2788,7 +2882,8 @@
       "fr": "Dans un livre vertical, les figures et les tableaux restent droits et leurs légendes et leurs cellules sont composées horizontalement, comme les impriment la plupart des livres verticaux modernes. Un tableau dont les cellules courent de haut en bas avec l’en-tête à droite, ou une légende composée verticalement à côté de sa figure, n’est pas disponible : dessinez un tel tableau comme ressource SVG.",
       "de": "In einem senkrecht gesetzten Buch stehen Abbildungen und Tabellen aufrecht, und ihre Bildunterschriften und Zellen werden waagerecht gesetzt, wie die meisten modernen senkrechten Bücher sie drucken. Eine Tabelle, deren Zellen von oben nach unten laufen und deren Kopf rechts steht, oder eine senkrecht neben ihrer Abbildung gesetzte Bildunterschrift ist nicht verfügbar: zeichnen Sie eine solche Tabelle als SVG-Ressource.",
       "it": "In un libro verticale figure e tabelle stanno in piedi e le loro didascalie e celle si compongono in orizzontale, come le stampa la maggior parte dei libri verticali moderni. Una tabella le cui celle vanno dall’alto in basso con l’intestazione a destra, o una didascalia composta in verticale accanto alla sua figura, non è disponibile: disegna una tabella del genere come risorsa SVG.",
-      "el": "Σε ένα κατακόρυφο βιβλίο, οι εικόνες και οι πίνακες στέκονται όρθιοι και οι λεζάντες και τα κελιά τους στοιχειοθετούνται οριζόντια, όπως τα τυπώνουν τα περισσότερα σύγχρονα κατακόρυφα βιβλία. Ένας πίνακας με κελιά που διαβάζονται από πάνω προς τα κάτω και κεφαλίδα στα δεξιά, ή μια λεζάντα στοιχειοθετημένη κατακόρυφα δίπλα στην εικόνα της, δεν είναι διαθέσιμα: σχεδιάστε έναν τέτοιο πίνακα ως πόρο SVG."
+      "el": "Σε ένα κατακόρυφο βιβλίο, οι εικόνες και οι πίνακες στέκονται όρθιοι και οι λεζάντες και τα κελιά τους στοιχειοθετούνται οριζόντια, όπως τα τυπώνουν τα περισσότερα σύγχρονα κατακόρυφα βιβλία. Ένας πίνακας με κελιά που διαβάζονται από πάνω προς τα κάτω και κεφαλίδα στα δεξιά, ή μια λεζάντα στοιχειοθετημένη κατακόρυφα δίπλα στην εικόνα της, δεν είναι διαθέσιμα: σχεδιάστε έναν τέτοιο πίνακα ως πόρο SVG.",
+      "ru": "В вертикальной книге рисунки и таблицы стоят прямо, а подписи и ячейки набраны горизонтально, как в большинстве современных вертикальных изданий. Таблицы, ячейки которой идут сверху вниз с заголовком справа, и подписи, набранной вертикально рядом с рисунком, нет: нарисуйте такую таблицу SVG-ресурсом."
     },
     "docs": {
       "slug": "configuration-page-layout",
@@ -2803,7 +2898,8 @@
         "fr": "Écriture verticale",
         "de": "Vertikale Schrift",
         "it": "Scrittura verticale",
-        "el": "Κατακόρυφη γραφή"
+        "el": "Κατακόρυφη γραφή",
+        "ru": "Вертикальное письмо"
       }
     }
   },
@@ -2819,7 +2915,8 @@
       "fr": "Corps chinois (号) et unités Q",
       "de": "Chinesische Schriftgrade (号) und Q-Einheiten",
       "it": "Corpi cinesi (号) e unità Q",
-      "el": "Κινεζικά μεγέθη γραμμάτων (号) και μονάδες Q"
+      "el": "Κινεζικά μεγέθη γραμμάτων (号) και μονάδες Q",
+      "ru": "Китайские кегли (号) и единицы Q"
     },
     "aliases": {
       "en": [
@@ -2905,7 +3002,8 @@
         "级数",
         "corpi tipografici cinesi"
       ],
-      "el": ["μεγέθη hao", "μονάδες Q", "κινεζικά μεγέθη στιγμών", "五号", "小四", "hao sizes", "Q units", "级数", "Chinese point sizes"]
+      "el": ["μεγέθη hao", "μονάδες Q", "κινεζικά μεγέθη στιγμών", "五号", "小四", "hao sizes", "Q units", "级数", "Chinese point sizes"],
+      "ru": ["五号", "小四", "кегли хао", "единицы Q", "级数", "китайские кегли"]
     },
     "explanation": {
       "en": "Sizes are given in pt, mm, px or em: there is no 五号 or 小四 and no Japanese Q. Convert them as Chinese word processors do: 初号 42 pt, 二号 22 pt, 三号 16 pt, 四号 14 pt, 小四 12 pt, 五号 10.5 pt, 小五 9 pt; 1 Q is 0.25 mm.",
@@ -2918,7 +3016,8 @@
       "fr": "Les tailles s’indiquent en pt, mm, px ou em : il n’y a ni 五号 ni 小四, ni Q japonais. Convertissez-les comme le font les traitements de texte chinois : 初号 42 pt, 二号 22 pt, 三号 16 pt, 四号 14 pt, 小四 12 pt, 五号 10,5 pt, 小五 9 pt ; 1 Q vaut 0,25 mm.",
       "de": "Größen werden in pt, mm, px oder em angegeben: es gibt kein 五号 oder 小四 und kein japanisches Q. Rechnen Sie sie um wie chinesische Textverarbeitungen: 初号 42 pt, 二号 22 pt, 三号 16 pt, 四号 14 pt, 小四 12 pt, 五号 10,5 pt, 小五 9 pt; 1 Q sind 0,25 mm.",
       "it": "I corpi si indicano in pt, mm, px o em: non esistono 五号 o 小四 né la Q giapponese. Convertili come fanno i programmi di videoscrittura cinesi: 初号 42 pt, 二号 22 pt, 三号 16 pt, 四号 14 pt, 小四 12 pt, 五号 10,5 pt, 小五 9 pt; 1 Q equivale a 0,25 mm.",
-      "el": "Τα μεγέθη δίνονται σε pt, mm, px ή em: δεν υπάρχουν 五号 ή 小四 ούτε το ιαπωνικό Q. Μετατρέψτε τα όπως κάνουν οι κινεζικοί επεξεργαστές κειμένου: 初号 42 pt, 二号 22 pt, 三号 16 pt, 四号 14 pt, 小四 12 pt, 五号 10,5 pt, 小五 9 pt· 1 Q είναι 0,25 mm."
+      "el": "Τα μεγέθη δίνονται σε pt, mm, px ή em: δεν υπάρχουν 五号 ή 小四 ούτε το ιαπωνικό Q. Μετατρέψτε τα όπως κάνουν οι κινεζικοί επεξεργαστές κειμένου: 初号 42 pt, 二号 22 pt, 三号 16 pt, 四号 14 pt, 小四 12 pt, 五号 10,5 pt, 小五 9 pt· 1 Q είναι 0,25 mm.",
+      "ru": "Размеры задаются в pt, mm, px или em: 五号, 小四 и японских Q нет. Пересчитайте их, как это делают китайские текстовые редакторы: 初号 42 пт, 二号 22 пт, 三号 16 пт, 四号 14 пт, 小四 12 пт, 五号 10,5 пт, 小五 9 пт; 1 Q равен 0,25 мм."
     },
     "docs": {
       "slug": "configuration-east-asian",
@@ -2933,7 +3032,8 @@
         "fr": "Grille de caractères",
         "de": "Zeichenraster",
         "it": "Griglia di caratteri",
-        "el": "Πλέγμα χαρακτήρων"
+        "el": "Πλέγμα χαρακτήρων",
+        "ru": "Сетка знаков"
       }
     }
   },
@@ -2949,7 +3049,8 @@
       "fr": "Notes entre les lignes",
       "de": "Anmerkungen zwischen den Zeilen",
       "it": "Note tra le righe",
-      "el": "Σημειώσεις ανάμεσα στις γραμμές"
+      "el": "Σημειώσεις ανάμεσα στις γραμμές",
+      "ru": "Примечания между строками"
     },
     "aliases": {
       "en": [
@@ -3041,7 +3142,8 @@
         "側批",
         "旁批"
       ],
-      "el": ["διαστιχιακές σημειώσεις", "διαστιχιακό σχόλιο", "σημειώσεις ανάμεσα στις γραμμές", "σημειώσεις δίπλα στη στήλη", "πλευρικά σχόλια", "interlinear notes", "interlinear gloss", "notes between the lines", "notes beside the column", "side comments", "側批", "旁批"]
+      "el": ["διαστιχιακές σημειώσεις", "διαστιχιακό σχόλιο", "σημειώσεις ανάμεσα στις γραμμές", "σημειώσεις δίπλα στη στήλη", "πλευρικά σχόλια", "interlinear notes", "interlinear gloss", "notes between the lines", "notes beside the column", "side comments", "側批", "旁批"],
+      "ru": ["межстрочные примечания", "подстрочная глосса", "глоссы между строками", "примечания рядом со столбцом", "комментарии сбоку", "側批", "旁批"]
     },
     "explanation": {
       "en": "Nothing is set between two lines or two columns of text: the gloss written over a word of a medieval manuscript, or the red comment (側批) a Chinese manuscript writes beside a column, has no place of its own. Ruby carries a reading of a few characters beside its base. A longer note goes into the line as warichu (:warichu[…], two rows at half the size), or into a side column as a box fenced with span=\"side\".",
@@ -3054,7 +3156,8 @@
       "fr": "Rien ne se compose entre deux lignes ou deux colonnes de texte : la glose écrite au-dessus d’un mot d’un manuscrit médiéval, ou le commentaire rouge (側批) qu’un manuscrit chinois écrit à côté d’une colonne, n’a pas de place à lui. Le ruby porte une lecture de quelques caractères à côté de sa base. Une note plus longue va dans la ligne en warichu (:warichu[…], deux rangs à la moitié du corps), ou dans une colonne latérale comme encadré délimité avec span=\"side\".",
       "de": "Zwischen zwei Zeilen oder zwei Spalten Text wird nichts gesetzt: die über ein Wort einer mittelalterlichen Handschrift geschriebene Glosse oder der rote Kommentar (側批), den eine chinesische Handschrift neben eine Spalte schreibt, hat keinen eigenen Platz. Ruby trägt eine Lesung von wenigen Zeichen neben ihrer Basis. Eine längere Anmerkung kommt als Warichu in die Zeile (:warichu[…], zwei Reihen in halber Größe) oder als Kasten mit span=\"side\" in eine Nebenspalte.",
       "it": "Niente si compone tra due righe o due colonne di testo: la glossa scritta sopra una parola di un manoscritto medievale, o il commento in rosso (側批) che un manoscritto cinese scrive accanto a una colonna, non ha un posto proprio. Il ruby porta una lettura di pochi caratteri accanto alla sua base. Una nota più lunga va nella riga come warichu (:warichu[…], due file a metà corpo), o in una colonna laterale come riquadro recintato con span=\"side\".",
-      "el": "Τίποτα δεν στοιχειοθετείται ανάμεσα σε δύο γραμμές ή δύο στήλες κειμένου: το σχόλιο γραμμένο πάνω από μια λέξη ενός μεσαιωνικού χειρογράφου, ή το κόκκινο σχόλιο (側批) που γράφει ένα κινεζικό χειρόγραφο δίπλα σε μια στήλη, δεν έχει δική του θέση. Το ruby φέρει μια προφορά λίγων χαρακτήρων δίπλα στη βάση του. Μια μεγαλύτερη σημείωση μπαίνει μέσα στη γραμμή ως warichu (:warichu[…], δύο σειρές στο μισό μέγεθος) ή σε πλευρική στήλη ως πλαίσιο με span=\"side\"."
+      "el": "Τίποτα δεν στοιχειοθετείται ανάμεσα σε δύο γραμμές ή δύο στήλες κειμένου: το σχόλιο γραμμένο πάνω από μια λέξη ενός μεσαιωνικού χειρογράφου, ή το κόκκινο σχόλιο (側批) που γράφει ένα κινεζικό χειρόγραφο δίπλα σε μια στήλη, δεν έχει δική του θέση. Το ruby φέρει μια προφορά λίγων χαρακτήρων δίπλα στη βάση του. Μια μεγαλύτερη σημείωση μπαίνει μέσα στη γραμμή ως warichu (:warichu[…], δύο σειρές στο μισό μέγεθος) ή σε πλευρική στήλη ως πλαίσιο με span=\"side\".",
+      "ru": "Между двумя строками или двумя столбцами текста ничего не набирается: глоссе над словом средневековой рукописи или красному комментарию (側批), который китайская рукопись пишет рядом со столбцом, отдельного места нет. Руби несёт чтение нескольких знаков рядом с их основой. Более длинное примечание идёт в строку как варитю (:warichu[…], две строки половинного размера) или в боковую колонку врезкой со span=\"side\"."
     },
     "docs": {
       "slug": "document-format-inline",
@@ -3069,7 +3172,8 @@
         "fr": "Marques chinoises, ruby et warichu",
         "de": "Chinesische Zeichen, Ruby und Warichu",
         "it": "Segni cinesi, ruby e warichu",
-        "el": "Κινεζικά σημάδια, ruby και warichu"
+        "el": "Κινεζικά σημάδια, ruby και warichu",
+        "ru": "Китайские знаки, руби и варитю"
       }
     }
   },
@@ -3085,7 +3189,8 @@
       "fr": "Un folio pour un feuillet de deux pages",
       "de": "Eine Blattzahl für ein Blatt aus zwei Seiten",
       "it": "Un folio per un foglio di due pagine",
-      "el": "Ένας αριθμός για φύλλο δύο σελίδων"
+      "el": "Ένας αριθμός για φύλλο δύο σελίδων",
+      "ru": "Одна колонцифра на лист из двух страниц"
     },
     "aliases": {
       "en": [
@@ -3176,7 +3281,8 @@
         "葉碼",
         "頁碼"
       ],
-      "el": ["αριθμοί φύλλων", "αριθμός ανά φύλλο", "αριθμός ανά δισέλιδο", "αρίθμηση φύλλων", "αρίθμηση κάθε δεύτερης σελίδας", "leaf numbers", "folio per leaf", "folio per spread", "sheet numbers", "number every other page", "葉碼", "頁碼"]
+      "el": ["αριθμοί φύλλων", "αριθμός ανά φύλλο", "αριθμός ανά δισέλιδο", "αρίθμηση φύλλων", "αρίθμηση κάθε δεύτερης σελίδας", "leaf numbers", "folio per leaf", "folio per spread", "sheet numbers", "number every other page", "葉碼", "頁碼"],
+      "ru": ["нумерация листов", "фолиация", "номер листа", "колонцифра на разворот", "номер через страницу", "葉碼", "頁碼"]
     },
     "explanation": {
       "en": "Page numbers count pages: no counter advances once per spread or per leaf, as the leaf numbers (葉碼) of a woodblock book do. Open each leaf with a hidden level-1 heading that breaks to the page the leaf starts on (parity 'even' in a book bound on the right) and print {chapterNumber} in the design; the text then has to be broken in the Markdown where each leaf ends.",
@@ -3189,7 +3295,8 @@
       "fr": "Les numéros de page comptent des pages : aucun compteur n’avance une fois par double page ou par feuillet, comme le font les numéros de feuillet (葉碼) d’un livre xylographié. Ouvrez chaque feuillet avec un titre de niveau 1 masqué qui saute à la page où commence le feuillet (parité 'even' dans un livre relié à droite) et imprimez {chapterNumber} dans la maquette ; le texte doit alors être coupé dans le Markdown là où chaque feuillet se termine.",
       "de": "Seitenzahlen zählen Seiten: kein Zähler rückt einmal pro Doppelseite oder pro Blatt vor, wie es die Blattzahlen (葉碼) eines Holzdruckbuchs tun. Eröffnen Sie jedes Blatt mit einer verborgenen Überschrift der Ebene 1, die auf die Seite umbricht, auf der das Blatt beginnt (Parität 'even' in einem rechts gebundenen Buch), und drucken Sie {chapterNumber} in der Gestaltung; der Text muss dann im Markdown dort umbrochen werden, wo jedes Blatt endet.",
       "it": "I numeri di pagina contano le pagine: nessun contatore avanza una volta per doppia pagina o per foglio, come fanno i numeri dei fogli (葉碼) di un libro xilografico. Apri ogni foglio con un titolo nascosto di livello 1 che salta alla pagina in cui il foglio comincia (parity 'even' in un libro rilegato a destra) e stampa {chapterNumber} nel progetto; il testo va poi spezzato nel Markdown dove finisce ogni foglio.",
-      "el": "Οι αριθμοί σελίδας μετρούν σελίδες: κανένας μετρητής δεν προχωρά μία φορά ανά δισέλιδο ή ανά φύλλο, όπως οι αριθμοί φύλλων (葉碼) ενός βιβλίου ξυλογραφίας. Ανοίξτε κάθε φύλλο με μια κρυφή επικεφαλίδα επιπέδου 1 που κάνει αλλαγή στη σελίδα όπου αρχίζει το φύλλο (parity 'even' σε βιβλίο με δέσιμο στα δεξιά) και τυπώστε το {chapterNumber} στη σχεδίαση· το κείμενο πρέπει τότε να σπάσει στο Markdown εκεί όπου τελειώνει κάθε φύλλο."
+      "el": "Οι αριθμοί σελίδας μετρούν σελίδες: κανένας μετρητής δεν προχωρά μία φορά ανά δισέλιδο ή ανά φύλλο, όπως οι αριθμοί φύλλων (葉碼) ενός βιβλίου ξυλογραφίας. Ανοίξτε κάθε φύλλο με μια κρυφή επικεφαλίδα επιπέδου 1 που κάνει αλλαγή στη σελίδα όπου αρχίζει το φύλλο (parity 'even' σε βιβλίο με δέσιμο στα δεξιά) και τυπώστε το {chapterNumber} στη σχεδίαση· το κείμενο πρέπει τότε να σπάσει στο Markdown εκεί όπου τελειώνει κάθε φύλλο.",
+      "ru": "Нумерация считает страницы: счётчика, который прибавляет единицу на разворот или на лист, как номера листов (葉碼) ксилографической книги, нет. Начинайте каждый лист скрытым заголовком первого уровня с переходом на страницу, с которой лист начинается (parity 'even' в книге с переплётом справа), и печатайте в оформлении {chapterNumber}; текст тогда придётся разрывать в Markdown там, где заканчивается каждый лист."
     },
     "docs": {
       "slug": "configuration-page-layout",
@@ -3204,7 +3311,8 @@
         "fr": "Numérotation",
         "de": "Seitennummerierung",
         "it": "Numerazione",
-        "el": "Αρίθμηση"
+        "el": "Αρίθμηση",
+        "ru": "Нумерация"
       }
     }
   },
@@ -3220,7 +3328,8 @@
       "fr": "Un filet entre chaque paire de lignes de texte",
       "de": "Eine Linie zwischen je zwei Textzeilen",
       "it": "Un filetto tra ogni coppia di righe di testo",
-      "el": "Μια γραμμή ανάμεσα σε κάθε δύο γραμμές κειμένου"
+      "el": "Μια γραμμή ανάμεσα σε κάθε δύο γραμμές κειμένου",
+      "ru": "Линейка между каждыми двумя строками текста"
     },
     "aliases": {
       "en": [
@@ -3313,7 +3422,8 @@
         "朱絲欄",
         "烏絲欄"
       ],
-      "el": ["γραμμές ανάμεσα στις σειρές", "χαραγμένες στήλες", "χαρακωμένο χαρτί", "γραμμές ανάμεσα σε κάθετες στήλες", "rules between lines", "ruled columns", "ruled paper", "lines between vertical columns", "界行", "朱絲欄", "烏絲欄"]
+      "el": ["γραμμές ανάμεσα στις σειρές", "χαραγμένες στήλες", "χαρακωμένο χαρτί", "γραμμές ανάμεσα σε κάθετες στήλες", "rules between lines", "ruled columns", "ruled paper", "lines between vertical columns", "界行", "朱絲欄", "烏絲欄"],
+      "ru": ["линейки между строками", "разлинованные столбцы", "разлинованная бумага", "линии между вертикальными столбцами", "界行", "朱絲欄", "烏絲欄"]
     },
     "explanation": {
       "en": "The column rule runs between columns, and the character grid's overlay (cjk.grid.show) is a light grey square for every character, a screen aid the PDF leaves out unless renderToPdf gets characterGrid: true. The rules of a woodblock page or of ruled manuscript paper, one between every two lines, are drawn as vertical rule elements in the header, placed from the grid's pitch.",
@@ -3326,7 +3436,8 @@
       "fr": "Le filet de colonne court entre les colonnes, et la surcouche de la grille de caractères (cjk.grid.show) est un carré gris clair pour chaque caractère, une aide à l’écran que le PDF omet sauf si renderToPdf reçoit characterGrid: true. Les filets d’une page xylographiée ou d’un papier à manuscrit réglé, un entre chaque paire de lignes, se dessinent comme des éléments filet verticaux dans l’en-tête, placés d’après le pas de la grille.",
       "de": "Die Spaltenlinie läuft zwischen Spalten, und die Überlagerung des Zeichenrasters (cjk.grid.show) ist ein hellgraues Quadrat für jedes Zeichen, eine Bildschirmhilfe, die das PDF weglässt, sofern renderToPdf nicht characterGrid: true erhält. Die Linien einer Holzdruckseite oder eines linierten Manuskriptpapiers, eine zwischen je zwei Zeilen, werden als senkrechte Linienelemente in der Kopfzeile gezeichnet, nach der Teilung des Rasters platziert.",
       "it": "Il filetto tra le colonne corre tra le colonne, e la sovrapposizione della griglia dei caratteri (cjk.grid.show) è un quadrato grigio chiaro per ogni carattere, un aiuto a schermo che il PDF omette a meno che renderToPdf non riceva characterGrid: true. I filetti di una pagina xilografica o della carta da manoscritto rigata, uno tra ogni coppia di righe, si disegnano come elementi filetto verticali nell’intestazione, posizionati in base al passo della griglia.",
-      "el": "Η γραμμή στηλών τρέχει ανάμεσα σε στήλες, και η επικάλυψη του πλέγματος χαρακτήρων (cjk.grid.show) είναι ένα ανοιχτό γκρι τετράγωνο για κάθε χαρακτήρα, ένα βοήθημα οθόνης που το PDF παραλείπει εκτός αν το renderToPdf πάρει characterGrid: true. Οι γραμμές μιας σελίδας ξυλογραφίας ή ενός χαρακωμένου χαρτιού χειρογράφου, μία ανάμεσα σε κάθε δύο σειρές, σχεδιάζονται ως στοιχεία κατακόρυφης γραμμής στην κεφαλίδα, τοποθετημένα με βάση το βήμα του πλέγματος."
+      "el": "Η γραμμή στηλών τρέχει ανάμεσα σε στήλες, και η επικάλυψη του πλέγματος χαρακτήρων (cjk.grid.show) είναι ένα ανοιχτό γκρι τετράγωνο για κάθε χαρακτήρα, ένα βοήθημα οθόνης που το PDF παραλείπει εκτός αν το renderToPdf πάρει characterGrid: true. Οι γραμμές μιας σελίδας ξυλογραφίας ή ενός χαρακωμένου χαρτιού χειρογράφου, μία ανάμεσα σε κάθε δύο σειρές, σχεδιάζονται ως στοιχεία κατακόρυφης γραμμής στην κεφαλίδα, τοποθετημένα με βάση το βήμα του πλέγματος.",
+      "ru": "Линейка колонок проходит между колонками, а наложение сетки знаков (cjk.grid.show) — это светло-серый квадрат на каждый знак, экранная подсказка, которую PDF опускает, если renderToPdf не получит characterGrid: true. Линейки ксилографической страницы или разлинованной рукописной бумаги, по одной между каждыми двумя строками, рисуются вертикальными линейками в верхнем колонтитуле с шагом сетки."
     },
     "docs": {
       "slug": "configuration-page-layout",
@@ -3341,7 +3452,8 @@
         "fr": "Filet entre colonnes",
         "de": "Spaltenlinie",
         "it": "Filetto tra le colonne",
-        "el": "Γραμμή ανάμεσα στις στήλες"
+        "el": "Γραμμή ανάμεσα στις στήλες",
+        "ru": "Линейка между колонками"
       }
     }
   },
@@ -3357,7 +3469,8 @@
       "fr": "Commentaire composé autour du texte",
       "de": "Kommentar um den Text herum gesetzt",
       "it": "Commento composto attorno al testo",
-      "el": "Σχολιασμός γύρω από το κείμενο"
+      "el": "Σχολιασμός γύρω από το κείμενο",
+      "ru": "Комментарий вокруг текста"
     },
     "aliases": {
       "en": [
@@ -3469,7 +3582,8 @@
         "pagina glossata",
         "pagina del Talmud"
       ],
-      "el": ["σχολιασμός στο περιθώριο", "σχόλια γύρω από το κείμενο", "σελίδα Bulaq", "σχολιασμός σε πλαίσιο", "σελίδα με σχόλια", "σελίδα Ταλμούδ", "hashiya", "ḥāshiya", "hamish", "margin commentary", "commentary around the text", "Bulaq page", "frame commentary", "sharh in the margin", "glossed page", "Talmud page"]
+      "el": ["σχολιασμός στο περιθώριο", "σχόλια γύρω από το κείμενο", "σελίδα Bulaq", "σχολιασμός σε πλαίσιο", "σελίδα με σχόλια", "σελίδα Ταλμούδ", "hashiya", "ḥāshiya", "hamish", "margin commentary", "commentary around the text", "Bulaq page", "frame commentary", "sharh in the margin", "glossed page", "Talmud page"],
+      "ru": ["хашия", "ḥāshiya", "hashiya", "комментарий на полях", "комментарий вокруг текста", "булакское издание", "рамочный комментарий", "шарх на полях", "страница с глоссами", "страница Талмуда"]
     },
     "explanation": {
       "en": "A second text cannot run round three or four sides of the main one, as the ḥāshiya of a Bulaq print or the commentaries of a Talmud page do: body text flows in one column, two, or a column and a half. Set the commentary in the side column of a oneAndHalf layout, as boxes fenced with span=\"side\" beside the passages they explain, and draw the frame and the band with page design elements.",
@@ -3482,7 +3596,8 @@
       "fr": "Un second texte ne peut pas courir sur trois ou quatre côtés du texte principal, comme le font la ḥāshiya d’une impression de Boulaq ou les commentaires d’une page du Talmud : le texte courant s’écoule sur une colonne, deux, ou une colonne et demie. Composez le commentaire dans la colonne latérale d’une mise en page oneAndHalf, sous forme d’encadrés délimités avec span=\"side\" à côté des passages qu’ils expliquent, et dessinez le cadre et le bandeau avec des éléments de maquette de page.",
       "de": "Ein zweiter Text kann nicht um drei oder vier Seiten des Haupttexts herumlaufen, wie die Ḥāshiya eines Bulaq-Drucks oder die Kommentare einer Talmud-Seite: Fließtext fließt in einer Spalte, in zweien oder in anderthalb. Setzen Sie den Kommentar in die Nebenspalte eines oneAndHalf-Layouts, als Kästen mit span=\"side\" neben den Passagen, die sie erläutern, und zeichnen Sie Rahmen und Band mit Gestaltungselementen der Seite.",
       "it": "Un secondo testo non può girare attorno a tre o quattro lati di quello principale, come fanno la ḥāshiya di una stampa di Bulaq o i commenti di una pagina del Talmud: il testo corrente scorre in una colonna, in due o in una colonna e mezza. Componi il commento nella colonna laterale di un’impaginazione oneAndHalf, come riquadri recintati con span=\"side\" accanto ai passi che spiegano, e disegna la cornice e la fascia con gli elementi del progetto di pagina.",
-      "el": "Ένα δεύτερο κείμενο δεν μπορεί να τρέχει γύρω από τις τρεις ή τέσσερις πλευρές του κύριου, όπως η ḥāshiya μιας έκδοσης του Bulaq ή τα σχόλια μιας σελίδας του Ταλμούδ: το κυρίως κείμενο ρέει σε μία στήλη, σε δύο ή σε στήλη και μισή. Στοιχειοθετήστε τον σχολιασμό στην πλευρική στήλη μιας διάταξης oneAndHalf, ως πλαίσια με span=\"side\" δίπλα στα χωρία που εξηγούν, και σχεδιάστε το περίγραμμα και την ταινία με στοιχεία σχεδίασης σελίδας."
+      "el": "Ένα δεύτερο κείμενο δεν μπορεί να τρέχει γύρω από τις τρεις ή τέσσερις πλευρές του κύριου, όπως η ḥāshiya μιας έκδοσης του Bulaq ή τα σχόλια μιας σελίδας του Ταλμούδ: το κυρίως κείμενο ρέει σε μία στήλη, σε δύο ή σε στήλη και μισή. Στοιχειοθετήστε τον σχολιασμό στην πλευρική στήλη μιας διάταξης oneAndHalf, ως πλαίσια με span=\"side\" δίπλα στα χωρία που εξηγούν, και σχεδιάστε το περίγραμμα και την ταινία με στοιχεία σχεδίασης σελίδας.",
+      "ru": "Второй текст не может обходить основной с трёх или четырёх сторон, как хашия булакского издания или комментарии страницы Талмуда: основной текст идёт в одну колонку, в две или в полторы. Поставьте комментарий в боковую колонку вёрстки oneAndHalf врезками со span=\"side\" рядом с фрагментами, которые они объясняют, а рамку и полосу нарисуйте элементами оформления страницы."
     },
     "docs": {
       "slug": "configuration-page-layout",
@@ -3497,7 +3612,8 @@
         "fr": "Mise en page",
         "de": "Layout",
         "it": "Impaginazione",
-        "el": "Διάταξη"
+        "el": "Διάταξη",
+        "ru": "Колонки"
       }
     }
   },
@@ -3513,7 +3629,8 @@
       "fr": "Lettres en pointillés à repasser",
       "de": "Gepunktete Buchstaben zum Nachspuren",
       "it": "Lettere tratteggiate da ripassare",
-      "el": "Γράμματα με στιγμές για αντιγραφή"
+      "el": "Γράμματα με στιγμές για αντιγραφή",
+      "ru": "Пунктирные буквы для обводки"
     },
     "aliases": {
       "en": [
@@ -3566,7 +3683,8 @@
         "lettere puntinate",
         "ripassare le lettere"
       ],
-      "el": ["γράμματα για αντιγραφή", "γραμματοσειρά με στιγμές", "γράμματα με στιγμές", "εξάσκηση γραφής", "tracing letters", "dotted font", "dot letters", "trace font", "handwriting practice"]
+      "el": ["γράμματα για αντιγραφή", "γραμματοσειρά με στιγμές", "γράμματα με στιγμές", "εξάσκηση γραφής", "tracing letters", "dotted font", "dot letters", "trace font", "handwriting practice"],
+      "ru": ["прописи", "пунктирный шрифт", "буквы из точек", "шрифт для прописей", "обучение письму", "tracing letters"]
     },
     "explanation": {
       "en": "Fixed in postext 1.46: a design text's or a chip style's dotted paints the letters as rows of dots along the middle of their strokes, from the face as the browser shapes it, on the canvas, in the HTML and in the PDF (the text kept invisible under the dots), and a design text's repeat fills its line with copies. Up to 1.45 a workbook drew the dots outside the engine, from the outlines of the school face's thin cut, as a picture per word, so a word edited in the Markdown kept its old dots.",
@@ -3579,7 +3697,8 @@
       "fr": "Corrigé dans postext 1.46 : dotted, sur un texte de maquette ou un style de chip, peint les lettres en rangées de points le long du milieu de leurs traits, d’après la police telle que le navigateur la met en forme, dans le Canvas, dans le HTML et dans le PDF (qui garde le texte invisible sous les points), et repeat remplit de copies la ligne d’un texte de maquette. Jusqu’à la 1.45, un cahier dessinait les points hors du moteur, d’après les contours de la graisse fine de l’écriture scolaire, en une image par mot : un mot modifié dans le Markdown gardait ses anciens points.",
       "de": "Behoben in postext 1.46: dotted an einem Designtext oder einem Chip-Stil malt die Buchstaben als Punktreihen entlang der Mitte ihrer Striche, nach der Schrift, wie der Browser sie formt, im Canvas, im HTML und im PDF (das den Text unsichtbar unter den Punkten behält), und repeat füllt die Zeile eines Designtexts mit Abschriften. Bis 1.45 zeichnete ein Schreibheft die Punkte außerhalb der Engine aus den Umrissen des dünnen Schnitts der Schulschrift, als ein Bild pro Wort, sodass ein im Markdown geändertes Wort seine alten Punkte behielt.",
       "it": "Risolto in postext 1.46: dotted, su un testo di grafica o su uno stile di chip, dipinge le lettere come file di puntini lungo il centro dei loro tratti, dal font così come lo forma il browser, nel Canvas, nell’HTML e nel PDF (che tiene il testo invisibile sotto i puntini), e repeat riempie di copie la riga di un testo di grafica. Fino alla 1.45 un quaderno disegnava i puntini fuori dal motore, dai contorni del taglio sottile della scrittura scolastica, come un’immagine per parola, così una parola cambiata nel Markdown teneva i suoi vecchi puntini.",
-      "el": "Διορθώθηκε στο postext 1.46: το dotted ενός κειμένου σχεδίασης ή ενός στιλ ετικέτας ζωγραφίζει τα γράμματα ως σειρές από στιγμές κατά μήκος του μέσου των γραμμών τους, από τη γραμματοσειρά όπως τη διαμορφώνει το πρόγραμμα περιήγησης, στον καμβά, στην HTML και στο PDF (με το κείμενο αόρατο κάτω από τις στιγμές), και το repeat ενός κειμένου σχεδίασης γεμίζει τη γραμμή του με αντίγραφα. Ως την έκδοση 1.45 ένα τετράδιο εργασιών σχεδίαζε τις στιγμές έξω από τη μηχανή, από τα περιγράμματα της λεπτής εκδοχής της σχολικής γραμματοσειράς, ως μια εικόνα ανά λέξη, οπότε μια λέξη που άλλαζε στο Markdown κρατούσε τις παλιές της στιγμές."
+      "el": "Διορθώθηκε στο postext 1.46: το dotted ενός κειμένου σχεδίασης ή ενός στιλ ετικέτας ζωγραφίζει τα γράμματα ως σειρές από στιγμές κατά μήκος του μέσου των γραμμών τους, από τη γραμματοσειρά όπως τη διαμορφώνει το πρόγραμμα περιήγησης, στον καμβά, στην HTML και στο PDF (με το κείμενο αόρατο κάτω από τις στιγμές), και το repeat ενός κειμένου σχεδίασης γεμίζει τη γραμμή του με αντίγραφα. Ως την έκδοση 1.45 ένα τετράδιο εργασιών σχεδίαζε τις στιγμές έξω από τη μηχανή, από τα περιγράμματα της λεπτής εκδοχής της σχολικής γραμματοσειράς, ως μια εικόνα ανά λέξη, οπότε μια λέξη που άλλαζε στο Markdown κρατούσε τις παλιές της στιγμές.",
+      "ru": "Исправлено в postext 1.46: dotted у текста оформления или у стиля плашки рисует буквы рядами точек по середине штрихов, по начертанию в том виде, в каком его формирует браузер: на холсте, в HTML и в PDF (текст остаётся невидимым под точками), а repeat текста оформления заполняет строку копиями. До 1.45 включительно в прописях точки рисовали вне движка, по контурам тонкого начертания школьного шрифта, отдельной картинкой на слово, и слово, исправленное в Markdown, сохраняло старые точки."
     },
     "docs": {
       "slug": "configuration-headers-footers",
@@ -3594,7 +3713,8 @@
         "fr": "Éléments de texte",
         "de": "Textelemente",
         "it": "Elementi di testo",
-        "el": "Στοιχεία κειμένου"
+        "el": "Στοιχεία κειμένου",
+        "ru": "Текстовые элементы"
       }
     },
     "fixedIn": "1.46.0"
@@ -3608,6 +3728,7 @@
       "de": "Dezimalzahlen im schriftlichen Rechnen",
       "it": "Decimali nelle operazioni in colonna",
       "el": "Δεκαδικοί σε κάθετες πράξεις",
+      "ru": "Десятичные дроби в столбик",
       "pt": "Decimais nas contas armadas",
       "zh": "竖式中的小数",
       "ja": "筆算の小数",
@@ -3638,6 +3759,7 @@
         "operazioni con la virgola"
       ],
       "el": ["δεκαδικές προσθέσεις", "υποδιαστολή σε στήλες", "πράξεις με χρήματα", "decimal sums", "decimal point in columns", "money sums"],
+      "ru": ["десятичные дроби", "запятая под запятой", "примеры с деньгами", "сложение десятичных дробей в столбик"],
       "pt": [
         "contas com vírgula",
         "decimais armados"
@@ -3663,7 +3785,8 @@
       "fr": "Corrigé dans postext 1.60 : un exercice d'opérations lit les décimaux écrits avec une virgule ou un point (12,5 + 3,75), et dans une addition ou une soustraction les virgules sont alignées l'une sous l'autre. Une multiplication par un nombre de deux chiffres ou plus imprime une ligne par produit partiel (arithmetic.partialProducts), et arithmetic.working choisit les lignes gardées sous une division. Une division par un décimal n'est toujours pas lue. Jusqu'à la 1.59, les opérations ne prenaient que des entiers : les décimaux restaient dans un texte à trous ([[0,75]]) ou l'on comptait en centimes.",
       "de": "Behoben in postext 1.60: eine Rechenübung liest Dezimalzahlen mit Komma oder Punkt (12,5 + 3,75), und bei Addition und Subtraktion stehen die Kommas untereinander. Eine Multiplikation mit einer mindestens zweistelligen Zahl druckt eine Zeile je Teilprodukt (arithmetic.partialProducts), und arithmetic.working wählt die Zeilen unter einer schriftlichen Division. Eine Division durch eine Dezimalzahl wird weiterhin nicht gelesen. Bis 1.59 nahmen die Rechnungen nur ganze Zahlen, Dezimalzahlen blieben also in einer Lückenübung ([[0,75]]), oder man rechnete in Cent.",
       "it": "Risolto in postext 1.60: un esercizio di operazioni legge i decimali scritti con la virgola o con il punto (12,5 + 3,75), e in un'addizione o una sottrazione le virgole stanno una sotto l'altra. Una moltiplicazione per un numero di due cifre o più stampa una riga per ogni prodotto parziale (arithmetic.partialProducts), e arithmetic.working sceglie le righe che restano sotto una divisione. Una divisione per un decimale non viene ancora letta. Fino alla 1.59 le operazioni accettavano solo numeri interi, quindi i decimali restavano in un esercizio di completamento ([[0,75]]) o si lavorava in centesimi.",
-      "el": "Διορθώθηκε στο postext 1.60: μια άσκηση πράξεων διαβάζει δεκαδικούς γραμμένους με κόμμα ή τελεία (12,5 + 3,75), και μια πρόσθεση ή αφαίρεση βάζει τις υποδιαστολές τη μία κάτω από την άλλη. Ένας πολλαπλασιασμός με αριθμό δύο ή περισσότερων ψηφίων τυπώνει μια γραμμή για κάθε μερικό γινόμενο (arithmetic.partialProducts), και το arithmetic.working επιλέγει τις γραμμές που μένουν κάτω από μια διαίρεση. Η διαίρεση με δεκαδικό εξακολουθεί να μη διαβάζεται. Ως την έκδοση 1.59 οι πράξεις δέχονταν μόνο ακέραιους, οπότε οι δεκαδικοί έμεναν σε άσκηση συμπλήρωσης κενών ([[0,75]]) ή οι πράξεις γίνονταν σε λεπτά."
+      "el": "Διορθώθηκε στο postext 1.60: μια άσκηση πράξεων διαβάζει δεκαδικούς γραμμένους με κόμμα ή τελεία (12,5 + 3,75), και μια πρόσθεση ή αφαίρεση βάζει τις υποδιαστολές τη μία κάτω από την άλλη. Ένας πολλαπλασιασμός με αριθμό δύο ή περισσότερων ψηφίων τυπώνει μια γραμμή για κάθε μερικό γινόμενο (arithmetic.partialProducts), και το arithmetic.working επιλέγει τις γραμμές που μένουν κάτω από μια διαίρεση. Η διαίρεση με δεκαδικό εξακολουθεί να μη διαβάζεται. Ως την έκδοση 1.59 οι πράξεις δέχονταν μόνο ακέραιους, οπότε οι δεκαδικοί έμεναν σε άσκηση συμπλήρωσης κενών ([[0,75]]) ή οι πράξεις γίνονταν σε λεπτά.",
+      "ru": "Исправлено в postext 1.60: упражнение на вычисления читает десятичные дроби с запятой или точкой (12,5 + 3,75), а в сложении и вычитании десятичные знаки стоят друг под другом. Умножение на число из двух и более цифр печатает строку для каждого неполного произведения (arithmetic.partialProducts), а arithmetic.working выбирает, какие строки остаются под делением уголком. Деление на десятичную дробь пока не читается. До 1.59 включительно принимались только целые числа, и дроби оставались в упражнении с пропусками ([[0,75]]) или примеры считали в копейках."
     },
     "docs": {
       "slug": "exercises",
@@ -3675,6 +3798,7 @@
         "de": "Schriftliches Rechnen",
         "it": "Operazioni in colonna",
         "el": "Κάθετες πράξεις",
+        "ru": "Действия столбиком",
         "pt": "Contas armadas",
         "zh": "竖式计算",
         "ja": "筆算",
@@ -3695,7 +3819,8 @@
       "fr": "Une lecture au-dessus d'un blanc",
       "de": "Eine Lesung über einer Lücke",
       "it": "Una lettura sopra uno spazio vuoto",
-      "el": "Προφορά πάνω από κενό"
+      "el": "Προφορά πάνω από κενό",
+      "ru": "Чтение над пропуском"
     },
     "aliases": {
       "en": [
@@ -3743,7 +3868,8 @@
         "pinyin sopra le caselle",
         "furigana sopra gli spazi"
       ],
-      "el": ["pinyin πάνω από κουτάκια", "furigana πάνω από κενά", "γράψτε τους χαρακτήρες", "pinyin over boxes", "furigana over blanks", "write the characters", "看拼音写词语"]
+      "el": ["pinyin πάνω από κουτάκια", "furigana πάνω από κενά", "γράψτε τους χαρακτήρες", "pinyin over boxes", "furigana over blanks", "write the characters", "看拼音写词语"],
+      "ru": ["пиньинь над клетками", "фуригана над пропусками", "впишите иероглифы", "看拼音写词语"]
     },
     "explanation": {
       "en": "Fixed in postext 1.60: a ruby in a blank prints its reading over the blank, in the pupil's book too ([[{春天|chūn tiān}]]), and cells=\"2 2 3\" sizes an open question's squares to its words, a group of 田字格 for each. Up to 1.59 a ruby inside a [[gap]] was hidden with the answer and a 田字格 area took the whole measure, so a 看拼音写词语 or 漢字の書き取り exercise set each reading on a line of its own and the blank as a box under it, four to a row in a :::columns group.",
@@ -3756,7 +3882,8 @@
       "fr": "Corrigé dans postext 1.60 : un ruby dans un blanc imprime sa lecture au-dessus du blanc, dans le livre de l'élève aussi ([[{春天|chūn tiān}]]), et cells=\"2 2 3\" règle les cases d'une question ouverte sur ses mots, un groupe de 田字格 pour chacun. Jusqu'à la 1.59, un ruby dans un [[blanc]] disparaissait avec la réponse et la zone de 田字格 occupait toute la justification : un exercice 看拼音写词语 ou 漢字の書き取り mettait chaque lecture sur sa propre ligne et le blanc en case dessous, quatre par rangée dans un groupe :::columns.",
       "de": "Behoben in postext 1.60: ein Ruby in einer Lücke druckt seine Lesung über der Lücke, auch im Schülerheft ([[{春天|chūn tiān}]]), und cells=\"2 2 3\" teilt die Kästchen einer offenen Frage nach ihren Wörtern ein, eine Gruppe 田字格 je Wort. Bis 1.59 wurde ein Ruby in einer [[Lücke]] mit der Antwort ausgeblendet, und das 田字格-Feld nahm die ganze Satzbreite ein; eine Übung 看拼音写词语 oder 漢字の書き取り setzte deshalb jede Lesung in eine eigene Zeile und die Lücke als Kasten darunter, vier je Reihe in einer :::columns-Gruppe.",
       "it": "Risolto in postext 1.60: un ruby dentro uno spazio stampa la sua lettura sopra lo spazio, anche nel libro dell'alunno ([[{春天|chūn tiān}]]), e cells=\"2 2 3\" adatta le caselle di una domanda aperta alle sue parole, un gruppo di 田字格 per ognuna. Fino alla 1.59 un ruby dentro uno [[spazio]] si nascondeva con la risposta e l'area di 田字格 occupava tutta la giustezza, quindi un esercizio 看拼音写词语 o 漢字の書き取り metteva ogni lettura su una riga propria e lo spazio come una casella sotto, quattro per fila in un gruppo :::columns.",
-      "el": "Διορθώθηκε στο postext 1.60: ένα ruby μέσα σε κενό τυπώνει την προφορά του πάνω από το κενό, και στο βιβλίο του μαθητή ([[{春天|chūn tiān}]]), και το cells=\"2 2 3\" δίνει στα τετράγωνα μιας ανοιχτής ερώτησης το μέγεθος των λέξεών της, μια ομάδα 田字格 για την καθεμιά. Ως την έκδοση 1.59 ένα ruby μέσα σε [[gap]] κρυβόταν μαζί με την απάντηση και μια περιοχή 田字格 έπιανε όλο το πλάτος στοιχειοθεσίας, οπότε μια άσκηση 看拼音写词语 ή 漢字の書き取り έβαζε κάθε προφορά σε δική της γραμμή και το κενό ως κουτί από κάτω, τέσσερα σε κάθε σειρά, σε μια ομάδα :::columns."
+      "el": "Διορθώθηκε στο postext 1.60: ένα ruby μέσα σε κενό τυπώνει την προφορά του πάνω από το κενό, και στο βιβλίο του μαθητή ([[{春天|chūn tiān}]]), και το cells=\"2 2 3\" δίνει στα τετράγωνα μιας ανοιχτής ερώτησης το μέγεθος των λέξεών της, μια ομάδα 田字格 για την καθεμιά. Ως την έκδοση 1.59 ένα ruby μέσα σε [[gap]] κρυβόταν μαζί με την απάντηση και μια περιοχή 田字格 έπιανε όλο το πλάτος στοιχειοθεσίας, οπότε μια άσκηση 看拼音写词语 ή 漢字の書き取り έβαζε κάθε προφορά σε δική της γραμμή και το κενό ως κουτί από κάτω, τέσσερα σε κάθε σειρά, σε μια ομάδα :::columns.",
+      "ru": "Исправлено в postext 1.60: руби внутри пропуска печатает чтение над ним, в том числе в книге ученика ([[{春天|chūn tiān}]]), а cells=\"2 2 3\" подбирает клетки открытого вопроса под слова: по группе 田字格 на каждое. До 1.59 включительно руби внутри [[пропуска]] скрывалось вместе с ответом, а область 田字格 занимала всю ширину, и в упражнении 看拼音写词语 или 漢字の書き取り каждое чтение набирали отдельной строкой, а пропуск — рамкой под ней, по четыре в ряд в группе :::columns."
     },
     "docs": {
       "slug": "exercises",
@@ -3768,6 +3895,7 @@
         "de": "Lückentexte und Wortspeicher",
         "it": "Completamento e riquadro di parole",
         "el": "Κενά και τράπεζες λέξεων",
+        "ru": "Пропуски и банки слов",
         "pt": "Lacunas e banco de palavras",
         "zh": "填空题与词库",
         "ja": "穴埋めと語群",

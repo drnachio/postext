@@ -285,11 +285,12 @@
               "fr",
               "de",
               "it",
-              "el"
+              "el",
+              "ru"
             ]
           },
           "minItems": 1,
-          "maxItems": 11,
+          "maxItems": 12,
           "uniqueItems": true
         }
       }
@@ -935,6 +936,10 @@
           "minLength": 1
         },
         "el": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ru": {
           "type": "string",
           "minLength": 1
         }
