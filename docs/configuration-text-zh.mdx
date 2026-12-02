@@ -280,6 +280,18 @@ export const metadata = {
       <td><code>operatorBreaks: 'avoid'</code> 时，在单独符号旁断一次行给算法增加的缺陷值（计入段落），与 <code>citationBreakPenalty</code> 同一尺度。</td>
     </tr>
     <tr>
+      <td><code>wordTies</code></td>
+      <td><code>'allow' | 'warn' | 'avoid'</code></td>
+      <td>文档<code>locale</code>用西里尔字母书写时为<code>'avoid'</code>，否则为<code>'allow'</code></td>
+      <td>这类语言连在一起的词：短的前置词、连词或语气词与后面的词（<code>в лесу</code>），后附语气词与前面的词（<code>сказал бы</code>），姓名缩写与姓氏，数字与单位，<code>№</code>、<code>§</code>和缩写与它们引出的内容，<code>и т. д.</code>的各部分，大数的各组，以及破折号与前面的词。级别与 <code>citationBreaks</code> 相同，警告为 <code>wordTie</code>（设为 <code>'avoid'</code> 时，留在行末的短词不报告）。标题、题注、注释和单元格同样适用。设为 <code>'avoid'</code> 时，一行对话开头的破折号后的空格保持自身宽度。对其他语言不起作用。见<a href="/zh/docs/cyrillic-layout#连在一起的词">连在一起的词</a>。postext 1.100起。</td>
+    </tr>
+    <tr>
+      <td><code>wordTiePenalty</code></td>
+      <td><code>number</code></td>
+      <td><code>50000</code></td>
+      <td><code>wordTies: 'avoid'</code> 时，在两个这样的词之间断一次行给算法增加的缺陷值（计入段落），与 <code>citationBreakPenalty</code> 同一尺度；短词只算一半。</td>
+    </tr>
+    <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
@@ -338,7 +350,7 @@ export const metadata = {
 
 ### 排版惯例
 
-`bodyText`的排版规则（断词规则、`stacks`、`citationBreaks`、`operatorBreaks`、`hyphenateAcrossColumns`及其限度和惩罚）默认关闭，所以任何书都不会改变。按某种排版传统排的书可以一次采用这些规则：引擎以排版惯例的形式提供五种传统的规则（自postext 1.80起），它们是只含`composition`部分的设计（见[设计文件](/zh/docs/configuration-bundles#设计文件)）。每种惯例只设置该传统明确规定的规则；其他规则保持默认值，惩罚值取引擎的值。
+`bodyText`的排版规则（断词规则、`stacks`、`citationBreaks`、`operatorBreaks`、`wordTies`、`hyphenateAcrossColumns`及其限度和惩罚）默认关闭，只有`wordTies`在用西里尔字母书写的语言中例外。按某种排版传统排的书可以一次采用这些规则：引擎以排版惯例的形式提供六种传统的规则（自postext 1.80起），它们是只含`composition`部分的设计（见[设计文件](/zh/docs/configuration-bundles#设计文件)）。每种惯例只设置该传统明确规定的规则；其他规则保持默认值，惩罚值取引擎的值。
 
 <table>
   <thead>
@@ -350,10 +362,11 @@ export const metadata = {
     <tr><td>英语（英国）、<code>composition-en-gb</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 2</code>）、<code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>法语、<code>composition-fr</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 3</code>）、<code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>德语、<code>composition-de</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 3</code>）</td></tr>
+    <tr><td>俄语、<code>composition-ru</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 4</code>）、<code>hyphenateAcrossColumns: false</code></td></tr>
   </tbody>
 </table>
 
-惯例本身不会改变任何东西。在沙盒中，五种惯例都在设计图库里，排版规则组会提供书的语言对应的惯例（见[版面设计面板](/zh/docs/sandbox-design-checks)）；命令行用`--composition`设置（见[命令行](/zh/docs/command-line#design)）；在代码中写作`applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`。应用一种惯例会设置它的规则，并把其他排版规则恢复为默认值；字体排印、断词语言和单词例外保持不变。加泰罗尼亚语、意大利语和葡萄牙语还没有惯例。
+惯例本身不会改变任何东西。在沙盒中，六种惯例都在设计图库里，排版规则组会提供书的语言对应的惯例（见[版面设计面板](/zh/docs/sandbox-design-checks)）；命令行用`--composition`设置（见[命令行](/zh/docs/command-line#design)）；在代码中写作`applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`。应用一种惯例会设置它的规则，并把其他排版规则恢复为默认值；字体排印、断词语言和单词例外保持不变。加泰罗尼亚语、意大利语和葡萄牙语还没有惯例。
 
 ### 引用块
 

@@ -52,7 +52,19 @@ export type HyphenationLocale =
   | 'ca'
   | 'nl'
   | 'el'
-  | 'grc';
+  | 'grc'
+  | 'ru'
+  | 'uk'
+  | 'be'
+  | 'bg'
+  | 'sr'
+  | 'mk'
+  | 'kk'
+  | 'ky'
+  | 'tt'
+  | 'ba'
+  | 'tg'
+  | 'mn';
 
 /**
  * A BCP 47 language tag: one of the bundled {@link HyphenationLocale} ids,

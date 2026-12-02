@@ -1,0 +1,41 @@
+---
+title: "Abaï et cinq poètes de la steppe, anthologie kazakhe"
+summary: "Une anthologie de huit pages en six langues cyrilliques : un livre kazakh, un poème par langue, des gloses en pied et l’ornement des feutres."
+plain: "Une petite anthologie qui s’ouvre sur Abaï et continue avec des poèmes en kirghize, tatar, bachkir, mongol et tadjik. Les mots difficiles sont expliqués en kazakh au pied de la page, et l’ornement vient des tapis de feutre de la steppe."
+description: "Abaï, Toktogoul, Toukaï, Akmoulla, Natsagdorj et Roudaki dans un livre Postext : locale 'kk', vers par langue, notes par page et bordures shyrdak."
+question: "Comment composer une anthologie en kazakh, kirghize, tatar, bachkir, mongol et tadjik ?"
+aliases: ["kazakh", "kirghize", "tatar", "bachkir", "mongol", "tadjik", "Abaï", "anthologie", "gloses", "shyrdak", "poésie de la steppe", "Қазақша", "Абай", "шырдақ", "қошқар мүйіз"]
+---
+
+## Ce que vous allez composer
+
+Дала үні (*La voix de la steppe*), un cahier de 145 × 215 mm en huit pages. La couverture est un tapis de feutre aux carreaux de cornes de bélier, au-dessus du titre et du sommaire. Le *Premier mot* d’Abaï et la première strophe de ses *Huitains* remplissent une double page ; un poème en kirghize, tatar, bachkir, mongol et tadjik prend une page chacun, sous un panneau à la couleur du poète avec le chiffre romain, le titre, le nom, les dates et la langue. Les mots archaïques ou étrangers sont glosés en kazakh en pied. Le texte est en Alegreya, les titres en Piazzolla. Seul le colophon suit la langue de l’édition.
+
+## Préparation
+
+### 1 · Un livre kazakh, des poèmes en cinq autres langues
+
+Le code est dans [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'kk'` donne au livre sa [césure](/fr/docs/cyrillic-layout#césure-en-douze-langues), ses [mots gardés ensemble](/fr/docs/cyrillic-layout#mots-gardés-ensemble) et ses [notes](/fr/docs/cyrillic-layout#notes-comptées-par-page), comptées de nouveau à chaque page et renfoncées de 1,5 em. Chacun des autres poèmes est un `:::verse{lang=ky}`, composé et balisé dans sa langue dans le PDF et le HTML. `align: 'center'` centre chaque poème sur son vers le plus long, `keepStanzas: 8` garde une strophe sur une page, et deux espaces en tête de vers le renfoncent.
+
+### 2 · Un panneau de feutre à la couleur du poète
+
+<Excerpt region="opener" />
+
+Le titre porte ce que le panneau imprime : `# Үлгү ырлар {tone="blue" author="Тоқтоғұл Сатылғанов" when="1864–1933" tongue="қырғызша"}`. `panel-{attr.tone}` nomme le dessin, si bien qu’une composition sert quatre couleurs, et le même `author` arrive au sommaire et au pied de page. `numberingTemplate: '{1:I}'` écrit le chiffre romain. Une seconde pièce du même poète prend le style `run-on`, sans saut de page et avec une bordure étroite.
+
+### 3 · Le sommaire sur la couverture
+
+<Excerpt region="cover" />
+
+Le titre de couverture réserve le tapis et le titre par `minHeight`, et `:::toc` suit dans le flux. `toc.subtitle` imprime l’`author` de chaque titre au-dessous. La couverture n’est ni numérotée ni listée.
+
+### 4 · Des cornes de bélier en demi-cercles
+
+<Excerpt region="art" />
+
+Une corne est faite de deux demi-cercles, de rayon 10 puis 6, sur une tige commune. Quatre paires tournées autour d’un losange font le carreau ; une rangée de paires, l’une en haut, l’autre en bas, la bordure. Le trait et le vide ont presque la même largeur, comme dans un *shyrdak*, où chaque feutre est taillé pour entrer dans l’autre.
+
+## Erreurs fréquentes
+
+- Vérifiez le caractère lettre à lettre avant de le choisir. Alegreya et Piazzolla ont ә ғ қ ң ө ұ ү һ ҙ ҫ ҡ ҳ ҷ ӣ ӯ ; il en manque à Literata, Spectral et Old Standard. Elles viennent des fichiers `cyrillic-ext` que charge `kitCyrillicFonts`.
+- Un titre sans `tone` ne nomme aucun dessin, et son panneau reste vide. Donnez à chaque poème l’un des quatre.

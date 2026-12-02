@@ -1,0 +1,43 @@
+---
+title: "Poemas ucranianos en una edición de regalo"
+summary: "Tres poemas de Shevchenko a 130 × 200 mm: estrofas centradas, notas con asterisco por página, fechas debajo y cenefas de punto de cruz hechas en código."
+plain: "Un librito de regalo con poemas ucranianos de Tarás Shevchenko. Tiene una portada roja con bordado, una cenefa sobre el título de cada poema y notas breves marcadas con asteriscos."
+description: "Poemas ucranianos con Postext: locale 'uk', estrofas :::verse, notas con asterisco por página, fechas en cursiva y una cenefa bordada en cada poema."
+question: "¿Cómo compongo un libro de poemas en ucraniano, con estrofas, fechas y notas?"
+aliases: ["ucraniano", "cirílico", "poemas", "poesía", "verso", "estrofa", "edición de regalo", "bordado", "punto de cruz", "notas con asterisco", "portada", "Шевченко", "Кобзар", "поезія", "вишиванка", "Vollkorn", "Yeseva One", "84x108/32", "uk"]
+---
+
+## Lo que vas a componer
+
+Seis páginas de una edición de regalo del *Кобзар* de Tarás Shevchenko, a 130 × 200 mm, el formato 84 × 108/32 ya cortado: una portada rojo cereza con cenefas de punto de cruz, una nota sobre el texto y tres poemas. De «Причинна» va su célebre comienzo, «Реве та стогне Дніпр широкий»; «Заповіт» y «Садок вишневий коло хати» van enteros. Cada poema se abre bajo una cenefa de puntadas rojas y negras. El verso es Vollkorn de 11 sobre 15,5 pt; los títulos, Yeseva One, un tipo grueso con las formas redondas de la gráfica de Kiev hacia 1917. Las fechas y lugares van en cursiva bajo los poemas y las notas llevan asterisco. La nota sobre el texto cambia de lengua con la edición; los poemas quedan en ucraniano.
+
+## Elaboración
+
+### 1 · El locale ucraniano y un bloque de verso
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `locale: 'uk'` elige la partición y las uniones del ucraniano, cuenta las notas de nuevo en cada página y las sangra ([composición en cirílico](/es/docs/cyrillic-layout)). Cada poema es un bloque `:::verse` ([directivas](/es/docs/document-format-directives)) escrito como se imprime, con una línea en blanco entre estrofas. `align: 'center'` centra el bloque por su verso más largo y todos empiezan en el mismo borde. `[^1]` va pegada a su palabra, y `numberFormat: 'symbols'` la marca * ([notas](/es/docs/configuration-notes-references)). `:::paragraphs{style="date"}` compone la fecha.
+
+### 2 · 84 × 108/32, 28 líneas
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` es un formato de pliego soviético y ucraniano que se corta a 130 × 200 mm. El margen inferior es lo que dejan 28 líneas, de modo que la caja acaba siempre en una línea entera. Los márgenes exteriores son mayores que los interiores y se cambian con `mirror`. `SHIFT` centra cabeceras y folios sobre el texto, que está a 1 mm del centro de la página.
+
+### 3 · Una página roja y una cenefa por poema
+
+<Excerpt region="openers" />
+
+`# Кобзар {style="title-page" place="Київ"}` llena la página 1: con `span: 'page'` y sin márgenes, su diseño llega al corte y toma el autor y el subtítulo del frontmatter. `# Заповіт {style="poem" kicker="…"}` da a cada poema la cenefa, el título y una línea en cursiva; `minHeight` de siete líneas hace que todos empiecen a la misma altura.
+
+### 4 · Un bordado contado en una cuadrícula
+
+<Excerpt region="embroidery" />
+
+Las cenefas son SVG hechos de puntadas ×, un trazado por hilo. Un pétalo son las casillas con b de 1 a 4 y a de b + 1 a b + 4, llevadas a los ocho octantes con valores absolutos; un rombo y dos pirámides llenan el hueco cada 24 casillas. 121 puntadas ocupan la medida y 145 la página, así que en el medio hay siempre una rosa entera.
+
+## Errores frecuentes
+
+- Escribe el apóstrofo ’ (U+2019) en сем’ї y з’їли. Una ' recta se lee como el signo de los pies.
+- Un estilo de título pone su propio salto: da a `poem` su `breakBefore` o el poema sigue al anterior.
+- `hyphenation` en un estilo de párrafo es un booleano. El texto en otra lengua lleva `:::paragraphs{lang="es"}`, que trae también los patrones de esa lengua.
+- Comprueba que un tipo de rotular tiene ґ, є, і e ї antes de elegirlo; muchos tipos cirílicos se quedan en el ruso.

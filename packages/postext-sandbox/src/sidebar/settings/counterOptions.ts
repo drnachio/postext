@@ -1,6 +1,6 @@
 import type { ResourceCounterFormat, ResourceCounterReset } from 'postext';
 import type { SandboxLabels } from '../../types/labels.js';
-import { arabicNumberFormatOptions, eastAsianNumberFormatOptions } from './eastAsianOptions.js';
+import { arabicNumberFormatOptions, cyrillicNumberFormatOptions, eastAsianNumberFormatOptions } from './eastAsianOptions.js';
 
 /** The ways a counter is written: resource types, numbered boxes and
  *  numbered equations offer the same list. */
@@ -13,6 +13,7 @@ export function counterFormatOptions(labels: SandboxLabels): { value: ResourceCo
     { value: 'alpha-upper', label: labels.counterFormatAlphaUpper },
     ...eastAsianNumberFormatOptions(labels),
     ...arabicNumberFormatOptions(labels),
+    ...cyrillicNumberFormatOptions(labels),
   ];
 }
 

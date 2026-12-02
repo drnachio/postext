@@ -73,7 +73,7 @@ describe("processTerm", () => {
   });
 
   it("maps site locales to search locales", () => {
-    expect(["en", "es", "zh", "ja", "fr", "de", "it", "nl"].map(searchLocale)).toEqual(["en", "es", "zh", "ja", "fr", "de", "it", "en"]);
+    expect(["en", "es", "zh", "ja", "fr", "de", "it", "ru", "nl"].map(searchLocale)).toEqual(["en", "es", "zh", "ja", "fr", "de", "it", "ru", "en"]);
   });
 
   it("lowercases and strips diacritics", () => {
@@ -245,6 +245,26 @@ describe("ranking helpers", () => {
   });
 });
 
+describe("processTerm in Russian", () => {
+  const ru = (term: string) => processTerm(term, "ru");
+  it("folds the cases and numbers of a noun onto one term", () => {
+    expect(ru("таблицы")).toBe(ru("таблица"));
+    expect(ru("таблицами")).toBe(ru("таблице"));
+    expect(ru("шрифтов")).toBe(ru("шрифт"));
+    expect(ru("колонками")).toBe(ru("колонка"));
+    expect(ru("стили")).toBe(ru("стиль"));
+    expect(ru("нумерованный")).toBe(ru("нумерованные"));
+    expect(ru("примечания")).toBe(ru("примечание"));
+  });
+  it("drops Russian stop words, folds ё and leaves Latin words alone", () => {
+    expect(ru("Как")).toBeNull();
+    expect(ru("ещё")).toBeNull();
+    expect(ru("мой")).toBeNull();
+    expect(ru("переплёт")).toBe(ru("переплет"));
+    expect(ru("markdown")).toBe("markdown");
+  });
+});
+
 describe("processTerm in Catalan", () => {
   const ca = (term: string) => processTerm(term, "ca");
   it("folds a feminine plural and its singular onto one term", () => {
@@ -402,7 +422,7 @@ describe("Japanese", () => {
     }),
   ];
 
-  for (const locale of ["en", "es", "ca", "zh", "ar", "ja", "pt", "fr", "de", "it"] as const) {
+  for (const locale of ["en", "es", "ca", "zh", "ar", "ja", "pt", "fr", "de", "it", "el", "ru"] as const) {
     it(`finds recipes by their Japanese words in the ${locale} index`, () => {
       const mini = new MiniSearch<SearchDocument>(MINISEARCH_OPTIONS[locale]);
       mini.addAll(RECIPES_JA.map((r) => searchDocument(r, FACETS)));

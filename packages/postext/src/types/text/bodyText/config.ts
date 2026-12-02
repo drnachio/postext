@@ -448,6 +448,24 @@ export interface BodyTextConfig {
    *  'avoid'`, in demerits added to the paragraph's (see
    *  {@link citationBreakPenalty}). Default 10000. */
   operatorBreakPenalty?: number;
+  /** The words a language keeps together (#1747), in documents written in
+   *  Cyrillic: a short preposition, conjunction or particle with the next
+   *  word («в лесу»), an enclitic with the one before («сказал бы»),
+   *  initials with the surname, a number with its unit, №, § and an
+   *  abbreviation with what they announce, the parts of «и т. д.», the
+   *  groups of a large number, and a dash with the word before it. The
+   *  levels are those of {@link citationBreaks}, the warning a `wordTie`
+   *  one (under `'avoid'`, for the ties no editor breaks: a preposition
+   *  left at a line end is not reported). Headings, captions, notes and
+   *  cells too. The dash that opens a line of dialogue keeps its space at
+   *  its own width under `'avoid'`. Default `'avoid'` in a document whose
+   *  `locale` is written in Cyrillic, else `'allow'`; no effect in the
+   *  other languages. */
+  wordTies?: CompositionRule;
+  /** Cost of a break between two such words under `wordTies: 'avoid'`, in
+   *  demerits added to the paragraph's (see {@link citationBreakPenalty});
+   *  a preposition or a particle costs half of it. Default 50000. */
+  wordTiePenalty?: number;
   /** When true, list items also receive the runt penalty (not just paragraphs).
    *  Only effective when `avoidRunts` is true. Default true. */
   avoidRuntsInLists?: boolean;

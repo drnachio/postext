@@ -128,7 +128,7 @@ Everything below ships today in `postext` and its companion packages (`postext-p
 ### Optimal justification
 
 - Knuth-Plass optimal line breaking — whole paragraphs are broken globally, not greedily line by line. A Rust build of the breaker, compiled to WebAssembly, answers where WebAssembly is available, with the same breaks as the TypeScript one.
-- TeX-pattern hyphenation in 9 languages (English, Spanish, French, German, Italian, Portuguese, Catalan with the IEC rule for *l·l*, Dutch, Greek in monotonic and polytonic spelling); overlong words are divided by syllable, then by character.
+- TeX-pattern hyphenation in 21 languages (English, Spanish, French, German, Italian, Portuguese, Catalan with the IEC rule for *l·l*, Dutch, Greek in monotonic and polytonic spelling, and, in Cyrillic, Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian, Kazakh, Kyrgyz, Tatar, Bashkir, Tajik and Mongolian); overlong words are divided by syllable, then by character.
 - Orphan, widow, and runt control, plus keep-together rules (a heading with its first lines, a colon with the list it introduces).
 
 ### Resources as first-class citizens
@@ -184,6 +184,7 @@ Everything below ships today in `postext` and its companion packages (`postext-p
 - A book in several languages keeps **general settings** that every edition reads and, per language, an **override** with only the fields that language sets differently (the faces of its script, a label's wording), merged field by field (`configVersion` 21).
 - Chinese (Simplified, Traditional, Hong Kong), horizontal or vertical: line breaking, punctuation widths and hanging punctuation, Han–Latin spacing, the character grid, emphasis dots, proper-name and book-title marks, ruby (pinyin, zhuyin) and warichu. See [Chinese layout](https://postext.dev/en/docs/chinese-layout).
 - Arabic (Modern Standard and Classical): the bidirectional algorithm, right-bound books with right-to-left spreads, words shaped whole through HarfBuzz in the PDF, kashida justification instead of letter-spacing, vowel marks, Arabic-Indic digits and number words, and classical verse. See [Arabic layout](https://postext.dev/en/docs/arabic-layout).
+- Russian and the other languages written in Cyrillic: short words, initials and numbers kept with their neighbours, notes counted by page, table titles on two lines, letter numbering, number words, GOST citation styles and sheet formats, and rising spines. See [Cyrillic layout](https://postext.dev/en/docs/cyrillic-layout).
 - Japanese, vertical or horizontal, by JLReq and JIS X 4051: kinsoku, yakumono spacing and paragraph-start brackets, vertical forms and tate-chū-yoko, furigana (jukugo ruby, 1:2:1), sesame emphasis marks and side lines, kanbun kunten, Japanese counters (第一章), 行取り headings and 字下げ blocks, notes, a gojūon index with readings, SIST 02 citations and Aozora Bunko sources. See [Japanese layout](https://postext.dev/en/docs/japanese-layout).
 
 ### Books, parts and front matter
@@ -251,7 +252,7 @@ Everything below ships today in `postext` and its companion packages (`postext-p
 
 ### Website
 
-- [postext.dev](https://postext.dev/) in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Simplified Chinese, Japanese, Arabic and Greek, built to WCAG 2.2 AAA, with a Markdown version of every page for agents (`<page>.md`, `llms.txt`) and [WebMCP](https://webmachinelearning.github.io/webmcp/) tools for an agent in the browser: on every page to search, read and open pages, and in the Sandbox to edit the book, change any setting, do anything the Settings panel does (rename or remove a style with everything that names it, apply a language's defaults, upload an ICC profile, save a laid page as a template), get any laid-out page as a JPEG and change again.
+- [postext.dev](https://postext.dev/) in English, Spanish, Catalan, French, German, Italian, Brazilian Portuguese, Simplified Chinese, Japanese, Arabic, Greek and Russian, built to WCAG 2.2 AAA, with a Markdown version of every page for agents (`<page>.md`, `llms.txt`) and [WebMCP](https://webmachinelearning.github.io/webmcp/) tools for an agent in the browser: on every page to search, read and open pages, and in the Sandbox to edit the book, change any setting, do anything the Settings panel does (rename or remove a style with everything that names it, apply a language's defaults, upload an ICC profile, save a laid page as a template), get any laid-out page as a JPEG and change again.
 
 ### Configuration-driven
 
@@ -309,7 +310,7 @@ postext/
 │   ├── postext-rust/             # Rust crate: cargo add postext, drives the command line
 │   ├── postext-sandbox/          # Interactive sandbox UI (controls + viewports)
 │   └── typescript-config/        # Shared TypeScript configurations
-├── docs/                         # MDX documentation, <topic>-<locale>.mdx in eleven locales
+├── docs/                         # MDX documentation, <topic>-<locale>.mdx in twelve locales
 ├── cookbook/                     # Cookbook recipes (one folder each), registries and pen kit
 ├── plugins/postext/              # Agent skill `postext-port` (Claude Code plugin + skills.sh)
 ├── rust/                         # Knuth-Plass line breaker in Rust, compiled to WebAssembly
@@ -331,7 +332,7 @@ postext/
 | `packages/postext-cli` | The command line: `postext pdf`, `html`, `epub`, `image(s)`, `docx`, `idml`, `import-docx`, `pack`, `unpack`, `info`, `check` and `build --watch`, compiled with Bun into a self-contained executable for each system (`pnpm --filter postext-cli build:bin` writes them to `bin/`). Released as GitHub Release assets, on npm as `postext-cli`, in the Homebrew tap [`drnachio/homebrew-postext`](https://github.com/drnachio/homebrew-postext) and in the Scoop bucket [`drnachio/scoop-postext`](https://github.com/drnachio/scoop-postext). |
 | `packages/postext-python` | The Python package `postext` on PyPI: a pure-Python wheel with a typed function per command (`postext.pdf`, `check`, `info`…) that runs the command line with `--json` and returns its report as dataclasses. It downloads the executable of its version from the GitHub Release on first use. |
 | `packages/postext-sandbox` | The interactive sandbox UI — configuration controls and live Canvas/PDF/Folio/HTML/EPUB viewports and the SCORM export — embedded by the web app. |
-| `apps/web` | Next.js 16 + Tailwind CSS 4 application: the documentation site, landing page, hosted sandbox and cookbook at [postext.dev](https://postext.dev), in eleven languages. |
+| `apps/web` | Next.js 16 + Tailwind CSS 4 application: the documentation site, landing page, hosted sandbox and cookbook at [postext.dev](https://postext.dev), in twelve languages. |
 | `packages/typescript-config` | Shared strict TypeScript configuration across all packages. |
 
 Documentation lives in the top-level `docs/` folder as one MDX file per topic and locale (`<topic>-<locale>.mdx`, in `en`, `es`, `ca`, `fr`, `de`, `it`, `pt`, `zh`, `ja` and `ar`), rendered by `apps/web`. The doc pages of the [GitHub wiki](https://github.com/drnachio/postext/wiki) are generated from the English files (`pnpm wiki` in `apps/web`).
@@ -523,7 +524,8 @@ Every milestone of the original roadmap is closed. Postext now typesets full boo
 - [x] Pictures with a safe area ([#442](https://github.com/drnachio/postext/issues/442)) and video resources: poster, play mark and QR code in print, players in HTML and EPUB ([#460](https://github.com/drnachio/postext/issues/460))
 - [x] The Cookbook, the showcase books and the built-in guide in every language of the site
 - [x] The `postext-port` agent skill
-- [x] The website in eleven languages, at WCAG 2.2 AAA
+- [x] Russian and the other languages written in Cyrillic ([#1747](https://github.com/drnachio/postext/issues/1747))
+- [x] The website in twelve languages, at WCAG 2.2 AAA
 - [x] Composed pages: page templates with frames filled from the Markdown ([#846](https://github.com/drnachio/postext/issues/846)), then modules, repeating grids, connectors and vector shapes ([#1051](https://github.com/drnachio/postext/issues/1051), [#1086](https://github.com/drnachio/postext/issues/1086))
 - [x] Comics, manga and newspaper strips lettered by the engine ([#553](https://github.com/drnachio/postext/issues/553))
 - [x] Print production: ICC profiles, PDF/X and preflight ([#609](https://github.com/drnachio/postext/issues/609))

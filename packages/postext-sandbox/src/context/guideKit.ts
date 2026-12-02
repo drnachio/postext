@@ -116,6 +116,11 @@ export const PALETTE_NAMES: Record<GuideLang, Record<PaletteId, string>> = {
     'main-color': 'Μπλε Postext', vermilion: 'Κιννάβαρι', teal: 'Πετρόλ', muted: 'Γκρι σημειώσεων', mist: 'Ομίχλη', rule: 'Γραμμές',
     tint: 'Θερμό φόντο', panel: 'Ψυχρό φόντο',
   },
+  ru: {
+    ink: 'Краска', night: 'Ночь обложки', paper: 'Бумага', white: 'Белый', band: 'Цвет части', gilt: 'Золото',
+    'main-color': 'Синий Postext', vermilion: 'Киноварь', teal: 'Сине-зелёный', muted: 'Серый примечаний', mist: 'Туман', rule: 'Линейки',
+    tint: 'Тёплый фон', panel: 'Холодный фон',
+  },
 };
 
 /** Part colours, as `:::part{palette="band=#…"}` in the guide's markdown. */

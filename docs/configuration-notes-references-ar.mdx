@@ -37,6 +37,7 @@ interface FootnotesConfig {
   textAlign?: TextAlign;      // The body alignment when unset.
   wordBreak?: 'normal' | 'keep-all'; // The document's cjk.wordBreak when unset.
   hangingIndent?: Dimension;  // Indent of a note's turnover lines.
+  firstLineIndent?: Dimension; // Indent of a note's first line, its number included.
   spaceBetween?: Dimension;   // Space between two notes.
   spaceAbove?: Dimension;     // Space between the text and the rule; em is the body size.
   spaceBelowRule?: Dimension; // Space between the rule and the first note.
@@ -68,7 +69,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code> (الكتب اليابانية الأفقية: <code>'page'</code>؛ ومع <code>placement: 'spread'</code>: <code>'spread'</code>؛ ومع <code>numberFormat: 'symbols'</code> في ذيل العمود: <code>'page'</code>)</td>
+      <td><code>'chapter'</code> (الكتب اليابانية الأفقية، والحواشي في ذيل العمود في الروسية واللغات التي تشاركها أعرافها: <code>'page'</code>؛ ومع <code>placement: 'spread'</code>: <code>'spread'</code>؛ ومع <code>numberFormat: 'symbols'</code> في ذيل العمود: <code>'page'</code>)</td>
       <td><code>'chapter'</code> تبدأ من 1 من جديد تحت كل عنوان من المستوى 1 وفي بداية كل مستند. و<code>'document'</code> تستمر عبر المستند، وفي الكتاب الذي يُخرَج فصلًا فصلًا تستمر من فصل إلى الذي يليه (تنقل <code>continuationAfter</code> الرقم الأخير في <code>continuation.footnoteNumber</code>). و<code>'page'</code> تبدأ من 1 من جديد في كل صفحة، و<code>'column'</code> في كل عمود، فتعدّ الحواشي حيث يضعها الإخراج (أعمدة الصفحة بترتيب القراءة): وهي الحواشي المعتادة أسفل الصفحة في الكتاب الصيني، 页下注. يُخرَج المستند، ثم يُرقَّم بحسب المواضع التي وقعت فيها حواشيه، ثم يُعاد إخراجه حتى تثبت الأرقام (ثلاث عمليات بناء إضافية على الأكثر). كلتاهما تنطبقان على الحواشي في أسفل العمود: مع <code>placement: 'chapterEnd'</code> تُرقَّم الحواشي بحسب الفصل. و<code>'spread'</code> تبدأ من جديد في كل صفحتين متقابلتين (الصفحتان 2–3، و4–5…)، بترتيب الإحالة، مع <code>placement: 'spread'</code>.</td>
     </tr>
     <tr>
@@ -80,7 +81,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code></td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (الروسية واللغات التي تشاركها أعرافها: <code>['&#42;']</code>)</td>
       <td>التسلسل الذي يكتبه <code>numberFormat: 'symbols'</code>، يُضاعَف ثم يُثلَّث متى نفد. في الملفات اللاتينية من Google Fonts وFontsource الرموز &#42; † § ¶ (الخنجر في <code>latin-ext</code>) دون ‡ و‖، فيرسمهما ملف PDF بالرمز <code>.notdef</code> في الخط مع التحذير <code>missingGlyph</code>: مع خط كهذا احذفهما (<code>['&#42;', '†', '§', '¶']</code>) أو نضّد الحواشي بخط يحتويهما. تُهمَل السلاسل الفارغة، وتُبقي القائمة الفارغة التسلسل الافتراضي. منذ postext 1.19.</td>
     </tr>
     <tr>
@@ -154,6 +155,12 @@ interface FootnotesConfig {
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
       <td>إزاحة السطر الثاني وما بعده من الحاشية، كي تصطف بعد رقمها.</td>
+    </tr>
+    <tr>
+      <td><code>firstLineIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code> (الروسية واللغات التي تشاركها أعرافها: <code>1.5em</code>)</td>
+      <td>إزاحة السطر الأول من الحاشية، ورقمها معه. وإذا عُيّن <code>hangingIndent</code> نُضّدت الحاشية بإزاحة معلّقة بدل ذلك. منذ postext 1.100؛ انظر <a href="/ar/docs/cyrillic-layout#ترقيم-الحواشي-بالصفحة">ترقيم الحواشي بالصفحة</a>.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
@@ -401,7 +408,7 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // الخط وا
 
 ## الإحالات
 
-تحدد الخاصية `crossRefs` الكلمات التي تطبعها [الإحالة](/ar/docs/document-format-notes-references#الإحالات-والمراسي) حول رقم أو صفحة، والنمطَ الذي تأخذه `:ref` حين لا تحدد نمطًا. في كل قالب `{n}` في موضع الرقم؛ والقالب الذي يخلو منه يأتي الرقم بعده مسبوقًا بمسافة غير قابلة للكسر (`"§"` يطبع *§ 3.2*). والقالب الذي لم يُحدَّد يتبع لغة المستند: *chapter / section / p.* بالإنجليزية، و*capítulo / sección / pág.* بالإسبانية، و`第{n}章` / `第{n}节` / `第{n}页` بالصينية، و`第{n}章` / `{n}節` / `{n}ページ` باليابانية، و`الفصل {n}` / `القسم {n}` / `ص {n}` بالعربية، وهكذا للفرنسية والألمانية والإيطالية والبرتغالية والكتالونية والهولندية واليونانية.
+تحدد الخاصية `crossRefs` الكلمات التي تطبعها [الإحالة](/ar/docs/document-format-notes-references#الإحالات-والمراسي) حول رقم أو صفحة، والنمطَ الذي تأخذه `:ref` حين لا تحدد نمطًا. في كل قالب `{n}` في موضع الرقم؛ والقالب الذي يخلو منه يأتي الرقم بعده مسبوقًا بمسافة غير قابلة للكسر (`"§"` يطبع *§ 3.2*). والقالب الذي لم يُحدَّد يتبع لغة المستند: *chapter / section / p.* بالإنجليزية، و*capítulo / sección / pág.* بالإسبانية، و`第{n}章` / `第{n}节` / `第{n}页` بالصينية، و`第{n}章` / `{n}節` / `{n}ページ` باليابانية، و`الفصل {n}` / `القسم {n}` / `ص {n}` بالعربية، وهكذا للفرنسية والألمانية والإيطالية والبرتغالية والكتالونية والهولندية واليونانية واللغات الكيريلية (*глава / раздел / с.* بالروسية).
 
 ```ts
 interface CrossRefsConfig {
@@ -518,7 +525,7 @@ interface CitationsConfig {
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>لغة المستند</td>
-      <td>لغة CSL المحلية التي يكتب بها النمط كلماته (<code>en-US</code>، <code>es-ES</code>، <code>zh-CN</code>، <code>zh-TW</code>، <code>ja-JP</code>…). والمستند الياباني يُقرأ على أنه <code>ja-JP</code>: تصل الاستشهادات السردية بين مؤلفَين بـ と وتختصر الأكثر بـ ほか.</td>
+      <td>لغة CSL المحلية التي يكتب بها النمط كلماته (<code>en-US</code>، <code>es-ES</code>، <code>zh-CN</code>، <code>zh-TW</code>، <code>ja-JP</code>، <code>ru-RU</code>، <code>uk-UA</code>، <code>bg-BG</code>، <code>sr-Cyrl-RS</code>، <code>mn-MN</code>…). والمستند الياباني يُقرأ على أنه <code>ja-JP</code>: تصل الاستشهادات السردية بين مؤلفَين بـ と وتختصر الأكثر بـ ほか.</td>
     </tr>
     <tr>
       <td><code>link</code></td>
@@ -946,7 +953,7 @@ const config: PostextConfig = {
       <td><code>groups.continuation</code></td>
       <td>كائن</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>صف الرأس الذي يتكرر في أعلى كل عمود تستمر فيه مجموعة مقسومة: رقمه وعنوانه تتبعهما <code>mark</code>، بخط مائل، بلا خط إرشاد ولا رقم صفحة (في صف الجزء تصير العلامة جزءًا من <code>{'{titleText}'}</code>، فتُنضَّد بتنضيد التصميم نفسه، ولا يطبع <code>{'{pageNumber}'}</code> شيئًا). القيمة الافتراضية لـ<code>mark</code> هي لاحقة الجدول المتواصل في لغة المستند: <em>(cont.)</em> في الإنجليزية والإسبانية والكتالونية والبرتغالية، و<em>(suite)</em> في الفرنسية، و<em>(Forts.)</em> في الألمانية، و<em>(segue)</em> في الإيطالية، و<em>（续）</em> في الصينية، و<em>（続き）</em> في اليابانية، و<em>(تابع)</em> في العربية، و<em>(συνέχεια)</em> في اليونانية. والعلامة التي تبدأ بحرف كامل العرض تُنضَّد ملاصقة للعنوان. ولا يدخل الصف المكرر في مستند التنقّل في EPUB ولا في جدول محتويات EPUB القابل لإعادة التدفق. ومع <code>enabled: false</code> تُقسم المجموعة بلا تكرار لصف الرأس.</td>
+      <td>صف الرأس الذي يتكرر في أعلى كل عمود تستمر فيه مجموعة مقسومة: رقمه وعنوانه تتبعهما <code>mark</code>، بخط مائل، بلا خط إرشاد ولا رقم صفحة (في صف الجزء تصير العلامة جزءًا من <code>{'{titleText}'}</code>، فتُنضَّد بتنضيد التصميم نفسه، ولا يطبع <code>{'{pageNumber}'}</code> شيئًا). القيمة الافتراضية لـ<code>mark</code> هي لاحقة الجدول المتواصل في لغة المستند: <em>(cont.)</em> في الإنجليزية والإسبانية والكتالونية والبرتغالية، و<em>(suite)</em> في الفرنسية، و<em>(Forts.)</em> في الألمانية، و<em>(segue)</em> في الإيطالية، و<em>（续）</em> في الصينية، و<em>（続き）</em> في اليابانية، و<em>(تابع)</em> في العربية، و<em>(συνέχεια)</em> في اليونانية، و<em>(продолжение)</em> في الروسية. والعلامة التي تبدأ بحرف كامل العرض تُنضَّد ملاصقة للعنوان. ولا يدخل الصف المكرر في مستند التنقّل في EPUB ولا في جدول محتويات EPUB القابل لإعادة التدفق. ومع <code>enabled: false</code> تُقسم المجموعة بلا تكرار لصف الرأس.</td>
     </tr>
   </tbody>
 </table>
@@ -1040,7 +1047,7 @@ const config: PostextConfig = {
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td><code>'. '</code> حسب اللغة</td>
-      <td>ما يُطبع قبل الإحالة. نقطة في العربية والإنجليزية والإسبانية، كما يضعها <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>)؛ وفاصلة في الفرنسية والإيطالية والألمانية واليونانية (<code>pierrier, voir éboulis</code>، <code>Geröllhalde, siehe Schutthalde</code>)؛ ومسافة في البرتغالية، كما تطلب المواصفة ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>)، وفي الكتالونية، كما يفعل <em>Manual d'estil</em> الصادر عن IEC؛ و<code>'。'</code> في الصينية ومسافة إيديوغرافية في اليابانية. يقرّر ذلك <code>locale</code> الفهرس، وإلا فلغة المستند. تتبع التسمية المدمجة الفاصلَ في حالة الحرف: حرف كبير بعد النقطة أو <code>!</code> أو <code>?</code>، وصغير بعد غير ذلك (<code>scree, see talus</code> مع <code>', '</code> في الإنجليزية). أما التسمية التي تضعها أنت فتُطبع كما كُتبت.</td>
+      <td>ما يُطبع قبل الإحالة. نقطة في العربية والإنجليزية والإسبانية، كما يضعها <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>)؛ وفاصلة في الفرنسية والإيطالية والألمانية واليونانية واللغات السلافية المكتوبة بالسيريلية (<code>pierrier, voir éboulis</code>، <code>Geröllhalde, siehe Schutthalde</code>)؛ ومسافة في البرتغالية، كما تطلب المواصفة ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>)، وفي الكتالونية، كما يفعل <em>Manual d'estil</em> الصادر عن IEC؛ و<code>'。'</code> في الصينية ومسافة إيديوغرافية في اليابانية. يقرّر ذلك <code>locale</code> الفهرس، وإلا فلغة المستند. تتبع التسمية المدمجة الفاصلَ في حالة الحرف: حرف كبير بعد النقطة أو <code>!</code> أو <code>?</code>، وصغير بعد غير ذلك (<code>scree, see talus</code> مع <code>', '</code> في الإنجليزية). أما التسمية التي تضعها أنت فتُطبع كما كُتبت.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>

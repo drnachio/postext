@@ -279,6 +279,18 @@ Die Eigenschaft `bodyText` steuert die Typografie aller Absätze.
       <td>Was ein Umbruch neben einem freistehenden Zeichen den Algorithmus bei <code>operatorBreaks: 'avoid'</code> kostet, als Strafpunkte, die zu denen des Absatzes addiert werden, auf der Skala von <code>citationBreakPenalty</code>.</td>
     </tr>
     <tr>
+      <td><code>wordTies</code></td>
+      <td><code>'allow' | 'warn' | 'avoid'</code></td>
+      <td><code>'avoid'</code> in einem Dokument, dessen <code>locale</code> kyrillisch geschrieben wird, sonst <code>'allow'</code></td>
+      <td>Die Wörter, die eine solche Sprache zusammenhält: eine kurze Präposition, Konjunktion oder Partikel mit dem nächsten Wort (<code>в лесу</code>), ein Enklitikon mit dem vorigen (<code>сказал бы</code>), Initialen mit dem Nachnamen, eine Zahl mit ihrer Einheit, <code>№</code>, <code>§</code> und eine Abkürzung mit dem, was sie ankündigen, die Teile von <code>и т. д.</code>, die Gruppen einer großen Zahl und einen Gedankenstrich mit dem Wort davor. Die Stufen sind die von <code>citationBreaks</code>, die Warnung heißt <code>wordTie</code> (bei <code>'avoid'</code> wird ein kurzes Wort am Zeilenende nicht gemeldet). Auch Überschriften, Legenden, Anmerkungen und Zellen. Bei <code>'avoid'</code> behält der Strich, der eine Dialogzeile eröffnet, sein Leerzeichen in dessen eigener Breite. In den anderen Sprachen ohne Wirkung. Siehe <a href="/de/docs/cyrillic-layout#wörter-die-zusammenbleiben">Wörter, die zusammenbleiben</a>. Seit postext 1.100.</td>
+    </tr>
+    <tr>
+      <td><code>wordTiePenalty</code></td>
+      <td><code>number</code></td>
+      <td><code>50000</code></td>
+      <td>Was ein Umbruch zwischen zwei solchen Wörtern den Algorithmus bei <code>wordTies: 'avoid'</code> kostet, als Strafpunkte, die zu denen des Absatzes addiert werden, auf der Skala von <code>citationBreakPenalty</code>; ein kurzes Wort kostet die Hälfte.</td>
+    </tr>
+    <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
@@ -337,7 +349,7 @@ Die Eigenschaft `bodyText` steuert die Typografie aller Absätze.
 
 ### Satzkonventionen
 
-Die Satzregeln von `bodyText` (die Regeln der Silbentrennung, `stacks`, `citationBreaks`, `operatorBreaks`, `hyphenateAcrossColumns` und ihre Grenzen und Strafwerte) sind standardmäßig aus, sodass sich kein Buch ändert. Ein Buch, das in einer typografischen Tradition gesetzt ist, kann sie gemeinsam übernehmen: Die Engine bringt die Regeln von fünf Traditionen als Satzkonventionen mit (seit postext 1.80), Gestaltungen, die nur den Teil `composition` enthalten (siehe [Gestaltungsdateien](/de/docs/configuration-bundles#gestaltungsdateien)). Jede setzt eine Regel nur dort, wo die Tradition sie vorgibt; die übrigen bleiben auf ihren Standardwerten, und die Strafwerte sind die der Engine.
+Die Satzregeln von `bodyText` (die Regeln der Silbentrennung, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` und ihre Grenzen und Strafwerte) sind standardmäßig aus, ausgenommen `wordTies` in einer kyrillisch geschriebenen Sprache. Ein Buch, das in einer typografischen Tradition gesetzt ist, kann sie gemeinsam übernehmen: Die Engine bringt die Regeln von sechs Traditionen als Satzkonventionen mit (seit postext 1.80), Gestaltungen, die nur den Teil `composition` enthalten (siehe [Gestaltungsdateien](/de/docs/configuration-bundles#gestaltungsdateien)). Jede setzt eine Regel nur dort, wo die Tradition sie vorgibt; die übrigen bleiben auf ihren Standardwerten, und die Strafwerte sind die der Engine.
 
 <table>
   <thead>
@@ -349,10 +361,11 @@ Die Satzregeln von `bodyText` (die Regeln der Silbentrennung, `stacks`, `citatio
     <tr><td>Englisch (Vereinigtes Königreich), <code>composition-en-gb</code></td><td><code>hyphenation.ladders: 'avoid'</code> mit <code>maxConsecutive: 2</code>, <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>Französisch, <code>composition-fr</code></td><td><code>hyphenation.ladders: 'avoid'</code> mit <code>maxConsecutive: 3</code>, <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>Deutsch, <code>composition-de</code></td><td><code>hyphenation.ladders: 'avoid'</code> mit <code>maxConsecutive: 3</code></td></tr>
+    <tr><td>Russisch, <code>composition-ru</code></td><td><code>hyphenation.ladders: 'avoid'</code> mit <code>maxConsecutive: 4</code>, <code>hyphenateAcrossColumns: false</code></td></tr>
   </tbody>
 </table>
 
-Eine Konvention ändert von sich aus nichts. In der Sandbox stehen die fünf in der Galerie der Gestaltungen, und die Gruppe Satzregeln bietet die der Sprache des Buchs an (siehe [Bedienfeld Gestaltung](/de/docs/sandbox-design-checks)); auf der Kommandozeile setzt `--composition` eine (siehe [Kommandozeile](/de/docs/command-line#design)); im Code `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Eine Konvention anzuwenden setzt ihre Regeln und stellt die übrigen Satzregeln auf ihre Standardwerte zurück; die Typografie, die Sprache der Silbentrennung und die Wortausnahmen bleiben, wie sie sind. Katalanisch, Italienisch und Portugiesisch haben noch keine.
+Eine Konvention ändert von sich aus nichts. In der Sandbox stehen die sechs in der Galerie der Gestaltungen, und die Gruppe Satzregeln bietet die der Sprache des Buchs an (siehe [Bedienfeld Gestaltung](/de/docs/sandbox-design-checks)); auf der Kommandozeile setzt `--composition` eine (siehe [Kommandozeile](/de/docs/command-line#design)); im Code `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Eine Konvention anzuwenden setzt ihre Regeln und stellt die übrigen Satzregeln auf ihre Standardwerte zurück; die Typografie, die Sprache der Silbentrennung und die Wortausnahmen bleiben, wie sie sind. Katalanisch, Italienisch und Portugiesisch haben noch keine.
 
 ### Zitate
 

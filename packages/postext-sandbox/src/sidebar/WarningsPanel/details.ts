@@ -444,11 +444,11 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
     case 'stack':
     case 'citationBreak':
     case 'operatorBreak':
-      return placePrefix(payload.place, labels) + (payload.kind === 'citationBreak' ? labels.warningsCitationBreakDetail
+    case 'wordTie':
+      return placePrefix(payload.place, labels) + (payload.kind === 'citationBreak' ? labels.warningsCitationBreakDetail : payload.kind === 'wordTie' ? labels.warningsWordTieDetail
         : payload.kind === 'stack' ? (payload.edge === 'end' ? labels.warningsStackEndDetail : labels.warningsStackStartDetail)
         : payload.edge === 'end' ? labels.warningsOperatorBreakEndDetail : labels.warningsOperatorBreakStartDetail)
-        .replace('__page__', String(payload.page))
-        .replace('__text__', payload.text);
+        .replace('__page__', String(payload.page)).replace('__text__', payload.text);
     case 'hyphenLadder':
       return labels.warningsHyphenLadderDetail.replace('__page__', String(payload.page))
         .replace('__lines__', String(payload.lines)).replace('__max__', String(payload.max));

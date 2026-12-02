@@ -1,7 +1,7 @@
 import type { OrderedListNumberFormat } from 'postext';
 import { parseNumberFormat } from 'postext';
 import type { useSandboxLabels } from '../../../../context/SandboxContext.js';
-import { arabicNumberFormatOptions, eastAsianNumberFormatOptions } from '../../../settings/eastAsianOptions.js';
+import { arabicNumberFormatOptions, cyrillicNumberFormatOptions, eastAsianNumberFormatOptions } from '../../../settings/eastAsianOptions.js';
 
 export function numberFormatOptions(labels: ReturnType<typeof useSandboxLabels>) {
   return [
@@ -12,6 +12,7 @@ export function numberFormatOptions(labels: ReturnType<typeof useSandboxLabels>)
     { label: labels.orderedListsNumberFormatUpperRoman, value: 'upper-roman' },
     ...eastAsianNumberFormatOptions(labels),
     ...arabicNumberFormatOptions(labels),
+    ...cyrillicNumberFormatOptions(labels),
   ];
 }
 

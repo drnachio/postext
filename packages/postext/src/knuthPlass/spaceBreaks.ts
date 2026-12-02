@@ -12,16 +12,38 @@
  *   starts with it. Not after a number: "2016 (3)" is a year and an issue.
  * - A relation or operator set between spaces: both spaces ("p < 0.05",
  *   "LR+ = 18.29", "3 × 4"), so no line ends or starts on it.
+ * - The words a language keeps together (`bodyText.wordTies`, #1747): see
+ *   {@link wordTies}.
  *
  * Each match is read in the script around it: right-to-left text (a number
  * in brackets there is ordered in the script around it) and CJK, Thai and
  * the like, which break lines by their own rules, are left alone.
  */
 
+import { wordTies } from './wordTies.js';
+
 /** Demerits a break at each kind of space costs; 0 leaves it free. */
 export interface SpaceBreakCosts {
   citations: number;
   operators: number;
+  /** The words the language keeps together, and that language: a strict
+   *  tie costs `ties`, a soft one (a preposition) half of it. */
+  ties?: number;
+  tieLanguage?: string;
+}
+
+/** The rules to read in a text: which kinds, and the language whose words
+ *  are kept together, if any. */
+export interface SpaceBreakRules {
+  citations: boolean;
+  operators: boolean;
+  tieLanguage?: string;
+}
+
+/** The rules `costs` prices. */
+export function spaceBreakRules(costs: SpaceBreakCosts): SpaceBreakRules {
+  const ties = costs.tieLanguage !== undefined && (costs.ties ?? 0) > 0;
+  return { citations: costs.citations > 0, operators: costs.operators > 0, ...(ties ? { tieLanguage: costs.tieLanguage } : {}) };
 }
 
 /** Scripts whose text the rules leave alone. */
@@ -138,13 +160,17 @@ function around(text: string, from: number, to: number): string {
 /** Where a space in `text` is one of the kind: its offset and which rule. */
 export interface RuledSpace {
   at: number;
-  rule: 'citation' | 'operator';
-  /** The citation or the operator the space belongs to. */
+  rule: 'citation' | 'operator' | 'tie';
+  /** The citation or the operator the space belongs to, or the two words
+   *  it ties. */
   text: string;
+  /** A tie of words no editor breaks (a number and its unit), not one of
+   *  a preposition. */
+  strict?: boolean;
 }
 
 /** The spaces of `text` the rules price, in order of offset. */
-export function ruledSpaces(text: string, rules: { citations: boolean; operators: boolean }): RuledSpace[] {
+export function ruledSpaces(text: string, rules: SpaceBreakRules): RuledSpace[] {
   const out: RuledSpace[] = [];
   if (!text.includes(' ')) return out;
   if (rules.citations && (text.includes('[') || text.includes('('))) {
@@ -163,6 +189,9 @@ export function ruledSpaces(text: string, rules: { citations: boolean; operators
       out.push({ at: start, rule: 'operator', text: sign }, { at: start + 2, rule: 'operator', text: sign });
     }
   }
+  if (rules.tieLanguage !== undefined) {
+    for (const t of wordTies(text, rules.tieLanguage)) out.push({ at: t.at, rule: 'tie', text: t.text, strict: t.strict });
+  }
   return out.sort((a, b) => a.at - b.at);
 }
 
@@ -177,7 +206,7 @@ export function spaceBreakDemerits(
   costs: SpaceBreakCosts,
 ): Map<number, number> | undefined {
   const text = pieces.join('');
-  const found = ruledSpaces(text, { citations: costs.citations > 0, operators: costs.operators > 0 });
+  const found = ruledSpaces(text, spaceBreakRules(costs));
   if (found.length === 0) return undefined;
   const out = new Map<number, number>();
   let at = 0;
@@ -187,7 +216,8 @@ export function spaceBreakDemerits(
     while (f < found.length && found[f]!.at < end) {
       const s = found[f++]!;
       if (s.at >= at && isSpace(i)) {
-        const cost = s.rule === 'citation' ? costs.citations : costs.operators;
+        const ties = costs.ties ?? 0;
+        const cost = s.rule === 'citation' ? costs.citations : s.rule === 'operator' ? costs.operators : s.strict ? ties : ties / 2;
         out.set(i, Math.max(out.get(i) ?? 0, cost));
       }
     }

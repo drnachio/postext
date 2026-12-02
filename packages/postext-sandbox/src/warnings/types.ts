@@ -470,6 +470,9 @@ export type WarningPayload =
    *  `operatorBreaks`, #1519), on book page `page`. */
   | { kind: 'citationBreak'; page: number; text: string; lines: [string, string]; place?: SnippetPlace }
   | { kind: 'operatorBreak'; page: number; edge: 'end' | 'start'; text: string; lines: [string, string]; place?: SnippetPlace }
+  /** A line that breaks inside `text`, a short word and the next, initials
+   *  and a name, a number and its unit (`bodyText.wordTies`, #1747). */
+  | { kind: 'wordTie'; page: number; text: string; lines: [string, string]; place?: SnippetPlace }
   /** More lines in a row ending on a hyphen than `max`
    *  (`hyphenation.ladders: 'warn' | 'avoid'`, #1466), by book page. */
   | { kind: 'hyphenLadder'; page: number; lines: number; max: number }

@@ -46,7 +46,7 @@
      ones. */
 }
 
-/* The CJK and Arabic web faces load on zh, ja and ar pages only
+/* The CJK, Arabic, Greek and Cyrillic web faces load on their pages only
    (components/fonts/ScriptFonts). The CJK ones are declared under these
    names, cut for the site's text (fonts/cjk); the Arabic ones set these on
    :root. Elsewhere the names stand for an installed copy, then the system
@@ -61,6 +61,8 @@ html {
   --font-noto-kufi-arabic: "Noto Kufi Arabic";
   --font-noto-serif-greek: "Noto Serif";
   --font-noto-sans-greek: "Noto Sans";
+  --font-noto-serif-display-cyrillic: "Noto Serif Display";
+  --font-commissioner-cyrillic: "Commissioner";
 }
 
 /* Greek pages: Noto Serif behind the serifs, Noto Sans behind the sans and
@@ -70,6 +72,16 @@ html {
 :root:lang(el) {
   --el-serif: var(--font-noto-serif-greek), "Times New Roman", "Georgia", serif;
   --el-sans: var(--font-noto-sans-greek), "Helvetica Neue", "Arial", sans-serif;
+}
+
+/* Russian pages: Noto Serif Display behind the display serif and
+   Commissioner behind the section heads, which have no Cyrillic letters
+   (Lora, Geist and JetBrains Mono do). They replace the next/font fallbacks
+   ("Fraunces Fallback", a resized Times New Roman): those have Cyrillic and
+   would come before any face added at the end of the stacks. */
+:root:lang(ru) {
+  --font-fraunces: "Fraunces", var(--font-noto-serif-display-cyrillic), "Times New Roman", "Georgia", serif;
+  --font-bricolage: "Bricolage Grotesque", var(--font-commissioner-cyrillic), "Helvetica Neue", "Arial", sans-serif;
 }
 
 :root:lang(zh) {

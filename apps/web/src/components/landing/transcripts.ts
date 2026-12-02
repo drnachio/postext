@@ -1,7 +1,7 @@
 /**
  * Text alternatives for the narrated videos (WCAG 1.2.3 and 1.2.8): what is said, verbatim from the captions, and
  * what is shown, from the animation sources. One list of blocks per video and locale; each follows its own cut. Every
- * site locale has a cut of its own (Catalan, Arabic and Japanese since #510, Brazilian Portuguese since #611, French,
+ * site locale but Russian, which plays the English one for now (#1747), has a cut of its own (Catalan, Arabic and Japanese since #510, Brazilian Portuguese since #611, French,
  * German and Italian since #843, Greek since #1737), with its own narration, timings and on-screen text: the Chinese and Japanese films
  * are set vertically, with scenes of their own where the English film is about space-separated text, and the Arabic
  * film is mirrored right to left. The French narration takes the site's French spacing (no-break spaces before
@@ -18,9 +18,10 @@ import { TRANSCRIPTS_FR } from "./transcripts/fr";
 import { TRANSCRIPTS_DE } from "./transcripts/de";
 import { TRANSCRIPTS_IT } from "./transcripts/it";
 import { TRANSCRIPTS_EL } from "./transcripts/el";
+import { TRANSCRIPTS_RU } from "./transcripts/ru";
 
 export type TranscriptVideo = "showreel" | "tutorial";
-export type TranscriptLocale = "en" | "es" | "zh" | "ca" | "ar" | "ja" | "pt" | "fr" | "de" | "it" | "el";
+export type TranscriptLocale = "en" | "es" | "zh" | "ca" | "ar" | "ja" | "pt" | "fr" | "de" | "it" | "el" | "ru";
 export interface TranscriptBlock {
   /** Start time in the cut, "m:ss". */
   time: string;
@@ -43,6 +44,7 @@ export const TRANSCRIPTS: Record<TranscriptVideo, Record<TranscriptLocale, Trans
     de: TRANSCRIPTS_DE.showreel,
     it: TRANSCRIPTS_IT.showreel,
     el: TRANSCRIPTS_EL.showreel,
+    ru: TRANSCRIPTS_RU.showreel,
   },
   tutorial: {
     en: TRANSCRIPTS_EN.tutorial,
@@ -56,5 +58,6 @@ export const TRANSCRIPTS: Record<TranscriptVideo, Record<TranscriptLocale, Trans
     de: TRANSCRIPTS_DE.tutorial,
     it: TRANSCRIPTS_IT.tutorial,
     el: TRANSCRIPTS_EL.tutorial,
+    ru: TRANSCRIPTS_RU.tutorial,
   },
 };

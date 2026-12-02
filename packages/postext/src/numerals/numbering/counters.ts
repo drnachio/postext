@@ -5,6 +5,7 @@ import type { DigitSystem } from '../../types.js';
 import { chineseNumeral, cjkDecimal, fixedSymbol, CJK_HEAVENLY_STEMS, CJK_EARTHLY_BRANCHES, circledDecimal, fullwidthDecimal } from '../chineseNumerals.js';
 import { japaneseZero, japaneseNumeral, kanaSeries, HIRAGANA, KATAKANA, HIRAGANA_IROHA, KATAKANA_IROHA } from '../japaneseNumerals.js';
 import { withDigits, arabicIndicDecimal, persianDecimal, abjadNumeral, arabicLettering, ABJAD_LETTERS, HIJAI_LETTERS } from '../arabicNumerals.js';
+import { isCyrillicNumeralStyle, cyrillicLettering } from '../cyrillicNumerals.js';
 import { parseNumberFormat } from './formats.js';
 import { type NumeralStyle, STYLE_ALIASES, type CounterStyle, type SpelledNumeralStyle, type Token } from './styles.js';
 
@@ -268,6 +269,7 @@ export function formatNumeral(n: number, style: NumeralStyle, digits?: DigitSyst
     case 'hijai':
       return arabicLettering(n, HIJAI_LETTERS);
     default:
+      if (isCyrillicNumeralStyle(style)) return cyrillicLettering(n, style);
       // A style from outside the type (a hand-written config, a stale
       // continuation) numbers in decimal rather than printing "undefined".
       return String(n);

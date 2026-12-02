@@ -1,0 +1,41 @@
+---
+title: "Abai and five poets of the steppe, a Kazakh anthology"
+summary: "An eight-page anthology in six Cyrillic languages: a Kazakh book, a poem per language, glosses at the foot of the page and felt-rug ornament."
+plain: "A small anthology that opens with Abai and goes on with poems in Kyrgyz, Tatar, Bashkir, Mongolian and Tajik. Hard words are explained in Kazakh at the foot of each page, and the ornament comes from the felt rugs of the steppe."
+description: "Set Abai, Toktogul, Tukay, Akmulla, Natsagdorj and Rudaki in one Postext book: locale 'kk', verse blocks by language, page notes and drawn shyrdak borders."
+question: "How do I set an anthology in Kazakh, Kyrgyz, Tatar, Bashkir, Mongolian and Tajik?"
+aliases: ["Kazakh", "Kyrgyz", "Tatar", "Bashkir", "Mongolian", "Tajik", "Abai", "anthology", "glosses", "shyrdak", "steppe poetry", "Қазақша", "Абай", "шырдақ", "қошқар мүйіз"]
+---
+
+## What you'll build
+
+Дала үні (*Voice of the Steppe*), a booklet of 145 × 215 mm in eight pages. The cover is a felt rug of ram's-horn tiles over the title and the contents. Abai's *First Word* and the opening stanza of his *Eight-line Verses* fill a spread; a poem in Kyrgyz, Tatar, Bashkir, Mongolian and Tajik takes a page each, under a panel in the poet's colour with a Roman numeral, the title, the name, the dates and the language. Archaic and foreign words are glossed in Kazakh at the foot of the page. The text is Alegreya, the titles Piazzolla. Only the colophon follows the edition's language.
+
+## Method
+
+### 1 · A Kazakh book with poems in five more languages
+
+The code is [the short answer](#the-short-answer) above. `locale: 'kk'` gives the book its [hyphenation](/en/docs/cyrillic-layout#hyphenation-in-twelve-languages), its [ties](/en/docs/cyrillic-layout#words-kept-together) and its [notes](/en/docs/cyrillic-layout#notes-counted-by-page), counted again on every page and indented 1.5 em. Each of the other poems is a `:::verse{lang=ky}`, shaped and tagged in its language in the PDF and the HTML. `align: 'center'` centres each poem on its longest line, `keepStanzas: 8` holds a stanza in one page, and two spaces at the head of a line indent it.
+
+### 2 · A felt panel in the poet's colour
+
+<Excerpt region="opener" />
+
+The heading carries what the panel prints: `# Үлгү ырлар {tone="blue" author="Тоқтоғұл Сатылғанов" when="1864–1933" tongue="қырғызша"}`. `panel-{attr.tone}` names the drawing, so one design serves four colours, and the same `author` reaches the contents and the running foot. `numberingTemplate: '{1:I}'` writes the Roman numeral. A second piece by the same poet takes the `run-on` style, which has no page break and a narrow border.
+
+### 3 · The contents on the cover
+
+<Excerpt region="cover" />
+
+The cover heading reserves the rug and the title with `minHeight`, and `:::toc` follows in the flow. `toc.subtitle` prints each heading's `author` under its title. The cover itself is neither numbered nor listed.
+
+### 4 · Ram's horns from half circles
+
+<Excerpt region="art" />
+
+A horn is two half circles, radius 10 and then 6, on a common stem. Four pairs turned round a diamond make the tile; a row of pairs, one up and one down, the border. Stroke and gap are near in width, as in a *shyrdak*, where each felt is cut to fit the other.
+
+## Pitfalls
+
+- Check the face letter by letter before choosing it. Alegreya and Piazzolla hold ә ғ қ ң ө ұ ү һ ҙ ҫ ҡ ҳ ҷ ӣ ӯ; Literata, Spectral and Old Standard lack some. The letters come from the `cyrillic-ext` files that `kitCyrillicFonts` loads.
+- A heading with no `tone` names no drawing, and its panel stays empty. Give every poem one of the four.

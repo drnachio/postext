@@ -29,6 +29,7 @@ const PIPELINE = byLang(
   { parse: 'Parsen', measure: 'Messen', layout: 'Setzen', config: 'Konfiguration', loop: ['höchstens', '5 Läufe'], aria: 'Verarbeitungskette von Postext' },
   { parse: 'Analisi', measure: 'Misura', layout: 'Impaginazione', config: 'Configurazione', loop: ['fino a', '5 passate'], aria: 'catena di elaborazione di Postext' },
   { parse: 'Ανάλυση', measure: 'Μέτρηση', layout: 'Σελιδοποίηση', config: 'Διαμόρφωση', loop: ['έως', '5 περάσματα'], aria: 'ροή επεξεργασίας του Postext' },
+  { parse: 'Разбор', measure: 'Измерение', layout: 'Вёрстка', config: 'Конфигурация', loop: ['не больше', '5 проходов'], aria: 'конвейер Postext' },
 );
 
 /** The Postext pipeline: Markdown and configuration → parse → measure →
@@ -79,6 +80,7 @@ const CONVERGENCE = byLang(
   { place: 'Platzieren', check: 'Prüfen', adjust: 'Anpassen', done: 'Konvergiert', ok: 'erfüllt', conflict: 'Konflikt', iters: 'höchstens 5 Durchläufe', aria: 'Konvergenzschleife des Layouts', itersWidth: 124 },
   { place: 'Collocare', check: 'Verificare', adjust: 'Regolare', done: 'Convergenza', ok: 'soddisfatto', conflict: 'conflitto', iters: 'fino a 5 iterazioni', aria: 'ciclo di convergenza dell’impaginazione', itersWidth: 110 },
   { place: 'Τοποθέτηση', check: 'Έλεγχος', adjust: 'Διόρθωση', done: 'Σύγκλιση', ok: 'ικανοποιείται', conflict: 'σύγκρουση', iters: 'έως 5 επαναλήψεις', aria: 'βρόχος σύγκλισης της σελιδοποίησης', itersWidth: 106 },
+  { place: 'Разместить', check: 'Проверить', adjust: 'Исправить', done: 'Сошлось', ok: 'выполнено', conflict: 'конфликт', iters: 'не больше 5 итераций', aria: 'цикл сходимости вёрстки', itersWidth: 120 },
 );
 
 /** The convergence loop: place → check → (conflict ⇒ adjust ⇒ back) until the
@@ -115,6 +117,7 @@ const SPEED = byLang(
   { withDom: 'Mit DOM', withoutDom: 'Ohne DOM', faster: 'schneller', time: 'Zeit', aria: 'Geschwindigkeitsvergleich zwischen der Messung mit DOM und ohne DOM' },
   { withDom: 'Con DOM', withoutDom: 'Senza DOM', faster: 'più veloce', time: 'tempo', aria: 'confronto di velocità tra la misura con DOM e quella senza DOM' },
   { withDom: 'Με DOM', withoutDom: 'Χωρίς DOM', faster: 'ταχύτερη', time: 'χρόνος', aria: 'σύγκριση ταχύτητας ανάμεσα στη μέτρηση με DOM και χωρίς DOM' },
+  { withDom: 'Через DOM', withoutDom: 'Без DOM', faster: 'быстрее', time: 'время', aria: 'сравнение скорости измерения через DOM и без DOM' },
 );
 
 /** A two-bar chart contrasting DOM-based measurement with DOM-free measurement,
@@ -145,7 +148,7 @@ function measurementSpeedSvg(lang: GuideLang): string {
 /** The two labels of the orphan-and-widow figure: the one under the foot of
  *  the left column and the one over the head of the right. The Latin
  *  editions follow the engine's names (`avoidWidows` at a column's foot,
- *  `avoidOrphans` at the next one's head); the Chinese, Japanese and German
+ *  `avoidOrphans` at the next one's head); the Chinese, Japanese, German and Russian
  *  editions name them by place, as their text does (段首孤行, オーファン,
  *  Waise at the foot: a paragraph's first line; 段末孤行, ウィドウ, Witwe at
  *  the head: its last). */
@@ -161,16 +164,17 @@ const ORPHAN_WIDOW = byLang(
   { foot: 'Waise', head: 'Witwe', aria: 'Waise und Witwe zu beiden Seiten eines Spaltenumbruchs' },
   { foot: 'Vedova', head: 'Orfana', aria: 'righe vedova e orfana tra le colonne' },
   { foot: 'Χήρα', head: 'Ορφανή', aria: 'χήρα και ορφανή γραμμή ανάμεσα σε στήλες' },
+  { foot: 'Висячая внизу', head: 'Висячая вверху', aria: 'висячие строки внизу и вверху соседних колонок' },
 );
 
 /** Two columns of text lines illustrating a widow (lone last line at the foot of
  *  a column) and an orphan (lone first line at the head of the next). In
- *  the Chinese, Japanese and German editions the stranded lines are drawn the way
+ *  the Chinese, Japanese, German and Russian editions the stranded lines are drawn the way
  *  their names read them: a full first line at the foot, a short last line
  *  at the head. */
 function orphanWidowSvg(lang: GuideLang): string {
   const { foot: widow, head: orphan, aria: ariaLabel } = ORPHAN_WIDOW[lang];
-  const byPlace = lang === 'zh-Hans' || lang === 'ja' || lang === 'de';
+  const byPlace = lang === 'zh-Hans' || lang === 'ja' || lang === 'de' || lang === 'ru';
   // Full body lines fill the left column; its paragraph's last line strands
   // alone at the foot. The continuation paragraph opens the right column with
   // a lone first line before the next paragraph begins.
@@ -236,6 +240,10 @@ const KNUTH_PLASS = byLang(
     box: 'Κουτί', glue: 'Ελαστικό', penalty: 'Ποινή', measure: 'πλάτος γραμμής · r = 0,42 · κακότητα 7',
     aria: 'τα στοιχεία του Knuth-Plass: κουτιά, ελαστικά διαστήματα και ποινές',
   },
+  {
+    box: 'Бокс', glue: 'Клей', penalty: 'Штраф', measure: 'ширина строки · r = 0,42 · плохость 7',
+    aria: 'примитивы Кнута — Пласса: боксы, клей и штрафы',
+  },
 );
 /** The words of the example line. The hyphenated line is a Western one, so
  *  the Chinese and Arabic editions show the English line (Arabic is never
@@ -251,6 +259,7 @@ const KP_WORDS = byLang(
   ['Jeder', 'Absatz', 'ist', 'ausge', 'wogen'],
   ['Ogni', 'paragrafo', 'è', 'equili', 'brato'],
   ['Κάθε', 'παράγραφος', 'έχει', 'ισορ', 'ροπία'],
+  ['Каждый', 'абзац', 'уже', 'выров', 'нен'],
 );
 
 /** The Knuth-Plass primitives on a real line: word boxes, glue springs
@@ -306,6 +315,7 @@ const BASELINE = byLang(
   { label: 'Grundlinienraster', aria: 'Ausrichtung am Grundlinienraster', pillW: 120 },
   { label: 'Griglia della linea di base', aria: 'allineamento alla griglia della linea di base', pillW: 184 },
   { label: 'Πλέγμα γραμμών βάσης', aria: 'στοίχιση στο πλέγμα γραμμών βάσης', pillW: 150 },
+  { label: 'Сетка базовых линий', aria: 'выравнивание по сетке базовых линий', pillW: 148 },
 );
 
 /** Two columns whose text lines snap to a shared horizontal baseline grid, with

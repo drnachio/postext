@@ -147,12 +147,18 @@ Un còmic que es llegeix de dreta a esquerra també s'enquaderna per la dreta: `
     <tr><td><code>'berliner'</code></td><td>315 mm</td><td>470 mm</td><td>Diaris de format berlinès</td></tr>
     <tr><td><code>'tabloid'</code></td><td>280 mm</td><td>430 mm</td><td>Tabloides</td></tr>
     <tr><td><code>'compact'</code></td><td>297 mm</td><td>420 mm</td><td>Diaris compactes (un llençol doblegat per la meitat)</td></tr>
+    <tr><td><code>'70x90/32'</code></td><td>107 mm</td><td>165 mm</td><td>Llibres de butxaca (plec de 70 × 90 cm, 32 fulls)</td></tr>
+    <tr><td><code>'84x108/32'</code></td><td>130 mm</td><td>200 mm</td><td>Novel·les</td></tr>
+    <tr><td><code>'60x90/16'</code></td><td>145 mm</td><td>215 mm</td><td>Llibres de text, assaigs</td></tr>
+    <tr><td><code>'70x108/16'</code></td><td>170 mm</td><td>260 mm</td><td>Obres de consulta</td></tr>
+    <tr><td><code>'84x108/16'</code></td><td>205 mm</td><td>260 mm</td><td>Llibres il·lustrats, revistes</td></tr>
+    <tr><td><code>'60x84/8'</code></td><td>205 mm</td><td>290 mm</td><td>Àlbums, revistes</td></tr>
   </tbody>
 </table>
 
 <Illustration name="PageSizes" data='{"title": "Mides de pàgina predefinides", "desc": "Quatre mides de pàgina predefinides dibuixades a escala proporcional: butxaca 11x17, rústica 12x19, tècnic 17x24 i proper a A4 21x28 cm.", "caption": "Mides predefinides dibuixades a escala proporcional.", "sizes": [{"name": "11×17", "dims": "Butxaca", "wmm": 110, "hmm": 170}, {"name": "12×19", "dims": "Rústica", "wmm": 120, "hmm": 190}, {"name": "17×24", "dims": "Tècnic", "wmm": 170, "hmm": 240}, {"name": "21×28", "dims": "~A4", "wmm": 210, "hmm": 280}]}' />
 
-Els quatre formats de diari arriben amb postext 1.18 i no surten al dibuix: una pàgina de format llençol té gairebé quatre vegades la superfície d'una de 21 × 28. Se solen compondre amb la [disposició `'multiple'`](#tipus-de-disposició): sis columnes són habituals en un llençol i cinc en un tabloide.
+Els sis formats de plec de la impremta en rus (des de postext 1.100) donen la pàgina tallada de la norma GOST 5773; no surten al dibuix, i tampoc els quatre formats de diari, que arriben amb postext 1.18: una pàgina de format llençol té gairebé quatre vegades la superfície d'una de 21 × 28. Els diaris se solen compondre amb la [disposició `'multiple'`](#tipus-de-disposició): sis columnes són habituals en un llençol i cinc en un tabloide.
 
 ### Retícula de base
 
@@ -332,6 +338,8 @@ Hi ha tres paràmetres que trien un format de numeració, i cadascun té una gra
     <tr><td>Lletres àrabs, ordre alfabètic</td><td>أ, ب, ت, ث … ي, أأ</td><td><code>hijai</code>, <code>arabic-alpha</code>, <code>arabic-alphabetic</code>, <code>أبتث</code></td></tr>
     <tr><td>Numerals abjad</td><td>ا, ب … يا (11), غتمو (1446)</td><td><code>arabic-abjad</code></td></tr>
     <tr><td>Numerals abjad, valors magribins</td><td>ص (60), ض (90), ش (1000)</td><td><code>arabic-abjad-maghrebi</code>, <code>maghrebi-abjad</code></td></tr>
+    <tr><td>Lletres ciríl·liques</td><td>а, б, в… я, аа</td><td><code>lower-russian</code>, <code>lower-ukrainian</code>, <code>lower-belorussian</code>, <code>lower-bulgarian</code>, <code>lower-serbian</code>, <code>lower-macedonian</code>; <code>а</code>, la de la llengua del document</td></tr>
+    <tr><td>Majúscules ciríl·liques</td><td>А, Б, В… Я, АА</td><td><code>upper-russian</code>, <code>upper-ukrainian</code>, <code>upper-belorussian</code>, <code>upper-bulgarian</code>, <code>upper-serbian</code>, <code>upper-macedonian</code>; <code>А</code></td></tr>
   </tbody>
 </table>
 
@@ -340,6 +348,8 @@ Els estils de l'Àsia oriental conserven el seu nom de [CSS Counter Styles](http
 Els estils japonesos (des de postext 1.16) també segueixen CSS Counter Styles. `japanese-informal` escriu 十 sense 一 al davant i sense 零 per a una posició buida (百一, 千十), i `japanese-formal`, els 大字 壱 弐 参 拾 百 阡, amb 壱 davant de cada unitat (壱拾, 壱百). CSS atura tots dos a 9999; Postext continua per grups de quatre xifres amb 万 億 兆 (en el formal, 萬 億 兆), i cada grup conserva el seu 一 davant d'una unitat: 一万一 és 10 001, i 一億一万, 100 010 000. En un document japonès (`ja`, `ja-JP`…) `一` vol dir `japanese-informal`, així que `第{1:一}章` hi imprimeix 第百一章 i en un de xinès 第一百零一章; `壹` continua sent el dels numerals financers xinesos. Les sèries de kana són les llistes de CSS: 48 kana en l'ordre del gojūon (amb ゐ i ゑ) i 47 en el del poema iroha; després de l'últim continuen amb dos kana (ああ, いい), i no tenen zero, així que un element numerat 0 imprimeix `0`. Les xifres kanji posicionals (二〇二六), la forma dels anys i dels folis, són `cjk-decimal`.
 
 Els estils àrabs conserven el nom CSS quan n'hi ha (`arabic-indic`, `persian`; `urdu` i `maghrebi-abjad`, de la nota del W3C *Ready-made Counter Styles*, es llegeixen com `persian` i `arabic-abjad-maghrebi`). `arabic` manté el sentit de sempre: les xifres europees. `arabic-abjad` escriu els numerals abjad additius de l'àrab clàssic i de la foliació de manuscrits, amb el valor més gran primer: 11 és يا, 1446 غتمو, i el nombre de milers va abans de غ (2000 بغ, 1002 غب); a partir de 999 999 el número s'imprimeix en xifres. La nota del W3C fa servir aquest nom per a una sèrie de 28 lletres en què 11 és ك; Postext dona el nom `abjad` a aquesta sèrie, la que identifica els elements de llista amb lletres en ordre abjad (أ، ب، ج، د، هـ), i `hijai` a l'ordre alfabètic (أ، ب، ت، ث). Totes dues escriuen la primera lletra amb hamza (أ), i una he que quedaria aïllada, com هـ, amb tatweel, perquè no es confonguin amb les xifres ١ i ٥; passades les 28 lletres, es dupliquen, com fa `lower-alpha` (أأ, أب). Els valors magribins segueixen la regla mnemotècnica صعفض قرست ثخذ ظغش (ص 60, ض 90); la llista del W3C intercanvia ص i ض. Una sola أ no permet distingir les dues sèries de lletres, així que el codi de cadascuna són les seves quatre primeres lletres: `{1:أبجد}`, `{1:أبتث}`. Les xifres del document es trien amb [`numerals`](/ca/docs/configuration-language#xifres-del-document).
+
+Les sèries ciríl·liques (des de postext 1.100) són les de la nota del W3C *Ready-made Counter Styles*, cadascuna sense les lletres que les seves llistes no fan servir (en rus, ё, й, ъ, ы, ь). Les lletres `а` i `А` com a nom de format són ciríl·liques, no les llatines `a` i `A`.
 
 Les altres grafies són per a les configuracions sense comprovació de tipus: els presets en JSON i el JavaScript pla. Els tipus de TypeScript continuen admetent només la grafia pròpia de cada paràmetre (la que escriu el Sandbox i conté la configuració resolta (`doc.config`), inclosos els noms de l'Àsia oriental), així que un `PostextConfig` tipat s'hi ha de cenyir, i una altra grafia necessita una conversió de tipus (*cast*).
 

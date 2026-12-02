@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'zh',
   lastUpdated: '2026-11-23',
   readingTime: '21 分钟',
-  order: 41,
+  order: 42,
   plainSummary: "本页介绍印刷书的封面：包住书页的那张纸，上面有封底、书脊和封面，有时还有勒口、护封或环衬。一本书可以印成几个版本，比如平装和精装，每个版本有自己的装订和自己的ISBN。Postext根据页数和纸张算出书脊的宽度，按印厂需要的尺寸做出整张版面，带出血和折线标记。封面的设计放在设置里，文字放在一篇Markdown文档里，书名和作者取自书本身的信息。本页说明如何在沙盒中、在命令行中和在代码中完成这些工作。",
 };
 
@@ -72,7 +72,7 @@ const config: PostextConfig = {
 - `caseMaterial`：精装书壳的材料，`printed`（印好的封面覆膜后裱在纸板上，默认）或`cloth`（布面烫印，通常外加护封）。
 - `overrides`：这个版本自己设定、覆盖配置的尺寸（mm），用于印厂对这一本书要求不同中缝等情况。
 - `spineOverride`：印厂给出的书脊宽度（mm），代替计算值。
-- `spineText`：书脊文字的排法：`direction`为由上往下（`topToBottom`，ISO 6357规定的方向，也是默认值，书封面朝上平放时读来是正的）或由下往上（`bottomToTop`，西班牙较老的做法）；`minSpine`是能印文字的最窄书脊（默认6 mm）。由上往下的方向自postext 1.93起成为默认值；在1.92中，没有设方向的书脊由下往上排，所以那时做的书要保留由下往上的书脊，就写明`bottomToTop`。
+- `spineText`：书脊文字的排法：`direction`为由上往下（`topToBottom`，ISO 6357规定的方向，也是默认值，书封面朝上平放时读来是正的）或由下往上（`bottomToTop`，西班牙较老的做法，也是用西里尔字母书写的语言的书的默认值，postext 1.100起）；`minSpine`是能印文字的最窄书脊（默认6 mm）。由上往下的方向自postext 1.93起成为默认值；在1.92中，没有设方向的书脊由下往上排，所以那时做的书要保留由下往上的书脊，就写明`bottomToTop`。
 
 `production.collection`指定书所属的丛书或多卷本作品：
 

@@ -1,6 +1,6 @@
 # web
 
-The [postext.dev](https://postext.dev/) site: the landing page, the documentation, the hosted Sandbox and the Cookbook, in eleven languages (`en`, `es`, `ca`, `de`, `el`, `fr`, `it`, `pt`, `zh`, `ja`, `ar`; `src/i18n/routing.ts`). It is a Next.js 16 app with Tailwind CSS 4 and next-intl, and it uses the workspace's `postext`, `postext-folio` and `postext-sandbox` packages.
+The [postext.dev](https://postext.dev/) site: the landing page, the documentation, the hosted Sandbox and the Cookbook, in twelve languages (`en`, `es`, `ca`, `de`, `el`, `fr`, `it`, `pt`, `ru`, `zh`, `ja`, `ar`; `src/i18n/routing.ts`). It is a Next.js 16 app with Tailwind CSS 4 and next-intl, and it uses the workspace's `postext`, `postext-folio` and `postext-sandbox` packages.
 
 ## Getting started
 

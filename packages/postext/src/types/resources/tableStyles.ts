@@ -317,6 +317,13 @@ export interface CaptionStyleConfig {
    *  space (`'　'`: 图1-1　标题). A label without a number keeps its own rule
    *  (a stop unless the prefix ends in one). */
   labelSeparator?: string;
+  /** Where the label stands: before the description on its line
+   *  (`'inline'`, the default) or on a line of its own over it (`'own'`),
+   *  without the separator, as Russian tables have it (#1747): «Таблица 1»
+   *  set right, the title centred under it. Only with a numbered label. */
+  labelLine?: 'inline' | 'own';
+  /** Alignment of a label on a line of its own. Default: {@link align}. */
+  labelAlign?: 'left' | 'center' | 'right';
 }
 
 /** The look of a caption with every default filled in. */
@@ -339,4 +346,8 @@ export interface ResolvedCaptionStyleConfig {
   note: ResolvedCaptionNoteStyleConfig;
   labelNumberGap: string;
   labelSeparator: string;
+  /** Set when the label stands on a line of its own. */
+  labelLine?: 'own';
+  /** Set when the label's own line is aligned apart from the description. */
+  labelAlign?: 'left' | 'center' | 'right';
 }

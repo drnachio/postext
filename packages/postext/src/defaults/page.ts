@@ -16,6 +16,13 @@ export const PAGE_SIZE_PRESETS: Record<
   tabloid: { width: { value: 280, unit: 'mm' }, height: { value: 430, unit: 'mm' } },
   // A broadsheet folded in half: the compact some dailies moved to.
   compact: { width: { value: 297, unit: 'mm' }, height: { value: 420, unit: 'mm' } },
+  // Sheet formats of GOST 5773, trimmed (#1747).
+  '70x90/32': { width: { value: 107, unit: 'mm' }, height: { value: 165, unit: 'mm' } },
+  '84x108/32': { width: { value: 130, unit: 'mm' }, height: { value: 200, unit: 'mm' } },
+  '60x90/16': { width: { value: 145, unit: 'mm' }, height: { value: 215, unit: 'mm' } },
+  '70x108/16': { width: { value: 170, unit: 'mm' }, height: { value: 260, unit: 'mm' } },
+  '84x108/16': { width: { value: 205, unit: 'mm' }, height: { value: 260, unit: 'mm' } },
+  '60x84/8': { width: { value: 205, unit: 'mm' }, height: { value: 290, unit: 'mm' } },
 };
 
 const DEFAULT_PAGE_MARGINS: Required<PageMargins> = {

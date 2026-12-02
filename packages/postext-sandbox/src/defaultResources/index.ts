@@ -14,7 +14,8 @@
 //
 // Every word a figure, table, caption or alternative text prints is given
 // once per edition of the guide (English, Spanish, Simplified Chinese,
-// Catalan, Arabic, Japanese, Brazilian Portuguese, French, German and Italian; see `lang.ts`). The Arabic edition's figures read from
+// Catalan, Arabic, Japanese, Brazilian Portuguese, French, German, Italian,
+// Greek and Russian; see `lang.ts`). The Arabic edition's figures read from
 // the right: those whose layout follows the reading order are drawn as
 // their mirror image, their labels set right to left (see `drawn`).
 

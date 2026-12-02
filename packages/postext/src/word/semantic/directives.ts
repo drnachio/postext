@@ -49,6 +49,19 @@ const PAGE_FORMATS: Record<NumberFormatStyle, string> = {
   'arabic-abjad-maghrebi': 'arabicAbjad',
   abjad: 'arabicAbjad',
   hijai: 'arabicAlpha',
+  // Word counts Cyrillic letters in the Russian alphabet alone.
+  'lower-russian': 'russianLower',
+  'upper-russian': 'russianUpper',
+  'lower-ukrainian': 'russianLower',
+  'upper-ukrainian': 'russianUpper',
+  'lower-belorussian': 'russianLower',
+  'upper-belorussian': 'russianUpper',
+  'lower-bulgarian': 'russianLower',
+  'upper-bulgarian': 'russianUpper',
+  'lower-serbian': 'russianLower',
+  'upper-serbian': 'russianUpper',
+  'lower-macedonian': 'russianLower',
+  'upper-macedonian': 'russianUpper',
 };
 
 /** The Word page number format of a `:::numbering{format}` value, read

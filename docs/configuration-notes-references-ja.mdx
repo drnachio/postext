@@ -37,6 +37,7 @@ interface FootnotesConfig {
   textAlign?: TextAlign;      // The body alignment when unset.
   wordBreak?: 'normal' | 'keep-all'; // The document's cjk.wordBreak when unset.
   hangingIndent?: Dimension;  // Indent of a note's turnover lines.
+  firstLineIndent?: Dimension; // Indent of a note's first line, its number included.
   spaceBetween?: Dimension;   // Space between two notes.
   spaceAbove?: Dimension;     // Space between the text and the rule; em is the body size.
   spaceBelowRule?: Dimension; // Space between the rule and the first note.
@@ -68,7 +69,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code>（日本語の横組みの本：<code>'page'</code>、<code>placement: 'spread'</code>の場合：<code>'spread'</code>、段の下端の注で<code>numberFormat: 'symbols'</code>の場合：<code>'page'</code>）</td>
+      <td><code>'chapter'</code>（日本語の横組みの本と、ロシア語および同じ慣習の言語で段の下端に置く注：<code>'page'</code>、<code>placement: 'spread'</code>の場合：<code>'spread'</code>、段の下端の注で<code>numberFormat: 'symbols'</code>の場合：<code>'page'</code>）</td>
       <td><code>'chapter'</code>は、レベル1の見出しのたびと文書の始まりで、1から番号を振り直します。<code>'document'</code>は文書全体を通して番号を続け、章ごとにレイアウトする本では章から章へと続けます（<code>continuationAfter</code>が最後の番号を<code>continuation.footnoteNumber</code>として引き継ぎます）。<code>'page'</code>はページごとに、<code>'column'</code>は段ごとに1から振り直し、レイアウトが注を組んだ位置で（ページ内の段は読む順に）注を数えます。中国語の本で一般的な页下注です。文書はいったんレイアウトされ、注が置かれた位置で番号が付けられ、番号が安定するまで再びレイアウトされます（追加のビルドは最大3回）。どちらも段の下端の注に適用され、<code>placement: 'chapterEnd'</code>では注は章ごとに番号が付きます。<code>'spread'</code>は、<code>placement: 'spread'</code>用に、見開き（2–3ページ、4–5ページ…）ごとに引用順で振り直します。</td>
     </tr>
     <tr>
@@ -80,7 +81,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code></td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code>（ロシア語と同じ慣習の言語：<code>['&#42;']</code>）</td>
       <td><code>numberFormat: 'symbols'</code>が書く記号の並びです。使い切ると2つ重ね、さらに3つ重ねになります。Google FontsとFontsourceのラテン文字ファイルには &#42; † § ¶ があります（ダガーは<code>latin-ext</code>）が、‡ と ‖ はなく、PDFではフォントの<code>.notdef</code>グリフで描かれ、<code>missingGlyph</code>の警告が出ます。そのようなフォントでは、この2つを外す（<code>['&#42;', '†', '§', '¶']</code>）か、それらの字形を含むフォントで注を組んでください。空の文字列は無視され、空のリストは既定の並びのままです。postext 1.19以降。</td>
     </tr>
     <tr>
@@ -154,6 +155,12 @@ interface FootnotesConfig {
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
       <td>注の2行目以降のインデントで、番号より後ろにそろえるためのものです。</td>
+    </tr>
+    <tr>
+      <td><code>firstLineIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code>（ロシア語と同じ慣習の言語：<code>1.5em</code>）</td>
+      <td>注の1行目の字下げで、番号も含みます。<code>hangingIndent</code>を設定すると、注はぶら下げで組まれます。postext 1.100以降。<a href="/ja/docs/cyrillic-layout#ページごとに番号を振る注">ページごとに番号を振る注</a>を参照してください。</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
@@ -401,7 +408,7 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // 未設定の�
 
 ## 相互参照
 
-`crossRefs`プロパティは、[相互参照](/ja/docs/document-format-notes-references#相互参照とアンカー)が番号やページの前後に印字する語と、スタイルを指定しない`:ref`に使うスタイルを設定します。各テンプレートには、番号が入る位置に`{n}`を書きます。これを含まないテンプレートでは、ノーブレークスペースの後に番号が入ります（`"§"`は「*§ 3.2*」と印字されます）。未設定のテンプレートは文書の言語に従い、英語では*chapter / section / p.*、スペイン語では*capítulo / sección / pág.*、中国語では`第{n}章` / `第{n}节` / `第{n}页`、日本語では`第{n}章` / `{n}節` / `{n}ページ`、アラビア語では`الفصل {n}` / `القسم {n}` / `ص {n}`となります。フランス語、ドイツ語、イタリア語、ポルトガル語、カタルーニャ語、オランダ語、ギリシャ語も同様です。
+`crossRefs`プロパティは、[相互参照](/ja/docs/document-format-notes-references#相互参照とアンカー)が番号やページの前後に印字する語と、スタイルを指定しない`:ref`に使うスタイルを設定します。各テンプレートには、番号が入る位置に`{n}`を書きます。これを含まないテンプレートでは、ノーブレークスペースの後に番号が入ります（`"§"`は「*§ 3.2*」と印字されます）。未設定のテンプレートは文書の言語に従い、英語では*chapter / section / p.*、スペイン語では*capítulo / sección / pág.*、中国語では`第{n}章` / `第{n}节` / `第{n}页`、日本語では`第{n}章` / `{n}節` / `{n}ページ`、アラビア語では`الفصل {n}` / `القسم {n}` / `ص {n}`となります。フランス語、ドイツ語、イタリア語、ポルトガル語、カタルーニャ語、オランダ語、ギリシャ語、キリル文字の諸言語（ロシア語では`глава {n}` / `раздел {n}` / `с. {n}`）も同様です。
 
 ```ts
 interface CrossRefsConfig {
@@ -518,7 +525,7 @@ interface CitationsConfig {
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>文書の言語</td>
-      <td>スタイルが語句を書くときのCSLロケールです（<code>en-US</code>、<code>es-ES</code>、<code>zh-CN</code>、<code>zh-TW</code>、<code>ja-JP</code>…）。日本語の文書は<code>ja-JP</code>として扱われ、叙述的な引用では2人の著者を「と」でつなぎ、それより多い場合は「ほか」で省略します。</td>
+      <td>スタイルが語句を書くときのCSLロケールです（<code>en-US</code>、<code>es-ES</code>、<code>zh-CN</code>、<code>zh-TW</code>、<code>ja-JP</code>、<code>ru-RU</code>、<code>uk-UA</code>、<code>bg-BG</code>、<code>sr-Cyrl-RS</code>、<code>mn-MN</code>…）。日本語の文書は<code>ja-JP</code>として扱われ、叙述的な引用では2人の著者を「と」でつなぎ、それより多い場合は「ほか」で省略します。</td>
     </tr>
     <tr>
       <td><code>link</code></td>
@@ -946,7 +953,7 @@ const config: PostextConfig = {
       <td><code>groups.continuation</code></td>
       <td>object</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>分割したグループの続きが入る各段の頭で繰り返す先頭行です。番号とタイトルに<code>mark</code>を続けてイタリックで組み、リーダーとページ番号は付けません（部の行では、この印は<code>{'{titleText}'}</code>の一部になってデザイン自身の文字組みで組まれ、<code>{'{pageNumber}'}</code>は何も出力しません）。<code>mark</code>の既定値は、文書の言語で表の続きを示す接尾辞です。英語、スペイン語、カタルーニャ語、ポルトガル語では<em>(cont.)</em>、フランス語では<em>(suite)</em>、ドイツ語では<em>(Forts.)</em>、イタリア語では<em>(segue)</em>、中国語では<em>（续）</em>、日本語では<em>（続き）</em>、アラビア語では<em>(تابع)</em>、ギリシャ語では<em>(συνέχεια)</em>です。全角文字で始まる印は、タイトルに詰めて組みます。繰り返した先頭行は、EPUBのナビゲーションにも、リフロー型EPUBの目次にも含まれません。<code>enabled: false</code>にすると、先頭行を繰り返さずにグループを分割します。</td>
+      <td>分割したグループの続きが入る各段の頭で繰り返す先頭行です。番号とタイトルに<code>mark</code>を続けてイタリックで組み、リーダーとページ番号は付けません（部の行では、この印は<code>{'{titleText}'}</code>の一部になってデザイン自身の文字組みで組まれ、<code>{'{pageNumber}'}</code>は何も出力しません）。<code>mark</code>の既定値は、文書の言語で表の続きを示す接尾辞です。英語、スペイン語、カタルーニャ語、ポルトガル語では<em>(cont.)</em>、フランス語では<em>(suite)</em>、ドイツ語では<em>(Forts.)</em>、イタリア語では<em>(segue)</em>、中国語では<em>（续）</em>、日本語では<em>（続き）</em>、アラビア語では<em>(تابع)</em>、ギリシャ語では<em>(συνέχεια)</em>、ロシア語では<em>(продолжение)</em>です。全角文字で始まる印は、タイトルに詰めて組みます。繰り返した先頭行は、EPUBのナビゲーションにも、リフロー型EPUBの目次にも含まれません。<code>enabled: false</code>にすると、先頭行を繰り返さずにグループを分割します。</td>
     </tr>
   </tbody>
 </table>
@@ -1040,7 +1047,7 @@ const config: PostextConfig = {
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td>言語による（既定は<code>'. '</code>）</td>
-      <td>相互参照の前に印字する区切りです。日本語は全角スペース（<code>夏目漱石 12　→漱石</code>）、中国語は<code>'。'</code>、英語・スペイン語・アラビア語はピリオド（<em>The Chicago Manual of Style</em>の<code>Firearms. See weapons</code>）、フランス語・イタリア語・ドイツ語・ギリシャ語はコンマ（<code>pierrier, voir éboulis</code>）、ポルトガル語（ABNT NBR 6034の<code>Aviação ver Aeronáutica</code>）とカタルーニャ語は空白です。索引の<code>locale</code>、なければ文書の言語で決まります。既定のラベルは区切りに合わせて、ピリオド・<code>!</code>・<code>?</code>のあとでは大文字、それ以外では小文字で始まります。自分で設定したラベルは書いたとおりに印字されます。</td>
+      <td>相互参照の前に印字する区切りです。日本語は全角スペース（<code>夏目漱石 12　→漱石</code>）、中国語は<code>'。'</code>、英語・スペイン語・アラビア語はピリオド（<em>The Chicago Manual of Style</em>の<code>Firearms. See weapons</code>）、フランス語・イタリア語・ドイツ語・ギリシャ語と、キリル文字で書くスラブ系言語はコンマ（<code>pierrier, voir éboulis</code>）、ポルトガル語（ABNT NBR 6034の<code>Aviação ver Aeronáutica</code>）とカタルーニャ語は空白です。索引の<code>locale</code>、なければ文書の言語で決まります。既定のラベルは区切りに合わせて、ピリオド・<code>!</code>・<code>?</code>のあとでは大文字、それ以外では小文字で始まります。自分で設定したラベルは書いたとおりに印字されます。</td>
     </tr>
     <tr>
       <td><code>locale</code></td>

@@ -1,4 +1,4 @@
-import type { ArabicNumeralStyle, EastAsianNumeralStyle } from '../../numerals/numbering.js';
+import type { ArabicNumeralStyle, CyrillicNumeralStyle, EastAsianNumeralStyle } from '../../numerals/numbering.js';
 import type { ColorValue, Dimension } from '../page.js';
 
 /** The bullet and indent of one level of unordered lists. */
@@ -122,7 +122,8 @@ export type OrderedListNumberFormat =
   | 'lower-roman'
   | 'upper-roman'
   | EastAsianNumeralStyle
-  | ArabicNumeralStyle;
+  | ArabicNumeralStyle
+  | CyrillicNumeralStyle;
 
 /** The number and indent of one level of ordered lists. */
 export interface OrderedListLevelConfig {

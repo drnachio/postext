@@ -34,7 +34,7 @@ function unwrapJsxStrings(text: string): string {
 
 /** Site paths with a Markdown rendition (proxy.ts negotiates the same ones). */
 const RENDITION_PATH =
-  /^\/(en|es|ca|zh|ja|ar|pt|fr|de|it|el)(\/(docs(\/[a-z0-9-]+)?|cookbook(\/[a-z0-9-]+)?|license|privacy-policy|cookie-policy|accessibility|glossary|sandbox))?$/;
+  /^\/(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru)(\/(docs(\/[a-z0-9-]+)?|cookbook(\/[a-z0-9-]+)?|license|privacy-policy|cookie-policy|accessibility|glossary|sandbox))?$/;
 
 /**
  * A link of a rendition as an agent can follow it out of the page (in

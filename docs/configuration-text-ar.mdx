@@ -280,6 +280,18 @@ export const metadata = {
       <td>كلفة الكسر بجانب علامة منفردة على الخوارزم مع <code>operatorBreaks: 'avoid'</code>، نقاطَ عيب تُضاف إلى نقاط الفقرة، بمقياس <code>citationBreakPenalty</code>.</td>
     </tr>
     <tr>
+      <td><code>wordTies</code></td>
+      <td><code>'allow' | 'warn' | 'avoid'</code></td>
+      <td><code>'avoid'</code> في مستند يُكتب <code>locale</code> فيه بالسيريلية، وإلا <code>'allow'</code></td>
+      <td>الكلمات التي تُبقيها مثل هذه اللغة معًا: حرف الجر أو العطف أو الأداة القصيرة مع الكلمة التالية (<code>в лесу</code>)، والأداة اللاحقة مع السابقة (<code>сказал бы</code>)، والأحرف الأولى مع اسم العائلة، والعدد مع وحدته، و<code>№</code> و<code>§</code> والاختصار مع ما تمهّد له، وأجزاء <code>и т. д.</code>، ومجموعات العدد الكبير، والشرطة مع الكلمة التي قبلها. والمستويات هي مستويات <code>citationBreaks</code>، والتحذير <code>wordTie</code> (ومع <code>'avoid'</code> لا يُبلَّغ عن كلمة قصيرة تُركت في آخر السطر). وتسري أيضًا في العناوين والتعليقات والحواشي والخلايا. ومع <code>'avoid'</code> تحتفظ الشرطة التي تفتح سطر حوار بمسافتها على عرضها. ولا أثر لها في اللغات الأخرى. انظر <a href="/ar/docs/cyrillic-layout#الكلمات-المتلازمة">الكلمات المتلازمة</a>. منذ postext 1.100.</td>
+    </tr>
+    <tr>
+      <td><code>wordTiePenalty</code></td>
+      <td><code>number</code></td>
+      <td><code>50000</code></td>
+      <td>كلفة الكسر بين كلمتين من هذا النوع على الخوارزم مع <code>wordTies: 'avoid'</code>، نقاطَ عيب تُضاف إلى نقاط الفقرة، بمقياس <code>citationBreakPenalty</code>؛ والكلمة القصيرة تكلّف نصفه.</td>
+    </tr>
+    <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
@@ -338,7 +350,7 @@ export const metadata = {
 
 ### أعراف التنضيد
 
-قواعد التنضيد في `bodyText` (قواعد تقسيم الكلمات بالواصلة، و`stacks`، و`citationBreaks`، و`operatorBreaks`، و`hyphenateAcrossColumns`، وحدودها وعقوباتها) معطّلة افتراضيًا، فلا يتغيّر أي كتاب. ويمكن للكتاب المنضَّد في تقليد طباعي ما أن يأخذها معًا: يأتي المحرّك بقواعد خمسة تقاليد في صورة أعراف تنضيد (منذ postext 1.80)، وهي تصاميم لا تحمل إلا جزء `composition` (انظر [ملفات التصميم](/ar/docs/configuration-bundles#ملفات-التصميم)). ولا يضبط كل عُرف قاعدةً إلا حيث ينصّ عليها التقليد؛ وتبقى القواعد الأخرى على قيمها الافتراضية، والعقوبات هي عقوبات المحرّك.
+قواعد التنضيد في `bodyText` (قواعد تقسيم الكلمات بالواصلة، و`stacks`، و`citationBreaks`، و`operatorBreaks`، و`wordTies`، و`hyphenateAcrossColumns`، وحدودها وعقوباتها) معطّلة افتراضيًا، إلا `wordTies` في لغة مكتوبة بالسيريلية. ويمكن للكتاب المنضَّد في تقليد طباعي ما أن يأخذها معًا: يأتي المحرّك بقواعد ستة تقاليد في صورة أعراف تنضيد (منذ postext 1.80)، وهي تصاميم لا تحمل إلا جزء `composition` (انظر [ملفات التصميم](/ar/docs/configuration-bundles#ملفات-التصميم)). ولا يضبط كل عُرف قاعدةً إلا حيث ينصّ عليها التقليد؛ وتبقى القواعد الأخرى على قيمها الافتراضية، والعقوبات هي عقوبات المحرّك.
 
 <table>
   <thead>
@@ -350,10 +362,11 @@ export const metadata = {
     <tr><td>الإنجليزية (المملكة المتحدة)، <code>composition-en-gb</code></td><td><code>hyphenation.ladders: 'avoid'</code> مع <code>maxConsecutive: 2</code>، <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>الفرنسية، <code>composition-fr</code></td><td><code>hyphenation.ladders: 'avoid'</code> مع <code>maxConsecutive: 3</code>، <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>الألمانية، <code>composition-de</code></td><td><code>hyphenation.ladders: 'avoid'</code> مع <code>maxConsecutive: 3</code></td></tr>
+    <tr><td>الروسية، <code>composition-ru</code></td><td><code>hyphenation.ladders: 'avoid'</code> مع <code>maxConsecutive: 4</code>، <code>hyphenateAcrossColumns: false</code></td></tr>
   </tbody>
 </table>
 
-لا يغيّر العُرف شيئًا بنفسه. في Sandbox تجد الخمسة في معرض التصاميم، وتعرض مجموعة قواعد التنضيد عُرف لغة الكتاب (انظر [لوحة التصميم](/ar/docs/sandbox-design-checks))؛ ويضبط سطر الأوامر عُرفًا بـ`--composition` (انظر [سطر الأوامر](/ar/docs/command-line#design))؛ وفي الشيفرة: `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. وتطبيق عُرف يضبط قواعده ويعيد قواعد التنضيد الأخرى إلى قيمها الافتراضية، ويترك الطباعة ولغة التقسيم بالواصلة واستثناءات الكلمات كما هي. ولا عُرف بعدُ للكتالونية ولا للإيطالية ولا للبرتغالية.
+لا يغيّر العُرف شيئًا بنفسه. في Sandbox تجد الستة في معرض التصاميم، وتعرض مجموعة قواعد التنضيد عُرف لغة الكتاب (انظر [لوحة التصميم](/ar/docs/sandbox-design-checks))؛ ويضبط سطر الأوامر عُرفًا بـ`--composition` (انظر [سطر الأوامر](/ar/docs/command-line#design))؛ وفي الشيفرة: `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. وتطبيق عُرف يضبط قواعده ويعيد قواعد التنضيد الأخرى إلى قيمها الافتراضية، ويترك الطباعة ولغة التقسيم بالواصلة واستثناءات الكلمات كما هي. ولا عُرف بعدُ للكتالونية ولا للإيطالية ولا للبرتغالية.
 
 ### الاقتباسات الكتلية
 

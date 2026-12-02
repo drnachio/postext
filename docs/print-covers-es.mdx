@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'es',
   lastUpdated: '2026-11-23',
   readingTime: '21 min',
-  order: 41,
+  order: 42,
   plainSummary: "Esta página trata de la cubierta de un libro impreso: el pliego que envuelve las páginas, con la contracubierta, el lomo y la cubierta, y a veces solapas, una sobrecubierta o guardas. Un libro puede imprimirse en varias versiones, por ejemplo en rústica y en cartoné, y cada versión tiene su encuadernación y su ISBN. Postext calcula el ancho del lomo a partir del número de páginas y del papel, y monta el pliego al tamaño que pide la imprenta, con el sangrado y las marcas de plegado. El diseño de la cubierta está en los ajustes y sus textos en un documento Markdown, y el título y el autor salen de los datos del propio libro. La página explica cómo hacer todo esto en el Sandbox, desde la línea de comandos y desde el código.",
 };
 
@@ -72,7 +72,7 @@ Cada versión nombra su encuadernación por el id de un perfil, o lleva el perfi
 - `caseMaterial`: en tapa dura, `printed` (la cubierta impresa y plastificada sobre los cartones, el valor predeterminado) o `cloth` (tela con estampación, normalmente bajo una sobrecubierta).
 - `overrides`: medidas en mm que esta versión fija para sí por encima de las de su perfil, cuando la imprenta pide un cajo distinto para este libro concreto.
 - `spineOverride`: el lomo en mm que da la imprenta, en lugar del calculado.
-- `spineText`: cómo se rotula el lomo: `direction` descendente (`topToBottom`, como lo fija la norma ISO 6357 y el valor predeterminado, que se lee derecho con el libro boca arriba) o ascendente (`bottomToTop`, la costumbre española más antigua), y `minSpine`, el lomo más estrecho que admite texto (6 mm por defecto). El sentido descendente es el predeterminado desde postext 1.93; en la 1.92 un lomo sin sentido indicado subía, así que un libro hecho entonces que deba conservar su lomo ascendente indica `bottomToTop`.
+- `spineText`: cómo se rotula el lomo: `direction` descendente (`topToBottom`, como lo fija la norma ISO 6357 y el valor predeterminado, que se lee derecho con el libro boca arriba) o ascendente (`bottomToTop`, la costumbre española más antigua, y el valor predeterminado de un libro en una lengua escrita en cirílico, desde postext 1.100), y `minSpine`, el lomo más estrecho que admite texto (6 mm por defecto). El sentido descendente es el predeterminado desde postext 1.93; en la 1.92 un lomo sin sentido indicado subía, así que un libro hecho entonces que deba conservar su lomo ascendente indica `bottomToTop`.
 
 `production.collection` nombra la colección o la obra en varios volúmenes a la que pertenece el libro:
 

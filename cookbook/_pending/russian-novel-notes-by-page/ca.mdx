@@ -1,0 +1,54 @@
+---
+title: "Novel·la russa amb notes numerades per pàgina"
+summary: "El primer capítol de Guerra i pau en pàgina de 130 × 200 mm: guions de diàleg, les traduccions de Tolstoi amb asteriscs al peu i paraules que van juntes."
+plain: "El començament de Guerra i pau en rus, com un llibre enquadernat a l'antiga. Els parlaments en francès es tradueixen al peu de cada pàgina amb asteriscs que tornen a començar a la següent."
+description: "Guerra i pau en rus amb Postext: locale 'ru', notes amb asteriscs comptades per pàgina, paraules que no se separen, espaiat i números en lletres."
+question: "Com componc una novel·la russa, amb asteriscs comptats per pàgina i paraules que van juntes?"
+aliases: ["rus", "русский", "ciríl·lic", "Tolstoi", "Толстой", "Guerra i pau", "Война и мир", "сноски", "asteriscs", "notes per pàgina", "разрядка", "84×108/32", "novel·la"]
+pageNotes: { "1": "La portada a dues tintes: un marc doble roig maó, el nom de l'autor en majúscules espaiades, «Война и мир» gran en roig, el subtítol en cursiva i el peu d'impremta a baix.", "3": "L'arrencada: Том первый en majúscules roges sobre un filet curt, Часть первая, el número I i el primer paràgraf, sagnat, en francès amb rus.", "4": "Una pàgina parella amb l'autor en cursiva sobre un filet fi, diàlegs que obren amb guió llarg i tres notes marcades *, **, *** al peu.", "5": "La senar del davant: el títol i el tom a la capçalera, i les seves notes comptades altra vegada des d'un asterisc." }
+---
+
+## Què compondràs
+
+El capítol I de la part I del tom I de *Война и мир* (*Guerra i pau*), complet, segons les Obres completes (tom 9, 1937), en una pàgina de 130 × 200 mm, la que dona el full rus de 84 × 108/32. El text va en Old Standard de 10,5 sobre 13,2 pt, 34 línies de 100 mm. Anna Pàvlovna i el príncep Vassili parlen mig en francès; les traduccions del mateix Tolstoi són al peu, amb asteriscs que tornen a començar a cada pàgina. Els títols, en Oranienbaum, escriuen amb lletres *Том первый* i *Часть первая*. Abans hi ha una portada en negre i roig maó, amb una nota en la llengua de l'edició al dors.
+
+## Elaboració
+
+### 1 · Posar la llengua i els asteriscs
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. `locale: 'ru'` parteix els mots amb els patrons russos, manté una preposició, un número o un guió llarg [amb la seva paraula](/ca/docs/cyrillic-layout#paraules-que-van-juntes) i [compta les notes per pàgina](/ca/docs/cyrillic-layout#notes-numerades-per-pàgina). `numberFormat: 'symbols'` les marca amb asteriscs. La crida s'escriu on la posa el rus, abans del punt o la coma i després de la interrogació, i el motor no deixa que el punt caigui a la línia següent. Una mesura de 100 mm és estreta per a tants lligams; d'aquí una mica de tracking. Cada passatge francès va en `:ltr[…]{lang=fr}`, per partir-se amb els patrons del francès.
+
+### 2 · Treure la pàgina del full
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` dona els 130 × 200 mm de la [GOST 5773](/ca/docs/cyrillic-layout#formats-i-lloms). El marge inferior es calcula a partir de 34 línies, i `mirror` inverteix els costats a les parelles.
+
+### 3 · Espaiar una paraula, accentuar una vocal
+
+<Excerpt region="stress" />
+
+Els llibres russos de l'època espaiaven una paraula per destacar-la. La [разрядка](/ca/docs/cyrillic-layout#èmfasi-accents-i-vers) és un estil de caràcter amb `letterSpacing`, que aquí porten les dues paraules que l'edició posa en cursiva, *грипп* i *рап*. L'accent és U+0301 darrere de la vocal, com a *что́* i *сто́ит*.
+
+### 4 · Escriure amb lletres el tom i la part
+
+<Excerpt region="volume" />
+
+[`{1:ordinal-masculine}`](/ca/docs/cyrillic-layout#numeració-amb-lletres-i-paraules) i `{2:ordinal}` escriuen els comptadors amb paraules en la llengua del document, i `numberPosition: 'replace'` els imprimeix en lloc del títol. El Markdown diu `# Том` i `## Часть`, i ningú ha de reescriure un número.
+
+### 5 · Les capçaleres
+
+<Excerpt region="heads" />
+
+L'autor va sobre les parelles i el títol amb el tom sobre les senars, en cursiva i amb un filet fi a sota. `pages: 'body'` deixa neta l'arrencada, que porta el foli al peu.
+
+### 6 · Una portada a dues tintes
+
+<Excerpt region="front" />
+
+El marc és a la capçalera de la secció, on pot ocupar la pàgina sencera; els textos surten del títol i dels seus atributs.
+
+## Errors freqüents
+
+- Més de tres o quatre asteriscs per pàgina frenen el lector, i la pàgina 9 arriba a cinc. Ajunta en una sola nota les traduccions d'un mateix parlament, com fa aquesta recepta, o fes servir xifres amb `numberFormat: 'decimal'`.
+- Una crida escrita després del punt es queda després del punt. L'ordre el posa el Markdown.

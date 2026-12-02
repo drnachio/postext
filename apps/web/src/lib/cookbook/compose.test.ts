@@ -15,6 +15,7 @@ const KIT: Record<KitBlock, string> = {
   images: "// ─── Kit · images\nfunction loadImage() {}",
   cjk: "// ─── Kit · cjk\nfunction loadCjkFonts() {}",
   arabic: "// ─── Kit · arabic\nfunction loadArabicFonts() {}",
+  cyrillic: "// ─── Kit · cyrillic\nfunction kitCyrillicFonts() {}",
   book: "// ─── Kit · book\nfunction showBook() {}",
   comics: "// ─── Kit · comics\nfunction loadComicFonts() {}",
 };
@@ -157,7 +158,7 @@ describe("composePen", () => {
 
   it("composes against the real kit", () => {
     const kit = readKit();
-    expect(Object.keys(kit).sort()).toEqual(["arabic", "book", "cjk", "comics", "core", "fonts", "images", "pdf", "viewer"]);
+    expect(Object.keys(kit).sort()).toEqual(["arabic", "book", "cjk", "comics", "core", "cyrillic", "fonts", "images", "pdf", "viewer"]);
     const pen = composePen(sources(), { sample: { locales: ["en"] }, kit: ["core", "fonts", "viewer", "pdf", "images", "cjk"] }, "en", { kit });
     expect(pen.js).toContain("function fontsourceResolver(");
     expect(pen.js).toContain("function offerPdf(");

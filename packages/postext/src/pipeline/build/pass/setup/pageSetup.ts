@@ -7,6 +7,7 @@ import { createPageWithColumns } from '../../../blocks/placement.js';
 import { extractFrontmatter, normalizeMetadata } from '../../../../parse/frontmatter.js';
 import { numberTitlesFor, headingMarksFor } from '../../../sections/headingStyles.js';
 import { tashkilFor } from '../../../text/tashkil.js';
+import { dialogueDashFor } from '../../../text/dialogueDash.js';
 import { literalBreaksFor } from '../../../text/hardBreaks.js';
 import { parseMarkdownMemo } from '../../../../parse/index.js';
 import { codeParseOptions } from '../../../code/codeBlocks.js';
@@ -148,7 +149,7 @@ export function createPageSetup(deps: PageSetupDeps) {
   // line breaks (`bodyText.hardLineBreaks: false`).
   // Code fences (#624) as `codeStyle` reads them: a configuration stored
   // before #624 reads their lines as Markdown (`codeStyle.blocks: false`).
-  const parsedBody = numberTitlesFor(headingMarksFor(tashkilFor(literalBreaksFor(parseMarkdownMemo(markdownBody, codeParseOptions(setup.resolved)), setup.resolved), setup.resolved.bodyText.tashkil), setup.resolved), setup.resolved);
+  const parsedBody = numberTitlesFor(headingMarksFor(dialogueDashFor(tashkilFor(literalBreaksFor(parseMarkdownMemo(markdownBody, codeParseOptions(setup.resolved)), setup.resolved), setup.resolved.bodyText.tashkil), setup.resolved.bodyText), setup.resolved), setup.resolved);
   return {
     baselineGrid, doc, continuation, pageIndexOffset, afterPartPage, pageMetrics, pageWidthPx,
     pageHeightPx, freshPageFlowColumns, designFramesOn, toLeaf, frontmatterMeta, markdownBody,

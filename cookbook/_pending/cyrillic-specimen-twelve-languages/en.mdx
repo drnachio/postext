@@ -1,0 +1,41 @@
+---
+title: "Twelve Cyrillic languages in one type specimen"
+summary: "A four-page type specimen: one article in twelve Cyrillic languages, each divided by its own patterns and drawn with its own local letterforms."
+plain: "A foundry's specimen sheet with one article in twelve Cyrillic languages, from Russian to Mongolian. Every passage breaks its words by the rules of its language, and Bulgarian, Serbian and Macedonian show the letters they draw differently."
+description: "Set Russian, Ukrainian, Bulgarian, Serbian, Kazakh, Tajik, Mongolian and five more in one Postext document, with per-language hyphenation and locl forms."
+question: "How do I set several Cyrillic languages in one document, each with its own hyphenation and letterforms?"
+aliases: ["Cyrillic", "local forms", "locl", "Bulgarian Cyrillic", "Serbian italics", "Macedonian", "Kazakh", "Mongolian", "hyphenation by language", "type specimen", "кириллица", "Source Serif 4"]
+---
+
+## What you'll build
+
+A specimen of 205 × 260 mm in four pages. The cover is a wall of twelve tiles, each with a letter that one alphabet has and Russian lacks or shares with few others. Two facing pages hold twelve entries, six Slavic languages on the left, and Kazakh, Kyrgyz, Tatar, Bashkir, Tajik and Mongolian on the right: the name, the special letters in vermilion, article 1 of the Universal Declaration of Human Rights in justified columns, a line by an author of the language, and the alphabet. The last page shows the local forms at display size and the word for library divided in all twelve.
+
+## Method
+
+### 1 · Name each passage's language twice
+
+The code is [the short answer](#the-short-answer) above. `lang` on a `:::paragraphs` block names the language of its text: it chooses the [patterns that divide its words](/en/docs/cyrillic-layout#hyphenation-in-twelve-languages), and the text is measured, painted and embedded with the forms the face keeps for that language, and tagged with it in the PDF and the HTML. A run inside a line takes an isolate, `:ltr[…]{lang=bg}`. The columns are 54 mm wide, so words may divide after two letters and a line may take up to 20 ‰ of tracking.
+
+### 2 · One heading, four attributes
+
+<Excerpt region="entry" />
+
+The language's code, the number of its letters and the letters Russian lacks travel in the heading: `## Українська {code="uk" letters="33 буквы" special="Ґ Є І Ї"}`. The design prints them under a heavy rule, and `minHeight` gives every entry the same head, so the texts of a row begin on one line.
+
+### 3 · A wall of letters
+
+<Excerpt region="cover" />
+
+The twelve letters of the cover are attributes `l1` to `l12` of its heading, and the design builds a box and a text for each from a list of inks. Changing a letter is a change in the Markdown. The tiles are placed from the page's corner and reach the trim.
+
+### 4 · Local forms, row by row
+
+<Excerpt region="forms" />
+
+The same string goes through the face in Russian, then in Bulgarian; in italics, in Russian, Serbian and Macedonian. Source Serif 4 holds all three sets. Tab stops line the rows up, and each is an isolate in its own language. [Emphasis and local forms](/en/docs/cyrillic-layout#emphasis-stress-and-verse) lists which letters change.
+
+## Pitfalls
+
+- The face must hold the forms. PT Serif has none for these languages; Vollkorn and Lora have the Bulgarian and Serbian ones. With a face that lacks them the isolate still hyphenates and tags the text, and the letters stay Russian.
+- The face must also hold the letters. Ә, Ғ, Ң, Ҙ, Ҷ and Ӯ are in the `cyrillic-ext` file of a family, which `kitCyrillicFonts` loads; Literata and Spectral lack some of them.

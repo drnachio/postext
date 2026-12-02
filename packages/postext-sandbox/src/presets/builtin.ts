@@ -5,7 +5,7 @@ import { guideCoverMarkdown } from '../context/guidePrintCover.js';
 import { buildDefaultResources, defaultResourcesSignature } from '../defaultResources/index.js';
 import { coverThumbnailSvg } from '../defaultResources/cover.js';
 import { guideLang, type GuideLang } from '../defaultResources/lang.js';
-import { DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_EL, DEFAULT_MARKDOWN_ZH_HANS } from '../defaultMarkdown/index.js';
+import { DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_EL, DEFAULT_MARKDOWN_RU, DEFAULT_MARKDOWN_ZH_HANS } from '../defaultMarkdown/index.js';
 import type { PresetProvider } from './types.js';
 import { isPristineBook, sampleBook } from '../book/chapterOps.js';
 import type { BookContent } from '../book/types.js';
@@ -14,12 +14,12 @@ import { generateId } from '../storage/ids.js';
 export const BUILTIN_PRESET_ID = 'postext-guide';
 
 /** The editions of the guide, as the tags its summary lists: the library
- *  row offers ES, CA, EN, ع, 简, 日, PT, FR, DE, IT and EL (see `localeShortTag`),
+ *  row offers ES, CA, EN, ع, 简, 日, PT, FR, DE, IT, EL and RU (see `localeShortTag`),
  *  and a permalink names one with `lang=`. The Latin-script editions first,
  *  then the three set in a script and a direction of their own; the
- *  Japanese, Brazilian Portuguese, French, German, Italian and Greek ones
- *  last, in the order they came (the buttons before them keep their places). */
-export const BUILTIN_PRESET_LOCALES = ['es', 'ca', 'en', 'ar', 'zh-Hans', 'ja', 'pt-BR', 'fr', 'de', 'it', 'el'] as const;
+ *  Japanese, Brazilian Portuguese, French, German, Italian, Greek and Russian
+ *  ones last, in the order they came (the buttons before them keep their places). */
+export const BUILTIN_PRESET_LOCALES = ['es', 'ca', 'en', 'ar', 'zh-Hans', 'ja', 'pt-BR', 'fr', 'de', 'it', 'el', 'ru'] as const;
 
 /** The guide's text in each edition. */
 export const GUIDE_MARKDOWN: Record<GuideLang, string> = {
@@ -34,10 +34,11 @@ export const GUIDE_MARKDOWN: Record<GuideLang, string> = {
   de: DEFAULT_MARKDOWN_DE,
   it: DEFAULT_MARKDOWN_IT,
   el: DEFAULT_MARKDOWN_EL,
+  ru: DEFAULT_MARKDOWN_RU,
 };
 
 /** Every edition of the guide's text, for the pristine-book checks. */
-export const GUIDE_SAMPLE_DOCUMENTS: readonly string[] = [DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_ZH_HANS, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_EL];
+export const GUIDE_SAMPLE_DOCUMENTS: readonly string[] = [DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_ZH_HANS, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_EL, DEFAULT_MARKDOWN_RU];
 
 /** Whether `book` is the untouched Chinese guide. In an English or Spanish
  *  interface the Chinese edition is opened on purpose (the 简 button, a
@@ -109,7 +110,7 @@ export function createPostextGuidePreset(opts: BuiltinPresetOptions): PresetProv
     available: true,
     // Like the showcase presets, the row offers every edition: Spanish,
     // Catalan, English, Arabic, Simplified Chinese, Japanese, Brazilian
-    // Portuguese, French, German, Italian and Greek.
+    // Portuguese, French, German, Italian, Greek and Russian.
     locales: [...BUILTIN_PRESET_LOCALES],
     license: 'MIT',
     thumbnailUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(coverThumbnailSvg())}`,
@@ -123,11 +124,11 @@ export function createPostextGuidePreset(opts: BuiltinPresetOptions): PresetProv
     if (fingerprintValue === null) {
       const source = JSON.stringify([
         opts.markdownOverride ?? null, DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_ZH_HANS, DEFAULT_MARKDOWN_CA,
-        DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_EL,
+        DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_EL, DEFAULT_MARKDOWN_RU,
         opts.configOverride ?? null, createPostextGuideConfig('en'), createPostextGuideConfig('es'), createPostextGuideConfig('zh-Hans'),
         createPostextGuideConfig('ca'), createPostextGuideConfig('ar'), createPostextGuideConfig('ja'),
         createPostextGuideConfig('pt-BR'), createPostextGuideConfig('fr'), createPostextGuideConfig('de'), createPostextGuideConfig('it'),
-        createPostextGuideConfig('el'),
+        createPostextGuideConfig('el'), createPostextGuideConfig('ru'),
         defaultResourcesSignature(),
         // The cover's text of each edition: the spine's line is its own.
         BUILTIN_PRESET_LOCALES.map((l) => guideCoverMarkdown(GUIDE_MARKDOWN[l], l)),
@@ -138,18 +139,18 @@ export function createPostextGuidePreset(opts: BuiltinPresetOptions): PresetProv
   };
   // A host config is the design of the host's own language: the Chinese,
   // Arabic and Japanese editions keep their own, set for their script, and
-  // the Greek one its faces with Greek letters.
+  // the Greek and Russian ones the faces with their letters.
   const configOf = (lang: GuideLang): PostextConfig => {
-    const ownDesign = lang === 'zh-Hans' || lang === 'ar' || lang === 'ja' || lang === 'el';
+    const ownDesign = lang === 'zh-Hans' || lang === 'ar' || lang === 'ja' || lang === 'el' || lang === 'ru';
     return opts.configOverride && !ownDesign ? opts.configOverride : createPostextGuideConfig(lang);
   };
   // The guide's general settings (#1209): the design its editions in the
   // Latin script share. The Chinese, Japanese and Arabic editions are set
-  // for their scripts, and the Greek one in faces of its own: what they set
-  // differently is their own.
+  // for their scripts, and the Greek and Russian ones in faces of their
+  // own: what they set differently is their own.
   let shared: PostextConfig | null = null;
   const guideShared = (): PostextConfig => {
-    shared ??= commonConfig(BUILTIN_PRESET_LOCALES.filter((l) => l !== 'zh-Hans' && l !== 'ja' && l !== 'ar' && l !== 'el').map((l) => initialSharedConfig(configOf(guideLang(l)))));
+    shared ??= commonConfig(BUILTIN_PRESET_LOCALES.filter((l) => l !== 'zh-Hans' && l !== 'ja' && l !== 'ar' && l !== 'el' && l !== 'ru').map((l) => initialSharedConfig(configOf(guideLang(l)))));
     return shared;
   };
   return {

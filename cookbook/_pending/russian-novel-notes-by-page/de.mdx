@@ -1,0 +1,54 @@
+---
+title: "Ein russischer Roman mit Anmerkungen je Seite"
+summary: "Das erste Kapitel von Krieg und Frieden auf 130 × 200 mm: Dialogstriche, Tolstois Übersetzungen als Sternchennoten und Wörter, die zusammenbleiben."
+plain: "Der Anfang von Krieg und Frieden auf Russisch, als gebundenes Buch alter Schule. Die französischen Reden sind am Fuß jeder Seite übersetzt, mit Sternchen, die auf der nächsten Seite neu beginnen."
+description: "Krieg und Frieden auf Russisch mit Postext: locale 'ru', Sternchennoten je Seite gezählt, gebundene Wörter, Sperrsatz und ausgeschriebene Bandzahlen."
+question: "Wie setze ich einen russischen Roman, mit Sternchen je Seite und Wörtern, die zusammenbleiben?"
+aliases: ["Russisch", "русский", "kyrillisch", "Tolstoi", "Толстой", "Krieg und Frieden", "Война и мир", "сноски", "Sternchen", "Fußnoten je Seite", "Sperrsatz", "разрядка", "84×108/32", "Roman"]
+pageNotes: { "1": "Das Titelblatt in zwei Farben: ein doppelter ziegelroter Rahmen, der Name des Autors in gesperrten Versalien, »Война и мир« groß in Rot, der Untertitel kursiv, unten im Rahmen der Verlagsvermerk.", "3": "Der Anfang: Том первый in roten Versalien über einer kurzen Linie, Часть первая, die Ziffer I, dann der erste Absatz, eingezogen, französisch mit Russisch.", "4": "Eine linke Seite mit dem Autor kursiv über einer feinen Linie, Dialog mit Geviertstrichen und drei Anmerkungen *, **, *** am Fuß.", "5": "Die rechte Seite gegenüber: Titel und Band im Kolumnentitel, die Anmerkungen wieder vom ersten Sternchen an gezählt." }
+---
+
+## Was Sie setzen
+
+Band I, Teil I, Kapitel I von *Война и мир* (*Krieg und Frieden*), vollständig nach der Gesamtausgabe (Band 9, 1937), auf 130 × 200 mm, dem Format des russischen Bogens 84 × 108/32. Der Text steht in Old Standard, 10,5 auf 13,2 pt, 34 Zeilen zu 100 mm. Anna Pawlowna und Fürst Wassili sprechen halb französisch; Tolstois eigene Übersetzungen stehen am Fuß, mit Sternchen, die auf jeder Seite neu beginnen. Die Überschriften in Oranienbaum schreiben *Том первый* und *Часть первая* aus. Voran geht ein Titelblatt in Schwarz und Ziegelrot, auf dessen Rückseite eine Notiz in der Sprache der Ausgabe steht.
+
+## Zubereitung
+
+### 1 · Sprache und Sternchen einstellen
+
+Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). `locale: 'ru'` trennt nach den russischen Mustern, hält eine Präposition, eine Zahl oder einen Gedankenstrich [bei ihrem Wort](/de/docs/cyrillic-layout#wörter-die-zusammenbleiben) und [zählt die Anmerkungen je Seite](/de/docs/cyrillic-layout#seitenweise-gezählte-anmerkungen). `numberFormat: 'symbols'` setzt sie mit Sternchen. Das Zeichen wird getippt, wo das Russische es verlangt, vor Punkt oder Komma und nach dem Fragezeichen; der Punkt fällt nie auf die nächste Zeile. Ein Satzspiegel von 100 mm ist eng für so viele Bindungen, darum etwas Laufweite. Jede französische Stelle steht in `:ltr[…]{lang=fr}` und wird nach französischen Mustern getrennt.
+
+### 2 · Die Seite aus dem Bogen gewinnen
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` gibt die 130 × 200 mm der [GOST 5773](/de/docs/cyrillic-layout#formate-und-buchrücken). Der Fußsteg ergibt sich aus 34 Zeilen, und `mirror` kehrt die Stege auf linken Seiten um.
+
+### 3 · Ein Wort sperren, einen Vokal betonen
+
+<Excerpt region="stress" />
+
+Russische Bücher jener Zeit sperrten ein Wort, um es hervorzuheben. Die [разрядка](/de/docs/cyrillic-layout#hervorhebung-betonung-und-verse) ist ein Zeichenstil mit `letterSpacing`; hier tragen ihn die beiden Wörter, die die Ausgabe kursiv setzt, *грипп* und *рап*. Die Betonung ist U+0301 nach dem Vokal, wie in *что́* und *сто́ит*.
+
+### 4 · Band und Teil ausschreiben
+
+<Excerpt region="volume" />
+
+[`{1:ordinal-masculine}`](/de/docs/cyrillic-layout#nummerierung-in-buchstaben-und-wörtern) und `{2:ordinal}` schreiben die Zähler in der Sprache des Dokuments aus, und `numberPosition: 'replace'` druckt sie anstelle der Überschrift. Im Markdown stehen `# Том` und `## Часть`; niemand muss eine Zahl neu tippen.
+
+### 5 · Die Kolumnentitel
+
+<Excerpt region="heads" />
+
+Der Autor steht über den linken Seiten, Titel und Band über den rechten, kursiv über einer feinen Linie. `pages: 'body'` hält den Anfang frei, der seine Seitenzahl unten trägt.
+
+### 6 · Ein Titelblatt in zwei Farben
+
+<Excerpt region="front" />
+
+Der Rahmen liegt im Kopf des Abschnitts, wo er die ganze Seite fassen kann; die Texte kommen aus dem Titel und seinen Attributen.
+
+## Häufige Fehler
+
+- Mehr als drei oder vier Sternchen auf einer Seite halten den Leser auf, und Seite 9 kommt auf fünf. Fassen Sie die Übersetzungen einer Rede in einer Anmerkung zusammen, wie dieses Rezept es tut, oder nehmen Sie Ziffern mit `numberFormat: 'decimal'`.
+- Ein Notenzeichen, das nach dem Punkt getippt ist, bleibt dort. Die Reihenfolge bestimmt das Markdown.

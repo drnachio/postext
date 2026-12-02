@@ -9,3 +9,4 @@ export { DEFAULT_MARKDOWN_FR } from './fr.js';
 export { DEFAULT_MARKDOWN_DE } from './de.js';
 export { DEFAULT_MARKDOWN_IT } from './it.js';
 export { DEFAULT_MARKDOWN_EL } from './el.js';
+export { DEFAULT_MARKDOWN_RU } from './ru.js';

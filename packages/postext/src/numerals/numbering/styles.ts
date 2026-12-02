@@ -1,4 +1,5 @@
 // Numeral and counter style names (#1278: split out of numbering.ts).
+import type { CyrillicNumeralStyle } from '../cyrillicNumerals.js';
 
 
 /** The East Asian numeral styles, named as in CSS Counter Styles 3: Chinese
@@ -71,6 +72,9 @@ export const ARABIC_NUMERAL_STYLES: readonly ArabicNumeralStyle[] = Object.freez
   'arabic-abjad-maghrebi',
 ] as const);
 
+export type { CyrillicNumeralStyle } from '../cyrillicNumerals.js';
+export { CYRILLIC_NUMERAL_STYLES } from '../cyrillicNumerals.js';
+
 export type NumeralStyle =
   | 'decimal'
   | 'decimal-02'
@@ -79,7 +83,8 @@ export type NumeralStyle =
   | 'upper-roman'
   | 'lower-roman'
   | EastAsianNumeralStyle
-  | ArabicNumeralStyle;
+  | ArabicNumeralStyle
+  | CyrillicNumeralStyle;
 
 type SpelledBase = 'words' | 'Words' | 'WORDS' | 'ordinal' | 'Ordinal' | 'ORDINAL';
 

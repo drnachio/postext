@@ -1,0 +1,54 @@
+---
+title: "Un roman russe aux notes comptées par page"
+summary: "Le premier chapitre de Guerre et Paix en 130 × 200 mm : tirets de dialogue, traductions de Tolstoï en notes à astérisques et mots gardés ensemble."
+plain: "Le début de Guerre et Paix en russe, comme un livre relié d'autrefois. Les répliques en français sont traduites au pied de chaque page, avec des astérisques qui repartent d'un à la page suivante."
+description: "Guerre et Paix en russe avec Postext : locale 'ru', notes à astérisques comptées par page, mots liés, lettres espacées et numéros en toutes lettres."
+question: "Comment composer un roman russe, astérisques comptés par page et mots gardés ensemble ?"
+aliases: ["russe", "русский", "cyrillique", "Tolstoï", "Толстой", "Guerre et Paix", "Война и мир", "сноски", "astérisques", "notes par page", "разрядка", "84×108/32", "roman"]
+pageNotes: { "1": "La page de titre en deux encres : un double cadre rouge brique, le nom de l'auteur en capitales espacées, « Война и мир » en grand et en rouge, le sous-titre en italique, l'adresse en bas du cadre.", "3": "L'ouverture : Том первый en capitales rouges sur un court filet, Часть первая, le chiffre I, puis le premier alinéa, rentré, en français mêlé de russe.", "4": "Un verso, l'auteur en italique au-dessus d'un filet maigre, des dialogues ouverts par un tiret cadratin et trois notes marquées *, **, *** au pied.", "5": "Le recto d'en face : le titre et le tome en titre courant, et ses notes recomptées depuis un astérisque." }
+---
+
+## Ce que vous allez composer
+
+Le chapitre I de la première partie du tome I de *Война и мир* (*Guerre et Paix*), en entier, d'après les Œuvres complètes (tome 9, 1937), sur une page de 130 × 200 mm, celle que donne la feuille russe 84 × 108/32. Le texte est en Old Standard, corps 10,5 sur 13,2 pt, 34 lignes de 100 mm. Anna Pavlovna et le prince Vassili parlent à demi en français ; les traductions de Tolstoï lui-même sont au pied, avec des astérisques qui recommencent à chaque page. Les titres en Oranienbaum écrivent *Том первый* et *Часть первая* en toutes lettres. Une page de titre en noir et rouge brique précède, avec au verso une note dans la langue de l'édition.
+
+## Préparation
+
+### 1 · Choisir la langue et les astérisques
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'ru'` coupe selon les motifs russes, garde une préposition, un nombre ou un tiret [avec son mot](/fr/docs/cyrillic-layout#mots-gardés-ensemble) et [compte les notes par page](/fr/docs/cyrillic-layout#notes-comptées-par-page). `numberFormat: 'symbols'` les marque d'astérisques. L'appel se saisit où le veut l'usage russe, avant le point ou la virgule et après le point d'interrogation, et le moteur ne laisse jamais le point tomber à la ligne suivante. Une justification de 100 mm est étroite pour tant de liens ; d'où un peu d'approche. Chaque passage français est dans `:ltr[…]{lang=fr}` et se coupe selon les motifs français.
+
+### 2 · Tirer la page de la feuille
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` donne les 130 × 200 mm de [GOST 5773](/fr/docs/cyrillic-layout#formats-et-dos). La marge de pied se calcule d'après 34 lignes, et `mirror` inverse les côtés sur les versos.
+
+### 3 · Espacer un mot, accentuer une voyelle
+
+<Excerpt region="stress" />
+
+Les livres russes de l'époque espaçaient un mot pour le faire ressortir. La [разрядка](/fr/docs/cyrillic-layout#mise-en-valeur-accent-tonique-et-vers) est un style de caractère avec `letterSpacing`, réservé ici aux deux mots que l'édition met en italique, *грипп* et *рап*. L'accent tonique est U+0301 après la voyelle, comme dans *что́* et *сто́ит*.
+
+### 4 · Écrire le tome et la partie en lettres
+
+<Excerpt region="volume" />
+
+[`{1:ordinal-masculine}`](/fr/docs/cyrillic-layout#numérotation-par-lettres-et-en-toutes-lettres) et `{2:ordinal}` écrivent les compteurs en toutes lettres dans la langue du document, et `numberPosition: 'replace'` les imprime à la place du titre. Le Markdown porte `# Том` et `## Часть`, et personne n'a de numéro à resaisir.
+
+### 5 · Les titres courants
+
+<Excerpt region="heads" />
+
+L'auteur est sur les versos, le titre et son tome sur les rectos, en italique au-dessus d'un filet maigre. `pages: 'body'` dégage l'ouverture, qui porte son folio en pied.
+
+### 6 · Une page de titre en deux encres
+
+<Excerpt region="front" />
+
+Le cadre est dans l'en-tête de la section, où il peut couvrir la page ; les textes viennent du titre et de ses attributs.
+
+## Erreurs fréquentes
+
+- Au-delà de trois ou quatre astérisques par page, le lecteur ralentit, et la page 9 en compte cinq. Réunissez en une note les traductions d'une même réplique, comme le fait cette recette, ou prenez des chiffres avec `numberFormat: 'decimal'`.
+- Un appel saisi après le point reste après le point. L'ordre est celui du Markdown.

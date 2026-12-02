@@ -1,7 +1,7 @@
 // Resolving the body text config: hyphenation, blockquotes and the rest
 // (#1278: split out of bodyText.ts).
 import type { HyphenationConfig, LocaleTag, ResolvedBodyTextConfig, BlockquoteConfig, ResolvedBlockquoteConfig, BodyTextConfig } from '../../../types.js';
-import { presentTag, isUnhyphenatedLanguage, hyphenationLocaleFor } from '../../../hyphenation/locale.js';
+import { cyrillicLanguageOf, presentTag, isUnhyphenatedLanguage, hyphenationLocaleFor } from '../../../hyphenation/locale.js';
 import { colorsEqual, dimensionsEqual, startEndAsLeftRight, compositionRuleOf } from '../../shared.js';
 import { resolveVerseConfig } from '../verse.js';
 import { normalizeHyphenationExceptions, normalizeExceptionsByLanguage } from '../../../hyphenation/hyphenationExceptions.js';
@@ -98,11 +98,29 @@ export function stripBlockquoteDefaults(blockquote?: BlockquoteConfig, locale?: 
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
+/** `bodyText.wordTies` where the document sets none: kept together in a
+ *  language written in Cyrillic, whose typesetting asks for it. */
+export function defaultWordTies(documentLocale: unknown): 'avoid' | 'allow' {
+  return cyrillicLanguageOf(documentLocale) !== undefined ? 'avoid' : 'allow';
+}
+
+/** The word-tie rule (#1747) and the language whose words it ties; the
+ *  language is there only when it has ties. */
+function resolveWordTies(partial: BodyTextConfig | undefined, documentLocale: LocaleTag | undefined): Pick<ResolvedBodyTextConfig, 'wordTies' | 'wordTiePenalty' | 'wordTieLanguage'> {
+  const language = cyrillicLanguageOf(documentLocale);
+  return {
+    wordTies: compositionRuleOf(partial?.wordTies) ?? defaultWordTies(documentLocale),
+    wordTiePenalty: Math.max(0, partial?.wordTiePenalty ?? DEFAULT_BODY_TEXT_CONFIG.wordTiePenalty),
+    ...(language !== undefined ? { wordTieLanguage: language } : {}),
+  };
+}
+
 export function resolveBodyTextConfig(partial?: BodyTextConfig, documentLocale?: LocaleTag): ResolvedBodyTextConfig {
   if (!partial) {
     return {
       ...DEFAULT_BODY_TEXT_CONFIG,
       hyphenation: resolveHyphenation(undefined, documentLocale),
+      ...resolveWordTies(undefined, documentLocale),
       ...(arabicScript(documentLocale) ? { blockquote: resolveBlockquoteConfig(undefined, documentLocale) } : {}),
       ...emphasisAndTashkil(undefined, documentLocale),
       ...resolveKashida(undefined, documentLocale),
@@ -185,6 +203,7 @@ export function resolveBodyTextConfig(partial?: BodyTextConfig, documentLocale?:
     citationBreakPenalty: Math.max(0, partial.citationBreakPenalty ?? DEFAULT_BODY_TEXT_CONFIG.citationBreakPenalty),
     operatorBreaks: compositionRuleOf(partial.operatorBreaks) ?? legacyBindingRule(partial, 'operatorBreaks') ?? DEFAULT_BODY_TEXT_CONFIG.operatorBreaks,
     operatorBreakPenalty: Math.max(0, partial.operatorBreakPenalty ?? DEFAULT_BODY_TEXT_CONFIG.operatorBreakPenalty),
+    ...resolveWordTies(partial, documentLocale),
     avoidRuntsInLists: partial.avoidRuntsInLists ?? DEFAULT_BODY_TEXT_CONFIG.avoidRuntsInLists,
     tightenRunts: partial.tightenRunts ?? DEFAULT_BODY_TEXT_CONFIG.tightenRunts,
     maxRuntTracking: partial.maxRuntTracking ?? DEFAULT_BODY_TEXT_CONFIG.maxRuntTracking,

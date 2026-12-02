@@ -84,8 +84,8 @@ function indexDescription(description: string, locale: string): string {
  *  has it, Spanish on Spanish and Catalan pages, Simplified Chinese on
  *  Chinese pages, Arabic on Arabic pages, Japanese on Japanese pages and
  *  Brazilian Portuguese on Portuguese pages, French on French pages and
- *  German on German pages, Italian on Italian pages and Greek on Greek
- *  pages when the bundle has them, else
+ *  German on German pages, Italian on Italian pages, Greek on Greek pages
+ *  and Russian on Russian pages when the bundle has them, else
  *  English (こころ names its own `openLocale`,
  *  Japanese, for every page). */
 function openLocale(locale: string, locales: readonly string[] | undefined): string {
@@ -99,6 +99,7 @@ function openLocale(locale: string, locales: readonly string[] | undefined): str
   if (locale.startsWith("de") && locales?.some((l) => l === "de" || l.startsWith("de-"))) return "de";
   if (locale.startsWith("it") && locales?.some((l) => l === "it" || l.startsWith("it-"))) return "it";
   if (locale.startsWith("el") && locales?.some((l) => l === "el" || l.startsWith("el-"))) return "el";
+  if (locale.startsWith("ru") && locales?.some((l) => l === "ru" || l.startsWith("ru-"))) return "ru";
   return "en";
 }
 

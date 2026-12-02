@@ -52,7 +52,7 @@ export function docAnchor(anchor: DocAnchor, locale: Locale): string | null {
 /** Whether an internal docs link (`/es/docs/configuration-resources#estilo-de-tablas`,
  *  with or without a fragment) points at an existing doc and heading. */
 export function docLinkExists(href: string): boolean {
-  const m = /^\/(en|es|ca|zh|ja|ar|pt|fr|de|it|el)\/docs\/([a-z0-9-]+)\/?(?:#(.+))?$/.exec(href);
+  const m = /^\/(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru)\/docs\/([a-z0-9-]+)\/?(?:#(.+))?$/.exec(href);
   if (!m || !(LOCALES as readonly string[]).includes(m[1])) return false;
   const toc = docToc(m[2], m[1] as Locale);
   if (!toc) return false;

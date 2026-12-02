@@ -1,0 +1,43 @@
+---
+title: "Poemes ucraïnesos en una edició de regal"
+summary: "Tres poemes de Xevtxenko a 130 × 200 mm: estrofes centrades, notes amb asterisc per pàgina, dates a sota i sanefes de punt de creu fetes en codi."
+plain: "Un llibret de regal amb poemes ucraïnesos de Taràs Xevtxenko. Té una portada vermella amb brodat, una sanefa sobre el títol de cada poema i notes breus marcades amb asteriscs."
+description: "Poemes ucraïnesos amb Postext: locale 'uk', estrofes :::verse, notes amb asterisc per pàgina, dates en cursiva i una sanefa brodada a cada poema."
+question: "Com componc un llibre de poemes en ucraïnès, amb estrofes, dates i notes?"
+aliases: ["ucraïnès", "ciríl·lic", "poemes", "poesia", "vers", "estrofa", "edició de regal", "brodat", "punt de creu", "notes amb asterisc", "portada", "Шевченко", "Кобзар", "поезія", "вишиванка", "Vollkorn", "Yeseva One", "84x108/32", "uk"]
+---
+
+## Què compondràs
+
+Sis pàgines d'una edició de regal del *Кобзар* de Taràs Xevtxenko, a 130 × 200 mm, el format 84 × 108/32 ja tallat: una portada vermell cirera amb sanefes de punt de creu, una nota sobre el text i tres poemes. De «Причинна» hi ha el cèlebre començament, «Реве та стогне Дніпр широкий»; «Заповіт» i «Садок вишневий коло хати» van sencers. Cada poema s'obre sota una sanefa de punts vermells i negres. El vers és Vollkorn d'11 sobre 15,5 pt; els títols, Yeseva One, un tipus gruixut amb les formes rodones de la gràfica de Kíiv cap al 1917. Les dates i els llocs van en cursiva sota els poemes i les notes porten asterisc. La nota sobre el text canvia de llengua amb l'edició; els poemes queden en ucraïnès.
+
+## Elaboració
+
+### 1 · El locale ucraïnès i un bloc de vers
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. `locale: 'uk'` tria la partició i les unions de l'ucraïnès, torna a comptar les notes a cada pàgina i les sagna ([composició en ciríl·lic](/ca/docs/cyrillic-layout)). Cada poema és un bloc `:::verse` ([directives](/ca/docs/document-format-directives)) escrit tal com s'imprimeix, amb una línia en blanc entre estrofes. `align: 'center'` centra el bloc pel vers més llarg i tots comencen a la mateixa vora. `[^1]` va enganxada al seu mot, i `numberFormat: 'symbols'` la marca * ([notes](/ca/docs/configuration-notes-references)). `:::paragraphs{style="date"}` compon la data.
+
+### 2 · 84 × 108/32, 28 línies
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` és un format de plec soviètic i ucraïnès que es talla a 130 × 200 mm. El marge inferior és el que deixen 28 línies, de manera que la caixa acaba sempre en una línia sencera. Els marges exteriors són més grans que els interiors i s'intercanvien amb `mirror`. `SHIFT` centra capçaleres i folis sobre el text, que és a 1 mm del centre de la pàgina.
+
+### 3 · Una pàgina vermella i una sanefa per poema
+
+<Excerpt region="openers" />
+
+`# Кобзар {style="title-page" place="Київ"}` omple la pàgina 1: amb `span: 'page'` i sense marges, el disseny arriba al tall i pren l'autor i el subtítol del frontmatter. `# Заповіт {style="poem" kicker="…"}` dona a cada poema la sanefa, el títol i una línia en cursiva; `minHeight` de set línies fa que tots comencin a la mateixa alçada.
+
+### 4 · Un brodat comptat en una quadrícula
+
+<Excerpt region="embroidery" />
+
+Les sanefes són SVG fets de punts ×, un traçat per fil. Un pètal són les caselles amb b d'1 a 4 i a de b + 1 a b + 4, portades als vuit octants amb valors absoluts; un rombe i dues piràmides omplen el buit cada 24 caselles. 121 punts ocupen la mesura i 145 la pàgina, així que al mig hi ha sempre una rosa sencera.
+
+## Errors freqüents
+
+- Escriu l'apòstrof ’ (U+2019) a сем’ї i з’їли. Una ' recta es llegeix com el signe dels peus.
+- Un estil de títol posa el seu propi salt: dona a `poem` el seu `breakBefore` o el poema segueix l'anterior.
+- `hyphenation` en un estil de paràgraf és un booleà. El text en una altra llengua porta `:::paragraphs{lang="ca"}`, que hi duu també els patrons d'aquella llengua.
+- Comprova que un tipus de retolar té ґ, є, і i ї abans de triar-lo; molts tipus ciríl·lics es queden en el rus.

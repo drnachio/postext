@@ -207,7 +207,7 @@ export function lintRecipe(slug: string, options: LintRecipeOptions = {}): Recip
   for (const locale of LOCALES) {
     const writeup = readWriteup(slug, locale, headings);
     if (!writeup) {
-      fails.push(`${locale}.mdx is missing (${locale === "zh" || locale === "ca" || locale === "ar" || locale === "ja" || locale === "pt" || locale === "fr" || locale === "de" || locale === "it" || locale === "el" ? `the ${locale} page shows the English write-up meanwhile` : `the ${locale} page would 404`})`);
+      fails.push(`${locale}.mdx is missing (${locale === "zh" || locale === "ca" || locale === "ar" || locale === "ja" || locale === "pt" || locale === "fr" || locale === "de" || locale === "it" || locale === "el" || locale === "ru" ? `the ${locale} page shows the English write-up meanwhile` : `the ${locale} page would 404`})`);
       continue;
     }
     fails.push(...writeup.issues);
@@ -229,8 +229,8 @@ export function lintRecipe(slug: string, options: LintRecipeOptions = {}): Recip
     for (const link of refs.links) {
       if (!link.startsWith(`/${locale}/`)) fails.push(`${locale}.mdx: ${link} must use the /${locale}/ prefix`);
       else if (link.startsWith(`/${locale}/docs/`) && !docLinkExists(link)) fails.push(`${locale}.mdx: ${link} does not resolve`);
-      else if (/^\/(en|es|ca|zh|ja|ar|pt|fr|de|it|el)\/cookbook\/([a-z0-9-]+)/.test(link)) {
-        const target = /^\/(en|es|ca|zh|ja|ar|pt|fr|de|it|el)\/cookbook\/([a-z0-9-]+)/.exec(link)?.[2] ?? "";
+      else if (/^\/(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru)\/cookbook\/([a-z0-9-]+)/.test(link)) {
+        const target = /^\/(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru)\/cookbook\/([a-z0-9-]+)/.exec(link)?.[2] ?? "";
         if (!knownSlugs.includes(target)) fails.push(`${locale}.mdx: ${link} names no recipe`);
       }
     }

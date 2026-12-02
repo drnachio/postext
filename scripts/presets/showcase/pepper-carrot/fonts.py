@@ -10,11 +10,13 @@ the bundle's WOFF2 files.
 | Chinese  | Noto Sans SC 400/700            | ZCOOL KuaiLe             |
 | Arabic   | Playpen Sans Arabic 400/700     | Lalezar                  |
 | Greek    | Comic Relief 400/700            | Dela Gothic One          |
+| Cyrillic | Comic Relief 400/700            | Dela Gothic One          |
 
-Comic Neue and Bangers have no Greek: the Greek edition letters in Comic
-Relief (a Comic Sans cut like Comic Neue, with Greek and Cyrillic; no
-italics) and sets its titles and its sound effect in Dela Gothic One, the
-heavy display face the Japanese edition already carries, which has Greek.
+Comic Neue and Bangers have no Greek and no Cyrillic: the Greek and Russian
+editions letter in Comic Relief (a Comic Sans cut like Comic Neue, with both;
+no italics) and set their titles and sound effect in Dela Gothic One, the
+heavy display face the Japanese edition already carries, which has both. The
+title on the spell book is in Zen Antique in both, as in the Latin editions.
 
 The other faces are the ones the engine picks by itself for each language
 (`defaultComicFont` / `defaultComicSfxFont` in
@@ -77,20 +79,24 @@ RESERVE = {
     ),
 }
 
+# Cyrillic kept whole in the faces that set it: Russian, and the Ukrainian,
+# Belarusian, Serbian and Macedonian letters the face has.
+CYRILLIC = _ranges((0x0401, 0x045F), (0x0490, 0x0491)) + "№"
+
 # `src`: the file under google/fonts/ofl; `axes`: a variable font's
 # instance (wght is set from `weight`); `scope`: None ships the face whole,
-# else the reserve it is subset with.
+# else the reserve it is subset with; `extra`: more characters to keep.
 FACES: list[dict] = [
     {"family": "Comic Neue", "weight": 400, "style": "normal", "src": "comicneue/ComicNeue-Regular.ttf", "file": "ComicNeue-Regular"},
     {"family": "Comic Neue", "weight": 700, "style": "normal", "src": "comicneue/ComicNeue-Bold.ttf", "file": "ComicNeue-Bold"},
     {"family": "Comic Neue", "weight": 400, "style": "italic", "src": "comicneue/ComicNeue-Italic.ttf", "file": "ComicNeue-Italic"},
     {"family": "Comic Neue", "weight": 700, "style": "italic", "src": "comicneue/ComicNeue-BoldItalic.ttf", "file": "ComicNeue-BoldItalic"},
-    # The Greek edition (Comic Neue has no Greek).
+    # The Greek and Russian editions (Comic Neue has neither script).
     {"family": "Comic Relief", "weight": 400, "style": "normal", "src": "comicrelief/ComicRelief-Regular.ttf", "file": "ComicRelief-Regular"},
     {"family": "Comic Relief", "weight": 700, "style": "normal", "src": "comicrelief/ComicRelief-Bold.ttf", "file": "ComicRelief-Bold"},
     {"family": "Bangers", "weight": 400, "style": "normal", "src": "bangers/Bangers-Regular.ttf", "file": "Bangers-Regular"},
-    {"family": "Zen Antique", "weight": 400, "style": "normal", "src": "zenantique/ZenAntique-Regular.ttf", "file": "ZenAntique-Regular", "scope": "cjk"},
-    {"family": "Dela Gothic One", "weight": 400, "style": "normal", "src": "delagothicone/DelaGothicOne-Regular.ttf", "file": "DelaGothicOne-Regular", "scope": "cjk"},
+    {"family": "Zen Antique", "weight": 400, "style": "normal", "src": "zenantique/ZenAntique-Regular.ttf", "file": "ZenAntique-Regular", "scope": "cjk", "extra": CYRILLIC},
+    {"family": "Dela Gothic One", "weight": 400, "style": "normal", "src": "delagothicone/DelaGothicOne-Regular.ttf", "file": "DelaGothicOne-Regular", "scope": "cjk", "extra": CYRILLIC},
     # The Japanese credits page: Zen Antique has no bold for `**…**`.
     {"family": "Noto Sans JP", "weight": 400, "style": "normal", "src": "notosansjp/NotoSansJP[wght].ttf", "file": "NotoSansJP-Regular", "scope": "cjk", "axes": {}},
     {"family": "Noto Sans JP", "weight": 700, "style": "normal", "src": "notosansjp/NotoSansJP[wght].ttf", "file": "NotoSansJP-Bold", "scope": "cjk", "axes": {}},
@@ -244,7 +250,7 @@ def build_faces(text: str, out_dir: str) -> list[dict]:
         cmap = font.getBestCmap()
         scope = face.get("scope")
         if scope:
-            keep = sorted({ord(c) for c in RESERVE[scope] + text if ord(c) in cmap})
+            keep = sorted({ord(c) for c in RESERVE[scope] + face.get("extra", "") + text if ord(c) in cmap})
             opts = subset.Options()
             opts.layout_features = ["*"]
             opts.name_IDs = ["*"]

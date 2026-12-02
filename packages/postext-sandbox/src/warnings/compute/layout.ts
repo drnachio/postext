@@ -191,13 +191,14 @@ export function collectLayoutWarnings(doc: VDTDocument, markdown: string): Warni
       });
       return;
     }
-    if (w.kind === 'citationBreak' || w.kind === 'operatorBreak') {
-      // A citation or a lone operator at a line edge (#1519), by book page.
+    if (w.kind === 'citationBreak' || w.kind === 'operatorBreak' || w.kind === 'wordTie') {
+      // A citation, a lone operator or a short word at a line edge (#1519,
+      // #1747), by book page.
       const page = (w.pageIndex ?? 0) + 1 + (doc.pageIndexOffset ?? 0);
       out.push({
         id: `layout-${w.kind}-${w.sourceStart ?? 'x'}-${i}`,
-        payload: w.kind === 'citationBreak'
-          ? { kind: 'citationBreak', page, text: w.text, lines: w.lines, ...snippetPlace(w) }
+        payload: w.kind === 'citationBreak' || w.kind === 'wordTie'
+          ? { kind: w.kind, page, text: w.text, lines: w.lines, ...snippetPlace(w) }
           : { kind: 'operatorBreak', page, edge: w.edge, text: w.text, lines: w.lines, ...snippetPlace(w) },
         sourceStart: w.sourceStart,
         sourceEnd: w.sourceEnd,

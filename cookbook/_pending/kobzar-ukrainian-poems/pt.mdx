@@ -1,0 +1,43 @@
+---
+title: "Poemas ucranianos em edição de presente"
+summary: "Três poemas de Shevchenko em 130 × 200 mm: estrofes centradas, notas com asterisco por página, datas embaixo e faixas de ponto-cruz em código."
+plain: "Um livrinho de presente com poemas ucranianos de Taras Shevchenko: uma folha de rosto vermelha com bordado, uma faixa sobre o título de cada poema e notas breves com asterisco."
+description: "Poemas ucranianos no Postext: locale 'uk', estrofes :::verse, notas com asterisco por página, datas em itálico e uma faixa bordada em cada poema."
+question: "Como componho um livro de poemas em ucraniano, com estrofes, datas e notas?"
+aliases: ["ucraniano", "cirílico", "poemas", "poesia", "verso", "estrofe", "edição de presente", "bordado", "ponto-cruz", "notas com asterisco", "folha de rosto", "Шевченко", "Кобзар", "поезія", "вишиванка", "Vollkorn", "Yeseva One", "84x108/32", "uk"]
+---
+
+## O que você vai compor
+
+Seis páginas de uma edição de presente do *Кобзар* de Taras Shevchenko, em 130 × 200 mm, o formato 84 × 108/32 já refilado: uma folha de rosto vermelho-cereja com faixas de ponto-cruz, uma nota sobre o texto e três poemas. De «Причинна» vem o célebre começo, «Реве та стогне Дніпр широкий»; «Заповіт» e «Садок вишневий коло хати» vêm inteiros. Cada poema abre sob uma faixa de pontos vermelhos e pretos. Os versos são Vollkorn 11 sobre 15,5 pt; os títulos, Yeseva One, um tipo grosso com as formas redondas da arte do livro de Kiev por volta de 1917. Datas e lugares ficam em itálico sob os poemas e as notas levam asterisco. A nota sobre o texto segue a língua da edição; os poemas ficam em ucraniano.
+
+## Preparo
+
+### 1 · O locale ucraniano e um bloco de versos
+
+O código é [a resposta curta](#a-resposta-curta) acima. `locale: 'uk'` escolhe a hifenização e as junções do ucraniano, recomeça as notas em cada página e as recua ([composição em cirílico](/pt/docs/cyrillic-layout)). Cada poema é um bloco `:::verse` ([diretivas](/pt/docs/document-format-directives)) escrito como se imprime, com uma linha em branco entre estrofes. `align: 'center'` centra o bloco pelo verso mais longo e todos começam na mesma borda. `[^1]` vem logo após a palavra, e `numberFormat: 'symbols'` a marca * ([notas](/pt/docs/configuration-notes-references)). `:::paragraphs{style="date"}` compõe a data.
+
+### 2 · 84 × 108/32, 28 linhas
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` é um formato de folha soviético e ucraniano, refilado a 130 × 200 mm. A margem de pé é o que 28 linhas deixam, então a mancha sempre termina em uma linha inteira. As margens externas são maiores que as internas e trocam com `mirror`. `SHIFT` centra cabeços e fólios sobre o texto, que fica a 1 mm do meio da página.
+
+### 3 · Uma página vermelha e uma faixa por poema
+
+<Excerpt region="openers" />
+
+`# Кобзар {style="title-page" place="Київ"}` enche a página 1: com `span: 'page'` e sem margens, o desenho chega ao corte e toma o autor e o subtítulo do frontmatter. `# Заповіт {style="poem" kicker="…"}` dá a cada poema a faixa, o título e uma linha em itálico; `minHeight` de sete linhas faz todos começarem na mesma altura.
+
+### 4 · Um bordado contado em uma grade
+
+<Excerpt region="embroidery" />
+
+As faixas são SVG feitos de pontos ×, um traçado por fio. Uma pétala são as casas com b de 1 a 4 e a de b + 1 a b + 4, levadas aos oito octantes por valores absolutos; um losango e duas pirâmides preenchem o vão a cada 24 casas. 121 pontos ocupam a medida e 145 a página, e no meio fica sempre uma rosa inteira.
+
+## Erros comuns
+
+- Digite o apóstrofo ’ (U+2019) em сем’ї e з’їли. Um ' reto se lê como o sinal de pés.
+- Um estilo de título define a própria quebra: dê a `poem` o seu `breakBefore` ou o poema segue o anterior.
+- `hyphenation` em um estilo de parágrafo é um booleano. Texto em outra língua leva `:::paragraphs{lang="pt"}`, que traz também os padrões dessa língua.
+- Confira se um tipo de título tem ґ, є, і e ї antes de escolhê-lo; muitos tipos cirílicos param no russo.

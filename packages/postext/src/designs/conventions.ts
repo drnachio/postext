@@ -67,6 +67,13 @@ export const COMPOSITION_CONVENTIONS: readonly CompositionConvention[] = [
     locale: 'de',
     config: { bodyText: { hyphenation: { ladders: 'avoid', maxConsecutive: 3 } } },
   },
+  {
+    // At most four hyphenated lines in a row, no column ending on a hyphen;
+    // the words the language keeps together are so by default.
+    id: 'composition-ru',
+    locale: 'ru',
+    config: { bodyText: { hyphenation: { ladders: 'avoid', maxConsecutive: 4 }, hyphenateAcrossColumns: false } },
+  },
 ];
 
 /** The convention of a language tag (`es`, `es-MX`, `en-GB`, the

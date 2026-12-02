@@ -1,0 +1,41 @@
+---
+title: "Abai y cinco poetas de la estepa, antología kazaja"
+summary: "Antología de ocho páginas en seis lenguas cirílicas: un libro kazajo, un poema por lengua, glosas al pie y ornamento de alfombra de fieltro."
+plain: "Una antología breve que empieza con Abai y sigue con poemas en kirguís, tártaro, baskir, mongol y tayiko. Las palabras difíciles se explican en kazajo al pie de la página, y el ornamento viene de las alfombras de fieltro de la estepa."
+description: "Abai, Toktogul, Tukái, Akmulla, Natsagdorj y Rudaki en un libro de Postext: locale 'kk', bloques de verso por lengua, notas por página y cenefas shyrdak."
+question: "¿Cómo compongo una antología en kazajo, kirguís, tártaro, baskir, mongol y tayiko?"
+aliases: ["kazajo", "kirguís", "tártaro", "baskir", "mongol", "tayiko", "Abai", "antología", "glosas", "shyrdak", "poesía de la estepa", "Қазақша", "Абай", "шырдақ", "қошқар мүйіз"]
+---
+
+## Lo que vas a componer
+
+Дала үні (*La voz de la estepa*), un cuaderno de 145 × 215 mm en ocho páginas. La cubierta es una alfombra de fieltro con teselas de cuernos de carnero sobre el título y el índice. La *Primera palabra* de Abai y la primera estrofa de sus *Octavas* llenan una doble página; un poema en kirguís, tártaro, baskir, mongol y tayiko ocupa una página cada uno, bajo un panel del color del poeta con el número romano, el título, el nombre, las fechas y la lengua. Las voces arcaicas o ajenas se glosan en kazajo al pie. El texto es Alegreya y los títulos, Piazzolla. Solo el colofón sigue la lengua de la edición.
+
+## Elaboración
+
+### 1 · Un libro kazajo con poemas en cinco lenguas más
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `locale: 'kk'` da al libro su [partición de palabras](/es/docs/cyrillic-layout#separación-silábica-en-doce-idiomas), sus [palabras unidas](/es/docs/cyrillic-layout#palabras-que-van-juntas) y sus [notas](/es/docs/cyrillic-layout#notas-numeradas-por-página), numeradas de nuevo en cada página y con sangría de 1,5 em. Cada uno de los demás poemas es un `:::verse{lang=ky}`, compuesto y etiquetado en su lengua en el PDF y el HTML. `align: 'center'` centra cada poema por su verso más largo, `keepStanzas: 8` mantiene la estrofa en una página y dos espacios al comienzo de un verso lo sangran.
+
+### 2 · Un panel de fieltro del color del poeta
+
+<Excerpt region="opener" />
+
+El título lleva lo que imprime el panel: `# Үлгү ырлар {tone="blue" author="Тоқтоғұл Сатылғанов" when="1864–1933" tongue="қырғызша"}`. `panel-{attr.tone}` nombra el dibujo, de modo que un diseño sirve para cuatro colores, y el mismo `author` llega al índice y al folio. `numberingTemplate: '{1:I}'` escribe el número romano. Una segunda pieza del mismo poeta usa el estilo `run-on`, sin salto de página y con una cenefa estrecha.
+
+### 3 · El índice en la cubierta
+
+<Excerpt region="cover" />
+
+El título de cubierta reserva la alfombra y el título con `minHeight`, y `:::toc` sigue en el flujo. `toc.subtitle` imprime el `author` de cada título debajo de él. La cubierta ni se numera ni aparece en el índice.
+
+### 4 · Cuernos de carnero con semicírculos
+
+<Excerpt region="art" />
+
+Un cuerno son dos semicírculos, de radio 10 y luego 6, sobre un tallo común. Cuatro pares girados en torno a un rombo hacen la tesela; una fila de pares, uno arriba y otro abajo, la cenefa. El trazo y el hueco se acercan en anchura, como en un *shyrdak*, donde cada fieltro se corta para encajar en el otro.
+
+## Errores frecuentes
+
+- Comprueba la letra carácter por carácter antes de elegirla. Alegreya y Piazzolla tienen ә ғ қ ң ө ұ ү һ ҙ ҫ ҡ ҳ ҷ ӣ ӯ; a Literata, Spectral y Old Standard les faltan algunas. Salen de los ficheros `cyrillic-ext` que carga `kitCyrillicFonts`.
+- Un título sin `tone` no nombra ningún dibujo y su panel queda vacío. Da a cada poema uno de los cuatro.

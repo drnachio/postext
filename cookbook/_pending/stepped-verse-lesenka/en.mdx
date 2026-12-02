@@ -1,0 +1,54 @@
+---
+title: "Mayakovsky's stepped verse, typed and set"
+summary: "A whole Mayakovsky poem of 1929 in four red and black pages: every step typed with a plus sign, numbered by tens, and a closing sentence in a red field."
+plain: "A famous Soviet poem whose lines go down the page like a staircase. Each step starts where the one above it ends, and the pages are printed in red and black like the posters of its time."
+description: "How to set stepped verse (lesenka) with Postext: :::verse lines led by +, numbers every ten steps, and a Constructivist cover drawn with path elements."
+question: "How do I set stepped verse, Mayakovsky's lesenka, so each step starts where the last one ended?"
+aliases: ["lesenka", "лесенка", "stepped verse", "staircase verse", "Mayakovsky", "Маяковский", "Constructivism", "Lissitzky", "dropped line", "shared verse line", "poetry"]
+pageNotes: { "1": "The cover: a tilted red passport over a cream disc and a black wedge, a black bar behind it, and below them the title in heavy condensed capitals, its first two parts stepped.", "2": "The poem begins: steps of Golos Text going down to the right, every tenth one numbered in red in the margin, the page number in a black tab at the edge.", "4": "The end of the poem over a red field across the whole foot of the page, where the last sentence is set large in cream, in steps." }
+---
+
+## What you'll build
+
+*Стихи о советском паспорте* (*Verses on My Soviet Passport*, 1929), complete, on four pages of 170 × 260 mm. Mayakovsky broke his lines into steps, each one starting where the last one stopped, and the Complete Works count every step as a line. The poem runs 43, 43 and 29 steps to a page in Golos Text at 12.5 on 14.6 pt, with the phrases that name the passport in heavy red. The last sentence stands in a red field at the foot of page 4. The cover, the folio tabs and the field are flat shapes in black, red and raw paper, after El Lissitzky's layouts for Mayakovsky.
+
+## Method
+
+### 1 · Type every step with a plus sign
+
+The code is [the short answer](#the-short-answer) above. Inside a [`:::verse`](/en/docs/document-format-directives#verse) fence, the first step of a line is typed as it is and each of the others starts with `+ `. The engine places it a word space after the end of the step above. Nothing has to be counted in spaces or tabs, so another face or size moves the whole staircase with it. A step that would cross the measure moves back until it fits; only a step wider than the measure itself turns over, and it hangs below its own start.
+
+### 2 · Raise the voice in red
+
+<Excerpt region="loud" />
+
+The books Lissitzky designed for Mayakovsky shout with weight and colour. A [character style](/en/docs/configuration-styles#character-styles) does it here: `:span[Но эту…]{style="loud"}` takes Golos Text 900 and the red, and since the next step is measured from its end, the staircase stays true.
+
+### 3 · Number every tenth step
+
+<Excerpt region="numbers" />
+
+[`lineNumbers`](/en/docs/configuration-notes-references#line-numbers) counts the lines of a poem, and a step is a line. The poem is written as one fence a page, so `lineStart=44` and `lineStart=87` go on with the count. The column starts at the trim, which lets the red field bleed; the paragraph style indents the verse 38 mm and a negative `gap` brings the numbers in.
+
+### 4 · Draw the cover with paths
+
+<Excerpt region="cover" />
+
+[Path elements](/en/docs/configuration-headers-footers#path-elements) take points in millimetres through a `viewBox` the size of the page. Paths are not rotated, so `bar` works out its four corners on a slant of 17 degrees. The shapes live in the header slot with `pages: 'opener'`, since a heading's design is clipped at the foot of the text area. The title steps too: *о советском* is anchored to the right of *Стихи*.
+
+### 5 · Set the folio in a thumb tab
+
+<Excerpt region="pages" />
+
+A black box flush with the fore-edge carries the page number, left on versos and right on rectos, in memory of the cut thumb index of *For the Voice*. `pages: 'body'` keeps it off the cover.
+
+### 6 · Close in a red field
+
+<Excerpt region="finale" />
+
+The last five steps are a `:::callout` of their own, fixed to the foot of the page and as wide as it. The fence inside takes the `shout` style: Sofia Sans Extra Condensed 900 at 29 pt. The colophon is a second box under it, and the strip of paper between the two is the white line of a poster.
+
+## Pitfalls
+
+- A line that really begins with a plus sign is written `\+`.
+- At a larger size the steps of a long line run out of room and the last ones move back, which looks like a mistake. The sentence in the red field needs 123 mm at 29 pt; check the longest line before you enlarge it.

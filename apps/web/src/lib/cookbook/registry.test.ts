@@ -11,18 +11,18 @@ import { validateRegistry } from "./validate.ts";
 
 // ─── In-memory fixture ──────────────────────────────────────────────────────
 
-const L = (en: string, es = `${en} (es)`, zh = `${en} (zh)`, ca = `${en} (ca)`, ar = `${en} (ar)`, ja = `${en} (ja)`, pt = `${en} (pt)`, fr = `${en} (fr)`, de = `${en} (de)`, it = `${en} (it)`, el = `${en} (el)`) => ({ en, es, ca, zh, ar, ja, pt, fr, de, it, el });
-const HEADINGS: Record<SectionId, [string, string, string, string, string, string, string, string, string, string, string]> = {
-  build: ["What you'll build", "Lo que vas a componer", "成品一览", "Què compondràs", "ما الذي ستنضده", "できあがり", "O que você vai compor", "Ce que vous allez composer", "Was Sie setzen", "Che cosa comporrai", "Τι θα στοιχειοθετήσετε"],
-  short: ["The short answer", "La respuesta corta", "简短回答", "La resposta curta", "الجواب المختصر", "手短な答え", "A resposta curta", "La réponse courte", "Die kurze Antwort", "La risposta breve", "Η σύντομη απάντηση"],
-  ingredients: ["Ingredients", "Ingredientes", "用料", "Ingredients", "المكونات", "材料", "Ingredientes", "Ingrédients", "Zutaten", "Ingredienti", "Υλικά"],
-  method: ["Method", "Elaboración", "做法", "Elaboració", "طريقة التحضير", "作り方", "Preparo", "Préparation", "Zubereitung", "Preparazione", "Προετοιμασία"],
-  whole: ["The whole recipe", "La receta completa", "完整食谱", "La recepta completa", "الوصفة كاملة", "レシピの全体", "A receita completa", "La recette complète", "Das ganze Rezept", "La ricetta completa", "Η πλήρης συνταγή"],
-  variations: ["Variations", "Variantes", "变化", "Variants", "تنويعات", "アレンジ", "Variações", "Variantes", "Varianten", "Varianti", "Παραλλαγές"],
-  pitfalls: ["Pitfalls", "Errores frecuentes", "常见问题", "Errors freqüents", "أخطاء شائعة", "よくあるつまずき", "Erros comuns", "Erreurs fréquentes", "Häufige Fehler", "Errori frequenti", "Συνήθη λάθη"],
-  credits: ["Credits", "Créditos", "致谢", "Crèdits", "الحقوق", "クレジット", "Créditos", "Crédits", "Nachweise", "Crediti", "Ευχαριστίες"],
+const L = (en: string, es = `${en} (es)`, zh = `${en} (zh)`, ca = `${en} (ca)`, ar = `${en} (ar)`, ja = `${en} (ja)`, pt = `${en} (pt)`, fr = `${en} (fr)`, de = `${en} (de)`, it = `${en} (it)`, el = `${en} (el)`, ru = `${en} (ru)`) => ({ en, es, ca, zh, ar, ja, pt, fr, de, it, el, ru });
+const HEADINGS: Record<SectionId, [string, string, string, string, string, string, string, string, string, string, string, string]> = {
+  build: ["What you'll build", "Lo que vas a componer", "成品一览", "Què compondràs", "ما الذي ستنضده", "できあがり", "O que você vai compor", "Ce que vous allez composer", "Was Sie setzen", "Che cosa comporrai", "Τι θα στοιχειοθετήσετε", "Что получится"],
+  short: ["The short answer", "La respuesta corta", "简短回答", "La resposta curta", "الجواب المختصر", "手短な答え", "A resposta curta", "La réponse courte", "Die kurze Antwort", "La risposta breve", "Η σύντομη απάντηση", "Короткий ответ"],
+  ingredients: ["Ingredients", "Ingredientes", "用料", "Ingredients", "المكونات", "材料", "Ingredientes", "Ingrédients", "Zutaten", "Ingredienti", "Υλικά", "Ингредиенты"],
+  method: ["Method", "Elaboración", "做法", "Elaboració", "طريقة التحضير", "作り方", "Preparo", "Préparation", "Zubereitung", "Preparazione", "Προετοιμασία", "Порядок работы"],
+  whole: ["The whole recipe", "La receta completa", "完整食谱", "La recepta completa", "الوصفة كاملة", "レシピの全体", "A receita completa", "La recette complète", "Das ganze Rezept", "La ricetta completa", "Η πλήρης συνταγή", "Рецепт целиком"],
+  variations: ["Variations", "Variantes", "变化", "Variants", "تنويعات", "アレンジ", "Variações", "Variantes", "Varianten", "Varianti", "Παραλλαγές", "Варианты"],
+  pitfalls: ["Pitfalls", "Errores frecuentes", "常见问题", "Errors freqüents", "أخطاء شائعة", "よくあるつまずき", "Erros comuns", "Erreurs fréquentes", "Häufige Fehler", "Errori frequenti", "Συνήθη λάθη", "Частые ошибки"],
+  credits: ["Credits", "Créditos", "致谢", "Crèdits", "الحقوق", "クレジット", "Créditos", "Crédits", "Nachweise", "Crediti", "Ευχαριστίες", "Источники и лицензии"],
 };
-const ANCHOR: DocAnchor = { slug: "configuration-resources", heading: { en: "Table style", es: "Estilo de tablas", ca: "Estil de taules", zh: "表格样式", ar: "نمط الجداول", ja: "表のスタイル", pt: "Estilo de tabela", fr: "Style de tableau", de: "Tabellenstil" , it: "Stile delle tabelle", el: "Στιλ πινάκων" } };
+const ANCHOR: DocAnchor = { slug: "configuration-resources", heading: { en: "Table style", es: "Estilo de tablas", ca: "Estil de taules", zh: "表格样式", ar: "نمط الجداول", ja: "表のスタイル", pt: "Estilo de tabela", fr: "Style de tableau", de: "Tabellenstil" , it: "Stile delle tabelle", el: "Στιλ πινάκων", ru: "Стиль таблиц" } };
 
 function fixtureRegistry(): Registry {
   return {
@@ -57,7 +57,7 @@ function fixtureRegistry(): Registry {
     gaps: {
       footnotes: {
         label: L("Footnotes", "Notas al pie", "脚注", "Notes a peu de pàgina"),
-        aliases: { en: ["footnote"], es: ["nota al pie"], ca: ["nota a peu de pàgina"], zh: ["注脚"], ar: ["حاشية سفلية"], ja: ["脚注"], pt: ["nota de rodapé"], fr: ["note de bas de page"], de: ["Fußnote"], it: ["nota a piè di pagina"], el: ["υποσημείωση"] },
+        aliases: { en: ["footnote"], es: ["nota al pie"], ca: ["nota a peu de pàgina"], zh: ["注脚"], ar: ["حاشية سفلية"], ja: ["脚注"], pt: ["nota de rodapé"], fr: ["note de bas de page"], de: ["Fußnote"], it: ["nota a piè di pagina"], el: ["υποσημείωση"], ru: ["сноска"] },
         explanation: L("Not parsed."),
       },
     },

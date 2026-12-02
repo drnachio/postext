@@ -1,0 +1,41 @@
+---
+title: "Abai i cinc poetes de l'estepa, antologia kazakha"
+summary: "Antologia de vuit pàgines en sis llengües ciríl·liques: un llibre kazakh, un poema per llengua, glosses al peu i ornament de catifa de feltre."
+plain: "Una antologia breu que comença amb Abai i segueix amb poemes en kirguís, tàtar, baixkir, mongol i tadjik. Els mots difícils s'expliquen en kazakh al peu de la pàgina, i l'ornament ve de les catifes de feltre de l'estepa."
+description: "Abai, Toktogul, Tukai, Akmulla, Natsagdorj i Rudaki en un llibre de Postext: locale 'kk', blocs de vers per llengua, notes per pàgina i sanefes shyrdak."
+question: "Com componc una antologia en kazakh, kirguís, tàtar, baixkir, mongol i tadjik?"
+aliases: ["kazakh", "kirguís", "tàtar", "baixkir", "mongol", "tadjik", "Abai", "antologia", "glosses", "shyrdak", "poesia de l'estepa", "Қазақша", "Абай", "шырдақ", "қошқар мүйіз"]
+---
+
+## Què compondràs
+
+Дала үні (*La veu de l'estepa*), un quadern de 145 × 215 mm en vuit pàgines. La coberta és una catifa de feltre amb rajoles de banyes de moltó damunt del títol i l'índex. El *Primer mot* d'Abai i la primera estrofa de les seves *Octaves* omplen una doble pàgina; un poema en kirguís, tàtar, baixkir, mongol i tadjik ocupa una pàgina cadascun, sota un plafó del color del poeta amb el número romà, el títol, el nom, les dates i la llengua. Els mots arcaics o forans es glossen en kazakh al peu. El text és Alegreya i els títols, Piazzolla. Només el colofó segueix la llengua de l'edició.
+
+## Elaboració
+
+### 1 · Un llibre kazakh amb poemes en cinc llengües més
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. `locale: 'kk'` dona al llibre la [partició de mots](/ca/docs/cyrillic-layout#partició-de-mots-en-dotze-llengües), els [mots units](/ca/docs/cyrillic-layout#paraules-que-van-juntes) i les [notes](/ca/docs/cyrillic-layout#notes-numerades-per-pàgina), numerades de nou a cada pàgina i amb sagnat d'1,5 em. Cadascun dels altres poemes és un `:::verse{lang=ky}`, compost i etiquetat en la seva llengua al PDF i a l'HTML. `align: 'center'` centra cada poema pel vers més llarg, `keepStanzas: 8` manté l'estrofa en una pàgina i dos espais al començament d'un vers el sagnen.
+
+### 2 · Un plafó de feltre del color del poeta
+
+<Excerpt region="opener" />
+
+El títol porta el que imprimeix el plafó: `# Үлгү ырлар {tone="blue" author="Тоқтоғұл Сатылғанов" when="1864–1933" tongue="қырғызша"}`. `panel-{attr.tone}` anomena el dibuix, de manera que un disseny serveix per a quatre colors, i el mateix `author` arriba a l'índex i al foli. `numberingTemplate: '{1:I}'` escriu el número romà. Una segona peça del mateix poeta fa servir l'estil `run-on`, sense salt de pàgina i amb una sanefa estreta.
+
+### 3 · L'índex a la coberta
+
+<Excerpt region="cover" />
+
+El títol de coberta reserva la catifa i el títol amb `minHeight`, i `:::toc` segueix en el flux. `toc.subtitle` imprimeix l'`author` de cada títol a sota. La coberta ni es numera ni surt a l'índex.
+
+### 4 · Banyes de moltó amb semicercles
+
+<Excerpt region="art" />
+
+Una banya són dos semicercles, de radi 10 i després 6, sobre una tija comuna. Quatre parells girats al voltant d'un rombe fan la rajola; una fila de parells, un amunt i un avall, la sanefa. El traç i el buit s'acosten en amplada, com en un *shyrdak*, on cada feltre es talla per encaixar en l'altre.
+
+## Errors freqüents
+
+- Comprova la lletra caràcter per caràcter abans de triar-la. Alegreya i Piazzolla tenen ә ғ қ ң ө ұ ү һ ҙ ҫ ҡ ҳ ҷ ӣ ӯ; a Literata, Spectral i Old Standard els en falten algunes. Surten dels fitxers `cyrillic-ext` que carrega `kitCyrillicFonts`.
+- Un títol sense `tone` no anomena cap dibuix i el seu plafó queda buit. Dona a cada poema un dels quatre.

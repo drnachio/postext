@@ -147,12 +147,18 @@ Un cómic que se lee de derecha a izquierda también se encuaderna por la derech
     <tr><td><code>'berliner'</code></td><td>315 mm</td><td>470 mm</td><td>Periódicos de formato berlinés</td></tr>
     <tr><td><code>'tabloid'</code></td><td>280 mm</td><td>430 mm</td><td>Tabloides</td></tr>
     <tr><td><code>'compact'</code></td><td>297 mm</td><td>420 mm</td><td>Periódicos compactos (una sábana doblada por la mitad)</td></tr>
+    <tr><td><code>'70x90/32'</code></td><td>107 mm</td><td>165 mm</td><td>Libros de bolsillo (pliego de 70 × 90 cm, 32 hojas)</td></tr>
+    <tr><td><code>'84x108/32'</code></td><td>130 mm</td><td>200 mm</td><td>Novelas</td></tr>
+    <tr><td><code>'60x90/16'</code></td><td>145 mm</td><td>215 mm</td><td>Libros de texto, ensayos</td></tr>
+    <tr><td><code>'70x108/16'</code></td><td>170 mm</td><td>260 mm</td><td>Obras de consulta</td></tr>
+    <tr><td><code>'84x108/16'</code></td><td>205 mm</td><td>260 mm</td><td>Libros ilustrados, revistas</td></tr>
+    <tr><td><code>'60x84/8'</code></td><td>205 mm</td><td>290 mm</td><td>Álbumes, revistas</td></tr>
   </tbody>
 </table>
 
 <Illustration name="PageSizes" data='{"title": "Tamaños de página predefinidos", "desc": "Cuatro tamaños de página predefinidos dibujados a escala proporcional: bolsillo 11x17, rústica 12x19, técnico 17x24 y casi A4 21x28 cm.", "caption": "Tamaños predefinidos dibujados a escala proporcional.", "sizes": [{"name": "11×17", "dims": "Bolsillo", "wmm": 110, "hmm": 170}, {"name": "12×19", "dims": "Rústica", "wmm": 120, "hmm": 190}, {"name": "17×24", "dims": "Técnico", "wmm": 170, "hmm": 240}, {"name": "21×28", "dims": "~A4", "wmm": 210, "hmm": 280}]}' />
 
-Los cuatro formatos de periódico son nuevos en postext 1.18 y no aparecen en el dibujo: una página sábana tiene casi cuatro veces la superficie de una de 21 × 28. Suelen maquetarse con la [disposición `'multiple'`](#tipos-de-disposición): lo habitual son seis columnas en una sábana y cinco en un tabloide.
+Los seis formatos de pliego de la imprenta en ruso (desde postext 1.100) dan la página cortada de la norma GOST 5773; no aparecen en el dibujo, y tampoco los cuatro formatos de periódico, nuevos en postext 1.18: una página sábana tiene casi cuatro veces la superficie de una de 21 × 28. Los periódicos suelen maquetarse con la [disposición `'multiple'`](#tipos-de-disposición): lo habitual son seis columnas en una sábana y cinco en un tabloide.
 
 ### Rejilla base
 
@@ -332,6 +338,8 @@ Hay tres ajustes que eligen un formato de numeración, y cada uno ha acabado con
     <tr><td>Letras árabes, orden alfabético</td><td>أ, ب, ت, ث … ي, أأ</td><td><code>hijai</code>, <code>arabic-alpha</code>, <code>arabic-alphabetic</code>, <code>أبتث</code></td></tr>
     <tr><td>Numerales abyad</td><td>ا, ب … يا (11), غتمو (1446)</td><td><code>arabic-abjad</code></td></tr>
     <tr><td>Numerales abyad, valores magrebíes</td><td>ص (60), ض (90), ش (1000)</td><td><code>arabic-abjad-maghrebi</code>, <code>maghrebi-abjad</code></td></tr>
+    <tr><td>Letras cirílicas</td><td>а, б, в… я, аа</td><td><code>lower-russian</code>, <code>lower-ukrainian</code>, <code>lower-belorussian</code>, <code>lower-bulgarian</code>, <code>lower-serbian</code>, <code>lower-macedonian</code>; <code>а</code>, la del idioma del documento</td></tr>
+    <tr><td>Mayúsculas cirílicas</td><td>А, Б, В… Я, АА</td><td><code>upper-russian</code>, <code>upper-ukrainian</code>, <code>upper-belorussian</code>, <code>upper-bulgarian</code>, <code>upper-serbian</code>, <code>upper-macedonian</code>; <code>А</code></td></tr>
   </tbody>
 </table>
 
@@ -340,6 +348,8 @@ Los estilos de Asia oriental conservan en los tres ajustes su nombre de [CSS Cou
 Los estilos japoneses (desde postext 1.16) también siguen CSS Counter Styles. `japanese-informal` escribe 十 sin 一 delante y sin 零 para una posición vacía (百一, 千十), y `japanese-formal`, los 大字 壱 弐 参 拾 百 阡, con 壱 delante de cada unidad (壱拾, 壱百). CSS detiene los dos en 9999; Postext sigue por grupos de cuatro cifras con 万 億 兆 (en el formal, 萬 億 兆), y cada grupo conserva su 一 delante de una unidad: 一万一 es 10 001, y 一億一万, 100 010 000. En un documento japonés (`ja`, `ja-JP`…), `一` significa `japanese-informal`, así que `第{1:一}章` imprime 第百一章 en ese documento y 第一百零一章 en uno chino; `壹` sigue siendo el de los numerales formales chinos. Las series de kana son las listas de CSS: 48 kana en el orden del gojūon (incluidos ゐ y ゑ) y 47 en el del poema iroha; tras el último siguen con dos kana (ああ, いい), y no tienen cero, así que un elemento numerado con 0 imprime `0`. Las cifras kanji posicionales (二〇二六), la forma de los años y los folios, corresponden a `cjk-decimal`.
 
 Los estilos árabes conservan el nombre de CSS cuando existe (`arabic-indic`, `persian`; `urdu` y `maghrebi-abjad`, de la nota del W3C *Ready-made Counter Styles*, se leen como `persian` y `arabic-abjad-maghrebi`). `arabic` mantiene su sentido de siempre: las cifras europeas. `arabic-abjad` escribe los numerales abyad aditivos del árabe clásico y de la foliación de los manuscritos, con el valor más alto primero: 11 es يا, 1446 es غتمو, y el número de millares va antes de غ (2000 بغ, 1002 غب); por encima de 999 999, el número se imprime en cifras. La nota del W3C usa ese nombre para una serie de 28 letras en la que 11 es ك; Postext llama `abjad` a esa serie, la que se usa para numerar con letras los elementos de una lista en orden abyad (أ، ب، ج، د، هـ), y `hijai`, al orden alfabético (أ، ب، ت، ث). Las dos escriben la primera letra con su hamza (أ), y una he que quedaría aislada, como هـ, con tatweel, para que ninguna se lea como las cifras ١ y ٥; pasadas las 28 letras, se duplican, como hace `lower-alpha` (أأ, أب). Los valores magrebíes siguen la regla mnemotécnica صعفض قرست ثخذ ظغش (ص 60, ض 90); la lista del W3C intercambia ص y ض. Una sola أ no permite distinguir las dos series de letras, así que su forma abreviada son sus cuatro primeras letras: `{1:أبجد}`, `{1:أبتث}`. Las cifras del propio documento se eligen con [`numerals`](/es/docs/configuration-language#cifras-del-documento).
+
+Las series cirílicas (desde postext 1.100) son las de la nota del W3C *Ready-made Counter Styles*, cada una sin las letras que sus listas no usan (en ruso, ё, й, ъ, ы, ь). Las letras `а` y `А` como nombre de formato son cirílicas, no las latinas `a` y `A`.
 
 Las demás grafías existen para las configuraciones cuyos tipos nadie comprueba: los presets en JSON y el JavaScript sin tipos. Los tipos de TypeScript solo incluyen la grafía propia de cada ajuste (la que escribe el Sandbox y guarda la configuración resuelta (`doc.config`), incluidos los nombres de Asia oriental), así que un `PostextConfig` tipado se ciñe a ella, y cualquier otra grafía necesita una conversión de tipo explícita.
 

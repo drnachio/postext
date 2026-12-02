@@ -1,5 +1,5 @@
 /* The Pepper&Carrot showcase bundle (apps/web/public/presets/pepper-carrot)
-   as the Sandbox opens it: episode 8 in eleven editions, each a title page,
+   as the Sandbox opens it: episode 8 in twelve editions, each a title page,
    six comic pages and the credits, whose scripts name only pictures, panel
    styles and balloon styles the bundle has, and whose faces carry every
    variant the editions ask of them. */
@@ -26,7 +26,7 @@ const manifest = ((await import(/* @vite-ignore */ new URL(`${BUNDLE}preset.json
   };
 }).default;
 
-const EDITIONS = ['en', 'es', 'ca', 'fr', 'it', 'pt-BR', 'de', 'el', 'ja', 'zh-Hans', 'ar'];
+const EDITIONS = ['en', 'es', 'ca', 'fr', 'it', 'pt-BR', 'de', 'el', 'ru', 'ja', 'zh-Hans', 'ar'];
 
 // Each edition: its override over the general settings, field by field (#1209).
 const configOf = (locale: string): PostextConfig => mergeConfigLayers(manifest.config, manifest.localized[locale]?.config);
@@ -37,7 +37,7 @@ const chapters = (locale: string): Promise<{ file: string; md: string }[]> => Pr
 })));
 
 describe('pepper-carrot in the Sandbox', () => {
-  it('carries eleven editions, opens in the reader’s language and shows the whole book', () => {
+  it('carries twelve editions, opens in the reader’s language and shows the whole book', () => {
     expect(manifest.locale).toBe('en');
     expect(manifest.locales).toEqual(EDITIONS);
     expect(manifest.openLocale).toBeUndefined();

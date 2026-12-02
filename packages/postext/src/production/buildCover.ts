@@ -148,6 +148,7 @@ export function buildCover(input: BuildCoverInput): BuiltCover | { issues: Build
   const made = coverPage(sheet, {
     ...(design ? { cover: design } : {}),
     ...(version.spineText ? { spineText: version.spineText } : {}),
+    ...(config.locale ? { locale: config.locale } : {}),
     ...(isbn ? { isbn } : {}),
     ...(isbn && version.isbnAddOn ? { isbnAddOn: version.isbnAddOn } : {}),
     ...(isbn && work ? { workIsbnCaption: work } : {}),

@@ -1,0 +1,43 @@
+---
+title: "Poèmes ukrainiens dans une édition cadeau"
+summary: "Trois poèmes de Chevtchenko en 130 × 200 mm : strophes centrées, notes à astérisque par page, dates dessous et frises au point de croix codées."
+plain: "Un petit livre cadeau de poèmes ukrainiens de Taras Chevtchenko : une page de titre rouge brodée, une frise au-dessus du titre de chaque poème et de brèves notes à astérisque."
+description: "Poèmes ukrainiens avec Postext : locale 'uk', strophes :::verse, notes à astérisque par page, dates en italique, frise brodée au-dessus de chaque poème."
+question: "Comment composer un livre de poèmes en ukrainien, avec strophes, dates et notes ?"
+aliases: ["ukrainien", "cyrillique", "poèmes", "poésie", "vers", "strophe", "édition cadeau", "broderie", "point de croix", "notes à astérisque", "page de titre", "Шевченко", "Кобзар", "поезія", "вишиванка", "Vollkorn", "Yeseva One", "84x108/32", "uk"]
+---
+
+## Ce que vous allez composer
+
+Six pages d’une édition cadeau du *Кобзар* de Taras Chevtchenko, en 130 × 200 mm, le format 84 × 108/32 une fois rogné : une page de titre rouge cerise avec des frises au point de croix, une note sur le texte et trois poèmes. De « Причинна », on lit le célèbre début, « Реве та стогне Дніпр широкий » ; « Заповіт » et « Садок вишневий коло хати » sont entiers. Chaque poème s’ouvre sous une frise de points rouges et noirs. Les vers sont en Vollkorn 11 sur 15,5 pt, les titres en Yeseva One, un caractère gras aux formes rondes du livre d’art de Kiev vers 1917. Dates et lieux sont en italique sous les poèmes, et les notes portent des astérisques. La note sur le texte suit la langue de l’édition ; les poèmes restent en ukrainien.
+
+## Préparation
+
+### 1 · La locale ukrainienne et un bloc de vers
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'uk'` choisit la coupure et les liaisons de l’ukrainien, recompte les notes à chaque page et les renfonce ([composition en cyrillique](/fr/docs/cyrillic-layout)). Chaque poème est un bloc `:::verse` ([directives](/fr/docs/document-format-directives)) écrit comme il s’imprime, une ligne vide entre deux strophes. `align: 'center'` centre le bloc sur son plus long vers et tous partent du même bord. `[^1]` suit son mot, et `numberFormat: 'symbols'` l’appelle * ([notes](/fr/docs/configuration-notes-references)). `:::paragraphs{style="date"}` compose la date.
+
+### 2 · 84 × 108/32, 28 lignes
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` est un format de feuille soviétique et ukrainien, rogné à 130 × 200 mm. La marge de pied est ce que laissent 28 lignes, si bien que le bloc finit toujours sur une ligne pleine. Les marges extérieures sont plus larges que les intérieures et permutent avec `mirror`. `SHIFT` centre titres courants et folios sur le texte, décalé de 1 mm du milieu de la page.
+
+### 3 · Une page rouge, puis une frise par poème
+
+<Excerpt region="openers" />
+
+`# Кобзар {style="title-page" place="Київ"}` remplit la page 1 : avec `span: 'page'` et sans marges, son dessin atteint la coupe et prend l’auteur et le sous-titre dans le frontmatter. `# Заповіт {style="poem" kicker="…"}` donne à chaque poème la frise, le titre et une ligne d’italique ; un `minHeight` de sept lignes les fait tous commencer à la même hauteur.
+
+### 4 · Une broderie comptée sur une grille
+
+<Excerpt region="embroidery" />
+
+Les frises sont des SVG faits de points ×, un tracé par fil. Un pétale, ce sont les cases où b va de 1 à 4 et a de b + 1 à b + 4, portées dans les huit octants par des valeurs absolues ; un losange et deux pyramides comblent l’espace toutes les 24 cases. 121 points couvrent la justification et 145 la page, si bien qu’une rose entière occupe toujours le milieu.
+
+## Erreurs fréquentes
+
+- Tapez l’apostrophe ’ (U+2019) dans сем’ї et з’їли. Une ' droite se lit comme le signe des pieds.
+- Un style de titre fixe son propre saut : donnez à `poem` son `breakBefore`, sinon le poème suit le précédent.
+- `hyphenation` dans un style de paragraphe est un booléen. Un texte dans une autre langue prend `:::paragraphs{lang="fr"}`, qui apporte aussi les motifs de cette langue.
+- Vérifiez qu’un caractère de titrage possède ґ, є, і et ї avant de le choisir ; beaucoup de caractères cyrilliques s’arrêtent au russe.

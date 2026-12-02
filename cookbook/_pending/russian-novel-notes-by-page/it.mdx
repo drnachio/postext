@@ -1,0 +1,54 @@
+---
+title: "Un romanzo russo con note contate per pagina"
+summary: "Il primo capitolo di Guerra e pace in pagina 130 × 200 mm: lineette di dialogo, le traduzioni di Tolstoj con asterischi al piede e parole tenute insieme."
+plain: "L'inizio di Guerra e pace in russo, come un libro rilegato all'antica. Le battute in francese sono tradotte al piede di ogni pagina, con asterischi che ricominciano nella successiva."
+description: "Guerra e pace in russo con Postext: locale 'ru', note con asterischi contate per pagina, parole legate, spaziatura e numeri scritti in lettere."
+question: "Come compongo un romanzo russo, con asterischi contati per pagina e parole tenute insieme?"
+aliases: ["russo", "русский", "cirillico", "Tolstoj", "Толстой", "Guerra e pace", "Война и мир", "сноски", "asterischi", "note per pagina", "разрядка", "84×108/32", "romanzo"]
+pageNotes: { "1": "Il frontespizio a due colori: una doppia cornice rosso mattone, il nome dell'autore in maiuscole spaziate, «Война и мир» grande in rosso, il sottotitolo in corsivo e le note tipografiche in basso.", "3": "L'attacco: Том первый in maiuscole rosse sopra un filetto corto, Часть первая, il numero I e il primo capoverso, rientrato, in francese misto a russo.", "4": "Una pagina pari con l'autore in corsivo sopra un filetto sottile, dialoghi aperti dalla lineetta e tre note segnate *, **, *** al piede.", "5": "La dispari di fronte: titolo e tomo nella testatina, e le sue note ricontate da un asterisco." }
+---
+
+## Che cosa comporrai
+
+Il capitolo I della parte I del tomo I di *Война и мир* (*Guerra e pace*), per intero, secondo le Opere complete (tomo 9, 1937), in una pagina di 130 × 200 mm, quella del foglio russo 84 × 108/32. Il testo è in Old Standard da 10,5 su 13,2 pt, 34 righe da 100 mm. Anna Pavlovna e il principe Vasilij parlano a metà in francese; le traduzioni dello stesso Tolstoj stanno al piede, con asterischi che ricominciano a ogni pagina. I titoli in Oranienbaum scrivono in lettere *Том первый* e *Часть первая*. Prima viene un frontespizio in nero e rosso mattone, con sul verso una nota nella lingua dell'edizione.
+
+## Preparazione
+
+### 1 · Impostare la lingua e gli asterischi
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'ru'` sillaba con gli schemi russi, tiene una preposizione, un numero o una lineetta [con la sua parola](/it/docs/cyrillic-layout#parole-tenute-insieme) e [conta le note per pagina](/it/docs/cyrillic-layout#note-contate-per-pagina). `numberFormat: 'symbols'` le segna con asterischi. Il richiamo si scrive dove lo vuole il russo, prima del punto o della virgola e dopo il punto interrogativo, e il motore non lascia cadere il punto sulla riga seguente. Una giustezza di 100 mm è stretta per tanti legami: di qui un po' di tracking. Ogni brano francese è in `:ltr[…]{lang=fr}`, e si divide con gli schemi francesi.
+
+### 2 · Ricavare la pagina dal foglio
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` dà i 130 × 200 mm della [GOST 5773](/it/docs/cyrillic-layout#formati-e-dorsi). Il margine al piede si calcola su 34 righe, e `mirror` scambia i lati sulle pari.
+
+### 3 · Spaziare una parola, accentare una vocale
+
+<Excerpt region="stress" />
+
+I libri russi dell'epoca spaziavano una parola per metterla in rilievo. La [разрядка](/it/docs/cyrillic-layout#enfasi-accento-tonico-e-versi) è uno stile di carattere con `letterSpacing`, riservato qui alle due parole che l'edizione mette in corsivo, *грипп* e *рап*. L'accento è U+0301 dopo la vocale, come in *что́* e *сто́ит*.
+
+### 4 · Scrivere in lettere il tomo e la parte
+
+<Excerpt region="volume" />
+
+[`{1:ordinal-masculine}`](/it/docs/cyrillic-layout#numerazione-con-lettere-e-in-lettere) e `{2:ordinal}` scrivono i contatori in lettere nella lingua del documento, e `numberPosition: 'replace'` li stampa al posto del titolo. Il Markdown dice `# Том` e `## Часть`, e nessuno deve riscrivere un numero.
+
+### 5 · Le testatine
+
+<Excerpt region="heads" />
+
+L'autore sta sulle pari e il titolo con il tomo sulle dispari, in corsivo sopra un filetto sottile. `pages: 'body'` lascia libero l'attacco, che porta il numero al piede.
+
+### 6 · Un frontespizio a due colori
+
+<Excerpt region="front" />
+
+La cornice è nell'intestazione della sezione, dove può coprire la pagina; i testi vengono dal titolo e dai suoi attributi.
+
+## Errori frequenti
+
+- Più di tre o quattro asterischi per pagina rallentano il lettore, e pagina 9 arriva a cinque. Riunisci in una nota le traduzioni della stessa battuta, come fa questa ricetta, o usa le cifre con `numberFormat: 'decimal'`.
+- Un richiamo scritto dopo il punto resta dopo il punto. L'ordine lo decide il Markdown.

@@ -1,0 +1,41 @@
+---
+title: "Dodici lingue cirilliche in un campionario"
+summary: "Un campionario di quattro pagine: un articolo in dodici lingue cirilliche, ognuna divisa con le sue regole e disegnata con le sue forme locali."
+plain: "Il foglio di campioni di una fonderia con lo stesso articolo in dodici lingue scritte in cirillico, dal russo al mongolo. Ogni brano va a capo secondo la sua lingua; bulgaro, serbo e macedone mostrano le lettere che disegnano in altro modo."
+description: "Russo, ucraino, bulgaro, serbo, kazako, tagico, mongolo e altre cinque lingue in un documento Postext, con sillabazione per lingua e forme locl."
+question: "Come compongo più lingue cirilliche in un documento, ognuna con la sua sillabazione e le sue forme?"
+aliases: ["cirillico", "forme locali", "locl", "cirillico bulgaro", "corsivo serbo", "macedone", "kazako", "mongolo", "sillabazione per lingua", "campionario tipografico", "кириллица", "Source Serif 4"]
+---
+
+## Che cosa comporrai
+
+Un campionario di 205 × 260 mm in quattro pagine. La copertina è un muro di dodici piastrelle, ciascuna con una lettera propria di un alfabeto. Due pagine affiancate raccolgono dodici schede, sei lingue slave a sinistra e kazako, kirghiso, tataro, baschiro, tagico e mongolo a destra: il nome, le lettere particolari in vermiglio, l’articolo 1 della Dichiarazione universale dei diritti umani in colonne giustificate, un verso di un autore della lingua e l’alfabeto. L’ultima pagina mostra le forme locali in corpo grande e la parola «biblioteca» divisa in tutte e dodici.
+
+## Preparazione
+
+### 1 · Nominare due volte la lingua di ogni brano
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `lang` su un blocco `:::paragraphs` dichiara la lingua del suo testo: sceglie i [modelli che ne dividono le parole](/it/docs/cyrillic-layout#sillabazione-in-dodici-lingue), e il testo è misurato, disegnato e incorporato con le forme che il carattere riserva a quella lingua, e marcato come tale nel PDF e nell’HTML. Un tratto dentro una riga prende un isolato, `:ltr[…]{lang=bg}`. Le colonne sono di 54 mm: si divide dopo due lettere e una riga accetta fino al 20 ‰ di spaziatura.
+
+### 2 · Un titolo, quattro dati
+
+<Excerpt region="entry" />
+
+Il codice, il numero di lettere e le lettere che il russo non ha viaggiano nel titolo: `## Українська {code="uk" letters="33 буквы" special="Ґ Є І Ї"}`. Il disegno li stampa sotto un filetto pesante, e `minHeight` dà a tutte le schede la stessa testa, così i testi di una fila cominciano sulla stessa riga.
+
+### 3 · Un muro di lettere
+
+<Excerpt region="cover" />
+
+Le dodici lettere della copertina sono gli attributi da `l1` a `l12` del suo titolo, e il disegno costruisce un riquadro e un testo per ciascuna da un elenco di inchiostri. Cambiare una lettera significa cambiare il Markdown. Le piastrelle partono dall’angolo della pagina e arrivano al taglio.
+
+### 4 · Forme locali, riga per riga
+
+<Excerpt region="forms" />
+
+La stessa stringa passa per il carattere in russo e poi in bulgaro; in corsivo, in russo, serbo e macedone. Source Serif 4 ha tutti e tre gli insiemi. Le tabulazioni allineano le righe, ciascuna un isolato nella sua lingua. [Enfasi e forme locali](/it/docs/cyrillic-layout#enfasi-accento-tonico-e-versi) elenca le lettere che cambiano.
+
+## Errori frequenti
+
+- Il carattere deve avere le forme. PT Serif non ne ha per queste lingue; Vollkorn e Lora hanno quelle bulgare e serbe. Se mancano, l’isolato continua a dividere e marcare il testo, ma le lettere restano russe.
+- Deve avere anche le lettere. Ә, Ғ, Ң, Ҙ, Ҷ e Ӯ stanno nel file `cyrillic-ext` della famiglia, che `kitCyrillicFonts` carica; a Literata e Spectral ne mancano alcune.

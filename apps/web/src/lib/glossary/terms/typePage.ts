@@ -15,6 +15,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Pagina", "Die gedruckte Seitenzahl. Steht sie am Fuß der Seite, spricht man im Englischen von einem drop folio."],
     it: ["Folio", "Il numero di pagina stampato. Un folio al piede si colloca in fondo alla pagina."],
     el: ["Αριθμός σελίδας", "Ο τυπωμένος αριθμός της σελίδας. Όταν μπαίνει στο κάτω μέρος της σελίδας λέγεται στα αγγλικά drop folio."],
+    ru: ["Колонцифра", "Печатный номер страницы. Нижняя колонцифра стоит внизу полосы."],
   }),
   term("running-head", "type", {
     en: ["Running head", "A line repeated at the top of each page, usually the book or chapter title, to tell the reader where they are."],
@@ -28,6 +29,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Kolumnentitel", "Eine Zeile, die oben auf jeder Seite wiederkehrt, meist mit dem Buch- oder Kapiteltitel, damit man beim Lesen weiß, wo man sich befindet."],
     it: ["Testatina", "Riga ripetuta in cima a ogni pagina, di solito il titolo del libro o del capitolo, che dice al lettore dove si trova."],
     el: ["Τρέχουσα κεφαλίδα", "Γραμμή που επαναλαμβάνεται στο πάνω μέρος κάθε σελίδας, συνήθως ο τίτλος του βιβλίου ή του κεφαλαίου, για να ξέρει ο αναγνώστης πού βρίσκεται."],
+    ru: ["Колонтитул", "Строка, повторяющаяся вверху каждой страницы, обычно название книги или главы; по ней читатель понимает, где находится."],
   }),
   term("recto", "type", {
     en: ["Recto", "The right-hand page of an open book in left-to-right binding, always odd-numbered. Chapters traditionally open on a recto."],
@@ -41,6 +43,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Recto (rechte Seite)", "Die rechte Seite eines aufgeschlagenen Buchs, das von links nach rechts gelesen wird, immer mit ungerader Seitenzahl. Kapitel beginnen traditionell auf einer rechten Seite."],
     it: ["Recto", "La pagina destra di un libro aperto che si legge da sinistra a destra, sempre di numero dispari. Tradizionalmente i capitoli si aprono su un recto."],
     el: ["Δεξιά (μονή) σελίδα", "Η δεξιά σελίδα ενός ανοιχτού βιβλίου με βιβλιοδεσία στα αριστερά, πάντα με μονό αριθμό. Κατά την παράδοση τα κεφάλαια ξεκινούν σε δεξιά σελίδα (recto)."],
+    ru: ["Правая полоса (recto)", "Правая страница раскрытой книги с переплётом слева, всегда нечётная. Главы по традиции начинают с правой полосы."],
   }),
   term("verso", "type", {
     en: ["Verso", "The left-hand page of an open book in left-to-right binding, always even-numbered. In a book bound on the right, as many vertical Chinese books are, the sides swap."],
@@ -54,6 +57,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Verso (linke Seite)", "Die linke Seite eines aufgeschlagenen Buchs, das von links nach rechts gelesen wird, immer mit gerader Seitenzahl. In einem rechts gebundenen Buch, wie es viele vertikal gesetzte chinesische Bücher sind, tauschen die Seiten ihre Rollen."],
     it: ["Verso", "La pagina sinistra di un libro aperto che si legge da sinistra a destra, sempre di numero pari. In un libro rilegato a destra, come molti libri cinesi in scrittura verticale, i lati si invertono."],
     el: ["Αριστερή (ζυγή) σελίδα", "Η αριστερή σελίδα ενός ανοιχτού βιβλίου με βιβλιοδεσία στα αριστερά, πάντα με ζυγό αριθμό (verso). Σε βιβλίο δεμένο στα δεξιά, όπως πολλά κινεζικά βιβλία με κάθετη γραφή, οι πλευρές αντιστρέφονται."],
+    ru: ["Левая полоса (verso)", "Левая страница раскрытой книги с переплётом слева, всегда чётная. В книге с переплётом справа, как у многих вертикальных китайских книг, стороны меняются местами."],
   }),
   term("spread", "type", {
     en: ["Spread", "Two facing pages seen together, a verso and a recto. Designers plan a book spread by spread."],
@@ -67,6 +71,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Doppelseite", "Zwei gegenüberliegende Seiten, die man zusammen sieht, eine linke und eine rechte. Buchgestalter planen ein Buch Doppelseite für Doppelseite."],
     it: ["Doppia pagina", "Due pagine affiancate viste insieme, un verso e un recto. I grafici progettano un libro doppia pagina per doppia pagina."],
     el: ["Δισέλιδο", "Δύο αντικριστές σελίδες ιδωμένες μαζί, μια αριστερή και μια δεξιά. Οι σχεδιαστές σχεδιάζουν ένα βιβλίο δισέλιδο προς δισέλιδο."],
+    ru: ["Разворот", "Две соседние страницы, которые видны вместе: левая и правая. Книгу проектируют разворотами."],
   }),
   term("mirrored-margins", "type", {
     en: ["Mirrored margins", "Margins that swap sides between left and right pages, so the inner margin is always by the spine."],
@@ -80,6 +85,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Gespiegelte Ränder", "Ränder, die zwischen linken und rechten Seiten die Seite wechseln, sodass der innere Rand, der Bundsteg, immer am Buchrücken liegt."],
     it: ["Margini speculari", "Margini che si scambiano di lato tra pagine sinistre e destre, così il margine interno sta sempre dalla parte della rilegatura."],
     el: ["Κατοπτρικά περιθώρια", "Περιθώρια που αλλάζουν πλευρά ανάμεσα σε αριστερές και δεξιές σελίδες, ώστε το εσωτερικό περιθώριο να βρίσκεται πάντα δίπλα στη ράχη."],
+    ru: ["Зеркальные поля", "Поля, которые меняются сторонами на левых и правых страницах, так что внутреннее поле всегда у корешка."],
   }),
   term("float", "type", {
     en: ["Float", "A figure, table or box that the layout may move away from its place in the text, to the top or bottom of a column or page, where it fits."],
@@ -93,6 +99,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Gleitobjekt", "Eine Abbildung, eine Tabelle oder ein Kasten, die das Layout von ihrer Stelle im Text wegbewegen darf, an den Kopf oder Fuß einer Spalte oder Seite, wo Platz ist."],
     it: ["Elemento flottante", "Figura, tabella o riquadro che l’impaginazione può spostare dal suo punto nel testo, in cima o in fondo a una colonna o a una pagina, dove c’è posto."],
     el: ["Κινητό στοιχείο", "Εικόνα, πίνακας ή πλαίσιο που η σελιδοποίηση μπορεί να μετακινήσει από τη θέση του στο κείμενο, στο πάνω ή στο κάτω μέρος μιας στήλης ή σελίδας, εκεί όπου χωρά (float)."],
+    ru: ["Плавающий объект", "Рисунок, таблица или врезка, которую вёрстка может перенести с её места в тексте в верх или низ колонки или страницы, туда, где она помещается."],
   }),
   term("callout", "type", {
     en: ["Callout", "A boxed passage set apart from the running text, such as a note, a warning or a sidebar. Postext writes them with the :::callout directive."],
@@ -106,6 +113,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Kasten", "Ein umrahmter Abschnitt, der vom Fließtext abgesetzt ist, etwa ein Hinweis, eine Warnung oder ein Infokasten. Postext schreibt ihn mit der Direktive :::callout."],
     it: ["Riquadro", "Passaggio incorniciato e separato dal testo corrente, come una nota, un avviso o un box di approfondimento. Postext li scrive con la direttiva :::callout."],
     el: ["Πλαίσιο", "Απόσπασμα μέσα σε πλαίσιο, ξεχωριστό από το κυρίως κείμενο, όπως μια σημείωση, μια προειδοποίηση ή ένα πλευρικό πλαίσιο (callout). Το Postext τα γράφει με την οδηγία :::callout."],
+    ru: ["Врезка", "Фрагмент в рамке, отделённый от основного текста: примечание, предупреждение, дополнительный материал. В Postext врезки записывают директивой :::callout."],
   }),
   term("caption", "type", {
     en: ["Caption", "The text that labels a figure or table, usually with its number: Figure 3, Table 2."],
@@ -119,6 +127,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Bildunterschrift (Legende)", "Der Text, der eine Abbildung oder Tabelle bezeichnet, meist mit ihrer Nummer: Abbildung 3, Tabelle 2."],
     it: ["Didascalia", "Il testo che accompagna una figura o una tabella, di solito con il suo numero: Figura 3, Tabella 2."],
     el: ["Λεζάντα", "Το κείμενο που συνοδεύει μια εικόνα ή έναν πίνακα, συνήθως με τον αριθμό του: Εικόνα 3, Πίνακας 2."],
+    ru: ["Подпись", "Текст, который называет рисунок или таблицу, обычно с номером: рис. 3, табл. 2."],
   }),
   term("footnote", "type", {
     en: ["Footnote", "A note printed at the foot of the column or page where it is cited, linked to the text by a superscript number or mark."],
@@ -132,6 +141,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Fußnote", "Eine Anmerkung am Fuß der Spalte oder Seite, auf der auf sie verwiesen wird, mit dem Text durch eine hochgestellte Ziffer oder ein Zeichen verknüpft."],
     it: ["Nota a piè di pagina", "Nota stampata in fondo alla colonna o alla pagina in cui è richiamata, collegata al testo da un numero o da un segno in apice."],
     el: ["Υποσημείωση", "Σημείωση που τυπώνεται στο κάτω μέρος της στήλης ή της σελίδας όπου γίνεται η παραπομπή, συνδεδεμένη με το κείμενο με έναν εκθέτη αριθμό ή ένα σύμβολο."],
+    ru: ["Сноска", "Примечание внизу колонки или страницы, на которой стоит ссылка; связано с текстом надстрочным номером или знаком."],
   }),
   term("cross-reference", "type", {
     en: ["Cross-reference", "A mention of another place in the same book, such as “see Figure 4” or “page 12”, that stays correct when the layout changes."],
@@ -145,6 +155,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Querverweis", "Ein Hinweis auf eine andere Stelle im selben Buch, etwa „siehe Abbildung 4“ oder „Seite 12“, der auch dann stimmt, wenn sich das Layout ändert."],
     it: ["Rimando", "Riferimento a un altro punto dello stesso libro, come «vedi figura 4» o «pagina 12», che resta corretto quando l’impaginazione cambia."],
     el: ["Εσωτερική παραπομπή", "Αναφορά σε άλλο σημείο του ίδιου βιβλίου, όπως «βλ. Εικόνα 4» ή «σελίδα 12», που μένει σωστή όταν αλλάζει η σελιδοποίηση."],
+    ru: ["Перекрёстная ссылка", "Упоминание другого места той же книги, например «см. рис. 4» или «на с. 12», которое остаётся верным при изменении вёрстки."],
   }),
   term("index", "type", {
     en: ["Back-of-book index", "The alphabetical list of subjects at the end of a book, each with the pages where it appears."],
@@ -158,6 +169,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Register (Stichwortverzeichnis)", "Die alphabetische Liste der Stichwörter am Ende eines Buchs, jeweils mit den Seiten, auf denen sie vorkommen."],
     it: ["Indice analitico", "L’elenco alfabetico degli argomenti alla fine di un libro, ciascuno con le pagine in cui compare."],
     el: ["Ευρετήριο", "Ο αλφαβητικός κατάλογος θεμάτων στο τέλος ενός βιβλίου, το καθένα με τις σελίδες όπου εμφανίζεται."],
+    ru: ["Предметный указатель", "Алфавитный перечень предметов в конце книги с номерами страниц, где они встречаются."],
   }),
   term("front-matter", "type", {
     en: ["Front matter", "The pages before the main text: title page, copyright page, dedication, contents, preface. They are often numbered in roman numerals."],
@@ -171,6 +183,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Titelei", "Die Seiten vor dem Haupttext: Titelblatt, Copyright-Seite, Widmung, Inhaltsverzeichnis, Vorwort. Sie werden oft mit römischen Ziffern nummeriert."],
     it: ["Pagine preliminari", "Le pagine che precedono il testo principale: frontespizio, pagina del copyright, dedica, indice, prefazione. Spesso sono numerate in cifre romane."],
     el: ["Προκαταρκτικά", "Οι σελίδες πριν από το κυρίως κείμενο: σελίδα τίτλου, σελίδα πνευματικών δικαιωμάτων, αφιέρωση, πίνακας περιεχομένων, πρόλογος. Συχνά αριθμούνται με λατινικούς αριθμούς."],
+    ru: ["Вводная часть книги", "Страницы перед основным текстом: титул, выходные сведения, посвящение, содержание, предисловие. Их часто нумеруют римскими цифрами."],
   }),
   term("back-matter", "type", {
     en: ["Back matter", "The pages after the main text: appendices, notes, glossary, bibliography, index."],
@@ -184,6 +197,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Anhang", "Die Seiten nach dem Haupttext: Anhangkapitel, Anmerkungen, Glossar, Literaturverzeichnis, Register."],
     it: ["Apparati finali", "Le pagine che seguono il testo principale: appendici, note, glossario, bibliografia, indice analitico."],
     el: ["Επιλεγόμενα", "Οι σελίδες μετά το κυρίως κείμενο: παραρτήματα, σημειώσεις, γλωσσάριο, βιβλιογραφία, ευρετήριο."],
+    ru: ["Заключительная часть книги", "Страницы после основного текста: приложения, примечания, словарь терминов, список литературы, указатель."],
   }),
   term("colophon", "type", {
     en: ["Colophon", "A short note, usually at the end of a book, on how it was made: the typefaces, the paper, the printer."],
@@ -197,6 +211,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Impressum (Kolophon)", "Ein kurzer Vermerk, meist am Ende eines Buchs, darüber, wie es hergestellt wurde: die Schriften, das Papier, die Druckerei."],
     it: ["Colophon", "Breve nota, di solito alla fine di un libro, su come è stato realizzato: i caratteri, la carta, lo stampatore."],
     el: ["Κολοφώνας", "Σύντομο σημείωμα, συνήθως στο τέλος ενός βιβλίου, για το πώς φτιάχτηκε: οι γραμματοσειρές, το χαρτί, το τυπογραφείο."],
+    ru: ["Колофон", "Короткая заметка, обычно в конце книги, о том, как она сделана: гарнитуры, бумага, типография."],
   }),
   term("opener", "type", {
     en: ["Opener", "The designed first page of a chapter or part, with its number, title and often a band of colour or an image."],
@@ -210,6 +225,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Kapitelauftakt", "Die gestaltete erste Seite eines Kapitels oder Teils, mit Nummer, Titel und oft einem Farbband oder einem Bild."],
     it: ["Apertura di capitolo", "La prima pagina progettata di un capitolo o di una parte, con il suo numero, il titolo e spesso una fascia di colore o un’immagine."],
     el: ["Εναρκτήρια σελίδα", "Η σχεδιασμένη πρώτη σελίδα ενός κεφαλαίου ή μέρους, με τον αριθμό, τον τίτλο και συχνά μια ζώνη χρώματος ή μια εικόνα."],
+    ru: ["Начальная полоса", "Оформленная первая страница главы или части: номер, название и часто цветная плашка или изображение."],
   }),
   term("kicker", "type", {
     en: ["Kicker", "A short line set above a heading, such as “Chapter 3” or a section name, in smaller or spaced capitals."],
@@ -223,6 +239,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Dachzeile", "Eine kurze Zeile über einer Überschrift, etwa „Kapitel 3“ oder der Name eines Abschnitts, in kleineren oder gesperrten Versalien."],
     it: ["Occhiello", "Breve riga posta sopra un titolo, come «Capitolo 3» o il nome di una sezione, in maiuscole più piccole o spaziate."],
     el: ["Υπέρτιτλος", "Σύντομη γραμμή πάνω από μια επικεφαλίδα, όπως «Κεφάλαιο 3» ή το όνομα μιας ενότητας, με μικρότερα ή αραιωμένα κεφαλαία (kicker)."],
+    ru: ["Надзаголовок", "Короткая строка над заголовком, например «Глава 3» или название раздела, набранная мельче или прописными вразрядку."],
   }),
   term("pull-quote", "type", {
     en: ["Pull quote", "A sentence from the text repeated in large type inside the page to catch the eye, common in magazines."],
@@ -236,6 +253,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Herausgestelltes Zitat", "Ein Satz aus dem Text, der groß gesetzt auf der Seite wiederholt wird, um den Blick zu fangen (englisch pull quote); in Zeitschriften üblich."],
     it: ["Citazione in evidenza", "Frase del testo ripetuta in corpo grande all’interno della pagina per attirare l’occhio, frequente nelle riviste."],
     el: ["Απόσπασμα σε προβολή", "Μια φράση από το κείμενο που επαναλαμβάνεται με μεγάλα στοιχεία μέσα στη σελίδα για να τραβήξει το βλέμμα, συνηθισμένη στα περιοδικά."],
+    ru: ["Выноска-цитата", "Фраза из текста, крупно повторённая на той же странице, чтобы привлечь взгляд; приём обычен в журналах."],
   }),
   term("epigraph", "type", {
     en: ["Epigraph", "A short quotation placed at the start of a book or chapter, with its source."],
@@ -249,6 +267,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Motto (Epigraph)", "Ein kurzes Zitat am Anfang eines Buchs oder Kapitels, mit seiner Quelle."],
     it: ["Epigrafe", "Breve citazione posta all’inizio di un libro o di un capitolo, con la sua fonte."],
     el: ["Μότο", "Σύντομο παράθεμα στην αρχή ενός βιβλίου ή κεφαλαίου, με την πηγή του (επιγραφή)."],
+    ru: ["Эпиграф", "Короткая цитата с указанием источника в начале книги или главы."],
   }),
   term("byline", "type", {
     en: ["Byline", "The line that names the author of an article or a chapter in a collection."],
@@ -262,6 +281,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Autorenzeile", "Die Zeile, die den Verfasser oder die Verfasserin eines Artikels oder eines Kapitels in einem Sammelband nennt."],
     it: ["Firma", "La riga che indica l’autore di un articolo, o di un capitolo in un volume collettivo."],
     el: ["Γραμμή συντάκτη", "Η γραμμή που κατονομάζει τον συγγραφέα ενός άρθρου ή ενός κεφαλαίου σε συλλογικό τόμο (byline)."],
+    ru: ["Строка автора", "Строка с именем автора статьи или главы сборника."],
   }),
   term("drop-cap", "type", {
     en: ["Drop cap", "A large initial letter at the start of a paragraph that sinks several lines into the text beside it."],
@@ -275,6 +295,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Initiale", "Ein großer Anfangsbuchstabe zu Beginn eines Absatzes, der mehrere Zeilen tief in den Text daneben hineinreicht."],
     it: ["Capolettera", "Grande iniziale all’inizio di un paragrafo, che scende per più righe del testo accanto."],
     el: ["Αρχίγραμμα", "Μεγάλο αρχικό γράμμα στην αρχή μιας παραγράφου που βυθίζεται αρκετές γραμμές μέσα στο κείμενο δίπλα του."],
+    ru: ["Буквица", "Крупная первая буква абзаца, которая опускается на несколько строк в текст рядом с ней."],
   }),
   term("small-caps", "type", {
     en: ["Small caps", "Capital letters drawn at about the height of lowercase letters, used for abbreviations and running heads so they do not shout."],
@@ -288,6 +309,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Kapitälchen", "Großbuchstaben, die etwa in der Höhe der Kleinbuchstaben gezeichnet sind; man setzt sie für Abkürzungen und Kolumnentitel, damit diese nicht aufdringlich wirken."],
     it: ["Maiuscoletto", "Lettere maiuscole disegnate all’incirca all’altezza delle minuscole, usate per sigle e testatine perché non gridino."],
     el: ["Μικρά κεφαλαία", "Κεφαλαία γράμματα σχεδιασμένα περίπου στο ύψος των πεζών, που χρησιμοποιούνται για συντομογραφίες και τρέχουσες κεφαλίδες ώστε να μην «φωνάζουν»."],
+    ru: ["Капитель", "Прописные буквы высотой примерно со строчные; ими набирают сокращения и колонтитулы, чтобы они не кричали."],
   }),
   term("ligature", "type", {
     en: ["Ligature", "Two or more letters drawn as one glyph, such as fi or ff, to avoid awkward collisions."],
@@ -301,6 +323,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Ligatur", "Zwei oder mehr Buchstaben, die als eine Glyphe gezeichnet sind, etwa fi oder ff, damit sie nicht unschön zusammenstoßen."],
     it: ["Legatura", "Due o più lettere disegnate come un solo glifo, come fi o ff, per evitare collisioni sgradevoli."],
     el: ["Συμπλέκτης", "Δύο ή περισσότερα γράμματα σχεδιασμένα ως ένας γλύφος, όπως το fi ή το ff, για να αποφεύγονται άκομψες συγκρούσεις."],
+    ru: ["Лигатура", "Две или несколько букв, нарисованных одним глифом, например fi или ff, чтобы они не сталкивались."],
   }),
   term("glyph", "type", {
     en: ["Glyph", "One drawn shape in a font. A letter may have several glyphs (a ligature, a small cap, a vertical form)."],
@@ -314,6 +337,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Glyphe", "Eine einzelne gezeichnete Form in einer Schrift. Ein Buchstabe kann mehrere Glyphen haben (eine Ligatur, ein Kapitälchen, eine vertikale Form)."],
     it: ["Glifo", "Una singola forma disegnata in un font. Una lettera può avere più glifi (una legatura, un maiuscoletto, una forma verticale)."],
     el: ["Γλύφος", "Ένα σχεδιασμένο σχήμα μέσα σε μια γραμματοσειρά. Ένα γράμμα μπορεί να έχει πολλούς γλύφους (συμπλέκτη, μικρό κεφαλαίο, κάθετη μορφή)."],
+    ru: ["Глиф", "Один рисунок знака в шрифте. У буквы может быть несколько глифов: лигатура, капитель, вертикальная форма."],
   }),
   term("typeface", "type", {
     en: ["Typeface and font", "A typeface is the design (Garamond); a font is one file or style of it (Garamond Italic)."],
@@ -327,6 +351,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Schriftart und Font", "Die Schriftart ist der Entwurf (Garamond); ein Font ist eine Datei oder ein Schnitt davon (Garamond Italic)."],
     it: ["Carattere e font", "Il carattere è il disegno (Garamond); un font ne è un file o uno stile (Garamond Italic)."],
     el: ["Οικογένεια γραμματοσειράς και γραμματοσειρά", "Η οικογένεια γραμματοσειράς είναι το σχέδιο (Garamond)· η γραμματοσειρά είναι ένα αρχείο ή μία παραλλαγή της (Garamond Italic)."],
+    ru: ["Гарнитура и шрифт", "Гарнитура — это рисунок (Garamond), а шрифт — один его файл или начертание (Garamond Italic)."],
   }),
   term("em", "type", {
     en: ["Em", "A unit equal to the type size: in 10 pt type, an em is 10 pt. Spacing in typesetting is often given in ems or fractions of an em."],
@@ -340,6 +365,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Geviert (em)", "Eine Einheit, die dem Schriftgrad entspricht: Bei einer Schrift in 10 pt misst ein Geviert 10 pt. Abstände im Satz werden oft in Gevierten oder Bruchteilen davon angegeben."],
     it: ["Em", "Unità pari al corpo del carattere: in corpo 10 pt, un em misura 10 pt. In composizione le spaziature si danno spesso in em o in frazioni di em."],
     el: ["Em", "Μονάδα ίση με το μέγεθος των στοιχείων: σε στοιχεία 10 pt, ένα em είναι 10 pt. Στη στοιχειοθεσία τα διαστήματα δίνονται συχνά σε em ή σε κλάσματα του em."],
+    ru: ["Круглая (em)", "Единица, равная кеглю шрифта: при кегле 10 pt она равна 10 pt. Отбивки в наборе часто задают в круглых или их долях."],
   }),
   term("en", "type", {
     en: ["En", "Half an em. The en dash (–) is about this wide."],
@@ -353,6 +379,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Halbgeviert (en)", "Ein halbes Geviert. Der Halbgeviertstrich (–) ist etwa so breit."],
     it: ["En", "Metà di un em. Il trattino medio (–) è largo all’incirca così."],
     el: ["En", "Το μισό ενός em. Η μεσαία παύλα (–) έχει περίπου αυτό το πλάτος."],
+    ru: ["Полукруглая (en)", "Половина круглой. Примерно такую ширину имеет короткое тире (–)."],
   }),
   term("dashes", "type", {
     en: ["En dash and em dash", "The en dash (–) joins ranges, as in 1914–1918; the em dash (—) sets off a phrase in English. Neither is a hyphen."],
@@ -366,6 +393,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Halbgeviertstrich und Geviertstrich", "Der Halbgeviertstrich (–) verbindet Bereiche wie 1914–1918; der Geviertstrich (—) grenzt im Englischen einen Einschub ab. Keiner von beiden ist ein Bindestrich."],
     it: ["Trattino medio e trattino lungo", "Il trattino medio (–) unisce gli estremi di un intervallo, come in 1914–1918; il trattino lungo (—) isola un inciso in inglese. Nessuno dei due è un trattino d’unione."],
     el: ["Μεσαία και μεγάλη παύλα", "Η μεσαία παύλα (–) δηλώνει διαστήματα, όπως στο 1914–1918· η μεγάλη παύλα (—) απομονώνει μια φράση στα αγγλικά. Καμία από τις δύο δεν είναι ενωτικό."],
+    ru: ["Короткое и длинное тире", "Короткое тире (–) соединяет границы диапазона: 1914–1918; длинное (—) в русском стоит между частями предложения с пробелами по бокам. Ни то ни другое не дефис."],
   }),
   term("point", "type", {
     en: ["Point and pica", "Typographic units. A point is 1/72 of an inch (about 0.35 mm); a pica is 12 points."],
@@ -379,6 +407,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Punkt und Pica", "Typografische Maßeinheiten. Ein Punkt ist 1/72 Zoll (etwa 0,35 mm); ein Pica sind 12 Punkt."],
     it: ["Punto e pica", "Unità tipografiche. Un punto vale 1/72 di pollice (circa 0,35 mm); una pica vale 12 punti."],
     el: ["Στιγμή και πίκα", "Τυπογραφικές μονάδες. Η στιγμή (point) είναι το 1/72 της ίντσας (περίπου 0,35 mm)· η πίκα είναι 12 στιγμές."],
+    ru: ["Пункт и пика", "Типографские единицы. Пункт равен 1/72 дюйма (около 0,35 мм), пика равна 12 пунктам."],
   }),
   term("trim-size", "type", {
     en: ["Trim size", "The final size of a printed page after it is cut, such as 140 × 210 mm."],
@@ -392,6 +421,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Endformat", "Das endgültige Format einer gedruckten Seite nach dem Beschnitt, etwa 140 × 210 mm."],
     it: ["Formato rifilato", "Le dimensioni finali di una pagina stampata dopo il taglio, come 140 × 210 mm."],
     el: ["Διάσταση σελίδας", "Το τελικό μέγεθος μιας τυπωμένης σελίδας μετά το κόψιμο, όπως 140 × 210 mm (κομμένο μέγεθος)."],
+    ru: ["Обрезной формат", "Окончательный размер печатной страницы после обрезки, например 140 × 210 мм."],
   }),
   term("bleed", "type", {
     en: ["Bleed", "Artwork that runs past the trim edge, a few millimetres beyond the page, so no white line shows if the cut is slightly off."],
@@ -405,6 +435,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Anschnitt", "Bild- und Farbflächen, die einige Millimeter über die Schnittkante der Seite hinauslaufen, damit kein weißer Rand sichtbar wird, wenn der Schnitt leicht danebengeht."],
     it: ["Abbondanza", "La parte della grafica che va oltre il bordo di taglio, qualche millimetro fuori dalla pagina, perché non compaia un filo bianco se il taglio è un po’ spostato."],
     el: ["Περιθώριο αιμορραγίας (bleed)", "Γραφικά που εκτείνονται πέρα από τη γραμμή κοπής, λίγα χιλιοστά έξω από τη σελίδα, ώστε να μη φανεί λευκή γραμμή αν το κόψιμο γίνει λίγο στραβά."],
+    ru: ["Вылет за обрез", "Изображение, выходящее на несколько миллиметров за линию обреза, чтобы при неточной резке не осталась белая полоска."],
   }),
   term("crop-marks", "type", {
     en: ["Crop marks", "Thin lines printed outside the page corners that show the printer where to cut."],
@@ -418,6 +449,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Schnittmarken", "Feine Linien außerhalb der Seitenecken, die der Druckerei zeigen, wo geschnitten wird."],
     it: ["Segni di taglio", "Linee sottili stampate fuori dagli angoli della pagina, che indicano allo stampatore dove tagliare."],
     el: ["Σημάδια κοπής", "Λεπτές γραμμές τυπωμένες έξω από τις γωνίες της σελίδας που δείχνουν στο τυπογραφείο πού να κόψει."],
+    ru: ["Метки обреза", "Тонкие линии за углами страницы, показывающие печатнику, где резать."],
   }),
   term("signature", "type", {
     en: ["Signature", "A large sheet printed with several pages and folded into a gathering, such as 16 pages. Books are sewn signature by signature."],
@@ -431,6 +463,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Druckbogen (Lage)", "Ein großer Bogen, auf den mehrere Seiten gedruckt werden und der zu einer Lage von zum Beispiel 16 Seiten gefalzt wird. Bücher werden Lage für Lage geheftet."],
     it: ["Segnatura", "Grande foglio stampato con più pagine e piegato a formare un fascicolo, per esempio di 16 pagine. I libri si cuciono segnatura per segnatura."],
     el: ["Τυπογραφικό", "Μεγάλο φύλλο τυπωμένο με πολλές σελίδες και διπλωμένο σε τεύχος, για παράδειγμα 16 σελίδων. Τα βιβλία ράβονται τυπογραφικό προς τυπογραφικό."],
+    ru: ["Тетрадь", "Большой лист с несколькими страницами, сложенный после печати в тетрадь, например из 16 страниц. Книгу сшивают по тетрадям."],
   }),
   term("spot-colour", "type", {
     en: ["Spot colour and single ink", "A spot colour is one premixed ink printed on its own. A single-ink book prints everything in one such ink, with lighter tints for greys."],
@@ -444,6 +477,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Sonderfarbe und Einfarbdruck", "Eine Sonderfarbe ist eine vorgemischte Druckfarbe, die für sich gedruckt wird. Ein einfarbiges Buch druckt alles in einer solchen Farbe, mit helleren Tonwerten statt Grau."],
     it: ["Colore spot e stampa a un colore", "Un colore spot (tinta piatta) è un inchiostro già miscelato e stampato da solo. Un libro a un colore stampa tutto con un solo inchiostro di questo tipo, con retinature più chiare per i grigi."],
     el: ["Ειδικό χρώμα και μονόχρωμη εκτύπωση", "Ειδικό χρώμα (spot colour) είναι ένα έτοιμο μελάνι που τυπώνεται μόνο του. Ένα βιβλίο ενός μελανιού τυπώνει τα πάντα με ένα τέτοιο μελάνι, με ανοιχτότερους τόνους για τα γκρίζα."],
+    ru: ["Плашечная краска и печать в одну краску", "Плашечная краска заранее смешана и печатается отдельно. В книге в одну краску всё печатается ею, а серое заменяют её светлые оттенки."],
   }),
   term("swatch", "type", {
     en: ["Swatch", "A named colour in a design's palette, reused by headings, rules and boxes so a change in one place reaches them all."],
@@ -457,6 +491,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Farbfeld", "Eine benannte Farbe in der Palette einer Gestaltung, die Überschriften, Linien und Kästen gemeinsam nutzen, sodass eine Änderung an einer Stelle alle erreicht."],
     it: ["Campione di colore", "Colore con un nome nella tavolozza di un progetto grafico, riusato da titoli, filetti e riquadri, così una modifica in un punto li raggiunge tutti."],
     el: ["Χρωματικό δείγμα", "Ένα χρώμα με όνομα στην παλέτα ενός σχεδίου, που το ξαναχρησιμοποιούν επικεφαλίδες, γραμμές και πλαίσια, ώστε μια αλλαγή σε ένα σημείο να φτάνει σε όλα (swatch)."],
+    ru: ["Образец цвета", "Именованный цвет палитры, на который ссылаются заголовки, линейки и врезки: достаточно изменить его в одном месте."],
   }),
   term("rule", "type", {
     en: ["Rule", "A printed line, such as the thin line between columns or under a running head."],
@@ -470,6 +505,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Linie", "Eine gedruckte Linie, etwa die feine Linie zwischen Spalten oder unter einem Kolumnentitel."],
     it: ["Filetto", "Linea stampata, come quella sottile tra le colonne o sotto una testatina."],
     el: ["Γραμμή (filet)", "Μια τυπωμένη γραμμή, όπως η λεπτή γραμμή ανάμεσα στις στήλες ή κάτω από μια τρέχουσα κεφαλίδα."],
+    ru: ["Линейка", "Печатная линия, например тонкая линия между колонками или под колонтитулом."],
   }),
   term("gloss", "type", {
     en: ["Gloss", "A short explanation of a word or line, printed in the margin, between the lines or in notes, as in annotated classics."],
@@ -483,6 +519,7 @@ export const TYPE_PAGE_TERMS: readonly GlossaryTerm[] = [
     de: ["Glosse", "Eine kurze Erläuterung eines Wortes oder einer Zeile, gedruckt am Rand, zwischen den Zeilen oder in Anmerkungen, wie in kommentierten Klassikerausgaben."],
     it: ["Glossa", "Breve spiegazione di una parola o di un verso, stampata a margine, tra le righe o in nota, come nei classici commentati."],
     el: ["Σχόλιο (γλώσσα)", "Σύντομη εξήγηση μιας λέξης ή ενός στίχου, τυπωμένη στο περιθώριο, ανάμεσα στις γραμμές ή σε σημειώσεις, όπως στις σχολιασμένες εκδόσεις κλασικών."],
+    ru: ["Глосса", "Короткое пояснение слова или строки на полях, между строками или в примечаниях, как в комментированных изданиях классики."],
   }),
 
 ];

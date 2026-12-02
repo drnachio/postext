@@ -1,0 +1,43 @@
+---
+title: "Poesie ucraine in edizione regalo"
+summary: "Tre poesie di Ševčenko a 130 × 200 mm: strofe centrate, note con asterisco per pagina, date sotto e fasce a punto croce disegnate in codice."
+plain: "Un libretto regalo di poesie ucraine di Taras Ševčenko: un frontespizio rosso con ricamo, una fascia sopra il titolo di ogni poesia e brevi note con asterisco."
+description: "Poesie ucraine con Postext: locale 'uk', strofe :::verse, note con asterisco per pagina, date in corsivo e una fascia ricamata sopra ogni poesia."
+question: "Come compongo un libro di poesie in ucraino, con strofe, date e note?"
+aliases: ["ucraino", "cirillico", "poesie", "poesia", "verso", "strofa", "edizione regalo", "ricamo", "punto croce", "note con asterisco", "frontespizio", "Шевченко", "Кобзар", "поезія", "вишиванка", "Vollkorn", "Yeseva One", "84x108/32", "uk"]
+---
+
+## Che cosa comporrai
+
+Sei pagine di un’edizione regalo del *Кобзар* di Taras Ševčenko, a 130 × 200 mm, il formato 84 × 108/32 rifilato: un frontespizio rosso ciliegia con fasce a punto croce, una nota sul testo e tre poesie. Di «Причинна» c’è il celebre inizio, «Реве та стогне Дніпр широкий»; «Заповіт» e «Садок вишневий коло хати» sono interi. Ogni poesia si apre sotto una fascia di punti rossi e neri. I versi sono in Vollkorn 11 su 15,5 pt, i titoli in Yeseva One, un carattere grasso con le forme tonde della grafica di Kiev intorno al 1917. Date e luoghi stanno in corsivo sotto le poesie e le note portano asterischi. La nota sul testo segue la lingua dell’edizione; le poesie restano in ucraino.
+
+## Preparazione
+
+### 1 · Il locale ucraino e un blocco di versi
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'uk'` sceglie la sillabazione e i legami dell’ucraino, riconta le note in ogni pagina e le rientra ([composizione in cirillico](/it/docs/cyrillic-layout)). Ogni poesia è un blocco `:::verse` ([direttive](/it/docs/document-format-directives)) scritto come si stampa, con una riga vuota tra due strofe. `align: 'center'` centra il blocco sul verso più lungo e tutti partono dallo stesso bordo. `[^1]` segue la sua parola, e `numberFormat: 'symbols'` la segna * ([note](/it/docs/configuration-notes-references)). `:::paragraphs{style="date"}` compone la data.
+
+### 2 · 84 × 108/32, 28 righe
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` è un formato di foglio sovietico e ucraino, rifilato a 130 × 200 mm. Il margine di piede è ciò che lasciano 28 righe, così la gabbia finisce sempre su una riga intera. I margini esterni sono più larghi degli interni e si scambiano con `mirror`. `SHIFT` centra testatine e numeri di pagina sul testo, che sta a 1 mm dal centro della pagina.
+
+### 3 · Una pagina rossa, poi una fascia per poesia
+
+<Excerpt region="openers" />
+
+`# Кобзар {style="title-page" place="Київ"}` riempie la pagina 1: con `span: 'page'` e senza margini il disegno arriva al taglio e prende autore e sottotitolo dal frontmatter. `# Заповіт {style="poem" kicker="…"}` dà a ogni poesia la fascia, il titolo e una riga in corsivo; un `minHeight` di sette righe le fa iniziare tutte alla stessa altezza.
+
+### 4 · Un ricamo contato su una griglia
+
+<Excerpt region="embroidery" />
+
+Le fasce sono SVG fatti di punti ×, un tracciato per filo. Un petalo sono le caselle con b da 1 a 4 e a da b + 1 a b + 4, portate negli otto ottanti con i valori assoluti; un rombo e due piramidi riempiono lo spazio ogni 24 caselle. 121 punti coprono la giustezza e 145 la pagina, quindi al centro c’è sempre una rosa intera.
+
+## Errori frequenti
+
+- Scrivi l’apostrofo ’ (U+2019) in сем’ї e з’їли. Un ' dritto si legge come il segno dei piedi.
+- Uno stile di titolo fissa la propria interruzione: dai a `poem` il suo `breakBefore` o la poesia prosegue dopo la precedente.
+- `hyphenation` in uno stile di paragrafo è un booleano. Un testo in un’altra lingua prende `:::paragraphs{lang="it"}`, che porta anche gli schemi di quella lingua.
+- Controlla che un carattere da titoli abbia ґ, є, і e ї prima di sceglierlo; molti caratteri cirillici si fermano al russo.

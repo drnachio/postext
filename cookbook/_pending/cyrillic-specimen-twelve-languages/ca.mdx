@@ -1,0 +1,41 @@
+---
+title: "Dotze llengües ciríl·liques en un mostrari tipogràfic"
+summary: "Un mostrari de quatre pàgines: un article en dotze llengües ciríl·liques, cadascuna partida per les seves regles i amb les seves formes locals."
+plain: "El full de mostres d'una foneria amb un article en dotze llengües ciríl·liques, del rus al mongol. Cada passatge parteix segons la seva llengua; el búlgar, el serbi i el macedoni ensenyen les lletres que dibuixen d'una altra manera."
+description: "Rus, ucraïnès, búlgar, serbi, kazakh, tadjik, mongol i cinc llengües més en un document de Postext, amb partició per llengua i formes locl."
+question: "Com componc diverses llengües ciríl·liques en un document, cadascuna amb les seves particions i formes?"
+aliases: ["ciríl·lic", "formes locals", "locl", "ciríl·lic búlgar", "cursiva sèrbia", "macedoni", "kazakh", "mongol", "partició per llengua", "mostrari tipogràfic", "кириллица", "Source Serif 4"]
+---
+
+## Què compondràs
+
+Un mostrari de 205 × 260 mm en quatre pàgines. La coberta és un mur de dotze rajoles, cadascuna amb una lletra pròpia d'un alfabet. Dues pàgines encarades apleguen dotze fitxes, sis llengües eslaves a l'esquerra i kazakh, kirguís, tàtar, baixkir, tadjik i mongol a la dreta: el nom, les lletres especials en vermelló, l'article 1 de la Declaració Universal dels Drets Humans en columnes justificades, un vers d'un autor de la llengua i l'alfabet. L'última pàgina mostra les formes locals a cos gran i el mot «biblioteca» partit en les dotze.
+
+## Elaboració
+
+### 1 · Dir dues vegades la llengua de cada passatge
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. `lang` en un bloc `:::paragraphs` declara la llengua del seu text: tria els [patrons que en parteixen els mots](/ca/docs/cyrillic-layout#partició-de-mots-en-dotze-llengües), i el text es mesura, es pinta i s'incrusta amb les formes que la lletra guarda per a aquella llengua, i hi queda etiquetat al PDF i a l'HTML. Un tram dins d'una línia pren un aïllant, `:ltr[…]{lang=bg}`. Les columnes fan 54 mm: es pot partir a dues lletres i una línia admet fins a 20 ‰ d'espaiat.
+
+### 2 · Un títol amb quatre dades
+
+<Excerpt region="entry" />
+
+El codi, el nombre de lletres i les lletres que el rus no té viatgen al títol: `## Українська {code="uk" letters="33 буквы" special="Ґ Є І Ї"}`. El disseny els imprimeix sota un filet gruixut, i `minHeight` dona a totes les fitxes el mateix cap, de manera que els textos d'una fila comencen a la mateixa línia.
+
+### 3 · Un mur de lletres
+
+<Excerpt region="cover" />
+
+Les dotze lletres de la coberta són els atributs `l1` a `l12` del seu títol, i el disseny construeix una caixa i un text per a cadascuna a partir d'una llista de tintes. Canviar una lletra és canviar el Markdown. Les rajoles es col·loquen des de la cantonada de la pàgina i arriben al tall.
+
+### 4 · Formes locals, fila a fila
+
+<Excerpt region="forms" />
+
+La mateixa cadena passa per la lletra en rus i en búlgar; en cursiva, en rus, serbi i macedoni. Source Serif 4 té els tres jocs. Uns tabuladors alineen les files, i cadascuna és un aïllant en la seva llengua. [Èmfasi i formes locals](/ca/docs/cyrillic-layout#èmfasi-accents-i-vers) enumera les lletres que canvien.
+
+## Errors freqüents
+
+- La lletra ha de tenir les formes. PT Serif no en té cap per a aquestes llengües; Vollkorn i Lora tenen les búlgares i les sèrbies. Amb una lletra que no en té, l'aïllant encara parteix i etiqueta el text, però les lletres es queden russes.
+- També ha de tenir les lletres. Ә, Ғ, Ң, Ҙ, Ҷ i Ӯ són al fitxer `cyrillic-ext` de cada família, que carrega `kitCyrillicFonts`; a Literata i Spectral els en falten algunes.

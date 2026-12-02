@@ -118,6 +118,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'stack':
     case 'citationBreak':
     case 'operatorBreak':
+    case 'wordTie':
     case 'hyphenLadder':
     case 'lastWordDivided':
     case 'openerFloat':

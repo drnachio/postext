@@ -54,6 +54,13 @@ export type TextSettingWarning =
    *  texts. Under `'avoid'`, the breaks the breaker kept. Found by the
    *  layout. In a caption, a note or a table cell, as for `stack`. */
   | ({ kind: 'operatorBreak'; edge: 'end' | 'start'; text: string; lines: [string, string] } & SnippetWarningPlace)
+  /** A line broken between two words the document's language keeps
+   *  together (#1747, `bodyText.wordTies: 'warn' | 'avoid'`): `text` is the
+   *  two words and `lines` the two lines' texts. Under `'avoid'`, the ties
+   *  no editor breaks that the breaker broke (a number and its unit, not a
+   *  preposition). Found by the layout. In a caption, a note or a table
+   *  cell, as for `stack`. */
+  | ({ kind: 'wordTie'; text: string; lines: [string, string] } & SnippetWarningPlace)
   /** A hyphen ladder (#1466, `bodyText.hyphenation.ladders: 'warn' |
    *  'avoid'`): `lines` lines in a row of a paragraph end on a hyphen, more
    *  than `max` (`hyphenation.maxConsecutive`). `text` is the ladder's

@@ -225,7 +225,7 @@ export function lastFootnoteNumber(numbering: FootnoteNumbering): number {
 }
 
 /** The paragraph style the notes are set in, from `footnotes`: the body
- *  face at the note size and leading, no first-line indent. */
+ *  face at the note size and leading. */
 export function footnoteParagraphStyle(resolved: ResolvedConfig): ResolvedParagraphStyleConfig {
   const f = resolved.footnotes;
   const body = resolved.bodyText;
@@ -257,7 +257,7 @@ export function footnoteParagraphStyle(resolved: ResolvedConfig): ResolvedParagr
     smallCaps: false,
     hyphenation: body.hyphenation.enabled,
     indent: { value: 0, unit: 'em' },
-    firstLineIndent: { value: 0, unit: 'em' },
+    firstLineIndent: f.firstLineIndent,
     hangingIndent: f.hangingIndent,
     spaceBetween: f.spaceBetween,
     marginTop,

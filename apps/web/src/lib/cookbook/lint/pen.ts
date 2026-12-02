@@ -7,7 +7,7 @@ import { type KitBlock, KIT_ORDER, type ComposedPen, type RecipeMeta, type Recip
 import { unquotedFrontmatter, compareSemVer } from '../validate.ts';
 import { textLength, CJK_CHARS_PER_WORD, JAPANESE_CHARS_PER_WORD, styleMessages } from '../style.ts';
 import { type LintReport, LIMITS, ALLOWED_IMPORTS, KIT_IMPORTS, NAMESPACE_URL, isAllowedUrl, NETWORK_ALLOWLIST, KIT_CALLS, thousands, bytes } from './limits.ts';
-import { nonLatin, isHistoricKana, mostlyArabic, isLatinExtOnly, isGreek, lintCjk, lintArabic, RTL_SCRIPTS, tagScript, COMICS_RTL_SCRIPTS } from './scripts.ts';
+import { nonLatin, isHistoricKana, mostlyArabic, isLatinExtOnly, isGreek, isCyrillic, lintCjk, lintArabic, RTL_SCRIPTS, tagScript, COMICS_RTL_SCRIPTS } from './scripts.ts';
 
 // ─── lintPen ────────────────────────────────────────────────────────────────
 
@@ -64,7 +64,7 @@ export function lintPen(
   const title = /^\/\/ ═+ Postext Cookbook · Nº (\d{3,}) · (.+?) ═*\s*$/.exec(lines[0] ?? "");
   if (!title) fails.push(`script.js line 1: the banner starts "// ═══ Postext Cookbook · Nº ${number} · <title> ═══"`);
   else if (title[1] !== number) fails.push(`script.js line 1: the banner says Nº ${title[1]}; recipe.json says ${number}`);
-  const url = /^\/\/ https:\/\/postext\.dev\/(en|es|ca|zh|ja|ar|pt|fr|de|it|el)\/cookbook\/([a-z0-9-]+)\s*$/.exec(lines[1] ?? "");
+  const url = /^\/\/ https:\/\/postext\.dev\/(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru)\/cookbook\/([a-z0-9-]+)\s*$/.exec(lines[1] ?? "");
   if (!url || url[2] !== slug) fails.push(`script.js line 2: the banner links https://postext.dev/en/cookbook/${slug}`);
   if (!/^\/\/ Code: MIT\b/.test(lines[2] ?? "")) fails.push(`script.js line 3: the banner credits "// Code: MIT · Text: … · Photo: …"`);
   const needs = /^\/\/ Fonts: .+ · Needs postext ≥ (\d+\.\d+\.\d+)\s*$/.exec(lines[3] ?? "");
@@ -328,13 +328,14 @@ export function lintPen(
   // The faces reach the engine from the kit (`kitFonts(FONTS)`, or `loadFonts`
   // under the cjk, arabic and comics blocks) or from a bundle's own files
   // (`loadBundleFonts(bundle)`, the bundle API).
-  else if (!/\b(?:loadFonts|kitFonts)\s*\(\s*FONTS\b|\bloadBundleFonts\s*\(/.test(ownBare)) {
+  else if (!/\b(?:loadFonts|kitFonts|kitCyrillicFonts)\s*\(\s*FONTS\b|\bloadBundleFonts\s*\(/.test(ownBare)) {
     warns.push("script.js: load the faces before the build: `buildDocumentWithFonts(content, config, kitFonts(FONTS))`, or `loadBundleFonts(bundle)` for a bundle's own files");
   }
 
   // Content files.
   const cjkKit = meta.kit?.includes("cjk") ?? false;
   const arabicKit = meta.kit?.includes("arabic") ?? false;
+  const cyrillicKit = meta.kit?.includes("cyrillic") ?? false;
   let cjkText = false;
   let japaneseText = false;
   let arabicText = false;
@@ -408,6 +409,11 @@ export function lintPen(
           "loadArabicFonts(FONTS, markdown) after loadFonts (gotcha arabic-fonts-subset)");
       }
     }
+    // Cyrillic letters come from files of their own, which the cyrillic
+    // block adds on screen and in the PDF.
+    if (edition && !cyrillicKit && /\p{Script=Cyrillic}{3}/u.test(text) && !/\bnew\s+FontFace\s*\(/.test(ownBare)) {
+      fails.push(`${file}: Cyrillic text needs the cyrillic kit block: build with kitCyrillicFonts(FONTS), and give renderToPdf cyrillicPdfProvider`);
+    }
     // The kit's PDF providers add a face's latin-ext file for the letters only
     // it has (ō ǎ č †), and fontsourceProvider its greek file (α χ), so those
     // reach the PDF as they reach the screen; the capture's C25 names any
@@ -416,7 +422,7 @@ export function lintPen(
     // missingGlyph say whether it holds them.
     const beyond = symbolFont ? [] : odd.other.filter((ch) => {
       const code = ch.codePointAt(0) ?? 0;
-      return !isLatinExtOnly(code) && (cjkKit || !isGreek(code));
+      return !isLatinExtOnly(code) && (cjkKit || !isGreek(code)) && !(cyrillicKit && isCyrillic(code));
     });
     if (pdfOutput && beyond.length) {
       const shown = beyond.slice(0, 8).join(" ");

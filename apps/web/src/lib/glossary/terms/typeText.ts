@@ -16,6 +16,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Zeilenabstand", "Der Abstand von einer Grundlinie zur nächsten. Das englische Wort leading geht auf die Bleistreifen zurück, die Setzer zwischen die Zeilen aus Metalllettern legten."],
     it: ["Interlinea", "Distanza tra la linea di base di una riga e quella della riga successiva. Il termine inglese leading viene dalle strisce di piombo che i compositori inserivano tra le righe dei caratteri mobili."],
     el: ["Διάστιχο", "Η απόσταση από τη γραμμή βάσης μιας γραμμής ως τη γραμμή βάσης της επόμενης. Ο αγγλικός όρος leading προέρχεται από τις λωρίδες μολυβιού (lead) που έβαζαν οι στοιχειοθέτες ανάμεσα στις γραμμές των μεταλλικών στοιχείων."],
+    ru: ["Интерлиньяж", "Расстояние от одной базовой линии до следующей. Английское слово leading напоминает о свинцовых полосках (lead), которые наборщики клали между строками металлического набора."],
   }),
   term("kerning", "type", {
     en: ["Kerning", "A space adjustment between two particular letters, such as A and V, so the pair looks evenly spaced. The font carries the values."],
@@ -29,6 +30,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Unterschneidung (Kerning)", "Der Ausgleich des Abstands zwischen zwei bestimmten Buchstaben wie A und V, damit das Paar so gleichmäßig wirkt wie der übrige Text. Die Werte sind in der Schrift hinterlegt."],
     it: ["Crenatura", "Regolazione dello spazio tra due lettere precise, come A e V, perché la coppia appaia spaziata come il resto del testo (kerning in inglese). I valori li fornisce il font."],
     el: ["Διάστημα ζευγών (kerning)", "Διόρθωση του διαστήματος ανάμεσα σε δύο συγκεκριμένα γράμματα, όπως το A και το V, ώστε το ζεύγος να φαίνεται το ίδιο αραιό με το υπόλοιπο κείμενο. Τις τιμές τις περιέχει η γραμματοσειρά."],
+    ru: ["Кернинг", "Поправка расстояния между двумя конкретными буквами, например «Г» и «А», чтобы пара выглядела ровно. Значения хранит шрифт."],
   }),
   term("tracking", "type", {
     en: ["Tracking", "Extra space added or removed between every letter of a line or a word. Postext measures it in thousandths of an em and uses it sparingly, after word spacing."],
@@ -42,6 +44,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Laufweite", "Zusätzlicher Abstand, der zwischen allen Buchstaben einer Zeile oder eines Wortes hinzugefügt oder weggenommen wird (englisch tracking). Postext misst ihn in Tausendstel Geviert und setzt ihn sparsam ein, erst nach den Wortabständen."],
     it: ["Spaziatura tra lettere", "Spazio aggiunto o tolto tra tutte le lettere di una riga o di una parola (tracking in inglese). Postext la misura in millesimi di em e la usa con moderazione, dopo lo spazio tra le parole."],
     el: ["Αραίωση χαρακτήρων (tracking)", "Διάστημα που προστίθεται ή αφαιρείται ανάμεσα σε όλα τα γράμματα μιας γραμμής ή μιας λέξης. Το Postext το μετρά σε χιλιοστά του em και το χρησιμοποιεί με φειδώ, αφού πρώτα ρυθμίσει τα διαστήματα μεταξύ των λέξεων."],
+    ru: ["Трекинг", "Пространство, добавленное или убранное между всеми буквами строки или слова. Postext измеряет его в тысячных долях круглой и применяет скупо, после межсловных пробелов."],
   }),
   term("word-spacing", "type", {
     en: ["Word spacing", "The width of the spaces between words. A justified line stretches or shrinks them within limits set in the configuration."],
@@ -55,6 +58,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Wortabstand", "Die Breite der Leerräume zwischen den Wörtern. Eine Zeile im Blocksatz dehnt oder staucht sie innerhalb der Grenzen, die die Konfiguration festlegt."],
     it: ["Spaziatura tra le parole", "Larghezza degli spazi che separano le parole. Una riga giustificata li allarga o li stringe entro i limiti fissati nella configurazione."],
     el: ["Διάστημα μεταξύ λέξεων", "Το πλάτος των κενών ανάμεσα στις λέξεις. Σε μια γραμμή με πλήρη στοίχιση τα κενά αυτά απλώνονται ή στενεύουν μέσα στα όρια που ορίζει η διαμόρφωση."],
+    ru: ["Межсловный пробел", "Ширина пробелов между словами. При выключке по формату строка растягивает или сжимает их в пределах, заданных конфигурацией."],
   }),
   term("justification", "type", {
     en: ["Justification", "Setting text so every full line reaches both the left and the right edge of the column, by adjusting the space inside the line."],
@@ -68,6 +72,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Blocksatz", "Satz, bei dem jede volle Zeile den linken und den rechten Rand der Spalte erreicht; dafür wird der Raum innerhalb der Zeile angepasst."],
     it: ["Giustificazione", "Composizione in cui ogni riga piena raggiunge sia il margine sinistro sia quello destro della colonna, regolando gli spazi all’interno della riga."],
     el: ["Πλήρης στοίχιση", "Στοιχειοθεσία όπου κάθε γεμάτη γραμμή φτάνει και στο αριστερό και στο δεξί άκρο της στήλης, με ρύθμιση των διαστημάτων μέσα στη γραμμή."],
+    ru: ["Выключка по формату", "Набор, при котором каждая полная строка доходит до левого и правого края колонки за счёт пространства внутри строки."],
   }),
   term("ragged", "type", {
     en: ["Ragged right", "Text aligned on the left only, with lines of uneven length on the right. Word spacing stays constant."],
@@ -81,6 +86,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Flattersatz", "Text, der nur am linken Rand ausgerichtet ist, mit rechts unterschiedlich langen Zeilen. Die Wortabstände bleiben gleich."],
     it: ["Allineamento a sinistra (a bandiera)", "Testo allineato solo a sinistra, con righe di lunghezza irregolare a destra. Lo spazio tra le parole resta costante."],
     el: ["Στοίχιση αριστερά", "Κείμενο στοιχισμένο μόνο αριστερά, με γραμμές άνισου μήκους στα δεξιά. Τα διαστήματα μεταξύ των λέξεων μένουν σταθερά."],
+    ru: ["Флаговый набор", "Текст, выровненный только по левому краю, со строками разной длины справа. Межсловный пробел при этом постоянен."],
   }),
   term("knuth-plass", "type", {
     en: ["Knuth–Plass algorithm", "The line-breaking method of the TeX typesetting system. It weighs every possible set of breaks in a paragraph and picks the one with the most even spacing, where a browser fills one line at a time."],
@@ -94,6 +100,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Knuth-Plass-Algorithmus", "Das Zeilenumbruchverfahren des Satzsystems TeX. Es wägt jede mögliche Kombination von Umbrüchen eines Absatzes ab und wählt die mit den gleichmäßigsten Abständen, während ein Browser eine Zeile nach der anderen füllt."],
     it: ["Algoritmo di Knuth–Plass", "Il metodo di divisione in righe del sistema di composizione TeX. Valuta ogni possibile insieme di a capo di un paragrafo e sceglie quello con la spaziatura più uniforme, mentre un browser riempie una riga alla volta."],
     el: ["Αλγόριθμος Knuth–Plass", "Η μέθοδος αλλαγής γραμμής του συστήματος στοιχειοθεσίας TeX. Εξετάζει κάθε δυνατό συνδυασμό αλλαγών γραμμής σε μια παράγραφο και διαλέγει εκείνον με τα πιο ομοιόμορφα διαστήματα, ενώ ο φυλλομετρητής γεμίζει μία γραμμή κάθε φορά."],
+    ru: ["Алгоритм Кнута — Пласса", "Способ разбиения на строки из системы набора TeX. Он взвешивает все возможные варианты разбиения абзаца и выбирает тот, где пробелы ровнее всего; браузер же заполняет строки по одной."],
   }),
   term("greedy-breaking", "type", {
     en: ["Greedy line breaking", "Filling each line with as many words as fit before moving to the next, without looking ahead. It is what CSS does, and it leaves some lines much looser than others."],
@@ -107,6 +114,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Gieriger Zeilenumbruch", "Jede Zeile wird mit so vielen Wörtern gefüllt, wie hineinpassen, bevor die nächste beginnt, ohne vorauszuschauen (englisch greedy). So arbeitet CSS, und manche Zeilen werden dabei viel lockerer als andere."],
     it: ["Divisione in righe greedy", "Riempire ogni riga con tutte le parole che ci stanno prima di passare alla successiva, senza guardare avanti. È ciò che fa il CSS, e lascia alcune righe molto più larghe di altre."],
     el: ["Άπληστη αλλαγή γραμμής", "Κάθε γραμμή γεμίζει με όσες λέξεις χωρούν πριν περάσει στην επόμενη, χωρίς να κοιτάζει παρακάτω. Έτσι δουλεύει η CSS, και αφήνει ορισμένες γραμμές πολύ πιο αραιές από άλλες."],
+    ru: ["Жадное разбиение на строки", "В каждую строку помещают столько слов, сколько влезет, и переходят к следующей, не заглядывая вперёд. Так работает CSS, и одни строки выходят намного разреженнее других."],
   }),
   term("box-glue-penalty", "type", {
     en: ["Boxes, glue and penalties", "The model Knuth–Plass works on. Boxes are words or letters of fixed width, glue is space that can stretch or shrink, and penalties mark places where a break is allowed at a cost, such as a hyphen."],
@@ -120,6 +128,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Boxen, Glue und Penaltys", "Das Modell, mit dem Knuth-Plass arbeitet. Boxen sind Wörter oder Buchstaben fester Breite, Glue ist Leerraum, der sich dehnen oder stauchen lässt, und Penaltys markieren Stellen, an denen ein Umbruch gegen Strafkosten erlaubt ist, etwa ein Trennstrich."],
     it: ["Box, glue e penalità", "Il modello su cui lavora Knuth–Plass. I box sono parole o lettere di larghezza fissa, la glue è lo spazio che può allargarsi o restringersi, e le penalità segnano i punti in cui un a capo è ammesso a un certo costo, come in corrispondenza di un trattino."],
     el: ["Κουτιά, κόλλα και ποινές", "Το μοντέλο πάνω στο οποίο δουλεύει ο Knuth–Plass. Τα κουτιά (boxes) είναι λέξεις ή γράμματα σταθερού πλάτους, η κόλλα (glue) είναι διάστημα που μπορεί να απλωθεί ή να στενέψει, και οι ποινές (penalties) σημειώνουν θέσεις όπου επιτρέπεται αλλαγή γραμμής με κάποιο κόστος, όπως ένα ενωτικό."],
+    ru: ["Боксы, клей и штрафы", "Модель, с которой работает алгоритм Кнута — Пласса. Боксы — слова и буквы постоянной ширины, клей — пространство, которое растягивается и сжимается, а штрафы отмечают места, где разрыв возможен, но имеет цену, например перенос."],
   }),
   term("badness", "type", {
     en: ["Badness and demerits", "The scores Knuth–Plass gives a line: badness grows with how far its spaces are stretched or squeezed, and demerits add the cost of hyphens and of uneven neighbouring lines. The paragraph with the lowest total wins."],
@@ -133,6 +142,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Badness und Demerits", "Die Bewertungen, die Knuth-Plass einer Zeile gibt: Die Badness wächst damit, wie stark ihre Abstände gedehnt oder gestaucht sind, und die Demerits rechnen die Kosten von Trennungen und von ungleichmäßigen Nachbarzeilen hinzu. Es gewinnt die Fassung des Absatzes mit der niedrigsten Summe."],
     it: ["Badness e demeriti", "I punteggi che Knuth–Plass assegna a una riga: la badness cresce quanto più i suoi spazi vengono allargati o compressi, e i demeriti aggiungono il costo delle sillabazioni e delle righe vicine di spaziatura disuguale. Vince il paragrafo con il totale più basso."],
     el: ["Κακότητα και αρνητικοί βαθμοί", "Οι βαθμοί που δίνει ο Knuth–Plass σε μια γραμμή: η κακότητα (badness) μεγαλώνει όσο περισσότερο απλώνονται ή στριμώχνονται τα διαστήματά της, και οι αρνητικοί βαθμοί (demerits) προσθέτουν το κόστος των ενωτικών και των άνισων γειτονικών γραμμών. Κερδίζει η παράγραφος με το μικρότερο σύνολο."],
+    ru: ["Плохость и дефектность", "Оценки строки в алгоритме Кнута — Пласса: плохость растёт с растяжением или сжатием пробелов, дефектность добавляет цену переносов и неровных соседних строк. Побеждает абзац с наименьшей суммой."],
   }),
   term("hyphenation", "type", {
     en: ["Hyphenation", "Dividing a word at the end of a line, with a hyphen, at a point the language allows. Postext finds those points with TeX's patterns for each language."],
@@ -146,6 +156,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Silbentrennung", "Das Teilen eines Wortes am Zeilenende mit einem Trennstrich, an einer Stelle, die die Sprache erlaubt. Postext findet diese Stellen mit den Trennmustern von TeX für jede Sprache."],
     it: ["Sillabazione", "Divisione di una parola a fine riga, con un trattino, in un punto che la lingua consente. Postext trova questi punti con i pattern di TeX propri di ogni lingua."],
     el: ["Συλλαβισμός", "Η διαίρεση μιας λέξης στο τέλος της γραμμής, με ενωτικό, σε σημείο που επιτρέπει η γλώσσα. Το Postext βρίσκει αυτά τα σημεία με τα μοτίβα του TeX για κάθε γλώσσα."],
+    ru: ["Перенос слов", "Деление слова в конце строки со знаком дефиса там, где это допускает язык. Postext находит такие места по шаблонам TeX для каждого языка."],
   }),
   term("soft-hyphen", "type", {
     en: ["Soft hyphen", "An invisible mark inside a word that shows where it may be divided. It prints as a hyphen only when the line actually breaks there."],
@@ -159,6 +170,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Bedingter Trennstrich", "Eine unsichtbare Markierung in einem Wort, die anzeigt, wo es getrennt werden darf (weiches Trennzeichen). Als Trennstrich erscheint sie nur, wenn die Zeile tatsächlich dort umbricht."],
     it: ["Trattino facoltativo", "Segno invisibile all’interno di una parola che indica dove può essere divisa (soft hyphen). Si stampa come trattino solo se la riga va davvero a capo in quel punto."],
     el: ["Μαλακό ενωτικό", "Αόρατο σημάδι μέσα σε μια λέξη που δείχνει πού μπορεί να διαιρεθεί. Τυπώνεται ως ενωτικό μόνο όταν η γραμμή αλλάζει πράγματι σε εκείνο το σημείο."],
+    ru: ["Мягкий перенос", "Невидимый знак внутри слова, показывающий, где его можно разделить. Он печатается как дефис, только если строка действительно разрывается в этом месте."],
   }),
   term("orphan", "type", {
     en: ["Orphan", "In Postext, the last line or lines of a paragraph carried alone to the top of the next column or page. Typographers disagree on the name; the rule is about lines stranded by a column break."],
@@ -172,6 +184,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Waise", "In Postext die letzte Zeile oder die letzten Zeilen eines Absatzes, die allein an den Kopf der nächsten Spalte oder Seite übertragen werden. Typografen sind sich über den Namen uneinig; die Regel betrifft Zeilen, die ein Spaltenumbruch vom Absatz abschneidet."],
     it: ["Orfana", "In Postext, l’ultima riga o le ultime righe di un paragrafo portate da sole in cima alla colonna o alla pagina successiva. I tipografi non concordano sul nome; la regola riguarda le righe rimaste isolate da un cambio di colonna."],
     el: ["Ορφανή γραμμή", "Στο Postext, η τελευταία γραμμή ή οι τελευταίες γραμμές μιας παραγράφου που μεταφέρονται μόνες στην κορυφή της επόμενης στήλης ή σελίδας. Οι τυπογράφοι δεν συμφωνούν για την ονομασία· ο κανόνας αφορά γραμμές που απομονώνει μια αλλαγή στήλης."],
+    ru: ["Висячая строка вверху (orphan)", "В Postext последняя строка или последние строки абзаца, попавшие одни в начало следующей колонки или страницы. Названия у типографов расходятся; правило касается строк, отрезанных разрывом колонки."],
   }),
   term("widow", "type", {
     en: ["Widow", "In Postext, the first line or lines of a paragraph left alone at the bottom of a column or page, with the rest of the paragraph overleaf."],
@@ -185,6 +198,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Witwe", "In Postext die erste Zeile oder die ersten Zeilen eines Absatzes, die allein am Fuß einer Spalte oder Seite stehen bleiben, während der Rest des Absatzes umseitig weitergeht."],
     it: ["Vedova", "In Postext, la prima riga o le prime righe di un paragrafo lasciate sole in fondo a una colonna o a una pagina, con il resto del paragrafo nella successiva."],
     el: ["Χήρα γραμμή", "Στο Postext, η πρώτη γραμμή ή οι πρώτες γραμμές μιας παραγράφου που μένουν μόνες στο κάτω μέρος μιας στήλης ή σελίδας, ενώ η υπόλοιπη παράγραφος συνεχίζει στην επόμενη."],
+    ru: ["Висячая строка внизу (widow)", "В Postext первая строка или первые строки абзаца, оставшиеся одни внизу колонки или страницы, когда остальной абзац перешёл дальше."],
   }),
   term("runt", "type", {
     en: ["Runt", "A paragraph's last line when it holds only a word or part of one. Postext penalises it and, when it can, sets the paragraph one line shorter."],
@@ -198,6 +212,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Zu kurze Ausgangszeile", "Die letzte Zeile eines Absatzes, wenn sie nur ein Wort oder einen Teil davon enthält (englisch runt). Postext belegt sie mit Strafkosten und setzt den Absatz, wenn möglich, eine Zeile kürzer."],
     it: ["Riga finale troppo corta", "Ultima riga di un paragrafo che contiene solo una parola o una parte di parola (runt in inglese). Postext la penalizza e, quando può, compone il paragrafo con una riga in meno."],
     el: ["Κοντή τελευταία γραμμή", "Η τελευταία γραμμή μιας παραγράφου όταν περιέχει μόνο μία λέξη ή κομμάτι λέξης. Το Postext την επιβαρύνει με ποινή και, όταν μπορεί, στοιχειοθετεί την παράγραφο μία γραμμή κοντύτερη."],
+    ru: ["Короткая концевая строка", "Последняя строка абзаца, в которой только одно слово или его часть. Postext штрафует её и, если может, набирает абзац на строку короче."],
   }),
   term("baseline", "type", {
     en: ["Baseline", "The invisible line letters sit on. Descenders such as the tail of p go below it."],
@@ -211,6 +226,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Grundlinie", "Die unsichtbare Linie, auf der die Buchstaben stehen. Unterlängen wie der Abstrich des p reichen darunter."],
     it: ["Linea di base", "La linea invisibile su cui poggiano le lettere. I discendenti, come la gamba della p, scendono al di sotto."],
     el: ["Γραμμή βάσης", "Η αόρατη γραμμή πάνω στην οποία πατούν τα γράμματα. Τα κατιόντα σκέλη, όπως η ουρά του p, κατεβαίνουν κάτω από αυτήν."],
+    ru: ["Базовая линия", "Невидимая линия, на которой стоят буквы. Нижние выносные элементы, например хвост «р», опускаются ниже неё."],
   }),
   term("baseline-grid", "type", {
     en: ["Baseline grid", "A set of equally spaced horizontal lines that every line of body text sits on, so lines in neighbouring columns and on facing pages line up."],
@@ -224,6 +240,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Grundlinienraster", "Eine Schar gleichmäßig verteilter waagerechter Linien, auf denen jede Zeile des Grundtexts steht, sodass die Zeilen benachbarter Spalten und gegenüberliegender Seiten auf gleicher Höhe liegen."],
     it: ["Griglia della linea di base", "Serie di linee orizzontali equidistanti su cui poggia ogni riga del testo corrente, perché le righe delle colonne vicine e delle pagine affiancate restino allineate."],
     el: ["Πλέγμα γραμμών βάσης", "Σύνολο οριζόντιων γραμμών σε ίσες αποστάσεις πάνω στις οποίες πατά κάθε γραμμή του κυρίως κειμένου, ώστε οι γραμμές των γειτονικών στηλών και των αντικριστών σελίδων να ευθυγραμμίζονται."],
+    ru: ["Сетка базовых линий", "Набор горизонтальных линий с равным шагом, на которых стоит каждая строка основного текста, чтобы строки соседних колонок и страниц разворота совпадали."],
   }),
   term("type-area", "type", {
     en: ["Type area", "The part of the page that holds the text, inside the margins. Running heads and folios usually sit outside it."],
@@ -237,6 +254,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Satzspiegel", "Der Teil der Seite innerhalb der Ränder, der den Text aufnimmt. Kolumnentitel und Seitenzahlen stehen meist außerhalb."],
     it: ["Gabbia del testo", "La parte della pagina che accoglie il testo, all’interno dei margini. Testatine e folio di solito stanno al di fuori."],
     el: ["Επιφάνεια κειμένου", "Το τμήμα της σελίδας που περιέχει το κείμενο, μέσα στα περιθώρια. Οι τρέχουσες κεφαλίδες και οι αριθμοί σελίδας συνήθως βρίσκονται έξω από αυτό."],
+    ru: ["Полоса набора", "Часть страницы внутри полей, занятая текстом. Колонтитулы и колонцифры обычно стоят за её пределами."],
   }),
   term("measure", "type", {
     en: ["Measure", "The length of a line of text, the width of the column. Comfortable reading needs roughly 45 to 75 characters."],
@@ -250,6 +268,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Zeilenlänge (Satzbreite)", "Die Länge einer Textzeile, also die Breite der Spalte. Bequemes Lesen verlangt etwa 45 bis 75 Zeichen."],
     it: ["Giustezza", "La lunghezza di una riga di testo, cioè la larghezza della colonna. Una lettura comoda richiede da 45 a 75 caratteri circa."],
     el: ["Πλάτος στοιχειοθεσίας", "Το μήκος μιας γραμμής κειμένου, δηλαδή το πλάτος της στήλης. Για άνετη ανάγνωση χρειάζονται περίπου 45 έως 75 χαρακτήρες."],
+    ru: ["Ширина строки", "Длина строки текста, то есть ширина колонки. Для удобного чтения нужно примерно от 45 до 75 знаков."],
   }),
   term("gutter", "type", {
     en: ["Gutter", "The space between two columns of text. Some printers also call the inner margin by the spine the gutter."],
@@ -263,6 +282,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Spaltenabstand", "Der Raum zwischen zwei Textspalten. Im Englischen nennen manche Drucker auch den inneren Rand am Buchrücken, den Bundsteg, gutter."],
     it: ["Intercolonna", "Lo spazio tra due colonne di testo. Alcuni tipografi chiamano gutter, in inglese, anche il margine interno verso la rilegatura."],
     el: ["Διάκενο στηλών", "Ο χώρος ανάμεσα σε δύο στήλες κειμένου. Ορισμένοι τυπογράφοι λένε gutter και το εσωτερικό περιθώριο, δίπλα στη ράχη."],
+    ru: ["Средник", "Пространство между двумя колонками текста. В английском словом gutter иногда называют и внутреннее поле у корешка."],
   }),
   term("column-balancing", "type", {
     en: ["Column balancing", "Making the columns of a page end at the same height, typically on the last page of a chapter, by moving lines between them or adjusting spacing."],
@@ -276,6 +296,7 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Spaltenausgleich", "Das Angleichen der Spalten einer Seite, sodass sie auf gleicher Höhe enden, meist auf der letzten Seite eines Kapitels; dazu werden Zeilen zwischen ihnen verschoben oder Abstände angepasst."],
     it: ["Bilanciamento delle colonne", "Far terminare le colonne di una pagina alla stessa altezza, di solito nell’ultima pagina di un capitolo, spostando righe dall’una all’altra o regolando le spaziature."],
     el: ["Εξισορρόπηση στηλών", "Οι στήλες μιας σελίδας τελειώνουν στο ίδιο ύψος, συνήθως στην τελευταία σελίδα ενός κεφαλαίου, με μετακίνηση γραμμών από τη μία στην άλλη ή με ρύθμιση των διαστημάτων."],
+    ru: ["Выравнивание колонок", "Приведение колонок страницы к одной высоте, обычно на последней странице главы: строки переносят из колонки в колонку или меняют отбивки."],
   }),
   term("keep-together", "type", {
     en: ["Keep together", "A rule that a block, such as a heading with its first lines or a short box, must not be split across columns or pages."],
@@ -289,5 +310,6 @@ export const TYPE_TEXT_TERMS: readonly GlossaryTerm[] = [
     de: ["Zusammenhalten", "Eine Regel, nach der ein Block, etwa eine Überschrift mit ihren ersten Zeilen oder ein kurzer Kasten, nicht über Spalten oder Seiten getrennt werden darf."],
     it: ["Tenere unito", "Regola per cui un blocco, come un titolo con le sue prime righe o un riquadro breve, non deve essere diviso tra colonne o pagine."],
     el: ["Διατήρηση μαζί", "Κανόνας σύμφωνα με τον οποίο ένα τμήμα, όπως μια επικεφαλίδα με τις πρώτες γραμμές που την ακολουθούν ή ένα σύντομο πλαίσιο, δεν πρέπει να χωριστεί σε στήλες ή σελίδες."],
+    ru: ["Не разрывать", "Правило, по которому блок, например заголовок с первыми строками после него или короткая врезка, не должен делиться между колонками или страницами."],
   }),
 ];

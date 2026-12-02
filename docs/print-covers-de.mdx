@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'de',
   lastUpdated: '2026-11-23',
   readingTime: '21 min',
-  order: 41,
+  order: 42,
   plainSummary: "Diese Seite handelt vom Umschlag eines gedruckten Buchs: dem Bogen, der die Seiten umschließt, mit Rückseite, Buchrücken und Vorderseite, manchmal auch mit Klappen, einem Schutzumschlag oder Vorsätzen. Ein Buch kann in mehreren Ausgaben gedruckt werden, etwa als Taschenbuch und als Hardcover, und jede Ausgabe hat ihre eigene Bindung und ihre eigene ISBN. Postext berechnet aus der Seitenzahl und dem Papier, wie breit der Buchrücken wird, und legt den Bogen in der Größe an, die die Druckerei braucht, mit Beschnittzugabe und Falzmarken. Die Gestaltung des Umschlags steht in den Einstellungen, seine Texte in einem Markdown-Dokument, und Titel und Autor kommen aus den Angaben des Buchs selbst. Die Seite zeigt, wie das in der Sandbox, über die Kommandozeile und im Code geht.",
 };
 
@@ -72,7 +72,7 @@ Jede Ausgabe nennt ihre Bindung über die ID eines Profils oder bringt das Profi
 - `caseMaterial`: bei einer Buchdecke `printed` (der Umschlag bedruckt und kaschiert über den Pappen, der Standard) oder `cloth` (geprägt, meist unter einem Schutzumschlag).
 - `overrides`: Maße in mm, die diese Ausgabe über die ihres Profils setzt, wenn die Druckerei für dieses eine Buch einen anderen Falz verlangt.
 - `spineOverride`: der Buchrücken in mm, wie die Druckerei ihn angibt, anstelle des berechneten.
-- `spineText`: wie der Rücken beschriftet wird: `direction` absteigend (`topToBottom`, wie ISO 6357 es festlegt, und der Standard, richtig herum lesbar, wenn das Buch mit dem Deckel nach oben liegt) oder aufsteigend (`bottomToTop`, der ältere spanische Brauch), und `minSpine`, der schmalste Rücken, der noch Text trägt (standardmäßig 6 mm). Absteigend ist seit postext 1.93 der Standard; in 1.92 stieg ein Rückentext ohne angegebene Richtung auf, sodass ein damals angelegtes Buch, das seinen aufsteigenden Rücken behalten soll, `bottomToTop` nennen muss.
+- `spineText`: wie der Rücken beschriftet wird: `direction` absteigend (`topToBottom`, wie ISO 6357 es festlegt, und der Standard, richtig herum lesbar, wenn das Buch mit dem Deckel nach oben liegt) oder aufsteigend (`bottomToTop`, der ältere spanische Brauch und seit postext 1.100 der Standard eines Buchs in einer kyrillisch geschriebenen Sprache), und `minSpine`, der schmalste Rücken, der noch Text trägt (standardmäßig 6 mm). Absteigend ist seit postext 1.93 der Standard; in 1.92 stieg ein Rückentext ohne angegebene Richtung auf, sodass ein damals angelegtes Buch, das seinen aufsteigenden Rücken behalten soll, `bottomToTop` nennen muss.
 
 `production.collection` nennt die Reihe oder das mehrbändige Werk, zu dem das Buch gehört:
 

@@ -1,0 +1,47 @@
+---
+title: "Uma seção de um livro russo de física"
+summary: "O § 14 de um livro russo de física: Рис. 1, título de tabela em duas linhas, tg e arctg nas fórmulas, notas por página e listas 1) а)."
+plain: "Quatro páginas de um livro escolar russo de física sobre um corpo em uma rampa. O desenho, a tabela, o problema resolvido e as perguntas seguem os rótulos e números dos livros escolares russos."
+description: "Uma seção de livro escolar russo no Postext: locale 'ru', Рис. e Таблица, tg e vírgula decimal, quadro da regra, «Дано» e listas 1) а)."
+question: "Como componho um livro escolar russo com Рис., título de tabela em duas linhas, listas 1) а) e tg?"
+aliases: ["russo", "cirílico", "livro didático", "física", "учебник", "физика", "Рис.", "Таблица", "tg", "arctg", "vírgula decimal", "lower-russian", "Дано", "problema resolvido", "plano inclinado", "MathJax", "60x90/16"]
+---
+
+## O que você vai compor
+
+Uma seção de um livro imaginário de física do nono ano, sobre um corpo no plano inclinado, em 145 × 215 mm, o formato que os editores russos chamam de 60 × 90/16. Ela abre com «§ 14» em uma aba azul. A Рис. 1 desenha as forças; a Таблица 1 dá o atrito de seis pares de materiais, com o ângulo limite calculado a partir de tg α. Um quadro diz o que lembrar e um problema resolvido ocupa duas células, «Дано» e «Решение». As perguntas são numeradas 1), 2) e, dentro, а), б). O texto é PT Serif 10 sobre 13,6 pt, títulos e legendas Golos Text, as fórmulas MathJax. A página é russa em todas as edições e foi escrita para esta receita; só o colofão muda de língua.
+
+## Preparo
+
+### 1 · Um locale para o texto, as notas e os rótulos
+
+O código é [a resposta curta](#a-resposta-curta) acima. `locale: 'ru'` hifeniza com os padrões russos, mantém в, на ou с na linha da palavra que segue e 0,4 com кг, e recomeça a contagem das notas em cada página ([composição em cirílico](/pt/docs/cyrillic-layout)). `defaultResourceTypes('ru')` entrega Рис. com a legenda embaixo e Таблица com o número à direita e o título centrado embaixo ([recursos](/pt/docs/configuration-resources)). `numberFormat: 'lower-russian'` ordena uma lista com а), б), в) e pula ё, й, ъ, ы e ь ([listas e matemática](/pt/docs/configuration-lists-math)). O MathJax conhece `\tg`, `\ctg` e `\arctg`, os nomes da escola russa.
+
+### 2 · O § 14 em uma aba
+
+<Excerpt region="headings" />
+
+`# Тело на наклонной плоскости {startAt=14 kicker="…"}` dá à seção o número 14, e `numberingTemplate: '§ {1}'` imprime § 14. O desenho leva um quadro azul sangrado do canto da página até o número; `minHeight` dá cinco linhas à abertura. O cabeço da página ímpar toma o mesmo número com `{chapterNumber}`. `## Вопросы {style="plain"}` usa o estilo de título que põe em vermelho o que o aluno faz.
+
+### 3 · Um quadro para a regra, uma tarja para o problema
+
+<Excerpt region="boxes" />
+
+Dois estilos de quadro dividem o corpo e diferem no fundo: `rule` põe «Запомните» sobre azul-claro atrás de uma tarja de 3 pt, `problem` tem uma tarja vermelha e nenhum fundo. `firstLineIndent: 0` tira o recuo da primeira linha de um quadro, enquanto os parágrafos da página têm todos 1,5 em.
+
+### 4 · Uma figura com letras do MathJax
+
+<Excerpt region="figure" />
+
+Um SVG desenhado como imagem não pode usar as fontes da página, então suas letras são traçados do MathJax que `renderMath` devolve, com `\vec{N}` e `m\vec{g}` como no texto. A rampa tem 25°, e a seta N tem o comprimento da componente de mg perpendicular ao plano, como na física. `:ref{id="sily"}` imprime «рис. 1» na frase.
+
+### 5 · Uma tabela calculada e «Дано | Решение»
+
+<Excerpt region="tables" />
+
+`Math.atan(mu)` preenche a coluna de ângulos e `replace('.', ',')` escreve a vírgula decimal. A solução é uma segunda tabela de uma linha: não há `headerRowCount` e o tipo de recurso `given` não tem rótulo, e o quadro mostra duas células sem título. `:ref{id="ugly" text="таблице 1"}` leva a palavra no caso que a frase pede.
+
+## Erros comuns
+
+- Escreva a vírgula decimal como `9{,}8`. Uma vírgula sozinha é pontuação para o TeX e compõe 9, 8 com um espaço.
+- Componha o quadrado de `м/с^2^` no texto com `^2^`. O caractere ² sai da fonte em outro tamanho e outro peso.

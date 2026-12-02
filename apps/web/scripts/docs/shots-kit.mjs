@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 export const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []));
 export const BASE = new URL(args.base ?? 'http://localhost:3112');
-export const LOCALES = (args.locales ?? 'en,es,ca,fr,de,it,pt,zh,ja,ar,el').split(',');
+export const LOCALES = (args.locales ?? 'en,es,ca,fr,de,it,pt,zh,ja,ar,el,ru').split(',');
 export const CHROME = process.env.COOKBOOK_CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 export const WEB = fileURLToPath(new URL('../../', import.meta.url));
 export const OUT = join(WEB, 'public/docs-shots');

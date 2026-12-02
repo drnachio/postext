@@ -21,6 +21,7 @@ describe('the edition layers table', () => {
       general: latin[0].general,
       latin: [Math.min(...latin.map((c) => c.own)), Math.max(...latin.map((c) => c.own))],
       el: (await count('el')).own,
+      ru: (await count('ru')).own,
       ar: (await count('ar')).own,
       zh: (await count('zh-Hans')).own,
       ja: (await count('ja')).own,
