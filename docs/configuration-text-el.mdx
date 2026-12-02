@@ -280,6 +280,18 @@ export const metadata = {
       <td>Τι κοστίζει μια αλλαγή δίπλα σε έναν μοναχικό τελεστή στον αλγόριθμο αλλαγής γραμμής με <code>operatorBreaks: 'avoid'</code>, σε ποινές που προστίθενται σε εκείνες της παραγράφου, στην κλίμακα του <code>citationBreakPenalty</code>.</td>
     </tr>
     <tr>
+      <td><code>wordTies</code></td>
+      <td><code>'allow' | 'warn' | 'avoid'</code></td>
+      <td><code>'avoid'</code> σε έγγραφο με <code>locale</code> κυριλλικής γραφής, αλλιώς <code>'allow'</code></td>
+      <td>Οι λέξεις που μια τέτοια γλώσσα κρατά μαζί: μια σύντομη πρόθεση, ένας σύνδεσμος ή ένα μόριο με την επόμενη λέξη (<code>в лесу</code>), ένα εγκλιτικό με την προηγούμενη (<code>сказал бы</code>), τα αρχικά με το επώνυμο, ένας αριθμός με τη μονάδα του, τα <code>№</code>, <code>§</code> και μια συντομογραφία με αυτό που ακολουθεί, τα μέρη του <code>и т. д.</code>, οι ομάδες ενός μεγάλου αριθμού και μια παύλα με τη λέξη πριν από αυτήν. Τα επίπεδα είναι εκείνα του <code>citationBreaks</code>, η προειδοποίηση είναι <code>wordTie</code> (με το <code>'avoid'</code> μια σύντομη λέξη στο τέλος γραμμής δεν αναφέρεται). Ισχύει και σε επικεφαλίδες, λεζάντες, σημειώσεις και κελιά. Με το <code>'avoid'</code> η παύλα που ανοίγει μια γραμμή διαλόγου κρατά το διάστημά της στο δικό του πλάτος. Καμία επίδραση στις άλλες γλώσσες. Βλ. <a href="/el/docs/cyrillic-layout#λέξεις-που-μένουν-μαζί">Λέξεις που μένουν μαζί</a>. Από το postext 1.100.</td>
+    </tr>
+    <tr>
+      <td><code>wordTiePenalty</code></td>
+      <td><code>number</code></td>
+      <td><code>10000</code></td>
+      <td>Τι κοστίζει μια αλλαγή ανάμεσα σε δύο τέτοιες λέξεις στον αλγόριθμο αλλαγής γραμμής με <code>wordTies: 'avoid'</code>, σε ποινές που προστίθενται σε εκείνες της παραγράφου, στην κλίμακα του <code>citationBreakPenalty</code>· μια σύντομη λέξη κοστίζει το μισό.</td>
+    </tr>
+    <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
@@ -338,7 +350,7 @@ export const metadata = {
 
 ### Συμβάσεις σύνθεσης
 
-Οι κανόνες σύνθεσης του `bodyText` (οι κανόνες συλλαβισμού, τα `stacks`, `citationBreaks`, `operatorBreaks`, `hyphenateAcrossColumns` και τα όριά τους και οι ποινές τους) είναι ανενεργοί από προεπιλογή, οπότε κανένα βιβλίο δεν αλλάζει. Ένα βιβλίο στοιχειοθετημένο σε μια τυπογραφική παράδοση μπορεί να τους πάρει μαζί: η μηχανή περιλαμβάνει τους κανόνες πέντε παραδόσεων ως συμβάσεις σύνθεσης (από το postext 1.80), σχεδιάσεις που περιέχουν μόνο το μέρος `composition` (βλ. [Πακέτα σχεδίασης](/el/docs/configuration-bundles#πακέτα-σχεδίασης)). Η καθεμία ορίζει έναν κανόνα μόνο εκεί όπου τον ορίζει η παράδοση· οι υπόλοιποι μένουν στις προεπιλογές τους, και οι ποινές είναι εκείνες της μηχανής.
+Οι κανόνες σύνθεσης του `bodyText` (οι κανόνες συλλαβισμού, τα `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` και τα όριά τους και οι ποινές τους) είναι ανενεργοί από προεπιλογή, εκτός από το `wordTies` σε γλώσσα με κυριλλική γραφή. Ένα βιβλίο στοιχειοθετημένο σε μια τυπογραφική παράδοση μπορεί να τους πάρει μαζί: η μηχανή περιλαμβάνει τους κανόνες έξι παραδόσεων ως συμβάσεις σύνθεσης (από το postext 1.80), σχεδιάσεις που περιέχουν μόνο το μέρος `composition` (βλ. [Πακέτα σχεδίασης](/el/docs/configuration-bundles#πακέτα-σχεδίασης)). Η καθεμία ορίζει έναν κανόνα μόνο εκεί όπου τον ορίζει η παράδοση· οι υπόλοιποι μένουν στις προεπιλογές τους, και οι ποινές είναι εκείνες της μηχανής.
 
 <table>
   <thead>
@@ -350,10 +362,11 @@ export const metadata = {
     <tr><td>Αγγλική (ΗΒ), <code>composition-en-gb</code></td><td><code>hyphenation.ladders: 'avoid'</code> με <code>maxConsecutive: 2</code>, <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>Γαλλική, <code>composition-fr</code></td><td><code>hyphenation.ladders: 'avoid'</code> με <code>maxConsecutive: 3</code>, <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>Γερμανική, <code>composition-de</code></td><td><code>hyphenation.ladders: 'avoid'</code> με <code>maxConsecutive: 3</code></td></tr>
+    <tr><td>Ρωσική, <code>composition-ru</code></td><td><code>hyphenation.ladders: 'avoid'</code> με <code>maxConsecutive: 4</code>, <code>hyphenateAcrossColumns: false</code></td></tr>
   </tbody>
 </table>
 
-Μια σύμβαση δεν αλλάζει τίποτα από μόνη της. Στο Sandbox οι πέντε βρίσκονται στη συλλογή σχεδιάσεων, και η ομάδα Σύνθεση προτείνει εκείνη της γλώσσας του βιβλίου (βλ. [Πάνελ Σχεδίαση](/el/docs/sandbox-design-checks))· η γραμμή εντολών ορίζει μία με το `--composition` (βλ. [Γραμμή εντολών](/el/docs/command-line#design))· σε κώδικα, `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Η εφαρμογή μιας σύμβασης ορίζει τους κανόνες της και επαναφέρει τους άλλους κανόνες σύνθεσης στις προεπιλογές τους, και αφήνει όπως είναι τη γραμματοσειρά, τη γλώσσα συλλαβισμού και τις εξαιρέσεις λέξεων. Τα καταλανικά, τα ιταλικά, τα πορτογαλικά και τα ελληνικά δεν έχουν ακόμη καμία.
+Μια σύμβαση δεν αλλάζει τίποτα από μόνη της. Στο Sandbox οι έξι βρίσκονται στη συλλογή σχεδιάσεων, και η ομάδα Σύνθεση προτείνει εκείνη της γλώσσας του βιβλίου (βλ. [Πάνελ Σχεδίαση](/el/docs/sandbox-design-checks))· η γραμμή εντολών ορίζει μία με το `--composition` (βλ. [Γραμμή εντολών](/el/docs/command-line#design))· σε κώδικα, `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Η εφαρμογή μιας σύμβασης ορίζει τους κανόνες της και επαναφέρει τους άλλους κανόνες σύνθεσης στις προεπιλογές τους, και αφήνει όπως είναι τη γραμματοσειρά, τη γλώσσα συλλαβισμού και τις εξαιρέσεις λέξεων. Τα καταλανικά, τα ιταλικά, τα πορτογαλικά και τα ελληνικά δεν έχουν ακόμη καμία.
 
 ### Παραθέματα
 

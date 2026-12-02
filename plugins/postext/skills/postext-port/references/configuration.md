@@ -185,7 +185,7 @@ not from the config.
 
 ```
 page
-├─ sizePreset   '11x17'|'12x19'|'17x24'|'21x28'|'custom'   default '17x24' (cm, W×H)
+├─ sizePreset   '11x17'|'12x19'|'17x24'|'21x28'|GOST sheets (§19d2)|'custom'   default '17x24' (cm, W×H)
 │               + 'broadsheet' 375×597 mm | 'berliner' 315×470 mm | 'tabloid' 280×430 mm
 │                 | 'compact' 297×420 mm (half-broadsheet fold)   postext ≥ 1.18
 ├─ width        Dimension   default from preset (17 cm)    explicit value always wins
@@ -2253,6 +2253,27 @@ Leading: unvocalised 1.55–1.7 em, partly vocalised 1.7–1.85 em, fully vocali
   "levels": [{ "level": 1, "numberingTemplate": "الفصل {1:ordinal}", "numberSeparator": ": " }] },
 "captionStyle": { "labelSeparator": ": " },
 "footnotes": { "markerTemplate": "({n})", "numbering": "page", "noteNumberPosition": "inline" }
+```
+
+## 19d2. Cyrillic books (postext ≥ 1.100)
+
+`locale` decides the customs, and an unset field takes the language's default: `ru`, `uk`, `be`, `bg`, `sr` (also `sh-Cyrl`, `bs-Cyrl`, `cnr-Cyrl`), `mk`, `kk`, `ky`, `tt`, `ba`, `tg`, `mn`. A language written in another script too reads as Cyrillic by its tag (`sr-Latn`, `kk-Latn`, `mn-Mong` do not).
+
+```
+bodyText.wordTies        'avoid'  in these languages, 'allow' elsewhere: 'allow' | 'warn' | 'avoid'. Keeps a short word with
+                                  the next, initials with the surname, a number with its unit, a dash off the line start
+bodyText.wordTiePenalty  10000    price of a break at a strict tie (a short word costs half)
+footnotes.numbering      'page'   for ru uk be kk ky tt ba tg mn; 'chapter' for bg sr mk
+footnotes.firstLineIndent 1.5em   same languages (0 elsewhere): the note's first line, number included
+footnotes.symbols        ['*']    with numberFormat: 'symbols'
+resourceTypes[].captionStyle.labelLine 'own' + labelAlign 'right' + align 'center'  tables (not sr, mk): Таблица 1 / title
+numberFormat             lower-/upper- russian | ukrainian | belorussian | bulgarian | serbian | macedonian;
+                         а / А (Cyrillic) in a template name the series of the document language
+{1:ordinal}              words in ru uk be bg sr mk, agreeing with the noun; -masculine -feminine -neuter
+page.sizePreset          70x90/32 · 84x108/32 · 60x90/16 · 70x108/16 · 84x108/16 · 60x84/8 (GOST 5773, trimmed)
+citations.style          gost-r-7-0-5-2008 · gost-r-7-0-5-2008-numeric
+cover spine              spineText.direction defaults to 'bottomToTop'
+maths                    \tg \ctg \cosec \arctg \arcctg \sh \ch \th \cth; decimal comma 3{,}14
 ```
 
 ## 19e. `comics` — comic pages and strips (postext ≥ 1.20)

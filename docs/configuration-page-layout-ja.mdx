@@ -147,12 +147,18 @@ export const metadata = {
     <tr><td><code>'berliner'</code></td><td>315 mm</td><td>470 mm</td><td>ベルリナー判の新聞</td></tr>
     <tr><td><code>'tabloid'</code></td><td>280 mm</td><td>430 mm</td><td>タブロイド判の新聞</td></tr>
     <tr><td><code>'compact'</code></td><td>297 mm</td><td>420 mm</td><td>コンパクト判の新聞（ブランケット判を半分に折った大きさ）</td></tr>
+    <tr><td><code>'70x90/32'</code></td><td>107 mm</td><td>165 mm</td><td>ポケット判の本（全紙70 × 90 cm、32枚取り）</td></tr>
+    <tr><td><code>'84x108/32'</code></td><td>130 mm</td><td>200 mm</td><td>小説</td></tr>
+    <tr><td><code>'60x90/16'</code></td><td>145 mm</td><td>215 mm</td><td>教科書、評論</td></tr>
+    <tr><td><code>'70x108/16'</code></td><td>170 mm</td><td>260 mm</td><td>参考図書</td></tr>
+    <tr><td><code>'84x108/16'</code></td><td>205 mm</td><td>260 mm</td><td>図版の多い本、雑誌</td></tr>
+    <tr><td><code>'60x84/8'</code></td><td>205 mm</td><td>290 mm</td><td>画集、雑誌</td></tr>
   </tbody>
 </table>
 
 <Illustration name="PageSizes" data='{"title": "ページサイズのプリセット", "desc": "組み込みの4つのページサイズのプリセットを同じ縮尺で描いた図です。ポケット判（11×17）、ペーパーバック（12×19）、教科書（17×24）、A4に近い判（21×28 cm）。", "caption": "同じ縮尺で描いたプリセット。", "sizes": [{"name": "11×17", "dims": "ポケット判", "wmm": 110, "hmm": 170}, {"name": "12×19", "dims": "ペーパーバック", "wmm": 120, "hmm": 190}, {"name": "17×24", "dims": "教科書", "wmm": 170, "hmm": 240}, {"name": "21×28", "dims": "A4相当", "wmm": 210, "hmm": 280}]}' />
 
-4つの新聞の判型はpostext 1.18で加わったもので、図には含めていません。ブランケット判の1ページは21 × 28のページのほぼ4倍の面積です。通常は[`'multiple'`レイアウト](#レイアウトの種類)で組み、ブランケット判では6段、タブロイド判では5段がよく使われます。
+ロシア語圏の印刷の6つの全紙判型（postext 1.100以降）は、GOST 5773の仕上がりページになります。これらは図に含めておらず、postext 1.18で加わった4つの新聞の判型も同様です。ブランケット判の1ページは21 × 28のページのほぼ4倍の面積です。通常は[`'multiple'`レイアウト](#レイアウトの種類)で組み、ブランケット判では6段、タブロイド判では5段がよく使われます。
 
 ### ベースライングリッド
 
@@ -332,6 +338,8 @@ PDF（`postext-pdf`）では、各ページのMediaBoxは用紙全体です。�
     <tr><td>アラビア文字（アルファベット順）</td><td>أ, ب, ت, ث … ي, أأ</td><td><code>hijai</code>、<code>arabic-alpha</code>、<code>arabic-alphabetic</code>、<code>أبتث</code></td></tr>
     <tr><td>アブジャド数字</td><td>ا, ب … يا (11), غتمو (1446)</td><td><code>arabic-abjad</code></td></tr>
     <tr><td>アブジャド数字（マグリブ式の数価）</td><td>ص (60), ض (90), ش (1000)</td><td><code>arabic-abjad-maghrebi</code>、<code>maghrebi-abjad</code></td></tr>
+    <tr><td>キリル文字</td><td>а, б, в… я, аа</td><td><code>lower-russian</code>、<code>lower-ukrainian</code>、<code>lower-belorussian</code>、<code>lower-bulgarian</code>、<code>lower-serbian</code>、<code>lower-macedonian</code>。<code>а</code>は文書の言語のもの</td></tr>
+    <tr><td>キリル文字の大文字</td><td>А, Б, В… Я, АА</td><td><code>upper-russian</code>、<code>upper-ukrainian</code>、<code>upper-belorussian</code>、<code>upper-bulgarian</code>、<code>upper-serbian</code>、<code>upper-macedonian</code>、<code>А</code></td></tr>
   </tbody>
 </table>
 
@@ -340,6 +348,8 @@ PDF（`postext-pdf`）では、各ページのMediaBoxは用紙全体です。�
 日本語の書式（postext 1.16以降）もCSS Counter Stylesに従います。`japanese-informal`は十の前に一を付けず、空の位に零を書きません（百一、千十）。`japanese-formal`は大字の壱 弐 参 拾 百 阡を使い、各単位の前に壱を残します（壱拾、壱百）。CSSではどちらも9 999までですが、Postextはその先も4桁ごとに万 億 兆（大字では萬 億 兆）で続け、各グループで単位の前の一を残します。一万一は10 001、一億一万は100 010 000です。日本語の文書（`ja`、`ja-JP`など）では`一`は`japanese-informal`を意味するため、`第{1:一}章`は日本語の文書では第百一章、中国語の文書では第一百零一章と出力されます。`壹`は中国語の大字のままです。仮名の系列はCSSのリストと同じで、五十音順の48字（ゐとゑを含む）と、いろは歌の順の47字です。最後の字を過ぎると2字で続き（ああ、いい）、ゼロはないため、0番の項目は`0`と出力されます。位取りの漢数字（二〇二六）は年やノンブルに使う形で、`cjk-decimal`にあたります。
 
 アラビア語の書式は、CSSに名前があるものはその名前を使います（`arabic-indic`、`persian`。W3Cの『Ready-made Counter Styles』にある`urdu`と`maghrebi-abjad`は、それぞれ`persian`と`arabic-abjad-maghrebi`として読みます）。`arabic`は従来どおりの意味、つまりヨーロッパ式の数字です。`arabic-abjad`は、古典アラビア語や写本の丁付けに使われる加算式のアブジャド数字を、大きい値から順に書きます。11はيا、1446はغتموで、千の位の数はغの前に置きます（2000 بغ, 1002 غب）。999 999を超えると算用数字で出力されます。W3Cのノートはこの名前を、11がكになる28文字の系列に使っています。Postextではその系列を`abjad`と呼び、アブジャド順でリスト項目に文字を振るときに使います（أ، ب، ج، د، هـ）。アルファベット順は`hijai`です（أ، ب، ت، ث）。どちらも最初の文字をハムザ付きのأで書き、単独で立つことになるハーはタトウィールを付けてهـと書くため、数字の١や٥と読まれることはありません。28を超えると、`lower-alpha`と同じように2文字になります（أأ, أب）。マグリブ式の数価は覚え歌صعفض قرست ثخذ ظغشに従います（ص 60, ض 90）。W3Cのリストではصとضが入れ替わっています。أ1字では2つの文字の系列を区別できないため、それぞれのトークンは最初の4文字にしています（`{1:أبجد}`、`{1:أبتث}`）。文書自体の数字は[`numerals`](/ja/docs/configuration-language#文書の数字)で設定します。
+
+キリル文字の系列（postext 1.100以降）はW3Cの『Ready-made Counter Styles』のもので、それぞれリストで使わない文字（ロシア語ではё、й、ъ、ы、ь）を除いています。トークンとしての`а`と`А`はキリル文字で、ラテン文字の`a`と`A`ではありません。
 
 ほかの表記は、型チェックを受けない設定、つまりJSONのプリセットと素のJavaScriptのためのものです。TypeScriptの型には、各設定に固有の表記、つまりSandboxが書き込み、解決済みの設定（`doc.config`）が持つ表記（東アジアの名前を含む）しか挙げていません。そのため型付きの`PostextConfig`ではその表記を使い、別の表記を使うにはキャストが必要です。
 

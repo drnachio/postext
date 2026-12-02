@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'it',
   lastUpdated: '2026-11-23',
   readingTime: '21 min',
-  order: 41,
+  order: 42,
   plainSummary: "Questa pagina parla della copertina di un libro stampato: il foglio che avvolge le pagine, con la quarta di copertina, il dorso e la prima, a volte con alette, una sovraccoperta o i risguardi. Un libro si può stampare in più versioni, per esempio in brossura e cartonato, e ogni versione ha la sua legatura e il suo ISBN. Postext calcola lo spessore del dorso dal numero di pagine e dalla carta, e costruisce il foglio nel formato che serve alla tipografia, con l’abbondanza e i segni di piega. La grafica della copertina sta nelle impostazioni e i suoi testi in un documento Markdown; il titolo e l’autore vengono dai dati del libro stesso. La pagina mostra come fare tutto questo nella Sandbox, dalla riga di comando e dal codice.",
 };
 
@@ -72,7 +72,7 @@ Ogni versione indica la sua legatura con l’id di un profilo, oppure porta il p
 - `caseMaterial`: su un cartonato, `printed` (la copertina stampata e plastificata sui piatti, il valore predefinito) o `cloth` (tela impressa a secco o a caldo, di solito sotto una sovraccoperta).
 - `overrides`: misure in mm che questa versione fissa per sé sopra quelle del suo profilo, quando la tipografia chiede una cerniera diversa per questo solo libro.
 - `spineOverride`: il dorso in mm come lo indica la tipografia, al posto di quello calcolato.
-- `spineText`: come si scrive sul dorso: `direction` dall’alto in basso (`topToBottom`, come stabilisce la norma ISO 6357 e il valore predefinito, che si legge dritto con il libro a faccia in su) o dal basso in alto (`bottomToTop`, l’uso spagnolo più antico), e `minSpine`, il dorso più stretto che accoglie testo (6 mm per impostazione predefinita). La direzione dall’alto in basso è il valore predefinito da postext 1.93; nella 1.92, senza `direction`, il testo andava dal basso in alto, quindi un libro fatto allora che deve conservare quel dorso indica `bottomToTop`.
+- `spineText`: come si scrive sul dorso: `direction` dall’alto in basso (`topToBottom`, come stabilisce la norma ISO 6357 e il valore predefinito, che si legge dritto con il libro a faccia in su) o dal basso in alto (`bottomToTop`, l’uso spagnolo più antico, e il valore predefinito di un libro in una lingua scritta in cirillico, da postext 1.100), e `minSpine`, il dorso più stretto che accoglie testo (6 mm per impostazione predefinita). La direzione dall’alto in basso è il valore predefinito da postext 1.93; nella 1.92, senza `direction`, il testo andava dal basso in alto, quindi un libro fatto allora che deve conservare quel dorso indica `bottomToTop`.
 
 `production.collection` indica la collana o l’opera in più volumi a cui appartiene il libro:
 

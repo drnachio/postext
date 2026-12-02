@@ -280,6 +280,18 @@ export const metadata = {
       <td>Сколько стоит разрыв рядом с отдельным знаком операции при <code>operatorBreaks: 'avoid'</code>, в штрафных баллах, которые добавляются к баллам абзаца, по шкале <code>citationBreakPenalty</code>.</td>
     </tr>
     <tr>
+      <td><code>wordTies</code></td>
+      <td><code>'allow' | 'warn' | 'avoid'</code></td>
+      <td><code>'avoid'</code> в документе, <code>locale</code> которого пишется кириллицей, иначе <code>'allow'</code></td>
+      <td>Слова, которые такой язык держит вместе: короткий предлог, союз или частица со следующим словом (<code>в лесу</code>), постпозитивная частица с предыдущим (<code>сказал бы</code>), инициалы с фамилией, число с его единицей, <code>№</code>, <code>§</code> и сокращение с тем, что за ними стоит, части <code>и т. д.</code>, разряды большого числа и тире с предыдущим словом. Уровни те же, что у <code>citationBreaks</code>, предупреждение — <code>wordTie</code> (при <code>'avoid'</code> о коротком слове, оставшемся в конце строки, не сообщается). Действует также в заголовках, подписях, сносках и ячейках. При <code>'avoid'</code> тире, открывающее реплику, сохраняет свой пробел в собственную ширину. В остальных языках не действует. См. <a href="/ru/docs/cyrillic-layout#слова-которые-не-разрывают">Слова, которые не разрывают</a>. Начиная с postext 1.100.</td>
+    </tr>
+    <tr>
+      <td><code>wordTiePenalty</code></td>
+      <td><code>number</code></td>
+      <td><code>10000</code></td>
+      <td>Сколько стоит разрыв между двумя такими словами при <code>wordTies: 'avoid'</code>, в штрафных баллах, которые добавляются к баллам абзаца, по шкале <code>citationBreakPenalty</code>; короткое слово стоит половину.</td>
+    </tr>
+    <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
@@ -338,7 +350,7 @@ export const metadata = {
 
 ### Правила композиции по традициям
 
-Правила композиции в `bodyText` (правила переноса, `stacks`, `citationBreaks`, `operatorBreaks`, `hyphenateAcrossColumns` и их пределы и штрафы) по умолчанию выключены, поэтому ни одна книга не меняется. Книга, набранная в одной типографской традиции, может взять их все сразу: движок поставляется с правилами пяти традиций (начиная с postext 1.80) — это дизайны, в которых есть только часть `composition` (см. [Пакеты дизайна](/ru/docs/configuration-bundles#пакеты-дизайна)). Каждый задаёт правило только там, где его формулирует традиция; остальные остаются по умолчанию, а штрафы берутся у движка.
+Правила композиции в `bodyText` (правила переноса, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` и их пределы и штрафы) по умолчанию выключены, кроме `wordTies` в языке на кириллице. Книга, набранная в одной типографской традиции, может взять их все сразу: движок поставляется с правилами шести традиций (начиная с postext 1.80) — это дизайны, в которых есть только часть `composition` (см. [Пакеты дизайна](/ru/docs/configuration-bundles#пакеты-дизайна)). Каждый задаёт правило только там, где его формулирует традиция; остальные остаются по умолчанию, а штрафы берутся у движка.
 
 <table>
   <thead>
@@ -350,10 +362,11 @@ export const metadata = {
     <tr><td>Английская (Великобритания), <code>composition-en-gb</code></td><td><code>hyphenation.ladders: 'avoid'</code> с <code>maxConsecutive: 2</code>, <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>Французская, <code>composition-fr</code></td><td><code>hyphenation.ladders: 'avoid'</code> с <code>maxConsecutive: 3</code>, <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>Немецкая, <code>composition-de</code></td><td><code>hyphenation.ladders: 'avoid'</code> с <code>maxConsecutive: 3</code></td></tr>
+    <tr><td>Русская, <code>composition-ru</code></td><td><code>hyphenation.ladders: 'avoid'</code> с <code>maxConsecutive: 4</code>, <code>hyphenateAcrossColumns: false</code></td></tr>
   </tbody>
 </table>
 
-Сам по себе такой дизайн ничего не меняет. В Sandbox все пять есть в галерее дизайнов, а группа «Композиция» предлагает тот, что отвечает языку книги (см. [Панель «Дизайн»](/ru/docs/sandbox-design-checks)); в командной строке его задаёт `--composition` (см. [Командная строка](/ru/docs/command-line#design)); в коде — `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Если применить его, он задаёт свои правила и возвращает остальные правила композиции к значениям по умолчанию, а шрифты, язык переноса и исключения оставляет как есть. Для каталанского, итальянского и португальского таких пока нет.
+Сам по себе такой дизайн ничего не меняет. В Sandbox все шесть есть в галерее дизайнов, а группа «Композиция» предлагает тот, что отвечает языку книги (см. [Панель «Дизайн»](/ru/docs/sandbox-design-checks)); в командной строке его задаёт `--composition` (см. [Командная строка](/ru/docs/command-line#design)); в коде — `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Если применить его, он задаёт свои правила и возвращает остальные правила композиции к значениям по умолчанию, а шрифты, язык переноса и исключения оставляет как есть. Для каталанского, итальянского и португальского таких пока нет.
 
 ### Цитаты
 

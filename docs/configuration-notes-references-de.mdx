@@ -37,6 +37,7 @@ interface FootnotesConfig {
   textAlign?: TextAlign;      // The body alignment when unset.
   wordBreak?: 'normal' | 'keep-all'; // The document's cjk.wordBreak when unset.
   hangingIndent?: Dimension;  // Indent of a note's turnover lines.
+  firstLineIndent?: Dimension; // Indent of a note's first line, its number included.
   spaceBetween?: Dimension;   // Space between two notes.
   spaceAbove?: Dimension;     // Space between the text and the rule; em is the body size.
   spaceBelowRule?: Dimension; // Space between the rule and the first note.
@@ -68,7 +69,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code> (japanische Bücher in horizontaler Schrift: <code>'page'</code>; mit <code>placement: 'spread'</code>: <code>'spread'</code>; mit <code>numberFormat: 'symbols'</code> am Spaltenfuß: <code>'page'</code>)</td>
+      <td><code>'chapter'</code> (japanische Bücher in horizontaler Schrift und Anmerkungen am Spaltenfuß im Russischen und in den Sprachen, die seine Bräuche teilen: <code>'page'</code>; mit <code>placement: 'spread'</code>: <code>'spread'</code>; mit <code>numberFormat: 'symbols'</code> am Spaltenfuß: <code>'page'</code>)</td>
       <td><code>'chapter'</code> beginnt unter jeder Überschrift der Ebene 1 und am Anfang jedes Dokuments wieder bei 1. <code>'document'</code> zählt durch das ganze Dokument weiter und, in einem Buch, das Kapitel für Kapitel gesetzt wird, von einem Kapitel zum nächsten (<code>continuationAfter</code> übergibt die letzte Nummer als <code>continuation.footnoteNumber</code>). <code>'page'</code> beginnt auf jeder Seite wieder bei 1 und <code>'column'</code> in jeder Spalte; gezählt werden die Anmerkungen dort, wo das Layout sie setzt (die Spalten einer Seite in Lesereihenfolge): die übliche 页下注 eines chinesischen Buchs. Das Dokument wird gesetzt, nach den Stellen nummeriert, an denen seine Anmerkungen stehen, und erneut gesetzt, bis die Nummern feststehen (höchstens drei weitere Builds). Beide gelten für Anmerkungen am Spaltenfuß: Mit <code>placement: 'chapterEnd'</code> werden die Anmerkungen kapitelweise nummeriert. <code>'spread'</code> beginnt auf jeder Doppelseite (Seiten 2–3, 4–5 …) neu, in der Reihenfolge der Zitierung, für <code>placement: 'spread'</code>.</td>
     </tr>
     <tr>
@@ -80,7 +81,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code></td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (Russisch und die Sprachen, die seine Bräuche teilen: <code>['&#42;']</code>)</td>
       <td>Die Folge, die <code>numberFormat: 'symbols'</code> schreibt, doppelt und dann dreifach, sobald sie aufgebraucht ist. Die lateinischen Dateien von Google Fonts und Fontsource enthalten &#42; † § ¶ (das Kreuz in <code>latin-ext</code>), aber weder ‡ noch ‖, die das PDF dann als Glyphe <code>.notdef</code> der Schrift zeichnet, mit einer Warnung <code>missingGlyph</code>: Lassen Sie sie bei einer solchen Schrift weg (<code>['&#42;', '†', '§', '¶']</code>) oder setzen Sie die Anmerkungen in einer Schrift, die sie enthält. Leere Zeichenketten werden verworfen, und eine leere Liste behält den Standardwert. Seit postext 1.19.</td>
     </tr>
     <tr>
@@ -154,6 +155,12 @@ interface FootnotesConfig {
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
       <td>Einzug der zweiten und aller weiteren Zeilen einer Anmerkung, damit sie hinter deren Nummer fluchten.</td>
+    </tr>
+    <tr>
+      <td><code>firstLineIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code> (Russisch und die Sprachen, die seine Bräuche teilen: <code>1.5em</code>)</td>
+      <td>Einzug der ersten Zeile einer Anmerkung samt Nummer. Ein <code>hangingIndent</code> setzt die Anmerkung stattdessen hängend. Seit postext 1.100; siehe <a href="/de/docs/cyrillic-layout#seitenweise-gezählte-anmerkungen">Seitenweise gezählte Anmerkungen</a>.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
@@ -401,7 +408,7 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // unset font, w
 
 ## Querverweise
 
-Die Eigenschaft `crossRefs` legt die Wörter fest, die ein [Querverweis](/de/docs/document-format-notes-references#querverweise-und-verweisziele) um eine Nummer oder eine Seite herum ausgibt, sowie den Stil, den ein `:ref` ohne eigenen Stil erhält. Jede Vorlage enthält `{n}` an der Stelle der Nummer; eine Vorlage ohne `{n}` erhält die Nummer nach einem geschützten Leerzeichen (`"§"` ergibt *§ 3.2*). Eine nicht gesetzte Vorlage folgt der Sprache des Dokuments: *chapter / section / p.* im Englischen, *capítulo / sección / pág.* im Spanischen, `第{n}章` / `第{n}节` / `第{n}页` im Chinesischen, `第{n}章` / `{n}節` / `{n}ページ` im Japanischen, `الفصل {n}` / `القسم {n}` / `ص {n}` im Arabischen und entsprechend im Französischen, Deutschen, Italienischen, Portugiesischen, Katalanischen, Niederländischen und Griechischen.
+Die Eigenschaft `crossRefs` legt die Wörter fest, die ein [Querverweis](/de/docs/document-format-notes-references#querverweise-und-verweisziele) um eine Nummer oder eine Seite herum ausgibt, sowie den Stil, den ein `:ref` ohne eigenen Stil erhält. Jede Vorlage enthält `{n}` an der Stelle der Nummer; eine Vorlage ohne `{n}` erhält die Nummer nach einem geschützten Leerzeichen (`"§"` ergibt *§ 3.2*). Eine nicht gesetzte Vorlage folgt der Sprache des Dokuments: *chapter / section / p.* im Englischen, *capítulo / sección / pág.* im Spanischen, `第{n}章` / `第{n}节` / `第{n}页` im Chinesischen, `第{n}章` / `{n}節` / `{n}ページ` im Japanischen, `الفصل {n}` / `القسم {n}` / `ص {n}` im Arabischen und entsprechend im Französischen, Deutschen, Italienischen, Portugiesischen, Katalanischen, Niederländischen, Griechischen und den kyrillisch geschriebenen Sprachen (*глава / раздел / с.* im Russischen).
 
 ```ts
 interface CrossRefsConfig {
@@ -518,7 +525,7 @@ interface CitationsConfig {
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>Sprache des Dokuments</td>
-      <td>Das CSL-Locale, in dessen Wörtern der Stil schreibt (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code> …). Ein japanisches Dokument gilt als <code>ja-JP</code>: Narrative Zitationen verbinden zwei Autoren mit と und kürzen mehr mit ほか ab.</td>
+      <td>Das CSL-Locale, in dessen Wörtern der Stil schreibt (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code> …). Ein japanisches Dokument gilt als <code>ja-JP</code>: Narrative Zitationen verbinden zwei Autoren mit と und kürzen mehr mit ほか ab.</td>
     </tr>
     <tr>
       <td><code>link</code></td>
@@ -946,7 +953,7 @@ const config: PostextConfig = {
       <td><code>groups.continuation</code></td>
       <td>Objekt</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>Die Kopfzeile, die oben in jeder Spalte wiederholt wird, in der ein geteilter Block weiterläuft: Nummer und Titel, gefolgt von <code>mark</code>, kursiv, ohne Punktlinie und ohne Seitenzahl (in einer Teilzeile ist der Vermerk Teil von <code>{'{titleText}'}</code>, gesetzt in der Typografie der Gestaltung selbst, und <code>{'{pageNumber}'}</code> gibt nichts aus). Standardmäßig ist <code>mark</code> das Suffix für fortgesetzte Tabellen in der Sprache des Dokuments: <em>(cont.)</em> im Englischen, Spanischen, Katalanischen und Portugiesischen, <em>(suite)</em> im Französischen, <em>(Forts.)</em> im Deutschen, <em>(segue)</em> im Italienischen, <em>（续）</em> im Chinesischen, <em>（続き）</em> im Japanischen, <em>(تابع)</em> im Arabischen, <em>(συνέχεια)</em> im Griechischen. Ein Vermerk, der mit einem Zeichen voller Breite beginnt, wird ohne Abstand an den Titel gesetzt. Die Wiederholung fehlt in der EPUB-Navigation und im Inhaltsverzeichnis des umfließenden EPUB. <code>enabled: false</code> teilt den Block, ohne die Kopfzeile zu wiederholen.</td>
+      <td>Die Kopfzeile, die oben in jeder Spalte wiederholt wird, in der ein geteilter Block weiterläuft: Nummer und Titel, gefolgt von <code>mark</code>, kursiv, ohne Punktlinie und ohne Seitenzahl (in einer Teilzeile ist der Vermerk Teil von <code>{'{titleText}'}</code>, gesetzt in der Typografie der Gestaltung selbst, und <code>{'{pageNumber}'}</code> gibt nichts aus). Standardmäßig ist <code>mark</code> das Suffix für fortgesetzte Tabellen in der Sprache des Dokuments: <em>(cont.)</em> im Englischen, Spanischen, Katalanischen und Portugiesischen, <em>(suite)</em> im Französischen, <em>(Forts.)</em> im Deutschen, <em>(segue)</em> im Italienischen, <em>（续）</em> im Chinesischen, <em>（続き）</em> im Japanischen, <em>(تابع)</em> im Arabischen, <em>(συνέχεια)</em> im Griechischen, <em>(продолжение)</em> im Russischen. Ein Vermerk, der mit einem Zeichen voller Breite beginnt, wird ohne Abstand an den Titel gesetzt. Die Wiederholung fehlt in der EPUB-Navigation und im Inhaltsverzeichnis des umfließenden EPUB. <code>enabled: false</code> teilt den Block, ohne die Kopfzeile zu wiederholen.</td>
     </tr>
   </tbody>
 </table>
@@ -1040,7 +1047,7 @@ const config: PostextConfig = {
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td><code>'. '</code> je nach Sprache</td>
-      <td>Was vor einem Verweis steht. Ein Komma im Deutschen, Französischen, Italienischen und Griechischen (<code>Geröllhalde, siehe Schutthalde</code>, <code>pierrier, voir éboulis</code>); ein Punkt im Englischen, Spanischen und Arabischen, wie ihn <em>The Chicago Manual of Style</em> setzt (<code>Firearms. See weapons</code>); ein Leerzeichen im Portugiesischen, wie es die Norm ABNT NBR 6034 verlangt (<code>Aviação ver Aeronáutica</code>), und im Katalanischen, wie im <em>Manual d'estil</em> des IEC; <code>'。'</code> im Chinesischen und ein ideografisches Leerzeichen im Japanischen. Es entscheidet die <code>locale</code> des Registers, sonst die des Dokuments. Der vorgegebene Text richtet seine Groß- und Kleinschreibung nach dem Trennzeichen: groß nach einem Punkt, <code>!</code> oder <code>?</code>, klein nach allem anderen (<code>scree, see talus</code> mit <code>', '</code> im Englischen). Ein eigener Text steht so, wie er geschrieben ist.</td>
+      <td>Was vor einem Verweis steht. Ein Komma im Deutschen, Französischen, Italienischen, Griechischen und in den kyrillisch geschriebenen slawischen Sprachen (<code>Geröllhalde, siehe Schutthalde</code>, <code>pierrier, voir éboulis</code>); ein Punkt im Englischen, Spanischen und Arabischen, wie ihn <em>The Chicago Manual of Style</em> setzt (<code>Firearms. See weapons</code>); ein Leerzeichen im Portugiesischen, wie es die Norm ABNT NBR 6034 verlangt (<code>Aviação ver Aeronáutica</code>), und im Katalanischen, wie im <em>Manual d'estil</em> des IEC; <code>'。'</code> im Chinesischen und ein ideografisches Leerzeichen im Japanischen. Es entscheidet die <code>locale</code> des Registers, sonst die des Dokuments. Der vorgegebene Text richtet seine Groß- und Kleinschreibung nach dem Trennzeichen: groß nach einem Punkt, <code>!</code> oder <code>?</code>, klein nach allem anderen (<code>scree, see talus</code> mit <code>', '</code> im Englischen). Ein eigener Text steht so, wie er geschrieben ist.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>

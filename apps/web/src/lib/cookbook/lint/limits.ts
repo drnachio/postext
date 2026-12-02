@@ -57,6 +57,8 @@ export const KIT_IMPORTS: Record<KitBlock, { module: "postext" | "postext-pdf"; 
   cjk: null,
   // Likewise loadArabicFonts and arabicPdfProvider.
   arabic: null,
+  // kitCyrillicFonts calls the fonts block; cyrillicPdfProvider the pdf one.
+  cyrillic: null,
   // showBook calls the viewer block's showPages.
   book: null,
   // loadComicFonts, comicPdfProvider and comicPanel call the fonts, pdf,
@@ -69,6 +71,7 @@ export const KIT_IMPORTS: Record<KitBlock, { module: "postext" | "postext-pdf"; 
 export const KIT_CALLS: Readonly<Record<string, readonly KitBlock[]>> = {
   comicPanel: ["images"],
   comicPdfProvider: ["pdf"],
+  cyrillicPdfProvider: ["pdf"],
 };
 
 /** Namespace URIs in inline SVG, never fetched. */

@@ -280,6 +280,18 @@ The `bodyText` property controls the typography of all paragraph text.
       <td>What a break beside a lone operator costs the line breaker under <code>operatorBreaks: 'avoid'</code>, in demerits added to the paragraph's, on the scale of <code>citationBreakPenalty</code>.</td>
     </tr>
     <tr>
+      <td><code>wordTies</code></td>
+      <td><code>'allow' | 'warn' | 'avoid'</code></td>
+      <td><code>'avoid'</code> in a document whose <code>locale</code> is written in Cyrillic, else <code>'allow'</code></td>
+      <td>The words such a language keeps together: a short preposition, conjunction or particle with the next word (<code>в лесу</code>), an enclitic with the one before (<code>сказал бы</code>), initials with the surname, a number with its unit, <code>№</code>, <code>§</code> and an abbreviation with what they announce, the parts of <code>и т. д.</code>, the groups of a large number, and a dash with the word before it. The levels are those of <code>citationBreaks</code>, the warning a <code>wordTie</code> one (under <code>'avoid'</code> a short word left at a line end is not reported). Headings, captions, notes and cells too. Under <code>'avoid'</code> the dash that opens a line of dialogue keeps its space at its own width. No effect in the other languages. See <a href="/en/docs/cyrillic-layout#words-kept-together">Words kept together</a>. Since postext 1.100.</td>
+    </tr>
+    <tr>
+      <td><code>wordTiePenalty</code></td>
+      <td><code>number</code></td>
+      <td><code>10000</code></td>
+      <td>What a break between two such words costs the line breaker under <code>wordTies: 'avoid'</code>, in demerits added to the paragraph's, on the scale of <code>citationBreakPenalty</code>; a short word costs half of it.</td>
+    </tr>
+    <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
@@ -338,7 +350,7 @@ The `bodyText` property controls the typography of all paragraph text.
 
 ### Composition conventions
 
-The composition rules of `bodyText` (the hyphenation rules, `stacks`, `citationBreaks`, `operatorBreaks`, `hyphenateAcrossColumns` and their limits and penalties) are off by default, so no book changes. A book set in one typesetting tradition can take them together: the engine ships the rules of five traditions as composition conventions (since postext 1.80), designs that hold only the `composition` part (see [Design bundles](/en/docs/configuration-bundles#design-bundles)). Each sets a rule only where the tradition states it; the others stay at their defaults, and the penalties are the engine's.
+The composition rules of `bodyText` (the hyphenation rules, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` and their limits and penalties) are off by default, `wordTies` excepted in a language written in Cyrillic. A book set in one typesetting tradition can take them together: the engine ships the rules of six traditions as composition conventions (since postext 1.80), designs that hold only the `composition` part (see [Design bundles](/en/docs/configuration-bundles#design-bundles)). Each sets a rule only where the tradition states it; the others stay at their defaults, and the penalties are the engine's.
 
 <table>
   <thead>
@@ -350,10 +362,11 @@ The composition rules of `bodyText` (the hyphenation rules, `stacks`, `citationB
     <tr><td>English (UK), <code>composition-en-gb</code></td><td><code>hyphenation.ladders: 'avoid'</code> with <code>maxConsecutive: 2</code>, <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>French, <code>composition-fr</code></td><td><code>hyphenation.ladders: 'avoid'</code> with <code>maxConsecutive: 3</code>, <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>German, <code>composition-de</code></td><td><code>hyphenation.ladders: 'avoid'</code> with <code>maxConsecutive: 3</code></td></tr>
+    <tr><td>Russian, <code>composition-ru</code></td><td><code>hyphenation.ladders: 'avoid'</code> with <code>maxConsecutive: 4</code>, <code>hyphenateAcrossColumns: false</code></td></tr>
   </tbody>
 </table>
 
-A convention changes nothing by itself. In the Sandbox the five are in the designs gallery, and the Composition group offers the one of the book's language (see [Design panel](/en/docs/sandbox-design-checks)); the command line sets one with `--composition` (see [Command line](/en/docs/command-line#design)); in code, `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Applying one sets its rules and puts the other composition rules back to their defaults, and leaves the type, the hyphenation language and the word exceptions as they are. Catalan, Italian and Portuguese have none yet.
+A convention changes nothing by itself. In the Sandbox the six are in the designs gallery, and the Composition group offers the one of the book's language (see [Design panel](/en/docs/sandbox-design-checks)); the command line sets one with `--composition` (see [Command line](/en/docs/command-line#design)); in code, `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Applying one sets its rules and puts the other composition rules back to their defaults, and leaves the type, the hyphenation language and the word exceptions as they are. Catalan, Italian and Portuguese have none yet.
 
 ### Blockquotes
 

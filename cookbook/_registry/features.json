@@ -6716,18 +6716,18 @@
       "ru": "Перенос слов и язык документа"
     },
     "definition": {
-      "en": "Hyphenation from TeX patterns in nine languages, Greek among them, chosen by the document locale, which also sets the table continuation strings and the tagged-PDF language.",
-      "es": "Separación silábica con patrones de TeX en nueve idiomas, el griego entre ellos, según el locale del documento, que fija también los textos de continuación de las tablas y el idioma del PDF etiquetado.",
-      "ca": "Partició de mots amb patrons de TeX en nou llengües, el grec entre elles, segons el locale del document, que fixa també els textos de continuació de les taules i la llengua del PDF etiquetat.",
-      "zh": "基于TeX模式的九种语言断词（包括希腊语），由文档的locale选择；locale同时决定表格续表字样和带标签PDF的语言。",
-      "ar": "تقسيم الكلمات بالواصلة وفق أنماط TeX في تسع لغات منها اليونانية، تُختار بحسب لغة المستند (locale)، التي تحدّد أيضًا عبارات استمرار الجداول ولغة PDF الموسوم.",
-      "ja": "ギリシャ語を含む9言語のTeXパターンによるハイフネーションです。言語は文書のロケールで決まり、ロケールは表の続き表示の文字列とタグ付きPDFの言語も決めます。",
-      "pt": "Hifenização com padrões do TeX em nove idiomas, entre eles o grego, escolhida pelo locale do documento, que também define os textos de continuação das tabelas e o idioma do PDF com tags.",
-      "fr": "Une césure fondée sur les motifs TeX dans neuf langues, dont le grec, choisie par la locale du document, qui fixe aussi les mentions de suite des tableaux et la langue du PDF balisé.",
-      "de": "Silbentrennung nach TeX-Mustern in neun Sprachen, darunter Griechisch, gewählt über das Dokument-Locale, das auch die Fortsetzungshinweise von Tabellen und die Sprache des getaggten PDF festlegt.",
-      "it": "Sillabazione dai pattern di TeX in nove lingue, tra cui il greco, scelta dal locale del documento, che imposta anche le diciture di continuazione delle tabelle e la lingua del PDF con tag.",
-      "el": "Συλλαβισμός από μοτίβα TeX σε εννέα γλώσσες, μεταξύ τους και τα ελληνικά, που επιλέγεται από τη γλώσσα του εγγράφου· η γλώσσα ορίζει επίσης τα κείμενα συνέχειας των πινάκων και τη γλώσσα του PDF με ετικέτες.",
-      "ru": "Перенос по шаблонам TeX на девяти языках, включая греческий; язык выбирается по локали документа, от которой зависят и строки продолжения таблиц, и язык PDF с тегами."
+      "en": "Hyphenation from TeX patterns and syllable rules in twenty-one languages, Greek and those in Cyrillic among them, chosen by the document locale, which also sets the table continuation strings and the tagged-PDF language.",
+      "es": "Separación silábica con patrones de TeX en veintiún idiomas, el griego y los de alfabeto cirílico entre ellos, según el locale del documento, que fija también los textos de continuación de las tablas y el idioma del PDF etiquetado.",
+      "ca": "Partició de mots amb patrons de TeX en vint-i-una llengües, el grec i les d'alfabet ciríl·lic entre elles, segons el locale del document, que fixa també els textos de continuació de les taules i la llengua del PDF etiquetat.",
+      "zh": "基于TeX模式的二十一种语言断词（包括希腊语和使用西里尔字母的语言），由文档的locale选择；locale同时决定表格续表字样和带标签PDF的语言。",
+      "ar": "تقسيم الكلمات بالواصلة وفق أنماط TeX في إحدى وعشرين لغة منها اليونانية ولغات الأبجدية الكيريلية، تُختار بحسب لغة المستند (locale)، التي تحدّد أيضًا عبارات استمرار الجداول ولغة PDF الموسوم.",
+      "ja": "ギリシャ語とキリル文字の諸言語を含む21言語のTeXパターンによるハイフネーションです。言語は文書のロケールで決まり、ロケールは表の続き表示の文字列とタグ付きPDFの言語も決めます。",
+      "pt": "Hifenização com padrões do TeX em vinte e um idiomas, entre eles o grego e os de alfabeto cirílico, escolhida pelo locale do documento, que também define os textos de continuação das tabelas e o idioma do PDF com tags.",
+      "fr": "Une césure fondée sur les motifs TeX dans vingt et une langues, dont le grec et celles en alphabet cyrillique, choisie par la locale du document, qui fixe aussi les mentions de suite des tableaux et la langue du PDF balisé.",
+      "de": "Silbentrennung nach TeX-Mustern in einundzwanzig Sprachen, darunter Griechisch und die kyrillisch geschriebenen, gewählt über das Dokument-Locale, das auch die Fortsetzungshinweise von Tabellen und die Sprache des getaggten PDF festlegt.",
+      "it": "Sillabazione dai pattern di TeX in ventuno lingue, tra cui il greco e quelle in alfabeto cirillico, scelta dal locale del documento, che imposta anche le diciture di continuazione delle tabelle e la lingua del PDF con tag.",
+      "el": "Συλλαβισμός από μοτίβα TeX σε είκοσι μία γλώσσες, μεταξύ τους τα ελληνικά και οι γλώσσες με κυριλλικό αλφάβητο, που επιλέγεται από τη γλώσσα του εγγράφου· η γλώσσα ορίζει επίσης τα κείμενα συνέχειας των πινάκων και τη γλώσσα του PDF με ετικέτες.",
+      "ru": "Перенос по шаблонам TeX на двадцати одном языке, включая греческий и языки с кириллицей; язык выбирается по локали документа, от которой зависят и строки продолжения таблиц, и язык PDF с тегами."
     },
     "aliases": {
       "en": [
@@ -21548,6 +21548,325 @@
       }
     },
     "since": "1.16.0"
+  },
+  "cyrillic-language": {
+    "label": {
+      "en": "Cyrillic languages as the document language",
+      "es": "Los idiomas de alfabeto cirílico como idioma del documento",
+      "ca": "Les llengües d'alfabet ciríl·lic com a llengua del document",
+      "zh": "以西里尔字母语言为文档语言",
+      "ar": "اللغات الكيريلية لغةً للمستند",
+      "ja": "文書の言語としてのキリル文字の諸言語",
+      "pt": "Idiomas de alfabeto cirílico como idioma do documento",
+      "fr": "Les langues en cyrillique comme langue du document",
+      "de": "Kyrillisch geschriebene Sprachen als Dokumentsprache",
+      "it": "Le lingue in cirillico come lingua del documento",
+      "el": "Οι γλώσσες με κυριλλικό αλφάβητο ως γλώσσα του εγγράφου",
+      "ru": "Языки с кириллицей как язык документа"
+    },
+    "definition": {
+      "en": "locale 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg' or 'mn' gives a book the hyphenation, captions, table titles, notes, number words, sheet formats and spine lettering of its language.",
+      "es": "locale 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg' o 'mn' da al libro la separación silábica, los pies, los títulos de tabla, las notas, los números en letra, los formatos de pliego y el sentido del lomo de su idioma.",
+      "ca": "locale 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg' o 'mn' dona al llibre la partició de mots, els peus, els títols de taula, les notes, els números en lletra, els formats de plec i el sentit del llom de la seva llengua.",
+      "zh": "locale设为'ru'、'uk'、'be'、'bg'、'sr'、'mk'、'kk'、'ky'、'tt'、'ba'、'tg'或'mn'时，书籍采用该语言的断词、题注、表题、脚注、数词、全张开本和书脊文字方向。",
+      "ar": "تعطي locale 'ru' أو 'uk' أو 'be' أو 'bg' أو 'sr' أو 'mk' أو 'kk' أو 'ky' أو 'tt' أو 'ba' أو 'tg' أو 'mn' الكتابَ ما تقتضيه لغته من تقسيم الكلمات والتعليقات وعناوين الجداول والحواشي والأعداد بالحروف وقياسات الطبق واتجاه كتابة الكعب.",
+      "ja": "localeを'ru'、'uk'、'be'、'bg'、'sr'、'mk'、'kk'、'ky'、'tt'、'ba'、'tg'、'mn'のいずれかにすると、その言語のハイフネーション、キャプション、表題、注、数詞、全紙判型、背文字の向きになります。",
+      "pt": "locale 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg' ou 'mn' dá ao livro a hifenização, as legendas, os títulos de tabela, as notas, os números por extenso, os formatos de folha e o sentido da lombada do seu idioma.",
+      "fr": "locale 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg' ou 'mn' donne au livre la césure, les légendes, les titres de tableau, les notes, les nombres en lettres, les formats de feuille et le sens du dos de sa langue.",
+      "de": "locale 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg' oder 'mn' gibt dem Buch Silbentrennung, Bildunterschriften, Tabellentitel, Fußnoten, Zahlwörter, Bogenformate und Rückenrichtung seiner Sprache.",
+      "it": "locale 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg' o 'mn' dà al libro la sillabazione, le didascalie, i titoli delle tabelle, le note, i numeri in lettere, i formati di foglio e il verso del dorso della sua lingua.",
+      "el": "Το locale 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg' ή 'mn' δίνει στο βιβλίο τον συλλαβισμό, τις λεζάντες, τους τίτλους πινάκων, τις σημειώσεις, τους αριθμούς ολογράφως, τα σχήματα φύλλου και τη φορά της ράχης της γλώσσας του.",
+      "ru": "locale 'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg' или 'mn' даёт книге переносы, подписи, заголовки таблиц, сноски, числа прописью, форматы бумажного листа и направление надписи на корешке, принятые в её языке."
+    },
+    "aliases": {
+      "en": [
+        "Cyrillic",
+        "Russian",
+        "Ukrainian",
+        "Bulgarian",
+        "Serbian",
+        "Kazakh",
+        "locale ru",
+        "кириллица"
+      ],
+      "es": [
+        "cirílico",
+        "ruso",
+        "ucraniano",
+        "búlgaro",
+        "serbio",
+        "kazajo",
+        "locale ru",
+        "кириллица"
+      ],
+      "ca": [
+        "ciríl·lic",
+        "rus",
+        "ucraïnès",
+        "búlgar",
+        "serbi",
+        "kazakh",
+        "locale ru",
+        "кириллица"
+      ],
+      "zh": [
+        "西里尔字母",
+        "俄语",
+        "乌克兰语",
+        "保加利亚语",
+        "塞尔维亚语",
+        "哈萨克语",
+        "locale ru",
+        "кириллица"
+      ],
+      "ar": [
+        "الكيريلية",
+        "الروسية",
+        "الأوكرانية",
+        "البلغارية",
+        "الصربية",
+        "الكازاخية",
+        "locale ru",
+        "кириллица"
+      ],
+      "ja": [
+        "キリル文字",
+        "ロシア語",
+        "ウクライナ語",
+        "ブルガリア語",
+        "セルビア語",
+        "カザフ語",
+        "locale ru",
+        "кириллица"
+      ],
+      "pt": [
+        "cirílico",
+        "russo",
+        "ucraniano",
+        "búlgaro",
+        "sérvio",
+        "cazaque",
+        "locale ru",
+        "кириллица"
+      ],
+      "fr": [
+        "cyrillique",
+        "russe",
+        "ukrainien",
+        "bulgare",
+        "serbe",
+        "kazakh",
+        "locale ru",
+        "кириллица"
+      ],
+      "de": [
+        "Kyrillisch",
+        "Russisch",
+        "Ukrainisch",
+        "Bulgarisch",
+        "Serbisch",
+        "Kasachisch",
+        "locale ru",
+        "кириллица"
+      ],
+      "it": [
+        "cirillico",
+        "russo",
+        "ucraino",
+        "bulgaro",
+        "serbo",
+        "kazako",
+        "locale ru",
+        "кириллица"
+      ],
+      "el": [
+        "κυριλλικά",
+        "ρωσικά",
+        "ουκρανικά",
+        "βουλγαρικά",
+        "σερβικά",
+        "καζακικά",
+        "Cyrillic",
+        "Russian",
+        "locale ru",
+        "кириллица"
+      ],
+      "ru": [
+        "кириллица",
+        "русский",
+        "украинский",
+        "болгарский",
+        "сербский",
+        "казахский",
+        "locale ru",
+        "Cyrillic",
+        "Russian"
+      ]
+    },
+    "group": "languages",
+    "docs": {
+      "slug": "cyrillic-layout",
+      "heading": {
+        "en": "Starting a book in Cyrillic",
+        "es": "Empezar un libro en cirílico",
+        "ca": "Començar un llibre en ciríl·lic",
+        "zh": "开始一本西里尔文书",
+        "ar": "البدء بكتاب بالسيريلية",
+        "ja": "キリル文字の本の始め方",
+        "pt": "Como começar um livro em cirílico",
+        "fr": "Commencer un livre en cyrillique",
+        "de": "Ein kyrillisches Buch anlegen",
+        "it": "Iniziare un libro in cirillico",
+        "el": "Πώς ξεκινά ένα κυριλλικό βιβλίο",
+        "ru": "Как начать книгу на кириллице"
+      }
+    },
+    "since": "1.100.0"
+  },
+  "word-ties": {
+    "label": {
+      "en": "Words kept together at line ends",
+      "es": "Palabras que no se separan a final de línea",
+      "ca": "Paraules que no se separen a final de línia",
+      "zh": "行末不分开的词语",
+      "ar": "كلمات لا تُفصل عند نهاية السطر",
+      "ja": "行末で分けない語",
+      "pt": "Palavras que não se separam no fim da linha",
+      "fr": "Mots maintenus ensemble en fin de ligne",
+      "de": "Wörter, die am Zeilenende beisammenbleiben",
+      "it": "Parole tenute insieme a fine riga",
+      "el": "Λέξεις που δεν χωρίζονται στο τέλος της γραμμής",
+      "ru": "Слова, не разделяемые на конце строки"
+    },
+    "definition": {
+      "en": "bodyText.wordTies keeps a short word with the next one, initials with the surname, a number with its unit and a dash off the line start, by the rules of the document's language.",
+      "es": "bodyText.wordTies mantiene la palabra corta con la siguiente, las iniciales con el apellido, el número con su unidad y la raya fuera del comienzo de línea, según las reglas del idioma del documento.",
+      "ca": "bodyText.wordTies manté la paraula curta amb la següent, les inicials amb el cognom, el número amb la seva unitat i el guió llarg fora del començament de línia, segons les regles de la llengua del document.",
+      "zh": "bodyText.wordTies按文档语言的规则，让短词与后面的词、名字缩写与姓氏、数字与单位不分开，破折号不出现在行首。",
+      "ar": "تُبقي bodyText.wordTies الكلمة القصيرة مع ما بعدها، والأحرف الأولى مع اسم العائلة، والعدد مع وحدته، وتمنع بدء السطر بالشرطة، بحسب قواعد لغة المستند.",
+      "ja": "bodyText.wordTiesは、文書の言語の規則に従って、短い語を次の語と、頭文字を姓と、数を単位と同じ行に保ち、ダッシュを行頭に置きません。",
+      "pt": "bodyText.wordTies mantém a palavra curta com a seguinte, as iniciais com o sobrenome, o número com a unidade e o travessão fora do começo da linha, segundo as regras do idioma do documento.",
+      "fr": "bodyText.wordTies garde le mot court avec le suivant, les initiales avec le nom, le nombre avec son unité et le tiret hors du début de ligne, selon les règles de la langue du document.",
+      "de": "bodyText.wordTies hält ein kurzes Wort beim nächsten, Initialen beim Nachnamen, eine Zahl bei ihrer Einheit und den Gedankenstrich vom Zeilenanfang fern, nach den Regeln der Dokumentsprache.",
+      "it": "bodyText.wordTies tiene la parola breve con la successiva, le iniziali con il cognome, il numero con la sua unità e la lineetta lontana dall’inizio di riga, secondo le regole della lingua del documento.",
+      "el": "Το bodyText.wordTies κρατά τη σύντομη λέξη με την επόμενη, τα αρχικά με το επώνυμο, τον αριθμό με τη μονάδα του και την παύλα μακριά από την αρχή της γραμμής, κατά τους κανόνες της γλώσσας του εγγράφου.",
+      "ru": "bodyText.wordTies держит короткое слово со следующим, инициалы с фамилией, число с единицей измерения и не пускает тире в начало строки — по правилам языка документа."
+    },
+    "aliases": {
+      "en": [
+        "word ties",
+        "short words",
+        "no-break space",
+        "initials",
+        "prepositions at line end",
+        "wordTies"
+      ],
+      "es": [
+        "palabras unidas",
+        "palabras cortas",
+        "espacio duro",
+        "iniciales",
+        "preposición a final de línea",
+        "wordTies"
+      ],
+      "ca": [
+        "paraules unides",
+        "paraules curtes",
+        "espai dur",
+        "inicials",
+        "preposició a final de línia",
+        "wordTies"
+      ],
+      "zh": [
+        "短词",
+        "不换行空格",
+        "名字缩写",
+        "行末介词",
+        "wordTies"
+      ],
+      "ar": [
+        "كلمات قصيرة",
+        "مسافة غير فاصلة",
+        "أحرف أولى",
+        "wordTies"
+      ],
+      "ja": [
+        "短い語",
+        "ノーブレークスペース",
+        "頭文字",
+        "行末の前置詞",
+        "wordTies"
+      ],
+      "pt": [
+        "palavras curtas",
+        "espaço inseparável",
+        "iniciais",
+        "preposição no fim da linha",
+        "wordTies"
+      ],
+      "fr": [
+        "mots courts",
+        "espace insécable",
+        "initiales",
+        "préposition en fin de ligne",
+        "wordTies"
+      ],
+      "de": [
+        "kurze Wörter",
+        "geschütztes Leerzeichen",
+        "Initialen",
+        "Präposition am Zeilenende",
+        "wordTies"
+      ],
+      "it": [
+        "parole brevi",
+        "spazio indivisibile",
+        "iniziali",
+        "preposizione a fine riga",
+        "wordTies"
+      ],
+      "el": [
+        "σύντομες λέξεις",
+        "αδιαίρετο διάστημα",
+        "αρχικά",
+        "πρόθεση στο τέλος γραμμής",
+        "word ties",
+        "wordTies"
+      ],
+      "ru": [
+        "висячие предлоги",
+        "неразрывный пробел",
+        "инициалы",
+        "короткие слова",
+        "привязка слов",
+        "wordTies"
+      ]
+    },
+    "group": "languages",
+    "docs": {
+      "slug": "cyrillic-layout",
+      "heading": {
+        "en": "Words kept together",
+        "es": "Palabras que van juntas",
+        "ca": "Paraules que van juntes",
+        "zh": "连在一起的词",
+        "ar": "الكلمات المتلازمة",
+        "ja": "分けない語",
+        "pt": "Palavras que ficam juntas",
+        "fr": "Mots gardés ensemble",
+        "de": "Wörter, die zusammenbleiben",
+        "it": "Parole tenute insieme",
+        "el": "Λέξεις που μένουν μαζί",
+        "ru": "Слова, которые не разрывают"
+      }
+    },
+    "since": "1.100.0",
+    "detect": {
+      "config": [
+        "bodyText.wordTies",
+        "bodyText.wordTiePenalty"
+      ]
+    }
   },
   "text-direction": {
     "label": {

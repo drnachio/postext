@@ -394,8 +394,8 @@ console.log(`Document has ${vdt.pages.length} pages`);
       <td>Список режется там, где кончается колонка.</td>
     </tr>
     <tr>
-      <td><code>stack</code>, <code>citationBreak</code>, <code>operatorBreak</code></td>
-      <td>Две строки абзаца подряд в одной колонке, которые кончаются (<code>edge: 'end'</code>) или начинаются (<code>'start'</code>) одним и тем же словом или одними и теми же <code>bodyText.stackMinCharacters</code> знаками (<code>stack</code>, 1.73); строка, которая начинается с номера библиографической ссылки после слова или с её части (<code>citationBreak</code>, 1.79); строка, которая кончается или начинается одиноким знаком <code>=</code> или <code>±</code> (<code>operatorBreak</code>, 1.79). <code>text</code> — повтор, ссылка или знак; <code>lines</code> — две строки. <code>'warn'</code> (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>) сообщает обо всех, <code>'avoid'</code> — об оставшихся. По одному на разрыв, у двух строк и с их страницей.</td>
+      <td><code>stack</code>, <code>citationBreak</code>, <code>operatorBreak</code>, <code>wordTie</code></td>
+      <td>Две строки абзаца подряд в одной колонке, которые кончаются (<code>edge: 'end'</code>) или начинаются (<code>'start'</code>) одним и тем же словом или одними и теми же <code>bodyText.stackMinCharacters</code> знаками (<code>stack</code>, 1.73); строка, которая начинается с номера библиографической ссылки после слова или с её части (<code>citationBreak</code>, 1.79); строка, которая кончается или начинается одиноким знаком <code>=</code> или <code>±</code> (<code>operatorBreak</code>, 1.79); два слова, которые язык на кириллице держит вместе, набранные на двух строках (<code>wordTie</code>, 1.100). <code>text</code> — повтор, ссылка или знак; <code>lines</code> — две строки. <code>'warn'</code> (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>, <code>wordTies</code>) сообщает обо всех, <code>'avoid'</code> — об оставшихся. По одному на разрыв, у двух строк и с их страницей.</td>
       <td>Строки набираются как есть.</td>
     </tr>
     <tr>

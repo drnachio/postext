@@ -37,6 +37,7 @@ interface FootnotesConfig {
   textAlign?: TextAlign;      // The body alignment when unset.
   wordBreak?: 'normal' | 'keep-all'; // The document's cjk.wordBreak when unset.
   hangingIndent?: Dimension;  // Indent of a note's turnover lines.
+  firstLineIndent?: Dimension; // Indent of a note's first line, its number included.
   spaceBetween?: Dimension;   // Space between two notes.
   spaceAbove?: Dimension;     // Space between the text and the rule; em is the body size.
   spaceBelowRule?: Dimension; // Space between the rule and the first note.
@@ -68,7 +69,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code> (горизонтальные японские книги: <code>'page'</code>; с <code>placement: 'spread'</code>: <code>'spread'</code>; с <code>numberFormat: 'symbols'</code> внизу колонки: <code>'page'</code>)</td>
+      <td><code>'chapter'</code> (горизонтальные японские книги, а также сноски внизу колонки в русском и языках с теми же обычаями: <code>'page'</code>; с <code>placement: 'spread'</code>: <code>'spread'</code>; с <code>numberFormat: 'symbols'</code> внизу колонки: <code>'page'</code>)</td>
       <td><code>'chapter'</code> начинает с 1 под каждым заголовком первого уровня и в начале каждого документа. <code>'document'</code> ведёт счёт через весь документ, а в книге, которая верстается по главам, — из главы в главу (<code>continuationAfter</code> передаёт последний номер как <code>continuation.footnoteNumber</code>). <code>'page'</code> начинает с 1 на каждой странице, а <code>'column'</code> — в каждой колонке, считая сноски там, где их ставит вёрстка (колонки страницы в порядке чтения): обычные для китайской книги 页下注. Документ верстается, нумеруется по месту, куда попали сноски, и верстается снова, пока номера не установятся (не больше трёх дополнительных сборок). Оба значения действуют для сносок внизу колонки: с <code>placement: 'chapterEnd'</code> сноски нумеруются по главам. <code>'spread'</code> начинает заново на каждом развороте (страницы 2–3, 4–5…), в порядке появления знаков, для <code>placement: 'spread'</code>.</td>
     </tr>
     <tr>
@@ -80,7 +81,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code></td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (русский и языки с теми же обычаями: <code>['&#42;']</code>)</td>
       <td>Последовательность, которую пишет <code>numberFormat: 'symbols'</code>; когда она кончается, знаки удваиваются, а затем утраиваются. В латинских файлах Google Fonts и Fontsource есть &#42; † § ¶ (крест — в <code>latin-ext</code>), но нет ни ‡, ни ‖: PDF рисует их глифом <code>.notdef</code> этого шрифта с предупреждением <code>missingGlyph</code>. С таким шрифтом исключите их (<code>['&#42;', '†', '§', '¶']</code>) или набирайте сноски шрифтом, в котором они есть. Пустые строки отбрасываются, а пустой список оставляет значение по умолчанию. Начиная с postext 1.19.</td>
     </tr>
     <tr>
@@ -154,6 +155,12 @@ interface FootnotesConfig {
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
       <td>Отступ второй и следующих строк сноски, чтобы они выстроились после её номера.</td>
+    </tr>
+    <tr>
+      <td><code>firstLineIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code> (русский и языки с теми же обычаями: <code>1.5em</code>)</td>
+      <td>Отступ первой строки сноски вместе с её номером. Если задан <code>hangingIndent</code>, сноска набирается с висячим отступом. Начиная с postext 1.100; см. <a href="/ru/docs/cyrillic-layout#сноски-по-страницам">Сноски по страницам</a>.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
@@ -401,7 +408,7 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // unset font, w
 
 ## Перекрёстные ссылки
 
-Свойство `crossRefs` задаёт слова, которые [перекрёстная ссылка](/ru/docs/document-format-notes-references#перекрёстные-ссылки-и-якоря) печатает вокруг номера или страницы, и стиль, который берёт `:ref`, если он не задан. В каждом шаблоне на месте номера стоит `{n}`; шаблон без него получает номер после неразрывного пробела (`"§"` печатает *§ 3.2*). Незаданный шаблон следует языку документа: *chapter / section / p.* по-английски, *capítulo / sección / pág.* по-испански, `第{n}章` / `第{n}节` / `第{n}页` по-китайски, `第{n}章` / `{n}節` / `{n}ページ` по-японски, `الفصل {n}` / `القسم {n}` / `ص {n}` по-арабски, и так же для французского, немецкого, итальянского, португальского, каталанского, нидерландского и греческого.
+Свойство `crossRefs` задаёт слова, которые [перекрёстная ссылка](/ru/docs/document-format-notes-references#перекрёстные-ссылки-и-якоря) печатает вокруг номера или страницы, и стиль, который берёт `:ref`, если он не задан. В каждом шаблоне на месте номера стоит `{n}`; шаблон без него получает номер после неразрывного пробела (`"§"` печатает *§ 3.2*). Незаданный шаблон следует языку документа: *chapter / section / p.* по-английски, *capítulo / sección / pág.* по-испански, `第{n}章` / `第{n}节` / `第{n}页` по-китайски, `第{n}章` / `{n}節` / `{n}ページ` по-японски, `الفصل {n}` / `القسم {n}` / `ص {n}` по-арабски, и так же для французского, немецкого, итальянского, португальского, каталанского, нидерландского, греческого и языков с кириллицей (*глава / раздел / с.* по-русски).
 
 ```ts
 interface CrossRefsConfig {
@@ -518,7 +525,7 @@ interface CitationsConfig {
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>язык документа</td>
-      <td>Локаль CSL, на которой стиль пишет свои слова (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>…). Японский документ читается как <code>ja-JP</code>: ссылки в тексте соединяют двух авторов через と, а большее число сокращают через ほか.</td>
+      <td>Локаль CSL, на которой стиль пишет свои слова (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code>…). Японский документ читается как <code>ja-JP</code>: ссылки в тексте соединяют двух авторов через と, а большее число сокращают через ほか.</td>
     </tr>
     <tr>
       <td><code>link</code></td>
@@ -946,7 +953,7 @@ const config: PostextConfig = {
       <td><code>groups.continuation</code></td>
       <td>объект</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>Головной ряд, повторённый вверху каждой колонки, в которой продолжается разорванный блок: его номер и название, за ними <code>mark</code>, курсивом, без отточия и номера страницы (в ряду части пометка входит в <code>{'{titleText}'}</code> и набирается типографикой оформления, а <code>{'{pageNumber}'}</code> ничего не печатает). По умолчанию <code>mark</code> — суффикс продолженной таблицы на языке документа: <em>(cont.)</em> по-английски, по-испански, по-каталански и по-португальски, <em>(suite)</em> по-французски, <em>(Forts.)</em> по-немецки, <em>(segue)</em> по-итальянски, <em>（续）</em> по-китайски, <em>（続き）</em> по-японски, <em>(تابع)</em> по-арабски, <em>(συνέχεια)</em> по-гречески. Пометка, которая начинается с широкого знака, ставится за названием без пробела. В навигацию EPUB и в перетекающее содержание повтор не входит. <code>enabled: false</code> разрывает блок без повтора.</td>
+      <td>Головной ряд, повторённый вверху каждой колонки, в которой продолжается разорванный блок: его номер и название, за ними <code>mark</code>, курсивом, без отточия и номера страницы (в ряду части пометка входит в <code>{'{titleText}'}</code> и набирается типографикой оформления, а <code>{'{pageNumber}'}</code> ничего не печатает). По умолчанию <code>mark</code> — суффикс продолженной таблицы на языке документа: <em>(cont.)</em> по-английски, по-испански, по-каталански и по-португальски, <em>(suite)</em> по-французски, <em>(Forts.)</em> по-немецки, <em>(segue)</em> по-итальянски, <em>（续）</em> по-китайски, <em>（続き）</em> по-японски, <em>(تابع)</em> по-арабски, <em>(συνέχεια)</em> по-гречески, <em>(продолжение)</em> по-русски. Пометка, которая начинается с широкого знака, ставится за названием без пробела. В навигацию EPUB и в перетекающее содержание повтор не входит. <code>enabled: false</code> разрывает блок без повтора.</td>
     </tr>
   </tbody>
 </table>
@@ -1040,7 +1047,7 @@ const config: PostextConfig = {
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td><code>'. '</code>, по языку</td>
-      <td>Что печатается перед отсылкой. Точка в английском, испанском и арабском, как ставит <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>); запятая во французском, итальянском, немецком и греческом (<code>pierrier, voir éboulis</code>, <code>Geröllhalde, siehe Schutthalde</code>); пробел в португальском, как велит ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>), и в каталанском, как в <em>Manual d'estil</em> IEC; <code>'。'</code> в китайском и идеографический пробел в японском. Решает <code>locale</code> самого указателя, а без него — документа. Встроенные слова берут тот регистр, которого требует разделитель: прописную после точки, <code>!</code> или <code>?</code>, строчную после всего остального (<code>scree, see talus</code> при <code>', '</code> в английском). Ваши собственные слова печатаются как написаны.</td>
+      <td>Что печатается перед отсылкой. Точка в английском, испанском и арабском, как ставит <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>); запятая во французском, итальянском, немецком, греческом и славянских языках на кириллице (<code>pierrier, voir éboulis</code>, <code>Geröllhalde, siehe Schutthalde</code>); пробел в португальском, как велит ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>), и в каталанском, как в <em>Manual d'estil</em> IEC; <code>'。'</code> в китайском и идеографический пробел в японском. Решает <code>locale</code> самого указателя, а без него — документа. Встроенные слова берут тот регистр, которого требует разделитель: прописную после точки, <code>!</code> или <code>?</code>, строчную после всего остального (<code>scree, see talus</code> при <code>', '</code> в английском). Ваши собственные слова печатаются как написаны.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>

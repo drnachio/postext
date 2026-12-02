@@ -37,6 +37,7 @@ interface FootnotesConfig {
   textAlign?: TextAlign;      // Sense valor, l'alineació del cos.
   wordBreak?: 'normal' | 'keep-all'; // Sense valor, el cjk.wordBreak del document.
   hangingIndent?: Dimension;  // Sagnat de les línies següents d'una nota.
+  firstLineIndent?: Dimension; // Sagnat de la primera línia d'una nota, número inclòs.
   spaceBetween?: Dimension;   // Espai entre dues notes.
   spaceAbove?: Dimension;     // Espai entre el text i el filet; em és el cos del text.
   spaceBelowRule?: Dimension; // Espai entre el filet i la primera nota.
@@ -68,7 +69,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code> (llibres japonesos horitzontals: <code>'page'</code>; amb <code>placement: 'spread'</code>: <code>'spread'</code>; amb <code>numberFormat: 'symbols'</code> al peu de la columna: <code>'page'</code>)</td>
+      <td><code>'chapter'</code> (llibres japonesos horitzontals, i notes al peu de la columna en rus i en les llengües que en comparteixen els costums: <code>'page'</code>; amb <code>placement: 'spread'</code>: <code>'spread'</code>; amb <code>numberFormat: 'symbols'</code> al peu de la columna: <code>'page'</code>)</td>
       <td><code>'chapter'</code> torna a començar per 1 sota cada títol de nivell 1 i al principi de cada document. <code>'document'</code> continua per tot el document i, en un llibre maquetat capítol a capítol, d'un capítol al següent (<code>continuationAfter</code> porta l'últim número a <code>continuation.footnoteNumber</code>). <code>'page'</code> torna a començar per 1 a cada pàgina, i <code>'column'</code>, a cada columna, comptant les notes allà on les col·loca la maquetació (les columnes d'una pàgina en ordre de lectura): el 页下注 habitual d'un llibre xinès. El document es maqueta, es numera segons on han caigut les notes i es torna a maquetar fins que els números ja no canvien (com a màxim tres vegades més). Tots dos valors s'apliquen a les notes al peu de la columna: amb <code>placement: 'chapterEnd'</code>, les notes es numeren per capítol. <code>'spread'</code> torna a començar a cada doble pàgina (pàgines 2–3, 4–5…), en l'ordre de cita, per a <code>placement: 'spread'</code>.</td>
     </tr>
     <tr>
@@ -80,7 +81,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code></td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (rus i les llengües que en comparteixen els costums: <code>['&#42;']</code>)</td>
       <td>La seqüència que escriu <code>numberFormat: 'symbols'</code>, doblada i després triplicada quan s'esgota. Els fitxers llatins de Google Fonts i Fontsource tenen &#42; † § ¶ (la creu, a <code>latin-ext</code>), però no ‡ ni ‖, que llavors el PDF dibuixa amb el glif <code>.notdef</code> de la font i un avís <code>missingGlyph</code>: amb una font així, treu-los (<code>['&#42;', '†', '§', '¶']</code>) o compon les notes amb una font que els tingui. Les cadenes buides es descarten i una llista buida conserva la seqüència per defecte. Des de postext 1.19.</td>
     </tr>
     <tr>
@@ -154,6 +155,12 @@ interface FootnotesConfig {
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
       <td>Sagnat de la segona línia i de les següents d'una nota, per alinear-les després del número.</td>
+    </tr>
+    <tr>
+      <td><code>firstLineIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code> (rus i les llengües que en comparteixen els costums: <code>1.5em</code>)</td>
+      <td>Sagnat de la primera línia d'una nota, número inclòs. Amb <code>hangingIndent</code>, la nota es compon amb sagnat francès. Des de postext 1.100; vegeu <a href="/ca/docs/cyrillic-layout#notes-numerades-per-pàgina">Notes numerades per pàgina</a>.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
@@ -401,7 +408,7 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // font, pes i c
 
 ## Referències creuades
 
-La propietat `crossRefs` fixa les paraules que una [referència creuada](/ca/docs/document-format-notes-references#referències-creuades-i-àncores) imprimeix al voltant d'un número o d'una pàgina, i l'estil que fa servir un `:ref` que no n'indica cap. Cada plantilla porta `{n}` allà on va el número; si una plantilla no el porta, el número s'hi afegeix després d'un espai de no separació (`"§"` imprimeix *§ 3.2*). Una plantilla sense definir segueix la llengua del document: *capítulo / sección / pág.* en castellà, *chapter / section / p.* en anglès, `第{n}章` / `第{n}节` / `第{n}页` en xinès, `第{n}章` / `{n}節` / `{n}ページ` en japonès, `الفصل {n}` / `القسم {n}` / `ص {n}` en àrab, i el mateix per al francès, l'alemany, l'italià, el portuguès, el català, el neerlandès i el grec.
+La propietat `crossRefs` fixa les paraules que una [referència creuada](/ca/docs/document-format-notes-references#referències-creuades-i-àncores) imprimeix al voltant d'un número o d'una pàgina, i l'estil que fa servir un `:ref` que no n'indica cap. Cada plantilla porta `{n}` allà on va el número; si una plantilla no el porta, el número s'hi afegeix després d'un espai de no separació (`"§"` imprimeix *§ 3.2*). Una plantilla sense definir segueix la llengua del document: *capítulo / sección / pág.* en castellà, *chapter / section / p.* en anglès, `第{n}章` / `第{n}节` / `第{n}页` en xinès, `第{n}章` / `{n}節` / `{n}ページ` en japonès, `الفصل {n}` / `القسم {n}` / `ص {n}` en àrab, i el mateix per al francès, l'alemany, l'italià, el portuguès, el català, el neerlandès, el grec i les llengües d'alfabet ciríl·lic (*глава / раздел / с.* en rus).
 
 ```ts
 interface CrossRefsConfig {
@@ -518,7 +525,7 @@ interface CitationsConfig {
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>llengua del document</td>
-      <td>La configuració regional CSL en què l'estil escriu les paraules (<code>es-ES</code>, <code>en-US</code>, <code>zh-CN</code>, <code>ja-JP</code>…). Un document japonès es llegeix com a <code>ja-JP</code>: les cites narratives uneixen dos autors amb と i abreugen la resta amb ほか.</td>
+      <td>La configuració regional CSL en què l'estil escriu les paraules (<code>es-ES</code>, <code>en-US</code>, <code>zh-CN</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code>…). Un document japonès es llegeix com a <code>ja-JP</code>: les cites narratives uneixen dos autors amb と i abreugen la resta amb ほか.</td>
     </tr>
     <tr>
       <td><code>link</code></td>
@@ -945,7 +952,7 @@ const config: PostextConfig = {
       <td><code>groups.continuation</code></td>
       <td>objecte</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>La fila de capçalera que es repeteix al principi de cada columna on continua un bloc partit: el número i el títol seguits de <code>mark</code>, en cursiva, sense línia de punts ni número de pàgina (en una fila de part, la marca forma part de <code>{'{titleText}'}</code>, composta amb la tipografia del mateix disseny, i <code>{'{pageNumber}'}</code> no imprimeix res). Per defecte, <code>mark</code> és el sufix de taula continuada de la llengua del document: <em>(cont.)</em> en anglès, castellà, català i portuguès, <em>(suite)</em> en francès, <em>(Forts.)</em> en alemany, <em>(segue)</em> en italià, <em>（续）</em> en xinès, <em>（続き）</em> en japonès, <em>(تابع)</em> en àrab i <em>(συνέχεια)</em> en grec. Una marca que comença per un caràcter d'amplada completa va enganxada al títol. La repetició queda fora de la navegació de l'EPUB i de l'índex general de l'EPUB de maquetació fluida. <code>enabled: false</code> parteix el bloc sense repetir la capçalera.</td>
+      <td>La fila de capçalera que es repeteix al principi de cada columna on continua un bloc partit: el número i el títol seguits de <code>mark</code>, en cursiva, sense línia de punts ni número de pàgina (en una fila de part, la marca forma part de <code>{'{titleText}'}</code>, composta amb la tipografia del mateix disseny, i <code>{'{pageNumber}'}</code> no imprimeix res). Per defecte, <code>mark</code> és el sufix de taula continuada de la llengua del document: <em>(cont.)</em> en anglès, castellà, català i portuguès, <em>(suite)</em> en francès, <em>(Forts.)</em> en alemany, <em>(segue)</em> en italià, <em>（续）</em> en xinès, <em>（続き）</em> en japonès, <em>(تابع)</em> en àrab, <em>(συνέχεια)</em> en grec i <em>(продолжение)</em> en rus. Una marca que comença per un caràcter d'amplada completa va enganxada al títol. La repetició queda fora de la navegació de l'EPUB i de l'índex general de l'EPUB de maquetació fluida. <code>enabled: false</code> parteix el bloc sense repetir la capçalera.</td>
     </tr>
   </tbody>
 </table>
@@ -1039,7 +1046,7 @@ const config: PostextConfig = {
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td><code>'. '</code> segons la llengua</td>
-      <td>El que s'imprimeix abans d'una remissió. Un espai en català, com fa el <em>Manual d'estil</em> de l'IEC (<code>abecedari vegeu alfabet</code>), i en portuguès, com demana la norma ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>); un punt en castellà, anglès i àrab, com el posa <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>); una coma en francès, italià, alemany i grec (<code>pierrier, voir éboulis</code>); <code>'。'</code> en xinès i un espai ideogràfic en japonès. Ho decideix el <code>locale</code> de l'índex o, si no en té, el del document. L'etiqueta per defecte s'escriu amb majúscula o minúscula segons el separador: majúscula després d'un punt, <code>!</code> o <code>?</code>, i minúscula després de qualsevol altra cosa. Una etiqueta pròpia s'imprimeix tal com s'escriu.</td>
+      <td>El que s'imprimeix abans d'una remissió. Un espai en català, com fa el <em>Manual d'estil</em> de l'IEC (<code>abecedari vegeu alfabet</code>), i en portuguès, com demana la norma ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>); un punt en castellà, anglès i àrab, com el posa <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>); una coma en francès, italià, alemany, grec i les llengües eslaves escrites en ciríl·lic (<code>pierrier, voir éboulis</code>); <code>'。'</code> en xinès i un espai ideogràfic en japonès. Ho decideix el <code>locale</code> de l'índex o, si no en té, el del document. L'etiqueta per defecte s'escriu amb majúscula o minúscula segons el separador: majúscula després d'un punt, <code>!</code> o <code>?</code>, i minúscula després de qualsevol altra cosa. Una etiqueta pròpia s'imprimeix tal com s'escriu.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>
