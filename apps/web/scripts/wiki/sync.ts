@@ -59,6 +59,7 @@ const DOC_PAGES: Record<string, string> = {
   "chinese-layout": "Chinese-Layout",
   "arabic-layout": "Arabic-Layout",
   "japanese-layout": "Japanese-Layout",
+  "cyrillic-layout": "Cyrillic-Layout",
   comics: "Comics",
   music: "Music-Notation",
   exercises: "Exercises",
