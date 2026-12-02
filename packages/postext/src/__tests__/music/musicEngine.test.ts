@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { initMusicEngine, renderScore, type ScoreRenderOptions } from '../../music/index.js';
+import { flattenVerovioSvg } from '../../music/flatten.js';
 
 const ODE = `X:1
 T:Ode to Joy
@@ -114,8 +115,44 @@ describe('music engine', () => {
     expect(words.some((w) => w.text === 'V7')).toBe(false);
   });
 
+  it('paints no dots but the augmentation dots of the notes (#1743)', () => {
+    const tune = 'X:1\nM:3/4\nL:1/8\nK:G\nD2 | G2 B2 d2 | c2 A2 F2 | G4 B2 | A4 D2 | G2 B2 d2 | e2 c2 A2 | G6 |]';
+    const r = renderScore(tune, 'abc', 300, { ...OPTS, font: 'Leland' });
+    // A dot is four curves round a circle: a quarter turn on from its left
+    // point, it is as far up as it is across. A notehead is slanted.
+    const isDot = (d: string) => {
+      const n = d.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
+      return n.length === 26 && Math.abs(n[0]! - n[24]!) < 0.01
+        && Math.abs((n[6]! - n[0]!) - (n[1]! - n[7]!)) < 0.01
+        && Math.abs(n[13]! - n[1]!) < 0.01;
+    };
+    const dots = r.systems.map((s) => s.items.filter((i) => i.type === 'path' && i.fill && isDot(i.d)));
+    expect(dots.slice(0, -1).flat()).toEqual([]);
+    // The last bar's dotted half note, the only one.
+    expect(dots.at(-1)).toHaveLength(1);
+  });
+
   it('reports a source that does not load', () => {
     const r = renderScore('<not-music/>', 'mei', 400, OPTS);
     expect(r.systems).toHaveLength(0);
+  });
+});
+
+describe('flattenVerovioSvg', () => {
+  // Verovio 6.4's markup: its stylesheet hides `g.placeholder`.
+  it('leaves out the placeholders of the milestones (#1743)', () => {
+    const svg = `<svg><style type="text/css">g.placeholder {visibility:hidden}</style>
+      <svg class="definition-scale" viewBox="0 0 9000 1800"><g class="page-margin" transform="translate(0, 0)"><g class="system">
+        <g class="section placeholder systemMilestone"><ellipse cx="0" cy="-270" rx="90" ry="90" /></g>
+        <g class="pb placeholder"><ellipse cx="0" cy="0" rx="90" ry="90" /></g>
+        <g class="dots"><ellipse cx="7835" cy="990" rx="36" ry="36" /></g>
+        <g class="sb placeholder"><ellipse cx="9001" cy="0" rx="90" ry="90" /></g>
+      </g></g></svg></svg>`;
+    for (const options of [undefined, { skipClasses: ['mNum'] }]) {
+      const { items } = flattenVerovioSvg(svg, 300, options)!;
+      expect(items).toHaveLength(1);
+      expect(items[0]).toMatchObject({ type: 'path', fill: true });
+      expect((items[0] as { d: string }).d).toMatch(/^M259\.967 33C/);
+    }
   });
 });

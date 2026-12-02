@@ -118,6 +118,10 @@ const LINE_ONLY_RE = /^[\sMLHVmlhv\d.,eE+-]*$/;
 const BOLD_CLASSES = new Set(['ending', 'fing', 'reh', 'tempo']);
 const ITALIC_CLASSES = new Set(['dir', 'dynam', 'mNum']);
 
+/** Groups Verovio's stylesheet hides: since 6.4 the milestones (section,
+ *  page and system breaks) hold an ellipse in a `placeholder` (#1743). */
+const HIDDEN_CLASSES = ['placeholder'];
+
 interface Run {
   text: string;
   size: number;
@@ -163,7 +167,7 @@ export function flattenVerovioSvg(
   /** Groups left out by class (`mNum`: bar numbers). */
   options?: { skipClasses?: readonly string[] },
 ): { items: ScoreItem[]; heightPx: number } | null {
-  const skip = new Set(options?.skipClasses ?? []);
+  const skip = new Set([...HIDDEN_CLASSES, ...(options?.skipClasses ?? [])]);
   const root = parse(svg);
   if (!root) return null;
   const inner = root.children.find((c) => c.name === 'svg') ?? root;
