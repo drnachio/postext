@@ -106,14 +106,28 @@ function rulesOf(language: string): TieRules {
 }
 
 const OPENING = /^[\s«„“"'(\[—–-]+/u;
-const CLOSING = /[»“”"')\].,;:!?…]+$/u;
+const CLOSING = '»”“"\')].,;:!?…';
 const INITIAL = /^\p{Lu}\.(?:-?\p{Lu}\.)*$/u;
 const SURNAME = /^\p{Lu}\p{L}+/u;
 const DIGITS = /^\d+(?:[.,–—-]\d+)*$/;
 const ROMAN = /^[IVXLCDMІХ]+(?:[–—-][IVXLCDMІХ]+)?$/;
 const OPENS_SENTENCE = /^\p{Lu}\p{Ll}?$/u;
-const SENTENCE_END = /[.!?…][»”“")\]]*$/u;
+const SENTENCE_END = /[.!?…]$/u;
 const ABBREVIATED = /^\p{Ll}{1,4}\.$/u;
+
+/** `s` without the characters of `chars` it ends in. A loop and not a
+ *  `[…]+$`, whose time grows with the square of a run inside the word. */
+function dropEnd(s: string, chars: string): string {
+  let end = s.length;
+  while (end > 0 && chars.includes(s[end - 1]!)) end--;
+  return s.slice(0, end);
+}
+
+/** `s` with its closing characters, if any, as one stop. */
+function dotted(s: string): string {
+  const bare = dropEnd(s, CLOSING);
+  return bare === s ? s : `${bare}.`;
+}
 
 /** The ties of `text` in `language` (an ISO 639 code), in order of offset. */
 export function wordTies(text: string, language: string): WordTie[] {
@@ -137,15 +151,15 @@ function tieBetween(a: string, b: string, next: string | undefined, prev: string
   // A dash set off by spaces starts no line.
   if (b === '—' || b === '–') return 'strict';
   const left = a.replace(OPENING, '');
-  const right = b.replace(CLOSING, '');
+  const right = dropEnd(b, CLOSING);
   // № 7, § 3.
   if (/^(?:№№?|§§?)$/u.test(left)) return 'strict';
   // Initials and the surname, on either side.
   if (INITIAL.test(left) && (INITIAL.test(b) || SURNAME.test(b))) return 'strict';
-  if (INITIAL.test(b.replace(/[»”“",;:)\]]+$/u, '')) && SURNAME.test(left) && /\p{L}$/u.test(a) && (next === undefined || INITIAL.test(next.replace(CLOSING, '.')) || INITIAL.test(b.replace(/[,;:)]$/u, '')))) {
+  if (INITIAL.test(dropEnd(b, '»”“",;:)]')) && SURNAME.test(left) && /\p{L}$/u.test(a) && (next === undefined || INITIAL.test(dotted(next)) || INITIAL.test(b.replace(/[,;:)]$/u, '')))) {
     // «Пушкин А. С.», not «… Москва А. потом»: a word that opens with a
     // capital before an initial that ends the clause or goes on in another.
-    if (next === undefined || /[,;:)]$/u.test(b) || INITIAL.test(next.replace(/[,;:)»]+$/u, ''))) return 'strict';
+    if (next === undefined || /[,;:)]$/u.test(b) || INITIAL.test(dropEnd(next, ',;:)»'))) return 'strict';
   }
   const number = DIGITS.test(left) || ROMAN.test(left);
   if (number) {
@@ -155,12 +169,12 @@ function tieBetween(a: string, b: string, next: string | undefined, prev: string
     if (/^\d{1,3}$/.test(left) && /^\d{3}$/.test(right)) return 'strict';
   }
   // т. д., т. е., н. э.: two abbreviations in a row, and «и т. д.».
-  if (ABBREVIATED.test(left) && ABBREVIATED.test(b.replace(/[»”“",;:)\]]+$/u, ''))) return 'strict';
+  if (ABBREVIATED.test(left) && ABBREVIATED.test(dropEnd(b, '»”“",;:)]'))) return 'strict';
   // рис. 5, с. 14–17, им. Чехова; not the year of «1812 г. Наполеон».
   if (left.endsWith('.') && rules.before.has(left.slice(0, -1).toLowerCase()) && !(prev !== undefined && (DIGITS.test(prev.replace(OPENING, '')) || ROMAN.test(prev)))) {
     if (DIGITS.test(right) || ROMAN.test(right) || (/^(?:им|ім|ул|вул|г|акад|проф|праф|св|бул)$/u.test(left.slice(0, -1).toLowerCase()) && SURNAME.test(b))) return 'strict';
   }
   if (rules.prev.has(right.toLowerCase())) return 'soft';
-  if (rules.next.has(left.toLowerCase())) return OPENS_SENTENCE.test(left) && (prev === undefined || SENTENCE_END.test(prev)) ? 'strict' : 'soft';
+  if (rules.next.has(left.toLowerCase())) return OPENS_SENTENCE.test(left) && (prev === undefined || SENTENCE_END.test(dropEnd(prev, '»”“")]'))) ? 'strict' : 'soft';
   return undefined;
 }
