@@ -83,10 +83,10 @@ Russische Redaktionen trennen bestimmte Wörter am Zeilenende nicht voneinander,
 
 Jede Sprache hat ihre eigene Wortliste; eine Sprache ohne Liste (Kasachisch, Kirgisisch, Tatarisch, Baschkirisch, Mongolisch) behält die Zahlen, die Namen und den Gedankenstrich. Die Bindungen gelten in Absätzen, Überschriften, Legenden, Anmerkungen und Tabellenzellen; das erspart geschützte Leerzeichen durch ein ganzes Buch hindurch.
 
-Die Einstellung kennt die Stufen der anderen [Satzregeln](/de/docs/configuration-text#fließtext): `'avoid'`, der Standard in diesen Sprachen, belegt einen Umbruch an dieser Stelle mit `wordTiePenalty` (ein kurzes Wort kostet die Hälfte), sodass der Zeilenumbruch den Absatz anders setzt, wo der Wortabstand es erlaubt; `'warn'` setzt die Zeilen, wie sie kommen, und meldet jeden solchen Umbruch; `'allow'` schaltet die Regel aus. Bei `'avoid'` wird eine Bindung der strengen Art (Name, Zahl, Abkürzung, Gedankenstrich), die gebrochen werden musste, als Warnung `wordTie` gemeldet; ein kurzes Wort nicht, denn eine schmale Spalte kann es nicht immer halten.
+Die Einstellung kennt die Stufen der anderen [Satzregeln](/de/docs/configuration-text#fließtext): `'avoid'`, der Standard in diesen Sprachen, belegt einen Umbruch an dieser Stelle mit `wordTiePenalty` (ein kurzes Wort kostet die Hälfte), sodass der Zeilenumbruch den Absatz anders setzt, wo der Wortabstand es erlaubt; `'warn'` setzt die Zeilen, wie sie kommen, und meldet jeden solchen Umbruch; `'allow'` schaltet die Regel aus. Bei `'avoid'` wird eine Bindung der strengen Art (Name, Zahl, Abkürzung, Gedankenstrich, ein kurzes Wort am Satzanfang), die gebrochen werden musste, als Warnung `wordTie` gemeldet; ein kurzes Wort nicht, denn eine schmale Spalte kann es nicht immer halten.
 
 ```ts
-bodyText: { wordTies: 'avoid', wordTiePenalty: 20000 } // losere Zeilen, weniger gebrochene Bindungen
+bodyText: { wordTies: 'avoid', wordTiePenalty: 100000 } // losere Zeilen, weniger gebrochene Bindungen
 ```
 
 ## Dialog und Gedankenstrich
@@ -140,6 +140,8 @@ resourceTypes: defaultResourceTypes('ru'); // was die Sprache des Dokuments mitb
 
 `captionStyle.labelLine: 'own'` und `labelAlign` lassen sich für jeden Ressourcentyp in jeder Sprache setzen, und `labelLine: 'inline'` bringt eine russische Tabelle zurück auf eine Zeile. Kein Punkt schließt eine Legende: Tippen Sie keinen. Serbische und mazedonische Tabellen behalten Bezeichnung und Titel auf einer Zeile.
 
+Im Text druckt ein `:ref` die Bezeichnung klein, *рис. 1* oder *табл. 2*, in allen Sprachen der Tabelle oben; `case="capitalize"` oder `style="full"` eröffnet damit einen Satz.
+
 ## Nummerierung in Buchstaben und Wörtern
 
 Eine Liste, eine Überschrift oder eine Seite kann in den Buchstaben eines Alphabets zählen. Jede Reihe lässt die Buchstaben aus, die ihre Listen nicht verwenden (im Russischen ё, й, ъ, ы, ь):
@@ -179,7 +181,7 @@ Das Register ordnet im Russischen ё unter е ein und hält й getrennt, gibt uk
 
 ## Mathematik
 
-Formeln kennen die Operatoren russischer Lehrbücher: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` und `\cth`, aufrecht wie `\sin`. Schreiben Sie das Dezimalkomma als `3{,}14`, damit kein Abstand folgt, und ⩽ ⩾ als `\leqslant` und `\geqslant`.
+Formeln kennen die Operatoren russischer Lehrbücher: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` und `\cth`, aufrecht wie `\sin`. Schreiben Sie das Dezimalkomma als `3{,}14`, damit kein Abstand folgt, und ⩽ ⩾ als `\leqslant` und `\geqslant`. Kyrillische Buchstaben haben die Form der Formelschrift, aufrecht in `F_{\text{тр}}` oder `\text{если}` und kursiv, wo sie frei stehen.
 
 ## Formate und Buchrücken
 
@@ -205,8 +207,8 @@ Die Beschriftung eines gedruckten [Buchrückens](/de/docs/print-covers) steigt i
 
 - **Sperrung** (разрядка), die alte Hervorhebung des russischen Buchdrucks, ist ein [Zeichenstil](/de/docs/configuration-styles) mit `letterSpacing`, im Text aufgerufen als `:span[слово]{style="razryadka"}`.
 - **Betonungszeichen** werden als U+0301 nach dem Vokal getippt (*сто́ит*, *стои́т*); Silbentrennung und Suche übergehen sie, und eine Schrift ohne die Anker des Zeichens zeigt es unter [Prüfungen](/de/docs/sandbox-design-checks) als fehlende Glyphe.
-- **Treppenverse** (лесенка) setzen jede Stufe eines Verses als eigene Zeile eines [Gedichts](/de/docs/document-format-directives#verse), mit Tabulatoren eingerückt.
-- **Lokale Buchstabenformen**: Der Text wird in der Sprache des Dokuments geformt, sodass eine Schrift, die sie enthält, die bulgarischen Formen von *в г д ж з и й к л п т ц ш щ ю* und die serbischen und mazedonischen Kursivformen *б г д п т* dieser Sprache zeichnet ([`bodyText.shapingLanguage`](/de/docs/configuration-text#fließtext)).
+- **Treppenverse** (лесенка) beginnen jede Stufe in einem [Gedicht](/de/docs/document-format-directives#verse) mit `+`: Die Stufe setzt dort ein, wo die vorige endet, und keine Seite trennt sie von ihrem Vers.
+- **Lokale Buchstabenformen**: Der Text wird in der Sprache des Dokuments geformt, sodass eine Schrift, die sie enthält, die bulgarischen Formen von *в г д ж з и й к л п т ц ш щ ю* und die serbischen und mazedonischen Kursivformen *б г д п т* dieser Sprache zeichnet ([`bodyText.shapingLanguage`](/de/docs/configuration-text#fließtext)). Ein Absatz, dessen Container eine Sprache nennt (`:::paragraphs{lang=bg}`), erhält die Formen und die gebundenen Wörter dieser Sprache.
 
 ## Beispiele in sechs Sprachen
 

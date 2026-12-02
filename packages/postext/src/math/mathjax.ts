@@ -12,6 +12,7 @@ import { SVG } from 'mathjax-full/js/output/svg.js';
 import { liteAdaptor } from 'mathjax-full/js/adaptors/liteAdaptor.js';
 import { HTMLHandler } from 'mathjax-full/js/handlers/html/HTMLHandler.js';
 import { AllPackages } from 'mathjax-full/js/input/tex/AllPackages.js';
+import { CYRILLIC_GLYPHS } from './cyrillicGlyphs.js';
 
 /** What the engine needs from MathJax: a TeX → SVG converter over a
  *  DOM-free (lite) adaptor. */
@@ -38,6 +39,23 @@ const RUSSIAN_FUNCTIONS: Readonly<Record<string, string>> = Object.fromEntries(
   ['tg', 'ctg', 'cosec', 'arctg', 'arcctg', 'arcsec', 'arccosec', 'sh', 'ch', 'th', 'cth'].map((f) => [f, `\\operatorname{${f}}`]),
 );
 
+interface GlyphFont {
+  defineChars(variant: string, chars: Record<number, [number, number, number, { ic?: number; p: string }]>): void;
+}
+
+/** Gives MathJax's TeX font the Cyrillic letters it lacks. */
+function addCyrillic(font: GlyphFont): void {
+  for (const [variant, lines] of Object.entries(CYRILLIC_GLYPHS)) {
+    const chars: Parameters<GlyphFont['defineChars']>[1] = {};
+    for (const line of lines.trim().split('\n')) {
+      const [letter, box, ...path] = line.split(' ');
+      const [h, d, w, ic] = box!.split(',').map(Number);
+      chars[letter!.codePointAt(0)!] = [h!, d!, w!, { ...(ic ? { ic } : {}), p: path.join(' ') }];
+    }
+    font.defineChars(variant, chars);
+  }
+}
+
 export function createMathJaxConverter(): MathJaxConverter {
   const adaptor = liteAdaptor();
   // The document is built from the handler itself, not through
@@ -46,6 +64,7 @@ export function createMathJaxConverter(): MathJaxConverter {
   const handler = new HTMLHandler(adaptor);
   const tex = new TeX({ packages: AllPackages, macros: RUSSIAN_FUNCTIONS });
   const svg = new SVG({ fontCache: 'local', exFactor: 0.5 });
+  addCyrillic((svg as unknown as { font: GlyphFont }).font);
   const document = handler.create('', { InputJax: tex, OutputJax: svg });
   const xHeight = (svg as unknown as { font?: { params?: { x_height?: number } } }).font?.params?.x_height;
   return { document, adaptor, xHeight: typeof xHeight === 'number' && xHeight > 0 ? xHeight : 0.442 } as unknown as MathJaxConverter;

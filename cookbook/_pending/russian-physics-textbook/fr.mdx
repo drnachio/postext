@@ -1,0 +1,47 @@
+---
+title: "Une section d’un manuel russe de physique"
+summary: "Le § 14 d’un manuel russe de physique : Рис. 1, titre de tableau sur deux lignes, tg et arctg, notes par page, listes 1) а)."
+plain: "Quatre pages d’un manuel scolaire russe de physique sur un corps posé sur une pente. Le dessin, le tableau, le problème résolu et les questions sont légendés et numérotés comme dans les manuels russes."
+description: "Une section de manuel russe avec Postext : locale 'ru', légendes Рис. et Таблица, tg et virgule décimale, encadré, « Дано » et listes 1) а)."
+question: "Comment composer un manuel russe avec Рис., un titre de tableau sur deux lignes, des listes 1) а) et tg ?"
+aliases: ["russe", "cyrillique", "manuel scolaire", "physique", "учебник", "физика", "Рис.", "Таблица", "tg", "arctg", "virgule décimale", "lower-russian", "Дано", "problème résolu", "plan incliné", "MathJax", "60x90/16"]
+---
+
+## Ce que vous allez composer
+
+Une section d’un manuel imaginaire de physique de neuvième année, sur un corps posé sur un plan incliné, en 145 × 215 mm, le format que les éditeurs russes appellent 60 × 90/16. Elle s’ouvre sur « § 14 » dans un onglet bleu. Рис. 1 dessine les forces ; Таблица 1 donne le frottement de six couples de matériaux, avec l’angle limite calculé à partir de tg α. Un encadré dit ce qu’il faut retenir et un problème résolu tient en deux cellules, « Дано » et « Решение ». Les questions se numérotent 1), 2) et, à l’intérieur, а), б). Le texte est en PT Serif 10 sur 13,6 pt, titres et légendes en Golos Text, formules MathJax. La page est en russe dans toutes les éditions et a été écrite pour cette recette ; seul le colophon change de langue.
+
+## Préparation
+
+### 1 · Une locale pour le texte, les notes et les légendes
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. `locale: 'ru'` coupe les mots selon les motifs russes, garde в, на ou с sur la ligne du mot qui suit et 0,4 avec кг, et recompte les notes à chaque page ([composition en cyrillique](/fr/docs/cyrillic-layout)). `defaultResourceTypes('ru')` fournit Рис. avec sa légende dessous et Таблица avec son numéro à droite et son titre centré dessous ([ressources](/fr/docs/configuration-resources)). `numberFormat: 'lower-russian'` ordonne une liste en а), б), в) et saute ё, й, ъ, ы et ь ([listes et mathématiques](/fr/docs/configuration-lists-math)). MathJax connaît `\tg`, `\ctg` et `\arctg`, les noms de l’école russe.
+
+### 2 · Le § 14 dans un onglet
+
+<Excerpt region="headings" />
+
+`# Тело на наклонной плоскости {startAt=14 kicker="…"}` donne à la section le numéro 14, et `numberingTemplate: '§ {1}'` l’imprime § 14. Le dessin pose un pavé bleu à fond perdu, du coin de la page jusqu’au numéro ; `minHeight` donne cinq lignes à l’ouverture. Le titre courant de la page impaire reprend le même numéro avec `{chapterNumber}`. `## Вопросы {style="plain"}` prend le style de titre qui met en rouge ce que fait l’élève.
+
+### 3 · Un encadré pour la règle, un filet pour le problème
+
+<Excerpt region="boxes" />
+
+Deux styles d’encadré partagent le corps et se distinguent par le fond : `rule` met « Запомните » sur bleu pâle derrière une bande de 3 pt, `problem` porte une bande rouge sans fond. `firstLineIndent: 0` supprime l’alinéa de la première ligne d’un encadré, alors que les paragraphes de la page ont tous 1,5 em.
+
+### 4 · Une figure lettrée par MathJax
+
+<Excerpt region="figure" />
+
+Un SVG dessiné comme une image ne peut pas utiliser les polices de la page ; ses lettres sont donc des tracés MathJax donnés par `renderMath`, avec `\vec{N}` et `m\vec{g}` comme dans le texte. La pente est de 25°, et la flèche N a la longueur de la composante de mg perpendiculaire au plan, comme en physique. `:ref{id="sily"}` imprime « рис. 1 » dans la phrase.
+
+### 5 · Un tableau calculé, et « Дано | Решение »
+
+<Excerpt region="tables" />
+
+`Math.atan(mu)` remplit la colonne des angles et `replace('.', ',')` écrit la virgule décimale. La solution est un second tableau d’une seule ligne : `headerRowCount` est absent et le type de ressource `given` n’a pas de légende, si bien que l’encadré montre deux cellules sans titre. `:ref{id="ugly" text="таблице 1"}` porte le mot au cas que demande la phrase.
+
+## Erreurs fréquentes
+
+- Écrivez la virgule décimale `9{,}8`. Une virgule seule est une ponctuation pour TeX et donne 9, 8 avec une espace.
+- Composez le carré de `м/с^2^` dans le texte avec `^2^`. Le caractère ² vient de la police à un autre corps et une autre graisse.

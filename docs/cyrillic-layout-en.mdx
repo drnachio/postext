@@ -83,10 +83,10 @@ Russian editors do not part certain words at the end of a line, and neither do t
 
 Each language has its own list of words; a language with none (Kazakh, Kyrgyz, Tatar, Bashkir, Mongolian) keeps the numbers, the names and the dash. The ties hold in paragraphs, headings, captions, notes and table cells, which saves typing no-break spaces through a whole book.
 
-The setting takes the levels of the other [composition rules](/en/docs/configuration-text#body-text): `'avoid'`, the default in these languages, prices a break there by `wordTiePenalty` (a short word costs half of it), so the line breaker sets the paragraph another way wherever the word spacing allows; `'warn'` sets the lines as they come and reports each such break; `'allow'` turns the rule off. Under `'avoid'` a tie of the strict kind (a name, a number, an abbreviation, a dash) that had to be broken is reported as a `wordTie` warning; a short word is not, since a narrow column cannot always keep it.
+The setting takes the levels of the other [composition rules](/en/docs/configuration-text#body-text): `'avoid'`, the default in these languages, prices a break there by `wordTiePenalty` (a short word costs half of it), so the line breaker sets the paragraph another way wherever the word spacing allows; `'warn'` sets the lines as they come and reports each such break; `'allow'` turns the rule off. Under `'avoid'` a tie of the strict kind (a name, a number, an abbreviation, a dash, a short word that opens a sentence) that had to be broken is reported as a `wordTie` warning; a short word is not, since a narrow column cannot always keep it.
 
 ```ts
-bodyText: { wordTies: 'avoid', wordTiePenalty: 20000 } // looser lines, fewer broken ties
+bodyText: { wordTies: 'avoid', wordTiePenalty: 100000 } // looser lines, fewer broken ties
 ```
 
 ## Dialogue and the dash
@@ -140,6 +140,8 @@ resourceTypes: defaultResourceTypes('ru'); // what the document language gives
 
 `captionStyle.labelLine: 'own'` and `labelAlign` can be set on any resource type in any language, and `labelLine: 'inline'` brings a Russian table back to one line. No full stop closes a caption: type none. Serbian and Macedonian tables keep the label and the title on one line.
 
+In the text a `:ref` prints the label in lower case, *рис. 1* or *табл. 2*, in every language of the table above; `case="capitalize"` or `style="full"` opens a sentence with it.
+
 ## Numbering in letters and words
 
 A list, a heading or a page can count in the letters of an alphabet. Each series leaves out the letters its lists do not use (Russian ё, й, ъ, ы, ь):
@@ -179,7 +181,7 @@ The index files ё with е and keeps й apart in Russian, gives Ukrainian ґ, є
 
 ## Mathematics
 
-Formulas know the operators of Russian textbooks: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` and `\cth`, upright like `\sin`. Write the decimal comma as `3{,}14`, so that no space follows it, and ⩽ ⩾ as `\leqslant` and `\geqslant`.
+Formulas know the operators of Russian textbooks: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` and `\cth`, upright like `\sin`. Write the decimal comma as `3{,}14`, so that no space follows it, and ⩽ ⩾ as `\leqslant` and `\geqslant`. Cyrillic letters are set in the formula's own design, upright in `F_{\text{тр}}` or `\text{если}` and italic where they stand bare.
 
 ## Formats and spines
 
@@ -205,8 +207,8 @@ The lettering of a printed [spine](/en/docs/print-covers) rises, from the foot u
 
 - **Spaced letters** (разрядка), the old emphasis of Russian printing, are a [character style](/en/docs/configuration-styles) with `letterSpacing`, called in the text as `:span[слово]{style="razryadka"}`.
 - **Stress marks** are typed as U+0301 after the vowel (*сто́ит*, *стои́т*); hyphenation and search pass over them, and a face without the mark's anchors shows it in [Checks](/en/docs/sandbox-design-checks) as a missing glyph.
-- **Stepped verse** (лесенка) sets each step of a line as its own line of a [verse](/en/docs/document-format-directives#verse), indented with tabs.
-- **Local letterforms**: the text is shaped in the language of the document, so a face with them draws the Bulgarian forms of *в г д ж з и й к л п т ц ш щ ю*, and the Serbian and Macedonian italic *б г д п т*, of that language ([`bodyText.shapingLanguage`](/en/docs/configuration-text#body-text)).
+- **Stepped verse** (лесенка) starts each step with `+` inside a [verse](/en/docs/document-format-directives#verse): the step begins where the one before it ended, and no page parts it from its line.
+- **Local letterforms**: the text is shaped in the language of the document, so a face with them draws the Bulgarian forms of *в г д ж з и й к л п т ц ш щ ю*, and the Serbian and Macedonian italic *б г д п т*, of that language ([`bodyText.shapingLanguage`](/en/docs/configuration-text#body-text)). A block whose container names a language (`:::paragraphs{lang=bg}`) takes the forms and the tied words of that language.
 
 ## Examples in six languages
 

@@ -123,7 +123,7 @@ export const DEFAULT_BODY_TEXT_CONFIG: ResolvedBodyTextConfig = {
   operatorBreaks: 'allow',
   operatorBreakPenalty: 10000,
   wordTies: 'allow',
-  wordTiePenalty: 10000,
+  wordTiePenalty: 50000,
   avoidRuntsInLists: true,
   tightenRunts: true,
   maxRuntTracking: 10,

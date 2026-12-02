@@ -3791,7 +3791,7 @@
     "bodyWordTies": "Palabra corta a final de línea",
     "bodyWordTiesTooltip": "En una lengua escrita en cirílico: una preposición, conjunción o partícula de una o dos letras al final de una línea, unas iniciales separadas del apellido, un número separado de su unidad o una raya que abre línea. Inactiva compone las líneas como salen. Avisar las compone igual y lista cada una en Revisión. Evitar pone precio al corte, y el corte de líneas compone el párrafo de otro modo donde el espaciado entre palabras lo permite. Necesita el corte de líneas óptimo. Por defecto, Evitar en esas lenguas.",
     "bodyWordTiePenalty": "Penalización de palabra corta",
-    "bodyWordTiePenaltyTooltip": "Lo que cuesta al corte de líneas, con la regla en Evitar, cortar tras una palabra corta, en deméritos que se suman al párrafo: una línea estirada hasta el límite del espaciado cuesta unos 10000. Con 0 pasan todas. Por defecto, 10000.",
+    "bodyWordTiePenaltyTooltip": "Lo que cuesta al corte de líneas, con la regla en Evitar, cortar entre dos de esas palabras, en deméritos que se suman al párrafo: una línea estirada hasta el límite del espaciado cuesta unos 10000. Con 0 pasan todas. Por defecto, 50000; una palabra corta cuesta la mitad.",
     "bodyHyphenationMinWordLength": "Palabras de al menos",
     "bodyHyphenationMinWordLengthTooltip": "Las palabras con menos letras nunca se dividen. Sin fijar, las del idioma de partición, que se muestran aquí.",
     "bodyHyphenationLeftMin": "Letras antes del guion",

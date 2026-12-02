@@ -184,9 +184,9 @@ function sameBayt(a: VDTLine | undefined, b: VDTLine | undefined): boolean {
 
 /** Whether a column may not break between two lines of verse: they set one
  *  bayt (#378), or `b` is a turnover of the line of verse `a` sets or
- *  turns over (#620). */
+ *  turns over (#620), or a step of it (`+ …`, #1747). */
 export function sameVerseLine(a: VDTLine | undefined, b: VDTLine | undefined): boolean {
-  return sameBayt(a, b) || (a?.verseLine !== undefined && b?.verseLine?.turnover === true);
+  return sameBayt(a, b) || (a?.verseLine !== undefined && (b?.verseLine?.turnover === true || b?.verseLine?.stepped === true));
 }
 
 /** Whether a stanza of the line layout is kept whole (#620): it has no

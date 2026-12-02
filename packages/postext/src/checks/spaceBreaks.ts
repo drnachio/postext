@@ -4,11 +4,12 @@
 // between spaces, read off the lines with the rules the line breaker
 // prices under `bodyText.citationBreaks` and `operatorBreaks: 'avoid'`
 // (`measure/spaceBreaks.ts`). What `'warn'` and `'avoid'` report.
-import type { VDTBlock, VDTDocument } from '../vdt.js';
+import type { VDTBlock, VDTDocument, VDTLine } from '../vdt.js';
 import type { ResolvedBodyTextConfig } from '../types.js';
 import { ruledSpaces, type SpaceBreakRules } from '../knuthPlass/spaceBreaks.js';
 import { pageIsVertical } from '../vdt/flowFrames.js';
 import { paragraphLines } from './paragraphLines.js';
+import { cyrillicLanguageOf } from '../hyphenation/locale.js';
 
 /** A break at a ruled space: between line `line` of `block` and line
  *  `nextLine` of `nextBlock`, the next line of the paragraph (in the same
@@ -83,11 +84,23 @@ export function findSpaceBreaks(doc: VDTDocument, options: FindSpaceBreaksOption
       const b = lines[i + 1]!;
       if (options.pageIndex !== undefined && b.block.pageIndex !== options.pageIndex) continue;
       if (vertical(a.block) || vertical(b.block)) continue;
-      const hit = spaceBreakBetween(a.at.text, b.at.text, rules);
+      const hit = spaceBreakBetween(a.at.text, b.at.text, inLineLanguage(rules, a.at));
       if (hit && reportsTie(body, hit)) out.push({ block: a.block, line: a.line, nextBlock: b.block, nextLine: b.line, ...hit });
     }
   }
   return out;
+}
+
+/** `rules` with the ties of the language a whole line is in, when its block
+ *  names one (`:::paragraphs{lang=bg}`). */
+function inLineLanguage(rules: SpaceBreakRules, line: VDTLine): SpaceBreakRules {
+  const texts = line.segments?.filter((s) => s.kind === 'text') ?? [];
+  const lang = texts[0]?.lang;
+  if (rules.tieLanguage === undefined || lang === undefined || texts.some((s) => s.lang !== lang)) return rules;
+  const { tieLanguage: _own, ...rest } = rules;
+  void _own;
+  const tieLanguage = cyrillicLanguageOf(lang);
+  return tieLanguage === undefined ? rest : { ...rest, tieLanguage };
 }
 
 /** The fault of the break between two consecutive lines of one text whose

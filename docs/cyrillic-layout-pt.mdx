@@ -83,10 +83,10 @@ Os editores russos não separam certas palavras no fim da linha, e os das língu
 
 Cada idioma tem a sua lista de palavras; um idioma sem lista (cazaque, quirguiz, tártaro, basquir, mongol) mantém os números, os nomes e o travessão. Os vínculos valem em parágrafos, títulos, legendas, notas e células de tabela, o que dispensa digitar espaços não separáveis ao longo de um livro inteiro.
 
-A configuração aceita os níveis das outras [regras de composição](/pt/docs/configuration-text#texto-do-corpo): `'avoid'`, o padrão nesses idiomas, põe preço numa quebra ali com `wordTiePenalty` (uma palavra curta custa a metade), de modo que o algoritmo compõe o parágrafo de outra forma onde o espaçamento entre palavras permite; `'warn'` compõe as linhas como saem e informa cada quebra assim; `'allow'` desativa a regra. Com `'avoid'`, um vínculo do tipo estrito (um nome, um número, uma abreviatura, um travessão) que precisou ser quebrado gera um aviso `wordTie`; uma palavra curta não, porque uma coluna estreita nem sempre consegue mantê-la.
+A configuração aceita os níveis das outras [regras de composição](/pt/docs/configuration-text#texto-do-corpo): `'avoid'`, o padrão nesses idiomas, põe preço numa quebra ali com `wordTiePenalty` (uma palavra curta custa a metade), de modo que o algoritmo compõe o parágrafo de outra forma onde o espaçamento entre palavras permite; `'warn'` compõe as linhas como saem e informa cada quebra assim; `'allow'` desativa a regra. Com `'avoid'`, um vínculo do tipo estrito (um nome, um número, uma abreviatura, um travessão, uma palavra curta que abre a frase) que precisou ser quebrado gera um aviso `wordTie`; uma palavra curta não, porque uma coluna estreita nem sempre consegue mantê-la.
 
 ```ts
-bodyText: { wordTies: 'avoid', wordTiePenalty: 20000 } // linhas mais soltas, menos vínculos quebrados
+bodyText: { wordTies: 'avoid', wordTiePenalty: 100000 } // linhas mais soltas, menos vínculos quebrados
 ```
 
 ## Diálogos e travessão
@@ -140,6 +140,8 @@ resourceTypes: defaultResourceTypes('ru'); // o que o idioma do documento dá
 
 `captionStyle.labelLine: 'own'` e `labelAlign` podem ser definidos em qualquer tipo de recurso e em qualquer idioma, e `labelLine: 'inline'` devolve uma tabela russa a uma linha só. Nenhuma legenda termina com ponto: não o digite. As tabelas sérvias e macedônias mantêm o rótulo e o título na mesma linha.
 
+No texto, um `:ref` imprime o rótulo em minúsculas, *рис. 1* ou *табл. 2*, em todas as línguas da tabela acima; `case="capitalize"` ou `style="full"` abre uma frase.
+
 ## Numeração com letras e por extenso
 
 Uma lista, um título ou uma página podem contar com as letras de um alfabeto. Cada série omite as letras que as suas listas não usam (em russo, ё, й, ъ, ы, ь):
@@ -179,7 +181,7 @@ O índice remissivo ordena ё junto com е e mantém й à parte em russo, dá l
 
 ## Matemática
 
-As fórmulas conhecem os operadores dos livros didáticos russos: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` e `\cth`, em redondo como `\sin`. Escreva a vírgula decimal como `3{,}14`, para que nenhum espaço venha depois dela, e ⩽ ⩾ como `\leqslant` e `\geqslant`.
+As fórmulas conhecem os operadores dos livros didáticos russos: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` e `\cth`, em redondo como `\sin`. Escreva a vírgula decimal como `3{,}14`, para que nenhum espaço venha depois dela, e ⩽ ⩾ como `\leqslant` e `\geqslant`. As letras cirílicas têm o desenho da própria fórmula, em redondo em `F_{\text{тр}}` ou `\text{если}` e em itálico quando aparecem soltas.
 
 ## Formatos e lombadas
 
@@ -205,8 +207,8 @@ O texto da [lombada](/pt/docs/print-covers) impressa sobe, do pé à cabeça, nu
 
 - **Letras espaçadas** (разрядка): a ênfase antiga da imprensa russa é um [estilo de caractere](/pt/docs/configuration-styles) com `letterSpacing`, chamado no texto com `:span[слово]{style="razryadka"}`.
 - **Acentos**: são digitados como U+0301 depois da vogal (*сто́ит*, *стои́т*); a hifenização e a busca passam por cima deles, e uma fonte sem as âncoras do sinal aparece em [Verificações](/pt/docs/sandbox-design-checks) como glifo ausente.
-- **Verso escalonado** (лесенка): cada degrau de um verso é uma linha própria de um bloco [`:::verse`](/pt/docs/document-format-directives#verse), recuada com tabulações.
-- **Formas locais das letras**: o texto é composto no idioma do documento, de modo que uma fonte que as tenha desenha as formas búlgaras de *в г д ж з и й к л п т ц ш щ ю* e o itálico sérvio e macedônio de *б г д п т* ([`bodyText.shapingLanguage`](/pt/docs/configuration-text#texto-do-corpo)).
+- **Verso escalonado** (лесенка): cada degrau começa com `+` dentro de um bloco [`:::verse`](/pt/docs/document-format-directives#verse); parte de onde o anterior terminou, e nenhuma página o separa do seu verso.
+- **Formas locais das letras**: o texto é composto no idioma do documento, de modo que uma fonte que as tenha desenha as formas búlgaras de *в г д ж з и й к л п т ц ш щ ю* e o itálico sérvio e macedônio de *б г д п т* ([`bodyText.shapingLanguage`](/pt/docs/configuration-text#texto-do-corpo)). Um bloco cujo contêiner declara um idioma (`:::paragraphs{lang=bg}`) toma as formas e as palavras ligadas desse idioma.
 
 ## Exemplos em seis idiomas
 

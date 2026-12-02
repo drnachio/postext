@@ -2249,7 +2249,7 @@
     "bodyWordTies": "Mot court en fin de ligne",
     "bodyWordTiesTooltip": "Dans une langue écrite en cyrillique : une préposition, une conjonction ou une particule d’une ou deux lettres en fin de ligne, des initiales séparées du nom, un nombre séparé de son unité ou un tiret en début de ligne. Désactivé compose les lignes comme elles viennent. Avertir les compose de même et liste chacune dans Révision. Éviter met un prix sur la coupure, et la coupure des lignes recompose le paragraphe là où l’espacement des mots le permet. Demande la coupure optimale des lignes. Par défaut : Éviter dans ces langues.",
     "bodyWordTiePenalty": "Pénalité de mot court",
-    "bodyWordTiePenaltyTooltip": "Ce que coûte à la coupure des lignes, avec la règle sur Éviter, une coupure après un mot court, en démérites ajoutés au paragraphe : une ligne étirée jusqu’à la limite de l’espacement coûte environ 10000. À 0, toutes passent. Par défaut, 10000.",
+    "bodyWordTiePenaltyTooltip": "Ce que coûte à la coupure des lignes, avec la règle sur Éviter, une coupure entre deux de ces mots, en démérites ajoutés au paragraphe : une ligne étirée jusqu’à la limite de l’espacement coûte environ 10000. À 0, toutes passent. Par défaut, 50000 ; un mot court en coûte la moitié.",
     "bodyHyphenationMinWordLength": "Mots coupés d’au moins",
     "bodyHyphenationMinWordLengthTooltip": "Les mots plus courts ne sont jamais coupés. Non défini, la valeur de la langue de césure, affichée ici.",
     "bodyHyphenationLeftMin": "Lettres avant le trait",

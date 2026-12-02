@@ -1616,7 +1616,7 @@ export const DEFAULT_LABELS: SandboxLabels = {
   bodyWordTies: "Short word at line end",
   bodyWordTiesTooltip: "In a language written in Cyrillic: a one- or two-letter preposition, conjunction or particle left at the end of a line, initials parted from the name, a number parted from its unit, or a dash that starts a line. Off sets the lines as they come. Warn sets them the same and lists each such line in Review. Avoid puts a price on a break there, and the line breaker sets the paragraph otherwise where the word spacing allows. Needs optimal line breaking. Default: Avoid in those languages.",
   bodyWordTiePenalty: "Short word penalty",
-  bodyWordTiePenaltyTooltip: "What a break after a short word costs the line breaker under Avoid, in demerits added to the paragraph: a line stretched to the word-spacing limit costs about 10000. 0 lets them all through. Default 10000.",
+  bodyWordTiePenaltyTooltip: "What a break between two such words costs the line breaker under Avoid, in demerits added to the paragraph: a line stretched to the word-spacing limit costs about 10000. 0 lets them all through. Default 50000; a short word costs half of it.",
   bodyHyphenationMinWordLength: "Shortest word divided",
   bodyHyphenationMinWordLengthTooltip: "Words with fewer letters are never divided. Unset, the hyphenation language's own, shown here.",
   bodyHyphenationLeftMin: "Letters before the hyphen",

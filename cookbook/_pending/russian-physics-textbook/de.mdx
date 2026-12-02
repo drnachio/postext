@@ -1,0 +1,47 @@
+---
+title: "Ein Abschnitt eines russischen Physikbuchs"
+summary: "§ 14 eines russischen Physikbuchs: Рис. 1, Tabellentitel in zwei Zeilen, tg und arctg, seitenweise Fußnoten und Listen 1) а)."
+plain: "Vier Seiten eines russischen Schulbuchs für Physik über einen Körper auf einer schiefen Ebene. Zeichnung, Tabelle, gelöste Aufgabe und Fragen sind beschriftet und gezählt wie in russischen Schulbüchern."
+description: "Ein Schulbuchabschnitt auf Russisch mit Postext: locale 'ru', Рис. und Таблица, tg und Dezimalkomma, Merkkasten, «Дано» und Listen 1) а)."
+question: "Wie setze ich ein russisches Schulbuch mit Рис., zweizeiligem Tabellentitel, Listen 1) а) und tg?"
+aliases: ["Russisch", "Kyrillisch", "Schulbuch", "Physik", "учебник", "физика", "Рис.", "Таблица", "tg", "arctg", "Dezimalkomma", "lower-russian", "Дано", "gelöste Aufgabe", "schiefe Ebene", "MathJax", "60x90/16"]
+---
+
+## Was Sie setzen
+
+Ein Abschnitt eines erdachten Physikbuchs für die neunte Klasse, über einen Körper auf der schiefen Ebene, 145 × 215 mm groß, das Format, das russische Verlage 60 × 90/16 nennen. Er beginnt mit «§ 14» auf einem blauen Reiter. Рис. 1 zeichnet die Kräfte; Таблица 1 gibt die Reibung von sechs Stoffpaaren und den aus tg α berechneten Grenzwinkel. Ein Merkkasten hält die Regel fest, eine gelöste Aufgabe steht in zwei Zellen, «Дано» und «Решение». Die Fragen sind 1), 2) und darin а), б) gezählt. Der Text ist PT Serif 10 auf 13,6 pt, Überschriften und Legenden Golos Text, die Formeln MathJax. Die Seite ist in jeder Ausgabe russisch und für dieses Rezept geschrieben; nur das Kolophon wechselt die Sprache.
+
+## Zubereitung
+
+### 1 · Ein locale für Text, Anmerkungen und Bezeichnungen
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `locale: 'ru'` trennt nach den russischen Mustern, hält в, на oder с auf der Zeile des folgenden Worts und 0,4 bei кг und zählt die Anmerkungen auf jeder Seite neu ([kyrillischer Satz](/de/docs/cyrillic-layout)). `defaultResourceTypes('ru')` liefert Рис. mit der Legende darunter und Таблица mit der Nummer rechts und dem Titel zentriert darunter ([Ressourcen](/de/docs/configuration-resources)). `numberFormat: 'lower-russian'` zählt eine Liste а), б), в) und lässt ё, й, ъ, ы und ь aus ([Listen und Mathematik](/de/docs/configuration-lists-math)). MathJax kennt `\tg`, `\ctg` und `\arctg`, die Namen der russischen Schule.
+
+### 2 · § 14 auf einem Reiter
+
+<Excerpt region="headings" />
+
+`# Тело на наклонной плоскости {startAt=14 kicker="…"}` gibt dem Abschnitt die Nummer 14, `numberingTemplate: '§ {1}'` druckt sie als § 14. Das Design legt einen blauen Kasten randabfallend von der Seitenecke bis zur Nummer; `minHeight` gibt dem Anfang fünf Zeilen. Der Kolumnentitel der rechten Seite nimmt dieselbe Nummer mit `{chapterNumber}`. `## Вопросы {style="plain"}` nimmt den Überschriftenstil, der rot färbt, was die Schüler tun.
+
+### 3 · Ein Kasten für die Regel, ein Streifen für die Aufgabe
+
+<Excerpt region="boxes" />
+
+Zwei Kastenstile teilen sich den Textkörper und unterscheiden sich im Grund: `rule` setzt «Запомните» auf blasses Blau hinter einen 3 pt breiten Streifen, `problem` hat einen roten Streifen und keinen Grund. `firstLineIndent: 0` setzt die erste Zeile eines Kastens stumpf, während die Absätze der Seite alle 1,5 em Einzug haben.
+
+### 4 · Eine Abbildung mit MathJax beschriftet
+
+<Excerpt region="figure" />
+
+Ein als Bild gezeichnetes SVG kann die Schriften der Seite nicht verwenden, deshalb sind seine Buchstaben MathJax-Pfade aus `renderMath`, mit `\vec{N}` und `m\vec{g}` wie im Text. Die Ebene steht in 25°, und der Pfeil N ist so lang wie die Komponente von mg senkrecht zur Ebene, wie in der Physik. `:ref{id="sily"}` druckt im Satz «рис. 1».
+
+### 5 · Eine berechnete Tabelle und «Дано | Решение»
+
+<Excerpt region="tables" />
+
+`Math.atan(mu)` füllt die Winkelspalte, `replace('.', ',')` schreibt das Dezimalkomma. Die Lösung ist eine zweite Tabelle mit einer Zeile: `headerRowCount` fehlt und der Ressourcentyp `given` hat keine Bezeichnung, sodass der Kasten zwei Zellen ohne Titel zeigt. `:ref{id="ugly" text="таблице 1"}` trägt das Wort in dem Fall, den der Satz verlangt.
+
+## Häufige Fehler
+
+- Schreiben Sie das Dezimalkomma als `9{,}8`. Ein bloßes Komma ist für TeX ein Satzzeichen und setzt 9, 8 mit einem Zwischenraum.
+- Setzen Sie das Quadrat von `м/с^2^` im Text mit `^2^`. Das Zeichen ² kommt aus der Schrift in anderer Größe und Stärke.

@@ -1,0 +1,54 @@
+---
+title: "El vers esglaonat de Maiakovski, escrit i compost"
+summary: "Un poema sencer de Maiakovski, del 1929, en quatre pàgines roges i negres: cada esglaó s'escriu amb un signe més i una frase final tanca en roig."
+plain: "Un poema soviètic famós els versos del qual baixen per la pàgina com una escala. Cada esglaó comença on acaba el de dalt, i les pàgines són roges i negres, com els cartells de l'època."
+description: "Com compondre vers esglaonat (lesenka) amb Postext: línies de :::verse amb +, números cada deu esglaons i una coberta constructivista feta amb traçats."
+question: "Com componc vers esglaonat, la lesenka de Maiakovski, amb cada esglaó on acaba l'anterior?"
+aliases: ["lesenka", "лесенка", "vers esglaonat", "poema en escala", "Maiakovski", "Маяковский", "constructivisme", "Lissitzky", "vers partit", "poesia"]
+pageNotes: { "1": "La coberta: un passaport roig inclinat sobre un disc crema i una falca negra, una barra negra al darrere i, a sota, el títol en majúscules condensades molt gruixudes, amb les dues primeres parts esglaonades.", "2": "Comença el poema: esglaons de Golos Text que baixen cap a la dreta, un de cada deu numerat en roig al marge, i el foli en una pestanya negra a la vora.", "4": "El final del poema sobre un camp roig que ocupa tot el peu de la pàgina, on l'última frase va gran, en crema i esglaonada." }
+---
+
+## Què compondràs
+
+*Стихи о советском паспорте* (*Versos sobre el passaport soviètic*, 1929), complet, en quatre pàgines de 170 × 260 mm. Maiakovski partia els versos en esglaons, cadascun a partir d'on acabava l'anterior, i les Obres completes compten cada esglaó com una línia. El poema ocupa 43, 43 i 29 esglaons per pàgina en Golos Text de 12,5 sobre 14,6 pt, amb les frases que anomenen el passaport en roig gruixut. L'última frase va en un camp roig al peu de la pàgina 4. La coberta, les pestanyes dels folis i el camp són formes planes en negre, roig i paper cru, a la manera de les maquetes d'El Lissitzky per a Maiakovski.
+
+## Elaboració
+
+### 1 · Escriure cada esglaó amb un signe més
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. Dins d'una tanca [`:::verse`](/ca/docs/document-format-directives#verse), el primer esglaó d'un vers s'escriu tal qual i els altres comencen amb `+ `. El motor el posa a un espai de paraula del final de l'esglaó de dalt. No hi ha espais ni tabulacions per comptar, i per això una altra lletra o un altre cos s'emporten l'escala sencera. Un esglaó que sortiria de la mesura recula fins que hi cap; només el que és més ample que la mesura mateixa es parteix, i penja sota el seu començament.
+
+### 2 · Alçar la veu en roig
+
+<Excerpt region="loud" />
+
+Els llibres que Lissitzky va dissenyar per a Maiakovski criden amb el pes i el color. Aquí ho fa un [estil de caràcter](/ca/docs/configuration-styles#estils-de-caràcter): `:span[Но эту…]{style="loud"}` pren Golos Text 900 i el roig, i com que l'esglaó següent es mesura des del seu final, l'escala continua exacta.
+
+### 3 · Numerar un de cada deu esglaons
+
+<Excerpt region="numbers" />
+
+[`lineNumbers`](/ca/docs/configuration-notes-references#numeració-de-línies) compta les línies d'un poema, i un esglaó és una línia. El poema s'escriu amb una tanca per pàgina, de manera que `lineStart=44` i `lineStart=87` continuen el compte. La columna comença al tall, perquè el camp roig surti a sang; l'estil de paràgraf sagna el vers 38 mm i un `gap` negatiu porta els números cap endins.
+
+### 4 · Dibuixar la coberta amb traçats
+
+<Excerpt region="cover" />
+
+Els [traçats](/ca/docs/configuration-headers-footers#elements-de-traçat) prenen punts en mil·límetres gràcies a un `viewBox` de la mida de la pàgina. No giren, i per això `bar` calcula les quatre cantonades sobre una inclinació de 17 graus. Les formes són a la capçalera amb `pages: 'opener'`, perquè el disseny d'un títol es retalla al peu de l'àrea de text. El títol també baixa en escala: *о советском* s'ancora a la dreta de *Стихи*.
+
+### 5 · El foli en una pestanya
+
+<Excerpt region="pages" />
+
+Una caixa negra enganxada al tall davanter porta el número de pàgina, a l'esquerra a les parelles i a la dreta a les senars, en record de l'índex encunyat de *Per a la veu*. Amb `pages: 'body'` no surt a la coberta.
+
+### 6 · Tancar en un camp roig
+
+<Excerpt region="finale" />
+
+Els cinc últims esglaons són un `:::callout` propi, fix al peu de la pàgina i tan ample com ella. La tanca de dins pren l'estil `shout`: Sofia Sans Extra Condensed 900 a 29 pt. El colofó és un segon requadre a sota, i la tira de paper entre tots dos és la línia blanca d'un cartell.
+
+## Errors freqüents
+
+- Un vers que de debò comença amb un signe més s'escriu `\+`.
+- En un cos més gran, els esglaons d'un vers llarg es queden sense lloc i els últims reculen, cosa que sembla un error. La frase del camp roig demana 123 mm a 29 pt; mira el vers més llarg abans d'engrandir-la.

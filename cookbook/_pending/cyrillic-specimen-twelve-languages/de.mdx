@@ -1,0 +1,41 @@
+---
+title: "Zwölf kyrillische Sprachen in einer Schriftprobe"
+summary: "Eine vierseitige Schriftprobe: ein Artikel in zwölf kyrillischen Sprachen, jede nach eigenen Mustern getrennt und in ihren lokalen Formen."
+plain: "Ein Probenblatt mit einem Artikel in zwölf kyrillischen Sprachen, vom Russischen bis zum Mongolischen. Jeder Abschnitt trennt nach seiner Sprache; Bulgarisch, Serbisch und Mazedonisch zeigen die Buchstaben, die sie anders zeichnen."
+description: "Russisch, Ukrainisch, Bulgarisch, Serbisch, Kasachisch, Mongolisch und sechs weitere Sprachen in einem Postext-Dokument, mit Trennung je Sprache und locl."
+question: "Wie setze ich mehrere kyrillische Sprachen in einem Dokument, jede mit eigener Trennung und Formen?"
+aliases: ["Kyrillisch", "lokale Formen", "locl", "bulgarische Kyrilliza", "serbische Kursive", "Mazedonisch", "Kasachisch", "Mongolisch", "Silbentrennung je Sprache", "Schriftprobe", "кириллица", "Source Serif 4"]
+---
+
+## Was Sie setzen
+
+Eine Schriftprobe von 205 × 260 mm auf vier Seiten. Der Umschlag ist eine Wand aus zwölf Kacheln, jede mit einem Buchstaben, der für ein Alphabet steht. Auf der Doppelseite stehen zwölf Einträge, links sechs slawische Sprachen, rechts Kasachisch, Kirgisisch, Tatarisch, Baschkirisch, Tadschikisch und Mongolisch: der Name, die besonderen Buchstaben in Zinnober, Artikel 1 der Allgemeinen Erklärung der Menschenrechte in Blocksatzspalten, ein Vers eines Autors der Sprache und das Alphabet. Die letzte Seite zeigt die lokalen Formen in großem Grad und das Wort „Bibliothek“, getrennt in allen zwölf.
+
+## Zubereitung
+
+### 1 · Die Sprache jedes Abschnitts zweimal nennen
+
+Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. `lang` an einem `:::paragraphs`-Block nennt die Sprache seines Textes: Es wählt die [Muster, die seine Wörter trennen](/de/docs/cyrillic-layout#silbentrennung-in-zwölf-sprachen), und der Text wird mit den Formen gemessen, gezeichnet und eingebettet, die die Schrift für diese Sprache bereithält, und im PDF und HTML so ausgezeichnet. Eine Stelle mitten in der Zeile nimmt ein Isolat, `:ltr[…]{lang=bg}`. Die Spalten sind 54 mm breit: Getrennt wird ab zwei Buchstaben, und eine Zeile darf bis zu 20 ‰ Laufweite annehmen.
+
+### 2 · Eine Überschrift, vier Angaben
+
+<Excerpt region="entry" />
+
+Das Kürzel, die Zahl der Buchstaben und die Buchstaben, die dem Russischen fehlen, stehen in der Überschrift: `## Українська {code="uk" letters="33 буквы" special="Ґ Є І Ї"}`. Die Gestaltung druckt sie unter eine fette Linie, und `minHeight` gibt allen Einträgen denselben Kopf, sodass die Texte einer Reihe auf einer Zeile beginnen.
+
+### 3 · Eine Wand aus Buchstaben
+
+<Excerpt region="cover" />
+
+Die zwölf Buchstaben des Umschlags sind die Attribute `l1` bis `l12` seiner Überschrift, und die Gestaltung baut für jeden einen Kasten und einen Text aus einer Liste von Farben. Wer einen Buchstaben ändert, ändert das Markdown. Die Kacheln sitzen von der Seitenecke aus und reichen bis an den Beschnitt.
+
+### 4 · Lokale Formen, Zeile für Zeile
+
+<Excerpt region="forms" />
+
+Dieselbe Zeichenfolge läuft erst auf Russisch, dann auf Bulgarisch durch die Schrift; kursiv auf Russisch, Serbisch und Mazedonisch. Source Serif 4 hat alle drei Sätze. Tabulatoren richten die Reihen aus, jede ist ein Isolat in ihrer Sprache. [Hervorhebung und lokale Formen](/de/docs/cyrillic-layout#hervorhebung-betonung-und-verse) zählt die Buchstaben auf, die sich ändern.
+
+## Häufige Fehler
+
+- Die Schrift muss die Formen haben. PT Serif hat keine für diese Sprachen; Vollkorn und Lora haben die bulgarischen und serbischen. Ohne sie trennt und kennzeichnet das Isolat den Text weiter, aber die Buchstaben bleiben russisch.
+- Sie muss auch die Buchstaben haben. Ә, Ғ, Ң, Ҙ, Ҷ und Ӯ stecken in der Datei `cyrillic-ext` einer Familie, die `kitCyrillicFonts` lädt; Literata und Spectral fehlen einige.

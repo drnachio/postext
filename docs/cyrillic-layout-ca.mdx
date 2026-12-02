@@ -83,10 +83,10 @@ Els editors russos no separen certes paraules a final de línia, i tampoc els de
 
 Cada llengua té la seva llista de paraules; una que no en té (kazakh, kirguís, tàtar, baixkir, mongol) manté els números, els noms i el guió llarg. Els lligams valen en paràgrafs, encapçalaments, peus, notes i cel·les de taula, i així no cal escriure espais indivisibles al llarg de tot un llibre.
 
-El paràmetre admet els nivells de les altres [regles de composició](/ca/docs/configuration-text#text-de-cos): `'avoid'`, el valor per defecte en aquestes llengües, posa preu a un tall en aquest punt amb `wordTiePenalty` (una paraula curta costa la meitat), de manera que l'algorisme compon el paràgraf d'una altra forma on l'espaiat entre paraules ho permet; `'warn'` compon les línies tal com surten i informa de cada tall així; `'allow'` desactiva la regla. Amb `'avoid'`, un lligam dels estrictes (un nom, un número, una abreviatura, un guió llarg) que s'ha hagut de trencar dona un avís `wordTie`; una paraula curta no, perquè una columna estreta no sempre la pot retenir.
+El paràmetre admet els nivells de les altres [regles de composició](/ca/docs/configuration-text#text-de-cos): `'avoid'`, el valor per defecte en aquestes llengües, posa preu a un tall en aquest punt amb `wordTiePenalty` (una paraula curta costa la meitat), de manera que l'algorisme compon el paràgraf d'una altra forma on l'espaiat entre paraules ho permet; `'warn'` compon les línies tal com surten i informa de cada tall així; `'allow'` desactiva la regla. Amb `'avoid'`, un lligam dels estrictes (un nom, un número, una abreviatura, un guió llarg, una paraula curta que obre l'oració) que s'ha hagut de trencar dona un avís `wordTie`; una paraula curta no, perquè una columna estreta no sempre la pot retenir.
 
 ```ts
-bodyText: { wordTies: 'avoid', wordTiePenalty: 20000 } // línies més soltes, menys lligams trencats
+bodyText: { wordTies: 'avoid', wordTiePenalty: 100000 } // línies més soltes, menys lligams trencats
 ```
 
 ## Diàlegs i guió llarg
@@ -140,6 +140,8 @@ resourceTypes: defaultResourceTypes('ru'); // el que dona la llengua del documen
 
 `captionStyle.labelLine: 'own'` i `labelAlign` es poden fixar en qualsevol tipus de recurs i en qualsevol llengua, i `labelLine: 'inline'` torna una taula russa a una sola línia. Cap peu no es tanca amb punt: no l'escriguis. Les taules sèrbies i macedònies porten l'etiqueta i el títol a la mateixa línia.
 
+Al text, un `:ref` imprimeix l'etiqueta en minúscula, *рис. 1* o *табл. 2*, en totes les llengües de la taula de dalt; `case="capitalize"` o `style="full"` serveix per obrir una frase.
+
 ## Numeració amb lletres i paraules
 
 Una llista, un encapçalament o una pàgina poden comptar amb les lletres d'un alfabet. Cada sèrie omet les lletres que les seves llistes no fan servir (en rus, ё, й, ъ, ы, ь):
@@ -179,7 +181,7 @@ L'índex analític ordena ё amb е i deixa й a part en rus, dona lletra pròpi
 
 ## Matemàtiques
 
-Les fórmules coneixen els operadors dels llibres de text russos: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` i `\cth`, en rodona com `\sin`. Escriu la coma decimal com a `3{,}14`, perquè no la segueixi cap espai, i ⩽ ⩾ com a `\leqslant` i `\geqslant`.
+Les fórmules coneixen els operadors dels llibres de text russos: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` i `\cth`, en rodona com `\sin`. Escriu la coma decimal com a `3{,}14`, perquè no la segueixi cap espai, i ⩽ ⩾ com a `\leqslant` i `\geqslant`. Les lletres ciríl·liques es componen amb el disseny de la mateixa fórmula, en rodona a `F_{\text{тр}}` o `\text{если}` i en cursiva quan van soltes.
 
 ## Formats i lloms
 
@@ -205,8 +207,8 @@ La retolació del [llom](/ca/docs/print-covers) imprès puja, de peu a cap, en u
 
 - **Lletres espaiades** (разрядка): l'èmfasi antic de la impremta russa és un [estil de caràcter](/ca/docs/configuration-styles) amb `letterSpacing`, que es crida en el text amb `:span[слово]{style="razryadka"}`.
 - **Accents**: s'escriuen com a U+0301 després de la vocal (*сто́ит*, *стои́т*); la partició de mots i la cerca els passen per alt, i un tipus de lletra sense les àncores del signe surt a [Revisió](/ca/docs/sandbox-design-checks) com a glif que falta.
-- **Vers escalonat** (лесенка): cada graó d'un vers és una línia pròpia d'un bloc [`:::verse`](/ca/docs/document-format-directives#verse), sagnada amb tabuladors.
-- **Formes locals de les lletres**: el text es compon en la llengua del document, de manera que un tipus de lletra que les tingui dibuixa les formes búlgares de *в г д ж з и й к л п т ц ш щ ю* i la cursiva sèrbia i macedònia de *б г д п т* ([`bodyText.shapingLanguage`](/ca/docs/configuration-text#text-de-cos)).
+- **Vers escalonat** (лесенка): cada graó comença per `+` dins d'un bloc [`:::verse`](/ca/docs/document-format-directives#verse); arrenca on ha acabat l'anterior i cap pàgina no el separa del seu vers.
+- **Formes locals de les lletres**: el text es compon en la llengua del document, de manera que un tipus de lletra que les tingui dibuixa les formes búlgares de *в г д ж з и й к л п т ц ш щ ю* i la cursiva sèrbia i macedònia de *б г д п т* ([`bodyText.shapingLanguage`](/ca/docs/configuration-text#text-de-cos)). Un bloc amb un contenidor que declara una llengua (`:::paragraphs{lang=bg}`) pren les formes i les paraules unides d'aquella llengua.
 
 ## Exemples en sis llengües
 

@@ -83,10 +83,10 @@ Les correcteurs russes ne séparent pas certains mots en fin de ligne, et ceux d
 
 Chaque langue a sa propre liste de mots ; une langue qui n’en a pas (kazakh, kirghize, tatar, bachkir, mongol) garde les nombres, les noms et le tiret. Les liaisons valent dans les paragraphes, les titres, les légendes, les notes et les cellules de tableau, ce qui évite de taper des espaces insécables dans tout un livre.
 
-Le réglage prend les niveaux des autres [règles de composition](/fr/docs/configuration-text#texte-courant) : `'avoid'`, la valeur par défaut dans ces langues, donne à une coupure à cet endroit le prix de `wordTiePenalty` (un mot court en coûte la moitié), si bien que la coupure des lignes compose le paragraphe autrement partout où l’espacement des mots le permet ; `'warn'` compose les lignes comme elles viennent et signale chaque coupure de ce genre ; `'allow'` désactive la règle. Avec `'avoid'`, une liaison stricte (un nom, un nombre, une abréviation, un tiret) qu’il a fallu couper est signalée par un avertissement `wordTie` ; un mot court ne l’est pas, car une colonne étroite ne peut pas toujours le garder.
+Le réglage prend les niveaux des autres [règles de composition](/fr/docs/configuration-text#texte-courant) : `'avoid'`, la valeur par défaut dans ces langues, donne à une coupure à cet endroit le prix de `wordTiePenalty` (un mot court en coûte la moitié), si bien que la coupure des lignes compose le paragraphe autrement partout où l’espacement des mots le permet ; `'warn'` compose les lignes comme elles viennent et signale chaque coupure de ce genre ; `'allow'` désactive la règle. Avec `'avoid'`, une liaison stricte (un nom, un nombre, une abréviation, un tiret, un mot court qui ouvre la phrase) qu’il a fallu couper est signalée par un avertissement `wordTie` ; un mot court ne l’est pas, car une colonne étroite ne peut pas toujours le garder.
 
 ```ts
-bodyText: { wordTies: 'avoid', wordTiePenalty: 20000 } // lignes plus lâches, moins de liaisons coupées
+bodyText: { wordTies: 'avoid', wordTiePenalty: 100000 } // lignes plus lâches, moins de liaisons coupées
 ```
 
 ## Le dialogue et le tiret
@@ -140,6 +140,8 @@ resourceTypes: defaultResourceTypes('ru'); // ce que donne la langue du document
 
 `captionStyle.labelLine: 'own'` et `labelAlign` se règlent sur n’importe quel type de ressource et dans n’importe quelle langue, et `labelLine: 'inline'` remet un tableau russe sur une seule ligne. Aucun point ne ferme une légende : n’en tapez pas. Les tableaux serbes et macédoniens gardent le libellé et le titre sur une ligne.
 
+Dans le texte, un `:ref` imprime le libellé en minuscules, *рис. 1* ou *табл. 2*, dans toutes les langues du tableau ci-dessus ; `case="capitalize"` ou `style="full"` ouvre une phrase.
+
 ## Numérotation par lettres et en toutes lettres
 
 Une liste, un titre ou une page peut compter avec les lettres d’un alphabet. Chaque série laisse de côté les lettres que ses listes n’emploient pas (ё, й, ъ, ы, ь en russe) :
@@ -179,7 +181,7 @@ L’index classe ё avec е et garde й à part en russe, donne leurs propres le
 
 ## Mathématiques
 
-Les formules connaissent les opérateurs des manuels russes : `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` et `\cth`, en romain comme `\sin`. Écrivez la virgule décimale `3{,}14`, pour qu’aucune espace ne la suive, et ⩽ ⩾ avec `\leqslant` et `\geqslant`.
+Les formules connaissent les opérateurs des manuels russes : `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` et `\cth`, en romain comme `\sin`. Écrivez la virgule décimale `3{,}14`, pour qu’aucune espace ne la suive, et ⩽ ⩾ avec `\leqslant` et `\geqslant`. Les lettres cyrilliques prennent le dessin de la formule, droites dans `F_{\text{тр}}` ou `\text{если}` et en italique quand elles sont seules.
 
 ## Formats et dos
 
@@ -205,8 +207,8 @@ Le titre d’un [dos](/fr/docs/print-covers) imprimé monte, à partir du pied, 
 
 - **L’interlettrage** (разрядка), l’ancienne mise en valeur de l’imprimerie russe, est un [style de caractère](/fr/docs/configuration-styles) avec `letterSpacing`, appelé dans le texte par `:span[слово]{style="razryadka"}`.
 - **Les accents toniques** se tapent avec U+0301 après la voyelle (*сто́ит*, *стои́т*) ; la césure et la recherche les ignorent, et un caractère qui n’a pas les ancres de ce signe apparaît dans [Vérifications](/fr/docs/sandbox-design-checks) comme un glyphe manquant.
-- **Les vers en escalier** (лесенка) composent chaque marche d’un vers comme une ligne à part d’un [poème](/fr/docs/document-format-directives#verse), mise en retrait avec des tabulations.
-- **Les formes locales des lettres** : le texte est mis en forme dans la langue du document, si bien qu’un caractère qui les possède dessine les formes bulgares de *в г д ж з и й к л п т ц ш щ ю*, et les italiques serbes et macédoniennes *б г д п т*, de cette langue ([`bodyText.shapingLanguage`](/fr/docs/configuration-text#texte-courant)).
+- **Les vers en escalier** (лесенка) ouvrent chaque marche par `+` dans un [poème](/fr/docs/document-format-directives#verse) : la marche commence où finit la précédente, et aucune page ne la sépare de son vers.
+- **Les formes locales des lettres** : le texte est mis en forme dans la langue du document, si bien qu’un caractère qui les possède dessine les formes bulgares de *в г д ж з и й к л п т ц ш щ ю*, et les italiques serbes et macédoniennes *б г д п т*, de cette langue ([`bodyText.shapingLanguage`](/fr/docs/configuration-text#texte-courant)). Un bloc dont le conteneur déclare une langue (`:::paragraphs{lang=bg}`) prend les formes et les mots liés de cette langue.
 
 ## Exemples en six langues
 

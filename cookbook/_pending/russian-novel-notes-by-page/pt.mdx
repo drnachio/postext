@@ -1,0 +1,54 @@
+---
+title: "Um romance russo com notas contadas por página"
+summary: "O primeiro capítulo de Guerra e paz em página de 130 × 200 mm: travessões, as traduções de Tolstói com asteriscos ao pé e palavras que ficam juntas."
+plain: "O começo de Guerra e paz em russo, como um livro encadernado à antiga. As falas em francês são traduzidas ao pé de cada página, com asteriscos que recomeçam na seguinte."
+description: "Guerra e paz em russo com o Postext: locale 'ru', notas com asteriscos contadas por página, palavras ligadas, espacejamento e números por extenso."
+question: "Como componho um romance russo, com asteriscos contados por página e palavras que ficam juntas?"
+aliases: ["russo", "русский", "cirílico", "Tolstói", "Толстой", "Guerra e paz", "Война и мир", "сноски", "asteriscos", "notas por página", "разрядка", "84×108/32", "romance"]
+pageNotes: { "1": "A folha de rosto a duas cores: uma moldura dupla vermelho-tijolo, o nome do autor em maiúsculas espacejadas, «Война и мир» grande em vermelho, o subtítulo em itálico e a imprenta embaixo.", "3": "A abertura: Том первый em maiúsculas vermelhas sobre um fio curto, Часть первая, o número I e o primeiro parágrafo, recuado, em francês com russo.", "4": "Uma página par com o autor em itálico sobre um fio fino, diálogos abertos por travessão e três notas marcadas *, **, *** ao pé.", "5": "A ímpar ao lado: o título e o tomo no cabeçalho, e suas notas contadas de novo a partir de um asterisco." }
+---
+
+## O que você vai compor
+
+O capítulo I da parte I do tomo I de *Война и мир* (*Guerra e paz*), completo, segundo as Obras completas (tomo 9, 1937), em uma página de 130 × 200 mm, a da folha russa 84 × 108/32. O texto vai em Old Standard de 10,5 sobre 13,2 pt, 34 linhas de 100 mm. Anna Pávlovna e o príncipe Vassíli falam metade em francês; as traduções do próprio Tolstói ficam ao pé, com asteriscos que recomeçam em cada página. Os títulos, em Oranienbaum, escrevem por extenso *Том первый* e *Часть первая*. Antes vem uma folha de rosto em preto e vermelho-tijolo, com uma nota na língua da edição no verso.
+
+## Preparo
+
+### 1 · Definir o idioma e os asteriscos
+
+O código é [a resposta curta](#a-resposta-curta) acima. `locale: 'ru'` hifeniza com os padrões russos, mantém uma preposição, um número ou um travessão [com a sua palavra](/pt/docs/cyrillic-layout#palavras-que-ficam-juntas) e [conta as notas por página](/pt/docs/cyrillic-layout#notas-numeradas-por-página). `numberFormat: 'symbols'` as marca com asteriscos. A chamada se digita onde o russo a põe, antes do ponto ou da vírgula e depois da interrogação, e o motor não deixa o ponto cair na linha seguinte. Uma medida de 100 mm é estreita para tantos laços; daí um pouco de tracking. Cada trecho em francês fica em `:ltr[…]{lang=fr}` e se divide pelos padrões do francês.
+
+### 2 · Tirar a página da folha
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` dá os 130 × 200 mm da [GOST 5773](/pt/docs/cyrillic-layout#formatos-e-lombadas). A margem inferior é calculada a partir de 34 linhas, e `mirror` inverte os lados nas pares.
+
+### 3 · Espacejar uma palavra, acentuar uma vogal
+
+<Excerpt region="stress" />
+
+Os livros russos da época espacejavam uma palavra para destacá-la. A [разрядка](/pt/docs/cyrillic-layout#ênfase-acentos-e-verso) é um estilo de caractere com `letterSpacing`, reservado aqui às duas palavras que a edição traz em itálico, *грипп* e *рап*. O acento é U+0301 depois da vogal, como em *что́* e *сто́ит*.
+
+### 4 · Escrever o tomo e a parte por extenso
+
+<Excerpt region="volume" />
+
+[`{1:ordinal-masculine}`](/pt/docs/cyrillic-layout#numeração-com-letras-e-por-extenso) e `{2:ordinal}` escrevem os contadores por extenso na língua do documento, e `numberPosition: 'replace'` os imprime no lugar do título. O Markdown diz `# Том` e `## Часть`, e ninguém precisa redigitar um número.
+
+### 5 · Os cabeçalhos
+
+<Excerpt region="heads" />
+
+O autor vai sobre as pares e o título com seu tomo sobre as ímpares, em itálico e acima de um fio fino. `pages: 'body'` deixa limpa a abertura, que leva o número ao pé.
+
+### 6 · Uma folha de rosto a duas cores
+
+<Excerpt region="front" />
+
+A moldura está no cabeçalho da seção, onde pode cobrir a página inteira; os textos vêm do título e dos seus atributos.
+
+## Erros comuns
+
+- Mais de três ou quatro asteriscos por página atrasam o leitor, e a página 9 chega a cinco. Junte em uma só nota as traduções de uma mesma fala, como faz esta receita, ou use algarismos com `numberFormat: 'decimal'`.
+- Uma chamada digitada depois do ponto fica depois do ponto. A ordem é a do Markdown.

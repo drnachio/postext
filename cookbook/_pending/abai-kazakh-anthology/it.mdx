@@ -1,0 +1,41 @@
+---
+title: "Abaj e cinque poeti della steppa, antologia kazaka"
+summary: "Un’antologia di otto pagine in sei lingue cirilliche: un libro kazako, una poesia per lingua, glosse a piè di pagina e ornamento di feltro."
+plain: "Una piccola antologia che si apre con Abaj e prosegue con poesie in kirghiso, tataro, baschiro, mongolo e tagico. Le parole difficili sono spiegate in kazako a piè di pagina, e l’ornamento viene dai tappeti di feltro della steppa."
+description: "Abaj, Toktogul, Tukaj, Akmulla, Natsagdorj e Rudaki in un libro Postext: locale 'kk', versi per lingua, note per pagina e bordure shyrdak."
+question: "Come compongo un’antologia in kazako, kirghiso, tataro, baschiro, mongolo e tagico?"
+aliases: ["kazako", "kirghiso", "tataro", "baschiro", "mongolo", "tagico", "Abaj", "antologia", "glosse", "shyrdak", "poesia della steppa", "Қазақша", "Абай", "шырдақ", "қошқар мүйіз"]
+---
+
+## Che cosa comporrai
+
+Дала үні (*La voce della steppa*), un fascicolo di 145 × 215 mm in otto pagine. La copertina è un tappeto di feltro a piastrelle di corna d’ariete sopra il titolo e l’indice. La *Prima parola* di Abaj e la prima strofa delle sue *Ottave* riempiono una doppia pagina; una poesia in kirghiso, tataro, baschiro, mongolo e tagico occupa una pagina ciascuna, sotto un pannello nel colore del poeta con il numero romano, il titolo, il nome, le date e la lingua. Le parole arcaiche o straniere sono glossate in kazako al piede. Il testo è in Alegreya, i titoli in Piazzolla. Solo il colophon segue la lingua dell’edizione.
+
+## Preparazione
+
+### 1 · Un libro kazako con poesie in altre cinque lingue
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'kk'` dà al libro la [sillabazione](/it/docs/cyrillic-layout#sillabazione-in-dodici-lingue), le [parole tenute insieme](/it/docs/cyrillic-layout#parole-tenute-insieme) e le [note](/it/docs/cyrillic-layout#note-contate-per-pagina), contate di nuovo a ogni pagina e rientrate di 1,5 em. Ognuna delle altre poesie è un `:::verse{lang=ky}`, composto e marcato nella sua lingua nel PDF e nell’HTML. `align: 'center'` centra ogni poesia sul verso più lungo, `keepStanzas: 8` tiene la strofa in una pagina e due spazi all’inizio del verso lo fanno rientrare.
+
+### 2 · Un pannello di feltro nel colore del poeta
+
+<Excerpt region="opener" />
+
+Il titolo porta ciò che il pannello stampa: `# Үлгү ырлар {tone="blue" author="Тоқтоғұл Сатылғанов" when="1864–1933" tongue="қырғызша"}`. `panel-{attr.tone}` nomina il disegno, così un progetto serve per quattro colori, e lo stesso `author` arriva all’indice e al piede. `numberingTemplate: '{1:I}'` scrive il numero romano. Un secondo brano dello stesso poeta usa lo stile `run-on`, senza salto di pagina e con una bordura stretta.
+
+### 3 · L’indice in copertina
+
+<Excerpt region="cover" />
+
+Il titolo di copertina riserva il tappeto e il titolo con `minHeight`, e `:::toc` segue nel flusso. `toc.subtitle` stampa sotto ogni titolo il suo `author`. La copertina non è numerata né elencata.
+
+### 4 · Corna d’ariete da semicerchi
+
+<Excerpt region="art" />
+
+Un corno è fatto di due semicerchi, di raggio 10 e poi 6, su uno stelo comune. Quattro coppie ruotate attorno a un rombo fanno la piastrella; una fila di coppie, una in su e una in giù, la bordura. Tratto e vuoto sono quasi della stessa larghezza, come in uno *shyrdak*, dove ogni feltro è tagliato per incastrarsi nell’altro.
+
+## Errori frequenti
+
+- Controlla il carattere lettera per lettera prima di sceglierlo. Alegreya e Piazzolla hanno ә ғ қ ң ө ұ ү һ ҙ ҫ ҡ ҳ ҷ ӣ ӯ; a Literata, Spectral e Old Standard ne mancano alcune. Vengono dai file `cyrillic-ext` che `kitCyrillicFonts` carica.
+- Un titolo senza `tone` non nomina alcun disegno, e il suo pannello resta vuoto. Dai a ogni poesia uno dei quattro.

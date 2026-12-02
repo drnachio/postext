@@ -1,0 +1,41 @@
+---
+title: "Doze idiomas cirílicos em um mostruário tipográfico"
+summary: "Um mostruário de quatro páginas: um artigo em doze idiomas cirílicos, cada um dividido por suas regras e com suas formas locais."
+plain: "A folha de amostras de uma fundição com o mesmo artigo em doze idiomas escritos em cirílico, do russo ao mongol. Cada trecho divide as palavras segundo o seu idioma; búlgaro, sérvio e macedônio mostram as letras que desenham de outro jeito."
+description: "Russo, ucraniano, búlgaro, sérvio, cazaque, tadjique, mongol e mais cinco idiomas em um documento Postext, com hifenização por idioma e formas locl."
+question: "Como componho vários idiomas cirílicos num documento, cada um com sua hifenização e suas formas?"
+aliases: ["cirílico", "formas locais", "locl", "cirílico búlgaro", "itálico sérvio", "macedônio", "cazaque", "mongol", "hifenização por idioma", "mostruário tipográfico", "кириллица", "Source Serif 4"]
+---
+
+## O que você vai compor
+
+Um mostruário de 205 × 260 mm em quatro páginas. A capa é um muro de doze ladrilhos, cada um com uma letra própria de um alfabeto. Duas páginas lado a lado reúnem doze fichas, seis idiomas eslavos à esquerda e cazaque, quirguiz, tártaro, basquir, tadjique e mongol à direita: o nome, as letras especiais em vermelhão, o artigo 1 da Declaração Universal dos Direitos Humanos em colunas justificadas, um verso de um autor do idioma e o alfabeto. A última página mostra as formas locais em corpo grande e a palavra “biblioteca” dividida nos doze.
+
+## Preparo
+
+### 1 · Nomear duas vezes o idioma de cada trecho
+
+O código é [a resposta curta](#a-resposta-curta) acima. `lang` em um bloco `:::paragraphs` declara o idioma do seu texto: escolhe os [padrões que dividem suas palavras](/pt/docs/cyrillic-layout#hifenização-em-doze-idiomas), e o texto é medido, pintado e incorporado com as formas que a fonte guarda para esse idioma, e fica marcado com ele no PDF e no HTML. Um trecho dentro de uma linha usa um isolado, `:ltr[…]{lang=bg}`. As colunas têm 54 mm: divide-se a partir de duas letras e uma linha aceita até 20 ‰ de espacejamento.
+
+### 2 · Um título, quatro dados
+
+<Excerpt region="entry" />
+
+O código, o número de letras e as letras que o russo não tem viajam no título: `## Українська {code="uk" letters="33 буквы" special="Ґ Є І Ї"}`. O desenho os imprime sob um fio grosso, e `minHeight` dá a todas as fichas a mesma cabeça, de modo que os textos de uma fileira começam na mesma linha.
+
+### 3 · Um muro de letras
+
+<Excerpt region="cover" />
+
+As doze letras da capa são os atributos `l1` a `l12` do seu título, e o desenho monta uma caixa e um texto para cada uma a partir de uma lista de tintas. Trocar uma letra é trocar o Markdown. Os ladrilhos partem do canto da página e chegam ao corte.
+
+### 4 · Formas locais, linha a linha
+
+<Excerpt region="forms" />
+
+A mesma sequência passa pela fonte em russo e depois em búlgaro; em itálico, em russo, sérvio e macedônio. Source Serif 4 tem os três conjuntos. Tabulações alinham as linhas, e cada uma é um isolado em seu idioma. [Ênfase e formas locais](/pt/docs/cyrillic-layout#ênfase-acentos-e-verso) lista as letras que mudam.
+
+## Erros comuns
+
+- A fonte precisa ter as formas. PT Serif não tem nenhuma para esses idiomas; Vollkorn e Lora têm as búlgaras e as sérvias. Sem elas, o isolado ainda divide e marca o texto, mas as letras continuam russas.
+- Também precisa ter as letras. Ә, Ғ, Ң, Ҙ, Ҷ e Ӯ estão no arquivo `cyrillic-ext` da família, que `kitCyrillicFonts` carrega; faltam algumas em Literata e Spectral.

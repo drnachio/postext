@@ -1,0 +1,54 @@
+---
+title: "Les vers en escalier de Maïakovski, saisis et composés"
+summary: "Un poème entier de Maïakovski, 1929, en quatre pages rouges et noires : chaque marche se saisit avec un signe plus et la dernière phrase tient dans le rouge."
+plain: "Un célèbre poème soviétique dont les vers descendent la page comme un escalier. Chaque marche commence là où finit celle du dessus, et les pages sont en rouge et noir, comme les affiches de l'époque."
+description: "Composer des vers en escalier (lesenka) avec Postext : lignes de :::verse avec +, numéros toutes les dix marches, couverture constructiviste en tracés."
+question: "Comment composer des vers en escalier, la lesenka de Maïakovski, chaque marche au bout de la précédente ?"
+aliases: ["lesenka", "лесенка", "vers en escalier", "Maïakovski", "Маяковский", "constructivisme", "Lissitzky", "vers brisé", "poésie"]
+pageNotes: { "1": "La couverture : un passeport rouge incliné sur un disque crème et un coin noir, une barre noire derrière lui, et dessous le titre en capitales étroites très grasses, ses deux premières parties en escalier.", "2": "Le poème commence : des marches en Golos Text qui descendent vers la droite, une sur dix numérotée en rouge dans la marge, le folio dans un onglet noir au bord.", "4": "La fin du poème au-dessus d'un aplat rouge sur tout le pied de la page, où la dernière phrase est composée en grand, en crème et en marches." }
+---
+
+## Ce que vous allez composer
+
+*Стихи о советском паспорте* (*Vers sur le passeport soviétique*, 1929), en entier, sur quatre pages de 170 × 260 mm. Maïakovski brisait ses vers en marches, chacune partant du point où finit la précédente, et les Œuvres complètes comptent chaque marche pour une ligne. Le poème occupe 43, 43 et 29 marches par page en Golos Text de 12,5 sur 14,6 pt, les mots qui nomment le passeport en rouge très gras. La dernière phrase se tient dans un aplat rouge au pied de la page 4. La couverture, les onglets des folios et l'aplat sont des formes plates en noir, rouge et papier écru, dans l'esprit des maquettes d'El Lissitzky pour Maïakovski.
+
+## Préparation
+
+### 1 · Saisir chaque marche avec un signe plus
+
+Le code est [la réponse courte](#la-réponse-courte) ci-dessus. Dans un bloc [`:::verse`](/fr/docs/document-format-directives#verse), la première marche d'un vers se saisit telle quelle et les suivantes commencent par `+ `. Le moteur la place à une espace de mot de la fin de la marche du dessus. Il n'y a ni espaces ni tabulations à compter, si bien qu'un autre caractère ou un autre corps emporte tout l'escalier. Une marche qui dépasserait la justification recule jusqu'à tenir ; seule une marche plus large que la justification passe à la ligne, en retrait sous son propre début.
+
+### 2 · Hausser le ton en rouge
+
+<Excerpt region="loud" />
+
+Les livres que Lissitzky a dessinés pour Maïakovski crient par la graisse et la couleur. Un [style de caractère](/fr/docs/configuration-styles#styles-de-caractère) s'en charge : `:span[Но эту…]{style="loud"}` prend le Golos Text 900 et le rouge, et comme la marche suivante se mesure depuis sa fin, l'escalier reste juste.
+
+### 3 · Numéroter une marche sur dix
+
+<Excerpt region="numbers" />
+
+[`lineNumbers`](/fr/docs/configuration-notes-references#numéros-de-ligne) compte les lignes d'un poème, et une marche est une ligne. Le poème est écrit à raison d'un bloc par page ; `lineStart=44` et `lineStart=87` poursuivent le compte. La colonne part du bord rogné, pour que l'aplat rouge aille à fond perdu ; le style de paragraphe rentre les vers de 38 mm et un `gap` négatif ramène les numéros vers l'intérieur.
+
+### 4 · Dessiner la couverture avec des tracés
+
+<Excerpt region="cover" />
+
+Les [tracés](/fr/docs/configuration-headers-footers#éléments-tracé) reçoivent des points en millimètres grâce à un `viewBox` aux dimensions de la page. Ils ne tournent pas, aussi `bar` calcule ses quatre coins sur une pente de 17 degrés. Les formes sont dans l'en-tête avec `pages: 'opener'`, car le dessin d'un titre est coupé au pied de la zone de texte. Le titre descend lui aussi en escalier : *о советском* est ancré à droite de *Стихи*.
+
+### 5 · Le folio dans un onglet
+
+<Excerpt region="pages" />
+
+Un rectangle noir collé au bord extérieur porte le numéro de page, à gauche sur les versos et à droite sur les rectos, en souvenir des onglets découpés de *Pour la voix*. `pages: 'body'` l'écarte de la couverture.
+
+### 6 · Finir sur un aplat rouge
+
+<Excerpt region="finale" />
+
+Les cinq dernières marches forment un `:::callout` à part, fixé au pied de la page et large comme elle. Le bloc intérieur prend le style `shout` : Sofia Sans Extra Condensed 900 en 29 pt. L'achevé d'imprimer est un second encadré dessous, et la bande de papier entre les deux est le filet blanc d'une affiche.
+
+## Erreurs fréquentes
+
+- Un vers qui commence vraiment par un signe plus s'écrit `\+`.
+- Dans un corps plus grand, les marches d'un vers long manquent de place et les dernières reculent, ce qui a l'air d'une faute. La phrase de l'aplat rouge demande 123 mm en 29 pt ; vérifiez le vers le plus long avant de l'agrandir.

@@ -2249,7 +2249,7 @@
     "bodyWordTies": "Kurzes Wort am Zeilenende",
     "bodyWordTiesTooltip": "In einer kyrillisch geschriebenen Sprache: eine Präposition, Konjunktion oder Partikel aus einem oder zwei Buchstaben am Zeilenende, Initialen getrennt vom Namen, eine Zahl getrennt von ihrer Einheit oder ein Gedankenstrich am Zeilenanfang. Aus setzt die Zeilen, wie sie kommen. Warnen setzt sie ebenso und listet jede solche Zeile unter Prüfung auf. Vermeiden gibt dem Umbruch einen Preis, und der Zeilenumbruch setzt den Absatz anders, wo der Wortabstand es erlaubt. Braucht den optimalen Zeilenumbruch. Standard: Vermeiden in diesen Sprachen.",
     "bodyWordTiePenalty": "Strafwert für kurze Wörter",
-    "bodyWordTiePenaltyTooltip": "Was ein Umbruch nach einem kurzen Wort den Zeilenumbruch bei „Vermeiden“ kostet, als Strafpunkte, die zum Absatz addiert werden: eine bis an die Grenze des Wortabstands gedehnte Zeile kostet etwa 10000. Bei 0 bleiben alle. Standard: 10000.",
+    "bodyWordTiePenaltyTooltip": "Was ein Umbruch zwischen zwei solchen Wörtern den Zeilenumbruch bei „Vermeiden“ kostet, als Strafpunkte, die zum Absatz addiert werden: eine bis an die Grenze des Wortabstands gedehnte Zeile kostet etwa 10000. Bei 0 bleiben alle. Standard: 50000; ein kurzes Wort kostet die Hälfte.",
     "bodyHyphenationMinWordLength": "Kürzestes getrenntes Wort",
     "bodyHyphenationMinWordLengthTooltip": "Kürzere Wörter werden nie getrennt. Ohne Wert gilt der Wert der Trennsprache, der hier angezeigt wird.",
     "bodyHyphenationLeftMin": "Buchstaben vor dem Trennstrich",

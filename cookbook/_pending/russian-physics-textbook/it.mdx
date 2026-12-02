@@ -1,0 +1,47 @@
+---
+title: "Un paragrafo di un libro di fisica russo"
+summary: "Il § 14 di un libro di fisica russo: Рис. 1, titolo di tabella su due righe, tg e arctg nelle formule, note per pagina e liste 1) а)."
+plain: "Quattro pagine di un libro scolastico russo di fisica su un corpo in discesa. Il disegno, la tabella, il problema svolto e le domande hanno etichette e numeri dei libri scolastici russi."
+description: "Un paragrafo di libro scolastico russo con Postext: locale 'ru', Рис. e Таблица, tg e virgola decimale, riquadro della regola, «Дано» e liste 1) а)."
+question: "Come compongo un libro scolastico russo con Рис., titolo di tabella su due righe, liste 1) а) e tg?"
+aliases: ["russo", "cirillico", "libro di testo", "fisica", "учебник", "физика", "Рис.", "Таблица", "tg", "arctg", "virgola decimale", "lower-russian", "Дано", "problema svolto", "piano inclinato", "MathJax", "60x90/16"]
+---
+
+## Che cosa comporrai
+
+Un paragrafo di un libro immaginario di fisica della nona classe, su un corpo sul piano inclinato, a 145 × 215 mm, il formato che gli editori russi chiamano 60 × 90/16. Si apre con «§ 14» su una linguetta blu. La Рис. 1 disegna le forze; la Таблица 1 dà l’attrito di sei coppie di materiali, con l’angolo limite calcolato da tg α. Un riquadro dice che cosa ricordare e un problema svolto sta in due celle, «Дано» e «Решение». Le domande si numerano 1), 2) e, dentro, а), б). Il testo è PT Serif 10 su 13,6 pt, titoli e didascalie Golos Text, le formule MathJax. La pagina è russa in tutte le edizioni ed è scritta per questa ricetta; solo il colophon cambia lingua.
+
+## Preparazione
+
+### 1 · Un solo locale per testo, note ed etichette
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `locale: 'ru'` sillaba con gli schemi russi, tiene в, на o с sulla riga della parola che segue e 0,4 con кг, e riconta le note in ogni pagina ([composizione in cirillico](/it/docs/cyrillic-layout)). `defaultResourceTypes('ru')` consegna Рис. con la didascalia sotto e Таблица con il numero a destra e il titolo centrato sotto ([risorse](/it/docs/configuration-resources)). `numberFormat: 'lower-russian'` ordina una lista con а), б), в) e salta ё, й, ъ, ы e ь ([liste e matematica](/it/docs/configuration-lists-math)). MathJax conosce `\tg`, `\ctg` e `\arctg`, i nomi della scuola russa.
+
+### 2 · Il § 14 su una linguetta
+
+<Excerpt region="headings" />
+
+`# Тело на наклонной плоскости {startAt=14 kicker="…"}` dà al paragrafo il numero 14, e `numberingTemplate: '§ {1}'` lo stampa come § 14. Il disegno posa un riquadro blu al vivo dall’angolo della pagina fino al numero; `minHeight` dà cinque righe all’apertura. La testatina della pagina dispari prende lo stesso numero con `{chapterNumber}`. `## Вопросы {style="plain"}` usa lo stile di titolo che mette in rosso ciò che fa lo studente.
+
+### 3 · Un riquadro per la regola, una banda per il problema
+
+<Excerpt region="boxes" />
+
+Due stili di riquadro condividono il corpo e si distinguono per il fondo: `rule` mette «Запомните» su azzurro dietro una banda di 3 pt, `problem` ha una banda rossa e nessun fondo. `firstLineIndent: 0` toglie il rientro alla prima riga del riquadro, mentre i capoversi della pagina hanno tutti 1,5 em.
+
+### 4 · Una figura con le lettere di MathJax
+
+<Excerpt region="figure" />
+
+Un SVG disegnato come immagine non può usare i caratteri della pagina, quindi le sue lettere sono tracciati di MathJax dati da `renderMath`, con `\vec{N}` e `m\vec{g}` come nel testo. La pendenza è di 25°, e la freccia N è lunga quanto la componente di mg perpendicolare al piano, come nella fisica. `:ref{id="sily"}` stampa «рис. 1» nella frase.
+
+### 5 · Una tabella calcolata e «Дано | Решение»
+
+<Excerpt region="tables" />
+
+`Math.atan(mu)` riempie la colonna degli angoli e `replace('.', ',')` scrive la virgola decimale. La soluzione è una seconda tabella di una riga: manca `headerRowCount` e il tipo di risorsa `given` non ha etichetta, così il riquadro mostra due celle senza titolo. `:ref{id="ugly" text="таблице 1"}` porta la parola nel caso che la frase chiede.
+
+## Errori frequenti
+
+- Scrivi la virgola decimale come `9{,}8`. Una virgola sola è punteggiatura per TeX e compone 9, 8 con uno spazio.
+- Componi il quadrato di `м/с^2^` nel testo con `^2^`. Il carattere ² esce dal font in un’altra misura e un altro peso.

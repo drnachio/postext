@@ -152,6 +152,7 @@ export function renderSegments(
   let x = startX;
   let currentFont = '';
   let currentFill = '';
+  let spacing = tracking;
   const paint = cjk
     ? (text: string, px: number, py: number): void => fillWordsText(ctx, text, px, py)
     : (text: string, px: number, py: number): void => fillContextText(ctx, text, px, py);
@@ -193,6 +194,8 @@ export function renderSegments(
       continue;
     }
     if (seg.chip) {
+      // A chip is measured at the block's tracking.
+      if (spacing !== tracking) setLetterSpacing(ctx, (spacing = tracking));
       paintChip(ctx, seg.chip, x, baseline, (run) =>
         pickSegmentColor(!!run.bold, !!run.italic, style.color, style.boldColor, style.italicColor));
       x += seg.width;
@@ -224,9 +227,13 @@ export function renderSegments(
       ctx.fillStyle = fill;
       currentFill = fill;
     }
-    fillSegmentWord(ctx, seg, x, baseline + (seg.baselineShift ?? 0), tracking, paint, runStyle);
+    // A run of a character style has its own letter spacing on top (#1747).
+    const segSpacing = tracking + (seg.tracking ?? 0);
+    if (segSpacing !== spacing) setLetterSpacing(ctx, (spacing = segSpacing));
+    fillSegmentWord(ctx, seg, x, baseline + (seg.baselineShift ?? 0), segSpacing, paint, runStyle);
     x += seg.width;
   }
+  if (spacing !== tracking) setLetterSpacing(ctx, tracking);
 }
 
 /** Whether a segment of a line set word by word paints differently from
@@ -234,7 +241,7 @@ export function renderSegments(
  *  `:sideways`) keeps its segment apart. */
 export function segmentIsStyled(s: VDTLineSegment): boolean {
   return !!s.bold || !!s.italic || s.kind === 'math' || s.kind === 'score' || s.kind === 'swatch' || s.kind === 'chip' || s.refResourceId !== undefined
-    || s.fontString !== undefined || s.color !== undefined || s.baselineShift !== undefined
+    || s.fontString !== undefined || s.color !== undefined || s.baselineShift !== undefined || s.tracking !== undefined
     || s.tcy !== undefined || s.orientation !== undefined || s.labelTab !== undefined || s.runs !== undefined || s.sideMarker !== undefined
     // A word with no letter painted in the script of its context (#725).
     || s.leader !== undefined || s.scriptContext !== undefined

@@ -2246,7 +2246,7 @@
     "bodyWordTies": "Palavra curta no fim da linha",
     "bodyWordTiesTooltip": "Em uma língua escrita em cirílico: uma preposição, conjunção ou partícula de uma ou duas letras no fim da linha, iniciais separadas do sobrenome, um número separado da unidade ou um travessão que abre a linha. Inativa compõe as linhas como saem. Aviso compõe-nas igual e lista cada uma em Revisão. Evitar põe um preço na quebra, e a quebra de linha compõe o parágrafo de outro modo onde o espaçamento entre palavras permite. Precisa da quebra de linha ótima. Padrão: Evitar nessas línguas.",
     "bodyWordTiePenalty": "Penalização de palavra curta",
-    "bodyWordTiePenaltyTooltip": "O que custa à quebra de linha, com a regra em Evitar, quebrar depois de uma palavra curta, em deméritos somados ao parágrafo: uma linha esticada até o limite do espaçamento custa cerca de 10000. Com 0 passam todas. Padrão: 10000.",
+    "bodyWordTiePenaltyTooltip": "O que custa à quebra de linha, com a regra em Evitar, quebrar entre duas dessas palavras, em deméritos somados ao parágrafo: uma linha esticada até o limite do espaçamento custa cerca de 10000. Com 0 passam todas. Padrão: 50000; uma palavra curta custa a metade.",
     "bodyHyphenationMinWordLength": "Palavras com pelo menos",
     "bodyHyphenationMinWordLengthTooltip": "Palavras com menos letras nunca são divididas. Sem definir, as do idioma de hifenização, mostradas aqui.",
     "bodyHyphenationLeftMin": "Letras antes do hífen",

@@ -2249,7 +2249,7 @@
     "bodyWordTies": "行末的短词",
     "bodyWordTiesTooltip": "用于以西里尔字母书写的语言：行末留下一两个字母的前置词、连词或语气词，姓名缩写与姓氏分开，数字与单位分开，或破折号位于行首。“关闭”按原样排行。“警告”照样排行，并在“检查”中逐一列出这些行。“避免”给此处的断行加上代价，让断行在词距允许的范围内重排段落。需要开启最优断行。这些语言默认为“避免”。",
     "bodyWordTiePenalty": "短词断行惩罚",
-    "bodyWordTiePenaltyTooltip": "规则为“避免”时，在短词之后断一次行给断行增加的缺陷值（计入段落）：拉伸到词距上限的一行约为10000。为0时全部放行。默认值为10000。",
+    "bodyWordTiePenaltyTooltip": "规则为“避免”时，在两个这样的词之间断一次行给断行增加的缺陷值（计入段落）：拉伸到词距上限的一行约为10000。为0时全部放行。默认值为50000，短词只算一半。",
     "bodyHyphenationMinWordLength": "最短断字词长",
     "bodyHyphenationMinWordLengthTooltip": "字母少于此数的单词不断词。未设置时使用断词语言的值，即此处显示的值。",
     "bodyHyphenationLeftMin": "连字符前的字母数",

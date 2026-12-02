@@ -1,0 +1,47 @@
+---
+title: "Un apartado de un libro de física ruso"
+summary: "El § 14 de un libro de física ruso: Рис. 1, título de tabla en dos líneas, tg y arctg en las fórmulas, notas por página y listas 1) а)."
+plain: "Cuatro páginas de un libro escolar ruso de física sobre un cuerpo en una pendiente. El dibujo, la tabla, el problema resuelto y las preguntas llevan los rótulos y números de los libros escolares rusos."
+description: "Un apartado de libro escolar ruso con Postext: locale 'ru', rótulos Рис. y Таблица, tg y coma decimal, recuadro de regla, «Дано» y listas 1) а)."
+question: "¿Cómo compongo un libro escolar ruso con Рис., título de tabla en dos líneas, listas 1) а) y tg?"
+aliases: ["ruso", "cirílico", "libro de texto", "física", "учебник", "физика", "Рис.", "Таблица", "tg", "arctg", "coma decimal", "lower-russian", "Дано", "problema resuelto", "plano inclinado", "MathJax", "60x90/16"]
+---
+
+## Lo que vas a componer
+
+Un apartado de un libro imaginario de física de noveno curso, sobre un cuerpo en un plano inclinado, a 145 × 215 mm, el formato que los editores rusos llaman 60 × 90/16. Se abre con «§ 14» en una pestaña azul. La Рис. 1 dibuja las fuerzas; la Таблица 1 da el rozamiento de seis pares de materiales, con el ángulo límite calculado a partir de tg α. Un recuadro dice lo que hay que recordar y un problema resuelto va en dos celdas, «Дано» y «Решение». Las preguntas se numeran 1), 2) y, dentro, а), б). El texto es PT Serif de 10 sobre 13,6 pt, títulos y pies Golos Text, las fórmulas MathJax. La página está en ruso en todas las ediciones y se escribió para esta receta; solo el colofón cambia de lengua.
+
+## Elaboración
+
+### 1 · Un locale para el texto, las notas y los rótulos
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `locale: 'ru'` parte las palabras con los patrones rusos, deja в, на o с en la línea de la palabra que sigue y 0,4 con кг, y cuenta las notas de nuevo en cada página ([composición en cirílico](/es/docs/cyrillic-layout)). `defaultResourceTypes('ru')` entrega Рис. con su pie debajo y Таблица con el número a la derecha y el título centrado debajo ([recursos](/es/docs/configuration-resources)). `numberFormat: 'lower-russian'` ordena una lista con а), б), в) y se salta ё, й, ъ, ы y ь ([listas y matemáticas](/es/docs/configuration-lists-math)). MathJax conoce `\tg`, `\ctg` y `\arctg`, los nombres de la escuela rusa.
+
+### 2 · § 14 en una pestaña
+
+<Excerpt region="headings" />
+
+`# Тело на наклонной плоскости {startAt=14 kicker="…"}` da al apartado el número 14, y `numberingTemplate: '§ {1}'` lo imprime como § 14. El diseño lleva un cuadro azul a sangre desde la esquina de la página hasta la base del número; `minHeight` da cinco líneas a la apertura. El folio explicativo de la página impar toma el mismo número con `{chapterNumber}`. `## Вопросы {style="plain"}` usa el estilo de título que pone en rojo lo que hace el alumno.
+
+### 3 · Un recuadro para la regla, una franja para el problema
+
+<Excerpt region="boxes" />
+
+Dos estilos de recuadro comparten el cuerpo y se distinguen por el fondo: `rule` pone «Запомните» sobre azul pálido tras una franja de 3 pt, `problem` lleva una franja roja y ningún fondo. `firstLineIndent: 0` deja sin sangría la primera línea de un recuadro, mientras que los párrafos de la página llevan todos 1,5 em.
+
+### 4 · Una figura rotulada con MathJax
+
+<Excerpt region="figure" />
+
+Un SVG dibujado como imagen no puede usar los tipos de la página, así que sus letras son trazados de MathJax que da `renderMath`, con `\vec{N}` y `m\vec{g}` como en el texto. La pendiente es de 25°, y la flecha N mide lo mismo que la componente de mg perpendicular al plano, como en la física. `:ref{id="sily"}` imprime «рис. 1» en la frase.
+
+### 5 · Una tabla calculada y «Дано | Решение»
+
+<Excerpt region="tables" />
+
+`Math.atan(mu)` llena la columna de ángulos y `replace('.', ',')` escribe la coma decimal. La solución es una segunda tabla de una fila: no hay `headerRowCount` y el tipo de recurso `given` no tiene rótulo, así que el recuadro muestra dos celdas sin título. `:ref{id="ugly" text="таблице 1"}` lleva la palabra en el caso que pide la frase.
+
+## Errores frecuentes
+
+- Escribe la coma decimal como `9{,}8`. Una coma suelta es puntuación para TeX y compone 9, 8 con un espacio.
+- Compón el cuadrado de `м/с^2^` en el texto con `^2^`. El carácter ² sale del tipo a otro tamaño y otro peso.

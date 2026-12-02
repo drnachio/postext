@@ -464,7 +464,7 @@ export interface BodyTextConfig {
   wordTies?: CompositionRule;
   /** Cost of a break between two such words under `wordTies: 'avoid'`, in
    *  demerits added to the paragraph's (see {@link citationBreakPenalty});
-   *  a preposition or a particle costs half of it. Default 10000. */
+   *  a preposition or a particle costs half of it. Default 50000. */
   wordTiePenalty?: number;
   /** When true, list items also receive the runt penalty (not just paragraphs).
    *  Only effective when `avoidRunts` is true. Default true. */

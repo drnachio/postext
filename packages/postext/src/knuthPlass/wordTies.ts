@@ -15,7 +15,8 @@ import { WORDS_AND_SPACES_RE, isBreakingSpace } from '../measure/spaces.js';
  *   its unit or sign («5 кг», «№ 7», «§ 3», «1812 г.», «XIX в.»), the parts
  *   of an abbreviation («и т. д.», «н. э.»), an abbreviation with what it
  *   names («рис. 5», «им. Чехова»), the groups of a large number
- *   («1 000 000»), and the space before a dash, which starts no line.
+ *   («1 000 000»), the space before a dash, which starts no line, and a
+ *   word of one or two letters that opens a sentence («В лесу»).
  */
 export interface WordTie {
   /** Offset of the space. */
@@ -110,6 +111,8 @@ const INITIAL = /^\p{Lu}\.(?:-?\p{Lu}\.)*$/u;
 const SURNAME = /^\p{Lu}\p{L}+/u;
 const DIGITS = /^\d+(?:[.,–—-]\d+)*$/;
 const ROMAN = /^[IVXLCDMІХ]+(?:[–—-][IVXLCDMІХ]+)?$/;
+const OPENS_SENTENCE = /^\p{Lu}\p{Ll}?$/u;
+const SENTENCE_END = /[.!?…][»”“")\]]*$/u;
 const ABBREVIATED = /^\p{Ll}{1,4}\.$/u;
 
 /** The ties of `text` in `language` (an ISO 639 code), in order of offset. */
@@ -158,6 +161,6 @@ function tieBetween(a: string, b: string, next: string | undefined, prev: string
     if (DIGITS.test(right) || ROMAN.test(right) || (/^(?:им|ім|ул|вул|г|акад|проф|праф|св|бул)$/u.test(left.slice(0, -1).toLowerCase()) && SURNAME.test(b))) return 'strict';
   }
   if (rules.prev.has(right.toLowerCase())) return 'soft';
-  if (rules.next.has(left.toLowerCase())) return 'soft';
+  if (rules.next.has(left.toLowerCase())) return OPENS_SENTENCE.test(left) && (prev === undefined || SENTENCE_END.test(prev)) ? 'strict' : 'soft';
   return undefined;
 }

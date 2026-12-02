@@ -8,10 +8,16 @@ const ties = (text: string, language = 'ru') => wordTies(text, language).map((t)
 describe('word ties (#1747)', () => {
   it('keeps a preposition or a conjunction with the next word', () => {
     expect(ties('Он жил в лесу и пел')).toEqual(['в лесу', 'и пел']);
-    expect(ties('«В лесу было тихо»')).toEqual(['«В лесу']);
+    expect(ties('«В лесу было тихо»')).toEqual(['!«В лесу']);
     expect(ties('Жив у лісі з мамою', 'uk')).toEqual(['у лісі', 'з мамою']);
     expect(ties('Къща на хълма', 'bg')).toEqual(['на хълма']);
     expect(ties('Кућа на брду', 'sr')).toEqual(['на брду']);
+  });
+
+  it('holds a short word that opens a sentence', () => {
+    expect(ties('Он ушёл. В лесу тихо')).toEqual(['!В лесу']);
+    expect(ties('Он ушёл в лес. И пел')).toEqual(['в лес.', '!И пел']);
+    expect(ties('(слово). Но вышло. Над лесом')).toEqual(['!Но вышло.', 'Над лесом']);
   });
 
   it('keeps a particle with the word before it', () => {
@@ -54,7 +60,7 @@ describe('word ties (#1747)', () => {
   });
 
   it('is avoided by default in a document written in Cyrillic', () => {
-    expect(spaceBreaking(resolveBodyTextConfig(undefined, 'ru'))).toEqual({ citations: 0, operators: 0, ties: 10000, tieLanguage: 'ru' });
+    expect(spaceBreaking(resolveBodyTextConfig(undefined, 'ru'))).toEqual({ citations: 0, operators: 0, ties: 50000, tieLanguage: 'ru' });
     expect(spaceBreaking(resolveBodyTextConfig({ wordTies: 'allow' }, 'ru'))).toBeUndefined();
     expect(resolveBodyTextConfig(undefined, 'sr-Latn').wordTies).toBe('allow');
     expect(stripBodyTextDefaults({ wordTies: 'avoid' }, 'ru')).toBeUndefined();

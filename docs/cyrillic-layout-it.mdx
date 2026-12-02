@@ -83,10 +83,10 @@ I redattori russi non separano certe parole a fine riga, e nemmeno quelli delle 
 
 Ogni lingua ha il suo elenco di parole; una lingua che non ne ha (kazako, kirghiso, tataro, baschiro, mongolo) conserva i numeri, i nomi e la lineetta. I legami valgono nei paragrafi, nei titoli, nelle didascalie, nelle note e nelle celle delle tabelle, e così non serve scrivere spazi indivisibili per tutto un libro.
 
-L’impostazione prende i livelli delle altre [regole di composizione](/it/docs/configuration-text#testo-corrente): `'avoid'`, il valore predefinito in queste lingue, dà a un a capo in quel punto il prezzo di `wordTiePenalty` (una parola breve ne costa la metà), così la divisione in righe compone il paragrafo in altro modo dove la spaziatura tra le parole lo permette; `'warn'` compone le righe come vengono e segnala ogni a capo del genere; `'allow'` disattiva la regola. Con `'avoid'`, un legame di tipo stretto (un nome, un numero, un’abbreviazione, una lineetta) che si è dovuto spezzare viene segnalato con un avviso `wordTie`; una parola breve no, perché una colonna stretta non può sempre tenerla.
+L’impostazione prende i livelli delle altre [regole di composizione](/it/docs/configuration-text#testo-corrente): `'avoid'`, il valore predefinito in queste lingue, dà a un a capo in quel punto il prezzo di `wordTiePenalty` (una parola breve ne costa la metà), così la divisione in righe compone il paragrafo in altro modo dove la spaziatura tra le parole lo permette; `'warn'` compone le righe come vengono e segnala ogni a capo del genere; `'allow'` disattiva la regola. Con `'avoid'`, un legame di tipo stretto (un nome, un numero, un’abbreviazione, una lineetta, una parola breve che apre la frase) che si è dovuto spezzare viene segnalato con un avviso `wordTie`; una parola breve no, perché una colonna stretta non può sempre tenerla.
 
 ```ts
-bodyText: { wordTies: 'avoid', wordTiePenalty: 20000 } // righe più larghe, meno legami spezzati
+bodyText: { wordTies: 'avoid', wordTiePenalty: 100000 } // righe più larghe, meno legami spezzati
 ```
 
 ## Il dialogo e la lineetta
@@ -140,6 +140,8 @@ resourceTypes: defaultResourceTypes('ru'); // ciò che dà la lingua del documen
 
 `captionStyle.labelLine: 'own'` e `labelAlign` si possono impostare su qualsiasi tipo di risorsa e in qualsiasi lingua, e `labelLine: 'inline'` riporta una tabella russa su una sola riga. Nessun punto chiude una didascalia: non scriverlo. Le tabelle serbe e macedoni tengono l’etichetta e il titolo su una riga.
 
+Nel testo un `:ref` stampa l’etichetta in minuscolo, *рис. 1* o *табл. 2*, in tutte le lingue della tabella qui sopra; `case="capitalize"` o `style="full"` apre una frase.
+
 ## Numerazione con lettere e in lettere
 
 Un elenco, un titolo o una pagina può contare con le lettere di un alfabeto. Ogni serie tralascia le lettere che i suoi elenchi non usano (in russo ё, й, ъ, ы, ь):
@@ -179,7 +181,7 @@ L’indice analitico ordina ё con е e tiene й a parte in russo, dà lettere p
 
 ## Matematica
 
-Le formule conoscono gli operatori dei manuali russi: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` e `\cth`, in tondo come `\sin`. Scrivi la virgola decimale come `3{,}14`, perché non la segua uno spazio, e ⩽ ⩾ come `\leqslant` e `\geqslant`.
+Le formule conoscono gli operatori dei manuali russi: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` e `\cth`, in tondo come `\sin`. Scrivi la virgola decimale come `3{,}14`, perché non la segua uno spazio, e ⩽ ⩾ come `\leqslant` e `\geqslant`. Le lettere cirilliche hanno il disegno della formula, in tondo in `F_{\text{тр}}` o `\text{если}` e in corsivo quando stanno da sole.
 
 ## Formati e dorsi
 
@@ -205,8 +207,8 @@ La scritta di un [dorso](/it/docs/print-covers) stampato sale, a partire dal pie
 
 - **Le lettere spaziate** (разрядка), l’antica enfasi della stampa russa, sono uno [stile di carattere](/it/docs/configuration-styles) con `letterSpacing`, richiamato nel testo con `:span[слово]{style="razryadka"}`.
 - **Gli accenti tonici** si scrivono con U+0301 dopo la vocale (*сто́ит*, *стои́т*); la sillabazione e la ricerca li ignorano, e un carattere senza gli ancoraggi di quel segno lo mostra in [Verifiche](/it/docs/sandbox-design-checks) come glifo mancante.
-- **I versi a gradini** (лесенка) compongono ogni gradino di un verso come una riga a sé di una [poesia](/it/docs/document-format-directives#verse), rientrata con tabulazioni.
-- **Le forme locali delle lettere**: il testo riceve lo shaping nella lingua del documento, quindi un carattere che le ha disegna le forme bulgare di *в г д ж з и й к л п т ц ш щ ю*, e i corsivi serbi e macedoni *б г д п т*, di quella lingua ([`bodyText.shapingLanguage`](/it/docs/configuration-text#testo-corrente)).
+- **I versi a gradini** (лесенка) aprono ogni gradino con `+` in una [poesia](/it/docs/document-format-directives#verse): il gradino comincia dove finisce il precedente e nessuna pagina lo separa dal suo verso.
+- **Le forme locali delle lettere**: il testo riceve lo shaping nella lingua del documento, quindi un carattere che le ha disegna le forme bulgare di *в г д ж з и й к л п т ц ш щ ю*, e i corsivi serbi e macedoni *б г д п т*, di quella lingua ([`bodyText.shapingLanguage`](/it/docs/configuration-text#testo-corrente)). Un blocco il cui contenitore dichiara una lingua (`:::paragraphs{lang=bg}`) prende le forme e le parole legate di quella lingua.
 
 ## Esempi in sei lingue
 

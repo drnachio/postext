@@ -2249,7 +2249,7 @@
     "bodyWordTies": "Paraula curta a final de línia",
     "bodyWordTiesTooltip": "En una llengua escrita en ciríl·lic: una preposició, conjunció o partícula d’una o dues lletres al final d’una línia, unes inicials separades del cognom, un número separat de la unitat o un guió llarg que obre línia. Inactiva compon les línies tal com surten. Avisar les compon igual i llista cadascuna a Revisió. Evitar posa preu al tall, i el tall de línies compon el paràgraf d’una altra manera on l’espaiat entre paraules ho permet. Necessita el tall de línies òptim. Per defecte, Evitar en aquestes llengües.",
     "bodyWordTiePenalty": "Penalització de paraula curta",
-    "bodyWordTiePenaltyTooltip": "El que costa al tall de línies, amb la regla a «Evitar», tallar després d’una paraula curta, en demèrits que se sumen al paràgraf: una línia estirada fins al límit de l’espaiat costa uns 10000. Amb 0 passen totes. Per defecte, 10000.",
+    "bodyWordTiePenaltyTooltip": "El que costa al tall de línies, amb la regla a «Evitar», tallar entre dues d’aquestes paraules, en demèrits que se sumen al paràgraf: una línia estirada fins al límit de l’espaiat costa uns 10000. Amb 0 passen totes. Per defecte, 50000; una paraula curta costa la meitat.",
     "bodyHyphenationMinWordLength": "Paraules d'almenys",
     "bodyHyphenationMinWordLengthTooltip": "Les paraules amb menys lletres no es parteixen mai. Sense fixar, les de l'idioma de partició, que es mostren aquí.",
     "bodyHyphenationLeftMin": "Lletres abans del guionet",

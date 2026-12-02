@@ -462,10 +462,12 @@ function collect(input: CheckInput): Finding[] {
   // block completes covers the Arabic letters), and what postext-pdf drew
   // with no glyph (its missingGlyph warning, printed to the console). The
   // kit's providers also embed a face's latin-ext file (#466) and, in the
-  // pdf block, its greek file (#541), so a letter of those files that the
-  // face holds on screen is in the PDF.
+  // pdf block, its greek file (#541), and the cyrillic block embeds the
+  // Cyrillic ones (#1747), so a letter of those files that the face holds
+  // on screen is in the PDF.
   const pdfRecipe = meta.outputs.includes("pdf") || !!meta.downloads?.pdf;
-  const embedded = (cp: number) => latinExtOnly(cp) || (!meta.kit.includes("cjk") && cp >= 0x370 && cp <= 0x3ff);
+  const embedded = (cp: number) => latinExtOnly(cp) || (!meta.kit.includes("cjk") && cp >= 0x370 && cp <= 0x3ff)
+    || (meta.kit.includes("cyrillic") && ((cp >= 0x400 && cp <= 0x52f) || cp === 0x301 || cp === 0x2116));
   const outside = (facts.nonLatin ?? []).filter((c) => !(c.ownFile && embedded(c.ch.codePointAt(0) ?? 0)));
   if (pdfRecipe && outside.length) {
     add("C25", "warn", `outside the latin subset: ${outside.map((c) => `${c.ch} ${c.code}`).join(", ")}`);

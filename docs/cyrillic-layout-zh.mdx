@@ -83,10 +83,10 @@ const config: PostextConfig = {
 
 每种语言都有自己的词表；没有词表的语言（哈萨克语、吉尔吉斯语、鞑靼语、巴什基尔语、蒙古语）保留数字、人名和破折号这几项。这些连接在段落、标题、题注、注释和表格单元格中都有效，不必在整本书里输入不换行空格。
 
-这项设置的级别与其他[排版规则](/zh/docs/configuration-text#正文)相同：`'avoid'`是这些语言的默认值，它给此处的断行加上`wordTiePenalty`（短词只算一半），断行器就会在词距允许的范围内换一种排法；`'warn'`按原样排行，并报告每一处这样的断行；`'allow'`关闭这条规则。设为`'avoid'`时，不得不断开的严格连接（人名、数字、缩写、破折号）会以`wordTie`警告报告；短词不报告，因为窄栏不可能总把它留住。
+这项设置的级别与其他[排版规则](/zh/docs/configuration-text#正文)相同：`'avoid'`是这些语言的默认值，它给此处的断行加上`wordTiePenalty`（短词只算一半），断行器就会在词距允许的范围内换一种排法；`'warn'`按原样排行，并报告每一处这样的断行；`'allow'`关闭这条规则。设为`'avoid'`时，不得不断开的严格连接（人名、数字、缩写、破折号、句首的短词）会以`wordTie`警告报告；短词不报告，因为窄栏不可能总把它留住。
 
 ```ts
-bodyText: { wordTies: 'avoid', wordTiePenalty: 20000 } // 行更松，断开的连接更少
+bodyText: { wordTies: 'avoid', wordTiePenalty: 100000 } // 行更松，断开的连接更少
 ```
 
 ## 对话与破折号
@@ -140,6 +140,8 @@ resourceTypes: defaultResourceTypes('ru'); // 文档语言给出的值
 
 `captionStyle.labelLine: 'own'`和`labelAlign`可以用在任何语言的任何资源类型上，`labelLine: 'inline'`则让俄语的表恢复成一行。题注末尾没有句点：不要输入句点。塞尔维亚语和马其顿语的表，标签与表题排在同一行。
 
+正文中，上表各语言的`:ref`都以小写印出标签：<em>рис. 1</em>、<em>табл. 2</em>；句首用`case="capitalize"`或`style="full"`。
+
 ## 用字母和文字编号
 
 列表、标题或页码可以用字母表中的字母编号。每个序列都略去该语言列表中不用的字母（俄语为ё、й、ъ、ы、ь）：
@@ -179,7 +181,7 @@ orderedLists: {
 
 ## 数学
 
-公式认得俄语教科书里的运算符：`\tg`、`\ctg`、`\cosec`、`\arctg`、`\arcctg`、`\arcsec`、`\arccosec`、`\sh`、`\ch`、`\th`和`\cth`，像`\sin`一样排正体。小数点用逗号时写作`3{,}14`，逗号后就不会有空隙；⩽和⩾写作`\leqslant`和`\geqslant`。
+公式认得俄语教科书里的运算符：`\tg`、`\ctg`、`\cosec`、`\arctg`、`\arcctg`、`\arcsec`、`\arccosec`、`\sh`、`\ch`、`\th`和`\cth`，像`\sin`一样排正体。小数点用逗号时写作`3{,}14`，逗号后就不会有空隙；⩽和⩾写作`\leqslant`和`\geqslant`。西里尔字母采用公式本身的字体设计：在`F_{\text{тр}}`、`\text{если}`中排正体，直接写出时排斜体。
 
 ## 开本与书脊
 
@@ -205,8 +207,8 @@ orderedLists: {
 
 - **疏排字母**（разрядка）是俄国印刷的旧式强调，用带`letterSpacing`的[字符样式](/zh/docs/configuration-styles)实现，在正文中写作`:span[слово]{style="razryadka"}`。
 - **重音符号**在元音后输入U+0301（*сто́ит*、*стои́т*）；断词和搜索都会略过它，字体没有这个符号的锚点时，会作为缺失字形出现在[检查](/zh/docs/sandbox-design-checks)面板里。
-- **阶梯诗**（лесенка）把诗行的每一级作为[诗歌](/zh/docs/document-format-directives#verse)的单独一行，用制表符缩进。
-- **地区字形**：文字按文档的语言成形，所以带有这些字形的字体会画出保加利亚语的*в г д ж з и й к л п т ц ш щ ю*，以及塞尔维亚语和马其顿语的斜体*б г д п т*（[`bodyText.shapingLanguage`](/zh/docs/configuration-text#正文)）。
+- **阶梯诗**（лесенка）在[诗歌](/zh/docs/document-format-directives#verse)里用`+`开始每一级：它从上一级结束的地方起排，分页不会把它和所在的诗行拆开。
+- **地区字形**：文字按文档的语言成形，所以带有这些字形的字体会画出保加利亚语的*в г д ж з и й к л п т ц ш щ ю*，以及塞尔维亚语和马其顿语的斜体*б г д п т*（[`bodyText.shapingLanguage`](/zh/docs/configuration-text#正文)）。容器指明语言的段落（`:::paragraphs{lang=bg}`）采用该语言的字形和连接词规则。
 
 ## 六种语言的示例
 

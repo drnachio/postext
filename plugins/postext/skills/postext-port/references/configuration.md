@@ -2262,7 +2262,7 @@ Leading: unvocalised 1.55–1.7 em, partly vocalised 1.7–1.85 em, fully vocali
 ```
 bodyText.wordTies        'avoid'  in these languages, 'allow' elsewhere: 'allow' | 'warn' | 'avoid'. Keeps a short word with
                                   the next, initials with the surname, a number with its unit, a dash off the line start
-bodyText.wordTiePenalty  10000    price of a break at a strict tie (a short word costs half)
+bodyText.wordTiePenalty  50000    price of a break at a strict tie (a short word costs half)
 footnotes.numbering      'page'   for ru uk be kk ky tt ba tg mn; 'chapter' for bg sr mk
 footnotes.firstLineIndent 1.5em   same languages (0 elsewhere): the note's first line, number included
 footnotes.symbols        ['*']    with numberFormat: 'symbols'
@@ -2273,7 +2273,9 @@ numberFormat             lower-/upper- russian | ukrainian | belorussian | bulga
 page.sizePreset          70x90/32 · 84x108/32 · 60x90/16 · 70x108/16 · 84x108/16 · 60x84/8 (GOST 5773, trimmed)
 citations.style          gost-r-7-0-5-2008 · gost-r-7-0-5-2008-numeric
 cover spine              spineText.direction defaults to 'bottomToTop'
-maths                    \tg \ctg \cosec \arctg \arcctg \sh \ch \th \cth; decimal comma 3{,}14
+maths                    \tg \ctg \cosec \arctg \arcctg \sh \ch \th \cth; decimal comma 3{,}14; F_{\text{тр}}
+passage                  :::paragraphs{lang=bg} / :::verse{lang=ky}: hyphenation, letterforms and ties of that language
+stepped verse            `+ ` opens a step of the line above in :::verse; a page never parts the two
 ```
 
 ## 19e. `comics` — comic pages and strips (postext ≥ 1.20)

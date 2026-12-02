@@ -1,0 +1,54 @@
+---
+title: "Majakowskis Treppenvers, getippt und gesetzt"
+summary: "Ein ganzes Gedicht Majakowskis von 1929 auf vier Seiten in Rot und Schwarz: jede Stufe mit einem Pluszeichen getippt, der letzte Satz auf rotem Feld."
+plain: "Ein berühmtes sowjetisches Gedicht, dessen Zeilen die Seite wie eine Treppe hinabsteigen. Jede Stufe beginnt, wo die vorige endet, und die Seiten sind rot und schwarz wie die Plakate ihrer Zeit."
+description: "Treppenvers (Lesenka) mit Postext setzen: Zeilen in :::verse mit +, eine Nummer alle zehn Stufen und ein konstruktivistischer Umschlag aus Pfaden."
+question: "Wie setze ich Treppenvers, Majakowskis Lesenka, sodass jede Stufe am Ende der vorigen beginnt?"
+aliases: ["Lesenka", "лесенка", "Treppenvers", "Stufenvers", "Majakowski", "Маяковский", "Konstruktivismus", "Lissitzky", "gebrochener Vers", "Lyrik"]
+pageNotes: { "1": "Der Umschlag: ein schräg liegender roter Pass auf einer cremefarbenen Scheibe und einem schwarzen Keil, dahinter ein schwarzer Balken, darunter der Titel in fetten schmalen Versalien, die beiden ersten Teile in Stufen.", "2": "Das Gedicht beginnt: Stufen in Golos Text, die nach rechts hinabgehen, jede zehnte rot am Rand nummeriert, die Seitenzahl in einem schwarzen Reiter am Rand.", "4": "Der Schluss des Gedichts über einem roten Feld am ganzen Fuß der Seite; darin steht der letzte Satz groß, cremefarben und in Stufen." }
+---
+
+## Was Sie setzen
+
+*Стихи о советском паспорте* (*Verse vom Sowjetpass*, 1929), vollständig, auf vier Seiten im Format 170 × 260 mm. Majakowski brach seine Verse in Stufen, jede vom Ende der vorigen aus, und die Gesamtausgabe zählt jede Stufe als Zeile. Das Gedicht füllt 43, 43 und 29 Stufen je Seite in Golos Text, 12,5 auf 14,6 pt; die Wendungen, die den Pass nennen, stehen fett in Rot. Der letzte Satz steht in einem roten Feld am Fuß von Seite 4. Umschlag, Reiter und Feld sind flache Formen in Schwarz, Rot und Rohpapier, nach dem Vorbild von El Lissitzkys Gestaltung für Majakowski.
+
+## Zubereitung
+
+### 1 · Jede Stufe mit einem Pluszeichen tippen
+
+Der Code steht oben in [der kurzen Antwort](#die-kurze-antwort). In einem [`:::verse`](/de/docs/document-format-directives#verse)-Block wird die erste Stufe eines Verses getippt, wie sie ist, jede weitere beginnt mit `+ `. Das Programm setzt sie einen Wortabstand hinter das Ende der Stufe darüber. Leerzeichen oder Tabulatoren sind nicht zu zählen; eine andere Schrift oder ein anderer Grad nimmt die ganze Treppe mit. Eine Stufe, die über den Satzspiegel hinausliefe, rückt zurück, bis sie passt; nur eine Stufe, die breiter ist als die Satzbreite selbst, wird umbrochen und hängt unter ihrem eigenen Anfang.
+
+### 2 · In Rot die Stimme heben
+
+<Excerpt region="loud" />
+
+Die Bücher, die Lissitzky für Majakowski gestaltete, rufen mit Fette und Farbe. Hier tut es ein [Zeichenstil](/de/docs/configuration-styles#zeichenformate): `:span[Но эту…]{style="loud"}` nimmt Golos Text 900 und das Rot, und da die nächste Stufe von seinem Ende aus gemessen wird, bleibt die Treppe genau.
+
+### 3 · Jede zehnte Stufe nummerieren
+
+<Excerpt region="numbers" />
+
+[`lineNumbers`](/de/docs/configuration-notes-references#zeilennummern) zählt die Zeilen eines Gedichts, und eine Stufe ist eine Zeile. Das Gedicht ist mit einem Block je Seite geschrieben; `lineStart=44` und `lineStart=87` führen die Zählung fort. Die Spalte beginnt am Beschnitt, damit das rote Feld randlos läuft; der Absatzstil rückt die Verse um 38 mm ein, ein negatives `gap` holt die Nummern herein.
+
+### 4 · Den Umschlag aus Pfaden zeichnen
+
+<Excerpt region="cover" />
+
+[Pfade](/de/docs/configuration-headers-footers#pfadelemente) nehmen Punkte in Millimetern an, wenn der `viewBox` so groß ist wie die Seite. Gedreht werden sie nicht, darum berechnet `bar` seine vier Ecken auf einer Neigung von 17 Grad. Die Formen stehen im Kopf mit `pages: 'opener'`, denn die Gestaltung einer Überschrift endet am Fuß des Satzspiegels. Auch der Titel geht in Stufen: *о советском* ist rechts an *Стихи* verankert.
+
+### 5 · Die Seitenzahl im Reiter
+
+<Excerpt region="pages" />
+
+Ein schwarzes Feld am Vorderschnitt trägt die Seitenzahl, auf geraden Seiten links, auf ungeraden rechts, eine Erinnerung an das gestanzte Griffregister von *Für die Stimme*. `pages: 'body'` hält es vom Umschlag fern.
+
+### 6 · Auf rotem Feld schließen
+
+<Excerpt region="finale" />
+
+Die letzten fünf Stufen sind ein eigener `:::callout`, am Fuß der Seite befestigt und so breit wie sie. Der Block darin nimmt den Stil `shout`: Sofia Sans Extra Condensed 900 in 29 pt. Das Kolophon ist ein zweiter Kasten darunter; der Streifen Papier dazwischen ist die weiße Linie eines Plakats.
+
+## Häufige Fehler
+
+- Ein Vers, der wirklich mit einem Pluszeichen beginnt, wird `\+` geschrieben.
+- In größerem Grad geht langen Versen der Platz aus, und die letzten Stufen rücken zurück; das sieht nach einem Fehler aus. Der Satz im roten Feld braucht bei 29 pt 123 mm; prüfen Sie den längsten Vers, bevor Sie vergrößern.

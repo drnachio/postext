@@ -7522,5 +7522,197 @@
       "ru": "Текстовые рамки обложки, привязка и связывание"
     },
     "theme": "output"
+  },
+  "Q239": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set a Russian novel: dialogue dashes, notes counted by page with asterisks, words kept together?",
+      "es": "¿Cómo compongo una novela rusa: rayas de diálogo, notas numeradas por página con asteriscos y palabras que van juntas?",
+      "ca": "Com componc una novel·la russa: guions de diàleg, notes numerades per pàgina amb asteriscs i paraules que van juntes?",
+      "zh": "怎样排一部俄语小说：对话破折号、按页用星号编号的脚注、不拆开的词？",
+      "ar": "كيف أنضّد رواية روسية: شرطات الحوار، وحواشٍ تُعدّ بالصفحة وبالنجوم، وكلمات متلازمة؟",
+      "ja": "ロシア語の小説を組むには？会話のダッシュ、ページごとにアステリスクで数える注、分けない語",
+      "pt": "Como componho um romance russo: travessões de diálogo, notas contadas por página com asteriscos e palavras que ficam juntas?",
+      "fr": "Comment composer un roman russe : tirets de dialogue, notes comptées par page avec des astérisques, mots gardés ensemble ?",
+      "de": "Wie setze ich einen russischen Roman: Gedankenstriche im Dialog, seitenweise mit Sternchen gezählte Anmerkungen, Wörter, die zusammenbleiben?",
+      "it": "Come compongo un romanzo russo: lineette di dialogo, note contate per pagina con gli asterischi, parole tenute insieme?",
+      "el": "Πώς στοιχειοθετώ ένα ρωσικό μυθιστόρημα: παύλες διαλόγου, σημειώσεις ανά σελίδα με αστερίσκους, λέξεις που μένουν μαζί;",
+      "ru": "Как сверстать русский роман: тире в диалогах, сноски звёздочками по страницам, слова, которые не разрывают?"
+    },
+    "index": {
+      "en": "Russian novel, notes by page",
+      "es": "Novela rusa, notas por página",
+      "ca": "Novel·la russa, notes per pàgina",
+      "zh": "俄语小说，按页编号的脚注",
+      "ar": "رواية روسية، حواشٍ بالصفحة",
+      "ja": "ロシア語の小説、ページごとの注",
+      "pt": "Romance russo, notas por página",
+      "fr": "Roman russe, notes par page",
+      "de": "Russischer Roman, Anmerkungen je Seite",
+      "it": "Romanzo russo, note per pagina",
+      "el": "Ρωσικό μυθιστόρημα, σημειώσεις ανά σελίδα",
+      "ru": "Русский роман, сноски по страницам"
+    },
+    "theme": "type"
+  },
+  "Q240": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set stepped verse (Mayakovsky's lesenka), with each step starting where the one above ends?",
+      "es": "¿Cómo compongo verso escalonado (la lesenka de Maiakovski), con cada peldaño a partir de donde termina el de arriba?",
+      "ca": "Com componc vers esglaonat (la lesenka de Maiakovski), amb cada esglaó a partir d'on acaba el de dalt?",
+      "zh": "怎样排阶梯诗（马雅可夫斯基的лесенка），让每一级从上一级的末尾开始？",
+      "ar": "كيف أنضّد الشعر المدرّج (ليسينكا ماياكوفسكي) بحيث تبدأ كل درجة حيث تنتهي التي فوقها؟",
+      "ja": "階段詩（マヤコフスキーのレーセンカ）を、各段が上の段の終わりから始まるように組むには？",
+      "pt": "Como componho verso em escada (a lesenka de Maiakóvski), com cada degrau começando onde termina o de cima?",
+      "fr": "Comment composer des vers en escalier (la lesenka de Maïakovski), chaque marche partant de la fin de celle du dessus ?",
+      "de": "Wie setze ich Treppenvers (Majakowskis Lesenka), sodass jede Stufe dort beginnt, wo die darüber endet?",
+      "it": "Come compongo versi a gradini (la lesenka di Majakovskij), con ogni gradino che parte da dove finisce quello sopra?",
+      "el": "Πώς στοιχειοθετώ κλιμακωτό στίχο (τη λεσένκα του Μαγιακόφσκι), με κάθε σκαλί να αρχίζει εκεί που τελειώνει το από πάνω;",
+      "ru": "Как набрать стихи лесенкой, чтобы каждая ступень начиналась там, где кончилась предыдущая?"
+    },
+    "index": {
+      "en": "Stepped verse (lesenka)",
+      "es": "Verso escalonado (lesenka)",
+      "ca": "Vers esglaonat (lesenka)",
+      "zh": "阶梯诗（лесенка）",
+      "ar": "الشعر المدرّج (ليسينكا)",
+      "ja": "階段詩（レーセンカ）",
+      "pt": "Verso em escada (lesenka)",
+      "fr": "Vers en escalier (lesenka)",
+      "de": "Treppenvers (Lesenka)",
+      "it": "Verso a gradini (lesenka)",
+      "el": "Κλιμακωτός στίχος (λεσένκα)",
+      "ru": "Стихи лесенкой"
+    },
+    "theme": "type"
+  },
+  "Q241": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set a Russian school textbook with Рис., a table title on two lines, lists 1) а) and tg?",
+      "es": "¿Cómo compongo un libro escolar ruso con Рис., título de tabla en dos líneas, listas 1) а) y tg?",
+      "ca": "Com componc un llibre escolar rus amb Рис., títol de taula en dues línies, llistes 1) а) i tg?",
+      "zh": "怎样排俄语课本，带Рис.图注、两行的表题、1) а)列表和tg？",
+      "ar": "كيف أنضد كتابًا مدرسيًا روسيًا فيه Рис. وعنوان جدول على سطرين وقوائم 1) а) وtg؟",
+      "ja": "ロシア語の教科書を、Рис.、2行の表題、1) а)のリスト、tg付きで組むには？",
+      "pt": "Como componho um livro escolar russo com Рис., título de tabela em duas linhas, listas 1) а) e tg?",
+      "fr": "Comment composer un manuel russe avec Рис., un titre de tableau sur deux lignes, des listes 1) а) et tg ?",
+      "de": "Wie setze ich ein russisches Schulbuch mit Рис., zweizeiligem Tabellentitel, Listen 1) а) und tg?",
+      "it": "Come compongo un libro scolastico russo con Рис., titolo di tabella su due righe, liste 1) а) e tg?",
+      "el": "Πώς στοιχειοθετώ ρωσικό σχολικό βιβλίο με Рис., τίτλο πίνακα σε δύο γραμμές, λίστες 1) а) και tg;",
+      "ru": "Как набрать школьный учебник с подписями Рис., заголовком таблицы в две строки, списками 1) а) и tg?"
+    },
+    "index": {
+      "en": "Russian school textbook",
+      "es": "Libro escolar ruso",
+      "ca": "Llibre escolar rus",
+      "zh": "俄语课本",
+      "ar": "كتاب مدرسي روسي",
+      "ja": "ロシア語の教科書",
+      "pt": "Livro escolar russo",
+      "fr": "Manuel scolaire russe",
+      "de": "Russisches Schulbuch",
+      "it": "Libro scolastico russo",
+      "el": "Ρωσικό σχολικό βιβλίο",
+      "ru": "Русский школьный учебник"
+    },
+    "theme": "textbooks"
+  },
+  "Q242": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set a book of poems in Ukrainian, with stanzas, dates and notes?",
+      "es": "¿Cómo compongo un libro de poemas en ucraniano, con estrofas, fechas y notas?",
+      "ca": "Com componc un llibre de poemes en ucraïnès, amb estrofes, dates i notes?",
+      "zh": "怎样排一本乌克兰语诗集，带诗节、日期和注释？",
+      "ar": "كيف أنضد كتاب قصائد بالأوكرانية، بمقاطعه وتواريخه وحواشيه؟",
+      "ja": "ウクライナ語の詩集を、連・日付・注付きで組むには？",
+      "pt": "Como componho um livro de poemas em ucraniano, com estrofes, datas e notas?",
+      "fr": "Comment composer un livre de poèmes en ukrainien, avec strophes, dates et notes ?",
+      "de": "Wie setze ich ein ukrainisches Gedichtbuch mit Strophen, Daten und Anmerkungen?",
+      "it": "Come compongo un libro di poesie in ucraino, con strofe, date e note?",
+      "el": "Πώς στοιχειοθετώ βιβλίο με ποιήματα στα ουκρανικά, με στροφές, χρονολογίες και σημειώσεις;",
+      "ru": "Как набрать книгу стихов на украинском языке, со строфами, датами и сносками?"
+    },
+    "index": {
+      "en": "Ukrainian poems",
+      "es": "Poemas en ucraniano",
+      "ca": "Poemes en ucraïnès",
+      "zh": "乌克兰语诗歌",
+      "ar": "قصائد أوكرانية",
+      "ja": "ウクライナ語の詩",
+      "pt": "Poemas em ucraniano",
+      "fr": "Poèmes en ukrainien",
+      "de": "Ukrainische Gedichte",
+      "it": "Poesie in ucraino",
+      "el": "Ουκρανικά ποιήματα",
+      "ru": "Украинские стихи"
+    },
+    "theme": "type"
+  },
+  "Q243": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set several Cyrillic languages in one document, each with its own hyphenation and letterforms?",
+      "es": "¿Cómo compongo varias lenguas cirílicas en un documento, cada una con sus particiones y sus formas de letra?",
+      "ca": "Com componc diverses llengües ciríl·liques en un document, cadascuna amb les seves particions i formes?",
+      "zh": "怎样在一份文档里排多种西里尔字母语言，让每种语言用自己的断词规则和字形？",
+      "ar": "كيف أنضد عدة لغات سيريلية في مستند واحد، لكل منها تقطيعها وأشكال حروفها؟",
+      "ja": "一つの文書に複数のキリル文字の言語を、それぞれの分綴と字形で組むには？",
+      "pt": "Como componho vários idiomas cirílicos num documento, cada um com sua hifenização e suas formas?",
+      "fr": "Comment composer plusieurs langues cyrilliques dans un document, avec leurs césures et leurs formes ?",
+      "de": "Wie setze ich mehrere kyrillische Sprachen in einem Dokument, jede mit eigener Trennung und Formen?",
+      "it": "Come compongo più lingue cirilliche in un documento, ognuna con la sua sillabazione e le sue forme?",
+      "el": "Πώς στοιχειοθετώ πολλές κυριλλικές γλώσσες σε ένα έγγραφο, καθεμιά με δικό της συλλαβισμό και μορφές;",
+      "ru": "Как набрать несколько кириллических языков в одном документе, каждый со своими переносами и формами букв?"
+    },
+    "index": {
+      "en": "Cyrillic languages together, hyphenation and local forms",
+      "es": "Lenguas cirílicas juntas, partición y formas locales",
+      "ca": "Llengües ciríl·liques juntes, partició i formes locals",
+      "zh": "多种西里尔语言混排的断词与本地字形",
+      "ar": "لغات سيريلية معًا، التقطيع والأشكال المحلية",
+      "ja": "キリル文字の多言語組版、分綴と地域字形",
+      "pt": "Idiomas cirílicos juntos, hifenização e formas locais",
+      "fr": "Langues cyrilliques réunies, césure et formes locales",
+      "de": "Kyrillische Sprachen gemischt, Trennung und lokale Formen",
+      "it": "Lingue cirilliche insieme, sillabazione e forme locali",
+      "el": "Κυριλλικές γλώσσες μαζί, συλλαβισμός και τοπικές μορφές",
+      "ru": "Кириллические языки вместе, переносы и местные формы"
+    },
+    "theme": "type"
+  },
+  "Q244": {
+    "kind": "how",
+    "text": {
+      "en": "How do I set an anthology in Kazakh, Kyrgyz, Tatar, Bashkir, Mongolian and Tajik?",
+      "es": "¿Cómo compongo una antología en kazajo, kirguís, tártaro, baskir, mongol y tayiko?",
+      "ca": "Com componc una antologia en kazakh, kirguís, tàtar, baixkir, mongol i tadjik?",
+      "zh": "怎样排一本哈萨克语、吉尔吉斯语、鞑靼语、巴什基尔语、蒙古语和塔吉克语的选集？",
+      "ar": "كيف أنضد مختارات بالكازاخية والقرغيزية والتتارية والبشكيرية والمنغولية والطاجيكية؟",
+      "ja": "カザフ語、キルギス語、タタール語、バシキール語、モンゴル語、タジク語の選集を組むには？",
+      "pt": "Como componho uma antologia em cazaque, quirguiz, tártaro, basquir, mongol e tadjique?",
+      "fr": "Comment composer une anthologie en kazakh, kirghize, tatar, bachkir, mongol et tadjik ?",
+      "de": "Wie setze ich eine Anthologie in Kasachisch, Kirgisisch, Tatarisch, Mongolisch und Tadschikisch?",
+      "it": "Come compongo un’antologia in kazako, kirghiso, tataro, baschiro, mongolo e tagico?",
+      "el": "Πώς στοιχειοθετώ ανθολογία στα καζακικά, κιργιζικά, ταταρικά, μπασκιρικά, μογγολικά και τατζικικά;",
+      "ru": "Как набрать антологию на казахском, киргизском, татарском, башкирском, монгольском и таджикском?"
+    },
+    "index": {
+      "en": "Kazakh, Kyrgyz, Tatar, Bashkir, Mongolian and Tajik",
+      "es": "Kazajo, kirguís, tártaro, baskir, mongol y tayiko",
+      "ca": "Kazakh, kirguís, tàtar, baixkir, mongol i tadjik",
+      "zh": "哈萨克、吉尔吉斯、鞑靼、巴什基尔、蒙古、塔吉克语",
+      "ar": "الكازاخية والقرغيزية والتتارية والبشكيرية والمنغولية والطاجيكية",
+      "ja": "カザフ、キルギス、タタール、バシキール、モンゴル、タジク語",
+      "pt": "Cazaque, quirguiz, tártaro, basquir, mongol e tadjique",
+      "fr": "Kazakh, kirghize, tatar, bachkir, mongol et tadjik",
+      "de": "Kasachisch, Kirgisisch, Tatarisch, Baschkirisch, Mongolisch, Tadschikisch",
+      "it": "Kazako, kirghiso, tataro, baschiro, mongolo e tagico",
+      "el": "Καζακικά, κιργιζικά, ταταρικά, μπασκιρικά, μογγολικά, τατζικικά",
+      "ru": "Казахский, киргизский, татарский, башкирский, монгольский, таджикский"
+    },
+    "theme": "publications"
   }
 }

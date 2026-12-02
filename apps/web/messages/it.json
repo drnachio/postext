@@ -2249,7 +2249,7 @@
     "bodyWordTies": "Parola breve a fine riga",
     "bodyWordTiesTooltip": "In una lingua scritta in cirillico: una preposizione, una congiunzione o una particella di una o due lettere a fine riga, le iniziali separate dal cognome, un numero separato dalla sua unità o una lineetta a inizio riga. Disattivo compone le righe come vengono. Avvisa le compone allo stesso modo ed elenca ognuna in Revisione. Evita dà un prezzo all’a capo, e la divisione in righe ricompone il paragrafo dove la spaziatura tra le parole lo permette. Richiede la divisione ottimale in righe. Predefinito: Evita in quelle lingue.",
     "bodyWordTiePenalty": "Penalità di parola breve",
-    "bodyWordTiePenaltyTooltip": "Quanto costa alla divisione in righe, con la regola su Evita, un a capo dopo una parola breve, in demeriti sommati al paragrafo: una riga allargata fino al limite della spaziatura costa circa 10000. Con 0 passano tutti. Predefinito: 10000.",
+    "bodyWordTiePenaltyTooltip": "Quanto costa alla divisione in righe, con la regola su Evita, un a capo tra due di queste parole, in demeriti sommati al paragrafo: una riga allargata fino al limite della spaziatura costa circa 10000. Con 0 passano tutti. Predefinito: 50000; una parola breve ne costa la metà.",
     "bodyHyphenationMinWordLength": "Parole con almeno",
     "bodyHyphenationMinWordLengthTooltip": "Le parole con meno lettere non vengono mai divise. Se non è impostato, vale quello della lingua di sillabazione, mostrato qui.",
     "bodyHyphenationLeftMin": "Lettere prima del trattino",

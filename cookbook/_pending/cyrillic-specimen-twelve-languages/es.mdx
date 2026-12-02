@@ -1,0 +1,41 @@
+---
+title: "Doce lenguas cirílicas en un muestrario tipográfico"
+summary: "Un muestrario de cuatro páginas: un artículo en doce lenguas cirílicas, cada una partida por sus reglas y dibujada con sus formas locales."
+plain: "La hoja de muestras de una fundición con el mismo artículo en doce lenguas escritas en cirílico, del ruso al mongol. Cada pasaje parte según su lengua; el búlgaro, el serbio y el macedonio enseñan las letras que dibujan de otra manera."
+description: "Ruso, ucraniano, búlgaro, serbio, kazajo, tayiko, mongol y cinco lenguas más en un documento de Postext, con partición por lengua y formas locl."
+question: "¿Cómo compongo varias lenguas cirílicas en un documento, cada una con sus particiones y sus formas de letra?"
+aliases: ["cirílico", "formas locales", "locl", "cirílico búlgaro", "cursiva serbia", "macedonio", "kazajo", "mongol", "partición por idioma", "muestrario tipográfico", "кириллица", "Source Serif 4"]
+---
+
+## Lo que vas a componer
+
+Un muestrario de 205 × 260 mm en cuatro páginas. La cubierta es un muro de doce teselas, cada una con una letra propia de un alfabeto. Dos páginas enfrentadas reúnen doce fichas, seis lenguas eslavas a la izquierda y kazajo, kirguís, tártaro, baskir, tayiko y mongol a la derecha: el nombre, las letras especiales en bermellón, el artículo 1 de la Declaración Universal de Derechos Humanos en columnas justificadas, un verso de un autor de la lengua y el alfabeto. La última página muestra las formas locales a gran tamaño y la palabra «biblioteca» partida en las doce.
+
+## Elaboración
+
+### 1 · Nombrar dos veces la lengua de cada pasaje
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `lang` en un bloque `:::paragraphs` declara la lengua de su texto: elige los [patrones que parten sus palabras](/es/docs/cyrillic-layout#separación-silábica-en-doce-idiomas), y el texto se mide, se pinta y se incrusta con las formas que la letra guarda para esa lengua, y queda etiquetado con ella en el PDF y el HTML. Un tramo dentro de una línea toma un aislante, `:ltr[…]{lang=bg}`. Las columnas miden 54 mm: se puede partir a dos letras y una línea admite hasta 20 ‰ de espaciado.
+
+### 2 · Un título con cuatro datos
+
+<Excerpt region="entry" />
+
+El código, el número de letras y las letras que el ruso no tiene viajan en el título: `## Українська {code="uk" letters="33 буквы" special="Ґ Є І Ї"}`. El diseño los imprime bajo un filete grueso, y `minHeight` da a todas las fichas la misma cabeza, de modo que los textos de una fila empiezan en la misma línea.
+
+### 3 · Un muro de letras
+
+<Excerpt region="cover" />
+
+Las doce letras de la cubierta son los atributos `l1` a `l12` de su título, y el diseño construye una caja y un texto para cada una a partir de una lista de tintas. Cambiar una letra es cambiar el Markdown. Las teselas se colocan desde la esquina de la página y llegan al corte.
+
+### 4 · Formas locales, fila a fila
+
+<Excerpt region="forms" />
+
+La misma cadena pasa por la letra en ruso y en búlgaro; en cursiva, en ruso, serbio y macedonio. Source Serif 4 tiene los tres juegos. Unos tabuladores alinean las filas, y cada una es un aislante en su lengua. [Énfasis y formas locales](/es/docs/cyrillic-layout#énfasis-acentos-y-verso) enumera las letras que cambian.
+
+## Errores frecuentes
+
+- La letra tiene que tener las formas. PT Serif no tiene ninguna para estas lenguas; Vollkorn y Lora tienen las búlgaras y las serbias. Con una letra sin ellas, el aislante sigue partiendo y etiquetando el texto, pero las letras se quedan rusas.
+- También tiene que tener las letras. Ә, Ғ, Ң, Ҙ, Ҷ y Ӯ están en el fichero `cyrillic-ext` de cada familia, que carga `kitCyrillicFonts`; a Literata y Spectral les faltan algunas.

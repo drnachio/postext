@@ -1,0 +1,41 @@
+---
+title: "Abai und fünf Dichter der Steppe, kasachische Anthologie"
+summary: "Eine achtseitige Anthologie in sechs kyrillischen Sprachen: ein kasachisches Buch, je ein Gedicht, Glossen am Seitenfuß und Filzornament."
+plain: "Eine kleine Anthologie, die mit Abai beginnt und mit Gedichten auf Kirgisisch, Tatarisch, Baschkirisch, Mongolisch und Tadschikisch weitergeht. Schwere Wörter sind am Seitenfuß auf Kasachisch erklärt; das Ornament stammt von Filzteppichen."
+description: "Abai, Toktogul, Tukai, Akmulla, Natsagdordsch und Rudaki in einem Postext-Buch: locale 'kk', Verse je Sprache, Seitenanmerkungen und Schyrdak-Bordüren."
+question: "Wie setze ich eine Anthologie in Kasachisch, Kirgisisch, Tatarisch, Mongolisch und Tadschikisch?"
+aliases: ["Kasachisch", "Kirgisisch", "Tatarisch", "Baschkirisch", "Mongolisch", "Tadschikisch", "Abai", "Anthologie", "Glossen", "Schyrdak", "Steppenlyrik", "Қазақша", "Абай", "шырдақ", "қошқар мүйіз"]
+---
+
+## Was Sie setzen
+
+Дала үні (*Stimme der Steppe*), ein Heft von 145 × 215 mm auf acht Seiten. Der Umschlag ist ein Filzteppich aus Widderhornkacheln über Titel und Inhalt. Abais *Erstes Wort* und die erste Strophe seiner *Achtzeiler* füllen eine Doppelseite; je ein Gedicht auf Kirgisisch, Tatarisch, Baschkirisch, Mongolisch und Tadschikisch hat eine Seite, unter einem Feld in der Farbe des Dichters mit römischer Ziffer, Titel, Name, Lebensdaten und Sprache. Alte und fremde Wörter sind am Fuß auf Kasachisch glossiert. Der Text ist Alegreya, die Titel Piazzolla. Nur das Kolophon folgt der Sprache der Ausgabe.
+
+## Zubereitung
+
+### 1 · Ein kasachisches Buch mit Gedichten in fünf weiteren Sprachen
+
+Der Code ist [die kurze Antwort](#die-kurze-antwort) oben. `locale: 'kk'` gibt dem Buch seine [Silbentrennung](/de/docs/cyrillic-layout#silbentrennung-in-zwölf-sprachen), seine [zusammengehaltenen Wörter](/de/docs/cyrillic-layout#wörter-die-zusammenbleiben) und seine [Anmerkungen](/de/docs/cyrillic-layout#seitenweise-gezählte-anmerkungen), die auf jeder Seite neu zählen und 1,5 em eingezogen sind. Jedes der übrigen Gedichte ist ein `:::verse{lang=ky}`, in seiner Sprache gesetzt und im PDF und HTML ausgezeichnet. `align: 'center'` zentriert jedes Gedicht nach seinem längsten Vers, `keepStanzas: 8` hält eine Strophe auf einer Seite, und zwei Leerzeichen am Versanfang rücken ihn ein.
+
+### 2 · Ein Filzfeld in der Farbe des Dichters
+
+<Excerpt region="opener" />
+
+Die Überschrift trägt, was das Feld druckt: `# Үлгү ырлар {tone="blue" author="Тоқтоғұл Сатылғанов" when="1864–1933" tongue="қырғызша"}`. `panel-{attr.tone}` benennt die Zeichnung, so dient eine Gestaltung vier Farben, und derselbe `author` steht im Inhalt und im Fuß. `numberingTemplate: '{1:I}'` schreibt die römische Ziffer. Ein zweites Stück desselben Dichters nimmt den Stil `run-on`, ohne Seitenumbruch und mit schmaler Bordüre.
+
+### 3 · Das Inhaltsverzeichnis auf dem Umschlag
+
+<Excerpt region="cover" />
+
+Die Umschlagüberschrift hält mit `minHeight` Platz für Teppich und Titel, und `:::toc` folgt im Fluss. `toc.subtitle` druckt den `author` jeder Überschrift darunter. Der Umschlag selbst ist weder nummeriert noch gelistet.
+
+### 4 · Widderhörner aus Halbkreisen
+
+<Excerpt region="art" />
+
+Ein Horn besteht aus zwei Halbkreisen, Radius 10 und dann 6, an einem gemeinsamen Stiel. Vier Paare, um eine Raute gedreht, ergeben die Kachel; eine Reihe von Paaren, eines oben, eines unten, die Bordüre. Strich und Zwischenraum sind fast gleich breit, wie beim *Schyrdak*, wo jeder Filz zum anderen passt.
+
+## Häufige Fehler
+
+- Prüfen Sie die Schrift Buchstabe für Buchstabe, bevor Sie sie wählen. Alegreya und Piazzolla haben ә ғ қ ң ө ұ ү һ ҙ ҫ ҡ ҳ ҷ ӣ ӯ; Literata, Spectral und Old Standard fehlen einige. Sie kommen aus den Dateien `cyrillic-ext`, die `kitCyrillicFonts` lädt.
+- Eine Überschrift ohne `tone` nennt keine Zeichnung, ihr Feld bleibt leer. Geben Sie jedem Gedicht eine der vier.
