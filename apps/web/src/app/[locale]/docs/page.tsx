@@ -59,7 +59,7 @@ export default async function DocsIndexPage({
     <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 py-8 lg:ps-10 lg:py-12 2xl:ps-14">
       <div aria-hidden="true" className="tri-stripe h-1.5 w-full" />
       <Kicker className="mt-8 text-slate">{t("contentsKicker")}</Kicker>
-      <h1 className="display mt-3 text-[2.6rem] md:text-[3.4rem]">{t("contentsTitle")}</h1>
+      <h1 className="display mt-3 text-[min(2.6rem,11.4vw)] md:text-[3.4rem]">{t("contentsTitle")}</h1>
       <span aria-hidden="true" className="mt-4 block h-[3px] w-12 bg-brand" />
       <p className="mt-5 max-w-2xl font-body text-lg leading-relaxed text-foreground/80 italic">{t("contentsLead")}</p>
 

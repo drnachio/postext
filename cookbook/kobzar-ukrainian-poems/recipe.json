@@ -1,0 +1,163 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 208,
+  "status": "published",
+  "chapter": "type",
+  "order": 470,
+  "level": 2,
+  "genres": [
+    "poetry"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "verse",
+      "cyrillic-language",
+      "footnotes"
+    ],
+    "also": [
+      "word-ties",
+      "hyphenation-languages",
+      "opener-design",
+      "heading-styles",
+      "heading-attributes",
+      "unnumbered-headings",
+      "design-images",
+      "design-elements",
+      "covers",
+      "paragraph-styles",
+      "frontmatter",
+      "running-heads",
+      "page-role-filters",
+      "mirrored-margins",
+      "page-background",
+      "color-palette",
+      "pdf-export"
+    ]
+  },
+  "answers": [
+    "Q242",
+    "Q43"
+  ],
+  "gotchas": [
+    "style-inherits-break"
+  ],
+  "explainsWarnings": [],
+  "related": [
+    "poetry-collection",
+    "shaped-verse",
+    "gold-foil-poetry-cover",
+    "monotonic-greek-novel"
+  ],
+  "engine": {
+    "postext": "1.100.0",
+    "postextPdf": "1.100.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf",
+    "images",
+    "cyrillic"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es",
+      "ru"
+    ]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "page",
+    "pages": "all"
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "Причинна (1837), lines 1–16, after the text of the Collected Works in six volumes, vol. 1 (Kyiv, 2003)",
+          "es": "Причинна (1837), versos 1-16, según el texto de las Obras en seis volúmenes, vol. 1 (Kiev, 2003)"
+        },
+        "who": "Taras Shevchenko",
+        "source": "http://litopys.org.ua/shevchenko/shev103.htm",
+        "license": "PD"
+      },
+      {
+        "what": {
+          "en": "Заповіт (1845), whole, after the same edition, vol. 1",
+          "es": "Заповіт (1845), completo, según la misma edición, vol. 1"
+        },
+        "who": "Taras Shevchenko",
+        "source": "http://litopys.org.ua/shevchenko/shev146.htm",
+        "license": "PD"
+      },
+      {
+        "what": {
+          "en": "Садок вишневий коло хати (1847), whole, after the same edition, vol. 2",
+          "es": "Садок вишневий коло хати (1847), completo, según la misma edición, vol. 2"
+        },
+        "who": "Taras Shevchenko",
+        "source": "http://litopys.org.ua/shevchenko/shev201.htm",
+        "license": "PD"
+      },
+      {
+        "what": {
+          "en": "The note on the text, the footnotes and the colophon",
+          "es": "La nota sobre el texto, las notas al pie y el colofón"
+        },
+        "who": "Postext Cookbook",
+        "license": "original"
+      }
+    ],
+    "images": [],
+    "fonts": [
+      {
+        "family": "Vollkorn",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Yeseva One",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "MIT"
+  },
+  "created": "2026-12-02",
+  "updated": "2026-12-02",
+  "downloads": {
+    "pdf": true
+  },
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 100,
+      "shade": "#fdfaf3"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverColor": "#a3221f"
+    },
+    "surface": {
+      "type": "linen"
+    },
+    "lighting": {
+      "environment": "overcast"
+    }
+  }
+}
