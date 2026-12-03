@@ -5,7 +5,7 @@ plain: "Un petit livre de deux nouvelles d’Edgar Allan Poe et la feuille de sa
 description: "Blocs de texte de couverture dans Postext : ancrés à un panneau ou à un autre bloc, qui grandissent avec leur texte et se chaînent pour que le résumé continue."
 question: "Comment placer les textes d’une couverture entre eux, pour qu’un titre long pousse le reste ?"
 aliases: ["bloc de texte de couverture", "blocs ancrés", "blocs chaînés", "texte de quatrième", "résumé de quatrième", "titre qui grandit", "cover text box", "linked text boxes"]
-pageNotes: { "22": "La feuille de couverture à plat. À gauche la quatrième, presque noire, avec un résumé en caractères crème qui s’arrête après huit lignes, une citation du conte en italique doré et la suite du résumé dessous, qui se termine par une ligne de petites capitales dorées ; le code-barres ISBN dans le coin côté dos. Un dos étroit titré en petites capitales. À droite la première, une peinture d’un bal masqué dans une enfilade de salles colorées sous une voûte gothique sombre, avec une horloge d’ébène à gauche et une silhouette en linceul à droite ; le titre The Masque of the Red Death en deux lignes de capitales crème en haut, le sous-titre en italique doré dessous et le nom de l’auteur en capitales espacées en pied." }
+pageNotes: { "22": "La feuille de couverture à plat. À gauche la quatrième, presque noire, avec un résumé en caractères crème qui s’arrête après huit lignes, une citation du conte en italique doré et la suite du résumé dessous, qui se termine par une ligne de petites capitales dorées ; le code-barres ISBN en pied, côté gouttière. Un dos étroit titré en petites capitales. À droite la première, une peinture d’un bal masqué dans une enfilade de salles colorées sous une voûte gothique sombre, avec une horloge d’ébène à gauche et une silhouette en linceul à droite ; le titre The Masque of the Red Death en deux lignes de capitales crème en haut, le sous-titre en italique doré dessous et le nom de l’auteur en capitales espacées en pied." }
 ---
 
 ## Ce que vous allez composer
@@ -17,6 +17,8 @@ Deux contes d’Edgar Allan Poe, « The Masque of the Red Death » et « The Ova
 ### 1 · Chaque bloc pend d’un panneau ou d’un autre bloc
 
 Le code est [la réponse courte](#la-réponse-courte) ci-dessus. Un `anchor` nomme une zone de la feuille ou un autre bloc de texte, et un point. Sur une zone, le point est l’un des neuf de sa zone de sécurité, et le bloc y pose son propre point équivalent : `edge: 'top'` centre le titre sur la première et pose son bord supérieur sur celui de la zone de sécurité ; `edge: 'bottom'` pose le pied de l’auteur sur le pied de la zone. Sur un bloc, le point peut aussi être `below`, `above`, `right-of` ou `left-of`. `x` et `y` décalent le bloc depuis ce point, en mm. Avec une ancre, `rect` ne donne plus que la taille, si bien que les blocs gardent leur place quand le dos s’épaissit ou que le livre change de format.
+
+Le code-barres ISBN se place de la même façon, avec `cover.barcode` : `edge: 'bottom-left'` le pose au pied de la zone de sécurité de la quatrième, côté gouttière, là où cette édition le met, au lieu du coin côté dos par défaut. Ses `x` et `y` le décalent depuis ce point, et la vérification `coverBarcodeOutside` le signale s’ils le font sortir de la zone de sécurité, où la coupe ou un pli pourraient l’entamer.
 
 ### 2 · Le titre grandit et fait descendre le sous-titre
 
@@ -70,6 +72,16 @@ Faux titre, page de titre et page des mentions, puis chaque conte sur une belle 
 La page de la feuille revient avec ses cadres dans `page.composed.frames`, chacun avec le rectangle que la mise en page lui a donné après l’ancrage et la croissance, et `continuesTo` quand son texte se poursuit dans un autre cadre. La seconde vue encadre les six blocs sur la feuille et trace la chaîne du pied du résumé jusqu’au haut de `blurb-end`.
 
 ## Variantes
+
+### Remettez le code-barres côté dos
+
+Sans `barcode`, il se place dans le coin par défaut, côté dos et en pied.
+
+```diff
+   textBoxes,
+-  barcode: { edge: 'bottom-left' },
+ };
+```
 
 ### Accrocher l’auteur sous le sous-titre
 

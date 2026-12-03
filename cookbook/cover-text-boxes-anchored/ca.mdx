@@ -5,7 +5,7 @@ plain: "Un llibret amb dos contes d'Edgar Allan Poe i el plec de la seva coberta
 description: "Caixes de text de coberta a Postext: ancorades a una zona o a una altra caixa, que creixen amb el text i s'encadenen perquè la sinopsi continuï."
 question: "Com col·loco els textos d'una coberta els uns respecte dels altres, perquè un títol llarg empenyi la resta?"
 aliases: ["caixa de text de coberta", "caixes de text ancorades", "caixes enllaçades", "text de contracoberta", "sinopsi de contracoberta", "títol que creix", "cover text box", "linked text boxes"]
-pageNotes: { "22": "El plec de coberta estès. A l'esquerra la contracoberta, gairebé negra, amb una sinopsi en lletra crema que es talla després de vuit línies, una cita del conte en cursiva daurada i la resta de la sinopsi a sota, que acaba en una línia de versaletes daurades; el codi de barres ISBN a la cantonada del costat del llom. Un llom estret retolat en versaletes. A la dreta la coberta, una pintura d'un ball de màscares en una filera de sales de colors sota una volta gòtica en ombra, amb un rellotge de banús a l'esquerra i una figura amortallada a la dreta; el títol La máscara de la muerte en dues línies de majúscules crema a dalt, el subtítol en cursiva daurada a sota i el nom de l'autor en majúscules espaiades al peu." }
+pageNotes: { "22": "El plec de coberta estès. A l'esquerra la contracoberta, gairebé negra, amb una sinopsi en lletra crema que es talla després de vuit línies, una cita del conte en cursiva daurada i la resta de la sinopsi a sota, que acaba en una línia de versaletes daurades; el codi de barres ISBN al peu, al costat del tall. Un llom estret retolat en versaletes. A la dreta la coberta, una pintura d'un ball de màscares en una filera de sales de colors sota una volta gòtica en ombra, amb un rellotge de banús a l'esquerra i una figura amortallada a la dreta; el títol La máscara de la muerte en dues línies de majúscules crema a dalt, el subtítol en cursiva daurada a sota i el nom de l'autor en majúscules espaiades al peu." }
 ---
 
 ## Què compondràs
@@ -17,6 +17,8 @@ Dos contes d'Edgar Allan Poe, «La máscara de la muerte» i «El retrato oval»
 ### 1 · Cada caixa penja d'una zona o d'una altra caixa
 
 El codi és [la resposta curta](#la-resposta-curta) de dalt. Un `anchor` anomena una zona del plec o una altra caixa de text, i un punt. En una zona, el punt és un dels nou de la seva àrea segura, i la caixa hi posa el seu propi punt equivalent: `edge: 'top'` centra el títol a la coberta i recolza el seu cantell superior en el de l'àrea segura; `edge: 'bottom'` recolza el peu de l'autor en el peu de la zona. En una caixa, el punt també pot ser `below`, `above`, `right-of` o `left-of`. `x` i `y` desplacen la caixa des d'aquest punt, en mm. Amb una àncora, `rect` només dona la mida, de manera que les caixes no es mouen del seu lloc quan el llom s'engreixa o el llibre canvia de format.
+
+El codi de barres ISBN es col·loca igual, amb `cover.barcode`: `edge: 'bottom-left'` el recolza al peu de l'àrea segura de la contracoberta, al costat del tall, on el posa aquesta edició, en lloc de la cantonada del costat del llom que fa servir per defecte. Les seves `x` i `y` el desplacen des d'allà, i la revisió `coverBarcodeOutside` avisa si el treuen de l'àrea segura, on el tall o un plec el podrien tallar.
 
 ### 2 · El títol creix i fa baixar el subtítol
 
@@ -70,6 +72,16 @@ Avantportada, portada i pàgina de crèdits; després, cada conte en pàgina sen
 La pàgina del plec porta els seus marcs a `page.composed.frames`, cadascun amb el rectangle que li ha donat la composició després d'ancorar-lo i fer-lo créixer, i `continuesTo` quan el seu text continua en un altre marc. La segona vista requadra les sis caixes sobre el plec i dibuixa la cadena des del peu de la sinopsi fins al cantell superior de `blurb-end`.
 
 ## Variants
+
+### Torna el codi de barres al costat del llom
+
+Sense `barcode` va a la cantonada per defecte, al costat del llom i del peu.
+
+```diff
+   textBoxes,
+-  barcode: { edge: 'bottom-left' },
+ };
+```
 
 ### Penja l'autor del subtítol
 
