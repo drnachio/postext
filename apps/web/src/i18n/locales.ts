@@ -19,10 +19,6 @@ export const LOCALE_INFO = {
 
 export type SiteLocale = keyof typeof LOCALE_INFO;
 
-/** The locales without narrated cuts of their own yet: they play the
- *  English cut, with transcripts in their language (Russian, #1747). */
-const NO_CUT = ["ru"] as const;
-
 /** Each locale's YouTube playlist, opened on its first video (the showreel)
  *  so the rest of the list plays on in the same language. Ids come from the
  *  motion-graphics repo's `youtube/playlist-<locale>.json`. */
@@ -38,17 +34,34 @@ const YOUTUBE_PLAYLIST: Record<MediaLang, { video: string; list: string }> = {
   zh: { video: "TZ6YM0t8QYw", list: "PLIfpGQLFoR8k" },
   ja: { video: "yl-Um6VMDYo", list: "PLMVee1AjFr18" },
   ar: { video: "TVRA-M8dhRE", list: "PLft7wmxPkdGo" },
+  ru: { video: "Zm9NKpife4M", list: "PLQdJBCHVpRP8" },
 };
 
-/** The cuts of the narrated videos on the media CDN: one per site locale
- *  (#510; Brazilian Portuguese since #611; French, German and Italian since
- *  #843; Greek since #1737), Russian excepted for now. */
-export type MediaLang = Exclude<SiteLocale, (typeof NO_CUT)[number]>;
+/** The cuts of the narrated videos: one per site locale (#510; Brazilian
+ *  Portuguese since #611; French, German and Italian since #843; Greek since
+ *  #1737; Russian since #1754). */
+export type MediaLang = SiteLocale;
 
-/** The cut a route locale plays: its own, or the English one. */
+/** The cut a route locale plays: its own, English for an unknown locale. */
 export function mediaLang(locale: string): MediaLang {
-  const l = siteLocale(locale);
-  return (NO_CUT as readonly string[]).includes(l) ? "en" : (l as MediaLang);
+  return siteLocale(locale);
+}
+
+/** The videos on the media CDN, each under `<video>/<version>/<lang>/`. */
+export type MediaVideo = "showreel" | "tutorial";
+
+/** The cuts not on the media CDN yet: those locales play the English one
+ *  (the Russian tutorial, #1754). */
+const CDN_PENDING: Record<MediaVideo, readonly MediaLang[]> = {
+  showreel: [],
+  tutorial: ["ru"],
+};
+
+/** The CDN cut of a video a route locale plays: its own, or the English one
+ *  while its own is not up. */
+export function mediaCut(video: MediaVideo, locale: string): MediaLang {
+  const lang = mediaLang(locale);
+  return CDN_PENDING[video].includes(lang) ? "en" : lang;
 }
 
 /** The header's YouTube link for a route locale. */

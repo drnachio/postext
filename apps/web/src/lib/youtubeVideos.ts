@@ -8,8 +8,8 @@ import { type MediaLang, mediaLang, siteLocale } from "@/i18n/locales";
  *  `YouTubeVideos` messages and the posters are in
  *  `public/docs-video-posters/<id>.webp`. A film whose cut in a locale is not
  *  public yet leaves that locale out and plays the English cut until it is up
- *  (the last five Greek films between #1737 and #1739). A locale without any
- *  cut (Russian, #1747) is out of `MediaLang` and plays the English ones. */
+ *  (the last five Greek films between #1737 and #1739; the Russian films still
+ *  rendering or uploading, #1754). */
 export const YOUTUBE_VIDEOS = {
   editing: {
     en: { id: "A0DTz1LMv_Y", duration: "6:20" },
@@ -257,6 +257,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "B8QQycV1yUs", duration: "3:52" },
     el: { id: "RBFlD3iYrGw", duration: "3:53" },
     it: { id: "wdb7vZiTkNI", duration: "3:41" },
+    ru: { id: "5OoA_Iir7-s", duration: "3:42" },
   },
   indesign: {
     en: { id: "Rel3IvPCsg0", duration: "4:25" },
@@ -270,6 +271,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "-gMnnuenwtI", duration: "4:36" },
     el: { id: "OKK8_BCc47Y", duration: "4:28" },
     it: { id: "J_MNweWbeho", duration: "4:24" },
+    ru: { id: "i8-Iuwf7Q_o", duration: "4:24" },
   },
   specialInks: {
     en: { id: "endXIDkpbh0", duration: "4:05" },

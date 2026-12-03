@@ -8,6 +8,8 @@ const WEB_DIR = process.cwd();
 const DOCS_DIR = path.join(WEB_DIR, "../../docs");
 const LOCALES = Object.keys(LOCALE_INFO);
 const FILMS = Object.keys(YOUTUBE_VIDEOS) as YouTubeFilm[];
+/** The Russian cuts public so far (#1754): the others play the English cut. */
+const PUBLIC_RU = ["wordFiles", "indesign"];
 
 function placements(locale: string): string[] {
   const films: string[] = [];
@@ -28,10 +30,10 @@ describe("the docs' YouTube films (#1374)", () => {
       const messages = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "messages", `${locale}.json`), "utf8"));
       for (const film of FILMS) {
         const { id, duration } = youtubeCut(film, locale);
-        // Every locale with cuts plays one of its own: none falls back to English.
-        expect(ownYouTubeCut(film, mediaLang(locale)), `${film} ${locale} own cut`).toBeTruthy();
-        // A locale without its own cuts (Russian, for now) plays the English ones.
-        if (mediaLang(locale) === locale) {
+        // A film whose cut in a locale is not public yet plays the English one.
+        const own = locale !== "ru" || PUBLIC_RU.includes(film);
+        expect(Boolean(ownYouTubeCut(film, mediaLang(locale))), `${film} ${locale} own cut`).toBe(own);
+        if (own) {
           expect(ids.has(id), `${film} ${locale}: ${id} used twice`).toBe(false);
           ids.add(id);
         }

@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { mediaLang } from "@/i18n/locales";
+import { mediaCut } from "@/i18n/locales";
 import { MEDIA_BASE, ShowreelVideo } from "../ShowreelVideo";
 import { VideoTranscript } from "../VideoTranscript";
 
@@ -10,7 +10,7 @@ export async function ShowreelSection() {
   if (!MEDIA_BASE) return null;
   const t = await getTranslations("Showreel");
   const locale = await getLocale();
-  const lang = mediaLang(locale);
+  const lang = mediaCut("showreel", locale);
 
   return (
     <section
