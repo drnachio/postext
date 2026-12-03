@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { mediaLang } from "@/i18n/locales";
+import { mediaCut } from "@/i18n/locales";
 import { MEDIA_BASE, ShowreelVideo } from "@/components/landing/ShowreelVideo";
 import { VideoTranscript } from "@/components/landing/VideoTranscript";
 
@@ -10,7 +10,7 @@ export async function TutorialVideo() {
   if (!MEDIA_BASE) return null;
   const t = await getTranslations("Tutorial");
   const locale = await getLocale();
-  const lang = mediaLang(locale);
+  const lang = mediaCut("tutorial", locale);
 
   return (
     <div className="my-6">

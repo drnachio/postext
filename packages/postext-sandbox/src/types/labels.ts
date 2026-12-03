@@ -6619,6 +6619,7 @@ export interface SandboxLabels {
   coverCheckMirrorCapped: string;
   coverCheckClipSkipped: string;
   coverCheckBarcodeSize: string;
+  coverCheckBarcodeOutside: string;
   coverCheckSlotUnknown: string;
   coverCheckSlotRepeated: string;
   coverCheckSheetMissing: string;
@@ -6640,6 +6641,13 @@ export interface SandboxLabels {
   coverDesignImageFront: string;
   coverDesignBarcodeSize: string;
   coverDesignBarcodeSizeTooltip: string;
+  coverDesignBarcodeZone: string;
+  coverDesignBarcodeZoneTooltip: string;
+  coverDesignBarcodeEdge: string;
+  coverDesignBarcodeEdgeTooltip: string;
+  coverDesignBarcodeX: string;
+  coverDesignBarcodeY: string;
+  coverDesignBarcodeOffsetTooltip: string;
   coverDesignMirror: string;
   coverDesignMirrorTooltip: string;
   coverDesignMirrorMargin: string;

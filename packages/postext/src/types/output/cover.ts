@@ -250,11 +250,30 @@ export interface CoverConfig {
   mirrorMargin?: number;
   /** The barcode's size against nominal, 0.8 … 2. Default 1. */
   barcodeMagnification?: number;
+  /** Where the ISBN barcode stands. Default: the back cover's corner by
+   *  the spine and the foot. */
+  barcode?: CoverBarcodePlacement;
   /** A design of their own for a hardcover's sheets (#1673), each used in
    *  place of this one on its sheet: the case under a jacket, the jacket,
    *  both endpapers or one of them (`endpaperFront`, `endpaperBack`, over
    *  `endpapers`). A sheet without one takes this design. */
   sheets?: Partial<Record<CoverSheetName, CoverSheetDesign>>;
+}
+
+/** Where the ISBN barcode stands (its size is the symbol's, at
+ *  `barcodeMagnification`): pinned by `edge` to the same point of a
+ *  zone's safe area, as a text box is (`bottom-left` stands its
+ *  bottom-left corner on the safe area's), and moved from there by `x`,
+ *  `y`, mm. A house style that sets it by the fore-edge, or above a rule
+ *  at the foot, keeps that place on any format. */
+export interface CoverBarcodePlacement {
+  /** Default `back`; a zone the sheet has not stands in by its board
+   *  (a flap or a joint), else `back`. */
+  zone?: CoverZoneName;
+  /** Default `bottom-right`. */
+  edge?: 'top-left' | 'top' | 'top-right' | 'left' | 'center' | 'right' | 'bottom-left' | 'bottom' | 'bottom-right';
+  x?: number;
+  y?: number;
 }
 
 /** The sheets of a version a design or a frame of the cover's text may

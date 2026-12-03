@@ -406,8 +406,10 @@ function runPreflight(doc: VDTDocument, options: PreflightOptions, placed?: Plac
         if (panel.border.style !== 'none') checkRule(panel.border.width, panel.border.color, pageIndex, panel.bbox);
         for (const art of [panel.art, panel.pop]) {
           if (!art || art.kind !== 'bitmap') continue;
-          const size = sizes.get(art.fileId);
-          checkImage(art.fileId, art.box.width, art.box.height, size ? art.source.width / size.w : 1, size ? art.source.height / size.h : 1, pageIndex, art.box, art.resourceId, { start: panel.sourceStart, end: panel.sourceEnd });
+          // `art.box` is where the whole picture is drawn (uncropped, the
+          // panel clips it), so every pixel of the file spans it: no crop
+          // fraction to apply (#1751).
+          checkImage(art.fileId, art.box.width, art.box.height, 1, 1, pageIndex, art.box, art.resourceId, { start: panel.sourceStart, end: panel.sourceEnd });
         }
       }
     };

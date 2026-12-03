@@ -219,6 +219,7 @@ cover: {
 - `zones`: un fondo per zona, sopra il fondo del foglio e la sua immagine.
 - `verticalAlign`: dove sta il testo di ogni zona: `top` (il valore predefinito), `middle` o `bottom`. Il testo del dorso è sempre centrato nella sua larghezza.
 - `barcodeMagnification`: la dimensione del codice a barre rispetto a quella nominale, da 0,8 a 2 (predefinito 1). Sotto 0,8 viene fissato a 0,8 e il controllo lo segnala.
+- `barcode`: dove sta il codice a barre: `zone` (predefinita `back`), `edge`, il punto dell'area di sicurezza della zona a cui si fissa lo stesso punto del codice (predefinito `bottom-right`, l'angolo vicino al dorso e al piede), e `x`, `y` per spostarlo da lì, in mm. `{ edge: 'bottom-left', y: -30 }` lo mette vicino al taglio, 30 mm sopra il piede, in qualsiasi formato. In un libro rilegato a destra i bordi si leggono come giace il foglio: la quarta di copertina sta a destra del dorso, quindi l'angolo vicino al dorso è `bottom-left`. Una posizione che esce dall'area di sicurezza della zona viene mantenuta, e il controllo lo segnala.
 - `mirrorMargin`: l’abbondanza specchiata (vedi sotto).
 
 ### Elementi, effetti e loghi
@@ -473,6 +474,7 @@ La generazione di una copertina segnala ciò che non ha potuto fare come richies
     <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>L’abbondanza specchiata ha tralasciato immagini che non ha potuto leggere, o si è fermata prima del bordo del foglio.</td></tr>
     <tr><td><code>coverClipSkipped</code></td><td>Immagini ritagliate secondo un contorno sono state disegnate intere.</td></tr>
     <tr><td><code>coverBarcodeSize</code></td><td>Il codice a barre è stato chiesto sotto l’80 % ed è fissato all’80 %.</td></tr>
+    <tr><td><code>coverBarcodeOutside</code></td><td>Il codice a barre esce dall'area di sicurezza della sua zona (<code>cover.barcode</code>): può essere rifilato o cadere su una piega. Resta dove è stato messo.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>Il libro non ha quella versione, o la versione non ha quel foglio.</td></tr>
   </tbody>
 </table>
@@ -496,7 +498,7 @@ Il pannello **Copertina**, nella barra laterale, contiene le versioni a stampa e
 
 Finché il pannello Copertina è aperto, la vista Canvas mostra il foglio al posto delle pagine: aprire il pannello seleziona il Canvas, e scegliere un’altra vista (PDF, Folio, HTML, EPUB) chiude il pannello e torna al libro.
 
-Il gruppo **Grafica di copertina** del pannello Grafica contiene i fondi, l’immagine, l’allineamento del testo delle zone, la dimensione del codice a barre e l’abbondanza specchiata. Ogni modifica nel pannello Copertina è un passo della cronologia degli annullamenti.
+Il gruppo **Grafica di copertina** del pannello Grafica contiene i fondi, l’immagine, l’allineamento del testo delle zone, la dimensione e la posizione del codice a barre (zona, punto, spostamento orizzontale e verticale) e l’abbondanza specchiata. Ogni modifica nel pannello Copertina è un passo della cronologia degli annullamenti.
 
 Le immagini per una copertina arrivano spesso come file di stampa. Il pannello Risorse legge un PDF, o un file Illustrator salvato con la compatibilità PDF, come un’immagine per pagina a 300 ppi su fondo trasparente, e i file TIFF e PSD alla loro dimensione piena. Un file EPS non viene letto: il pannello chiede di salvarlo come PDF.
 

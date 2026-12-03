@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { MediaLang } from "@/i18n/locales";
+import type { MediaLang, MediaVideo } from "@/i18n/locales";
 
 /** A narrated video (the home page showreel, the skill tutorial), streamed as
  *  HLS from Cloudflare R2 through the `postext-media` Worker. Safari and iOS play HLS natively; other browsers
@@ -26,9 +26,6 @@ type IOSVideo = HTMLVideoElement & {
   webkitExitFullscreen?: () => void;
   webkitDisplayingFullscreen?: boolean;
 };
-
-/** The videos on the media CDN, each under `<video>/<version>/<lang>/`. */
-export type MediaVideo = "showreel" | "tutorial";
 
 export function ShowreelVideo({
   video = "showreel",

@@ -219,6 +219,7 @@ cover: {
 - `zones`：每个区域的底色，叠在版面的底色和图片之上。
 - `verticalAlign`：每个区域的文字在区域中的位置：`top`（默认）、`middle`或`bottom`。书脊的文字总是横向居中。
 - `barcodeMagnification`：条码相对于标准尺寸的大小，0.8至2（默认1）。低于0.8时按0.8设置，检查会说明。
+- `barcode`：条码的位置：`zone`（默认 `back`）、`edge`（条码的同名点固定在该区域安全区的哪个点上，默认 `bottom-right`，即靠书脊和底边的角），以及从那里移动的 `x`、`y`（毫米）。`{ edge: 'bottom-left', y: -30 }` 把它放在切口一侧、底边以上 30 毫米处，任何开本都一样。 右翻书的边按版面平放时的方向读取：封底在书脊右侧，所以靠书脊的角是 `bottom-left`。超出区域安全区的位置会保留，检查会说明。
 - `mirrorMargin`：镜像出血（见下文）。
 
 ### 元素、效果和标志
@@ -473,6 +474,7 @@ Postext · Open Source MIT License
     <tr><td><code>coverMirrorSkipped</code>、<code>coverMirrorCapped</code></td><td>镜像出血略去了无法读取的图片，或者没有延伸到版面边缘。</td></tr>
     <tr><td><code>coverClipSkipped</code></td><td>按轮廓裁切的图片按整图绘制。</td></tr>
     <tr><td><code>coverBarcodeSize</code></td><td>条码要求小于80 %，已按80 %设置。</td></tr>
+    <tr><td><code>coverBarcodeOutside</code></td><td>条码超出所在区域的安全区（<code>cover.barcode</code>）：可能被裁切或落在折痕上。条码仍留在指定位置。</td></tr>
     <tr><td><code>coverVersionMissing</code>、<code>coverSheetMissing</code></td><td>书中没有这个版本，或者版本没有这张版面。</td></tr>
   </tbody>
 </table>
@@ -496,7 +498,7 @@ Postext · Open Source MIT License
 
 封面面板打开时，Canvas视图显示版面而不是书页：打开面板会选中Canvas，选择其他视图（PDF、Folio、HTML、EPUB）会关闭面板并回到书。
 
-版面设计面板的**封面设计**分组包含底色、图片、各区域文字的对齐方式、条码大小和镜像出血。封面面板中的每次修改都是撤销历史中的一步。
+版面设计面板的**封面设计**分组包含底色、图片、各区域文字的对齐方式、条码的大小和位置（区域、定位点、水平和垂直位移）和镜像出血。封面面板中的每次修改都是撤销历史中的一步。
 
 封面用的图片常常是印刷文件。资源面板把PDF或以PDF兼容方式保存的Illustrator文件读成每页一张图片，300 ppi，透明背景；TIFF和PSD文件保持原始尺寸。EPS文件无法读取：面板会提示把它另存为PDF。
 
