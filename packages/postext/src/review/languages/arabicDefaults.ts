@@ -205,7 +205,7 @@ const ARABIC_LIST_LEVELS: Required<Pick<OrderedListLevelConfig, 'level' | 'numbe
  *  written out). */
 function sampleHeading(template: string, locale: string, digits: DigitSystem): string {
   if (template === CHAPTER_TEMPLATE) return CHAPTER_SAMPLE;
-  return template.replace(/\{(\d)(?::([^}]*))?\}/g, (_m, _level: string, style: string | undefined) => {
+  return template.replace(/\{(\d)(?::([^{}]*))?\}/g, (_m, _level: string, style: string | undefined) => {
     const parsed = style ? parseNumberFormat(style, locale) : 'decimal';
     return formatNumeral(1, parsed ?? 'decimal', digits);
   });

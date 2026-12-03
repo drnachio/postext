@@ -176,10 +176,12 @@ export function renameTemplateChanges(markdown: string, from: string, to: string
 // Slot names (#979)
 // ---------------------------------------------------------------------------
 
-const PAGE_OPEN_RE = /^(\s{0,3})(:{4,})\s*page\s*(?:\{[^}]*\})?\s*$/;
+// Matched against the line without its trailing white space, so no two
+// runs of white space compete for the same characters (CodeQL).
+const PAGE_OPEN_RE = /^(\s{0,3})(:{4,})\s*page(?:\s*\{[^}]*\})?$/;
 const PAGE_CLOSE_RE = /^\s{0,3}(:{4,})\s*$/;
 const SLOT_LINE_RE = /^\s*(?::{2,}[A-Za-z][\w-]*\s*\{|#{1,6}\s)/;
-const ATTR_PAIR_RE = /([A-Za-z_][\w-]*)\s*=\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s"'}]+)/y;
+const ATTR_PAIR_RE = /([A-Za-z_][\w-]{0,63})\s*=\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s"'}]+)/y;
 
 /** The `slot` attribute of a line that opens a container, a leaf or a
  *  heading, with the range of its value (inside the quotes). Attributes are
@@ -228,7 +230,7 @@ export function renameSlotChanges(markdown: string, templates: ReadonlySet<strin
       continue;
     }
     if (code !== null) continue;
-    const page = PAGE_OPEN_RE.exec(line);
+    const page = PAGE_OPEN_RE.exec(line.trimEnd());
     if (page) {
       const blob = line.includes('{') ? line.slice(line.indexOf('{') + 1) : '';
       const t = TEMPLATE_ATTR_RE.exec(blob);
