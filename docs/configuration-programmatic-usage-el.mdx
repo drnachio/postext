@@ -694,7 +694,6 @@ await initLineBreaker(); // optional: the first layout already uses it
 const doc = buildDocument({ markdown }, config);
 ```
 
-
 ### Καθολική κατάσταση κοινή σε μία σελίδα
 
 Μέρος της κατάστασης του Postext βρίσκεται σε μεταβλητές επιπέδου module. Ό,τι εισάγει το `postext` στο ίδιο JavaScript realm τη μοιράζεται: μια σελίδα και τα scripts της μοιράζονται ένα αντίγραφο, ενώ κάθε iframe και κάθε worker έχει το δικό του. Ένα έγγραφο ανά σελίδα δεν το αντιλαμβάνεται ποτέ. Πολλά έγγραφα σε μία σελίδα – δύο ζωντανές προεπισκοπήσεις, μια συλλογή παραδειγμάτων – το αντιλαμβάνονται:
@@ -762,6 +761,9 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 - **Το `analyzeDocx(word, template, config)`** είναι η αναφορά ποιότητας που δείχνει το Sandbox πριν από μια εισαγωγή: τα στιλ σε χρήση, πόσες παράγραφοι έχουν στιλ, και ευρήματα όπως `directFormatting`, `manualHeadings` και `typedNumbering`, το καθένα με πλήθος και παραδείγματα.
 - **Τα `wordStyleTracking(word, template, config)`** και **`applyStyleTracking(config, tracking)`** μεταφέρουν την αραίωση χαρακτήρων των στιλ του Word στα στιλ της ρύθμισης που δεν ορίζουν καμία.
 
+### Προτάσεις προς αποδοχή (`postext/review`)
+
+Η υποδιαδρομή `postext/review` δίνει τις ρυθμίσεις ανά γλώσσα και τις συγχωνεύσεις στυλ πλαισίων που προτείνει το Sandbox ως καθαρές συναρτήσεις μιας διαμόρφωσης, για να τις προτείνει ένας άλλος οικοδεσπότης και να τις αποδεχτεί ένας άνθρωπος: δείτε [WebMCP › Προτάσεις προς αποδοχή (`postext/review`)](/el/docs/webmcp#προτάσεις-προς-αποδοχή-postextreview). Από το postext 1.102.
 
 ### Πακέτα InDesign (`postext-idml`)
 

@@ -4,6 +4,7 @@ import { readFileSync as readFile } from "node:fs";
 import * as postext from "../index.js";
 import * as writer from "../writer/index.js";
 import * as production from "../production/index.js";
+import * as review from "../review/index.js";
 import type {
   Resource,
   ResourceType,
@@ -1178,6 +1179,7 @@ describe("package subpath exports", () => {
       ".",
       "./bundle",
       "./production",
+      "./review",
       "./word",
       "./writer",
       "./react",
@@ -1223,6 +1225,68 @@ describe("package subpath exports", () => {
       "stripCaptionLabel",
       "attrValue",
       "slugify",
+    ]);
+  });
+});
+
+// What a host offers a person to review (#1757): language defaults and
+// merging box styles, as pure functions of a configuration.
+describe("postext/review", () => {
+  it("exports the language defaults and the box-style library and merge", () => {
+    expect(Object.keys(review).sort()).toEqual([
+      "JAPANESE_RULE_FIELDS",
+      "POSITION_FIELDS",
+      "applyTextChanges",
+      "arabicDefaults",
+      "arabicFontsFor",
+      "bookCompareOptions",
+      "calloutFences",
+      "changesApply",
+      "chineseDefaults",
+      "chineseFontsFor",
+      "countFields",
+      "countTemplatePages",
+      "designTextNeedsArabic",
+      "differingGroups",
+      "documentComicDirection",
+      "documentDigits",
+      "documentDirection",
+      "documentLanguage",
+      "fenceAttributeName",
+      "fenceTemplateChange",
+      "frameStyleLibrary",
+      "invertTextChanges",
+      "isArabicScriptLanguage",
+      "japaneseDefaults",
+      "mergeFrameStyles",
+      "mergeSuggestions",
+      "minimalChange",
+      "pageFenceAttributes",
+      "pageFenceIds",
+      "parseHex",
+      "placesToKeep",
+      "planExerciseStyleRename",
+      "planMerge",
+      "planMerges",
+      "planRename",
+      "reboxExercises",
+      "renameSlotChanges",
+      "renameTemplateChanges",
+      "resolveBookStyles",
+      "retypeCalloutChanges",
+      "rewrittenTexts",
+      "shiftTextChanges",
+      "styleDiff",
+      "styleFields",
+      "styleKinds",
+      "styleLocale",
+      "styleUsage",
+      "stylesAfterMerging",
+      "templateFences",
+      "undoArabicDefaults",
+      "undoChineseDefaults",
+      "undoDefaults",
+      "undoJapaneseDefaults",
     ]);
   });
 });

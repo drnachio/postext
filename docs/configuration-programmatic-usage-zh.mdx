@@ -694,7 +694,6 @@ await initLineBreaker(); // 可选：第一次排版已会使用它
 const doc = buildDocument({ markdown }, config);
 ```
 
-
 ### 同一页面中共享的全局状态
 
 Postext的部分状态存放在模块级变量中。同一个JavaScript realm中导入`postext`的所有代码共享这些状态：一个页面和它的脚本共享一份，而每个iframe、每个工作线程各有自己的一份。一个页面只有一个文档时不会察觉到这一点；一个页面中有多个文档（两个实时预览、一组示例）时就会：
@@ -762,6 +761,9 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 - <strong>`analyzeDocx(word, template, config)`</strong>是沙盒在导入前显示的质量报告：用到的样式、有多少段落套用了样式，以及`directFormatting`、`manualHeadings`、`typedNumbering`等发现，每项都附有数量和示例。
 - <strong>`wordStyleTracking(word, template, config)`</strong>和<strong>`applyStyleTracking(config, tracking)`</strong>把Word样式的字间距带到配置中没有设置字间距的样式上。
 
+### 供人确认的建议（`postext/review`）
+
+`postext/review` 子路径以配置的纯函数形式提供 Sandbox 提出的语言默认设置和框样式合并，供其他宿主提出、由用户确认：见[WebMCP › 供人确认的建议（`postext/review`）](/zh/docs/webmcp#供人确认的建议postextreview)。自 postext 1.102 起提供。
 
 ### InDesign包（`postext-idml`）
 

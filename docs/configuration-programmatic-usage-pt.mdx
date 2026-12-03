@@ -694,7 +694,6 @@ await initLineBreaker(); // opcional: a primeira diagramação já o usa
 const doc = buildDocument({ markdown }, config);
 ```
 
-
 ### Estado global compartilhado em uma página
 
 Parte do estado do Postext fica em variáveis de módulo. Tudo o que importa `postext` no mesmo realm de JavaScript o compartilha: uma página e seus scripts compartilham uma cópia, enquanto cada iframe e cada worker têm a sua. Com um documento por página, isso passa despercebido. Com vários documentos em uma página (duas visualizações ao vivo, uma galeria de exemplos), não:
@@ -707,7 +706,6 @@ Parte do estado do Postext fica em variáveis de módulo. Tudo o que importa `po
 - **Quebrador de linhas.** Há um único quebrador de linhas WebAssembly para o realm, compilado uma vez; `useWasmLineBreaker(false)` o desliga para todos.
 
 O isolamento mais simples é um realm por documento: um iframe por exemplo ao vivo (uma inserção do CodePen é um iframe), ou um [worker de layout](#executar-a-diagramação-em-um-web-worker) por documento para as medidas e a hifenização (as imagens continuam sendo registradas na página).
-
 
 ### Documentos do Word (`postext/word`)
 
@@ -763,6 +761,9 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 - **`analyzeDocx(word, template, config)`** é o relatório de qualidade que o Sandbox mostra antes de uma importação: os estilos em uso, quantos parágrafos têm estilo e constatações como `directFormatting`, `manualHeadings` e `typedNumbering`, cada uma com uma contagem e exemplos.
 - **`wordStyleTracking(word, template, config)`** e **`applyStyleTracking(config, tracking)`** levam o espaçamento entre caracteres dos estilos do Word para os estilos da configuração que não definem nenhum.
 
+### Revisões que uma pessoa aceita (`postext/review`)
+
+O subpath `postext/review` oferece os ajustes por idioma e as fusões de estilos de quadro que o Sandbox propõe como funções puras de uma configuração, para outro host oferecer e uma pessoa aceitar: veja [WebMCP › Revisões que uma pessoa aceita (`postext/review`)](/pt/docs/webmcp#revisões-que-uma-pessoa-aceita-postextreview). Desde o postext 1.102.
 
 ### Pacotes do InDesign (`postext-idml`)
 

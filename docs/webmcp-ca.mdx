@@ -841,3 +841,30 @@ registerWebMcpTools([
 
 Es registren a WebMCP on el navegador l'ofereix i sempre a
 `window.postextWebMcp`, amb els arguments comprovats amb `inputSchema`.
+
+## Revisions que accepta una persona (`postext/review`)
+
+El subpath `postext/review` ofereix el que proposen les seccions Sistema d'escriptura i Estils de requadre del Sandbox, com a funcions pures d'una configuració (i del Markdown dels capítols), sense DOM ni estat del Sandbox: els ajustos amb què se sol compondre un llibre en xinès, japonès o àrab, i els estils de requadre que s'assemblen, fusionats en el que es conserva. Un altre amfitrió, un agent entre ells, pot mostrar el resultat i aplicar-lo quan una persona l'accepta. Des de postext 1.102.
+
+```ts
+import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+
+const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
+// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
+//   customised: false, required: false, applied: true }, …]
+// zh.config: config with the rows applied
+
+const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
+const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
+
+const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
+// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const merged = mergeFrameStyles(config, chapters, library.suggestions);
+// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
+```
+
+- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** i **`arabicDefaults(config, options)`** retornen `{ changes, config }` (el xinès, també el `locale` que rep el llibre). Cada canvi porta el seu `id`, el valor actual (`from`) i el que prendria (`to`), tipats (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, una longitud, una alineació…), i si és `required` (s'aplica sempre), `customised` (un valor propi de l'autor, que queda fora tret que `include` el nomeni) i `applied`. `include` enumera les files opcionals que s'apliquen; sense ell, totes les que l'autor no ha personalitzat.
+- Les files porten identificadors, no paraules: l'amfitrió les anomena a la seva pròpia interfície. `japaneseDefaults` i `arabicDefaults` reben `fontSubsets(family)`, els subconjunts d'una família, en lloc de descarregar-los; sense ell, només les fonts pròpies del motor compten com a mancades de l'escriptura. **`undoDefaults(current, before, after)`** desfà una aplicació, llevat dels ajustos canviats després.
+- **`frameStyleLibrary(config, chapters, options)`** dona els estils de requadre del llibre (`styles`, `resolved`), on s'usa cadascun (`usage`), les fusions que suggereix (`suggestions`: l'estil que es conserva, els que es fusionen i els ajustos en què difereixen) i els estils que només canvien de color o hereten d'un altre (`kinds`). `maxFields` (2 per defecte) és en quants ajustos poden diferir dos estils; `ignorePosition` compara també, només pel seu aspecte, requadres que van en llocs diferents.
+- **`mergeFrameStyles(config, chapters, groups, options)`** fusiona els estils `merge` de cada grup en el seu estil `keep`: reescriu les tanques `:::callout`, els marcs de les plantilles i els ajustos d'exercicis que els anomenen, i retorna la nova `config` i els `chapters` que ha reescrit (`{ id, markdown }`). Amb `ignorePosition`, `keepPlaces` (true per defecte) conserva un estil per al lloc dels seus requadres, basat en el que es conserva, de manera que cap requadre no es mou. Un estil que el llibre no té llança un error.
+- Un amfitrió que escriu a través del seu propi historial pot prendre el pla: **`planMerges`**, **`placesToKeep`** i **`rewrittenTexts`** donen les edicions de cada capítol com a intervals `TextChange`, tal com les aplica el Sandbox.
