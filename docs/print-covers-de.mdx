@@ -219,6 +219,7 @@ cover: {
 - `zones`: ein Grund je Zone, über dem Grund des Bogens und seinem Bild.
 - `verticalAlign`: wo der Text jeder Zone darin steht: `top` (der Standard), `middle` oder `bottom`. Der Text des Rückens steht immer quer zu ihm mittig.
 - `barcodeMagnification`: die Größe des Strichcodes gegenüber der Nenngröße, von 0,8 bis 2 (Standard 1). Unter 0,8 wird er auf 0,8 gesetzt, und die Prüfung meldet es.
+- `barcode`: wo der Strichcode steht: `zone` (Standard `back`), `edge`, der Punkt des sicheren Bereichs der Zone, an dem derselbe Punkt des Codes sitzt (Standard `bottom-right`, die Ecke am Rücken und am Fuß), und `x`, `y`, um ihn von dort zu verschieben, in mm. `{ edge: 'bottom-left', y: -30 }` setzt ihn an den Vorderschnitt, 30 mm über dem Fuß, in jedem Format.
 - `mirrorMargin`: der gespiegelte Anschnitt (siehe unten).
 
 ### Elemente, Effekte und Logos

@@ -219,6 +219,7 @@ cover: {
 - `zones`: um fundo por zona, por cima do fundo da folha e da sua imagem.
 - `verticalAlign`: onde fica o texto de cada zona: `top` (o padrão), `middle` ou `bottom`. O texto da lombada fica sempre centralizado na largura dela.
 - `barcodeMagnification`: o tamanho do código de barras em relação ao nominal, de 0,8 a 2 (padrão 1). Abaixo de 0,8, ele fica em 0,8 e a verificação avisa.
+- `barcode`: onde fica o código de barras: `zone` (por omissão `back`), `edge`, o ponto da área segura da zona a que se fixa esse mesmo ponto dele (por omissão `bottom-right`, o canto junto à lombada e ao pé), e `x`, `y` para o mover a partir daí, em mm. `{ edge: 'bottom-left', y: -30 }` coloca-o junto ao corte, 30 mm acima do pé, em qualquer formato.
 - `mirrorMargin`: a sangria espelhada (veja abaixo).
 
 ### Elementos, efeitos e logotipos

@@ -2821,6 +2821,7 @@ cover
 │   └─ shape             { box: placement } | { element: id } | { outline, box }
 ├─ mirrorMargin          mm drawn past the trim (≥ 2); beyond, ground and elements are mirrored
 ├─ barcodeMagnification  0.8 … 2 (default 1)
+├─ barcode               { zone? (back), edge? (bottom-right), x?, y? }: pinned to the zone's safe area
 └─ sheets                { case?, jacket?, endpapers?, endpaperFront?, endpaperBack?, cover? }
                            a whole design per sheet (every key above but sheets), used in place of the book's
                            on that sheet; nothing inherited. endpaperFront/Back over endpapers; `cover` is a

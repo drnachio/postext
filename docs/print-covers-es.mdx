@@ -219,6 +219,7 @@ cover: {
 - `zones`: un fondo por zona, sobre el fondo del pliego y su imagen.
 - `verticalAlign`: dónde se sitúa el texto de cada zona: `top` (el valor predeterminado), `middle` o `bottom`. El texto del lomo siempre va centrado a lo ancho.
 - `barcodeMagnification`: el tamaño del código de barras respecto al nominal, de 0,8 a 2 (por defecto 1). Por debajo de 0,8 se pone a 0,8 y la revisión lo indica.
+- `barcode`: dónde va el código de barras: `zone` (por defecto `back`), `edge`, el punto del área segura de la zona al que se fija ese mismo punto suyo (por defecto `bottom-right`, la esquina junto al lomo y al pie), y `x`, `y` para moverlo desde ahí, en mm. `{ edge: 'bottom-left', y: -30 }` lo pone junto al corte, 30 mm por encima del pie, en cualquier formato.
 - `mirrorMargin`: el sangrado en espejo (más abajo).
 
 ### Elementos, efectos y logotipos

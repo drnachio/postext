@@ -219,6 +219,7 @@ cover: {
 - `zones`: un fondo per zona, sopra il fondo del foglio e la sua immagine.
 - `verticalAlign`: dove sta il testo di ogni zona: `top` (il valore predefinito), `middle` o `bottom`. Il testo del dorso è sempre centrato nella sua larghezza.
 - `barcodeMagnification`: la dimensione del codice a barre rispetto a quella nominale, da 0,8 a 2 (predefinito 1). Sotto 0,8 viene fissato a 0,8 e il controllo lo segnala.
+- `barcode`: dove sta il codice a barre: `zone` (predefinita `back`), `edge`, il punto dell'area di sicurezza della zona a cui si fissa lo stesso punto del codice (predefinito `bottom-right`, l'angolo vicino al dorso e al piede), e `x`, `y` per spostarlo da lì, in mm. `{ edge: 'bottom-left', y: -30 }` lo mette vicino al taglio, 30 mm sopra il piede, in qualsiasi formato.
 - `mirrorMargin`: l’abbondanza specchiata (vedi sotto).
 
 ### Elementi, effetti e loghi
