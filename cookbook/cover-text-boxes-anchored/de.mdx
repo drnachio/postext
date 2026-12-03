@@ -5,7 +5,7 @@ plain: "Ein kleines Buch mit zwei Erzählungen von Edgar Allan Poe und der Bogen
 description: "Textfelder des Umschlags in Postext: an einer Fläche oder einem Feld verankert, mit dem Text wachsend und verkettet, sodass der Klappentext weiterläuft."
 question: "Wie platziere ich die Texte eines Umschlags zueinander, sodass ein langer Titel den Rest nach unten schiebt?"
 aliases: ["Textfeld auf dem Umschlag", "verankerte Textfelder", "verkettete Textfelder", "Klappentext", "Text der Rückseite", "wachsender Titel", "cover text box", "linked text boxes"]
-pageNotes: { "22": "Der Umschlagbogen flach ausgebreitet. Links die Rückseite, fast schwarz, mit einem Klappentext in cremefarbener Schrift, der nach acht Zeilen abbricht, einem Zitat aus der Erzählung in goldener Kursive und dem Rest des Klappentexts darunter, der mit einer Zeile goldener Kapitälchen endet; der ISBN-Strichcode in der Ecke am Rücken. Ein schmaler Rücken, in Kapitälchen beschriftet. Rechts die Vorderseite, ein Gemälde eines Maskenballs in einer Flucht farbiger Säle unter einem dunklen gotischen Gewölbe, links eine Uhr aus Ebenholz, rechts eine Gestalt im Leichentuch; oben der Titel The Masque of the Red Death in zwei Zeilen cremefarbener Versalien, darunter der Untertitel in goldener Kursive und am Fuß der Name des Autors in gesperrten Versalien." }
+pageNotes: { "22": "Der Umschlagbogen flach ausgebreitet. Links die Rückseite, fast schwarz, mit einem Klappentext in cremefarbener Schrift, der nach acht Zeilen abbricht, einem Zitat aus der Erzählung in goldener Kursive und dem Rest des Klappentexts darunter, der mit einer Zeile goldener Kapitälchen endet; der ISBN-Strichcode am Fuß beim Vorderschnitt. Ein schmaler Rücken, in Kapitälchen beschriftet. Rechts die Vorderseite, ein Gemälde eines Maskenballs in einer Flucht farbiger Säle unter einem dunklen gotischen Gewölbe, links eine Uhr aus Ebenholz, rechts eine Gestalt im Leichentuch; oben der Titel The Masque of the Red Death in zwei Zeilen cremefarbener Versalien, darunter der Untertitel in goldener Kursive und am Fuß der Name des Autors in gesperrten Versalien." }
 ---
 
 ## Was Sie setzen
@@ -17,6 +17,8 @@ Zwei Erzählungen von Edgar Allan Poe, „The Masque of the Red Death“ und „
 ### 1 · Jedes Feld hängt an einer Fläche oder an einem anderen Feld
 
 Der Code ist oben in [der kurzen Antwort](#die-kurze-antwort). Ein `anchor` nennt eine Fläche des Bogens oder ein anderes Textfeld und einen Punkt. Auf einer Fläche ist der Punkt einer der neun ihres Sicherheitsbereichs, und das Feld legt seinen eigenen, gleichnamigen Punkt darauf: `edge: 'top'` zentriert den Titel auf der Vorderseite und setzt seine Oberkante auf die des Sicherheitsbereichs; `edge: 'bottom'` stellt den Fuß des Autorfelds auf den Fuß der Fläche. Auf einem Feld kann der Punkt auch `below`, `above`, `right-of` oder `left-of` sein. `x` und `y` verschieben das Feld von diesem Punkt aus, in mm. Mit einem Anker gibt `rect` nur noch die Größe an; so bleiben die Felder an ihrem Platz, wenn der Rücken dicker wird oder das Buch das Format wechselt.
+
+Der ISBN-Strichcode wird genauso gesetzt, mit `cover.barcode`: `edge: 'bottom-left'` stellt ihn auf den Fuß des sicheren Bereichs der Rückseite, am Vorderschnitt, wo diese Ausgabe ihn hat, statt in die Standardecke am Rücken. Seine `x` und `y` verschieben ihn von dort, und die Prüfung `coverBarcodeOutside` meldet sich, wenn sie ihn über den sicheren Bereich hinausschieben, wo Beschnitt oder Falz ihn anschneiden könnten.
 
 ### 2 · Der Titel wächst und nimmt den Untertitel mit
 
@@ -70,6 +72,16 @@ Schmutztitel, Titelseite und Impressum, dann jede Erzählung auf einer rechten S
 Die Seite des Bogens kommt mit ihren Rahmen in `page.composed.frames` zurück, jeder mit dem Rechteck, das ihm der Satz nach Verankern und Wachsen gegeben hat, und mit `continuesTo`, wenn sein Text in einem anderen Rahmen weiterläuft. Die zweite Ansicht umrandet die sechs Felder auf dem Bogen und zeichnet die Kette vom Fuß des Klappentexts bis zur Oberkante von `blurb-end`.
 
 ## Varianten
+
+### Setzen Sie den Strichcode zurück an den Rücken
+
+Ohne `barcode` steht er in der Standardecke, am Rücken und am Fuß.
+
+```diff
+   textBoxes,
+-  barcode: { edge: 'bottom-left' },
+ };
+```
 
 ### Den Autor unter den Untertitel hängen
 

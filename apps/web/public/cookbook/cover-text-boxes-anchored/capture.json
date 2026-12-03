@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "slug": "cover-text-boxes-anchored",
-  "sourceHash": "9488280affa8b64ce1ce1f6d977302fbd81766ea5dddb3d2617973b64b6c57aa",
+  "sourceHash": "6dc2e3de5d0055ad3a0f9a8f0ba586abdb9240d37eb51316b9ee390408cbc1c8",
   "engine": {
-    "postext": "1.93.0",
-    "postextPdf": "1.93.0",
+    "postext": "1.101.0",
+    "postextPdf": "1.101.0",
     "source": "npm"
   },
-  "chrome": "157.0.8103.79",
-  "capturedAt": "2026-11-23T17:01:56.511Z",
+  "chrome": "158.0.8127.89",
+  "capturedAt": "2026-12-03T13:33:03.517Z",
   "variants": {
     "en": {
-      "hash8": "84557ea3",
+      "hash8": "a6552c98",
       "vdtHash": "ae265042a8adf023a7433a028f3c49e591b233fc",
       "timings": {
-        "importMs": 1570,
-        "fontsMs": 53,
-        "buildMs": 79,
-        "totalMs": 2510,
+        "importMs": 20299,
+        "fontsMs": 68,
+        "buildMs": 105,
+        "totalMs": 23892,
         "builds": 2
       },
       "specimen": {
@@ -38,7 +38,7 @@
           "EB Garamond"
         ],
         "pages": 22,
-        "ownLines": 241
+        "ownLines": 243
       },
       "pages": [
         {
@@ -126,7 +126,7 @@
           "h": 784,
           "file": "p22.webp",
           "strip": "p22.s.webp",
-          "bytes": 86912,
+          "bytes": 87032,
           "alt": "Page 1."
         }
       ],
@@ -179,7 +179,7 @@
       },
       "sandbox": {
         "file": "cover-text-boxes-anchored.postext",
-        "bytes": 295641,
+        "bytes": 295553,
         "folio": "08655aeb",
         "keep": "first",
         "pages": 21,
@@ -224,6 +224,8 @@
           "colorPalette[].value",
           "cover",
           "cover.background",
+          "cover.barcode",
+          "cover.barcode.edge",
           "cover.elements",
           "cover.elements[].fit",
           "cover.elements[].height",
@@ -352,7 +354,7 @@
           "paragraphStyles",
           "production"
         ],
-        "configLeaves": 456,
+        "configLeaves": 457,
         "designElements": 15,
         "directives": [
           ":::paragraphs"
@@ -424,6 +426,11 @@
             "detail": "every element came back to its source: 8 block, 6 frame, 19 line"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 158.0.8127.89, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "capture.sandbox keeps build 1 of 2: the bundle is that document alone"
@@ -437,18 +444,23 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
           }
         ]
       }
     },
     "es": {
-      "hash8": "046fb9c7",
+      "hash8": "fb36eb7d",
       "vdtHash": "a110178a1416dc3260f63434f712c9dec355d731",
       "timings": {
-        "importMs": 1569,
-        "fontsMs": 44,
-        "buildMs": 117,
-        "totalMs": 2563,
+        "importMs": 20303,
+        "fontsMs": 72,
+        "buildMs": 152,
+        "totalMs": 23881,
         "builds": 2
       },
       "specimen": {
@@ -469,7 +481,7 @@
           "EB Garamond"
         ],
         "pages": 22,
-        "ownLines": 241
+        "ownLines": 243
       },
       "pages": [
         {
@@ -557,7 +569,7 @@
           "h": 784,
           "file": "p22.webp",
           "strip": "p22.s.webp",
-          "bytes": 86326,
+          "bytes": 86518,
           "alt": "Página 1."
         }
       ],
@@ -605,12 +617,12 @@
       },
       "pdf": {
         "file": "cover-text-boxes-anchored.pdf",
-        "bytes": 437481,
+        "bytes": 437482,
         "pages": 22
       },
       "sandbox": {
         "file": "cover-text-boxes-anchored.postext",
-        "bytes": 295191,
+        "bytes": 295228,
         "folio": "08655aeb",
         "keep": "first",
         "pages": 21,
@@ -655,6 +667,8 @@
           "colorPalette[].value",
           "cover",
           "cover.background",
+          "cover.barcode",
+          "cover.barcode.edge",
           "cover.elements",
           "cover.elements[].fit",
           "cover.elements[].height",
@@ -783,7 +797,7 @@
           "paragraphStyles",
           "production"
         ],
-        "configLeaves": 456,
+        "configLeaves": 457,
         "designElements": 15,
         "directives": [
           ":::paragraphs"
@@ -865,6 +879,11 @@
             "detail": "1 paragraph set a line short with tracking (worst −10‰, the cap): p. 16 −10‰ “En el fondo del mismo se dejó ver en medio de un…”"
           },
           {
+            "check": "chrome",
+            "severity": "warn",
+            "detail": "Chrome 158.0.8127.89, the committed capture used 157.0.8103.79: pixels may differ"
+          },
+          {
             "check": "sandbox",
             "severity": "info",
             "detail": "capture.sandbox keeps build 1 of 2: the bundle is that document alone"
@@ -873,6 +892,11 @@
             "check": "sandbox",
             "severity": "info",
             "detail": "cover Markdown carried as cover.md"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
           },
           {
             "check": "sandbox",

@@ -39,8 +39,8 @@
   ],
   "gotchas": [],
   "engine": {
-    "postext": "1.93.0",
-    "postextPdf": "1.93.0"
+    "postext": "1.101.0",
+    "postextPdf": "1.101.0"
   },
   "kit": [
     "core",
@@ -152,5 +152,5 @@
     "content": "CC-BY-4.0"
   },
   "created": "2026-11-23",
-  "updated": "2026-11-23"
+  "updated": "2026-12-03"
 }

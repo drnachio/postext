@@ -5,7 +5,7 @@ plain: "Un libretto con due racconti di Edgar Allan Poe e il foglio della sua co
 description: "Caselle di testo di copertina in Postext: ancorate a un pannello o a un’altra casella, crescono con il testo e si concatenano perché la quarta prosegua."
 question: "Come colloco i testi di una copertina l’uno rispetto all’altro, perché un titolo lungo spinga giù il resto?"
 aliases: ["casella di testo di copertina", "caselle ancorate", "caselle concatenate", "testo di quarta", "quarta di copertina", "titolo che cresce", "cover text box", "linked text boxes"]
-pageNotes: { "22": "Il foglio di copertina steso. A sinistra la quarta, quasi nera, con un testo in carattere crema che si interrompe dopo otto righe, una citazione del racconto in corsivo dorato e il resto del testo sotto, che finisce con una riga di maiuscoletto dorato; il codice a barre ISBN nell’angolo verso il dorso. Un dorso stretto con il titolo in maiuscoletto. A destra la prima, un dipinto di un ballo in maschera in una fuga di sale colorate sotto una volta gotica in ombra, con un orologio d’ebano a sinistra e una figura avvolta in un sudario a destra; in alto il titolo The Masque of the Red Death su due righe di maiuscole crema, sotto il sottotitolo in corsivo dorato e al piede il nome dell’autore in maiuscole spaziate." }
+pageNotes: { "22": "Il foglio di copertina steso. A sinistra la quarta, quasi nera, con un testo in carattere crema che si interrompe dopo otto righe, una citazione del racconto in corsivo dorato e il resto del testo sotto, che finisce con una riga di maiuscoletto dorato; il codice a barre ISBN al piede, verso il taglio. Un dorso stretto con il titolo in maiuscoletto. A destra la prima, un dipinto di un ballo in maschera in una fuga di sale colorate sotto una volta gotica in ombra, con un orologio d’ebano a sinistra e una figura avvolta in un sudario a destra; in alto il titolo The Masque of the Red Death su due righe di maiuscole crema, sotto il sottotitolo in corsivo dorato e al piede il nome dell’autore in maiuscole spaziate." }
 ---
 
 ## Che cosa comporrai
@@ -17,6 +17,8 @@ Due racconti di Edgar Allan Poe, «The Masque of the Red Death» e «The Oval Po
 ### 1 · Ogni casella pende da un pannello o da un’altra casella
 
 Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Un `anchor` nomina una zona del foglio o un’altra casella di testo, e un punto. Su una zona il punto è uno dei nove della sua area di sicurezza, e la casella vi posa il proprio punto corrispondente: `edge: 'top'` centra il titolo in prima e appoggia il suo bordo superiore su quello dell’area di sicurezza; `edge: 'bottom'` appoggia il piede dell’autore sul piede della zona. Su una casella il punto può essere anche `below`, `above`, `right-of` o `left-of`. `x` e `y` spostano la casella da quel punto, in mm. Con un’ancora, `rect` dà solo la misura, così le caselle restano al loro posto quando il dorso si allarga o il libro cambia formato.
+
+Il codice a barre ISBN si colloca allo stesso modo, con `cover.barcode`: `edge: 'bottom-left'` lo appoggia al piede dell’area di sicurezza della quarta, verso il taglio, dove lo mette questa edizione, invece dell’angolo verso il dorso predefinito. I suoi `x` e `y` lo spostano da lì, e il controllo `coverBarcodeOutside` lo segnala se lo portano fuori dall’area di sicurezza, dove la rifilatura o una piega potrebbero tagliarlo.
 
 ### 2 · Il titolo cresce e porta giù il sottotitolo
 
@@ -70,6 +72,16 @@ Occhiello, frontespizio e pagina dei crediti, poi ogni racconto in pagina dispar
 La pagina del foglio torna con le sue cornici in `page.composed.frames`, ciascuna con il rettangolo che l’impaginazione le ha dato dopo l’ancoraggio e la crescita, e `continuesTo` quando il suo testo prosegue in un’altra cornice. La seconda vista riquadra le sei caselle sul foglio e traccia la catena dal piede del testo di quarta fino al bordo superiore di `blurb-end`.
 
 ## Varianti
+
+### Riporta il codice a barre verso il dorso
+
+Senza `barcode` sta nell’angolo predefinito, verso il dorso e il piede.
+
+```diff
+   textBoxes,
+-  barcode: { edge: 'bottom-left' },
+ };
+```
 
 ### Appendi l’autore sotto il sottotitolo
 

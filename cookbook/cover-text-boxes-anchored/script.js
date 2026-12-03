@@ -1,7 +1,7 @@
 // ═══ Postext Cookbook · Nº 200 · Cover text boxes anchored, chained and grown ══════════════
 // https://postext.dev/en/cookbook/cover-text-boxes-anchored
 // Code: MIT · Text: E. A. Poe, tr. C. Olivera (public domain) · Art: diffusion models
-// Fonts: EB Garamond, Cinzel (SIL OFL 1.1) · Needs postext ≥ 1.93.0
+// Fonts: EB Garamond, Cinzel (SIL OFL 1.1) · Needs postext ≥ 1.101.0
 //
 // Two of Poe's tales as a small paperback, and its cover sheet set from six text boxes.
 // None of them has coordinates: each hangs from a panel of the sheet or from another box,
@@ -29,7 +29,8 @@ const colorPalette = [
 // A box anchored to a zone stands on that point of the zone's safe area; a box anchored to
 // another box hangs below it, above it or beside it. With an anchor, `rect` gives only the
 // size. The title may grow to 40 mm before its type shrinks, and the blurb sends the lines
-// it cannot hold to the box under the quotation.
+// it cannot hold to the box under the quotation. The barcode is placed the same way: on
+// the foot of the back by the fore-edge, not in the default corner by the spine.
 const size = (width, height) => ({ x: 0, y: 0, width, height });
 const textBoxes = [
   // Front: the title from the top of the panel, the subtitle hung under it, the author
@@ -51,6 +52,7 @@ const cover = {
   elements: [{ id: 'art', kind: 'image', zone: 'front', x: 0, y: -3, width: 128, height: 201,
     resourceId: 'masque', fit: 'cover' }],
   textBoxes,
+  barcode: { edge: 'bottom-left' },
 };
 // #endregion
 

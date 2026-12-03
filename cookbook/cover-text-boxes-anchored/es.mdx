@@ -5,7 +5,7 @@ plain: "Un librito con dos cuentos de Edgar Allan Poe y el pliego de su cubierta
 description: "Cajas de texto de cubierta en Postext: ancladas a una zona o a otra caja, que crecen con su texto y se encadenan para que la sinopsis siga en otra caja."
 question: "¿Cómo coloco los textos de una cubierta unos respecto de otros, para que un título largo empuje lo demás?"
 aliases: ["caja de texto de cubierta", "cajas de texto ancladas", "cajas enlazadas", "texto de contracubierta", "sinopsis de contracubierta", "título que crece", "cover text box", "linked text boxes"]
-pageNotes: { "22": "El pliego de cubierta extendido. A la izquierda la contracubierta, casi negra, con una sinopsis en letra crema que se corta tras ocho líneas, una cita del cuento en cursiva dorada y el resto de la sinopsis debajo, que termina en una línea de versalitas doradas; el código de barras ISBN en la esquina junto al lomo. Un lomo estrecho rotulado en versalitas. A la derecha la cubierta, una pintura de un baile de máscaras en una hilera de salas de colores bajo una bóveda gótica en sombra, con un reloj de ébano a la izquierda y una figura amortajada a la derecha; el título La máscara de la muerte en dos líneas de mayúsculas crema arriba, el subtítulo en cursiva dorada debajo y el nombre del autor en mayúsculas espaciadas al pie." }
+pageNotes: { "22": "El pliego de cubierta extendido. A la izquierda la contracubierta, casi negra, con una sinopsis en letra crema que se corta tras ocho líneas, una cita del cuento en cursiva dorada y el resto de la sinopsis debajo, que termina en una línea de versalitas doradas; el código de barras ISBN al pie, junto al corte. Un lomo estrecho rotulado en versalitas. A la derecha la cubierta, una pintura de un baile de máscaras en una hilera de salas de colores bajo una bóveda gótica en sombra, con un reloj de ébano a la izquierda y una figura amortajada a la derecha; el título La máscara de la muerte en dos líneas de mayúsculas crema arriba, el subtítulo en cursiva dorada debajo y el nombre del autor en mayúsculas espaciadas al pie." }
 ---
 
 ## Lo que vas a componer
@@ -17,6 +17,8 @@ Dos cuentos de Edgar Allan Poe, «La máscara de la muerte» y «El retrato oval
 ### 1 · Cada caja cuelga de una zona o de otra caja
 
 El código es [la respuesta corta](#la-respuesta-corta) de arriba. Un `anchor` nombra una zona del pliego u otra caja de texto, y un punto. En una zona, el punto es uno de los nueve de su zona segura, y la caja pone ahí su propio punto equivalente: `edge: 'top'` centra el título en la cubierta y apoya su borde superior en el de la zona segura; `edge: 'bottom'` apoya el pie del autor en el pie de la zona. En una caja el punto puede ser además `below`, `above`, `right-of` o `left-of`. `x` e `y` desplazan la caja desde ese punto, en mm. Con un ancla, `rect` solo da el tamaño, de modo que las cajas no se mueven de su sitio cuando el lomo engorda o el libro cambia de formato.
+
+El código de barras ISBN se coloca igual, con `cover.barcode`: `edge: 'bottom-left'` lo apoya en el pie de la zona segura de la contracubierta, junto al corte, donde lo pone esta edición, en lugar de la esquina junto al lomo que usa por defecto. Sus `x` e `y` lo desplazan desde ahí, y la revisión `coverBarcodeOutside` avisa si lo sacan de la zona segura, donde el corte o un pliegue podrían cortarlo.
 
 ### 2 · El título crece y baja el subtítulo
 
@@ -70,6 +72,16 @@ Anteportada, portada y página de créditos; después, cada cuento en página im
 La página del pliego trae sus marcos en `page.composed.frames`, cada uno con el rectángulo que le ha dado la composición tras anclarlo y hacerlo crecer, y `continuesTo` cuando su texto sigue en otro marco. La segunda vista recuadra las seis cajas sobre el pliego y dibuja la cadena desde el pie de la sinopsis hasta el borde superior de `blurb-end`.
 
 ## Variantes
+
+### Devuelve el código de barras junto al lomo
+
+Sin `barcode` va en la esquina por defecto, junto al lomo y al pie.
+
+```diff
+   textBoxes,
+-  barcode: { edge: 'bottom-left' },
+ };
+```
 
 ### Cuelga el autor del subtítulo
 

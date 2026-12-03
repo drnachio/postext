@@ -5,7 +5,7 @@ plain: "A small book of two stories by Edgar Allan Poe and the printer's sheet f
 description: "Cover text boxes in Postext: anchored to a panel or to another box, grown with their text up to a height, and chained so the blurb continues in a second box."
 question: "How do I place cover texts against each other, so a long title pushes the rest down?"
 aliases: ["cover text box", "anchored text box", "linked text boxes", "back cover blurb", "title grows", "caja de texto de cubierta", "cajas enlazadas", "texto de contracubierta"]
-pageNotes: { "22": "The cover sheet laid flat. On the left the back cover, near black, with a blurb in cream type that stops after eight lines, a quotation from the tale in gold italics, and the rest of the blurb under it, ending in a line of gold small capitals; the ISBN barcode stands in the corner by the spine. A narrow spine lettered in small capitals. On the right the front, a painting of a masked ball in a file of coloured rooms under a dark Gothic vault, with an ebony clock on the left and a figure in a grave-shroud on the right; the title The Masque of the Red Death in two lines of cream capitals at the top, the subtitle in gold italics under it, and the author's name in spaced capitals at the foot." }
+pageNotes: { "22": "The cover sheet laid flat. On the left the back cover, near black, with a blurb in cream type that stops after eight lines, a quotation from the tale in gold italics, and the rest of the blurb under it, ending in a line of gold small capitals; the ISBN barcode stands at the foot by the fore-edge. A narrow spine lettered in small capitals. On the right the front, a painting of a masked ball in a file of coloured rooms under a dark Gothic vault, with an ebony clock on the left and a figure in a grave-shroud on the right; the title The Masque of the Red Death in two lines of cream capitals at the top, the subtitle in gold italics under it, and the author's name in spaced capitals at the foot." }
 ---
 
 ## What you'll build
@@ -17,6 +17,8 @@ Two tales by Edgar Allan Poe, "The Masque of the Red Death" and "The Oval Portra
 ### 1 · Each box hangs from a panel or from another box
 
 The code is [the short answer](#the-short-answer) above. An `anchor` names a zone of the sheet or another text box, and a point. On a zone the point is one of the nine of its safe area, and the box puts the same point of its own there: `edge: 'top'` centres the title on the front and sets its top on the top of the safe area, `edge: 'bottom'` sets the author's foot on its foot. On a box the point can also be `below`, `above`, `right-of` or `left-of`. `x` and `y` move the box from that point, in mm. With an anchor, `rect` gives only the box's size, so the boxes keep their places when the spine grows or the book changes format.
+
+The ISBN barcode is placed the same way, with `cover.barcode`: `edge: 'bottom-left'` stands it on the foot of the back's safe area by the fore-edge, where this edition sets it, instead of the default corner by the spine. Its `x` and `y` move it from there, and the check `coverBarcodeOutside` speaks up if they take it past the safe area, where the trim or a fold could cut it.
 
 ### 2 · The title grows and takes the subtitle down
 
@@ -70,6 +72,16 @@ Half title, title page and rights, then each tale on a recto, sunk 50 mm, under 
 The sheet's page comes back with its frames in `page.composed.frames`, each with the rect the layout gave it after anchoring and growing, and `continuesTo` when its text goes on in another frame. The second view outlines the six boxes over the sheet and draws the chain from the foot of the blurb to the top of `blurb-end`.
 
 ## Variations
+
+### Set the barcode back by the spine
+
+Without `barcode` it stands in the default corner, by the spine and the foot.
+
+```diff
+   textBoxes,
+-  barcode: { edge: 'bottom-left' },
+ };
+```
 
 ### Hang the author under the subtitle
 
