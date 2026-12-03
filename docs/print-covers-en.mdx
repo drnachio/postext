@@ -219,6 +219,7 @@ cover: {
 - `zones`: a ground per zone, over the sheet's ground and its picture.
 - `verticalAlign`: where each zone's text sits in it: `top` (the default), `middle` or `bottom`. The spine's text is always centred across it.
 - `barcodeMagnification`: the barcode's size against the nominal one, from 0.8 to 2 (default 1). Below 0.8 it is set at 0.8 and the check says so.
+- `barcode`: where the barcode stands: `zone` (default `back`), `edge`, the point of the zone's safe area its own same point is pinned to (default `bottom-right`, the corner by the spine and the foot), and `x`, `y` to move it from there, mm. `{ edge: 'bottom-left', y: -30 }` sets it by the fore-edge, 30 mm above the foot, on any format.
 - `mirrorMargin`: the mirrored bleed (below).
 
 ### Elements, effects and logos

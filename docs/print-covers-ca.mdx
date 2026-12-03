@@ -219,6 +219,7 @@ cover: {
 - `zones`: un fons per zona, sobre el fons del plec i la seva imatge.
 - `verticalAlign`: on se situa el text de cada zona: `top` (el valor per defecte), `middle` o `bottom`. El text del llom va sempre centrat a través.
 - `barcodeMagnification`: la mida del codi de barres respecte a la nominal, de 0,8 a 2 (1 per defecte). Per sota de 0,8 es posa a 0,8 i la revisió ho indica.
+- `barcode`: on va el codi de barres: `zone` (per defecte `back`), `edge`, el punt de l'àrea segura de la zona on es fixa aquest mateix punt seu (per defecte `bottom-right`, la cantonada del costat del llom i del peu), i `x`, `y` per moure'l des d'allà, en mm. `{ edge: 'bottom-left', y: -30 }` el posa al costat del tall, 30 mm per sobre del peu, en qualsevol format.
 - `mirrorMargin`: la sang en mirall (més avall).
 
 ### Elements, efectes i logotips

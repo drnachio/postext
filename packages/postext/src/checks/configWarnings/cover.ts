@@ -9,7 +9,7 @@ import { MIN_MIRROR_MARGIN } from '../../production/mirrorBleed.js';
 
 const COVER_KEYS = {
   background: true, image: true, zones: true, elements: true, effects: true, logos: true, finishes: true,
-  textBoxes: true, verticalAlign: true, mirrorMargin: true, barcodeMagnification: true, sheets: true,
+  textBoxes: true, verticalAlign: true, mirrorMargin: true, barcodeMagnification: true, barcode: true, sheets: true,
 } satisfies Record<keyof CoverConfig, true>;
 const SHEETS = new Set(['cover', 'case', 'jacket', 'endpapers', 'endpaperFront', 'endpaperBack']);
 const KINDS = new Set(['image', 'box', 'shape', 'catalogue']);
@@ -29,7 +29,9 @@ const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v =
  *   `#rrggbb`; a finish of no known process; a varnish's or foil's ink
  *   that is no spot ink (the default ink is used); a text box named as a
  *   zone, another box or not as an id (left out); a mirror margin under
- *   2 mm and a barcode size outside 0.8 … 2 (the nearest is used); a text
+ *   2 mm and a barcode size outside 0.8 … 2 (the nearest is used); a
+ *   barcode placed on no zone, at no corner or side, or moved by what is
+ *   no number (the default is used); a text
  *   box's anchor, continuation, growth or fit the cover cannot follow;
  * - in `sheets`, a sheet no version has, and each sheet's own design as
  *   the cover's (#1673); a catalogue element's columns, gap and titles.
@@ -123,6 +125,16 @@ function checkDesign(cover: Record<string, unknown>, where: string, out: ConfigW
   if (cover.mirrorMargin !== undefined && !(typeof cover.mirrorMargin === 'number' && cover.mirrorMargin >= MIN_MIRROR_MARGIN)) bad('mirrorMargin', cover.mirrorMargin, String(MIN_MIRROR_MARGIN));
   const mag = cover.barcodeMagnification;
   if (mag !== undefined && !(typeof mag === 'number' && mag >= 0.8 && mag <= 2)) bad('barcodeMagnification', mag, typeof mag === 'number' && mag > 2 ? '2' : '0.8');
+  const at = cover.barcode;
+  if (at !== undefined) {
+    if (!isRecord(at)) bad('barcode', at);
+    else {
+      for (const key of Object.keys(at)) if (!['zone', 'edge', 'x', 'y'].includes(key)) bad(`barcode.${key}`, key);
+      if (at.zone !== undefined && !ZONES.has(at.zone as string)) bad('barcode.zone', at.zone, 'back');
+      if (at.edge !== undefined && !GRID_EDGES.has(at.edge as string)) bad('barcode.edge', at.edge, 'bottom-right');
+      for (const k of ['x', 'y'] as const) if (at[k] !== undefined && !(typeof at[k] === 'number' && Number.isFinite(at[k]))) bad(`barcode.${k}`, at[k], '0');
+    }
+  }
 }
 
 const TEXT_BOX_KEYS = {
