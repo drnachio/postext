@@ -1,7 +1,7 @@
 // The rows of the Japanese defaults list, the two kinds of book and the
 // options and result of `japaneseDefaults` (#1276: split out of
 // japaneseDefaults.ts).
-import type { CjkConfig, Dimension, TextAlign, WritingMode, ResolvedFootnotesConfig, FootnoteNumbering, PostextConfig } from 'postext';
+import type { CjkConfig, Dimension, TextAlign, WritingMode, ResolvedFootnotesConfig, FootnoteNumbering, PostextConfig } from '../../../index.js';
 
 /** One row of the review list, in the order the list shows them. */
 export type JapaneseDefaultId =

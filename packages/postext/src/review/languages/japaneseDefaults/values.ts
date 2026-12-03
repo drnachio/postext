@@ -1,7 +1,7 @@
 // The values the Japanese defaults write (line pitch, grid, chapter
 // templates, faces, heading line spans and indents, list numbers) and the
 // texts the rows show for them (#1276: split out of japaneseDefaults.ts).
-import { type Dimension, defaultCaptionLabels, type OrderedListLevelConfig, type OrderedListNumberFormat, type FootnotesConfig, parseNumberFormat, formatNumeral, type HeadingLevelConfig, type PostextConfig } from 'postext';
+import { type Dimension, defaultCaptionLabels, type OrderedListLevelConfig, type OrderedListNumberFormat, type FootnotesConfig, parseNumberFormat, formatNumeral, type HeadingLevelConfig, type PostextConfig } from '../../../index.js';
 import { chineseFontsFor } from '../chineseDefaults.js';
 import { isDesignText } from '../defaultsReview.js';
 import type { JapaneseBook, JapaneseDefaultId, JapaneseDefaultValue } from './types.js';
