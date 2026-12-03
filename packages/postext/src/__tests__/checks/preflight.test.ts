@@ -97,6 +97,21 @@ describe('preflightDocument', () => {
     expect(placedImageResolutions(off)[0]!.ppi).toBeCloseTo(300, 6);
   });
 
+  it("works a comic panel's resolution out over the whole picture's box, its crop applied once (#1751)", () => {
+    // A 3000 × 1000 px picture in a square panel: the cover crop shows a
+    // third of its width, and the whole picture is drawn three panels wide.
+    const wide: Resource = { ...picture, id: 'wide', bitmap: { fileId: 'wide.jpg', format: 'jpeg', width: 3000, height: 1000 } };
+    const doc = buildDocument({ markdown: ':::strip{split="* | * | *"}\n::panel{art=wide}\n::panel\n::panel\n:::', resources: [wide] }, config());
+    const art = doc.pages.flatMap((p) => p.columns.flatMap((c) => c.blocks)).find((b) => b.comic)!.comic!.panels[0]!.art!;
+    expect(art.source.width).toBeLessThan(0.5);
+    const placed = placedImageResolutions(doc, { resources: [wide] });
+    expect(placed).toHaveLength(1);
+    expect(placed[0]!.fileId).toBe('wide.jpg');
+    expect(placed[0]!.ppi).toBeCloseTo(Math.min(3000 / (art.box.width / 300), 1000 / (art.box.height / 300)), 6);
+    expect(placed[0]!.ppi).toBeGreaterThan(300);
+    expect(kinds(preflightDocument(doc, { resources: [wide] }))).not.toContain('lowImageResolution');
+  });
+
   it('flags RGB pictures in a CMYK job only', () => {
     const doc = buildDocument({ markdown: '::resource{id="pic"}', resources: [picture] }, config());
     const imageColor = () => 'rgb' as const;
