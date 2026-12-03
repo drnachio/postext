@@ -219,7 +219,7 @@ cover: {
 - `zones`：ゾーンごとの地色。用紙の地色と画像の上に重なります。
 - `verticalAlign`：各ゾーンの文字の位置。`top`（既定）、`middle`、`bottom`のいずれかです。背の文字は常に幅の中央に置かれます。
 - `barcodeMagnification`：標準サイズに対するバーコードの大きさ。0.8〜2（既定は1）。0.8未満は0.8になり、チェックがそれを知らせます。
-- `barcode`：バーコードの位置。`zone`（既定は `back`）、`edge`（ゾーンの安全領域のどの点にバーコードの同じ点を合わせるか。既定は `bottom-right`、背と地に近い角）、そこからずらす `x`・`y`（mm）。`{ edge: 'bottom-left', y: -30 }` で小口側、地から 30 mm 上に置かれ、どの判型でも同じ位置になります。
+- `barcode`：バーコードの位置。`zone`（既定は `back`）、`edge`（ゾーンの安全領域のどの点にバーコードの同じ点を合わせるか。既定は `bottom-right`、背と地に近い角）、そこからずらす `x`・`y`（mm）。`{ edge: 'bottom-left', y: -30 }` で小口側、地から 30 mm 上に置かれ、どの判型でも同じ位置になります。 右綴じの本では、辺は用紙を広げた向きで読みます。表4は背の右にあるので、背に近い角は `bottom-left` です。ゾーンの安全領域からはみ出す位置もそのまま使われ、チェックがそれを知らせます。
 - `mirrorMargin`：ミラー裁ち落とし（後述）。
 
 ### 要素、効果、ロゴ
@@ -474,6 +474,7 @@ Postext · Open Source MIT License
     <tr><td><code>coverMirrorSkipped</code>、<code>coverMirrorCapped</code></td><td>ミラー裁ち落としで読めない画像を省いたか、用紙の端まで届きませんでした。</td></tr>
     <tr><td><code>coverClipSkipped</code></td><td>輪郭で切り抜く画像を全体のまま描きました。</td></tr>
     <tr><td><code>coverBarcodeSize</code></td><td>バーコードが80 %未満で指定されたため80 %にしました。</td></tr>
+    <tr><td><code>coverBarcodeOutside</code></td><td>バーコードがゾーンの安全領域からはみ出しています（<code>cover.barcode</code>）。断裁されるか折り目にかかるおそれがあります。位置は指定どおりのままです。</td></tr>
     <tr><td><code>coverVersionMissing</code>、<code>coverSheetMissing</code></td><td>本にその版がないか、版にその用紙がありません。</td></tr>
   </tbody>
 </table>
@@ -497,7 +498,7 @@ Postext · Open Source MIT License
 
 **カバー**パネルを開いているあいだ、Canvasビューはページの代わりに用紙を表示します。パネルを開くとCanvasが選ばれ、ほかのビュー（PDF、Folio、HTML、EPUB）を選ぶとパネルが閉じて本に戻ります。
 
-**デザイン**パネルの**カバーデザイン**グループには、地色、画像、ゾーンごとの文字の揃え、バーコードの大きさ、ミラー裁ち落としがあります。**カバー**パネルでの変更は、どれも取り消し履歴の1ステップです。
+**デザイン**パネルの**カバーデザイン**グループには、地色、画像、ゾーンごとの文字の揃え、バーコードの大きさと位置（ゾーン、基準点、横と縦のずらし）、ミラー裁ち落としがあります。**カバー**パネルでの変更は、どれも取り消し履歴の1ステップです。
 
 表紙の画像は印刷用のファイルで届くことがよくあります。**リソース**パネルは、PDFやPDF互換で保存したIllustratorファイルを、透明な背景で300 ppiの1ページ1枚の画像として読み、TIFFとPSDは元の大きさのまま読みます。EPSファイルは読めません。パネルはPDFで保存し直すよう求めます。
 

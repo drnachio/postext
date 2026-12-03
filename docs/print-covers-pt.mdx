@@ -219,7 +219,7 @@ cover: {
 - `zones`: um fundo por zona, por cima do fundo da folha e da sua imagem.
 - `verticalAlign`: onde fica o texto de cada zona: `top` (o padrão), `middle` ou `bottom`. O texto da lombada fica sempre centralizado na largura dela.
 - `barcodeMagnification`: o tamanho do código de barras em relação ao nominal, de 0,8 a 2 (padrão 1). Abaixo de 0,8, ele fica em 0,8 e a verificação avisa.
-- `barcode`: onde fica o código de barras: `zone` (por omissão `back`), `edge`, o ponto da área segura da zona a que se fixa esse mesmo ponto dele (por omissão `bottom-right`, o canto junto à lombada e ao pé), e `x`, `y` para o mover a partir daí, em mm. `{ edge: 'bottom-left', y: -30 }` coloca-o junto ao corte, 30 mm acima do pé, em qualquer formato.
+- `barcode`: onde fica o código de barras: `zone` (por omissão `back`), `edge`, o ponto da área segura da zona a que se fixa esse mesmo ponto dele (por omissão `bottom-right`, o canto junto à lombada e ao pé), e `x`, `y` para o mover a partir daí, em mm. `{ edge: 'bottom-left', y: -30 }` coloca-o junto ao corte, 30 mm acima do pé, em qualquer formato. Num livro encadernado pela direita, as bordas leem-se como a folha fica: a quarta capa fica à direita da lombada, por isso o canto junto à lombada é `bottom-left`. Um lugar que sai da área segura da zona é mantido, e a verificação avisa.
 - `mirrorMargin`: a sangria espelhada (veja abaixo).
 
 ### Elementos, efeitos e logotipos
@@ -474,6 +474,7 @@ A montagem de uma capa informa o que não conseguiu fazer como foi pedido. O San
     <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>A sangria espelhada deixou de fora imagens que não conseguiu ler, ou parou antes da borda da folha.</td></tr>
     <tr><td><code>coverClipSkipped</code></td><td>As imagens recortadas num contorno foram desenhadas inteiras.</td></tr>
     <tr><td><code>coverBarcodeSize</code></td><td>O código de barras foi pedido abaixo de 80 % e fica em 80 %.</td></tr>
+    <tr><td><code>coverBarcodeOutside</code></td><td>O código de barras sai da área segura da sua zona (<code>cover.barcode</code>): pode ser cortado ou cair numa dobra. Fica onde foi colocado.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>O livro não tem essa versão, ou a versão não tem essa folha.</td></tr>
   </tbody>
 </table>
@@ -497,7 +498,7 @@ O painel **Capa**, na barra lateral, reúne as versões impressas e a sua capa:
 
 Enquanto o painel Capa está aberto, a visualização Canvas mostra a folha no lugar das páginas: abrir o painel seleciona o Canvas, e escolher outra visualização (PDF, Folio, HTML, EPUB) fecha o painel e volta ao livro.
 
-O grupo **Projeto da capa** do painel Design reúne os fundos, a imagem, o alinhamento do texto das zonas, o tamanho do código de barras e a sangria espelhada. Toda mudança no painel Capa é um passo do histórico de desfazer.
+O grupo **Projeto da capa** do painel Design reúne os fundos, a imagem, o alinhamento do texto das zonas, o tamanho e o lugar do código de barras (zona, ponto, deslocamento horizontal e vertical) e a sangria espelhada. Toda mudança no painel Capa é um passo do histórico de desfazer.
 
 As imagens de uma capa costumam chegar como arquivos de impressão. O painel Recursos lê um PDF, ou um arquivo do Illustrator salvo com compatibilidade com PDF, como uma imagem por página a 300 ppi com fundo transparente, e arquivos TIFF e PSD no tamanho original. Um arquivo EPS não é lido: o painel pede que ele seja salvo como PDF.
 

@@ -219,7 +219,7 @@ cover: {
 - `zones`: un fondo por zona, sobre el fondo del pliego y su imagen.
 - `verticalAlign`: dónde se sitúa el texto de cada zona: `top` (el valor predeterminado), `middle` o `bottom`. El texto del lomo siempre va centrado a lo ancho.
 - `barcodeMagnification`: el tamaño del código de barras respecto al nominal, de 0,8 a 2 (por defecto 1). Por debajo de 0,8 se pone a 0,8 y la revisión lo indica.
-- `barcode`: dónde va el código de barras: `zone` (por defecto `back`), `edge`, el punto del área segura de la zona al que se fija ese mismo punto suyo (por defecto `bottom-right`, la esquina junto al lomo y al pie), y `x`, `y` para moverlo desde ahí, en mm. `{ edge: 'bottom-left', y: -30 }` lo pone junto al corte, 30 mm por encima del pie, en cualquier formato.
+- `barcode`: dónde va el código de barras: `zone` (por defecto `back`), `edge`, el punto del área segura de la zona al que se fija ese mismo punto suyo (por defecto `bottom-right`, la esquina junto al lomo y al pie), y `x`, `y` para moverlo desde ahí, en mm. `{ edge: 'bottom-left', y: -30 }` lo pone junto al corte, 30 mm por encima del pie, en cualquier formato. En un libro encuadernado por la derecha los bordes se leen como queda el pliego: su contracubierta está a la derecha del lomo, así que la esquina junto al lomo es `bottom-left`. Un lugar que se sale del área segura de la zona se respeta, y la revisión lo indica.
 - `mirrorMargin`: el sangrado en espejo (más abajo).
 
 ### Elementos, efectos y logotipos
@@ -474,6 +474,7 @@ Al componer una cubierta se informa de lo que no se ha podido hacer como se ped�
     <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>El sangrado en espejo dejó fuera imágenes que no pudo leer, o no llega al borde del pliego.</td></tr>
     <tr><td><code>coverClipSkipped</code></td><td>Las imágenes recortadas a un contorno se dibujaron enteras.</td></tr>
     <tr><td><code>coverBarcodeSize</code></td><td>El código de barras se pidió por debajo del 80 % y va al 80 %.</td></tr>
+    <tr><td><code>coverBarcodeOutside</code></td><td>El código de barras se sale del área segura de su zona (<code>cover.barcode</code>): puede quedar cortado o caer en un pliegue. Se queda donde se puso.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>El libro no tiene esa versión, o la versión no tiene ese pliego.</td></tr>
   </tbody>
 </table>
@@ -497,7 +498,7 @@ El panel **Cubierta**, en la barra lateral, reúne las versiones impresas y su c
 
 Mientras el panel Cubierta está abierto, la vista Canvas muestra el pliego en lugar de las páginas: abrir el panel selecciona el Canvas, y elegir otra vista (PDF, Folio, HTML, EPUB) cierra el panel y vuelve al libro.
 
-El grupo **Diseño de cubierta** del panel Diseño reúne los fondos, la imagen, la alineación del texto de las zonas, el tamaño del código de barras y el sangrado en espejo. Cada cambio en el panel Cubierta es un paso del historial de deshacer.
+El grupo **Diseño de cubierta** del panel Diseño reúne los fondos, la imagen, la alineación del texto de las zonas, el tamaño y el lugar del código de barras (zona, punto, desplazamiento horizontal y vertical) y el sangrado en espejo. Cada cambio en el panel Cubierta es un paso del historial de deshacer.
 
 Las imágenes de una cubierta suelen llegar como archivos de imprenta. El panel Recursos lee un PDF, o un archivo de Illustrator guardado con compatibilidad PDF, como una imagen por página a 300 ppp sobre fondo transparente, y los archivos TIFF y PSD a su tamaño completo. Un archivo EPS no se lee: el panel pide que se guarde como PDF.
 

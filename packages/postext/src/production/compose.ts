@@ -101,6 +101,9 @@ export type CoverIssue =
   | { kind: 'coverClipSkipped'; resources: string[] }
   /** A barcode asked smaller than 80 % of nominal, set at 80 %. */
   | { kind: 'coverBarcodeSize'; asked: number }
+  /** A barcode placed (`cover.barcode`) past its zone's safe area: it
+   *  may be trimmed or cross a fold. It stands where it was placed. */
+  | { kind: 'coverBarcodeOutside'; zone: CoverZoneName }
   /** An ISBN that does not read: no barcode. */
   | { kind: 'coverIsbnInvalid'; isbn: string };
 
@@ -307,6 +310,12 @@ function barcodeElements(sheet: ProductionSheet, options: CoverPageOptions, addS
   const down = edge.startsWith('top') ? 0 : edge.startsWith('bottom') ? 1 : 0.5;
   const x = s.x + (s.width - barcode.width) * across + finite(at?.x, 0) - sheet.trim.x;
   const y = s.y + (s.height - barcode.height) * down + finite(at?.y, 0) - sheet.trim.y;
+  const eps = 0.01;
+  const sx = x + sheet.trim.x;
+  const sy = y + sheet.trim.y;
+  if (sx < s.x - eps || sy < s.y - eps || sx + barcode.width > s.x + s.width + eps || sy + barcode.height > s.y + s.height + eps) {
+    issues.push({ kind: 'coverBarcodeOutside', zone: zone.name });
+  }
   // Decorative: the digits under the bars are the ISBN a reader reads.
   const element: DesignImageElement = {
     kind: 'image',

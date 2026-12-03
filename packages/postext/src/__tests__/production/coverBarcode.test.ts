@@ -9,6 +9,9 @@ const sheet = softcoverSheet(trim, 20, m, false);
 const isbn = '978-0-306-40615-7';
 
 /** The barcode's box, mm from the trim's corner. */
+function issues(cover?: CoverConfig): string[] {
+  return coverPage(sheet, { ...(cover ? { cover } : {}), isbn, resources: [] }).issues.map((i) => i.kind);
+}
 function barcode(cover?: CoverConfig): { x: number; y: number; width: number; height: number } {
   const el = (coverPage(sheet, { ...(cover ? { cover } : {}), isbn, resources: [] }).template.decoration!.elements as {
     id: string; placement: { offset: { x: { value: number }; y: { value: number } }; size: { width: { value: number }; height: { value: number } } };
@@ -53,5 +56,16 @@ describe('the ISBN barcode’s place on the cover', () => {
     expect(paths).toEqual(expect.arrayContaining(['cover.barcode.zone', 'cover.barcode.edge', 'cover.barcode.x', 'cover.barcode.depth']));
     const fine = { cover: { barcode: { zone: 'back', edge: 'bottom-left', x: 4, y: -30 } } } as unknown as PostextConfig;
     expect(collectConfigWarnings(fine).filter((w) => w.path.startsWith('cover.barcode'))).toEqual([]);
+  });
+
+  it('says so when the place asked runs past the zone’s safe area, and keeps it there', () => {
+    expect(issues()).not.toContain('coverBarcodeOutside');
+    expect(issues({ barcode: { edge: 'bottom-left', x: 4, y: -30 } })).not.toContain('coverBarcodeOutside');
+    const s = zone('back');
+    const moved = { barcode: { x: 6 } };
+    expect(issues(moved)).toContain('coverBarcodeOutside');
+    expect(barcode(moved).x + barcode(moved).width).toBeCloseTo(s.x + s.width + 6, 3);
+    // The spine of a 20 mm book is narrower than the symbol.
+    expect(issues({ barcode: { zone: 'spine', edge: 'center' } })).toContain('coverBarcodeOutside');
   });
 });

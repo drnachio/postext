@@ -15,7 +15,7 @@
 import { memo } from 'react';
 import { BookMarked } from 'lucide-react';
 import type { ColorValue } from 'postext';
-import type { CoverConfig, CoverSheetKind, CoverSheetName, CoverZoneName } from 'postext/production';
+import type { CoverBarcodePlacement, CoverConfig, CoverSheetKind, CoverSheetName, CoverZoneName } from 'postext/production';
 import { useSandboxDispatch, useSandboxLabels, useSandboxSelector } from '../../../context/SandboxContext.js';
 import { CollapsibleSection, ColorPicker, NumberInput, SelectInput, ToggleSwitch } from '../../../controls/index.js';
 import { Button } from '../../../ui/index.js';
@@ -44,6 +44,28 @@ const SHEET_LABEL: Record<CoverSheetKind, keyof SandboxLabels> = {
   endpaperFront: 'coverSheetEndpaperFront',
   endpaperBack: 'coverSheetEndpaperBack',
 };
+
+/** The zones the barcode may stand in (a flap the sheet lacks stands by
+ *  its board), and the nine points of a zone's safe area. */
+const BARCODE_ZONES: readonly [CoverZoneName, keyof SandboxLabels][] = [
+  ['back', 'coverZoneBack'],
+  ['front', 'coverZoneFront'],
+  ['spine', 'coverZoneSpine'],
+  ['flapBack', 'coverZoneFlapBack'],
+  ['flapFront', 'coverZoneFlapFront'],
+];
+type BarcodeEdge = NonNullable<CoverBarcodePlacement['edge']>;
+const BARCODE_EDGES: readonly [BarcodeEdge, keyof SandboxLabels][] = [
+  ['top-left', 'headerFooterFrameEdgeTopLeft'],
+  ['top', 'headerFooterFrameEdgeTop'],
+  ['top-right', 'headerFooterFrameEdgeTopRight'],
+  ['left', 'headerFooterFrameEdgeLeft'],
+  ['center', 'headerFooterFrameEdgeCenter'],
+  ['right', 'headerFooterFrameEdgeRight'],
+  ['bottom-left', 'headerFooterFrameEdgeBottomLeft'],
+  ['bottom', 'headerFooterFrameEdgeBottom'],
+  ['bottom-right', 'headerFooterFrameEdgeBottomRight'],
+];
 
 const WHITE: ColorValue = { hex: '#ffffff', model: 'hex' };
 
@@ -78,6 +100,14 @@ export const CoverDesignSection = memo(function CoverDesignSection() {
     if (align === undefined) delete verticalAlign[zone];
     else verticalAlign[zone] = align;
     commit({ ...cover, verticalAlign });
+  };
+  /** One field of the barcode's place; the default drops it, and an
+   *  empty place drops `barcode`. */
+  const setBarcode = <K extends keyof CoverBarcodePlacement>(key: K, value: CoverBarcodePlacement[K] | undefined) => {
+    const barcode: CoverBarcodePlacement = { ...cover.barcode };
+    if (value === undefined) delete barcode[key];
+    else barcode[key] = value;
+    commit({ ...cover, barcode });
   };
   const pictures = resources.filter((r) => r.kind === 'bitmap' || r.kind === 'svg');
   const zoneName = (key: keyof SandboxLabels) => String(labels[key]);
@@ -164,6 +194,43 @@ export const CoverDesignSection = memo(function CoverDesignSection() {
         isDefault={cover.barcodeMagnification === undefined}
         onReset={() => commit({ ...cover, barcodeMagnification: undefined })}
       />
+      {target && ENDPAPER_NAMES.has(target) ? null : (
+        <>
+          <SelectInput
+            label={labels.coverDesignBarcodeZone}
+            tooltip={labels.coverDesignBarcodeZoneTooltip}
+            value={cover.barcode?.zone ?? 'back'}
+            options={BARCODE_ZONES.map(([zone, key]) => ({ value: zone, label: zoneName(key) }))}
+            onChange={(zone) => setBarcode('zone', zone === 'back' ? undefined : (zone as CoverZoneName))}
+            isDefault={cover.barcode?.zone === undefined}
+            onReset={() => setBarcode('zone', undefined)}
+          />
+          <SelectInput
+            label={labels.coverDesignBarcodeEdge}
+            tooltip={labels.coverDesignBarcodeEdgeTooltip}
+            value={cover.barcode?.edge ?? 'bottom-right'}
+            options={BARCODE_EDGES.map(([edge, key]) => ({ value: edge, label: String(labels[key]) }))}
+            onChange={(edge) => setBarcode('edge', edge === 'bottom-right' ? undefined : (edge as BarcodeEdge))}
+            isDefault={cover.barcode?.edge === undefined}
+            onReset={() => setBarcode('edge', undefined)}
+          />
+          {(['x', 'y'] as const).map((axis) => (
+            <NumberInput
+              key={axis}
+              label={axis === 'x' ? labels.coverDesignBarcodeX : labels.coverDesignBarcodeY}
+              tooltip={labels.coverDesignBarcodeOffsetTooltip}
+              value={cover.barcode?.[axis] ?? 0}
+              min={-300}
+              max={300}
+              step={0.5}
+              suffix="mm"
+              onChange={(v) => setBarcode(axis, v === 0 ? undefined : v)}
+              isDefault={cover.barcode?.[axis] === undefined}
+              onReset={() => setBarcode(axis, undefined)}
+            />
+          ))}
+        </>
+      )}
       <ToggleSwitch
         label={labels.coverDesignMirror}
         tooltip={labels.coverDesignMirrorTooltip}

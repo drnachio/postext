@@ -219,7 +219,7 @@ cover: {
 - `zones` : un fond par zone, par-dessus le fond de la feuille et son image.
 - `verticalAlign` : où se place le texte de chaque zone : `top` (par défaut), `middle` ou `bottom`. Le texte du dos est toujours centré dans sa largeur.
 - `barcodeMagnification` : la taille du code-barres par rapport à la taille nominale, de 0,8 à 2 (1 par défaut). En dessous de 0,8, il est fixé à 0,8 et la vérification le signale.
-- `barcode` : la place du code-barres : `zone` (par défaut `back`), `edge`, le point de la zone de sécurité où s'attache le même point du code (par défaut `bottom-right`, le coin près du dos et du pied), et `x`, `y` pour le décaler, en mm. `{ edge: 'bottom-left', y: -30 }` le place près de la gouttière, 30 mm au-dessus du pied, sur tout format.
+- `barcode` : la place du code-barres : `zone` (par défaut `back`), `edge`, le point de la zone de sécurité où s'attache le même point du code (par défaut `bottom-right`, le coin près du dos et du pied), et `x`, `y` pour le décaler, en mm. `{ edge: 'bottom-left', y: -30 }` le place près de la gouttière, 30 mm au-dessus du pied, sur tout format. Sur un livre relié à droite, les bords se lisent comme la feuille est posée : la quatrième de couverture est à droite du dos, donc le coin près du dos est `bottom-left`. Une place qui sort de la zone de sécurité est gardée, et la vérification le signale.
 - `mirrorMargin` : le fond perdu en miroir (voir plus bas).
 
 ### Éléments, effets et logos
@@ -474,6 +474,7 @@ La génération d’une couverture signale ce qu’elle n’a pas pu faire comme
     <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>Le fond perdu en miroir a laissé de côté des images qu’il n’a pas pu lire, ou s’est arrêté avant le bord de la feuille.</td></tr>
     <tr><td><code>coverClipSkipped</code></td><td>Des images découpées selon un contour ont été dessinées entières.</td></tr>
     <tr><td><code>coverBarcodeSize</code></td><td>Le code-barres a été demandé sous 80 % et est fixé à 80 %.</td></tr>
+    <tr><td><code>coverBarcodeOutside</code></td><td>Le code-barres sort de la zone de sécurité de sa zone (<code>cover.barcode</code>) : il peut être rogné ou tomber sur un pli. Il reste où il a été placé.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>Le livre n’a pas cette version, ou la version n’a pas cette feuille.</td></tr>
   </tbody>
 </table>
@@ -497,7 +498,7 @@ Le panneau **Couverture**, dans la barre latérale, contient les versions imprim
 
 Tant que le panneau Couverture est ouvert, la vue Canvas montre la feuille à la place des pages : ouvrir le panneau sélectionne le Canvas, et choisir une autre vue (PDF, Folio, HTML, EPUB) ferme le panneau et revient au livre.
 
-Le groupe **Maquette de couverture** du panneau Maquette contient les fonds, l’image, l’alignement du texte des zones, la taille du code-barres et le fond perdu en miroir. Chaque modification dans le panneau Couverture est une étape de l’historique d’annulation.
+Le groupe **Maquette de couverture** du panneau Maquette contient les fonds, l’image, l’alignement du texte des zones, la taille et la place du code-barres (zone, point, décalages horizontal et vertical) et le fond perdu en miroir. Chaque modification dans le panneau Couverture est une étape de l’historique d’annulation.
 
 Les images d’une couverture arrivent souvent sous forme de fichiers d’impression. Le panneau Ressources lit un PDF, ou un fichier Illustrator enregistré avec la compatibilité PDF, comme une image par page à 300 ppp sur fond transparent, et les fichiers TIFF et PSD à leur taille réelle. Un fichier EPS n’est pas lu : le panneau demande de l’enregistrer en PDF.
 
