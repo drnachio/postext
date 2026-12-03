@@ -92,7 +92,7 @@ export const FOREIGN_NOTE_VALUES: Partial<Record<keyof FootnotesConfig, readonly
 /** What a heading template prints for the first chapter (`第{1:一}章` →
  *  第一章 in Japanese). Spelled-out styles show as 1. */
 export function sampleHeading(template: string, locale: string): string {
-  return template.replace(/\{(\d)(?::([^}]*))?\}/g, (_m, _level: string, style: string | undefined) => {
+  return template.replace(/\{(\d)(?::([^{}]*))?\}/g, (_m, _level: string, style: string | undefined) => {
     const parsed = style ? parseNumberFormat(style, locale) : 'decimal';
     return parsed ? formatNumeral(1, parsed) : '1';
   });
