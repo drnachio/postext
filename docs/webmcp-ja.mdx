@@ -556,3 +556,30 @@ registerWebMcpTools([
 ```
 
 これらのツールは、ブラウザーがWebMCPを提供していればWebMCPに登録され、`window.postextWebMcp`には常に登録されます。引数は`inputSchema`と照合されます。
+
+## 人が承認する提案（`postext/review`）
+
+サブパス `postext/review` は、Sandbox の「書字体系」と「囲み枠スタイル」のセクションが提案する内容を、設定（と各章の Markdown）の純粋関数として提供します。DOM も Sandbox の状態も使いません。中国語・日本語・アラビア語の本を組むときの標準的な設定と、見た目の似た囲み枠スタイルを残すスタイルにまとめる処理です。別のホスト（エージェントを含む）が結果を示し、人が承認したときに適用できます。postext 1.102 から。
+
+```ts
+import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+
+const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
+// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
+//   customised: false, required: false, applied: true }, …]
+// zh.config: config with the rows applied
+
+const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
+const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
+
+const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
+// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const merged = mergeFrameStyles(config, chapters, library.suggestions);
+// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
+```
+
+- **`chineseDefaults(config, options)`**、**`japaneseDefaults(config, options)`**、**`arabicDefaults(config, options)`** は `{ changes, config }` を返します（中国語版は本が受け取る `locale` も返します）。各変更には `id`、現在の値（`from`）と変更後の値（`to`）があり、値には型があります（`{ kind: 'text', text }`、`{ kind: 'switch', on }`、長さ、揃えなど）。さらに `required`（常に適用）、`customised`（著者が独自に設定した値で、`include` で指定しない限り適用されない）、`applied` を示します。`include` は適用する任意の行を挙げます。省略すると、著者が独自に設定していない行がすべて適用されます。
+- 行が持つのは識別子で、文言ではありません。名前はホストが自分の画面で付けます。`japaneseDefaults` と `arabicDefaults` はフォントファミリーのサブセットを返す `fontSubsets(family)` を受け取り、自分では取得しません。省略すると、エンジン自身の書体だけがその文字を持たないものとして扱われます。**`undoDefaults(current, before, after)`** は適用を取り消します。ただし、その後に変更された設定はそのままです。
+- **`frameStyleLibrary(config, chapters, options)`** は、本の囲み枠スタイル（`styles`、`resolved`）、それぞれの使用箇所（`usage`）、提案するまとめ（`suggestions`：残すスタイル、まとめるスタイル、異なる設定）、色だけが違うか別のスタイルを継承するスタイル（`kinds`）を返します。`maxFields`（既定は 2）は二つのスタイルが違ってよい設定の数です。`ignorePosition` は置き場所の異なる枠も見た目だけで比べます。
+- **`mergeFrameStyles(config, chapters, groups, options)`** は、各グループの `merge` のスタイルを `keep` のスタイルにまとめます。それらを指す `:::callout` フェンス、テンプレートの枠、練習問題の設定を書き換え、新しい `config` と書き換えた `chapters`（`{ id, markdown }`）を返します。`ignorePosition` を使うとき、`keepPlaces`（既定は true）は枠の位置のために、残すスタイルを基にしたスタイルを残すので、枠は動きません。本にないスタイルを指定するとエラーになります。
+- 独自の履歴を通して書き込むホストは、計画を受け取ることもできます。**`planMerges`**、**`placesToKeep`**、**`rewrittenTexts`** は各章の変更を `TextChange` の範囲として返します。Sandbox もこの形で適用しています。

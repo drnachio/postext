@@ -834,3 +834,30 @@ registerWebMcpTools([
 
 Ils sont enregistrés auprès de WebMCP là où le navigateur le propose, et toujours sur
 `window.postextWebMcp`, avec leurs arguments vérifiés par rapport à `inputSchema`.
+
+## Révisions qu’une personne accepte (`postext/review`)
+
+Le sous-chemin `postext/review` fournit ce que proposent les sections Système d’écriture et Styles d’encadré du Sandbox, sous forme de fonctions pures d’une configuration (et du Markdown des chapitres), sans DOM ni état du Sandbox : les réglages avec lesquels un livre en chinois, en japonais ou en arabe est d’ordinaire composé, et les styles d’encadré qui se ressemblent, fusionnés dans celui qu’on garde. Un autre hôte, un agent par exemple, peut montrer le résultat et l’appliquer quand une personne l’accepte. Depuis postext 1.102.
+
+```ts
+import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+
+const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
+// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
+//   customised: false, required: false, applied: true }, …]
+// zh.config: config with the rows applied
+
+const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
+const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
+
+const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
+// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const merged = mergeFrameStyles(config, chapters, library.suggestions);
+// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
+```
+
+- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** et **`arabicDefaults(config, options)`** renvoient `{ changes, config }` (le chinois, aussi le `locale` que reçoit le livre). Chaque changement porte son `id`, sa valeur actuelle (`from`) et celle qu’il prendrait (`to`), typées (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, une longueur, un alignement…), et indique s’il est `required` (toujours appliqué), `customised` (une valeur propre à l’auteur, laissée de côté sauf si `include` la nomme) et `applied`. `include` liste les lignes facultatives à appliquer ; sans lui, toutes celles que l’auteur n’a pas personnalisées.
+- Les lignes portent des identifiants, pas des mots : l’hôte les nomme dans sa propre interface. `japaneseDefaults` et `arabicDefaults` reçoivent `fontSubsets(family)`, les sous-ensembles d’une famille, au lieu de les télécharger ; sans lui, seules les polices du moteur comptent comme dépourvues de l’écriture. **`undoDefaults(current, before, after)`** annule une application, sauf les réglages modifiés depuis.
+- **`frameStyleLibrary(config, chapters, options)`** donne les styles d’encadré du livre (`styles`, `resolved`), où chacun est utilisé (`usage`), les fusions suggérées (`suggestions` : le style gardé, ceux à fusionner et les réglages qui diffèrent) et les styles qui ne changent que de couleur ou héritent d’un autre (`kinds`). `maxFields` (2 par défaut) est le nombre de réglages où deux styles peuvent différer ; `ignorePosition` compare aussi, sur leur seul aspect, des encadrés placés à des endroits différents.
+- **`mergeFrameStyles(config, chapters, groups, options)`** fond les styles `merge` de chaque groupe dans son style `keep` : il réécrit les clôtures `:::callout`, les cadres des gabarits et les réglages d’exercices qui les nomment, et renvoie la nouvelle `config` et les `chapters` réécrits (`{ id, markdown }`). Avec `ignorePosition`, `keepPlaces` (true par défaut) garde un style pour la place de ses encadrés, basé sur celui qu’on garde, si bien qu’aucun encadré ne bouge. Un style que le livre n’a pas lève une erreur.
+- Un hôte qui écrit par son propre historique peut prendre le plan : **`planMerges`**, **`placesToKeep`** et **`rewrittenTexts`** donnent les modifications de chaque chapitre en plages `TextChange`, telles que le Sandbox les applique.

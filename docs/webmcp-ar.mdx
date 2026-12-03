@@ -786,3 +786,30 @@ registerWebMcpTools([
 
 تُسجَّل هذه الأدوات في WebMCP حيث يتيحه المتصفح، ودائمًا في
 `window.postextWebMcp`، وتُفحص وسائطها مقابل `inputSchema`.
+
+## اقتراحات يقبلها إنسان (`postext/review`)
+
+يقدّم المسار الفرعي `postext/review` ما تقترحه قسما «نظام الكتابة» و«أنماط الإطارات» في Sandbox، في صورة دوال خالصة لإعداد (ولنصّ Markdown في الفصول)، بلا DOM ولا حالة من Sandbox: الإعدادات التي يُجمع بها عادةً كتاب بالصينية أو اليابانية أو العربية، وأنماط الإطارات المتشابهة مدموجةً في النمط المُبقى. ويستطيع مضيف آخر، ومنه وكيل، أن يعرض النتيجة ويطبّقها حين يقبلها إنسان. منذ postext 1.102.
+
+```ts
+import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+
+const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
+// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
+//   customised: false, required: false, applied: true }, …]
+// zh.config: config with the rows applied
+
+const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
+const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
+
+const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
+// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const merged = mergeFrameStyles(config, chapters, library.suggestions);
+// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
+```
+
+- تعيد `chineseDefaults(config, options)` و`japaneseDefaults(config, options)` و`arabicDefaults(config, options)` القيمة `{ changes, config }` (والصينية تعيد أيضًا `locale` الذي يأخذه الكتاب). لكل تغيير `id` وقيمته الحالية (`from`) والقيمة التي سيأخذها (`to`)، بأنواعها (`{ kind: 'text', text }` و`{ kind: 'switch', on }` وطول ومحاذاة…)، وهل هو `required` (يُطبَّق دائمًا) أو `customised` (قيمة وضعها المؤلف، لا تُطبَّق ما لم يسمّها `include`)، و`applied`. ويعدّد `include` الصفوف الاختيارية التي تُطبَّق؛ ومن دونه تُطبَّق كل الصفوف التي لم يخصّصها المؤلف.
+- تحمل الصفوف معرّفات لا كلمات: يسمّيها المضيف في واجهته. وتأخذ `japaneseDefaults` و`arabicDefaults` الدالة `fontSubsets(family)`، أي مجموعات الخط الفرعية، بدل تنزيلها؛ ومن دونها لا تُعدّ خالية من الكتابة إلا خطوط المحرّك نفسه. وتتراجع `undoDefaults(current, before, after)` عن تطبيقٍ ما، إلا الإعدادات التي تغيّرت بعده.
+- تعطي `frameStyleLibrary(config, chapters, options)` أنماط الإطارات في الكتاب (`styles` و`resolved`)، وأين يُستعمل كلٌّ منها (`usage`)، وعمليات الدمج المقترحة (`suggestions`: النمط المُبقى، والأنماط المدموجة، والإعدادات التي تختلف فيها)، والأنماط التي لا تختلف إلا في اللون أو ترث من غيرها (`kinds`). و`maxFields` (الافتراضي 2) هو عدد الإعدادات التي يجوز أن يختلف فيها نمطان؛ و`ignorePosition` يقارن أيضًا، بالمظهر وحده، الإطارات القائمة في مواضع مختلفة.
+- تدمج `mergeFrameStyles(config, chapters, groups, options)` أنماط `merge` في كل مجموعة في نمطها `keep`: تعيد كتابة أسوار `:::callout` وإطارات القوالب وإعدادات التمارين التي تسمّيها، وتعيد `config` الجديدة و`chapters` التي أعادت كتابتها (`{ id, markdown }`). ومع `ignorePosition` يُبقي `keepPlaces` (الافتراضي true) نمطًا لموضع إطاراته، مبنيًّا على النمط المُبقى، فلا يتحرك أي إطار. والنمط الذي لا يحويه الكتاب يُطلق خطأ.
+- ويستطيع المضيف الذي يكتب عبر سجلّه الخاص أن يأخذ الخطة بدلًا من ذلك: تعطي `planMerges` و`placesToKeep` و`rewrittenTexts` تعديلات كل فصل في صورة نطاقات `TextChange`، كما يطبّقها Sandbox.
