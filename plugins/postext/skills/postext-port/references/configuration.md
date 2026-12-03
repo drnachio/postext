@@ -2821,6 +2821,8 @@ cover
 │   └─ shape             { box: placement } | { element: id } | { outline, box }
 ├─ mirrorMargin          mm drawn past the trim (≥ 2); beyond, ground and elements are mirrored
 ├─ barcodeMagnification  0.8 … 2 (default 1)
+├─ barcode               { zone? (back), edge? (bottom-right), x?, y? }: pinned to the zone's safe area
+│                          edges as the sheet lies: on a right-bound book the corner by the spine is bottom-left
 └─ sheets                { case?, jacket?, endpapers?, endpaperFront?, endpaperBack?, cover? }
                            a whole design per sheet (every key above but sheets), used in place of the book's
                            on that sheet; nothing inherited. endpaperFront/Back over endpapers; `cover` is a
@@ -2866,6 +2868,7 @@ cover
   `coverSlotRepeated`, `coverFrameSheetUnknown`, `coverTextBoxName`, `coverTextBoxAnchor` (anchor to
   nothing, itself, a loop, or below/above/beside a zone: stays on rect), `coverTextBoxNext`,
   `coverMirrorSkipped`, `coverMirrorCapped`, `coverClipSkipped`, `coverBarcodeSize`,
+  `coverBarcodeOutside` (a `cover.barcode` place past the zone's safe area: kept, may be trimmed),
   `coverIsbnInvalid` (the ISBN does not read: no barcode), and, with no cover built at all,
   `coverVersionMissing` (no such version id) and `coverSheetMissing` (the version has no such sheet:
   a jacket asked of a version without `flaps`, an endpaper of a softcover).

@@ -219,6 +219,7 @@ cover: {
 - `zones`: un fons per zona, sobre el fons del plec i la seva imatge.
 - `verticalAlign`: on se situa el text de cada zona: `top` (el valor per defecte), `middle` o `bottom`. El text del llom va sempre centrat a través.
 - `barcodeMagnification`: la mida del codi de barres respecte a la nominal, de 0,8 a 2 (1 per defecte). Per sota de 0,8 es posa a 0,8 i la revisió ho indica.
+- `barcode`: on va el codi de barres: `zone` (per defecte `back`), `edge`, el punt de l'àrea segura de la zona on es fixa aquest mateix punt seu (per defecte `bottom-right`, la cantonada del costat del llom i del peu), i `x`, `y` per moure'l des d'allà, en mm. `{ edge: 'bottom-left', y: -30 }` el posa al costat del tall, 30 mm per sobre del peu, en qualsevol format. En un llibre enquadernat per la dreta les vores es llegeixen com queda el plec: la contracoberta és a la dreta del llom, de manera que la cantonada del costat del llom és `bottom-left`. Un lloc que surt de l'àrea segura de la zona es respecta, i la revisió ho indica.
 - `mirrorMargin`: la sang en mirall (més avall).
 
 ### Elements, efectes i logotips
@@ -473,6 +474,7 @@ En compondre una coberta s'informa del que no s'ha pogut fer com es demanava. El
     <tr><td><code>coverMirrorSkipped</code>, <code>coverMirrorCapped</code></td><td>La sang en mirall ha deixat fora imatges que no ha pogut llegir, o no arriba a la vora del plec.</td></tr>
     <tr><td><code>coverClipSkipped</code></td><td>Les imatges retallades a un contorn s'han dibuixat senceres.</td></tr>
     <tr><td><code>coverBarcodeSize</code></td><td>El codi de barres es va demanar per sota del 80 % i va al 80 %.</td></tr>
+    <tr><td><code>coverBarcodeOutside</code></td><td>El codi de barres surt de l'àrea segura de la seva zona (<code>cover.barcode</code>): pot quedar tallat o caure en un plec. Es queda on es va posar.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>El llibre no té aquesta versió, o la versió no té aquest plec.</td></tr>
   </tbody>
 </table>
@@ -496,7 +498,7 @@ El tauler **Coberta**, a la barra lateral, reuneix les versions impreses i la se
 
 Mentre el tauler Coberta és obert, la vista Canvas mostra el plec en lloc de les pàgines: obrir el tauler selecciona el Canvas, i triar una altra vista (PDF, Folio, HTML, EPUB) tanca el tauler i torna al llibre.
 
-El grup **Disseny de coberta** del tauler Disseny reuneix els fons, la imatge, l'alineació del text de les zones, la mida del codi de barres i la sang en mirall. Cada canvi al tauler Coberta és un pas de l'historial de desfer.
+El grup **Disseny de coberta** del tauler Disseny reuneix els fons, la imatge, l'alineació del text de les zones, la mida i el lloc del codi de barres (zona, punt, desplaçament horitzontal i vertical) i la sang en mirall. Cada canvi al tauler Coberta és un pas de l'historial de desfer.
 
 Les imatges d'una coberta sovint arriben com a fitxers d'impremta. El tauler Recursos llegeix un PDF, o un fitxer d'Illustrator desat amb compatibilitat PDF, com una imatge per pàgina a 300 ppp sobre fons transparent, i els fitxers TIFF i PSD a la seva mida completa. Un fitxer EPS no es llegeix: el tauler demana que es desi com a PDF.
 

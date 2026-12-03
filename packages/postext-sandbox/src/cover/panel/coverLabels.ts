@@ -57,6 +57,7 @@ export function coverIssueText(labels: SandboxLabels, issue: BuildCoverIssue): s
     case 'coverMirrorCapped': return labels.coverCheckMirrorCapped;
     case 'coverClipSkipped': return labels.coverCheckClipSkipped;
     case 'coverBarcodeSize': return labels.coverCheckBarcodeSize;
+    case 'coverBarcodeOutside': return fill(labels.coverCheckBarcodeOutside, { zone: ZONE_LABEL[String(i.zone)] ? labels[ZONE_LABEL[String(i.zone)]!] : i.zone });
     case 'coverSlotUnknown': return fill(labels.coverCheckSlotUnknown, { slot: i.slot });
     case 'coverSlotRepeated': return fill(labels.coverCheckSlotRepeated, { slot: i.slot });
     case 'coverFrameSheetUnknown': return fill(labels.coverCheckFrameSheetUnknown, { sheet: i.sheet });
