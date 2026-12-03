@@ -280,6 +280,18 @@ La propietat `bodyText` controla la tipografia de tot el text de paràgraf.
       <td>El que costa a l'algorisme, amb <code>operatorBreaks: 'avoid'</code>, un tall al costat d'un signe solt, en demèrits que se sumen als del paràgraf, en l'escala de <code>citationBreakPenalty</code>.</td>
     </tr>
     <tr>
+      <td><code>wordTies</code></td>
+      <td><code>'allow' | 'warn' | 'avoid'</code></td>
+      <td><code>'avoid'</code> en un document amb un <code>locale</code> que s'escriu en ciríl·lic; si no, <code>'allow'</code></td>
+      <td>Les paraules que aquesta llengua manté juntes: una preposició, conjunció o partícula breu amb la paraula següent (<code>в лесу</code>), una d'enclítica amb l'anterior (<code>сказал бы</code>), les inicials amb el cognom, un número amb la seva unitat, <code>№</code>, <code>§</code> i una abreviatura amb allò que anuncien, les parts de <code>и т. д.</code>, els grups d'un número gran i un guió llarg amb la paraula anterior. Els nivells són els de <code>citationBreaks</code> i l'avís, <code>wordTie</code> (amb <code>'avoid'</code> no s'informa d'una paraula curta que queda a final de línia). També en encapçalaments, peus, notes i cel·les. Amb <code>'avoid'</code>, el guió llarg que obre una línia de diàleg conserva el seu espai amb l'amplada pròpia. No té efecte en les altres llengües. Vegeu <a href="/ca/docs/cyrillic-layout#paraules-que-van-juntes">Paraules que van juntes</a>. Des de postext 1.100.</td>
+    </tr>
+    <tr>
+      <td><code>wordTiePenalty</code></td>
+      <td><code>number</code></td>
+      <td><code>50000</code></td>
+      <td>El que costa a l'algorisme, amb <code>wordTies: 'avoid'</code>, un tall entre dues d'aquestes paraules, en demèrits que se sumen als del paràgraf, en l'escala de <code>citationBreakPenalty</code>; una paraula curta costa la meitat.</td>
+    </tr>
+    <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
@@ -338,7 +350,7 @@ La propietat `bodyText` controla la tipografia de tot el text de paràgraf.
 
 ### Convencions de composició
 
-Les regles de composició de `bodyText` (les regles de partició de mots, `stacks`, `citationBreaks`, `operatorBreaks`, `hyphenateAcrossColumns` i els seus límits i penalitzacions) estan desactivades per defecte, així que cap llibre no canvia. Un llibre compost en una tradició tipogràfica les pot prendre juntes: el motor porta les regles de cinc tradicions com a convencions de composició (des de postext 1.80), dissenys que només porten la part `composition` (vegeu [Fitxers de disseny](/ca/docs/configuration-bundles#fitxers-de-disseny)). Cadascuna fixa una regla només on la tradició l'estableix; les altres es queden en els seus valors per defecte, i les penalitzacions són les del motor.
+Les regles de composició de `bodyText` (les regles de partició de mots, `stacks`, `citationBreaks`, `operatorBreaks`, `wordTies`, `hyphenateAcrossColumns` i els seus límits i penalitzacions) estan desactivades per defecte, llevat de `wordTies` en una llengua escrita en ciríl·lic. Un llibre compost en una tradició tipogràfica les pot prendre juntes: el motor porta les regles de sis tradicions com a convencions de composició (des de postext 1.80), dissenys que només porten la part `composition` (vegeu [Fitxers de disseny](/ca/docs/configuration-bundles#fitxers-de-disseny)). Cadascuna fixa una regla només on la tradició l'estableix; les altres es queden en els seus valors per defecte, i les penalitzacions són les del motor.
 
 <table>
   <thead>
@@ -350,10 +362,11 @@ Les regles de composició de `bodyText` (les regles de partició de mots, `stack
     <tr><td>Anglès (Regne Unit), <code>composition-en-gb</code></td><td><code>hyphenation.ladders: 'avoid'</code> amb <code>maxConsecutive: 2</code>, <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>Francès, <code>composition-fr</code></td><td><code>hyphenation.ladders: 'avoid'</code> amb <code>maxConsecutive: 3</code>, <code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>Alemany, <code>composition-de</code></td><td><code>hyphenation.ladders: 'avoid'</code> amb <code>maxConsecutive: 3</code></td></tr>
+    <tr><td>Rus, <code>composition-ru</code></td><td><code>hyphenation.ladders: 'avoid'</code> amb <code>maxConsecutive: 4</code>, <code>hyphenateAcrossColumns: false</code></td></tr>
   </tbody>
 </table>
 
-Una convenció no canvia res per si sola. Al Sandbox les cinc són a la galeria de dissenys, i el grup Composició ofereix la de la llengua del llibre (vegeu [Tauler Disseny](/ca/docs/sandbox-design-checks)); la línia d'ordres en posa una amb `--composition` (vegeu [Línia d'ordres](/ca/docs/command-line#design)); en codi, `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Aplicar-ne una fixa les seves regles i torna les altres regles de composició als seus valors per defecte, i deixa com estan la tipografia, la llengua de la partició de mots i les excepcions de paraules. El català, l'italià i el portuguès encara no en tenen cap.
+Una convenció no canvia res per si sola. Al Sandbox les sis són a la galeria de dissenys, i el grup Composició ofereix la de la llengua del llibre (vegeu [Tauler Disseny](/ca/docs/sandbox-design-checks)); la línia d'ordres en posa una amb `--composition` (vegeu [Línia d'ordres](/ca/docs/command-line#design)); en codi, `applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`. Aplicar-ne una fixa les seves regles i torna les altres regles de composició als seus valors per defecte, i deixa com estan la tipografia, la llengua de la partició de mots i les excepcions de paraules. El català, l'italià i el portuguès encara no en tenen cap.
 
 ### Cites
 

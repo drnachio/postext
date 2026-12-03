@@ -282,6 +282,18 @@ export interface SandboxLabels {
   numberFormatHijai: string;
   numberFormatArabicAbjad: string;
   numberFormatArabicAbjadMaghrebi: string;
+  numberFormatLowerRussian: string;
+  numberFormatUpperRussian: string;
+  numberFormatLowerUkrainian: string;
+  numberFormatUpperUkrainian: string;
+  numberFormatLowerBelorussian: string;
+  numberFormatUpperBelorussian: string;
+  numberFormatLowerBulgarian: string;
+  numberFormatUpperBulgarian: string;
+  numberFormatLowerSerbian: string;
+  numberFormatUpperSerbian: string;
+  numberFormatLowerMacedonian: string;
+  numberFormatUpperMacedonian: string;
   separatorSpace: string;
   separatorIdeographicSpace: string;
   separatorNone: string;
@@ -981,6 +993,8 @@ export interface SandboxLabels {
   footnotesColorTooltip: string;
   footnotesHangingIndent: string;
   footnotesHangingIndentTooltip: string;
+  footnotesFirstLineIndent: string;
+  footnotesFirstLineIndentTooltip: string;
   footnotesSpaceBetween: string;
   footnotesSpaceBetweenTooltip: string;
   footnotesSpaceAbove: string;
@@ -1685,6 +1699,10 @@ export interface SandboxLabels {
   bodyOperatorBreaksTooltip: string;
   bodyOperatorBreakPenalty: string;
   bodyOperatorBreakPenaltyTooltip: string;
+  bodyWordTies: string;
+  bodyWordTiesTooltip: string;
+  bodyWordTiePenalty: string;
+  bodyWordTiePenaltyTooltip: string;
   bodyHyphenationMinWordLength: string;
   bodyHyphenationMinWordLengthTooltip: string;
   bodyHyphenationLeftMin: string;
@@ -2630,6 +2648,8 @@ export interface SandboxLabels {
   warningsOperatorBreakTitle: string;
   warningsOperatorBreakEndDetail: string;
   warningsOperatorBreakStartDetail: string;
+  warningsWordTieTitle: string;
+  warningsWordTieDetail: string;
   /** Where a stack, citation or operator break lies in a resource (#1542). */
   warningsPartCaption: string;
   warningsPartNote: string;
@@ -3586,6 +3606,8 @@ export interface SandboxLabels {
   captionLabelNumberGapTooltip: string;
   captionLabelSeparator: string;
   captionLabelSeparatorTooltip: string;
+  captionLabelOwnLine: string;
+  captionLabelOwnLineTooltip: string;
   captionDescriptionGroup: string;
   captionPosition: string;
   captionPositionTooltip: string;
@@ -5000,6 +5022,7 @@ export interface SandboxLabels {
   pageMarginsDragHint: string;
   pageFormatBooks: string;
   pageFormatPress: string;
+  pageFormatSheets: string;
   settingsClusterBook: string;
   settingsClusterText: string;
   settingsClusterElements: string;

@@ -1,0 +1,41 @@
+---
+title: "Douze langues cyrilliques dans un spécimen"
+summary: "Un spécimen de quatre pages : un article en douze langues cyrilliques, chacune coupée selon ses règles et dessinée avec ses formes locales."
+plain: "La feuille de spécimen d’une fonderie, avec un article en douze langues cyrilliques, du russe au mongol. Chaque passage coupe ses mots selon sa langue ; le bulgare, le serbe et le macédonien montrent les lettres qu’ils dessinent autrement."
+description: "Russe, ukrainien, bulgare, serbe, kazakh, tadjik, mongol et cinq autres langues dans un document Postext, avec césure par langue et formes locl."
+question: "Comment composer plusieurs langues cyrilliques dans un document, avec leurs césures et leurs formes ?"
+aliases: ["cyrillique", "formes locales", "locl", "cyrillique bulgare", "italique serbe", "macédonien", "kazakh", "mongol", "césure par langue", "spécimen", "кириллица", "Source Serif 4"]
+---
+
+## Ce que vous allez composer
+
+Un spécimen de 205 × 260 mm en quatre pages. La couverture est un mur de douze carreaux, chacun portant une lettre propre à un alphabet. Deux pages en vis-à-vis réunissent douze notices, six langues slaves à gauche, le kazakh, le kirghize, le tatar, le bachkir, le tadjik et le mongol à droite : le nom, les lettres particulières en vermillon, l’article premier de la Déclaration universelle des droits de l’homme en colonnes justifiées, un vers d’un auteur de la langue et l’alphabet. La dernière page montre les formes locales en grand et le mot « bibliothèque » coupé dans les douze.
+
+## Préparation
+
+### 1 · Nommer deux fois la langue de chaque passage
+
+Le code est dans [la réponse courte](#la-réponse-courte) ci-dessus. `lang` sur un bloc `:::paragraphs` déclare la langue de son texte : il choisit les [motifs qui coupent ses mots](/fr/docs/cyrillic-layout#césure-en-douze-langues), et le texte est mesuré, peint et incorporé avec les formes que le caractère réserve à cette langue, puis balisé comme tel dans le PDF et le HTML. Un passage au milieu d’une ligne prend un isolat, `:ltr[…]{lang=bg}`. Les colonnes font 54 mm : on peut couper après deux lettres, et une ligne admet jusqu’à 20 ‰ d’interlettrage.
+
+### 2 · Un titre, quatre données
+
+<Excerpt region="entry" />
+
+Le code, le nombre de lettres et les lettres absentes du russe voyagent dans le titre : `## Українська {code="uk" letters="33 буквы" special="Ґ Є І Ї"}`. La composition les imprime sous un filet gras, et `minHeight` donne à toutes les notices la même tête : les textes d’une rangée commencent sur la même ligne.
+
+### 3 · Un mur de lettres
+
+<Excerpt region="cover" />
+
+Les douze lettres de la couverture sont les attributs `l1` à `l12` de son titre, et la composition bâtit une boîte et un texte pour chacune à partir d’une liste d’encres. Changer une lettre, c’est changer le Markdown. Les carreaux partent du coin de la page et vont jusqu’à la coupe.
+
+### 4 · Formes locales, ligne à ligne
+
+<Excerpt region="forms" />
+
+La même chaîne passe par le caractère en russe puis en bulgare ; en italique, en russe, en serbe et en macédonien. Source Serif 4 a les trois jeux. Des taquets alignent les rangées, chacune étant un isolat dans sa langue. [Mise en valeur et formes locales](/fr/docs/cyrillic-layout#mise-en-valeur-accent-tonique-et-vers) donne la liste des lettres qui changent.
+
+## Erreurs fréquentes
+
+- Le caractère doit avoir les formes. PT Serif n’en a aucune pour ces langues ; Vollkorn et Lora ont les bulgares et les serbes. Sans elles, l’isolat coupe et balise toujours le texte, mais les lettres restent russes.
+- Il doit aussi avoir les lettres. Ә, Ғ, Ң, Ҙ, Ҷ et Ӯ sont dans le fichier `cyrillic-ext` de la famille, que charge `kitCyrillicFonts` ; il en manque à Literata et à Spectral.

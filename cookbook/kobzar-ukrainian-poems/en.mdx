@@ -1,0 +1,44 @@
+---
+title: "Ukrainian poems in a gift edition of the Kobzar"
+summary: "Three poems by Shevchenko at 130 × 200 mm: centred stanzas, asterisk notes by page, dates underneath and cross-stitch bands drawn in code."
+plain: "A small gift book of Ukrainian poems by Taras Shevchenko. It has a red title page with embroidery, one poem to an opening with a stitched band over its title, and short notes marked with asterisks."
+description: "Set Ukrainian poems with Postext: locale 'uk', :::verse stanzas, asterisk notes counted by page, dates in italics and an embroidered band over each poem."
+question: "How do I set a book of poems in Ukrainian, with stanzas, dates and notes?"
+aliases: ["Ukrainian", "Cyrillic", "poems", "poetry", "verse", "stanza", "gift edition", "embroidery", "cross-stitch", "asterisk footnotes", "title page", "Шевченко", "Кобзар", "поезія", "вишиванка", "Vollkorn", "Yeseva One", "84x108/32", "uk"]
+pageNotes: { "1": "The title page: cherry red to the trim, a linen-coloured cross-stitch band of eight-petalled roses along the head and the foot, Тарас Шевченко, «Кобзар» very large in a round fat face, Вибрані поезії in italics, one rose and Київ.", "3": "«Причинна» in red under a red and black embroidered band; sixteen lines centred on the longest, an asterisk after «півні», the date 1837 in italics and one note at the foot.", "4": "«Заповіт»: the band and title again, then two stanzas of eight lines and a note on «могилі».", "5": "The last stanza of «Заповіт» under a running head, with its date and place below it, drawn in from the right." }
+---
+
+## What you'll build
+
+Six pages of a gift edition of Taras Shevchenko's *Кобзар*, at 130 × 200 mm, the trim of the sheet format 84 × 108/32: a title page in cherry red with bands of cross-stitch, a note on the text, and three poems. «Причинна» gives its famous opening, «Реве та стогне Дніпр широкий»; «Заповіт» and «Садок вишневий коло хати» are whole. Every poem opens under a band of red and black stitches. The verse is Vollkorn 11 on 15.5 pt, the titles Yeseva One, a fat face with the round forms of Kyiv book art around 1917. Dates and places stand in italics under the poems, and notes carry asterisks. The note on the text follows the edition's language; the poems stay Ukrainian.
+
+## Method
+
+### 1 · The Ukrainian locale and a verse block
+
+The code is [the short answer](#the-short-answer) above. `locale: 'uk'` chooses the Ukrainian hyphenation and ties, counts the notes anew on every page and indents them ([Cyrillic layout](/en/docs/cyrillic-layout)). Each poem is one `:::verse` block ([directives](/en/docs/document-format-directives)) written as it is printed, with a blank line between two stanzas. `align: 'center'` centres the block on its longest line and keeps every line starting from one edge. `[^1]` follows its word, and `numberFormat: 'symbols'` marks it * ([notes](/en/docs/configuration-notes-references)). `:::paragraphs{style="date"}` sets the date.
+
+### 2 · 84 × 108/32, 28 lines
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` is a Soviet and Ukrainian sheet format, trimmed to 130 × 200 mm. The bottom margin is what 28 lines leave, so the text block always ends on a full line. Outer margins are wider than inner ones and swap with `mirror`. `SHIFT` centres running heads and folios over the text, which stands 1 mm off the middle of the page.
+
+### 3 · A red page, then a band over each poem
+
+<Excerpt region="openers" />
+
+`# Кобзар {style="title-page" place="Київ"}` fills page 1: with `span: 'page'` and no margins its design reaches the trim, and it takes the author and the subtitle from the frontmatter. `# Заповіт {style="poem" kicker="…"}` gives each poem the band, the title and a line of italics; `minHeight` of seven lines starts every poem at the same height.
+
+### 4 · Embroidery counted on a grid
+
+<Excerpt region="embroidery" />
+
+The bands are SVG made of × stitches, one path per thread. A petal is the cells with b from 1 to 4 and a from b + 1 to b + 4, taken into eight octants by absolute values; a lozenge and two pyramids fill the gap every 24 cells. 121 stitches span the measure and 145 the page, so a rose stands whole in the middle.
+
+## Pitfalls
+
+- Type the apostrophe ’ (U+2019) in сем’ї and з’їли. A straight ' reads as a foot mark in print.
+- A heading style sets its own break: give `poem` its `breakBefore` or the poem runs on after the last one.
+- `hyphenation` in a paragraph style is a boolean. Text in another language takes `:::paragraphs{lang="en"}`, which also brings that language's patterns.
+- Check that a display face has ґ, є, і and ї before you choose it; many Cyrillic faces stop at Russian.

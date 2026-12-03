@@ -1,0 +1,1105 @@
+{
+  "schemaVersion": 1,
+  "slug": "kobzar-ukrainian-poems",
+  "sourceHash": "c44a57cafa2b6d4477b1e1198b5faf87d6807f75801e5633762352fcdba819b7",
+  "engine": {
+    "postext": "1.100.0",
+    "postextPdf": "1.100.0",
+    "source": "npm"
+  },
+  "chrome": "158.0.8127.89",
+  "capturedAt": "2026-12-02T21:35:48.588Z",
+  "variants": {
+    "en": {
+      "hash8": "1e5a4dab",
+      "vdtHash": "bb3e4b765e23138945f07a28d8dcdd0dd287a7a2",
+      "timings": {
+        "importMs": 759,
+        "fontsMs": 33,
+        "buildMs": 58,
+        "totalMs": 1590,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          130,
+          200
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Vollkorn",
+          "sizePt": 11,
+          "leadingPt": 15.5
+        },
+        "families": [
+          "Vollkorn",
+          "Yeseva One"
+        ],
+        "pages": 6,
+        "ownLines": 180
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 140922,
+          "alt": "Opening page 1: Кобзар."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 46856,
+          "alt": "Opening page 2: A note on the text."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 82050,
+          "alt": "Opening page 3: Причинна."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 73234,
+          "alt": "Opening page 4: Заповіт."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "body",
+          "w": 1000,
+          "h": 1538,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 23676,
+          "alt": "Page 5."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 82500,
+          "alt": "Opening page 6: Садок вишневий коло хати."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "kobzar-ukrainian-poems.pdf",
+        "bytes": 81041,
+        "pages": 6
+      },
+      "sandbox": {
+        "file": "kobzar-ukrainian-poems.postext",
+        "bytes": 26887,
+        "folio": "aa932168",
+        "chapters": [
+          {
+            "pages": 6,
+            "hash": "b6ffe36cdbbf23a4",
+            "lines": "908e4729a31983c5"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.verse",
+          "bodyText.verse.align",
+          "bodyText.verse.hang",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "footnotes",
+          "footnotes.color",
+          "footnotes.fontFamily",
+          "footnotes.fontSize",
+          "footnotes.lineHeight",
+          "footnotes.numberFormat",
+          "footnotes.separator",
+          "footnotes.separator.color",
+          "footnotes.separator.enabled",
+          "footnotes.separator.lineWidth",
+          "footnotes.separator.width",
+          "header",
+          "header.elements",
+          "header.elements[].align",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].id",
+          "header.elements[].italic",
+          "header.elements[].kind",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].footer",
+          "headingStyles[].footer.elements",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headingStyles[].margins",
+          "headingStyles[].margins.bottom",
+          "headingStyles[].margins.left",
+          "headingStyles[].margins.right",
+          "headingStyles[].margins.top",
+          "headingStyles[].numbered",
+          "headingStyles[].span",
+          "headings",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].endIndent",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italic",
+          "paragraphStyles[].italicColor",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "footnotes",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 305,
+        "designElements": 17,
+        "directives": [
+          ":::paragraphs",
+          ":::verse"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 4,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Vollkorn",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Vollkorn",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Yeseva One",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "footnotes",
+          "heading-attributes",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "resources",
+          "section-geometry",
+          "section-running-heads",
+          "unnumbered-headings",
+          "verse"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.41
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "bundle locale uk, the document's language: en names its resource types otherwise"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (its bundle is in uk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: ru left out (its bundle is in uk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (its bundle is in uk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: ru left out (its bundle is in uk, as another edition's)"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "122f6ddb",
+      "vdtHash": "a252747488f05a51502e69d8c13172625765a03b",
+      "timings": {
+        "importMs": 760,
+        "fontsMs": 32,
+        "buildMs": 56,
+        "totalMs": 1593,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          130,
+          200
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Vollkorn",
+          "sizePt": 11,
+          "leadingPt": 15.5
+        },
+        "families": [
+          "Vollkorn",
+          "Yeseva One"
+        ],
+        "pages": 6,
+        "ownLines": 180
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 140922,
+          "alt": "Página de apertura 1: Кобзар."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 50070,
+          "alt": "Página de apertura 2: Nota sobre el texto."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 82050,
+          "alt": "Página de apertura 3: Причинна."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 73234,
+          "alt": "Página de apertura 4: Заповіт."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "body",
+          "w": 1000,
+          "h": 1538,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 23676,
+          "alt": "Página 5."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 82500,
+          "alt": "Página de apertura 6: Садок вишневий коло хати."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "kobzar-ukrainian-poems.pdf",
+        "bytes": 82252,
+        "pages": 6
+      },
+      "sandbox": {
+        "file": "kobzar-ukrainian-poems.postext",
+        "bytes": 26941,
+        "folio": "aa932168",
+        "chapters": [
+          {
+            "pages": 6,
+            "hash": "5a6ee0a2ad721b8e",
+            "lines": "fe37f62569ae2e79"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.verse",
+          "bodyText.verse.align",
+          "bodyText.verse.hang",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "footnotes",
+          "footnotes.color",
+          "footnotes.fontFamily",
+          "footnotes.fontSize",
+          "footnotes.lineHeight",
+          "footnotes.numberFormat",
+          "footnotes.separator",
+          "footnotes.separator.color",
+          "footnotes.separator.enabled",
+          "footnotes.separator.lineWidth",
+          "footnotes.separator.width",
+          "header",
+          "header.elements",
+          "header.elements[].align",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].id",
+          "header.elements[].italic",
+          "header.elements[].kind",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].footer",
+          "headingStyles[].footer.elements",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headingStyles[].margins",
+          "headingStyles[].margins.bottom",
+          "headingStyles[].margins.left",
+          "headingStyles[].margins.right",
+          "headingStyles[].margins.top",
+          "headingStyles[].numbered",
+          "headingStyles[].span",
+          "headings",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].endIndent",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italic",
+          "paragraphStyles[].italicColor",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "footnotes",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 305,
+        "designElements": 17,
+        "directives": [
+          ":::paragraphs",
+          ":::verse"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 4,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Vollkorn",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Vollkorn",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Yeseva One",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "footnotes",
+          "heading-attributes",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "resources",
+          "section-geometry",
+          "section-running-heads",
+          "unnumbered-headings",
+          "verse"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.5
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "bundle locale uk, the document's language: es names its resource types otherwise"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (its bundle is in uk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: ru left out (its bundle is in uk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (its bundle is in uk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: ru left out (its bundle is in uk, as another edition's)"
+          }
+        ]
+      }
+    },
+    "ru": {
+      "hash8": "4bf5c43b",
+      "vdtHash": "6b5f5b554f7bd5dba5e7941a23b1aab76c6e0abb",
+      "timings": {
+        "importMs": 763,
+        "fontsMs": 32,
+        "buildMs": 59,
+        "totalMs": 1595,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          130,
+          200
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Vollkorn",
+          "sizePt": 11,
+          "leadingPt": 15.5
+        },
+        "families": [
+          "Vollkorn",
+          "Yeseva One"
+        ],
+        "pages": 6,
+        "ownLines": 180
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 140922,
+          "alt": "Начальная полоса 1: Кобзар."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 48130,
+          "alt": "Начальная полоса 2: О тексте."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 82050,
+          "alt": "Начальная полоса 3: Причинна."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 73234,
+          "alt": "Начальная полоса 4: Заповіт."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "body",
+          "w": 1000,
+          "h": 1538,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 23676,
+          "alt": "Страница 5."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "opener",
+          "w": 1000,
+          "h": 1538,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 82500,
+          "alt": "Начальная полоса 6: Садок вишневий коло хати."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "kobzar-ukrainian-poems.pdf",
+        "bytes": 76358,
+        "pages": 6
+      },
+      "sandbox": {
+        "file": "kobzar-ukrainian-poems.postext",
+        "bytes": 26990,
+        "folio": "aa932168",
+        "chapters": [
+          {
+            "pages": 6,
+            "hash": "22cb68a28311e08a",
+            "lines": "62e4edd6e1695954"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.verse",
+          "bodyText.verse.align",
+          "bodyText.verse.hang",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "footnotes",
+          "footnotes.color",
+          "footnotes.fontFamily",
+          "footnotes.fontSize",
+          "footnotes.lineHeight",
+          "footnotes.numberFormat",
+          "footnotes.separator",
+          "footnotes.separator.color",
+          "footnotes.separator.enabled",
+          "footnotes.separator.lineWidth",
+          "footnotes.separator.width",
+          "header",
+          "header.elements",
+          "header.elements[].align",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].id",
+          "header.elements[].italic",
+          "header.elements[].kind",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].footer",
+          "headingStyles[].footer.elements",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headingStyles[].margins",
+          "headingStyles[].margins.bottom",
+          "headingStyles[].margins.left",
+          "headingStyles[].margins.right",
+          "headingStyles[].margins.top",
+          "headingStyles[].numbered",
+          "headingStyles[].span",
+          "headings",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].endIndent",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].id",
+          "paragraphStyles[].italic",
+          "paragraphStyles[].italicColor",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "footnotes",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles"
+        ],
+        "configLeaves": 305,
+        "designElements": 17,
+        "directives": [
+          ":::paragraphs",
+          ":::verse"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 4,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Vollkorn",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Vollkorn",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Yeseva One",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "footnotes",
+          "heading-attributes",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "resources",
+          "section-geometry",
+          "section-running-heads",
+          "unnumbered-headings",
+          "verse"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 1,
+          "share": 0.1429,
+          "worst": 1.63
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "C24",
+            "severity": "warn",
+            "detail": "1 of 7 justified lines (14.3 %) stretch past 1.6× (worst 1.63×); loosest: p. 2 1.63× “чало баллады и два стихотворения целиком печата…”"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "bundle locale uk, the document's language: ru names its resource types otherwise"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (its bundle is in uk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (its bundle is in uk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (its bundle is in uk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (its bundle is in uk, as another edition's)"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -45,7 +45,7 @@ const MONTHS: Readonly<Record<string, number>> = {
 /** BibLaTeX `langid` / `language` values → BCP 47. */
 const LANGUAGES: Readonly<Record<string, string>> = {
   english: 'en', american: 'en-US', british: 'en-GB', spanish: 'es', french: 'fr', german: 'de', ngerman: 'de',
-  italian: 'it', portuguese: 'pt', brazilian: 'pt-BR', catalan: 'ca', dutch: 'nl', greek: 'el', polutonikogreek: 'grc', chinese: 'zh-CN',
+  italian: 'it', portuguese: 'pt', brazilian: 'pt-BR', catalan: 'ca', dutch: 'nl', greek: 'el', polutonikogreek: 'grc', ukrainian: 'uk', belarusian: 'be', bulgarian: 'bg', serbianc: 'sr', serbian: 'sr', macedonian: 'mk', kazakh: 'kk', mongolian: 'mn', chinese: 'zh-CN',
   'simplified chinese': 'zh-CN', 'traditional chinese': 'zh-TW', japanese: 'ja', korean: 'ko', russian: 'ru',
 };
 

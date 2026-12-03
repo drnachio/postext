@@ -274,6 +274,17 @@ export const FootnotesSection = memo(function FootnotesSection() {
         onReset={() => resetField('hangingIndent')}
         units={SPACE_UNITS}
       />
+      <DimensionInput
+        label={labels.footnotesFirstLineIndent}
+        value={fn.firstLineIndent}
+        onChange={(dim) => update({ firstLineIndent: dim })}
+        min={0}
+        step={0.1}
+        tooltip={labels.footnotesFirstLineIndentTooltip}
+        isDefault={dimensionsEqual(fn.firstLineIndent, DD.firstLineIndent)}
+        onReset={() => resetField('firstLineIndent')}
+        units={SPACE_UNITS}
+      />
       <SelectInput
         label={labels.footnotesNumberGap}
         value={fn.numberGap ?? 'en'}

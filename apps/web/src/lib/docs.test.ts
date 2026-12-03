@@ -66,6 +66,7 @@ describe("docs table of contents", () => {
       "chinese-layout",
       "arabic-layout",
       "japanese-layout",
+      "cyrillic-layout",
       "comics",
       "music",
       "exercises",
@@ -82,7 +83,7 @@ describe("docs table of contents", () => {
       "webmcp",
     ]);
     for (const doc of docs) {
-      expect(Object.keys(doc.locales).sort(), doc.slug).toEqual(["ar", "ca", "de", "el", "en", "es", "fr", "it", "ja", "pt", "zh"]);
+      expect(Object.keys(doc.locales).sort(), doc.slug).toEqual(["ar", "ca", "de", "el", "en", "es", "fr", "it", "ja", "pt", "ru", "zh"]);
       expect(doc.locales.en!.order, doc.slug).toBe(doc.locales.es!.order);
       expect(doc.locales.en!.order, doc.slug).toBe(doc.locales.zh!.order);
       expect(doc.locales.zh!.lang, doc.slug).toBe("zh");
@@ -113,28 +114,28 @@ describe("docs table of contents", () => {
     }
   });
 
-  it("numbers the pages 1 to 54 and gives Part II the Configuration reference, the craft pages, Comics, Music notation, Exercises, Composed pages, Special inks and die-cuts and Print covers, and Part III the Sandbox, the two guides, the skill, the command line and WebMCP", () => {
+  it("numbers the pages 1 to 55 and gives Part II the Configuration reference, the craft pages, Comics, Music notation, Exercises, Composed pages, Special inks and die-cuts and Print covers, and Part III the Sandbox, the two guides, the skill, the command line and WebMCP", () => {
     expect(docs.map((d) => d.locales.en!.order)).toEqual(docs.map((_, i) => i + 1));
     expect(order("configuration")).toBe(4);
     expect(CONFIGURATION_PAGES.map((slug) => order(slug))).toEqual(CONFIGURATION_PAGES.map((_, i) => 5 + i));
     expect([order("justification"), order("document-format")]).toEqual([25, 26]);
-    expect(order("comics")).toBe(35);
-    expect(order("music")).toBe(36);
-    expect(order("exercises")).toBe(37);
-    expect(order("composed-pages")).toBe(38);
-    expect(order("special-inks-die-cuts")).toBe(40);
-    expect(order("print-covers")).toBe(41);
+    expect(order("comics")).toBe(36);
+    expect(order("music")).toBe(37);
+    expect(order("exercises")).toBe(38);
+    expect(order("composed-pages")).toBe(39);
+    expect(order("special-inks-die-cuts")).toBe(41);
+    expect(order("print-covers")).toBe(42);
     for (const slug of ["introduction", "architecture", ...CHAPTER_PAGES.architecture!]) {
       expect(docPart(order(slug)!).key, slug).toBe("foundations");
     }
-    for (const slug of ["configuration", ...CONFIGURATION_PAGES, "justification", "document-format", ...CHAPTER_PAGES["document-format"]!, "chinese-layout", "arabic-layout", "japanese-layout", "comics", "music", "exercises", "composed-pages", ...CHAPTER_PAGES["composed-pages"]!, "special-inks-die-cuts", "print-covers"]) {
+    for (const slug of ["configuration", ...CONFIGURATION_PAGES, "justification", "document-format", ...CHAPTER_PAGES["document-format"]!, "chinese-layout", "arabic-layout", "japanese-layout", "cyrillic-layout", "comics", "music", "exercises", "composed-pages", ...CHAPTER_PAGES["composed-pages"]!, "special-inks-die-cuts", "print-covers"]) {
       expect(docPart(order(slug)!).key, slug).toBe("craft");
     }
     for (const slug of ["contributing", "sandbox", ...CHAPTER_PAGES.sandbox!, ...GUIDE_PAGES, "skill", "command-line", "webmcp"]) {
       expect(docPart(order(slug)!).key, slug).toBe("practice");
     }
-    expect([order("contributing"), order("sandbox"), order("skill"), order("command-line"), order("webmcp")]).toEqual([42, 43, 52, 53, 54]);
-    expect(GUIDE_PAGES.map((slug) => order(slug))).toEqual([49, 50, 51]);
+    expect([order("contributing"), order("sandbox"), order("skill"), order("command-line"), order("webmcp")]).toEqual([43, 44, 53, 54, 55]);
+    expect(GUIDE_PAGES.map((slug) => order(slug))).toEqual([50, 51, 52]);
   });
 
   it("sets the pages of the Configuration reference under its entry page, in every language", () => {
@@ -166,14 +167,14 @@ describe("docs table of contents", () => {
     expect(es).toContain("2 idiomas-y-escrituras");
   });
 
-  it.each(["chinese-layout", "arabic-layout", "japanese-layout", "comics", "exercises", "composed-pages"])("gives every heading of the %s page its own title", (slug) => {
+  it.each(["chinese-layout", "arabic-layout", "japanese-layout", "cyrillic-layout", "comics", "exercises", "composed-pages"])("gives every heading of the %s page its own title", (slug) => {
     for (const locale of LOCALES) {
       const texts = extractToc(getDocSource(slug, locale)!.source).map((t) => t.text);
       expect(texts.filter((t, i) => texts.indexOf(t) !== i), locale).toEqual([]);
     }
   });
 
-  it.each(["chinese-layout", "arabic-layout", "japanese-layout", "comics", "exercises", "composed-pages"])("keeps Markdown markers literal in the %s page's code spans", (slug) => {
+  it.each(["chinese-layout", "arabic-layout", "japanese-layout", "cyrillic-layout", "comics", "exercises", "composed-pages"])("keeps Markdown markers literal in the %s page's code spans", (slug) => {
     // MDX reads Markdown inside JSX, so <code>*…*</code> prints an italic
     // "…", and the docs pipeline drops JavaScript expressions (blockJS), so
     // <code>{'*…*'}</code> prints nothing. A character reference stays

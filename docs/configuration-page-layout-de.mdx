@@ -147,12 +147,18 @@ Ein Comic, der von rechts nach links gelesen wird, wird ebenfalls rechts gebunde
     <tr><td><code>'berliner'</code></td><td>315 mm</td><td>470 mm</td><td>Zeitungen im Berliner Format</td></tr>
     <tr><td><code>'tabloid'</code></td><td>280 mm</td><td>430 mm</td><td>Zeitungen im Tabloid-Format</td></tr>
     <tr><td><code>'compact'</code></td><td>297 mm</td><td>420 mm</td><td>Zeitungen im Kompaktformat (ein halb gefaltetes Broadsheet)</td></tr>
+    <tr><td><code>'70x90/32'</code></td><td>107 mm</td><td>165 mm</td><td>Taschenbücher (Bogen 70 × 90 cm, 32 Blätter)</td></tr>
+    <tr><td><code>'84x108/32'</code></td><td>130 mm</td><td>200 mm</td><td>Romane</td></tr>
+    <tr><td><code>'60x90/16'</code></td><td>145 mm</td><td>215 mm</td><td>Lehrbücher, Essays</td></tr>
+    <tr><td><code>'70x108/16'</code></td><td>170 mm</td><td>260 mm</td><td>Nachschlagewerke</td></tr>
+    <tr><td><code>'84x108/16'</code></td><td>205 mm</td><td>260 mm</td><td>Bildbände, Zeitschriften</td></tr>
+    <tr><td><code>'60x84/8'</code></td><td>205 mm</td><td>290 mm</td><td>Alben, Zeitschriften</td></tr>
   </tbody>
 </table>
 
 <Illustration name="PageSizes" data='{"title": "Vorgegebene Seitenformate", "desc": "Vier mitgelieferte Seitenformate im richtigen Größenverhältnis gezeichnet: Taschenbuch 11x17, Paperback 12x19, Fachbuch 17x24 und fast A4 21x28 cm.", "caption": "Vorgaben im richtigen Größenverhältnis gezeichnet.", "sizes": [{"name": "11×17", "dims": "Taschenbuch", "wmm": 110, "hmm": 170}, {"name": "12×19", "dims": "Paperback", "wmm": 120, "hmm": 190}, {"name": "17×24", "dims": "Lehrbuch", "wmm": 170, "hmm": 240}, {"name": "21×28", "dims": "~A4", "wmm": 210, "hmm": 280}]}' />
 
-Die vier Zeitungsformate sind neu in postext 1.18 und fehlen in der Zeichnung: Eine Broadsheet-Seite hat fast die vierfache Fläche einer Seite von 21 × 28. Sie werden meist mit dem [Layout `'multiple'`](#layout-typen) gesetzt; sechs Spalten sind bei einem Broadsheet üblich, fünf bei einem Tabloid.
+Die sechs Bogenformate des russischsprachigen Buchdrucks (seit postext 1.100) ergeben die beschnittene Seite nach GOST 5773; sie fehlen in der Zeichnung, ebenso die vier Zeitungsformate, neu in postext 1.18: Eine Broadsheet-Seite hat fast die vierfache Fläche einer Seite von 21 × 28. Sie werden meist mit dem [Layout `'multiple'`](#layout-typen) gesetzt; sechs Spalten sind bei einem Broadsheet üblich, fünf bei einem Tabloid.
 
 ### Grundlinienraster
 
@@ -332,6 +338,8 @@ Drei Einstellungen wählen ein Nummernformat, und jede hat ihre eigene Schreibwe
     <tr><td>Arabische Buchstaben, alphabetische Reihenfolge</td><td>أ, ب, ت, ث … ي, أأ</td><td><code>hijai</code>, <code>arabic-alpha</code>, <code>arabic-alphabetic</code>, <code>أبتث</code></td></tr>
     <tr><td>Abdschad-Zahlzeichen</td><td>ا, ب … يا (11), غتمو (1446)</td><td><code>arabic-abjad</code></td></tr>
     <tr><td>Abdschad-Zahlzeichen, maghrebinische Werte</td><td>ص (60), ض (90), ش (1000)</td><td><code>arabic-abjad-maghrebi</code>, <code>maghrebi-abjad</code></td></tr>
+    <tr><td>Kyrillische Buchstaben</td><td>а, б, в… я, аа</td><td><code>lower-russian</code>, <code>lower-ukrainian</code>, <code>lower-belorussian</code>, <code>lower-bulgarian</code>, <code>lower-serbian</code>, <code>lower-macedonian</code>; <code>а</code>, die Reihe der Dokumentsprache</td></tr>
+    <tr><td>Kyrillische Großbuchstaben</td><td>А, Б, В… Я, АА</td><td><code>upper-russian</code>, <code>upper-ukrainian</code>, <code>upper-belorussian</code>, <code>upper-bulgarian</code>, <code>upper-serbian</code>, <code>upper-macedonian</code>; <code>А</code></td></tr>
   </tbody>
 </table>
 
@@ -340,6 +348,8 @@ Die ostasiatischen Stile behalten in allen drei Einstellungen ihre Namen aus [CS
 Die japanischen Stile (seit postext 1.16) folgen ebenfalls CSS Counter Styles. `japanese-informal` schreibt 十 ohne vorangestelltes 一 und kein 零 für eine leere Stelle (百一, 千十), und `japanese-formal` die 大字 壱 弐 参 拾 百 阡, wobei 壱 vor jeder Einheit erhalten bleibt (壱拾, 壱百). CSS beendet beide bei 9.999; Postext fährt in Vierergruppen von Ziffern mit 万 億 兆 fort (formell 萬 億 兆), wobei jede Gruppe ihr 一 vor einer Einheit behält: 一万一 ist 10.001, 一億一万 100.010.000. In einem japanischen Dokument (`ja`, `ja-JP` …) bedeutet `一` dasselbe wie `japanese-informal`, sodass `第{1:一}章` dort 第百一章 ergibt und in einem chinesischen 第一百零一章; `壹` bleibt bei den chinesischen formellen Zahlzeichen. Die Kana-Reihen sind die CSS-Listen: 48 Kana in Gojūon-Reihenfolge (ゐ und ゑ eingeschlossen) und 47 in der Reihenfolge des Iroha-Gedichts; nach dem letzten fahren sie mit zwei Kana fort (ああ, いい), und sie haben keine Null, sodass ein mit 0 nummerierter Punkt `0` erhält. Kanji-Ziffern im Stellenwertsystem (二〇二六), die Form von Jahreszahlen und Paginas, sind `cjk-decimal`.
 
 Die arabischen Stile behalten die CSS-Namen, wo CSS einen hat (`arabic-indic`, `persian`; `urdu` und `maghrebi-abjad` aus den *Ready-made Counter Styles* des W3C werden als `persian` und `arabic-abjad-maghrebi` gelesen). `arabic` behält seine alte Bedeutung, die europäischen Ziffern. `arabic-abjad` schreibt die additiven Abdschad-Zahlzeichen des klassischen Arabisch und der Blattzählung von Handschriften, höchster Wert zuerst: 11 ist يا, 1446 غتمو, und die Anzahl der Tausender steht vor غ (2000 بغ, 1002 غب); über 999.999 hinaus wird die Zahl in Ziffern ausgegeben. Die W3C-Notiz verwendet den Namen für eine Reihe aus 28 Buchstaben, in der 11 ك ist; Postext nennt diese Reihe `abjad`, die Buchstabenzählung von Listenpunkten in Abdschad-Reihenfolge (أ، ب، ج، د، هـ), und `hijai` die alphabetische Reihenfolge (أ، ب، ت، ث). Beide schreiben den ersten Buchstaben mit seiner Hamza (أ) und ein He, das allein stünde, als هـ mit einem Tatweel, sodass keiner als die Ziffern ١ und ٥ gelesen wird; über 28 hinaus verdoppeln sie sich, wie `lower-alpha` es tut (أأ, أب). Die maghrebinischen Werte folgen dem Merkspruch صعفض قرست ثخذ ظغش (ص 60, ض 90); die W3C-Liste vertauscht ص und ض. Ein einzelnes أ kann die beiden Buchstabenreihen nicht unterscheiden, deshalb sind ihre Kürzel ihre ersten vier Buchstaben: `{1:أبجد}`, `{1:أبتث}`. Die eigenen Ziffern eines Dokuments werden mit [`numerals`](/de/docs/configuration-language#ziffern-des-dokuments) eingestellt.
+
+Die kyrillischen Reihen (seit postext 1.100) sind die der *Ready-made Counter Styles* des W3C, jede ohne die Buchstaben, die ihre Listen auslassen (im Russischen ё, й, ъ, ы, ь). Die Buchstaben `а` und `А` als Token sind kyrillisch, nicht die lateinischen `a` und `A`.
 
 Die übrigen Schreibweisen sind für Konfigurationen gedacht, die keine Typprüfung durchlaufen: JSON-Vorlagen und reines JavaScript. Die TypeScript-Typen kennen weiterhin nur die eigene Schreibweise jeder Einstellung – die, die die Sandbox schreibt und die aufgelöste Konfiguration (`doc.config`) enthält, die ostasiatischen Namen eingeschlossen –, sodass eine typisierte `PostextConfig` bei ihr bleibt und eine andere Schreibweise einen Cast braucht.
 

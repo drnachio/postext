@@ -280,6 +280,18 @@ export const metadata = {
       <td><code>operatorBreaks: 'avoid'</code> のとき、単独の記号の隣での改行1つが改行処理に加えるデメリット（段落に加算）。尺度は <code>citationBreakPenalty</code> と同じです。</td>
     </tr>
     <tr>
+      <td><code>wordTies</code></td>
+      <td><code>'allow' | 'warn' | 'avoid'</code></td>
+      <td><code>locale</code>がキリル文字の文書では<code>'avoid'</code>、それ以外では<code>'allow'</code></td>
+      <td>そうした言語が続けて組む語です。短い前置詞、接続詞、小詞と次の語（<code>в лесу</code>）、後接の小詞と前の語（<code>сказал бы</code>）、イニシャルと姓、数と単位、<code>№</code>や<code>§</code>や略語とそれが示すもの、<code>и т. д.</code>の各部分、大きな数の桁の組、ダッシュと前の語です。段階は <code>citationBreaks</code> と同じで、警告は <code>wordTie</code> です（<code>'avoid'</code> では、行末に残った短い語は報告しません）。見出し、キャプション、注、セルも対象です。<code>'avoid'</code> では、会話の行を始めるダッシュの後のスペースが本来の幅を保ちます。ほかの言語には影響しません。<a href="/ja/docs/cyrillic-layout#分けない語">分けない語</a>を参照してください。postext 1.100以降。</td>
+    </tr>
+    <tr>
+      <td><code>wordTiePenalty</code></td>
+      <td><code>number</code></td>
+      <td><code>50000</code></td>
+      <td><code>wordTies: 'avoid'</code> のとき、そうした2語の間での改行1つが改行処理に加えるデメリット（段落に加算）。尺度は <code>citationBreakPenalty</code> と同じで、短い語はその半分です。</td>
+    </tr>
+    <tr>
       <td><code>hardLineBreaks</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
@@ -338,7 +350,7 @@ export const metadata = {
 
 ### 組版の慣習
 
-`bodyText`の組版規則（ハイフネーションの規則、`stacks`、`citationBreaks`、`operatorBreaks`、`hyphenateAcrossColumns`と、それぞれの上限とペナルティ）は既定ではオフなので、どの本も変わりません。ある組版の伝統に従う本は、これらをまとめて設定できます。エンジンは5つの伝統の規則を組版の慣習として備えています（postext 1.80以降）。慣習は`composition`パーツだけを持つデザインです（[デザインファイル](/ja/docs/configuration-bundles#デザインファイル)を参照）。どの慣習も、伝統が定めている規則だけを設定します。ほかの規則は既定値のままで、ペナルティはエンジンの値です。
+`bodyText`の組版規則（ハイフネーションの規則、`stacks`、`citationBreaks`、`operatorBreaks`、`wordTies`、`hyphenateAcrossColumns`と、それぞれの上限とペナルティ）は既定ではオフです。ただし、キリル文字で書く言語の`wordTies`は例外です。ある組版の伝統に従う本は、これらをまとめて設定できます。エンジンは6つの伝統の規則を組版の慣習として備えています（postext 1.80以降）。慣習は`composition`パーツだけを持つデザインです（[デザインファイル](/ja/docs/configuration-bundles#デザインファイル)を参照）。どの慣習も、伝統が定めている規則だけを設定します。ほかの規則は既定値のままで、ペナルティはエンジンの値です。
 
 <table>
   <thead>
@@ -350,10 +362,11 @@ export const metadata = {
     <tr><td>英語（英国）、<code>composition-en-gb</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 2</code>）、<code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>フランス語、<code>composition-fr</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 3</code>）、<code>hyphenation.lastWord: 'avoid'</code></td></tr>
     <tr><td>ドイツ語、<code>composition-de</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 3</code>）</td></tr>
+    <tr><td>ロシア語、<code>composition-ru</code></td><td><code>hyphenation.ladders: 'avoid'</code>（<code>maxConsecutive: 4</code>）、<code>hyphenateAcrossColumns: false</code></td></tr>
   </tbody>
 </table>
 
-慣習はそれだけでは何も変えません。Sandboxでは5つともデザインのギャラリーにあり、組版規則グループが本の言語の慣習を示します（[デザインパネル](/ja/docs/sandbox-design-checks)を参照）。コマンドラインでは`--composition`で設定します（[コマンドライン](/ja/docs/command-line#design)を参照）。コードでは`applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`です。慣習を適用すると、その規則が設定され、ほかの組版規則は既定値に戻ります。文字組み、ハイフネーションの言語、単語の例外はそのままです。カタルーニャ語、イタリア語、ポルトガル語の慣習はまだありません。
+慣習はそれだけでは何も変えません。Sandboxでは6つともデザインのギャラリーにあり、組版規則グループが本の言語の慣習を示します（[デザインパネル](/ja/docs/sandbox-design-checks)を参照）。コマンドラインでは`--composition`で設定します（[コマンドライン](/ja/docs/command-line#design)を参照）。コードでは`applyDesign(config, compositionConventionDesign(compositionConventionFor('es')!))`です。慣習を適用すると、その規則が設定され、ほかの組版規則は既定値に戻ります。文字組み、ハイフネーションの言語、単語の例外はそのままです。カタルーニャ語、イタリア語、ポルトガル語の慣習はまだありません。
 
 ### 引用ブロック
 

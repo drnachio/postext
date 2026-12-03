@@ -1,4 +1,4 @@
-import type { ArabicNumeralStyle, EastAsianNumeralStyle } from '../numerals/numbering.js';
+import type { ArabicNumeralStyle, CyrillicNumeralStyle, EastAsianNumeralStyle } from '../numerals/numbering.js';
 import type { CmykPercent } from './output/print.js';
 
 /** The colour model a colour was chosen in. */
@@ -111,8 +111,10 @@ export interface Dimension {
 /** A trim size by name: the book sizes in centimetres, and the newspaper
  *  formats (#506) — `'broadsheet'` 375 × 597 mm, `'berliner'` 315 × 470 mm
  *  `'tabloid'` 280 × 430 mm and `'compact'` 297 × 420 mm (a half-broadsheet
- *  fold). */
-export type PageSizePreset = '11x17' | '12x19' | '17x24' | '21x28' | 'broadsheet' | 'berliner' | 'tabloid' | 'compact' | 'custom';
+ *  fold). The sheet formats of Russian-language printing (GOST 5773, #1747)
+ *  are named by the sheet in centimetres and the leaves it makes, and give
+ *  the trimmed page: `'84x108/32'` is 130 × 200 mm. */
+export type PageSizePreset = '11x17' | '12x19' | '17x24' | '21x28' | 'broadsheet' | 'berliner' | 'tabloid' | 'compact' | '70x90/32' | '84x108/32' | '60x90/16' | '70x108/16' | '84x108/16' | '60x84/8' | 'custom';
 
 /** The page margins, mirrored on facing pages when `mirror` is set. */
 export interface PageMargins {
@@ -179,7 +181,8 @@ export type PageNumberFormat =
   | 'lower-alpha'
   | 'upper-alpha'
   | EastAsianNumeralStyle
-  | ArabicNumeralStyle;
+  | ArabicNumeralStyle
+  | CyrillicNumeralStyle;
 
 /** The format and first number of the page numbering. */
 export interface PageNumberingConfig {

@@ -700,8 +700,8 @@ export type { ComposedPageFence, BlockSlot, FigureInfo, FigureLabel, FigureWord,
 export { computeSourceMap, parseInlineSnippetSpans, mapInlineSnippet, orientationMarkAt, underlineRanges, contentHasMath, resourceHasMath, type InlineFormatOptions } from './parse/index.js';
 export type { OrientationMark } from './parse/index.js';
 export type { InlineSnippetMapping } from './parse/index.js';
-export { buildPageLabels, collectPageLabelRuns, formatNumeral, documentNumeralStyle, parseNumberFormat, chineseInformalStyle, hanInformalStyle, EAST_ASIAN_NUMERAL_STYLES, ARABIC_NUMERAL_STYLES } from './numerals/numbering.js';
-export type { NumeralStyle, NumberFormatStyle, EastAsianNumeralStyle, ArabicNumeralStyle, PageNumberSegment, PageLabelInfo, PageLabelRun } from './numerals/numbering.js';
+export { buildPageLabels, collectPageLabelRuns, formatNumeral, documentNumeralStyle, parseNumberFormat, chineseInformalStyle, hanInformalStyle, EAST_ASIAN_NUMERAL_STYLES, ARABIC_NUMERAL_STYLES, CYRILLIC_NUMERAL_STYLES } from './numerals/numbering.js';
+export type { NumeralStyle, NumberFormatStyle, EastAsianNumeralStyle, ArabicNumeralStyle, CyrillicNumeralStyle, PageNumberSegment, PageLabelInfo, PageLabelRun } from './numerals/numbering.js';
 export { withDigits, asciiDigits } from './numerals/arabicNumerals.js';
 export { parseChineseNumeral } from './numerals/chineseNumerals.js';
 // Composed pages (#846): page templates and label styles (#853).

@@ -28,6 +28,7 @@ const COLUMN_LAYOUTS = byLang(
   { aria: 'verfügbare Spaltenaufbauten', labels: ['Eine Spalte', 'Zwei Spalten', 'Anderthalb Spalten', 'Gleitobjektspalte'] },
   { aria: 'strutture di colonne disponibili', labels: ['Una colonna', 'Due colonne', 'Colonna e mezza', 'Laterale per flottanti'] },
   { aria: 'διαθέσιμες δομές στηλών', labels: ['Μία στήλη', 'Δύο στήλες', 'Μιάμιση στήλη', 'Πλευρική για κινητά'] },
+  { aria: 'возможное строение колонок', labels: ['Одна колонка', 'Две колонки', 'Полторы колонки', 'Сбоку объекты'] },
 );
 
 export function columnLayoutsSvg(lang: GuideLang): string {
@@ -72,6 +73,7 @@ const FLOAT_SLOTS = byLang(
   { aria: 'Reihenfolge der Stellen, die einem Gleitobjekt nach seinem Verweis angeboten werden', ref: 'Verweis', taken: 'nimmt die erste freie Stelle', full: 'kein Platz', next: 'nächste Seite' },
   { aria: 'ordine delle posizioni offerte a un elemento flottante dopo il suo rimando', ref: 'rimando', taken: 'prende la prima posizione libera', full: 'non c’è spazio', next: 'pagina seguente' },
   { aria: 'η σειρά των θέσεων που προσφέρονται σε ένα κινητό στοιχείο μετά την παραπομπή του', ref: 'παραπομπή', taken: 'παίρνει την πρώτη ελεύθερη θέση', full: 'δεν χωρά', next: 'επόμενη σελίδα' },
+  { aria: 'порядок слотов, которые предлагаются плавающему объекту после ссылки на него', ref: 'ссылка', taken: 'занимает первый свободный слот', full: 'нет места', next: 'следующая страница' },
 );
 
 export function floatSlotsSvg(lang: GuideLang): string {
@@ -136,6 +138,7 @@ const BALANCING = byLang(
   { aria: 'Hebel des Spaltenausgleichs', before: 'Vorher', after: 'Nachher', legend: ['Raum über der Überschrift', 'Eine Zeile nach der Liste', 'Lockerer gesetzter Absatz'] },
   { aria: 'leve del bilanciamento delle colonne', before: 'Prima', after: 'Dopo', legend: ['Spazio prima del titolo', 'Una riga dopo l’elenco', 'Paragrafo più lasco'] },
   { aria: 'οι μοχλοί της εξισορρόπησης στηλών', before: 'Πριν', after: 'Μετά', legend: ['Χώρος πάνω από επικεφαλίδα', 'Μια γραμμή μετά από λίστα', 'Αραιότερη παράγραφος'] },
+  { aria: 'рычаги выравнивания колонок', before: 'До', after: 'После', legend: ['Место над заголовком', 'Строка после списка', 'Абзац посвободнее'] },
 );
 
 export function balancingSvg(lang: GuideLang): string {

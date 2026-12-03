@@ -13,10 +13,10 @@ const preset = (extra: Partial<Parameters<typeof createPostextGuidePreset>[0]> =
 const svgFileIds = (resources: { kind: string; svg?: { fileId: string } }[]) =>
   resources.filter((r) => r.kind === 'svg').map((r) => r.svg!.fileId);
 
-describe('the built-in guide in eleven languages', () => {
-  it('lists Spanish, Catalan, English, Arabic, Simplified Chinese, Japanese, Brazilian Portuguese, French, German, Italian and Greek, shown as ES, CA, EN, ع, 简, 日, PT, FR, DE, IT and EL', () => {
+describe('the built-in guide in twelve languages', () => {
+  it('lists Spanish, Catalan, English, Arabic, Simplified Chinese, Japanese, Brazilian Portuguese, French, German, Italian, Greek and Russian, shown as ES, CA, EN, ع, 简, 日, PT, FR, DE, IT, EL and RU', () => {
     const { summary } = preset();
-    expect(summary.locales).toEqual(['es', 'ca', 'en', 'ar', 'zh-Hans', 'ja', 'pt-BR', 'fr', 'de', 'it', 'el']);
+    expect(summary.locales).toEqual(['es', 'ca', 'en', 'ar', 'zh-Hans', 'ja', 'pt-BR', 'fr', 'de', 'it', 'el', 'ru']);
     expect([...BUILTIN_PRESET_LOCALES]).toEqual(summary.locales);
     expect(localeShortTag('zh-Hans', summary.locales!)).toEqual({ text: '简', lang: 'zh-Hans' });
     expect(localeShortTag('ar', summary.locales!)).toEqual({ text: 'ع', lang: 'ar' });
@@ -29,6 +29,7 @@ describe('the built-in guide in eleven languages', () => {
     expect(localeShortTag('de', summary.locales!).text).toBe('de');
     expect(localeShortTag('it', summary.locales!).text).toBe('it');
     expect(localeShortTag('el', summary.locales!).text).toBe('el');
+    expect(localeShortTag('ru', summary.locales!).text).toBe('ru');
   });
 
   it('loads the Greek edition for any Greek tag, hyphenated in Greek, in faces with Greek letters (#1730)', async () => {
@@ -54,6 +55,31 @@ describe('the built-in guide in eleven languages', () => {
       const showreel = loaded.resources.find((r) => r.kind === 'video')!;
       expect(showreel.video?.url).toContain('/showreel/v1/en/');
       expect(showreel.caption).toContain('στα αγγλικά');
+    }
+  });
+
+  it('loads the Russian edition for any Russian tag, hyphenated in Russian, in faces with Cyrillic letters (#1747)', async () => {
+    for (const tag of ['ru', 'ru-RU', 'ru_KZ']) {
+      const loaded = await preset().load(tag);
+      expect(loaded.locale).toBe('ru');
+      expect(loaded.config.locale).toBe('ru');
+      expect(loaded.config.bodyText?.hyphenation?.locale).toBe('ru');
+      // The faces of the Greek edition; the brand's name keeps Fraunces.
+      expect(loaded.config.bodyText?.fontFamily).toBe('Literata');
+      expect(loaded.config.headings?.fontFamily).toBe('Noto Serif Display');
+      expect(loaded.config.headings?.levels?.find((l) => l.level === 2)?.fontFamily).toBe('Commissioner');
+      expect(loaded.config.captionStyle?.fontFamily).toBe('Inter');
+      expect(JSON.stringify(loaded.config)).not.toMatch(/"(Lora|Geist|Geist Mono|Bricolage Grotesque)"/);
+      const cover = loaded.config.headingStyles?.find((h) => h.id === 'cover')?.advancedDesign?.slot?.elements.find((e) => e.id === 'coverTitle');
+      expect(cover && cover.kind === 'text' ? cover.fontFamily : null).toBe('Fraunces');
+      expect(loaded.config.comics?.lettering?.fontFamily).toBe('Comic Relief');
+      expect(loaded.config.resourceTypes?.map((t) => t.captionPrefix)).toEqual(['Рис.', 'Таблица', 'Видео']);
+      expect(svgFileIds(loaded.resources).every((id) => id.endsWith('-ru'))).toBe(true);
+      expect(loaded.resources.find((r) => r.id === 'preset-sizes')!.caption).toBe('Готовые форматы страницы и их обычное применение.');
+      // The English cut, captioned in Russian and saying so.
+      const showreel = loaded.resources.find((r) => r.kind === 'video')!;
+      expect(showreel.video?.url).toContain('/showreel/v1/en/');
+      expect(showreel.caption).toContain('на английском');
     }
   });
 
@@ -191,8 +217,8 @@ describe('the built-in guide in eleven languages', () => {
   });
 
   it('cuts every edition into the same chapters', async () => {
-    const counts = await Promise.all(['en', 'es', 'ca', 'zh-Hans', 'ar', 'ja', 'pt-BR', 'fr', 'de', 'it'].map(async (l) => (await preset().load(l)).chapters.length));
-    expect(counts).toEqual(Array(10).fill(22));
+    const counts = await Promise.all(['en', 'es', 'ca', 'zh-Hans', 'ar', 'ja', 'pt-BR', 'fr', 'de', 'it', 'el', 'ru'].map(async (l) => (await preset().load(l)).chapters.length));
+    expect(counts).toEqual(Array(12).fill(22));
   });
 
   it('follows the language asked for when the host passes one of the samples', async () => {

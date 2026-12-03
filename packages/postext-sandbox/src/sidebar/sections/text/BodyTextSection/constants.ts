@@ -17,6 +17,18 @@ export const LOCALE_OPTIONS = [
   { value: 'nl', label: 'Nederlands' },
   { value: 'el', label: 'Ελληνικά' },
   { value: 'grc', label: 'Ἀρχαία ἑλληνικά' },
+  { value: 'ru', label: 'Русский' },
+  { value: 'uk', label: 'Українська' },
+  { value: 'be', label: 'Беларуская' },
+  { value: 'bg', label: 'Български' },
+  { value: 'sr', label: 'Српски' },
+  { value: 'mk', label: 'Македонски' },
+  { value: 'kk', label: 'Қазақша' },
+  { value: 'ky', label: 'Кыргызча' },
+  { value: 'tt', label: 'Татарча' },
+  { value: 'ba', label: 'Башҡортса' },
+  { value: 'tg', label: 'Тоҷикӣ' },
+  { value: 'mn', label: 'Монгол' },
 ];
 
 /** The options of a language select whose value is `value`: the bundled

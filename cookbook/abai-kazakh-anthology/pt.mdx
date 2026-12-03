@@ -1,0 +1,41 @@
+---
+title: "Abai e cinco poetas da estepe, antologia cazaque"
+summary: "Antologia de oito páginas em seis idiomas cirílicos: um livro cazaque, um poema por idioma, glosas no rodapé e ornamento de tapete de feltro."
+plain: "Uma pequena antologia que começa com Abai e segue com poemas em quirguiz, tártaro, basquir, mongol e tadjique. As palavras difíceis são explicadas em cazaque ao pé da página, e o ornamento vem dos tapetes de feltro da estepe."
+description: "Abai, Toktogul, Tukai, Akmulla, Natsagdorj e Rudaki em um livro Postext: locale 'kk', versos por idioma, notas por página e faixas shyrdak."
+question: "Como componho uma antologia em cazaque, quirguiz, tártaro, basquir, mongol e tadjique?"
+aliases: ["cazaque", "quirguiz", "tártaro", "basquir", "mongol", "tadjique", "Abai", "antologia", "glosas", "shyrdak", "poesia da estepe", "Қазақша", "Абай", "шырдақ", "қошқар мүйіз"]
+---
+
+## O que você vai compor
+
+Дала үні (*A voz da estepe*), um caderno de 145 × 215 mm em oito páginas. A capa é um tapete de feltro com ladrilhos de chifres de carneiro sobre o título e o sumário. A *Primeira palavra* de Abai e a primeira estrofe de suas *Oitavas* ocupam uma página dupla; um poema em quirguiz, tártaro, basquir, mongol e tadjique tem uma página cada, sob um painel na cor do poeta com o número romano, o título, o nome, as datas e o idioma. Palavras arcaicas ou estrangeiras são glosadas em cazaque ao pé. O texto é Alegreya, os títulos Piazzolla. Só o colofão segue o idioma da edição.
+
+## Preparo
+
+### 1 · Um livro cazaque com poemas em mais cinco idiomas
+
+O código é [a resposta curta](#a-resposta-curta) acima. `locale: 'kk'` dá ao livro sua [hifenização](/pt/docs/cyrillic-layout#hifenização-em-doze-idiomas), suas [palavras que ficam juntas](/pt/docs/cyrillic-layout#palavras-que-ficam-juntas) e suas [notas](/pt/docs/cyrillic-layout#notas-numeradas-por-página), contadas de novo em cada página e com recuo de 1,5 em. Cada um dos outros poemas é um `:::verse{lang=ky}`, composto e marcado em seu idioma no PDF e no HTML. `align: 'center'` centra cada poema pelo verso mais longo, `keepStanzas: 8` mantém a estrofe em uma página, e dois espaços no início do verso o recuam.
+
+### 2 · Um painel de feltro na cor do poeta
+
+<Excerpt region="opener" />
+
+O título leva o que o painel imprime: `# Үлгү ырлар {tone="blue" author="Тоқтоғұл Сатылғанов" when="1864–1933" tongue="қырғызша"}`. `panel-{attr.tone}` nomeia o desenho, de modo que um projeto serve a quatro cores, e o mesmo `author` chega ao sumário e ao rodapé. `numberingTemplate: '{1:I}'` escreve o número romano. Uma segunda peça do mesmo poeta usa o estilo `run-on`, sem quebra de página e com uma faixa estreita.
+
+### 3 · O sumário na capa
+
+<Excerpt region="cover" />
+
+O título da capa reserva o tapete e o título com `minHeight`, e `:::toc` segue no fluxo. `toc.subtitle` imprime o `author` de cada título abaixo dele. A capa não é numerada nem listada.
+
+### 4 · Chifres de carneiro com semicírculos
+
+<Excerpt region="art" />
+
+Um chifre são dois semicírculos, de raio 10 e depois 6, em uma haste comum. Quatro pares girados em torno de um losango fazem o ladrilho; uma fileira de pares, um para cima e outro para baixo, a faixa. O traço e o vão têm quase a mesma largura, como em um *shyrdak*, em que cada feltro é cortado para encaixar no outro.
+
+## Erros comuns
+
+- Confira a fonte letra por letra antes de escolhê-la. Alegreya e Piazzolla têm ә ғ қ ң ө ұ ү һ ҙ ҫ ҡ ҳ ҷ ӣ ӯ; faltam algumas em Literata, Spectral e Old Standard. Elas vêm dos arquivos `cyrillic-ext` que `kitCyrillicFonts` carrega.
+- Um título sem `tone` não nomeia desenho algum, e o painel fica vazio. Dê a cada poema um dos quatro.

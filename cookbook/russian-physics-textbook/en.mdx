@@ -1,0 +1,48 @@
+---
+title: "A section of a Russian physics textbook"
+summary: "§ 14 of a Russian physics textbook: Рис. 1, a table title on two lines, tg and arctg in the formulas, notes by page and lists numbered 1) а)."
+plain: "Four pages of a Russian school physics textbook about a body on a slope. The drawing, the table, the worked problem and the questions are labelled and numbered the way Russian schoolbooks do it."
+description: "A section of a Russian school textbook set with Postext: locale 'ru', Рис. and Таблица labels, tg and decimal commas, rule box, «Дано» and lists 1) а)."
+question: "How do I set a Russian school textbook with Рис., a table title on two lines, lists 1) а) and tg?"
+aliases: ["Russian", "Cyrillic", "textbook", "physics", "school book", "учебник", "физика", "Рис.", "Таблица", "tg", "arctg", "decimal comma", "lower-russian", "Дано", "worked example", "inclined plane", "MathJax", "60x90/16"]
+pageNotes: { "1": "The opener: «§ 14» in white on a blue tab that bleeds off the corner, the title «Тело на наклонной плоскости» in heavy black sans beside it, the first paragraphs and Рис. 1, a block on a slope with its forces in brick red.", "2": "Two displayed formulas, the rule box «Запомните» on pale blue behind a blue stripe, and the footnote on tg, numbered 1 again.", "3": "«Таблица 1» at the right, its title centred on the next line, six pairs of materials, then the solved problem behind a red stripe with «Дано» in a sand cell.", "4": "Questions and exercises with red numbers 1), 2) and letters а), б), в), an experiment to do at home and the colophon." }
+---
+
+## What you'll build
+
+A section of an imaginary physics book for class 9, on a body on an inclined plane, at 145 × 215 mm, the trim Russian publishers call 60 × 90/16. It opens with «§ 14» on a blue tab. Рис. 1 draws the forces; Таблица 1 gives the friction of six pairs of materials, with the limiting angle computed from tg α. A rule box says what to remember, and a solved problem runs in two cells, «Дано» and «Решение». The questions are numbered 1), 2) with а), б) inside. Text is PT Serif 10 on 13.6 pt, headings and captions Golos Text, formulas MathJax. The page is Russian in every edition and was written for this recipe; only the colophon changes language.
+
+## Method
+
+### 1 · One locale for the text, the notes and the labels
+
+The code is [the short answer](#the-short-answer) above. `locale: 'ru'` hyphenates by the Russian patterns, keeps в, на or с on the line of the word that follows and 0,4 with кг, and counts the notes again on every page ([Cyrillic layout](/en/docs/cyrillic-layout)). `defaultResourceTypes('ru')` hands over Рис. with its caption below and Таблица with its number at the right and its title centred under it ([resources](/en/docs/configuration-resources)). `numberFormat: 'lower-russian'` letters a list а), б), в) and skips ё, й, ъ, ы and ь ([lists and maths](/en/docs/configuration-lists-math)). MathJax knows `\tg`, `\ctg` and `\arctg`, the names a Russian school uses.
+
+### 2 · § 14 in a tab
+
+<Excerpt region="headings" />
+
+`# Тело на наклонной плоскости {startAt=14 kicker="…"}` makes the section number 14, and `numberingTemplate: '§ {1}'` prints it as § 14. The design bleeds a blue box from the corner of the page to the number's baseline; `minHeight` gives the opener five lines. The running head of the recto takes the same number with `{chapterNumber}`. `## Вопросы {style="plain"}` takes the heading style that turns what the pupil does red.
+
+### 3 · A box for the rule, a stripe for the problem
+
+<Excerpt region="boxes" />
+
+Two callout styles share their body and differ in the ground: `rule` puts «Запомните» on pale blue behind a 3 pt stripe, `problem` has a red stripe and no ground. `firstLineIndent: 0` sets the first line of a box flush, while the page's own paragraphs are all indented 1.5 em.
+
+### 4 · A figure lettered by MathJax
+
+<Excerpt region="figure" />
+
+An SVG drawn as an image cannot use the page's fonts, so its letters are MathJax paths from `renderMath`, with `\vec{N}` and `m\vec{g}` as in the text. The slope is 25°, and the arrow N is as long as the component of mg across the slope, as it is in the physics. `:ref{id="sily"}` prints «рис. 1» in the sentence.
+
+### 5 · A computed table, and «Дано | Решение»
+
+<Excerpt region="tables" />
+
+`Math.atan(mu)` fills the column of angles, and `replace('.', ',')` writes their decimal comma. The solution is a second table of one row: `headerRowCount` is left out and the resource type `given` has no label, so the box shows two cells and no caption. `:ref{id="ugly" text="таблице 1"}` carries the word in the case its sentence asks for.
+
+## Pitfalls
+
+- Write the decimal comma as `9{,}8`. A bare comma is punctuation to TeX and sets 9, 8 with a space.
+- Set the square of `м/с^2^` in the text with `^2^`. The character ² comes from the face at another size and weight.

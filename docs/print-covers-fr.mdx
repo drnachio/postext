@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'fr',
   lastUpdated: '2026-11-23',
   readingTime: '21 min',
-  order: 41,
+  order: 42,
   plainSummary: "Cette page traite de la couverture d’un livre imprimé : la feuille qui enveloppe les pages, avec la quatrième de couverture, le dos et la première, parfois des rabats, une jaquette ou des gardes. Un livre peut s’imprimer en plusieurs versions, par exemple un broché et un relié, et chaque version a sa propre reliure et son propre ISBN. Postext calcule la largeur du dos d’après le nombre de pages et le papier, et monte la feuille au format dont l’imprimeur a besoin, avec le fond perdu et les repères de pli. La maquette de la couverture se trouve dans les réglages et ses textes dans un document Markdown ; le titre et l’auteur viennent des informations du livre lui-même. La page montre comment faire tout cela dans le Sandbox, en ligne de commande et depuis le code.",
 };
 
@@ -72,7 +72,7 @@ Chaque version désigne sa reliure par l’id d’un profil, ou porte le profil 
 - `caseMaterial` : sur un cartonnage, `printed` (la couverture imprimée et pelliculée sur les cartons, par défaut) ou `cloth` (toile marquée, en général sous une jaquette).
 - `overrides` : des mesures en mm que cette version fixe elle-même par-dessus celles de son profil, quand l’imprimeur demande un autre mors pour ce seul livre.
 - `spineOverride` : le dos en mm tel que le donne l’imprimeur, à la place du dos calculé.
-- `spineText` : le sens du titre au dos : `direction` descendant (`topToBottom`, comme le fixe la norme ISO 6357 et la valeur par défaut, lisible à l’endroit quand le livre est posé à plat, couverture dessus) ou montant (`bottomToTop`, l’usage espagnol plus ancien), et `minSpine`, le dos le plus étroit qui reçoit du texte (6 mm par défaut). Le sens descendant est la valeur par défaut depuis postext 1.93 ; en 1.92, sans `direction`, le titre montait, si bien qu’un livre fait alors et qui doit garder son dos montant indique `bottomToTop`.
+- `spineText` : le sens du titre au dos : `direction` descendant (`topToBottom`, comme le fixe la norme ISO 6357 et la valeur par défaut, lisible à l’endroit quand le livre est posé à plat, couverture dessus) ou montant (`bottomToTop`, l’usage espagnol plus ancien, et la valeur par défaut d’un livre dans une langue écrite en cyrillique, depuis postext 1.100), et `minSpine`, le dos le plus étroit qui reçoit du texte (6 mm par défaut). Le sens descendant est la valeur par défaut depuis postext 1.93 ; en 1.92, sans `direction`, le titre montait, si bien qu’un livre fait alors et qui doit garder son dos montant indique `bottomToTop`.
 
 `production.collection` nomme la collection ou l’œuvre en plusieurs volumes à laquelle appartient le livre :
 

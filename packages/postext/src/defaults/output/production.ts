@@ -1,3 +1,4 @@
+import { cyrillicLanguageOf } from '../../hyphenation/locale.js';
 import type { BindingMeasures, BindingProfile, BindingStyle, ProductionVersion } from '../../types/output/production.js';
 
 // The defaults come from printers' and binders' published specifications
@@ -87,3 +88,10 @@ export const DEFAULT_SPINE_TEXT: Required<NonNullable<ProductionVersion['spineTe
   direction: 'topToBottom',
   minSpine: 6,
 };
+
+/** The spine lettering of a book in `locale`: rising in a language written
+ *  in Cyrillic, as Russian, Ukrainian, Bulgarian or Serbian spines have it
+ *  (#1747), falling in every other. */
+export function defaultSpineText(locale?: string): Required<NonNullable<ProductionVersion['spineText']>> {
+  return cyrillicLanguageOf(locale) === undefined ? DEFAULT_SPINE_TEXT : { ...DEFAULT_SPINE_TEXT, direction: 'bottomToTop' };
+}

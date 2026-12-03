@@ -2,6 +2,7 @@
 // (#1278: split out of numbering.ts).
 import type { OrderedListNumberFormat } from '../../types.js';
 import { localeScript, languageOf } from '../../hyphenation/locale.js';
+import { CYRILLIC_NUMERAL_STYLES, cyrillicLetterStyle } from '../cyrillicNumerals.js';
 import { type NumberFormatStyle, EAST_ASIAN_NUMERAL_STYLES, ARABIC_NUMERAL_STYLES } from './styles.js';
 
 /** Every spelling of a numbering format the engine accepts, lower-cased.
@@ -26,6 +27,7 @@ const NUMBER_FORMAT_NAMES: ReadonlyMap<string, NumberFormatStyle> = new Map<stri
   // CSS keeps `cjk-ideographic` as another name of the traditional informal.
   ['cjk-ideographic', 'trad-chinese-informal'],
   ...ARABIC_NUMERAL_STYLES.map((name): [string, NumberFormatStyle] => [name, name]),
+  ...CYRILLIC_NUMERAL_STYLES.map((name): [string, NumberFormatStyle] => [name, name]),
   // The W3C "Ready-made Counter Styles" names: `urdu` is `persian` with a
   // suffix of its own (a numbering format carries none), and
   // `maghrebi-abjad` the Maghrebi values. Their `arabic-abjad` is a
@@ -73,6 +75,8 @@ function traditional(locale: string | undefined): boolean {
   return localeScript(locale) === 'Hant';
 }
 
+export { cyrillicLetterStyle };
+
 /** The informal Chinese style of a document's script: `trad-chinese-informal`
  *  for a Traditional tag, else `simp-chinese-informal`. What spelled-out
  *  Chinese numbers use. */
@@ -101,7 +105,8 @@ export function hanInformalStyle(locale?: string): 'japanese-informal' | 'simp-c
  * `alpha-upper` / `upper-latin` / `A`, the CSS names of the East Asian
  * styles and their one-character tokens `〇`, `①`, `甲`, `子`, `１`…, the
  * Japanese tokens `壱`, `あ`, `ア`, `い`, `イ`, the Arabic styles and their
- * tokens `١`, `۱`, `أبجد`, `أبتث`; names are case-insensitive). `一` names
+ * tokens `١`, `۱`, `أبجد`, `أبتث`, the Cyrillic series (`lower-russian`…) and
+ * their tokens `а`, `А`, the letters of the document's language; names are case-insensitive). `一` names
  * the counted numerals of the document's language: `japanese-informal`
  * when `locale` is Japanese, else the informal Chinese of its script. `壹`
  * names the formal Chinese numerals of the script (Japanese daiji are
@@ -114,6 +119,7 @@ export function parseNumberFormat(value: unknown, locale?: string): NumberFormat
   const v = value.trim();
   if (v === '一') return hanInformalStyle(locale);
   if (v === '壹') return traditional(locale) ? 'trad-chinese-formal' : 'simp-chinese-formal';
+  if (v === 'а' || v === 'А') return cyrillicLetterStyle(locale, v === 'А');
   return NUMBER_FORMAT_TOKENS.get(v) ?? NUMBER_FORMAT_NAMES.get(v.toLowerCase());
 }
 

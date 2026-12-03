@@ -1,0 +1,43 @@
+---
+title: "Ukrainische Gedichte als Geschenkausgabe"
+summary: "Drei Gedichte von Schewtschenko in 130 × 200 mm: zentrierte Strophen, Sternchennoten je Seite, Daten darunter und Kreuzstichbordüren aus Code."
+plain: "Ein kleines Geschenkbuch mit ukrainischen Gedichten von Taras Schewtschenko: eine rote Titelseite mit Stickerei, eine Bordüre über jedem Titel und kurze Anmerkungen mit Sternchen."
+description: "Ukrainische Gedichte mit Postext: locale 'uk', :::verse-Strophen, Sternchennoten je Seite, Daten kursiv und eine gestickte Bordüre über jedem Gedicht."
+question: "Wie setze ich ein ukrainisches Gedichtbuch mit Strophen, Daten und Anmerkungen?"
+aliases: ["Ukrainisch", "Kyrillisch", "Gedichte", "Lyrik", "Vers", "Strophe", "Geschenkausgabe", "Stickerei", "Kreuzstich", "Sternchennoten", "Titelseite", "Шевченко", "Кобзар", "поезія", "вишиванка", "Vollkorn", "Yeseva One", "84x108/32", "uk"]
+---
+
+## Was Sie setzen
+
+Sechs Seiten einer Geschenkausgabe von Taras Schewtschenkos *Кобзар*, 130 × 200 mm groß, dem beschnittenen Format 84 × 108/32: eine kirschrote Titelseite mit Kreuzstichbordüren, eine Notiz zum Text und drei Gedichte. Von «Причинна» steht der berühmte Anfang da, «Реве та стогне Дніпр широкий»; «Заповіт» und «Садок вишневий коло хати» sind vollständig. Jedes Gedicht beginnt unter einer Bordüre aus roten und schwarzen Stichen. Die Verse sind Vollkorn 11 auf 15,5 pt, die Titel Yeseva One, eine fette Schrift mit den runden Formen der Kiewer Buchkunst um 1917. Datum und Ort stehen kursiv unter den Gedichten, Anmerkungen tragen Sternchen. Die Notiz folgt der Sprache der Ausgabe; die Gedichte bleiben ukrainisch.
+
+## Zubereitung
+
+### 1 · Das ukrainische locale und ein Versblock
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `locale: 'uk'` wählt Trennung und Bindungen des Ukrainischen, zählt die Anmerkungen auf jeder Seite neu und zieht sie ein ([kyrillischer Satz](/de/docs/cyrillic-layout)). Jedes Gedicht ist ein `:::verse`-Block ([Direktiven](/de/docs/document-format-directives)), geschrieben wie gedruckt, mit einer Leerzeile zwischen den Strophen. `align: 'center'` zentriert den Block nach seinem längsten Vers, alle beginnen an derselben Kante. `[^1]` folgt auf sein Wort, `numberFormat: 'symbols'` setzt dafür * ([Anmerkungen](/de/docs/configuration-notes-references)). `:::paragraphs{style="date"}` setzt das Datum.
+
+### 2 · 84 × 108/32, 28 Zeilen
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` ist ein sowjetisches und ukrainisches Bogenformat, beschnitten auf 130 × 200 mm. Der Fußsteg ist, was 28 Zeilen übrig lassen, darum endet der Satzspiegel immer auf einer vollen Zeile. Die äußeren Stege sind breiter als die inneren und tauschen mit `mirror`. `SHIFT` zentriert Kolumnentitel und Seitenzahlen über dem Text, der 1 mm neben der Seitenmitte steht.
+
+### 3 · Eine rote Seite, dann eine Bordüre je Gedicht
+
+<Excerpt region="openers" />
+
+`# Кобзар {style="title-page" place="Київ"}` füllt Seite 1: mit `span: 'page'` und ohne Ränder reicht das Design bis zum Beschnitt und holt Autor und Untertitel aus dem Frontmatter. `# Заповіт {style="poem" kicker="…"}` gibt jedem Gedicht Bordüre, Titel und eine kursive Zeile; `minHeight` von sieben Zeilen lässt alle auf derselben Höhe beginnen.
+
+### 4 · Stickerei auf einem Raster gezählt
+
+<Excerpt region="embroidery" />
+
+Die Bordüren sind SVG aus ×-Stichen, ein Pfad je Faden. Ein Blütenblatt sind die Felder mit b von 1 bis 4 und a von b + 1 bis b + 4, über Absolutwerte in acht Oktanten gespiegelt; eine Raute und zwei Pyramiden füllen alle 24 Felder die Lücke. 121 Stiche spannen über die Satzbreite, 145 über die Seite, sodass in der Mitte immer eine ganze Rose steht.
+
+## Häufige Fehler
+
+- Tippen Sie den Apostroph ’ (U+2019) in сем’ї und з’їли. Ein gerades ' liest sich wie das Fußzeichen.
+- Ein Überschriftenstil setzt seinen eigenen Umbruch: Geben Sie `poem` sein `breakBefore`, sonst läuft das Gedicht an das vorige an.
+- `hyphenation` in einem Absatzstil ist ein Boolean. Text in anderer Sprache nimmt `:::paragraphs{lang="de"}`, das auch deren Trennmuster bringt.
+- Prüfen Sie, ob eine Auszeichnungsschrift ґ, є, і und ї hat, bevor Sie sie wählen; viele kyrillische Schriften hören beim Russischen auf.

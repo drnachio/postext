@@ -18,7 +18,7 @@ function recipeRedirects(): Redirect[] {
     if (![from, to].every((s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s))) return;
     for (const ext of ["", ".md"]) {
       out.push({
-        source: `/:locale(en|es|ca|zh|ja|ar|pt|fr|de|it|el)/cookbook/${from}${ext}`,
+        source: `/:locale(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru)/cookbook/${from}${ext}`,
         destination: `/:locale/cookbook/${to}${ext}`,
         permanent: true,
       });
@@ -70,7 +70,7 @@ const nextConfig: NextConfig = {
     return [
       // The words people guess for the Cookbook.
       {
-        source: "/:locale(en|es|ca|zh|ja|ar|pt|fr|de|it|el)/:alias(examples|recipes|recetas|recetario|receptes|receptari|receitas|recettes|rezepte|kochbuch|ricette|ricettario|syntages|syntagologio)",
+        source: "/:locale(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru)/:alias(examples|recipes|recetas|recetario|receptes|receptari|receitas|recettes|rezepte|kochbuch|ricette|ricettario|syntages|syntagologio|retsepty|recepty)",
         destination: "/:locale/cookbook",
         permanent: true,
       },
@@ -82,10 +82,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
-        { source: "/:locale(en|es|ca|zh|ja|ar|pt|fr|de|it|el).md", destination: "/md/:locale" },
-        { source: "/:locale(en|es|ca|zh|ja|ar|pt|fr|de|it|el)/:page.md", destination: "/md/:locale/:page" },
-        { source: "/:locale(en|es|ca|zh|ja|ar|pt|fr|de|it|el)/docs/:slug.md", destination: "/md/:locale/docs/:slug" },
-        { source: "/:locale(en|es|ca|zh|ja|ar|pt|fr|de|it|el)/cookbook/:slug.md", destination: "/md/:locale/cookbook/:slug" },
+        { source: "/:locale(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru).md", destination: "/md/:locale" },
+        { source: "/:locale(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru)/:page.md", destination: "/md/:locale/:page" },
+        { source: "/:locale(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru)/docs/:slug.md", destination: "/md/:locale/docs/:slug" },
+        { source: "/:locale(en|es|ca|zh|ja|ar|pt|fr|de|it|el|ru)/cookbook/:slug.md", destination: "/md/:locale/cookbook/:slug" },
       ],
       afterFiles: [],
       fallback: [],

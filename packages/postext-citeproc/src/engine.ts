@@ -28,6 +28,7 @@ export function pickLocale(locales: Readonly<Record<string, string>>, wanted: st
   const lower = tag.toLowerCase();
   if (lower.startsWith('zh')) return /hant|tw|hk|mo/.test(lower) ? 'zh-TW' : 'zh-CN';
   if (lower === 'pt-br') return 'pt-BR';
+  if (/^sr-latn/.test(lower) && locales['sr-Latn-RS']) return 'sr-Latn-RS';
   const lang = lower.split('-')[0]!;
   const hit = Object.keys(locales).find((k) => k.toLowerCase().split('-')[0] === lang);
   return hit ?? 'en-US';

@@ -4,7 +4,7 @@ import { DEFAULT_BODY_TEXT_CONFIG, type CompositionRule } from 'postext';
 
 import type { BodyTextConfig, ResolvedBodyTextConfig } from 'postext';
 import { NestedGroup, NumberInput, SelectInput } from '../../../controls/index.js';
-import type { useSandboxLabels } from '../../../context/SandboxContext.js';
+import { useSandboxSelector, type useSandboxLabels } from '../../../context/SandboxContext.js';
 
 const D = DEFAULT_BODY_TEXT_CONFIG;
 
@@ -18,9 +18,11 @@ interface SpaceBreaksProps {
 }
 
 /** A line that starts with a citation, or ends or starts on a lone
- *  operator (#1519): the level of each rule, then what a break there costs
+ *  operator (#1519), or on a short word in a language written in Cyrillic
+ *  (#1747, shown there and where the rule is on): the level of each rule, then what a break there costs
  *  the line breaker (under Avoid), as the stacks rule above it. */
 export function SpaceBreaksSubsection({ bodyText, options, updateBodyText, resetField, labels }: SpaceBreaksProps) {
+  const tiesUnset = useSandboxSelector((s) => s.config.bodyText?.wordTies === undefined);
   return (
     <>
       <SelectInput
@@ -72,6 +74,33 @@ export function SpaceBreaksSubsection({ bodyText, options, updateBodyText, reset
             tooltip={labels.bodyOperatorBreakPenaltyTooltip}
             isDefault={bodyText.operatorBreakPenalty === D.operatorBreakPenalty}
             onReset={() => resetField('operatorBreakPenalty')}
+          />
+        </NestedGroup>
+      )}
+      {(bodyText.wordTieLanguage !== undefined || !tiesUnset) && (
+        <SelectInput
+          label={labels.bodyWordTies}
+          value={bodyText.wordTies}
+          options={options}
+          onChange={(value) => updateBodyText({ wordTies: value as CompositionRule })}
+          tooltip={labels.bodyWordTiesTooltip}
+          isDefault={tiesUnset}
+          onReset={() => resetField('wordTies')}
+        />
+      )}
+      {bodyText.wordTieLanguage !== undefined && bodyText.wordTies === 'avoid' && (
+        <NestedGroup>
+          <NumberInput
+            label={labels.bodyWordTiePenalty}
+            value={bodyText.wordTiePenalty}
+            onChange={(v) => updateBodyText({ wordTiePenalty: v })}
+            min={0}
+            max={1000000}
+            step={1000}
+            widthCh={7}
+            tooltip={labels.bodyWordTiePenaltyTooltip}
+            isDefault={bodyText.wordTiePenalty === D.wordTiePenalty}
+            onReset={() => resetField('wordTiePenalty')}
           />
         </NestedGroup>
       )}

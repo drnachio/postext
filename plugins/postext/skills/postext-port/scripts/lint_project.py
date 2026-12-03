@@ -54,20 +54,23 @@ from pathlib import Path
 KNOWN_CONTAINERS = {"callout", "paragraphs", "part", "columns", "paper", "diecut"}
 # The page numbering styles `:::numbering{format=…}` takes (packages/postext
 # src/numerals/numbering.ts NumeralStyle): Latin, East Asian (Chinese, Japanese) and
-# Arabic-script.
+# Arabic-script and Cyrillic.
 NUMBERING_FORMATS = {
     "decimal", "decimal-02", "lower-roman", "upper-roman", "lower-alpha", "upper-alpha",
     "simp-chinese-informal", "trad-chinese-informal", "simp-chinese-formal", "trad-chinese-formal",
     "japanese-informal", "japanese-formal", "hiragana", "katakana", "hiragana-iroha", "katakana-iroha",
     "cjk-decimal", "cjk-heavenly-stem", "cjk-earthly-branch", "circled-decimal", "fullwidth-decimal",
     "arabic-indic", "persian", "abjad", "hijai", "arabic-abjad", "arabic-abjad-maghrebi",
+    "lower-russian", "upper-russian", "lower-ukrainian", "upper-ukrainian",
+    "lower-belorussian", "upper-belorussian", "lower-bulgarian", "upper-bulgarian",
+    "lower-serbian", "upper-serbian", "lower-macedonian", "upper-macedonian",
 }
 # The one-character tokens the same field takes (numbering.ts
 # NUMBER_FORMAT_TOKENS): 一 and 壹 follow the document language and script,
 # 壱 あ ア い イ are the Japanese daiji, gojūon and iroha series.
 NUMBERING_TOKENS = {
     "1", "i", "I", "a", "A", "〇", "①", "甲", "子", "１", "一", "壹",
-    "壱", "あ", "ア", "い", "イ", "١", "۱", "أبجد", "أبتث",
+    "壱", "あ", "ア", "い", "イ", "١", "۱", "أبجد", "أبتث", "а", "А",
 }
 # `page` and `strip` are the raw-body comic blocks (checked by check_comic_block).
 KNOWN_DIRECTIVES = {"pagebreak", "numbering", "columnbreak", "space", "toc", "index", "bibliography", "references", "verse",

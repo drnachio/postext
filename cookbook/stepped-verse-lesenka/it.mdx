@@ -1,0 +1,54 @@
+---
+title: "Il verso a gradini di Majakovskij, scritto e composto"
+summary: "Un'intera poesia di Majakovskij, 1929, in quattro pagine rosse e nere: ogni gradino si scrive con un segno più e l'ultima frase chiude su un campo rosso."
+plain: "Una celebre poesia sovietica i cui versi scendono la pagina come una scala. Ogni gradino comincia dove finisce quello sopra, e le pagine sono in rosso e nero come i manifesti dell'epoca."
+description: "Comporre versi a gradini (lesenka) con Postext: righe di :::verse con +, un numero ogni dieci gradini e una copertina costruttivista fatta di tracciati."
+question: "Come compongo versi a gradini, la lesenka di Majakovskij, con ogni gradino dove finisce il precedente?"
+aliases: ["lesenka", "лесенка", "verso a gradini", "verso a scala", "Majakovskij", "Маяковский", "costruttivismo", "Lissitzky", "verso spezzato", "poesia"]
+pageNotes: { "1": "La copertina: un passaporto rosso inclinato su un disco crema e un cuneo nero, una barra nera dietro e, sotto, il titolo in maiuscole strette nerissime, con le prime due parti a gradini.", "2": "Comincia la poesia: gradini in Golos Text che scendono verso destra, uno ogni dieci numerato in rosso nel margine, il numero di pagina in una linguetta nera sul bordo.", "4": "La fine della poesia sopra un campo rosso largo quanto il piede della pagina, dove l'ultima frase è grande, color crema e a gradini." }
+---
+
+## Che cosa comporrai
+
+*Стихи о советском паспорте* (*Versi sul passaporto sovietico*, 1929), per intero, in quattro pagine di 170 × 260 mm. Majakovskij spezzava i versi in gradini, ciascuno a partire da dove finiva il precedente, e le Opere complete contano ogni gradino come una riga. La poesia occupa 43, 43 e 29 gradini per pagina in Golos Text da 12,5 su 14,6 pt, con le parole che nominano il passaporto in rosso nerissimo. L'ultima frase sta in un campo rosso al piede di pagina 4. Copertina, linguette dei numeri e campo sono forme piatte in nero, rosso e carta grezza, sul modello delle pagine di El Lissitzky per Majakovskij.
+
+## Preparazione
+
+### 1 · Scrivere ogni gradino con un segno più
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Dentro un blocco [`:::verse`](/it/docs/document-format-directives#verse) il primo gradino di un verso si scrive così com'è e gli altri cominciano con `+ `. Il motore lo mette a uno spazio di parola dalla fine del gradino sopra. Non ci sono spazi né tabulazioni da contare, perciò un altro carattere o un altro corpo si portano dietro tutta la scala. Un gradino che uscirebbe dalla giustezza arretra finché ci sta; solo quello più largo della giustezza stessa va a capo, e pende sotto il proprio inizio.
+
+### 2 · Alzare la voce in rosso
+
+<Excerpt region="loud" />
+
+I libri che Lissitzky disegnò per Majakovskij gridano con il peso e il colore. Qui lo fa uno [stile di carattere](/it/docs/configuration-styles#stili-di-carattere): `:span[Но эту…]{style="loud"}` prende il Golos Text 900 e il rosso e, poiché il gradino seguente si misura dalla sua fine, la scala resta esatta.
+
+### 3 · Numerare un gradino ogni dieci
+
+<Excerpt region="numbers" />
+
+[`lineNumbers`](/it/docs/configuration-notes-references#numeri-di-riga) conta le righe di una poesia, e un gradino è una riga. La poesia è scritta con un blocco per pagina, quindi `lineStart=44` e `lineStart=87` continuano il conto. La colonna parte dal taglio, così il campo rosso va al vivo; lo stile di paragrafo fa rientrare i versi di 38 mm e un `gap` negativo porta i numeri all'interno.
+
+### 4 · Disegnare la copertina con i tracciati
+
+<Excerpt region="cover" />
+
+I [tracciati](/it/docs/configuration-headers-footers#elementi-tracciato) accettano punti in millimetri grazie a un `viewBox` grande come la pagina. Non ruotano, perciò `bar` calcola i quattro angoli su una pendenza di 17 gradi. Le forme stanno nell'intestazione con `pages: 'opener'`, perché il disegno di un titolo si interrompe al piede dell'area di testo. Anche il titolo scende a gradini: *о советском* è ancorato a destra di *Стихи*.
+
+### 5 · Il numero di pagina in una linguetta
+
+<Excerpt region="pages" />
+
+Un riquadro nero a filo del taglio davanti porta il numero di pagina, a sinistra nelle pari e a destra nelle dispari, in ricordo della rubrica fustellata di *Per la voce*. Con `pages: 'body'` non compare in copertina.
+
+### 6 · Chiudere su un campo rosso
+
+<Excerpt region="finale" />
+
+Gli ultimi cinque gradini sono un `:::callout` a sé, fissato al piede della pagina e largo quanto lei. Il blocco interno prende lo stile `shout`: Sofia Sans Extra Condensed 900 a 29 pt. Il colophon è un secondo riquadro sotto, e la striscia di carta fra i due è la linea bianca di un manifesto.
+
+## Errori frequenti
+
+- Un verso che comincia davvero con un segno più si scrive `\+`.
+- In un corpo maggiore i gradini di un verso lungo restano senza posto e gli ultimi arretrano, e sembra un errore. La frase del campo rosso chiede 123 mm a 29 pt; controlla il verso più lungo prima di ingrandirla.

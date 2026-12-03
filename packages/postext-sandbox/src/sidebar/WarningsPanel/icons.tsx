@@ -25,6 +25,7 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'stack':
     case 'citationBreak':
     case 'operatorBreak':
+    case 'wordTie':
     case 'hyphenLadder':
     case 'lastWordDivided':
     case 'unbreakableWordOverflow':

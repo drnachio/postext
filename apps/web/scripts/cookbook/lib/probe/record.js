@@ -12,7 +12,7 @@ export const LATIN = [
 export const MAIN_COLOR = '#295AA3';
 /** Content warnings on how the text is set that C5 reports. */
 export const TEXT_WARNING_KINDS = new Set(['arabicMarksExceedLeading', 'unbreakableWordOverflow', 'joiningScriptLetterSpacing', 'lineNumberOverlap', 'tabInVerticalText', 'dropCap', 'codeOverflow', 'textWrap',
-  'afterText', 'unplaced', 'columnsTooNarrow', 'columnsFlowUnknown', 'fontFallback']);
+  'afterText', 'unplaced', 'columnsTooNarrow', 'columnsFlowUnknown', 'fontFallback', 'wordTie']);
 /** What the page shows for the content warnings of postext 1.25: the side
  *  box or float left after the text or on no page (#639), a `:::columns`
  *  group too narrow or with an unknown flow (#634), a face measured in a

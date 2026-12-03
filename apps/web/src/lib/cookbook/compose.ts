@@ -40,14 +40,14 @@ export class ComposeError extends Error {
 
 /** The sample edition a site locale shows: its own when the recipe has one,
  *  the Spanish one for Catalan and the English one for Portuguese, French,
- *  German, Italian and Greek when there is one, otherwise the first sample language. */
+ *  German, Italian, Greek and Russian when there is one, otherwise the first sample language. */
 export function variantFor(meta: Pick<RecipeMeta, "sample">, locale: Locale): SampleLocale {
   const has = (l: Locale) => meta.sample.locales.includes(l);
   if (has(locale)) return locale;
   if (locale === "ca" && has("es")) return "es";
   // The Portuguese, French, German and Italian write-ups are translated from the English ones, whose
   // page notes and quotations describe the English edition.
-  if ((locale === "pt" || locale === "fr" || locale === "de" || locale === "it" || locale === "el") && has("en")) return "en";
+  if ((locale === "pt" || locale === "fr" || locale === "de" || locale === "it" || locale === "el" || locale === "ru") && has("en")) return "en";
   return meta.sample.locales[0];
 }
 

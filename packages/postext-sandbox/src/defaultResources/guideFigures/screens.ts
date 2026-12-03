@@ -64,6 +64,11 @@ const SANDBOX_UI = byLang(
     aria: 'διάταξη της διεπαφής του Sandbox', chapter: '3 · Στοιχειοθεσία γραμμής', scope: 'Όλο το βιβλίο',
     panels: ['Βιβλία', 'Κεφάλαια', 'Κείμενο', 'Πόροι', 'Γραμματοσειρές', 'Σχεδίαση', 'Έλεγχοι'],
   },
+  {
+    // The Russian interface's own words (messages/ru.json).
+    aria: 'устройство интерфейса Sandbox', chapter: '3 · Набор строки', scope: 'Вся книга',
+    panels: ['Книги', 'Главы', 'Текст', 'Ресурсы', 'Шрифты', 'Дизайн', 'Проверки'],
+  },
 );
 
 /** The Sandbox interface: activity bar with its seven panels, the text
@@ -172,6 +177,10 @@ const EPUB_RENDITIONS = byLang(
   {
     aria: 'μία σελιδοποίηση γραμμένη ως EPUB σταθερής διάταξης και ως ρευστό EPUB', page: 'Η σελιδοποίηση', pageNote: 'σελίδες, στήλες, γραμμές',
     fixed: 'Σταθερή διάταξη', fixedNote: 'ένα έγγραφο ανά τυπωμένη σελίδα', flow: 'Ρευστό', flowNote: 'ένα έγγραφο ανά κεφάλαιο', marker: 'σ. 12',
+  },
+  {
+    aria: 'одна вёрстка, записанная как фиксированный и как перетекающий EPUB', page: 'Вёрстка', pageNote: 'страницы, колонки, строки',
+    fixed: 'Фиксированная', fixedNote: 'документ на печатную страницу', flow: 'Перетекающая', flowNote: 'документ на главу', marker: 'с. 12',
   },
 );
 

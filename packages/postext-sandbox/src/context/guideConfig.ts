@@ -60,6 +60,7 @@ const WORDING: Record<LatinLang, { book: string; kicker: string; partLabel: stri
   de: { book: 'Postext-Leitfaden', kicker: 'Kapitel {chapterNumber} · {partTitle}', partLabel: 'Teil', tocPart: 'Teil {number} · {titleText}' },
   it: { book: 'Guida di Postext', kicker: 'Capitolo {chapterNumber} · {partTitle}', partLabel: 'Parte', tocPart: 'Parte {number} · {titleText}' },
   el: { book: 'Ο οδηγός του Postext', kicker: 'Κεφάλαιο {chapterNumber} · {partTitle}', partLabel: 'Μέρος', tocPart: 'Μέρος {number} · {titleText}' },
+  ru: { book: 'Руководство по Postext', kicker: 'Глава {chapterNumber} · {partTitle}', partLabel: 'Часть', tocPart: 'Часть {number} · {titleText}' },
 };
 
 /** How a small label is set: in capitals, spaced out (`tracking` in points). */
@@ -286,6 +287,7 @@ const CALLOUT_WORDS: Record<LatinLang, { try: [string, string]; note: [string, s
   de: { try: ['Ausprobieren', 'In der Sandbox ausprobieren'], note: ['Technische Anmerkung', 'Technische Anmerkung'], quote: 'Herausgestelltes Zitat', figures: ['Kennzahlen', 'In Zahlen'] },
   it: { try: ['Provalo', 'Provalo nella Sandbox'], note: ['Nota tecnica', 'Nota tecnica'], quote: 'Citazione in evidenza', figures: ['Numeri', 'In cifre'] },
   el: { try: ['Δοκιμάστε', 'Δοκιμάστε το στο Sandbox'], note: ['Τεχνική σημείωση', 'Τεχνική σημείωση'], quote: 'Απόσπασμα σε προβολή', figures: ['Αριθμοί', 'Σε αριθμούς'] },
+  ru: { try: ['Попробуйте', 'Попробуйте в Sandbox'], note: ['Техническое примечание', 'Техническое примечание'], quote: 'Цитата на врезке', figures: ['Цифры', 'В цифрах'] },
 };
 
 function calloutStyles(lang: LatinLang): CalloutStyleConfig[] {
@@ -381,12 +383,13 @@ function toc(lang: LatinLang) {
   };
 }
 
-/** The faces of the Greek edition (#1730): none of the brand's faces
- *  (Fraunces, Lora, Geist, Bricolage Grotesque, Geist Mono) has Greek, so
- *  each is replaced by a Google face with the `greek` and `greek-ext`
- *  subsets, in the same role: a display serif, a book serif, a neutral
+/** The faces of the Greek (#1730) and Russian (#1747) editions: none of
+ *  the brand's faces has Greek, and Fraunces and Bricolage Grotesque have
+ *  no Cyrillic, so each is replaced by a Google face with the `greek`,
+ *  `cyrillic` and `cyrillic-ext` subsets, in the same role: a display
+ *  serif, a book serif, a neutral
  *  sans, a sans of character for the section headings and a monospace. */
-export const GREEK_FACES: Readonly<Record<string, string>> = {
+export const WIDE_FACES: Readonly<Record<string, string>> = {
   [DISPLAY]: 'Noto Serif Display',
   [TEXT]: 'Literata',
   [SANS]: 'Inter',
@@ -408,43 +411,44 @@ function withFaces<T>(value: T, faces: Readonly<Record<string, string>>): T {
 }
 
 /** The Postext guide's configuration for `locale`: the English, Spanish,
- *  Catalan, Brazilian Portuguese, French, German, Italian, Greek, Chinese, Arabic or Japanese edition (any Chinese tag reads the
+ *  Catalan, Brazilian Portuguese, French, German, Italian, Greek, Russian, Chinese, Arabic or Japanese edition (any Chinese tag reads the
  *  Chinese one and any Japanese tag the Japanese one, both set vertically;
- *  any Arabic tag the Arabic one, set right to left). The Greek edition is
- *  the Latin design in Greek-capable faces ({@link GREEK_FACES}). */
+ *  any Arabic tag the Arabic one, set right to left). The Greek and
+ *  Russian editions are the Latin design in faces with their letters
+ *  ({@link WIDE_FACES}). */
 export function createPostextGuideConfig(locale = 'en'): PostextConfig {
   const lang = guideLang(locale);
   if (lang === 'zh-Hans') return createChineseGuideConfig();
   if (lang === 'ar') return createArabicGuideConfig();
   if (lang === 'ja') return createJapaneseGuideConfig();
   const config = createLatinGuideConfig(lang);
-  return lang === 'el' ? greekFaces(config) : config;
+  return lang === 'el' || lang === 'ru' ? wideFaces(config) : config;
 }
 
-/** The comic lettering of the Greek edition: the engine's defaults for a
- *  language in Latin, Greek or Cyrillic letters, Comic Neue and Bangers,
- *  carry Latin only, and the strip of chapter 10 came out in empty boxes.
+/** The comic lettering of the Greek and Russian editions: Comic Neue and
+ *  Bangers, the Latin editions' faces, carry Latin only, and the strip of
+ *  chapter 10 came out in empty boxes.
  *  Comic Relief is a Comic Neue of the same hand with Greek and Cyrillic;
- *  the sound effect takes Playpen Sans, a marker hand with Greek in a bold
+ *  the sound effect takes Playpen Sans, a marker hand with both in a bold
  *  (the Arabic edition's Playpen Sans Arabic is the same family). */
-export const GREEK_COMIC_FACES = { lettering: 'Comic Relief', sfx: 'Playpen Sans' } as const;
+export const WIDE_COMIC_FACES = { lettering: 'Comic Relief', sfx: 'Playpen Sans' } as const;
 
-/** The Greek edition's faces over the Latin design. The cover's title and
+/** The Greek and Russian editions' faces over the Latin design. The cover's title and
  *  the back cover's, the brand's name in Latin letters, keep Fraunces, as
  *  the front cover does in the Arabic edition. */
-function greekFaces(config: PostextConfig): PostextConfig {
-  const greek = withFaces(config, GREEK_FACES);
+function wideFaces(config: PostextConfig): PostextConfig {
+  const wide = withFaces(config, WIDE_FACES);
   for (const [styleId, elementId] of [['cover', 'coverTitle'], ['back', 'backTitle']] as const) {
-    const style = greek.headingStyles?.find((s) => s.id === styleId);
+    const style = wide.headingStyles?.find((s) => s.id === styleId);
     const title = style?.advancedDesign?.slot?.elements.find((element) => element.id === elementId);
     if (title && title.kind === 'text') title.fontFamily = DISPLAY;
   }
-  greek.comics = {
-    ...greek.comics,
-    lettering: { ...greek.comics?.lettering, fontFamily: GREEK_COMIC_FACES.lettering },
-    balloonStyles: [...(greek.comics?.balloonStyles ?? []).filter((s) => s.id !== 'sfx'), { id: 'sfx', fontFamily: GREEK_COMIC_FACES.sfx }],
+  wide.comics = {
+    ...wide.comics,
+    lettering: { ...wide.comics?.lettering, fontFamily: WIDE_COMIC_FACES.lettering },
+    balloonStyles: [...(wide.comics?.balloonStyles ?? []).filter((s) => s.id !== 'sfx'), { id: 'sfx', fontFamily: WIDE_COMIC_FACES.sfx }],
   };
-  return greek;
+  return wide;
 }
 
 function createLatinGuideConfig(lang: LatinLang): PostextConfig {
@@ -462,7 +466,7 @@ function createLatinGuideConfig(lang: LatinLang): PostextConfig {
       color: col('ink'), boldColor: col('ink'), italicColor: col('ink'),
       referenceColor: col('band'), referenceBold: true, referenceItalic: false,
       // Brazilian Portuguese hyphenates with the engine's Portuguese
-      // patterns; Greek with the monotonic `el` dictionary.
+      // patterns; Greek with the monotonic `el` dictionary; Russian with `ru`.
       hyphenation: { enabled: true, locale: lang === 'en' ? 'en-us' : lang === 'pt-BR' ? 'pt' : lang },
       avoidWidows: true, avoidOrphans: true, avoidRunts: true, optimalLineBreaking: true,
     },

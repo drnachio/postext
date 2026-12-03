@@ -142,6 +142,7 @@ export type WarningKind =
   | 'stack'
   | 'citationBreak'
   | 'operatorBreak'
+  | 'wordTie'
   | 'hyphenLadder'
   | 'lastWordDivided'
   | 'openerFloat'

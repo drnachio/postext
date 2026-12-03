@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'ca',
   lastUpdated: '2026-11-23',
   readingTime: '21 min',
-  order: 41,
+  order: 42,
   plainSummary: "Aquesta pàgina tracta de la coberta d'un llibre imprès: el plec que embolcalla les pàgines, amb la contracoberta, el llom i la coberta, i de vegades solapes, una sobrecoberta o guardes. Un llibre es pot imprimir en diverses versions, per exemple en rústica i en cartoné, i cada versió té la seva enquadernació i el seu ISBN. Postext calcula l'amplada del llom a partir del nombre de pàgines i del paper, i munta el plec a la mida que demana la impremta, amb la sang i les marques de plegat. El disseny de la coberta és a la configuració i els textos, en un document Markdown, i el títol i l'autor surten de les dades del mateix llibre. La pàgina explica com fer tot això al Sandbox, des de la línia d'ordres i des del codi.",
 };
 
@@ -72,7 +72,7 @@ Cada versió anomena la seva enquadernació per l'id d'un perfil, o porta el per
 - `caseMaterial`: en tapa dura, `printed` (la coberta impresa i plastificada sobre els cartrons, el valor per defecte) o `cloth` (tela estampada, normalment sota una sobrecoberta).
 - `overrides`: mides en mm que aquesta versió fixa per a si mateixa per sobre de les del perfil, quan la impremta demana una caixa diferent per a aquest llibre concret.
 - `spineOverride`: el llom en mm que dona la impremta, en lloc del calculat.
-- `spineText`: com es retola el llom: `direction` descendent (`topToBottom`, com el fixa la norma ISO 6357 i el valor per defecte, que es llegeix dret amb el llibre de cara amunt) o ascendent (`bottomToTop`, el costum espanyol més antic), i `minSpine`, el llom més estret que admet text (6 mm per defecte). El sentit descendent és el valor per defecte des de postext 1.93; a la 1.92, sense `direction`, el text pujava, de manera que un llibre fet aleshores que hagi de conservar el llom ascendent indica `bottomToTop`.
+- `spineText`: com es retola el llom: `direction` descendent (`topToBottom`, com el fixa la norma ISO 6357 i el valor per defecte, que es llegeix dret amb el llibre de cara amunt) o ascendent (`bottomToTop`, el costum espanyol més antic, i el valor per defecte d'un llibre en una llengua escrita en ciríl·lic, des de postext 1.100), i `minSpine`, el llom més estret que admet text (6 mm per defecte). El sentit descendent és el valor per defecte des de postext 1.93; a la 1.92, sense `direction`, el text pujava, de manera que un llibre fet aleshores que hagi de conservar el llom ascendent indica `bottomToTop`.
 
 `production.collection` anomena la col·lecció o l'obra en diversos volums a què pertany el llibre:
 

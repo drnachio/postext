@@ -78,12 +78,19 @@ export interface ResolvedFootnoteSeparatorConfig {
  *  the notes hung 2 note-ems with a full em after the number; a
  *  horizontal one sets them at the column foot numbered per page, with
  *  superscript markers and a rule ⅓ of the measure. `placement: 'spread'`
- *  numbers per spread unless `numbering` says otherwise. Every other
+ *  numbers per spread unless `numbering` says otherwise. A document in
+ *  Russian, or another Cyrillic language of the same printing tradition
+ *  (Ukrainian, Belarusian, Kazakh, Kyrgyz, Tatar, Bashkir, Tajik,
+ *  Mongolian…: every one but Bulgarian, Macedonian and Serbian), counts
+ *  its column-foot notes again on every page, writes `'symbols'` with
+ *  asterisks alone (* ** ***) and indents the first line of each note
+ *  1.5 note-ems (#1747). Every other
  *  document resolves the defaults given on each field. */
 export interface FootnotesConfig {
   /** Default `'column'`. */
   placement?: FootnotePlacement;
-  /** Default `'chapter'` (`'spread'` with `placement: 'spread'`). */
+  /** Default `'chapter'` (`'spread'` with `placement: 'spread'`, `'page'`
+   *  for the column-foot notes of a Russian document). */
   numbering?: FootnoteNumbering;
   /** How the numbers are written, in any spelling of a number format
    *  (`decimal`, `lower-roman`, `circled-decimal` / `①`, `cjk-decimal`…, see
@@ -148,6 +155,10 @@ export interface FootnotesConfig {
   /** Indent of the turnover lines of a note, so they align past its
    *  number. Default `0` (the lines run flush under the number). */
   hangingIndent?: Dimension;
+  /** Indent of a note's first line, its number included. Default `0`;
+   *  `1.5em` in a Russian document and in those that share its tradition
+   *  (#1747). A `hangingIndent` sets the note hanging instead. */
+  firstLineIndent?: Dimension;
   /** The space between a note's number and its text: an en space (`'en'`,
    *  the default) or a full em of the note size (`'em'`, an ideographic
    *  space in CJK text: JLReq §4.2.4 sets one note-em after the number).
@@ -188,6 +199,7 @@ export interface ResolvedFootnotesConfig {
   /** Set only when the notes take a rule of their own. */
   wordBreak?: CjkWordBreak;
   hangingIndent: Dimension;
+  firstLineIndent: Dimension;
   /** Set when it is `'em'`. */
   numberGap?: 'em';
   spaceBetween: Dimension;

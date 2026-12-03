@@ -1,0 +1,1286 @@
+{
+  "schemaVersion": 1,
+  "slug": "abai-kazakh-anthology",
+  "sourceHash": "761fdb66a1e39937cf23726138c01ba05e6ee4adb538fdaf2d0ef631001e068c",
+  "engine": {
+    "postext": "1.100.0",
+    "postextPdf": "1.100.0",
+    "source": "npm"
+  },
+  "chrome": "158.0.8127.89",
+  "capturedAt": "2026-12-02T21:35:54.815Z",
+  "variants": {
+    "en": {
+      "hash8": "ae6c047c",
+      "vdtHash": "a09f2e7c0d041676bfeee402fc2831733573e31c",
+      "timings": {
+        "importMs": 761,
+        "fontsMs": 31,
+        "buildMs": 56,
+        "totalMs": 1708,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          145,
+          215
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Alegreya",
+          "sizePt": 11,
+          "leadingPt": 14.5
+        },
+        "families": [
+          "Alegreya",
+          "Alegreya Sans",
+          "Piazzolla"
+        ],
+        "pages": 8,
+        "ownLines": 143
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 87310,
+          "alt": "Opening page 1: Дала үні."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 122804,
+          "alt": "Opening page 2: I Бірінші сөз."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "body",
+          "w": 1000,
+          "h": 1483,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 98796,
+          "alt": "Page 3: II Сегіз аяқ."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 68776,
+          "alt": "Opening page 4: III Үлгү ырлар."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 58640,
+          "alt": "Opening page 5: IV Туган тел."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 84266,
+          "alt": "Opening page 6: V Башҡорттарым, уҡыу кәрәк!"
+        },
+        {
+          "n": 7,
+          "label": "7",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p07.webp",
+          "strip": "p07.s.webp",
+          "bytes": 93338,
+          "alt": "Opening page 7: VI Миний нутаг."
+        },
+        {
+          "n": 8,
+          "label": "8",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p08.webp",
+          "strip": "p08.s.webp",
+          "bytes": 68738,
+          "alt": "Opening page 8: VII Бӯи ҷӯи Мӯлиён."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          7,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "abai-kazakh-anthology.postext",
+        "bytes": 26525,
+        "folio": "1bd6eb82",
+        "chapters": [
+          {
+            "pages": 8,
+            "hash": "90e4c39313c94529",
+            "lines": "f3254a29e89c4ea5"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.leftMin",
+          "bodyText.hyphenation.rightMin",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "bodyText.verse",
+          "bodyText.verse.align",
+          "bodyText.verse.hang",
+          "bodyText.verse.keepStanzas",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].lineHeight",
+          "footer.elements[].overflow",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "footnotes",
+          "footnotes.color",
+          "footnotes.fontFamily",
+          "footnotes.fontSize",
+          "footnotes.lineHeight",
+          "footnotes.separator",
+          "footnotes.separator.color",
+          "footnotes.separator.enabled",
+          "footnotes.separator.lineWidth",
+          "footnotes.separator.width",
+          "header",
+          "header.elements",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].footer",
+          "headingStyles[].footer.elements",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headingStyles[].marginTop",
+          "headingStyles[].numbered",
+          "headingStyles[].toc",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "headings.levels[].marginBottom",
+          "headings.levels[].numberingTemplate",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].hyphenation.locale",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "toc",
+          "toc.leader",
+          "toc.leader.char",
+          "toc.leader.gap",
+          "toc.levels",
+          "toc.levels[].color",
+          "toc.levels[].fontFamily",
+          "toc.levels[].fontSize",
+          "toc.levels[].level",
+          "toc.levels[].marginBottom",
+          "toc.levels[].numberColor",
+          "toc.levels[].numberFontWeight",
+          "toc.levels[].numberGap",
+          "toc.levels[].numberWidth",
+          "toc.pageNumber",
+          "toc.pageNumber.color",
+          "toc.pageNumber.fontFamily",
+          "toc.pageNumber.fontSize",
+          "toc.pageNumber.fontWeight",
+          "toc.pageNumber.width",
+          "toc.subtitle",
+          "toc.subtitle.attr",
+          "toc.subtitle.color",
+          "toc.subtitle.enabled",
+          "toc.subtitle.fontFamily",
+          "toc.subtitle.fontSize",
+          "toc.subtitle.italic"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "footnotes",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "toc"
+        ],
+        "configLeaves": 330,
+        "designElements": 16,
+        "directives": [
+          ":::toc",
+          ":::verse",
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 6,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Alegreya Sans",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Alegreya Sans",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Alegreya",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Piazzolla",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Piazzolla",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Piazzolla",
+            "weight": 800,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "footnotes",
+          "heading-attributes",
+          "heading-numbering",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "resources",
+          "section-running-heads",
+          "toc",
+          "unnumbered-headings",
+          "verse"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.7
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "bundle locale kk, the document's language: en names its resource types otherwise"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (its bundle is in kk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: ru left out (its bundle is in kk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (its bundle is in kk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: ru left out (its bundle is in kk, as another edition's)"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "5d11799f",
+      "vdtHash": "d27d03a56f7b9836d96b40706e1ee306c23e93c0",
+      "timings": {
+        "importMs": 763,
+        "fontsMs": 31,
+        "buildMs": 56,
+        "totalMs": 1709,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          145,
+          215
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Alegreya",
+          "sizePt": 11,
+          "leadingPt": 14.5
+        },
+        "families": [
+          "Alegreya",
+          "Alegreya Sans",
+          "Piazzolla"
+        ],
+        "pages": 8,
+        "ownLines": 143
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 87310,
+          "alt": "Página de apertura 1: Дала үні."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 122804,
+          "alt": "Página de apertura 2: I Бірінші сөз."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "body",
+          "w": 1000,
+          "h": 1483,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 98796,
+          "alt": "Página 3: II Сегіз аяқ."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 68776,
+          "alt": "Página de apertura 4: III Үлгү ырлар."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 58640,
+          "alt": "Página de apertura 5: IV Туган тел."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 84266,
+          "alt": "Página de apertura 6: V Башҡорттарым, уҡыу кәрәк!"
+        },
+        {
+          "n": 7,
+          "label": "7",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p07.webp",
+          "strip": "p07.s.webp",
+          "bytes": 93338,
+          "alt": "Página de apertura 7: VI Миний нутаг."
+        },
+        {
+          "n": 8,
+          "label": "8",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p08.webp",
+          "strip": "p08.s.webp",
+          "bytes": 68938,
+          "alt": "Página de apertura 8: VII Бӯи ҷӯи Мӯлиён."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          7,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "abai-kazakh-anthology.postext",
+        "bytes": 26556,
+        "folio": "1bd6eb82",
+        "chapters": [
+          {
+            "pages": 8,
+            "hash": "404821f799b027bb",
+            "lines": "9a043adb813285f1"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.leftMin",
+          "bodyText.hyphenation.rightMin",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "bodyText.verse",
+          "bodyText.verse.align",
+          "bodyText.verse.hang",
+          "bodyText.verse.keepStanzas",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].lineHeight",
+          "footer.elements[].overflow",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "footnotes",
+          "footnotes.color",
+          "footnotes.fontFamily",
+          "footnotes.fontSize",
+          "footnotes.lineHeight",
+          "footnotes.separator",
+          "footnotes.separator.color",
+          "footnotes.separator.enabled",
+          "footnotes.separator.lineWidth",
+          "footnotes.separator.width",
+          "header",
+          "header.elements",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].footer",
+          "headingStyles[].footer.elements",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headingStyles[].marginTop",
+          "headingStyles[].numbered",
+          "headingStyles[].toc",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "headings.levels[].marginBottom",
+          "headings.levels[].numberingTemplate",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].hyphenation.locale",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "toc",
+          "toc.leader",
+          "toc.leader.char",
+          "toc.leader.gap",
+          "toc.levels",
+          "toc.levels[].color",
+          "toc.levels[].fontFamily",
+          "toc.levels[].fontSize",
+          "toc.levels[].level",
+          "toc.levels[].marginBottom",
+          "toc.levels[].numberColor",
+          "toc.levels[].numberFontWeight",
+          "toc.levels[].numberGap",
+          "toc.levels[].numberWidth",
+          "toc.pageNumber",
+          "toc.pageNumber.color",
+          "toc.pageNumber.fontFamily",
+          "toc.pageNumber.fontSize",
+          "toc.pageNumber.fontWeight",
+          "toc.pageNumber.width",
+          "toc.subtitle",
+          "toc.subtitle.attr",
+          "toc.subtitle.color",
+          "toc.subtitle.enabled",
+          "toc.subtitle.fontFamily",
+          "toc.subtitle.fontSize",
+          "toc.subtitle.italic"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "footnotes",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "toc"
+        ],
+        "configLeaves": 330,
+        "designElements": 16,
+        "directives": [
+          ":::toc",
+          ":::verse",
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 6,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Alegreya Sans",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Alegreya Sans",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Alegreya",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Piazzolla",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Piazzolla",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Piazzolla",
+            "weight": 800,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "footnotes",
+          "heading-attributes",
+          "heading-numbering",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "resources",
+          "section-running-heads",
+          "toc",
+          "unnumbered-headings",
+          "verse"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.7
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "bundle locale kk, the document's language: es names its resource types otherwise"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (its bundle is in kk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: ru left out (its bundle is in kk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (its bundle is in kk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: ru left out (its bundle is in kk, as another edition's)"
+          }
+        ]
+      }
+    },
+    "ru": {
+      "hash8": "6165a21e",
+      "vdtHash": "f1779afa4f5dc3d88443763ddff5b43ed852cfc4",
+      "timings": {
+        "importMs": 765,
+        "fontsMs": 31,
+        "buildMs": 57,
+        "totalMs": 1713,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          145,
+          215
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Alegreya",
+          "sizePt": 11,
+          "leadingPt": 14.5
+        },
+        "families": [
+          "Alegreya",
+          "Alegreya Sans",
+          "Piazzolla"
+        ],
+        "pages": 8,
+        "ownLines": 143
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 87310,
+          "alt": "Начальная полоса 1: Дала үні."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 122804,
+          "alt": "Начальная полоса 2: I Бірінші сөз."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "body",
+          "w": 1000,
+          "h": 1483,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 98796,
+          "alt": "Страница 3: II Сегіз аяқ."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 68776,
+          "alt": "Начальная полоса 4: III Үлгү ырлар."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 58640,
+          "alt": "Начальная полоса 5: IV Туган тел."
+        },
+        {
+          "n": 6,
+          "label": "6",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p06.webp",
+          "strip": "p06.s.webp",
+          "bytes": 84266,
+          "alt": "Начальная полоса 6: V Башҡорттарым, уҡыу кәрәк!"
+        },
+        {
+          "n": 7,
+          "label": "7",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p07.webp",
+          "strip": "p07.s.webp",
+          "bytes": 93338,
+          "alt": "Начальная полоса 7: VI Миний нутаг."
+        },
+        {
+          "n": 8,
+          "label": "8",
+          "role": "opener",
+          "w": 1000,
+          "h": 1483,
+          "file": "p08.webp",
+          "strip": "p08.s.webp",
+          "bytes": 69804,
+          "alt": "Начальная полоса 8: VII Бӯи ҷӯи Мӯлиён."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          7,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "page"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "sandbox": {
+        "file": "abai-kazakh-anthology.postext",
+        "bytes": 26644,
+        "folio": "1bd6eb82",
+        "chapters": [
+          {
+            "pages": 8,
+            "hash": "043d4178c5488396",
+            "lines": "35d9e488614e0802"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildDocumentWithFonts",
+          "decompressWoff2",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.leftMin",
+          "bodyText.hyphenation.rightMin",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.maxJustifyTracking",
+          "bodyText.maxWordSpacing",
+          "bodyText.minWordSpacing",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "bodyText.verse",
+          "bodyText.verse.align",
+          "bodyText.verse.hang",
+          "bodyText.verse.keepStanzas",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].lineHeight",
+          "footer.elements[].overflow",
+          "footer.elements[].parity",
+          "footer.elements[].placement",
+          "footnotes",
+          "footnotes.color",
+          "footnotes.fontFamily",
+          "footnotes.fontSize",
+          "footnotes.lineHeight",
+          "footnotes.separator",
+          "footnotes.separator.color",
+          "footnotes.separator.enabled",
+          "footnotes.separator.lineWidth",
+          "footnotes.separator.width",
+          "header",
+          "header.elements",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].footer",
+          "headingStyles[].footer.elements",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].marginBottom",
+          "headingStyles[].marginTop",
+          "headingStyles[].numbered",
+          "headingStyles[].toc",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].breakBefore",
+          "headings.levels[].level",
+          "headings.levels[].marginBottom",
+          "headings.levels[].numberingTemplate",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "paragraphStyles",
+          "paragraphStyles[].color",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].hyphenation.enabled",
+          "paragraphStyles[].hyphenation.locale",
+          "paragraphStyles[].id",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "toc",
+          "toc.leader",
+          "toc.leader.char",
+          "toc.leader.gap",
+          "toc.levels",
+          "toc.levels[].color",
+          "toc.levels[].fontFamily",
+          "toc.levels[].fontSize",
+          "toc.levels[].level",
+          "toc.levels[].marginBottom",
+          "toc.levels[].numberColor",
+          "toc.levels[].numberFontWeight",
+          "toc.levels[].numberGap",
+          "toc.levels[].numberWidth",
+          "toc.pageNumber",
+          "toc.pageNumber.color",
+          "toc.pageNumber.fontFamily",
+          "toc.pageNumber.fontSize",
+          "toc.pageNumber.fontWeight",
+          "toc.pageNumber.width",
+          "toc.subtitle",
+          "toc.subtitle.attr",
+          "toc.subtitle.color",
+          "toc.subtitle.enabled",
+          "toc.subtitle.fontFamily",
+          "toc.subtitle.fontSize",
+          "toc.subtitle.italic"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "footnotes",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "toc"
+        ],
+        "configLeaves": 330,
+        "designElements": 16,
+        "directives": [
+          ":::toc",
+          ":::verse",
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 6,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Alegreya Sans",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Alegreya Sans",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Alegreya",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Piazzolla",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Piazzolla",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Piazzolla",
+            "weight": 800,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "footnotes",
+          "heading-attributes",
+          "heading-numbering",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "resources",
+          "section-running-heads",
+          "toc",
+          "unnumbered-headings",
+          "verse"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.7
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "bundle locale kk, the document's language: ru names its resource types otherwise"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (its bundle is in kk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (its bundle is in kk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en left out (its bundle is in kk, as another edition's)"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es left out (its bundle is in kk, as another edition's)"
+          }
+        ]
+      }
+    }
+  }
+}

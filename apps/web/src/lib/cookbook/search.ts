@@ -127,6 +127,16 @@ export const STOP_WORDS: Record<Locale, ReadonlySet<string>> = {
     "στα", "στη", "στην", "στο", "στον", "στουσ", "στισ", "τα", "την", "τησ", "τι", "τισ", "το",
     "τον", "του", "τουσ", "των", "ωσ",
   ]),
+  // Folded as the terms are: ё as е, й as и ("мой" → "мои").
+  ru: new Set([
+    "без", "бы", "был", "была", "были", "было", "быть", "вам", "вас", "ваш", "ваша", "ваше", "ваши",
+    "во", "вот", "все", "всех", "вы", "где", "да", "для", "до", "его", "ее", "если", "есть",
+    "еще", "же", "за", "из", "или", "им", "их", "как", "какая", "какие", "какои", "какое", "когда",
+    "кто", "ли", "между", "мне", "мои", "можно", "моя", "на", "над", "не", "нет", "ни", "но", "об",
+    "однои", "он", "она", "они", "оно", "от", "по", "под", "при", "про", "с", "свои", "со", "так",
+    "там", "то", "того", "тоже", "только", "том", "у", "уже", "чем", "что", "чтобы", "эта", "эти",
+    "это", "этои", "этот",
+  ]),
 };
 
 /** Lowercase and without diacritics: "Cómo" → "como", "Título" → "titulo". */
@@ -204,6 +214,15 @@ function singular(term: string, locale: Locale): string {
     if (term.length > 4 && /[αεηοιυω]$/.test(term)) return term.slice(0, -1);
     return term;
   }
+  if (locale === "ru") {
+    // таблицы / таблица / таблице → таблиц, страниц → страниц, шрифтами /
+    // шрифт → шрифт, колонками / колонка → колонк, стили / стиль → стил
+    if (!/[\u0400-\u052f]/.test(term)) return term;
+    if (term.length > 5 && /(ами|ями|ого|его|ому|ему|ыми|ими)$/.test(term)) return term.slice(0, -3);
+    if (term.length > 5 && /(ов|ев|еи|ам|ям|ах|ях|ом|ем|ои|ыи|ии|ая|яя|ое|ее|ые|ие|ия|ию|ую|юю|ых|их|ым|им)$/.test(term)) return term.slice(0, -2);
+    if (term.length > 4 && /[аеиоуыэюяь]$/.test(term)) return term.slice(0, -1);
+    return term;
+  }
   if (locale === "ca") {
     // taules / taula → taul, imatges / imatge → imatg, colors → color
     if (term.length > 4 && /es$/.test(term)) return term.slice(0, -2);
@@ -237,7 +256,7 @@ export function makeProcessTerm(locale: Locale): (term: string) => string | null
 
 /** The search locale of a site locale segment, English for anything else. */
 export function searchLocale(locale: string): Locale {
-  return locale === "es" || locale === "ca" || locale === "pt" || locale === "fr" || locale === "de" || locale === "it" || locale === "el" || locale === "zh" || locale === "ja" || locale === "ar" ? locale : "en";
+  return locale === "es" || locale === "ca" || locale === "pt" || locale === "fr" || locale === "de" || locale === "it" || locale === "el" || locale === "ru" || locale === "zh" || locale === "ja" || locale === "ar" ? locale : "en";
 }
 
 // ─── MiniSearch ─────────────────────────────────────────────────────────────
@@ -277,6 +296,7 @@ export const MINISEARCH_OPTIONS: Record<Locale, Options<SearchDocument>> = {
   de: miniSearchOptions("de"),
   it: miniSearchOptions("it"),
   el: miniSearchOptions("el"),
+  ru: miniSearchOptions("ru"),
   zh: miniSearchOptions("zh"),
   ja: miniSearchOptions("ja"),
   ar: miniSearchOptions("ar"),

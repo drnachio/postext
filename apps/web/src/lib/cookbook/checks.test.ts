@@ -222,6 +222,10 @@ describe("C25: characters the PDF cannot set", () => {
     expect(of("C25", runChecks(input({ meta: latinKit, facts: facts({ nonLatin: chi }) })))).toEqual([]);
     const stray = [{ ch: "ō", code: "U+014D", where: "page 2" }];
     expect(of("C25", runChecks(input({ meta: latinKit, facts: facts({ nonLatin: stray }) })))[0].detail).toBe("outside the latin subset: ō U+014D");
+    // The cyrillic block embeds the Cyrillic files (#1747); without it the letters are named.
+    const russian = [{ ch: "ж", code: "U+0436", where: "page 2", ownFile: true }, { ch: "ғ", code: "U+0493", where: "page 2", ownFile: true }];
+    expect(of("C25", runChecks(input({ meta: meta({ kit: ["core", "fonts", "cyrillic", "viewer", "pdf"] }), facts: facts({ nonLatin: russian }) })))).toEqual([]);
+    expect(of("C25", runChecks(input({ meta: latinKit, facts: facts({ nonLatin: russian }) })))[0].detail).toBe("outside the latin subset: ж U+0436, ғ U+0493");
     // A Greek letter from a greek file the recipe loaded itself: the provider adds latin-ext only.
     const greek = [...romaji, { ch: "λ", code: "U+03BB", where: "page 3", ownFile: true }];
     expect(of("C25", runChecks(input({ facts: facts({ nonLatin: greek }) })))[0].detail).toBe("outside the latin subset: λ U+03BB");

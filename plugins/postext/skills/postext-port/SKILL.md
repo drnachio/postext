@@ -204,7 +204,7 @@ python3 scripts/composed_check.py round      # reads postext --version (or the n
   (build a template, fill it from the Markdown, label a map, translate,
   review overflows) and [Moving a book to composed pages](https://postext.dev/en/docs/migrating-to-composed-pages)
   (a book that keeps its text in heading styles; the Sandbox's *Move the
-  text to the Markdown*, or by hand). Both come in the eleven site languages,
+  text to the Markdown*, or by hand). Both come in the twelve site languages,
   and every page has a `.md` rendition (append `.md`).
 - **Round 1, older engines: the ladder** of playbooks J (fixed callouts, page
   grounds in an opener design, live-text SVG labels), first rung first:
@@ -443,6 +443,30 @@ Arabic and right-to-left traps (postext ≥ 1.15; playbooks F7–F8; configurati
   checks glyphs and joining tables). Body 13–15 pt; leading 1.6–1.85 em.
 - **Contents at the end** (فهرس): `:::toc` in the last chapter, under a
   heading with `{toc="false"}`.
+
+Cyrillic traps (postext ≥ 1.100; configuration.md §19d2):
+
+- **`config.locale`** (`ru`, `uk`, `be`, `bg`, `sr`, `mk`, `kk`, `ky`, `tt`,
+  `ba`, `tg`, `mn`) sets the hyphenation, Рис./Таблица, the notes, the table
+  titles and the ties between words. Do not type no-break spaces after short
+  prepositions, before a dash or inside initials: `bodyText.wordTies` does it,
+  and the source's own (a PDF extraction keeps some) may go.
+- **Notes renumbered on every page** are the default; asterisks in the source
+  are `footnotes.numberFormat: 'symbols'`. `[^id]` goes before a stop or comma
+  and after ? ! …, as the source prints it.
+- **Table titles on two lines** (Таблица 1 at the right, the title centred)
+  are the table type's default: write the title alone, with no final stop.
+- **Dialogue** opens with `— ` (em dash, space), one paragraph a speech; a
+  list marker `-` is not a dialogue dash. Check the extraction did not turn
+  the dashes into hyphens or lists.
+- **Letters**: keep ё as the source prints it; a PDF may mix Latin look-alikes
+  (a, e, o, c, p, x) into Cyrillic words, which breaks hyphenation and search:
+  search the chapters for words of mixed script. A stress mark is U+0301 after
+  its vowel. Pre-1918 spelling (ѣ, і, ѳ, ъ) stays in an edition that keeps it.
+- **Разрядка** is a character style with `letterSpacing`, not typed spaces.
+- **Fonts**: subset with `--ranges latin,punct,cyrillic` (Kazakh, Tatar
+  and Mongolian letters included), GSUB kept: Bulgarian and Serbian letterforms
+  come from `locl`.
 
 Comics traps (postext ≥ 1.20; [references/comics.md](references/comics.md)):
 

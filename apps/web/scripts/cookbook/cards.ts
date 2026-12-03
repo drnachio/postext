@@ -124,6 +124,7 @@ const ROLE_WORDS: Record<Locale, Record<ProbePage["role"], string>> = {
   de: { body: "Seite {n}", opener: "Kapitelauftakt, Seite {n}", part: "Teiltitelseite {n}", blank: "Vakatseite {n}" },
   it: { body: "Pagina {n}", opener: "Pagina d’apertura {n}", part: "Occhiello di parte {n}", blank: "Pagina bianca {n}" },
   el: { body: "Σελίδα {n}", opener: "Εναρκτήρια σελίδα {n}", part: "Σελίδα τίτλου μέρους {n}", blank: "Λευκή σελίδα {n}" },
+  ru: { body: "Страница {n}", opener: "Начальная полоса {n}", part: "Шмуцтитул, страница {n}", blank: "Пустая страница {n}" },
 };
 
 /** Chinese and Japanese take full-width punctuation with no space after it. */
@@ -139,12 +140,13 @@ const PUNCT: Record<Locale, { colon: string; stop: string }> = {
   de: { colon: ": ", stop: ". " },
   it: { colon: ": ", stop: ". " },
   el: { colon: ": ", stop: ". " },
+  ru: { colon: ": ", stop: ". " },
 };
 
 /** What follows the heading of a page a composed page's box went on to (#915). */
 const CONTINUED: Record<Locale, string> = {
   en: " (continued)", es: " (continuación)", ca: " (continuació)", zh: "（续）", ar: " (تابع)",
-  ja: "（続き）", pt: " (continuação)", fr: " (suite)", de: " (Fortsetzung)", it: " (continua)", el: " (συνέχεια)",
+  ja: "（続き）", pt: " (continuação)", fr: " (suite)", de: " (Fortsetzung)", it: " (continua)", el: " (συνέχεια)", ru: " (продолжение)",
 };
 
 /** A sentence's own end: a question or exclamation mark, an ellipsis (the

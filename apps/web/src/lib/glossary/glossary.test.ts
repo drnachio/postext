@@ -9,7 +9,7 @@ describe("glossary", () => {
     const ids = [...GLOSSARY_TERMS.map((t) => t.id), ...ABBREVIATIONS.map((a) => `abbr-${a.id}`)];
     expect(new Set(ids).size).toBe(ids.length);
     for (const t of GLOSSARY_TERMS) {
-      for (const l of ["en", "es", "ca", "zh", "ar", "ja", "pt", "fr", "de", "it", "el"] as const) {
+      for (const l of ["en", "es", "ca", "zh", "ar", "ja", "pt", "fr", "de", "it", "el", "ru"] as const) {
         expect(t.text[l][0], `${t.id} ${l}`).toBeTruthy();
         expect(t.text[l][1], `${t.id} ${l}`).toMatch(/[.。]$/);
       }
@@ -84,7 +84,7 @@ describe("glossary", () => {
     }
     // No site locale writes Japanese: the native name shows everywhere,
     // unless the Chinese name is the same characters (外字).
-    for (const l of ["en", "es", "ca", "zh", "ar", "fr", "de", "it", "el"] as const) {
+    for (const l of ["en", "es", "ca", "zh", "ar", "fr", "de", "it", "el", "ru"] as const) {
       const japanese = glossarySections(l).categories.find((c) => c.category === "japanese")!.terms;
       expect(japanese.length).toBeGreaterThanOrEqual(30);
       expect(japanese.filter((t) => !t.native).map((t) => t.id), l).toEqual(l === "zh" ? ["gaiji"] : []);
@@ -98,7 +98,7 @@ describe("glossary", () => {
   });
 
   it("has a Markdown rendition in every locale", () => {
-    for (const l of ["en", "es", "ca", "zh", "ar", "ja", "pt", "fr", "de", "it"]) {
+    for (const l of ["en", "es", "ca", "zh", "ar", "ja", "pt", "fr", "de", "it", "el", "ru"]) {
       expect(markdownPaths(l)).toContain("/glossary");
       const md = pageMarkdown(l, "/glossary");
       expect(md).toMatch(/^# /);

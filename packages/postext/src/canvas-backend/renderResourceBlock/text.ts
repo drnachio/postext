@@ -134,7 +134,11 @@ function paintLineRuns(
       if (!composed) {
         // A word of a joining script untracked, a word in several styles
         // painted as one shaped word (`fillSegmentWord`).
-        fillSegmentWord(ctx, seg, x, line.baseline + (seg.baselineShift ?? 0), tracking, paint, runStyle);
+        // A character style's own letter spacing on top (#1747).
+        const spacing = tracking + (seg.tracking ?? 0);
+        if (spacing !== tracking) setLetterSpacing(ctx, spacing);
+        fillSegmentWord(ctx, seg, x, line.baseline + (seg.baselineShift ?? 0), spacing, paint, runStyle);
+        if (spacing !== tracking) setLetterSpacing(ctx, tracking);
         x += seg.width;
         continue;
       }

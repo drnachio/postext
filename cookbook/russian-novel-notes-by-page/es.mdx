@@ -1,0 +1,54 @@
+---
+title: "Novela rusa con notas numeradas por página"
+summary: "El primer capítulo de Guerra y paz en página de 130 × 200 mm: rayas de diálogo, las traducciones de Tolstói con asteriscos al pie y palabras que van juntas."
+plain: "El comienzo de Guerra y paz en ruso, como un libro encuadernado a la antigua. Los parlamentos en francés se traducen al pie de cada página con asteriscos que vuelven a empezar en la siguiente."
+description: "Guerra y paz en ruso con Postext: locale 'ru', notas con asteriscos contadas por página, palabras que no se separan, espaciado y números en letra."
+question: "¿Cómo compongo una novela rusa, con asteriscos contados por página y palabras que van juntas?"
+aliases: ["ruso", "русский", "cirílico", "Tolstói", "Толстой", "Guerra y paz", "Война и мир", "сноски", "asteriscos", "notas por página", "разрядка", "84×108/32", "novela"]
+pageNotes: { "1": "La portada a dos tintas: un marco doble rojo ladrillo, el nombre del autor en mayúsculas espaciadas, «Война и мир» grande en rojo, el subtítulo en cursiva y el pie de imprenta abajo.", "3": "El arranque: Том первый en mayúsculas rojas sobre un filete corto, Часть первая, el número I y el primer párrafo, sangrado, en francés con ruso.", "4": "Una página par con el autor en cursiva sobre un filete fino, diálogos que abren con raya y tres notas marcadas *, **, *** al pie.", "5": "La impar de enfrente: el título y el tomo en la cabecera, y sus notas contadas otra vez desde un asterisco." }
+---
+
+## Lo que vas a componer
+
+El capítulo I de la parte I del tomo I de *Война и мир* (*Guerra y paz*), completo, según las Obras completas (tomo 9, 1937), en una página de 130 × 200 mm, la que da el pliego ruso de 84 × 108/32. El texto va en Old Standard de 10,5 sobre 13,2 pt, 34 líneas de 100 mm. Anna Pávlovna y el príncipe Vasili hablan a medias en francés; las traducciones del propio Tolstói están al pie, con asteriscos que empiezan de nuevo en cada página. Los títulos, en Oranienbaum, escriben con letras *Том первый* y *Часть первая*. Antes va una portada en negro y rojo ladrillo, con una nota en la lengua de la edición en su vuelta.
+
+## Elaboración
+
+### 1 · Poner el idioma y los asteriscos
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `locale: 'ru'` separa las palabras con los patrones rusos, mantiene una preposición, un número o una raya [con su palabra](/es/docs/cyrillic-layout#palabras-que-van-juntas) y [cuenta las notas por página](/es/docs/cyrillic-layout#notas-numeradas-por-página). `numberFormat: 'symbols'` las marca con asteriscos. La llamada se escribe donde la pone el ruso, antes del punto o la coma y después de la interrogación, y el motor no deja que el punto caiga a la línea siguiente. Una medida de 100 mm es estrecha para tantas ataduras; de ahí un poco de tracking. Cada pasaje francés va en `:ltr[…]{lang=fr}`, para dividirse con los patrones del francés.
+
+### 2 · Sacar la página del pliego
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` da los 130 × 200 mm de la [GOST 5773](/es/docs/cyrillic-layout#formatos-y-lomos). El margen inferior se calcula a partir de 34 líneas, y `mirror` invierte los lados en las pares.
+
+### 3 · Espaciar una palabra, acentuar una vocal
+
+<Excerpt region="stress" />
+
+Los libros rusos de la época espaciaban una palabra para destacarla. La [разрядка](/es/docs/cyrillic-layout#énfasis-acentos-y-verso) es un estilo de carácter con `letterSpacing`, que aquí llevan las dos palabras que la edición pone en cursiva, *грипп* y *рап*. El acento es U+0301 detrás de la vocal, como en *что́* y *сто́ит*.
+
+### 4 · Escribir con letras el tomo y la parte
+
+<Excerpt region="volume" />
+
+[`{1:ordinal-masculine}`](/es/docs/cyrillic-layout#numeración-con-letras-y-palabras) y `{2:ordinal}` escriben los contadores con palabras en la lengua del documento, y `numberPosition: 'replace'` los imprime en lugar del título. El Markdown dice `# Том` y `## Часть`, y nadie tiene que reescribir un número.
+
+### 5 · Las cabeceras
+
+<Excerpt region="heads" />
+
+El autor va sobre las pares y el título con su tomo sobre las impares, en cursiva y con un filete fino debajo. `pages: 'body'` deja limpio el arranque, que lleva el folio al pie.
+
+### 6 · Una portada a dos tintas
+
+<Excerpt region="front" />
+
+El marco está en la cabecera de la sección, donde puede ocupar la página entera; los textos salen del título y de sus atributos.
+
+## Errores frecuentes
+
+- Más de tres o cuatro asteriscos por página frenan al lector, y la página 9 llega a cinco. Junta en una sola nota las traducciones de un mismo parlamento, como hace esta receta, o usa cifras con `numberFormat: 'decimal'`.
+- Una llamada escrita después del punto se queda después del punto. El orden lo pone el Markdown.

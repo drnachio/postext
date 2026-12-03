@@ -40,7 +40,7 @@ import type { BlockMeasureContext, MeasureContentBlockOptions, MeasuredContentBl
 import { createMeasureOptions } from './measureContentBlock/measureOptions.js';
 import { linkQrSetting, hangLinkQr } from './measureContentBlock/linkQr.js';
 import { placementWidthOf, widthShareIn } from '../floats/placementLength.js';
-import { withHyphenationLanguage } from '../../hyphenation/hyphenate.js';
+import { measureInPassageLanguage } from './measureContentBlock/passageLanguage.js';
 
 export type { BlockMeasureContext, DropCapNote, MeasuredContentBlock, MeasureContentBlockOptions } from './measureContentBlock/types.js';
 export { wordSpacingProfile } from './measureContentBlock/helpers.js';
@@ -53,10 +53,10 @@ export { wordSpacingProfile } from './measureContentBlock/helpers.js';
 const composedFrameCtxs = new WeakMap<BlockMeasureContext, BlockMeasureContext>();
 export function composedFrameMeasureContext(ctx: BlockMeasureContext): BlockMeasureContext {
   const body = ctx.resolved.bodyText;
-  if (body.stacks !== 'avoid' && body.citationBreaks !== 'avoid' && body.operatorBreaks !== 'avoid') return ctx;
+  if (body.stacks !== 'avoid' && body.citationBreaks !== 'avoid' && body.operatorBreaks !== 'avoid' && body.wordTies !== 'avoid') return ctx;
   let out = composedFrameCtxs.get(ctx);
   if (!out) {
-    const allowed = { stacks: 'allow', citationBreaks: 'allow', operatorBreaks: 'allow' } as const;
+    const allowed = { stacks: 'allow', citationBreaks: 'allow', operatorBreaks: 'allow', wordTies: 'allow' } as const;
     out = { ...ctx, resolved: { ...ctx.resolved, bodyText: { ...body, ...allowed } } };
     composedFrameCtxs.set(ctx, out);
   }
@@ -75,11 +75,7 @@ export function measureContentBlock(
   ctx: BlockMeasureContext,
   opts?: MeasureContentBlockOptions,
 ): MeasuredContentBlock | null {
-  // A block inside a container that names its language
-  // (`:::paragraphs{lang=fr}`, a poem's `:::verse{lang=fr}`) divides its
-  // words with that language's dictionary and list of words kept whole
-  // (#1547); every caller measures blocks through here.
-  return withHyphenationLanguage(rawBlock.lang, () => measureContentBlockIn(rawBlock, blockIdx, columnWidth, ctx, opts));
+  return measureInPassageLanguage(rawBlock, ctx, (c) => measureContentBlockIn(rawBlock, blockIdx, columnWidth, c, opts));
 }
 
 function measureContentBlockIn(

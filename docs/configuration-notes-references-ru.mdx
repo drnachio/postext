@@ -1,0 +1,1103 @@
+{/* docs/configuration-notes-references-ru.mdx */}
+
+export const metadata = {
+  title: 'Конфигурация: сноски и ссылки',
+  sidebarTitle: 'Сноски и ссылки',
+  description: 'Сноски, номера строк, перекрёстные и библиографические ссылки, содержание и предметный указатель',
+  lang: 'ru',
+  lastUpdated: '2026-10-31',
+  readingTime: '27 мин',
+  order: 12,
+  parent: 'configuration',
+  plainSummary: "Эта страница рассказывает о настройках тех частей книги, которые отсылают в другое место. Сноски стоят внизу страницы, номера строк — на поле. Перекрёстные ссылки называют рисунок, раздел или страницу, библиографические — цитируемые работы. Содержание перечисляет главы, а предметный указатель в конце — термины со страницами. В каждом разделе сказано, как эти части выглядят и как нумеруются.",
+};
+
+# Конфигурация: сноски и ссылки
+
+
+## Сноски
+
+Свойство `footnotes` задаёт, где стоят сноски, на которые указывает `[^id]`, как они нумеруются и как выглядят. Разметка описана в разделе [Формат документа](/ru/docs/document-format-notes-references#сноски).
+
+```ts
+interface FootnotesConfig {
+  placement?: 'column' | 'chapterEnd' | 'spread'; // Foot of the citing column, after the chapter, or beside the text of a spread.
+  numbering?: 'chapter' | 'document' | 'page' | 'column' | 'spread'; // Start again at each chapter, run on, or start again on each page / column / spread.
+  numberFormat?: string;      // decimal, lower-roman, circled-decimal (①)…
+  symbols?: string[];         // The note symbols of numberFormat: 'symbols'.
+  markerPosition?: 'auto' | 'superscript' | 'inline' | 'side' | 'right'; // Raised, on the baseline, beside the word, or right of a vertical line.
+  markerSize?: Dimension;     // Inline, side or right marker size; em is the text around it.
+  markerTemplate?: string;    // How the number is written: '({n})' gives «(١)».
+  noteNumberPosition?: 'auto' | 'superscript' | 'inline'; // The note's own number, raised or on the line.
+  numberGap?: 'en' | 'em';    // Space after the note's own number.
+  chapterEndAlign?: 'foot' | 'text';   // chapterEnd: notes at the column foot, or under the text.
+  fontSize?: Dimension;       // Note size; em is the body size.
+  lineHeight?: Dimension;     // Note leading; em is the note size.
+  color?: ColorValue;         // Note colour; the body colour when unset.
+  textAlign?: TextAlign;      // The body alignment when unset.
+  wordBreak?: 'normal' | 'keep-all'; // The document's cjk.wordBreak when unset.
+  hangingIndent?: Dimension;  // Indent of a note's turnover lines.
+  firstLineIndent?: Dimension; // Indent of a note's first line, its number included.
+  spaceBetween?: Dimension;   // Space between two notes.
+  spaceAbove?: Dimension;     // Space between the text and the rule; em is the body size.
+  spaceBelowRule?: Dimension; // Space between the rule and the first note.
+  separator?: {
+    enabled?: boolean;        // Draw the rule.
+    width?: number;           // Rule length, a fraction of the column width.
+    lineWidth?: Dimension;    // Rule thickness.
+    color?: ColorValue;       // The note colour when unset.
+  };
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>placement</code></td>
+      <td><code>'column' | 'chapterEnd' | 'spread'</code></td>
+      <td><code>'column'</code> (вертикальные японские книги: <code>'chapterEnd'</code>)</td>
+      <td><code>'column'</code> ставит каждую сноску внизу той колонки, где стоит строка со знаком сноски, под короткой линейкой; в одноколонной раскладке это низ страницы. <code>'chapterEnd'</code> ставит все сноски главы после её последнего блока, в порядке появления знаков. <code>'spread'</code> (傍注, только вертикальный текст) ставит сноски с обеих страниц разворота в конце его нечётной страницы — левой в книге с переплётом справа — под линейкой: сноски с чётной страницы ждут её; сноска, из-за которой на нечётной странице осталось бы меньше строки текста, остаётся внизу чётной вместе со следующими за ней, а глава, которая кончается на чётной странице, оставляет ждущие сноски там же. В горизонтальном тексте вместо него действует <code>'column'</code>, с предупреждением <code>unknownConfigValue</code>. Начиная с postext 1.16.</td>
+    </tr>
+    <tr>
+      <td><code>numbering</code></td>
+      <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
+      <td><code>'chapter'</code> (горизонтальные японские книги, а также сноски внизу колонки в русском и языках с теми же обычаями: <code>'page'</code>; с <code>placement: 'spread'</code>: <code>'spread'</code>; с <code>numberFormat: 'symbols'</code> внизу колонки: <code>'page'</code>)</td>
+      <td><code>'chapter'</code> начинает с 1 под каждым заголовком первого уровня и в начале каждого документа. <code>'document'</code> ведёт счёт через весь документ, а в книге, которая верстается по главам, — из главы в главу (<code>continuationAfter</code> передаёт последний номер как <code>continuation.footnoteNumber</code>). <code>'page'</code> начинает с 1 на каждой странице, а <code>'column'</code> — в каждой колонке, считая сноски там, где их ставит вёрстка (колонки страницы в порядке чтения): обычные для китайской книги 页下注. Документ верстается, нумеруется по месту, куда попали сноски, и верстается снова, пока номера не установятся (не больше трёх дополнительных сборок). Оба значения действуют для сносок внизу колонки: с <code>placement: 'chapterEnd'</code> сноски нумеруются по главам. <code>'spread'</code> начинает заново на каждом развороте (страницы 2–3, 4–5…), в порядке появления знаков, для <code>placement: 'spread'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>numberFormat</code></td>
+      <td><code>string</code></td>
+      <td><code>'decimal'</code></td>
+      <td>Как записываются номера, в любом написании, которое принимают настройки нумерации: <code>'decimal'</code>, <code>'lower-roman'</code>, <code>'lower-alpha'</code>, <code>'circled-decimal'</code> (или <code>'①'</code>), <code>'cjk-decimal'</code>, <code>'一'</code>… Его берут и знак сноски, и номер, с которого сноска начинается. <code>circled-decimal</code> номера больше 50 пишет десятичными. Неизвестное имя даёт десятичную нумерацию с предупреждением <code>unknownNumberFormat</code>. <code>'symbols'</code> (или <code>'&#42;'</code>) помечает сноски условными знаками, по очереди из <code>symbols</code>: &#42; † ‡ § ‖ ¶, затем удвоенными (&#42;&#42; †† ‡‡…) и утроенными; тогда сноски считаются заново на каждой странице, если не задан <code>numbering</code>. Начиная с postext 1.19.</td>
+    </tr>
+    <tr>
+      <td><code>symbols</code></td>
+      <td><code>string[]</code></td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (русский и языки с теми же обычаями: <code>['&#42;']</code>)</td>
+      <td>Последовательность, которую пишет <code>numberFormat: 'symbols'</code>; когда она кончается, знаки удваиваются, а затем утраиваются. В латинских файлах Google Fonts и Fontsource есть &#42; † § ¶ (крест — в <code>latin-ext</code>), но нет ни ‡, ни ‖: PDF рисует их глифом <code>.notdef</code> этого шрифта с предупреждением <code>missingGlyph</code>. С таким шрифтом исключите их (<code>['&#42;', '†', '§', '¶']</code>) или набирайте сноски шрифтом, в котором они есть. Пустые строки отбрасываются, а пустой список оставляет значение по умолчанию. Начиная с postext 1.19.</td>
+    </tr>
+    <tr>
+      <td><code>markerPosition</code></td>
+      <td><code>'auto' | 'superscript' | 'inline' | 'side' | 'right'</code></td>
+      <td><code>'auto'</code></td>
+      <td><code>'superscript'</code> поднимает знак в тексте и номер, с которого начинается сноска, и уменьшает их. <code>'inline'</code> ставит их на базовую линию: знак — кеглем <code>markerSize</code>, номер сноски — её кеглем; в вертикальном тексте знак в кружке стоит прямо, в собственной клетке. <code>'right'</code> ставит уменьшенный знак вплотную к правой стороне вертикальной строки, как в вертикальных японских книгах ставят （1）; в горизонтальном тексте это верхний индекс. <code>'side'</code> (合印) ставит маленький знак рядом с помеченным словом, на стороне его руби, кончая его там, где кончается последний знак слова; места в строке он не занимает, и строка разбивается и выключается так, будто его нет, а о слишком узком для него междустрочном просвете сообщает <code>rubyExceedsLeading</code>. <code>'auto'</code> — на базовой линии для <code>circled-decimal</code>, <code>'right'</code> в вертикальной японской книге, в остальных случаях верхний индекс. При любом значении знак остаётся при предыдущем символе и никогда не начинает строку.</td>
+    </tr>
+    <tr>
+      <td><code>markerSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1em</code>; <code>0.6em</code> для <code>'side'</code>, <code>0.7em</code> для <code>'right'</code></td>
+      <td>Кегль знака на базовой линии, сбоку или справа; <code>em</code> — кегль окружающего текста (обычное уменьшение — <code>0.75em</code>). На верхний индекс не действует.</td>
+    </tr>
+    <tr>
+      <td><code>numberGap</code></td>
+      <td><code>'en' | 'em'</code></td>
+      <td><code>'en'</code> (японские сноски после главы: <code>'em'</code>)</td>
+      <td>Пробел после номера, с которого начинается сноска: полукруглая или целая круглая кегля сноски (идеографический пробел, если в номере или в сноске есть текст CJK); он никогда не растягивается и не разрывается. Начиная с postext 1.16.</td>
+    </tr>
+    <tr>
+      <td><code>markerTemplate</code></td>
+      <td><code>string</code></td>
+      <td><code>'&#123;n&#125;'</code> (вертикальные японские книги: <code>'（&#123;n&#125;）'</code>)</td>
+      <td>Как записывается номер сноски; на месте <code>&#123;n&#125;</code> стоит номер в заданном формате и цифрами документа: <code>'(&#123;n&#125;)'</code> даёт знаки в скобках, как в арабских книгах, «(١)». Так записываются и знак в тексте, и номер, с которого сноска начинается. Шаблон без <code>&#123;n&#125;</code> читается как значение по умолчанию.</td>
+    </tr>
+    <tr>
+      <td><code>noteNumberPosition</code></td>
+      <td><code>'auto' | 'superscript' | 'inline'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Как стоит номер, с которого начинается сноска: поднят или на строке кеглем сноски. <code>'auto'</code> следует за <code>markerPosition</code>. В арабских книгах знак в тексте поднят, а номер самой сноски стоит на строке.</td>
+    </tr>
+    <tr>
+      <td><code>chapterEndAlign</code></td>
+      <td><code>'foot' | 'text'</code></td>
+      <td><code>'foot'</code></td>
+      <td>С <code>placement: 'chapterEnd'</code>: <code>'foot'</code> ставит сноски, которыми кончается колонка, у её низа, а лишние строки оставляет между текстом и сносками, как при сносках внизу колонки. <code>'text'</code> ставит их сразу под текстом.</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.8em</code></td>
+      <td>Кегль текста сноски. <code>em</code> и <code>rem</code> — кегль основного текста. Сноски набираются его семейством и насыщенностями.</td>
+    </tr>
+    <tr>
+      <td><code>lineHeight</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1.25em</code></td>
+      <td>Интерлиньяж текста сноски; <code>em</code> — кегль сноски. Сноски не стоят на сетке базовых линий: они строятся от низа колонки вверх, а текст над ними остаётся на сетке.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>цвет основного текста</td>
+      <td>Цвет текста сноски.</td>
+    </tr>
+    <tr>
+      <td><code>textAlign</code></td>
+      <td><code>TextAlign</code></td>
+      <td>как у основного текста</td>
+      <td>Выключка текста сноски.</td>
+    </tr>
+    <tr>
+      <td><code>wordBreak</code></td>
+      <td><code>'normal' | 'keep-all'</code></td>
+      <td><code>cjk.wordBreak</code></td>
+      <td>Где сноски разрываются между китайскими, японскими и корейскими знаками, независимо от основного текста (см. <a href="/ru/docs/configuration-east-asian#восточноазиатская-типографика"><code>cjk.wordBreak</code></a>). <code>'keep-all'</code> не разрывает цепочку таких знаков: чтениям, которые приводит английская сноска (<code>看月光</code>), больше не нужен соединитель слов между каждыми двумя знаками, а стихи страницы по-прежнему разрываются между любыми двумя. <code>'normal'</code> делает обратное в документе, где задано <code>'keep-all'</code>. Действует для сносок внизу колонки, в конце главы и рядом с текстом разворота. Начиная с postext 1.28.</td>
+    </tr>
+    <tr>
+      <td><code>hangingIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code></td>
+      <td>Отступ второй и следующих строк сноски, чтобы они выстроились после её номера.</td>
+    </tr>
+    <tr>
+      <td><code>firstLineIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code> (русский и языки с теми же обычаями: <code>1.5em</code>)</td>
+      <td>Отступ первой строки сноски вместе с её номером. Если задан <code>hangingIndent</code>, сноска набирается с висячим отступом. Начиная с postext 1.100; см. <a href="/ru/docs/cyrillic-layout#сноски-по-страницам">Сноски по страницам</a>.</td>
+    </tr>
+    <tr>
+      <td><code>spaceBetween</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code></td>
+      <td>Отбивка между двумя сносками.</td>
+    </tr>
+    <tr>
+      <td><code>spaceAbove</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.5em</code></td>
+      <td>Отбивка между последней строкой текста и линейкой; <code>em</code> — кегль основного текста. С <code>'chapterEnd'</code> и <code>chapterEndAlign: 'text'</code> отбивка между текстом и первой сноской — это <code>spaceAbove</code> + <code>spaceBelowRule</code>.</td>
+    </tr>
+    <tr>
+      <td><code>spaceBelowRule</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.4em</code></td>
+      <td>Отбивка между линейкой и первой сноской.</td>
+    </tr>
+    <tr>
+      <td><code>separator.enabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Проводить линейку над сносками каждой колонки. При <code>false</code> отбивки над ними остаются.</td>
+    </tr>
+    <tr>
+      <td><code>separator.width</code></td>
+      <td><code>number</code></td>
+      <td><code>0.3</code></td>
+      <td>Длина линейки как доля ширины колонки (0–1), от её левого края.</td>
+    </tr>
+    <tr>
+      <td><code>separator.lineWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.5pt</code></td>
+      <td>Толщина линейки.</td>
+    </tr>
+    <tr>
+      <td><code>separator.color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>цвет сноски</td>
+      <td>Цвет линейки.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+footnotes: {
+  fontSize: { value: 7.5, unit: 'pt' },
+  lineHeight: { value: 9.5, unit: 'pt' },
+  hangingIndent: { value: 0.8, unit: 'em' },
+  separator: { width: 0.25, lineWidth: { value: 0.4, unit: 'pt' } },
+}
+```
+
+**Японские книги.** Японский документ (`locale: 'ja'`, начиная с postext 1.16) даёт незаданным полям значения из JLReq §4.2. Вертикальная книга ставит сноски после главы (`placement: 'chapterEnd'`, 後注), с нумерацией по главам и знаками `（{n}）` справа от строки (`markerPosition: 'right'`, цифры прямо по `cjk.uprightDigits`); горизонтальная — внизу страницы, с нумерацией по страницам и верхними индексами. В обеих линейка длиной в треть формата набора (`separator.width: 1/3`), а сноски после главы берут `numberGap: 'em'` и обратный отступ в две круглые. Явно заданное значение важнее и сохраняется при записи (`stripFootnotesDefaults` сравнивает со значениями по умолчанию самого документа); китайские, арабские и латинские документы ведут себя как прежде. Эти значения возвращает `footnoteDocumentDefaults(locale, writingMode, placement?)`. Ставьте знак перед 。, которой кончается предложение (`先生[^1]。`): он остаётся при предыдущем знаке, а 。 никогда не начинает строку. См. [Японская вёрстка › Сноски](/ru/docs/japanese-layout#примечания).
+
+Как сноски верстаются внизу колонки:
+
+- **Сноска и её знак — в одной колонке.** Прежде чем поставить строку, вёрстка прибавляет высоту сносок, знаки которых стоят в ней впервые (и линейки, если это первая сноска колонки). Строка, под которой её сноски не помещаются, переходит в следующую колонку вместе с остатком абзаца, по правилам висячих строк (orphan внизу колонки, widow вверху). Область текста колонки уменьшается на высоту сносок, поэтому баланс колонок и заключительная полоса главы считают только текст.
+- **Несколько сносок** в одной колонке идут друг под другом, в порядке появления знаков, под одной линейкой. Сноска, на которую снова ссылаются дальше, сохраняет номер и второй раз не набирается.
+- **Объекты внизу колонки.** Рисунок, который занимает низ колонки после того, как её сноски поставлены, встаёт над ними; сноски, поставленные после рисунка, встают над ним. На последней странице главы, где рисунки во всю ширину поднимаются под последний текст (`layout.hugClosingFloats`), сноски внизу колонки поднимаются вместе с рисунком и остаются над ним.
+- **Врезки.** Сноска, знак которой стоит во врезке (в тексте, вынесенной или закреплённой), идёт вниз той колонки, где стоит строка со знаком, если помещается под тем, что в этой колонке есть; текст после врезки обычно продолжается в этой же колонке, над сноской. Если места в колонке уже нет, сноска идёт вниз той колонки, где текст продолжается. Врезка, которой кончается глава, оставляет свои сноски на своей странице.
+- **Ограничения.** Сноска никогда не разрывается: если она выше колонки, она за неё выходит. Знаки в подписях, ячейках таблиц и заголовках не читаются (печатаются как написаны).
+- **Вывод.** Холст, HTML и PDF рисуют сноски, знаки (номер верхним индексом) и линейку. В PDF каждый знак ведёт к своей сноске, а размеченный PDF записывает каждую сноску элементом `Note` с уникальным `/ID`, перечисленным в `/IDTree` дерева структуры (PDF/UA-1). Сноски — это `VDTBlock` с заданным `footnoteNote`, в `page.floats`; линейки — в `page.footnoteAreas`.
+- **Предупреждения.** `undefinedFootnote` (знак без определения: номер печатается, а сноска под ним пустая) и `unusedFootnote` (определение, на которое не указывает ни один знак: оно не набирается).
+
+Функции разрешения и очистки работают, как в остальных разделах:
+
+```ts
+import { DEFAULT_FOOTNOTES_CONFIG, resolveFootnotesConfig, stripFootnotesDefaults, footnoteDocumentDefaults } from 'postext';
+
+resolveFootnotesConfig(config.footnotes, 'ja', 'vertical-rl'); // unset fields take the Japanese vertical defaults
+```
+
+
+## Номера строк
+
+Свойство `lineNumbers` печатает номер каждой пятой (или каждой N-й) строки на поле рядом с ней, как делают критические издания, поэтические антологии, юридические тексты и школьные издания. Оно считает строки стихотворений `:::verse` или все строки текста. По умолчанию выключено. Каждый номер рисуется на базовой линии своей строки, своим кеглем, и никогда не сдвигает строку: страница верстается точно так же, как без номеров. Начиная с postext 1.23.
+
+```ts
+interface LineNumbersConfig {
+  enabled?: boolean;        // Off by default.
+  count?: 'verse' | 'all';  // The lines of poems, or every line of the text.
+  interval?: number;        // Print the multiples of N.
+  numberFirst?: boolean;    // Also print the first line after each restart.
+  restart?: 'document' | 'chapter' | 'section' | 'page' | 'poem'; // Where the count starts again.
+  startAt?: number;         // The number of the first line after a restart.
+  position?: 'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side';
+  multiColumn?: 'each' | 'gutter' | 'outer-edges'; // Pages of two or more columns.
+  gap?: Dimension;          // From the text to the number; em is the number's size.
+  align?: 'auto' | 'left' | 'right';
+  fontFamily?: string;      // The body family when unset.
+  fontSize?: Dimension;     // em is the body size.
+  fontWeight?: number;      // The body weight when unset.
+  italic?: boolean;
+  color?: ColorValue;       // The body colour when unset.
+  format?: string;          // decimal, lower-roman, arabic-indic, 一…
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Печатать номера строк. В вертикальном документе (<code>layout.writingMode: 'vertical-rl'</code>) их нет, и о <code>true</code> там сообщает <code>lineNumbersUnsupported</code>.</td>
+    </tr>
+    <tr>
+      <td><code>count</code></td>
+      <td><code>'verse' | 'all'</code></td>
+      <td><code>'verse'</code></td>
+      <td><code>'verse'</code> считает строки стихотворений <code>:::verse</code>, каждую строку стиха один раз: продолжение (остаток строки, не поместившейся в формат, на следующей строке) номера не берёт, отбивка между строфами не считается. Стихотворение в классической арабской раскладке считает по строке на бейт; вторая строка ступенчатого бейта не считается. <code>'all'</code> считает каждую строку абзацев основного текста, пунктов списков, цитат и стихов в порядке чтения: страница за страницей, колонка за колонкой, сверху вниз.</td>
+    </tr>
+    <tr>
+      <td><code>interval</code></td>
+      <td><code>number</code></td>
+      <td><code>5</code></td>
+      <td>Печатать номера строк, кратные этому числу (5, 10, 15…). Стихотворение, первая строка которого 37-я, печатает 40, 45… В начале блока стихотворения можно задать своё (<code>interval=N</code>).</td>
+    </tr>
+    <tr>
+      <td><code>numberFirst</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Печатать и номер первой посчитанной строки после каждого нового начала счёта.</td>
+    </tr>
+    <tr>
+      <td><code>restart</code></td>
+      <td><code>'document' | 'chapter' | 'section' | 'page' | 'poem'</code></td>
+      <td><code>'poem'</code> с <code>count: 'verse'</code>, <code>'page'</code> с <code>count: 'all'</code></td>
+      <td>Где счёт начинается заново: нигде (<code>'document'</code>, счёт идёт через главы книги), на каждом заголовке первого уровня (<code>'chapter'</code>), на каждом заголовке первого или второго уровня (<code>'section'</code>), на каждой странице (<code>'page'</code>) или в каждом стихотворении <code>:::verse</code> (<code>'poem'</code>). <code>lineStart=N</code> стихотворения и <code>lines=N</code> директивы <code>:::numbering</code> начинают счёт заново где угодно, в любом режиме.</td>
+    </tr>
+    <tr>
+      <td><code>startAt</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Номер первой строки после нового начала счёта.</td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>'outer' | 'inner' | 'left' | 'right' | 'start' | 'end' | 'side'</code></td>
+      <td><code>'outer'</code></td>
+      <td>С какой стороны стоят номера. <code>'outer'</code> — дальняя от корешка: правая на нечётной странице и левая на чётной, в книге с переплётом справа наоборот. <code>'inner'</code> — сторона корешка. <code>'left'</code> и <code>'right'</code> одинаковы на всех страницах. <code>'start'</code> и <code>'end'</code> следуют направлению документа: в книге справа налево <code>'start'</code> — правая. <code>'side'</code> ставит их в боковую колонку раскладки <code>'oneAndHalf'</code> с <code>layout.sideColumnRole: 'floats'</code>, вплотную к краю боковой колонки со стороны текста (<code>gap</code> не используется); на странице без боковой колонки вместо него действует <code>'outer'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>multiColumn</code></td>
+      <td><code>'each' | 'gutter' | 'outer-edges'</code></td>
+      <td><code>'outer-edges'</code></td>
+      <td>Страницы с двумя и более колонками текста рядом. <code>'outer-edges'</code> ставит номера первой колонки слева от неё, а последней — справа; колонки между ними следуют <code>'each'</code>. <code>'gutter'</code> ставит их в средники: номера первой колонки справа от неё, остальных — слева. <code>'each'</code> ставит номера каждой колонки со стороны <code>position</code>.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1em</code></td>
+      <td>Расстояние от края колонки до номера; <code>em</code> — кегль самого номера.</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'auto' | 'left' | 'right'</code></td>
+      <td><code>'auto'</code></td>
+      <td><code>'auto'</code> прижимает номер к тексту: вправо на левом поле, влево на правом. <code>'left'</code> и <code>'right'</code> выравнивают номера в пределах ширины самого широкого на странице.</td>
+    </tr>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>string</code></td>
+      <td>семейство основного текста</td>
+      <td>Гарнитура номеров. Загружается и встраивается, как любое другое семейство.</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.8em</code></td>
+      <td>Кегль номеров; <code>em</code> — кегль основного текста.</td>
+    </tr>
+    <tr>
+      <td><code>fontWeight</code></td>
+      <td><code>number</code></td>
+      <td>насыщенность основного текста</td>
+      <td>Насыщенность номеров.</td>
+    </tr>
+    <tr>
+      <td><code>italic</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Набирать номера курсивом.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>цвет основного текста</td>
+      <td>Цвет номеров. Цвет, связанный с палитрой, следует палитрам частей и разделов.</td>
+    </tr>
+    <tr>
+      <td><code>format</code></td>
+      <td><code>string</code></td>
+      <td>десятичные</td>
+      <td>Как записываются номера, в любом из <a href="/ru/docs/configuration-page-layout#написания-форматов-нумерации">написаний форматов нумерации</a> (<code>'lower-roman'</code>, <code>'arabic-indic'</code>, <code>'一'</code>…). Десятичные номера пишутся цифрами документа (<code>numerals</code>). Неизвестное имя даёт десятичную нумерацию с предупреждением <code>unknownNumberFormat</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+```ts
+lineNumbers: {
+  enabled: true,
+  count: 'verse',
+  interval: 5,
+  restart: 'document',          // one count through the whole book
+  position: 'outer',
+  fontSize: { value: 0.75, unit: 'em' },
+  italic: true,
+}
+```
+
+Что считается и что нет:
+
+- **Не считаются никогда**: заголовки, подписи, таблицы и изображения, выключные формулы, текст оформления (начальные полосы, колонтитулы), сноски внизу колонки и после главы, содержание, пункты указателя и списка литературы, пустые страницы.
+- **Врезки и проза.** Текст врезки не считается, а при `count: 'verse'` не считается и проза, если в стиле абзаца, которым они набраны, не сказано `lineNumbers: true`; стиль с `lineNumbers: false` не считается никогда (см. [Стили абзацев](/ru/docs/configuration-styles#стили-абзацев)).
+- **Одно стихотворение.** В начале блока стихотворения можно указать `numbered=false` (его строки не считаются), `lineStart=N` (первая строка — N, и счёт начинается оттуда заново) и `interval=N`. `:::numbering{lines=N}` даёт номер N следующей посчитанной строке, где бы она ни стояла. См. [Формат документа › `:::verse`](/ru/docs/document-format-directives#verse) и [`:::numbering`](/ru/docs/document-format-directives#numbering).
+
+В книге, которая верстается по главам, `restart: 'document'` переносит счёт из главы в главу через `continuation.lineNumber`. `continuationAfter` считает строки стихов по тексту; с `count: 'all'` счёт зависит от вёрстки, поэтому приложение передаёт дальше `lastLineNumber` документа предыдущей главы, как делает Sandbox.
+
+С `position: 'side'` номера делят боковую колонку с боковыми врезками, подписями и рисунками. Номер, который накладывается на что-либо из этого, всё равно рисуется, ни то ни другое не сдвигается, а сборка сообщает предупреждением `lineNumberOverlap`, указывая пронумерованную строку.
+
+**Вывод.** Номера рисуют холст, PDF, просмотр HTML и EPUB с фиксированной вёрсткой. В размеченном PDF это артефакты вёрстки, и у каждого пустой `/ActualText`, поэтому скопированный или извлечённый текст идёт от строки к строке без них. Вывод HTML скрывает их от вспомогательных технологий (`aria-hidden`), от выделения и от скопированного текста. Перетекающий EPUB, строки которого набирает программа чтения, сохраняет только номера стихов: span `pt-line-number` (тоже `aria-hidden`) на начальном поле строфы, рядом с каждой строкой, у которой в печати есть номер. В VDT номера — это слот оформления каждой страницы (`page.lineNumbers`, его текстовые блоки помечены `artifact`) и список меток (`page.lineNumberMarks`: `number`, `label`, `columnIndex`, `blockId`, `lineIndex`); документ записывает `lastLineNumber`.
+
+**Не поддерживаются**: номера строк в вертикальном тексте, перекрёстная ссылка, которая печатает номер строки, примечания с привязкой к номерам строк и номера строк в ячейках таблиц, подписях и листингах кода.
+
+В Sandbox эти настройки — раздел **Номера строк** панели «Дизайн». Функции разрешения и очистки работают, как в остальных разделах; шрифт, насыщенность и цвет берутся у основного текста:
+
+```ts
+import { DEFAULT_LINE_NUMBERS_CONFIG, resolveLineNumbersConfig, stripLineNumbersDefaults } from 'postext';
+
+resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // unset font, weight and colour follow the body
+```
+
+
+## Перекрёстные ссылки
+
+Свойство `crossRefs` задаёт слова, которые [перекрёстная ссылка](/ru/docs/document-format-notes-references#перекрёстные-ссылки-и-якоря) печатает вокруг номера или страницы, и стиль, который берёт `:ref`, если он не задан. В каждом шаблоне на месте номера стоит `{n}`; шаблон без него получает номер после неразрывного пробела (`"§"` печатает *§ 3.2*). Незаданный шаблон следует языку документа: *chapter / section / p.* по-английски, *capítulo / sección / pág.* по-испански, `第{n}章` / `第{n}节` / `第{n}页` по-китайски, `第{n}章` / `{n}節` / `{n}ページ` по-японски, `الفصل {n}` / `القسم {n}` / `ص {n}` по-арабски, и так же для французского, немецкого, итальянского, португальского, каталанского, нидерландского, греческого и языков с кириллицей (*глава / раздел / с.* по-русски).
+
+```ts
+interface CrossRefsConfig {
+  chapter?: string;  // Words around a level-1 heading's number: "chapter {n}".
+  section?: string;  // Around any other heading's number: "section {n}".
+  page?: string;     // Around a page number: "p. {n}".
+  defaultStyle?: 'default' | 'number' | 'title' | 'page'; // A :ref without style=.
+  breakLabels?: boolean; // A label of words breaks at its spaces.
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>chapter</code></td>
+      <td><code>string</code></td>
+      <td>по языку</td>
+      <td>Ссылка на заголовок первого уровня: <code>"chapter &#123;n&#125;"</code>. Номер заголовка, в шаблоне которого слово уже есть (<code>Chapter &#123;1&#125;</code>, <code>第&#123;1:一&#125;章</code>), печатается как есть.</td>
+    </tr>
+    <tr>
+      <td><code>section</code></td>
+      <td><code>string</code></td>
+      <td>по языку</td>
+      <td>Ссылка на заголовок уровня со второго по шестой: <code>"section &#123;n&#125;"</code>, <code>"§ &#123;n&#125;"</code>.</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>string</code></td>
+      <td>по языку</td>
+      <td>Ссылка на страницу (<code>style=page</code>): <code>"p. &#123;n&#125;"</code>, <code>"page &#123;n&#125;"</code>.</td>
+    </tr>
+    <tr>
+      <td><code>defaultStyle</code></td>
+      <td><code>'default' | 'number' | 'title' | 'page'</code></td>
+      <td><code>'default'</code></td>
+      <td>Что печатает <code>:ref</code> на заголовок или якорь без <code>style=</code>. <code>'default'</code>: нумерованный заголовок — его слово и номер, ненумерованный — его название, якорь — его текст. Ссылка, в которой задан <code>style</code>, его сохраняет, а ссылок на рисунки и таблицы это не касается.</td>
+    </tr>
+    <tr>
+      <td><code>breakLabels</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Разрешить строке разрываться на пробелах ссылки, ярлык которой — слова: текст якоря <code>[words]{'{#id}'}</code>, название заголовка или врезки, замена <code>text="…"</code> (в том числе в ссылке на рисунок или таблицу). Пробелы ярлыка тогда растягиваются и сжимаются вместе со строкой, а ссылка остаётся одной; её слова не переносятся по слогам. Число, римская цифра или одна буква внутри такого ярлыка держатся предыдущего слова (<code>Fig. 1a</code>, <code>plate IV</code>). Ярлык с номером или страницей (<em>section 3.2</em>, <em>p. 112</em>, <em>Fig. 1.7</em>, <em>Theorem 2</em>) не разрывается никогда, даже если в его шаблоне обычный пробел. <code>false</code> набирает каждый ярлык одним словом, внутри которого строка не разрывается, как до postext 1.27 включительно. Конфигурация, сохранённая до <code>configVersion</code> 12, в тексте которой есть ссылка, читается с <code>false</code>, и её строки остаются на месте (см. <a href="/ru/docs/configuration-bundles#пакеты-записанные-postext-14-и-старше">Пакеты, записанные postext 1.4 или раньше</a>).</td>
+    </tr>
+  </tbody>
+</table>
+
+Ссылки берут цвет, насыщенность и наклон, общие для всех ссылок (`bodyText.referenceColor`, `referenceBold`, `referenceItalic`).
+
+## Библиографические ссылки
+
+Свойство `citations` выбирает стиль библиографических ссылок и то, как выглядят они и список литературы. Разметка описана в разделе [Библиографические ссылки и список литературы](/ru/docs/document-format-notes-references#библиографические-ссылки-и-список-литературы); стиль применяет пакет `postext-citeproc`.
+
+<YouTubeVideo film="citationStyles" />
+
+```ts
+interface CitationsConfig {
+  style?: string;          // 'apa', 'ieee', 'chicago-notes-bibliography'… or 'custom'
+  customStyle?: string;    // a whole CSL style (.csl XML), used with style: 'custom'
+  locale?: string;         // CSL locale; the document language when unset
+  link?: boolean;          // citations link to their entries
+  marker?: 'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner';
+  collapseRanges?: boolean;
+  notes?: 'footnote' | 'warichu';
+  numbering?: 'book' | 'chapter';
+  hyphenateNames?: boolean; // false: the cited authors' names are never divided
+  bibliography?: {
+    title?: string;        // unset: the document language's word; '' or ' ': none
+    scope?: 'book' | 'chapter';
+    auto?: boolean;
+    fontSize?: Dimension;
+    lineHeight?: Dimension;
+    hangingIndent?: Dimension;
+    entrySpacing?: Dimension;
+    labelWidth?: Dimension;
+    labelAlign?: 'left' | 'right';
+    doi?: 'link' | 'text' | 'hide';
+    includeUncited?: boolean;
+    groupByLanguage?: boolean;
+  };
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>style</code></td>
+      <td><code>string</code></td>
+      <td><code>'apa'</code></td>
+      <td>Id встроенного стиля (см. <a href="/ru/docs/document-format-notes-references#стили">Стили</a>) или <code>'custom'</code>. Стиль решает, что написано в ссылках и записях списка: имена, даты, порядок, знаки препинания и то, являются ли ссылки сносками.</td>
+    </tr>
+    <tr>
+      <td><code>customStyle</code></td>
+      <td><code>string</code></td>
+      <td>—</td>
+      <td>Целый стиль CSL, XML файла <code>.csl</code>, который действует, когда <code>style</code> — это <code>'custom'</code>. Sandbox загружает его из файла.</td>
+    </tr>
+    <tr>
+      <td><code>locale</code></td>
+      <td><code>string</code></td>
+      <td>язык документа</td>
+      <td>Локаль CSL, на которой стиль пишет свои слова (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code>…). Японский документ читается как <code>ja-JP</code>: ссылки в тексте соединяют двух авторов через と, а большее число сокращают через ほか.</td>
+    </tr>
+    <tr>
+      <td><code>link</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Ссылка ведёт к своей записи в списке литературы (ссылка PDF, якорь HTML, щелчок в Sandbox).</td>
+    </tr>
+    <tr>
+      <td><code>marker</code></td>
+      <td><code>'style' | 'brackets' | 'parentheses' | 'superscript' | 'corner'</code></td>
+      <td><code>'style'</code></td>
+      <td>Как нумерованный стиль помечает ссылку: как пишет сам стиль, <code>[1]</code>, <code>(1)</code>, верхним индексом или <code>〔1〕</code> (в вертикальном тексте прямо). Указание места следует за номером.</td>
+    </tr>
+    <tr>
+      <td><code>collapseRanges</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Соседние номера диапазоном: <code>1–3</code> в одной метке, <code>[2]–[4]</code> в IEEE. <code>false</code> оставляет их раздельными.</td>
+    </tr>
+    <tr>
+      <td><code>notes</code></td>
+      <td><code>'footnote' | 'warichu'</code></td>
+      <td><code>'footnote'</code></td>
+      <td>Куда стиль со сносками ставит свои ссылки: в сноски (их место и нумерацию задаёт <code>footnotes</code>) или в двухстрочные примечания внутри строки (夹注).</td>
+    </tr>
+    <tr>
+      <td><code>numbering</code></td>
+      <td><code>'book' | 'chapter'</code></td>
+      <td><code>'book'</code></td>
+      <td>Ссылки через всю книгу или каждая глава сама по себе (каждый документ и каждый заголовок первого уровня после ссылки): нумерованный стиль нумерует каждую главу с 1, и работа, названная в двух главах, получает номер в каждой; стиль со сносками пишет работу полностью при первой ссылке в каждой главе. Рассчитано на <code>bibliography.scope: 'chapter'</code>, списки которого тогда берут номера глав.</td>
+    </tr>
+    <tr>
+      <td><code>hyphenateNames</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Разрешить словарю переносить имена цитируемых авторов. <code>false</code> не разрывает фамилию каждого лица из источников (авторов, редакторов, переводчиков) и каждое имя, данное одной строкой, где бы оно ни стояло с прописной буквы: в ссылке, в тексте и в списке, поэтому ни одна строка не кончается на <code>(Lup-</code>. Двойное имя читается по частям, а автор по имени Baker не мешает переносить слово <code>baker</code>. См. <a href="/ru/docs/configuration-language#слова-которые-не-делятся">Слова без переноса</a>.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.title</code></td>
+      <td><code>string</code></td>
+      <td>по языку</td>
+      <td>Название над списком, полужирный абзац. Пустое: названия нет. Свой заголовок ставьте над <code>:::bibliography</code>.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.scope</code></td>
+      <td><code>'book' | 'chapter'</code></td>
+      <td><code>'book'</code></td>
+      <td>Один список всех работ, на которые ссылается книга, или по списку на главу, с работами этой главы. В документе из нескольких глав новый список главы начинает каждый H1; с <code>auto</code> глава, в которой нет <code>:::bibliography</code>, получает свой список в конце.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.auto</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Ставить список после текста (для списка на всю книгу — после последней главы), если его не ставит ни одна <code>:::bibliography</code>.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.fontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.9em</code></td>
+      <td>Кегль записей; em — кегль основного текста.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.lineHeight</code></td>
+      <td><code>Dimension</code></td>
+      <td>интерлиньяж основного текста</td>
+      <td>Интерлиньяж записей.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.hangingIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>2em</code></td>
+      <td>Отступ продолжения ненумерованной записи.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.entrySpacing</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.3em</code></td>
+      <td>Отбивка между двумя записями.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.labelWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td>по самой длинной метке</td>
+      <td>Ширина столбца, в котором стоят номера нумерованного списка: текст каждой записи начинается с этого отступа и в первой строке, и в продолжении, поэтому <code>9.</code> и <code>10.</code> делят один столбец. Метка остаётся частью текста записи.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.labelAlign</code></td>
+      <td><code>'left' | 'right'</code></td>
+      <td><code>'left'</code></td>
+      <td>Где метка стоит в своём столбце: у его левого края или у текста (<code>9.</code> и <code>10.</code> кончаются вровень).</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.doi</code></td>
+      <td><code>'link' | 'text' | 'hide'</code></td>
+      <td><code>'link'</code></td>
+      <td>DOI и URL ссылками, простым текстом или без них.</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.includeUncited</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Перечислять все источники, есть на них ссылки или нет (как <code>nocite: "@*"</code>).</td>
+    </tr>
+    <tr>
+      <td><code>bibliography.groupByLanguage</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Сначала работы на китайском, японском и корейском, потом остальные. Только для стилей «автор — год» и «автор — страница»: нумерованный список сохраняет порядок номеров.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Ссылки в печати
+
+Свойство `links` решает, что печатная страница показывает от адреса за ссылкой вида `[text](https://…)`. Ссылка остаётся активной во всех форматах, где по ней можно перейти (холст Sandbox, PDF, HTML, EPUB, SCORM и Folio); на бумаге был бы виден только её текст, и читатель не узнал бы, куда она ведёт. Как пишутся ссылки, сказано в разделе [Формат документа](/ru/docs/document-format-notes-references#ссылки-в-печати). Начиная с postext 1.65.
+
+```ts
+interface LinksConfig {
+  print?: 'none' | 'inline' | 'notes'; // Ничего, адрес в скобках или сноска.
+  show?: 'url' | 'qr' | 'both';        // print: 'notes': что печатает сноска.
+  urlDisplay?: 'full' | 'short';       // short: без https://, начального www. и конечной /.
+  repeat?: 'every' | 'first';          // first: адрес, уже данный в главе, берёт ту же сноску.
+  visibleUrls?: 'skip' | 'note';       // Ссылка, текст которой — её же адрес.
+  qr?: {
+    size?: Dimension;                  // Сторона кода вместе с тихой зоной.
+    errorCorrection?: 'L' | 'M' | 'Q' | 'H';
+    quietZone?: number;                // Светлые модули вокруг кода (0–8).
+    color?: ColorValue;                // Если не задан, цвет сноски.
+    side?: 'start' | 'end';            // С какой стороны от строк сноски стоит код.
+    gap?: Dimension;                   // Просвет между кодом и строками; em — кегль сноски.
+  };
+  style?: LinkStyleConfig;             // Как выглядит текст ссылки (см. ниже).
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>print</code></td>
+      <td><code>'none' | 'inline' | 'notes'</code></td>
+      <td><code>'none'</code></td>
+      <td><code>'none'</code> печатает только текст ссылки, как на экране. <code>'inline'</code> добавляет после него адрес в скобках, с тем же выделением, что у окружающего текста; адрес сам является ссылкой и разрывается по правилам URL. <code>'notes'</code> добавляет после текста ссылки знак сноски и набирает сноску, которая печатает адрес, QR-код или то и другое (<code>show</code>). Сноски ссылок — обычные сноски: у них общая нумерация со сносками, написанными через <code>[^id]</code>, и они следуют <code>footnotes.placement</code>, <code>numbering</code>, <code>numberFormat</code> и стилю сносок.</td>
+    </tr>
+    <tr>
+      <td><code>show</code></td>
+      <td><code>'url' | 'qr' | 'both'</code></td>
+      <td><code>'url'</code></td>
+      <td>С <code>print: 'notes'</code>: адрес, QR-код, который его открывает, или то и другое. С кодом строки сноски идут рядом с ним, и высота сноски не меньше высоты кода. Вертикальный текст печатает адрес без кода.</td>
+    </tr>
+    <tr>
+      <td><code>urlDisplay</code></td>
+      <td><code>'full' | 'short'</code></td>
+      <td><code>'full'</code></td>
+      <td>Как записывается адрес. <code>'short'</code> опускает <code>https://</code> или <code>http://</code>, начальное <code>www.</code> и конечную <code>/</code>: <code>https://www.example.com/</code> печатается как <code>example.com</code>. Ссылка сохраняет полный адрес.</td>
+    </tr>
+    <tr>
+      <td><code>repeat</code></td>
+      <td><code>'every' | 'first'</code></td>
+      <td><code>'every'</code></td>
+      <td>С <code>print: 'notes'</code>: у каждой ссылки своя сноска, или (<code>'first'</code>) ссылка на адрес, сноска о котором в той же главе уже есть, печатает номер той сноски и новой не добавляет. Счёт начинается заново на каждом заголовке первого уровня.</td>
+    </tr>
+    <tr>
+      <td><code>visibleUrls</code></td>
+      <td><code>'skip' | 'note'</code></td>
+      <td><code>'skip'</code></td>
+      <td>Ссылка, текст которой и есть её адрес, <code>[https://example.com](https://example.com)</code>. <code>'skip'</code> оставляет её как есть, но с <code>show: 'qr'</code> или <code>'both'</code> она всё же получает сноску ради кода. <code>'note'</code> обращается с ней, как с любой другой ссылкой.</td>
+    </tr>
+    <tr>
+      <td><code>qr.size</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>15mm</code></td>
+      <td>Сторона кода вместе с тихой зоной. Код никогда не занимает больше 40&nbsp;% колонки. Модуль должен быть шириной не меньше трети миллиметра, чтобы его прочитала камера телефона: длинному адресу нужно больше модулей, а значит, и код крупнее.</td>
+    </tr>
+    <tr>
+      <td><code>qr.errorCorrection</code></td>
+      <td><code>'L' | 'M' | 'Q' | 'H'</code></td>
+      <td><code>'M'</code></td>
+      <td>Уровень коррекции ошибок. Кодировщик повышает его, если адрес при том же числе модулей оставляет место для более высокого.</td>
+    </tr>
+    <tr>
+      <td><code>qr.quietZone</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Светлые модули вокруг кода, от 0 до 8. На странице хватает одного: остальное дополняют бумага сноски и просвет рядом с кодом.</td>
+    </tr>
+    <tr>
+      <td><code>qr.color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>цвет сноски</td>
+      <td>Цвет тёмных модулей; если не задан, <code>footnotes.color</code>. Он должен оставаться тёмным на фоне бумаги.</td>
+    </tr>
+    <tr>
+      <td><code>qr.side</code></td>
+      <td><code>'start' | 'end'</code></td>
+      <td><code>'end'</code></td>
+      <td>С какой стороны от строк сноски стоит код: в конце строки (справа в тексте слева направо) или в начале. Код стоит вровень с первой строкой сноски.</td>
+    </tr>
+    <tr>
+      <td><code>qr.gap</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1em</code></td>
+      <td>Просвет между кодом и строками сноски; <code>em</code> — кегль сноски.</td>
+    </tr>
+  </tbody>
+</table>
+
+Печатное издание, которое отправляет читателей в сеть кодом и коротким адресом:
+
+```ts
+links: {
+  print: 'notes',
+  show: 'both',
+  urlDisplay: 'short',
+  repeat: 'first',
+  qr: { size: { value: 18, unit: 'mm' } },
+}
+```
+
+- **Какие ссылки.** Только адреса `http:` и `https:`. `mailto:`, `tel:` и ссылка на место в книге печатаются как есть. `<https://…>` и голый адрес Postext читает как простой текст, он уже виден, поэтому к нему ничего не добавляется.
+- **Где.** В абзацах, пунктах списков, цитатах и тексте врезок. Заголовки (их текст идёт в содержание и колонтитулы) и записи списка литературы (чьи DOI и URL следуют `citations.bibliography.doi`) не затрагиваются. Ссылка внутри сноски получает адрес в скобках при любом `print`: у сноски не может быть своей сноски.
+- **По конфигурации на издание.** Обычно издатель оставляет в цифровом издании `print: 'none'`, а в конфигурации печатного ставит `print: 'notes'` и `show: 'both'`; Markdown у них один и тот же.
+- **PDF.** Код рисуется векторами и сам является ссылкой на адрес. Размеченный PDF записывает его как `Figure` внутри `Link`, с адресом в качестве текстовой альтернативы.
+
+### Стиль ссылок
+
+`links.style` задаёт, как выглядит текст ссылки: цвет и линия под ним. Стиль рисуется, а не измеряется, поэтому страница верстается одинаково с ним и без него, и каждый формат вывода может его показывать или нет. Обычно ссылки окрашены и подчёркнуты там, где читатель по ним щёлкает (HTML, EPUB, SCORM), а на бумаге действует `print: 'notes'`. Начиная с postext 1.68.
+
+```ts
+interface LinkStyleConfig {
+  color?: ColorValue;                                  // Если не задан, цвет текста.
+  underline?: 'none' | 'solid' | 'dotted' | 'dashed';
+  underlineColor?: ColorValue;                         // Если не задан, цвет ссылки.
+  outputs?: ('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[];
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>style.color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>цвет текста</td>
+      <td>Цвет текста ссылки. Если не задан, ссылка сохраняет цвет окружающего текста (внутри полужирного или курсива — их цвет). Цвет, связанный с палитрой, следует за ней.</td>
+    </tr>
+    <tr>
+      <td><code>style.underline</code></td>
+      <td><code>'none' | 'solid' | 'dotted' | 'dashed'</code></td>
+      <td><code>'none'</code></td>
+      <td>Линия под текстом ссылки: нет, сплошная, точечная или штриховая.</td>
+    </tr>
+    <tr>
+      <td><code>style.underlineColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td>цвет ссылки</td>
+      <td>Цвет подчёркивания; если не задан, цвет ссылки, а без него — цвет текста.</td>
+    </tr>
+    <tr>
+      <td><code>style.outputs</code></td>
+      <td><code>('canvas' | 'folio' | 'pdf' | 'html' | 'epub' | 'scorm')[]</code></td>
+      <td><code>['html', 'epub', 'scorm']</code></td>
+      <td>Где рисуется стиль: холст Sandbox, Folio, PDF, просмотр HTML и <code>renderToHtml</code>, EPUB и пакет SCORM. В остальных форматах ссылки выглядят как окружающий текст; пустой список не рисует стиль нигде.</td>
+    </tr>
+  </tbody>
+</table>
+
+Печатное издание со сносками с QR-кодами, в цифровых версиях которого ссылки окрашены и подчёркнуты:
+
+```ts
+links: {
+  print: 'notes',
+  show: 'qr',
+  style: {
+    color: { hex: '#1a5fb4', model: 'hex' },
+    underline: 'solid',
+  },
+}
+```
+
+- **Какие ссылки.** Все ссылки Markdown: веб-адреса, `mailto:`, `tel:` и ссылки на место в книге. Библиографическая ссылка, ведущая к записи списка литературы, `:ref` и номер страницы в указателе сохраняют свои цвета.
+- **Подчёркивание.** Идёт на 0,13 em ниже базовой линии, толщиной 0,06 em, под словами ссылки и пробелами между ними; ссылка, перешедшая на вторую строку, подчёркнута на каждой. Вертикальный текст берёт цвет без подчёркивания.
+- **Насыщенность и наклон.** В стиль они не входят: они меняют ширину слов, и форматы вывода с общей вёрсткой уже не могли бы различаться.
+- **Приложения.** Приложение, которое рисует страницы само, называет, для какого формата рисует: `renderPageToCanvas(page, doc, canvas, { output: 'folio' })`, `renderToHtml(doc, { output: 'epub' })`. Модули записи PDF, EPUB и SCORM задают это сами. `linkStyleFor(doc.config.links, output)` даёт стиль, который берёт формат вывода, или `undefined`.
+- **Перетекающий EPUB.** Без стиля его ссылки, как прежде, подчёркнуты цветом текста. Стиль, в котором перечислен `epub`, задаёт их цвет и линию в таблице стилей.
+
+Функции разрешения и очистки работают, как в остальных разделах:
+
+```ts
+import { DEFAULT_LINKS_CONFIG, resolveLinksConfig, resolveLinkStyleConfig, linkStyleFor, stripLinksDefaults } from 'postext';
+```
+
+## Содержание
+
+Свойство `toc` настраивает, что печатает директива `:::toc` (см. [Формат документа](/ru/docs/document-format-directives#toc)). Содержание собирается из **структуры** документа — каждого заголовка с номером и меткой страницы, каждой `:::part` — и потому следует за главами: переименуйте главу, перенесите её в другую часть, смените её авторов, и вместе с ней изменятся пункты. Пункт — это номер заголовка в своём столбце, название, отточие и метка страницы у правого края, а затем необязательная строка подзаголовка; часть — это ряд, оформленный через `parts.design`.
+
+<YouTubeVideo film="contents" />
+
+```ts
+const config: PostextConfig = {
+  toc: {
+    levels: [{ level: 1, fontWeight: 700, color: { hex: '#00507b', model: 'hex' }, numberWidth: { value: 7.4, unit: 'mm' } }],
+    unnumbered: { color: { hex: '#000000', model: 'hex' } },
+    pageNumber: { fontWeight: 400, width: { value: 8, unit: 'mm' } },
+    leader: { char: '.', gap: { value: 1, unit: 'mm' } },
+    subtitle: { enabled: true, attr: 'author', italic: true, fontSize: { value: 8.5, unit: 'pt' } },
+    parts: {
+      height: { value: 23, unit: 'pt' },
+      marginTop: { value: 11.5, unit: 'pt' },
+      design: { elements: [/* a band box, 'SECTION {number}', '{titleText}', '{pageNumber}' */] },
+    },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>levels</code></td>
+      <td><code>TocLevelConfig[]</code></td>
+      <td>уровень 1</td>
+      <td>Перечисленные уровни заголовков, у каждого своя типографика пункта: <code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code> (по умолчанию интерлиньяж основного текста, так что содержание стоит на сетке), <code>fontWeight</code>, <code>italic</code>, <code>color</code>, <code>indent</code> (всего пункта), <code>numberWidth</code> / <code>numberGap</code> (столбец номера, после которого начинается название; номера выровнены в нём вправо, а номер шире <code>numberWidth</code>, например <code>الفصل الحادي عشر</code> или <code>Chapter 12</code>, расширяет столбец своего уровня до самого широкого), <code>numberFontFamily</code>, <code>numberFontSize</code>, <code>numberFontWeight</code>, <code>numberColor</code>, <code>marginTop</code>, <code>marginBottom</code>. Незаданные поля наследуются от основного текста. Номер стоит на базовой линии первой строки названия, каковы бы ни были его начертание и кегль, на холсте, в HTML и в PDF (до postext 1.4 включительно он центрировался по высоте строчных, как маркер списка, и акцидентное начертание или более крупный кегль сидели выше названия). Собственный рендерер находит эту базовую линию в <code>bulletBaselineY</code> блока пункта; <code>bulletY</code> по-прежнему середина em-квадрата номера, как в 1.4, и рендерер, появившийся раньше нового поля, рисует номера там же, где всегда.</td>
+    </tr>
+    <tr>
+      <td><code>unnumbered</code></td>
+      <td><code>TocEntryStyleConfig</code></td>
+      <td>—</td>
+      <td>Переопределения для заголовков, у стиля которых <code>numbered: false</code> (например, для предисловия): номера они не печатают и начинаются от <code>indent</code> уровня.</td>
+    </tr>
+    <tr>
+      <td><code>pageNumber</code></td>
+      <td>объект</td>
+      <td>начертание уровня 1, насыщенность основного текста</td>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code> метки страницы и <code>width</code> (по умолчанию <code>2em</code>): столбец, отведённый ей у правого края, где она выровнена вправо.</td>
+    </tr>
+    <tr>
+      <td><code>leader</code></td>
+      <td>объект</td>
+      <td><code>{"{ enabled: true, char: '.', gap: 0.5em }"}</code></td>
+      <td><code>char</code> повторяется в просвете между названием и номером страницы, с выравниванием вправо, чтобы точки соседних пунктов выстроились (<code>'. '</code> ставит их вразрядку); <code>gap</code> — наименьшее место между названием и отточием. Отточие берёт столько знаков, сколько помещается, и измеряется целым фрагментом в своём начертании, поэтому в начертании, которое раздвигает кернингом соседние точки, точек будет меньше, а не до самого номера страницы. (До postext 1.4 включительно их число считалось по одной точке, и в таком начертании отточие от названия заходило на номер.) Название, которое не оставило бы метке места, переносится чуть раньше. Отточие ставится, начиная с трёх знаков: где помещаются только один или два, его в строке нет, потому что одинокая точка перед номером страницы читается как конец предложения. В размеченном PDF точки — артефакты, в извлечённый текст они не входят. В основном тексте такие же отточия ставятся на <a href="/ru/docs/configuration-text#позиции-табуляции">позициях табуляции</a>.</td>
+    </tr>
+    <tr>
+      <td><code>leader.color</code>, <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code></td>
+      <td><code>ColorValue</code>, <code>string</code>, <code>Dimension</code>, <code>number</code></td>
+      <td>как у номера страницы</td>
+      <td>Отточие своего цвета, начертания, кегля и насыщенности (начиная с postext 1.52), как в оригинале, где содержание набрано мелкими цветными точками, отличными от номеров страниц. Каждое незаданное поле сохраняет то, чем точки набраны без него: в строке пункта — то же, что у номера страницы. <code>fontSize</code> в <code>em</code> — от этого кегля. Если <code>parts.leader</code> не задаёт своих, их берёт и <code>{'{leader}'}</code> в ряду части.</td>
+    </tr>
+    <tr>
+      <td><code>subtitle</code></td>
+      <td>объект</td>
+      <td><code>{"{ enabled: false, attr: 'author' }"}</code></td>
+      <td>Вторая строка под пунктом, взятая из атрибута заголовка (<code>attr</code>), — авторы главы — со своими <code>fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code> (по умолчанию <code>true</code>), <code>color</code> и дополнительным <code>indent</code>. Интерлиньяж у строки тот же, что у пункта, и от названия она не отрывается никогда.</td>
+    </tr>
+    <tr>
+      <td><code>parts.enabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Получают ли разделители частей свой ряд.</td>
+    </tr>
+    <tr>
+      <td><code>parts.breakBefore</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Начинать новую страницу перед каждым рядом части, кроме первого, чтобы главы каждой части перечислялись на своей странице. Во фрейме макетной страницы фрейм там разрывается, если ему есть где продолжиться. Начиная с postext 1.43.</td>
+    </tr>
+    <tr>
+      <td><code>parts.design</code></td>
+      <td><code>DesignSlot</code></td>
+      <td>пусто</td>
+      <td>Оформление ряда; его контейнер — сам ряд (ширина колонки × <code>height</code>). Подстановки: <code>{'{number}'}</code>, <code>{'{numberDecimal}'}</code>, <code>{'{numberRoman}'}</code>…, <code>{'{titleText}'}</code> и <code>{'{pageNumber}'}</code> (метка страницы части; с <code>parts.page: false</code>, при котором страница части не открывается, — метка страницы, где начинается содержимое части и где на неё переходят колонтитулы; в книге, которая верстается по главам, блок части, стоящий в конце своей главы, указывает на первую страницу содержимого следующей). Цвета, связанные с палитрой, берут собственную <code>palette</code> части, и ряд каждого раздела выходит в своём цвете. Если пусто, <code>{'{number} {titleText}'}</code> (между ними <code>numberSeparator</code> заголовка H1) и номер страницы набираются типографикой пунктов первого уровня. <code>{'{leader}'}</code> ставит <code>leader</code> содержания между текстом до него и текстом после, в одном текстовом элементе: <code>{'{number} {titleText}{leader}{pageNumber}'}</code> ставит название в начало ряда, номер страницы в конец, а точки между ними, вплотную к номеру и с <code>gap</code> от того и другого текста, как в строке пункта. Элемент тогда берёт всю ширину ряда (ширина <code>auto</code> заполняет его до края контейнера); слишком длинное название обрезается, номер — никогда, а выключенное отточие (<code>leader.enabled: false</code>) оставляет место пустым. Вне ряда части и на вертикальной странице <code>{'{leader}'}</code> ничего не печатает. В размеченном PDF и в HTML точки не входят в читаемый текст.</td>
+    </tr>
+    <tr>
+      <td><code>parts.leader</code></td>
+      <td>объект</td>
+      <td>—</td>
+      <td>Набор <code>{'{leader}'}</code> в ряду части: <code>color</code>, <code>fontFamily</code>, <code>fontSize</code> (<code>em</code> — кегль элемента) и <code>fontWeight</code>, поле за полем поверх набора <code>leader</code>; поле, не заданное ни там, ни там, берётся у самого текстового элемента. Начиная с postext 1.52. Чтобы номер страницы стоял в своём элементе (другое начертание, рамка), составьте ряд из трёх элементов: название, привязанное к левому краю ряда, номер страницы — к правому, а между ними отточие в элементе, всё содержимое которого — <code>{'{leader}'}</code>, с привязкой <code>{"{ to: '#title', edge: 'right-of' }"}</code> и <code>{"width: { to: '#page', edge: 'left' }"}</code>. Его точки кончаются за <code>gap</code> отточия до элемента номера страницы, где бы тот ни оказался.</td>
+    </tr>
+    <tr>
+      <td><code>parts.height</code>, <code>marginTop</code>, <code>marginBottom</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>2em</code>, <code>0</code>, <code>0</code></td>
+      <td>Высота ряда и отбивки вокруг него. <code>em</code> — кегль основного текста, поэтому ряд по умолчанию высотой в два кегля, а не в две строки: при основном тексте 9,5/13,5 пт это 19 пт. Чтобы ряд занимал две строки основного текста, задайте высоту в <code>pt</code> (здесь <code>27pt</code>).</td>
+    </tr>
+    <tr>
+      <td><code>groups.keepTogether</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Держать каждый блок содержания в одной колонке и на одной странице: головной ряд (см. <code>groups.head</code>) и все пункты под ним, до следующего головного ряда того же или более высокого ранга. Блок, который не помещается в остатке колонки, начинает следующую колонку или страницу вместе с головным рядом, а покинутая колонка кончается раньше. Заголовки прямо над содержанием (его собственное название) переходят вместе с первым блоком. Блок выше целой колонки разрывается: он начинается там, где помещаются его головной ряд и <code>groups.minEntriesAfterHead</code> пунктов, а каждая колонка, в которой он продолжается, снова открывается головным рядом (<code>groups.continuation</code>). О каждом блоке, разорванном между колонками, сообщает предупреждение <code>tocGroupSplit</code> (см. <a href="/ru/docs/configuration-programmatic-usage#предупреждения-в-документе">Предупреждения в документе</a>). <code>:::toc{'{keep="…"}'}</code> переопределяет это для одного содержания (см. <a href="/ru/docs/document-format-directives#toc">Формат документа</a>). Начиная с postext 1.34.</td>
+    </tr>
+    <tr>
+      <td><code>groups.head</code></td>
+      <td><code>'part'</code> | <code>1</code>…<code>6</code></td>
+      <td><code>'part'</code></td>
+      <td>Что возглавляет блок: ряд части (<code>'part'</code>: часть и её главы) или пункт одного уровня заголовков (<code>1</code>: глава и её разделы; чтобы разделы перечислялись, нужны <code>levels</code> или <code>:::toc{'{levels="1-2"}'}</code>). При уровне заголовков ряд части прямо над головным идёт вместе с его блоком, поэтому внизу колонки ряд части один не остаётся; пункты более высокого ранга (глава, когда головной ряд — <code>2</code>) стоят сами по себе. Головной ряд без пунктов под ним блока не образует. Любое другое значение читается как <code>'part'</code>, и об этом сообщается.</td>
+    </tr>
+    <tr>
+      <td><code>groups.minEntriesAfterHead</code></td>
+      <td><code>number</code></td>
+      <td><code>2</code></td>
+      <td>Наименьшее число пунктов, которые разорванный блок оставляет при головном ряде: если в остатке места головной ряд и столько пунктов не помещаются, блок начинается в следующей колонке. <code>0</code> позволяет головному ряду стоять последним в колонке.</td>
+    </tr>
+    <tr>
+      <td><code>groups.continuation</code></td>
+      <td>объект</td>
+      <td><code>{"{ enabled: true }"}</code></td>
+      <td>Головной ряд, повторённый вверху каждой колонки, в которой продолжается разорванный блок: его номер и название, за ними <code>mark</code>, курсивом, без отточия и номера страницы (в ряду части пометка входит в <code>{'{titleText}'}</code> и набирается типографикой оформления, а <code>{'{pageNumber}'}</code> ничего не печатает). По умолчанию <code>mark</code> — суффикс продолженной таблицы на языке документа: <em>(cont.)</em> по-английски, по-испански, по-каталански и по-португальски, <em>(suite)</em> по-французски, <em>(Forts.)</em> по-немецки, <em>(segue)</em> по-итальянски, <em>（续）</em> по-китайски, <em>（続き）</em> по-японски, <em>(تابع)</em> по-арабски, <em>(συνέχεια)</em> по-гречески, <em>(продолжение)</em> по-русски. Пометка, которая начинается с широкого знака, ставится за названием без пробела. В навигацию EPUB и в перетекающее содержание повтор не входит. <code>enabled: false</code> разрывает блок без повтора.</td>
+    </tr>
+  </tbody>
+</table>
+
+Метки страниц те же, что печатает документ. `buildDocument()` верстает документ с `:::toc` ещё раз, по меткам предыдущего прохода, пока они не установятся (не больше трёх дополнительных проходов); приложение, которое верстает книгу по главам, вместо этого передаёт структуру всей книги как `PostextContent.outline`, собранную из `contentOutline()` (заголовки и части по одному тексту) и `outlineFromDoc()` (те же пункты с метками страниц из вёрстки), и верстает главу с содержанием снова всякий раз, когда меняется `outlineKey()` этой структуры. Каждый пункт-заголовок несёт `number`, который печатает содержание, а у нумерованного заголовка — ещё и `counter`: текущий счёт уровня после всех `startAt`, что бы ни печатал шаблон; это то, что приложение показывает рядом с главой в своих списках.
+
+## Предметный указатель
+
+Свойство `index` настраивает, что печатает директива `:::index` (см. [Формат документа](/ru/docs/document-format-notes-references#предметный-указатель)): термины, помеченные в тексте через `:index[…]` и `:index{term="…"}`, отсортированные, сгруппированные по первой букве (в китайском — по инициали пиньиня или по числу черт, в японском — по ряду годзюона, см. `groupBy`), каждый со страницами, на которых он встречается. Пункт — это термин, разделитель и номера страниц; за ним идут подпункты, по шагу отступа на уровень, а строки продолжения отступают на `turnoverIndent`, чтобы никогда не встать вровень с подпунктом.
+
+```ts
+const config: PostextConfig = {
+  headingStyles: [
+    // The index in two columns, under its own heading.
+    { id: 'index', numbered: false, layout: { layoutType: 'double', gutterWidth: { value: 6, unit: 'mm' } } },
+  ],
+  index: {
+    fontSize: { value: 8.5, unit: 'pt' },
+    lineHeight: { value: 11, unit: 'pt' },
+    rangeFormat: 'chicago',
+    groups: { fontFamily: 'Source Sans 3', fontWeight: 700, color: { hex: '#8a1c1c', model: 'hex' } },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fontFamily</code>, <code>fontSize</code>, <code>lineHeight</code>, <code>fontWeight</code>, <code>color</code></td>
+      <td>—</td>
+      <td>основной текст</td>
+      <td>Типографика пунктов. Каждая строка указателя, вместе с буквами-рубриками, стоит на <code>lineHeight</code>; у указателя свой ритм, и к сетке базовых линий он не привязан.</td>
+    </tr>
+    <tr>
+      <td><code>indent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>1em</code></td>
+      <td>Отступ каждого уровня подпунктов.</td>
+    </tr>
+    <tr>
+      <td><code>turnoverIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>2em</code></td>
+      <td>Дополнительный отступ строк продолжения пункта, сверх его уровня.</td>
+    </tr>
+    <tr>
+      <td><code>entrySpacing</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code></td>
+      <td>Отбивка над каждым главным пунктом.</td>
+    </tr>
+    <tr>
+      <td><code>separator</code>, <code>locatorSeparator</code>, <code>rangeSeparator</code></td>
+      <td><code>string</code></td>
+      <td><code>', '</code>, <code>', '</code>, <code>'–'</code>; первые два <code>'، '</code> в арабской письменности</td>
+      <td>Что печатается между термином и первой его страницей, между двумя страницами и между концами диапазона.</td>
+    </tr>
+    <tr>
+      <td><code>mergeRanges</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Соединять соседние страницы одного формата нумерации в диапазон: <code>12, 13, 14</code> печатается как <code>12–14</code>. Главные страницы не соединяются никогда.</td>
+    </tr>
+    <tr>
+      <td><code>rangeFormat</code></td>
+      <td><code>'full' | 'chicago'</code></td>
+      <td><code>'full'</code></td>
+      <td>Как пишется второе число диапазона: полностью (<code>234–237</code>) или без первых цифр, общих с первым числом, как велит <em>The Chicago Manual of Style</em> (9.64): <code>71–72</code>, <code>100–104</code>, <code>101–8</code>, <code>321–28</code>, <code>1496–500</code>. Римские метки всегда пишутся полностью.</td>
+    </tr>
+    <tr>
+      <td><code>main</code></td>
+      <td><code>{'{ bold?, italic? }'}</code></td>
+      <td>полужирный</td>
+      <td>Как набирается главная страница (<code>main</code> у метки).</td>
+    </tr>
+    <tr>
+      <td><code>see</code></td>
+      <td><code>{'{ label?, alsoLabel?, italic?, separator? }'}</code></td>
+      <td>по языку, курсив (прямой в арабской письменности и в японском)</td>
+      <td>Слова перед отсылкой. Если не заданы, следуют языку документа: <em>See</em> / <em>See also</em>, <em>Véase</em> / <em>Véase también</em>, <em>Voir</em> / <em>Voir aussi</em>, 见 / 另见 (見 / 另見 традиционными знаками)… Китайский указатель ставит отсылку после точки, без пробела: <code>贾琏 12。见贾政</code>.</td>
+    </tr>
+    <tr>
+      <td><code>see.separator</code></td>
+      <td><code>string</code></td>
+      <td><code>'. '</code>, по языку</td>
+      <td>Что печатается перед отсылкой. Точка в английском, испанском и арабском, как ставит <em>The Chicago Manual of Style</em> (<code>Firearms. See weapons</code>); запятая во французском, итальянском, немецком, греческом и славянских языках на кириллице (<code>pierrier, voir éboulis</code>, <code>Geröllhalde, siehe Schutthalde</code>); пробел в португальском, как велит ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>), и в каталанском, как в <em>Manual d'estil</em> IEC; <code>'。'</code> в китайском и идеографический пробел в японском. Решает <code>locale</code> самого указателя, а без него — документа. Встроенные слова берут тот регистр, которого требует разделитель: прописную после точки, <code>!</code> или <code>?</code>, строчную после всего остального (<code>scree, see talus</code> при <code>', '</code> в английском). Ваши собственные слова печатаются как написаны.</td>
+    </tr>
+    <tr>
+      <td><code>locale</code></td>
+      <td><code>string</code></td>
+      <td>язык документа</td>
+      <td>Язык, в алфавитном порядке которого сортируются пункты (тег BCP 47, читает <code>Intl.Collator</code>). В испанском <em>ñ</em> идёт после <em>n</em> и возглавляет свою группу; диакритика на порядок не влияет.</td>
+    </tr>
+    <tr>
+      <td><code>groupBy</code></td>
+      <td><code>'auto' | 'letter' | 'pinyin' | 'stroke' | 'gojuon' | 'kana' | 'none'</code></td>
+      <td><code>'auto'</code></td>
+      <td>Что служит рубриками групп. <code>'letter'</code>: первая буква ключа сортировки. <code>'pinyin'</code>: пункт, который начинается с иероглифа, идёт под латинской инициалью своего чтения в пиньине (贾宝玉 под <code>J</code>), а латинский ключ сортировки — под своей буквой, после её китайских пунктов (сопоставитель ставит латинские буквы после китайских знаков): <code>sort="jia mu"</code> завершает <code>J</code>. <code>'stroke'</code>: под числом черт первого знака, <code>一畫</code>, <code>二畫</code>… (<code>一画</code>… упрощёнными знаками). <code>'gojuon'</code>: пункт каной идёт под своим рядом годзюона, あ行, か行 … わ行, а <code>'kana'</code> — под своей первой каной (у катаканы и хираганы рубрики общие), в порядке японского указателя по JIS X 4061: по чтению (<code>yomi</code> метки, иначе чтение её руби каной, иначе <code>sort</code>, иначе текст), катакана как хирагана, малая кана как большая, ー как гласная перед ним, 清 перед 濁, 濁 перед 半濁; символы, потом числа по значению, потом латинские слова под своими буквами, потом кана; о пункте, который всё ещё начинается с кандзи, сообщает <code>indexReadingMissing</code>, и он ставится после каны без рубрики. <code>'none'</code>: без рубрик; символы, числа и слова разделяет только <code>groups.marginTop</code>. <code>'auto'</code> группирует японский указатель (<code>ja</code>, <code>ja-*</code>) по рядам годзюона, указатель упрощёнными знаками (<code>zh</code>, <code>zh-Hans</code>, <code>zh-CN</code>) — по пиньиню, традиционными (<code>zh-Hant</code>, <code>zh-TW</code>, <code>zh-HK</code>) — по чертам, а на любом другом языке — по буквам. Пункты сортируются в том порядке, из которого берутся рубрики: указатель <code>zh-Hant</code> с группами по пиньиню сортируется по пиньиню. Чтения и число черт даёт сопоставитель (CLDR); если он читает знак неверно (重 как <em>zhòng</em> в 重阳, 行 как <em>xíng</em> в 行业), дайте метке ключ <code>sort</code> из знаков, у которых только нужное чтение, и пункт встанет на место: <code>sort="崇阳"</code> для 重阳, <code>sort="航业"</code> для 行业. Браузер без китайских данных сопоставления печатает указатель по пиньиню или по чертам без рубрик.</td>
+    </tr>
+    <tr>
+      <td><code>ignoreArticle</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code> в арабском</td>
+      <td>Сортировать и группировать арабские пункты так, будто начального артикля <code>ال</code> (<code>ٱل</code>) нет: البصرة идёт под ب, между بدر и بغداد, а печатается как написано. <code>الله</code> сохраняет артикль, а пункт с собственным ключом <code>sort</code> сортируется по этому ключу как есть. При любом значении арабский указатель не учитывает огласовки и татвиль, ставит أ إ آ ٱ под ا и сортирует ؤ как و, ئ и ى как ي, ة как ه.</td>
+    </tr>
+    <tr>
+      <td><code>groups.enabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Печатать рубрику над каждой группой пунктов (<code>A</code>, <code>B</code>… или число черт, <code>0–9</code> для чисел, <code>Symbols</code> для остального; <code>数字</code> / <code>數字</code> и <code>符号</code> / <code>符號</code> в китайском).</td>
+    </tr>
+    <tr>
+      <td><code>groups.fontFamily</code>, <code>fontSize</code>, <code>fontWeight</code>, <code>italic</code>, <code>color</code></td>
+      <td>—</td>
+      <td>как у пунктов, насыщенность <code>700</code></td>
+      <td>Начертание буквы-рубрики. Она стоит на интерлиньяже пунктов.</td>
+    </tr>
+    <tr>
+      <td><code>groups.marginTop</code></td>
+      <td><code>Dimension</code></td>
+      <td>одна строка указателя</td>
+      <td>Отбивка над каждой группой, с рубрикой или без; над первой группой её нет (расстояние до заголовка задаёт сам заголовок), вверху колонки тоже.</td>
+    </tr>
+    <tr>
+      <td><code>groups.splitMinEntries</code></td>
+      <td><code>number</code></td>
+      <td><code>2</code></td>
+      <td>Если колонка или страница кончается внутри группы, сколько самое меньшее пунктов группы остаётся внизу колонки и сколько переходит наверх следующей. При <code>2</code> ни один пункт не остаётся один под своей рубрикой внизу колонки и ни один не открывает колонку в одиночку перед следующей группой: группа из двух или трёх пунктов переходит целиком, а из четырёх и больше делится только там, где по два остаются и переходят. Пункт — это один блок (главный пункт или подпункт вместе с рубрикой и пунктами без страниц над ним); группа выше колонки делится, где придётся. Ровный срез заключительной полосы тоже следует правилу, поэтому последняя группа, которую нельзя разделить, может оставить колонки неровными на высоту своих строк. <code>1</code> разрешает колонке кончаться между любыми двумя пунктами, как до postext 1.27 включительно. Начиная с postext 1.28; документы, сохранённые раньше и печатающие указатель, сохраняют <code>1</code> (<code>pinLegacyIndexGroupSplit</code>).</td>
+    </tr>
+    <tr>
+      <td><code>groups.symbolsLabel</code>, <code>numbersLabel</code></td>
+      <td><code>string</code></td>
+      <td>по языку; <code>'0–9'</code>, <code>'数字'</code> / <code>'數字'</code> в китайском</td>
+      <td>Рубрики пунктов, которые начинаются с символа и с цифры.</td>
+    </tr>
+  </tbody>
+</table>
+
+Номера страниц берутся из структуры книги, как и у содержания: `computeOutline()` и `contentOutline()` перечисляют метки указателя в тексте как пункты вида `'indexMark'` (с `indexMark.path`, `sort`, `see`, `seeAlso`, `main`, `range` и `index`), а `outlineFromDoc()` даёт каждой страницу, на которую она попала, — сборка записывает её в `doc.indexMarks` (`{ sourceStart, pageIndex }` на метку). `buildDocument()` верстает документ, который печатает собственный указатель, снова, пока номера не установятся; приложение, которое верстает книгу по главам, передаёт главе с `:::index` структуру всей книги как `PostextContent.outline`. `tocOutline()` и `indexOutline()` делят структуру на то, что читает содержание, и то, что читает указатель, чтобы приложение связало каждую главу с той частью, которую она печатает: Sandbox верстает главу с указателем снова, только когда сдвинулась метка, а главу с содержанием — только когда сдвинулся заголовок. `contentOutline()` сообщает и о том, печатает ли текст указатель (`hasIndex`).

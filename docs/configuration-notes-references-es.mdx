@@ -37,6 +37,7 @@ interface FootnotesConfig {
   textAlign?: TextAlign;      // Sin valor, la alineación del cuerpo.
   wordBreak?: 'normal' | 'keep-all'; // Sin valor, el cjk.wordBreak del documento.
   hangingIndent?: Dimension;  // Sangría de las líneas siguientes de una nota.
+  firstLineIndent?: Dimension; // Sangría de la primera línea de una nota, número incluido.
   spaceBetween?: Dimension;   // Espacio entre dos notas.
   spaceAbove?: Dimension;     // Espacio entre el texto y el filete; em es el cuerpo del texto.
   spaceBelowRule?: Dimension; // Espacio entre el filete y la primera nota.
@@ -68,7 +69,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code> (libros japoneses horizontales: <code>'page'</code>; con <code>placement: 'spread'</code>: <code>'spread'</code>; con <code>numberFormat: 'symbols'</code> al pie de la columna: <code>'page'</code>)</td>
+      <td><code>'chapter'</code> (libros japoneses horizontales, y notas al pie de la columna en ruso y en los idiomas que comparten sus costumbres: <code>'page'</code>; con <code>placement: 'spread'</code>: <code>'spread'</code>; con <code>numberFormat: 'symbols'</code> al pie de la columna: <code>'page'</code>)</td>
       <td><code>'chapter'</code> vuelve a empezar en 1 bajo cada encabezado de nivel 1 y al principio de cada documento. <code>'document'</code> sigue por todo el documento y, en un libro maquetado capítulo a capítulo, de un capítulo al siguiente (<code>continuationAfter</code> lleva el último número en <code>continuation.footnoteNumber</code>). <code>'page'</code> vuelve a empezar en 1 en cada página y <code>'column'</code> en cada columna, contando las notas donde las coloca la maquetación (las columnas de una página en orden de lectura): el 页下注 habitual de un libro chino. El documento se maqueta, se numera según dónde cayeron sus notas y se vuelve a maquetar hasta que los números se mantienen (como mucho tres veces más). Ambos valen para las notas al pie de la columna: con <code>placement: 'chapterEnd'</code> las notas se numeran por capítulo. <code>'spread'</code> vuelve a empezar en cada doble página (páginas 2–3, 4–5…), en el orden de cita, para <code>placement: 'spread'</code>.</td>
     </tr>
     <tr>
@@ -80,7 +81,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code></td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (ruso y los idiomas que comparten sus costumbres: <code>['&#42;']</code>)</td>
       <td>La secuencia que escribe <code>numberFormat: 'symbols'</code>, doblada y luego triplicada cuando se agota. Los archivos latinos de Google Fonts y Fontsource traen &#42; † § ¶ (la cruz, en <code>latin-ext</code>) pero ni ‡ ni ‖, que el PDF dibuja entonces con el glifo <code>.notdef</code> de la fuente y un aviso <code>missingGlyph</code>: con una fuente así, quítalos (<code>['&#42;', '†', '§', '¶']</code>) o compón las notas en una fuente que los tenga. Las cadenas vacías se descartan y una lista vacía conserva la secuencia por defecto. Desde postext 1.19.</td>
     </tr>
     <tr>
@@ -154,6 +155,12 @@ interface FootnotesConfig {
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
       <td>Sangría de la segunda línea y siguientes de una nota, para alinearlas tras su número.</td>
+    </tr>
+    <tr>
+      <td><code>firstLineIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code> (ruso y los idiomas que comparten sus costumbres: <code>1.5em</code>)</td>
+      <td>Sangría de la primera línea de una nota, número incluido. Con <code>hangingIndent</code>, la nota se compone con sangría francesa. Desde postext 1.100; véase <a href="/es/docs/cyrillic-layout#notas-numeradas-por-página">Notas numeradas por página</a>.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
@@ -401,7 +408,7 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // fuente, peso 
 
 ## Referencias cruzadas
 
-La propiedad `crossRefs` fija las palabras que una [referencia cruzada](/es/docs/document-format-notes-references#referencias-cruzadas-y-anclas) imprime alrededor de un número o de una página, y el estilo que toma un `:ref` que no indica ninguno. Cada plantilla lleva `{n}` donde va el número; una que no lo lleva recibe el número detrás de un espacio de no separación (`"§"` imprime *§ 3.2*). Una plantilla sin definir sigue al idioma del documento: *capítulo / sección / pág.* en español, *chapter / section / p.* en inglés, `第{n}章` / `第{n}节` / `第{n}页` en chino, `第{n}章` / `{n}節` / `{n}ページ` en japonés, `الفصل {n}` / `القسم {n}` / `ص {n}` en árabe, y lo mismo para francés, alemán, italiano, portugués, catalán, neerlandés y griego.
+La propiedad `crossRefs` fija las palabras que una [referencia cruzada](/es/docs/document-format-notes-references#referencias-cruzadas-y-anclas) imprime alrededor de un número o de una página, y el estilo que toma un `:ref` que no indica ninguno. Cada plantilla lleva `{n}` donde va el número; una que no lo lleva recibe el número detrás de un espacio de no separación (`"§"` imprime *§ 3.2*). Una plantilla sin definir sigue al idioma del documento: *capítulo / sección / pág.* en español, *chapter / section / p.* en inglés, `第{n}章` / `第{n}节` / `第{n}页` en chino, `第{n}章` / `{n}節` / `{n}ページ` en japonés, `الفصل {n}` / `القسم {n}` / `ص {n}` en árabe, y lo mismo para francés, alemán, italiano, portugués, catalán, neerlandés, griego y los idiomas de alfabeto cirílico (*глава / раздел / с.* en ruso).
 
 ```ts
 interface CrossRefsConfig {
@@ -518,7 +525,7 @@ interface CitationsConfig {
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>idioma del documento</td>
-      <td>La configuración regional CSL en la que el estilo escribe sus palabras (<code>es-ES</code>, <code>en-US</code>, <code>zh-CN</code>, <code>ja-JP</code>…). Un documento japonés se lee como <code>ja-JP</code>: las citas narrativas unen dos autores con と y abrevian los demás con ほか.</td>
+      <td>La configuración regional CSL en la que el estilo escribe sus palabras (<code>es-ES</code>, <code>en-US</code>, <code>zh-CN</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code>…). Un documento japonés se lee como <code>ja-JP</code>: las citas narrativas unen dos autores con と y abrevian los demás con ほか.</td>
     </tr>
     <tr>
       <td><code>link</code></td>
@@ -946,7 +953,7 @@ const config: PostextConfig = {
       <td><code>groups.continuation</code></td>
       <td>objeto</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>La fila de cabecera que se repite al principio de cada columna en la que continúa un bloque partido: su número y su título seguidos de <code>mark</code>, en cursiva, sin línea de puntos ni número de página (en una fila de parte, la marca pasa a formar parte de <code>{'{titleText}'}</code> y se compone con la tipografía del propio diseño, y <code>{'{pageNumber}'}</code> no imprime nada). Por defecto, <code>mark</code> es el sufijo de tabla continuada del idioma del documento: <em>(cont.)</em> en inglés, español, catalán y portugués, <em>(suite)</em> en francés, <em>(Forts.)</em> en alemán, <em>(segue)</em> en italiano, <em>（续）</em> en chino, <em>（続き）</em> en japonés, <em>(تابع)</em> en árabe y <em>(συνέχεια)</em> en griego. Una marca que empieza por un carácter de ancho completo va pegada al título. La repetición queda fuera de la navegación del EPUB y del índice del EPUB de maquetación fluida. <code>enabled: false</code> parte el bloque sin repetir la cabecera.</td>
+      <td>La fila de cabecera que se repite al principio de cada columna en la que continúa un bloque partido: su número y su título seguidos de <code>mark</code>, en cursiva, sin línea de puntos ni número de página (en una fila de parte, la marca pasa a formar parte de <code>{'{titleText}'}</code> y se compone con la tipografía del propio diseño, y <code>{'{pageNumber}'}</code> no imprime nada). Por defecto, <code>mark</code> es el sufijo de tabla continuada del idioma del documento: <em>(cont.)</em> en inglés, español, catalán y portugués, <em>(suite)</em> en francés, <em>(Forts.)</em> en alemán, <em>(segue)</em> en italiano, <em>（续）</em> en chino, <em>（続き）</em> en japonés, <em>(تابع)</em> en árabe, <em>(συνέχεια)</em> en griego y <em>(продолжение)</em> en ruso. Una marca que empieza por un carácter de ancho completo va pegada al título. La repetición queda fuera de la navegación del EPUB y del índice del EPUB de maquetación fluida. <code>enabled: false</code> parte el bloque sin repetir la cabecera.</td>
     </tr>
   </tbody>
 </table>
@@ -1040,7 +1047,7 @@ const config: PostextConfig = {
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td><code>'. '</code> según el idioma</td>
-      <td>Lo que se imprime antes de una remisión. Un punto en español, inglés y árabe, como lo pone <em>The Chicago Manual of Style</em> (<code>pedregal. Véase canchal</code>); una coma en francés, italiano, alemán y griego (<code>pierrier, voir éboulis</code>, <code>Geröllhalde, siehe Schutthalde</code>); un espacio en portugués, como pide la norma ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>), y en catalán, como hace el <em>Manual d'estil</em> del IEC; <code>'。'</code> en chino y un espacio ideográfico en japonés. Decide el <code>locale</code> del índice y, si no lo tiene, el del documento. La etiqueta predeterminada toma la caja que pide el separador: mayúscula tras un punto, <code>!</code> o <code>?</code>, minúscula tras cualquier otra cosa (<code>pedregal, véase canchal</code> con <code>', '</code>). Una etiqueta propia se imprime tal como se escribe.</td>
+      <td>Lo que se imprime antes de una remisión. Un punto en español, inglés y árabe, como lo pone <em>The Chicago Manual of Style</em> (<code>pedregal. Véase canchal</code>); una coma en francés, italiano, alemán, griego y las lenguas eslavas escritas en cirílico (<code>pierrier, voir éboulis</code>, <code>Geröllhalde, siehe Schutthalde</code>); un espacio en portugués, como pide la norma ABNT NBR 6034 (<code>Aviação ver Aeronáutica</code>), y en catalán, como hace el <em>Manual d'estil</em> del IEC; <code>'。'</code> en chino y un espacio ideográfico en japonés. Decide el <code>locale</code> del índice y, si no lo tiene, el del documento. La etiqueta predeterminada toma la caja que pide el separador: mayúscula tras un punto, <code>!</code> o <code>?</code>, minúscula tras cualquier otra cosa (<code>pedregal, véase canchal</code> con <code>', '</code>). Una etiqueta propia se imprime tal como se escribe.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>

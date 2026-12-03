@@ -1,0 +1,54 @@
+---
+title: "El verso escalonado de Maiakovski, escrito y compuesto"
+summary: "Un poema entero de Maiakovski, de 1929, en cuatro páginas rojas y negras: cada peldaño se escribe con un signo más y una frase final cierra en rojo."
+plain: "Un poema soviético famoso cuyos versos bajan por la página como una escalera. Cada peldaño empieza donde acaba el de arriba, y las páginas van en rojo y negro, como los carteles de su época."
+description: "Cómo componer verso escalonado (lesenka) con Postext: líneas de :::verse con +, números cada diez peldaños y una cubierta constructivista con trazados."
+question: "¿Cómo compongo verso escalonado, la lesenka de Maiakovski, con cada peldaño donde acaba el anterior?"
+aliases: ["lesenka", "лесенка", "verso escalonado", "poema en escalera", "Maiakovski", "Маяковский", "constructivismo", "Lissitzky", "verso partido", "poesía"]
+pageNotes: { "1": "La cubierta: un pasaporte rojo inclinado sobre un disco crema y una cuña negra, una barra negra detrás y, debajo, el título en mayúsculas condensadas muy gruesas, con las dos primeras partes en escalera.", "2": "Empieza el poema: peldaños de Golos Text que bajan hacia la derecha, uno de cada diez numerado en rojo al margen, y el folio en una pestaña negra en el borde.", "4": "El final del poema sobre un campo rojo que ocupa todo el pie de la página, donde la última frase va grande, en crema y escalonada." }
+---
+
+## Lo que vas a componer
+
+*Стихи о советском паспорте* (*Versos sobre el pasaporte soviético*, 1929), completo, en cuatro páginas de 170 × 260 mm. Maiakovski partía sus versos en peldaños, cada uno a partir de donde terminaba el anterior, y las Obras completas cuentan cada peldaño como una línea. El poema ocupa 43, 43 y 29 peldaños por página en Golos Text de 12,5 sobre 14,6 pt, con las frases que nombran el pasaporte en rojo grueso. La última frase va en un campo rojo al pie de la página 4. La cubierta, las pestañas de los folios y el campo son formas planas en negro, rojo y papel crudo, a la manera de las maquetas de El Lissitzky para Maiakovski.
+
+## Elaboración
+
+### 1 · Escribir cada peldaño con un signo más
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. Dentro de una valla [`:::verse`](/es/docs/document-format-directives#verse), el primer peldaño de un verso se escribe tal cual y los demás empiezan por `+ `. El motor lo coloca a un espacio de palabra del final del peldaño de arriba. No hay espacios ni tabulaciones que contar, así que otra letra u otro cuerpo arrastran consigo la escalera entera. Un peldaño que se saldría de la medida retrocede hasta caber; solo el que es más ancho que la propia medida se parte, y cuelga bajo su comienzo.
+
+### 2 · Alzar la voz en rojo
+
+<Excerpt region="loud" />
+
+Los libros que Lissitzky diseñó para Maiakovski gritan con el peso y el color. Aquí lo hace un [estilo de carácter](/es/docs/configuration-styles#estilos-de-carácter): `:span[Но эту…]{style="loud"}` toma Golos Text 900 y el rojo, y como el peldaño siguiente se mide desde su final, la escalera sigue siendo exacta.
+
+### 3 · Numerar uno de cada diez peldaños
+
+<Excerpt region="numbers" />
+
+[`lineNumbers`](/es/docs/configuration-notes-references#numeración-de-líneas) cuenta las líneas de un poema, y un peldaño es una línea. El poema se escribe con una valla por página, así que `lineStart=44` y `lineStart=87` continúan la cuenta. La columna empieza en el corte, para que el campo rojo salga a sangre; el estilo de párrafo sangra el verso 38 mm y un `gap` negativo mete los números hacia dentro.
+
+### 4 · Dibujar la cubierta con trazados
+
+<Excerpt region="cover" />
+
+Los [trazados](/es/docs/configuration-headers-footers#elementos-de-trazado) toman puntos en milímetros gracias a un `viewBox` del tamaño de la página. No giran, de modo que `bar` calcula sus cuatro esquinas sobre una inclinación de 17 grados. Las formas están en la cabecera con `pages: 'opener'`, porque el diseño de un título se recorta al pie del área de texto. También el título baja en escalera: *о советском* se ancla a la derecha de *Стихи*.
+
+### 5 · El folio en una pestaña
+
+<Excerpt region="pages" />
+
+Una caja negra pegada al corte delantero lleva el número de página, a la izquierda en las pares y a la derecha en las impares, en recuerdo del índice troquelado de *Para la voz*. Con `pages: 'body'` no sale en la cubierta.
+
+### 6 · Cerrar en un campo rojo
+
+<Excerpt region="finale" />
+
+Los cinco últimos peldaños son un `:::callout` propio, fijo al pie de la página y tan ancho como ella. La valla de dentro toma el estilo `shout`: Sofia Sans Extra Condensed 900 a 29 pt. El colofón es un segundo recuadro debajo, y la tira de papel entre los dos es la línea blanca de un cartel.
+
+## Errores frecuentes
+
+- Un verso que de verdad empieza por un signo más se escribe `\+`.
+- En un cuerpo mayor, los peldaños de un verso largo se quedan sin sitio y los últimos retroceden, lo que parece un error. La frase del campo rojo pide 123 mm a 29 pt; mira el verso más largo antes de agrandarla.

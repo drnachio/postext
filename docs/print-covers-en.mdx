@@ -7,7 +7,7 @@ export const metadata = {
   lang: 'en',
   lastUpdated: '2026-11-23',
   readingTime: '21 min',
-  order: 41,
+  order: 42,
   plainSummary: "This page is about the cover of a printed book: the sheet that wraps the pages, with the back, the spine and the front, and sometimes flaps, a dust jacket or endpapers. A book can be printed in several versions, such as a paperback and a hardcover, and each version has its own binding and its own ISBN. Postext works out how wide the spine is from the number of pages and the paper, and builds the sheet at the size the printer needs, with the bleed and the fold marks. The design of the cover lives in the settings and its texts in a Markdown document, and the title and author come from the book's own details. The page shows how to do all this in the Sandbox, from the command line and from code.",
 };
 
@@ -72,7 +72,7 @@ Each version names its binding by a profile's id, or carries the profile itself.
 - `caseMaterial`: on a case, `printed` (the cover printed and laminated over the boards, the default) or `cloth` (stamped, usually under a jacket).
 - `overrides`: measures in mm this version sets for itself over its profile's, when the printer asks for a different joint on this one book.
 - `spineOverride`: the spine in mm as the printer gives it, in place of the calculated one.
-- `spineText`: how the spine is lettered: `direction` falling (`topToBottom`, as ISO 6357 has it and the default, read the right way up when the book lies face up) or rising (`bottomToTop`, the older Spanish way), and `minSpine`, the narrowest spine that takes text (6 mm by default). Falling is the default since postext 1.93; in 1.92 an unset direction rose, so a book made then that should keep its rising spine names `bottomToTop`.
+- `spineText`: how the spine is lettered: `direction` falling (`topToBottom`, as ISO 6357 has it and the default, read the right way up when the book lies face up) or rising (`bottomToTop`, the older Spanish way, and the default of a book in a language written in Cyrillic, since postext 1.100), and `minSpine`, the narrowest spine that takes text (6 mm by default). Falling is the default since postext 1.93; in 1.92 an unset direction rose, so a book made then that should keep its rising spine names `bottomToTop`.
 
 `production.collection` names the collection or multi-volume work the book belongs to:
 

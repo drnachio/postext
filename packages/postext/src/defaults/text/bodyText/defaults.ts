@@ -122,6 +122,8 @@ export const DEFAULT_BODY_TEXT_CONFIG: ResolvedBodyTextConfig = {
   citationBreakPenalty: 10000,
   operatorBreaks: 'allow',
   operatorBreakPenalty: 10000,
+  wordTies: 'allow',
+  wordTiePenalty: 50000,
   avoidRuntsInLists: true,
   tightenRunts: true,
   maxRuntTracking: 10,

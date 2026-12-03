@@ -3,9 +3,21 @@ import type { CjkRegion, DigitSystem, HyphenationLocale, LocaleTag, NumeralsSett
 /** The languages whose hyphenation patterns ship with the engine. */
 export const HYPHENATION_LOCALES: readonly HyphenationLocale[] = Object.freeze([
   'en-us', 'es', 'fr', 'de', 'it', 'pt', 'ca', 'nl', 'el', 'grc',
+  'ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn',
 ] as const);
 
 const BUNDLED = new Set<string>(HYPHENATION_LOCALES);
+
+/** The languages written in Cyrillic among them, whose patterns read
+ *  Cyrillic letters only. */
+const CYRILLIC_LOCALES: ReadonlySet<string> = new Set(['ru', 'uk', 'be', 'bg', 'sr', 'mk', 'kk', 'ky', 'tt', 'ba', 'tg', 'mn']);
+
+/** Whether `locale`'s patterns are those of a language in Cyrillic. */
+export function isCyrillicLocale(locale: HyphenationLocale): boolean {
+  return CYRILLIC_LOCALES.has(locale);
+}
+
+const SERBIAN_SUBTAGS: ReadonlySet<string> = new Set(['sh', 'bs', 'cnr']);
 
 /** The primary language subtag of a BCP 47 tag, lower-cased (`'pt_BR'` →
  *  `'pt'`, `'en-us'` → `'en'`). The key of the built-in string tables. */
@@ -79,6 +91,15 @@ function maximize(tag: string): Intl.Locale | undefined {
  *  `zh-Hant`; `'Latn'` for `en`. `undefined` for a missing or invalid tag. */
 export function localeScript(tag: unknown): string | undefined {
   return isTag(tag) ? maximize(tag)?.script : undefined;
+}
+
+/** The language of a tag written in Cyrillic (`'ru'`, `'uk-UA'`, `'sr'`,
+ *  `'kk'`; Serbo-Croatian, Bosnian and Montenegrin in Cyrillic read as
+ *  Serbian), undefined for any other: `'sr-Latn'`, `'uz'`, `'en'`. */
+export function cyrillicLanguageOf(tag: unknown): string | undefined {
+  if (localeScript(tag) !== 'Cyrl') return undefined;
+  const language = languageOf(tag);
+  return SERBIAN_SUBTAGS.has(language) ? 'sr' : language;
 }
 
 /** Scripts written from right to left (ISO 15924 codes): Arabic (and its
@@ -269,7 +290,7 @@ export interface DocumentLanguage {
 
 /** The document languages with built-in strings, in the order a language
  *  picker lists them: the hyphenation languages (Greek, monotonic and
- *  polytonic, last of them), then Chinese in
+ *  polytonic, after the Latin ones, then the Cyrillic ones), then Chinese in
  *  Simplified characters, in Traditional characters (Taiwan) and in
  *  Traditional characters as set in Hong Kong, then Japanese, then Arabic
  *  — bare, as set in Egypt and as set in Morocco. The strings are the same
@@ -287,6 +308,18 @@ export const DOCUMENT_LANGUAGES: readonly DocumentLanguage[] = Object.freeze([
   { tag: 'nl', name: 'Nederlands' },
   { tag: 'el', name: 'Ελληνικά' },
   { tag: 'grc', name: 'Ἀρχαία ἑλληνικά' },
+  { tag: 'ru', name: 'Русский' },
+  { tag: 'uk', name: 'Українська' },
+  { tag: 'be', name: 'Беларуская' },
+  { tag: 'bg', name: 'Български' },
+  { tag: 'sr', name: 'Српски' },
+  { tag: 'mk', name: 'Македонски' },
+  { tag: 'kk', name: 'Қазақша' },
+  { tag: 'ky', name: 'Кыргызча' },
+  { tag: 'tt', name: 'Татарча' },
+  { tag: 'ba', name: 'Башҡортса' },
+  { tag: 'tg', name: 'Тоҷикӣ' },
+  { tag: 'mn', name: 'Монгол' },
   { tag: 'zh-Hans', name: '中文（简体）' },
   { tag: 'zh-Hant', name: '中文（繁體）' },
   { tag: 'zh-Hant-HK', name: '中文（香港）' },
@@ -313,6 +346,11 @@ export function matchHyphenationLocale(tag: string): HyphenationLocale | undefin
   // Greek written with the polytonic accents (`el-polyton`, the registered
   // variant) takes the polytonic patterns, as Ancient Greek (`grc`) does.
   if (lang === 'el' && /(?:^|-)polyton(?:-|$)/.test(t)) return 'grc';
+  // Serbo-Croatian, Bosnian and Montenegrin in Cyrillic take the Serbian
+  // patterns. A language also written in another script (`sr-Latn`,
+  // `kk-Latn`, `mn-Mong`) has patterns for Cyrillic only.
+  if (SERBIAN_SUBTAGS.has(lang)) return localeScript(t) === 'Cyrl' ? 'sr' : undefined;
+  if (CYRILLIC_LOCALES.has(lang)) return localeScript(t) === 'Cyrl' ? (lang as HyphenationLocale) : undefined;
   return BUNDLED.has(lang) ? (lang as HyphenationLocale) : undefined;
 }
 

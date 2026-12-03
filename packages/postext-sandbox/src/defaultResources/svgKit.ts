@@ -44,8 +44,9 @@ export const SERIF_JA = "'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', '
  *  after it are what the previews fall back on. */
 export const FONT_AR = "'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Geeza Pro', 'Segoe UI', Tahoma, sans-serif";
 
-/** The labels' typeface in the Greek edition (#1730): Geist has no Greek,
- *  so the labels are set in the edition's own sans, Inter, which sets their
+/** The labels' typeface in the Greek (#1730) and Russian (#1747) editions:
+ *  Geist has no Greek and no Cyrillic, so the labels are set in the
+ *  editions' own sans, Inter, which sets their
  *  Latin words too (the PDF sets a whole run in the first family of the
  *  list it can provide). The system faces after it are what the previews
  *  fall back on. */
@@ -92,14 +93,15 @@ export function mirrorSvg(svg: string): string {
  *  sets them in {@link FONT_AR}, upright, right to left (`direction="rtl"`):
  *  a label turned back by {@link mirrorFragment} keeps its anchor, which now
  *  names its mirrored end; any other keeps the place it had, its `start`
- *  and `end` swapped. The Greek edition sets them in {@link FONT_EL}. Latin
+ *  and `end` swapped. The Greek and Russian editions
+ *  set them in {@link FONT_EL}. Latin
  *  editions are returned as drawn. */
 export function localizeFigure(svg: string, lang: GuideLang): string {
   if (lang === 'zh-Hans' || lang === 'ja') {
     const face = lang === 'ja' ? FONT_JA : FONT_ZH;
     return svg.split(`font-family="${FONT}"`).join(`font-family="${face}"`).split(' font-style="italic"').join('');
   }
-  if (lang === 'el') return svg.split(`font-family="${FONT}"`).join(`font-family="${FONT_EL}"`);
+  if (lang === 'el' || lang === 'ru') return svg.split(`font-family="${FONT}"`).join(`font-family="${FONT_EL}"`);
   if (lang !== 'ar') return svg;
   const labelled = svg.replace(/<text\b[^>]*>/g, (tag) => {
     if (!tag.includes(`font-family="${FONT}"`)) return tag;

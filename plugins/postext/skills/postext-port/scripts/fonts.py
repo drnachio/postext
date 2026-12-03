@@ -25,7 +25,9 @@
       the macrons of rōmaji, ō ū). An Arabic face: `--ranges
       latin,punct,arabic` (the whole Arabic block, so the tatweel kashida
       inserts and the joining forms stay; GSUB/GPOS are kept, without them
-      letters print isolated).
+      letters print isolated). A Cyrillic face: `--ranges
+      latin,punct,cyrillic` (with the letters of Kazakh, Tatar, Mongolian…,
+      the stress mark and №; `locl` is kept for Bulgarian and Serbian).
 
   fonts.py scale FONT --factor 1.10 --family "Garamond 110" --out fonts/
       A horizontally scaled copy (layout apps set body text at 105-110 %
@@ -69,7 +71,7 @@ RANGES = {
     "latin": [(0x20, 0x7E), (0xA0, 0xFF)],
     "latin-ext": [(0x100, 0x24F), (0x1E00, 0x1EFF)],
     "greek": [(0x370, 0x3FF)],
-    "cyrillic": [(0x400, 0x4FF)],
+    "cyrillic": [(0x400, 0x52F), (0x301, 0x301), (0x2116, 0x2116)],
     "punct": [(0x2000, 0x206F), (0x20A0, 0x20CF), (0x2100, 0x214F)],
     "supsub": [(0x2070, 0x209F)],
     "arrows": [(0x2190, 0x21FF)],

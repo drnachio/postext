@@ -1,0 +1,246 @@
+{/* docs/cyrillic-layout-ca.mdx */}
+
+export const metadata = {
+  title: 'Composició en ciríl·lic',
+  sidebarTitle: 'Composició en ciríl·lic',
+  description: "Com compon Postext el rus, l'ucraïnès, el bielorús, el búlgar, el serbi, el macedoni i les altres llengües escrites en ciríl·lic: partició de mots, paraules que van juntes, diàlegs, notes numerades per pàgina, títols de taula, numeració amb lletres, nombres en paraules, citacions segons GOST, formats de plec i lloms",
+  lang: 'ca',
+  lastUpdated: '2026-12-02',
+  readingTime: '14 min',
+  order: 35,
+  plainSummary: "Aquesta pàgina explica com compon Postext els llibres en rus i en les altres llengües que s'escriuen amb lletres ciríl·liques. La llengua del document ho fixa gairebé tot: per on es parteixen els mots, quines paraules curtes es queden amb la següent, com es numeren les notes i com es titulen les taules. Cada llengua segueix el seu costum, de manera que un llibre serbi no s'assembla a un de rus. Tots aquests paràmetres es poden canviar. La pàgina acaba amb exemples en diverses llengües i amb els límits que queden.",
+};
+
+# Composició en ciríl·lic
+
+**Una pàgina russa es reconeix abans de llegir-la: pels sagnats, els guions llargs, els asteriscs al peu i les paraules que es nega a separar.**
+
+Postext compon les llengües escrites en ciríl·lic amb el mateix Markdown i la mateixa configuració que qualsevol altra, d'esquerra a dreta, amb l'algorisme de tall de línies que descriu [Justificació](/ca/docs/justification). El que canvia és el costum. Els editors i caixistes de Moscou, Kíiv, Sofia o Belgrad treballen amb regles pròpies, i la llengua del document les porta: `locale: 'ru'` dona a un llibre les notes, els títols de taula, els lligams entre paraules i els textos integrats que hi posaria un caixista rus. Aquesta pàgina recull el que rep cada llengua, el paràmetre de què depèn i com canviar-lo. La [referència de configuració](/ca/docs/configuration-language#llengua-del-document) té totes les claus amb el seu valor per defecte.
+
+Les regles del rus segueixen la *Справочная книга редактора и корректора* de Miltxin i Txeltsova, les normes GOST per a llibres i la pràctica de la impremta russa del segle XX; les referències són al final.
+
+## Començar un llibre en ciríl·lic
+
+Fixa la llengua del document i un tipus de lletra amb lletres ciríl·liques. Tota la resta d'aquesta pàgina se'n deriva o té un valor per defecte:
+
+```ts
+const config: PostextConfig = {
+  locale: 'ru',
+  bodyText: {
+    fontFamily: 'PT Serif',
+    textAlign: 'justify',
+    firstLineIndent: { value: 1.5, unit: 'em' },
+    indentAfterHeading: true, // tots els paràgrafs porten sagnat, també el primer
+  },
+  headings: { fontFamily: 'PT Sans' },
+};
+```
+
+L'etiqueta pot portar regió (`ru-RU`, `uk-UA`, `sr-RS`). Una llengua que s'escriu també en una altra escriptura pren els costums del ciríl·lic només quan la seva etiqueta es llegeix com a ciríl·lica: `sr` i `sr-Cyrl` sí, `sr-Latn` no; `kk` i `mn` sí, `kk-Latn` i `mn-Mong` no.
+
+<table>
+  <thead>
+    <tr><th>Llengua</th><th>Etiqueta</th><th>Partició de mots</th><th>Figura, taula</th><th>Notes</th><th>Títol de taula</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Rus</td><td><code>ru</code></td><td>patrons</td><td>Рис., Таблица</td><td>per pàgina</td><td>en dues línies</td></tr>
+    <tr><td>Ucraïnès</td><td><code>uk</code></td><td>patrons</td><td>Рис., Таблиця</td><td>per pàgina</td><td>en dues línies</td></tr>
+    <tr><td>Bielorús</td><td><code>be</code></td><td>patrons</td><td>Мал., Табліца</td><td>per pàgina</td><td>en dues línies</td></tr>
+    <tr><td>Búlgar</td><td><code>bg</code></td><td>patrons</td><td>Фиг., Таблица</td><td>per capítol</td><td>en dues línies</td></tr>
+    <tr><td>Serbi</td><td><code>sr</code></td><td>patrons</td><td>Слика, Табела</td><td>per capítol</td><td>en una línia</td></tr>
+    <tr><td>Macedoni</td><td><code>mk</code></td><td>per síl·labes</td><td>Слика, Табела</td><td>per capítol</td><td>en una línia</td></tr>
+    <tr><td>Kazakh</td><td><code>kk</code></td><td>per síl·labes</td><td>Сурет, Кесте</td><td>per pàgina</td><td>en dues línies</td></tr>
+    <tr><td>Kirguís</td><td><code>ky</code></td><td>per síl·labes</td><td>Сүрөт, Таблица</td><td>per pàgina</td><td>en dues línies</td></tr>
+    <tr><td>Tàtar</td><td><code>tt</code></td><td>per síl·labes</td><td>Рәсем, Таблица</td><td>per pàgina</td><td>en dues línies</td></tr>
+    <tr><td>Baixkir</td><td><code>ba</code></td><td>per síl·labes</td><td>Һүрәт, Таблица</td><td>per pàgina</td><td>en dues línies</td></tr>
+    <tr><td>Tadjik</td><td><code>tg</code></td><td>per síl·labes</td><td>Расм, Ҷадвал</td><td>per pàgina</td><td>en dues línies</td></tr>
+    <tr><td>Mongol</td><td><code>mn</code></td><td>patrons</td><td>Зураг, Хүснэгт</td><td>per pàgina</td><td>en dues línies</td></tr>
+  </tbody>
+</table>
+
+El serbocroat, el bosnià i el montenegrí escrits en ciríl·lic (`sh-Cyrl`, `bs-Cyrl`, `cnr-Cyrl`) es llegeixen com el serbi. Qualsevol altra llengua escrita en ciríl·lic (txuvaix, osseta, uzbek en ciríl·lic…) rep els costums, sense patrons de partició propis: fixa `bodyText.hyphenation.enabled: false` i passa els [tipus de recurs](/ca/docs/configuration-resources) en la seva llengua.
+
+## Partició de mots en dotze llengües
+
+El rus, l'ucraïnès, el bielorús, el búlgar, el serbi i el mongol es parteixen amb els patrons del projecte hyph-utf8; el macedoni, el kazakh, el kirguís, el tàtar, el baixkir i el tadjik, que no en tenen amb llicència oberta, per les regles sil·làbiques de les seves ortografies. En totes:
+
+- cap línia no comença per ь, ъ o una й que tanca síl·laba, i cap lletra no queda sola en un extrem de la paraula;
+- l'apòstrof pertany a la seva paraula i no s'hi talla al costat (ucraïnès *об’єднання*, bielorús *аб’ява*);
+- l'accent s'ignora quan es busca el tall i es queda amb la seva vocal (*за́мок*, *замо́к*);
+- un guionet opcional escrit al Markdown decideix la paraula a mà.
+
+Una paraula partida amb els patrons es llegeix com la parteixen els seus lectors: en rus *типо-гра-фия*, en ucraïnès *дру-кар-ня*, en búlgar *кни-го-пе-чат*, en serbi *штам-па-ри-ја*, en kazakh *мек-теп*, en mongol *хэв-лэл*. Un bloc en una altra llengua pren els patrons d'aquesta llengua quan el seu contenidor l'anomena, `:::paragraphs{lang=uk}`, i també un tram aïllat, `:ltr[…]{lang=uk}` (vegeu [Partició de mots](/ca/docs/configuration-language#partició-de-mots)).
+
+## Paraules que van juntes
+
+Els editors russos no separen certes paraules a final de línia, i tampoc els de les llengües veïnes. `bodyText.wordTies` les manté juntes (des de postext 1.100):
+
+- **paraules curtes**: una preposició, conjunció o partícula de poques lletres es queda amb la paraula següent (*в лесу*, *и он*, *не знал*), i una partícula enclítica amb l'anterior (*сказал бы*, *он же*);
+- **noms**: les inicials amb el cognom, a una banda o a l'altra (*А. С. Пушкин*, *Пушкин А. С.*);
+- **números**: un número amb la seva unitat o el seu signe (*5 кг*, *XIX в.*, *1812 г.*, *№ 7*, *§ 3*) i els grups d'un de gran (*1 000 000*);
+- **abreviatures**: les parts de *и т. д.* i *н. э.*, i una abreviatura amb allò que anuncia (*рис. 5*, *с. 14*, *им. Чехова*);
+- **el guió llarg**, que no comença cap línia: *жизнь — это*.
+
+Cada llengua té la seva llista de paraules; una que no en té (kazakh, kirguís, tàtar, baixkir, mongol) manté els números, els noms i el guió llarg. Els lligams valen en paràgrafs, encapçalaments, peus, notes i cel·les de taula, i així no cal escriure espais indivisibles al llarg de tot un llibre.
+
+El paràmetre admet els nivells de les altres [regles de composició](/ca/docs/configuration-text#text-de-cos): `'avoid'`, el valor per defecte en aquestes llengües, posa preu a un tall en aquest punt amb `wordTiePenalty` (una paraula curta costa la meitat), de manera que l'algorisme compon el paràgraf d'una altra forma on l'espaiat entre paraules ho permet; `'warn'` compon les línies tal com surten i informa de cada tall així; `'allow'` desactiva la regla. Amb `'avoid'`, un lligam dels estrictes (un nom, un número, una abreviatura, un guió llarg, una paraula curta que obre l'oració) que s'ha hagut de trencar dona un avís `wordTie`; una paraula curta no, perquè una columna estreta no sempre la pot retenir.
+
+```ts
+bodyText: { wordTies: 'avoid', wordTiePenalty: 100000 } // línies més soltes, menys lligams trencats
+```
+
+## Diàlegs i guió llarg
+
+Una línia de diàleg s'obre amb un guió llarg i un espai. En un document en ciríl·lic aquest espai conserva l'amplada pròpia en una línia justificada, de manera que els guions d'una conversa i les paraules que els segueixen queden en una mateixa columna, i no es talla mai:
+
+```markdown
+— Куда вы идёте? — спросил он.
+
+— На станцию, — ответила она, не оборачиваясь.
+```
+
+Dins d'una frase el guió llarg s'escriu amb un espai a cada banda i es queda amb la paraula anterior. Les cometes s'escriuen com les vol cada llengua: « » amb „ “ a dins en rus, « » en ucraïnès i bielorús, „ “ en búlgar, „ ” en serbi.
+
+## Notes numerades per pàgina
+
+Un llibre rus torna a numerar les notes a peu de pàgina a cada pàgina, compon cadascuna amb sagnat de primera línia, número inclòs, i imprimeix asteriscs quan una pàgina en té poques. La llengua del document porta les tres coses (també en ucraïnès, en bielorús i en les altres llengües que la taula marca *per pàgina*):
+
+<table>
+  <thead>
+    <tr><th>Paràmetre</th><th>En un document rus</th><th>En els altres</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>footnotes.numbering</code></td><td><code>'page'</code> en les notes al peu de la columna</td><td><code>'chapter'</code></td></tr>
+    <tr><td><code>footnotes.firstLineIndent</code></td><td><code>1.5em</code></td><td><code>0</code></td></tr>
+    <tr><td><code>footnotes.symbols</code></td><td><code>['&#42;']</code></td><td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code></td></tr>
+  </tbody>
+</table>
+
+Per numerar amb asteriscs, fixa `footnotes: { numberFormat: 'symbols' }`. La crida va on la posa el Markdown, i la regla russa la posa abans del punt, la coma, els dos punts o el punt i coma, i després del signe d'interrogació, el d'exclamació o els punts suspensius:
+
+```markdown
+Он вернулся в Петербург[^1]. Кто его ждал?[^2]
+
+[^1]: Ныне Санкт-Петербург.
+
+[^2]: См. письмо от 5 мая 1837 г.
+```
+
+Una crida no deixa mai el signe que la segueix al principi de la línia següent.
+
+## Peus i títols de taula
+
+Una figura porta *Рис. 1. Подпись* sota la imatge. Una taula porta l'etiqueta a sobre, en una línia a part i a la dreta, i el títol centrat a la línia següent, sense el punt entre tots dos:
+
+```ts
+resourceTypes: defaultResourceTypes('ru'); // el que dona la llengua del document
+// l'estil de peu del tipus taula:
+// { position: 'above', labelLine: 'own', labelAlign: 'right', align: 'center' }
+```
+
+`captionStyle.labelLine: 'own'` i `labelAlign` es poden fixar en qualsevol tipus de recurs i en qualsevol llengua, i `labelLine: 'inline'` torna una taula russa a una sola línia. Cap peu no es tanca amb punt: no l'escriguis. Les taules sèrbies i macedònies porten l'etiqueta i el títol a la mateixa línia.
+
+Al text, un `:ref` imprimeix l'etiqueta en minúscula, *рис. 1* o *табл. 2*, en totes les llengües de la taula de dalt; `case="capitalize"` o `style="full"` serveix per obrir una frase.
+
+## Numeració amb lletres i paraules
+
+Una llista, un encapçalament o una pàgina poden comptar amb les lletres d'un alfabet. Cada sèrie omet les lletres que les seves llistes no fan servir (en rus, ё, й, ъ, ы, ь):
+
+<table>
+  <thead>
+    <tr><th>Format de número</th><th>Compta</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>lower-russian</code>, <code>upper-russian</code></td><td>а, б, в, г, д, е, ж, з, и, к…</td></tr>
+    <tr><td><code>lower-ukrainian</code>, <code>upper-ukrainian</code></td><td>а, б, в, г, д, е, є, ж, з, и, і…</td></tr>
+    <tr><td><code>lower-belorussian</code>, <code>upper-belorussian</code></td><td>а, б, в, г, д, е, ё, ж, з, і, й…</td></tr>
+    <tr><td><code>lower-bulgarian</code>, <code>upper-bulgarian</code></td><td>а, б, в, г, д, е, ж, з, и, й, к…</td></tr>
+    <tr><td><code>lower-serbian</code>, <code>upper-serbian</code></td><td>а, б, в, г, д, ђ, е, ж, з, и, ј…</td></tr>
+    <tr><td><code>lower-macedonian</code>, <code>upper-macedonian</code></td><td>а, б, в, г, д, ѓ, е, ж, з, ѕ, и…</td></tr>
+  </tbody>
+</table>
+
+En una plantilla de numeració o en un format de número de pàgina, `а` i `А` (les lletres ciríl·liques) designen la sèrie de la llengua del document. La llista russa clàssica compta 1), а), amb parèntesi i sense punt:
+
+```ts
+orderedLists: {
+  levels: [
+    { level: 1, numberFormat: 'decimal', separator: ')' },
+    { level: 2, numberFormat: 'lower-russian', separator: ')' },
+  ],
+},
+```
+
+Els números de capítol es poden escriure en lletres en rus, ucraïnès, bielorús, búlgar, serbi i macedoni ([Nombres en lletres](/ca/docs/configuration-headings#nombres-en-lletres)), concordats amb el nom que porta un capítol en cadascuna: *Глава {'{1:ordinal}'}* dona *Глава первая* i *Глава двадцать первая*; *Розділ {'{1:ordinal}'}*, *Розділ перший*; *Глава {'{1:ordinal}'}* en búlgar, *Глава двадесет и първа*; *Поглавље {'{1:ordinal}'}*, *Поглавље прво*. Els modificadors `-masculine`, `-feminine` i `-neuter` fan concordar les paraules amb un altre nom: *Часть {'{1:ordinal}'}* està bé com està, i *Том {'{1:ordinal-masculine}'}* dona *Том первый*.
+
+## Citacions, bibliografia i índex analític
+
+`citations.style` admet dos estils de la norma russa ГОСТ Р 7.0.5-2008, `gost-r-7-0-5-2008` (autor i any entre claudàtors) i `gost-r-7-0-5-2008-numeric` (números), amb les configuracions regionals CSL del rus, l'ucraïnès, el búlgar, el serbi en totes dues escriptures i el mongol. Les altres llengües de la taula prenen la que anomeni `citations.locale`. La bibliografia es titula *Список литературы* en rus, i de manera equivalent en les altres.
+
+L'índex analític ordena ё amb е i deixa й a part en rus, dona lletra pròpia a ґ, є, і, ї en ucraïnès i a ђ, ј, љ, њ, ћ, џ en serbi, i imprimeix *См.* i *См. также* abans de les remissions, després d'una coma.
+
+## Matemàtiques
+
+Les fórmules coneixen els operadors dels llibres de text russos: `\tg`, `\ctg`, `\cosec`, `\arctg`, `\arcctg`, `\arcsec`, `\arccosec`, `\sh`, `\ch`, `\th` i `\cth`, en rodona com `\sin`. Escriu la coma decimal com a `3{,}14`, perquè no la segueixi cap espai, i ⩽ ⩾ com a `\leqslant` i `\geqslant`. Les lletres ciríl·liques es componen amb el disseny de la mateixa fórmula, en rodona a `F_{\text{тр}}` o `\text{если}` i en cursiva quan van soltes.
+
+## Formats i lloms
+
+La impremta en rus anomena un llibre pel seu plec i els fulls que en surten. `page.sizePreset` admet els formats de plec de la norma GOST 5773, ja tallats:
+
+<table>
+  <thead>
+    <tr><th>Preset</th><th>Pàgina</th><th>Ús</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>70x90/32</code></td><td>107 × 165 mm</td><td>llibre de butxaca</td></tr>
+    <tr><td><code>84x108/32</code></td><td>130 × 200 mm</td><td>novel·la</td></tr>
+    <tr><td><code>60x90/16</code></td><td>145 × 215 mm</td><td>llibre de text, assaig</td></tr>
+    <tr><td><code>70x108/16</code></td><td>170 × 260 mm</td><td>obra de consulta</td></tr>
+    <tr><td><code>84x108/16</code></td><td>205 × 260 mm</td><td>llibre il·lustrat, revista</td></tr>
+    <tr><td><code>60x84/8</code></td><td>205 × 290 mm</td><td>àlbum, revista</td></tr>
+  </tbody>
+</table>
+
+La retolació del [llom](/ca/docs/print-covers) imprès puja, de peu a cap, en un llibre en qualsevol d'aquestes llengües (`spineText.direction: 'bottomToTop'`), mentre que la d'un llibre en català baixa.
+
+## Èmfasi, accents i vers
+
+- **Lletres espaiades** (разрядка): l'èmfasi antic de la impremta russa és un [estil de caràcter](/ca/docs/configuration-styles) amb `letterSpacing`, que es crida en el text amb `:span[слово]{style="razryadka"}`.
+- **Accents**: s'escriuen com a U+0301 després de la vocal (*сто́ит*, *стои́т*); la partició de mots i la cerca els passen per alt, i un tipus de lletra sense les àncores del signe surt a [Revisió](/ca/docs/sandbox-design-checks) com a glif que falta.
+- **Vers escalonat** (лесенка): cada graó comença per `+` dins d'un bloc [`:::verse`](/ca/docs/document-format-directives#verse); arrenca on ha acabat l'anterior i cap pàgina no el separa del seu vers.
+- **Formes locals de les lletres**: el text es compon en la llengua del document, de manera que un tipus de lletra que les tingui dibuixa les formes búlgares de *в г д ж з и й к л п т ц ш щ ю* i la cursiva sèrbia i macedònia de *б г д п т* ([`bodyText.shapingLanguage`](/ca/docs/configuration-text#text-de-cos)). Un bloc amb un contenidor que declara una llengua (`:::paragraphs{lang=bg}`) pren les formes i les paraules unides d'aquella llengua.
+
+## Exemples en sis llengües
+
+Cada línia obre un llibre en la seva llengua, amb `locale`, o un passatge d'un altre llibre, amb `:::paragraphs{lang=…}`; aleshores es parteix com demana aquesta llengua.
+
+- **Rus**: <span lang="ru">Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастлива по-своему.</span> (Толстой)
+- **Ucraïnès**: <span lang="uk">Реве та стогне Дніпр широкий, сердитий вітер завива.</span> (Шевченко)
+- **Búlgar**: <span lang="bg">Тая прохладна майска вечер чорбаджи Марко, гологлав, по халат, вечеряше с челядта си на двора.</span> (Вазов)
+- **Serbi**: <span lang="sr">Пиши као што говориш и читај како је написано.</span> (Вук Караџић)
+- **Kazakh**: <span lang="kk">Ғылым таппай мақтанба, орын таппай баптанба.</span> (Абай)
+- **Macedoni**: <span lang="mk">Како на вратот ѓердани ниски камења студени, така на плешки легнале та натежнале.</span> (Рацин)
+
+El [Receptari](/ca/cookbook) té pàgines senceres en aquestes llengües, i la guia del mateix Sandbox, [una edició en rus](/ca/sandbox#preset=postext-guide&lang=ru).
+
+## Al Sandbox
+
+**Disseny › Escriptura** fixa la llengua del document; en triar Русский, Українська o qualsevol altra llengua de la taula arriben els valors per defecte d'aquesta pàgina. Els lligams entre paraules són a **Disseny › Composició › Inici i final de línia**; el sagnat de primera línia de les notes, a **Notes a peu de pàgina**; l'etiqueta en una línia a part, a l'estil de peu de cada tipus de recurs, i les lletres ciríl·liques, a tots els selectors de format de número. Els formats de plec surten sota **Formats de plec GOST** al format de pàgina.
+
+## Límits coneguts
+
+- **Citacions**: el projecte CSL no té configuració regional per al bielorús, el kazakh, el kirguís, el tàtar, el baixkir, el tadjik ni el macedoni; aquests documents imprimeixen els termes en anglès tret que `citations.locale` n'anomeni una altra, com `ru-RU`.
+- **Bibliografia GOST**: la norma del 2018 per a registres bibliogràfics (ГОСТ Р 7.0.100) encara no té estil aquí.
+- **Nombres en paraules**: només en les sis llengües eslaves; les altres imprimeixen xifres o paraules en anglès.
+- **Lligams**: un lligam no es llegeix a través d'un canvi d'estil que no deixa un espai simple entre les dues paraules, ni dins dels textos d'un disseny.
+- **Fitxers de Word**: un `.docx` deixa l'etiqueta d'una taula a la línia del títol.
+- **L'eslau eclesiàstic** no s'admet: no hi ha sistema de numerals, signe d'abreviatura ni patrons per a ell.
+
+## Referències
+
+- А. Э. Мильчин, Л. К. Чельцова, *Справочная книга редактора и корректора*, 2a ed., 1985; *Справочник издателя и автора*.
+- ГОСТ 5773-90, *Издания книжные и журнальные. Форматы*.
+- ГОСТ Р 7.0.5-2008, *Библиографическая ссылка*.
+- Els patrons [hyph-utf8](https://www.hyphenation.org/) del rus, l'ucraïnès, el bielorús, el búlgar, el serbi i el mongol.
+- W3C, [Ready-made Counter Styles](https://www.w3.org/TR/predefined-counter-styles/).
+- Els estils i les configuracions regionals de [Citation Style Language](https://citationstyles.org/).

@@ -28,10 +28,13 @@ describe("the docs' YouTube films (#1374)", () => {
       const messages = JSON.parse(fs.readFileSync(path.join(WEB_DIR, "messages", `${locale}.json`), "utf8"));
       for (const film of FILMS) {
         const { id, duration } = youtubeCut(film, locale);
-        // Every locale plays a cut of its own: none falls back to English.
+        // Every locale with cuts plays one of its own: none falls back to English.
         expect(ownYouTubeCut(film, mediaLang(locale)), `${film} ${locale} own cut`).toBeTruthy();
-        expect(ids.has(id), `${film} ${locale}: ${id} used twice`).toBe(false);
-        ids.add(id);
+        // A locale without its own cuts (Russian, for now) plays the English ones.
+        if (mediaLang(locale) === locale) {
+          expect(ids.has(id), `${film} ${locale}: ${id} used twice`).toBe(false);
+          ids.add(id);
+        }
         expect(duration).toMatch(/^\d+:\d\d$/);
         expect(messages.YouTubeVideos[film], `${film} ${locale}`).toBeTruthy();
         expect(fs.existsSync(path.join(WEB_DIR, "public", youtubePoster(id))), `${film} ${locale} poster`).toBe(true);

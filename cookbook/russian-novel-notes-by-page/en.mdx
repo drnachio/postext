@@ -1,0 +1,54 @@
+---
+title: "A Russian novel with notes counted by page"
+summary: "The first chapter of War and Peace on a 130 × 200 mm page: dialogue dashes, Tolstoy's translations of the French under asterisks, and words kept together."
+plain: "The opening of War and Peace in Russian, as a hardback of the old school. The French speeches are translated at the foot of each page, marked with asterisks that start again on the next page."
+description: "War and Peace set with Postext in Russian: locale 'ru', footnotes with asterisks numbered by page, word ties, spaced letters and spelled-out part numbers."
+question: "How do I set a Russian novel, with asterisks counted by page and words kept together?"
+aliases: ["Russian", "русский", "Cyrillic", "Tolstoy", "Толстой", "War and Peace", "Война и мир", "сноски", "asterisks", "footnotes by page", "разрядка", "84×108/32", "novel"]
+pageNotes: { "1": "The title page in two inks: a double brick-red frame, the author's name in spaced capitals, «Война и мир» large in red, the subtitle in italic, and the imprint low in the frame.", "3": "The opening: Том первый in red capitals over a short rule, Часть первая, the numeral I, then the first paragraph, indented, in French with Russian.", "4": "A verso with the author in italic over a hairline, dialogue opened by em dashes, and three notes marked *, **, *** at the foot.", "5": "The facing recto: the title and the volume in the running head, and its notes counted again from one asterisk." }
+---
+
+## What you'll build
+
+Volume I, part I, chapter I of *Война и мир* (*War and Peace*), complete, after the Complete Works (volume 9, 1937), on a page of 130 × 200 mm: the trim of the Russian sheet 84 × 108/32. The text is Old Standard at 10.5 on 13.2 pt, 34 lines of 100 mm. Anna Pavlovna and Prince Vasili speak half in French; Tolstoy's own translations stand at the foot, marked with asterisks that begin again on every page. Headings in Oranienbaum spell out *Том первый* and *Часть первая*. A title page in black and brick red comes first, with a note in the edition's language on its verso.
+
+## Method
+
+### 1 · Set the language and the asterisks
+
+The code is [the short answer](#the-short-answer) above. `locale: 'ru'` hyphenates by the Russian patterns, keeps a preposition, a number or a dash [with its word](/en/docs/cyrillic-layout#words-kept-together), and [counts the notes by page](/en/docs/cyrillic-layout#notes-counted-by-page). `numberFormat: 'symbols'` sets the count in asterisks. The mark is typed where Russian puts it, before a full stop or a comma and after a question mark, and the engine never lets the stop fall to the next line. A 100 mm measure is tight for so many ties, hence a little tracking. Each French passage sits in `:ltr[…]{lang=fr}`, so it divides by the French patterns.
+
+### 2 · Take the page from the sheet
+
+<Excerpt region="page" />
+
+`sizePreset: '84x108/32'` gives the 130 × 200 mm of [GOST 5773](/en/docs/cyrillic-layout#formats-and-spines). The bottom margin is worked out from 34 lines, and `mirror` turns the sides over on versos.
+
+### 3 · Space a word, stress a vowel
+
+<Excerpt region="stress" />
+
+Russian books of the period spaced out a word to stress it. [Разрядка](/en/docs/cyrillic-layout#emphasis-stress-and-verse) is a character style with `letterSpacing`, used for the edition's two italic words, *грипп* and *рап*. A stress is U+0301 after the vowel, as in *что́* and *сто́ит*.
+
+### 4 · Spell out the volume and the part
+
+<Excerpt region="volume" />
+
+[`{1:ordinal-masculine}`](/en/docs/cyrillic-layout#numbering-in-letters-and-words) and `{2:ordinal}` write the counters as words in the document's language, and `numberPosition: 'replace'` prints them in place of the heading. The Markdown holds `# Том` and `## Часть` and a copy editor never retypes a number.
+
+### 5 · Run the heads
+
+<Excerpt region="heads" />
+
+The author stands over the versos and the title with its volume over the rectos, in italic above a hairline. `pages: 'body'` clears the opening, which takes a drop folio.
+
+### 6 · Print a title page in two inks
+
+<Excerpt region="front" />
+
+The frame sits in the section's header slot, where it can cover the page; the texts come from the title and its attributes.
+
+## Pitfalls
+
+- More than three or four asterisks on a page slow the reader down: page 9 reaches five. Join the translations of one speech in a single note, as this recipe does, or print figures with `numberFormat: 'decimal'`.
+- A note mark typed after the full stop stays there. The order belongs to the Markdown.

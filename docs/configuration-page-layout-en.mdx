@@ -147,12 +147,18 @@ A comic book read right to left is bound on the right too: `'auto'` gives the ri
     <tr><td><code>'berliner'</code></td><td>315 mm</td><td>470 mm</td><td>Berliner newspapers</td></tr>
     <tr><td><code>'tabloid'</code></td><td>280 mm</td><td>430 mm</td><td>Tabloid newspapers</td></tr>
     <tr><td><code>'compact'</code></td><td>297 mm</td><td>420 mm</td><td>Compact newspapers (a broadsheet folded in half)</td></tr>
+    <tr><td><code>'70x90/32'</code></td><td>107 mm</td><td>165 mm</td><td>Pocket books (sheet 70 × 90 cm, 32 leaves)</td></tr>
+    <tr><td><code>'84x108/32'</code></td><td>130 mm</td><td>200 mm</td><td>Novels</td></tr>
+    <tr><td><code>'60x90/16'</code></td><td>145 mm</td><td>215 mm</td><td>Textbooks, essays</td></tr>
+    <tr><td><code>'70x108/16'</code></td><td>170 mm</td><td>260 mm</td><td>Reference books</td></tr>
+    <tr><td><code>'84x108/16'</code></td><td>205 mm</td><td>260 mm</td><td>Illustrated books, magazines</td></tr>
+    <tr><td><code>'60x84/8'</code></td><td>205 mm</td><td>290 mm</td><td>Albums, magazines</td></tr>
   </tbody>
 </table>
 
 <Illustration name="PageSizes" data='{"title": "Page size presets", "desc": "The four built-in page size presets drawn to scale: pocket 11×17, paperback 12×19, textbook 17×24 and near-A4 21×28 cm.", "caption": "The presets drawn to scale.", "sizes": [{"name": "11×17", "dims": "Pocket", "wmm": 110, "hmm": 170}, {"name": "12×19", "dims": "Paperback", "wmm": 120, "hmm": 190}, {"name": "17×24", "dims": "Textbook", "wmm": 170, "hmm": 240}, {"name": "21×28", "dims": "~A4", "wmm": 210, "hmm": 280}]}' />
 
-The four newspaper formats are new in postext 1.18 and are left out of the drawing: a broadsheet page has almost four times the area of a 21 × 28 one. They are usually set with the [`'multiple'` layout](#layout-types); six columns are common on a broadsheet and five on a tabloid.
+The six sheet formats of Russian-language printing (since postext 1.100) give the trimmed page of GOST 5773; they are left out of the drawing, and so are the four newspaper formats, new in postext 1.18: a broadsheet page has almost four times the area of a 21 × 28 one. The newspapers are usually set with the [`'multiple'` layout](#layout-types); six columns are common on a broadsheet and five on a tabloid.
 
 ### Baseline grid
 
@@ -332,6 +338,8 @@ Three settings choose a numbering format, and each grew its own spelling: page l
     <tr><td>Arabic letters, alphabetical order</td><td>أ, ب, ت, ث … ي, أأ</td><td><code>hijai</code>, <code>arabic-alpha</code>, <code>arabic-alphabetic</code>, <code>أبتث</code></td></tr>
     <tr><td>Abjad numerals</td><td>ا, ب … يا (11), غتمو (1446)</td><td><code>arabic-abjad</code></td></tr>
     <tr><td>Abjad numerals, Maghrebi values</td><td>ص (60), ض (90), ش (1000)</td><td><code>arabic-abjad-maghrebi</code>, <code>maghrebi-abjad</code></td></tr>
+    <tr><td>Cyrillic letters</td><td>а, б, в… я, аа</td><td><code>lower-russian</code>, <code>lower-ukrainian</code>, <code>lower-belorussian</code>, <code>lower-bulgarian</code>, <code>lower-serbian</code>, <code>lower-macedonian</code>; <code>а</code>, that of the document's language</td></tr>
+    <tr><td>Cyrillic capitals</td><td>А, Б, В… Я, АА</td><td><code>upper-russian</code>, <code>upper-ukrainian</code>, <code>upper-belorussian</code>, <code>upper-bulgarian</code>, <code>upper-serbian</code>, <code>upper-macedonian</code>; <code>А</code></td></tr>
   </tbody>
 </table>
 
@@ -340,6 +348,8 @@ The East Asian styles keep their [CSS Counter Styles](https://www.w3.org/TR/css-
 The Japanese styles (since postext 1.16) follow CSS Counter Styles too. `japanese-informal` writes 十 without a leading 一 and no 零 for an empty place (百一, 千十), and `japanese-formal` the 大字 壱 弐 参 拾 百 阡 with 壱 kept before each unit (壱拾, 壱百). CSS stops both at 9 999; Postext goes on in groups of four digits with 万 億 兆 (formal 萬 億 兆), each group keeping its 一 before a unit: 一万一 is 10 001, 一億一万 100 010 000. In a Japanese document (`ja`, `ja-JP`…) `一` means `japanese-informal`, so `第{1:一}章` prints 第百一章 there and 第一百零一章 in a Chinese one; `壹` stays the Chinese formal numerals. The kana series are the CSS lists: 48 kana in gojūon order (ゐ and ゑ included) and 47 in the order of the iroha poem; past the last they go on with two kana (ああ, いい), and they have no zero, so an item numbered 0 prints `0`. Positional kanji digits (二〇二六), the form of years and folios, are `cjk-decimal`.
 
 The Arabic styles keep the CSS names where CSS has one (`arabic-indic`, `persian`; `urdu` and `maghrebi-abjad` from the W3C *Ready-made Counter Styles* are read as `persian` and `arabic-abjad-maghrebi`). `arabic` keeps its old meaning, the European digits. `arabic-abjad` writes the additive abjad numerals of Classical Arabic and manuscript foliation, highest value first: 11 is يا, 1446 غتمو, and the thousands count goes before غ (2000 بغ, 1002 غب); past 999 999 the number prints in digits. The W3C note uses the name for a 28-letter series where 11 is ك; Postext calls that series `abjad`, the lettering of list items in abjad order (أ، ب، ج، د، هـ), and `hijai` the alphabetical order (أ، ب، ت، ث). Both write the first letter with its hamza (أ), and a heh that would stand alone as هـ, with a tatweel, so neither is read as the digits ١ and ٥; past 28 they double, as `lower-alpha` does (أأ, أب). The Maghrebi values follow the mnemonic صعفض قرست ثخذ ظغش (ص 60, ض 90); the W3C list swaps ص and ض. A single أ cannot tell the two letter series apart, so their tokens are their first four letters: `{1:أبجد}`, `{1:أبتث}`. A document's own digits are set with [`numerals`](/en/docs/configuration-language#document-digits).
+
+The Cyrillic series (since postext 1.100) are those of the W3C *Ready-made Counter Styles*, each without the letters its lists leave out (Russian ё, й, ъ, ы, ь). The letters `а` and `А` as a token are Cyrillic, not the Latin `a` and `A`.
 
 The other spellings are for configurations that nothing type-checks: JSON presets and plain JavaScript. The TypeScript types still name only each setting's own spelling — the one the Sandbox writes and the resolved configuration (`doc.config`) holds, the East Asian names included — so a typed `PostextConfig` keeps to it, and another spelling needs a cast.
 

@@ -10,6 +10,8 @@ import pt from "../../messages/pt.json";
 import fr from "../../messages/fr.json";
 import de from "../../messages/de.json";
 import itMessages from "../../messages/it.json";
+import el from "../../messages/el.json";
+import ru from "../../messages/ru.json";
 
 /** Namespaces that must say the same things in both languages. Keys that
  *  start with "_" are notes for translators, not UI strings. */
@@ -26,7 +28,7 @@ function leafKeys(tree: Tree, prefix = ""): string[] {
   });
 }
 
-const TRANSLATIONS = { es, ca, zh, ar, ja, pt, fr, de, it: itMessages } as const;
+const TRANSLATIONS = { es, ca, zh, ar, ja, pt, fr, de, it: itMessages, el, ru } as const;
 
 describe("messages", () => {
   for (const [locale, messages] of Object.entries(TRANSLATIONS)) {
@@ -44,11 +46,11 @@ describe("messages", () => {
     }
   }
 
-  // ca.json, zh.json, ar.json, ja.json, pt.json, fr.json, de.json and it.json
-  // are translated whole: every string has a Catalan, a Chinese, an Arabic, a
-  // Japanese, a Brazilian Portuguese, a French, a German and an Italian counterpart,
+  // ca.json, zh.json, ar.json, ja.json, pt.json, fr.json, de.json, it.json,
+  // el.json and ru.json are translated whole: every string has a Catalan, a Chinese, an Arabic, a
+  // Japanese, a Brazilian Portuguese, a French, a German, an Italian, a Greek and a Russian counterpart,
   // so a missing key is a translation that never landed.
-  for (const [locale, messages] of Object.entries({ ca, zh, ar, ja, pt, fr, de, it: itMessages })) {
+  for (const [locale, messages] of Object.entries({ ca, zh, ar, ja, pt, fr, de, it: itMessages, el, ru })) {
     it(`${locale} has every key of en`, () => {
       const enKeys = leafKeys(en as unknown as Tree);
       const keys = new Set(leafKeys(messages as unknown as Tree));
@@ -103,4 +105,6 @@ describe("messages parse as ICU", () => {
   it("fr", () => expect(malformed(fr as unknown as Tree, "fr")).toEqual([]));
   it("de", () => expect(malformed(de as unknown as Tree, "de")).toEqual([]));
   it("it", () => expect(malformed(itMessages as unknown as Tree, "it")).toEqual([]));
+  it("el", () => expect(malformed(el as unknown as Tree, "el")).toEqual([]));
+  it("ru", () => expect(malformed(ru as unknown as Tree, "ru")).toEqual([]));
 });

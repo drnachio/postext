@@ -14,7 +14,9 @@ type Preset = Exclude<PageSizePreset, 'custom'>;
  *  newspaper beside a pocket book would leave the book a speck. */
 const BOOKS: readonly Preset[] = ['11x17', '12x19', '17x24', '21x28'];
 const PRESS: readonly Preset[] = ['compact', 'tabloid', 'berliner', 'broadsheet'];
-const ORDER: readonly PageSizePreset[] = [...BOOKS, ...PRESS, 'custom'];
+/** The sheet formats of GOST 5773 (#1747), by their trimmed page. */
+const SHEETS: readonly Preset[] = ['70x90/32', '84x108/32', '60x90/16', '70x108/16', '84x108/16', '60x84/8'];
+const ORDER: readonly PageSizePreset[] = [...BOOKS, ...PRESS, ...SHEETS, 'custom'];
 
 /** Height of the tallest page of a family, in CSS px. */
 const DRAWN = 38;
@@ -37,6 +39,7 @@ export function PageFormatField({ value, onChange, isDefault, onReset }: PageFor
     berliner: labels.pageSizeBerliner,
     tabloid: labels.pageSizeTabloid,
     compact: labels.pageSizeCompact,
+    ...Object.fromEntries(SHEETS.map((p) => [p, p.replace('x', '×')])),
     custom: labels.custom,
   };
   return (
@@ -46,7 +49,7 @@ export function PageFormatField({ value, onChange, isDefault, onReset }: PageFor
       isDefault={isDefault}
       onReset={onReset}
       stacked
-      extraTerms={[...ORDER.map((p) => (p === 'custom' ? labels.custom : sizeText(p))), ...Object.values(names), labels.pageFormatBooks, labels.pageFormatPress]}
+      extraTerms={[...ORDER.map((p) => (p === 'custom' ? labels.custom : sizeText(p))), ...Object.values(names), labels.pageFormatBooks, labels.pageFormatPress, labels.pageFormatSheets]}
     >
       <Gallery value={value} onChange={onChange} names={names} />
     </FieldRow>
@@ -72,6 +75,12 @@ function Gallery({ value, onChange, names }: { value: PageSizePreset; onChange: 
     berliner: labels.pageSizeBerlinerDescription,
     tabloid: labels.pageSizeTabloidDescription,
     compact: labels.pageSizeCompactDescription,
+    '70x90/32': labels.pageFormatSheets,
+    '84x108/32': labels.pageFormatSheets,
+    '60x90/16': labels.pageFormatSheets,
+    '70x108/16': labels.pageFormatSheets,
+    '84x108/16': labels.pageFormatSheets,
+    '60x84/8': labels.pageFormatSheets,
     custom: labels.pageSizeCustomDescription,
   };
 
@@ -152,6 +161,7 @@ function Gallery({ value, onChange, names }: { value: PageSizePreset; onChange: 
     >
       {family(labels.pageFormatBooks, BOOKS)}
       {family(labels.pageFormatPress, PRESS)}
+      {family(labels.pageFormatSheets, SHEETS)}
       <button
         {...radio('custom', custom)}
         className={cn(

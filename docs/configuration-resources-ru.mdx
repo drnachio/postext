@@ -1,0 +1,1279 @@
+{/* docs/configuration-resources-ru.mdx */}
+
+export const metadata = {
+  title: 'Конфигурация: ресурсы и таблицы',
+  sidebarTitle: 'Ресурсы и таблицы',
+  description: 'Типы ресурсов и их нумерация, стили таблиц и подписей, схемы в одну краску и видео в печати',
+  lang: 'ru',
+  lastUpdated: '2026-11-12',
+  readingTime: '41 мин',
+  order: 14,
+  parent: 'configuration',
+  plainSummary: "На этой странице описаны настройки рисунков, таблиц, схем и видео. В Postext они называются ресурсами, и у каждого вида своя нумерация. Вы задаёте вид таблиц: линейки, заливки, шрифт и то, как таблица делится между страницами. Вы задаёте, как набрана подпись рисунка или таблицы. Кроме того, схемы можно печатать в одну краску, а для видео — выбрать, как оно выглядит на бумаге.",
+};
+
+# Конфигурация: ресурсы и таблицы
+
+
+## Типы ресурсов
+
+**Тип ресурса** — это категория, которую определяете вы сами: *Рисунок*, *Таблица*, *Схема*, *Листинг*… Она решает, как ресурсы этого вида нумеруются, подписываются и упоминаются в тексте. Список хранится в `config.resourceTypes`; в Sandbox он правится в разделе **Дизайн → Рисунки и таблицы → Нумерация и размещение**.
+
+Если `config.resourceTypes` не задан, в Postext действуют три встроенных типа: **Рисунок**, **Таблица** и **Видео**. Каждый нумеруется отдельно по шаблону `{h1}.{n}` (`{h1}-{n}` в китайском, японском и арабском), счёт начинается заново на каждом заголовке первого уровня, счётчики десятичные. Список без типа `video` — книга сохранена до появления видео — всё равно нумерует видеоресурсы типа `video`: для них добавляется встроенный тип «Видео» (`effectiveResourceTypes(config, resources)`), а `defaultVideoResourceType(locale)` возвращает его отдельно. Названия даются на языке документа: `config.locale`, иначе `bodyText.hyphenation.locale`, иначе английский (см. [Язык документа](/ru/docs/configuration-language#язык-документа)).
+
+Встроенные типы зависят от языка. Экспортируемая функция `defaultResourceTypes(locale = 'en')` переводит на язык документа названия типов, краткие метки и префиксы подписей: английский даёт *Figure*/*Fig.* и *Table*/*Tab.*, испанский — *Figura*/*Fig.* и *Tabla*/*Tabla*; свои варианты есть у французского, немецкого, итальянского, португальского, каталанского, нидерландского, греческого, двенадцати языков на кириллице, китайского (упрощённого и традиционного), японского и арабского (они перечислены в таблице раздела [Язык документа](/ru/docs/configuration-language#язык-документа)). Региональные теги вроде `es-ES` сводятся к языку, а локаль без перевода получает английские названия. Во всех языках счёт начинается заново на `h1` и ведётся в десятичных числах. Шаблон — `'{h1}.{n}'`; в китайском, японском и арабском номер главы и счётчик соединяет дефис: `'{h1}-{n}'` (图1-1, 図1-1). Каждый вызов возвращает новые объекты, так что результат можно свободно изменять:
+
+```ts
+import { defaultResourceTypes } from 'postext';
+
+const types = defaultResourceTypes('es');
+// => [{ id: 'figure', name: 'Figura', shortLabel: 'Fig.', captionPrefix: 'Figura',
+//       numberingTemplate: '{h1}.{n}', resetOn: 'h1', counterFormat: 'decimal', … },
+//     { id: 'table',  name: 'Tabla',  shortLabel: 'Tabla', captionPrefix: 'Tabla', … },
+//     { id: 'video',  name: 'Vídeo',  shortLabel: 'Vídeo', captionPrefix: 'Vídeo', … }]
+```
+
+```ts
+type ResourceCounterFormat =
+  | 'decimal'
+  | 'roman-lower'
+  | 'roman-upper'
+  | 'alpha-lower'
+  | 'alpha-upper'
+  | EastAsianNumeralStyle  // 'simp-chinese-informal', 'circled-decimal', 'hiragana'…
+  | ArabicNumeralStyle;    // 'arabic-indic', 'persian', 'abjad'…
+
+type ResourceCounterReset = 'never' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+
+interface ResourcePlacement {
+  position?: 'auto' | 'top' | 'bottom' | 'here'; // which free slot a float may take; 'here' = inline embed at the ::resource directive
+  span?: 'column' | 'page' | 'side';             // one column, the full content width, or the float-only side column
+  rotate?: 'ccw' | 'cw';                         // a quarter turn: a landscape table on a page of its own
+  width?: number | Dimension;                    // fraction (0 < width < 1) of the slot, or a length in mm, cm, in or pt; default: the whole width
+  align?: 'left' | 'center' | 'right' | 'start' | 'end'; // where a float narrower than its column sits; default 'left'
+  captionSide?: boolean | 'inside';              // caption beside the figure, in the side column of a oneAndHalf layout (column floats and resources set in the text); 'inside': beside the picture, within its own slot
+  columns?: number;                              // a 'column' float across this many adjacent columns (since 1.18)
+  wrap?: 'none' | 'left' | 'right' | 'start' | 'end' | 'contour'; // text beside the resource, at that side of its column (since 1.24); 'contour' follows its shape
+  wrapGap?: Dimension;                           // space between the wrapped resource and the text (since 1.24)
+  shrink?: 'never' | 'page' | 'slot';            // scale a floated picture down to the room of its slot
+  minScale?: number;                             // the smallest scale shrink sets it at; default 0.7
+  captionMeasure?: 'slot' | 'body';              // caption and note as wide as the slot or as the picture
+  citingPage?: boolean;                          // a top or auto float may head the page or column it is cited on
+  plate?: boolean | 'content' | 'trim' | 'bleed'; // a full-page plate: in the content area (true), to the trim or the bleed
+}
+
+interface ResourceType {
+  id: string;                          // stable id, referenced by Resource.typeId
+  name: string;                        // singular display name, e.g. "Figure"
+  namePlural?: string;                 // optional plural, e.g. "Figures"
+  shortLabel: string;                  // compact label for inline refs, e.g. "Fig."
+  numberingTemplate: string;           // "{h1}.{n}" or "{n}"
+  resetOn: ResourceCounterReset;       // when the {n} counter resets
+  counterFormat: ResourceCounterFormat;// how {n} is formatted
+  captionPrefix: string;               // prepended to the caption, e.g. "Figure"
+  defaultPlacement?: ResourcePlacement;// fallback placement for this type's resources
+  captionStyle?: CaptionStyleConfig;   // partial caption style for this type's resources
+}
+```
+
+Поля типа можно не указывать (с postext 1.38): их заполнит встроенный тип с тем же id (`figure`, `table`, `video`, на языке документа). Если такого нет, `name` берётся из id, `shortLabel` и `captionPrefix` — из `name`, `numberingTemplate` становится `{'{h1}.{n}'}` (`{'{h1}-{n}'}` в китайском, японском и арабском), `resetOn` — `'h1'`, `counterFormat` — `'decimal'`. Значение `resetOn`, которое не называет уровень, считается за `'h1'`, и о нём сообщает предупреждение `unknownConfigValue`. Тип со своим `name` и без `shortLabel` упоминается в тексте под этим именем, как до версии 1.38, а не под встроенной краткой меткой: в английском документе `{ id: 'table', name: 'Table' }` читается «Table 1», а не «Tab. 1».
+
+`ResourcePlacement` — та же структура, которую ресурс задаёт в своём `placement`. `position` выбирает вид свободного места для плавающего объекта: `auto` (по умолчанию) берёт первое после первой ссылки, `top` и `bottom` ограничивают выбор верхом или низом, `here` ставит ресурс прямо в текст. `span` задаёт охват: одна колонка, вся ширина полосы набора или боковая колонка только для плавающих объектов в вёрстке в полторы колонки. `rotate` поворачивает ресурс на четверть оборота и выносит его на отдельную страницу на всю её ширину. `width` сужает плавающий объект до доли колонки (или полосы, если он занимает её ширину): так ставят, например, небольшую таблицу в широкой колонке. `align` говорит, где стоит такой суженный объект — по умолчанию слева, по центру или справа — и где на своём месте стоит изображение уже этого места: растровая картинка меньше колонки или изображение, которое уменьшила настройка `layout.fitFiguresToPage`. Подпись и примечание сохраняют ширину места. (До postext 1.4 включительно такое изображение всегда прижималось влево.) `left` и `right` — стороны потока текста, на страницах документа с письмом справа налево они зеркальны; `start` и `end` называют те же стороны. `captionSide` ставит подпись рядом с рисунком, в боковой колонке только для плавающих объектов вёрстки в полторы колонки (`layout.sideColumnRole: 'floats'`), вровень с верхом рисунка (у нижнего объекта — с его низом). Это действует для плавающих объектов в колонке и, с postext 1.28, для ресурса в тексте (`position: 'here'`, шириной в одну колонку, без обтекания): его подпись и примечание стоят в боковой колонке вровень с верхом тела, если колонка рядом свободна, и под телом, если нет (`layout.inlineCaptionSide`, по умолчанию включено; `false` оставляет боковые подписи только плавающим объектам в колонке). На странице без такой колонки подпись остаётся под рисунком. Если размещение не задано ни у ресурса, ни у его типа, встроенное значение — `auto` / `column`. `shrink` (`'never'`, `'page'`, `'slot'`) и `minScale` (0,7, если не задано) уменьшают вынесенное изображение под свободное место вместо того, чтобы перенести его дальше, а `captionMeasure: 'body'` набирает подпись и примечание изображения, которое уже своего места, по ширине изображения (см. [Формат документа › Размещение](/ru/docs/document-format-resources#размещение)); значение первых двух для всего документа задаёт `layout.floatShrink`. `wrap` ставит ресурс в тексте или плавающий объект в одну колонку к краю его колонки, и текст идёт рядом с отступом `wrapGap`; значения по умолчанию хранит `layout.wrap` (см. [Формат документа › Обтекание текстом](/ru/docs/document-format-resources#обтекание-текстом)). `wrap: 'contour'` ведёт текст по форме изображения, взятой из `contour` ресурса (`points`, `alpha`, `threshold`, `margin` и `traced` от приложения; см. [Формат документа › Обтекание по контуру](/ru/docs/document-format-resources#обтекание-по-контуру)). `citingPage` позволяет объекту `top` или `auto` встать в начале страницы или колонки, на которую попала строка со ссылкой, а не на первом свободном месте после неё; `layout.floatsAtCitingPage` задаёт значение для всего документа, а `layout.maxTopFraction` — долю колонки, которую он может занять (см. [Формат документа › Размещение](/ru/docs/document-format-resources#размещение)).
+
+`width` может быть и длиной (`{ value: 80, unit: 'mm' }` или в `cm`, `in`, `pt`): её сравнивают с местом, где набран ресурс. `plate` ставит изображение одно на отдельной странице, в пределах полосы набора или на всю страницу; `plate: false` у ресурса отменяет такую настройку его типа. См. [Формат документа › Размещение](/ru/docs/document-format-resources#размещение).
+
+`columns` (с postext 1.18) ставит объект с `span: 'column'` на столько соседних колонок, сколько указано, если на странице их несколько: изображение на две из пяти колонок газеты. Его ширина — эти колонки и средники между ними. Он занимает начало ряда пустых колонок, которые начинаются на одном уровне, или низ колонки со ссылкой и пустых колонок за ней; если указано столько же колонок, сколько на странице, или больше, объект занимает всю ширину полосы. Свойство не действует при охвате `'page'` и `'side'`, у повёрнутого ресурса (`rotate`) и у вставки в текст (`here`), а `captionSide` действует только для объекта шириной в одну колонку.
+
+`captionSide: 'inside'` (с postext 1.52) ставит подпись и примечание рядом с узким изображением внутри его собственного места, в любой вёрстке: в колонке одно- или двухколонной страницы, у объекта на ширину полосы, у ресурса в тексте, во врезке или во фрейме макетной страницы. Место сохраняет всю ширину; изображение занимает долю `width` (половину, если `width` не задан) с той стороны, которую называет `align` (`'center'` читается как `'left'`), а подпись — остальное после `layout.gutterWidth`, первая строка вровень с верхом изображения. Высота блока равна большей из двух, поэтому длинная подпись отодвигает следующий за ней текст вниз, а если внизу колонки места не хватает, блок целиком уходит дальше. Если на подпись осталось меньше пятой части ширины, она возвращается под изображение. Это действует для изображений (растр, SVG, видео); у таблицы, повёрнутого ресурса и ресурса на странице с вертикальным письмом подпись остаётся сверху или снизу, и текст такое изображение не обтекает.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>Постоянный идентификатор, на который ссылается <code>typeId</code> каждого ресурса. Задаётся один раз при создании типа; если удалить тип, на который ещё ссылаются ресурсы, появится предупреждение о <strong>типе, которого больше нет</strong>.</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td><code>string</code></td>
+      <td>Название в единственном числе. Им пользуется ссылка в тексте со <code>style="full"</code> (например, <code>Figure 1.7</code>).</td>
+    </tr>
+    <tr>
+      <td><code>namePlural</code></td>
+      <td><code>string</code> (необязательно)</td>
+      <td>Название во множественном числе — для подписей интерфейса и списков ресурсов.</td>
+    </tr>
+    <tr>
+      <td><code>shortLabel</code></td>
+      <td><code>string</code></td>
+      <td>Краткое обозначение, которое ссылка в тексте берёт по умолчанию (например, <code>Fig. 1.7</code>).</td>
+    </tr>
+    <tr>
+      <td><code>numberingTemplate</code></td>
+      <td><code>string</code></td>
+      <td>Шаблон вычисляемого номера. См. ниже <strong>Токены шаблона</strong>. Обычные формы — <code>{'{h1}.{n}'}</code> (в пределах главы, например <code>2.3</code>) и <code>{'{n}'}</code> (единый сквозной счёт).</td>
+    </tr>
+    <tr>
+      <td><code>resetOn</code></td>
+      <td><code>ResourceCounterReset</code></td>
+      <td><code>'never'</code> даёт сквозной счёт по всему документу; <code>'h1'</code>..<code>'h6'</code> обнуляют счётчик <code>{'{n}'}</code> на каждом заголовке этого уровня (или любого вышестоящего). Указывайте тот уровень, который стоит в шаблоне, — например, <code>{'{h1}.{n}'}</code> с <code>resetOn: 'h1'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>counterFormat</code></td>
+      <td><code>ResourceCounterFormat</code></td>
+      <td>Как записывается счётчик <code>{'{n}'}</code>: десятичными числами (<code>1, 2, 3</code>), строчными или прописными римскими (<code>i, ii</code> / <code>I, II</code>), строчными или прописными буквами (<code>a, b</code> / <code>A, B</code>). Принимаются и написания, принятые для страниц и списков (<code>'lower-roman'</code>, <code>'arabic'</code>…; см. <a href="/ru/docs/configuration-page-layout#написания-форматов-нумерации">Написания форматов нумерации</a>), и восточноазиатские и арабские стили (<code>'simp-chinese-informal'</code> считает 一, 二, 三, <code>'arabic-indic'</code> — ١, ٢, ٣); при неизвестном значении счёт десятичный, и выводится предупреждение. Токены заголовков (<code>{'{h1}'}</code>…) всегда десятичные.</td>
+    </tr>
+    <tr>
+      <td><code>captionPrefix</code></td>
+      <td><code>string</code></td>
+      <td>Текст перед подписью рисунка или таблицы. Вычисленный номер идёт за префиксом, и подпись выглядит как <code>{'{captionPrefix}'} {'{number}'}. {'{caption text}'}</code>, например <strong>Рисунок 1.7. Первоначальный план.</strong> У типа с пустым <code>numberingTemplate</code> номера нет, и подпись читается <code>{'{captionPrefix}'}. {'{caption text}'}</code>. Пробелы в конце префикса отбрасываются, а префикс, который уже кончается на <code>.</code>, <code>:</code>, <code>!</code>, <code>?</code> или <code>…</code> (или их полноширинный вариант), второй точки не получает: <strong>Илл. Линии под углом 0°</strong>.</td>
+    </tr>
+    <tr>
+      <td><code>defaultPlacement</code></td>
+      <td><code>ResourcePlacement</code> (необязательно)</td>
+      <td>Размещение ресурсов этого типа, у которых нет своего <code>placement</code>: все поля <code>ResourcePlacement</code> (<code>position</code>, <code>span</code>, <code>rotate</code>, <code>width</code>, <code>align</code>, <code>captionSide</code>, <code>columns</code>, <code>shrink</code>, <code>minScale</code>, <code>captionMeasure</code>, <code>wrap</code>, <code>wrapGap</code>, <code>citingPage</code>, <code>plate</code>), каждое определяется независимо. Если поле не задано ни у ресурса, ни у типа, действует встроенное значение: <code>auto</code> / <code>column</code>, без поворота, на всю ширину, по левому краю, подпись под рисунком. Порядок определения описан ниже в разделе <a href="#нумерация-и-ссылки">Нумерация и ссылки</a>, а действие каждого значения, включая повёрнутые ресурсы, — в разделе <a href="/ru/docs/document-format-resources#ресурсы">Формат документа › Ресурсы</a>.</td>
+    </tr>
+    <tr>
+      <td><code>captionStyle</code></td>
+      <td><code>CaptionStyleConfig</code> (необязательно)</td>
+      <td>Частичное переопределение <a href="#стиль-подписи">стиля подписи</a> для ресурсов этого типа. Общий <code>captionStyle</code> заменяют только заданные ключи, остальное наследуется (переопределённый <code>color</code> меняет и цвета метки и примечания, если они не заданы явно). Типичный случай: у таблиц подпись <em>сверху</em>, на цветной плашке, а у рисунков остаётся снизу. Ссылки на палитру работают как у любого другого цвета.</td>
+    </tr>
+    <tr>
+      <td><code>snapToGrid</code></td>
+      <td><code>boolean</code> (необязательно)</td>
+      <td>По умолчанию <code>true</code>. Стоит ли рисунок или таблица этого типа в тексте на сетке базовых линий: под ресурсом текст возвращается на сетку. <code>false</code> сохраняет ровно тот пробел, который оставил ресурс. Плавающих объектов в начале и внизу колонки это не касается.</td>
+    </tr>
+    <tr>
+      <td><code>snapTopToGrid</code></td>
+      <td><code>boolean</code> (необязательно)</td>
+      <td>По умолчанию <code>false</code>. Начинать рисунок или таблицу этого типа в тексте на линии сетки, чем бы ни кончился предыдущий блок. Не касается плавающих объектов в начале и внизу колонки, рисунка, который обтекает текст, и рисунка в начале колонки. В Sandbox: <strong>Начинать на линии сетки</strong>.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Токены шаблона
+
+`numberingTemplate` обрабатывает тот же движок, что и нумерацию заголовков (см. [Заголовки](/ru/docs/configuration-headings#заголовки)). Токены бывают такие:
+
+- `{n}` — счётчик типа, записанный согласно `counterFormat`. Это значение растёт с каждым ресурсом и обнуляется согласно `resetOn`.
+- `{h1}` … `{h6}` — номера заголовков, действующие в месте первой ссылки, десятичные, если токен не называет стиль. `{h1}` — номер текущего заголовка первого уровня, `{h2}` — второго, и так далее.
+- `{h1:A}`, `{h2:i}`, `{n:i}` — токен, за которым идут двоеточие и стиль, записывается этим стилем. Годится любой, который принимает шаблон заголовка: `1`, `01`, `A`, `a`, `I`, `i`, название формата нумерации вроде `upper-roman`, односимвольный токен вроде `一` или `①` либо стиль прописью, например `Words`. У `{n}` стиль токена важнее `counterFormat`. При неизвестном стиле счёт десятичный. С postext 1.28.
+
+Прочий текст переносится буквально. Обратная косая черта экранирует `{`, `}` и `\`. Если у токена заголовка нет значения (например, `{h1}` до первого заголовка первого уровня), он исчезает вместе с соседним разделителем, и от `{h1}.{n}` остаётся один счётчик.
+
+Пустой шаблон (`''`) номера не печатает, хотя ресурсы типа по-прежнему считаются: подпись читается *Do. Lines at 0°*, а `:ref` печатает одну метку (*Do*). До postext 1.4 включительно такая подпись читалась *Do .Lines at 0°*, а ссылка кончалась неразрывным пробелом.
+
+<table>
+  <thead>
+    <tr>
+      <th>Шаблон</th>
+      <th>При <code>h1 = 2</code>, счётчик = 3</th>
+      <th>Примечания</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>{'{n}'}</code></td>
+      <td><code>3</code></td>
+      <td>Единый сквозной счёт. Сочетайте с <code>resetOn: 'never'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>{'{h1}.{n}'}</code></td>
+      <td><code>2.3</code></td>
+      <td>В пределах главы. Сочетайте с <code>resetOn: 'h1'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>{'{h1}.{h2}.{n}'}</code></td>
+      <td><code>2.0.3</code></td>
+      <td>В пределах раздела. Сочетайте с <code>resetOn: 'h2'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>{'{h1:A}.{n}'}</code></td>
+      <td><code>B.3</code></td>
+      <td>С буквой, для приложений. Сочетайте с <code>resetOn: 'h1'</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+**Приложения.** В книге, где приложения обозначены буквами через стиль заголовка (`numberingTemplate: 'Appendix {1:A}'`, у первого — `startAt=1`), их рисунки и таблицы получают свой тип: `{ ...table, id: 'table-a', numberingTemplate: '{h1:A}.{n}', resetOn: 'h1' }`. Одного типа хватает на все приложения: он печатает *Таблица A.1*, *A.2* и *B.1* и в подписи, и в `:ref`. Простой `{h1}` напечатал бы там номер заголовка десятичным числом (*Таблица 1.1*).
+
+### Нумерация и ссылки
+
+Номер, который даёт тип ресурса, печатает `:ref`, и он же стоит после префикса подписи. Основная форма — `:ref{id}`: первая по порядку чтения ссылка **включает** ресурс в документ, и он выносится на первое свободное место после неё — вниз колонки со ссылкой, вверх или вниз следующей пустой колонки или на место на следующей странице. Выбор зависит от размещения: `position: 'auto' | 'top' | 'bottom' | 'here'` и `span: 'column' | 'page' | 'side'`, а также `rotate`, `width`, `align` и `captionSide`, которые берутся у ресурса, затем из `defaultPlacement` типа, затем из встроенного `auto` / `column`; `'top'` и `'bottom'` ограничивают поиск местом этого вида. Блочная вставка `::resource{id}` необязательна и нужна только для `placement.position: 'here'` — вставки в точном месте текста, которая не плавает. Вся грамматика на стороне документа — обе формы и параметры `style` и `text` у `:ref` — описана в разделе [Формат документа › Ресурсы](/ru/docs/document-format-resources#ресурсы), там же сказано, как порядок первых ссылок определяет счёт.
+
+Это повторяет нумерацию заголовков: у уровня заголовка есть `numberingTemplate`, и у типа ресурса тоже, только счётчик ресурсов (`{n}`) растёт с каждой первой ссылкой, а не с каждым заголовком, а `resetOn` связывает его с иерархией заголовков.
+
+### Что нумеруется
+
+Ресурс получает номер, когда на него ссылается текст — через `:ref` или вставкой `::resource`, — в порядке этих первых ссылок и при любом размещении: вынесенный, вставленный в текст (`here`), в боковой колонке или повёрнутый. Ресурс, который рисует только дизайн — элемент `image` начальной полосы главы, колонтитула или шмуцтитула, — или на который никто не ссылается, номера не получает и счётчик своего типа не двигает. Поэтому в фотокниге, где полосные репродукции навылет — это изображения начальных полос, а единственная репродукция поменьше — плавающий объект со ссылкой, этот объект будет репродукцией **I**, сколько бы их ни показали перед ним начальные полосы. Репродукции начальных полос нумеруйте в их дизайне (атрибутом вроде `{attr.plate}`), а счётчик оставьте тем, на которые ссылается текст.
+
+В книге, которую верстают по главам (Sandbox, `buildBundle` или `buildDocument` со счётчиками, переданными `continuationAfter()`), считается первая ссылка во всей книге: ресурс сохраняет номер, полученный в главе, где он впервые упомянут, и только эта глава его размещает. `:ref` в более поздней главе печатает этот номер и ничего не размещает, а вставка `::resource` плавающего ресурса там — просто ещё одна ссылка (вставка `here` всё равно набирается там, где написана). Такая ссылка ведёт к рисунку, если он в том же выходном файле: PDF всей книги ведёт её на страницу более ранней главы. Глава, отрисованная отдельно, в HTML или PDF, набирает её простым текстом цвета ссылок, поскольку рисунка в этом документе нет. Если приложение соединяет HTML глав на одной странице и передаёт в `renderToHtml` ресурсы, для которых главы ставят якоря, в параметре `refTargets`, такая ссылка снова ведёт к рисунку из более ранней главы:
+
+```ts
+import { anchoredResourceIds, buildBundle, renderToHtml } from 'postext';
+
+const docs = buildBundle(bundle);
+const refTargets = new Set(docs.flatMap((d) => [...anchoredResourceIds(d)]));
+const html = docs.map((d) => renderToHtml(d, { refTargets })).join('');
+```
+
+**Изменено в postext 1.5:** до 1.4 включительно каждая глава, которая ссылалась на рисунок, выносила его заново, а в HTML любой `:ref` был ссылкой, был ли рисунок на странице или нет.
+
+`{h1}` — сквозной счёт заголовков первого уровня: его увеличивает каждый H1, если только стиль заголовка не задаёт `numbered: false`. Пустой `numberingTemplate` прячет номер заголовка, но счёт не останавливает. Поэтому статья, где единственный H1 — её название, нумерует рисунки `1.1`, `1.2`… со встроенными типами `{h1}.{n}`. Напечатать «Рисунок 1, 2…» можно двумя способами:
+
+- тип с номером `{n}` и `resetOn: 'never'` (с `resetOn: 'h1'` счёт начинался бы заново на каждом H1);
+- [стиль заголовка](/ru/docs/configuration-styles#стили-заголовков) с `numbered: false` у названия и у любого другого H1, который не должен считаться. Такой заголовок не увеличивает `{h1}`, а оставляет его прежним — пустым до первого считаемого H1, где от `{h1}.{n}` остаётся один счётчик, — и никогда не вызывает `resetOn: 'h1'`, поэтому счёт идёт через него дальше. После `# Introduction` с рисунком 1.1 первый рисунок под ненумерованным `# Appendix` получит номер 1.2, а не 2.1.
+
+```ts
+// Figure 1, 2, 3… in a single-article document
+resourceTypes: defaultResourceTypes('en').map((t) => ({ ...t, numberingTemplate: '{n}', resetOn: 'never' })),
+```
+
+
+## Стиль таблицы
+
+Свойство `tableStyle` управляет шрифтом и оформлением табличных ресурсов — всех таблиц, кроме тех, что выбрали [именованный стиль](#именованные-стили-таблиц). Ячейки тела и шапки оформляются отдельно. Если гарнитура, кегль и цвета не заданы, они наследуются от основного текста, поэтому документ без `tableStyle` набирает таблицы шрифтом основного текста.
+
+```ts
+const config: PostextConfig = {
+  tableStyle: {
+    headerBold: true,
+    headerBackground: { hex: '#f0f0f0', model: 'hex' },
+    borders: true,
+    borderWidth: { value: 0.75, unit: 'pt' },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>bodyFontFamily</code></td>
+      <td><code>string</code></td>
+      <td>шрифт основного текста</td>
+      <td>Гарнитура ячеек тела.</td>
+    </tr>
+    <tr>
+      <td><code>bodyFontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td>кегль основного текста</td>
+      <td>Кегль ячеек тела.</td>
+    </tr>
+    <tr>
+      <td><code>bodyColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td>цвет основного текста</td>
+      <td>Цвет текста ячеек тела.</td>
+    </tr>
+    <tr>
+      <td><code>headerFontFamily</code></td>
+      <td><code>string</code></td>
+      <td>шрифт основного текста</td>
+      <td>Гарнитура ячеек шапки.</td>
+    </tr>
+    <tr>
+      <td><code>figureStyle</code></td>
+      <td><code>FigureStyle</code></td>
+      <td>цифры гарнитуры ячеек</td>
+      <td>Цифры всех ячеек, шапки и тела: <code>'lining-tabular'</code> выравнивает цифры столбца по разрядам. Если не задано, ячейки берут цифры основного текста вместе с его гарнитурой. Именованный стиль таблицы может задать свои. См. [Стили цифр](/ru/docs/configuration-fonts-colors-viewers#стили-цифр).</td>
+    </tr>
+    <tr>
+      <td><code>headerFontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td>кегль основного текста</td>
+      <td>Кегль ячеек шапки.</td>
+    </tr>
+    <tr>
+      <td><code>headerColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td>цвет основного текста</td>
+      <td>Цвет текста ячеек шапки.</td>
+    </tr>
+    <tr>
+      <td><code>headerBold</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Набирать ячейки шапки полужирным.</td>
+    </tr>
+    <tr>
+      <td><code>headerItalic</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Набирать ячейки шапки курсивом.</td>
+    </tr>
+    <tr>
+      <td><code>headerLetterSpacing</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0pt</code></td>
+      <td>Трекинг после каждого знака ячейки шапки, включая пробелы, как <code>letter-spacing</code> в CSS. Положительные значения раздвигают буквы (шапке прописными обычно нужно от <code>0.05em</code> до <code>0.1em</code>), отрицательные сжимают. <code>em</code> — кегль шапки. Строки шапки измеряются с трекингом, поэтому переносятся, центрируются и выравниваются с его учётом, а canvas, HTML и PDF рисуют их одинаково. Действует на все ячейки шапки: строки шапки и любую ячейку с пометкой <code>isHeader</code>.</td>
+    </tr>
+    <tr>
+      <td><code>headerTextTransform</code></td>
+      <td><code>'none' | 'uppercase'</code></td>
+      <td><code>'none'</code></td>
+      <td>Набирать ячейки шапки прописными. Длина текста сохраняется, поэтому Sandbox по-прежнему сопоставляет каждую букву с исходником: буква, у которой прописная форма длиннее (<code>ß</code>), остаётся как есть. Ссылки на ресурсы сохраняют свою метку.</td>
+    </tr>
+    <tr>
+      <td><code>headerBackgroundEnabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Рисовать заливку под строкой шапки.</td>
+    </tr>
+    <tr>
+      <td><code>headerBackground</code></td>
+      <td><code>ColorValue</code></td>
+      <td><code>#f0f0f0</code></td>
+      <td>Цвет заливки строки шапки.</td>
+    </tr>
+    <tr>
+      <td><code>bodyBackgroundEnabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Рисовать заливку под строками тела.</td>
+    </tr>
+    <tr>
+      <td><code>bodyBackground</code></td>
+      <td><code>ColorValue</code></td>
+      <td><code>#ffffff</code></td>
+      <td>Цвет заливки строк тела (рисуется, только если включена).</td>
+    </tr>
+    <tr>
+      <td><code>bodyAlternateBackgroundEnabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Чередование строк: заливать каждую вторую строку тела цветом <code>bodyAlternateBackground</code>. См. <a href="#чередование-строк">Чередование строк</a>.</td>
+    </tr>
+    <tr>
+      <td><code>bodyAlternateBackground</code></td>
+      <td><code>ColorValue</code></td>
+      <td><code>#f2f2f2</code></td>
+      <td>Заливка чередующихся строк тела (рисуется, только если включена).</td>
+    </tr>
+    <tr>
+      <td><code>borders</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Рисовать рамки ячеек.</td>
+    </tr>
+    <tr>
+      <td><code>borderColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td>цвет основного текста</td>
+      <td>Цвет рамок.</td>
+    </tr>
+    <tr>
+      <td><code>borderWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.75pt</code></td>
+      <td>Толщина рамок (≈1px при 96 DPI; масштабируется с DPI страницы). Для <code>'booktabs'</code> не используется: у него своя толщина линеек.</td>
+    </tr>
+    <tr>
+      <td><code>cellPadding</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.375em</code></td>
+      <td>Внутренний отступ каждой ячейки.</td>
+    </tr>
+    <tr>
+      <td><code>rules</code></td>
+      <td><code>'grid' | 'horizontal' | 'outer' | 'none' | 'booktabs'</code></td>
+      <td><code>'grid'</code></td>
+      <td>Какие линейки рисовать, когда включены <code>borders</code>: полную сетку ячеек, только горизонтальные (верхний и нижний край каждой строки, без вертикальных), только внешнюю рамку, никаких или три линейки журнальной таблицы (см. <a href="#линейки-booktabs">Линейки booktabs</a>).</td>
+    </tr>
+    <tr>
+      <td><code>borderRadius</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code></td>
+      <td>Радиус углов внешней рамки таблицы. Рамка рисуется скруглённой (с линейками <code>grid</code> или <code>outer</code>), заливки ячеек и фон шапки обрезаются по ней — также при <code>rules: 'none'</code> и без рамок, — а горизонтальные линейки подрезаются по её внешнему контуру; внутренние линейки остаются прямыми. У таблицы, разделённой между страницами, скруглены верхние углы первой части и нижние углы последней. Не больше половины ширины и высоты таблицы. Линейки <code>'booktabs'</code> остаются прямыми (заливки всё равно обрезаются).</td>
+    </tr>
+    <tr>
+      <td><code>heavyRuleWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.08em</code></td>
+      <td>Booktabs: линейки над таблицей и под последней строкой. <code>em</code> — кегль ячеек тела.</td>
+    </tr>
+    <tr>
+      <td><code>lightRuleWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.05em</code></td>
+      <td>Booktabs: линейка под строками шапки и линейки групп.</td>
+    </tr>
+    <tr>
+      <td><code>spanRuleWidth</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.03em</code></td>
+      <td>Booktabs: линейки под ячейками шапки, которые охватывают несколько столбцов.</td>
+    </tr>
+    <tr>
+      <td><code>spanRules</code></td>
+      <td><code>'trimmed' | 'full' | 'none'</code></td>
+      <td><code>'trimmed'</code></td>
+      <td>Booktabs: линейки под ячейками шапки, которые охватывают несколько столбцов, выше последней строки шапки: укороченные с обоих концов на <code>spanRuleTrim</code>, во всю ячейку или никаких.</td>
+    </tr>
+    <tr>
+      <td><code>spanRuleTrim</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.5em</code></td>
+      <td>Booktabs: на сколько укорачивается такая линейка с каждого конца.</td>
+    </tr>
+    <tr>
+      <td><code>groupRules</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Booktabs: тонкая линейка над каждой строкой тела, которая открывает группу.</td>
+    </tr>
+    <tr>
+      <td><code>continuedFootRule</code></td>
+      <td><code>'bottom' | 'light' | 'none'</code></td>
+      <td><code>'light'</code></td>
+      <td>Booktabs: чем закрывается часть разделённой таблицы, которая продолжается на следующей странице.</td>
+    </tr>
+    <tr>
+      <td><code>overflow</code></td>
+      <td><code>'split' | 'clip' | 'hide'</code></td>
+      <td><code>'split'</code></td>
+      <td>Что делать с таблицей выше страницы: продолжить на следующих страницах, оставить только те строки, что помещаются, или не ставить её вовсе. С <code>splitInline</code> — также с таблицей в тексте, которая не помещается в остаток колонки. См. ниже.</td>
+    </tr>
+    <tr>
+      <td><code>splitInline</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Применять <code>overflow</code> и к таблицам с размещением <code>here</code>: таблица в тексте, которая не помещается в остаток колонки, режется между строками и продолжается в начале следующей колонки. <code>false</code> переносит такую таблицу целиком в следующую колонку, как до postext 1.24 включительно; конфигурации, сохранённые более ранними версиями, где главы вставляют ресурс, читаются с <code>false</code>. См. <a href="#таблицы-выше-страницы">Таблицы выше страницы</a>. С postext 1.25.</td>
+    </tr>
+    <tr>
+      <td><code>continuedSuffix</code></td>
+      <td><code>string</code></td>
+      <td><code>'(cont.)'</code></td>
+      <td>Добавляется курсивом к подписи каждой продолженной части разделённой таблицы, после пробела; суффикс, который начинается с китайского или полноширинного знака (<code>'（续）'</code>), ставится к подписи вплотную.</td>
+    </tr>
+    <tr>
+      <td><code>continuesMarkerEnabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Ставить пометку под каждой частью, которая продолжается на следующей странице.</td>
+    </tr>
+    <tr>
+      <td><code>continuesMarker</code></td>
+      <td><code>string</code></td>
+      <td><code>'Continued'</code> / <code>'Continúa'</code></td>
+      <td>Текст этой пометки; набирается по правому краю под частью шрифтом примечания (см. <a href="#стиль-подписи">Стиль подписи</a>). Значение по умолчанию зависит от локали документа (по языкам — в разделе <a href="/ru/docs/configuration-language#язык-документа">Язык документа</a>).</td>
+    </tr>
+    <tr>
+      <td><code>hyphenation</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Набирать ячейки как обычный текст, так же как <code>captionStyle.hyphenation</code> набирает подпись: каждая ячейка разбивается на строки целиком оптимальным алгоритмом. Набор в ячейках флаговый, поэтому слова в них переносятся, только если включено <code>bodyText.hyphenation.ragged</code>. При <code>false</code> ячейки разбиваются построчно и слова не переносятся. С postext 1.81.</td>
+    </tr>
+  </tbody>
+</table>
+
+Толщина рамок сохраняется дробной: линейка `0.5pt` рисуется в PDF и на экране волосяной, а не округляется до целого пикселя (нижний предел — 0,25 px).
+
+### Чередование строк
+
+В длинных таблицах с данными строку легче проследить, если каждая вторая подкрашена. `bodyAlternateBackgroundEnabled` включает полосы, а `bodyAlternateBackground` задаёт их цвет:
+
+```ts
+const config: PostextConfig = {
+  tableStyle: {
+    bodyBackgroundEnabled: true,
+    bodyBackground: { hex: '#ffffff', model: 'hex' },
+    bodyAlternateBackgroundEnabled: true,
+    bodyAlternateBackground: { hex: '#eef3fa', model: 'hex' },
+  },
+};
+```
+
+Строки считаются от первой после шапки (`TableModel.headerRowCount` или начальные строки из ячеек шапки): она сохраняет `bodyBackground` — или остаётся без заливки, пока `bodyBackgroundEnabled` выключено, — следующая берёт чередующуюся заливку, и так далее. Счёт идёт по модели таблицы, а не по странице, поэтому у таблицы, разделённой между страницами, полосы строк всюду те же, а ячейка, объединённая по строкам, берёт полосу своей первой строки. Ячейки шапки сохраняют заливку шапки, собственный `background` ячейки важнее обеих, а цвет, связанный с палитрой, следует за ней. [Именованный стиль таблицы](#именованные-стили-таблиц) задаёт оба поля как любые другие, так что один стиль может быть полосатым, а остальные таблицы документа — нет; в Sandbox это переключатель *Чередование строк* и его цвет в группе **Ячейки тела**.
+
+В VDT ячейки чередующихся строк несут `alternate: true`, а вёрстка таблицы — `bodyAlternateBackground`. `tableCellFill(table, cell)` возвращает заливку, которой рисуется ячейка: собственную, шапки, чередующуюся или тела; именно её рисуют canvas, HTML и PDF. Соседние заливки сходятся без шва: браузер с дробным отношением пикселей и программа просмотра PDF сглаживают каждую заливку отдельно, и между двумя ячейками просвечивала бы волосяная полоска страницы. Поэтому HTML и PDF рисуют `tableCellFillRects(table)` — заливку каждой ячейки с полоской поверх каждого края, общего с ячейкой, которая рисуется позже и эту полоску закрывает, — а canvas привязывает заливки к пикселям устройства.
+
+### Линейки booktabs
+
+Таблицы в журналах и учебниках обычно набирают с тремя линейками и без вертикальных: толстая над таблицей, тонкая под шапкой и толстая под последней строкой, плюс короткие линейки под заголовками, которые объединяют несколько столбцов (пакет LaTeX `booktabs`: `\toprule`, `\midrule`, `\cmidrule`, `\bottomrule`). Этот рисунок даёт `rules: 'booktabs'`:
+
+```ts
+const config: PostextConfig = {
+  tableStyle: {
+    rules: 'booktabs',
+    borderColor: { hex: '#000000', model: 'hex' },
+    headerBackgroundEnabled: false,
+  },
+};
+```
+
+- Линейки над таблицей и под последней строкой имеют толщину `heavyRuleWidth` (`0.08em`), линейка под шапкой — `lightRuleWidth` (`0.05em`). У таблицы без шапки этой линейки нет.
+- Ячейка шапки, которая охватывает несколько столбцов выше последней строки шапки, получает под собой линейку толщиной `spanRuleWidth` (`0.03em`). При `spanRules: 'trimmed'` (по умолчанию) линейка укорочена на `spanRuleTrim` (`0.5em`) с обоих концов, чтобы линейки под двумя соседними заголовками не касались; `'full'` ведёт её через всю ячейку, `'none'` убирает.
+- `groupRules: true` добавляет тонкую линейку над каждой строкой тела, которая открывает группу (одна ячейка на всю таблицу или строка из ячеек шапки), если только этой строкой не начинается таблица или страница, где уже стоит линейка шапки.
+- Толщина считается от кегля ячеек тела (`bodyFontSize`), поэтому более крупный кегль шапки её линейку не утолщает. Толщина `0` убирает линейку.
+- Линейки берут `borderColor` (цвет, связанный с палитрой, следует за палитрой и за `:::part palette`), а `borders: false` их отключает. `borderWidth` не действует, `borderRadius` тоже: линейки остаются прямыми, хотя заливки ячеек по-прежнему обрезаются по скруглённой рамке. Заливки шапки, чередование строк и собственный `background` ячейки работают под линейками так же, как с другими рисунками.
+- Таблица, разделённая между страницами, повторяет строки шапки в каждой части, поэтому каждая часть открывается толстой линейкой и линейкой шапки. Толстая линейка под последней строкой закрывает только последнюю часть; часть, которая продолжается дальше, кончается по `continuedFootRule`: тонкой линейкой (`'light'`, по умолчанию), толстой (`'bottom'`) или без линейки (`'none'`).
+
+Вёрстка вычисляет линейки один раз. Таблица в VDT несёт их в поле `strokes` (`{ x1, y1, x2, y2, widthPx }` относительно левого верхнего угла тела таблицы), и ровно их рисуют canvas, HTML-просмотр, PDF и EPUB с фиксированной вёрсткой; в размеченном PDF это артефакты оформления. Перетекающий EPUB записывает их как рамки CSS у таблицы и её шапки, а укороченные линейки рисует фоновыми линиями. В Sandbox пункт **Booktabs** в списке *Линейки* показывает эти поля и прячет *Толщина рамки* и *Радиус углов*.
+
+### Именованные стили таблиц
+
+Таблицы одного документа редко одинаковы: чек-лист в тёмно-синей сетке со скруглённой рамкой, строка вариантов только с внешней рамкой, таблица данных с простыми горизонтальными линейками. `tableStyles` объявляет именованные варианты, а табличный ресурс выбирает один из них через `table.styleId`. Каждое поле, не заданное в стиле, берётся сначала из `tableStyle`, затем из основного текста, поэтому стиль описывает только отличия своих таблиц. Таблица без `styleId` или с id, которого нет среди стилей, остаётся при `tableStyle`, а документ без `tableStyles` отрисовывается в точности как прежде.
+
+```ts
+const config: PostextConfig = {
+  tableStyle: {
+    borderColor: { hex: '#163a76', model: 'hex' },
+    borderWidth: { value: 1.3, unit: 'pt' },
+    borderRadius: { value: 10, unit: 'pt' },
+  },
+  tableStyles: [
+    {
+      id: 'option',
+      name: 'Option row',
+      rules: 'outer',
+      borderColor: { hex: '#7a9cc6', model: 'hex' },
+      borderWidth: { value: 1, unit: 'pt' },
+      borderRadius: { value: 8, unit: 'pt' },
+      headerBackgroundEnabled: false,
+    },
+  ],
+};
+
+// In the resources: this table is set in the "option" style.
+const resource: Resource = {
+  id: 'choices', typeId: 'table', kind: 'table', createdAt: 0, updatedAt: 0,
+  table: { model: { rows: [/* … */] }, styleId: 'option' },
+};
+```
+
+Каждая запись принимает все поля `tableStyle`, а также `id` (на него ссылается `table.styleId`) и необязательное `name` для редактора (по умолчанию равно id). Всё, что может задать стиль, действует для отдельной таблицы: шрифт, заливки, рамки, линейки, радиус углов, отступы и поведение при переполнении вместе с текстами продолжения. `resolveTableStylesConfig(styles, tableStyle, resolvedBodyText, locale?)` возвращает вычисленный список, `pickTableStyle(resolved, styleId)` — стиль, которым набрана таблица, а `stripTableStylesDefaults` убирает незаданные поля (поле, равное встроенному значению, сохраняется: оно всё ещё переопределяет другое значение `tableStyle`). В перетекающем EPUB именованный стиль — это класс таблицы (`pt-table-<id>`), оформленный таблицей стилей книги.
+
+### Таблицы выше страницы
+
+Вынесенную таблицу, которая не помещается на предложенную ей пустую страницу, движок не сжимает и не выпускает за край: при `overflow: 'split'` (по умолчанию) он режет её между строками по последней границе, которая помещается на страницу, и продолжает на следующих, на скольких потребуется. Каждая продолженная часть повторяет строки шапки (`TableModel.headerRowCount` или, если он не задан, начальные строки из ячеек шапки) и снова несёт подпись с `continuedSuffix` после описания — «Таблица 6-4. Название *(cont.)*». Под каждой частью, у которой есть продолжение, стоит `continuesMarker`, по правому краю, шрифтом примечания; примечание таблицы придерживается до последней части. Разрез никогда не проходит через объединённую ячейку (rowspan целиком уходит в следующую часть), а строка, которая озаглавливает следующие — одна ячейка на всю таблицу, — переносится в следующую часть и не остаётся одна внизу страницы. Таблица booktabs закрывает каждую часть с продолжением по `continuedFootRule` (см. [Линейки booktabs](#линейки-booktabs)).
+
+**Где кончается первая часть.** Таблица, которой досталось начало пустой колонки после ссылки на неё, берёт те строки, что там помещаются, и продолжается на следующем месте. Если в колонке больше ничего нет, она заполняет её донизу: часть, под которой осталось бы меньше трёх строк основного текста, забирает и их, чтобы не оставлять обрывок текста. Если же в колонке уже стоят другие плавающие объекты — скажем, рисунок на всю ширину вверху страницы, — часть останавливается хотя бы за три строки основного текста до низа: такое место под текст оставляет любой плавающий объект, который делит колонку с другим, и колонка кончается текстом под таблицей, а не одними объектами. Чтобы длинная таблица дошла до низа колонки, сошлитесь на неё там, где страница её начала не несёт других плавающих объектов (например, после страницы с рисунком на всю ширину), или подгоните её строки под колонку.
+
+`'clip'` оставляет начальные строки, которые помещаются на страницу, а остальные молча отбрасывает (примечание всё равно закрывает часть); `'hide'` не ставит таблицу вовсе. Оба действуют, только когда таблица выше страницы: помещающаяся таблица в любом режиме ставится целиком.
+
+**Таблицы в тексте.** Таблица с размещением `here` (вставленная через `::resource`) с postext 1.25 подчиняется тем же правилам (`splitInline`, по умолчанию включено). Если она не помещается в остаток колонки, её режут между строками: первая часть сохраняет над собой отбивку плавающего объекта и по меньшей мере шапку и две строки тела (если поместилось бы меньше, вся таблица начинается в следующей колонке, как раньше), каждая следующая часть открывает следующую колонку без отбивки сверху и свёрстана по ширине этой колонки (в вёрстке в полторы колонки часть в узкой колонке набирается по её ширине), а текст после строки `::resource` идёт за последней частью. Повтор шапки, подпись с суффиксом, пометка, примечание у последней части, хвост не короче трёх строк и разрезы с учётом объединённых ячеек и заголовков групп — как у вынесенной таблицы. Таблица меньше чем из пяти строк тела не режется никогда. `'clip'` оставляет начальные строки таблицы в тексте, которая выше колонки, и ставит их в начале колонки; `'hide'` такую таблицу не ставит; более короткая в обоих режимах целиком переходит в следующую колонку. Страница, которую открывает таблица в тексте, держит свободным от принимаемых плавающих объектов только место первой части, поэтому ожидающий рисунок на всю ширину встаёт в начале этой страницы, а таблица продолжается под ним. Таблицы в тексте на странице с вертикальным письмом и таблицы внутри врезки не режутся. `splitInline: false` переносит таблицу в тексте целиком в следующую колонку, как до postext 1.24 включительно.
+
+Тексты продолжения по умолчанию зависят от языка документа (`locale`, иначе локаль переноса): английский `(cont.)` / `Continued`, испанский `(cont.)` / `Continúa`, и так же во французском, немецком, итальянском, португальском, каталанском, нидерландском, греческом, двенадцати языках на кириллице, китайском, японском и арабском (все перечислены в разделе [Язык документа](/ru/docs/configuration-language#язык-документа)).
+
+Содержимое ячейки — строчный markdown, а разрыв строки внутри ячейки — перевод строки или `\\`, как в подписях и примечаниях, — начинает новый абзац. Абзац, который открывается маркером или тире (`•`, `-`, `*`, `–`) либо номером (`1.`, `1)`) с пробелом, набирается как пункт списка: маркер рисуется как написан, текст отступает от него на `unorderedLists.gap` документа, следующие строки выравниваются по тексту, а два начальных пробела дают вложенный уровень. Так ячейка `• Ofrece elección\n• Acomoda a personas diestras y zurdas` превращается в список из двух пунктов. Строка из одних обычных пробелов ничего не добавляет; строка с неразрывным пробелом (U+00A0) — полноценная строка ячейки, как в CommonMark, поэтому `1\n` с неразрывным пробелом после него делает строку таблицы двухстрочной. Неразрывный пробел в конце текста ячейки сохраняет ширину: `760` с неразрывным пробелом, выключенное вправо над `(231)`, кончается на пробел раньше края, и 0 оказывается почти над 1. Точно цифры совпадают, только если пробел той же ширины, что скобка, а в большинстве шрифтов он уже. (До postext 1.4 включительно и то и другое отбрасывалось.)
+
+Ширина столбцов принадлежит модели таблицы, а не стилю: `TableModel.columnWidths` — необязательный массив относительных весов, по одному на столбец, который нормируется при вёрстке: `[2, 1, 1]` отдаёт первому столбцу половину ширины. Если массива нет, его длина не подходит или вес не положителен, столбцы делятся поровну. Редактор таблиц поддерживает массив в соответствии при добавлении и удалении столбцов.
+
+### Построение моделей таблиц
+
+`TableModel` — сетка по строкам, и каждая ячейка верстается по своему месту в ней: `rows[r][c]` стоит в столбце `c`. Поэтому объединённая ячейка оставляет в сетке те, что накрывает, и у каждой указана её главная ячейка в `hiddenBy` — в отличие от HTML-таблицы, где их опускают. Вспомогательные функции, которые экспортирует `postext`, сохраняют этот вид; это чистые функции, возвращающие новую модель: `mergeCells(model, { start, end })` и `unmergeCell(model, at)`, `addRow`, `addColumn`, `removeRow`, `removeColumn`, `setCellContent`, `setCellImage`, `setCellBackground` и `setAlignment`. Четыре функции для строк и столбцов сохраняют объединения: строка или столбец, добавленные внутри объединённого блока, расширяют его, добавленные перед ним — сдвигают, удалённые из него — сужают (блок, потерявший первую строку или столбец, сохраняет содержимое в новой левой верхней ячейке), а каждый `hiddenBy` по-прежнему указывает на свою главную ячейку.
+
+`transposeTable(model)` меняет строки и столбцы местами (кнопка ⇄ в редакторе таблиц Sandbox): каждая ячейка переходит из `rows[r][c]` в `rows[c][r]` вместе с содержимым, изображением, заливкой и выключкой; объединение сохраняет ячейки, охваты меняются местами; строки шапки становятся столбцами шапки, а начальные столбцы целиком из ячеек шапки — `headerRowCount`; `columnWidths` отбрасывается. Строка, учтённая в `headerRowCount`, ячейки которой не отмечены `isHeader` (так их оставляет импорт из Word), всё равно считается строкой шапки, и её ячейки получают `isHeader` в новом столбце. Двойная транспозиция возвращает таблицу, у которой ячейки строк шапки отмечены `isHeader`.
+
+`parseTSV(text, options?)` строит модель из текста с табуляциями — диапазона, вставленного из электронной таблицы: строки делятся по переводам строк, ячейки — по табуляциям, а короткие строки дополняются до прямоугольной сетки. `headerRows` превращает начальные строки в шапку: их ячейки получают `isHeader`, а модель — `headerRowCount`, поэтому таблица, разделённая между страницами, их повторяет.
+
+```ts
+import { parseTSV, mergeCells } from 'postext';
+
+let model = parseTSV('Part\tQty\tNote\nBolt\t4\tM6\nNut\t8\t', { headerRows: 1 });
+// model.headerRowCount === 1; model.rows[0][0] is { content: 'Part', isHeader: true }
+model = mergeCells(model, { start: { row: 2, col: 1 }, end: { row: 2, col: 2 } });
+// rows[2][1] gets colSpan: 2; rows[2][2] stays in the grid with hiddenBy: { row: 2, col: 1 }
+```
+
+`tableGridIssues(model)` проверяет сетку. Для исправной модели возвращается пустой список, иначе — все места, где сетка нарушена, по порядку строк: `spanOverlap` — видимая ячейка под `colSpan` / `rowSpan` другой (`coveredBy` называет её); так бывает, если накрытую ячейку пропустить, как в HTML: все ячейки за ней сдвигаются под объединение; и `missingCells` — строка, которая кончается раньше последнего столбца, причём остаток не накрыт объединением, и остаётся дыра.
+
+```ts
+import { tableGridIssues } from 'postext';
+
+tableGridIssues({
+  rows: [
+    [{ content: 'A', colSpan: 2 }, { content: 'C' }],
+    [{ content: '1' }, { content: '2' }, { content: '3' }],
+  ],
+});
+// => [{ kind: 'spanOverlap', row: 0, col: 1, coveredBy: { row: 0, col: 0 } },
+//     { kind: 'missingCells', row: 0, col: 2 }]
+```
+
+Таблица с такими нарушениями, которой пользуется документ, попадает в `doc.contentWarnings` как `raggedTableGrid` (см. [Предупреждения в документе](/ru/docs/configuration-programmatic-usage#предупреждения-в-документе)).
+
+
+## Стиль подписи
+
+Свойство `captionStyle` управляет подписями ресурсов (строка `Figure 1 — …` под изображениями, SVG и таблицами или над ними). Метка с номером и описание набраны одной гарнитурой и одним кеглем — это ограничение движка, — но у метки могут быть свои насыщенность, курсив и цвет. Если гарнитура, кегль и цвет не заданы, они наследуются от основного текста. Подпись может стоять **над** ресурсом (так принято для таблиц) и на цветной **плашке** во всю ширину блока; необязательное **примечание** помельче (источник, авторство — `Resource.note`) оформляется вложенным объектом `note`. Тип ресурса может переопределить любое из этих полей для своих ресурсов через `ResourceType.captionStyle` (см. [Типы ресурсов](#типы-ресурсов)). С postext 1.82 перетекающий EPUB тоже набирает подписи и примечания типа его стилем, через класс у блока рисунка или таблицы (`pt-type-<id>`), а экспорт в Word, как и печать, не делит слова подписи и примечания, если для них не включено `hyphenation`.
+
+```ts
+const config: PostextConfig = {
+  captionStyle: {
+    align: 'center',
+    labelBold: true,
+    labelColor: { hex: '#295AA3', model: 'hex' },
+    descriptionItalic: true,
+    position: 'above',
+    backgroundEnabled: true,
+    padding: { value: 0.35, unit: 'em' },
+    note: { italic: true, align: 'left' },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>string</code></td>
+      <td>шрифт основного текста</td>
+      <td>Гарнитура подписи (метки и описания).</td>
+    </tr>
+    <tr>
+      <td><code>figureStyle</code></td>
+      <td><code>FigureStyle</code></td>
+      <td>цифры своей гарнитуры</td>
+      <td>Цифры метки и описания. Если не задано, подпись гарнитурой основного текста берёт и его цифры. <code>captionStyle</code> типа ресурса может задать свои. См. [Стили цифр](/ru/docs/configuration-fonts-colors-viewers#стили-цифр).</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td>кегль основного текста</td>
+      <td>Кегль подписи (метки и описания).</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>цвет основного текста</td>
+      <td>Цвет текста описания.</td>
+    </tr>
+    <tr>
+      <td><code>align</code></td>
+      <td><code>'left' | 'center' | 'right' | 'justify' | 'start' | 'end'</code></td>
+      <td><code>'left'</code></td>
+      <td>Горизонтальная выключка строк подписи. <code>'justify'</code> растягивает все строки, кроме последней, на полную ширину. На плашке строки выключаются внутри её отступов, боковая подпись — в пределах своей ширины.</td>
+    </tr>
+    <tr>
+      <td><code>hyphenation</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Переносить слова в подписи так же, как стиль абзаца с <code>hyphenation: true</code>: при выключке по формату и, если включено <code>bodyText.hyphenation.ragged</code>, при флаговом наборе, со словарём и правилами дефиса основного текста, даже когда <code>bodyText.hyphenation.enabled</code> выключено. Подпись тогда разбивается на строки целиком оптимальным алгоритмом (<code>bodyText.optimalLineBreaking</code>), при выключке по формату — в пределах межсловных пробелов основного текста, и подчиняется его правилам для повторов и краёв строк (<code>bodyText.stacks</code>, <code>citationBreaks</code>, <code>operatorBreaks</code>). Метка с номером не делится никогда. При <code>false</code> подпись разбивается построчно и слова не переносятся. С postext 1.81.</td>
+    </tr>
+    <tr>
+      <td><code>lineHeight</code></td>
+      <td><code>Dimension</code></td>
+      <td>интерлиньяж основного текста, пропорционально</td>
+      <td>Интерлиньяж подписи. <code>em</code> считается от кегля самой подписи. С postext 1.81.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.75em</code></td>
+      <td>Вертикальный отступ между ресурсом и подписью.</td>
+    </tr>
+    <tr>
+      <td><code>labelBold</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Набирать метку с номером (например, <code>Figure 1</code>) полужирным.</td>
+    </tr>
+    <tr>
+      <td><code>labelItalic</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Набирать метку с номером курсивом.</td>
+    </tr>
+    <tr>
+      <td><code>labelColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td><code>color</code> подписи</td>
+      <td>Цвет метки с номером.</td>
+    </tr>
+    <tr>
+      <td><code>descriptionItalic</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Набирать описание курсивом.</td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>'above' | 'below'</code></td>
+      <td><code>'below'</code></td>
+      <td>Где стоит подпись. При <code>'above'</code> подпись (и её плашка) идёт первой, а тело ресурса сдвигается вниз на высоту подписи плюс <code>gap</code>; примечание тогда стоит под телом.</td>
+    </tr>
+    <tr>
+      <td><code>backgroundEnabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Рисовать плашку под подписью. Она занимает всю ширину блока и охватывает строки подписи с отступом <code>padding</code> со всех сторон.</td>
+    </tr>
+    <tr>
+      <td><code>background</code></td>
+      <td><code>ColorValue</code></td>
+      <td>основной цвет палитры</td>
+      <td>Цвет заливки плашки (рисуется, только если включена).</td>
+    </tr>
+    <tr>
+      <td><code>padding</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.35em</code></td>
+      <td>Внутренний отступ между краем плашки и текстом подписи. Без плашки не действует.</td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td><code>object</code></td>
+      <td>—</td>
+      <td>Оформление примечания ресурса — см. таблицу ниже.</td>
+    </tr>
+    <tr>
+      <td><code>labelNumberGap</code></td>
+      <td><code>string</code></td>
+      <td>неразрывный пробел; <code>''</code> в японском документе</td>
+      <td>Что стоит между меткой и номером в подписи и в ссылке <code>:ref</code> в тексте: <em>Рисунок 1.7</em>, <em>Рис. 1.7</em>. В китайском и японском они набираются вплотную: <code>''</code> даёт 图1-1; в японском документе это значение по умолчанию (図1-1).</td>
+    </tr>
+    <tr>
+      <td><code>labelSeparator</code></td>
+      <td><code>string</code></td>
+      <td><code>'. '</code>; <code>'　'</code> в японском документе</td>
+      <td>Что стоит после номера, перед описанием: <em>Рисунок 1.7. Подпись</em>. Китайские подписи берут идеографический пробел, <code>'　'</code> (图1-1　标题), японские тоже, по умолчанию (図1-1　東京の地図, JLReq § 4.3). Для метки без номера правило своё: точка, если префикс уже не кончается ею.</td>
+    </tr>
+    <tr>
+      <td><code>labelLine</code></td>
+      <td><code>'inline' | 'own'</code></td>
+      <td><code>'inline'</code>; <code>'own'</code> для таблиц в большинстве языков на кириллице</td>
+      <td><code>'own'</code> ставит нумерованную метку на отдельную строку над описанием, без разделителя: в русских таблицах <em>Таблица 1</em> стоит справа, а заголовок под ней по центру. Начиная с postext 1.100; см. <a href="/ru/docs/cyrillic-layout#подписи-и-заголовки-таблиц">Подписи и заголовки таблиц</a>.</td>
+    </tr>
+    <tr>
+      <td><code>labelAlign</code></td>
+      <td><code>'left' | 'center' | 'right'</code></td>
+      <td><code>align</code> подписи</td>
+      <td>Выключка метки, стоящей на отдельной строке.</td>
+    </tr>
+  </tbody>
+</table>
+
+Вложенный объект `note` оформляет `Resource.note` — короткий текст (источник, авторство, замечание) под ресурсом кеглем помельче. В нём работают то же строчное форматирование и те же `:ref`, что в подписи, а гарнитура наследуется от подписи. Примечание стоит под подписью, когда она снизу, и под телом ресурса, когда она сверху; его высота входит в блок, поэтому ресурс с примечанием выносится как одно целое.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>note.fontSize</code></td>
+      <td><code>Dimension</code></td>
+      <td>0,85 × кегль подписи</td>
+      <td>Кегль примечания.</td>
+    </tr>
+    <tr>
+      <td><code>note.color</code></td>
+      <td><code>ColorValue</code></td>
+      <td><code>color</code> подписи</td>
+      <td>Цвет текста примечания.</td>
+    </tr>
+    <tr>
+      <td><code>note.italic</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Набирать примечание курсивом.</td>
+    </tr>
+    <tr>
+      <td><code>note.gap</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0.35em</code></td>
+      <td>Отступ между примечанием и тем, что перед ним (подписью или телом).</td>
+    </tr>
+    <tr>
+      <td><code>note.align</code></td>
+      <td><code>'left' | 'center' | 'right' | 'justify' | 'start' | 'end'</code></td>
+      <td><code>'left'</code></td>
+      <td>Горизонтальная выключка строк примечания, как <code>align</code> у подписи.</td>
+    </tr>
+    <tr>
+      <td><code>note.hyphenation</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Переносить слова в примечании, как <code>hyphenation</code> у подписи. С postext 1.81.</td>
+    </tr>
+    <tr>
+      <td><code>note.lineHeight</code></td>
+      <td><code>Dimension</code></td>
+      <td>интерлиньяж основного текста, пропорционально</td>
+      <td>Интерлиньяж примечания. <code>em</code> считается от кегля самого примечания. С postext 1.81.</td>
+    </tr>
+  </tbody>
+</table>
+
+Переопределения по типам сливает `mergeCaptionStyle(resolvedCaptionStyle, override, palette?)`; функция экспортируется для приложений, которым то же вычисление нужно вне конвейера.
+
+
+## Стиль схем
+
+Свойство `diagramStyle` управляет тем, какими цветами отрисованы встроенные SVG-схемы (ресурсы `kind: 'svg'`) и какими шрифтами набран их текст. **Режим одной краски** — перекраска, которая переводит каждый цвет схемы в растяжку одной краски, чтобы рисунки верно воспроизводились при печати одной плашечной краской. **Встроенные шрифты** вкладывают в каждый SVG начертания, которые называет его текст, и надписи набираются шрифтами документа на холсте, в HTML и в EPUB (см. [Шрифты в тексте SVG](#шрифты-в-тексте-svg)).
+
+```ts
+const config: PostextConfig = {
+  diagramStyle: {
+    singleInk: true,
+    inkColor: { hex: '#295AA3', model: 'hex' },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>singleInk</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Перекрашивать каждую встроенную SVG-схему в растяжки одной краски.</td>
+    </tr>
+    <tr>
+      <td><code>inkColor</code></td>
+      <td><code>ColorValue</code></td>
+      <td>Основной цвет (<code>#295AA3</code>)</td>
+      <td>Краска. По умолчанию это основной цвет палитры документа (связан через <code>paletteId: 'main-color'</code>), поэтому смена образца в палитре перекрашивает схемы вместе с заголовками и полужирными фрагментами.</td>
+    </tr>
+    <tr>
+      <td><code>inlineFonts</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Вкладывать в каждый SVG начертания, которые называет его текст (<code>font-family</code>), как data URI в <code>@font-face</code>, прежде чем показать его изображением: на холсте, в HTML, в EPUB и в растровой замене для PDF. В сохранённый файл это никогда не пишется. Ресурс отказывается через <code>svg.inlineFonts: false</code> (с postext 1.25).</td>
+    </tr>
+  </tbody>
+</table>
+
+### Как работает одна краска
+
+Когда включено `singleInk`, каждый цвет в разметке SVG заменяется растяжкой `inkColor`, сила которой равна **1 − относительная яркость** (коэффициенты Rec. 709, применённые к каналам с гамма-кодированием, — перцептивное приближение, которого для растяжек вполне хватает). Светлота сохраняется: белый остаётся белым бумаги, чёрный становится полной краской, а светлые заливки остаются светлыми при любом исходном тоне. Бледно-жёлтый фон станет бледной растяжкой краски, тёмный контур приблизится к полной.
+
+Перекраску выполняет экспортируемая `applySingleInkToSvg(svgText, inkHex)`; она работает с разметкой SVG как с текстом, без DOM:
+
+- Шестнадцатеричные `#rgb` / `#rgba` / `#rrggbb` / `#rrggbbaa`, функции `rgb()` / `rgba()` и `hsl()` / `hsla()` заменяются везде, где встретятся: в атрибутах оформления, во встроенном `style`, в градиентах, в `<defs>`. Каналы функций могут быть целыми, десятичными или в процентах, через запятую или через пробел, так что перекрашиваются и `rgb(11.37%, 20%, 50.59%)` (как пишет Cairo), и `rgb(51 102 153 / 50%)`. Перекрашенная функция записывается как `rgb(…)` или `rgba(…)`.
+- Ключевые слова `white` и `black` заменяются только там, где они задают краску (`fill`, `stroke`, `stop-color`, `flood-color`, `color` — как атрибуты или свойства встроенного стиля), и никогда внутри текста и надписей.
+- `none`, `transparent` и `currentColor` не затрагиваются, как и другие именованные цвета (`red`, `steelblue`…) и чёрный по умолчанию у фигуры или текста без заливки. Чтобы такие элементы перекрасились, задайте им цвет явно.
+- Альфа-каналы сохраняются (разряды прозрачности в `#rgba` / `#rrggbbaa` и компонент прозрачности в `rgba(…)` переходят без изменений; прозрачность в процентах записывается числом).
+- Если `inkHex` не удаётся разобрать, вход возвращается без изменений.
+- Результат несёт `data-postext-single-ink="#…"` (краску) на корневом `<svg>`, а разметка, где этот атрибут уже есть, возвращается как есть, какую бы краску он ни называл. Преобразование не идемпотентно — второй проход осветляет каждый цвет, и чёрный выходит примерно в две трети краски, — поэтому изображение перекрашивается один раз, кто бы ни добрался до него первым: ваш код или вывод движка. (Пометка появилась в postext 1.5; в разметке, перекрашенной версией 1.4, её нет.)
+
+```ts
+import { applySingleInkToSvg } from 'postext';
+
+const recoloured = applySingleInkToSvg(svgText, '#295AA3');
+applySingleInkToSvg(recoloured, '#295AA3') === recoloured; // true: never twice
+```
+
+Одна краска действует во всех трёх выводах: PDF перекрашивает байты SVG, которые ему передаёт `resourceBytes`, прежде чем рисовать их векторами, а canvas и HTML перекрашивают рисуемые SVG-изображения, когда вы об этом просите (см. [Одна краска на холсте и в HTML](#одна-краска-на-холсте-и-в-html)), поэтому готовый PDF совпадает с просмотром на экране.
+
+Функции вычисления и очистки работают так же, как в других разделах, вместе с типами `DiagramStyleConfig` / `ResolvedDiagramStyleConfig`:
+
+```ts
+import {
+  DEFAULT_DIAGRAM_STYLE_CONFIG,
+  resolveDiagramStyleConfig,
+  stripDiagramStyleDefaults,
+  applySingleInkToSvg,
+} from 'postext';
+import type { DiagramStyleConfig, ResolvedDiagramStyleConfig } from 'postext';
+
+const resolved = resolveDiagramStyleConfig(config.diagramStyle);
+// => { singleInk: false, inkColor: { hex: '#295AA3', model: 'hex', paletteId: 'main-color' }, inlineFonts: true }
+
+const minimal  = stripDiagramStyleDefaults(config.diagramStyle);
+// => undefined when everything matches the defaults
+```
+
+**Плашечные краски внутри SVG.** В PDF для печати цвет векторного SVG печатается плашечной краской только в двух случаях. Первый — когда он называет краску: цвет, за которым следует `icc-named-color(…, "PANTONE 185 C")`, или элемент с `data-spot="PANTONE 185 C"` (и `data-spot-tint="40"`, в процентах) печатается на форме этой краски, с альтернативой из палитры, если в ней есть плашечный цвет с таким именем, иначе с собственным CMYK цвета. Второй — когда его hex в точности равен hex плашечного цвета палитры: он печатается краской этого цвета с его растяжкой. Все прочие цвета остаются триадными, даже если похожи на растяжку краски по белому, поэтому серые тона рисунка никогда не уходят на плашечную форму. Каждый цвет определяется отдельно, так что схема может сочетать несколько красок и триадные цвета. `diagramStyle.singleInk` важнее: при плашечном `inkColor` перекрашенная схема печатается растяжками этой формы. Краска, которую называет SVG и которую не определяет ни один цвет палитры (и ни одна запись таблицы красок с `cmyk`), печатается на собственной форме, с CMYK цвета из SVG как альтернативой; все SVG с этим именем делят одну форму, а предпечатная проверка предупреждает (`spotInkUndefined`). Многие программы экспортируют образец как простой RGB-цвет и теряют его имя: добавьте в палитру плашечный цвет ровно с таким `hex`, по одному на каждую растяжку рисунка, или пометьте элементы атрибутом `data-spot`.
+
+### Одна краска на холсте и в HTML
+
+Canvas и HTML получают изображения уже декодированными (`registerResourceImage`) или в виде URL (`resourceImageUrl`), а не разметкой SVG. По запросу они применяют то же преобразование к тому, что рисуют:
+
+- **Холст** (`renderPage`, `renderPageToCanvas`, `renderToCanvas`). Каждое SVG-изображение, к которому относится перекраска — рисунок, изображение в ячейке таблицы, изображение дизайна, значок или маркер врезки, — растеризуется в том размере, в каком стоит, и его пиксели перекрашиваются, будь оно зарегистрировано как `<img>` или как `ImageBitmap`. Перекрашенный растр кэшируется, как любой растр вектора. Растровое изображение не перекрашивается никогда.
+- **HTML** (`renderToHtml`, `renderToHtmlIndexed`). Каждый `<img>` с SVG получает `filter: url(#pt-ink-…)`, который указывает на `feColorMatrix` своей страницы: `<svg>` нулевого размера с `<filter>` стоит на странице первым и входит в `decorationHtml` страницы в индексированном выводе. Пока действует одна краска, он есть на каждой странице, с изображениями и без них, поэтому приложение, которое обновляет блоки по одному, никогда не вставит изображение без его фильтра.
+
+**Никогда не дважды.** До postext 1.4 включительно canvas и HTML рисовали изображения как есть, и приложения сами перекрашивали разметку через `applySingleInkToSvg` перед передачей. Адаптеры пакетов и Sandbox по-прежнему так делают, потому что обработка разметки даёт в точности цвета PDF (см. последний абзац ниже). Поэтому изображение перекрашивается один раз, по трём правилам, общим для всех выводов:
+
+- **Помеченная разметка не меняется.** PDF перекрашивает `resourceBytes` через `applySingleInkToSvg`, поэтому уже перекрашенные байты SVG рисуются как есть. На холсте и в HTML изображение, загруженное из data URI с SVG, разметка которого несёт пометку, тоже никогда не перекрашивается.
+- **В postext 1.x — только по запросу.** Canvas перекрашивает SVG-изображение, зарегистрированное без собственного флага, только если отрисовка передаёт `singleInk: true` (`RenderPageOptions`), а зарегистрированное через `registerResourceImage(id, img, { singleInk: true })` — при любой отрисовке. HTML перекрашивает, когда `renderToHtml` получает `singleInk: true` или когда `singleInk: true` несёт его функция `resourceImageUrl`. Приложение, написанное для 1.4, которое перекрашивает разметку и регистрирует декодированное изображение без флага, сохраняет прежний вывод. Следующая мажорная версия будет перекрашивать по умолчанию.
+- **`singleInk: false` не перекрашивается никогда.** За blob-адресом или сетевым URL разметку не прочитать, поэтому изображение, которое вы перекрасили сами и так декодируете, регистрируется с `singleInk: false`, как делают `registerBundleImages` и Sandbox. `bundleImageUrl(bundle)` возвращает функцию с `singleInk: false`, а `bundleResourceBytes` отдаёт PDF собственные байты пакета, которые PDF перекрашивает один раз.
+
+Оба вывода узнают вид каждого изображения из VDT: рисунок и изображение в ячейке несут вид своего ресурса, а блок изображения дизайна — `imageKind` (`'svg'` или `'bitmap'`), взятый из ресурса при вёрстке. Для VDT, построенного до появления `imageKind`, canvas считает SVG изображение дизайна, зарегистрированное как векторный источник, а HTML — изображение, чей URL — data URI с SVG или кончается на `.svg`.
+
+Либо перекрашивайте разметку сами, либо поручите выводу исходное изображение, но не то и другое:
+
+```ts
+import { applySingleInkToSvg, registerResourceImage, renderPage, renderToHtml } from 'postext';
+
+// Raw SVG: tinted while diagramStyle.singleInk is on…
+registerResourceImage('diagram.svg', rawImg, { singleInk: true });
+// …or register it plainly and ask on each render.
+registerResourceImage('diagram.svg', rawImg);
+const canvas = renderPage(doc.pages[0], doc, { singleInk: true });
+
+// Recoloured before decoding (as postext 1.4 hosts do): painted as given.
+const inked = applySingleInkToSvg(svgText, ink);
+registerResourceImage('diagram.svg', await decode(inked), { singleInk: false });
+
+// The HTML backend with URLs to the raw markup.
+const html = renderToHtml(doc, { resourceImageUrl: urlFor, singleInk: true });
+```
+
+`renderToHtml` берёт значение `singleInk` по умолчанию из флага самой функции, поэтому `bundleImageUrl(bundle)` параметра не требует.
+
+Для каждого цвета, который меняет обработка разметки (hex, `rgb()` и `hsl()`, `white` и `black`; см. [Как работает одна краска](#как-работает-одна-краска)), преобразование пикселей даёт тот же результат, включая сглаженные края и градиенты. Расходятся они там, где обработка разметки цвет не трогает: именованные цвета кроме `white` и `black`, `currentColor`, фигуры и текст без заливки (они рисуются чёрным по умолчанию) и растры внутри SVG на экране перекрашиваются, а в PDF сохраняют цвет. Чтобы вывод совпадал, задайте каждому элементу схемы явный цвет hex, `rgb()` или `hsl()`. Если canvas не может прочитать пиксели (`<img>` с другого источника, загруженный без CORS), изображение рисуется без перекраски.
+
+### Шрифты в тексте SVG
+
+SVG показывается через изображение: `<img>` на холсте, в HTML и в EPUB. Документ-изображение не видит веб-шрифтов страницы, поэтому `<text font-family="IBM Plex Sans">` набрался бы системным шрифтом. С postext 1.25 движок вкладывает начертания, которые называет текст, в разметку, прежде чем изображение декодируют или отдадут в виде URL: по одному правилу `@font-face` на файл шрифта, байты в виде data URI, в `<style>` сразу после корневого тега `<svg>`. PDF в этом не нуждается: он набирает текст SVG настоящим текстом своими встроенными шрифтами (см. [Байты ресурсов и оригиналы для печати](/ru/docs/configuration-pdf-output#байты-ресурсов-и-оригиналы-для-печати)).
+
+Что требуется тексту, читается из `font-family`, `font-weight`, `font-style` и `font` — в атрибутах, в атрибутах `style` и по наследству от объемлющих групп; правило `<style>`, которое называет гарнитуру, тоже учитывается. Родовые семейства (`serif`, `sans-serif`…) и текст в `<title>` и `<desc>` пропускаются, а гарнитура, которую SVG сам объявляет через `@font-face`, не трогается. Фрагмент проходит свой список `font-family` до первой гарнитуры, у которой есть начертание. Сначала перекраска в одну краску, затем шрифты.
+
+Начертания даёт **поставщик шрифтов** с тем же контрактом, что `PdfFontProvider` в postext-pdf, так что один поставщик служит обоим: его вызывают с гарнитурой, насыщенностью, стилем и знаками, которые SVG набирает этим начертанием, и он отвечает одним или несколькими файлами. Гарнитура, нарезанная по диапазонам Unicode (Fontsource, Google Fonts), отвечает теми частями, которые нужны этим знакам, поэтому SVG с латинскими надписями несёт только файл `latin`. Поставщик по умолчанию читает реестр шрифтов движка: `loadBundleFonts` регистрирует там начертания пакета, а приложение — свои через `registerFontBytes(family, weight, style, bytes, { unicodeRange })` или `registerFontUrl(…)` для файла, который скачивается, когда впервые понадобится SVG. Гарнитура, которую никто не зарегистрировал, ищется в правилах `@font-face` доступных таблиц стилей страницы. `FontFace`, добавленный в `document.fonts` из байтов, самих байтов не хранит, и движок не может их прочитать: такие начертания тоже регистрируйте.
+
+```ts
+import { registerFontBytes, registerSvgImage, renderPage } from 'postext';
+
+registerFontBytes('IBM Plex Sans', 700, 'normal', plexBoldWoff2);
+await registerSvgImage('chart.svg', svgText);   // recoloured, fonts inlined, decoded, registered
+const canvas = renderPage(doc.pages[0], doc);
+```
+
+Где это происходит:
+
+- **Холст.** `registerSvgImage(fileId, svgText, options)` перекрашивает (`inkHex`), вкладывает шрифты (`fonts` — поставщик; `inlineFonts: false` это пропускает), декодирует и регистрирует изображение как векторный источник, а в результате сообщает, что стало с каждым начертанием. `registerBundleImages(bundle)` делает то же для SVG пакета, сначала из начертаний самого пакета. `prepareSvgMarkup(svgText, options)` возвращает подготовленную разметку приложению, которое декодирует само.
+- **HTML.** `bundleImageUrl(bundle)` отдаёт разметку SVG с вложенными начертаниями пакета. `renderToHtml(doc, { inlineSvgFonts: true })` вкладывает их в SVG из `data:` URI, которые возвращает `resourceImageUrl`, беря начертания, которые реестр держит в памяти (или `inlineSvgFonts: { fonts, maxBytes, withhold, standIn }`). Object URL нельзя прочитать синхронно, поэтому приложение, которое отдаёт blob-адреса, вкладывает шрифты до их создания.
+- **EPUB.** `postext-epub` вкладывает из `fonts` книги, затем из `svgFonts.provider`, прежде чем записать SVG (см. [Книги EPUB](/ru/docs/configuration-html-folio-epub#книги-epub-postext-epub)).
+- **PDF.** Текст SVG набирается настоящим текстом встроенными шрифтами. `<style>`, в котором только правила `@font-face` (начертания, вложенные автором), больше не превращает рисунок в растр. Если рисунок всё же переводится в растр (фильтр, градиент), растр делается с начертаниями из `fontProvider` PDF.
+
+Функции более низкого уровня тоже экспортируются: `svgFontRequests(svgText)` перечисляет гарнитуры, насыщенность, стиль и знаки каждого фрагмента; `inlineSvgFonts(svgText, provider, options)` и `inlineSvgFontsSync(svgText, syncProvider, options)` возвращают разметку; `inlineSvgFontsDetailed` добавляет отчёт по каждому начертанию (`inlined`, `declared`, `unavailable`, `withheld`, `tooLarge`); начертание, вложенное из замены, называет её гарнитуру в `standIn`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Параметр</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>maxBytes</code></td>
+      <td><code>number</code></td>
+      <td>2 МиБ</td>
+      <td>Наибольший объём шрифтов в байтах внутри одного SVG (до base64, который добавляет треть). Если начертания вместе его превышают, не вкладывается ни одно, и выводится <code>svgFontsTooLarge</code>.</td>
+    </tr>
+    <tr>
+      <td><code>formats</code></td>
+      <td><code>('woff2' | 'woff' | 'ttf' | 'otf')[]</code></td>
+      <td>все четыре</td>
+      <td>Форматы файлов для вложения; файлы других форматов пропускаются.</td>
+    </tr>
+    <tr>
+      <td><code>withhold</code></td>
+      <td><code>(family) =&gt; boolean</code></td>
+      <td>нет</td>
+      <td>Гарнитуры, которые нельзя вкладывать в файл, выходящий за пределы приложения (без права распространения). Ссылка на них остаётся, и программа чтения подставит замену; о каждой сообщает <code>onWithheld(family)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>standIn</code></td>
+      <td><code>(family) =&gt; string | undefined</code></td>
+      <td>нет</td>
+      <td>Открытая гарнитура, начертание которой вкладывается под именем гарнитуры, названной в <code>withhold</code> (с postext 1.43): у поставщика запрашивается замена, а изображение сохраняет ссылку и ширину знаков. Гарнитура без замены или с заменой, для которой поставщик не может дать какое-нибудь из нужных SVG начертаний, не вкладывается вовсе.</td>
+    </tr>
+    <tr>
+      <td><code>onWarning</code></td>
+      <td><code>(warning) =&gt; void</code></td>
+      <td>нет</td>
+      <td>Получает сведения о гарнитуре без начертания (<code>svgFontUnavailable</code>) и о превышении предела (<code>svgFontsTooLarge</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+**Как отказаться.** `diagramStyle.inlineFonts: false` оставляет каждый SVG таким, каким он сохранён; `svg.inlineFonts: false` у ресурса оставляет байт в байт его одного — для SVG, который несёт свои начертания или не должен меняться. Пакет записывает отказ ресурса как `"inlineFonts": false` в своём `preset.json`.
+
+**Лицензии.** Вложение помещает файлы шрифтов внутрь изображений, которые могут покинуть приложение (экспорт HTML, EPUB). Происходит оно при показе или экспорте изображения, никогда не в сохранённых байтах ресурса, а `withhold` не пропускает гарнитуры, которые лицензия не разрешает передавать дальше: запись EPUB не вкладывает начертания с `redistributable: false`, Sandbox — отмеченные так пользовательские гарнитуры. С postext 1.43 у гарнитуры, названной в `withhold`, может быть замена (`standIn`): открытое начертание вкладывается под её именем, и текст изображения сохраняет ту ширину, с которой был свёрстан.
+
+
+## Стиль нот
+
+Свойство `scoreStyle` (`ScoreStyleConfig`) задаёт вид всех нот: блоков нотной записи (```` ```abc ````, ```` ```musicxml ````, ```` ```mei ````, ```` ```humdrum ````) и ресурсов `score`. Ноты гравируются по ширине своей колонки и делятся на системы, каждая система ставится отдельным блоком, поэтому длинные ноты переходят через колонки и страницы. О форматах и Markdown — в разделе [Нотная запись](/ru/docs/music).
+
+```ts
+const config: PostextConfig = {
+  scoreStyle: {
+    staffSize: { value: 5.5, unit: 'mm' },
+    musicFont: 'Leland',
+    barNumbers: 'system',
+    minSystemsAtBreak: 2,
+  },
+  scoreStyles: [
+    { id: 'small', name: 'Small examples', staffSize: { value: 4.5, unit: 'mm' }, barNumbers: 'none' },
+  ],
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>enabled</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Читать блоки нотной записи как ноты. Если выключено, это листинги кода. Документы, сохранённые до версии 20 конфигурации, в тексте которых есть такой блок, получают <code>false</code>.</td>
+    </tr>
+    <tr>
+      <td><code>staffSize</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>&#123; value: 6, unit: 'mm' &#125;</code></td>
+      <td>Высота пятилинейного нотоносца, от нижней линейки до верхней (растральный размер).</td>
+    </tr>
+    <tr>
+      <td><code>musicFont</code></td>
+      <td><code>'Bravura' | 'Leland' | 'Petaluma' | 'Leipzig' | 'Gootville'</code></td>
+      <td><code>'Bravura'</code></td>
+      <td>Шрифт SMuFL для нот, ключей и знаков.</td>
+    </tr>
+    <tr>
+      <td><code>textFont</code></td>
+      <td><code>string</code></td>
+      <td>шрифт основного текста</td>
+      <td>Шрифт слов, темповых обозначений и указаний. Слово, которое в этом шрифте шире, чем в Times гравировщика, набирается мельче, чтобы поместиться на своём месте.</td>
+    </tr>
+    <tr>
+      <td><code>spacing</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Горизонтальный интервал между нотами: больше 1 раздвигает их, и в системе меньше тактов.</td>
+    </tr>
+    <tr>
+      <td><code>barNumbers</code></td>
+      <td><code>'none' | 'system' | 'every'</code></td>
+      <td><code>'system'</code></td>
+      <td>Номера тактов в начале каждой системы, в каждом такте или нигде.</td>
+    </tr>
+    <tr>
+      <td><code>systemGap</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>&#123; value: 3, unit: 'mm' &#125;</code></td>
+      <td>Расстояние между двумя системами.</td>
+    </tr>
+    <tr>
+      <td><code>marginTop</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>&#123; value: 6, unit: 'pt' &#125;</code></td>
+      <td>Отступ над нотами в тексте.</td>
+    </tr>
+    <tr>
+      <td><code>marginBottom</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>&#123; value: 6, unit: 'pt' &#125;</code></td>
+      <td>Отступ под нотами в тексте.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>ColorValue</code></td>
+      <td>цвет основного текста</td>
+      <td>Краска нотной записи и её слов.</td>
+    </tr>
+    <tr>
+      <td><code>minSystemsAtBreak</code></td>
+      <td><code>number</code></td>
+      <td><code>1</code></td>
+      <td>Сколько систем самое меньшее остаётся внизу колонки или переходит в следующую. Ноты, в которых систем меньше двойного этого числа, переносятся целиком.</td>
+    </tr>
+  </tbody>
+</table>
+
+Именованные стили нот (`scoreStyles`, `NamedScoreStyleConfig[]`) принимают те же поля, а также `id` и необязательное `name`; блок выбирает стиль через `style="…"`, ресурс с нотами — через `score.styleId`. Поле, не заданное в именованном стиле, берётся из `scoreStyle`.
+
+## Стиль видео
+
+Свойство `videoStyle` задаёт, как [видеоресурсы](/ru/docs/document-format-videos#видео) выглядят в печати — значок воспроизведения и QR-код поверх постера, ведёт ли постер к видео, — и что предлагают их плееры в HTML-просмотре и в EPUB.
+
+```ts
+const config: PostextConfig = {
+  videoStyle: {
+    playMark: { shape: 'rounded', position: 'top-left', size: { value: 10, unit: 'mm' } },
+    qr: { position: 'bottom-right', size: { value: 20, unit: 'mm' }, errorCorrection: 'Q' },
+    player: { download: false, privacy: true },
+  },
+};
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>playMark</code></td>
+      <td><code>VideoPlayMarkConfig</code></td>
+      <td>см. ниже</td>
+      <td>Значок на постере, который показывает, что это видео.</td>
+    </tr>
+    <tr>
+      <td><code>qr</code></td>
+      <td><code>VideoQrConfig</code></td>
+      <td>см. ниже</td>
+      <td>QR-код на постере: он открывает страницу видео на YouTube или Vimeo либо рабочий адрес файла.</td>
+    </tr>
+    <tr>
+      <td><code>linkPoster</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Сделать постер ссылкой на видео: аннотация-ссылка поверх него в PDF и <code>&lt;a&gt;</code> вокруг него в HTML и EPUB везде, где показан постер.</td>
+    </tr>
+    <tr>
+      <td><code>html</code></td>
+      <td><code>'player'</code> · <code>'poster'</code></td>
+      <td><code>'player'</code></td>
+      <td>Что HTML ставит на место видео: его плеер или печатный постер с наложениями.</td>
+    </tr>
+    <tr>
+      <td><code>player</code></td>
+      <td><code>VideoPlayerOptions</code></td>
+      <td>см. ниже</td>
+      <td>Параметры плеера для всех видео; собственный <code>video.player</code> ролика накладывается поверх них.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Значок воспроизведения
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Печатать значок.</td></tr>
+    <tr><td><code>shape</code></td><td><code>'circle'</code> · <code>'rounded'</code> · <code>'triangle'</code></td><td><code>'circle'</code></td><td>Круг с треугольником, скруглённый прямоугольник с треугольником (ширина в 1,45 раза больше высоты) или один треугольник с контуром цвета фона.</td></tr>
+    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'center'</code></td><td><code>'center'</code>, угол (<code>'top-left'</code>, <code>'top-right'</code>, <code>'bottom-left'</code>, <code>'bottom-right'</code>) или середина стороны (<code>'top'</code>, <code>'bottom'</code>, <code>'left'</code>, <code>'right'</code>). Положения физические: правый верхний угол остаётся правым верхним и в книге с письмом справа налево.</td></tr>
+    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>12mm</code></td><td>Высота значка; не больше 40 % короткой стороны постера.</td></tr>
+    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>4mm</code></td><td>Расстояние от краёв постера в углу или у стороны.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>white</td><td>Треугольник.</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>Main Color</td><td>Круг или прямоугольник под ним; контур треугольника, когда он стоит один. По умолчанию связан с палитрой.</td></tr>
+    <tr><td><code>backgroundOpacity</code></td><td><code>number</code></td><td><code>0.9</code></td><td>Непрозрачность фона, 0–1.</td></tr>
+  </tbody>
+</table>
+
+### QR-код
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>enabled</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Печатать код. У файла без рабочего адреса кода нет.</td></tr>
+    <tr><td><code>position</code></td><td><code>VideoOverlayPosition</code></td><td><code>'bottom-right'</code></td><td>Как у значка воспроизведения. Задайте им разные положения.</td></tr>
+    <tr><td><code>size</code></td><td><code>Dimension</code></td><td><code>18mm</code></td><td>Сторона кода вместе со свободной зоной; не больше 45 % короткой стороны постера. Камеры телефонов читают модули от трети миллиметра: адрес из 30 знаков даёт код в 29 модулей, поэтому при 18 мм и свободной зоне 2 модуль равен 0,55 мм.</td></tr>
+    <tr><td><code>inset</code></td><td><code>Dimension</code></td><td><code>3mm</code></td><td>Расстояние от краёв постера.</td></tr>
+    <tr><td><code>errorCorrection</code></td><td><code>'L'</code> · <code>'M'</code> · <code>'Q'</code> · <code>'H'</code></td><td><code>'M'</code></td><td>Какая часть кода может быть повреждена или закрыта, чтобы он всё же читался: около 7, 15, 25 или 30 %. Повышается автоматически, пока число модулей кода не растёт.</td></tr>
+    <tr><td><code>quietZone</code></td><td><code>number</code></td><td><code>2</code></td><td>Светлые модули вокруг кода, на его подложке (0–8). Подложка выделяется на постере, поэтому четыре модуля, которых стандарт требует на открытой бумаге, не нужны.</td></tr>
+    <tr><td><code>color</code></td><td><code>ColorValue</code></td><td>black</td><td>Тёмные модули. Оставляйте их тёмными на светлой подложке: большинство считывателей не читает инвертированные коды.</td></tr>
+    <tr><td><code>background</code></td><td><code>ColorValue</code></td><td>white</td><td>Подложка.</td></tr>
+    <tr><td><code>radius</code></td><td><code>Dimension</code></td><td><code>1mm</code></td><td>Радиус углов подложки.</td></tr>
+  </tbody>
+</table>
+
+Код кодирует сам движок (`encodeQr(text, level)`: байтовый режим, UTF-8, версии от 1 до 40, маска с наименьшим штрафом) и рисует векторами: canvas заливает один контур из рядов модулей, PDF — один `drawSvgPath`, HTML — один `<path>` с `shape-rendering="crispEdges"`, поэтому он резок при любом размере печати.
+
+### Параметры плеера
+
+`VideoPlayerOptions` — в `videoStyle.player` и в `video.player` каждого видео. HTML5-плеер файла выполняет их все; плееры YouTube и Vimeo — то, что допускают их параметры встраивания.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>По умолчанию</th>
+      <th>Кто выполняет</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>controls</code></td><td><code>true</code></td><td>YouTube, Vimeo, files</td><td>Показывать элементы управления плеера.</td></tr>
+    <tr><td><code>download</code></td><td><code>true</code></td><td>files</td><td>Предлагать кнопку скачивания браузера (<code>controlslist="nodownload"</code>, если выключено). Кнопка прячется, но файл этим не защищён. YouTube и Vimeo скачивание не предлагают никогда.</td></tr>
+    <tr><td><code>fullscreen</code></td><td><code>true</code></td><td>YouTube, Vimeo, files</td><td>Предлагать полный экран (<code>fs=0</code>, <code>allowfullscreen</code> у iframe, <code>nofullscreen</code>).</td></tr>
+    <tr><td><code>playbackRate</code></td><td><code>true</code></td><td>Vimeo, files</td><td>Предлагать меню скорости (<code>speed=0</code>, <code>noplaybackrate</code>).</td></tr>
+    <tr><td><code>pictureInPicture</code></td><td><code>true</code></td><td>Vimeo, files</td><td>Предлагать картинку в картинке (<code>pip=0</code>, <code>disablepictureinpicture</code>).</td></tr>
+    <tr><td><code>remotePlayback</code></td><td><code>true</code></td><td>files</td><td>Предлагать трансляцию на другой экран (<code>disableremoteplayback</code>).</td></tr>
+    <tr><td><code>autoplay</code></td><td><code>false</code></td><td>YouTube, Vimeo, files</td><td>Начинать воспроизведение самостоятельно, всегда без звука, как требуют браузеры.</td></tr>
+    <tr><td><code>muted</code></td><td><code>false</code></td><td>YouTube, Vimeo, files</td><td>Начинать с выключенным звуком.</td></tr>
+    <tr><td><code>loop</code></td><td><code>false</code></td><td>YouTube, Vimeo, files</td><td>По окончании играть сначала.</td></tr>
+    <tr><td><code>exclusive</code></td><td><code>true</code></td><td>Folio, HTML viewer, EPUB (where scripts run); files</td><td>Запуск этого видео ставит на паузу остальные на виду, так что играет одно. <code>false</code> позволяет ему играть вместе с другими: беззвучные зацикленные ролики страницы, несколько сразу. С postext 1.18.</td></tr>
+    <tr><td><code>preload</code></td><td><code>'metadata'</code></td><td>files</td><td>Сколько браузер загружает до воспроизведения: <code>'none'</code>, <code>'metadata'</code> или <code>'auto'</code>.</td></tr>
+    <tr><td><code>privacy</code></td><td><code>true</code></td><td>YouTube, Vimeo</td><td>Встраивание с повышенной приватностью: YouTube с <code>youtube-nocookie.com</code>, Vimeo с <code>dnt=1</code>.</td></tr>
+  </tbody>
+</table>
+
+EPUB сохраняет только те атрибуты, которые знает его схема: файл играет с <code>controls</code>, <code>autoplay</code>, <code>muted</code>, <code>loop</code>, <code>playsinline</code> и <code>preload</code> и с пометкой <code>data-pt-alongside</code>, остальное решает программа чтения.
+
+Видео, которое не исключает остальные, несёт в HTML `data-pt-alongside`. `coordinateVideoPlayback(root)` следит за этим правилом для плееров внутри `root` (элемента с выводом `renderToHtml`): запуск исключающего видео ставит на паузу все другие, а запуск того, что играет вместе с другими, — только исключающие. Функция возвращает другую, которая прекращает слежение. `playsAlongside(el)` и `videosToPause(started, videos, alongside)` дают то же правило приложению с собственными плеерами. В [Folio](/ru/docs/document-format-videos#видео-на-страницах-folio) видео, которое играет само и вместе с другими (`autoplay` с `exclusive: false`), запускается без звука каждый раз, когда показалась его страница, и останавливается, когда её перевернули, по нескольку сразу, а `loop` запускает его заново. Страница или глава EPUB с видео, которые надо согласовать (два и больше, одно из них исключающее), подключает то же правило небольшим скриптом `scripts/videos.js` (экспорт `VIDEO_PLAYBACK_SCRIPT`), а пакет EPUB объявляет этот документ `scripted`. Программа чтения, которая выполняет скрипты, соблюдает правило для видео этого документа, но не соседней страницы, которая уже другой документ; та, что не выполняет, запускает каждое видео по-своему, как всегда делают плееры YouTube и Vimeo.
+
+Функции вычисления и очистки работают так же, как в других разделах, вместе с типами `VideoStyleConfig` / `ResolvedVideoStyleConfig`:
+
+```ts
+import {
+  DEFAULT_VIDEO_STYLE_CONFIG,
+  DEFAULT_VIDEO_PLAYER_OPTIONS,
+  resolveVideoStyleConfig,
+  resolveVideoPlayerOptions,
+  stripVideoStyleDefaults,
+} from 'postext';
+
+const resolved = resolveVideoStyleConfig(config.videoStyle);
+const player = resolveVideoPlayerOptions(resource.video?.player, resolved.player);
+const minimal = stripVideoStyleDefaults(config.videoStyle); // undefined when all defaults
+```

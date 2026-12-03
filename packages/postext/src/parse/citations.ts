@@ -46,14 +46,14 @@ const ITEM_RE = new RegExp(String.raw`^([\s\S]*?)(?:^|(?<=[\s\[(]))(-?)@(${KEY})
 // "周明远@zhou2019认为" names the work in the sentence.
 const NARRATIVE_RE = new RegExp(String.raw`(?<!${LATIN_KEY_CHAR}|[\\@\]-])@(${KEY})`, 'gu');
 
-/** Locator terms → CSL labels (English, Spanish, Greek and a few more). */
+/** Locator terms → CSL labels (English, Spanish, Greek, Russian and a few more). */
 const LABELS: Readonly<Record<string, string>> = {
-  p: 'page', pp: 'page', page: 'page', pages: 'page', pg: 'page', pág: 'page', págs: 'page', pag: 'page', s: 'page', σ: 'page', σσ: 'page', 页: 'page', 頁: 'page',
-  chap: 'chapter', chaps: 'chapter', chapter: 'chapter', chapters: 'chapter', ch: 'chapter', cap: 'chapter', caps: 'chapter', 'capítulo': 'chapter', κεφ: 'chapter', 章: 'chapter',
+  p: 'page', pp: 'page', page: 'page', pages: 'page', pg: 'page', pág: 'page', págs: 'page', pag: 'page', s: 'page', σ: 'page', σσ: 'page', с: 'page', сс: 'page', стр: 'page', стор: 'page', 页: 'page', 頁: 'page',
+  chap: 'chapter', chaps: 'chapter', chapter: 'chapter', chapters: 'chapter', ch: 'chapter', cap: 'chapter', caps: 'chapter', 'capítulo': 'chapter', κεφ: 'chapter', гл: 'chapter', глава: 'chapter', розд: 'chapter', 章: 'chapter',
   sec: 'section', secs: 'section', section: 'section', sections: 'section', '§': 'section', '§§': 'section', 'sección': 'section', 节: 'section', 節: 'section',
-  fig: 'figure', figs: 'figure', εικ: 'figure', figure: 'figure', figures: 'figure', 图: 'figure', 圖: 'figure',
-  vol: 'volume', vols: 'volume', τόμ: 'volume', τ: 'volume', volume: 'volume', volumes: 'volume', 卷: 'volume',
-  n: 'note', nn: 'note', σημ: 'note', note: 'note', notes: 'note', 注: 'note', 註: 'note',
+  fig: 'figure', figs: 'figure', εικ: 'figure', рис: 'figure', мал: 'figure', фиг: 'figure', сл: 'figure', figure: 'figure', figures: 'figure', 图: 'figure', 圖: 'figure',
+  vol: 'volume', vols: 'volume', τόμ: 'volume', τ: 'volume', т: 'volume', том: 'volume', volume: 'volume', volumes: 'volume', 卷: 'volume',
+  n: 'note', nn: 'note', σημ: 'note', прим: 'note', note: 'note', notes: 'note', 注: 'note', 註: 'note',
   l: 'line', ll: 'line', line: 'line', lines: 'line',
   para: 'paragraph', paras: 'paragraph', paragraph: 'paragraph', '¶': 'paragraph', '¶¶': 'paragraph',
   col: 'column', cols: 'column', column: 'column',
@@ -71,7 +71,7 @@ const LOCATOR_TOKEN = /^(?:\p{N}+(?:[.:]\p{N}+)*[a-z]?|[ivxlcdm]+|[IVXLCDM]+)(?=
 /** What joins two values of a locator: a dash, a comma, `&`, `and`, `y`.
  *  A TeX double hyphen (`1--3`) is a range dash (#647); three hyphens are
  *  not a join. */
-const LOCATOR_JOIN = /^(?:\s*(?:--(?!-)|[-–—,&])\s*|\s+(?:and|y|e|et|και)\s+)/u;
+const LOCATOR_JOIN = /^(?:\s*(?:--(?!-)|[-–—,&])\s*|\s+(?:and|y|e|et|και|и|і|та|й)\s+)/u;
 
 /** The longest locator at the start of `text` ("12–14", "3, 5 and 7"):
  *  the characters it spans, or 0. */

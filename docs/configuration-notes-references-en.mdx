@@ -37,6 +37,7 @@ interface FootnotesConfig {
   textAlign?: TextAlign;      // The body alignment when unset.
   wordBreak?: 'normal' | 'keep-all'; // The document's cjk.wordBreak when unset.
   hangingIndent?: Dimension;  // Indent of a note's turnover lines.
+  firstLineIndent?: Dimension; // Indent of a note's first line, its number included.
   spaceBetween?: Dimension;   // Space between two notes.
   spaceAbove?: Dimension;     // Space between the text and the rule; em is the body size.
   spaceBelowRule?: Dimension; // Space between the rule and the first note.
@@ -68,7 +69,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code> (Japanese horizontal books: <code>'page'</code>; with <code>placement: 'spread'</code>: <code>'spread'</code>; with <code>numberFormat: 'symbols'</code> at the column foot: <code>'page'</code>)</td>
+      <td><code>'chapter'</code> (Japanese horizontal books, and notes at the column foot in Russian and the languages that share its customs: <code>'page'</code>; with <code>placement: 'spread'</code>: <code>'spread'</code>; with <code>numberFormat: 'symbols'</code> at the column foot: <code>'page'</code>)</td>
       <td><code>'chapter'</code> starts again at 1 under each level-1 heading and at the start of each document. <code>'document'</code> runs on through the document and, in a book laid out chapter by chapter, from one chapter to the next (<code>continuationAfter</code> carries the last number as <code>continuation.footnoteNumber</code>). <code>'page'</code> starts again at 1 on every page and <code>'column'</code> in every column, counting the notes where the layout sets them (the columns of a page in reading order): the usual 页下注 of a Chinese book. The document is laid out, numbered where its notes landed and laid out again until the numbers hold (at most three more builds). Both apply to notes at the column foot: with <code>placement: 'chapterEnd'</code> the notes are numbered by chapter. <code>'spread'</code> starts again on every spread (pages 2–3, 4–5…), in citation order, for <code>placement: 'spread'</code>.</td>
     </tr>
     <tr>
@@ -80,7 +81,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code></td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code> (Russian and the languages that share its customs: <code>['&#42;']</code>)</td>
       <td>The sequence <code>numberFormat: 'symbols'</code> writes, doubled and then tripled once it runs out. The Latin files of Google Fonts and Fontsource carry &#42; † § ¶ (the dagger in <code>latin-ext</code>) but neither ‡ nor ‖, which the PDF then draws as the face's <code>.notdef</code> glyph with a <code>missingGlyph</code> warning: with such a face, leave them out (<code>['&#42;', '†', '§', '¶']</code>) or set the notes in a face that has them. Empty strings are dropped and an empty list keeps the default. Since postext 1.19.</td>
     </tr>
     <tr>
@@ -154,6 +155,12 @@ interface FootnotesConfig {
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
       <td>Indent of a note's second and later lines, so they align past its number.</td>
+    </tr>
+    <tr>
+      <td><code>firstLineIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code> (Russian and the languages that share its customs: <code>1.5em</code>)</td>
+      <td>Indent of a note's first line, its number included. A <code>hangingIndent</code> sets the note hanging instead. Since postext 1.100; see <a href="/en/docs/cyrillic-layout#notes-counted-by-page">Notes counted by page</a>.</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
@@ -401,7 +408,7 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // unset font, w
 
 ## Cross-references
 
-The `crossRefs` property sets the words a [cross-reference](/en/docs/document-format-notes-references#cross-references-and-anchors) prints around a number or a page, and the style a `:ref` takes when it sets none. Each template holds `{n}` where the number goes; one without it gets the number after a no-break space (`"§"` prints *§ 3.2*). An unset template follows the document language: *chapter / section / p.* in English, *capítulo / sección / pág.* in Spanish, `第{n}章` / `第{n}节` / `第{n}页` in Chinese, `第{n}章` / `{n}節` / `{n}ページ` in Japanese, `الفصل {n}` / `القسم {n}` / `ص {n}` in Arabic, and so on for French, German, Italian, Portuguese, Catalan, Dutch and Greek.
+The `crossRefs` property sets the words a [cross-reference](/en/docs/document-format-notes-references#cross-references-and-anchors) prints around a number or a page, and the style a `:ref` takes when it sets none. Each template holds `{n}` where the number goes; one without it gets the number after a no-break space (`"§"` prints *§ 3.2*). An unset template follows the document language: *chapter / section / p.* in English, *capítulo / sección / pág.* in Spanish, `第{n}章` / `第{n}节` / `第{n}页` in Chinese, `第{n}章` / `{n}節` / `{n}ページ` in Japanese, `الفصل {n}` / `القسم {n}` / `ص {n}` in Arabic, and so on for French, German, Italian, Portuguese, Catalan, Dutch, Greek and the languages written in Cyrillic (*глава / раздел / с.* in Russian).
 
 ```ts
 interface CrossRefsConfig {
@@ -518,7 +525,7 @@ interface CitationsConfig {
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>document language</td>
-      <td>The CSL locale the style writes its words in (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>…). A Japanese document reads as <code>ja-JP</code>: narrative citations join two authors with と and shorten more with ほか.</td>
+      <td>The CSL locale the style writes its words in (<code>en-US</code>, <code>es-ES</code>, <code>zh-CN</code>, <code>zh-TW</code>, <code>ja-JP</code>, <code>ru-RU</code>, <code>uk-UA</code>, <code>bg-BG</code>, <code>sr-Cyrl-RS</code>, <code>mn-MN</code>…). A Japanese document reads as <code>ja-JP</code>: narrative citations join two authors with と and shorten more with ほか.</td>
     </tr>
     <tr>
       <td><code>link</code></td>
@@ -946,7 +953,7 @@ const config: PostextConfig = {
       <td><code>groups.continuation</code></td>
       <td>object</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>The head row repeated at the top of each column a cut block goes on in: its number and title followed by <code>mark</code>, in italics, with no leader and no page number (in a part row the mark is part of <code>{'{titleText}'}</code>, set in the design's own typography, and <code>{'{pageNumber}'}</code> prints nothing). <code>mark</code> defaults to the continued-table suffix of the document's language: <em>(cont.)</em> in English, Spanish, Catalan and Portuguese, <em>(suite)</em> in French, <em>(Forts.)</em> in German, <em>(segue)</em> in Italian, <em>（续）</em> in Chinese, <em>（続き）</em> in Japanese, <em>(تابع)</em> in Arabic, <em>(συνέχεια)</em> in Greek. A mark that opens with a wide character is set solid after the title. The repeat is left out of the EPUB navigation and of the reflowable contents. <code>enabled: false</code> cuts the block with no repeat.</td>
+      <td>The head row repeated at the top of each column a cut block goes on in: its number and title followed by <code>mark</code>, in italics, with no leader and no page number (in a part row the mark is part of <code>{'{titleText}'}</code>, set in the design's own typography, and <code>{'{pageNumber}'}</code> prints nothing). <code>mark</code> defaults to the continued-table suffix of the document's language: <em>(cont.)</em> in English, Spanish, Catalan and Portuguese, <em>(suite)</em> in French, <em>(Forts.)</em> in German, <em>(segue)</em> in Italian, <em>（续）</em> in Chinese, <em>（続き）</em> in Japanese, <em>(تابع)</em> in Arabic, <em>(συνέχεια)</em> in Greek, <em>(продолжение)</em> in Russian. A mark that opens with a wide character is set solid after the title. The repeat is left out of the EPUB navigation and of the reflowable contents. <code>enabled: false</code> cuts the block with no repeat.</td>
     </tr>
   </tbody>
 </table>
@@ -1040,7 +1047,7 @@ const config: PostextConfig = {
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td><code>'. '</code> by language</td>
-      <td>What is printed before a cross-reference. A full stop in English, Spanish and Arabic, as <em>The Chicago Manual of Style</em> sets it (<code>Firearms. See weapons</code>); a comma in French, Italian, German and Greek (<code>pierrier, voir éboulis</code>, <code>Geröllhalde, siehe Schutthalde</code>); a space in Portuguese, as ABNT NBR 6034 asks (<code>Aviação ver Aeronáutica</code>), and in Catalan, as the IEC's <em>Manual d'estil</em> does; <code>'。'</code> in Chinese and an ideographic space in Japanese. The index's own <code>locale</code> decides, else the document's. A built-in label takes the case the separator asks for: a capital after a full stop, <code>!</code> or <code>?</code>, a small letter after anything else (<code>scree, see talus</code> with <code>', '</code> in English). A label of your own prints as written.</td>
+      <td>What is printed before a cross-reference. A full stop in English, Spanish and Arabic, as <em>The Chicago Manual of Style</em> sets it (<code>Firearms. See weapons</code>); a comma in French, Italian, German, Greek and the Slavic languages written in Cyrillic (<code>pierrier, voir éboulis</code>, <code>Geröllhalde, siehe Schutthalde</code>); a space in Portuguese, as ABNT NBR 6034 asks (<code>Aviação ver Aeronáutica</code>), and in Catalan, as the IEC's <em>Manual d'estil</em> does; <code>'。'</code> in Chinese and an ideographic space in Japanese. The index's own <code>locale</code> decides, else the document's. A built-in label takes the case the separator asks for: a capital after a full stop, <code>!</code> or <code>?</code>, a small letter after anything else (<code>scree, see talus</code> with <code>', '</code> in English). A label of your own prints as written.</td>
     </tr>
     <tr>
       <td><code>locale</code></td>

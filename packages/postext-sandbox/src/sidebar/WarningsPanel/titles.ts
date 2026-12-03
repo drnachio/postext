@@ -299,6 +299,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsCitationBreakTitle;
     case 'operatorBreak':
       return labels.warningsOperatorBreakTitle;
+    case 'wordTie':
+      return labels.warningsWordTieTitle;
     case 'hyphenLadder':
       return labels.warningsHyphenLadderTitle;
     case 'lastWordDivided':

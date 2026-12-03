@@ -1,7 +1,7 @@
 {
   "$comment": "Curated paths through the Cookbook, edited here rather than in recipe.json so rotating them is a one-file change. 'featured' is ordered: [0] is the gallery's frontispiece, [1..3] the editor's picks; its 'frontispiece' map overrides [0] per site language with a book representative of that language (1–4 entries once a recipe is published); its title is not shown. Every other collection is a reading path, in order, and gets a strip on each of its recipes' pages. List only slugs whose folders exist: the curator adds recipes as they land (the planned line-up is in the design catalogue).",
   "featured": {
-    "title": { "en": "Featured recipes", "es": "Recetas destacadas", "ca": "Receptes destacades", "zh": "精选食谱", "ar": "وصفات مختارة", "ja": "注目のレシピ", "pt": "Receitas em destaque", "fr": "Recettes à la une", "de": "Ausgewählte Rezepte", "it": "Ricette in evidenza", "el": "Προτεινόμενες συνταγές" },
+    "title": { "en": "Featured recipes", "es": "Recetas destacadas", "ca": "Receptes destacades", "zh": "精选食谱", "ar": "وصفات مختارة", "ja": "注目のレシピ", "pt": "Receitas em destaque", "fr": "Recettes à la une", "de": "Ausgewählte Rezepte", "it": "Ricette in evidenza", "el": "Προτεινόμενες συνταγές", "ru": "Избранные рецепты" },
     "summary": {
       "en": "The gallery's frontispiece and three editor's picks; the selection changes from time to time.",
       "es": "El frontispicio de la galería y tres recetas elegidas por la redacción; la selección cambia de vez en cuando.",
@@ -13,13 +13,14 @@
       "fr": "Le frontispice de la galerie et trois choix de la rédaction ; la sélection change de temps en temps.",
       "de": "Das Titelbild der Galerie und drei Empfehlungen der Redaktion; die Auswahl wechselt von Zeit zu Zeit.",
       "it": "Il frontespizio della galleria e tre scelte della redazione; la selezione cambia di tanto in tanto.",
-      "el": "Το προμετωπίδιο της συλλογής και τρεις επιλογές της σύνταξης· η επιλογή αλλάζει κατά διαστήματα."
+      "el": "Το προμετωπίδιο της συλλογής και τρεις επιλογές της σύνταξης· η επιλογή αλλάζει κατά διαστήματα.",
+      "ru": "Фронтиспис галереи и три рецепта по выбору редакции; подборка время от времени меняется."
     },
     "recipes": ["magazine-cover-and-contents", "letters-edition", "bilingual-facing-verse", "photo-essay-full-bleed"],
-    "frontispiece": { "en": "trade-paperback-novel", "es": "spanish-pocket-novel", "ca": "spanish-pocket-novel", "zh": "vertical-novel-right-bound", "ar": "trade-paperback-novel", "ja": "bunko-novel-furigana", "pt": "trade-paperback-novel", "fr": "trade-paperback-novel", "de": "trade-paperback-novel", "it": "trade-paperback-novel", "el": "trade-paperback-novel" }
+    "frontispiece": { "en": "trade-paperback-novel", "es": "spanish-pocket-novel", "ca": "spanish-pocket-novel", "zh": "vertical-novel-right-bound", "ar": "trade-paperback-novel", "ja": "bunko-novel-furigana", "pt": "trade-paperback-novel", "fr": "trade-paperback-novel", "de": "trade-paperback-novel", "it": "trade-paperback-novel", "el": "trade-paperback-novel", "ru": "trade-paperback-novel" }
   },
   "start-here": {
-    "title": { "en": "Start here", "es": "Empieza aquí", "ca": "Comença aquí", "zh": "从这里开始", "ar": "ابدأ من هنا", "ja": "ここから始める", "pt": "Comece por aqui", "fr": "Pour commencer", "de": "Hier anfangen", "it": "Comincia da qui", "el": "Ξεκινήστε από εδώ" },
+    "title": { "en": "Start here", "es": "Empieza aquí", "ca": "Comença aquí", "zh": "从这里开始", "ar": "ابدأ من هنا", "ja": "ここから始める", "pt": "Comece por aqui", "fr": "Pour commencer", "de": "Hier anfangen", "it": "Comincia da qui", "el": "Ξεκινήστε από εδώ", "ru": "Начните отсюда" },
     "summary": {
       "en": "The recipes to read first, in order, starting with a designed page set from a Markdown string.",
       "es": "Las recetas que conviene leer primero, en orden, empezando por una página diseñada a partir de una cadena Markdown.",
@@ -31,12 +32,13 @@
       "fr": "Les recettes à lire en premier, dans l’ordre, à commencer par une page mise en forme à partir d’une chaîne Markdown.",
       "de": "Die Rezepte, die Sie zuerst lesen sollten, der Reihe nach, beginnend mit einer gestalteten Seite aus einer Markdown-Zeichenkette.",
       "it": "Le ricette da leggere per prime, nell’ordine, a partire da una pagina impaginata da una stringa Markdown.",
-      "el": "Οι συνταγές που διαβάζονται πρώτες, με τη σειρά, αρχίζοντας από μια σχεδιασμένη σελίδα που στοιχειοθετείται από ένα κείμενο Markdown."
+      "el": "Οι συνταγές που διαβάζονται πρώτες, με τη σειρά, αρχίζοντας από μια σχεδιασμένη σελίδα που στοιχειοθετείται από ένα κείμενο Markdown.",
+      "ru": "С этих рецептов стоит начать чтение; они идут по порядку, первый — оформленная страница, свёрстанная из строки Markdown."
     },
     "recipes": ["first-page-from-markdown", "shaped-verse", "baseline-grid-book-page"]
   },
   "opener-specimens": {
-    "title": { "en": "Opener specimens", "es": "Muestrario de aperturas", "ca": "Mostrari d'obertures", "zh": "章首页样张", "ar": "نماذج صفحات الافتتاح", "ja": "章扉の見本", "pt": "Mostruário de aberturas", "fr": "Spécimens d’ouvertures", "de": "Musterseiten für Auftakte", "it": "Campionario di aperture", "el": "Δείγματα εναρκτήριων σελίδων" },
+    "title": { "en": "Opener specimens", "es": "Muestrario de aperturas", "ca": "Mostrari d'obertures", "zh": "章首页样张", "ar": "نماذج صفحات الافتتاح", "ja": "章扉の見本", "pt": "Mostruário de aberturas", "fr": "Spécimens d’ouvertures", "de": "Musterseiten für Auftakte", "it": "Campionario di aperture", "el": "Δείγματα εναρκτήριων σελίδων", "ru": "Образцы начальных полос" },
     "summary": {
       "en": "Ways to open a chapter or an article: bands and photos, sunk and framed titles, a vignette over each chapter, short chapters that start in mid-page, side heads and numbers hung in the gutter, badges, bylines and datelines, the head of each letter and a poster built from anchored elements.",
       "es": "Maneras de abrir un capítulo o un artículo: bandas y fotos, títulos hundidos y enmarcados, una viñeta sobre cada capítulo, capítulos breves que empiezan a media página, títulos al margen y números colgados en el medianil, insignias, firmas y fechas, el encabezamiento de cada carta y un cartel hecho de elementos anclados.",
@@ -48,7 +50,8 @@
       "fr": "Façons d’ouvrir un chapitre ou un article : bandeaux et photos, titres descendus et encadrés, une vignette au-dessus de chaque chapitre, des chapitres courts qui commencent en milieu de page, des intertitres en marge et des numéros suspendus dans la gouttière, des badges, des signatures et des lignes de date, la tête de chaque lettre et une affiche construite à partir d’éléments ancrés.",
       "de": "Wege, ein Kapitel oder einen Artikel zu eröffnen: Farbbänder und Fotos, abgesenkte und gerahmte Titel, eine Vignette über jedem Kapitel, kurze Kapitel, die mitten auf der Seite beginnen, Marginaltitel und in den Steg gehängte Nummern, Plaketten, Autorenzeilen und Ortsmarken, der Briefkopf jedes Briefs und ein Plakat aus verankerten Elementen.",
       "it": "Modi di aprire un capitolo o un articolo: fasce e foto, titoli ribassati e incorniciati, una vignetta su ogni capitolo, capitoli brevi che cominciano a metà pagina, titoli laterali e numeri appesi nell’intercolonna, badge, firme e datelines, l’intestazione di ogni lettera e un manifesto costruito con elementi ancorati.",
-      "el": "Τρόποι να ανοίξει ένα κεφάλαιο ή ένα άρθρο: ταινίες και φωτογραφίες, χαμηλωμένοι τίτλοι και τίτλοι σε πλαίσιο, μια βινιέτα πάνω από κάθε κεφάλαιο, σύντομα κεφάλαια που αρχίζουν στη μέση της σελίδας, πλευρικές επικεφαλίδες και αριθμοί κρεμασμένοι στο περιθώριο, σήματα, ονόματα συντακτών και γραμμές τόπου και χρόνου, η κεφαλίδα κάθε επιστολής και μια αφίσα φτιαγμένη από αγκυρωμένα στοιχεία."
+      "el": "Τρόποι να ανοίξει ένα κεφάλαιο ή ένα άρθρο: ταινίες και φωτογραφίες, χαμηλωμένοι τίτλοι και τίτλοι σε πλαίσιο, μια βινιέτα πάνω από κάθε κεφάλαιο, σύντομα κεφάλαια που αρχίζουν στη μέση της σελίδας, πλευρικές επικεφαλίδες και αριθμοί κρεμασμένοι στο περιθώριο, σήματα, ονόματα συντακτών και γραμμές τόπου και χρόνου, η κεφαλίδα κάθε επιστολής και μια αφίσα φτιαγμένη από αγκυρωμένα στοιχεία.",
+      "ru": "Способы начать главу или статью: цветные поля и фотографии, спущенные и заключённые в рамку заголовки, виньетка над каждой главой, короткие главы с середины страницы, боковые заголовки и номера на поле, бейджи, строки с автором, датой и местом, начало каждой буквы словаря и плакат из привязанных элементов."
     },
     "recipes": [
       "chapter-opener-bleed-band", "magazine-feature-opener", "five-chapter-openers", "storybook-chapter-vignettes",
@@ -58,7 +61,7 @@
     ]
   },
   "first-book": {
-    "title": { "en": "Your first book", "es": "Tu primer libro", "ca": "El teu primer llibre", "zh": "你的第一本书", "ar": "كتابك الأول", "ja": "はじめての本", "pt": "Seu primeiro livro", "fr": "Votre premier livre", "de": "Ihr erstes Buch", "it": "Il tuo primo libro", "el": "Το πρώτο σας βιβλίο" },
+    "title": { "en": "Your first book", "es": "Tu primer libro", "ca": "El teu primer llibre", "zh": "你的第一本书", "ar": "كتابك الأول", "ja": "はじめての本", "pt": "Seu primeiro livro", "fr": "Votre premier livre", "de": "Ihr erstes Buch", "it": "Il tuo primo libro", "el": "Το πρώτο σας βιβλίο", "ru": "Ваша первая книга" },
     "summary": {
       "en": "From a single page to a finished book, in order: the page and its grid, justified text, running heads, roman front matter, parts in colour, chapters built one by one, short chapters that run on without a page break, an appendix, glossary and index, a whole novel and the PDF.",
       "es": "De una página suelta a un libro terminado, por orden: la página y su rejilla, el texto justificado, las cabeceras, los preliminares en romanos, las partes en color, los capítulos compuestos uno a uno, capítulos breves que siguen sin salto de página, el apéndice, el glosario y el índice, una novela entera y el PDF.",
@@ -70,7 +73,8 @@
       "fr": "D’une seule page à un livre achevé, dans l’ordre : la page et sa grille, le texte justifié, les titres courants, les pages liminaires en chiffres romains, des parties en couleur, des chapitres construits un par un, des chapitres courts qui s’enchaînent sans saut de page, une annexe, un glossaire et un index, un roman entier et le PDF.",
       "de": "Von einer einzelnen Seite zum fertigen Buch, der Reihe nach: die Seite und ihr Raster, Blocksatz, Kolumnentitel, römisch paginierte Titelei, farbige Teile, Kapitel für Kapitel aufgebaut, kurze Kapitel ohne Seitenumbruch dazwischen, ein Anhang, Glossar und Register, ein ganzer Roman und das PDF.",
       "it": "Da una sola pagina a un libro finito, nell’ordine: la pagina e la sua griglia, il testo giustificato, le testatine, le pagine preliminari in numeri romani, le parti a colori, i capitoli costruiti uno per uno, capitoli brevi che proseguono senza interruzione di pagina, un’appendice, un glossario e un indice analitico, un romanzo intero e il PDF.",
-      "el": "Από μια μεμονωμένη σελίδα ως ένα ολοκληρωμένο βιβλίο, με τη σειρά: η σελίδα και το πλέγμα της, κείμενο σε πλήρη στοίχιση, τρέχουσες κεφαλίδες, προκαταρκτικά με λατινική αρίθμηση, μέρη σε χρώμα, κεφάλαια που χτίζονται ένα ένα, σύντομα κεφάλαια που συνεχίζουν χωρίς αλλαγή σελίδας, παράρτημα, γλωσσάριο και ευρετήριο, ένα ολόκληρο μυθιστόρημα και το PDF."
+      "el": "Από μια μεμονωμένη σελίδα ως ένα ολοκληρωμένο βιβλίο, με τη σειρά: η σελίδα και το πλέγμα της, κείμενο σε πλήρη στοίχιση, τρέχουσες κεφαλίδες, προκαταρκτικά με λατινική αρίθμηση, μέρη σε χρώμα, κεφάλαια που χτίζονται ένα ένα, σύντομα κεφάλαια που συνεχίζουν χωρίς αλλαγή σελίδας, παράρτημα, γλωσσάριο και ευρετήριο, ένα ολόκληρο μυθιστόρημα και το PDF.",
+      "ru": "От одной страницы до готовой книги, по порядку: страница и её сетка, текст с выключкой по формату, колонтитулы, вводная часть с римскими колонцифрами, части в цвете, сборка глава за главой, короткие главы подряд без разрыва страницы, приложение, глоссарий и указатель, целый роман и PDF."
     },
     "recipes": [
       "baseline-grid-book-page", "spanish-pocket-novel", "running-heads-by-parity", "front-matter-roman-to-arabic",
@@ -79,7 +83,7 @@
     ]
   },
   "magazine-issue": {
-    "title": { "en": "A magazine issue", "es": "Un número de revista", "ca": "Un número de revista", "zh": "一期杂志", "ar": "عدد من مجلة", "ja": "雑誌の1号", "pt": "Uma edição de revista", "fr": "Un numéro de magazine", "de": "Eine Zeitschriftenausgabe", "it": "Un numero di rivista", "el": "Ένα τεύχος περιοδικού" },
+    "title": { "en": "A magazine issue", "es": "Un número de revista", "ca": "Un número de revista", "zh": "一期杂志", "ar": "عدد من مجلة", "ja": "雑誌の1号", "pt": "Uma edição de revista", "fr": "Un numéro de magazine", "de": "Eine Zeitschriftenausgabe", "it": "Un numero di rivista", "el": "Ένα τεύχος περιοδικού", "ru": "Номер журнала" },
     "summary": {
       "en": "The pages of a periodical: a cover and its contents, a first page from Markdown, feature openers on a photo, a news page with headlines across its columns, a newsletter that sends its briefs to a narrow column, figures that float to their citation, a zine for a two-drum risograph and a screen edition.",
       "es": "Las páginas de una publicación periódica: una portada con su sumario, una primera página desde Markdown, aperturas de reportaje sobre una foto, una página de noticias con titulares que cruzan las columnas, un boletín que lleva los breves a una columna estrecha, figuras que flotan hasta su cita, un fanzine para risógrafo de dos tambores y una edición para pantalla.",
@@ -91,7 +95,8 @@
       "fr": "Les pages d’un périodique : une couverture et son sommaire, une première page tirée du Markdown, des ouvertures d’articles sur une photo, une page d’actualités avec des titres sur plusieurs colonnes, une lettre d’information qui envoie ses brèves dans une colonne étroite, des figures qui flottent jusqu’à leur citation, un fanzine pour une risographie à deux tambours et une édition écran.",
       "de": "Die Seiten eines Periodikums: ein Titelblatt und sein Inhaltsverzeichnis, eine erste Seite aus Markdown, Auftakte großer Beiträge auf einem Foto, eine Nachrichtenseite mit Schlagzeilen über mehrere Spalten, ein Newsletter, der seine Kurzmeldungen in eine schmale Spalte setzt, Abbildungen, die zu ihrem Verweis gleiten, ein Zine für eine Risographie mit zwei Trommeln und eine Bildschirmausgabe.",
       "it": "Le pagine di un periodico: una copertina e il suo sommario, una prima pagina da Markdown, aperture di servizi su una foto, una pagina di cronaca con titoli su più colonne, una newsletter che manda le brevi in una colonna stretta, figure che flottano fino al punto in cui sono citate, una fanzine per risografo a due tamburi e un’edizione per lo schermo.",
-      "el": "Οι σελίδες ενός περιοδικού εντύπου: ένα εξώφυλλο και τα περιεχόμενά του, μια πρώτη σελίδα από Markdown, εναρκτήριες σελίδες αφιερωμάτων πάνω σε φωτογραφία, μια σελίδα ειδήσεων με τίτλους που διασχίζουν τις στήλες της, ένα ενημερωτικό δελτίο που στέλνει τα σύντομα νέα σε μια στενή στήλη, εικόνες που κινούνται προς την παραπομπή τους, ένα zine για risograph δύο τυμπάνων και μια έκδοση για οθόνη."
+      "el": "Οι σελίδες ενός περιοδικού εντύπου: ένα εξώφυλλο και τα περιεχόμενά του, μια πρώτη σελίδα από Markdown, εναρκτήριες σελίδες αφιερωμάτων πάνω σε φωτογραφία, μια σελίδα ειδήσεων με τίτλους που διασχίζουν τις στήλες της, ένα ενημερωτικό δελτίο που στέλνει τα σύντομα νέα σε μια στενή στήλη, εικόνες που κινούνται προς την παραπομπή τους, ένα zine για risograph δύο τυμπάνων και μια έκδοση για οθόνη.",
+      "ru": "Страницы периодического издания: обложка с содержанием, первая страница из Markdown, начальные полосы статей на фотографии, новостная полоса с заголовками через несколько колонок, бюллетень с короткими заметками в узкой колонке, рисунки, которые выносятся к месту ссылки, зин для ризографа с двумя барабанами и экранное издание."
     },
     "recipes": [
       "magazine-cover-and-contents", "first-page-from-markdown", "magazine-feature-opener", "newspaper-front-page",
@@ -99,7 +104,7 @@
     ]
   },
   "workbook-kit": {
-    "title": { "en": "Workbook kit", "es": "Cuadernos y fichas", "ca": "Quaderns i fitxes", "zh": "练习册套件", "ar": "عُدّة كتب التمارين", "ja": "ワークブック・キット", "pt": "Cadernos de atividades", "fr": "Kit cahier d’exercices", "de": "Arbeitsheft-Baukasten", "it": "Kit per quaderni di esercizi", "el": "Εργαλειοθήκη τετραδίων εργασιών" },
+    "title": { "en": "Workbook kit", "es": "Cuadernos y fichas", "ca": "Quaderns i fitxes", "zh": "练习册套件", "ar": "عُدّة كتب التمارين", "ja": "ワークブック・キット", "pt": "Cadernos de atividades", "fr": "Kit cahier d’exercices", "de": "Arbeitsheft-Baukasten", "it": "Kit per quaderni di esercizi", "el": "Εργαλειοθήκη τετραδίων εργασιών", "ru": "Набор для рабочей тетради" },
     "summary": {
       "en": "Pages people write on or work from: answer boxes nested in cards, a word bank of chips, a reading primer with syllable chips and letters to trace, a puzzle book whose crossword and word search are tables, an exam paper with a bubble grid and ruled answer lines, a workshop booklet with a readings table to fill in and a recipe card with its checklist.",
       "es": "Páginas para escribir en ellas o para trabajar con ellas delante: cajas de respuesta dentro de fichas, un banco de palabras con chips, una cartilla de lectura con sílabas en chips y letras para repasar, un cuaderno de pasatiempos con el crucigrama y la sopa de letras hechos con tablas, un examen con su cuadrícula de burbujas y renglones para responder, un cuaderno de taller con una tabla de lecturas por rellenar y una ficha de receta con su lista de comprobación.",
@@ -111,7 +116,8 @@
       "fr": "Des pages sur lesquelles on écrit ou à partir desquelles on travaille : des cases de réponse imbriquées dans des cartes, une banque de mots en pastilles, un abécédaire avec des pastilles de syllabes et des lettres à repasser, un livre de jeux dont la grille de mots croisés et les mots mêlés sont des tableaux, une copie d’examen avec une grille de cases à cocher et des lignes de réponse réglées, un livret d’atelier avec un tableau de relevés à remplir et une fiche recette avec sa liste de contrôle.",
       "de": "Seiten, auf die man schreibt oder mit denen man arbeitet: Antwortkästen in Karten, eine Wörterliste aus Chips, eine Fibel mit Silben-Chips und Buchstaben zum Nachspuren, ein Rätselheft, dessen Kreuzworträtsel und Suchsel Tabellen sind, eine Prüfungsarbeit mit Ankreuzraster und linierten Antwortzeilen, ein Workshop-Heft mit einer auszufüllenden Messwerttabelle und eine Rezeptkarte mit Checkliste.",
       "it": "Pagine su cui si scrive o da cui si lavora: caselle per le risposte dentro schede, una banca di parole fatta di chip, un sillabario con chip di sillabe e lettere da ricalcare, un libro di giochi con cruciverba e crucipuzzle fatti di tabelle, una prova d’esame con griglia di risposte a crocette e righe per rispondere, un fascicolo di laboratorio con una tabella di letture da compilare e una scheda ricetta con la sua lista di controllo.",
-      "el": "Σελίδες πάνω στις οποίες γράφει ή δουλεύει κανείς: πλαίσια απαντήσεων μέσα σε κάρτες, μια τράπεζα λέξεων από ετικέτες, ένα αλφαβητάριο με ετικέτες συλλαβών και γράμματα για αντιγραφή, ένα βιβλίο γρίφων με σταυρόλεξο και κρυπτόλεξο φτιαγμένα ως πίνακες, ένα διαγώνισμα με πλέγμα κυκλάκια απαντήσεων και γραμμές για γραπτές απαντήσεις, ένα φυλλάδιο εργαστηρίου με πίνακα μετρήσεων προς συμπλήρωση και μια κάρτα συνταγής με τη λίστα ελέγχου της."
+      "el": "Σελίδες πάνω στις οποίες γράφει ή δουλεύει κανείς: πλαίσια απαντήσεων μέσα σε κάρτες, μια τράπεζα λέξεων από ετικέτες, ένα αλφαβητάριο με ετικέτες συλλαβών και γράμματα για αντιγραφή, ένα βιβλίο γρίφων με σταυρόλεξο και κρυπτόλεξο φτιαγμένα ως πίνακες, ένα διαγώνισμα με πλέγμα κυκλάκια απαντήσεων και γραμμές για γραπτές απαντήσεις, ένα φυλλάδιο εργαστηρίου με πίνακα μετρήσεων προς συμπλήρωση και μια κάρτα συνταγής με τη λίστα ελέγχου της.",
+      "ru": "Страницы, на которых пишут или по которым работают: поля для ответов внутри карточек, банк слов из плашек, букварь со слогами на плашках и буквами для обводки, сборник головоломок, где кроссворд и поиск слов сделаны таблицами, экзаменационный лист с сеткой кружков и линованными строками для ответа, брошюра к семинару с таблицей показаний для заполнения и карточка рецепта с контрольным списком."
     },
     "recipes": [
       "worksheet-answer-boxes", "reading-primer-syllables", "puzzle-book", "exam-paper", "boxes-split-float-pin",
@@ -119,7 +125,7 @@
     ]
   },
   "print-production": {
-    "title": { "en": "Print production", "es": "Producción para imprenta", "ca": "Producció per a impremta", "zh": "印刷制作", "ar": "الإنتاج الطباعي", "ja": "印刷用データの制作", "pt": "Produção gráfica", "fr": "Fabrication et impression", "de": "Druckvorstufe", "it": "Produzione di stampa", "el": "Παραγωγή για εκτύπωση" },
+    "title": { "en": "Print production", "es": "Producción para imprenta", "ca": "Producció per a impremta", "zh": "印刷制作", "ar": "الإنتاج الطباعي", "ja": "印刷用データの制作", "pt": "Produção gráfica", "fr": "Fabrication et impression", "de": "Druckvorstufe", "it": "Produzione di stampa", "el": "Παραγωγή για εκτύπωση", "ru": "Подготовка к печати" },
     "summary": {
       "en": "Getting the file to the printer and the reader: faces loaded before layout, embedded and brand fonts, a galley with each fault marked in red where it was set, bleed and crop marks, CMYK and a greyscale proof, drawings recoloured as tints of one ink, and a tagged, accessible PDF.",
       "es": "Cómo llevar el archivo a la imprenta y al lector: fuentes cargadas antes de componer, fuentes incrustadas y corporativas, una galerada con cada fallo marcado en rojo donde se compuso, sangrado y marcas de corte, CMYK y una prueba en escala de grises, dibujos recoloreados en tonos de una sola tinta, y un PDF etiquetado y accesible.",
@@ -131,7 +137,8 @@
       "fr": "Amener le fichier jusqu’à l’imprimeur et au lecteur : les caractères chargés avant la mise en page, les polices intégrées et les polices de marque, un placard où chaque défaut est marqué en rouge à l’endroit où il a été composé, le fond perdu et les traits de coupe, le CMJN et une épreuve en niveaux de gris, des dessins recolorés en teintes d’une seule encre, et un PDF balisé et accessible.",
       "de": "Die Datei zur Druckerei und zum Leser bringen: Schriften vor dem Layout geladen, eingebettete Schriften und Hausschriften, eine Korrekturfahne mit jedem Fehler rot an seiner Stelle markiert, Anschnitt und Schnittmarken, CMYK und ein Graustufen-Proof, Zeichnungen als Tonwerte einer einzigen Farbe umgefärbt und ein getaggtes, barrierefreies PDF.",
       "it": "Portare il file allo stampatore e al lettore: caratteri caricati prima dell’impaginazione, font incorporati e di marca, una bozza in colonna con ogni difetto segnato in rosso dove è stato composto, abbondanza e segni di taglio, CMYK e una prova in scala di grigi, disegni ricolorati come tinte di un solo inchiostro e un PDF accessibile con tag.",
-      "el": "Πώς φτάνει το αρχείο στο τυπογραφείο και στον αναγνώστη: γραμματοσειρές φορτωμένες πριν από τη σελιδοποίηση, ενσωματωμένες και εταιρικές γραμματοσειρές, ένα δοκίμιο με κάθε σφάλμα σημειωμένο με κόκκινο εκεί όπου στοιχειοθετήθηκε, περιθώριο αιμορραγίας και σημάδια κοπής, CMYK και δοκίμιο σε τόνους του γκρι, σχέδια ξαναχρωματισμένα σε αποχρώσεις ενός μελανιού και ένα προσβάσιμο PDF με ετικέτες."
+      "el": "Πώς φτάνει το αρχείο στο τυπογραφείο και στον αναγνώστη: γραμματοσειρές φορτωμένες πριν από τη σελιδοποίηση, ενσωματωμένες και εταιρικές γραμματοσειρές, ένα δοκίμιο με κάθε σφάλμα σημειωμένο με κόκκινο εκεί όπου στοιχειοθετήθηκε, περιθώριο αιμορραγίας και σημάδια κοπής, CMYK και δοκίμιο σε τόνους του γκρι, σχέδια ξαναχρωματισμένα σε αποχρώσεις ενός μελανιού και ένα προσβάσιμο PDF με ετικέτες.",
+      "ru": "Как довести файл до типографии и читателя: шрифты, загруженные до вёрстки, встроенные и фирменные гарнитуры, гранка, где каждый огрех отмечен красным на своём месте, вылет и метки обреза, CMYK и пробный оттиск в оттенках серого, рисунки в тонах одной краски и доступный PDF с тегами."
     },
     "recipes": [
       "fonts-before-layout", "pdf-with-embedded-fonts", "brand-fonts-identity-manual", "proof-sheet-diagnostics",
@@ -139,7 +146,7 @@
     ]
   },
   "special-inks-die-cuts": {
-    "title": { "en": "Special inks and die-cuts", "es": "Tintas especiales y troqueles", "ca": "Tintes especials i troquels", "zh": "特种油墨与模切", "ar": "الأحبار الخاصة والقص بالقالب", "ja": "特殊インキと抜き加工", "pt": "Tintas especiais e facas", "fr": "Encres spéciales et découpes", "de": "Spezialfarben und Stanzungen", "it": "Inchiostri speciali e fustelle", "el": "Ειδικά μελάνια και κοπές" },
+    "title": { "en": "Special inks and die-cuts", "es": "Tintas especiales y troqueles", "ca": "Tintes especials i troquels", "zh": "特种油墨与模切", "ar": "الأحبار الخاصة والقص بالقالب", "ja": "特殊インキと抜き加工", "pt": "Tintas especiais e facas", "fr": "Encres spéciales et découpes", "de": "Spezialfarben und Stanzungen", "it": "Inchiostri speciali e fustelle", "el": "Ειδικά μελάνια και κοπές", "ru": "Специальные краски и вырубка" },
     "summary": {
       "en": "What the press and the die add to the four process inks: gold foil, a corporate fifth ink, a fluorescent, white on kraft and spot varnish, then a board book with holes in register, a window cover and a tunnel book cut leaf by leaf.",
       "es": "Lo que la imprenta y el troquel suman a las cuatro tintas de cuatricromía: oro en estampación, una quinta tinta corporativa, un flúor, blanco sobre kraft y barniz selectivo, y después un libro de cartón con agujeros en registro, una cubierta con ventana y un libro túnel troquelado hoja a hoja.",
@@ -151,7 +158,8 @@
       "fr": "Ce que la presse et la forme de découpe ajoutent aux quatre encres de quadrichromie : la dorure à chaud, une cinquième couleur d’entreprise, un fluo, le blanc sur kraft et le vernis sélectif, puis un livre cartonné aux trous repérés, une couverture à fenêtre et un livre tunnel découpé feuille à feuille.",
       "de": "Was Druckmaschine und Stanzform den vier Prozessfarben hinzufügen: Heißfoliengold, eine fünfte Hausfarbe, eine Leuchtfarbe, Weiß auf Kraftpapier und partiellen Lack, dann ein Pappbilderbuch mit passgenauen Löchern, ein Umschlag mit Fenster und ein Tunnelbuch, Blatt für Blatt gestanzt.",
       "it": "Ciò che la stampa e la fustella aggiungono ai quattro colori di quadricromia: oro a caldo, un quinto colore aziendale, un fluorescente, bianco su kraft e vernice selettiva, poi un cartonato con fori a registro, una copertina con finestra e un libro tunnel fustellato foglio per foglio.",
-      "el": "Ό,τι προσθέτουν το πιεστήριο και η μήτρα κοπής στα τέσσερα μελάνια της τετραχρωμίας: χρυσοτυπία, ένα πέμπτο εταιρικό μελάνι, ένα φθορίζον, λευκό σε χαρτί kraft και επιλεκτικό βερνίκι, και στη συνέχεια ένα βιβλίο από χαρτόνι με τρύπες σε σύμπτωση, ένα εξώφυλλο με παράθυρο και ένα βιβλίο-τούνελ κομμένο φύλλο φύλλο."
+      "el": "Ό,τι προσθέτουν το πιεστήριο και η μήτρα κοπής στα τέσσερα μελάνια της τετραχρωμίας: χρυσοτυπία, ένα πέμπτο εταιρικό μελάνι, ένα φθορίζον, λευκό σε χαρτί kraft και επιλεκτικό βερνίκι, και στη συνέχεια ένα βιβλίο από χαρτόνι με τρύπες σε σύμπτωση, ένα εξώφυλλο με παράθυρο και ένα βιβλίο-τούνελ κομμένο φύλλο φύλλο.",
+      "ru": "Что печатная машина и штамп добавляют к четырём триадным краскам: золотая фольга, фирменная пятая краска, флуоресцентная краска, белила на крафте и выборочный лак, а затем книжка-картонка с совпадающими отверстиями, обложка с окошком и книга-туннель, вырубленная лист за листом."
     },
     "recipes": [
       "gold-foil-poetry-cover", "corporate-fifth-ink-report", "fluorescent-pink-zine", "white-ink-kraft-menu",
@@ -159,7 +167,7 @@
     ]
   },
   "workarounds": {
-    "title": { "en": "Not supported yet, and what to do", "es": "Lo que aún no hay y cómo resolverlo", "ca": "El que encara no hi ha i com resoldre-ho", "zh": "尚不支持的功能及对策", "ar": "غير مدعوم بعد، وما العمل", "ja": "未対応の機能と代わりの方法", "pt": "O que ainda não existe e como contornar", "fr": "Pas encore pris en charge, et que faire", "de": "Noch nicht unterstützt, und was zu tun ist", "it": "Non ancora supportato, e cosa fare", "el": "Δεν υποστηρίζεται ακόμη, και τι κάνετε" },
+    "title": { "en": "Not supported yet, and what to do", "es": "Lo que aún no hay y cómo resolverlo", "ca": "El que encara no hi ha i com resoldre-ho", "zh": "尚不支持的功能及对策", "ar": "غير مدعوم بعد، وما العمل", "ja": "未対応の機能と代わりの方法", "pt": "O que ainda não existe e como contornar", "fr": "Pas encore pris en charge, et que faire", "de": "Noch nicht unterstützt, und was zu tun ist", "it": "Non ancora supportato, e cosa fare", "el": "Δεν υποστηρίζεται ακόμη, και τι κάνετε", "ru": "Чего пока нет и чем это заменить" },
     "summary": {
       "en": "What Postext does not do yet (line numbers, pipe tables, tab stops, three columns, text wrap, body drop caps, code blocks) and the layouts that stand in for them.",
       "es": "Lo que Postext aún no hace (números de línea, tablas con barras, tabuladores, tres columnas, contorneo, capitulares en el texto, bloques de código) y las maquetas que lo sustituyen.",
@@ -171,7 +179,8 @@
       "fr": "Ce que Postext ne fait pas encore (numéros de ligne, tableaux à barres verticales, taquets de tabulation, trois colonnes, habillage du texte, lettrines dans le corps du texte, blocs de code) et les mises en page qui les remplacent.",
       "de": "Was Postext noch nicht kann (Zeilennummern, Pipe-Tabellen, Tabulatoren, drei Spalten, Textumfluss, Initialen im Fließtext, Codeblöcke), und die Layouts, die stattdessen einspringen.",
       "it": "Quello che Postext ancora non fa (numeri di riga, tabelle con barre verticali, tabulazioni, tre colonne, scontorno del testo, capilettera nel testo corrente, blocchi di codice) e le impaginazioni che ne fanno le veci.",
-      "el": "Ό,τι δεν κάνει ακόμη το Postext (αριθμοί γραμμών, πίνακες με κάθετες γραμμές, στάσεις στηλοθέτη, τρεις στήλες, ροή κειμένου γύρω από εικόνα, αρχίγραμμα στο κυρίως κείμενο, μπλοκ κώδικα) και οι διατάξεις που τα αντικαθιστούν."
+      "el": "Ό,τι δεν κάνει ακόμη το Postext (αριθμοί γραμμών, πίνακες με κάθετες γραμμές, στάσεις στηλοθέτη, τρεις στήλες, ροή κειμένου γύρω από εικόνα, αρχίγραμμα στο κυρίως κείμενο, μπλοκ κώδικα) και οι διατάξεις που τα αντικαθιστούν.",
+      "ru": "Чего Postext пока не умеет (номера строк, таблицы с вертикальными чертами, позиции табуляции, три колонки, обтекание текстом, буквицы в основном тексте, блоки кода) и какая вёрстка это заменяет."
     },
     "recipes": [
       "critical-edition-line-numbers",
@@ -180,7 +189,7 @@
     ]
   },
   "chinese-layout": {
-    "title": { "en": "Chinese layout", "es": "Composición china", "ca": "Composició xinesa", "zh": "中文排版", "ar": "التنضيد الصيني", "ja": "中国語の組版", "pt": "Composição chinesa", "fr": "Mise en page chinoise", "de": "Chinesischer Satz", "it": "Impaginazione cinese", "el": "Κινεζική σελιδοποίηση" },
+    "title": { "en": "Chinese layout", "es": "Composición china", "ca": "Composició xinesa", "zh": "中文排版", "ar": "التنضيد الصيني", "ja": "中国語の組版", "pt": "Composição chinesa", "fr": "Mise en page chinoise", "de": "Chinesischer Satz", "it": "Impaginazione cinese", "el": "Κινεζική σελιδοποίηση", "ru": "Китайская вёрстка" },
     "summary": {
       "en": "Chinese set as Chinese books set it: line breaking and punctuation, the character grid, vertical text bound on the right, readings and marks beside the characters, and fonts, from a novel page to an official document, a newspaper, a dictionary and a woodblock leaf.",
       "es": "El chino compuesto como lo componen los libros chinos: corte de líneas y puntuación, la retícula de caracteres, el texto vertical encuadernado por la derecha, las lecturas y marcas junto a los caracteres y las fuentes, de una página de novela a un documento oficial, un periódico, un diccionario y una hoja xilográfica.",
@@ -192,7 +201,8 @@
       "fr": "Le chinois composé comme le composent les livres chinois : coupure des lignes et ponctuation, la grille de caractères, le texte vertical relié à droite, les lectures et les marques à côté des caractères, et les polices, d’une page de roman à un document officiel, un journal, un dictionnaire et un feuillet de xylographie.",
       "de": "Chinesisch gesetzt wie in chinesischen Büchern: Zeilenumbruch und Interpunktion, das Zeichenraster, senkrechter Text mit Bindung rechts, Lesehilfen und Markierungen neben den Zeichen und Schriften, von einer Romanseite bis zu einem amtlichen Schriftstück, einer Zeitung, einem Wörterbuch und einem Holzdruckblatt.",
       "it": "Il cinese composto come lo compongono i libri cinesi: divisione in righe e punteggiatura, la griglia dei caratteri, il testo verticale rilegato a destra, letture e segni accanto ai caratteri, e i font, da una pagina di romanzo a un documento ufficiale, un quotidiano, un dizionario e un foglio xilografico.",
-      "el": "Κινεζικό κείμενο στοιχειοθετημένο όπως το στοιχειοθετούν τα κινεζικά βιβλία: αλλαγή γραμμής και στίξη, το πλέγμα των χαρακτήρων, κατακόρυφο κείμενο με δέσιμο στα δεξιά, προφορές και σημάδια δίπλα στους χαρακτήρες, και γραμματοσειρές, από μια σελίδα μυθιστορήματος ως ένα επίσημο έγγραφο, μια εφημερίδα, ένα λεξικό και ένα φύλλο ξυλογραφίας."
+      "el": "Κινεζικό κείμενο στοιχειοθετημένο όπως το στοιχειοθετούν τα κινεζικά βιβλία: αλλαγή γραμμής και στίξη, το πλέγμα των χαρακτήρων, κατακόρυφο κείμενο με δέσιμο στα δεξιά, προφορές και σημάδια δίπλα στους χαρακτήρες, και γραμματοσειρές, από μια σελίδα μυθιστορήματος ως ένα επίσημο έγγραφο, μια εφημερίδα, ένα λεξικό και ένα φύλλο ξυλογραφίας.",
+      "ru": "Китайский текст, набранный как в китайских книгах: разбиение на строки и пунктуация, сетка знаков, вертикальный текст с переплётом справа, чтения и знаки рядом с иероглифами, шрифты — от страницы романа до официального документа, газеты, словаря и ксилографического листа."
     },
     "recipes": [
       "chinese-novel-horizontal", "vertical-novel-right-bound", "pinyin-primer", "proper-name-marks",
@@ -202,7 +212,7 @@
     ]
   },
   "japanese-layout": {
-    "title": { "en": "Japanese layout", "es": "Composición japonesa", "ca": "Composició japonesa", "zh": "日文排版", "ar": "التنضيد الياباني", "ja": "日本語の組版", "pt": "Composição japonesa", "fr": "Mise en page japonaise", "de": "Japanischer Satz", "it": "Impaginazione giapponese", "el": "Ιαπωνική σελιδοποίηση" },
+    "title": { "en": "Japanese layout", "es": "Composición japonesa", "ca": "Composició japonesa", "zh": "日文排版", "ar": "التنضيد الياباني", "ja": "日本語の組版", "pt": "Composição japonesa", "fr": "Mise en page japonaise", "de": "Japanischer Satz", "it": "Impaginazione giapponese", "el": "Ιαπωνική σελιδοποίηση", "ru": "Японская вёрстка" },
     "summary": {
       "en": "Japanese set as Japanese books set it: kinsoku and punctuation spacing, vertical text bound on the right, furigana and emphasis marks, kanji numerals, notes and a gojūon index, from a bunko novel to a textbook, a letter and a page of kanbun.",
       "es": "El japonés compuesto como lo componen los libros japoneses: kinsoku y espaciado de la puntuación, texto vertical encuadernado por la derecha, furigana y marcas de énfasis, numerales kanji, notas y un índice gojūon, de una novela bunko a un libro de texto, una carta y una página de kanbun.",
@@ -214,7 +224,8 @@
       "fr": "Le japonais composé comme le composent les livres japonais : kinsoku et espacement de la ponctuation, texte vertical relié à droite, furigana et marques d’emphase, chiffres en kanji, notes et un index gojūon, d’un roman au format bunko à un manuel, une lettre et une page de kanbun.",
       "de": "Japanisch gesetzt wie in japanischen Büchern: Kinsoku und Abstände der Interpunktion, senkrechter Text mit Bindung rechts, Furigana und Betonungspunkte, Kanji-Zahlen, Anmerkungen und ein Gojūon-Register, von einem Bunko-Roman bis zu einem Lehrbuch, einem Brief und einer Seite Kanbun.",
       "it": "Il giapponese composto come lo compongono i libri giapponesi: kinsoku e spaziatura della punteggiatura, il testo verticale rilegato a destra, furigana e segni di enfasi, numeri in kanji, note e un indice gojūon, da un romanzo bunko a un libro di testo, una lettera e una pagina di kanbun.",
-      "el": "Ιαπωνικό κείμενο στοιχειοθετημένο όπως το στοιχειοθετούν τα ιαπωνικά βιβλία: kinsoku και διαστήματα στίξης, κατακόρυφο κείμενο με δέσιμο στα δεξιά, furigana και σημάδια έμφασης, αριθμοί σε kanji, σημειώσεις και ευρετήριο κατά gojūon, από ένα μυθιστόρημα bunko ως ένα σχολικό βιβλίο, μια επιστολή και μια σελίδα kanbun."
+      "el": "Ιαπωνικό κείμενο στοιχειοθετημένο όπως το στοιχειοθετούν τα ιαπωνικά βιβλία: kinsoku και διαστήματα στίξης, κατακόρυφο κείμενο με δέσιμο στα δεξιά, furigana και σημάδια έμφασης, αριθμοί σε kanji, σημειώσεις και ευρετήριο κατά gojūon, από ένα μυθιστόρημα bunko ως ένα σχολικό βιβλίο, μια επιστολή και μια σελίδα kanbun.",
+      "ru": "Японский текст, набранный как в японских книгах: кинсоку и отбивка знаков препинания, вертикальный текст с переплётом справа, фуригана и знаки выделения, числа иероглифами, примечания и указатель в порядке годзюон — от романа формата бунко до учебника, письма и страницы камбуна."
     },
     "recipes": [
       "bunko-novel-furigana", "two-tier-tankobon", "haiku-and-tanka", "genko-yoshi-manuscript", "vertical-notes-and-sidenotes", "kanbun-kundoku",
@@ -222,8 +233,29 @@
       "hiragana-picture-book", "katakana-majiri-proclamation", "kanji-numerals-and-dates", "romaji-nikki"
     ]
   },
+  "cyrillic-layout": {
+    "title": { "en": "Cyrillic layout", "es": "Composición cirílica", "ca": "Composició ciríl·lica", "zh": "西里尔文排版", "ar": "التنضيد الكيريلي", "ja": "キリル文字の組版", "pt": "Composição cirílica", "fr": "Mise en page cyrillique", "de": "Kyrillischer Satz", "it": "Impaginazione cirillica", "el": "Κυριλλική σελιδοποίηση", "ru": "Кириллическая вёрстка" },
+    "summary": {
+      "en": "Russian and the other languages written in Cyrillic set as their books set them: dialogue dashes, notes renumbered on each page, table titles on two lines, stepped verse, and the letterforms of each language, from a novel and a school textbook to an anthology of the steppe.",
+      "es": "El ruso y las demás lenguas de alfabeto cirílico compuestas como las componen sus libros: rayas de diálogo, notas numeradas por página, títulos de tabla en dos líneas, verso en escalera y las formas de letra de cada lengua, de una novela y un libro de texto a una antología de la estepa.",
+      "ca": "El rus i les altres llengües d'alfabet ciríl·lic compostes com les componen els seus llibres: guions de diàleg, notes numerades per pàgina, títols de taula en dues línies, vers en escala i les formes de lletra de cada llengua, d'una novel·la i un llibre de text a una antologia de l'estepa.",
+      "zh": "按俄语等西里尔字母语言图书的规矩排版：对话破折号、按页编号的脚注、分两行的表题、阶梯诗，以及各语言的字形；从长篇小说、学校课本到草原文选。",
+      "ar": "الروسية وسائر اللغات الكيريلية منضَّدة كما تنضدها كتبها: شرطات الحوار، وحواشٍ تُرقَّم من جديد في كل صفحة، وعناوين جداول على سطرين، وشعر متدرّج، وأشكال الحروف في كل لغة، من الرواية والكتاب المدرسي إلى مختارات من السهوب.",
+      "ja": "ロシア語をはじめキリル文字の言語を、その本の作法どおりに組みます。会話のダッシュ、ページごとに振り直す注、2行の表題、階段状の詩、言語ごとの字形。小説や教科書から草原の詞華集まで。",
+      "pt": "O russo e os outros idiomas de alfabeto cirílico compostos como os compõem os seus livros: travessões de diálogo, notas numeradas por página, títulos de tabela em duas linhas, verso em escada e as formas de letra de cada idioma, de um romance e um livro didático a uma antologia da estepe.",
+      "fr": "Le russe et les autres langues en cyrillique composés comme dans leurs livres : tirets de dialogue, notes renumérotées à chaque page, titres de tableau sur deux lignes, vers en escalier et formes de lettres propres à chaque langue, d’un roman et d’un manuel scolaire à une anthologie de la steppe.",
+      "de": "Russisch und die anderen kyrillisch geschriebenen Sprachen, gesetzt wie in ihren Büchern: Dialogstriche, seitenweise gezählte Fußnoten, Tabellentitel auf zwei Zeilen, Treppenvers und die Buchstabenformen jeder Sprache, vom Roman und Schulbuch bis zur Anthologie der Steppe.",
+      "it": "Il russo e le altre lingue in cirillico composte come nei loro libri: lineette di dialogo, note rinumerate a ogni pagina, titoli di tabella su due righe, verso a scaletta e le forme delle lettere di ciascuna lingua, da un romanzo e un manuale scolastico a un’antologia della steppa.",
+      "el": "Τα ρωσικά και οι άλλες γλώσσες με κυριλλικό αλφάβητο στοιχειοθετημένες όπως στα βιβλία τους: παύλες διαλόγου, σημειώσεις αριθμημένες ανά σελίδα, τίτλοι πινάκων σε δύο γραμμές, κλιμακωτός στίχος και οι μορφές γραμμάτων κάθε γλώσσας, από μυθιστόρημα και σχολικό βιβλίο έως ανθολογία της στέπας.",
+      "ru": "Русский и другие языки с кириллицей, набранные как в их книгах: тире в диалогах, сноски с постраничной нумерацией, заголовки таблиц в две строки, лесенка и формы букв каждого языка — от романа и школьного учебника до антологии степи."
+    },
+    "recipes": [
+      "russian-novel-notes-by-page", "stepped-verse-lesenka", "russian-physics-textbook",
+      "kobzar-ukrainian-poems", "cyrillic-specimen-twelve-languages", "abai-kazakh-anthology"
+    ]
+  },
   "scientific-papers": {
-    "title": { "en": "Scientific papers", "es": "Artículos científicos", "ca": "Articles científics", "zh": "科学论文", "ar": "الأوراق العلمية", "ja": "学術論文", "pt": "Artigos científicos", "fr": "Articles scientifiques", "de": "Wissenschaftliche Aufsätze", "it": "Articoli scientifici", "el": "Επιστημονικά άρθρα" },
+    "title": { "en": "Scientific papers", "es": "Artículos científicos", "ca": "Articles científics", "zh": "科学论文", "ar": "الأوراق العلمية", "ja": "学術論文", "pt": "Artigos científicos", "fr": "Articles scientifiques", "de": "Wissenschaftliche Aufsätze", "it": "Articoli scientifici", "el": "Επιστημονικά άρθρα", "ru": "Научные статьи" },
     "summary": {
       "en": "Papers as journals and preprint servers print them, most of them real open-access papers re-set from their source: an AI preprint with its prompt examples, a theory paper with theorems and proofs, a biology article with its Methods, a physics letter, a meta-research essay in English and Spanish, a mental-health trial, a 1981 outbreak report, and the citation styles they use.",
       "es": "Artículos como los imprimen las revistas y los servidores de preprints, la mayoría artículos reales de acceso abierto recompuestos desde su fuente: un preprint de IA con sus ejemplos de prompts, un artículo teórico con teoremas y demostraciones, un artículo de biología con sus Métodos, una carta de física, un ensayo de metaciencia en inglés y en español, un ensayo clínico de salud mental, un informe de brote de 1981 y los estilos de cita que usan.",
@@ -235,7 +267,8 @@
       "fr": "Des articles tels que les impriment les revues et les serveurs de prépublications, pour la plupart de vrais articles en libre accès recomposés à partir de leur source : une prépublication sur l’IA avec ses exemples de prompts, un article théorique avec théorèmes et démonstrations, un article de biologie avec ses Méthodes, une lettre de physique, un essai de méta-recherche en anglais et en espagnol, un essai clinique en santé mentale, un rapport d’épidémie de 1981, et les styles de citation qu’ils utilisent.",
       "de": "Aufsätze, wie Fachzeitschriften und Preprint-Server sie drucken, die meisten echte Open-Access-Aufsätze aus ihrer Quelle neu gesetzt: ein KI-Preprint mit seinen Prompt-Beispielen, ein theoretischer Aufsatz mit Sätzen und Beweisen, ein Biologieartikel mit Methodenteil, ein Physik-Letter, ein Metaforschungs-Essay auf Englisch und Spanisch, eine Studie zur psychischen Gesundheit, ein Ausbruchsbericht von 1981 und die Zitierstile, die sie verwenden.",
       "it": "Articoli come li stampano le riviste e i server di preprint, quasi tutti veri articoli open access ricomposti dalla fonte: un preprint di IA con i suoi esempi di prompt, un articolo teorico con teoremi e dimostrazioni, un articolo di biologia con i suoi Metodi, una lettera di fisica, un saggio di meta-ricerca in inglese e spagnolo, una sperimentazione sulla salute mentale, un rapporto su un focolaio del 1981 e gli stili di citazione che usano.",
-      "el": "Άρθρα όπως τα τυπώνουν τα περιοδικά και οι διακομιστές προδημοσιεύσεων, τα περισσότερα πραγματικά άρθρα ανοιχτής πρόσβασης στοιχειοθετημένα ξανά από την πηγή τους: μια προδημοσίευση για την τεχνητή νοημοσύνη με τα παραδείγματα προτροπών της, ένα θεωρητικό άρθρο με θεωρήματα και αποδείξεις, ένα άρθρο βιολογίας με την ενότητα Μεθόδων του, μια σύντομη επιστολή φυσικής, ένα δοκίμιο μετα-έρευνας στα αγγλικά και στα ισπανικά, μια κλινική δοκιμή ψυχικής υγείας, μια αναφορά επιδημικής έξαρσης του 1981 και τα στιλ βιβλιογραφικών παραπομπών που χρησιμοποιούν."
+      "el": "Άρθρα όπως τα τυπώνουν τα περιοδικά και οι διακομιστές προδημοσιεύσεων, τα περισσότερα πραγματικά άρθρα ανοιχτής πρόσβασης στοιχειοθετημένα ξανά από την πηγή τους: μια προδημοσίευση για την τεχνητή νοημοσύνη με τα παραδείγματα προτροπών της, ένα θεωρητικό άρθρο με θεωρήματα και αποδείξεις, ένα άρθρο βιολογίας με την ενότητα Μεθόδων του, μια σύντομη επιστολή φυσικής, ένα δοκίμιο μετα-έρευνας στα αγγλικά και στα ισπανικά, μια κλινική δοκιμή ψυχικής υγείας, μια αναφορά επιδημικής έξαρσης του 1981 και τα στιλ βιβλιογραφικών παραπομπών που χρησιμοποιούν.",
+      "ru": "Статьи, какими их печатают журналы и серверы препринтов; почти все — настоящие статьи открытого доступа, свёрстанные заново из исходника: препринт по ИИ с примерами промптов, теоретическая статья с теоремами и доказательствами, статья по биологии с разделом методов, физическое письмо, метаисследовательское эссе на английском и испанском, клиническое исследование психического здоровья, отчёт 1981 года о вспышке болезни, а также стили библиографических ссылок, которые в них применяются."
     },
     "recipes": [
       "ai-preprint-prompt-exemplars", "ml-paper-theorems-proofs", "protein-paper-methods-section",

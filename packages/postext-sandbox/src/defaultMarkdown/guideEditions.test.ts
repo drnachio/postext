@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_EL, DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_ZH_HANS } from './index.js';
+import { DEFAULT_MARKDOWN_AR, DEFAULT_MARKDOWN_CA, DEFAULT_MARKDOWN_DE, DEFAULT_MARKDOWN_EL, DEFAULT_MARKDOWN_EN, DEFAULT_MARKDOWN_ES, DEFAULT_MARKDOWN_FR, DEFAULT_MARKDOWN_IT, DEFAULT_MARKDOWN_JA, DEFAULT_MARKDOWN_PT_BR, DEFAULT_MARKDOWN_RU, DEFAULT_MARKDOWN_ZH_HANS } from './index.js';
 import { sampleChapterTexts } from '../book/chapterOps.js';
 import { DEFAULT_RESOURCE_IDS, GUIDE_VIDEO_IDS } from '../defaultResources/index.js';
 
-const EDITIONS = { en: DEFAULT_MARKDOWN_EN, es: DEFAULT_MARKDOWN_ES, ca: DEFAULT_MARKDOWN_CA, 'zh-Hans': DEFAULT_MARKDOWN_ZH_HANS, ar: DEFAULT_MARKDOWN_AR, ja: DEFAULT_MARKDOWN_JA, 'pt-BR': DEFAULT_MARKDOWN_PT_BR, fr: DEFAULT_MARKDOWN_FR, de: DEFAULT_MARKDOWN_DE, it: DEFAULT_MARKDOWN_IT, el: DEFAULT_MARKDOWN_EL } as const;
+const EDITIONS = { en: DEFAULT_MARKDOWN_EN, es: DEFAULT_MARKDOWN_ES, ca: DEFAULT_MARKDOWN_CA, 'zh-Hans': DEFAULT_MARKDOWN_ZH_HANS, ar: DEFAULT_MARKDOWN_AR, ja: DEFAULT_MARKDOWN_JA, 'pt-BR': DEFAULT_MARKDOWN_PT_BR, fr: DEFAULT_MARKDOWN_FR, de: DEFAULT_MARKDOWN_DE, it: DEFAULT_MARKDOWN_IT, el: DEFAULT_MARKDOWN_EL, ru: DEFAULT_MARKDOWN_RU } as const;
 /** The editions brought up to the English text of #1590 (special inks,
  *  die-cuts, chapter styles, designs, InDesign…). The shape test holds these
  *  to English; an edition joins the set when its translation lands. */
-const MIRRORED = new Set<string>(['en', 'es', 'fr', 'ca', 'zh-Hans', 'de', 'ja', 'it', 'pt-BR', 'ar', 'el']);
+const MIRRORED = new Set<string>(['en', 'es', 'fr', 'ca', 'zh-Hans', 'de', 'ja', 'it', 'pt-BR', 'ar', 'el', 'ru']);
 
 // `:ref{id="…"}` in the prose is the syntax, not a reference.
 const refsOf = (md: string): string[] => [...md.matchAll(/:ref\{id="([^"…]+)"/g)].map((m) => m[1]!);
@@ -16,7 +16,7 @@ const h1s = (md: string): string[] => [...md.matchAll(/^# (.+?)(?:\s*\{.*\})?$/g
 /** Han, kana and the CJK marks and full-width forms. */
 const HAN = /[㐀-鿿　-〿぀-ヿ＀-￯]/;
 
-describe('the eleven editions of the guide', () => {
+describe('the twelve editions of the guide', () => {
   it('have the same chapters, headings levels and figure references', () => {
     const shape = (md: string) => ({
       chapters: sampleChapterTexts(md).length,
@@ -72,13 +72,14 @@ describe('the eleven editions of the guide', () => {
     }
   });
 
-  it('set no Chinese or Japanese in the Latin, Greek and Arabic editions, whose faces have no glyphs for it', () => {
+  it('set no Chinese or Japanese in the Latin, Greek, Russian and Arabic editions, whose faces have no glyphs for it', () => {
     expect(DEFAULT_MARKDOWN_EN).not.toMatch(HAN);
     expect(DEFAULT_MARKDOWN_ES).not.toMatch(HAN);
     expect(DEFAULT_MARKDOWN_CA).not.toMatch(HAN);
     expect(DEFAULT_MARKDOWN_PT_BR).not.toMatch(HAN);
     expect(DEFAULT_MARKDOWN_AR).not.toMatch(HAN);
     expect(DEFAULT_MARKDOWN_EL).not.toMatch(HAN);
+    expect(DEFAULT_MARKDOWN_RU).not.toMatch(HAN);
   });
 
   it('write the Arabic edition in Arabic, its title the Latin brand its cover sets in Fraunces', () => {

@@ -1,4 +1,4 @@
-import type { ArabicNumeralStyle, EastAsianNumeralStyle } from 'postext';
+import type { ArabicNumeralStyle, CyrillicNumeralStyle, EastAsianNumeralStyle } from 'postext';
 import type { SandboxLabels } from '../../types/labels.js';
 
 /** The East Asian numeral styles, as every numbering select lists them
@@ -35,6 +35,25 @@ export function arabicNumberFormatOptions(labels: SandboxLabels): { value: Arabi
     { value: 'hijai', label: labels.numberFormatHijai },
     { value: 'arabic-abjad', label: labels.numberFormatArabicAbjad },
     { value: 'arabic-abjad-maghrebi', label: labels.numberFormatArabicAbjadMaghrebi },
+  ];
+}
+
+/** The Cyrillic letter series of list items (#1747), listed after the
+ *  Arabic-script styles: each alphabet's small letters, then its capitals. */
+export function cyrillicNumberFormatOptions(labels: SandboxLabels): { value: CyrillicNumeralStyle; label: string }[] {
+  return [
+    { value: 'lower-russian', label: labels.numberFormatLowerRussian },
+    { value: 'upper-russian', label: labels.numberFormatUpperRussian },
+    { value: 'lower-ukrainian', label: labels.numberFormatLowerUkrainian },
+    { value: 'upper-ukrainian', label: labels.numberFormatUpperUkrainian },
+    { value: 'lower-belorussian', label: labels.numberFormatLowerBelorussian },
+    { value: 'upper-belorussian', label: labels.numberFormatUpperBelorussian },
+    { value: 'lower-bulgarian', label: labels.numberFormatLowerBulgarian },
+    { value: 'upper-bulgarian', label: labels.numberFormatUpperBulgarian },
+    { value: 'lower-serbian', label: labels.numberFormatLowerSerbian },
+    { value: 'upper-serbian', label: labels.numberFormatUpperSerbian },
+    { value: 'lower-macedonian', label: labels.numberFormatLowerMacedonian },
+    { value: 'upper-macedonian', label: labels.numberFormatUpperMacedonian },
   ];
 }
 

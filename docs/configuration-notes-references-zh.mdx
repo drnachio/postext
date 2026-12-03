@@ -37,6 +37,7 @@ interface FootnotesConfig {
   textAlign?: TextAlign;      // 未设置时为正文的对齐方式。
   wordBreak?: 'normal' | 'keep-all'; // 未设置时为文档的 cjk.wordBreak。
   hangingIndent?: Dimension;  // 注释转行的缩进。
+  firstLineIndent?: Dimension; // 注释首行的缩进，编号也在内。
   spaceBetween?: Dimension;   // 两条注释之间的间距。
   spaceAbove?: Dimension;     // 正文与分隔线之间的间距；em为正文字号。
   spaceBelowRule?: Dimension; // 分隔线与第一条注释之间的间距。
@@ -68,7 +69,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>numbering</code></td>
       <td><code>'chapter' | 'document' | 'page' | 'column' | 'spread'</code></td>
-      <td><code>'chapter'</code>（日文横排书：<code>'page'</code>；使用<code>placement: 'spread'</code>时：<code>'spread'</code>；注释排在栏底且使用<code>numberFormat: 'symbols'</code>时：<code>'page'</code>）</td>
+      <td><code>'chapter'</code>（日文横排书，以及俄语和习惯相同的语言中排在栏底的注释：<code>'page'</code>；使用<code>placement: 'spread'</code>时：<code>'spread'</code>；注释排在栏底且使用<code>numberFormat: 'symbols'</code>时：<code>'page'</code>）</td>
       <td><code>'chapter'</code>在每个一级标题下和每个文档开头从1重新编号。<code>'document'</code>在整个文档中连续编号；逐章排版的书中，也从一章延续到下一章（<code>continuationAfter</code>把最后一个编号记为<code>continuation.footnoteNumber</code>带过去）。<code>'page'</code>每页从1重新编号，<code>'column'</code>每栏重新编号，按版面中注文实际所在的位置计数（同一页的各栏按阅读顺序）：这就是中文书常见的页下注。文档先排版，再按注文实际落在的位置编号，然后重新排版，直到编号不再变化（最多再排三次）。这两种只适用于排在栏底的注释：<code>placement: 'chapterEnd'</code>时按章编号。<code>'spread'</code>在每个跨页（第2–3页、4–5页……）按引用顺序重新编号，用于<code>placement: 'spread'</code>。</td>
     </tr>
     <tr>
@@ -80,7 +81,7 @@ interface FootnotesConfig {
     <tr>
       <td><code>symbols</code></td>
       <td><code>string[]</code></td>
-      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code></td>
+      <td><code>['&#42;', '†', '‡', '§', '‖', '¶']</code>（俄语和习惯相同的语言：<code>['&#42;']</code>）</td>
       <td><code>numberFormat: 'symbols'</code>所用的符号序列，用完后先双重、再三重使用。Google Fonts与Fontsource的拉丁文件含有 &#42; † § ¶（剑号在<code>latin-ext</code>中），但没有 ‡ 和 ‖，PDF会把它们画成该字体的<code>.notdef</code>字形，并给出<code>missingGlyph</code>警告：使用这类字体时，请去掉这两个符号（<code>['&#42;', '†', '§', '¶']</code>），或用含有它们的字体排注文。空字符串会被忽略，空列表保留默认序列。postext 1.19起。</td>
     </tr>
     <tr>
@@ -154,6 +155,12 @@ interface FootnotesConfig {
       <td><code>Dimension</code></td>
       <td><code>0</code></td>
       <td>注释第二行及以后各行的缩进，使它们对齐到编号之后。</td>
+    </tr>
+    <tr>
+      <td><code>firstLineIndent</code></td>
+      <td><code>Dimension</code></td>
+      <td><code>0</code>（俄语和习惯相同的语言：<code>1.5em</code>）</td>
+      <td>注释首行的缩进，编号也在内。设置了<code>hangingIndent</code>时，注释改排悬挂缩进。postext 1.100起；见<a href="/zh/docs/cyrillic-layout#按页编号的脚注">按页编号的脚注</a>。</td>
     </tr>
     <tr>
       <td><code>spaceBetween</code></td>
@@ -401,7 +408,7 @@ resolveLineNumbersConfig(config.lineNumbers, resolvedBodyText); // 未设置的�
 
 ## 交叉引用
 
-`crossRefs`属性设定[交叉引用](/zh/docs/document-format-notes-references#交叉引用与锚点)在编号或页码前后印出的文字，以及未设`style`的`:ref`采用的样式。每个模板用`{n}`表示编号的位置；没有`{n}`的模板，编号放在文字之后，中间用不换行空格（`"§"`印为*§ 3.2*）。未设定的模板取决于文档语言：中文为`第{n}章` / `第{n}节` / `第{n}页`，英文为*chapter / section / p.*，西班牙文为*capítulo / sección / pág.*，日文为`第{n}章` / `{n}節` / `{n}ページ`，阿拉伯文为`الفصل {n}` / `القسم {n}` / `ص {n}`，法文、德文、意大利文、葡萄牙文、加泰罗尼亚文、荷兰文和希腊文亦各有默认文字。
+`crossRefs`属性设定[交叉引用](/zh/docs/document-format-notes-references#交叉引用与锚点)在编号或页码前后印出的文字，以及未设`style`的`:ref`采用的样式。每个模板用`{n}`表示编号的位置；没有`{n}`的模板，编号放在文字之后，中间用不换行空格（`"§"`印为*§ 3.2*）。未设定的模板取决于文档语言：中文为`第{n}章` / `第{n}节` / `第{n}页`，英文为*chapter / section / p.*，西班牙文为*capítulo / sección / pág.*，日文为`第{n}章` / `{n}節` / `{n}ページ`，阿拉伯文为`الفصل {n}` / `القسم {n}` / `ص {n}`，法文、德文、意大利文、葡萄牙文、加泰罗尼亚文、荷兰文、希腊文和使用西里尔字母的语言（俄文为`глава {n}` / `раздел {n}` / `с. {n}`）亦各有默认文字。
 
 ```ts
 interface CrossRefsConfig {
@@ -518,7 +525,7 @@ interface CitationsConfig {
       <td><code>locale</code></td>
       <td><code>string</code></td>
       <td>文档语言</td>
-      <td>样式行文所用的CSL语言（<code>zh-CN</code>、<code>zh-TW</code>、<code>ja-JP</code>、<code>en-US</code>等）。日文文档按<code>ja-JP</code>处理：叙述式引用用と连接两位作者，作者更多时用ほか省略。</td>
+      <td>样式行文所用的CSL语言（<code>zh-CN</code>、<code>zh-TW</code>、<code>ja-JP</code>、<code>en-US</code>、<code>ru-RU</code>、<code>uk-UA</code>、<code>bg-BG</code>、<code>sr-Cyrl-RS</code>、<code>mn-MN</code>等）。日文文档按<code>ja-JP</code>处理：叙述式引用用と连接两位作者，作者更多时用ほか省略。</td>
     </tr>
     <tr>
       <td><code>link</code></td>
@@ -946,7 +953,7 @@ const config: PostextConfig = {
       <td><code>groups.continuation</code></td>
       <td>object</td>
       <td><code>{"{ enabled: true }"}</code></td>
-      <td>被拆开的组每延续到一栏，就在栏顶重复的组首行：编号和标题，后接<code>mark</code>，用斜体，不排前导符，也不排页码（在篇名行中，接续标记成为<code>{'{titleText}'}</code>的一部分，按篇行设计自己的字体样式排出，<code>{'{pageNumber}'}</code>不输出任何内容）。<code>mark</code>默认取文档语言的续表后缀：英语、西班牙语、加泰罗尼亚语和葡萄牙语为<em>(cont.)</em>，法语为<em>(suite)</em>，德语为<em>(Forts.)</em>，意大利语为<em>(segue)</em>，中文为<em>（续）</em>，日语为<em>（続き）</em>，阿拉伯语为<em>(تابع)</em>，希腊语为<em>(συνέχεια)</em>。以全角字符开头的标记与标题紧排。重复的组首行不进入EPUB导航，也不进入流式EPUB的目录。设为<code>enabled: false</code>时，组照样拆开，但不重复组首行。</td>
+      <td>被拆开的组每延续到一栏，就在栏顶重复的组首行：编号和标题，后接<code>mark</code>，用斜体，不排前导符，也不排页码（在篇名行中，接续标记成为<code>{'{titleText}'}</code>的一部分，按篇行设计自己的字体样式排出，<code>{'{pageNumber}'}</code>不输出任何内容）。<code>mark</code>默认取文档语言的续表后缀：英语、西班牙语、加泰罗尼亚语和葡萄牙语为<em>(cont.)</em>，法语为<em>(suite)</em>，德语为<em>(Forts.)</em>，意大利语为<em>(segue)</em>，中文为<em>（续）</em>，日语为<em>（続き）</em>，阿拉伯语为<em>(تابع)</em>，希腊语为<em>(συνέχεια)</em>，俄语为<em>(продолжение)</em>。以全角字符开头的标记与标题紧排。重复的组首行不进入EPUB导航，也不进入流式EPUB的目录。设为<code>enabled: false</code>时，组照样拆开，但不重复组首行。</td>
     </tr>
   </tbody>
 </table>
@@ -1040,7 +1047,7 @@ const config: PostextConfig = {
       <td><code>see.separator</code></td>
       <td><code>string</code></td>
       <td>按语言（默认<code>'. '</code>）</td>
-      <td>参见项前印出的分隔符。英文、西班牙文和阿拉伯文为句点，与<em>The Chicago Manual of Style</em>的做法相同（<code>Firearms. See weapons</code>）；法文、意大利文、德文和希腊文为逗号（<code>pierrier, voir éboulis</code>、<code>Geröllhalde, siehe Schutthalde</code>）；葡萄牙文按ABNT NBR 6034的要求用空格（<code>Aviação ver Aeronáutica</code>），加泰罗尼亚文按IEC的<em>Manual d'estil</em>也用空格；中文为<code>'。'</code>（<code>贾琏 12。见贾政</code>），日文为全角空格。由索引自己的<code>locale</code>决定，未设置时取文档的语言。内置标签的大小写随分隔符而变：在句点、<code>!</code>或<code>?</code>之后首字母大写，在其他符号之后小写（英文中用<code>', '</code>时为<code>scree, see talus</code>）。自定义标签按原样印出。</td>
+      <td>参见项前印出的分隔符。英文、西班牙文和阿拉伯文为句点，与<em>The Chicago Manual of Style</em>的做法相同（<code>Firearms. See weapons</code>）；法文、意大利文、德文、希腊文和用西里尔字母书写的斯拉夫语言为逗号（<code>pierrier, voir éboulis</code>、<code>Geröllhalde, siehe Schutthalde</code>）；葡萄牙文按ABNT NBR 6034的要求用空格（<code>Aviação ver Aeronáutica</code>），加泰罗尼亚文按IEC的<em>Manual d'estil</em>也用空格；中文为<code>'。'</code>（<code>贾琏 12。见贾政</code>），日文为全角空格。由索引自己的<code>locale</code>决定，未设置时取文档的语言。内置标签的大小写随分隔符而变：在句点、<code>!</code>或<code>?</code>之后首字母大写，在其他符号之后小写（英文中用<code>', '</code>时为<code>scree, see talus</code>）。自定义标签按原样印出。</td>
     </tr>
     <tr>
       <td><code>locale</code></td>

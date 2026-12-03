@@ -114,6 +114,21 @@ export function featureTableModel(lang: GuideLang): TableModel {
       ],
     );
   }
+  if (lang === 'ru') {
+    const yes = '**Да**';
+    return table(
+      ['Возможность', 'CSS', 'Postext'],
+      [
+        ['Колонки, выровненные по содержанию', 'Отчасти', yes],
+        ['Висячие и короткие концевые строки', 'Неровно', yes],
+        ['Оптимальная разбивка абзаца на строки (Кнут — Пласс)', 'Нет', yes],
+        ['Рисунки, которые встают после ссылки на них', 'Нет', yes],
+        ['Сетка базовых линий через все колонки', 'Нет', yes],
+        ['Колонтитулы, колонцифры и содержание с номерами страниц', 'Нет', yes],
+        ['PDF с тегами из того же источника', 'Нет', yes],
+      ],
+    );
+  }
   if (lang === 'it') {
     const yes = '**Sì**';
     return table(
@@ -280,6 +295,22 @@ export function toolsTableModel(lang: GuideLang): TableModel {
       ],
     );
   }
+  if (lang === 'ru') {
+    const full = '**Полный**';
+    const yes = '**Да**';
+    const basic = 'Базовый';
+    const partial = 'Отчасти';
+    return table(
+      ['Инструмент', 'Контроль набора', 'В вебе', 'Встраивается', 'Открытый код'],
+      [
+        ['Текстовые редакторы', basic, partial, 'Нет', 'Нет'],
+        ['Adobe InDesign', full, 'Нет', 'Нет', 'Нет'],
+        ['LaTeX', full, 'Нет', 'Нет', yes],
+        ['Страничный CSS', partial, yes, partial, yes],
+        ['Postext', full, yes, yes, yes],
+      ],
+    );
+  }
   if (lang === 'it') {
     const full = '**Completo**';
     const yes = '**Sì**';
@@ -432,6 +463,19 @@ export function placementTableModel(lang: GuideLang): TableModel {
         ['`align`', '`left` · `center` · `right`', 'Θέση μέσα σε αυτό το πλάτος'],
         ['`rotate`', '`ccw` · `cw`', 'Ένα τέταρτο της στροφής, σε δική του σελίδα'],
         ['`captionSide`', 'ναι · όχι', 'Λεζάντα στην πλευρική στήλη'],
+      ],
+    );
+  }
+  if (lang === 'ru') {
+    return table(
+      ['Поле', 'Значения', 'Действие'],
+      [
+        ['`position`', '`auto` · `top` · `bottom` · `here`', 'Первый свободный слот, верх или низ колонки либо точное место'],
+        ['`span`', '`column` · `page` · `side`', 'Одна колонка, вся страница или боковая колонка'],
+        ['`width`', '0–1', 'Доля доступной ширины'],
+        ['`align`', '`left` · `center` · `right`', 'Положение внутри этой ширины'],
+        ['`rotate`', '`ccw` · `cw`', 'Четверть оборота, на отдельной странице'],
+        ['`captionSide`', 'да · нет', 'Подпись в боковой колонке'],
       ],
     );
   }

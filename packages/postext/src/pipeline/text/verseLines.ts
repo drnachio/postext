@@ -255,7 +255,7 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
   // last turnover's end), or flush with the end side when it would not fit.
   // A line too wide by no more than its word spaces can give is set
   // tightened to the room left (`tight`), and its width is that room.
-  interface Row { spans: InlineSpan[]; line: VDTLine | undefined; width: number; indent: number; stanza: number; tight?: { segments: VDTLineSegment[]; ratio: number } }
+  interface Row { spans: InlineSpan[]; line: VDTLine | undefined; width: number; indent: number; stanza: number; stepped: boolean; tight?: { segments: VDTLineSegment[]; ratio: number } }
   const rows: Row[] = [];
   let prevEnd = 0;
   for (const block of input.poem) {
@@ -272,7 +272,7 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
         ? tightenedSegments(line.segments ?? [], indent + width - measure, input.minWordSpacing)
         : undefined;
       if (tight) width = measure - indent;
-      rows.push({ spans, line, width, indent, stanza: st.index, ...(tight ? { tight } : {}) });
+      rows.push({ spans, line, width, indent, stanza: st.index, stepped: info.stepped === true && i > 0, ...(tight ? { tight } : {}) });
       prevEnd = indent + width <= measure + 0.01 ? indent + width : endOfTurnover(spans, indent);
     });
   }
@@ -306,7 +306,7 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
   };
   rows.forEach((row, i) => {
     if (row.stanza !== stanza.index) return;
-    const verseLine = (turnover: boolean) => ({ stanza: stanza.index, line: i, turnover, ...(!turnover && row.indent > 0 ? { indent: row.indent } : {}) });
+    const verseLine = (turnover: boolean) => ({ stanza: stanza.index, line: i, turnover, ...(!turnover && row.stepped ? { stepped: true as const } : {}), ...(!turnover && row.indent > 0 ? { indent: row.indent } : {}) });
     if (row.tight && row.line) {
       push(row.line, row.tight.segments, x0 + row.indent, { ...verseLine(false), spaceRatio: row.tight.ratio });
       return;

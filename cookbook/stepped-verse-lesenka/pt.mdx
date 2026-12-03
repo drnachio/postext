@@ -1,0 +1,54 @@
+---
+title: "O verso em escada de Maiakóvski, digitado e composto"
+summary: "Um poema inteiro de Maiakóvski, de 1929, em quatro páginas vermelhas e pretas: cada degrau se digita com um sinal de mais e a última frase fecha em vermelho."
+plain: "Um famoso poema soviético cujos versos descem a página como uma escada. Cada degrau começa onde termina o de cima, e as páginas são vermelhas e pretas como os cartazes da época."
+description: "Como compor verso em escada (lesenka) com o Postext: linhas de :::verse com +, número a cada dez degraus e uma capa construtivista feita de traçados."
+question: "Como componho verso em escada, a lesenka de Maiakóvski, com cada degrau onde termina o anterior?"
+aliases: ["lesenka", "лесенка", "verso em escada", "verso escalonado", "Maiakóvski", "Маяковский", "construtivismo", "Lissitzky", "verso partido", "poesia"]
+pageNotes: { "1": "A capa: um passaporte vermelho inclinado sobre um disco creme e uma cunha preta, uma barra preta atrás e, embaixo, o título em maiúsculas condensadas muito pesadas, com as duas primeiras partes em escada.", "2": "O poema começa: degraus em Golos Text que descem para a direita, um a cada dez numerado em vermelho na margem, e o número da página em uma aba preta na borda.", "4": "O fim do poema sobre um campo vermelho que ocupa todo o pé da página, onde a última frase vai grande, em creme e em degraus." }
+---
+
+## O que você vai compor
+
+*Стихи о советском паспорте* (*Versos sobre o passaporte soviético*, 1929), completo, em quatro páginas de 170 × 260 mm. Maiakóvski quebrava os versos em degraus, cada um a partir de onde o anterior terminava, e as Obras completas contam cada degrau como uma linha. O poema ocupa 43, 43 e 29 degraus por página em Golos Text de 12,5 sobre 14,6 pt, com as expressões que nomeiam o passaporte em vermelho pesado. A última frase fica em um campo vermelho ao pé da página 4. A capa, as abas dos números e o campo são formas chapadas em preto, vermelho e papel cru, à maneira das páginas de El Lissitzky para Maiakóvski.
+
+## Preparo
+
+### 1 · Digitar cada degrau com um sinal de mais
+
+O código é [a resposta curta](#a-resposta-curta) acima. Dentro de um bloco [`:::verse`](/pt/docs/document-format-directives#verse), o primeiro degrau de um verso se digita como é e os demais começam com `+ `. O motor o põe a um espaço de palavra do fim do degrau de cima. Não há espaços nem tabulações para contar, então outra fonte ou outro corpo leva a escada inteira junto. Um degrau que passaria da medida recua até caber; só o que é mais largo que a própria medida quebra, e fica pendurado sob o seu começo.
+
+### 2 · Levantar a voz em vermelho
+
+<Excerpt region="loud" />
+
+Os livros que Lissitzky desenhou para Maiakóvski gritam com peso e cor. Aqui quem faz isso é um [estilo de caractere](/pt/docs/configuration-styles#estilos-de-caractere): `:span[Но эту…]{style="loud"}` recebe Golos Text 900 e o vermelho e, como o degrau seguinte é medido a partir do seu fim, a escada continua exata.
+
+### 3 · Numerar um degrau a cada dez
+
+<Excerpt region="numbers" />
+
+[`lineNumbers`](/pt/docs/configuration-notes-references#numeração-de-linhas) conta as linhas de um poema, e um degrau é uma linha. O poema é escrito com um bloco por página, por isso `lineStart=44` e `lineStart=87` continuam a contagem. A coluna começa no corte, para que o campo vermelho sangre; o estilo de parágrafo recua os versos 38 mm e um `gap` negativo traz os números para dentro.
+
+### 4 · Desenhar a capa com traçados
+
+<Excerpt region="cover" />
+
+Os [traçados](/pt/docs/configuration-headers-footers#elementos-de-caminho) recebem pontos em milímetros graças a um `viewBox` do tamanho da página. Eles não giram, então `bar` calcula seus quatro cantos em uma inclinação de 17 graus. As formas ficam no cabeçalho com `pages: 'opener'`, porque o desenho de um título é cortado ao pé da área de texto. O título também desce em escada: *о советском* é ancorado à direita de *Стихи*.
+
+### 5 · O número da página em uma aba
+
+<Excerpt region="pages" />
+
+Uma caixa preta rente ao corte da frente leva o número da página, à esquerda nas pares e à direita nas ímpares, em lembrança do índice recortado de *Para a voz*. Com `pages: 'body'` ela não aparece na capa.
+
+### 6 · Fechar em um campo vermelho
+
+<Excerpt region="finale" />
+
+Os cinco últimos degraus são um `:::callout` próprio, fixo ao pé da página e da largura dela. O bloco de dentro recebe o estilo `shout`: Sofia Sans Extra Condensed 900 a 29 pt. O colofão é uma segunda caixa embaixo, e a tira de papel entre as duas é a linha branca de um cartaz.
+
+## Erros comuns
+
+- Um verso que começa mesmo com um sinal de mais se escreve `\+`.
+- Em um corpo maior, os degraus de um verso longo ficam sem lugar e os últimos recuam, o que parece erro. A frase do campo vermelho pede 123 mm a 29 pt; confira o verso mais longo antes de ampliá-la.

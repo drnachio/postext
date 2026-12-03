@@ -379,6 +379,9 @@ export function formatWarning(w: LayoutWarning | ContentWarning | ConfigWarning 
     case 'operatorBreak':
       text = `${snippetPlace(w)}A line ${w.edge === 'end' ? 'ends on' : 'starts with'} "${w.text}", set between spaces — with bodyText.operatorBreaks: "avoid" the line breaker keeps it with its terms where the word spacing allows`;
       break;
+    case 'wordTie':
+      text = `${snippetPlace(w)}A line breaks between "${w.text}", words the language keeps together — with bodyText.wordTies: "avoid" the line breaker keeps them in one line where the word spacing allows`;
+      break;
     case 'shortListSplit':
       text = `A list of ${w.items} ${w.items === 1 ? 'item' : 'items'} is cut between two columns — bodyText.shortListSplit: "avoid" sets a short list whole when a column can hold it`;
       break;

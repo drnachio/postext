@@ -13,7 +13,8 @@
       "fr": "Page",
       "de": "Seite",
       "it": "Pagina",
-      "el": "Σελίδα"
+      "el": "Σελίδα",
+      "ru": "Страница"
     }
   },
   "layout": {
@@ -29,7 +30,8 @@
       "fr": "Mise en page",
       "de": "Layout",
       "it": "Impaginazione",
-      "el": "Διάταξη"
+      "el": "Διάταξη",
+      "ru": "Колонки"
     }
   },
   "bodyText": {
@@ -45,7 +47,8 @@
       "fr": "Texte courant",
       "de": "Fließtext",
       "it": "Testo corrente",
-      "el": "Κυρίως κείμενο"
+      "el": "Κυρίως κείμενο",
+      "ru": "Основной текст"
     }
   },
   "headings": {
@@ -61,7 +64,8 @@
       "fr": "Titres",
       "de": "Überschriften",
       "it": "Titoli",
-      "el": "Επικεφαλίδες"
+      "el": "Επικεφαλίδες",
+      "ru": "Заголовки"
     }
   },
   "tableStyle": {
@@ -77,7 +81,8 @@
       "fr": "Style de tableau",
       "de": "Tabellenstil",
       "it": "Stile delle tabelle",
-      "el": "Στιλ πίνακα"
+      "el": "Στιλ πίνακα",
+      "ru": "Стиль таблицы"
     }
   },
   "tableStyles": {
@@ -93,7 +98,8 @@
       "fr": "Styles de tableau nommés",
       "de": "Benannte Tabellenstile",
       "it": "Stili di tabella con nome",
-      "el": "Επώνυμα στιλ πινάκων"
+      "el": "Επώνυμα στιλ πινάκων",
+      "ru": "Именованные стили таблиц"
     }
   },
   "captionStyle": {
@@ -109,7 +115,8 @@
       "fr": "Style de légende",
       "de": "Legendenstil",
       "it": "Stile delle didascalie",
-      "el": "Στιλ λεζάντας"
+      "el": "Στιλ λεζάντας",
+      "ru": "Стиль подписи"
     }
   },
   "diagramStyle": {
@@ -125,7 +132,8 @@
       "fr": "Style des diagrammes",
       "de": "Diagrammstil",
       "it": "Stile dei diagrammi",
-      "el": "Στιλ διαγράμματος"
+      "el": "Στιλ διαγράμματος",
+      "ru": "Стиль схем"
     }
   },
   "paragraphStyles": {
@@ -141,7 +149,8 @@
       "fr": "Styles de paragraphe",
       "de": "Absatzformate",
       "it": "Stili di paragrafo",
-      "el": "Στιλ παραγράφων"
+      "el": "Στιλ παραγράφων",
+      "ru": "Стили абзацев"
     }
   },
   "calloutStyles": {
@@ -157,7 +166,8 @@
       "fr": "Styles d’encadré",
       "de": "Kastenstile",
       "it": "Stili dei riquadri",
-      "el": "Στιλ πλαισίων"
+      "el": "Στιλ πλαισίων",
+      "ru": "Стили врезок"
     }
   },
   "chipStyles": {
@@ -173,7 +183,8 @@
       "fr": "Styles de pastille",
       "de": "Chip-Stile",
       "it": "Stili dei chip",
-      "el": "Στιλ ετικετών"
+      "el": "Στιλ ετικετών",
+      "ru": "Стили плашек"
     }
   },
   "markStyles": {
@@ -189,7 +200,8 @@
       "fr": "Styles de surlignage",
       "de": "Hervorhebungsstile",
       "it": "Stili di evidenziazione",
-      "el": "Στιλ επισήμανσης"
+      "el": "Στιλ επισήμανσης",
+      "ru": "Стили выделения"
     }
   },
   "characterStyles": {
@@ -205,7 +217,8 @@
       "fr": "Styles de caractère",
       "de": "Zeichenformate",
       "it": "Stili di carattere",
-      "el": "Στιλ χαρακτήρων"
+      "el": "Στιλ χαρακτήρων",
+      "ru": "Стили символов"
     }
   },
   "parts": {
@@ -221,7 +234,8 @@
       "fr": "Parties",
       "de": "Teile",
       "it": "Parti",
-      "el": "Μέρη"
+      "el": "Μέρη",
+      "ru": "Части"
     }
   },
   "headingStyles": {
@@ -237,7 +251,8 @@
       "fr": "Styles de titre",
       "de": "Überschriftenstile",
       "it": "Stili dei titoli",
-      "el": "Στιλ επικεφαλίδων"
+      "el": "Στιλ επικεφαλίδων",
+      "ru": "Стили заголовков"
     }
   },
   "toc": {
@@ -253,7 +268,8 @@
       "fr": "Table des matières",
       "de": "Inhaltsverzeichnis",
       "it": "Indice dei contenuti",
-      "el": "Πίνακας περιεχομένων"
+      "el": "Πίνακας περιεχομένων",
+      "ru": "Содержание"
     }
   },
   "unorderedLists": {
@@ -269,7 +285,8 @@
       "fr": "Listes à puces",
       "de": "Aufzählungen",
       "it": "Elenchi puntati",
-      "el": "Λίστες με κουκκίδες"
+      "el": "Λίστες με κουκκίδες",
+      "ru": "Маркированные списки"
     }
   },
   "orderedLists": {
@@ -285,7 +302,8 @@
       "fr": "Listes numérotées",
       "de": "Nummerierte Listen",
       "it": "Elenchi numerati",
-      "el": "Αριθμημένες λίστες"
+      "el": "Αριθμημένες λίστες",
+      "ru": "Нумерованные списки"
     }
   },
   "math": {
@@ -301,7 +319,8 @@
       "fr": "Mathématiques",
       "de": "Mathematik",
       "it": "Matematica",
-      "el": "Μαθηματικά"
+      "el": "Μαθηματικά",
+      "ru": "Формулы"
     }
   },
   "cjk": {
@@ -317,7 +336,8 @@
       "fr": "Typographie d’Asie de l’Est",
       "de": "Ostasiatische Typografie",
       "it": "Tipografia dell’Asia orientale",
-      "el": "Τυπογραφία Ανατολικής Ασίας"
+      "el": "Τυπογραφία Ανατολικής Ασίας",
+      "ru": "Восточноазиатская типографика"
     }
   },
   "header": {
@@ -333,7 +353,8 @@
       "fr": "En-têtes et pieds de page",
       "de": "Kopf- und Fußzeilen",
       "it": "Intestazioni e piè di pagina",
-      "el": "Κεφαλίδες και υποσέλιδα"
+      "el": "Κεφαλίδες και υποσέλιδα",
+      "ru": "Верхние и нижние колонтитулы"
     }
   },
   "footer": {
@@ -349,7 +370,8 @@
       "fr": "En-têtes et pieds de page",
       "de": "Kopf- und Fußzeilen",
       "it": "Intestazioni e piè di pagina",
-      "el": "Κεφαλίδες και υποσέλιδα"
+      "el": "Κεφαλίδες και υποσέλιδα",
+      "ru": "Верхние и нижние колонтитулы"
     }
   },
   "locale": {
@@ -365,7 +387,8 @@
       "fr": "Césure",
       "de": "Silbentrennung",
       "it": "Sillabazione",
-      "el": "Συλλαβισμός"
+      "el": "Συλλαβισμός",
+      "ru": "Перенос слов"
     }
   },
   "direction": {
@@ -381,7 +404,8 @@
       "fr": "Langues et écritures",
       "de": "Sprachen und Schriftsysteme",
       "it": "Lingue e scritture",
-      "el": "Γλώσσες και γραφές"
+      "el": "Γλώσσες και γραφές",
+      "ru": "Языки и письменности"
     }
   },
   "numerals": {
@@ -397,7 +421,8 @@
       "fr": "Langue du document",
       "de": "Dokumentsprache",
       "it": "Lingua del documento",
-      "el": "Γλώσσα του εγγράφου"
+      "el": "Γλώσσα του εγγράφου",
+      "ru": "Язык документа"
     }
   },
   "debug": {
@@ -413,7 +438,8 @@
       "fr": "Débogage",
       "de": "Debug",
       "it": "Debug",
-      "el": "Εντοπισμός σφαλμάτων"
+      "el": "Εντοπισμός σφαλμάτων",
+      "ru": "Отладка"
     }
   },
   "htmlViewer": {
@@ -429,7 +455,8 @@
       "fr": "Visionneuse HTML",
       "de": "HTML-Betrachter",
       "it": "Visualizzatore HTML",
-      "el": "Προβολή HTML"
+      "el": "Προβολή HTML",
+      "ru": "Просмотр HTML"
     }
   },
   "pdfGeneration": {
@@ -445,7 +472,8 @@
       "fr": "Génération PDF (configuration)",
       "de": "PDF-Erzeugung (Konfiguration)",
       "it": "Generazione del PDF (configurazione)",
-      "el": "Δημιουργία PDF (διαμόρφωση)"
+      "el": "Δημιουργία PDF (διαμόρφωση)",
+      "ru": "Создание PDF (конфигурация)"
     }
   },
   "print": {
@@ -461,7 +489,8 @@
       "fr": "Production pour l’impression (configuration)",
       "de": "Druckvorstufe (Konfiguration)",
       "it": "Produzione di stampa (configurazione)",
-      "el": "Παραγωγή για εκτύπωση (διαμόρφωση)"
+      "el": "Παραγωγή για εκτύπωση (διαμόρφωση)",
+      "ru": "Подготовка к печати (конфигурация)"
     }
   },
   "colorPalette": {
@@ -477,7 +506,8 @@
       "fr": "Palette de couleurs",
       "de": "Farbpalette",
       "it": "Tavolozza dei colori",
-      "el": "Παλέτα χρωμάτων"
+      "el": "Παλέτα χρωμάτων",
+      "ru": "Палитра цветов"
     }
   },
   "customFonts": {
@@ -493,7 +523,8 @@
       "fr": "Polices personnalisées",
       "de": "Eigene Schriften",
       "it": "Font personalizzati",
-      "el": "Προσαρμοσμένες γραμματοσειρές"
+      "el": "Προσαρμοσμένες γραμματοσειρές",
+      "ru": "Свои шрифты"
     }
   },
   "resourceTypes": {
@@ -509,7 +540,8 @@
       "fr": "Types de ressources",
       "de": "Ressourcentypen",
       "it": "Tipi di risorsa",
-      "el": "Τύποι πόρων"
+      "el": "Τύποι πόρων",
+      "ru": "Типы ресурсов"
     }
   },
   "index": {
@@ -525,7 +557,8 @@
       "fr": "Index",
       "de": "Register",
       "it": "Indice analitico",
-      "el": "Ευρετήριο"
+      "el": "Ευρετήριο",
+      "ru": "Предметный указатель"
     }
   },
   "crossRefs": {
@@ -541,7 +574,8 @@
       "fr": "Renvois",
       "de": "Querverweise",
       "it": "Rimandi",
-      "el": "Εσωτερικές παραπομπές"
+      "el": "Εσωτερικές παραπομπές",
+      "ru": "Перекрёстные ссылки"
     }
   },
   "citations": {
@@ -557,7 +591,8 @@
       "fr": "Citations",
       "de": "Zitationen",
       "it": "Citazioni",
-      "el": "Βιβλιογραφικές παραπομπές"
+      "el": "Βιβλιογραφικές παραπομπές",
+      "ru": "Библиографические ссылки"
     }
   },
   "videoStyle": {
@@ -573,7 +608,8 @@
       "fr": "Style des vidéos",
       "de": "Videostil",
       "it": "Stile dei video",
-      "el": "Στιλ βίντεο"
+      "el": "Στιλ βίντεο",
+      "ru": "Стиль видео"
     }
   },
   "comics": {
@@ -589,7 +625,8 @@
       "fr": "Planches",
       "de": "Comicseiten",
       "it": "Tavole a fumetti",
-      "el": "Σελίδες κόμικ"
+      "el": "Σελίδες κόμικ",
+      "ru": "Страницы комикса"
     }
   },
   "pageTemplates": {
@@ -605,7 +642,8 @@
       "fr": "Gabarits de page",
       "de": "Seitenvorlagen",
       "it": "Modelli di pagina",
-      "el": "Πρότυπα σελίδας"
+      "el": "Πρότυπα σελίδας",
+      "ru": "Шаблоны страниц"
     }
   },
   "labelStyles": {
@@ -621,7 +659,8 @@
       "fr": "Styles d’étiquette",
       "de": "Beschriftungsstile",
       "it": "Stili delle etichette",
-      "el": "Στιλ ετικετών"
+      "el": "Στιλ ετικετών",
+      "ru": "Стили надписей"
     }
   },
   "checks": {
@@ -637,7 +676,8 @@
       "fr": "Contrôle du contenu (configuration)",
       "de": "Inhaltsprüfung (Konfiguration)",
       "it": "Controllo del contenuto (configurazione)",
-      "el": "Έλεγχος περιεχομένου (διαμόρφωση)"
+      "el": "Έλεγχος περιεχομένου (διαμόρφωση)",
+      "ru": "Проверка содержания (конфигурация)"
     }
   },
   "scoreStyle": {
@@ -653,7 +693,8 @@
       "fr": "Style de partition",
       "de": "Notenstil",
       "it": "Stile di partitura",
-      "el": "Στιλ παρτιτούρας"
+      "el": "Στιλ παρτιτούρας",
+      "ru": "Стиль нот"
     }
   },
   "scoreStyles": {
@@ -669,7 +710,8 @@
       "fr": "Style de partition",
       "de": "Notenstil",
       "it": "Stile di partitura",
-      "el": "Στιλ παρτιτούρας"
+      "el": "Στιλ παρτιτούρας",
+      "ru": "Стиль нот"
     }
   },
   "dieCuts": {
@@ -685,7 +727,8 @@
       "fr": "Découpes",
       "de": "Stanzungen",
       "it": "Fustelle",
-      "el": "Κοπές"
+      "el": "Κοπές",
+      "ru": "Вырубка"
     }
   },
   "footnotes": {
@@ -701,7 +744,8 @@
       "fr": "Notes de bas de page",
       "de": "Fußnoten",
       "it": "Note a piè di pagina",
-      "el": "Υποσημειώσεις"
+      "el": "Υποσημειώσεις",
+      "ru": "Сноски"
     }
   },
   "lineNumbers": {
@@ -717,7 +761,8 @@
       "fr": "Numéros de ligne",
       "de": "Zeilennummern",
       "it": "Numeri di riga",
-      "el": "Αρίθμηση γραμμών"
+      "el": "Αρίθμηση γραμμών",
+      "ru": "Номера строк"
     }
   },
   "links": {
@@ -733,7 +778,8 @@
       "fr": "Liens sur papier",
       "de": "Links im Druck",
       "it": "Link su carta",
-      "el": "Σύνδεσμοι στην έντυπη έκδοση"
+      "el": "Σύνδεσμοι στην έντυπη έκδοση",
+      "ru": "Ссылки в печати"
     }
   },
   "folio": {
@@ -749,7 +795,8 @@
       "fr": "Apparence",
       "de": "Erscheinungsbild",
       "it": "Aspetto",
-      "el": "Εμφάνιση"
+      "el": "Εμφάνιση",
+      "ru": "Внешний вид"
     }
   },
   "canvasViewer": {
@@ -765,7 +812,8 @@
       "fr": "Visionneuse Canvas",
       "de": "Canvas-Ansicht",
       "it": "Visualizzatore Canvas",
-      "el": "Προβολή καμβά"
+      "el": "Προβολή καμβά",
+      "ru": "Просмотр Canvas"
     }
   },
   "symbolFont": {
@@ -781,7 +829,8 @@
       "fr": "Police des symboles",
       "de": "Symbolschrift",
       "it": "Font dei simboli",
-      "el": "Γραμματοσειρά συμβόλων"
+      "el": "Γραμματοσειρά συμβόλων",
+      "ru": "Шрифт символов"
     }
   },
   "exerciseStyles": {
@@ -797,7 +846,8 @@
       "fr": "Styles d’exercice",
       "de": "Übungsstile",
       "it": "Stili degli esercizi",
-      "el": "Στιλ ασκήσεων"
+      "el": "Στιλ ασκήσεων",
+      "ru": "Стили упражнений"
     }
   },
   "exercises": {
@@ -813,7 +863,8 @@
       "fr": "Réglages du livre",
       "de": "Bucheinstellungen",
       "it": "Impostazioni del libro",
-      "el": "Ρυθμίσεις βιβλίου"
+      "el": "Ρυθμίσεις βιβλίου",
+      "ru": "Настройки книги"
     }
   },
   "codeStyle": {
@@ -829,7 +880,8 @@
       "fr": "Listings de code",
       "de": "Code-Listings",
       "it": "Listati di codice",
-      "el": "Κατάλογοι κώδικα"
+      "el": "Κατάλογοι κώδικα",
+      "ru": "Листинги кода"
     }
   },
   "chapterStyles": {
@@ -845,7 +897,8 @@
       "fr": "Styles de chapitre",
       "de": "Kapitelstile",
       "it": "Stili dei capitoli",
-      "el": "Στιλ κεφαλαίων"
+      "el": "Στιλ κεφαλαίων",
+      "ru": "Стили глав"
     }
   },
   "production": {
@@ -861,7 +914,8 @@
       "fr": "Versions d’un livre",
       "de": "Ausgaben eines Buchs",
       "it": "Versioni di un libro",
-      "el": "Οι εκδόσεις ενός βιβλίου"
+      "el": "Οι εκδόσεις ενός βιβλίου",
+      "ru": "Версии книги"
     }
   },
   "cover": {
@@ -877,7 +931,8 @@
       "fr": "La maquette de la couverture",
       "de": "Die Gestaltung des Umschlags",
       "it": "La grafica della copertina",
-      "el": "Η σχεδίαση του εξωφύλλου"
+      "el": "Η σχεδίαση του εξωφύλλου",
+      "ru": "Дизайн обложки"
     }
   }
 }

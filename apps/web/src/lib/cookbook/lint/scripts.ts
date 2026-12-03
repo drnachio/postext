@@ -64,6 +64,11 @@ export function isGreek(code: number): boolean {
   return code >= 0x370 && code <= 0x3ff;
 }
 
+/** Whether a code point is in Fontsource's cyrillic or cyrillic-ext file. */
+export function isCyrillic(code: number): boolean {
+  return (code >= 0x400 && code <= 0x52f) || code === 0x301 || code === 0x2116 || code === 0x20b4;
+}
+
 /** Characters outside Fontsource's `latin` subset (what a PDF recipe
  *  embeds), split into those in the CJK blocks, those in the Arabic blocks
  *  and the rest. */

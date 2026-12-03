@@ -1,0 +1,47 @@
+---
+title: "Un apartat d'un llibre de física rus"
+summary: "El § 14 d'un llibre de física rus: Рис. 1, títol de taula en dues línies, tg i arctg a les fórmules, notes per pàgina i llistes 1) а)."
+plain: "Quatre pàgines d'un llibre escolar rus de física sobre un cos en un pendent. El dibuix, la taula, el problema resolt i les preguntes porten els rètols i els números dels llibres escolars russos."
+description: "Un apartat de llibre escolar rus amb Postext: locale 'ru', rètols Рис. i Таблица, tg i coma decimal, requadre de regla, «Дано» i llistes 1) а)."
+question: "Com componc un llibre escolar rus amb Рис., títol de taula en dues línies, llistes 1) а) i tg?"
+aliases: ["rus", "ciríl·lic", "llibre de text", "física", "учебник", "физика", "Рис.", "Таблица", "tg", "arctg", "coma decimal", "lower-russian", "Дано", "problema resolt", "pla inclinat", "MathJax", "60x90/16"]
+---
+
+## Què compondràs
+
+Un apartat d'un llibre imaginari de física de novè curs, sobre un cos en un pla inclinat, a 145 × 215 mm, el format que els editors russos anomenen 60 × 90/16. S'obre amb «§ 14» en una pestanya blava. La Рис. 1 dibuixa les forces; la Таблица 1 dona el fregament de sis parells de materials, amb l'angle límit calculat a partir de tg α. Un requadre diu el que cal recordar i un problema resolt va en dues cel·les, «Дано» i «Решение». Les preguntes es numeren 1), 2) i, a dins, а), б). El text és PT Serif de 10 sobre 13,6 pt, títols i peus Golos Text, les fórmules MathJax. La pàgina és en rus en totes les edicions i es va escriure per a aquesta recepta; només el colofó canvia de llengua.
+
+## Elaboració
+
+### 1 · Un locale per al text, les notes i els rètols
+
+El codi és [la resposta curta](#la-resposta-curta) de dalt. `locale: 'ru'` parteix els mots amb els patrons russos, deixa в, на o с a la línia del mot que segueix i 0,4 amb кг, i torna a comptar les notes a cada pàgina ([composició en ciríl·lic](/ca/docs/cyrillic-layout)). `defaultResourceTypes('ru')` dona Рис. amb el peu a sota i Таблица amb el número a la dreta i el títol centrat a sota ([recursos](/ca/docs/configuration-resources)). `numberFormat: 'lower-russian'` ordena una llista amb а), б), в) i se salta ё, й, ъ, ы i ь ([llistes i matemàtiques](/ca/docs/configuration-lists-math)). MathJax coneix `\tg`, `\ctg` i `\arctg`, els noms de l'escola russa.
+
+### 2 · § 14 en una pestanya
+
+<Excerpt region="headings" />
+
+`# Тело на наклонной плоскости {startAt=14 kicker="…"}` dona a l'apartat el número 14, i `numberingTemplate: '§ {1}'` l'imprimeix com a § 14. El disseny porta un quadre blau a sang des del cantó de la pàgina fins a la base del número; `minHeight` dona cinc línies a l'obertura. La capçalera de la pàgina senar pren el mateix número amb `{chapterNumber}`. `## Вопросы {style="plain"}` fa servir l'estil de títol que posa en vermell el que fa l'alumne.
+
+### 3 · Un requadre per a la regla, una franja per al problema
+
+<Excerpt region="boxes" />
+
+Dos estils de requadre comparteixen el cos i es distingeixen pel fons: `rule` posa «Запомните» sobre blau pàl·lid darrere d'una franja de 3 pt, `problem` porta una franja vermella i cap fons. `firstLineIndent: 0` deixa sense sagnat la primera línia d'un requadre, mentre que els paràgrafs de la pàgina porten tots 1,5 em.
+
+### 4 · Una figura retolada amb MathJax
+
+<Excerpt region="figure" />
+
+Un SVG dibuixat com a imatge no pot fer servir els tipus de la pàgina, de manera que les lletres són traçats de MathJax que dona `renderMath`, amb `\vec{N}` i `m\vec{g}` com al text. El pendent és de 25°, i la fletxa N fa la mateixa llargada que la component de mg perpendicular al pla, com a la física. `:ref{id="sily"}` imprimeix «рис. 1» a la frase.
+
+### 5 · Una taula calculada i «Дано | Решение»
+
+<Excerpt region="tables" />
+
+`Math.atan(mu)` omple la columna d'angles i `replace('.', ',')` escriu la coma decimal. La solució és una segona taula d'una fila: no hi ha `headerRowCount` i el tipus de recurs `given` no té rètol, així que el requadre mostra dues cel·les sense títol. `:ref{id="ugly" text="таблице 1"}` porta el mot en el cas que demana la frase.
+
+## Errors freqüents
+
+- Escriu la coma decimal com a `9{,}8`. Una coma sola és puntuació per a TeX i compon 9, 8 amb un espai.
+- Compon el quadrat de `м/с^2^` al text amb `^2^`. El caràcter ² surt del tipus en una altra mida i un altre pes.

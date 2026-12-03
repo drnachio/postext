@@ -16,7 +16,7 @@ import {
 } from '../../../controls/index.js';
 import { HighlightZone } from '../../settings/previewHighlight.js';
 import { PageFormatField } from '../../editors/PageFormatField.js';
-import { arabicNumberFormatOptions, eastAsianNumberFormatOptions } from '../../settings/eastAsianOptions.js';
+import { arabicNumberFormatOptions, cyrillicNumberFormatOptions, eastAsianNumberFormatOptions } from '../../settings/eastAsianOptions.js';
 import { gridMarginsText, useCjkGrid } from '../writing/cjkGridReadout.js';
 
 const D = DEFAULT_PAGE_CONFIG;
@@ -138,6 +138,7 @@ export const PageSection = memo(function PageSection() {
     { value: 'upper-alpha', label: labels.pageNumberingFormatUpperAlpha },
     ...eastAsianNumberFormatOptions(labels),
     ...arabicNumberFormatOptions(labels),
+    ...cyrillicNumberFormatOptions(labels),
   ];
 
   const sizeReset = () => {
