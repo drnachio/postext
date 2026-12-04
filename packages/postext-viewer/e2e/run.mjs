@@ -52,6 +52,12 @@ try {
     assert.equal(label, `Page 1 of ${n.pages}`);
   });
 
+  await step('listeners hear the opening page and zoom', async () => {
+    assert.equal((await events('pagechange'))[0]?.pageIndex, 0);
+    const zoom = await page.evaluate(() => window.e2e.viewer.zoom);
+    assert.equal((await events('zoomchange'))[0]?.zoom, zoom);
+  });
+
   await step('puts a labelled keyboard stop over each mark', async () => {
     const labels = await page.$$eval('.pv-mark', (els) => els.map((e) => e.getAttribute('aria-label')));
     assert.ok(labels.includes('Replacement: young bees'), labels.join(' | '));

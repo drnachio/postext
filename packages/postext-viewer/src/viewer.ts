@@ -93,12 +93,19 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     return changed;
   };
 
+  let first = true;
   const update = () => {
     s.frame = 0;
     if (s.destroyed) return;
     syncPages(s);
     const page = pageMostInView(s.layout.boxes, scroller.scrollTop, scroller.clientHeight || 1);
-    if (page !== s.pageIndex) {
+    if (first) {
+      // The opening zoom and page, for listeners added after createViewer.
+      first = false;
+      s.pageIndex = page;
+      s.emit('zoomchange', { zoom: s.zoom });
+      s.emit('pagechange', { pageIndex: page });
+    } else if (page !== s.pageIndex) {
       s.pageIndex = page;
       s.emit('pagechange', { pageIndex: page });
     }
@@ -185,7 +192,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
   relayout();
   buildPageBoxes(s);
   // The first pages are painted on the next frame, once the host has
-  // had the chance to listen for `render` and `pagechange`.
+  // had the chance to listen for `render`, `zoomchange` and `pagechange`.
   schedule();
 
   const viewer: PostextViewer = {
