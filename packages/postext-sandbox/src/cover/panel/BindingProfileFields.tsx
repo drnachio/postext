@@ -4,10 +4,10 @@
 // it, its style, the pages of a signature, the trims and spines it takes,
 // and its measures by the part of the binding they belong to.
 
-import { DEFAULT_BINDING_MEASURES, type BindingAccepts, type BindingProfile, type BindingStyle, type TrimMm } from 'postext/production';
+import { DEFAULT_BINDING_MEASURES, type BarcodeBox, type BindingAccepts, type BindingProfile, type BindingStyle, type TrimMm } from 'postext/production';
 import type { SandboxLabels } from '../../types/labels.js';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
-import { CollapsibleSection, NumberInput, SelectInput, TextInput } from '../../controls/index.js';
+import { CollapsibleSection, NumberInput, SelectInput, TextInput, ToggleSwitch } from '../../controls/index.js';
 import { MEASURE_GROUPS, setMeasure } from '../profiles.js';
 import { LengthField } from './LengthField.js';
 
@@ -35,7 +35,7 @@ export function BindingProfileFields({ profile, trim, onChange }: {
   const labels = useSandboxLabels();
   const accepts = (patch: BindingAccepts) => {
     const next: BindingAccepts = { ...profile.accepts, ...patch };
-    for (const k of ['trim', 'spine'] as const) if (next[k] && Object.values(next[k]!).every((v) => v === undefined)) delete next[k];
+    for (const k of ['trim', 'spine', 'pages'] as const) if (next[k] && Object.values(next[k]!).every((v) => v === undefined)) delete next[k];
     onChange({ accepts: Object.keys(next).length > 0 ? next : undefined });
   };
   const trimLimit = (end: 'min' | 'max', side: 'width' | 'height', v: number) => {
@@ -43,6 +43,16 @@ export function BindingProfileFields({ profile, trim, onChange }: {
     const size: TrimMm = { width: was?.width ?? 0, height: was?.height ?? 0, [side]: v };
     accepts({ trim: { ...profile.accepts?.trim, [end]: size.width > 0 || size.height > 0 ? size : undefined } });
   };
+  const spineText = (patch: NonNullable<BindingProfile['spineText']>) => {
+    const next = { ...profile.spineText, ...patch };
+    onChange({ spineText: Object.values(next).some((v) => v !== undefined) ? next : undefined });
+  };
+  // The barcode box is whole or absent: a zero width removes it.
+  const barcode = (patch: Partial<BarcodeBox>) => {
+    const next: BarcodeBox = { width: 0, height: 0, fromSpine: 0, fromFoot: 0, ...profile.barcodeBox, ...patch };
+    onChange({ barcodeBox: next.width > 0 ? next : undefined });
+  };
+  const box = profile.barcodeBox;
   const defaults = DEFAULT_BINDING_MEASURES[profile.style];
   // The groups that apply to the style: no flaps' hinge on a case, no
   // boards on a soft cover.
@@ -66,6 +76,32 @@ export function BindingProfileFields({ profile, trim, onChange }: {
         <NumberInput label={labels.coverAcceptsTrimMaxHeight} value={profile.accepts?.trim?.max?.height ?? 0} min={0} max={1000} step={1} suffix="mm" onChange={(v) => trimLimit('max', 'height', v)} />
         <NumberInput label={labels.coverAcceptsSpineMin} value={profile.accepts?.spine?.min ?? 0} min={0} max={200} step={0.5} suffix="mm" onChange={(v) => accepts({ spine: { ...profile.accepts?.spine, min: v > 0 ? v : undefined } })} />
         <NumberInput label={labels.coverAcceptsSpineMax} value={profile.accepts?.spine?.max ?? 0} min={0} max={200} step={0.5} suffix="mm" onChange={(v) => accepts({ spine: { ...profile.accepts?.spine, max: v > 0 ? v : undefined } })} />
+        <NumberInput label={labels.coverAcceptsPagesMin} value={profile.accepts?.pages?.min ?? 0} min={0} max={2000} step={2} suffix={labels.coverPagesUnit} onChange={(v) => accepts({ pages: { ...profile.accepts?.pages, min: v > 0 ? v : undefined } })} />
+        <NumberInput label={labels.coverAcceptsPagesMax} value={profile.accepts?.pages?.max ?? 0} min={0} max={2000} step={2} suffix={labels.coverPagesUnit} onChange={(v) => accepts({ pages: { ...profile.accepts?.pages, max: v > 0 ? v : undefined } })} />
+      </CollapsibleSection>
+      <CollapsibleSection title={labels.coverProfilePod} sectionId="cover-profile-pod" variant="subsection">
+        <NumberInput label={labels.coverProfilePageCaliper} tooltip={labels.coverProfilePageCaliperTooltip} value={profile.pageCaliper ?? 0} min={0} max={1} step={0.0001} suffix="mm" onChange={(v) => onChange({ pageCaliper: v > 0 ? v : undefined })} />
+        <ToggleSwitch label={labels.coverProfileSpineEstimated} tooltip={labels.coverProfileSpineEstimatedTooltip} checked={profile.spineEstimated === true} onChange={(on) => onChange({ spineEstimated: on || undefined })} />
+        {profile.spineTable && profile.spineTable.length > 0 && (
+          <div className="px-3 py-1 text-xs text-(--slate)">
+            <p>{labels.coverProfileSpineTable}</p>
+            <ul style={{ fontVariantNumeric: 'tabular-nums' }}>
+              {profile.spineTable.map((step) => (
+                <li key={step.upToPages}>{labels.coverProfileSpineTableRow.replace('__pages__', String(step.upToPages)).replace('__mm__', step.mm.toFixed(2))}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <NumberInput label={labels.coverSpineMinPages} value={profile.spineText?.minPages ?? 0} min={0} max={500} step={1} suffix={labels.coverPagesUnit} onChange={(v) => spineText({ minPages: v > 0 ? v : undefined })} />
+        <NumberInput label={labels.coverProfileSpineTextMinSpine} value={profile.spineText?.minSpine ?? 0} min={0} max={50} step={0.5} suffix="mm" onChange={(v) => spineText({ minSpine: v > 0 ? v : undefined })} />
+        <NumberInput label={labels.coverProfileBarcodeBox} tooltip={labels.coverProfileBarcodeBoxTooltip} value={box?.width ?? 0} min={0} max={200} step={0.1} suffix="mm" onChange={(width) => barcode({ width })} />
+        {box && (
+          <>
+            <NumberInput label={labels.coverBarcodeBoxHeight} value={box.height} min={0} max={200} step={0.1} suffix="mm" onChange={(height) => barcode({ height })} />
+            <NumberInput label={labels.coverBarcodeBoxFromSpine} value={box.fromSpine} min={0} max={200} step={0.1} suffix="mm" onChange={(fromSpine) => barcode({ fromSpine })} />
+            <NumberInput label={labels.coverBarcodeBoxFromFoot} value={box.fromFoot} min={0} max={200} step={0.1} suffix="mm" onChange={(fromFoot) => barcode({ fromFoot })} />
+          </>
+        )}
       </CollapsibleSection>
       {groups.map((g) => (
         <CollapsibleSection key={g.id} title={labels[GROUP_LABEL[g.id]]} sectionId={`cover-measures-${g.id}`} variant="subsection">
