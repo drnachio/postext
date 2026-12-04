@@ -386,6 +386,13 @@ export function remapParseOffsets(
       r.sourceEnd = toOriginal(r.sourceEnd);
     };
     if (b.slot) range(b.slot);
+    // A container's attribute values (#857) and the 1.22 reading of a
+    // block with forced breaks point into the source too (#1785).
+    if (b.containerAttrSources) Object.values(b.containerAttrSources).forEach(range);
+    if (b.literalBreaks) {
+      const map = b.literalBreaks.sourceMap;
+      for (let i = 0; i < map.length; i++) map[i] = toOriginal(map[i]!);
+    }
     if (b.composedPage) Object.values(b.composedPage.attrSources).forEach(range);
     if (b.figure) {
       Object.values(b.figure.attrSources).forEach(range);

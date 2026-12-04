@@ -131,15 +131,15 @@ export function isFenceLine(trimmed: string): boolean {
 }
 /** A footnote definition: `[^id]:` opening a paragraph. */
 export const FOOTNOTE_DEF_RE = /^\[\^([\p{L}\p{N}_.:-]+)\]:[ \t]*/u;
-export const TASK_ITEM_RE = /^(\s*)([-*+])\s+\[([ xX])\]\s+(.*)$/;
+export const TASK_ITEM_RE = /^(\s*)([-*+])\s+\[([ xX])\]\s+(.*)\r?$/;
 /** An exercise's word bank (#1225): `::bank`, `::bank[sun | rain]`, with
  *  optional attributes. Read only inside a `:::exercise`. */
 export const BANK_LINE_RE = /^::bank(?:\[(.*)\])?(?:\{([^}]*)\})?\s*$/;
 /** An ordered list item: its number in European, Arabic-Indic (١.) or
  *  Persian (۱.) digits — what an Arabic or Persian keyboard types — then
  *  `.` or `)`. */
-export const ORDERED_LIST_ITEM_RE = /^(\s*)([0-9]+|[\u0660-\u0669]+|[\u06f0-\u06f9]+)([.)])\s+(.*)$/;
-export const LIST_ITEM_RE = /^(\s*)([-*+])\s+(.*)$/;
+export const ORDERED_LIST_ITEM_RE = /^(\s*)([0-9]+|[\u0660-\u0669]+|[\u06f0-\u06f9]+)([.)])\s+(.*)\r?$/;
+export const LIST_ITEM_RE = /^(\s*)([-*+])\s+(.*)\r?$/;
 
 /** One-line `$$ ... $$` display math (the whole line is the formula). */
 export const BLOCK_MATH_SINGLE_RE = /^\s*\$\$([\s\S]+?)\$\$\s*$/;
@@ -467,13 +467,19 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
 
   // Precompute starting offset of each raw line in the original markdown.
   // lineOffsets[i] = offset of first char of rawLines[i]. Line terminator '\n'
-  // contributes exactly 1 character between consecutive lines.
+  // contributes exactly 1 character between consecutive lines. A CRLF line
+  // (#1785) is read without its '\r', which still counts in the offsets:
+  // every pattern that ends a line with `(.*)$` (list items, code fences,
+  // `:::` containers) reads a CRLF source as it reads an LF one, and every
+  // offset still points into `markdown`.
   const lineOffsets: number[] = new Array(rawLines.length);
   {
     let cur = 0;
     for (let k = 0; k < rawLines.length; k++) {
       lineOffsets[k] = cur;
-      cur += rawLines[k]!.length + 1; // +1 for the '\n' that was split away
+      const line = rawLines[k]!;
+      cur += line.length + 1; // +1 for the '\n' that was split away
+      if (line.endsWith('\r')) rawLines[k] = line.slice(0, -1);
     }
   }
 
