@@ -39,12 +39,35 @@ export function listingDescription(metadata: DocumentMetadata | undefined): stri
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
+/** Tags that end a line or a block: a reader sees a space there. */
+const BREAKING = /^(?:br|\/p|\/li|\/h[1-6])$/;
+
+/** The text with every tag (from a "<" to the next ">") replaced by what
+ *  `onTag` returns for its name, lower-cased, with "/" kept on a closing tag
+ *  and "" when no name follows the "<". An unclosed "<" ends the text.
+ *  One pass with indexOf: no regular expression backtracks over a tag, and
+ *  no "<" survives to start one. */
+function scanTags(html: string, onTag: (name: string) => string): string {
+  let out = '';
+  let at = 0;
+  for (;;) {
+    const open = html.indexOf('<', at);
+    if (open < 0) return out + html.slice(at);
+    out += html.slice(at, open);
+    const close = html.indexOf('>', open + 1);
+    if (close < 0) return out;
+    const inner = html.slice(open + 1, close);
+    const slash = inner.startsWith('/') ? '/' : '';
+    const name = /^[a-z][a-z0-9]*/i.exec(inner.slice(slash.length))?.[0];
+    out += onTag(name ? slash + name.toLowerCase() : '');
+    at = close + 1;
+  }
+}
+
 /** A description as a reader sees it: tags dropped, entities read,
  *  spaces collapsed. */
 export function listingText(description: string): string {
-  return description
-    .replace(/<(?:br|\/p|\/li|\/h[1-6])\b[^>]*>/gi, ' ')
-    .replace(/<[^>]*>/g, '')
+  return scanTags(description, (tag) => (BREAKING.test(tag) ? ' ' : ''))
     .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e: string) => {
       if (e[0] !== '#') return ENTITIES[e.toLowerCase()] ?? m;
       const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
@@ -130,13 +153,14 @@ export function lintListing(metadata: DocumentMetadata | undefined, rules: Listi
     if (allowed) {
       const own = new Set(allowed.map((t) => t.toLowerCase()));
       const reported = new Set<string>();
-      for (const m of description.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9]*)[^>]*>/g)) {
-        const tag = m[1]!.toLowerCase();
-        if (!own.has(tag) && !reported.has(tag)) {
+      scanTags(description, (name) => {
+        const tag = name.replace(/^\//, '');
+        if (tag && !own.has(tag) && !reported.has(tag)) {
           reported.add(tag);
           issues.push({ kind: 'listingDescriptionTag', platform, tag });
         }
-      }
+        return '';
+      });
     }
     const link = linkIn(listingText(description));
     if (link) issues.push({ kind: 'listingDescriptionLink', text: link });

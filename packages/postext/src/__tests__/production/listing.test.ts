@@ -62,6 +62,17 @@ describe('retail listing (#1777)', () => {
     expect(listingPreview('Short.')).toEqual({ text: 'Short.', cut: false });
   });
 
+  it('reads tags in one pass, with no "<" left behind', () => {
+    expect(listingText('<scr<script>ipt>alert(1)</b>')).toBe('ipt>alert(1)');
+    expect(listingText('Keep 2 < 3 out <b')).toBe('Keep 2');
+    expect(listingText('a<br/>b</li>c')).toBe('a b c');
+    const hostile = `<A${'0'.repeat(50_000)}`;
+    const start = performance.now();
+    expect(lintListing({ description: hostile }, KDP_LISTING).map((i) => i.kind)).toEqual(['listingDescriptionTooLong']);
+    expect(listingText(hostile)).toBe('');
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
   it('comes with the cover of a KDP version, once', () => {
     const config: PostextConfig = {
       page: { width: { value: 6, unit: 'in' }, height: { value: 9, unit: 'in' } },
