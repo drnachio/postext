@@ -160,10 +160,11 @@ const isVertical = (f: { along: Vec }) => Math.abs(f.along.y) > Math.abs(f.along
 function strikeLine(r: TextRect, color: string): { prim: MarkPrimitive; area: Vec[] } {
   const f = frameOf(r);
   const w = Math.max(1, f.height * 0.07);
-  // Through the letters: on a horizontal line a third of the line's height
-  // over the baseline; down the middle of a vertical column, whose glyphs
-  // stand centred in it.
-  const up = mul(f.down, -f.height * 0.28);
+  // Through the letters: on a horizontal line at the middle of the
+  // lowercase letters, from the text's em (the line's height grows with
+  // the leading); down the middle of a vertical column, whose glyphs stand
+  // centred in it.
+  const up = mul(f.down, -r.fontSize * 0.27);
   const from = isVertical(f) ? mid(r.quad[0], r.quad[3]) : add(r.baseline[0], up);
   const to = isVertical(f) ? mid(r.quad[1], r.quad[2]) : add(r.baseline[1], up);
   return { prim: { type: 'line', from, to, stroke: color, lineWidth: w }, area: lineArea(from, to, Math.max(3, w)) };
@@ -180,7 +181,7 @@ function underLine(r: TextRect, color: string): { prim: MarkPrimitive; area: Vec
     const to = add(r.quad[1], inset);
     return { prim: { type: 'line', from, to, stroke: color, lineWidth: w }, area: lineArea(from, to, Math.max(3, w)) };
   }
-  const shift = mul(f.down, f.height * 0.09);
+  const shift = mul(f.down, r.fontSize * 0.13);
   const from = add(r.baseline[0], shift);
   const to = add(r.baseline[1], shift);
   return { prim: { type: 'line', from, to, stroke: color, lineWidth: w }, area: lineArea(from, to, Math.max(3, w)) };
