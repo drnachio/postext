@@ -18,6 +18,7 @@ import { flowRectToPage } from '../vdt.js';
 import { caretRect, rangeRects, type TextGeometryOptions, type TextRange, type TextRect } from '../geometry/rangeGeometry.js';
 import type { FramePoint } from '../geometry/frameSpace.js';
 import { documentShapingLanguage, measureInLanguage } from '../geometry/measureLanguage.js';
+import { fontPx } from '../geometry/fontPx.js';
 
 /** The kinds of mark. */
 export type AnnotationKind = 'highlight' | 'underline' | 'strike' | 'replace' | 'insert' | 'note' | 'box';
@@ -279,8 +280,7 @@ function layoutOne(ctx: Ctx, a: Annotation, flags: PendingFlag[], out: Annotatio
     const along = { x: down.y, y: -down.x };
     const h = len(sub(foot, top));
     const block = ctx.doc.blocks.find((b) => b.id === caret.blockId);
-    const m = block?.fontString ? /([\d.]+)px/.exec(block.fontString) : null;
-    const em = m ? Number(m[1]) : h * 0.7;
+    const em = fontPx(block?.fontString) ?? h * 0.7;
     const s = Math.max(2, em * 0.42);
     // A caret mark at the foot of the line, its point at the insertion.
     const wedge = [add(foot, mul(down, -s * 0.15)), add(add(foot, mul(along, s * 0.55)), mul(down, s * 0.85)), add(add(foot, mul(along, -s * 0.55)), mul(down, s * 0.85))];

@@ -25,6 +25,7 @@ import { blockFrameMatrix, fromBalloonFrame, fromBlockSpace, type FramePoint } f
 import { documentShapingLanguage } from './measureLanguage.js';
 import { isMirroredPage } from './placement.js';
 import { plainRangeInLine, sourceHitAt, sourceToPlainIndex, xForPlainInLine } from './textGeometry.js';
+import { fontPx } from './fontPx.js';
 
 /** A range of a chapter's Markdown, `[start, end)`. */
 export interface TextRange {
@@ -107,9 +108,7 @@ function blockToSheet(page: VDTPage | undefined, blockId: string | undefined): M
 
 /** The px size a CSS font shorthand names, else `fallback`. */
 function emOf(font: string | undefined, fallback: number): number {
-  const m = font ? /([\d.]+)px/.exec(font) : null;
-  const v = m ? Number(m[1]) : NaN;
-  return Number.isFinite(v) && v > 0 ? v : fallback;
+  return fontPx(font) ?? fallback;
 }
 
 function piece(pageIndex: number, blockId: string, map: Mapper, x1: number, x2: number, top: number, bottom: number, baseline: number, fontSize: number): TextRect {

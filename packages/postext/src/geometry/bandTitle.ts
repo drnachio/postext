@@ -1,5 +1,6 @@
 import type { VDTBlock, VDTDesignTextBlock, VDTDocument } from '../vdt.js';
 import { measureInLanguage } from './measureLanguage.js';
+import { fontPx } from './fontPx.js';
 
 /**
  * Geometry and source mapping for design-band text that mirrors document
@@ -84,8 +85,7 @@ function titleTextOf(block: VDTDesignTextBlock): string {
  *  host's), which the caret and the hit test measure its characters in. */
 export function bandLineBoxes(block: VDTDesignTextBlock, lang?: string): BandLineBox[] {
   const lines = block.lines;
-  const fontPx = /(\d+(?:\.\d+)?)px/.exec(block.fontString);
-  const fontSizePx = fontPx ? Number(fontPx[1]) : block.bbox.height;
+  const fontSizePx = fontPx(block.fontString) ?? block.bbox.height;
   const pitch = lines.length > 1 ? lines[1]!.baselineY - lines[0]!.baselineY : fontSizePx * 1.2;
   const ascent = pitch * 0.8;
   const title = titleTextOf(block);

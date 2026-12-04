@@ -5,6 +5,7 @@
 import type { FramePoint } from '../geometry/frameSpace.js';
 import type { AnnotationShape, MarkPrimitive } from './marks.js';
 import { restoreContext, saveContext } from '../canvas-backend/contextState.js';
+import { fontParts } from '../geometry/fontPx.js';
 
 /** What the canvas painter asks of a 2D context. */
 export interface MarkCanvas {
@@ -101,11 +102,9 @@ const pts = (points: FramePoint[]) => points.map((p) => `${n(p.x)},${n(p.y)}`).j
 
 /** A CSS font shorthand as SVG attributes. */
 function fontAttrs(font: string): string {
-  const m = /^\s*((?:normal|italic|oblique|bold|bolder|lighter|[1-9]00)\s+)*([\d.]+)px\s+(.+)$/.exec(font);
-  if (!m) return `style="font:${esc(font)}"`;
-  const weight = /\b(bold|[1-9]00)\b/.exec(font)?.[1];
-  const style = /\b(italic|oblique)\b/.exec(font)?.[1];
-  return `font-size="${m[2]}" font-family="${esc(m[3]!)}"${weight ? ` font-weight="${weight}"` : ''}${style ? ` font-style="${style}"` : ''}`;
+  const { size, family, weight, style } = fontParts(font);
+  if (size === undefined || !family) return `style="font:${esc(font)}"`;
+  return `font-size="${n(size)}" font-family="${esc(family)}"${weight ? ` font-weight="${weight}"` : ''}${style ? ` font-style="${style}"` : ''}`;
 }
 
 function svgPrimitive(p: MarkPrimitive): string {
