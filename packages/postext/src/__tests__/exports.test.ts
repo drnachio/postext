@@ -1140,6 +1140,12 @@ describe("package exports", () => {
       "decodePrintRaster",
       "rasterProfile",
       "rasterToRgba",
+      "rangeRects",
+      "caretRect",
+      "caretAt",
+      "blockAt",
+      "wordRangeAt",
+      "wordAt",
       "DESIGN_PARTS",
       "DESIGN_PART_KEYS",
       "DESIGN_CARRIED_KEYS",
@@ -1176,7 +1182,9 @@ describe("package subpath exports", () => {
   it("lists the entries of the package", () => {
     expect(Object.keys(manifest.exports)).toEqual([
       ".",
+      "./annotate",
       "./bundle",
+      "./geometry",
       "./production",
       "./word",
       "./writer",

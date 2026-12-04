@@ -50,9 +50,17 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./annotate": {
+      "types": "./dist/annotate/index.d.ts",
+      "default": "./dist/annotate/index.js"
+    },
     "./bundle": {
       "types": "./dist/bundle/index.d.ts",
       "default": "./dist/bundle/index.js"
+    },
+    "./geometry": {
+      "types": "./dist/geometry/index.d.ts",
+      "default": "./dist/geometry/index.js"
     },
     "./production": {
       "types": "./dist/production/index.d.ts",
