@@ -1,0 +1,50 @@
+---
+title: "在页面上选择，读取Markdown范围和文字"
+summary: "postext-viewer 把排好的页面上的选区报告为 Markdown 中的一个范围，连同它覆盖的 Markdown 和逐行的片段。"
+plain: "一篇讲灯塔透镜的文章显示在页面查看器里，旁边有一个面板。有人在页面上选中文字时，面板显示这些文字在原稿中的位置，以及原稿在那里怎么写，连格式符号也照样显示。"
+description: "把 postext-viewer 中的选区读成 Markdown 范围：selectionchange 给出偏移量和 Markdown，setSelection 恢复选区。"
+aliases: ["selectionchange", "select 事件", "setSelection", "Markdown 偏移量", "原稿范围", "文字选区", "选中的文字"]
+pageNotes: { "1": "一页文章，蓝色无衬线标题 The lens that lit the coast，正文为两端对齐的衬线体；小标题 Cordouan, 1823 下面的一句话以蓝色底纹显示为选区。" }
+---
+
+## 成品一览
+
+一篇两页的文章，讲灯塔透镜，显示在页面查看器里，右边有一个面板，就像审阅工具在讨论中的段落旁边放的那种。第一页上有一句话已被选中，面板用三种方式把它读出来：Markdown 文件中的范围 `{ start, end }`，范围内的 Markdown（斜体的法文名称保留着星号），以及标出选区的整段文字。在别的文字上拖动，面板会在拖动过程中跟着变化。
+
+## 做法
+
+### 1 · 排出一页供选择的版面
+
+<Excerpt region="page" />
+
+一页朴素的杂志版面：Newsreader 两端对齐单栏，港湾蓝的 Archivo 标题，页脚有页码。选择在任何版面上都一样有效，分栏、从右到左和竖排的页面也是如此，因为查看器会向版面询问每一行画在哪里。
+
+### 2 · 把选区读成 Markdown
+
+代码就是上面的[简短回答](#简短回答)。把 `markdown` 传给 `createViewer`，每次 `selectionchange` 都会带来范围和它覆盖的 Markdown。范围只是一个 `{ start, end }`，所以核心的 `rangeRects` 不用查看器也能把它放到页面上，所跨的每一行一个片段。偏移量在 Markdown 文件里计数，包括前置元数据：选区所在的段落就是同一字符串的一段；今天保存的范围，只要文字没变，明天仍指向同样的字词。
+
+### 3 · 恢复保存的选区
+
+<Excerpt region="restore" />
+
+`setSelection` 从代码接收一个范围，发出和拖动相同的事件，所以面板会自己填好。重新打开某条批注所在段落的工具就是这样做的；文字修改后如何让范围继续有效，见[锚点与修改](/zh/docs/integration-anchors)。
+
+## 变化
+
+### 只在选区确定时处理
+
+`selectionchange` 在拖动的每一步都会触发；`select` 只在松开指针或双击一个词时触发一次。
+
+```diff
+-view.on('selectionchange', ({ range, text }) => {
++view.on('select', ({ range, text }) => {
+```
+
+### 按栏宽阅读
+
+按栏宽显示时，更容易准确地拖出选区。
+
+```diff
+-  zoom: 'fit-page', labels: L.viewer,
++  zoom: 'fit-width', labels: L.viewer,
+```

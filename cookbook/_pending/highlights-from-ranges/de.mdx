@@ -1,0 +1,50 @@
+---
+title: "Hervorhebungen aus einer Liste von Bereichen"
+summary: "Die Einträge eines Prüfwerkzeugs, je ein Markdown-Bereich und ein Urteil, mit setAnnotations als Hervorhebungen in drei Farben auf die Seiten gemalt."
+plain: "Ein Newsletter-Artikel über Londons Platanen, wie ihn die Faktenprüfung sieht: geprüfte Aussagen sind je nach Urteil gelb, blau oder rosa unterlegt, und eine Liste daneben nennt sie. Ein Klick auf einen Eintrag führt zu seinen Wörtern."
+description: "Gespeicherte Markdown-Bereiche als farbige Hervorhebungen in postext-viewer mit setAnnotations, eine Farbe je Urteil, und eine Liste, die zu jeder Marke führt."
+aliases: ["setAnnotations", "Hervorhebung", "Anmerkungen", "revealAnnotation", "Faktenprüfung", "farbige Hervorhebungen", "Markdown-Bereiche"]
+pageNotes: { "1": "Eine Newsletter-Seite mit dem Titel The tree that took the smoke in Grün und einer Spalte Blocksatz in einer Antiqua; fünf Stellen sind unterlegt, zwei blau, eine rosa und zwei gelb." }
+---
+
+## Was Sie setzen
+
+Ein Newsletter-Artikel über die Londoner Platane, so wie die Faktenprüfung ihn in einem Prüfwerkzeug sieht. Fünf Aussagen tragen ein Urteil: Gelb heißt geprüft, Blau heißt, die Quelle fehlt noch, Rosa ist eine Frage an den Autor. Die Hervorhebungen liegen auf der gesetzten Seite, geteilt, wo die Aussage die Zeile wechselt, und die Liste rechts hält dieselben fünf Einträge in Lesereihenfolge. Ein Klick auf einen Eintrag, und der Betrachter holt seine Wörter ins Bild.
+
+## Zubereitung
+
+### 1 · Die Einträge als Bereiche führen
+
+<Excerpt region="records" />
+
+Ein Eintrag ist, was das Werkzeug ohnehin speichert: einen Bereich `{ start, end }` im Markdown des Kapitels und das Urteil der Prüferin. Die Marken wissen nichts von Urteilen; die Website macht aus jedem eine Farbe. Hier kommen die Offsets aus einem Zitat des Textes, damit die englische und die spanische Ausgabe laufen; ein Redaktionssystem läse sie aus seiner Datenbank.
+
+### 2 · Als Hervorhebungen malen
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `setAnnotations` ersetzt die Marken, die der Betrachter zeigt; jede Hervorhebung ist eine durchscheinende Fläche über jedem Stück ihres Bereichs, mit 35 % ihrer `color`, sodass der Text darunter schwarz bleibt. Rufen Sie sie mit der neuen Liste auf, wenn sich die Einträge ändern, und der Betrachter malt nur die sichtbaren Seiten neu. Die Liste rechts sind dieselben Einträge: `revealAnnotation` holt eine Marke über die ID, die ihr die Website gab, ins Bild.
+
+### 3 · Die Marken in der Sprache des Lesers benennen
+
+<Excerpt region="labels" />
+
+Der Betrachter macht jede Marke zu einer Schaltfläche für die Tastatur, benannt nach `labels.kinds` und dem markierten Text; ein Screenreader sagt also „Highlight: set out in 1789“. Die spanische Ausgabe übergibt eigene Namen, die englische braucht keine.
+
+## Varianten
+
+### Kräftigere Flächen
+
+Auf einer cremefarbenen oder getönten Seite wirkt eine Fläche mit 35 % zu blass.
+
+```diff
+-  document: doc, markdown, zoom: 'fit-page', labels,
++  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+```
+
+### Unterstreichen statt hinterlegen
+
+Für einen ruhigeren Abzug unterstreichen Sie die Aussagen in der Farbe des Urteils.
+
+```diff
+-  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
++  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+```

@@ -1,0 +1,52 @@
+---
+title: "Segni di correzione: cancellare, sostituire e inserire"
+summary: "Le correzioni di un redattore su una pagina di racconto in postext-viewer: parole cancellate, sostituzioni scritte sopra e segni di inserimento."
+plain: "La prima pagina di un racconto con le correzioni del redattore, come le mostra uno strumento di bozze: parole cancellate, parole nuove scritte sopra le vecchie e un piccolo segno dove manca una parola. Un elenco accanto le nomina."
+description: "Cancellature, sostituzioni e inserimenti sulle pagine di postext-viewer: ogni correzione è un intervallo del Markdown; annotationclick la collega all'elenco."
+aliases: ["correzione di bozze", "correzioni", "cancellare", "sostituire", "inserire", "segno di cancellatura", "segno di inserimento", "annotationclick", "segni del redattore"]
+pageNotes: { "1": "La pagina d'apertura del racconto Platform Two, con il titolo in corsivo viola; linee rosse cancellano un for doppio e la parola very, etichette rosse scrivono laid e received sopra lain e recieved, e un segno verde con in indica una parola mancante." }
+---
+
+## Che cosa comporrai
+
+La pagina d'apertura di un racconto, *Platform Two*, con le correzioni della prima bozza fatte dal redattore. Una parola doppia e un *very* di troppo sono cancellati in rosso; *lain* e *recieved* sono cancellati con la parola giusta scritta su una piccola etichetta appena sopra; un segno verde sotto la riga indica dove manca *in*. L'elenco a destra contiene le stesse cinque correzioni, ognuna con le parole come stanno e ciò che le sostituisce. Premi un segno sulla pagina, o raggiungilo con il tasto Tab e premi Invio, e la sua voce viene scelta.
+
+## Preparazione
+
+### 1 · Lascia aria tra le righe
+
+<Excerpt region="page" />
+
+Le etichette di sostituzione e di inserimento sono composte a 0,62 del corpo del testo e poggiano appena sopra la riga che correggono, nell'interlinea. Un corpo 10 su 16 lascia loro spazio, quindi l'etichetta copre poco della riga sopra; con un'interlinea stretta le etichette hanno un fondo color carta che le mantiene leggibili entrambe.
+
+### 2 · Salva ogni correzione come intervallo
+
+<Excerpt region="corrections" />
+
+Una cancellatura e una sostituzione segnano le parole che cambiano; la sostituzione porta anche il suo nuovo `text`. Un inserimento segna un punto, quindi il suo intervallo è vuoto (`start === end`) e il segno va sotto la riga in quell'offset. Sono le stesse schede che riceve `applyEdits` quando le correzioni vengono accettate.
+
+### 3 · Disegnale e ascolta i clic
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Il visualizzatore dispone i segni nel verso di ogni riga: la cancellatura attraversa il centro delle lettere e la sostituzione poggia sulle sue parole, anche su pagine da destra a sinistra e verticali. `annotationclick` scatta con un clic del puntatore e con Invio o Spazio su un segno, perché ogni segno è un pulsante chiamato «Replacement: laid» per la tastiera.
+
+## Varianti
+
+### Accetta tutte le correzioni
+
+Importa `applyEdits` da `https://esm.sh/postext/annotate`, scrivi le correzioni nel Markdown e mostra la nuova impaginazione.
+
+```diff
+ view.on('annotationclick', ({ id }) => pick(id)); // pointer, Enter or Space
++const { markdown: fixed } = applyEdits(markdown, edits.map((e) => ({ ...e.range, text: e.text ?? '' })));
++view.setDocument(await buildDocumentWithFonts({ markdown: fixed }, config, kitFonts(FONTS)), fixed);
++view.setAnnotations([]);
+```
+
+### Componi le etichette con il carattere del libro
+
+I segni compongono il loro testo in `system-ui` se non si dice altro.
+
+```diff
+   document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
++  marks: { fontFamily: 'Libre Caslon Text' },
+```

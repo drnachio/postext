@@ -1,0 +1,50 @@
+---
+title: "検索結果を組版したページの上に描く"
+summary: "検索ボックスで Markdown から語句を探し、すべての一致を組版したページ上のハイライトとして描き、revealAnnotation で順にたどる。"
+plain: "振り子時計の歴史を扱った一章をページごとに表示し、その上に検索ボックスを置きます。探した語が出てくる場所はすべてページ上で色が付き、2つのボタンで前後の一致へ移れます。"
+description: "postext-viewer での検索。Markdown で見つけた一致をハイライトにし、現在の一致を囲み、前へ・次へのボタンで revealAnnotation を使って表示位置へ移す。"
+aliases: ["検索", "ページ内検索", "一致をハイライト", "revealAnnotation", "setAnnotations", "検索結果", "次の一致"]
+pageNotes: { "1": "The pendulum clock の最初のページ：Libre Caslon の暗い赤の見出し、1656年以前の時計についての最初の段落、ガリレオのランプとホイヘンスの節。", "2": "偶数ページ。柱にノンブルと書名があり、長い振り子と地球の形の測定の節が続く。" }
+---
+
+## できあがり
+
+時間の計り方の歴史を扱う *Keeping Time* の一章を 135 × 205 mm のページに組み、サイト自身の検索バーの下で postext-viewer に表示します。「pendulum」はすでに入力済みで、21か所の一致がページ上で色付けされ、3つ目が赤い枠で囲まれて画面に入り、カウンターは21件中の位置を示します。入力するたびに一致が変わり、Enter と矢印ボタンで次へ、Shift + Enter で前へ進みます。
+
+## 作り方
+
+### 1 · 本のページを組む
+
+<Excerpt region="heads" />
+
+章は飾りのない歴史書として組みます。本文は Libre Caslon Text の 8.8 pt、小見出しは Libre Franklin、柱はページの左右に合わせて位置を変えます。検索に組版側の準備は要りません。
+
+### 2 · Markdown で探し、ページに描く
+
+コードは上の[手短な答え](#手短な答え)です。検索は描かれたテキストではなく Markdown に対して行うので、各一致のインデックスがそのまま印の位置になります。ページのテキストから原稿へ変換し直す必要はありません。front matter の題名やリンクのアドレスのように、ページに描かれない一致は `rangeRects` で断片を持たないので、数から外れます。一致はそれぞれ `highlight` になり、現在の一致はさらに `box` になり、`revealAnnotation` がビューアーをそこまでスクロールします。
+
+### 3 · 読む人のキー操作に合わせる
+
+<Excerpt region="keys" />
+
+印の一覧はキーを押すたびに作り直されます。ビューアーは同じ組版の上に印を並べ直し、一章なら数ミリ秒で済みます。ハイライトを押すと、`annotationclick` を通じてそれが現在の一致になります。
+
+## アレンジ
+
+### 語全体で一致させる
+
+ラテン文字のテキストでは、語の境界を使うと「pendulum」の検索に「pendulums」が入らなくなります。
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(`\\b${escaped}\\b`, 'giu'))] : [];
+```
+
+### 大文字と小文字を区別する
+
+`i` フラグを外すと、文頭の「Pendulum」は一致しなくなります。
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'gu'))] : [];
+```

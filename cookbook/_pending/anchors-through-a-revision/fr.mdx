@@ -1,0 +1,50 @@
+---
+title: "Ancres après une révision : déplacées, ambiguës, orphelines"
+summary: "textAnchor garde chaque note avec ses mots et son contexte ; resolveAnchor la retrouve dans la révision : exacte, déplacée, ambiguë ou orpheline."
+plain: "Une éditrice a laissé cinq notes sur le brouillon d'un guide de randonnée, puis l'auteur l'a retouché. La page cherche chaque note dans le nouveau texte. Certaines sont en place, d'autres ont bougé, une va à trois endroits, une a disparu."
+description: "Des notes de brouillon gardées comme ancres et cherchées dans le Markdown révisé avec resolveAnchor : chaque statut en liste, les autres en marques."
+aliases: ["textAnchor", "resolveAnchor", "commentaires après une modification", "commentaires périmés", "commentaires orphelins", "réancrage", "ancres robustes"]
+pageNotes: { "1": "La première page de la randonnée révisée : le titre vert Wenlow Edge and the Hollins, deux notes retrouvées avec des fanions numérotés dans la marge et trois endroits encadrés de violet où pourrait aller une note ambiguë.", "2": "La deuxième page : le retour à la gare et une section sur les variantes plus courtes et plus longues, sans notes." }
+---
+
+## Ce que vous allez composer
+
+Une randonnée tirée de *Walks from the Valley Station*, un guide au format 135 × 200 mm. Une éditrice a laissé cinq notes sur le premier brouillon ; l'auteur a ensuite ajouté une phrase, réécrit une autre et supprimé une troisième. Le pen cherche chaque note dans le texte révisé et montre la réponse à deux endroits. La liste de droite donne à chaque note son statut : une à sa place, deux déplacées, une ambiguë entre trois échaliers, une orpheline. Les pages de gauche portent les notes qui survivent, numérotées dans la marge, et encadrent les trois endroits que l'ambiguë pourrait désigner.
+
+## Préparation
+
+### 1 · Garder une ancre, pas une position
+
+<Excerpt region="notes" />
+
+`textAnchor` garde l'étendue, les mots qu'elle couvrait et 32 caractères de chaque côté. C'est du JSON simple, fait pour une ligne de base de données à côté de la note. Un CMS l'enregistre quand la note est écrite ; le pen crée les ancres sur le brouillon pour tourner tout seul.
+
+### 2 · Chercher chaque ancre dans le nouveau texte
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. `resolveAnchor` essaie d'abord les positions gardées, puis les mots avec tout leur contexte n'importe où dans le fichier, puis avec moins de contexte, enfin les mots seuls, et s'arrête à la première étape qui donne une réponse. Il ne choisit jamais entre deux endroits : la note sur « the stile » a perdu son contexte à la réécriture, et les mots seuls conviennent à trois échaliers, donc la réponse est `ambiguous` avec les trois candidats. Ce qu'il faut dessiner pour chaque statut, c'est le site qui le décide.
+
+### 3 · Dire ce qu'il est advenu de chaque note
+
+<Excerpt region="list" />
+
+Une note déplacée montre son ancienne et sa nouvelle position, une ambiguë ses candidats, et l'orpheline garde ses mots barrés pour que l'éditrice sache encore de quoi elle parlait. Un appui sur une note fait défiler la visionneuse jusqu'à sa marque avec `revealAnnotation`.
+
+## Variantes
+
+### Garder plus de contexte
+
+Un contexte plus long distingue des passages qui répètent les mêmes mots, mais échoue plus tôt quand le texte autour d'une note est réécrit.
+
+```diff
+-  const anchor = textAnchor(earlier, { start, end: start + words.length }); // 32 chars a side
++  const anchor = textAnchor(earlier, { start, end: start + words.length }, { context: 64 });
+```
+
+### S'arrêter avant les mots seuls
+
+Avec un `minContext` de 8, une note a besoin de 8 caractères inchangés de chaque côté : les notes courtes deviennent `orphaned` au lieu de tomber sur des mots courants ailleurs.
+
+```diff
+-  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor));
++  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor, { minContext: 8 }));
+```

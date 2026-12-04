@@ -1,0 +1,52 @@
+---
+title: "Marcas de revisão: riscar, substituir e inserir"
+summary: "As correções de um editor sobre uma página de conto no postext-viewer: palavras riscadas, substituições escritas acima e sinais de inserção."
+plain: "A primeira página de um conto com as correções do editor, como uma ferramenta de provas as mostra: palavras riscadas, palavras novas escritas acima das antigas e um pequeno sinal onde falta uma palavra. Uma lista ao lado as nomeia."
+description: "Supressões, substituições e inserções sobre páginas do postext-viewer: cada correção é um intervalo do Markdown com seu texto; annotationclick a liga à lista."
+aliases: ["revisão de provas", "correções", "riscar", "substituir", "inserir", "sinal de supressão", "sinal de inserção", "annotationclick", "marcas do editor"]
+pageNotes: { "1": "A página de abertura do conto Platform Two, com o título em itálico violeta; linhas vermelhas riscam um for repetido e a palavra very, etiquetas vermelhas escrevem laid e received sobre lain e recieved, e um sinal verde com in marca uma palavra que falta." }
+---
+
+## O que você vai compor
+
+A página de abertura de um conto, *Platform Two*, com as correções da primeira prova feitas pelo preparador de texto. Uma palavra repetida e um *very* sobrando estão riscados em vermelho; *lain* e *recieved* estão riscados com a palavra certa escrita numa etiqueta pequena logo acima; um sinal verde sob a linha marca onde falta *in*. A lista à direita guarda as mesmas cinco correções, cada uma com as palavras como estão e o que as substitui. Pressione uma marca na página, ou chegue a ela com Tab e pressione Enter, e a sua entrada é escolhida.
+
+## Preparo
+
+### 1 · Deixe espaço entre as linhas
+
+<Excerpt region="page" />
+
+As etiquetas de substituição e de inserção são compostas a 0,62 do corpo do texto e ficam logo acima da linha que corrigem, na entrelinha. Corpo 10 sobre 16 lhes dá espaço, então a etiqueta cobre pouco da linha de cima; com a entrelinha apertada, as etiquetas têm um fundo da cor do papel que mantém as duas legíveis.
+
+### 2 · Guarde cada correção como um intervalo
+
+<Excerpt region="corrections" />
+
+Uma supressão e uma substituição marcam as palavras que mudam; a substituição leva também o seu `text` novo. Uma inserção marca um ponto, então o seu intervalo é vazio (`start === end`) e o sinal vai sob a linha nesse offset. São os mesmos registros que `applyEdits` recebe quando as correções são aceitas.
+
+### 3 · Desenhe-as e escute os cliques
+
+O código é [a resposta curta](#a-resposta-curta) acima. O visualizador dispõe as marcas no sentido de cada linha: o risco atravessa o meio das letras e a substituição fica sobre as suas palavras, também em páginas da direita para a esquerda e verticais. `annotationclick` dispara com um clique do ponteiro e com Enter ou Espaço sobre uma marca, porque cada marca é um botão chamado "Replacement: laid" para o teclado.
+
+## Variações
+
+### Aceite todas as correções
+
+Importe `applyEdits` de `https://esm.sh/postext/annotate`, escreva as correções no Markdown e mostre a nova diagramação.
+
+```diff
+ view.on('annotationclick', ({ id }) => pick(id)); // pointer, Enter or Space
++const { markdown: fixed } = applyEdits(markdown, edits.map((e) => ({ ...e.range, text: e.text ?? '' })));
++view.setDocument(await buildDocumentWithFonts({ markdown: fixed }, config, kitFonts(FONTS)), fixed);
++view.setAnnotations([]);
+```
+
+### Componha as etiquetas na letra do livro
+
+As marcas compõem o seu próprio texto em `system-ui` se não lhes disserem outra coisa.
+
+```diff
+   document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
++  marks: { fontFamily: 'Libre Caslon Text' },
+```

@@ -1,0 +1,50 @@
+---
+title: "Auf der Seite auswählen, Markdown-Bereich und Text lesen"
+summary: "postext-viewer meldet eine Auswahl auf den gesetzten Seiten als Bereich im Markdown, mit dem Markdown, das sie umfasst, und ihren Stücken Zeile für Zeile."
+plain: "Ein Artikel über Leuchtturmlinsen in einem Seitenbetrachter, daneben ein Feld. Wählt jemand Wörter auf der Seite aus, zeigt das Feld, wo sie im Quelltext stehen und was die Quelle dort sagt, mit den Formatierungszeichen."
+description: "Eine Auswahl in postext-viewer als Markdown-Bereich gelesen: selectionchange liefert Offsets und Markdown, setSelection stellt sie wieder her."
+aliases: ["selectionchange", "select-Ereignis", "setSelection", "Markdown-Offsets", "Quellbereich", "Textauswahl", "ausgewählter Text"]
+pageNotes: { "1": "Eine Artikelseite mit dem Titel The lens that lit the coast in blauer Grotesk und Blocksatz in einer Antiqua; ein Satz unter der Zwischenüberschrift Cordouan, 1823 ist als Auswahl blau unterlegt." }
+---
+
+## Was Sie setzen
+
+Ein zweiseitiger Artikel über Leuchtturmlinsen in einem Seitenbetrachter, rechts daneben ein Feld, wie es ein Prüfwerkzeug neben der besprochenen Stelle führt. Ein Satz auf der ersten Seite ist ausgewählt, und das Feld liest ihn auf drei Arten zurück: den Bereich `{ start, end }` in der Markdown-Datei, das Markdown darin, in dem der kursive französische Name seine Sternchen behält, und den ganzen Absatz mit markierter Auswahl. Ziehen Sie über andere Wörter, folgt das Feld schon während des Ziehens.
+
+## Zubereitung
+
+### 1 · Eine Seite zum Auswählen setzen
+
+<Excerpt region="page" />
+
+Eine schlichte Magazinseite: eine Spalte Blocksatz in Newsreader, Überschriften in Archivo in Hafenblau und eine Seitenzahl am Fuß. Die Auswahl funktioniert in jedem Satz gleich, auch in Spalten und auf Seiten von rechts nach links oder in senkrechter Schrift, denn der Betrachter fragt den Satz, wo jede Zeile gemalt wurde.
+
+### 2 · Die Auswahl als Markdown lesen
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. Übergeben Sie `markdown` an `createViewer`, und jedes `selectionchange` bringt den Bereich und das Markdown, das er umfasst. Der Bereich ist ein einfaches `{ start, end }`, also legt `rangeRects` aus dem Kern ihn ohne Betrachter auf die Seiten, ein Stück je gekreuzter Zeile. Die Offsets zählen in der Markdown-Datei, Front Matter eingeschlossen: Der Absatz um eine Auswahl ist ein Ausschnitt derselben Zeichenkette, und ein heute gespeicherter Bereich zeigt morgen auf dieselben Wörter, solange der Text gleich bleibt.
+
+### 3 · Eine gespeicherte Auswahl wiederherstellen
+
+<Excerpt region="restore" />
+
+`setSelection` nimmt einen Bereich aus dem Code und löst dieselben Ereignisse aus wie ein Ziehen, also füllt sich das Feld von selbst. So öffnet ein Werkzeug die Stelle eines Kommentars wieder; [Anker und Änderungen](/de/docs/integration-anchors) hält einen solchen Bereich gültig, wenn sich der Text ändert.
+
+## Varianten
+
+### Erst handeln, wenn die Auswahl steht
+
+`selectionchange` feuert bei jedem Schritt des Ziehens, `select` nur einmal, beim Loslassen oder bei einem Doppelklick auf ein Wort.
+
+```diff
+-view.on('selectionchange', ({ range, text }) => {
++view.on('select', ({ range, text }) => {
+```
+
+### Auf Spaltenbreite lesen
+
+Auf Spaltenbreite lässt sich die Auswahl genauer ziehen.
+
+```diff
+-  zoom: 'fit-page', labels: L.viewer,
++  zoom: 'fit-width', labels: L.viewer,
+```

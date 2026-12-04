@@ -1,0 +1,51 @@
+---
+title: "Notes in the margin, with a popover from page coordinates"
+summary: "Note marks tint their words and flag them in the outer margin; a press opens the note in a popover placed under the words with rangeRects and pageToClient."
+plain: "A museum's gallery text with a reviewer's notes on it. Each note shades its words and puts a numbered tag in the wide right margin, joined by a dashed line. Pressing a tag opens the note in a small box right under its words."
+description: "Margin notes in postext-viewer from Markdown ranges, and a popover placed from page coordinates with rangeRects and pageToClient, under the noted words."
+question: "How do I place a note or a popover beside a passage of the laid-out page?"
+aliases: ["margin notes", "comment flags", "popover", "pageToClient", "page coordinates", "annotationclick", "noteSide", "comments on a page"]
+pageNotes: { "1": "A gallery text titled A calculator from the sea in bronze sans serif; four passages are tinted violet, each joined by a dashed line to a numbered violet flag in the right margin, and a white popover headed Note 2 sits under the second passage." }
+---
+
+## What you'll build
+
+A museum's gallery text on the Antikythera mechanism, as an exhibition editor sees it with the reviewer's notes. Each of the four notes tints its words and runs a dashed leader to a numbered flag in the wide outer margin. Note 2 is open: a popover with the reviewer's comment sits just under the words it is about, its pointer on the last of them. Press another flag, or the tinted words, and the popover moves there; scroll or resize and it stays with its words.
+
+## Method
+
+### 1 · Leave a margin for the flags
+
+<Excerpt region="page" />
+
+A 42 mm outer margin takes the flags without crowding the text. The viewer's `marks` option passes `noteSide: 'end'` to the marks layout, so every flag goes to the right-hand margin; by default each takes the nearer margin of its line. Flags on the same height stack down the margin without overlapping, and a label too long for it is cut short with an ellipsis.
+
+### 2 · Keep the notes as ranges with labels
+
+<Excerpt region="notes" />
+
+A note mark needs a range and a short `label` for its flag, a number or an initial. The comment itself, its author and its thread stay in the host's records; the mark only says where they belong.
+
+### 3 · Place the popover from page coordinates
+
+The code is [the short answer](#the-short-answer) above. `rangeRects` gives the noted words' pieces in page px; the last piece's bottom-left corner, passed to `pageToClient`, comes back in window px, ready for a `position: fixed` element. The viewer reports its opening zoom on its first frame, so listening to `zoomchange` places the opening popover again once the pages are painted, and a scroll listener on `view.element` keeps it under its words.
+
+## Variations
+
+### Open a note on hover
+
+The `hover` event carries the ids of the marks under the pointer, the top one first.
+
+```diff
+ view.on('annotationclick', ({ id }) => show(id)); // a flag or the tinted words
++view.on('hover', ({ annotations }) => annotations[0] && show(annotations[0]));
+```
+
+### Let each flag take the nearer margin
+
+In a two-column page the left column's notes then flag into the left margin.
+
+```diff
+-  marks: { noteSide: 'end' }, // the flags in the outer margin, not the nearer one
++  marks: {}, // each flag in the margin nearer its words
+```

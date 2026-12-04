@@ -1,0 +1,51 @@
+---
+title: "Search results drawn on the pages"
+summary: "A search box finds the query in the Markdown, draws every match as a highlight on the laid-out pages, and steps through them with revealAnnotation."
+plain: "A chapter on the history of the pendulum clock, shown page by page, with a search box above it. Every place the searched word appears is highlighted on the pages, and two buttons go to the previous or next one."
+description: "Search in postext-viewer: matches found in the Markdown become highlights, the current one boxed; previous and next bring it into view with revealAnnotation."
+question: "How do I show search results on the laid-out pages?"
+aliases: ["search", "find in page", "highlight matches", "revealAnnotation", "setAnnotations", "search results", "next match"]
+pageNotes: { "1": "The opening page of The pendulum clock: a dark red title in Libre Caslon and a first paragraph on the clocks before 1656, with the sections on Galileo's lamp and on Huygens.", "2": "A verso with the folio and the book's title in the running head, and the sections on the long pendulum and on measuring the shape of the Earth." }
+---
+
+## What you'll build
+
+A chapter of *Keeping Time*, a history of timekeeping on a 135 × 205 mm page, shown in postext-viewer under the host's own search bar. The query "pendulum" is already typed: its 21 matches are tinted on the pages, the third one is boxed in red and scrolled into view, and the counter reads "3 of 21". Typing changes the matches as you go, Enter and the arrow buttons step forward, and Shift + Enter steps back.
+
+## Method
+
+### 1 · Lay out a book page
+
+<Excerpt region="heads" />
+
+The chapter is set as a plain history book: Libre Caslon Text at 8.8 pt, Libre Franklin subheads, and running heads that change side with the page. The search needs nothing from the layout.
+
+### 2 · Search the Markdown, draw on the pages
+
+The code is [the short answer](#the-short-answer) above. The search runs on the Markdown, not on the painted text, so each match's index is already the offset the marks take: no mapping from page text back to the source. A match the pages never paint, such as the title in the front matter or a link's address, has no pieces in `rangeRects` and is left out of the count. Every match becomes a `highlight`, the current one also a `box`, and `revealAnnotation` scrolls the viewer to it.
+
+### 3 · Follow the reader's keys
+
+<Excerpt region="keys" />
+
+The list of marks is rebuilt on each keystroke; the viewer lays them out again against the same layout, which takes a few milliseconds on a chapter. A press on a highlight makes it the current match, through `annotationclick`.
+
+## Variations
+
+### Match whole words
+
+Word boundaries keep "pendulums" out of a search for "pendulum", for Latin text.
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(`\\b${escaped}\\b`, 'giu'))] : [];
+```
+
+### Match the case
+
+Without the `i` flag, "Pendulum" at the start of a sentence no longer matches.
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'gu'))] : [];
+```

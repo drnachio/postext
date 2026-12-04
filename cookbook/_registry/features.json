@@ -32546,7 +32546,9 @@
         "layoutAnnotations",
         "paintAnnotations",
         "annotationsSvg",
-        "annotationAt"
+        "annotationAt",
+        "setAnnotations",
+        "annotations"
       ]
     }
   },

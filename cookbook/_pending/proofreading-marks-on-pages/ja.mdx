@@ -1,0 +1,52 @@
+---
+title: "校正記号：削除・置換・挿入"
+summary: "編集者の赤字を postext-viewer で組んだ小説のページに描く。削除線、上に書いた差し替え、挿入の記号を Markdown の範囲から置く。"
+plain: "短編小説の1ページ目に編集者の赤字を入れ、校正ツールのように表示します。消した語、古い語の上に書いた新しい語、語が抜けているところの小さな記号です。横のリストが各修正を並べます。"
+description: "postext-viewer のページに削除・置換・挿入の印を描く。各修正は新しい文字列を持つ Markdown の範囲で、annotationclick が印とリストを結ぶ。"
+aliases: ["校正", "赤字", "削除", "置換", "挿入", "削除記号", "挿入記号", "annotationclick", "編集者の赤字"]
+pageNotes: { "1": "短編 Platform Two の冒頭ページ。タイトルは紫のイタリック。赤い線が重複した for と very を消し、赤いラベルが lain と recieved の上に laid と received を書き、緑の記号と in が抜けた語を示す。" }
+---
+
+## できあがり
+
+短編小説 *Platform Two* の冒頭ページに、原稿整理者が初校で入れた赤字を描きます。重複した語と余分な *very* は赤い線で消してあり、*lain* と *recieved* は消したうえで正しい語をすぐ上の小さなラベルに書いてあります。行の下の緑の記号は *in* が抜けている場所を示します。右のリストには同じ五つの修正が並び、それぞれ今の語句と差し替える語句を示します。ページ上の印を押すか、Tab キーで移って Enter を押すと、その項目が選ばれます。
+
+## 作り方
+
+### 1 · 行の間に余白を取る
+
+<Excerpt region="page" />
+
+置換と挿入のラベルは本文の 0.62 em の大きさで、直す行のすぐ上、行間に立ちます。10 pt の文字に 16 pt の行送りなら余裕があり、ラベルが上の行を隠す部分はわずかです。行送りが詰まっていても、ラベルには紙の色の下地が敷かれるので両方とも読めます。
+
+### 2 · 各修正を範囲として保存する
+
+<Excerpt region="corrections" />
+
+削除と置換は変える語句に印を付け、置換はさらに新しい `text` を持ちます。挿入は一点を示すので範囲は空（`start === end`）で、記号はそのオフセットの行の下に付きます。修正を受け入れるときに `applyEdits` が受け取るのも、これと同じ記録です。
+
+### 3 · 描いて、押されたことを聞く
+
+コードは上の[手短な答え](#手短な答え)です。ビューアーは各行の向きに沿って印を置くので、削除線は文字の中ほどを横切り、置換は語句の上に立ちます。右から左のページや縦組のページでも同じです。`annotationclick` はポインターで押したときにも、印の上で Enter や Space を押したときにも出ます。各印は「Replacement: laid」という名前のキーボード用ボタンだからです。
+
+## アレンジ
+
+### 修正をすべて受け入れる
+
+`https://esm.sh/postext/annotate` から `applyEdits` を読み込み、修正を Markdown に書き込んで新しい組版を表示します。
+
+```diff
+ view.on('annotationclick', ({ id }) => pick(id)); // pointer, Enter or Space
++const { markdown: fixed } = applyEdits(markdown, edits.map((e) => ({ ...e.range, text: e.text ?? '' })));
++view.setDocument(await buildDocumentWithFonts({ markdown: fixed }, config, kitFonts(FONTS)), fixed);
++view.setAnnotations([]);
+```
+
+### ラベルを本の書体で組む
+
+印が自分で組む文字は、指定がなければ `system-ui` です。
+
+```diff
+   document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
++  marks: { fontFamily: 'Libre Caslon Text' },
+```

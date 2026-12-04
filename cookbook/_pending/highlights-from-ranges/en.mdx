@@ -1,0 +1,51 @@
+---
+title: "Highlights from a list of ranges"
+summary: "A review tool's records, each a range of the Markdown and a verdict, painted over the laid-out pages as highlights in three colours with setAnnotations."
+plain: "A newsletter article on London's plane trees, as a fact-checker sees it: the claims already looked at are shaded yellow, blue or pink by verdict, and a list beside the page names each one. Clicking an entry scrolls to its words."
+description: "Stored Markdown ranges painted as coloured highlights in postext-viewer with setAnnotations, one colour per verdict, and a list that reveals each mark."
+question: "How do I draw highlights on the pages from a list of Markdown ranges?"
+aliases: ["setAnnotations", "highlight", "annotations", "revealAnnotation", "fact-checking", "coloured highlights", "Markdown ranges"]
+pageNotes: { "1": "A newsletter page with the title The tree that took the smoke in green and one column of justified serif text; five phrases are shaded, two in blue, one in pink and two in yellow." }
+---
+
+## What you'll build
+
+A newsletter article on the London plane, as the fact-checking desk sees it in a review tool. Five claims carry a verdict: yellow for checked, blue where the writer still owes a source, pink for a question to the author. The highlights sit on the laid-out page, across line breaks where a claim breaks, and the list on the right holds the same five records in reading order. Click an entry and the viewer scrolls its words into view.
+
+## Method
+
+### 1 · Keep the records as ranges
+
+<Excerpt region="records" />
+
+A record is what the tool already stores: a range `{ start, end }` in the chapter's Markdown and the reviewer's verdict. The marks know nothing of verdicts; the host turns each one into a colour. Here the offsets come from quoting the text, so that the English and the Spanish editions both run, where a content system would read them from its database.
+
+### 2 · Paint them as highlights
+
+The code is [the short answer](#the-short-answer) above. `setAnnotations` replaces the marks the viewer shows; each highlight is a translucent fill over every piece of its range, at 35 % of its `color`, so the text under it stays black. Call it again with a new list whenever the records change, and the viewer repaints only the pages in view. The list on the right is the same records: `revealAnnotation` scrolls a mark into view by the id the host gave it.
+
+### 3 · Name the marks in the reader's language
+
+<Excerpt region="labels" />
+
+The viewer makes each mark a button for the keyboard, named from `labels.kinds` and the marked text, so a screen reader announces "Highlight: set out in 1789". The Spanish edition passes its own names; the English one needs none.
+
+## Variations
+
+### Make the fills stronger
+
+On a cream or tinted page a 35 % fill can read too faint.
+
+```diff
+-  document: doc, markdown, zoom: 'fit-page', labels,
++  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+```
+
+### Underline instead of filling
+
+For a quieter proof, underline the claims in the verdict's colour.
+
+```diff
+-  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
++  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+```

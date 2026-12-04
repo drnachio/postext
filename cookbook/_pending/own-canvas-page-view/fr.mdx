@@ -1,0 +1,47 @@
+---
+title: "Votre propre canvas : renderPage, rangeRects et caretAt"
+summary: "Une vue de page écrite à la main, sans postext-viewer : renderPage peint chaque page, rangeRects la sélection, caretAt et caretRect le curseur."
+plain: "Deux pages d'un livre sur un phare, affichées dans un site par du code que le site a écrit lui-même. Un passage est sélectionné en bleu, un fin curseur orange se tient dans un mot et une barre affiche le texte sélectionné."
+description: "Une vue de page faite main sur un canvas : pages de renderPage, sélection de rangeRects, curseur de caretAt et caretRect, le tout en positions du Markdown."
+aliases: ["rangeRects", "caretAt", "caretRect", "renderPage", "vue de page maison", "sélection de texte sur canvas", "curseur de texte"]
+pageNotes: { "1": "L'ouverture du chapitre : un petit surtitre rouge, le titre The lamp room et trois paragraphes de texte justifié sur la lentille et le mouvement d'horlogerie du phare.", "2": "Une page paire avec le folio et le titre du livre en titre courant, un petit intertitre en linéale et la fin du chapitre." }
+---
+
+## Ce que vous allez composer
+
+Le deuxième chapitre d'*A Light on Skerry Rock*, un livre sur un phare, dans une vue de page que le site écrit lui-même. Aucun paquet de visionneuse : chaque page est un canvas du site, peint une fois par `renderPage`. Par-dessus, le site dessine une sélection bleue sur tout un paragraphe et un curseur orange dans le mot « clockwork ». Appuyez et faites glisser sur une page pour sélectionner ; déplacez le pointeur et le curseur le suit, d'une limite de caractère à la suivante. Une barre au-dessus des pages donne la sélection en Markdown avec ses positions, ce qu'un outil de relecture garde à côté d'un commentaire.
+
+## Préparation
+
+### 1 · Composer une page de livre ordinaire
+
+<Excerpt region="book" />
+
+La vue de page ne sait rien de la maquette : une ouverture basse avec un surtitre tiré des attributs du titre, et des titres courants qui changent de côté avec la page. Une autre configuration donne d'autres pages, et le même code dessine dessus.
+
+### 2 · Garder des positions, jamais des pixels
+
+<Excerpt region="state" />
+
+Le site garde trois nombres : où l'appui a commencé, où se trouve le pointeur et le curseur. Ce sont trois positions dans le Markdown : elles veulent dire la même chose après un zoom ou une nouvelle mise en page, et c'est ce que garde un commentaire. Le pen s'ouvre avec un paragraphe sélectionné et le curseur placé, pour montrer ce qu'il fait avant qu'on y touche.
+
+### 3 · Peindre la page, puis dessiner dessus en px de page
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. Chaque page est peinte une fois à la taille où elle s'affiche ; un nouveau rendu copie ce bitmap et fixe l'échelle du contexte, si bien que les morceaux de `rangeRects` et la ligne de `caretRect` se dessinent tels quels, en px de page. Chaque morceau se dessine par son `quad`, un rectangle ici, une forme tournée ou verticale sur d'autres pages. `caretAt` change le pointeur, ramené en px de page, en la position la plus proche. La documentation du [texte sur la page](/fr/docs/integration-geometry) donne chaque champ.
+
+## Variantes
+
+### Sélectionner un mot par double clic
+
+`wordAt` élargit la position sous le point au mot qui l'entoure, dans la langue du document (importez-la à côté de `caretAt`).
+
+```diff
++  view.canvas.addEventListener('dblclick', (e) => {
++    const r = view.canvas.getBoundingClientRect();
++    const word = wordAt(doc, view.pageIndex, (e.clientX - r.left) * (view.page.width / r.width),
++      (e.clientY - r.top) * (view.page.height / r.height), markdown);
++    if (!word) return;
++    Object.assign(state, { anchor: word.start, focus: word.end });
++    update();
++  });
+```

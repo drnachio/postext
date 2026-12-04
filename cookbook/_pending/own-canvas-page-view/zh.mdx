@@ -1,0 +1,47 @@
+---
+title: "自己的Canvas：renderPage 与 caretAt"
+summary: "不用 postext-viewer，自己写一个页面视图：renderPage 把每页画一次，rangeRects 画出选区，caretAt 和 caretRect 定位光标。"
+plain: "一本讲灯塔的书的两页，用网站自己写的代码显示在网页里。一段文字被选成蓝色，一个细细的橙色光标停在一个词中间，上方的栏显示选中的文字。"
+description: "在 Canvas 上手写的页面视图：页面来自 renderPage，选区来自 rangeRects，光标来自 caretAt 和 caretRect，都用 Markdown 位置。"
+aliases: ["rangeRects", "caretAt", "caretRect", "renderPage", "自建页面视图", "Canvas上的文字选择", "文字光标"]
+pageNotes: { "1": "章节开篇：一行红色小号眉题、标题 The lamp room，以及三段两端对齐的正文，讲灯塔的透镜和发条机构。", "2": "偶数页，书眉上有页码和书名，下面是一个无衬线小标题和本章结尾。" }
+---
+
+## 成品一览
+
+《A Light on Skerry Rock》是一本讲灯塔的书，这里把它的第二章放进网站自己编写的页面视图里。这里没有查看器包：每页都是网站自己的 canvas，由 `renderPage` 画一次。网站在上面画出覆盖整段的蓝色选区，以及停在 “clockwork” 一词中间的橙色光标。在页面上按住拖动即可选择；移动指针，光标会跟着它，从一个字符边界移到下一个。页面上方的栏把选区显示为 Markdown 及其位置，这正是审校工具存在评论旁边的内容。
+
+## 做法
+
+### 1 · 排一张普通的书页
+
+<Excerpt region="book" />
+
+页面视图对版式一无所知：下沉的开篇，眉题取自标题的属性，书眉随奇偶页换边。换一套配置就得到别的页面，同样的代码照样在上面绘制。
+
+### 2 · 存位置，不存像素
+
+<Excerpt region="state" />
+
+网站只保存三个数：按下的起点、指针当前的位置和光标。三者都是 Markdown 中的位置，所以缩放或重新排版之后含义不变，评论保存的也正是它们。这个 pen 打开时已经选好一段、放好光标，不用操作就能看出它做什么。
+
+### 3 · 先画页面，再按页面 px 在上面绘制
+
+代码就是上面的[简短回答](#简短回答)。每页按显示尺寸画一次；重绘时复制这张位图并设置上下文的缩放，于是 `rangeRects` 的各个片段和 `caretRect` 的线可以原样绘制，单位是页面 px。每个片段按它的 `quad` 绘制，这里是矩形，在别的页面上可能是旋转或竖排的形状。`caretAt` 把换算成页面 px 的指针位置变成最近的位置。[页面上的文字](/zh/docs/integration-geometry)文档列出了所有字段。
+
+## 变化
+
+### 双击选中一个词
+
+`wordAt` 按文档的语言，把点下的位置扩展到它所在的词（和 `caretAt` 一起导入）。
+
+```diff
++  view.canvas.addEventListener('dblclick', (e) => {
++    const r = view.canvas.getBoundingClientRect();
++    const word = wordAt(doc, view.pageIndex, (e.clientX - r.left) * (view.page.width / r.width),
++      (e.clientY - r.top) * (view.page.height / r.height), markdown);
++    if (!word) return;
++    Object.assign(state, { anchor: word.start, focus: word.end });
++    update();
++  });
+```

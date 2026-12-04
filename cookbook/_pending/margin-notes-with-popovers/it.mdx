@@ -1,0 +1,50 @@
+---
+title: "Note a margine, con un popover posto dalla pagina"
+summary: "Le note tingono le loro parole e le segnalano nel margine; un clic apre la nota in un popover posto sotto le parole con rangeRects e pageToClient."
+plain: "Un testo di sala di un museo con le note di una revisora. Ogni nota ombreggia le sue parole e mette un'etichetta numerata nell'ampio margine destro, unita da una linea tratteggiata. Un clic apre la nota in un riquadro sotto le sue parole."
+description: "Note a margine in postext-viewer da intervalli del Markdown, e un popover posto da coordinate di pagina con rangeRects e pageToClient, sotto le parole annotate."
+aliases: ["note a margine", "bandierine di commento", "popover", "pageToClient", "coordinate di pagina", "annotationclick", "noteSide", "commenti sulla pagina"]
+pageNotes: { "1": "Un testo di sala intitolato A calculator from the sea in un bastoni color bronzo; quattro passi sono tinti di viola, ognuno unito da una linea tratteggiata a una bandierina viola numerata nel margine destro, e un popover bianco intitolato Note 2 sta sotto il secondo passo." }
+---
+
+## Che cosa comporrai
+
+Un testo di sala di un museo sulla macchina di Anticitera, come lo vede la curatrice editoriale della mostra con le note della revisora. Ognuna delle quattro note tinge le sue parole e porta una linea tratteggiata fino a una bandierina numerata nell'ampio margine esterno. La nota 2 è aperta: un popover con il commento della revisora sta appena sotto le parole a cui si riferisce, con la punta sull'ultima. Premi un'altra bandierina, o le parole tinte, e il popover si sposta lì; scorri o ridimensiona e resta con le sue parole.
+
+## Preparazione
+
+### 1 · Lascia un margine per le bandierine
+
+<Excerpt region="page" />
+
+Un margine esterno di 42 mm accoglie le bandierine senza stringere il testo. L'opzione `marks` del visualizzatore passa `noteSide: 'end'` alla disposizione dei segni, quindi tutte le bandierine vanno nel margine destro; di norma ognuna prende il margine più vicino alla sua riga. Le bandierine alla stessa altezza si impilano lungo il margine senza sovrapporsi, e un'etichetta troppo lunga viene tagliata con i puntini.
+
+### 2 · Conserva le note come intervalli con etichetta
+
+<Excerpt region="notes" />
+
+Un segno di nota richiede un intervallo e una `label` breve per la bandierina, un numero o un'iniziale. Il commento, la sua autrice e la discussione restano nelle schede del sito; il segno dice solo dove vanno.
+
+### 3 · Posiziona il popover da coordinate di pagina
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `rangeRects` dà i pezzi delle parole annotate in px di pagina; l'angolo in basso a sinistra dell'ultimo pezzo, passato a `pageToClient`, torna in px della finestra, pronto per un elemento con `position: fixed`. Il visualizzatore comunica lo zoom iniziale al primo fotogramma, quindi ascoltare `zoomchange` riposiziona il popover iniziale quando le pagine sono dipinte, e un ascoltatore di scorrimento su `view.element` lo tiene sotto le sue parole.
+
+## Varianti
+
+### Apri una nota al passaggio del puntatore
+
+L'evento `hover` porta gli id dei segni sotto il puntatore, quello in cima per primo.
+
+```diff
+ view.on('annotationclick', ({ id }) => show(id)); // a flag or the tinted words
++view.on('hover', ({ annotations }) => annotations[0] && show(annotations[0]));
+```
+
+### Lascia a ogni bandierina il margine più vicino
+
+In una pagina a due colonne, le note della colonna sinistra andranno allora nel margine sinistro.
+
+```diff
+-  marks: { noteSide: 'end' }, // the flags in the outer margin, not the nearer one
++  marks: {}, // each flag in the margin nearer its words
+```

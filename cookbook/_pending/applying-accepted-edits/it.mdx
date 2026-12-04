@@ -1,0 +1,41 @@
+---
+title: "Applicare le modifiche accettate portando le altre note"
+summary: "applyEdits scrive nel Markdown le correzioni accettate e porta con sé l'ancora di ogni altra nota, segnalando le note in cui è caduta una modifica."
+plain: "Un articolo di rivista con quattro correzioni proposte e tre note di una redattrice. Tre correzioni vengono accettate e scritte nel testo. Le note si spostano con le loro parole, e quella con parole cambiate viene segnalata."
+description: "Modifiche accettate scritte nel Markdown con applyEdits: note e modifica rifiutata portate come ancore, quelle toccate segnalate, bozza e risultato affiancati."
+aliases: ["applyEdits", "mapOffset", "accettare le modifiche", "modifiche suggerite", "revisioni", "portare i commenti", "ancore toccate"]
+pageNotes: { "1": "La prima pagina del nuovo testo: il titolo blu How a glacier moves, le modifiche accettate in verde, la nota 1 al suo posto e la nota 2 segnalata in ambra perché una modifica vi è caduta dentro.", "2": "La seconda pagina: le sezioni sulla misura del flusso e sul perché la fronte arretra, con la nota 3 portata al suo nuovo posto." }
+---
+
+## Che cosa comporrai
+
+Un servizio da *Field Notes on Ice*, una pagina di rivista da 130 × 190 mm, mostrato due volte. A sinistra la bozza con quattro modifiche proposte disegnate come segni di correzione e tre note numerate della redattrice. A destra il testo dopo che le tre modifiche accettate sono state scritte nel Markdown e reimpaginate: le parole nuove in verde, le note spostate con le loro parole, la cancellazione rifiutata ancora aperta in grigio e la nota 2 segnalata in ambra, perché una modifica accettata ha cambiato le parole su cui stava.
+
+## Preparazione
+
+### 1 · Tieni proposte e note come ancore
+
+<Excerpt region="records" />
+
+Il pen colloca ogni record sulla bozza in base alle sue parole, come un CMS lo leggerebbe dalle sue tabelle. Una proposta diventa una modifica `{ start, end, text }`: estremi uguali inseriscono, un testo vuoto cancella. Una nota conserva un `textAnchor`, il suo intervallo con le parole e un po' di contesto.
+
+### 2 · Applica le modifiche accettate in una chiamata
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `applyEdits` riceve tutte le modifiche in posizioni della bozza, in qualsiasi ordine, quindi il sito non deve mai spostare una modifica in base a un'altra. Restituisce il nuovo Markdown, una `map` per qualsiasi altra posizione e ogni ancora portata attraverso le modifiche: spostata di quanto le modifiche precedenti hanno aggiunto o tolto, e `touched` quando una modifica vi è caduta dentro. Non serve cercare, quindi un'ancora portata così non può diventare ambigua. `mapOffset` con `'before'` colloca ogni testo nuovo dove ora comincia.
+
+### 3 · Spiega che cosa vogliono dire i colori
+
+<Excerpt region="legends" />
+
+Una nota toccata riceve un punto interrogativo nella bandierina e un altro colore. Se la nota vale ancora per «can double» lo decide la redattrice; Postext segnala solo che le parole sono cambiate. Modifiche sovrapposte sollevano un `RangeError`, perché due correzioni alle stesse parole richiedono che qualcuno scelga.
+
+## Varianti
+
+### Salva le ancore portate
+
+Il sito riscrive ogni ancora portata nella sua riga, così la revisione successiva parte dal nuovo testo.
+
+```diff
+ const { markdown: next, map, anchors } = applyEdits(markdown, accepted, kept);
++notes.forEach((n, i) => { n.anchor = anchors[i].anchor; }); // write these back to the rows
+```

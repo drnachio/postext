@@ -1,0 +1,50 @@
+---
+title: "Ancore dopo una revisione: spostate, ambigue o orfane"
+summary: "textAnchor salva ogni nota con le sue parole e il contesto; resolveAnchor la ritrova nella revisione: esatta, spostata, ambigua o orfana."
+plain: "Una redattrice ha lasciato cinque note sulla bozza di una guida escursionistica, poi l'autore l'ha rivista. La pagina cerca ogni nota nel nuovo testo. Alcune sono al loro posto, altre spostate, una va bene in tre punti, una è sparita."
+description: "Note fatte su una bozza, salvate come ancore e cercate nel Markdown rivisto con resolveAnchor: ogni stato in un elenco, quelle che restano come segni."
+aliases: ["textAnchor", "resolveAnchor", "commenti dopo una modifica", "commenti superati", "commenti orfani", "riancoraggio", "ancore robuste"]
+pageNotes: { "1": "La prima pagina dell'escursione rivista: il titolo verde Wenlow Edge and the Hollins, due note ritrovate con bandierine numerate nel margine e tre punti riquadrati in viola dove potrebbe andare una nota ambigua.", "2": "La seconda pagina: il ritorno alla stazione e una sezione sui percorsi più corti e più lunghi, senza note." }
+---
+
+## Che cosa comporrai
+
+Un'escursione da *Walks from the Valley Station*, una guida su pagina da 135 × 200 mm. Una redattrice ha lasciato cinque note sulla prima bozza; poi l'autore ha aggiunto una frase, ne ha riscritta un'altra e ne ha tolta una terza. Il pen cerca ogni nota nel testo rivisto e mostra la risposta in due punti. L'elenco a destra dà a ogni nota il suo stato: una al suo posto, due spostate, una ambigua fra tre scalette e una orfana. Le pagine a sinistra portano le note che restano, numerate nel margine, e riquadrano i tre punti a cui potrebbe riferirsi quella ambigua.
+
+## Preparazione
+
+### 1 · Salva un'ancora, non una posizione
+
+<Excerpt region="notes" />
+
+`textAnchor` conserva l'intervallo, le parole che copriva e 32 caratteri per lato. È JSON semplice, fatto per una riga del database accanto alla nota. Un CMS lo salva quando la nota viene scritta; il pen crea le ancore sulla bozza per funzionare da solo.
+
+### 2 · Cerca ogni ancora nel nuovo testo
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `resolveAnchor` prova prima le posizioni salvate, poi le parole con tutto il contesto in qualsiasi punto del file, poi con meno contesto e infine le parole da sole, e si ferma al primo passo che dà una risposta. Non sceglie mai fra due punti: la nota su «the stile» ha perso il contesto quando la frase è stata riscritta, e le parole da sole stanno bene su tre scalette, quindi la risposta è `ambiguous` con i tre candidati. Che cosa disegnare per ogni stato lo decide il sito.
+
+### 3 · Racconta che cosa è successo a ogni nota
+
+<Excerpt region="list" />
+
+Una nota spostata mostra la vecchia e la nuova posizione, una ambigua i suoi candidati, e quella orfana conserva le parole barrate perché la redattrice sappia ancora di che cosa parlava. Premendo una nota, il visualizzatore scorre fino al suo segno con `revealAnnotation`.
+
+## Varianti
+
+### Tieni più contesto
+
+Un contesto più lungo distingue passi che ripetono le stesse parole, ma fallisce prima quando il testo intorno alla nota viene riscritto.
+
+```diff
+-  const anchor = textAnchor(earlier, { start, end: start + words.length }); // 32 chars a side
++  const anchor = textAnchor(earlier, { start, end: start + words.length }, { context: 64 });
+```
+
+### Fermati prima delle parole da sole
+
+Con un `minContext` di 8, una nota ha bisogno di 8 caratteri invariati per lato, così le note brevi diventano `orphaned` invece di combaciare con parole comuni altrove.
+
+```diff
+-  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor));
++  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor, { minContext: 8 }));
+```

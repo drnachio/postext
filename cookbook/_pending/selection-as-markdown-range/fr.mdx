@@ -1,0 +1,50 @@
+---
+title: "Sélectionner sur la page, lire la plage et le texte Markdown"
+summary: "postext-viewer rend une sélection faite sur les pages mises en page comme une plage du Markdown, le Markdown qu'elle couvre et ses morceaux ligne par ligne."
+plain: "Un article sur les lentilles de phare dans une visionneuse de pages, avec un panneau à côté. Quand on sélectionne des mots, le panneau montre où ils sont dans la source et ce qu'elle dit, marques de mise en forme comprises."
+description: "Une sélection dans postext-viewer lue comme plage du Markdown : selectionchange donne décalages et Markdown, et setSelection la rétablit."
+aliases: ["selectionchange", "événement select", "setSelection", "décalages du Markdown", "plage de la source", "sélection de texte", "texte sélectionné"]
+pageNotes: { "1": "Une page d'article avec le titre The lens that lit the coast en linéale bleue et un texte à empattements justifié ; une phrase sous l'intertitre Cordouan, 1823 est ombrée de bleu comme sélection." }
+---
+
+## Ce que vous allez composer
+
+Un article de deux pages sur les lentilles de phare, affiché dans une visionneuse de pages avec un panneau à droite, comme celui qu'un outil de relecture garde à côté du passage discuté. Une phrase de la première page est sélectionnée, et le panneau la relit de trois façons : la plage `{ start, end }` dans le fichier Markdown, le Markdown qu'elle contient, où le nom français en italique garde ses astérisques, et le paragraphe entier avec la sélection marquée. Glissez sur d'autres mots et le panneau suit pendant le glissement.
+
+## Préparation
+
+### 1 · Composer une page où sélectionner
+
+<Excerpt region="page" />
+
+Une page de magazine simple : une colonne justifiée en Newsreader, des titres en Archivo bleu port et un folio en pied. La sélection marche de la même façon dans toute mise en page, colonnes et pages de droite à gauche ou verticales comprises, parce que la visionneuse demande à la mise en page où chaque ligne a été peinte.
+
+### 2 · Lire la sélection comme Markdown
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. Passez `markdown` à `createViewer` et chaque `selectionchange` apporte la plage et le Markdown qu'elle couvre. La plage est un simple `{ start, end }`, donc `rangeRects`, du noyau, la place sur les pages sans la visionneuse, un morceau par ligne traversée. Les décalages comptent dans le fichier Markdown, front matter compris : le paragraphe autour d'une sélection est une tranche de la même chaîne, et une plage enregistrée aujourd'hui désigne les mêmes mots demain si le texte n'a pas changé.
+
+### 3 · Rétablir une sélection enregistrée
+
+<Excerpt region="restore" />
+
+`setSelection` reçoit une plage depuis le code et déclenche les mêmes événements qu'un glissement, donc le panneau se remplit seul. C'est ce que fait un outil qui rouvre le passage d'un commentaire ; [Ancres et modifications](/fr/docs/integration-anchors) garde cette plage valable quand le texte change.
+
+## Variantes
+
+### N'agir qu'une fois la sélection faite
+
+`selectionchange` se déclenche à chaque pas du glissement ; `select` une seule fois, au relâchement du pointeur ou sur un double clic dans un mot.
+
+```diff
+-view.on('selectionchange', ({ range, text }) => {
++view.on('select', ({ range, text }) => {
+```
+
+### La lire à la largeur de la colonne
+
+À la largeur de la colonne, il est plus facile de glisser avec précision.
+
+```diff
+-  zoom: 'fit-page', labels: L.viewer,
++  zoom: 'fit-width', labels: L.viewer,
+```

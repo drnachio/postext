@@ -1,0 +1,57 @@
+---
+title: "Mesmas marcas em páginas da direita à esquerda e verticais"
+summary: "Um só jeito de escrever marcas para uma página árabe da direita para a esquerda e uma japonesa em colunas verticais: layoutAnnotations segue as suas linhas."
+plain: "Uma página em árabe e outra em japonês lado a lado, cada uma com as mesmas quatro correções: um destaque, uma palavra riscada, uma substituída e uma nota. Abaixo, uma lista diz em quantos pedaços vai cada marca."
+description: "Destaque, supressão, substituição e nota numa página árabe da direita para a esquerda e numa japonesa vertical, no postext-viewer, com rangeRects."
+aliases: ["marcas da direita para a esquerda", "marcas em texto vertical", "anotações em árabe", "anotações em japonês", "tategaki", "layoutAnnotations", "quad de rangeRects"]
+pageNotes: { "1": "Uma página árabe composta da direita para a esquerda em Noto Naskh Arabic: um título azul, ورشة التجليد, e três parágrafos justificados sobre a oficina de um encadernador.", "2": "Uma página japonesa em formato bunko, em colunas verticais, em Noto Serif JP: um título vermelhão, 駅前の時計店, e três parágrafos sobre um relojoeiro." }
+---
+
+## O que você vai compor
+
+Duas páginas lado a lado, cada uma num visualizador de páginas: uma página árabe sobre a oficina de um encadernador, composta da direita para a esquerda em Noto Naskh Arabic, e uma página japonesa em formato bunko sobre um relojoeiro, em colunas verticais em Noto Serif JP. As duas levam as mesmas quatro marcas que uma ferramenta de revisão deixaria: um destaque, uma supressão, uma substituição e uma nota numerada. Na página árabe a substituição se lê da direita para a esquerda acima das palavras riscadas; na japonesa o risco desce pelo meio da coluna e a substituição fica em pé ao lado. Abaixo de cada página, uma lista dá os pedaços de cada marca e o sentido do primeiro.
+
+## Preparo
+
+### 1 · Dê a cada página o seu modo de escrita
+
+<Excerpt region="pages" />
+
+A página japonesa é a configuração, com `writingMode: 'vertical-rl'`; a árabe a estende e troca o idioma, o formato e a fonte. `locale: 'ar'` compõe o texto da direita para a esquerda. O código das marcas que vem depois nunca pergunta em que página está desenhando.
+
+### 2 · Escreva as marcas do mesmo jeito para as duas
+
+<Excerpt region="marks" />
+
+Uma marca é um intervalo do Markdown, então as listas árabe e japonesa saem da mesma função, com quatro expressões cada. O texto da substituição está no idioma da página, e as fontes carregam também os caracteres desse texto; senão o navegador o comporia numa fonte de reserva.
+
+### 3 · Posicione as marcas e pinte-as sobre cada página
+
+O código é [a resposta curta](#a-resposta-curta) acima. `layoutAnnotations` posiciona cada marca a partir das linhas da própria página: na página vertical o risco cruza a coluna pelo meio, um destaque cortado por um fim de coluna dá dois pedaços e a bandeirinha da nota vai para o pé. O visualizador pinta a página; a sua camada recebe um contexto em px de folha, a unidade das formas, então `paintAnnotations` as desenha como chegam. A documentação das [marcas de anotação](/pt/docs/integration-marks) descreve cada tipo.
+
+### 4 · Leia para onde corre o texto
+
+<Excerpt region="pieces" />
+
+`rangeRects` dá um pedaço por trecho de linha, e o seu `quad` mantém a ordem da linha: de `quad[0]` a `quad[1]` vai para a esquerda na página árabe e para baixo na japonesa. Um site que desenha o próprio sublinhado ou o alfinete de um comentário tira o sentido daí, em vez de adivinhá-lo pelo idioma.
+
+## Variações
+
+### Deixe o visualizador posicionar as marcas
+
+A opção `annotations` do visualizador faz o mesmo posicionamento e a mesma pintura, e ainda dá nome a cada marca para leitores de tela e a informa em `annotationclick`.
+
+```diff
+-  const shapes = layoutAnnotations(doc, marks, { fontFamily, paper: palette.paper });
+   createViewer(document.getElementById(id), {
+     document: doc, zoom: 'fit-page', gap: 16, selectable: false, labels: labels.viewer,
+-    // A layer paints on the page in sheet px, the unit the shapes are in.
+-    layers: [{ id: 'marks', paint: (ctx, { pageIndex }) =>
+-      paintAnnotations(ctx, shapes, { pageIndex }) }],
++    annotations: marks, marks: { fontFamily, paper: palette.paper }, // named for readers too
+   });
+```
+
+### Componha um romance vertical inteiro
+
+<RecipeLink slug="bunko-novel-furigana">Um romance bunko em escrita vertical, com furigana</RecipeLink> compõe um livro japonês na mesma página, com rubi, grade de caracteres e cabeços ao longo da margem externa.

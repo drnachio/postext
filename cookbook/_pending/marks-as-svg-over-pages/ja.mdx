@@ -1,0 +1,54 @@
+---
+title: "ページ画像に重ねる SVG の注釈：報告書のために"
+summary: "layoutAnnotations と annotationsSvg で、校正者の印をビューアーなしでページ画像に重ねる。CMS がメールで送ったり印刷したりできる校正報告書。"
+plain: "郷土史会報の2ページをただの画像として表示し、その上に編集者の直しを描きます。差し替えた語句、消した語、確認のための強調、欄外のメモ、挿入です。ページの下には同じ直しの番号付きリストがあります。"
+description: "renderPage で作ったページ画像に、postext/annotate の SVG で校正の印を重ねる。ビューアーを使わない校正報告書で、メールやコメント付き PDF に使える。開発者向けの例。"
+aliases: ["annotationsSvg", "layoutAnnotations", "校正報告書", "赤字入りの校正刷り", "ページ画像", "校正メール", "コメント付きPDF"]
+pageNotes: { "1": "会報の1ページ目：緑色の小さな柱見出し、タイトル The last run of the Number 7 と短い罫、その下にサンセリフの小見出しと両端揃えの本文。", "2": "2ページ目。柱に会報の名前とノンブルがあり、記事の最後の2節が続く。" }
+---
+
+## できあがり
+
+Harwick 郷土史会報の校正報告書です。ビューアーは使いません。廃止された路面電車の路線についての記事の2ページを、それぞれ PNG として表示し、その上に校正者が残した印を重ねます。語句の差し替え、語の削除、確認のための人名の強調、車両番号への欄外メモ、そして挿入です。ページの下には番号付きのリストがあり、各印のページと対象の語を示します。コンテンツ管理システムは同じ HTML をサーバーで組み立ててメールで送るか、コメント付きの PDF として印刷します。
+
+## 作り方
+
+### 1 · 本と同じページを組む
+
+<Excerpt region="bulletin" />
+
+報告書は本物のページを見せるので、会報は自分のデザインを保ちます。会報の名前を柱見出しにした短い扉と、ノンブル付きの柱です。設定の中には印についての記述は何もありません。
+
+### 2 · 印を Markdown の範囲として保存する
+
+<Excerpt region="marks" />
+
+印はそれぞれサイト側のレコードです。id、種類、Markdown の中の位置の範囲を持ち、差し替えや挿入には新しい文字列、メモにはラベルが付きます。挿入は一点を示すので、範囲の始まりと終わりは同じ位置です。`comment` フィールドはサイトのもので、`layoutAnnotations` は読まず、ページの下のリストがそれを表示します。
+
+### 3 · 各画像に同じ大きさの SVG を重ねる
+
+コードは上の[手短な答え](#手短な答え)です。`renderPage` はページを2倍の大きさで描き、画像はそのビットマップを保ちます。`postext images` で作った PNG やページのキャッシュなど、どんなページ画像でも同じように使えます。`annotationsSvg` は1ページ分の印を、ページ px 単位で `viewBox` 付きの SVG として書き出すので、両方が同じ箱を満たせば画像と一緒に拡大縮小します。各印は `<g data-annotation="m4">` で、リストから指し示すことも、CSS でスタイルを付けることもできます。各種類の説明は[注釈のマーク](/ja/docs/integration-marks)の文書にあります。
+
+## アレンジ
+
+### メール用に各ページを1枚の PNG にまとめる
+
+多くのメールソフトは埋め込みの SVG を描きません。`paintAnnotations`（`annotationsSvg` と一緒に読み込む）でページの canvas に印を描き、1枚の画像として送ります。
+
+```diff
+-  image.src = renderPage(page, doc, { scale: 2 }).toDataURL('image/png');
++  const canvas = renderPage(page, doc, { scale: 2 });
++  const ctx = canvas.getContext('2d');
++  paintAnnotations(ctx, shapes, { pageIndex, scale: 2 });
++  image.src = canvas.toDataURL('image/png'); // the page and its marks in one bitmap
+-  figure.innerHTML = annotationsSvg(shapes, page, { pageIndex });
+```
+
+### メモをすべて外側の余白に置く
+
+メモの旗は初期設定では近いほうの余白に置かれます。`noteSide: 'end'` にすると、左から右へ読むこのページでは、すべて右の余白に置かれます。
+
+```diff
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+```

@@ -1,0 +1,51 @@
+---
+title: "Hacer clic en la página para encontrar el original"
+summary: "sourceAt y caretAt convierten un clic en una página compuesta en un bloque del Markdown y una posición; el CMS muestra esa línea del original, marcada."
+plain: "Un capítulo de un manual de reparación de bicicletas mostrado como páginas, con el texto del que salen al lado. Un clic en una palabra de la página encuentra esa misma palabra en el texto, marca su párrafo y da su número de línea."
+description: "Un clic en postext-viewer vuelve al Markdown: sourceAt da el párrafo, caretAt el carácter, y un panel con el original salta a esa línea y la marca."
+question: "¿Cómo averiguo en qué parte del Markdown ha caído un clic sobre la página?"
+aliases: ["sourceAt", "caretAt", "blockAt", "clic al original", "saltar al original", "mapa de origen", "de la página al Markdown", "editar este párrafo"]
+pageNotes: { "1": "La primera página del capítulo: el título Centrar una rueda en verde azulado, un párrafo de entrada y la sección Lo que hace falta.", "2": "Una página par con el folio y el título del libro en la cabecera, y las secciones sobre encontrar el baile y hacia dónde girar." }
+---
+
+## Lo que vas a componer
+
+Un capítulo de *El taller de bicicletas en casa* en página de 148 × 210 mm, mostrado en postext-viewer a la izquierda, con su Markdown a la derecha tal como lo guardaría un sistema de edición. Un clic en cualquier punto de una página lleva el panel del original a la línea que hay bajo el puntero: el párrafo se tiñe en los dos lados, un cursor verde se coloca en el carácter y dos líneas de estado dan la línea, la columna y la posición, y la cadena de lo que hay pintado allí. La tarjeta muestra un clic ya hecho en mitad de un párrafo de la tercera sección.
+
+## Elaboración
+
+### 1 · Compón un capítulo con un diseño propio
+
+<Excerpt region="book" />
+
+La página es la de un manual de taller sin adornos: Source Serif 4 a 9,5 pt, títulos en IBM Plex Sans y cabeceras que cambian de lado con la página. Nada de la composición está ahí por el clic; cualquier documento compuesto responde a las mismas llamadas.
+
+### 2 · Pregunta a la composición qué hay bajo el punto
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. El evento `click` del visor da la página y el punto en píxeles de página, y dos llamadas leen la composición en ese punto. `sourceAt` enumera lo que hay pintado allí, de dentro afuera: el glifo, su línea, su bloque, un recuadro que lo rodee. Un párrafo partido entre dos páginas responde con su rango entero, y una cabecera responde con la entrada de la configuración que la puso, no con el Markdown. `caretAt` da el límite entre caracteres más cercano, como un clic en un editor de texto. Los dos cuentan unidades UTF-16 del archivo con su preámbulo, así que la línea y la columna salen del propio Markdown.
+
+### 3 · Muestra la línea en el original
+
+<Excerpt region="source" />
+
+El panel corta cada línea donde empieza y acaba el bloque y donde cae el cursor, de modo que la marca y el cursor quedan sobre los mismos caracteres que enseña la página. Los dos rangos vuelven al visor como un resaltado y un signo de inserción, y así el lector comprueba que el salto cayó donde quería.
+
+## Variantes
+
+### Marca la palabra, no el párrafo
+
+`wordAt` amplía la posición a la palabra que hay bajo el punto, en la lengua del documento.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = wordAt(doc, pageIndex, x, y, markdown); // import wordAt from postext
+```
+
+### Marca la línea impresa
+
+El elemento `line` de la cadena es el tramo de Markdown que compone una línea de la página, que es lo que señala quien corrige.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = chain.find((e) => e.level === 'line' && e.source.kind === 'markdown')?.source;
+```

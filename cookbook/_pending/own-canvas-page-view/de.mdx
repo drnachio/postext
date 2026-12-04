@@ -1,0 +1,47 @@
+---
+title: "Ihr eigenes Canvas: renderPage, rangeRects und caretAt"
+summary: "Eine selbst geschriebene Seitenansicht ohne postext-viewer: renderPage malt jede Seite, rangeRects die Auswahl, caretAt und caretRect den Cursor."
+plain: "Zwei Seiten eines Buchs über einen Leuchtturm, gezeigt in einer Website mit eigenem Code der Website. Ein Absatz ist blau ausgewählt, ein dünner orangefarbener Cursor steht in einem Wort, und eine Leiste zeigt den ausgewählten Text."
+description: "Eine selbst gebaute Seitenansicht auf einem Canvas: Seiten aus renderPage, Auswahl aus rangeRects, Cursor aus caretAt und caretRect, in Markdown-Positionen."
+aliases: ["rangeRects", "caretAt", "caretRect", "renderPage", "eigene Seitenansicht", "Textauswahl auf Canvas", "Textcursor"]
+pageNotes: { "1": "Die Kapiteleröffnung: eine kleine rote Dachzeile, der Titel The lamp room und drei Absätze Blocksatz über die Linse und das Uhrwerk des Leuchtturms.", "2": "Eine linke Seite mit Seitenzahl und Buchtitel im Kolumnentitel, einer kleinen Zwischenüberschrift in einer Grotesk und dem Ende des Kapitels." }
+---
+
+## Was Sie setzen
+
+Das zweite Kapitel von *A Light on Skerry Rock*, einem Buch über einen Leuchtturm, in einer Seitenansicht, die die Website selbst schreibt. Es gibt kein Betrachter-Paket: Jede Seite ist ein Canvas der Website, einmal von `renderPage` gemalt. Darüber zeichnet die Website eine blaue Auswahl über einen ganzen Absatz und einen orangefarbenen Cursor im Wort „clockwork“. Drücken und ziehen Sie auf einer Seite, um auszuwählen; bewegen Sie den Zeiger, folgt ihm der Cursor von einer Zeichengrenze zur nächsten. Eine Leiste über den Seiten gibt die Auswahl als Markdown mit ihren Positionen aus, also das, was ein Korrekturwerkzeug neben einem Kommentar speichert.
+
+## Zubereitung
+
+### 1 · Eine gewöhnliche Buchseite setzen
+
+<Excerpt region="book" />
+
+Die Seitenansicht weiß nichts von der Gestaltung: eine tief angesetzte Eröffnung mit einer Dachzeile aus den Attributen der Überschrift und Kolumnentitel, die mit der Seite die Seite wechseln. Eine andere Konfiguration ergibt andere Seiten, und derselbe Code zeichnet darauf.
+
+### 2 · Positionen speichern, nie Pixel
+
+<Excerpt region="state" />
+
+Die Website hält drei Zahlen: wo der Druck begann, wo der Zeiger jetzt ist, und den Cursor. Alle drei sind Positionen im Markdown, sie bedeuten also nach einem Zoom oder einem neuen Umbruch dasselbe, und genau sie speichert ein Kommentar. Der Pen beginnt mit einem ausgewählten Absatz und gesetztem Cursor, damit er zeigt, was er tut, bevor jemand ihn berührt.
+
+### 3 · Die Seite malen, dann in Seiten-px darauf zeichnen
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. Jede Seite wird einmal in der Größe gemalt, in der sie erscheint; ein Neuzeichnen kopiert diese Bitmap und setzt die Skalierung des Kontexts, sodass die Stücke von `rangeRects` und die Linie von `caretRect` so gezeichnet werden, wie sie kommen, in Seiten-px. Jedes Stück wird aus seinem `quad` gezeichnet, hier ein Rechteck, auf anderen Seiten eine gedrehte oder senkrechte Form. `caretAt` macht aus dem Zeiger, auf Seiten-px umgerechnet, die nächste Position. Die Dokumentation zu [Text auf der Seite](/de/docs/integration-geometry) nennt jedes Feld.
+
+## Varianten
+
+### Ein Wort per Doppelklick auswählen
+
+`wordAt` erweitert die Position unter dem Punkt auf das umgebende Wort, in der Sprache des Dokuments (neben `caretAt` importieren).
+
+```diff
++  view.canvas.addEventListener('dblclick', (e) => {
++    const r = view.canvas.getBoundingClientRect();
++    const word = wordAt(doc, view.pageIndex, (e.clientX - r.left) * (view.page.width / r.width),
++      (e.clientY - r.top) * (view.page.height / r.height), markdown);
++    if (!word) return;
++    Object.assign(state, { anchor: word.start, focus: word.end });
++    update();
++  });
+```

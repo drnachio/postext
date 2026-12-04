@@ -1,0 +1,50 @@
+---
+title: "Selezionare sulla pagina, leggere l'intervallo Markdown"
+summary: "postext-viewer restituisce una selezione sulle pagine impaginate come intervallo del Markdown, con il Markdown che copre e i suoi pezzi riga per riga."
+plain: "Un articolo sulle lenti dei fari in un visualizzatore di pagine, con un pannello accanto. Quando si selezionano parole, il pannello mostra dove stanno nella sorgente e che cosa dice lì, segni di formattazione compresi."
+description: "Una selezione in postext-viewer letta come intervallo del Markdown: selectionchange dà offset e Markdown, e setSelection la ripristina."
+aliases: ["selectionchange", "evento select", "setSelection", "offset del Markdown", "intervallo della sorgente", "selezione di testo", "testo selezionato"]
+pageNotes: { "1": "Una pagina di articolo con il titolo The lens that lit the coast in un bastoni blu e testo con grazie giustificato; una frase sotto il sottotitolo Cordouan, 1823 è ombreggiata in blu come selezione." }
+---
+
+## Che cosa comporrai
+
+Un articolo di due pagine sulle lenti dei fari, mostrato in un visualizzatore di pagine con un pannello a destra, come quello che uno strumento di revisione tiene accanto al passo in discussione. Una frase della prima pagina è selezionata, e il pannello la rilegge in tre modi: l'intervallo `{ start, end }` nel file Markdown, il Markdown che contiene, dove il nome francese in corsivo conserva gli asterischi, e il paragrafo intero con la selezione evidenziata. Trascina su altre parole e il pannello le segue mentre trascini.
+
+## Preparazione
+
+### 1 · Componi una pagina su cui selezionare
+
+<Excerpt region="page" />
+
+Una semplice pagina di rivista: una colonna giustificata in Newsreader, titoli in Archivo blu porto e il folio al piede. La selezione funziona allo stesso modo in qualunque impaginazione, colonne e pagine da destra a sinistra o verticali comprese, perché il visualizzatore chiede all'impaginazione dove è stata dipinta ogni riga.
+
+### 2 · Leggi la selezione come Markdown
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Passa `markdown` a `createViewer` e ogni `selectionchange` porta l'intervallo e il Markdown che copre. L'intervallo è un semplice `{ start, end }`, quindi `rangeRects`, del nucleo, lo colloca sulle pagine senza il visualizzatore, un pezzo per ogni riga che attraversa. Gli offset contano nel file Markdown, front matter compreso: il paragrafo attorno a una selezione è una porzione della stessa stringa, e un intervallo salvato oggi indica le stesse parole domani se il testo non è cambiato.
+
+### 3 · Ripristina una selezione salvata
+
+<Excerpt region="restore" />
+
+`setSelection` riceve un intervallo dal codice e lancia gli stessi eventi di un trascinamento, quindi il pannello si riempie da solo. È ciò che fa uno strumento quando riapre il passo di un commento; [Ancore e modifiche](/it/docs/integration-anchors) mantiene valido quell'intervallo quando il testo cambia.
+
+## Varianti
+
+### Agisci solo a selezione fatta
+
+`selectionchange` scatta a ogni passo del trascinamento; `select` una volta sola, quando si rilascia il puntatore o con un doppio clic su una parola.
+
+```diff
+-view.on('selectionchange', ({ range, text }) => {
++view.on('select', ({ range, text }) => {
+```
+
+### Leggila alla larghezza della colonna
+
+Alla larghezza della colonna è più facile trascinare la selezione con precisione.
+
+```diff
+-  zoom: 'fit-page', labels: L.viewer,
++  zoom: 'fit-width', labels: L.viewer,
+```

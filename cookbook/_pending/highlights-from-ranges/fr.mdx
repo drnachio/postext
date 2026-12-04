@@ -1,0 +1,50 @@
+---
+title: "Des surlignages à partir d'une liste de plages"
+summary: "Les fiches d'un outil de relecture, chacune une plage du Markdown et un verdict, peintes sur les pages en surlignages de trois couleurs avec setAnnotations."
+plain: "Un article sur les platanes de Londres, vu par le vérificateur : les affirmations examinées sont teintées de jaune, de bleu ou de rose selon le verdict, et une liste à côté les nomme. Un clic sur l'une mène à ses mots."
+description: "Des plages du Markdown enregistrées, peintes en surlignages colorés dans postext-viewer avec setAnnotations, une couleur par verdict, et une liste qui y mène."
+aliases: ["setAnnotations", "surlignage", "annotations", "revealAnnotation", "vérification des faits", "surlignages colorés", "plages du Markdown"]
+pageNotes: { "1": "Une page de lettre d'information avec le titre The tree that took the smoke en vert et une colonne de texte à empattements justifié ; cinq passages sont teintés, deux en bleu, un en rose et deux en jaune." }
+---
+
+## Ce que vous allez composer
+
+Un article de lettre d'information sur le platane de Londres, tel que le service de vérification le voit dans un outil de relecture. Cinq affirmations portent un verdict : jaune si elle est vérifiée, bleu si l'auteur doit encore une source, rose pour une question à l'auteur. Les surlignages sont posés sur la page mise en page, coupés là où la phrase change de ligne, et la liste de droite contient les cinq mêmes fiches dans l'ordre de lecture. Cliquez sur une entrée et la visionneuse amène ses mots à l'écran.
+
+## Préparation
+
+### 1 · Garder les fiches comme des plages
+
+<Excerpt region="records" />
+
+Une fiche, c'est ce que l'outil enregistre déjà : une plage `{ start, end }` dans le Markdown du chapitre et le verdict du relecteur. Les marques ne savent rien des verdicts ; le site fait de chacun une couleur. Ici, les décalages viennent d'une citation du texte, pour que les éditions anglaise et espagnole tournent toutes deux ; un système de contenus les lirait dans sa base de données.
+
+### 2 · Les peindre en surlignages
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. `setAnnotations` remplace les marques affichées ; chaque surlignage est un aplat translucide sur chaque morceau de sa plage, à 35 % de sa `color`, donc le texte dessous reste noir. Rappelez-la avec la nouvelle liste quand les fiches changent, et la visionneuse ne repeint que les pages visibles. La liste de droite, ce sont les mêmes fiches : `revealAnnotation` amène une marque à l'écran par l'identifiant que le site lui a donné.
+
+### 3 · Nommer les marques dans la langue du lecteur
+
+<Excerpt region="labels" />
+
+La visionneuse fait de chaque marque un bouton pour le clavier, nommé d'après `labels.kinds` et le texte marqué ; un lecteur d'écran annonce donc « Highlight: set out in 1789 ». L'édition espagnole passe ses propres noms ; l'anglaise n'en a pas besoin.
+
+## Variantes
+
+### Des aplats plus soutenus
+
+Sur une page crème ou teintée, un aplat à 35 % peut sembler trop pâle.
+
+```diff
+-  document: doc, markdown, zoom: 'fit-page', labels,
++  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+```
+
+### Souligner au lieu de surligner
+
+Pour une épreuve plus discrète, soulignez les affirmations dans la couleur du verdict.
+
+```diff
+-  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
++  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+```

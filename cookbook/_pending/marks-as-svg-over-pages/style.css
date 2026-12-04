@@ -1,0 +1,24 @@
+/* A proof report on light paper, as a content system would send it. Each page is a figure:
+   the image fills it, and the marks' SVG lies over it in the same box. */
+#report {
+  width: min(1000px, 100%); box-sizing: border-box; padding: 24px 32px 28px;
+  background: #f5f3ee; color: #1d1f22; border-radius: 4px;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+#report header { margin-bottom: 20px; border-bottom: 1px solid #d6d2c8; padding-bottom: 12px; }
+#heading { margin: 0; font-size: 20px; font-weight: 600; }
+#meta { margin: 4px 0 0; color: #5b6064; }
+#sheets { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+#sheets figure { position: relative; margin: 0; width: min(350px, 100%); }
+#sheets img, #sheets svg { display: block; width: 100%; height: auto; }
+#sheets img { background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25), 0 8px 24px -10px rgb(0 0 0 / .3); }
+#sheets svg { position: absolute; inset: 0; }
+#list { margin: 24px 0 0; padding-left: 22px; columns: 2 300px; column-gap: 40px; font-size: 13px; }
+#list li { margin-bottom: 6px; break-inside: avoid; }
+#list b { font-weight: 600; }
+/* The same colours as the marks' defaults, so the list reads as their legend. */
+#list li[data-kind='replace'], #list li[data-kind='strike'] { color: #b02a24; }
+#list li[data-kind='highlight'] { color: #8a5d00; }
+#list li[data-kind='note'] { color: #6b3fb0; }
+#list li[data-kind='insert'] { color: #1a7340; }
+#list li span { color: #1d1f22; }

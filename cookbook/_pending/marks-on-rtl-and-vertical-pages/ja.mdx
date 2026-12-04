@@ -1,0 +1,57 @@
+---
+title: "右から左のページと縦組みのページに同じ印"
+summary: "右から左に組むアラビア語のページと縦組みの日本語のページに、同じ書き方で印を付ける。layoutAnnotations が各ページの行に沿わせる。"
+plain: "アラビア語のページと日本語のページを並べ、どちらにも同じ四つの直しを入れます。強調、消した語、差し替えた語、メモです。各ページの下のリストは、印がいくつの片に分かれ、どちらへ向かうかを示します。"
+description: "右から左のアラビア語ページと縦組みの日本語ページに、強調・削除・差し替え・メモの印を付けて postext-viewer で表示し、rangeRects で片を読む。"
+aliases: ["右から左の印", "縦組みの印", "アラビア語の注釈", "日本語の注釈", "縦書き", "layoutAnnotations", "rangeRectsのquad"]
+pageNotes: { "1": "Noto Naskh Arabic で右から左に組んだアラビア語のページ：青いタイトル ورشة التجليد と、製本工房についての両端揃えの3段落。", "2": "Noto Serif JP で縦組みにした文庫判のページ：朱色のタイトル「駅前の時計店」と、時計の修理職人についての3段落。" }
+---
+
+## できあがり
+
+2ページを並べ、それぞれページビューアーに載せます。製本工房についてのアラビア語のページは Noto Naskh Arabic で右から左に、時計の修理職人についての文庫判の日本語のページは Noto Serif JP で縦組みにします。どちらのページにも、校閲ツールが残すのと同じ四つの印があります。強調、削除、差し替え、番号付きのメモです。アラビア語のページでは、差し替えの文字列が消した語の上に右から左へ読めるように置かれます。日本語のページでは、消し線が行の中央を縦に通り、差し替えの文字列はその横に縦に立ちます。各ページの下のリストは、印ごとの片の数と、最初の片の向きを示します。
+
+## 作り方
+
+### 1 · ページごとに書字方向を決める
+
+<Excerpt region="pages" />
+
+日本語のページが設定そのもので、`writingMode: 'vertical-rl'` を持ちます。アラビア語のページはそれを広げ、言語と判型と書体を変えます。`locale: 'ar'` で本文は右から左に組まれます。この後の印のコードは、どちらのページに描いているかを一度も尋ねません。
+
+### 2 · 両方のページの印を同じ形で書く
+
+<Excerpt region="marks" />
+
+印は Markdown の範囲なので、アラビア語と日本語のリストは、それぞれ四つの語句から同じ関数で作れます。差し替えの文字列はそのページの言語で書き、フォントはその文字も読み込みます。読み込まないと、ブラウザーは代替フォントで表示してしまいます。
+
+### 3 · 印を配置し、各ページの上に描く
+
+コードは上の[手短な答え](#手短な答え)です。`layoutAnnotations` はページ自身の行から各印の位置を決めます。縦組みのページでは消し線が行の中央を通り、行末をまたぐ強調は二つの片になり、メモの旗は地の側へ行きます。ビューアーはページを描き、そのレイヤーは用紙 px 単位のコンテキストを受け取ります。形と同じ単位なので、`paintAnnotations` はそのまま描けます。各種類の説明は[注釈のマーク](/ja/docs/integration-marks)の文書にあります。
+
+### 4 · 文字の進む向きを読む
+
+<Excerpt region="pieces" />
+
+`rangeRects` は行の区間ごとに一つの片を返し、その `quad` は行の順序を保ちます。`quad[0]` から `quad[1]` へは、アラビア語のページでは左へ、日本語のページでは下へ向かいます。独自の下線やコメントのピンを描くサイトは、言語から推し量るのではなく、ここから向きを取ります。
+
+## アレンジ
+
+### 印の配置をビューアーに任せる
+
+ビューアーの `annotations` オプションは同じ配置と描画を行い、さらに各印にスクリーンリーダー用の名前を付け、`annotationclick` で知らせます。
+
+```diff
+-  const shapes = layoutAnnotations(doc, marks, { fontFamily, paper: palette.paper });
+   createViewer(document.getElementById(id), {
+     document: doc, zoom: 'fit-page', gap: 16, selectable: false, labels: labels.viewer,
+-    // A layer paints on the page in sheet px, the unit the shapes are in.
+-    layers: [{ id: 'marks', paint: (ctx, { pageIndex }) =>
+-      paintAnnotations(ctx, shapes, { pageIndex }) }],
++    annotations: marks, marks: { fontFamily, paper: palette.paper }, // named for readers too
+   });
+```
+
+### 縦組みの小説を一冊組む
+
+<RecipeLink slug="bunko-novel-furigana">ルビ付きの縦組み文庫</RecipeLink> は、同じ判型に日本語の本を組みます。ルビ、字詰めのグリッド、小口側の柱が付きます。

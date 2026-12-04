@@ -1,0 +1,50 @@
+---
+title: "Ressaltats a partir d'una llista de rangs"
+summary: "Els registres d'una eina de revisió, cadascun un rang del Markdown i un veredicte, pintats com a ressaltats de tres colors amb setAnnotations."
+plain: "Un article sobre els plàtans de Londres tal com el veu qui comprova les dades: les afirmacions revisades surten ombrejades en groc, blau o rosa segons el veredicte, i una llista al costat les anomena. En prémer-ne una, la pàgina hi va."
+description: "Rangs del Markdown desats, pintats com a ressaltats a postext-viewer amb setAnnotations, un color per veredicte, i una llista que porta a cadascun."
+aliases: ["setAnnotations", "ressaltat", "anotacions", "revealAnnotation", "verificació de dades", "ressaltats de colors", "rangs del Markdown"]
+pageNotes: { "1": "Una pàgina de butlletí amb el títol El árbol que se tragó el humo en verd i una columna de text amb gràcies justificat; cinc frases estan ombrejades, dues en blau, una en rosa i dues en groc." }
+---
+
+## Què compondràs
+
+Un article de butlletí sobre el plàtan de Londres, tal com el veu la taula de verificació en una eina de revisió. Cinc afirmacions porten veredicte: groc si està comprovada, blau si l'autor encara deu la font, rosa per a una pregunta a l'autor. Els ressaltats són sobre la pàgina composta, partits on la frase canvia de línia, i la llista de la dreta guarda els mateixos cinc registres en ordre de lectura. Prem-ne un i el visor desplaça les seves paraules fins a la vista.
+
+## Elaboració
+
+### 1 · Desa els registres com a rangs
+
+<Excerpt region="records" />
+
+Un registre és el que l'eina ja desa: un rang `{ start, end }` dins el Markdown del capítol i el veredicte de qui revisa. Les marques no saben res de veredictes; el lloc converteix cadascun en un color. Aquí els desplaçaments surten de citar el text, perquè funcionin l'edició anglesa i la castellana; un sistema de continguts els llegiria de la seva base de dades.
+
+### 2 · Pinta'ls com a ressaltats
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. `setAnnotations` substitueix les marques que mostra el visor; cada ressaltat és un farciment translúcid sobre cada tros del seu rang, al 35 % del seu `color`, així que el text de sota continua negre. Torna-hi a cridar amb la llista nova quan canviïn els registres, i el visor repinta només les pàgines a la vista. La llista de la dreta són els mateixos registres: `revealAnnotation` porta una marca a la vista per l'id que li va donar el lloc.
+
+### 3 · Anomena les marques en la llengua del lector
+
+<Excerpt region="labels" />
+
+El visor converteix cada marca en un botó per al teclat, amb un nom tret de `labels.kinds` i del text marcat, així que un lector de pantalla anuncia «Resaltado: plantados en 1789». L'edició castellana passa els seus propis noms; l'anglesa no en necessita cap.
+
+## Variants
+
+### Fes els farciments més intensos
+
+En una pàgina crema o tenyida, un farciment del 35 % pot quedar curt.
+
+```diff
+-  document: doc, markdown, zoom: 'fit-page', labels,
++  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+```
+
+### Subratlla en lloc d'omplir
+
+Per a una prova més discreta, subratlla les afirmacions amb el color del veredicte.
+
+```diff
+-  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
++  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+```

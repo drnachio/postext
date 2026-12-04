@@ -1,0 +1,50 @@
+---
+title: "把搜索结果画在排好的页面上"
+summary: "搜索框在 Markdown 中查找关键词，把每个匹配画成页面上的高亮，再用 revealAnnotation 逐个跳转。"
+plain: "一章讲摆钟历史的内容逐页显示，上方有一个搜索框。搜索的词在页面上出现的每个地方都会高亮，两个按钮可以跳到上一个或下一个。"
+description: "在 postext-viewer 中搜索：Markdown 中的匹配变成高亮，当前匹配加框，上一个和下一个按钮用 revealAnnotation 把它滚动到视野中。"
+aliases: ["搜索", "页内查找", "高亮匹配", "revealAnnotation", "setAnnotations", "搜索结果", "下一个匹配"]
+pageNotes: { "1": "The pendulum clock 的首页：Libre Caslon 排的深红色标题，第一段讲 1656 年以前的钟，接着是伽利略的灯和惠更斯两节。", "2": "偶数页，书眉上有页码和书名，下面是长摆和测量地球形状两节。" }
+---
+
+## 成品一览
+
+计时史 *Keeping Time* 中的一章，排在 135 × 205 mm 的页面上，在网站自己的搜索栏下方用 postext-viewer 显示。搜索词“pendulum”已经输入好：21 处匹配在页面上着色，第三处加了红框并滚动到视野中，计数器显示它在 21 处中的位置。输入时匹配随之更新；Enter 和箭头按钮向后，Shift + Enter 向前。
+
+## 做法
+
+### 1 · 排一页书
+
+<Excerpt region="heads" />
+
+这一章按朴素的历史书排版：正文 Libre Caslon Text，8.8 pt；小标题用 Libre Franklin；书眉随页面左右换边。搜索不需要排版做任何准备。
+
+### 2 · 在 Markdown 中搜索，在页面上绘制
+
+代码就是上面的[简短回答](#简短回答)。搜索针对 Markdown，而不是画出来的文字，所以每个匹配的索引就是标记要用的位置，无需从页面文字换算回源文。页面从不画出的匹配，比如 front matter 里的标题或链接地址，在 `rangeRects` 中没有片段，不计入总数。每个匹配变成一个 `highlight`，当前匹配再加一个 `box`，`revealAnnotation` 把查看器滚动到那里。
+
+### 3 · 跟随读者的按键
+
+<Excerpt region="keys" />
+
+每按一次键，标记清单就重建一次；查看器在同一份排版上重新放置标记，一章只需几毫秒。点一下高亮，它就通过 `annotationclick` 成为当前匹配。
+
+## 变化
+
+### 只匹配整词
+
+对拉丁字母文本，词边界能让搜索“pendulum”时不匹配“pendulums”。
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(`\\b${escaped}\\b`, 'giu'))] : [];
+```
+
+### 区分大小写
+
+去掉 `i` 标志后，句首的“Pendulum”就不再匹配。
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'gu'))] : [];
+```

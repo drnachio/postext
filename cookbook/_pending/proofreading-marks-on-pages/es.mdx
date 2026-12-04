@@ -1,0 +1,53 @@
+---
+title: "Marcas de corrección: tachar, sustituir e insertar"
+summary: "Las correcciones de un editor sobre una página de cuento en postext-viewer: palabras tachadas, sustituciones escritas encima y signos de inserción."
+plain: "La primera página de un cuento con las correcciones del editor, como las muestra una herramienta de pruebas: palabras tachadas, palabras nuevas escritas encima y una marca donde falta una palabra. Una lista al lado las nombra."
+description: "Supresiones, sustituciones e inserciones sobre páginas de postext-viewer: cada corrección es un rango del Markdown con su texto; annotationclick la enlaza."
+question: "¿Cómo muestro marcas de corrección (supresiones, sustituciones, inserciones) sobre las páginas compuestas?"
+aliases: ["corrección de pruebas", "correcciones", "tachar", "sustituir", "insertar", "marca de supresión", "signo de inserción", "annotationclick", "marcas del editor"]
+pageNotes: { "1": "La página inicial del cuento Andén dos, con el título en cursiva violeta; líneas rojas tachan un el repetido y arriba, etiquetas rojas escriben había y recibido sobre habían y recivido, y una marca verde con de señala una palabra que falta." }
+---
+
+## Lo que vas a componer
+
+La página inicial de un cuento, *Andén dos*, con las correcciones de primeras pruebas del corrector de estilo. Un artículo repetido y un *arriba* sobrante están tachados en rojo; *habían* y *recivido* están tachados con la palabra buena escrita en una etiqueta pequeña justo encima; una marca verde bajo la línea señala dónde falta *de*. La lista de la derecha guarda las mismas cinco correcciones, cada una con las palabras como están y lo que las sustituye. Pulsa una marca en la página, o llega a ella con el tabulador y pulsa Intro, y su entrada queda elegida.
+
+## Elaboración
+
+### 1 · Deja aire entre las líneas
+
+<Excerpt region="page" />
+
+Las etiquetas de sustitución e inserción van a 0,62 del cuerpo del texto y se apoyan justo encima de la línea que corrigen, en la interlínea. Un cuerpo 10 sobre 16 les deja sitio, así que la etiqueta tapa poco de la línea de arriba; con la interlínea justa, las etiquetas llevan un fondo del color del papel que mantiene legibles las dos.
+
+### 2 · Guarda cada corrección como un rango
+
+<Excerpt region="corrections" />
+
+Una supresión y una sustitución marcan las palabras que cambian; la sustitución lleva además su `text` nuevo. Una inserción marca un punto, así que su rango está vacío (`start === end`) y la marca va bajo la línea en ese desplazamiento. Son los mismos registros que recibe `applyEdits` cuando se aceptan las correcciones.
+
+### 3 · Dibújalas y atiende las pulsaciones
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. El visor compone las marcas en el sentido de cada línea, así que el tachado cruza el centro de las letras y la sustitución se apoya sobre sus palabras, también en páginas de derecha a izquierda y verticales. `annotationclick` se lanza con una pulsación del puntero y con Intro o Espacio sobre una marca, porque cada marca es un botón para el teclado con un nombre como «Sustitución: había».
+
+## Variantes
+
+### Acepta todas las correcciones
+
+Importa `applyEdits` de `https://esm.sh/postext/annotate`, escribe las correcciones en el Markdown y muestra la composición nueva.
+
+```diff
+ view.on('annotationclick', ({ id }) => pick(id)); // pointer, Enter or Space
++const { markdown: fixed } = applyEdits(markdown, edits.map((e) => ({ ...e.range, text: e.text ?? '' })));
++view.setDocument(await buildDocumentWithFonts({ markdown: fixed }, config, kitFonts(FONTS)), fixed);
++view.setAnnotations([]);
+```
+
+### Compón las etiquetas con la letra del libro
+
+Las marcas componen su propio texto en `system-ui` si no se les dice otra cosa.
+
+```diff
+   document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
++  marks: { fontFamily: 'Libre Caslon Text' },
+```

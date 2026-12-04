@@ -1,0 +1,50 @@
+---
+title: "Notas na margem, com um popover posto a partir da página"
+summary: "As notas tingem as suas palavras e as sinalizam na margem; um clique abre a nota num popover posto sob as palavras com rangeRects e pageToClient."
+plain: "Um texto de sala de um museu com as notas de uma revisora. Cada nota sombreia as suas palavras e põe uma etiqueta numerada na larga margem direita, ligada por uma linha tracejada. Um clique abre a nota num quadro logo abaixo das palavras."
+description: "Notas na margem no postext-viewer a partir de intervalos do Markdown, e um popover posto a partir de coordenadas de página com rangeRects e pageToClient."
+aliases: ["notas na margem", "bandeiras de comentário", "popover", "pageToClient", "coordenadas de página", "annotationclick", "noteSide", "comentários na página"]
+pageNotes: { "1": "Um texto de sala intitulado A calculator from the sea num sem serifa cor de bronze; quatro trechos estão tingidos de violeta, cada um ligado por uma linha tracejada a uma bandeira violeta numerada na margem direita, e um popover branco intitulado Note 2 fica sob o segundo trecho." }
+---
+
+## O que você vai compor
+
+Um texto de sala de um museu sobre o mecanismo de Anticítera, como a editora da exposição o vê com as notas da revisora. Cada uma das quatro notas tinge as suas palavras e leva uma linha tracejada até uma bandeira numerada na larga margem externa. A nota 2 está aberta: um popover com o comentário da revisora fica logo abaixo das palavras de que trata, com a ponta na última. Pressione outra bandeira, ou as palavras tingidas, e o popover vai para lá; role a página ou mude o tamanho e ele continua com as suas palavras.
+
+## Preparo
+
+### 1 · Deixe uma margem para as bandeiras
+
+<Excerpt region="page" />
+
+Uma margem externa de 42 mm acomoda as bandeiras sem apertar o texto. A opção `marks` do visualizador passa `noteSide: 'end'` à disposição das marcas, então todas as bandeiras vão para a margem direita; por padrão cada uma fica na margem mais próxima da sua linha. Bandeiras na mesma altura se empilham margem abaixo sem se sobrepor, e uma etiqueta longa demais é cortada com reticências.
+
+### 2 · Guarde as notas como intervalos com etiqueta
+
+<Excerpt region="notes" />
+
+Uma marca de nota precisa de um intervalo e de uma `label` curta para a bandeira, um número ou uma inicial. O comentário, a sua autora e a conversa ficam nos registros do site; a marca só diz onde eles vão.
+
+### 3 · Posicione o popover a partir de coordenadas de página
+
+O código é [a resposta curta](#a-resposta-curta) acima. `rangeRects` dá os pedaços das palavras anotadas em px de página; o canto inferior esquerdo do último pedaço, passado a `pageToClient`, volta em px da janela, pronto para um elemento com `position: fixed`. O visualizador informa o zoom inicial no primeiro quadro, então escutar `zoomchange` reposiciona o popover inicial quando as páginas já estão pintadas, e um ouvinte de rolagem em `view.element` o mantém sob as suas palavras.
+
+## Variações
+
+### Abra uma nota ao passar o ponteiro
+
+O evento `hover` traz os ids das marcas sob o ponteiro, a de cima primeiro.
+
+```diff
+ view.on('annotationclick', ({ id }) => show(id)); // a flag or the tinted words
++view.on('hover', ({ annotations }) => annotations[0] && show(annotations[0]));
+```
+
+### Deixe cada bandeira na margem mais próxima
+
+Numa página de duas colunas, as notas da coluna esquerda irão então para a margem esquerda.
+
+```diff
+-  marks: { noteSide: 'end' }, // the flags in the outer margin, not the nearer one
++  marks: {}, // each flag in the margin nearer its words
+```

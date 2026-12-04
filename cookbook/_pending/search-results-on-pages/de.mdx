@@ -1,0 +1,50 @@
+---
+title: "Suchtreffer auf den gesetzten Seiten"
+summary: "Ein Suchfeld findet die Anfrage im Markdown, zeichnet jeden Treffer als Hervorhebung auf die gesetzten Seiten und geht sie mit revealAnnotation durch."
+plain: "Ein Kapitel zur Geschichte der Pendeluhr, Seite für Seite gezeigt, darüber ein Suchfeld. Jede Stelle mit dem gesuchten Wort wird auf den Seiten hervorgehoben, und zwei Knöpfe springen zur vorigen oder nächsten."
+description: "Suche in postext-viewer: Treffer aus dem Markdown werden zu Hervorhebungen, der aktuelle umrahmt, und Zurück und Weiter holen ihn mit revealAnnotation ins Bild."
+aliases: ["Suche", "Suchen auf der Seite", "Treffer hervorheben", "revealAnnotation", "setAnnotations", "Suchergebnisse", "nächster Treffer"]
+pageNotes: { "1": "Die Eröffnungsseite von The pendulum clock: ein dunkelroter Titel in Libre Caslon und ein erster Absatz über die Uhren vor 1656, dazu die Abschnitte über Galileis Lampe und über Huygens.", "2": "Eine linke Seite mit Seitenzahl und Buchtitel im Kolumnentitel und den Abschnitten über das lange Pendel und die Vermessung der Erdgestalt." }
+---
+
+## Was Sie setzen
+
+Ein Kapitel aus *Keeping Time*, einer Geschichte der Zeitmessung auf einer Seite von 135 × 205 mm, in postext-viewer unter der eigenen Suchleiste der Website. Die Anfrage „pendulum“ ist schon eingegeben: Ihre 21 Treffer sind auf den Seiten getönt, der dritte ist rot umrahmt und ins Bild gerollt, und der Zähler zeigt die Position unter allen Treffern. Beim Tippen ändern sich die Treffer laufend; Eingabe und die Pfeilknöpfe gehen vor, Umschalt + Eingabe geht zurück.
+
+## Zubereitung
+
+### 1 · Eine Buchseite setzen
+
+<Excerpt region="heads" />
+
+Das Kapitel ist wie ein schlichtes Geschichtsbuch gesetzt: Libre Caslon Text in 8,8 pt, Zwischentitel in Libre Franklin und Kolumnentitel, die mit der Seite die Seite wechseln. Die Suche braucht nichts vom Satz.
+
+### 2 · Im Markdown suchen, auf die Seiten zeichnen
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. Gesucht wird im Markdown, nicht im gemalten Text, also ist der Index jedes Treffers schon die Position, die die Zeichen brauchen: keine Rückübersetzung vom Seitentext zur Quelle. Ein Treffer, den die Seiten nie malen, etwa der Titel im Front Matter oder die Adresse eines Links, hat in `rangeRects` keine Stücke und zählt nicht mit. Jeder Treffer wird zu einem `highlight`, der aktuelle zusätzlich zu einer `box`, und `revealAnnotation` rollt den Betrachter dorthin.
+
+### 3 · Den Tasten des Lesers folgen
+
+<Excerpt region="keys" />
+
+Die Liste der Zeichen wird bei jedem Tastendruck neu gebaut; der Betrachter legt sie wieder auf denselben Satz, was bei einem Kapitel ein paar Millisekunden dauert. Ein Druck auf eine Hervorhebung macht sie über `annotationclick` zum aktuellen Treffer.
+
+## Varianten
+
+### Nur ganze Wörter finden
+
+Wortgrenzen halten „pendulums“ aus einer Suche nach „pendulum“ heraus, bei lateinischer Schrift.
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(`\\b${escaped}\\b`, 'giu'))] : [];
+```
+
+### Groß- und Kleinschreibung beachten
+
+Ohne das Flag `i` passt „Pendulum“ am Satzanfang nicht mehr.
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'gu'))] : [];
+```

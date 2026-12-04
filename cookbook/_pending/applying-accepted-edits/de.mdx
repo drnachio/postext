@@ -1,0 +1,41 @@
+---
+title: "Angenommene Änderungen anwenden und die Notizen mitnehmen"
+summary: "applyEdits schreibt die angenommenen Korrekturen ins Markdown und trägt den Anker jeder anderen Notiz mit; Notizen, in die eine Änderung fiel, werden markiert."
+plain: "Ein Zeitschriftenartikel mit vier vorgeschlagenen Korrekturen und drei Notizen einer Lektorin. Drei Korrekturen werden angenommen und in den Text geschrieben. Die Notizen wandern mit ihren Wörtern, die mit geänderten Wörtern wird markiert."
+description: "Angenommene Änderungen per applyEdits ins Markdown: Notizen und Abgelehntes als Anker mitgeführt, berührte markiert, Entwurf und Ergebnis nebeneinander."
+aliases: ["applyEdits", "mapOffset", "Änderungen annehmen", "Änderungsvorschläge", "Änderungen nachverfolgen", "Kommentare mitnehmen", "berührte Anker"]
+pageNotes: { "1": "Die erste Seite des neuen Textes: der blaue Titel How a glacier moves, die angenommenen Änderungen grün getönt, Notiz 1 an ihrem Platz und Notiz 2 bernsteinfarben markiert, weil eine Änderung in sie fiel.", "2": "Die zweite Seite: die Abschnitte über das Messen des Flusses und den Rückzug der Gletscherzunge, mit Notiz 3 an ihrer neuen Stelle." }
+---
+
+## Was Sie setzen
+
+Ein Beitrag aus *Field Notes on Ice*, eine Zeitschriftenseite von 130 × 190 mm, zweimal gezeigt. Links der Entwurf mit vier vorgeschlagenen Änderungen als Korrekturzeichen und drei nummerierten Notizen der Lektorin. Rechts der Text, nachdem die drei angenommenen Änderungen ins Markdown geschrieben und neu gesetzt wurden: die neuen Wörter grün getönt, die Notizen mit ihren Wörtern gewandert, die abgelehnte Streichung weiter offen in Grau und Notiz 2 bernsteinfarben markiert, weil eine angenommene Änderung ihre Wörter verändert hat.
+
+## Zubereitung
+
+### 1 · Vorschläge und Notizen als Anker halten
+
+<Excerpt region="records" />
+
+Der Pen setzt jeden Datensatz über seine Wörter auf den Entwurf, so wie ein CMS ihn aus seinen Tabellen liest. Ein Vorschlag wird zur Änderung `{ start, end, text }`: gleiche Enden fügen ein, ein leerer Text streicht. Eine Notiz behält einen `textAnchor`, ihren Bereich mit den Wörtern und etwas Kontext.
+
+### 2 · Die angenommenen Änderungen in einem Aufruf anwenden
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `applyEdits` nimmt alle Änderungen in Positionen des Entwurfs, in beliebiger Reihenfolge, die Website muss also nie eine Änderung um eine andere verschieben. Zurück kommen das neue Markdown, eine `map` für jede andere Position und jeder Anker durch die Änderungen getragen: verschoben um das, was die Änderungen davor hinzufügten oder entfernten, und `touched`, wenn eine Änderung in ihn fiel. Eine Suche ist nicht nötig, ein so getragener Anker kann also nicht mehrdeutig werden. `mapOffset` mit `'before'` setzt jeden neuen Text dorthin, wo er jetzt beginnt.
+
+### 3 · Sagen, was die Farben bedeuten
+
+<Excerpt region="legends" />
+
+Eine berührte Notiz bekommt ein Fragezeichen im Fähnchen und eine andere Farbe. Ob die Notiz noch zu „can double“ passt, entscheidet die Lektorin; Postext meldet nur, dass sich die Wörter geändert haben. Überlappende Änderungen werfen einen `RangeError`, denn zwei Korrekturen an denselben Wörtern braucht jemanden, der wählt.
+
+## Varianten
+
+### Die getragenen Anker speichern
+
+Die Website schreibt jeden getragenen Anker in seine Zeile zurück, damit die nächste Fassung vom neuen Text ausgeht.
+
+```diff
+ const { markdown: next, map, anchors } = applyEdits(markdown, accepted, kept);
++notes.forEach((n, i) => { n.anchor = anchors[i].anchor; }); // write these back to the rows
+```

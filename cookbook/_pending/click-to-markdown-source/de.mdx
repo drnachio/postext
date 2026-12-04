@@ -1,0 +1,50 @@
+---
+title: "Auf die Seite klicken, um die Quelle zu finden"
+summary: "sourceAt und caretAt machen aus einem Klick auf eine gesetzte Seite einen Block des Markdown und eine Position; das CMS zeigt diese Zeile markiert."
+plain: "Ein Kapitel aus einem Handbuch zur Fahrradreparatur, als Seiten gezeigt, daneben der Text, aus dem sie entstehen. Ein Klick auf ein Wort der Seite findet dasselbe Wort im Text, markiert seinen Absatz und nennt die Zeilennummer."
+description: "Ein Klick in postext-viewer führt zum Markdown zurück: sourceAt liefert den Absatz, caretAt das Zeichen, und ein Quelltextfeld springt zu dieser Zeile."
+aliases: ["sourceAt", "caretAt", "blockAt", "Klick zur Quelle", "zur Quelle springen", "Source Map", "von der Seite zum Markdown"]
+pageNotes: { "1": "Die erste Seite des Kapitels: der blaugrüne Titel Truing a wheel, ein Einleitungsabsatz und der Abschnitt What you need.", "2": "Eine linke Seite mit Seitenzahl und Buchtitel im Kolumnentitel und den Abschnitten über das Finden des Seitenschlags und die Drehrichtung." }
+---
+
+## Was Sie setzen
+
+Ein Kapitel aus *The Home Bicycle Workshop* auf einer Seite von 148 × 210 mm, links in postext-viewer gezeigt, rechts sein Markdown, wie ein Redaktionssystem es aufbewahrt. Ein Klick irgendwo auf eine Seite bringt das Quelltextfeld zu der Zeile unter dem Zeiger: Der Absatz wird auf beiden Seiten getönt, eine grüne Einfügemarke steht am Zeichen, und zwei Statuszeilen nennen Zeile, Spalte und Position sowie die Kette dessen, was dort gemalt ist. Die Karte zeigt einen Klick mitten in einem Absatz des dritten Abschnitts.
+
+## Zubereitung
+
+### 1 · Ein Kapitel mit eigenem Entwurf setzen
+
+<Excerpt region="book" />
+
+Die Seite ist die eines schlichten Werkstatthandbuchs: Source Serif 4 in 9,5 pt, Überschriften in IBM Plex Sans und Kolumnentitel, die mit der Seite die Seite wechseln. Nichts am Satz ist für den Klick da; jedes gesetzte Dokument beantwortet dieselben Aufrufe.
+
+### 2 · Den Satz fragen, was unter dem Punkt liegt
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. Das Ereignis `click` des Betrachters liefert die Seite und den Punkt in Seitenpixeln, und zwei Aufrufe lesen den Satz an diesem Punkt. `sourceAt` listet auf, was dort gemalt ist, von innen nach außen: die Glyphe, ihre Zeile, ihr Block, ein Kasten darum. Ein Absatz, der über zwei Seiten läuft, antwortet mit seinem ganzen Bereich, und ein Kolumnentitel antwortet mit dem Konfigurationseintrag, der ihn gesetzt hat, nicht mit dem Markdown. `caretAt` liefert die nächste Zeichengrenze, wie ein Klick in einem Texteditor. Beide zählen UTF-16-Einheiten der Datei samt Front Matter, Zeile und Spalte ergeben sich also aus dem Markdown selbst.
+
+### 3 · Die Zeile in der Quelle zeigen
+
+<Excerpt region="source" />
+
+Das Feld schneidet jede Zeile dort, wo der Block beginnt und endet und wo die Einfügemarke fällt, sodass Markierung und Marke auf denselben Zeichen stehen, die die Seite zeigt. Dieselben zwei Bereiche gehen als Hervorhebung und Einfügezeichen an den Betrachter zurück; so prüft der Leser, dass der Sprung dort gelandet ist, wo er wollte.
+
+## Varianten
+
+### Das Wort markieren, nicht den Absatz
+
+`wordAt` erweitert die Position auf das Wort unter dem Punkt, in der Sprache des Dokuments.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = wordAt(doc, pageIndex, x, y, markdown); // import wordAt from postext
+```
+
+### Die gedruckte Zeile markieren
+
+Das Element `line` der Kette ist das Stück Markdown, das eine Zeile der Seite setzt, und darauf zeigt, wer Korrektur liest.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = chain.find((e) => e.level === 'line' && e.source.kind === 'markdown')?.source;
+```

@@ -1,0 +1,51 @@
+---
+title: "Seleccionar en la página y leer el rango del Markdown"
+summary: "postext-viewer comunica una selección sobre las páginas compuestas como un rango del Markdown, el Markdown que abarca y sus trozos línea a línea."
+plain: "Un artículo sobre lentes de faro en un visor de páginas, con un panel al lado. Cuando alguien selecciona palabras, el panel muestra dónde están en el texto original y qué dice el original ahí, con las marcas de formato."
+description: "Una selección en postext-viewer leída como rango del Markdown: selectionchange da desplazamientos, Markdown y trozos por línea; setSelection la restaura."
+question: "¿Cómo obtengo el rango del Markdown y el texto de lo que un editor selecciona en la página?"
+aliases: ["selectionchange", "evento select", "setSelection", "desplazamientos del Markdown", "rango del original", "selección de texto", "texto seleccionado"]
+pageNotes: { "1": "Una página de artículo con el título La lente que iluminó la costa en una sans azul y texto con remates justificado; una frase bajo el intertítulo Cordouan, 1823 aparece sombreada en azul como selección." }
+---
+
+## Lo que vas a componer
+
+Un artículo de dos páginas sobre lentes de faro, mostrado en un visor de páginas con un panel a la derecha, el que tendría una herramienta de revisión para el pasaje que se comenta. Hay una frase de la primera página seleccionada, y el panel la lee de tres maneras: el rango `{ start, end }` en el archivo Markdown, el Markdown que contiene, donde el nombre francés en cursiva conserva sus asteriscos, y el párrafo entero con la selección marcada. Si arrastras sobre otras palabras, el panel las sigue mientras arrastras.
+
+## Elaboración
+
+### 1 · Compón una página sobre la que seleccionar
+
+<Excerpt region="page" />
+
+Una página de revista sencilla: una columna justificada en Newsreader, títulos en Archivo azul puerto y el folio al pie. La selección funciona igual en cualquier composición, también con columnas y en páginas de derecha a izquierda o verticales, porque el visor pregunta a la composición dónde se pintó cada línea.
+
+### 2 · Lee la selección como Markdown
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. Pasa `markdown` a `createViewer` y cada `selectionchange` trae el rango y el Markdown que abarca. El rango es un simple `{ start, end }`, así que `rangeRects`, del núcleo, lo sitúa en las páginas sin el visor, un trozo por cada línea que cruza. Los desplazamientos cuentan en el archivo Markdown, preliminares YAML incluidos, así que el párrafo que rodea una selección es un trozo de la misma cadena, y un rango guardado hoy señala las mismas palabras mañana si el texto no ha cambiado.
+
+### 3 · Restaura una selección guardada
+
+<Excerpt region="restore" />
+
+`setSelection` recibe un rango desde el código y lanza los mismos eventos que un arrastre, así que el panel se rellena solo. Es lo que hace una herramienta al reabrir el pasaje de un comentario; [Anclas y ediciones](/es/docs/integration-anchors) mantiene ese rango válido cuando el texto cambia.
+
+## Variantes
+
+### Actúa solo cuando la selección esté hecha
+
+`selectionchange` se lanza en cada paso del arrastre; `select`, una sola vez, al soltar el puntero o con un doble clic en una palabra.
+
+```diff
+-view.on('selectionchange', ({ range, text }) => {
++view.on('select', ({ range, text }) => {
+```
+
+### Léelo al ancho de la columna
+
+Al ancho de la columna es más fácil arrastrar la selección con precisión.
+
+```diff
+-  zoom: 'fit-page', labels: L.viewer,
++  zoom: 'fit-width', labels: L.viewer,
+```

@@ -1,0 +1,42 @@
+---
+title: "Aplicar los cambios aceptados y llevar las demás notas"
+summary: "applyEdits escribe en el Markdown las correcciones aceptadas y lleva con ellas el ancla de cada nota, marcando las notas en las que cayó un cambio."
+plain: "Un artículo de revista con cuatro correcciones propuestas y tres notas de una editora. Se aceptan tres correcciones y se escriben en el texto. Las notas se mueven con sus palabras, y la que vio cambiar las suyas queda marcada."
+description: "Cambios aceptados escritos en el Markdown con applyEdits: notas y cambio rechazado viajan como anclas, las tocadas se marcan, borrador y resultado a la par."
+question: "¿Cómo aplico al Markdown los cambios aceptados y desplazo con ellos las demás notas?"
+aliases: ["applyEdits", "mapOffset", "aceptar cambios", "cambios sugeridos", "control de cambios", "llevar los comentarios", "anclas tocadas"]
+pageNotes: { "1": "La primera página del texto nuevo: el título azul Cómo se mueve un glaciar, los cambios aceptados teñidos de verde, la nota 1 en su sitio y la nota 2 marcada en ámbar porque un cambio cayó dentro de ella.", "2": "La segunda página: las secciones sobre medir el flujo y sobre por qué retrocede el frente, con la nota 3 llevada a su nuevo sitio." }
+---
+
+## Lo que vas a componer
+
+Un reportaje de *Cuaderno de campo del hielo*, una página de revista de 130 × 190 mm, mostrado dos veces. A la izquierda, el borrador con cuatro cambios propuestos dibujados como signos de corrección y tres notas numeradas de la editora. A la derecha, el texto después de escribir en el Markdown los tres cambios aceptados y componerlo de nuevo: las palabras nuevas teñidas de verde, las notas movidas con sus palabras, la supresión rechazada todavía abierta en gris y la nota 2 marcada en ámbar, porque un cambio aceptado alteró las palabras sobre las que estaba.
+
+## Elaboración
+
+### 1 · Guarda propuestas y notas como anclas
+
+<Excerpt region="records" />
+
+El pen coloca cada registro sobre el borrador por sus palabras, como un CMS los leería de sus tablas. Una propuesta se convierte en un cambio, `{ start, end, text }`: con los extremos iguales inserta, con el texto vacío suprime. Una nota guarda un `textAnchor`, su rango con las palabras y algo de contexto.
+
+### 2 · Aplica los cambios aceptados de una vez
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `applyEdits` recibe todos los cambios en posiciones del borrador, en cualquier orden, así que el sitio nunca tiene que desplazar un cambio por otro. Devuelve el Markdown nuevo, un `map` para cualquier otra posición y cada ancla llevada a través de los cambios: desplazada lo que añadieron o quitaron los cambios anteriores, y `touched` cuando un cambio cayó dentro de ella. No hace falta buscar, así que un ancla llevada así no puede quedar ambigua. `mapOffset` con `'before'` coloca cada texto nuevo donde ahora empieza.
+
+### 3 · Explica qué significa cada color
+
+<Excerpt region="legends" />
+
+Una nota tocada lleva un signo de interrogación en su bandera y otro color. Si la nota sigue valiendo para «puede duplicarse» lo decide la editora; Postext solo avisa de que las palabras cambiaron. Dos cambios que se solapan lanzan un `RangeError`, porque dos correcciones a las mismas palabras necesitan que alguien elija.
+
+## Variantes
+
+### Guarda las anclas llevadas
+
+El sitio escribe cada ancla llevada en su fila, para que la revisión siguiente parta del texto nuevo.
+
+```diff
+ const { markdown: next, map, anchors } = applyEdits(markdown, accepted, kept);
++notes.forEach((n, i) => { n.anchor = anchors[i].anchor; }); // write these back to the rows
+```

@@ -156,6 +156,12 @@ export function usedApis(js: string, scan: JsScan = scanJs(js), imports = parseI
       if (referencesIdentifier(rest, imp.locals[i])) used.add(name);
     });
   }
+  // Marks handed to postext-viewer (#1767) count as the viewer's own APIs:
+  // its `annotations` option and its `setAnnotations` method.
+  if (used.has("createViewer")) {
+    if (/\.setAnnotations\s*\(/.test(rest)) used.add("setAnnotations");
+    if (/[{,]\s*annotations\s*[:,}]/.test(rest)) used.add("annotations");
+  }
   return [...used].sort();
 }
 

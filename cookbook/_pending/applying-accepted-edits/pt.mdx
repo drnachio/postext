@@ -1,0 +1,41 @@
+---
+title: "Aplicar as alterações aceitas e levar junto as outras notas"
+summary: "applyEdits escreve no Markdown as correções aceitas e leva junto a âncora de cada outra nota, marcando as notas em que caiu uma alteração."
+plain: "Um artigo de revista com quatro correções propostas e três notas de uma editora. Três correções são aceitas e escritas no texto. As notas se movem com as suas palavras, e a que viu as suas mudarem fica marcada para uma nova leitura."
+description: "Alterações aceitas escritas no Markdown com applyEdits: notas e alteração recusada levadas como âncoras, as tocadas marcadas, rascunho e resultado lado a lado."
+aliases: ["applyEdits", "mapOffset", "aceitar alterações", "alterações sugeridas", "controle de alterações", "levar os comentários", "âncoras tocadas"]
+pageNotes: { "1": "A primeira página do texto novo: o título azul How a glacier moves, as alterações aceitas em verde, a nota 1 no lugar e a nota 2 marcada em âmbar porque uma alteração caiu dentro dela.", "2": "A segunda página: as seções sobre medir o fluxo e sobre por que a frente recua, com a nota 3 levada ao seu novo lugar." }
+---
+
+## O que você vai compor
+
+Uma reportagem de *Field Notes on Ice*, uma página de revista de 130 × 190 mm, mostrada duas vezes. À esquerda, o rascunho com quatro alterações propostas desenhadas como sinais de revisão e três notas numeradas da editora. À direita, o texto depois que as três alterações aceitas foram escritas no Markdown e diagramadas de novo: as palavras novas em verde, as notas movidas com as suas palavras, a supressão recusada ainda aberta em cinza e a nota 2 marcada em âmbar, porque uma alteração aceita mudou as palavras em que ela estava.
+
+## Preparo
+
+### 1 · Guarde propostas e notas como âncoras
+
+<Excerpt region="records" />
+
+O pen coloca cada registro no rascunho pelas suas palavras, como um CMS os leria das suas tabelas. Uma proposta vira uma alteração `{ start, end, text }`: extremos iguais inserem, um texto vazio suprime. Uma nota guarda um `textAnchor`, o seu intervalo com as palavras e um pouco de contexto.
+
+### 2 · Aplique as alterações aceitas numa só chamada
+
+O código é [a resposta curta](#a-resposta-curta) acima. `applyEdits` recebe todas as alterações em posições do rascunho, em qualquer ordem, então o site nunca precisa deslocar uma alteração por causa de outra. Devolve o Markdown novo, um `map` para qualquer outra posição e cada âncora levada através das alterações: deslocada pelo que as alterações anteriores acrescentaram ou tiraram, e `touched` quando uma alteração caiu dentro dela. Não é preciso procurar, então uma âncora levada assim não pode ficar ambígua. `mapOffset` com `'before'` põe cada texto novo onde ele agora começa.
+
+### 3 · Diga o que cada cor significa
+
+<Excerpt region="legends" />
+
+Uma nota tocada ganha um ponto de interrogação na bandeirinha e outra cor. Se a nota ainda vale para "can double" quem decide é a editora; o Postext só avisa que as palavras mudaram. Alterações que se sobrepõem lançam um `RangeError`, porque duas correções nas mesmas palavras precisam que alguém escolha.
+
+## Variações
+
+### Salve as âncoras levadas
+
+O site grava cada âncora levada de volta na sua linha, para que a próxima revisão parta do texto novo.
+
+```diff
+ const { markdown: next, map, anchors } = applyEdits(markdown, accepted, kept);
++notes.forEach((n, i) => { n.anchor = anchors[i].anchor; }); // write these back to the rows
+```

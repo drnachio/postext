@@ -1,0 +1,50 @@
+---
+title: "根据一组范围画出高亮"
+summary: "审阅工具的记录各是一个 Markdown 范围加一个结论，用 setAnnotations 在排好的页面上画成三种颜色的高亮。"
+plain: "一篇讲伦敦悬铃木的通讯文章，以核查事实的人的视角显示：已经核过的说法按结论涂成黄色、蓝色或粉色，旁边的列表逐一列出。点击一项，页面就滚到那几个字。"
+description: "用 setAnnotations 把保存的 Markdown 范围在 postext-viewer 中画成彩色高亮，每种结论一种颜色，列表可跳到每个标记。"
+aliases: ["setAnnotations", "高亮", "批注", "revealAnnotation", "事实核查", "彩色高亮", "Markdown 范围"]
+pageNotes: { "1": "一页通讯，绿色标题 The tree that took the smoke，正文为两端对齐的衬线体单栏；五处文字涂了底色，两处蓝色，一处粉色，两处黄色。" }
+---
+
+## 成品一览
+
+一篇关于伦敦悬铃木的通讯文章，像事实核查组在审阅工具里看到的那样显示。五条说法带有结论：黄色表示已核实，蓝色表示作者还欠一个出处，粉色是要问作者的问题。高亮画在排好的页面上，说法跨行的地方会断开；右边的列表按阅读顺序列出同样的五条记录。点击一项，查看器就把它的文字滚到眼前。
+
+## 做法
+
+### 1 · 把记录存为范围
+
+<Excerpt region="records" />
+
+记录就是工具本来就存的东西：章节 Markdown 中的范围 `{ start, end }`，加上审阅人的结论。标记对结论一无所知，由网站把每种结论变成一种颜色。这里的偏移量是从引用原文得来的，好让英文版和西班牙文版都能运行；内容管理系统会从数据库里读取它们。
+
+### 2 · 把它们画成高亮
+
+代码就是上面的[简短回答](#简短回答)。`setAnnotations` 替换查看器显示的标记；每个高亮是盖在范围每个片段上的半透明填色，取其 `color` 的 35 %，所以下面的文字仍是黑色。记录变了，就用新列表再调用一次，查看器只重画可见的页面。右边的列表是同样的记录：`revealAnnotation` 按网站给的 id 把标记滚到眼前。
+
+### 3 · 用读者的语言给标记命名
+
+<Excerpt region="labels" />
+
+查看器把每个标记变成一个可用键盘操作的按钮，名称取自 `labels.kinds` 和标记的文字，所以屏幕阅读器会读出“Highlight: set out in 1789”。西班牙文版传入自己的名称，英文版不需要。
+
+## 变化
+
+### 让填色更浓
+
+在米色或有底色的页面上，35 % 的填色可能太淡。
+
+```diff
+-  document: doc, markdown, zoom: 'fit-page', labels,
++  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+```
+
+### 用下划线代替填色
+
+想要更安静的校样，就用结论的颜色给说法加下划线。
+
+```diff
+-  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
++  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+```

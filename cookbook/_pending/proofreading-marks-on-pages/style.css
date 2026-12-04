@@ -1,0 +1,28 @@
+/* The host's frame: the viewer on the left, the list of corrections on the right.
+   The viewer fills its container, so the container gets a height. */
+main#pages {
+  display: grid; grid-template-columns: minmax(0, 1fr) 320px; height: max(560px, 100vh);
+  justify-items: stretch; gap: 0; padding: 0;
+}
+#viewer { min-height: 0; }
+#viewer .postext-viewer { --pv-background: #e7e4ec; --pv-focus: #5b4a8a; }
+#panel {
+  overflow: auto; padding: 20px 18px; background: #fbfafc; border-left: 1px solid #d3cfdb;
+  font: 15px/1.4 system-ui, sans-serif; color: #1d1b19;
+}
+#panel h2 { margin: 0 0 12px; font-size: 18px; }
+#edits { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+#edits button {
+  display: block; width: 100%; min-height: 44px; padding: 9px 12px; text-align: left;
+  background: #fff; border: 1px solid #dcd8e3; border-radius: 6px;
+  font: inherit; color: inherit; cursor: pointer;
+}
+#edits button:focus-visible { outline: 2px solid #5b4a8a; outline-offset: 2px; }
+#edits li.active button { border-color: #5b4a8a; box-shadow: inset 4px 0 0 #5b4a8a; }
+#edits b {
+  display: block; font-size: 12px; letter-spacing: .05em; text-transform: uppercase;
+  color: #5e5a66;
+}
+#edits del { color: #b3261e; }
+#edits ins { color: #17733f; text-decoration: none; font-weight: 600; }
+#edits del:empty, #edits ins:empty { display: none; }

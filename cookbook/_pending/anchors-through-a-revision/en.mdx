@@ -1,0 +1,51 @@
+---
+title: "Anchors through a revision: moved, ambiguous, orphaned"
+summary: "textAnchor stores each note with its words and context; resolveAnchor finds it in the next revision as exact, moved, ambiguous or orphaned."
+plain: "An editor left five notes on the draft of a walking guide, and then the author rewrote parts of it. The page looks for each note's words in the new text. Some are where they were, some have moved, one fits three places and one has gone."
+description: "Notes made on a draft, stored as anchors and looked for in the revised Markdown with resolveAnchor: each status in a list, the surviving notes as marks."
+question: "How do I keep comments attached to their passage when the text is revised?"
+aliases: ["textAnchor", "resolveAnchor", "comments after an edit", "stale comments", "orphaned comments", "re-anchoring", "robust anchors"]
+pageNotes: { "1": "The first page of the revised walk: the green title Wenlow Edge and the Hollins, two notes found with numbered flags in the margin, and three places boxed in purple where an ambiguous note could belong.", "2": "The second page: the walk back to the station and a section on shorter and longer routes, with no notes on it." }
+---
+
+## What you'll build
+
+A walk from *Walks from the Valley Station*, a guidebook on a 135 × 200 mm page. An editor left five notes on the first draft; the author then added a sentence, rewrote another and cut a third. The pen looks for every note in the revised text and shows the answer in two places. The list on the right gives each note its status: one in place, two moved, one ambiguous between three stiles, one orphaned. The pages on the left carry the notes that survive, numbered in the margin, and box the three places the ambiguous one could mean.
+
+## Method
+
+### 1 · Store an anchor, not an offset
+
+<Excerpt region="notes" />
+
+`textAnchor` keeps the range, the words it covered and 32 characters on each side. It is plain JSON, made for a database row next to the note. A CMS stores it when the note is written; the pen makes the anchors on the draft so it runs on its own.
+
+### 2 · Look each anchor up in the new text
+
+The code is [the short answer](#the-short-answer) above. `resolveAnchor` tries the stored offsets first, then the words with their whole context anywhere in the file, then shorter context, then the words alone, and stops at the first step that gives an answer. It never picks between two places: the note on "the stile" lost its context in the rewrite, and the words alone fit three stiles, so the answer is `ambiguous` with the three candidates. What to draw for each status is the host's decision.
+
+### 3 · Say what happened to each note
+
+<Excerpt region="list" />
+
+A moved note shows its old and new offsets, an ambiguous one its candidates, and the orphaned one keeps its words struck through so the editor can still read what it was about. Pressing a note scrolls the viewer to its mark with `revealAnnotation`.
+
+## Variations
+
+### Keep more context
+
+A longer context tells apart passages that repeat the same words, at the cost of failing sooner when the text round a note is rewritten.
+
+```diff
+-  const anchor = textAnchor(earlier, { start, end: start + words.length }); // 32 chars a side
++  const anchor = textAnchor(earlier, { start, end: start + words.length }, { context: 64 });
+```
+
+### Stop before the words alone
+
+With a `minContext` of 8, a note needs 8 unchanged characters on each side, so short notes fall to `orphaned` instead of matching common words elsewhere.
+
+```diff
+-  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor));
++  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor, { minContext: 8 }));
+```

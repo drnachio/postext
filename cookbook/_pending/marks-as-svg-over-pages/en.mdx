@@ -1,0 +1,55 @@
+---
+title: "Marks as SVG over page images, for a report"
+summary: "layoutAnnotations and annotationsSvg lay an editor's marks over plain page images, with no viewer: a proof report a CMS can send by e-mail or print."
+plain: "Two pages of a local history bulletin shown as plain pictures, with an editor's corrections drawn over them: a replaced phrase, a struck word, a highlighted name, a note and an insertion."
+description: "Page images from renderPage with an editor's marks laid over them as SVG from postext/annotate: a proof report with no viewer, for e-mail or print."
+question: "How do I mark up page images for a report or an e-mail, without a viewer?"
+aliases: ["annotationsSvg", "layoutAnnotations", "proof report", "marked-up proofs", "page image", "review e-mail", "PDF of comments"]
+pageNotes: { "1": "The bulletin's first page: a green kicker, the title The last run of the Number 7 and a short rule, then justified text under small sans-serif subheads.", "2": "The second page, with the bulletin's name and the folio in the running head, and the article's last two sections." }
+---
+
+## What you'll build
+
+A proof report for the Harwick Local History Bulletin, with no viewer in it: the two pages of an article on a closed tram line, each a plain PNG, and over each image the marks an editor left. A phrase is struck and replaced, a word is deleted, a name is highlighted for checking, a car number has a note in the margin and a phrase is inserted. Under the pages, a numbered list gives each mark with its page and its words. A content system builds the same HTML on its server and sends it by e-mail, or prints it to a PDF of comments.
+
+## Method
+
+### 1 · Set the pages as the book has them
+
+<Excerpt region="bulletin" />
+
+The report shows the real pages, so the bulletin keeps its own design: a short opener whose kicker is the bulletin's name, and a running head with the folio. Nothing in the config knows about the marks.
+
+### 2 · Keep the marks as ranges of the Markdown
+
+<Excerpt region="marks" />
+
+Each mark is a record of the host: an id, a kind and a range of offsets into the Markdown, with the new text of a replacement or an insertion and the label of a note. An insertion marks a point, so its range starts and ends at the same offset. The `comment` field is the host's own; `layoutAnnotations` passes over it, and the list under the pages prints it.
+
+### 3 · Lay an SVG of the same size over each image
+
+The code is [the short answer](#the-short-answer) above. `renderPage` paints a page at twice its size and the image keeps that bitmap; any page image works the same way, a PNG from `postext images` or a page cache. `annotationsSvg` writes one page's marks as an SVG in page px with a `viewBox`, so it scales with the image when both fill the same box. Each mark is a `<g data-annotation="m4">`, which the list can point to and CSS can style. The [annotation marks](/en/docs/integration-marks) docs describe every kind.
+
+## Variations
+
+### Flatten each page into one PNG for an e-mail
+
+Many mail clients do not draw inline SVG; paint the marks on the page's canvas with `paintAnnotations` (import it beside `annotationsSvg`) and send a single image.
+
+```diff
+-  image.src = renderPage(page, doc, { scale: 2 }).toDataURL('image/png');
++  const canvas = renderPage(page, doc, { scale: 2 });
++  const ctx = canvas.getContext('2d');
++  paintAnnotations(ctx, shapes, { pageIndex, scale: 2 });
++  image.src = canvas.toDataURL('image/png'); // the page and its marks in one bitmap
+-  figure.innerHTML = annotationsSvg(shapes, page, { pageIndex });
+```
+
+### Put every note in the outer margin
+
+A note's flag goes to the nearer margin by default; `noteSide: 'end'` sends every flag to the right-hand margin of this left-to-right page.
+
+```diff
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+```

@@ -1,0 +1,57 @@
+---
+title: "Dieselben Zeichen auf rechtsläufigen und vertikalen Seiten"
+summary: "Eine Schreibweise für Anmerkungen auf einer arabischen Seite von rechts nach links und einer japanischen in Spalten: layoutAnnotations folgt den Zeilen."
+plain: "Eine arabische und eine japanische Seite nebeneinander, jede mit denselben vier Korrekturen: Markierung, gestrichenes Wort, ersetztes Wort und Notiz. Eine Liste unter jeder Seite sagt, wohin jedes Zeichen läuft."
+description: "Markierung, Streichung, Ersetzung und Notiz auf einer arabischen Seite von rechts nach links und einer vertikalen japanischen, in postext-viewer."
+aliases: ["Anmerkungen von rechts nach links", "Anmerkungen im vertikalen Text", "arabische Anmerkungen", "japanische Anmerkungen", "Tategaki", "layoutAnnotations", "rangeRects quad"]
+pageNotes: { "1": "Eine arabische Seite, von rechts nach links in Noto Naskh Arabic gesetzt: ein blauer Titel, ورشة التجليد, und drei Absätze Blocksatz über die Werkstatt eines Buchbinders.", "2": "Eine japanische Bunko-Seite in senkrechten Spalten in Noto Serif JP: ein zinnoberroter Titel, 駅前の時計店, und drei Absätze über einen Uhrmacher." }
+---
+
+## Was Sie setzen
+
+Zwei Seiten nebeneinander, jede in einem Seitenbetrachter: eine arabische Seite über die Werkstatt eines Buchbinders, von rechts nach links in Noto Naskh Arabic gesetzt, und eine japanische Bunko-Seite über einen Uhrmacher, in senkrechten Spalten in Noto Serif JP. Beide tragen dieselben vier Zeichen, die ein Korrekturwerkzeug hinterließe: eine Markierung, eine Streichung, eine Ersetzung und eine nummerierte Notiz. Auf der arabischen Seite liest sich die Ersetzung von rechts nach links über den gestrichenen Wörtern; auf der japanischen läuft der Strich mitten durch die Spalte, und die Ersetzung steht aufrecht daneben. Unter jeder Seite nennt eine Liste die Stücke jedes Zeichens und die Richtung des ersten.
+
+## Zubereitung
+
+### 1 · Jeder Seite ihre Schreibrichtung geben
+
+<Excerpt region="pages" />
+
+Die japanische Seite ist die Konfiguration, mit `writingMode: 'vertical-rl'`; die arabische übernimmt sie und ändert Sprache, Format und Schrift. `locale: 'ar'` setzt den Text von rechts nach links. Der Code der Zeichen danach fragt nie, auf welche Seite er zeichnet.
+
+### 2 · Die Zeichen für beide gleich schreiben
+
+<Excerpt region="marks" />
+
+Ein Zeichen ist ein Bereich des Markdown, also entstehen die arabische und die japanische Liste aus derselben Funktion mit je vier Wendungen. Der Text der Ersetzung steht in der Sprache der Seite, und die Schriften laden auch dessen Zeichen; sonst setzte der Browser ihn in einer Ersatzschrift.
+
+### 3 · Die Zeichen platzieren und über jede Seite malen
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `layoutAnnotations` setzt jedes Zeichen nach den Zeilen der Seite: Auf der vertikalen Seite kreuzt der Strich die Spalte in der Mitte, eine Markierung über ein Spaltenende ergibt zwei Stücke, und die Fahne der Notiz geht an den Fuß. Der Betrachter malt die Seite; seine Ebene bekommt einen Kontext in Bogen-px, der Einheit der Formen, also zeichnet `paintAnnotations` sie, wie sie sind. Die Dokumentation zu den [Anmerkungszeichen](/de/docs/integration-marks) beschreibt jede Art.
+
+### 4 · Ablesen, in welche Richtung der Text läuft
+
+<Excerpt region="pieces" />
+
+`rangeRects` liefert ein Stück je Zeilenabschnitt, und sein `quad` behält die Reihenfolge der Zeile: von `quad[0]` nach `quad[1]` geht es auf der arabischen Seite nach links und auf der japanischen nach unten. Eine Website, die eine eigene Unterstreichung oder die Nadel eines Kommentars zeichnet, nimmt die Richtung von dort, statt sie aus der Sprache zu erraten.
+
+## Varianten
+
+### Den Betrachter die Zeichen platzieren lassen
+
+Die Option `annotations` des Betrachters erledigt dasselbe Platzieren und Malen, benennt außerdem jedes Zeichen für Screenreader und meldet es über `annotationclick`.
+
+```diff
+-  const shapes = layoutAnnotations(doc, marks, { fontFamily, paper: palette.paper });
+   createViewer(document.getElementById(id), {
+     document: doc, zoom: 'fit-page', gap: 16, selectable: false, labels: labels.viewer,
+-    // A layer paints on the page in sheet px, the unit the shapes are in.
+-    layers: [{ id: 'marks', paint: (ctx, { pageIndex }) =>
+-      paintAnnotations(ctx, shapes, { pageIndex }) }],
++    annotations: marks, marks: { fontFamily, paper: palette.paper }, // named for readers too
+   });
+```
+
+### Einen ganzen vertikalen Roman setzen
+
+<RecipeLink slug="bunko-novel-furigana">Ein Bunko-Roman im vertikalen Satz, mit Furigana</RecipeLink> setzt ein japanisches Buch auf derselben Seite, mit Ruby, Zeichenraster und Kolumnentiteln am äußeren Rand.

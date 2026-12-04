@@ -1,0 +1,51 @@
+---
+title: "Anclas tras una revisión: movidas, ambiguas o huérfanas"
+summary: "textAnchor guarda cada nota con sus palabras y su contexto; resolveAnchor la busca en la revisión siguiente: en su sitio, movida, ambigua o huérfana."
+plain: "Una editora dejó cinco notas en el borrador de una guía de paseos y luego el autor lo retocó. La página busca las palabras de cada nota en el texto nuevo. Unas siguen en su sitio, otras se han movido, una encaja en tres y otra ya no está."
+description: "Notas de un borrador guardadas como anclas y buscadas en el Markdown revisado con resolveAnchor: cada estado en una lista, las que sobreviven como marcas."
+question: "¿Cómo mantengo los comentarios unidos a su pasaje cuando se revisa el texto?"
+aliases: ["textAnchor", "resolveAnchor", "comentarios tras una edición", "comentarios desfasados", "comentarios huérfanos", "reanclar", "anclas robustas"]
+pageNotes: { "1": "La primera página del paseo revisado: el título verde El cordal de Wenlow y el acebal, dos notas encontradas con banderas numeradas en el margen y tres sitios recuadrados en morado donde podría ir una nota ambigua.", "2": "La segunda página: la vuelta a la estación y una sección sobre recorridos más cortos y más largos, sin notas." }
+---
+
+## Lo que vas a componer
+
+Un paseo de *Paseos desde la estación del valle*, una guía en página de 135 × 200 mm. Una editora dejó cinco notas en el primer borrador; luego el autor añadió una frase, reescribió otra y quitó una tercera. El pen busca cada nota en el texto revisado y muestra la respuesta en dos sitios. La lista de la derecha da a cada nota su estado: una en su sitio, dos movidas, una ambigua entre tres escaleras y una huérfana. Las páginas de la izquierda llevan las notas que sobreviven, numeradas en el margen, y recuadran los tres sitios a los que podría referirse la ambigua.
+
+## Elaboración
+
+### 1 · Guarda un ancla, no una posición
+
+<Excerpt region="notes" />
+
+`textAnchor` guarda el rango, las palabras que cubría y 32 caracteres a cada lado. Es JSON sin más, pensado para una fila de la base de datos junto a la nota. Un CMS la guarda cuando se escribe la nota; el pen crea las anclas sobre el borrador para funcionar por su cuenta.
+
+### 2 · Busca cada ancla en el texto nuevo
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `resolveAnchor` prueba primero las posiciones guardadas, luego las palabras con todo su contexto en cualquier parte del archivo, después con menos contexto y por último las palabras solas, y se detiene en el primer paso que da una respuesta. Nunca elige entre dos sitios: la nota sobre «la escalera» perdió su contexto al reescribir la frase, y las palabras solas encajan en tres escaleras, así que la respuesta es `ambiguous` con los tres candidatos. Qué dibujar para cada estado lo decide el sitio.
+
+### 3 · Cuenta qué le pasó a cada nota
+
+<Excerpt region="list" />
+
+Una nota movida enseña su posición antigua y la nueva; una ambigua, sus candidatos; la huérfana conserva sus palabras tachadas para que la editora siga sabiendo de qué trataba. Al pulsar una nota, el visor se desplaza a su marca con `revealAnnotation`.
+
+## Variantes
+
+### Guarda más contexto
+
+Un contexto más largo distingue pasajes que repiten las mismas palabras, a cambio de fallar antes cuando se reescribe el texto que rodea la nota.
+
+```diff
+-  const anchor = textAnchor(earlier, { start, end: start + words.length }); // 32 chars a side
++  const anchor = textAnchor(earlier, { start, end: start + words.length }, { context: 64 });
+```
+
+### No llegues a las palabras solas
+
+Con un `minContext` de 8, una nota necesita 8 caracteres sin cambios a cada lado, así que las notas cortas pasan a `orphaned` en vez de casar con palabras corrientes de otro sitio.
+
+```diff
+-  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor));
++  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor, { minContext: 8 }));
+```
