@@ -8,8 +8,7 @@ import { type MediaLang, mediaLang, siteLocale } from "@/i18n/locales";
  *  `YouTubeVideos` messages and the posters are in
  *  `public/docs-video-posters/<id>.webp`. A film whose cut in a locale is not
  *  public yet leaves that locale out and plays the English cut until it is up
- *  (the last five Greek films between #1737 and #1739; the Russian films still
- *  rendering or uploading, #1754). */
+ *  (every locale has all its cuts since #1769). */
 export const YOUTUBE_VIDEOS = {
   editing: {
     en: { id: "A0DTz1LMv_Y", duration: "6:20" },
@@ -23,6 +22,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "99zzoLocE6c", duration: "6:19" },
     el: { id: "HxBFJ8q00DY", duration: "6:28" },
     it: { id: "FBWO2GX-El0", duration: "6:21" },
+    ru: { id: "Xjho1jVJUcA", duration: "6:14" },
   },
   contents: {
     en: { id: "R000j4XgIpM", duration: "4:20" },
@@ -36,6 +36,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "FUtsvcNMMpo", duration: "4:22" },
     el: { id: "t2SmbgclexE", duration: "4:21" },
     it: { id: "4uDXI-jlHrE", duration: "4:09" },
+    ru: { id: "oCqdA3Tkjqc", duration: "4:17" },
   },
   resources: {
     en: { id: "oXiawH3QLCU", duration: "4:38" },
@@ -49,6 +50,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "QtAv1Ct05RU", duration: "4:32" },
     el: { id: "TqAarmu0eNE", duration: "4:31" },
     it: { id: "qvgfZVUItNw", duration: "4:30" },
+    ru: { id: "WyvkUrzebSE", duration: "4:38" },
   },
   footnotes: {
     en: { id: "n8TtshZOJUk", duration: "3:18" },
@@ -62,6 +64,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "aGLxkkhuDtk", duration: "3:19" },
     el: { id: "BT5Do3XXxpI", duration: "3:15" },
     it: { id: "WquKtJyIVSQ", duration: "3:11" },
+    ru: { id: "pk83b-PfdZc", duration: "3:17" },
   },
   backIndex: {
     en: { id: "tVkY6MUPl98", duration: "3:48" },
@@ -75,6 +78,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "bju8sZGgocc", duration: "3:46" },
     el: { id: "FVcYMzV-pRo", duration: "3:41" },
     it: { id: "xvipF2JIqtk", duration: "3:38" },
+    ru: { id: "jXAlzou4F4Y", duration: "3:45" },
   },
   citations: {
     en: { id: "ISqNyoFlsVk", duration: "3:57" },
@@ -88,6 +92,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "14mZ7bVaPUk", duration: "3:54" },
     el: { id: "tXRKjUuP0Bc", duration: "3:57" },
     it: { id: "GIzRBhaP9Gg", duration: "3:47" },
+    ru: { id: "ewJFmUjxl8A", duration: "3:48" },
   },
   citationStyles: {
     en: { id: "0wfe_PCLIuo", duration: "3:48" },
@@ -101,6 +106,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "0inKZ6Mh620", duration: "3:41" },
     el: { id: "oSUxcwP8D2I", duration: "3:45" },
     it: { id: "2zX86Im4DZM", duration: "3:36" },
+    ru: { id: "m1fQPlZ2vG0", duration: "3:45" },
   },
   crossReferences: {
     en: { id: "2bbbZ6svP-M", duration: "3:28" },
@@ -114,6 +120,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "rrv9Bj7k26A", duration: "3:25" },
     el: { id: "_vY2mSpAFv4", duration: "3:35" },
     it: { id: "yXmpqm9FZTE", duration: "3:26" },
+    ru: { id: "NP7sf2WsyAk", duration: "3:36" },
   },
   comics: {
     en: { id: "E9skE9VdrNA", duration: "7:27" },
@@ -125,8 +132,9 @@ export const YOUTUBE_VIDEOS = {
     pt: { id: "9igvD-Y-INA", duration: "7:42" },
     fr: { id: "IxStM8T5T5w", duration: "7:03" },
     de: { id: "CC-ROm5e4nI", duration: "7:26" },
-    el: { id: "EBi-SXVL7t4", duration: "7:33" },
+    el: { id: "FqRHKvlR54g", duration: "7:33" },
     it: { id: "1dlwUjD2eDE", duration: "7:25" },
+    ru: { id: "xg1_BNMXN9E", duration: "7:30" },
   },
   composedPages: {
     en: { id: "b2O_H_cO8do", duration: "5:07" },
@@ -140,6 +148,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "BVaB6MHrKoo", duration: "5:08" },
     el: { id: "edOEdhWTQRw", duration: "4:59" },
     it: { id: "efYxWNeZpAo", duration: "5:00" },
+    ru: { id: "RCykhKZijsA", duration: "5:02" },
   },
   labelledImages: {
     en: { id: "BXlImsBjp14", duration: "5:19" },
@@ -153,6 +162,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "oOZi45DZXu0", duration: "5:20" },
     el: { id: "NMQTkJNUgwo", duration: "5:25" },
     it: { id: "b1498dWHPj8", duration: "5:24" },
+    ru: { id: "WsQbIuRlDQc", duration: "5:21" },
   },
   everyScript: {
     en: { id: "B-UpSYHC1-A", duration: "4:45" },
@@ -166,6 +176,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "iPszXNrcrO4", duration: "4:49" },
     el: { id: "v_HHZ807EOQ", duration: "4:45" },
     it: { id: "HMHTS7z6Ohg", duration: "4:41" },
+    ru: { id: "r3ndJK7XhnY", duration: "4:40" },
   },
   checks: {
     en: { id: "IKQ7NVah5Go", duration: "5:06" },
@@ -179,6 +190,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "gCf0BBfW3e0", duration: "5:18" },
     el: { id: "KxBFju2UlVc", duration: "5:12" },
     it: { id: "OkFcr7L54R8", duration: "5:02" },
+    ru: { id: "1o97X0yFP3c", duration: "5:03" },
   },
   music: {
     en: { id: "ow3sikXX0Rs", duration: "4:33" },
@@ -192,6 +204,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "zNAdFe1zSl4", duration: "4:46" },
     el: { id: "0UIaTa8OV7c", duration: "4:37" },
     it: { id: "SC59xqUAFBo", duration: "4:35" },
+    ru: { id: "l6PsjNI2TgY", duration: "4:30" },
   },
   exercises: {
     en: { id: "_v6dgY9waXM", duration: "4:20" },
@@ -205,6 +218,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "5s0Ce7cOOmc", duration: "4:31" },
     el: { id: "ww_MuCgELOs", duration: "4:15" },
     it: { id: "ldyZcFUbtqA", duration: "4:19" },
+    ru: { id: "vs32WXCYmo0", duration: "4:19" },
   },
   everyLanguage: {
     en: { id: "jERgKQFceKQ", duration: "3:54" },
@@ -218,6 +232,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "U_APE3c7yTk", duration: "3:57" },
     el: { id: "o8NSsonCgSI", duration: "3:54" },
     it: { id: "diU4amjZgGI", duration: "3:43" },
+    ru: { id: "4JIqxbKXRUQ", duration: "3:44" },
   },
   everyOutput: {
     en: { id: "IrtI0vuXvg4", duration: "4:43" },
@@ -231,6 +246,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "zMCgo_INXJI", duration: "4:39" },
     el: { id: "ZtN-1IXch28", duration: "4:38" },
     it: { id: "x5RfF2IHIcg", duration: "4:33" },
+    ru: { id: "3zcnp_euqeE", duration: "4:45" },
   },
   justification: {
     en: { id: "EP5dbSd6Vlo", duration: "3:54" },
@@ -244,6 +260,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "e9eqJroTL84", duration: "4:04" },
     el: { id: "wfncFDkVpOA", duration: "4:05" },
     it: { id: "2uNNhVzBNVQ", duration: "3:55" },
+    ru: { id: "blLjsKkZ8wQ", duration: "3:54" },
   },
   wordFiles: {
     en: { id: "QsPj19rrzDg", duration: "3:49" },
@@ -285,6 +302,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "xJ2pArS9ogo", duration: "4:22" },
     el: { id: "LTX02ktLgBY", duration: "4:16" },
     it: { id: "RHImjz3XECE", duration: "4:18" },
+    ru: { id: "F-liz0coJuI", duration: "4:17" },
   },
   videos: {
     en: { id: "FLlRGWCrnJE", duration: "4:07" },
@@ -298,6 +316,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "QMO6KU1VyQ4", duration: "4:27" },
     el: { id: "va9LMyn9JWs", duration: "4:18" },
     it: { id: "zPR_kTn9qoE", duration: "4:13" },
+    ru: { id: "xBTGsGr_C1c", duration: "4:08" },
   },
   printCovers: {
     en: { id: "FFNnaWQPUVY", duration: "4:21" },
@@ -311,6 +330,7 @@ export const YOUTUBE_VIDEOS = {
     de: { id: "sYIetdRYi54", duration: "4:33" },
     el: { id: "zef31YK_TS4", duration: "4:31" },
     it: { id: "UNVpOpee7Kg", duration: "4:19" },
+    ru: { id: "YQMDmwfy1hg", duration: "4:32" },
   },
 } as const;
 
