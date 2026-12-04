@@ -17,8 +17,10 @@ type Mode = 'fixed' | 'ratio' | 'steps';
 const modeOf = (l: ProductionLength): Mode => (typeof l === 'number' ? 'fixed' : Array.isArray(l) ? 'steps' : 'ratio');
 const round = (v: number, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 
-export function LengthField({ label, value, fallback, trim, onChange }: {
+export function LengthField({ label, value, fallback, trim, min = 0, onChange }: {
   label: string;
+  /** The lowest fixed value (a board setback may be negative). */
+  min?: number;
   /** The profile's own; undefined while the style's default is used. */
   value: ProductionLength | undefined;
   fallback: ProductionLength;
@@ -57,7 +59,7 @@ export function LengthField({ label, value, fallback, trim, onChange }: {
         onChange={switchTo}
       />
       {typeof shown === 'number' && (
-        <NumberInput isDefault={same} label={labels.coverMeasureMm} value={shown} min={0} max={200} step={0.5} suffix="mm" onChange={(v) => onChange(v)} />
+        <NumberInput isDefault={same} label={labels.coverMeasureMm} value={shown} min={min} max={200} step={0.5} suffix="mm" onChange={(v) => onChange(v)} />
       )}
       {mode === 'ratio' && typeof shown === 'object' && !Array.isArray(shown) && (
         <>

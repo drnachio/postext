@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Buchumschläge',
   description: 'Die Druckausgaben eines Buchs, jede mit Bindung, ISBN und Buchrücken; Bindungs- und Papierprofile der Druckerei; der Umschlagbogen mit Klappen, Schutzumschlag, Buchdecke und Vorsatz; Gestaltung und Veredelungen des Umschlags; sein Text in Markdown; und der Umschlag aus der Sandbox, über die Kommandozeile und im Code',
   lang: 'de',
-  lastUpdated: '2026-11-23',
+  lastUpdated: '2026-12-04',
   readingTime: '21 min',
   order: 42,
   plainSummary: "Diese Seite handelt vom Umschlag eines gedruckten Buchs: dem Bogen, der die Seiten umschließt, mit Rückseite, Buchrücken und Vorderseite, manchmal auch mit Klappen, einem Schutzumschlag oder Vorsätzen. Ein Buch kann in mehreren Ausgaben gedruckt werden, etwa als Taschenbuch und als Hardcover, und jede Ausgabe hat ihre eigene Bindung und ihre eigene ISBN. Postext berechnet aus der Seitenzahl und dem Papier, wie breit der Buchrücken wird, und legt den Bogen in der Größe an, die die Druckerei braucht, mit Beschnittzugabe und Falzmarken. Die Gestaltung des Umschlags steht in den Einstellungen, seine Texte in einem Markdown-Dokument, und Titel und Autor kommen aus den Angaben des Buchs selbst. Die Seite zeigt, wie das in der Sandbox, über die Kommandozeile und im Code geht.",
@@ -452,6 +452,95 @@ Ein Rahmen, der mit `sheet` einen Bogen nennt, wird nur auf diesem Bogen gesetzt
 
 Ein Buch, dessen Reihe keinen Katalog hat, erhält an dieser Stelle nichts.
 
+## Print-on-Demand
+
+Postext bringt Bindungsprofile für drei Print-on-Demand-Plattformen mit. Jedes enthält die Regeln seiner Plattform: wie sie den Rücken misst, welche Seitenzahlen sie annimmt, wo Text stehen darf und bei KDP das Feld für den Strichcode und die Regeln für den Shop-Eintrag des Buchs. Eine Ausgabe, die eines dieser Profile nennt, bekommt ihren Umschlag nach der Vorlage der Plattform, ohne dass Maße abgeschrieben werden müssen:
+
+```ts
+production: {
+  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream' }],
+},
+```
+
+<table>
+  <thead>
+    <tr><th>Profile</th><th>Rücken</th><th>Seiten</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>kdp-paperback-white</code>, <code>-cream</code>, <code>-groundwood</code>, <code>-standard-color</code>, <code>-premium-color</code></td><td>Seiten × die Stärke je Seite laut KDP (weiß 0,002252 Zoll, creme 0,0025 Zoll, holzhaltig 0,00235 Zoll, Standardfarbe 0,002252 Zoll, Premiumfarbe 0,002347 Zoll).</td><td>24–828 bei weiß und Premiumfarbe, 24–776 bei creme, 24–812 bei holzhaltig, 72–600 bei Standardfarbe.</td></tr>
+    <tr><td><code>kdp-hardcover-white</code>, <code>-cream</code>, <code>-premium-color</code></td><td>Seiten × die Stärke je Seite, dazu 4,8 mm für die Pappen. Jede Pappe ist 5 mm breiter und 6 mm höher als das Endformat, mit 15 mm Einschlag.</td><td>75–550.</td></tr>
+    <tr><td><code>ingramspark-paperback-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>Eine Schätzung aus den Seiten je Zoll des Papiers (444 creme, 512 weiß 50 lb, 377 weiß 70 lb): IngramSpark veröffentlicht keine Formel.</td><td>18–1.050 bei creme, 18–1.200 bei weiß, 18–900 bei weiß 70 lb.</td></tr>
+    <tr><td><code>ingramspark-hardcover-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>Dieselbe Schätzung, dazu die Pappen.</td><td>18–840.</td></tr>
+    <tr><td><code>lulu-paperback</code></td><td>Seiten ÷ 444 + 0,06 Zoll.</td><td>Beliebig.</td></tr>
+    <tr><td><code>lulu-casewrap</code></td><td>Die Tabelle von Lulu nach Seitenzahl, von 0,25 Zoll für bis zu 84 Seiten bis 2,0625 Zoll für bis zu 800.</td><td>24–800.</td></tr>
+  </tbody>
+</table>
+
+Die Werte stammen aus den Hilfeseiten der Plattformen, Stand Dezember 2026. Die Plattformen ändern sie gelegentlich, und maßgeblich ist immer die Vorlage der Plattform. Die Seitenzahl wird nur auf eine gerade Zahl aufgerundet, es kommen also keine leeren Seiten für ganze Lagen hinzu.
+
+Die Prüfungen folgen den Regeln der Plattform:
+
+- **Seitenzahl außerhalb des Bereichs**: Ein Buch mit weniger oder mehr Seiten, als das Profil annimmt (`accepts.pages`), bekommt `pagesOutOfRange`.
+- **Kein Rückentext bei dünnen Büchern**: KDP nimmt unter 79 Seiten keinen Rückentext an, IngramSpark unter 48 (`spineText.minPages`). Der Rücken bleibt leer, und die Prüfung `spineTextTooFewPages` nennt den Grund. Ein eigenes `spineText.minPages` der Ausgabe geht dem des Profils vor.
+- **Ein geschätzter Rücken**: Bei den IngramSpark-Profilen nennt die Prüfung `spineEstimated` die verwendete Breite. Laden Sie die Vorlage der Plattform herunter, und weicht ihr Rücken ab, tragen Sie ihn in `spineOverride` der Ausgabe ein.
+
+### Das Feld für den Strichcode
+
+KDP druckt seinen eigenen Strichcode in ein weißes Feld auf der Rückseite, 2 × 1,2 Zoll groß, 0,25 Zoll vom Rückenfalz und vom Fuß entfernt (beim Hardcover 0,25 Zoll vom Gelenk). Im Profil steht es in `barcodeBox`: `width`, `height`, `fromSpine` und `fromFoot`, in mm, gemessen von der Rückenkante und vom Fuß der Rückseite. Bei einem Buch, das von rechts nach links läuft, liegt es deshalb auf der anderen Seite. `barcodeBy` der Ausgabe legt fest, wer das Feld füllt:
+
+- `'book'`: Der Strichcode des Buchs aus der `isbn` der Ausgabe wird in das Feld gesetzt. Das ist der Standard, wenn die Ausgabe eine ISBN hat.
+- `'printer'`: Das Feld bleibt frei für den Strichcode der Plattform. Das ist der Standard ohne ISBN.
+
+In beiden Fällen endet der Textrahmen der Rückseite über dem Feld, und alles, was die Gestaltung hineinsetzt (ein Bild, eine Farbfläche, ein Logo, ein Textfeld), wird als `coverBarcodeZoneBusy` gemeldet, weil das weiße Feld der Plattform es verdecken würde.
+
+### Profilfelder für eine Plattform
+
+Ein eigenes Profil des Buchs kann dieselben Regeln tragen. Sie sind optional, und eine Kopie eines eingebauten Profils behält sie:
+
+- `pageCaliper`: die Stärke einer Seite in mm. Ist sie gesetzt, ergibt sich der Rücken aus Seiten × diesem Wert, und das Papier des Buchs bleibt außer Betracht.
+- `spineTable`: der Rücken nach Seitenzahl, eine Liste von `{ upToPages, mm }`. Es gilt die erste Stufe, die die Seitenzahl enthält, und die letzte für jede höhere Zahl.
+- `spineEstimated`: Der Rücken ist geschätzt, und die Prüfung sagt das.
+- `spineText`: `minPages` und `minSpine`, die Regel der Plattform für die Rückenbeschriftung, nachrangig gegenüber der der Ausgabe.
+- `accepts.pages`: die Seitenzahlen `min` und `max`, nach dem Aufrunden.
+- `barcodeBox`: das oben beschriebene Feld.
+- `measures.spineSafe`: wie weit Text von den Rückenfalzen bleibt, wenn die Plattform einen Wert nennt (KDP: 0,0625 Zoll). Fehlt er, hängt der Sicherheitsabstand von der Breite des Rückens ab.
+- `measures.hingeClear`: ein Streifen neben dem Rücken, der frei von Text bleibt (KDP Hardcover: 10 mm).
+- `listing`: die Regeln der Plattform für den Shop-Eintrag des Buchs, siehe unten.
+
+### Bogenmaße, Hilfslinien und ein Proof
+
+Der Abschnitt **Bogen** im Bedienfeld Umschlag nennt die Maße des Bogens wie der Rechner einer Print-on-Demand-Plattform: die Seitenzahl, den ganzen Bogen, den Rücken und jede Fläche, in Millimetern, Zoll oder Pixeln bei 300 dpi. **Hilfslinien zeigen** zeichnet Beschnitt, Falze und Flächenkanten, Sicherheitsbereiche und das Strichcode-Feld über den Bogen, jede Gruppe mit eigenem Schalter. So lässt sich die Gestaltung mit der Vorlage der Plattform vergleichen, ohne das Gestaltungswerkzeug zu öffnen.
+
+**Proof als PNG** unter **Dateien für die Druckerei** schreibt den ganzen Bogen mit 300 dpi, darüber die eingeschalteten Hilfslinien. Legen Sie ihn zum Vergleich neben die Vorlage der Plattform. Die Kommandozeile schreibt denselben Proof mit `--guides`:
+
+```bash
+postext cover book.postext --print-version kdp -o proof.png --guides
+```
+
+### Der Shop-Eintrag des Buchs
+
+Die KDP-Profile prüfen auch den Eintrag des Buchs im Shop, den das Frontmatter des ersten Kapitels enthält:
+
+```yaml
+---
+title: The Lantern Keeper
+author: Ada Lovelace
+keywords:
+  - lighthouse mystery
+  - cozy crime novel
+  - coastal fiction
+description: <p>On an island with one road and one light, the keeper has gone missing.</p>
+---
+```
+
+`keywords` ist eine Liste oder eine einzelne Zeile, die an `;` geteilt wird (oder an `,`, wenn sie kein `;` enthält). `description` ist Text mit einigen HTML-Tags. Die Prüfungen melden:
+
+- Mehr Schlüsselwörter, als die Plattform annimmt (KDP: 7), und ein Schlüsselwort, das seine Größe in UTF-8-Bytes überschreitet (KDP: 50). Ein Buchstabe mit Akzent oder Umlaut braucht zwei Bytes, ein chinesisches oder japanisches Zeichen drei.
+- Ein Schlüsselwort, das ein anderes wiederholt (der Shop behandelt Plural und Großschreibung gleich), eines, das nur Wörter aus Titel oder Autor wiederholt, und eines mit einer Werbeaussage oder einem Programmnamen, den die Plattform nicht erlaubt (`bestseller`, `#1`, `Kindle Unlimited`…).
+- Eine zu lange Beschreibung (KDP: 4.000 Zeichen, Tags eingerechnet), ein Tag, den die Plattform nicht annimmt (KDP nimmt `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`), und eine Web- oder E-Mail-Adresse.
+
+Der Abschnitt **Shop-Eintrag** im Bedienfeld Umschlag zeigt die Schlüsselwörter mit ihrer Größe in Bytes und die Beschreibung mit dem Teil, den ein Handy vor dem Link „Mehr lesen“ zeigt. Die Schlüsselwörter gehen auch ins EPUB ein, je eines als `dc:subject`. Ein Profil des Buchs kann in `listing` eigene Regeln tragen: `platform` (der Name, den die Prüfungen nennen), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) und `bannedTerms`.
+
 ## Die Prüfungen
 
 Beim Aufbau eines Umschlags wird gemeldet, was sich nicht wie verlangt umsetzen ließ. Die Sandbox zeigt diese Meldungen unter **Prüfungen** im Bedienfeld Umschlag, die Kommandozeile gibt sie aus, und `buildCover` liefert sie in `issues`:
@@ -475,6 +564,12 @@ Beim Aufbau eines Umschlags wird gemeldet, was sich nicht wie verlangt umsetzen 
     <tr><td><code>coverClipSkipped</code></td><td>Auf eine Kontur beschnittene Bilder wurden ganz gezeichnet.</td></tr>
     <tr><td><code>coverBarcodeSize</code></td><td>Der Strichcode war unter 80 % verlangt und steht auf 80 %.</td></tr>
     <tr><td><code>coverBarcodeOutside</code></td><td>Der Strichcode ragt über den sicheren Bereich seiner Zone hinaus (<code>cover.barcode</code>): Er kann beschnitten werden oder auf einen Falz fallen. Er bleibt, wo er gesetzt wurde.</td></tr>
+    <tr><td><code>pagesOutOfRange</code></td><td>Die Seitenzahl liegt außerhalb dessen, was <code>accepts.pages</code> des Profils zulässt.</td></tr>
+    <tr><td><code>spineTextTooFewPages</code></td><td>Das Buch hat weniger Seiten, als die Regel der Plattform für Rückentext verlangt (<code>spineText.minPages</code>): Der Rücken bleibt leer.</td></tr>
+    <tr><td><code>spineEstimated</code></td><td>Der Rücken des Profils ist geschätzt: Vergleichen Sie ihn mit der Vorlage der Plattform.</td></tr>
+    <tr><td><code>coverBarcodeZoneBusy</code></td><td>Elemente der Gestaltung liegen im Strichcode-Feld der Plattform, das sie verdecken wird.</td></tr>
+    <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Die Schlüsselwörter des Shop-Eintrags verstoßen gegen die Regeln der Plattform (<a href="#der-shop-eintrag-des-buchs">Der Shop-Eintrag des Buchs</a>).</td></tr>
+    <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>Die Beschreibung des Shop-Eintrags ist zu lang, nutzt einen Tag, den die Plattform nicht annimmt, oder enthält eine Adresse.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>Das Buch hat keine solche Ausgabe oder die Ausgabe keinen solchen Bogen.</td></tr>
   </tbody>
 </table>
@@ -488,11 +583,12 @@ Das PDF des Umschlags durchläuft denselben [Preflight](/de/docs/configuration-p
 Das Bedienfeld **Umschlag** in der Seitenleiste enthält die Druckausgaben und ihren Umschlag:
 
 - **Ausgaben**: **Taschenbuch hinzufügen** oder **Hardcover hinzufügen**, dann für jede Ausgabe Name, Bindung, ISBN, Zusatzcode und Gesamt-ISBN, Klappen oder Schutzumschlag, der Bezug einer Buchdecke, der Rücken laut Druckerei, die Richtung des Rückentexts und der schmalste Rücken, der ihn trägt. **Maße dieser Version** setzt die Maße des Profils nur für diese Ausgabe außer Kraft.
-- **Bogen**: welcher Bogen gezeigt wird (Umschlag oder Bezug, Schutzumschlag, Vorsatz vorn oder hinten), mit seinen Seiten, seinem Rücken und seiner Größe. Bei den Bogen eines Hardcovers wählt **Gestaltung dieses Bogens** zwischen der Umschlaggestaltung des Buchs und einer eigenen Gestaltung (`cover.sheets`), für beide Vorsätze oder für eines. Eine eigene Gestaltung beginnt als Kopie der des Buchs.
+- **Bogen**: welcher Bogen gezeigt wird (Umschlag oder Bezug, Schutzumschlag, Vorsatz vorn oder hinten), mit seinen Seiten, seinem Rücken, seiner Größe und jeder Fläche in Millimetern, Zoll oder Pixeln, und **Hilfslinien zeigen** mit einem Schalter je Gruppe von Hilfslinien. Bei den Bogen eines Hardcovers wählt **Gestaltung dieses Bogens** zwischen der Umschlaggestaltung des Buchs und einer eigenen Gestaltung (`cover.sheets`), für beide Vorsätze oder für eines. Eine eigene Gestaltung beginnt als Kopie der des Buchs.
 - **Texte**: ein Markdown-Editor je Zone und Textfeld. Vorderseite und Rücken zeigen, was sie aus dem Frontmatter des ersten Kapitels übernehmen, bis **eigener Text** eingeschaltet wird; dann enthalten sie wie die anderen den Text eines Rahmens. Auf Bezug, Schutzumschlag und Vorsätzen eines Hardcovers schreibt **Text nur für diesen Bogen** das Feld als Rahmen für diesen Bogen (`sheet="…"`), der dort an die Stelle des gemeinsamen Textes tritt. Ein Feld, das den Rest des Textes eines anderen aufnimmt, zeigt das statt eines Editors.
 - **Gestaltung auf dem Bogen**: **Auf dem Bogen bearbeiten** macht den Bogen zum Gestaltungswerkzeug. Textfelder, Farbflächen, Schleier, Verzeichnisse, Bilder, Logos und Veredelungen werden über seine Leiste hinzugefügt und auf dem Bogen verschoben und in der Größe geändert; sie rasten an Falzen, Sicherheitsbereichen und aneinander ein (Alt schaltet das Einrasten ab). Die Pfeiltasten verschieben das gewählte Element um 1 mm, mit Umschalt um 10 mm. **Ebenen** listet die Elemente unter dem Text, die Textfelder, die Elemente über dem Text, die Logos und die Veredelungen auf und ordnet sie. Die Felder des gewählten Elements legen fest: Stelle, Farbe, Deckkraft, wie ein Bild seinen Rahmen füllt, Eckenradius, Rand, Verlauf und Schatten, was es jenseits eines gespiegelten Anschnitts tut, ob es mit seiner Fläche skaliert, und seinen Pfad, seine Kontur oder seinen Zuschnitt. Wird ein Textfeld umbenannt, wandert sein Text im Markdown des Umschlags mit. Ein ausgewähltes Textfeld lässt sich an einer Zone oder einem anderen Feld verankern (**Verankert an**, der Punkt und der Versatz), seinen Text in einem anderen Feld fortsetzen (**Text läuft weiter in**), mit seinem Text bis zu einer Höhe wachsen und seinen Text bis zu einer kleinsten Größe verkleinern.
 - **Reihe**: Name und ISBN der Reihe, dazu das **Verzeichnis der Reihe**: die Titel in ihrer Folge, jeder mit ID und Bild, und **Dieses Buch im Verzeichnis** für den Titel, der dieses Buch ist (`collection.volume`).
-- **Dateien für die Druckerei**: **Bogen als PDF laden**, geschrieben mit den PDF-Einstellungen des Buchs (Farbraum, Ausgabeprofil, PDF/X), und **Vorderseite laden** als Bild.
+- **Dateien für die Druckerei**: **Bogen als PDF laden**, geschrieben mit den PDF-Einstellungen des Buchs (Farbraum, Ausgabeprofil, PDF/X); **Vorderseite laden** als Bild; und **Proof als PNG**, der ganze Bogen mit seinen Hilfslinien.
+- **Shop-Eintrag**: bei einem Plattformprofil mit Regeln für den Eintrag die Schlüsselwörter und die Beschreibung aus dem Frontmatter.
 - **Prüfungen**: die Prüfungen oben.
 - **Druckereiprofile**: Bindungsprofile, aus einem eingebauten kopiert und auf die Maße einer Druckerei gebracht, jedes Maß in Millimetern, als Anteil am Format oder in Stufen nach Formatgröße, mit dem Wert, der sich für dieses Buch ergibt; Papierprofile mit Lieferant und Handelsname; und **Profile exportieren** und **Profile importieren** für die Datei `.postext-production.json`.
 
@@ -512,7 +608,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` wählt die Ausgabe (standardmäßig die erste), `--sheet` den Bogen (`cover`, `jacket`, `endpaper-front` oder `endpaper-back`). Ein Pfad auf `.png`, `.jpg` oder `.webp` oder `--format` malt eine Fläche statt des PDFs: die Vorderseite, es sei denn, `--zone` nennt eine andere (`back`, `spine`, `flapFront`, `flapBack` oder `sheet` für den ganzen Bogen). Die PDF-Optionen (`--color-space`, `--pdfx`, `--profile` und die übrigen) gelten wie bei `postext pdf`. Mit `--json` enthält das Ergebnis einen Eintrag `cover` mit der Ausgabe, dem Bogen und seinen Maßen in mm (`widthMm`, `heightMm`, `spineMm`), um den berechneten Rücken mit dem der Druckerei zu vergleichen. Siehe [Kommandozeile](/de/docs/command-line).
+`--print-version` wählt die Ausgabe (standardmäßig die erste), `--sheet` den Bogen (`cover`, `jacket`, `endpaper-front` oder `endpaper-back`). Ein Pfad auf `.png`, `.jpg` oder `.webp` oder `--format` malt eine Fläche statt des PDFs: die Vorderseite, es sei denn, `--zone` nennt eine andere (`back`, `spine`, `flapFront`, `flapBack` oder `sheet` für den ganzen Bogen). Die PDF-Optionen (`--color-space`, `--pdfx`, `--profile` und die übrigen) gelten wie bei `postext pdf`. Mit `--json` enthält das Ergebnis einen Eintrag `cover` mit der Ausgabe, dem Bogen und seinen Maßen in mm (`widthMm`, `heightMm`, `spineMm`), um den berechneten Rücken mit dem der Druckerei zu vergleichen. `--guides` malt den ganzen Bogen mit dem angegebenen `--dpi` als Proof, mit Beschnitt, Falzen, Sicherheitsbereichen und Strichcode-Feld. Siehe [Kommandozeile](/de/docs/command-line).
 
 ## Im Code
 

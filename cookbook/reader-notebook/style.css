@@ -1,0 +1,63 @@
+/* A study app: the textbook's pages on a cool desk, the reader's notebook beside them.
+   The viewer fills its container, so the container gets a height. */
+main#pages {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: max(560px, 100vh);
+  justify-items: stretch; gap: 0; padding: 0; font: 15px/1.45 system-ui, sans-serif; color: #1f2328;
+  color-scheme: light;
+}
+#viewer { min-height: 0; }
+#viewer .postext-viewer {
+  --pv-background: #e4e8ec; --pv-focus: #0f766e; --pv-selection: rgb(15 118 110 / .2);
+}
+#panel { overflow: auto; padding: 26px 22px; background: #f7f9fa; border-left: 1px solid #d3dae0; }
+#panel h2 { margin: 0; font: 700 22px/1.2 'Source Sans 3', system-ui, sans-serif; color: #24527a; }
+#count { margin: 2px 0 18px; font-size: 13px; color: #68707a; }
+#list { display: grid; gap: 10px; }
+#list button {
+  display: grid; grid-template-columns: 26px 1fr; column-gap: 10px; row-gap: 4px;
+  min-height: 44px; padding: 12px 14px; text-align: left; color: inherit; font: inherit;
+  background: #fff; border: 1px solid #dce2e7; border-radius: 10px; cursor: pointer;
+  box-shadow: 0 1px 2px rgb(20 40 60 / .06);
+}
+#list button:hover, #list button[aria-current='true'] { border-color: #0f766e; }
+#list button[aria-current='true'] { box-shadow: 0 0 0 1px #0f766e; }
+#list button:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+#list .n {
+  grid-row: span 3; display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 4px; background: #0f766e; color: #fff; font-size: 12px; font-weight: 700;
+}
+#list q { font: italic 14px/1.4 'Source Serif 4', Georgia, serif; color: #4b535c; }
+#list p { margin: 0; }
+#list small { font-size: 12px; font-weight: 600; color: #68707a; }
+/* The card floats under the words: placed in window px from pageToClient, so fixed. */
+#card {
+  position: fixed; z-index: 2; width: 320px; margin-left: -14px; padding: 14px 16px 12px;
+  background: #fff; border: 1px solid #c9d2da; border-top: 3px solid #0f766e; border-radius: 10px;
+  box-shadow: 0 14px 34px -10px rgb(15 30 45 / .4);
+}
+#card::before {
+  content: ''; position: absolute; top: -9px; left: 22px; width: 12px; height: 12px;
+  background: #0f766e; transform: rotate(45deg); z-index: -1;
+}
+#card[hidden] { display: none; }
+#number { margin: 0 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #0f766e; text-transform: uppercase; }
+#quote {
+  margin: 0 0 8px; padding-left: 10px; border-left: 2px solid #cfe5e2;
+  font: italic 14px/1.4 'Source Serif 4', Georgia, serif; color: #4b535c;
+}
+#text { margin: 0 0 10px; }
+#body {
+  display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 8px 10px;
+  border: 1px solid #c9d2da; border-radius: 6px; background: #fff; font: inherit; color: inherit; resize: vertical;
+}
+#body:focus-visible { outline: 2px solid #0f766e; outline-offset: 1px; }
+.actions { display: flex; gap: 8px; }
+.actions button {
+  min-height: 44px; padding: 0 14px; border: 1px solid #c9d2da; border-radius: 6px;
+  background: #f4f6f8; font: 600 14px system-ui, sans-serif; color: inherit; cursor: pointer;
+}
+.actions button.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+.actions button:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+#remove { margin-left: auto; color: #a1312a; }
+#card[data-mode='write'] :is(#number, #text, #edit, #remove) { display: none; }
+#card[data-mode='read'] :is(#body, #save, #cancel) { display: none; }

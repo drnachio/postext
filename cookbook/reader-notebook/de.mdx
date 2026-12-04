@@ -1,0 +1,51 @@
+---
+title: "Ein Notizheft für Lesende: Notizen zur eigenen Auswahl"
+summary: "Eine Stelle im Schulbuch markieren und eine Notiz dazu schreiben: Die Wörter werden getönt, eine nummerierte Fahne kommt an den Rand, ein Heft listet alle."
+plain: "Ein Geschichtsbuch in einer Lern-App. Man markiert ein paar Wörter, und darunter öffnet sich eine Karte für eine Notiz. Die Wörter werden leicht getönt und bekommen eine nummerierte Marke am Rand. Neben dem Buch stehen alle Notizen."
+description: "Notizen einer Lern-App mit postext-viewer: Karte unter der Auswahl, Notizmarken mit Randfahne, Anker auf dem Gerät und ein Heft, das alle Notizen listet."
+question: "Wie lasse ich Lesende eine Notiz zu einer markierten Stelle schreiben und ihre Notizen als Liste sehen?"
+aliases: ["Notizen der Lesenden", "Anmerkungen", "Lern-App", "Notizheft", "Randnotizen", "Notizmarken", "annotationclick", "textAnchor", "resolveAnchor", "pageToClient", "Popover"]
+shots: ["Die Lern-App beim Öffnen: drei Notizen zu Kapitel 4, jede Stelle getönt und mit nummerierter Fahne am Außenrand, daneben das Heft mit ihren Wörtern und Seiten.", "Eine markierte Stelle und darunter eine offene Karte mit den Wörtern, um die es geht, und der Notiz im Entstehen.", "Die neue Notiz trägt die Nummer 3, die späteren rücken eine Nummer weiter; ein Druck auf Fahne 4 öffnet diese Notiz über der Seite, mit Bearbeiten und Löschen, und das Heft hebt sie hervor."]
+---
+
+## Was Sie setzen
+
+Ein Kapitel eines Geschichtsbuchs, *When books became cheap* („Als Bücher billig wurden“), in einer Lern-App. Eine Schülerin markiert eine Stelle, und darunter öffnet sich eine Karte mit den zitierten Wörtern und einem Feld zum Schreiben. Beim Speichern wird die Stelle getönt, und eine nummerierte Fahne erscheint im breiten Außenrand. Die Fahne oder die getönten Wörter öffnen die Notiz über der Seite, mit Knöpfen zum Bearbeiten und Löschen. Das Heft rechts listet alle Notizen in Lesereihenfolge, mit ihren Wörtern und ihrer Seite: der Lernzettel, der beim Lesen entsteht. Die Notizen bleiben als Anker auf dem Gerät, sodass eine korrigierte Auflage des Buchs sie auf ihren Wörtern hält.
+
+## Zubereitung
+
+### 1 · Jede Notiz mit einem Anker speichern
+
+<Excerpt region="store" />
+
+Die App speichert eine Notiz als ihren Text und einen Anker der Stelle (`textAnchor`): den Bereich, die Wörter und etwas Kontext auf beiden Seiten. Beim Öffnen findet `resolveAnchor` jede Stelle in der vorliegenden Auflage. Eine Korrektur des Verlags eine Seite früher verschiebt die Positionen; der Anker findet die Wörter wieder, und verloren geht nur eine Stelle, die gestrichen wurde.
+
+### 2 · Aus einer Auswahl eine Notizmarke machen
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. Der Betrachter meldet eine abgeschlossene Auswahl als Bereich des Markdowns, und die App öffnet dafür ihre Karte. Eine gespeicherte Notiz ist eine `note`-Marke: Sie tönt ihre Wörter und setzt eine Fahne an den Rand, und `noteSide: 'end'` schickt alle Fahnen an den äußeren. Die Etiketten sind die Nummern der Notizen in Lesereihenfolge; eine Notiz früh im Kapitel lässt die späteren Nummern aufrücken, wie in einem gedruckten Buch.
+
+### 3 · Die Karte unter den Wörtern öffnen
+
+<Excerpt region="card" />
+
+Eine Karte dient beiden Zwecken: Schreiben, mit den zitierten Wörtern, einem Textfeld und Speichern; Lesen, mit der Notiz und Bearbeiten oder Löschen. `rangeRects` liefert die letzte Zeile der Stelle in Seitenpixeln, und `pageToClient` rechnet sie in Fensterpixel um, sodass die Karte bei jedem Zoom unter den Wörtern sitzt und ihnen beim Scrollen folgt.
+
+### 4 · Das Heft neben den Seiten führen
+
+<Excerpt region="notebook" />
+
+Das Heft besteht aus denselben Einträgen in Lesereihenfolge. Ein Druck auf einen Eintrag holt mit `revealAnnotation` seine Wörter ins Bild und öffnet seine Karte, und der Eintrag bleibt hervorgehoben, solange die Karte offen ist.
+
+## Varianten
+
+### Erst markieren, später schreiben
+
+Viele Lesende markieren eine Stelle und kommen später darauf zurück. <RecipeLink slug="reader-highlighter" /> hält farbige Markierungen auf denselben Ankern; eine Notiz kann als eine solche beginnen.
+
+### Das Heft als Markdown exportieren
+
+Die Anker halten die Wörter jeder Stelle, also schreibt sich das Heft in wenigen Zeilen als Lernzettel aus.
+
+```js
+const sheet = notes.map(({ range, body }) => `> ${plain(range)}\n\n${body}`).join('\n\n');
+```

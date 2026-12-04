@@ -1,0 +1,49 @@
+/* A reading app: the pages on a warm desk, the reader's highlights in a column beside them.
+   The viewer fills its container, so the container gets a height. */
+main#pages {
+  display: grid; grid-template-columns: minmax(0, 1fr) 330px; height: max(560px, 100vh);
+  justify-items: stretch; gap: 0; padding: 0; font: 15px/1.45 system-ui, sans-serif; color: #22201d;
+  color-scheme: light;
+}
+#viewer { min-height: 0; }
+#viewer .postext-viewer {
+  --pv-background: #ebe6de; --pv-focus: #7a3e2b; --pv-selection: rgb(122 62 43 / .22);
+}
+#panel { overflow: auto; padding: 26px 22px; background: #fbf9f6; border-left: 1px solid #ddd6cc; }
+#panel h2 { margin: 0; font: 600 22px/1.2 Literata, Georgia, serif; }
+#count { margin: 4px 0 18px; font-size: 13px; color: #77706a; }
+#list { display: grid; gap: 10px; }
+#list button {
+  display: grid; gap: 6px; min-height: 44px; padding: 12px 14px 11px 16px; text-align: left;
+  background: #fff; border: 1px solid #e3ddd3; border-radius: 10px; cursor: pointer;
+  box-shadow: inset 4px 0 0 var(--pen), 0 1px 2px rgb(60 40 20 / .06); color: inherit; font: inherit;
+}
+#list button:hover { border-color: var(--pen); }
+#list button:focus-visible { outline: 2px solid #7a3e2b; outline-offset: 2px; }
+#list q { font: italic 15px/1.45 Literata, Georgia, serif; quotes: '“' '”'; }
+#list small { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: #77706a; }
+/* The palette floats over the passage: placed in window px from pageToClient, so fixed. */
+#palette {
+  position: fixed; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 6px;
+  transform: translate(-50%, -100%); background: #2a2622; border-radius: 999px;
+  box-shadow: 0 12px 28px -10px rgb(0 0 0 / .55);
+}
+#palette[hidden] { display: none; }
+#palette::after {
+  content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px;
+  margin-left: -5px; background: #2a2622; transform: rotate(45deg);
+}
+#palette [data-pen] {
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle, var(--pen) 0 13px, transparent 14px);
+}
+#palette [data-pen]:hover, #palette [aria-pressed='true'] {
+  background: radial-gradient(circle, var(--pen) 0 13px, transparent 14px 16px, #fff 17px 18px, transparent 19px);
+}
+#palette button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+#remove {
+  min-height: 44px; padding: 0 16px; margin-left: 2px; border: 0; border-left: 1px solid #4a443e;
+  border-radius: 0 999px 999px 0; background: none; color: #f4efe8; font: 600 14px system-ui, sans-serif;
+  cursor: pointer;
+}
+#remove[hidden] { display: none; }

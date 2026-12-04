@@ -264,10 +264,15 @@ traz. Veja [Capas para impressão](/pt/docs/print-covers).
   painel em vez de gravar o PDF: a capa, a menos que `--zone` indique `back`,
   `spine`, `flapFront`, `flapBack` ou `sheet` para a folha inteira. `--dpi` e
   `--quality` valem como em `image`.
+- `--guides`, com um caminho de imagem: a folha inteira como prova, com o corte,
+  as dobras, as áreas de segurança e a caixa do código de barras desenhados por
+  cima, no `--dpi`.
 - As opções de `pdf` (`--pdfx`, `--profile`, `--color-space`…) valem para o PDF.
 
 As verificações da capa (uma lombada estreita demais para texto, páginas em
-branco acrescentadas pelos cadernos, um ISBN inválido) são impressas como avisos.
+branco acrescentadas pelos cadernos, um ISBN inválido, um número de páginas fora
+da faixa de uma plataforma de impressão sob demanda, as palavras-chave e a
+descrição da página de venda) são impressas como avisos.
 
 ### image e images
 

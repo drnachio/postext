@@ -212,6 +212,14 @@ export function validateRecipeMeta(
     if (capture.sandbox !== undefined) errors.push(`capture.sandbox: a developer recipe has no Sandbox bundle`);
     if (m.folio !== undefined) errors.push(`folio: only the Sandbox bundle carries it, and a developer recipe has none`);
   }
+  // Pictures of the running pen (#1781): a developer recipe's, the states
+  // its kitShots hands over, each named once.
+  if (Array.isArray(capture.shots)) {
+    if (!DEVELOPER_CHAPTERS.includes(m.chapter as ChapterId)) errors.push(`capture.shots: only a developer recipe is shown by pictures of its pen`);
+    const states = capture.shots.map((shot) => (isObject(shot) ? shot.state : undefined)).filter((s) => s !== undefined);
+    if (new Set(states).size !== states.length) errors.push(`capture.shots: each state once`);
+    if (states.length && !asArray(m.kit).includes("shots")) errors.push(`capture.shots: a state needs the "shots" kit block (kitShots)`);
+  }
   if (Array.isArray(expect.pages) && typeof expect.pages[0] === "number" && typeof expect.pages[1] === "number") {
     if (expect.pages[0] > expect.pages[1]) errors.push(`capture.expect.pages: [min, max] with min ≤ max`);
   }

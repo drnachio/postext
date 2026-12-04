@@ -119,6 +119,7 @@ function plannedVariant(slug: string, plan: EditionPlan, output: Output, old: Ca
       pages: next.pages.map((p, i) => ({ ...p, w: old.pages[i].w, h: old.pages[i].h, bytes: old.pages[i].bytes })),
       card: old.card.mode === next.card.mode ? old.card : next.card,
       og: old.og,
+      ...(old.shots ? { shots: old.shots } : {}),
     }),
     ...(old.pdf && !plan.write.has("pdf") ? { pdf: old.pdf } : {}),
     ...(plan.bundleRead && old.sandbox ? { sandbox: old.sandbox } : {}),

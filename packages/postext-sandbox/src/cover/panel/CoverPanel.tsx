@@ -20,11 +20,14 @@ import { pickVersion } from '../coverInput.js';
 import { setCoverChoice, useCoverChoice, useCoverState } from '../coverStore.js';
 import { addVersion, newVersion, productionPatch, removeVersion, setCollection, updateVersion, type VersionKind } from '../versions.js';
 import { CoverChecks } from './CoverChecks.js';
+import { ListingReadout } from './ListingReadout.js';
 import { CoverExportSection } from './CoverExportSection.js';
 import { CoverTexts } from './CoverTexts.js';
 import { SHEET_LABEL } from './coverLabels.js';
 import { continuedBoxes, coverTextSlots } from '../coverText.js';
 import { VersionFields } from './VersionFields.js';
+import { WrapReadout } from './WrapReadout.js';
+import { GuideToggles } from './GuideToggles.js';
 import { CatalogueSection } from './CatalogueSection.js';
 import { SheetDesignChoice } from './SheetDesignChoice.js';
 import { useEditedDesign } from '../useEditedDesign.js';
@@ -121,19 +124,19 @@ export default function CoverPanel() {
                 />
               )}
               <SheetDesignChoice />
+              {state.built && <GuideToggles hasBarcodeBox={!!state.built.barcodeBox} />}
               {sheets && state.built && (
-                <p className="px-3 py-1.5 text-xs text-(--slate)" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {labels.coverSpineSummary
-                    .replace('__pages__', String(sheets.spine.pages))
-                    .replace('__spine__', sheets.spine.used.toFixed(1))
-                    .replace('__width__', state.built.sheet.width.toFixed(1))
-                    .replace('__height__', state.built.sheet.height.toFixed(1))}
-                </p>
+                <WrapReadout sheet={state.built.sheet} pages={sheets.spine.pages} spine={state.built.sheet.spine} />
               )}
             </CollapsibleSection>
             <CollapsibleSection title={labels.coverTexts} sectionId="cover-texts" defaultOpen>
               <CoverTexts slots={slots} sheets={edited.names} metadata={state.built?.content.metadata} continued={continuedBoxes(edited.design.textBoxes)} />
             </CollapsibleSection>
+            {state.built?.sheets.profile.listing && (
+              <CollapsibleSection title={labels.coverListing} sectionId="cover-listing">
+                <ListingReadout rules={state.built.sheets.profile.listing} metadata={state.built.content.metadata} />
+              </CollapsibleSection>
+            )}
             <CollapsibleSection title={labels.coverDesigner} sectionId="cover-designer" defaultOpen>
               <DesignerSection />
             </CollapsibleSection>

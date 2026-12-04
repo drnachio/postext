@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Capas para impressão',
   description: 'As versões impressas de um livro, cada uma com sua encadernação, seu ISBN e sua lombada; perfis de encadernação e de papel da gráfica; a folha de capa com orelhas, sobrecapa, capa dura e guardas; o projeto e os acabamentos da capa; seu texto em Markdown; e a capa a partir do Sandbox, da linha de comando e do código',
   lang: 'pt',
-  lastUpdated: '2026-11-23',
+  lastUpdated: '2026-12-04',
   readingTime: '21 min',
   order: 42,
   plainSummary: 'Esta página trata da capa de um livro impresso: a folha que envolve as páginas, com a contracapa, a lombada e a capa, e às vezes orelhas, uma sobrecapa ou guardas. Um livro pode ser impresso em várias versões, como uma brochura e uma capa dura, e cada versão tem a sua própria encadernação e o seu próprio ISBN. O Postext calcula a largura da lombada a partir do número de páginas e do papel e monta a folha no tamanho de que a gráfica precisa, com a sangria e as marcas de dobra. O projeto da capa fica nas configurações e os textos num documento Markdown, e o título e o autor vêm dos próprios dados do livro. A página mostra como fazer tudo isso no Sandbox, pela linha de comando e no código.',
@@ -452,6 +452,95 @@ Um quadro que indica uma folha com `sheet` é diagramado só nessa folha, e ali 
 
 Um livro cuja coleção não tem catálogo não recebe nada no seu lugar.
 
+## Impressão sob demanda
+
+O Postext traz perfis de encadernação prontos para três plataformas de impressão sob demanda. Cada um contém as regras da plataforma: como ela mede a lombada, quantas páginas aceita, onde o texto pode ficar e, na KDP, a caixa do código de barras e as regras da página de venda do livro. Uma versão que indica um desses perfis tem a capa montada no modelo da plataforma, sem nenhuma medida para copiar:
+
+```ts
+production: {
+  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream' }],
+},
+```
+
+<table>
+  <thead>
+    <tr><th>Perfis</th><th>Lombada</th><th>Páginas</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>kdp-paperback-white</code>, <code>-cream</code>, <code>-groundwood</code>, <code>-standard-color</code>, <code>-premium-color</code></td><td>Páginas × a espessura por página informada pela KDP (branco 0,002252 in, creme 0,0025 in, papel jornal 0,00235 in, cor padrão 0,002252 in, cor premium 0,002347 in).</td><td>24–828 em branco e em cor premium, 24–776 em creme, 24–812 em papel jornal, 72–600 em cor padrão.</td></tr>
+    <tr><td><code>kdp-hardcover-white</code>, <code>-cream</code>, <code>-premium-color</code></td><td>Páginas × a espessura por página, mais 4,8 mm dos papelões. Cada papelão tem 5 mm a mais de largura e 6 mm a mais de altura que o formato, com 15 mm de dobra.</td><td>75–550.</td></tr>
+    <tr><td><code>ingramspark-paperback-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>Uma estimativa a partir das páginas por polegada do papel (444 no creme, 512 no branco de 50 lb, 377 no branco de 70 lb): a IngramSpark não publica fórmula.</td><td>18–1.050 em creme, 18–1.200 em branco, 18–900 em branco de 70 lb.</td></tr>
+    <tr><td><code>ingramspark-hardcover-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>A mesma estimativa mais os papelões.</td><td>18–840.</td></tr>
+    <tr><td><code>lulu-paperback</code></td><td>Páginas ÷ 444 + 0,06 in.</td><td>Qualquer número.</td></tr>
+    <tr><td><code>lulu-casewrap</code></td><td>A tabela da Lulu por número de páginas, de 0,25 in até 84 páginas a 2,0625 in até 800.</td><td>24–800.</td></tr>
+  </tbody>
+</table>
+
+Os valores vêm das páginas de ajuda de cada plataforma, consultadas em dezembro de 2026. As plataformas mudam esses valores de vez em quando, e o modelo da própria plataforma sempre prevalece. O número de páginas só é arredondado para o par seguinte, então nenhuma página em branco é acrescentada para completar cadernos.
+
+As verificações seguem as regras da plataforma:
+
+- **Páginas fora da faixa**: um livro com menos ou mais páginas do que o perfil aceita (`accepts.pages`) recebe `pagesOutOfRange`.
+- **Sem texto na lombada de livros finos**: a KDP não aceita texto na lombada abaixo de 79 páginas, e a IngramSpark abaixo de 48 (`spineText.minPages`). A lombada fica em branco, e a verificação `spineTextTooFewPages` diz o motivo. O `spineText.minPages` da própria versão prevalece sobre o do perfil.
+- **Uma lombada estimada**: nos perfis da IngramSpark, a verificação `spineEstimated` informa a largura usada. Baixe o modelo da plataforma e, se a lombada dele for diferente, escreva-a no `spineOverride` da versão.
+
+### A caixa do código de barras
+
+A KDP imprime o próprio código de barras numa caixa branca na contracapa, de 2 × 1,2 in, a 0,25 in da dobra da lombada e do pé (numa capa dura, a 0,25 in da canaleta). O `barcodeBox` do perfil a descreve: `width`, `height`, `fromSpine` e `fromFoot`, em mm, medidos a partir da borda da contracapa junto à lombada e do pé, de modo que num livro da direita para a esquerda ela fica do outro lado. O `barcodeBy` da versão diz quem a preenche:
+
+- `'book'`: o código de barras do próprio livro, a partir do `isbn` da versão, vai na caixa. É o padrão quando a versão tem ISBN.
+- `'printer'`: a caixa fica livre para o código de barras da plataforma. É o padrão sem ISBN.
+
+Nos dois casos, o quadro de texto da contracapa termina acima da caixa, e o que o projeto colocar dentro dela (uma imagem, um bloco, um logotipo, uma caixa de texto) é informado como `coverBarcodeZoneBusy`, porque a caixa branca da plataforma vai cobri-lo.
+
+### Campos do perfil para uma plataforma
+
+Um perfil do próprio livro pode ter as mesmas regras. Elas são opcionais, e a cópia de um perfil embutido as mantém:
+
+- `pageCaliper`: a espessura de uma página, em mm. Quando definido, a lombada é páginas × esse valor, e o papel do livro não entra no cálculo.
+- `spineTable`: a lombada por número de páginas, uma lista de `{ upToPages, mm }`. Vale a primeira faixa em que o número de páginas cabe, e a última serve para qualquer número acima dela.
+- `spineEstimated`: a lombada é uma estimativa, e a verificação avisa.
+- `spineText`: `minPages` e `minSpine`, a regra da plataforma para o texto da lombada; a da versão prevalece sobre ela.
+- `accepts.pages`: o número mínimo (`min`) e máximo (`max`) de páginas, depois do arredondamento.
+- `barcodeBox`: a caixa descrita acima.
+- `measures.spineSafe`: a distância entre o texto e as dobras da lombada, quando a plataforma dá um número (KDP: 0,0625 in). Sem ele, a margem de segurança depende da largura da lombada.
+- `measures.hingeClear`: uma faixa ao lado da lombada mantida sem texto (capa dura da KDP: 10 mm).
+- `listing`: as regras da plataforma para a página de venda, descritas abaixo.
+
+### As medidas da folha, as guias e uma prova
+
+A seção **Folha** do painel Capa mostra as medidas da folha como uma calculadora de impressão sob demanda: o número de páginas, a folha inteira, a lombada e cada painel, em milímetros, polegadas ou pixels a 300 dpi. **Mostrar guias** desenha sobre a folha o corte, as dobras e as bordas dos painéis, as áreas de segurança e a caixa do código de barras, cada grupo com a sua chave, para conferir o projeto com o modelo da plataforma sem abrir o editor.
+
+**Prova PNG**, em **Arquivos para a gráfica**, grava a folha inteira a 300 dpi com as guias ativadas desenhadas por cima. Coloque-a ao lado do modelo da plataforma para comparar. A linha de comando grava a mesma prova com `--guides`:
+
+```bash
+postext cover book.postext --print-version kdp -o proof.png --guides
+```
+
+### A página de venda
+
+Os perfis da KDP também verificam a página de venda do livro na loja, que vem do front matter do primeiro capítulo:
+
+```yaml
+---
+title: The Lantern Keeper
+author: Ada Lovelace
+keywords:
+  - lighthouse mystery
+  - cozy crime novel
+  - coastal fiction
+description: <p>On an island with one road and one light, the keeper has gone missing.</p>
+---
+```
+
+`keywords` é uma lista, ou uma linha só, dividida em `;` (ou em `,` quando não tem `;`). `description` é texto com algumas etiquetas HTML. As verificações apontam:
+
+- Mais palavras-chave do que a plataforma aceita (KDP: 7) e uma palavra-chave acima do tamanho em bytes UTF-8 (KDP: 50). Uma letra acentuada ocupa dois bytes, e um caractere chinês ou japonês, três.
+- Uma palavra-chave que repete outra (para a loja, plural e maiúsculas não fazem diferença), uma que só repete palavras do título ou do autor, e uma com uma promessa ou o nome de um programa que a plataforma não permite (`bestseller`, `#1`, `Kindle Unlimited`…).
+- Uma descrição acima do tamanho (KDP: 4.000 caracteres, etiquetas incluídas), uma etiqueta que a plataforma não aceita (a KDP aceita `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) e um endereço da web ou de e-mail.
+
+A seção **Página de venda** do painel Capa mostra as palavras-chave com o tamanho em bytes, e a descrição com o que o celular mostra antes do link **Ler mais**. As palavras-chave também vão para o EPUB, cada uma num `dc:subject`. Um perfil do livro pode ter as suas próprias regras em `listing`: `platform` (o nome que as verificações usam), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) e `bannedTerms`.
+
 ## As verificações
 
 A montagem de uma capa informa o que não conseguiu fazer como foi pedido. O Sandbox mostra esses avisos em **Verificações**, no painel Capa, a linha de comando os imprime, e `buildCover` os devolve em `issues`:
@@ -475,6 +564,12 @@ A montagem de uma capa informa o que não conseguiu fazer como foi pedido. O San
     <tr><td><code>coverClipSkipped</code></td><td>As imagens recortadas num contorno foram desenhadas inteiras.</td></tr>
     <tr><td><code>coverBarcodeSize</code></td><td>O código de barras foi pedido abaixo de 80 % e fica em 80 %.</td></tr>
     <tr><td><code>coverBarcodeOutside</code></td><td>O código de barras sai da área segura da sua zona (<code>cover.barcode</code>): pode ser cortado ou cair numa dobra. Fica onde foi colocado.</td></tr>
+    <tr><td><code>pagesOutOfRange</code></td><td>O número de páginas está fora do que o <code>accepts.pages</code> do perfil permite.</td></tr>
+    <tr><td><code>spineTextTooFewPages</code></td><td>O livro tem menos páginas do que pede a regra da plataforma para texto na lombada (<code>spineText.minPages</code>): a lombada fica em branco.</td></tr>
+    <tr><td><code>spineEstimated</code></td><td>A lombada do perfil é uma estimativa: compare-a com o modelo da plataforma.</td></tr>
+    <tr><td><code>coverBarcodeZoneBusy</code></td><td>Há itens do projeto dentro da caixa do código de barras da plataforma, que vai cobri-los.</td></tr>
+    <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>As palavras-chave da página de venda violam as regras da plataforma (<a href="#a-página-de-venda">A página de venda</a>).</td></tr>
+    <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>A descrição da página de venda é longa demais, usa uma etiqueta que a plataforma não aceita ou contém um endereço.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>O livro não tem essa versão, ou a versão não tem essa folha.</td></tr>
   </tbody>
 </table>
@@ -488,11 +583,12 @@ O PDF da capa passa pelo mesmo [preflight](/pt/docs/configuration-pdf-output) qu
 O painel **Capa**, na barra lateral, reúne as versões impressas e a sua capa:
 
 - **Versões**: **Adicionar brochura** ou **Adicionar capa dura**, e depois, para cada versão, o nome, a encadernação, o ISBN, o complemento e o ISBN da obra, as orelhas ou a sobrecapa, o revestimento de uma capa dura, a lombada da gráfica, o sentido do texto da lombada e a lombada mais estreita que o recebe. **Medidas desta versão** substitui as do perfil só para esta versão.
-- **Folha**: qual folha aparece (capa ou revestimento, sobrecapa, guarda da frente ou de trás), com as suas páginas, a lombada e o tamanho. Nas folhas de uma capa dura, **Projeto desta folha** escolhe entre o projeto da capa do livro e um projeto próprio (`cover.sheets`), para as duas guardas ou para uma só. Um projeto próprio começa como cópia do projeto do livro.
+- **Folha**: qual folha aparece (capa ou revestimento, sobrecapa, guarda da frente ou de trás), com as suas páginas, a lombada, o tamanho e cada painel em milímetros, polegadas ou pixels, e **Mostrar guias** com uma chave por grupo de guias. Nas folhas de uma capa dura, **Projeto desta folha** escolhe entre o projeto da capa do livro e um projeto próprio (`cover.sheets`), para as duas guardas ou para uma só. Um projeto próprio começa como cópia do projeto do livro.
 - **Textos**: um editor de Markdown por zona e por caixa de texto. A capa e a lombada mostram o que recebem do front matter do primeiro capítulo até que **texto próprio** seja ativado, e a partir daí guardam o texto de um quadro, como os demais. No revestimento, na sobrecapa e nas guardas de uma capa dura, **texto só para esta folha** grava o campo como um quadro para essa folha (`sheet="…"`), que ali fica no lugar do texto compartilhado. Uma caixa que recebe o resto do texto de outra indica isso em vez de mostrar um editor.
 - **Projeto na folha**: **Editar na folha** transforma a folha no editor do projeto. Caixas de texto, blocos de cor, véus, catálogos, imagens, logotipos e acabamentos são acrescentados pela barra dele, arrastados e redimensionados na folha, e se encaixam nas dobras, nas áreas de segurança e uns nos outros (Alt desliga o encaixe). As setas movem o item selecionado 1 mm, ou 10 mm com Shift. **Camadas** lista os itens sob o texto, as caixas de texto, os itens sobre o texto, os logotipos e os acabamentos, e os ordena. Os campos do item selecionado definem o lugar, a cor, a opacidade, como uma imagem preenche a caixa, o raio dos cantos, a borda, o degradê e a sombra, o que ele faz além de uma sangria espelhada, se acompanha o tamanho do painel, e o traçado, o contorno ou o recorte. Renomear uma caixa de texto leva junto o texto dela no Markdown da capa. Uma caixa de texto selecionada pode ser ancorada a uma zona ou a outra caixa (**Ancorada em**, o ponto e o deslocamento), continuar o texto em outra caixa (**O texto continua em**), crescer com o texto até uma altura e reduzir o texto até um tamanho mínimo.
 - **Coleção**: o nome e o ISBN da coleção, e o seu **Catálogo**: os títulos em ordem, cada um com o seu id e a sua imagem, e **Este livro no catálogo** para o título que é este livro (`collection.volume`).
-- **Arquivos para a gráfica**: **Baixar PDF da folha**, gravado com as configurações de PDF do livro (espaço de cor, perfil de saída, PDF/X), e **Baixar a capa** como imagem.
+- **Arquivos para a gráfica**: **Baixar PDF da folha**, gravado com as configurações de PDF do livro (espaço de cor, perfil de saída, PDF/X); **Baixar a capa** como imagem; e **Prova PNG**, a folha inteira com as guias.
+- **Página de venda**: num perfil de plataforma com regras para a página de venda, as palavras-chave e a descrição do front matter.
 - **Verificações**: as verificações acima.
 - **Perfis de gráfica**: perfis de encadernação copiados de um embutido e ajustados às medidas de uma gráfica, cada medida em milímetros, como proporção do formato ou por faixas de tamanho do formato, com o valor que dá para este livro; perfis de papel com fornecedor e nome comercial; e **Exportar perfis** e **Importar perfis** para o arquivo `.postext-production.json`.
 
@@ -512,7 +608,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` escolhe a versão (a primeira, por padrão), `--sheet` a folha (`cover`, `jacket`, `endpaper-front` ou `endpaper-back`). Um caminho terminado em `.png`, `.jpg` ou `.webp`, ou `--format`, pinta um painel em vez do PDF: a capa, a menos que `--zone` indique outro (`back`, `spine`, `flapFront`, `flapBack` ou `sheet` para a folha inteira). As opções de PDF (`--color-space`, `--pdfx`, `--profile` e as demais) valem como em `postext pdf`. Com `--json`, o resultado traz uma entrada `cover` com a versão, a folha e as suas medidas em mm (`widthMm`, `heightMm`, `spineMm`), para comparar a lombada calculada com a da gráfica. Veja [Linha de comando](/pt/docs/command-line).
+`--print-version` escolhe a versão (a primeira, por padrão), `--sheet` a folha (`cover`, `jacket`, `endpaper-front` ou `endpaper-back`). Um caminho terminado em `.png`, `.jpg` ou `.webp`, ou `--format`, pinta um painel em vez do PDF: a capa, a menos que `--zone` indique outro (`back`, `spine`, `flapFront`, `flapBack` ou `sheet` para a folha inteira). As opções de PDF (`--color-space`, `--pdfx`, `--profile` e as demais) valem como em `postext pdf`. Com `--json`, o resultado traz uma entrada `cover` com a versão, a folha e as suas medidas em mm (`widthMm`, `heightMm`, `spineMm`), para comparar a lombada calculada com a da gráfica. `--guides` pinta a folha inteira no `--dpi` indicado com o corte, as dobras, as áreas de segurança e a caixa do código de barras, como prova. Veja [Linha de comando](/pt/docs/command-line).
 
 ## No código
 

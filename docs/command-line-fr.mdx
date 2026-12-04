@@ -269,11 +269,15 @@ livre là où le Markdown de couverture les omet. Voir
   un panneau au lieu d’écrire le PDF : la première de couverture, sauf si
   `--zone` nomme `back`, `spine`, `flapFront`, `flapBack` ou `sheet` pour la
   feuille entière. `--dpi` et `--quality` s’appliquent comme pour `image`.
+- `--guides`, avec un chemin d’image : la feuille entière en épreuve, avec sa
+  coupe, ses plis, ses zones de sécurité et le cadre du code-barres tracés
+  par-dessus, au `--dpi` donné.
 - Les options de `pdf` (`--pdfx`, `--profile`, `--color-space`…) s’appliquent au PDF.
 
 Les vérifications de la couverture (un dos trop mince pour du texte, des pages
-blanches ajoutées par les cahiers, un ISBN illisible) s’affichent comme des
-avertissements.
+blanches ajoutées par les cahiers, un ISBN illisible, un nombre de pages hors
+des limites d’une plateforme d’impression à la demande, les mots-clés et la
+description de la fiche de vente) s’affichent comme des avertissements.
 
 ### image et images
 

@@ -23,6 +23,7 @@ function sample(overrides: Partial<EpubPublication> = {}): EpubPublication {
       language: 'es',
       date: '2026-10-04',
       publisher: 'Postext',
+      subjects: ['Mapas', 'Cartas & viajes', ' '],
       modified: new Date(Date.UTC(2026, 9, 4, 12, 0, 0, 500)),
     },
     items: [
@@ -62,6 +63,8 @@ describe('buildOpf', () => {
     expect(opf).toContain('<dc:creator id="creator-2">Luis Gómez</dc:creator>');
     expect(opf).toContain('<meta refines="#creator-1" property="role" scheme="marc:relators">aut</meta>');
     expect(opf).toContain('<dc:date>2026-10-04</dc:date>');
+    expect(opf.match(/<dc:subject>/g)).toHaveLength(2);
+    expect(opf).toContain('<dc:subject>Cartas &amp; viajes</dc:subject>');
     expect(opf).toContain('<meta property="dcterms:modified">2026-10-04T12:00:00Z</meta>');
     expect(opf).toContain('<meta property="schema:accessibilityHazard">none</meta>');
     expect(opf).toContain('<meta property="schema:accessibilitySummary">Prueba.</meta>');

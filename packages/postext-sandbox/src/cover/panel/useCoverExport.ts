@@ -15,6 +15,8 @@ import type { Warning } from '../../warnings/types.js';
 import type { CoverState } from '../useCover.js';
 import { canvasJpeg, paintCoverZone } from '../paintCover.js';
 import { coverFileName as fileName, writeCoverPdf } from '../coverPdf.js';
+import { canvasPng, paintCoverProof } from '../coverProof.js';
+import { getGuides } from '../coverGuides.js';
 
 export interface CoverExport {
   busy: boolean;
@@ -24,6 +26,8 @@ export interface CoverExport {
   findings: readonly Warning[] | null;
   exportPdf: () => Promise<void>;
   exportFront: () => Promise<void>;
+  /** The whole sheet at 300 DPI with the guides that are on. */
+  exportProof: () => Promise<void>;
 }
 
 export function useCoverExport(state: CoverState): CoverExport {
@@ -75,5 +79,17 @@ export function useCoverExport(state: CoverState): CoverExport {
     downloadBytes(jpeg, `${fileName(`${built.sheets.version}-front`)}.jpg`, 'image/jpeg');
   }, [built, doc, labels.coverPreviewFailed]);
 
-  return { busy, progress, error, findings, exportPdf, exportFront };
+  const exportProof = useCallback(async () => {
+    if (!built || !doc) return;
+    const canvas = paintCoverProof(built, doc, getGuides().families);
+    const png = canvas ? await canvasPng(canvas) : null;
+    if (canvas) { canvas.width = 0; canvas.height = 0; }
+    if (!png) {
+      setError(labels.coverPreviewFailed);
+      return;
+    }
+    downloadBytes(png, `${base}-proof.png`, 'image/png');
+  }, [built, doc, base, labels.coverPreviewFailed]);
+
+  return { busy, progress, error, findings, exportPdf, exportFront, exportProof };
 }

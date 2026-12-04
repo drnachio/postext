@@ -110,6 +110,37 @@ export function pageImages(recipe: RecipeMedia, locale: Locale): PageImage[] {
   });
 }
 
+export interface ShotImage {
+  /** 1-based, in the order the capture took them. */
+  n: number;
+  src: string;
+  thumb: string;
+  w: number;
+  h: number;
+  /** The write-up's caption (frontmatter `shots`): alt text and the line
+   *  under the picture. */
+  caption: string;
+}
+
+/** The pictures of the running pen a developer recipe shows in place of
+ *  its pages (`capture.shots`, #1781), captioned by the write-up the page
+ *  shows (its own, or the English one while a translation is missing). */
+export function shotImages(recipe: RecipeMedia, locale: Locale): ShotImage[] {
+  const hit = captureVariantFor(recipe, locale);
+  const shots = hit?.data.shots;
+  if (!hit || !shots?.length) return [];
+  const { variant, data } = hit;
+  const captions = (recipe.writeups?.[locale] ?? recipe.writeups?.en)?.frontmatter.shots ?? [];
+  return shots.map((shot, i) => ({
+    n: i + 1,
+    src: mediaUrl(recipe.slug, variant, shot.file, data.hash8),
+    thumb: mediaUrl(recipe.slug, variant, shot.thumb, data.hash8),
+    w: shot.w,
+    h: shot.h,
+    caption: captions[i] ?? "",
+  }));
+}
+
 /** The edge the edition's book is bound on: `"right"` when its capture
  *  says so (the light table then lays the spreads out mirrored). */
 export function spreadBinding(recipe: RecipeMedia, locale: Locale): "left" | "right" {

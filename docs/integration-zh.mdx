@@ -3,7 +3,7 @@
 export const metadata = {
   title: '集成：内容系统中的Postext',
   sidebarTitle: '集成',
-  description: 'Postext能为显示排版页面的内容管理、编辑或审校系统提供什么：文字几何、在修订后依然有效的锚点、批注标记和可嵌入的页面查看器，以及哪些事留给宿主系统',
+  description: 'Postext能为显示排版页面的内容管理、编辑或审校系统，或者阅读应用，提供什么：文字几何、在修订后依然有效的锚点、批注标记和可嵌入的页面查看器，以及哪些事留给宿主系统',
   lang: 'zh',
   lastUpdated: '2026-12-04',
   readingTime: '5分钟',
@@ -16,6 +16,8 @@ export const metadata = {
 **内容系统显示书的真实页面，让人指向其中的文字，再在页面上画出自己的标记。页面上的事交给Postext，工作流程留在系统里。**
 
 一个在内容管理系统里写书、改书的团队，想看到页面印出来的样子：在第37页选中一句话，给它加一条评论，划掉一个词并在行间写上改法；作者重写这一段之后，还要能找回那条评论。每一步都要知道一段文字落在排好的页面上的什么位置，而这正是Postext计算的东西。
+
+同样的问题也来自出版的另一端。阅读应用、电子书阅读器或学习平台显示的是成书，让读者给段落涂上高亮、在页边写附注，并在下一版里再找到它们。[阅读应用和其他查看器](/zh/docs/integration-readers)把两者都完整走了一遍，一支荧光笔和一本读者笔记本，还说明了怎样在应用自己绘制的查看器里显示同样的标记。
 
 集成API用书的Markdown原文回答四个问题：
 
@@ -105,5 +107,6 @@ npm install postext postext-viewer
 - 要显示页面并响应选区，从[查看器](/zh/docs/integration-viewer)开始。这是最短的路：一次调用，几个事件。
 - 要在系统已经显示的页面上作画（[命令行](/zh/docs/command-line)生成的PNG文件、HTML渲染器、你自己的canvas），使用[页面上的文字](/zh/docs/integration-geometry)和[批注标记](/zh/docs/integration-marks)，它们给出可以叠在图像上的SVG。
 - 要在文字变动时让评论留在原处，先读[锚点与修改](/zh/docs/integration-anchors)，再设计数据表：存锚点，不要只存偏移量。
+- 要让读者在你的阅读应用或查看器里给书加高亮和附注，照着[阅读应用和其他查看器](/zh/docs/integration-readers)中的两个完整例子去做。
 
 [排版食谱](/zh/cookbook)中有一个面向开发者的部分，用可运行的小例子演示每一步，每个例子都有自己的CodePen。

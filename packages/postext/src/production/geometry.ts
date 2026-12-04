@@ -116,11 +116,12 @@ export function mirrorSheet(sheet: ProductionSheet): ProductionSheet {
 export function softcoverSheet(trim: TrimMm, spine: number, m: ResolvedBindingMeasures, flaps: boolean): ProductionSheet {
   const b = m.bleed;
   const panelW = flaps ? trim.width - m.flapFoldInset : trim.width;
+  const hinge = Math.max(m.hingeScore, m.hingeClear ?? 0);
   const panels: Panel[] = [
     ...(flaps ? [{ name: 'flapBack' as const, width: m.flapWidth }] : []),
-    { name: 'back', width: panelW, clearRight: m.hingeScore },
-    { name: 'spine', width: spine, safeX: spineSafeMargin(spine) },
-    { name: 'front', width: panelW, clearLeft: m.hingeScore },
+    { name: 'back', width: panelW, clearRight: hinge },
+    { name: 'spine', width: spine, safeX: m.spineSafe ?? spineSafeMargin(spine) },
+    { name: 'front', width: panelW, clearLeft: hinge },
     ...(flaps ? [{ name: 'flapFront' as const, width: m.flapWidth }] : []),
   ];
   const zones = row(panels, b, b, trim.height, m.safeMargin, 0);
@@ -164,11 +165,11 @@ export function caseSheet(trim: TrimMm, caseSpine: number, m: ResolvedBindingMea
   const t = m.turnIn;
   const board = caseBoard(trim, m);
   const panels: Panel[] = [
-    { name: 'back', width: board.width, clearLeft: m.board },
+    { name: 'back', width: board.width, clearLeft: m.board, ...(m.hingeClear ? { clearRight: m.hingeClear } : {}) },
     { name: 'jointBack', width: m.joint },
-    { name: 'spine', width: caseSpine, safeX: spineSafeMargin(caseSpine) },
+    { name: 'spine', width: caseSpine, safeX: m.spineSafe ?? spineSafeMargin(caseSpine) },
     { name: 'jointFront', width: m.joint },
-    { name: 'front', width: board.width, clearRight: m.board },
+    { name: 'front', width: board.width, clearRight: m.board, ...(m.hingeClear ? { clearLeft: m.hingeClear } : {}) },
   ];
   const zones = row(panels, t, t, board.height, m.safeMargin, m.board);
   const width = panels.reduce((w, p) => w + p.width, 0);
@@ -204,7 +205,7 @@ export function jacketSheet(trim: TrimMm, caseSpine: number, m: ResolvedBindingM
   const panels: Panel[] = [
     { name: 'flapBack', width: m.jacketFlapWidth },
     { name: 'back', width: panelW },
-    { name: 'spine', width: spine, safeX: spineSafeMargin(spine) },
+    { name: 'spine', width: spine, safeX: m.spineSafe ?? spineSafeMargin(spine) },
     { name: 'front', width: panelW },
     { name: 'flapFront', width: m.jacketFlapWidth },
   ];

@@ -1,0 +1,51 @@
+---
+title: "Le carnet du lecteur : des notes sur ce qu'il sélectionne"
+summary: "Sélectionnez un passage d'un manuel et écrivez une note : les mots se teintent, un drapeau numéroté va dans la marge et un carnet les recense."
+plain: "Un manuel d'histoire dans une application d'étude. On sélectionne des mots et une fiche s'ouvre dessous pour écrire une note. Les mots se teintent et reçoivent une étiquette numérotée dans la marge. Les notes sont listées à côté du livre."
+description: "Les notes d'une application d'étude sur postext-viewer : fiche sous la sélection, marques de note à drapeau, ancres sur l'appareil et carnet de toutes."
+question: "Comment laisser les lecteurs écrire une note sur un passage qu'ils sélectionnent et retrouver leurs notes ?"
+aliases: ["notes du lecteur", "annotations", "application d'étude", "carnet", "notes en marge", "marques de note", "annotationclick", "textAnchor", "resolveAnchor", "pageToClient", "bulle"]
+shots: ["L'application d'étude à l'ouverture : trois notes sur le chapitre 4, chaque passage teinté avec un drapeau numéroté dans la marge extérieure, et le carnet qui les liste avec leurs mots et leur page.", "Un passage sélectionné et une fiche ouverte dessous, avec les mots dont elle parle et la note en cours d'écriture.", "La nouvelle note prend le numéro 3 et les suivantes montent d'un numéro ; un appui sur le drapeau 4 ouvre cette note sur la page, avec Modifier et Supprimer, et le carnet la signale."]
+---
+
+## Ce que vous allez composer
+
+Un chapitre d'un manuel d'histoire, *When books became cheap* (« Quand les livres devinrent bon marché »), dans une application d'étude. Une élève sélectionne un passage et une fiche s'ouvre dessous, avec les mots cités et une zone où écrire. À l'enregistrement, le passage se teinte et un drapeau numéroté se place dans la large marge extérieure. Le drapeau, ou les mots teintés, ouvrent la note sur la page, avec des boutons pour la modifier ou la supprimer. Le carnet, à droite, liste toutes les notes dans l'ordre de lecture, avec leurs mots et leur page : la fiche de révision qu'on se fait en lisant. Les notes restent sur l'appareil sous forme d'ancres, si bien qu'une édition corrigée du manuel les garde sur leurs mots.
+
+## Préparation
+
+### 1 · Enregistrer chaque note avec une ancre
+
+<Excerpt region="store" />
+
+L'application enregistre une note comme son texte plus une ancre du passage (`textAnchor`) : la plage, les mots et un peu de contexte de part et d'autre. À l'ouverture, `resolveAnchor` retrouve chaque passage dans l'édition présente. Une correction de l'éditeur une page plus tôt décale les positions ; l'ancre retrouve les mots, et seul un passage supprimé se perd.
+
+### 2 · Faire d'une sélection une marque de note
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. La visionneuse signale une sélection terminée comme une plage du Markdown, et l'application ouvre sa fiche pour elle. Une note enregistrée est une marque `note` : elle teinte ses mots et place un drapeau dans la marge, `noteSide: 'end'` envoyant tous les drapeaux dans la marge extérieure. Les étiquettes sont les numéros des notes dans l'ordre de lecture : une note écrite au début du chapitre fait monter les numéros suivants, comme dans un livre imprimé.
+
+### 3 · Ouvrir la fiche sous les mots
+
+<Excerpt region="card" />
+
+Une seule fiche sert aux deux usages : écrire, avec les mots cités, une zone de texte et Enregistrer ; lire, avec la note et Modifier ou Supprimer. `rangeRects` donne la dernière ligne du passage en pixels de page et `pageToClient` la convertit en pixels de fenêtre : la fiche reste sous les mots à tout zoom et les suit au défilement.
+
+### 4 · Garder le carnet à côté des pages
+
+<Excerpt region="notebook" />
+
+Le carnet, ce sont les mêmes enregistrements dans l'ordre de lecture. Un appui sur une entrée amène ses mots à l'écran avec `revealAnnotation` et ouvre sa fiche, et l'entrée reste signalée tant que la fiche est ouverte.
+
+## Variantes
+
+### Surligner d'abord, écrire ensuite
+
+Beaucoup de lecteurs marquent un passage et y reviennent plus tard. <RecipeLink slug="reader-highlighter" /> garde des surlignages en couleurs sur les mêmes ancres ; une note peut commencer par en être un.
+
+### Exporter le carnet en Markdown
+
+Les ancres gardent les mots de chaque passage : le carnet s'écrit en fiche de révision en quelques lignes.
+
+```js
+const sheet = notes.map(({ range, body }) => `> ${plain(range)}\n\n${body}`).join('\n\n');
+```

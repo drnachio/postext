@@ -5,7 +5,7 @@
 
 import { createCanvas, type Canvas } from '@napi-rs/canvas';
 import type { VDTDocument } from 'postext';
-import { buildCover, coverZoneBox, type BuildCoverIssue, type BuiltCover, type CoverSheetKind } from 'postext/production';
+import { buildCover, coverGuideShapes, coverZoneBox, paintGuides, type BuildCoverIssue, type BuiltCover, type CoverSheetKind } from 'postext/production';
 import { CliError, Options, UsageError } from '../args';
 import type { FontSet } from '../fonts';
 import type { Book } from '../input';
@@ -96,5 +96,27 @@ export async function paintCover(cover: LaidOutCover, zone: string, options: Pai
     g.fillRect(0, 0, out.width, out.height);
   }
   g.drawImage(painted, box.x * scale, box.y * scale, box.width * scale, box.height * scale, 0, 0, out.width, out.height);
+  return out;
+}
+
+/** The whole sheet, bleed or turn-in included and the marks' room cut
+ *  off, with the trim, the folds, the safe areas and the platform's
+ *  barcode box drawn over it: a proof to check against a printer's
+ *  template (#1776). */
+export async function paintCoverProof(cover: LaidOutCover, options: PaintOptions, reporter: Reporter): Promise<Canvas> {
+  const { doc, built } = cover;
+  const painted = await paintPage(cover.book, { doc, page: doc.pages[0]!, position: 1, label: 'cover', chapter: 1 }, options, reporter);
+  const scale = options.dpi / (doc.config.page.dpi || 300);
+  const k = options.dpi / 25.4;
+  const out = createCanvas(Math.max(1, Math.round(built.sheet.width * k)), Math.max(1, Math.round(built.sheet.height * k)));
+  const g = out.getContext('2d');
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, out.width, out.height);
+  // The sheet's corner on the painted page: the marks' room, less the
+  // bleed round the trim.
+  const x0 = Math.max(0, doc.trimOffset) * scale - built.sheet.trim.x * k;
+  const y0 = Math.max(0, doc.trimOffset) * scale - built.sheet.trim.y * k;
+  g.drawImage(painted, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+  paintGuides(g, coverGuideShapes(built), k);
   return out;
 }

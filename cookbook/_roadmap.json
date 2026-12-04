@@ -460,6 +460,60 @@
       ],
       "gaps": [],
       "explainsWarnings": []
+    },
+    {
+      "slug": "reader-highlighter",
+      "number": 223,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 130,
+      "level": 2,
+      "title": {
+        "en": "A reader's highlighter: select a passage, pick a colour",
+        "es": "Un subrayador para el lector: selecciona un pasaje, elige un color"
+      },
+      "features": {
+        "primary": [
+          "annotation-marks",
+          "text-anchors"
+        ],
+        "also": [
+          "page-viewer",
+          "text-geometry"
+        ]
+      },
+      "answers": [
+        "Q257"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "reader-notebook",
+      "number": 224,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 140,
+      "level": 2,
+      "title": {
+        "en": "A reader's notebook: notes on the passages they select",
+        "es": "Un cuaderno para el lector: notas sobre los pasajes que selecciona"
+      },
+      "features": {
+        "primary": [
+          "annotation-marks",
+          "text-anchors"
+        ],
+        "also": [
+          "page-viewer",
+          "text-geometry"
+        ]
+      },
+      "answers": [
+        "Q258"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
     }
   ]
 }

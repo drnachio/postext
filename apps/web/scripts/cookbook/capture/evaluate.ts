@@ -139,7 +139,14 @@ export function evaluate(
     if (run.card.png) previews.set("card.png", run.card.png);
     if (run.card.ogPng) previews.set("og.png", run.card.ogPng);
   }
+  // The pictures of the running pen weigh on the page, not on C20's budget
+  // for page images: they go in after the sum.
   const bytes = [...files.values()].reduce((sum, b) => sum + b.length, 0);
+  run.shots.forEach((shot, i) => {
+    files.set(`s${pad(i + 1)}.webp`, shot.full);
+    files.set(`s${pad(i + 1)}.s.webp`, shot.thumb);
+    if (shot.png) previews.set(`s${pad(i + 1)}.png`, shot.png);
+  });
   const pdfBytes = run.pdf?.bytes ?? null;
   const pdfPages = pdfBytes ? pdfPageCount(pdfBytes) : null;
   if (pdfBytes) files.set(`${slug}.pdf`, pdfBytes);
@@ -262,6 +269,13 @@ export function evaluate(
     spreads,
     ...(facts.binding === "right" ? { binding: "right" as const } : {}),
     card: { file: "card.webp", file480: "card.480.webp", w: 960, h: 720, mode: meta.capture.card },
+    ...(run.shots.length
+      ? {
+          shots: run.shots.map((shot, i) => ({
+            file: `s${pad(i + 1)}.webp`, thumb: `s${pad(i + 1)}.s.webp`, w: shot.w, h: shot.h, bytes: shot.full.length,
+          })),
+        }
+      : {}),
     og: { file: "og.jpg", w: 580, h: 622 },
     ...(pdfBytes ? { pdf: { file: `${slug}.pdf`, bytes: pdfBytes.length, pages: pdfPages ?? 0 } } : {}),
     ...(bundle ? { sandbox: sandboxEntry(slug, { ...run.sandbox!, bytes: bundle }, meta) } : {}),
@@ -309,6 +323,7 @@ export function variantFilesExist(dir: string, v: CaptureVariant): boolean {
   const names = [
     ...v.pages.flatMap((p) => [p.file, p.strip]), v.card.file, v.card.file480, v.og.file,
     ...(v.pdf ? [v.pdf.file] : []), ...(v.sandbox ? [v.sandbox.file] : []),
+    ...(v.shots ?? []).flatMap((s) => [s.file, s.thumb]),
   ];
   return names.every((name) => fs.existsSync(path.join(dir, name)));
 }
@@ -317,7 +332,8 @@ export function variantFilesExist(dir: string, v: CaptureVariant): boolean {
 export function sameFiles(old: CaptureVariant, next: CaptureVariant): boolean {
   return old.pages.length === next.pages.length
     && old.pages.every((p, i) => p.n === next.pages[i].n && p.file === next.pages[i].file && p.strip === next.pages[i].strip)
-    && !!old.pdf === !!next.pdf;
+    && !!old.pdf === !!next.pdf
+    && (old.shots?.length ?? 0) === (next.shots?.length ?? 0);
 }
 
 /** Writes `bytes` to `file` through a temporary file, unless they are there already. */

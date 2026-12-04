@@ -16,14 +16,15 @@
   "gotchas": [],
   "related": ["selection-as-markdown-range", "own-canvas-page-view", "search-results-on-pages", "book-in-a-page-viewer"],
   "engine": { "postext": "1.103.0" },
-  "kit": ["core", "fonts", "viewer"],
+  "kit": ["core", "fonts", "viewer", "shots"],
   "sample": { "locales": ["en", "es"] },
   "capture": {
     "hero": 1,
     "card": "screenshot",
     "selector": "#pages",
     "viewport": { "width": 1140, "height": 900 },
-    "pages": "all"
+    "pages": "all",
+    "shots": [{}, { "state": "later" }]
   },
   "credits": {
     "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],

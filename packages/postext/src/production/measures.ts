@@ -34,7 +34,9 @@ export function resolveBindingMeasures(
   const out = {} as ResolvedBindingMeasures;
   for (const key of Object.keys(merged) as (keyof BindingMeasures)[]) {
     const own = overrides?.[key];
-    out[key] = own !== undefined ? own : resolveLength(merged[key], trim);
+    const length = merged[key];
+    if (own !== undefined) out[key] = own;
+    else if (length !== undefined) out[key] = resolveLength(length, trim);
   }
   return out;
 }

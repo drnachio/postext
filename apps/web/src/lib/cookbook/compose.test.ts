@@ -18,6 +18,7 @@ const KIT: Record<KitBlock, string> = {
   cyrillic: "// ─── Kit · cyrillic\nfunction kitCyrillicFonts() {}",
   book: "// ─── Kit · book\nfunction showBook() {}",
   comics: "// ─── Kit · comics\nfunction loadComicFonts() {}",
+  shots: "// ─── Kit · shots\nfunction kitShots() {}",
 };
 
 const SCRIPT = [
@@ -158,7 +159,7 @@ describe("composePen", () => {
 
   it("composes against the real kit", () => {
     const kit = readKit();
-    expect(Object.keys(kit).sort()).toEqual(["arabic", "book", "cjk", "comics", "core", "cyrillic", "fonts", "images", "pdf", "viewer"]);
+    expect(Object.keys(kit).sort()).toEqual(["arabic", "book", "cjk", "comics", "core", "cyrillic", "fonts", "images", "pdf", "shots", "viewer"]);
     const pen = composePen(sources(), { sample: { locales: ["en"] }, kit: ["core", "fonts", "viewer", "pdf", "images", "cjk"] }, "en", { kit });
     expect(pen.js).toContain("function fontsourceResolver(");
     expect(pen.js).toContain("function offerPdf(");

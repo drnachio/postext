@@ -34,7 +34,12 @@ export function VersionFields({ production, version, measures, onChange }: {
       <SelectInput
         label={labels.coverBinding}
         value={bindingId}
-        options={profiles.map((p) => ({ value: p.id, label: profileName(labels, p, BUILT_IN_BINDING_PROFILES.some((b) => b.id === p.id) && !(production?.bindings ?? []).some((b) => b.id === p.id)) }))}
+        options={profiles.map((p) => ({
+          value: p.id,
+          label: profileName(labels, p, BUILT_IN_BINDING_PROFILES.some((b) => b.id === p.id) && !(production?.bindings ?? []).some((b) => b.id === p.id)),
+          // The platform a print-on-demand profile is for.
+          ...(p.printer ? { description: p.printer } : {}),
+        }))}
         onChange={(binding) => onChange({ binding })}
       />
       <TextInput label={labels.coverIsbn} value={version.isbn ?? ''} onChange={(v) => onChange({ isbn: text(v) })} placeholder="978-…" widthCh={18} />
@@ -50,6 +55,16 @@ export function VersionFields({ production, version, measures, onChange }: {
           variant="segmented"
           options={[{ value: 'printed', label: labels.coverCasePrinted }, { value: 'cloth', label: labels.coverCaseCloth }]}
           onChange={(m) => onChange({ caseMaterial: m === 'cloth' ? 'cloth' : 'printed' })}
+        />
+      )}
+      {profile?.barcodeBox && (
+        <SelectInput
+          label={labels.coverBarcodeBy}
+          tooltip={labels.coverBarcodeByTooltip}
+          value={version.barcodeBy ?? (version.isbn ? 'book' : 'printer')}
+          variant="segmented"
+          options={[{ value: 'book', label: labels.coverBarcodeByBook }, { value: 'printer', label: labels.coverBarcodeByPrinter }]}
+          onChange={(by) => onChange({ barcodeBy: by === 'printer' ? 'printer' : 'book' })}
         />
       )}
       <ToggleSwitch
@@ -73,7 +88,7 @@ export function VersionFields({ production, version, measures, onChange }: {
       <NumberInput
         label={labels.coverSpineMinText}
         tooltip={labels.coverSpineMinTextTooltip}
-        value={version.spineText?.minSpine ?? DEFAULT_SPINE_TEXT.minSpine}
+        value={version.spineText?.minSpine ?? profile?.spineText?.minSpine ?? DEFAULT_SPINE_TEXT.minSpine}
         isDefault={version.spineText?.minSpine === undefined}
         onReset={() => onChange({ spineText: spineTextWithout(version, 'minSpine') })}
         min={0}
@@ -81,6 +96,17 @@ export function VersionFields({ production, version, measures, onChange }: {
         step={0.5}
         suffix="mm"
         onChange={(minSpine) => onChange({ spineText: { ...version.spineText, minSpine } })}
+      />
+      <NumberInput
+        label={labels.coverSpineMinPages}
+        value={version.spineText?.minPages ?? profile?.spineText?.minPages ?? 0}
+        isDefault={version.spineText?.minPages === undefined}
+        onReset={() => onChange({ spineText: spineTextWithout(version, 'minPages') })}
+        min={0}
+        max={2000}
+        step={1}
+        suffix={labels.coverPagesUnit}
+        onChange={(minPages) => onChange({ spineText: { ...version.spineText, minPages } })}
       />
       {measures && (
         <CollapsibleSection title={labels.coverVersionMeasures} sectionId="cover-version-measures" variant="subsection">
@@ -92,10 +118,11 @@ export function VersionFields({ production, version, measures, onChange }: {
               <NumberInput
                 key={k}
                 label={labels[`coverMeasure_${k}` as keyof SandboxLabels] as string}
-                value={Math.round((version.overrides?.[k] ?? measures[k]) * 100) / 100}
+                value={Math.round((version.overrides?.[k] ?? measures[k] ?? 0) * 100) / 100}
                 isDefault={version.overrides?.[k] === undefined}
                 onReset={() => onChange({ overrides: overridesWith(version, k, undefined) })}
-                min={0}
+                // A board wider than the trim has a negative setback.
+                min={k === 'boardSetback' ? -50 : 0}
                 max={200}
                 step={0.5}
                 suffix="mm"
@@ -116,7 +143,7 @@ function overridesWith(version: ProductionVersion, key: keyof BindingMeasures, m
   return Object.keys(next).length > 0 ? next : undefined;
 }
 
-function spineTextWithout(version: ProductionVersion, key: 'minSpine' | 'direction'): ProductionVersion['spineText'] {
+function spineTextWithout(version: ProductionVersion, key: 'minSpine' | 'minPages' | 'direction'): ProductionVersion['spineText'] {
   const next = { ...version.spineText };
   delete next[key];
   return Object.keys(next).length > 0 ? next : undefined;

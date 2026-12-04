@@ -149,4 +149,12 @@ pick(piece.pageIndex, piece.rect.x + piece.rect.width / 2, piece.rect.y + piece.
 view.revealRange({ start, end: start });
 $('title').textContent = t({ en: 'Markdown source', es: 'Original en Markdown' });
 
-// @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here
+// The states the Cookbook photographs: a click further on in the chapter.
+kitShots({ later: () => {
+  const at = markdown.indexOf('\n\n', Math.floor(markdown.length * 0.6)) + 2;
+  const [hit] = rangeRects(doc, { start: at, end: at + 12 });
+  pick(hit.pageIndex, hit.rect.x + 4, hit.rect.y + hit.rect.height / 2);
+  view.revealRange({ start: at, end: at + 12 });
+} });
+
+// @kit core fonts viewer shots · the Cookbook inlines cookbook/_kit/*.js here

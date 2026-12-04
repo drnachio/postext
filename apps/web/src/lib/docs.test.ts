@@ -1,7 +1,7 @@
 import GithubSlugger from "github-slugger";
 import { describe, expect, it } from "vitest";
 import { CONFIGURATION_SLUG, movedConfigurationAnchors, oldConfigurationAnchors } from "./anchors/configurationAnchors";
-import { extractToc, getAllDocs, getDocSource } from "./docs";
+import { appendToSections, extractSearchSections, extractToc, getAllDocs, getDocSource, normalizeSource } from "./docs";
 import { docPart } from "./docParts";
 import { fragmentId, oldAnchorUrl, resolveOldAnchor } from "./anchors/oldAnchors";
 
@@ -38,7 +38,7 @@ const CHAPTER_PAGES: Record<string, string[]> = {
   "document-format": ["document-format-directives", "document-format-inline", "document-format-notes-references", "document-format-resources", "document-format-videos"],
   sandbox: ["sandbox-design-checks", "sandbox-composed-pages", "sandbox-previews", "sandbox-books-saving", "sandbox-embedding"],
   "composed-pages": ["composed-pages-figures"],
-  integration: ["integration-geometry", "integration-anchors", "integration-marks", "integration-viewer"],
+  integration: ["integration-geometry", "integration-anchors", "integration-marks", "integration-viewer", "integration-readers"],
 };
 
 /** The three guides of Part III (#880, #1514), after the Sandbox and its pages: a
@@ -49,6 +49,29 @@ const GUIDE_PAGES = ["composed-page-books", "migrating-to-composed-pages", "inde
 /** The chapter a page belongs to ("" for a chapter). */
 const parentOf = (slug: string) =>
   CONFIGURATION_PAGES.includes(slug) ? CONFIGURATION_SLUG : (Object.entries(CHAPTER_PAGES).find(([, pages]) => pages.includes(slug))?.[0] ?? "");
+
+describe("CRLF doc sources (#1779)", () => {
+  const lf = "{/* docs/x-en.mdx */}\n\n## Knuth-Plass: Seeing the Whole Paragraph\n\nText.\n\n### Detail\n\nMore.\n";
+  const crlf = "\uFEFF" + lf.replace(/\n/g, "\r\n");
+
+  it("reads the same headings whatever the line endings", () => {
+    expect(extractToc(crlf)).toEqual(extractToc(lf));
+    expect(extractToc(crlf).map((t) => t.text)).toEqual(["Knuth-Plass: Seeing the Whole Paragraph", "Detail"]);
+  });
+
+  it("appends section blocks and search sections on CRLF sources", () => {
+    const blocks = { detail: "<Strip />" };
+    expect(appendToSections(crlf, blocks)).toContain("<Strip />");
+    expect(extractSearchSections("x", crlf, "X").map((s) => s.sectionTitle)).toEqual(
+      extractSearchSections("x", lf, "X").map((s) => s.sectionTitle),
+    );
+  });
+
+  it("normalizes a source to LF without a byte-order mark", () => {
+    expect(normalizeSource(crlf)).toBe(lf);
+    expect(normalizeSource("a\rb")).toBe("a\nb");
+  });
+});
 
 describe("docs table of contents", () => {
   const docs = getAllDocs();
@@ -117,7 +140,7 @@ describe("docs table of contents", () => {
     }
   });
 
-  it("numbers the pages 1 to 60 and gives Part II the Configuration reference, the craft pages, Comics, Music notation, Exercises, Composed pages, Special inks and die-cuts and Print covers, and Part III the Sandbox, the two guides, the skill, the command line, WebMCP and Integration", () => {
+  it("numbers the pages 1 to 61 and gives Part II the Configuration reference, the craft pages, Comics, Music notation, Exercises, Composed pages, Special inks and die-cuts and Print covers, and Part III the Sandbox, the two guides, the skill, the command line, WebMCP and Integration", () => {
     expect(docs.map((d) => d.locales.en!.order)).toEqual(docs.map((_, i) => i + 1));
     expect(order("configuration")).toBe(4);
     expect(CONFIGURATION_PAGES.map((slug) => order(slug))).toEqual(CONFIGURATION_PAGES.map((_, i) => 5 + i));
@@ -139,7 +162,7 @@ describe("docs table of contents", () => {
     }
     expect([order("contributing"), order("sandbox"), order("skill"), order("command-line"), order("webmcp")]).toEqual([43, 44, 53, 54, 55]);
     expect(GUIDE_PAGES.map((slug) => order(slug))).toEqual([50, 51, 52]);
-    expect(["integration", ...CHAPTER_PAGES.integration!].map((slug) => order(slug))).toEqual([56, 57, 58, 59, 60]);
+    expect(["integration", ...CHAPTER_PAGES.integration!].map((slug) => order(slug))).toEqual([56, 57, 58, 59, 60, 61]);
   });
 
   it("sets the pages of the Configuration reference under its entry page, in every language", () => {

@@ -65,3 +65,19 @@ export function spineFromRuns(runs: readonly PageRun[], signature: number | unde
   });
   return { pages, blanks, block, spine: block + allowance };
 }
+
+/** The spine of a book printed on a platform's paper of a known
+ *  thickness per page (`caliper`, mm): pages × caliper, plus `allowance`.
+ *  The book's own paper runs only give the page count. */
+export function spineFromCaliper(count: number, signature: number | undefined, caliper: number, allowance: number): SpineReading {
+  const { pages, blanks } = signaturePages(count, signature);
+  const block = pages * caliper;
+  return { pages, blanks, block, spine: block + allowance };
+}
+
+/** The finished spine a step table gives for `pages`, mm: the first step
+ *  that holds the count, the last for any count beyond. */
+export function spineFromTable(table: readonly { upToPages: number; mm: number }[], pages: number): number {
+  const step = table.find((s) => pages <= s.upToPages) ?? table[table.length - 1];
+  return step?.mm ?? 0;
+}

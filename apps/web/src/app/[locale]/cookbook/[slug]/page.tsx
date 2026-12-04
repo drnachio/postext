@@ -6,6 +6,7 @@ import { preload } from "react-dom";
 import "@/components/cookbook/cookbook.css";
 import "@/components/cookbook/recipe.css";
 import { LightTable } from "@/components/cookbook/recipe/LightTable";
+import { ShotDesk } from "@/components/cookbook/recipe/ShotDesk";
 import { formatKb, LICENSES, recipeView, type RecipeView } from "@/components/cookbook/recipe/model";
 import { RecipeActionBar, RecipeActions, type RecipeActionsData } from "@/components/cookbook/recipe/RecipeActions";
 import { SOURCES_ID, wholeCodeUrl, type RecipeSourcesPayload } from "@/components/cookbook/recipe/sources";
@@ -23,7 +24,7 @@ import { cardImage, sandboxLink } from "@/lib/cookbook/images";
 import { getRecipe, getVisibleRecipes, writeupFor } from "@/lib/cookbook/recipes";
 import type { Locale } from "@/lib/cookbook/types";
 import { SITE_NAME, SITE_URL, buildMetadata, localizedUrl } from "@/lib/seo";
-import { htmlLang } from "@/i18n/locales";
+import { htmlDir, htmlLang } from "@/i18n/locales";
 import { PlainSummary } from "@/components/brand/PlainSummary";
 import { RecipeSandboxTarget } from "@/components/landing/SandboxCta";
 
@@ -68,7 +69,9 @@ function jsonLd(view: RecipeView, t: Awaited<ReturnType<typeof getTranslations>>
   const { recipe, registry, locale, chapter } = view;
   const { meta } = recipe;
   const card = cardImage(recipe, locale);
-  const hero = view.spreads[view.heroSpread]?.flatMap((i) => (i === null ? [] : [view.pages[i].src])) ?? [];
+  const hero = view.shots.length
+    ? view.shots.map((shot) => shot.src)
+    : (view.spreads[view.heroSpread]?.flatMap((i) => (i === null ? [] : [view.pages[i].src])) ?? []);
   const cookbookUrl = localizedUrl(locale, "/cookbook");
   const dependencies = [`postext >= ${meta.engine.postext}`, ...(meta.engine.postextPdf ? [`postext-pdf >= ${meta.engine.postextPdf}`] : [])];
   const about = meta.features.primary
@@ -155,9 +158,12 @@ export default async function RecipePage({ params }: { params: Params }) {
   const plain = view.writeup.frontmatter.plain;
   const { pen, pages, spreads, heroSpread, binding } = view;
 
-  // The first spread is the page's largest paint.
-  for (const i of spreads[heroSpread] ?? []) {
-    if (i !== null && pages[i]) preload(pages[i].src, { as: "image", fetchPriority: "high" });
+  // The first spread (or picture of the pen) is the page's largest paint.
+  if (view.shots.length) preload(view.shots[0].src, { as: "image", fetchPriority: "high" });
+  else {
+    for (const i of spreads[heroSpread] ?? []) {
+      if (i !== null && pages[i]) preload(pages[i].src, { as: "image", fetchPriority: "high" });
+    }
   }
 
   const data: RecipeActionsData = {
@@ -197,17 +203,24 @@ export default async function RecipePage({ params }: { params: Params }) {
         <div className="cb-container">
           <RecipeAsideMobile view={view} t={t} />
         </div>
-        <LightTable
-          pages={pages}
-          spreads={spreads}
-          binding={binding}
-          initial={heroSpread}
-          total={view.capture?.specimen.pages ?? pages.length}
-          title={view.title}
-          textHref={`/${locale}/cookbook/${slug}.md`}
-        >
-          <Tombstone view={view} t={t} />
-        </LightTable>
+        {view.shots.length ? (
+          // A developer recipe shown by its running pen (#1781).
+          <ShotDesk shots={view.shots} rtl={htmlDir(locale) === "rtl"} textHref={`/${locale}/cookbook/${slug}.md`}>
+            <Tombstone view={view} t={t} />
+          </ShotDesk>
+        ) : (
+          <LightTable
+            pages={pages}
+            spreads={spreads}
+            binding={binding}
+            initial={heroSpread}
+            total={view.capture?.specimen.pages ?? pages.length}
+            title={view.title}
+            textHref={`/${locale}/cookbook/${slug}.md`}
+          >
+            <Tombstone view={view} t={t} />
+          </LightTable>
+        )}
 
         <div className="cb-container cb-body">
           {/* A fallback write-up (English on a Chinese page) says its language. */}

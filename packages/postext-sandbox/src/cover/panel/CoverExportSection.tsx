@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Image as ImageIcon } from 'lucide-react';
+import { Download, Image as ImageIcon, Ruler } from 'lucide-react';
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { titleFor } from '../../sidebar/WarningsPanel/titles.js';
 import { Button } from '../../ui/index.js';
@@ -20,6 +20,7 @@ export function CoverExportSection({ state }: { state: CoverState }) {
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" icon={<Download size={13} />} disabled={!ready || ex.busy} onClick={() => void ex.exportPdf()}>{labels.coverExportPdf}</Button>
         <Button variant="outline" size="sm" icon={<ImageIcon size={13} />} disabled={!ready || !state.built?.sheet.zones.some((z) => z.name === 'front')} onClick={() => void ex.exportFront()}>{labels.coverExportFront}</Button>
+        <Button variant="outline" size="sm" icon={<Ruler size={13} />} disabled={!ready} onClick={() => void ex.exportProof()}>{labels.coverExportProof}</Button>
       </div>
       {ex.busy && <ProgressMeter fraction={fraction} pulse={!ex.progress || ex.progress.phase !== 'pages'} label={labels.coverExporting} />}
       {ex.error && <p role="alert" className="text-xs text-(--destructive)">{labels.coverExportFailed.replace('__error__', ex.error)}</p>}

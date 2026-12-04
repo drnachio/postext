@@ -9,7 +9,7 @@ import GithubSlugger from "github-slugger";
 import type { getTranslations } from "next-intl/server";
 import { detectPen } from "@/lib/cookbook/detect";
 import { highlightLines, type HighlightedLine } from "@/lib/cookbook/highlight";
-import { captureVariantFor, pageImages, pdfDownload, spreadBinding, type PageImage } from "@/lib/cookbook/images";
+import { captureVariantFor, pageImages, pdfDownload, shotImages, spreadBinding, type PageImage, type ShotImage } from "@/lib/cookbook/images";
 import { getComposed, writeupFor } from "@/lib/cookbook/recipes";
 import { loadRegistry } from "@/lib/cookbook/registry";
 import { testedOn, type TestedOn } from "@/lib/cookbook/tested";
@@ -65,6 +65,9 @@ export interface RecipeView {
    *  `engine`, unless a later release verified the capture unchanged. */
   tested: TestedOn | null;
   pages: PageImage[];
+  /** Pictures of the running pen (`capture.shots`): when there are any, the
+   *  recipe page shows them in place of the light table. */
+  shots: ShotImage[];
   /** Indexes into `pages`: [verso, recto], in reading order. */
   spreads: [number | null, number | null][];
   /** The edge the book is bound on: a right-bound book (vertical Chinese)
@@ -158,6 +161,7 @@ export async function recipeView(recipe: Recipe, locale: Locale): Promise<Recipe
     engine: recipe.capture?.engine ?? null,
     tested: recipe.capture ? testedOn(recipe.capture) : null,
     pages,
+    shots: shotImages(recipe, locale),
     spreads,
     binding: spreadBinding(recipe, locale),
     heroSpread,

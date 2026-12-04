@@ -79,6 +79,11 @@ export interface CaptureVariant {
    *  the left, and turn pages leftward. Absent for a left-bound book. */
   binding?: "right";
   card: { file: string; file480: string; w: number; h: number; mode: CardMode };
+  /** Pictures of the running pen (recipe.json `capture.shots`, #1781), in
+   *  order: the recipe page shows them in place of the light table. Files
+   *  relative to `public/cookbook/<slug>/<variant>/`; the write-ups caption
+   *  them (frontmatter `shots`). */
+  shots?: { file: string; thumb: string; w: number; h: number; bytes: number }[];
   og: { file: string; w: number; h: number };
   pdf?: { file: string; bytes: number; pages: number };
   /** The document as a `.postext` bundle, which the Sandbox opens

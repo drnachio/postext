@@ -3,7 +3,7 @@
 export const metadata = {
   title: 'Integração: o Postext dentro de um sistema de conteúdo',
   sidebarTitle: 'Integração',
-  description: 'O que o Postext oferece a um sistema de gestão de conteúdo, editorial ou de revisão que mostra páginas diagramadas: geometria do texto, âncoras que sobrevivem às revisões, marcas de anotação e um visualizador de páginas incorporável, e o que ele deixa a cargo do sistema',
+  description: 'O que o Postext oferece a um sistema de gestão de conteúdo, editorial ou de revisão, ou a um app de leitura, que mostra páginas diagramadas: geometria do texto, âncoras que sobrevivem às revisões, marcas de anotação e um visualizador de páginas incorporável, e o que ele deixa a cargo do sistema',
   lang: 'pt',
   lastUpdated: '2026-12-04',
   readingTime: '6 min',
@@ -21,6 +21,14 @@ quer ver as páginas como vão ser impressas, selecionar uma frase na página
 entre as linhas, e reencontrar esse comentário depois que o autor reescrever
 o parágrafo. Cada um desses passos precisa saber onde um trecho de texto fica
 em uma página diagramada, e é isso que o Postext calcula.
+
+As mesmas perguntas vêm do outro lado da edição. Um app de leitura,
+um leitor de e-books ou uma plataforma de estudo mostra o livro pronto e
+deixa os leitores marcar trechos, escrever notas na margem e reencontrá-las
+na edição seguinte. [Apps de leitura e outros
+visualizadores](/pt/docs/integration-readers) percorre as duas coisas, um
+marca-texto e um caderno do leitor, e mostra as mesmas marcas em um
+visualizador que o próprio app desenha.
 
 A API de integração responde a quatro perguntas em termos do Markdown em que
 o livro está escrito:
@@ -124,6 +132,7 @@ marcas para um e-mail ou um PDF de comentários.
 - Para mostrar páginas e reagir às seleções, comece pelo [visualizador](/pt/docs/integration-viewer). É o caminho mais curto: uma chamada e alguns eventos.
 - Para desenhar sobre páginas que o seu sistema já mostra (arquivos PNG da [linha de comando](/pt/docs/command-line), o renderizador HTML, o seu próprio canvas), use [O texto na página](/pt/docs/integration-geometry) e [Marcas de anotação](/pt/docs/integration-marks), que geram SVG para sobrepor a uma imagem.
 - Para manter os comentários no lugar enquanto o texto muda, leia [Âncoras e edições](/pt/docs/integration-anchors) antes de projetar as suas tabelas: guarde âncoras, não posições soltas.
+- Para deixar os leitores marcarem e anotarem um livro no seu app de leitura ou visualizador, siga os dois exemplos completos em [Apps de leitura e outros visualizadores](/pt/docs/integration-readers).
 
 As [Receitas](/pt/cookbook) têm uma parte para desenvolvedores com exemplos
 pequenos e executáveis de cada passo, cada um com o seu próprio CodePen.

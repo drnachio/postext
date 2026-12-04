@@ -16,7 +16,7 @@
   "gotchas": [],
   "related": ["book-in-a-page-viewer", "click-to-markdown-source", "highlights-from-ranges", "own-canvas-page-view"],
   "engine": { "postext": "1.103.0" },
-  "kit": ["core", "fonts", "viewer"],
+  "kit": ["core", "fonts", "viewer", "shots"],
   "sample": {
     "locales": ["en", "es"]
   },
@@ -25,7 +25,8 @@
     "card": "screenshot",
     "selector": "#pages",
     "viewport": { "width": 1200, "height": 900 },
-    "pages": "all"
+    "pages": "all",
+    "shots": [{}, { "state": "paragraph" }]
   },
   "credits": {
     "authors": [

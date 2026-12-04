@@ -11,6 +11,8 @@ import type { DocumentMetadata, PostextContent } from '../types/content.js';
 import type { Resource } from '../types/resources/resources.js';
 import type { FolioPaperConfig } from '../types/output/folio.js';
 import type { ProductionVersion } from '../types/output/production.js';
+import { barcodeBoxRect } from './barcodeBox.js';
+import type { SheetRect } from '../types/output/cover.js';
 import { resolvePageConfig } from '../defaults/page.js';
 import { resolveAllConfig } from '../pipeline/config.js';
 import { dimensionToPx } from '../units.js';
@@ -22,6 +24,7 @@ import { coverParagraphStyles, coverSource, type CoverSourceIssue } from './cove
 import { expandCatalogueText, withCatalogue } from './catalogue.js';
 import type { CoverConfig, CoverSheetDesign, CoverSheetName } from '../types/output/cover.js';
 import { workIsbnCaption } from './coverLabels.js';
+import { lintListing, type ListingIssue } from './listing.js';
 
 /** Which sheet of a version: its cover (a softcover's, a case's covering),
  *  its dust jacket, or one of its endpapers. */
@@ -49,7 +52,7 @@ export interface BuildCoverInput {
   mirrorPictures?: Readonly<Record<string, MirrorPicture>>;
 }
 
-export type BuildCoverIssue = CoverIssue | CoverSourceIssue | ProductionWarning | { kind: 'coverVersionMissing'; version: string } | { kind: 'coverSheetMissing'; sheet: CoverSheetKind };
+export type BuildCoverIssue = ListingIssue | CoverIssue | CoverSourceIssue | ProductionWarning | { kind: 'coverVersionMissing'; version: string } | { kind: 'coverSheetMissing'; sheet: CoverSheetKind };
 
 export interface BuiltCover {
   /** The cover's configuration: the book's typography, the sheet as its
@@ -63,6 +66,9 @@ export interface BuiltCover {
   files: Record<string, Uint8Array>;
   sheets: VersionSheets;
   sheet: ProductionSheet;
+  /** The box the platform keeps for its barcode on this sheet, mm on the
+   *  sheet, when it keeps one. */
+  barcodeBox?: SheetRect;
   issues: BuildCoverIssue[];
 }
 
@@ -138,18 +144,32 @@ export function buildCover(input: BuildCoverInput): BuiltCover | { issues: Build
   // The barcode and the work's ISBN go on the outermost sheet, the one a
   // reader and a till see: the jacket when the case wears one.
   const onCover = kind === 'jacket' || (kind === 'cover' && !read.jacket);
-  const isbn = onCover && read.isbn13 ? version.isbn : undefined;
+  // A platform's box for its barcode, on the outermost sheet: the book's
+  // own barcode goes in it, or it is kept clear for the platform's.
+  const boxSpec = onCover ? read.profile.barcodeBox : undefined;
+  const barcodeBox = boxSpec ? barcodeBoxRect(sheet, boxSpec) : undefined;
+  const byPrinter = !!barcodeBox && (version.barcodeBy ?? (read.isbn13 ? 'book' : 'printer')) === 'printer';
+  const isbn = onCover && read.isbn13 && !byPrinter ? version.isbn : undefined;
   // The whole work's ISBN: the version's own, else its collection's.
   const workIsbn = version.workIsbn ?? production?.collection?.isbn;
   const work = onCover && workIsbn ? workIsbnCaption(workIsbn, config.locale) : undefined;
   const names = coverSheetNames(kind, sheet);
   const collection = production?.collection;
   const design = withCatalogue(coverDesignFor(config.cover, names), collection);
+  // The platform's spine rule under the version's; a spine on too few
+  // pages to take lettering gets none.
+  const fewPages = read.warnings.some((w) => w.kind === 'spineTextTooFewPages');
+  const platformMin = read.profile.spineText?.minSpine;
+  const spineText: ProductionVersion['spineText'] =
+    fewPages ? { ...version.spineText, minSpine: Infinity }
+    : platformMin !== undefined && version.spineText?.minSpine === undefined ? { ...version.spineText, minSpine: platformMin }
+    : version.spineText;
   const made = coverPage(sheet, {
     ...(design ? { cover: design } : {}),
-    ...(version.spineText ? { spineText: version.spineText } : {}),
+    ...(spineText ? { spineText } : {}),
     ...(config.locale ? { locale: config.locale } : {}),
     ...(isbn ? { isbn } : {}),
+    ...(barcodeBox ? { barcodeBox } : {}),
     ...(isbn && version.isbnAddOn ? { isbnAddOn: version.isbnAddOn } : {}),
     ...(isbn && work ? { workIsbnCaption: work } : {}),
     resources: input.resources ?? [],
@@ -185,10 +205,17 @@ export function buildCover(input: BuildCoverInput): BuiltCover | { issues: Build
     content,
     files: made.files,
     sheets: read,
+    ...(barcodeBox ? { barcodeBox } : {}),
     sheet,
     // One cover Markdown serves every sheet: a zone this sheet has not (the
     // back cover on an endpaper) belongs to another, and is no mistake.
-    issues: [...read.warnings, ...made.issues, ...source.issues.filter((i) => !(i.kind === 'coverSlotUnknown' && ZONE_SLOTS.has(i.slot)))],
+    issues: [
+      ...read.warnings,
+      ...made.issues,
+      ...source.issues.filter((i) => !(i.kind === 'coverSlotUnknown' && ZONE_SLOTS.has(i.slot))),
+      // The platform's listing rules, once per book: with the outermost sheet.
+      ...(onCover && read.profile.listing ? lintListing(input.metadata, read.profile.listing) : []),
+    ],
   };
 }
 

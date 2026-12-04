@@ -93,8 +93,23 @@ not hold, and the tools know which (`isDeveloperRecipe` in `lib/cookbook/types.t
   text, §8 and §9), in a design of its own (§7), and the capture still records the documents
   it builds and publishes their pages, so every check of §11 on the pages holds (fonts, C12,
   C36, ragged lines). The design bar (§6) asks less: the pages are a quiet, correct sample
-  (a book page, an article), not the hero of the recipe; the card and the light table judge
-  the tool around them.
+  (a book page, an article), not the hero of the recipe; the card and the pictures of the
+  running pen judge the tool around them.
+- **Pictures of the pen at work.** The marks, the selection, the toolbar and the popover live
+  outside the pages, so a light table of bare pages would not show what the recipe builds.
+  `capture.shots` lists the states to photograph instead: `[{}, { "state": "select" }]` takes
+  the pen as it opens, then runs the state `select` the pen hands over with
+  `kitShots({ select: () => { … } })` (the `shots` kit block; a state may be `async`), waits
+  for the viewer to settle and photographs it again. Each entry may name its own `selector`
+  (default `capture.selector`). The capture writes `s01.webp`, `s01.s.webp` (thumbnail)… next
+  to the pages, at DPR 2 and at most 1,600 px wide, and the recipe page shows them one at a
+  time on the night desk in place of the light table. The write-up captions every picture in
+  its frontmatter (`shots: ["…", "…"]`, one per entry, in every language) and drops
+  `pageNotes`. A state is for the capture only: it calls the pen's own functions (`offer`,
+  `pick`, `view.revealAnnotation`) as a reader would through the interface, and an app that
+  copies the pen leaves the `kitShots` call out. Keep each picture's point in view: reveal
+  the range before opening a card under it, and choose a state whose popover fits the
+  viewport.
 - **No `showPages` needed.** The `viewer` kit block is still listed (its `kitStatus` puts a
   line in the bar), but a pen that shows its pages through `postext-viewer` or its own canvas
   does not call `showPages`.
@@ -210,9 +225,9 @@ The TypeScript source of truth is `RecipeMeta` in `apps/web/src/lib/cookbook/typ
 | `related` | Up to four hand-picked sibling slugs; the rest are computed. |
 | `workarounds` | Notes on code a reader would not expect: `{ followup?, issue?, package, note }`. With a `followup` (the engine follow-up, such as `EF-66`; `issue` adds a GitHub issue number), the note is a workaround: an engine bug the recipe routes around, deleted with its code when the fix is released; the lint reports it once a pitfall with that follow-up has `fixedIn` at or below the recipe's pin. Without a `followup` it is a design note: a setting the recipe keeps by choice, which stays as long as the code does. The page does not print these notes. |
 | `engine` | `postext` minimum version (≤ the released one, or the next release in a preview draft, §3); `postextPdf` for PDF recipes; `math`, `worker` flags. |
-| `kit` | Blocks to inline: always `core`, `fonts`, `viewer`; plus `pdf`, `images`, `cjk`, `arabic`, `cyrillic`, `book` and `comics` when used (`book` or `cjk`, never both: each declares `showBook`). |
+| `kit` | Blocks to inline: always `core`, `fonts`, `viewer`; plus `pdf`, `images`, `cjk`, `arabic`, `cyrillic`, `book`, `comics` and `shots` when used (`book` or `cjk`, never both: each declares `showBook`). |
 | `sample.locales` | Languages with a `content.<lang>.md`; `[0]` is the fallback edition. Usually `en` and `es`; any site locale may have an edition of its own (a comic re-lettered per language writes all six), and a page shows its own edition, else the Spanish one for Catalan, else `[0]`. A value that changes with the edition is written `t({ en: 'en', ja: 'ja', … })`; the lint reads `config.locale` written so for each edition. |
-| `capture` | `hero` (a page, or a spread `[verso, recto]`; page 1 is a recto on its own), `card` (`spread`, `page`, `loupe`, `crop`, `screenshot`), `focus` for loupe and crop, `pages`, `expect` (what the recipe means to show: `pages`, `warnings`, `nearEmptyPages`, `console`, `defaultSkin`, `raggedLines`, the number of justified lines the edition may set ragged, check C34, 0 by default, and `systemFont`, the marks the pages take from a font of the system, check C36, `imageMb`, the megabytes of page images a book of paintings means to publish, and `cardKb`, the kilobytes of `card`, `card480` and `og` where they pass their aim, check C20), `doc`, the recorded build whose pages are published: `last` by default, `first` or an index from 0, or a list of them for a pen that builds several documents, such as two editions (Nº 079), and `sandbox`, which of the builds of such a list the Sandbox bundle is made from: `first` (the default), `last` or an index from 0 into the list (§11; the lint fails an index the list does not have, and the field without a list). The pages of a list are numbered on from one build to the next, each build's page 1 stands alone, and the checks and the detected features read the first build. Page numbers count from 1 at the document's first page, whatever its printed folio (`continuation.pageNumbering.startAt`) or its place in the book (`continuation.pageIndexOffset`). Versos and rectos follow the physical book page (`pageIndexOffset` + index + 1), not the folio: the capture checks that a spread's verso is an even book page. A spread is named in reading order, `[verso, recto]`, also in a book bound on the right, which the light table and the card lay out mirrored (`[3 \| 2]`). |
+| `capture` | `hero` (a page, or a spread `[verso, recto]`; page 1 is a recto on its own), `card` (`spread`, `page`, `loupe`, `crop`, `screenshot`), `focus` for loupe and crop, `pages`, `expect` (what the recipe means to show: `pages`, `warnings`, `nearEmptyPages`, `console`, `defaultSkin`, `raggedLines`, the number of justified lines the edition may set ragged, check C34, 0 by default, and `systemFont`, the marks the pages take from a font of the system, check C36, `imageMb`, the megabytes of page images a book of paintings means to publish, and `cardKb`, the kilobytes of `card`, `card480` and `og` where they pass their aim, check C20), `doc`, the recorded build whose pages are published: `last` by default, `first` or an index from 0, or a list of them for a pen that builds several documents, such as two editions (Nº 079), and `sandbox`, which of the builds of such a list the Sandbox bundle is made from: `first` (the default), `last` or an index from 0 into the list (§11; the lint fails an index the list does not have, and the field without a list). The pages of a list are numbered on from one build to the next, each build's page 1 stands alone, and the checks and the detected features read the first build. Page numbers count from 1 at the document's first page, whatever its printed folio (`continuation.pageNumbering.startAt`) or its place in the book (`continuation.pageIndexOffset`). Versos and rectos follow the physical book page (`pageIndexOffset` + index + 1), not the folio: the capture checks that a spread's verso is an even book page. A spread is named in reading order, `[verso, recto]`, also in a book bound on the right, which the light table and the card lay out mirrored (`[3 \| 2]`). `shots`, for developer recipes only: the states the recipe page shows as pictures of the running pen (§1, Developer recipes). |
 | `downloads.pdf` | Keep and serve the PDF the pen builds. |
 | `folio` | How the Sandbox's Folio view shows the publication in 3D: `paper` (stock `type`, `grammage`, `texture`, `shade`, `showThrough`…), `binding` (`type`, `cover`, `coverMaterial`, `coverColor`), `surface` and `lighting`, as `PostextConfig.folio`, a colour written `#rrggbb` or as a ColorValue (`{ "hex": "#…", "model": "cmyk", "cmyk": {…} }`). Only the `.postext` bundle carries it (over the pen's own `config.folio`); it never changes the pages, so editing it needs `pnpm cookbook capture <slug> --sandbox-only`, not a recapture. Pick the object the recipe sets: a novel on book wove in a cloth case, a magazine saddle-stitched on gloss, a menu on card. Use `cover: "pages"` only when the document has an even page count, so the last page closes the book as its back; otherwise a `case` in a palette colour. When the page paints its own paper colour, give a light `shade` (about the page colour 60 % of the way to white) so the stock does not tint it twice. |
 | `credits` | Authors; text, image and font credits (§8). |
@@ -288,7 +303,7 @@ CodePen, Copy, the `.html` download and the capture all run, so they are identic
 | `/* @content */ ''` | a literal of `content.<lang>.md` (falling back to `sample.locales[0]`) |
 | `/* @content:<slot> */ ''` | a literal of `content.<slot>.<lang>.md` |
 | `/* @content@<lang> */ ''` | a literal of `content.<lang>.md` of that edition, in every edition (the Japanese original a manga sets beside each lettering) |
-| `// @kit` (last line) | the kit blocks listed in `recipe.json` `kit`, in the order core, fonts, viewer, pdf, images, cjk, arabic, cyrillic, book, comics |
+| `// @kit` (last line) | the kit blocks listed in `recipe.json` `kit`, in the order core, fonts, viewer, pdf, images, cjk, arabic, cyrillic, book, comics, shots |
 | `// #region <id>: <title>` … `// #endregion` | kept as is; the write-up excerpts regions by id |
 
 The banner's four lines, the section banners `1 · Design`, `2 · Content`, `3 · Fonts`,
@@ -412,6 +427,7 @@ Its functions are hoisted declarations you can call from anywhere in the script:
 | `loadComicFonts(faces, text)` | comics | After `loadFonts` (and `loadCjkFonts` or `loadArabicFonts` for those scripts): for each family, the regular, bold, italic and bold italic Fontsource does not ship are declared with its nearest file, so the bold of a shout or a sound effect and the italic of an inner voice measure and paint the letters the PDF embeds, not a bold or a slant the browser makes up. The comic faces of `defaultComicFont` and `defaultComicSfxFont` (Comic Neue, Zen Antique, Noto Sans SC, LXGW WenKai TC, Playpen Sans Arabic; Bangers, Dela Gothic One, ZCOOL KuaiLe, Lalezar) mostly ship one weight: list in `FONTS` only what Fontsource ships (`Bangers: ['400']`) and let this block add the rest. A CJK face needs the `cjk` block, an Arabic face setting Arabic the `arabic` block. |
 | `comicPdfProvider` | comics | The PDF font provider of a comic in any script: CJK faces to `cjkPdfProvider`, Arabic faces to `arabicPdfProvider` (when those blocks are listed), the rest to `fontsourceProvider`; each embeds the shipped file `loadComicFonts` declared. Needs the `pdf` block. |
 | `comicPanel(id, asset('x.jpg'), meta)` | comics | Loads a panel picture and returns its resource for `art=` and `pop=`, with the `safeArea`, `anchors`, `avoid` and `faces` of `meta`, its entry in the art manifest (`{ width, height, alt, safeArea, anchors, avoid, faces }`; `faces` are the faces of the people who do not speak, which no balloon covers). Write `asset('…')` in the call, so the lint checks the file. Needs the `images` block. |
+| `kitShots({ name: fn })` | shots | The states `capture.shots` photographs a developer recipe in (§1, Developer recipes). Capture only: your own app leaves the call out. |
 
 A change to the kit changes every recipe's source hash, so every capture goes stale and the
 whole Cookbook is verified again.
@@ -765,6 +781,7 @@ description: "…"          # optional, 120–160: the meta description
 question: "…"             # optional, ≤ 110: rephrases answers[0] for this page
 aliases: ["article opener", "hero image", "entradilla"]   # search-only synonyms
 pageNotes: { "3": "…" }   # optional extra alt text per captured page
+shots: ["…", "…"]         # developer recipes with capture.shots: one caption per picture, no pageNotes
 ---
 ```
 

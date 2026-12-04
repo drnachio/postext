@@ -1,0 +1,52 @@
+---
+title: "Um marca-texto para o leitor: um trecho e uma cor"
+summary: "Ao selecionar palavras de um romance, abrem-se quatro cores; o destaque se ajusta a palavras inteiras, é salvo como âncora e entra numa lista."
+plain: "Um romance num app de leitura. Selecione algumas palavras e quatro bolinhas coloridas aparecem acima delas; escolha uma e as palavras ficam sombreadas naquela cor. Seus destaques ficam salvos neste aparelho e listados ao lado do livro."
+description: "O marca-texto de um app de leitura com postext-viewer: paleta sobre a seleção, intervalos ajustados com wordRangeAt e âncoras encontradas com resolveAnchor."
+question: "Como deixo os leitores destacarem trechos do livro com cores próprias?"
+aliases: ["marca-texto", "destaques do leitor", "leitor de e-book", "app de leitura", "paleta de cores", "wordRangeAt", "textAnchor", "resolveAnchor", "localStorage", "evento select"]
+shots: ["O app de leitura ao abrir: três trechos já destacados em amarelo, azul e rosa, e os mesmos três na lista ao lado das páginas, com sua cor e sua página.", "Um trecho selecionado na página 1: a paleta de quatro cores flutua sobre a primeira linha dele, posicionada a partir das coordenadas da página.", "O trecho novo agora está verde e listado na ordem de leitura; tocar no destaque amarelo reabre a paleta, com a cor dele circulada e um botão para removê-lo."]
+---
+
+## O que você vai compor
+
+O primeiro capítulo de um romance curto, *The Night Ferry* ("A balsa da noite"), num app de leitura. O leitor arrasta o dedo sobre uma frase e aparece acima dela uma barra escura com quatro bolinhas coloridas. Um toque e a frase fica sombreada de amarelo, verde, azul ou rosa, com o arraste ajustado a palavras inteiras. Um toque num destaque traz a barra de volta, para trocar a cor ou removê-lo. A coluna da direita é a lista do próprio leitor, na ordem de leitura, cada trecho com sua cor e sua página. Tudo fica no aparelho do leitor, como âncoras que continuam achando suas palavras quando a editora lança uma edição corrigida.
+
+## Preparo
+
+### 1 · Guarde os destaques como âncoras, não como posições
+
+<Excerpt region="store" />
+
+Um destaque é salvo como uma cor e uma âncora de `textAnchor`: o intervalo, as palavras que ele cobria e um pouco de texto de cada lado. Quando o app abre um livro, `resolveAnchor` encontra cada uma no texto atual. Na mesma edição a resposta é `exact`; depois de uma correção é `moved`, com posições novas, e um trecho cortado fica `orphaned`, que o app deixa de fora (ou mostra à parte, para o leitor decidir).
+
+### 2 · Ajuste a seleção e ofereça as cores
+
+O código é [a resposta curta](#a-resposta-curta) acima. O visualizador informa cada seleção concluída como um intervalo do Markdown. `wordRangeAt` amplia até a palavra inteira uma ponta que cai no meio de uma palavra, então um arraste descuidado nunca deixa meia palavra sombreada. O intervalo ajustado volta ao visualizador com `setSelection`, e o manipulador ignora esse eco; senão, a paleta seria oferecida sem parar.
+
+### 3 · Ponha a paleta sobre o trecho
+
+<Excerpt region="bar" />
+
+`rangeRects` dá a primeira linha do trecho em pixels de página e `pageToClient` a converte em pixels da janela, então a barra fica centrada sobre as palavras em qualquer zoom. Ela acompanha as palavras em `zoomchange` e na rolagem. A barra é HTML do próprio app: segue o design dele, e os botões têm nome para os leitores de tela.
+
+### 4 · Liste o que o leitor marcou
+
+<Excerpt region="list" />
+
+`setAnnotations` pinta cada destaque na sua cor; a lista são os mesmos registros ordenados por posição, com a página que vem de `rangeRects`. Um toque numa entrada chama `revealAnnotation`, que rola até as palavras dela.
+
+## Variações
+
+### Sublinhe na cor do leitor
+
+Alguns leitores preferem uma linha a um preenchimento, e a linha preserva o contraste do texto em qualquer papel.
+
+```diff
+-    id, kind: 'highlight', range, color: PENS[pen].color,
++    id, kind: 'underline', range, color: PENS[pen].color,
+```
+
+### Escreva uma nota num destaque
+
+Um destaque que também leva uma nota vira uma bandeira na margem: <RecipeLink slug="reader-notebook" /> monta o caderno sobre as mesmas âncoras.

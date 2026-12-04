@@ -142,4 +142,11 @@ $('fit-width').textContent = labels['fit-width'];
 $('fit-page').textContent = labels['fit-page'];
 $('tools').setAttribute('aria-label', labels.tools);
 
-// @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here
+// The states the Cookbook photographs: the second page, fitted to the width.
+kitShots({ reading: async () => {
+  view.setZoom('fit-width');
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  view.goToPage(1);
+} });
+
+// @kit core fonts viewer shots · the Cookbook inlines cookbook/_kit/*.js here

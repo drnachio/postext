@@ -64,8 +64,6 @@ export function CoverDesignerOverlay({ built, doc, cssWidth }: { built: BuiltCov
   const [drag, setDrag] = useState<Drag | null>(null);
   const space = useMemo(() => sheetSpace(built.sheet, doc), [built.sheet, doc]);
   const items = useMemo(() => designerItems(cover, built.sheet), [cover, built.sheet]);
-  const guides = useMemo(() => sheetGuides(built.sheet), [built.sheet]);
-  const t = built.sheet.trim;
 
   const cssPerMm = cssWidth > 0 ? cssWidth / space.viewBox.width : 1;
   const mmPerPx = () => 1 / cssPerMm;
@@ -155,9 +153,7 @@ export function CoverDesignerOverlay({ built, doc, cssWidth }: { built: BuiltCov
       style={{ cursor: drag ? 'grabbing' : 'default' }}
     >
       <g aria-hidden="true" fill="none" vectorEffect="non-scaling-stroke">
-        {guides.map((g, i) => (g.orientation === 'vertical'
-          ? <line key={i} x1={t.x + g.at} x2={t.x + g.at} y1={t.y} y2={t.y + t.height} stroke={g.kind === 'safe' ? '#2b9fd6' : '#d63a8a'} strokeWidth={1} strokeDasharray={g.kind === 'safe' ? '2 2' : undefined} vectorEffect="non-scaling-stroke" opacity={0.7} />
-          : <line key={i} y1={t.y + g.at} y2={t.y + g.at} x1={t.x} x2={t.x + t.width} stroke="#2b9fd6" strokeWidth={1} strokeDasharray="2 2" vectorEffect="non-scaling-stroke" opacity={0.7} />))}
+        {/* The sheet's guides are the guides overlay's, under this one. */}
         {items.map((i) => {
           const r = shown(i);
           if (!r) return null;

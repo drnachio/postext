@@ -17,6 +17,7 @@ import type { ProductionVersion } from '../types/output/production.js';
 import type { CoverConfig } from '../types/output/cover.js';
 import { COVER_GRID_EDGES, coverTextBoxFrame, keptCoverTextBoxes, mirrorFrame, resolveCoverTextBoxes, type CoverTextBoxIssue } from './coverTextBoxes.js';
 import { isbnBarcodeSvg } from './barcodeSvg.js';
+import { barcodeBoxClutter, heightAboveBox } from './barcodeBox.js';
 import type { CoverZoneName, ProductionSheet, SheetLine, SheetRect, SheetZone } from './geometry.js';
 import { mirrorBleedSvg } from './mirrorBleed.js';
 import { needsArt, shapeArt, shapeArtSvg } from './shapes.js';
@@ -63,6 +64,10 @@ export interface CoverPageOptions {
   locale?: string;
   /** The ISBN as written: its barcode goes in the back cover. */
   isbn?: string;
+  /** The box a platform keeps for the barcode, on the sheet (see
+   *  `barcodeBoxRect`): the barcode goes in it, the back's text frame ends
+   *  above it, and pictures, logos and text boxes in it are reported. */
+  barcodeBox?: SheetRect;
   isbnAddOn?: string;
   /** Printed as text above the barcode: the whole work's ISBN as the
    *  caller words it (`ISBN obra completa 978-…`). */
@@ -99,6 +104,9 @@ export type CoverIssue =
   | { kind: 'coverMirrorCapped' }
   /** Pictures cut to an outline drawn whole: their data was not given. */
   | { kind: 'coverClipSkipped'; resources: string[] }
+  /** Pictures, logos or text boxes in the box a platform keeps for its
+   *  barcode: its white box will cover them. */
+  | { kind: 'coverBarcodeZoneBusy'; items: string[] }
   /** A barcode asked smaller than 80 % of nominal, set at 80 %. */
   | { kind: 'coverBarcodeSize'; asked: number }
   /** A barcode placed (`cover.barcode`) past its zone's safe area: it
@@ -126,7 +134,7 @@ export interface CoverPage {
 function frameFor(
   zone: SheetZone,
   sheet: ProductionSheet,
-  spineText: Required<NonNullable<ProductionVersion['spineText']>>,
+  spineText: Required<Pick<NonNullable<ProductionVersion['spineText']>, 'direction' | 'minSpine'>>,
   vertical?: 'top' | 'middle' | 'bottom',
   verticalLines = false,
 ): FrameConfig | undefined {
@@ -185,6 +193,9 @@ export function coverPage(sheet: ProductionSheet, options: CoverPageOptions = {}
   for (const zone of sheet.zones) {
     if (!SLOT_ZONES.has(zone.name)) continue;
     const frame = frameFor(zone, sheet, spineText, cover?.verticalAlign?.[zone.name], options.vertical);
+    // The back's text ends above the barcode's box.
+    const above = frame && zone.name === 'back' && options.barcodeBox ? heightAboveBox(zone.safe, options.barcodeBox) : undefined;
+    if (frame && above !== undefined) frame.height = mm(above);
     if (frame) frames.push(frame);
   }
   const { boxes, dropped } = keptCoverTextBoxes(cover?.textBoxes, COVER_SLOT_ZONES);
@@ -193,6 +204,10 @@ export function coverPage(sheet: ProductionSheet, options: CoverPageOptions = {}
   issues.push(...resolved.issues);
   const byName = new Map(boxes.map((b) => [b.name, b]));
   for (const box of boxes) frames.push(coverTextBoxFrame(box, sheet, resolved, byName));
+  if (options.barcodeBox) {
+    const items = barcodeBoxClutter(sheet, cover, options.barcodeBox, resolved.rects);
+    if (items.length > 0) issues.push({ kind: 'coverBarcodeZoneBusy', items });
+  }
   // Fold marks inside the trim only: a case's turn-in folds are its trim.
   const folds = sheet.lines
     .map((l) => l.x - sheet.trim.x)
@@ -303,6 +318,13 @@ function barcodeElements(sheet: ProductionSheet, options: CoverPageOptions, addS
   }
   addSvg(svgResource(BARCODE_RESOURCE_ID, barcode.width, barcode.height, { altText: `ISBN ${options.isbn}` }), barcode.svg);
   const at = options.cover?.barcode;
+  const box = options.barcodeBox;
+  if (box && !at) {
+    // Centred in the platform's box.
+    const x = box.x + (box.width - barcode.width) / 2 - sheet.trim.x;
+    const y = box.y + (box.height - barcode.height) / 2 - sheet.trim.y;
+    return barcodeAt(x, y, barcode, options);
+  }
   const zone = (at?.zone && (sheet.zones.find((z) => z.name === at.zone) ?? sheet.zones.find((z) => z.name === BARCODE_STAND_IN[at.zone!]))) || back;
   const s = zone.safe;
   const edge = at?.edge && COVER_GRID_EDGES.includes(at.edge) ? at.edge : 'bottom-right';
@@ -316,6 +338,12 @@ function barcodeElements(sheet: ProductionSheet, options: CoverPageOptions, addS
   if (sx < s.x - eps || sy < s.y - eps || sx + barcode.width > s.x + s.width + eps || sy + barcode.height > s.y + s.height + eps) {
     issues.push({ kind: 'coverBarcodeOutside', zone: zone.name });
   }
+  return barcodeAt(x, y, barcode, options);
+}
+
+/** The barcode at `x`, `y` on the trim, mm, and the whole work's ISBN
+ *  above it. */
+function barcodeAt(x: number, y: number, barcode: { width: number; height: number }, options: CoverPageOptions): DesignElement[] {
   // Decorative: the digits under the bars are the ISBN a reader reads.
   const element: DesignImageElement = {
     kind: 'image',

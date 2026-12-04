@@ -1,0 +1,51 @@
+---
+title: "O caderno do leitor: notas sobre o que ele seleciona"
+summary: "Selecione um trecho de um livro didático e escreva uma nota: as palavras ganham cor, uma bandeira numerada vai para a margem e um caderno lista todas."
+plain: "Um livro de história em um aplicativo de estudo. Você seleciona algumas palavras e abre embaixo uma ficha para escrever uma nota. As palavras ganham uma cor leve e uma etiqueta numerada na margem. Ao lado do livro ficam todas as notas."
+description: "As notas de um aplicativo de estudo com postext-viewer: ficha sob a seleção, marcas de nota com bandeira, âncoras no aparelho e um caderno com todas elas."
+question: "Como deixo os leitores escreverem uma nota sobre um trecho que selecionam e verem suas notas numa lista?"
+aliases: ["notas do leitor", "anotações", "aplicativo de estudo", "caderno", "notas na margem", "marcas de nota", "annotationclick", "textAnchor", "resolveAnchor", "pageToClient", "popover"]
+shots: ["O aplicativo de estudo ao abrir: três notas no capítulo 4, cada trecho colorido com uma bandeira numerada na margem externa, e o caderno que as lista com suas palavras e a página.", "Um trecho selecionado e uma ficha aberta embaixo, com as palavras de que trata e a nota sendo escrita.", "A nota nova fica com o número 3 e as seguintes sobem um número; um toque na bandeira 4 abre essa nota sobre a página, com Editar e Excluir, e o caderno a destaca."]
+---
+
+## O que você vai compor
+
+Um capítulo de um livro didático de história, *When books became cheap* ("Quando os livros ficaram baratos"), em um aplicativo de estudo. Uma estudante seleciona um trecho e abre embaixo uma ficha com as palavras citadas e um campo para escrever. Ao salvar, o trecho ganha cor e uma bandeira numerada aparece na larga margem externa. A bandeira, ou as palavras coloridas, abrem a nota sobre a página, com botões para editá-la ou excluí-la. O caderno à direita lista todas as notas na ordem de leitura, com as palavras de que tratam e a página: a folha de revisão que a estudante monta enquanto lê. As notas ficam no aparelho como âncoras, então uma edição corrigida do livro as mantém sobre suas palavras.
+
+## Preparo
+
+### 1 · Guarde cada nota com uma âncora
+
+<Excerpt region="store" />
+
+O aplicativo guarda uma nota como seu texto mais uma âncora do trecho (`textAnchor`): o intervalo, as palavras e um pouco de contexto de cada lado. Ao abrir, `resolveAnchor` encontra cada trecho na edição que estiver ali. Uma correção da editora uma página antes desloca as posições; a âncora encontra as palavras de novo, e só se perde um trecho que foi cortado.
+
+### 2 · Transforme uma seleção em uma marca de nota
+
+O código é [a resposta curta](#a-resposta-curta) acima. O visualizador informa uma seleção concluída como um intervalo do Markdown, e o aplicativo abre sua ficha para ele. Uma nota salva é uma marca `note`: colore suas palavras e põe uma bandeira na margem, e `noteSide: 'end'` manda todas as bandeiras para a externa. As etiquetas são os números das notas na ordem de leitura, então uma nota escrita no começo do capítulo faz os números seguintes subirem, como num livro impresso.
+
+### 3 · Abra a ficha sob as palavras
+
+<Excerpt region="card" />
+
+Uma só ficha serve aos dois modos: escrever, com as palavras citadas, uma caixa de texto e Salvar; ler, com a nota e Editar ou Excluir. `rangeRects` dá a última linha do trecho em pixels de página e `pageToClient` a converte em pixels da janela, então a ficha fica sob as palavras em qualquer zoom e as acompanha na rolagem.
+
+### 4 · Mantenha o caderno ao lado das páginas
+
+<Excerpt region="notebook" />
+
+O caderno são os mesmos registros na ordem de leitura. Um toque numa entrada traz suas palavras para a vista com `revealAnnotation` e abre sua ficha, e a entrada fica destacada enquanto a ficha estiver aberta.
+
+## Variações
+
+### Destaque primeiro, escreva depois
+
+Muitos leitores marcam um trecho e voltam a ele mais tarde. <RecipeLink slug="reader-highlighter" /> guarda destaques em cores sobre as mesmas âncoras; uma nota pode começar como um deles.
+
+### Exporte o caderno como Markdown
+
+As âncoras guardam as palavras de cada trecho, então o caderno vira uma folha de revisão em poucas linhas.
+
+```js
+const sheet = notes.map(({ range, body }) => `> ${plain(range)}\n\n${body}`).join('\n\n');
+```

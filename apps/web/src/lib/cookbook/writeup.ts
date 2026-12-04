@@ -42,6 +42,9 @@ function toFrontmatter(data: Record<string, unknown>): RecipeFrontmatter {
         .map(([page, note]) => [String(page), String(note)]),
     );
   }
+  if (Array.isArray(data.shots)) {
+    fm.shots = data.shots.filter((s): s is string => typeof s === "string").map((s) => s.trim());
+  }
   return fm;
 }
 

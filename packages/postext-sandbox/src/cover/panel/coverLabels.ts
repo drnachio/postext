@@ -50,6 +50,18 @@ export function coverIssueText(labels: SandboxLabels, issue: BuildCoverIssue): s
     case 'signatureBlanks': return fill(labels.coverCheckSignatureBlanks, { blanks: i.blanks });
     case 'spineTooThinForText': return fill(labels.coverCheckSpineTooThin, { spine: mm(i.spine), min: mm(i.minSpine) });
     case 'profileOutOfRange': return fill(labels.coverCheckProfileOutOfRange, { value: mm(i.value), limit: mm(i.limit) });
+    case 'pagesOutOfRange': return fill(i.side === 'min' ? labels.coverCheckPagesTooFew : labels.coverCheckPagesTooMany, { pages: i.pages, limit: i.limit });
+    case 'spineTextTooFewPages': return fill(labels.coverCheckSpineTextFewPages, { pages: i.pages, min: i.minPages });
+    case 'coverBarcodeZoneBusy': return fill(labels.coverCheckBarcodeZoneBusy, { items: issue.items.join(', ') });
+    case 'listingKeywordsTooMany': return fill(labels.coverCheckListingTooMany, { count: i.count, platform: i.platform, max: i.max });
+    case 'listingKeywordTooLong': return fill(labels.coverCheckListingKeywordLong, { keyword: i.keyword, bytes: i.bytes, platform: i.platform, max: i.max });
+    case 'listingKeywordRepeated': return fill(labels.coverCheckListingRepeated, { keyword: i.keyword, of: i.of });
+    case 'listingKeywordInTitle': return fill(labels.coverCheckListingInTitle, { keyword: i.keyword });
+    case 'listingKeywordBanned': return fill(labels.coverCheckListingBanned, { keyword: i.keyword, term: i.term, platform: i.platform });
+    case 'listingDescriptionTooLong': return fill(labels.coverCheckListingDescriptionLong, { chars: i.chars, platform: i.platform, max: i.max });
+    case 'listingDescriptionTag': return fill(labels.coverCheckListingTag, { tag: i.tag, platform: i.platform });
+    case 'listingDescriptionLink': return fill(labels.coverCheckListingLink, { text: i.text });
+    case 'spineEstimated': return fill(labels.coverCheckSpineEstimated, { spine: mm(i.spine) });
     case 'coverTextBoxName': return fill(labels.coverCheckTextBoxName, { name: i.name });
     case 'coverTextBoxAnchor': return fill(labels.coverCheckTextBoxAnchor, { name: i.name, to: i.to });
     case 'coverTextBoxNext': return fill(labels.coverCheckTextBoxNext, { name: i.name, next: i.next });

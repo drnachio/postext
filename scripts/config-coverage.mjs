@@ -284,6 +284,8 @@ const PANEL_NOTED = [
   [/^PageTemplateGrid\./, 'PageTemplatesSection: the grid is written whole'],
   [/^ComicsConfig\.(balloonStyles|panelStyles)$/, "comics sections, setComicsField(raw, '…')"],
   [/^PostextConfig\.numerals$/, 'Writing section (WritingSection.tsx)'],
+  [/^(BindingProfile\.listing|ListingRules\.)/, "Cover panel: ListingReadout shows a platform profile's rules; a copy of the profile keeps them as they are"],
+  [/^BindingProfile\.spineTable$/, "BindingProfileFields shows a built-in profile's table, read only; a book's own profile sets pageCaliper instead"],
 ];
 const rows = fields.map((f) => ({
   key: `${f.owner}.${f.field}`,

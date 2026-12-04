@@ -1,0 +1,52 @@
+---
+title: "Un surligneur pour le lecteur : un passage, une couleur"
+summary: "On sélectionne des mots d'un roman et quatre couleurs s'ouvrent ; le surlignage s'étend aux mots entiers, s'enregistre comme ancre et rejoint une liste."
+plain: "Un roman dans une application de lecture. Sélectionnez des mots : quatre pastilles de couleur apparaissent au-dessus ; choisissez-en une et les mots se teintent de cette couleur. Les surlignages restent sur l'appareil, listés près du livre."
+description: "Le surligneur d'une application de lecture avec postext-viewer : palette sur la sélection, plages calées par wordRangeAt, ancres retrouvées par resolveAnchor."
+question: "Comment laisser les lecteurs surligner des passages du livre dans leurs propres couleurs ?"
+aliases: ["surligneur", "surlignages du lecteur", "liseuse", "application de lecture", "palette de couleurs", "wordRangeAt", "textAnchor", "resolveAnchor", "localStorage", "événement select"]
+shots: ["L'application de lecture à l'ouverture : trois passages déjà surlignés en jaune, bleu et rose, et les trois mêmes dans la liste à côté des pages, avec leur couleur et leur page.", "Un passage sélectionné en page 1 : la palette de quatre couleurs flotte au-dessus de sa première ligne, placée d'après les coordonnées de la page.", "Le nouveau passage est désormais vert et classé dans l'ordre de lecture ; un appui sur le surlignage jaune rouvre la palette, sa couleur cerclée et un bouton pour l'effacer."]
+---
+
+## Ce que vous allez composer
+
+Le premier chapitre d'un court roman, *The Night Ferry* (« Le ferry de nuit »), dans une application de lecture. Le lecteur glisse sur une phrase et une barre sombre à quatre pastilles de couleur apparaît au-dessus. Un appui, et la phrase se teinte de jaune, de vert, de bleu ou de rose, la sélection étendue aux mots entiers. Un appui sur un surlignage fait revenir la barre pour en changer la couleur ou l'effacer. La colonne de droite est la liste du lecteur, dans l'ordre de lecture, chaque passage avec sa couleur et sa page. Tout reste sur l'appareil du lecteur, sous forme d'ancres qui retrouvent leurs mots quand l'éditeur publie une édition corrigée.
+
+## Préparation
+
+### 1 · Gardez les surlignages comme ancres, pas comme positions
+
+<Excerpt region="store" />
+
+Un surlignage s'enregistre comme une couleur et une ancre de `textAnchor` : la plage, les mots qu'elle couvrait et un peu de texte de chaque côté. Quand l'application ouvre un livre, `resolveAnchor` retrouve chacune dans le texte actuel. Dans la même édition, la réponse est `exact` ; après une correction en amont, c'est `moved` avec de nouvelles positions, et un passage supprimé devient `orphaned`, que l'application laisse de côté (ou affiche à part, pour que le lecteur décide).
+
+### 2 · Calez la sélection et proposez les couleurs
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. La visionneuse signale chaque sélection terminée comme une plage du Markdown. `wordRangeAt` étend au mot entier une extrémité tombée au milieu d'un mot : un geste maladroit ne laisse jamais un demi-mot teinté. La plage calée repart vers la visionneuse par `setSelection`, et le gestionnaire ignore cet écho, sans quoi la palette se rouvrirait sans fin.
+
+### 3 · Placez la palette au-dessus du passage
+
+<Excerpt region="bar" />
+
+`rangeRects` donne la première ligne du passage en pixels de page et `pageToClient` la convertit en pixels de fenêtre : la barre reste centrée sur les mots à tous les zooms. Elle les suit sur `zoomchange` et au défilement. La barre est du HTML de l'application elle-même ; elle suit donc son design, et ses boutons portent des noms pour les lecteurs d'écran.
+
+### 4 · Listez ce que le lecteur a marqué
+
+<Excerpt region="list" />
+
+`setAnnotations` peint chaque surlignage dans sa couleur ; la liste reprend les mêmes enregistrements triés par position, avec la page fournie par `rangeRects`. Un appui sur une entrée appelle `revealAnnotation`, qui fait défiler ses mots jusqu'à l'écran.
+
+## Variantes
+
+### Soulignez dans la couleur du lecteur
+
+Certains lecteurs préfèrent un trait à un aplat, et le trait garde le contraste du texte sur tous les papiers.
+
+```diff
+-    id, kind: 'highlight', range, color: PENS[pen].color,
++    id, kind: 'underline', range, color: PENS[pen].color,
+```
+
+### Écrivez une note sur un surlignage
+
+Un surlignage qui porte aussi une note devient un drapeau dans la marge : <RecipeLink slug="reader-notebook" /> construit le carnet sur les mêmes ancres.

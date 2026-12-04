@@ -260,10 +260,14 @@ from the book's metadata where the cover Markdown leaves them out. See
   instead of writing the PDF: the front cover, unless `--zone` names `back`,
   `spine`, `flapFront`, `flapBack` or `sheet` for the whole. `--dpi` and
   `--quality` apply as for `image`.
+- `--guides`, with a picture path: the whole sheet as a proof, its trim,
+  folds, safe areas and barcode box painted over it, at `--dpi`.
 - The options of `pdf` (`--pdfx`, `--profile`, `--color-space`…) apply to the PDF.
 
 The checks of the cover (a spine too thin for text, blank pages added by the
-signatures, an ISBN that does not read) are printed as warnings.
+signatures, an ISBN that does not read, a page count outside a
+print-on-demand platform's range, the listing's keywords and description)
+are printed as warnings.
 
 ### image and images
 

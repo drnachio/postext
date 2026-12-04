@@ -667,8 +667,10 @@ fa il pannello Copertina:
   sovraccoperta o un risguardo e lì prende il posto del testo condiviso. È un
   passo della cronologia degli annullamenti.
 - `sandbox_cover_export` scrive il foglio come PDF per la tipografia
-  (`format: "pdf"`, con i risultati del preflight) o un pannello come JPEG
-  (`format: "jpeg"`, `zone`, `longSide`), scaricato o, con `deliver: "data"`,
+  (`format: "pdf"`, con i risultati del preflight), un pannello come JPEG
+  (`format: "jpeg"`, `zone`, `longSide`) o una prova del foglio intero a
+  300 dpi con le guide disegnate (`format: "proof"`, `guides`: `trim`,
+  `folds`, `safe`, `barcode`), scaricato o, con `deliver: "data"`,
   restituito codificato in base64.
 - `sandbox_cover_sheet_design` sceglie la grafica con cui è disegnato un foglio
   di un cartonato, come fa «Grafica di questo foglio»: `design: "book"` (la

@@ -1,5 +1,6 @@
 import { cyrillicLanguageOf } from '../../hyphenation/locale.js';
 import type { BindingMeasures, BindingProfile, BindingStyle, ProductionVersion } from '../../types/output/production.js';
+import { POD_BINDING_PROFILES } from './podProfiles.js';
 
 // The defaults come from printers' and binders' published specifications
 // (checked 6 Nov 2026); where they disagree, the value most of them give.
@@ -74,17 +75,21 @@ export const DEFAULT_BINDING_MEASURES: Readonly<Record<BindingStyle, BindingMeas
  *  signatures of 16 pages. A perfect-bound spine stays within 3 mm (below
  *  it, binders stop scoring: SGM) and 50 mm (Morgana; Horizon BQ-160 40,
  *  BQ-280 51). */
-export const BUILT_IN_BINDING_PROFILES: readonly BindingProfile[] = [
+export const GENERIC_BINDING_PROFILES: readonly BindingProfile[] = [
   { id: 'perfect', name: 'Rústica fresada', style: 'perfect', signature: 16, accepts: { spine: { min: 3, max: 50 } } },
   { id: 'sewn-softcover', name: 'Rústica cosida', style: 'sewnSoftcover', signature: 16 },
   { id: 'case-flat', name: 'Cartoné, lomo recto', style: 'caseFlat', signature: 16 },
   { id: 'case-round', name: 'Cartoné, lomo redondo', style: 'caseRound', signature: 16 },
 ];
 
+/** Every profile that comes with Postext: the generic ones, then those of
+ *  the print-on-demand platforms (KDP, IngramSpark, Lulu). */
+export const BUILT_IN_BINDING_PROFILES: readonly BindingProfile[] = [...GENERIC_BINDING_PROFILES, ...POD_BINDING_PROFILES];
+
 /** Spine lettering: falling, as ISO 6357 has it, read the right way up
  *  when the book lies face up (#1677; rising, the older Spanish way, is a
  *  setting), and none below 6 mm (booksfactory.es 6, Mariana Eguaras 7). */
-export const DEFAULT_SPINE_TEXT: Required<NonNullable<ProductionVersion['spineText']>> = {
+export const DEFAULT_SPINE_TEXT: Required<Pick<NonNullable<ProductionVersion['spineText']>, 'direction' | 'minSpine'>> = {
   direction: 'topToBottom',
   minSpine: 6,
 };
@@ -92,6 +97,6 @@ export const DEFAULT_SPINE_TEXT: Required<NonNullable<ProductionVersion['spineTe
 /** The spine lettering of a book in `locale`: rising in a language written
  *  in Cyrillic, as Russian, Ukrainian, Bulgarian or Serbian spines have it
  *  (#1747), falling in every other. */
-export function defaultSpineText(locale?: string): Required<NonNullable<ProductionVersion['spineText']>> {
+export function defaultSpineText(locale?: string): Required<Pick<NonNullable<ProductionVersion['spineText']>, 'direction' | 'minSpine'>> {
   return cyrillicLanguageOf(locale) === undefined ? DEFAULT_SPINE_TEXT : { ...DEFAULT_SPINE_TEXT, direction: 'bottomToTop' };
 }

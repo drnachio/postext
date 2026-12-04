@@ -15,7 +15,7 @@ import {
 /** The measures in the order the panel lists them, by the part of the
  *  binding they belong to. */
 export const MEASURE_GROUPS: readonly { id: 'sheet' | 'softcover' | 'case' | 'jacket' | 'endpapers'; keys: readonly (keyof BindingMeasures)[] }[] = [
-  { id: 'sheet', keys: ['bleed', 'safeMargin', 'designMargin'] },
+  { id: 'sheet', keys: ['bleed', 'safeMargin', 'designMargin', 'spineSafe', 'hingeClear'] },
   { id: 'softcover', keys: ['spineAllowance', 'hingeScore', 'flapWidth', 'flapFoldInset'] },
   { id: 'case', keys: ['board', 'square', 'joint', 'turnIn', 'boardSetback', 'caseSpineAllowance', 'roundSpineAllowance'] },
   { id: 'jacket', keys: ['jacketFoldAllowance', 'jacketFlapWidth', 'jacketBleed'] },

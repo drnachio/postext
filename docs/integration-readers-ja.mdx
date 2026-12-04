@@ -1,0 +1,254 @@
+{/* docs/integration-readers-ja.mdx */}
+
+export const metadata = {
+  title: '連携：読書アプリとそのほかのビューアー',
+  sidebarTitle: '読書アプリ',
+  description: '読書アプリ、電子書籍リーダー、学習プラットフォームでの連携API：語単位でつかみ、版が変わっても色を保つ蛍光ペン、ノートつきの余白の読者メモ、そして自前のビューアーに描く同じマーク',
+  lang: 'ja',
+  lastUpdated: '2026-12-04',
+  readingTime: '9分',
+  order: 61,
+  parent: 'integration',
+  plainSummary: "このページは、人が本を読むアプリを作る開発者のためのものです。読者が一節に色を付け、その横にメモを書く方法を示します。マークは読者の端末に保存され、訂正版が出ても元の言葉を見つけ直します。同じ道具は、できあいのビューアーでも、アプリが自分で描くビューアーでも使えます。",
+};
+
+# 読書アプリとそのほかのビューアー
+
+**コンテンツシステムが本の言葉を指し示すための呼び出しは、読書アプリにもそのまま役立ちます。読者は選び、印を付け、書き込み、マークはテキストについていきます。**
+
+[概要](/ja/docs/integration)では編集者や校閲者の話をしましたが、連携APIの中に、誰がページを見ているかを知っている部分はありません。読書アプリ、出版社の目録のための電子書籍リーダー、教科書を載せた学習プラットフォーム、図書館のオンラインリーダーも、同じことを問います。読者はどの言葉を選んだのか、それはページのどこにあるのか、その上にどうやって色を塗るのか、来年の版でもそこにあるのか。ホストはアプリで、記録は読者のものです。ページの処理はPostextが同じように受け持ちます。
+
+<table>
+  <thead>
+    <tr>
+      <th>読者がしたいこと</th>
+      <th>アプリが使うもの</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>一節を選び、雑にドラッグしても語全体を得る</td>
+      <td>ビューアーの<code>select</code>イベント、<code>wordRangeAt</code></td>
+    </tr>
+    <tr>
+      <td>色を塗る、またはメモを付ける</td>
+      <td><code>highlight</code>と<code>note</code>のマークを渡す<code>setAnnotations</code></td>
+    </tr>
+    <tr>
+      <td>言葉のすぐ上にツールバーやメモのカードを出す</td>
+      <td><code>rangeRects</code>と<code>pageToClient</code></td>
+    </tr>
+    <tr>
+      <td>マークを押して変更する、読む</td>
+      <td><code>annotationclick</code>、ビューアーの外では<code>annotationAt</code></td>
+    </tr>
+    <tr>
+      <td>出版社が本を直したあともマークを残す</td>
+      <td>保存には<code>textAnchor</code>、見つけ直すには<code>resolveAnchor</code></td>
+    </tr>
+    <tr>
+      <td>マークの一覧から一節を探す</td>
+      <td><code>revealAnnotation</code></td>
+    </tr>
+  </tbody>
+</table>
+
+以下の二つの例は、レシピ集の二つのレシピの中心部分です。どちらにも実行できるCodePenがあります。[読者のための蛍光ペン](/ja/cookbook/reader-highlighter)と[読者のノート](/ja/cookbook/reader-notebook)です。
+
+## 蛍光ペン
+
+読者が一文をドラッグすると、その上に四色の小さなバーが現れ、押すとその文に色が付きます。色の付いた一節を押すとバーがまた出てきて、色を変えたり消したりできます。
+
+```js
+import { buildDocument, wordRangeAt } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+import { createViewer } from 'postext-viewer';
+
+const PENS = { yellow: '#f2c230', green: '#5cb85c', blue: '#4a90d9', pink: '#e26a9a' };
+const doc = buildDocument({ markdown }, config);
+const view = createViewer(element, { document: doc, markdown, zoom: 'fit-width' });
+
+let highlights = load(); // [{ id, pen, range }]、下の「マークを残す」を参照
+let pending = null; // バーが扱う対象：新しいものは { range }、保存済みのものは { id }
+
+// 語の途中で始まる、または終わるドラッグは、語全体を取る。
+const snap = ({ start, end }) => {
+  const a = wordRangeAt(markdown, start, { locale: config.locale });
+  const b = wordRangeAt(markdown, end, { locale: config.locale });
+  return { start: a && a.start < start && start < a.end ? a.start : start,
+    end: b && b.start < end && end < b.end ? b.end : end };
+};
+
+view.on('select', ({ range }) => {
+  if (!range || range.end <= range.start) return closeBar();
+  const same = pending?.range?.start === range.start && pending?.range?.end === range.end;
+  if (same) return; // setSelection から戻ってきた、語にそろえた範囲
+  pending = { range: snap(range) };
+  view.setSelection(pending.range);
+  openBar(pending.range);
+});
+view.on('annotationclick', ({ id }) => {
+  pending = { id };
+  openBar(highlights.find((h) => h.id === id).range);
+});
+
+function pick(pen) {
+  if (pending.id) highlights = highlights.map((h) => (h.id === pending.id ? { ...h, pen } : h));
+  else highlights = [...highlights, { id: crypto.randomUUID(), pen, range: pending.range }];
+  closeBar();
+  view.setSelection(null);
+  save(highlights);
+  view.setAnnotations(highlights.map(({ id, pen, range }) =>
+    ({ id, kind: 'highlight', range, color: PENS[pen] })));
+}
+```
+
+大事な点が三つあります。
+
+- **保存する前に語にそろえる**。ビューアーはブラウザーと同じく1文字ずつ選びます。`wordRangeAt`はMarkdownだけを相手にし、その言語の語の規則（中国語と日本語を含む）に従うので、保存した範囲が語の途中から始まることはありません。
+- **こだまを無視する**。`setSelection`は、そろえた範囲で`select`をもう一度発火させます。この確認がないと、ハンドラーはいつまでもバーを出し続けます。
+- **色はアプリのもの**。`highlight`のマークはどんなCSSの色でも受け取り、言葉の上に半透明の塗り（35 %）として置くので、文字は読めるままです。マークはアプリ自身のデータです。ビューアーはその一覧を持たず、`setAnnotations`を呼ぶたびに全体が置き換わります。
+
+### 言葉の上のバー
+
+バーはアプリ自身のHTMLで、ビューアーの上に置きます。`view.rangeRects`はページ上の範囲の断片をページのピクセルで返し、`pageToClient`はページ上の点を、現在の拡大率とスクロール位置でのウィンドウ座標に変えます。
+
+```js
+function placeBar(range) {
+  const first = view.rangeRects(range)[0];
+  const at = first && view.pageToClient(first.pageIndex,
+    first.rect.x + first.rect.width / 2, first.rect.y);
+  if (!at) return closeBar(); // その一節は表示中のどのページにもない
+  Object.assign(bar.style, { left: `${at.x}px`, top: `${at.y - 10}px` });
+}
+view.on('zoomchange', () => pending && placeBar(currentRange()));
+view.element.addEventListener('scroll', () => pending && placeBar(currentRange()),
+  { capture: true, passive: true });
+```
+
+バーに`position: fixed`と`translate(-50%, -100%)`を付けると、一節の最初の行の上の中央に収まり、読者がスクロールや拡大縮小をしてもついていきます。
+
+## 余白のメモ
+
+学習アプリでは、読者が一節にメモを書けます。一節に薄く色が付き、小口側の余白に番号入りの旗が立ち、旗を押すとその言葉の下のカードにメモが開きます。ページの横のノートには、すべてのメモが読む順に並びます。
+
+```js
+const view = createViewer(element, {
+  document: doc, markdown, zoom: 'fit-width',
+  marks: { noteSide: 'end' }, // 旗はすべて小口側の余白に
+});
+
+function render() {
+  notes.sort((a, b) => a.range.start - b.range.start); // 読む順に番号を振る
+  view.setAnnotations(notes.map(({ id, range }, i) => ({
+    id, kind: 'note', range, label: String(i + 1), color: '#0f766e',
+  })));
+  renderNotebook(notes);
+}
+
+view.on('select', ({ range }) => {
+  if (range && range.end > range.start) openCard({ range, mode: 'write' });
+});
+view.on('annotationclick', ({ id }) => openCard({ id, mode: 'read' }));
+```
+
+`note`のマークは言葉に薄く色を付け、その行にいちばん近い余白に旗を描いて、破線の引き出し線で言葉と結びます。`noteSide: 'end'`は旗をすべて終わり側の余白（左から右へ読む本では右の余白）に送ります。同じ高さの旗は重ならないように余白に沿って下へ積まれます。本のデザインそのものに旗の場所を空けておいてください。小口の余白が20 mmしかないページには旗を置く場所がありません。
+
+カードの置き方は蛍光ペンのバーと同じで、範囲の最初の断片の上ではなく、最後の断片の下に置きます。
+
+```js
+const last = view.rangeRects(range).at(-1);
+const at = view.pageToClient(last.pageIndex, last.rect.x, last.rect.y + last.rect.height);
+```
+
+ノートの各項目はボタンで、`view.revealAnnotation(id)`を呼んでカードを開きます。メモの言葉がどのページにあっても、ビューアーはそこまでスクロールします。項目に添えるページ番号は`view.rangeRects(range)[0].pageIndex`から得られます。
+
+## マークを残す
+
+読者のマークは、それを付けたときの版より長く生きます。出版社が誤植を直し、脚注が加わり、段落が書き直されると、変更より後ろのオフセットはすべてずれます。保存するのは範囲そのものではなく、アンカーです。
+
+```js
+const save = (marks) => localStorage.setItem(key, JSON.stringify(
+  marks.map(({ id, pen, range }) => ({ id, pen, anchor: textAnchor(markdown, range) }))));
+
+const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) => {
+  const found = resolveAnchor(markdown, m.anchor);
+  if (found.status === 'exact' || found.status === 'moved') {
+    return [{ ...m, range: { start: found.start, end: found.end } }];
+  }
+  return []; // ambiguous か orphaned：下を参照
+});
+```
+
+`textAnchor`は、範囲と、それが覆っていた言葉と、両側の少しのテキストを記録します。`resolveAnchor`は、アプリがいま持っているテキストの中からそれを探します。
+
+- **`exact`**：同じ場所、同じ言葉。いちばんよくある場合です。
+- **`moved`**：言葉が文脈を手がかりに別の場所で見つかった。次の検索が新しい場所から始まるように、アンカーを保存し直します。
+- **`ambiguous`**：言葉が2回以上現れ、文脈でもどれか決まらない。候補を見せて読者に選んでもらうか、マークを脇に取っておきます。
+- **`orphaned`**：言葉がなくなった。読者のメモを黙って捨てないでください。それが指していた言葉と一緒に別に並べます（「この一節は新しい版で削除されました」）。
+
+アンカーはただのJSONなので、同じ記録をアプリのサーバーに送り、スマートフォンからタブレットへと読者についていかせることもできます。キーは本と章のファイルにします。アンカーはどの版でも自分の言葉を見つけるので、版をキーに含める必要はありません。
+
+## 自前のビューアーで
+
+ページをすでに独自の方法で描いているアプリ（[コマンドライン](/ja/docs/command-line)が書き出したページ画像、canvas、タブレットのネイティブビュー）は、`postext-viewer`を使わず、その下にある関数を使います。
+
+描く：`layoutAnnotations`は文書全体についてマークを一度だけ配置します。`paintAnnotations`はページのマークをページのピクセルでcanvasのコンテキストに描き、`annotationsSvg`はそれを画像に重ねるためのページと同じ大きさのSVGとして書き出します。
+
+```js
+import { layoutAnnotations, annotationsSvg, annotationAt } from 'postext/annotate';
+
+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Inter' });
+overlay.innerHTML = annotationsSvg(shapes, doc.pages[i], { pageIndex: i });
+```
+
+指し示す：ページ要素の大きさを使ってポインターの位置をページのピクセルに変え、そこに何があるかを問います。
+
+```js
+import { caretAt } from 'postext';
+
+pageImage.addEventListener('pointerup', (e) => {
+  const r = pageImage.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (doc.pages[i].width / r.width);
+  const y = (e.clientY - r.top) * (doc.pages[i].height / r.height);
+  const [id] = annotationAt(shapes, i, x, y); // いちばん上のマーク（あれば）
+  if (id) return openMark(id);
+  const hit = caretAt(doc, i, x, y); // なければポインターの下の文字の境界
+  if (hit) extendSelection(hit.offset);
+});
+```
+
+二つの`caretAt`のオフセットから作った選択範囲は、`wordRangeAt`で語にそろえ、ほかの範囲と同じく`rangeRects`から描きます。回転した枠や縦組みのページについては[ページ上のテキスト](/ja/docs/integration-geometry)に詳しく、レシピ集の[自前の canvas](/ja/cookbook/own-canvas-page-view)はこの方法で選択範囲とキャレットを作っています。
+
+## レシピ集では
+
+<table>
+  <thead>
+    <tr>
+      <th>レシピ</th>
+      <th>見せるもの</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/ja/cookbook/reader-highlighter">読者のための蛍光ペン</a></td>
+      <td>選択範囲の上の四色、語へのそろえ、<code>localStorage</code>のアンカー、ページの横の一覧</td>
+    </tr>
+    <tr>
+      <td><a href="/ja/cookbook/reader-notebook">読者のノート</a></td>
+      <td>選択範囲に書くメモ、余白の旗、ページ座標から置くカード、ノート</td>
+    </tr>
+    <tr>
+      <td><a href="/ja/cookbook/margin-notes-with-popovers">余白のメモと、ポップオーバー</a></td>
+      <td>旗と言葉の下のポップオーバー。よそから来るメモのために</td>
+    </tr>
+    <tr>
+      <td><a href="/ja/cookbook/search-results-on-pages">検索結果を組版したページの上に描く</a></td>
+      <td>一致箇所すべてに色、現在の箇所は枠、次と前</td>
+    </tr>
+    <tr>
+      <td><a href="/ja/cookbook/marks-as-svg-over-pages">ページ画像に重ねる SVG の注釈</a></td>
+      <td>ビューアーなしの同じマークを、PNGのページの上に</td>
+    </tr>
+  </tbody>
+</table>

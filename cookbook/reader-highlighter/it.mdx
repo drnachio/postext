@@ -1,0 +1,52 @@
+---
+title: "Un evidenziatore per chi legge: un passo e un colore"
+summary: "Selezionando parole di un romanzo si aprono quattro colori; l'evidenziazione si allarga a parole intere, si salva come ancora ed entra in un elenco."
+plain: "Un romanzo in un'app di lettura. Seleziona qualche parola e sopra compaiono quattro pallini colorati; scegline uno e le parole si colorano. Le evidenziazioni restano su questo dispositivo, elencate accanto al libro."
+description: "L'evidenziatore di un'app di lettura con postext-viewer: tavolozza sulla selezione, intervalli allineati con wordRangeAt, ancore ritrovate con resolveAnchor."
+question: "Come lascio che i lettori evidenzino passi del libro con colori scelti da loro?"
+aliases: ["evidenziatore", "evidenziazioni del lettore", "lettore di ebook", "app di lettura", "tavolozza di colori", "wordRangeAt", "textAnchor", "resolveAnchor", "localStorage", "evento select"]
+shots: ["L'app di lettura all'apertura: tre passi già evidenziati in giallo, blu e rosa, e gli stessi tre nell'elenco accanto alle pagine, con colore e pagina.", "Un passo selezionato a pagina 1: la tavolozza di quattro colori galleggia sopra la sua prima riga, posizionata dalle coordinate di pagina.", "Il nuovo passo ora è verde ed è elencato in ordine di lettura; toccando l'evidenziazione gialla torna la tavolozza, col suo colore cerchiato e un pulsante per toglierla."]
+---
+
+## Che cosa comporrai
+
+Il primo capitolo di un breve romanzo, *The Night Ferry* («Il traghetto della notte»), in un'app di lettura. Il lettore trascina su una frase e sopra compare una barra scura con quattro pallini colorati. Un tocco e la frase si colora di giallo, verde, blu o rosa, con il trascinamento allargato a parole intere. Un tocco su un'evidenziazione riporta la barra, per cambiarne il colore o toglierla. La colonna a destra è l'elenco del lettore, in ordine di lettura, ogni passo con il suo colore e la sua pagina. Tutto resta sul dispositivo del lettore, come ancore che ritrovano le loro parole anche quando l'editore pubblica un'edizione corretta.
+
+## Preparazione
+
+### 1 · Salva le evidenziazioni come ancore, non come posizioni
+
+<Excerpt region="store" />
+
+Un'evidenziazione si salva come un colore e un'ancora di `textAnchor`: l'intervallo, le parole che copriva e un po' di testo da ogni lato. Quando l'app apre un libro, `resolveAnchor` ritrova ognuna nel testo attuale. Nella stessa edizione la risposta è `exact`; dopo una correzione è `moved`, con posizioni nuove, e un passo tagliato diventa `orphaned`, che l'app lascia fuori (o mostra a parte, perché il lettore decida).
+
+### 2 · Allinea la selezione e offri i colori
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Il visualizzatore comunica ogni selezione conclusa come un intervallo del Markdown. `wordRangeAt` allarga alla parola intera un estremo che cade dentro una parola, così un trascinamento distratto non lascia mai mezza parola colorata. L'intervallo allineato torna al visualizzatore con `setSelection`, e il gestore ignora quell'eco, altrimenti offrirebbe la tavolozza all'infinito.
+
+### 3 · Metti la tavolozza sopra il passo
+
+<Excerpt region="bar" />
+
+`rangeRects` dà la prima riga del passo in pixel di pagina e `pageToClient` la converte in pixel della finestra, così la barra resta centrata sulle parole a qualsiasi zoom. Si sposta con loro su `zoomchange` e durante lo scorrimento. La barra è HTML dell'app stessa: ne segue il design e i suoi pulsanti hanno un nome per i lettori di schermo.
+
+### 4 · Elenca ciò che il lettore ha segnato
+
+<Excerpt region="list" />
+
+`setAnnotations` dipinge ogni evidenziazione nel suo colore; l'elenco sono gli stessi record ordinati per posizione, con la pagina data da `rangeRects`. Un tocco su una voce chiama `revealAnnotation`, che porta in vista le sue parole.
+
+## Varianti
+
+### Sottolinea col colore del lettore
+
+Alcuni lettori preferiscono una linea a un riempimento, e la linea conserva il contrasto del testo su qualsiasi carta.
+
+```diff
+-    id, kind: 'highlight', range, color: PENS[pen].color,
++    id, kind: 'underline', range, color: PENS[pen].color,
+```
+
+### Scrivi una nota su un'evidenziazione
+
+Un'evidenziazione che porta anche una nota diventa una bandierina a margine: <RecipeLink slug="reader-notebook" /> costruisce il quaderno sulle stesse ancore.

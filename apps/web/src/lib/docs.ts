@@ -34,6 +34,22 @@ const DOCS_DIR = path.join(process.cwd(), "../../docs");
 /** A metadata string in single or double quotes. One in double quotes may
  *  hold apostrophes and escaped quotes (the plain summaries are prose, and a
  *  Catalan title has its l'). */
+/** A doc source as the site reads it: LF line endings and no byte-order
+ *  mark, whatever the checkout wrote (git on Windows writes CRLF, and a
+ *  heading line ending in "\r" never matched, #1779). */
+export function normalizeSource(source: string): string {
+  return source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+}
+
+/** The lines of a source, split on LF, CRLF or a lone CR. */
+function linesOf(source: string): string[] {
+  return source.split(/\r\n?|\n/);
+}
+
+function readDocFile(filePath: string): string {
+  return normalizeSource(fs.readFileSync(filePath, "utf-8"));
+}
+
 function getQuoted(block: string, key: string): string {
   const m = block.match(new RegExp(`\\b${key}:\\s*(?:"((?:[^"\\\\]|\\\\.)*)"|'((?:[^'\\\\]|\\\\.)*)')`));
   return m ? (m[1] ?? m[2]).replace(/\\(.)/g, "$1") : "";
@@ -101,7 +117,7 @@ function readAllDocs(): DocEntry[] {
     if (!match) continue;
 
     const [, slug, locale] = match;
-    const source = fs.readFileSync(path.join(DOCS_DIR, file), "utf-8");
+    const source = readDocFile(path.join(DOCS_DIR, file));
     const meta = extractMetadataFromSource(source);
 
     if (!grouped[slug]) {
@@ -129,7 +145,7 @@ export function getDocSource(
   const filePath = path.join(DOCS_DIR, `${slug}-${locale}.mdx`);
   if (!fs.existsSync(filePath)) return null;
 
-  const source = fs.readFileSync(filePath, "utf-8");
+  const source = readDocFile(filePath);
   const meta = { slug, ...extractMetadataFromSource(source) };
   return { source, meta };
 }
@@ -141,7 +157,7 @@ function createSlugger() {
 
 export function extractToc(source: string): TocItem[] {
   const items: TocItem[] = [];
-  const lines = source.split("\n");
+  const lines = linesOf(source);
   const slugger = createSlugger();
 
   let fence: string | null = null;
@@ -172,7 +188,7 @@ export function extractToc(source: string): TocItem[] {
  *  page. `blocks` is keyed by heading id; the docs page puts its Cookbook
  *  strips there (#1589). */
 export function appendToSections(source: string, blocks: Record<string, string>): string {
-  const lines = source.split("\n");
+  const lines = linesOf(source);
   const slugger = createSlugger();
   const out: string[] = [];
   let current: string | null = null;
@@ -237,7 +253,7 @@ function stripMdxForSearch(text: string): string {
 
 export function extractSearchSections(slug: string, source: string, docTitle: string): SearchSection[] {
   const sections: SearchSection[] = [];
-  const lines = source.split("\n");
+  const lines = linesOf(source);
   const slugger = createSlugger();
 
   const stack: { title: string; level: number }[] = [];

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Couvertures imprimées',
   description: "Les versions imprimées d’un livre, chacune avec sa reliure, son ISBN et son dos ; les profils de reliure et de papier de l’imprimeur ; la feuille de couverture avec ses rabats, sa jaquette, sa couverture de cartonnage et ses gardes ; la maquette de la couverture et ses finitions ; son texte en Markdown ; et la couverture depuis le Sandbox, la ligne de commande et le code",
   lang: 'fr',
-  lastUpdated: '2026-11-23',
+  lastUpdated: '2026-12-04',
   readingTime: '21 min',
   order: 42,
   plainSummary: "Cette page traite de la couverture d’un livre imprimé : la feuille qui enveloppe les pages, avec la quatrième de couverture, le dos et la première, parfois des rabats, une jaquette ou des gardes. Un livre peut s’imprimer en plusieurs versions, par exemple un broché et un relié, et chaque version a sa propre reliure et son propre ISBN. Postext calcule la largeur du dos d’après le nombre de pages et le papier, et monte la feuille au format dont l’imprimeur a besoin, avec le fond perdu et les repères de pli. La maquette de la couverture se trouve dans les réglages et ses textes dans un document Markdown ; le titre et l’auteur viennent des informations du livre lui-même. La page montre comment faire tout cela dans le Sandbox, en ligne de commande et depuis le code.",
@@ -452,6 +452,95 @@ Un bloc qui nomme une feuille avec `sheet` n’est mis en page que sur cette feu
 
 Un livre dont la collection n’a pas de catalogue ne reçoit rien à sa place.
 
+## Impression à la demande
+
+Postext intègre des profils de reliure pour trois plateformes d’impression à la demande. Chacun porte les règles de sa plateforme : la façon dont elle mesure le dos, les nombres de pages qu’elle accepte, les endroits où le texte peut aller et, chez KDP, le cadre de son code-barres et les règles de la fiche de vente du livre. Une version qui désigne l’un de ces profils reçoit une couverture au gabarit de la plateforme, sans aucune mesure à recopier :
+
+```ts
+production: {
+  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream' }],
+},
+```
+
+<table>
+  <thead>
+    <tr><th>Profils</th><th>Dos</th><th>Pages</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>kdp-paperback-white</code>, <code>-cream</code>, <code>-groundwood</code>, <code>-standard-color</code>, <code>-premium-color</code></td><td>Pages × l’épaisseur par page selon KDP (blanc 0,002252 po, crème 0,0025 po, pâte mécanique 0,00235 po, couleur standard 0,002252 po, couleur premium 0,002347 po).</td><td>24–828 en blanc et en couleur premium, 24–776 en crème, 24–812 en pâte mécanique, 72–600 en couleur standard.</td></tr>
+    <tr><td><code>kdp-hardcover-white</code>, <code>-cream</code>, <code>-premium-color</code></td><td>Pages × l’épaisseur par page, plus 4,8 mm pour les cartons. Chaque carton est plus large de 5 mm et plus haut de 6 mm que le format rogné, avec 15 mm de rempli.</td><td>75–550.</td></tr>
+    <tr><td><code>ingramspark-paperback-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>Une estimation tirée du nombre de pages par pouce du papier (444 en crème, 512 en blanc 50 lb, 377 en blanc 70 lb) : IngramSpark ne publie pas de formule.</td><td>18–1 050 en crème, 18–1 200 en blanc, 18–900 en blanc 70 lb.</td></tr>
+    <tr><td><code>ingramspark-hardcover-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>La même estimation, plus les cartons.</td><td>18–840.</td></tr>
+    <tr><td><code>lulu-paperback</code></td><td>Pages ÷ 444 + 0,06 po.</td><td>Tous.</td></tr>
+    <tr><td><code>lulu-casewrap</code></td><td>La table de Lulu selon le nombre de pages, de 0,25 po jusqu’à 84 pages à 2,0625 po jusqu’à 800.</td><td>24–800.</td></tr>
+  </tbody>
+</table>
+
+Ces valeurs viennent des pages d’aide de chaque plateforme, consultées en décembre 2026. Les plateformes les changent de temps à autre, et le gabarit de la plateforme fait toujours foi. Le nombre de pages n’est arrondi qu’au nombre pair supérieur, si bien qu’aucune page blanche de cahier n’est ajoutée.
+
+Les vérifications suivent les règles de la plateforme :
+
+- **Pages hors limites** : un livre qui a moins ou plus de pages que le profil n’en accepte (`accepts.pages`) reçoit `pagesOutOfRange`.
+- **Pas de texte au dos des livres minces** : KDP n’accepte pas de texte au dos sous 79 pages, IngramSpark sous 48 (`spineText.minPages`). Le dos reste vide et la vérification `spineTextTooFewPages` en donne la raison. Le `spineText.minPages` d’une version l’emporte sur celui du profil.
+- **Un dos estimé** : sur les profils IngramSpark, la vérification `spineEstimated` indique la largeur retenue. Téléchargez le gabarit de la plateforme et, si son dos diffère, inscrivez-le dans le `spineOverride` de la version.
+
+### Le cadre du code-barres
+
+KDP imprime son propre code-barres dans un cadre blanc sur la quatrième de couverture, de 2 × 1,2 po, à 0,25 po du pli du dos et du pied (sur un cartonnage, à 0,25 po de la charnière). Le `barcodeBox` du profil le décrit : `width`, `height`, `fromSpine` et `fromFoot`, en mm, mesurés depuis le bord du panneau de quatrième côté dos et depuis son pied ; dans un livre de droite à gauche, il se trouve donc de l’autre côté. Le `barcodeBy` de la version dit qui le remplit :
+
+- `'book'` : le code-barres du livre, tiré de l’`isbn` de la version, se place dans le cadre. C’est la valeur par défaut quand la version a un ISBN.
+- `'printer'` : le cadre reste libre pour le code-barres de la plateforme. C’est la valeur par défaut sans ISBN.
+
+Dans les deux cas, le bloc de texte de la quatrième s’arrête au-dessus du cadre, et tout ce que la maquette y place (une image, un aplat, un logo, un bloc de texte) est signalé par `coverBarcodeZoneBusy`, car le cadre blanc de la plateforme le recouvrirait.
+
+### Champs de profil pour une plateforme
+
+Un profil propre au livre peut porter les mêmes règles. Elles sont facultatives, et la copie d’un profil intégré les conserve :
+
+- `pageCaliper` : l’épaisseur d’une page, en mm. Quand il est indiqué, le dos vaut le nombre de pages multiplié par cette épaisseur, et le papier du livre n’intervient pas.
+- `spineTable` : le dos selon le nombre de pages, une liste de `{ upToPages, mm }`. Le premier palier qui contient le nombre de pages s’applique, et le dernier vaut pour tout nombre supérieur.
+- `spineEstimated` : le dos est une estimation, et la vérification le dit.
+- `spineText` : `minPages` et `minSpine`, la règle de la plateforme pour le texte au dos, qui passe après celle de la version.
+- `accepts.pages` : les nombres de pages `min` et `max`, après arrondi.
+- `barcodeBox` : le cadre décrit plus haut.
+- `measures.spineSafe` : la distance entre le texte et les plis du dos, quand la plateforme donne un chiffre (KDP : 0,0625 po). Sans elle, la marge de sécurité dépend de la largeur du dos.
+- `measures.hingeClear` : une bande le long du dos gardée libre de texte (KDP relié : 10 mm).
+- `listing` : les règles de la plateforme pour la fiche de vente du livre, décrites plus bas.
+
+### Les mesures de la feuille, les repères et une épreuve
+
+La section **Feuille** du panneau Couverture donne les mesures de la feuille comme le calculateur d’une plateforme d’impression à la demande : le nombre de pages, la feuille entière, le dos et chaque panneau, en millimètres, en pouces ou en pixels à 300 ppp. **Afficher les repères** trace sur la feuille la coupe, les plis et les bords des panneaux, les zones de sécurité et le cadre du code-barres, chaque famille avec son interrupteur : la maquette se compare ainsi au gabarit de la plateforme sans que l’éditeur de maquette soit ouvert.
+
+**Épreuve PNG**, sous **Fichiers pour l’imprimeur**, écrit la feuille entière à 300 ppp avec les repères activés tracés par-dessus. Posez-la à côté du gabarit de la plateforme pour comparer. La ligne de commande écrit la même épreuve avec `--guides` :
+
+```bash
+postext cover book.postext --print-version kdp -o proof.png --guides
+```
+
+### La fiche de vente du livre
+
+Les profils KDP vérifient aussi la fiche de vente du livre sur la boutique, que contient l’en-tête YAML du premier chapitre :
+
+```yaml
+---
+title: The Lantern Keeper
+author: Ada Lovelace
+keywords:
+  - lighthouse mystery
+  - cozy crime novel
+  - coastal fiction
+description: <p>On an island with one road and one light, the keeper has gone missing.</p>
+---
+```
+
+`keywords` est une liste, ou une seule ligne coupée aux `;` (ou aux `,` quand elle n’a pas de `;`). `description` est un texte avec quelques balises HTML. Les vérifications signalent :
+
+- Plus de mots-clés que la plateforme n’en accepte (KDP : 7), et un mot-clé qui dépasse sa taille en octets UTF-8 (KDP : 50). Une lettre accentuée prend deux octets, un caractère chinois ou japonais trois.
+- Un mot-clé qui en répète un autre (la boutique ne distingue ni le pluriel ni les majuscules), un mot-clé qui ne fait que reprendre des mots du titre ou de l’auteur, et un mot-clé qui contient une promesse ou un nom de programme que la plateforme refuse (`bestseller`, `#1`, `Kindle Unlimited`…).
+- Une description trop longue (KDP : 4 000 caractères, balises comprises), une balise que la plateforme n’accepte pas (KDP accepte `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`), et une adresse web ou électronique.
+
+La section **Fiche de vente** du panneau Couverture montre les mots-clés avec leur taille en octets, et la description avec la partie qu’un téléphone affiche avant son lien « Lire la suite ». Les mots-clés passent aussi dans l’EPUB, un `dc:subject` chacun. Un profil du livre peut porter ses propres règles dans `listing` : `platform` (le nom que citent les vérifications), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) et `bannedTerms`.
+
 ## Les vérifications
 
 La génération d’une couverture signale ce qu’elle n’a pas pu faire comme demandé. Le Sandbox les montre dans les **Vérifications** du panneau Couverture, la ligne de commande les affiche, et `buildCover` les renvoie dans `issues` :
@@ -475,6 +564,12 @@ La génération d’une couverture signale ce qu’elle n’a pas pu faire comme
     <tr><td><code>coverClipSkipped</code></td><td>Des images découpées selon un contour ont été dessinées entières.</td></tr>
     <tr><td><code>coverBarcodeSize</code></td><td>Le code-barres a été demandé sous 80 % et est fixé à 80 %.</td></tr>
     <tr><td><code>coverBarcodeOutside</code></td><td>Le code-barres sort de la zone de sécurité de sa zone (<code>cover.barcode</code>) : il peut être rogné ou tomber sur un pli. Il reste où il a été placé.</td></tr>
+    <tr><td><code>pagesOutOfRange</code></td><td>Le nombre de pages sort de ce que permet le <code>accepts.pages</code> du profil.</td></tr>
+    <tr><td><code>spineTextTooFewPages</code></td><td>Le livre a moins de pages que ne l’exige la règle de la plateforme pour le texte au dos (<code>spineText.minPages</code>) : le dos reste vide.</td></tr>
+    <tr><td><code>spineEstimated</code></td><td>Le dos du profil est une estimation : comparez-le au gabarit de la plateforme.</td></tr>
+    <tr><td><code>coverBarcodeZoneBusy</code></td><td>Des éléments de la maquette se trouvent dans le cadre du code-barres de la plateforme, qui les recouvrira.</td></tr>
+    <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Les mots-clés de la fiche de vente enfreignent les règles de la plateforme (<a href="#la-fiche-de-vente-du-livre">La fiche de vente du livre</a>).</td></tr>
+    <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>La description de la fiche de vente est trop longue, emploie une balise que la plateforme n’accepte pas ou contient une adresse.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>Le livre n’a pas cette version, ou la version n’a pas cette feuille.</td></tr>
   </tbody>
 </table>
@@ -488,11 +583,12 @@ Le PDF de la couverture passe par le même [contrôle en amont](/fr/docs/configu
 Le panneau **Couverture**, dans la barre latérale, contient les versions imprimées et leur couverture :
 
 - **Versions** : **Ajouter un broché** ou **Ajouter un relié**, puis, pour chaque version, son nom, sa reliure, son ISBN, son complément et l’ISBN de l’œuvre, ses rabats ou sa jaquette, la matière d’un cartonnage, le dos donné par l’imprimeur, le sens du texte au dos et le dos le plus étroit qui le reçoit. **Mesures de cette version** remplace celles du profil pour cette seule version.
-- **Feuille** : la feuille affichée (couverture ou couvrure, jaquette, garde avant ou arrière), avec ses pages, son dos et son format. Sur les feuilles d’un cartonnage, **Maquette de cette feuille** choisit entre la maquette de couverture du livre et une maquette à elle (`cover.sheets`), pour les deux gardes ou pour une seule. Une maquette à elle part d’une copie de celle du livre.
+- **Feuille** : la feuille affichée (couverture ou couvrure, jaquette, garde avant ou arrière), avec ses pages, son dos, son format et chaque panneau en millimètres, en pouces ou en pixels, et **Afficher les repères** avec un interrupteur par famille de repères. Sur les feuilles d’un cartonnage, **Maquette de cette feuille** choisit entre la maquette de couverture du livre et une maquette à elle (`cover.sheets`), pour les deux gardes ou pour une seule. Une maquette à elle part d’une copie de celle du livre.
 - **Textes** : un éditeur Markdown par zone et par bloc de texte. La première de couverture et le dos montrent ce qu’ils tirent de l’en-tête YAML du premier chapitre tant que **texte propre** n’est pas activé ; ils gardent ensuite le texte d’un bloc, comme les autres. Sur la couvrure, la jaquette et les gardes d’un cartonnage, **texte pour cette feuille seulement** écrit le champ comme un bloc pour cette feuille (`sheet="…"`), qui y prend la place du texte commun. Un bloc qui reçoit la suite du texte d’un autre l’indique au lieu d’afficher un éditeur.
 - **Maquette sur la feuille** : **Modifier sur la feuille** transforme la feuille en éditeur de maquette. Blocs de texte, aplats de couleur, voiles, catalogues, images, logos et finitions s’ajoutent depuis sa barre, se déplacent et se redimensionnent sur la feuille, et s’aimantent aux plis, aux zones de sécurité et entre eux (Alt désactive l’aimantation). Les touches fléchées déplacent l’élément sélectionné de 1 mm, de 10 mm avec Maj. **Calques** liste les éléments sous le texte, les blocs de texte, les éléments par-dessus le texte, les logos et les finitions, et les ordonne. Les champs de l’élément sélectionné règlent sa place, sa couleur, son opacité, la façon dont une image remplit son cadre, le rayon de ses coins, sa bordure, son dégradé et son ombre, son comportement au-delà d’un fond perdu en miroir, s’il suit la taille de son panneau, et son tracé, son contour ou sa découpe. Renommer un bloc de texte déplace son texte dans le Markdown de la couverture. Un bloc de texte sélectionné peut être ancré à une zone ou à un autre bloc (**Ancré à**, le point et le décalage), continuer son texte dans un autre bloc (**Le texte continue dans**), grandir avec son texte jusqu’à une hauteur et réduire son texte jusqu’à une taille minimale.
 - **Collection** : le nom et l’ISBN de la collection, et son **Catalogue** : les titres dans l’ordre, chacun avec son id et son image, et **Ce livre dans le catalogue** pour le titre qui correspond à ce livre (`collection.volume`).
-- **Fichiers pour l’imprimeur** : **Télécharger le PDF de la feuille**, écrit avec les réglages PDF du livre (espace colorimétrique, profil de sortie, PDF/X), et **Télécharger la première de couverture** sous forme d’image.
+- **Fichiers pour l’imprimeur** : **Télécharger le PDF de la feuille**, écrit avec les réglages PDF du livre (espace colorimétrique, profil de sortie, PDF/X) ; **Télécharger la première de couverture** sous forme d’image ; et **Épreuve PNG**, la feuille entière avec ses repères.
+- **Fiche de vente** : sur un profil de plateforme qui a des règles de fiche de vente, les mots-clés et la description tirés de l’en-tête YAML.
 - **Vérifications** : les vérifications ci-dessus.
 - **Profils d’imprimeur** : des profils de reliure copiés d’un profil intégré et réglés sur les mesures d’un imprimeur, chacune en millimètres, en part du format ou par paliers de format, avec ce que cela donne pour ce livre ; des profils de papier avec leur fournisseur et leur nom commercial ; et **Exporter les profils** et **Importer des profils** pour le fichier `.postext-production.json`.
 
@@ -512,7 +608,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` choisit la version (la première par défaut), `--sheet` la feuille (`cover`, `jacket`, `endpaper-front` ou `endpaper-back`). Un chemin qui se termine par `.png`, `.jpg` ou `.webp`, ou `--format`, peint un panneau au lieu du PDF : la première de couverture, sauf si `--zone` en nomme un autre (`back`, `spine`, `flapFront`, `flapBack`, ou `sheet` pour la feuille entière). Les options PDF (`--color-space`, `--pdfx`, `--profile` et les autres) s’appliquent comme pour `postext pdf`. Avec `--json`, le résultat porte une entrée `cover` avec la version, la feuille et ses mesures en mm (`widthMm`, `heightMm`, `spineMm`), pour comparer le dos calculé à celui de l’imprimeur. Voir [Ligne de commande](/fr/docs/command-line).
+`--print-version` choisit la version (la première par défaut), `--sheet` la feuille (`cover`, `jacket`, `endpaper-front` ou `endpaper-back`). Un chemin qui se termine par `.png`, `.jpg` ou `.webp`, ou `--format`, peint un panneau au lieu du PDF : la première de couverture, sauf si `--zone` en nomme un autre (`back`, `spine`, `flapFront`, `flapBack`, ou `sheet` pour la feuille entière). Les options PDF (`--color-space`, `--pdfx`, `--profile` et les autres) s’appliquent comme pour `postext pdf`. Avec `--json`, le résultat porte une entrée `cover` avec la version, la feuille et ses mesures en mm (`widthMm`, `heightMm`, `spineMm`), pour comparer le dos calculé à celui de l’imprimeur. `--guides` peint la feuille entière au `--dpi` donné, avec sa coupe, ses plis, ses zones de sécurité et le cadre du code-barres, comme épreuve. Voir [Ligne de commande](/fr/docs/command-line).
 
 ## Depuis le code
 

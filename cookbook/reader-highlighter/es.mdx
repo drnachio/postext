@@ -1,0 +1,52 @@
+---
+title: "Un subrayador para el lector: pasaje y color"
+summary: "Al seleccionar palabras de una novela se abren cuatro colores; el resaltado se ajusta a palabras enteras, se guarda como ancla y entra en una lista."
+plain: "Una novela en una aplicación de lectura. Selecciona unas palabras y aparecen encima cuatro puntos de color; elige uno y quedan sombreadas en ese color. Los resaltados se guardan en el dispositivo y se listan junto al libro."
+description: "Subrayador de una aplicación de lectura con postext-viewer: paleta sobre la selección, rangos ajustados con wordRangeAt y anclas halladas con resolveAnchor."
+question: "¿Cómo dejo que los lectores resalten pasajes del libro en sus propios colores?"
+aliases: ["subrayador", "resaltados del lector", "lector electrónico", "aplicación de lectura", "paleta de colores", "wordRangeAt", "textAnchor", "resolveAnchor", "localStorage", "evento select"]
+shots: ["La aplicación de lectura al abrirse: tres pasajes ya resaltados en amarillo, azul y rosa, y los mismos tres en la lista junto a las páginas, con su color y su página.", "Un pasaje seleccionado en la página 1: la paleta de cuatro colores flota sobre su primera línea, colocada desde las coordenadas de la página.", "El pasaje nuevo ya está en verde y en la lista por orden de lectura; al pulsar el resaltado amarillo vuelve la paleta, con su color marcado y un botón para quitarlo."]
+---
+
+## Lo que vas a componer
+
+El primer capítulo de una novela breve, *El ferri de la noche*, en una aplicación de lectura. El lector arrastra sobre una frase y aparece encima una barra oscura con cuatro puntos de color. Una pulsación y la frase queda sombreada en amarillo, verde, azul o rosa, con el arrastre ajustado a palabras enteras. Al pulsar un resaltado vuelve la barra, para cambiarle el color o quitarlo. La columna de la derecha es la lista del propio lector, por orden de lectura, cada pasaje con su color y su página. Todo se guarda en el dispositivo del lector, como anclas que siguen encontrando sus palabras cuando la editorial publica una edición corregida.
+
+## Elaboración
+
+### 1 · Guarda los resaltados como anclas, no como posiciones
+
+<Excerpt region="store" />
+
+Un resaltado se guarda como un color y un ancla de `textAnchor`: el rango, las palabras que cubría y algo de texto a cada lado. Cuando la aplicación abre un libro, `resolveAnchor` encuentra cada una en el texto que tiene ahora. En la misma edición la respuesta es `exact`; tras una corrección es `moved`, con posiciones nuevas, y un pasaje que se suprimió queda `orphaned`, que la aplicación deja fuera (o muestra aparte, para que el lector decida).
+
+### 2 · Ajusta la selección y ofrece los colores
+
+El código es [la respuesta corta](#the-short-answer) de arriba. El visor comunica cada selección terminada como un rango del Markdown. `wordRangeAt` amplía a la palabra entera un extremo que cae dentro de una palabra, así que un arrastre descuidado nunca deja media palabra sombreada. El rango ajustado vuelve al visor con `setSelection`, y el manejador ignora ese eco, o la paleta se ofrecería sin fin.
+
+### 3 · Coloca la paleta sobre el pasaje
+
+<Excerpt region="bar" />
+
+`rangeRects` da la primera línea del pasaje en píxeles de página y `pageToClient` la pasa a píxeles de la ventana, así que la barra queda centrada sobre las palabras con cualquier zoom. Se mueve con ellas en `zoomchange` y al desplazarse. La barra es HTML de la propia aplicación: sigue su diseño y sus botones tienen nombre para los lectores de pantalla.
+
+### 4 · Lista lo que el lector marcó
+
+<Excerpt region="list" />
+
+`setAnnotations` pinta cada resaltado en su color; la lista son los mismos registros ordenados por posición, con la página que da `rangeRects`. Al pulsar una entrada se llama a `revealAnnotation`, que lleva sus palabras a la vista.
+
+## Variantes
+
+### Subraya con el color del lector
+
+Hay lectores que prefieren una línea a un relleno, y la línea conserva el contraste del texto sobre cualquier papel.
+
+```diff
+-    id, kind: 'highlight', range, color: PENS[pen].color,
++    id, kind: 'underline', range, color: PENS[pen].color,
+```
+
+### Escribe una nota sobre un resaltado
+
+Un resaltado que además lleva una nota se convierte en una bandera en el margen: <RecipeLink slug="reader-notebook" /> monta el cuaderno sobre las mismas anclas.

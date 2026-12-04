@@ -1,0 +1,51 @@
+---
+title: "Il quaderno del lettore: note su ciò che seleziona"
+summary: "Seleziona un passo di un libro di testo e scrivici una nota: le parole si colorano, una bandierina numerata va a margine e un quaderno le elenca tutte."
+plain: "Un libro di storia in un'app di studio. Si selezionano alcune parole e sotto si apre una scheda per scrivere una nota. Le parole si colorano appena e ricevono un'etichetta numerata a margine. Accanto al libro c'è l'elenco delle note."
+description: "Le note di un'app di studio con postext-viewer: scheda sotto la selezione, segni di nota con bandierina, ancore sul dispositivo e un quaderno che le elenca."
+question: "Come faccio a far scrivere ai lettori una nota su un passo che selezionano e a mostrare l'elenco delle note?"
+aliases: ["note del lettore", "annotazioni", "app di studio", "quaderno", "note a margine", "segni di nota", "annotationclick", "textAnchor", "resolveAnchor", "pageToClient", "popover"]
+shots: ["L'app di studio all'apertura: tre note sul capitolo 4, ogni passo colorato con una bandierina numerata nel margine esterno, e il quaderno che le elenca con le loro parole e la pagina.", "Un passo selezionato e una scheda aperta sotto, con le parole di cui parla e la nota ancora da finire.", "La nota nuova prende il numero 3 e le successive salgono di un numero; premendo la bandierina 4 si apre quella nota sulla pagina, con Modifica ed Elimina, e il quaderno la evidenzia."]
+---
+
+## Che cosa comporrai
+
+Un capitolo di un libro di storia, *When books became cheap* («Quando i libri diventarono economici»), in un'app di studio. Una studentessa seleziona un passo e sotto si apre una scheda con le parole citate e un riquadro in cui scrivere. Al salvataggio il passo si colora e una bandierina numerata compare nell'ampio margine esterno. La bandierina, o le parole colorate, aprono la nota sulla pagina, con i pulsanti per modificarla o eliminarla. Il quaderno a destra elenca tutte le note in ordine di lettura, con le parole a cui si riferiscono e la pagina: la scheda di ripasso che si costruisce leggendo. Le note restano sul dispositivo come ancore, così un'edizione corretta del libro le tiene sulle loro parole.
+
+## Preparazione
+
+### 1 · Salva ogni nota con un'ancora
+
+<Excerpt region="store" />
+
+L'app salva una nota come il suo testo più un'ancora del passo (`textAnchor`): l'intervallo, le parole e un po' di contesto da ogni lato. All'apertura `resolveAnchor` ritrova ogni passo nell'edizione presente. Una correzione dell'editore una pagina prima sposta le posizioni; l'ancora ritrova le parole, e si perde solo un passo che è stato tagliato.
+
+### 2 · Trasforma una selezione in un segno di nota
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Il visualizzatore comunica una selezione conclusa come un intervallo del Markdown, e l'app apre la sua scheda per quell'intervallo. Una nota salvata è un segno `note`: colora le sue parole e mette una bandierina a margine, e `noteSide: 'end'` manda tutte le bandierine in quello esterno. Le etichette sono i numeri delle note in ordine di lettura, così una nota scritta all'inizio del capitolo fa salire i numeri successivi, come in un libro stampato.
+
+### 3 · Apri la scheda sotto le parole
+
+<Excerpt region="card" />
+
+Una sola scheda serve per i due usi: scrivere, con le parole citate, un riquadro di testo e Salva; leggere, con la nota e Modifica o Elimina. `rangeRects` dà l'ultima riga del passo in pixel di pagina e `pageToClient` la porta in pixel della finestra, così la scheda resta sotto le parole a qualsiasi zoom e le segue durante lo scorrimento.
+
+### 4 · Tieni il quaderno accanto alle pagine
+
+<Excerpt region="notebook" />
+
+Il quaderno è fatto degli stessi record in ordine di lettura. Premendo una voce, `revealAnnotation` porta in vista le sue parole e si apre la sua scheda, e la voce resta evidenziata finché la scheda è aperta.
+
+## Varianti
+
+### Evidenzia prima, scrivi dopo
+
+Molti lettori segnano un passo e ci tornano più tardi. <RecipeLink slug="reader-highlighter" /> conserva evidenziazioni a colori sulle stesse ancore; una nota può nascere da una di esse.
+
+### Esporta il quaderno in Markdown
+
+Le ancore conservano le parole di ogni passo, quindi il quaderno diventa una scheda di ripasso in poche righe.
+
+```js
+const sheet = notes.map(({ range, body }) => `> ${plain(range)}\n\n${body}`).join('\n\n');
+```

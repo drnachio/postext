@@ -1,0 +1,51 @@
+---
+title: "Un cuaderno para el lector: notas sobre lo que elige"
+summary: "Selecciona un pasaje de un libro de texto y escribe una nota: las palabras se tiñen, una bandera numerada va al margen y un cuaderno lista todas las notas."
+plain: "Un libro de historia en una aplicación de estudio. Selecciona unas palabras y se abre debajo una ficha para escribir una nota. Las palabras se tiñen y llevan una etiqueta numerada en el margen. Las notas se listan junto al libro."
+description: "Notas de una aplicación de estudio con postext-viewer: ficha bajo la selección, marcas de nota con bandera, anclas en el dispositivo y un cuaderno con todas."
+question: "¿Cómo dejo que los lectores escriban una nota sobre un pasaje que seleccionan y vean sus notas en una lista?"
+aliases: ["notas del lector", "anotaciones", "aplicación de estudio", "cuaderno", "notas al margen", "marcas de nota", "annotationclick", "textAnchor", "resolveAnchor", "pageToClient", "ventana emergente"]
+shots: ["La aplicación de estudio al abrirse: tres notas del capítulo 4, cada pasaje teñido con una bandera numerada en el margen exterior, y el cuaderno que las lista con sus palabras y su página.", "Un pasaje seleccionado y una ficha abierta debajo, con las palabras de las que trata y la nota a medio escribir.", "La nota nueva ocupa el número 3 y las siguientes suben un número; al pulsar la bandera 4 se abre esa nota sobre la página, con Editar y Borrar, y el cuaderno la marca."]
+---
+
+## Lo que vas a componer
+
+Un capítulo de un libro de texto de historia, *Cuando los libros se abarataron*, en una aplicación de estudio. Una estudiante selecciona un pasaje y se abre debajo una ficha con las palabras citadas y un cuadro para escribir. Al guardar, el pasaje se tiñe y aparece una bandera numerada en el amplio margen exterior. La bandera, o las palabras teñidas, abren la nota sobre la página, con botones para editarla o borrarla. El cuaderno de la derecha lista todas las notas por orden de lectura, con las palabras de las que tratan y su página: la hoja de repaso que se va haciendo al leer. Las notas se quedan en el dispositivo como anclas, así que una edición corregida del libro las mantiene sobre sus palabras.
+
+## Elaboración
+
+### 1 · Guarda cada nota con un ancla
+
+<Excerpt region="store" />
+
+La aplicación guarda una nota como su texto y un ancla del pasaje (`textAnchor`): el rango, las palabras y algo de contexto a cada lado. Al abrir, `resolveAnchor` encuentra cada pasaje en la edición que hay. Una corrección de la editorial una página antes mueve las posiciones; el ancla vuelve a encontrar las palabras, y solo se pierde un pasaje que se haya suprimido.
+
+### 2 · Convierte una selección en una marca de nota
+
+El código es [la respuesta corta](#the-short-answer) de arriba. El visor comunica una selección terminada como un rango del Markdown, y la aplicación abre su ficha para él. Una nota guardada es una marca `note`: tiñe sus palabras y pone una bandera en el margen, y `noteSide: 'end'` manda todas las banderas al exterior. Las etiquetas son los números de las notas por orden de lectura, así que una nota escrita al principio del capítulo hace subir los números siguientes, como en un libro impreso.
+
+### 3 · Abre la ficha bajo las palabras
+
+<Excerpt region="card" />
+
+Una sola ficha sirve para los dos modos: escribir, con las palabras citadas, un cuadro de texto y Guardar; leer, con la nota y Editar o Borrar. `rangeRects` da la última línea del pasaje en píxeles de página y `pageToClient` la pasa a píxeles de la ventana, así que la ficha queda bajo las palabras con cualquier zoom y las sigue al desplazarse.
+
+### 4 · Ten el cuaderno junto a las páginas
+
+<Excerpt region="notebook" />
+
+El cuaderno son los mismos registros por orden de lectura. Al pulsar una entrada, `revealAnnotation` lleva sus palabras a la vista y se abre su ficha, y la entrada queda marcada mientras la ficha está abierta.
+
+## Variantes
+
+### Resalta primero, escribe después
+
+Muchos lectores marcan un pasaje y vuelven a él más tarde. <RecipeLink slug="reader-highlighter" /> guarda resaltados de colores sobre las mismas anclas; una nota puede empezar siendo uno.
+
+### Exporta el cuaderno como Markdown
+
+Las anclas guardan las palabras de cada pasaje, así que el cuaderno se escribe como hoja de repaso en pocas líneas.
+
+```js
+const sheet = notes.map(({ range, body }) => `> ${plain(range)}\n\n${body}`).join('\n\n');
+```

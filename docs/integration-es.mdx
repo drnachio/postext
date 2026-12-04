@@ -3,7 +3,7 @@
 export const metadata = {
   title: 'Integración: Postext dentro de un sistema de contenidos',
   sidebarTitle: 'Integración',
-  description: 'Lo que Postext da a un sistema de gestión de contenidos, editorial o de revisión que muestra páginas maquetadas: geometría del texto, anclas que sobreviven a las revisiones, marcas de anotación y un visor de páginas incrustable, y lo que deja en manos del sistema',
+  description: 'Lo que Postext da a un sistema de gestión de contenidos, editorial o de revisión, o a una aplicación de lectura, que muestra páginas maquetadas: geometría del texto, anclas que sobreviven a las revisiones, marcas de anotación y un visor de páginas incrustable, y lo que deja en manos del sistema',
   lang: 'es',
   lastUpdated: '2026-12-04',
   readingTime: '6 min',
@@ -21,6 +21,14 @@ ponerle un comentario, tachar una palabra y escribir la corrección entre
 líneas, y volver a encontrar ese comentario cuando el autor haya reescrito el
 párrafo. Cada uno de esos pasos necesita saber dónde cae un fragmento de
 texto en una página maquetada, y eso es lo que calcula Postext.
+
+Las mismas preguntas llegan desde el otro lado de la edición. Una
+aplicación de lectura, un lector electrónico o una plataforma de estudio
+muestra el libro terminado y deja a sus lectores subrayar pasajes, escribir
+notas en el margen y volver a encontrarlas en la siguiente edición.
+[Aplicaciones de lectura y otros visores](/es/docs/integration-readers)
+desarrolla ambas cosas, un subrayador y un cuaderno del lector, y muestra
+las mismas marcas en un visor que la aplicación dibuja por su cuenta.
 
 La API de integración responde a cuatro preguntas en términos del Markdown
 en el que está escrito el libro:
@@ -125,6 +133,7 @@ comentarios.
 - Para mostrar páginas y reaccionar a las selecciones, empieza por el [visor](/es/docs/integration-viewer). Es el camino más corto: una llamada y unos cuantos eventos.
 - Para dibujar sobre páginas que tu sistema ya muestra (archivos PNG de la [línea de comandos](/es/docs/command-line), el renderizador HTML, tu propio canvas), usa [El texto en la página](/es/docs/integration-geometry) y [Marcas de anotación](/es/docs/integration-marks), que dan SVG para superponer a una imagen.
 - Para que los comentarios sigan en su sitio mientras cambia el texto, lee [Anclas y ediciones](/es/docs/integration-anchors) antes de diseñar tus tablas: guarda anclas, no posiciones sueltas.
+- Para que los lectores subrayen y anoten un libro en tu aplicación de lectura o en tu visor, sigue los dos ejemplos desarrollados en [Aplicaciones de lectura y otros visores](/es/docs/integration-readers).
 
 El [Recetario](/es/cookbook) tiene una parte para desarrolladores con
 ejemplos pequeños y ejecutables de cada paso, cada uno con su propio CodePen.

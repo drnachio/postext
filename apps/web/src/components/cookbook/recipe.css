@@ -413,6 +413,120 @@
   background: rgb(255 255 255 / 0.05);
 }
 
+/* ── The pen at work (capture.shots, #1781): pictures of a developer
+   recipe's running pen on the same desk, one at a time, in a window frame. */
+.cb-shot-stage {
+  display: grid;
+  grid-template-columns: minmax(2.75rem, 1fr) minmax(0, auto) minmax(2.75rem, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  border-radius: 6px;
+}
+.cb-shot-stage:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 10px;
+}
+.cb-shot-stage > .cb-shot-nav:first-child {
+  justify-self: end;
+}
+.cb-shot-nav {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.cb-shot {
+  grid-column: 2;
+  margin: 0;
+}
+.cb-shot-window {
+  --shot-h: min(38rem, 68svh);
+  width: min(calc(100vw - 12rem), 64rem, calc(var(--shot-h) * var(--ar)));
+  aspect-ratio: var(--ar);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  /* A hairline of light on the frame, the desk's shadow under it. */
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.09),
+    0 2px 4px rgb(0 0 0 / 0.35),
+    0 28px 60px -18px rgb(0 0 0 / 0.75);
+}
+.cb-shot-window img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.cb-shot-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  max-width: 44rem;
+  min-height: 3.2em;
+  margin: 1.25rem auto 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--foreground);
+  text-wrap: pretty;
+}
+.cb-shot-step {
+  flex-shrink: 0;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--brand);
+}
+.cb-shot-tab {
+  height: 4.6rem;
+  border-radius: 4px;
+}
+.cb-shot-tab img {
+  border-radius: 4px;
+}
+.cb-shot-tab-n {
+  position: absolute;
+  inset-block-start: 0.3rem;
+  inset-inline-start: 0.3rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.3rem;
+  border-radius: 999px;
+  background: rgb(18 20 24 / 0.82);
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #fff;
+}
+@media (max-width: 639.98px) {
+  .cb-shot-stage {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 4vw;
+  }
+  .cb-shot-nav {
+    display: none;
+  }
+  .cb-shot {
+    grid-column: 1;
+  }
+  .cb-shot-window {
+    width: 100%;
+    max-height: none;
+  }
+  .cb-shots .cb-lt-film {
+    display: flex;
+    justify-content: flex-start;
+    padding-inline: 4vw;
+  }
+  .cb-shots .cb-lt-count {
+    display: block;
+  }
+}
+
 /* The tombstone: the specimen's facts, set like a museum label. */
 .cb-tombstone ul {
   display: flex;

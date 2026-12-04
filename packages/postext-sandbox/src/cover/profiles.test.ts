@@ -6,7 +6,8 @@ describe('printer profiles', () => {
   it('lists every measure once', () => {
     const keys = MEASURE_GROUPS.flatMap((g) => g.keys);
     expect(new Set(keys).size).toBe(keys.length);
-    expect([...keys].sort()).toEqual(Object.keys(DEFAULT_BINDING_MEASURES.perfect).sort());
+    // The defaults leave out the measures whose absence means "auto".
+    expect([...keys].sort()).toEqual([...Object.keys(DEFAULT_BINDING_MEASURES.perfect), 'hingeClear', 'spineSafe'].sort());
   });
 
   it('copies a profile under a free id, edits and removes it', () => {

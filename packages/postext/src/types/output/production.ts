@@ -87,6 +87,13 @@ export interface BindingMeasures {
    *  end of the bleed or the turn-in, the background and the movable
    *  elements are mirrored (`coverPage`'s `mirrorMargin`). */
   designMargin: ProductionLength;
+  /** Clearance inside each side of the spine, mm. Left out: 2 mm, 1 mm on
+   *  spines of 9 mm or less. */
+  spineSafe?: ProductionLength;
+  /** Band beside the spine on the front and back panels kept clear of
+   *  text, mm: the hinge of a case laminate (KDP 10 mm). Left out: none
+   *  beyond the safe margin. */
+  hingeClear?: ProductionLength;
 }
 
 /** What a binding profile can make; a book outside it gets a
@@ -94,6 +101,16 @@ export interface BindingMeasures {
 export interface BindingAccepts {
   trim?: { min?: TrimMm; max?: TrimMm };
   spine?: { min?: number; max?: number };
+  /** Page count, after rounding to the signature. */
+  pages?: { min?: number; max?: number };
+}
+
+/** A finished spine for page counts up to `upToPages`, mm: printers that
+ *  make case spines in steps (Lulu's casewrap) give a table, not a
+ *  formula. */
+export interface SpineStep {
+  upToPages: number;
+  mm: number;
 }
 
 /** A binding as a profile of the user's library: a style, its measures
@@ -107,6 +124,59 @@ export interface BindingProfile {
   signature?: number;
   measures?: Partial<BindingMeasures>;
   accepts?: BindingAccepts;
+  /** Thickness of one page, mm, as a print-on-demand platform publishes
+   *  it (KDP white paper: 0.002252 in). Set, the spine is pages × this
+   *  instead of the book's own paper. */
+  pageCaliper?: number;
+  /** The finished spine by page count (the case's, on a case), over the
+   *  calculated one. The last step serves any count beyond it. */
+  spineTable?: SpineStep[];
+  /** The spine is only an estimate: the platform gives the real one on
+   *  its template, to be set as the version's `spineOverride`. */
+  spineEstimated?: boolean;
+  /** The platform's rule for spine lettering, under the version's own. */
+  spineText?: { minPages?: number; minSpine?: number };
+  /** The box on the back cover where the platform prints its barcode
+   *  (KDP: 2 × 1.2 in in the corner by the spine and the foot), mm, from
+   *  the back panel's spine edge and foot. The book's own barcode goes in
+   *  it; without one, it is kept clear for the platform's. */
+  barcodeBox?: BarcodeBox;
+  /** The platform's rules for the book's retail listing (its keywords and
+   *  description, from the front matter), checked with the cover. */
+  listing?: ListingRules;
+}
+
+/** What a platform takes in a book's listing (#1777): the front matter's
+ *  `keywords` (a list, or one line split at `;` or `,`) and `description`
+ *  (text with a few HTML tags). */
+export interface ListingRules {
+  /** The platform, for the messages (`KDP`). */
+  platform: string;
+  keywords?: {
+    /** Keywords the listing takes. */
+    max?: number;
+    /** Size of one keyword in UTF-8 bytes: an accented letter takes two. */
+    maxBytes?: number;
+  };
+  description?: {
+    /** Characters, tags included. */
+    maxChars?: number;
+    /** The HTML tags it takes, lower case; any other is reported. */
+    tags?: string[];
+  };
+  /** Words and phrases a keyword may not use (claims, the platform's
+   *  programmes), matched whole and in any case. */
+  bannedTerms?: string[];
+}
+
+/** A box kept for the barcode on the back cover, mm. */
+export interface BarcodeBox {
+  width: number;
+  height: number;
+  /** From the back panel's edge on the spine side. */
+  fromSpine: number;
+  /** From the back panel's foot. */
+  fromFoot: number;
 }
 
 /** A version of the book as it is manufactured: a binding, its own ISBN
@@ -138,9 +208,13 @@ export interface ProductionVersion {
   /** The spine as the printer gives it, mm: replaces the calculated one. */
   spineOverride?: number;
   /** How the spine is lettered: falling (`'topToBottom'`, ISO 6357, the
-   *  default) or rising (`'bottomToTop'`, the older Spanish way), and the
-   *  narrowest spine that takes text, mm. */
-  spineText?: { direction?: 'bottomToTop' | 'topToBottom'; minSpine?: number };
+   *  default) or rising (`'bottomToTop'`, the older Spanish way), the
+   *  narrowest spine that takes text, mm, and the fewest pages (KDP: 79). */
+  spineText?: { direction?: 'bottomToTop' | 'topToBottom'; minSpine?: number; minPages?: number };
+  /** On a profile with a `barcodeBox`, who prints the barcode in it:
+   *  `'book'` (its own, from `isbn`) or `'printer'` (the box is left clear
+   *  for the platform's). Default `'book'` with an ISBN, else `'printer'`. */
+  barcodeBy?: 'book' | 'printer';
 }
 
 /** The collection or multi-volume work a book belongs to: its own ISBN

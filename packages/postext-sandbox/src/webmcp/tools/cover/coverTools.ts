@@ -20,6 +20,8 @@ import { chooseSheetDesign, designOf, sheetDesignChoices, sheetDesignTarget, wit
 import { catalogueIdValid } from '../../../cover/collection.js';
 import { productionPatch, setCollection } from '../../../cover/versions.js';
 import { canvasJpeg, paintCoverZone } from '../../../cover/paintCover.js';
+import { canvasPng, paintCoverProof } from '../../../cover/coverProof.js';
+import { GUIDE_FAMILIES, type GuideFamily } from '../../../cover/coverGuides.js';
 import { layOutPrintedCover } from '../../../cover/printedCover.js';
 import type { SandboxState } from '../../../context/SandboxContext.js';
 import { downloadBytes } from '../../../storage/persistence.js';
@@ -160,15 +162,16 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
   const exportCover: WebMcpTool = {
     name: 'sandbox_cover_export',
     title: 'Sandbox: export the print cover',
-    description: "Write a sheet of the print cover as the Cover panel does: pdf, the whole sheet for the printer (back, spine and front with the flaps, the bleed and the fold marks, written with the book's PDF settings: colour space, output profile, PDF/X), answered with the preflight's findings; or jpeg, one panel as a picture (zone: front by default, back, spine, a flap) with its long side in px. The file is downloaded by the reader's browser, or handed back base64-encoded with deliver: \"data\".",
+    description: "Write a sheet of the print cover as the Cover panel does: pdf, the whole sheet for the printer (back, spine and front with the flaps, the bleed and the fold marks, written with the book's PDF settings: colour space, output profile, PDF/X), answered with the preflight's findings; or jpeg, one panel as a picture (zone: front by default, back, spine, a flap) with its long side in px; or proof, the whole sheet at 300 DPI with its guides painted over it (guides: trim, folds, safe, barcode; all by default), to check the wrap against a printer's template. The file is downloaded by the reader's browser, or handed back base64-encoded with deliver: \"data\".",
     inputSchema: {
       type: 'object',
       properties: {
-        format: { type: 'string', enum: ['pdf', 'jpeg'] },
+        format: { type: 'string', enum: ['pdf', 'jpeg', 'proof'] },
         version: VERSION_PARAM,
         sheet: SHEET_PARAM,
         zone: { type: 'string', enum: ZONES, description: 'jpeg: the panel (default front).' },
         longSide: { type: 'integer', minimum: 200, maximum: 6000, description: 'jpeg: the picture\'s long side in px (default 2400).' },
+        guides: { type: 'array', items: { type: 'string', enum: GUIDE_FAMILIES }, description: 'proof: the guide families painted (default all).' },
         deliver: { type: 'string', enum: ['download', 'data'], description: 'download (default) saves the file through the browser; data hands it back in the result.' },
       },
       required: ['format'],
@@ -176,7 +179,7 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
     },
     execute: async (args) => {
       const { book, version, sheet } = built(host, args);
-      const format = args.format as 'pdf' | 'jpeg';
+      const format = args.format as 'pdf' | 'jpeg' | 'proof';
       let clients = 0;
       const laid = await layOutPrintedCover(book, {
         build: (content, config) => host.layout.build({ clientId: `webmcp:cover:${++clients}`, priority: 'preview', content, config }),
@@ -195,6 +198,18 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
         } finally {
           worker.dispose();
         }
+      } else if (format === 'proof') {
+        const wanted = args.guides as GuideFamily[] | undefined;
+        const families = Object.fromEntries(GUIDE_FAMILIES.map((f) => [f, !wanted || wanted.includes(f)])) as Record<GuideFamily, boolean>;
+        const canvas = paintCoverProof(laid.built, laid.doc, families);
+        const bytes = canvas ? await canvasPng(canvas) : null;
+        if (canvas) {
+          about = { widthPx: canvas.width, heightPx: canvas.height, dpi: 300 };
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+        if (!bytes) throw new ToolError('The proof could not be painted.');
+        file = { name: `${coverFileName(`${version.id}-${sheet}`)}-proof.png`, bytes, mime: 'image/png' };
       } else {
         const zone = (args.zone as string | undefined) ?? 'front';
         const canvas = paintCoverZone(laid.built, laid.doc, zone, (args.longSide as number | undefined) ?? 2400);

@@ -1,0 +1,51 @@
+---
+title: "A reader's notebook: notes on what they select"
+summary: "Select a passage of a textbook and write a note on it: the words are tinted, a numbered flag goes in the margin, and a notebook beside the pages lists them."
+plain: "A history textbook in a study app. Select some words and a small card opens under them to write a note. The words get a light tint and a numbered tag in the margin. Every note is listed beside the book, and any one opens over the page."
+description: "A study app's notes on postext-viewer: a card under the selection, note marks with margin flags, anchors kept on the device and a notebook listing every note."
+question: "How do I let readers write a note on a passage they select, and list their notes?"
+aliases: ["reader notes", "annotations", "study app", "notebook", "margin notes", "note marks", "annotationclick", "textAnchor", "resolveAnchor", "pageToClient", "popover"]
+shots: ["The study app as it opens: three notes on chapter 4, each passage tinted with a numbered flag in the outer margin, and the notebook listing them with their words and page.", "A passage selected and a card open under it, with the words it is about and the note being written.", "The new note took its place as number 3, the later ones moved up a number; a press on flag 4 opens that note over the page, with Edit and Delete, and the notebook marks it."]
+---
+
+## What you'll build
+
+A chapter of a history textbook, *When books became cheap*, in a study app. A student selects a passage, and a card opens under it with the words quoted and a box to write in. Saving tints the passage and puts a numbered flag in the wide outer margin. A flag, or the tinted words, opens the note over the page, with buttons to edit or delete it. The notebook on the right lists every note in reading order, with the words it is about and its page: the revision sheet a student builds while reading. The notes stay on the student's device as anchors, so a corrected edition of the textbook keeps them on their words.
+
+## Method
+
+### 1 · Store each note with an anchor
+
+<Excerpt region="store" />
+
+The app stores a note as its text and an anchor of the passage (`textAnchor`): the range, the words and some context on each side. On opening, `resolveAnchor` finds each passage in the edition at hand. A publisher's correction a page earlier moves the offsets; the anchor finds the words again, and only a passage that was cut is lost.
+
+### 2 · Turn a selection into a note mark
+
+The code is [the short answer](#the-short-answer) above. The viewer reports a finished selection as a range of the Markdown, and the app opens its card for it. A saved note is a `note` mark: it tints its words and puts a flag in the margin, `noteSide: 'end'` sending every flag to the outer one. The labels are the notes' numbers in reading order, so a note written early in the chapter moves the later numbers up, as in a printed book.
+
+### 3 · Open the card under the words
+
+<Excerpt region="card" />
+
+One card serves both moods: writing, with the quoted words, a text box and Save; reading, with the note and Edit or Delete. `rangeRects` gives the passage's last line in page pixels and `pageToClient` turns it into window pixels, so the card sits under the words at any zoom and follows them on scroll.
+
+### 4 · Keep the notebook beside the pages
+
+<Excerpt region="notebook" />
+
+The notebook is the same records in reading order. A press on an entry scrolls its words into view with `revealAnnotation` and opens its card, and the entry stays marked while the card is open.
+
+## Variations
+
+### Highlight first, write later
+
+Many readers mark a passage and come back to it. <RecipeLink slug="reader-highlighter" /> keeps highlights in colours on the same anchors; a note can start as one.
+
+### Export the notebook as Markdown
+
+The anchors hold each passage's words, so the notebook writes out as a revision sheet in a few lines.
+
+```js
+const sheet = notes.map(({ range, body }) => `> ${plain(range)}\n\n${body}`).join('\n\n');
+```
