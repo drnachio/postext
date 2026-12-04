@@ -1,0 +1,71 @@
+---
+title: "Una coberta per a KDP, IngramSpark i Lulu"
+summary: "Marianela amb un sol disseny de coberta construït tres vegades: tapa dura de KDP, rústica d'IngramSpark i casewrap de Lulu, cadascuna amb el seu llom."
+plain: "Una novel·la espanyola amb una coberta que es dissenya una vegada i es prepara per a tres impremtes sota demanda. Els tres plecs surten junts a la mateixa escala, cadascun amb el seu llom, la seva mida i el que en diuen les revisions."
+description: "Tres perfils d'impressió sota demanda amb una sola coberta de Postext: tapa dura de KDP, rústica d'IngramSpark amb llom estimat i casewrap de Lulu, junts."
+question: "Com envio la mateixa coberta a KDP, IngramSpark i Lulu, cadascuna amb el seu llom i la seva plantilla?"
+aliases: ["coberta per a IngramSpark", "coberta de Lulu", "tapa dura de KDP", "plantilla de coberta", "mateixa coberta per a diverses impremtes", "amplada del llom", "IngramSpark cover", "Lulu casewrap"]
+pageNotes: { "9": "El plec de la tapa dura de KDP estès. A l'esquerra la contracoberta, d'un vermell de maó fosc, amb dos paràgrafs en crema sobre la novel·la i una línia en cursiva, Soy ciego, sí, señor; un llom estret amb Marianela · B. Pérez Galdós; a la dreta la coberta, un quadre d'un noi alt amb un bastó que camina de la mà d'una nena descalça amb un mantó per un camí sobre les terrasses vermelles d'una mina, al capvespre, amb el títol Marianela en negre sobre el cel i l'autor al peu. El plec és més alt i més ample que els altres dos: la tela embolcalla els cartrons.", "10": "El plec de la rústica d'IngramSpark: la mateixa contracoberta, el mateix llom i la mateixa coberta, més estrets i més baixos, amb un codi de barres de l'ISBN al peu de la contracoberta, al costat del llom.", "11": "El plec del casewrap de Lulu: un altre cop el mateix disseny, de la mida d'una tapa dura, amb el llom més ample dels tres." }
+---
+
+## Què compondràs
+
+*Marianela*, la novel·la de Benito Pérez Galdós del 1878, en un llibre de 6 × 9 in, amb el text de Galdós en una edició i la traducció anglesa de Clara Bell, del 1883, en l'altra. Les pàgines porten la portada, els crèdits i el primer capítol, en què un metge perdut entre les mines de ferro de Socartes en surt guiat per un noi cec. La coberta es dissenya una vegada: un quadre del Pablo i la Nela a tota la coberta, el títol sobre el cel, la contracoberta i el llom en el vermell de maó de la terra de les mines. El pen la construeix tres vegades, per a una tapa dura de KDP, una rústica d'IngramSpark i un casewrap de Lulu, i posa els tres plecs junts a la mateixa escala amb les seves guies. Així, un llom més ample o la volta d'una tapa dura es veuen com a amplada.
+
+## Elaboració
+
+### 1 · La lletra, una vegada per als tres plecs
+
+<Excerpt region="cover-type" />
+
+La [resposta curta](#la-resposta-curta) té tres versions, cadascuna amb un dels [perfils d'impressió sota demanda](/ca/docs/print-covers#impressió-sota-demanda), i un sol `cover` per a totes. Les caixes del títol i de l'autor pengen del panell de la coberta en lloc d'anar en coordenades, així que cada plec les col·loca al seu propi panell, que es desplaça cap a la dreta quan el llom creix. La contracoberta se centra en l'espai que té el seu marc, que a KDP acaba a sobre de la caixa del codi de barres.
+
+### 2 · El cos del llibre en 6 × 9 in
+
+<Excerpt region="pages" />
+
+Les tres plataformes imprimeixen aquest format, així que un mateix cos de llibre serveix per a les tres versions. L'obertura del capítol pren el número i el títol de l'encapçalament i dels seus atributs, i la portada porta la línia de `{attr.credit}`.
+
+### 3 · Les pàgines de la novel·la sencera
+
+<Excerpt region="count" />
+
+El pen compon vuit pàgines: els preliminars i el primer capítol. Els lloms necessiten el llibre sencer, així que el compte surt de les paraules que caben en una pàgina de text d'aquest disseny i de l'extensió del text complet: 174 pàgines en castellà, 170 en anglès. L'extensió del text castellà és aproximada, unes 50.000 paraules. És una estimació, i tots els lloms en surten. Passa `book.pages` del llibre sencer i els lloms seguiran el compte real.
+
+### 4 · Un plec per a cada impremta
+
+<Excerpt region="sheets" />
+
+`buildCover` s'executa una vegada per versió, amb el mateix Markdown de coberta. Cada perfil mesura el llom a la seva manera. La tapa dura laminada de KDP suma els cartrons a les pàgines: 0,624 in (15,8 mm) a l'edició castellana. IngramSpark no publica cap fórmula, així que el seu perfil estima 0,392 in (10,0 mm) a partir de les pàgines per polzada del paper crema. Lulu llegeix la seva taula pel nombre de pàgines i dona 0,688 in (17,5 mm). L'SVG del codi de barres de la versió d'IngramSpark, la que té ISBN, es carrega amb les xifres en la lletra de les etiquetes.
+
+### 5 · Els tres plecs junts
+
+<Excerpt region="compare" />
+
+Cada plec es dibuixa a 1,4 px per mil·límetre amb les seves guies, i el peu en dona el nombre de pàgines, el llom, el plec sencer en polzades i els avisos. La tapa dura de KDP deixa lliure la caixa de 2 × 1,2 in per al codi que imprimeix KDP, i res del disseny no hi entra. El plec d'IngramSpark porta el codi de barres del mateix llibre, i el seu peu diu `spineEstimated`: baixa la plantilla d'IngramSpark i compara'n el llom abans d'imprimir. El casewrap de Lulu no té ISBN, així que no porta codi ni caixa. Les dues tapes dures fan unes 10,4 i 10,75 in d'alçada davant les 9,25 de la rústica, perquè el folre dona la volta als cartrons.
+
+## Variants
+
+### Escriu el llom d'IngramSpark a partir de la seva plantilla
+
+Si la plantilla que envia IngramSpark per a aquest nombre de pàgines dona una altra amplada, el `spineOverride` de la versió la fixa, en mil·límetres, i l'avís passa a `spineOverridden` amb les dues xifres.
+
+```diff
+     { id: 'ingram', name: 'IngramSpark paperback', binding: 'ingramspark-paperback-creme',
+-      isbn: '978-84-0000-226-8' },
++      isbn: '978-84-0000-226-8', spineOverride: 9.9 },
+```
+
+### Fes de la versió de Lulu una rústica
+
+`lulu-paperback` mesura el llom com a pàgines ÷ 444 + 0,06 in, sense cartrons ni volta.
+
+```diff
+-    { id: 'lulu', name: 'Lulu casewrap', binding: 'lulu-casewrap' },
++    { id: 'lulu', name: 'Lulu paperback', binding: 'lulu-paperback' },
+```
+
+## Errors freqüents
+
+- Un element del disseny col·locat en coordenades sobre la contracoberta pot caure a la caixa del codi de KDP en un plec i no en un altre; aleshores el plec de KDP avisa amb `coverBarcodeZoneBusy`. Penja les caixes dels panells.
+- Aquí només una versió té ISBN. L'SVG del codi té el mateix identificador de fitxer a totes les versions (`cover-isbn.svg`), així que un pen que carregui els fitxers de dues versions amb codi, com fa aquest, només es queda amb l'últim.

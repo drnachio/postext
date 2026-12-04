@@ -1,0 +1,71 @@
+---
+title: "Une couverture pour KDP, IngramSpark et Lulu"
+summary: "Marianela avec une seule maquette de couverture construite trois fois : cartonnage KDP, broché IngramSpark et casewrap Lulu, chacun avec son dos."
+plain: "Un roman espagnol dont la couverture est conçue une fois et préparée pour trois imprimeurs à la demande. Les trois feuilles s’affichent côte à côte à la même échelle, chacune avec son dos, son format et ce qu’en disent les vérifications."
+description: "Trois profils d’impression à la demande pour une seule couverture Postext : cartonnage KDP, broché IngramSpark au dos estimé, casewrap Lulu, à la même échelle."
+question: "Comment envoyer la même couverture à KDP, IngramSpark et Lulu, chacune avec son dos et son gabarit ?"
+aliases: ["couverture IngramSpark", "casewrap Lulu", "cartonnage KDP", "gabarit de couverture", "même couverture pour plusieurs imprimeurs", "largeur du dos", "IngramSpark cover", "KDP hardcover"]
+pageNotes: { "9": "La feuille du cartonnage KDP à plat. À gauche la quatrième, d’un rouge brique sombre, avec deux paragraphes en crème sur le roman et une ligne en italique crème, I am blind, it is true, Señor ; un dos étroit titré Marianela · B. Pérez Galdós ; à droite la première, une peinture d’un grand jeune homme au bâton qui marche main dans la main avec une fillette pieds nus en châle sur un chemin au-dessus des gradins rouges d’une mine, au coucher du soleil, avec le titre Marianela en noir sur le ciel et l’auteur en pied. La feuille est plus haute et plus large que les deux autres : la couverture se rabat autour des cartons.", "10": "La feuille du broché IngramSpark : la même quatrième, le même dos et la même première, plus étroits et moins hauts, avec un code-barres ISBN au pied de la quatrième, côté dos.", "11": "La feuille du casewrap Lulu : encore la même maquette, aussi grande qu’un cartonnage, avec le dos le plus large des trois." }
+---
+
+## Ce que vous allez composer
+
+*Marianela*, le roman de Benito Pérez Galdós paru en 1878, en livre de 6 × 9 po, dans la traduction anglaise de Clara Bell (1883) et dans l’espagnol de Galdós. Les pages donnent la page de titre, les mentions de droits et le premier chapitre, où un chirurgien des yeux égaré parmi les mines de fer de Socartes est reconduit par un jeune aveugle. La couverture est conçue une seule fois : une peinture de Pablo et Nela sur toute la première, le titre sur son ciel, la quatrième et le dos dans le rouge brique de la terre des mines. Le pen la construit trois fois, pour un cartonnage KDP, un broché IngramSpark et un casewrap Lulu, et pose les trois feuilles côte à côte à la même échelle avec leurs repères. Un dos plus large ou le rabat d’un cartonnage se voient alors en largeur.
+
+## Préparation
+
+### 1 · La typographie, une fois pour les trois feuilles
+
+<Excerpt region="cover-type" />
+
+[La réponse courte](#la-réponse-courte) a trois versions, chacune nommant l’un des [profils d’impression à la demande](/fr/docs/print-covers#impression-à-la-demande), et un seul `cover` pour toutes. Les blocs du titre et de l’auteur sont ancrés au panneau de la première, sans coordonnées : chaque feuille les pose sur son propre panneau, qui se décale vers la droite quand le dos s’élargit. La quatrième est centrée dans l’espace de son bloc de texte, qui s’arrête chez KDP au-dessus du cadre du code-barres.
+
+### 2 · L’intérieur en 6 × 9 po
+
+<Excerpt region="pages" />
+
+Les trois plateformes impriment ce format, donc un seul intérieur sert aux trois versions. L’ouverture de chapitre prend son numéro et son titre dans le titre Markdown et ses attributs, et la page de titre reprend la mention du traducteur dans `{attr.credit}`.
+
+### 3 · Le nombre de pages du roman entier
+
+<Excerpt region="count" />
+
+Le pen compose huit pages : les pages liminaires et le premier chapitre. Les dos ont besoin du livre entier. Le compte vient donc des mots que contient une page courante de cette maquette et de la longueur du texte complet : 170 pages en anglais, 174 en espagnol. C’est une estimation, et tous les dos qui suivent en découlent. Passez `book.pages` du livre entier et les dos suivront le vrai nombre de pages.
+
+### 4 · Une feuille par imprimeur
+
+<Excerpt region="sheets" />
+
+`buildCover` s’exécute une fois par version, avec le même Markdown de couverture. Chaque profil mesure le dos à sa façon. Le cartonnage pelliculé de KDP ajoute ses cartons aux pages : 0,614 po (15,6 mm) pour l’édition anglaise. IngramSpark ne publie aucune formule, donc son profil estime 0,383 po (9,7 mm) d’après les pages par pouce du papier crème. Lulu lit sa table selon le nombre de pages et donne 0,688 po (17,5 mm). Le SVG du code-barres de la version IngramSpark, la seule qui a un ISBN, est chargé avec ses chiffres dans la police des étiquettes.
+
+### 5 · Les trois feuilles côte à côte
+
+<Excerpt region="compare" />
+
+Chaque feuille est dessinée à 1,4 px par mm avec ses repères, et sa légende donne le nombre de pages, le dos, la feuille entière en pouces et les vérifications levées. Le cartonnage KDP laisse libre son cadre de 2 × 1,2 po pour le code-barres que KDP imprime, et rien de la maquette n’y entre. La feuille IngramSpark porte le code-barres du livre, et sa légende affiche `spineEstimated` : téléchargez le gabarit d’IngramSpark et comparez son dos avant l’impression. Le casewrap Lulu n’a pas d’ISBN, donc ni code-barres ni cadre. Les deux cartonnages mesurent environ 10,4 et 10,75 po de haut, contre 9,25 pour le broché, parce que leur couverture se rabat autour des cartons.
+
+## Variantes
+
+### Inscrire le dos d’IngramSpark d’après son gabarit
+
+Quand le gabarit envoyé par IngramSpark pour ce nombre de pages donne une autre largeur, le `spineOverride` de la version la fixe, et la vérification devient `spineOverridden` avec les deux valeurs.
+
+```diff
+     { id: 'ingram', name: 'IngramSpark paperback', binding: 'ingramspark-paperback-creme',
+-      isbn: '978-84-0000-226-8' },
++      isbn: '978-84-0000-226-8', spineOverride: 9.9 },
+```
+
+### Faire de la version Lulu un broché
+
+`lulu-paperback` mesure le dos ainsi : pages ÷ 444 + 0,06 po, sans cartons ni rabat.
+
+```diff
+-    { id: 'lulu', name: 'Lulu casewrap', binding: 'lulu-casewrap' },
++    { id: 'lulu', name: 'Lulu paperback', binding: 'lulu-paperback' },
+```
+
+## Erreurs fréquentes
+
+- Un élément de la maquette placé sur la quatrième par coordonnées peut tomber dans le cadre du code-barres KDP sur une feuille et pas sur une autre ; la feuille KDP signale alors `coverBarcodeZoneBusy`. Ancrez les blocs aux panneaux.
+- Une seule version a ici un ISBN. Le SVG du code-barres porte le même identifiant de fichier dans toutes les versions (`cover-isbn.svg`) : un pen qui charge les fichiers de deux versions avec code-barres, comme celui-ci, ne garde que le dernier.

@@ -1,0 +1,91 @@
+---
+title: "KDP平装本的封面、校样和销售页面"
+summary: "《佩比塔·希梅内斯》排成6 × 9英寸、米色纸的KDP平装本：按KDP尺寸排的封面印张、带参考线的校样、计算器的数值，以及检查过的销售页面。"
+plain: "一部西班牙短篇小说，做成亚马逊按需印刷的平装本：摊平的封面，叠上印厂参考线的同一张封面，它的各项尺寸，还有按亚马逊规则检查过的搜索关键词和商店简介。"
+description: "Postext的KDP平装本配置：封面印张用KDP的出血和书脊，条码框留空，附带参考线校样、各项尺寸和销售页面检查，一次排出可以上传的封面文件。"
+question: "KDP平装本的封面怎么做，尺寸怎样和KDP封面计算器一致？"
+aliases: ["KDP封面", "亚马逊KDP平装本", "封面计算器", "KDP模板", "按需印刷封面", "KDP关键词", "KDP cover", "cover calculator"]
+pageNotes: { "10": "摊平的封面印张。左边是橄榄黑的封底，两段奶油色文字介绍这部小说，一行金色斜体Every one says she is very beautiful，一段关于胡安·巴莱拉的文字和一行金色小字；封底下部空着，KDP在那里印条码。中间是窄窄的书脊，印着Pepita Ximenez · Juan Valera。右边是封面：深色底上有金色的作者名、奶油色大字书名Pepita Ximenez和金色斜体的A novel，下面是一幅画：安达卢西亚花开的果园，一位穿黑色蕾丝的年轻寡妇站在石砌泉边，一个穿长袍的修院学生在树间望着她。" }
+---
+
+## 成品一览
+
+胡安·巴莱拉1874年的小说《佩比塔·希梅内斯》，排成亚马逊KDP用米色纸印刷的6 × 9英寸平装本：一个版本用1886年的英译本，另一个版本用巴莱拉的西班牙文原文。页面包括书名页、版权页、拉丁文题词下的编者前言，以及路易斯·德·巴尔加斯写给叔父的第一封信。封面是一整张。橄榄黑的底色从封底铺到书脊，封面下部是一幅果园的画，书名用奶油色排在画的上方。KDP会印上它分配的ISBN的条码，所以封底把条码框空着。页面上方，示例把印张画了两遍：一遍是带KDP参考线的校样，一遍是印出来的样子；还列出KDP封面计算器给出的数值，并按KDP的规则检查图书的关键词和简介。
+
+## 做法
+
+### 1 · 封面的字体
+
+<Excerpt region="cover-type" />
+
+[简短回答](#简短回答)指定了`kdp-paperback-cream`，这是Postext的[按需印刷配置](/zh/docs/print-covers#按需印刷)之一：它带来KDP的0.125英寸出血、米色纸每页0.0025英寸的书脊厚度，以及封底上KDP放条码的框。封面样式只管字体。封底的框占满整个区域的安全区，所以简介用`indent`和`endIndent`把行长控制在112毫米，再用`verticalAlign`在条码框上方的空间里居中。
+
+### 2 · 6 × 9英寸的书芯
+
+<Excerpt region="pages" />
+
+成品尺寸是KDP最常用的152.4 × 228.6毫米，订口留得更宽，给装订用。书名页和各篇开头的文字取自前置元数据和标题属性（`{attr.imprint}`、`{attr.motto}`、`{attr.part}`），所以Markdown管文字，配置管位置。
+
+### 3 · 整部小说的页数
+
+<Excerpt region="count" />
+
+示例只排九页：前置页、前言和第一封信，信在两段之间截断。书脊要按整本书算，所以页数由两样东西推出：这个版式一页正文能排多少词，以及全文有多长。英文版算出232页，书脊0.580英寸（14.73毫米）。这是估算值。把整本书排好，传入`book.pages`代替这个数字，书脊就按实际页数计算。
+
+### 4 · 按KDP尺寸排的封面印张
+
+<Excerpt region="sheet" />
+
+`buildCover`接收页数、前置元数据和封面Markdown，返回只有一页的文档，这一页就是封面印张：英文版含出血12.830 × 9.250英寸。`barcodeBy: 'printer'`让KDP的2 × 1.2英寸框空着，框离书脊折线和底边各0.25英寸，封底的文字框在它上方结束。232页的书脊可以印字；少于79页时KDP不允许书脊印字，检查项`spineTextTooFewPages`会指出来。
+
+### 5 · 带KDP参考线的校样
+
+<Excerpt region="proof" />
+
+`coverGuideShapes`返回裁切线、折线、每个区域的安全区和条码框，单位是印张上的毫米，`paintGuides`把它们画在渲染好的封面上。第一幅图拿去和KDP计算器为同样的成品尺寸、纸张和页数给出的模板对照。PDF里先是内页，然后是按自身尺寸排的封面印张，不带参考线。
+
+### 6 · 计算器的数值和销售页面
+
+<Excerpt region="calculator" />
+
+表格给出KDP计算器要填的尺寸，英寸和毫米各一份。销售页面的内容来自正文的前置元数据：七个关键词，每个都标出UTF-8字节数，对照KDP的50字节上限；简介按手机上**Read more**之前显示的样子给出。[销售页面检查](/zh/docs/print-covers#图书的销售页面)在这里没有发现问题，所以面板显示绿色的那一行。
+
+## 变化
+
+### 在销售页面里放一个KDP不接受的关键词
+
+`bestselling`属于KDP不允许的宣传语，绿色那一行会变成`listingKeywordBanned`。如果关键词只由书名或作者的词组成，例如`juan valera`，则报告`listingKeywordInTitle`。
+
+```diff
+ keywords:
+   - "nineteenth-century Spanish novel"
+   …
+-  - "classic love story"
++  - "bestselling Spanish classic"
+```
+
+### 在框里印本书自己的条码
+
+有了本书的ISBN并设`barcodeBy: 'book'`，框里会填上本书的条码，不再留给KDP。
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
+-    barcodeBy: 'printer' }],
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++    isbn: '978-84-0000-225-1', barcodeBy: 'book' }],
+```
+
+### 改用白纸印刷
+
+KDP的白纸更薄，每页0.002252英寸，同样232页的书脊是0.522英寸。
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-white',
+```
+
+## 常见问题
+
+- 这里的页数是根据书的一部分估算的。KDP按你上传的文件量书脊，所以最终的封面要用排好的整本书来生成。
+- 设计放进条码框里的任何东西（画、标志、文本框）都会报告为`coverBarcodeZoneBusy`：KDP的白框会盖在上面。
+- 配置的数值取自KDP的帮助页面。KDP自己的模板与之不同时，以模板为准：把模板的书脊写进版本的`spineOverride`。

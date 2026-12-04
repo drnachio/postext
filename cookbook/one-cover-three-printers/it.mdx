@@ -1,0 +1,71 @@
+---
+title: "Una copertina per KDP, IngramSpark e Lulu"
+summary: "Marianela con una sola grafica di copertina costruita tre volte: cartonato KDP, brossura IngramSpark e casewrap Lulu, ciascuno con il suo dorso."
+plain: "Un romanzo spagnolo la cui copertina si progetta una volta e si prepara per tre stampatori su richiesta. I tre fogli stanno affiancati alla stessa scala, ognuno con il suo dorso, il suo formato e ciò che ne dicono i controlli."
+description: "Tre profili di stampa su richiesta da una sola copertina Postext: cartonato KDP, brossura IngramSpark con dorso stimato e casewrap Lulu, alla stessa scala."
+question: "Come mando la stessa copertina a KDP, IngramSpark e Lulu, ognuna con il suo dorso e il suo modello?"
+aliases: ["copertina IngramSpark", "casewrap Lulu", "cartonato KDP", "modello di copertina", "stessa copertina per più stampatori", "larghezza del dorso", "IngramSpark cover", "KDP hardcover"]
+pageNotes: { "9": "Il foglio del cartonato KDP disteso. A sinistra la quarta di copertina, di un rosso mattone scuro, con due paragrafi color crema sul romanzo e una riga in corsivo crema, I am blind, it is true, Señor; un dorso stretto con Marianela · B. Pérez Galdós; a destra la prima di copertina, un dipinto di un giovane alto con un bastone che cammina mano nella mano con una bambina scalza avvolta in uno scialle lungo un sentiero sopra i gradoni rossi di una miniera, al tramonto, con il titolo Marianela in nero sul cielo e l’autore al piede. Il foglio è più alto e più largo degli altri due: il rivestimento avvolge i piatti.", "10": "Il foglio della brossura IngramSpark: la stessa quarta, lo stesso dorso e la stessa prima, più stretti e più bassi, con un codice a barre ISBN al piede della quarta accanto al dorso.", "11": "Il foglio del casewrap Lulu: ancora la stessa grafica, grande come un cartonato, con il dorso più largo dei tre." }
+---
+
+## Che cosa comporrai
+
+*Marianela*, il romanzo di Benito Pérez Galdós del 1878, in un libro di 6 × 9 in, nella traduzione inglese di Clara Bell del 1883 e nello spagnolo di Galdós. Le pagine danno il frontespizio, i diritti e il primo capitolo, in cui un chirurgo oculista perso tra le miniere di ferro di Socartes viene guidato fuori da un giovane cieco. La copertina si progetta una volta: un dipinto di Pablo e Nela su tutta la prima, il titolo sul suo cielo, la quarta e il dorso nel rosso mattone della terra delle miniere. Il pen la costruisce tre volte, per un cartonato KDP, una brossura IngramSpark e un casewrap Lulu, e mette i tre fogli affiancati alla stessa scala con le loro guide. Così un dorso più largo o il risvolto di un cartonato si vedono come larghezza.
+
+## Preparazione
+
+### 1 · I caratteri, una volta per i tre fogli
+
+<Excerpt region="cover-type" />
+
+La [risposta breve](#la-risposta-breve) ha tre versioni, ognuna con uno dei [profili di stampa su richiesta](/it/docs/print-covers#stampa-su-richiesta), e un solo `cover` per tutte. Le caselle del titolo e dell’autore sono ancorate al pannello della prima invece che a coordinate, quindi ogni foglio le pone sul proprio pannello, che si sposta a destra quando il dorso cresce. La quarta è centrata nello spazio del suo blocco di testo, che su KDP finisce sopra il riquadro del codice a barre.
+
+### 2 · L’interno in 6 × 9 in
+
+<Excerpt region="pages" />
+
+Le tre piattaforme stampano tutte questo formato, quindi un solo interno serve alle tre versioni. L’apertura del capitolo prende numero e titolo dall’intestazione e dai suoi attributi, e il frontespizio prende la menzione del traduttore da `{attr.credit}`.
+
+### 3 · Le pagine del romanzo intero
+
+<Excerpt region="count" />
+
+Il pen compone otto pagine: le pagine preliminari e il primo capitolo. I dorsi hanno bisogno del libro intero, quindi il conteggio viene dalle parole che una pagina di testo di questa grafica contiene e dalla lunghezza del testo completo: 170 pagine in inglese, 174 in spagnolo. È una stima, e ogni dorso che segue ne deriva. Passa `book.pages` del libro intero e i dorsi seguiranno il conteggio reale.
+
+### 4 · Un foglio per ogni stampatore
+
+<Excerpt region="sheets" />
+
+`buildCover` viene eseguito una volta per versione, con lo stesso Markdown di copertina. Ogni profilo misura il dorso a modo suo. Il cartonato plastificato di KDP aggiunge i piatti alle pagine: 0,614 in (15,6 mm) per l’edizione inglese. IngramSpark non pubblica alcuna formula, quindi il suo profilo stima 0,383 in (9,7 mm) dalle pagine per pollice della carta crema. Lulu legge la sua tabella per numero di pagine e dà 0,688 in (17,5 mm). L’SVG del codice a barre della versione IngramSpark, l’unica con l’ISBN, viene caricato con le cifre nel carattere delle etichette.
+
+### 5 · I tre fogli affiancati
+
+<Excerpt region="compare" />
+
+Ogni foglio è disegnato a 1,4 px per mm con le sue guide, e la didascalia riporta il numero di pagine, il dorso, il foglio intero in pollici e i controlli sollevati. Il cartonato KDP lascia libero il riquadro di 2 × 1,2 in per il codice a barre che stampa KDP, e nulla della grafica vi entra. Il foglio IngramSpark porta il codice a barre del libro, e la sua didascalia dice `spineEstimated`: scarica il modello di IngramSpark e confronta il suo dorso prima di stampare. Il casewrap Lulu non ha ISBN, quindi niente codice a barre né riquadro. I due cartonati sono alti circa 10,4 e 10,75 in, contro i 9,25 della brossura, perché il loro rivestimento gira attorno ai piatti.
+
+## Varianti
+
+### Scrivi il dorso di IngramSpark dal suo modello
+
+Quando il modello che IngramSpark invia per questo numero di pagine dà un’altra larghezza, lo `spineOverride` della versione la fissa, e il controllo diventa `spineOverridden` con entrambi i valori.
+
+```diff
+     { id: 'ingram', name: 'IngramSpark paperback', binding: 'ingramspark-paperback-creme',
+-      isbn: '978-84-0000-226-8' },
++      isbn: '978-84-0000-226-8', spineOverride: 9.9 },
+```
+
+### Fai della versione Lulu una brossura
+
+`lulu-paperback` misura il dorso come pagine ÷ 444 + 0,06 in, senza piatti né risvolto.
+
+```diff
+-    { id: 'lulu', name: 'Lulu casewrap', binding: 'lulu-casewrap' },
++    { id: 'lulu', name: 'Lulu paperback', binding: 'lulu-paperback' },
+```
+
+## Errori frequenti
+
+- Un elemento della grafica messo sulla quarta a coordinate può cadere nel riquadro del codice a barre di KDP su un foglio e non su un altro; il foglio KDP segnala allora `coverBarcodeZoneBusy`. Ancora le caselle ai pannelli.
+- Qui una sola versione ha l’ISBN. L’SVG del codice a barre ha lo stesso id di file in ogni versione (`cover-isbn.svg`), quindi un pen che carica i file di due versioni con codice a barre, come fa questo, tiene solo l’ultimo.

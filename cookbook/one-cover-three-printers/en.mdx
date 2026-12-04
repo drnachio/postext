@@ -1,0 +1,71 @@
+---
+title: "One cover for KDP, IngramSpark and Lulu"
+summary: "Marianela with one cover design built three times, as a KDP hardcover, an IngramSpark paperback and a Lulu casewrap, each at its printer's spine and wrap."
+plain: "A Spanish novel whose cover is designed once and made for three print-on-demand companies. The three printed covers stand side by side at one scale, each with its own spine width, its own size and what the checks say about it."
+description: "Three print-on-demand profiles from one Postext cover: KDP hardcover, IngramSpark paperback with an estimated spine, Lulu casewrap, side by side at one scale."
+question: "How do I send the same cover to KDP, IngramSpark and Lulu, each with its own spine and template?"
+aliases: ["IngramSpark cover", "Lulu casewrap", "KDP hardcover", "cover template", "same cover several printers", "spine width", "cubierta para IngramSpark", "cubierta de Lulu", "tapa dura de KDP"]
+pageNotes: { "9": "The KDP hardcover's sheet laid flat. On the left the back, in a dark brick red, with two paragraphs of cream text on the novel and a line in cream italics, I am blind, it is true, Señor; a narrow spine lettered Marianela · B. Pérez Galdós; on the right the front, a painting of a tall young man with a stick walking hand in hand with a barefoot girl in a shawl along a path above terraced red mine workings, at sunset, with the title Marianela in black on the sky and the author at the foot. The sheet is taller and wider than the other two: the case wraps round its boards.", "10": "The IngramSpark paperback's sheet: the same back, spine and front, narrower and lower, with an ISBN barcode at the foot of the back by the spine.", "11": "The Lulu casewrap's sheet: the same design again, as large as a case, with the widest spine of the three." }
+---
+
+## What you'll build
+
+*Marianela*, Benito Pérez Galdós's novel of 1878, as a 6 × 9 in book in Clara Bell's English translation of 1883 and in Galdós's Spanish. The pages give the title page, the rights and the first chapter, in which an eye surgeon lost among the iron mines of Socartes is led out by a blind young man. The cover is designed once: a painting of Pablo and Nela over the whole front, the title on its sky, the back and the spine in the brick red of the mines' earth. The pen builds it three times, for a KDP hardcover, an IngramSpark paperback and a Lulu casewrap, and sets the three sheets side by side at one scale with their guides, so a wider spine or a case's wrap shows as width.
+
+## Method
+
+### 1 · The type, once for the three sheets
+
+<Excerpt region="cover-type" />
+
+The [short answer](#the-short-answer) has three versions, each naming one of the [print-on-demand profiles](/en/docs/print-covers#print-on-demand), and one `cover` for all of them. The title and author boxes are anchored to the front panel, not placed at coordinates, so each sheet sets them on its own panel, which sits further right as the spine grows. The back is centred in the space its frame has, which on KDP ends above the barcode box.
+
+### 2 · The book block at 6 × 9 in
+
+<Excerpt region="pages" />
+
+The three platforms all print this trim, so one book block serves the three versions. The chapter opener sets its numeral and title from the heading and its attributes, and the title page takes the translator's credit from `{attr.credit}`.
+
+### 3 · The page count of the whole novel
+
+<Excerpt region="count" />
+
+The pen lays out eight pages: the front matter and the first chapter. The spines need the whole book, so the count comes from the words a body page of this design holds and the length of the whole text: 170 pages in English, 174 in Spanish. This is an estimate, and every spine below follows from it. Pass `book.pages` of the whole book and the spines follow the real count.
+
+### 4 · A sheet for each printer
+
+<Excerpt region="sheets" />
+
+`buildCover` runs once for each version, with the same cover Markdown. Each profile measures the spine its own way. KDP's case laminate adds its boards to the pages: 0.614 in (15.6 mm) for the English edition. IngramSpark publishes no formula, so its profile estimates 0.383 in (9.7 mm) from the creme paper's pages per inch. Lulu reads its table by page count and gives 0.688 in (17.5 mm). The barcode SVG of the IngramSpark version, the one with an ISBN, is loaded with its digits in the label face.
+
+### 5 · The three sheets side by side
+
+<Excerpt region="compare" />
+
+Each sheet is drawn at 1.4 px a mm with its guides, and its caption gives the page count, the spine, the whole sheet in inches and the checks raised. The KDP hardcover keeps its 2 × 1.2 in box clear for the barcode KDP prints, and nothing of the design stands in it. The IngramSpark sheet carries the book's own barcode, and its caption reads `spineEstimated`: download IngramSpark's template and compare its spine before printing. The Lulu casewrap has no ISBN, so no barcode and no box. The two cases are about 10.4 and 10.75 in tall against the paperback's 9.25, because their wrap turns round the boards.
+
+## Variations
+
+### Write IngramSpark's spine from its template
+
+When the template IngramSpark sends for this page count gives another width, the version's `spineOverride` sets it, and the check becomes `spineOverridden` with both figures.
+
+```diff
+     { id: 'ingram', name: 'IngramSpark paperback', binding: 'ingramspark-paperback-creme',
+-      isbn: '978-84-0000-226-8' },
++      isbn: '978-84-0000-226-8', spineOverride: 9.9 },
+```
+
+### Make the Lulu version a paperback
+
+`lulu-paperback` measures the spine as pages ÷ 444 + 0.06 in, with no boards and no wrap.
+
+```diff
+-    { id: 'lulu', name: 'Lulu casewrap', binding: 'lulu-casewrap' },
++    { id: 'lulu', name: 'Lulu paperback', binding: 'lulu-paperback' },
+```
+
+## Pitfalls
+
+- A design item placed on the back by coordinates can land in KDP's barcode box on one sheet and not on another; the KDP sheet then reports `coverBarcodeZoneBusy`. Anchor boxes to the panels.
+- Only one version here has an ISBN. The barcode's SVG has the same file id in every version (`cover-isbn.svg`), so a pen that loads the files of two versions with barcodes, as this one does, keeps only the last.

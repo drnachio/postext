@@ -8162,5 +8162,101 @@
       "ru": "Блокнот читателя"
     },
     "theme": "cms"
+  },
+  "Q259": {
+    "kind": "how",
+    "text": {
+      "en": "How do I make a cover for a KDP paperback, with the spine and the barcode box at KDP's measures?",
+      "es": "¿Cómo hago la cubierta de una rústica de KDP, con el lomo y la caja del código de barras a las medidas de KDP?",
+      "ca": "Com faig la coberta d'una rústica de KDP, amb el llom i la caixa del codi de barres a les mides de KDP?",
+      "zh": "怎样按KDP的尺寸给平装书做封面，包括书脊和条码框？",
+      "ar": "كيف أصنع غلاف كتاب ورقي لـKDP، بكعب ومربّع رمز شريطي بمقاسات KDP؟",
+      "ja": "KDPのペーパーバックの表紙を、背幅とバーコード枠までKDPの寸法どおりに作るには？",
+      "pt": "Como faço a capa de um livro de bolso da KDP, com a lombada e a caixa do código de barras nas medidas da KDP?",
+      "fr": "Comment faire la couverture d’un broché KDP, avec le dos et le cadre du code-barres aux mesures de KDP ?",
+      "de": "Wie mache ich das Cover eines KDP-Taschenbuchs, mit Rücken und Strichcodefeld in KDPs Maßen?",
+      "it": "Come faccio la copertina di un tascabile KDP, con il dorso e il riquadro del codice a barre alle misure di KDP?",
+      "el": "Πώς φτιάχνω το εξώφυλλο ενός χαρτόδετου του KDP, με τη ράχη και το πλαίσιο του γραμμωτού κώδικα στις διαστάσεις του KDP;",
+      "ru": "Как сделать обложку книги в мягком переплёте для KDP, с корешком и полем штрихкода по размерам KDP?"
+    },
+    "index": {
+      "en": "KDP paperback cover",
+      "es": "Cubierta de rústica para KDP",
+      "ca": "Coberta de rústica per a KDP",
+      "zh": "KDP平装书封面",
+      "ar": "غلاف كتاب ورقي لـKDP",
+      "ja": "KDPペーパーバックの表紙",
+      "pt": "Capa de livro de bolso para a KDP",
+      "fr": "Couverture de broché KDP",
+      "de": "Cover für ein KDP-Taschenbuch",
+      "it": "Copertina di tascabile per KDP",
+      "el": "Εξώφυλλο χαρτόδετου για το KDP",
+      "ru": "Обложка книги в мягком переплёте для KDP"
+    },
+    "theme": "output"
+  },
+  "Q260": {
+    "kind": "how",
+    "text": {
+      "en": "How do I check my book's keywords and description against Amazon's rules before I publish?",
+      "es": "¿Cómo reviso las palabras clave y la descripción de mi libro con las reglas de Amazon antes de publicarlo?",
+      "ca": "Com reviso les paraules clau i la descripció del meu llibre amb les regles d'Amazon abans de publicar-lo?",
+      "zh": "出版前怎样按亚马逊的规则检查图书的关键词和简介？",
+      "ar": "كيف أفحص الكلمات المفتاحية لكتابي ووصفه بقواعد أمازون قبل النشر؟",
+      "ja": "出版前に本のキーワードと内容紹介をAmazonの規則で確かめるには？",
+      "pt": "Como verifico as palavras-chave e a descrição do meu livro com as regras da Amazon antes de publicar?",
+      "fr": "Comment vérifier les mots-clés et la description de mon livre selon les règles d’Amazon avant de le publier ?",
+      "de": "Wie prüfe ich Schlüsselwörter und Beschreibung meines Buchs vor der Veröffentlichung nach Amazons Regeln?",
+      "it": "Come controllo le parole chiave e la descrizione del mio libro con le regole di Amazon prima di pubblicarlo?",
+      "el": "Πώς ελέγχω τις λέξεις-κλειδιά και την περιγραφή του βιβλίου μου με τους κανόνες του Amazon πριν το δημοσιεύσω;",
+      "ru": "Как проверить ключевые слова и описание книги по правилам Amazon до публикации?"
+    },
+    "index": {
+      "en": "Keywords and description for Amazon, checking",
+      "es": "Palabras clave y descripción para Amazon, revisión",
+      "ca": "Paraules clau i descripció per a Amazon, revisió",
+      "zh": "亚马逊的关键词和简介检查",
+      "ar": "الكلمات المفتاحية والوصف لأمازون، فحصها",
+      "ja": "Amazonのキーワードと内容紹介のチェック",
+      "pt": "Palavras-chave e descrição para a Amazon, verificação",
+      "fr": "Mots-clés et description pour Amazon, vérification",
+      "de": "Schlüsselwörter und Beschreibung für Amazon, Prüfung",
+      "it": "Parole chiave e descrizione per Amazon, controllo",
+      "el": "Λέξεις-κλειδιά και περιγραφή για το Amazon, έλεγχος",
+      "ru": "Ключевые слова и описание для Amazon, проверка"
+    },
+    "theme": "output"
+  },
+  "Q261": {
+    "kind": "how",
+    "text": {
+      "en": "How do I print the same book with KDP, IngramSpark and Lulu from one cover design?",
+      "es": "¿Cómo imprimo el mismo libro en KDP, IngramSpark y Lulu con un solo diseño de cubierta?",
+      "ca": "Com imprimeixo el mateix llibre a KDP, IngramSpark i Lulu amb un sol disseny de coberta?",
+      "zh": "怎样用同一个封面设计在KDP、IngramSpark和Lulu印同一本书？",
+      "ar": "كيف أطبع الكتاب نفسه لدى KDP وIngramSpark وLulu بتصميم غلاف واحد؟",
+      "ja": "一つの表紙デザインで、同じ本をKDP、IngramSpark、Luluで刷るには？",
+      "pt": "Como imprimo o mesmo livro na KDP, na IngramSpark e na Lulu com um só projeto de capa?",
+      "fr": "Comment imprimer le même livre chez KDP, IngramSpark et Lulu avec une seule maquette de couverture ?",
+      "de": "Wie drucke ich dasselbe Buch bei KDP, IngramSpark und Lulu mit einem einzigen Coverentwurf?",
+      "it": "Come stampo lo stesso libro con KDP, IngramSpark e Lulu partendo da un solo progetto di copertina?",
+      "el": "Πώς τυπώνω το ίδιο βιβλίο στο KDP, στο IngramSpark και στο Lulu με ένα μόνο σχέδιο εξωφύλλου;",
+      "ru": "Как напечатать одну и ту же книгу в KDP, IngramSpark и Lulu с одним макетом обложки?"
+    },
+    "index": {
+      "en": "One cover for several print-on-demand platforms",
+      "es": "Una cubierta para varias plataformas de impresión bajo demanda",
+      "ca": "Una coberta per a diverses plataformes d'impressió sota demanda",
+      "zh": "一个封面用于多个按需印刷平台",
+      "ar": "غلاف واحد لعدة منصات طباعة عند الطلب",
+      "ja": "複数のプリント・オン・デマンドに一つの表紙",
+      "pt": "Uma capa para várias plataformas de impressão sob demanda",
+      "fr": "Une couverture pour plusieurs plateformes d’impression à la demande",
+      "de": "Ein Cover für mehrere Print-on-Demand-Plattformen",
+      "it": "Una copertina per più piattaforme di stampa su richiesta",
+      "el": "Ένα εξώφυλλο για πολλές πλατφόρμες εκτύπωσης κατά παραγγελία",
+      "ru": "Одна обложка для нескольких платформ печати по требованию"
+    },
+    "theme": "output"
   }
 }
