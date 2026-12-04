@@ -8,7 +8,7 @@ import { listPresets, pristineGuideFollowsViewer, BUILTIN_PRESET_ID, findDefault
 import { listProjects, toSummary, allEditionChapters } from '../../storage/projects.js';
 import { listPresetDrafts, toDraftSummary, presetDraftKey, type PresetDraftSummary } from '../../storage/presetDrafts.js';
 import { recordSharedConfig } from '../../editions/configLayers.js';
-import { loadWorkingLayers, loadBook, loadPresetId, loadViewerLocale, saveViewerLocale, saveProjectId, loadConfig } from '../../storage/persistence.js';
+import { loadWorkingLayers, loadBook, loadPresetId, loadViewerLocale, saveViewerLocale, saveProjectId, loadConfig, hasPresetGeneral } from '../../storage/persistence.js';
 import { pruneChapterLayoutStore } from '../../storage/layouts.js';
 import { bookOf } from './reducer.js';
 import { isPristineBook } from '../../book/chapterOps.js';
@@ -41,7 +41,7 @@ export interface UseMountLoadDeps {
   setDraftSummaries: (list: PresetDraftSummary[]) => void;
   runPresetRef: React.RefObject<(provider: PresetProvider, parts: PresetApplyParts, locale?: string, opts?: { leaveProject?: boolean; discardKey?: string; }) => Promise<boolean>>;
   openPresetRef: React.RefObject<(id: string, locale?: string) => Promise<boolean>>;
-  restorePresetOriginalRef: React.RefObject<(presetId: string, locale?: string) => Promise<void>>;
+  restorePresetOriginalRef: React.RefObject<(presetId: string, locale?: string, opts?: { general?: boolean }) => Promise<void>>;
   askBundleReplace: (payload: NonNullable<SandboxState["bundleReplacePrompt"]>) => Promise<boolean>;
   openLinkedBundleRef: React.RefObject<(ref: HashBundleRef, known?: readonly { id: string; name?: string; origin?: string; }[], keep?: string | null) => Promise<string | null>>;
   late: SandboxProviderLate;
@@ -192,14 +192,21 @@ export function useMountLoad(deps: UseMountLoadDeps) {
                 drafts: draftsRef.current,
               })
             : null;
-          if (provider && choice?.draft) {
+          // The reader's general settings (#1209) are an edit as well: a
+          // design changed for every edition asks even without a draft.
+          // On screen, its edition is the one the original replaces.
+          const edited = choice?.draft ?? (provider && choice && hasPresetGeneral(provider.summary.id)
+            ? { locale: presetOnScreen ? onScreen.lang ?? '' : choice.locale }
+            : null);
+          if (provider && edited) {
             const restore = await askBundleReplace({ kind: 'preset', id: provider.summary.id, name: provider.summary.name });
             if (cancelled) return;
             if (restore) {
-              const draftLocale = choice.draft.locale;
+              const draftLocale = edited.locale;
               const reapplies = presetOnScreen && draftLocale === (onScreen.lang ?? '');
               if (!reapplies) await saveOutgoing();
-              await restorePresetOriginalRef.current(provider.summary.id, draftLocale);
+              // The original whole: configuration and design with the content.
+              await restorePresetOriginalRef.current(provider.summary.id, draftLocale, { general: true });
               if (reapplies || cancelled) return;
             }
           }
