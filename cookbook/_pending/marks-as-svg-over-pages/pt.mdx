@@ -1,0 +1,54 @@
+---
+title: "Marcas em SVG sobre imagens de página, para um relatório"
+summary: "layoutAnnotations e annotationsSvg põem as marcas de um revisor sobre imagens de página, sem visualizador: um relatório que um CMS envia por e-mail."
+plain: "Duas páginas de um boletim de história local como imagens simples, com as correções de um editor por cima: uma expressão substituída, uma palavra riscada, um nome destacado, uma nota e uma inserção."
+description: "Imagens de página feitas com renderPage e, por cima, as marcas do revisor em SVG de postext/annotate: um relatório de provas sem visualizador."
+aliases: ["annotationsSvg", "layoutAnnotations", "relatório de provas", "provas marcadas", "imagem de página", "e-mail de revisão", "PDF de comentários"]
+pageNotes: { "1": "A primeira página do boletim: um antetítulo verde, o título The last run of the Number 7 e um fio curto; abaixo, texto justificado com pequenos intertítulos sem serifa.", "2": "A segunda página, com o nome do boletim e o fólio no cabeço e as duas últimas seções do artigo." }
+---
+
+## O que você vai compor
+
+Um relatório de provas do boletim de história local de Harwick, sem visualizador: as duas páginas de um artigo sobre uma linha de bonde já fechada, cada uma como um PNG, e sobre cada imagem as marcas que um revisor deixou. Uma expressão aparece riscada e substituída, uma palavra suprimida, um nome destacado para conferir, um número de carro com uma nota na margem e uma inserção. Abaixo das páginas, uma lista numerada dá cada marca com sua página e suas palavras. Um sistema de conteúdo monta o mesmo HTML no servidor e o envia por e-mail, ou o imprime como um PDF de comentários.
+
+## Preparo
+
+### 1 · Componha as páginas como o livro as tem
+
+<Excerpt region="bulletin" />
+
+O relatório mostra as páginas reais, então o boletim mantém seu projeto: uma abertura curta com o nome do boletim como antetítulo e um cabeço com o fólio. Nada na configuração sabe das marcas.
+
+### 2 · Guarde as marcas como intervalos do Markdown
+
+<Excerpt region="marks" />
+
+Cada marca é um registro do site: um id, um tipo e um intervalo de posições no Markdown, com o texto novo de uma substituição ou inserção e o rótulo de uma nota. Uma inserção marca um ponto, então seu intervalo começa e termina na mesma posição. O campo `comment` é do site; `layoutAnnotations` não o lê, e a lista abaixo das páginas o imprime.
+
+### 3 · Ponha sobre cada imagem um SVG do mesmo tamanho
+
+O código é [a resposta curta](#a-resposta-curta) acima. `renderPage` pinta a página no dobro do tamanho e a imagem guarda esse bitmap; qualquer imagem de página serve do mesmo jeito, um PNG de `postext images` ou de um cache de páginas. `annotationsSvg` escreve as marcas de uma página como um SVG em px de página com `viewBox`, então ele acompanha a escala da imagem quando os dois ocupam a mesma caixa. Cada marca é um `<g data-annotation="m4">`, para o qual a lista pode apontar e que o CSS pode estilizar. A documentação das [marcas de anotação](/pt/docs/integration-marks) descreve cada tipo.
+
+## Variações
+
+### Junte cada página num só PNG para um e-mail
+
+Muitos programas de e-mail não desenham SVG embutido; pinte as marcas no canvas da página com `paintAnnotations` (importada ao lado de `annotationsSvg`) e envie uma única imagem.
+
+```diff
+-  image.src = renderPage(page, doc, { scale: 2 }).toDataURL('image/png');
++  const canvas = renderPage(page, doc, { scale: 2 });
++  const ctx = canvas.getContext('2d');
++  paintAnnotations(ctx, shapes, { pageIndex, scale: 2 });
++  image.src = canvas.toDataURL('image/png'); // the page and its marks in one bitmap
+-  figure.innerHTML = annotationsSvg(shapes, page, { pageIndex });
+```
+
+### Leve todas as notas para a margem externa
+
+A bandeirinha de uma nota vai por padrão para a margem mais próxima; `noteSide: 'end'` manda todas para a margem direita desta página, que se lê da esquerda para a direita.
+
+```diff
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+```

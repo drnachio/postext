@@ -1,0 +1,64 @@
+{/* docs/integration-zh.mdx */}
+
+export const metadata = {
+  title: '集成：内容系统中的Postext',
+  sidebarTitle: '集成',
+  description: 'Postext能为显示排版页面的内容管理、编辑或审校系统提供什么：文字几何、在修订后依然有效的锚点、批注标记和可嵌入的页面查看器，以及哪些事留给宿主系统',
+  lang: 'zh',
+  lastUpdated: '2026-12-04',
+  readingTime: '5分钟',
+  order: 56,
+  plainSummary: "本页写给开发内容系统的人，比如供作者写作、编辑改稿的工具。它说明Postext提供哪些功能，让这类工具在自己的界面里显示一本书的真实页面。读者可以在页面上选中文字，工具就能知道选中的是原文中的哪些字。工具可以在页面上画出高亮、删除线和批注。谁可以改什么、一条批注最后怎样处理，仍由工具自己决定。",
+};
+
+# 集成
+
+**内容系统显示书的真实页面，让人指向其中的文字，再在页面上画出自己的标记。页面上的事交给Postext，工作流程留在系统里。**
+
+一个在内容管理系统里写书、改书的团队，想看到页面印出来的样子：在第37页选中一句话，给它加一条评论，划掉一个词并在行间写上改法；作者重写这一段之后，还要能找回那条评论。每一步都要知道一段文字落在排好的页面上的什么位置，而这正是Postext计算的东西。
+
+集成API用书的Markdown原文回答四个问题：
+
+| 问题 | 回答 | 位置 |
+|---|---|---|
+| 原文的这一段在页面上的什么地方？ | 旋转的矩形，每段行内片段一个，适用于任何页面、任何书写方向 | [页面上的文字](/zh/docs/integration-geometry) |
+| 这个点下面是原文的哪个偏移量、哪个词、哪个块？ | `caretAt`、`wordAt`、`blockAt` | [页面上的文字](/zh/docs/integration-geometry) |
+| 作者改过之后，评论所指的文字现在在哪里？ | 带上下文的锚点，解析结果为exact、moved、ambiguous或orphaned；写入修改时连带移动其他锚点 | [锚点与修改](/zh/docs/integration-anchors) |
+| 怎样画高亮、删除线、替换和附注？ | 按文字自身的坐标系排布的标记，画在canvas上或输出为SVG，并能按点查找 | [批注标记](/zh/docs/integration-marks) |
+
+[页面查看器](/zh/docs/integration-viewer)（`postext-viewer`）把这四部分合在一起：它在一个滚动的纵列里显示页面，以Markdown范围和偏移量报告选区和点按，画出标记，并在每页上方为宿主系统提供自己的图层。
+
+## 留给宿主系统的事
+
+Postext不知道人、角色、状态和决定是什么。这些包里没有“审校人”，没有“待处理的修改”，也没有“批准”按钮，以后也不会有。内容系统本来就有自己的模型，规定谁能做什么；它把评论和修改建议存在自己的数据库里；一个被划掉的词算建议、算指令，还是已经生效的修改，也由它决定。
+
+宿主系统把自己的记录映射成Postext理解的东西：
+
+- **范围**：Markdown中的一段（`{ start, end }`，章节文件中的UTF-16偏移量，计入front matter）；
+- **锚点**：范围加上它所覆盖的文字和两侧的一些上下文，与记录存放在一起；
+- **批注**：一个范围加一种标记（`highlight`、`underline`、`strike`、`replace`、`insert`、`note`、`box`），可选颜色、标签或文字。
+
+其余的一切（讨论串、作者、通知、接受一条建议并把它写进Markdown）都是宿主系统的代码。`applyEdits`负责写入Markdown并移动其他锚点，但要不要调用它，由宿主系统决定。
+
+## 各个包
+
+| 入口 | 用途 |
+|---|---|
+| `postext` | `rangeRects`、`caretRect`、`caretAt`、`wordAt`、`blockAt`、`wordRangeAt`，与`buildDocument`、`renderPage`和`sourceAt`并列 |
+| `postext/geometry` | 同上，另含构成它们的部件（行的摆放、色带标题、框的变换矩阵），供自己画光标的宿主系统使用 |
+| `postext/annotate` | `textAnchor`、`resolveAnchor`、`applyEdits`、`mapOffset`、`layoutAnnotations`、`paintAnnotations`、`annotationsSvg`、`annotationAt` |
+| `postext-viewer` | 可嵌入的查看器`createViewer`；`postext-viewer/react`中的`<PostextViewer>` |
+
+```sh
+npm install postext postext-viewer
+```
+
+它们都在浏览器中运行。对于在Node中排好的文档（配合`@napi-rs/canvas`这类`OffscreenCanvas`），`postext/geometry`和`postext/annotate`也能在Node中运行，供服务器为电子邮件或评论汇总PDF生成带标记的页面图像。
+
+## 从哪里开始
+
+- 要显示页面并响应选区，从[查看器](/zh/docs/integration-viewer)开始。这是最短的路：一次调用，几个事件。
+- 要在系统已经显示的页面上作画（[命令行](/zh/docs/command-line)生成的PNG文件、HTML渲染器、你自己的canvas），使用[页面上的文字](/zh/docs/integration-geometry)和[批注标记](/zh/docs/integration-marks)，它们给出可以叠在图像上的SVG。
+- 要在文字变动时让评论留在原处，先读[锚点与修改](/zh/docs/integration-anchors)，再设计数据表：存锚点，不要只存偏移量。
+
+[排版食谱](/zh/cookbook)中有一个面向开发者的部分，用可运行的小例子演示每一步，每个例子都有自己的CodePen。

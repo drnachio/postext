@@ -1,0 +1,57 @@
+---
+title: "Marques en pàgines de dreta a esquerra i en vertical"
+summary: "Una sola manera d'escriure marques per a una pàgina àrab de dreta a esquerra i una de japonesa en columnes verticals: layoutAnnotations en segueix les línies."
+plain: "Una pàgina en àrab i una altra en japonès, l'una al costat de l'altra, amb les mateixes quatre correccions: un ressaltat, una paraula ratllada, una de substituïda i una nota. A sota, una llista diu com corre cada marca."
+description: "Marques de ressaltat, supressió, substitució i nota en una pàgina àrab de dreta a esquerra i en una de japonesa vertical, a postext-viewer, amb rangeRects."
+aliases: ["marques de dreta a esquerra", "marques en text vertical", "anotacions en àrab", "anotacions en japonès", "tategaki", "layoutAnnotations", "quad de rangeRects"]
+pageNotes: { "1": "Una pàgina àrab composta de dreta a esquerra en Noto Naskh Arabic: un títol blau, ورشة التجليد, i tres paràgrafs justificats sobre el taller d'un enquadernador.", "2": "Una pàgina japonesa de format bunko en columnes verticals, en Noto Serif JP: un títol vermelló, 駅前の時計店, i tres paràgrafs sobre un rellotger." }
+---
+
+## Què compondràs
+
+Dues pàgines, l'una al costat de l'altra, cadascuna en un visor de pàgines: una pàgina àrab sobre el taller d'un enquadernador, composta de dreta a esquerra en Noto Naskh Arabic, i una pàgina japonesa de format bunko sobre un rellotger, en columnes verticals en Noto Serif JP. Totes dues porten les mateixes quatre marques que deixaria una eina de revisió: un ressaltat, una supressió, una substitució i una nota numerada. A la pàgina àrab la substitució es llegeix de dreta a esquerra damunt de les paraules ratllades; a la japonesa el ratllat baixa pel centre de la columna i la substitució s'hi posa dreta al costat. Sota cada pàgina, una llista dona els trossos de cada marca i cap on corre el primer.
+
+## Elaboració
+
+### 1 · Dona a cada pàgina el seu mode d'escriptura
+
+<Excerpt region="pages" />
+
+La pàgina japonesa és la configuració, amb `writingMode: 'vertical-rl'`; l'àrab l'estén i en canvia la llengua, el format i la lletra. `locale: 'ar'` compon el text de dreta a esquerra. El codi de les marques que ve després no pregunta mai en quina pàgina dibuixa.
+
+### 2 · Escriu les marques igual per a totes dues
+
+<Excerpt region="marks" />
+
+Una marca és un interval del Markdown, així que les llistes àrab i japonesa surten de la mateixa funció amb quatre expressions cadascuna. El text de la substitució va en la llengua de la pàgina, i les fonts carreguen també els caràcters d'aquest text; si no, el navegador el posaria en una lletra de reserva.
+
+### 3 · Col·loca les marques i pinta-les sobre cada pàgina
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. `layoutAnnotations` situa cada marca a partir de les línies de la mateixa pàgina: a la pàgina vertical el ratllat travessa la columna pel centre, un ressaltat que talla un final de columna dona dos trossos i la banderola de la nota va al peu. El visor pinta la pàgina; la seva capa rep un context en px de full, la unitat de les formes, així que `paintAnnotations` les dibuixa tal com arriben. La documentació de les [marques d'anotació](/ca/docs/integration-marks) descriu tots els tipus.
+
+### 4 · Llegeix cap on corre el text
+
+<Excerpt region="pieces" />
+
+`rangeRects` dona un tros per cada tram de línia, i el seu `quad` conserva l'ordre de la línia: de `quad[0]` a `quad[1]` va cap a l'esquerra a la pàgina àrab i cap avall a la japonesa. Un lloc que dibuixa el seu propi subratllat o l'agulla d'un comentari en pren la direcció d'aquí, en lloc de deduir-la de la llengua.
+
+## Variants
+
+### Deixa que el visor col·loqui les marques
+
+L'opció `annotations` del visor fa la mateixa col·locació i la mateixa pintura, i a més anomena cada marca per als lectors de pantalla i la comunica a `annotationclick`.
+
+```diff
+-  const shapes = layoutAnnotations(doc, marks, { fontFamily, paper: palette.paper });
+   createViewer(document.getElementById(id), {
+     document: doc, zoom: 'fit-page', gap: 16, selectable: false, labels: labels.viewer,
+-    // A layer paints on the page in sheet px, the unit the shapes are in.
+-    layers: [{ id: 'marks', paint: (ctx, { pageIndex }) =>
+-      paintAnnotations(ctx, shapes, { pageIndex }) }],
++    annotations: marks, marks: { fontFamily, paper: palette.paper }, // named for readers too
+   });
+```
+
+### Compon una novel·la vertical sencera
+
+<RecipeLink slug="bunko-novel-furigana">Una novel·la en format bunko, en vertical i amb furigana</RecipeLink> compon un llibre japonès en la mateixa pàgina, amb rubí, retícula de caràcters i capçaleres al marge exterior.

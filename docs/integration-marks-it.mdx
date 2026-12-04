@@ -1,0 +1,124 @@
+{/* docs/integration-marks-it.mdx */}
+
+export const metadata = {
+  title: 'Integrazione: segni di annotazione',
+  sidebarTitle: 'Segni di annotazione',
+  description: 'layoutAnnotations dispone evidenziazioni, sottolineature, parole barrate, sostituzioni nell’interlinea, segni di inserimento, note a margine e contorni sulle pagine impaginate; paintAnnotations, annotationsSvg e annotationAt li disegnano e li ritrovano sotto un punto',
+  lang: 'it',
+  lastUpdated: '2026-12-04',
+  readingTime: '8 min',
+  order: 59,
+  parent: 'integration',
+  plainSummary: "Questa pagina è per gli sviluppatori. Mostra come disegnare segni di correzione sulle pagine: evidenziazioni, sottolineature, parole barrate, parole nuove scritte sopra la riga, un segno dove va aggiunto del testo, note a margine e contorni. I segni seguono le righe, anche su pagine composte da destra a sinistra o in colonne verticali. Si possono disegnare su un canvas o come immagine SVG posata sopra l’immagine di una pagina. Un clic su un segno dice di quale segno si tratta.",
+};
+
+# Segni di annotazione
+
+**Sette tipi di segno, disposti nel riferimento del testo, disegnati su un canvas o scritti in SVG.**
+
+`layoutAnnotations` trasforma le annotazioni dell’applicazione ospite in
+primitive di disegno sul foglio. Conosce le righe: una barratura attraversa
+le lettere a metà altezza, una sostituzione si scrive nell’interlinea sopra
+le parole barrate, e la bandierina di una nota va nel margine più vicino,
+collegata alle sue parole da una linea tratteggiata.
+
+```js
+import { layoutAnnotations, paintAnnotations } from 'postext/annotate';
+
+const shapes = layoutAnnotations(doc, [
+  { id: 'c1', kind: 'highlight', range: { start: 41, end: 57 } },
+  { id: 'c2', kind: 'replace', range: { start: 87, end: 92 }, text: 'young bees' },
+  { id: 'c3', kind: 'note', range: { start: 110, end: 115 }, label: '3' },
+]);
+paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
+```
+
+## I tipi
+
+| Tipo | Disegnato come | Usa |
+|---|---|---|
+| `highlight` | Un riempimento traslucido su ogni pezzo dell’intervallo (35%, `highlightOpacity`). | `color` |
+| `underline` | Una linea sotto la linea di base; su una pagina verticale, una linea laterale a destra della colonna. | `color` |
+| `strike` | Una linea a metà delle lettere. | `color` |
+| `replace` | La barratura, e `text` scritto sopra le parole barrate su uno sfondo color carta. | `text`, `color` |
+| `insert` | Un segno di inserimento sotto la riga in `range.start`, e `text` sopra. | `text`, `color` |
+| `note` | L’intervallo colorato, e una bandierina nel margine con `label`, unita da una linea tratteggiata. | `label`, `color` |
+| `box` | Un contorno attorno a ogni pezzo. | `color` |
+
+Un’annotazione è `{ id, kind, range, text?, label?, color?, chapter? }`.
+L’`id` è dell’applicazione ospite e torna indietro da `annotationAt`. I
+colori predefiniti (`DEFAULT_ANNOTATION_COLORS`) hanno ciascuno un contrasto
+di almeno 3:1 sia su carta bianca sia su carta scura (#1e1e1e).
+Un’applicazione ospite che colora i segni per autore o per stato passa
+`color`.
+
+Come i segni compongono il proprio testo:
+
+- Il testo di sostituzioni e inserimenti prende la misura dal testo segnato (0,62 del suo em) ed è composto in `fontFamily` (predefinito `system-ui, sans-serif`). Due sostituzioni sulla stessa riga vengono allontanate lungo la riga perché non si sovrappongano mai.
+- Su una pagina da destra a sinistra il testo si legge nel verso giusto. Su una pagina verticale sta diritto, un carattere alla volta giù per la colonna.
+- Le bandierine delle note si impilano lungo il margine senza sovrapporsi e restano sulla pagina. Un’etichetta troppo lunga per il margine viene accorciata con i puntini di sospensione; l’etichetta completa resta nell’annotazione perché l’applicazione ospite la mostri altrove. `noteSide: 'start' | 'end'` sceglie il margine invece di quello più vicino.
+- `measure(text, font)` sostituisce la misurazione del canvas del browser, per Node o per un’applicazione ospite con metriche dei font proprie. `paper` è il colore dietro le etichette (bianco per impostazione predefinita).
+
+## Le forme
+
+Ogni annotazione dà una `AnnotationShape` per ogni pagina che raggiunge:
+
+```js
+{
+  id: 'c2', kind: 'replace', pageIndex: 0, color: '#d6322b',
+  primitives: [ /* polygon | line | text, in painting order */ ],
+  hitAreas:   [ /* polygons on the sheet */ ],
+  bounds:     { x, y, width, height },
+}
+```
+
+Le primitive sono in px di pagina sul foglio. Un’applicazione ospite può
+disegnarle con il proprio codice (WebGL, un generatore di PDF) oppure usare
+uno dei due disegnatori.
+
+### Su un canvas: `paintAnnotations`
+
+`paintAnnotations(ctx, shapes, { pageIndex, scale })` disegna le forme di una
+pagina su un contesto 2D la cui origine è l’angolo superiore sinistro della
+pagina. Disegna prima la pagina (`renderPage`, `renderPageToCanvas`), poi i
+segni. Il contesto viene lasciato com’era.
+
+### Come SVG sopra un’immagine: `annotationsSvg`
+
+```js
+import { annotationsSvg } from 'postext/annotate';
+
+const svg = annotationsSvg(shapes, doc.pages[0], { pageIndex: 0 });
+overlay.innerHTML = svg; // sopra un <img> della pagina, stesso riquadro
+```
+
+<CodePenExample name="marks-svg" title="Postext · segni di correzione sull’immagine di una pagina" description="Posa come SVG segni di evidenziazione, sostituzione, barratura, inserimento, sottolineatura e nota sull’immagine di una pagina, e trova il segno sotto un clic." height={600} />
+
+L’SVG ha le dimensioni della pagina e un `viewBox` in px di pagina, quindi
+segue la scala dell’immagine sottostante. Ogni segno è un
+`<g data-annotation="c2" data-kind="replace">`, a cui il CSS può dare stile e
+che gli eventi possono trovare. È il modo per segnare pagine che il sistema
+ha già come immagini: `postext images` della riga di comando, una cache di
+pagine, un server che produce una pagina per un’e-mail.
+
+## Quale segno c’è sotto un punto: `annotationAt`
+
+```js
+import { annotationAt } from 'postext/annotate';
+
+const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1']: prima quello in cima
+```
+
+Ogni segno si trova tramite le sue aree di clic: i pezzi del suo intervallo,
+la sua linea con qualche px di tolleranza, la sua etichetta, la sua
+bandierina. Un punto sopra due segni li restituisce entrambi, nell’ordine in
+cui sono stati disegnati, prima quello in cima.
+
+## Tenere aggiornate le forme
+
+Le forme appartengono a una sola impaginazione. Quando il documento viene
+impaginato di nuovo (un testo nuovo, un altro corpo del font), disponi di
+nuovo le annotazioni, dopo averne risolto le ancore nel nuovo testo (vedi
+[Ancore e modifiche](/it/docs/integration-anchors)). Il
+[visualizzatore](/it/docs/integration-viewer) lo fa per te con `setDocument`
+e `setAnnotations`.

@@ -1,0 +1,52 @@
+---
+title: "Signes de correction : barrer, remplacer et insérer"
+summary: "Les corrections d'un éditeur sur une page de nouvelle dans postext-viewer : mots barrés, remplacements écrits au-dessus et signes d'insertion."
+plain: "La première page d'une nouvelle avec les corrections de l'éditeur, comme un outil d'épreuves les montre : mots barrés, mots nouveaux écrits au-dessus des anciens et un petit signe là où un mot manque. Une liste à côté les nomme."
+description: "Suppressions, remplacements et insertions sur les pages de postext-viewer : chaque correction est une plage du Markdown ; annotationclick la relie à la liste."
+aliases: ["correction d'épreuves", "corrections", "barrer", "remplacer", "insérer", "signe de suppression", "signe d'insertion", "annotationclick", "corrections de l'éditeur"]
+pageNotes: { "1": "La page d'ouverture de la nouvelle Platform Two, titre en italique violet ; des traits rouges barrent un for doublé et le mot very, des étiquettes rouges écrivent laid et received au-dessus de lain et recieved, et un signe vert avec in marque un mot manquant." }
+---
+
+## Ce que vous allez composer
+
+La page d'ouverture d'une nouvelle, *Platform Two*, avec les corrections de première épreuve du préparateur de copie. Un mot doublé et un *very* superflu sont barrés en rouge ; *lain* et *recieved* sont barrés avec le bon mot écrit sur une petite étiquette juste au-dessus ; un signe vert sous la ligne marque l'endroit où *in* manque. La liste de droite contient les cinq mêmes corrections, chacune avec les mots tels qu'ils sont et ce qui les remplace. Appuyez sur une marque, ou atteignez-la avec la touche Tab et appuyez sur Entrée, et son entrée est choisie.
+
+## Préparation
+
+### 1 · Laisser de l'air entre les lignes
+
+<Excerpt region="page" />
+
+Les étiquettes de remplacement et d'insertion sont composées à 0,62 du corps du texte et se posent juste au-dessus de la ligne qu'elles corrigent, dans l'interlignage. Un corps 10 sur 16 leur laisse la place, donc l'étiquette couvre peu de la ligne du dessus ; avec un interlignage serré, les étiquettes ont un fond couleur papier qui garde les deux lisibles.
+
+### 2 · Enregistrer chaque correction comme une plage
+
+<Excerpt region="corrections" />
+
+Une suppression et un remplacement marquent les mots qu'ils changent ; le remplacement porte aussi son nouveau `text`. Une insertion marque un point, donc sa plage est vide (`start === end`) et le signe se place sous la ligne à ce décalage. Ce sont les mêmes fiches que reçoit `applyEdits` quand les corrections sont acceptées.
+
+### 3 · Les dessiner et écouter les clics
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. La visionneuse dispose les marques dans le sens de chaque ligne : le trait traverse le milieu des lettres et le remplacement se pose sur ses mots, aussi sur les pages de droite à gauche et verticales. `annotationclick` se déclenche pour un clic du pointeur et pour Entrée ou Espace sur une marque, car chaque marque est un bouton nommé « Replacement: laid » pour le clavier.
+
+## Variantes
+
+### Accepter toutes les corrections
+
+Importez `applyEdits` depuis `https://esm.sh/postext/annotate`, écrivez les corrections dans le Markdown et affichez la nouvelle mise en page.
+
+```diff
+ view.on('annotationclick', ({ id }) => pick(id)); // pointer, Enter or Space
++const { markdown: fixed } = applyEdits(markdown, edits.map((e) => ({ ...e.range, text: e.text ?? '' })));
++view.setDocument(await buildDocumentWithFonts({ markdown: fixed }, config, kitFonts(FONTS)), fixed);
++view.setAnnotations([]);
+```
+
+### Composer les étiquettes dans le caractère du livre
+
+Les marques composent leur propre texte en `system-ui` sauf indication contraire.
+
+```diff
+   document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
++  marks: { fontFamily: 'Libre Caslon Text' },
+```

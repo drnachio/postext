@@ -1,0 +1,46 @@
+---
+title: "Un libro en un visor de páginas: zoom y navegación"
+summary: "createViewer, de postext-viewer, muestra un capítulo compuesto como una columna de páginas en un CMS, con el zoom y el contador del propio sitio."
+plain: "Un capítulo de un manual de panadería mostrado página a página dentro de una web, como en un sistema de edición. Unos botones acercan y alejan, ajustan la página a la ventana y pasan a la siguiente o a la anterior."
+description: "Un capítulo compuesto con postext y mostrado en postext-viewer: una columna de páginas, zoom, modos ajustados y un contador movido por los eventos del visor."
+question: "¿Cómo muestro un libro compuesto dentro de mi CMS, con zoom y navegación por páginas?"
+aliases: ["postext-viewer", "createViewer", "visor de páginas", "visor tipo PDF", "pruebas en un CMS", "zoom", "contador de páginas"]
+pageNotes: { "1": "La apertura del capítulo: un antetítulo marrón pequeño, el título Cuidar la masa madre y un filete corto; debajo, la primera página de texto justificado.", "2": "Una página par con el folio y el título del libro en la cabecera y una lista numerada de proporciones de refresco bajo un intertítulo." }
+---
+
+## Lo que vas a componer
+
+El tercer capítulo de *Harina, agua y sal*, un manual de panadería en página de 140 × 210 mm, mostrado dentro de una web como un sistema de edición muestra las pruebas. Las páginas bajan por una columna oscura, cada una en su hoja blanca, y encima va una barra con los mandos que busca quien corrige: atrás y adelante, alejar y acercar, ajustar al ancho, ver la página entera y un contador que dice «Página 2 de 3». La barra es del sitio. El visor pinta las páginas, sigue el desplazamiento y avisa de cada cambio de página y de zoom; el sitio dibuja sus botones a partir de esos avisos.
+
+## Elaboración
+
+### 1 · Compón una página que aguante la lupa
+
+<Excerpt region="book" />
+
+El visor llega al 300 %, así que la página tiene que resistirlo: una apertura hundida con un antetítulo sacado de los atributos del título y unas cabeceras que cambian de lado con la página. La misma configuración serviría para imprimir; el visor no añade nada a la composición.
+
+### 2 · Abre el visor y escúchalo
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `createViewer` llena su contenedor, así que el contenedor necesita una altura, aquí la de la ventana menos la barra. En su primer fotograma el visor comunica el zoom y la página con que abre, así que la barra solo escucha `zoomchange` y `pagechange`. Los botones de zoom multiplican el zoom actual; el visor lo limita a `minZoom` y `maxZoom` y conserva el punto que estaba a la vista.
+
+### 3 · Nómbralo todo en la lengua del lector
+
+<Excerpt region="labels" />
+
+El visor nombra su región y cada página para los lectores de pantalla («Página 3 de 41») y anuncia el tamaño de una selección. En inglés no necesita nada; la edición española le pasa sus propias `labels`, y los botones de la barra llevan nombre porque dos de ellos solo muestran una flecha o un signo. La documentación del [visor de páginas](/es/docs/integration-viewer) recoge todas las etiquetas y opciones.
+
+## Variantes
+
+### Abre al ancho de la columna
+
+Para corregir, una página tan ancha como la ventana se lee mejor que una página entera.
+
+```diff
+-  zoom: 'fit-page', // a whole page in view; a number is CSS px per page px
++  zoom: 'fit-width', // the page as wide as the container; the column scrolls
+```
+
+### Pasa las páginas en 3D
+
+<RecipeLink slug="folio-book-on-a-desk">Un libro compuesto sobre la mesa</RecipeLink> abre el mismo tipo de documento como un libro que el lector hojea con la mano.

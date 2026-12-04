@@ -6,7 +6,7 @@ import path from 'node:path';
 import { sourceHash } from '../../../src/lib/cookbook/hash.ts';
 import { captureDir } from '../../../src/lib/cookbook/paths.ts';
 import { listRecipeSlugs, readRecipeMeta } from '../../../src/lib/cookbook/sources.ts';
-import { SAMPLE_LOCALES, type RecipeMeta, type CaptureManifest, type SampleLocale, type CaptureVariant } from '../../../src/lib/cookbook/types.ts';
+import { SAMPLE_LOCALES, isDeveloperRecipe, type RecipeMeta, type CaptureManifest, type SampleLocale, type CaptureVariant } from '../../../src/lib/cookbook/types.ts';
 import { launchBrowser, type SandboxBundle, runVariant } from '../harness.ts';
 import type { EngineSpec } from '../shim.ts';
 import { protocolTimeoutFor, harnessDetail } from '../steps.ts';
@@ -41,6 +41,11 @@ export async function runSandboxOnly(opts: CaptureOptions): Promise<CaptureResul
       continue;
     }
     if (!opts.slugs.length && meta.status === "retired") continue;
+    // A developer recipe (#1767) has no bundle to write.
+    if (isDeveloperRecipe(meta)) {
+      if (opts.slugs.length) results.push({ ...failed(slug, meta.sample.locales[0] ?? "en", "sandbox", ""), ok: true, fails: [], note: "developer recipe: no Sandbox bundle" });
+      continue;
+    }
     const manifest = readManifest(slug);
     if (!manifest) {
       results.push(failed(slug, meta.sample.locales[0] ?? "en", "sandbox", "no capture.json: capture the recipe first"));

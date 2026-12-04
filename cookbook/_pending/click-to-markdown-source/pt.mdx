@@ -1,0 +1,50 @@
+---
+title: "Clicar na página para encontrar o original"
+summary: "sourceAt e caretAt transformam um clique numa página diagramada num bloco do Markdown e numa posição; o CMS mostra essa linha do original, marcada."
+plain: "Um capítulo de um manual de conserto de bicicletas mostrado como páginas, com o texto de onde elas saem ao lado. Um clique numa palavra da página encontra a mesma palavra no texto, marca o parágrafo e dá o número da linha."
+description: "Um clique no postext-viewer volta ao Markdown: sourceAt dá o parágrafo, caretAt o caractere, e um painel com o original salta para essa linha e a marca."
+aliases: ["sourceAt", "caretAt", "blockAt", "clique para o original", "ir ao original", "mapa de origem", "da página ao Markdown"]
+pageNotes: { "1": "A primeira página do capítulo: o título verde-azulado Truing a wheel, um parágrafo de abertura e a seção What you need.", "2": "Uma página par com o fólio e o título do livro no cabeçalho, e as seções sobre achar o empeno e para que lado girar." }
+---
+
+## O que você vai compor
+
+Um capítulo de *The Home Bicycle Workshop* em página de 148 × 210 mm, mostrado no postext-viewer à esquerda, com o seu Markdown à direita como um sistema editorial o guardaria. Um clique em qualquer ponto de uma página leva o painel do original à linha que está sob o ponteiro: o parágrafo fica tingido nos dois lados, um cursor verde para no caractere e duas linhas de estado dão a linha, a coluna e a posição, e a cadeia do que está pintado ali. O cartão mostra um clique já feito no meio de um parágrafo da terceira seção.
+
+## Preparo
+
+### 1 · Componha um capítulo com um projeto próprio
+
+<Excerpt region="book" />
+
+A página é a de um manual de oficina sem enfeites: Source Serif 4 a 9,5 pt, títulos em IBM Plex Sans e cabeçalhos que mudam de lado com a página. Nada da diagramação está ali por causa do clique; qualquer documento diagramado responde às mesmas chamadas.
+
+### 2 · Pergunte à diagramação o que há sob o ponto
+
+O código é [a resposta curta](#a-resposta-curta) acima. O evento `click` do visualizador dá a página e o ponto em pixels de página, e duas chamadas leem a diagramação nesse ponto. `sourceAt` lista o que está pintado ali, de dentro para fora: o glifo, a sua linha, o seu bloco, um quadro em volta. Um parágrafo partido entre duas páginas responde com o intervalo inteiro, e um cabeçalho responde com a entrada da configuração que o pôs, não com o Markdown. `caretAt` dá o limite entre caracteres mais próximo, como um clique num editor de texto. As duas contam unidades UTF-16 do arquivo com o front matter, então a linha e a coluna saem do próprio Markdown.
+
+### 3 · Mostre a linha no original
+
+<Excerpt region="source" />
+
+O painel corta cada linha onde o bloco começa e termina e onde cai o cursor, de modo que a marca e o cursor ficam sobre os mesmos caracteres que a página mostra. Os dois intervalos voltam ao visualizador como um realce e um sinal de inserção, e assim o leitor confere que o salto caiu onde ele queria.
+
+## Variações
+
+### Marque a palavra, não o parágrafo
+
+`wordAt` amplia a posição para a palavra sob o ponto, na língua do documento.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = wordAt(doc, pageIndex, x, y, markdown); // import wordAt from postext
+```
+
+### Marque a linha impressa
+
+O elemento `line` da cadeia é o trecho de Markdown que compõe uma linha da página, que é o que aponta quem revisa.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = chain.find((e) => e.level === 'line' && e.source.kind === 'markdown')?.source;
+```

@@ -1,0 +1,50 @@
+---
+title: "Àncores després d'una revisió: mogudes, ambigües o òrfenes"
+summary: "textAnchor desa cada nota amb les seves paraules i el context; resolveAnchor la cerca a la revisió següent: al seu lloc, moguda, ambigua o òrfena."
+plain: "Una editora va deixar cinc notes a l'esborrany d'una guia de passejades i l'autor el va retocar. La pàgina cerca les paraules de cada nota al text nou. Unes són on eren, d'altres s'han mogut, una encaixa en tres i una ja no hi és."
+description: "Notes d'un esborrany desades com a àncores i cercades al Markdown revisat amb resolveAnchor: cada estat en una llista, les que sobreviuen com a marques."
+aliases: ["textAnchor", "resolveAnchor", "comentaris després d'una edició", "comentaris desfasats", "comentaris orfes", "reancorar", "àncores robustes"]
+pageNotes: { "1": "La primera pàgina de la passejada revisada: el títol verd El cordal de Wenlow y el acebal, dues notes trobades amb banderes numerades al marge i tres llocs requadrats en morat on podria anar una nota ambigua.", "2": "La segona pàgina: la tornada a l'estació i una secció sobre recorreguts més curts i més llargs, sense notes." }
+---
+
+## Què compondràs
+
+Una passejada de *Paseos desde la estación del valle*, una guia en pàgina de 135 × 200 mm. Una editora va deixar cinc notes al primer esborrany; després l'autor hi va afegir una frase, en va reescriure una altra i en va treure una tercera. El pen cerca cada nota al text revisat i mostra la resposta en dos llocs. La llista de la dreta dona a cada nota el seu estat: una al seu lloc, dues mogudes, una ambigua entre tres escales i una òrfena. Les pàgines de l'esquerra porten les notes que sobreviuen, numerades al marge, i requadren els tres llocs als quals es podria referir l'ambigua.
+
+## Elaboració
+
+### 1 · Desa una àncora, no una posició
+
+<Excerpt region="notes" />
+
+`textAnchor` desa el rang, les paraules que cobria i 32 caràcters a cada costat. És JSON i prou, pensat per a una fila de la base de dades al costat de la nota. Un CMS la desa quan s'escriu la nota; el pen crea les àncores sobre l'esborrany per funcionar pel seu compte.
+
+### 2 · Cerca cada àncora al text nou
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. `resolveAnchor` prova primer les posicions desades, després les paraules amb tot el context a qualsevol lloc del fitxer, després amb menys context i finalment les paraules soles, i s'atura al primer pas que dona una resposta. Mai no tria entre dos llocs: la nota sobre «la escalera» va perdre el context quan es va reescriure la frase, i les paraules soles encaixen en tres escales, així que la resposta és `ambiguous` amb els tres candidats. Què cal dibuixar per a cada estat ho decideix el lloc web.
+
+### 3 · Explica què li ha passat a cada nota
+
+<Excerpt region="list" />
+
+Una nota moguda ensenya la posició antiga i la nova; una ambigua, els candidats; l'òrfena conserva les paraules ratllades perquè l'editora sàpiga de què tractava. Quan es prem una nota, el visor es desplaça a la seva marca amb `revealAnnotation`.
+
+## Variants
+
+### Desa més context
+
+Un context més llarg distingeix passatges que repeteixen les mateixes paraules, a canvi de fallar abans quan es reescriu el text que envolta la nota.
+
+```diff
+-  const anchor = textAnchor(earlier, { start, end: start + words.length }); // 32 chars a side
++  const anchor = textAnchor(earlier, { start, end: start + words.length }, { context: 64 });
+```
+
+### No arribis a les paraules soles
+
+Amb un `minContext` de 8, una nota necessita 8 caràcters sense canvis a cada costat, de manera que les notes curtes passen a `orphaned` en lloc de coincidir amb paraules corrents d'un altre lloc.
+
+```diff
+-  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor));
++  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor, { minContext: 8 }));
+```

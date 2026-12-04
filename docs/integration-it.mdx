@@ -1,0 +1,86 @@
+{/* docs/integration-it.mdx */}
+
+export const metadata = {
+  title: 'Integrazione: Postext dentro un sistema editoriale',
+  sidebarTitle: 'Integrazione',
+  description: 'Che cosa offre Postext a un sistema di gestione dei contenuti, editoriale o di revisione che mostra pagine impaginate: la geometria del testo, ancore che sopravvivono alle revisioni, segni di annotazione e un visualizzatore di pagine da incorporare, e che cosa lascia all’applicazione ospite',
+  lang: 'it',
+  lastUpdated: '2026-12-04',
+  readingTime: '6 min',
+  order: 56,
+  plainSummary: "Questa pagina è per gli sviluppatori che costruiscono un sistema editoriale, per esempio uno strumento in cui gli autori scrivono e i redattori correggono. Spiega che cosa offre loro Postext per mostrare le pagine vere di un libro dentro il proprio strumento. Chi legge può selezionare parole su una pagina, e lo strumento sa di quali parole del testo si tratta. Lo strumento può disegnare sulle pagine evidenziazioni, parole barrate e note. Chi può cambiare che cosa, e che fine fa una nota, resta affare dello strumento.",
+};
+
+# Integrazione
+
+**Un sistema editoriale mostra le pagine vere del libro, permette di indicarne le parole e ci disegna sopra i propri segni. Postext fa il lavoro sulla pagina; il sistema tiene il flusso di lavoro.**
+
+Una redazione che scrive e corregge libri in un sistema di gestione dei
+contenuti vuole vedere le pagine come verranno stampate, selezionare una frase
+a pagina 37, collegarci un commento, barrare una parola e scrivere la
+correzione nell’interlinea, e ritrovare quel commento dopo che l’autore ha
+riscritto il paragrafo. Ognuno di questi passaggi deve sapere dove si trova un
+tratto di testo su una pagina impaginata, ed è proprio questo che Postext
+calcola.
+
+L’API di integrazione risponde a quattro domande, espresse nel Markdown in
+cui è scritto il libro:
+
+| Domanda | Risposta | Dove |
+|---|---|---|
+| Dove si trova questo intervallo del testo nelle pagine? | Rettangoli ruotati, uno per ogni pezzo di riga, su qualunque pagina e in qualunque modo di scrittura | [Il testo sulla pagina](/it/docs/integration-geometry) |
+| Quale offset del testo, quale parola, quale blocco c’è sotto questo punto? | `caretAt`, `wordAt`, `blockAt` | [Il testo sulla pagina](/it/docs/integration-geometry) |
+| Dov’è il testo di un commento ora che l’autore l’ha modificato? | Ancore con il loro contesto, risolte come esatte, spostate, ambigue o orfane; modifiche che si portano dietro le altre ancore | [Ancore e modifiche](/it/docs/integration-anchors) |
+| Come disegno un’evidenziazione, una barratura, una sostituzione, una nota? | Segni disposti nel riferimento del testo, disegnati su un canvas o scritti in SVG, ritrovati sotto un punto | [Segni di annotazione](/it/docs/integration-marks) |
+
+Il [visualizzatore di pagine](/it/docs/integration-viewer) (`postext-viewer`)
+mette insieme le quattro cose: mostra le pagine in una colonna che scorre,
+riporta selezioni e clic come intervalli e offset del Markdown, disegna i
+segni e dà all’applicazione ospite livelli propri sopra ogni pagina.
+
+## Che cosa resta all’applicazione ospite
+
+Postext non sa nulla di persone, ruoli, stati o decisioni. In nessuno di
+questi pacchetti c’è un «revisore», una «modifica in sospeso» o un pulsante
+«approva», e non ci saranno. Un sistema editoriale ha già il suo modello di
+chi può fare che cosa. Salva commenti e suggerimenti nel proprio database.
+Decide se una parola barrata è un suggerimento, un ordine o una modifica già
+fatta.
+
+L’applicazione ospite traduce i propri record in ciò che Postext capisce:
+
+- un **intervallo** del Markdown (`{ start, end }`, offset UTF-16 nel file del capitolo, front matter compreso);
+- un’**ancora**, l’intervallo con il testo che copriva e un po’ di contesto su ciascun lato, da salvare accanto al record;
+- un’**annotazione**, un intervallo con un tipo di segno (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`) e, se serve, un colore, un’etichetta o un testo.
+
+Tutto il resto (discussioni, autori, notifiche, accettare un suggerimento e
+scriverlo nel Markdown) è codice dell’applicazione ospite. `applyEdits`
+scrive il Markdown e sposta le altre ancore, ma la decisione di chiamarla
+spetta all’applicazione ospite.
+
+## I pacchetti
+
+| Punto d’ingresso | Per |
+|---|---|
+| `postext` | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, accanto a `buildDocument`, `renderPage` e `sourceAt` |
+| `postext/geometry` | Le stesse, più i pezzi con cui sono costruite (posizione delle righe, titoli delle fasce di apertura, matrici delle cornici), per un’applicazione ospite che disegna il proprio cursore |
+| `postext/annotate` | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
+| `postext-viewer` | `createViewer`, il visualizzatore da incorporare; `<PostextViewer>` da `postext-viewer/react` |
+
+```sh
+npm install postext postext-viewer
+```
+
+Funzionano tutti nel browser. `postext/geometry` e `postext/annotate`
+funzionano anche in Node su un documento impaginato lì (con un
+`OffscreenCanvas` come `@napi-rs/canvas`), per un server che produce immagini
+delle pagine con i loro segni per un’e-mail o un PDF dei commenti.
+
+## Da dove cominciare
+
+- Per mostrare pagine e reagire alle selezioni, comincia dal [visualizzatore](/it/docs/integration-viewer). È la strada più breve: una chiamata, pochi eventi.
+- Per disegnare su pagine che il tuo sistema mostra già (file PNG dalla [riga di comando](/it/docs/command-line), il renderer HTML, il tuo canvas), usa [Il testo sulla pagina](/it/docs/integration-geometry) e [Segni di annotazione](/it/docs/integration-marks), che danno SVG da sovrapporre a un’immagine.
+- Per tenere i commenti al loro posto mentre il testo cambia, leggi [Ancore e modifiche](/it/docs/integration-anchors) prima di progettare le tabelle: salva ancore, non semplici offset.
+
+Il [Ricettario](/it/cookbook) ha una parte per sviluppatori con piccoli
+esempi eseguibili per ogni passaggio, ciascuno con il suo CodePen.

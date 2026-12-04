@@ -780,6 +780,11 @@ describe("detect", () => {
     // A spread is a use; a property of the same name is not.
     const spread = `import { parseTSV, mergeCells } from "https://esm.sh/postext";\nconst t = { ...parseTSV(tsv) };\nt.mergeCells();`;
     expect(usedApis(spread)).toEqual(["parseTSV"]);
+    // Marks handed to postext-viewer count as its own APIs (#1767).
+    const viewer = `import { createViewer } from "https://esm.sh/postext-viewer";\nconst v = createViewer(el, { document: doc, annotations: marks });\nv.setAnnotations([]);`;
+    expect(usedApis(viewer)).toEqual(["annotations", "createViewer", "setAnnotations"]);
+    expect(usedApis(viewer.replace("annotations: marks", "annotations"))).toContain("annotations");
+    expect(usedApis(`const v = { annotations: 1 };\nv.setAnnotations();`)).toEqual([]);
     expect(configKeys(pen.js)).toEqual(["locale", "resourceTypes", "colorPalette", "page", "bodyText", "headings", "header", "footer"]);
     expect(configKeys("const config = () => ({ page, ...base, [k]: 1, 'bodyText': {}, layout() {} });")).toEqual(["page", "bodyText", "layout"]);
     expect(penFonts(pen.js)).toEqual([

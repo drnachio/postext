@@ -1,0 +1,50 @@
+---
+title: "Resultats de cerca dibuixats sobre les pàgines"
+summary: "Un cercador troba la consulta al Markdown, dibuixa cada coincidència com un ressaltat a les pàgines compostes i les recorre amb revealAnnotation."
+plain: "Un capítol sobre la història del rellotge de pèndol, mostrat pàgina a pàgina, amb un cercador a sobre. Cada lloc on surt la paraula cercada es ressalta a les pàgines, i dos botons porten a l'anterior o a la següent."
+description: "Cerca a postext-viewer: les coincidències trobades al Markdown es tornen ressaltats, l'actual es requadra, i anterior i següent la porten a la vista."
+aliases: ["cercar", "cercar a la pàgina", "ressaltar coincidències", "revealAnnotation", "setAnnotations", "resultats de cerca", "resultat següent"]
+pageNotes: { "1": "La pàgina d'obertura d'El reloj de péndulo: un títol granat en Libre Caslon i un primer paràgraf sobre els rellotges anteriors al 1656, amb les seccions sobre la llàntia de Galileu i sobre Huygens.", "2": "Una pàgina parella amb el foli i el títol del llibre a la capçalera, i les seccions sobre el pèndol llarg i sobre la mesura de la forma de la Terra." }
+---
+
+## Què compondràs
+
+Un capítol de *Medir el tiempo*, una història de la rellotgeria en pàgina de 135 × 205 mm, mostrat a postext-viewer sota la barra de cerca del mateix lloc web. La consulta «péndulo» ja hi és escrita: les seves 21 coincidències es tenyeixen a les pàgines, la tercera surt requadrada en vermell i portada a la vista, i el comptador diu «3 de 21». En escriure, les coincidències canvien sobre la marxa; Retorn i els botons de fletxa avancen, i Majúscules + Retorn retrocedeix.
+
+## Elaboració
+
+### 1 · Compon una pàgina de llibre
+
+<Excerpt region="heads" />
+
+El capítol va compost com un llibre d'història sense ornaments: Libre Caslon Text a 8,8 pt, intertítols en Libre Franklin i capçaleres que canvien de costat amb la pàgina. La cerca no necessita res de la composició.
+
+### 2 · Cerca al Markdown, dibuixa a les pàgines
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. La cerca es fa sobre el Markdown, no sobre el text pintat, així que la posició de cada coincidència ja és la que fan servir les marques: no cal traduir del text de la pàgina a l'original. Una coincidència que les pàgines no pinten, com el títol del preàmbul o l'adreça d'un enllaç, no té peces a `rangeRects` i queda fora del compte. Cada coincidència es converteix en un `highlight`, l'actual també en un `box`, i `revealAnnotation` desplaça el visor fins a ella.
+
+### 3 · Segueix les tecles del lector
+
+<Excerpt region="keys" />
+
+La llista de marques es refà a cada pulsació; el visor les torna a col·locar sobre la mateixa composició, cosa que en un capítol porta uns mil·lisegons. Quan es prem un ressaltat, passa a ser la coincidència actual, a través d'`annotationclick`.
+
+## Variants
+
+### Cerca paraules senceres
+
+Els límits de paraula deixen fora «péndulos» quan es cerca «péndulo», en text llatí.
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(`\\b${escaped}\\b`, 'giu'))] : [];
+```
+
+### Distingeix majúscules
+
+Sense la bandera `i`, «Péndulo» a principi de frase ja no coincideix.
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'gu'))] : [];
+```

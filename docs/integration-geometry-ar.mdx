@@ -1,0 +1,142 @@
+{/* docs/integration-geometry-ar.mdx */}
+
+export const metadata = {
+  title: 'التكامل: النص على الصفحة',
+  sidebarTitle: 'النص على الصفحة',
+  description: 'rangeRects وcaretRect وcaretAt وwordAt وblockAt وwordRangeAt: أين يُرسم نطاق من Markdown على الصفحات المُخرَجة، وأي إزاحة أو كلمة أو كتلة تقع تحت نقطة، على الصفحات المضبوطة والمكتوبة من اليمين إلى اليسار والعمودية والمركّبة',
+  lang: 'ar',
+  lastUpdated: '2026-12-04',
+  readingTime: '8 دقائق',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "هذه الصفحة للمطوّرين. تبيّن كيف تعرف أين رُسمت كلمات معيّنة من النص على الصفحة، في هيئة مربّعات يمكنك أن ترسم فوقها. وتبيّن العكس أيضًا: أيّ حرف أو أيّ كلمة تقع حيث نقر أحدهم. ويعمل الأمران على الصفحات المكتوبة من اليمين إلى اليسار، وفي الأعمدة العمودية، وفي الإطارات المُدارة. والأرقام مواضع في نص Markdown، فتطابق ما يحفظه النظام.",
+};
+
+# النص على الصفحة
+
+**من نطاق في Markdown إلى مربّعات على الصفحة، ومن نقطة على الصفحة رجوعًا إلى Markdown.**
+
+تقرأ هذه الدوال مستندًا مُخرَجًا (`VDTDocument` من `buildDocument` أو من
+[عامل الإخراج](/ar/docs/configuration-programmatic-usage)) وتضع النص بالشيفرة
+نفسها التي ترسمه بها عارضات Canvas وHTML وPDF: المسافات المضبوطة، والواصلات
+المضافة في أواخر السطور، والسطور ثنائية الاتجاه، والصفحات المكتوبة من اليمين
+إلى اليسار والعمودية، والحروف الاستهلالية، وعناوين أشرطة صفحات الافتتاح،
+وإطارات الصفحات المركّبة المُدارة أو المُحجَّمة، وفقاعات الكلام في القصص
+المصوّرة.
+
+وحدتان تسريان في كل هذه الدوال:
+
+- **الإزاحات** فهارس UTF-16 في ملف Markdown الخاص بالفصل، مع احتساب front matter، كما يعدّها `sourceAt` وكل `sourceStart` في VDT. والنطاق هو `{ start, end }`، والنهاية غير داخلة فيه.
+- **الإحداثيات** بوحدة px الصفحة على الورقة، من زاويتها العليا اليسرى (تشمل الورقة النزف حين تكون للصفحة علامات قص). اضربها في المقياس الذي رسمت به الصفحة.
+
+## أين يقع النطاق: `rangeRects`
+
+```js
+import { buildDocument, renderPage, rangeRects } from 'postext';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+const doc = buildDocument({ markdown }, config);
+
+const start = markdown.indexOf('the hives');
+const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
+// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+//    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
+```
+
+يعطي النطاق قطعة واحدة لكل مقطع من السطر: النطاق الذي ينكسر على سطرين يعطي
+قطعتين، وعبر فاصل صفحة يعطي قطعتين على صفحتين. ولكل قطعة:
+
+| الحقل | ما هو |
+|---|---|
+| `pageIndex` | الصفحة التي تقع عليها. |
+| `blockId` | الكتلة التي هي فيها (فقرة، أو عنوان، أو كتلة خلية جدول، أو فقاعة كلام). |
+| `rect` | حدودها على الورقة موازيةً للمحورين: تكفي للتظليل على صفحة غير مُدارة. |
+| `quad` | زواياها الأربع بترتيب السطر نفسه (أعلى البداية، أعلى النهاية، أسفل النهاية، أسفل البداية كما يجري السطر). على صفحة عمودية أو في إطار مُدار لا تكون مستطيلًا من الورقة: ارسم المضلّع. |
+| `baseline` | خط الأساس تحت القطعة، من بدايتها إلى نهايتها. ويتبعه التسطير. |
+| `upright` | يُضبط حين تكون `rect` هي القطعة بالضبط. |
+| `fontSize` | وحدة em للنص بالـpx، للعلامات التي تكتب نصًا خاصًا بها. |
+
+لتظليل تحديد على صفحة مرسومة بـ`renderPage`:
+
+```js
+const scale = 2;
+const canvas = renderPage(doc.pages[0], doc, { scale });
+const ctx = canvas.getContext('2d');
+ctx.setTransform(scale, 0, 0, scale, 0, 0);
+ctx.fillStyle = 'rgb(47 111 214 / 0.3)';
+for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
+  ctx.beginPath();
+  piece.quad.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.fill();
+}
+```
+
+<CodePenExample name="geometry-highlight" title="Postext · الكلمة تحت النقرة" description="انقر كلمة على صفحة مرسومة بالدالة renderPageToCanvas: تعطي wordAt نطاقها في Markdown، وتظلّلها rangeRects." height={560} />
+
+لا تعطي الإطارات والأشكال وسائر الكتل التي ليست نصًا جاريًا أي قطع؛ والنطاق
+الذي يشملها يعطي قطع النص المحيط بها. ويُستبعد النص المخفي تحت شريط صفحة
+الافتتاح (العنوان الذي يكرّره الشريط)، ويعطي عنوان الشريط القطع بدلًا منه.
+
+## مؤشر الكتابة: `caretRect`
+
+تعطي `caretRect(doc, offset)` خط مؤشر الكتابة عند حدّ بين حرفين:
+`{ pageIndex, blockId, from, to }`، من أعلى سطر النص إلى أسفله، في إطار
+السطر. على الصفحة العمودية يقع المؤشر عرضيًا عبر العمود. وتعيد `null`
+لإزاحة لا تقع في أي نص مرسوم.
+
+## ما الذي تحت النقطة: `caretAt` و`wordAt` و`blockAt`
+
+```js
+canvas.addEventListener('click', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
+  const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
+
+  const hit = caretAt(doc, 0, x, y);
+  // { offset: 57, pageIndex: 0, blockId: 'b2' }، أو null خارج النص
+  const word = wordAt(doc, 0, x, y, markdown);
+  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  const block = blockAt(doc, 0, x, y);
+  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' }: نطاق الفقرة كلها
+});
+```
+
+- تعطي `caretAt` أقرب حدّ بين حرفين إلى النقطة، مثل النقر في محرّر نصوص. تبحث عن أقرب سطر في أقرب كتلة، فالنقرة في الفراغ بين سطرين تقع مع ذلك على أحدهما. وعلى الصفحة المركّبة يغلب الإطار المرسوم في الأعلى.
+- توسّع `wordAt` تلك الإزاحة إلى الكلمة المحيطة بها، بواسطة `Intl.Segmenter` بلغة المستند (ومنها كلمات الصينية واليابانية)، وتستبعد علامات التوكيد في Markdown عند طرفَي الكلمة. وتأخذ Markdown، أو دالة `(chapter) => markdown` للنص الذي جلبه مجرى من فصل آخر.
+- تعطي `blockAt` الكتلة ونطاقها في المصدر: فقرة يُعلَّق عليها كاملة.
+- تؤدي `wordRangeAt(markdown, offset, { locale })` خطوة الكلمة على Markdown وحده، بلا صفحة.
+
+## الفصول والكتب
+
+يُخرَج [الكتاب](/ar/docs/sandbox-books-saving) فصلًا بعد فصل، وقد تحمل الصفحة
+نصًا جلبه مجرى من فصل آخر (`VDTBlock.sourceChapter`). وتحدّد الخيارات أيّ
+Markdown تُعدّ فيه الإزاحات:
+
+```js
+rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
+caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3 } على نص جاء من فصل آخر
+```
+
+- `ownChapter` هو موضع الفصل الذي يُخرجه `doc`. و`chapter` المساوي له، أو غيابه، يعني ملف المستند نفسه.
+- `pages: { from, to }` يحصر البحث في سلسلة من الصفحات، لمستند مخيط من عدة فصول.
+
+تضع `caretAt` و`wordAt` الحقل `chapter` في جوابهما حين يكون النص تحت النقطة
+من فصل آخر.
+
+## اتجاهات الكتابة والإطارات
+
+لا يتغيّر شيء في الاستدعاءات. على الصفحة المكتوبة من اليمين إلى اليسار يجري
+الرباعي من اليمين إلى اليسار، فيكون `quad[0]` الطرف الأيمن من القطعة. وعلى
+الصفحة العمودية (`layout.writingMode: 'vertical-rl'`) تكون القطعة جزءًا من
+عمود: يجري رباعيها من الأعلى إلى الأسفل، و«أعلاها» جانبها الأيمن، فالتسطير
+على طول `quad[0]`–`quad[1]` هو الخط الجانبي الذي تستعمله الصينية واليابانية.
+وفي إطار صفحة مركّبة مُدار بزاوية 30° يكون الرباعي مُدارًا بزاوية 30°.
+
+## القطع التي تحتها
+
+يصدّر `postext/geometry` ما بُنيت منه هذه الدوال، لنظام مضيف يرسم مؤشر
+الكتابة بنفسه أو يختبر الإصابة بطريقته: `placeLineSegments` (كل مقطع من
+السطر حيث يُرسم)، و`sourceToPlainIndex` و`plainRangeInLine` (إزاحات Markdown
+مقابل النص المرسوم)، و`blockFrameMatrix` و`intoBlockSpace` (مصفوفة إطار
+الصفحة المركّبة)، و`bandLineBoxes` (عنوان شريط صفحة الافتتاح)، و`sourceHitAt`.
+وتستعملها معاينة Canvas في Sandbox نفسه.

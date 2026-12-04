@@ -1,0 +1,47 @@
+---
+title: "Seu próprio canvas: renderPage, rangeRects e caretAt"
+summary: "Uma visualização de página escrita à mão, sem postext-viewer: renderPage pinta cada página uma vez, rangeRects desenha a seleção, caretAt e caretRect o cursor."
+plain: "Duas páginas de um livro sobre um farol, mostradas num site com código do próprio site. Um trecho aparece selecionado em azul, um cursor laranja fino fica dentro de uma palavra e uma barra mostra o texto selecionado."
+description: "Uma visualização de página feita à mão num canvas: páginas de renderPage, seleção de rangeRects, cursor de caretAt e caretRect, tudo em posições do Markdown."
+aliases: ["rangeRects", "caretAt", "caretRect", "renderPage", "visualização de página própria", "seleção de texto em canvas", "cursor de texto"]
+pageNotes: { "1": "A abertura do capítulo: um pequeno antetítulo vermelho, o título The lamp room e três parágrafos de texto justificado sobre a lente e o mecanismo de relojoaria do farol.", "2": "Uma página par com o fólio e o título do livro no cabeço, um pequeno intertítulo sem serifa e o fim do capítulo." }
+---
+
+## O que você vai compor
+
+O segundo capítulo de *A Light on Skerry Rock*, um livro sobre um farol, numa visualização de página que o próprio site escreve. Não há pacote de visualizador: cada página é um canvas do site, pintado uma vez por `renderPage`. Por cima, o site desenha uma seleção azul que cobre um parágrafo inteiro e um cursor laranja dentro da palavra "clockwork". Pressione e arraste numa página para selecionar; mova o ponteiro e o cursor o acompanha, de um limite de caractere ao seguinte. Uma barra acima das páginas dá a seleção como Markdown com suas posições, que é o que uma ferramenta de revisão guarda ao lado de um comentário.
+
+## Preparo
+
+### 1 · Componha uma página de livro comum
+
+<Excerpt region="book" />
+
+A visualização não sabe nada do projeto gráfico: uma abertura rebaixada com um antetítulo tirado dos atributos do título e cabeços que mudam de lado com a página. Outra configuração dá outras páginas, e o mesmo código desenha sobre elas.
+
+### 2 · Guarde posições, nunca pixels
+
+<Excerpt region="state" />
+
+O site guarda três números: onde começou o clique, onde está agora o ponteiro e o cursor. Os três são posições no Markdown, então significam o mesmo depois de um zoom ou de uma nova diagramação, e são o que um comentário guarda. O pen começa com um parágrafo selecionado e o cursor posicionado, para mostrar o que faz antes que alguém o toque.
+
+### 3 · Pinte a página e desenhe por cima em px de página
+
+O código é [a resposta curta](#a-resposta-curta) acima. Cada página é pintada uma vez no tamanho em que aparece; uma nova pintura copia esse bitmap e fixa a escala do contexto, de modo que os pedaços de `rangeRects` e a linha de `caretRect` são desenhados como chegam, em px de página. Cada pedaço é desenhado pelo seu `quad`, aqui um retângulo, em outras páginas uma forma girada ou vertical. `caretAt` transforma o ponteiro, convertido em px de página, na posição mais próxima. A documentação de [o texto na página](/pt/docs/integration-geometry) traz todos os campos.
+
+## Variações
+
+### Selecione uma palavra com clique duplo
+
+`wordAt` amplia a posição sob o ponto para a palavra em volta, no idioma do documento (importe-a ao lado de `caretAt`).
+
+```diff
++  view.canvas.addEventListener('dblclick', (e) => {
++    const r = view.canvas.getBoundingClientRect();
++    const word = wordAt(doc, view.pageIndex, (e.clientX - r.left) * (view.page.width / r.width),
++      (e.clientY - r.top) * (view.page.height / r.height), markdown);
++    if (!word) return;
++    Object.assign(state, { anchor: word.start, focus: word.end });
++    update();
++  });
+```

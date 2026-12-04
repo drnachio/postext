@@ -1,0 +1,431 @@
+/**
+ * Text on the page (#1761): where a range of the Markdown is painted, and
+ * the caret, the word and the block under a point. The reverse of
+ * {@link sourceAt} at the precision of a character, for a host that draws
+ * marks over the pages (a highlight, a struck word, a caret) or turns a
+ * press on the page into a range of its text.
+ *
+ * Everything is read from what the layout stamped on the VDT, with the
+ * same placement the canvas, the HTML and the PDF paint with
+ * ({@link placeLineSegments}): justified spacing, bidi lines, right-to-left
+ * and vertical pages, warichu, drop caps, opener band titles, composed
+ * frames turned and scaled, comic balloons, text a story carried in from
+ * another chapter.
+ *
+ * Offsets are UTF-16 indices in the chapter's Markdown file, front matter
+ * counted, as every `sourceStart` of the VDT and `sourceAt` count them.
+ * Coordinates are page px on the sheet, from its top-left corner.
+ */
+import type { BoundingBox, VDTBlock, VDTDesignTextBlock, VDTDocument, VDTLine, VDTPage } from '../vdt.js';
+import { flowToPage, pageToFlow } from '../vdt.js';
+import { pageComics } from '../comics/index.js';
+import { bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
+import { balloonTextNearest, balloonTextRangeRects } from './balloonText.js';
+import { blockFrameMatrix, fromBalloonFrame, fromBlockSpace, type FramePoint } from './frameSpace.js';
+import { documentShapingLanguage } from './measureLanguage.js';
+import { isMirroredPage } from './placement.js';
+import { plainRangeInLine, sourceHitAt, sourceToPlainIndex, xForPlainInLine } from './textGeometry.js';
+import { fontPx } from './fontPx.js';
+
+/** A range of a chapter's Markdown, `[start, end)`. */
+export interface TextRange {
+  start: number;
+  end: number;
+}
+
+/** Which chapter's Markdown the offsets are in. */
+export interface TextGeometryOptions {
+  /** The position in the book of the chapter the offsets are in. Absent:
+   *  the document's own file. Set it to reach text a story carried in from
+   *  another chapter (`VDTBlock.sourceChapter`, #943). */
+  chapter?: number;
+  /** The position in the book of the chapter `doc` lays out, when the host
+   *  knows it: a `chapter` equal to it means the document's own file. */
+  ownChapter?: number;
+  /** Only these pages, `[from, to)`: a document stitched from several
+   *  chapters holds every chapter's offsets, so a host looks a range up
+   *  among its chapter's pages. */
+  pages?: { from: number; to: number };
+}
+
+/** Four corners on the sheet, in the order of the text's own frame: the
+ *  top-left, top-right, bottom-right and bottom-left of the piece as the
+ *  line runs (on a vertical page the line's "top" is its right side). */
+export type TextQuad = [FramePoint, FramePoint, FramePoint, FramePoint];
+
+/** One piece of a range: a run of a line painted side by side. */
+export interface TextRect {
+  pageIndex: number;
+  /** The block the piece is in (a balloon's id for comic lettering). */
+  blockId: string;
+  /** The piece's bounds on the sheet, axis-aligned. */
+  rect: BoundingBox;
+  /** Its corners on the sheet; differs from `rect` when the piece is
+   *  turned (a vertical page, a turned frame, a leaned balloon). */
+  quad: TextQuad;
+  /** The baseline under the piece, from its left end to its right end in
+   *  the line's frame, on the sheet. */
+  baseline: [FramePoint, FramePoint];
+  /** Set when the piece is upright on the sheet (`rect` is the piece). */
+  upright?: true;
+  /** The size of the text (px, its em), as far as the block says: marks
+   *  that set text of their own are sized from it. */
+  fontSize: number;
+}
+
+/** A caret: a line across the text at a character boundary, on the sheet. */
+export interface CaretLine {
+  pageIndex: number;
+  blockId: string;
+  /** Where the caret's line starts (the top of the text line in its own
+   *  frame) and ends (its foot). */
+  from: FramePoint;
+  to: FramePoint;
+}
+
+/** What {@link caretAt} found under a point. */
+export interface CaretHit {
+  /** The Markdown offset of the character boundary nearest the point. */
+  offset: number;
+  /** The position in the book of the chapter whose Markdown `offset` is
+   *  in, when that is not the document's own (text carried in, #943). */
+  chapter?: number;
+  pageIndex: number;
+  blockId: string;
+}
+
+type Mapper = (x: number, y: number) => FramePoint;
+
+/** The text's own frame → the sheet: a composed frame's matrix, then the
+ *  page's flow frame. */
+function blockToSheet(page: VDTPage | undefined, blockId: string | undefined): Mapper {
+  const m = page && blockId !== undefined ? blockFrameMatrix(page, blockId) : null;
+  return (x, y) => {
+    const f = fromBlockSpace(m, x, y);
+    return page ? flowToPage(page, f.x, f.y) : f;
+  };
+}
+
+/** The px size a CSS font shorthand names, else `fallback`. */
+function emOf(font: string | undefined, fallback: number): number {
+  return fontPx(font) ?? fallback;
+}
+
+function piece(pageIndex: number, blockId: string, map: Mapper, x1: number, x2: number, top: number, bottom: number, baseline: number, fontSize: number): TextRect {
+  const quad: TextQuad = [map(x1, top), map(x2, top), map(x2, bottom), map(x1, bottom)];
+  const xs = quad.map((p) => p.x);
+  const ys = quad.map((p) => p.y);
+  const rect = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+  const upright = quad[0].x === quad[3].x && quad[0].y === quad[1].y && quad[0].x <= quad[1].x;
+  return { pageIndex, blockId, rect, quad, baseline: [map(x1, baseline), map(x2, baseline)], ...(upright ? { upright: true as const } : {}), fontSize };
+}
+
+/** Whether `block`'s Markdown is the file the options name. */
+function inChapter(block: Pick<VDTBlock, 'sourceChapter'>, options: TextGeometryOptions | undefined): boolean {
+  const own = options?.ownChapter;
+  const want = options?.chapter === undefined || options.chapter === own ? undefined : options.chapter;
+  const has = block.sourceChapter === undefined || block.sourceChapter === own ? undefined : block.sourceChapter;
+  return want === has;
+}
+
+function onPages(pageIndex: number, options: TextGeometryOptions | undefined): boolean {
+  const p = options?.pages;
+  return !p || (pageIndex >= p.from && pageIndex < p.to);
+}
+
+/** The pages that hold text of the range: the pages of its blocks. */
+function pagesOf(doc: VDTDocument, range: TextRange, options: TextGeometryOptions | undefined): number[] {
+  const pages = new Set<number>();
+  for (const b of doc.blocks) {
+    if (b.sourceStart === undefined || b.sourceEnd === undefined) continue;
+    if (b.sourceEnd < range.start || b.sourceStart > range.end) continue;
+    if (!inChapter(b, options) || !onPages(b.pageIndex, options)) continue;
+    pages.add(b.pageIndex);
+  }
+  // Lettering and band titles live on pages of their own blocks too, but a
+  // comic page may hold no flow block of the range: every page is asked
+  // when the range reaches no block.
+  if (pages.size === 0) doc.pages.forEach((_, i) => { if (onPages(i, options)) pages.add(i); });
+  return [...pages].sort((a, b) => a - b);
+}
+
+function bandRects(doc: VDTDocument, pageIndex: number, titles: VDTDesignTextBlock[], range: TextRange, lang: string | undefined): TextRect[] {
+  const page = doc.pages[pageIndex];
+  const out: TextRect[] = [];
+  for (const title of titles) {
+    if (title.sourceStart === undefined || title.sourceEnd === undefined) continue;
+    if (title.sourceEnd <= range.start || title.sourceStart > range.end) continue;
+    const from = bandSourceToPlain(title, range.start);
+    const to = bandSourceToPlain(title, range.end);
+    const owner = bandTitleOwner(title);
+    const map = blockToSheet(page, owner);
+    for (const box of bandLineBoxes(title, lang)) {
+      const lo = Math.max(from, box.plainStart);
+      const hi = Math.min(to, box.plainStart + box.text.length);
+      if (hi <= lo || box.text.length === 0) continue;
+      const x1 = bandPrefixX(box, lo - box.plainStart);
+      const x2 = bandPrefixX(box, hi - box.plainStart);
+      // A band title's box spans its leading; the baseline sits at about
+      // four fifths of it, as the band paints a line.
+      out.push(piece(pageIndex, owner ?? `band${pageIndex}`, map, Math.min(x1, x2), Math.max(x1, x2), box.y, box.y + box.height, box.y + box.height * 0.8, emOf(box.font, box.height * 0.75)));
+    }
+  }
+  return out;
+}
+
+function balloonRects(doc: VDTDocument, pageIndex: number, range: TextRange, lang: string | undefined): TextRect[] {
+  const page = doc.pages[pageIndex];
+  if (!page) return [];
+  const out: TextRect[] = [];
+  for (const comic of pageComics(page)) {
+    for (const balloon of comic.balloons) {
+      for (const r of balloonTextRangeRects(balloon, range.start, range.end, { lang })) {
+        const map: Mapper = (x, y) => fromBalloonFrame(balloon, { x, y });
+        out.push(piece(pageIndex, balloon.id, map, r.x, r.x + r.width, r.y, r.y + r.height, r.y + r.height * 0.8, r.height * 0.8));
+      }
+    }
+  }
+  return out;
+}
+
+function lineRects(doc: VDTDocument, block: VDTBlock, range: TextRange, mirrored: boolean): TextRect[] {
+  if (block.sourceStart === undefined || block.sourceEnd === undefined) return [];
+  const prefixLen = block.plainPrefixLen ?? 0;
+  const plainEnd = prefixLen + (block.sourceMap?.length ?? 0);
+  const plainFrom = range.start <= block.sourceStart ? prefixLen : (sourceToPlainIndex(block, range.start) ?? prefixLen);
+  const plainTo = range.end >= block.sourceEnd ? plainEnd : (sourceToPlainIndex(block, range.end) ?? plainEnd);
+  const map = blockToSheet(doc.pages[block.pageIndex], block.id);
+  const out: TextRect[] = [];
+  for (const line of block.lines) {
+    if (line.plainStart === undefined || line.plainEnd === undefined) continue;
+    const lo = Math.max(plainFrom, line.plainStart);
+    const hi = Math.min(plainTo, line.plainEnd);
+    if (hi <= lo) continue;
+    for (const { x1, x2 } of plainRangeInLine(block, line, lo - line.plainStart, hi - line.plainStart, mirrored)) {
+      out.push(piece(block.pageIndex, block.id, map, x1, x2, line.bbox.y, line.bbox.y + line.bbox.height, line.baseline, emOf(block.fontString, line.bbox.height * 0.7)));
+    }
+  }
+  return out;
+}
+
+/**
+ * The pieces a Markdown range covers on the pages: one per run of a line
+ * painted side by side (a bidi line shows a range as the pieces its
+ * characters are painted in), in page order and, within a page, in the
+ * order of the text. Empty when no text of the range is on the pages (a
+ * range of front matter, of a resource's own text, of a chapter the
+ * document does not lay out).
+ */
+export function rangeRects(doc: VDTDocument, range: TextRange, options?: TextGeometryOptions): TextRect[] {
+  if (range.end < range.start) return rangeRects(doc, { start: range.end, end: range.start }, options);
+  if (range.end === range.start) return [];
+  const lang = documentShapingLanguage(doc);
+  const own = options?.chapter === undefined || options.chapter === options.ownChapter;
+  const out: TextRect[] = [];
+  for (const pageIndex of pagesOf(doc, range, options)) {
+    const mirrored = isMirroredPage(doc, pageIndex);
+    // Band titles, comic lettering: the document's own text only.
+    const titles = own ? bandTitleBlocks(doc, pageIndex) : [];
+    if (own) out.push(...bandRects(doc, pageIndex, titles, range, lang), ...balloonRects(doc, pageIndex, range, lang));
+    for (const block of doc.blocks) {
+      if (block.pageIndex !== pageIndex || block.type === 'callout' || block.designOverlay) continue;
+      if (isHiddenUnderBand(block, titles) || !inChapter(block, options)) continue;
+      if (block.sourceStart === undefined || block.sourceEnd === undefined) continue;
+      if (block.sourceEnd <= range.start || block.sourceStart > range.end) continue;
+      out.push(...lineRects(doc, block, range, mirrored));
+    }
+  }
+  return out;
+}
+
+/** The line of `block` the caret at plain index `plain` stands on: the
+ *  first whose range holds it, so the end of a line wins over the start of
+ *  the next, as the Sandbox shows it. */
+function caretLineOf(block: VDTBlock, plain: number): VDTLine | undefined {
+  for (const line of block.lines) {
+    if (line.plainStart === undefined || line.plainEnd === undefined) continue;
+    if (plain >= line.plainStart && plain <= line.plainEnd) return line;
+  }
+  return undefined;
+}
+
+/**
+ * Where a caret at Markdown offset `offset` is painted: a line across the
+ * text line at that character boundary, on the sheet. Null when no text of
+ * the offset is on the pages. An offset between two blocks goes to the
+ * nearer one (the one before it on a tie).
+ */
+export function caretRect(doc: VDTDocument, offset: number, options?: TextGeometryOptions): CaretLine | null {
+  const own = options?.chapter === undefined || options.chapter === options.ownChapter;
+  const lang = documentShapingLanguage(doc);
+  if (own) {
+    for (let pageIndex = 0; pageIndex < doc.pages.length; pageIndex++) {
+      if (!onPages(pageIndex, options)) continue;
+      for (const title of bandTitleBlocks(doc, pageIndex)) {
+        if (title.sourceStart === undefined || title.sourceEnd === undefined) continue;
+        if (offset < title.sourceStart || offset > title.sourceEnd) continue;
+        const boxes = bandLineBoxes(title, lang);
+        const plain = bandSourceToPlain(title, offset);
+        const box = boxes.find((b) => plain >= b.plainStart && plain <= b.plainStart + b.text.length) ?? boxes[boxes.length - 1];
+        if (!box) continue;
+        const owner = bandTitleOwner(title);
+        const map = blockToSheet(doc.pages[pageIndex], owner);
+        const x = bandPrefixX(box, plain - box.plainStart);
+        return { pageIndex, blockId: owner ?? `band${pageIndex}`, from: map(x, box.y), to: map(x, box.y + box.height) };
+      }
+    }
+  }
+  let best: { block: VDTBlock; distance: number } | undefined;
+  for (const block of doc.blocks) {
+    if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay) continue;
+    if (!inChapter(block, options) || !onPages(block.pageIndex, options)) continue;
+    if (block.sourceStart === undefined || block.sourceEnd === undefined) continue;
+    if (own && isHiddenUnderBand(block, bandTitleBlocks(doc, block.pageIndex))) continue;
+    const distance = offset < block.sourceStart ? block.sourceStart - offset : offset > block.sourceEnd ? offset - block.sourceEnd : 0;
+    if (distance === 0) {
+      // A paragraph split over pages is one block per page: the one whose
+      // lines hold the caret.
+      const plain = sourceToPlainIndex(block, offset);
+      const prefixLen = block.plainPrefixLen ?? 0;
+      const at = offset < block.sourceStart ? prefixLen : plain ?? prefixLen;
+      if (!caretLineOf(block, at)) continue;
+      best = { block, distance };
+      break;
+    }
+    if (!best || distance < best.distance) best = { block, distance };
+  }
+  if (best) {
+    const { block } = best;
+    const prefixLen = block.plainPrefixLen ?? 0;
+    const plainLen = prefixLen + (block.sourceMap?.length ?? 0);
+    const mapped = offset < block.sourceStart! ? prefixLen : sourceToPlainIndex(block, offset);
+    const plain = mapped === null ? prefixLen : Math.min(mapped, plainLen);
+    const line = caretLineOf(block, plain) ?? (plain <= prefixLen ? block.lines[0] : block.lines[block.lines.length - 1]);
+    if (line && line.plainStart !== undefined && line.plainEnd !== undefined) {
+      const within = Math.max(0, Math.min(plain, line.plainEnd) - line.plainStart);
+      const x = xForPlainInLine(block, line, within, isMirroredPage(doc, block.pageIndex));
+      const map = blockToSheet(doc.pages[block.pageIndex], block.id);
+      return { pageIndex: block.pageIndex, blockId: block.id, from: map(x, line.bbox.y), to: map(x, line.bbox.y + line.bbox.height) };
+    }
+  }
+  if (!own) return null;
+  // Comic lettering: the start edge of the character at the offset.
+  for (let pageIndex = 0; pageIndex < doc.pages.length; pageIndex++) {
+    if (!onPages(pageIndex, options)) continue;
+    const [first] = balloonRects(doc, pageIndex, { start: offset, end: offset + 1 }, lang);
+    if (first) return { pageIndex, blockId: first.blockId, from: first.quad[0], to: first.quad[3] };
+  }
+  return null;
+}
+
+/**
+ * The caret under a point of page `pageIndex` (sheet px): the Markdown
+ * offset of the character boundary nearest it, in the text line nearest
+ * it within the block under it. Null off the text. A point on a drop cap
+ * lands before it, or after it on its right half.
+ */
+export function caretAt(doc: VDTDocument, pageIndex: number, x: number, y: number, options?: Pick<TextGeometryOptions, 'ownChapter'>): CaretHit | null {
+  const page = doc.pages[pageIndex];
+  if (!page) return null;
+  // Comic lettering is on the sheet, over the flow.
+  const lang = documentShapingLanguage(doc);
+  for (const comic of pageComics(page)) {
+    for (const balloon of comic.balloons) {
+      const at = balloonTextNearest(balloon, x, y, { lang, slop: 2 });
+      if (at !== null) return { offset: at, pageIndex, blockId: balloon.id };
+    }
+  }
+  const flow = pageToFlow(page, x, y);
+  const hit = sourceHitAt(doc, pageIndex, flow.x, flow.y);
+  if (!hit) return null;
+  const chapter = hit.chapter !== undefined && hit.chapter !== options?.ownChapter ? hit.chapter : undefined;
+  return { offset: hit.offset, pageIndex, blockId: hit.blockId ?? `p${pageIndex}`, ...(chapter !== undefined ? { chapter } : {}) };
+}
+
+/** What {@link blockAt} found: the block's whole range of Markdown. */
+export interface BlockHit extends TextRange {
+  pageIndex: number;
+  blockId: string;
+  chapter?: number;
+}
+
+/**
+ * The block under a point (sheet px): its range of Markdown, for a triple
+ * click that selects a paragraph. A paragraph split over pages answers
+ * with its whole range.
+ */
+export function blockAt(doc: VDTDocument, pageIndex: number, x: number, y: number, options?: Pick<TextGeometryOptions, 'ownChapter'>): BlockHit | null {
+  const hit = caretAt(doc, pageIndex, x, y, options);
+  if (!hit) return null;
+  const source = doc.blocks.find((b) => b.id === hit.blockId);
+  if (!source || source.sourceStart === undefined || source.sourceEnd === undefined) {
+    return { start: hit.offset, end: hit.offset, pageIndex, blockId: hit.blockId, ...(hit.chapter !== undefined ? { chapter: hit.chapter } : {}) };
+  }
+  return { start: source.sourceStart, end: source.sourceEnd, pageIndex, blockId: hit.blockId, ...(hit.chapter !== undefined ? { chapter: hit.chapter } : {}) };
+}
+
+/** Options of {@link wordRangeAt}. */
+export interface WordRangeOptions {
+  /** The language of the text, for word segmentation (a BCP 47 tag). */
+  locale?: string;
+  /** Keep the word inside these bounds (a block's range). */
+  within?: TextRange;
+}
+
+/**
+ * The word of `markdown` at `offset`: the word-like segment (`Intl.
+ * Segmenter`, by `locale`) that holds the offset or ends at it, else the
+ * one that starts at it; null between words. Markdown syntax round a word
+ * (`**`, `_`) is not part of it.
+ */
+export function wordRangeAt(markdown: string, offset: number, options?: WordRangeOptions): TextRange | null {
+  const lo = Math.max(0, options?.within?.start ?? 0);
+  const hi = Math.min(markdown.length, options?.within?.end ?? markdown.length);
+  if (offset < lo || offset > hi) return null;
+  // Segment a window round the offset: a paragraph is enough for a word.
+  const from = Math.max(lo, offset - 256);
+  const to = Math.min(hi, offset + 256);
+  const text = markdown.slice(from, to);
+  const Segmenter = (Intl as unknown as { Segmenter?: new (l?: string, o?: { granularity: 'word' }) => { segment(t: string): Iterable<{ segment: string; index: number; isWordLike?: boolean }> } }).Segmenter;
+  const words: TextRange[] = [];
+  if (Segmenter) {
+    for (const s of new Segmenter(options?.locale, { granularity: 'word' }).segment(text)) {
+      if (!s.isWordLike) continue;
+      // `_` joins words in Unicode's rules; round a word it is emphasis.
+      const lead = /^_+/.exec(s.segment)?.[0].length ?? 0;
+      const trail = /_+$/.exec(s.segment)?.[0].length ?? 0;
+      if (lead + trail < s.segment.length) words.push({ start: from + s.index + lead, end: from + s.index + s.segment.length - trail });
+    }
+  } else {
+    for (const m of text.matchAll(/[\p{L}\p{N}\p{M}'’]+/gu)) words.push({ start: from + m.index!, end: from + m.index! + m[0].length });
+  }
+  return words.find((w) => offset > w.start && offset < w.end)
+    ?? words.find((w) => offset === w.start)
+    ?? words.find((w) => offset === w.end)
+    ?? null;
+}
+
+/**
+ * The word under a point (sheet px), as a range of the chapter's Markdown:
+ * {@link caretAt} then {@link wordRangeAt} inside the block hit. The host
+ * passes the Markdown of the chapter the hit names (`chapter`), which the
+ * laid-out document does not keep.
+ */
+export function wordAt(
+  doc: VDTDocument,
+  pageIndex: number,
+  x: number,
+  y: number,
+  markdown: string | ((chapter: number | undefined) => string | undefined),
+  options?: Pick<TextGeometryOptions, 'ownChapter'> & { locale?: string },
+): (TextRange & { pageIndex: number; blockId: string; chapter?: number }) | null {
+  const hit = caretAt(doc, pageIndex, x, y, options);
+  if (!hit) return null;
+  const text = typeof markdown === 'string' ? markdown : markdown(hit.chapter);
+  if (text === undefined) return null;
+  const block = doc.blocks.find((b) => b.id === hit.blockId);
+  const within = block?.sourceStart !== undefined && block.sourceEnd !== undefined ? { start: block.sourceStart, end: block.sourceEnd } : undefined;
+  const word = wordRangeAt(text, hit.offset, { locale: options?.locale ?? doc.config?.locale, within });
+  if (!word) return null;
+  return { ...word, pageIndex, blockId: hit.blockId, ...(hit.chapter !== undefined ? { chapter: hit.chapter } : {}) };
+}

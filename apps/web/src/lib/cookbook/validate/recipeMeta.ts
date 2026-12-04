@@ -1,6 +1,6 @@
 // Checks of one recipe.json and of the whole set: slugs, dates, licences,
 // fields and cross references (#1276: split out of validate.ts).
-import { SLUG_PATTERN, RESERVED_SLUGS, type Registry, REQUIRED_KIT, IMAGE_BUDGET, CARD_AIM_KB, type RecipeMeta } from '../types.ts';
+import { SLUG_PATTERN, RESERVED_SLUGS, type Registry, REQUIRED_KIT, IMAGE_BUDGET, CARD_AIM_KB, DEVELOPER_CHAPTERS, type ChapterId, type RecipeMeta } from '../types.ts';
 import { schemaErrors } from './jsonSchema.ts';
 import { RECIPE_SCHEMA } from './recipeSchema.ts';
 import { compareSemVer, nextRelease } from './releases.ts';
@@ -202,6 +202,15 @@ export function validateRecipeMeta(
     } else if (typeof capture.sandbox === "number" && capture.sandbox >= builds) {
       errors.push(`capture.sandbox: no build ${capture.sandbox} in capture.doc, which lists ${builds} (0–${builds - 1})`);
     }
+  }
+  // A developer recipe (#1767) is code: its card is a screenshot of the pen
+  // and it writes no Sandbox bundle, which `capture.sandbox` and `folio` feed.
+  if (DEVELOPER_CHAPTERS.includes(m.chapter as ChapterId)) {
+    if (card !== "screenshot" || typeof capture.selector !== "string") {
+      errors.push(`capture.card: a developer recipe's card is a screenshot of the pen ("screenshot" with a selector)`);
+    }
+    if (capture.sandbox !== undefined) errors.push(`capture.sandbox: a developer recipe has no Sandbox bundle`);
+    if (m.folio !== undefined) errors.push(`folio: only the Sandbox bundle carries it, and a developer recipe has none`);
   }
   if (Array.isArray(expect.pages) && typeof expect.pages[0] === "number" && typeof expect.pages[1] === "number") {
     if (expect.pages[0] > expect.pages[1]) errors.push(`capture.expect.pages: [min, max] with min ≤ max`);

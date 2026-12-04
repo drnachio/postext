@@ -1,0 +1,129 @@
+{/* docs/integration-anchors-ca.mdx */}
+
+export const metadata = {
+  title: 'Integració: àncores i edicions',
+  sidebarTitle: 'Àncores i edicions',
+  description: "textAnchor i resolveAnchor mantenen un comentari sobre les seves paraules mentre es reescriu el Markdown (exacta, moguda, ambigua, òrfena); applyEdits i mapOffset escriuen les correccions al Markdown i s'emporten les altres àncores",
+  lang: 'ca',
+  lastUpdated: '2026-12-04',
+  readingTime: '7 min',
+  order: 58,
+  parent: 'integration',
+  plainSummary: "Aquesta pàgina és per a desenvolupadors. Un comentari assenyala unes paraules, però l'autor no para de canviar el text i les paraules es mouen. La pàgina mostra com desar un comentari juntament amb les paraules que cobreix i unes quantes paraules a cada costat. Més endavant el sistema torna a trobar aquelles paraules, o diu clarament que no pot. També mostra com escriure correccions al text sense que els altres comentaris es moguin del seu lloc.",
+};
+
+# Àncores i edicions
+
+**Desa una àncora, no una posició: les paraules d'un comentari i una mica de context, que es tornen a trobar a la revisió següent del text.**
+
+Una posició només val per al text d'on es va treure. Si l'autor afegeix una
+frase al principi del capítol, tots els comentaris de sota apunten 80
+caràcters massa aviat. Un sistema de continguts ha de portar els comentaris
+d'una revisió a la següent, i se n'encarreguen dues crides de
+`postext/annotate`.
+
+## Crear una àncora: `textAnchor`
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+const range = { start: 52, end: 61 }; // d'una selecció al visor
+const anchor = textAnchor(markdown, range);
+// { start: 52, end: 61, text: 'the hives', before: '…The keeper walked ', after: ' at dawn, lifting each…' }
+```
+
+L'àncora guarda el rang, el text que cobria i fins a 32 caràcters a cada
+costat (`{ context: 64 }` per a més). És JSON pla: desa-la tal qual a la fila
+del comentari. Un context mai no parteix un parell subrogat, de manera que els
+emojis i els caràcters de fora del pla multilingüe bàsic arriben intactes a la
+base de dades i en tornen igual.
+
+Un punt d'inserció és una àncora amb `start === end` i `text` buit: es troba
+només pel seu context.
+
+## Tornar-la a trobar: `resolveAnchor`
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const found = resolveAnchor(newMarkdown, anchor);
+switch (found.status) {
+  case 'exact':     /* mateix lloc, mateix text, mateix context */ break;
+  case 'moved':     /* found.start, found.end: l'únic lloc on encaixa */ break;
+  case 'ambiguous': /* found.candidates: diversos llocs, que triï una persona */ break;
+  case 'orphaned':  /* el seu text ha desaparegut */ break;
+}
+```
+
+La cerca va del més estricte al més laxe i s'atura en el primer pas que dona
+una resposta:
+
+1. Al seu lloc: el text i tot el context continuen a les posicions desades. `exact`.
+2. El text amb tot el context, en qualsevol punt del fitxer. Un sol lloc: `moved`.
+3. El mateix amb un context més curt, a la meitat cada vegada, fins a 4 caràcters per costat (`minContext`). Un sol lloc: `moved`.
+4. El text sol. Un sol lloc: `moved`.
+
+En qualsevol pas, dos llocs o més donen `ambiguous` amb els candidats, i la
+cerca s'atura aquí. `resolveAnchor` mai no tria a cegues entre dos llocs que
+encaixen igual de bé: un comentari sobre «la reina» en un capítol on «la
+reina» surt sis vegades continua sent ambigu fins que el context les
+distingeix. Quan el text no és enlloc, la resposta és `orphaned`.
+
+Què cal fer amb cada resposta ho decideix el sistema. Algunes opcions
+habituals:
+
+| Estat | Un sistema típic |
+|---|---|
+| `exact` | Mostra el comentari. |
+| `moved` | El mostra al rang nou i desa la nova àncora (`textAnchor(newMarkdown, found)`). |
+| `ambiguous` | El posa a la llista de «sense lloc» amb els candidats ressaltats. |
+| `orphaned` | El conserva al fil, marcat com a desenganxat del text. |
+
+## Escriure canvis: `applyEdits`
+
+Quan el sistema accepta correccions i les escriu al Markdown, les àncores
+dels altres comentaris es mouen amb el text i no cal buscar res:
+
+```js
+import { applyEdits } from 'postext/annotate';
+
+const edits = [
+  { start: 87, end: 92, text: 'young bees' },  // substitueix "brood"
+  { start: 140, end: 140, text: ' gently' },   // inserció
+];
+const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
+// anchors[i] = { anchor, touched }: storedAnchors[i] amb les posicions, el text i el context
+// tal com són a `next`; touched quan una edició hi ha caigut a dins
+```
+
+- Les edicions es donen en posicions del text anterior a totes elles; l'ordre no importa. Les edicions que se superposen llancen un `RangeError`: dues correccions superposades necessiten que una persona triï.
+- Una àncora que queda abans o després de totes les edicions conserva les seves paraules i es desplaça el que les edicions hagin afegit o tret.
+- Una àncora dins de la qual cau una edició queda `touched`: passa a cobrir tot el tram canviat, i el seu `text` és el que hi ha ara. El sistema decideix si el comentari encara és vàlid.
+- Una inserció just a la vora d'una àncora en queda fora.
+
+`map` converteix qualsevol altra posició del text antic en la nova:
+
+```js
+import { mapOffset } from 'postext/annotate';
+mapOffset(map, 200);           // on és ara la posició 200
+mapOffset(map, 140, 'before'); // en un punt d'inserció: abans del text inserit
+```
+
+Fes-lo servir per a la selecció del visor, el punt on va un lector o les
+posicions que es desen fora de les àncores.
+
+## Revisions que no ha fet el sistema
+
+`applyEdits` serveix per als canvis que escriu el sistema. Quan el Markdown
+ha canviat per una altra banda (l'editor d'un autor, una fusió de Git, una
+importació), no hi ha llista d'edicions: crida `resolveAnchor` amb cada àncora
+desada sobre el text nou. Cada àncora costa unes quantes passades d'`indexOf`
+pel fitxer.
+
+## Entre capítols
+
+Les àncores compten dins del Markdown d'un capítol. Un sistema que desa
+comentaris d'un llibre sencer desa el capítol al costat de cada àncora i la
+resol contra el fitxer d'aquell capítol. Quan el visor mostra un capítol que
+porta text d'un altre, el `chapter` de `caretAt` i de la selecció diu en quin
+fitxer són les posicions (vegeu [El text a la pàgina](/ca/docs/integration-geometry#capítols-i-llibres)).

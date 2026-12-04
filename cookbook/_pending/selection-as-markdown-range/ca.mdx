@@ -1,0 +1,50 @@
+---
+title: "Seleccionar a la pàgina i llegir el rang del Markdown"
+summary: "postext-viewer comunica una selecció sobre les pàgines compostes com un rang del Markdown, el Markdown que abasta i els seus trossos línia a línia."
+plain: "Un article sobre lents de far en un visor de pàgines, amb un tauler al costat. Quan algú selecciona paraules, el tauler mostra on són en el text original i què hi diu l'original, amb les marques de format."
+description: "Una selecció a postext-viewer llegida com a rang del Markdown: selectionchange dona desplaçaments i Markdown, i setSelection la restaura."
+aliases: ["selectionchange", "esdeveniment select", "setSelection", "desplaçaments del Markdown", "rang de l'original", "selecció de text", "text seleccionat"]
+pageNotes: { "1": "Una pàgina d'article amb el títol La lente que iluminó la costa en una pal sec blava i text amb gràcies justificat; una frase sota l'intertítol Cordouan, 1823 surt ombrejada en blau com a selecció." }
+---
+
+## Què compondràs
+
+Un article de dues pàgines sobre lents de far, mostrat en un visor de pàgines amb un tauler a la dreta, com el que una eina de revisió té al costat del passatge que es comenta. Hi ha una frase de la primera pàgina seleccionada, i el tauler la llegeix de tres maneres: el rang `{ start, end }` dins el fitxer Markdown, el Markdown que conté, on el nom francès en cursiva conserva els asteriscs, i el paràgraf sencer amb la selecció marcada. Si arrossegues per sobre d'altres paraules, el tauler les segueix mentre arrossegues.
+
+## Elaboració
+
+### 1 · Compon una pàgina on seleccionar
+
+<Excerpt region="page" />
+
+Una pàgina de revista senzilla: una columna justificada en Newsreader, títols en Archivo blau de port i el foli al peu. La selecció funciona igual en qualsevol composició, també amb columnes i en pàgines de dreta a esquerra o verticals, perquè el visor pregunta a la composició on s'ha pintat cada línia.
+
+### 2 · Llegeix la selecció com a Markdown
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. Passa `markdown` a `createViewer` i cada `selectionchange` porta el rang i el Markdown que abasta. El rang és un simple `{ start, end }`, així que `rangeRects`, del nucli, el situa a les pàgines sense el visor, un tros per cada línia que travessa. Els desplaçaments compten dins el fitxer Markdown, preliminars YAML inclosos, així que el paràgraf que envolta una selecció és un tros de la mateixa cadena, i un rang desat avui assenyala les mateixes paraules demà si el text no ha canviat.
+
+### 3 · Restaura una selecció desada
+
+<Excerpt region="restore" />
+
+`setSelection` rep un rang des del codi i llança els mateixos esdeveniments que un arrossegament, així que el tauler s'omple sol. És el que fa una eina quan reobre el passatge d'un comentari; [Àncores i edicions](/ca/docs/integration-anchors) manté aquest rang vàlid quan el text canvia.
+
+## Variants
+
+### Actua només quan la selecció estigui feta
+
+`selectionchange` es llança a cada pas de l'arrossegament; `select`, una sola vegada, en deixar anar el punter o amb un doble clic en una paraula.
+
+```diff
+-view.on('selectionchange', ({ range, text }) => {
++view.on('select', ({ range, text }) => {
+```
+
+### Llegeix-la a l'amplada de la columna
+
+A l'amplada de la columna és més fàcil arrossegar la selecció amb precisió.
+
+```diff
+-  zoom: 'fit-page', labels: L.viewer,
++  zoom: 'fit-width', labels: L.viewer,
+```

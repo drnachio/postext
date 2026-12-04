@@ -1,0 +1,57 @@
+---
+title: "从右到左和竖排页面上的同一套标记"
+summary: "同一种写法，为从右到左的阿拉伯文页面和竖排的日文页面加标记：layoutAnnotations 会顺着各页的行排布。"
+plain: "一页阿拉伯文和一页日文并排显示，每页都有同样的四处修改：高亮、删去的词、替换的词和一条注释。每页下方的列表说明每个标记分成几段、朝哪个方向走。"
+description: "在从右到左的阿拉伯文页面和竖排日文页面上加高亮、删除、替换和注释标记，用 postext-viewer 显示，并用 rangeRects 读出片段。"
+aliases: ["从右到左的标记", "竖排文字标记", "阿拉伯文批注", "日文批注", "竖排", "layoutAnnotations", "rangeRects的quad"]
+pageNotes: { "1": "用 Noto Naskh Arabic 从右到左排的阿拉伯文页面：蓝色标题 ورشة التجليد，以及三段两端对齐的正文，讲一家装订作坊。", "2": "用 Noto Serif JP 竖排的日文文库本页面：朱红色标题 駅前の時計店，以及三段讲钟表修理匠的正文。" }
+---
+
+## 成品一览
+
+两页并排，各放在一个页面查看器里：一页阿拉伯文，讲一家装订作坊，用 Noto Naskh Arabic 从右到左排；一页日文文库本，讲一位钟表修理匠，用 Noto Serif JP 竖排。两页带着审校工具会留下的同样四个标记：高亮、删除、替换和一条编号注释。在阿拉伯文页面上，替换文字在被划掉的词上方从右往左读；在日文页面上，删除线沿着栏的中间往下走，替换文字直立在旁边。每页下方的列表给出每个标记的片段数和第一段的方向。
+
+## 做法
+
+### 1 · 给每页设定书写方向
+
+<Excerpt region="pages" />
+
+日文页面就是配置本身，带 `writingMode: 'vertical-rl'`；阿拉伯文页面在它的基础上换了语言、开本和字体。`locale: 'ar'` 让文字从右到左排。后面标记的代码从不问自己画在哪一页上。
+
+### 2 · 两页的标记用同样的方式写
+
+<Excerpt region="marks" />
+
+标记就是 Markdown 中的一段范围，所以阿拉伯文和日文两个列表出自同一个函数，各用四个短语。替换文字用页面自己的语言写，字体也要加载这些文字的字符，否则浏览器会用后备字体显示。
+
+### 3 · 排布标记，画在每页上
+
+代码就是上面的[简短回答](#简短回答)。`layoutAnnotations` 按页面自身的行来放每个标记：在竖排页面上，删除线从栏的中间穿过，跨栏尾的高亮分成两段，注释的小旗放到页脚一侧。查看器绘制页面；它的图层拿到以纸张 px 为单位的上下文，与形状的单位相同，所以 `paintAnnotations` 可以原样绘制。[批注标记](/zh/docs/integration-marks)文档介绍了每种类型。
+
+### 4 · 读出文字走向
+
+<Excerpt region="pieces" />
+
+`rangeRects` 为每一段行给出一个片段，它的 `quad` 保持行的顺序：从 `quad[0]` 到 `quad[1]`，在阿拉伯文页面上向左，在日文页面上向下。自己画下划线或评论图钉的网站，可以从这里取方向，而不必根据语言去猜。
+
+## 变化
+
+### 让查看器排布标记
+
+查看器的 `annotations` 选项做同样的排布和绘制，还会为屏幕阅读器给每个标记命名，并通过 `annotationclick` 报告它。
+
+```diff
+-  const shapes = layoutAnnotations(doc, marks, { fontFamily, paper: palette.paper });
+   createViewer(document.getElementById(id), {
+     document: doc, zoom: 'fit-page', gap: 16, selectable: false, labels: labels.viewer,
+-    // A layer paints on the page in sheet px, the unit the shapes are in.
+-    layers: [{ id: 'marks', paint: (ctx, { pageIndex }) =>
+-      paintAnnotations(ctx, shapes, { pageIndex }) }],
++    annotations: marks, marks: { fontFamily, paper: palette.paper }, // named for readers too
+   });
+```
+
+### 排一整本竖排小说
+
+<RecipeLink slug="bunko-novel-furigana">竖排并标振假名的日文文库本小说</RecipeLink> 在同样的页面上排一本日文书，带注音、字符网格和沿外侧页边的书眉。

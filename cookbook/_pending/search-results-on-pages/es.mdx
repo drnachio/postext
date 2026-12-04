@@ -1,0 +1,51 @@
+---
+title: "Resultados de búsqueda dibujados sobre las páginas"
+summary: "Un buscador encuentra la consulta en el Markdown, dibuja cada coincidencia como un resaltado en las páginas compuestas y las recorre con revealAnnotation."
+plain: "Un capítulo sobre la historia del reloj de péndulo, mostrado página a página, con un buscador encima. Cada sitio donde aparece la palabra buscada se resalta en las páginas, y dos botones llevan a la anterior o a la siguiente."
+description: "Búsqueda en postext-viewer: las coincidencias halladas en el Markdown se vuelven resaltados, la actual se recuadra, y anterior y siguiente la traen a la vista."
+question: "¿Cómo muestro los resultados de una búsqueda sobre las páginas compuestas?"
+aliases: ["buscar", "buscar en la página", "resaltar coincidencias", "revealAnnotation", "setAnnotations", "resultados de búsqueda", "siguiente resultado"]
+pageNotes: { "1": "La página de apertura de El reloj de péndulo: un título granate en Libre Caslon y un primer párrafo sobre los relojes anteriores a 1656, con las secciones sobre la lámpara de Galileo y sobre Huygens.", "2": "Una página par con el folio y el título del libro en la cabecera, y las secciones sobre el péndulo largo y sobre la medida de la forma de la Tierra." }
+---
+
+## Lo que vas a componer
+
+Un capítulo de *Medir el tiempo*, una historia de la relojería en página de 135 × 205 mm, mostrado en postext-viewer bajo la barra de búsqueda del propio sitio. La consulta «péndulo» ya está escrita: sus 21 coincidencias se tiñen en las páginas, la tercera aparece recuadrada en rojo y llevada a la vista, y el contador dice «3 de 21». Al escribir, las coincidencias cambian sobre la marcha; Intro y los botones de flecha avanzan, y Mayúsculas + Intro retrocede.
+
+## Elaboración
+
+### 1 · Compón una página de libro
+
+<Excerpt region="heads" />
+
+El capítulo va compuesto como un libro de historia sin adornos: Libre Caslon Text a 8,8 pt, intertítulos en Libre Franklin y cabeceras que cambian de lado con la página. La búsqueda no necesita nada de la composición.
+
+### 2 · Busca en el Markdown, dibuja en las páginas
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. La búsqueda se hace sobre el Markdown, no sobre el texto pintado, así que la posición de cada coincidencia ya es la que usan las marcas: no hay que traducir del texto de la página al original. Una coincidencia que las páginas no pintan, como el título del preámbulo o la dirección de un enlace, no tiene piezas en `rangeRects` y queda fuera de la cuenta. Cada coincidencia se convierte en un `highlight`, la actual además en un `box`, y `revealAnnotation` desplaza el visor hasta ella.
+
+### 3 · Sigue las teclas del lector
+
+<Excerpt region="keys" />
+
+La lista de marcas se rehace con cada pulsación; el visor vuelve a colocarlas sobre la misma composición, lo que en un capítulo lleva unos milisegundos. Al pulsar un resaltado, este pasa a ser la coincidencia actual, a través de `annotationclick`.
+
+## Variantes
+
+### Busca palabras enteras
+
+Los límites de palabra dejan fuera «péndulos» al buscar «péndulo», en texto latino.
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(`\\b${escaped}\\b`, 'giu'))] : [];
+```
+
+### Distingue mayúsculas
+
+Sin la bandera `i`, «Péndulo» a principio de frase ya no coincide.
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'gu'))] : [];
+```

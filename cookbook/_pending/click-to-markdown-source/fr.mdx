@@ -1,0 +1,50 @@
+---
+title: "Cliquer sur la page pour trouver la source"
+summary: "sourceAt et caretAt transforment un clic sur une page mise en page en un bloc du Markdown et une position ; le CMS affiche cette ligne, marquée."
+plain: "Un chapitre de manuel de réparation de vélos montré en pages, avec à côté le texte d'où elles viennent. Un clic sur un mot de la page trouve le même mot dans le texte, marque son paragraphe et donne son numéro de ligne."
+description: "Un clic dans postext-viewer ramène au Markdown : sourceAt donne le paragraphe, caretAt le caractère, et un panneau de source saute à la ligne."
+aliases: ["sourceAt", "caretAt", "blockAt", "clic vers la source", "aller à la source", "carte des sources", "de la page au Markdown"]
+pageNotes: { "1": "La première page du chapitre : le titre bleu-vert Truing a wheel, un paragraphe d'ouverture et la section What you need.", "2": "Une page paire avec le folio et le titre du livre en titre courant, et les sections sur la recherche du voile et le sens de rotation." }
+---
+
+## Ce que vous allez composer
+
+Un chapitre de *The Home Bicycle Workshop* au format 148 × 210 mm, affiché à gauche dans postext-viewer, avec son Markdown à droite tel qu'un outil d'édition le garde. Un clic n'importe où sur une page amène le panneau de source à la ligne sous le pointeur : le paragraphe est teinté des deux côtés, un curseur vert se place sur le caractère, et deux lignes d'état donnent la ligne, la colonne et la position, puis la chaîne de ce qui est peint à cet endroit. La carte montre un clic déjà fait au milieu d'un paragraphe de la troisième section.
+
+## Préparation
+
+### 1 · Composer un chapitre avec un dessin propre
+
+<Excerpt region="book" />
+
+La page est celle d'un manuel d'atelier sans ornement : Source Serif 4 en 9,5 pt, titres en IBM Plex Sans et titres courants qui changent de côté avec la page. Rien dans la mise en page n'est là pour le clic ; tout document mis en page répond aux mêmes appels.
+
+### 2 · Demander à la mise en page ce qui se trouve sous le point
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. L'événement `click` de la visionneuse donne la page et le point en pixels de page, et deux appels lisent la mise en page en ce point. `sourceAt` énumère ce qui est peint là, de l'intérieur vers l'extérieur : le glyphe, sa ligne, son bloc, un encadré autour. Un paragraphe coupé entre deux pages répond avec toute son étendue, et un titre courant répond avec l'entrée de configuration qui l'a posé, pas avec le Markdown. `caretAt` donne la limite entre caractères la plus proche, comme un clic dans un éditeur de texte. Les deux comptent en unités UTF-16 du fichier avec son en-tête, donc la ligne et la colonne se tirent du Markdown lui-même.
+
+### 3 · Afficher la ligne dans la source
+
+<Excerpt region="source" />
+
+Le panneau coupe chaque ligne là où le bloc commence et finit et là où tombe le curseur, si bien que la marque et le curseur couvrent les mêmes caractères que la page. Les deux étendues reviennent à la visionneuse sous forme de surlignage et de signe d'insertion : le lecteur vérifie ainsi que le saut est tombé où il voulait.
+
+## Variantes
+
+### Marquer le mot, pas le paragraphe
+
+`wordAt` élargit la position au mot sous le point, dans la langue du document.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = wordAt(doc, pageIndex, x, y, markdown); // import wordAt from postext
+```
+
+### Marquer la ligne imprimée
+
+L'élément `line` de la chaîne est le morceau de Markdown que compose une ligne de la page, celui que montre du doigt un correcteur.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = chain.find((e) => e.level === 'line' && e.source.kind === 'markdown')?.source;
+```

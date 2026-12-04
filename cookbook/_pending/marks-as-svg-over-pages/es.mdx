@@ -1,0 +1,55 @@
+---
+title: "Marcas como SVG sobre imágenes de página, para un informe"
+summary: "layoutAnnotations y annotationsSvg ponen las marcas de un corrector sobre imágenes de página, sin visor: un informe que un CMS envía por correo."
+plain: "Dos páginas de un boletín de historia local como imágenes, con las correcciones de un editor encima: una frase sustituida, una palabra tachada, un nombre resaltado, una nota y una inserción."
+description: "Imágenes de página de renderPage con las marcas del corrector encima como SVG de postext/annotate: un informe de pruebas sin visor, para correo o PDF."
+question: "¿Cómo marco imágenes de página para un informe o un correo electrónico, sin visor?"
+aliases: ["annotationsSvg", "layoutAnnotations", "informe de pruebas", "pruebas marcadas", "imagen de página", "correo de revisión", "PDF de comentarios"]
+pageNotes: { "1": "La primera página del boletín: un antetítulo verde, el título El último viaje del número 7 y un filete corto; debajo, texto justificado con intertítulos pequeños de palo seco.", "2": "La segunda página, con el nombre del boletín y el folio en la cabecera y las dos últimas secciones del artículo." }
+---
+
+## Lo que vas a componer
+
+Un informe de pruebas del Boletín de Historia Local de Harwick, sin visor: las dos páginas de un artículo sobre una línea de tranvía ya cerrada, cada una como un PNG, y encima de cada imagen las marcas que dejó un corrector. Una expresión aparece tachada y sustituida, una palabra suprimida, un nombre resaltado para comprobarlo, un número de coche con una nota al margen y una inserción. Debajo de las páginas, una lista numerada da cada marca con su página y sus palabras. Un sistema de contenidos compone el mismo HTML en su servidor y lo envía por correo, o lo imprime como un PDF de comentarios.
+
+## Elaboración
+
+### 1 · Compón las páginas como las tiene el libro
+
+<Excerpt region="bulletin" />
+
+El informe muestra las páginas reales, así que el boletín conserva su diseño: una apertura corta con el nombre del boletín como antetítulo y una cabecera con el folio. Nada en la configuración sabe de las marcas.
+
+### 2 · Guarda las marcas como rangos del Markdown
+
+<Excerpt region="marks" />
+
+Cada marca es un registro del sitio: un id, un tipo y un rango de posiciones en el Markdown, con el texto nuevo de una sustitución o una inserción y la etiqueta de una nota. Una inserción marca un punto, así que su rango empieza y acaba en la misma posición. El campo `comment` es del sitio; `layoutAnnotations` no lo lee, y la lista de debajo lo imprime.
+
+### 3 · Pon sobre cada imagen un SVG del mismo tamaño
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `renderPage` pinta la página al doble de su tamaño y la imagen guarda ese mapa de bits; cualquier imagen de página sirve igual, un PNG de `postext images` o de una caché de páginas. `annotationsSvg` escribe las marcas de una página como un SVG en px de página con `viewBox`, así que escala con la imagen cuando las dos llenan la misma caja. Cada marca es un `<g data-annotation="m4">`, al que la lista puede apuntar y que CSS puede estilizar. La documentación de las [marcas de anotación](/es/docs/integration-marks) describe todos los tipos.
+
+## Variantes
+
+### Funde cada página en un solo PNG para un correo
+
+Muchos clientes de correo no dibujan SVG en línea; pinta las marcas en el canvas de la página con `paintAnnotations` (impórtala junto a `annotationsSvg`) y envía una sola imagen.
+
+```diff
+-  image.src = renderPage(page, doc, { scale: 2 }).toDataURL('image/png');
++  const canvas = renderPage(page, doc, { scale: 2 });
++  const ctx = canvas.getContext('2d');
++  paintAnnotations(ctx, shapes, { pageIndex, scale: 2 });
++  image.src = canvas.toDataURL('image/png'); // the page and its marks in one bitmap
+-  figure.innerHTML = annotationsSvg(shapes, page, { pageIndex });
+```
+
+### Lleva todas las notas al margen exterior
+
+La banderita de una nota va por defecto al margen más cercano; `noteSide: 'end'` las manda todas al margen derecho de esta página, que se lee de izquierda a derecha.
+
+```diff
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+```

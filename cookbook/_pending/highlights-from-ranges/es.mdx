@@ -1,0 +1,51 @@
+---
+title: "Resaltados a partir de una lista de rangos"
+summary: "Los registros de una herramienta de revisión, cada uno un rango del Markdown y un veredicto, pintados como resaltados de tres colores con setAnnotations."
+plain: "Un artículo sobre los plátanos de Londres tal como lo ve quien comprueba los datos: las afirmaciones revisadas salen sombreadas en amarillo, azul o rosa según el veredicto, y una lista al lado las nombra. Al pulsar una, la página va a ella."
+description: "Rangos del Markdown guardados, pintados como resaltados en postext-viewer con setAnnotations, un color por veredicto, y una lista que lleva a cada uno."
+question: "¿Cómo dibujo resaltados sobre las páginas a partir de una lista de rangos del Markdown?"
+aliases: ["setAnnotations", "resaltado", "anotaciones", "revealAnnotation", "verificación de datos", "resaltados de colores", "rangos del Markdown"]
+pageNotes: { "1": "Una página de boletín con el título El árbol que se tragó el humo en verde y una columna de texto con remates justificado; cinco frases están sombreadas, dos en azul, una en rosa y dos en amarillo." }
+---
+
+## Lo que vas a componer
+
+Un artículo de boletín sobre el plátano de Londres, tal como lo ve la mesa de verificación en una herramienta de revisión. Cinco afirmaciones llevan veredicto: amarillo si está comprobada, azul si el autor aún debe la fuente, rosa para una pregunta al autor. Los resaltados están sobre la página compuesta, partidos donde la frase cambia de línea, y la lista de la derecha guarda los mismos cinco registros en orden de lectura. Pulsa uno y el visor desplaza sus palabras hasta la vista.
+
+## Elaboración
+
+### 1 · Guarda los registros como rangos
+
+<Excerpt region="records" />
+
+Un registro es lo que la herramienta ya guarda: un rango `{ start, end }` en el Markdown del capítulo y el veredicto de quien revisa. Las marcas no saben nada de veredictos; el sitio convierte cada uno en un color. Aquí los desplazamientos salen de citar el texto, para que funcionen la edición inglesa y la española; un sistema de contenidos los leería de su base de datos.
+
+### 2 · Píntalos como resaltados
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `setAnnotations` sustituye las marcas que muestra el visor; cada resaltado es un relleno translúcido sobre cada trozo de su rango, al 35 % de su `color`, así que el texto de debajo sigue negro. Vuelve a llamarlo con la lista nueva cuando cambien los registros, y el visor repinta solo las páginas a la vista. La lista de la derecha son los mismos registros: `revealAnnotation` lleva una marca a la vista por el id que le dio el sitio.
+
+### 3 · Nombra las marcas en la lengua del lector
+
+<Excerpt region="labels" />
+
+El visor convierte cada marca en un botón para el teclado, con un nombre sacado de `labels.kinds` y del texto marcado, así que un lector de pantalla anuncia «Resaltado: plantados en 1789». La edición española pasa sus propios nombres; la inglesa no necesita ninguno.
+
+## Variantes
+
+### Haz los rellenos más intensos
+
+En una página crema o teñida, un relleno del 35 % puede quedarse corto.
+
+```diff
+-  document: doc, markdown, zoom: 'fit-page', labels,
++  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+```
+
+### Subraya en lugar de rellenar
+
+Para una prueba más discreta, subraya las afirmaciones en el color del veredicto.
+
+```diff
+-  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
++  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+```

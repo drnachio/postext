@@ -1,0 +1,124 @@
+{/* docs/integration-marks-de.mdx */}
+
+export const metadata = {
+  title: 'Integration: Anmerkungszeichen',
+  sidebarTitle: 'Anmerkungszeichen',
+  description: 'layoutAnnotations legt Hervorhebungen, Unterstreichungen, gestrichene Wörter, Ersetzungen zwischen den Zeilen, Einfügezeichen, Randnotizen und Rahmen über die gesetzten Seiten; paintAnnotations, annotationsSvg und annotationAt malen sie und finden sie unter einem Punkt',
+  lang: 'de',
+  lastUpdated: '2026-12-04',
+  readingTime: '8 min',
+  order: 59,
+  parent: 'integration',
+  plainSummary: "Diese Seite richtet sich an Entwickler. Sie zeigt, wie man Korrekturzeichen auf die Seiten zeichnet: Hervorhebungen, Unterstreichungen, durchgestrichene Wörter, neue Wörter über der Zeile, ein Zeichen dort, wo Text eingefügt werden soll, Notizen am Rand und Rahmen. Die Zeichen folgen den Zeilen, auch auf Seiten, die von rechts nach links oder in senkrechten Spalten gesetzt sind. Man kann sie auf ein Canvas zeichnen oder als SVG-Bild über das Bild einer Seite legen. Ein Klick auf ein Zeichen verrät, welches es ist.",
+};
+
+# Anmerkungszeichen
+
+**Sieben Zeichenarten, im eigenen Bezugssystem des Textes angeordnet, auf ein Canvas gemalt oder als SVG geschrieben.**
+
+`layoutAnnotations` verwandelt die Anmerkungen des Hosts in
+Zeichenprimitive auf dem Blatt. Die Funktion kennt die Zeilen: Eine
+Streichung kreuzt die Buchstaben auf halber Höhe, eine Ersetzung steht im
+Zeilenzwischenraum über den gestrichenen Wörtern, und das Fähnchen einer
+Notiz wandert an den nächstgelegenen Rand, mit einer gestrichelten Linie zu
+seinen Wörtern.
+
+```js
+import { layoutAnnotations, paintAnnotations } from 'postext/annotate';
+
+const shapes = layoutAnnotations(doc, [
+  { id: 'c1', kind: 'highlight', range: { start: 41, end: 57 } },
+  { id: 'c2', kind: 'replace', range: { start: 87, end: 92 }, text: 'young bees' },
+  { id: 'c3', kind: 'note', range: { start: 110, end: 115 }, label: '3' },
+]);
+paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
+```
+
+## Die Zeichenarten
+
+| Art | Gezeichnet als | Verwendet |
+|---|---|---|
+| `highlight` | Eine durchscheinende Fläche über jedem Stück des Bereichs (35 %, `highlightOpacity`). | `color` |
+| `underline` | Eine Linie unter der Grundlinie; auf einer vertikalen Seite eine Seitenlinie rechts der Spalte. | `color` |
+| `strike` | Eine Linie durch die Mitte der Buchstaben. | `color` |
+| `replace` | Die Streichung, und `text` über den gestrichenen Wörtern auf einem papierfarbenen Hintergrund. | `text`, `color` |
+| `insert` | Ein Einfügezeichen unter der Zeile bei `range.start`, und `text` darüber. | `text`, `color` |
+| `note` | Der Bereich getönt, und ein Fähnchen am Rand mit `label`, verbunden durch eine gestrichelte Linie. | `label`, `color` |
+| `box` | Ein Umriss um jedes Stück. | `color` |
+
+Eine Anmerkung ist `{ id, kind, range, text?, label?, color?, chapter? }`.
+Die `id` gehört dem Host und kommt von `annotationAt` zurück. Die
+Standardfarben (`DEFAULT_ANNOTATION_COLORS`) erreichen jeweils mindestens
+3:1 gegen weißes Papier und gegen dunkles Papier (#1e1e1e). Ein Host, der
+Zeichen nach Autor oder Status färbt, übergibt `color`.
+
+Wie die Zeichen ihren eigenen Text setzen:
+
+- Ersetzungs- und Einfügetext richtet seine Größe nach dem markierten Text (0,62 seines Gevierts) und wird in `fontFamily` gesetzt (Standard `system-ui, sans-serif`). Zwei Ersetzungen auf einer Zeile werden entlang der Zeile auseinandergeschoben, sodass sie sich nie überlappen.
+- Auf einer Seite von rechts nach links liest sich der Text richtig herum. Auf einer vertikalen Seite steht er aufrecht, ein Zeichen nach dem anderen die Spalte hinunter.
+- Notizfähnchen stapeln sich am Rand, ohne sich zu überlappen, und bleiben auf der Seite. Eine Beschriftung, die für den Rand zu lang ist, wird mit Auslassungspunkten gekürzt; die vollständige Beschriftung bleibt an der Anmerkung, damit der Host sie anderswo zeigen kann. `noteSide: 'start' | 'end'` wählt den Rand, statt den nächstgelegenen zu nehmen.
+- `measure(text, font)` ersetzt die Canvas-Messung des Browsers, für Node oder einen Host mit eigenen Schriftmetriken. `paper` ist die Farbe hinter Beschriftungen (Standard Weiß).
+
+## Die Formen
+
+Jede Anmerkung ergibt eine `AnnotationShape` pro Seite, die sie erreicht:
+
+```js
+{
+  id: 'c2', kind: 'replace', pageIndex: 0, color: '#d6322b',
+  primitives: [ /* polygon | line | text, in painting order */ ],
+  hitAreas:   [ /* polygons on the sheet */ ],
+  bounds:     { x, y, width, height },
+}
+```
+
+Die Primitive sind in Seiten-px auf dem Blatt angegeben. Ein Host kann sie
+mit eigenem Zeichencode malen (WebGL, ein PDF-Writer) oder einen der beiden
+Maler verwenden.
+
+### Auf einem Canvas: `paintAnnotations`
+
+`paintAnnotations(ctx, shapes, { pageIndex, scale })` malt die Formen einer
+Seite auf einen 2D-Kontext, dessen Ursprung die linke obere Ecke der Seite
+ist. Malen Sie zuerst die Seite (`renderPage`, `renderPageToCanvas`), dann
+die Zeichen. Der Kontext bleibt so, wie er vorgefunden wurde.
+
+### Als SVG über einem Bild: `annotationsSvg`
+
+```js
+import { annotationsSvg } from 'postext/annotate';
+
+const svg = annotationsSvg(shapes, doc.pages[0], { pageIndex: 0 });
+overlay.innerHTML = svg; // über einem <img> der Seite, gleiche Box
+```
+
+<CodePenExample name="marks-svg" title="Postext · Korrekturzeichen über einem Seitenbild" description="Hervorhebung, Ersetzung, Streichung, Einfügung, Unterstreichung und Notiz als SVG über ein Seitenbild legen und das Zeichen unter einem Klick finden." height={600} />
+
+Das SVG hat die Größe der Seite und eine `viewBox` in Seiten-px, skaliert
+also mit dem Bild darunter. Jedes Zeichen ist ein
+`<g data-annotation="c2" data-kind="replace">`, das sich mit CSS gestalten
+und von Ereignissen finden lässt. So markieren Sie Seiten, die das System
+bereits als Bilder hat: `postext images` aus der Kommandozeile, ein
+Seiten-Cache, ein Server, der eine Seite für eine E-Mail rendert.
+
+## Welches Zeichen unter einem Punkt liegt: `annotationAt`
+
+```js
+import { annotationAt } from 'postext/annotate';
+
+const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1']: das oberste zuerst
+```
+
+Jedes Zeichen wird über seine Trefferflächen gefunden: die Stücke seines
+Bereichs, seine Linie mit ein paar px Spielraum, seine Beschriftung, sein
+Fähnchen. Ein Punkt über zwei Zeichen liefert beide, in der Reihenfolge, in
+der sie gemalt wurden, das oberste zuerst.
+
+## Formen aktuell halten
+
+Formen gehören zu einem bestimmten Layout. Wird das Dokument neu gesetzt (ein
+neuer Text, eine andere Schriftgröße), ordnen Sie die Anmerkungen neu an,
+nachdem Sie ihre Anker gegen den neuen Text aufgelöst haben (siehe
+[Anker und Änderungen](/de/docs/integration-anchors)). Der
+[Betrachter](/de/docs/integration-viewer) erledigt das für Sie bei
+`setDocument` und `setAnnotations`.

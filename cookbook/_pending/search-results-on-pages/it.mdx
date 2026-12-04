@@ -1,0 +1,50 @@
+---
+title: "Risultati di ricerca disegnati sulle pagine"
+summary: "Un campo di ricerca trova la query nel Markdown, disegna ogni occorrenza come evidenziazione sulle pagine impaginate e le scorre con revealAnnotation."
+plain: "Un capitolo sulla storia dell'orologio a pendolo, mostrato pagina per pagina, con un campo di ricerca sopra. Ogni punto in cui compare la parola cercata è evidenziato sulle pagine, e due pulsanti portano alla precedente o alla successiva."
+description: "Ricerca in postext-viewer: le occorrenze del Markdown diventano evidenziazioni, quella corrente riquadrata, e precedente e successiva la portano in vista."
+aliases: ["ricerca", "cerca nella pagina", "evidenziare le occorrenze", "revealAnnotation", "setAnnotations", "risultati di ricerca", "occorrenza successiva"]
+pageNotes: { "1": "La pagina d'apertura di The pendulum clock: un titolo rosso scuro in Libre Caslon e un primo paragrafo sugli orologi prima del 1656, con le sezioni sulla lampada di Galileo e su Huygens.", "2": "Una pagina pari con il folio e il titolo del libro nella testatina, e le sezioni sul pendolo lungo e sulla misura della forma della Terra." }
+---
+
+## Che cosa comporrai
+
+Un capitolo di *Keeping Time*, una storia della misura del tempo su pagina da 135 × 205 mm, mostrato in postext-viewer sotto la barra di ricerca del sito stesso. La query «pendulum» è già scritta: le sue 21 occorrenze sono colorate sulle pagine, la terza è riquadrata in rosso e portata in vista, e il contatore indica la sua posizione fra le 21. Digitando, le occorrenze cambiano man mano; Invio e i pulsanti a freccia vanno avanti, Maiusc + Invio torna indietro.
+
+## Preparazione
+
+### 1 · Componi una pagina di libro
+
+<Excerpt region="heads" />
+
+Il capitolo è composto come un libro di storia senza fronzoli: Libre Caslon Text a 8,8 pt, sottotitoli in Libre Franklin e testatine che cambiano lato con la pagina. Alla ricerca non serve nulla dell'impaginazione.
+
+### 2 · Cerca nel Markdown, disegna sulle pagine
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. La ricerca avviene sul Markdown, non sul testo dipinto, quindi l'indice di ogni occorrenza è già la posizione che usano i segni: non c'è da tradurre dal testo della pagina al sorgente. Un'occorrenza che le pagine non dipingono mai, come il titolo nel front matter o l'indirizzo di un link, non ha pezzi in `rangeRects` e resta fuori dal conteggio. Ogni occorrenza diventa un `highlight`, quella corrente anche un `box`, e `revealAnnotation` fa scorrere il visualizzatore fino a lei.
+
+### 3 · Segui i tasti del lettore
+
+<Excerpt region="keys" />
+
+L'elenco dei segni si rifà a ogni tasto; il visualizzatore li ricolloca sulla stessa impaginazione, il che su un capitolo richiede pochi millisecondi. Premendo un'evidenziazione, questa diventa l'occorrenza corrente, tramite `annotationclick`.
+
+## Varianti
+
+### Cerca parole intere
+
+I confini di parola lasciano fuori «pendulums» da una ricerca di «pendulum», per i testi in alfabeto latino.
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(`\\b${escaped}\\b`, 'giu'))] : [];
+```
+
+### Distingui le maiuscole
+
+Senza il flag `i`, «Pendulum» a inizio frase non corrisponde più.
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'gu'))] : [];
+```

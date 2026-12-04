@@ -1,0 +1,124 @@
+{/* docs/integration-marks-fr.mdx */}
+
+export const metadata = {
+  title: 'Intégration : marques d’annotation',
+  sidebarTitle: 'Marques d’annotation',
+  description: 'layoutAnnotations place surlignages, soulignements, mots barrés, remplacements dans l’interligne, signes d’insertion, notes en marge et encadrements sur les pages mises en page ; paintAnnotations, annotationsSvg et annotationAt les peignent et les retrouvent sous un point',
+  lang: 'fr',
+  lastUpdated: '2026-12-04',
+  readingTime: '8 min',
+  order: 59,
+  parent: 'integration',
+  plainSummary: "Cette page s’adresse aux développeurs. Elle montre comment dessiner des marques de correction sur les pages : surlignages, soulignements, mots barrés, nouveaux mots écrits au-dessus de la ligne, un signe là où il faut ajouter du texte, notes dans la marge et encadrements. Les marques suivent les lignes, même sur des pages composées de droite à gauche ou en colonnes verticales. On peut les dessiner sur un canvas ou sous forme d’image SVG posée sur l’image d’une page. Un clic sur une marque indique de laquelle il s’agit.",
+};
+
+# Marques d’annotation
+
+**Sept types de marque, placés dans le repère du texte, peints sur un canvas ou écrits en SVG.**
+
+`layoutAnnotations` transforme les annotations de l’hôte en primitives de
+dessin sur la feuille. La fonction connaît les lignes : une rature traverse
+les lettres à mi-hauteur, un remplacement s’écrit dans l’interligne au-dessus
+des mots barrés, et le drapeau d’une note va dans la marge la plus proche,
+relié à ses mots par un trait pointillé.
+
+```js
+import { layoutAnnotations, paintAnnotations } from 'postext/annotate';
+
+const shapes = layoutAnnotations(doc, [
+  { id: 'c1', kind: 'highlight', range: { start: 41, end: 57 } },
+  { id: 'c2', kind: 'replace', range: { start: 87, end: 92 }, text: 'young bees' },
+  { id: 'c3', kind: 'note', range: { start: 110, end: 115 }, label: '3' },
+]);
+paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
+```
+
+## Les types
+
+| Type | Dessiné comme | Utilise |
+|---|---|---|
+| `highlight` | Un aplat translucide sur chaque morceau de la plage (35 %, `highlightOpacity`). | `color` |
+| `underline` | Un trait sous la ligne de base ; sur une page verticale, un trait latéral à droite de la colonne. | `color` |
+| `strike` | Un trait au milieu des lettres. | `color` |
+| `replace` | La rature, et `text` écrit au-dessus des mots barrés sur un fond couleur papier. | `text`, `color` |
+| `insert` | Un signe d’insertion sous la ligne à `range.start`, et `text` au-dessus. | `text`, `color` |
+| `note` | La plage teintée, et un drapeau dans la marge avec `label`, relié par un trait pointillé. | `label`, `color` |
+| `box` | Un contour autour de chaque morceau. | `color` |
+
+Une annotation est `{ id, kind, range, text?, label?, color?, chapter? }`.
+L’`id` appartient à l’hôte et revient dans la réponse d’`annotationAt`. Les
+couleurs par défaut (`DEFAULT_ANNOTATION_COLORS`) ont chacune un contraste
+d’au moins 3:1 sur papier blanc et sur papier sombre (#1e1e1e). Un hôte qui
+colore les marques par auteur ou par état passe `color`.
+
+Comment les marques composent leur propre texte :
+
+- Le texte des remplacements et des insertions est dimensionné d’après le texte marqué (0,62 de son cadratin) et composé en `fontFamily` (par défaut `system-ui, sans-serif`). Deux remplacements sur une même ligne sont écartés l’un de l’autre le long de la ligne pour ne jamais se chevaucher.
+- Sur une page de droite à gauche, le texte se lit dans le bon sens. Sur une page verticale, il se tient droit, un caractère à la fois en descendant la colonne.
+- Les drapeaux des notes s’empilent le long de la marge sans se chevaucher et restent sur la page. Une étiquette trop longue pour la marge est coupée avec des points de suspension ; l’étiquette complète reste sur l’annotation pour que l’hôte l’affiche ailleurs. `noteSide: 'start' | 'end'` choisit la marge au lieu de la plus proche.
+- `measure(text, font)` remplace la mesure du canvas du navigateur, pour Node ou pour un hôte qui a ses propres métriques de police. `paper` est la couleur derrière les étiquettes (blanc par défaut).
+
+## Les formes
+
+Chaque annotation donne une `AnnotationShape` par page qu’elle atteint :
+
+```js
+{
+  id: 'c2', kind: 'replace', pageIndex: 0, color: '#d6322b',
+  primitives: [ /* polygon | line | text, in painting order */ ],
+  hitAreas:   [ /* polygons on the sheet */ ],
+  bounds:     { x, y, width, height },
+}
+```
+
+Les primitives sont en px de page sur la feuille. Un hôte peut les peindre
+avec son propre code de dessin (WebGL, un générateur de PDF) ou utiliser
+l’un des deux peintres.
+
+### Sur un canvas : `paintAnnotations`
+
+`paintAnnotations(ctx, shapes, { pageIndex, scale })` peint les formes d’une
+page sur un contexte 2D dont l’origine est le coin supérieur gauche de la
+page. Peignez d’abord la page (`renderPage`, `renderPageToCanvas`), puis les
+marques. Le contexte est rendu dans l’état où il a été trouvé.
+
+### En SVG sur une image : `annotationsSvg`
+
+```js
+import { annotationsSvg } from 'postext/annotate';
+
+const svg = annotationsSvg(shapes, doc.pages[0], { pageIndex: 0 });
+overlay.innerHTML = svg; // par-dessus une <img> de la page, même boîte
+```
+
+<CodePenExample name="marks-svg" title="Postext · marques de correction sur l’image d’une page" description="Poser en SVG des marques de surlignage, de remplacement, de rature, d’insertion, de soulignement et de note sur l’image d’une page, et trouver la marque sous un clic." height={600} />
+
+Le SVG a la taille de la page et une `viewBox` en px de page, il suit donc
+l’échelle de l’image qu’il recouvre. Chaque marque est un
+`<g data-annotation="c2" data-kind="replace">`, que le CSS peut styler et
+que les événements peuvent retrouver. C’est ainsi qu’on annote des pages que
+le système possède déjà sous forme d’images : `postext images` de la ligne
+de commande, un cache de pages, un serveur qui produit une page pour un
+e-mail.
+
+## Quelle marque se trouve sous un point : `annotationAt`
+
+```js
+import { annotationAt } from 'postext/annotate';
+
+const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1'] : celle du dessus d’abord
+```
+
+Chaque marque est retrouvée par ses zones de clic : les morceaux de sa plage,
+son trait avec quelques px de marge, son étiquette, son drapeau. Un point
+au-dessus de deux marques les donne toutes les deux, dans l’ordre où elles
+ont été peintes, celle du dessus en premier.
+
+## Garder les formes à jour
+
+Les formes appartiennent à une mise en page. Quand le document est remis en
+page (un nouveau texte, un autre corps de police), placez à nouveau les
+annotations, après avoir résolu leurs ancres dans le nouveau texte (voir
+[Ancres et modifications](/fr/docs/integration-anchors)). La
+[visionneuse](/fr/docs/integration-viewer) le fait pour vous lors de
+`setDocument` et de `setAnnotations`.

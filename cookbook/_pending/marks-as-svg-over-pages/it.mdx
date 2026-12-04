@@ -1,0 +1,54 @@
+---
+title: "Segni in SVG sopra immagini di pagina, per un rapporto"
+summary: "layoutAnnotations e annotationsSvg posano i segni di un correttore su immagini di pagina, senza visualizzatore: un rapporto che un CMS invia per e-mail."
+plain: "Due pagine di un bollettino di storia locale come semplici immagini, con sopra le correzioni di un redattore: una frase sostituita, una parola cancellata, un nome evidenziato, una nota e un'aggiunta."
+description: "Immagini di pagina fatte con renderPage e, sopra, i segni del correttore in SVG da postext/annotate: un rapporto di bozze senza visualizzatore."
+aliases: ["annotationsSvg", "layoutAnnotations", "rapporto di bozze", "bozze corrette", "immagine di pagina", "e-mail di revisione", "PDF di commenti"]
+pageNotes: { "1": "La prima pagina del bollettino: un occhiello verde, il titolo The last run of the Number 7 e un filetto corto, poi testo giustificato sotto piccoli sottotitoli in un bastoni.", "2": "La seconda pagina, con il nome del bollettino e il folio nella testatina e le ultime due sezioni dell'articolo." }
+---
+
+## Che cosa comporrai
+
+Un rapporto di bozze del bollettino di storia locale di Harwick, senza visualizzatore: le due pagine di un articolo su una linea tranviaria chiusa, ognuna come PNG, e sopra ogni immagine i segni lasciati da un correttore. Un'espressione è cancellata e sostituita, una parola soppressa, un nome evidenziato da verificare, un numero di vettura ha una nota a margine e c'è un'aggiunta. Sotto le pagine, un elenco numerato riporta ogni segno con la sua pagina e le sue parole. Un sistema di contenuti costruisce lo stesso HTML sul suo server e lo invia per e-mail, o lo stampa come PDF di commenti.
+
+## Preparazione
+
+### 1 · Componi le pagine come le ha il libro
+
+<Excerpt region="bulletin" />
+
+Il rapporto mostra le pagine vere, quindi il bollettino mantiene il suo progetto: un'apertura breve con il nome del bollettino come occhiello e una testatina con il folio. Niente nella configurazione sa dei segni.
+
+### 2 · Conserva i segni come intervalli del Markdown
+
+<Excerpt region="marks" />
+
+Ogni segno è un record del sito: un id, un tipo e un intervallo di posizioni nel Markdown, con il testo nuovo di una sostituzione o di un'aggiunta e l'etichetta di una nota. Un'aggiunta segna un punto, quindi il suo intervallo comincia e finisce nella stessa posizione. Il campo `comment` è del sito; `layoutAnnotations` lo ignora, e l'elenco sotto le pagine lo stampa.
+
+### 3 · Posa su ogni immagine un SVG della stessa misura
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `renderPage` dipinge la pagina al doppio della sua misura e l'immagine tiene quella bitmap; qualunque immagine di pagina va bene allo stesso modo, un PNG di `postext images` o di una cache di pagine. `annotationsSvg` scrive i segni di una pagina come SVG in px di pagina con `viewBox`, quindi scala con l'immagine quando entrambe riempiono la stessa scatola. Ogni segno è un `<g data-annotation="m4">`, a cui l'elenco può rimandare e che il CSS può stilizzare. La documentazione dei [segni di annotazione](/it/docs/integration-marks) descrive ogni tipo.
+
+## Varianti
+
+### Fondi ogni pagina in un solo PNG per un'e-mail
+
+Molti programmi di posta non disegnano l'SVG in linea; dipingi i segni sul canvas della pagina con `paintAnnotations` (importata accanto ad `annotationsSvg`) e invia un'unica immagine.
+
+```diff
+-  image.src = renderPage(page, doc, { scale: 2 }).toDataURL('image/png');
++  const canvas = renderPage(page, doc, { scale: 2 });
++  const ctx = canvas.getContext('2d');
++  paintAnnotations(ctx, shapes, { pageIndex, scale: 2 });
++  image.src = canvas.toDataURL('image/png'); // the page and its marks in one bitmap
+-  figure.innerHTML = annotationsSvg(shapes, page, { pageIndex });
+```
+
+### Porta tutte le note nel margine esterno
+
+La bandierina di una nota va per impostazione nel margine più vicino; `noteSide: 'end'` le manda tutte nel margine destro di questa pagina, che si legge da sinistra a destra.
+
+```diff
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+```

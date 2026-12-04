@@ -12,7 +12,7 @@ export interface DocAnchor {
 }
 
 export interface Taxonomy {
-  parts: { id: PartId; number: "I" | "II" | "III"; color: PartColor; title: Localized }[];
+  parts: { id: PartId; number: "I" | "II" | "III" | "IV"; color: PartColor; title: Localized }[];
   chapters: { id: ChapterId; number: number; part: PartId; title: Localized; intro: Localized }[];
   genres: { id: GenreId; title: Localized }[];
   outputs: { id: OutputId; title: Localized }[];

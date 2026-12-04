@@ -1,0 +1,54 @@
+---
+title: "Anmerkungen als SVG über Seitenbildern, für einen Bericht"
+summary: "layoutAnnotations und annotationsSvg legen Korrekturzeichen über einfache Seitenbilder, ohne Betrachter: ein Bericht, den ein CMS per E-Mail verschickt."
+plain: "Zwei Seiten eines Heimatgeschichtsblatts als einfache Bilder, darüber die Korrekturen eines Redakteurs: eine ersetzte Wendung, ein gestrichenes Wort, ein markierter Name, eine Notiz und eine Einfügung."
+description: "Seitenbilder aus renderPage mit den Korrekturzeichen als SVG aus postext/annotate darüber: ein Korrekturbericht ohne Betrachter, für E-Mail oder Druck."
+aliases: ["annotationsSvg", "layoutAnnotations", "Korrekturbericht", "korrigierte Abzüge", "Seitenbild", "Korrektur-E-Mail", "Kommentar-PDF"]
+pageNotes: { "1": "Die erste Seite des Blatts: eine grüne Dachzeile, der Titel The last run of the Number 7 und eine kurze Linie, darunter Blocksatz mit kleinen Zwischenüberschriften in einer Grotesk.", "2": "Die zweite Seite mit dem Namen des Blatts und der Seitenzahl im Kolumnentitel und den letzten beiden Abschnitten des Artikels." }
+---
+
+## Was Sie setzen
+
+Ein Korrekturbericht für das Heimatgeschichtsblatt von Harwick, ohne Betrachter: die zwei Seiten eines Artikels über eine stillgelegte Straßenbahnlinie, jede als PNG, und über jedem Bild die Zeichen, die ein Korrektor hinterlassen hat. Eine Wendung ist gestrichen und ersetzt, ein Wort getilgt, ein Name zur Prüfung markiert, eine Wagennummer trägt eine Randnotiz, und eine Einfügung ist angezeigt. Unter den Seiten nennt eine nummerierte Liste jedes Zeichen mit Seite und Wortlaut. Ein Content-System baut dasselbe HTML auf seinem Server und verschickt es per E-Mail oder druckt es als Kommentar-PDF.
+
+## Zubereitung
+
+### 1 · Die Seiten so setzen, wie das Buch sie hat
+
+<Excerpt region="bulletin" />
+
+Der Bericht zeigt die echten Seiten, also behält das Blatt seine Gestaltung: eine kurze Eröffnung mit dem Namen des Blatts als Dachzeile und ein Kolumnentitel mit der Seitenzahl. Nichts in der Konfiguration weiß von den Zeichen.
+
+### 2 · Die Zeichen als Bereiche des Markdown speichern
+
+<Excerpt region="marks" />
+
+Jedes Zeichen ist ein Datensatz der Website: eine id, eine Art und ein Bereich von Positionen im Markdown, dazu der neue Text einer Ersetzung oder Einfügung und die Beschriftung einer Notiz. Eine Einfügung markiert einen Punkt, ihr Bereich beginnt und endet also an derselben Position. Das Feld `comment` gehört der Website; `layoutAnnotations` übergeht es, die Liste unter den Seiten druckt es.
+
+### 3 · Über jedes Bild ein SVG derselben Größe legen
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `renderPage` malt die Seite in doppelter Größe, und das Bild behält diese Bitmap; jedes Seitenbild taugt ebenso, ein PNG aus `postext images` oder aus einem Seiten-Cache. `annotationsSvg` schreibt die Zeichen einer Seite als SVG in Seiten-px mit `viewBox`, es skaliert also mit dem Bild, wenn beide dieselbe Box füllen. Jedes Zeichen ist ein `<g data-annotation="m4">`, auf das die Liste verweisen und das CSS gestalten kann. Die Dokumentation zu den [Anmerkungszeichen](/de/docs/integration-marks) beschreibt jede Art.
+
+## Varianten
+
+### Jede Seite für eine E-Mail zu einem PNG verschmelzen
+
+Viele E-Mail-Programme zeichnen kein eingebettetes SVG; malen Sie die Zeichen mit `paintAnnotations` (neben `annotationsSvg` importiert) auf das Canvas der Seite und verschicken Sie ein einziges Bild.
+
+```diff
+-  image.src = renderPage(page, doc, { scale: 2 }).toDataURL('image/png');
++  const canvas = renderPage(page, doc, { scale: 2 });
++  const ctx = canvas.getContext('2d');
++  paintAnnotations(ctx, shapes, { pageIndex, scale: 2 });
++  image.src = canvas.toDataURL('image/png'); // the page and its marks in one bitmap
+-  figure.innerHTML = annotationsSvg(shapes, page, { pageIndex });
+```
+
+### Alle Notizen auf den äußeren Rand setzen
+
+Die Fahne einer Notiz geht standardmäßig auf den näheren Rand; `noteSide: 'end'` schickt alle auf den rechten Rand dieser Seite, die von links nach rechts gelesen wird.
+
+```diff
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+```

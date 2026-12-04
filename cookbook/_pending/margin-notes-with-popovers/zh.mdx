@@ -1,0 +1,50 @@
+---
+title: "页边批注，以及按页面坐标放置的弹出框"
+summary: "批注标记给文字着色并在外侧页边插上旗标；点击后，用 rangeRects 和 pageToClient 把批注放进文字下方的弹出框。"
+plain: "一段博物馆展品说明，带着审稿人的批注。每条批注给文字着色，并用虚线连到宽阔右页边的编号小旗。点一下小旗，批注就在那段文字正下方的小框里打开。"
+description: "根据 Markdown 范围在 postext-viewer 中放置页边批注，并用 rangeRects 和 pageToClient 按页面坐标把弹出框放在批注文字下方。"
+aliases: ["页边批注", "批注旗标", "弹出框", "pageToClient", "页面坐标", "annotationclick", "noteSide", "页面上的评论"]
+pageNotes: { "1": "一页展品说明，标题 A calculator from the sea 为铜色无衬线体；四段文字涂成紫色，各用虚线连到右页边带编号的紫色小旗，第二段下方有一个标题为 Note 2 的白色弹出框。" }
+---
+
+## 成品一览
+
+一段博物馆展品说明，讲安提基特拉机械，展览编辑看到的是带审稿人批注的版本。四条批注各自给文字着色，并用虚线连到宽阔外侧页边上的编号小旗。批注 2 是打开的：一个装着审稿人意见的弹出框就在所指文字的正下方，尖角指着最后一个词。点另一面小旗或着色的文字，弹出框就移过去；滚动页面或改变窗口大小，它也跟着文字走。
+
+## 做法
+
+### 1 · 给旗标留出页边
+
+<Excerpt region="page" />
+
+42 mm 的外侧页边能容下旗标，又不挤占正文。查看器的 `marks` 选项把 `noteSide: 'end'` 传给标记布局，所以所有旗标都在右页边；不设置时，每面旗标落在离它那一行较近的页边。高度相同的旗标沿页边往下排，互不重叠；太长的标签会用省略号截断。
+
+### 2 · 把批注存为带标签的范围
+
+<Excerpt region="notes" />
+
+批注标记只需要一个范围和一个短的 `label`（数字或首字母）放在旗上。批注正文、作者和讨论都留在网站的记录里；标记只说明它们属于哪里。
+
+### 3 · 按页面坐标放置弹出框
+
+代码就是上面的[简短回答](#简短回答)。`rangeRects` 以页面 px 给出被批注文字的各个片段；把最后一个片段的左下角交给 `pageToClient`，得到窗口 px，可直接用于 `position: fixed` 的元素。查看器在第一帧报告初始缩放，所以监听 `zoomchange` 能在页面画好后重新放置初始的弹出框；在 `view.element` 上监听滚动，就能让它一直待在文字下方。
+
+## 变化
+
+### 鼠标悬停时打开批注
+
+`hover` 事件带有指针下各标记的 id，最上面的排在前面。
+
+```diff
+ view.on('annotationclick', ({ id }) => show(id)); // a flag or the tinted words
++view.on('hover', ({ annotations }) => annotations[0] && show(annotations[0]));
+```
+
+### 让每面旗标落在较近的页边
+
+在双栏页面上，左栏的批注就会落到左页边。
+
+```diff
+-  marks: { noteSide: 'end' }, // the flags in the outer margin, not the nearer one
++  marks: {}, // each flag in the margin nearer its words
+```

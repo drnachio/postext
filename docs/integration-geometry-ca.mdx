@@ -1,0 +1,147 @@
+{/* docs/integration-geometry-ca.mdx */}
+
+export const metadata = {
+  title: 'Integració: el text a la pàgina',
+  sidebarTitle: 'El text a la pàgina',
+  description: "rangeRects, caretRect, caretAt, wordAt, blockAt i wordRangeAt: on es pinta un rang del Markdown a les pàgines maquetades, i quina posició, paraula o bloc hi ha sota un punt, en pàgines justificades, de dreta a esquerra, verticals i compostes",
+  lang: 'ca',
+  lastUpdated: '2026-12-04',
+  readingTime: '8 min',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "Aquesta pàgina és per a desenvolupadors. Mostra com saber on es dibuixen en una pàgina unes quantes paraules del text, en forma de caixes sobre les quals es pot pintar. També mostra el camí contrari: quina lletra o quina paraula hi ha sota el punt on algú ha fet clic. Totes dues coses funcionen en pàgines de dreta a esquerra, en columnes verticals i en marcs girats. Els números són posicions al text Markdown, de manera que coincideixen amb el que desa el sistema.",
+};
+
+# El text a la pàgina
+
+**D'un rang del Markdown a caixes a la pàgina, i d'un punt de la pàgina de tornada al Markdown.**
+
+Aquestes crides llegeixen un document maquetat (un `VDTDocument` de
+`buildDocument` o del [worker de maquetació](/ca/docs/configuration-programmatic-usage))
+i col·loquen el text amb el mateix codi amb què el pinten els renderitzadors
+de canvas, HTML i PDF: espais justificats, guions afegits a final de línia,
+línies bidireccionals, pàgines de dreta a esquerra i verticals, caplletres,
+títols de bandes d'obertura, marcs compostos girats o escalats, bafarades de
+còmic.
+
+Dues unitats les travessen totes:
+
+- Les **posicions** són índexs UTF-16 al fitxer Markdown del capítol, comptant el front matter, tal com les compten `sourceAt` i cada `sourceStart` del VDT. Un rang és `{ start, end }`, amb el final exclòs.
+- Les **coordenades** són px de pàgina al full, des de la seva cantonada superior esquerra (el full inclou la sang quan la pàgina porta marques de tall). Multiplica-les per l'escala a què has pintat la pàgina.
+
+## On cau un rang: `rangeRects`
+
+```js
+import { buildDocument, renderPage, rangeRects } from 'postext';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+const doc = buildDocument({ markdown }, config);
+
+const start = markdown.indexOf('the hives');
+const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
+// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+//    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
+```
+
+Un rang dona un tros per cada tram de línia: un rang que es parteix entre dues
+línies en dona dos, i un que travessa un salt de pàgina, dos trossos en dues
+pàgines. Cada tros té:
+
+| Camp | Què és |
+|---|---|
+| `pageIndex` | La pàgina on és. |
+| `blockId` | El bloc on és (un paràgraf, un títol, el bloc d'una cel·la de taula, una bafarada). |
+| `rect` | Els seus límits alineats amb els eixos al full: n'hi ha prou per a un ressaltat en una pàgina sense girar. |
+| `quad` | Les seves quatre cantonades en l'ordre de la mateixa línia (a dalt a l'esquerra, a dalt a la dreta, a baix a la dreta, a baix a l'esquerra segons avança la línia). En una pàgina vertical o en un marc girat no és un rectangle del full: dibuixa el polígon. |
+| `baseline` | La línia de base sota el tros, del principi al final. Un subratllat la segueix. |
+| `upright` | Activat quan `rect` coincideix exactament amb el tros. |
+| `fontSize` | El cos del text en px, per a les marques que componen text propi. |
+
+Per ressaltar una selecció en una pàgina pintada amb `renderPage`:
+
+```js
+const scale = 2;
+const canvas = renderPage(doc.pages[0], doc, { scale });
+const ctx = canvas.getContext('2d');
+ctx.setTransform(scale, 0, 0, scale, 0, 0);
+ctx.fillStyle = 'rgb(47 111 214 / 0.3)';
+for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
+  ctx.beginPath();
+  piece.quad.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.fill();
+}
+```
+
+<CodePenExample name="geometry-highlight" title="Postext · la paraula sota un clic" description="Fes clic en una paraula d'una pàgina pintada amb renderPageToCanvas: wordAt en dona el rang al Markdown i rangeRects la ressalta." height={560} />
+
+Els requadres, les figures i els altres blocs que no són text corregut no
+donen trossos; un rang que els cobreix dona els trossos del text que els
+envolta. El text amagat sota una banda d'obertura (el títol que la banda
+repeteix) queda fora, i els trossos els dona el títol de la banda.
+
+## Un cursor: `caretRect`
+
+`caretRect(doc, offset)` dona la línia d'un cursor al límit entre dos
+caràcters: `{ pageIndex, blockId, from, to }`, des de dalt de la línia de text
+fins al peu, en el marc de la línia. En una pàgina vertical el cursor travessa
+la columna. Retorna `null` per a una posició que no cau en cap text pintat.
+
+## Què hi ha sota un punt: `caretAt`, `wordAt`, `blockAt`
+
+```js
+canvas.addEventListener('click', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
+  const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
+
+  const hit = caretAt(doc, 0, x, y);
+  // { offset: 57, pageIndex: 0, blockId: 'b2' }, o null fora del text
+  const word = wordAt(doc, 0, x, y, markdown);
+  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  const block = blockAt(doc, 0, x, y);
+  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' }: el rang sencer del paràgraf
+});
+```
+
+- `caretAt` dona el límit entre caràcters més proper al punt, com un clic en un editor de text. Busca la línia més propera del bloc més proper, de manera que un clic en el blanc entre dues línies també cau en una d'elles. En una pàgina composta guanya el marc pintat a sobre.
+- `wordAt` amplia aquesta posició a la paraula que l'envolta, amb `Intl.Segmenter` en l'idioma del document (paraules xineses i japoneses incloses), i deixa fora les marques d'èmfasi del Markdown a les vores de la paraula. Rep el Markdown, o una funció `(chapter) => markdown` per al text que una història porta d'un altre capítol.
+- `blockAt` dona el bloc i el seu rang a l'original: un paràgraf per comentar-lo sencer.
+- `wordRangeAt(markdown, offset, { locale })` fa el pas de la paraula només sobre el Markdown, sense pàgina.
+
+## Capítols i llibres
+
+Un [llibre](/ca/docs/sandbox-books-saving) es maqueta capítol a capítol, i una
+pàgina pot portar text que una història ha portat d'un altre capítol
+(`VDTBlock.sourceChapter`). Les opcions diuen en quin Markdown es compten les
+posicions:
+
+```js
+rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
+caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3 } sobre text portat d'un altre capítol
+```
+
+- `ownChapter` és la posició del capítol que maqueta `doc`. Un `chapter` igual a aquesta, o cap, vol dir el fitxer del mateix document.
+- `pages: { from, to }` limita la cerca a una sèrie de pàgines, per a un document cosit a partir de diversos capítols.
+
+`caretAt` i `wordAt` posen `chapter` a la resposta quan el text sota el punt
+pertany a un altre capítol.
+
+## Modes d'escriptura i marcs
+
+Les crides no canvien. En una pàgina de dreta a esquerra el quadrilàter va de
+dreta a esquerra, de manera que `quad[0]` és l'extrem dret del tros. En una
+pàgina vertical (`layout.writingMode: 'vertical-rl'`) un tros és un segment de
+columna: el quadrilàter va de dalt a baix i el seu «costat de dalt» és el
+dret, de manera que un subratllat al llarg de `quad[0]`–`quad[1]` és la ratlla
+lateral que fan servir el xinès i el japonès. En un marc compost girat 30°, el
+quadrilàter està girat 30°.
+
+## Les peces de sota
+
+`postext/geometry` exporta les peces amb què es construeixen aquestes crides,
+per a un sistema que dibuixa el seu propi cursor o detecta els clics a la
+seva manera: `placeLineSegments` (cada segment d'una línia allà on es pinta),
+`sourceToPlainIndex` i `plainRangeInLine` (posicions del Markdown davant del
+text pintat), `blockFrameMatrix` i `intoBlockSpace` (la matriu d'un marc
+compost), `bandLineBoxes` (el títol d'una banda d'obertura), `sourceHitAt`.
+La previsualització en canvas del mateix Sandbox les fa servir.

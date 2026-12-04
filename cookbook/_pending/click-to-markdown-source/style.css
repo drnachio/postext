@@ -1,0 +1,26 @@
+/* The host's frame: the pages on the left, the Markdown on the right. Both scroll on their
+   own, so the frame gets a height: the window under the kit's bar. */
+main#pages {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: max(560px, calc(100vh - 44px)); gap: 0; padding: 0; justify-items: stretch;
+}
+#viewer { min-height: 0; }
+#viewer .postext-viewer { --pv-background: #0e1014; --pv-focus: #2a9aa6; }
+#source {
+  display: flex; flex-direction: column; min-height: 0; background: #15181d;
+  border-left: 1px solid #23262d; color: #c9ccd3;
+}
+#source h2 { margin: 0; padding: 14px 18px 4px; font: 600 13px/1.3 system-ui, sans-serif;
+  letter-spacing: .08em; text-transform: uppercase; color: #f4f1ea; }
+#where, #chain { margin: 0; padding: 0 18px 4px; font: 13px/1.4 system-ui, sans-serif;
+  color: #7fd0d8; font-variant-numeric: tabular-nums; }
+#chain { padding-bottom: 12px; color: #9aa0aa; border-bottom: 1px solid #23262d; }
+#lines { flex: 1; min-height: 0; overflow: auto; padding: 10px 0 40px; position: relative;
+  font: 12.5px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+#lines:focus-visible { outline: 2px solid #2a9aa6; outline-offset: -2px; }
+.row { display: grid; grid-template-columns: 3.2em 1fr; white-space: pre-wrap;
+  overflow-wrap: anywhere; padding-right: 18px; }
+.row::before { content: attr(data-n); padding-right: 1em; text-align: right; color: #5b616c; }
+.row mark { background: rgb(42 154 166 / .28); color: #f4f1ea; border-radius: 2px; }
+.row .caret { display: inline-block; width: 2px; height: 1.25em; margin: 0 -1px;
+  vertical-align: text-bottom; background: #34c27a; }

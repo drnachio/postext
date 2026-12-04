@@ -1,0 +1,51 @@
+---
+title: "Select on the page, read the Markdown range and text"
+summary: "postext-viewer reports a selection on the laid-out pages as a range of the Markdown, the Markdown it covers and its pieces line by line."
+plain: "An article on lighthouse lenses shown in a page viewer, with a panel beside it. When someone selects words on the page, the panel shows where those words sit in the source text and what the source says there, formatting marks included."
+description: "A selection on postext-viewer's pages read as a Markdown range: selectionchange gives offsets, Markdown and line pieces; setSelection restores one."
+question: "How do I get the Markdown range and the text of what an editor selects on the page?"
+aliases: ["selectionchange", "select event", "setSelection", "Markdown offsets", "source range", "text selection", "selected text"]
+pageNotes: { "1": "An article page with the title The lens that lit the coast in blue sans serif and justified serif text; a sentence under the subhead Cordouan, 1823 is shaded blue as the selection." }
+---
+
+## What you'll build
+
+A two-page article on lighthouse lenses, shown in a page viewer with a panel on its right, like the one a review tool keeps beside a passage under discussion. One sentence on the first page is selected, and the panel reads it back three ways: the range `{ start, end }` in the Markdown file, the Markdown inside it, where the italic French name keeps its asterisks, and the whole paragraph with the selection marked. Drag across other words and the panel follows while you drag.
+
+## Method
+
+### 1 · Lay out a page to select on
+
+<Excerpt region="page" />
+
+A plain magazine page: one justified column of Newsreader, Archivo headings in harbour blue and a folio at the foot. Selection works the same on any layout, columns, right-to-left and vertical pages included, because the viewer asks the layout where each line was painted.
+
+### 2 · Read the selection as Markdown
+
+The code is [the short answer](#the-short-answer) above. Pass `markdown` to `createViewer` and each `selectionchange` carries the range and the Markdown it covers. The range is a plain `{ start, end }`, so the core `rangeRects` places it on the pages without the viewer, one piece per line it crosses. The offsets count in the Markdown file, front matter included, so the paragraph around a selection is a slice of the same string, and a range saved today points at the same words tomorrow if the text has not changed.
+
+### 3 · Restore a saved selection
+
+<Excerpt region="restore" />
+
+`setSelection` takes a range from code and fires the same events as a drag, so the panel fills on its own. A tool reopening a comment's passage does this; [Anchors and edits](/en/docs/integration-anchors) keeps such a range valid after the text is edited.
+
+## Variations
+
+### Act only when the selection is made
+
+`selectionchange` fires on every step of a drag; `select` fires once, when the pointer is released or a word is double clicked.
+
+```diff
+-view.on('selectionchange', ({ range, text }) => {
++view.on('select', ({ range, text }) => {
+```
+
+### Read it at the width of the column
+
+At the column's width the selection is easier to drag with precision.
+
+```diff
+-  zoom: 'fit-page', labels: L.viewer,
++  zoom: 'fit-width', labels: L.viewer,
+```

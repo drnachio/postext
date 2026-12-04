@@ -80,6 +80,11 @@ const DOC_PAGES: Record<string, string> = {
   skill: "Agent-Skill",
   "command-line": "Command-Line",
   webmcp: "WebMCP",
+  integration: "Integration",
+  "integration-geometry": "Integration-Text-on-the-Page",
+  "integration-anchors": "Integration-Anchors-and-Edits",
+  "integration-marks": "Integration-Annotation-Marks",
+  "integration-viewer": "Integration-Page-Viewer",
 };
 
 /** The Configuration reference in reading order: the entry page, then the

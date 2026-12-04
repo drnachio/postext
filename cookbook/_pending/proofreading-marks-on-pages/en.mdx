@@ -1,0 +1,53 @@
+---
+title: "Proofreading marks: strike, replace and insert"
+summary: "An editor's corrections drawn on a laid-out story page in postext-viewer: struck words, replacements written above them and insertion carets."
+plain: "The first page of a short story with an editor's corrections on it, as a proofing tool shows them: crossed-out words, new words written above the old ones, and a small caret where a word goes in. A list beside the page names each one."
+description: "Strike, replace and insert marks over postext-viewer pages: each correction a Markdown range with its new text; annotationclick ties a mark to its entry."
+question: "How do I show proofreading marks (deletions, replacements, insertions) on the laid-out pages?"
+aliases: ["proofreading", "proof corrections", "strike", "replace", "insert", "deletion mark", "caret", "annotationclick", "editor's marks"]
+pageNotes: { "1": "The opening page of the story Platform Two, its title in violet italic; red lines strike a doubled for and the word very, red labels write laid and received over lain and recieved, and a green caret with in marks a missing word." }
+---
+
+## What you'll build
+
+The opening page of a short story, *Platform Two*, with the copy editor's first-proof corrections on it. A doubled word and a stray *very* are struck through in red; *lain* and *recieved* are struck with the right words written on small labels just above them; a green caret under the line marks where *in* is missing. The list on the right holds the same five corrections, each with the words as they stand and what replaces them. Press a mark on the page, or tab to it and press Enter, and its entry is picked.
+
+## Method
+
+### 1 · Leave room between the lines
+
+<Excerpt region="page" />
+
+Replacement and insertion labels are set at 0.62 of the text's em and stand just over the line they correct, in the leading. A 10 pt face on 16 pt leaves them room, so a label covers little of the line above; on tight leading the labels sit on paper-coloured backdrops that keep both readable.
+
+### 2 · Store each correction as a range
+
+<Excerpt region="corrections" />
+
+A deletion and a replacement mark the words they change; a replacement also carries its new `text`. An insertion marks a point, so its range is empty (`start === end`) and the caret goes under the line at that offset. These are the same records `applyEdits` takes when the corrections are accepted.
+
+### 3 · Draw them and listen for presses
+
+The code is [the short answer](#the-short-answer) above. The viewer lays the marks out in each line's own frame, so a strike crosses the middle of the letters and a replacement stands over its words, also on right-to-left and vertical pages. `annotationclick` fires for a pointer press and for Enter or Space on a mark, since each mark is a button named "Replacement: laid" for the keyboard.
+
+## Variations
+
+### Accept every correction
+
+Import `applyEdits` from `https://esm.sh/postext/annotate`, write the corrections into the Markdown and show the new layout.
+
+```diff
+ view.on('annotationclick', ({ id }) => pick(id)); // pointer, Enter or Space
++const { markdown: fixed } = applyEdits(markdown, edits.map((e) => ({ ...e.range, text: e.text ?? '' })));
++view.setDocument(await buildDocumentWithFonts({ markdown: fixed }, config, kitFonts(FONTS)), fixed);
++view.setAnnotations([]);
+```
+
+### Set the labels in the book's face
+
+The marks set their own text in `system-ui` unless told otherwise.
+
+```diff
+   document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
++  marks: { fontFamily: 'Libre Caslon Text' },
+```

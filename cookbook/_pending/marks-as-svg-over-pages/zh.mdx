@@ -1,0 +1,54 @@
+---
+title: "页面图片上的 SVG 批注，用于报告"
+summary: "layoutAnnotations 和 annotationsSvg 把校对者的标记叠在普通的页面图片上，不用查看器：一份 CMS 可以用电子邮件发送或打印的校样报告。"
+plain: "一份地方史简报的两页，作为普通图片显示，上面画着编辑的修改：替换的词语、删去的词、高亮的人名、边注和插入的文字。页面下方是这些修改的编号列表。"
+description: "用 renderPage 生成页面图片，再用 postext/annotate 的 SVG 把校对标记叠在上面：一份不需要查看器的校样报告，可用于电子邮件或评注 PDF。"
+aliases: ["annotationsSvg", "layoutAnnotations", "校样报告", "带标记的校样", "页面图片", "审校邮件", "评注PDF"]
+pageNotes: { "1": "简报第一页：一行绿色眉题、标题 The last run of the Number 7 和一条短线，下面是两端对齐的正文和小号无衬线小标题。", "2": "第二页，书眉上有简报名称和页码，下面是文章的最后两节。" }
+---
+
+## 成品一览
+
+一份 Harwick 地方史简报的校样报告，不用查看器：一篇讲已停运电车线路的文章的两页，每页是一张 PNG，每张图片上叠着校对者留下的标记。一处词语被划掉并替换，一个词被删去，一个人名被高亮以待核实，一个车号旁有边注，还有一处插入。页面下方的编号列表列出每个标记所在的页和对应的文字。内容管理系统可以在服务器上生成同样的 HTML，用电子邮件发出，或者打印成一份评注 PDF。
+
+## 做法
+
+### 1 · 按书里的样子排页面
+
+<Excerpt region="bulletin" />
+
+报告显示的是真实的页面，所以简报保留自己的设计：一个简短的开篇，眉题是简报名称，书眉上有页码。配置里没有任何关于标记的内容。
+
+### 2 · 把标记存成 Markdown 的范围
+
+<Excerpt region="marks" />
+
+每个标记都是网站自己的一条记录：一个 id、一种类型和 Markdown 中的一段位置范围，另有替换或插入的新文字、边注的标签。插入标记的是一个点，所以它的范围起止于同一位置。`comment` 字段属于网站；`layoutAnnotations` 不读它，页面下方的列表会把它打印出来。
+
+### 3 · 在每张图片上叠一个同样大小的 SVG
+
+代码就是上面的[简短回答](#简短回答)。`renderPage` 以两倍尺寸绘制页面，图片保留这张位图；任何页面图片都一样可用，比如 `postext images` 生成的 PNG 或页面缓存里的图片。`annotationsSvg` 把一页的标记写成以页面 px 为单位、带 `viewBox` 的 SVG，所以两者填满同一个框时，它会随图片缩放。每个标记是一个 `<g data-annotation="m4">`，列表可以指向它，CSS 也可以给它加样式。[批注标记](/zh/docs/integration-marks)文档介绍了每种类型。
+
+## 变化
+
+### 把每页合成一张 PNG，用于电子邮件
+
+很多邮件客户端不绘制内嵌 SVG；用 `paintAnnotations`（和 `annotationsSvg` 一起导入）把标记画在页面的 canvas 上，只发送一张图片。
+
+```diff
+-  image.src = renderPage(page, doc, { scale: 2 }).toDataURL('image/png');
++  const canvas = renderPage(page, doc, { scale: 2 });
++  const ctx = canvas.getContext('2d');
++  paintAnnotations(ctx, shapes, { pageIndex, scale: 2 });
++  image.src = canvas.toDataURL('image/png'); // the page and its marks in one bitmap
+-  figure.innerHTML = annotationsSvg(shapes, page, { pageIndex });
+```
+
+### 把所有边注放到外侧页边
+
+边注的小旗默认放在较近的页边；`noteSide: 'end'` 把它们全部放到这张从左往右读的页面的右侧页边。
+
+```diff
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+```

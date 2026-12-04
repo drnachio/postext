@@ -1,0 +1,97 @@
+{/* docs/integration-marks-zh.mdx */}
+
+export const metadata = {
+  title: '集成：批注标记',
+  sidebarTitle: '批注标记',
+  description: 'layoutAnnotations在排好的页面上排布高亮、下划线、删除线、写在行间的替换文字、插入符号、页边附注和方框；paintAnnotations、annotationsSvg和annotationAt负责绘制标记，并按点查找标记',
+  lang: 'zh',
+  lastUpdated: '2026-12-04',
+  readingTime: '7分钟',
+  order: 59,
+  parent: 'integration',
+  plainSummary: "本页写给开发者。它说明怎样在页面上画校对符号：高亮、下划线、删除线、写在行上方的新词、表示此处插入文字的符号、页边的附注和方框。这些标记沿着文字行走，在从右向左排的页面和竖排的栏里也一样。标记可以画在canvas上，也可以输出为SVG图形，叠在页面图像上。点一下某个标记，就能知道是哪一个。",
+};
+
+# 批注标记
+
+**七种标记，按文字自身的坐标系排布，画在canvas上或输出为SVG。**
+
+`layoutAnnotations`把宿主系统的批注变成纸面上的绘图图元。它了解每一行，所以删除线在字母中部的高度穿过字母，替换文字写在被划掉的词上方的行距里，附注的旗标放到最近的页边，用虚线引线连到它所指的词。
+
+```js
+import { layoutAnnotations, paintAnnotations } from 'postext/annotate';
+
+const shapes = layoutAnnotations(doc, [
+  { id: 'c1', kind: 'highlight', range: { start: 41, end: 57 } },
+  { id: 'c2', kind: 'replace', range: { start: 87, end: 92 }, text: 'young bees' },
+  { id: 'c3', kind: 'note', range: { start: 110, end: 115 }, label: '3' },
+]);
+paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
+```
+
+## 标记的种类
+
+| 种类 | 画法 | 使用 |
+|---|---|---|
+| `highlight` | 在范围的每个片段上铺一层半透明色（35 %，`highlightOpacity`）。 | `color` |
+| `underline` | 基线下方的一条线；在竖排页面上，是栏右侧的旁线。 | `color` |
+| `strike` | 穿过字母中部的一条线。 | `color` |
+| `replace` | 删除线，并在被划掉的词上方、纸色底衬上写出`text`。 | `text`、`color` |
+| `insert` | 在`range.start`处、行下方的插入符号，上方写出`text`。 | `text`、`color` |
+| `note` | 给范围着色，并在页边放一个写有`label`的旗标，用虚线引线相连。 | `label`、`color` |
+| `box` | 围绕每个片段的轮廓线。 | `color` |
+
+批注写作`{ id, kind, range, text?, label?, color?, chapter? }`。`id`属于宿主系统，会由`annotationAt`原样返回。默认颜色（`DEFAULT_ANNOTATION_COLORS`）与白纸和深色纸（#1e1e1e）的对比度都至少为3:1。按作者或按状态给标记上色的宿主系统，传入`color`即可。
+
+标记怎样排自己的文字：
+
+- 替换文字和插入文字的字号取自被标记的文字（其em的0.62），字体为`fontFamily`（默认`system-ui, sans-serif`）。同一行上的两处替换文字会沿行推开，绝不重叠。
+- 在从右向左的页面上，文字按正确的方向阅读。在竖排页面上，文字正立，一个字一个字沿栏往下排。
+- 附注旗标沿页边堆叠，互不重叠，也不会超出页面。页边放不下的长标签用省略号截短；完整的标签仍保存在批注上，宿主系统可以在别处显示。`noteSide: 'start' | 'end'`指定使用哪一侧页边，而不是最近的一侧。
+- `measure(text, font)`代替浏览器的canvas测量，供Node或自有字体度量的宿主系统使用。`paper`是标签背后的颜色（默认白色）。
+
+## 图形
+
+每条批注在它涉及的每一页上给出一个`AnnotationShape`：
+
+```js
+{
+  id: 'c2', kind: 'replace', pageIndex: 0, color: '#d6322b',
+  primitives: [ /* polygon | line | text，按绘制顺序 */ ],
+  hitAreas:   [ /* 纸面上的多边形 */ ],
+  bounds:     { x, y, width, height },
+}
+```
+
+图元使用纸面上的页面px。宿主系统可以用自己的绘图代码（WebGL、PDF生成器）来画，也可以使用下面两个绘制函数之一。
+
+### 画在canvas上：`paintAnnotations`
+
+`paintAnnotations(ctx, shapes, { pageIndex, scale })`把一页的图形画在一个2D上下文上，上下文的原点是页面左上角。先画页面（`renderPage`、`renderPageToCanvas`），再画标记。上下文会恢复到调用前的状态。
+
+### 以SVG叠在图像上：`annotationsSvg`
+
+```js
+import { annotationsSvg } from 'postext/annotate';
+
+const svg = annotationsSvg(shapes, doc.pages[0], { pageIndex: 0 });
+overlay.innerHTML = svg; // 叠在页面的<img>上，尺寸相同
+```
+
+<CodePenExample name="marks-svg" title="Postext · 页面图像上的校对符号" description="以SVG在页面图像上排布高亮、替换、删除线、插入、下划线和附注标记，并找出点击处的标记。" height={600} />
+
+SVG与页面同样大小，`viewBox`以页面px为单位，所以会随下面的图像一起缩放。每个标记是一个`<g data-annotation="c2" data-kind="replace">`，可以用CSS设置样式，也能被事件找到。系统已经以图像形式持有页面时，就用这种方法加标记：命令行的`postext images`、页面缓存、为电子邮件渲染页面的服务器。
+
+## 点下面是哪个标记：`annotationAt`
+
+```js
+import { annotationAt } from 'postext/annotate';
+
+const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1']：最上层的在前
+```
+
+每个标记靠它的点击区域查找：范围的各个片段、它的线（留几px余量）、它的标签、它的旗标。一个点落在两个标记上时，两个都返回，按绘制顺序排列，最上层的在前。
+
+## 让图形保持最新
+
+图形属于某一次排版。文档重新排版后（文字变了，字号变了），先在新文字中解析批注的锚点，再重新排布批注（见[锚点与修改](/zh/docs/integration-anchors)）。[查看器](/zh/docs/integration-viewer)在`setDocument`和`setAnnotations`时会替你做这件事。

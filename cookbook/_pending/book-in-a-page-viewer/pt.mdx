@@ -1,0 +1,45 @@
+---
+title: "Um livro num visualizador de páginas: zoom e navegação"
+summary: "createViewer, do postext-viewer, mostra um capítulo diagramado como uma coluna de páginas num CMS, com o zoom e o contador do próprio site."
+plain: "Um capítulo de um manual de panificação mostrado página a página num site, como num sistema editorial. Botões aproximam e afastam, ajustam a página à janela e passam para a seguinte ou a anterior."
+description: "Um capítulo diagramado com postext e mostrado no postext-viewer: uma coluna de páginas, zoom, modos ajustados e um contador guiado pelos eventos."
+aliases: ["postext-viewer", "createViewer", "visualizador de páginas", "visualizador tipo PDF", "provas num CMS", "zoom", "contador de páginas"]
+pageNotes: { "1": "A abertura do capítulo: um pequeno antetítulo marrom, o título Keeping a levain e um fio curto; abaixo, a primeira página de texto justificado.", "2": "Uma página par com o fólio e o título do livro no cabeço e uma lista numerada de proporções de alimentação sob um intertítulo." }
+---
+
+## O que você vai compor
+
+O terceiro capítulo de *Flour, Water, Salt*, um manual de panificação em página de 140 × 210 mm, mostrado num site como um sistema editorial mostra as provas. As páginas descem por uma coluna escura, cada uma em sua folha branca, e acima delas há uma barra com os comandos de quem revisa: voltar e avançar, afastar e aproximar, ajustar à largura, ver a página inteira e um contador com a página atual e o total. A barra é do site. O visualizador pinta as páginas, acompanha a rolagem e avisa cada mudança de página e de zoom; o site desenha seus botões a partir desses avisos.
+
+## Preparo
+
+### 1 · Componha uma página que aguente a lupa
+
+<Excerpt region="book" />
+
+O visualizador chega a 300 %, então a página precisa aguentar: uma abertura rebaixada com um antetítulo tirado dos atributos do título e cabeços que mudam de lado com a página. A mesma configuração serviria para imprimir; o visualizador não acrescenta nada à diagramação.
+
+### 2 · Abra o visualizador e escute-o
+
+O código é [a resposta curta](#a-resposta-curta) acima. `createViewer` preenche o seu contêiner, que portanto precisa de uma altura, aqui a da janela menos a barra. No primeiro quadro o visualizador informa o zoom e a página em que abre, então a barra só escuta `zoomchange` e `pagechange`. Os botões de zoom multiplicam o zoom atual; o visualizador o limita a `minZoom` e `maxZoom` e mantém à vista o ponto onde se estava.
+
+### 3 · Dê nome a tudo na língua do leitor
+
+<Excerpt region="labels" />
+
+O visualizador nomeia a sua região e cada página para leitores de tela e anuncia o tamanho de uma seleção. Em inglês não precisa de nada; a edição espanhola passa as suas `labels`, e os botões da barra têm nome porque dois deles só mostram uma seta ou um sinal. A documentação do [visualizador de páginas](/pt/docs/integration-viewer) lista todos os rótulos e opções.
+
+## Variações
+
+### Abra na largura da coluna
+
+Para revisar, uma página tão larga quanto a janela se lê melhor que uma página inteira.
+
+```diff
+-  zoom: 'fit-page', // a whole page in view; a number is CSS px per page px
++  zoom: 'fit-width', // the page as wide as the container; the column scrolls
+```
+
+### Vire as páginas em 3D
+
+<RecipeLink slug="folio-book-on-a-desk">Um livro diagramado sobre a mesa</RecipeLink> abre o mesmo tipo de documento como um livro que o leitor folheia com a mão.

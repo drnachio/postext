@@ -1,0 +1,58 @@
+---
+title: "The same marks on right-to-left and vertical pages"
+summary: "One way of writing marks for an Arabic page set right to left and a Japanese page set in vertical columns: layoutAnnotations follows each page's lines."
+plain: "An Arabic page and a Japanese page shown side by side, each with the same four corrections: a highlight, a crossed-out word, a replaced word and a note. Under each page, a list says how many pieces each mark has and which way it runs."
+description: "Highlight, deletion, replacement and note marks on an Arabic right-to-left page and a Japanese vertical page, shown in postext-viewer, with rangeRects pieces."
+question: "How do I mark text on right-to-left and vertical pages?"
+aliases: ["right-to-left marks", "vertical text marks", "Arabic annotations", "Japanese annotations", "tategaki", "layoutAnnotations", "rangeRects quad"]
+pageNotes: { "1": "An Arabic page set right to left in Noto Naskh Arabic: a blue title, ورشة التجليد, and three justified paragraphs about a bookbinder's workshop.", "2": "A Japanese bunko page set in vertical columns in Noto Serif JP: a vermilion title, 駅前の時計店, and three paragraphs about a watch repairer." }
+---
+
+## What you'll build
+
+Two pages side by side, each in a page viewer: an Arabic page about a bookbinder's workshop, set right to left in Noto Naskh Arabic, and a Japanese bunko page about a watch repairer, set in vertical columns in Noto Serif JP. Each carries the same four marks a review tool would leave: a highlight, a deletion, a replacement and a numbered note. On the Arabic page the replacement reads right to left above the struck words; on the Japanese page the strike runs down the middle of the column and the replacement stands upright beside it. Under each page, a list gives each mark's pieces and the way the first one runs.
+
+## Method
+
+### 1 · Give each page its writing mode
+
+<Excerpt region="pages" />
+
+The Japanese page is the config, with `writingMode: 'vertical-rl'`; the Arabic one spreads it and changes the language, the trim and the face. `locale: 'ar'` sets the text right to left. The marks' code below never asks which page it is drawing on.
+
+### 2 · Write the marks the same way for both
+
+<Excerpt region="marks" />
+
+A mark is a range of the Markdown, so the Arabic and the Japanese lists are built by the same function from four phrases each. The replacement's text is in the page's own language, and the fonts load the characters of that text too, or the browser would set it in a fallback face.
+
+### 3 · Lay the marks out and paint them over each page
+
+The code is [the short answer](#the-short-answer) above. `layoutAnnotations` places each mark from the page's own lines: on the vertical page a strike crosses the column down its middle, a highlight broken by a column end gives two pieces, and the note's flag goes to the foot. The viewer paints the page; its layer gets a context in sheet px, the unit the shapes are in, so `paintAnnotations` draws them as they are. The [annotation marks](/en/docs/integration-marks) docs give every kind.
+
+### 4 · Read which way the text runs
+
+<Excerpt region="pieces" />
+
+`rangeRects` gives a piece for each run of a line, and its `quad` keeps the line's order: `quad[0]` to `quad[1]` runs leftwards on the Arabic page and downwards on the Japanese one. A host that draws its own underline or comment pin takes the direction from there instead of guessing it from the language.
+
+## Variations
+
+### Let the viewer lay out the marks
+
+The viewer's `annotations` option does the same layout and paint, and also names each mark for screen readers and reports it on `annotationclick`.
+
+```diff
+-  const shapes = layoutAnnotations(doc, marks, { fontFamily, paper: palette.paper });
+   createViewer(document.getElementById(id), {
+     document: doc, zoom: 'fit-page', gap: 16, selectable: false, labels: labels.viewer,
+-    // A layer paints on the page in sheet px, the unit the shapes are in.
+-    layers: [{ id: 'marks', paint: (ctx, { pageIndex }) =>
+-      paintAnnotations(ctx, shapes, { pageIndex }) }],
++    annotations: marks, marks: { fontFamily, paper: palette.paper }, // named for readers too
+   });
+```
+
+### Set a whole vertical novel
+
+<RecipeLink slug="bunko-novel-furigana">A bunko novel set vertically, with furigana</RecipeLink> sets a Japanese book on the same page, with ruby, a character grid and running heads down the fore-edge.

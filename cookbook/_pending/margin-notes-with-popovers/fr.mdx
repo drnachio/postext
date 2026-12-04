@@ -1,0 +1,50 @@
+---
+title: "Notes en marge, avec une bulle placée depuis la page"
+summary: "Les notes teintent leurs mots et les signalent dans la marge ; un clic ouvre la note dans une bulle placée sous les mots avec rangeRects et pageToClient."
+plain: "Un texte de salle de musée avec les notes d'une relectrice. Chaque note teinte ses mots et met une étiquette numérotée dans la marge droite, reliée par un pointillé. Un clic sur l'étiquette ouvre la note dans un encadré sous ses mots."
+description: "Des notes en marge dans postext-viewer à partir de plages du Markdown, et une bulle placée depuis les coordonnées de page avec rangeRects et pageToClient."
+aliases: ["notes en marge", "drapeaux de commentaire", "bulle", "pageToClient", "coordonnées de page", "annotationclick", "noteSide", "commentaires sur la page"]
+pageNotes: { "1": "Un texte de salle intitulé A calculator from the sea en linéale couleur bronze ; quatre passages sont teintés de violet, chacun relié par un trait pointillé à un drapeau violet numéroté dans la marge droite, et une bulle blanche titrée Note 2 se tient sous le deuxième passage." }
+---
+
+## Ce que vous allez composer
+
+Un texte de salle de musée sur la machine d'Anticythère, tel que l'éditrice de l'exposition le voit avec les notes de la relectrice. Chacune des quatre notes teinte ses mots et mène un trait pointillé jusqu'à un drapeau numéroté dans la large marge extérieure. La note 2 est ouverte : une bulle avec le commentaire de la relectrice se tient juste sous les mots qu'elle vise, sa pointe sur le dernier. Cliquez sur un autre drapeau, ou sur les mots teintés, et la bulle s'y déplace ; faites défiler ou redimensionnez, elle reste avec ses mots.
+
+## Préparation
+
+### 1 · Laisser une marge pour les drapeaux
+
+<Excerpt region="page" />
+
+Une marge extérieure de 42 mm accueille les drapeaux sans serrer le texte. L'option `marks` de la visionneuse passe `noteSide: 'end'` à la disposition des marques : tous les drapeaux vont dans la marge de droite ; par défaut, chacun prend la marge la plus proche de sa ligne. Les drapeaux à la même hauteur s'empilent le long de la marge sans se chevaucher, et une étiquette trop longue est coupée par des points de suspension.
+
+### 2 · Garder les notes comme des plages étiquetées
+
+<Excerpt region="notes" />
+
+Une marque de note demande une plage et une courte `label` pour son drapeau, un numéro ou une initiale. Le commentaire, son autrice et son fil restent dans les fiches du site ; la marque dit seulement où ils vont.
+
+### 3 · Placer la bulle depuis les coordonnées de page
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. `rangeRects` donne les morceaux des mots annotés en px de page ; le coin inférieur gauche du dernier morceau, passé à `pageToClient`, revient en px de la fenêtre, prêt pour un élément en `position: fixed`. La visionneuse signale son zoom d'ouverture dès sa première image : écouter `zoomchange` replace la bulle d'ouverture une fois les pages peintes, et un écouteur de défilement sur `view.element` la garde sous ses mots.
+
+## Variantes
+
+### Ouvrir une note au survol
+
+L'événement `hover` porte les identifiants des marques sous le pointeur, celle du dessus en premier.
+
+```diff
+ view.on('annotationclick', ({ id }) => show(id)); // a flag or the tinted words
++view.on('hover', ({ annotations }) => annotations[0] && show(annotations[0]));
+```
+
+### Laisser chaque drapeau prendre la marge la plus proche
+
+Dans une page à deux colonnes, les notes de la colonne de gauche iront alors dans la marge de gauche.
+
+```diff
+-  marks: { noteSide: 'end' }, // the flags in the outer margin, not the nearer one
++  marks: {}, // each flag in the margin nearer its words
+```

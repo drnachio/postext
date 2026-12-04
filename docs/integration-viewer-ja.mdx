@@ -1,0 +1,197 @@
+{/* docs/integration-viewer-ja.mdx */}
+
+export const metadata = {
+  title: '連携：ページビューアー',
+  sidebarTitle: 'ページビューアー',
+  description: 'postext-viewer：ページを表示し、選択と押下をMarkdownの範囲とオフセットで知らせ、注釈のマークを描き、ホスト用のレイヤーを各ページの上に用意し、ページ座標と画面座標を変換する埋め込み用のビューアー。Reactコンポーネントつき',
+  lang: 'ja',
+  lastUpdated: '2026-12-04',
+  readingTime: '12分',
+  order: 60,
+  parent: 'integration',
+  plainSummary: "このページは開発者向けです。1回の呼び出しで本のページをWebページの中に置ける、できあいのビューアーを紹介します。使う人はスクロールし、拡大縮小し、言葉を選ぶことができ、システムはそれがテキストのどの言葉かを知ることができます。システムはページの上に自分のマークを描き、自分のボタンを重ねて置けます。ビューアーはキーボードでも、スクリーンリーダーでも使えます。",
+};
+
+# ページビューアー
+
+**`postext-viewer`はページを表示し、Markdownの範囲で伝えます。何が選ばれたか、何が押されたか、マークをどこに置くか。**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+
+viewer.on('select', ({ range, text }) => {
+  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+});
+```
+
+ビューアーはコンテナいっぱいに広がるので、コンテナに高さを与えてください。ページはスクロールする縦の列に並び、`renderPageToCanvas`で、表示する大きさに画面のピクセル比を掛けた解像度で描かれます。描くのは見えているページと、その前後2ページずつだけです（`overscan`）。離れたページはメモリーを手放すので、600ページの本でもcanvasは数ページ分で済みます。
+
+`renderPage`と同じく、ビューアーが描く前に、文書が使うフォントを読み込み、画像を登録しておきます（`document.fonts.load`、`registerResourceImage`）。
+
+<CodePenExample name="viewer-basics" title="Postext · 埋め込み用のページビューアー" description="postext-viewerで、ページ上のテキストを選び、ハイライトやメモを付け、それを一覧にします。" height={640} />
+
+## オプション
+
+| オプション | 既定値 | 働き |
+|---|---|---|
+| `document` | | 組まれた文書。 |
+| `markdown` | | 文書を組んだもとのMarkdown。ダブルクリックでの語の選択、選択したテキスト、コピーに必要です。 |
+| `annotations` | `[]` | `postext/annotate`のマーク。 |
+| `zoom` | `'fit-width'` | 数値（ページpxあたりのCSS px）、`'fit-width'`、`'fit-page'`のいずれか。 |
+| `minZoom`、`maxZoom` | 0.1、8 | 数値で指定する倍率の下限と上限。 |
+| `gap` | 16 | ページの間と周りのCSS px。 |
+| `trim` | `false` | 裁ち落としとトンボを除いた仕上がりのページを表示する。座標は用紙のままです。 |
+| `selectable` | `true` | ドラッグでテキストを選ぶかどうか。 |
+| `overscan` | 2 | 見えているページの前後それぞれに、余分に描くページ数。 |
+| `render` | | `renderPageToCanvas`のオプション（`singleInk`、`printPreview`、`finishes`…）。 |
+| `geometry` | | 本の1章を表示するときの`{ ownChapter }`（[ページ上のテキスト](/ja/docs/integration-geometry#章と本)を参照）。 |
+| `marks` | | `layoutAnnotations`のオプション（`fontFamily`、`noteSide`、`paper`…）。 |
+| `layers` | `[]` | ホストのレイヤー。下から上の順。 |
+| `labels` | 英語 | ビューアーが読み上げ、名前に使う言葉。ホストの言語に合わせます。 |
+| `copyText` | Markdown | `(range, markdown) => string`：コピーでクリップボードに入れるもの。 |
+
+## イベント
+
+`viewer.on(type, handler)`は、そのハンドラーを外す関数を返します。
+
+| イベント | 発生するとき | 渡すもの |
+|---|---|---|
+| `selectionchange` | 選択が変わったとき。ドラッグ中も発生します。 | `range`（または`null`）、`text`、`rects` |
+| `select` | 選択が確定したとき。ポインターを離した、語をダブルクリックした、Shift + 矢印キー。 | 同上 |
+| `click` | ページ上で押したとき。 | `pageIndex`、`x`、`y`（ページpx）、`offset`、`chapter`、`blockId`、`annotations`（id、上にあるものが先）、`originalEvent` |
+| `hover` | ポインターが別のブロックや別のマークに移ったとき。 | `click`と同じ |
+| `annotationclick` | ポインターかキーボードでマークを押したとき。 | `id`、`annotation`、`pageIndex`、`originalEvent` |
+| `pagechange` | いちばん大きく見えているページが変わったとき。 | `pageIndex` |
+| `zoomchange` | 倍率が変わったとき（呼び出し、または合わせるモードでのサイズ変更）。 | `zoom` |
+| `render` | ページを描いたとき。 | `pageIndex` |
+
+最初のページは`createViewer`の次のフレームで描かれるので、その直後に加えたハンドラーも最初の`render`と`pagechange`を受け取れます。
+
+選択をコメントにする、ホスト側のコードの全体です。
+
+```js
+viewer.on('select', async ({ range }) => {
+  if (!range) return;
+  const body = prompt('Comment');
+  if (!body) return;
+  const anchor = textAnchor(markdown, range);
+  const saved = await api.createComment({ chapter, anchor, body }); // ホスト独自のAPI
+  viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
+  viewer.setSelection(null);
+});
+viewer.on('annotationclick', ({ id }) => openThread(id));
+```
+
+## メソッド
+
+| メソッド | 働き |
+|---|---|
+| `setDocument(doc, markdown?)` | 新しいレイアウトを表示する（編集のあと）。見えているページ、選択のオフセット、マークは保たれます。 |
+| `setMarkdown(md)` | 組み直さずにMarkdownを替える。 |
+| `setAnnotations(list)`、`annotations` | マークを置き換える。 |
+| `setSelection(range)`、`selection` | コードから範囲を選ぶ。`null`で解除。 |
+| `setZoom(zoom)`、`zoom` | 見えている位置を保ったまま拡大縮小する。 |
+| `goToPage(i)`、`pageIndex` | ページまでスクロールする。 |
+| `revealRange(range)`、`revealAnnotation(id)` | 範囲やマークが見えるところまでスクロールする。どのページにもなければfalse。 |
+| `rangeRects(range)` | 表示中の文書に対する`rangeRects`。 |
+| `pageToClient(page, x, y)`、`clientToPage(x, y)` | ページpxとビューポートpxの相互変換。ポップオーバーの配置に使う。 |
+| `pageElement(i)` | ページの要素。 |
+| `addLayer(layer)`、`removeLayer(id)`、`refreshLayers()` | ホストのレイヤー。 |
+| `destroy()` | ビューアーを取り除き、canvasを解放する。 |
+
+## ホストのレイヤー
+
+レイヤーは、ホストが持つものをページの上に描きます。コメントのピン、共同作業者のカーソル、翻訳メモリーの一致箇所の枠などです。
+
+```js
+viewer.addLayer({
+  id: 'pins',
+  // ページpxのcanvasに、マークより上に描く
+  paint(ctx, { pageIndex, page }) {
+    for (const c of commentsOn(pageIndex)) {
+      ctx.fillStyle = c.color;
+      ctx.beginPath();
+      ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+  // ページの上のDOM。そのCSS pxはページpx
+  mount(el, { pageIndex }) {
+    const root = createRoot(el);
+    root.render(<Avatars page={pageIndex} />);
+    return () => root.unmount();
+  },
+});
+```
+
+`mount`はページが描画の範囲に入ったときに実行され、その戻り値はページが範囲を出たときに実行されます。そのため、長い本でもホストのDOMは数ページ分を超えません。`refreshLayers()`は、ホストのデータが変わったあとでレイヤーを描き直し、マウントし直します。
+
+## キーボードとスクリーンリーダー
+
+- ビューアーはフォーカスできる領域で、名前は`labels.viewer`です。各ページには「Page 3 of 41」のような名前が付きます。
+- Page UpとPage Downで1ページ戻り、進みます。HomeとEndで最初と最後のページへ移ります。Ctrlまたは⌘と+、−で拡大縮小します。
+- Escapeで選択を解除します。Shift + ←と→で、選択の終わりを1文字動かします。
+- 各マークは、その言葉の上に重なるボタンで、「Replacement: young bees」のような名前を持ち、タブ順に入ります。EnterかSpaceで`annotationclick`が発生します。
+- 選択はライブリージョンで読み上げられます（「13 characters selected」）。
+
+`labels`で、これらをすべて翻訳できます。
+
+```js
+createViewer(el, {
+  document: doc,
+  labels: {
+    viewer: 'Páginas del libro',
+    page: 'Página {n} de {count}',
+    selection: '{count} caracteres seleccionados',
+    selectionCleared: 'Selección borrada',
+    kinds: { replace: 'Sustitución', note: 'Nota' },
+  },
+});
+```
+
+## 見た目
+
+ビューアーは小さなスタイルシートを1つ加えます。コンテナかその祖先のどれかに、次のカスタムプロパティを設定します。
+
+| プロパティ | 既定値 |
+|---|---|
+| `--pv-background` | `#e8e6e1` |
+| `--pv-page-background` | `#fff` |
+| `--pv-page-shadow` | 2層の柔らかい影 |
+| `--pv-selection` | `rgb(47 111 214 / .3)` |
+| `--pv-focus` | `#2f6fd6` |
+
+## React
+
+```jsx
+import { PostextViewer } from 'postext-viewer/react';
+
+function Proofs({ doc, markdown, marks, onComment }) {
+  const viewer = useRef(null);
+  return (
+    <PostextViewer
+      ref={viewer}
+      document={doc}
+      markdown={markdown}
+      annotations={marks}
+      onSelect={({ range }) => range && onComment(range)}
+      onAnnotationClick={({ id }) => openThread(id)}
+      style={{ height: '80vh' }}
+    />
+  );
+}
+```
+
+propsはオプションとイベントに対応します（`onSelect`、`onSelectionChange`、`onClick`、`onHover`、`onAnnotationClick`、`onPageChange`、`onZoomChange`、`onRender`）。`document`、`markdown`、`annotations`、`zoom`、`layers`、`selection`は、変わったときに動いているビューアーに反映されます。ハンドラーはレンダーのたびに新しい関数でもかまいません。refはビューアーのハンドルで、上のメソッドがすべて使えます。
+
+## ビューアーを使わない場合
+
+独自のページ表示（すでに描いているcanvas、ページ画像、3Dの本）を持つホストには、ビューアーは要りません。[ページ上のテキスト](/ja/docs/integration-geometry)と[注釈のマーク](/ja/docs/integration-marks)が、同じジオメトリとマークを呼び出しとして提供します。

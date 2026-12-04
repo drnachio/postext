@@ -1,0 +1,41 @@
+---
+title: "Aplicar els canvis acceptats i portar-hi les altres notes"
+summary: "applyEdits escriu al Markdown les correccions acceptades i hi porta l'àncora de cada nota, marcant les notes on ha caigut un canvi."
+plain: "Un article de revista amb quatre correccions proposades i tres notes d'una editora. S'accepten tres correccions i s'escriuen al text. Les notes es mouen amb les seves paraules, i la que ha vist canviar les seves queda marcada per tornar-hi."
+description: "Canvis acceptats escrits al Markdown amb applyEdits: notes i canvi rebutjat viatgen com a àncores, les tocades es marquen, esborrany i resultat de costat."
+aliases: ["applyEdits", "mapOffset", "acceptar canvis", "canvis suggerits", "control de canvis", "portar els comentaris", "àncores tocades"]
+pageNotes: { "1": "La primera pàgina del text nou: el títol blau Cómo se mueve un glaciar, els canvis acceptats tenyits de verd, la nota 1 al seu lloc i la nota 2 marcada en ambre perquè un canvi hi ha caigut a dins.", "2": "La segona pàgina: les seccions sobre mesurar el flux i sobre per què recula el front, amb la nota 3 portada al seu lloc nou." }
+---
+
+## Què compondràs
+
+Un reportatge de *Cuaderno de campo del hielo*, una pàgina de revista de 130 × 190 mm, mostrat dues vegades. A l'esquerra, l'esborrany amb quatre canvis proposats dibuixats com a signes de correcció i tres notes numerades de l'editora. A la dreta, el text després d'escriure al Markdown els tres canvis acceptats i compondre'l de nou: les paraules noves tenyides de verd, les notes mogudes amb les seves paraules, la supressió rebutjada encara oberta en gris i la nota 2 marcada en ambre, perquè un canvi acceptat va alterar les paraules on era.
+
+## Elaboració
+
+### 1 · Desa propostes i notes com a àncores
+
+<Excerpt region="records" />
+
+El pen col·loca cada registre sobre l'esborrany per les seves paraules, com un CMS els llegiria de les seves taules. Una proposta es converteix en un canvi, `{ start, end, text }`: amb els extrems iguals insereix, amb el text buit suprimeix. Una nota desa un `textAnchor`, el seu rang amb les paraules i una mica de context.
+
+### 2 · Aplica els canvis acceptats d'un sol cop
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. `applyEdits` rep tots els canvis en posicions de l'esborrany, en qualsevol ordre, així que el lloc web mai no ha de desplaçar un canvi per un altre. Retorna el Markdown nou, un `map` per a qualsevol altra posició i cada àncora portada a través dels canvis: desplaçada el que van afegir o treure els canvis anteriors, i `touched` quan un canvi hi va caure a dins. No cal cercar, així que una àncora portada així no pot quedar ambigua. `mapOffset` amb `'before'` col·loca cada text nou on ara comença.
+
+### 3 · Explica què vol dir cada color
+
+<Excerpt region="legends" />
+
+Una nota tocada porta un signe d'interrogació a la bandera i un altre color. Si la nota encara val per a «puede duplicarse» ho decideix l'editora; Postext només avisa que les paraules han canviat. Dos canvis que se superposen llancen un `RangeError`, perquè dues correccions a les mateixes paraules necessiten que algú triï.
+
+## Variants
+
+### Desa les àncores portades
+
+El lloc web escriu cada àncora portada a la seva fila, perquè la revisió següent parteixi del text nou.
+
+```diff
+ const { markdown: next, map, anchors } = applyEdits(markdown, accepted, kept);
++notes.forEach((n, i) => { n.anchor = anchors[i].anchor; }); // write these back to the rows
+```

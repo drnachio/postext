@@ -1,0 +1,46 @@
+---
+title: "A book in a page viewer: pages, zoom, navigation"
+summary: "createViewer from postext-viewer shows a laid-out chapter as a scrolling column of pages in a CMS, with the host's own zoom buttons and page counter."
+plain: "A chapter of a baking manual shown page by page inside a web page, the way an editing system would show it. Buttons above the pages zoom in and out, fit a page to the window and go to the next or previous page."
+description: "A chapter laid out with postext and shown in postext-viewer: a column of pages, zoom and fitted modes, and a page counter fed by the viewer's events."
+question: "How do I show a laid-out book inside my CMS, with zoom and page navigation?"
+aliases: ["postext-viewer", "createViewer", "page viewer", "PDF-style viewer", "proofs in a CMS", "zoom", "page counter"]
+pageNotes: { "1": "The chapter opener: a small brown kicker, the title Keeping a levain and a short rule, then the first page of justified text.", "2": "A verso with the folio and the book's title in the running head and a numbered list of feeding ratios under a subhead." }
+---
+
+## What you'll build
+
+The third chapter of *Flour, Water, Salt*, a baking manual on a 140 × 210 mm page, shown inside a web page the way an editing system shows proofs. The pages run down a dark column, each on its own sheet of white, and a toolbar above them carries the controls an editor reaches for: back and forward, zoom out and in, fit to the width, show a whole page, and a counter that reads "Page 2 of 3". The toolbar belongs to the host. The viewer paints the pages, follows the scroll, and reports each change of page and zoom; the host draws its buttons from those reports.
+
+## Method
+
+### 1 · Set a page worth looking at closely
+
+<Excerpt region="book" />
+
+A viewer zooms to 300 %, so the page has to hold up under it: a sunk opener with a kicker from the heading's attributes, and running heads that change side with the page. The same config would print; the viewer adds nothing to the layout.
+
+### 2 · Open the viewer and listen to it
+
+The code is [the short answer](#the-short-answer) above. `createViewer` fills its container, so the container gets a height, here the window less the toolbar. In its first frame the viewer reports the zoom and the page it opens on, so the toolbar only listens to `zoomchange` and `pagechange`. Zoom buttons multiply the current zoom; the viewer clamps it to `minZoom` and `maxZoom` and keeps the place in view.
+
+### 3 · Name everything in the reader's language
+
+<Excerpt region="labels" />
+
+The viewer names its region and each page for screen readers ("Page 3 of 41") and announces a selection's size. In English it needs nothing; the Spanish edition passes its own `labels`, and the toolbar's buttons get names of their own because two of them show only an arrow or a sign. The [page viewer](/en/docs/integration-viewer) docs list every label and option.
+
+## Variations
+
+### Open at the width of the column
+
+For proofreading, a page as wide as the window reads better than a whole page.
+
+```diff
+-  zoom: 'fit-page', // a whole page in view; a number is CSS px per page px
++  zoom: 'fit-width', // the page as wide as the container; the column scrolls
+```
+
+### Turn the pages in 3D
+
+<RecipeLink slug="folio-book-on-a-desk">A laid-out book on the desk</RecipeLink> opens the same kind of document as a book the reader turns by hand.

@@ -1,0 +1,51 @@
+---
+title: "Click on the page to find the source"
+summary: "sourceAt and caretAt turn a click on a laid-out page into a block of the Markdown and an offset; the CMS shows that line of the source, marked."
+plain: "A chapter of a bicycle repair manual shown as pages, with the text it was written in beside them. A click on a word of a page finds the same word in the text, marks its paragraph and shows its line number."
+description: "A click in postext-viewer goes back to the Markdown: sourceAt gives the paragraph, caretAt the character, and a source panel scrolls to the line."
+question: "How do I find which part of the Markdown a click on the page landed on?"
+aliases: ["sourceAt", "caretAt", "blockAt", "click to source", "jump to source", "source map", "page to Markdown", "edit this paragraph"]
+pageNotes: { "1": "The chapter's first page: the teal title Truing a wheel, an opening paragraph and the section What you need.", "2": "A verso with the folio and the book's title in the running head, and the sections on finding the wobble and which way to turn." }
+---
+
+## What you'll build
+
+A chapter of *The Home Bicycle Workshop* on a 148 × 210 mm page, shown in postext-viewer on the left, with its Markdown on the right as an editing system would keep it. A click anywhere on a page jumps the source panel to the line under the pointer: the paragraph is tinted in both places, a green caret stands at the character, and two status lines give the line, the column and the offset, and the chain of what is painted there. The card shows a click already made in the middle of a paragraph of the third section.
+
+## Method
+
+### 1 · Lay out a chapter in a design of its own
+
+<Excerpt region="book" />
+
+The page is a plain workshop manual: Source Serif 4 at 9.5 pt, IBM Plex Sans headings and running heads that change side with the page. Nothing in the layout is there for the click; any laid-out document answers the same calls.
+
+### 2 · Ask the layout what is under the point
+
+The code is [the short answer](#the-short-answer) above. The viewer's `click` event gives the page and the point in page px, and two calls read the layout at that point. `sourceAt` lists what is painted there, innermost first: the glyph, its line, its block, a box round it. A paragraph split across two pages answers with its whole range, and a running head answers with the config entry that set it, not with the Markdown. `caretAt` gives the character boundary nearest the point, as a click in a text editor does. Both count UTF-16 units of the file with its front matter, so the line and the column come from the Markdown itself.
+
+### 3 · Show the line in the source
+
+<Excerpt region="source" />
+
+The panel cuts each line where the block starts and ends and where the caret falls, so the mark and the caret sit on the same characters the page shows. The same two ranges go back to the viewer as a highlight and an insertion caret, which is how a reader checks that the jump landed where they meant.
+
+## Variations
+
+### Mark the word, not the paragraph
+
+`wordAt` widens the offset to the word under the point, in the document's language.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = wordAt(doc, pageIndex, x, y, markdown); // import wordAt from postext
+```
+
+### Mark the printed line
+
+The `line` element of the chain is the stretch of Markdown one line of the page sets, which is what a proofreader points at.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = chain.find((e) => e.level === 'line' && e.source.kind === 'markdown')?.source;
+```

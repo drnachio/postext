@@ -1,0 +1,50 @@
+---
+title: "Fare clic sulla pagina per trovare il sorgente"
+summary: "sourceAt e caretAt trasformano un clic su una pagina impaginata in un blocco del Markdown e una posizione; il CMS mostra quella riga, marcata."
+plain: "Un capitolo di un manuale di riparazione di biciclette mostrato come pagine, con accanto il testo da cui nascono. Un clic su una parola della pagina trova la stessa parola nel testo, ne marca il paragrafo e dà il numero di riga."
+description: "Un clic in postext-viewer riporta al Markdown: sourceAt dà il paragrafo, caretAt il carattere, e un pannello del sorgente salta a quella riga."
+aliases: ["sourceAt", "caretAt", "blockAt", "clic al sorgente", "salta al sorgente", "mappa delle origini", "dalla pagina al Markdown"]
+pageNotes: { "1": "La prima pagina del capitolo: il titolo verde petrolio Truing a wheel, un paragrafo d'apertura e la sezione What you need.", "2": "Una pagina pari con il folio e il titolo del libro nella testatina, e le sezioni su come trovare lo sbandamento e in che verso girare." }
+---
+
+## Che cosa comporrai
+
+Un capitolo di *The Home Bicycle Workshop* su pagina da 148 × 210 mm, mostrato a sinistra in postext-viewer, con il suo Markdown a destra come lo terrebbe un sistema editoriale. Un clic in qualsiasi punto di una pagina porta il pannello del sorgente alla riga sotto il puntatore: il paragrafo si colora da entrambe le parti, un cursore verde si ferma sul carattere e due righe di stato danno riga, colonna e posizione, e la catena di ciò che è dipinto lì. La scheda mostra un clic già fatto a metà di un paragrafo della terza sezione.
+
+## Preparazione
+
+### 1 · Componi un capitolo con un progetto proprio
+
+<Excerpt region="book" />
+
+La pagina è quella di un manuale d'officina senza fronzoli: Source Serif 4 a 9,5 pt, titoli in IBM Plex Sans e testatine che cambiano lato con la pagina. Niente dell'impaginazione è lì per il clic; ogni documento impaginato risponde alle stesse chiamate.
+
+### 2 · Chiedi all'impaginazione che cosa c'è sotto il punto
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. L'evento `click` del visualizzatore dà la pagina e il punto in pixel di pagina, e due chiamate leggono l'impaginazione in quel punto. `sourceAt` elenca ciò che è dipinto lì, dall'interno verso l'esterno: il glifo, la sua riga, il suo blocco, un riquadro intorno. Un paragrafo diviso fra due pagine risponde con tutto il suo intervallo, e una testatina risponde con la voce della configurazione che l'ha messa, non con il Markdown. `caretAt` dà il confine fra caratteri più vicino, come un clic in un editor di testo. Entrambe contano unità UTF-16 del file con il front matter, quindi riga e colonna si ricavano dal Markdown stesso.
+
+### 3 · Mostra la riga nel sorgente
+
+<Excerpt region="source" />
+
+Il pannello taglia ogni riga dove il blocco comincia e finisce e dove cade il cursore, così la marcatura e il cursore stanno sugli stessi caratteri che mostra la pagina. I due intervalli tornano al visualizzatore come evidenziazione e segno d'inserimento, e il lettore verifica che il salto sia arrivato dove voleva.
+
+## Varianti
+
+### Marca la parola, non il paragrafo
+
+`wordAt` allarga la posizione alla parola sotto il punto, nella lingua del documento.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = wordAt(doc, pageIndex, x, y, markdown); // import wordAt from postext
+```
+
+### Marca la riga stampata
+
+L'elemento `line` della catena è il tratto di Markdown che compone una riga della pagina, ed è ciò che indica chi corregge le bozze.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = chain.find((e) => e.level === 'line' && e.source.kind === 'markdown')?.source;
+```

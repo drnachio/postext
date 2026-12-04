@@ -1,0 +1,50 @@
+---
+title: "Fer clic a la pàgina per trobar l'original"
+summary: "sourceAt i caretAt converteixen un clic en una pàgina composta en un bloc del Markdown i una posició; el CMS mostra aquella línia de l'original, marcada."
+plain: "Un capítol d'un manual de reparació de bicicletes mostrat com a pàgines, amb el text d'on surten al costat. Un clic en una paraula de la pàgina troba la mateixa paraula al text, marca el paràgraf i en dona el número de línia."
+description: "Un clic a postext-viewer torna al Markdown: sourceAt dona el paràgraf, caretAt el caràcter, i un tauler amb l'original salta a aquella línia i la marca."
+aliases: ["sourceAt", "caretAt", "blockAt", "clic a l'original", "saltar a l'original", "mapa de procedència", "de la pàgina al Markdown"]
+pageNotes: { "1": "La primera pàgina del capítol: el títol Centrar una rueda en verd blavós, un paràgraf d'entrada i la secció Lo que hace falta.", "2": "Una pàgina parella amb el foli i el títol del llibre a la capçalera, i les seccions sobre trobar el ball i cap a on girar." }
+---
+
+## Què compondràs
+
+Un capítol d'*El taller de bicicletas en casa* en pàgina de 148 × 210 mm, mostrat a postext-viewer a l'esquerra, amb el seu Markdown a la dreta tal com el guardaria un sistema d'edició. Un clic en qualsevol punt d'una pàgina porta el tauler de l'original a la línia que hi ha sota el punter: el paràgraf es tenyeix als dos costats, un cursor verd se situa al caràcter i dues línies d'estat donen la línia, la columna i la posició, i la cadena del que hi ha pintat allà. La targeta mostra un clic ja fet al mig d'un paràgraf de la tercera secció.
+
+## Elaboració
+
+### 1 · Compon un capítol amb un disseny propi
+
+<Excerpt region="book" />
+
+La pàgina és la d'un manual de taller sense ornaments: Source Serif 4 a 9,5 pt, títols en IBM Plex Sans i capçaleres que canvien de costat amb la pàgina. Res de la composició hi és pel clic; qualsevol document compost respon a les mateixes crides.
+
+### 2 · Pregunta a la composició què hi ha sota el punt
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. L'esdeveniment `click` del visor dona la pàgina i el punt en píxels de pàgina, i dues crides llegeixen la composició en aquell punt. `sourceAt` enumera el que hi ha pintat allà, de dins cap a fora: el glif, la seva línia, el seu bloc, un requadre que l'envolti. Un paràgraf partit entre dues pàgines respon amb el rang sencer, i una capçalera respon amb l'entrada de la configuració que la va posar, no amb el Markdown. `caretAt` dona el límit entre caràcters més proper, com un clic en un editor de text. Totes dues compten unitats UTF-16 del fitxer amb el preàmbul, així que la línia i la columna surten del mateix Markdown.
+
+### 3 · Mostra la línia a l'original
+
+<Excerpt region="source" />
+
+El tauler talla cada línia on comença i acaba el bloc i on cau el cursor, de manera que la marca i el cursor queden sobre els mateixos caràcters que ensenya la pàgina. Els dos rangs tornen al visor com un ressaltat i un signe d'inserció, i així el lector comprova que el salt ha caigut on volia.
+
+## Variants
+
+### Marca la paraula, no el paràgraf
+
+`wordAt` amplia la posició a la paraula que hi ha sota el punt, en la llengua del document.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = wordAt(doc, pageIndex, x, y, markdown); // import wordAt from postext
+```
+
+### Marca la línia impresa
+
+L'element `line` de la cadena és el tram de Markdown que compon una línia de la pàgina, que és el que assenyala qui corregeix.
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = chain.find((e) => e.level === 'line' && e.source.kind === 'markdown')?.source;
+```

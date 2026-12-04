@@ -1,0 +1,51 @@
+---
+title: "Notas al margen, con una ventana colocada desde la página"
+summary: "Las notas tiñen sus palabras y las señalan en el margen; al pulsarlas, se abren en una ventana colocada bajo las palabras con rangeRects y pageToClient."
+plain: "Un texto de sala de un museo con las notas de una revisora. Cada nota sombrea sus palabras y pone una etiqueta numerada en el margen derecho, unida por una línea discontinua. Al pulsarla, la nota se abre en un recuadro bajo sus palabras."
+description: "Notas al margen en postext-viewer a partir de rangos del Markdown, y una ventana colocada desde coordenadas de página con rangeRects y pageToClient."
+question: "¿Cómo coloco una nota o una ventana emergente junto a un pasaje de la página compuesta?"
+aliases: ["notas al margen", "banderas de comentario", "ventana emergente", "pageToClient", "coordenadas de página", "annotationclick", "noteSide", "comentarios en la página"]
+pageNotes: { "1": "Un texto de sala titulado Una calculadora salida del mar en una sans color bronce; cuatro pasajes están teñidos de violeta, cada uno unido por una línea discontinua a una bandera violeta numerada en el margen derecho, y una ventana blanca encabezada Nota 2 aparece bajo el segundo pasaje." }
+---
+
+## Lo que vas a componer
+
+Un texto de sala de un museo sobre el mecanismo de Anticitera, tal como lo ve la editora de la exposición con las notas de la revisora. Cada una de las cuatro notas tiñe sus palabras y lleva una línea discontinua hasta una bandera numerada en el ancho margen exterior. La nota 2 está abierta: una ventana con el comentario de la revisora queda justo debajo de las palabras a las que se refiere, con la punta en la última de ellas. Pulsa otra bandera, o las palabras teñidas, y la ventana se traslada allí; desplaza la página o cambia el tamaño y sigue con sus palabras.
+
+## Elaboración
+
+### 1 · Deja un margen para las banderas
+
+<Excerpt region="page" />
+
+Un margen exterior de 42 mm acoge las banderas sin apretar el texto. La opción `marks` del visor pasa `noteSide: 'end'` a la composición de las marcas, así que todas las banderas van al margen derecho; por omisión cada una toma el margen más cercano a su línea. Las banderas que coinciden en altura se apilan margen abajo sin solaparse, y una etiqueta demasiado larga se corta con puntos suspensivos.
+
+### 2 · Guarda las notas como rangos con etiqueta
+
+<Excerpt region="notes" />
+
+Una marca de nota necesita un rango y una `label` corta para su bandera, un número o una inicial. El comentario, su autora y su hilo se quedan en los registros del sitio; la marca solo dice dónde van.
+
+### 3 · Coloca la ventana desde coordenadas de página
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `rangeRects` da los trozos de las palabras anotadas en px de página; la esquina inferior izquierda del último trozo, pasada a `pageToClient`, vuelve en px de la ventana del navegador, lista para un elemento con `position: fixed`. El visor comunica su zoom inicial en el primer fotograma, así que escuchar `zoomchange` vuelve a colocar la ventana inicial cuando las páginas ya están pintadas, y un oyente de desplazamiento en `view.element` la mantiene bajo sus palabras.
+
+## Variantes
+
+### Abre una nota al pasar el puntero
+
+El evento `hover` trae los ids de las marcas bajo el puntero, la de encima primero.
+
+```diff
+ view.on('annotationclick', ({ id }) => show(id)); // a flag or the tinted words
++view.on('hover', ({ annotations }) => annotations[0] && show(annotations[0]));
+```
+
+### Deja que cada bandera tome el margen más cercano
+
+En una página a dos columnas, las notas de la columna izquierda irán entonces al margen izquierdo.
+
+```diff
+-  marks: { noteSide: 'end' }, // the flags in the outer margin, not the nearer one
++  marks: {}, // each flag in the margin nearer its words
+```

@@ -1,0 +1,30 @@
+/* The host's frame: the viewer on the left, the selection panel on the right.
+   The viewer fills its container, so the container gets a height. */
+main#pages {
+  display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: max(560px, 100vh);
+  justify-items: stretch; gap: 0; padding: 0;
+}
+#viewer { min-height: 0; }
+#viewer .postext-viewer {
+  --pv-background: #dfe3e6;
+  --pv-selection: rgb(29 92 115 / .28);
+  --pv-focus: #1d5c73;
+}
+#panel {
+  overflow: auto; padding: 20px 22px; background: #fbfbf9; border-left: 1px solid #c9cfd4;
+  font: 15px/1.45 system-ui, sans-serif; color: #1b1f24;
+}
+#panel h2 { margin: 0 0 14px; font-size: 18px; }
+#panel .label {
+  margin: 18px 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: #4d5861;
+}
+#panel .value { margin: 0; font: 600 16px/1.4 ui-monospace, Menlo, monospace; }
+#panel .note { margin: 2px 0 0; color: #4d5861; font-size: 14px; }
+#panel pre {
+  margin: 0; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere;
+  background: #fff; border: 1px solid #d5dadf; border-radius: 6px;
+  font: 13.5px/1.5 ui-monospace, Menlo, monospace;
+}
+#panel mark { background: rgb(29 92 115 / .2); color: inherit; border-radius: 2px; }
+#panel.empty #details { display: none; }

@@ -1,0 +1,52 @@
+---
+title: "Marques de correcció: ratllar, substituir i inserir"
+summary: "Les correccions d'un editor sobre una pàgina de conte a postext-viewer: paraules ratllades, substitucions escrites a sobre i signes d'inserció."
+plain: "La primera pàgina d'un conte amb les correccions de l'editor, com les mostra una eina de proves: paraules ratllades, paraules noves escrites a sobre i una marca on falta una paraula. Una llista al costat les anomena."
+description: "Supressions, substitucions i insercions sobre pàgines de postext-viewer: cada correcció és un rang del Markdown amb el seu text; annotationclick l'enllaça."
+aliases: ["correcció de proves", "correccions", "ratllar", "substituir", "inserir", "marca de supressió", "signe d'inserció", "annotationclick", "marques de l'editor"]
+pageNotes: { "1": "La pàgina inicial del conte Andén dos, amb el títol en cursiva violeta; línies vermelles ratllen un el repetit i arriba, etiquetes vermelles escriuen había i recibido sobre habían i recivido, i una marca verda amb de assenyala una paraula que falta." }
+---
+
+## Què compondràs
+
+La pàgina inicial d'un conte, *Andén dos*, amb les correccions de primeres proves del corrector d'estil. Un *el* repetit i un *arriba* sobrer surten ratllats en vermell; *habían* i *recivido* estan ratllats amb la paraula bona escrita en una etiqueta petita just a sobre; una marca verda sota la línia assenyala on falta *de*. La llista de la dreta guarda les mateixes cinc correccions, cadascuna amb les paraules com són i el que les substitueix. Prem una marca a la pàgina, o arriba-hi amb el tabulador i prem Retorn, i la seva entrada queda triada.
+
+## Elaboració
+
+### 1 · Deixa aire entre les línies
+
+<Excerpt region="page" />
+
+Les etiquetes de substitució i d'inserció van a 0,62 del cos del text i s'aguanten just damunt la línia que corregeixen, a l'interlineat. Un cos 10 sobre 16 els deixa lloc, així que l'etiqueta tapa poc de la línia de dalt; amb l'interlineat just, les etiquetes porten un fons del color del paper que manté llegibles totes dues.
+
+### 2 · Desa cada correcció com un rang
+
+<Excerpt region="corrections" />
+
+Una supressió i una substitució marquen les paraules que canvien; la substitució porta a més el seu `text` nou. Una inserció marca un punt, així que el seu rang és buit (`start === end`) i la marca va sota la línia en aquest desplaçament. Són els mateixos registres que rep `applyEdits` quan s'accepten les correccions.
+
+### 3 · Dibuixa-les i atén les pulsacions
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. El visor compon les marques en el sentit de cada línia, així que el ratllat travessa el centre de les lletres i la substitució s'aguanta damunt les seves paraules, també en pàgines de dreta a esquerra i verticals. `annotationclick` es llança amb una pulsació del punter i amb Retorn o Espai sobre una marca, perquè cada marca és un botó per al teclat amb un nom com «Sustitución: había».
+
+## Variants
+
+### Accepta totes les correccions
+
+Importa `applyEdits` de `https://esm.sh/postext/annotate`, escriu les correccions al Markdown i mostra la composició nova.
+
+```diff
+ view.on('annotationclick', ({ id }) => pick(id)); // pointer, Enter or Space
++const { markdown: fixed } = applyEdits(markdown, edits.map((e) => ({ ...e.range, text: e.text ?? '' })));
++view.setDocument(await buildDocumentWithFonts({ markdown: fixed }, config, kitFonts(FONTS)), fixed);
++view.setAnnotations([]);
+```
+
+### Compon les etiquetes amb la lletra del llibre
+
+Les marques componen el seu propi text en `system-ui` si no se'ls diu una altra cosa.
+
+```diff
+   document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
++  marks: { fontFamily: 'Libre Caslon Text' },
+```

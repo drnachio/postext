@@ -1,0 +1,50 @@
+---
+title: "Âncoras após uma revisão: movidas, ambíguas ou órfãs"
+summary: "textAnchor guarda cada nota com as suas palavras e o contexto; resolveAnchor a encontra na revisão seguinte: no lugar, movida, ambígua ou órfã."
+plain: "Uma editora deixou cinco notas no rascunho de um guia de caminhadas e o autor o retocou. A página procura as palavras de cada nota no texto novo. Algumas estão onde estavam, outras se moveram, uma serve em três lugares e uma sumiu."
+description: "Notas de um rascunho guardadas como âncoras e procuradas no Markdown revisado com resolveAnchor: cada estado numa lista, as que restam como marcas."
+aliases: ["textAnchor", "resolveAnchor", "comentários após uma edição", "comentários desatualizados", "comentários órfãos", "reancorar", "âncoras robustas"]
+pageNotes: { "1": "A primeira página da caminhada revisada: o título verde Wenlow Edge and the Hollins, duas notas encontradas com bandeirinhas numeradas na margem e três lugares enquadrados em roxo onde poderia ir uma nota ambígua.", "2": "A segunda página: a volta à estação e uma seção sobre percursos mais curtos e mais longos, sem notas." }
+---
+
+## O que você vai compor
+
+Uma caminhada de *Walks from the Valley Station*, um guia em página de 135 × 200 mm. Uma editora deixou cinco notas no primeiro rascunho; depois o autor acrescentou uma frase, reescreveu outra e cortou uma terceira. O pen procura cada nota no texto revisado e mostra a resposta em dois lugares. A lista da direita dá a cada nota o seu estado: uma no lugar, duas movidas, uma ambígua entre três degraus de cerca e uma órfã. As páginas da esquerda trazem as notas que sobrevivem, numeradas na margem, e enquadram os três lugares a que a ambígua poderia se referir.
+
+## Preparo
+
+### 1 · Guarde uma âncora, não uma posição
+
+<Excerpt region="notes" />
+
+`textAnchor` guarda o intervalo, as palavras que ele cobria e 32 caracteres de cada lado. É JSON simples, feito para uma linha do banco de dados ao lado da nota. Um CMS a guarda quando a nota é escrita; o pen cria as âncoras sobre o rascunho para rodar sozinho.
+
+### 2 · Procure cada âncora no texto novo
+
+O código é [a resposta curta](#a-resposta-curta) acima. `resolveAnchor` tenta primeiro as posições guardadas, depois as palavras com todo o contexto em qualquer ponto do arquivo, depois com menos contexto e por fim as palavras sozinhas, e para no primeiro passo que dá uma resposta. Nunca escolhe entre dois lugares: a nota sobre "the stile" perdeu o contexto quando a frase foi reescrita, e as palavras sozinhas servem em três degraus, então a resposta é `ambiguous` com os três candidatos. O que desenhar para cada estado quem decide é o site.
+
+### 3 · Diga o que aconteceu com cada nota
+
+<Excerpt region="list" />
+
+Uma nota movida mostra a posição antiga e a nova; uma ambígua, os candidatos; a órfã conserva as palavras riscadas para que a editora ainda saiba do que ela tratava. Ao tocar numa nota, o visualizador rola até a sua marca com `revealAnnotation`.
+
+## Variações
+
+### Guarde mais contexto
+
+Um contexto mais longo distingue trechos que repetem as mesmas palavras, mas falha antes quando o texto em volta da nota é reescrito.
+
+```diff
+-  const anchor = textAnchor(earlier, { start, end: start + words.length }); // 32 chars a side
++  const anchor = textAnchor(earlier, { start, end: start + words.length }, { context: 64 });
+```
+
+### Pare antes das palavras sozinhas
+
+Com um `minContext` de 8, uma nota precisa de 8 caracteres sem mudança de cada lado, e as notas curtas viram `orphaned` em vez de casar com palavras comuns em outro lugar.
+
+```diff
+-  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor));
++  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor, { minContext: 8 }));
+```

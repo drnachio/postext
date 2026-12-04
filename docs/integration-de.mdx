@@ -1,0 +1,87 @@
+{/* docs/integration-de.mdx */}
+
+export const metadata = {
+  title: 'Integration: Postext in einem Redaktionssystem',
+  sidebarTitle: 'Integration',
+  description: 'Was Postext einem Content-Management-, Redaktions- oder Korrektursystem gibt, das gesetzte Seiten zeigt: Textgeometrie, Anker, die Überarbeitungen überstehen, Anmerkungszeichen und einen einbettbaren Seitenbetrachter, und was es dem Host überlässt',
+  lang: 'de',
+  lastUpdated: '2026-12-04',
+  readingTime: '6 min',
+  order: 56,
+  plainSummary: "Diese Seite richtet sich an Entwickler, die ein Redaktionssystem bauen, etwa ein Werkzeug, in dem Autoren schreiben und Lektoren korrigieren. Sie erklärt, was Postext ihnen gibt, um die echten Seiten eines Buchs in ihrem eigenen Werkzeug zu zeigen. Leser können Wörter auf einer Seite markieren, und das Werkzeug erfährt, welche Wörter des Textes das sind. Das Werkzeug kann Hervorhebungen, durchgestrichene Wörter und Notizen auf die Seiten zeichnen. Wer was ändern darf und was mit einer Notiz geschieht, bleibt Sache des Werkzeugs.",
+};
+
+# Integration
+
+**Ein Redaktionssystem zeigt die echten Seiten des Buchs, lässt auf seine Wörter zeigen und zeichnet eigene Markierungen darauf. Postext erledigt die Arbeit an der Seite; der Arbeitsablauf bleibt beim System.**
+
+Ein Team, das Bücher in einem Content-Management-System schreibt und
+korrigiert, möchte die Seiten so sehen, wie sie gedruckt werden, auf Seite 37
+einen Satz markieren, einen Kommentar daran hängen, ein Wort streichen und
+die Korrektur zwischen die Zeilen schreiben, und diesen Kommentar
+wiederfinden, nachdem der Autor den Absatz umgeschrieben hat. Jeder dieser
+Schritte muss wissen, wo ein Stück Text auf einer gesetzten Seite liegt, und
+genau das berechnet Postext.
+
+Die Integrations-API beantwortet vier Fragen, ausgedrückt im Markdown, in dem
+das Buch geschrieben ist:
+
+| Frage | Antwort | Wo |
+|---|---|---|
+| Wo auf den Seiten liegt dieser Bereich des Textes? | Gedrehte Rechtecke, eines pro Zeilenstück, auf jeder Seite und in jeder Schreibrichtung | [Text auf der Seite](/de/docs/integration-geometry) |
+| Welcher Offset des Textes, welches Wort, welcher Block liegt unter diesem Punkt? | `caretAt`, `wordAt`, `blockAt` | [Text auf der Seite](/de/docs/integration-geometry) |
+| Wo steht der Text eines Kommentars, nachdem der Autor ihn bearbeitet hat? | Anker mit Kontext, aufgelöst als exakt, verschoben, mehrdeutig oder verwaist; Änderungen, die die übrigen Anker mitnehmen | [Anker und Änderungen](/de/docs/integration-anchors) |
+| Wie zeichne ich eine Hervorhebung, eine Streichung, eine Ersetzung, eine Notiz? | Zeichen, im eigenen Bezugssystem des Textes angeordnet, auf ein Canvas gemalt oder als SVG geschrieben, unter einem Punkt wiedergefunden | [Anmerkungszeichen](/de/docs/integration-marks) |
+
+Der [Seitenbetrachter](/de/docs/integration-viewer) (`postext-viewer`) fügt
+die vier zusammen: Er zeigt die Seiten in einer scrollenden Spalte, meldet
+Auswahlen und Klicks als Bereiche und Offsets im Markdown, malt die Zeichen
+und gibt dem Host eigene Ebenen über jeder Seite.
+
+## Was beim Host bleibt
+
+Postext kennt weder Personen noch Rollen, Zustände oder Entscheidungen. In
+keinem dieser Pakete gibt es einen „Prüfer“, eine „ausstehende Änderung“ oder
+einen Knopf „Freigeben“, und es wird sie auch nicht geben. Ein
+Redaktionssystem hat bereits sein eigenes Modell dafür, wer was tun darf. Es
+speichert seine Kommentare und Vorschläge in seiner eigenen Datenbank. Es
+entscheidet, ob ein gestrichenes Wort ein Vorschlag, eine Anweisung oder eine
+bereits vorgenommene Änderung ist.
+
+Der Host bildet seine Datensätze auf das ab, was Postext versteht:
+
+- einen **Bereich** des Markdowns (`{ start, end }`, UTF-16-Offsets in der Datei des Kapitels, Frontmatter mitgezählt);
+- einen **Anker**, den Bereich mit dem Text, den er abdeckte, und etwas Kontext auf jeder Seite, zum Speichern neben dem Datensatz;
+- eine **Anmerkung**, einen Bereich mit einer Zeichenart (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`) und optional einer Farbe, einer Beschriftung oder einem Text.
+
+Alles andere (Diskussionen, Autoren, Benachrichtigungen, einen Vorschlag
+annehmen und ins Markdown schreiben) ist Code des Hosts. `applyEdits`
+schreibt das Markdown und verschiebt die übrigen Anker, aber ob es
+aufgerufen wird, entscheidet der Host.
+
+## Die Pakete
+
+| Einstieg | Wofür |
+|---|---|
+| `postext` | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, neben `buildDocument`, `renderPage` und `sourceAt` |
+| `postext/geometry` | Dieselben, dazu die Teile, aus denen sie gebaut sind (Zeilenplatzierung, Titel von Auftaktbändern, Rahmenmatrizen), für einen Host, der seinen eigenen Cursor malt |
+| `postext/annotate` | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
+| `postext-viewer` | `createViewer`, der einbettbare Betrachter; `<PostextViewer>` aus `postext-viewer/react` |
+
+```sh
+npm install postext postext-viewer
+```
+
+Alle laufen im Browser. `postext/geometry` und `postext/annotate` laufen auch
+in Node auf einem dort gesetzten Dokument (mit einem `OffscreenCanvas` wie
+`@napi-rs/canvas`), für einen Server, der Seitenbilder mit ihren Zeichen für
+eine E-Mail oder ein PDF mit Kommentaren erzeugt.
+
+## Wo Sie anfangen
+
+- Um Seiten zu zeigen und auf Auswahlen zu reagieren, beginnen Sie mit dem [Betrachter](/de/docs/integration-viewer). Das ist der kürzeste Weg: ein Aufruf, einige Ereignisse.
+- Um auf Seiten zu zeichnen, die Ihr System bereits zeigt (PNG-Dateien aus der [Kommandozeile](/de/docs/command-line), der HTML-Renderer, Ihr eigenes Canvas), verwenden Sie [Text auf der Seite](/de/docs/integration-geometry) und [Anmerkungszeichen](/de/docs/integration-marks), die SVG zum Überlagern eines Bildes liefern.
+- Damit Kommentare an ihrem Platz bleiben, während sich der Text ändert, lesen Sie [Anker und Änderungen](/de/docs/integration-anchors), bevor Sie Ihre Tabellen entwerfen: Speichern Sie Anker, keine bloßen Offsets.
+
+Die [Rezepte](/de/cookbook) haben einen Teil für Entwickler mit kleinen
+lauffähigen Beispielen für jeden Schritt, jedes mit eigenem CodePen.

@@ -1,0 +1,52 @@
+---
+title: "Korrekturzeichen: streichen, ersetzen und einfügen"
+summary: "Die Korrekturen eines Lektors auf einer gesetzten Erzählungsseite in postext-viewer: gestrichene Wörter, darübergeschriebener Ersatz und Einfügezeichen."
+plain: "Die erste Seite einer Erzählung mit den Korrekturen des Lektors, wie ein Korrekturwerkzeug sie zeigt: gestrichene Wörter, neue Wörter über den alten und ein kleines Zeichen, wo ein Wort fehlt. Eine Liste daneben nennt jede Korrektur."
+description: "Streichungen, Ersetzungen und Einfügungen auf postext-viewer-Seiten: jede Korrektur ein Markdown-Bereich; annotationclick verbindet sie mit der Liste."
+aliases: ["Korrekturlesen", "Korrekturen", "streichen", "ersetzen", "einfügen", "Tilgungszeichen", "Einfügezeichen", "annotationclick", "Lektoratszeichen"]
+pageNotes: { "1": "Die Anfangsseite der Erzählung Platform Two, der Titel kursiv in Violett; rote Linien streichen ein doppeltes for und das Wort very, rote Etiketten schreiben laid und received über lain und recieved, und ein grünes Zeichen mit in markiert ein fehlendes Wort." }
+---
+
+## Was Sie setzen
+
+Die Anfangsseite einer Erzählung, *Platform Two*, mit den Korrekturen des Lektorats in der ersten Fahne. Ein doppeltes Wort und ein überflüssiges *very* sind rot gestrichen; *lain* und *recieved* sind gestrichen, das richtige Wort steht auf einem kleinen Etikett direkt darüber; ein grünes Zeichen unter der Zeile markiert, wo *in* fehlt. Die Liste rechts hält dieselben fünf Korrekturen, jede mit den Wörtern, wie sie dastehen, und ihrem Ersatz. Drücken Sie auf ein Zeichen, oder springen Sie mit der Tabulatortaste hin und drücken Enter, und sein Eintrag wird gewählt.
+
+## Zubereitung
+
+### 1 · Raum zwischen den Zeilen lassen
+
+<Excerpt region="page" />
+
+Ersetzungs- und Einfügeetiketten stehen in 0,62 des Schriftgrads und sitzen direkt über der Zeile, die sie korrigieren, im Zeilenabstand. 10 pt auf 16 pt lassen ihnen Platz, das Etikett verdeckt also wenig von der Zeile darüber; bei engem Zeilenabstand haben die Etiketten einen papierfarbenen Grund, der beide lesbar hält.
+
+### 2 · Jede Korrektur als Bereich speichern
+
+<Excerpt region="corrections" />
+
+Streichung und Ersetzung markieren die Wörter, die sie ändern; die Ersetzung trägt außerdem ihren neuen `text`. Eine Einfügung markiert einen Punkt, ihr Bereich ist also leer (`start === end`), und das Zeichen steht an diesem Offset unter der Zeile. Es sind dieselben Einträge, die `applyEdits` bekommt, wenn die Korrekturen angenommen werden.
+
+### 3 · Zeichnen und auf Klicks hören
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. Der Betrachter legt die Zeichen im Rahmen jeder Zeile an: Der Strich kreuzt die Mitte der Buchstaben, die Ersetzung steht über ihren Wörtern, auch auf Seiten von rechts nach links und in senkrechter Schrift. `annotationclick` feuert bei einem Klick und bei Enter oder Leertaste auf einem Zeichen, denn jedes Zeichen ist eine Schaltfläche namens „Replacement: laid“ für die Tastatur.
+
+## Varianten
+
+### Alle Korrekturen annehmen
+
+Importieren Sie `applyEdits` aus `https://esm.sh/postext/annotate`, schreiben Sie die Korrekturen ins Markdown und zeigen Sie den neuen Satz.
+
+```diff
+ view.on('annotationclick', ({ id }) => pick(id)); // pointer, Enter or Space
++const { markdown: fixed } = applyEdits(markdown, edits.map((e) => ({ ...e.range, text: e.text ?? '' })));
++view.setDocument(await buildDocumentWithFonts({ markdown: fixed }, config, kitFonts(FONTS)), fixed);
++view.setAnnotations([]);
+```
+
+### Die Etiketten in der Schrift des Buches setzen
+
+Die Zeichen setzen ihren eigenen Text in `system-ui`, wenn man ihnen nichts anderes sagt.
+
+```diff
+   document: doc, markdown, zoom: 'fit-width', labels: L.viewer,
++  marks: { fontFamily: 'Libre Caslon Text' },
+```

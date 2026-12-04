@@ -1,0 +1,48 @@
+---
+title: "Your own canvas: renderPage, rangeRects and caretAt"
+summary: "A page view written by hand, without postext-viewer: renderPage paints each page once, rangeRects draws the selection and caretAt and caretRect place the caret."
+plain: "Two pages of a book about a lighthouse, shown inside a web page by code the site wrote itself. A passage is selected in blue, a thin orange caret stands in a word, and a bar above the pages shows the selected text."
+description: "A hand-built page view on a canvas: pages from renderPage, a selection from rangeRects, a caret from caretAt and caretRect, all in Markdown offsets."
+question: "How do I build my own page view on a canvas, with selection, without postext-viewer?"
+aliases: ["rangeRects", "caretAt", "caretRect", "renderPage", "custom page view", "text selection on canvas", "caret"]
+pageNotes: { "1": "The chapter opener: a small red kicker, the title The lamp room, and three paragraphs of justified text about the lighthouse's lens and clockwork.", "2": "A verso with the folio and the book's title in the running head, a small sans-serif subhead and the end of the chapter." }
+---
+
+## What you'll build
+
+The second chapter of *A Light on Skerry Rock*, a book about a lighthouse, in a page view the site writes itself. There is no viewer package: each page is a canvas of the host's, painted once by `renderPage`. Over the paint, the host draws a blue selection across a whole paragraph and an orange caret inside the word "clockwork". Press and drag on a page to select; move the pointer and the caret follows it, from one character boundary to the next. A bar above the pages gives the selection as Markdown with its offsets, which is what a review tool stores beside a comment.
+
+## Method
+
+### 1 · Set an ordinary book page
+
+<Excerpt region="book" />
+
+The page view knows nothing of the design: a sunk opener with a kicker from the heading's attributes, and running heads that change side with the page. A different config gives different pages and the same code draws on them.
+
+### 2 · Keep offsets, never pixels
+
+<Excerpt region="state" />
+
+The host holds three numbers: where a press began, where the pointer is now, and the caret. All three are offsets into the Markdown, so they mean the same thing after a zoom or a new layout, and they are what a comment keeps. The pen starts with a paragraph selected and the caret placed, so it shows its point before anyone touches it.
+
+### 3 · Paint the page, then draw on it in page px
+
+The code is [the short answer](#the-short-answer) above. Each page is painted once at the size it is shown, and a repaint copies that bitmap and sets the context's scale, so the pieces of `rangeRects` and the line of `caretRect` draw as they come, in page px. A piece is drawn from its `quad`, which is a rectangle here and a turned or vertical shape on other pages. `caretAt` turns the pointer, divided down to page px, into the nearest offset. The [text on the page](/en/docs/integration-geometry) docs give every field.
+
+## Variations
+
+### Select a word on a double click
+
+`wordAt` widens the offset under the point to the word around it, in the document's language (import it beside `caretAt`).
+
+```diff
++  view.canvas.addEventListener('dblclick', (e) => {
++    const r = view.canvas.getBoundingClientRect();
++    const word = wordAt(doc, view.pageIndex, (e.clientX - r.left) * (view.page.width / r.width),
++      (e.clientY - r.top) * (view.page.height / r.height), markdown);
++    if (!word) return;
++    Object.assign(state, { anchor: word.start, focus: word.end });
++    update();
++  });
+```

@@ -1,0 +1,24 @@
+/* The host's frame: the viewer fills the window, the popover floats over it.
+   The viewer fills its container, so the container gets a height. */
+main#pages { display: block; height: max(560px, 100vh); padding: 0; }
+#viewer { width: 100%; height: 100%; }
+#viewer .postext-viewer { --pv-background: #e9e5df; --pv-focus: #9a4b16; }
+/* Placed in window px from pageToClient, so fixed, not absolute. */
+#popover {
+  position: fixed; z-index: 2; width: 300px; margin-left: -12px; padding: 14px 16px 12px;
+  background: #fff; border: 1px solid #cfc7bc; border-radius: 8px;
+  box-shadow: 0 10px 30px -8px rgb(0 0 0 / .35); font: 15px/1.45 system-ui, sans-serif;
+  color: #211f1c;
+}
+#popover::before {
+  content: ''; position: absolute; top: -7px; left: 20px; width: 12px; height: 12px;
+  background: #fff; border: solid #cfc7bc; border-width: 1px 0 0 1px; transform: rotate(45deg);
+}
+#popover h3 { margin: 0; font-size: 15px; color: #6d3fbf; }
+#popover .by { margin: 0 0 8px; font-size: 13px; color: #5d5850; }
+#popover .body { margin: 0 0 10px; }
+#popover button {
+  min-height: 44px; padding: 0 14px; border: 1px solid #cfc7bc; border-radius: 6px;
+  background: #f6f3ee; font: inherit; color: inherit; cursor: pointer;
+}
+#popover button:focus-visible { outline: 2px solid #9a4b16; outline-offset: 2px; }

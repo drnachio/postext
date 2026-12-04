@@ -1,0 +1,50 @@
+---
+title: "跨修订的锚点：原位、移动、歧义或孤立"
+summary: "textAnchor 把每条批注连同它的文字和上下文一起保存；resolveAnchor 在下一版中找到它：原位、移动、歧义或孤立。"
+plain: "一位编辑在一本徒步指南的草稿上留了五条批注，之后作者改写了其中几处。页面在新文本里查找每条批注的文字。有的还在原处，有的移了位置，有一条能对上三个地方，还有一条已经不见了。找到的批注画在新页面上。"
+description: "在草稿上做的批注以锚点保存，用 resolveAnchor 在修订后的 Markdown 中查找：每种状态列在清单里，保留下来的批注作为标记画在页面上，方便核对。"
+aliases: ["textAnchor", "resolveAnchor", "编辑后的批注", "过时的批注", "孤立的批注", "重新锚定", "稳健的锚点"]
+pageNotes: { "1": "修订后路线的第一页：绿色标题 Wenlow Edge and the Hollins，两条找到的批注在页边带编号小旗，三处紫色方框标出一条歧义批注可能指向的位置。", "2": "第二页：回车站的路，以及较短和较长路线一节，没有批注。" }
+---
+
+## 成品一览
+
+徒步指南 *Walks from the Valley Station* 中的一条路线，排在 135 × 200 mm 的页面上。一位编辑在初稿上留了五条批注；之后作者加了一句、改写了一句、删掉了一句。这个 pen 在修订后的文本里查找每条批注，并在两处显示结果。右边的清单给出每条批注的状态：一条原位，两条移动，一条在三个跨栏阶梯之间有歧义，一条孤立。左边的页面画出保留下来的批注，在页边编号，并用方框标出歧义批注可能指向的三个位置。
+
+## 做法
+
+### 1 · 保存锚点，而不是位置
+
+<Excerpt region="notes" />
+
+`textAnchor` 保存范围、范围内的文字以及两边各 32 个字符。它只是普通的 JSON，适合放在批注旁边的数据库行里。CMS 在批注写下时保存它；这个 pen 为了能独立运行，在草稿上生成锚点。
+
+### 2 · 在新文本中查找每个锚点
+
+代码就是上面的[简短回答](#简短回答)。`resolveAnchor` 先检查保存的位置，再在整个文件中查找带完整上下文的文字，然后缩短上下文，最后只找文字本身，在第一个得出答案的步骤停下。它从不在两个位置之间做选择：关于“the stile”的批注在句子改写后失去了上下文，单凭文字能对上三个跨栏阶梯，所以答案是带三个候选的 `ambiguous`。每种状态画什么，由网站自己决定。
+
+### 3 · 说明每条批注的去向
+
+<Excerpt region="list" />
+
+移动的批注显示旧位置和新位置，歧义的显示候选位置，孤立的批注把文字加上删除线保留下来，让编辑仍然知道它说的是什么。点一下批注，查看器就用 `revealAnnotation` 滚动到它的标记。
+
+## 变化
+
+### 保留更多上下文
+
+更长的上下文能区分重复相同文字的段落，但批注周围的文字被改写时会更早失效。
+
+```diff
+-  const anchor = textAnchor(earlier, { start, end: start + words.length }); // 32 chars a side
++  const anchor = textAnchor(earlier, { start, end: start + words.length }, { context: 64 });
+```
+
+### 不退到只找文字
+
+`minContext` 设为 8 时，批注两边各需要 8 个没有变化的字符，短批注会变成 `orphaned`，而不是碰上别处的常见词。
+
+```diff
+-  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor));
++  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor, { minContext: 8 }));
+```

@@ -9,7 +9,7 @@
  *
  * Pure and isomorphic: no I/O.
  */
-import { LOCALES, type Registry, CHAPTER_IDS, GENRE_IDS, OUTPUT_IDS, SECTION_ORDER, SLUG_PATTERN } from './types.ts';
+import { LOCALES, type Registry, CHAPTER_IDS, DEVELOPER_CHAPTERS, PART_IDS, GENRE_IDS, OUTPUT_IDS, SECTION_ORDER, SLUG_PATTERN } from './types.ts';
 import { quoteList } from './validate/jsonSchema.ts';
 import { isObject, asArray } from './validate/recipeMeta.ts';
 
@@ -23,6 +23,9 @@ export type { RecipeValidationOptions } from './validate/recipeMeta.ts';
 export { validateFrontmatter, frontmatterBlock, unquotedFrontmatter } from './validate/frontmatter.ts';
 
 // ─── Registries ─────────────────────────────────────────────────────────────
+
+/** The chapter cap: twelve chapters of publications and the developers' `cms` (#1767). */
+const MAX_CHAPTERS = 13;
 
 export interface RegistryValidationOptions {
   /** Every recipe folder; collections may list only these. Unchecked when omitted. */
@@ -77,11 +80,11 @@ export function validateRegistry(registry: Registry, { knownSlugs, requireFeatur
   if (!isObject(taxonomy)) return [...errors, "taxonomy: missing"];
   const parts = asArray(taxonomy.parts) as Registry["taxonomy"]["parts"];
   const partIds = parts.map((p) => p.id);
-  if (partIds.join() !== "page,book,practice") errors.push(`taxonomy.parts: must be page, book, practice (in order)`);
+  if (partIds.join() !== PART_IDS.join()) errors.push(`taxonomy.parts: must be ${PART_IDS.join(", ")} (in order)`);
   const colors = parts.map((p) => p.color);
   if (new Set(colors).size !== colors.length) errors.push(`taxonomy.parts: every part needs its own colour`);
   const chapters = asArray(taxonomy.chapters) as Registry["taxonomy"]["chapters"];
-  if (chapters.length > 12) errors.push(`taxonomy.chapters: at most 12 chapters (has ${chapters.length})`);
+  if (chapters.length > MAX_CHAPTERS) errors.push(`taxonomy.chapters: at most ${MAX_CHAPTERS} chapters (has ${chapters.length})`);
   const chapterIds = new Set<string>();
   const numbers = new Set<number>();
   for (const chapter of chapters) {
@@ -93,6 +96,10 @@ export function validateRegistry(registry: Registry, { knownSlugs, requireFeatur
     if (numbers.has(chapter.number)) errors.push(`${at}.number: ${chapter.number} is used twice`);
     numbers.add(chapter.number);
     if (!partIds.includes(chapter.part)) errors.push(`${at}.part: unknown part "${chapter.part}"`);
+    // Part IV holds the developer chapters, and only those (their recipes skip the Sandbox).
+    if (DEVELOPER_CHAPTERS.includes(chapter.id) !== (chapter.part === "developers")) {
+      errors.push(`${at}.part: the developer chapters (${DEVELOPER_CHAPTERS.join(", ")}) and no other belong to part "developers"`);
+    }
   }
   for (const id of CHAPTER_IDS) if (!chapterIds.has(id)) errors.push(`taxonomy.chapters: "${id}" is missing`);
   // Chapter numbers follow the parts: a later part never holds a lower number.

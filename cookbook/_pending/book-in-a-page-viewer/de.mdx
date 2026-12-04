@@ -1,0 +1,45 @@
+---
+title: "Ein Buch im Seitenbetrachter: Zoom und Navigation"
+summary: "createViewer aus postext-viewer zeigt ein gesetztes Kapitel als Seitenspalte in einem CMS, mit Zoom und Seitenzähler der eigenen Website."
+plain: "Ein Kapitel aus einem Backbuch, Seite für Seite in einer Website gezeigt, wie in einem Redaktionssystem. Schaltflächen zoomen, passen die Seite ins Fenster und blättern vor oder zurück."
+description: "Ein mit postext gesetztes Kapitel in postext-viewer: eine Spalte aus Seiten, Zoom, eingepasste Modi und ein Seitenzähler, gesteuert von den Ereignissen."
+aliases: ["postext-viewer", "createViewer", "Seitenbetrachter", "PDF-artige Ansicht", "Korrekturabzüge im CMS", "Zoom", "Seitenzähler"]
+pageNotes: { "1": "Die Kapiteleröffnung: eine kleine braune Dachzeile, der Titel Keeping a levain und eine kurze Linie, darunter die erste Seite Blocksatz.", "2": "Eine linke Seite mit Seitenzahl und Buchtitel im Kolumnentitel und einer nummerierten Liste von Auffrischverhältnissen unter einer Zwischenüberschrift." }
+---
+
+## Was Sie setzen
+
+Das dritte Kapitel von *Flour, Water, Salt*, einem Backbuch im Format 140 × 210 mm, gezeigt in einer Website, so wie ein Redaktionssystem Korrekturabzüge zeigt. Die Seiten laufen eine dunkle Spalte hinab, jede auf ihrem weißen Blatt, und darüber liegt eine Leiste mit dem, was ein Korrektor braucht: zurück und vor, verkleinern und vergrößern, auf Breite einpassen, ganze Seite zeigen und ein Zähler mit aktueller Seite und Gesamtzahl. Die Leiste gehört der Website. Der Betrachter malt die Seiten, folgt dem Scrollen und meldet jeden Wechsel von Seite und Zoom; die Website zeichnet ihre Schaltflächen nach diesen Meldungen.
+
+## Zubereitung
+
+### 1 · Eine Seite setzen, die die Lupe verträgt
+
+<Excerpt region="book" />
+
+Der Betrachter zoomt bis 300 %, also muss die Seite das aushalten: eine tief angesetzte Eröffnung mit einer Dachzeile aus den Attributen der Überschrift und Kolumnentitel, die mit der Seite die Seite wechseln. Dieselbe Konfiguration taugt für den Druck; der Betrachter fügt dem Satz nichts hinzu.
+
+### 2 · Den Betrachter öffnen und ihm zuhören
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `createViewer` füllt seinen Container, der Container braucht also eine Höhe, hier die des Fensters abzüglich der Leiste. Im ersten Frame meldet der Betrachter den Zoom und die Seite, mit der er öffnet, die Leiste hört also nur auf `zoomchange` und `pagechange`. Die Zoomknöpfe multiplizieren den aktuellen Zoom; der Betrachter begrenzt ihn auf `minZoom` und `maxZoom` und behält die sichtbare Stelle.
+
+### 3 · Alles in der Sprache des Lesers benennen
+
+<Excerpt region="labels" />
+
+Der Betrachter benennt seinen Bereich und jede Seite für Screenreader und sagt die Größe einer Auswahl an. Auf Englisch braucht er nichts; die spanische Ausgabe übergibt eigene `labels`, und die Knöpfe der Leiste bekommen Namen, weil zwei von ihnen nur einen Pfeil oder ein Zeichen zeigen. Die Dokumentation zum [Seitenbetrachter](/de/docs/integration-viewer) führt alle Beschriftungen und Optionen auf.
+
+## Varianten
+
+### Auf Spaltenbreite öffnen
+
+Zum Korrekturlesen liest sich eine fensterbreite Seite besser als eine ganze Seite.
+
+```diff
+-  zoom: 'fit-page', // a whole page in view; a number is CSS px per page px
++  zoom: 'fit-width', // the page as wide as the container; the column scrolls
+```
+
+### Die Seiten in 3D umblättern
+
+<RecipeLink slug="folio-book-on-a-desk">Ein gesetztes Buch auf dem Schreibtisch</RecipeLink> öffnet dieselbe Art Dokument als Buch, das der Leser von Hand umblättert.

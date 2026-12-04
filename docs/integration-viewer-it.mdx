@@ -1,0 +1,222 @@
+{/* docs/integration-viewer-it.mdx */}
+
+export const metadata = {
+  title: 'Integrazione: il visualizzatore di pagine',
+  sidebarTitle: 'Visualizzatore di pagine',
+  description: 'postext-viewer: un visualizzatore da incorporare che mostra le pagine, riporta selezioni e clic come intervalli e offset del Markdown, disegna i segni di annotazione, dà all’applicazione ospite livelli sopra ogni pagina e converte tra coordinate di pagina e di schermo; con un componente React',
+  lang: 'it',
+  lastUpdated: '2026-12-04',
+  readingTime: '10 min',
+  order: 60,
+  parent: 'integration',
+  plainSummary: "Questa pagina è per gli sviluppatori. Presenta un visualizzatore già pronto che mette le pagine di un libro dentro una pagina web con una sola chiamata. Si può scorrere, ingrandire e selezionare parole, e il sistema sa quali parole del testo sono state scelte. Il sistema può disegnare i propri segni sulle pagine e posarci sopra i propri pulsanti. Il visualizzatore funziona anche da tastiera e con i lettori di schermo.",
+};
+
+# Il visualizzatore di pagine
+
+**`postext-viewer` mostra le pagine e parla per intervalli del Markdown: che cosa è stato selezionato, che cosa è stato premuto, dove va un segno.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+
+viewer.on('select', ({ range, text }) => {
+  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+});
+```
+
+Il visualizzatore riempie il suo contenitore: dai un’altezza al contenitore.
+Mostra le pagine in una colonna che scorre e le disegna con
+`renderPageToCanvas` alla dimensione a cui sono mostrate, moltiplicata per il
+rapporto di pixel dello schermo. Vengono disegnate solo le pagine visibili e
+due per lato (`overscan`); le pagine più lontane restituiscono la memoria,
+così un libro di 600 pagine costa qualche pagina di canvas.
+
+Come per `renderPage`, carica i font e registra le immagini che il documento
+usa prima che il visualizzatore disegni (`document.fonts.load`,
+`registerResourceImage`).
+
+<CodePenExample name="viewer-basics" title="Postext · un visualizzatore di pagine da incorporare" description="Seleziona del testo sulle pagine, aggiungi un’evidenziazione o una nota ed elencale, con postext-viewer." height={640} />
+
+## Opzioni
+
+| Opzione | Predefinito | Che cosa fa |
+|---|---|---|
+| `document` | | Il documento impaginato. |
+| `markdown` | | Il Markdown da cui è stato impaginato: serve per le parole al doppio clic, il testo selezionato e la copia. |
+| `annotations` | `[]` | Segni di `postext/annotate`. |
+| `zoom` | `'fit-width'` | Un numero (px CSS per px di pagina), `'fit-width'` o `'fit-page'`. |
+| `minZoom`, `maxZoom` | 0.1, 8 | Limiti di uno zoom numerico. |
+| `gap` | 16 | Px CSS tra le pagine e attorno. |
+| `trim` | `false` | Mostra le pagine rifilate, senza abbondanza né segni di taglio. Le coordinate restano quelle del foglio. |
+| `selectable` | `true` | Se un trascinamento seleziona il testo. |
+| `overscan` | 2 | Pagine disegnate oltre quelle visibili, per lato. |
+| `render` | | Opzioni per `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
+| `geometry` | | `{ ownChapter }` per un capitolo di un libro (vedi [Il testo sulla pagina](/it/docs/integration-geometry#capitoli-e-libri)). |
+| `marks` | | Opzioni per `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
+| `layers` | `[]` | Livelli dell’applicazione ospite, dal basso verso l’alto. |
+| `labels` | inglese | Ciò che il visualizzatore annuncia e nomina, nella lingua dell’applicazione ospite. |
+| `copyText` | il Markdown | `(range, markdown) => string`: che cosa mette negli appunti una copia. |
+
+## Eventi
+
+`viewer.on(type, handler)` restituisce una funzione che rimuove il gestore.
+
+| Evento | Quando | Porta |
+|---|---|---|
+| `selectionchange` | La selezione è cambiata, anche durante un trascinamento. | `range` (o `null`), `text`, `rects` |
+| `select` | È stata fatta una selezione: puntatore rilasciato, doppio clic su una parola, Maiusc + freccia. | lo stesso |
+| `click` | Una pressione su una pagina. | `pageIndex`, `x`, `y` (px di pagina), `offset`, `chapter`, `blockId`, `annotations` (identificatori, prima quello in cima), `originalEvent` |
+| `hover` | Il puntatore è passato su un altro blocco o su altri segni. | lo stesso di `click` |
+| `annotationclick` | È stato premuto un segno, con il puntatore o con la tastiera. | `id`, `annotation`, `pageIndex`, `originalEvent` |
+| `pagechange` | È cambiata la pagina più visibile. | `pageIndex` |
+| `zoomchange` | È cambiato lo zoom (una chiamata, un ridimensionamento in una modalità adattata). | `zoom` |
+| `render` | È stata disegnata una pagina. | `pageIndex` |
+
+Le prime pagine vengono disegnate nel frame successivo a `createViewer`,
+quindi i gestori aggiunti subito dopo ricevono il primo `render` e il primo
+`pagechange`.
+
+Una selezione trasformata in commento, tutto il lato dell’applicazione
+ospite:
+
+```js
+viewer.on('select', async ({ range }) => {
+  if (!range) return;
+  const body = prompt('Comment');
+  if (!body) return;
+  const anchor = textAnchor(markdown, range);
+  const saved = await api.createComment({ chapter, anchor, body }); // l’API propria dell’applicazione ospite
+  viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
+  viewer.setSelection(null);
+});
+viewer.on('annotationclick', ({ id }) => openThread(id));
+```
+
+## Metodi
+
+| Metodo | Che cosa fa |
+|---|---|
+| `setDocument(doc, markdown?)` | Mostra una nuova impaginazione (dopo una modifica). La pagina visibile, gli offset della selezione e i segni vengono mantenuti. |
+| `setMarkdown(md)` | Cambia il Markdown senza una nuova impaginazione. |
+| `setAnnotations(list)`, `annotations` | Sostituisce i segni. |
+| `setSelection(range)`, `selection` | Seleziona un intervallo da codice, o toglie la selezione con `null`. |
+| `setZoom(zoom)`, `zoom` | Cambia lo zoom tenendo in vista il punto mostrato. |
+| `goToPage(i)`, `pageIndex` | Scorre fino a una pagina. |
+| `revealRange(range)`, `revealAnnotation(id)` | Fa scorrere un intervallo o un segno finché è visibile. Falso quando non è in nessuna pagina. |
+| `rangeRects(range)` | `rangeRects` sul documento mostrato. |
+| `pageToClient(page, x, y)`, `clientToPage(x, y)` | Da px di pagina a px della finestra e ritorno, per posizionare i popover. |
+| `pageElement(i)` | L’elemento di una pagina. |
+| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Livelli dell’applicazione ospite. |
+| `destroy()` | Rimuove il visualizzatore e libera i suoi canvas. |
+
+## Livelli dell’applicazione ospite
+
+Un livello disegna sopra le pagine ciò che appartiene all’applicazione
+ospite: le puntine dei commenti, il cursore di un collaboratore, i riquadri
+di una corrispondenza della memoria di traduzione.
+
+```js
+viewer.addLayer({
+  id: 'pins',
+  // Su un canvas in px di pagina, sopra i segni
+  paint(ctx, { pageIndex, page }) {
+    for (const c of commentsOn(pageIndex)) {
+      ctx.fillStyle = c.color;
+      ctx.beginPath();
+      ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+  // DOM sopra la pagina; i suoi px CSS sono px di pagina
+  mount(el, { pageIndex }) {
+    const root = createRoot(el);
+    root.render(<Avatars page={pageIndex} />);
+    return () => root.unmount();
+  },
+});
+```
+
+`mount` viene eseguito quando una pagina entra nella finestra disegnata, e il
+suo valore di ritorno quando ne esce, così un libro lungo non ha mai più di
+qualche pagina di DOM dell’applicazione ospite. `refreshLayers()` ridisegna e
+rimonta i livelli dopo che i dati dell’applicazione ospite sono cambiati.
+
+## Tastiera e lettori di schermo
+
+- Il visualizzatore è una regione che può ricevere il focus, con il nome dato da `labels.viewer`; ogni pagina si chiama «Pagina 3 di 41».
+- Pag su e Pag giù vanno alla pagina precedente e alla successiva, Home e Fine alla prima e all’ultima; Ctrl o ⌘ con + e − cambiano lo zoom.
+- Esc toglie la selezione; Maiusc + ← e → ne spostano la fine di un carattere.
+- Ogni segno è un pulsante sopra le sue parole, con un nome come «Sostituzione: young bees», nell’ordine di tabulazione; Invio o Spazio attivano `annotationclick`.
+- Una selezione viene annunciata in una regione live («13 caratteri selezionati»).
+
+`labels` traduce tutto questo:
+
+```js
+createViewer(el, {
+  document: doc,
+  labels: {
+    viewer: 'Páginas del libro',
+    page: 'Página {n} de {count}',
+    selection: '{count} caracteres seleccionados',
+    selectionCleared: 'Selección borrada',
+    kinds: { replace: 'Sustitución', note: 'Nota' },
+  },
+});
+```
+
+## Aspetto
+
+Il visualizzatore aggiunge un piccolo foglio di stile. Imposta queste
+proprietà personalizzate sul contenitore o su un suo antenato:
+
+| Proprietà | Predefinito |
+|---|---|
+| `--pv-background` | `#e8e6e1` |
+| `--pv-page-background` | `#fff` |
+| `--pv-page-shadow` | un’ombra morbida a due strati |
+| `--pv-selection` | `rgb(47 111 214 / .3)` |
+| `--pv-focus` | `#2f6fd6` |
+
+## React
+
+```jsx
+import { PostextViewer } from 'postext-viewer/react';
+
+function Proofs({ doc, markdown, marks, onComment }) {
+  const viewer = useRef(null);
+  return (
+    <PostextViewer
+      ref={viewer}
+      document={doc}
+      markdown={markdown}
+      annotations={marks}
+      onSelect={({ range }) => range && onComment(range)}
+      onAnnotationClick={({ id }) => openThread(id)}
+      style={{ height: '80vh' }}
+    />
+  );
+}
+```
+
+Le props seguono le opzioni e gli eventi (`onSelect`, `onSelectionChange`,
+`onClick`, `onHover`, `onAnnotationClick`, `onPageChange`, `onZoomChange`,
+`onRender`). `document`, `markdown`, `annotations`, `zoom`, `layers` e
+`selection` vengono applicati al visualizzatore già attivo quando cambiano; i
+gestori possono essere funzioni nuove a ogni render. La ref è l’handle del
+visualizzatore, con tutti i metodi qui sopra.
+
+## Senza il visualizzatore
+
+Un’applicazione ospite con una propria visualizzazione delle pagine (un
+canvas che disegna già, immagini delle pagine, un libro 3D) non ha bisogno
+del visualizzatore: [Il testo sulla pagina](/it/docs/integration-geometry) e
+[Segni di annotazione](/it/docs/integration-marks) danno la stessa geometria
+e gli stessi segni sotto forma di chiamate.

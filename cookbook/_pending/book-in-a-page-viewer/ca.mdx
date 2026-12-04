@@ -1,0 +1,45 @@
+---
+title: "Un llibre en un visor de pàgines: zoom i navegació"
+summary: "createViewer, de postext-viewer, mostra un capítol compost com una columna de pàgines en un CMS, amb el zoom i el comptador del mateix lloc."
+plain: "Un capítol d'un manual de fleca mostrat pàgina a pàgina dins d'un web, com en un sistema d'edició. Uns botons acosten i allunyen, ajusten la pàgina a la finestra i passen a la següent o a l'anterior."
+description: "Un capítol compost amb postext i mostrat a postext-viewer: una columna de pàgines, zoom, modes ajustats i un comptador mogut pels esdeveniments del visor."
+aliases: ["postext-viewer", "createViewer", "visor de pàgines", "visor tipus PDF", "proves en un CMS", "zoom", "comptador de pàgines"]
+pageNotes: { "1": "L'obertura del capítol: un avanttítol marró petit, el títol Keeping a levain i un filet curt; a sota, la primera pàgina de text justificat.", "2": "Una pàgina parella amb el foli i el títol del llibre a la capçalera i una llista numerada de proporcions de refresc sota un intertítol." }
+---
+
+## Què compondràs
+
+El tercer capítol de *Flour, Water, Salt*, un manual de fleca en pàgina de 140 × 210 mm, mostrat dins d'un web com un sistema d'edició mostra les proves. Les pàgines baixen per una columna fosca, cadascuna en el seu full blanc, i a sobre hi ha una barra amb els comandaments que busca qui corregeix: enrere i endavant, allunyar i acostar, ajustar a l'amplada, veure la pàgina sencera i un comptador amb la pàgina actual i el total. La barra és del lloc. El visor pinta les pàgines, segueix el desplaçament i avisa de cada canvi de pàgina i de zoom; el lloc dibuixa els seus botons a partir d'aquests avisos.
+
+## Elaboració
+
+### 1 · Compon una pàgina que aguanti la lupa
+
+<Excerpt region="book" />
+
+El visor arriba al 300 %, així que la pàgina ho ha de resistir: una obertura enfonsada amb un avanttítol tret dels atributs del títol i unes capçaleres que canvien de costat amb la pàgina. La mateixa configuració serviria per imprimir; el visor no afegeix res a la composició.
+
+### 2 · Obre el visor i escolta'l
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. `createViewer` omple el seu contenidor, així que el contenidor necessita una alçada, aquí la de la finestra menys la barra. En el primer fotograma el visor comunica el zoom i la pàgina amb què obre, així que la barra només escolta `zoomchange` i `pagechange`. Els botons de zoom multipliquen el zoom actual; el visor el limita a `minZoom` i `maxZoom` i conserva el punt que era a la vista.
+
+### 3 · Anomena-ho tot en la llengua del lector
+
+<Excerpt region="labels" />
+
+El visor anomena la seva regió i cada pàgina per als lectors de pantalla i anuncia la mida d'una selecció. En anglès no necessita res; l'edició castellana li passa les seves `labels`, i els botons de la barra porten nom perquè dos només mostren una fletxa o un signe. La documentació del [visor de pàgines](/ca/docs/integration-viewer) recull totes les etiquetes i opcions.
+
+## Variants
+
+### Obre a l'amplada de la columna
+
+Per corregir, una pàgina tan ampla com la finestra es llegeix millor que una pàgina sencera.
+
+```diff
+-  zoom: 'fit-page', // a whole page in view; a number is CSS px per page px
++  zoom: 'fit-width', // the page as wide as the container; the column scrolls
+```
+
+### Passa les pàgines en 3D
+
+<RecipeLink slug="folio-book-on-a-desk">Un llibre compost sobre la taula</RecipeLink> obre el mateix tipus de document com un llibre que el lector fulleja amb la mà.

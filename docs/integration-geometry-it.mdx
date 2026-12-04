@@ -1,0 +1,148 @@
+{/* docs/integration-geometry-it.mdx */}
+
+export const metadata = {
+  title: 'Integrazione: il testo sulla pagina',
+  sidebarTitle: 'Il testo sulla pagina',
+  description: 'rangeRects, caretRect, caretAt, wordAt, blockAt e wordRangeAt: dove viene disegnato un intervallo del Markdown sulle pagine impaginate, e quale offset, parola o blocco si trova sotto un punto, su pagine giustificate, da destra a sinistra, verticali e composte',
+  lang: 'it',
+  lastUpdated: '2026-12-04',
+  readingTime: '8 min',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "Questa pagina è per gli sviluppatori. Mostra come trovare dove alcune parole del testo vengono disegnate su una pagina, sotto forma di rettangoli su cui si può disegnare. Mostra anche il percorso inverso: quale lettera o parola si trova sotto il punto in cui qualcuno ha cliccato. Entrambe le cose funzionano su pagine composte da destra a sinistra, in colonne verticali e in cornici ruotate. I numeri sono posizioni nel testo Markdown, quindi corrispondono a ciò che il sistema salva.",
+};
+
+# Il testo sulla pagina
+
+**Da un intervallo del Markdown a rettangoli sulla pagina, e da un punto della pagina di nuovo al Markdown.**
+
+Queste chiamate leggono un documento impaginato (un `VDTDocument` prodotto da
+`buildDocument` o dal [worker di impaginazione](/it/docs/configuration-programmatic-usage))
+e collocano il testo con lo stesso codice con cui lo disegnano i renderer
+canvas, HTML e PDF: spazi giustificati, trattini aggiunti a fine riga, righe
+bidirezionali, pagine da destra a sinistra e verticali, capilettera, titoli
+delle fasce di apertura, cornici composte ruotate o scalate, nuvolette dei
+fumetti.
+
+Due unità le attraversano tutte:
+
+- Gli **offset** sono indici UTF-16 nel file Markdown del capitolo, front matter compreso, contati come li contano `sourceAt` e ogni `sourceStart` del VDT. Un intervallo è `{ start, end }`, con la fine esclusa.
+- Le **coordinate** sono px di pagina sul foglio, a partire dal suo angolo superiore sinistro (il foglio comprende l’abbondanza quando la pagina ha i segni di taglio). Moltiplicale per la scala a cui hai disegnato la pagina.
+
+## Dove si trova un intervallo: `rangeRects`
+
+```js
+import { buildDocument, renderPage, rangeRects } from 'postext';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+const doc = buildDocument({ markdown }, config);
+
+const start = markdown.indexOf('the hives');
+const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
+// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+//    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
+```
+
+Un intervallo dà un pezzo per ogni tratto di riga: un intervallo che va a
+capo su due righe dà due pezzi, uno che attraversa un salto di pagina dà due
+pezzi su due pagine. Ogni pezzo ha:
+
+| Campo | Che cos’è |
+|---|---|
+| `pageIndex` | La pagina in cui si trova. |
+| `blockId` | Il blocco che lo contiene (un paragrafo, un titolo, il blocco di una cella di tabella, una nuvoletta). |
+| `rect` | I suoi limiti allineati agli assi del foglio: bastano per un’evidenziazione su una pagina diritta. |
+| `quad` | I suoi quattro angoli nell’ordine della riga (in alto a sinistra, in alto a destra, in basso a destra, in basso a sinistra secondo il verso della riga). Su una pagina verticale o in una cornice ruotata non è un rettangolo del foglio: disegna il poligono. |
+| `baseline` | La linea di base sotto il pezzo, dall’inizio alla fine. Una sottolineatura la segue. |
+| `upright` | Presente quando `rect` coincide esattamente con il pezzo. |
+| `fontSize` | L’em del testo in px, per i segni che compongono un testo proprio. |
+
+Per evidenziare una selezione su una pagina disegnata con `renderPage`:
+
+```js
+const scale = 2;
+const canvas = renderPage(doc.pages[0], doc, { scale });
+const ctx = canvas.getContext('2d');
+ctx.setTransform(scale, 0, 0, scale, 0, 0);
+ctx.fillStyle = 'rgb(47 111 214 / 0.3)';
+for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
+  ctx.beginPath();
+  piece.quad.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.fill();
+}
+```
+
+<CodePenExample name="geometry-highlight" title="Postext · la parola sotto un clic" description="Clicca una parola su una pagina disegnata con renderPageToCanvas: wordAt ne dà l’intervallo nel Markdown e rangeRects la evidenzia." height={560} />
+
+Riquadri, figure e altri blocchi che non sono testo corrente non danno pezzi;
+un intervallo che li comprende dà i pezzi del testo intorno. Il testo
+nascosto sotto una fascia di apertura (il titolo che la fascia ripete) viene
+escluso, e i pezzi li dà il titolo della fascia.
+
+## Un cursore: `caretRect`
+
+`caretRect(doc, offset)` dà il segmento di un cursore posto al confine tra
+due caratteri: `{ pageIndex, blockId, from, to }`, dalla cima della riga di
+testo al suo piede, nel riferimento della riga. Su una pagina verticale il
+cursore è disteso di traverso sulla colonna. Restituisce `null` per un offset
+che non cade in nessun testo disegnato.
+
+## Che cosa c’è sotto un punto: `caretAt`, `wordAt`, `blockAt`
+
+```js
+canvas.addEventListener('click', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
+  const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
+
+  const hit = caretAt(doc, 0, x, y);
+  // { offset: 57, pageIndex: 0, blockId: 'b2' }, oppure null fuori dal testo
+  const word = wordAt(doc, 0, x, y, markdown);
+  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  const block = blockAt(doc, 0, x, y);
+  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' }: l’intervallo intero del paragrafo
+});
+```
+
+- `caretAt` dà il confine tra caratteri più vicino al punto, come un clic in un editor di testo. Cerca la riga più vicina del blocco più vicino, così anche un clic nello spazio tra due righe finisce su una delle due. Su una pagina composta vince la cornice disegnata sopra.
+- `wordAt` allarga quell’offset alla parola che lo circonda, con `Intl.Segmenter` nella lingua del documento (parole cinesi e giapponesi comprese), e lascia fuori i segni di enfasi Markdown ai bordi della parola. Riceve il Markdown, oppure una funzione `(chapter) => markdown` per il testo che una storia ha portato da un altro capitolo.
+- `blockAt` dà il blocco e il suo intervallo nel sorgente: un paragrafo da commentare per intero.
+- `wordRangeAt(markdown, offset, { locale })` fa il passaggio della parola sul solo Markdown, senza pagina.
+
+## Capitoli e libri
+
+Un [libro](/it/docs/sandbox-books-saving) viene impaginato un capitolo alla
+volta, e una pagina può contenere testo che una storia ha portato da un altro
+capitolo (`VDTBlock.sourceChapter`). Le opzioni dicono in quale Markdown sono
+contati gli offset:
+
+```js
+rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
+caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3 } su testo arrivato da un altro capitolo
+```
+
+- `ownChapter` è la posizione del capitolo che `doc` impagina. Un `chapter` uguale a questa, o assente, indica il file del documento stesso.
+- `pages: { from, to }` limita la ricerca a una serie di pagine, per un documento cucito insieme da più capitoli.
+
+`caretAt` e `wordAt` impostano `chapter` nella risposta quando il testo sotto
+il punto appartiene a un altro capitolo.
+
+## Modi di scrittura e cornici
+
+Nelle chiamate non cambia nulla. Su una pagina da destra a sinistra il quad
+va da destra a sinistra, quindi `quad[0]` è l’estremità destra del pezzo. Su
+una pagina verticale (`layout.writingMode: 'vertical-rl'`) un pezzo è un
+tratto di colonna: il suo quad va dall’alto in basso e la sua «cima» è il
+lato destro, così una sottolineatura lungo `quad[0]`–`quad[1]` è la linea
+laterale che usano il cinese e il giapponese. In una cornice composta ruotata
+di 30° il quad è ruotato di 30°.
+
+## I pezzi sottostanti
+
+`postext/geometry` esporta ciò con cui sono costruite queste chiamate, per
+un’applicazione ospite che disegna il proprio cursore o fa il proprio hit
+test: `placeLineSegments` (ogni segmento di una riga, dove viene disegnato),
+`sourceToPlainIndex` e `plainRangeInLine` (offset del Markdown rispetto al
+testo disegnato), `blockFrameMatrix` e `intoBlockSpace` (la matrice di una
+cornice composta), `bandLineBoxes` (il titolo di una fascia di apertura),
+`sourceHitAt`. L’anteprima canvas della Sandbox li usa a sua volta.

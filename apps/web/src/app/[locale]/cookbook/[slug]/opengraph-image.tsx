@@ -13,9 +13,10 @@ export const alt = "Postext Cookbook";
 export const size = ogSize;
 export const contentType = ogContentType;
 
-/** Part colours legible as small caps on night (the vermilion lifted), as
+/** Part colours legible as small caps on night (the vermilion lifted; the
+ *  night part in mist), as
  *  the docs' cards use them. */
-const PART_INK = { blue: "#7f97f0", gilt: "#d8a21a", vermilion: "#e6765f" } as const;
+const PART_INK = { blue: "#7f97f0", gilt: "#d8a21a", vermilion: "#e6765f", night: "#b9bcc4" } as const;
 
 // Like the page: unknown slugs are a 404, never rendered (and cached) on demand.
 export const dynamicParams = false;

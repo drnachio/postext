@@ -64,6 +64,12 @@ export const POSTEXT_SCORM_URL = "https://esm.sh/postext-scorm";
 export const POSTEXT_WORKER_URL = "https://esm.sh/postext/worker";
 /** The print-cover chain: versions, sheets, ISBN and `buildCover` (#1671). */
 export const POSTEXT_PRODUCTION_URL = "https://esm.sh/postext/production";
+/** Annotation anchors, edits and marks for hosts (developer recipes, #1767). */
+export const POSTEXT_ANNOTATE_URL = "https://esm.sh/postext/annotate";
+/** Text geometry: ranges to rectangles, points to offsets (#1767). */
+export const POSTEXT_GEOMETRY_URL = "https://esm.sh/postext/geometry";
+/** The embeddable page viewer (developer recipes, #1767). */
+export const POSTEXT_VIEWER_URL = "https://esm.sh/postext-viewer";
 
 // ─── Imports and API ────────────────────────────────────────────────────────
 
@@ -122,7 +128,7 @@ export function parseImports(js: string, scan: JsScan = scanJs(js)): PenImport[]
 /** True for the engine's module URLs (any version or query: the lint
  *  decides which forms are allowed). */
 export function isEngineUrl(url: string): boolean {
-  return /^https:\/\/esm\.sh\/postext(-pdf|-citeproc|-folio|-epub|-scorm)?(@[^/?]*)?(\/worker|\/production)?(\?.*)?$/.test(url);
+  return /^https:\/\/esm\.sh\/postext(-pdf|-citeproc|-folio|-epub|-scorm|-viewer)?(@[^/?]*)?(\/worker|\/production|\/annotate|\/geometry)?(\?.*)?$/.test(url);
 }
 
 /** `text` as a literal inside a regular expression (backslash included). */
@@ -149,6 +155,12 @@ export function usedApis(js: string, scan: JsScan = scanJs(js), imports = parseI
     imp.names.forEach((name, i) => {
       if (referencesIdentifier(rest, imp.locals[i])) used.add(name);
     });
+  }
+  // Marks handed to postext-viewer (#1767) count as the viewer's own APIs:
+  // its `annotations` option and its `setAnnotations` method.
+  if (used.has("createViewer")) {
+    if (/\.setAnnotations\s*\(/.test(rest)) used.add("setAnnotations");
+    if (/[{,]\s*annotations\s*[:,}]/.test(rest)) used.add("annotations");
   }
   return [...used].sort();
 }

@@ -1,0 +1,22 @@
+/* The host's frame: the viewer on the left, the list of records on the right.
+   The viewer fills its container, so the container gets a height. */
+main#pages {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: max(560px, 100vh);
+  justify-items: stretch; gap: 0; padding: 0;
+}
+#viewer { min-height: 0; }
+#viewer .postext-viewer { --pv-background: #e4e2dc; --pv-focus: #3d6b35; }
+#panel {
+  overflow: auto; padding: 20px 18px; background: #faf9f6; border-left: 1px solid #cfccc4;
+  font: 15px/1.4 system-ui, sans-serif; color: #22201c;
+}
+#panel h2 { margin: 0 0 12px; font-size: 18px; }
+#claims { display: grid; gap: 8px; }
+#claims button {
+  display: grid; gap: 2px; min-height: 44px; padding: 8px 12px 9px 14px; text-align: left;
+  background: #fff; border: 1px solid #d6d3cb; border-left: 6px solid var(--tag);
+  border-radius: 6px; font: inherit; color: inherit; cursor: pointer;
+}
+#claims button:hover { border-color: var(--tag); }
+#claims button:focus-visible { outline: 2px solid #3d6b35; outline-offset: 2px; }
+#claims b { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: #55524b; }

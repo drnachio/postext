@@ -1,0 +1,224 @@
+{/* docs/integration-viewer-de.mdx */}
+
+export const metadata = {
+  title: 'Integration: der Seitenbetrachter',
+  sidebarTitle: 'Seitenbetrachter',
+  description: 'postext-viewer: ein einbettbarer Betrachter, der die Seiten zeigt, Auswahlen und Klicks als Bereiche und Offsets im Markdown meldet, Anmerkungszeichen malt, dem Host Ebenen über jeder Seite gibt und zwischen Seiten- und Bildschirmkoordinaten umrechnet; mit einer React-Komponente',
+  lang: 'de',
+  lastUpdated: '2026-12-04',
+  readingTime: '10 min',
+  order: 60,
+  parent: 'integration',
+  plainSummary: "Diese Seite richtet sich an Entwickler. Sie stellt einen fertigen Betrachter vor, der die Seiten eines Buchs mit einem einzigen Aufruf in eine Webseite bringt. Man kann blättern, zoomen und Wörter markieren, und das System erfährt, welche Wörter des Textes gewählt wurden. Das System kann seine Zeichen auf die Seiten malen und eigene Schaltflächen darüberlegen. Der Betrachter lässt sich auch mit der Tastatur und mit Screenreadern bedienen.",
+};
+
+# Der Seitenbetrachter
+
+**`postext-viewer` zeigt die Seiten und spricht in Markdown-Bereichen: was ausgewählt wurde, was angeklickt wurde, wohin ein Zeichen gehört.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+
+viewer.on('select', ({ range, text }) => {
+  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+});
+```
+
+Der Betrachter füllt seinen Container: Geben Sie dem Container eine Höhe. Er
+zeigt die Seiten in einer scrollenden Spalte und malt sie mit
+`renderPageToCanvas` in der Größe, in der sie angezeigt werden, mal dem
+Pixelverhältnis des Bildschirms. Nur die sichtbaren Seiten und zwei auf
+jeder Seite davon werden gemalt (`overscan`); weiter entfernte Seiten geben
+ihren Speicher zurück, sodass ein Buch mit 600 Seiten nur ein paar Seiten
+Canvas kostet.
+
+Wie bei `renderPage` laden Sie die Schriften und registrieren die Bilder, die
+das Dokument verwendet, bevor der Betrachter malt (`document.fonts.load`,
+`registerResourceImage`).
+
+<CodePenExample name="viewer-basics" title="Postext · ein einbettbarer Seitenbetrachter" description="Text auf den Seiten auswählen, eine Hervorhebung oder Notiz hinzufügen und sie auflisten, mit postext-viewer." height={640} />
+
+## Optionen
+
+| Option | Standard | Was sie tut |
+|---|---|---|
+| `document` | | Das gesetzte Dokument. |
+| `markdown` | | Das Markdown, aus dem es gesetzt wurde: nötig für Wörter per Doppelklick, den ausgewählten Text und das Kopieren. |
+| `annotations` | `[]` | Zeichen aus `postext/annotate`. |
+| `zoom` | `'fit-width'` | Eine Zahl (CSS-px pro Seiten-px), `'fit-width'` oder `'fit-page'`. |
+| `minZoom`, `maxZoom` | 0.1, 8 | Grenzen eines numerischen Zooms. |
+| `gap` | 16 | CSS-px zwischen den Seiten und um sie herum. |
+| `trim` | `false` | Zeigt die Seiten beschnitten, ohne Anschnitt und Schnittmarken. Die Koordinaten bleiben die des Blatts. |
+| `selectable` | `true` | Ob ein Ziehen Text auswählt. |
+| `overscan` | 2 | Seiten, die über die sichtbaren hinaus gemalt werden, auf jeder Seite. |
+| `render` | | Optionen für `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
+| `geometry` | | `{ ownChapter }` für ein Kapitel eines Buchs (siehe [Text auf der Seite](/de/docs/integration-geometry#kapitel-und-bücher)). |
+| `marks` | | Optionen für `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
+| `layers` | `[]` | Ebenen des Hosts, von unten nach oben. |
+| `labels` | Englisch | Was der Betrachter ansagt und benennt, in der Sprache des Hosts. |
+| `copyText` | das Markdown | `(range, markdown) => string`: was beim Kopieren in die Zwischenablage kommt. |
+
+## Ereignisse
+
+`viewer.on(type, handler)` gibt eine Funktion zurück, die den Handler wieder
+entfernt.
+
+| Ereignis | Wann | Enthält |
+|---|---|---|
+| `selectionchange` | Die Auswahl hat sich geändert, auch während des Ziehens. | `range` (oder `null`), `text`, `rects` |
+| `select` | Eine Auswahl wurde getroffen: Zeiger losgelassen, Wort doppelt angeklickt, Umschalt + Pfeiltaste. | dasselbe |
+| `click` | Ein Klick auf eine Seite. | `pageIndex`, `x`, `y` (Seiten-px), `offset`, `chapter`, `blockId`, `annotations` (IDs, das oberste zuerst), `originalEvent` |
+| `hover` | Der Zeiger ist auf einen anderen Block oder andere Zeichen gewechselt. | dasselbe wie `click` |
+| `annotationclick` | Ein Zeichen wurde betätigt, mit dem Zeiger oder der Tastatur. | `id`, `annotation`, `pageIndex`, `originalEvent` |
+| `pagechange` | Die am meisten sichtbare Seite hat gewechselt. | `pageIndex` |
+| `zoomchange` | Der Zoom hat sich geändert (ein Aufruf, eine Größenänderung in einem angepassten Modus). | `zoom` |
+| `render` | Eine Seite wurde gemalt. | `pageIndex` |
+
+Die ersten Seiten werden im Frame nach `createViewer` gemalt, sodass
+Handler, die gleich danach hinzugefügt werden, das erste `render` und das
+erste `pagechange` mitbekommen.
+
+Eine Auswahl, die zum Kommentar wird, die ganze Seite des Hosts:
+
+```js
+viewer.on('select', async ({ range }) => {
+  if (!range) return;
+  const body = prompt('Comment');
+  if (!body) return;
+  const anchor = textAnchor(markdown, range);
+  const saved = await api.createComment({ chapter, anchor, body }); // die eigene API des Hosts
+  viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
+  viewer.setSelection(null);
+});
+viewer.on('annotationclick', ({ id }) => openThread(id));
+```
+
+## Methoden
+
+| Methode | Was sie tut |
+|---|---|
+| `setDocument(doc, markdown?)` | Zeigt ein neues Layout (nach einer Änderung). Die sichtbare Seite, die Offsets der Auswahl und die Zeichen bleiben erhalten. |
+| `setMarkdown(md)` | Ändert das Markdown ohne neues Layout. |
+| `setAnnotations(list)`, `annotations` | Ersetzt die Zeichen. |
+| `setSelection(range)`, `selection` | Wählt einen Bereich per Code aus oder hebt die Auswahl mit `null` auf. |
+| `setZoom(zoom)`, `zoom` | Zoomt und behält die sichtbare Stelle im Blick. |
+| `goToPage(i)`, `pageIndex` | Scrollt zu einer Seite. |
+| `revealRange(range)`, `revealAnnotation(id)` | Scrollt einen Bereich oder ein Zeichen ins Bild. False, wenn es auf keiner Seite liegt. |
+| `rangeRects(range)` | `rangeRects` auf dem angezeigten Dokument. |
+| `pageToClient(page, x, y)`, `clientToPage(x, y)` | Seiten-px in Viewport-px und zurück, um Popover zu platzieren. |
+| `pageElement(i)` | Das Element einer Seite. |
+| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Ebenen des Hosts. |
+| `destroy()` | Entfernt den Betrachter und gibt seine Canvas-Elemente frei. |
+
+## Ebenen des Hosts
+
+Eine Ebene zeichnet über die Seiten, was dem Host gehört: Stecknadeln für
+Kommentare, den Cursor eines Mitarbeiters, die Kästchen eines Treffers aus
+dem Translation Memory.
+
+```js
+viewer.addLayer({
+  id: 'pins',
+  // Auf einem Canvas in Seiten-px, über den Zeichen
+  paint(ctx, { pageIndex, page }) {
+    for (const c of commentsOn(pageIndex)) {
+      ctx.fillStyle = c.color;
+      ctx.beginPath();
+      ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+  // DOM über der Seite; seine CSS-px sind Seiten-px
+  mount(el, { pageIndex }) {
+    const root = createRoot(el);
+    root.render(<Avatars page={pageIndex} />);
+    return () => root.unmount();
+  },
+});
+```
+
+`mount` läuft, wenn eine Seite in den gemalten Bereich kommt, und sein
+Rückgabewert, wenn sie ihn verlässt, sodass ein langes Buch nie mehr als ein
+paar Seiten DOM des Hosts hat. `refreshLayers()` malt und montiert die Ebenen
+neu, nachdem sich die Daten des Hosts geändert haben.
+
+## Tastatur und Screenreader
+
+- Der Betrachter ist ein fokussierbarer Bereich mit dem Namen aus `labels.viewer`; jede Seite heißt „Seite 3 von 41“.
+- Bild auf und Bild ab gehen eine Seite zurück und vor, Pos1 und Ende zur ersten und letzten Seite; Strg oder ⌘ mit + und − zoomen.
+- Escape hebt die Auswahl auf; Umschalt + ← und → verschieben ihr Ende um ein Zeichen.
+- Jedes Zeichen ist eine Schaltfläche über seinen Wörtern, mit einem Namen wie „Ersetzung: young bees“, in der Tab-Reihenfolge; Eingabe oder Leertaste lösen `annotationclick` aus.
+- Eine Auswahl wird in einer Live-Region angesagt („13 Zeichen ausgewählt“).
+
+`labels` übersetzt all das:
+
+```js
+createViewer(el, {
+  document: doc,
+  labels: {
+    viewer: 'Páginas del libro',
+    page: 'Página {n} de {count}',
+    selection: '{count} caracteres seleccionados',
+    selectionCleared: 'Selección borrada',
+    kinds: { replace: 'Sustitución', note: 'Nota' },
+  },
+});
+```
+
+## Aussehen
+
+Der Betrachter fügt ein kleines Stylesheet hinzu. Setzen Sie diese
+Custom Properties auf den Container oder einen seiner Vorfahren:
+
+| Eigenschaft | Standard |
+|---|---|
+| `--pv-background` | `#e8e6e1` |
+| `--pv-page-background` | `#fff` |
+| `--pv-page-shadow` | ein weicher zweilagiger Schatten |
+| `--pv-selection` | `rgb(47 111 214 / .3)` |
+| `--pv-focus` | `#2f6fd6` |
+
+## React
+
+```jsx
+import { PostextViewer } from 'postext-viewer/react';
+
+function Proofs({ doc, markdown, marks, onComment }) {
+  const viewer = useRef(null);
+  return (
+    <PostextViewer
+      ref={viewer}
+      document={doc}
+      markdown={markdown}
+      annotations={marks}
+      onSelect={({ range }) => range && onComment(range)}
+      onAnnotationClick={({ id }) => openThread(id)}
+      style={{ height: '80vh' }}
+    />
+  );
+}
+```
+
+Die Props folgen den Optionen und Ereignissen (`onSelect`,
+`onSelectionChange`, `onClick`, `onHover`, `onAnnotationClick`,
+`onPageChange`, `onZoomChange`, `onRender`). `document`, `markdown`,
+`annotations`, `zoom`, `layers` und `selection` werden auf den laufenden
+Betrachter angewendet, wenn sie sich ändern; Handler dürfen bei jedem Render
+neue Funktionen sein. Die Ref ist das Handle des Betrachters, mit allen
+Methoden von oben.
+
+## Ohne den Betrachter
+
+Ein Host mit eigener Seitenanzeige (ein Canvas, das er bereits malt,
+Seitenbilder, ein 3D-Buch) braucht den Betrachter nicht:
+[Text auf der Seite](/de/docs/integration-geometry) und
+[Anmerkungszeichen](/de/docs/integration-marks) liefern dieselbe Geometrie
+und dieselben Zeichen als Aufrufe.

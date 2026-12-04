@@ -1,0 +1,64 @@
+{/* docs/integration-ja.mdx */}
+
+export const metadata = {
+  title: '連携：コンテンツシステムの中のPostext',
+  sidebarTitle: '連携',
+  description: '組まれたページを表示するコンテンツ管理・編集・校閲のシステムにPostextが提供するもの（テキストのジオメトリ、改稿後も保たれるアンカー、注釈のマーク、埋め込み用のページビューアー）と、ホストに任せるもの',
+  lang: 'ja',
+  lastUpdated: '2026-12-04',
+  readingTime: '7分',
+  order: 56,
+  plainSummary: "このページは、著者が原稿を書き、編集者が直すツールのような、コンテンツシステムを作る開発者のためのものです。本の実際のページを自分のツールの中に表示するために、Postextが何を提供するかを説明します。読む人がページ上の言葉を選ぶと、ツールはそれが原稿のどの言葉かを知ることができます。ツールはページの上にハイライト、取り消し線、メモを描けます。誰が何を変えてよいか、メモをどう扱うかは、ツールの側で決めることです。",
+};
+
+# 連携
+
+**コンテンツシステムが本の実際のページを表示し、人がその言葉を指し示し、システムが独自のマークを描きます。ページの処理はPostextが受け持ち、作業の流れはシステムが持ちます。**
+
+コンテンツ管理システムで本を書き、直しているチームは、ページを印刷されるとおりに見たいと考えます。37ページの一文を選んでコメントを付け、語を消して行間に直しを書き込み、著者が段落を書き直したあとでもそのコメントを見つけたいのです。どの手順でも、テキストの一部が組まれたページのどこにあるかを知る必要があり、それを計算するのがPostextです。
+
+連携APIは、本の原稿であるMarkdownを基準にして四つの問いに答えます。
+
+| 問い | 答え | 説明 |
+|---|---|---|
+| テキストのこの範囲は、ページのどこにあるか | 行の断片ごとに1つの回転した矩形。どのページでも、どの組み方向でも使える | [ページ上のテキスト](/ja/docs/integration-geometry) |
+| この点の下にあるのは、テキストのどのオフセット、どの語、どのブロックか | `caretAt`、`wordAt`、`blockAt` | [ページ上のテキスト](/ja/docs/integration-geometry) |
+| 著者が手を入れたあと、コメントのテキストは今どこにあるか | 前後の文脈を持つアンカー。exact、moved、ambiguous、orphanedのいずれかに解決される。編集を書き込むと、ほかのアンカーも一緒に動く | [アンカーと編集](/ja/docs/integration-anchors) |
+| ハイライト、取り消し線、置換、メモはどう描くか | テキスト自身の座標系に配置されたマーク。canvasに描くかSVGとして書き出し、点の下にあるものを探せる | [注釈のマーク](/ja/docs/integration-marks) |
+
+[ページビューアー](/ja/docs/integration-viewer)（`postext-viewer`）はこの四つをまとめたものです。スクロールする縦の列にページを並べ、選択と押下をMarkdownの範囲とオフセットで知らせ、マークを描き、ホストが使えるレイヤーを各ページの上に用意します。
+
+## ホストに残るもの
+
+Postextは、人、役割、状態、判断というものを知りません。これらのパッケージには「校閲者」も「保留中の変更」も「承認」ボタンもなく、今後も加えません。コンテンツシステムには、誰が何をしてよいかを決める独自のモデルがすでにあります。コメントや修正提案は自分のデータベースに保存します。消された語が提案なのか、指示なのか、すでに反映された変更なのかを決めるのもシステムです。
+
+ホストは自分のレコードを、Postextが理解するものに対応づけます。
+
+- **範囲**：Markdownの一部（`{ start, end }`。章のファイル内のUTF-16オフセットで、front matterも数える）。
+- **アンカー**：範囲に、それが覆っていたテキストと前後の文脈を加えたもの。レコードと一緒に保存する。
+- **注釈**：範囲とマークの種類（`highlight`、`underline`、`strike`、`replace`、`insert`、`note`、`box`）。任意で色、ラベル、テキストを持つ。
+
+それ以外のこと（スレッド、著者、通知、提案を受け入れてMarkdownに書き込むこと）は、すべてホストのコードです。`applyEdits`はMarkdownを書き換えてほかのアンカーを動かしますが、それを呼ぶかどうかを決めるのはホストです。
+
+## パッケージ
+
+| エントリー | 用途 |
+|---|---|
+| `postext` | `rangeRects`、`caretRect`、`caretAt`、`wordAt`、`blockAt`、`wordRangeAt`。`buildDocument`、`renderPage`、`sourceAt`と並ぶ |
+| `postext/geometry` | 上と同じもの。加えて、それを組み立てている部品（行の配置、帯の見出し、枠の変換行列）。キャレットを自分で描くホスト向け |
+| `postext/annotate` | `textAnchor`、`resolveAnchor`、`applyEdits`、`mapOffset`、`layoutAnnotations`、`paintAnnotations`、`annotationsSvg`、`annotationAt` |
+| `postext-viewer` | 埋め込み用のビューアー`createViewer`。`postext-viewer/react`の`<PostextViewer>` |
+
+```sh
+npm install postext postext-viewer
+```
+
+どれもブラウザーで動きます。`postext/geometry`と`postext/annotate`は、Nodeで組んだ文書（`@napi-rs/canvas`のような`OffscreenCanvas`を使う）に対してNodeでも動きます。メールやコメントのPDFのために、マーク入りのページ画像をサーバーで書き出す用途です。
+
+## どこから始めるか
+
+- ページを表示して選択に応じるなら、[ビューアー](/ja/docs/integration-viewer)から始めます。呼び出し1回とイベントいくつかで済む、いちばんの近道です。
+- システムがすでに表示しているページ（[コマンドライン](/ja/docs/command-line)が書き出したPNGファイル、HTMLレンダラー、独自のcanvas）に描くなら、[ページ上のテキスト](/ja/docs/integration-geometry)と[注釈のマーク](/ja/docs/integration-marks)を使います。画像に重ねるSVGが得られます。
+- テキストが変わってもコメントの位置を保つなら、テーブルを設計する前に[アンカーと編集](/ja/docs/integration-anchors)を読んでください。保存するのはオフセットそのものではなく、アンカーです。
+
+[レシピ集](/ja/cookbook)には開発者向けの部があり、各手順を小さな実行可能な例で示しています。例にはそれぞれCodePenがあります。

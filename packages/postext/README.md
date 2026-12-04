@@ -80,6 +80,9 @@ document.body.append(...doc.pages.map((page) => renderPage(page, doc)));
 | `openBundle`, `createBundle`, `buildBundle` | Read, write and lay out `.postext` books. |
 | `mergeConfigLayers`, `leastConfigOverride`, `commonConfig` | A book in several languages: general settings plus a per-language override, merged field by field, and the override that keeps only what a language sets differently. |
 | `attachExercises(root, options?)`, `EXERCISE_SCRIPT` | Make the `:::exercise` blocks of `renderToHtml`'s output answerable (Check, Show solution, Try again, answers kept per book), with `store` and `onResult` for a host that records the results. `EXERCISE_SCRIPT` is the same code as a standalone script. |
+| `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt` (`postext/geometry` adds the pieces) | A range of the Markdown on the pages as rotated rectangles, the caret of an offset, and the offset, word or block under a page point, on turned frames, right-to-left and vertical pages too. |
+| `textAnchor`, `resolveAnchor`, `applyEdits`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` (`postext/annotate`) | Anchors that survive revisions, edits that carry them along, and annotation marks laid out over the text, painted or written as SVG, and found under a point. |
+| `createViewer(container, options)` | From [`postext-viewer`](https://www.npmjs.com/package/postext-viewer): an embeddable page viewer with selection as Markdown ranges, marks and host layers; `<PostextViewer>` in `postext-viewer/react`. |
 | `renderToScorm(docs, options)` | From `postext-scorm`: a SCORM 1.2 or 2004 package for a learning platform, its exercises reporting their scores. |
 | `createLayoutWorker()` (`postext/worker`) | Runs the layout in a Web Worker, with cancellation. Works from esm.sh too. |
 | `createLayout(content, config?)` (`postext/react`) | A React component that lays the content out and shows its pages. |

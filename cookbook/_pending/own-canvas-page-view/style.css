@@ -1,0 +1,18 @@
+/* The host's own page view: a status line over the pages, each page a canvas of its own. */
+#view {
+  display: grid; gap: 16px; justify-items: center; align-content: start;
+  width: min(810px, 100%); min-height: min(608px, 75vw); /* the card's 4:3, pages and bar inside */
+}
+#bar {
+  box-sizing: border-box; width: 100%; display: flex; flex-wrap: wrap;
+  justify-content: space-between; gap: 4px 24px; padding: 10px 16px; border-radius: 6px;
+  background: #16181d; border: 1px solid #23262d; color: #f4f1ea;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+#offsets { color: #b9bcc4; font-variant-numeric: tabular-nums; }
+#sheets { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+#sheets canvas {
+  display: block; max-width: 100%; background: #fff; cursor: text;
+  touch-action: none; user-select: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 18px 40px -16px rgb(0 0 0 / .8);
+}

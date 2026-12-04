@@ -1,0 +1,50 @@
+---
+title: "Anker nach einer Revision: verschoben, mehrdeutig, verwaist"
+summary: "textAnchor speichert jede Notiz mit ihren Wörtern und Kontext; resolveAnchor findet sie in der nächsten Fassung: exakt, verschoben, mehrdeutig, verwaist."
+plain: "Eine Lektorin schrieb fünf Notizen in den Entwurf eines Wanderführers, dann überarbeitete ihn der Autor. Die Seite sucht die Wörter jeder Notiz im neuen Text. Manche stehen noch da, andere sind gewandert, eine passt dreimal, eine ist weg."
+description: "Notizen zu einem Entwurf, als Anker gespeichert und mit resolveAnchor im überarbeiteten Markdown gesucht: jeder Status in einer Liste, die übrigen als Zeichen."
+aliases: ["textAnchor", "resolveAnchor", "Kommentare nach einer Änderung", "veraltete Kommentare", "verwaiste Kommentare", "Neuverankerung", "robuste Anker"]
+pageNotes: { "1": "Die erste Seite der überarbeiteten Wanderung: der grüne Titel Wenlow Edge and the Hollins, zwei gefundene Notizen mit nummerierten Fähnchen am Rand und drei violett umrahmte Stellen, zu denen eine mehrdeutige Notiz gehören könnte.", "2": "Die zweite Seite: der Rückweg zum Bahnhof und ein Abschnitt über kürzere und längere Varianten, ohne Notizen." }
+---
+
+## Was Sie setzen
+
+Eine Wanderung aus *Walks from the Valley Station*, einem Führer auf einer Seite von 135 × 200 mm. Eine Lektorin hat fünf Notizen in den ersten Entwurf geschrieben; danach hat der Autor einen Satz ergänzt, einen umgeschrieben und einen gestrichen. Der Pen sucht jede Notiz im überarbeiteten Text und zeigt die Antwort an zwei Stellen. Die Liste rechts gibt jeder Notiz ihren Status: eine an ihrem Platz, zwei verschoben, eine mehrdeutig zwischen drei Zauntritten, eine verwaist. Die Seiten links tragen die Notizen, die überleben, nummeriert am Rand, und umrahmen die drei Stellen, die die mehrdeutige meinen könnte.
+
+## Zubereitung
+
+### 1 · Einen Anker speichern, keine Position
+
+<Excerpt region="notes" />
+
+`textAnchor` behält den Bereich, die Wörter darin und 32 Zeichen auf jeder Seite. Das ist einfaches JSON, gedacht für eine Datenbankzeile neben der Notiz. Ein CMS speichert ihn, wenn die Notiz geschrieben wird; der Pen erzeugt die Anker auf dem Entwurf, damit er für sich allein läuft.
+
+### 2 · Jeden Anker im neuen Text suchen
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `resolveAnchor` prüft zuerst die gespeicherten Positionen, dann die Wörter mit ihrem ganzen Kontext irgendwo in der Datei, dann mit kürzerem Kontext und zuletzt die Wörter allein, und hält beim ersten Schritt an, der eine Antwort gibt. Zwischen zwei Stellen wählt es nie: Die Notiz zu „the stile“ hat beim Umschreiben ihren Kontext verloren, und die Wörter allein passen auf drei Zauntritte, also lautet die Antwort `ambiguous` mit den drei Kandidaten. Was für jeden Status gezeichnet wird, entscheidet die Website.
+
+### 3 · Sagen, was mit jeder Notiz geschehen ist
+
+<Excerpt region="list" />
+
+Eine verschobene Notiz zeigt ihre alte und neue Position, eine mehrdeutige ihre Kandidaten, und die verwaiste behält ihre Wörter durchgestrichen, damit die Lektorin noch lesen kann, worum es ging. Ein Druck auf eine Notiz scrollt den Betrachter mit `revealAnnotation` zu ihrem Zeichen.
+
+## Varianten
+
+### Mehr Kontext behalten
+
+Ein längerer Kontext unterscheidet Stellen mit denselben Wörtern, scheitert aber früher, wenn der Text um eine Notiz umgeschrieben wird.
+
+```diff
+-  const anchor = textAnchor(earlier, { start, end: start + words.length }); // 32 chars a side
++  const anchor = textAnchor(earlier, { start, end: start + words.length }, { context: 64 });
+```
+
+### Vor den Wörtern allein aufhören
+
+Mit `minContext` 8 braucht eine Notiz 8 unveränderte Zeichen auf jeder Seite; kurze Notizen werden so `orphaned`, statt auf häufige Wörter an anderer Stelle zu passen.
+
+```diff
+-  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor));
++  const found = NOTES.map((note) => resolveAnchor(markdown, note.anchor, { minContext: 8 }));
+```

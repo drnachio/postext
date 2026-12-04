@@ -1,0 +1,50 @@
+---
+title: "点击页面，找到源文"
+summary: "sourceAt 和 caretAt 把排好的页面上的一次点击变成 Markdown 的一个块和一个位置；CMS 在源文中标出那一行。"
+plain: "一本自行车修理手册的一章按页面显示，旁边是生成这些页面的文字。点击页面上的一个词，就能在文字里找到同一个词，标出它所在的段落，并给出行号。"
+description: "在 postext-viewer 中点击即回到 Markdown：sourceAt 给出段落，caretAt 给出字符，源文面板滚动到那一行并加以标记，方便编辑直接修改。"
+aliases: ["sourceAt", "caretAt", "blockAt", "点击定位源文", "跳转到源文", "来源映射", "从页面到Markdown"]
+pageNotes: { "1": "本章第一页：青绿色标题 Truing a wheel、一段导语和 What you need 一节。", "2": "偶数页，书眉上有页码和书名，下面是寻找摆动和拧转方向两节。" }
+---
+
+## 成品一览
+
+*The Home Bicycle Workshop* 的一章排在 148 × 210 mm 的页面上，左边在 postext-viewer 中显示，右边是编辑系统保存的那份 Markdown。点击页面上任何一处，源文面板就跳到指针下的那一行：两边的段落都会着色，一个绿色光标停在那个字符上，两行状态栏给出行、列和位置，以及该处所画内容的层级链。卡片上已经在第三节一个段落的中间点了一下。
+
+## 做法
+
+### 1 · 用自己的设计排一章
+
+<Excerpt region="book" />
+
+页面是一本朴素的修车手册：正文 Source Serif 4，9.5 pt；标题用 IBM Plex Sans；书眉随页面左右换边。排版里没有任何东西是专为点击准备的，任何排好的文档都能回答同样的调用。
+
+### 2 · 问排版：这个点下面是什么
+
+代码就是上面的[简短回答](#简短回答)。查看器的 `click` 事件给出页码和以页面 px 计的点，两个调用读取该点的排版。`sourceAt` 由内向外列出那里画的东西：字形、所在行、所在块、外面的框。跨两页的段落以整个范围作答；书眉则以放置它的配置项作答，而不是 Markdown。`caretAt` 给出最近的字符边界，就像在文本编辑器里点击一样。两者都按包括 front matter 在内的整个文件的 UTF-16 单位计数，所以行和列可以直接从 Markdown 算出来。
+
+### 3 · 在源文中显示那一行
+
+<Excerpt region="source" />
+
+面板在块的起止处和光标处切开每一行，所以标记和光标正好落在页面上显示的那些字符上。同样两个范围作为高亮和插入符号回到查看器，读者可以借此确认跳转落在了想要的地方。
+
+## 变化
+
+### 标出词，而不是段落
+
+`wordAt` 把位置扩展到点下的那个词，按文档的语言切分词语。
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = wordAt(doc, pageIndex, x, y, markdown); // import wordAt from postext
+```
+
+### 标出印出来的那一行
+
+层级链中的 `line` 元素是排成页面上一行的那段 Markdown，校对的人指的正是它。
+
+```diff
+-  const block = chain.find((e) => e.level === 'block' && e.source.kind === 'markdown')?.source;
++  const block = chain.find((e) => e.level === 'line' && e.source.kind === 'markdown')?.source;
+```

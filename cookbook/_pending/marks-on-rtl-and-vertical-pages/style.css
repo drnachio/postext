@@ -1,0 +1,22 @@
+/* Two viewers side by side, each fitted to its one page, with the host's list under it.
+   A viewer fills its container, so each container gets a height. */
+#pair {
+  display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-content: start;
+  width: min(880px, 100%); min-height: min(660px, 75vw); /* the card's 4:3 */
+}
+#pair figure { margin: 0; flex: 1 1 380px; display: grid; gap: 10px; align-content: start; }
+#pair figcaption {
+  font: 600 12px/1.2 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  color: #b9bcc4; text-align: center;
+}
+.sheet { height: 520px; border-radius: 6px; overflow: hidden; }
+.sheet .postext-viewer {
+  --pv-background: #16181d;
+  --pv-page-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 14px 32px -14px rgb(0 0 0 / .8);
+  --pv-focus: #d8a21a;
+}
+.pieces {
+  margin: 0; padding: 0; list-style: none; display: grid; gap: 2px;
+  font: 13px/1.45 system-ui, sans-serif; color: #d9dbe0; text-align: center;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,50 @@
+---
+title: "Des résultats de recherche dessinés sur les pages"
+summary: "Un champ de recherche trouve la requête dans le Markdown, dessine chaque occurrence en surlignage sur les pages et les parcourt avec revealAnnotation."
+plain: "Un chapitre sur l'histoire de l'horloge à pendule, montré page par page, avec un champ de recherche au-dessus. Chaque endroit où paraît le mot cherché est surligné sur les pages, et deux boutons mènent au précédent ou au suivant."
+description: "Recherche dans postext-viewer : les occurrences du Markdown deviennent des surlignages, la courante encadrée, et précédent et suivant l'amènent à la vue."
+aliases: ["recherche", "rechercher dans la page", "surligner les occurrences", "revealAnnotation", "setAnnotations", "résultats de recherche", "occurrence suivante"]
+pageNotes: { "1": "La page d'ouverture de The pendulum clock : un titre rouge sombre en Libre Caslon et un premier paragraphe sur les horloges d'avant 1656, avec les sections sur la lampe de Galilée et sur Huygens.", "2": "Une page paire avec le folio et le titre du livre en titre courant, et les sections sur le long pendule et sur la mesure de la forme de la Terre." }
+---
+
+## Ce que vous allez composer
+
+Un chapitre de *Keeping Time*, une histoire de la mesure du temps au format 135 × 205 mm, affiché dans postext-viewer sous la barre de recherche du site. La requête « pendulum » est déjà saisie : ses 21 occurrences sont teintées sur les pages, la troisième est encadrée de rouge et amenée à la vue, et le compteur indique sa place parmi les 21. La frappe change les occurrences au fur et à mesure ; Entrée et les boutons fléchés avancent, Maj + Entrée recule.
+
+## Préparation
+
+### 1 · Composer une page de livre
+
+<Excerpt region="heads" />
+
+Le chapitre est composé comme un livre d'histoire sans ornement : Libre Caslon Text en 8,8 pt, intertitres en Libre Franklin et titres courants qui changent de côté avec la page. La recherche n'a besoin de rien dans la mise en page.
+
+### 2 · Chercher dans le Markdown, dessiner sur les pages
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. La recherche porte sur le Markdown, pas sur le texte peint, donc l'index de chaque occurrence est déjà la position que prennent les marques : aucune correspondance à établir entre le texte de la page et la source. Une occurrence que les pages ne peignent jamais, comme le titre de l'en-tête ou l'adresse d'un lien, n'a pas de morceaux dans `rangeRects` et sort du compte. Chaque occurrence devient un `highlight`, la courante aussi une `box`, et `revealAnnotation` fait défiler la visionneuse jusqu'à elle.
+
+### 3 · Suivre les touches du lecteur
+
+<Excerpt region="keys" />
+
+La liste des marques est refaite à chaque frappe ; la visionneuse les replace sur la même mise en page, ce qui prend quelques millisecondes pour un chapitre. Un appui sur un surlignage en fait l'occurrence courante, grâce à `annotationclick`.
+
+## Variantes
+
+### Chercher des mots entiers
+
+Les limites de mot écartent « pendulums » d'une recherche de « pendulum », pour un texte en alphabet latin.
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(`\\b${escaped}\\b`, 'giu'))] : [];
+```
+
+### Respecter la casse
+
+Sans le drapeau `i`, « Pendulum » en début de phrase ne correspond plus.
+
+```diff
+-  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'giu'))] : [];
++  const found = escaped ? [...markdown.matchAll(new RegExp(escaped, 'gu'))] : [];
+```

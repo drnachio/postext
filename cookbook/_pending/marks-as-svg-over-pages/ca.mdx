@@ -1,0 +1,54 @@
+---
+title: "Marques com a SVG sobre imatges de pàgina, per a un informe"
+summary: "layoutAnnotations i annotationsSvg posen les marques d'un corrector sobre imatges de pàgina, sense visor: un informe que un CMS envia per correu."
+plain: "Dues pàgines d'un butlletí d'història local com a imatges, amb les correccions d'un editor a sobre: una frase substituïda, una paraula ratllada, un nom ressaltat, una nota i una inserció."
+description: "Imatges de pàgina de renderPage amb les marques del corrector a sobre com a SVG de postext/annotate: un informe de proves sense visor, per a correu o PDF."
+aliases: ["annotationsSvg", "layoutAnnotations", "informe de proves", "proves marcades", "imatge de pàgina", "correu de revisió", "PDF de comentaris"]
+pageNotes: { "1": "La primera pàgina del butlletí: un avanttítol verd, el títol El último viaje del número 7 i un filet curt; a sota, text justificat amb intertítols petits de pal sec.", "2": "La segona pàgina, amb el nom del butlletí i el foli a la capçalera i les dues últimes seccions de l'article." }
+---
+
+## Què compondràs
+
+Un informe de proves del Butlletí d'Història Local de Harwick, sense visor: les dues pàgines d'un article sobre una línia de tramvia ja tancada, cadascuna com un PNG, i a sobre de cada imatge les marques que hi va deixar un corrector. Una expressió apareix ratllada i substituïda, una paraula suprimida, un nom ressaltat per comprovar-lo, un número de cotxe amb una nota al marge i una inserció. Sota les pàgines, una llista numerada dona cada marca amb la seva pàgina i les seves paraules. Un sistema de continguts compon el mateix HTML al seu servidor i l'envia per correu, o l'imprimeix com un PDF de comentaris.
+
+## Elaboració
+
+### 1 · Compon les pàgines com les té el llibre
+
+<Excerpt region="bulletin" />
+
+L'informe mostra les pàgines reals, així que el butlletí conserva el seu disseny: una obertura curta amb el nom del butlletí com a avanttítol i una capçalera amb el foli. Res de la configuració no sap res de les marques.
+
+### 2 · Desa les marques com a intervals del Markdown
+
+<Excerpt region="marks" />
+
+Cada marca és un registre del lloc: un id, un tipus i un interval de posicions al Markdown, amb el text nou d'una substitució o d'una inserció i l'etiqueta d'una nota. Una inserció marca un punt, així que el seu interval comença i acaba a la mateixa posició. El camp `comment` és del lloc; `layoutAnnotations` no el llegeix, i la llista de sota l'imprimeix.
+
+### 3 · Posa sobre cada imatge un SVG de la mateixa mida
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. `renderPage` pinta la pàgina al doble de la seva mida i la imatge en guarda el mapa de bits; qualsevol imatge de pàgina serveix igual, un PNG de `postext images` o d'una memòria cau de pàgines. `annotationsSvg` escriu les marques d'una pàgina com un SVG en px de pàgina amb `viewBox`, així que s'escala amb la imatge quan totes dues omplen la mateixa caixa. Cada marca és un `<g data-annotation="m4">`, al qual la llista pot apuntar i que CSS pot estilitzar. La documentació de les [marques d'anotació](/ca/docs/integration-marks) descriu tots els tipus.
+
+## Variants
+
+### Fon cada pàgina en un sol PNG per a un correu
+
+Molts clients de correu no dibuixen SVG en línia; pinta les marques al canvas de la pàgina amb `paintAnnotations` (importa-la al costat d'`annotationsSvg`) i envia una sola imatge.
+
+```diff
+-  image.src = renderPage(page, doc, { scale: 2 }).toDataURL('image/png');
++  const canvas = renderPage(page, doc, { scale: 2 });
++  const ctx = canvas.getContext('2d');
++  paintAnnotations(ctx, shapes, { pageIndex, scale: 2 });
++  image.src = canvas.toDataURL('image/png'); // the page and its marks in one bitmap
+-  figure.innerHTML = annotationsSvg(shapes, page, { pageIndex });
+```
+
+### Porta totes les notes al marge exterior
+
+La banderola d'una nota va per defecte al marge més proper; `noteSide: 'end'` les envia totes al marge dret d'aquesta pàgina, que es llegeix d'esquerra a dreta.
+
+```diff
+-const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo' });
++const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Archivo', noteSide: 'end' });
+```

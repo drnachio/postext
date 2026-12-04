@@ -1,0 +1,42 @@
+---
+title: "Applying accepted edits and carrying the other notes"
+summary: "applyEdits writes the accepted corrections into the Markdown and carries every other note's anchor through them, flagging the notes an edit fell inside."
+plain: "A magazine article with four suggested corrections and three editor's notes. Three corrections are accepted and written into the text. The notes move with the words they were on, and the one whose words changed is marked."
+description: "Accepted edits written into the Markdown with applyEdits: notes and the declined edit carried as anchors, touched notes flagged, draft and result side by side."
+question: "How do I apply accepted edits to the Markdown and move the other notes with them?"
+aliases: ["applyEdits", "mapOffset", "accept changes", "suggested edits", "track changes", "carry comments", "touched anchors"]
+pageNotes: { "1": "The new text's first page: the blue title How a glacier moves, the accepted changes tinted green, note 1 in place and note 2 flagged in amber because an edit fell inside it.", "2": "The second page: the sections on measuring the flow and on why the front retreats, with note 3 carried to its new place." }
+---
+
+## What you'll build
+
+A feature from *Field Notes on Ice*, a magazine page of 130 × 190 mm, shown twice. On the left, the draft with four suggested edits drawn as proofreading marks and three numbered notes from the editor. On the right, the text after the three accepted edits were written into the Markdown and laid out again: the new words tinted green, the notes moved with their words, the declined deletion still open in grey, and note 2 flagged in amber because an accepted edit changed the words it was on.
+
+## Method
+
+### 1 · Keep suggestions and notes as anchors
+
+<Excerpt region="records" />
+
+The pen places each record on the draft by its words, as a CMS would read them from its tables. A suggestion becomes an edit, `{ start, end, text }`: equal ends insert, an empty text deletes. A note keeps a `textAnchor`, its range with the words and some context.
+
+### 2 · Apply the accepted edits in one call
+
+The code is [the short answer](#the-short-answer) above. `applyEdits` takes every edit in offsets of the draft, in any order, so the host never shifts one edit by another. It returns the new Markdown, a `map` for any other offset, and each anchor carried through: moved by what the edits before it added or removed, and `touched` when an edit fell inside it. No search is needed, so a carried anchor cannot become ambiguous. `mapOffset` with `'before'` puts each new text where it now starts.
+
+### 3 · Say what the colours mean
+
+<Excerpt region="legends" />
+
+A touched note gets a question mark in its flag and another colour. Whether the note still applies to "can double" is for the editor to decide; Postext only reports that the words changed. Overlapping edits throw a `RangeError`, because two corrections to the same words need a person to choose.
+
+## Variations
+
+### Save the carried anchors
+
+The host writes each carried anchor back to its row, so the next revision starts from the new text.
+
+```diff
+ const { markdown: next, map, anchors } = applyEdits(markdown, accepted, kept);
++notes.forEach((n, i) => { n.anchor = anchors[i].anchor; }); // write these back to the rows
+```

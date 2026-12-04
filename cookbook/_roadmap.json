@@ -1,5 +1,5 @@
 {
-  "$comment": "The planned line-up of the Cookbook: the design catalogue's recipes (number, wave, chapter, order, level, title and what each will cover, with registry ids). `pnpm cookbook coverage` lists what no recipe covers and which planned recipe would; `pnpm cookbook new <planned-slug>` takes its chapter, Nº and order from here. Planning data only: a recipe's own recipe.json is the truth once its folder exists. Wave 6 (Nº 074–086) holds the Chinese recipes of issue #201, each row as its recipe.json has it. Wave 8 (Nº 105–114) holds the Arabic recipes: Modern Standard Arabic (Nº 105–109, issue #384) and Classical Arabic (Nº 110–114, issue #385). Rows 110–114 carry the feature ids their recipes teach (arabic-verse, kashida among them). Wave 10 (Nº 117–130) holds the Japanese recipes: vertical literature (Nº 117–122, issue #435), horizontal books (Nº 123–126, issue #436) and the scripts, hiragana, katakana, kanji and rōmaji (Nº 127–130, issue #437). Wave 11 (Nº 144–155) holds the comic recipes of issue #572 (chapter comics): numbers are tentative and are reassigned at landing if other recipes took them. Wave 12 holds the composed-page recipes of issues #875–#879 (page templates, ::::page fences, frames and groups; Nº 156–160, reassigned at landing if other recipes took them).",
+  "$comment": "The planned line-up of the Cookbook: the design catalogue's recipes (number, wave, chapter, order, level, title and what each will cover, with registry ids). `pnpm cookbook coverage` lists what no recipe covers and which planned recipe would; `pnpm cookbook new <planned-slug>` takes its chapter, Nº and order from here. Planning data only: a recipe's own recipe.json is the truth once its folder exists. Wave 6 (Nº 074–086) holds the Chinese recipes of issue #201, each row as its recipe.json has it. Wave 8 (Nº 105–114) holds the Arabic recipes: Modern Standard Arabic (Nº 105–109, issue #384) and Classical Arabic (Nº 110–114, issue #385). Rows 110–114 carry the feature ids their recipes teach (arabic-verse, kashida among them). Wave 10 (Nº 117–130) holds the Japanese recipes: vertical literature (Nº 117–122, issue #435), horizontal books (Nº 123–126, issue #436) and the scripts, hiragana, katakana, kanji and rōmaji (Nº 127–130, issue #437). Wave 11 (Nº 144–155) holds the comic recipes of issue #572 (chapter comics): numbers are tentative and are reassigned at landing if other recipes took them. Wave 12 holds the composed-page recipes of issues #875–#879 (page templates, ::::page fences, frames and groups; Nº 156–160, reassigned at landing if other recipes took them). Wave 13 (Nº 211–222) holds the developer recipes of issue #1767 (chapter cms, part IV): one technique of the integration API each, a CodePen with no Sandbox bundle.",
   "version": "final-2026-09-24+zh-2026-09-28+ar-2026-10-04+comics-2026-10-07",
   "chapters": [
     {"id": "page", "number": 1, "title": {"en": "Page & grid", "es": "Página y retícula"}},
@@ -13,7 +13,8 @@
     {"id": "publications", "number": 9, "title": {"en": "Complete publications", "es": "Publicaciones completas"}},
     {"id": "output", "number": 10, "title": {"en": "Output & integration", "es": "Salida e integración"}},
     {"id": "comics", "number": 11, "title": {"en": "Comics & manga", "es": "Cómic y manga"}},
-    {"id": "textbooks", "number": 12, "title": {"en": "Textbooks", "es": "Libros de texto"}}
+    {"id": "textbooks", "number": 12, "title": {"en": "Textbooks", "es": "Libros de texto"}},
+    {"id": "cms", "number": 13, "title": {"en": "CMS integration", "es": "Integración con CMS"}}
   ],
   "recipes": [
     {"slug": "textbook-margin-column", "number": 1, "wave": 1, "chapter": "textbooks", "order": 10, "level": 3, "title": {"en": "Textbook with a margin column", "es": "Libro de texto con columna al margen"}, "features": {"primary": ["side-column-floats", "side-captions", "side-boxes"], "also": ["figure-citations", "opener-design", "column-and-a-half", "mirrored-margins", "float-placement", "figure-numbering", "heading-numbering", "chapter-breaks", "callout-styles", "canvas-rendering", "resources"]}, "answers": ["Q18", "Q46", "Q63", "Q64", "Q72", "Q32"], "gaps": [], "explainsWarnings": []},
@@ -153,6 +154,312 @@
     {"slug": "school-atlas-labelled-maps", "number": 157, "wave": 12, "chapter": "textbooks", "order": 50, "level": 3, "title": {"en": "A school atlas labelled from the Markdown", "es": "Un atlas escolar rotulado desde el Markdown"}, "features": {"primary": ["figure-labels", "composed-spreads", "composed-pages"], "also": ["swatches", "frame-groups", "text-direction", "resources", "callout-styles", "color-palette", "canvas-rendering"]}, "answers": ["Q181", "Q182"], "gaps": [], "explainsWarnings": []},
     {"slug": "illustrated-timeline-spread", "number": 158, "wave": 12, "chapter": "textbooks", "order": 40, "level": 3, "title": {"en": "An illustrated timeline across a double page", "es": "Una cronología ilustrada a doble página"}, "features": {"primary": ["composed-spreads", "frame-groups", "frame-decoration"], "also": ["composed-pages", "callout-label-tabs", "callout-styles", "design-anchoring", "running-heads", "mirrored-margins", "numbered-lists", "cjk-fonts", "color-palette", "canvas-rendering", "pdf-export"]}, "answers": ["Q183", "Q184"], "gaps": [], "explainsWarnings": []},
     {"slug": "magazine-threaded-frames", "number": 160, "wave": 12, "chapter": "publications", "order": 100, "level": 3, "title": {"en": "A magazine feature threaded through frames", "es": "Un reportaje de revista enhebrado de marco en marco"}, "features": {"primary": ["threaded-frames", "frame-text-push", "composed-pages"], "also": ["mirrored-margins", "design-images", "hyphenation-languages", "running-heads", "paragraph-styles", "callout-styles", "color-palette", "resources", "canvas-rendering", "pdf-export"]}, "answers": ["Q185", "Q42", "Q78"], "gaps": [], "explainsWarnings": []},
-    {"slug": "children-textbook-pages", "number": 156, "wave": 12, "chapter": "textbooks", "order": 70, "level": 3, "title": {"en": "A children's textbook unit in three languages", "es": "Una unidad de libro de texto infantil en tres idiomas"}, "features": {"primary": ["composed-pages", "frame-groups", "callout-label-tabs"], "also": ["figure-labels", "toc", "composed-spreads", "callout-styles", "design-elements", "design-images", "design-anchoring", "frame-decoration", "mirrored-margins", "running-heads", "heading-styles", "color-palette", "resources", "canvas-rendering", "pdf-export"]}, "answers": ["Q186", "Q179", "Q181"], "gaps": [], "explainsWarnings": []}
+    {"slug": "children-textbook-pages", "number": 156, "wave": 12, "chapter": "textbooks", "order": 70, "level": 3, "title": {"en": "A children's textbook unit in three languages", "es": "Una unidad de libro de texto infantil en tres idiomas"}, "features": {"primary": ["composed-pages", "frame-groups", "callout-label-tabs"], "also": ["figure-labels", "toc", "composed-spreads", "callout-styles", "design-elements", "design-images", "design-anchoring", "frame-decoration", "mirrored-margins", "running-heads", "heading-styles", "color-palette", "resources", "canvas-rendering", "pdf-export"]}, "answers": ["Q186", "Q179", "Q181"], "gaps": [], "explainsWarnings": []},
+    {
+      "slug": "book-in-a-page-viewer",
+      "number": 211,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 10,
+      "level": 1,
+      "title": {
+        "en": "A book in a page viewer: pages, zoom, navigation",
+        "es": "Un libro en un visor de páginas: páginas, zoom y navegación"
+      },
+      "features": {
+        "primary": [
+          "page-viewer",
+          "canvas-rendering"
+        ],
+        "also": [
+          "font-loading"
+        ]
+      },
+      "answers": [
+        "Q245"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "selection-as-markdown-range",
+      "number": 212,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 20,
+      "level": 1,
+      "title": {
+        "en": "Select on the page, read the Markdown range and text",
+        "es": "Seleccionar en la página y leer el rango y el texto del Markdown"
+      },
+      "features": {
+        "primary": [
+          "page-viewer",
+          "text-geometry"
+        ],
+        "also": []
+      },
+      "answers": [
+        "Q246"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "highlights-from-ranges",
+      "number": 213,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 30,
+      "level": 1,
+      "title": {
+        "en": "Highlights from a list of ranges",
+        "es": "Resaltados a partir de una lista de rangos"
+      },
+      "features": {
+        "primary": [
+          "annotation-marks",
+          "page-viewer"
+        ],
+        "also": []
+      },
+      "answers": [
+        "Q247"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "proofreading-marks-on-pages",
+      "number": 214,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 40,
+      "level": 2,
+      "title": {
+        "en": "Proofreading marks: strike, replace and insert",
+        "es": "Marcas de corrección: tachar, sustituir e insertar"
+      },
+      "features": {
+        "primary": [
+          "annotation-marks"
+        ],
+        "also": [
+          "page-viewer"
+        ]
+      },
+      "answers": [
+        "Q248"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "margin-notes-with-popovers",
+      "number": 215,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 50,
+      "level": 2,
+      "title": {
+        "en": "Notes in the margin, with a popover placed from page coordinates",
+        "es": "Notas al margen, con una ventana emergente colocada desde coordenadas de página"
+      },
+      "features": {
+        "primary": [
+          "annotation-marks",
+          "text-geometry"
+        ],
+        "also": [
+          "page-viewer"
+        ]
+      },
+      "answers": [
+        "Q249"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "click-to-markdown-source",
+      "number": 216,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 60,
+      "level": 2,
+      "title": {
+        "en": "Click on the page to find the source",
+        "es": "Hacer clic en la página para encontrar el original"
+      },
+      "features": {
+        "primary": [
+          "source-map",
+          "text-geometry"
+        ],
+        "also": [
+          "page-viewer"
+        ]
+      },
+      "answers": [
+        "Q250"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "anchors-through-a-revision",
+      "number": 217,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 70,
+      "level": 2,
+      "title": {
+        "en": "Anchors through a revision: found, moved, ambiguous or orphaned",
+        "es": "Anclas a través de una revisión: encontradas, movidas, ambiguas o huérfanas"
+      },
+      "features": {
+        "primary": [
+          "text-anchors"
+        ],
+        "also": [
+          "annotation-marks",
+          "page-viewer"
+        ]
+      },
+      "answers": [
+        "Q251"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "applying-accepted-edits",
+      "number": 218,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 80,
+      "level": 3,
+      "title": {
+        "en": "Applying accepted edits and carrying the other notes",
+        "es": "Aplicar los cambios aceptados y llevar con ellos las demás notas"
+      },
+      "features": {
+        "primary": [
+          "text-anchors",
+          "annotation-marks"
+        ],
+        "also": [
+          "page-viewer"
+        ]
+      },
+      "answers": [
+        "Q252"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "search-results-on-pages",
+      "number": 219,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 90,
+      "level": 2,
+      "title": {
+        "en": "Search results drawn on the pages",
+        "es": "Resultados de búsqueda dibujados sobre las páginas"
+      },
+      "features": {
+        "primary": [
+          "annotation-marks",
+          "text-geometry"
+        ],
+        "also": [
+          "page-viewer"
+        ]
+      },
+      "answers": [
+        "Q253"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "marks-as-svg-over-pages",
+      "number": 220,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 100,
+      "level": 2,
+      "title": {
+        "en": "Marks as SVG over page images, for a report or an e-mail",
+        "es": "Marcas como SVG sobre imágenes de página, para un informe o un correo"
+      },
+      "features": {
+        "primary": [
+          "annotation-marks"
+        ],
+        "also": [
+          "canvas-rendering"
+        ]
+      },
+      "answers": [
+        "Q254"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "own-canvas-page-view",
+      "number": 221,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 110,
+      "level": 3,
+      "title": {
+        "en": "Your own canvas: renderPage with rangeRects and caretAt",
+        "es": "Tu propio canvas: renderPage con rangeRects y caretAt"
+      },
+      "features": {
+        "primary": [
+          "text-geometry",
+          "canvas-rendering"
+        ],
+        "also": [
+          "annotation-marks"
+        ]
+      },
+      "answers": [
+        "Q255"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "marks-on-rtl-and-vertical-pages",
+      "number": 222,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 120,
+      "level": 3,
+      "title": {
+        "en": "Right-to-left and vertical pages: the same marks in Arabic and Japanese",
+        "es": "Páginas de derecha a izquierda y verticales: las mismas marcas en árabe y en japonés"
+      },
+      "features": {
+        "primary": [
+          "annotation-marks",
+          "text-geometry"
+        ],
+        "also": [
+          "page-viewer"
+        ]
+      },
+      "answers": [
+        "Q256"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    }
   ]
 }

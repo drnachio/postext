@@ -1,0 +1,50 @@
+---
+title: "Evidenziazioni da un elenco di intervalli"
+summary: "Le schede di uno strumento di revisione, ognuna un intervallo del Markdown e un verdetto, dipinte come evidenziazioni in tre colori con setAnnotations."
+plain: "Un articolo sui platani di Londra come lo vede chi verifica i fatti: le affermazioni esaminate sono ombreggiate in giallo, blu o rosa secondo il verdetto, e un elenco accanto le nomina. Un clic su una voce porta alle sue parole."
+description: "Intervalli del Markdown salvati, dipinti come evidenziazioni colorate in postext-viewer con setAnnotations, un colore per verdetto, e un elenco per trovarle."
+aliases: ["setAnnotations", "evidenziazione", "annotazioni", "revealAnnotation", "verifica dei fatti", "evidenziazioni colorate", "intervalli del Markdown"]
+pageNotes: { "1": "Una pagina di newsletter con il titolo The tree that took the smoke in verde e una colonna di testo con grazie giustificato; cinque frasi sono ombreggiate, due in blu, una in rosa e due in giallo." }
+---
+
+## Che cosa comporrai
+
+Un articolo di newsletter sul platano di Londra, come lo vede la redazione che verifica i fatti in uno strumento di revisione. Cinque affermazioni hanno un verdetto: giallo se verificata, blu se l'autore deve ancora una fonte, rosa per una domanda all'autore. Le evidenziazioni stanno sulla pagina impaginata, spezzate dove la frase va a capo, e l'elenco a destra contiene le stesse cinque schede in ordine di lettura. Fai clic su una voce e il visualizzatore porta in vista le sue parole.
+
+## Preparazione
+
+### 1 · Conserva le schede come intervalli
+
+<Excerpt region="records" />
+
+Una scheda è ciò che lo strumento già salva: un intervallo `{ start, end }` nel Markdown del capitolo e il verdetto di chi rivede. I segni non sanno nulla dei verdetti; il sito trasforma ciascuno in un colore. Qui gli offset vengono da una citazione del testo, perché funzionino sia l'edizione inglese sia quella spagnola; un sistema di contenuti li leggerebbe dal suo database.
+
+### 2 · Dipingile come evidenziazioni
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `setAnnotations` sostituisce i segni mostrati dal visualizzatore; ogni evidenziazione è un riempimento traslucido su ogni pezzo del suo intervallo, al 35 % del suo `color`, quindi il testo sotto resta nero. Richiamala con il nuovo elenco quando le schede cambiano, e il visualizzatore ridipinge solo le pagine in vista. L'elenco a destra sono le stesse schede: `revealAnnotation` porta in vista un segno tramite l'id che il sito gli ha dato.
+
+### 3 · Dai un nome ai segni nella lingua del lettore
+
+<Excerpt region="labels" />
+
+Il visualizzatore fa di ogni segno un pulsante per la tastiera, con un nome preso da `labels.kinds` e dal testo segnato, così un lettore di schermo annuncia «Highlight: set out in 1789». L'edizione spagnola passa i suoi nomi; quella inglese non ne ha bisogno.
+
+## Varianti
+
+### Riempimenti più intensi
+
+Su una pagina crema o tinta, un riempimento al 35 % può risultare troppo tenue.
+
+```diff
+-  document: doc, markdown, zoom: 'fit-page', labels,
++  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+```
+
+### Sottolinea invece di riempire
+
+Per una bozza più discreta, sottolinea le affermazioni nel colore del verdetto.
+
+```diff
+-  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
++  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+```

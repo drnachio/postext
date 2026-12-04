@@ -1,0 +1,47 @@
+---
+title: "El teu propi canvas: renderPage, rangeRects i caretAt"
+summary: "Una vista de pàgina escrita a mà, sense postext-viewer: renderPage pinta cada pàgina, rangeRects dibuixa la selecció i caretAt i caretRect, el cursor."
+plain: "Dues pàgines d'un llibre sobre un far, mostrades dins d'un web amb codi del mateix lloc. Un passatge apareix seleccionat en blau, un cursor taronja prim és dins d'una paraula i una barra a sobre mostra el text seleccionat."
+description: "Una vista de pàgina feta a mà en un canvas: pàgines de renderPage, selecció de rangeRects i cursor de caretAt i caretRect, tot en posicions del Markdown."
+aliases: ["rangeRects", "caretAt", "caretRect", "renderPage", "vista de pàgina pròpia", "selecció de text en canvas", "cursor de text"]
+pageNotes: { "1": "L'obertura del capítol: un avanttítol vermell petit, el títol La linterna i tres paràgrafs de text justificat sobre la lent i el mecanisme de rellotgeria del far.", "2": "Una pàgina parella amb el foli i el títol del llibre a la capçalera, un intertítol petit de pal sec i el final del capítol." }
+---
+
+## Què compondràs
+
+El segon capítol d'*Una luz en el islote de Skerry*, un llibre sobre un far, en una vista de pàgina que escriu el mateix lloc. No hi ha cap paquet de visor: cada pàgina és un canvas del lloc, pintat una vegada amb `renderPage`. A sobre, el lloc dibuixa una selecció blava que cobreix un paràgraf sencer i un cursor taronja dins de la paraula «mecanismo». Prem i arrossega sobre una pàgina per seleccionar; mou el punter i el cursor el segueix, d'un límit de caràcter al següent. Una barra a sobre de les pàgines dona la selecció com a Markdown amb les seves posicions, que és el que una eina de revisió desa al costat d'un comentari.
+
+## Elaboració
+
+### 1 · Compon una pàgina de llibre corrent
+
+<Excerpt region="book" />
+
+La vista de pàgina no sap res del disseny: una obertura enfonsada amb un avanttítol tret dels atributs del títol i unes capçaleres que canvien de costat amb la pàgina. Una altra configuració dona altres pàgines, i el mateix codi hi dibuixa a sobre.
+
+### 2 · Desa posicions, mai píxels
+
+<Excerpt region="state" />
+
+El lloc desa tres nombres: on va començar la pulsació, on és ara el punter i el cursor. Tots tres són posicions al Markdown, així que volen dir el mateix després d'un zoom o d'una composició nova, i són el que desa un comentari. El pen comença amb un paràgraf seleccionat i el cursor col·locat, perquè es vegi què fa abans de tocar res.
+
+### 3 · Pinta la pàgina i dibuixa-hi a sobre en px de pàgina
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. Cada pàgina es pinta una vegada a la mida a què es mostra, i un repintat copia aquest mapa de bits i fixa l'escala del context, així que els trossos de `rangeRects` i la línia de `caretRect` es dibuixen tal com arriben, en px de pàgina. Cada tros es dibuixa amb el seu `quad`, que aquí és un rectangle i en altres pàgines una forma girada o vertical. `caretAt` converteix el punter, passat a px de pàgina, en la posició més propera. La documentació d'[el text a la pàgina](/ca/docs/integration-geometry) recull tots els camps.
+
+## Variants
+
+### Selecciona una paraula amb doble clic
+
+`wordAt` amplia la posició sota el punt a la paraula que la conté, en la llengua del document (importa-la al costat de `caretAt`).
+
+```diff
++  view.canvas.addEventListener('dblclick', (e) => {
++    const r = view.canvas.getBoundingClientRect();
++    const word = wordAt(doc, view.pageIndex, (e.clientX - r.left) * (view.page.width / r.width),
++      (e.clientY - r.top) * (view.page.height / r.height), markdown);
++    if (!word) return;
++    Object.assign(state, { anchor: word.start, focus: word.end });
++    update();
++  });
+```

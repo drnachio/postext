@@ -1,0 +1,222 @@
+{/* docs/integration-viewer-fr.mdx */}
+
+export const metadata = {
+  title: 'Intégration : la visionneuse de pages',
+  sidebarTitle: 'Visionneuse de pages',
+  description: 'postext-viewer : une visionneuse à intégrer qui affiche les pages, signale les sélections et les clics sous forme de plages et de positions du Markdown, peint les marques d’annotation, donne à l’hôte des calques au-dessus de chaque page et convertit entre coordonnées de page et d’écran ; avec un composant React',
+  lang: 'fr',
+  lastUpdated: '2026-12-04',
+  readingTime: '10 min',
+  order: 60,
+  parent: 'integration',
+  plainSummary: "Cette page s’adresse aux développeurs. Elle présente une visionneuse toute prête qui place les pages d’un livre dans une page web en un seul appel. On peut faire défiler, zoomer et sélectionner des mots, et le système sait quels mots du texte ont été choisis. Le système peut dessiner ses marques sur les pages et poser ses propres boutons par-dessus. La visionneuse fonctionne aussi au clavier et avec les lecteurs d’écran.",
+};
+
+# La visionneuse de pages
+
+**`postext-viewer` affiche les pages et parle en plages du Markdown : ce qui a été sélectionné, ce qui a été cliqué, où va une marque.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+
+viewer.on('select', ({ range, text }) => {
+  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+});
+```
+
+La visionneuse remplit son conteneur : donnez une hauteur au conteneur. Elle
+affiche les pages dans une colonne qui défile et les peint avec
+`renderPageToCanvas` à la taille où elles sont affichées, multipliée par le
+rapport de pixels de l’écran. Seules les pages visibles et deux de chaque côté
+sont peintes (`overscan`) ; les pages plus éloignées rendent leur mémoire, si
+bien qu’un livre de 600 pages ne coûte que quelques pages de canvas.
+
+Comme pour `renderPage`, chargez les polices et enregistrez les images
+qu’utilise le document avant que la visionneuse ne peigne
+(`document.fonts.load`, `registerResourceImage`).
+
+<CodePenExample name="viewer-basics" title="Postext · une visionneuse de pages à intégrer" description="Sélectionnez du texte sur les pages, ajoutez un surlignage ou une note, et listez-les, avec postext-viewer." height={640} />
+
+## Options
+
+| Option | Par défaut | Ce qu’elle fait |
+|---|---|---|
+| `document` | | Le document mis en page. |
+| `markdown` | | Le Markdown à partir duquel il a été mis en page : nécessaire pour les mots au double clic, le texte sélectionné et la copie. |
+| `annotations` | `[]` | Les marques de `postext/annotate`. |
+| `zoom` | `'fit-width'` | Un nombre (px CSS par px de page), `'fit-width'` ou `'fit-page'`. |
+| `minZoom`, `maxZoom` | 0.1, 8 | Les bornes d’un zoom numérique. |
+| `gap` | 16 | Px CSS entre les pages et autour d’elles. |
+| `trim` | `false` | Affiche les pages rognées, sans fond perdu ni traits de coupe. Les coordonnées restent celles de la feuille. |
+| `selectable` | `true` | Si un glissé sélectionne du texte. |
+| `overscan` | 2 | Pages peintes au-delà de celles qui sont visibles, de chaque côté. |
+| `render` | | Options de `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
+| `geometry` | | `{ ownChapter }` pour un chapitre de livre (voir [Le texte sur la page](/fr/docs/integration-geometry#chapitres-et-livres)). |
+| `marks` | | Options de `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
+| `layers` | `[]` | Calques de l’hôte, du dessous vers le dessus. |
+| `labels` | anglais | Ce que la visionneuse annonce et nomme, dans la langue de l’hôte. |
+| `copyText` | le Markdown | `(range, markdown) => string` : ce qu’une copie met dans le presse-papiers. |
+
+## Événements
+
+`viewer.on(type, handler)` renvoie une fonction qui retire le gestionnaire.
+
+| Événement | Quand | Contient |
+|---|---|---|
+| `selectionchange` | La sélection a changé, y compris pendant un glissé. | `range` (ou `null`), `text`, `rects` |
+| `select` | Une sélection a été faite : pointeur relâché, mot double-cliqué, Maj + flèche. | la même chose |
+| `click` | Un clic sur une page. | `pageIndex`, `x`, `y` (px de page), `offset`, `chapter`, `blockId`, `annotations` (identifiants, celle du dessus d’abord), `originalEvent` |
+| `hover` | Le pointeur est passé sur un autre bloc ou sur d’autres marques. | la même chose que `click` |
+| `annotationclick` | Une marque a été activée, au pointeur ou au clavier. | `id`, `annotation`, `pageIndex`, `originalEvent` |
+| `pagechange` | La page la plus visible a changé. | `pageIndex` |
+| `zoomchange` | Le zoom a changé (un appel, un redimensionnement en mode ajusté). | `zoom` |
+| `render` | Une page a été peinte. | `pageIndex` |
+
+Les premières pages sont peintes à l’image qui suit `createViewer`, si bien
+que les gestionnaires ajoutés juste après reçoivent le premier `render` et le
+premier `pagechange`.
+
+Une sélection transformée en commentaire, tout le côté hôte :
+
+```js
+viewer.on('select', async ({ range }) => {
+  if (!range) return;
+  const body = prompt('Comment');
+  if (!body) return;
+  const anchor = textAnchor(markdown, range);
+  const saved = await api.createComment({ chapter, anchor, body }); // l’API propre de l’hôte
+  viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
+  viewer.setSelection(null);
+});
+viewer.on('annotationclick', ({ id }) => openThread(id));
+```
+
+## Méthodes
+
+| Méthode | Ce qu’elle fait |
+|---|---|
+| `setDocument(doc, markdown?)` | Affiche une nouvelle mise en page (après une modification). La page visible, les positions de la sélection et les marques sont conservées. |
+| `setMarkdown(md)` | Change le Markdown sans nouvelle mise en page. |
+| `setAnnotations(list)`, `annotations` | Remplace les marques. |
+| `setSelection(range)`, `selection` | Sélectionne une plage depuis le code, ou efface la sélection avec `null`. |
+| `setZoom(zoom)`, `zoom` | Zoome en gardant visible l’endroit affiché. |
+| `goToPage(i)`, `pageIndex` | Fait défiler jusqu’à une page. |
+| `revealRange(range)`, `revealAnnotation(id)` | Fait défiler une plage ou une marque jusqu’à ce qu’elle soit visible. Faux quand elle n’est sur aucune page. |
+| `rangeRects(range)` | `rangeRects` sur le document affiché. |
+| `pageToClient(page, x, y)`, `clientToPage(x, y)` | Des px de page aux px de la fenêtre et retour, pour placer des fenêtres contextuelles. |
+| `pageElement(i)` | L’élément d’une page. |
+| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Calques de l’hôte. |
+| `destroy()` | Retire la visionneuse et libère ses canvas. |
+
+## Calques de l’hôte
+
+Un calque dessine sur les pages ce qui appartient à l’hôte : les épingles des
+commentaires, le curseur d’un collaborateur, les boîtes d’une correspondance
+de mémoire de traduction.
+
+```js
+viewer.addLayer({
+  id: 'pins',
+  // Sur un canvas en px de page, au-dessus des marques
+  paint(ctx, { pageIndex, page }) {
+    for (const c of commentsOn(pageIndex)) {
+      ctx.fillStyle = c.color;
+      ctx.beginPath();
+      ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+  // DOM par-dessus la page ; ses px CSS sont des px de page
+  mount(el, { pageIndex }) {
+    const root = createRoot(el);
+    root.render(<Avatars page={pageIndex} />);
+    return () => root.unmount();
+  },
+});
+```
+
+`mount` s’exécute quand une page entre dans la fenêtre peinte, et sa valeur
+de retour quand elle en sort, si bien qu’un long livre n’a jamais plus de
+quelques pages de DOM de l’hôte. `refreshLayers()` peint et monte de nouveau
+les calques après un changement des données de l’hôte.
+
+## Clavier et lecteurs d’écran
+
+- La visionneuse est une région qui peut recevoir le focus, nommée par `labels.viewer` ; chaque page est nommée « Page 3 sur 41 ».
+- Page précédente et Page suivante reculent et avancent d’une page, Début et Fin vont à la première et à la dernière page ; Ctrl ou ⌘ avec + et − zooment.
+- Échap efface la sélection ; Maj + ← et → déplacent sa fin d’un caractère.
+- Chaque marque est un bouton posé sur ses mots, avec un nom comme « Remplacement : young bees », dans l’ordre de tabulation ; Entrée ou Espace déclenche `annotationclick`.
+- Une sélection est annoncée dans une région live (« 13 caractères sélectionnés »).
+
+`labels` traduit tout cela :
+
+```js
+createViewer(el, {
+  document: doc,
+  labels: {
+    viewer: 'Páginas del libro',
+    page: 'Página {n} de {count}',
+    selection: '{count} caracteres seleccionados',
+    selectionCleared: 'Selección borrada',
+    kinds: { replace: 'Sustitución', note: 'Nota' },
+  },
+});
+```
+
+## Apparence
+
+La visionneuse ajoute une petite feuille de style. Définissez ces propriétés
+personnalisées sur le conteneur ou sur l’un de ses ancêtres :
+
+| Propriété | Par défaut |
+|---|---|
+| `--pv-background` | `#e8e6e1` |
+| `--pv-page-background` | `#fff` |
+| `--pv-page-shadow` | une ombre douce à deux couches |
+| `--pv-selection` | `rgb(47 111 214 / .3)` |
+| `--pv-focus` | `#2f6fd6` |
+
+## React
+
+```jsx
+import { PostextViewer } from 'postext-viewer/react';
+
+function Proofs({ doc, markdown, marks, onComment }) {
+  const viewer = useRef(null);
+  return (
+    <PostextViewer
+      ref={viewer}
+      document={doc}
+      markdown={markdown}
+      annotations={marks}
+      onSelect={({ range }) => range && onComment(range)}
+      onAnnotationClick={({ id }) => openThread(id)}
+      style={{ height: '80vh' }}
+    />
+  );
+}
+```
+
+Les props suivent les options et les événements (`onSelect`,
+`onSelectionChange`, `onClick`, `onHover`, `onAnnotationClick`,
+`onPageChange`, `onZoomChange`, `onRender`). `document`, `markdown`,
+`annotations`, `zoom`, `layers` et `selection` sont appliqués à la
+visionneuse en place quand ils changent ; les gestionnaires peuvent être de
+nouvelles fonctions à chaque rendu. La ref est le handle de la visionneuse,
+avec toutes les méthodes ci-dessus.
+
+## Sans la visionneuse
+
+Un hôte qui a son propre affichage de pages (un canvas qu’il peint déjà, des
+images de pages, un livre en 3D) n’a pas besoin de la visionneuse :
+[Le texte sur la page](/fr/docs/integration-geometry) et
+[Marques d’annotation](/fr/docs/integration-marks) donnent la même géométrie
+et les mêmes marques sous forme d’appels.

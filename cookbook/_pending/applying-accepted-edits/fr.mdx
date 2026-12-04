@@ -1,0 +1,41 @@
+---
+title: "Appliquer les corrections acceptées, notes comprises"
+summary: "applyEdits écrit les corrections acceptées dans le Markdown et y emporte l'ancre de chaque autre note, en signalant les notes où une correction est tombée."
+plain: "Un article de magazine avec quatre corrections proposées et trois notes d'une éditrice. Trois corrections sont acceptées et écrites dans le texte. Les notes suivent leurs mots, et celle dont les mots ont changé est signalée pour être relue."
+description: "Corrections acceptées écrites dans le Markdown avec applyEdits : notes et refus emportés comme ancres, notes touchées signalées, avant et après côte à côte."
+aliases: ["applyEdits", "mapOffset", "accepter les modifications", "modifications suggérées", "suivi des modifications", "emporter les commentaires", "ancres touchées"]
+pageNotes: { "1": "La première page du nouveau texte : le titre bleu How a glacier moves, les corrections acceptées teintées de vert, la note 1 à sa place et la note 2 signalée en ambre parce qu'une correction est tombée dedans.", "2": "La deuxième page : les sections sur la mesure de l'écoulement et sur le recul du front, avec la note 3 emportée à sa nouvelle place." }
+---
+
+## Ce que vous allez composer
+
+Un article de *Field Notes on Ice*, une page de magazine de 130 × 190 mm, montré deux fois. À gauche, le brouillon avec quatre corrections proposées dessinées en signes de correction et trois notes numérotées de l'éditrice. À droite, le texte après que les trois corrections acceptées ont été écrites dans le Markdown et remises en page : les nouveaux mots teintés de vert, les notes déplacées avec leurs mots, la suppression refusée encore ouverte en gris et la note 2 signalée en ambre, parce qu'une correction acceptée a changé les mots sur lesquels elle portait.
+
+## Préparation
+
+### 1 · Garder propositions et notes comme ancres
+
+<Excerpt region="records" />
+
+Le pen place chaque enregistrement sur le brouillon par ses mots, comme un CMS les lirait dans ses tables. Une proposition devient une correction `{ start, end, text }` : des bornes égales insèrent, un texte vide supprime. Une note garde un `textAnchor`, son étendue avec les mots et un peu de contexte.
+
+### 2 · Appliquer les corrections acceptées en un appel
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. `applyEdits` prend toutes les corrections en positions du brouillon, dans n'importe quel ordre : le site n'a jamais à décaler une correction d'après une autre. Il renvoie le nouveau Markdown, une `map` pour toute autre position et chaque ancre emportée à travers les corrections : décalée de ce que les corrections précédentes ont ajouté ou retiré, et `touched` quand une correction est tombée dedans. Aucune recherche n'est nécessaire, donc une ancre ainsi emportée ne peut pas devenir ambiguë. `mapOffset` avec `'before'` place chaque nouveau texte là où il commence désormais.
+
+### 3 · Dire ce que signifient les couleurs
+
+<Excerpt region="legends" />
+
+Une note touchée reçoit un point d'interrogation dans son fanion et une autre couleur. C'est à l'éditrice de dire si la note vaut encore pour « can double » ; Postext signale seulement que les mots ont changé. Des corrections qui se chevauchent lèvent une `RangeError`, car deux corrections des mêmes mots demandent que quelqu'un choisisse.
+
+## Variantes
+
+### Enregistrer les ancres emportées
+
+Le site réécrit chaque ancre emportée dans sa ligne, pour que la révision suivante parte du nouveau texte.
+
+```diff
+ const { markdown: next, map, anchors } = applyEdits(markdown, accepted, kept);
++notes.forEach((n, i) => { n.anchor = anchors[i].anchor; }); // write these back to the rows
+```

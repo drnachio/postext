@@ -1,0 +1,18 @@
+/**
+ * postext-viewer (#1764): an embeddable page viewer for Postext
+ * documents, for hosts such as content management and review systems.
+ */
+export { createViewer } from './viewer.js';
+export { DEFAULT_LABELS } from './labels.js';
+export type {
+  PostextViewer,
+  ViewerOptions,
+  ViewerZoom,
+  ViewerLayer,
+  LayerPageInfo,
+  ViewerLabels,
+  ViewerEvents,
+  ViewerPointerEvent,
+  ViewerSelectionEvent,
+  RevealOptions,
+} from './types.js';

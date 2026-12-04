@@ -1,0 +1,59 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1d1d1f;
+}
+main {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  height: 100vh;
+}
+/* The viewer fills its container: give it a height. */
+#pages {
+  height: 100vh;
+  min-width: 0;
+  --pv-background: #ecebe6;
+}
+aside {
+  padding: 16px;
+  border-left: 1px solid #d8d6cf;
+  overflow: auto;
+  font-size: 14px;
+}
+#selection {
+  min-height: 3.5em;
+  color: #555;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+button {
+  min-height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  border: 1px solid #2f6fd6;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f4f9e;
+  cursor: pointer;
+}
+button:disabled {
+  border-color: #c8c6bf;
+  color: #8a8880;
+  cursor: default;
+}
+#marks {
+  padding-left: 20px;
+}
+#marks li {
+  margin: 8px 0;
+}
+#marks button {
+  min-height: 32px;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  color: #1d1d1f;
+  text-decoration: underline;
+}

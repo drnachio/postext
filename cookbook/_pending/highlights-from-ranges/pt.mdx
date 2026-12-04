@@ -1,0 +1,50 @@
+---
+title: "Destaques a partir de uma lista de intervalos"
+summary: "Os registros de uma ferramenta de revisão, cada um um intervalo do Markdown e um veredito, pintados nas páginas como destaques em três cores com setAnnotations."
+plain: "Um artigo de boletim sobre os plátanos de Londres como a checagem o vê: as afirmações examinadas aparecem em amarelo, azul ou rosa conforme o veredito, e uma lista ao lado as nomeia. Um clique numa entrada leva às suas palavras."
+description: "Intervalos do Markdown salvos, pintados como destaques coloridos no postext-viewer com setAnnotations, uma cor por veredito, e uma lista que leva a cada um."
+aliases: ["setAnnotations", "destaque", "anotações", "revealAnnotation", "checagem de fatos", "destaques coloridos", "intervalos do Markdown"]
+pageNotes: { "1": "Uma página de boletim com o título The tree that took the smoke em verde e uma coluna de texto serifado justificado; cinco trechos estão sombreados, dois em azul, um em rosa e dois em amarelo." }
+---
+
+## O que você vai compor
+
+Um artigo de boletim sobre o plátano de Londres, como a equipe de checagem o vê numa ferramenta de revisão. Cinco afirmações têm veredito: amarelo se foi checada, azul se o autor ainda deve a fonte, rosa para uma pergunta ao autor. Os destaques ficam sobre a página diagramada, partidos onde a frase muda de linha, e a lista à direita guarda os mesmos cinco registros na ordem de leitura. Clique numa entrada e o visualizador traz suas palavras à vista.
+
+## Preparo
+
+### 1 · Guarde os registros como intervalos
+
+<Excerpt region="records" />
+
+Um registro é o que a ferramenta já salva: um intervalo `{ start, end }` no Markdown do capítulo e o veredito de quem revisa. As marcas não sabem nada de vereditos; o site transforma cada um numa cor. Aqui os offsets vêm de citar o texto, para que as edições inglesa e espanhola funcionem; um sistema de conteúdo os leria do seu banco de dados.
+
+### 2 · Pinte-os como destaques
+
+O código é [a resposta curta](#a-resposta-curta) acima. `setAnnotations` substitui as marcas que o visualizador mostra; cada destaque é um preenchimento translúcido sobre cada pedaço do seu intervalo, a 35 % da sua `color`, então o texto embaixo continua preto. Chame de novo com a lista nova quando os registros mudarem, e o visualizador repinta só as páginas à vista. A lista à direita são os mesmos registros: `revealAnnotation` traz uma marca à vista pelo id que o site lhe deu.
+
+### 3 · Dê nome às marcas na língua do leitor
+
+<Excerpt region="labels" />
+
+O visualizador transforma cada marca num botão para o teclado, com um nome tirado de `labels.kinds` e do texto marcado, então um leitor de tela anuncia "Highlight: set out in 1789". A edição espanhola passa seus próprios nomes; a inglesa não precisa de nenhum.
+
+## Variações
+
+### Preenchimentos mais fortes
+
+Numa página creme ou tingida, um preenchimento de 35 % pode ficar fraco demais.
+
+```diff
+-  document: doc, markdown, zoom: 'fit-page', labels,
++  document: doc, markdown, zoom: 'fit-page', labels, marks: { highlightOpacity: 0.5 },
+```
+
+### Sublinhe em vez de preencher
+
+Para uma prova mais discreta, sublinhe as afirmações na cor do veredito.
+
+```diff
+-  id, kind: 'highlight', range, color: VERDICTS[verdict].color, // 35 % over the text
++  id, kind: 'underline', range, color: VERDICTS[verdict].color, // under the baseline
+```

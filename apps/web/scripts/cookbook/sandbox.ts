@@ -53,7 +53,7 @@ import type { CDPSession, Browser, Page } from 'puppeteer-core';
 import { htmlLang } from '../../src/i18n/locales.ts';
 import { WEB_DIR, REPO_DIR, captureDir } from '../../src/lib/cookbook/paths.ts';
 import { listRecipeSlugs, readRecipeMeta } from '../../src/lib/cookbook/sources.ts';
-import { type SampleLocale, type CaptureVariant, SAMPLE_LOCALES } from '../../src/lib/cookbook/types.ts';
+import { type SampleLocale, type CaptureVariant, SAMPLE_LOCALES, isDeveloperRecipe } from '../../src/lib/cookbook/types.ts';
 import { parseArgs, str, UsageError, flag, list, int, userPath } from './args.ts';
 import type { CaptureResult } from './capture.ts';
 import type { NetIssue } from './net.ts';
@@ -465,7 +465,9 @@ export async function runSandbox(argv: readonly string[]): Promise<number> {
   // With no slugs: every captured recipe that is not retired.
   const slugs = args.positionals.length ? args.positionals : known.filter((slug) => {
     try {
-      return readRecipeMeta(slug).status !== "retired" && fs.existsSync(path.join(captureDir(slug), "capture.json"));
+      const meta = readRecipeMeta(slug);
+      // A developer recipe (#1767) writes no bundle.
+      return meta.status !== "retired" && !isDeveloperRecipe(meta) && fs.existsSync(path.join(captureDir(slug), "capture.json"));
     } catch {
       return false;
     }

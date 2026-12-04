@@ -1,0 +1,47 @@
+---
+title: "自前の canvas：renderPage と caretAt"
+summary: "postext-viewer を使わずに手で書いたページ表示。renderPage で各ページを一度描き、rangeRects で選択を、caretAt と caretRect でキャレットを描く。"
+plain: "灯台についての本の2ページを、サイトが自分で書いたコードでウェブページに表示します。一つの段落が青く選択され、細いオレンジのキャレットが語の中に立ち、上のバーに選択した文字列が出ます。"
+description: "canvas に手作りしたページ表示。ページは renderPage、選択は rangeRects、キャレットは caretAt と caretRect から。すべて Markdown の位置で扱う。"
+aliases: ["rangeRects", "caretAt", "caretRect", "renderPage", "自前のページ表示", "canvas上のテキスト選択", "キャレット"]
+pageNotes: { "1": "章の扉：赤い小さな柱見出し、タイトル The lamp room、灯台のレンズと時計仕掛けについての両端揃えの3段落。", "2": "偶数ページ。柱にノンブルと書名があり、サンセリフの小見出しと章の終わりが続く。" }
+---
+
+## できあがり
+
+灯台についての本 *A Light on Skerry Rock* の第2章を、サイトが自分で書いたページ表示に載せます。ビューアーのパッケージは使いません。各ページはサイトの canvas で、`renderPage` で一度だけ描きます。その上に、サイトは段落全体にかかる青い選択と、「clockwork」という語の中に立つオレンジのキャレットを描きます。ページの上で押してドラッグすると選択でき、ポインターを動かすとキャレットが文字の境目から境目へついてきます。ページの上のバーは選択を Markdown とその位置で示します。校閲ツールがコメントと一緒に保存するのは、この情報です。
+
+## 作り方
+
+### 1 · ふつうの本のページを組む
+
+<Excerpt region="book" />
+
+ページ表示はデザインについて何も知りません。見出しの属性から取った柱見出し付きの下げた章扉と、奇数・偶数で左右が入れ替わる柱です。別の設定なら別のページになり、同じコードがその上に描きます。
+
+### 2 · ピクセルではなく位置を保存する
+
+<Excerpt region="state" />
+
+サイトが持つのは三つの数だけです。押し始めた位置、今のポインターの位置、そしてキャレットです。三つとも Markdown の中の位置なので、ズームしても組み直しても意味は変わらず、コメントが保存するのもこれです。pen は段落を選択し、キャレットを置いた状態で開くので、触る前から何をするものかがわかります。
+
+### 3 · ページを描き、その上にページ px で描く
+
+コードは上の[手短な答え](#手短な答え)です。各ページは表示する大きさで一度だけ描きます。描き直すときはそのビットマップを写し、コンテキストの拡大率を設定するので、`rangeRects` の各片と `caretRect` の線は受け取ったまま、ページ px で描けます。各片は `quad` から描きます。ここでは長方形ですが、ほかのページでは回転した形や縦組みの形になります。`caretAt` は、ページ px に換算したポインターの位置を、いちばん近い位置に変えます。各フィールドは[ページ上のテキスト](/ja/docs/integration-geometry)の文書にあります。
+
+## アレンジ
+
+### ダブルクリックで語を選択する
+
+`wordAt` は、点の下の位置を、文書の言語に従ってそれを含む語に広げます（`caretAt` と一緒に読み込みます）。
+
+```diff
++  view.canvas.addEventListener('dblclick', (e) => {
++    const r = view.canvas.getBoundingClientRect();
++    const word = wordAt(doc, view.pageIndex, (e.clientX - r.left) * (view.page.width / r.width),
++      (e.clientY - r.top) * (view.page.height / r.height), markdown);
++    if (!word) return;
++    Object.assign(state, { anchor: word.start, focus: word.end });
++    update();
++  });
+```
