@@ -6567,6 +6567,11 @@ export interface SandboxLabels {
   coverFlaps: string;
   coverJacket: string;
   coverCaseMaterial: string;
+  coverBarcodeBy: string;
+  coverBarcodeByTooltip: string;
+  coverBarcodeByBook: string;
+  coverBarcodeByPrinter: string;
+  coverSpineMinPages: string;
   coverCasePrinted: string;
   coverCaseCloth: string;
   coverSpineOverride: string;
@@ -6618,6 +6623,7 @@ export interface SandboxLabels {
   coverCheckPagesTooMany: string;
   coverCheckSpineTextFewPages: string;
   coverCheckSpineEstimated: string;
+  coverCheckBarcodeZoneBusy: string;
   coverCheckTextBoxName: string;
   coverCheckTextBoxAnchor: string;
   coverCheckTextBoxNext: string;

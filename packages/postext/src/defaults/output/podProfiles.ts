@@ -7,6 +7,15 @@ import type { BindingProfile, SpineStep } from '../../types/output/production.js
 
 const IN = 25.4;
 
+/** KDP's barcode box, 2 × 1.2 in, 0.25 in from the spine fold and the
+ *  foot on a paperback (inkfluenceai.com, from the cover calculator's
+ *  template). */
+const KDP_PAPERBACK_BARCODE = { width: 2 * IN, height: 1.2 * IN, fromSpine: 0.25 * IN, fromFoot: 0.25 * IN };
+/** On a case: 0.25 in from the 10 mm hinge, and 0.76 in from the foot of
+ *  the cover file, of which 15 mm are the wrap ("Create a Hardcover
+ *  Cover"). */
+const KDP_HARDCOVER_BARCODE = { width: 2 * IN, height: 1.2 * IN, fromSpine: 10 + 0.25 * IN, fromFoot: 0.76 * IN - 15 };
+
 /** KDP paperback (kdp.amazon.com, "Create a Paperback Cover", "Print
  *  Options"): 0.125 in bleed and text inside the trim, 0.0625 in inside
  *  the spine folds, no allowance on the spine, spine lettering from 79
@@ -22,6 +31,7 @@ function kdpPaperback(id: string, paper: string, caliperIn: number, pages: { min
     measures: { spineAllowance: 0, bleed: 0.125 * IN, hingeScore: 0, safeMargin: 0.125 * IN, spineSafe: 0.0625 * IN },
     accepts: { trim: { min: { width: 4 * IN, height: 6 * IN }, max: { width: 8.5 * IN, height: 11.69 * IN } }, pages },
     spineText: { minPages: 79, minSpine: 0 },
+    barcodeBox: KDP_PAPERBACK_BARCODE,
   };
 }
 
@@ -57,6 +67,7 @@ function kdpHardcover(id: string, paper: string, caliperIn: number): BindingProf
     },
     accepts: { trim: { min: { width: 5.5 * IN, height: 8.5 * IN }, max: { width: 8.25 * IN, height: 11 * IN } }, pages: { min: 75, max: 550 } },
     spineText: { minPages: 79, minSpine: 0 },
+    barcodeBox: KDP_HARDCOVER_BARCODE,
   };
 }
 

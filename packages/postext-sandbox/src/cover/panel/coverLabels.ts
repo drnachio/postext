@@ -52,6 +52,7 @@ export function coverIssueText(labels: SandboxLabels, issue: BuildCoverIssue): s
     case 'profileOutOfRange': return fill(labels.coverCheckProfileOutOfRange, { value: mm(i.value), limit: mm(i.limit) });
     case 'pagesOutOfRange': return fill(i.side === 'min' ? labels.coverCheckPagesTooFew : labels.coverCheckPagesTooMany, { pages: i.pages, limit: i.limit });
     case 'spineTextTooFewPages': return fill(labels.coverCheckSpineTextFewPages, { pages: i.pages, min: i.minPages });
+    case 'coverBarcodeZoneBusy': return fill(labels.coverCheckBarcodeZoneBusy, { items: issue.items.join(', ') });
     case 'spineEstimated': return fill(labels.coverCheckSpineEstimated, { spine: mm(i.spine) });
     case 'coverTextBoxName': return fill(labels.coverCheckTextBoxName, { name: i.name });
     case 'coverTextBoxAnchor': return fill(labels.coverCheckTextBoxAnchor, { name: i.name, to: i.to });

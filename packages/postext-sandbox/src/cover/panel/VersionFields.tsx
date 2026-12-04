@@ -52,6 +52,16 @@ export function VersionFields({ production, version, measures, onChange }: {
           onChange={(m) => onChange({ caseMaterial: m === 'cloth' ? 'cloth' : 'printed' })}
         />
       )}
+      {profile?.barcodeBox && (
+        <SelectInput
+          label={labels.coverBarcodeBy}
+          tooltip={labels.coverBarcodeByTooltip}
+          value={version.barcodeBy ?? (version.isbn ? 'book' : 'printer')}
+          variant="segmented"
+          options={[{ value: 'book', label: labels.coverBarcodeByBook }, { value: 'printer', label: labels.coverBarcodeByPrinter }]}
+          onChange={(by) => onChange({ barcodeBy: by === 'printer' ? 'printer' : 'book' })}
+        />
+      )}
       <ToggleSwitch
         label={labels.coverSpineOverride}
         tooltip={labels.coverSpineOverrideTooltip}
@@ -73,7 +83,7 @@ export function VersionFields({ production, version, measures, onChange }: {
       <NumberInput
         label={labels.coverSpineMinText}
         tooltip={labels.coverSpineMinTextTooltip}
-        value={version.spineText?.minSpine ?? DEFAULT_SPINE_TEXT.minSpine}
+        value={version.spineText?.minSpine ?? profile?.spineText?.minSpine ?? DEFAULT_SPINE_TEXT.minSpine}
         isDefault={version.spineText?.minSpine === undefined}
         onReset={() => onChange({ spineText: spineTextWithout(version, 'minSpine') })}
         min={0}
@@ -81,6 +91,17 @@ export function VersionFields({ production, version, measures, onChange }: {
         step={0.5}
         suffix="mm"
         onChange={(minSpine) => onChange({ spineText: { ...version.spineText, minSpine } })}
+      />
+      <NumberInput
+        label={labels.coverSpineMinPages}
+        value={version.spineText?.minPages ?? profile?.spineText?.minPages ?? 0}
+        isDefault={version.spineText?.minPages === undefined}
+        onReset={() => onChange({ spineText: spineTextWithout(version, 'minPages') })}
+        min={0}
+        max={2000}
+        step={1}
+        suffix={labels.coverPagesUnit}
+        onChange={(minPages) => onChange({ spineText: { ...version.spineText, minPages } })}
       />
       {measures && (
         <CollapsibleSection title={labels.coverVersionMeasures} sectionId="cover-version-measures" variant="subsection">
@@ -117,7 +138,7 @@ function overridesWith(version: ProductionVersion, key: keyof BindingMeasures, m
   return Object.keys(next).length > 0 ? next : undefined;
 }
 
-function spineTextWithout(version: ProductionVersion, key: 'minSpine' | 'direction'): ProductionVersion['spineText'] {
+function spineTextWithout(version: ProductionVersion, key: 'minSpine' | 'minPages' | 'direction'): ProductionVersion['spineText'] {
   const next = { ...version.spineText };
   delete next[key];
   return Object.keys(next).length > 0 ? next : undefined;

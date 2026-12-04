@@ -11,6 +11,7 @@ import type { DocumentMetadata, PostextContent } from '../types/content.js';
 import type { Resource } from '../types/resources/resources.js';
 import type { FolioPaperConfig } from '../types/output/folio.js';
 import type { ProductionVersion } from '../types/output/production.js';
+import { barcodeBoxRect } from './barcodeBox.js';
 import { resolvePageConfig } from '../defaults/page.js';
 import { resolveAllConfig } from '../pipeline/config.js';
 import { dimensionToPx } from '../units.js';
@@ -138,7 +139,12 @@ export function buildCover(input: BuildCoverInput): BuiltCover | { issues: Build
   // The barcode and the work's ISBN go on the outermost sheet, the one a
   // reader and a till see: the jacket when the case wears one.
   const onCover = kind === 'jacket' || (kind === 'cover' && !read.jacket);
-  const isbn = onCover && read.isbn13 ? version.isbn : undefined;
+  // A platform's box for its barcode, on the outermost sheet: the book's
+  // own barcode goes in it, or it is kept clear for the platform's.
+  const boxSpec = onCover ? read.profile.barcodeBox : undefined;
+  const barcodeBox = boxSpec ? barcodeBoxRect(sheet, boxSpec) : undefined;
+  const byPrinter = !!barcodeBox && (version.barcodeBy ?? (read.isbn13 ? 'book' : 'printer')) === 'printer';
+  const isbn = onCover && read.isbn13 && !byPrinter ? version.isbn : undefined;
   // The whole work's ISBN: the version's own, else its collection's.
   const workIsbn = version.workIsbn ?? production?.collection?.isbn;
   const work = onCover && workIsbn ? workIsbnCaption(workIsbn, config.locale) : undefined;
@@ -158,6 +164,7 @@ export function buildCover(input: BuildCoverInput): BuiltCover | { issues: Build
     ...(spineText ? { spineText } : {}),
     ...(config.locale ? { locale: config.locale } : {}),
     ...(isbn ? { isbn } : {}),
+    ...(barcodeBox ? { barcodeBox } : {}),
     ...(isbn && version.isbnAddOn ? { isbnAddOn: version.isbnAddOn } : {}),
     ...(isbn && work ? { workIsbnCaption: work } : {}),
     resources: input.resources ?? [],

@@ -129,7 +129,11 @@ export function readBindingProfile(b: unknown, where: string, issues: Production
     delete binding.spineTable;
     issues.push({ where: `${where}.spineTable`, reason: 'badNumber' });
   }
-  if (binding.spineEstimated !== undefined && typeof binding.spineEstimated !== 'boolean') delete binding.spineEstimated;
+  if (binding.barcodeBox !== undefined && !(isRecord(binding.barcodeBox) && ['width', 'height', 'fromSpine', 'fromFoot'].every((k) => isNum((binding.barcodeBox as unknown as Record<string, unknown>)[k])))) {
+    delete binding.barcodeBox;
+    issues.push({ where: `${where}.barcodeBox`, reason: 'badNumber' });
+  }
+    if (binding.spineEstimated !== undefined && typeof binding.spineEstimated !== 'boolean') delete binding.spineEstimated;
   if (binding.spineText !== undefined && !(isRecord(binding.spineText) && (binding.spineText.minPages === undefined || isNum(binding.spineText.minPages)) && (binding.spineText.minSpine === undefined || isNum(binding.spineText.minSpine)))) {
     delete binding.spineText;
     issues.push({ where: `${where}.spineText`, reason: 'badNumber' });

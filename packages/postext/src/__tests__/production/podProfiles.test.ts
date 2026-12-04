@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildCover, findBindingProfile, versionSheets, type BuiltCover, type ProductionVersion, type VersionSheets } from '../../production/index.js';
+import { barcodeBoxRect, buildCover, findBindingProfile, versionSheets, type BuiltCover, type ProductionVersion, type VersionSheets } from '../../production/index.js';
 import { importProductionProfiles, exportProductionProfiles } from '../../production/exchange.js';
 import { POD_BINDING_PROFILES } from '../../defaults/output/podProfiles.js';
 import type { PostextConfig } from '../../types.js';
@@ -134,5 +134,65 @@ describe('platform profiles as data', () => {
     const frames = (pages: number) => (buildCover({ config, version: 'kdp', pages, metadata: { title: 'T', author: 'A' } }) as BuiltCover).config.pageTemplates![0]!.frames!.map((f) => f.name);
     expect(frames(60)).not.toContain('spine');
     expect(frames(120)).toContain('spine');
+  });
+});
+
+describe('the platform\'s barcode box (#1775)', () => {
+  const isbn = '978-0-306-40615-7';
+  const configWith = (version: Partial<ProductionVersion>, cover: PostextConfig['cover'] = {}) => ({
+    page: { sizePreset: 'custom', width: { value: 6 * IN, unit: 'mm' }, height: { value: 9 * IN, unit: 'mm' } },
+    production: { versions: [{ id: 'kdp', name: 'KDP', binding: 'kdp-paperback-white', ...version }] },
+    cover,
+  }) as PostextConfig;
+  const build = (version: Partial<ProductionVersion>, cover?: PostextConfig['cover']) =>
+    buildCover({ config: configWith(version, cover), version: 'kdp', pages: 200, metadata: { title: 'T', author: 'A' } }) as BuiltCover;
+  type Placed = { placement: { offset: { x: { value: number }; y: { value: number } }; size: { width: { value: number } } } };
+  const barcodeOf = (b: BuiltCover) => b.config.pageTemplates![0]!.decoration?.elements?.find((e) => 'id' in e && e.id === 'cover-isbn') as Placed | undefined;
+
+  it('falls in the back cover\'s corner by the spine and the foot, 0.25 in in', () => {
+    const s = sheets('kdp-paperback-white', 200);
+    const back = s.cover.zones.find((z) => z.name === 'back')!;
+    const box = barcodeBoxRect(s.cover, s.profile.barcodeBox!)!;
+    expect(back.rect.x + back.rect.width - (box.x + box.width)).toBeCloseTo(0.25 * IN, 6);
+    expect(back.rect.y + back.rect.height - (box.y + box.height)).toBeCloseTo(0.25 * IN, 6);
+    expect(box.width).toBeCloseTo(2 * IN, 6);
+    // Bound on the right, the spine is left of the back: so is the box.
+    const rtl = versionSheets({ id: 'v', name: 'V', binding: 'kdp-paperback-white' }, sixByNine, runs(200), { rtl: true }) as VersionSheets;
+    const rback = rtl.cover.zones.find((z) => z.name === 'back')!;
+    const rbox = barcodeBoxRect(rtl.cover, rtl.profile.barcodeBox!)!;
+    expect(rbox.x - rback.rect.x).toBeCloseTo(0.25 * IN, 6);
+  });
+
+  it('takes the book\'s barcode, or stays clear for the platform\'s', () => {
+    const own = build({ isbn });
+    const placed = barcodeOf(own)!;
+    const box = barcodeBoxRect(own.sheet, own.sheets.profile.barcodeBox!)!;
+    const { offset, size } = placed.placement;
+    // Centred in the box.
+    expect(offset.x.value + own.sheet.trim.x + size.width.value / 2).toBeCloseTo(box.x + box.width / 2, 3);
+    expect(barcodeOf(build({}))).toBeUndefined();
+    expect(barcodeOf(build({ isbn, barcodeBy: 'printer' }))).toBeUndefined();
+  });
+
+  it('ends the back\'s text above the box', () => {
+    const built = build({});
+    const back = built.config.pageTemplates![0]!.frames!.find((f) => f.name === 'back')!;
+    const box = barcodeBoxRect(built.sheet, built.sheets.profile.barcodeBox!)!;
+    const zone = built.sheet.zones.find((z) => z.name === 'back')!;
+    expect((back.height as { value: number }).value).toBeCloseTo(box.y - zone.safe.y, 3);
+  });
+
+  it('reports a picture or a text box in the box, not a ground', () => {
+    const s = sheets('kdp-paperback-white', 200);
+    const back = s.cover.zones.find((z) => z.name === 'back')!;
+    const box = barcodeBoxRect(s.cover, s.profile.barcodeBox!)!;
+    // Elements stand in a zone; text boxes on the sheet.
+    const corner = { zone: 'back' as const, x: box.x - back.rect.x + 5, y: box.y - back.rect.y + 5, width: 30, height: 20 };
+    const busy = build({}, {
+      elements: [{ id: 'seal', kind: 'image', resourceId: 'r', ...corner }, { id: 'band', kind: 'box', ...corner }],
+      textBoxes: [{ name: 'note', rect: { x: box.x + 5, y: box.y - 5, width: 20, height: 10 } }],
+    } as unknown as PostextConfig['cover']);
+    expect(busy.issues).toContainEqual({ kind: 'coverBarcodeZoneBusy', items: ['seal', 'note'] });
+    expect(build({}).issues.some((i) => i.kind === 'coverBarcodeZoneBusy')).toBe(false);
   });
 });

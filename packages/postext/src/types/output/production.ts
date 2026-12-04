@@ -136,6 +136,21 @@ export interface BindingProfile {
   spineEstimated?: boolean;
   /** The platform's rule for spine lettering, under the version's own. */
   spineText?: { minPages?: number; minSpine?: number };
+  /** The box on the back cover where the platform prints its barcode
+   *  (KDP: 2 × 1.2 in in the corner by the spine and the foot), mm, from
+   *  the back panel's spine edge and foot. The book's own barcode goes in
+   *  it; without one, it is kept clear for the platform's. */
+  barcodeBox?: BarcodeBox;
+}
+
+/** A box kept for the barcode on the back cover, mm. */
+export interface BarcodeBox {
+  width: number;
+  height: number;
+  /** From the back panel's edge on the spine side. */
+  fromSpine: number;
+  /** From the back panel's foot. */
+  fromFoot: number;
 }
 
 /** A version of the book as it is manufactured: a binding, its own ISBN
@@ -170,6 +185,10 @@ export interface ProductionVersion {
    *  default) or rising (`'bottomToTop'`, the older Spanish way), the
    *  narrowest spine that takes text, mm, and the fewest pages (KDP: 79). */
   spineText?: { direction?: 'bottomToTop' | 'topToBottom'; minSpine?: number; minPages?: number };
+  /** On a profile with a `barcodeBox`, who prints the barcode in it:
+   *  `'book'` (its own, from `isbn`) or `'printer'` (the box is left clear
+   *  for the platform's). Default `'book'` with an ISBN, else `'printer'`. */
+  barcodeBy?: 'book' | 'printer';
 }
 
 /** The collection or multi-volume work a book belongs to: its own ISBN

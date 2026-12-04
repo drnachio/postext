@@ -17,7 +17,7 @@ import {
 } from './exchange.js';
 import { DEFAULT_BINDING_MEASURES } from '../defaults/output/production.js';
 
-const MEASURE_KEYS: ReadonlySet<string> = new Set(Object.keys(DEFAULT_BINDING_MEASURES.perfect));
+const MEASURE_KEYS: ReadonlySet<string> = new Set([...Object.keys(DEFAULT_BINDING_MEASURES.perfect), 'spineSafe', 'hingeClear']);
 const CASE_MATERIALS: ReadonlySet<string> = new Set(['printed', 'cloth']);
 const SPINE_DIRECTIONS: ReadonlySet<string> = new Set(['bottomToTop', 'topToBottom']);
 
@@ -52,9 +52,12 @@ function readVersion(v: unknown, where: string, issues: ProductionImportIssue[])
   check(out, 'flaps', (x) => typeof x === 'boolean', where, issues);
   check(out, 'caseMaterial', (x) => isText(x) && CASE_MATERIALS.has(x), where, issues);
   check(out, 'spineOverride', (x) => isNum(x) && x > 0, where, issues, 'badNumber');
+  check(out, 'barcodeBy', (x) => x === 'book' || x === 'printer', where, issues);
   if (isRecord(out.overrides)) {
     for (const [key, value] of Object.entries(out.overrides)) {
-      if (!(MEASURE_KEYS.has(key) && isNum(value))) {
+      // A board wider than the trim has a negative setback.
+      const ok = isNum(value) || (key === 'boardSetback' && typeof value === 'number' && Number.isFinite(value));
+      if (!(MEASURE_KEYS.has(key) && ok)) {
         delete (out.overrides as Record<string, unknown>)[key];
         issues.push({ where: `${where}.overrides.${key}`, reason: MEASURE_KEYS.has(key) ? 'badNumber' : 'badMeasure' });
       }

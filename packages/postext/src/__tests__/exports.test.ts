@@ -1330,6 +1330,8 @@ describe("postext/production", () => {
       "PRODUCTION_FILE_FORMAT",
       "PRODUCTION_FILE_VERSION",
       "PROMO_FORMATS",
+      "barcodeBoxClutter",
+      "barcodeBoxRect",
       "basicShape",
       "buildCover",
       "caseBoard",
