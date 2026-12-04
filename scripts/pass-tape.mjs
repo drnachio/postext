@@ -50,6 +50,13 @@ export const FIXED = {
   'pass/floats/floatMeasure.ts:layouters': 'a memo by box of the functions that lay it out, made again from its plan when missing (#1650)',
   // The loop's own variable, set at every block.
   'pass.ts:dieAt': 'set at the top of every block',
+  // Locals of a pure planner, made anew at every call (it returns an object,
+  // so the reading above takes it for a factory).
+  'pass/lines/listSpacing.ts:taken': 'local to one call of planListSpacingShrink',
+  'pass/lines/listSpacing.ts:left': 'local to one call of planListSpacingShrink',
+  'pass/lines/listSpacing.ts:items': 'local to one call of planListSpacingShrink',
+  'pass/lines/listSpacing.ts:fromSpacing': 'local to one call of planListSpacingShrink',
+  'pass/lines/listSpacing.ts:placed': 'local to one call of planListSpacingShrink',
   // Made once the blocks are placed.
   'pass/setup/passFinish.ts:unplaced': 'made by the pass finish',
   'pass/setup/passFinish.ts:incorporated': 'made by the pass finish',

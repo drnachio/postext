@@ -694,7 +694,6 @@ await initLineBreaker(); // 任意: 最初の組版からすでに使われま�
 const doc = buildDocument({ markdown }, config);
 ```
 
-
 ### 1つのページで共有されるグローバルな状態
 
 Postextの状態の一部は、モジュールレベルの変数にあります。同じJavaScriptのレルム（realm）で`postext`をインポートするものは、すべてこれを共有します。ページとそのスクリプトは1つのコピーを共有し、iframeやワーカーはそれぞれ別のコピーを使います。1ページに1文書なら問題は起きません。1ページに複数の文書がある場合（2つのライブプレビュー、サンプルのギャラリーなど）は影響が出ます。
@@ -762,6 +761,9 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 - **`analyzeDocx(word, template, config)`**：Sandboxが読み込みの前に表示する品質レポートです。使われているスタイル、スタイルの付いた段落の数、`directFormatting`、`manualHeadings`、`typedNumbering`などの指摘を、それぞれ件数と例を添えて返します。
 - <strong>`wordStyleTracking(word, template, config)`</strong>と<strong>`applyStyleTracking(config, tracking)`</strong>：Wordのスタイルの文字間隔を、文字間隔を指定していない設定のスタイルに引き継ぎます。
 
+### 人が承認する提案（`postext/review`）
+
+サブパス `postext/review` は、Sandbox が提案する言語別の既定値と囲み枠スタイルのまとめを設定の純粋関数として提供し、別のホストが提案して人が承認できるようにします。[WebMCP › 人が承認する提案（`postext/review`）](/ja/docs/webmcp#人が承認する提案postextreview)を参照。postext 1.102 から。
 
 ### InDesignパッケージ（`postext-idml`）
 

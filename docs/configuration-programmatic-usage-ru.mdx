@@ -694,7 +694,6 @@ await initLineBreaker(); // optional: the first layout already uses it
 const doc = buildDocument({ markdown }, config);
 ```
 
-
 ### Глобальное состояние на одной странице
 
 Часть состояния Postext живёт в переменных уровня модуля. Его разделяет всё, что импортирует `postext` в одной среде JavaScript: у страницы и её скриптов одна копия, а у каждого iframe и каждого воркера своя. Одному документу на странице это незаметно. Нескольким — два живых просмотра, галерея примеров — заметно:
@@ -762,6 +761,9 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 - **`analyzeDocx(word, template, config)`** — отчёт о качестве, который Sandbox показывает перед импортом: используемые стили, сколько абзацев оформлено стилями и находки вроде `directFormatting`, `manualHeadings` и `typedNumbering`, каждая с числом случаев и примерами.
 - **`wordStyleTracking(word, template, config)`** и **`applyStyleTracking(config, tracking)`** переносят межбуквенные интервалы стилей Word на стили конфигурации, в которых они не заданы.
 
+### Предложения на утверждение (`postext/review`)
+
+Подпуть `postext/review` даёт языковые настройки и слияния стилей врезок, которые предлагает Sandbox, в виде чистых функций конфигурации, чтобы другой хост их предложил, а человек принял: см. [WebMCP › Предложения на утверждение (`postext/review`)](/ru/docs/webmcp#предложения-на-утверждение-postextreview). С postext 1.102.
 
 ### Пакеты InDesign (`postext-idml`)
 

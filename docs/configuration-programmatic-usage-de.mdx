@@ -694,7 +694,6 @@ await initLineBreaker(); // optional: the first layout already uses it
 const doc = buildDocument({ markdown }, config);
 ```
 
-
 ### Globaler Zustand innerhalb einer Seite
 
 Ein Teil des Zustands von Postext liegt in Variablen auf Modulebene. Alles, was `postext` im selben JavaScript-Realm importiert, teilt ihn: Eine Seite und ihre Skripte teilen eine Kopie, während jedes iframe und jeder Worker eine eigene hat. Bei einem Dokument pro Seite merkt man davon nichts. Bei mehreren Dokumenten auf einer Seite – zwei Live-Vorschauen, eine Galerie von Beispielen – schon:
@@ -762,6 +761,9 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 - **`analyzeDocx(word, template, config)`** ist der Qualitätsbericht, den die Sandbox vor einem Import zeigt: die verwendeten Formatvorlagen, wie viele Absätze eine Formatvorlage haben und Befunde wie `directFormatting`, `manualHeadings` und `typedNumbering`, jeweils mit einer Anzahl und Beispielen.
 - **`wordStyleTracking(word, template, config)`** und **`applyStyleTracking(config, tracking)`** übertragen den Zeichenabstand der Word-Formatvorlagen auf die Formate der Konfiguration, die keinen festlegen.
 
+### Vorschläge zum Annehmen (`postext/review`)
+
+Der Unterpfad `postext/review` liefert die Spracheinstellungen und die Zusammenführungen von Kastenstilen, die die Sandbox vorschlägt, als reine Funktionen einer Konfiguration, damit ein anderer Host sie anbietet und eine Person sie annimmt: siehe [WebMCP › Vorschläge zum Annehmen (`postext/review`)](/de/docs/webmcp#vorschläge-zum-annehmen-postextreview). Seit postext 1.102.
 
 ### InDesign-Pakete (`postext-idml`)
 

@@ -821,3 +821,30 @@ registerWebMcpTools([
 
 Καταχωρίζονται στο WebMCP όπου το προσφέρει ο browser και πάντα στο
 `window.postextWebMcp`, με τα ορίσματά τους ελεγμένα με βάση το `inputSchema`.
+
+## Προτάσεις προς αποδοχή (`postext/review`)
+
+Η υποδιαδρομή `postext/review` δίνει όσα προτείνουν οι ενότητες Σύστημα γραφής και Στυλ πλαισίων του Sandbox, ως καθαρές συναρτήσεις μιας διαμόρφωσης (και του Markdown των κεφαλαίων), χωρίς DOM και χωρίς κατάσταση του Sandbox: τις ρυθμίσεις με τις οποίες στοιχειοθετείται συνήθως ένα βιβλίο στα κινεζικά, τα ιαπωνικά ή τα αραβικά, και τα στυλ πλαισίων που μοιάζουν, συγχωνευμένα σε αυτό που κρατιέται. Ένας άλλος οικοδεσπότης, και ένας πράκτορας, μπορεί να δείξει το αποτέλεσμα και να το εφαρμόσει όταν το αποδεχτεί ένας άνθρωπος. Από το postext 1.102.
+
+```ts
+import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+
+const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
+// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
+//   customised: false, required: false, applied: true }, …]
+// zh.config: config with the rows applied
+
+const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
+const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
+
+const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
+// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const merged = mergeFrameStyles(config, chapters, library.suggestions);
+// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
+```
+
+- Οι **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** και **`arabicDefaults(config, options)`** επιστρέφουν `{ changes, config }` (η κινεζική και το `locale` που παίρνει το βιβλίο). Κάθε αλλαγή έχει το `id` της, την τωρινή τιμή (`from`) και αυτήν που θα έπαιρνε (`to`), με τύπο (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, ένα μήκος, μια στοίχιση…), και αν είναι `required` (εφαρμόζεται πάντα), `customised` (τιμή του ίδιου του συγγραφέα, που μένει έξω εκτός αν την ονομάζει το `include`) και `applied`. Το `include` απαριθμεί τις προαιρετικές γραμμές που εφαρμόζονται· χωρίς αυτό, όσες ο συγγραφέας δεν έχει προσαρμόσει.
+- Οι γραμμές φέρουν αναγνωριστικά, όχι λέξεις: ο οικοδεσπότης τις ονομάζει στη δική του διεπαφή. Οι `japaneseDefaults` και `arabicDefaults` δέχονται `fontSubsets(family)`, τα υποσύνολα μιας οικογένειας, αντί να τα κατεβάζουν· χωρίς αυτό, μόνο οι γραμματοσειρές της μηχανής θεωρείται ότι δεν έχουν τη γραφή. Η **`undoDefaults(current, before, after)`** αναιρεί μια εφαρμογή, εκτός από τις ρυθμίσεις που άλλαξαν στο μεταξύ.
+- Η **`frameStyleLibrary(config, chapters, options)`** δίνει τα στυλ πλαισίων του βιβλίου (`styles`, `resolved`), πού χρησιμοποιείται το καθένα (`usage`), τις συγχωνεύσεις που προτείνει (`suggestions`: το στυλ που κρατιέται, όσα συγχωνεύονται και τις ρυθμίσεις όπου διαφέρουν) και τα στυλ που αλλάζουν μόνο χρώμα ή κληρονομούν από άλλο (`kinds`). Το `maxFields` (προεπιλογή 2) είναι σε πόσες ρυθμίσεις μπορούν να διαφέρουν δύο στυλ· το `ignorePosition` συγκρίνει επίσης, μόνο στην όψη, πλαίσια που στέκονται σε διαφορετικές θέσεις.
+- Η **`mergeFrameStyles(config, chapters, groups, options)`** συγχωνεύει τα στυλ `merge` κάθε ομάδας στο στυλ `keep`: ξαναγράφει τους φράχτες `:::callout`, τα πλαίσια των προτύπων και τις ρυθμίσεις ασκήσεων που τα ονομάζουν, και επιστρέφει τη νέα `config` και τα `chapters` που ξανάγραψε (`{ id, markdown }`). Με `ignorePosition`, το `keepPlaces` (προεπιλογή true) κρατά ένα στυλ για τη θέση των πλαισίων του, βασισμένο σε αυτό που κρατιέται, ώστε κανένα πλαίσιο να μη μετακινηθεί. Ένα στυλ που δεν έχει το βιβλίο προκαλεί σφάλμα.
+- Ένας οικοδεσπότης που γράφει μέσα από δικό του ιστορικό μπορεί να πάρει το σχέδιο: οι **`planMerges`**, **`placesToKeep`** και **`rewrittenTexts`** δίνουν τις αλλαγές κάθε κεφαλαίου ως διαστήματα `TextChange`, όπως τις εφαρμόζει το Sandbox.

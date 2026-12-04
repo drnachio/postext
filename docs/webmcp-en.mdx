@@ -822,3 +822,30 @@ registerWebMcpTools([
 
 They are registered with WebMCP where the browser offers it and always on
 `window.postextWebMcp`, with their arguments checked against `inputSchema`.
+
+## Reviews a person accepts (`postext/review`)
+
+The `postext/review` subpath gives what the Sandbox's Writing system and Frame styles sections propose, as pure functions of a configuration (and the chapters' Markdown), with no DOM and no Sandbox state: the settings a Chinese, Japanese or Arabic book is usually set with, and the box styles that look alike, merged into the one kept. Another host, an agent among them, can show the result and apply it when a person accepts. Since postext 1.102.
+
+```ts
+import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+
+const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
+// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
+//   customised: false, required: false, applied: true }, …]
+// zh.config: config with the rows applied
+
+const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
+const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
+
+const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
+// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const merged = mergeFrameStyles(config, chapters, library.suggestions);
+// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
+```
+
+- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** and **`arabicDefaults(config, options)`** return `{ changes, config }` (the Chinese one also the `locale` the book gets). Each change has its `id`, its value now (`from`) and the one it would take (`to`), typed (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, a length, an alignment…), and whether it is `required` (always applied), `customised` (the author's own value, left out unless `include` names it) and `applied`. `include` lists the optional rows to apply; unset, every row the author has not customised.
+- The rows carry ids, not words: the host names them in its own interface. `japaneseDefaults` and `arabicDefaults` take `fontSubsets(family)`, the subsets of a family, instead of fetching them; without it only the engine's own faces count as lacking the script. **`undoDefaults(current, before, after)`** takes an application back, except the settings changed since.
+- **`frameStyleLibrary(config, chapters, options)`** gives the book's box styles (`styles`, `resolved`), where each is used (`usage`), the merges it suggests (`suggestions`: the style to keep, those to merge, the settings they differ in) and the styles that only differ in colour or extend another (`kinds`). `maxFields` (default 2) is how many settings two styles may differ in; `ignorePosition` also compares boxes that stand at different places, on their look alone.
+- **`mergeFrameStyles(config, chapters, groups, options)`** folds each group's `merge` styles into its `keep` style: it rewrites the `:::callout` fences, the template frames and the exercise settings that name them, and returns the new `config` and the `chapters` it rewrote (`{ id, markdown }`). With `ignorePosition`, `keepPlaces` (default true) keeps a style for where its boxes stand, based on the kept one, so no box moves. A style the book does not have throws.
+- A host that writes through a history of its own can take the plan instead: **`planMerges`**, **`placesToKeep`** and **`rewrittenTexts`** give each chapter's edits as `TextChange` ranges, as the Sandbox applies them.
