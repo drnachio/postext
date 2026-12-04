@@ -289,6 +289,12 @@ Queste impostazioni stanno in `headings.balancing`.
       <td>Riempie con i propri paragrafi una colonna che le regole su vedove e orfane hanno lasciato corta di una riga: anche i paragrafi a bandiera possono allungarsi di una riga, uno giustificato non spazia nessuna riga più di <code>bodyText.maxWordSpacing</code> né più della propria riga più larga, e se nessuno guadagna la riga, uno viene composto con una riga in meno perché l’interruzione successiva la riprenda. Si mantiene solo se le pagine finiscono con meno colonne corte.</td>
     </tr>
     <tr>
+      <td><code>shrinkListSpacing</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Recupera lo spazio fuori griglia di un elenco in una colonna la cui ultima voce è a una frazione di riga dal contenere una riga in più: prima il margine superiore, poi, in parti uguali, lo spazio tra le voci, solo quanto serve alla riga e quando le regole di orfane e vedove conservano quella riga. Non agisce con note a piè di pagina citate nelle righe della voce, in una colonna con testo che scorre attorno, né sopra un elenco che si apre sulla griglia (<code>snapTopToGrid</code>). Disattivato per impostazione predefinita, perché i documenti già impaginati mantengano le loro pagine.</td>
+    </tr>
+    <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>

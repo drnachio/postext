@@ -2607,6 +2607,8 @@
     "balanceMaxTrackingTooltip": "Límit d'aquest tracking, en mil·lèsimes d'em per caràcter (10 = 0,01 em, la tolerància editorial habitual)",
     "balanceFillShortColumns": "Omplir columnes curtes",
     "balanceFillShortColumnsTooltip": "Omple amb els seus propis paràgrafs una columna que les regles de vídues i orfes han deixat una línia curta: un paràgraf ocupa una línia més sense passar de l'espai màxim entre paraules, o se'n compon un amb una línia menys perquè el tall següent la reculli. Només es conserva si les pàgines acaben amb menys columnes curtes",
+    "balanceShrinkListSpacing": "Recuperar l'espai de les llistes",
+    "balanceShrinkListSpacingTooltip": "Quan un element de llista deixa la columna a una fracció de línia de cabre-hi una línia més, recupera en aquella columna el marge superior de la llista i l'espai entre elements, només el que la línia necessita, perquè la línia s'hi quedi. Desactivat per defecte: els llibres ja maquetats conserven les pàgines",
     "zoomIn": "Apropar",
     "zoomOut": "Allunyar",
     "fitWidth": "Ajustar a l'amplada",

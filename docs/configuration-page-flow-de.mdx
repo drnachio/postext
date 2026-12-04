@@ -289,6 +289,12 @@ Diese Einstellungen stehen unter `headings.balancing`.
       <td>Füllt eine Spalte, die die Regeln gegen Hurenkinder und Schusterjungen eine Zeile zu kurz gelassen haben, mit ihren eigenen Absätzen: Auch Absätze im Flattersatz dürfen eine Zeile länger laufen, ein Absatz im Blocksatz sperrt keine Zeile weiter als <code>bodyText.maxWordSpacing</code> oder als seine eigene weiteste Zeile, und gewinnt keiner die Zeile, wird einer eine Zeile kürzer gesetzt, damit der Umbruch danach sie aufnimmt. Bleibt nur, wenn die Seiten danach weniger kurze Spalten haben.</td>
     </tr>
     <tr>
+      <td><code>shrinkListSpacing</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Nimmt in einer Spalte, deren letzter Listenpunkt nur einen Bruchteil einer Zeile von einer weiteren Zeile entfernt ist, den Abstand der Liste außerhalb des Grundlinienrasters zurück: zuerst ihren oberen Abstand, dann gleichmäßig die Abstände zwischen den Punkten, genau so viel, wie die Zeile braucht, und nur wenn die Regeln für Schusterjungen und Hurenkinder diese Zeile behalten. Nicht bei Fußnoten, die in den Zeilen des Punkts zitiert werden, nicht in einer Spalte mit Textumfluss und nicht über einer Liste, die auf dem Raster beginnt (<code>snapTopToGrid</code>). Standardmäßig aus, damit bereits gesetzte Dokumente ihre Seiten behalten.</td>
+    </tr>
+    <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>

@@ -2607,6 +2607,8 @@
     "balanceMaxTrackingTooltip": "Obergrenze dieser Laufweite, in Tausendstel em je Zeichen (10 = 0,01 em, die übliche redaktionelle Toleranz)",
     "balanceFillShortColumns": "Kurze Spalten füllen",
     "balanceFillShortColumnsTooltip": "Füllt eine Spalte, die die Regeln gegen Hurenkinder und Schusterjungen eine Zeile zu kurz gelassen haben, mit ihren eigenen Absätzen: Ein Absatz läuft eine Zeile länger, ohne den größten Wortabstand zu überschreiten, oder einer wird eine Zeile kürzer gesetzt, damit der Umbruch danach sie aufnimmt. Bleibt nur, wenn die Seiten danach weniger kurze Spalten haben",
+    "balanceShrinkListSpacing": "Listenabstände zurücknehmen",
+    "balanceShrinkListSpacingTooltip": "Fehlt einem Listenpunkt am Spaltenfuß nur ein Bruchteil einer Zeile für eine weitere Zeile, werden in dieser Spalte der obere Abstand der Liste und die Abstände zwischen den Punkten genau um das verringert, was die Zeile braucht, damit sie bleibt. Standardmäßig aus: bereits gesetzte Bücher behalten ihre Seiten",
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
     "fitWidth": "An Seitenbreite anpassen",

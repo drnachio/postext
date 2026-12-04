@@ -2607,6 +2607,8 @@
     "balanceMaxTrackingTooltip": "Limite supérieure de cette approche, en millièmes d’em par caractère (10 = 0,01 em, la tolérance éditoriale habituelle)",
     "balanceFillShortColumns": "Remplir les colonnes courtes",
     "balanceFillShortColumnsTooltip": "Remplit avec ses propres paragraphes une colonne que les règles des veuves et des orphelines ont laissée courte d’une ligne : un paragraphe gagne une ligne sans dépasser l’espacement maximal entre mots, ou l’un d’eux est composé une ligne plus court pour que la coupure suivante la reprenne. Gardé seulement si les pages finissent avec moins de colonnes courtes",
+    "balanceShrinkListSpacing": "Reprendre l'espace des listes",
+    "balanceShrinkListSpacingTooltip": "Quand un élément de liste laisse sa colonne à une fraction de ligne d'en contenir une de plus, reprend dans cette colonne la marge supérieure de la liste et l'espace entre les éléments, juste ce que la ligne demande, pour que la ligne reste. Désactivé par défaut : les livres déjà mis en page gardent leurs pages",
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
     "fitWidth": "Ajuster à la largeur de la page",

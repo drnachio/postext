@@ -289,6 +289,12 @@ Estos ajustes van en `headings.balancing`.
       <td>Llena con sus propios párrafos una columna que las reglas de viudas y huérfanas dejaron una línea corta: también los párrafos en bandera pueden ocupar una línea más, uno justificado no puede abrir ninguna línea más que <code>bodyText.maxWordSpacing</code> ni que su propia línea más abierta, y si ninguno gana la línea, uno se compone con una línea menos para que el corte siguiente la recoja. Solo se conserva si las páginas acaban con menos columnas cortas.</td>
     </tr>
     <tr>
+      <td><code>shrinkListSpacing</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Recupera el espacio fuera de retícula de una lista en una columna cuyo último elemento de lista se queda a una fracción de línea de caber una línea más: primero su margen superior y luego, por igual, el espacio entre sus elementos, solo lo que la línea necesita y cuando las reglas de huérfanas y viudas conservan esa línea. No actúa con notas al pie citadas en las líneas del elemento, en una columna con texto que rodea, ni encima de una lista que abre en la retícula (<code>snapTopToGrid</code>). Desactivado por defecto, para que los documentos ya maquetados conserven sus páginas.</td>
+    </tr>
+    <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>

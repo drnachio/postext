@@ -2604,6 +2604,8 @@
     "balanceMaxTrackingTooltip": "Limite superior desse tracking, em milésimos de em por caractere (10 = 0,01 em, a tolerância editorial usual)",
     "balanceFillShortColumns": "Preencher colunas curtas",
     "balanceFillShortColumnsTooltip": "Preenche com os próprios parágrafos uma coluna que as regras de viúvas e órfãs deixaram uma linha curta: um parágrafo ganha uma linha sem passar do espaçamento máximo entre palavras, ou um é composto com uma linha a menos para que a quebra seguinte a receba. Só é mantido se as páginas terminam com menos colunas curtas",
+    "balanceShrinkListSpacing": "Recuperar o espaço das listas",
+    "balanceShrinkListSpacingTooltip": "Quando um item de lista deixa a coluna a uma fração de linha de caber mais uma linha, reduz nessa coluna a margem superior da lista e o espaço entre os itens, só o que a linha precisa, para que a linha fique. Desativado por padrão: livros já diagramados mantêm suas páginas",
     "zoomIn": "Ampliar",
     "zoomOut": "Reduzir",
     "fitWidth": "Ajustar à largura da página",

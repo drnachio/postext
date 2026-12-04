@@ -289,6 +289,12 @@ Ces réglages se trouvent sous `headings.balancing`.
       <td>Remplit avec ses propres paragraphes une colonne que les règles des veuves et des orphelines ont laissée courte d’une ligne : les paragraphes en drapeau peuvent eux aussi gagner une ligne, un paragraphe justifié n’espace aucune ligne plus que <code>bodyText.maxWordSpacing</code> ni plus que sa propre ligne la plus lâche, et si aucun ne gagne la ligne, l’un d’eux est composé une ligne plus court pour que la coupure suivante la reprenne. Gardé seulement si les pages finissent avec moins de colonnes courtes.</td>
     </tr>
     <tr>
+      <td><code>shrinkListSpacing</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Reprend l'espace hors grille d'une liste dans une colonne dont le dernier élément de liste est à une fraction de ligne d'en contenir une de plus : d'abord sa marge supérieure, puis, à parts égales, l'espace entre ses éléments, juste ce que la ligne demande et quand les règles d'orphelines et de veuves gardent cette ligne. Sans effet avec des notes de bas de page appelées dans les lignes de l'élément, dans une colonne avec habillage, ou au-dessus d'une liste qui s'ouvre sur la grille (<code>snapTopToGrid</code>). Désactivé par défaut, pour que les documents déjà mis en page gardent leurs pages.</td>
+    </tr>
+    <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>

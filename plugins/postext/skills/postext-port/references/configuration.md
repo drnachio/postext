@@ -791,7 +791,7 @@ enabled true | maxLinesPerHeading 4 | maxLinesBeforeLoose 2 (≥ 1.28) | stretch
 stretchAfterDisplays true (≥ 1.28) | stretchAfterFloats true | maxLinesAfterFloat 1
 stretchAfterWideFloats 'flush' ('flush' | 'always', ≥ 1.28) | trailingStep 'lines' ('lines' | 'grid', ≥ 1.28)
 looseParagraphs true | maxLooseParagraphs 2
-trackParagraphs true | maxTracking 10 (‰ em) | fillShortColumns false (#1236) | trailing true | beforeSpan true
+trackParagraphs true | maxTracking 10 (‰ em) | fillShortColumns false (#1236) | shrinkListSpacing false (#1768) | trailing true | beforeSpan true
 closingBox 'first'  ('first' | 'last' | 'off') | gridLines 'allow' ('allow' | 'off', ≥ 1.25)
 ```
 `enabled` is off by default in vertical text and on a character grid (`cjk.grid.enabled`, ≥ 1.25);
@@ -810,6 +810,12 @@ only when its pages end with fewer short columns)
 nothing left to give (≥ 1.28; up to 1.27 a heading took all its lines first, which opened four
 lines above the one heading of a page: do not lower `maxLinesPerHeading` against that any more,
 and set `maxLinesBeforeLoose` = `maxLinesPerHeading` only to reproduce a 1.27 layout).
+`shrinkListSpacing: true` (#1768, off by default) is a lever of its own, run while a list item is
+set rather than on a short column: when the item at a column's foot is a fraction of a line short
+of one more line because the list's `marginTop` / `itemSpacing` are off the grid, that space is
+taken back in the column (top margin first, then item spacing evenly) by just what the line needs,
+when the orphan and widow rules keep the line. Port sources whose lists close columns flush with
+the column beside them.
 `trailing`: level the closing band of a chapter (short last page → equal-height columns).
 `trailingStep 'lines'` (≥ 1.28; `'grid'` = 1.27): the cut counts lines of the band's own text, so an
 index or a list of references set on a leading of its own ends its columns within a line. Only when the

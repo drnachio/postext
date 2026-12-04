@@ -4149,6 +4149,8 @@
     "balanceMaxTrackingTooltip": "Límite de ese espaciado entre letras, en milésimas de eme por carácter (10 = 0,01 em, la tolerancia editorial habitual)",
     "balanceFillShortColumns": "Llenar columnas cortas",
     "balanceFillShortColumnsTooltip": "Llena con sus propios párrafos una columna que las reglas de viudas y huérfanas dejaron una línea corta: un párrafo ocupa una línea más sin pasar del espacio máximo entre palabras, o uno se compone con una línea menos para que el corte siguiente la recoja. Solo se conserva si las páginas acaban con menos columnas cortas",
+    "balanceShrinkListSpacing": "Recuperar espacio de listas",
+    "balanceShrinkListSpacingTooltip": "Cuando un elemento de lista deja su columna a una fracción de línea de caber una línea más, recupera en esa columna el margen superior de la lista y el espacio entre elementos, solo lo que la línea necesita, para que la línea se quede. Desactivado por defecto: los libros ya maquetados conservan sus páginas",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
     "fitWidth": "Ajustar al ancho",

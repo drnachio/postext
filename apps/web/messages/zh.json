@@ -2607,6 +2607,8 @@
     "balanceMaxTrackingTooltip": "该字距的上限，单位为每字符千分之一em（10＝0.01 em，书刊排版常用的容差）",
     "balanceFillShortColumns": "填满短栏",
     "balanceFillShortColumnsTooltip": "用本栏自己的段落填满被孤行、寡行规则留短一行的栏：让一段多排一行（字间距不超过上限），或把一段少排一行，让其后的断栏接住这一行。只有当页面的短栏因此变少时才保留",
+    "balanceShrinkListSpacing": "收回列表间距",
+    "balanceShrinkListSpacingTooltip": "当列表项在栏底只差不到一行的空间而放不下下一行时，在该栏中缩减列表的上边距和条目间距，只缩减这一行所需的量，使这一行留在本栏。默认关闭：已排好的书页面保持不变",
     "zoomIn": "放大",
     "zoomOut": "缩小",
     "fitWidth": "适合页宽",

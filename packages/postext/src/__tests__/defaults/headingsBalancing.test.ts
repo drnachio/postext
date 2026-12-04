@@ -56,4 +56,13 @@ describe('headings.balancing defaults', () => {
     expect(stripHeadingsDefaults({ balancing: { fillShortColumns: false } })).toBeUndefined();
     expect(stripHeadingsDefaults({ balancing: { fillShortColumns: true } })).toEqual({ balancing: { fillShortColumns: true } });
   });
+
+  it('shrinkListSpacing (take back off-grid list space for one more line) is off by default (#1768)', () => {
+    expect(DEFAULT_COLUMN_BALANCING.shrinkListSpacing).toBe(false);
+    expect(resolveHeadingsConfig().balancing.shrinkListSpacing).toBe(false);
+    expect(resolveHeadingsConfig({ balancing: { trailing: false } }).balancing.shrinkListSpacing).toBe(false);
+    expect(resolveHeadingsConfig({ balancing: { shrinkListSpacing: true } }).balancing.shrinkListSpacing).toBe(true);
+    expect(stripHeadingsDefaults({ balancing: { shrinkListSpacing: false } })).toBeUndefined();
+    expect(stripHeadingsDefaults({ balancing: { shrinkListSpacing: true } })).toEqual({ balancing: { shrinkListSpacing: true } });
+  });
 });

@@ -66,6 +66,8 @@ export function resolveHeadingsConfig(partial?: HeadingsConfig): ResolvedHeading
           partial.balancing.maxTracking ?? DEFAULT_COLUMN_BALANCING.maxTracking,
         fillShortColumns:
           partial.balancing.fillShortColumns ?? DEFAULT_COLUMN_BALANCING.fillShortColumns,
+        shrinkListSpacing:
+          partial.balancing.shrinkListSpacing ?? DEFAULT_COLUMN_BALANCING.shrinkListSpacing,
         trailing:
           partial.balancing.trailing ?? DEFAULT_COLUMN_BALANCING.trailing,
         // Any other value reads as the default.

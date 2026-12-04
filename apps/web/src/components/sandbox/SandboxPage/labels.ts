@@ -1953,6 +1953,8 @@ export function buildSandboxLabels(t: SandboxTranslator): SandboxLabels {
     balanceMaxTrackingTooltip: t("balanceMaxTrackingTooltip"),
     balanceFillShortColumns: t("balanceFillShortColumns"),
     balanceFillShortColumnsTooltip: t("balanceFillShortColumnsTooltip"),
+    balanceShrinkListSpacing: t("balanceShrinkListSpacing"),
+    balanceShrinkListSpacingTooltip: t("balanceShrinkListSpacingTooltip"),
     zoomIn: t("zoomIn"),
     zoomOut: t("zoomOut"),
     fitWidth: t("fitWidth"),

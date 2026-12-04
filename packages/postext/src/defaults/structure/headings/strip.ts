@@ -182,6 +182,13 @@ export function stripHeadingsDefaults(
       hasBOverride = true;
     }
     if (
+      headings.balancing.shrinkListSpacing !== undefined
+      && headings.balancing.shrinkListSpacing !== DEFAULT_COLUMN_BALANCING.shrinkListSpacing
+    ) {
+      b.shrinkListSpacing = headings.balancing.shrinkListSpacing;
+      hasBOverride = true;
+    }
+    if (
       headings.balancing.trailing !== undefined
       && headings.balancing.trailing !== DEFAULT_COLUMN_BALANCING.trailing
     ) {

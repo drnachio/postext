@@ -97,6 +97,20 @@ export interface ColumnBalancingConfig {
    *  and `bodyText.optimalLineBreaking`. Default false: the layout of
    *  every stored document stays as it is. */
   fillShortColumns?: boolean;
+  /** Take back the off-grid space of a list to fit one more line (#1768).
+   *  A list's top margin and the space between its items
+   *  (`orderedLists` / `unorderedLists` `marginTop`, `itemSpacing`) are
+   *  usually a fraction of a grid line: every line after them sits that
+   *  much lower, and a column whose last block is a list item can end up
+   *  a little short of room for one more line, which then opens the next
+   *  column. With this on, that space is reduced in the column, down to
+   *  none, by just what the line needs: first the list's top margin, then
+   *  the space between its items, evenly. Only when the item gains a line
+   *  in this column by the orphan and widow rules, never with footnotes
+   *  cited in its lines nor in a column with text wrap. A list that opens
+   *  on the grid (`snapTopToGrid`) keeps its top space. Default false: the
+   *  layout of every stored document stays as it is. */
+  shrinkListSpacing?: boolean;
   /** Balance the closing band of a chapter / the document: when the flow
    *  ends before the page is full and its columns are uneven, they are cut
    *  level (via a band cap) so the last columns end at the same height, the

@@ -1967,6 +1967,8 @@ export const DEFAULT_LABELS: SandboxLabels = {
   balanceMaxTrackingTooltip: 'Upper limit for that tracking, in thousandths of an em per character (10 = 0.01 em, the usual editorial tolerance)',
   balanceFillShortColumns: 'Fill short columns',
   balanceFillShortColumnsTooltip: 'Fill a column the widow and orphan rules left a line short with its own paragraphs: one runs a line long without passing the word-spacing limit, or one is set a line shorter so the break after it takes the line. Kept only when the pages end with fewer short columns',
+  balanceShrinkListSpacing: "Take back list spacing",
+  balanceShrinkListSpacingTooltip: "When a list item leaves its column a fraction of a line short of one more line, take back the list's top margin and item spacing in that column, by just what the line needs, so the line stays. Off by default: books already laid out keep their pages",
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   fitWidth: 'Fit to page width',
