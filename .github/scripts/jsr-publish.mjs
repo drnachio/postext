@@ -35,6 +35,7 @@ const PACKAGES = {
   'postext-citeproc': '@postext/citeproc',
   'postext-scorm': '@postext/scorm',
   'postext-idml': '@postext/idml',
+  'postext-viewer': '@postext/viewer',
 };
 
 const manifests = Object.fromEntries(
