@@ -6,7 +6,7 @@ import { followPresetDesign } from './followDesign.js';
 import { hashChapters, hashConfig, hashResources } from './hash.js';
 import type { AppliedPresetSnapshot, LoadedPreset } from './types.js';
 import type { Chapter } from '../book/types.js';
-import { loadPresetGeneral, loadPresetGeneralCopy, savePresetGeneral } from '../storage/persistence.js';
+import { hasPresetGeneral, loadPresetGeneral, loadPresetGeneralCopy, savePresetGeneral } from '../storage/persistence.js';
 import { PRESET_GENERAL_PREFIX } from '../storage/persistence/storage.js';
 
 const size = (v: number) => ({ value: v, unit: 'pt' as const });
@@ -158,7 +158,9 @@ describe('general settings in storage (#1381)', () => {
 
   it('forgets on null', () => {
     savePresetGeneral('p', design(12), design(10));
+    expect(hasPresetGeneral('p')).toBe(true);
     savePresetGeneral('p', null);
+    expect(hasPresetGeneral('p')).toBe(false);
     expect(loadPresetGeneral('p', design(10))).toBeNull();
   });
 });

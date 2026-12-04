@@ -70,14 +70,13 @@ export function usePresetOpening(deps: UsePresetOpeningDeps) {
   openPresetRef.current = openPreset;
 
   /** Drop the drafts of a preset (of one locale, or all of them); when the
-   *  preset is on screen in a dropped locale, its original replaces it. */
-  const restorePresetOriginal = async (presetId: string, locale?: string): Promise<void> => {
+   *  preset is on screen in a dropped locale, its original replaces it.
+   *  `general` drops the general settings the reader gave the preset too,
+   *  which restoring every locale always does (#1782). */
+  const restorePresetOriginal = async (presetId: string, locale?: string, opts?: { general?: boolean }): Promise<void> => {
     const s = late.stateRef.current;
     const onScreen = s.activeProjectId === null && s.activePresetId === presetId;
     const screenLocale = onScreen && s.presetApplied?.presetId === presetId ? s.presetApplied.locale : undefined;
-    // The whole preset back: the general settings the reader gave every
-    // edition of it go too, or its original opens on them (#1381).
-    if (locale === undefined) savePresetGeneral(presetId, null);
     const keys = draftsRef.current
       .filter((d) => d.presetId === presetId && (locale === undefined || d.locale === locale))
       .map((d) => d.key);
@@ -89,6 +88,10 @@ export function usePresetOpening(deps: UsePresetOpeningDeps) {
       liveDraftKeyRef.current = null;
       if (screenKey && !keys.includes(screenKey)) keys.push(screenKey);
     }
+    // The whole preset back: the general settings the reader gave every
+    // edition of it go too, or its original opens on them (#1381). Cleared
+    // once the pending edits are dropped, so no late save writes them back.
+    if (locale === undefined || opts?.general) savePresetGeneral(presetId, null);
     await Promise.all(keys.map((k) => deletePresetDraft(k).catch(() => undefined)));
     for (const k of keys) removeDraftSummary(k);
     if (!reapply) return;
