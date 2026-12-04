@@ -16,7 +16,7 @@ import { usePresetOpening, type UsePresetOpeningDeps } from './presetOpening.js'
 
 const ref = <T,>(current: T) => ({ current }) as React.RefObject<T>;
 
-function setup(onScreen: { presetId: string; locale: string } | null) {
+function useOpening(onScreen: { presetId: string; locale: string } | null) {
   const order: string[] = [];
   vi.mocked(savePresetGeneral).mockImplementation(() => void order.push('general'));
   const runPreset = vi.fn(async () => { order.push('run'); return true; });
@@ -49,7 +49,7 @@ describe('restorePresetOriginal (#1782)', () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
   it('drops the general settings with the edition when asked, after the pending edits', async () => {
-    const { opening, runPreset, order } = setup({ presetId: 'guide', locale: 'es' });
+    const { opening, runPreset, order } = useOpening({ presetId: 'guide', locale: 'es' });
     await opening.restorePresetOriginalRef.current('guide', 'es', { general: true });
     expect(savePresetGeneral).toHaveBeenCalledWith('guide', null);
     expect(deletePresetDraft).toHaveBeenCalledWith('guide:es');
@@ -59,13 +59,13 @@ describe('restorePresetOriginal (#1782)', () => {
   });
 
   it('keeps the general settings when one edition goes back alone', async () => {
-    const { opening } = setup({ presetId: 'guide', locale: 'es' });
+    const { opening } = useOpening({ presetId: 'guide', locale: 'es' });
     await opening.restorePresetOriginalRef.current('guide', 'es');
     expect(savePresetGeneral).not.toHaveBeenCalled();
   });
 
   it('drops them when every edition goes back, the preset off screen', async () => {
-    const { opening, runPreset } = setup(null);
+    const { opening, runPreset } = useOpening(null);
     await opening.restorePresetOriginalRef.current('guide');
     expect(savePresetGeneral).toHaveBeenCalledWith('guide', null);
     expect(deletePresetDraft).toHaveBeenCalledTimes(2);
