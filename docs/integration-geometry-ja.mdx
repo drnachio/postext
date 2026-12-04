@@ -1,0 +1,117 @@
+{/* docs/integration-geometry-ja.mdx */}
+
+export const metadata = {
+  title: '連携：ページ上のテキスト',
+  sidebarTitle: 'ページ上のテキスト',
+  description: 'rangeRects、caretRect、caretAt、wordAt、blockAt、wordRangeAt。Markdownの範囲が組まれたページのどこに描かれるか、点の下にあるのはどのオフセット、語、ブロックか。両端揃え、右から左、縦組み、テンプレートページのどれでも使える',
+  lang: 'ja',
+  lastUpdated: '2026-12-04',
+  readingTime: '9分',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "このページは開発者向けです。テキストのいくつかの言葉がページのどこに描かれているかを、上から色を塗れる四角形として求める方法を示します。逆に、人がクリックした点の下にどの文字や語があるかを求める方法も示します。どちらも、右から左に組んだページ、縦組みの段、回転した枠で使えます。数値はMarkdownのテキスト内の位置なので、システムが保存している値とそのまま対応します。",
+};
+
+# ページ上のテキスト
+
+**Markdownの範囲からページ上の四角形へ、ページ上の点からMarkdownへ。**
+
+これらの呼び出しは、組まれた文書（`buildDocument`または[レイアウトワーカー](/ja/docs/configuration-programmatic-usage)が返す`VDTDocument`）を読み、canvas、HTML、PDFのレンダラーが文字を描くのと同じコードでテキストの位置を求めます。両端揃えの空白、行末に加わるハイフン、双方向の行、右から左の組みと縦組みのページ、ドロップキャップ、章扉の帯の見出し、回転や拡大縮小をしたテンプレートページの枠、マンガの吹き出しにも対応します。
+
+どの呼び出しにも、二つの単位が共通しています。
+
+- **オフセット**は、章のMarkdownファイル内のUTF-16のインデックスで、front matterも数えます。`sourceAt`やVDTの各`sourceStart`と同じ数え方です。範囲は`{ start, end }`で、endは含みません。
+- **座標**は用紙上のページpxで、用紙の左上の角から測ります（ページにトンボがあるときは、用紙に裁ち落としが含まれます）。ページを描いたときの倍率を掛けて使います。
+
+## 範囲の位置：`rangeRects`
+
+```js
+import { buildDocument, renderPage, rangeRects } from 'postext';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+const doc = buildDocument({ markdown }, config);
+
+const start = markdown.indexOf('the hives');
+const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
+// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+//    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
+```
+
+範囲は、行の中のひと続きの文字ごとに1つの断片を返します。2行にまたがる範囲なら断片は2つ、改ページをまたぐなら2つのページに1つずつです。断片はそれぞれ次のものを持ちます。
+
+| フィールド | 内容 |
+|---|---|
+| `pageIndex` | 断片のあるページ。 |
+| `blockId` | 断片のあるブロック（段落、見出し、表のセル内のブロック、吹き出し）。 |
+| `rect` | 用紙上で座標軸にそろえた外接矩形。正立したページのハイライトならこれで足ります。 |
+| `quad` | 断片の4つの角を、行の向きに沿った順（行の進む向きで見て左上、右上、右下、左下）に並べたもの。縦組みのページや回転した枠では用紙上の矩形にならないので、この多角形を描きます。 |
+| `baseline` | 断片の下のベースライン。断片の始まりから終わりまで。下線はこれに沿って引きます。 |
+| `upright` | `rect`が断片とぴったり一致するときに立ちます。 |
+| `fontSize` | テキストのemをpxで表したもの。独自のテキストを組むマーク用です。 |
+
+`renderPage`で描いたページ上で選択範囲をハイライトするには、次のようにします。
+
+```js
+const scale = 2;
+const canvas = renderPage(doc.pages[0], doc, { scale });
+const ctx = canvas.getContext('2d');
+ctx.setTransform(scale, 0, 0, scale, 0, 0);
+ctx.fillStyle = 'rgb(47 111 214 / 0.3)';
+for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
+  ctx.beginPath();
+  piece.quad.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.fill();
+}
+```
+
+<CodePenExample name="geometry-highlight" title="Postext · クリックした位置の語" description="renderPageToCanvasで描いたページの語をクリックすると、wordAtがそのMarkdownの範囲を返し、rangeRectsがそれをハイライトします。" height={560} />
+
+囲み、図など、本文の流れに属さないブロックは断片を返しません。それらを覆う範囲では、周りのテキストの断片だけが返ります。章扉の帯の下に隠れるテキスト（帯が繰り返して表示する見出し）は除かれ、代わりに帯の見出しが断片を返します。
+
+## キャレット：`caretRect`
+
+`caretRect(doc, offset)`は、文字の境界に置いたキャレットの線を返します。形は`{ pageIndex, blockId, from, to }`で、テキスト行の上端から下端まで、行の座標系で表します。縦組みのページでは、キャレットは段を横切る向きになります。描かれたテキストのどこにも当たらないオフセットには`null`を返します。
+
+## 点の下にあるもの：`caretAt`、`wordAt`、`blockAt`
+
+```js
+canvas.addEventListener('click', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
+  const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
+
+  const hit = caretAt(doc, 0, x, y);
+  // { offset: 57, pageIndex: 0, blockId: 'b2' }。テキストの外ならnull
+  const word = wordAt(doc, 0, x, y, markdown);
+  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  const block = blockAt(doc, 0, x, y);
+  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' }：段落全体の範囲
+});
+```
+
+- `caretAt`は、テキストエディターでクリックしたときのように、点にいちばん近い文字の境界を返します。いちばん近いブロックのいちばん近い行を探すので、2行の間の空きをクリックしても、どちらかの行に当たります。テンプレートページでは、上に描かれた枠が優先されます。
+- `wordAt`は、そのオフセットを前後の語まで広げます。文書の言語で`Intl.Segmenter`を使い（中国語と日本語の語も含む）、語の両端にあるMarkdownの強調記号は除きます。Markdownを渡すか、別の章から流し込まれたテキストのために関数`(chapter) => markdown`を渡します。
+- `blockAt`は、ブロックとその原稿上の範囲を返します。段落全体にコメントを付けるときに使います。
+- `wordRangeAt(markdown, offset, { locale })`は、ページを使わず、Markdownだけで語を求める処理を行います。
+
+## 章と本
+
+[本](/ja/docs/sandbox-books-saving)は1章ずつ組まれ、ページには、流れによって別の章から運ばれてきたテキストが載ることがあります（`VDTBlock.sourceChapter`）。オプションで、オフセットをどのMarkdownで数えるかを指定します。
+
+```js
+rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
+caretAt(doc, page, x, y, { ownChapter: 2 }); // 運ばれてきたテキストの上では → { offset, chapter: 3 }
+```
+
+- `ownChapter`は、`doc`が組んでいる章の位置です。`chapter`がこれと同じか指定がなければ、文書自身のファイルを指します。
+- `pages: { from, to }`は、探す範囲を連続したページに限ります。いくつかの章をつなげた文書で使います。
+
+点の下のテキストが別の章のものであれば、`caretAt`と`wordAt`は答えに`chapter`を入れます。
+
+## 組み方向と枠
+
+呼び出し方は何も変わりません。右から左のページでは、quadが右から左に並ぶので、`quad[0]`は断片の右端です。縦組みのページ（`layout.writingMode: 'vertical-rl'`）では、断片は段の一部です。quadは上から下に並び、その「上」は右側なので、`quad[0]`–`quad[1]`に沿って引いた下線は、中国語と日本語で使う傍線になります。30°回転したテンプレートページの枠では、quadも30°回転します。
+
+## 下にある部品
+
+`postext/geometry`は、これらの呼び出しを組み立てている部品も書き出しています。キャレットを自分で描いたり、独自の方法で当たり判定をしたりするホスト向けです。`placeLineSegments`（行の各セグメントが描かれる位置）、`sourceToPlainIndex`と`plainRangeInLine`（Markdownのオフセットと描かれたテキストの対応）、`blockFrameMatrix`と`intoBlockSpace`（テンプレートページの枠の行列）、`bandLineBoxes`（章扉の帯の見出し）、`sourceHitAt`です。Sandbox自身のcanvasプレビューもこれらを使っています。

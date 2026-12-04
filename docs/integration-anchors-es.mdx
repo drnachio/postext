@@ -1,0 +1,131 @@
+{/* docs/integration-anchors-es.mdx */}
+
+export const metadata = {
+  title: 'Integración: anclas y ediciones',
+  sidebarTitle: 'Anclas y ediciones',
+  description: 'textAnchor y resolveAnchor mantienen un comentario sobre sus palabras mientras se reescribe el Markdown (exacta, movida, ambigua, huérfana); applyEdits y mapOffset escriben las correcciones en el Markdown y arrastran consigo las demás anclas',
+  lang: 'es',
+  lastUpdated: '2026-12-04',
+  readingTime: '7 min',
+  order: 58,
+  parent: 'integration',
+  plainSummary: "Esta página es para desarrolladores. Un comentario señala unas palabras, pero el autor no deja de cambiar el texto y las palabras se mueven. La página muestra cómo guardar un comentario junto con las palabras que abarca y unas cuantas palabras a cada lado. Más tarde el sistema vuelve a encontrar esas palabras, o dice claramente que no puede. También muestra cómo escribir correcciones en el texto sin que los demás comentarios se muevan de su sitio.",
+};
+
+# Anclas y ediciones
+
+**Guarda un ancla, no una posición: las palabras de un comentario y algo de contexto, que se vuelven a encontrar en la siguiente revisión del texto.**
+
+Una posición solo vale para el texto del que se tomó. Si el autor añade una
+frase al principio del capítulo, todos los comentarios de debajo apuntan 80
+caracteres antes de tiempo. Un sistema de contenidos tiene que llevar sus
+comentarios de una revisión a la siguiente, y de eso se encargan dos
+llamadas de `postext/annotate`.
+
+## Crear un ancla: `textAnchor`
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+const range = { start: 52, end: 61 }; // de una selección en el visor
+const anchor = textAnchor(markdown, range);
+// { start: 52, end: 61, text: 'the hives', before: '…The keeper walked ', after: ' at dawn, lifting each…' }
+```
+
+El ancla guarda el rango, el texto que abarcaba y hasta 32 caracteres a cada
+lado (`{ context: 64 }` para más). Es JSON sin más: guárdala tal cual en la
+fila del comentario. Un contexto nunca parte un par suplente, así que los
+emojis y los caracteres de fuera del plano multilingüe básico llegan intactos
+a la base de datos y vuelven de ella.
+
+Un punto de inserción es un ancla con `start === end` y `text` vacío: se
+encuentra solo por su contexto.
+
+## Volver a encontrarla: `resolveAnchor`
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const found = resolveAnchor(newMarkdown, anchor);
+switch (found.status) {
+  case 'exact':     /* mismo sitio, mismo texto, mismo contexto */ break;
+  case 'moved':     /* found.start, found.end: el único sitio donde encaja */ break;
+  case 'ambiguous': /* found.candidates: varios sitios, que decida una persona */ break;
+  case 'orphaned':  /* su texto ha desaparecido */ break;
+}
+```
+
+La búsqueda va de lo estricto a lo laxo y se detiene en el primer paso que
+da una respuesta:
+
+1. En su sitio: el texto y todo su contexto siguen en las posiciones guardadas. `exact`.
+2. El texto con todo su contexto, en cualquier punto del archivo. Un solo sitio: `moved`.
+3. Lo mismo con un contexto más corto, a la mitad cada vez, hasta 4 caracteres por lado (`minContext`). Un solo sitio: `moved`.
+4. El texto solo. Un solo sitio: `moved`.
+
+En cualquier paso, dos o más sitios dan `ambiguous` con los candidatos, y la
+búsqueda se detiene ahí. `resolveAnchor` nunca elige a ciegas entre dos sitios
+que encajan igual de bien: un comentario sobre «la reina» en un capítulo
+donde «la reina» aparece seis veces sigue siendo ambiguo hasta que el
+contexto las distingue. Cuando el texto no está en ninguna parte, la
+respuesta es `orphaned`.
+
+Qué hacer con cada respuesta lo decide el sistema. Algunas opciones
+habituales:
+
+| Estado | Un sistema típico |
+|---|---|
+| `exact` | Muestra el comentario. |
+| `moved` | Lo muestra en el nuevo rango y guarda la nueva ancla (`textAnchor(newMarkdown, found)`). |
+| `ambiguous` | Lo pone en la lista de «sin sitio» con los candidatos resaltados. |
+| `orphaned` | Lo conserva en el hilo, marcado como desprendido del texto. |
+
+## Escribir cambios: `applyEdits`
+
+Cuando el sistema acepta correcciones y las escribe en el Markdown, las
+anclas de los demás comentarios se mueven con el texto y no hace falta
+buscar nada:
+
+```js
+import { applyEdits } from 'postext/annotate';
+
+const edits = [
+  { start: 87, end: 92, text: 'young bees' },  // sustituye "brood"
+  { start: 140, end: 140, text: ' gently' },   // inserción
+];
+const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
+// anchors[i] = { anchor, touched }: storedAnchors[i] con sus posiciones, texto y contexto
+// tal como están en `next`; touched cuando una edición cayó dentro
+```
+
+- Las ediciones se dan en posiciones del texto anterior a todas ellas; su orden no importa. Las ediciones que se solapan lanzan un `RangeError`: dos correcciones solapadas necesitan que una persona elija.
+- Un ancla que queda antes o después de todas las ediciones conserva sus palabras y se desplaza lo que las ediciones hayan añadido o quitado.
+- Un ancla dentro de la cual cae una edición queda `touched`: pasa a abarcar todo el tramo cambiado, y su `text` es lo que hay ahora. El sistema decide si el comentario sigue valiendo.
+- Una inserción justo en el borde de un ancla queda fuera de ella.
+
+`map` convierte cualquier otra posición del texto antiguo en la nueva:
+
+```js
+import { mapOffset } from 'postext/annotate';
+mapOffset(map, 200);           // dónde está ahora la posición 200
+mapOffset(map, 140, 'before'); // en un punto de inserción: antes del texto insertado
+```
+
+Úsalo para la selección del visor, el punto por el que va un lector o las
+posiciones que se guardan fuera de las anclas.
+
+## Revisiones que no hizo el sistema
+
+`applyEdits` sirve para los cambios que escribe el sistema. Cuando el
+Markdown ha cambiado por otro lado (el editor de un autor, una fusión de Git,
+una importación), no hay lista de ediciones: llama a `resolveAnchor` con
+cada ancla guardada sobre el texto nuevo. Cada ancla cuesta unas cuantas
+pasadas de `indexOf` por el archivo.
+
+## Entre capítulos
+
+Las anclas cuentan dentro del Markdown de un capítulo. Un sistema que guarda
+comentarios de un libro entero guarda el capítulo junto a cada ancla y la
+resuelve contra el archivo de ese capítulo. Cuando el visor muestra un
+capítulo que lleva texto de otro, el `chapter` de `caretAt` y de la selección
+dice en qué archivo están las posiciones (véase [El texto en la página](/es/docs/integration-geometry#capítulos-y-libros)).

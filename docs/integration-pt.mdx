@@ -1,0 +1,84 @@
+{/* docs/integration-pt.mdx */}
+
+export const metadata = {
+  title: 'Integração: o Postext dentro de um sistema de conteúdo',
+  sidebarTitle: 'Integração',
+  description: 'O que o Postext oferece a um sistema de gestão de conteúdo, editorial ou de revisão que mostra páginas diagramadas: geometria do texto, âncoras que sobrevivem às revisões, marcas de anotação e um visualizador de páginas incorporável, e o que ele deixa a cargo do sistema',
+  lang: 'pt',
+  lastUpdated: '2026-12-04',
+  readingTime: '6 min',
+  order: 56,
+  plainSummary: "Esta página é para quem programa um sistema de conteúdo, como uma ferramenta em que autores escrevem e editores corrigem. Ela explica o que o Postext oferece para mostrar as páginas reais de um livro dentro da própria ferramenta. O leitor pode selecionar palavras em uma página, e a ferramenta sabe quais palavras do texto são. A ferramenta pode desenhar nas páginas realces, palavras riscadas e notas. Quem pode mudar o quê, e o que acontece com uma nota, continua sendo assunto da ferramenta.",
+};
+
+# Integração
+
+**Um sistema de conteúdo mostra as páginas reais do livro, permite apontar suas palavras e desenha nelas as próprias marcas. O Postext cuida das páginas; o sistema mantém o fluxo de trabalho.**
+
+Uma equipe que escreve e corrige livros em um sistema de gestão de conteúdo
+quer ver as páginas como vão ser impressas, selecionar uma frase na página
+37, anexar um comentário a ela, riscar uma palavra e escrever a correção
+entre as linhas, e reencontrar esse comentário depois que o autor reescrever
+o parágrafo. Cada um desses passos precisa saber onde um trecho de texto fica
+em uma página diagramada, e é isso que o Postext calcula.
+
+A API de integração responde a quatro perguntas em termos do Markdown em que
+o livro está escrito:
+
+| Pergunta | Resposta | Onde |
+|---|---|---|
+| Onde fica, nas páginas, este intervalo do texto? | Retângulos girados, um por pedaço de linha, em qualquer página e em qualquer modo de escrita | [O texto na página](/pt/docs/integration-geometry) |
+| Que posição do texto, que palavra, que bloco está sob este ponto? | `caretAt`, `wordAt`, `blockAt` | [O texto na página](/pt/docs/integration-geometry) |
+| Onde está o texto de um comentário agora que o autor o editou? | Âncoras com contexto, resolvidas como exatas, movidas, ambíguas ou órfãs; edições que levam as outras âncoras junto | [Âncoras e edições](/pt/docs/integration-anchors) |
+| Como desenho um realce, um tachado, uma substituição, uma nota? | Marcas dispostas no próprio sistema de referência do texto, pintadas em um canvas ou escritas como SVG, localizáveis sob um ponto | [Marcas de anotação](/pt/docs/integration-marks) |
+
+O [visualizador de páginas](/pt/docs/integration-viewer) (`postext-viewer`)
+junta as quatro coisas: mostra as páginas em uma coluna com rolagem, informa
+seleções e cliques como intervalos e posições do Markdown, pinta as marcas e
+dá ao sistema camadas próprias sobre cada página.
+
+## O que fica a cargo do sistema
+
+O Postext não sabe nada de pessoas, papéis, estados ou decisões. Não existe
+"revisor", "alteração pendente" nem botão "aprovar" em nenhum desses
+pacotes, e não vai existir. Um sistema de conteúdo já tem o próprio modelo de
+quem pode fazer o quê. Ele guarda comentários e sugestões no próprio banco de
+dados. Ele decide se uma palavra riscada é uma sugestão, uma ordem ou uma
+alteração já feita.
+
+O sistema traduz seus registros para o que o Postext entende:
+
+- um **intervalo** do Markdown (`{ start, end }`, posições UTF-16 no arquivo do capítulo, contando o front matter);
+- uma **âncora**, o intervalo com o texto que ele cobria e um pouco de contexto de cada lado, para guardar junto do registro;
+- uma **anotação**, um intervalo com um tipo de marca (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`) e, se preciso, uma cor, um rótulo ou um texto.
+
+Todo o resto (conversas, autores, notificações, aceitar uma sugestão e
+escrevê-la no Markdown) é código do sistema. `applyEdits` escreve o Markdown
+e move as outras âncoras, mas a decisão de chamá-la é do sistema.
+
+## Os pacotes
+
+| Entrada | Para |
+|---|---|
+| `postext` | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, ao lado de `buildDocument`, `renderPage` e `sourceAt` |
+| `postext/geometry` | O mesmo, mais as peças com que eles são feitos (posicionamento das linhas, títulos de faixa, matrizes de bloco), para um sistema que pinta o próprio cursor |
+| `postext/annotate` | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
+| `postext-viewer` | `createViewer`, o visualizador incorporável; `<PostextViewer>` em `postext-viewer/react` |
+
+```sh
+npm install postext postext-viewer
+```
+
+Todos rodam no navegador. `postext/geometry` e `postext/annotate` também
+rodam no Node sobre um documento diagramado ali (com um `OffscreenCanvas`
+como `@napi-rs/canvas`), para um servidor que gera imagens de página com as
+marcas para um e-mail ou um PDF de comentários.
+
+## Por onde começar
+
+- Para mostrar páginas e reagir às seleções, comece pelo [visualizador](/pt/docs/integration-viewer). É o caminho mais curto: uma chamada e alguns eventos.
+- Para desenhar sobre páginas que o seu sistema já mostra (arquivos PNG da [linha de comando](/pt/docs/command-line), o renderizador HTML, o seu próprio canvas), use [O texto na página](/pt/docs/integration-geometry) e [Marcas de anotação](/pt/docs/integration-marks), que geram SVG para sobrepor a uma imagem.
+- Para manter os comentários no lugar enquanto o texto muda, leia [Âncoras e edições](/pt/docs/integration-anchors) antes de projetar as suas tabelas: guarde âncoras, não posições soltas.
+
+As [Receitas](/pt/cookbook) têm uma parte para desenvolvedores com exemplos
+pequenos e executáveis de cada passo, cada um com o seu próprio CodePen.

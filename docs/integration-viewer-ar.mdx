@@ -1,0 +1,216 @@
+{/* docs/integration-viewer-ar.mdx */}
+
+export const metadata = {
+  title: 'التكامل: عارض الصفحات',
+  sidebarTitle: 'عارض الصفحات',
+  description: 'postext-viewer: عارض قابل للتضمين يعرض الصفحات، ويبلّغ عن التحديدات والنقرات بنطاقات Markdown وإزاحاته، ويرسم علامات التعليق، ويمنح النظام المضيف طبقات فوق كل صفحة، ويحوّل بين إحداثيات الصفحة والشاشة؛ مع مكوّن React',
+  lang: 'ar',
+  lastUpdated: '2026-12-04',
+  readingTime: '10 دقائق',
+  order: 60,
+  parent: 'integration',
+  plainSummary: "هذه الصفحة للمطوّرين. تعرض عارضًا جاهزًا يضع صفحات الكتاب داخل صفحة ويب باستدعاء واحد. يستطيع الناس التمرير والتكبير وتحديد الكلمات، ويعرف النظام أيّ كلمات النص اختاروا. ويستطيع النظام أن يرسم علاماته على الصفحات وأن يضع أزراره الخاصة فوقها. ويعمل العارض أيضًا بلوحة المفاتيح ومع قارئات الشاشة.",
+};
+
+# عارض الصفحات
+
+**يعرض `postext-viewer` الصفحات ويتكلّم بنطاقات Markdown: ما الذي حُدِّد، وما الذي نُقر، وأين تذهب العلامة.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+
+viewer.on('select', ({ range, text }) => {
+  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+});
+```
+
+يملأ العارض حاويته: أعطِ الحاوية ارتفاعًا. يعرض الصفحات في عمود قابل
+للتمرير، ويرسمها بـ`renderPageToCanvas` بالحجم الذي تُعرض به مضروبًا في
+نسبة بكسلات الشاشة. لا تُرسم إلا الصفحات الظاهرة وصفحتان على كل جانب
+(`overscan`)؛ والصفحات الأبعد تعيد ذاكرتها، فلا يكلّف كتاب من 600 صفحة إلا
+بضع صفحات من Canvas.
+
+كما في `renderPage`، حمّل الخطوط وسجّل الصور التي يستعملها المستند قبل أن
+يرسم العارض (`document.fonts.load`، `registerResourceImage`).
+
+<CodePenExample name="viewer-basics" title="Postext · عارض صفحات قابل للتضمين" description="حدّد نصًا على الصفحات، وأضف تظليلًا أو ملاحظة، واعرض قائمتها، باستعمال postext-viewer." height={640} />
+
+## الخيارات
+
+| الخيار | الافتراضي | ما يفعله |
+|---|---|---|
+| `document` | | المستند المُخرَج. |
+| `markdown` | | ملف Markdown الذي أُخرج منه: يلزم لتحديد الكلمة بالنقر المزدوج، وللنص المحدَّد، وللنسخ. |
+| `annotations` | `[]` | علامات من `postext/annotate`. |
+| `zoom` | `'fit-width'` | رقم (CSS px لكل px صفحة)، أو `'fit-width'` أو `'fit-page'`. |
+| `minZoom`، `maxZoom` | 0.1، 8 | حدود التكبير الرقمي. |
+| `gap` | 16 | CSS px بين الصفحات وحولها. |
+| `trim` | `false` | يعرض الصفحات مقصوصة، بلا نزف ولا علامات قص. وتبقى الإحداثيات إحداثيات الورقة. |
+| `selectable` | `true` | هل يحدّد السحب النص. |
+| `overscan` | 2 | الصفحات التي تُرسم بعد الصفحات الظاهرة، على كل جانب. |
+| `render` | | خيارات `renderPageToCanvas` (`singleInk`، `printPreview`، `finishes`…). |
+| `geometry` | | `{ ownChapter }` لفصل من كتاب (انظر [النص على الصفحة](/ar/docs/integration-geometry#الفصول-والكتب)). |
+| `marks` | | خيارات `layoutAnnotations` (`fontFamily`، `noteSide`، `paper`…). |
+| `layers` | `[]` | طبقات النظام المضيف، من الأسفل إلى الأعلى. |
+| `labels` | الإنجليزية | ما يعلنه العارض ويسمّيه، بلغة النظام المضيف. |
+| `copyText` | ملف Markdown | `(range, markdown) => string`: ما يضعه النسخ في الحافظة. |
+
+## الأحداث
+
+تعيد `viewer.on(type, handler)` دالة تزيل المعالج.
+
+| الحدث | متى | ما يحمله |
+|---|---|---|
+| `selectionchange` | تغيّر التحديد، وأثناء السحب أيضًا. | `range` (أو `null`)، `text`، `rects` |
+| `select` | اكتمل تحديد: أُفلت المؤشر، أو نُقرت كلمة نقرًا مزدوجًا، أو Shift مع سهم. | الشيء نفسه |
+| `click` | نقرة على صفحة. | `pageIndex`، `x`، `y` (px الصفحة)، `offset`، `chapter`، `blockId`، `annotations` (المعرّفات، العليا أولًا)، `originalEvent` |
+| `hover` | انتقل المؤشر إلى كتلة أخرى أو علامات أخرى. | ما يحمله `click` |
+| `annotationclick` | نُقرت علامة، بالمؤشر أو بلوحة المفاتيح. | `id`، `annotation`، `pageIndex`، `originalEvent` |
+| `pagechange` | تغيّرت الصفحة الأكثر ظهورًا. | `pageIndex` |
+| `zoomchange` | تغيّر التكبير (باستدعاء، أو بتغيير الحجم في وضع ملاءمة). | `zoom` |
+| `render` | رُسمت صفحة. | `pageIndex` |
+
+تُرسم الصفحات الأولى في الإطار الذي يلي `createViewer`، فالمعالجات المضافة
+بعده مباشرة تسمع أول `render` وأول `pagechange`.
+
+تحديد يصير تعليقًا، وهذا كل ما على النظام المضيف:
+
+```js
+viewer.on('select', async ({ range }) => {
+  if (!range) return;
+  const body = prompt('Comment');
+  if (!body) return;
+  const anchor = textAnchor(markdown, range);
+  const saved = await api.createComment({ chapter, anchor, body }); // واجهة النظام المضيف البرمجية الخاصة
+  viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
+  viewer.setSelection(null);
+});
+viewer.on('annotationclick', ({ id }) => openThread(id));
+```
+
+## الدوال
+
+| الدالة | ما تفعله |
+|---|---|
+| `setDocument(doc, markdown?)` | تعرض إخراجًا جديدًا (بعد تعديل). وتُحفظ الصفحة الظاهرة وإزاحات التحديد والعلامات. |
+| `setMarkdown(md)` | تغيّر Markdown بلا إخراج جديد. |
+| `setAnnotations(list)`، `annotations` | تستبدل العلامات. |
+| `setSelection(range)`، `selection` | تحدّد نطاقًا من الشيفرة، أو تمسح التحديد بـ`null`. |
+| `setZoom(zoom)`، `zoom` | تكبّر مع إبقاء الموضع ظاهرًا. |
+| `goToPage(i)`، `pageIndex` | تمرّر إلى صفحة. |
+| `revealRange(range)`، `revealAnnotation(id)` | تمرّر حتى يظهر نطاق أو علامة. وتعيد false حين لا يكون على أي صفحة. |
+| `rangeRects(range)` | `rangeRects` على المستند المعروض. |
+| `pageToClient(page, x, y)`، `clientToPage(x, y)` | من px الصفحة إلى px منفذ العرض وبالعكس، لوضع النوافذ المنبثقة. |
+| `pageElement(i)` | عنصر الصفحة. |
+| `addLayer(layer)`، `removeLayer(id)`، `refreshLayers()` | طبقات النظام المضيف. |
+| `destroy()` | تزيل العارض وتحرّر لوحات Canvas الخاصة به. |
+
+## طبقات النظام المضيف
+
+ترسم الطبقة فوق الصفحات ما يملكه النظام المضيف: دبابيس التعليقات، ومؤشر
+أحد المتعاونين، ومربّعات تطابق من ذاكرة الترجمة.
+
+```js
+viewer.addLayer({
+  id: 'pins',
+  // على Canvas بوحدة px الصفحة، فوق العلامات
+  paint(ctx, { pageIndex, page }) {
+    for (const c of commentsOn(pageIndex)) {
+      ctx.fillStyle = c.color;
+      ctx.beginPath();
+      ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+  // DOM فوق الصفحة؛ وحدات CSS px فيه هي px الصفحة
+  mount(el, { pageIndex }) {
+    const root = createRoot(el);
+    root.render(<Avatars page={pageIndex} />);
+    return () => root.unmount();
+  },
+});
+```
+
+تعمل `mount` حين تدخل الصفحة نافذة الرسم، وتعمل القيمة التي تعيدها حين
+تخرج منها، فلا يحمل كتاب طويل أبدًا DOM النظام المضيف إلا على بضع صفحات.
+وتعيد `refreshLayers()` رسم الطبقات وتركيبها بعد أن تتغيّر بيانات النظام
+المضيف.
+
+## لوحة المفاتيح وقارئات الشاشة
+
+- العارض منطقة قابلة للتركيز اسمها من `labels.viewer`؛ وكل صفحة اسمها «Page 3 of 41».
+- ينتقل Page Up وPage Down صفحة إلى الخلف وإلى الأمام، وHome وEnd إلى الصفحة الأولى والأخيرة؛ ويكبّر Ctrl أو ⌘ مع + و− ويصغّر.
+- يمسح Escape التحديد؛ وينقل Shift مع ← و→ طرفه حرفًا واحدًا.
+- كل علامة زرّ فوق كلماتها، باسم مثل «Replacement: young bees»، ضمن ترتيب التنقّل بالمفتاح Tab؛ ويطلق Enter أو Space الحدث `annotationclick`.
+- يُعلَن التحديد في منطقة حيّة («13 characters selected»).
+
+يترجم `labels` ذلك كله:
+
+```js
+createViewer(el, {
+  document: doc,
+  labels: {
+    viewer: 'Páginas del libro',
+    page: 'Página {n} de {count}',
+    selection: '{count} caracteres seleccionados',
+    selectionCleared: 'Selección borrada',
+    kinds: { replace: 'Sustitución', note: 'Nota' },
+  },
+});
+```
+
+## المظهر
+
+يضيف العارض ورقة أنماط صغيرة واحدة. اضبط هذه الخصائص المخصّصة على الحاوية
+أو على أي عنصر سلف لها:
+
+| الخاصية | الافتراضي |
+|---|---|
+| `--pv-background` | `#e8e6e1` |
+| `--pv-page-background` | `#fff` |
+| `--pv-page-shadow` | ظل ناعم من طبقتين |
+| `--pv-selection` | `rgb(47 111 214 / .3)` |
+| `--pv-focus` | `#2f6fd6` |
+
+## React
+
+```jsx
+import { PostextViewer } from 'postext-viewer/react';
+
+function Proofs({ doc, markdown, marks, onComment }) {
+  const viewer = useRef(null);
+  return (
+    <PostextViewer
+      ref={viewer}
+      document={doc}
+      markdown={markdown}
+      annotations={marks}
+      onSelect={({ range }) => range && onComment(range)}
+      onAnnotationClick={({ id }) => openThread(id)}
+      style={{ height: '80vh' }}
+    />
+  );
+}
+```
+
+تتبع الخصائص (props) الخيارات والأحداث (`onSelect`، `onSelectionChange`،
+`onClick`، `onHover`، `onAnnotationClick`، `onPageChange`، `onZoomChange`،
+`onRender`). وتُطبَّق `document` و`markdown` و`annotations` و`zoom` و`layers`
+و`selection` على العارض الحيّ حين تتغيّر؛ ويمكن أن تكون المعالجات دوال
+جديدة في كل عرض. والمرجع (ref) هو مقبض العارض، وفيه كل الدوال المذكورة
+أعلاه.
+
+## من دون العارض
+
+النظام المضيف الذي يعرض الصفحات بطريقته (Canvas يرسمه أصلًا، أو صور
+الصفحات، أو كتاب ثلاثي الأبعاد) لا يحتاج إلى العارض: يعطي
+[النص على الصفحة](/ar/docs/integration-geometry) و[علامات التعليق](/ar/docs/integration-marks)
+الهندسة نفسها والعلامات نفسها في هيئة دوال.

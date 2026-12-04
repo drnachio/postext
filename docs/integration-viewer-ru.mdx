@@ -1,0 +1,219 @@
+{/* docs/integration-viewer-ru.mdx */}
+
+export const metadata = {
+  title: 'Интеграция: просмотрщик страниц',
+  sidebarTitle: 'Просмотрщик страниц',
+  description: 'postext-viewer: встраиваемый просмотрщик, который показывает страницы, сообщает о выделениях и нажатиях как о диапазонах и смещениях Markdown, рисует пометки, даёт хост-системе слои поверх каждой страницы и переводит координаты страницы в экранные и обратно; с компонентом React',
+  lang: 'ru',
+  lastUpdated: '2026-12-04',
+  readingTime: '10 мин',
+  order: 60,
+  parent: 'integration',
+  plainSummary: "Эта страница для разработчиков. Она показывает готовый просмотрщик, который одним вызовом помещает страницы книги на веб-страницу. Страницы можно прокручивать, увеличивать и выделять на них слова, а система узнаёт, какие слова текста выбраны. Система может рисовать на страницах свои пометки и ставить поверх них свои кнопки. Просмотрщиком можно пользоваться с клавиатуры и с программой экранного доступа.",
+};
+
+# Просмотрщик страниц
+
+**`postext-viewer` показывает страницы и говорит на языке диапазонов Markdown: что выделено, что нажато, куда ставить пометку.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+
+viewer.on('select', ({ range, text }) => {
+  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+});
+```
+
+Просмотрщик заполняет свой контейнер: задайте контейнеру высоту. Он
+показывает страницы в прокручиваемой колонке и рисует их через
+`renderPageToCanvas` в том размере, в котором они показаны, умноженном на
+плотность пикселей экрана. Рисуются только видимые страницы и по две с каждой
+стороны (`overscan`); страницы дальше освобождают память, поэтому книга в
+600 страниц занимает canvas всего на несколько страниц.
+
+Как и для `renderPage`, загрузите шрифты и зарегистрируйте изображения
+документа до того, как просмотрщик начнёт рисовать (`document.fonts.load`,
+`registerResourceImage`).
+
+<CodePenExample name="viewer-basics" title="Postext · встраиваемый просмотрщик страниц" description="Выделите текст на страницах, добавьте выделение цветом или заметку и выведите их список с помощью postext-viewer." height={640} />
+
+## Параметры
+
+| Параметр | По умолчанию | Что делает |
+|---|---|---|
+| `document` | | Свёрстанный документ. |
+| `markdown` | | Markdown, из которого он свёрстан: нужен для слова по двойному щелчку, выделенного текста и копирования. |
+| `annotations` | `[]` | Пометки из `postext/annotate`. |
+| `zoom` | `'fit-width'` | Число (CSS px на пиксель страницы), `'fit-width'` или `'fit-page'`. |
+| `minZoom`, `maxZoom` | 0.1, 8 | Пределы числового масштаба. |
+| `gap` | 16 | CSS px между страницами и вокруг них. |
+| `trim` | `false` | Показывать страницы обрезанными, без вылетов и меток обреза. Координаты остаются координатами листа. |
+| `selectable` | `true` | Выделяет ли текст перетаскивание. |
+| `overscan` | 2 | Сколько страниц рисовать за пределами видимых, с каждой стороны. |
+| `render` | | Параметры для `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
+| `geometry` | | `{ ownChapter }` для главы книги (см. [Текст на странице](/ru/docs/integration-geometry#главы-и-книги)). |
+| `marks` | | Параметры для `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
+| `layers` | `[]` | Слои хост-системы, снизу вверх. |
+| `labels` | на английском | Что просмотрщик объявляет и как называет, на языке хост-системы. |
+| `copyText` | Markdown | `(range, markdown) => string`: что копирование кладёт в буфер обмена. |
+
+## События
+
+`viewer.on(type, handler)` возвращает функцию, которая снимает обработчик.
+
+| Событие | Когда | Что передаёт |
+|---|---|---|
+| `selectionchange` | Выделение изменилось, в том числе во время перетаскивания. | `range` (или `null`), `text`, `rects` |
+| `select` | Выделение сделано: указатель отпущен, слово выделено двойным щелчком, Shift + стрелка. | то же |
+| `click` | Нажатие на странице. | `pageIndex`, `x`, `y` (пиксели страницы), `offset`, `chapter`, `blockId`, `annotations` (id, верхняя первой), `originalEvent` |
+| `hover` | Указатель перешёл на другой блок или другие пометки. | то же, что у `click` |
+| `annotationclick` | Нажата пометка, указателем или с клавиатуры. | `id`, `annotation`, `pageIndex`, `originalEvent` |
+| `pagechange` | Сменилась страница, которая видна больше других. | `pageIndex` |
+| `zoomchange` | Изменился масштаб (вызов, изменение размера в режиме подгонки). | `zoom` |
+| `render` | Страница нарисована. | `pageIndex` |
+
+Первые страницы рисуются в кадре после `createViewer`, поэтому обработчики,
+добавленные сразу после него, получают первые `render` и `pagechange`.
+
+Выделение превращается в комментарий — вся сторона хост-системы:
+
+```js
+viewer.on('select', async ({ range }) => {
+  if (!range) return;
+  const body = prompt('Comment');
+  if (!body) return;
+  const anchor = textAnchor(markdown, range);
+  const saved = await api.createComment({ chapter, anchor, body }); // собственный API хост-системы
+  viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
+  viewer.setSelection(null);
+});
+viewer.on('annotationclick', ({ id }) => openThread(id));
+```
+
+## Методы
+
+| Метод | Что делает |
+|---|---|
+| `setDocument(doc, markdown?)` | Показать новую вёрстку (после правки). Видимая страница, смещения выделения и пометки сохраняются. |
+| `setMarkdown(md)` | Сменить Markdown без новой вёрстки. |
+| `setAnnotations(list)`, `annotations` | Заменить пометки. |
+| `setSelection(range)`, `selection` | Выделить диапазон из кода или снять выделение через `null`. |
+| `setZoom(zoom)`, `zoom` | Изменить масштаб, не теряя видимое место. |
+| `goToPage(i)`, `pageIndex` | Прокрутить к странице. |
+| `revealRange(range)`, `revealAnnotation(id)` | Прокрутить так, чтобы диапазон или пометка стали видны. False, если их нет ни на одной странице. |
+| `rangeRects(range)` | `rangeRects` для показанного документа. |
+| `pageToClient(page, x, y)`, `clientToPage(x, y)` | Пиксели страницы в пиксели окна просмотра и обратно, чтобы размещать всплывающие панели. |
+| `pageElement(i)` | Элемент страницы. |
+| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Слои хост-системы. |
+| `destroy()` | Убрать просмотрщик и освободить его canvas. |
+
+## Слои хост-системы
+
+Слой рисует поверх страниц то, чем владеет хост-система: булавки
+комментариев, курсор соавтора, рамки совпадения из памяти переводов.
+
+```js
+viewer.addLayer({
+  id: 'pins',
+  // На canvas в пикселях страницы, над пометками
+  paint(ctx, { pageIndex, page }) {
+    for (const c of commentsOn(pageIndex)) {
+      ctx.fillStyle = c.color;
+      ctx.beginPath();
+      ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+  // DOM поверх страницы; его CSS px равны пикселям страницы
+  mount(el, { pageIndex }) {
+    const root = createRoot(el);
+    root.render(<Avatars page={pageIndex} />);
+    return () => root.unmount();
+  },
+});
+```
+
+`mount` вызывается, когда страница входит в рисуемое окно, а возвращённое им
+значение — когда она из него выходит, поэтому в длинной книге DOM хост-системы
+есть не больше чем на нескольких страницах. `refreshLayers()` заново рисует и
+монтирует слои после того, как данные хост-системы изменились.
+
+## Клавиатура и программы экранного доступа
+
+- Просмотрщик — фокусируемая область с именем из `labels.viewer`; каждая страница называется «Page 3 of 41».
+- Page Up и Page Down листают на страницу назад и вперёд, Home и End ведут на первую и последнюю страницу; Ctrl или ⌘ вместе с + и − меняют масштаб.
+- Escape снимает выделение; Shift + ← и → сдвигают его конец на символ.
+- Каждая пометка — кнопка поверх её слов с именем вроде «Replacement: young bees» и местом в порядке перехода по Tab; Enter или пробел вызывают `annotationclick`.
+- Выделение объявляется в живой области («13 characters selected»).
+
+`labels` переводит всё это:
+
+```js
+createViewer(el, {
+  document: doc,
+  labels: {
+    viewer: 'Páginas del libro',
+    page: 'Página {n} de {count}',
+    selection: '{count} caracteres seleccionados',
+    selectionCleared: 'Selección borrada',
+    kinds: { replace: 'Sustitución', note: 'Nota' },
+  },
+});
+```
+
+## Внешний вид
+
+Просмотрщик добавляет одну небольшую таблицу стилей. Задайте эти
+пользовательские свойства на контейнере или любом его предке:
+
+| Свойство | По умолчанию |
+|---|---|
+| `--pv-background` | `#e8e6e1` |
+| `--pv-page-background` | `#fff` |
+| `--pv-page-shadow` | мягкая двухслойная тень |
+| `--pv-selection` | `rgb(47 111 214 / .3)` |
+| `--pv-focus` | `#2f6fd6` |
+
+## React
+
+```jsx
+import { PostextViewer } from 'postext-viewer/react';
+
+function Proofs({ doc, markdown, marks, onComment }) {
+  const viewer = useRef(null);
+  return (
+    <PostextViewer
+      ref={viewer}
+      document={doc}
+      markdown={markdown}
+      annotations={marks}
+      onSelect={({ range }) => range && onComment(range)}
+      onAnnotationClick={({ id }) => openThread(id)}
+      style={{ height: '80vh' }}
+    />
+  );
+}
+```
+
+Свойства повторяют параметры и события (`onSelect`, `onSelectionChange`,
+`onClick`, `onHover`, `onAnnotationClick`, `onPageChange`, `onZoomChange`,
+`onRender`). `document`, `markdown`, `annotations`, `zoom`, `layers` и
+`selection` применяются к работающему просмотрщику, когда меняются;
+обработчики могут быть новыми функциями при каждом рендере. Ref — это
+дескриптор просмотрщика со всеми методами, перечисленными выше.
+
+## Без просмотрщика
+
+Хост-системе с собственным показом страниц (canvas, который она уже рисует,
+изображения страниц, трёхмерная книга) просмотрщик не нужен:
+[Текст на странице](/ru/docs/integration-geometry) и
+[Пометки](/ru/docs/integration-marks) дают ту же геометрию и те же пометки в
+виде функций.

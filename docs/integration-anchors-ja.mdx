@@ -1,0 +1,104 @@
+{/* docs/integration-anchors-ja.mdx */}
+
+export const metadata = {
+  title: '連携：アンカーと編集',
+  sidebarTitle: 'アンカーと編集',
+  description: 'textAnchorとresolveAnchorは、Markdownが書き換えられてもコメントをその言葉に結びつけておく（exact、moved、ambiguous、orphaned）。applyEditsとmapOffsetは修正をMarkdownに書き込み、ほかのアンカーを一緒に動かす',
+  lang: 'ja',
+  lastUpdated: '2026-12-04',
+  readingTime: '8分',
+  order: 58,
+  parent: 'integration',
+  plainSummary: "このページは開発者向けです。コメントはいくつかの言葉を指していますが、著者がテキストを直し続けるので、その言葉の位置は動きます。このページでは、コメントを、それが指す言葉と前後の数語と一緒に保存する方法を示します。あとでシステムはその言葉を見つけ直し、見つからなければそうはっきり伝えます。ほかのコメントの位置を保ったまま、修正をテキストに書き込む方法も示します。",
+};
+
+# アンカーと編集
+
+**保存するのはオフセットではなくアンカーです。コメントが指す言葉と前後の文脈を、次の版のテキストで見つけ直します。**
+
+オフセットが使えるのは、それを取ったテキストに対してだけです。著者が章の冒頭に一文を足すと、それより下のコメントはすべて80文字手前を指してしまいます。コンテンツシステムは、版が変わるたびにコメントを引き継がなければなりません。それを行うのが`postext/annotate`の二つの呼び出しです。
+
+## アンカーを作る：`textAnchor`
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+const range = { start: 52, end: 61 }; // ビューアーでの選択から
+const anchor = textAnchor(markdown, range);
+// { start: 52, end: 61, text: 'the hives', before: '…The keeper walked ', after: ' at dawn, lifting each…' }
+```
+
+アンカーは、範囲、範囲が覆っていたテキスト、前後それぞれ最大32文字の文脈を持ちます（もっと欲しければ`{ context: 64 }`）。ただのJSONなので、コメントの行にそのまま保存できます。文脈がサロゲートペアを分断することはないので、絵文字や基本多言語面の外の文字も、データベースを往復して壊れません。
+
+挿入位置は、`start === end`で`text`が空のアンカーです。文脈だけを手がかりに探されます。
+
+## 見つけ直す：`resolveAnchor`
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const found = resolveAnchor(newMarkdown, anchor);
+switch (found.status) {
+  case 'exact':     /* 同じ場所、同じテキスト、同じ文脈 */ break;
+  case 'moved':     /* found.start、found.end：当てはまる唯一の場所 */ break;
+  case 'ambiguous': /* found.candidates：複数の場所。人に尋ねる */ break;
+  case 'orphaned':  /* テキストがなくなった */ break;
+}
+```
+
+探索は厳しい条件から緩い条件へと進み、答えが出た最初の段階で止まります。
+
+1. 元の位置：テキストと文脈全体が、保存したオフセットにまだある。`exact`。
+2. テキストと文脈全体を、ファイルのどこからでも探す。1か所なら`moved`。
+3. 同じことを文脈を短くして行う。文脈は毎回半分にし、片側4文字（`minContext`）まで縮める。1か所なら`moved`。
+4. テキストだけを探す。1か所なら`moved`。
+
+どの段階でも、2か所以上見つかれば候補を添えた`ambiguous`を返し、探索はそこで止まります。`resolveAnchor`は、同じくらい当てはまる2か所のどちらかを推測で選ぶことはしません。「the queen」が6回出てくる章で「the queen」に付けたコメントは、文脈で見分けがつくまでambiguousのままです。テキストがどこにもなければ、答えは`orphaned`です。
+
+それぞれの答えをどう扱うかは、ホストが決めます。よくある扱いは次のとおりです。
+
+| 状態 | 一般的なホスト |
+|---|---|
+| `exact` | コメントを表示する。 |
+| `moved` | 新しい範囲に表示し、新しいアンカー（`textAnchor(newMarkdown, found)`）を保存する。 |
+| `ambiguous` | 「位置の確認が必要」として一覧に出し、候補をハイライトする。 |
+| `orphaned` | スレッドには残し、テキストから外れたことを示す。 |
+
+## 変更を書き込む：`applyEdits`
+
+ホストが修正を受け入れてMarkdownに書き込むときは、ほかのコメントのアンカーがテキストと一緒に動くので、探索はいりません。
+
+```js
+import { applyEdits } from 'postext/annotate';
+
+const edits = [
+  { start: 87, end: 92, text: 'young bees' },  // 「brood」を置き換える
+  { start: 140, end: 140, text: ' gently' },   // 挿入
+];
+const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
+// anchors[i] = { anchor, touched }：storedAnchors[i]のオフセット、テキスト、文脈を
+// `next`での値にしたもの。編集が内側にかかったときはtouched
+```
+
+- 編集は、どれも適用する前のテキストのオフセットで指定します。順番は問いません。重なる編集は`RangeError`を投げます。重なり合う二つの修正は、人が選ぶ必要があるからです。
+- すべての編集より前、または後ろにあるアンカーは、同じ言葉を保ち、編集で増減した長さだけ動きます。
+- 内側に編集がかかったアンカーは`touched`になります。そのアンカーは変更された部分全体を覆い、`text`はそこにある現在のテキストになります。コメントがまだ当てはまるかどうかは、ホストが判断します。
+- アンカーのちょうど端への挿入は、アンカーの外側に置かれます。
+
+`map`は、古いテキストのほかのオフセットを新しいオフセットに変換します。
+
+```js
+import { mapOffset } from 'postext/annotate';
+mapOffset(map, 200);           // オフセット200の現在の位置
+mapOffset(map, 140, 'before'); // 挿入位置では、挿入されたテキストの前
+```
+
+ビューアーの選択範囲、読者が読んでいる位置、アンカーの外で保持しているオフセットに使います。
+
+## ホストが行っていない改訂
+
+`applyEdits`は、ホストが書き込む変更のためのものです。Markdownがほかの場所で変わったとき（著者のエディター、Gitのマージ、インポート）には、編集のリストがありません。保存しているすべてのアンカーについて、新しいテキストに対して`resolveAnchor`を呼びます。アンカー1つにつき、ファイルを`indexOf`で数回走査する程度の手間です。
+
+## 章をまたぐ
+
+アンカーは1つの章のMarkdownで数えます。本全体のコメントを持つホストは、各アンカーの隣に章を保存し、その章のファイルに対して解決します。ビューアーが表示している章に別の章のテキストが含まれるときは、`caretAt`と選択範囲の`chapter`が、オフセットがどのファイルのものかを示します（[ページ上のテキスト](/ja/docs/integration-geometry#章と本)を参照）。

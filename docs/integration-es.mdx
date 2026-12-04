@@ -1,0 +1,85 @@
+{/* docs/integration-es.mdx */}
+
+export const metadata = {
+  title: 'Integración: Postext dentro de un sistema de contenidos',
+  sidebarTitle: 'Integración',
+  description: 'Lo que Postext da a un sistema de gestión de contenidos, editorial o de revisión que muestra páginas maquetadas: geometría del texto, anclas que sobreviven a las revisiones, marcas de anotación y un visor de páginas incrustable, y lo que deja en manos del sistema',
+  lang: 'es',
+  lastUpdated: '2026-12-04',
+  readingTime: '6 min',
+  order: 56,
+  plainSummary: "Esta página es para quien programa un sistema de contenidos, por ejemplo una herramienta donde los autores escriben y los editores corrigen. Explica lo que Postext le ofrece para mostrar las páginas reales de un libro dentro de su propia herramienta. El lector puede seleccionar palabras en una página, y la herramienta sabe qué palabras del texto son. La herramienta puede dibujar en las páginas resaltados, palabras tachadas y notas. Quién puede cambiar qué, y qué se hace con una nota, sigue siendo cosa de la herramienta.",
+};
+
+# Integración
+
+**Un sistema de contenidos muestra las páginas reales del libro, deja señalar sus palabras y dibuja encima sus propias marcas. Postext hace el trabajo de las páginas; el sistema conserva su flujo de trabajo.**
+
+Un equipo que escribe y corrige libros en un gestor de contenidos quiere ver
+las páginas tal como se imprimirán, seleccionar una frase en la página 37,
+ponerle un comentario, tachar una palabra y escribir la corrección entre
+líneas, y volver a encontrar ese comentario cuando el autor haya reescrito el
+párrafo. Cada uno de esos pasos necesita saber dónde cae un fragmento de
+texto en una página maquetada, y eso es lo que calcula Postext.
+
+La API de integración responde a cuatro preguntas en términos del Markdown
+en el que está escrito el libro:
+
+| Pregunta | Respuesta | Dónde |
+|---|---|---|
+| ¿Dónde está, en las páginas, este rango del texto? | Rectángulos girados, uno por cada trozo de línea, en cualquier página y en cualquier modo de escritura | [El texto en la página](/es/docs/integration-geometry) |
+| ¿Qué posición del texto, qué palabra, qué bloque hay bajo este punto? | `caretAt`, `wordAt`, `blockAt` | [El texto en la página](/es/docs/integration-geometry) |
+| ¿Dónde está el texto de un comentario después de que el autor lo haya editado? | Anclas con contexto, que se resuelven como exactas, movidas, ambiguas o huérfanas; ediciones que arrastran consigo las demás anclas | [Anclas y ediciones](/es/docs/integration-anchors) |
+| ¿Cómo dibujo un resaltado, un tachado, una sustitución, una nota? | Marcas colocadas en el propio marco del texto, pintadas en un canvas o escritas como SVG, localizables bajo un punto | [Marcas de anotación](/es/docs/integration-marks) |
+
+El [visor de páginas](/es/docs/integration-viewer) (`postext-viewer`) junta
+las cuatro cosas: muestra las páginas en una columna con desplazamiento,
+comunica las selecciones y las pulsaciones como rangos y posiciones del
+Markdown, pinta las marcas y da al sistema capas propias sobre cada página.
+
+## Lo que queda en manos del sistema
+
+Postext no sabe nada de personas, roles, estados ni decisiones. En ninguno de
+estos paquetes hay un «revisor», un «cambio pendiente» ni un botón de
+«aprobar», y no los habrá. Un sistema de contenidos ya tiene su propio modelo
+de quién puede hacer qué. Guarda sus comentarios y sugerencias en su propia
+base de datos. Decide si una palabra tachada es una sugerencia, una orden o
+un cambio ya hecho.
+
+El sistema traduce sus registros a lo que Postext entiende:
+
+- un **rango** del Markdown (`{ start, end }`, posiciones UTF-16 en el archivo del capítulo, contando el frontmatter);
+- un **ancla**, el rango con el texto que abarcaba y algo de contexto a cada lado, para guardarla junto al registro;
+- una **anotación**, un rango con un tipo de marca (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`) y, si hace falta, un color, una etiqueta o un texto.
+
+Todo lo demás (hilos, autores, avisos, aceptar una sugerencia y escribirla en
+el Markdown) es código del sistema. `applyEdits` escribe el Markdown y mueve
+las demás anclas, pero decidir cuándo llamarla le corresponde al sistema.
+
+## Los paquetes
+
+| Entrada | Para |
+|---|---|
+| `postext` | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, junto a `buildDocument`, `renderPage` y `sourceAt` |
+| `postext/geometry` | Lo mismo, más las piezas con las que se construyen (colocación de líneas, títulos de banda, matrices de marco), para un sistema que pinta su propio cursor |
+| `postext/annotate` | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
+| `postext-viewer` | `createViewer`, el visor incrustable; `<PostextViewer>` desde `postext-viewer/react` |
+
+```sh
+npm install postext postext-viewer
+```
+
+Todos funcionan en el navegador. `postext/geometry` y `postext/annotate`
+funcionan también en Node sobre un documento maquetado allí (con un
+`OffscreenCanvas` como `@napi-rs/canvas`), para un servidor que genera
+imágenes de página con sus marcas para un correo electrónico o un PDF de
+comentarios.
+
+## Por dónde empezar
+
+- Para mostrar páginas y reaccionar a las selecciones, empieza por el [visor](/es/docs/integration-viewer). Es el camino más corto: una llamada y unos cuantos eventos.
+- Para dibujar sobre páginas que tu sistema ya muestra (archivos PNG de la [línea de comandos](/es/docs/command-line), el renderizador HTML, tu propio canvas), usa [El texto en la página](/es/docs/integration-geometry) y [Marcas de anotación](/es/docs/integration-marks), que dan SVG para superponer a una imagen.
+- Para que los comentarios sigan en su sitio mientras cambia el texto, lee [Anclas y ediciones](/es/docs/integration-anchors) antes de diseñar tus tablas: guarda anclas, no posiciones sueltas.
+
+El [Recetario](/es/cookbook) tiene una parte para desarrolladores con
+ejemplos pequeños y ejecutables de cada paso, cada uno con su propio CodePen.

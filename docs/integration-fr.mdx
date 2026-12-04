@@ -1,0 +1,88 @@
+{/* docs/integration-fr.mdx */}
+
+export const metadata = {
+  title: 'Intégration : Postext dans un système éditorial',
+  sidebarTitle: 'Intégration',
+  description: 'Ce que Postext apporte à un système de gestion de contenu, un système éditorial ou un outil de relecture qui affiche des pages mises en page : la géométrie du texte, des ancres qui survivent aux révisions, des marques d’annotation et une visionneuse de pages à intégrer, et ce qu’il laisse à l’hôte',
+  lang: 'fr',
+  lastUpdated: '2026-12-04',
+  readingTime: '6 min',
+  order: 56,
+  plainSummary: "Cette page s’adresse aux développeurs qui construisent un système éditorial, par exemple un outil où les auteurs écrivent et où les éditeurs corrigent. Elle explique ce que Postext leur donne pour afficher les vraies pages d’un livre dans leur propre outil. Les lecteurs peuvent sélectionner des mots sur une page, et l’outil sait de quels mots du texte il s’agit. L’outil peut dessiner sur les pages des surlignages, des mots barrés et des notes. Qui a le droit de changer quoi, et ce que devient une note, reste l’affaire de l’outil.",
+};
+
+# Intégration
+
+**Un système éditorial montre les vraies pages du livre, permet de désigner ses mots et y dessine ses propres marques. Postext fait le travail de page ; le système garde le flux de travail.**
+
+Une équipe qui écrit et corrige des livres dans un système de gestion de
+contenu veut voir les pages telles qu’elles seront imprimées, sélectionner une
+phrase à la page 37, y attacher un commentaire, barrer un mot et écrire la
+correction dans l’interligne, puis retrouver ce commentaire une fois que
+l’auteur a récrit le paragraphe. Chacune de ces étapes doit savoir où se
+trouve un passage du texte sur une page mise en page, et c’est ce que Postext
+calcule.
+
+L’API d’intégration répond à quatre questions, exprimées dans le Markdown
+dans lequel le livre est écrit :
+
+| Question | Réponse | Où |
+|---|---|---|
+| Où se trouve ce passage du texte sur les pages ? | Des rectangles orientés, un par morceau de ligne, sur n’importe quelle page et dans n’importe quel mode d’écriture | [Le texte sur la page](/fr/docs/integration-geometry) |
+| Quelle position du texte, quel mot, quel bloc se trouve sous ce point ? | `caretAt`, `wordAt`, `blockAt` | [Le texte sur la page](/fr/docs/integration-geometry) |
+| Où est le texte d’un commentaire maintenant que l’auteur l’a modifié ? | Des ancres avec leur contexte, résolues comme exactes, déplacées, ambiguës ou orphelines ; des modifications qui emportent les autres ancres avec elles | [Ancres et modifications](/fr/docs/integration-anchors) |
+| Comment dessiner un surlignage, une rature, un remplacement, une note ? | Des marques placées dans le repère du texte, peintes sur un canvas ou écrites en SVG, retrouvées sous un point | [Marques d’annotation](/fr/docs/integration-marks) |
+
+La [visionneuse de pages](/fr/docs/integration-viewer) (`postext-viewer`)
+réunit les quatre : elle affiche les pages dans une colonne qui défile, signale
+les sélections et les clics sous forme de plages et de positions du Markdown,
+peint les marques et donne à l’hôte ses propres calques au-dessus de chaque
+page.
+
+## Ce qui reste chez l’hôte
+
+Postext ne connaît ni personnes, ni rôles, ni états, ni décisions. Il n’y a
+pas de « relecteur », pas de « modification en attente », pas de bouton
+« approuver » dans aucun de ces paquets, et il n’y en aura pas. Un système
+éditorial a déjà son propre modèle de qui peut faire quoi. Il enregistre ses
+commentaires et ses suggestions dans sa propre base de données. Il décide si
+un mot barré est une suggestion, une consigne ou une modification déjà faite.
+
+L’hôte traduit ses enregistrements dans ce que Postext comprend :
+
+- une **plage** du Markdown (`{ start, end }`, positions UTF-16 dans le fichier du chapitre, en-tête YAML compris) ;
+- une **ancre**, la plage avec le texte qu’elle couvrait et un peu de contexte de chaque côté, à enregistrer à côté de l’enregistrement ;
+- une **annotation**, une plage avec un type de marque (`highlight`, `underline`, `strike`, `replace`, `insert`, `note`, `box`), et en option une couleur, une étiquette ou un texte.
+
+Tout le reste (fils de discussion, auteurs, notifications, acceptation d’une
+suggestion et son écriture dans le Markdown) relève du code de l’hôte.
+`applyEdits` écrit le Markdown et déplace les autres ancres, mais c’est à
+l’hôte de décider de l’appeler.
+
+## Les paquets
+
+| Point d’entrée | Pour |
+|---|---|
+| `postext` | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, à côté de `buildDocument`, `renderPage` et `sourceAt` |
+| `postext/geometry` | Les mêmes, plus les pièces dont elles sont faites (placement des lignes, titres des bandes d’ouverture, matrices des cadres), pour un hôte qui peint son propre curseur |
+| `postext/annotate` | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
+| `postext-viewer` | `createViewer`, la visionneuse à intégrer ; `<PostextViewer>` depuis `postext-viewer/react` |
+
+```sh
+npm install postext postext-viewer
+```
+
+Tous fonctionnent dans le navigateur. `postext/geometry` et
+`postext/annotate` fonctionnent aussi dans Node sur un document mis en page
+là-bas (avec un `OffscreenCanvas` comme `@napi-rs/canvas`), pour un serveur
+qui produit des images de pages avec leurs marques pour un e-mail ou un PDF
+de commentaires.
+
+## Par où commencer
+
+- Pour afficher des pages et réagir aux sélections, commencez par la [visionneuse](/fr/docs/integration-viewer). C’est le chemin le plus court : un appel, quelques événements.
+- Pour dessiner sur des pages que votre système affiche déjà (fichiers PNG produits par la [ligne de commande](/fr/docs/command-line), le moteur de rendu HTML, votre propre canvas), utilisez [Le texte sur la page](/fr/docs/integration-geometry) et [Marques d’annotation](/fr/docs/integration-marks), qui donnent du SVG à poser sur une image.
+- Pour garder les commentaires en place pendant que le texte change, lisez [Ancres et modifications](/fr/docs/integration-anchors) avant de concevoir vos tables : enregistrez des ancres, pas de simples positions.
+
+Les [Recettes](/fr/cookbook) ont une partie pour les développeurs, avec de
+petits exemples exécutables pour chaque étape, chacun avec son CodePen.

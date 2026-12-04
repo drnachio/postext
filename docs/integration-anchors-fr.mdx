@@ -1,0 +1,134 @@
+{/* docs/integration-anchors-fr.mdx */}
+
+export const metadata = {
+  title: 'Intégration : ancres et modifications',
+  sidebarTitle: 'Ancres et modifications',
+  description: 'textAnchor et resolveAnchor gardent un commentaire sur ses mots pendant que le Markdown est récrit (exact, déplacé, ambigu, orphelin) ; applyEdits et mapOffset écrivent les corrections dans le Markdown et emportent les autres ancres avec elles',
+  lang: 'fr',
+  lastUpdated: '2026-12-04',
+  readingTime: '7 min',
+  order: 58,
+  parent: 'integration',
+  plainSummary: "Cette page s’adresse aux développeurs. Un commentaire désigne quelques mots, mais l’auteur ne cesse de modifier le texte, et les mots se déplacent. La page montre comment enregistrer un commentaire avec les mots qu’il couvre et quelques mots de chaque côté. Plus tard, le système retrouve ces mots, ou dit clairement qu’il ne les trouve pas. Elle montre aussi comment écrire des corrections dans le texte sans que les autres commentaires changent de place.",
+};
+
+# Ancres et modifications
+
+**Enregistrez une ancre, pas une position : les mots d’un commentaire et un peu de contexte, retrouvés dans la révision suivante du texte.**
+
+Une position ne vaut que pour le texte dont elle a été tirée. Si l’auteur
+ajoute une phrase en tête du chapitre, tous les commentaires situés plus bas
+pointent 80 caractères trop tôt. Un système éditorial doit faire passer ses
+commentaires d’une révision à l’autre, et deux appels de `postext/annotate`
+s’en chargent.
+
+## Créer une ancre : `textAnchor`
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+const range = { start: 52, end: 61 }; // d’une sélection dans la visionneuse
+const anchor = textAnchor(markdown, range);
+// { start: 52, end: 61, text: 'the hives', before: '…The keeper walked ', after: ' at dawn, lifting each…' }
+```
+
+L’ancre garde la plage, le texte qu’elle couvrait et jusqu’à 32 caractères de
+chaque côté (`{ context: 64 }` pour davantage). C’est du JSON simple :
+enregistrez-la telle quelle dans la ligne du commentaire. Un contexte ne coupe
+jamais une paire de substitution, si bien que les emoji et les caractères
+hors du plan multilingue de base sortent intacts d’un aller-retour par une
+base de données.
+
+Un point d’insertion est une ancre avec `start === end` et un `text` vide :
+on le retrouve par son seul contexte.
+
+## La retrouver : `resolveAnchor`
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const found = resolveAnchor(newMarkdown, anchor);
+switch (found.status) {
+  case 'exact':     /* same place, same text, same context */ break;
+  case 'moved':     /* found.start, found.end: the one place it fits */ break;
+  case 'ambiguous': /* found.candidates: several places, ask a person */ break;
+  case 'orphaned':  /* its text is gone */ break;
+}
+```
+
+La recherche va du plus strict au plus lâche et s’arrête à la première étape
+qui donne une réponse :
+
+1. Sur place : le texte et tout son contexte sont toujours aux positions enregistrées. `exact`.
+2. Le texte avec tout son contexte, n’importe où dans le fichier. Un seul endroit : `moved`.
+3. La même chose avec un contexte plus court, divisé par deux à chaque fois jusqu’à 4 caractères de chaque côté (`minContext`). Un seul endroit : `moved`.
+4. Le texte seul. Un seul endroit : `moved`.
+
+À chaque étape, deux endroits ou plus donnent `ambiguous` avec les candidats,
+et la recherche s’arrête là. `resolveAnchor` ne choisit jamais au hasard
+entre deux endroits qui conviennent aussi bien l’un que l’autre : un
+commentaire sur « the queen » dans un chapitre où « the queen » apparaît six
+fois reste ambigu tant que le contexte ne permet pas de les distinguer.
+Quand le texte n’est nulle part, la réponse est `orphaned`.
+
+Ce qu’il faut faire de chaque réponse est le choix de l’hôte. Les plus
+courants :
+
+| Statut | Un hôte typique |
+|---|---|
+| `exact` | Affiche le commentaire. |
+| `moved` | L’affiche à la nouvelle plage et enregistre la nouvelle ancre (`textAnchor(newMarkdown, found)`). |
+| `ambiguous` | Le range parmi les commentaires « à replacer », avec les candidats surlignés. |
+| `orphaned` | Le garde dans le fil de discussion, marqué comme détaché du texte. |
+
+## Écrire les modifications : `applyEdits`
+
+Quand l’hôte accepte des corrections et les écrit dans le Markdown, les
+ancres des autres commentaires se déplacent avec le texte, sans aucune
+recherche :
+
+```js
+import { applyEdits } from 'postext/annotate';
+
+const edits = [
+  { start: 87, end: 92, text: 'young bees' },  // remplace « brood »
+  { start: 140, end: 140, text: ' gently' },   // insertion
+];
+const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
+// anchors[i] = { anchor, touched } : storedAnchors[i] avec ses positions, son texte et son contexte
+// tels qu’ils sont dans `next` ; touched quand une modification est tombée à l’intérieur
+```
+
+- Les modifications sont données en positions du texte d’avant toutes les modifications ; leur ordre n’a pas d’importance. Des modifications qui se chevauchent lèvent une `RangeError` : deux corrections qui se chevauchent demandent qu’une personne choisisse.
+- Une ancre située avant ou après toutes les modifications garde ses mots et se déplace de la longueur que les modifications ont ajoutée ou retirée.
+- Une ancre à l’intérieur de laquelle tombe une modification est `touched` : elle couvre alors tout le passage modifié, et son `text` est ce qui s’y trouve maintenant. L’hôte décide si le commentaire s’applique encore.
+- Une insertion exactement au bord d’une ancre reste en dehors d’elle.
+
+`map` convertit n’importe quelle autre position de l’ancien texte en position
+du nouveau :
+
+```js
+import { mapOffset } from 'postext/annotate';
+mapOffset(map, 200);           // où se trouve maintenant la position 200
+mapOffset(map, 140, 'before'); // à un point d’insertion : avant le texte inséré
+```
+
+Servez-vous-en pour la sélection de la visionneuse, l’endroit où en est un
+lecteur ou les positions conservées en dehors des ancres.
+
+## Les révisions que l’hôte n’a pas faites
+
+`applyEdits` sert aux modifications que l’hôte écrit lui-même. Quand le
+Markdown a changé ailleurs (l’éditeur d’un auteur, une fusion Git, un
+import), il n’y a pas de liste de modifications : appelez `resolveAnchor`
+sur chaque ancre enregistrée avec le nouveau texte. Chaque ancre coûte
+quelques passes de `indexOf` sur le fichier.
+
+## D’un chapitre à l’autre
+
+Les ancres comptent dans le Markdown d’un seul chapitre. Un hôte qui garde
+les commentaires d’un livre entier enregistre le chapitre à côté de chaque
+ancre et la résout dans le fichier de ce chapitre. Quand la visionneuse
+affiche un chapitre qui porte du texte venu d’un autre, le `chapter` de
+`caretAt` et celui de la sélection indiquent dans quel fichier sont les
+positions (voir [Le texte sur la page](/fr/docs/integration-geometry#chapitres-et-livres)).

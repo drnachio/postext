@@ -1,0 +1,148 @@
+{/* docs/integration-geometry-es.mdx */}
+
+export const metadata = {
+  title: 'Integración: el texto en la página',
+  sidebarTitle: 'El texto en la página',
+  description: 'rangeRects, caretRect, caretAt, wordAt, blockAt y wordRangeAt: dónde se pinta un rango del Markdown en las páginas maquetadas, y qué posición, palabra o bloque hay bajo un punto, en páginas justificadas, de derecha a izquierda, verticales y compuestas',
+  lang: 'es',
+  lastUpdated: '2026-12-04',
+  readingTime: '8 min',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "Esta página es para desarrolladores. Muestra cómo averiguar dónde se dibujan en una página unas palabras del texto, en forma de cajas sobre las que se puede pintar. También muestra el camino contrario: qué letra o qué palabra hay bajo el punto donde alguien ha hecho clic. Las dos cosas funcionan en páginas de derecha a izquierda, en columnas verticales y en marcos girados. Los números son posiciones en el texto Markdown, así que coinciden con lo que guarda el sistema.",
+};
+
+# El texto en la página
+
+**De un rango del Markdown a cajas en la página, y de un punto de la página de vuelta al Markdown.**
+
+Estas llamadas leen un documento maquetado (un `VDTDocument` de `buildDocument`
+o del [worker de maquetación](/es/docs/configuration-programmatic-usage)) y
+colocan el texto con el mismo código con el que lo pintan los renderizadores
+de canvas, HTML y PDF: espacios justificados, guiones añadidos a final de
+línea, líneas bidireccionales, páginas de derecha a izquierda y verticales,
+capitulares, títulos de bandas de apertura, marcos compuestos girados o
+escalados, bocadillos de cómic.
+
+Dos unidades las recorren todas:
+
+- Las **posiciones** son índices UTF-16 en el archivo Markdown del capítulo, contando el frontmatter, igual que las cuentan `sourceAt` y cada `sourceStart` del VDT. Un rango es `{ start, end }`, con el final excluido.
+- Las **coordenadas** son px de página en el pliego, desde su esquina superior izquierda (el pliego incluye el sangrado cuando la página lleva marcas de corte). Multiplícalas por la escala a la que pintaste la página.
+
+## Dónde cae un rango: `rangeRects`
+
+```js
+import { buildDocument, renderPage, rangeRects } from 'postext';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+const doc = buildDocument({ markdown }, config);
+
+const start = markdown.indexOf('the hives');
+const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
+// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+//    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
+```
+
+Un rango da un trozo por cada tramo de línea: un rango que se parte entre dos
+líneas da dos trozos, y uno que cruza un salto de página, dos trozos en dos
+páginas. Cada trozo tiene:
+
+| Campo | Qué es |
+|---|---|
+| `pageIndex` | La página en la que está. |
+| `blockId` | El bloque en el que está (un párrafo, un título, el bloque de una celda de tabla, un bocadillo). |
+| `rect` | Sus límites alineados con los ejes en el pliego: basta para un resaltado en una página sin girar. |
+| `quad` | Sus cuatro esquinas en el orden de la propia línea (arriba a la izquierda, arriba a la derecha, abajo a la derecha, abajo a la izquierda según avanza la línea). En una página vertical o en un marco girado no es un rectángulo del pliego: dibuja el polígono. |
+| `baseline` | La línea de base bajo el trozo, de su inicio a su final. Un subrayado la sigue. |
+| `upright` | Activo cuando `rect` coincide exactamente con el trozo. |
+| `fontSize` | El cuerpo del texto en px, para las marcas que componen texto propio. |
+
+Para resaltar una selección en una página pintada con `renderPage`:
+
+```js
+const scale = 2;
+const canvas = renderPage(doc.pages[0], doc, { scale });
+const ctx = canvas.getContext('2d');
+ctx.setTransform(scale, 0, 0, scale, 0, 0);
+ctx.fillStyle = 'rgb(47 111 214 / 0.3)';
+for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
+  ctx.beginPath();
+  piece.quad.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.fill();
+}
+```
+
+<CodePenExample name="geometry-highlight" title="Postext · la palabra bajo un clic" description="Haz clic en una palabra de una página pintada con renderPageToCanvas: wordAt da su rango en el Markdown y rangeRects la resalta." height={560} />
+
+Los recuadros, las figuras y los demás bloques que no son texto corrido no
+dan trozos; un rango que los abarca da los trozos del texto que los rodea. El
+texto oculto bajo una banda de apertura (el título que repite la banda) se
+deja fuera, y los trozos los da el título de la banda.
+
+## Un cursor: `caretRect`
+
+`caretRect(doc, offset)` da la línea de un cursor en el límite entre dos
+caracteres: `{ pageIndex, blockId, from, to }`, desde lo alto de la línea de
+texto hasta su pie, en el marco de la línea. En una página vertical el cursor
+cruza la columna. Devuelve `null` para una posición que no cae en ningún
+texto pintado.
+
+## Qué hay bajo un punto: `caretAt`, `wordAt`, `blockAt`
+
+```js
+canvas.addEventListener('click', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
+  const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
+
+  const hit = caretAt(doc, 0, x, y);
+  // { offset: 57, pageIndex: 0, blockId: 'b2' }, o null fuera del texto
+  const word = wordAt(doc, 0, x, y, markdown);
+  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  const block = blockAt(doc, 0, x, y);
+  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' }: el rango entero del párrafo
+});
+```
+
+- `caretAt` da el límite entre caracteres más cercano al punto, como un clic en un editor de texto. Busca la línea más cercana del bloque más cercano, de modo que un clic en el blanco entre dos líneas cae igualmente en una de ellas. En una página compuesta gana el marco pintado encima.
+- `wordAt` amplía esa posición a la palabra que la rodea, con `Intl.Segmenter` en el idioma del documento (palabras chinas y japonesas incluidas), y deja fuera las marcas de énfasis del Markdown en los bordes de la palabra. Recibe el Markdown, o una función `(chapter) => markdown` para el texto que una historia trae de otro capítulo.
+- `blockAt` da el bloque y su rango en el original: un párrafo para comentarlo entero.
+- `wordRangeAt(markdown, offset, { locale })` hace el paso de la palabra solo sobre el Markdown, sin página.
+
+## Capítulos y libros
+
+Un [libro](/es/docs/sandbox-books-saving) se maqueta capítulo a capítulo, y
+una página puede llevar texto que una historia ha traído de otro capítulo
+(`VDTBlock.sourceChapter`). Las opciones dicen en qué Markdown se cuentan las
+posiciones:
+
+```js
+rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
+caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3 } sobre texto traído
+```
+
+- `ownChapter` es la posición del capítulo que maqueta `doc`. Un `chapter` igual a ella, o ninguno, significa el archivo del propio documento.
+- `pages: { from, to }` limita la búsqueda a una serie de páginas, para un documento cosido a partir de varios capítulos.
+
+`caretAt` y `wordAt` ponen `chapter` en su respuesta cuando el texto bajo el
+punto pertenece a otro capítulo.
+
+## Modos de escritura y marcos
+
+Las llamadas no cambian. En una página de derecha a izquierda el cuadrilátero
+va de derecha a izquierda, así que `quad[0]` es el extremo derecho del trozo.
+En una página vertical (`layout.writingMode: 'vertical-rl'`) un trozo es un
+segmento de columna: su cuadrilátero va de arriba abajo y su «lado de arriba»
+es el derecho, de modo que un subrayado a lo largo de `quad[0]`–`quad[1]` es
+la raya lateral que usan el chino y el japonés. En un marco compuesto girado
+30°, el cuadrilátero está girado 30°.
+
+## Las piezas de debajo
+
+`postext/geometry` exporta las piezas con las que se construyen estas
+llamadas, para un sistema que dibuja su propio cursor o detecta los clics a
+su manera: `placeLineSegments` (cada segmento de una línea donde se pinta),
+`sourceToPlainIndex` y `plainRangeInLine` (posiciones del Markdown frente al
+texto pintado), `blockFrameMatrix` e `intoBlockSpace` (la matriz de un marco
+compuesto), `bandLineBoxes` (el título de una banda de apertura),
+`sourceHitAt`. La vista previa en canvas del propio Sandbox las usa.

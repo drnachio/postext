@@ -1,0 +1,149 @@
+{/* docs/integration-geometry-fr.mdx */}
+
+export const metadata = {
+  title: 'Intégration : le texte sur la page',
+  sidebarTitle: 'Le texte sur la page',
+  description: 'rangeRects, caretRect, caretAt, wordAt, blockAt et wordRangeAt : où une plage du Markdown est peinte sur les pages mises en page, et quelle position, quel mot ou quel bloc se trouve sous un point, sur des pages justifiées, de droite à gauche, verticales et composées',
+  lang: 'fr',
+  lastUpdated: '2026-12-04',
+  readingTime: '8 min',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "Cette page s’adresse aux développeurs. Elle montre comment trouver où certains mots du texte sont dessinés sur une page, sous forme de boîtes que l’on peut peindre par-dessus. Elle montre aussi le chemin inverse : quelle lettre ou quel mot se trouve sous le point où quelqu’un a cliqué. Les deux fonctionnent sur des pages composées de droite à gauche, en colonnes verticales et dans des cadres tournés. Les nombres sont des positions dans le texte Markdown, ils correspondent donc à ce que le système enregistre.",
+};
+
+# Le texte sur la page
+
+**D’une plage du Markdown à des boîtes sur la page, et d’un point de la page au Markdown.**
+
+Ces appels lisent un document mis en page (un `VDTDocument` produit par
+`buildDocument` ou par le [worker de mise en page](/fr/docs/configuration-programmatic-usage))
+et placent le texte avec le même code que celui qui le peint dans les rendus
+canvas, HTML et PDF : espaces justifiées, traits d’union ajoutés en fin de
+ligne, lignes bidirectionnelles, pages de droite à gauche et verticales,
+lettrines, titres des bandes d’ouverture, cadres composés tournés ou mis à
+l’échelle, bulles de bande dessinée.
+
+Deux unités les traversent tous :
+
+- Les **positions** sont des indices UTF-16 dans le fichier Markdown du chapitre, en-tête YAML compris, comptés comme les comptent `sourceAt` et chaque `sourceStart` du VDT. Une plage est `{ start, end }`, fin exclue.
+- Les **coordonnées** sont des px de page sur la feuille, depuis son coin supérieur gauche (la feuille comprend le fond perdu quand la page a des traits de coupe). Multipliez-les par l’échelle à laquelle vous avez peint la page.
+
+## Où se trouve une plage : `rangeRects`
+
+```js
+import { buildDocument, renderPage, rangeRects } from 'postext';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+const doc = buildDocument({ markdown }, config);
+
+const start = markdown.indexOf('the hives');
+const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
+// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+//    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
+```
+
+Une plage donne un morceau par segment de ligne : une plage coupée sur deux
+lignes donne deux morceaux, et sur un saut de page deux morceaux sur deux
+pages. Chaque morceau a :
+
+| Champ | Ce que c’est |
+|---|---|
+| `pageIndex` | La page où il se trouve. |
+| `blockId` | Le bloc qui le contient (un paragraphe, un titre, le bloc d’une cellule de tableau, une bulle). |
+| `rect` | Ses limites alignées sur les axes de la feuille : assez pour un surlignage sur une page droite. |
+| `quad` | Ses quatre coins dans l’ordre de la ligne (haut-gauche, haut-droite, bas-droite, bas-gauche dans le sens de la ligne). Sur une page verticale ou dans un cadre tourné, ce n’est pas un rectangle de la feuille : dessinez le polygone. |
+| `baseline` | La ligne de base sous le morceau, de son début à sa fin. Un soulignement la suit. |
+| `upright` | Présent quand `rect` est exactement le morceau. |
+| `fontSize` | Le cadratin du texte en px, pour les marques qui composent leur propre texte. |
+
+Pour surligner une sélection sur une page peinte avec `renderPage` :
+
+```js
+const scale = 2;
+const canvas = renderPage(doc.pages[0], doc, { scale });
+const ctx = canvas.getContext('2d');
+ctx.setTransform(scale, 0, 0, scale, 0, 0);
+ctx.fillStyle = 'rgb(47 111 214 / 0.3)';
+for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
+  ctx.beginPath();
+  piece.quad.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.fill();
+}
+```
+
+<CodePenExample name="geometry-highlight" title="Postext · le mot sous un clic" description="Cliquez sur un mot d’une page peinte avec renderPageToCanvas : wordAt donne sa plage dans le Markdown et rangeRects le surligne." height={560} />
+
+Les encadrés, les figures et les autres blocs qui ne sont pas du texte
+courant ne donnent aucun morceau ; une plage qui les couvre donne les
+morceaux du texte qui les entoure. Le texte caché sous une bande d’ouverture
+(le titre que la bande reprend) est laissé de côté, et c’est le titre de la
+bande qui donne les morceaux.
+
+## Un curseur : `caretRect`
+
+`caretRect(doc, offset)` donne le trait d’un curseur placé entre deux
+caractères : `{ pageIndex, blockId, from, to }`, du haut de la ligne de texte
+jusqu’à son pied, dans le repère de la ligne. Sur une page verticale, le
+curseur est couché en travers de la colonne. La fonction renvoie `null` pour
+une position qui ne tombe dans aucun texte peint.
+
+## Ce qui se trouve sous un point : `caretAt`, `wordAt`, `blockAt`
+
+```js
+canvas.addEventListener('click', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
+  const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
+
+  const hit = caretAt(doc, 0, x, y);
+  // { offset: 57, pageIndex: 0, blockId: 'b2' }, ou null hors du texte
+  const word = wordAt(doc, 0, x, y, markdown);
+  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  const block = blockAt(doc, 0, x, y);
+  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' } : la plage entière du paragraphe
+});
+```
+
+- `caretAt` donne la limite entre caractères la plus proche du point, comme un clic dans un éditeur de texte. Il cherche la ligne la plus proche du bloc le plus proche, si bien qu’un clic dans le blanc entre deux lignes tombe quand même sur l’une d’elles. Sur une page composée, le cadre peint par-dessus l’emporte.
+- `wordAt` élargit cette position au mot qui l’entoure, avec `Intl.Segmenter` dans la langue du document (mots chinois et japonais compris), et laisse de côté les marques d’emphase Markdown aux bords du mot. Il reçoit le Markdown, ou une fonction `(chapter) => markdown` pour le texte qu’un récit a amené d’un autre chapitre.
+- `blockAt` donne le bloc et sa plage dans la source : un paragraphe à commenter en entier.
+- `wordRangeAt(markdown, offset, { locale })` fait l’étape du mot sur le seul Markdown, sans page.
+
+## Chapitres et livres
+
+Un [livre](/fr/docs/sandbox-books-saving) est mis en page un chapitre à la
+fois, et une page peut porter du texte qu’un récit a amené d’un autre
+chapitre (`VDTBlock.sourceChapter`). Les options indiquent dans quel Markdown
+les positions sont comptées :
+
+```js
+rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
+caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3 } sur du texte amené d’ailleurs
+```
+
+- `ownChapter` est la position du chapitre que `doc` met en page. Un `chapter` égal à celle-ci, ou absent, désigne le fichier du document lui-même.
+- `pages: { from, to }` limite la recherche à une suite de pages, pour un document assemblé à partir de plusieurs chapitres.
+
+`caretAt` et `wordAt` indiquent `chapter` dans leur réponse quand le texte
+sous le point appartient à un autre chapitre.
+
+## Modes d’écriture et cadres
+
+Rien ne change dans les appels. Sur une page de droite à gauche, le quad va
+de droite à gauche, donc `quad[0]` est l’extrémité droite du morceau. Sur une
+page verticale (`layout.writingMode: 'vertical-rl'`), un morceau est un
+segment de colonne : son quad va de haut en bas et son « haut » est son côté
+droit, si bien qu’un soulignement le long de `quad[0]`–`quad[1]` est le trait
+latéral qu’utilisent le chinois et le japonais. Dans un cadre composé tourné
+de 30°, le quad est tourné de 30°.
+
+## Les pièces du dessous
+
+`postext/geometry` exporte ce dont ces appels sont faits, pour un hôte qui
+dessine son propre curseur ou fait ses propres tests de clic :
+`placeLineSegments` (chaque segment d’une ligne, là où il est peint),
+`sourceToPlainIndex` et `plainRangeInLine` (positions du Markdown face au
+texte peint), `blockFrameMatrix` et `intoBlockSpace` (la matrice d’un cadre
+composé), `bandLineBoxes` (le titre d’une bande d’ouverture), `sourceHitAt`.
+L’aperçu canvas du Sandbox les utilise lui-même.

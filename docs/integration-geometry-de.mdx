@@ -1,0 +1,150 @@
+{/* docs/integration-geometry-de.mdx */}
+
+export const metadata = {
+  title: 'Integration: Text auf der Seite',
+  sidebarTitle: 'Text auf der Seite',
+  description: 'rangeRects, caretRect, caretAt, wordAt, blockAt und wordRangeAt: wo ein Bereich des Markdowns auf den gesetzten Seiten gemalt wird und welcher Offset, welches Wort oder welcher Block unter einem Punkt liegt, auf Seiten im Blocksatz, von rechts nach links, vertikal und zusammengesetzt',
+  lang: 'de',
+  lastUpdated: '2026-12-04',
+  readingTime: '8 min',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "Diese Seite richtet sich an Entwickler. Sie zeigt, wie man herausfindet, wo bestimmte Wörter des Textes auf einer Seite gezeichnet sind, als Kästchen, über die man malen kann. Sie zeigt auch den umgekehrten Weg: welcher Buchstabe oder welches Wort unter der Stelle liegt, auf die jemand geklickt hat. Beides funktioniert auf Seiten, die von rechts nach links, in senkrechten Spalten oder in gedrehten Rahmen gesetzt sind. Die Zahlen sind Positionen im Markdown-Text und passen deshalb zu dem, was das System speichert.",
+};
+
+# Text auf der Seite
+
+**Von einem Bereich des Markdowns zu Rechtecken auf der Seite, und von einem Punkt auf der Seite zurück ins Markdown.**
+
+Diese Aufrufe lesen ein gesetztes Dokument (ein `VDTDocument` aus
+`buildDocument` oder aus dem [Layout-Worker](/de/docs/configuration-programmatic-usage))
+und platzieren den Text mit demselben Code, mit dem ihn die Canvas-, HTML-
+und PDF-Renderer malen: ausgetriebene Wortabstände, am Zeilenende eingefügte
+Trennstriche, bidirektionale Zeilen, Seiten von rechts nach links und
+vertikale Seiten, Initialen, Titel von Auftaktbändern, gedrehte oder
+skalierte Rahmen auf zusammengesetzten Seiten, Sprechblasen in Comics.
+
+Zwei Einheiten ziehen sich durch alle:
+
+- **Offsets** sind UTF-16-Indizes in die Markdown-Datei des Kapitels, Frontmatter mitgezählt, so wie `sourceAt` und jedes `sourceStart` des VDT sie zählen. Ein Bereich ist `{ start, end }`, das Ende ausgeschlossen.
+- **Koordinaten** sind Seiten-px auf dem Blatt, gemessen von seiner linken oberen Ecke (das Blatt schließt den Anschnitt ein, wenn die Seite Schnittmarken hat). Multiplizieren Sie sie mit dem Maßstab, in dem Sie die Seite gemalt haben.
+
+## Wo ein Bereich liegt: `rangeRects`
+
+```js
+import { buildDocument, renderPage, rangeRects } from 'postext';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+const doc = buildDocument({ markdown }, config);
+
+const start = markdown.indexOf('the hives');
+const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
+// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+//    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
+```
+
+Ein Bereich ergibt ein Stück pro Abschnitt einer Zeile: Ein Bereich, der
+über zwei Zeilen umbricht, ergibt zwei Stücke, einer über einen Seitenumbruch
+zwei Stücke auf zwei Seiten. Jedes Stück hat:
+
+| Feld | Was es ist |
+|---|---|
+| `pageIndex` | Die Seite, auf der es liegt. |
+| `blockId` | Der Block, in dem es steht (ein Absatz, eine Überschrift, der Block einer Tabellenzelle, eine Sprechblase). |
+| `rect` | Seine achsenparallelen Grenzen auf dem Blatt: genug für eine Hervorhebung auf einer aufrechten Seite. |
+| `quad` | Seine vier Ecken in der Reihenfolge der Zeile (oben links, oben rechts, unten rechts, unten links in Laufrichtung der Zeile). Auf einer vertikalen Seite oder in einem gedrehten Rahmen ist das kein Rechteck des Blatts: Zeichnen Sie das Polygon. |
+| `baseline` | Die Grundlinie unter dem Stück, von seinem Anfang bis zu seinem Ende. Eine Unterstreichung folgt ihr. |
+| `upright` | Gesetzt, wenn `rect` genau das Stück ist. |
+| `fontSize` | Das Geviert des Textes in px, für Zeichen, die eigenen Text setzen. |
+
+Um eine Auswahl auf einer mit `renderPage` gemalten Seite hervorzuheben:
+
+```js
+const scale = 2;
+const canvas = renderPage(doc.pages[0], doc, { scale });
+const ctx = canvas.getContext('2d');
+ctx.setTransform(scale, 0, 0, scale, 0, 0);
+ctx.fillStyle = 'rgb(47 111 214 / 0.3)';
+for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
+  ctx.beginPath();
+  piece.quad.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.fill();
+}
+```
+
+<CodePenExample name="geometry-highlight" title="Postext · das Wort unter einem Klick" description="Klicken Sie auf ein Wort einer mit renderPageToCanvas gemalten Seite: wordAt liefert seinen Bereich im Markdown, und rangeRects hebt es hervor." height={560} />
+
+Kästen, Abbildungen und andere Blöcke, die kein Fließtext sind, ergeben keine
+Stücke; ein Bereich, der sie einschließt, ergibt die Stücke des Textes um sie
+herum. Text, der unter einem Auftaktband verborgen ist (die Überschrift, die
+das Band wiederholt), bleibt außen vor, und der Titel des Bandes liefert
+stattdessen die Stücke.
+
+## Ein Cursor: `caretRect`
+
+`caretRect(doc, offset)` liefert den Strich eines Cursors an einer
+Zeichengrenze: `{ pageIndex, blockId, from, to }`, von der Oberkante der
+Textzeile bis zu ihrem Fuß, im Bezugssystem der Zeile. Auf einer vertikalen
+Seite liegt der Cursor quer zur Spalte. Für einen Offset, der in keinen
+gemalten Text fällt, gibt die Funktion `null` zurück.
+
+## Was unter einem Punkt liegt: `caretAt`, `wordAt`, `blockAt`
+
+```js
+canvas.addEventListener('click', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
+  const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
+
+  const hit = caretAt(doc, 0, x, y);
+  // { offset: 57, pageIndex: 0, blockId: 'b2' }, oder null außerhalb des Textes
+  const word = wordAt(doc, 0, x, y, markdown);
+  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  const block = blockAt(doc, 0, x, y);
+  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' }: der ganze Bereich des Absatzes
+});
+```
+
+- `caretAt` liefert die Zeichengrenze, die dem Punkt am nächsten liegt, wie ein Klick in einem Texteditor. Es sucht die nächste Zeile des nächsten Blocks, sodass auch ein Klick in den Raum zwischen zwei Zeilen auf einer von ihnen landet. Auf einer zusammengesetzten Seite gewinnt der Rahmen, der obenauf gemalt ist.
+- `wordAt` erweitert diesen Offset auf das umgebende Wort, mit `Intl.Segmenter` in der Sprache des Dokuments (chinesische und japanische Wörter eingeschlossen), und lässt Markdown-Betonungszeichen an den Rändern des Wortes weg. Es nimmt das Markdown oder eine Funktion `(chapter) => markdown` für Text, den ein Textfluss aus einem anderen Kapitel mitgebracht hat.
+- `blockAt` liefert den Block und seinen Quellbereich: einen Absatz, den man als Ganzes kommentiert.
+- `wordRangeAt(markdown, offset, { locale })` erledigt den Wortschritt allein auf dem Markdown, ohne Seite.
+
+## Kapitel und Bücher
+
+Ein [Buch](/de/docs/sandbox-books-saving) wird Kapitel für Kapitel gesetzt,
+und eine Seite kann Text tragen, den ein Textfluss aus einem anderen Kapitel
+mitgebracht hat (`VDTBlock.sourceChapter`). Die Optionen geben an, in welchem
+Markdown die Offsets zählen:
+
+```js
+rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
+caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3 } bei mitgebrachtem Text
+```
+
+- `ownChapter` ist die Position des Kapitels, das `doc` setzt. Ein `chapter`, das ihr gleicht, oder keines, meint die eigene Datei des Dokuments.
+- `pages: { from, to }` beschränkt die Suche auf eine Folge von Seiten, für ein Dokument, das aus mehreren Kapiteln zusammengefügt ist.
+
+`caretAt` und `wordAt` setzen `chapter` in ihrer Antwort, wenn der Text unter
+dem Punkt zu einem anderen Kapitel gehört.
+
+## Schreibrichtungen und Rahmen
+
+An den Aufrufen ändert sich nichts. Auf einer Seite von rechts nach links
+läuft das Quad von rechts nach links, `quad[0]` ist also das rechte Ende des
+Stücks. Auf einer vertikalen Seite (`layout.writingMode: 'vertical-rl'`) ist
+ein Stück ein Spaltenabschnitt: Sein Quad läuft von oben nach unten, und
+seine „Oberseite“ ist seine rechte Seite, sodass eine Unterstreichung entlang
+`quad[0]`–`quad[1]` die Seitenlinie ist, die Chinesisch und Japanisch
+verwenden. In einem um 30° gedrehten Rahmen ist das Quad um 30° gedreht.
+
+## Die Teile darunter
+
+`postext/geometry` exportiert, woraus diese Aufrufe gebaut sind, für einen
+Host, der seinen eigenen Cursor zeichnet oder auf eigene Weise Treffer prüft:
+`placeLineSegments` (jedes Segment einer Zeile dort, wo es gemalt wird),
+`sourceToPlainIndex` und `plainRangeInLine` (Markdown-Offsets gegenüber dem
+gemalten Text), `blockFrameMatrix` und `intoBlockSpace` (die Matrix eines
+Rahmens auf einer zusammengesetzten Seite), `bandLineBoxes` (der Titel eines
+Auftaktbands), `sourceHitAt`. Die Canvas-Vorschau der Sandbox verwendet sie
+selbst.

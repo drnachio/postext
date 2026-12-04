@@ -1,0 +1,221 @@
+{/* docs/integration-viewer-es.mdx */}
+
+export const metadata = {
+  title: 'Integración: el visor de páginas',
+  sidebarTitle: 'Visor de páginas',
+  description: 'postext-viewer: un visor incrustable que muestra las páginas, comunica las selecciones y las pulsaciones como rangos y posiciones del Markdown, pinta marcas de anotación, da al sistema capas sobre cada página y convierte entre coordenadas de página y de pantalla; con un componente de React',
+  lang: 'es',
+  lastUpdated: '2026-12-04',
+  readingTime: '10 min',
+  order: 60,
+  parent: 'integration',
+  plainSummary: "Esta página es para desarrolladores. Presenta un visor ya hecho que coloca las páginas de un libro dentro de una página web con una sola llamada. Se puede desplazar, ampliar y seleccionar palabras, y el sistema sabe qué palabras del texto se han elegido. El sistema puede dibujar sus marcas en las páginas y poner encima sus propios botones. El visor también funciona con el teclado y con lectores de pantalla.",
+};
+
+# El visor de páginas
+
+**`postext-viewer` muestra las páginas y habla en rangos del Markdown: qué se ha seleccionado, qué se ha pulsado, dónde va una marca.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+
+viewer.on('select', ({ range, text }) => {
+  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+});
+```
+
+El visor ocupa todo su contenedor: dale una altura al contenedor. Muestra las
+páginas en una columna con desplazamiento y las pinta con
+`renderPageToCanvas` al tamaño al que se ven, multiplicado por la densidad
+de píxeles de la pantalla. Solo se pintan las páginas visibles y dos a cada
+lado (`overscan`); las más alejadas liberan su memoria, de modo que un libro
+de 600 páginas ocupa en canvas lo que unas pocas páginas.
+
+Igual que con `renderPage`, carga las fuentes y registra las imágenes que usa
+el documento antes de que el visor pinte (`document.fonts.load`,
+`registerResourceImage`).
+
+<CodePenExample name="viewer-basics" title="Postext · un visor de páginas incrustable" description="Selecciona texto en las páginas, añade un resaltado o una nota y haz una lista con ellos, con postext-viewer." height={640} />
+
+## Opciones
+
+| Opción | Por defecto | Qué hace |
+|---|---|---|
+| `document` | | El documento maquetado. |
+| `markdown` | | El Markdown a partir del cual se maquetó: hace falta para las palabras con doble clic, el texto seleccionado y la copia. |
+| `annotations` | `[]` | Marcas de `postext/annotate`. |
+| `zoom` | `'fit-width'` | Un número (px CSS por px de página), `'fit-width'` o `'fit-page'`. |
+| `minZoom`, `maxZoom` | 0.1, 8 | Límites de un zoom numérico. |
+| `gap` | 16 | Px CSS entre las páginas y a su alrededor. |
+| `trim` | `false` | Muestra las páginas cortadas, sin sangrado ni marcas de corte. Las coordenadas siguen siendo las del pliego. |
+| `selectable` | `true` | Si arrastrar selecciona texto. |
+| `overscan` | 2 | Páginas que se pintan más allá de las visibles, a cada lado. |
+| `render` | | Opciones para `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
+| `geometry` | | `{ ownChapter }` para un capítulo de un libro (véase [El texto en la página](/es/docs/integration-geometry#capítulos-y-libros)). |
+| `marks` | | Opciones para `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
+| `layers` | `[]` | Capas del sistema, de abajo arriba. |
+| `labels` | En inglés | Lo que el visor anuncia y nombra, en el idioma del sistema. |
+| `copyText` | el Markdown | `(range, markdown) => string`: lo que pone en el portapapeles una copia. |
+
+## Eventos
+
+`viewer.on(type, handler)` devuelve una función que quita el manejador.
+
+| Evento | Cuándo | Lleva |
+|---|---|---|
+| `selectionchange` | Ha cambiado la selección, también durante un arrastre. | `range` (o `null`), `text`, `rects` |
+| `select` | Se ha hecho una selección: se soltó el puntero, doble clic en una palabra, Mayús + flecha. | lo mismo |
+| `click` | Una pulsación en una página. | `pageIndex`, `x`, `y` (px de página), `offset`, `chapter`, `blockId`, `annotations` (ids, primero la de encima), `originalEvent` |
+| `hover` | El puntero ha pasado a otro bloque o a otras marcas. | lo mismo que `click` |
+| `annotationclick` | Se ha pulsado una marca, con el puntero o con el teclado. | `id`, `annotation`, `pageIndex`, `originalEvent` |
+| `pagechange` | Ha cambiado la página más visible. | `pageIndex` |
+| `zoomchange` | Ha cambiado el zoom (una llamada, un cambio de tamaño en un modo ajustado). | `zoom` |
+| `render` | Se ha pintado una página. | `pageIndex` |
+
+Las primeras páginas se pintan en el fotograma siguiente a `createViewer`,
+así que los manejadores que se añaden justo después reciben el primer
+`render` y el primer `pagechange`.
+
+Una selección convertida en comentario, todo el lado del sistema:
+
+```js
+viewer.on('select', async ({ range }) => {
+  if (!range) return;
+  const body = prompt('Comment');
+  if (!body) return;
+  const anchor = textAnchor(markdown, range);
+  const saved = await api.createComment({ chapter, anchor, body }); // la API propia del sistema
+  viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
+  viewer.setSelection(null);
+});
+viewer.on('annotationclick', ({ id }) => openThread(id));
+```
+
+## Métodos
+
+| Método | Qué hace |
+|---|---|
+| `setDocument(doc, markdown?)` | Muestra una maquetación nueva (después de una edición). Se conservan la página visible, las posiciones de la selección y las marcas. |
+| `setMarkdown(md)` | Cambia el Markdown sin maquetar de nuevo. |
+| `setAnnotations(list)`, `annotations` | Sustituye las marcas. |
+| `setSelection(range)`, `selection` | Selecciona un rango desde el código, o la borra con `null`. |
+| `setZoom(zoom)`, `zoom` | Amplía o reduce sin perder el punto que está a la vista. |
+| `goToPage(i)`, `pageIndex` | Desplaza hasta una página. |
+| `revealRange(range)`, `revealAnnotation(id)` | Desplaza hasta que un rango o una marca quedan a la vista. Falso cuando no están en ninguna página. |
+| `rangeRects(range)` | `rangeRects` sobre el documento que se muestra. |
+| `pageToClient(page, x, y)`, `clientToPage(x, y)` | De px de página a px de la ventana y al revés, para colocar ventanas emergentes. |
+| `pageElement(i)` | El elemento de una página. |
+| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Capas del sistema. |
+| `destroy()` | Quita el visor y libera sus canvas. |
+
+## Capas del sistema
+
+Una capa dibuja sobre las páginas lo que pertenece al sistema: chinchetas de
+comentarios, el cursor de un colaborador, las cajas de una coincidencia de
+la memoria de traducción.
+
+```js
+viewer.addLayer({
+  id: 'pins',
+  // En un canvas en px de página, encima de las marcas
+  paint(ctx, { pageIndex, page }) {
+    for (const c of commentsOn(pageIndex)) {
+      ctx.fillStyle = c.color;
+      ctx.beginPath();
+      ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+  // DOM sobre la página; sus px CSS son px de página
+  mount(el, { pageIndex }) {
+    const root = createRoot(el);
+    root.render(<Avatars page={pageIndex} />);
+    return () => root.unmount();
+  },
+});
+```
+
+`mount` se ejecuta cuando una página entra en la ventana pintada, y lo que
+devuelve, cuando sale, así que un libro largo nunca tiene más que unas pocas
+páginas de DOM del sistema. `refreshLayers()` vuelve a pintar y a montar las
+capas cuando han cambiado los datos del sistema.
+
+## Teclado y lectores de pantalla
+
+- El visor es una región que puede recibir el foco, con el nombre que da `labels.viewer`; cada página se llama «Página 3 de 41».
+- Re Pág y Av Pág van una página atrás y adelante; Inicio y Fin, a la primera y la última página; Ctrl o ⌘ con + y − cambian el zoom.
+- Esc borra la selección; Mayús + ← y → mueven su final un carácter.
+- Cada marca es un botón sobre sus palabras, con un nombre como «Sustitución: young bees», en el orden de tabulación; Intro o Espacio disparan `annotationclick`.
+- Una selección se anuncia en una región viva («13 caracteres seleccionados»).
+
+`labels` lo traduce todo:
+
+```js
+createViewer(el, {
+  document: doc,
+  labels: {
+    viewer: 'Páginas del libro',
+    page: 'Página {n} de {count}',
+    selection: '{count} caracteres seleccionados',
+    selectionCleared: 'Selección borrada',
+    kinds: { replace: 'Sustitución', note: 'Nota' },
+  },
+});
+```
+
+## Aspecto
+
+El visor añade una hoja de estilos pequeña. Define estas propiedades
+personalizadas en el contenedor o en cualquiera de sus antecesores:
+
+| Propiedad | Por defecto |
+|---|---|
+| `--pv-background` | `#e8e6e1` |
+| `--pv-page-background` | `#fff` |
+| `--pv-page-shadow` | una sombra suave de dos capas |
+| `--pv-selection` | `rgb(47 111 214 / .3)` |
+| `--pv-focus` | `#2f6fd6` |
+
+## React
+
+```jsx
+import { PostextViewer } from 'postext-viewer/react';
+
+function Proofs({ doc, markdown, marks, onComment }) {
+  const viewer = useRef(null);
+  return (
+    <PostextViewer
+      ref={viewer}
+      document={doc}
+      markdown={markdown}
+      annotations={marks}
+      onSelect={({ range }) => range && onComment(range)}
+      onAnnotationClick={({ id }) => openThread(id)}
+      style={{ height: '80vh' }}
+    />
+  );
+}
+```
+
+Las props siguen las opciones y los eventos (`onSelect`, `onSelectionChange`,
+`onClick`, `onHover`, `onAnnotationClick`, `onPageChange`, `onZoomChange`,
+`onRender`). `document`, `markdown`, `annotations`, `zoom`, `layers` y
+`selection` se aplican al visor en marcha cuando cambian; los manejadores
+pueden ser funciones nuevas en cada renderizado. La ref es el control del
+visor, con todos los métodos de arriba.
+
+## Sin el visor
+
+Un sistema que ya muestra las páginas a su manera (un canvas que ya pinta,
+imágenes de página, un libro en 3D) no necesita el visor:
+[El texto en la página](/es/docs/integration-geometry) y
+[Marcas de anotación](/es/docs/integration-marks) dan la misma geometría y
+las mismas marcas como llamadas.

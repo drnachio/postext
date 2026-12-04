@@ -1,0 +1,149 @@
+{/* docs/integration-geometry-pt.mdx */}
+
+export const metadata = {
+  title: 'Integração: o texto na página',
+  sidebarTitle: 'O texto na página',
+  description: 'rangeRects, caretRect, caretAt, wordAt, blockAt e wordRangeAt: onde um intervalo do Markdown é pintado nas páginas diagramadas, e que posição, palavra ou bloco está sob um ponto, em páginas justificadas, da direita para a esquerda, verticais e compostas',
+  lang: 'pt',
+  lastUpdated: '2026-12-04',
+  readingTime: '8 min',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "Esta página é para desenvolvedores. Ela mostra como descobrir onde algumas palavras do texto são desenhadas em uma página, na forma de caixas sobre as quais se pode pintar. Mostra também o caminho inverso: que letra ou que palavra está sob o ponto em que alguém clicou. As duas coisas funcionam em páginas da direita para a esquerda, em colunas verticais e em blocos girados. Os números são posições no texto Markdown, então batem com o que o sistema guarda.",
+};
+
+# O texto na página
+
+**De um intervalo do Markdown a caixas na página, e de um ponto da página de volta ao Markdown.**
+
+Estas chamadas leem um documento diagramado (um `VDTDocument` de
+`buildDocument` ou do [worker de diagramação](/pt/docs/configuration-programmatic-usage))
+e posicionam o texto com o mesmo código que os renderizadores de canvas, HTML
+e PDF usam para pintá-lo: espaços justificados, hifens acrescentados no fim
+da linha, linhas bidirecionais, páginas da direita para a esquerda e
+verticais, capitulares, títulos de faixas de abertura, blocos compostos
+girados ou escalados, balões de quadrinhos.
+
+Duas unidades atravessam todas elas:
+
+- As **posições** são índices UTF-16 no arquivo Markdown do capítulo, contando o front matter, do mesmo jeito que `sourceAt` e cada `sourceStart` do VDT as contam. Um intervalo é `{ start, end }`, com o fim excluído.
+- As **coordenadas** são px de página na folha, a partir do canto superior esquerdo (a folha inclui a sangria quando a página tem marcas de corte). Multiplique pela escala em que você pintou a página.
+
+## Onde fica um intervalo: `rangeRects`
+
+```js
+import { buildDocument, renderPage, rangeRects } from 'postext';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+const doc = buildDocument({ markdown }, config);
+
+const start = markdown.indexOf('the hives');
+const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
+// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+//    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
+```
+
+Um intervalo dá um pedaço por trecho de linha: um intervalo que quebra entre
+duas linhas dá dois pedaços, e um que atravessa uma quebra de página, dois
+pedaços em duas páginas. Cada pedaço tem:
+
+| Campo | O que é |
+|---|---|
+| `pageIndex` | A página em que está. |
+| `blockId` | O bloco em que está (um parágrafo, um título, o bloco de uma célula de tabela, um balão). |
+| `rect` | Os limites alinhados aos eixos na folha: basta para um realce em uma página sem rotação. |
+| `quad` | Os quatro cantos na ordem da própria linha (superior esquerdo, superior direito, inferior direito, inferior esquerdo no sentido da linha). Em uma página vertical ou em um bloco girado, não é um retângulo da folha: desenhe o polígono. |
+| `baseline` | A linha de base sob o pedaço, do início ao fim. Um sublinhado segue essa linha. |
+| `upright` | Ativo quando `rect` coincide exatamente com o pedaço. |
+| `fontSize` | O corpo do texto em px, para marcas que compõem texto próprio. |
+
+Para realçar uma seleção em uma página pintada com `renderPage`:
+
+```js
+const scale = 2;
+const canvas = renderPage(doc.pages[0], doc, { scale });
+const ctx = canvas.getContext('2d');
+ctx.setTransform(scale, 0, 0, scale, 0, 0);
+ctx.fillStyle = 'rgb(47 111 214 / 0.3)';
+for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
+  ctx.beginPath();
+  piece.quad.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.fill();
+}
+```
+
+<CodePenExample name="geometry-highlight" title="Postext · a palavra sob um clique" description="Clique em uma palavra de uma página pintada com renderPageToCanvas: wordAt dá o intervalo dela no Markdown e rangeRects a realça." height={560} />
+
+Boxes, figuras e outros blocos que não são texto corrido não dão pedaços; um
+intervalo que os cobre dá os pedaços do texto em volta deles. O texto
+escondido sob uma faixa de abertura (o título que a faixa repete) fica de
+fora, e os pedaços vêm do título da faixa.
+
+## Um cursor: `caretRect`
+
+`caretRect(doc, offset)` dá a linha de um cursor no limite entre dois
+caracteres: `{ pageIndex, blockId, from, to }`, do alto da linha de texto até
+o pé, no sistema de referência da linha. Em uma página vertical o cursor
+atravessa a coluna. Retorna `null` para uma posição que não cai em nenhum
+texto pintado.
+
+## O que está sob um ponto: `caretAt`, `wordAt`, `blockAt`
+
+```js
+canvas.addEventListener('click', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
+  const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
+
+  const hit = caretAt(doc, 0, x, y);
+  // { offset: 57, pageIndex: 0, blockId: 'b2' }, ou null fora do texto
+  const word = wordAt(doc, 0, x, y, markdown);
+  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  const block = blockAt(doc, 0, x, y);
+  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' }: o intervalo inteiro do parágrafo
+});
+```
+
+- `caretAt` dá o limite entre caracteres mais próximo do ponto, como um clique em um editor de texto. Ele procura a linha mais próxima do bloco mais próximo, então um clique no espaço entre duas linhas também cai em uma delas. Em uma página composta, vence o bloco pintado por cima.
+- `wordAt` amplia essa posição para a palavra em volta, com `Intl.Segmenter` no idioma do documento (palavras chinesas e japonesas incluídas), e deixa de fora as marcas de ênfase do Markdown nas bordas da palavra. Recebe o Markdown, ou uma função `(chapter) => markdown` para o texto que uma matéria traz de outro capítulo.
+- `blockAt` dá o bloco e o intervalo dele no original: um parágrafo para comentar inteiro.
+- `wordRangeAt(markdown, offset, { locale })` faz o passo da palavra só sobre o Markdown, sem página.
+
+## Capítulos e livros
+
+Um [livro](/pt/docs/sandbox-books-saving) é diagramado um capítulo por vez, e
+uma página pode trazer texto que uma matéria trouxe de outro capítulo
+(`VDTBlock.sourceChapter`). As opções dizem em que Markdown as posições são
+contadas:
+
+```js
+rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
+caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3 } em texto trazido de outro capítulo
+```
+
+- `ownChapter` é a posição do capítulo que `doc` diagrama. Um `chapter` igual a ela, ou nenhum, significa o arquivo do próprio documento.
+- `pages: { from, to }` limita a busca a uma sequência de páginas, para um documento costurado a partir de vários capítulos.
+
+`caretAt` e `wordAt` preenchem `chapter` na resposta quando o texto sob o
+ponto pertence a outro capítulo.
+
+## Modos de escrita e blocos
+
+Nada muda nas chamadas. Em uma página da direita para a esquerda, o
+quadrilátero vai da direita para a esquerda, então `quad[0]` é a ponta
+direita do pedaço. Em uma página vertical (`layout.writingMode: 'vertical-rl'`)
+um pedaço é um segmento de coluna: o quadrilátero vai de cima para baixo e o
+"lado de cima" é o direito, então um sublinhado ao longo de
+`quad[0]`–`quad[1]` é o traço lateral que o chinês e o japonês usam. Em um
+bloco composto girado 30°, o quadrilátero está girado 30°.
+
+## As peças por baixo
+
+`postext/geometry` exporta as peças com que essas chamadas são feitas, para
+um sistema que desenha o próprio cursor ou detecta cliques do seu jeito:
+`placeLineSegments` (cada segmento de uma linha onde ele é pintado),
+`sourceToPlainIndex` e `plainRangeInLine` (posições do Markdown em relação ao
+texto pintado), `blockFrameMatrix` e `intoBlockSpace` (a matriz de um bloco
+composto), `bandLineBoxes` (o título de uma faixa de abertura),
+`sourceHitAt`. A pré-visualização em canvas do próprio Sandbox usa essas
+peças.

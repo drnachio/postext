@@ -1,0 +1,224 @@
+{/* docs/integration-viewer-el.mdx */}
+
+export const metadata = {
+  title: 'Ενσωμάτωση: το πρόγραμμα προβολής σελίδων',
+  sidebarTitle: 'Πρόγραμμα προβολής',
+  description: 'postext-viewer: ένα ενσωματώσιμο πρόγραμμα προβολής που δείχνει τις σελίδες, αναφέρει επιλογές και πατήματα ως εύρη και μετατοπίσεις του Markdown, ζωγραφίζει σημάνσεις σχολιασμού, δίνει στον φιλοξενούντα επίπεδα πάνω από κάθε σελίδα και μετατρέπει συντεταγμένες σελίδας σε συντεταγμένες οθόνης και αντίστροφα· με στοιχείο React',
+  lang: 'el',
+  lastUpdated: '2026-12-04',
+  readingTime: '10 min',
+  order: 60,
+  parent: 'integration',
+  plainSummary: "Αυτή η σελίδα απευθύνεται σε προγραμματιστές. Παρουσιάζει ένα έτοιμο πρόγραμμα προβολής που βάζει τις σελίδες ενός βιβλίου μέσα σε μια ιστοσελίδα με μία κλήση. Οι άνθρωποι μπορούν να κυλούν, να μεγεθύνουν και να επιλέγουν λέξεις, και το σύστημα μαθαίνει ποιες λέξεις του κειμένου διάλεξαν. Το σύστημα μπορεί να σχεδιάζει τις σημάνσεις του πάνω στις σελίδες και να βάζει από πάνω τα δικά του κουμπιά. Το πρόγραμμα προβολής δουλεύει και με το πληκτρολόγιο και με αναγνώστες οθόνης.",
+};
+
+# Το πρόγραμμα προβολής σελίδων
+
+**Το `postext-viewer` δείχνει τις σελίδες και μιλά με εύρη του Markdown: τι επιλέχθηκε, τι πατήθηκε, πού πηγαίνει μια σήμανση.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+
+viewer.on('select', ({ range, text }) => {
+  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+});
+```
+
+Το πρόγραμμα προβολής γεμίζει τον περιέκτη του: δώστε ύψος στον περιέκτη.
+Δείχνει τις σελίδες σε μια στήλη με κύλιση και τις ζωγραφίζει με το
+`renderPageToCanvas` στο μέγεθος που εμφανίζονται, επί την αναλογία
+εικονοστοιχείων της οθόνης. Ζωγραφίζονται μόνο οι ορατές σελίδες και δύο
+από κάθε πλευρά (`overscan`)· οι πιο μακρινές σελίδες ελευθερώνουν τη μνήμη
+τους, έτσι ένα βιβλίο 600 σελίδων κοστίζει καμβά για λίγες μόνο σελίδες.
+
+Όπως και με το `renderPage`, φορτώστε τις γραμματοσειρές και καταχωρίστε τις
+εικόνες που χρησιμοποιεί το έγγραφο πριν ζωγραφίσει το πρόγραμμα προβολής
+(`document.fonts.load`, `registerResourceImage`).
+
+<CodePenExample name="viewer-basics" title="Postext · ένα ενσωματώσιμο πρόγραμμα προβολής σελίδων" description="Επιλέξτε κείμενο στις σελίδες, προσθέστε μια επισήμανση ή μια σημείωση και δείτε τη λίστα τους, με το postext-viewer." height={640} />
+
+## Επιλογές
+
+| Επιλογή | Προεπιλογή | Τι κάνει |
+|---|---|---|
+| `document` | | Το σελιδοποιημένο έγγραφο. |
+| `markdown` | | Το Markdown από το οποίο σελιδοποιήθηκε: χρειάζεται για τις λέξεις με διπλό κλικ, το επιλεγμένο κείμενο και την αντιγραφή. |
+| `annotations` | `[]` | Σημάνσεις από το `postext/annotate`. |
+| `zoom` | `'fit-width'` | Ένας αριθμός (CSS px ανά px σελίδας), `'fit-width'` ή `'fit-page'`. |
+| `minZoom`, `maxZoom` | 0.1, 8 | Τα όρια ενός αριθμητικού ζουμ. |
+| `gap` | 16 | CSS px ανάμεσα στις σελίδες και γύρω τους. |
+| `trim` | `false` | Δείχνει τις σελίδες κομμένες, χωρίς αιμορραγία και σημάδια κοπής. Οι συντεταγμένες μένουν του φύλλου. |
+| `selectable` | `true` | Αν ένα σύρσιμο επιλέγει κείμενο. |
+| `overscan` | 2 | Σελίδες που ζωγραφίζονται πέρα από τις ορατές, από κάθε πλευρά. |
+| `render` | | Επιλογές για το `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
+| `geometry` | | `{ ownChapter }` για ένα κεφάλαιο βιβλίου (δείτε [Το κείμενο στη σελίδα](/el/docs/integration-geometry#κεφάλαια-και-βιβλία)). |
+| `marks` | | Επιλογές για το `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
+| `layers` | `[]` | Επίπεδα του φιλοξενούντα, από κάτω προς τα πάνω. |
+| `labels` | Αγγλικά | Τι ανακοινώνει και πώς ονομάζει τα πράγματα το πρόγραμμα προβολής, στη γλώσσα του φιλοξενούντα. |
+| `copyText` | το Markdown | `(range, markdown) => string`: τι βάζει μια αντιγραφή στο πρόχειρο. |
+
+## Συμβάντα
+
+Το `viewer.on(type, handler)` επιστρέφει μια συνάρτηση που αφαιρεί τον
+χειριστή.
+
+| Συμβάν | Πότε | Τι φέρει |
+|---|---|---|
+| `selectionchange` | Η επιλογή άλλαξε, και κατά τη διάρκεια ενός συρσίματος. | `range` (ή `null`), `text`, `rects` |
+| `select` | Έγινε επιλογή: ο δείκτης αφέθηκε, διπλό κλικ σε λέξη, Shift + βέλος. | τα ίδια |
+| `click` | Ένα πάτημα σε μια σελίδα. | `pageIndex`, `x`, `y` (px σελίδας), `offset`, `chapter`, `blockId`, `annotations` (id, πρώτα αυτή που είναι από πάνω), `originalEvent` |
+| `hover` | Ο δείκτης πέρασε σε άλλο μπλοκ ή σε άλλες σημάνσεις. | τα ίδια με το `click` |
+| `annotationclick` | Πατήθηκε μια σήμανση, με τον δείκτη ή με το πληκτρολόγιο. | `id`, `annotation`, `pageIndex`, `originalEvent` |
+| `pagechange` | Άλλαξε η σελίδα που φαίνεται περισσότερο. | `pageIndex` |
+| `zoomchange` | Άλλαξε το ζουμ (μια κλήση, αλλαγή μεγέθους σε λειτουργία προσαρμογής). | `zoom` |
+| `render` | Ζωγραφίστηκε μια σελίδα. | `pageIndex` |
+
+Οι πρώτες σελίδες ζωγραφίζονται στο καρέ μετά το `createViewer`, έτσι οι
+χειριστές που προστίθενται αμέσως μετά ακούν το πρώτο `render` και το πρώτο
+`pagechange`.
+
+Μια επιλογή που γίνεται σχόλιο, όλη η πλευρά του φιλοξενούντα:
+
+```js
+viewer.on('select', async ({ range }) => {
+  if (!range) return;
+  const body = prompt('Comment');
+  if (!body) return;
+  const anchor = textAnchor(markdown, range);
+  const saved = await api.createComment({ chapter, anchor, body }); // το API του ίδιου του φιλοξενούντα
+  viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
+  viewer.setSelection(null);
+});
+viewer.on('annotationclick', ({ id }) => openThread(id));
+```
+
+## Μέθοδοι
+
+| Μέθοδος | Τι κάνει |
+|---|---|
+| `setDocument(doc, markdown?)` | Δείχνει μια νέα σελιδοποίηση (μετά από μια αλλαγή). Η ορατή σελίδα, οι μετατοπίσεις της επιλογής και οι σημάνσεις διατηρούνται. |
+| `setMarkdown(md)` | Αλλάζει το Markdown χωρίς νέα σελιδοποίηση. |
+| `setAnnotations(list)`, `annotations` | Αντικαθιστά τις σημάνσεις. |
+| `setSelection(range)`, `selection` | Επιλέγει ένα εύρος από κώδικα ή καθαρίζει την επιλογή με `null`. |
+| `setZoom(zoom)`, `zoom` | Ζουμ, κρατώντας ορατό το ίδιο σημείο. |
+| `goToPage(i)`, `pageIndex` | Κύλιση σε μια σελίδα. |
+| `revealRange(range)`, `revealAnnotation(id)` | Κύλιση ώστε να φανεί ένα εύρος ή μια σήμανση. False όταν δεν βρίσκεται σε καμία σελίδα. |
+| `rangeRects(range)` | Το `rangeRects` πάνω στο έγγραφο που εμφανίζεται. |
+| `pageToClient(page, x, y)`, `clientToPage(x, y)` | Από px σελίδας σε px του viewport και αντίστροφα, για να τοποθετούνται αναδυόμενα πλαίσια. |
+| `pageElement(i)` | Το στοιχείο μιας σελίδας. |
+| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Επίπεδα του φιλοξενούντα. |
+| `destroy()` | Αφαιρεί το πρόγραμμα προβολής και ελευθερώνει τους καμβάδες του. |
+
+## Επίπεδα του φιλοξενούντα
+
+Ένα επίπεδο σχεδιάζει πάνω από τις σελίδες ό,τι ανήκει στον φιλοξενούντα:
+καρφίτσες σχολίων, τον δρομέα ενός συνεργάτη, τα κουτιά μιας αντιστοίχισης
+από μνήμη μετάφρασης.
+
+```js
+viewer.addLayer({
+  id: 'pins',
+  // Σε καμβά, σε px σελίδας, πάνω από τις σημάνσεις
+  paint(ctx, { pageIndex, page }) {
+    for (const c of commentsOn(pageIndex)) {
+      ctx.fillStyle = c.color;
+      ctx.beginPath();
+      ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+  // DOM πάνω από τη σελίδα· τα CSS px του είναι px σελίδας
+  mount(el, { pageIndex }) {
+    const root = createRoot(el);
+    root.render(<Avatars page={pageIndex} />);
+    return () => root.unmount();
+  },
+});
+```
+
+Το `mount` τρέχει όταν μια σελίδα μπαίνει στο παράθυρο που ζωγραφίζεται, και
+η τιμή που επιστρέφει όταν βγαίνει από αυτό, έτσι ένα μεγάλο βιβλίο δεν έχει
+ποτέ DOM του φιλοξενούντα σε περισσότερες από λίγες σελίδες. Το
+`refreshLayers()` ζωγραφίζει και προσαρτά ξανά τα επίπεδα αφού αλλάξουν τα
+δεδομένα του φιλοξενούντα.
+
+## Πληκτρολόγιο και αναγνώστες οθόνης
+
+- Το πρόγραμμα προβολής είναι μια περιοχή που δέχεται εστίαση, με όνομα από το `labels.viewer`· κάθε σελίδα ονομάζεται «Page 3 of 41».
+- Τα Page Up και Page Down πηγαίνουν μία σελίδα πίσω και μπροστά, τα Home και End στην πρώτη και στην τελευταία σελίδα· το Ctrl ή το ⌘ με + και − κάνουν ζουμ.
+- Το Escape καθαρίζει την επιλογή· τα Shift + ← και → μετακινούν το τέλος της κατά έναν χαρακτήρα.
+- Κάθε σήμανση είναι κουμπί πάνω από τις λέξεις της, με όνομα όπως «Replacement: young bees», μέσα στη σειρά του Tab· τα Enter ή Space προκαλούν `annotationclick`.
+- Μια επιλογή ανακοινώνεται σε ζωντανή περιοχή («13 characters selected»).
+
+Το `labels` τα μεταφράζει όλα:
+
+```js
+createViewer(el, {
+  document: doc,
+  labels: {
+    viewer: 'Páginas del libro',
+    page: 'Página {n} de {count}',
+    selection: '{count} caracteres seleccionados',
+    selectionCleared: 'Selección borrada',
+    kinds: { replace: 'Sustitución', note: 'Nota' },
+  },
+});
+```
+
+## Εμφάνιση
+
+Το πρόγραμμα προβολής προσθέτει ένα μικρό φύλλο στυλ. Ορίστε αυτές τις
+προσαρμοσμένες ιδιότητες στον περιέκτη ή σε οποιονδήποτε πρόγονό του:
+
+| Ιδιότητα | Προεπιλογή |
+|---|---|
+| `--pv-background` | `#e8e6e1` |
+| `--pv-page-background` | `#fff` |
+| `--pv-page-shadow` | μια απαλή σκιά δύο στρώσεων |
+| `--pv-selection` | `rgb(47 111 214 / .3)` |
+| `--pv-focus` | `#2f6fd6` |
+
+## React
+
+```jsx
+import { PostextViewer } from 'postext-viewer/react';
+
+function Proofs({ doc, markdown, marks, onComment }) {
+  const viewer = useRef(null);
+  return (
+    <PostextViewer
+      ref={viewer}
+      document={doc}
+      markdown={markdown}
+      annotations={marks}
+      onSelect={({ range }) => range && onComment(range)}
+      onAnnotationClick={({ id }) => openThread(id)}
+      style={{ height: '80vh' }}
+    />
+  );
+}
+```
+
+Τα props ακολουθούν τις επιλογές και τα συμβάντα (`onSelect`,
+`onSelectionChange`, `onClick`, `onHover`, `onAnnotationClick`,
+`onPageChange`, `onZoomChange`, `onRender`). Τα `document`, `markdown`,
+`annotations`, `zoom`, `layers` και `selection` εφαρμόζονται στο ενεργό
+πρόγραμμα προβολής όταν αλλάζουν· οι χειριστές μπορούν να είναι νέες
+συναρτήσεις σε κάθε απόδοση. Το ref είναι η λαβή του προγράμματος προβολής,
+με όλες τις παραπάνω μεθόδους.
+
+## Χωρίς το πρόγραμμα προβολής
+
+Ένας φιλοξενών με δική του προβολή σελίδων (έναν καμβά που ήδη ζωγραφίζει,
+εικόνες σελίδων, ένα τρισδιάστατο βιβλίο) δεν χρειάζεται το πρόγραμμα
+προβολής: [Το κείμενο στη σελίδα](/el/docs/integration-geometry) και οι
+[Σημάνσεις σχολιασμού](/el/docs/integration-marks) δίνουν την ίδια γεωμετρία
+και τις ίδιες σημάνσεις ως κλήσεις.

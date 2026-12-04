@@ -1,0 +1,97 @@
+{/* docs/integration-marks-ja.mdx */}
+
+export const metadata = {
+  title: '連携：注釈のマーク',
+  sidebarTitle: '注釈のマーク',
+  description: 'layoutAnnotationsは、ハイライト、下線、取り消し線、行間に書く置換、挿入記号、余白のメモ、囲み線を組まれたページの上に配置する。paintAnnotations、annotationsSvg、annotationAtはそれを描き、点の下にあるマークを探す',
+  lang: 'ja',
+  lastUpdated: '2026-12-04',
+  readingTime: '9分',
+  order: 59,
+  parent: 'integration',
+  plainSummary: "このページは開発者向けです。ページの上に校正の記号を描く方法を示します。ハイライト、下線、取り消し線、行の上に書き込む新しい言葉、文字を入れる位置の印、余白のメモ、囲み線です。マークは行に沿って描かれ、右から左に組んだページや縦組みの段でも同じです。canvasに描くことも、ページ画像に重ねるSVGの図として書き出すこともできます。マークをクリックすると、それがどのマークかがわかります。",
+};
+
+# 注釈のマーク
+
+**7種類のマークを、テキスト自身の座標系に配置し、canvasに描くかSVGとして書き出します。**
+
+`layoutAnnotations`は、ホストの注釈を用紙上の描画プリミティブに変えます。行のことを知っているので、取り消し線は文字の中ほどの高さで文字を横切り、置換のテキストは消した語の上の行間に書かれ、メモの旗はいちばん近い余白に置かれて、破線の引き出し線でその言葉と結ばれます。
+
+```js
+import { layoutAnnotations, paintAnnotations } from 'postext/annotate';
+
+const shapes = layoutAnnotations(doc, [
+  { id: 'c1', kind: 'highlight', range: { start: 41, end: 57 } },
+  { id: 'c2', kind: 'replace', range: { start: 87, end: 92 }, text: 'young bees' },
+  { id: 'c3', kind: 'note', range: { start: 110, end: 115 }, label: '3' },
+]);
+paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
+```
+
+## マークの種類
+
+| 種類 | 描き方 | 使う値 |
+|---|---|---|
+| `highlight` | 範囲の各断片に半透明の塗り（35 %、`highlightOpacity`）。 | `color` |
+| `underline` | ベースラインの下の線。縦組みのページでは段の右側の傍線。 | `color` |
+| `strike` | 文字の中ほどを通る線。 | `color` |
+| `replace` | 取り消し線と、消した語の上に紙の色の下地を敷いて書いた`text`。 | `text`、`color` |
+| `insert` | `range.start`の位置で行の下に置く挿入記号と、その上の`text`。 | `text`、`color` |
+| `note` | 範囲に薄く色を付け、余白に`label`入りの旗を置いて破線の引き出し線で結ぶ。 | `label`、`color` |
+| `box` | 各断片を囲む線。 | `color` |
+
+注釈は`{ id, kind, range, text?, label?, color?, chapter? }`です。`id`はホストのもので、`annotationAt`からそのまま返ってきます。既定の色（`DEFAULT_ANNOTATION_COLORS`）は、どれも白い紙と暗い紙（#1e1e1e）の両方に対して3:1以上のコントラストがあります。著者や状態でマークの色を分けるホストは、`color`を渡します。
+
+マークが独自のテキストを組む方法は次のとおりです。
+
+- 置換と挿入のテキストの大きさは、マークの付いたテキストから決まり（そのemの0.62）、書体は`fontFamily`（既定は`system-ui, sans-serif`）です。同じ行にある二つの置換は、重ならないように行に沿って押し離されます。
+- 右から左のページでは、テキストは正しい向きで読めます。縦組みのページでは、テキストは正立し、1文字ずつ段を下っていきます。
+- メモの旗は、重ならないように余白に沿って積まれ、ページからはみ出しません。余白に収まらない長いラベルは省略記号で切り詰めます。ラベル全体は注釈に残っているので、ホストはほかの場所で表示できます。`noteSide: 'start' | 'end'`を指定すると、いちばん近い余白ではなく、指定した側の余白を使います。
+- `measure(text, font)`は、ブラウザーのcanvasによる計測の代わりになります。Nodeや、独自のフォントメトリクスを持つホスト向けです。`paper`はラベルの背後の色です（既定は白）。
+
+## 図形
+
+各注釈は、それがかかるページごとに1つの`AnnotationShape`を返します。
+
+```js
+{
+  id: 'c2', kind: 'replace', pageIndex: 0, color: '#d6322b',
+  primitives: [ /* polygon | line | text、描く順 */ ],
+  hitAreas:   [ /* 用紙上の多角形 */ ],
+  bounds:     { x, y, width, height },
+}
+```
+
+プリミティブは用紙上のページpxで表されます。ホストは独自の描画コード（WebGL、PDFライター）で描くことも、二つの描画関数のどちらかを使うこともできます。
+
+### canvasに描く：`paintAnnotations`
+
+`paintAnnotations(ctx, shapes, { pageIndex, scale })`は、1ページ分の図形を、原点がページの左上の角にある2Dコンテキストに描きます。先にページを描き（`renderPage`、`renderPageToCanvas`）、そのあとでマークを描きます。コンテキストは呼び出す前の状態に戻ります。
+
+### 画像に重ねるSVG：`annotationsSvg`
+
+```js
+import { annotationsSvg } from 'postext/annotate';
+
+const svg = annotationsSvg(shapes, doc.pages[0], { pageIndex: 0 });
+overlay.innerHTML = svg; // ページの<img>の上に、同じ大きさで
+```
+
+<CodePenExample name="marks-svg" title="Postext · ページ画像に重ねる校正記号" description="ハイライト、置換、取り消し線、挿入、下線、メモのマークをSVGとしてページ画像に重ね、クリックした位置のマークを探します。" height={600} />
+
+SVGはページと同じ大きさで、`viewBox`はページpxなので、下の画像と一緒に拡大縮小します。各マークは`<g data-annotation="c2" data-kind="replace">`で、CSSでスタイルを付けられ、イベントからも見つけられます。システムがすでにページを画像として持っているとき（コマンドラインの`postext images`、ページのキャッシュ、メール用にページを描くサーバー）は、この方法でマークを付けます。
+
+## 点の下のマーク：`annotationAt`
+
+```js
+import { annotationAt } from 'postext/annotate';
+
+const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1']：上にあるものが先
+```
+
+マークは当たり判定の領域で見つけます。範囲の各断片、数pxの余裕を持たせた線、ラベル、旗です。二つのマークに重なる点では両方を返し、描いた順に、上にあるものから並べます。
+
+## 図形を最新に保つ
+
+図形は一度のレイアウトに属します。文書を組み直したとき（テキストが変わった、文字の大きさを変えた）は、まず新しいテキストに対して注釈のアンカーを解決し、そのあとで注釈を配置し直します（[アンカーと編集](/ja/docs/integration-anchors)を参照）。[ビューアー](/ja/docs/integration-viewer)は、`setDocument`と`setAnnotations`でこれを代わりに行います。

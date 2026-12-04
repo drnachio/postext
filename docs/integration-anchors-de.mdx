@@ -1,0 +1,130 @@
+{/* docs/integration-anchors-de.mdx */}
+
+export const metadata = {
+  title: 'Integration: Anker und Änderungen',
+  sidebarTitle: 'Anker und Änderungen',
+  description: 'textAnchor und resolveAnchor halten einen Kommentar bei seinen Wörtern, während das Markdown umgeschrieben wird (exakt, verschoben, mehrdeutig, verwaist); applyEdits und mapOffset schreiben Korrekturen ins Markdown und nehmen die übrigen Anker mit',
+  lang: 'de',
+  lastUpdated: '2026-12-04',
+  readingTime: '7 min',
+  order: 58,
+  parent: 'integration',
+  plainSummary: "Diese Seite richtet sich an Entwickler. Ein Kommentar zeigt auf einige Wörter, aber der Autor ändert den Text immer wieder, und die Wörter wandern. Die Seite zeigt, wie man einen Kommentar zusammen mit den Wörtern speichert, die er abdeckt, und mit ein paar Wörtern auf jeder Seite. Später findet das System diese Wörter wieder oder sagt klar, dass es sie nicht findet. Sie zeigt auch, wie man Korrekturen in den Text schreibt, sodass die anderen Kommentare an ihrem Platz bleiben.",
+};
+
+# Anker und Änderungen
+
+**Speichern Sie einen Anker, keinen Offset: die Wörter eines Kommentars und etwas Kontext, in der nächsten Fassung des Textes wiedergefunden.**
+
+Ein Offset gilt nur für den Text, aus dem er stammt. Fügt der Autor am Anfang
+des Kapitels einen Satz ein, zeigt jeder Kommentar weiter unten 80 Zeichen zu
+früh. Ein Redaktionssystem muss seine Kommentare durch jede Überarbeitung
+tragen, und zwei Aufrufe in `postext/annotate` erledigen das.
+
+## Einen Anker anlegen: `textAnchor`
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+const range = { start: 52, end: 61 }; // aus einer Auswahl im Betrachter
+const anchor = textAnchor(markdown, range);
+// { start: 52, end: 61, text: 'the hives', before: '…The keeper walked ', after: ' at dawn, lifting each…' }
+```
+
+Der Anker behält den Bereich, den Text, den er abdeckte, und bis zu 32
+Zeichen auf jeder Seite (`{ context: 64 }` für mehr). Er ist schlichtes JSON:
+Speichern Sie ihn unverändert in der Zeile des Kommentars. Ein Kontext
+trennt nie ein Surrogatpaar, sodass Emoji und Zeichen außerhalb der
+Basic Multilingual Plane den Weg durch eine Datenbank und zurück unversehrt
+überstehen.
+
+Eine Einfügestelle ist ein Anker mit `start === end` und leerem `text`: Sie
+wird allein über ihren Kontext gefunden.
+
+## Ihn wiederfinden: `resolveAnchor`
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const found = resolveAnchor(newMarkdown, anchor);
+switch (found.status) {
+  case 'exact':     /* same place, same text, same context */ break;
+  case 'moved':     /* found.start, found.end: the one place it fits */ break;
+  case 'ambiguous': /* found.candidates: several places, ask a person */ break;
+  case 'orphaned':  /* its text is gone */ break;
+}
+```
+
+Die Suche geht von streng zu locker und hält beim ersten Schritt an, der eine
+Antwort liefert:
+
+1. An Ort und Stelle: Der Text und sein ganzer Kontext stehen noch an den gespeicherten Offsets. `exact`.
+2. Der Text mit seinem ganzen Kontext, irgendwo in der Datei. Eine Stelle: `moved`.
+3. Dasselbe mit kürzerem Kontext, jedes Mal halbiert bis hinunter zu 4 Zeichen pro Seite (`minContext`). Eine Stelle: `moved`.
+4. Der Text allein. Eine Stelle: `moved`.
+
+Ergeben sich bei irgendeinem Schritt zwei oder mehr Stellen, lautet die
+Antwort `ambiguous` mit den Kandidaten, und die Suche endet dort.
+`resolveAnchor` rät nie zwischen zwei Stellen, die gleich gut passen: Ein
+Kommentar zu „the queen“ in einem Kapitel, in dem „the queen“ sechsmal
+vorkommt, bleibt mehrdeutig, bis der Kontext die Stellen unterscheidet. Ist
+der Text nirgends mehr zu finden, lautet die Antwort `orphaned`.
+
+Was mit jeder Antwort geschieht, entscheidet der Host. Übliche Lösungen:
+
+| Status | Ein typischer Host |
+|---|---|
+| `exact` | Zeigt den Kommentar. |
+| `moved` | Zeigt ihn am neuen Bereich und speichert den neuen Anker (`textAnchor(newMarkdown, found)`). |
+| `ambiguous` | Führt ihn als „braucht eine Stelle“, mit hervorgehobenen Kandidaten. |
+| `orphaned` | Behält ihn in der Diskussion, als vom Text gelöst gekennzeichnet. |
+
+## Änderungen schreiben: `applyEdits`
+
+Wenn der Host Korrekturen annimmt und ins Markdown schreibt, wandern die
+Anker der anderen Kommentare mit dem Text, und es ist keine Suche nötig:
+
+```js
+import { applyEdits } from 'postext/annotate';
+
+const edits = [
+  { start: 87, end: 92, text: 'young bees' },  // ersetzt „brood“
+  { start: 140, end: 140, text: ' gently' },   // Einfügung
+];
+const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
+// anchors[i] = { anchor, touched }: storedAnchors[i] mit Offsets, Text und Kontext,
+// wie sie in `next` stehen; touched, wenn eine Änderung hineingefallen ist
+```
+
+- Änderungen werden in Offsets des Textes vor allen Änderungen angegeben; ihre Reihenfolge spielt keine Rolle. Überlappende Änderungen werfen einen `RangeError`: Bei zwei überlappenden Korrekturen muss ein Mensch wählen.
+- Ein Anker vor oder nach allen Änderungen behält seine Wörter und verschiebt sich um die Länge, die die Änderungen hinzugefügt oder entfernt haben.
+- Ein Anker, in den eine Änderung fällt, ist `touched`: Er umfasst dann den ganzen geänderten Abschnitt, und sein `text` ist das, was jetzt dort steht. Der Host entscheidet, ob der Kommentar noch gilt.
+- Eine Einfügung genau am Rand eines Ankers bleibt außerhalb von ihm.
+
+`map` rechnet jeden anderen Offset des alten Textes in den neuen um:
+
+```js
+import { mapOffset } from 'postext/annotate';
+mapOffset(map, 200);           // wo Offset 200 jetzt liegt
+mapOffset(map, 140, 'before'); // an einer Einfügestelle: vor dem eingefügten Text
+```
+
+Verwenden Sie es für die Auswahl im Betrachter, die Leseposition eines Lesers
+oder Offsets, die außerhalb von Ankern aufbewahrt werden.
+
+## Überarbeitungen, die nicht vom Host stammen
+
+`applyEdits` ist für Änderungen gedacht, die der Host schreibt. Hat sich das
+Markdown anderswo geändert (im Editor eines Autors, durch einen Git-Merge,
+einen Import), gibt es keine Liste von Änderungen: Rufen Sie `resolveAnchor`
+für jeden gespeicherten Anker mit dem neuen Text auf. Jeder Anker kostet
+einige `indexOf`-Durchläufe über die Datei.
+
+## Über Kapitelgrenzen hinweg
+
+Anker zählen im Markdown eines einzelnen Kapitels. Ein Host, der Kommentare
+für ein ganzes Buch verwaltet, speichert neben jedem Anker das Kapitel und
+löst ihn gegen die Datei dieses Kapitels auf. Zeigt der Betrachter ein
+Kapitel, das Text aus einem anderen trägt, sagt das `chapter` von `caretAt`
+und der Auswahl, in welcher Datei die Offsets liegen (siehe
+[Text auf der Seite](/de/docs/integration-geometry#kapitel-und-bücher)).

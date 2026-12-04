@@ -1,0 +1,132 @@
+{/* docs/integration-anchors-it.mdx */}
+
+export const metadata = {
+  title: 'Integrazione: ancore e modifiche',
+  sidebarTitle: 'Ancore e modifiche',
+  description: 'textAnchor e resolveAnchor tengono un commento sulle sue parole mentre il Markdown viene riscritto (esatto, spostato, ambiguo, orfano); applyEdits e mapOffset scrivono le correzioni nel Markdown e si portano dietro le altre ancore',
+  lang: 'it',
+  lastUpdated: '2026-12-04',
+  readingTime: '7 min',
+  order: 58,
+  parent: 'integration',
+  plainSummary: "Questa pagina è per gli sviluppatori. Un commento indica alcune parole, ma l’autore continua a cambiare il testo, e le parole si spostano. La pagina mostra come salvare un commento con le parole che copre e qualche parola su ciascun lato. Più tardi il sistema ritrova quelle parole, oppure dice chiaramente che non ci riesce. Mostra anche come scrivere le correzioni nel testo in modo che gli altri commenti restino al loro posto.",
+};
+
+# Ancore e modifiche
+
+**Salva un’ancora, non un offset: le parole di un commento e un po’ di contesto, ritrovate nella revisione successiva del testo.**
+
+Un offset vale solo per il testo da cui è stato preso. Se l’autore aggiunge
+una frase all’inizio del capitolo, tutti i commenti più in basso puntano 80
+caratteri troppo presto. Un sistema editoriale deve portare i propri commenti
+attraverso ogni revisione, e due chiamate di `postext/annotate` se ne
+occupano.
+
+## Creare un’ancora: `textAnchor`
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+const range = { start: 52, end: 61 }; // da una selezione nel visualizzatore
+const anchor = textAnchor(markdown, range);
+// { start: 52, end: 61, text: 'the hives', before: '…The keeper walked ', after: ' at dawn, lifting each…' }
+```
+
+L’ancora conserva l’intervallo, il testo che copriva e fino a 32 caratteri su
+ciascun lato (`{ context: 64 }` per averne di più). È JSON semplice: salvala
+così com’è nella riga del commento. Un contesto non spezza mai una coppia
+surrogata, quindi le emoji e i caratteri fuori dal piano multilingue di base
+arrivano intatti dopo un passaggio in un database.
+
+Un punto di inserimento è un’ancora con `start === end` e `text` vuoto: si
+ritrova solo grazie al contesto.
+
+## Ritrovarla: `resolveAnchor`
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const found = resolveAnchor(newMarkdown, anchor);
+switch (found.status) {
+  case 'exact':     /* same place, same text, same context */ break;
+  case 'moved':     /* found.start, found.end: the one place it fits */ break;
+  case 'ambiguous': /* found.candidates: several places, ask a person */ break;
+  case 'orphaned':  /* its text is gone */ break;
+}
+```
+
+La ricerca va dal criterio più stretto al più largo e si ferma al primo
+passaggio che dà una risposta:
+
+1. Sul posto: il testo e tutto il suo contesto sono ancora agli offset salvati. `exact`.
+2. Il testo con tutto il suo contesto, in qualunque punto del file. Un solo posto: `moved`.
+3. Lo stesso con un contesto più corto, dimezzato ogni volta fino a 4 caratteri per lato (`minContext`). Un solo posto: `moved`.
+4. Il testo da solo. Un solo posto: `moved`.
+
+A ogni passaggio, due o più posti danno `ambiguous` con i candidati, e la
+ricerca si ferma lì. `resolveAnchor` non tira mai a indovinare tra due posti
+che vanno bene allo stesso modo: un commento su «the queen» in un capitolo
+dove «the queen» compare sei volte resta ambiguo finché il contesto non li
+distingue. Quando il testo non c’è più da nessuna parte, la risposta è
+`orphaned`.
+
+Che cosa fare con ogni risposta lo sceglie l’applicazione ospite. Le scelte
+più comuni:
+
+| Stato | Un’applicazione ospite tipica |
+|---|---|
+| `exact` | Mostra il commento. |
+| `moved` | Lo mostra nel nuovo intervallo e salva la nuova ancora (`textAnchor(newMarkdown, found)`). |
+| `ambiguous` | Lo mette tra quelli «da ricollocare», con i candidati evidenziati. |
+| `orphaned` | Lo tiene nella discussione, segnato come staccato dal testo. |
+
+## Scrivere le modifiche: `applyEdits`
+
+Quando l’applicazione ospite accetta delle correzioni e le scrive nel
+Markdown, le ancore degli altri commenti si spostano con il testo, senza
+bisogno di cercare:
+
+```js
+import { applyEdits } from 'postext/annotate';
+
+const edits = [
+  { start: 87, end: 92, text: 'young bees' },  // sostituisce «brood»
+  { start: 140, end: 140, text: ' gently' },   // inserimento
+];
+const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
+// anchors[i] = { anchor, touched }: storedAnchors[i] con offset, testo e contesto
+// come sono in `next`; touched quando una modifica è caduta al suo interno
+```
+
+- Le modifiche si danno in offset del testo precedente a tutte le modifiche; il loro ordine non conta. Modifiche che si sovrappongono lanciano un `RangeError`: due correzioni sovrapposte richiedono che una persona scelga.
+- Un’ancora che sta prima o dopo tutte le modifiche conserva le sue parole e si sposta della lunghezza che le modifiche hanno aggiunto o tolto.
+- Un’ancora in cui cade una modifica è `touched`: da quel momento copre tutto il tratto cambiato, e il suo `text` è ciò che ci si trova adesso. L’applicazione ospite decide se il commento vale ancora.
+- Un inserimento esattamente sul bordo di un’ancora resta fuori dall’ancora.
+
+`map` converte qualsiasi altro offset del vecchio testo in quello del nuovo:
+
+```js
+import { mapOffset } from 'postext/annotate';
+mapOffset(map, 200);           // dove si trova ora l’offset 200
+mapOffset(map, 140, 'before'); // in un punto di inserimento: prima del testo inserito
+```
+
+Usala per la selezione del visualizzatore, per il punto a cui è arrivato un
+lettore o per offset conservati fuori dalle ancore.
+
+## Revisioni che l’applicazione ospite non ha fatto
+
+`applyEdits` serve per le modifiche che scrive l’applicazione ospite. Quando
+il Markdown è cambiato altrove (l’editor di un autore, un merge di Git,
+un’importazione), non c’è un elenco di modifiche: chiama `resolveAnchor` su
+ogni ancora salvata con il nuovo testo. Ogni ancora costa qualche passata di
+`indexOf` sul file.
+
+## Tra un capitolo e l’altro
+
+Le ancore contano nel Markdown di un solo capitolo. Un’applicazione ospite
+che tiene i commenti di un libro intero salva il capitolo accanto a ogni
+ancora e la risolve nel file di quel capitolo. Quando il visualizzatore
+mostra un capitolo che contiene testo di un altro, il `chapter` di `caretAt`
+e quello della selezione dicono in quale file sono gli offset (vedi
+[Il testo sulla pagina](/it/docs/integration-geometry#capitoli-e-libri)).
