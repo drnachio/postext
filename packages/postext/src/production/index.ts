@@ -3,6 +3,7 @@ export * from './barcodeSvg.js';
 export * from './measures.js';
 export * from './spine.js';
 export { barcodeBoxRect, barcodeBoxClutter } from './barcodeBox.js';
+export * from './proofGuides.js';
 export * from './geometry.js';
 export * from './version.js';
 export * from './exchange.js';

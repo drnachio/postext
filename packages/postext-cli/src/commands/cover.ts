@@ -4,7 +4,7 @@ import type { CommandContext } from '../context';
 import { byteLength, writeOut } from '../io';
 import { encode, paintOptions } from '../outputs/images';
 import { pdfOptions } from '../outputs/pdf';
-import { layOutCover, paintCover } from '../outputs/printCover';
+import { layOutCover, paintCover, paintCoverProof } from '../outputs/printCover';
 import { defaultOutput, openAndLayOut } from '../session';
 
 /** `postext cover`: a version's cover sheet as a PDF, or a panel of it
@@ -16,7 +16,8 @@ export default async function cover(ctx: CommandContext): Promise<void> {
   const laid = await reporter.time('cover', () => layOutCover(book, layout, fonts, opts, reporter));
   if ((out !== '-' && /^\.(png|jpe?g|webp)$/i.test(extname(out))) || opts.string('format')) {
     const options = paintOptions(opts, out);
-    const bytes = await reporter.time('image', async () => encode(await paintCover(laid, opts.string('zone', 'front'), options, reporter), options));
+    const painted = opts.flag('guides') ? paintCoverProof(laid, options, reporter) : paintCover(laid, opts.string('zone', 'front'), options, reporter);
+    const bytes = await reporter.time('image', async () => encode(await painted, options));
     await writeOut(out, bytes);
     reporter.output({ kind: 'image', path: out, bytes: byteLength(bytes) });
     return;

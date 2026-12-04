@@ -9,6 +9,8 @@ import { hasWindow } from '../env/window.js';
 import { useSandboxLabels } from '../context/SandboxContext.js';
 import { useCoverDesigner, useCoverState } from './coverStore.js';
 import { CoverDesignerOverlay } from './designer/CoverDesignerOverlay.js';
+import { CoverGuidesOverlay } from './designer/CoverGuidesOverlay.js';
+import { useGuides } from './coverGuides.js';
 import { paintCoverPage } from './paintCover.js';
 
 export default function CoverStage() {
@@ -19,6 +21,7 @@ export default function CoverStage() {
   const [box, setBox] = useState({ width: 0, height: 0 });
   const [shownSize, setShownSize] = useState({ width: 0, height: 0 });
   const designer = useCoverDesigner();
+  const guides = useGuides();
 
   useEffect(() => {
     const el = boxRef.current;
@@ -64,9 +67,10 @@ export default function CoverStage() {
             {state.status === 'building' ? labels.coverBuilding : state.status === 'error' ? labels.coverPreviewFailed : labels.coverNoVersions}
           </p>
         )}
-        {designer.open && state.doc && state.built && shownSize.width > 0 && (
+        {(designer.open || guides.shown) && state.doc && state.built && shownSize.width > 0 && (
           <div className="absolute inset-0 m-auto" style={{ width: shownSize.width, height: shownSize.height }}>
-            <CoverDesignerOverlay built={state.built} doc={state.doc} cssWidth={shownSize.width} />
+            <CoverGuidesOverlay built={state.built} doc={state.doc} families={guides.families} />
+            {designer.open && <CoverDesignerOverlay built={state.built} doc={state.doc} cssWidth={shownSize.width} />}
           </div>
         )}
         {state.doc && busy && <span role="status" className="sr-only">{labels.coverBuilding}</span>}

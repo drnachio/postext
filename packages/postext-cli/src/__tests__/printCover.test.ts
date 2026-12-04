@@ -36,6 +36,7 @@ function book(production = true): string {
           versions: [
             { id: 'pb', name: 'Paperback', binding: 'perfect', isbn: '978-0-306-40615-7' },
             { id: 'hc', name: 'Hardcover', binding: 'case-flat' },
+            { id: 'kdp', name: 'KDP', binding: 'kdp-paperback-white' },
           ],
         },
       } : {}),
@@ -74,6 +75,19 @@ describe('postext cover', () => {
     expect(height).toBe(Math.round((230 / 25.4) * 50));
   }, 60_000);
 
+  it('paints a KDP proof: the whole sheet at KDP\'s size, guides and barcode box drawn', () => {
+    const dir = book();
+    const r = run(['cover', '.', '--print-version', 'kdp', '-o', 'proof.png', '--guides', '--dpi', '100', '--json'], dir);
+    expect(r.code).toBe(0);
+    const report = JSON.parse(r.stdout);
+    const bytes = new Uint8Array(readFileSync(join(dir, 'proof.png')));
+    const { width, height } = pngSize(bytes);
+    expect(width).toBe(Math.round((report.cover.widthMm / 25.4) * 100));
+    expect(height).toBe(Math.round(((230 + 2 * 3.175) / 25.4) * 100));
+    // KDP: no spine text under 79 pages.
+    expect(report.warnings.some((w: { kind: string }) => w.kind === 'cover.spineTextTooFewPages')).toBe(true);
+  }, 60_000);
+
   it('takes another version and sheet, and keeps the other sheets\' frames out of the warnings', () => {
     const dir = book();
     const r = run(['cover', '.', '--print-version', 'hc', '--sheet', 'endpaper-front', '-o', 'ep.pdf', '--json'], dir);
@@ -88,7 +102,7 @@ describe('postext cover', () => {
     expect(run(['cover', '.', '-o', 'c.pdf'], book(false)).stderr).toContain('no print version');
     const r = run(['cover', '.', '--print-version', 'nope', '-o', 'c.pdf'], book());
     expect(r.code).not.toBe(0);
-    expect(r.stderr).toContain('no print version "nope" (it has pb, hc)');
+    expect(r.stderr).toContain('no print version "nope" (it has pb, hc, kdp)');
   }, 60_000);
 
   it('gives the EPUB the front of the print cover', async () => {

@@ -6581,6 +6581,17 @@ export interface SandboxLabels {
   coverSpineUp: string;
   coverSpineDown: string;
   coverSpineSummary: string;
+  coverWrapUnit: string;
+  coverWrapPx: string;
+  coverWrapPages: string;
+  coverWrapSheet: string;
+  coverWrapSpine: string;
+  coverGuidesShow: string;
+  coverGuidesShowTooltip: string;
+  coverGuideTrim: string;
+  coverGuideFolds: string;
+  coverGuideSafe: string;
+  coverGuideBarcode: string;
   coverSheet: string;
   coverSheetCover: string;
   coverSheetCase: string;
@@ -6605,6 +6616,7 @@ export interface SandboxLabels {
   coverExport: string;
   coverExportPdf: string;
   coverExportFront: string;
+  coverExportProof: string;
   coverExporting: string;
   coverExported: string;
   coverExportFailed: string;

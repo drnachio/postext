@@ -12,6 +12,7 @@ import type { Resource } from '../types/resources/resources.js';
 import type { FolioPaperConfig } from '../types/output/folio.js';
 import type { ProductionVersion } from '../types/output/production.js';
 import { barcodeBoxRect } from './barcodeBox.js';
+import type { SheetRect } from '../types/output/cover.js';
 import { resolvePageConfig } from '../defaults/page.js';
 import { resolveAllConfig } from '../pipeline/config.js';
 import { dimensionToPx } from '../units.js';
@@ -64,6 +65,9 @@ export interface BuiltCover {
   files: Record<string, Uint8Array>;
   sheets: VersionSheets;
   sheet: ProductionSheet;
+  /** The box the platform keeps for its barcode on this sheet, mm on the
+   *  sheet, when it keeps one. */
+  barcodeBox?: SheetRect;
   issues: BuildCoverIssue[];
 }
 
@@ -200,6 +204,7 @@ export function buildCover(input: BuildCoverInput): BuiltCover | { issues: Build
     content,
     files: made.files,
     sheets: read,
+    ...(barcodeBox ? { barcodeBox } : {}),
     sheet,
     // One cover Markdown serves every sheet: a zone this sheet has not (the
     // back cover on an endpaper) belongs to another, and is no mistake.

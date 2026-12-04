@@ -34,7 +34,12 @@ export function VersionFields({ production, version, measures, onChange }: {
       <SelectInput
         label={labels.coverBinding}
         value={bindingId}
-        options={profiles.map((p) => ({ value: p.id, label: profileName(labels, p, BUILT_IN_BINDING_PROFILES.some((b) => b.id === p.id) && !(production?.bindings ?? []).some((b) => b.id === p.id)) }))}
+        options={profiles.map((p) => ({
+          value: p.id,
+          label: profileName(labels, p, BUILT_IN_BINDING_PROFILES.some((b) => b.id === p.id) && !(production?.bindings ?? []).some((b) => b.id === p.id)),
+          // The platform a print-on-demand profile is for.
+          ...(p.printer ? { description: p.printer } : {}),
+        }))}
         onChange={(binding) => onChange({ binding })}
       />
       <TextInput label={labels.coverIsbn} value={version.isbn ?? ''} onChange={(v) => onChange({ isbn: text(v) })} placeholder="978-…" widthCh={18} />
