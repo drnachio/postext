@@ -1,0 +1,44 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 212,
+  "status": "published",
+  "chapter": "cms",
+  "order": 20,
+  "level": 1,
+  "genres": ["magazine"],
+  "outputs": ["canvas"],
+  "features": {
+    "primary": ["page-viewer", "text-geometry"],
+    "also": ["font-loading"]
+  },
+  "answers": ["Q246"],
+  "gotchas": [],
+  "related": ["book-in-a-page-viewer", "click-to-markdown-source", "highlights-from-ranges", "own-canvas-page-view"],
+  "engine": { "postext": "1.103.0" },
+  "kit": ["core", "fonts", "viewer"],
+  "sample": {
+    "locales": ["en", "es"]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "screenshot",
+    "selector": "#pages",
+    "viewport": { "width": 1200, "height": 900 },
+    "pages": "all"
+  },
+  "credits": {
+    "authors": [
+      { "name": "Ignacio Ferro", "github": "drnachio" }
+    ],
+    "text": [],
+    "images": [],
+    "fonts": [
+      { "family": "Newsreader", "license": "OFL-1.1" },
+      { "family": "Archivo", "license": "OFL-1.1" }
+    ]
+  },
+  "license": { "code": "MIT", "content": "CC-BY-4.0" },
+  "created": "2026-12-04",
+  "updated": "2026-12-04"
+}

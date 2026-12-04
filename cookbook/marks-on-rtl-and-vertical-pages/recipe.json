@@ -1,0 +1,41 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 222,
+  "status": "published",
+  "chapter": "cms",
+  "order": 120,
+  "level": 3,
+  "genres": ["any"],
+  "outputs": ["canvas", "live"],
+  "features": {
+    "primary": ["annotation-marks", "text-geometry"],
+    "also": ["page-viewer", "text-direction", "arabic-language", "arabic-fonts", "vertical-writing", "cjk-fonts", "font-loading", "page-background", "color-palette"]
+  },
+  "answers": ["Q256"],
+  "gotchas": ["arabic-locale-tag", "ja-locale-tag", "arabic-fonts-subset", "cjk-fonts-slices"],
+  "related": ["margin-notes-with-popovers", "proofreading-marks-on-pages", "marks-as-svg-over-pages", "highlights-from-ranges"],
+  "engine": { "postext": "1.103.0" },
+  "kit": ["core", "fonts", "viewer", "cjk", "arabic"],
+  "sample": { "locales": ["en", "es"] },
+  "capture": {
+    "hero": 1,
+    "card": "screenshot",
+    "selector": "#pair",
+    "viewport": { "width": 1200, "height": 900 },
+    "pages": "all",
+    "doc": ["first", "last"]
+  },
+  "credits": {
+    "authors": [{ "name": "Ignacio Ferro", "github": "drnachio" }],
+    "text": [],
+    "images": [],
+    "fonts": [
+      { "family": "Noto Naskh Arabic", "license": "OFL-1.1" },
+      { "family": "Noto Serif JP", "license": "OFL-1.1" }
+    ]
+  },
+  "license": { "code": "MIT", "content": "CC-BY-4.0" },
+  "created": "2026-12-04",
+  "updated": "2026-12-04"
+}

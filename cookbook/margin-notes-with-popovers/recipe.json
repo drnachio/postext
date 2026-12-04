@@ -1,0 +1,47 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 215,
+  "status": "published",
+  "chapter": "cms",
+  "order": 50,
+  "level": 2,
+  "genres": ["catalogue"],
+  "outputs": ["canvas"],
+  "features": {
+    "primary": ["annotation-marks", "text-geometry"],
+    "also": ["page-viewer", "font-loading"]
+  },
+  "answers": ["Q249"],
+  "gotchas": [],
+  "related": ["highlights-from-ranges", "proofreading-marks-on-pages", "anchors-through-a-revision", "marks-on-rtl-and-vertical-pages"],
+  "engine": { "postext": "1.103.0" },
+  "kit": ["core", "fonts", "viewer"],
+  "sample": {
+    "locales": ["en", "es"]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "screenshot",
+    "selector": "#pages",
+    "viewport": { "width": 1200, "height": 900 },
+    "pages": "all"
+  },
+  "credits": {
+    "authors": [
+      { "name": "Ignacio Ferro", "github": "drnachio" }
+    ],
+    "text": [],
+    "images": [],
+    "fonts": [
+      { "family": "Alegreya", "license": "OFL-1.1" },
+      { "family": "Alegreya Sans", "license": "OFL-1.1" }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-04",
+  "updated": "2026-12-04"
+}
