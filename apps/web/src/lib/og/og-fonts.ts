@@ -9,7 +9,23 @@ const FRAUNCES_600_ITALIC_URL =
 const GEIST_600_URL = "https://fonts.gstatic.com/s/geist/v5/gyBhhwUxId8gMGYQMKR3pzfaWI_RQuQ4nQ.ttf";
 const LORA_ITALIC_URL = "https://fonts.gstatic.com/s/lora/v37/0QI8MX1D_JOuMw_hLdO6T2wV9KnW-MoFkqg.ttf";
 
-const load = (url: string) => fetch(url).then((res) => res.arrayBuffer());
+/** One brand cut. A build renders thousands of cards from these four
+ *  files, so a dropped connection to Google Fonts must not end it: each
+ *  try has a timeout, and a failed one is retried after a pause. */
+async function load(url: string): Promise<ArrayBuffer> {
+  let error: unknown;
+  for (const pause of [0, 2_000, 6_000, 15_000]) {
+    if (pause) await new Promise((r) => setTimeout(r, pause));
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.arrayBuffer();
+    } catch (e) {
+      error = e;
+    }
+  }
+  throw new Error(`og: could not fetch ${url}: ${(error as Error)?.message ?? error}`);
+}
 
 async function fetchOgFonts() {
   const [fraunces, frauncesItalic, geist, lora] = await Promise.all([
