@@ -1,0 +1,91 @@
+---
+title: "Uma brochura KDP com sua prova e sua página de venda"
+summary: "Pepita Jiménez em brochura KDP de 6 × 9 in em papel creme: a folha com as medidas da KDP, uma prova com guias, os números e a página de venda revisada."
+plain: "Um romance espanhol curto em brochura impressa sob demanda pela Amazon: a capa aberta, a mesma com as linhas-guia da gráfica por cima, suas medidas, e as palavras-chave e a descrição da loja conferidas com as regras da Amazon."
+description: "O perfil de brochura KDP do Postext: a folha com a sangria e a lombada da KDP, o código de barras livre, a prova com guias e a página de venda revisada."
+question: "Como faço a capa de uma brochura KDP com as medidas da calculadora de capas da KDP?"
+aliases: ["capa KDP", "brochura Amazon KDP", "calculadora de capas", "modelo da KDP", "capa para impressão sob demanda", "palavras-chave KDP", "KDP cover", "cover calculator"]
+pageNotes: { "10": "A folha de capa aberta. À esquerda a contracapa, preto oliva, com dois parágrafos em creme sobre o romance, uma linha em itálico dourado, Every one says she is very beautiful, um parágrafo sobre Juan Valera e uma pequena nota dourada; a parte de baixo da contracapa fica vazia, onde a KDP imprime o código de barras. Uma lombada estreita com Pepita Ximenez · Juan Valera. À direita a capa: o nome do autor em dourado, o título Pepita Ximenez em letras creme grandes e A novel em itálico dourado sobre o fundo escuro, e embaixo uma pintura de um pomar andaluz em flor, uma jovem viúva de renda preta junto a uma fonte de pedra e um seminarista de batina que a observa entre as árvores." }
+---
+
+## O que você vai compor
+
+*Pepita Jiménez*, o romance de Juan Valera de 1874, em brochura de 6 × 9 in impressa pela Amazon KDP em papel creme: a tradução inglesa de 1886 numa edição, o espanhol de Valera na outra. As páginas trazem folha de rosto, créditos, o prefácio do editor sob um lema em latim e a primeira das cartas de Luis de Vargas ao tio. A capa é uma folha só. Um fundo preto oliva corre pela contracapa e pela lombada, uma pintura do pomar ocupa a parte de baixo da capa e o título fica em creme acima dela. A KDP imprime o código de barras do ISBN que ela atribui, então a contracapa deixa esse espaço livre. Acima das páginas, o pen desenha a folha como prova com as guias da KDP e como ela é impressa, lista os números da calculadora de capas da KDP e confere as palavras-chave e a descrição do livro com as regras da KDP.
+
+## Preparo
+
+### 1 · As letras da capa
+
+<Excerpt region="cover-type" />
+
+[A resposta curta](#a-resposta-curta) nomeia `kdp-paperback-cream`, um dos [perfis de impressão sob demanda](/pt/docs/print-covers#impressão-sob-demanda) do Postext: ele traz a sangria da KDP, de 0,125 in, a lombada de 0,0025 in por página em papel creme e o espaço da contracapa onde a KDP põe o código de barras. Os estilos da capa só definem as letras. A moldura da contracapa ocupa toda a área segura do painel, então a sinopse mantém uma largura de 112 mm com `indent` e `endIndent`, e `verticalAlign` a centraliza no espaço acima do código de barras.
+
+### 2 · O miolo em 6 × 9 in
+
+<Excerpt region="pages" />
+
+É o formato mais comum da KDP, 152,4 × 228,6 mm, com a margem interna mais larga por causa da encadernação. A folha de rosto e as aberturas tiram o texto dos metadados e dos atributos dos títulos (`{attr.imprint}`, `{attr.motto}`, `{attr.part}`): o Markdown traz as palavras, a configuração os lugares.
+
+### 3 · O número de páginas do romance inteiro
+
+<Excerpt region="count" />
+
+O pen compõe nove páginas: os elementos pré-textuais, o prefácio e a primeira carta, cortada entre dois parágrafos. A lombada precisa do livro inteiro, então a conta sai das palavras que cabem numa página de texto deste projeto e do tamanho do texto completo. A edição inglesa chega a 232 páginas, o que dá uma lombada de 0,580 in (14,73 mm). É uma estimativa. Componha o livro inteiro e passe `book.pages` no lugar do número, e a lombada vai seguir a contagem real.
+
+### 4 · A folha com as medidas da KDP
+
+<Excerpt region="sheet" />
+
+`buildCover` recebe o número de páginas, os metadados e o Markdown da capa, e devolve um documento cuja única página é a folha: 12,830 × 9,250 in em inglês, com a sangria. `barcodeBy: 'printer'` deixa vazio o espaço de 2 × 1,2 in da KDP, a 0,25 in da dobra da lombada e do pé, e a moldura de texto da contracapa termina acima dele. Com 232 páginas a lombada recebe texto; abaixo de 79 páginas a KDP não permite, e a verificação `spineTextTooFewPages` avisaria.
+
+### 5 · Uma prova com as guias da KDP
+
+<Excerpt region="proof" />
+
+`coverGuideShapes` devolve o refile, as dobras, a área segura de cada painel e o espaço do código de barras em mm sobre a folha, e `paintGuides` os desenha por cima da folha renderizada. A primeira figura é a que você coloca ao lado do modelo que a calculadora da KDP gera para o mesmo formato, papel e número de páginas. O PDF traz as páginas e depois a folha no tamanho dela, sem guias.
+
+### 6 · Os números da calculadora e a página de venda
+
+<Excerpt region="calculator" />
+
+A tabela dá as medidas que a calculadora da KDP pede, em polegadas e em milímetros. A página de venda sai dos metadados do conteúdo: sete palavras-chave, cada uma com seu tamanho em bytes UTF-8 diante do limite de 50 da KDP, e a descrição como um celular a mostra antes de **Read more**. As [verificações da página de venda](/pt/docs/print-covers#a-página-de-venda) não acham nada nesta, então o painel mostra a linha verde.
+
+## Variações
+
+### Ponha na página de venda uma palavra-chave que a KDP recusa
+
+`bestselling` é uma das alegações que a KDP não aceita, e a linha verde vira `listingKeywordBanned`. Uma palavra-chave feita só de palavras do título ou do autor, como `juan valera`, dá `listingKeywordInTitle`.
+
+```diff
+ keywords:
+   - "nineteenth-century Spanish novel"
+   …
+-  - "classic love story"
++  - "bestselling Spanish classic"
+```
+
+### Ponha no espaço o código de barras do próprio livro
+
+Com um ISBN do livro e `barcodeBy: 'book'`, o espaço recebe o código de barras dele em vez de ficar livre para o da KDP.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
+-    barcodeBy: 'printer' }],
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++    isbn: '978-84-0000-225-1', barcodeBy: 'book' }],
+```
+
+### Imprima em papel branco
+
+O papel branco da KDP é mais fino, 0,002252 in por página, e as mesmas 232 páginas dão uma lombada de 0,522 in.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-white',
+```
+
+## Erros comuns
+
+- Aqui o número de páginas é uma estimativa feita com uma amostra do livro. A KDP mede a lombada no arquivo que você envia, então monte a capa final a partir do livro composto.
+- O que o projeto puser no espaço do código de barras (a pintura, um logotipo, uma caixa de texto) gera o aviso `coverBarcodeZoneBusy`: o retângulo branco da KDP seria impresso por cima.
+- Os números do perfil vêm das páginas de ajuda da KDP. Se o modelo da KDP for diferente, vale o modelo: escreva a lombada dele em `spineOverride` da versão.

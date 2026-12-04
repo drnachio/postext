@@ -31875,6 +31875,298 @@
       ]
     }
   },
+  "print-on-demand": {
+    "label": {
+      "en": "Print-on-demand profiles (KDP, IngramSpark, Lulu)",
+      "es": "Perfiles de impresión bajo demanda (KDP, IngramSpark, Lulu)",
+      "ca": "Perfils d'impressió sota demanda (KDP, IngramSpark, Lulu)",
+      "zh": "按需印刷平台配置（KDP、IngramSpark、Lulu）",
+      "ar": "ملفات الطباعة عند الطلب (KDP وIngramSpark وLulu)",
+      "ja": "プリント・オン・デマンドのプロファイル（KDP、IngramSpark、Lulu）",
+      "pt": "Perfis de impressão sob demanda (KDP, IngramSpark, Lulu)",
+      "fr": "Profils d’impression à la demande (KDP, IngramSpark, Lulu)",
+      "de": "Print-on-Demand-Profile (KDP, IngramSpark, Lulu)",
+      "it": "Profili di stampa su richiesta (KDP, IngramSpark, Lulu)",
+      "el": "Προφίλ εκτύπωσης κατά παραγγελία (KDP, IngramSpark, Lulu)",
+      "ru": "Профили печати по требованию (KDP, IngramSpark, Lulu)"
+    },
+    "definition": {
+      "en": "A version's binding names a platform's built-in profile (kdp-paperback-cream, ingramspark-paperback-creme, lulu-casewrap…): its bleed, its spine by page count, the page counts it takes, its rule for spine text and, on KDP, the box it keeps for its barcode. coverGuideShapes and paintGuides draw the trim, the folds, the safe areas and that box over the sheet as a proof.",
+      "es": "La encuadernación de una versión nombra un perfil integrado de una plataforma (kdp-paperback-cream, ingramspark-paperback-creme, lulu-casewrap…): su sangrado, su lomo según el número de páginas, las páginas que admite, su regla para el texto del lomo y, en KDP, la caja que reserva para su código de barras. coverGuideShapes y paintGuides dibujan el corte, los pliegues, las zonas seguras y esa caja sobre el pliego, como una prueba.",
+      "ca": "L'enquadernació d'una versió anomena un perfil integrat d'una plataforma (kdp-paperback-cream, ingramspark-paperback-creme, lulu-casewrap…): el sang, el llom segons el nombre de pàgines, les pàgines que admet, la regla per al text del llom i, a KDP, la caixa que reserva per al codi de barres. coverGuideShapes i paintGuides dibuixen el tall, els plecs, les zones segures i aquesta caixa sobre el plec, com una prova.",
+      "zh": "版本的装订指向某个平台的内置配置（kdp-paperback-cream、ingramspark-paperback-creme、lulu-casewrap……）：它的出血、按页数算出的书脊、接受的页数、书脊文字的规则，以及KDP为条码保留的方框。coverGuideShapes和paintGuides把裁切线、折线、安全区和这个方框画在印张上，作为校样。",
+      "ar": "يسمّي تجليدُ النسخة ملفًا مدمجًا لإحدى المنصات (kdp-paperback-cream وingramspark-paperback-creme وlulu-casewrap…): نزفه، وعرض كعبه بحسب عدد الصفحات، وأعداد الصفحات التي يقبلها، وقاعدته لنص الكعب، وفي KDP المربّع الذي يحجزه لرمزه الشريطي. وترسم coverGuideShapes وpaintGuides خط القص والطيّات والمناطق الآمنة وذلك المربّع فوق الفرخ بروفةً.",
+      "ja": "版の製本にプラットフォームの組み込みプロファイル（kdp-paperback-cream、ingramspark-paperback-creme、lulu-casewrapなど）を指定すると、その裁ち落とし、ページ数から求める背幅、受け付けるページ数、背文字の規則、KDPではバーコード用に空けておく枠が使われます。coverGuideShapesとpaintGuidesは仕上がり線、折り線、安全域とその枠を用紙の上に描き、確認用の画像にします。",
+      "pt": "A encadernação de uma versão indica um perfil embutido de uma plataforma (kdp-paperback-cream, ingramspark-paperback-creme, lulu-casewrap…): sua sangria, sua lombada pelo número de páginas, as contagens de páginas que aceita, sua regra para o texto da lombada e, na KDP, a caixa que reserva para o código de barras. coverGuideShapes e paintGuides desenham o corte, as dobras, as áreas seguras e essa caixa sobre a folha, como uma prova.",
+      "fr": "La reliure d’une version nomme un profil intégré d’une plateforme (kdp-paperback-cream, ingramspark-paperback-creme, lulu-casewrap…) : son fond perdu, son dos selon le nombre de pages, les nombres de pages qu’elle accepte, sa règle pour le texte du dos et, chez KDP, le cadre qu’elle réserve à son code-barres. coverGuideShapes et paintGuides tracent la coupe, les plis, les zones sûres et ce cadre sur la feuille, comme une épreuve.",
+      "de": "Die Bindung einer Ausgabe nennt ein eingebautes Profil einer Plattform (kdp-paperback-cream, ingramspark-paperback-creme, lulu-casewrap…): ihren Anschnitt, ihren Rücken nach Seitenzahl, die Seitenzahlen, die sie annimmt, ihre Regel für Rückentext und bei KDP das Feld, das sie für ihren Strichcode freihält. coverGuideShapes und paintGuides zeichnen Beschnitt, Falze, Sicherheitsbereiche und dieses Feld als Proof über den Bogen.",
+      "it": "La legatura di una versione nomina un profilo integrato di una piattaforma (kdp-paperback-cream, ingramspark-paperback-creme, lulu-casewrap…): la sua abbondanza, il dorso secondo il numero di pagine, le pagine che accetta, la regola per il testo del dorso e, su KDP, il riquadro che riserva al suo codice a barre. coverGuideShapes e paintGuides disegnano rifilo, pieghe, aree sicure e quel riquadro sul foglio, come prova.",
+      "el": "Το δέσιμο μιας έκδοσης ονομάζει ένα ενσωματωμένο προφίλ μιας πλατφόρμας (kdp-paperback-cream, ingramspark-paperback-creme, lulu-casewrap…): το περιθώριο αιμορραγίας, τη ράχη ανάλογα με τις σελίδες, τους αριθμούς σελίδων που δέχεται, τον κανόνα για το κείμενο της ράχης και, στο KDP, το πλαίσιο που κρατά για τον γραμμωτό κώδικά του. Οι coverGuideShapes και paintGuides σχεδιάζουν την κοπή, τα διπλώματα, τις ασφαλείς ζώνες και αυτό το πλαίσιο πάνω στο φύλλο ως δοκίμιο.",
+      "ru": "Переплёт версии называет встроенный профиль платформы (kdp-paperback-cream, ingramspark-paperback-creme, lulu-casewrap…): её вылеты, корешок по числу страниц, допустимое число страниц, правило для текста на корешке и, у KDP, поле, которое она оставляет для своего штрихкода. coverGuideShapes и paintGuides рисуют поверх листа обрез, сгибы, безопасные зоны и это поле как пробный оттиск."
+    },
+    "aliases": {
+      "en": [
+        "KDP",
+        "IngramSpark",
+        "Lulu",
+        "Amazon paperback",
+        "self-publishing",
+        "cover calculator",
+        "cover template",
+        "spine width",
+        "barcode box",
+        "cover proof"
+      ],
+      "es": [
+        "KDP",
+        "IngramSpark",
+        "Lulu",
+        "autopublicación",
+        "calculadora de cubierta",
+        "plantilla de cubierta",
+        "ancho del lomo",
+        "caja del código de barras",
+        "print on demand"
+      ],
+      "ca": [
+        "KDP",
+        "IngramSpark",
+        "Lulu",
+        "autoedició",
+        "calculadora de coberta",
+        "amplada del llom"
+      ],
+      "zh": [
+        "KDP",
+        "IngramSpark",
+        "Lulu",
+        "自出版",
+        "封面计算器",
+        "书脊宽度",
+        "条码框"
+      ],
+      "ar": [
+        "KDP",
+        "IngramSpark",
+        "Lulu",
+        "النشر الذاتي",
+        "حاسبة الغلاف",
+        "عرض الكعب"
+      ],
+      "ja": [
+        "KDP",
+        "IngramSpark",
+        "Lulu",
+        "セルフパブリッシング",
+        "表紙計算ツール",
+        "背幅",
+        "バーコード枠"
+      ],
+      "pt": [
+        "KDP",
+        "IngramSpark",
+        "Lulu",
+        "autopublicação",
+        "calculadora de capa",
+        "largura da lombada"
+      ],
+      "fr": [
+        "KDP",
+        "IngramSpark",
+        "Lulu",
+        "autoédition",
+        "calculateur de couverture",
+        "largeur du dos"
+      ],
+      "de": [
+        "KDP",
+        "IngramSpark",
+        "Lulu",
+        "Selfpublishing",
+        "Cover-Rechner",
+        "Rückenbreite"
+      ],
+      "it": [
+        "KDP",
+        "IngramSpark",
+        "Lulu",
+        "autopubblicazione",
+        "calcolatore di copertina",
+        "larghezza del dorso"
+      ],
+      "el": [
+        "KDP",
+        "IngramSpark",
+        "Lulu",
+        "αυτοέκδοση",
+        "υπολογιστής εξωφύλλου",
+        "πλάτος ράχης"
+      ],
+      "ru": [
+        "KDP",
+        "IngramSpark",
+        "Lulu",
+        "самиздат",
+        "калькулятор обложки",
+        "ширина корешка"
+      ]
+    },
+    "group": "pdf",
+    "docs": {
+      "slug": "print-covers",
+      "heading": {
+        "en": "Print on demand",
+        "es": "Impresión bajo demanda",
+        "ca": "Impressió sota demanda",
+        "zh": "按需印刷",
+        "ar": "الطباعة عند الطلب",
+        "ja": "プリント・オン・デマンド",
+        "pt": "Impressão sob demanda",
+        "fr": "Impression à la demande",
+        "de": "Print-on-Demand",
+        "it": "Stampa su richiesta",
+        "el": "Εκτύπωση κατά παραγγελία",
+        "ru": "Печать по требованию"
+      }
+    },
+    "detect": {
+      "config": [
+        "production.versions[].barcodeBy"
+      ],
+      "api": [
+        "coverGuideShapes",
+        "paintGuides"
+      ]
+    }
+  },
+  "retail-listing": {
+    "label": {
+      "en": "Retail listing checks (keywords, description)",
+      "es": "Revisión de la ficha de venta (palabras clave, descripción)",
+      "ca": "Revisió de la fitxa de venda (paraules clau, descripció)",
+      "zh": "销售页面检查（关键词、简介）",
+      "ar": "فحص بطاقة البيع (الكلمات المفتاحية والوصف)",
+      "ja": "販売ページのチェック（キーワード、内容紹介）",
+      "pt": "Verificação da página de venda (palavras-chave, descrição)",
+      "fr": "Vérification de la fiche de vente (mots-clés, description)",
+      "de": "Prüfung des Shop-Eintrags (Schlüsselwörter, Beschreibung)",
+      "it": "Controllo della scheda di vendita (parole chiave, descrizione)",
+      "el": "Έλεγχος καταχώρισης πώλησης (λέξεις-κλειδιά, περιγραφή)",
+      "ru": "Проверка карточки в магазине (ключевые слова, описание)"
+    },
+    "definition": {
+      "en": "The front matter's keywords and description, checked against a platform's listing rules: on KDP seven keywords of at most 50 bytes, none repeated, none made only of the title's words, no claims such as bestseller, and a description of up to 4,000 characters with a few HTML tags. buildCover returns the issues; lintListing, listingKeywords and listingPreview work on their own.",
+      "es": "Las palabras clave y la descripción del front matter, revisadas con las reglas de ficha de una plataforma: en KDP, siete palabras clave de 50 bytes como mucho, ninguna repetida ni hecha solo de palabras del título, sin reclamos como bestseller, y una descripción de hasta 4000 caracteres con unas pocas etiquetas HTML. buildCover devuelve los avisos; lintListing, listingKeywords y listingPreview funcionan por separado.",
+      "ca": "Les paraules clau i la descripció del front matter, revisades amb les regles de fitxa d'una plataforma: a KDP, set paraules clau de 50 bytes com a màxim, cap de repetida ni feta només de paraules del títol, sense reclams com bestseller, i una descripció de fins a 4.000 caràcters amb unes quantes etiquetes HTML. buildCover retorna els avisos; lintListing, listingKeywords i listingPreview funcionen per separat.",
+      "zh": "按平台的销售页面规则检查前置元数据中的keywords和description：在KDP上，最多七个关键词，每个不超过50字节，不能重复，不能只由书名的词组成，不能有bestseller之类的宣传语；简介最多4000个字符，只能用少数HTML标签。buildCover返回这些问题；lintListing、listingKeywords和listingPreview也可单独使用。",
+      "ar": "تُفحص الكلمات المفتاحية والوصف في البيانات التمهيدية بقواعد بطاقة البيع في المنصة: في KDP سبع كلمات مفتاحية لا تتجاوز كلٌّ منها 50 بايتًا، لا تتكرر ولا تتألف من كلمات العنوان وحدها ولا تحمل ادعاءات مثل bestseller، ووصف لا يتجاوز 4000 حرف ببضعة وسوم HTML. تُعيد buildCover الملاحظات، وتعمل lintListing وlistingKeywords وlistingPreview وحدها.",
+      "ja": "フロントマターのkeywordsとdescriptionを、プラットフォームの販売ページの規則で確かめます。KDPではキーワードは7つまで、それぞれ50バイト以内、重複なし、書名の語だけのものなし、bestsellerのような宣伝文句なし、内容紹介は少数のHTMLタグ付きで4000文字以内です。buildCoverが問題を返し、lintListing、listingKeywords、listingPreviewは単独でも使えます。",
+      "pt": "As palavras-chave e a descrição do front matter, verificadas com as regras de página de venda de uma plataforma: na KDP, sete palavras-chave de até 50 bytes, nenhuma repetida nem feita só de palavras do título, sem chamarizes como bestseller, e uma descrição de até 4.000 caracteres com algumas tags HTML. buildCover devolve os avisos; lintListing, listingKeywords e listingPreview funcionam sozinhas.",
+      "fr": "Les mots-clés et la description de l’en-tête YAML, vérifiés selon les règles de fiche d’une plateforme : chez KDP, sept mots-clés de 50 octets au plus, aucun répété ni fait des seuls mots du titre, pas d’argument comme bestseller, et une description de 4 000 caractères au plus avec quelques balises HTML. buildCover renvoie les avertissements ; lintListing, listingKeywords et listingPreview servent aussi seuls.",
+      "de": "Schlüsselwörter und Beschreibung aus dem Frontmatter, geprüft nach den Eintragsregeln einer Plattform: bei KDP sieben Schlüsselwörter zu höchstens 50 Byte, keines doppelt, keines nur aus Wörtern des Titels, keine Werbeaussagen wie bestseller, und eine Beschreibung bis 4.000 Zeichen mit wenigen HTML-Tags. buildCover liefert die Hinweise; lintListing, listingKeywords und listingPreview gehen auch einzeln.",
+      "it": "Le parole chiave e la descrizione del front matter, controllate con le regole di scheda di una piattaforma: su KDP sette parole chiave di al massimo 50 byte, nessuna ripetuta né fatta solo di parole del titolo, niente slogan come bestseller, e una descrizione fino a 4.000 caratteri con pochi tag HTML. buildCover restituisce gli avvisi; lintListing, listingKeywords e listingPreview funzionano anche da sole.",
+      "el": "Οι λέξεις-κλειδιά και η περιγραφή των μεταδεδομένων, ελεγμένες με τους κανόνες καταχώρισης μιας πλατφόρμας: στο KDP επτά λέξεις-κλειδιά έως 50 byte η καθεμία, καμία επαναλαμβανόμενη ή φτιαγμένη μόνο από λέξεις του τίτλου, χωρίς ισχυρισμούς όπως bestseller, και περιγραφή έως 4.000 χαρακτήρες με λίγες ετικέτες HTML. Η buildCover επιστρέφει τα ζητήματα· οι lintListing, listingKeywords και listingPreview δουλεύουν και μόνες τους.",
+      "ru": "Ключевые слова и описание из метаданных, проверенные по правилам карточки платформы: у KDP семь ключевых слов не длиннее 50 байт, без повторов, не только из слов названия, без заявлений вроде bestseller, и описание до 4000 символов с несколькими тегами HTML. buildCover возвращает замечания; lintListing, listingKeywords и listingPreview работают и сами по себе."
+    },
+    "aliases": {
+      "en": [
+        "Amazon keywords",
+        "KDP keywords",
+        "book description",
+        "store listing",
+        "Read more",
+        "metadata for retailers"
+      ],
+      "es": [
+        "palabras clave de Amazon",
+        "palabras clave de KDP",
+        "descripción del libro",
+        "ficha de Amazon",
+        "metadatos de venta",
+        "retail listing"
+      ],
+      "ca": [
+        "paraules clau d'Amazon",
+        "descripció del llibre",
+        "fitxa d'Amazon"
+      ],
+      "zh": [
+        "亚马逊关键词",
+        "KDP关键词",
+        "图书简介",
+        "商品页面"
+      ],
+      "ar": [
+        "كلمات أمازون المفتاحية",
+        "وصف الكتاب",
+        "صفحة المتجر"
+      ],
+      "ja": [
+        "Amazonのキーワード",
+        "KDPのキーワード",
+        "内容紹介",
+        "商品ページ"
+      ],
+      "pt": [
+        "palavras-chave da Amazon",
+        "descrição do livro",
+        "página da Amazon"
+      ],
+      "fr": [
+        "mots-clés Amazon",
+        "description du livre",
+        "fiche Amazon"
+      ],
+      "de": [
+        "Amazon-Schlüsselwörter",
+        "Buchbeschreibung",
+        "Amazon-Eintrag"
+      ],
+      "it": [
+        "parole chiave Amazon",
+        "descrizione del libro",
+        "scheda Amazon"
+      ],
+      "el": [
+        "λέξεις-κλειδιά Amazon",
+        "περιγραφή βιβλίου",
+        "σελίδα καταστήματος"
+      ],
+      "ru": [
+        "ключевые слова Amazon",
+        "описание книги",
+        "карточка товара"
+      ]
+    },
+    "group": "pdf",
+    "docs": {
+      "slug": "print-covers",
+      "heading": {
+        "en": "The book's listing",
+        "es": "La ficha de venta",
+        "ca": "La fitxa de venda",
+        "zh": "图书的销售页面",
+        "ar": "بطاقة بيع الكتاب",
+        "ja": "本の販売ページ",
+        "pt": "A página de venda",
+        "fr": "La fiche de vente du livre",
+        "de": "Der Shop-Eintrag des Buchs",
+        "it": "La scheda di vendita",
+        "el": "Η καταχώριση πώλησης του βιβλίου",
+        "ru": "Карточка книги в магазине"
+      }
+    },
+    "detect": {
+      "markdown": [
+        "^keywords:"
+      ],
+      "api": [
+        "lintListing",
+        "listingKeywords",
+        "listingPreview"
+      ]
+    }
+  },
   "page-viewer": {
     "label": {
       "en": "Page viewer (postext-viewer)",

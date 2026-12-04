@@ -1,0 +1,91 @@
+---
+title: "Una rústica de KDP con su prueba y su ficha de venta"
+summary: "Pepita Jiménez en rústica de 6 × 9 in para KDP en papel crema: el pliego con las medidas de KDP, una prueba con guías, las cifras y la ficha revisada."
+plain: "Una novela española corta en rústica impresa bajo demanda por Amazon: la cubierta extendida, la misma con las guías de la imprenta encima, sus medidas, y las palabras clave y la descripción de la tienda revisadas con sus reglas."
+description: "El perfil de rústica de KDP en Postext: el pliego con el sangrado y el lomo de KDP, la caja del código de barras libre, la prueba con guías y la ficha revisada."
+question: "¿Cómo preparo la cubierta de una rústica de KDP con las medidas de su calculadora de cubiertas?"
+aliases: ["cubierta de KDP", "rústica de Amazon KDP", "calculadora de cubiertas", "plantilla de KDP", "impresión bajo demanda", "palabras clave de KDP", "KDP cover", "cover calculator"]
+pageNotes: { "10": "El pliego de cubierta extendido. A la izquierda la contracubierta, de un negro oliváceo, con dos párrafos en crema sobre la novela, una línea en cursiva dorada, Todos dicen que es muy linda, un párrafo sobre Juan Valera y una nota pequeña en dorado; la parte baja queda vacía, donde KDP imprime su código de barras. Un lomo estrecho con Pepita Jiménez · Juan Valera. A la derecha la cubierta: el autor en dorado, el título Pepita Jiménez en crema y grande y Novela en cursiva dorada sobre el fondo oscuro, y debajo un cuadro de una huerta andaluza en flor, una viuda joven de encaje negro junto a una fuente de piedra y un seminarista con sotana que la mira desde los árboles." }
+---
+
+## Lo que vas a componer
+
+*Pepita Jiménez*, la novela de Juan Valera de 1874, en rústica de 6 × 9 in impresa por Amazon KDP en papel crema: el texto de Valera en una edición y la traducción inglesa de 1886 en la otra. Las páginas traen portada, créditos, el prólogo del editor bajo un lema latino y la primera carta de Luis de Vargas a su tío. La cubierta es un solo pliego. Un fondo negro oliváceo recorre la contracubierta y el lomo, un cuadro de la huerta ocupa la parte baja de la cubierta y el título va en crema encima. KDP imprime el código de barras del ISBN que asigna, así que la contracubierta deja libre su caja. Sobre las páginas, el pen dibuja el pliego como prueba con las guías de KDP y como se imprime, da las cifras de la calculadora de cubiertas de KDP y revisa las palabras clave y la descripción con las reglas de KDP.
+
+## Elaboración
+
+### 1 · La letra de la cubierta
+
+<Excerpt region="cover-type" />
+
+La [respuesta corta](#la-respuesta-corta) nombra `kdp-paperback-cream`, uno de los [perfiles de impresión bajo demanda](/es/docs/print-covers#impresión-bajo-demanda) de Postext: trae el sangrado de KDP, 0,125 in, su lomo de 0,0025 in por página en papel crema y la caja de la contracubierta donde KDP pone su código de barras. Los estilos de la cubierta solo dan la letra. El marco de la contracubierta ocupa toda la zona segura del panel, así que la sinopsis guarda una medida de 112 mm con `indent` y `endIndent`, y `verticalAlign` la centra en el espacio que queda sobre la caja del código.
+
+### 2 · El cuerpo del libro en 6 × 9 in
+
+<Excerpt region="pages" />
+
+Es el formato más común de KDP, 152,4 × 228,6 mm, con el margen interior más ancho por la encuadernación. La portada y las aperturas toman su texto de los metadatos y de los atributos del título (`{attr.imprint}`, `{attr.motto}`, `{attr.part}`): el Markdown pone las palabras y la configuración los sitios.
+
+### 3 · Las páginas de la novela entera
+
+<Excerpt region="count" />
+
+El pen compone nueve páginas: los preliminares, el prólogo y la primera carta, cortada entre dos párrafos. El lomo necesita el libro entero, así que la cuenta sale de las palabras que caben en una página de texto de este diseño y de la extensión del texto completo. Salen 232 páginas, con un lomo de 0,580 in (14,73 mm). Es una estimación. Compón el libro entero y pasa `book.pages` en vez del número, y el lomo seguirá la cuenta real.
+
+### 4 · El pliego con las medidas de KDP
+
+<Excerpt region="sheet" />
+
+`buildCover` recibe la cuenta de páginas, los metadatos y el Markdown de la cubierta, y devuelve un documento cuya única página es el pliego: 12,830 × 9,250 in con el sangrado. `barcodeBy: 'printer'` deja vacía la caja de 2 × 1,2 in de KDP, a 0,25 in del pliegue del lomo y del pie, y el marco de la contracubierta acaba encima. Con 232 páginas el lomo lleva texto; por debajo de 79 páginas KDP no lo admite, y el aviso `spineTextTooFewPages` lo diría.
+
+### 5 · Una prueba con las guías de KDP
+
+<Excerpt region="proof" />
+
+`coverGuideShapes` devuelve el corte, los pliegues, la zona segura de cada panel y la caja del código en milímetros sobre el pliego, y `paintGuides` los dibuja encima del pliego ya pintado. La primera figura es la que se pone junto a la plantilla que da la calculadora de KDP para el mismo formato, papel y número de páginas. El PDF lleva las páginas y después el pliego a su tamaño, sin guías.
+
+### 6 · Las cifras de la calculadora y la ficha
+
+<Excerpt region="calculator" />
+
+La tabla da las medidas que pide la calculadora de KDP, en pulgadas y en milímetros. La ficha sale de los metadatos del contenido: siete palabras clave, cada una con su tamaño en bytes UTF-8 frente a los 50 de KDP (una letra con tilde ocupa dos), y la descripción tal como la enseña un móvil antes de **Leer más**. Las [revisiones de la ficha](/es/docs/print-covers#la-ficha-de-venta) no encuentran nada en esta, así que el panel muestra la línea verde.
+
+## Variantes
+
+### Pon en la ficha una palabra clave que KDP rechaza
+
+`más vendido` no está en la lista de KDP, que es inglesa; `bestselling` sí, y la línea verde pasa a `listingKeywordBanned`. Una palabra clave hecha solo de palabras del título o del autor, como `juan valera`, da `listingKeywordInTitle`.
+
+```diff
+ keywords:
+   - "novela epistolar"
+   …
+-  - "clásicos de la literatura española"
++  - "bestselling Spanish classic"
+```
+
+### Pon en la caja el código de barras del libro
+
+Con un ISBN del libro y `barcodeBy: 'book'`, la caja lleva su código en vez de quedar libre para el de KDP.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
+-    barcodeBy: 'printer' }],
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++    isbn: '978-84-0000-225-1', barcodeBy: 'book' }],
+```
+
+### Imprime en papel blanco
+
+El papel blanco de KDP es más fino, 0,002252 in por página, y las mismas 232 páginas dan un lomo de 0,522 in.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-white',
+```
+
+## Errores frecuentes
+
+- Aquí la cuenta de páginas es una estimación hecha con una muestra del libro. KDP mide el lomo sobre el archivo que subes, así que construye la cubierta final con el libro compuesto.
+- Lo que el diseño ponga en la caja del código (el cuadro, un logotipo, una caja de texto) se avisa como `coverBarcodeZoneBusy`: la caja blanca de KDP se imprimiría encima.
+- Las cifras del perfil salen de las páginas de ayuda de KDP. Si la plantilla de KDP no coincide, manda la plantilla: escribe su lomo en `spineOverride` de la versión.

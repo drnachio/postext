@@ -1,0 +1,71 @@
+---
+title: "Ein Umschlag für KDP, IngramSpark und Lulu"
+summary: "Marianela mit einer einzigen Umschlaggestaltung, dreimal gebaut: als KDP-Hardcover, IngramSpark-Taschenbuch und Lulu-Casewrap, jeweils mit eigenem Rücken."
+plain: "Ein spanischer Roman, dessen Umschlag einmal gestaltet und für drei Print-on-Demand-Druckereien gebaut wird. Die drei Bögen stehen im selben Maßstab nebeneinander, jeder mit seinem Rücken, seinem Format und dem, was die Prüfungen melden."
+description: "Drei Print-on-Demand-Profile aus einem Postext-Umschlag: KDP-Hardcover, IngramSpark-Taschenbuch mit geschätztem Rücken und Lulu-Casewrap im selben Maßstab."
+question: "Wie schicke ich denselben Umschlag an KDP, IngramSpark und Lulu, jeweils mit eigenem Rücken und Vorlage?"
+aliases: ["Umschlag für IngramSpark", "Lulu-Casewrap", "KDP-Hardcover", "Umschlagvorlage", "ein Umschlag für mehrere Druckereien", "Rückenbreite", "IngramSpark cover", "spine width"]
+pageNotes: { "9": "Der Bogen des KDP-Hardcovers flach ausgebreitet. Links die Rückseite in dunklem Ziegelrot, mit zwei Absätzen cremefarbener Schrift über den Roman und einer Zeile in cremefarbener Kursive, I am blind, it is true, Señor; ein schmaler Rücken mit Marianela · B. Pérez Galdós; rechts die Vorderseite, ein Gemälde eines großen jungen Mannes mit Stock, der Hand in Hand mit einem barfüßigen Mädchen im Umschlagtuch einen Pfad über roten, terrassierten Minenhängen entlanggeht, bei Sonnenuntergang, mit dem Titel Marianela in Schwarz auf dem Himmel und dem Autor am Fuß. Der Bogen ist höher und breiter als die beiden anderen: Der Bezug wird um die Deckel geschlagen.", "10": "Der Bogen des IngramSpark-Taschenbuchs: dieselbe Rückseite, derselbe Rücken und dieselbe Vorderseite, schmaler und niedriger, mit einem ISBN-Strichcode am Fuß der Rückseite neben dem Rücken.", "11": "Der Bogen des Lulu-Casewraps: noch einmal dieselbe Gestaltung, so groß wie ein Hardcover, mit dem breitesten Rücken der drei." }
+---
+
+## Was Sie setzen
+
+*Marianela*, der Roman von Benito Pérez Galdós aus dem Jahr 1878, als Buch im Format 6 × 9 Zoll, in Clara Bells englischer Übersetzung von 1883 und im spanischen Original. Die Seiten zeigen Titelseite, Impressum und das erste Kapitel, in dem ein Augenarzt, der sich zwischen den Eisenminen von Socartes verirrt hat, von einem blinden jungen Mann hinausgeführt wird. Der Umschlag wird einmal gestaltet: ein Gemälde von Pablo und Nela über die ganze Vorderseite, der Titel auf seinem Himmel, Rückseite und Rücken im Ziegelrot der Minenerde. Der Pen baut ihn dreimal, für ein KDP-Hardcover, ein IngramSpark-Taschenbuch und ein Lulu-Casewrap, und stellt die drei Bögen im selben Maßstab mit ihren Hilfslinien nebeneinander. So zeigt sich ein breiterer Rücken oder der Einschlag eines Hardcovers als Breite.
+
+## Zubereitung
+
+### 1 · Die Schrift, einmal für alle drei Bögen
+
+<Excerpt region="cover-type" />
+
+Die [kurze Antwort](#die-kurze-antwort) hat drei Ausgaben, jede mit einem der [Print-on-Demand-Profile](/de/docs/print-covers#print-on-demand), und ein einziges `cover` für alle. Die Textfelder für Titel und Autor sind an der Fläche der Vorderseite verankert statt an Koordinaten gesetzt. Jeder Bogen setzt sie deshalb auf seine eigene Fläche, die weiter nach rechts rückt, wenn der Rücken wächst. Die Rückseite wird im Raum ihres Textrahmens zentriert, der bei KDP über dem Feld für den Strichcode endet.
+
+### 2 · Der Buchblock in 6 × 9 Zoll
+
+<Excerpt region="pages" />
+
+Alle drei Plattformen drucken dieses Format, also dient ein Buchblock allen drei Ausgaben. Die Kapiteleröffnung nimmt Nummer und Titel aus der Überschrift und ihren Attributen, und die Titelseite holt den Übersetzervermerk aus `{attr.credit}`.
+
+### 3 · Die Seitenzahl des ganzen Romans
+
+<Excerpt region="count" />
+
+Der Pen setzt acht Seiten: die Titelei und das erste Kapitel. Die Rücken brauchen das ganze Buch. Die Zählung ergibt sich deshalb aus den Wörtern, die eine Textseite dieser Gestaltung fasst, und der Länge des ganzen Texts: 170 Seiten auf Englisch, 174 auf Spanisch. Das ist eine Schätzung, und jeder Rücken weiter unten folgt aus ihr. Übergeben Sie `book.pages` des ganzen Buchs, dann folgen die Rücken der echten Seitenzahl.
+
+### 4 · Ein Bogen für jede Druckerei
+
+<Excerpt region="sheets" />
+
+`buildCover` läuft einmal je Ausgabe, mit demselben Umschlag-Markdown. Jedes Profil misst den Rücken auf seine Weise. Das laminierte Hardcover von KDP rechnet seine Deckel zu den Seiten hinzu: 0,614 Zoll (15,6 mm) für die englische Ausgabe. IngramSpark veröffentlicht keine Formel, also schätzt sein Profil 0,383 Zoll (9,7 mm) aus den Seiten pro Zoll des cremefarbenen Papiers. Lulu liest seine Tabelle nach Seitenzahl und kommt auf 0,688 Zoll (17,5 mm). Das Strichcode-SVG der IngramSpark-Ausgabe, der einzigen mit ISBN, wird mit seinen Ziffern in der Schrift der Beschriftungen geladen.
+
+### 5 · Die drei Bögen nebeneinander
+
+<Excerpt region="compare" />
+
+Jeder Bogen wird mit 1,4 px je mm samt Hilfslinien gezeichnet, und seine Bildunterschrift nennt Seitenzahl, Rücken, den ganzen Bogen in Zoll und die ausgelösten Prüfungen. Das KDP-Hardcover hält sein Feld von 2 × 1,2 Zoll für den Strichcode frei, den KDP druckt, und nichts aus der Gestaltung steht darin. Der IngramSpark-Bogen trägt den eigenen Strichcode des Buchs, und seine Bildunterschrift meldet `spineEstimated`: Laden Sie die Vorlage von IngramSpark herunter und vergleichen Sie den Rücken, bevor Sie drucken. Das Lulu-Casewrap hat keine ISBN, also weder Strichcode noch Feld. Die beiden Hardcover sind etwa 10,4 und 10,75 Zoll hoch, das Taschenbuch 9,25, weil ihr Bezug um die Deckel geschlagen wird.
+
+## Varianten
+
+### Den Rücken von IngramSpark aus der Vorlage übernehmen
+
+Gibt die Vorlage, die IngramSpark für diese Seitenzahl schickt, eine andere Breite an, legt `spineOverride` der Ausgabe sie fest. Die Prüfung wird dann zu `spineOverridden` und nennt beide Werte.
+
+```diff
+     { id: 'ingram', name: 'IngramSpark paperback', binding: 'ingramspark-paperback-creme',
+-      isbn: '978-84-0000-226-8' },
++      isbn: '978-84-0000-226-8', spineOverride: 9.9 },
+```
+
+### Die Lulu-Ausgabe als Taschenbuch
+
+`lulu-paperback` misst den Rücken als Seiten ÷ 444 + 0,06 Zoll, ohne Deckel und ohne Einschlag.
+
+```diff
+-    { id: 'lulu', name: 'Lulu casewrap', binding: 'lulu-casewrap' },
++    { id: 'lulu', name: 'Lulu paperback', binding: 'lulu-paperback' },
+```
+
+## Häufige Fehler
+
+- Ein Gestaltungselement, das per Koordinaten auf die Rückseite gesetzt ist, kann auf einem Bogen im Strichcode-Feld von KDP landen und auf einem anderen nicht. Der KDP-Bogen meldet dann `coverBarcodeZoneBusy`. Verankern Sie Textfelder an den Flächen.
+- Nur eine Ausgabe hat hier eine ISBN. Das SVG des Strichcodes hat in jeder Ausgabe dieselbe Datei-ID (`cover-isbn.svg`). Ein Pen, der wie dieser die Dateien zweier Ausgaben mit Strichcode lädt, behält nur die letzte.

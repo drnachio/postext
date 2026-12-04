@@ -3,8 +3,9 @@
 // before it (index marks).
 
 /** An opening code fence (#624): three or more backticks or tildes, up to
- *  three spaces in, then the info string. */
-const CODE_FENCE_OPEN_RE = /^( {0,3})(`{3,}|~{3,})(.*)$/;
+ *  three spaces in, then the info string. A CRLF line's "\r" is not part
+ *  of it (#1785). */
+const CODE_FENCE_OPEN_RE = /^( {0,3})(`{3,}|~{3,})(.*)\r?$/;
 /** A closing code fence: a run of the opening's character, at least as
  *  long, alone on its line (up to three spaces in). */
 const CODE_FENCE_CLOSE_RE = /^ {0,3}(`{3,}|~{3,})\s*$/;

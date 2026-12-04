@@ -1,0 +1,91 @@
+---
+title: "A KDP paperback cover with its proof and listing"
+summary: "Pepita Jiménez as a 6 × 9 in KDP paperback on cream paper: the wrap at KDP's measures, a proof with guides, the calculator's figures, the listing checked."
+plain: "A short Spanish novel as a paperback printed on demand by Amazon: the cover laid flat, the same cover with the printer's guide lines over it, its measures, and the book's search keywords and shop description checked against Amazon's rules."
+description: "Postext's KDP paperback profile: the cover wrap at KDP's bleed and spine, its barcode box kept clear, a proof with guides, the measures and the listing checks."
+question: "How do I make the cover for a KDP paperback, with the measures of KDP's cover calculator?"
+aliases: ["KDP cover", "Amazon KDP paperback", "cover calculator", "KDP template", "print on demand cover", "KDP keywords", "cubierta de KDP", "calculadora de cubiertas", "impresión bajo demanda"]
+pageNotes: { "10": "The cover wrap laid flat. On the left the back, olive black, with two paragraphs of cream text about the novel, a line in gold italics, Every one says she is very beautiful, a paragraph on Juan Valera and a small gold note; the lower part of the back is empty, where KDP prints its barcode. A narrow spine lettered Pepita Ximenez · Juan Valera. On the right the front: the author's name in gold, the title Pepita Ximenez in large cream type and A novel in gold italics on the dark ground, and below them a painting of an Andalusian orchard in blossom, a young widow in black lace by a stone fountain and a seminarian in a cassock watching her from the trees." }
+---
+
+## What you'll build
+
+*Pepita Jiménez*, Juan Valera's novel of 1874, as a 6 × 9 in paperback printed by Amazon KDP on cream paper: the English translation of 1886 in one edition, Valera's Spanish in the other. The pages give a title page, the rights, the editor's foreword under a Latin motto and the first of Luis de Vargas's letters to his uncle. The cover is one sheet. An olive black ground runs across the back and the spine, a painting of the orchard fills the lower front, and the title stands in cream above it. KDP prints the barcode of the ISBN it assigns, so the back keeps its box clear. Above the pages the pen draws the wrap as a proof with KDP's guides and as it prints, lists the figures KDP's cover calculator gives, and reads the book's keywords and description against KDP's rules.
+
+## Method
+
+### 1 · The cover's type
+
+<Excerpt region="cover-type" />
+
+The [short answer](#the-short-answer) names `kdp-paperback-cream`, one of Postext's [print-on-demand profiles](/en/docs/print-covers#print-on-demand): it brings KDP's bleed of 0.125 in, its spine of 0.0025 in a page on cream paper and the box on the back where KDP sets its barcode. The cover styles only give the type. The back's frame runs across the whole safe area of the panel, so the blurb keeps a measure of 112 mm with `indent` and `endIndent`, and `verticalAlign` centres it in the space above the barcode box.
+
+### 2 · The book block at 6 × 9 in
+
+<Excerpt region="pages" />
+
+The trim is KDP's most common one, 152.4 × 228.6 mm, with a wider inside margin for the binding. The title page and the openers set their text from the front matter and from heading attributes (`{attr.imprint}`, `{attr.motto}`, `{attr.part}`), so the Markdown carries the words and the config the places.
+
+### 3 · The page count of the whole novel
+
+<Excerpt region="count" />
+
+The pen lays out nine pages: the front matter, the foreword and the first letter, cut between two paragraphs. The spine needs the whole book, so the count is worked out from the words a body page of this design holds and the length of the whole text. The English edition comes to 232 pages, which gives a spine of 0.580 in (14.73 mm). This is an estimate. Lay out the whole book and pass `book.pages` instead of the number, and the spine follows the real count.
+
+### 4 · The wrap at KDP's measures
+
+<Excerpt region="sheet" />
+
+`buildCover` takes the page count, the front matter and the cover Markdown, and returns a document whose one page is the wrap: 12.830 × 9.250 in in English, bleed included. `barcodeBy: 'printer'` leaves KDP's 2 × 1.2 in box empty, 0.25 in from the spine fold and from the foot, and the back's text frame ends above it. At 232 pages the spine takes its lettering; under 79 pages KDP allows none, and the check `spineTextTooFewPages` would say so.
+
+### 5 · A proof with KDP's guides
+
+<Excerpt region="proof" />
+
+`coverGuideShapes` returns the trim, the folds, each panel's safe area and the barcode box in mm on the sheet, and `paintGuides` draws them over the rendered wrap. The first figure is the one to lay next to the template KDP's calculator gives for the same trim, paper and page count. The PDF carries the pages and then the wrap at its own size, without guides.
+
+### 6 · The calculator's figures and the listing
+
+<Excerpt region="calculator" />
+
+The table gives the measures KDP's calculator asks for, in inches and in millimetres. The listing comes from the front matter of the content: seven keywords, each with its size in UTF-8 bytes against KDP's 50, and the description as a phone shows it before **Read more**. The [listing checks](/en/docs/print-covers#the-books-listing) find nothing in this one, so the panel shows the green line.
+
+## Variations
+
+### Put a keyword KDP refuses in the listing
+
+`bestselling` is one of the claims KDP does not allow, and the green line becomes `listingKeywordBanned`. A keyword made only of the title's or the author's words, such as `juan valera`, gives `listingKeywordInTitle` instead.
+
+```diff
+ keywords:
+   - "nineteenth-century Spanish novel"
+   …
+-  - "classic love story"
++  - "bestselling Spanish classic"
+```
+
+### Set the book's own barcode in the box
+
+With an ISBN of the book and `barcodeBy: 'book'`, the box is filled with its barcode instead of being left for KDP's.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
+-    barcodeBy: 'printer' }],
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++    isbn: '978-84-0000-225-1', barcodeBy: 'book' }],
+```
+
+### Print on white paper
+
+KDP's white paper is thinner, 0.002252 in a page, so the same 232 pages give a spine of 0.522 in.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-white',
+```
+
+## Pitfalls
+
+- The page count here is an estimate from a sample of the book. KDP measures the spine on the file you upload, so build the final cover from the laid-out book.
+- Anything the design places in the barcode box (the painting, a logo, a text box) is reported as `coverBarcodeZoneBusy`: KDP's white box would print over it.
+- The profile's figures come from KDP's help pages. When KDP's own template differs, the template wins: write its spine in the version's `spineOverride`.

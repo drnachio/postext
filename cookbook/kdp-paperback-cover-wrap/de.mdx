@@ -1,0 +1,91 @@
+---
+title: "Ein KDP-Paperback mit Andruck und Shop-Eintrag"
+summary: "Pepita Jiménez als KDP-Paperback in 6 × 9 in auf cremefarbenem Papier: der Bogen in KDPs Maßen, ein Andruck mit Hilfslinien, die Werte, der Eintrag geprüft."
+plain: "Ein kurzer spanischer Roman als Paperback, das Amazon auf Bestellung druckt: der Umschlag flach ausgebreitet, derselbe mit den Hilfslinien der Druckerei darüber, seine Maße, dazu Suchbegriffe und Shop-Text nach Amazons Regeln geprüft."
+description: "Das KDP-Paperback-Profil von Postext: der Umschlagbogen mit KDPs Beschnitt und Rücken, das Strichcodefeld frei, Andruck mit Hilfslinien, geprüfter Eintrag."
+question: "Wie mache ich den Umschlag für ein KDP-Paperback mit den Maßen aus KDPs Umschlagrechner?"
+aliases: ["KDP-Umschlag", "Amazon KDP Paperback", "Umschlagrechner", "KDP-Vorlage", "Print-on-Demand-Umschlag", "KDP-Schlüsselwörter", "KDP cover", "cover calculator"]
+pageNotes: { "10": "Der Umschlagbogen flach ausgebreitet. Links die Rückseite, olivschwarz, mit zwei Absätzen in Creme über den Roman, einer Zeile in goldener Kursive, Every one says she is very beautiful, einem Absatz über Juan Valera und einer kleinen goldenen Notiz; unten bleibt die Rückseite leer, dort druckt KDP seinen Strichcode. Ein schmaler Rücken mit Pepita Ximenez · Juan Valera. Rechts die Vorderseite: der Name des Autors in Gold, der Titel Pepita Ximenez in großer cremefarbener Schrift und A novel in goldener Kursive auf dem dunklen Grund, darunter ein Gemälde eines blühenden andalusischen Obstgartens, eine junge Witwe in schwarzer Spitze an einem steinernen Brunnen und ein Seminarist in Soutane, der sie zwischen den Bäumen beobachtet." }
+---
+
+## Was Sie setzen
+
+*Pepita Jiménez*, Juan Valeras Roman von 1874, als Paperback in 6 × 9 in, gedruckt von Amazon KDP auf cremefarbenem Papier: die englische Übersetzung von 1886 in der einen Ausgabe, Valeras Spanisch in der anderen. Die Seiten bringen ein Titelblatt, das Impressum, das Vorwort des Herausgebers unter einem lateinischen Motto und den ersten Brief von Luis de Vargas an seinen Onkel. Der Umschlag ist ein einziger Bogen. Ein olivschwarzer Grund läuft über Rückseite und Rücken, ein Gemälde des Obstgartens füllt den unteren Teil der Vorderseite, und darüber steht der Titel in Creme. KDP druckt den Strichcode der ISBN, die es vergibt, deshalb hält die Rückseite dieses Feld frei. Über den Seiten zeichnet der Pen den Bogen als Andruck mit KDPs Hilfslinien und so, wie er gedruckt wird, listet die Werte aus KDPs Umschlagrechner auf und prüft die Suchbegriffe und die Beschreibung des Buchs nach KDPs Regeln.
+
+## Zubereitung
+
+### 1 · Die Schrift des Umschlags
+
+<Excerpt region="cover-type" />
+
+[Die kurze Antwort](#die-kurze-antwort) nennt `kdp-paperback-cream`, eines der [Print-on-Demand-Profile](/de/docs/print-covers#print-on-demand) von Postext: Es bringt KDPs Beschnitt von 0,125 in, seinen Rücken von 0,0025 in je Seite auf cremefarbenem Papier und das Feld auf der Rückseite, in das KDP seinen Strichcode setzt. Die Umschlagstile legen nur die Schrift fest. Der Rahmen der Rückseite reicht über den ganzen Sicherheitsbereich der Fläche, also hält der Klappentext mit `indent` und `endIndent` eine Satzbreite von 112 mm, und `verticalAlign` zentriert ihn im Raum über dem Strichcodefeld.
+
+### 2 · Der Buchblock in 6 × 9 in
+
+<Excerpt region="pages" />
+
+Das Format ist KDPs gängigstes, 152,4 × 228,6 mm, mit einem breiteren Innensteg für die Bindung. Titelblatt und Auftaktseiten nehmen ihren Text aus den Metadaten und aus Attributen der Überschriften (`{attr.imprint}`, `{attr.motto}`, `{attr.part}`): Das Markdown liefert die Wörter, die Konfiguration die Plätze.
+
+### 3 · Die Seitenzahl des ganzen Romans
+
+<Excerpt region="count" />
+
+Der Pen setzt neun Seiten: die Titelei, das Vorwort und den ersten Brief, zwischen zwei Absätzen getrennt. Der Rücken braucht das ganze Buch, also wird die Zahl aus den Wörtern berechnet, die eine Textseite dieses Layouts fasst, und aus der Länge des ganzen Texts. Die englische Ausgabe kommt auf 232 Seiten, das ergibt einen Rücken von 0,580 in (14,73 mm). Das ist eine Schätzung. Setzen Sie das ganze Buch und übergeben Sie `book.pages` statt der Zahl, dann folgt der Rücken der tatsächlichen Seitenzahl.
+
+### 4 · Der Bogen in KDPs Maßen
+
+<Excerpt region="sheet" />
+
+`buildCover` nimmt die Seitenzahl, die Metadaten und das Markdown des Umschlags und gibt ein Dokument zurück, dessen einzige Seite der Bogen ist: 12,830 × 9,250 in auf Englisch, mit Beschnitt. `barcodeBy: 'printer'` lässt KDPs Feld von 2 × 1,2 in leer, 0,25 in vom Rückenfalz und vom Fuß entfernt, und der Textrahmen der Rückseite endet darüber. Bei 232 Seiten bekommt der Rücken seine Beschriftung; unter 79 Seiten erlaubt KDP keine, und die Prüfung `spineTextTooFewPages` würde es melden.
+
+### 5 · Ein Andruck mit KDPs Hilfslinien
+
+<Excerpt region="proof" />
+
+`coverGuideShapes` liefert Endformat, Falze, den Sicherheitsbereich jeder Fläche und das Strichcodefeld in mm auf dem Bogen, und `paintGuides` zeichnet sie über den gerenderten Bogen. Die erste Abbildung legen Sie neben die Vorlage, die KDPs Rechner für dasselbe Format, Papier und dieselbe Seitenzahl ausgibt. Das PDF enthält die Seiten und danach den Bogen in seiner eigenen Größe, ohne Hilfslinien.
+
+### 6 · Die Werte des Rechners und der Eintrag
+
+<Excerpt region="calculator" />
+
+Die Tabelle gibt die Maße, nach denen KDPs Rechner fragt, in Zoll und in Millimetern. Der Eintrag kommt aus den Metadaten des Inhalts: sieben Suchbegriffe, jeder mit seiner Größe in UTF-8-Bytes gegen KDPs Grenze von 50, und die Beschreibung so, wie ein Smartphone sie vor **Read more** zeigt. Die [Prüfungen des Eintrags](/de/docs/print-covers#der-shop-eintrag-des-buchs) finden hier nichts, also zeigt das Panel die grüne Zeile.
+
+## Varianten
+
+### Einen Suchbegriff eintragen, den KDP ablehnt
+
+`bestselling` gehört zu den Werbeaussagen, die KDP nicht zulässt, und aus der grünen Zeile wird `listingKeywordBanned`. Ein Suchbegriff nur aus Wörtern des Titels oder des Autors, etwa `juan valera`, ergibt stattdessen `listingKeywordInTitle`.
+
+```diff
+ keywords:
+   - "nineteenth-century Spanish novel"
+   …
+-  - "classic love story"
++  - "bestselling Spanish classic"
+```
+
+### Den eigenen Strichcode des Buchs ins Feld setzen
+
+Mit einer ISBN des Buchs und `barcodeBy: 'book'` wird das Feld mit dessen Strichcode gefüllt, statt für den von KDP frei zu bleiben.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
+-    barcodeBy: 'printer' }],
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++    isbn: '978-84-0000-225-1', barcodeBy: 'book' }],
+```
+
+### Auf weißem Papier drucken
+
+KDPs weißes Papier ist dünner, 0,002252 in je Seite, also ergeben dieselben 232 Seiten einen Rücken von 0,522 in.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-white',
+```
+
+## Häufige Fehler
+
+- Die Seitenzahl ist hier aus einer Probe des Buchs geschätzt. KDP misst den Rücken an der hochgeladenen Datei, bauen Sie den endgültigen Umschlag also aus dem gesetzten Buch.
+- Alles, was das Layout in das Strichcodefeld setzt (das Gemälde, ein Logo, ein Textfeld), wird als `coverBarcodeZoneBusy` gemeldet: KDPs weißes Feld würde darüber gedruckt.
+- Die Werte des Profils stammen aus KDPs Hilfeseiten. Weicht KDPs eigene Vorlage ab, gilt die Vorlage: Tragen Sie ihren Rücken in `spineOverride` der Version ein.

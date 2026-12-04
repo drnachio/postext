@@ -1,0 +1,91 @@
+---
+title: "Un broché KDP avec son épreuve et sa fiche de vente"
+summary: "Pepita Jiménez en broché KDP de 6 × 9 in sur papier crème : la feuille aux mesures de KDP, une épreuve avec repères, les chiffres et la fiche vérifiée."
+plain: "Un court roman espagnol en broché imprimé à la demande par Amazon : la couverture à plat, la même avec les repères de l’imprimeur par-dessus, ses mesures, et les mots-clés et la description de la boutique vérifiés selon les règles d’Amazon."
+description: "Le profil broché KDP de Postext : la feuille avec le fond perdu et le dos de KDP, la zone du code-barres libre, l’épreuve et la fiche vérifiée."
+question: "Comment faire la couverture d’un broché KDP aux mesures du calculateur de couverture de KDP ?"
+aliases: ["couverture KDP", "broché Amazon KDP", "calculateur de couverture", "gabarit KDP", "couverture impression à la demande", "mots-clés KDP", "KDP cover", "cover calculator"]
+pageNotes: { "10": "La feuille de couverture à plat. À gauche la quatrième, noir olive, avec deux paragraphes en crème sur le roman, une ligne en italique doré, Every one says she is very beautiful, un paragraphe sur Juan Valera et une petite note dorée ; le bas de la quatrième est vide, là où KDP imprime son code-barres. Un dos étroit titré Pepita Ximenez · Juan Valera. À droite la première : le nom de l’auteur en doré, le titre Pepita Ximenez en grands caractères crème et A novel en italique doré sur le fond sombre, et dessous une peinture d’un verger andalou en fleur, une jeune veuve en dentelle noire près d’une fontaine de pierre et un séminariste en soutane qui l’observe depuis les arbres." }
+---
+
+## Ce que vous allez composer
+
+*Pepita Jiménez*, le roman de Juan Valera paru en 1874, en broché de 6 × 9 in imprimé par Amazon KDP sur papier crème : la traduction anglaise de 1886 dans une édition, le texte espagnol de Valera dans l’autre. Les pages donnent une page de titre, les mentions légales, l’avant-propos de l’éditeur sous une devise latine et la première des lettres de Luis de Vargas à son oncle. La couverture tient sur une seule feuille. Un fond noir olive court sur la quatrième et le dos, une peinture du verger remplit le bas de la première et le titre se détache en crème au-dessus. KDP imprime le code-barres de l’ISBN qu’il attribue, donc la quatrième laisse sa zone libre. Au-dessus des pages, le pen dessine la feuille en épreuve avec les repères de KDP et telle qu’elle s’imprime, donne les chiffres du calculateur de couverture de KDP et vérifie les mots-clés et la description du livre selon les règles de KDP.
+
+## Préparation
+
+### 1 · Les caractères de la couverture
+
+<Excerpt region="cover-type" />
+
+[La réponse courte](#la-réponse-courte) nomme `kdp-paperback-cream`, l’un des [profils d’impression à la demande](/fr/docs/print-covers#impression-à-la-demande) de Postext : il apporte le fond perdu de KDP, 0,125 in, son dos de 0,0025 in par page sur papier crème et la zone de la quatrième où KDP place son code-barres. Les styles de couverture ne donnent que les caractères. Le cadre de la quatrième couvre toute la zone de sécurité du panneau, si bien que le résumé garde une justification de 112 mm grâce à `indent` et `endIndent`, et `verticalAlign` le centre dans l’espace au-dessus de la zone du code-barres.
+
+### 2 · Le corps du livre en 6 × 9 in
+
+<Excerpt region="pages" />
+
+C’est le format le plus courant chez KDP, 152,4 × 228,6 mm, avec une marge intérieure plus large pour la reliure. La page de titre et les ouvertures prennent leur texte dans les métadonnées et dans les attributs des titres (`{attr.imprint}`, `{attr.motto}`, `{attr.part}`) : le Markdown porte les mots, la configuration les places.
+
+### 3 · Le nombre de pages du roman entier
+
+<Excerpt region="count" />
+
+Le pen compose neuf pages : les pages liminaires, l’avant-propos et la première lettre, coupée entre deux paragraphes. Le dos a besoin du livre entier, donc le compte se calcule à partir des mots que contient une page courante de cette maquette et de la longueur du texte complet. L’édition anglaise arrive à 232 pages, soit un dos de 0,580 in (14,73 mm). C’est une estimation. Composez le livre entier et passez `book.pages` à la place du nombre : le dos suivra le compte réel.
+
+### 4 · La feuille aux mesures de KDP
+
+<Excerpt region="sheet" />
+
+`buildCover` prend le nombre de pages, les métadonnées et le Markdown de la couverture, et renvoie un document dont l’unique page est la feuille : 12,830 × 9,250 in en anglais, fond perdu compris. `barcodeBy: 'printer'` laisse vide la zone de 2 × 1,2 in de KDP, à 0,25 in du pli du dos et du pied, et le cadre de texte de la quatrième s’arrête au-dessus. À 232 pages, le dos reçoit son titre ; sous 79 pages KDP n’en autorise aucun, et la vérification `spineTextTooFewPages` le signalerait.
+
+### 5 · Une épreuve avec les repères de KDP
+
+<Excerpt region="proof" />
+
+`coverGuideShapes` renvoie la coupe, les plis, la zone de sécurité de chaque panneau et la zone du code-barres en mm sur la feuille, et `paintGuides` les trace par-dessus la feuille rendue. La première figure est celle à poser à côté du gabarit que donne le calculateur de KDP pour le même format, le même papier et le même nombre de pages. Le PDF contient les pages puis la feuille à sa propre taille, sans repères.
+
+### 6 · Les chiffres du calculateur et la fiche
+
+<Excerpt region="calculator" />
+
+Le tableau donne les mesures que demande le calculateur de KDP, en pouces et en millimètres. La fiche vient des métadonnées du contenu : sept mots-clés, chacun avec sa taille en octets UTF-8 face aux 50 de KDP, et la description telle qu’un téléphone l’affiche avant **Read more**. Les [vérifications de la fiche](/fr/docs/print-covers#la-fiche-de-vente-du-livre) ne trouvent rien ici, et le panneau affiche la ligne verte.
+
+## Variantes
+
+### Mettre dans la fiche un mot-clé que KDP refuse
+
+`bestselling` fait partie des arguments que KDP interdit, et la ligne verte devient `listingKeywordBanned`. Un mot-clé fait seulement de mots du titre ou de l’auteur, comme `juan valera`, donne plutôt `listingKeywordInTitle`.
+
+```diff
+ keywords:
+   - "nineteenth-century Spanish novel"
+   …
+-  - "classic love story"
++  - "bestselling Spanish classic"
+```
+
+### Placer le code-barres du livre dans la zone
+
+Avec un ISBN propre au livre et `barcodeBy: 'book'`, la zone reçoit son code-barres au lieu d’être laissée à celui de KDP.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
+-    barcodeBy: 'printer' }],
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++    isbn: '978-84-0000-225-1', barcodeBy: 'book' }],
+```
+
+### Imprimer sur papier blanc
+
+Le papier blanc de KDP est plus fin, 0,002252 in par page, et les mêmes 232 pages donnent un dos de 0,522 in.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-white',
+```
+
+## Erreurs fréquentes
+
+- Ici, le nombre de pages est estimé à partir d’un extrait du livre. KDP mesure le dos sur le fichier que vous envoyez : construisez la couverture définitive à partir du livre composé.
+- Tout ce que la maquette place dans la zone du code-barres (la peinture, un logo, un bloc de texte) est signalé par `coverBarcodeZoneBusy` : le cadre blanc de KDP s’imprimerait par-dessus.
+- Les chiffres du profil viennent des pages d’aide de KDP. Si le gabarit de KDP diffère, c’est le gabarit qui fait foi : reportez son dos dans le `spineOverride` de la version.

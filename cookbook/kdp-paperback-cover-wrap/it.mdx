@@ -1,0 +1,91 @@
+---
+title: "Una brossura KDP con la sua prova e la scheda di vendita"
+summary: "Pepita Jiménez in brossura KDP da 6 × 9 in su carta crema: il foglio con le misure di KDP, una prova con le guide, le cifre e la scheda controllata."
+plain: "Un breve romanzo spagnolo in brossura stampato su richiesta da Amazon: la copertina stesa, la stessa con le linee guida della tipografia sopra, le sue misure, e parole chiave e descrizione del negozio controllate con le regole di Amazon."
+description: "Il profilo brossura KDP di Postext: il foglio con l’abbondanza e il dorso di KDP, il riquadro del codice a barre libero, la prova e la scheda controllata."
+question: "Come preparo la copertina di una brossura KDP con le misure del calcolatore di copertine di KDP?"
+aliases: ["copertina KDP", "brossura Amazon KDP", "calcolatore di copertine", "modello KDP", "copertina per stampa su richiesta", "parole chiave KDP", "KDP cover", "cover calculator"]
+pageNotes: { "10": "Il foglio di copertina steso. A sinistra la quarta, nero oliva, con due paragrafi in crema sul romanzo, una riga in corsivo dorato, Every one says she is very beautiful, un paragrafo su Juan Valera e una piccola nota dorata; la parte bassa della quarta è vuota, dove KDP stampa il suo codice a barre. Un dorso stretto con Pepita Ximenez · Juan Valera. A destra la prima: il nome dell’autore in oro, il titolo Pepita Ximenez in grandi lettere crema e A novel in corsivo dorato sul fondo scuro, e sotto un dipinto di un frutteto andaluso in fiore, una giovane vedova in pizzo nero accanto a una fontana di pietra e un seminarista in tonaca che la osserva tra gli alberi." }
+---
+
+## Che cosa comporrai
+
+*Pepita Jiménez*, il romanzo di Juan Valera del 1874, in brossura da 6 × 9 in stampata da Amazon KDP su carta crema: la traduzione inglese del 1886 in un’edizione, lo spagnolo di Valera nell’altra. Le pagine contengono un frontespizio, il colophon, la prefazione del curatore sotto un motto latino e la prima delle lettere di Luis de Vargas allo zio. La copertina è un unico foglio. Un fondo nero oliva corre sulla quarta e sul dorso, un dipinto del frutteto riempie la parte bassa della prima e sopra il titolo spicca in crema. KDP stampa il codice a barre dell’ISBN che assegna, quindi la quarta lascia libero il suo riquadro. Sopra le pagine, il pen disegna il foglio come prova con le guide di KDP e come si stampa, elenca le cifre del calcolatore di copertine di KDP e controlla le parole chiave e la descrizione del libro con le regole di KDP.
+
+## Preparazione
+
+### 1 · I caratteri della copertina
+
+<Excerpt region="cover-type" />
+
+[La risposta breve](#la-risposta-breve) nomina `kdp-paperback-cream`, uno dei [profili di stampa su richiesta](/it/docs/print-covers#stampa-su-richiesta) di Postext: porta l’abbondanza di KDP di 0,125 in, il suo dorso di 0,0025 in per pagina su carta crema e il riquadro della quarta dove KDP mette il codice a barre. Gli stili di copertina danno solo i caratteri. La cornice della quarta occupa tutta l’area di sicurezza del pannello, così il testo di quarta mantiene una giustezza di 112 mm con `indent` e `endIndent`, e `verticalAlign` lo centra nello spazio sopra il riquadro del codice.
+
+### 2 · Il blocco del libro a 6 × 9 in
+
+<Excerpt region="pages" />
+
+Il formato è il più comune di KDP, 152,4 × 228,6 mm, con un margine interno più largo per la legatura. Il frontespizio e le aperture prendono il testo dai metadati e dagli attributi dei titoli (`{attr.imprint}`, `{attr.motto}`, `{attr.part}`): il Markdown porta le parole, la configurazione i posti.
+
+### 3 · Le pagine del romanzo intero
+
+<Excerpt region="count" />
+
+Il pen compone nove pagine: le pagine preliminari, la prefazione e la prima lettera, interrotta tra due paragrafi. Il dorso ha bisogno del libro intero, quindi il conto si ricava dalle parole che contiene una pagina di testo di questo progetto e dalla lunghezza del testo completo. L’edizione inglese arriva a 232 pagine, che danno un dorso di 0,580 in (14,73 mm). È una stima. Componi il libro intero e passa `book.pages` al posto del numero, e il dorso seguirà il conto reale.
+
+### 4 · Il foglio con le misure di KDP
+
+<Excerpt region="sheet" />
+
+`buildCover` riceve il numero di pagine, i metadati e il Markdown della copertina, e restituisce un documento la cui unica pagina è il foglio: 12,830 × 9,250 in nell’edizione inglese, abbondanza compresa. `barcodeBy: 'printer'` lascia vuoto il riquadro di 2 × 1,2 in di KDP, a 0,25 in dalla piega del dorso e dal piede, e la cornice di testo della quarta finisce sopra. Con 232 pagine il dorso riceve la sua scritta; sotto le 79 pagine KDP non ne ammette, e il controllo `spineTextTooFewPages` lo segnalerebbe.
+
+### 5 · Una prova con le guide di KDP
+
+<Excerpt region="proof" />
+
+`coverGuideShapes` restituisce il rifilo, le pieghe, l’area di sicurezza di ogni pannello e il riquadro del codice in mm sul foglio, e `paintGuides` li disegna sopra il foglio renderizzato. La prima figura è quella da mettere accanto al modello che il calcolatore di KDP fornisce per lo stesso formato, la stessa carta e lo stesso numero di pagine. Il PDF contiene le pagine e poi il foglio alla sua misura, senza guide.
+
+### 6 · Le cifre del calcolatore e la scheda
+
+<Excerpt region="calculator" />
+
+La tabella dà le misure che chiede il calcolatore di KDP, in pollici e in millimetri. La scheda viene dai metadati del contenuto: sette parole chiave, ognuna con la sua dimensione in byte UTF-8 rispetto ai 50 di KDP, e la descrizione come la mostra un telefono prima di **Read more**. I [controlli della scheda](/it/docs/print-covers#la-scheda-di-vendita) qui non trovano nulla, quindi il pannello mostra la riga verde.
+
+## Varianti
+
+### Metti nella scheda una parola chiave che KDP rifiuta
+
+`bestselling` è una delle affermazioni che KDP non consente, e la riga verde diventa `listingKeywordBanned`. Una parola chiave fatta solo di parole del titolo o dell’autore, come `juan valera`, dà invece `listingKeywordInTitle`.
+
+```diff
+ keywords:
+   - "nineteenth-century Spanish novel"
+   …
+-  - "classic love story"
++  - "bestselling Spanish classic"
+```
+
+### Metti nel riquadro il codice a barre del libro
+
+Con un ISBN del libro e `barcodeBy: 'book'`, il riquadro riceve il suo codice a barre invece di restare libero per quello di KDP.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
+-    barcodeBy: 'printer' }],
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++    isbn: '978-84-0000-225-1', barcodeBy: 'book' }],
+```
+
+### Stampa su carta bianca
+
+La carta bianca di KDP è più sottile, 0,002252 in per pagina, e le stesse 232 pagine danno un dorso di 0,522 in.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-white',
+```
+
+## Errori frequenti
+
+- Qui il numero di pagine è una stima fatta su un campione del libro. KDP misura il dorso sul file che carichi, quindi costruisci la copertina definitiva dal libro composto.
+- Tutto ciò che il progetto mette nel riquadro del codice (il dipinto, un logo, una casella di testo) viene segnalato come `coverBarcodeZoneBusy`: il riquadro bianco di KDP ci verrebbe stampato sopra.
+- Le cifre del profilo vengono dalle pagine di aiuto di KDP. Se il modello di KDP non coincide, vale il modello: scrivi il suo dorso in `spineOverride` della versione.

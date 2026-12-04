@@ -1,0 +1,880 @@
+{
+  "schemaVersion": 1,
+  "slug": "one-cover-three-printers",
+  "sourceHash": "9954a7e6a039c2fc032e93937eb8eb6a7b11831f73cedebf387ea27d95b59eeb",
+  "engine": {
+    "postext": "1.104.0",
+    "postextPdf": "1.104.0",
+    "source": "npm"
+  },
+  "chrome": "158.0.8127.89",
+  "capturedAt": "2026-12-04T19:34:17.640Z",
+  "variants": {
+    "en": {
+      "hash8": "6d6d0928",
+      "vdtHash": "2db06e19df8030469029c8ed56285e98572ccac3",
+      "timings": {
+        "importMs": 2471,
+        "fontsMs": 76,
+        "buildMs": 112,
+        "totalMs": 3486,
+        "builds": 4
+      },
+      "specimen": {
+        "trimMm": [
+          152.4,
+          228.6
+        ],
+        "dpi": 300,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Source Serif 4",
+          "sizePt": 10.3,
+          "leadingPt": 15
+        },
+        "families": [
+          "Fraunces",
+          "Source Sans 3",
+          "Source Serif 4"
+        ],
+        "pages": 11,
+        "ownLines": 220
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1500,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 12676,
+          "alt": "Opening page 1: Marianela."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1500,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 32780,
+          "alt": "Opening page 2: Rights."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1500,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 104930,
+          "alt": "Opening page 3: Gone Astray."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 159640,
+          "alt": "Page 4."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 173240,
+          "alt": "Page 5."
+        },
+        {
+          "n": 9,
+          "label": "1",
+          "role": "composed",
+          "w": 1000,
+          "h": 745,
+          "file": "p09.webp",
+          "strip": "p09.s.webp",
+          "bytes": 65196,
+          "alt": "Page 1."
+        },
+        {
+          "n": 10,
+          "label": "1",
+          "role": "composed",
+          "w": 1000,
+          "h": 745,
+          "file": "p10.webp",
+          "strip": "p10.s.webp",
+          "bytes": 71162,
+          "alt": "Page 1."
+        },
+        {
+          "n": 11,
+          "label": "1",
+          "role": "composed",
+          "w": 1000,
+          "h": 755,
+          "file": "p11.webp",
+          "strip": "p11.s.webp",
+          "bytes": 63842,
+          "alt": "Page 1."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          null,
+          5
+        ],
+        [
+          null,
+          6
+        ],
+        [
+          null,
+          7
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "screenshot"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "one-cover-three-printers.pdf",
+        "bytes": 408986,
+        "pages": 11
+      },
+      "sandbox": {
+        "file": "one-cover-three-printers.postext",
+        "bytes": 326762,
+        "folio": "3b4457b5",
+        "keep": "first",
+        "pages": 8,
+        "chapters": [
+          {
+            "pages": 8,
+            "hash": "88586b2135ed78c5",
+            "lines": "054a994f6878a235"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildCover",
+          "buildDocumentWithFonts",
+          "coverGuideShapes",
+          "decompressWoff2",
+          "inlineSvgFonts",
+          "paintGuides",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "cover",
+          "cover.background",
+          "cover.image",
+          "cover.image.area",
+          "cover.image.resourceId",
+          "cover.textBoxes",
+          "cover.textBoxes[].anchor",
+          "cover.textBoxes[].name",
+          "cover.textBoxes[].rect",
+          "cover.verticalAlign",
+          "cover.verticalAlign.back",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].overflow",
+          "footer.elements[].pages",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].align",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].overflow",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].footer",
+          "headingStyles[].footer.elements",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].numbered",
+          "headingStyles[].toc",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.textAlign",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].boldColor",
+          "paragraphStyles[].color",
+          "paragraphStyles[].endIndent",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].fontWeight",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].id",
+          "paragraphStyles[].indent",
+          "paragraphStyles[].italic",
+          "paragraphStyles[].italicColor",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "production",
+          "production.versions",
+          "production.versions[].barcodeBy",
+          "production.versions[].binding",
+          "production.versions[].id",
+          "production.versions[].isbn",
+          "production.versions[].name"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "cover",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "production"
+        ],
+        "configLeaves": 379,
+        "designElements": 13,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 1,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Fraunces",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Fraunces",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Fraunces",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "cover-sheet",
+          "cover-text-boxes",
+          "heading-attributes",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "print-on-demand",
+          "print-versions",
+          "resources",
+          "retail-listing",
+          "section-running-heads",
+          "unnumbered-headings"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.99
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "runtFixes": {
+          "count": 1,
+          "tracked": 1,
+          "worst": 5
+        },
+        "findings": [
+          {
+            "check": "C40",
+            "severity": "info",
+            "detail": "every element came back to its source: 18 block, 9 frame, 36 line"
+          },
+          {
+            "check": "C35",
+            "severity": "info",
+            "detail": "1 paragraph set a line short with tracking (worst −5‰): p. 5 −5‰ “And he bravely set out to test the law, and went…”"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "capture.sandbox keeps build 1 of 4: the bundle is that document alone"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "cover Markdown carried as cover.md"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: en, es"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "c0eded8f",
+      "vdtHash": "65b5d75ab6ed7ad29f44b1d8aa4ca72e718395dc",
+      "timings": {
+        "importMs": 348,
+        "fontsMs": 47,
+        "buildMs": 63,
+        "totalMs": 1203,
+        "builds": 4
+      },
+      "specimen": {
+        "trimMm": [
+          152.4,
+          228.6
+        ],
+        "dpi": 300,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Source Serif 4",
+          "sizePt": 10.3,
+          "leadingPt": 15
+        },
+        "families": [
+          "Fraunces",
+          "Source Sans 3",
+          "Source Serif 4"
+        ],
+        "pages": 11,
+        "ownLines": 220
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1500,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 12162,
+          "alt": "Página de apertura 1: Marianela."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "opener",
+          "w": 1000,
+          "h": 1500,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 35174,
+          "alt": "Página de apertura 2: Créditos."
+        },
+        {
+          "n": 3,
+          "label": "3",
+          "role": "opener",
+          "w": 1000,
+          "h": 1500,
+          "file": "p03.webp",
+          "strip": "p03.s.webp",
+          "bytes": 109622,
+          "alt": "Página de apertura 3: Perdido."
+        },
+        {
+          "n": 4,
+          "label": "4",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p04.webp",
+          "strip": "p04.s.webp",
+          "bytes": 163324,
+          "alt": "Página 4."
+        },
+        {
+          "n": 5,
+          "label": "5",
+          "role": "body",
+          "w": 1000,
+          "h": 1500,
+          "file": "p05.webp",
+          "strip": "p05.s.webp",
+          "bytes": 166362,
+          "alt": "Página 5."
+        },
+        {
+          "n": 9,
+          "label": "1",
+          "role": "composed",
+          "w": 1000,
+          "h": 745,
+          "file": "p09.webp",
+          "strip": "p09.s.webp",
+          "bytes": 64280,
+          "alt": "Página 1."
+        },
+        {
+          "n": 10,
+          "label": "1",
+          "role": "composed",
+          "w": 1000,
+          "h": 744,
+          "file": "p10.webp",
+          "strip": "p10.s.webp",
+          "bytes": 69282,
+          "alt": "Página 1."
+        },
+        {
+          "n": 11,
+          "label": "1",
+          "role": "composed",
+          "w": 1000,
+          "h": 755,
+          "file": "p11.webp",
+          "strip": "p11.s.webp",
+          "bytes": 63478,
+          "alt": "Página 1."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          null,
+          5
+        ],
+        [
+          null,
+          6
+        ],
+        [
+          null,
+          7
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "screenshot"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "pdf": {
+        "file": "one-cover-three-printers.pdf",
+        "bytes": 404954,
+        "pages": 11
+      },
+      "sandbox": {
+        "file": "one-cover-three-printers.postext",
+        "bytes": 326070,
+        "folio": "3b4457b5",
+        "keep": "first",
+        "pages": 8,
+        "chapters": [
+          {
+            "pages": 8,
+            "hash": "de3980334ba551e7",
+            "lines": "0ddae35ef4694518"
+          }
+        ]
+      },
+      "detected": {
+        "apis": [
+          "buildCover",
+          "buildDocumentWithFonts",
+          "coverGuideShapes",
+          "decompressWoff2",
+          "inlineSvgFonts",
+          "paintGuides",
+          "registerResourceImage",
+          "renderPageToCanvas",
+          "renderToPdf"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "cover",
+          "cover.background",
+          "cover.image",
+          "cover.image.area",
+          "cover.image.resourceId",
+          "cover.textBoxes",
+          "cover.textBoxes[].anchor",
+          "cover.textBoxes[].name",
+          "cover.textBoxes[].rect",
+          "cover.verticalAlign",
+          "cover.verticalAlign.back",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].overflow",
+          "footer.elements[].pages",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].align",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].overflow",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headingStyles",
+          "headingStyles[].advancedDesign",
+          "headingStyles[].advancedDesign.enabled",
+          "headingStyles[].advancedDesign.minHeight",
+          "headingStyles[].advancedDesign.slot",
+          "headingStyles[].breakBefore",
+          "headingStyles[].breakBefore.enabled",
+          "headingStyles[].breakBefore.parity",
+          "headingStyles[].footer",
+          "headingStyles[].footer.elements",
+          "headingStyles[].header",
+          "headingStyles[].header.elements",
+          "headingStyles[].id",
+          "headingStyles[].numbered",
+          "headingStyles[].toc",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.textAlign",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width",
+          "paragraphStyles",
+          "paragraphStyles[].boldColor",
+          "paragraphStyles[].color",
+          "paragraphStyles[].endIndent",
+          "paragraphStyles[].firstLineIndent",
+          "paragraphStyles[].fontFamily",
+          "paragraphStyles[].fontSize",
+          "paragraphStyles[].fontWeight",
+          "paragraphStyles[].hyphenation",
+          "paragraphStyles[].id",
+          "paragraphStyles[].indent",
+          "paragraphStyles[].italic",
+          "paragraphStyles[].italicColor",
+          "paragraphStyles[].lineHeight",
+          "paragraphStyles[].marginBottom",
+          "paragraphStyles[].marginTop",
+          "paragraphStyles[].textAlign",
+          "production",
+          "production.versions",
+          "production.versions[].barcodeBy",
+          "production.versions[].binding",
+          "production.versions[].id",
+          "production.versions[].isbn",
+          "production.versions[].name"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "cover",
+          "footer",
+          "header",
+          "headingStyles",
+          "headings",
+          "layout",
+          "locale",
+          "page",
+          "paragraphStyles",
+          "production"
+        ],
+        "configLeaves": 379,
+        "designElements": 13,
+        "directives": [
+          ":::paragraphs"
+        ],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 1,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Fraunces",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Fraunces",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Fraunces",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Source Sans 3",
+            "weight": 600,
+            "style": "normal"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Source Serif 4",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "cover-sheet",
+          "cover-text-boxes",
+          "heading-attributes",
+          "heading-styles",
+          "opener-design",
+          "page-background",
+          "page-role-filters",
+          "paragraph-styles",
+          "pdf-export",
+          "pdf-fonts",
+          "print-on-demand",
+          "print-versions",
+          "resources",
+          "retail-listing",
+          "section-running-heads",
+          "unnumbered-headings"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.81
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "C40",
+            "severity": "info",
+            "detail": "every element came back to its source: 18 block, 9 frame, 36 line"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "capture.sandbox keeps build 1 of 4: the bundle is that document alone"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "cover Markdown carried as cover.md"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          },
+          {
+            "check": "sandbox",
+            "severity": "info",
+            "detail": "book in several languages: es, en"
+          }
+        ]
+      }
+    }
+  }
+}

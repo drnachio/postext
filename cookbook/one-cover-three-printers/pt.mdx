@@ -1,0 +1,71 @@
+---
+title: "Uma capa para KDP, IngramSpark e Lulu"
+summary: "Marianela com um só projeto de capa construído três vezes: capa dura da KDP, brochura da IngramSpark e casewrap da Lulu, cada um com sua lombada."
+plain: "Um romance espanhol cuja capa é projetada uma vez e preparada para três gráficas de impressão sob demanda. As três folhas aparecem lado a lado na mesma escala, cada uma com sua lombada, seu tamanho e o que as verificações dizem dela."
+description: "Três perfis de impressão sob demanda a partir de uma capa do Postext: capa dura da KDP, brochura da IngramSpark com lombada estimada e casewrap da Lulu."
+question: "Como envio a mesma capa para KDP, IngramSpark e Lulu, cada uma com sua lombada e seu modelo?"
+aliases: ["capa para IngramSpark", "casewrap da Lulu", "capa dura da KDP", "modelo de capa", "mesma capa para várias gráficas", "largura da lombada", "IngramSpark cover", "KDP hardcover"]
+pageNotes: { "9": "A folha da capa dura da KDP aberta. À esquerda a contracapa, num vermelho-tijolo escuro, com dois parágrafos em creme sobre o romance e uma linha em itálico creme, I am blind, it is true, Señor; uma lombada estreita com Marianela · B. Pérez Galdós; à direita a capa, uma pintura de um rapaz alto de bengala que caminha de mãos dadas com uma menina descalça de xale por uma trilha acima dos degraus vermelhos de uma mina, ao pôr do sol, com o título Marianela em preto sobre o céu e o autor no pé. A folha é mais alta e mais larga que as outras duas: o revestimento dá a volta nos papelões.", "10": "A folha da brochura da IngramSpark: a mesma contracapa, a mesma lombada e a mesma capa, mais estreitas e mais baixas, com um código de barras do ISBN no pé da contracapa, junto à lombada.", "11": "A folha do casewrap da Lulu: de novo o mesmo projeto, do tamanho de uma capa dura, com a lombada mais larga das três." }
+---
+
+## O que você vai compor
+
+*Marianela*, o romance de Benito Pérez Galdós de 1878, num livro de 6 × 9 in, na tradução inglesa de Clara Bell, de 1883, e no espanhol de Galdós. As páginas trazem a folha de rosto, os créditos e o primeiro capítulo, em que um cirurgião oftalmologista perdido entre as minas de ferro de Socartes é guiado para fora por um rapaz cego. A capa é projetada uma vez: uma pintura de Pablo e Nela ocupando a capa toda, o título sobre o céu, a contracapa e a lombada no vermelho-tijolo da terra das minas. O pen a constrói três vezes, para uma capa dura da KDP, uma brochura da IngramSpark e um casewrap da Lulu, e põe as três folhas lado a lado na mesma escala com suas guias. Assim, uma lombada mais larga ou a dobra de uma capa dura aparecem como largura.
+
+## Preparo
+
+### 1 · A tipografia, uma vez para as três folhas
+
+<Excerpt region="cover-type" />
+
+A [resposta curta](#a-resposta-curta) tem três versões, cada uma com um dos [perfis de impressão sob demanda](/pt/docs/print-covers#impressão-sob-demanda), e um único `cover` para todas. As caixas do título e do autor ficam ancoradas no painel da capa, sem coordenadas, então cada folha as põe no próprio painel, que se desloca para a direita quando a lombada cresce. A contracapa fica centralizada no espaço do seu quadro de texto, que na KDP termina acima da caixa do código de barras.
+
+### 2 · O miolo em 6 × 9 in
+
+<Excerpt region="pages" />
+
+As três plataformas imprimem esse formato, então um só miolo serve para as três versões. A abertura do capítulo pega o número e o título do cabeçalho e de seus atributos, e a folha de rosto traz o crédito do tradutor de `{attr.credit}`.
+
+### 3 · As páginas do romance inteiro
+
+<Excerpt region="count" />
+
+O pen compõe oito páginas: as preliminares e o primeiro capítulo. As lombadas precisam do livro inteiro, então a contagem sai das palavras que cabem numa página de texto deste projeto e da extensão do texto completo: 170 páginas em inglês, 174 em espanhol. É uma estimativa, e todas as lombadas abaixo saem dela. Passe `book.pages` do livro inteiro e as lombadas seguirão a contagem real.
+
+### 4 · Uma folha para cada gráfica
+
+<Excerpt region="sheets" />
+
+`buildCover` roda uma vez por versão, com o mesmo Markdown de capa. Cada perfil mede a lombada do seu jeito. A capa dura laminada da KDP soma os papelões às páginas: 0,614 in (15,6 mm) na edição inglesa. A IngramSpark não publica fórmula, então o perfil dela estima 0,383 in (9,7 mm) a partir das páginas por polegada do papel creme. A Lulu lê sua tabela pelo número de páginas e dá 0,688 in (17,5 mm). O SVG do código de barras da versão da IngramSpark, a única com ISBN, é carregado com os dígitos na fonte das legendas.
+
+### 5 · As três folhas lado a lado
+
+<Excerpt region="compare" />
+
+Cada folha é desenhada a 1,4 px por mm com suas guias, e a legenda dá o número de páginas, a lombada, a folha inteira em polegadas e as verificações levantadas. A capa dura da KDP deixa livre sua caixa de 2 × 1,2 in para o código de barras que a KDP imprime, e nada do projeto entra nela. A folha da IngramSpark leva o código de barras do próprio livro, e a legenda mostra `spineEstimated`: baixe o modelo da IngramSpark e compare a lombada dele antes de imprimir. O casewrap da Lulu não tem ISBN, então não tem código de barras nem caixa. As duas capas duras têm cerca de 10,4 e 10,75 in de altura, contra 9,25 da brochura, porque o revestimento dá a volta nos papelões.
+
+## Variações
+
+### Escreva a lombada da IngramSpark a partir do modelo
+
+Quando o modelo que a IngramSpark envia para esse número de páginas dá outra largura, o `spineOverride` da versão a fixa, e a verificação passa a ser `spineOverridden` com os dois valores.
+
+```diff
+     { id: 'ingram', name: 'IngramSpark paperback', binding: 'ingramspark-paperback-creme',
+-      isbn: '978-84-0000-226-8' },
++      isbn: '978-84-0000-226-8', spineOverride: 9.9 },
+```
+
+### Faça da versão da Lulu uma brochura
+
+`lulu-paperback` mede a lombada como páginas ÷ 444 + 0,06 in, sem papelões nem dobra.
+
+```diff
+-    { id: 'lulu', name: 'Lulu casewrap', binding: 'lulu-casewrap' },
++    { id: 'lulu', name: 'Lulu paperback', binding: 'lulu-paperback' },
+```
+
+## Erros comuns
+
+- Um elemento do projeto posto na contracapa por coordenadas pode cair na caixa do código de barras da KDP numa folha e não em outra; a folha da KDP avisa então com `coverBarcodeZoneBusy`. Ancore as caixas nos painéis.
+- Aqui só uma versão tem ISBN. O SVG do código de barras tem o mesmo id de arquivo em todas as versões (`cover-isbn.svg`), então um pen que carrega os arquivos de duas versões com código de barras, como este faz, fica só com o último.

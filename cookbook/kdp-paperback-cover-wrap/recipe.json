@@ -1,0 +1,160 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 225,
+  "status": "published",
+  "chapter": "output",
+  "order": 350,
+  "level": 3,
+  "genres": [
+    "novel"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "print-on-demand",
+      "retail-listing",
+      "cover-sheet"
+    ],
+    "also": [
+      "covers",
+      "print-versions",
+      "cover-text-boxes",
+      "heading-styles",
+      "opener-design",
+      "design-elements",
+      "frontmatter",
+      "paragraph-styles",
+      "running-heads",
+      "resources",
+      "color-palette",
+      "pdf-export",
+      "canvas-rendering"
+    ]
+  },
+  "answers": [
+    "Q259",
+    "Q260"
+  ],
+  "gotchas": [],
+  "engine": {
+    "postext": "1.104.0",
+    "postextPdf": "1.104.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf",
+    "images"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": 10,
+    "card": "screenshot",
+    "selector": "#kdp figure:first-of-type canvas",
+    "viewport": {
+      "width": 1280,
+      "height": 1000
+    },
+    "doc": [
+      "first",
+      "last"
+    ],
+    "sandbox": "first",
+    "pages": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      10
+    ]
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "Pepita Ximenez, from the Spanish of Juan Valera, with an introduction by the author (D. Appleton and Company, New York, 1886), Project Gutenberg eBook #30236",
+          "es": "Pepita Ximenez, traducción inglesa de Pepita Jiménez de Juan Valera, con un prólogo del autor (D. Appleton and Company, Nueva York, 1886), libro electrónico n.º 30236 del Proyecto Gutenberg"
+        },
+        "who": "Juan Valera",
+        "source": "https://www.gutenberg.org/ebooks/30236",
+        "license": "PD"
+      },
+      {
+        "what": {
+          "en": "Pepita Jiménez (Madrid, J. Noguera, 1874), Project Gutenberg eBook #17223",
+          "es": "Pepita Jiménez (Madrid, J. Noguera, 1874), libro electrónico n.º 17223 del Proyecto Gutenberg"
+        },
+        "who": "Juan Valera",
+        "source": "https://www.gutenberg.org/ebooks/17223",
+        "license": "PD"
+      }
+    ],
+    "images": [
+      {
+        "what": {
+          "en": "The cover painting: a young widow in black with a sprig of orange blossom by a fountain in an Andalusian orchard, and a seminarian among the orange trees behind her, in oils",
+          "es": "La pintura de cubierta: una viuda joven de negro con una ramita de azahar junto a una fuente en una huerta andaluza, y un seminarista entre los naranjos, detrás de ella, al óleo"
+        },
+        "who": "Generated With Diffusion Models",
+        "license": "original",
+        "file": "pepita-1024.jpg"
+      }
+    ],
+    "fonts": [
+      {
+        "family": "Spectral",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Playfair Display",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Work Sans",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-04",
+  "updated": "2026-12-04",
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 80,
+      "bulk": 1.6,
+      "shade": "#f7f0e0"
+    },
+    "surface": {
+      "type": "walnut",
+      "color": "#5a4632"
+    },
+    "lighting": {
+      "environment": "studio",
+      "intensity": 1
+    }
+  }
+}

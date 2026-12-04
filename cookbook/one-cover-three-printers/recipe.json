@@ -1,0 +1,169 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 226,
+  "status": "published",
+  "chapter": "output",
+  "order": 360,
+  "level": 3,
+  "genres": [
+    "novel"
+  ],
+  "outputs": [
+    "canvas",
+    "pdf"
+  ],
+  "features": {
+    "primary": [
+      "print-on-demand",
+      "cover-sheet",
+      "print-versions"
+    ],
+    "also": [
+      "covers",
+      "cover-text-boxes",
+      "retail-listing",
+      "heading-styles",
+      "opener-design",
+      "design-elements",
+      "frontmatter",
+      "paragraph-styles",
+      "running-heads",
+      "resources",
+      "color-palette",
+      "pdf-export",
+      "canvas-rendering"
+    ]
+  },
+  "answers": [
+    "Q261",
+    "Q259"
+  ],
+  "gotchas": [],
+  "engine": {
+    "postext": "1.104.0",
+    "postextPdf": "1.104.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "pdf",
+    "images"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": 9,
+    "card": "screenshot",
+    "selector": "#printers",
+    "viewport": {
+      "width": 1280,
+      "height": 1000
+    },
+    "doc": [
+      "first",
+      1,
+      2,
+      "last"
+    ],
+    "sandbox": "first",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      9,
+      10,
+      11
+    ]
+  },
+  "downloads": {
+    "pdf": true
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [
+      {
+        "what": {
+          "en": "Marianela, by B. Perez Galdós, from the Spanish by Clara Bell (William S. Gottsberger, New York, 1883), Project Gutenberg eBook #48818",
+          "es": "Marianela, de B. Pérez Galdós, en la traducción inglesa de Clara Bell (William S. Gottsberger, Nueva York, 1883), libro electrónico n.º 48818 del Proyecto Gutenberg"
+        },
+        "who": "Clara Bell",
+        "source": "https://www.gutenberg.org/ebooks/48818",
+        "license": "PD"
+      },
+      {
+        "what": {
+          "en": "Marianela (Madrid, 1878), chapter I, as transcribed on Wikisource from the copy in the Biblioteca Digital Hispánica, with the spelling of 1878",
+          "es": "Marianela (Madrid, 1878), capítulo I, según la transcripción de Wikisource del ejemplar de la Biblioteca Digital Hispánica, con la ortografía de 1878"
+        },
+        "who": "Benito Pérez Galdós",
+        "source": "https://es.wikisource.org/wiki/Marianela",
+        "license": "PD"
+      }
+    ],
+    "images": [
+      {
+        "what": {
+          "en": "The cover painting: a barefoot girl leading a tall blind young man by the hand along a path above open-cast iron mines at dusk, in oils",
+          "es": "La pintura de cubierta: una niña descalza que lleva de la mano a un joven ciego y alto por un sendero sobre unas minas de hierro a cielo abierto, al anochecer, al óleo"
+        },
+        "who": "Generated With Diffusion Models",
+        "license": "original",
+        "file": "marianela-1024.jpg"
+      }
+    ],
+    "fonts": [
+      {
+        "family": "Source Serif 4",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Fraunces",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Source Sans 3",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-04",
+  "updated": "2026-12-04",
+  "folio": {
+    "paper": {
+      "type": "bookWove",
+      "grammage": 80,
+      "bulk": 1.4,
+      "shade": "#f7f1e6"
+    },
+    "binding": {
+      "type": "hardcover",
+      "cover": "case",
+      "coverMaterial": "paper",
+      "coverColor": "#5a2016"
+    },
+    "surface": {
+      "type": "oak"
+    },
+    "lighting": {
+      "environment": "daylight",
+      "intensity": 1
+    }
+  }
+}

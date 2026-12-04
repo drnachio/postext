@@ -1,0 +1,91 @@
+---
+title: "Una rústica de KDP amb la seva prova i la fitxa de venda"
+summary: "Pepita Jiménez en rústica de 6 × 9 in per a KDP en paper crema: el plec amb les mides de KDP, una prova amb guies, les xifres i la fitxa revisada."
+plain: "Una novel·la espanyola curta en rústica impresa sota demanda per Amazon: la coberta estesa, la mateixa amb les guies de la impremta a sobre, les seves mides, i les paraules clau i la descripció de la botiga revisades amb les seves regles."
+description: "El perfil de rústica de KDP a Postext: el plec amb la sang i el llom de KDP, la caixa del codi de barres lliure, la prova amb guies i la fitxa revisada."
+question: "Com preparo la coberta d'una rústica de KDP amb les mides de la seva calculadora de cobertes?"
+aliases: ["coberta de KDP", "rústica d'Amazon KDP", "calculadora de cobertes", "plantilla de KDP", "impressió sota demanda", "paraules clau de KDP", "KDP cover", "cover calculator"]
+pageNotes: { "10": "El plec de coberta estès. A l'esquerra la contracoberta, d'un negre oliva, amb dos paràgrafs en crema sobre la novel·la, una línia en cursiva daurada, Todos dicen que es muy linda, un paràgraf sobre Juan Valera i una nota petita en daurat; la part de baix queda buida, on KDP imprimeix el seu codi de barres. Un llom estret amb Pepita Jiménez · Juan Valera. A la dreta la coberta: l'autor en daurat, el títol Pepita Jiménez en crema i gran i Novela en cursiva daurada sobre el fons fosc, i a sota una pintura d'un hort andalús florit, una vídua jove amb blonda negra al costat d'una font de pedra i un seminarista amb sotana que la mira des dels arbres." }
+---
+
+## Què compondràs
+
+*Pepita Jiménez*, la novel·la de Juan Valera de 1874, en rústica de 6 × 9 in impresa per Amazon KDP en paper crema: el text de Valera en una edició i la traducció anglesa de 1886 en l'altra. Les pàgines porten portada, crèdits, el pròleg de l'editor sota un lema llatí i la primera carta de Luis de Vargas al seu oncle. La coberta és un sol plec. Un fons negre oliva recorre la contracoberta i el llom, una pintura de l'hort ocupa la part de baix de la coberta i el títol va en crema a sobre. KDP imprimeix el codi de barres de l'ISBN que assigna, així que la contracoberta en deixa lliure la caixa. Damunt de les pàgines, el pen dibuixa el plec com a prova amb les guies de KDP i tal com s'imprimeix, dona les xifres de la calculadora de cobertes de KDP i revisa les paraules clau i la descripció amb les regles de KDP.
+
+## Elaboració
+
+### 1 · La lletra de la coberta
+
+<Excerpt region="cover-type" />
+
+[La resposta curta](#la-resposta-curta) anomena `kdp-paperback-cream`, un dels [perfils d'impressió sota demanda](/ca/docs/print-covers#impressió-sota-demanda) de Postext: porta la sang de KDP, 0,125 in, el seu llom de 0,0025 in per pàgina en paper crema i la caixa de la contracoberta on KDP posa el codi de barres. Els estils de la coberta només donen la lletra. El marc de la contracoberta ocupa tota l'àrea segura de la zona, així que la sinopsi manté una mida de 112 mm amb `indent` i `endIndent`, i `verticalAlign` la centra en l'espai que queda sobre la caixa del codi.
+
+### 2 · El cos del llibre en 6 × 9 in
+
+<Excerpt region="pages" />
+
+És el format més habitual de KDP, 152,4 × 228,6 mm, amb el marge interior més ample per l'enquadernació. La portada i les obertures prenen el text de les metadades i dels atributs del títol (`{attr.imprint}`, `{attr.motto}`, `{attr.part}`): el Markdown posa les paraules i la configuració els llocs.
+
+### 3 · Les pàgines de la novel·la sencera
+
+<Excerpt region="count" />
+
+El pen compon nou pàgines: els preliminars, el pròleg i la primera carta, tallada entre dos paràgrafs. El llom necessita el llibre sencer, així que el compte surt de les paraules que caben en una pàgina de text d'aquest disseny i de la llargada del text complet. Surten 232 pàgines, amb un llom de 0,580 in (14,73 mm). És una estimació. Compon el llibre sencer i passa `book.pages` en lloc del número, i el llom seguirà el compte real.
+
+### 4 · El plec amb les mides de KDP
+
+<Excerpt region="sheet" />
+
+`buildCover` rep el compte de pàgines, les metadades i el Markdown de la coberta, i torna un document amb una sola pàgina, el plec: 12,830 × 9,250 in amb la sang. `barcodeBy: 'printer'` deixa buida la caixa de 2 × 1,2 in de KDP, a 0,25 in del plec del llom i del peu, i el marc de la contracoberta s'acaba a sobre. Amb 232 pàgines el llom porta text; per sota de 79 pàgines KDP no l'admet, i l'avís `spineTextTooFewPages` ho diria.
+
+### 5 · Una prova amb les guies de KDP
+
+<Excerpt region="proof" />
+
+`coverGuideShapes` torna el tall, els plecs, l'àrea segura de cada zona i la caixa del codi en mil·límetres sobre el plec, i `paintGuides` els dibuixa damunt del plec ja pintat. La primera figura és la que es posa al costat de la plantilla que dona la calculadora de KDP per al mateix format, paper i nombre de pàgines. El PDF porta les pàgines i després el plec a la seva mida, sense guies.
+
+### 6 · Les xifres de la calculadora i la fitxa
+
+<Excerpt region="calculator" />
+
+La taula dona les mides que demana la calculadora de KDP, en polzades i en mil·límetres. La fitxa surt de les metadades del contingut: set paraules clau, cadascuna amb la seva mida en bytes UTF-8 davant dels 50 de KDP (una lletra accentuada n'ocupa dos), i la descripció tal com la mostra un mòbil abans de **Leer más**. Les [revisions de la fitxa](/ca/docs/print-covers#la-fitxa-de-venda) no hi troben res, així que el plafó mostra la línia verda.
+
+## Variants
+
+### Posa a la fitxa una paraula clau que KDP rebutja
+
+`más vendido` no és a la llista de KDP, que és anglesa; `bestselling` sí, i la línia verda passa a `listingKeywordBanned`. Una paraula clau feta només de paraules del títol o de l'autor, com `juan valera`, dona `listingKeywordInTitle`.
+
+```diff
+ keywords:
+   - "novela epistolar"
+   …
+-  - "clásicos de la literatura española"
++  - "bestselling Spanish classic"
+```
+
+### Posa a la caixa el codi de barres del llibre
+
+Amb un ISBN del llibre i `barcodeBy: 'book'`, la caixa porta el seu codi en lloc de quedar lliure per al de KDP.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
+-    barcodeBy: 'printer' }],
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++    isbn: '978-84-0000-225-1', barcodeBy: 'book' }],
+```
+
+### Imprimeix en paper blanc
+
+El paper blanc de KDP és més prim, 0,002252 in per pàgina, i les mateixes 232 pàgines donen un llom de 0,522 in.
+
+```diff
+-  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream',
++  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-white',
+```
+
+## Errors freqüents
+
+- Aquí el compte de pàgines és una estimació feta amb una mostra del llibre. KDP mesura el llom sobre l'arxiu que puges, així que construeix la coberta final amb el llibre compost.
+- El que el disseny posi a la caixa del codi (la pintura, un logotip, una caixa de text) s'avisa com a `coverBarcodeZoneBusy`: la caixa blanca de KDP s'imprimiria a sobre.
+- Les xifres del perfil surten de les pàgines d'ajuda de KDP. Si la plantilla de KDP no coincideix, mana la plantilla: escriu-ne el llom a `spineOverride` de la versió.

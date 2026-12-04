@@ -1,0 +1,71 @@
+---
+title: "Una cubierta para KDP, IngramSpark y Lulu"
+summary: "Marianela con un solo diseño de cubierta construido tres veces, en tapa dura de KDP, rústica de IngramSpark y casewrap de Lulu, cada una con su lomo."
+plain: "Una novela española cuya cubierta se diseña una vez y se prepara para tres imprentas bajo demanda. Los tres pliegos aparecen juntos a la misma escala, cada uno con su lomo, su tamaño y lo que dicen de él las revisiones."
+description: "Tres perfiles de impresión bajo demanda con una sola cubierta de Postext: tapa dura de KDP, rústica de IngramSpark con lomo estimado y casewrap de Lulu, juntos."
+question: "¿Cómo mando la misma cubierta a KDP, IngramSpark y Lulu, cada una con su lomo y su plantilla?"
+aliases: ["cubierta para IngramSpark", "cubierta de Lulu", "tapa dura de KDP", "plantilla de cubierta", "misma cubierta varias imprentas", "ancho del lomo", "IngramSpark cover", "Lulu casewrap"]
+pageNotes: { "9": "El pliego de la tapa dura de KDP extendido. A la izquierda la contracubierta, de un rojo ladrillo oscuro, con dos párrafos en crema sobre la novela y una línea en cursiva, Soy ciego, sí, señor; un lomo estrecho con Marianela · B. Pérez Galdós; a la derecha la cubierta, un cuadro de un muchacho alto con un bastón que camina de la mano de una niña descalza con un mantón por un sendero sobre las terrazas rojas de una mina, al atardecer, con el título Marianela en negro sobre el cielo y el autor al pie. El pliego es más alto y más ancho que los otros dos: la tela envuelve los cartones.", "10": "El pliego de la rústica de IngramSpark: la misma contracubierta, el mismo lomo y la misma cubierta, más estrechos y más bajos, con un código de barras del ISBN al pie de la contracubierta junto al lomo.", "11": "El pliego del casewrap de Lulu: otra vez el mismo diseño, del tamaño de una tapa dura, con el lomo más ancho de los tres." }
+---
+
+## Lo que vas a componer
+
+*Marianela*, la novela de Benito Pérez Galdós de 1878, en un libro de 6 × 9 in, con el texto de Galdós en una edición y la traducción inglesa de Clara Bell, de 1883, en la otra. Las páginas traen portada, créditos y el primer capítulo, en el que un médico perdido entre las minas de hierro de Socartes sale de ellas guiado por un muchacho ciego. La cubierta se diseña una vez: un cuadro de Pablo y la Nela en toda la cubierta, el título sobre su cielo, la contracubierta y el lomo en el rojo ladrillo de la tierra de las minas. El pen la construye tres veces, para una tapa dura de KDP, una rústica de IngramSpark y un casewrap de Lulu, y pone los tres pliegos juntos a la misma escala con sus guías, así que un lomo más ancho o la vuelta de una tapa dura se ven como anchura.
+
+## Elaboración
+
+### 1 · La letra, una vez para los tres pliegos
+
+<Excerpt region="cover-type" />
+
+La [respuesta corta](#la-respuesta-corta) tiene tres versiones, cada una con uno de los [perfiles de impresión bajo demanda](/es/docs/print-covers#impresión-bajo-demanda), y un solo `cover` para todas. Las cajas del título y del autor cuelgan del panel de la cubierta en vez de ir en coordenadas, así que cada pliego las pone en su propio panel, que se desplaza a la derecha cuando el lomo crece. La contracubierta se centra en el espacio que tiene su marco, que en KDP acaba encima de la caja del código de barras.
+
+### 2 · El cuerpo del libro en 6 × 9 in
+
+<Excerpt region="pages" />
+
+Las tres plataformas imprimen este formato, así que un mismo cuerpo de libro sirve para las tres versiones. La apertura del capítulo toma el número y el título del título y sus atributos, y la portada lleva la línea de `{attr.credit}`.
+
+### 3 · Las páginas de la novela entera
+
+<Excerpt region="count" />
+
+El pen compone ocho páginas: los preliminares y el primer capítulo. Los lomos necesitan el libro entero, así que la cuenta sale de las palabras que caben en una página de texto de este diseño y de la extensión del texto completo: 174 páginas en español, 170 en inglés. La extensión del texto español es aproximada, unas 50 000 palabras. Es una estimación y todos los lomos salen de ella. Pasa `book.pages` del libro entero y los lomos seguirán la cuenta real.
+
+### 4 · Un pliego para cada imprenta
+
+<Excerpt region="sheets" />
+
+`buildCover` se ejecuta una vez por versión, con el mismo Markdown de cubierta. Cada perfil mide el lomo a su manera. La tapa dura laminada de KDP suma sus cartones a las páginas: 0,624 in (15,8 mm) en la edición española. IngramSpark no publica ninguna fórmula, así que su perfil estima 0,392 in (10,0 mm) a partir de las páginas por pulgada del papel crema. Lulu lee su tabla por número de páginas y da 0,688 in (17,5 mm). El SVG del código de barras de la versión de IngramSpark, la que tiene ISBN, se carga con sus cifras en la letra de las etiquetas.
+
+### 5 · Los tres pliegos juntos
+
+<Excerpt region="compare" />
+
+Cada pliego se dibuja a 1,4 px por milímetro con sus guías, y su pie da el número de páginas, el lomo, el pliego entero en pulgadas y los avisos. La tapa dura de KDP deja libre su caja de 2 × 1,2 in para el código que imprime KDP, y nada del diseño entra en ella. El pliego de IngramSpark lleva el código de barras del propio libro, y su pie dice `spineEstimated`: descarga la plantilla de IngramSpark y compara su lomo antes de imprimir. El casewrap de Lulu no tiene ISBN, así que no lleva código ni caja. Las dos tapas duras miden unas 10,4 y 10,75 in de alto frente a las 9,25 de la rústica, porque su forro da la vuelta a los cartones.
+
+## Variantes
+
+### Escribe el lomo de IngramSpark a partir de su plantilla
+
+Si la plantilla que manda IngramSpark para este número de páginas da otro ancho, `spineOverride` de la versión lo fija, en milímetros, y el aviso pasa a `spineOverridden` con las dos cifras.
+
+```diff
+     { id: 'ingram', name: 'IngramSpark paperback', binding: 'ingramspark-paperback-creme',
+-      isbn: '978-84-0000-226-8' },
++      isbn: '978-84-0000-226-8', spineOverride: 9.9 },
+```
+
+### Haz de la versión de Lulu una rústica
+
+`lulu-paperback` mide el lomo como páginas ÷ 444 + 0,06 in, sin cartones ni vuelta.
+
+```diff
+-    { id: 'lulu', name: 'Lulu casewrap', binding: 'lulu-casewrap' },
++    { id: 'lulu', name: 'Lulu paperback', binding: 'lulu-paperback' },
+```
+
+## Errores frecuentes
+
+- Un elemento del diseño colocado en coordenadas sobre la contracubierta puede caer en la caja del código de KDP en un pliego y no en otro; el pliego de KDP avisa entonces con `coverBarcodeZoneBusy`. Cuelga las cajas de los paneles.
+- Aquí solo una versión tiene ISBN. El SVG del código tiene el mismo identificador de archivo en todas las versiones (`cover-isbn.svg`), así que un pen que cargue los archivos de dos versiones con código, como hace este, se queda solo con el último.
