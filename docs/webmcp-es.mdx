@@ -843,3 +843,30 @@ registerWebMcpTools([
 
 Se registran en WebMCP donde el navegador lo ofrece y siempre en
 `window.postextWebMcp`, con sus argumentos comprobados contra `inputSchema`.
+
+## Revisiones que acepta una persona (`postext/review`)
+
+El subpath `postext/review` ofrece lo que proponen las secciones Sistema de escritura y Estilos de recuadro del Sandbox, como funciones puras de una configuración (y del Markdown de los capítulos), sin DOM ni estado del Sandbox: los ajustes con los que suele componerse un libro en chino, japonés o árabe, y los estilos de recuadro que se parecen, fundidos en el que se conserva. Otro anfitrión, un agente entre ellos, puede mostrar el resultado y aplicarlo cuando una persona lo acepta. Desde postext 1.102.
+
+```ts
+import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+
+const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
+// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
+//   customised: false, required: false, applied: true }, …]
+// zh.config: config with the rows applied
+
+const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
+const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
+
+const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
+// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const merged = mergeFrameStyles(config, chapters, library.suggestions);
+// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
+```
+
+- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** y **`arabicDefaults(config, options)`** devuelven `{ changes, config }` (el chino, también el `locale` que recibe el libro). Cada cambio lleva su `id`, su valor actual (`from`) y el que tomaría (`to`), tipados (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, una longitud, una alineación…), y si es `required` (se aplica siempre), `customised` (un valor propio del autor, que queda fuera salvo que `include` lo nombre) y `applied`. `include` enumera las filas opcionales que se aplican; sin él, todas las que el autor no ha personalizado.
+- Las filas llevan identificadores, no palabras: el anfitrión las nombra en su propia interfaz. `japaneseDefaults` y `arabicDefaults` reciben `fontSubsets(family)`, los subconjuntos de una familia, en lugar de descargarlos; sin él, solo las fuentes propias del motor cuentan como carentes de la escritura. **`undoDefaults(current, before, after)`** deshace una aplicación, salvo los ajustes cambiados después.
+- **`frameStyleLibrary(config, chapters, options)`** da los estilos de recuadro del libro (`styles`, `resolved`), dónde se usa cada uno (`usage`), las fusiones que sugiere (`suggestions`: el estilo que se conserva, los que se funden y los ajustes en que difieren) y los estilos que solo cambian de color o heredan de otro (`kinds`). `maxFields` (2 por defecto) es en cuántos ajustes pueden diferir dos estilos; `ignorePosition` compara también, solo por su aspecto, recuadros que van en sitios distintos.
+- **`mergeFrameStyles(config, chapters, groups, options)`** funde los estilos `merge` de cada grupo en su estilo `keep`: reescribe las vallas `:::callout`, los marcos de las plantillas y los ajustes de ejercicios que los nombran, y devuelve la nueva `config` y los `chapters` que ha reescrito (`{ id, markdown }`). Con `ignorePosition`, `keepPlaces` (true por defecto) conserva un estilo para el sitio de sus recuadros, basado en el que se conserva, de modo que ningún recuadro se mueve. Un estilo que el libro no tiene lanza un error.
+- Un anfitrión que escribe a través de su propio historial puede tomar el plan: **`planMerges`**, **`placesToKeep`** y **`rewrittenTexts`** dan las ediciones de cada capítulo como rangos `TextChange`, tal como las aplica el Sandbox.

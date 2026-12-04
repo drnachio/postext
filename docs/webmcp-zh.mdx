@@ -555,3 +555,30 @@ registerWebMcpTools([
 ```
 
 浏览器提供WebMCP时，这些工具注册到WebMCP；无论如何，它们都会放在`window.postextWebMcp`上，参数按`inputSchema`校验。
+
+## 供人确认的建议（`postext/review`）
+
+`postext/review` 子路径提供 Sandbox 的“书写系统”和“框样式”两个分区所提出的内容，以配置（及各章 Markdown）的纯函数形式给出，不需要 DOM，也不依赖 Sandbox 的状态：中文、日文或阿拉伯文图书通常采用的设置，以及外观相近、合并到保留样式中的框样式。其他宿主（包括智能体）可以展示结果，并在用户确认后应用。自 postext 1.102 起提供。
+
+```ts
+import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+
+const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
+// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
+//   customised: false, required: false, applied: true }, …]
+// zh.config: config with the rows applied
+
+const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
+const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
+
+const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
+// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const merged = mergeFrameStyles(config, chapters, library.suggestions);
+// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
+```
+
+- **`chineseDefaults(config, options)`**、**`japaneseDefaults(config, options)`** 和 **`arabicDefaults(config, options)`** 返回 `{ changes, config }`（中文版还返回图书将使用的 `locale`）。每项改动带有 `id`、当前值（`from`）和将取的值（`to`），值带类型（`{ kind: 'text', text }`、`{ kind: 'switch', on }`、长度、对齐方式等），并标明是否 `required`（总会应用）、`customised`（作者自定的值，除非 `include` 列出，否则不应用）以及 `applied`。`include` 列出要应用的可选行；不提供时，应用作者未自定的所有行。
+- 各行带的是标识符而不是文字：由宿主在自己的界面中命名。`japaneseDefaults` 和 `arabicDefaults` 接收 `fontSubsets(family)`，即某字体家族的子集，而不自行下载；不提供时，只有引擎自带的字体被视为缺少该文字。**`undoDefaults(current, before, after)`** 撤销一次应用，之后改过的设置除外。
+- **`frameStyleLibrary(config, chapters, options)`** 给出书中的框样式（`styles`、`resolved`）、每个样式的使用位置（`usage`）、建议的合并（`suggestions`：保留的样式、要合并的样式及其不同的设置），以及仅颜色不同或继承自其他样式的样式（`kinds`）。`maxFields`（默认 2）是两个样式可以相差的设置数；`ignorePosition` 也按外观比较位置不同的框。
+- **`mergeFrameStyles(config, chapters, groups, options)`** 把每组的 `merge` 样式并入其 `keep` 样式：改写引用它们的 `:::callout` 围栏、模板框和练习设置，返回新的 `config` 以及改写过的 `chapters`（`{ id, markdown }`）。使用 `ignorePosition` 时，`keepPlaces`（默认 true）会为框的位置保留一个基于保留样式的样式，使框不移动。书中没有的样式会抛出错误。
+- 通过自身历史记录写入的宿主可以改用合并计划：**`planMerges`**、**`placesToKeep`** 和 **`rewrittenTexts`** 以 `TextChange` 区间给出每章的改动，与 Sandbox 的应用方式相同。

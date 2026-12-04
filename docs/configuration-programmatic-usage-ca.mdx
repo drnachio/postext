@@ -693,7 +693,6 @@ await initLineBreaker(); // opcional: la primera composició ja l'usa
 const doc = buildDocument({ markdown }, config);
 ```
 
-
 ### Estat global compartit en una pàgina
 
 Part de l'estat de Postext és en variables de mòdul. Tot el que importa `postext` en el mateix context de JavaScript (*realm*) el comparteix: una pàgina i els seus scripts comparteixen una còpia, mentre que cada iframe i cada worker tenen la seva. Amb un document per pàgina no es nota. Amb diversos documents a la mateixa pàgina (dues previsualitzacions en directe, una galeria d'exemples), sí:
@@ -761,6 +760,9 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 - **`analyzeDocx(word, template, config)`** és l'informe de qualitat que mostra el Sandbox abans d'una importació: els estils en ús, quants paràgrafs tenen estil i observacions com `directFormatting`, `manualHeadings` i `typedNumbering`, cadascuna amb un recompte i exemples.
 - **`wordStyleTracking(word, template, config)`** i **`applyStyleTracking(config, tracking)`** passen l'espaiat entre caràcters dels estils de Word als estils de la configuració que no en defineixen cap.
 
+### Revisions que accepta una persona (`postext/review`)
+
+El subpath `postext/review` ofereix els ajustos per llengua i les fusions d'estils de requadre que proposa el Sandbox com a funcions pures d'una configuració, perquè un altre amfitrió els proposi i una persona els accepti: vegeu [WebMCP › Revisions que accepta una persona (`postext/review`)](/ca/docs/webmcp#revisions-que-accepta-una-persona-postextreview). Des de postext 1.102.
 
 ### Paquets d'InDesign (`postext-idml`)
 

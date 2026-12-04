@@ -877,3 +877,30 @@ registerWebMcpTools([
 Sie werden bei WebMCP registriert, wo der Browser es anbietet, und immer auf
 `window.postextWebMcp`, wobei ihre Argumente gegen `inputSchema` geprüft
 werden.
+
+## Vorschläge zum Annehmen (`postext/review`)
+
+Der Unterpfad `postext/review` liefert, was die Abschnitte Schriftsystem und Kastenstile der Sandbox vorschlagen, als reine Funktionen einer Konfiguration (und des Markdowns der Kapitel), ohne DOM und ohne Sandbox-Zustand: die Einstellungen, mit denen ein chinesisches, japanisches oder arabisches Buch üblicherweise gesetzt wird, und die Kastenstile, die sich ähneln, zusammengeführt in den behaltenen. Ein anderer Host, etwa ein Agent, kann das Ergebnis zeigen und anwenden, wenn eine Person es annimmt. Seit postext 1.102.
+
+```ts
+import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+
+const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
+// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
+//   customised: false, required: false, applied: true }, …]
+// zh.config: config with the rows applied
+
+const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
+const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
+
+const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
+// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const merged = mergeFrameStyles(config, chapters, library.suggestions);
+// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
+```
+
+- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** und **`arabicDefaults(config, options)`** geben `{ changes, config }` zurück (der chinesische auch den `locale`, den das Buch erhält). Jede Änderung trägt ihre `id`, ihren jetzigen Wert (`from`) und den, den sie annähme (`to`), typisiert (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, eine Länge, eine Ausrichtung …), und ob sie `required` (immer angewendet), `customised` (ein eigener Wert des Autors, ausgelassen, außer `include` nennt ihn) und `applied` ist. `include` nennt die optionalen Zeilen, die angewendet werden; ohne es alle, die der Autor nicht angepasst hat.
+- Die Zeilen tragen Kennungen, keine Wörter: Der Host benennt sie in seiner eigenen Oberfläche. `japaneseDefaults` und `arabicDefaults` erhalten `fontSubsets(family)`, die Teilmengen einer Familie, statt sie zu laden; ohne es gelten nur die eigenen Schriften der Engine als ohne die Schrift. **`undoDefaults(current, before, after)`** nimmt eine Anwendung zurück, außer den seither geänderten Einstellungen.
+- **`frameStyleLibrary(config, chapters, options)`** liefert die Kastenstile des Buchs (`styles`, `resolved`), wo jeder verwendet wird (`usage`), die vorgeschlagenen Zusammenführungen (`suggestions`: der behaltene Stil, die zusammenzuführenden und die Einstellungen, in denen sie sich unterscheiden) und die Stile, die sich nur in der Farbe unterscheiden oder von einem anderen erben (`kinds`). `maxFields` (Standard 2) ist, in wie vielen Einstellungen zwei Stile abweichen dürfen; `ignorePosition` vergleicht auch Kästen an verschiedenen Stellen, allein nach dem Aussehen.
+- **`mergeFrameStyles(config, chapters, groups, options)`** führt die `merge`-Stile jeder Gruppe in ihren `keep`-Stil zusammen: Es schreibt die `:::callout`-Zäune, die Rahmen der Vorlagen und die Übungseinstellungen um, die sie nennen, und gibt die neue `config` und die umgeschriebenen `chapters` zurück (`{ id, markdown }`). Mit `ignorePosition` behält `keepPlaces` (Standard true) einen Stil für den Platz seiner Kästen, auf dem behaltenen aufbauend, sodass kein Kasten wandert. Ein Stil, den das Buch nicht hat, löst einen Fehler aus.
+- Ein Host, der über einen eigenen Verlauf schreibt, kann stattdessen den Plan nehmen: **`planMerges`**, **`placesToKeep`** und **`rewrittenTexts`** liefern die Änderungen jedes Kapitels als `TextChange`-Bereiche, wie die Sandbox sie anwendet.

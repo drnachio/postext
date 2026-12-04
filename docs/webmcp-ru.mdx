@@ -550,3 +550,30 @@ registerWebMcpTools([
 ```
 
 Они регистрируются в WebMCP там, где его предлагает браузер, и всегда в `window.postextWebMcp`, а их аргументы проверяются по `inputSchema`.
+
+## Предложения на утверждение (`postext/review`)
+
+Подпуть `postext/review` даёт то, что предлагают разделы Sandbox «Система письма» и «Стили врезок», в виде чистых функций конфигурации (и Markdown глав), без DOM и без состояния Sandbox: настройки, с которыми обычно набирают книгу на китайском, японском или арабском, и похожие стили врезок, слитые в оставляемый. Другой хост, в том числе агент, может показать результат и применить его, когда человек его примет. С postext 1.102.
+
+```ts
+import { chineseDefaults, japaneseDefaults, arabicDefaults, frameStyleLibrary, mergeFrameStyles } from 'postext/review';
+
+const zh = chineseDefaults(config, { locale: 'zh-Hans', vertical: false });
+// zh.changes: [{ id: 'bodyFont', from: { kind: 'text', text: 'EB Garamond' }, to: { kind: 'text', text: 'Noto Serif SC' },
+//   customised: false, required: false, applied: true }, …]
+// zh.config: config with the rows applied
+
+const ja = japaneseDefaults(config, { book: 'vertical', fontSubsets: (family) => subsetsOf(family) });
+const ar = arabicDefaults(config, { locale: 'ar', faces: 'classical' });
+
+const library = frameStyleLibrary(config, chapters); // chapters: { id, markdown }[]
+// library.suggestions: [{ keep: 'box-a', merge: ['box-b'], fields: ['padding.top', …], groups: ['padding'], moves: 0 }, …]
+const merged = mergeFrameStyles(config, chapters, library.suggestions);
+// merged.config, merged.chapters (only those rewritten: { id, markdown }), merged.merged, merged.fenceCount
+```
+
+- **`chineseDefaults(config, options)`**, **`japaneseDefaults(config, options)`** и **`arabicDefaults(config, options)`** возвращают `{ changes, config }` (китайская — ещё и `locale`, который получает книга). У каждого изменения есть `id`, текущее значение (`from`) и то, которое оно примет (`to`), с типом (`{ kind: 'text', text }`, `{ kind: 'switch', on }`, длина, выравнивание…), и признаки `required` (применяется всегда), `customised` (собственное значение автора, не применяется, если его не называет `include`) и `applied`. `include` перечисляет необязательные строки к применению; без него — все, которые автор не настраивал сам.
+- Строки несут идентификаторы, а не слова: хост называет их в своём интерфейсе. `japaneseDefaults` и `arabicDefaults` принимают `fontSubsets(family)` — подмножества гарнитуры — вместо того чтобы загружать их; без него только собственные шрифты движка считаются не содержащими письменности. **`undoDefaults(current, before, after)`** отменяет применение, кроме настроек, изменённых после него.
+- **`frameStyleLibrary(config, chapters, options)`** даёт стили врезок книги (`styles`, `resolved`), где используется каждый (`usage`), предлагаемые слияния (`suggestions`: оставляемый стиль, сливаемые и настройки, в которых они различаются) и стили, отличающиеся только цветом или наследующие другой (`kinds`). `maxFields` (по умолчанию 2) — во скольких настройках могут различаться два стиля; `ignorePosition` сравнивает и врезки, стоящие в разных местах, только по виду.
+- **`mergeFrameStyles(config, chapters, groups, options)`** сливает стили `merge` каждой группы в её стиль `keep`: переписывает ограды `:::callout`, рамки шаблонов и настройки упражнений, которые их называют, и возвращает новую `config` и переписанные `chapters` (`{ id, markdown }`). С `ignorePosition` параметр `keepPlaces` (по умолчанию true) оставляет стиль ради места его врезок, на основе оставляемого, так что ни одна врезка не сдвигается. Стиль, которого нет в книге, вызывает ошибку.
+- Хост, который пишет через собственную историю, может взять план: **`planMerges`**, **`placesToKeep`** и **`rewrittenTexts`** дают правки каждой главы диапазонами `TextChange`, так, как их применяет Sandbox.

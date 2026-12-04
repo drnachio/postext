@@ -694,7 +694,6 @@ await initLineBreaker(); // اختياري: أول صفّ يستخدمه أصل�
 const doc = buildDocument({ markdown }, config);
 ```
 
-
 ### الحالة العامة المشتركة في صفحة واحدة
 
 يعيش جزء من حالة Postext في متغيّرات على مستوى الوحدة. ويشترك فيها كل ما يستورد `postext` ضمن نطاق JavaScript نفسه (realm): فالصفحة ونصوصها البرمجية تتشارك نسخة واحدة، بينما لكل إطار iframe ولكل عامل نسخته الخاصة. ولا يلاحظ ذلك من يضع مستندًا واحدًا في الصفحة. أما من يضع عدة مستندات في صفحة واحدة، كمعاينتين حيّتين أو معرض أمثلة، فيلاحظه:
@@ -762,6 +761,9 @@ const { chapters, pictures, tables } = wordToPostext(word, {
 - **`analyzeDocx(word, template, config)`** هو تقرير الجودة الذي يعرضه Sandbox قبل الاستيراد: الأنماط المستعملة، وعدد الفقرات التي لها نمط، وملاحظات مثل `directFormatting` و`manualHeadings` و`typedNumbering`، لكل منها عدد وأمثلة.
 - **`wordStyleTracking(word, template, config)`** و<strong>`applyStyleTracking(config, tracking)`</strong> ينقلان تباعد الحروف في أنماط Word إلى أنماط الإعدادات التي لا تحدّده.
 
+### اقتراحات يقبلها إنسان (`postext/review`)
+
+يقدّم المسار الفرعي `postext/review` الإعدادات الافتراضية للغات ودمج أنماط الإطارات التي يقترحها Sandbox في صورة دوال خالصة لإعداد، ليعرضها مضيف آخر ويقبلها إنسان: انظر [WebMCP › اقتراحات يقبلها إنسان (`postext/review`)](/ar/docs/webmcp#اقتراحات-يقبلها-إنسان-postextreview). منذ postext 1.102.
 
 ### حزم InDesign (`postext-idml`)
 
