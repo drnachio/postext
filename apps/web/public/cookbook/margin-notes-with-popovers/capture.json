@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "slug": "margin-notes-with-popovers",
+  "sourceHash": "24bb6615ae7128e356b6f66a3285cbb8fec70266071077395b402aa16b68a244",
+  "engine": {
+    "postext": "1.103.0",
+    "source": "npm"
+  },
+  "chrome": "158.0.8127.89",
+  "capturedAt": "2026-12-04T13:05:29.593Z",
+  "variants": {
+    "en": {
+      "hash8": "b2bdf35b",
+      "vdtHash": "73782c542fa6ed13d40285b33463097c8073ed8b",
+      "timings": {
+        "importMs": 742,
+        "fontsMs": 0,
+        "buildMs": 44,
+        "totalMs": 1467,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          160,
+          220
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": false,
+        "body": {
+          "family": "Alegreya",
+          "sizePt": 10.5,
+          "leadingPt": 15
+        },
+        "families": [
+          "Alegreya",
+          "Alegreya Sans"
+        ],
+        "pages": 1,
+        "ownLines": 116
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1375,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 97930,
+          "alt": "Opening page 1: A calculator from the sea."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "screenshot"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "detected": {
+        "apis": [
+          "annotations",
+          "buildDocumentWithFonts",
+          "createViewer",
+          "rangeRects",
+          "renderPageToCanvas"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "page"
+        ],
+        "configLeaves": 54,
+        "designElements": 1,
+        "directives": [],
+        "inline": [],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Alegreya Sans",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Alegreya",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "annotation-marks",
+          "page-viewer",
+          "text-geometry"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 0
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "C26",
+            "severity": "warn",
+            "detail": "the hero is 2.0 % colour, pictures or display type (aim for 25 %+)"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "ff65d771",
+      "vdtHash": "17bf19c99ff378f0285b14e8a57ab07412f86bc2",
+      "timings": {
+        "importMs": 590,
+        "fontsMs": 0,
+        "buildMs": 46,
+        "totalMs": 1572,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          160,
+          220
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": false,
+        "body": {
+          "family": "Alegreya",
+          "sizePt": 10.5,
+          "leadingPt": 15
+        },
+        "families": [
+          "Alegreya",
+          "Alegreya Sans"
+        ],
+        "pages": 1,
+        "ownLines": 116
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1375,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 106228,
+          "alt": "Página de apertura 1: Una calculadora salida del mar."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "screenshot"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "detected": {
+        "apis": [
+          "annotations",
+          "buildDocumentWithFonts",
+          "createViewer",
+          "rangeRects",
+          "renderPageToCanvas"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].align",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "page"
+        ],
+        "configLeaves": 54,
+        "designElements": 1,
+        "directives": [],
+        "inline": [],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Alegreya Sans",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Alegreya",
+            "weight": 400,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "annotation-marks",
+          "page-viewer",
+          "text-geometry"
+        ],
+        "suggestedLevel": 2
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 0
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "C26",
+            "severity": "warn",
+            "detail": "the hero is 2.5 % colour, pictures or display type (aim for 25 %+)"
+          }
+        ]
+      }
+    }
+  }
+}

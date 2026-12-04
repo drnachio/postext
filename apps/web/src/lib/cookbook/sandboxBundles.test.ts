@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { sandboxLink } from "./images.ts";
 import { getAllRecipes } from "./recipes.ts";
 import { captureVariants, recipeBundleCandidates } from "./sandboxBundles.ts";
-import { LOCALES } from "./types.ts";
+import { isDeveloperRecipe, LOCALES } from "./types.ts";
 
 // Open in Sandbox opens the edition the recipe page shows (#737). The host's
 // resolver never tried the edition a link names: a Catalan page opened the
@@ -85,6 +85,9 @@ describe("captureVariants (#1011)", () => {
     for (const slug of readdirSync(root)) {
       const file = join(root, slug, "capture.json");
       if (!existsSync(file)) continue;
+      // A developer recipe (#1767) is code and has no Sandbox bundle.
+      const meta = join(process.cwd(), "..", "..", "cookbook", slug, "recipe.json");
+      if (existsSync(meta) && isDeveloperRecipe(JSON.parse(readFileSync(meta, "utf8")))) continue;
       const variants = captureVariants(JSON.parse(readFileSync(file, "utf8")));
       if (variants.length > 1) multi++;
       for (const v of variants) expect(existsSync(join(root, slug, v, `${slug}.postext`)), `${slug}/${v}`).toBe(true);

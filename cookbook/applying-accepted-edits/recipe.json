@@ -1,0 +1,47 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 218,
+  "status": "published",
+  "chapter": "cms",
+  "order": 80,
+  "level": 3,
+  "genres": ["magazine"],
+  "outputs": ["canvas", "live"],
+  "features": {
+    "primary": ["text-anchors", "annotation-marks"],
+    "also": ["page-viewer", "canvas-rendering", "font-loading", "running-heads", "mirrored-margins", "color-palette"]
+  },
+  "answers": ["Q252"],
+  "gotchas": [],
+  "related": ["anchors-through-a-revision", "proofreading-marks-on-pages", "margin-notes-with-popovers"],
+  "engine": { "postext": "1.103.0" },
+  "kit": ["core", "fonts", "viewer"],
+  "sample": {
+    "locales": ["en", "es"]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "screenshot",
+    "selector": "#pages",
+    "viewport": { "width": 1140, "height": 900 },
+    "pages": "all"
+  },
+  "credits": {
+    "authors": [
+      { "name": "Ignacio Ferro", "github": "drnachio" }
+    ],
+    "text": [],
+    "images": [],
+    "fonts": [
+      { "family": "Spectral", "license": "OFL-1.1" },
+      { "family": "Karla", "license": "OFL-1.1" }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-04",
+  "updated": "2026-12-04"
+}

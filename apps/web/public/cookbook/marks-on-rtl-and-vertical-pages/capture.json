@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 1,
+  "slug": "marks-on-rtl-and-vertical-pages",
+  "sourceHash": "69a0807e5e1b57ff1184d1882e5c66603c0a3847575fa31e425ef9001c8f9156",
+  "engine": {
+    "postext": "1.103.0",
+    "source": "npm"
+  },
+  "chrome": "158.0.8127.89",
+  "capturedAt": "2026-12-04T13:05:29.602Z",
+  "variants": {
+    "en": {
+      "hash8": "33f24714",
+      "vdtHash": "02c3075a713533be3f5fb81a295042f216894e5d",
+      "timings": {
+        "importMs": 939,
+        "fontsMs": 250,
+        "buildMs": 43,
+        "totalMs": 1919,
+        "builds": 2
+      },
+      "specimen": {
+        "trimMm": [
+          120,
+          170
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": false,
+        "body": {
+          "family": "Noto Naskh Arabic",
+          "sizePt": 12.5,
+          "leadingPt": 21
+        },
+        "families": [
+          "Noto Naskh Arabic",
+          "Noto Serif JP"
+        ],
+        "pages": 2,
+        "ownLines": 142
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "١",
+          "role": "opener",
+          "w": 1000,
+          "h": 1417,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 73420,
+          "alt": "Opening page ١: ورشة التجليد."
+        },
+        {
+          "n": 2,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1410,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 81976,
+          "alt": "Opening page 1: 駅前の時計店."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          null,
+          1
+        ]
+      ],
+      "binding": "right",
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "screenshot"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "detected": {
+        "apis": [
+          "buildDocument",
+          "createViewer",
+          "layoutAnnotations",
+          "loadVerticalAlternates",
+          "paintAnnotations",
+          "rangeRects",
+          "renderPageToCanvas",
+          "withLoadedFonts"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "header",
+          "header.elements",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "page"
+        ],
+        "configLeaves": 48,
+        "designElements": 0,
+        "directives": [],
+        "inline": [],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Noto Naskh Arabic",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Naskh Arabic",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif JP",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif JP",
+            "weight": 600,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "annotation-marks",
+          "document-digits",
+          "page-background",
+          "page-viewer",
+          "right-binding",
+          "text-direction",
+          "text-geometry"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.39
+        },
+        "cjkLooseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 0
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": []
+      }
+    },
+    "es": {
+      "hash8": "f2a668b4",
+      "vdtHash": "02c3075a713533be3f5fb81a295042f216894e5d",
+      "timings": {
+        "importMs": 992,
+        "fontsMs": 214,
+        "buildMs": 43,
+        "totalMs": 1874,
+        "builds": 2
+      },
+      "specimen": {
+        "trimMm": [
+          120,
+          170
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": false,
+        "body": {
+          "family": "Noto Naskh Arabic",
+          "sizePt": 12.5,
+          "leadingPt": 21
+        },
+        "families": [
+          "Noto Naskh Arabic",
+          "Noto Serif JP"
+        ],
+        "pages": 2,
+        "ownLines": 142
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "١",
+          "role": "opener",
+          "w": 1000,
+          "h": 1417,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 73420,
+          "alt": "Página de apertura ١: ورشة التجليد."
+        },
+        {
+          "n": 2,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1410,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 81976,
+          "alt": "Página de apertura 1: 駅前の時計店."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          null,
+          1
+        ]
+      ],
+      "binding": "right",
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "screenshot"
+      },
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "detected": {
+        "apis": [
+          "buildDocument",
+          "createViewer",
+          "layoutAnnotations",
+          "loadVerticalAlternates",
+          "paintAnnotations",
+          "rangeRects",
+          "renderPageToCanvas",
+          "withLoadedFonts"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "header",
+          "header.elements",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].fontSize",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.backgroundColor",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "page"
+        ],
+        "configLeaves": 48,
+        "designElements": 0,
+        "directives": [],
+        "inline": [],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Noto Naskh Arabic",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Naskh Arabic",
+            "weight": 700,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif JP",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "Noto Serif JP",
+            "weight": 600,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "annotation-marks",
+          "document-digits",
+          "page-background",
+          "page-viewer",
+          "right-binding",
+          "text-direction",
+          "text-geometry"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.39
+        },
+        "cjkLooseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 0
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": []
+      }
+    }
+  }
+}
