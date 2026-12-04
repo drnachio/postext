@@ -24,6 +24,7 @@ import { coverParagraphStyles, coverSource, type CoverSourceIssue } from './cove
 import { expandCatalogueText, withCatalogue } from './catalogue.js';
 import type { CoverConfig, CoverSheetDesign, CoverSheetName } from '../types/output/cover.js';
 import { workIsbnCaption } from './coverLabels.js';
+import { lintListing, type ListingIssue } from './listing.js';
 
 /** Which sheet of a version: its cover (a softcover's, a case's covering),
  *  its dust jacket, or one of its endpapers. */
@@ -51,7 +52,7 @@ export interface BuildCoverInput {
   mirrorPictures?: Readonly<Record<string, MirrorPicture>>;
 }
 
-export type BuildCoverIssue = CoverIssue | CoverSourceIssue | ProductionWarning | { kind: 'coverVersionMissing'; version: string } | { kind: 'coverSheetMissing'; sheet: CoverSheetKind };
+export type BuildCoverIssue = ListingIssue | CoverIssue | CoverSourceIssue | ProductionWarning | { kind: 'coverVersionMissing'; version: string } | { kind: 'coverSheetMissing'; sheet: CoverSheetKind };
 
 export interface BuiltCover {
   /** The cover's configuration: the book's typography, the sheet as its
@@ -208,7 +209,13 @@ export function buildCover(input: BuildCoverInput): BuiltCover | { issues: Build
     sheet,
     // One cover Markdown serves every sheet: a zone this sheet has not (the
     // back cover on an endpaper) belongs to another, and is no mistake.
-    issues: [...read.warnings, ...made.issues, ...source.issues.filter((i) => !(i.kind === 'coverSlotUnknown' && ZONE_SLOTS.has(i.slot)))],
+    issues: [
+      ...read.warnings,
+      ...made.issues,
+      ...source.issues.filter((i) => !(i.kind === 'coverSlotUnknown' && ZONE_SLOTS.has(i.slot))),
+      // The platform's listing rules, once per book: with the outermost sheet.
+      ...(onCover && read.profile.listing ? lintListing(input.metadata, read.profile.listing) : []),
+    ],
   };
 }
 

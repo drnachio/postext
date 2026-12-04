@@ -20,6 +20,7 @@ import { pickVersion } from '../coverInput.js';
 import { setCoverChoice, useCoverChoice, useCoverState } from '../coverStore.js';
 import { addVersion, newVersion, productionPatch, removeVersion, setCollection, updateVersion, type VersionKind } from '../versions.js';
 import { CoverChecks } from './CoverChecks.js';
+import { ListingReadout } from './ListingReadout.js';
 import { CoverExportSection } from './CoverExportSection.js';
 import { CoverTexts } from './CoverTexts.js';
 import { SHEET_LABEL } from './coverLabels.js';
@@ -131,6 +132,11 @@ export default function CoverPanel() {
             <CollapsibleSection title={labels.coverTexts} sectionId="cover-texts" defaultOpen>
               <CoverTexts slots={slots} sheets={edited.names} metadata={state.built?.content.metadata} continued={continuedBoxes(edited.design.textBoxes)} />
             </CollapsibleSection>
+            {state.built?.sheets.profile.listing && (
+              <CollapsibleSection title={labels.coverListing} sectionId="cover-listing">
+                <ListingReadout rules={state.built.sheets.profile.listing} metadata={state.built.content.metadata} />
+              </CollapsibleSection>
+            )}
             <CollapsibleSection title={labels.coverDesigner} sectionId="cover-designer" defaultOpen>
               <DesignerSection />
             </CollapsibleSection>

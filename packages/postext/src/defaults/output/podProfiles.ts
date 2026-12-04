@@ -1,4 +1,4 @@
-import type { BindingProfile, SpineStep } from '../../types/output/production.js';
+import type { BindingProfile, ListingRules, SpineStep } from '../../types/output/production.js';
 
 // The binding profiles of print-on-demand platforms (#1774). Values from
 // each platform's own help pages, read on 4 Dec 2026, unless a comment
@@ -16,6 +16,20 @@ const KDP_PAPERBACK_BARCODE = { width: 2 * IN, height: 1.2 * IN, fromSpine: 0.25
  *  Cover"). */
 const KDP_HARDCOVER_BARCODE = { width: 2 * IN, height: 1.2 * IN, fromSpine: 10 + 0.25 * IN, fromFoot: 0.76 * IN - 15 };
 
+/** KDP's listing (#1777): seven keyword boxes of 50 bytes each ("Make
+ *  Your Book More Discoverable with Keywords"), a description of up to
+ *  4,000 characters with a few HTML tags ("Description" in the title
+ *  setup help). The keyword guide rules out claims of sales and the
+ *  platform's programmes; words common to every listing ("book") and
+ *  time-bound words ("new") are left to the author, as phrases like
+ *  "picture book" or "gluten free" need them. */
+export const KDP_LISTING: ListingRules = {
+  platform: 'KDP',
+  keywords: { max: 7, maxBytes: 50 },
+  description: { maxChars: 4000, tags: ['b', 'br', 'em', 'h4', 'h5', 'h6', 'i', 'li', 'ol', 'p', 'strong', 'u', 'ul'] },
+  bannedTerms: ['bestseller', 'best seller', 'best-seller', 'bestselling', 'best selling', 'best-selling', '#1', 'number one', 'on sale', 'available now', 'new release', 'kindle unlimited', 'kdp select', 'amazon'],
+};
+
 /** KDP paperback (kdp.amazon.com, "Create a Paperback Cover", "Print
  *  Options"): 0.125 in bleed and text inside the trim, 0.0625 in inside
  *  the spine folds, no allowance on the spine, spine lettering from 79
@@ -32,6 +46,7 @@ function kdpPaperback(id: string, paper: string, caliperIn: number, pages: { min
     accepts: { trim: { min: { width: 4 * IN, height: 6 * IN }, max: { width: 8.5 * IN, height: 11.69 * IN } }, pages },
     spineText: { minPages: 79, minSpine: 0 },
     barcodeBox: KDP_PAPERBACK_BARCODE,
+    listing: KDP_LISTING,
   };
 }
 
@@ -68,6 +83,7 @@ function kdpHardcover(id: string, paper: string, caliperIn: number): BindingProf
     accepts: { trim: { min: { width: 5.5 * IN, height: 8.5 * IN }, max: { width: 8.25 * IN, height: 11 * IN } }, pages: { min: 75, max: 550 } },
     spineText: { minPages: 79, minSpine: 0 },
     barcodeBox: KDP_HARDCOVER_BARCODE,
+    listing: KDP_LISTING,
   };
 }
 

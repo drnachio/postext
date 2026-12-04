@@ -44,7 +44,7 @@ describe('EPUB metadata', () => {
 
   it('maps the front matter, the language and a stable identifier', () => {
     const meta = epubMetadataOf(
-      { title: 'Libro', subtitle: 'Una prueba', author: ['Ana', 'Luis'], publishDate: new Date(Date.UTC(2026, 9, 4)), publisher: 'Casa' } as unknown as DocumentMetadata,
+      { title: 'Libro', subtitle: 'Una prueba', author: ['Ana', 'Luis'], publishDate: new Date(Date.UTC(2026, 9, 4)), publisher: 'Casa', keywords: 'faros; mareas' } as unknown as DocumentMetadata,
       config,
       { kind: 'project', id: 'p1', name: 'Proyecto' },
       'en',
@@ -57,6 +57,7 @@ describe('EPUB metadata', () => {
       identifier: sandboxBookIdentifier({ kind: 'project', id: 'p1' }),
       date: '2026-10-04',
       publisher: 'Casa',
+      subjects: ['faros', 'mareas'],
     });
     expect(meta.identifier).toMatch(/^urn:uuid:[0-9a-f-]{36}$/);
   });

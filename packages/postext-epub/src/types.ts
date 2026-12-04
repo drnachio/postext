@@ -37,6 +37,8 @@ export interface EpubMetadata {
   publisher?: string;
   rights?: string;
   description?: string;
+  /** Subjects or keywords, one `dc:subject` each. */
+  subjects?: string[];
   /** `dcterms:modified`; defaults to now (pass one for reproducible output). */
   modified?: Date;
 }

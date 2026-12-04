@@ -141,6 +141,32 @@ export interface BindingProfile {
    *  the back panel's spine edge and foot. The book's own barcode goes in
    *  it; without one, it is kept clear for the platform's. */
   barcodeBox?: BarcodeBox;
+  /** The platform's rules for the book's retail listing (its keywords and
+   *  description, from the front matter), checked with the cover. */
+  listing?: ListingRules;
+}
+
+/** What a platform takes in a book's listing (#1777): the front matter's
+ *  `keywords` (a list, or one line split at `;` or `,`) and `description`
+ *  (text with a few HTML tags). */
+export interface ListingRules {
+  /** The platform, for the messages (`KDP`). */
+  platform: string;
+  keywords?: {
+    /** Keywords the listing takes. */
+    max?: number;
+    /** Size of one keyword in UTF-8 bytes: an accented letter takes two. */
+    maxBytes?: number;
+  };
+  description?: {
+    /** Characters, tags included. */
+    maxChars?: number;
+    /** The HTML tags it takes, lower case; any other is reported. */
+    tags?: string[];
+  };
+  /** Words and phrases a keyword may not use (claims, the platform's
+   *  programmes), matched whole and in any case. */
+  bannedTerms?: string[];
 }
 
 /** A box kept for the barcode on the back cover, mm. */

@@ -98,6 +98,15 @@ export function readPaperProfile(p: unknown, where: string, issues: ProductionIm
   return paper;
 }
 
+const optNum = (v: unknown) => v === undefined || (isNum(v) && v > 0);
+const strings = (v: unknown) => v === undefined || (Array.isArray(v) && v.every((x) => typeof x === 'string'));
+
+function validListing(l: unknown): boolean {
+  if (!isRecord(l) || typeof l.platform !== 'string' || !strings(l.bannedTerms)) return false;
+  if (l.keywords !== undefined && !(isRecord(l.keywords) && optNum(l.keywords.max) && optNum(l.keywords.maxBytes))) return false;
+  return l.description === undefined || (isRecord(l.description) && optNum(l.description.maxChars) && strings(l.description.tags));
+}
+
 /** A binding profile as read from untrusted data, or undefined when it has
  *  no id or an unknown style. Fields that do not read are dropped and
  *  listed in `issues`. */
@@ -133,7 +142,11 @@ export function readBindingProfile(b: unknown, where: string, issues: Production
     delete binding.barcodeBox;
     issues.push({ where: `${where}.barcodeBox`, reason: 'badNumber' });
   }
-    if (binding.spineEstimated !== undefined && typeof binding.spineEstimated !== 'boolean') delete binding.spineEstimated;
+  if (binding.spineEstimated !== undefined && typeof binding.spineEstimated !== 'boolean') delete binding.spineEstimated;
+  if (binding.listing !== undefined && !validListing(binding.listing)) {
+    delete binding.listing;
+    issues.push({ where: `${where}.listing`, reason: 'badNumber' });
+  }
   if (binding.spineText !== undefined && !(isRecord(binding.spineText) && (binding.spineText.minPages === undefined || isNum(binding.spineText.minPages)) && (binding.spineText.minSpine === undefined || isNum(binding.spineText.minSpine)))) {
     delete binding.spineText;
     issues.push({ where: `${where}.spineText`, reason: 'badNumber' });

@@ -2,6 +2,7 @@
 // its configured language and a stable identifier per book.
 
 import { canonicalLocaleTag, metadataText, type DocumentMetadata, type PostextConfig } from 'postext';
+import { listingKeywords } from 'postext/production';
 import { uuidV5, type EpubMetadata } from 'postext-epub';
 
 /** The book on screen, for its identifier and fallback title. */
@@ -51,7 +52,7 @@ export function sandboxBookIdentifier(identity: EpubBookIdentity): string {
 
 /** The package metadata from the book's front matter (`title`,
  *  `subtitle`, `author`, `publishDate` or `date`, `isbn` or `identifier`,
- *  `publisher`, `rights`, `description`), its configured language and the
+ *  `publisher`, `rights`, `description`, `keywords`), its configured language and the
  *  book it is. */
 export function epubMetadataOf(
   frontMatter: DocumentMetadata,
@@ -68,6 +69,7 @@ export function epubMetadataOf(
   const rights = textOf(fm.rights) ?? textOf(fm.copyright) ?? textOf(fm.license);
   const description = textOf(fm.description) ?? textOf(fm.abstract);
   const creators = creatorsOf(fm.author ?? fm.authors);
+  const subjects = listingKeywords(frontMatter);
   return {
     title,
     language: bookLanguageOf(config, uiLocale),
@@ -78,6 +80,7 @@ export function epubMetadataOf(
     ...(publisher ? { publisher } : {}),
     ...(rights ? { rights } : {}),
     ...(description ? { description } : {}),
+    ...(subjects.length > 0 ? { subjects } : {}),
   };
 }
 

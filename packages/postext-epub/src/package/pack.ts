@@ -93,6 +93,7 @@ export function buildOpf(pub: EpubPublication, identifier = bookIdentifier(pub.m
   if (md.publisher) add(`<dc:publisher>${escapeXml(md.publisher)}</dc:publisher>`);
   if (md.rights) add(`<dc:rights>${escapeXml(md.rights)}</dc:rights>`);
   if (md.description) add(`<dc:description>${escapeXml(md.description)}</dc:description>`);
+  for (const subject of md.subjects ?? []) if (subject.trim()) add(`<dc:subject>${escapeXml(subject.trim())}</dc:subject>`);
   add(`<meta property="dcterms:modified">${modifiedStamp(md.modified ?? new Date())}</meta>`);
 
   const a11y = pub.accessibility;
