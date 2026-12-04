@@ -69,12 +69,32 @@ switch (found.status) {
 
 ما يُفعل بكل جواب يختاره النظام المضيف. ومن الخيارات الشائعة:
 
-| الحالة | نظام مضيف نموذجي |
-|---|---|
-| `exact` | يعرض التعليق. |
-| `moved` | يعرضه عند النطاق الجديد ويحفظ المرساة الجديدة (`textAnchor(newMarkdown, found)`). |
-| `ambiguous` | يدرجه في قائمة «يحتاج إلى مكان» مع تظليل الأماكن المرشّحة. |
-| `orphaned` | يبقيه في سلسلة النقاش، موسومًا بأنه انفصل عن النص. |
+<table>
+  <thead>
+    <tr>
+      <th>الحالة</th>
+      <th>نظام مضيف نموذجي</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>يعرض التعليق.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>يعرضه عند النطاق الجديد ويحفظ المرساة الجديدة (<code>textAnchor(newMarkdown, found)</code>).</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>يدرجه في قائمة «يحتاج إلى مكان» مع تظليل الأماكن المرشّحة.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>يبقيه في سلسلة النقاش، موسومًا بأنه انفصل عن النص.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## كتابة التغييرات: `applyEdits`
 

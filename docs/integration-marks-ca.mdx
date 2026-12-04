@@ -35,15 +35,52 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 
 ## Els tipus
 
-| Tipus | Es dibuixa com | Fa servir |
-|---|---|---|
-| `highlight` | Un emplenament translúcid sobre cada tros del rang (35 %, `highlightOpacity`). | `color` |
-| `underline` | Una línia sota la línia de base; en una pàgina vertical, una ratlla a la dreta de la columna. | `color` |
-| `strike` | Una línia que travessa les lletres pel centre. | `color` |
-| `replace` | El ratllat, i `text` escrit damunt de les paraules ratllades sobre un fons del color del paper. | `text`, `color` |
-| `insert` | Un signe d'inserció sota la línia a `range.start`, i `text` a sobre. | `text`, `color` |
-| `note` | El rang acolorit, i una bandera al marge amb `label`, unida per una línia discontínua. | `label`, `color` |
-| `box` | Un contorn al voltant de cada tros. | `color` |
+<table>
+  <thead>
+    <tr>
+      <th>Tipus</th>
+      <th>Es dibuixa com</th>
+      <th>Fa servir</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code></td>
+      <td>Un emplenament translúcid sobre cada tros del rang (35 %, <code>highlightOpacity</code>).</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>Una línia sota la línia de base; en una pàgina vertical, una ratlla a la dreta de la columna.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>Una línia que travessa les lletres pel centre.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>replace</code></td>
+      <td>El ratllat, i <code>text</code> escrit damunt de les paraules ratllades sobre un fons del color del paper.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>Un signe d'inserció sota la línia a <code>range.start</code>, i <code>text</code> a sobre.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td>El rang acolorit, i una bandera al marge amb <code>label</code>, unida per una línia discontínua.</td>
+      <td><code>label</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>Un contorn al voltant de cada tros.</td>
+      <td><code>color</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Una anotació és `{ id, kind, range, text?, label?, color?, chapter? }`. L'`id`
 és del sistema, i el retorna `annotationAt`. Els colors per defecte

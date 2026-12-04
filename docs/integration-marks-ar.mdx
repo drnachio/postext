@@ -34,15 +34,52 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 
 ## الأنواع
 
-| النوع | كيف يُرسم | يستعمل |
-|---|---|---|
-| `highlight` | تعبئة شبه شفافة فوق كل قطعة من النطاق (35 %، `highlightOpacity`). | `color` |
-| `underline` | خط تحت خط الأساس؛ وعلى الصفحة العمودية خط جانبي على يمين العمود. | `color` |
-| `strike` | خط يمرّ بمنتصف الحروف. | `color` |
-| `replace` | الشطب، و`text` مكتوبًا فوق الكلمات المشطوبة على خلفية بلون الورق. | `text`، `color` |
-| `insert` | علامة إدراج تحت السطر عند `range.start`، و`text` فوقها. | `text`، `color` |
-| `note` | النطاق ملوّنًا، وعلَم في الهامش يحمل `label`، يصل بينهما خط متقطّع. | `label`، `color` |
-| `box` | إطار حول كل قطعة. | `color` |
+<table>
+  <thead>
+    <tr>
+      <th>النوع</th>
+      <th>كيف يُرسم</th>
+      <th>يستعمل</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code></td>
+      <td>تعبئة شبه شفافة فوق كل قطعة من النطاق (35 %، <code>highlightOpacity</code>).</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>خط تحت خط الأساس؛ وعلى الصفحة العمودية خط جانبي على يمين العمود.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>خط يمرّ بمنتصف الحروف.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>replace</code></td>
+      <td>الشطب، و<code>text</code> مكتوبًا فوق الكلمات المشطوبة على خلفية بلون الورق.</td>
+      <td><code>text</code>، <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>علامة إدراج تحت السطر عند <code>range.start</code>، و<code>text</code> فوقها.</td>
+      <td><code>text</code>، <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td>النطاق ملوّنًا، وعلَم في الهامش يحمل <code>label</code>، يصل بينهما خط متقطّع.</td>
+      <td><code>label</code>، <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>إطار حول كل قطعة.</td>
+      <td><code>color</code></td>
+    </tr>
+  </tbody>
+</table>
 
 التعليق هو `{ id, kind, range, text?, label?, color?, chapter? }`. و`id`
 ملك للنظام المضيف، ويعود من `annotationAt`. والألوان الافتراضية

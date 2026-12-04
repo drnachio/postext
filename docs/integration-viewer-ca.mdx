@@ -47,38 +47,148 @@ servir el document abans que el visor pinti (`document.fonts.load`,
 
 ## Opcions
 
-| Opció | Per defecte | Què fa |
-|---|---|---|
-| `document` | | El document maquetat. |
-| `markdown` | | El Markdown a partir del qual es va maquetar: cal per a les paraules amb doble clic, el text seleccionat i la còpia. |
-| `annotations` | `[]` | Marques de `postext/annotate`. |
-| `zoom` | `'fit-width'` | Un número (px CSS per px de pàgina), `'fit-width'` o `'fit-page'`. |
-| `minZoom`, `maxZoom` | 0.1, 8 | Límits d'un zoom numèric. |
-| `gap` | 16 | Px CSS entre les pàgines i al seu voltant. |
-| `trim` | `false` | Mostra les pàgines tallades, sense sang ni marques de tall. Les coordenades continuen sent les del full. |
-| `selectable` | `true` | Si arrossegar selecciona text. |
-| `overscan` | 2 | Pàgines que es pinten més enllà de les visibles, a cada costat. |
-| `render` | | Opcions per a `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
-| `geometry` | | `{ ownChapter }` per a un capítol d'un llibre (vegeu [El text a la pàgina](/ca/docs/integration-geometry#capítols-i-llibres)). |
-| `marks` | | Opcions per a `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
-| `layers` | `[]` | Capes del sistema, de baix a dalt. |
-| `labels` | En anglès | El que el visor anuncia i anomena, en l'idioma del sistema. |
-| `copyText` | el Markdown | `(range, markdown) => string`: el que una còpia posa al porta-retalls. |
+<table>
+  <thead>
+    <tr>
+      <th>Opció</th>
+      <th>Per defecte</th>
+      <th>Què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td></td>
+      <td>El document maquetat.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td></td>
+      <td>El Markdown a partir del qual es va maquetar: cal per a les paraules amb doble clic, el text seleccionat i la còpia.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>[]</code></td>
+      <td>Marques de <code>postext/annotate</code>.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td>Un número (px CSS per px de pàgina), <code>'fit-width'</code> o <code>'fit-page'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code>, <code>maxZoom</code></td>
+      <td>0.1, 8</td>
+      <td>Límits d'un zoom numèric.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td>16</td>
+      <td>Px CSS entre les pàgines i al seu voltant.</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>false</code></td>
+      <td>Mostra les pàgines tallades, sense sang ni marques de tall. Les coordenades continuen sent les del full.</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>true</code></td>
+      <td>Si arrossegar selecciona text.</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td>2</td>
+      <td>Pàgines que es pinten més enllà de les visibles, a cada costat.</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td></td>
+      <td>Opcions per a <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td></td>
+      <td><code>&#123; ownChapter &#125;</code> per a un capítol d'un llibre (vegeu <a href="/ca/docs/integration-geometry#capítols-i-llibres">El text a la pàgina</a>).</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td></td>
+      <td>Opcions per a <code>layoutAnnotations</code> (<code>fontFamily</code>, <code>noteSide</code>, <code>paper</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>[]</code></td>
+      <td>Capes del sistema, de baix a dalt.</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td>En anglès</td>
+      <td>El que el visor anuncia i anomena, en l'idioma del sistema.</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td>el Markdown</td>
+      <td><code>(range, markdown) =&gt; string</code>: el que una còpia posa al porta-retalls.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Esdeveniments
 
 `viewer.on(type, handler)` retorna una funció que treu el gestor.
 
-| Esdeveniment | Quan | Porta |
-|---|---|---|
-| `selectionchange` | Ha canviat la selecció, també durant un arrossegament. | `range` (o `null`), `text`, `rects` |
-| `select` | S'ha fet una selecció: s'ha deixat anar el punter, doble clic en una paraula, Maj + fletxa. | el mateix |
-| `click` | Una pulsació en una pàgina. | `pageIndex`, `x`, `y` (px de pàgina), `offset`, `chapter`, `blockId`, `annotations` (ids, primer la de sobre), `originalEvent` |
-| `hover` | El punter ha passat a un altre bloc o a altres marques. | el mateix que `click` |
-| `annotationclick` | S'ha premut una marca, amb el punter o amb el teclat. | `id`, `annotation`, `pageIndex`, `originalEvent` |
-| `pagechange` | Ha canviat la pàgina més visible. | `pageIndex` |
-| `zoomchange` | Ha canviat el zoom (una crida, un canvi de mida en un mode ajustat). | `zoom` |
-| `render` | S'ha pintat una pàgina. | `pageIndex` |
+<table>
+  <thead>
+    <tr>
+      <th>Esdeveniment</th>
+      <th>Quan</th>
+      <th>Porta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>Ha canviat la selecció, també durant un arrossegament.</td>
+      <td><code>range</code> (o <code>null</code>), <code>text</code>, <code>rects</code></td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>S'ha fet una selecció: s'ha deixat anar el punter, doble clic en una paraula, Maj + fletxa.</td>
+      <td>el mateix</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>Una pulsació en una pàgina.</td>
+      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (px de pàgina), <code>offset</code>, <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (ids, primer la de sobre), <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>El punter ha passat a un altre bloc o a altres marques.</td>
+      <td>el mateix que <code>click</code></td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>S'ha premut una marca, amb el punter o amb el teclat.</td>
+      <td><code>id</code>, <code>annotation</code>, <code>pageIndex</code>, <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>Ha canviat la pàgina més visible.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>Ha canviat el zoom (una crida, un canvi de mida en un mode ajustat).</td>
+      <td><code>zoom</code></td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>S'ha pintat una pàgina.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Les primeres pàgines es pinten al fotograma següent a `createViewer`, de
 manera que els gestors que s'hi afegeixen just després reben el primer
@@ -101,20 +211,64 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
 
 ## Mètodes
 
-| Mètode | Què fa |
-|---|---|
-| `setDocument(doc, markdown?)` | Mostra una maquetació nova (després d'una edició). Es conserven la pàgina visible, les posicions de la selecció i les marques. |
-| `setMarkdown(md)` | Canvia el Markdown sense tornar a maquetar. |
-| `setAnnotations(list)`, `annotations` | Substitueix les marques. |
-| `setSelection(range)`, `selection` | Selecciona un rang des del codi, o l'esborra amb `null`. |
-| `setZoom(zoom)`, `zoom` | Amplia o redueix sense perdre el punt que és a la vista. |
-| `goToPage(i)`, `pageIndex` | Es desplaça fins a una pàgina. |
-| `revealRange(range)`, `revealAnnotation(id)` | Es desplaça fins que un rang o una marca queden a la vista. Fals quan no són a cap pàgina. |
-| `rangeRects(range)` | `rangeRects` sobre el document que es mostra. |
-| `pageToClient(page, x, y)`, `clientToPage(x, y)` | De px de pàgina a px de la finestra i al revés, per col·locar finestres emergents. |
-| `pageElement(i)` | L'element d'una pàgina. |
-| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Capes del sistema. |
-| `destroy()` | Treu el visor i allibera els seus canvas. |
+<table>
+  <thead>
+    <tr>
+      <th>Mètode</th>
+      <th>Què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(doc, markdown?)</code></td>
+      <td>Mostra una maquetació nova (després d'una edició). Es conserven la pàgina visible, les posicions de la selecció i les marques.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(md)</code></td>
+      <td>Canvia el Markdown sense tornar a maquetar.</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(list)</code>, <code>annotations</code></td>
+      <td>Substitueix les marques.</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range)</code>, <code>selection</code></td>
+      <td>Selecciona un rang des del codi, o l'esborra amb <code>null</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
+      <td>Amplia o redueix sense perdre el punt que és a la vista.</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(i)</code>, <code>pageIndex</code></td>
+      <td>Es desplaça fins a una pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code></td>
+      <td>Es desplaça fins que un rang o una marca queden a la vista. Fals quan no són a cap pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range)</code></td>
+      <td><code>rangeRects</code> sobre el document que es mostra.</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(page, x, y)</code>, <code>clientToPage(x, y)</code></td>
+      <td>De px de pàgina a px de la finestra i al revés, per col·locar finestres emergents.</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(i)</code></td>
+      <td>L'element d'una pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer)</code>, <code>removeLayer(id)</code>, <code>refreshLayers()</code></td>
+      <td>Capes del sistema.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>Treu el visor i allibera els seus canvas.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Capes del sistema
 
@@ -176,13 +330,36 @@ createViewer(el, {
 El visor afegeix un full d'estils petit. Defineix aquestes propietats
 personalitzades al contenidor o a qualsevol dels seus avantpassats:
 
-| Propietat | Per defecte |
-|---|---|
-| `--pv-background` | `#e8e6e1` |
-| `--pv-page-background` | `#fff` |
-| `--pv-page-shadow` | una ombra suau de dues capes |
-| `--pv-selection` | `rgb(47 111 214 / .3)` |
-| `--pv-focus` | `#2f6fd6` |
+<table>
+  <thead>
+    <tr>
+      <th>Propietat</th>
+      <th>Per defecte</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td>una ombra suau de dues capes</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214 / .3)</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## React
 

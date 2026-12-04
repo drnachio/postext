@@ -47,15 +47,44 @@ Un rango da un trozo por cada tramo de línea: un rango que se parte entre dos
 líneas da dos trozos, y uno que cruza un salto de página, dos trozos en dos
 páginas. Cada trozo tiene:
 
-| Campo | Qué es |
-|---|---|
-| `pageIndex` | La página en la que está. |
-| `blockId` | El bloque en el que está (un párrafo, un título, el bloque de una celda de tabla, un bocadillo). |
-| `rect` | Sus límites alineados con los ejes en el pliego: basta para un resaltado en una página sin girar. |
-| `quad` | Sus cuatro esquinas en el orden de la propia línea (arriba a la izquierda, arriba a la derecha, abajo a la derecha, abajo a la izquierda según avanza la línea). En una página vertical o en un marco girado no es un rectángulo del pliego: dibuja el polígono. |
-| `baseline` | La línea de base bajo el trozo, de su inicio a su final. Un subrayado la sigue. |
-| `upright` | Activo cuando `rect` coincide exactamente con el trozo. |
-| `fontSize` | El cuerpo del texto en px, para las marcas que componen texto propio. |
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Qué es</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td>La página en la que está.</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td>El bloque en el que está (un párrafo, un título, el bloque de una celda de tabla, un bocadillo).</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td>Sus límites alineados con los ejes en el pliego: basta para un resaltado en una página sin girar.</td>
+    </tr>
+    <tr>
+      <td><code>quad</code></td>
+      <td>Sus cuatro esquinas en el orden de la propia línea (arriba a la izquierda, arriba a la derecha, abajo a la derecha, abajo a la izquierda según avanza la línea). En una página vertical o en un marco girado no es un rectángulo del pliego: dibuja el polígono.</td>
+    </tr>
+    <tr>
+      <td><code>baseline</code></td>
+      <td>La línea de base bajo el trozo, de su inicio a su final. Un subrayado la sigue.</td>
+    </tr>
+    <tr>
+      <td><code>upright</code></td>
+      <td>Activo cuando <code>rect</code> coincide exactamente con el trozo.</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td>El cuerpo del texto en px, para las marcas que componen texto propio.</td>
+    </tr>
+  </tbody>
+</table>
 
 Para resaltar una selección en una página pintada con `renderPage`:
 

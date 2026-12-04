@@ -72,12 +72,32 @@ diferencie. Quando o texto não está em lugar nenhum, a resposta é
 
 O que fazer com cada resposta é escolha do sistema. Algumas comuns:
 
-| Status | Um sistema típico |
-|---|---|
-| `exact` | Mostra o comentário. |
-| `moved` | Mostra o comentário no novo intervalo e guarda a nova âncora (`textAnchor(newMarkdown, found)`). |
-| `ambiguous` | Põe o comentário na lista "sem lugar", com os candidatos realçados. |
-| `orphaned` | Mantém o comentário na conversa, marcado como solto do texto. |
+<table>
+  <thead>
+    <tr>
+      <th>Status</th>
+      <th>Um sistema típico</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>Mostra o comentário.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>Mostra o comentário no novo intervalo e guarda a nova âncora (<code>textAnchor(newMarkdown, found)</code>).</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>Põe o comentário na lista "sem lugar", com os candidatos realçados.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>Mantém o comentário na conversa, marcado como solto do texto.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Escrever alterações: `applyEdits`
 

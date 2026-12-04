@@ -36,15 +36,52 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 
 ## Τα είδη
 
-| Είδος | Πώς σχεδιάζεται | Χρησιμοποιεί |
-|---|---|---|
-| `highlight` | Ημιδιαφανές γέμισμα πάνω από κάθε κομμάτι του εύρους (35 %, `highlightOpacity`). | `color` |
-| `underline` | Μια γραμμή κάτω από τη γραμμή βάσης· σε κατακόρυφη σελίδα, πλάγια γραμμή στα δεξιά της στήλης. | `color` |
-| `strike` | Μια γραμμή μέσα από τη μέση των γραμμάτων. | `color` |
-| `replace` | Η διαγραφή, και το `text` γραμμένο πάνω από τις διαγραμμένες λέξεις σε φόντο στο χρώμα του χαρτιού. | `text`, `color` |
-| `insert` | Ένα σημάδι εισαγωγής κάτω από τη γραμμή στο `range.start`, και το `text` από πάνω του. | `text`, `color` |
-| `note` | Το εύρος χρωματισμένο, και μια σημαία στο περιθώριο με το `label`, ενωμένη με διακεκομμένη γραμμή. | `label`, `color` |
-| `box` | Ένα περίγραμμα γύρω από κάθε κομμάτι. | `color` |
+<table>
+  <thead>
+    <tr>
+      <th>Είδος</th>
+      <th>Πώς σχεδιάζεται</th>
+      <th>Χρησιμοποιεί</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code></td>
+      <td>Ημιδιαφανές γέμισμα πάνω από κάθε κομμάτι του εύρους (35 %, <code>highlightOpacity</code>).</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>Μια γραμμή κάτω από τη γραμμή βάσης· σε κατακόρυφη σελίδα, πλάγια γραμμή στα δεξιά της στήλης.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>Μια γραμμή μέσα από τη μέση των γραμμάτων.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>replace</code></td>
+      <td>Η διαγραφή, και το <code>text</code> γραμμένο πάνω από τις διαγραμμένες λέξεις σε φόντο στο χρώμα του χαρτιού.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>Ένα σημάδι εισαγωγής κάτω από τη γραμμή στο <code>range.start</code>, και το <code>text</code> από πάνω του.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td>Το εύρος χρωματισμένο, και μια σημαία στο περιθώριο με το <code>label</code>, ενωμένη με διακεκομμένη γραμμή.</td>
+      <td><code>label</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>Ένα περίγραμμα γύρω από κάθε κομμάτι.</td>
+      <td><code>color</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Ένας σχολιασμός είναι `{ id, kind, range, text?, label?, color?, chapter? }`.
 Το `id` ανήκει στον φιλοξενούντα και επιστρέφει από το `annotationAt`. Τα

@@ -25,12 +25,37 @@ that is what Postext computes.
 The integration API answers four questions in terms of the Markdown the book
 is written in:
 
-| Question | Answer | Where |
-|---|---|---|
-| Where on the pages is this range of the text? | Rotated rectangles, one per piece of a line, on any page and in any writing mode | [Text on the page](/en/docs/integration-geometry) |
-| Which offset of the text, which word, which block is under this point? | `caretAt`, `wordAt`, `blockAt` | [Text on the page](/en/docs/integration-geometry) |
-| Where is a comment's text now that the author has edited it? | Anchors with context, resolved as exact, moved, ambiguous or orphaned; edits that carry the other anchors along | [Anchors and edits](/en/docs/integration-anchors) |
-| How do I draw a highlight, a strike, a replacement, a note? | Marks laid out in the text's own frame, painted on a canvas or written as SVG, found under a point | [Annotation marks](/en/docs/integration-marks) |
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Answer</th>
+      <th>Where</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Where on the pages is this range of the text?</td>
+      <td>Rotated rectangles, one per piece of a line, on any page and in any writing mode</td>
+      <td><a href="/en/docs/integration-geometry">Text on the page</a></td>
+    </tr>
+    <tr>
+      <td>Which offset of the text, which word, which block is under this point?</td>
+      <td><code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code></td>
+      <td><a href="/en/docs/integration-geometry">Text on the page</a></td>
+    </tr>
+    <tr>
+      <td>Where is a comment's text now that the author has edited it?</td>
+      <td>Anchors with context, resolved as exact, moved, ambiguous or orphaned; edits that carry the other anchors along</td>
+      <td><a href="/en/docs/integration-anchors">Anchors and edits</a></td>
+    </tr>
+    <tr>
+      <td>How do I draw a highlight, a strike, a replacement, a note?</td>
+      <td>Marks laid out in the text's own frame, painted on a canvas or written as SVG, found under a point</td>
+      <td><a href="/en/docs/integration-marks">Annotation marks</a></td>
+    </tr>
+  </tbody>
+</table>
 
 The [page viewer](/en/docs/integration-viewer) (`postext-viewer`) puts the
 four together: it shows the pages in a scrolling column, reports selections
@@ -59,12 +84,32 @@ host.
 
 ## The packages
 
-| Entry | For |
-|---|---|
-| `postext` | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, beside `buildDocument`, `renderPage` and `sourceAt` |
-| `postext/geometry` | The same, plus the pieces they are built from (line placement, band titles, frame matrices), for a host that paints its own caret |
-| `postext/annotate` | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
-| `postext-viewer` | `createViewer`, the embeddable viewer; `<PostextViewer>` from `postext-viewer/react` |
+<table>
+  <thead>
+    <tr>
+      <th>Entry</th>
+      <th>For</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext</code></td>
+      <td><code>rangeRects</code>, <code>caretRect</code>, <code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code>, <code>wordRangeAt</code>, beside <code>buildDocument</code>, <code>renderPage</code> and <code>sourceAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/geometry</code></td>
+      <td>The same, plus the pieces they are built from (line placement, band titles, frame matrices), for a host that paints its own caret</td>
+    </tr>
+    <tr>
+      <td><code>postext/annotate</code></td>
+      <td><code>textAnchor</code>, <code>resolveAnchor</code>, <code>applyEdits</code>, <code>mapOffset</code>, <code>layoutAnnotations</code>, <code>paintAnnotations</code>, <code>annotationsSvg</code>, <code>annotationAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td><code>createViewer</code>, the embeddable viewer; <code>&lt;PostextViewer&gt;</code> from <code>postext-viewer/react</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ```sh
 npm install postext postext-viewer

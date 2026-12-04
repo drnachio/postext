@@ -19,12 +19,37 @@ export const metadata = {
 
 連携APIは、本の原稿であるMarkdownを基準にして四つの問いに答えます。
 
-| 問い | 答え | 説明 |
-|---|---|---|
-| テキストのこの範囲は、ページのどこにあるか | 行の断片ごとに1つの回転した矩形。どのページでも、どの組み方向でも使える | [ページ上のテキスト](/ja/docs/integration-geometry) |
-| この点の下にあるのは、テキストのどのオフセット、どの語、どのブロックか | `caretAt`、`wordAt`、`blockAt` | [ページ上のテキスト](/ja/docs/integration-geometry) |
-| 著者が手を入れたあと、コメントのテキストは今どこにあるか | 前後の文脈を持つアンカー。exact、moved、ambiguous、orphanedのいずれかに解決される。編集を書き込むと、ほかのアンカーも一緒に動く | [アンカーと編集](/ja/docs/integration-anchors) |
-| ハイライト、取り消し線、置換、メモはどう描くか | テキスト自身の座標系に配置されたマーク。canvasに描くかSVGとして書き出し、点の下にあるものを探せる | [注釈のマーク](/ja/docs/integration-marks) |
+<table>
+  <thead>
+    <tr>
+      <th>問い</th>
+      <th>答え</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>テキストのこの範囲は、ページのどこにあるか</td>
+      <td>行の断片ごとに1つの回転した矩形。どのページでも、どの組み方向でも使える</td>
+      <td><a href="/ja/docs/integration-geometry">ページ上のテキスト</a></td>
+    </tr>
+    <tr>
+      <td>この点の下にあるのは、テキストのどのオフセット、どの語、どのブロックか</td>
+      <td><code>caretAt</code>、<code>wordAt</code>、<code>blockAt</code></td>
+      <td><a href="/ja/docs/integration-geometry">ページ上のテキスト</a></td>
+    </tr>
+    <tr>
+      <td>著者が手を入れたあと、コメントのテキストは今どこにあるか</td>
+      <td>前後の文脈を持つアンカー。exact、moved、ambiguous、orphanedのいずれかに解決される。編集を書き込むと、ほかのアンカーも一緒に動く</td>
+      <td><a href="/ja/docs/integration-anchors">アンカーと編集</a></td>
+    </tr>
+    <tr>
+      <td>ハイライト、取り消し線、置換、メモはどう描くか</td>
+      <td>テキスト自身の座標系に配置されたマーク。canvasに描くかSVGとして書き出し、点の下にあるものを探せる</td>
+      <td><a href="/ja/docs/integration-marks">注釈のマーク</a></td>
+    </tr>
+  </tbody>
+</table>
 
 [ページビューアー](/ja/docs/integration-viewer)（`postext-viewer`）はこの四つをまとめたものです。スクロールする縦の列にページを並べ、選択と押下をMarkdownの範囲とオフセットで知らせ、マークを描き、ホストが使えるレイヤーを各ページの上に用意します。
 
@@ -42,12 +67,32 @@ Postextは、人、役割、状態、判断というものを知りません。�
 
 ## パッケージ
 
-| エントリー | 用途 |
-|---|---|
-| `postext` | `rangeRects`、`caretRect`、`caretAt`、`wordAt`、`blockAt`、`wordRangeAt`。`buildDocument`、`renderPage`、`sourceAt`と並ぶ |
-| `postext/geometry` | 上と同じもの。加えて、それを組み立てている部品（行の配置、帯の見出し、枠の変換行列）。キャレットを自分で描くホスト向け |
-| `postext/annotate` | `textAnchor`、`resolveAnchor`、`applyEdits`、`mapOffset`、`layoutAnnotations`、`paintAnnotations`、`annotationsSvg`、`annotationAt` |
-| `postext-viewer` | 埋め込み用のビューアー`createViewer`。`postext-viewer/react`の`<PostextViewer>` |
+<table>
+  <thead>
+    <tr>
+      <th>エントリー</th>
+      <th>用途</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext</code></td>
+      <td><code>rangeRects</code>、<code>caretRect</code>、<code>caretAt</code>、<code>wordAt</code>、<code>blockAt</code>、<code>wordRangeAt</code>。<code>buildDocument</code>、<code>renderPage</code>、<code>sourceAt</code>と並ぶ</td>
+    </tr>
+    <tr>
+      <td><code>postext/geometry</code></td>
+      <td>上と同じもの。加えて、それを組み立てている部品（行の配置、帯の見出し、枠の変換行列）。キャレットを自分で描くホスト向け</td>
+    </tr>
+    <tr>
+      <td><code>postext/annotate</code></td>
+      <td><code>textAnchor</code>、<code>resolveAnchor</code>、<code>applyEdits</code>、<code>mapOffset</code>、<code>layoutAnnotations</code>、<code>paintAnnotations</code>、<code>annotationsSvg</code>、<code>annotationAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td>埋め込み用のビューアー<code>createViewer</code>。<code>postext-viewer/react</code>の<code>&lt;PostextViewer&gt;</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ```sh
 npm install postext postext-viewer

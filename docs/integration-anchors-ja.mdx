@@ -57,12 +57,32 @@ switch (found.status) {
 
 それぞれの答えをどう扱うかは、ホストが決めます。よくある扱いは次のとおりです。
 
-| 状態 | 一般的なホスト |
-|---|---|
-| `exact` | コメントを表示する。 |
-| `moved` | 新しい範囲に表示し、新しいアンカー（`textAnchor(newMarkdown, found)`）を保存する。 |
-| `ambiguous` | 「位置の確認が必要」として一覧に出し、候補をハイライトする。 |
-| `orphaned` | スレッドには残し、テキストから外れたことを示す。 |
+<table>
+  <thead>
+    <tr>
+      <th>状態</th>
+      <th>一般的なホスト</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>コメントを表示する。</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>新しい範囲に表示し、新しいアンカー（<code>textAnchor(newMarkdown, found)</code>）を保存する。</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>「位置の確認が必要」として一覧に出し、候補をハイライトする。</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>スレッドには残し、テキストから外れたことを示す。</td>
+    </tr>
+  </tbody>
+</table>
 
 ## 変更を書き込む：`applyEdits`
 

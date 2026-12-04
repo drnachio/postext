@@ -47,38 +47,148 @@ viewer.on('select', ({ range, text }) => {
 
 ## Параметры
 
-| Параметр | По умолчанию | Что делает |
-|---|---|---|
-| `document` | | Свёрстанный документ. |
-| `markdown` | | Markdown, из которого он свёрстан: нужен для слова по двойному щелчку, выделенного текста и копирования. |
-| `annotations` | `[]` | Пометки из `postext/annotate`. |
-| `zoom` | `'fit-width'` | Число (CSS px на пиксель страницы), `'fit-width'` или `'fit-page'`. |
-| `minZoom`, `maxZoom` | 0.1, 8 | Пределы числового масштаба. |
-| `gap` | 16 | CSS px между страницами и вокруг них. |
-| `trim` | `false` | Показывать страницы обрезанными, без вылетов и меток обреза. Координаты остаются координатами листа. |
-| `selectable` | `true` | Выделяет ли текст перетаскивание. |
-| `overscan` | 2 | Сколько страниц рисовать за пределами видимых, с каждой стороны. |
-| `render` | | Параметры для `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
-| `geometry` | | `{ ownChapter }` для главы книги (см. [Текст на странице](/ru/docs/integration-geometry#главы-и-книги)). |
-| `marks` | | Параметры для `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
-| `layers` | `[]` | Слои хост-системы, снизу вверх. |
-| `labels` | на английском | Что просмотрщик объявляет и как называет, на языке хост-системы. |
-| `copyText` | Markdown | `(range, markdown) => string`: что копирование кладёт в буфер обмена. |
+<table>
+  <thead>
+    <tr>
+      <th>Параметр</th>
+      <th>По умолчанию</th>
+      <th>Что делает</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td></td>
+      <td>Свёрстанный документ.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td></td>
+      <td>Markdown, из которого он свёрстан: нужен для слова по двойному щелчку, выделенного текста и копирования.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>[]</code></td>
+      <td>Пометки из <code>postext/annotate</code>.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td>Число (CSS px на пиксель страницы), <code>'fit-width'</code> или <code>'fit-page'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code>, <code>maxZoom</code></td>
+      <td>0.1, 8</td>
+      <td>Пределы числового масштаба.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td>16</td>
+      <td>CSS px между страницами и вокруг них.</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>false</code></td>
+      <td>Показывать страницы обрезанными, без вылетов и меток обреза. Координаты остаются координатами листа.</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>true</code></td>
+      <td>Выделяет ли текст перетаскивание.</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td>2</td>
+      <td>Сколько страниц рисовать за пределами видимых, с каждой стороны.</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td></td>
+      <td>Параметры для <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td></td>
+      <td><code>&#123; ownChapter &#125;</code> для главы книги (см. <a href="/ru/docs/integration-geometry#главы-и-книги">Текст на странице</a>).</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td></td>
+      <td>Параметры для <code>layoutAnnotations</code> (<code>fontFamily</code>, <code>noteSide</code>, <code>paper</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>[]</code></td>
+      <td>Слои хост-системы, снизу вверх.</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td>на английском</td>
+      <td>Что просмотрщик объявляет и как называет, на языке хост-системы.</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td>Markdown</td>
+      <td><code>(range, markdown) =&gt; string</code>: что копирование кладёт в буфер обмена.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## События
 
 `viewer.on(type, handler)` возвращает функцию, которая снимает обработчик.
 
-| Событие | Когда | Что передаёт |
-|---|---|---|
-| `selectionchange` | Выделение изменилось, в том числе во время перетаскивания. | `range` (или `null`), `text`, `rects` |
-| `select` | Выделение сделано: указатель отпущен, слово выделено двойным щелчком, Shift + стрелка. | то же |
-| `click` | Нажатие на странице. | `pageIndex`, `x`, `y` (пиксели страницы), `offset`, `chapter`, `blockId`, `annotations` (id, верхняя первой), `originalEvent` |
-| `hover` | Указатель перешёл на другой блок или другие пометки. | то же, что у `click` |
-| `annotationclick` | Нажата пометка, указателем или с клавиатуры. | `id`, `annotation`, `pageIndex`, `originalEvent` |
-| `pagechange` | Сменилась страница, которая видна больше других. | `pageIndex` |
-| `zoomchange` | Изменился масштаб (вызов, изменение размера в режиме подгонки). | `zoom` |
-| `render` | Страница нарисована. | `pageIndex` |
+<table>
+  <thead>
+    <tr>
+      <th>Событие</th>
+      <th>Когда</th>
+      <th>Что передаёт</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>Выделение изменилось, в том числе во время перетаскивания.</td>
+      <td><code>range</code> (или <code>null</code>), <code>text</code>, <code>rects</code></td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>Выделение сделано: указатель отпущен, слово выделено двойным щелчком, Shift + стрелка.</td>
+      <td>то же</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>Нажатие на странице.</td>
+      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (пиксели страницы), <code>offset</code>, <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (id, верхняя первой), <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>Указатель перешёл на другой блок или другие пометки.</td>
+      <td>то же, что у <code>click</code></td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>Нажата пометка, указателем или с клавиатуры.</td>
+      <td><code>id</code>, <code>annotation</code>, <code>pageIndex</code>, <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>Сменилась страница, которая видна больше других.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>Изменился масштаб (вызов, изменение размера в режиме подгонки).</td>
+      <td><code>zoom</code></td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>Страница нарисована.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Первые страницы рисуются в кадре после `createViewer`, поэтому обработчики,
 добавленные сразу после него, получают первые `render` и `pagechange`.
@@ -100,20 +210,64 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
 
 ## Методы
 
-| Метод | Что делает |
-|---|---|
-| `setDocument(doc, markdown?)` | Показать новую вёрстку (после правки). Видимая страница, смещения выделения и пометки сохраняются. |
-| `setMarkdown(md)` | Сменить Markdown без новой вёрстки. |
-| `setAnnotations(list)`, `annotations` | Заменить пометки. |
-| `setSelection(range)`, `selection` | Выделить диапазон из кода или снять выделение через `null`. |
-| `setZoom(zoom)`, `zoom` | Изменить масштаб, не теряя видимое место. |
-| `goToPage(i)`, `pageIndex` | Прокрутить к странице. |
-| `revealRange(range)`, `revealAnnotation(id)` | Прокрутить так, чтобы диапазон или пометка стали видны. False, если их нет ни на одной странице. |
-| `rangeRects(range)` | `rangeRects` для показанного документа. |
-| `pageToClient(page, x, y)`, `clientToPage(x, y)` | Пиксели страницы в пиксели окна просмотра и обратно, чтобы размещать всплывающие панели. |
-| `pageElement(i)` | Элемент страницы. |
-| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Слои хост-системы. |
-| `destroy()` | Убрать просмотрщик и освободить его canvas. |
+<table>
+  <thead>
+    <tr>
+      <th>Метод</th>
+      <th>Что делает</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(doc, markdown?)</code></td>
+      <td>Показать новую вёрстку (после правки). Видимая страница, смещения выделения и пометки сохраняются.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(md)</code></td>
+      <td>Сменить Markdown без новой вёрстки.</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(list)</code>, <code>annotations</code></td>
+      <td>Заменить пометки.</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range)</code>, <code>selection</code></td>
+      <td>Выделить диапазон из кода или снять выделение через <code>null</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
+      <td>Изменить масштаб, не теряя видимое место.</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(i)</code>, <code>pageIndex</code></td>
+      <td>Прокрутить к странице.</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code></td>
+      <td>Прокрутить так, чтобы диапазон или пометка стали видны. False, если их нет ни на одной странице.</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range)</code></td>
+      <td><code>rangeRects</code> для показанного документа.</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(page, x, y)</code>, <code>clientToPage(x, y)</code></td>
+      <td>Пиксели страницы в пиксели окна просмотра и обратно, чтобы размещать всплывающие панели.</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(i)</code></td>
+      <td>Элемент страницы.</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer)</code>, <code>removeLayer(id)</code>, <code>refreshLayers()</code></td>
+      <td>Слои хост-системы.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>Убрать просмотрщик и освободить его canvas.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Слои хост-системы
 
@@ -174,13 +328,36 @@ createViewer(el, {
 Просмотрщик добавляет одну небольшую таблицу стилей. Задайте эти
 пользовательские свойства на контейнере или любом его предке:
 
-| Свойство | По умолчанию |
-|---|---|
-| `--pv-background` | `#e8e6e1` |
-| `--pv-page-background` | `#fff` |
-| `--pv-page-shadow` | мягкая двухслойная тень |
-| `--pv-selection` | `rgb(47 111 214 / .3)` |
-| `--pv-focus` | `#2f6fd6` |
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>По умолчанию</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td>мягкая двухслойная тень</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214 / .3)</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## React
 

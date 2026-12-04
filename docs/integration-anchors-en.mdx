@@ -70,12 +70,32 @@ When the text is nowhere, the answer is `orphaned`.
 
 What to do with each answer is the host's choice. Common ones:
 
-| Status | A typical host |
-|---|---|
-| `exact` | Shows the comment. |
-| `moved` | Shows it at the new range and stores the new anchor (`textAnchor(newMarkdown, found)`). |
-| `ambiguous` | Lists it as "needs a place" with the candidates highlighted. |
-| `orphaned` | Keeps it in the thread, marked as detached from the text. |
+<table>
+  <thead>
+    <tr>
+      <th>Status</th>
+      <th>A typical host</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>Shows the comment.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>Shows it at the new range and stores the new anchor (<code>textAnchor(newMarkdown, found)</code>).</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>Lists it as "needs a place" with the candidates highlighted.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>Keeps it in the thread, marked as detached from the text.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Writing changes: `applyEdits`
 

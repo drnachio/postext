@@ -72,12 +72,32 @@ der Text nirgends mehr zu finden, lautet die Antwort `orphaned`.
 
 Was mit jeder Antwort geschieht, entscheidet der Host. Übliche Lösungen:
 
-| Status | Ein typischer Host |
-|---|---|
-| `exact` | Zeigt den Kommentar. |
-| `moved` | Zeigt ihn am neuen Bereich und speichert den neuen Anker (`textAnchor(newMarkdown, found)`). |
-| `ambiguous` | Führt ihn als „braucht eine Stelle“, mit hervorgehobenen Kandidaten. |
-| `orphaned` | Behält ihn in der Diskussion, als vom Text gelöst gekennzeichnet. |
+<table>
+  <thead>
+    <tr>
+      <th>Status</th>
+      <th>Ein typischer Host</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>Zeigt den Kommentar.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>Zeigt ihn am neuen Bereich und speichert den neuen Anker (<code>textAnchor(newMarkdown, found)</code>).</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>Führt ihn als „braucht eine Stelle“, mit hervorgehobenen Kandidaten.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>Behält ihn in der Diskussion, als vom Text gelöst gekennzeichnet.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Änderungen schreiben: `applyEdits`
 

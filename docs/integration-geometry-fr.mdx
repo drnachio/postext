@@ -47,15 +47,44 @@ Une plage donne un morceau par segment de ligne : une plage coupée sur deux
 lignes donne deux morceaux, et sur un saut de page deux morceaux sur deux
 pages. Chaque morceau a :
 
-| Champ | Ce que c’est |
-|---|---|
-| `pageIndex` | La page où il se trouve. |
-| `blockId` | Le bloc qui le contient (un paragraphe, un titre, le bloc d’une cellule de tableau, une bulle). |
-| `rect` | Ses limites alignées sur les axes de la feuille : assez pour un surlignage sur une page droite. |
-| `quad` | Ses quatre coins dans l’ordre de la ligne (haut-gauche, haut-droite, bas-droite, bas-gauche dans le sens de la ligne). Sur une page verticale ou dans un cadre tourné, ce n’est pas un rectangle de la feuille : dessinez le polygone. |
-| `baseline` | La ligne de base sous le morceau, de son début à sa fin. Un soulignement la suit. |
-| `upright` | Présent quand `rect` est exactement le morceau. |
-| `fontSize` | Le cadratin du texte en px, pour les marques qui composent leur propre texte. |
+<table>
+  <thead>
+    <tr>
+      <th>Champ</th>
+      <th>Ce que c’est</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td>La page où il se trouve.</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td>Le bloc qui le contient (un paragraphe, un titre, le bloc d’une cellule de tableau, une bulle).</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td>Ses limites alignées sur les axes de la feuille : assez pour un surlignage sur une page droite.</td>
+    </tr>
+    <tr>
+      <td><code>quad</code></td>
+      <td>Ses quatre coins dans l’ordre de la ligne (haut-gauche, haut-droite, bas-droite, bas-gauche dans le sens de la ligne). Sur une page verticale ou dans un cadre tourné, ce n’est pas un rectangle de la feuille : dessinez le polygone.</td>
+    </tr>
+    <tr>
+      <td><code>baseline</code></td>
+      <td>La ligne de base sous le morceau, de son début à sa fin. Un soulignement la suit.</td>
+    </tr>
+    <tr>
+      <td><code>upright</code></td>
+      <td>Présent quand <code>rect</code> est exactement le morceau.</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td>Le cadratin du texte en px, pour les marques qui composent leur propre texte.</td>
+    </tr>
+  </tbody>
+</table>
 
 Pour surligner une sélection sur une page peinte avec `renderPage` :
 

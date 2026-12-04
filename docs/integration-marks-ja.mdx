@@ -31,15 +31,52 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 
 ## マークの種類
 
-| 種類 | 描き方 | 使う値 |
-|---|---|---|
-| `highlight` | 範囲の各断片に半透明の塗り（35 %、`highlightOpacity`）。 | `color` |
-| `underline` | ベースラインの下の線。縦組みのページでは段の右側の傍線。 | `color` |
-| `strike` | 文字の中ほどを通る線。 | `color` |
-| `replace` | 取り消し線と、消した語の上に紙の色の下地を敷いて書いた`text`。 | `text`、`color` |
-| `insert` | `range.start`の位置で行の下に置く挿入記号と、その上の`text`。 | `text`、`color` |
-| `note` | 範囲に薄く色を付け、余白に`label`入りの旗を置いて破線の引き出し線で結ぶ。 | `label`、`color` |
-| `box` | 各断片を囲む線。 | `color` |
+<table>
+  <thead>
+    <tr>
+      <th>種類</th>
+      <th>描き方</th>
+      <th>使う値</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code></td>
+      <td>範囲の各断片に半透明の塗り（35 %、<code>highlightOpacity</code>）。</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>ベースラインの下の線。縦組みのページでは段の右側の傍線。</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>文字の中ほどを通る線。</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>replace</code></td>
+      <td>取り消し線と、消した語の上に紙の色の下地を敷いて書いた<code>text</code>。</td>
+      <td><code>text</code>、<code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td><code>range.start</code>の位置で行の下に置く挿入記号と、その上の<code>text</code>。</td>
+      <td><code>text</code>、<code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td>範囲に薄く色を付け、余白に<code>label</code>入りの旗を置いて破線の引き出し線で結ぶ。</td>
+      <td><code>label</code>、<code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>各断片を囲む線。</td>
+      <td><code>color</code></td>
+    </tr>
+  </tbody>
+</table>
 
 注釈は`{ id, kind, range, text?, label?, color?, chapter? }`です。`id`はホストのもので、`annotationAt`からそのまま返ってきます。既定の色（`DEFAULT_ANNOTATION_COLORS`）は、どれも白い紙と暗い紙（#1e1e1e）の両方に対して3:1以上のコントラストがあります。著者や状態でマークの色を分けるホストは、`color`を渡します。
 

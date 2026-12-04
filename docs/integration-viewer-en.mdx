@@ -45,38 +45,148 @@ uses before the viewer paints (`document.fonts.load`, `registerResourceImage`).
 
 ## Options
 
-| Option | Default | What it does |
-|---|---|---|
-| `document` | | The laid-out document. |
-| `markdown` | | The Markdown it was laid out from: needed for words on double click, the selected text and copying. |
-| `annotations` | `[]` | Marks from `postext/annotate`. |
-| `zoom` | `'fit-width'` | A number (CSS px per page px), `'fit-width'` or `'fit-page'`. |
-| `minZoom`, `maxZoom` | 0.1, 8 | Bounds of a numeric zoom. |
-| `gap` | 16 | CSS px between and round the pages. |
-| `trim` | `false` | Show pages trimmed, without bleed and crop marks. Coordinates stay the sheet's. |
-| `selectable` | `true` | Whether a drag selects text. |
-| `overscan` | 2 | Pages painted beyond those in view, on each side. |
-| `render` | | Options for `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
-| `geometry` | | `{ ownChapter }` for a chapter of a book (see [Text on the page](/en/docs/integration-geometry#chapters-and-books)). |
-| `marks` | | Options for `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
-| `layers` | `[]` | Host layers, bottom to top. |
-| `labels` | English | What the viewer announces and names, for the host's language. |
-| `copyText` | the Markdown | `(range, markdown) => string`: what a copy puts on the clipboard. |
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Default</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td></td>
+      <td>The laid-out document.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td></td>
+      <td>The Markdown it was laid out from: needed for words on double click, the selected text and copying.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>[]</code></td>
+      <td>Marks from <code>postext/annotate</code>.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td>A number (CSS px per page px), <code>'fit-width'</code> or <code>'fit-page'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code>, <code>maxZoom</code></td>
+      <td>0.1, 8</td>
+      <td>Bounds of a numeric zoom.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td>16</td>
+      <td>CSS px between and round the pages.</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>false</code></td>
+      <td>Show pages trimmed, without bleed and crop marks. Coordinates stay the sheet's.</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>true</code></td>
+      <td>Whether a drag selects text.</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td>2</td>
+      <td>Pages painted beyond those in view, on each side.</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td></td>
+      <td>Options for <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td></td>
+      <td><code>&#123; ownChapter &#125;</code> for a chapter of a book (see <a href="/en/docs/integration-geometry#chapters-and-books">Text on the page</a>).</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td></td>
+      <td>Options for <code>layoutAnnotations</code> (<code>fontFamily</code>, <code>noteSide</code>, <code>paper</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>[]</code></td>
+      <td>Host layers, bottom to top.</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td>English</td>
+      <td>What the viewer announces and names, for the host's language.</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td>the Markdown</td>
+      <td><code>(range, markdown) =&gt; string</code>: what a copy puts on the clipboard.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Events
 
 `viewer.on(type, handler)` returns a function that removes the handler.
 
-| Event | When | Carries |
-|---|---|---|
-| `selectionchange` | The selection changed, during a drag too. | `range` (or `null`), `text`, `rects` |
-| `select` | A selection was made: pointer released, word double clicked, Shift + arrow. | the same |
-| `click` | A press on a page. | `pageIndex`, `x`, `y` (page px), `offset`, `chapter`, `blockId`, `annotations` (ids, top first), `originalEvent` |
-| `hover` | The pointer moved onto another block or other marks. | the same as `click` |
-| `annotationclick` | A mark was pressed, with the pointer or the keyboard. | `id`, `annotation`, `pageIndex`, `originalEvent` |
-| `pagechange` | The page most in view changed. | `pageIndex` |
-| `zoomchange` | The zoom changed (a call, a resize in a fitted mode). | `zoom` |
-| `render` | A page was painted. | `pageIndex` |
+<table>
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>When</th>
+      <th>Carries</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>The selection changed, during a drag too.</td>
+      <td><code>range</code> (or <code>null</code>), <code>text</code>, <code>rects</code></td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>A selection was made: pointer released, word double clicked, Shift + arrow.</td>
+      <td>the same</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>A press on a page.</td>
+      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (page px), <code>offset</code>, <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (ids, top first), <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>The pointer moved onto another block or other marks.</td>
+      <td>the same as <code>click</code></td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>A mark was pressed, with the pointer or the keyboard.</td>
+      <td><code>id</code>, <code>annotation</code>, <code>pageIndex</code>, <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>The page most in view changed.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>The zoom changed (a call, a resize in a fitted mode).</td>
+      <td><code>zoom</code></td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>A page was painted.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+  </tbody>
+</table>
 
 The first pages are painted on the frame after `createViewer`, so handlers
 added right after it hear the first `render` and `pagechange`.
@@ -98,20 +208,64 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
 
 ## Methods
 
-| Method | What it does |
-|---|---|
-| `setDocument(doc, markdown?)` | Show a new layout (after an edit). The page in view, the selection's offsets and the marks are kept. |
-| `setMarkdown(md)` | Change the Markdown without a new layout. |
-| `setAnnotations(list)`, `annotations` | Replace the marks. |
-| `setSelection(range)`, `selection` | Select a range from code, or clear with `null`. |
-| `setZoom(zoom)`, `zoom` | Zoom, keeping the place in view. |
-| `goToPage(i)`, `pageIndex` | Scroll to a page. |
-| `revealRange(range)`, `revealAnnotation(id)` | Scroll a range or a mark into view. False when it is on no page. |
-| `rangeRects(range)` | `rangeRects` on the document shown. |
-| `pageToClient(page, x, y)`, `clientToPage(x, y)` | Page px to viewport px and back, for placing popovers. |
-| `pageElement(i)` | A page's element. |
-| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Host layers. |
-| `destroy()` | Remove the viewer and free its canvases. |
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(doc, markdown?)</code></td>
+      <td>Show a new layout (after an edit). The page in view, the selection's offsets and the marks are kept.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(md)</code></td>
+      <td>Change the Markdown without a new layout.</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(list)</code>, <code>annotations</code></td>
+      <td>Replace the marks.</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range)</code>, <code>selection</code></td>
+      <td>Select a range from code, or clear with <code>null</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
+      <td>Zoom, keeping the place in view.</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(i)</code>, <code>pageIndex</code></td>
+      <td>Scroll to a page.</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code></td>
+      <td>Scroll a range or a mark into view. False when it is on no page.</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range)</code></td>
+      <td><code>rangeRects</code> on the document shown.</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(page, x, y)</code>, <code>clientToPage(x, y)</code></td>
+      <td>Page px to viewport px and back, for placing popovers.</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(i)</code></td>
+      <td>A page's element.</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer)</code>, <code>removeLayer(id)</code>, <code>refreshLayers()</code></td>
+      <td>Host layers.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>Remove the viewer and free its canvases.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Host layers
 
@@ -172,13 +326,36 @@ createViewer(el, {
 The viewer adds one small stylesheet. Set these custom properties on the
 container or any ancestor:
 
-| Property | Default |
-|---|---|
-| `--pv-background` | `#e8e6e1` |
-| `--pv-page-background` | `#fff` |
-| `--pv-page-shadow` | a soft two-layer shadow |
-| `--pv-selection` | `rgb(47 111 214 / .3)` |
-| `--pv-focus` | `#2f6fd6` |
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td>a soft two-layer shadow</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214 / .3)</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## React
 
