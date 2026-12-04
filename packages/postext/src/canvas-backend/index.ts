@@ -174,6 +174,9 @@ function paintPage(
     // cache (`contextText.ts`): the canvas is left at the one it had when
     // it was given its size.
     resetWordSpacing(ctx);
+    // And at the identity transform it had then, so what the host paints
+    // next (annotation marks with their own `scale`) is not scaled twice.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (language !== undefined && (ctx as CanvasRenderingContext2D & { lang: string }).lang !== language) (ctx as CanvasRenderingContext2D & { lang: string }).lang = language;
   }
 }
