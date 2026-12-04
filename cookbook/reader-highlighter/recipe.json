@@ -1,0 +1,48 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 223,
+  "status": "published",
+  "chapter": "cms",
+  "order": 130,
+  "level": 2,
+  "genres": ["novel"],
+  "outputs": ["canvas"],
+  "features": {
+    "primary": ["annotation-marks", "text-anchors"],
+    "also": ["page-viewer", "text-geometry", "font-loading", "opener-design", "running-heads", "mirrored-margins", "color-palette"]
+  },
+  "answers": ["Q257"],
+  "gotchas": [],
+  "related": ["highlights-from-ranges", "selection-as-markdown-range", "reader-notebook", "anchors-through-a-revision"],
+  "engine": { "postext": "1.103.0" },
+  "kit": ["core", "fonts", "viewer", "shots"],
+  "sample": {
+    "locales": ["en", "es"]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "screenshot",
+    "selector": "#pages",
+    "viewport": { "width": 1200, "height": 900 },
+    "pages": "all",
+    "shots": [{}, { "state": "select" }, { "state": "change" }]
+  },
+  "credits": {
+    "authors": [
+      { "name": "Ignacio Ferro", "github": "drnachio" }
+    ],
+    "text": [],
+    "images": [],
+    "fonts": [
+      { "family": "Literata", "license": "OFL-1.1" },
+      { "family": "Source Sans 3", "license": "OFL-1.1" }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-04",
+  "updated": "2026-12-04"
+}

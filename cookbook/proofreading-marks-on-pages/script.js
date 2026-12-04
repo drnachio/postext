@@ -115,4 +115,7 @@ function entry({ id, kind, range, text }) {
 }
 document.getElementById('heading').textContent = L.title;
 
-// @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here
+// The states the Cookbook photographs: the last correction picked from the list.
+kitShots({ last: () => { pick('e5'); view.revealAnnotation('e5'); } });
+
+// @kit core fonts viewer shots · the Cookbook inlines cookbook/_kit/*.js here

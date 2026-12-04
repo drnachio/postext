@@ -4,6 +4,7 @@ import type { ProbeFacts, EpubRecord, ScormRecord, BundleReadBack } from "../che
 import type { NetIssue } from "../net.ts";
 import type { PenServer } from "../serve.ts";
 import type { HarnessBrowser } from "./browser.ts";
+import type { RenderedShot } from "./shots.ts";
 
 // ─── One edition ────────────────────────────────────────────────────────────
 
@@ -59,6 +60,8 @@ export interface VariantRun {
    *  there was no committed folder to compare with. */
   pageChanges: PageChange[] | null;
   card: CardImages | null;
+  /** The pictures of the running pen (`capture.shots`), in order. */
+  shots: RenderedShot[];
   renderError: { message: string; taint: boolean } | null;
   timings: { totalMs: number; runMs: number };
   netStats: { cached: number; fetched: number };

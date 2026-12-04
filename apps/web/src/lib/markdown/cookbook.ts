@@ -5,7 +5,7 @@ import { siteLocale } from '@/i18n/locales';
 import { SITE_URL, localizedUrl } from '@/lib/seo';
 import { catalogRecipe } from '@/lib/cookbook/catalog';
 import { docAnchorPath } from '@/lib/cookbook/docLinks';
-import { pageImages, captureVariantFor, pdfDownload, sandboxLink } from '@/lib/cookbook/images';
+import { pageImages, captureVariantFor, pdfDownload, sandboxLink, shotImages } from '@/lib/cookbook/images';
 import { recipeHref, writeupFor, getVisibleRecipes, getRecipe, getComposed } from '@/lib/cookbook/recipes';
 import { loadRegistry } from '@/lib/cookbook/registry';
 import { relatedRecipes } from '@/lib/cookbook/related';
@@ -290,6 +290,10 @@ export function recipeMarkdown(slug: string, locale: string): string | null {
   ];
   if (pages.length > 0) {
     facts.push(`${labels.pages}: ${pages.map((p) => `[${p.label || p.n}](${SITE_URL}${p.src})`).join(", ")}`);
+  }
+  // A developer recipe's pictures of its running pen (#1781), captioned.
+  for (const shot of shotImages(recipe, lang)) {
+    facts.push(`![${shot.caption.replace(/[[\]]/g, "")}](${SITE_URL}${shot.src})`);
   }
   if (pdf) facts.push(`${labels.pdf}: ${SITE_URL}${pdf.href}`);
   const sandbox = sandboxLink(recipe, lang);

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "highlights-from-ranges",
-  "sourceHash": "8151033df6f25cc246fe37fbdee035ee5554b1f756eb6180e148c3df7b906e21",
+  "sourceHash": "3c6a5b70ae44042e63a8055cdd864fa98637670509104f0401b966f3457e6c61",
   "engine": {
-    "postext": "1.103.0",
+    "postext": "1.103.1",
     "source": "npm"
   },
   "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T13:05:29.588Z",
+  "capturedAt": "2026-12-04T15:07:35.188Z",
   "variants": {
     "en": {
-      "hash8": "6e94d121",
+      "hash8": "3c91b3b4",
       "vdtHash": "a7a86f28fc7a87d7305a10ecea21dc2c859cdf1b",
       "timings": {
-        "importMs": 764,
+        "importMs": 337,
         "fontsMs": 0,
-        "buildMs": 50,
-        "totalMs": 1527,
+        "buildMs": 46,
+        "totalMs": 1043,
         "builds": 1
       },
       "specimen": {
@@ -65,6 +65,15 @@
         "h": 720,
         "mode": "screenshot"
       },
+      "shots": [
+        {
+          "file": "s01.webp",
+          "thumb": "s01.s.webp",
+          "w": 1600,
+          "h": 1147,
+          "bytes": 119464
+        }
+      ],
       "og": {
         "file": "og.jpg",
         "w": 580,
@@ -199,13 +208,13 @@
       }
     },
     "es": {
-      "hash8": "2cfb7d5d",
+      "hash8": "56c3757d",
       "vdtHash": "54a518517762d7732b011a1be2d9d7076aae0f43",
       "timings": {
-        "importMs": 796,
+        "importMs": 589,
         "fontsMs": 0,
         "buildMs": 52,
-        "totalMs": 1531,
+        "totalMs": 1364,
         "builds": 1
       },
       "specimen": {
@@ -269,6 +278,15 @@
         "h": 720,
         "mode": "screenshot"
       },
+      "shots": [
+        {
+          "file": "s01.webp",
+          "thumb": "s01.s.webp",
+          "w": 1600,
+          "h": 1147,
+          "bytes": 123068
+        }
+      ],
       "og": {
         "file": "og.jpg",
         "w": 580,

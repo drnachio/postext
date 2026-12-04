@@ -1,0 +1,52 @@
+---
+title: "Un subratllador per al lector: un passatge i un color"
+summary: "En seleccionar paraules d'una novel·la s'obren quatre colors; el subratllat s'ajusta a paraules senceres, es desa com a ancoratge i entra en una llista."
+plain: "Una novel·la en una aplicació de lectura. Selecciona unes paraules i a sobre apareixen quatre punts de color; tria'n un i queden ombrejades d'aquell color. Els subratllats es desen al dispositiu i es llisten al costat del llibre."
+description: "Subratllador d'una aplicació de lectura amb postext-viewer: paleta sobre la selecció, rangs ajustats amb wordRangeAt i ancoratges trobats amb resolveAnchor."
+question: "Com deixo que els lectors destaquin passatges del llibre amb els seus propis colors?"
+aliases: ["subratllador", "subratllats del lector", "lector electrònic", "aplicació de lectura", "paleta de colors", "wordRangeAt", "textAnchor", "resolveAnchor", "localStorage", "esdeveniment select"]
+shots: ["L'aplicació de lectura en obrir-se: tres passatges ja destacats en groc, blau i rosa, i els mateixos tres a la llista al costat de les pàgines, amb el seu color i la seva pàgina.", "Un passatge seleccionat a la pàgina 1: la paleta de quatre colors sura sobre la primera línia, col·locada a partir de les coordenades de la pàgina.", "El passatge nou ja és verd i surt a la llista per ordre de lectura; en prémer el destacat groc torna la paleta, amb el seu color marcat i un botó per treure'l."]
+---
+
+## Què compondràs
+
+El primer capítol d'una novel·la breu, *The Night Ferry* («El ferri de la nit»), en una aplicació de lectura. El lector arrossega per sobre d'una frase i hi apareix una barra fosca amb quatre punts de color. Un toc i la frase queda ombrejada de groc, verd, blau o rosa, amb l'arrossegament ajustat a paraules senceres. En prémer un destacat torna la barra, per canviar-li el color o treure'l. La columna de la dreta és la llista del mateix lector, per ordre de lectura, cada passatge amb el seu color i la seva pàgina. Tot es desa al dispositiu del lector, com a ancoratges que continuen trobant les seves paraules quan l'editorial publica una edició corregida.
+
+## Elaboració
+
+### 1 · Desa els destacats com a ancoratges, no com a posicions
+
+<Excerpt region="store" />
+
+Un destacat es desa com un color i un ancoratge de `textAnchor`: el rang, les paraules que cobria i una mica de text a cada costat. Quan l'aplicació obre un llibre, `resolveAnchor` troba cadascun al text que té ara. A la mateixa edició la resposta és `exact`; després d'una correcció és `moved`, amb posicions noves, i un passatge que s'ha suprimit queda `orphaned`, que l'aplicació deixa fora (o mostra a part, perquè el lector decideixi).
+
+### 2 · Ajusta la selecció i ofereix els colors
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. El visor comunica cada selecció acabada com un rang del Markdown. `wordRangeAt` amplia a la paraula sencera un extrem que cau dins d'una paraula, de manera que un arrossegament descuidat mai no deixa mitja paraula ombrejada. El rang ajustat torna al visor amb `setSelection`, i el gestor ignora aquest eco; si no, la paleta s'oferiria sense fi.
+
+### 3 · Col·loca la paleta sobre el passatge
+
+<Excerpt region="bar" />
+
+`rangeRects` dona la primera línia del passatge en píxels de pàgina i `pageToClient` la passa a píxels de la finestra, així que la barra queda centrada sobre les paraules amb qualsevol zoom. Es mou amb elles a `zoomchange` i en desplaçar-se. La barra és HTML de la mateixa aplicació: segueix el seu disseny i els seus botons tenen nom per als lectors de pantalla.
+
+### 4 · Llista el que el lector ha marcat
+
+<Excerpt region="list" />
+
+`setAnnotations` pinta cada destacat del seu color; la llista són els mateixos registres ordenats per posició, amb la pàgina que dona `rangeRects`. En prémer una entrada es crida `revealAnnotation`, que porta les seves paraules a la vista.
+
+## Variants
+
+### Subratlla amb el color del lector
+
+Hi ha lectors que prefereixen una línia a un farciment, i la línia conserva el contrast del text sobre qualsevol paper.
+
+```diff
+-    id, kind: 'highlight', range, color: PENS[pen].color,
++    id, kind: 'underline', range, color: PENS[pen].color,
+```
+
+### Escriu una nota sobre un destacat
+
+Un destacat que a més porta una nota es converteix en una bandera al marge: <RecipeLink slug="reader-notebook" /> munta el quadern sobre els mateixos ancoratges.

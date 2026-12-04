@@ -1,0 +1,52 @@
+---
+title: "A reader's highlighter: a passage and a colour"
+summary: "Select words on a novel's pages and four colours open over them; the highlight snaps to whole words, is saved as an anchor and joins a list beside the pages."
+plain: "The first chapter of a novel in a reading app. Select some words and four coloured dots appear above them; pick one and the words are shaded in that colour. Your highlights are kept on this device and listed beside the book."
+description: "A reading app's highlighter on postext-viewer: a palette over the selection, ranges snapped with wordRangeAt, anchors saved and found with resolveAnchor."
+question: "How do I let readers highlight passages of the book in colours of their own?"
+aliases: ["highlighter", "reader highlights", "e-reader", "reading app", "colour palette", "wordRangeAt", "textAnchor", "resolveAnchor", "localStorage", "select event"]
+shots: ["The reading app as it opens: three passages already highlighted in yellow, blue and pink, and the same three listed beside the pages with their colour and page.", "A passage selected on page 1: the palette of four colours floats above its first line, placed from page coordinates.", "The new passage is now green and listed in reading order; pressing the yellow highlight opens the palette again, its colour ringed and a button to remove it."]
+---
+
+## What you'll build
+
+The first chapter of a short novel, *The Night Ferry*, in a reading app. The reader drags across a sentence and a dark bar with four coloured dots appears over it. One press and the sentence is shaded yellow, green, blue or pink, the drag snapped out to whole words. A press on a highlight brings the bar back to change its colour or remove it. The column on the right is the reader's own list, in reading order, each passage with its colour and its page. It is all kept on the reader's device, as anchors that still find their words when the publisher ships a corrected edition.
+
+## Method
+
+### 1 · Keep highlights as anchors, not offsets
+
+<Excerpt region="store" />
+
+A highlight is stored as a colour and an anchor from `textAnchor`: the range, the words it covered and some text on each side. When the app opens a book, `resolveAnchor` finds each one in the text it has now. In the same edition the answer is `exact`; after a correction upstream it is `moved` with new offsets, and a passage that was cut is `orphaned`, which the app leaves out (or shows apart, so the reader can let it go).
+
+### 2 · Snap the selection and offer the colours
+
+The code is [the short answer](#the-short-answer) above. The viewer reports each finished selection as a range of the Markdown. `wordRangeAt` widens an end that falls inside a word to the whole word, so a careless drag never leaves half a word shaded. The snapped range goes back to the viewer with `setSelection`, and the handler ignores that echo, or it would offer the palette forever.
+
+### 3 · Place the palette over the passage
+
+<Excerpt region="bar" />
+
+`rangeRects` gives the passage's first line in page pixels and `pageToClient` turns it into window pixels, so the bar sits centred over the words at any zoom. It moves with them on `zoomchange` and on scroll. The bar is the host's own HTML, so it follows the app's design and its buttons carry names for screen readers.
+
+### 4 · List what the reader marked
+
+<Excerpt region="list" />
+
+`setAnnotations` paints every highlight in its colour; the list is the same records sorted by offset, with the page from `rangeRects`. A press on an entry calls `revealAnnotation`, which scrolls its words into view.
+
+## Variations
+
+### Underline in the reader's colour
+
+Some readers prefer a line to a fill, and a line keeps the text's contrast on any paper.
+
+```diff
+-    id, kind: 'highlight', range, color: PENS[pen].color,
++    id, kind: 'underline', range, color: PENS[pen].color,
+```
+
+### Write a note on a highlight
+
+A highlight that also carries a note becomes a margin flag: <RecipeLink slug="reader-notebook" /> builds the notebook on the same anchors.

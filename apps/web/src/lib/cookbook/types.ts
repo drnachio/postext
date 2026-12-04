@@ -123,9 +123,10 @@ export const REQUIRED_AUTHORED_SECTIONS: readonly SectionId[] = ["build", "metho
  *  panel pictures from an art manifest, a PDF provider for every script)
  *  by the comic recipes, after the blocks it calls (`images` for
  *  `comicPanel`, `pdf` for `comicPdfProvider`, and `cjk` or `arabic` for
- *  the faces of those scripts). */
-export type KitBlock = "core" | "fonts" | "viewer" | "pdf" | "images" | "cjk" | "arabic" | "cyrillic" | "book" | "comics";
-export const KIT_ORDER: readonly KitBlock[] = ["core", "fonts", "viewer", "pdf", "images", "cjk", "arabic", "cyrillic", "book", "comics"];
+ *  the faces of those scripts). `shots` (`kitShots`, the states a developer
+ *  recipe is photographed in, `capture.shots`) by the developer recipes. */
+export type KitBlock = "core" | "fonts" | "viewer" | "pdf" | "images" | "cjk" | "arabic" | "cyrillic" | "book" | "comics" | "shots";
+export const KIT_ORDER: readonly KitBlock[] = ["core", "fonts", "viewer", "pdf", "images", "cjk", "arabic", "cyrillic", "book", "comics", "shots"];
 
 /** What check C20 holds the files of an edition to (MB and KB): the warning
  *  starts at `warnMb` (or 0.1 MB for each published page past nine), the
@@ -301,6 +302,15 @@ export interface RecipeMeta {
     sandbox?: CaptureBuild;
     /** "screenshot" mode: element to clip (default "#pages"). */
     selector?: string;
+    /** Developer recipes (#1781): pictures of the running pen, which the
+     *  recipe page shows in place of the light table, for a pen whose point
+     *  is the tool around the pages (marks, a popover, a selection), not the
+     *  pages themselves. The first entry without a `state` is the pen as it
+     *  opens; a `state` names one of the functions the pen hands `kitShots`,
+     *  which the capture runs, in order, before the picture. `selector`
+     *  defaults to `capture.selector`. The write-ups caption each picture
+     *  (frontmatter `shots`, one entry per picture). */
+    shots?: { state?: string; selector?: string }[];
     /** "screenshot" mode viewport (default 1280×900 at DPR 2). */
     viewport?: { width: number; height: number };
     /** Default 60 000. */
@@ -381,6 +391,9 @@ export interface RecipeFrontmatter {
   aliases?: string[];
   /** 1-based page number (as a string key) → extra alt text. */
   pageNotes?: Record<string, string>;
+  /** The captions of `capture.shots`, in order: each picture's alt text
+   *  and the line under it on the recipe page. */
+  shots?: string[];
 }
 
 export interface RecipeWriteup {

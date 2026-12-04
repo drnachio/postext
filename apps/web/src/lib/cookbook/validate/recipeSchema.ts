@@ -133,6 +133,19 @@ export const RECIPE_SCHEMA: JsonSchema = {
         },
         sandbox: { anyOf: [{ enum: ["last", "first"] }, { type: "integer", minimum: 0 }] },
         selector: { type: "string", minLength: 1 },
+        shots: {
+          type: "array",
+          minItems: 1,
+          maxItems: 6,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              state: { type: "string", pattern: "^[a-z][a-zA-Z0-9]*$" },
+              selector: { type: "string", minLength: 1 },
+            },
+          },
+        },
         viewport: {
           type: "object",
           additionalProperties: false,

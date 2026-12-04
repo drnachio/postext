@@ -5,7 +5,7 @@ import { isObject } from './recipeMeta.ts';
 
 // ─── Write-up frontmatter ───────────────────────────────────────────────────
 
-const FRONTMATTER_KEYS = ["title", "summary", "plain", "description", "question", "aliases", "pageNotes"];
+const FRONTMATTER_KEYS = ["title", "summary", "plain", "description", "question", "aliases", "pageNotes", "shots"];
 
 /** [min, max] characters of each frontmatter text. A Chinese character
  *  carries about what two to three Latin letters do, and search snippets
@@ -56,6 +56,11 @@ export function validateFrontmatter(fm: unknown, locale: Locale): string[] {
         if (!/^[1-9]\d*$/.test(page)) errors.push(`${file}: pageNotes key "${page}" must be a page number`);
         if (typeof note !== "string" || !note.trim()) errors.push(`${file}: pageNotes "${page}" must be text`);
       }
+    }
+  }
+  if (fm.shots !== undefined) {
+    if (!Array.isArray(fm.shots) || !fm.shots.length || fm.shots.some((s) => typeof s !== "string" || !s.trim())) {
+      errors.push(`${file}: frontmatter "shots" must be a list of captions`);
     }
   }
   for (const key of Object.keys(fm)) {

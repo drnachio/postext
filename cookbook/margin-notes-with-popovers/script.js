@@ -126,4 +126,7 @@ const close = pop.querySelector('button');
 close.textContent = L.close;
 close.addEventListener('click', () => { open = null; pop.hidden = true; });
 
-// @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here
+// The states the Cookbook photographs: the last note open as well.
+kitShots({ firstNote: () => { view.revealAnnotation('n1'); show('n1'); } });
+
+// @kit core fonts viewer shots · the Cookbook inlines cookbook/_kit/*.js here

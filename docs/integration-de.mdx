@@ -3,7 +3,7 @@
 export const metadata = {
   title: 'Integration: Postext in einem Redaktionssystem',
   sidebarTitle: 'Integration',
-  description: 'Was Postext einem Content-Management-, Redaktions- oder Korrektursystem gibt, das gesetzte Seiten zeigt: Textgeometrie, Anker, die Überarbeitungen überstehen, Anmerkungszeichen und einen einbettbaren Seitenbetrachter, und was es dem Host überlässt',
+  description: 'Was Postext einem Content-Management-, Redaktions- oder Korrektursystem, das gesetzte Seiten zeigt, und ebenso einer Lese-App: Textgeometrie, Anker, die Überarbeitungen überstehen, Anmerkungszeichen und einen einbettbaren Seitenbetrachter, und was es dem Host überlässt',
   lang: 'de',
   lastUpdated: '2026-12-04',
   readingTime: '6 min',
@@ -22,6 +22,14 @@ die Korrektur zwischen die Zeilen schreiben, und diesen Kommentar
 wiederfinden, nachdem der Autor den Absatz umgeschrieben hat. Jeder dieser
 Schritte muss wissen, wo ein Stück Text auf einer gesetzten Seite liegt, und
 genau das berechnet Postext.
+
+Dieselben Fragen kommen von der anderen Seite des Verlegens. Eine
+Lese-App, ein E-Reader oder eine Lernplattform zeigt das fertige Buch und
+lässt ihre Lesenden Passagen markieren, Notizen an den Rand schreiben und
+sie in der nächsten Auflage wiederfinden. [Lese-Apps und andere
+Betrachter](/de/docs/integration-readers) führt beides durch, einen
+Textmarker und ein Notizheft, und zeigt dieselben Zeichen in einem
+Betrachter, den die App selbst zeichnet.
 
 Die Integrations-API beantwortet vier Fragen, ausgedrückt im Markdown, in dem
 das Buch geschrieben ist:
@@ -127,6 +135,7 @@ eine E-Mail oder ein PDF mit Kommentaren erzeugt.
 - Um Seiten zu zeigen und auf Auswahlen zu reagieren, beginnen Sie mit dem [Betrachter](/de/docs/integration-viewer). Das ist der kürzeste Weg: ein Aufruf, einige Ereignisse.
 - Um auf Seiten zu zeichnen, die Ihr System bereits zeigt (PNG-Dateien aus der [Kommandozeile](/de/docs/command-line), der HTML-Renderer, Ihr eigenes Canvas), verwenden Sie [Text auf der Seite](/de/docs/integration-geometry) und [Anmerkungszeichen](/de/docs/integration-marks), die SVG zum Überlagern eines Bildes liefern.
 - Damit Kommentare an ihrem Platz bleiben, während sich der Text ändert, lesen Sie [Anker und Änderungen](/de/docs/integration-anchors), bevor Sie Ihre Tabellen entwerfen: Speichern Sie Anker, keine bloßen Offsets.
+- Damit Lesende ein Buch in Ihrer Lese-App oder Ihrem Betrachter markieren und kommentieren können, folgen Sie den beiden ausgearbeiteten Beispielen in [Lese-Apps und andere Betrachter](/de/docs/integration-readers).
 
 Die [Rezepte](/de/cookbook) haben einen Teil für Entwickler mit kleinen
 lauffähigen Beispielen für jeden Schritt, jedes mit eigenem CodePen.

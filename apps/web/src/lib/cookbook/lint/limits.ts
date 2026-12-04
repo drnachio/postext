@@ -64,6 +64,8 @@ export const KIT_IMPORTS: Record<KitBlock, { module: "postext" | "postext-pdf"; 
   // loadComicFonts, comicPdfProvider and comicPanel call the fonts, pdf,
   // cjk, arabic and images blocks (KIT_CALLS).
   comics: null,
+  // kitShots hands the capture its states; it calls no engine symbol.
+  shots: null,
 };
 
 /** Kit functions that call another block's: the recipe that calls one

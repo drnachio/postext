@@ -16,7 +16,7 @@
   "gotchas": [],
   "related": ["highlights-from-ranges", "selection-as-markdown-range", "click-to-markdown-source"],
   "engine": { "postext": "1.103.0" },
-  "kit": ["core", "fonts", "viewer"],
+  "kit": ["core", "fonts", "viewer", "shots"],
   "sample": {
     "locales": ["en", "es"]
   },
@@ -25,7 +25,8 @@
     "card": "screenshot",
     "selector": "#pages",
     "viewport": { "width": 1140, "height": 900 },
-    "pages": "all"
+    "pages": "all",
+    "shots": [{}, { "state": "other" }]
   },
   "credits": {
     "authors": [

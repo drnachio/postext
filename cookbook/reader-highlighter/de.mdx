@@ -1,0 +1,52 @@
+---
+title: "Ein Textmarker für Leser: eine Passage, eine Farbe"
+summary: "Wer Wörter eines Romans auswählt, bekommt vier Farben; die Markierung rastet an ganzen Wörtern ein, wird als Anker gespeichert und landet in einer Liste."
+plain: "Ein Roman in einer Lese-App. Wählen Sie ein paar Wörter aus, und darüber erscheinen vier Farbpunkte; tippen Sie einen an, und die Wörter werden in dieser Farbe hinterlegt. Ihre Markierungen bleiben auf dem Gerät und stehen neben dem Buch."
+description: "Der Textmarker einer Lese-App mit postext-viewer: Palette über der Auswahl, Bereiche mit wordRangeAt eingerastet, Anker mit resolveAnchor wiedergefunden."
+question: "Wie lasse ich Leser Passagen des Buches in eigenen Farben markieren?"
+aliases: ["Textmarker", "Markierungen des Lesers", "E-Reader", "Lese-App", "Farbpalette", "wordRangeAt", "textAnchor", "resolveAnchor", "localStorage", "select-Ereignis"]
+shots: ["Die Lese-App beim Öffnen: drei Passagen schon gelb, blau und rosa markiert, und dieselben drei in der Liste neben den Seiten, mit Farbe und Seite.", "Eine ausgewählte Passage auf Seite 1: Die Palette mit vier Farben schwebt über ihrer ersten Zeile, aus Seitenkoordinaten platziert.", "Die neue Passage ist jetzt grün und in Lesereihenfolge gelistet; ein Tipp auf die gelbe Markierung öffnet die Palette wieder, ihre Farbe umringt, mit einer Taste zum Entfernen."]
+---
+
+## Was Sie setzen
+
+Das erste Kapitel eines kurzen Romans, *The Night Ferry* („Die Nachtfähre“), in einer Lese-App. Der Leser zieht über einen Satz, und darüber erscheint eine dunkle Leiste mit vier Farbpunkten. Ein Tipp, und der Satz ist gelb, grün, blau oder rosa hinterlegt, die Auswahl auf ganze Wörter erweitert. Ein Tipp auf eine Markierung holt die Leiste zurück, um die Farbe zu ändern oder die Markierung zu entfernen. Die rechte Spalte ist die eigene Liste des Lesers, in Lesereihenfolge, jede Passage mit Farbe und Seite. Alles bleibt auf dem Gerät des Lesers, als Anker, die ihre Wörter auch dann finden, wenn der Verlag eine korrigierte Ausgabe herausbringt.
+
+## Zubereitung
+
+### 1 · Markierungen als Anker speichern, nicht als Offsets
+
+<Excerpt region="store" />
+
+Eine Markierung wird als Farbe und als Anker aus `textAnchor` gespeichert: der Bereich, die Wörter, die er abdeckte, und etwas Text auf beiden Seiten. Öffnet die App ein Buch, findet `resolveAnchor` jeden Anker im jetzigen Text. In derselben Ausgabe lautet die Antwort `exact`; nach einer Korrektur ist sie `moved` mit neuen Offsets, und eine gestrichene Passage ist `orphaned`, die die App weglässt (oder getrennt zeigt, damit der Leser entscheidet).
+
+### 2 · Auswahl einrasten und die Farben anbieten
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. Der Betrachter meldet jede fertige Auswahl als Bereich des Markdown. `wordRangeAt` erweitert ein Ende, das mitten in einem Wort liegt, auf das ganze Wort, so bleibt nach einem ungenauen Ziehen nie ein halbes Wort markiert. Der eingerastete Bereich geht mit `setSelection` an den Betrachter zurück, und der Handler übergeht dieses Echo, sonst böte er die Palette endlos an.
+
+### 3 · Die Palette über die Passage setzen
+
+<Excerpt region="bar" />
+
+`rangeRects` liefert die erste Zeile der Passage in Seitenpixeln, `pageToClient` rechnet sie in Fensterpixel um, also sitzt die Leiste bei jedem Zoom mittig über den Wörtern. Bei `zoomchange` und beim Scrollen wandert sie mit. Die Leiste ist HTML der App selbst: Sie folgt deren Design, und ihre Tasten tragen Namen für Screenreader.
+
+### 4 · Auflisten, was der Leser markiert hat
+
+<Excerpt region="list" />
+
+`setAnnotations` malt jede Markierung in ihrer Farbe; die Liste besteht aus denselben Einträgen, nach Offset sortiert, mit der Seite aus `rangeRects`. Ein Tipp auf einen Eintrag ruft `revealAnnotation` auf, das seine Wörter ins Bild holt.
+
+## Varianten
+
+### In der Farbe des Lesers unterstreichen
+
+Manche Leser mögen lieber eine Linie als eine Fläche, und eine Linie erhält den Kontrast des Textes auf jedem Papier.
+
+```diff
+-    id, kind: 'highlight', range, color: PENS[pen].color,
++    id, kind: 'underline', range, color: PENS[pen].color,
+```
+
+### Eine Notiz an eine Markierung schreiben
+
+Eine Markierung mit Notiz wird zur Fahne am Rand: <RecipeLink slug="reader-notebook" /> baut das Notizbuch auf denselben Ankern.

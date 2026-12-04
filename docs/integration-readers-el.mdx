@@ -1,0 +1,325 @@
+{/* docs/integration-readers-el.mdx */}
+
+export const metadata = {
+  title: 'Ενσωμάτωση: εφαρμογές ανάγνωσης και άλλα προγράμματα προβολής',
+  sidebarTitle: 'Εφαρμογές ανάγνωσης',
+  description: 'Το API ενσωμάτωσης σε μια εφαρμογή ανάγνωσης, έναν αναγνώστη e-book ή μια πλατφόρμα μελέτης: ένας μαρκαδόρος που πιάνει ολόκληρες λέξεις και κρατά τα χρώματά του από έκδοση σε έκδοση, σημειώσεις του αναγνώστη στο περιθώριο με ένα τετράδιο, και οι ίδιες σημάνσεις σε δικό σας πρόγραμμα προβολής',
+  lang: 'el',
+  lastUpdated: '2026-12-04',
+  readingTime: '9 min',
+  order: 61,
+  parent: 'integration',
+  plainSummary: "Αυτή η σελίδα απευθύνεται σε προγραμματιστές που φτιάχνουν μια εφαρμογή όπου οι άνθρωποι διαβάζουν ένα βιβλίο. Δείχνει πώς οι αναγνώστες μπορούν να χρωματίζουν αποσπάσματα και να γράφουν σημειώσεις δίπλα τους. Οι σημάνσεις αποθηκεύονται στη συσκευή του αναγνώστη και ξαναβρίσκουν τις λέξεις τους όταν βγει μια διορθωμένη έκδοση. Τα ίδια εργαλεία δουλεύουν στο έτοιμο πρόγραμμα προβολής και σε ένα πρόγραμμα προβολής που σχεδιάζει η ίδια η εφαρμογή.",
+};
+
+# Εφαρμογές ανάγνωσης και άλλα προγράμματα προβολής
+
+**Οι κλήσεις με τις οποίες ένα σύστημα περιεχομένου δείχνει τις λέξεις ενός βιβλίου εξυπηρετούν το ίδιο καλά μια εφαρμογή ανάγνωσης: οι αναγνώστες επιλέγουν, σημαδεύουν και σχολιάζουν, και οι σημάνσεις ακολουθούν το κείμενο.**
+
+Η [επισκόπηση](/el/docs/integration) μιλά για επιμελητές και αναθεωρητές,
+αλλά τίποτα στο API ενσωμάτωσης δεν ξέρει ποιος κοιτάζει τις σελίδες. Μια
+εφαρμογή ανάγνωσης, ένας αναγνώστης e-book για τον κατάλογο ενός εκδότη, μια
+πλατφόρμα μελέτης με σχολικά βιβλία ή ο διαδικτυακός αναγνώστης μιας
+βιβλιοθήκης κάνουν τις ίδιες ερωτήσεις: ποιες λέξεις επέλεξε ο αναγνώστης,
+πού βρίσκονται στη σελίδα, πώς απλώνω ένα χρώμα πάνω τους και αν θα είναι
+ακόμη εκεί στην έκδοση της επόμενης χρονιάς. Φιλοξενών είναι η εφαρμογή, οι
+εγγραφές ανήκουν στον αναγνώστη, και το Postext κάνει την ίδια δουλειά των
+σελίδων.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ο αναγνώστης θέλει να</th>
+      <th>Η εφαρμογή χρησιμοποιεί</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Επιλέξει ένα απόσπασμα και να πάρει ολόκληρες λέξεις ακόμη και αν σύρει απρόσεκτα</td>
+      <td>Το συμβάν <code>select</code> του προγράμματος προβολής, <code>wordRangeAt</code></td>
+    </tr>
+    <tr>
+      <td>Το χρωματίσει ή να του επισυνάψει μια σημείωση</td>
+      <td><code>setAnnotations</code> με σημάνσεις <code>highlight</code> και <code>note</code></td>
+    </tr>
+    <tr>
+      <td>Δει μια γραμμή εργαλείων ή μια κάρτα σημείωσης ακριβώς πάνω από τις λέξεις</td>
+      <td><code>rangeRects</code> και <code>pageToClient</code></td>
+    </tr>
+    <tr>
+      <td>Πατήσει μια σήμανση για να την αλλάξει ή να τη διαβάσει</td>
+      <td><code>annotationclick</code>, ή <code>annotationAt</code> έξω από το πρόγραμμα προβολής</td>
+    </tr>
+    <tr>
+      <td>Κρατήσει τις σημάνσεις του αφού ο εκδότης διορθώσει το βιβλίο</td>
+      <td><code>textAnchor</code> για αποθήκευση, <code>resolveAnchor</code> για να ξαναβρεθούν</td>
+    </tr>
+    <tr>
+      <td>Βρει ένα απόσπασμα από μια λίστα σημάνσεων</td>
+      <td><code>revealAnnotation</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Τα δύο παραδείγματα που ακολουθούν είναι ο πυρήνας δύο συνταγών του
+Συνταγολογίου, η καθεμιά με ένα CodePen που τρέχει: [ο μαρκαδόρος για τον
+αναγνώστη](/el/cookbook/reader-highlighter) και [το τετράδιο του
+αναγνώστη](/el/cookbook/reader-notebook).
+
+## Ένας μαρκαδόρος
+
+Ο αναγνώστης σέρνει τον δείκτη πάνω σε μια πρόταση, από πάνω της εμφανίζεται
+μια μικρή μπάρα με τέσσερα χρώματα, και ένα πάτημα χρωματίζει την πρόταση.
+Ένα πάτημα σε χρωματισμένο απόσπασμα ξαναφέρνει την μπάρα για να αλλάξει το
+χρώμα ή να το αφαιρέσει.
+
+```js
+import { buildDocument, wordRangeAt } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+import { createViewer } from 'postext-viewer';
+
+const PENS = { yellow: '#f2c230', green: '#5cb85c', blue: '#4a90d9', pink: '#e26a9a' };
+const doc = buildDocument({ markdown }, config);
+const view = createViewer(element, { document: doc, markdown, zoom: 'fit-width' });
+
+let highlights = load(); // [{ id, pen, range }], δείτε «Να μη χαθούν οι σημάνσεις» παρακάτω
+let pending = null; // σε τι δρα η μπάρα: { range } για νέα σήμανση, { id } για αποθηκευμένη
+
+// Ένα σύρσιμο που αρχίζει ή τελειώνει μέσα σε λέξη παίρνει ολόκληρη τη λέξη.
+const snap = ({ start, end }) => {
+  const a = wordRangeAt(markdown, start, { locale: config.locale });
+  const b = wordRangeAt(markdown, end, { locale: config.locale });
+  return { start: a && a.start < start && start < a.end ? a.start : start,
+    end: b && b.start < end && end < b.end ? b.end : end };
+};
+
+view.on('select', ({ range }) => {
+  if (!range || range.end <= range.start) return closeBar();
+  const same = pending?.range?.start === range.start && pending?.range?.end === range.end;
+  if (same) return; // το προσαρμοσμένο εύρος που επιστρέφει από το setSelection
+  pending = { range: snap(range) };
+  view.setSelection(pending.range);
+  openBar(pending.range);
+});
+view.on('annotationclick', ({ id }) => {
+  pending = { id };
+  openBar(highlights.find((h) => h.id === id).range);
+});
+
+function pick(pen) {
+  if (pending.id) highlights = highlights.map((h) => (h.id === pending.id ? { ...h, pen } : h));
+  else highlights = [...highlights, { id: crypto.randomUUID(), pen, range: pending.range }];
+  closeBar();
+  view.setSelection(null);
+  save(highlights);
+  view.setAnnotations(highlights.map(({ id, pen, range }) =>
+    ({ id, kind: 'highlight', range, color: PENS[pen] })));
+}
+```
+
+Τρεις λεπτομέρειες μετράνε:
+
+- **Προσαρμόστε πριν αποθηκεύσετε.** Το πρόγραμμα προβολής επιλέγει χαρακτήρα
+  προς χαρακτήρα, όπως ένας browser. Το `wordRangeAt` δουλεύει μόνο πάνω στο
+  Markdown και ακολουθεί τους κανόνες λέξεων της γλώσσας (μαζί με τα κινεζικά
+  και τα ιαπωνικά), έτσι το αποθηκευμένο εύρος δεν αρχίζει ποτέ στη μέση μιας
+  λέξης.
+- **Αγνοήστε την ηχώ.** Το `setSelection` πυροδοτεί ξανά το `select` με το
+  προσαρμοσμένο εύρος. Χωρίς τον έλεγχο, ο χειριστής θα πρόσφερε την μπάρα
+  ξανά και ξανά.
+- **Τα χρώματα είναι της εφαρμογής.** Μια σήμανση `highlight` δέχεται
+  οποιοδήποτε χρώμα CSS και το απλώνει ως ημιδιαφανές γέμισμα (35 %) πάνω από
+  τις λέξεις, ώστε το μελάνι να διαβάζεται. Οι σημάνσεις είναι δεδομένα της
+  ίδιας της εφαρμογής: το πρόγραμμα προβολής δεν κρατά λίστα τους, και κάθε
+  `setAnnotations` αντικαθιστά ολόκληρο το σύνολο.
+
+### Η μπάρα πάνω από τις λέξεις
+
+Η μπάρα είναι HTML της εφαρμογής, τοποθετημένη πάνω από το πρόγραμμα
+προβολής. Το `view.rangeRects` δίνει τα κομμάτια του εύρους στις σελίδες, σε
+pixel σελίδας· το `pageToClient` μετατρέπει ένα σημείο της σελίδας σε
+συντεταγμένες παραθύρου με το τρέχον ζουμ και την τρέχουσα κύλιση.
+
+```js
+function placeBar(range) {
+  const first = view.rangeRects(range)[0];
+  const at = first && view.pageToClient(first.pageIndex,
+    first.rect.x + first.rect.width / 2, first.rect.y);
+  if (!at) return closeBar(); // το απόσπασμα δεν είναι σε καμία ορατή σελίδα
+  Object.assign(bar.style, { left: `${at.x}px`, top: `${at.y - 10}px` });
+}
+view.on('zoomchange', () => pending && placeBar(currentRange()));
+view.element.addEventListener('scroll', () => pending && placeBar(currentRange()),
+  { capture: true, passive: true });
+```
+
+Με `position: fixed` και `translate(-50%, -100%)` στην μπάρα, αυτή κάθεται
+κεντραρισμένη πάνω από την πρώτη γραμμή του αποσπάσματος και το ακολουθεί
+όταν ο αναγνώστης κάνει κύλιση ή ζουμ.
+
+## Σημειώσεις στο περιθώριο
+
+Μια εφαρμογή μελέτης αφήνει τον αναγνώστη να γράψει μια σημείωση σε ένα
+απόσπασμα. Το απόσπασμα χρωματίζεται, μια αριθμημένη σημαία μπαίνει στο
+εξωτερικό περιθώριο, και η σημαία ανοίγει τη σημείωση σε μια κάρτα κάτω από
+τις λέξεις της. Ένα τετράδιο δίπλα στις σελίδες απαριθμεί όλες τις σημειώσεις
+με τη σειρά ανάγνωσης.
+
+```js
+const view = createViewer(element, {
+  document: doc, markdown, zoom: 'fit-width',
+  marks: { noteSide: 'end' }, // όλες οι σημαίες στο εξωτερικό περιθώριο
+});
+
+function render() {
+  notes.sort((a, b) => a.range.start - b.range.start); // αρίθμηση με τη σειρά ανάγνωσης
+  view.setAnnotations(notes.map(({ id, range }, i) => ({
+    id, kind: 'note', range, label: String(i + 1), color: '#0f766e',
+  })));
+  renderNotebook(notes);
+}
+
+view.on('select', ({ range }) => {
+  if (range && range.end > range.start) openCard({ range, mode: 'write' });
+});
+view.on('annotationclick', ({ id }) => openCard({ id, mode: 'read' }));
+```
+
+Μια σήμανση `note` χρωματίζει τις λέξεις και σχεδιάζει μια σημαία στο
+περιθώριο που είναι πιο κοντά στη γραμμή της, ενωμένη με τις λέξεις με μια
+διακεκομμένη γραμμή· το `noteSide: 'end'` στέλνει όλες τις σημαίες στο
+τελικό περιθώριο (το δεξί σε ένα βιβλίο από αριστερά προς τα δεξιά). Σημαίες
+στο ίδιο ύψος στοιβάζονται προς τα κάτω στο περιθώριο χωρίς να επικαλύπτονται.
+Αφήστε τους χώρο στο περιθώριο μέσα στον σχεδιασμό του ίδιου του βιβλίου: μια
+σελίδα με εξωτερικό περιθώριο 20 mm δεν έχει πού να βάλει σημαία.
+
+Η κάρτα τοποθετείται όπως η μπάρα του μαρκαδόρου, κάτω από το τελευταίο
+κομμάτι του εύρους αντί για πάνω από το πρώτο:
+
+```js
+const last = view.rangeRects(range).at(-1);
+const at = view.pageToClient(last.pageIndex, last.rect.x, last.rect.y + last.rect.height);
+```
+
+Κάθε εγγραφή του τετραδίου είναι ένα κουμπί που καλεί το
+`view.revealAnnotation(id)` και ανοίγει την κάρτα: το πρόγραμμα προβολής
+φέρνει με κύλιση στο οπτικό πεδίο τις λέξεις της σημείωσης, σε όποια σελίδα κι
+αν βρίσκονται. Ο αριθμός σελίδας της εγγραφής βγαίνει από το
+`view.rangeRects(range)[0].pageIndex`.
+
+## Να μη χαθούν οι σημάνσεις
+
+Οι σημάνσεις ενός αναγνώστη ζουν περισσότερο από την έκδοση στην οποία
+έγιναν. Ο εκδότης διορθώνει ένα τυπογραφικό λάθος, προστίθεται μια
+υποσημείωση, ξαναγράφεται μια παράγραφος, και κάθε μετατόπιση μετά την
+αλλαγή μετακινείται. Αποθηκεύστε μια άγκυρα, όχι το σκέτο εύρος:
+
+```js
+const save = (marks) => localStorage.setItem(key, JSON.stringify(
+  marks.map(({ id, pen, range }) => ({ id, pen, anchor: textAnchor(markdown, range) }))));
+
+const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) => {
+  const found = resolveAnchor(markdown, m.anchor);
+  if (found.status === 'exact' || found.status === 'moved') {
+    return [{ ...m, range: { start: found.start, end: found.end } }];
+  }
+  return []; // ambiguous ή orphaned: δείτε παρακάτω
+});
+```
+
+Το `textAnchor` κρατά το εύρος, τις λέξεις που κάλυπτε και λίγο κείμενο από
+κάθε πλευρά. Το `resolveAnchor` τις αναζητά στο κείμενο που έχει τώρα η
+εφαρμογή:
+
+- **`exact`**: ίδια θέση, ίδιες λέξεις. Η συνηθισμένη περίπτωση.
+- **`moved`**: οι λέξεις βρέθηκαν αλλού, χάρη στα συμφραζόμενά τους.
+  Αποθηκεύστε ξανά την άγκυρα ώστε η επόμενη αναζήτηση να ξεκινά από τη νέα
+  θέση.
+- **`ambiguous`**: οι λέξεις εμφανίζονται περισσότερες από μία φορές και τα
+  συμφραζόμενα δεν κρίνουν ποια είναι η σωστή. Δείξτε τις υποψήφιες θέσεις και
+  αφήστε τον αναγνώστη να διαλέξει, ή κρατήστε τη σήμανση στην άκρη.
+- **`orphaned`**: οι λέξεις χάθηκαν. Μη σβήνετε σιωπηλά τη σημείωση του
+  αναγνώστη· δείξτε την χωριστά μαζί με τις λέξεις στις οποίες αναφερόταν
+  («αυτό το απόσπασμα αφαιρέθηκε στη νέα έκδοση»).
+
+Η άγκυρα είναι απλό JSON, έτσι οι ίδιες εγγραφές μπορούν να πάνε στον
+διακομιστή της εφαρμογής και να ακολουθούν τον αναγνώστη από το κινητό στο
+tablet. Βάλτε τους κλειδί το βιβλίο και το αρχείο του κεφαλαίου· η έκδοση δεν
+χρειάζεται να είναι μέρος του κλειδιού, γιατί η άγκυρα βρίσκει τις λέξεις της
+σε οποιαδήποτε έκδοση.
+
+## Σε δικό σας πρόγραμμα προβολής
+
+Μια εφαρμογή που ήδη σχεδιάζει τις σελίδες με τον δικό της τρόπο (εικόνες
+σελίδων από τη [γραμμή εντολών](/el/docs/command-line), ένας καμβάς, μια
+εγγενής προβολή σε tablet) κάνει χωρίς το `postext-viewer` και χρησιμοποιεί
+τις συναρτήσεις που βρίσκονται από κάτω.
+
+Ζωγράφισμα: το `layoutAnnotations` τοποθετεί τις σημάνσεις μία φορά για όλο
+το έγγραφο· το `paintAnnotations` ζωγραφίζει τις σημάνσεις μιας σελίδας σε
+ένα context καμβά σε pixel σελίδας, και το `annotationsSvg` τις γράφει ως SVG
+στο μέγεθος της σελίδας για να μπει πάνω από μια εικόνα.
+
+```js
+import { layoutAnnotations, annotationsSvg, annotationAt } from 'postext/annotate';
+
+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Inter' });
+overlay.innerHTML = annotationsSvg(shapes, doc.pages[i], { pageIndex: i });
+```
+
+Δείξιμο: μετατρέψτε τη θέση του δείκτη σε pixel σελίδας με το μέγεθος του
+στοιχείου της σελίδας και μετά ρωτήστε τι βρίσκεται εκεί.
+
+```js
+import { caretAt } from 'postext';
+
+pageImage.addEventListener('pointerup', (e) => {
+  const r = pageImage.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (doc.pages[i].width / r.width);
+  const y = (e.clientY - r.top) * (doc.pages[i].height / r.height);
+  const [id] = annotationAt(shapes, i, x, y); // η σήμανση από πάνω, αν υπάρχει
+  if (id) return openMark(id);
+  const hit = caretAt(doc, i, x, y); // αλλιώς το όριο χαρακτήρα κάτω από τον δείκτη
+  if (hit) extendSelection(hit.offset);
+});
+```
+
+Μια επιλογή που φτιάχνεται από δύο μετατοπίσεις του `caretAt` προσαρμόζεται
+με το `wordRangeAt` και ζωγραφίζεται από το `rangeRects` όπως κάθε άλλο εύρος.
+Το [Το κείμενο στη σελίδα](/el/docs/integration-geometry) έχει τις
+λεπτομέρειες για περιστραμμένα πλαίσια και κατακόρυφες σελίδες, και η
+συνταγή του Συνταγολογίου [Το δικό σας canvas](/el/cookbook/own-canvas-page-view)
+χτίζει με αυτόν τον τρόπο μια επιλογή και έναν δρομέα.
+
+## Στο Συνταγολόγιο
+
+<table>
+  <thead>
+    <tr>
+      <th>Συνταγή</th>
+      <th>Δείχνει</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/el/cookbook/reader-highlighter">Μαρκαδόρος για τον αναγνώστη</a></td>
+      <td>Τέσσερα χρώματα πάνω από την επιλογή, προσαρμογή σε ολόκληρες λέξεις, άγκυρες στο <code>localStorage</code>, μια λίστα δίπλα στις σελίδες</td>
+    </tr>
+    <tr>
+      <td><a href="/el/cookbook/reader-notebook">Το τετράδιο του αναγνώστη</a></td>
+      <td>Σημειώσεις γραμμένες πάνω σε μια επιλογή, σημαίες στο περιθώριο, μια κάρτα τοποθετημένη από συντεταγμένες σελίδας, ένα τετράδιο</td>
+    </tr>
+    <tr>
+      <td><a href="/el/cookbook/margin-notes-with-popovers">Σημειώσεις στο περιθώριο, με αναδυόμενο</a></td>
+      <td>Σημαίες και ένα αναδυόμενο κάτω από τις λέξεις, για σημειώσεις που έρχονται από αλλού</td>
+    </tr>
+    <tr>
+      <td><a href="/el/cookbook/search-results-on-pages">Αποτελέσματα αναζήτησης πάνω στις σελίδες</a></td>
+      <td>Κάθε αποτέλεσμα χρωματισμένο, το τρέχον σε πλαίσιο, επόμενο και προηγούμενο</td>
+    </tr>
+    <tr>
+      <td><a href="/el/cookbook/marks-as-svg-over-pages">Σημάνσεις σε SVG πάνω σε εικόνες σελίδων, για μια αναφορά</a></td>
+      <td>Οι ίδιες σημάνσεις χωρίς το πρόγραμμα προβολής, πάνω σε σελίδες PNG</td>
+    </tr>
+  </tbody>
+</table>

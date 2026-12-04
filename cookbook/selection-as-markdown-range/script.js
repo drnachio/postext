@@ -108,4 +108,11 @@ view.setSelection({ start, end: start + quote.length });
 // The panel's captions in the edition's language.
 for (const el of document.querySelectorAll('[data-en]')) el.textContent = t(el.dataset);
 
-// @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here
+// The states the Cookbook photographs: the whole paragraph around the quote selected.
+kitShots({ paragraph: () => {
+  const from = markdown.lastIndexOf('\n\n', start) + 2;
+  const to = markdown.indexOf('\n\n', start);
+  view.setSelection({ start: from, end: to < 0 ? markdown.length : to });
+} });
+
+// @kit core fonts viewer shots · the Cookbook inlines cookbook/_kit/*.js here

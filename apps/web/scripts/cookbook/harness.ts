@@ -22,6 +22,7 @@ import type { EpubRecord, ScormRecord, ProbeFacts, BundleReadBack } from "./chec
 import { type NetIssue, interceptor, routeFor } from "./net.ts";
 import { startPenServer } from "./serve.ts";
 import { step } from "./steps.ts";
+import { takeShots } from "./harness/shots.ts";
 import type { RunOptions, VariantRun, SandboxMeta, SandboxBundle, RenderedPage, PageChange } from "./harness/types.ts";
 
 export { findChrome, launchBrowser } from "./harness/browser.ts";
@@ -96,6 +97,7 @@ export async function runVariant(opts: RunOptions): Promise<VariantRun> {
     pages: [],
     pageChanges: null,
     card: null,
+    shots: [],
     renderError: null,
     timings: { totalMs: 0, runMs: 0 },
     netStats,
@@ -286,6 +288,16 @@ export async function runVariant(opts: RunOptions): Promise<VariantRun> {
           magnification: card.magnification ?? null,
         };
       }
+    }
+    // The pictures of the running pen (#1781), after the card: the card is
+    // the pen as it opens, and a state may change the page for good.
+    if (meta.capture.shots?.length && !run.cardErrors.length && !run.renderError) {
+      const taken = await within("shots", () => takeShots(page, meta, {
+        png: !!opts.png,
+        frames: () => probe(page, "frames", 2, FRAME_BOUND_MS),
+      }));
+      run.shots = taken.shots;
+      if (taken.error) run.cardErrors.push(taken.error);
     }
     const sandbox = opts.sandbox;
     const committedBundle = opts.committedDir ? path.join(opts.committedDir, `${opts.slug}.postext`) : null;

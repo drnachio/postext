@@ -8098,5 +8098,69 @@
       "ru": "Пометки на страницах справа налево и вертикальных"
     },
     "theme": "cms"
+  },
+  "Q257": {
+    "kind": "how",
+    "text": {
+      "en": "How do I let readers highlight passages of the book in colours of their own?",
+      "es": "¿Cómo dejo que los lectores resalten pasajes del libro en sus propios colores?",
+      "ca": "Com deixo que els lectors ressaltin passatges del llibre amb els seus propis colors?",
+      "zh": "怎样让读者用自己选的颜色标亮书中的段落？",
+      "ar": "كيف أتيح للقرّاء تظليل فقرات من الكتاب بألوان يختارونها؟",
+      "ja": "読者が本の一節を好きな色でハイライトできるようにするには？",
+      "pt": "Como deixo os leitores destacarem trechos do livro nas cores que escolherem?",
+      "fr": "Comment permettre aux lecteurs de surligner des passages du livre dans leurs propres couleurs ?",
+      "de": "Wie lasse ich Leser Stellen im Buch in eigenen Farben markieren?",
+      "it": "Come permetto ai lettori di evidenziare passi del libro nei colori che scelgono?",
+      "el": "Πώς αφήνω τους αναγνώστες να επισημαίνουν αποσπάσματα του βιβλίου με δικά τους χρώματα;",
+      "ru": "Как дать читателям выделять места в книге своими цветами?"
+    },
+    "index": {
+      "en": "A reader's highlighter",
+      "es": "Un subrayador para el lector",
+      "ca": "Un subratllador per al lector",
+      "zh": "读者的荧光笔",
+      "ar": "قلم تظليل للقارئ",
+      "ja": "読者のためのハイライト",
+      "pt": "Um marca-texto para o leitor",
+      "fr": "Un surligneur pour le lecteur",
+      "de": "Ein Textmarker für Leser",
+      "it": "Un evidenziatore per il lettore",
+      "el": "Ένας μαρκαδόρος για τον αναγνώστη",
+      "ru": "Маркер для читателя"
+    },
+    "theme": "cms"
+  },
+  "Q258": {
+    "kind": "how",
+    "text": {
+      "en": "How do I let readers write a note on a passage they select, and list their notes?",
+      "es": "¿Cómo dejo que los lectores escriban una nota sobre un pasaje que seleccionan y vean sus notas en una lista?",
+      "ca": "Com deixo que els lectors escriguin una nota sobre un passatge que seleccionen i vegin les notes en una llista?",
+      "zh": "怎样让读者给选中的段落写笔记，并把笔记列出来？",
+      "ar": "كيف أتيح للقرّاء كتابة ملاحظة على فقرة يحدّدونها وعرض ملاحظاتهم في قائمة؟",
+      "ja": "読者が選んだ一節にメモを書き、メモを一覧できるようにするには？",
+      "pt": "Como deixo os leitores escreverem uma nota sobre um trecho que selecionam e verem suas notas numa lista?",
+      "fr": "Comment permettre aux lecteurs d’écrire une note sur un passage sélectionné et de lister leurs notes ?",
+      "de": "Wie lasse ich Leser eine Notiz zu einer markierten Stelle schreiben und ihre Notizen auflisten?",
+      "it": "Come permetto ai lettori di scrivere una nota su un passo che selezionano e di elencare le loro note?",
+      "el": "Πώς αφήνω τους αναγνώστες να γράφουν σημείωση σε απόσπασμα που επιλέγουν και να βλέπουν τις σημειώσεις τους σε λίστα;",
+      "ru": "Как дать читателям писать заметку к выделенному месту и видеть свои заметки списком?"
+    },
+    "index": {
+      "en": "A reader's notebook",
+      "es": "Un cuaderno para el lector",
+      "ca": "Un quadern per al lector",
+      "zh": "读者的笔记本",
+      "ar": "دفتر ملاحظات للقارئ",
+      "ja": "読者のノート",
+      "pt": "Um caderno para o leitor",
+      "fr": "Un carnet pour le lecteur",
+      "de": "Ein Notizbuch für Leser",
+      "it": "Un quaderno per il lettore",
+      "el": "Ένα σημειωματάριο για τον αναγνώστη",
+      "ru": "Блокнот читателя"
+    },
+    "theme": "cms"
   }
 }

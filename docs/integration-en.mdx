@@ -3,7 +3,7 @@
 export const metadata = {
   title: 'Integration: Postext inside a content system',
   sidebarTitle: 'Integration',
-  description: 'What Postext gives a content management, editorial or review system that shows laid-out pages: text geometry, anchors that survive revisions, annotation marks and an embeddable page viewer, and what it leaves to the host',
+  description: 'What Postext gives a content management, editorial or review system, or a reading app, that shows laid-out pages: text geometry, anchors that survive revisions, annotation marks and an embeddable page viewer, and what it leaves to the host',
   lang: 'en',
   lastUpdated: '2026-12-04',
   readingTime: '6 min',
@@ -21,6 +21,14 @@ comment to it, strike a word and write the correction between the lines, and
 find that comment again after the author has rewritten the paragraph. Each of
 these steps needs to know where a piece of text lies on a laid-out page, and
 that is what Postext computes.
+
+The same questions come from the other side of publishing. A reading app,
+an e-reader or a study platform shows the finished book and lets its
+readers highlight passages, write notes in the margin and find them again
+in the next edition. [Reading apps and other
+viewers](/en/docs/integration-readers) works through both, a highlighter
+and a reader's notebook, and shows the same marks in a viewer the app
+draws itself.
 
 The integration API answers four questions in terms of the Markdown the book
 is written in:
@@ -125,6 +133,7 @@ marks for an e-mail or a PDF of comments.
 - To show pages and react to selections, start with the [viewer](/en/docs/integration-viewer). It is the shortest path: one call, a few events.
 - To draw on pages your system already shows (PNG files from the [command line](/en/docs/command-line), the HTML renderer, your own canvas), use [Text on the page](/en/docs/integration-geometry) and [Annotation marks](/en/docs/integration-marks), which give SVG to lay over an image.
 - To keep comments in place while the text changes, read [Anchors and edits](/en/docs/integration-anchors) before you design your tables: store anchors, not bare offsets.
+- To let readers highlight and annotate a book in your reading app or viewer, follow the two worked examples in [Reading apps and other viewers](/en/docs/integration-readers).
 
 The [Cookbook](/en/cookbook) has a part for developers with small runnable
 examples of each step, each with its own CodePen.

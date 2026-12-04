@@ -3,7 +3,7 @@
 export const metadata = {
   title: "Integració: Postext dins d'un sistema de continguts",
   sidebarTitle: 'Integració',
-  description: "El que Postext dona a un sistema de gestió de continguts, editorial o de revisió que mostra pàgines maquetades: geometria del text, àncores que sobreviuen a les revisions, marques d'anotació i un visor de pàgines incrustable, i el que deixa en mans del sistema",
+  description: "El que Postext dona a un sistema de gestió de continguts, editorial o de revisió, o a una aplicació de lectura, que mostra pàgines maquetades: geometria del text, àncores que sobreviuen a les revisions, marques d'anotació i un visor de pàgines incrustable, i el que deixa en mans del sistema",
   lang: 'ca',
   lastUpdated: '2026-12-04',
   readingTime: '6 min',
@@ -21,6 +21,14 @@ posar-hi un comentari, ratllar una paraula i escriure la correcció entre
 línies, i tornar a trobar aquell comentari quan l'autor hagi reescrit el
 paràgraf. Cadascun d'aquests passos ha de saber on cau un fragment de text
 en una pàgina maquetada, i això és el que calcula Postext.
+
+Les mateixes preguntes arriben de l'altra banda de l'edició. Una
+aplicació de lectura, un lector electrònic o una plataforma d'estudi mostra
+el llibre acabat i deixa que els lectors subratllin passatges, escriguin
+notes al marge i les tornin a trobar a l'edició següent. [Aplicacions de
+lectura i altres visors](/ca/docs/integration-readers) desenvolupa totes dues
+coses, un subratllador i un quadern del lector, i mostra les mateixes
+marques en un visor que l'aplicació dibuixa pel seu compte.
 
 L'API d'integració respon quatre preguntes en termes del Markdown amb què
 està escrit el llibre:
@@ -126,6 +134,7 @@ de comentaris.
 - Per mostrar pàgines i reaccionar a les seleccions, comença pel [visor](/ca/docs/integration-viewer). És el camí més curt: una crida i uns quants esdeveniments.
 - Per dibuixar sobre pàgines que el teu sistema ja mostra (fitxers PNG de la [línia d'ordres](/ca/docs/command-line), el renderitzador HTML, el teu propi canvas), fes servir [El text a la pàgina](/ca/docs/integration-geometry) i [Marques d'anotació](/ca/docs/integration-marks), que donen SVG per superposar a una imatge.
 - Perquè els comentaris es quedin al seu lloc mentre el text canvia, llegeix [Àncores i edicions](/ca/docs/integration-anchors) abans de dissenyar les taules: desa àncores, no posicions soltes.
+- Perquè els lectors subratllin i anotin un llibre a la teva aplicació de lectura o al teu visor, segueix els dos exemples desenvolupats a [Aplicacions de lectura i altres visors](/ca/docs/integration-readers).
 
 El [Receptari](/ca/cookbook) té una part per a desenvolupadors amb exemples
 petits i executables de cada pas, cadascun amb el seu propi CodePen.

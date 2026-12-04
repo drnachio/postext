@@ -1,0 +1,320 @@
+{/* docs/integration-readers-es.mdx */}
+
+export const metadata = {
+  title: 'Integración: aplicaciones de lectura y otros visores',
+  sidebarTitle: 'Aplicaciones de lectura',
+  description: 'La API de integración en una aplicación de lectura, un lector electrónico o una plataforma de estudio: un subrayador que se ajusta a las palabras y conserva sus colores de una edición a otra, notas del lector en el margen con un cuaderno, y las mismas marcas en un visor propio',
+  lang: 'es',
+  lastUpdated: '2026-12-04',
+  readingTime: '9 min',
+  order: 61,
+  parent: 'integration',
+  plainSummary: "Esta página es para desarrolladores que hacen una aplicación en la que la gente lee un libro. Muestra cómo los lectores pueden marcar pasajes con colores y escribir notas a su lado. Las marcas se guardan en el dispositivo del lector y siguen encontrando sus palabras cuando sale una edición corregida. Las mismas herramientas sirven en el visor ya hecho y en un visor que la aplicación dibuja por su cuenta.",
+};
+
+# Aplicaciones de lectura y otros visores
+
+**Las llamadas con las que un sistema de contenidos señala las palabras de un libro sirven igual a una aplicación de lectura: los lectores seleccionan, marcan y anotan, y las marcas siguen al texto.**
+
+La [presentación](/es/docs/integration) habla de editores y correctores,
+pero nada en la API de integración sabe quién está mirando las páginas. Una
+aplicación de lectura, un lector electrónico para el catálogo de una
+editorial, una plataforma de estudio con libros de texto o el lector en
+línea de una biblioteca se hacen las mismas preguntas: qué palabras ha
+seleccionado el lector, dónde están en la página, cómo pinto un color
+encima y si seguirán ahí en la edición del año que viene. El anfitrión es la
+aplicación, los registros son del lector y Postext hace el mismo trabajo de
+páginas.
+
+<table>
+  <thead>
+    <tr>
+      <th>El lector quiere</th>
+      <th>La aplicación usa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Seleccionar un pasaje y obtener palabras enteras aunque haya arrastrado sin cuidado</td>
+      <td>El evento <code>select</code> del visor, <code>wordRangeAt</code></td>
+    </tr>
+    <tr>
+      <td>Sombrearlo con un color o ponerle una nota</td>
+      <td><code>setAnnotations</code> con marcas <code>highlight</code> y <code>note</code></td>
+    </tr>
+    <tr>
+      <td>Ver una barra de herramientas o una ficha de nota justo sobre las palabras</td>
+      <td><code>rangeRects</code> y <code>pageToClient</code></td>
+    </tr>
+    <tr>
+      <td>Pulsar una marca para cambiarla o leerla</td>
+      <td><code>annotationclick</code>, o <code>annotationAt</code> fuera del visor</td>
+    </tr>
+    <tr>
+      <td>Conservar las marcas después de que la editorial corrija el libro</td>
+      <td><code>textAnchor</code> para guardar, <code>resolveAnchor</code> para volver a encontrar</td>
+    </tr>
+    <tr>
+      <td>Ir a un pasaje desde una lista de marcas</td>
+      <td><code>revealAnnotation</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Los dos ejemplos que siguen son el núcleo de dos recetas del Recetario, cada
+una con su pen ejecutable: [un subrayador para el
+lector](/es/cookbook/reader-highlighter) y [un cuaderno para el
+lector](/es/cookbook/reader-notebook).
+
+## Un subrayador
+
+El lector arrastra sobre una frase, aparece encima una barrita con cuatro
+colores y una pulsación sombrea la frase. Pulsar un pasaje sombreado vuelve
+a mostrar la barra para cambiar el color o quitarlo.
+
+```js
+import { buildDocument, wordRangeAt } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+import { createViewer } from 'postext-viewer';
+
+const PENS = { yellow: '#f2c230', green: '#5cb85c', blue: '#4a90d9', pink: '#e26a9a' };
+const doc = buildDocument({ markdown }, config);
+const view = createViewer(element, { document: doc, markdown, zoom: 'fit-width' });
+
+let highlights = load(); // [{ id, pen, range }], ver «Conservar las marcas» más abajo
+let pending = null; // sobre qué actúa la barra: { range } para uno nuevo, { id } para uno guardado
+
+// Un arrastre que empieza o acaba dentro de una palabra se lleva la palabra entera.
+const snap = ({ start, end }) => {
+  const a = wordRangeAt(markdown, start, { locale: config.locale });
+  const b = wordRangeAt(markdown, end, { locale: config.locale });
+  return { start: a && a.start < start && start < a.end ? a.start : start,
+    end: b && b.start < end && end < b.end ? b.end : end };
+};
+
+view.on('select', ({ range }) => {
+  if (!range || range.end <= range.start) return closeBar();
+  const same = pending?.range?.start === range.start && pending?.range?.end === range.end;
+  if (same) return; // el rango ajustado que vuelve de setSelection
+  pending = { range: snap(range) };
+  view.setSelection(pending.range);
+  openBar(pending.range);
+});
+view.on('annotationclick', ({ id }) => {
+  pending = { id };
+  openBar(highlights.find((h) => h.id === id).range);
+});
+
+function pick(pen) {
+  if (pending.id) highlights = highlights.map((h) => (h.id === pending.id ? { ...h, pen } : h));
+  else highlights = [...highlights, { id: crypto.randomUUID(), pen, range: pending.range }];
+  closeBar();
+  view.setSelection(null);
+  save(highlights);
+  view.setAnnotations(highlights.map(({ id, pen, range }) =>
+    ({ id, kind: 'highlight', range, color: PENS[pen] })));
+}
+```
+
+Hay tres detalles que importan:
+
+- **Ajustar antes de guardar.** El visor selecciona carácter a carácter,
+  como un navegador. `wordRangeAt` trabaja solo con el Markdown y sigue las
+  reglas de palabra del idioma (chino y japonés incluidos), así que el rango
+  guardado nunca empieza a mitad de una palabra.
+- **Ignorar el eco.** `setSelection` vuelve a lanzar `select` con el rango
+  ajustado. Sin la comprobación, el manejador ofrecería la barra sin fin.
+- **Los colores son de la aplicación.** Una marca `highlight` admite
+  cualquier color CSS y lo pone como relleno translúcido (35 %) sobre las
+  palabras, de modo que la tinta sigue legible. Las marcas son datos de la
+  propia aplicación: el visor no guarda ninguna lista de ellas, y cada
+  `setAnnotations` sustituye el conjunto entero.
+
+### La barra sobre las palabras
+
+La barra es HTML de la propia aplicación, colocado sobre el visor.
+`view.rangeRects` da los trozos del rango en las páginas, en píxeles de
+página; `pageToClient` convierte un punto de una página en coordenadas de la
+ventana con el zoom y el desplazamiento actuales.
+
+```js
+function placeBar(range) {
+  const first = view.rangeRects(range)[0];
+  const at = first && view.pageToClient(first.pageIndex,
+    first.rect.x + first.rect.width / 2, first.rect.y);
+  if (!at) return closeBar(); // el pasaje no está en ninguna página a la vista
+  Object.assign(bar.style, { left: `${at.x}px`, top: `${at.y - 10}px` });
+}
+view.on('zoomchange', () => pending && placeBar(currentRange()));
+view.element.addEventListener('scroll', () => pending && placeBar(currentRange()),
+  { capture: true, passive: true });
+```
+
+Con `position: fixed` y `translate(-50%, -100%)` en la barra, esta queda
+centrada sobre la primera línea del pasaje y la sigue cuando el lector se
+desplaza o amplía.
+
+## Notas en el margen
+
+Una aplicación de estudio deja al lector escribir una nota sobre un pasaje.
+El pasaje se tiñe, una bandera numerada va al margen exterior y la
+bandera abre la nota en una ficha bajo sus palabras. Un cuaderno junto a
+las páginas lista todas las notas en orden de lectura.
+
+```js
+const view = createViewer(element, {
+  document: doc, markdown, zoom: 'fit-width',
+  marks: { noteSide: 'end' }, // todas las banderas en el margen exterior
+});
+
+function render() {
+  notes.sort((a, b) => a.range.start - b.range.start); // numeradas en orden de lectura
+  view.setAnnotations(notes.map(({ id, range }, i) => ({
+    id, kind: 'note', range, label: String(i + 1), color: '#0f766e',
+  })));
+  renderNotebook(notes);
+}
+
+view.on('select', ({ range }) => {
+  if (range && range.end > range.start) openCard({ range, mode: 'write' });
+});
+view.on('annotationclick', ({ id }) => openCard({ id, mode: 'read' }));
+```
+
+Una marca `note` tiñe las palabras y dibuja una bandera en el margen más
+cercano a su línea, unida a las palabras por una guía discontinua;
+`noteSide: 'end'` manda todas las banderas al margen final (el derecho en
+un libro de izquierda a derecha). Las banderas a la misma altura se apilan
+margen abajo sin solaparse. Deja sitio en el margen para ellas en el diseño
+del propio libro: una página con un margen exterior de 20 mm no tiene dónde
+poner una bandera.
+
+La ficha se coloca como la barra del subrayador, bajo el último trozo del
+rango en lugar de sobre el primero:
+
+```js
+const last = view.rangeRects(range).at(-1);
+const at = view.pageToClient(last.pageIndex, last.rect.x, last.rect.y + last.rect.height);
+```
+
+Cada entrada del cuaderno es un botón que llama a
+`view.revealAnnotation(id)` y abre la ficha: el visor desplaza la vista hasta
+las palabras de la nota, estén en la página que estén. El número de página
+de la entrada sale de `view.rangeRects(range)[0].pageIndex`.
+
+## Conservar las marcas
+
+Las marcas de un lector sobreviven a la edición en la que se hicieron. La
+editorial corrige una errata, se añade una nota al pie, se reescribe un
+párrafo, y todas las posiciones posteriores al cambio se desplazan. Guarda
+un ancla, no el rango a secas:
+
+```js
+const save = (marks) => localStorage.setItem(key, JSON.stringify(
+  marks.map(({ id, pen, range }) => ({ id, pen, anchor: textAnchor(markdown, range) }))));
+
+const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) => {
+  const found = resolveAnchor(markdown, m.anchor);
+  if (found.status === 'exact' || found.status === 'moved') {
+    return [{ ...m, range: { start: found.start, end: found.end } }];
+  }
+  return []; // ambiguas o huérfanas: ver más abajo
+});
+```
+
+`textAnchor` guarda el rango, las palabras que abarcaba y algo de texto a
+cada lado. `resolveAnchor` las busca en el texto que la aplicación tiene
+ahora:
+
+- **exact**: mismo sitio, mismas palabras. El caso habitual.
+- **moved**: las palabras aparecen en otro sitio, gracias a su contexto.
+  Vuelve a guardar el ancla para que la próxima búsqueda parta del sitio
+  nuevo.
+- **ambiguous**: las palabras aparecen más de una vez y el contexto no
+  decide cuál. Muestra los candidatos y deja elegir al lector, o aparta la
+  marca.
+- **orphaned**: las palabras ya no están. No tires la nota del lector sin
+  decir nada; lístala aparte con las palabras a las que se refería («este
+  pasaje se eliminó en la nueva edición»).
+
+El ancla es JSON sin más, así que los mismos registros pueden ir al servidor
+de la aplicación para acompañar al lector del teléfono a la tableta.
+Identifícalos por el libro y el archivo del capítulo; la edición no tiene
+por qué formar parte de la clave, porque el ancla encuentra sus palabras en
+cualquier edición.
+
+## En un visor propio
+
+Una aplicación que ya dibuja las páginas a su manera (imágenes de página de
+la [línea de comandos](/es/docs/command-line), un canvas, una vista nativa
+en una tableta) prescinde de `postext-viewer` y usa las funciones que hay
+debajo.
+
+Pintar: `layoutAnnotations` coloca las marcas una vez para el documento;
+`paintAnnotations` pinta las marcas de una página en un contexto de canvas,
+en píxeles de página, y `annotationsSvg` las escribe como un SVG del tamaño
+de la página para superponerlo a una imagen.
+
+```js
+import { layoutAnnotations, annotationsSvg, annotationAt } from 'postext/annotate';
+
+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Inter' });
+overlay.innerHTML = annotationsSvg(shapes, doc.pages[i], { pageIndex: i });
+```
+
+Señalar: convierte el puntero a píxeles de página con el tamaño del elemento
+de la página y pregunta qué hay ahí.
+
+```js
+import { caretAt } from 'postext';
+
+pageImage.addEventListener('pointerup', (e) => {
+  const r = pageImage.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (doc.pages[i].width / r.width);
+  const y = (e.clientY - r.top) * (doc.pages[i].height / r.height);
+  const [id] = annotationAt(shapes, i, x, y); // la marca de encima, si la hay
+  if (id) return openMark(id);
+  const hit = caretAt(doc, i, x, y); // si no, el límite entre caracteres bajo el puntero
+  if (hit) extendSelection(hit.offset);
+});
+```
+
+Una selección hecha con dos posiciones de `caretAt` se ajusta con
+`wordRangeAt` y se pinta a partir de `rangeRects` como cualquier otro rango.
+[El texto en la página](/es/docs/integration-geometry) da los detalles para
+marcos girados y páginas verticales, y la receta del Recetario [Tu propio
+canvas](/es/cookbook/own-canvas-page-view) construye así una selección y un
+cursor.
+
+## En el Recetario
+
+<table>
+  <thead>
+    <tr>
+      <th>Receta</th>
+      <th>Muestra</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/es/cookbook/reader-highlighter">Un subrayador para el lector: pasaje y color</a></td>
+      <td>Cuatro colores sobre la selección, palabras ajustadas, anclas en <code>localStorage</code>, una lista junto a las páginas</td>
+    </tr>
+    <tr>
+      <td><a href="/es/cookbook/reader-notebook">Un cuaderno para el lector: notas sobre lo que elige</a></td>
+      <td>Notas escritas sobre una selección, banderas en el margen, una ficha colocada desde coordenadas de página, un cuaderno</td>
+    </tr>
+    <tr>
+      <td><a href="/es/cookbook/margin-notes-with-popovers">Notas al margen, con una ventana colocada desde la página</a></td>
+      <td>Banderitas y una ventana bajo las palabras, para notas que llegan de otra parte</td>
+    </tr>
+    <tr>
+      <td><a href="/es/cookbook/search-results-on-pages">Resultados de búsqueda dibujados sobre las páginas</a></td>
+      <td>Cada coincidencia teñida, la actual recuadrada, siguiente y anterior</td>
+    </tr>
+    <tr>
+      <td><a href="/es/cookbook/marks-as-svg-over-pages">Marcas como SVG sobre imágenes de página, para un informe</a></td>
+      <td>Las mismas marcas sin el visor, sobre páginas PNG</td>
+    </tr>
+  </tbody>
+</table>

@@ -131,4 +131,7 @@ $('query').value = t({ en: 'pendulum', es: 'péndulo' });
 search($('query').value);
 show(2); // the third match, half way down the first page
 
-// @kit core fonts viewer · the Cookbook inlines cookbook/_kit/*.js here
+// The states the Cookbook photographs: another search.
+kitShots({ other: () => { $('query').value = 'Huygens'; search('Huygens'); show(1); } });
+
+// @kit core fonts viewer shots · the Cookbook inlines cookbook/_kit/*.js here

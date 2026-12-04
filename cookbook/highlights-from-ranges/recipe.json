@@ -25,7 +25,8 @@
     "card": "screenshot",
     "selector": "#pages",
     "viewport": { "width": 1200, "height": 900 },
-    "pages": "all"
+    "pages": "all",
+    "shots": [{}]
   },
   "credits": {
     "authors": [

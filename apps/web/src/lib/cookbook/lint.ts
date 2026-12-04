@@ -212,7 +212,15 @@ export function lintRecipe(slug: string, options: LintRecipeOptions = {}): Recip
     }
     fails.push(...writeup.issues);
     const fm = writeup.frontmatter;
-    const style = styleMessages(`${locale}.mdx`, [fm.title, fm.summary, fm.plain ?? "", fm.description ?? "", fm.question ?? "", writeup.body].join("\n\n"), locale);
+    // One caption per picture of the running pen (#1781), and none without them.
+    const shots = meta.capture?.shots?.length ?? 0;
+    if ((fm.shots?.length ?? 0) !== shots) {
+      fails.push(shots
+        ? `${locale}.mdx: frontmatter "shots" needs ${shots} caption${shots === 1 ? "" : "s"}, one per capture.shots entry (has ${fm.shots?.length ?? 0})`
+        : `${locale}.mdx: frontmatter "shots" captions pictures recipe.json capture.shots does not take`);
+    }
+    if (shots && fm.pageNotes) fails.push(`${locale}.mdx: frontmatter "pageNotes" describes pages the recipe page no longer shows (capture.shots); caption the pictures instead`);
+    const style = styleMessages(`${locale}.mdx`, [fm.title, fm.summary, fm.plain ?? "", fm.description ?? "", fm.question ?? "", ...(fm.shots ?? []), writeup.body].join("\n\n"), locale);
     fails.push(...style.fails);
     warns.push(...style.warns);
     const refs = writeupRefs(writeup.body);

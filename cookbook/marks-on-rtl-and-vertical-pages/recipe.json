@@ -24,6 +24,7 @@
     "selector": "#pair",
     "viewport": { "width": 1200, "height": 900 },
     "pages": "all",
+    "shots": [{}],
     "doc": ["first", "last"]
   },
   "credits": {

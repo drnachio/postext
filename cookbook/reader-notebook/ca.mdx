@@ -1,0 +1,51 @@
+---
+title: "Un quadern del lector: notes sobre el que selecciona"
+summary: "Selecciona un passatge d'un llibre de text i escriu-hi una nota: les paraules es tenyeixen, una bandera numerada va al marge i un quadern les llista."
+plain: "Un llibre d'història en una aplicació d'estudi. Selecciones unes paraules i s'obre a sota una fitxa per escriure una nota. Les paraules es tenyeixen i porten una etiqueta numerada al marge. Les notes es llisten al costat del llibre."
+description: "Notes d'una aplicació d'estudi amb postext-viewer: fitxa sota la selecció, marques de nota amb bandera, àncores al dispositiu i un quadern amb totes."
+question: "Com deixo que els lectors escriguin una nota sobre un passatge que seleccionen i en vegin la llista?"
+aliases: ["notes del lector", "anotacions", "aplicació d'estudi", "quadern", "notes al marge", "marques de nota", "annotationclick", "textAnchor", "resolveAnchor", "pageToClient", "finestra emergent"]
+shots: ["L'aplicació d'estudi en obrir-se: tres notes del capítol 4, cada passatge tenyit amb una bandera numerada al marge exterior, i el quadern que les llista amb les seves paraules i la pàgina.", "Un passatge seleccionat i una fitxa oberta a sota, amb les paraules de què tracta i la nota a mig escriure.", "La nota nova ocupa el número 3 i les següents pugen un número; en prémer la bandera 4 s'obre aquesta nota sobre la pàgina, amb Edita i Esborra, i el quadern la marca."]
+---
+
+## Què compondràs
+
+Un capítol d'un llibre de text d'història, *When books became cheap* («Quan els llibres es van abaratir»), en una aplicació d'estudi. Una estudiant selecciona un passatge i s'obre a sota una fitxa amb les paraules citades i un quadre per escriure. En desar, el passatge es tenyeix i apareix una bandera numerada a l'ample marge exterior. La bandera, o les paraules tenyides, obren la nota sobre la pàgina, amb botons per editar-la o esborrar-la. El quadern de la dreta llista totes les notes per ordre de lectura, amb les paraules de què tracten i la pàgina: el full de repàs que es va fent mentre es llegeix. Les notes queden al dispositiu com a àncores, de manera que una edició corregida del llibre les manté sobre les seves paraules.
+
+## Elaboració
+
+### 1 · Desa cada nota amb una àncora
+
+<Excerpt region="store" />
+
+L'aplicació desa una nota com el seu text i una àncora del passatge (`textAnchor`): el rang, les paraules i una mica de context a cada costat. En obrir, `resolveAnchor` troba cada passatge en l'edició que hi ha. Una correcció de l'editorial una pàgina abans mou les posicions; l'àncora torna a trobar les paraules, i només es perd un passatge que s'hagi suprimit.
+
+### 2 · Converteix una selecció en una marca de nota
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. El visor comunica una selecció acabada com un rang del Markdown, i l'aplicació hi obre la seva fitxa. Una nota desada és una marca `note`: tenyeix les seves paraules i posa una bandera al marge, i `noteSide: 'end'` envia totes les banderes a l'exterior. Les etiquetes són els números de les notes per ordre de lectura, de manera que una nota escrita al principi del capítol fa pujar els números següents, com en un llibre imprès.
+
+### 3 · Obre la fitxa sota les paraules
+
+<Excerpt region="card" />
+
+Una sola fitxa serveix per als dos modes: escriure, amb les paraules citades, un quadre de text i Desa; llegir, amb la nota i Edita o Esborra. `rangeRects` dona l'última línia del passatge en píxels de pàgina i `pageToClient` la passa a píxels de la finestra, de manera que la fitxa queda sota les paraules amb qualsevol zoom i les segueix en desplaçar-se.
+
+### 4 · Tingues el quadern al costat de les pàgines
+
+<Excerpt region="notebook" />
+
+El quadern són els mateixos registres per ordre de lectura. En prémer una entrada, `revealAnnotation` porta les seves paraules a la vista i se n'obre la fitxa, i l'entrada queda marcada mentre la fitxa és oberta.
+
+## Variants
+
+### Ressalta primer, escriu després
+
+Molts lectors marquen un passatge i hi tornen més tard. <RecipeLink slug="reader-highlighter" /> desa ressaltats de colors sobre les mateixes àncores; una nota pot començar sent-ne un.
+
+### Exporta el quadern com a Markdown
+
+Les àncores guarden les paraules de cada passatge, de manera que el quadern s'escriu com a full de repàs en poques línies.
+
+```js
+const sheet = notes.map(({ range, body }) => `> ${plain(range)}\n\n${body}`).join('\n\n');
+```

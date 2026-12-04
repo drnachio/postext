@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "margin-notes-with-popovers",
-  "sourceHash": "24bb6615ae7128e356b6f66a3285cbb8fec70266071077395b402aa16b68a244",
+  "sourceHash": "cfa671ecd7dabab71cabcf83b5d4bfb769fa0bbe6f29d0f86959b1025c11450a",
   "engine": {
-    "postext": "1.103.0",
+    "postext": "1.103.1",
     "source": "npm"
   },
   "chrome": "158.0.8127.89",
-  "capturedAt": "2026-12-04T13:05:29.593Z",
+  "capturedAt": "2026-12-04T15:07:35.206Z",
   "variants": {
     "en": {
-      "hash8": "b2bdf35b",
+      "hash8": "b0783e83",
       "vdtHash": "73782c542fa6ed13d40285b33463097c8073ed8b",
       "timings": {
-        "importMs": 742,
+        "importMs": 495,
         "fontsMs": 0,
-        "buildMs": 44,
-        "totalMs": 1467,
+        "buildMs": 45,
+        "totalMs": 1321,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Alegreya Sans"
         ],
         "pages": 1,
-        "ownLines": 116
+        "ownLines": 118
       },
       "pages": [
         {
@@ -65,6 +65,22 @@
         "h": 720,
         "mode": "screenshot"
       },
+      "shots": [
+        {
+          "file": "s01.webp",
+          "thumb": "s01.s.webp",
+          "w": 1600,
+          "h": 1147,
+          "bytes": 114686
+        },
+        {
+          "file": "s02.webp",
+          "thumb": "s02.s.webp",
+          "w": 1600,
+          "h": 1147,
+          "bytes": 113966
+        }
+      ],
       "og": {
         "file": "og.jpg",
         "w": 580,
@@ -195,13 +211,13 @@
       }
     },
     "es": {
-      "hash8": "ff65d771",
+      "hash8": "82c8bc19",
       "vdtHash": "17bf19c99ff378f0285b14e8a57ab07412f86bc2",
       "timings": {
-        "importMs": 590,
+        "importMs": 1123,
         "fontsMs": 0,
-        "buildMs": 46,
-        "totalMs": 1572,
+        "buildMs": 52,
+        "totalMs": 2086,
         "builds": 1
       },
       "specimen": {
@@ -222,7 +238,7 @@
           "Alegreya Sans"
         ],
         "pages": 1,
-        "ownLines": 116
+        "ownLines": 118
       },
       "pages": [
         {
@@ -250,6 +266,22 @@
         "h": 720,
         "mode": "screenshot"
       },
+      "shots": [
+        {
+          "file": "s01.webp",
+          "thumb": "s01.s.webp",
+          "w": 1600,
+          "h": 1147,
+          "bytes": 114514
+        },
+        {
+          "file": "s02.webp",
+          "thumb": "s02.s.webp",
+          "w": 1600,
+          "h": 1147,
+          "bytes": 115638
+        }
+      ],
       "og": {
         "file": "og.jpg",
         "w": 580,

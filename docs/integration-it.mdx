@@ -3,7 +3,7 @@
 export const metadata = {
   title: 'Integrazione: Postext dentro un sistema editoriale',
   sidebarTitle: 'Integrazione',
-  description: 'Che cosa offre Postext a un sistema di gestione dei contenuti, editoriale o di revisione che mostra pagine impaginate: la geometria del testo, ancore che sopravvivono alle revisioni, segni di annotazione e un visualizzatore di pagine da incorporare, e che cosa lascia all’applicazione ospite',
+  description: 'Che cosa offre Postext a un sistema di gestione dei contenuti, editoriale o di revisione, o a un’app di lettura, che mostra pagine impaginate: la geometria del testo, ancore che sopravvivono alle revisioni, segni di annotazione e un visualizzatore di pagine da incorporare, e che cosa lascia all’applicazione ospite',
   lang: 'it',
   lastUpdated: '2026-12-04',
   readingTime: '6 min',
@@ -22,6 +22,14 @@ correzione nell’interlinea, e ritrovare quel commento dopo che l’autore ha
 riscritto il paragrafo. Ognuno di questi passaggi deve sapere dove si trova un
 tratto di testo su una pagina impaginata, ed è proprio questo che Postext
 calcola.
+
+Le stesse domande arrivano dall’altro capo dell’editoria. Un’app di
+lettura, un e-reader o una piattaforma di studio mostra il libro finito e
+lascia ai suoi lettori evidenziare passi, scrivere note a margine e
+ritrovarle nell’edizione successiva. [App di lettura e altri
+visualizzatori](/it/docs/integration-readers) sviluppa entrambe le cose, un
+evidenziatore e un quaderno del lettore, e mostra gli stessi segni in un
+visualizzatore che l’app disegna da sé.
 
 L’API di integrazione risponde a quattro domande, espresse nel Markdown in
 cui è scritto il libro:
@@ -126,6 +134,7 @@ delle pagine con i loro segni per un’e-mail o un PDF dei commenti.
 - Per mostrare pagine e reagire alle selezioni, comincia dal [visualizzatore](/it/docs/integration-viewer). È la strada più breve: una chiamata, pochi eventi.
 - Per disegnare su pagine che il tuo sistema mostra già (file PNG dalla [riga di comando](/it/docs/command-line), il renderer HTML, il tuo canvas), usa [Il testo sulla pagina](/it/docs/integration-geometry) e [Segni di annotazione](/it/docs/integration-marks), che danno SVG da sovrapporre a un’immagine.
 - Per tenere i commenti al loro posto mentre il testo cambia, leggi [Ancore e modifiche](/it/docs/integration-anchors) prima di progettare le tabelle: salva ancore, non semplici offset.
+- Per far evidenziare e annotare un libro ai lettori nella tua app di lettura o nel tuo visualizzatore, segui i due esempi svolti in [App di lettura e altri visualizzatori](/it/docs/integration-readers).
 
 Il [Ricettario](/it/cookbook) ha una parte per sviluppatori con piccoli
 esempi eseguibili per ogni passaggio, ciascuno con il suo CodePen.

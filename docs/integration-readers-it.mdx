@@ -1,0 +1,316 @@
+{/* docs/integration-readers-it.mdx */}
+
+export const metadata = {
+  title: 'Integrazione: app di lettura e altri visualizzatori',
+  sidebarTitle: 'App di lettura',
+  description: 'L’API di integrazione in un’app di lettura, un e-reader o una piattaforma di studio: un evidenziatore che si aggancia alle parole e conserva i suoi colori da un’edizione all’altra, note del lettore a margine con un quaderno, e gli stessi segni in un visualizzatore proprio',
+  lang: 'it',
+  lastUpdated: '2026-12-04',
+  readingTime: '9 min',
+  order: 61,
+  parent: 'integration',
+  plainSummary: "Questa pagina è per gli sviluppatori che fanno un’app in cui le persone leggono un libro. Mostra come chi legge può segnare dei passi a colori e scriverci accanto delle note. I segni si salvano sul dispositivo del lettore e ritrovano le loro parole anche quando esce un’edizione corretta. Gli stessi strumenti funzionano nel visualizzatore già pronto e in un visualizzatore che l’app disegna da sé.",
+};
+
+# App di lettura e altri visualizzatori
+
+**Le chiamate con cui un sistema editoriale indica le parole di un libro servono allo stesso modo a un’app di lettura: chi legge seleziona, segna e annota, e i segni seguono il testo.**
+
+La [panoramica](/it/docs/integration) parla di redattori e revisori, ma
+niente nell’API di integrazione sa chi sta guardando le pagine. Un’app di
+lettura, un e-reader per il catalogo di un editore, una piattaforma di
+studio con libri di testo o il lettore online di una biblioteca si fanno le
+stesse domande: quali parole ha selezionato il lettore, dove si trovano
+sulla pagina, come ci stendo sopra un colore, e ci saranno ancora
+nell’edizione del prossimo anno. L’ospite è l’app, i record sono del
+lettore, e Postext fa lo stesso lavoro sulla pagina.
+
+<table>
+  <thead>
+    <tr>
+      <th>Chi legge vuole</th>
+      <th>L’app usa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Selezionare un passo e ottenere parole intere anche dopo un trascinamento impreciso</td>
+      <td>L’evento <code>select</code> del visualizzatore, <code>wordRangeAt</code></td>
+    </tr>
+    <tr>
+      <td>Colorarlo, o attaccarci una nota</td>
+      <td><code>setAnnotations</code> con segni <code>highlight</code> e <code>note</code></td>
+    </tr>
+    <tr>
+      <td>Vedere una barra degli strumenti o una scheda di nota proprio sopra le parole</td>
+      <td><code>rangeRects</code> e <code>pageToClient</code></td>
+    </tr>
+    <tr>
+      <td>Toccare un segno per cambiarlo o leggerlo</td>
+      <td><code>annotationclick</code>, o <code>annotationAt</code> fuori dal visualizzatore</td>
+    </tr>
+    <tr>
+      <td>Tenere i segni dopo che l’editore ha corretto il libro</td>
+      <td><code>textAnchor</code> per salvare, <code>resolveAnchor</code> per ritrovare</td>
+    </tr>
+    <tr>
+      <td>Raggiungere un passo da un elenco di segni</td>
+      <td><code>revealAnnotation</code></td>
+    </tr>
+  </tbody>
+</table>
+
+I due esempi che seguono sono il nucleo di due ricette del Ricettario,
+ciascuna con il suo pen eseguibile: [un evidenziatore per chi
+legge](/it/cookbook/reader-highlighter) e [il quaderno del
+lettore](/it/cookbook/reader-notebook).
+
+## Un evidenziatore
+
+Chi legge trascina su una frase, sopra compare una barretta con quattro
+colori, e un tocco colora la frase. Un tocco su un passo colorato riporta la
+barra per cambiare il colore o toglierlo.
+
+```js
+import { buildDocument, wordRangeAt } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+import { createViewer } from 'postext-viewer';
+
+const PENS = { yellow: '#f2c230', green: '#5cb85c', blue: '#4a90d9', pink: '#e26a9a' };
+const doc = buildDocument({ markdown }, config);
+const view = createViewer(element, { document: doc, markdown, zoom: 'fit-width' });
+
+let highlights = load(); // [{ id, pen, range }], vedi «Tenere i segni» più sotto
+let pending = null; // su che cosa agisce la barra: { range } per uno nuovo, { id } per uno salvato
+
+// Un trascinamento che comincia o finisce dentro una parola prende la parola intera.
+const snap = ({ start, end }) => {
+  const a = wordRangeAt(markdown, start, { locale: config.locale });
+  const b = wordRangeAt(markdown, end, { locale: config.locale });
+  return { start: a && a.start < start && start < a.end ? a.start : start,
+    end: b && b.start < end && end < b.end ? b.end : end };
+};
+
+view.on('select', ({ range }) => {
+  if (!range || range.end <= range.start) return closeBar();
+  const same = pending?.range?.start === range.start && pending?.range?.end === range.end;
+  if (same) return; // l’intervallo agganciato che torna da setSelection
+  pending = { range: snap(range) };
+  view.setSelection(pending.range);
+  openBar(pending.range);
+});
+view.on('annotationclick', ({ id }) => {
+  pending = { id };
+  openBar(highlights.find((h) => h.id === id).range);
+});
+
+function pick(pen) {
+  if (pending.id) highlights = highlights.map((h) => (h.id === pending.id ? { ...h, pen } : h));
+  else highlights = [...highlights, { id: crypto.randomUUID(), pen, range: pending.range }];
+  closeBar();
+  view.setSelection(null);
+  save(highlights);
+  view.setAnnotations(highlights.map(({ id, pen, range }) =>
+    ({ id, kind: 'highlight', range, color: PENS[pen] })));
+}
+```
+
+Contano tre dettagli:
+
+- **Agganciare prima di salvare.** Il visualizzatore seleziona carattere per
+  carattere, come un browser. `wordRangeAt` lavora sul solo Markdown e segue
+  le regole di parola della lingua (cinese e giapponese compresi), così
+  l’intervallo salvato non comincia mai a metà di una parola.
+- **Ignorare l’eco.** `setSelection` fa scattare di nuovo `select` con
+  l’intervallo agganciato. Senza il controllo il gestore offrirebbe la barra
+  all’infinito.
+- **I colori sono dell’app.** Un segno `highlight` accetta qualsiasi colore
+  CSS e lo stende come riempimento traslucido (35 %) sulle parole, così
+  l’inchiostro resta leggibile. I segni sono dati dell’app: il visualizzatore
+  non ne tiene alcun elenco, e ogni `setAnnotations` sostituisce l’intero
+  insieme.
+
+### La barra sopra le parole
+
+La barra è HTML dell’app, posato sopra il visualizzatore. `view.rangeRects`
+dà i pezzi dell’intervallo sulle pagine, in pixel di pagina; `pageToClient`
+trasforma un punto di una pagina in coordinate della finestra allo zoom e
+allo scorrimento correnti.
+
+```js
+function placeBar(range) {
+  const first = view.rangeRects(range)[0];
+  const at = first && view.pageToClient(first.pageIndex,
+    first.rect.x + first.rect.width / 2, first.rect.y);
+  if (!at) return closeBar(); // il passo non è su nessuna pagina visibile
+  Object.assign(bar.style, { left: `${at.x}px`, top: `${at.y - 10}px` });
+}
+view.on('zoomchange', () => pending && placeBar(currentRange()));
+view.element.addEventListener('scroll', () => pending && placeBar(currentRange()),
+  { capture: true, passive: true });
+```
+
+Con `position: fixed` e `translate(-50%, -100%)` sulla barra, questa sta
+centrata sopra la prima riga del passo e la segue quando chi legge scorre o
+ingrandisce.
+
+## Note a margine
+
+Un’app di studio lascia scrivere al lettore una nota su un passo. Il passo
+si colora, una bandierina numerata va nel margine esterno, e la bandierina
+apre la nota in una scheda sotto le sue parole. Un quaderno accanto alle
+pagine elenca tutte le note in ordine di lettura.
+
+```js
+const view = createViewer(element, {
+  document: doc, markdown, zoom: 'fit-width',
+  marks: { noteSide: 'end' }, // tutte le bandierine nel margine esterno
+});
+
+function render() {
+  notes.sort((a, b) => a.range.start - b.range.start); // numerate in ordine di lettura
+  view.setAnnotations(notes.map(({ id, range }, i) => ({
+    id, kind: 'note', range, label: String(i + 1), color: '#0f766e',
+  })));
+  renderNotebook(notes);
+}
+
+view.on('select', ({ range }) => {
+  if (range && range.end > range.start) openCard({ range, mode: 'write' });
+});
+view.on('annotationclick', ({ id }) => openCard({ id, mode: 'read' }));
+```
+
+Un segno `note` colora le parole e disegna una bandierina nel margine più
+vicino alla sua riga, unita alle parole da una linea tratteggiata;
+`noteSide: 'end'` manda tutte le bandierine nel margine finale (quello
+destro in un libro da sinistra a destra). Le bandierine alla stessa altezza
+si impilano lungo il margine senza sovrapporsi. Lascia loro spazio nel
+margine nel progetto del libro: una pagina con un margine esterno di 20 mm
+non ha dove mettere una bandierina.
+
+La scheda si colloca come la barra dell’evidenziatore, sotto l’ultimo pezzo
+dell’intervallo invece che sopra il primo:
+
+```js
+const last = view.rangeRects(range).at(-1);
+const at = view.pageToClient(last.pageIndex, last.rect.x, last.rect.y + last.rect.height);
+```
+
+Ogni voce del quaderno è un pulsante che chiama `view.revealAnnotation(id)`
+e apre la scheda: il visualizzatore porta in vista le parole della nota, su
+qualunque pagina si trovino. Il numero di pagina della voce viene da
+`view.rangeRects(range)[0].pageIndex`.
+
+## Tenere i segni
+
+I segni di un lettore sopravvivono all’edizione in cui sono stati fatti.
+L’editore corregge un refuso, si aggiunge una nota a piè di pagina, si
+riscrive un paragrafo, e ogni offset dopo la modifica si sposta. Salva
+un’ancora, non l’intervallo nudo:
+
+```js
+const save = (marks) => localStorage.setItem(key, JSON.stringify(
+  marks.map(({ id, pen, range }) => ({ id, pen, anchor: textAnchor(markdown, range) }))));
+
+const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) => {
+  const found = resolveAnchor(markdown, m.anchor);
+  if (found.status === 'exact' || found.status === 'moved') {
+    return [{ ...m, range: { start: found.start, end: found.end } }];
+  }
+  return []; // ambigue o orfane: vedi sotto
+});
+```
+
+`textAnchor` conserva l’intervallo, le parole che copriva e un po’ di testo
+su ciascun lato. `resolveAnchor` le cerca nel testo che l’app ha adesso:
+
+- **exact**: stesso posto, stesse parole. Il caso comune.
+- **moved**: le parole si trovano altrove, grazie al loro contesto. Salva di
+  nuovo l’ancora, così la ricerca successiva parte dal nuovo posto.
+- **ambiguous**: le parole compaiono più di una volta e il contesto non
+  decide quale. Mostra i candidati e lascia scegliere al lettore, oppure
+  metti da parte il segno.
+- **orphaned**: le parole non ci sono più. Non buttare la nota del lettore
+  in silenzio; elencala a parte con le parole a cui si riferiva («questo
+  passo è stato eliminato nella nuova edizione»).
+
+L’ancora è semplice JSON, quindi gli stessi record possono andare sul server
+dell’app e seguire il lettore dal telefono al tablet. Indicizzali per libro
+e file del capitolo; l’edizione non deve far parte della chiave, perché
+l’ancora ritrova le sue parole in qualunque edizione.
+
+## In un visualizzatore proprio
+
+Un’app che disegna già le pagine a modo suo (immagini di pagina dalla [riga
+di comando](/it/docs/command-line), un canvas, una vista nativa su un
+tablet) fa a meno di `postext-viewer` e usa le funzioni che stanno sotto.
+
+Disegnare: `layoutAnnotations` dispone i segni una volta per il documento;
+`paintAnnotations` disegna i segni di una pagina su un contesto canvas in
+pixel di pagina, e `annotationsSvg` li scrive come un SVG grande quanto la
+pagina, da sovrapporre a un’immagine.
+
+```js
+import { layoutAnnotations, annotationsSvg, annotationAt } from 'postext/annotate';
+
+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Inter' });
+overlay.innerHTML = annotationsSvg(shapes, doc.pages[i], { pageIndex: i });
+```
+
+Indicare: trasforma il puntatore in pixel di pagina con la dimensione
+dell’elemento della pagina, poi chiedi che cosa c’è lì.
+
+```js
+import { caretAt } from 'postext';
+
+pageImage.addEventListener('pointerup', (e) => {
+  const r = pageImage.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (doc.pages[i].width / r.width);
+  const y = (e.clientY - r.top) * (doc.pages[i].height / r.height);
+  const [id] = annotationAt(shapes, i, x, y); // il segno in cima, se c’è
+  if (id) return openMark(id);
+  const hit = caretAt(doc, i, x, y); // altrimenti il confine tra caratteri sotto il puntatore
+  if (hit) extendSelection(hit.offset);
+});
+```
+
+Una selezione fatta con due offset di `caretAt` si aggancia con
+`wordRangeAt` e si disegna da `rangeRects` come qualunque altro intervallo.
+[Il testo sulla pagina](/it/docs/integration-geometry) dà i dettagli per
+cornici ruotate e pagine verticali, e la ricetta [Il tuo
+canvas](/it/cookbook/own-canvas-page-view) costruisce così una selezione e
+un cursore.
+
+## Nel Ricettario
+
+<table>
+  <thead>
+    <tr>
+      <th>Ricetta</th>
+      <th>Mostra</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/it/cookbook/reader-highlighter">Un evidenziatore per chi legge: un passo e un colore</a></td>
+      <td>Quattro colori sulla selezione, parole agganciate, ancore in <code>localStorage</code>, un elenco accanto alle pagine</td>
+    </tr>
+    <tr>
+      <td><a href="/it/cookbook/reader-notebook">Il quaderno del lettore: note su ciò che seleziona</a></td>
+      <td>Note scritte su una selezione, bandierine nel margine, una scheda posta da coordinate di pagina, un quaderno</td>
+    </tr>
+    <tr>
+      <td><a href="/it/cookbook/margin-notes-with-popovers">Note a margine, con un popover posto dalla pagina</a></td>
+      <td>Bandierine e un popover sotto le parole, per note che arrivano da altrove</td>
+    </tr>
+    <tr>
+      <td><a href="/it/cookbook/search-results-on-pages">Risultati di ricerca disegnati sulle pagine</a></td>
+      <td>Ogni corrispondenza colorata, quella corrente incorniciata, successiva e precedente</td>
+    </tr>
+    <tr>
+      <td><a href="/it/cookbook/marks-as-svg-over-pages">Segni in SVG sopra immagini di pagina, per un rapporto</a></td>
+      <td>Gli stessi segni senza il visualizzatore, su pagine PNG</td>
+    </tr>
+  </tbody>
+</table>
