@@ -37,6 +37,8 @@ export interface EngineSpec {
   postextEpub: string;
   /** Pinned postext-scorm version (versioned on its own, 0.x, #1346). */
   postextScorm: string;
+  /** Pinned postext-viewer version (versioned on its own, 0.x, #1764). */
+  postextViewer: string;
   /** `local`: the workspace packages' `dist`, served by the pen server
    *  (previews of unreleased features; never written as a capture). */
   source: "npm" | "local";
@@ -45,7 +47,7 @@ export interface EngineSpec {
 const VERSION = /^\d+\.\d+\.\d+$/;
 
 /** The released version of a workspace package (its package.json). */
-export function releasedVersion(name: "postext" | "postext-pdf" | "postext-citeproc" | "postext-folio" | "postext-epub" | "postext-scorm"): string {
+export function releasedVersion(name: "postext" | "postext-pdf" | "postext-citeproc" | "postext-folio" | "postext-epub" | "postext-scorm" | "postext-viewer"): string {
   const file = path.join(REPO_DIR, "packages", name, "package.json");
   const version = (JSON.parse(fs.readFileSync(file, "utf-8")) as { version?: string }).version ?? "";
   if (!VERSION.test(version)) throw new Error(`packages/${name}/package.json has no x.y.z version`);
@@ -55,8 +57,11 @@ export function releasedVersion(name: "postext" | "postext-pdf" | "postext-citep
 /** `npm` (default: the released versions) or `npm@x.y.z` (both packages,
  *  which the release script publishes with one version). */
 export function resolveEngine(spec: string = "npm"): EngineSpec {
-  // The viewer and the EPUB and SCORM writers have versions of their own.
-  const own = { postextFolio: releasedVersion("postext-folio"), postextEpub: releasedVersion("postext-epub"), postextScorm: releasedVersion("postext-scorm") };
+  // The viewers and the EPUB and SCORM writers have versions of their own.
+  const own = {
+    postextFolio: releasedVersion("postext-folio"), postextEpub: releasedVersion("postext-epub"),
+    postextScorm: releasedVersion("postext-scorm"), postextViewer: releasedVersion("postext-viewer"),
+  };
   if (spec === "npm") {
     return { postext: releasedVersion("postext"), postextPdf: releasedVersion("postext-pdf"), postextCiteproc: releasedVersion("postext-citeproc"), ...own, source: "npm" };
   }
@@ -113,6 +118,8 @@ export const SHIM_PATHS = {
   "https://esm.sh/postext?bundle": "/__shim/postext-bundle.js",
   "https://esm.sh/postext/worker": "/__shim/postext-worker.js",
   "https://esm.sh/postext/production": "/__shim/postext-production.js",
+  "https://esm.sh/postext/annotate": "/__shim/postext-annotate.js",
+  "https://esm.sh/postext/geometry": "/__shim/postext-geometry.js",
   "https://esm.sh/postext-pdf": "/__shim/postext-pdf.js",
   "https://esm.sh/postext-pdf?bundle": "/__shim/postext-pdf-bundle.js",
   "https://esm.sh/postext-citeproc": "/__shim/postext-citeproc.js",
@@ -120,6 +127,7 @@ export const SHIM_PATHS = {
   "https://esm.sh/postext-epub": "/__shim/postext-epub.js",
   "https://esm.sh/postext-epub/worker": "/__shim/postext-epub-worker.js",
   "https://esm.sh/postext-scorm": "/__shim/postext-scorm.js",
+  "https://esm.sh/postext-viewer": "/__shim/postext-viewer.js",
 } as const;
 
 /** Where the local engine's modules are served (`packages/<name>/dist`). */
@@ -151,6 +159,8 @@ export function localImports(): Record<string, string> {
     "postext/bundle": `${LOCAL_PREFIX}postext/bundle/index.js`,
     "postext/worker": `${LOCAL_PREFIX}postext/worker/client.js`,
     "postext/production": `${LOCAL_PREFIX}postext/production/index.js`,
+    "postext/annotate": `${LOCAL_PREFIX}postext/annotate/index.js`,
+    "postext/geometry": `${LOCAL_PREFIX}postext/geometry/index.js`,
     "postext-pdf": `${LOCAL_PREFIX}postext-pdf/index.js`,
     "postext-citeproc": `${LOCAL_PREFIX}postext-citeproc/index.js`,
     "postext-citeproc/register": `${LOCAL_PREFIX}postext-citeproc/register.js`,
@@ -158,6 +168,7 @@ export function localImports(): Record<string, string> {
     "postext-epub/worker": `${LOCAL_PREFIX}postext-epub/worker/client.js`,
     "postext-folio": `${LOCAL_PREFIX}postext-folio/index.js`,
     "postext-scorm": `${LOCAL_PREFIX}postext-scorm/index.js`,
+    "postext-viewer": `${LOCAL_PREFIX}postext-viewer/index.js`,
   };
   for (const dep of ["@chenglou/pretext", "fflate", "gray-matter", "hypher", "react"]) imports[dep] = esm("postext", dep);
   for (const lang of ["ca", "de", "el-monoton", "el-polyton", "en-us", "es", "fr", "it", "nl", "pt"]) imports[`hyphenation.${lang}`] = esm("postext", `hyphenation.${lang}`);
@@ -301,6 +312,9 @@ export function shimModules(engine: EngineSpec, { pdfDate = null, force = forced
       "/__shim/postext-epub.js": epubShim(local("postext-epub/index.js")),
       "/__shim/postext-epub-worker.js": epubWorkerShim(local("postext-epub/worker/client.js"), local("postext-epub/index.js")),
       "/__shim/postext-scorm.js": scormShim(local("postext-scorm/index.js")),
+      "/__shim/postext-annotate.js": `export * from '${local("postext/annotate/index.js")}';\n`,
+      "/__shim/postext-geometry.js": `export * from '${local("postext/geometry/index.js")}';\n`,
+      "/__shim/postext-viewer.js": `export * from '${local("postext-viewer/index.js")}';\n`,
     };
   }
   return {
@@ -322,5 +336,10 @@ export function shimModules(engine: EngineSpec, { pdfDate = null, force = forced
     ),
     // Its peers pinned too: the engine of the pen and the EPUB writer it builds on.
     "/__shim/postext-scorm.js": scormShim(`https://esm.sh/postext-scorm@${engine.postextScorm}?deps=postext@${V},postext-epub@${engine.postextEpub}`),
+    // The host-facing modules (#1767): the engine's subpaths at its release,
+    // and the viewer at its own version over that engine.
+    "/__shim/postext-annotate.js": `export * from 'https://esm.sh/postext@${V}/annotate';\n`,
+    "/__shim/postext-geometry.js": `export * from 'https://esm.sh/postext@${V}/geometry';\n`,
+    "/__shim/postext-viewer.js": `export * from 'https://esm.sh/postext-viewer@${engine.postextViewer}?deps=postext@${V}';\n`,
   };
 }

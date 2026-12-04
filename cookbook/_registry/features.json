@@ -31874,5 +31874,816 @@
         "cover.textBoxes"
       ]
     }
+  },
+  "page-viewer": {
+    "label": {
+      "en": "Page viewer (postext-viewer)",
+      "es": "Visor de páginas (postext-viewer)",
+      "ca": "Visor de pàgines (postext-viewer)",
+      "zh": "页面查看器（postext-viewer）",
+      "ar": "عارض الصفحات (postext-viewer)",
+      "ja": "ページビューアー（postext-viewer）",
+      "pt": "Visualizador de páginas (postext-viewer)",
+      "fr": "Visionneuse de pages (postext-viewer)",
+      "de": "Seitenbetrachter (postext-viewer)",
+      "it": "Visualizzatore di pagine (postext-viewer)",
+      "el": "Πρόγραμμα προβολής σελίδων (postext-viewer)",
+      "ru": "Просмотрщик страниц (postext-viewer)"
+    },
+    "definition": {
+      "en": "postext-viewer shows a laid-out document's pages in a scrolling column inside a host page: zoom, page navigation, selection reported as Markdown ranges, and marks and layers over the text.",
+      "es": "postext-viewer muestra las páginas de un documento compuesto en una columna con desplazamiento dentro de la página de otra aplicación: zoom, navegación por páginas, selecciones devueltas como rangos de Markdown y marcas y capas sobre el texto.",
+      "ca": "postext-viewer mostra les pàgines d'un document compost en una columna amb desplaçament dins la pàgina d'una altra aplicació: zoom, navegació per pàgines, seleccions retornades com a rangs de Markdown i marques i capes sobre el text.",
+      "zh": "postext-viewer在宿主页面里以可滚动的一栏显示排好的文档页面：缩放、翻页导航、以Markdown范围返回的选区，以及文字上的标记和图层。",
+      "ar": "يعرض postext-viewer صفحات المستند المنضَّد في عمود قابل للتمرير داخل صفحة التطبيق المضيف: التكبير، والتنقل بين الصفحات، وتحديدات تعود نطاقاتٍ من Markdown، وعلامات وطبقات فوق النص.",
+      "ja": "postext-viewerは、組版済みの文書のページをホスト側のページの中にスクロールする1列で表示します。ズーム、ページ移動、Markdownの範囲として返る選択、テキストに重ねる印とレイヤー。",
+      "pt": "postext-viewer mostra as páginas de um documento diagramado numa coluna com rolagem dentro da página de outro sistema: zoom, navegação por páginas, seleções devolvidas como intervalos de Markdown e marcas e camadas sobre o texto.",
+      "fr": "postext-viewer affiche les pages d’un document mis en page dans une colonne défilante, à l’intérieur de la page d’une autre application : zoom, navigation entre les pages, sélections rendues comme des plages de Markdown, marques et calques sur le texte.",
+      "de": "postext-viewer zeigt die Seiten eines gesetzten Dokuments in einer scrollenden Spalte innerhalb der Seite einer anderen Anwendung: Zoom, Seitennavigation, Auswahlen als Markdown-Bereiche sowie Markierungen und Ebenen über dem Text.",
+      "it": "postext-viewer mostra le pagine di un documento impaginato in una colonna a scorrimento dentro la pagina di un’altra applicazione: zoom, navigazione tra le pagine, selezioni restituite come intervalli di Markdown, segni e livelli sopra il testo.",
+      "el": "Το postext-viewer δείχνει τις σελίδες ενός σελιδοποιημένου εγγράφου σε μια στήλη με κύλιση μέσα στη σελίδα μιας άλλης εφαρμογής: ζουμ, πλοήγηση στις σελίδες, επιλογές που επιστρέφουν ως εύρη Markdown, σημάδια και επίπεδα πάνω στο κείμενο.",
+      "ru": "postext-viewer показывает страницы свёрстанного документа в прокручиваемой колонке внутри страницы другого приложения: масштаб, переход по страницам, выделения в виде диапазонов Markdown, пометки и слои поверх текста."
+    },
+    "aliases": {
+      "en": [
+        "postext-viewer",
+        "createViewer",
+        "PostextViewer",
+        "page viewer",
+        "document viewer",
+        "embed pages",
+        "zoom",
+        "CMS preview"
+      ],
+      "es": [
+        "postext-viewer",
+        "createViewer",
+        "visor de documentos",
+        "incrustar páginas",
+        "zoom",
+        "vista previa en el CMS",
+        "gestor de contenidos"
+      ],
+      "ca": [
+        "postext-viewer",
+        "createViewer",
+        "visor de documents",
+        "incrustar pàgines",
+        "zoom",
+        "previsualització al CMS",
+        "gestor de continguts"
+      ],
+      "zh": [
+        "postext-viewer",
+        "createViewer",
+        "文档查看器",
+        "嵌入页面",
+        "缩放",
+        "CMS预览",
+        "内容管理系统"
+      ],
+      "ar": [
+        "postext-viewer",
+        "createViewer",
+        "عارض المستندات",
+        "تضمين الصفحات",
+        "تكبير",
+        "معاينة في نظام إدارة المحتوى"
+      ],
+      "ja": [
+        "postext-viewer",
+        "createViewer",
+        "文書ビューアー",
+        "ページの埋め込み",
+        "ズーム",
+        "CMSのプレビュー"
+      ],
+      "pt": [
+        "postext-viewer",
+        "createViewer",
+        "visualizador de documentos",
+        "incorporar páginas",
+        "zoom",
+        "pré-visualização no CMS"
+      ],
+      "fr": [
+        "postext-viewer",
+        "createViewer",
+        "visionneuse de documents",
+        "intégrer des pages",
+        "zoom",
+        "aperçu dans le CMS"
+      ],
+      "de": [
+        "postext-viewer",
+        "createViewer",
+        "Dokumentbetrachter",
+        "Seiten einbetten",
+        "Zoom",
+        "CMS-Vorschau"
+      ],
+      "it": [
+        "postext-viewer",
+        "createViewer",
+        "visualizzatore di documenti",
+        "incorporare pagine",
+        "zoom",
+        "anteprima nel CMS"
+      ],
+      "el": [
+        "postext-viewer",
+        "createViewer",
+        "προβολή εγγράφων",
+        "ενσωμάτωση σελίδων",
+        "ζουμ",
+        "προεπισκόπηση σε CMS",
+        "page viewer"
+      ],
+      "ru": [
+        "postext-viewer",
+        "createViewer",
+        "просмотр документов",
+        "встроить страницы",
+        "масштаб",
+        "предпросмотр в CMS"
+      ]
+    },
+    "group": "integration",
+    "docs": {
+      "slug": "integration-viewer",
+      "heading": {
+        "en": "The page viewer",
+        "es": "El visor de páginas",
+        "ca": "El visor de pàgines",
+        "zh": "页面查看器",
+        "ar": "عارض الصفحات",
+        "ja": "ページビューアー",
+        "pt": "O visualizador de páginas",
+        "fr": "La visionneuse de pages",
+        "de": "Der Seitenbetrachter",
+        "it": "Il visualizzatore di pagine",
+        "el": "Το πρόγραμμα προβολής σελίδων",
+        "ru": "Просмотрщик страниц"
+      }
+    },
+    "detect": {
+      "api": [
+        "createViewer"
+      ]
+    }
+  },
+  "text-geometry": {
+    "label": {
+      "en": "Text geometry (ranges and points)",
+      "es": "Geometría del texto (rangos y puntos)",
+      "ca": "Geometria del text (rangs i punts)",
+      "zh": "文字几何（范围与坐标点）",
+      "ar": "هندسة النص (النطاقات والنقاط)",
+      "ja": "テキストの位置（範囲と点）",
+      "pt": "Geometria do texto (intervalos e pontos)",
+      "fr": "Géométrie du texte (plages et points)",
+      "de": "Textgeometrie (Bereiche und Punkte)",
+      "it": "Geometria del testo (intervalli e punti)",
+      "el": "Γεωμετρία κειμένου (εύρη και σημεία)",
+      "ru": "Геометрия текста (диапазоны и точки)"
+    },
+    "definition": {
+      "en": "rangeRects turns a Markdown range into rectangles on the pages, and caretAt, wordAt and blockAt turn a point on a page back into an offset, a word or a block of the source.",
+      "es": "rangeRects convierte un rango del Markdown en rectángulos sobre las páginas, y caretAt, wordAt y blockAt convierten un punto de la página en una posición, una palabra o un bloque del original.",
+      "ca": "rangeRects converteix un rang del Markdown en rectangles sobre les pàgines, i caretAt, wordAt i blockAt converteixen un punt de la pàgina en una posició, una paraula o un bloc de l'original.",
+      "zh": "rangeRects把Markdown中的一段范围变成页面上的矩形，caretAt、wordAt和blockAt则把页面上的一个点换回源文本中的位置、词或块。",
+      "ar": "تحوّل rangeRects نطاقًا من Markdown إلى مستطيلات على الصفحات، وتعيد caretAt وwordAt وblockAt نقطةً على الصفحة إلى موضع أو كلمة أو كتلة في المصدر.",
+      "ja": "rangeRectsはMarkdownの範囲をページ上の矩形に変え、caretAt、wordAt、blockAtはページ上の点を原稿の位置、単語、ブロックに戻します。",
+      "pt": "rangeRects transforma um intervalo do Markdown em retângulos nas páginas, e caretAt, wordAt e blockAt transformam um ponto da página de volta numa posição, numa palavra ou num bloco do original.",
+      "fr": "rangeRects transforme une plage du Markdown en rectangles sur les pages ; caretAt, wordAt et blockAt ramènent un point de la page à une position, un mot ou un bloc de la source.",
+      "de": "rangeRects macht aus einem Markdown-Bereich Rechtecke auf den Seiten; caretAt, wordAt und blockAt führen einen Punkt auf der Seite auf eine Stelle, ein Wort oder einen Block der Quelle zurück.",
+      "it": "rangeRects trasforma un intervallo del Markdown in rettangoli sulle pagine; caretAt, wordAt e blockAt riportano un punto della pagina a una posizione, una parola o un blocco del sorgente.",
+      "el": "Η rangeRects μετατρέπει ένα εύρος του Markdown σε ορθογώνια πάνω στις σελίδες, ενώ οι caretAt, wordAt και blockAt επιστρέφουν από ένα σημείο της σελίδας σε θέση, λέξη ή μπλοκ της πηγής.",
+      "ru": "rangeRects превращает диапазон Markdown в прямоугольники на страницах, а caretAt, wordAt и blockAt возвращают точку страницы к позиции, слову или блоку исходника."
+    },
+    "aliases": {
+      "en": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "hit testing",
+        "text rectangles",
+        "selection geometry"
+      ],
+      "es": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "detección de clics",
+        "rectángulos de texto",
+        "geometría de la selección"
+      ],
+      "ca": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "detecció de clics",
+        "rectangles de text",
+        "geometria de la selecció"
+      ],
+      "zh": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "点击检测",
+        "文字矩形",
+        "选区几何"
+      ],
+      "ar": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "تحديد موضع النقر",
+        "مستطيلات النص"
+      ],
+      "ja": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "ヒットテスト",
+        "テキストの矩形"
+      ],
+      "pt": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "detecção de cliques",
+        "retângulos de texto",
+        "geometria da seleção"
+      ],
+      "fr": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "test de clic",
+        "rectangles de texte",
+        "géométrie de la sélection"
+      ],
+      "de": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "Trefferprüfung",
+        "Textrechtecke",
+        "Auswahlgeometrie"
+      ],
+      "it": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "rilevamento dei clic",
+        "rettangoli di testo",
+        "geometria della selezione"
+      ],
+      "el": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "εντοπισμός κλικ",
+        "ορθογώνια κειμένου",
+        "hit testing"
+      ],
+      "ru": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "определение попадания",
+        "прямоугольники текста"
+      ]
+    },
+    "group": "integration",
+    "docs": {
+      "slug": "integration-geometry",
+      "heading": {
+        "en": "Text on the page",
+        "es": "El texto en la página",
+        "ca": "El text a la pàgina",
+        "zh": "页面上的文字",
+        "ar": "النص على الصفحة",
+        "ja": "ページ上のテキスト",
+        "pt": "O texto na página",
+        "fr": "Le texte sur la page",
+        "de": "Text auf der Seite",
+        "it": "Il testo sulla pagina",
+        "el": "Το κείμενο στη σελίδα",
+        "ru": "Текст на странице"
+      }
+    },
+    "detect": {
+      "api": [
+        "rangeRects",
+        "caretAt",
+        "caretRect",
+        "wordAt",
+        "blockAt",
+        "wordRangeAt"
+      ]
+    }
+  },
+  "text-anchors": {
+    "label": {
+      "en": "Anchors through revisions",
+      "es": "Anclas que sobreviven a las revisiones",
+      "ca": "Àncores que sobreviuen a les revisions",
+      "zh": "跨修订的锚点",
+      "ar": "مراسٍ تبقى عبر المراجعات",
+      "ja": "改稿をまたぐアンカー",
+      "pt": "Âncoras que sobrevivem às revisões",
+      "fr": "Ancres à travers les révisions",
+      "de": "Anker über Überarbeitungen hinweg",
+      "it": "Ancore attraverso le revisioni",
+      "el": "Άγκυρες που αντέχουν στις αναθεωρήσεις",
+      "ru": "Якоря, переживающие правку"
+    },
+    "definition": {
+      "en": "textAnchor keeps a range with its quote and context, so resolveAnchor finds it again in a revised text; applyEdits writes accepted changes and mapOffset carries the other positions across them.",
+      "es": "textAnchor guarda un rango con su cita y su contexto, de modo que resolveAnchor lo vuelve a encontrar en un texto revisado; applyEdits escribe los cambios aceptados y mapOffset traslada las demás posiciones.",
+      "ca": "textAnchor desa un rang amb la seva cita i el seu context, de manera que resolveAnchor el torna a trobar en un text revisat; applyEdits escriu els canvis acceptats i mapOffset trasllada les altres posicions.",
+      "zh": "textAnchor把一段范围连同引文和上下文一起保存，resolveAnchor便能在修订后的文本里重新找到它；applyEdits写入已接受的修改，mapOffset把其余位置随之移动。",
+      "ar": "يحفظ textAnchor النطاق مع اقتباسه وسياقه، فيجده resolveAnchor من جديد في النص المنقَّح؛ ويكتب applyEdits التعديلات المقبولة، وينقل mapOffset المواضع الأخرى عبرها.",
+      "ja": "textAnchorは範囲を引用文と前後の文脈とともに保存し、resolveAnchorが改稿後のテキストでそれを見つけ直します。applyEditsは承認した変更を書き込み、mapOffsetはほかの位置を変更に合わせて移します。",
+      "pt": "textAnchor guarda um intervalo com sua citação e seu contexto, para que resolveAnchor o reencontre num texto revisado; applyEdits grava as alterações aceitas e mapOffset leva as outras posições junto.",
+      "fr": "textAnchor conserve une plage avec sa citation et son contexte, pour que resolveAnchor la retrouve dans un texte révisé ; applyEdits écrit les changements acceptés et mapOffset reporte les autres positions.",
+      "de": "textAnchor hält einen Bereich mit seinem Zitat und seinem Kontext fest, damit resolveAnchor ihn in einem überarbeiteten Text wiederfindet; applyEdits schreibt angenommene Änderungen, mapOffset trägt die übrigen Stellen mit.",
+      "it": "textAnchor conserva un intervallo con la sua citazione e il suo contesto, così resolveAnchor lo ritrova in un testo rivisto; applyEdits scrive le modifiche accettate e mapOffset sposta le altre posizioni.",
+      "el": "Η textAnchor κρατά ένα εύρος μαζί με το παράθεμα και τα συμφραζόμενά του, ώστε η resolveAnchor να το ξαναβρίσκει σε αναθεωρημένο κείμενο· η applyEdits γράφει τις αποδεκτές αλλαγές και η mapOffset μεταφέρει τις υπόλοιπες θέσεις.",
+      "ru": "textAnchor хранит диапазон вместе с цитатой и контекстом, чтобы resolveAnchor нашёл его в исправленном тексте; applyEdits вносит принятые правки, а mapOffset переносит остальные позиции."
+    },
+    "aliases": {
+      "en": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset",
+        "orphaned comments",
+        "text quote selector",
+        "revision"
+      ],
+      "es": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset",
+        "comentarios huérfanos",
+        "selector de cita",
+        "revisión"
+      ],
+      "ca": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset",
+        "comentaris orfes",
+        "selector de cita",
+        "revisió"
+      ],
+      "zh": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset",
+        "孤立的批注",
+        "引文选择器",
+        "修订"
+      ],
+      "ar": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset",
+        "تعليقات يتيمة",
+        "مراجعة"
+      ],
+      "ja": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset",
+        "孤立したコメント",
+        "改稿"
+      ],
+      "pt": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset",
+        "comentários órfãos",
+        "seletor de citação",
+        "revisão"
+      ],
+      "fr": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset",
+        "commentaires orphelins",
+        "sélecteur de citation",
+        "révision"
+      ],
+      "de": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset",
+        "verwaiste Kommentare",
+        "Zitatselektor",
+        "Revision"
+      ],
+      "it": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset",
+        "commenti orfani",
+        "selettore di citazione",
+        "revisione"
+      ],
+      "el": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset",
+        "ορφανά σχόλια",
+        "αναθεώρηση",
+        "text anchors"
+      ],
+      "ru": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset",
+        "осиротевшие комментарии",
+        "редакция"
+      ]
+    },
+    "group": "integration",
+    "docs": {
+      "slug": "integration-anchors",
+      "heading": {
+        "en": "Anchors and edits",
+        "es": "Anclas y ediciones",
+        "ca": "Àncores i edicions",
+        "zh": "锚点与修改",
+        "ar": "المراسي والتعديلات",
+        "ja": "アンカーと編集",
+        "pt": "Âncoras e edições",
+        "fr": "Ancres et modifications",
+        "de": "Anker und Änderungen",
+        "it": "Ancore e modifiche",
+        "el": "Άγκυρες και αλλαγές",
+        "ru": "Якоря и правки"
+      }
+    },
+    "detect": {
+      "api": [
+        "textAnchor",
+        "resolveAnchor",
+        "applyEdits",
+        "mapOffset"
+      ]
+    }
+  },
+  "annotation-marks": {
+    "label": {
+      "en": "Annotation marks",
+      "es": "Marcas de anotación",
+      "ca": "Marques d'anotació",
+      "zh": "批注标记",
+      "ar": "علامات التعليق",
+      "ja": "注釈の印",
+      "pt": "Marcas de anotação",
+      "fr": "Marques d’annotation",
+      "de": "Anmerkungszeichen",
+      "it": "Segni di annotazione",
+      "el": "Σημάδια σχολιασμού",
+      "ru": "Пометки на тексте"
+    },
+    "definition": {
+      "en": "Highlights, underlines, strikes, replacements, insertions, notes and boxes laid out on the text of the pages, painted on a canvas or written as SVG over page images.",
+      "es": "Resaltados, subrayados, tachados, sustituciones, inserciones, notas y recuadros colocados sobre el texto de las páginas, pintados en un canvas o escritos como SVG sobre imágenes de página.",
+      "ca": "Ressaltats, subratllats, ratllats, substitucions, insercions, notes i requadres col·locats sobre el text de les pàgines, pintats en un canvas o escrits com a SVG sobre imatges de pàgina.",
+      "zh": "高亮、下划线、删除线、替换、插入、批注和方框，按页面上的文字定位，画在Canvas上，或写成叠在页面图片上的SVG。",
+      "ar": "تظليل وتسطير وشطب واستبدال وإدراج وملاحظات وإطارات توضع على نص الصفحات، وتُرسم على Canvas أو تُكتب SVG فوق صور الصفحات.",
+      "ja": "ハイライト、下線、取り消し線、置換、挿入、メモ、囲みを、ページのテキストに合わせて配置し、canvasに描くか、ページ画像に重ねるSVGとして書き出します。",
+      "pt": "Destaques, sublinhados, tachados, substituições, inserções, notas e caixas posicionados sobre o texto das páginas, pintados num canvas ou escritos como SVG sobre imagens de página.",
+      "fr": "Surlignages, soulignements, biffures, remplacements, insertions, notes et cadres placés sur le texte des pages, peints sur un canvas ou écrits en SVG par-dessus des images de pages.",
+      "de": "Hervorhebungen, Unterstreichungen, Streichungen, Ersetzungen, Einfügungen, Notizen und Rahmen, auf den Text der Seiten gelegt, auf ein Canvas gemalt oder als SVG über Seitenbilder geschrieben.",
+      "it": "Evidenziazioni, sottolineature, barrature, sostituzioni, inserimenti, note e riquadri posati sul testo delle pagine, dipinti su un canvas o scritti come SVG sopra le immagini delle pagine.",
+      "el": "Επισημάνσεις, υπογραμμίσεις, διαγραφές, αντικαταστάσεις, προσθήκες, σημειώσεις και πλαίσια πάνω στο κείμενο των σελίδων, ζωγραφισμένα σε καμβά ή γραμμένα ως SVG πάνω σε εικόνες σελίδων.",
+      "ru": "Подсветка, подчёркивание, зачёркивание, замены, вставки, заметки и рамки, уложенные на текст страниц, нарисованные на canvas или записанные как SVG поверх изображений страниц."
+    },
+    "aliases": {
+      "en": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt",
+        "highlight",
+        "proofreading marks",
+        "track changes",
+        "comments"
+      ],
+      "es": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt",
+        "resaltado",
+        "marcas de corrección",
+        "control de cambios",
+        "comentarios"
+      ],
+      "ca": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt",
+        "ressaltat",
+        "marques de correcció",
+        "control de canvis",
+        "comentaris"
+      ],
+      "zh": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt",
+        "高亮",
+        "校对符号",
+        "修订痕迹",
+        "批注"
+      ],
+      "ar": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt",
+        "تظليل",
+        "علامات التدقيق",
+        "تتبع التغييرات",
+        "تعليقات"
+      ],
+      "ja": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt",
+        "ハイライト",
+        "校正記号",
+        "変更履歴",
+        "コメント"
+      ],
+      "pt": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt",
+        "destaque",
+        "marcas de revisão",
+        "controle de alterações",
+        "comentários"
+      ],
+      "fr": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt",
+        "surlignage",
+        "signes de correction",
+        "suivi des modifications",
+        "commentaires"
+      ],
+      "de": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt",
+        "Hervorhebung",
+        "Korrekturzeichen",
+        "Änderungsverfolgung",
+        "Kommentare"
+      ],
+      "it": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt",
+        "evidenziazione",
+        "segni di correzione",
+        "revisioni",
+        "commenti"
+      ],
+      "el": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt",
+        "επισήμανση",
+        "διορθωτικά σημεία",
+        "παρακολούθηση αλλαγών",
+        "σχόλια"
+      ],
+      "ru": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt",
+        "подсветка",
+        "корректорские знаки",
+        "рецензирование",
+        "комментарии"
+      ]
+    },
+    "group": "integration",
+    "docs": {
+      "slug": "integration-marks",
+      "heading": {
+        "en": "Annotation marks",
+        "es": "Marcas de anotación",
+        "ca": "Marques d'anotació",
+        "zh": "批注标记",
+        "ar": "علامات التعليق",
+        "ja": "注釈のマーク",
+        "pt": "Marcas de anotação",
+        "fr": "Marques d’annotation",
+        "de": "Anmerkungszeichen",
+        "it": "Segni di annotazione",
+        "el": "Σημάνσεις σχολιασμού",
+        "ru": "Пометки"
+      }
+    },
+    "detect": {
+      "api": [
+        "layoutAnnotations",
+        "paintAnnotations",
+        "annotationsSvg",
+        "annotationAt"
+      ]
+    }
+  },
+  "source-map": {
+    "label": {
+      "en": "Source map (page to Markdown)",
+      "es": "Mapa de origen (de la página al Markdown)",
+      "ca": "Mapa de procedència (de la pàgina al Markdown)",
+      "zh": "来源映射（从页面到Markdown）",
+      "ar": "خريطة المصدر (من الصفحة إلى Markdown)",
+      "ja": "ソースマップ（ページからMarkdownへ）",
+      "pt": "Mapa de origem (da página ao Markdown)",
+      "fr": "Carte des sources (de la page au Markdown)",
+      "de": "Quellenzuordnung (von der Seite zum Markdown)",
+      "it": "Mappa delle origini (dalla pagina al Markdown)",
+      "el": "Χάρτης πηγής (από τη σελίδα στο Markdown)",
+      "ru": "Карта исходника (от страницы к Markdown)"
+    },
+    "definition": {
+      "en": "sourceAt answers a point on a page with the chain of elements under it, from the line to the block, each with its Markdown range, and elementsForSource goes the other way.",
+      "es": "sourceAt responde a un punto de la página con la cadena de elementos que hay debajo, de la línea al bloque, cada uno con su rango del Markdown, y elementsForSource hace el camino inverso.",
+      "ca": "sourceAt respon a un punt de la pàgina amb la cadena d'elements que hi ha a sota, de la línia al bloc, cadascun amb el seu rang del Markdown, i elementsForSource fa el camí invers.",
+      "zh": "sourceAt对页面上的一个点给出其下的元素链，从行到块，每个都带有它在Markdown中的范围；elementsForSource则反方向查找。",
+      "ar": "تجيب sourceAt عن نقطة على الصفحة بسلسلة العناصر التي تحتها، من السطر إلى الكتلة، ولكلٍّ منها نطاقه في Markdown، وتسلك elementsForSource الطريق المعاكس.",
+      "ja": "sourceAtはページ上の点に対して、その下にある要素の連なりを行からブロックまで、それぞれのMarkdown上の範囲とともに返します。elementsForSourceはその逆をたどります。",
+      "pt": "sourceAt responde a um ponto da página com a cadeia de elementos que estão sob ele, da linha ao bloco, cada um com seu intervalo do Markdown, e elementsForSource faz o caminho inverso.",
+      "fr": "sourceAt répond à un point de la page par la chaîne des éléments qui s’y trouvent, de la ligne au bloc, chacun avec sa plage de Markdown ; elementsForSource fait le chemin inverse.",
+      "de": "sourceAt beantwortet einen Punkt auf der Seite mit der Kette der Elemente darunter, von der Zeile bis zum Block, jedes mit seinem Markdown-Bereich; elementsForSource geht den umgekehrten Weg.",
+      "it": "sourceAt risponde a un punto della pagina con la catena degli elementi che vi stanno sotto, dalla riga al blocco, ciascuno con il suo intervallo di Markdown; elementsForSource fa il percorso inverso.",
+      "el": "Η sourceAt απαντά σε ένα σημείο της σελίδας με την αλυσίδα των στοιχείων που βρίσκονται από κάτω, από τη γραμμή ως το μπλοκ, το καθένα με το εύρος του στο Markdown· η elementsForSource κάνει τον αντίστροφο δρόμο.",
+      "ru": "sourceAt отвечает на точку страницы цепочкой элементов под ней, от строки до блока, каждый со своим диапазоном Markdown, а elementsForSource проходит обратный путь."
+    },
+    "aliases": {
+      "en": [
+        "sourceAt",
+        "elementsForSource",
+        "click to source",
+        "jump to source",
+        "where is this in the Markdown"
+      ],
+      "es": [
+        "sourceAt",
+        "elementsForSource",
+        "clic al original",
+        "ir al original",
+        "dónde está en el Markdown"
+      ],
+      "ca": [
+        "sourceAt",
+        "elementsForSource",
+        "clic a l'original",
+        "anar a l'original",
+        "on és al Markdown"
+      ],
+      "zh": [
+        "sourceAt",
+        "elementsForSource",
+        "点击定位源文本",
+        "跳到源文本"
+      ],
+      "ar": [
+        "sourceAt",
+        "elementsForSource",
+        "الانتقال إلى المصدر",
+        "النقر للوصول إلى المصدر"
+      ],
+      "ja": [
+        "sourceAt",
+        "elementsForSource",
+        "クリックで原稿へ",
+        "原稿へジャンプ"
+      ],
+      "pt": [
+        "sourceAt",
+        "elementsForSource",
+        "clicar para a origem",
+        "ir para o original",
+        "onde está no Markdown"
+      ],
+      "fr": [
+        "sourceAt",
+        "elementsForSource",
+        "cliquer vers la source",
+        "aller à la source",
+        "où est-ce dans le Markdown"
+      ],
+      "de": [
+        "sourceAt",
+        "elementsForSource",
+        "Klick zur Quelle",
+        "zur Quelle springen",
+        "wo steht das im Markdown"
+      ],
+      "it": [
+        "sourceAt",
+        "elementsForSource",
+        "clic verso il sorgente",
+        "vai al sorgente",
+        "dov’è nel Markdown"
+      ],
+      "el": [
+        "sourceAt",
+        "elementsForSource",
+        "μετάβαση στην πηγή",
+        "κλικ στην πηγή",
+        "source map"
+      ],
+      "ru": [
+        "sourceAt",
+        "elementsForSource",
+        "переход к исходнику",
+        "щелчок к исходнику"
+      ]
+    },
+    "group": "integration",
+    "docs": {
+      "slug": "configuration-programmatic-usage",
+      "heading": {
+        "en": "Source map of a laid-out document",
+        "es": "Mapa de origen de un documento compuesto",
+        "ca": "Mapa de procedència d'un document compaginat",
+        "zh": "排版结果的来源映射",
+        "ar": "خريطة المصدر لمستند منضد",
+        "ja": "組版結果のソースマップ",
+        "pt": "Mapa de origem de um documento diagramado",
+        "fr": "Carte des sources d’un document mis en page",
+        "de": "Quellenzuordnung eines gesetzten Dokuments",
+        "it": "Mappa delle origini di un documento impaginato",
+        "el": "Χάρτης πηγής σελιδοποιημένου εγγράφου",
+        "ru": "Карта исходника свёрстанного документа"
+      }
+    },
+    "detect": {
+      "api": [
+        "sourceAt",
+        "elementsForSource"
+      ]
+    }
   }
 }

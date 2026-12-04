@@ -68,16 +68,27 @@ export type IsoDate = string;
 
 // ─── Taxonomy ───────────────────────────────────────────────────────────────
 
-export type PartId = "page" | "book" | "practice";
-export type PartColor = "blue" | "gilt" | "vermilion";
+export type PartId = "page" | "book" | "practice" | "developers";
+export const PART_IDS: readonly PartId[] = ["page", "book", "practice", "developers"];
+export type PartColor = "blue" | "gilt" | "vermilion" | "night";
 export type ChapterId =
   | "page" | "type" | "headings"
   | "running-heads" | "structure" | "boxes" | "figures" | "tables"
-  | "publications" | "output" | "comics" | "textbooks";
+  | "publications" | "output" | "comics" | "textbooks"
+  | "cms";
 export const CHAPTER_IDS: readonly ChapterId[] = [
   "page", "type", "headings", "running-heads", "structure", "boxes", "figures", "tables",
-  "publications", "output", "comics", "textbooks",
+  "publications", "output", "comics", "textbooks", "cms",
 ];
+/** Chapters of developer recipes (part IV, #1767): code examples whose
+ *  subject is the integration API, not a publication. They have no
+ *  `.postext` bundle and no Sandbox button, and their card is a screenshot
+ *  of the pen (cookbook/README.md §1). */
+export const DEVELOPER_CHAPTERS: readonly ChapterId[] = ["cms"];
+/** Whether a recipe is a developer recipe (`DEVELOPER_CHAPTERS`). */
+export function isDeveloperRecipe(meta: { chapter: ChapterId }): boolean {
+  return DEVELOPER_CHAPTERS.includes(meta.chapter);
+}
 export type GenreId =
   | "novel" | "poetry" | "textbook" | "workbook" | "manual" | "paper" | "report"
   | "magazine" | "newsletter" | "catalogue" | "photobook" | "comic" | "ephemera" | "any";

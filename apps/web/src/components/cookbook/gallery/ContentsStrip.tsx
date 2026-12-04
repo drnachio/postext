@@ -3,9 +3,10 @@ import type { Locale } from "@/lib/cookbook/types";
 import type { GalleryPart } from "./data";
 import { chapterHref } from "./links";
 
-/** The book's contents under the frontispiece: the three parts side by
- *  side, each chapter with its number, a dotted leader and its count, a
- *  link to the chapter's recipes. On phones, a row of chapter chips. */
+/** The book's contents under the frontispiece: the parts side by side
+ *  (two a row, the four in one on a wide screen), each chapter with its
+ *  number, a dotted leader and its count, a link to the chapter's recipes.
+ *  On phones, a row of chapter chips. */
 export async function ContentsStrip({ parts, locale }: { parts: GalleryPart[]; locale: Locale }) {
   const t = await getTranslations("Cookbook");
   const chapters = parts.flatMap((part) => part.chapters.map((c) => ({ ...c, color: part.color })));
@@ -19,7 +20,7 @@ export async function ContentsStrip({ parts, locale }: { parts: GalleryPart[]; l
         {t("contents")}
       </h2>
 
-      <div className="mt-5 hidden gap-x-10 gap-y-8 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-5 hidden gap-x-10 gap-y-8 sm:grid sm:grid-cols-2 xl:grid-cols-4">
         {parts.map((part) => (
           <div key={part.id} className={`part-${part.color}`}>
             <h3 className="kicker flex items-center gap-2.5 text-(--part-ink)">

@@ -37,7 +37,7 @@ import { stretchedEdition, stretchMarkdown } from '../../src/lib/cookbook/bench.
 import { captureDir } from '../../src/lib/cookbook/paths.ts';
 import { loadRegistry } from '../../src/lib/cookbook/registry.ts';
 import { readRecipeSources } from '../../src/lib/cookbook/sources.ts';
-import { SAMPLE_LOCALES, type Registry, type SampleLocale } from '../../src/lib/cookbook/types.ts';
+import { SAMPLE_LOCALES, isDeveloperRecipe, type Registry, type SampleLocale } from '../../src/lib/cookbook/types.ts';
 import { compareFindings, type Finding, stressFindings } from './checks.ts';
 import { launchBrowser, runVariant, type VariantRun, type HarnessBrowser } from './harness.ts';
 import { type SheetEntry, writeSheet } from './sheet.ts';
@@ -84,7 +84,8 @@ export async function runCapture(opts: CaptureOptions): Promise<CaptureResult[]>
             ? path.join(captureDir(task.slug), variant) : undefined;
           const run = await runVariant({
             hb, slug: task.slug, variant, meta: task.meta, engine: opts.engine, refreshNet: opts.refreshNet, png: !!opts.previewDir,
-            sandbox: sandboxMeta(task.slug, variant, task.meta),
+            // A developer recipe (#1767) is code: no Sandbox bundle.
+            ...(isDeveloperRecipe(task.meta) ? {} : { sandbox: sandboxMeta(task.slug, variant, task.meta) }),
             ...(committed ? { committedDir: committed } : {}),
             ...(opts.maxDiff !== undefined ? { maxDiff: opts.maxDiff } : {}),
           });

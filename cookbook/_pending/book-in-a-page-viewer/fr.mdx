@@ -1,0 +1,45 @@
+---
+title: "Un livre dans une visionneuse : zoom et navigation"
+summary: "createViewer, de postext-viewer, affiche un chapitre mis en page en colonne de pages dans un CMS, avec le zoom et le compteur du site lui-même."
+plain: "Un chapitre de manuel de boulangerie montré page par page dans un site, comme dans un outil d'édition. Des boutons zooment, ajustent la page à la fenêtre et passent à la page suivante ou précédente."
+description: "Un chapitre mis en page avec postext et affiché dans postext-viewer : une colonne de pages, le zoom, les modes ajustés et un compteur mené par les événements."
+aliases: ["postext-viewer", "createViewer", "visionneuse de pages", "visionneuse façon PDF", "épreuves dans un CMS", "zoom", "compteur de pages"]
+pageNotes: { "1": "L'ouverture du chapitre : un petit surtitre brun, le titre Keeping a levain et un filet court, puis la première page de texte justifié.", "2": "Une page paire avec le folio et le titre du livre en titre courant et une liste numérotée de proportions de rafraîchi sous un intertitre." }
+---
+
+## Ce que vous allez composer
+
+Le troisième chapitre de *Flour, Water, Salt*, un manuel de boulangerie au format 140 × 210 mm, affiché dans un site comme un outil d'édition affiche les épreuves. Les pages descendent dans une colonne sombre, chacune sur sa feuille blanche, et une barre au-dessus porte les commandes d'un correcteur : précédente et suivante, zoom arrière et avant, ajuster à la largeur, voir la page entière, et un compteur avec la page en cours et le total. La barre appartient au site. La visionneuse peint les pages, suit le défilement et signale chaque changement de page et de zoom ; le site dessine ses boutons d'après ces signaux.
+
+## Préparation
+
+### 1 · Composer une page qui supporte la loupe
+
+<Excerpt region="book" />
+
+La visionneuse monte à 300 %, la page doit donc tenir : une ouverture basse avec un surtitre tiré des attributs du titre, et des titres courants qui changent de côté avec la page. La même configuration servirait à imprimer ; la visionneuse n'ajoute rien à la mise en page.
+
+### 2 · Ouvrir la visionneuse et l'écouter
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. `createViewer` remplit son conteneur, qui a donc besoin d'une hauteur, ici celle de la fenêtre moins la barre. Dès sa première image, la visionneuse signale le zoom et la page d'ouverture : la barre n'écoute donc que `zoomchange` et `pagechange`. Les boutons de zoom multiplient le zoom courant ; la visionneuse le borne à `minZoom` et `maxZoom` et garde l'endroit visible.
+
+### 3 · Tout nommer dans la langue du lecteur
+
+<Excerpt region="labels" />
+
+La visionneuse nomme sa région et chaque page pour les lecteurs d'écran et annonce la taille d'une sélection. En anglais, elle n'a besoin de rien ; l'édition espagnole lui passe ses propres `labels`, et les boutons de la barre ont un nom parce que deux d'entre eux n'affichent qu'une flèche ou un signe. La documentation de la [visionneuse de pages](/fr/docs/integration-viewer) donne toutes les étiquettes et options.
+
+## Variantes
+
+### Ouvrir à la largeur de la colonne
+
+Pour relire, une page aussi large que la fenêtre se lit mieux qu'une page entière.
+
+```diff
+-  zoom: 'fit-page', // a whole page in view; a number is CSS px per page px
++  zoom: 'fit-width', // the page as wide as the container; the column scrolls
+```
+
+### Tourner les pages en 3D
+
+<RecipeLink slug="folio-book-on-a-desk">Un livre mis en page posé sur le bureau</RecipeLink> ouvre le même genre de document comme un livre que le lecteur feuillette à la main.

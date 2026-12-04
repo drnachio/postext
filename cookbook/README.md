@@ -59,6 +59,7 @@ in Headings; a whole magazine *issue* belongs in Complete publications.
 | | 10 | `output` | Output & integration | Salida e integración |
 | | 11 | `comics` | Comics & manga | Cómic y manga |
 | | 12 | `textbooks` | Textbooks | Libros de texto |
+| IV · For developers | 13 | `cms` | CMS integration | Integración con CMS |
 
 A recipe in `publications` composes at least eight features over at least four pages.
 Chapter numbers are permanent and new chapters are appended, so `comics` (11) sits in part III
@@ -70,6 +71,40 @@ its articles stays in `publications`. Its features are in the `comics` group of
 `textbooks` (12) follows it: the recipes whose subject is a textbook as a whole (a unit, a
 spread, a reader, a workbook). A technique that only carries the `textbook` genre stays in the
 chapter of what it teaches.
+`cms` (13) opens part IV, *For developers*, in the guide's night: the developer recipes below.
+
+### Developer recipes
+
+The recipes of part IV (`cms`, #1767) are for the people who build editorial tools on
+Postext: a content management system, a review tool, a proofreading service. Each one is a
+short pen that shows one technique of the integration API (`createViewer` from
+`https://esm.sh/postext-viewer`, `rangeRects` and `caretAt` from `https://esm.sh/postext` or
+`/geometry`, `textAnchor`, `applyEdits` and the marks from `https://esm.sh/postext/annotate`),
+with a write-up like any other. Their subject is the code, so some rules of a publication do
+not hold, and the tools know which (`isDeveloperRecipe` in `lib/cookbook/types.ts`):
+
+- **No Sandbox.** The capture writes no `.postext` bundle (so no C33), `pnpm cookbook sandbox`
+  and `--sandbox-only` pass them by, and the recipe page shows no Open in Sandbox button:
+  CodePen leads. `capture.sandbox` and `folio` are refused.
+- **The card is the pen.** `capture.card` is `"screenshot"` with a `selector` (the element
+  that holds the viewer or the pen's own view), as the Folio recipes do: the card shows the
+  tool, with real pages in it.
+- **The pages are still pages.** A developer pen lays out a real document (no placeholder
+  text, §8 and §9), in a design of its own (§7), and the capture still records the documents
+  it builds and publishes their pages, so every check of §11 on the pages holds (fonts, C12,
+  C36, ragged lines). The design bar (§6) asks less: the pages are a quiet, correct sample
+  (a book page, an article), not the hero of the recipe; the card and the light table judge
+  the tool around them.
+- **No `showPages` needed.** The `viewer` kit block is still listed (its `kitStatus` puts a
+  line in the bar), but a pen that shows its pages through `postext-viewer` or its own canvas
+  does not call `showPages`.
+- **Levels.** 1: one viewer or one call over a built document; 2: events, marks, layers or
+  anchors combined; 3: a viewer of the pen's own, edits carried through a revision, or several
+  writing modes.
+
+`postext-viewer` is versioned on its own, like `postext-folio`: the capture pins
+`packages/postext-viewer`'s version over the pinned engine. Until it is on npm a developer
+recipe is a preview draft (§3) in `cookbook/_pending/`.
 
 ## 2. Folder anatomy
 
@@ -120,7 +155,7 @@ findings; they exit 0 when green, 1 on any failure, 2 on a usage error.
 | `pnpm cookbook capture [slug…]` | Runs the pen in Chrome against the released engine, verifies it (§11) and writes the pages, card, social image, PDF and `capture.json`. With no slug: every recipe whose capture is missing or stale. |
 | `pnpm cookbook capture <slug> --check` | Runs and verifies, writes nothing (a regression run). |
 | `pnpm cookbook capture <slug> --preview-dir <dir>` | Also writes PNG copies of every page, the card and the social image, and the PDF the pen builds, to `<dir>/<slug>/<lang>/`, with the `capture.json` entry the edition would get and `vdt.txt`, the layout text its hash is taken of (every block and line with its box): `diff` the `vdt.txt` of two `--engine npm@x.y.z` runs to see which lines a release moved. |
-| `pnpm cookbook dev <slug> --engine local`, `pnpm cookbook capture <slug> --engine local --preview-dir <dir>` | Run the pen on the workspace engine (`packages/postext/dist` and `packages/postext-pdf/dist`, and the `dist` of `postext-folio`, `postext-epub` or `postext-scorm` when the pen imports it; run `npx tsc` in each first; MathJax is served as the one module `pnpm build` ships and HarfBuzz as the binary it copies, whichever of the two wrote `dist`; a worker recipe starts its layout worker on the same files) instead of the released one, to preview a recipe that needs an unreleased feature. The capture only checks: a published recipe is captured from npm once the engine is released. |
+| `pnpm cookbook dev <slug> --engine local`, `pnpm cookbook capture <slug> --engine local --preview-dir <dir>` | Run the pen on the workspace engine (`packages/postext/dist` and `packages/postext-pdf/dist`, and the `dist` of `postext-folio`, `postext-epub`, `postext-scorm` or `postext-viewer` when the pen imports it; run `npx tsc` in each first; MathJax is served as the one module `pnpm build` ships and HarfBuzz as the binary it copies, whichever of the two wrote `dist`; a worker recipe starts its layout worker on the same files) instead of the released one, to preview a recipe that needs an unreleased feature. The capture only checks: a published recipe is captured from npm once the engine is released. |
 | `pnpm cookbook capture [slug…] --sandbox-only` | Writes only each edition's `<slug>.postext`, its `sandbox` entry in `capture.json` and the bundle's own findings there (`sandbox`, C33), running the pen on the engine version `capture.json` records. Pages, card, social image and PDF are left alone. With no slug: every captured recipe; with `--check`, nothing is written and the bundles are only verified. It is all a change of `folio` or `capture.sandbox` needs. |
 | `pnpm cookbook capture [slug…] --verify` | For after a release: runs as a capture does and writes only the record that this release left the capture unchanged (`verified` in `capture.json`, §11), which the recipe page, its Markdown page and the gallery print as "tested with". A recipe whose files would change is listed as needing a recapture, with the reason (layout hash, pixels, PDF, bundle), and the command exits 1. The round after a release is `pnpm cookbook capture --all --verify`, a look at what it lists, and `pnpm cookbook capture <those>`. |
 | `pnpm cookbook sandbox [slug…] [--lang en,es] [--strict]` | Lays out each captured edition's `<slug>.postext` the way the Sandbox does, on the working tree: its font loader (Fontsource's static cuts, by family name), its layout service and its worker, built with bun from `packages/postext-sandbox` (build the packages first: `pnpm turbo run build --filter=postext-sandbox...`). It compares what comes back with `capture.json` (§11): pages, lines and warnings. With no slug: every captured recipe. `--concurrency`, `--timeout <s>` (60 per edition) and `--report <out.json>` as for a capture. |
@@ -203,7 +238,9 @@ maths, workers or interactive rebuilds.
    attach listeners afterwards.
 3. **One engine entry.** Named imports come from `https://esm.sh/postext` (plus
    `https://esm.sh/postext-pdf` for PDFs, `https://esm.sh/postext-folio` for the 3D book,
-   `https://esm.sh/postext-epub` for EPUB files, `https://esm.sh/postext-scorm` for SCORM packages), never pinned: the capture pins the released
+   `https://esm.sh/postext-epub` for EPUB files, `https://esm.sh/postext-scorm` for SCORM packages,
+   and, in a developer recipe, `https://esm.sh/postext/annotate`, `https://esm.sh/postext/geometry` and
+   `https://esm.sh/postext-viewer`), never pinned: the capture pins the released
    version for you. Maths recipes use the same import; `https://esm.sh/postext?bundle`, which
    postext 1.4 needed for MathJax, still lints in an `engine.math` recipe written with it.
 4. **Design first.** The file reads top to bottom: design, content, fonts, build. The answer
@@ -338,6 +375,13 @@ are all linted. Regions: exactly one `answer`, at most six others, never nested.
   documents, `[book, sheet]`, so the PDF has the pages C14 counts. The barcode's digits name
   OCR-B, which Fontsource does not serve: rewrite its `font-family` to a face the pen loads, or
   the PDF's font provider fails. `paperback-cover-with-flaps` (Nº 196) is the model.
+- **Developer recipe** (chapter `cms`, §1). Build the document, then hand it to the tool the
+  recipe teaches, in a container with a height of its own:
+  ```js
+  const viewer = createViewer(document.getElementById('viewer'), { document: doc, markdown });
+  ```
+  Use `capture.card: "screenshot"` with that container as the `selector`, and no `capture.sandbox`
+  or `folio`. `book-in-a-page-viewer` (Nº 211) is the model.
 
 ### 5.4 The kit
 
@@ -1304,6 +1348,10 @@ Follow this procedure exactly; do not skip steps because the output "looks right
     `tocGroupSplit` or `contentInConfig`; with the text 30 % longer each page rearranges or
     goes on, and any warning carries a proposal with a value. Read the per-page notes of C38
     and fix the template (`fit`, `maxHeight`, `next`), never the stress factor.
+12. **A developer recipe** (chapter `cms`) follows §1 *Developer recipes*: one technique of the
+    integration API, a real document laid out in a design of its own, `capture.card:
+    "screenshot"` on the tool's container, no bundle. Look at the card PNG: it must show the
+    tool with real pages in it, not an empty or half-painted container.
 
 **Never:** leave the default skin; pin engine versions; fetch from hosts outside the
 allowlist; use NC/ND content or unlicensed pictures; use `Math.random()` or the clock; put

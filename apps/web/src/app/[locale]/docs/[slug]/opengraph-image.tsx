@@ -11,8 +11,9 @@ import { docPart } from "@/lib/docParts";
 
 export const alt = "Postext — Documentation";
 
-/** Part colours legible as small caps on night (the vermilion lifted). */
-const PART_INK = { blue: "#7f97f0", gilt: "#d8a21a", vermilion: "#e6765f" } as const;
+/** Part colours legible as small caps on night (the vermilion lifted; the
+ *  night part in mist). */
+const PART_INK = { blue: "#7f97f0", gilt: "#d8a21a", vermilion: "#e6765f", night: "#b9bcc4" } as const;
 export const size = ogSize;
 export const contentType = ogContentType;
 

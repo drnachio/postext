@@ -31,11 +31,12 @@ function fixtureRegistry(): Registry {
         { id: "page", number: "I", color: "blue", title: L("The page", "La página") },
         { id: "book", number: "II", color: "gilt", title: L("The book", "El libro") },
         { id: "practice", number: "III", color: "vermilion", title: L("In practice", "La práctica") },
+        { id: "developers", number: "IV", color: "night", title: L("For developers", "Para desarrolladores") },
       ],
       chapters: CHAPTER_IDS.map((id, i) => ({
         id,
         number: i + 1,
-        part: i < 3 ? "page" : i < 8 ? "book" : "practice",
+        part: i < 3 ? "page" : i < 8 ? "book" : id === "cms" ? "developers" : "practice",
         title: L(id),
         intro: L(`About ${id}`),
       })),
@@ -192,13 +193,14 @@ describe("cookbook/_registry", () => {
           .map(([id, g]): [string, DocAnchor] => [`gaps.${id}`, g.docs!]),
         ...Object.entries(registry!.docExamples ?? {}).map(([id, e]): [string, DocAnchor] => [`docExamples.${id}`, e.docs]),
       ];
-      // A docs page announced before it is written: list its slug here and
-      // its anchors are checked from the day docs/<slug>-en.mdx exists.
+      // A docs page announced before it is written in every language: list
+      // its slug here and its anchors are checked in each language from the
+      // day docs/<slug>-<locale>.mdx exists. Take it out once all are there.
       const UPCOMING_DOCS: string[] = [];
-      const written = (slug: string) =>
-        !UPCOMING_DOCS.includes(slug) || fs.existsSync(path.join(REPO_DIR, "docs", `${slug}-en.mdx`));
-      const dead = anchors.filter(([, anchor]) => written(anchor.slug)).flatMap(([where, anchor]) =>
-        LOCALES.filter((locale) => !resolveDocAnchor(anchor, locale)).map(
+      const written = (slug: string, locale: string) =>
+        !UPCOMING_DOCS.includes(slug) || fs.existsSync(path.join(REPO_DIR, "docs", `${slug}-${locale}.mdx`));
+      const dead = anchors.flatMap(([where, anchor]) =>
+        LOCALES.filter((locale) => written(anchor.slug, locale) && !resolveDocAnchor(anchor, locale)).map(
           (locale) => `${where}: no "${anchor.heading?.[locale]}" heading in docs/${anchor.slug}-${locale}.mdx`,
         ),
       );

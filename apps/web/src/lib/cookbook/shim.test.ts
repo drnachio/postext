@@ -11,7 +11,7 @@ import {
 } from "../../../scripts/cookbook/shim.ts";
 import { productionShim, scormShim } from "../../../scripts/cookbook/shim/sources.ts";
 import type { ScormRecord } from "../../../scripts/cookbook/checks.ts";
-import { POSTEXT_EPUB_URL, POSTEXT_EPUB_WORKER_URL, POSTEXT_FOLIO_URL, POSTEXT_SCORM_URL, isEngineUrl } from "./detect.ts";
+import { POSTEXT_EPUB_URL, POSTEXT_EPUB_WORKER_URL, POSTEXT_FOLIO_URL, POSTEXT_SCORM_URL, POSTEXT_VIEWER_URL, isEngineUrl } from "./detect.ts";
 import { ALLOWED_IMPORTS } from "./lint.ts";
 import { REPO_DIR, WEB_DIR } from "./paths.ts";
 import { compareSemVer } from "./validate.ts";
@@ -61,6 +61,22 @@ describe("capture shims", () => {
     expect(shimModules(resolveEngine("local"))["/__shim/postext-scorm.js"]).toContain("'/__local/postext-scorm/index.js'");
     expect(importMapTag()).toContain(`"${POSTEXT_SCORM_URL}":"/__shim/postext-scorm.js"`);
     expect(localImports()["postext-scorm"]).toBe("/__local/postext-scorm/index.js");
+  });
+
+  it("pin postext-viewer over the engine, and serve the engine's host modules (#1767)", () => {
+    const npm = resolveEngine("npm");
+    expect(npm.postextViewer).toBe(version("postext-viewer"));
+    const shims = shimModules(npm);
+    expect(shims["/__shim/postext-viewer.js"]).toContain(`https://esm.sh/postext-viewer@${npm.postextViewer}?deps=postext@${npm.postext}`);
+    expect(shims["/__shim/postext-annotate.js"]).toContain(`https://esm.sh/postext@${npm.postext}/annotate`);
+    expect(shims["/__shim/postext-geometry.js"]).toContain(`https://esm.sh/postext@${npm.postext}/geometry`);
+    const local = shimModules(resolveEngine("local"));
+    expect(local["/__shim/postext-viewer.js"]).toContain("'/__local/postext-viewer/index.js'");
+    expect(local["/__shim/postext-annotate.js"]).toContain("'/__local/postext/annotate/index.js'");
+    expect(importMapTag()).toContain(`"${POSTEXT_VIEWER_URL}":"/__shim/postext-viewer.js"`);
+    // The viewer's own imports of the engine resolve to the workspace's too.
+    expect(localImports()["postext/annotate"]).toBe("/__local/postext/annotate/index.js");
+    expect(localImports()["postext-viewer"]).toBe("/__local/postext-viewer/index.js");
   });
 
   it("record each cover sheet the pen builds with postext/production, and its Markdown (#1671)", async () => {

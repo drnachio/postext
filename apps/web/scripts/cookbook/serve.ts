@@ -148,7 +148,7 @@ function errorPage(message: string): string {
  *  server tries `.js` and `/index.js`). `packagesDir` is the workspace's
  *  `packages` folder (a test's stand-in for it). */
 export function localModule(rel: string, packagesDir: string = path.join(REPO_DIR, "packages")): { file: string; path: string } | null {
-  const match = /^(postext|postext-pdf|postext-citeproc|postext-folio|postext-epub|postext-scorm)\/(.+)$/.exec(rel);
+  const match = /^(postext|postext-pdf|postext-citeproc|postext-folio|postext-epub|postext-scorm|postext-viewer)\/(.+)$/.exec(rel);
   if (!match) return null;
   const dist = path.join(packagesDir, match[1]!, "dist");
   const asked = match[2]!;

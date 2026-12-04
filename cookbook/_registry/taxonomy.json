@@ -1,9 +1,10 @@
 {
-  "$comment": "The Cookbook's book structure: parts (the docs' part colours and numerals), the chapters a recipe belongs to (exactly one each; ids and numbers are permanent, new chapters are appended, cap 12), the secondary facets (genres, outputs, levels) and the localised H2 headings of the write-up template. Labels here feed the gallery's filters, the band and the catalogue; no UI string for these lives in messages/*.json.",
+  "$comment": "The Cookbook's book structure: parts (the docs' part colours and numerals), the chapters a recipe belongs to (exactly one each; ids and numbers are permanent, new chapters are appended, cap 13), the secondary facets (genres, outputs, levels) and the localised H2 headings of the write-up template. Labels here feed the gallery's filters, the band and the catalogue; no UI string for these lives in messages/*.json.",
   "parts": [
     { "id": "page", "number": "I", "color": "blue", "title": { "en": "The page", "es": "La página", "ca": "La pàgina", "zh": "页面", "ar": "الصفحة", "ja": "ページ", "pt": "A página", "fr": "La page", "de": "Die Seite", "it": "La pagina", "el": "Η σελίδα", "ru": "Страница" } },
     { "id": "book", "number": "II", "color": "gilt", "title": { "en": "The book", "es": "El libro", "ca": "El llibre", "zh": "图书", "ar": "الكتاب", "ja": "本", "pt": "O livro", "fr": "Le livre", "de": "Das Buch", "it": "Il libro", "el": "Το βιβλίο", "ru": "Книга" } },
-    { "id": "practice", "number": "III", "color": "vermilion", "title": { "en": "In practice", "es": "La práctica", "ca": "La pràctica", "zh": "实践", "ar": "في التطبيق", "ja": "実践", "pt": "Na prática", "fr": "En pratique", "de": "In der Praxis", "it": "In pratica", "el": "Στην πράξη", "ru": "На практике" } }
+    { "id": "practice", "number": "III", "color": "vermilion", "title": { "en": "In practice", "es": "La práctica", "ca": "La pràctica", "zh": "实践", "ar": "في التطبيق", "ja": "実践", "pt": "Na prática", "fr": "En pratique", "de": "In der Praxis", "it": "In pratica", "el": "Στην πράξη", "ru": "На практике" } },
+    { "id": "developers", "number": "IV", "color": "night", "title": { "en": "For developers", "es": "Para desarrolladores", "ca": "Per a desenvolupadors", "zh": "面向开发者", "ar": "للمطوّرين", "ja": "開発者向け", "pt": "Para desenvolvedores", "fr": "Pour les développeurs", "de": "Für Entwickler", "it": "Per sviluppatori", "el": "Για προγραμματιστές", "ru": "Для разработчиков" } }
   ],
   "chapters": [
     {
@@ -257,6 +258,39 @@
         "it": "Una pagina di libro di testo con colonna a margine, una famiglia di riquadri per colore, un libro di lettura con furigana, una linea del tempo su una doppia pagina, un atlante scolastico con didascalie, quaderni di attività e di scrittura e un’unità per bambini in tre lingue.",
         "el": "Μια σελίδα σχολικού βιβλίου με στήλη περιθωρίου, μια οικογένεια πλαισίων με χρωματική κωδικοποίηση, ένα αναγνωστικό με furigana, ένα χρονολόγιο σε δισέλιδο, ένας άτλαντας με ετικέτες, τετράδια δραστηριοτήτων και καλλιγραφίας και μια παιδική ενότητα σε τρεις γλώσσες.",
         "ru": "Страница учебника с колонкой на поле, семейство врезок с цветовым кодом, школьная книга для чтения с фуриганой, лента времени на развороте, подписанный атлас, тетради с заданиями и прописи, детская тема на трёх языках."
+      }
+    },
+    {
+      "id": "cms",
+      "number": 13,
+      "part": "developers",
+      "title": {
+        "en": "CMS integration",
+        "es": "Integración con CMS",
+        "ca": "Integració amb CMS",
+        "zh": "CMS集成",
+        "ar": "الدمج مع أنظمة إدارة المحتوى",
+        "ja": "CMSへの組み込み",
+        "pt": "Integração com CMS",
+        "fr": "Intégration dans un CMS",
+        "de": "CMS-Integration",
+        "it": "Integrazione con un CMS",
+        "el": "Ενσωμάτωση σε CMS",
+        "ru": "Интеграция с CMS"
+      },
+      "intro": {
+        "en": "Code for the people who build editorial tools on Postext: a page viewer in a CMS, selections read back as Markdown, highlights and proofreading marks, notes in the margin, anchors that survive a revision, and marks drawn over page images.",
+        "es": "Código para quien construye herramientas editoriales sobre Postext: un visor de páginas dentro de un CMS, selecciones que vuelven como Markdown, resaltados y marcas de corrección, notas al margen, anclas que sobreviven a una revisión y marcas dibujadas sobre imágenes de página.",
+        "ca": "Codi per a qui construeix eines editorials sobre Postext: un visor de pàgines dins d'un CMS, seleccions que tornen com a Markdown, ressaltats i marques de correcció, notes al marge, àncores que sobreviuen a una revisió i marques dibuixades sobre imatges de pàgina.",
+        "zh": "写给在Postext之上开发编辑工具的人的代码：CMS里的页面查看器、以Markdown范围读回的选区、高亮和校对符号、页边批注、经过修订仍能找回的锚点，以及画在页面图片上的标记。",
+        "ar": "شيفرة لمن يبني أدوات التحرير فوق Postext: عارض صفحات داخل نظام إدارة المحتوى، وتحديدات تعود نطاقاتٍ من Markdown، وتظليل وعلامات تصحيح، وملاحظات في الهامش، ومراسٍ تبقى بعد المراجعة، وعلامات مرسومة فوق صور الصفحات.",
+        "ja": "Postextの上に編集ツールを作る人のためのコード。CMSに組み込むページビューアー、Markdownの範囲として読み戻す選択、ハイライトと校正記号、欄外のメモ、改稿を経ても見つかるアンカー、ページ画像に重ねる印。",
+        "pt": "Código para quem constrói ferramentas editoriais sobre o Postext: um visualizador de páginas dentro de um CMS, seleções que voltam como Markdown, destaques e marcas de revisão, notas na margem, âncoras que sobrevivem a uma revisão e marcas desenhadas sobre imagens de página.",
+        "fr": "Du code pour celles et ceux qui bâtissent des outils éditoriaux sur Postext : une visionneuse de pages dans un CMS, des sélections relues en Markdown, des surlignages et des signes de correction, des notes en marge, des ancres qui survivent à une révision et des marques tracées sur des images de pages.",
+        "de": "Code für alle, die Redaktionswerkzeuge auf Postext bauen: ein Seitenbetrachter im CMS, Auswahlen, die als Markdown zurückkommen, Hervorhebungen und Korrekturzeichen, Randnotizen, Anker, die eine Überarbeitung überstehen, und Markierungen über Seitenbildern.",
+        "it": "Codice per chi costruisce strumenti editoriali su Postext: un visualizzatore di pagine dentro un CMS, selezioni che tornano come Markdown, evidenziazioni e segni di correzione, note a margine, ancore che sopravvivono a una revisione e segni tracciati sulle immagini delle pagine.",
+        "el": "Κώδικας για όσους φτιάχνουν εργαλεία επιμέλειας πάνω στο Postext: ένα πρόγραμμα προβολής σελίδων μέσα σε CMS, επιλογές που επιστρέφουν ως Markdown, επισημάνσεις και διορθωτικά σημεία, σημειώσεις στο περιθώριο, άγκυρες που αντέχουν μια αναθεώρηση και σημάδια πάνω σε εικόνες σελίδων.",
+        "ru": "Код для тех, кто строит редакционные инструменты на Postext: просмотрщик страниц внутри CMS, выделения, которые возвращаются как Markdown, подсветка и корректорские знаки, заметки на полях, якоря, которые переживают правку, и пометки поверх изображений страниц."
       }
     }
   ],

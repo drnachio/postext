@@ -729,6 +729,18 @@ html {
   --part-ink: var(--vermilion);
   --part-on: #ffffff;
 }
+/* Part IV of the Cookbook (For developers): the guide's night. Its ink is
+   the theme's foreground, so the reading preferences carry it; on the dark
+   theme the fill lifts to mist, with night type on it. */
+.part-night {
+  --part: var(--brand-night);
+  --part-ink: var(--foreground);
+  --part-on: var(--brand-cream);
+}
+:root:not(.light) .part-night {
+  --part: var(--brand-mist);
+  --part-on: var(--brand-night);
+}
 :root,
 :root.dark,
 .on-night {
