@@ -670,9 +670,11 @@ escriu `production.versions`, `production.collection` i `cover`
   unes tapes, una sobrecoberta o una guarda, i allà ocupa el lloc del text
   compartit. És un pas de l'historial de desfer.
 - `sandbox_cover_export` escriu el plec com a PDF per a la impremta
-  (`format: "pdf"`, amb els resultats del preflight) o una zona com a JPEG
-  (`format: "jpeg"`, `zone`, `longSide`), baixat o, amb
-  `deliver: "data"`, retornat codificat en base64.
+  (`format: "pdf"`, amb els resultats del preflight), una zona com a JPEG
+  (`format: "jpeg"`, `zone`, `longSide`) o una prova del plec sencer a 300 ppp
+  amb les guies dibuixades (`format: "proof"`, `guides`: `trim`, `folds`,
+  `safe`, `barcode`), baixat o, amb `deliver: "data"`, retornat codificat en
+  base64.
 - `sandbox_cover_sheet_design` tria el disseny amb què es dibuixa un plec d'un
   cartoné, com fa «Disseny d'aquest plec»: `design: "book"` (el disseny de
   coberta del llibre), `"own"` (el de les tapes o la sobrecoberta, o el d'aquesta

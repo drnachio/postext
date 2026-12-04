@@ -673,9 +673,11 @@ escribe `production.versions`, `production.collection` y `cover`
   unas tapas, una sobrecubierta o una guarda, y allí ocupa el lugar del texto
   compartido. Es un paso del historial de deshacer.
 - `sandbox_cover_export` escribe el pliego como PDF para la imprenta
-  (`format: "pdf"`, con los resultados del preflight) o una zona como JPEG
-  (`format: "jpeg"`, `zone`, `longSide`), descargado o, con
-  `deliver: "data"`, devuelto codificado en base64.
+  (`format: "pdf"`, con los resultados del preflight), una zona como JPEG
+  (`format: "jpeg"`, `zone`, `longSide`) o una prueba del pliego entero a
+  300 ppp con sus guías dibujadas (`format: "proof"`, `guides`: `trim`,
+  `folds`, `safe`, `barcode`), descargado o, con `deliver: "data"`, devuelto
+  codificado en base64.
 - `sandbox_cover_sheet_design` elige el diseño con el que se dibuja un pliego de
   un cartoné, como hace «Diseño de este pliego»: `design: "book"` (el diseño de
   cubierta del libro), `"own"` (el de las tapas o la sobrecubierta, o el de esta

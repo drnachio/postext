@@ -264,10 +264,15 @@ de la cubierta no los pone. Véase [Cubiertas para imprenta](/es/docs/print-cove
   en lugar de escribir el PDF: la cubierta, salvo que `--zone` nombre `back`,
   `spine`, `flapFront`, `flapBack` o `sheet` para el pliego entero. `--dpi` y
   `--quality` funcionan como en `image`.
+- `--guides`, con una ruta de imagen: el pliego entero como prueba, con el corte,
+  los pliegues, las áreas seguras y la caja del código de barras dibujados
+  encima, a `--dpi`.
 - Las opciones de `pdf` (`--pdfx`, `--profile`, `--color-space`…) se aplican al PDF.
 
 Las revisiones de la cubierta (un lomo demasiado fino para llevar texto, páginas en
-blanco añadidas por los pliegos, un ISBN que no es válido) se imprimen como avisos.
+blanco añadidas por los pliegos, un ISBN que no es válido, un número de páginas
+fuera del rango de una plataforma de impresión bajo demanda, las palabras clave
+y la descripción de la ficha de venta) se imprimen como avisos.
 
 ### image e images
 

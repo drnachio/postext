@@ -260,10 +260,14 @@ auslässt. Siehe [Buchumschläge](/de/docs/print-covers).
   statt das PDF zu schreiben: die Vorderseite, es sei denn, `--zone` nennt `back`,
   `spine`, `flapFront`, `flapBack` oder `sheet` für den ganzen Bogen. `--dpi` und
   `--quality` gelten wie bei `image`.
+- `--guides`, mit einem Bildpfad: der ganze Bogen als Proof, mit Beschnitt,
+  Falzen, Sicherheitsbereichen und Strichcode-Feld darüber, mit `--dpi`.
 - Die Optionen von `pdf` (`--pdfx`, `--profile`, `--color-space`…) gelten für das PDF.
 
 Die Prüfungen des Umschlags (ein Rücken, der für Text zu schmal ist, leere Seiten
-durch die Lagen, eine ungültige ISBN) werden als Warnungen ausgegeben.
+durch die Lagen, eine ungültige ISBN, eine Seitenzahl außerhalb des Bereichs
+einer Print-on-Demand-Plattform, Schlüsselwörter und Beschreibung des
+Shop-Eintrags) werden als Warnungen ausgegeben.
 
 ### image und images
 

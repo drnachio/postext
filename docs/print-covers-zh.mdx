@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '印刷封面',
   description: '书的各个印刷版本，各有装订、ISBN和书脊；印厂的装订配置和纸张配置；带勒口、护封、书壳和环衬的封面版面；封面的设计与工艺；封面的Markdown文字；以及在沙盒、命令行和代码中制作封面',
   lang: 'zh',
-  lastUpdated: '2026-11-23',
+  lastUpdated: '2026-12-04',
   readingTime: '21 分钟',
   order: 42,
   plainSummary: "本页介绍印刷书的封面：包住书页的那张纸，上面有封底、书脊和封面，有时还有勒口、护封或环衬。一本书可以印成几个版本，比如平装和精装，每个版本有自己的装订和自己的ISBN。Postext根据页数和纸张算出书脊的宽度，按印厂需要的尺寸做出整张版面，带出血和折线标记。封面的设计放在设置里，文字放在一篇Markdown文档里，书名和作者取自书本身的信息。本页说明如何在沙盒中、在命令行中和在代码中完成这些工作。",
@@ -452,6 +452,95 @@ Postext · Open Source MIT License
 
 丛书没有书目的书，在这里什么也不排。
 
+## 按需印刷
+
+Postext为三个按需印刷平台内置了装订配置。每个配置都带着平台的规则：书脊怎么量、接受多少页、文字可以放在哪里，在KDP上还有条码框和图书销售页面的规则。版本指定其中一个配置后，封面就按平台的模板排版，不用抄任何尺寸：
+
+```ts
+production: {
+  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream' }],
+},
+```
+
+<table>
+  <thead>
+    <tr><th>配置</th><th>书脊</th><th>页数</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>kdp-paperback-white</code>、<code>-cream</code>、<code>-groundwood</code>、<code>-standard-color</code>、<code>-premium-color</code></td><td>页数 × KDP的每页厚度（白纸0.002252英寸，米色纸0.0025英寸，新闻纸0.00235英寸，标准彩色0.002252英寸，高级彩色0.002347英寸）。</td><td>白纸和高级彩色24–828，米色纸24–776，新闻纸24–812，标准彩色72–600。</td></tr>
+    <tr><td><code>kdp-hardcover-white</code>、<code>-cream</code>、<code>-premium-color</code></td><td>页数 × 每页厚度，再加4.8 mm纸板。每块纸板比成品宽5 mm、高6 mm，包边15 mm。</td><td>75–550。</td></tr>
+    <tr><td><code>ingramspark-paperback-creme</code>、<code>-white</code>、<code>-white-70</code></td><td>按纸张每英寸页数估算（米色444，白纸50 lb 512，白纸70 lb 377）：IngramSpark不公布公式。</td><td>米色18–1,050，白纸18–1,200，白纸70 lb 18–900。</td></tr>
+    <tr><td><code>ingramspark-hardcover-creme</code>、<code>-white</code>、<code>-white-70</code></td><td>同样的估算再加纸板。</td><td>18–840。</td></tr>
+    <tr><td><code>lulu-paperback</code></td><td>页数 ÷ 444 + 0.06英寸。</td><td>不限。</td></tr>
+    <tr><td><code>lulu-casewrap</code></td><td>Lulu按页数列出的表，从84页以内的0.25英寸到800页以内的2.0625英寸。</td><td>24–800。</td></tr>
+  </tbody>
+</table>
+
+这些数值取自各平台的帮助页面，读取于2026年12月。平台会不时修改，以平台自己的模板为准。页数只向上补足为偶数，所以不会为印张添加空白页。
+
+检查按平台的规则进行：
+
+- **页数超出范围**：页数少于或多于配置所接受的范围（`accepts.pages`）时，报告`pagesOutOfRange`。
+- **薄书的书脊不印文字**：KDP不接受79页以下的书脊文字，IngramSpark不接受48页以下的（`spineText.minPages`）。书脊留空，检查`spineTextTooFewPages`说明原因。版本自己的`spineText.minPages`优先于配置中的值。
+- **估算的书脊**：在IngramSpark的配置上，检查`spineEstimated`给出所用的宽度。下载平台的模板，如果其书脊不同，就把它写进版本的`spineOverride`。
+
+### 条码框
+
+KDP在封底的一个白框中印上自己的条码，框为2 × 1.2英寸，距书脊折线和底边各0.25英寸（精装书距中缝0.25英寸）。配置的`barcodeBox`保存这个框：`width`、`height`、`fromSpine`和`fromFoot`，单位mm，从封底靠书脊的一边和底边量起，所以从右往左翻的书框在另一侧。版本的`barcodeBy`决定由谁来填这个框：
+
+- `'book'`：用版本的`isbn`生成本书自己的条码，放进框里。版本有ISBN时的默认值。
+- `'printer'`：框留空，给平台的条码。没有ISBN时的默认值。
+
+无论哪种，封底的文字框都在条码框上方结束；设计放在框里的任何东西（图片、色块、标志、文本框）都报告为`coverBarcodeZoneBusy`，因为平台的白框会盖住它。
+
+### 配置中的平台字段
+
+书自己的配置也可以带同样的规则。它们都是可选的，复制内置配置时会一并保留：
+
+- `pageCaliper`：一页的厚度，mm。设定后书脊等于页数 × 此值，不再使用书的纸张。
+- `spineTable`：按页数给出的书脊，一个`{ upToPages, mm }`列表。使用第一个能容纳页数的档，最后一档用于超出它的任何页数。
+- `spineEstimated`：书脊是估算值，检查会说明这一点。
+- `spineText`：`minPages`和`minSpine`，平台关于书脊文字的规则，版本自己的值优先。
+- `accepts.pages`：补足后页数的`min`和`max`。
+- `barcodeBox`：上面说的框。
+- `measures.spineSafe`：平台给出数值时，文字离书脊折线的距离（KDP：0.0625英寸）。不设时，安全边距取决于书脊的宽度。
+- `measures.hingeClear`：书脊旁边不放文字的一条（KDP精装：10 mm）。
+- `listing`：平台对图书销售页面的规则，见下文。
+
+### 展开尺寸、参考线和校样
+
+封面面板的**版面**部分像按需印刷的计算器那样给出整张的尺寸：页数、整张、书脊和每个区域，单位可选毫米、英寸或300 DPI像素。**显示参考线**在版面上画出裁切线、折线和区域边界、安全区以及条码框，每类各有开关，不打开平台的设计工具也能对照模板检查设计。
+
+**印厂文件**中的**校样 PNG**以300 DPI写出整张版面，并在上面画出已打开的参考线。把它和平台的模板放在一起对比。命令行用`--guides`写出同样的校样：
+
+```bash
+postext cover book.postext --print-version kdp -o proof.png --guides
+```
+
+### 图书的销售页面
+
+KDP的配置还检查商店里的图书销售页面，其内容写在第一章的前置元数据中：
+
+```yaml
+---
+title: 守灯人
+author: Ada Lovelace
+keywords:
+  - 灯塔 悬疑
+  - 温馨推理小说
+  - 海岛故事
+description: <p>岛上只有一条路、一盏灯，守灯人却不见了。</p>
+---
+```
+
+`keywords`是一个列表，或者是按`;`分开的一行（没有`;`时按`,`分开）。`description`是可以用少量HTML标签的文字。检查会报告：
+
+- 关键词多于平台接受的数量（KDP：7个），以及按UTF-8字节数超长的关键词（KDP：50字节）。带重音的字母占两个字节，一个汉字或日文字符占三个字节。
+- 重复另一个关键词的关键词（商店把复数和大小写视为相同）、只重复书名或作者中的词的关键词，以及含有平台不允许的宣传语或项目名称的关键词（`bestseller`、`#1`、`Kindle Unlimited`……）。
+- 超过长度上限的简介（KDP：4,000个字符，含标签）、平台不接受的标签（KDP接受`b`、`br`、`em`、`h4`–`h6`、`i`、`li`、`ol`、`p`、`strong`、`u`、`ul`），以及网址或电子邮件地址。
+
+封面面板的**销售页面**部分列出关键词及其字节数，并显示简介在手机上“阅读更多”链接之前露出的部分。关键词也写进EPUB，每个一条`dc:subject`。书的配置可以在`listing`中带自己的规则：`platform`（检查中显示的名称）、`keywords`（`max`、`maxBytes`）、`description`（`maxChars`、`tags`）和`bannedTerms`。
+
 ## 检查
 
 生成封面时，凡是没能按要求做到的，都会报告出来。沙盒在封面面板的**检查**中显示，命令行打印出来，`buildCover`在`issues`中返回：
@@ -475,6 +564,12 @@ Postext · Open Source MIT License
     <tr><td><code>coverClipSkipped</code></td><td>按轮廓裁切的图片按整图绘制。</td></tr>
     <tr><td><code>coverBarcodeSize</code></td><td>条码要求小于80 %，已按80 %设置。</td></tr>
     <tr><td><code>coverBarcodeOutside</code></td><td>条码超出所在区域的安全区（<code>cover.barcode</code>）：可能被裁切或落在折痕上。条码仍留在指定位置。</td></tr>
+    <tr><td><code>pagesOutOfRange</code></td><td>页数超出配置的<code>accepts.pages</code>允许的范围。</td></tr>
+    <tr><td><code>spineTextTooFewPages</code></td><td>书的页数少于平台对书脊文字的规定（<code>spineText.minPages</code>）：书脊留空。</td></tr>
+    <tr><td><code>spineEstimated</code></td><td>配置中的书脊是估算值：请与平台的模板对比。</td></tr>
+    <tr><td><code>coverBarcodeZoneBusy</code></td><td>设计中的项目落在平台的条码框内，会被条码框盖住。</td></tr>
+    <tr><td><code>listingKeywordsTooMany</code>、<code>listingKeywordTooLong</code>、<code>listingKeywordRepeated</code>、<code>listingKeywordInTitle</code>、<code>listingKeywordBanned</code></td><td>销售页面的关键词违反平台的规则（<a href="#图书的销售页面">图书的销售页面</a>）。</td></tr>
+    <tr><td><code>listingDescriptionTooLong</code>、<code>listingDescriptionTag</code>、<code>listingDescriptionLink</code></td><td>销售页面的简介太长、用了平台不接受的标签，或含有地址。</td></tr>
     <tr><td><code>coverVersionMissing</code>、<code>coverSheetMissing</code></td><td>书中没有这个版本，或者版本没有这张版面。</td></tr>
   </tbody>
 </table>
@@ -488,11 +583,12 @@ Postext · Open Source MIT License
 侧栏中的**封面**面板管理印刷版本及其封面：
 
 - **版本**：**添加平装**或**添加精装**，然后是每个版本的名称、装订、ISBN、附加码和全套ISBN，勒口或护封，书壳的材料，印厂给定的书脊，书脊文字的方向以及能印文字的最窄书脊。**此版本的尺寸**只为这个版本覆盖配置中的尺寸。
-- **版面**：显示哪张版面（封面或封壳、护封、前环衬或后环衬），以及它的页数、书脊和尺寸。在精装书的各张版面上，**本版面的设计**选择用书的封面设计，还是用它自己的设计（`cover.sheets`）；环衬可以前后两张共用一个设计，也可以只给其中一张。自己的设计一开始是书的设计的副本。
+- **版面**：显示哪张版面（封面或封壳、护封、前环衬或后环衬），以及它的页数、书脊、尺寸和以毫米、英寸或像素表示的各区域尺寸，还有每类参考线各带一个开关的**显示参考线**。在精装书的各张版面上，**本版面的设计**选择用书的封面设计，还是用它自己的设计（`cover.sheets`）；环衬可以前后两张共用一个设计，也可以只给其中一张。自己的设计一开始是书的设计的副本。
 - **文字**：每个区域和每个文本框一个Markdown编辑器。封面和书脊显示它们从第一章的前置元数据取来的内容，直到打开**自定文字**为止，此后和其他字段一样保存一个框的文字。在精装书的书壳、护封和环衬上，**仅本版面的文字**把这个字段写成只用于那张版面的框（`sheet="…"`），在那里代替共用的文字。接排另一个框其余文字的框会显示这一点，而不是编辑器。
 - **在版面上设计**：**在版面上编辑**把版面变成设计器。文本框、色块、半透明层、书目、图片、标志和工艺从它的工具栏添加，在版面上拖动和调整大小，吸附到折线、安全区和彼此（按住Alt关闭吸附）。方向键把所选项目移动1 mm，按住Shift移动10 mm。**图层**列出文字下方的项目、文本框、文字上方的项目、标志和工艺，并调整它们的顺序。所选项目的字段设置它的位置、颜色、不透明度、图片如何填充框、圆角半径、边框、渐变和阴影、超出镜像出血后的处理、是否随区域缩放，以及它的路径、轮廓或裁切。给文本框改名时，它在封面Markdown中的文字随之移动。选中的文本框可以锚定到某个区域或另一个框（**锚定到**、锚点和偏移），把文字续排到另一个框（**文字续排到**），随文字增高到某个高度，并把文字缩小到最小尺寸。
 - **丛书**：丛书的名称和ISBN，以及它的**书目**：按顺序排列的各本书，每本有id和图片；**本书在书目中**指定就是本书的那一项（`collection.volume`）。
-- **印厂文件**：**下载版面PDF**，按书的PDF设置（色彩空间、输出配置文件、PDF/X）写出；**下载封面图**，以图片形式下载封面。
+- **印厂文件**：**下载版面PDF**，按书的PDF设置（色彩空间、输出配置文件、PDF/X）写出；**下载封面图**，以图片形式下载封面；**校样 PNG**，带参考线的整张版面。
+- **销售页面**：在带销售页面规则的平台配置上，显示前置元数据中的关键词和简介。
 - **检查**：上面列出的检查。
 - **印厂配置**：从内置配置复制并按印厂尺寸调整的装订配置，每个尺寸可以按毫米、按成品尺寸的比例或按开本分档设定，并显示对这本书的实际数值；带供应商和商品名的纸张配置；以及用于`.postext-production.json`文件的**导出配置**和**导入配置**。
 
@@ -512,7 +608,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version`选择版本（默认第一个），`--sheet`选择版面（`cover`、`jacket`、`endpaper-front`或`endpaper-back`）。路径以`.png`、`.jpg`或`.webp`结尾，或给出`--format`时，画出一个区域而不是写PDF：默认是封面，除非`--zone`指定别的区域（`back`、`spine`、`flapFront`、`flapBack`，或表示整张版面的`sheet`）。PDF选项（`--color-space`、`--pdfx`、`--profile`等）的用法与`postext pdf`相同。加上`--json`时，结果中有一个`cover`条目，带版本、版面及其以mm计的尺寸（`widthMm`、`heightMm`、`spineMm`），用来把计算出的书脊和印厂给的书脊对比。见[命令行](/zh/docs/command-line)。
+`--print-version`选择版本（默认第一个），`--sheet`选择版面（`cover`、`jacket`、`endpaper-front`或`endpaper-back`）。路径以`.png`、`.jpg`或`.webp`结尾，或给出`--format`时，画出一个区域而不是写PDF：默认是封面，除非`--zone`指定别的区域（`back`、`spine`、`flapFront`、`flapBack`，或表示整张版面的`sheet`）。PDF选项（`--color-space`、`--pdfx`、`--profile`等）的用法与`postext pdf`相同。加上`--json`时，结果中有一个`cover`条目，带版本、版面及其以mm计的尺寸（`widthMm`、`heightMm`、`spineMm`），用来把计算出的书脊和印厂给的书脊对比。`--guides`按给定的`--dpi`画出整张版面及其裁切线、折线、安全区和条码框，作为校样。见[命令行](/zh/docs/command-line)。
 
 ## 在代码中
 

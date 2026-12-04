@@ -261,10 +261,15 @@ Markdown di copertina li omette. Vedi
   dipinge un pannello invece di scrivere il PDF: la prima di copertina, a meno
   che `--zone` non indichi `back`, `spine`, `flapFront`, `flapBack` o `sheet`
   per il foglio intero. `--dpi` e `--quality` valgono come per `image`.
+- `--guides`, con un percorso d’immagine: il foglio intero come prova, con il
+  taglio, le pieghe, le aree di sicurezza e il riquadro del codice a barre
+  disegnati sopra, al `--dpi` indicato.
 - Le opzioni di `pdf` (`--pdfx`, `--profile`, `--color-space`…) valgono per il PDF.
 
 I controlli della copertina (un dorso troppo sottile per il testo, pagine bianche
-aggiunte dalle segnature, un ISBN illeggibile) vengono stampati come avvisi.
+aggiunte dalle segnature, un ISBN illeggibile, un numero di pagine fuori
+dall’intervallo di una piattaforma di stampa su richiesta, le parole chiave e la
+descrizione della scheda di vendita) vengono stampati come avvisi.
 
 ### image e images
 

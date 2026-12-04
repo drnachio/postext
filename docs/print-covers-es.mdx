@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Cubiertas para imprenta',
   description: 'Las versiones impresas de un libro, cada una con su encuadernación, su ISBN y su lomo; los perfiles de encuadernación y de papel de la imprenta; el pliego de cubierta con sus solapas, la sobrecubierta, las tapas y las guardas; el diseño de la cubierta y sus acabados; su texto en Markdown; y la cubierta desde el Sandbox, la línea de comandos y el código',
   lang: 'es',
-  lastUpdated: '2026-11-23',
+  lastUpdated: '2026-12-04',
   readingTime: '21 min',
   order: 42,
   plainSummary: "Esta página trata de la cubierta de un libro impreso: el pliego que envuelve las páginas, con la contracubierta, el lomo y la cubierta, y a veces solapas, una sobrecubierta o guardas. Un libro puede imprimirse en varias versiones, por ejemplo en rústica y en cartoné, y cada versión tiene su encuadernación y su ISBN. Postext calcula el ancho del lomo a partir del número de páginas y del papel, y monta el pliego al tamaño que pide la imprenta, con el sangrado y las marcas de plegado. El diseño de la cubierta está en los ajustes y sus textos en un documento Markdown, y el título y el autor salen de los datos del propio libro. La página explica cómo hacer todo esto en el Sandbox, desde la línea de comandos y desde el código.",
@@ -452,6 +452,95 @@ Un marco que nombra un pliego con `sheet` se compone solo en ese pliego, y allí
 
 Un libro cuya colección no tiene catálogo no recibe nada en su lugar.
 
+## Impresión bajo demanda
+
+Postext trae perfiles de encuadernación para tres plataformas de impresión bajo demanda. Cada uno lleva las reglas de la plataforma: cómo mide el lomo, cuántas páginas admite, dónde puede ir el texto y, en KDP, la caja de su código de barras y las reglas de la ficha de venta del libro. Una versión que nombra uno de estos perfiles compone su cubierta según la plantilla de la plataforma, sin copiar ninguna medida:
+
+```ts
+production: {
+  versions: [{ id: 'kdp', name: 'KDP paperback', binding: 'kdp-paperback-cream' }],
+},
+```
+
+<table>
+  <thead>
+    <tr><th>Perfiles</th><th>Lomo</th><th>Páginas</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>kdp-paperback-white</code>, <code>-cream</code>, <code>-groundwood</code>, <code>-standard-color</code>, <code>-premium-color</code></td><td>Páginas × el grosor por página que da KDP (blanco 0,002252 in, crema 0,0025 in, prensa 0,00235 in, color estándar 0,002252 in, color prémium 0,002347 in).</td><td>24–828 en blanco y en color prémium, 24–776 en crema, 24–812 en prensa, 72–600 en color estándar.</td></tr>
+    <tr><td><code>kdp-hardcover-white</code>, <code>-cream</code>, <code>-premium-color</code></td><td>Páginas × el grosor por página, más 4,8 mm por los cartones. Cada cartón mide 5 mm más de ancho y 6 mm más de alto que el formato, con 15 mm de vuelta.</td><td>75–550.</td></tr>
+    <tr><td><code>ingramspark-paperback-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>Una estimación a partir de las páginas por pulgada del papel (444 en crema, 512 en blanco de 50 lb, 377 en blanco de 70 lb): IngramSpark no publica ninguna fórmula.</td><td>18–1050 en crema, 18–1200 en blanco, 18–900 en blanco de 70 lb.</td></tr>
+    <tr><td><code>ingramspark-hardcover-creme</code>, <code>-white</code>, <code>-white-70</code></td><td>La misma estimación más los cartones.</td><td>18–840.</td></tr>
+    <tr><td><code>lulu-paperback</code></td><td>Páginas ÷ 444 + 0,06 in.</td><td>Cualquiera.</td></tr>
+    <tr><td><code>lulu-casewrap</code></td><td>La tabla de Lulu por número de páginas, de 0,25 in hasta 84 páginas a 2,0625 in hasta 800.</td><td>24–800.</td></tr>
+  </tbody>
+</table>
+
+Los valores salen de las páginas de ayuda de cada plataforma, consultadas en diciembre de 2026. Las plataformas los cambian de vez en cuando, y manda siempre la plantilla de la propia plataforma. El número de páginas solo se redondea a par, así que no se añaden páginas en blanco para completar pliegos.
+
+Las revisiones siguen las reglas de la plataforma:
+
+- **Páginas fuera de rango**: un libro con menos o más páginas de las que admite el perfil (`accepts.pages`) recibe `pagesOutOfRange`.
+- **Sin texto en el lomo de los libros finos**: KDP no admite texto en el lomo por debajo de 79 páginas, e IngramSpark por debajo de 48 (`spineText.minPages`). El lomo queda en blanco y la revisión `spineTextTooFewPages` explica por qué. El `spineText.minPages` de la propia versión manda sobre el del perfil.
+- **Un lomo estimado**: en los perfiles de IngramSpark, la revisión `spineEstimated` da el ancho usado. Descarga la plantilla de la plataforma y, si su lomo es otro, escríbelo en el `spineOverride` de la versión.
+
+### La caja del código de barras
+
+KDP imprime su propio código de barras en una caja blanca de la contracubierta, de 2 × 1,2 in, a 0,25 in del pliegue del lomo y del pie (en un cartoné, a 0,25 in del cajo). El `barcodeBox` del perfil la describe: `width`, `height`, `fromSpine` y `fromFoot`, en mm, medidos desde el borde de la contracubierta que da al lomo y desde el pie, de modo que en un libro de derecha a izquierda queda al otro lado. El `barcodeBy` de la versión dice quién la rellena:
+
+- `'book'`: en la caja va el código de barras del propio libro, a partir del `isbn` de la versión. Es el valor predeterminado cuando la versión tiene ISBN.
+- `'printer'`: la caja queda libre para el código de barras de la plataforma. Es el valor predeterminado sin ISBN.
+
+En los dos casos, el marco de texto de la contracubierta termina por encima de la caja, y lo que el diseño coloque dentro (una imagen, una caja, un logotipo, una caja de texto) se señala como `coverBarcodeZoneBusy`, porque la caja blanca de la plataforma lo taparía.
+
+### Campos del perfil para una plataforma
+
+Un perfil del propio libro puede llevar las mismas reglas. Son opcionales, y la copia de uno de los perfiles que trae Postext las conserva:
+
+- `pageCaliper`: el grosor de una página, en mm. Si se indica, el lomo es páginas × este valor, y el papel del libro no cuenta.
+- `spineTable`: el lomo por número de páginas, una lista de `{ upToPages, mm }`. Se usa el primer escalón en que cabe el número de páginas, y el último sirve para cualquier número mayor.
+- `spineEstimated`: el lomo es una estimación, y la revisión lo dice.
+- `spineText`: `minPages` y `minSpine`, la regla de la plataforma para rotular el lomo; la de la versión manda sobre ella.
+- `accepts.pages`: el número de páginas mínimo (`min`) y máximo (`max`), después del redondeo.
+- `barcodeBox`: la caja de más arriba.
+- `measures.spineSafe`: cuánto se aparta el texto de los pliegues del lomo, cuando la plataforma da una cifra (KDP: 0,0625 in). Sin este campo, el margen de seguridad depende del ancho del lomo.
+- `measures.hingeClear`: una franja junto al lomo que queda sin texto (cartoné de KDP: 10 mm).
+- `listing`: las reglas de la plataforma para la ficha de venta, más abajo.
+
+### Las medidas del pliego, las guías y una prueba
+
+La sección **Pliego** del panel Cubierta da las medidas del pliego como una calculadora de impresión bajo demanda: el número de páginas, el pliego entero, el lomo y cada zona, en milímetros, pulgadas o píxeles a 300 ppp. **Mostrar guías** dibuja sobre el pliego el corte, los pliegues y los bordes de las zonas, las áreas seguras y la caja del código de barras, cada familia con su propio interruptor, para comprobar el diseño contra la plantilla de la plataforma sin tener abierto el diseñador.
+
+**Prueba PNG**, en **Archivos para la imprenta**, escribe el pliego entero a 300 ppp con las guías activadas dibujadas encima. Ponla junto a la plantilla de la plataforma para compararlas. La línea de comandos escribe la misma prueba con `--guides`:
+
+```bash
+postext cover book.postext --print-version kdp -o proof.png --guides
+```
+
+### La ficha de venta
+
+Los perfiles de KDP revisan también la ficha del libro en la tienda, que se toma del front matter del primer capítulo:
+
+```yaml
+---
+title: The Lantern Keeper
+author: Ada Lovelace
+keywords:
+  - lighthouse mystery
+  - cozy crime novel
+  - coastal fiction
+description: <p>On an island with one road and one light, the keeper has gone missing.</p>
+---
+```
+
+`keywords` es una lista, o una sola línea que se parte por `;` (o por `,` si no lleva ningún `;`). `description` es texto con algunas etiquetas HTML. Las revisiones señalan:
+
+- Más palabras clave de las que admite la plataforma (KDP: 7), y una palabra clave que pasa de su tamaño en bytes UTF-8 (KDP: 50). Una letra con tilde ocupa dos bytes, y un carácter chino o japonés, tres.
+- Una palabra clave que repite otra (para la tienda, un plural o una mayúscula no la hacen distinta), una que solo repite palabras del título o del autor, y una con una promesa o el nombre de un programa que la plataforma no permite (`bestseller`, `#1`, `Kindle Unlimited`…).
+- Una descripción que pasa de su longitud (KDP: 4000 caracteres, etiquetas incluidas), una etiqueta que la plataforma no admite (KDP admite `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) y una dirección web o de correo.
+
+La sección **Ficha de venta** del panel Cubierta muestra las palabras clave con su tamaño en bytes, y la descripción con lo que se ve en un móvil antes del enlace **Leer más**. Las palabras clave pasan también al EPUB, cada una en un `dc:subject`. Un perfil del libro puede llevar sus propias reglas en `listing`: `platform` (el nombre que dan las revisiones), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) y `bannedTerms`.
+
 ## Las revisiones
 
 Al componer una cubierta se informa de lo que no se ha podido hacer como se pedía. El Sandbox lo muestra en las **Revisiones** del panel Cubierta, la línea de comandos lo imprime y `buildCover` lo devuelve en `issues`:
@@ -475,6 +564,12 @@ Al componer una cubierta se informa de lo que no se ha podido hacer como se ped�
     <tr><td><code>coverClipSkipped</code></td><td>Las imágenes recortadas a un contorno se dibujaron enteras.</td></tr>
     <tr><td><code>coverBarcodeSize</code></td><td>El código de barras se pidió por debajo del 80 % y va al 80 %.</td></tr>
     <tr><td><code>coverBarcodeOutside</code></td><td>El código de barras se sale del área segura de su zona (<code>cover.barcode</code>): puede quedar cortado o caer en un pliegue. Se queda donde se puso.</td></tr>
+    <tr><td><code>pagesOutOfRange</code></td><td>El número de páginas queda fuera de lo que admite el <code>accepts.pages</code> del perfil.</td></tr>
+    <tr><td><code>spineTextTooFewPages</code></td><td>El libro tiene menos páginas de las que pide la regla de la plataforma para el texto del lomo (<code>spineText.minPages</code>): el lomo queda en blanco.</td></tr>
+    <tr><td><code>spineEstimated</code></td><td>El lomo del perfil es una estimación: compáralo con la plantilla de la plataforma.</td></tr>
+    <tr><td><code>coverBarcodeZoneBusy</code></td><td>Hay elementos del diseño dentro de la caja del código de barras de la plataforma, que los tapará.</td></tr>
+    <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Las palabras clave de la ficha incumplen las reglas de la plataforma (<a href="#la-ficha-de-venta">La ficha de venta</a>).</td></tr>
+    <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>La descripción de la ficha es demasiado larga, usa una etiqueta que la plataforma no admite o contiene una dirección.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>El libro no tiene esa versión, o la versión no tiene ese pliego.</td></tr>
   </tbody>
 </table>
@@ -488,11 +583,12 @@ El PDF de la cubierta pasa por el mismo [preflight](/es/docs/configuration-pdf-o
 El panel **Cubierta**, en la barra lateral, reúne las versiones impresas y su cubierta:
 
 - **Versiones**: **Añadir rústica** o **Añadir cartoné**, y luego el nombre de cada versión, su encuadernación, su ISBN, el complemento y el ISBN de la obra, sus solapas o su sobrecubierta, el material de las tapas, el lomo que da la imprenta, el sentido del texto del lomo y el lomo más estrecho que lo admite. **Medidas de esta versión** sustituye las del perfil solo para esa versión.
-- **Pliego**: qué pliego se muestra (cubierta o tapas, sobrecubierta, guarda delantera o trasera), con sus páginas, su lomo y su tamaño. En los pliegos de un cartoné, **Diseño de este pliego** elige entre el diseño de cubierta del libro y un diseño propio (`cover.sheets`), para las dos guardas o para una sola. Un diseño propio empieza como copia del diseño del libro.
+- **Pliego**: qué pliego se muestra (cubierta o tapas, sobrecubierta, guarda delantera o trasera), con sus páginas, su lomo, su tamaño y cada zona en milímetros, pulgadas o píxeles, y **Mostrar guías** con un interruptor por familia de guías. En los pliegos de un cartoné, **Diseño de este pliego** elige entre el diseño de cubierta del libro y un diseño propio (`cover.sheets`), para las dos guardas o para una sola. Un diseño propio empieza como copia del diseño del libro.
 - **Textos**: un editor de Markdown por zona y por caja de texto. La cubierta y el lomo muestran lo que toman del frontmatter del primer capítulo hasta que se activa **texto propio**, y entonces guardan el texto de un marco como los demás. En las tapas, la sobrecubierta y las guardas de un cartoné, **texto solo para este pliego** escribe el campo como un marco para ese pliego (`sheet="…"`), que allí ocupa el lugar del texto compartido. Una caja que recoge el resto del texto de otra lo indica en lugar de mostrar un editor.
 - **Diseño sobre el pliego**: **Editar sobre el pliego** convierte el pliego en el diseñador. Las cajas de texto, las cajas de color, los velos, los catálogos, las imágenes, los logotipos y los acabados se añaden desde su barra y se arrastran y redimensionan sobre el pliego, ajustándose a los pliegues, a las áreas seguras y entre sí (Alt desactiva el ajuste). Las flechas mueven el elemento seleccionado 1 mm, y 10 mm con Mayúsculas. **Capas** enumera los elementos bajo el texto, las cajas de texto, los elementos sobre el texto, los logotipos y los acabados, y los ordena. Los campos del elemento seleccionado fijan su posición, su color, su opacidad, cómo llena una imagen su caja, el radio de sus esquinas, su borde, su degradado y su sombra, qué hace pasado un sangrado en espejo, si se escala con su zona, y su trazado, su contorno o su recorte. Al cambiar el nombre de una caja de texto, su texto se mueve con ella en el Markdown de la cubierta. Una caja de texto seleccionada puede anclarse a una zona o a otra caja (**Anclada a**, el punto y el desplazamiento), seguir su texto en otra caja (**El texto sigue en**), crecer con su texto hasta una altura y reducir su texto hasta un tamaño mínimo.
 - **Colección**: el nombre y el ISBN de la colección, y su **Catálogo**: los títulos en orden, cada uno con su identificador y su imagen, y **Este libro en el catálogo** para el título que es este libro (`collection.volume`).
-- **Archivos para la imprenta**: **Descargar PDF del pliego**, escrito con los ajustes de PDF del libro (espacio de color, perfil de salida, PDF/X), y **Descargar la cubierta** como imagen.
+- **Archivos para la imprenta**: **Descargar PDF del pliego**, escrito con los ajustes de PDF del libro (espacio de color, perfil de salida, PDF/X); **Descargar la cubierta** como imagen; y **Prueba PNG**, el pliego entero con sus guías.
+- **Ficha de venta**: en un perfil de plataforma con reglas para la ficha, las palabras clave y la descripción del front matter.
 - **Revisiones**: las revisiones de más arriba.
 - **Perfiles de imprenta**: perfiles de encuadernación copiados de uno de los que trae Postext y ajustados a las medidas de una imprenta, cada medida en milímetros, como proporción del formato o por escalones de formato, con lo que resulta para este libro; perfiles de papel con su proveedor y su nombre comercial; y **Exportar perfiles** e **Importar perfiles** para el archivo `.postext-production.json`.
 
@@ -512,7 +608,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` elige la versión (la primera por defecto) y `--sheet` el pliego (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Una ruta que termina en `.png`, `.jpg` o `.webp`, o `--format`, pinta una zona en lugar del PDF: la cubierta, salvo que `--zone` nombre otra (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` para el pliego entero). Las opciones del PDF (`--color-space`, `--pdfx`, `--profile` y las demás) se aplican como en `postext pdf`. Con `--json`, el resultado lleva una entrada `cover` con la versión, el pliego y sus medidas en mm (`widthMm`, `heightMm`, `spineMm`), para comparar el lomo calculado con el de la imprenta. Véase [Línea de comandos](/es/docs/command-line).
+`--print-version` elige la versión (la primera por defecto) y `--sheet` el pliego (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Una ruta que termina en `.png`, `.jpg` o `.webp`, o `--format`, pinta una zona en lugar del PDF: la cubierta, salvo que `--zone` nombre otra (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` para el pliego entero). Las opciones del PDF (`--color-space`, `--pdfx`, `--profile` y las demás) se aplican como en `postext pdf`. Con `--json`, el resultado lleva una entrada `cover` con la versión, el pliego y sus medidas en mm (`widthMm`, `heightMm`, `spineMm`), para comparar el lomo calculado con el de la imprenta. `--guides` pinta el pliego entero al `--dpi` indicado con su corte, sus pliegues, sus áreas seguras y la caja del código de barras, como prueba. Véase [Línea de comandos](/es/docs/command-line).
 
 ## Desde el código
 

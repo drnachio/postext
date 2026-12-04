@@ -667,8 +667,10 @@ fait le panneau Couverture :
   jaquette ou une garde seule et y prend la place du texte partagé. C’est une
   étape de l’historique d’annulation.
 - `sandbox_cover_export` écrit la feuille en PDF pour l’imprimeur
-  (`format: "pdf"`, avec les constats du contrôle en amont) ou un panneau en
-  JPEG (`format: "jpeg"`, `zone`, `longSide`), téléchargé ou, avec
+  (`format: "pdf"`, avec les constats du contrôle en amont), un panneau en
+  JPEG (`format: "jpeg"`, `zone`, `longSide`) ou une épreuve de la feuille
+  entière à 300 ppp avec ses repères tracés (`format: "proof"`, `guides` :
+  `trim`, `folds`, `safe`, `barcode`), téléchargé ou, avec
   `deliver: "data"`, renvoyé encodé en base64.
 - `sandbox_cover_sheet_design` choisit la maquette avec laquelle est dessinée une
   feuille d’un relié, comme le fait « Maquette de cette feuille » :

@@ -701,9 +701,11 @@ es das Bedienfeld Umschlag tut:
   ein Vorsatz geschrieben und tritt dort an die Stelle des gemeinsamen Texts.
   Es ist ein Schritt im Verlauf zum Rückgängigmachen.
 - `sandbox_cover_export` schreibt den Bogen als PDF für die Druckerei
-  (`format: "pdf"`, mit den Befunden des Preflights) oder eine Fläche als JPEG
-  (`format: "jpeg"`, `zone`, `longSide`), heruntergeladen oder mit
-  `deliver: "data"` base64-kodiert zurückgegeben.
+  (`format: "pdf"`, mit den Befunden des Preflights), eine Fläche als JPEG
+  (`format: "jpeg"`, `zone`, `longSide`) oder einen Proof des ganzen Bogens
+  mit 300 dpi und seinen Hilfslinien (`format: "proof"`, `guides`: `trim`,
+  `folds`, `safe`, `barcode`), heruntergeladen oder mit `deliver: "data"`
+  base64-kodiert zurückgegeben.
 - `sandbox_cover_sheet_design` wählt die Gestaltung, mit der ein Bogen eines
   Hardcovers gezeichnet wird, wie es „Gestaltung dieses Bogens“ tut:
   `design: "book"` (die Umschlaggestaltung des Buchs), `"own"` (die des Bezugs

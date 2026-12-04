@@ -2765,12 +2765,21 @@ production
 │   ├─ caseMaterial   printed (default) | cloth
 │   ├─ overrides      { <measure>: mm } over the profile's, this version only
 │   ├─ spineOverride  mm, the printer's figure in place of the calculated spine
-│   └─ spineText      { direction: topToBottom (default, ISO 6357) | bottomToTop, minSpine: 6 }
+│   ├─ spineText      { direction: topToBottom (default, ISO 6357) | bottomToTop, minSpine: 6, minPages? }
+│   └─ barcodeBy      book | printer: on a profile with a barcodeBox, the book's EAN-13 in it, or left
+│                     clear for the platform's (default book with an isbn, else printer)
 ├─ bindings[]   BindingProfile  { id, name, printer?, style, signature?, measures?, accepts? }
 │   ├─ style      perfect | sewnSoftcover | caseFlat | caseRound
-│   ├─ signature  pages per signature (built-ins 16): the count is rounded up, blanks reported
-│   ├─ accepts    { trim: { min, max: { width, height } }, spine: { min, max } } mm
-│   └─ measures   Partial<BindingMeasures>, each a ProductionLength (below); the rest from the style
+│   ├─ signature  pages per signature (built-ins 16, print on demand 2): the count is rounded up, blanks reported
+│   ├─ accepts    { trim: { min, max: { width, height } }, spine: { min, max } } mm, pages: { min, max }
+│   ├─ measures   Partial<BindingMeasures>, each a ProductionLength (below); the rest from the style
+│   ├─ pageCaliper     mm per page; set, spine = pages × this (book's paper ignored)
+│   ├─ spineTable      [{ upToPages, mm }] finished spine by page count (last step serves beyond)
+│   ├─ spineEstimated  true: the spine is a guess, check `spineEstimated` says compare with the template
+│   ├─ spineText       { minPages?, minSpine? } the platform's lettering rule, under the version's
+│   ├─ barcodeBox      { width, height, fromSpine, fromFoot } mm on the back, from its spine edge and foot
+│   └─ listing         ListingRules { platform, keywords?: { max, maxBytes }, description?: { maxChars,
+│                      tags[] }, bannedTerms[] }: front matter keywords/description checked with the cover
 ├─ papers[]     PaperProfile  a folio paper ({ type, grammage, bulk, … }) + id, name, supplier, commercialName
 └─ collection   { name, isbn?, catalogue?: [{ id, title, resource? }], volume? }
                  isbn: printed beside the barcode of a version with no workIsbn; volume: the catalogue
@@ -2785,7 +2794,15 @@ BindingMeasures (mm, defaults)
               caseSpineAllowance 0, roundSpineAllowance 3 (caseRound)
   jacket:     jacketFoldAllowance 3, jacketFlapWidth {ratio 2/3, min 80}, jacketBleed 3
   endpapers:  endpaperGlueStrip 5, endpaperBleed 3
+  optional:   spineSafe (text from the spine folds; default by spine width), hingeClear (strip beside
+              the spine kept free of text)
 ```
+- Print-on-demand built-ins (#1774–#1777): `kdp-paperback-white|cream|groundwood|standard-color|premium-color`,
+  `kdp-hardcover-white|cream|premium-color`, `ingramspark-paperback-creme|white|white-70`,
+  `ingramspark-hardcover-creme|white|white-70` (spine estimated), `lulu-paperback`, `lulu-casewrap`
+  (spine table). A port bound for KDP names one as `binding` and keeps the barcode box clear or fills
+  it (`barcodeBy`); its listing goes in the first chapter's front matter: `keywords` (list, ≤ 7, ≤ 50
+  UTF-8 bytes each) and `description` (≤ 4,000 chars, b br em h4–h6 i li ol p strong u ul).
 - Spine = leaves × grammage × bulk / 1000 + `spineAllowance`, the pages counted as laid out and rounded
   up to the signature, each run of `:::paper` on its own stock over `folio.paper`. Put the source's
   real stock in `folio.paper` (grammage, bulk) or the spine will be wrong; when the printer gave the
@@ -2875,11 +2892,15 @@ cover
   nothing, itself, a loop, or below/above/beside a zone: stays on rect), `coverTextBoxNext`,
   `coverMirrorSkipped`, `coverMirrorCapped`, `coverClipSkipped`, `coverBarcodeSize`,
   `coverBarcodeOutside` (a `cover.barcode` place past the zone's safe area: kept, may be trimmed),
-  `coverIsbnInvalid` (the ISBN does not read: no barcode), and, with no cover built at all,
+  `coverIsbnInvalid` (the ISBN does not read: no barcode), `pagesOutOfRange`, `spineTextTooFewPages`
+  (spine left blank), `spineEstimated`, `coverBarcodeZoneBusy` (design items in the barcode box),
+  `listingKeywordsTooMany|TooLong|Repeated|InTitle|Banned`, `listingDescriptionTooLong|Tag|Link`, and,
+  with no cover built at all,
   `coverVersionMissing` (no such version id) and `coverSheetMissing` (the version has no such sheet:
   a jacket asked of a version without `flaps`, an endpaper of a softcover).
 - Output: `postext cover book.postext [--print-version ID] [--sheet cover|jacket|endpaper-front|endpaper-back]
-  -o cover.pdf` (or `-o front.jpg [--zone back|spine|…|sheet]`); `buildCover` from `postext/production`.
+  -o cover.pdf` (or `-o front.jpg [--zone back|spine|…|sheet]`, or `-o proof.png --guides` for the
+  whole sheet with trim, folds, safe areas and barcode box painted); `buildCover` from `postext/production`.
   `--json` adds `cover: { version, sheet, widthMm, heightMm, spineMm }` to the result. The first
   version is the default, and it is also the one Folio binds the book as.
 - `spineText.direction` defaults to `topToBottom` since 1.93; 1.92 rose (`bottomToTop`) when unset.
