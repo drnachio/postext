@@ -126,6 +126,19 @@ describe('layoutAnnotations', () => {
     expect(of(shapes[2]!, 'text').map((t) => t.text)).toEqual(['3']);
   });
 
+  it('cuts a long note label short to keep its flag in the margin', () => {
+    const [shape] = layoutAnnotations(doc, [{ id: 'n', kind: 'note', range: word('queen'), label: 'Which queen does the keeper mean here?' }], { measure: (t, font) => t.length * Number(/([\d.]+)px/.exec(font)![1]) * 0.55 });
+    const page = doc.pages[0]!;
+    const area = page.contentArea;
+    const flag = boxOf(of(shape!, 'polygon').find((p) => p.fill === shape!.color && p.opacity === undefined)!.points);
+    const [label] = of(shape!, 'text');
+    expect(label!.text.endsWith('…')).toBe(true);
+    expect(label!.text.length).toBeLessThan(20);
+    const inLeft = flag.x + flag.width <= area.x;
+    const inRight = flag.x >= area.x + area.width;
+    expect(inLeft || inRight).toBe(true);
+  });
+
   it('boxes a range with an outline', () => {
     const [shape] = layoutAnnotations(doc, [{ id: 'b', kind: 'box', range: word('queen') }]);
     const [poly] = of(shape!, 'polygon');

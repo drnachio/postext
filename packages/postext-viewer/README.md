@@ -1,0 +1,47 @@
+# postext-viewer
+
+An embeddable page viewer for [Postext](https://postext.dev/) documents, for hosts such as content management, editorial and review systems.
+
+It shows a laid-out document's pages in a scrolling column, painted on canvas. It reports what the reader selects and presses in terms of the Markdown the document was laid out from, draws annotation marks over the text (highlight, underline, strike, replacement, insertion, note, box), and gives the host its own layers over each page.
+
+The viewer keeps no records and knows nothing about people, roles or states. The host owns its annotations and decides what a selection or a press means.
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn.';
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+
+viewer.on('select', ({ range, text }) => {
+  // range: { start, end } in the Markdown
+  viewer.setAnnotations([...viewer.annotations, { id: crypto.randomUUID(), kind: 'highlight', range }]);
+});
+viewer.on('annotationclick', ({ annotation }) => openThread(annotation.id));
+```
+
+React:
+
+```jsx
+import { PostextViewer } from 'postext-viewer/react';
+
+<PostextViewer document={doc} markdown={markdown} annotations={marks} onSelect={(e) => setDraft(e.range)} style={{ height: '80vh' }} />
+```
+
+- **Selection.** Drag to select, double click for a word, Shift + arrow to move the end, Escape to clear. Copying puts the Markdown on the clipboard. `selectionchange` and `select` carry the range, its text and its rectangles on the pages.
+- **Presses.** `click` and `hover` give the page, the point in page px, the Markdown offset under it, the block, and the marks there.
+- **Marks.** `setAnnotations` takes the marks of `postext/annotate`. Each mark is also a labelled keyboard stop, and `annotationclick` fires for a pointer or a key.
+- **Layers.** A layer paints on a canvas in page coordinates (`paint`) or mounts DOM over the page (`mount`).
+- **Coordinates.** `pageToClient`, `clientToPage`, `rangeRects`, `pageElement`, `revealRange`, `revealAnnotation`, `goToPage`.
+- **Look.** Custom properties on `.postext-viewer`: `--pv-background`, `--pv-page-background`, `--pv-page-shadow`, `--pv-selection`, `--pv-focus`. `labels` translates what is announced.
+
+Load the document's fonts and register its images before the viewer paints, as for `renderPage`.
+
+Documentation: <https://postext.dev/docs/integration-viewer>.
+
+MIT licence.

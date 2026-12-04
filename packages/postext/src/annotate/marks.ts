@@ -380,6 +380,18 @@ function separateOverTexts(texts: OverText[]): void {
 
 /** Notes' flags, stacked in the margins of each page so that none covers
  *  another, each with a leader to the start of its range. */
+/** `label`, or as much of it as fits in `room` px with an ellipsis; the
+ *  note's number when not even a letter does. */
+function fitLabel(ctx: Ctx, label: string, font: string, size: number, room: number, fallback: string): string {
+  if (ctx.measure(label, font, size) <= room) return label;
+  const chars = [...label];
+  for (let n = chars.length - 1; n >= 1; n--) {
+    const cut = `${chars.slice(0, n).join('').trimEnd()}…`;
+    if (ctx.measure(cut, font, size) <= room) return cut;
+  }
+  return fallback;
+}
+
 function placeFlags(ctx: Ctx, flags: PendingFlag[], out: AnnotationShape[]): void {
   const groups = new Map<string, PendingFlag[]>();
   for (const f of flags) {
@@ -411,8 +423,11 @@ function placeFlags(ctx: Ctx, flags: PendingFlag[], out: AnnotationShape[]): voi
     // Sized from the text the notes mark.
     const size = Math.max(4, Math.max(...list.map((f) => f.piece.fontSize)) * 0.78);
     const font = `600 ${size}px ${ctx.family}`;
+    // Across a side margin a flag keeps within it: a longer label is cut
+    // short (the whole one stays the host's, on the annotation).
+    const across = horizontal ? (side === 'low' ? area.x : page.width - (area.x + area.width)) - size * 0.4 : Infinity;
     const items = list.map((f, i) => {
-      const label = f.a.label ?? String(i + 1);
+      const label = fitLabel(ctx, f.a.label ?? String(i + 1), font, size, Math.max(size * 1.6, across) - size, String(i + 1));
       const w = Math.max(size * 1.6, ctx.measure(label, font, size) + size);
       const h = size * 1.6;
       return { f, label, w, h };
