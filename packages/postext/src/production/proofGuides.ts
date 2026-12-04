@@ -48,8 +48,6 @@ export function coverGuideShapes(built: { sheet: ProductionSheet; barcodeBox?: S
 /** What of a 2D canvas context the painter uses: a browser's, an
  *  offscreen one or Node's. */
 export interface GuideCanvas {
-  save(): void;
-  restore(): void;
   beginPath(): void;
   moveTo(x: number, y: number): void;
   lineTo(x: number, y: number): void;
@@ -63,9 +61,10 @@ export interface GuideCanvas {
 }
 
 /** The guides painted on a canvas whose (0, 0) is the sheet's corner, at
- *  `k` px per mm. */
+ *  `k` px per mm. No text is drawn, so the state is set and put back by
+ *  hand rather than through save() and restore() (contextState.ts). */
 export function paintGuides(g: GuideCanvas, shapes: readonly GuideShape[], k: number): void {
-  g.save();
+  const was = { lineWidth: g.lineWidth, strokeStyle: g.strokeStyle, fillStyle: g.fillStyle };
   g.lineWidth = Math.max(1, k * 0.25);
   for (const s of shapes) {
     g.strokeStyle = GUIDE_COLOR[s.family];
@@ -84,5 +83,6 @@ export function paintGuides(g: GuideCanvas, shapes: readonly GuideShape[], k: nu
     }
     g.strokeRect(r.x * k, r.y * k, r.width * k, r.height * k);
   }
-  g.restore();
+  g.setLineDash([]);
+  Object.assign(g, was);
 }
