@@ -74,7 +74,8 @@ export function BindingProfileFields({ profile, trim, onChange }: {
               key={k}
               label={labels[`coverMeasure_${k}` as keyof SandboxLabels] as string}
               value={profile.measures?.[k]}
-              fallback={defaults[k]}
+              fallback={defaults[k] ?? 0}
+              {...(k === 'boardSetback' ? { min: -50 } : {})}
               trim={trim}
               onChange={(length) => onChange(setMeasure(profile, k, length))}
             />

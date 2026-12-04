@@ -145,9 +145,17 @@ export function buildCover(input: BuildCoverInput): BuiltCover | { issues: Build
   const names = coverSheetNames(kind, sheet);
   const collection = production?.collection;
   const design = withCatalogue(coverDesignFor(config.cover, names), collection);
+  // The platform's spine rule under the version's; a spine on too few
+  // pages to take lettering gets none.
+  const fewPages = read.warnings.some((w) => w.kind === 'spineTextTooFewPages');
+  const platformMin = read.profile.spineText?.minSpine;
+  const spineText: ProductionVersion['spineText'] =
+    fewPages ? { ...version.spineText, minSpine: Infinity }
+    : platformMin !== undefined && version.spineText?.minSpine === undefined ? { ...version.spineText, minSpine: platformMin }
+    : version.spineText;
   const made = coverPage(sheet, {
     ...(design ? { cover: design } : {}),
-    ...(version.spineText ? { spineText: version.spineText } : {}),
+    ...(spineText ? { spineText } : {}),
     ...(config.locale ? { locale: config.locale } : {}),
     ...(isbn ? { isbn } : {}),
     ...(isbn && version.isbnAddOn ? { isbnAddOn: version.isbnAddOn } : {}),

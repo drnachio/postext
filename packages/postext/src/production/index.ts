@@ -21,6 +21,7 @@ export type { BasicShape } from './shapes.js';
 export { COVER_FINISH_INKS } from './coverArt.js';
 export { workIsbnCaption } from './coverLabels.js';
 export { folioOfBook, folioVersionOf, productionFolioBinding } from './folio.js';
-export { DEFAULT_BINDING_MEASURES, BUILT_IN_BINDING_PROFILES, DEFAULT_SPINE_TEXT, defaultSpineText } from '../defaults/output/production.js';
+export { DEFAULT_BINDING_MEASURES, BUILT_IN_BINDING_PROFILES, GENERIC_BINDING_PROFILES, DEFAULT_SPINE_TEXT, defaultSpineText } from '../defaults/output/production.js';
+export { POD_BINDING_PROFILES } from '../defaults/output/podProfiles.js';
 export type * from '../types/output/production.js';
 export type * from '../types/output/cover.js';

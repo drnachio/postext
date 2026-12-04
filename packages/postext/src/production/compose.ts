@@ -126,7 +126,7 @@ export interface CoverPage {
 function frameFor(
   zone: SheetZone,
   sheet: ProductionSheet,
-  spineText: Required<NonNullable<ProductionVersion['spineText']>>,
+  spineText: Required<Pick<NonNullable<ProductionVersion['spineText']>, 'direction' | 'minSpine'>>,
   vertical?: 'top' | 'middle' | 'bottom',
   verticalLines = false,
 ): FrameConfig | undefined {

@@ -6614,6 +6614,10 @@ export interface SandboxLabels {
   coverCheckSignatureBlanks: string;
   coverCheckSpineTooThin: string;
   coverCheckProfileOutOfRange: string;
+  coverCheckPagesTooFew: string;
+  coverCheckPagesTooMany: string;
+  coverCheckSpineTextFewPages: string;
+  coverCheckSpineEstimated: string;
   coverCheckTextBoxName: string;
   coverCheckTextBoxAnchor: string;
   coverCheckTextBoxNext: string;
@@ -6772,6 +6776,8 @@ export interface SandboxLabels {
   coverMeasure_bleed: string;
   coverMeasure_safeMargin: string;
   coverMeasure_designMargin: string;
+  coverMeasure_spineSafe: string;
+  coverMeasure_hingeClear: string;
   coverMeasure_spineAllowance: string;
   coverMeasure_hingeScore: string;
   coverMeasure_flapWidth: string;

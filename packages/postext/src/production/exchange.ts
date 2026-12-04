@@ -26,7 +26,7 @@ const STYLES: ReadonlySet<string> = new Set<BindingStyle>(['perfect', 'sewnSoftc
 const MEASURES: ReadonlySet<string> = new Set<keyof BindingMeasures>([
   'spineAllowance', 'bleed', 'hingeScore', 'flapWidth', 'flapFoldInset', 'board', 'square', 'joint', 'turnIn',
   'boardSetback', 'caseSpineAllowance', 'roundSpineAllowance', 'jacketFoldAllowance', 'jacketFlapWidth', 'jacketBleed',
-  'endpaperGlueStrip', 'endpaperBleed', 'safeMargin', 'designMargin',
+  'endpaperGlueStrip', 'endpaperBleed', 'safeMargin', 'designMargin', 'spineSafe', 'hingeClear',
 ]);
 
 /** The file for these profiles. */
@@ -47,7 +47,8 @@ function validAccepts(v: unknown): boolean {
   if (!isRecord(v)) return false;
   const { trim, spine } = v;
   if (trim !== undefined && !(isRecord(trim) && (trim.min === undefined || isTrim(trim.min)) && (trim.max === undefined || isTrim(trim.max)))) return false;
-  if (spine !== undefined && !(isRecord(spine) && (spine.min === undefined || isNum(spine.min)) && (spine.max === undefined || isNum(spine.max)))) return false;
+  const range = (r: unknown) => r === undefined || (isRecord(r) && (r.min === undefined || isNum(r.min)) && (r.max === undefined || isNum(r.max)));
+  if (!range(spine) || !range(v.pages)) return false;
   return true;
 }
 
@@ -120,9 +121,25 @@ export function readBindingProfile(b: unknown, where: string, issues: Production
     delete binding.signature;
     issues.push({ where: `${where}.signature`, reason: 'badNumber' });
   }
+  if (binding.pageCaliper !== undefined && !(isNum(binding.pageCaliper) && binding.pageCaliper > 0)) {
+    delete binding.pageCaliper;
+    issues.push({ where: `${where}.pageCaliper`, reason: 'badNumber' });
+  }
+  if (binding.spineTable !== undefined && !(Array.isArray(binding.spineTable) && binding.spineTable.every((t) => isRecord(t) && isNum(t.upToPages) && isNum(t.mm)))) {
+    delete binding.spineTable;
+    issues.push({ where: `${where}.spineTable`, reason: 'badNumber' });
+  }
+  if (binding.spineEstimated !== undefined && typeof binding.spineEstimated !== 'boolean') delete binding.spineEstimated;
+  if (binding.spineText !== undefined && !(isRecord(binding.spineText) && (binding.spineText.minPages === undefined || isNum(binding.spineText.minPages)) && (binding.spineText.minSpine === undefined || isNum(binding.spineText.minSpine)))) {
+    delete binding.spineText;
+    issues.push({ where: `${where}.spineText`, reason: 'badNumber' });
+  }
   if (isRecord(binding.measures)) {
     for (const [key, value] of Object.entries(binding.measures)) {
-      if (!(MEASURES.has(key) && validLength(value))) {
+      // A board wider than the trim (KDP's case laminate) has a negative
+      // setback; every other measure is a length.
+      const ok = validLength(value) || (key === 'boardSetback' && typeof value === 'number' && Number.isFinite(value));
+      if (!(MEASURES.has(key) && ok)) {
         delete (binding.measures as Record<string, unknown>)[key];
         issues.push({ where: `${where}.measures.${key}`, reason: MEASURES.has(key) ? 'badNumber' : 'badMeasure' });
       }

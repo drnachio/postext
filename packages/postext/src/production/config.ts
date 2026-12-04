@@ -64,6 +64,7 @@ function readVersion(v: unknown, where: string, issues: ProductionImportIssue[])
     const st = out.spineText;
     check(st, 'direction', (x) => isText(x) && SPINE_DIRECTIONS.has(x), `${where}.spineText`, issues);
     check(st, 'minSpine', isNum, `${where}.spineText`, issues, 'badNumber');
+    check(st, 'minPages', isNum, `${where}.spineText`, issues, 'badNumber');
   } else check(out, 'spineText', () => false, where, issues);
   return out as unknown as ProductionVersion;
 }

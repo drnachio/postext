@@ -92,10 +92,11 @@ export function VersionFields({ production, version, measures, onChange }: {
               <NumberInput
                 key={k}
                 label={labels[`coverMeasure_${k}` as keyof SandboxLabels] as string}
-                value={Math.round((version.overrides?.[k] ?? measures[k]) * 100) / 100}
+                value={Math.round((version.overrides?.[k] ?? measures[k] ?? 0) * 100) / 100}
                 isDefault={version.overrides?.[k] === undefined}
                 onReset={() => onChange({ overrides: overridesWith(version, k, undefined) })}
-                min={0}
+                // A board wider than the trim has a negative setback.
+                min={k === 'boardSetback' ? -50 : 0}
                 max={200}
                 step={0.5}
                 suffix="mm"

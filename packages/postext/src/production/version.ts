@@ -11,7 +11,7 @@ import {
 } from './geometry.js';
 import { parseIsbn, type IsbnError } from './isbn.js';
 import { checkProfileAccepts, resolveBindingMeasures, type ProfileOutOfRangeWarning, type ResolvedBindingMeasures } from './measures.js';
-import { spineFromRuns, type PageRun, type SpineReading } from './spine.js';
+import { spineFromCaliper, spineFromRuns, spineFromTable, type PageRun, type SpineReading } from './spine.js';
 
 /** Whether a style is bound in a case: a jacket instead of flaps, and
  *  endpapers. */
@@ -23,7 +23,20 @@ export type ProductionWarning =
   | { kind: 'isbnInvalid'; isbn: string; error: IsbnError }
   | { kind: 'spineOverridden'; calculated: number; used: number }
   | { kind: 'signatureBlanks'; blanks: number }
-  | { kind: 'spineTooThinForText'; spine: number; minSpine: number };
+  | { kind: 'spineTooThinForText'; spine: number; minSpine: number }
+  | { kind: 'spineTextTooFewPages'; pages: number; minPages: number }
+  | { kind: 'pagesOutOfRange'; profile: string; pages: number; limit: number; side: 'min' | 'max' }
+  | { kind: 'spineEstimated'; profile: string; spine: number };
+
+/** The spine of a version's book by its profile: a step table, a
+ *  platform's thickness per page, or the book's own paper. */
+function readSpine(profile: BindingProfile, runs: readonly PageRun[], allowance: number): SpineReading {
+  const count = runs.reduce((n, r) => n + r.pages, 0);
+  if (profile.pageCaliper !== undefined) return spineFromCaliper(count, profile.signature, profile.pageCaliper, allowance);
+  const reading = spineFromRuns(runs, profile.signature, allowance);
+  if (profile.spineTable?.length) return { ...reading, spine: spineFromTable(profile.spineTable, reading.pages) };
+  return reading;
+}
 
 /** Everything that is manufactured for one version of a book. */
 export interface VersionSheets {
@@ -74,16 +87,25 @@ export function versionSheets(
   }
   const warnings: ProductionWarning[] = [];
   const m = resolveBindingMeasures(profile, trim, version.overrides);
-  const reading = spineFromRuns(runs, profile.signature, m.spineAllowance);
+  const reading = readSpine(profile, runs, m.spineAllowance);
   const used = version.spineOverride ?? reading.spine;
   if (version.spineOverride !== undefined) warnings.push({ kind: 'spineOverridden', calculated: reading.spine, used });
+  else if (profile.spineEstimated) warnings.push({ kind: 'spineEstimated', profile: profile.id, spine: reading.spine });
   if (reading.blanks > 0) warnings.push({ kind: 'signatureBlanks', blanks: reading.blanks });
   warnings.push(...checkProfileAccepts(profile, trim, used));
+  const pages = profile.accepts?.pages;
+  if (pages?.min !== undefined && reading.pages < pages.min) warnings.push({ kind: 'pagesOutOfRange', profile: profile.id, pages: reading.pages, limit: pages.min, side: 'min' });
+  if (pages?.max !== undefined && reading.pages > pages.max) warnings.push({ kind: 'pagesOutOfRange', profile: profile.id, pages: reading.pages, limit: pages.max, side: 'max' });
+  // A step table gives the case's finished spine: no boards are added.
+  const tabled = !!profile.spineTable?.length && version.spineOverride === undefined;
+  const caseSpineOf = (spine: number) => (tabled ? spine : caseSpineWidth(spine, profile.style, m));
   // The spine that is lettered: the cover's on a softcover, the case's
   // (boards and allowances added to the pages) on a hardcover.
-  const lettered = isCaseBinding(profile.style) ? caseSpineWidth(used, profile.style, m) : used;
-  const minSpine = version.spineText?.minSpine ?? DEFAULT_SPINE_TEXT.minSpine;
+  const lettered = isCaseBinding(profile.style) ? caseSpineOf(used) : used;
+  const minSpine = version.spineText?.minSpine ?? profile.spineText?.minSpine ?? DEFAULT_SPINE_TEXT.minSpine;
+  const minPages = version.spineText?.minPages ?? profile.spineText?.minPages;
   if (lettered < minSpine) warnings.push({ kind: 'spineTooThinForText', spine: lettered, minSpine });
+  else if (minPages !== undefined && reading.pages < minPages) warnings.push({ kind: 'spineTextTooFewPages', pages: reading.pages, minPages });
 
   let isbn13: string | undefined;
   if (version.isbn) {
@@ -98,7 +120,7 @@ export function versionSheets(
   if (!isCaseBinding(profile.style)) {
     return { ...base, spine: { ...reading, used }, cover: side(softcoverSheet(trim, used, m, !!version.flaps)) };
   }
-  const caseSpine = caseSpineWidth(used, profile.style, m);
+  const caseSpine = caseSpineOf(used);
   return {
     ...base,
     spine: { ...reading, used, caseSpine },
