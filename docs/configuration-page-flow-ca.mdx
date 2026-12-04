@@ -289,6 +289,12 @@ Aquests paràmetres van a `headings.balancing`.
       <td>Omple amb els seus propis paràgrafs una columna que les regles de vídues i orfes han deixat una línia curta: també els paràgrafs en bandera poden ocupar una línia més, un de justificat no pot obrir cap línia més que <code>bodyText.maxWordSpacing</code> ni que la seva pròpia línia més oberta, i si cap no guanya la línia, se'n compon un amb una línia menys perquè el tall següent la reculli. Només es conserva si les pàgines acaben amb menys columnes curtes.</td>
     </tr>
     <tr>
+      <td><code>shrinkListSpacing</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Recupera l'espai fora de retícula d'una llista en una columna on l'últim element de llista queda a una fracció de línia de cabre-hi una línia més: primer el marge superior i després, per igual, l'espai entre els elements, només el que la línia necessita i quan les regles d'òrfenes i vídues conserven aquella línia. No actua amb notes al peu citades a les línies de l'element, en una columna amb text que envolta, ni damunt d'una llista que obre a la retícula (<code>snapTopToGrid</code>). Desactivat per defecte, perquè els documents ja maquetats conservin les pàgines.</td>
+    </tr>
+    <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>

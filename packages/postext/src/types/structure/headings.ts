@@ -417,6 +417,7 @@ export interface ResolvedHeadingsConfig {
     trackParagraphs: boolean;
     maxTracking: number;
     fillShortColumns: boolean;
+    shrinkListSpacing: boolean;
     trailing: boolean;
     trailingStep: TrailingStep;
     beforeSpan: boolean;

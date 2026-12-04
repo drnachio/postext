@@ -74,6 +74,7 @@ export const HeadingsSection = memo(function HeadingsSection() {
   const isBalTrackDefault = headings.balancing.trackParagraphs === DEFAULT_COLUMN_BALANCING.trackParagraphs;
   const isBalMaxTrackingDefault = headings.balancing.maxTracking === DEFAULT_COLUMN_BALANCING.maxTracking;
   const isBalFillShortDefault = headings.balancing.fillShortColumns === DEFAULT_COLUMN_BALANCING.fillShortColumns;
+  const isBalShrinkListDefault = headings.balancing.shrinkListSpacing === DEFAULT_COLUMN_BALANCING.shrinkListSpacing;
   const isBalTrailingDefault = headings.balancing.trailing === DEFAULT_COLUMN_BALANCING.trailing;
   const isBalBeforeSpanDefault = headings.balancing.beforeSpan === DEFAULT_COLUMN_BALANCING.beforeSpan;
   const isBalClosingBoxDefault = headings.balancing.closingBox === DEFAULT_COLUMN_BALANCING.closingBox;
@@ -468,6 +469,16 @@ export const HeadingsSection = memo(function HeadingsSection() {
                 tooltip={labels.balanceFillShortColumnsTooltip}
                 isDefault={isBalFillShortDefault}
                 onReset={() => resetBalancingField('fillShortColumns')}
+              />
+              <ToggleSwitch
+                label={labels.balanceShrinkListSpacing}
+                checked={headings.balancing.shrinkListSpacing}
+                onChange={(v) =>
+                  updateHeadings({ balancing: { ...raw?.balancing, shrinkListSpacing: v } })
+                }
+                tooltip={labels.balanceShrinkListSpacingTooltip}
+                isDefault={isBalShrinkListDefault}
+                onReset={() => resetBalancingField('shrinkListSpacing')}
               />
               <ToggleSwitch
                 label={labels.balanceTrailing}

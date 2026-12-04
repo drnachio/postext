@@ -57,6 +57,7 @@ export const DEFAULT_COLUMN_BALANCING = {
   trackParagraphs: true,
   maxTracking: 10,
   fillShortColumns: false,
+  shrinkListSpacing: false,
   trailing: true,
   trailingStep: 'lines' as TrailingStep,
   beforeSpan: true,

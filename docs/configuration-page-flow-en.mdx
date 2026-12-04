@@ -289,6 +289,12 @@ These settings live under `headings.balancing`.
       <td>Fill a column the widow and orphan rules left a line short with its own paragraphs: ragged paragraphs may run a line long too, a justified one may set no line looser than <code>bodyText.maxWordSpacing</code> or than its own loosest line, and when none gains the line, one is set a line shorter so the split after it takes the line. Kept only when the pages end with fewer short columns.</td>
     </tr>
     <tr>
+      <td><code>shrinkListSpacing</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Take back a list's off-grid space in a column whose last list item is a fraction of a line short of one more line: its top margin first, then the space between its items, evenly, by just what the line needs, when the orphan and widow rules keep that line. Not with footnotes cited in the item's lines, in a column with text wrap, nor above a list that opens on the grid (<code>snapTopToGrid</code>). Off by default, so documents already laid out keep their pages.</td>
+    </tr>
+    <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>

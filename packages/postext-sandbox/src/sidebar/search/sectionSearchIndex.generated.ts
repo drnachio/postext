@@ -1959,6 +1959,8 @@ export const SECTION_SEARCH_KEYS: Record<SettingsSectionId, SectionSearchKeys> =
       'balanceMaxLooseParagraphsTooltip',
       'balanceMaxTracking',
       'balanceMaxTrackingTooltip',
+      'balanceShrinkListSpacing',
+      'balanceShrinkListSpacingTooltip',
       'balanceTrackParagraphs',
       'balanceTrackParagraphsTooltip',
       'balanceTrailing',

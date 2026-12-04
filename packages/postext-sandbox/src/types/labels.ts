@@ -2063,6 +2063,8 @@ export interface SandboxLabels {
   balanceMaxTrackingTooltip: string;
   balanceFillShortColumns: string;
   balanceFillShortColumnsTooltip: string;
+  balanceShrinkListSpacing: string;
+  balanceShrinkListSpacingTooltip: string;
 
   // Canvas viewport toolbar
   zoomIn: string;

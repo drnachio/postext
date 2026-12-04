@@ -289,6 +289,12 @@ Esses ajustes ficam em `headings.balancing`.
       <td>Preenche com os próprios parágrafos uma coluna que as regras de viúvas e órfãs deixaram uma linha curta: parágrafos não justificados também podem ganhar uma linha, um justificado não abre nenhuma linha mais que <code>bodyText.maxWordSpacing</code> nem mais que sua própria linha mais aberta, e quando nenhum ganha a linha, um é composto com uma linha a menos para que a quebra seguinte a receba. Só é mantido se as páginas terminam com menos colunas curtas.</td>
     </tr>
     <tr>
+      <td><code>shrinkListSpacing</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>Recupera o espaço fora da grade de uma lista numa coluna cujo último item fica a uma fração de linha de caber mais uma linha: primeiro a margem superior, depois, por igual, o espaço entre os itens, só o que a linha precisa e quando as regras de órfãs e viúvas mantêm essa linha. Não atua com notas de rodapé citadas nas linhas do item, numa coluna com texto contornando, nem acima de uma lista que abre na grade (<code>snapTopToGrid</code>). Desativado por padrão, para que documentos já diagramados mantenham suas páginas.</td>
+    </tr>
+    <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>

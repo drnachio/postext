@@ -2607,6 +2607,8 @@
     "balanceMaxTrackingTooltip": "Limite superiore di quel tracking, in millesimi di em per carattere (10 = 0,01 em, la tolleranza editoriale consueta)",
     "balanceFillShortColumns": "Riempi le colonne corte",
     "balanceFillShortColumnsTooltip": "Riempie con i propri paragrafi una colonna che le regole su vedove e orfane hanno lasciato corta di una riga: un paragrafo si allunga di una riga senza superare la spaziatura massima tra le parole, oppure uno viene composto con una riga in meno perché l’interruzione successiva la riprenda. Si mantiene solo se le pagine finiscono con meno colonne corte",
+    "balanceShrinkListSpacing": "Recuperare lo spazio degli elenchi",
+    "balanceShrinkListSpacingTooltip": "Quando una voce di elenco lascia la colonna a una frazione di riga dal contenerne una in più, riduce in quella colonna il margine superiore dell'elenco e lo spazio tra le voci, solo quanto serve alla riga, perché la riga resti. Disattivato per impostazione predefinita: i libri già impaginati mantengono le loro pagine",
     "zoomIn": "Ingrandisci",
     "zoomOut": "Riduci",
     "fitWidth": "Adatta alla larghezza della pagina",

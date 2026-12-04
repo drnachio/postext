@@ -444,8 +444,10 @@ export interface ResolvedCalloutBlock {
  *  - `afterFloat` — a grid line under a float band heading the column;
  *  - `looseParagraph` — a paragraph re-broken a line long (plus tracking
  *    when word spacing alone could not gain the line), or with
- *    `fillShortColumns` (#1236) a line short. */
-export type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | 'afterDisplay' | 'afterFloat' | 'looseParagraph';
+ *    `fillShortColumns` (#1236) a line short;
+ *  - `listSpacing` — off-grid list space taken back so the item at the
+ *    column's foot keeps one more line (`shrinkListSpacing`, #1768). */
+export type BalanceLever = 'trailingCallout' | 'flexFigure' | 'heading' | 'listEnd' | 'afterDisplay' | 'afterFloat' | 'looseParagraph' | 'listSpacing';
 
 /** Column balancing on a character grid (`VDTDocument.gridBalancing`,
  *  #632). */
@@ -481,6 +483,9 @@ export interface VDTBalancing {
    *  paragraph set a line short); the block's `letterSpacing` is the same
    *  value in px. */
   tracking?: number;
+  /** `listSpacing`: px of list spacing taken back in the column, above
+   *  this item and above the items before it (#1768). */
+  spaceTaken?: number;
 }
 
 export interface VDTColumn {

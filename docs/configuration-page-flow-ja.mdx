@@ -289,6 +289,12 @@ export const metadata = {
       <td>ウィドウ・オーファンの規則で1行短く残った段を、その段自身の段落で埋めます。行末なりゆきの段落も1行長く組めるようになり、両端揃えの段落はどの行も <code>bodyText.maxWordSpacing</code> またはその段落でもっとも広い行より広く組みません。どの段落も1行増やせないときは、1つを1行短く組み、次の段との分割にその行を引き受けさせます。短い段が減る場合にだけ採用されます。</td>
     </tr>
     <tr>
+      <td><code>shrinkListSpacing</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>段の最後のリスト項目が、あと1行入るのに1行未満だけ足りないとき、その段でリストのグリッド外の間隔を詰めます。まずリストの上マージン、次に項目間の間隔を均等に、その行に必要な分だけ、孤立行・泣き別れの規則がその行を残す場合にのみ詰めます。項目の行に脚注の参照があるとき、回り込みのある段、グリッド上で始まるリスト（<code>snapTopToGrid</code>）の上では働きません。既定ではオフで、組版済みの文書のページは変わりません。</td>
+    </tr>
+    <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>

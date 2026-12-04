@@ -16,6 +16,7 @@ import { columnCursorY, wrapInsetSteps, sameInsetsFrom, insetsBefore, settleColu
 import { raggedLooseLines } from '../../../text/raggedLines.js';
 import { headingLineSpanBand } from '../../../text/lineSpan.js';
 import { onGridAbove, regainsUnder } from '../../passHelpers.js';
+import { planListSpacingShrink, applyListSpacingShrink } from './listSpacing.js';
 
 /** What createLineRoom takes from around the loop. */
 export interface LineRoomDeps {
@@ -232,6 +233,52 @@ export function createLineRoom(deps: LineRoomDeps) {
       const costOf = (k: number): number => noteCosts[Math.min(k, noteCosts.length - 1)]!;
       while (lineTurn.linesPerAvailable > 0 && lineTurn.linesPerAvailable * style.lineHeightPx + costOf(lineTurn.linesPerAvailable) > curCol.availableHeight - lineTurn.spacingBefore + 0.01) {
         lineTurn.linesPerAvailable--;
+      }
+    }
+    // `headings.balancing.shrinkListSpacing` (#1768): a list item that would
+    // leave the column a fraction of a line short of one more line takes
+    // the list's off-grid space back in the column, when the line stays.
+    if (
+      vdtType === 'listItem'
+      && !lineTurn.isFirstInColumn
+      && !noteCosts
+      && lineSpan === undefined
+      && !(curCol.exclusions && curCol.exclusions.length > 0)
+      && resolved.headings.balancing.enabled
+      && resolved.headings.balancing.shrinkListSpacing
+    ) {
+      const listsCfg = blockMeasureCtx.resolved;
+      const lists = listKind === 'ordered' ? listsCfg.orderedLists : listsCfg.unorderedLists;
+      const plan = planListSpacingShrink({
+        col: curCol,
+        spacingBefore: lineTurn.spacingBefore,
+        opensList: prevNonMarkerBlock(contentBlocks, blockTurn.blockIdx)?.type !== 'listItem',
+        snapTop: lists.snapTopToGrid === true,
+        lineCount: blockTurn.remainingLines.length,
+        lineHeight: style.lineHeightPx,
+        canSplit: blockTurn.canSplit,
+        split: {
+          avoidOrphans: resolved.bodyText.avoidOrphans && resolved.bodyText.avoidOrphansInLists,
+          orphanMinLines: resolved.bodyText.orphanMinLines,
+          orphanPenalty: resolved.bodyText.orphanPenalty,
+          avoidWidows: resolved.bodyText.avoidWidows && resolved.bodyText.avoidWidowsInLists,
+          widowMinLines: resolved.bodyText.widowMinLines,
+          widowPenalty: resolved.bodyText.widowPenalty,
+          slackWeight: resolved.bodyText.slackWeight,
+        },
+      });
+      if (plan) {
+        applyListSpacingShrink(curCol, plan);
+        lineTurn.spacingBefore -= plan.fromSpacing;
+        lineTurn.effectiveAvailable = curCol.availableHeight - lineTurn.spacingBefore;
+        lineTurn.linesPerAvailable = Math.floor((curCol.availableHeight - lineTurn.spacingBefore + 0.01) / style.lineHeightPx);
+        lineTurn.balancing = {
+          levers: [...(lineTurn.balancing?.levers ?? []), 'listSpacing'],
+          spaceAbove: lineTurn.balancing?.spaceAbove ?? 0,
+          ...(lineTurn.balancing?.extraLines !== undefined ? { extraLines: lineTurn.balancing.extraLines } : {}),
+          ...(lineTurn.balancing?.tracking !== undefined ? { tracking: lineTurn.balancing.tracking } : {}),
+          spaceTaken: plan.total,
+        };
       }
     }
     // Math display blocks carry their natural pixel height on the single

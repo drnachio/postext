@@ -289,6 +289,12 @@ export const metadata = {
       <td>用本栏自己的段落填满被孤行、寡行规则留短一行的栏：不齐右的段落也可以多排一行；两端对齐的段落每一行的字间距都不超过 <code>bodyText.maxWordSpacing</code> 或该段原本最松的一行；若没有段落能多排一行，就把其中一段少排一行，让其后的断栏接住这一行。只有当页面的短栏因此变少时才保留。</td>
     </tr>
     <tr>
+      <td><code>shrinkListSpacing</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>当某栏最后一个列表项距离再容纳一行只差不到一行时，收回该栏中列表不在基线网格上的间距：先收回列表的上边距，再平均收回条目之间的间距，只收回这一行所需的量，且仅在孤行与寡行规则保留这一行时生效。条目的行中引用了脚注、栏中有文字绕排，或列表从网格线开始（<code>snapTopToGrid</code>）时不起作用。默认关闭，已排好的文档页面保持不变。</td>
+    </tr>
+    <tr>
       <td><code>trailing</code></td>
       <td><code>boolean</code></td>
       <td><code>true</code></td>
