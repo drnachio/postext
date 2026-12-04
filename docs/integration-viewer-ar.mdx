@@ -45,38 +45,148 @@ viewer.on('select', ({ range, text }) => {
 
 ## الخيارات
 
-| الخيار | الافتراضي | ما يفعله |
-|---|---|---|
-| `document` | | المستند المُخرَج. |
-| `markdown` | | ملف Markdown الذي أُخرج منه: يلزم لتحديد الكلمة بالنقر المزدوج، وللنص المحدَّد، وللنسخ. |
-| `annotations` | `[]` | علامات من `postext/annotate`. |
-| `zoom` | `'fit-width'` | رقم (CSS px لكل px صفحة)، أو `'fit-width'` أو `'fit-page'`. |
-| `minZoom`، `maxZoom` | 0.1، 8 | حدود التكبير الرقمي. |
-| `gap` | 16 | CSS px بين الصفحات وحولها. |
-| `trim` | `false` | يعرض الصفحات مقصوصة، بلا نزف ولا علامات قص. وتبقى الإحداثيات إحداثيات الورقة. |
-| `selectable` | `true` | هل يحدّد السحب النص. |
-| `overscan` | 2 | الصفحات التي تُرسم بعد الصفحات الظاهرة، على كل جانب. |
-| `render` | | خيارات `renderPageToCanvas` (`singleInk`، `printPreview`، `finishes`…). |
-| `geometry` | | `{ ownChapter }` لفصل من كتاب (انظر [النص على الصفحة](/ar/docs/integration-geometry#الفصول-والكتب)). |
-| `marks` | | خيارات `layoutAnnotations` (`fontFamily`، `noteSide`، `paper`…). |
-| `layers` | `[]` | طبقات النظام المضيف، من الأسفل إلى الأعلى. |
-| `labels` | الإنجليزية | ما يعلنه العارض ويسمّيه، بلغة النظام المضيف. |
-| `copyText` | ملف Markdown | `(range, markdown) => string`: ما يضعه النسخ في الحافظة. |
+<table>
+  <thead>
+    <tr>
+      <th>الخيار</th>
+      <th>الافتراضي</th>
+      <th>ما يفعله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td></td>
+      <td>المستند المُخرَج.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td></td>
+      <td>ملف Markdown الذي أُخرج منه: يلزم لتحديد الكلمة بالنقر المزدوج، وللنص المحدَّد، وللنسخ.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>[]</code></td>
+      <td>علامات من <code>postext/annotate</code>.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td>رقم (CSS px لكل px صفحة)، أو <code>'fit-width'</code> أو <code>'fit-page'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code>، <code>maxZoom</code></td>
+      <td>0.1، 8</td>
+      <td>حدود التكبير الرقمي.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td>16</td>
+      <td>CSS px بين الصفحات وحولها.</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>false</code></td>
+      <td>يعرض الصفحات مقصوصة، بلا نزف ولا علامات قص. وتبقى الإحداثيات إحداثيات الورقة.</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>true</code></td>
+      <td>هل يحدّد السحب النص.</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td>2</td>
+      <td>الصفحات التي تُرسم بعد الصفحات الظاهرة، على كل جانب.</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td></td>
+      <td>خيارات <code>renderPageToCanvas</code> (<code>singleInk</code>، <code>printPreview</code>، <code>finishes</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td></td>
+      <td><code>&#123; ownChapter &#125;</code> لفصل من كتاب (انظر <a href="/ar/docs/integration-geometry#الفصول-والكتب">النص على الصفحة</a>).</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td></td>
+      <td>خيارات <code>layoutAnnotations</code> (<code>fontFamily</code>، <code>noteSide</code>، <code>paper</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>[]</code></td>
+      <td>طبقات النظام المضيف، من الأسفل إلى الأعلى.</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td>الإنجليزية</td>
+      <td>ما يعلنه العارض ويسمّيه، بلغة النظام المضيف.</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td>ملف Markdown</td>
+      <td><code>(range, markdown) =&gt; string</code>: ما يضعه النسخ في الحافظة.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## الأحداث
 
 تعيد `viewer.on(type, handler)` دالة تزيل المعالج.
 
-| الحدث | متى | ما يحمله |
-|---|---|---|
-| `selectionchange` | تغيّر التحديد، وأثناء السحب أيضًا. | `range` (أو `null`)، `text`، `rects` |
-| `select` | اكتمل تحديد: أُفلت المؤشر، أو نُقرت كلمة نقرًا مزدوجًا، أو Shift مع سهم. | الشيء نفسه |
-| `click` | نقرة على صفحة. | `pageIndex`، `x`، `y` (px الصفحة)، `offset`، `chapter`، `blockId`، `annotations` (المعرّفات، العليا أولًا)، `originalEvent` |
-| `hover` | انتقل المؤشر إلى كتلة أخرى أو علامات أخرى. | ما يحمله `click` |
-| `annotationclick` | نُقرت علامة، بالمؤشر أو بلوحة المفاتيح. | `id`، `annotation`، `pageIndex`، `originalEvent` |
-| `pagechange` | تغيّرت الصفحة الأكثر ظهورًا. | `pageIndex` |
-| `zoomchange` | تغيّر التكبير (باستدعاء، أو بتغيير الحجم في وضع ملاءمة). | `zoom` |
-| `render` | رُسمت صفحة. | `pageIndex` |
+<table>
+  <thead>
+    <tr>
+      <th>الحدث</th>
+      <th>متى</th>
+      <th>ما يحمله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>تغيّر التحديد، وأثناء السحب أيضًا.</td>
+      <td><code>range</code> (أو <code>null</code>)، <code>text</code>، <code>rects</code></td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>اكتمل تحديد: أُفلت المؤشر، أو نُقرت كلمة نقرًا مزدوجًا، أو Shift مع سهم.</td>
+      <td>الشيء نفسه</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>نقرة على صفحة.</td>
+      <td><code>pageIndex</code>، <code>x</code>، <code>y</code> (px الصفحة)، <code>offset</code>، <code>chapter</code>، <code>blockId</code>، <code>annotations</code> (المعرّفات، العليا أولًا)، <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>انتقل المؤشر إلى كتلة أخرى أو علامات أخرى.</td>
+      <td>ما يحمله <code>click</code></td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>نُقرت علامة، بالمؤشر أو بلوحة المفاتيح.</td>
+      <td><code>id</code>، <code>annotation</code>، <code>pageIndex</code>، <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>تغيّرت الصفحة الأكثر ظهورًا.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>تغيّر التكبير (باستدعاء، أو بتغيير الحجم في وضع ملاءمة).</td>
+      <td><code>zoom</code></td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>رُسمت صفحة.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+  </tbody>
+</table>
 
 تُرسم الصفحات الأولى في الإطار الذي يلي `createViewer`، فالمعالجات المضافة
 بعده مباشرة تسمع أول `render` وأول `pagechange`.
@@ -98,20 +208,64 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
 
 ## الدوال
 
-| الدالة | ما تفعله |
-|---|---|
-| `setDocument(doc, markdown?)` | تعرض إخراجًا جديدًا (بعد تعديل). وتُحفظ الصفحة الظاهرة وإزاحات التحديد والعلامات. |
-| `setMarkdown(md)` | تغيّر Markdown بلا إخراج جديد. |
-| `setAnnotations(list)`، `annotations` | تستبدل العلامات. |
-| `setSelection(range)`، `selection` | تحدّد نطاقًا من الشيفرة، أو تمسح التحديد بـ`null`. |
-| `setZoom(zoom)`، `zoom` | تكبّر مع إبقاء الموضع ظاهرًا. |
-| `goToPage(i)`، `pageIndex` | تمرّر إلى صفحة. |
-| `revealRange(range)`، `revealAnnotation(id)` | تمرّر حتى يظهر نطاق أو علامة. وتعيد false حين لا يكون على أي صفحة. |
-| `rangeRects(range)` | `rangeRects` على المستند المعروض. |
-| `pageToClient(page, x, y)`، `clientToPage(x, y)` | من px الصفحة إلى px منفذ العرض وبالعكس، لوضع النوافذ المنبثقة. |
-| `pageElement(i)` | عنصر الصفحة. |
-| `addLayer(layer)`، `removeLayer(id)`، `refreshLayers()` | طبقات النظام المضيف. |
-| `destroy()` | تزيل العارض وتحرّر لوحات Canvas الخاصة به. |
+<table>
+  <thead>
+    <tr>
+      <th>الدالة</th>
+      <th>ما تفعله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(doc, markdown?)</code></td>
+      <td>تعرض إخراجًا جديدًا (بعد تعديل). وتُحفظ الصفحة الظاهرة وإزاحات التحديد والعلامات.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(md)</code></td>
+      <td>تغيّر Markdown بلا إخراج جديد.</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(list)</code>، <code>annotations</code></td>
+      <td>تستبدل العلامات.</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range)</code>، <code>selection</code></td>
+      <td>تحدّد نطاقًا من الشيفرة، أو تمسح التحديد بـ<code>null</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom)</code>، <code>zoom</code></td>
+      <td>تكبّر مع إبقاء الموضع ظاهرًا.</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(i)</code>، <code>pageIndex</code></td>
+      <td>تمرّر إلى صفحة.</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range)</code>، <code>revealAnnotation(id)</code></td>
+      <td>تمرّر حتى يظهر نطاق أو علامة. وتعيد false حين لا يكون على أي صفحة.</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range)</code></td>
+      <td><code>rangeRects</code> على المستند المعروض.</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(page, x, y)</code>، <code>clientToPage(x, y)</code></td>
+      <td>من px الصفحة إلى px منفذ العرض وبالعكس، لوضع النوافذ المنبثقة.</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(i)</code></td>
+      <td>عنصر الصفحة.</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer)</code>، <code>removeLayer(id)</code>، <code>refreshLayers()</code></td>
+      <td>طبقات النظام المضيف.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>تزيل العارض وتحرّر لوحات Canvas الخاصة به.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## طبقات النظام المضيف
 
@@ -172,13 +326,36 @@ createViewer(el, {
 يضيف العارض ورقة أنماط صغيرة واحدة. اضبط هذه الخصائص المخصّصة على الحاوية
 أو على أي عنصر سلف لها:
 
-| الخاصية | الافتراضي |
-|---|---|
-| `--pv-background` | `#e8e6e1` |
-| `--pv-page-background` | `#fff` |
-| `--pv-page-shadow` | ظل ناعم من طبقتين |
-| `--pv-selection` | `rgb(47 111 214 / .3)` |
-| `--pv-focus` | `#2f6fd6` |
+<table>
+  <thead>
+    <tr>
+      <th>الخاصية</th>
+      <th>الافتراضي</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td>ظل ناعم من طبقتين</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214 / .3)</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## React
 

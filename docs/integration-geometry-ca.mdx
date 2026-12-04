@@ -47,15 +47,44 @@ Un rang dona un tros per cada tram de línia: un rang que es parteix entre dues
 línies en dona dos, i un que travessa un salt de pàgina, dos trossos en dues
 pàgines. Cada tros té:
 
-| Camp | Què és |
-|---|---|
-| `pageIndex` | La pàgina on és. |
-| `blockId` | El bloc on és (un paràgraf, un títol, el bloc d'una cel·la de taula, una bafarada). |
-| `rect` | Els seus límits alineats amb els eixos al full: n'hi ha prou per a un ressaltat en una pàgina sense girar. |
-| `quad` | Les seves quatre cantonades en l'ordre de la mateixa línia (a dalt a l'esquerra, a dalt a la dreta, a baix a la dreta, a baix a l'esquerra segons avança la línia). En una pàgina vertical o en un marc girat no és un rectangle del full: dibuixa el polígon. |
-| `baseline` | La línia de base sota el tros, del principi al final. Un subratllat la segueix. |
-| `upright` | Activat quan `rect` coincideix exactament amb el tros. |
-| `fontSize` | El cos del text en px, per a les marques que componen text propi. |
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Què és</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td>La pàgina on és.</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td>El bloc on és (un paràgraf, un títol, el bloc d'una cel·la de taula, una bafarada).</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td>Els seus límits alineats amb els eixos al full: n'hi ha prou per a un ressaltat en una pàgina sense girar.</td>
+    </tr>
+    <tr>
+      <td><code>quad</code></td>
+      <td>Les seves quatre cantonades en l'ordre de la mateixa línia (a dalt a l'esquerra, a dalt a la dreta, a baix a la dreta, a baix a l'esquerra segons avança la línia). En una pàgina vertical o en un marc girat no és un rectangle del full: dibuixa el polígon.</td>
+    </tr>
+    <tr>
+      <td><code>baseline</code></td>
+      <td>La línia de base sota el tros, del principi al final. Un subratllat la segueix.</td>
+    </tr>
+    <tr>
+      <td><code>upright</code></td>
+      <td>Activat quan <code>rect</code> coincideix exactament amb el tros.</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td>El cos del text en px, per a les marques que componen text propi.</td>
+    </tr>
+  </tbody>
+</table>
 
 Per ressaltar una selecció en una pàgina pintada amb `renderPage`:
 

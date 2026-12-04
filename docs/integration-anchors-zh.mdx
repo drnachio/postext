@@ -57,12 +57,32 @@ switch (found.status) {
 
 每种回答怎样处理，由宿主系统决定。常见的做法：
 
-| 状态 | 典型的宿主系统 |
-|---|---|
-| `exact` | 显示评论。 |
-| `moved` | 在新范围处显示，并存下新锚点（`textAnchor(newMarkdown, found)`）。 |
-| `ambiguous` | 列为“待定位”，并高亮各个候选位置。 |
-| `orphaned` | 保留在讨论串中，标为已与文字脱离。 |
+<table>
+  <thead>
+    <tr>
+      <th>状态</th>
+      <th>典型的宿主系统</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>显示评论。</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>在新范围处显示，并存下新锚点（<code>textAnchor(newMarkdown, found)</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>列为“待定位”，并高亮各个候选位置。</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>保留在讨论串中，标为已与文字脱离。</td>
+    </tr>
+  </tbody>
+</table>
 
 ## 写入修改：`applyEdits`
 

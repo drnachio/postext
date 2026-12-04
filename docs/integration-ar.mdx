@@ -24,12 +24,37 @@ export const metadata = {
 تجيب واجهة التكامل البرمجية عن أربعة أسئلة بلغة Markdown الذي كُتب به
 الكتاب:
 
-| السؤال | الجواب | أين |
-|---|---|---|
-| أين يقع هذا النطاق من النص على الصفحات؟ | مستطيلات مُدارة، واحد لكل قطعة من السطر، على أي صفحة وفي أي اتجاه للكتابة | [النص على الصفحة](/ar/docs/integration-geometry) |
-| أي إزاحة من النص، وأي كلمة، وأي كتلة تقع تحت هذه النقطة؟ | `caretAt`، `wordAt`، `blockAt` | [النص على الصفحة](/ar/docs/integration-geometry) |
-| أين نص التعليق الآن بعد أن عدّله المؤلف؟ | مراسٍ مع سياقها، يُعثر عليها مطابقةً أو منقولةً أو ملتبسةً أو يتيمة؛ وتعديلات تحمل معها بقية المراسي | [المراسي والتعديلات](/ar/docs/integration-anchors) |
-| كيف أرسم تظليلًا أو شطبًا أو استبدالًا أو ملاحظة؟ | علامات موضوعة في إطار النص نفسه، تُرسم على Canvas أو تُكتب SVG، ويُعثر عليها تحت نقطة | [علامات التعليق](/ar/docs/integration-marks) |
+<table>
+  <thead>
+    <tr>
+      <th>السؤال</th>
+      <th>الجواب</th>
+      <th>أين</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>أين يقع هذا النطاق من النص على الصفحات؟</td>
+      <td>مستطيلات مُدارة، واحد لكل قطعة من السطر، على أي صفحة وفي أي اتجاه للكتابة</td>
+      <td><a href="/ar/docs/integration-geometry">النص على الصفحة</a></td>
+    </tr>
+    <tr>
+      <td>أي إزاحة من النص، وأي كلمة، وأي كتلة تقع تحت هذه النقطة؟</td>
+      <td><code>caretAt</code>، <code>wordAt</code>، <code>blockAt</code></td>
+      <td><a href="/ar/docs/integration-geometry">النص على الصفحة</a></td>
+    </tr>
+    <tr>
+      <td>أين نص التعليق الآن بعد أن عدّله المؤلف؟</td>
+      <td>مراسٍ مع سياقها، يُعثر عليها مطابقةً أو منقولةً أو ملتبسةً أو يتيمة؛ وتعديلات تحمل معها بقية المراسي</td>
+      <td><a href="/ar/docs/integration-anchors">المراسي والتعديلات</a></td>
+    </tr>
+    <tr>
+      <td>كيف أرسم تظليلًا أو شطبًا أو استبدالًا أو ملاحظة؟</td>
+      <td>علامات موضوعة في إطار النص نفسه، تُرسم على Canvas أو تُكتب SVG، ويُعثر عليها تحت نقطة</td>
+      <td><a href="/ar/docs/integration-marks">علامات التعليق</a></td>
+    </tr>
+  </tbody>
+</table>
 
 يجمع [عارض الصفحات](/ar/docs/integration-viewer) (`postext-viewer`)
 الأربعة معًا: يعرض الصفحات في عمود قابل للتمرير، ويبلّغ عن التحديدات
@@ -56,12 +81,32 @@ export const metadata = {
 
 ## الحزم
 
-| المدخل | لأي غرض |
-|---|---|
-| `postext` | `rangeRects`، `caretRect`، `caretAt`، `wordAt`، `blockAt`، `wordRangeAt`، إلى جانب `buildDocument` و`renderPage` و`sourceAt` |
-| `postext/geometry` | الدوال نفسها، ومعها القطع التي بُنيت منها (وضع السطور، وعناوين أشرطة صفحات الافتتاح، ومصفوفات الإطارات)، لنظام مضيف يرسم مؤشر الكتابة بنفسه |
-| `postext/annotate` | `textAnchor`، `resolveAnchor`، `applyEdits`، `mapOffset`، `layoutAnnotations`، `paintAnnotations`، `annotationsSvg`، `annotationAt` |
-| `postext-viewer` | `createViewer`، العارض القابل للتضمين؛ و`<PostextViewer>` من `postext-viewer/react` |
+<table>
+  <thead>
+    <tr>
+      <th>المدخل</th>
+      <th>لأي غرض</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext</code></td>
+      <td><code>rangeRects</code>، <code>caretRect</code>، <code>caretAt</code>، <code>wordAt</code>، <code>blockAt</code>، <code>wordRangeAt</code>، إلى جانب <code>buildDocument</code> و<code>renderPage</code> و<code>sourceAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/geometry</code></td>
+      <td>الدوال نفسها، ومعها القطع التي بُنيت منها (وضع السطور، وعناوين أشرطة صفحات الافتتاح، ومصفوفات الإطارات)، لنظام مضيف يرسم مؤشر الكتابة بنفسه</td>
+    </tr>
+    <tr>
+      <td><code>postext/annotate</code></td>
+      <td><code>textAnchor</code>، <code>resolveAnchor</code>، <code>applyEdits</code>، <code>mapOffset</code>، <code>layoutAnnotations</code>، <code>paintAnnotations</code>، <code>annotationsSvg</code>، <code>annotationAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td><code>createViewer</code>، العارض القابل للتضمين؛ و<code>&lt;PostextViewer&gt;</code> من <code>postext-viewer/react</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ```sh
 npm install postext postext-viewer

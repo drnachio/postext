@@ -72,12 +72,32 @@ distingeix. Quan el text no és enlloc, la resposta és `orphaned`.
 Què cal fer amb cada resposta ho decideix el sistema. Algunes opcions
 habituals:
 
-| Estat | Un sistema típic |
-|---|---|
-| `exact` | Mostra el comentari. |
-| `moved` | El mostra al rang nou i desa la nova àncora (`textAnchor(newMarkdown, found)`). |
-| `ambiguous` | El posa a la llista de «sense lloc» amb els candidats ressaltats. |
-| `orphaned` | El conserva al fil, marcat com a desenganxat del text. |
+<table>
+  <thead>
+    <tr>
+      <th>Estat</th>
+      <th>Un sistema típic</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>Mostra el comentari.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>El mostra al rang nou i desa la nova àncora (<code>textAnchor(newMarkdown, found)</code>).</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>El posa a la llista de «sense lloc» amb els candidats ressaltats.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>El conserva al fil, marcat com a desenganxat del text.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Escriure canvis: `applyEdits`
 

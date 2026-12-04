@@ -47,38 +47,148 @@ qu’utilise le document avant que la visionneuse ne peigne
 
 ## Options
 
-| Option | Par défaut | Ce qu’elle fait |
-|---|---|---|
-| `document` | | Le document mis en page. |
-| `markdown` | | Le Markdown à partir duquel il a été mis en page : nécessaire pour les mots au double clic, le texte sélectionné et la copie. |
-| `annotations` | `[]` | Les marques de `postext/annotate`. |
-| `zoom` | `'fit-width'` | Un nombre (px CSS par px de page), `'fit-width'` ou `'fit-page'`. |
-| `minZoom`, `maxZoom` | 0.1, 8 | Les bornes d’un zoom numérique. |
-| `gap` | 16 | Px CSS entre les pages et autour d’elles. |
-| `trim` | `false` | Affiche les pages rognées, sans fond perdu ni traits de coupe. Les coordonnées restent celles de la feuille. |
-| `selectable` | `true` | Si un glissé sélectionne du texte. |
-| `overscan` | 2 | Pages peintes au-delà de celles qui sont visibles, de chaque côté. |
-| `render` | | Options de `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
-| `geometry` | | `{ ownChapter }` pour un chapitre de livre (voir [Le texte sur la page](/fr/docs/integration-geometry#chapitres-et-livres)). |
-| `marks` | | Options de `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
-| `layers` | `[]` | Calques de l’hôte, du dessous vers le dessus. |
-| `labels` | anglais | Ce que la visionneuse annonce et nomme, dans la langue de l’hôte. |
-| `copyText` | le Markdown | `(range, markdown) => string` : ce qu’une copie met dans le presse-papiers. |
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Par défaut</th>
+      <th>Ce qu’elle fait</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td></td>
+      <td>Le document mis en page.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td></td>
+      <td>Le Markdown à partir duquel il a été mis en page : nécessaire pour les mots au double clic, le texte sélectionné et la copie.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>[]</code></td>
+      <td>Les marques de <code>postext/annotate</code>.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td>Un nombre (px CSS par px de page), <code>'fit-width'</code> ou <code>'fit-page'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code>, <code>maxZoom</code></td>
+      <td>0.1, 8</td>
+      <td>Les bornes d’un zoom numérique.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td>16</td>
+      <td>Px CSS entre les pages et autour d’elles.</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>false</code></td>
+      <td>Affiche les pages rognées, sans fond perdu ni traits de coupe. Les coordonnées restent celles de la feuille.</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>true</code></td>
+      <td>Si un glissé sélectionne du texte.</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td>2</td>
+      <td>Pages peintes au-delà de celles qui sont visibles, de chaque côté.</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td></td>
+      <td>Options de <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td></td>
+      <td><code>&#123; ownChapter &#125;</code> pour un chapitre de livre (voir <a href="/fr/docs/integration-geometry#chapitres-et-livres">Le texte sur la page</a>).</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td></td>
+      <td>Options de <code>layoutAnnotations</code> (<code>fontFamily</code>, <code>noteSide</code>, <code>paper</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>[]</code></td>
+      <td>Calques de l’hôte, du dessous vers le dessus.</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td>anglais</td>
+      <td>Ce que la visionneuse annonce et nomme, dans la langue de l’hôte.</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td>le Markdown</td>
+      <td><code>(range, markdown) =&gt; string</code> : ce qu’une copie met dans le presse-papiers.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Événements
 
 `viewer.on(type, handler)` renvoie une fonction qui retire le gestionnaire.
 
-| Événement | Quand | Contient |
-|---|---|---|
-| `selectionchange` | La sélection a changé, y compris pendant un glissé. | `range` (ou `null`), `text`, `rects` |
-| `select` | Une sélection a été faite : pointeur relâché, mot double-cliqué, Maj + flèche. | la même chose |
-| `click` | Un clic sur une page. | `pageIndex`, `x`, `y` (px de page), `offset`, `chapter`, `blockId`, `annotations` (identifiants, celle du dessus d’abord), `originalEvent` |
-| `hover` | Le pointeur est passé sur un autre bloc ou sur d’autres marques. | la même chose que `click` |
-| `annotationclick` | Une marque a été activée, au pointeur ou au clavier. | `id`, `annotation`, `pageIndex`, `originalEvent` |
-| `pagechange` | La page la plus visible a changé. | `pageIndex` |
-| `zoomchange` | Le zoom a changé (un appel, un redimensionnement en mode ajusté). | `zoom` |
-| `render` | Une page a été peinte. | `pageIndex` |
+<table>
+  <thead>
+    <tr>
+      <th>Événement</th>
+      <th>Quand</th>
+      <th>Contient</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>La sélection a changé, y compris pendant un glissé.</td>
+      <td><code>range</code> (ou <code>null</code>), <code>text</code>, <code>rects</code></td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>Une sélection a été faite : pointeur relâché, mot double-cliqué, Maj + flèche.</td>
+      <td>la même chose</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>Un clic sur une page.</td>
+      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (px de page), <code>offset</code>, <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (identifiants, celle du dessus d’abord), <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>Le pointeur est passé sur un autre bloc ou sur d’autres marques.</td>
+      <td>la même chose que <code>click</code></td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>Une marque a été activée, au pointeur ou au clavier.</td>
+      <td><code>id</code>, <code>annotation</code>, <code>pageIndex</code>, <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>La page la plus visible a changé.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>Le zoom a changé (un appel, un redimensionnement en mode ajusté).</td>
+      <td><code>zoom</code></td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>Une page a été peinte.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Les premières pages sont peintes à l’image qui suit `createViewer`, si bien
 que les gestionnaires ajoutés juste après reçoivent le premier `render` et le
@@ -101,20 +211,64 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
 
 ## Méthodes
 
-| Méthode | Ce qu’elle fait |
-|---|---|
-| `setDocument(doc, markdown?)` | Affiche une nouvelle mise en page (après une modification). La page visible, les positions de la sélection et les marques sont conservées. |
-| `setMarkdown(md)` | Change le Markdown sans nouvelle mise en page. |
-| `setAnnotations(list)`, `annotations` | Remplace les marques. |
-| `setSelection(range)`, `selection` | Sélectionne une plage depuis le code, ou efface la sélection avec `null`. |
-| `setZoom(zoom)`, `zoom` | Zoome en gardant visible l’endroit affiché. |
-| `goToPage(i)`, `pageIndex` | Fait défiler jusqu’à une page. |
-| `revealRange(range)`, `revealAnnotation(id)` | Fait défiler une plage ou une marque jusqu’à ce qu’elle soit visible. Faux quand elle n’est sur aucune page. |
-| `rangeRects(range)` | `rangeRects` sur le document affiché. |
-| `pageToClient(page, x, y)`, `clientToPage(x, y)` | Des px de page aux px de la fenêtre et retour, pour placer des fenêtres contextuelles. |
-| `pageElement(i)` | L’élément d’une page. |
-| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Calques de l’hôte. |
-| `destroy()` | Retire la visionneuse et libère ses canvas. |
+<table>
+  <thead>
+    <tr>
+      <th>Méthode</th>
+      <th>Ce qu’elle fait</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(doc, markdown?)</code></td>
+      <td>Affiche une nouvelle mise en page (après une modification). La page visible, les positions de la sélection et les marques sont conservées.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(md)</code></td>
+      <td>Change le Markdown sans nouvelle mise en page.</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(list)</code>, <code>annotations</code></td>
+      <td>Remplace les marques.</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range)</code>, <code>selection</code></td>
+      <td>Sélectionne une plage depuis le code, ou efface la sélection avec <code>null</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
+      <td>Zoome en gardant visible l’endroit affiché.</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(i)</code>, <code>pageIndex</code></td>
+      <td>Fait défiler jusqu’à une page.</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code></td>
+      <td>Fait défiler une plage ou une marque jusqu’à ce qu’elle soit visible. Faux quand elle n’est sur aucune page.</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range)</code></td>
+      <td><code>rangeRects</code> sur le document affiché.</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(page, x, y)</code>, <code>clientToPage(x, y)</code></td>
+      <td>Des px de page aux px de la fenêtre et retour, pour placer des fenêtres contextuelles.</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(i)</code></td>
+      <td>L’élément d’une page.</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer)</code>, <code>removeLayer(id)</code>, <code>refreshLayers()</code></td>
+      <td>Calques de l’hôte.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>Retire la visionneuse et libère ses canvas.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Calques de l’hôte
 
@@ -176,13 +330,36 @@ createViewer(el, {
 La visionneuse ajoute une petite feuille de style. Définissez ces propriétés
 personnalisées sur le conteneur ou sur l’un de ses ancêtres :
 
-| Propriété | Par défaut |
-|---|---|
-| `--pv-background` | `#e8e6e1` |
-| `--pv-page-background` | `#fff` |
-| `--pv-page-shadow` | une ombre douce à deux couches |
-| `--pv-selection` | `rgb(47 111 214 / .3)` |
-| `--pv-focus` | `#2f6fd6` |
+<table>
+  <thead>
+    <tr>
+      <th>Propriété</th>
+      <th>Par défaut</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td>une ombre douce à deux couches</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214 / .3)</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## React
 

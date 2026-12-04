@@ -40,38 +40,148 @@ viewer.on('select', ({ range, text }) => {
 
 ## 选项
 
-| 选项 | 默认值 | 作用 |
-|---|---|---|
-| `document` | | 排好的文档。 |
-| `markdown` | | 排出这份文档的Markdown：双击取词、选中的文字和复制都需要它。 |
-| `annotations` | `[]` | 来自`postext/annotate`的标记。 |
-| `zoom` | `'fit-width'` | 一个数字（每页面px对应的CSS px）、`'fit-width'`或`'fit-page'`。 |
-| `minZoom`、`maxZoom` | 0.1、8 | 数字缩放的上下限。 |
-| `gap` | 16 | 页面之间和页面四周的CSS px。 |
-| `trim` | `false` | 显示裁切后的页面，不带出血和裁切线。坐标仍按纸面计算。 |
-| `selectable` | `true` | 拖动时是否选中文字。 |
-| `overscan` | 2 | 可见页面两侧各多绘制的页数。 |
-| `render` | | `renderPageToCanvas`的选项（`singleInk`、`printPreview`、`finishes`…）。 |
-| `geometry` | | 书中某一章用的`{ ownChapter }`（见[页面上的文字](/zh/docs/integration-geometry#章与书)）。 |
-| `marks` | | `layoutAnnotations`的选项（`fontFamily`、`noteSide`、`paper`…）。 |
-| `layers` | `[]` | 宿主系统的图层，从下到上。 |
-| `labels` | 英文 | 查看器朗读和命名所用的文字，可换成宿主系统的语言。 |
-| `copyText` | Markdown原文 | `(range, markdown) => string`：复制时放进剪贴板的内容。 |
+<table>
+  <thead>
+    <tr>
+      <th>选项</th>
+      <th>默认值</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td></td>
+      <td>排好的文档。</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td></td>
+      <td>排出这份文档的Markdown：双击取词、选中的文字和复制都需要它。</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>[]</code></td>
+      <td>来自<code>postext/annotate</code>的标记。</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td>一个数字（每页面px对应的CSS px）、<code>'fit-width'</code>或<code>'fit-page'</code>。</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code>、<code>maxZoom</code></td>
+      <td>0.1、8</td>
+      <td>数字缩放的上下限。</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td>16</td>
+      <td>页面之间和页面四周的CSS px。</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>false</code></td>
+      <td>显示裁切后的页面，不带出血和裁切线。坐标仍按纸面计算。</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>true</code></td>
+      <td>拖动时是否选中文字。</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td>2</td>
+      <td>可见页面两侧各多绘制的页数。</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td></td>
+      <td><code>renderPageToCanvas</code>的选项（<code>singleInk</code>、<code>printPreview</code>、<code>finishes</code>…）。</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td></td>
+      <td>书中某一章用的<code>&#123; ownChapter &#125;</code>（见<a href="/zh/docs/integration-geometry#章与书">页面上的文字</a>）。</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td></td>
+      <td><code>layoutAnnotations</code>的选项（<code>fontFamily</code>、<code>noteSide</code>、<code>paper</code>…）。</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>[]</code></td>
+      <td>宿主系统的图层，从下到上。</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td>英文</td>
+      <td>查看器朗读和命名所用的文字，可换成宿主系统的语言。</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td>Markdown原文</td>
+      <td><code>(range, markdown) =&gt; string</code>：复制时放进剪贴板的内容。</td>
+    </tr>
+  </tbody>
+</table>
 
 ## 事件
 
 `viewer.on(type, handler)`返回一个用来移除该处理函数的函数。
 
-| 事件 | 时机 | 携带 |
-|---|---|---|
-| `selectionchange` | 选区变化时，拖动过程中也会触发。 | `range`（或`null`）、`text`、`rects` |
-| `select` | 完成一次选择：松开指针、双击一个词、Shift + 方向键。 | 同上 |
-| `click` | 在页面上按下。 | `pageIndex`、`x`、`y`（页面px）、`offset`、`chapter`、`blockId`、`annotations`（id，最上层的在前）、`originalEvent` |
-| `hover` | 指针移到另一个块或另一些标记上。 | 与`click`相同 |
-| `annotationclick` | 用指针或键盘按下了一个标记。 | `id`、`annotation`、`pageIndex`、`originalEvent` |
-| `pagechange` | 可见面积最大的页面变了。 | `pageIndex` |
-| `zoomchange` | 缩放变了（一次调用，或适应模式下尺寸改变）。 | `zoom` |
-| `render` | 一页绘制完成。 | `pageIndex` |
+<table>
+  <thead>
+    <tr>
+      <th>事件</th>
+      <th>时机</th>
+      <th>携带</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>选区变化时，拖动过程中也会触发。</td>
+      <td><code>range</code>（或<code>null</code>）、<code>text</code>、<code>rects</code></td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>完成一次选择：松开指针、双击一个词、Shift + 方向键。</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>在页面上按下。</td>
+      <td><code>pageIndex</code>、<code>x</code>、<code>y</code>（页面px）、<code>offset</code>、<code>chapter</code>、<code>blockId</code>、<code>annotations</code>（id，最上层的在前）、<code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>指针移到另一个块或另一些标记上。</td>
+      <td>与<code>click</code>相同</td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>用指针或键盘按下了一个标记。</td>
+      <td><code>id</code>、<code>annotation</code>、<code>pageIndex</code>、<code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>可见面积最大的页面变了。</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>缩放变了（一次调用，或适应模式下尺寸改变）。</td>
+      <td><code>zoom</code></td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>一页绘制完成。</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+  </tbody>
+</table>
 
 最初几页在`createViewer`之后的下一帧绘制，所以紧接着添加的处理函数能收到第一次`render`和`pagechange`。
 
@@ -92,20 +202,64 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
 
 ## 方法
 
-| 方法 | 作用 |
-|---|---|
-| `setDocument(doc, markdown?)` | 显示新的排版结果（修改之后）。可见的页面、选区的偏移量和标记都会保留。 |
-| `setMarkdown(md)` | 更换Markdown而不重新排版。 |
-| `setAnnotations(list)`、`annotations` | 替换标记。 |
-| `setSelection(range)`、`selection` | 用代码选中一个范围，传入`null`则清除。 |
-| `setZoom(zoom)`、`zoom` | 缩放，保持可见的位置不变。 |
-| `goToPage(i)`、`pageIndex` | 滚动到某一页。 |
-| `revealRange(range)`、`revealAnnotation(id)` | 把一个范围或一个标记滚动到可见处。它不在任何页面上时返回false。 |
-| `rangeRects(range)` | 在当前显示的文档上调用`rangeRects`。 |
-| `pageToClient(page, x, y)`、`clientToPage(x, y)` | 页面px与视口px互相换算，用于摆放弹出框。 |
-| `pageElement(i)` | 某一页的元素。 |
-| `addLayer(layer)`、`removeLayer(id)`、`refreshLayers()` | 宿主系统的图层。 |
-| `destroy()` | 移除查看器并释放它的canvas。 |
+<table>
+  <thead>
+    <tr>
+      <th>方法</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(doc, markdown?)</code></td>
+      <td>显示新的排版结果（修改之后）。可见的页面、选区的偏移量和标记都会保留。</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(md)</code></td>
+      <td>更换Markdown而不重新排版。</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(list)</code>、<code>annotations</code></td>
+      <td>替换标记。</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range)</code>、<code>selection</code></td>
+      <td>用代码选中一个范围，传入<code>null</code>则清除。</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom)</code>、<code>zoom</code></td>
+      <td>缩放，保持可见的位置不变。</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(i)</code>、<code>pageIndex</code></td>
+      <td>滚动到某一页。</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range)</code>、<code>revealAnnotation(id)</code></td>
+      <td>把一个范围或一个标记滚动到可见处。它不在任何页面上时返回false。</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range)</code></td>
+      <td>在当前显示的文档上调用<code>rangeRects</code>。</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(page, x, y)</code>、<code>clientToPage(x, y)</code></td>
+      <td>页面px与视口px互相换算，用于摆放弹出框。</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(i)</code></td>
+      <td>某一页的元素。</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer)</code>、<code>removeLayer(id)</code>、<code>refreshLayers()</code></td>
+      <td>宿主系统的图层。</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>移除查看器并释放它的canvas。</td>
+    </tr>
+  </tbody>
+</table>
 
 ## 宿主系统的图层
 
@@ -161,13 +315,36 @@ createViewer(el, {
 
 查看器会添加一个小样式表。在容器或任意祖先元素上设置以下自定义属性：
 
-| 属性 | 默认值 |
-|---|---|
-| `--pv-background` | `#e8e6e1` |
-| `--pv-page-background` | `#fff` |
-| `--pv-page-shadow` | 柔和的双层阴影 |
-| `--pv-selection` | `rgb(47 111 214 / .3)` |
-| `--pv-focus` | `#2f6fd6` |
+<table>
+  <thead>
+    <tr>
+      <th>属性</th>
+      <th>默认值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td>柔和的双层阴影</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214 / .3)</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## React
 

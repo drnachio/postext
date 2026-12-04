@@ -46,15 +46,44 @@ A range gives one piece per run of a line: a range that breaks across two
 lines gives two pieces, across a page break two pieces on two pages. Each
 piece has:
 
-| Field | What it is |
-|---|---|
-| `pageIndex` | The page it is on. |
-| `blockId` | The block it is in (a paragraph, a heading, a table cell's block, a balloon). |
-| `rect` | Its axis-aligned bounds on the sheet: enough for a highlight on an upright page. |
-| `quad` | Its four corners in the line's own order (top-left, top-right, bottom-right, bottom-left as the line runs). On a vertical page or in a turned frame it is not a rectangle of the sheet: draw the polygon. |
-| `baseline` | The baseline under the piece, from its start to its end. An underline follows it. |
-| `upright` | Set when `rect` is the piece exactly. |
-| `fontSize` | The text's em in px, for marks that set text of their own. |
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>What it is</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td>The page it is on.</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td>The block it is in (a paragraph, a heading, a table cell's block, a balloon).</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td>Its axis-aligned bounds on the sheet: enough for a highlight on an upright page.</td>
+    </tr>
+    <tr>
+      <td><code>quad</code></td>
+      <td>Its four corners in the line's own order (top-left, top-right, bottom-right, bottom-left as the line runs). On a vertical page or in a turned frame it is not a rectangle of the sheet: draw the polygon.</td>
+    </tr>
+    <tr>
+      <td><code>baseline</code></td>
+      <td>The baseline under the piece, from its start to its end. An underline follows it.</td>
+    </tr>
+    <tr>
+      <td><code>upright</code></td>
+      <td>Set when <code>rect</code> is the piece exactly.</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td>The text's em in px, for marks that set text of their own.</td>
+    </tr>
+  </tbody>
+</table>
 
 To highlight a selection on a page painted with `renderPage`:
 

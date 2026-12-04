@@ -47,38 +47,148 @@ el documento antes de que el visor pinte (`document.fonts.load`,
 
 ## Opciones
 
-| Opción | Por defecto | Qué hace |
-|---|---|---|
-| `document` | | El documento maquetado. |
-| `markdown` | | El Markdown a partir del cual se maquetó: hace falta para las palabras con doble clic, el texto seleccionado y la copia. |
-| `annotations` | `[]` | Marcas de `postext/annotate`. |
-| `zoom` | `'fit-width'` | Un número (px CSS por px de página), `'fit-width'` o `'fit-page'`. |
-| `minZoom`, `maxZoom` | 0.1, 8 | Límites de un zoom numérico. |
-| `gap` | 16 | Px CSS entre las páginas y a su alrededor. |
-| `trim` | `false` | Muestra las páginas cortadas, sin sangrado ni marcas de corte. Las coordenadas siguen siendo las del pliego. |
-| `selectable` | `true` | Si arrastrar selecciona texto. |
-| `overscan` | 2 | Páginas que se pintan más allá de las visibles, a cada lado. |
-| `render` | | Opciones para `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
-| `geometry` | | `{ ownChapter }` para un capítulo de un libro (véase [El texto en la página](/es/docs/integration-geometry#capítulos-y-libros)). |
-| `marks` | | Opciones para `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
-| `layers` | `[]` | Capas del sistema, de abajo arriba. |
-| `labels` | En inglés | Lo que el visor anuncia y nombra, en el idioma del sistema. |
-| `copyText` | el Markdown | `(range, markdown) => string`: lo que pone en el portapapeles una copia. |
+<table>
+  <thead>
+    <tr>
+      <th>Opción</th>
+      <th>Por defecto</th>
+      <th>Qué hace</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td></td>
+      <td>El documento maquetado.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td></td>
+      <td>El Markdown a partir del cual se maquetó: hace falta para las palabras con doble clic, el texto seleccionado y la copia.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>[]</code></td>
+      <td>Marcas de <code>postext/annotate</code>.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td>Un número (px CSS por px de página), <code>'fit-width'</code> o <code>'fit-page'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code>, <code>maxZoom</code></td>
+      <td>0.1, 8</td>
+      <td>Límites de un zoom numérico.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td>16</td>
+      <td>Px CSS entre las páginas y a su alrededor.</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>false</code></td>
+      <td>Muestra las páginas cortadas, sin sangrado ni marcas de corte. Las coordenadas siguen siendo las del pliego.</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>true</code></td>
+      <td>Si arrastrar selecciona texto.</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td>2</td>
+      <td>Páginas que se pintan más allá de las visibles, a cada lado.</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td></td>
+      <td>Opciones para <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td></td>
+      <td><code>&#123; ownChapter &#125;</code> para un capítulo de un libro (véase <a href="/es/docs/integration-geometry#capítulos-y-libros">El texto en la página</a>).</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td></td>
+      <td>Opciones para <code>layoutAnnotations</code> (<code>fontFamily</code>, <code>noteSide</code>, <code>paper</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>[]</code></td>
+      <td>Capas del sistema, de abajo arriba.</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td>En inglés</td>
+      <td>Lo que el visor anuncia y nombra, en el idioma del sistema.</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td>el Markdown</td>
+      <td><code>(range, markdown) =&gt; string</code>: lo que pone en el portapapeles una copia.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Eventos
 
 `viewer.on(type, handler)` devuelve una función que quita el manejador.
 
-| Evento | Cuándo | Lleva |
-|---|---|---|
-| `selectionchange` | Ha cambiado la selección, también durante un arrastre. | `range` (o `null`), `text`, `rects` |
-| `select` | Se ha hecho una selección: se soltó el puntero, doble clic en una palabra, Mayús + flecha. | lo mismo |
-| `click` | Una pulsación en una página. | `pageIndex`, `x`, `y` (px de página), `offset`, `chapter`, `blockId`, `annotations` (ids, primero la de encima), `originalEvent` |
-| `hover` | El puntero ha pasado a otro bloque o a otras marcas. | lo mismo que `click` |
-| `annotationclick` | Se ha pulsado una marca, con el puntero o con el teclado. | `id`, `annotation`, `pageIndex`, `originalEvent` |
-| `pagechange` | Ha cambiado la página más visible. | `pageIndex` |
-| `zoomchange` | Ha cambiado el zoom (una llamada, un cambio de tamaño en un modo ajustado). | `zoom` |
-| `render` | Se ha pintado una página. | `pageIndex` |
+<table>
+  <thead>
+    <tr>
+      <th>Evento</th>
+      <th>Cuándo</th>
+      <th>Lleva</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>Ha cambiado la selección, también durante un arrastre.</td>
+      <td><code>range</code> (o <code>null</code>), <code>text</code>, <code>rects</code></td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>Se ha hecho una selección: se soltó el puntero, doble clic en una palabra, Mayús + flecha.</td>
+      <td>lo mismo</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>Una pulsación en una página.</td>
+      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (px de página), <code>offset</code>, <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (ids, primero la de encima), <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>El puntero ha pasado a otro bloque o a otras marcas.</td>
+      <td>lo mismo que <code>click</code></td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>Se ha pulsado una marca, con el puntero o con el teclado.</td>
+      <td><code>id</code>, <code>annotation</code>, <code>pageIndex</code>, <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>Ha cambiado la página más visible.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>Ha cambiado el zoom (una llamada, un cambio de tamaño en un modo ajustado).</td>
+      <td><code>zoom</code></td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>Se ha pintado una página.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Las primeras páginas se pintan en el fotograma siguiente a `createViewer`,
 así que los manejadores que se añaden justo después reciben el primer
@@ -101,20 +211,64 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
 
 ## Métodos
 
-| Método | Qué hace |
-|---|---|
-| `setDocument(doc, markdown?)` | Muestra una maquetación nueva (después de una edición). Se conservan la página visible, las posiciones de la selección y las marcas. |
-| `setMarkdown(md)` | Cambia el Markdown sin maquetar de nuevo. |
-| `setAnnotations(list)`, `annotations` | Sustituye las marcas. |
-| `setSelection(range)`, `selection` | Selecciona un rango desde el código, o la borra con `null`. |
-| `setZoom(zoom)`, `zoom` | Amplía o reduce sin perder el punto que está a la vista. |
-| `goToPage(i)`, `pageIndex` | Desplaza hasta una página. |
-| `revealRange(range)`, `revealAnnotation(id)` | Desplaza hasta que un rango o una marca quedan a la vista. Falso cuando no están en ninguna página. |
-| `rangeRects(range)` | `rangeRects` sobre el documento que se muestra. |
-| `pageToClient(page, x, y)`, `clientToPage(x, y)` | De px de página a px de la ventana y al revés, para colocar ventanas emergentes. |
-| `pageElement(i)` | El elemento de una página. |
-| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Capas del sistema. |
-| `destroy()` | Quita el visor y libera sus canvas. |
+<table>
+  <thead>
+    <tr>
+      <th>Método</th>
+      <th>Qué hace</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(doc, markdown?)</code></td>
+      <td>Muestra una maquetación nueva (después de una edición). Se conservan la página visible, las posiciones de la selección y las marcas.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(md)</code></td>
+      <td>Cambia el Markdown sin maquetar de nuevo.</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(list)</code>, <code>annotations</code></td>
+      <td>Sustituye las marcas.</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range)</code>, <code>selection</code></td>
+      <td>Selecciona un rango desde el código, o la borra con <code>null</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
+      <td>Amplía o reduce sin perder el punto que está a la vista.</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(i)</code>, <code>pageIndex</code></td>
+      <td>Desplaza hasta una página.</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code></td>
+      <td>Desplaza hasta que un rango o una marca quedan a la vista. Falso cuando no están en ninguna página.</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range)</code></td>
+      <td><code>rangeRects</code> sobre el documento que se muestra.</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(page, x, y)</code>, <code>clientToPage(x, y)</code></td>
+      <td>De px de página a px de la ventana y al revés, para colocar ventanas emergentes.</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(i)</code></td>
+      <td>El elemento de una página.</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer)</code>, <code>removeLayer(id)</code>, <code>refreshLayers()</code></td>
+      <td>Capas del sistema.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>Quita el visor y libera sus canvas.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Capas del sistema
 
@@ -176,13 +330,36 @@ createViewer(el, {
 El visor añade una hoja de estilos pequeña. Define estas propiedades
 personalizadas en el contenedor o en cualquiera de sus antecesores:
 
-| Propiedad | Por defecto |
-|---|---|
-| `--pv-background` | `#e8e6e1` |
-| `--pv-page-background` | `#fff` |
-| `--pv-page-shadow` | una sombra suave de dos capas |
-| `--pv-selection` | `rgb(47 111 214 / .3)` |
-| `--pv-focus` | `#2f6fd6` |
+<table>
+  <thead>
+    <tr>
+      <th>Propiedad</th>
+      <th>Por defecto</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td>una sombra suave de dos capas</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214 / .3)</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## React
 

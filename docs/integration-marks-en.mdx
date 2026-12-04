@@ -35,15 +35,52 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 
 ## The kinds
 
-| Kind | Drawn as | Uses |
-|---|---|---|
-| `highlight` | A translucent fill over each piece of the range (35 %, `highlightOpacity`). | `color` |
-| `underline` | A line under the baseline; on a vertical page, a sideline on the right of the column. | `color` |
-| `strike` | A line through the middle of the letters. | `color` |
-| `replace` | The strike, and `text` written over the struck words on a paper-coloured backdrop. | `text`, `color` |
-| `insert` | A caret under the line at `range.start`, and `text` over it. | `text`, `color` |
-| `note` | The range tinted, and a flag in the margin with `label`, joined by a dashed leader. | `label`, `color` |
-| `box` | An outline round each piece. | `color` |
+<table>
+  <thead>
+    <tr>
+      <th>Kind</th>
+      <th>Drawn as</th>
+      <th>Uses</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code></td>
+      <td>A translucent fill over each piece of the range (35 %, <code>highlightOpacity</code>).</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>A line under the baseline; on a vertical page, a sideline on the right of the column.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>A line through the middle of the letters.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>replace</code></td>
+      <td>The strike, and <code>text</code> written over the struck words on a paper-coloured backdrop.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>A caret under the line at <code>range.start</code>, and <code>text</code> over it.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td>The range tinted, and a flag in the margin with <code>label</code>, joined by a dashed leader.</td>
+      <td><code>label</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>An outline round each piece.</td>
+      <td><code>color</code></td>
+    </tr>
+  </tbody>
+</table>
 
 An annotation is `{ id, kind, range, text?, label?, color?, chapter? }`. The
 `id` is the host's, and comes back from `annotationAt`. The default colours

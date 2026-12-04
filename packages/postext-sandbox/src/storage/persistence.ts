@@ -273,6 +273,15 @@ export function loadPresetGeneralCopy(presetId: string): PostextConfig | null {
   }
 }
 
+/** Whether the reader gave a preset general settings of their own (#1782). */
+export function hasPresetGeneral(presetId: string): boolean {
+  try {
+    return getStorage()?.getItem(PRESET_GENERAL_PREFIX + presetId) != null;
+  } catch {
+    return false;
+  }
+}
+
 /** Keeps how `shared` differs from `base`, the preset's own general
  *  settings: nothing when they agree, and `null` forgets the reader's. */
 export function savePresetGeneral(presetId: string, shared: PostextConfig | null, base?: PostextConfig): void {

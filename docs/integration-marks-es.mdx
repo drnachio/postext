@@ -35,15 +35,52 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 
 ## Los tipos
 
-| Tipo | Se dibuja como | Usa |
-|---|---|---|
-| `highlight` | Un relleno translúcido sobre cada trozo del rango (35 %, `highlightOpacity`). | `color` |
-| `underline` | Una línea bajo la línea de base; en una página vertical, una raya a la derecha de la columna. | `color` |
-| `strike` | Una línea que atraviesa las letras por el centro. | `color` |
-| `replace` | El tachado, y `text` escrito encima de las palabras tachadas sobre un fondo del color del papel. | `text`, `color` |
-| `insert` | Un signo de inserción bajo la línea en `range.start`, y `text` encima. | `text`, `color` |
-| `note` | El rango coloreado, y una bandera en el margen con `label`, unida por una línea discontinua. | `label`, `color` |
-| `box` | Un contorno alrededor de cada trozo. | `color` |
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Se dibuja como</th>
+      <th>Usa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code></td>
+      <td>Un relleno translúcido sobre cada trozo del rango (35 %, <code>highlightOpacity</code>).</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>Una línea bajo la línea de base; en una página vertical, una raya a la derecha de la columna.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>Una línea que atraviesa las letras por el centro.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>replace</code></td>
+      <td>El tachado, y <code>text</code> escrito encima de las palabras tachadas sobre un fondo del color del papel.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>Un signo de inserción bajo la línea en <code>range.start</code>, y <code>text</code> encima.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td>El rango coloreado, y una bandera en el margen con <code>label</code>, unida por una línea discontinua.</td>
+      <td><code>label</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>Un contorno alrededor de cada trozo.</td>
+      <td><code>color</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Una anotación es `{ id, kind, range, text?, label?, color?, chapter? }`. El
 `id` es del sistema, y lo devuelve `annotationAt`. Los colores por defecto

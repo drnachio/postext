@@ -35,15 +35,52 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 
 ## Os tipos
 
-| Tipo | Desenhado como | Usa |
-|---|---|---|
-| `highlight` | Um preenchimento translúcido sobre cada pedaço do intervalo (35 %, `highlightOpacity`). | `color` |
-| `underline` | Uma linha sob a linha de base; em uma página vertical, um traço à direita da coluna. | `color` |
-| `strike` | Uma linha que atravessa as letras pelo meio. | `color` |
-| `replace` | O tachado, e `text` escrito sobre as palavras tachadas em um fundo da cor do papel. | `text`, `color` |
-| `insert` | Um sinal de inserção sob a linha em `range.start`, e `text` acima dele. | `text`, `color` |
-| `note` | O intervalo tingido, e uma bandeira na margem com `label`, ligada por uma linha tracejada. | `label`, `color` |
-| `box` | Um contorno em volta de cada pedaço. | `color` |
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Desenhado como</th>
+      <th>Usa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code></td>
+      <td>Um preenchimento translúcido sobre cada pedaço do intervalo (35 %, <code>highlightOpacity</code>).</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>Uma linha sob a linha de base; em uma página vertical, um traço à direita da coluna.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>Uma linha que atravessa as letras pelo meio.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>replace</code></td>
+      <td>O tachado, e <code>text</code> escrito sobre as palavras tachadas em um fundo da cor do papel.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>Um sinal de inserção sob a linha em <code>range.start</code>, e <code>text</code> acima dele.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td>O intervalo tingido, e uma bandeira na margem com <code>label</code>, ligada por uma linha tracejada.</td>
+      <td><code>label</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>Um contorno em volta de cada pedaço.</td>
+      <td><code>color</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Uma anotação é `{ id, kind, range, text?, label?, color?, chapter? }`. O `id`
 é do sistema e volta em `annotationAt`. As cores padrão

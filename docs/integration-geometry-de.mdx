@@ -47,15 +47,44 @@ Ein Bereich ergibt ein Stück pro Abschnitt einer Zeile: Ein Bereich, der
 über zwei Zeilen umbricht, ergibt zwei Stücke, einer über einen Seitenumbruch
 zwei Stücke auf zwei Seiten. Jedes Stück hat:
 
-| Feld | Was es ist |
-|---|---|
-| `pageIndex` | Die Seite, auf der es liegt. |
-| `blockId` | Der Block, in dem es steht (ein Absatz, eine Überschrift, der Block einer Tabellenzelle, eine Sprechblase). |
-| `rect` | Seine achsenparallelen Grenzen auf dem Blatt: genug für eine Hervorhebung auf einer aufrechten Seite. |
-| `quad` | Seine vier Ecken in der Reihenfolge der Zeile (oben links, oben rechts, unten rechts, unten links in Laufrichtung der Zeile). Auf einer vertikalen Seite oder in einem gedrehten Rahmen ist das kein Rechteck des Blatts: Zeichnen Sie das Polygon. |
-| `baseline` | Die Grundlinie unter dem Stück, von seinem Anfang bis zu seinem Ende. Eine Unterstreichung folgt ihr. |
-| `upright` | Gesetzt, wenn `rect` genau das Stück ist. |
-| `fontSize` | Das Geviert des Textes in px, für Zeichen, die eigenen Text setzen. |
+<table>
+  <thead>
+    <tr>
+      <th>Feld</th>
+      <th>Was es ist</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td>Die Seite, auf der es liegt.</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td>Der Block, in dem es steht (ein Absatz, eine Überschrift, der Block einer Tabellenzelle, eine Sprechblase).</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td>Seine achsenparallelen Grenzen auf dem Blatt: genug für eine Hervorhebung auf einer aufrechten Seite.</td>
+    </tr>
+    <tr>
+      <td><code>quad</code></td>
+      <td>Seine vier Ecken in der Reihenfolge der Zeile (oben links, oben rechts, unten rechts, unten links in Laufrichtung der Zeile). Auf einer vertikalen Seite oder in einem gedrehten Rahmen ist das kein Rechteck des Blatts: Zeichnen Sie das Polygon.</td>
+    </tr>
+    <tr>
+      <td><code>baseline</code></td>
+      <td>Die Grundlinie unter dem Stück, von seinem Anfang bis zu seinem Ende. Eine Unterstreichung folgt ihr.</td>
+    </tr>
+    <tr>
+      <td><code>upright</code></td>
+      <td>Gesetzt, wenn <code>rect</code> genau das Stück ist.</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td>Das Geviert des Textes in px, für Zeichen, die eigenen Text setzen.</td>
+    </tr>
+  </tbody>
+</table>
 
 Um eine Auswahl auf einer mit `renderPage` gemalten Seite hervorzuheben:
 

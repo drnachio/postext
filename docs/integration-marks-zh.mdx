@@ -31,15 +31,52 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 
 ## 标记的种类
 
-| 种类 | 画法 | 使用 |
-|---|---|---|
-| `highlight` | 在范围的每个片段上铺一层半透明色（35 %，`highlightOpacity`）。 | `color` |
-| `underline` | 基线下方的一条线；在竖排页面上，是栏右侧的旁线。 | `color` |
-| `strike` | 穿过字母中部的一条线。 | `color` |
-| `replace` | 删除线，并在被划掉的词上方、纸色底衬上写出`text`。 | `text`、`color` |
-| `insert` | 在`range.start`处、行下方的插入符号，上方写出`text`。 | `text`、`color` |
-| `note` | 给范围着色，并在页边放一个写有`label`的旗标，用虚线引线相连。 | `label`、`color` |
-| `box` | 围绕每个片段的轮廓线。 | `color` |
+<table>
+  <thead>
+    <tr>
+      <th>种类</th>
+      <th>画法</th>
+      <th>使用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code></td>
+      <td>在范围的每个片段上铺一层半透明色（35 %，<code>highlightOpacity</code>）。</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>基线下方的一条线；在竖排页面上，是栏右侧的旁线。</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>穿过字母中部的一条线。</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>replace</code></td>
+      <td>删除线，并在被划掉的词上方、纸色底衬上写出<code>text</code>。</td>
+      <td><code>text</code>、<code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>在<code>range.start</code>处、行下方的插入符号，上方写出<code>text</code>。</td>
+      <td><code>text</code>、<code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td>给范围着色，并在页边放一个写有<code>label</code>的旗标，用虚线引线相连。</td>
+      <td><code>label</code>、<code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>围绕每个片段的轮廓线。</td>
+      <td><code>color</code></td>
+    </tr>
+  </tbody>
+</table>
 
 批注写作`{ id, kind, range, text?, label?, color?, chapter? }`。`id`属于宿主系统，会由`annotationAt`原样返回。默认颜色（`DEFAULT_ANNOTATION_COLORS`）与白纸和深色纸（#1e1e1e）的对比度都至少为3:1。按作者或按状态给标记上色的宿主系统，传入`color`即可。
 

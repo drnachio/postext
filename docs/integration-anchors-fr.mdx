@@ -74,12 +74,32 @@ Quand le texte n’est nulle part, la réponse est `orphaned`.
 Ce qu’il faut faire de chaque réponse est le choix de l’hôte. Les plus
 courants :
 
-| Statut | Un hôte typique |
-|---|---|
-| `exact` | Affiche le commentaire. |
-| `moved` | L’affiche à la nouvelle plage et enregistre la nouvelle ancre (`textAnchor(newMarkdown, found)`). |
-| `ambiguous` | Le range parmi les commentaires « à replacer », avec les candidats surlignés. |
-| `orphaned` | Le garde dans le fil de discussion, marqué comme détaché du texte. |
+<table>
+  <thead>
+    <tr>
+      <th>Statut</th>
+      <th>Un hôte typique</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>Affiche le commentaire.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>L’affiche à la nouvelle plage et enregistre la nouvelle ancre (<code>textAnchor(newMarkdown, found)</code>).</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>Le range parmi les commentaires « à replacer », avec les candidats surlignés.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>Le garde dans le fil de discussion, marqué comme détaché du texte.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Écrire les modifications : `applyEdits`
 

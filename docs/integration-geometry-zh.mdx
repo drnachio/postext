@@ -39,15 +39,44 @@ const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length 
 
 范围在每一行的每一段连续文字上给出一个片段：跨两行的范围给出两个片段，跨页的范围在两页上各给一个片段。每个片段包含：
 
-| 字段 | 含义 |
-|---|---|
-| `pageIndex` | 片段所在的页。 |
-| `blockId` | 片段所在的块（段落、标题、表格单元格中的块、对白框）。 |
-| `rect` | 片段在纸面上与坐标轴对齐的外框：在正立的页面上足够画高亮。 |
-| `quad` | 片段的四个角，按行自身的顺序排列（沿行的方向依次为左上、右上、右下、左下）。在竖排页面或旋转的框里，它不是纸面上的矩形：请画出这个多边形。 |
-| `baseline` | 片段下方的基线，从片段起点到终点。下划线沿它画。 |
-| `upright` | `rect`与片段完全重合时为真。 |
-| `fontSize` | 文字的em，单位px，供需要自己排文字的标记使用。 |
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td>片段所在的页。</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td>片段所在的块（段落、标题、表格单元格中的块、对白框）。</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td>片段在纸面上与坐标轴对齐的外框：在正立的页面上足够画高亮。</td>
+    </tr>
+    <tr>
+      <td><code>quad</code></td>
+      <td>片段的四个角，按行自身的顺序排列（沿行的方向依次为左上、右上、右下、左下）。在竖排页面或旋转的框里，它不是纸面上的矩形：请画出这个多边形。</td>
+    </tr>
+    <tr>
+      <td><code>baseline</code></td>
+      <td>片段下方的基线，从片段起点到终点。下划线沿它画。</td>
+    </tr>
+    <tr>
+      <td><code>upright</code></td>
+      <td><code>rect</code>与片段完全重合时为真。</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td>文字的em，单位px，供需要自己排文字的标记使用。</td>
+    </tr>
+  </tbody>
+</table>
 
 在用`renderPage`绘制的页面上高亮一个选区：
 

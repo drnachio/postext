@@ -26,12 +26,37 @@ calcule.
 L’API d’intégration répond à quatre questions, exprimées dans le Markdown
 dans lequel le livre est écrit :
 
-| Question | Réponse | Où |
-|---|---|---|
-| Où se trouve ce passage du texte sur les pages ? | Des rectangles orientés, un par morceau de ligne, sur n’importe quelle page et dans n’importe quel mode d’écriture | [Le texte sur la page](/fr/docs/integration-geometry) |
-| Quelle position du texte, quel mot, quel bloc se trouve sous ce point ? | `caretAt`, `wordAt`, `blockAt` | [Le texte sur la page](/fr/docs/integration-geometry) |
-| Où est le texte d’un commentaire maintenant que l’auteur l’a modifié ? | Des ancres avec leur contexte, résolues comme exactes, déplacées, ambiguës ou orphelines ; des modifications qui emportent les autres ancres avec elles | [Ancres et modifications](/fr/docs/integration-anchors) |
-| Comment dessiner un surlignage, une rature, un remplacement, une note ? | Des marques placées dans le repère du texte, peintes sur un canvas ou écrites en SVG, retrouvées sous un point | [Marques d’annotation](/fr/docs/integration-marks) |
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Réponse</th>
+      <th>Où</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Où se trouve ce passage du texte sur les pages ?</td>
+      <td>Des rectangles orientés, un par morceau de ligne, sur n’importe quelle page et dans n’importe quel mode d’écriture</td>
+      <td><a href="/fr/docs/integration-geometry">Le texte sur la page</a></td>
+    </tr>
+    <tr>
+      <td>Quelle position du texte, quel mot, quel bloc se trouve sous ce point ?</td>
+      <td><code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code></td>
+      <td><a href="/fr/docs/integration-geometry">Le texte sur la page</a></td>
+    </tr>
+    <tr>
+      <td>Où est le texte d’un commentaire maintenant que l’auteur l’a modifié ?</td>
+      <td>Des ancres avec leur contexte, résolues comme exactes, déplacées, ambiguës ou orphelines ; des modifications qui emportent les autres ancres avec elles</td>
+      <td><a href="/fr/docs/integration-anchors">Ancres et modifications</a></td>
+    </tr>
+    <tr>
+      <td>Comment dessiner un surlignage, une rature, un remplacement, une note ?</td>
+      <td>Des marques placées dans le repère du texte, peintes sur un canvas ou écrites en SVG, retrouvées sous un point</td>
+      <td><a href="/fr/docs/integration-marks">Marques d’annotation</a></td>
+    </tr>
+  </tbody>
+</table>
 
 La [visionneuse de pages](/fr/docs/integration-viewer) (`postext-viewer`)
 réunit les quatre : elle affiche les pages dans une colonne qui défile, signale
@@ -61,12 +86,32 @@ l’hôte de décider de l’appeler.
 
 ## Les paquets
 
-| Point d’entrée | Pour |
-|---|---|
-| `postext` | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, à côté de `buildDocument`, `renderPage` et `sourceAt` |
-| `postext/geometry` | Les mêmes, plus les pièces dont elles sont faites (placement des lignes, titres des bandes d’ouverture, matrices des cadres), pour un hôte qui peint son propre curseur |
-| `postext/annotate` | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
-| `postext-viewer` | `createViewer`, la visionneuse à intégrer ; `<PostextViewer>` depuis `postext-viewer/react` |
+<table>
+  <thead>
+    <tr>
+      <th>Point d’entrée</th>
+      <th>Pour</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext</code></td>
+      <td><code>rangeRects</code>, <code>caretRect</code>, <code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code>, <code>wordRangeAt</code>, à côté de <code>buildDocument</code>, <code>renderPage</code> et <code>sourceAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/geometry</code></td>
+      <td>Les mêmes, plus les pièces dont elles sont faites (placement des lignes, titres des bandes d’ouverture, matrices des cadres), pour un hôte qui peint son propre curseur</td>
+    </tr>
+    <tr>
+      <td><code>postext/annotate</code></td>
+      <td><code>textAnchor</code>, <code>resolveAnchor</code>, <code>applyEdits</code>, <code>mapOffset</code>, <code>layoutAnnotations</code>, <code>paintAnnotations</code>, <code>annotationsSvg</code>, <code>annotationAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td><code>createViewer</code>, la visionneuse à intégrer ; <code>&lt;PostextViewer&gt;</code> depuis <code>postext-viewer/react</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ```sh
 npm install postext postext-viewer
