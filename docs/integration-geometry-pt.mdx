@@ -47,15 +47,44 @@ Um intervalo dá um pedaço por trecho de linha: um intervalo que quebra entre
 duas linhas dá dois pedaços, e um que atravessa uma quebra de página, dois
 pedaços em duas páginas. Cada pedaço tem:
 
-| Campo | O que é |
-|---|---|
-| `pageIndex` | A página em que está. |
-| `blockId` | O bloco em que está (um parágrafo, um título, o bloco de uma célula de tabela, um balão). |
-| `rect` | Os limites alinhados aos eixos na folha: basta para um realce em uma página sem rotação. |
-| `quad` | Os quatro cantos na ordem da própria linha (superior esquerdo, superior direito, inferior direito, inferior esquerdo no sentido da linha). Em uma página vertical ou em um bloco girado, não é um retângulo da folha: desenhe o polígono. |
-| `baseline` | A linha de base sob o pedaço, do início ao fim. Um sublinhado segue essa linha. |
-| `upright` | Ativo quando `rect` coincide exatamente com o pedaço. |
-| `fontSize` | O corpo do texto em px, para marcas que compõem texto próprio. |
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>O que é</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td>A página em que está.</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td>O bloco em que está (um parágrafo, um título, o bloco de uma célula de tabela, um balão).</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td>Os limites alinhados aos eixos na folha: basta para um realce em uma página sem rotação.</td>
+    </tr>
+    <tr>
+      <td><code>quad</code></td>
+      <td>Os quatro cantos na ordem da própria linha (superior esquerdo, superior direito, inferior direito, inferior esquerdo no sentido da linha). Em uma página vertical ou em um bloco girado, não é um retângulo da folha: desenhe o polígono.</td>
+    </tr>
+    <tr>
+      <td><code>baseline</code></td>
+      <td>A linha de base sob o pedaço, do início ao fim. Um sublinhado segue essa linha.</td>
+    </tr>
+    <tr>
+      <td><code>upright</code></td>
+      <td>Ativo quando <code>rect</code> coincide exatamente com o pedaço.</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td>O corpo do texto em px, para marcas que compõem texto próprio.</td>
+    </tr>
+  </tbody>
+</table>
 
 Para realçar uma seleção em uma página pintada com `renderPage`:
 

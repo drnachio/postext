@@ -73,12 +73,32 @@ distingue. Quando il testo non c’è più da nessuna parte, la risposta è
 Che cosa fare con ogni risposta lo sceglie l’applicazione ospite. Le scelte
 più comuni:
 
-| Stato | Un’applicazione ospite tipica |
-|---|---|
-| `exact` | Mostra il commento. |
-| `moved` | Lo mostra nel nuovo intervallo e salva la nuova ancora (`textAnchor(newMarkdown, found)`). |
-| `ambiguous` | Lo mette tra quelli «da ricollocare», con i candidati evidenziati. |
-| `orphaned` | Lo tiene nella discussione, segnato come staccato dal testo. |
+<table>
+  <thead>
+    <tr>
+      <th>Stato</th>
+      <th>Un’applicazione ospite tipica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>Mostra il commento.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>Lo mostra nel nuovo intervallo e salva la nuova ancora (<code>textAnchor(newMarkdown, found)</code>).</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>Lo mette tra quelli «da ricollocare», con i candidati evidenziati.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>Lo tiene nella discussione, segnato come staccato dal testo.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Scrivere le modifiche: `applyEdits`
 

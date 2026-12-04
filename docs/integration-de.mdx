@@ -26,12 +26,37 @@ genau das berechnet Postext.
 Die Integrations-API beantwortet vier Fragen, ausgedrückt im Markdown, in dem
 das Buch geschrieben ist:
 
-| Frage | Antwort | Wo |
-|---|---|---|
-| Wo auf den Seiten liegt dieser Bereich des Textes? | Gedrehte Rechtecke, eines pro Zeilenstück, auf jeder Seite und in jeder Schreibrichtung | [Text auf der Seite](/de/docs/integration-geometry) |
-| Welcher Offset des Textes, welches Wort, welcher Block liegt unter diesem Punkt? | `caretAt`, `wordAt`, `blockAt` | [Text auf der Seite](/de/docs/integration-geometry) |
-| Wo steht der Text eines Kommentars, nachdem der Autor ihn bearbeitet hat? | Anker mit Kontext, aufgelöst als exakt, verschoben, mehrdeutig oder verwaist; Änderungen, die die übrigen Anker mitnehmen | [Anker und Änderungen](/de/docs/integration-anchors) |
-| Wie zeichne ich eine Hervorhebung, eine Streichung, eine Ersetzung, eine Notiz? | Zeichen, im eigenen Bezugssystem des Textes angeordnet, auf ein Canvas gemalt oder als SVG geschrieben, unter einem Punkt wiedergefunden | [Anmerkungszeichen](/de/docs/integration-marks) |
+<table>
+  <thead>
+    <tr>
+      <th>Frage</th>
+      <th>Antwort</th>
+      <th>Wo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Wo auf den Seiten liegt dieser Bereich des Textes?</td>
+      <td>Gedrehte Rechtecke, eines pro Zeilenstück, auf jeder Seite und in jeder Schreibrichtung</td>
+      <td><a href="/de/docs/integration-geometry">Text auf der Seite</a></td>
+    </tr>
+    <tr>
+      <td>Welcher Offset des Textes, welches Wort, welcher Block liegt unter diesem Punkt?</td>
+      <td><code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code></td>
+      <td><a href="/de/docs/integration-geometry">Text auf der Seite</a></td>
+    </tr>
+    <tr>
+      <td>Wo steht der Text eines Kommentars, nachdem der Autor ihn bearbeitet hat?</td>
+      <td>Anker mit Kontext, aufgelöst als exakt, verschoben, mehrdeutig oder verwaist; Änderungen, die die übrigen Anker mitnehmen</td>
+      <td><a href="/de/docs/integration-anchors">Anker und Änderungen</a></td>
+    </tr>
+    <tr>
+      <td>Wie zeichne ich eine Hervorhebung, eine Streichung, eine Ersetzung, eine Notiz?</td>
+      <td>Zeichen, im eigenen Bezugssystem des Textes angeordnet, auf ein Canvas gemalt oder als SVG geschrieben, unter einem Punkt wiedergefunden</td>
+      <td><a href="/de/docs/integration-marks">Anmerkungszeichen</a></td>
+    </tr>
+  </tbody>
+</table>
 
 Der [Seitenbetrachter](/de/docs/integration-viewer) (`postext-viewer`) fügt
 die vier zusammen: Er zeigt die Seiten in einer scrollenden Spalte, meldet
@@ -61,12 +86,32 @@ aufgerufen wird, entscheidet der Host.
 
 ## Die Pakete
 
-| Einstieg | Wofür |
-|---|---|
-| `postext` | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, neben `buildDocument`, `renderPage` und `sourceAt` |
-| `postext/geometry` | Dieselben, dazu die Teile, aus denen sie gebaut sind (Zeilenplatzierung, Titel von Auftaktbändern, Rahmenmatrizen), für einen Host, der seinen eigenen Cursor malt |
-| `postext/annotate` | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
-| `postext-viewer` | `createViewer`, der einbettbare Betrachter; `<PostextViewer>` aus `postext-viewer/react` |
+<table>
+  <thead>
+    <tr>
+      <th>Einstieg</th>
+      <th>Wofür</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext</code></td>
+      <td><code>rangeRects</code>, <code>caretRect</code>, <code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code>, <code>wordRangeAt</code>, neben <code>buildDocument</code>, <code>renderPage</code> und <code>sourceAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/geometry</code></td>
+      <td>Dieselben, dazu die Teile, aus denen sie gebaut sind (Zeilenplatzierung, Titel von Auftaktbändern, Rahmenmatrizen), für einen Host, der seinen eigenen Cursor malt</td>
+    </tr>
+    <tr>
+      <td><code>postext/annotate</code></td>
+      <td><code>textAnchor</code>, <code>resolveAnchor</code>, <code>applyEdits</code>, <code>mapOffset</code>, <code>layoutAnnotations</code>, <code>paintAnnotations</code>, <code>annotationsSvg</code>, <code>annotationAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td><code>createViewer</code>, der einbettbare Betrachter; <code>&lt;PostextViewer&gt;</code> aus <code>postext-viewer/react</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ```sh
 npm install postext postext-viewer

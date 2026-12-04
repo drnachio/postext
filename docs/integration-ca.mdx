@@ -25,12 +25,37 @@ en una pàgina maquetada, i això és el que calcula Postext.
 L'API d'integració respon quatre preguntes en termes del Markdown amb què
 està escrit el llibre:
 
-| Pregunta | Resposta | On |
-|---|---|---|
-| On és, a les pàgines, aquest rang del text? | Rectangles girats, un per cada tros de línia, en qualsevol pàgina i en qualsevol mode d'escriptura | [El text a la pàgina](/ca/docs/integration-geometry) |
-| Quina posició del text, quina paraula, quin bloc hi ha sota aquest punt? | `caretAt`, `wordAt`, `blockAt` | [El text a la pàgina](/ca/docs/integration-geometry) |
-| On és el text d'un comentari ara que l'autor l'ha editat? | Àncores amb context, que es resolen com a exactes, mogudes, ambigües o òrfenes; edicions que s'emporten les altres àncores | [Àncores i edicions](/ca/docs/integration-anchors) |
-| Com dibuixo un ressaltat, un ratllat, una substitució, una nota? | Marques col·locades en el marc del mateix text, pintades en un canvas o escrites com a SVG, localitzables sota un punt | [Marques d'anotació](/ca/docs/integration-marks) |
+<table>
+  <thead>
+    <tr>
+      <th>Pregunta</th>
+      <th>Resposta</th>
+      <th>On</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>On és, a les pàgines, aquest rang del text?</td>
+      <td>Rectangles girats, un per cada tros de línia, en qualsevol pàgina i en qualsevol mode d'escriptura</td>
+      <td><a href="/ca/docs/integration-geometry">El text a la pàgina</a></td>
+    </tr>
+    <tr>
+      <td>Quina posició del text, quina paraula, quin bloc hi ha sota aquest punt?</td>
+      <td><code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code></td>
+      <td><a href="/ca/docs/integration-geometry">El text a la pàgina</a></td>
+    </tr>
+    <tr>
+      <td>On és el text d'un comentari ara que l'autor l'ha editat?</td>
+      <td>Àncores amb context, que es resolen com a exactes, mogudes, ambigües o òrfenes; edicions que s'emporten les altres àncores</td>
+      <td><a href="/ca/docs/integration-anchors">Àncores i edicions</a></td>
+    </tr>
+    <tr>
+      <td>Com dibuixo un ressaltat, un ratllat, una substitució, una nota?</td>
+      <td>Marques col·locades en el marc del mateix text, pintades en un canvas o escrites com a SVG, localitzables sota un punt</td>
+      <td><a href="/ca/docs/integration-marks">Marques d'anotació</a></td>
+    </tr>
+  </tbody>
+</table>
 
 El [visor de pàgines](/ca/docs/integration-viewer) (`postext-viewer`) ajunta
 les quatre coses: mostra les pàgines en una columna amb desplaçament,
@@ -59,12 +84,32 @@ altres àncores, però decidir quan cridar-la correspon al sistema.
 
 ## Els paquets
 
-| Entrada | Per a |
-|---|---|
-| `postext` | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, al costat de `buildDocument`, `renderPage` i `sourceAt` |
-| `postext/geometry` | El mateix, més les peces amb què es construeixen (col·locació de línies, títols de banda, matrius de marc), per a un sistema que pinta el seu propi cursor |
-| `postext/annotate` | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
-| `postext-viewer` | `createViewer`, el visor incrustable; `<PostextViewer>` des de `postext-viewer/react` |
+<table>
+  <thead>
+    <tr>
+      <th>Entrada</th>
+      <th>Per a</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext</code></td>
+      <td><code>rangeRects</code>, <code>caretRect</code>, <code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code>, <code>wordRangeAt</code>, al costat de <code>buildDocument</code>, <code>renderPage</code> i <code>sourceAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/geometry</code></td>
+      <td>El mateix, més les peces amb què es construeixen (col·locació de línies, títols de banda, matrius de marc), per a un sistema que pinta el seu propi cursor</td>
+    </tr>
+    <tr>
+      <td><code>postext/annotate</code></td>
+      <td><code>textAnchor</code>, <code>resolveAnchor</code>, <code>applyEdits</code>, <code>mapOffset</code>, <code>layoutAnnotations</code>, <code>paintAnnotations</code>, <code>annotationsSvg</code>, <code>annotationAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td><code>createViewer</code>, el visor incrustable; <code>&lt;PostextViewer&gt;</code> des de <code>postext-viewer/react</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ```sh
 npm install postext postext-viewer

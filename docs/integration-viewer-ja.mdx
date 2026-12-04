@@ -40,38 +40,148 @@ viewer.on('select', ({ range, text }) => {
 
 ## オプション
 
-| オプション | 既定値 | 働き |
-|---|---|---|
-| `document` | | 組まれた文書。 |
-| `markdown` | | 文書を組んだもとのMarkdown。ダブルクリックでの語の選択、選択したテキスト、コピーに必要です。 |
-| `annotations` | `[]` | `postext/annotate`のマーク。 |
-| `zoom` | `'fit-width'` | 数値（ページpxあたりのCSS px）、`'fit-width'`、`'fit-page'`のいずれか。 |
-| `minZoom`、`maxZoom` | 0.1、8 | 数値で指定する倍率の下限と上限。 |
-| `gap` | 16 | ページの間と周りのCSS px。 |
-| `trim` | `false` | 裁ち落としとトンボを除いた仕上がりのページを表示する。座標は用紙のままです。 |
-| `selectable` | `true` | ドラッグでテキストを選ぶかどうか。 |
-| `overscan` | 2 | 見えているページの前後それぞれに、余分に描くページ数。 |
-| `render` | | `renderPageToCanvas`のオプション（`singleInk`、`printPreview`、`finishes`…）。 |
-| `geometry` | | 本の1章を表示するときの`{ ownChapter }`（[ページ上のテキスト](/ja/docs/integration-geometry#章と本)を参照）。 |
-| `marks` | | `layoutAnnotations`のオプション（`fontFamily`、`noteSide`、`paper`…）。 |
-| `layers` | `[]` | ホストのレイヤー。下から上の順。 |
-| `labels` | 英語 | ビューアーが読み上げ、名前に使う言葉。ホストの言語に合わせます。 |
-| `copyText` | Markdown | `(range, markdown) => string`：コピーでクリップボードに入れるもの。 |
+<table>
+  <thead>
+    <tr>
+      <th>オプション</th>
+      <th>既定値</th>
+      <th>働き</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td></td>
+      <td>組まれた文書。</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td></td>
+      <td>文書を組んだもとのMarkdown。ダブルクリックでの語の選択、選択したテキスト、コピーに必要です。</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>[]</code></td>
+      <td><code>postext/annotate</code>のマーク。</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td>数値（ページpxあたりのCSS px）、<code>'fit-width'</code>、<code>'fit-page'</code>のいずれか。</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code>、<code>maxZoom</code></td>
+      <td>0.1、8</td>
+      <td>数値で指定する倍率の下限と上限。</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td>16</td>
+      <td>ページの間と周りのCSS px。</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>false</code></td>
+      <td>裁ち落としとトンボを除いた仕上がりのページを表示する。座標は用紙のままです。</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>true</code></td>
+      <td>ドラッグでテキストを選ぶかどうか。</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td>2</td>
+      <td>見えているページの前後それぞれに、余分に描くページ数。</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td></td>
+      <td><code>renderPageToCanvas</code>のオプション（<code>singleInk</code>、<code>printPreview</code>、<code>finishes</code>…）。</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td></td>
+      <td>本の1章を表示するときの<code>&#123; ownChapter &#125;</code>（<a href="/ja/docs/integration-geometry#章と本">ページ上のテキスト</a>を参照）。</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td></td>
+      <td><code>layoutAnnotations</code>のオプション（<code>fontFamily</code>、<code>noteSide</code>、<code>paper</code>…）。</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>[]</code></td>
+      <td>ホストのレイヤー。下から上の順。</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td>英語</td>
+      <td>ビューアーが読み上げ、名前に使う言葉。ホストの言語に合わせます。</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td>Markdown</td>
+      <td><code>(range, markdown) =&gt; string</code>：コピーでクリップボードに入れるもの。</td>
+    </tr>
+  </tbody>
+</table>
 
 ## イベント
 
 `viewer.on(type, handler)`は、そのハンドラーを外す関数を返します。
 
-| イベント | 発生するとき | 渡すもの |
-|---|---|---|
-| `selectionchange` | 選択が変わったとき。ドラッグ中も発生します。 | `range`（または`null`）、`text`、`rects` |
-| `select` | 選択が確定したとき。ポインターを離した、語をダブルクリックした、Shift + 矢印キー。 | 同上 |
-| `click` | ページ上で押したとき。 | `pageIndex`、`x`、`y`（ページpx）、`offset`、`chapter`、`blockId`、`annotations`（id、上にあるものが先）、`originalEvent` |
-| `hover` | ポインターが別のブロックや別のマークに移ったとき。 | `click`と同じ |
-| `annotationclick` | ポインターかキーボードでマークを押したとき。 | `id`、`annotation`、`pageIndex`、`originalEvent` |
-| `pagechange` | いちばん大きく見えているページが変わったとき。 | `pageIndex` |
-| `zoomchange` | 倍率が変わったとき（呼び出し、または合わせるモードでのサイズ変更）。 | `zoom` |
-| `render` | ページを描いたとき。 | `pageIndex` |
+<table>
+  <thead>
+    <tr>
+      <th>イベント</th>
+      <th>発生するとき</th>
+      <th>渡すもの</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>選択が変わったとき。ドラッグ中も発生します。</td>
+      <td><code>range</code>（または<code>null</code>）、<code>text</code>、<code>rects</code></td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>選択が確定したとき。ポインターを離した、語をダブルクリックした、Shift + 矢印キー。</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>ページ上で押したとき。</td>
+      <td><code>pageIndex</code>、<code>x</code>、<code>y</code>（ページpx）、<code>offset</code>、<code>chapter</code>、<code>blockId</code>、<code>annotations</code>（id、上にあるものが先）、<code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>ポインターが別のブロックや別のマークに移ったとき。</td>
+      <td><code>click</code>と同じ</td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>ポインターかキーボードでマークを押したとき。</td>
+      <td><code>id</code>、<code>annotation</code>、<code>pageIndex</code>、<code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>いちばん大きく見えているページが変わったとき。</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>倍率が変わったとき（呼び出し、または合わせるモードでのサイズ変更）。</td>
+      <td><code>zoom</code></td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>ページを描いたとき。</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+  </tbody>
+</table>
 
 最初のページは`createViewer`の次のフレームで描かれるので、その直後に加えたハンドラーも最初の`render`と`pagechange`を受け取れます。
 
@@ -92,20 +202,64 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
 
 ## メソッド
 
-| メソッド | 働き |
-|---|---|
-| `setDocument(doc, markdown?)` | 新しいレイアウトを表示する（編集のあと）。見えているページ、選択のオフセット、マークは保たれます。 |
-| `setMarkdown(md)` | 組み直さずにMarkdownを替える。 |
-| `setAnnotations(list)`、`annotations` | マークを置き換える。 |
-| `setSelection(range)`、`selection` | コードから範囲を選ぶ。`null`で解除。 |
-| `setZoom(zoom)`、`zoom` | 見えている位置を保ったまま拡大縮小する。 |
-| `goToPage(i)`、`pageIndex` | ページまでスクロールする。 |
-| `revealRange(range)`、`revealAnnotation(id)` | 範囲やマークが見えるところまでスクロールする。どのページにもなければfalse。 |
-| `rangeRects(range)` | 表示中の文書に対する`rangeRects`。 |
-| `pageToClient(page, x, y)`、`clientToPage(x, y)` | ページpxとビューポートpxの相互変換。ポップオーバーの配置に使う。 |
-| `pageElement(i)` | ページの要素。 |
-| `addLayer(layer)`、`removeLayer(id)`、`refreshLayers()` | ホストのレイヤー。 |
-| `destroy()` | ビューアーを取り除き、canvasを解放する。 |
+<table>
+  <thead>
+    <tr>
+      <th>メソッド</th>
+      <th>働き</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(doc, markdown?)</code></td>
+      <td>新しいレイアウトを表示する（編集のあと）。見えているページ、選択のオフセット、マークは保たれます。</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(md)</code></td>
+      <td>組み直さずにMarkdownを替える。</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(list)</code>、<code>annotations</code></td>
+      <td>マークを置き換える。</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range)</code>、<code>selection</code></td>
+      <td>コードから範囲を選ぶ。<code>null</code>で解除。</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom)</code>、<code>zoom</code></td>
+      <td>見えている位置を保ったまま拡大縮小する。</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(i)</code>、<code>pageIndex</code></td>
+      <td>ページまでスクロールする。</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range)</code>、<code>revealAnnotation(id)</code></td>
+      <td>範囲やマークが見えるところまでスクロールする。どのページにもなければfalse。</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range)</code></td>
+      <td>表示中の文書に対する<code>rangeRects</code>。</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(page, x, y)</code>、<code>clientToPage(x, y)</code></td>
+      <td>ページpxとビューポートpxの相互変換。ポップオーバーの配置に使う。</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(i)</code></td>
+      <td>ページの要素。</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer)</code>、<code>removeLayer(id)</code>、<code>refreshLayers()</code></td>
+      <td>ホストのレイヤー。</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>ビューアーを取り除き、canvasを解放する。</td>
+    </tr>
+  </tbody>
+</table>
 
 ## ホストのレイヤー
 
@@ -161,13 +315,36 @@ createViewer(el, {
 
 ビューアーは小さなスタイルシートを1つ加えます。コンテナかその祖先のどれかに、次のカスタムプロパティを設定します。
 
-| プロパティ | 既定値 |
-|---|---|
-| `--pv-background` | `#e8e6e1` |
-| `--pv-page-background` | `#fff` |
-| `--pv-page-shadow` | 2層の柔らかい影 |
-| `--pv-selection` | `rgb(47 111 214 / .3)` |
-| `--pv-focus` | `#2f6fd6` |
+<table>
+  <thead>
+    <tr>
+      <th>プロパティ</th>
+      <th>既定値</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td>2層の柔らかい影</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214 / .3)</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## React
 

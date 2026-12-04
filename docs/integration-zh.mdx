@@ -19,12 +19,37 @@ export const metadata = {
 
 集成API用书的Markdown原文回答四个问题：
 
-| 问题 | 回答 | 位置 |
-|---|---|---|
-| 原文的这一段在页面上的什么地方？ | 旋转的矩形，每段行内片段一个，适用于任何页面、任何书写方向 | [页面上的文字](/zh/docs/integration-geometry) |
-| 这个点下面是原文的哪个偏移量、哪个词、哪个块？ | `caretAt`、`wordAt`、`blockAt` | [页面上的文字](/zh/docs/integration-geometry) |
-| 作者改过之后，评论所指的文字现在在哪里？ | 带上下文的锚点，解析结果为exact、moved、ambiguous或orphaned；写入修改时连带移动其他锚点 | [锚点与修改](/zh/docs/integration-anchors) |
-| 怎样画高亮、删除线、替换和附注？ | 按文字自身的坐标系排布的标记，画在canvas上或输出为SVG，并能按点查找 | [批注标记](/zh/docs/integration-marks) |
+<table>
+  <thead>
+    <tr>
+      <th>问题</th>
+      <th>回答</th>
+      <th>位置</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>原文的这一段在页面上的什么地方？</td>
+      <td>旋转的矩形，每段行内片段一个，适用于任何页面、任何书写方向</td>
+      <td><a href="/zh/docs/integration-geometry">页面上的文字</a></td>
+    </tr>
+    <tr>
+      <td>这个点下面是原文的哪个偏移量、哪个词、哪个块？</td>
+      <td><code>caretAt</code>、<code>wordAt</code>、<code>blockAt</code></td>
+      <td><a href="/zh/docs/integration-geometry">页面上的文字</a></td>
+    </tr>
+    <tr>
+      <td>作者改过之后，评论所指的文字现在在哪里？</td>
+      <td>带上下文的锚点，解析结果为exact、moved、ambiguous或orphaned；写入修改时连带移动其他锚点</td>
+      <td><a href="/zh/docs/integration-anchors">锚点与修改</a></td>
+    </tr>
+    <tr>
+      <td>怎样画高亮、删除线、替换和附注？</td>
+      <td>按文字自身的坐标系排布的标记，画在canvas上或输出为SVG，并能按点查找</td>
+      <td><a href="/zh/docs/integration-marks">批注标记</a></td>
+    </tr>
+  </tbody>
+</table>
 
 [页面查看器](/zh/docs/integration-viewer)（`postext-viewer`）把这四部分合在一起：它在一个滚动的纵列里显示页面，以Markdown范围和偏移量报告选区和点按，画出标记，并在每页上方为宿主系统提供自己的图层。
 
@@ -42,12 +67,32 @@ Postext不知道人、角色、状态和决定是什么。这些包里没有“�
 
 ## 各个包
 
-| 入口 | 用途 |
-|---|---|
-| `postext` | `rangeRects`、`caretRect`、`caretAt`、`wordAt`、`blockAt`、`wordRangeAt`，与`buildDocument`、`renderPage`和`sourceAt`并列 |
-| `postext/geometry` | 同上，另含构成它们的部件（行的摆放、色带标题、框的变换矩阵），供自己画光标的宿主系统使用 |
-| `postext/annotate` | `textAnchor`、`resolveAnchor`、`applyEdits`、`mapOffset`、`layoutAnnotations`、`paintAnnotations`、`annotationsSvg`、`annotationAt` |
-| `postext-viewer` | 可嵌入的查看器`createViewer`；`postext-viewer/react`中的`<PostextViewer>` |
+<table>
+  <thead>
+    <tr>
+      <th>入口</th>
+      <th>用途</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext</code></td>
+      <td><code>rangeRects</code>、<code>caretRect</code>、<code>caretAt</code>、<code>wordAt</code>、<code>blockAt</code>、<code>wordRangeAt</code>，与<code>buildDocument</code>、<code>renderPage</code>和<code>sourceAt</code>并列</td>
+    </tr>
+    <tr>
+      <td><code>postext/geometry</code></td>
+      <td>同上，另含构成它们的部件（行的摆放、色带标题、框的变换矩阵），供自己画光标的宿主系统使用</td>
+    </tr>
+    <tr>
+      <td><code>postext/annotate</code></td>
+      <td><code>textAnchor</code>、<code>resolveAnchor</code>、<code>applyEdits</code>、<code>mapOffset</code>、<code>layoutAnnotations</code>、<code>paintAnnotations</code>、<code>annotationsSvg</code>、<code>annotationAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td>可嵌入的查看器<code>createViewer</code>；<code>postext-viewer/react</code>中的<code>&lt;PostextViewer&gt;</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ```sh
 npm install postext postext-viewer

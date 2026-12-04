@@ -35,15 +35,52 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 
 ## I tipi
 
-| Tipo | Disegnato come | Usa |
-|---|---|---|
-| `highlight` | Un riempimento traslucido su ogni pezzo dell’intervallo (35%, `highlightOpacity`). | `color` |
-| `underline` | Una linea sotto la linea di base; su una pagina verticale, una linea laterale a destra della colonna. | `color` |
-| `strike` | Una linea a metà delle lettere. | `color` |
-| `replace` | La barratura, e `text` scritto sopra le parole barrate su uno sfondo color carta. | `text`, `color` |
-| `insert` | Un segno di inserimento sotto la riga in `range.start`, e `text` sopra. | `text`, `color` |
-| `note` | L’intervallo colorato, e una bandierina nel margine con `label`, unita da una linea tratteggiata. | `label`, `color` |
-| `box` | Un contorno attorno a ogni pezzo. | `color` |
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Disegnato come</th>
+      <th>Usa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code></td>
+      <td>Un riempimento traslucido su ogni pezzo dell’intervallo (35%, <code>highlightOpacity</code>).</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>Una linea sotto la linea di base; su una pagina verticale, una linea laterale a destra della colonna.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>Una linea a metà delle lettere.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>replace</code></td>
+      <td>La barratura, e <code>text</code> scritto sopra le parole barrate su uno sfondo color carta.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>Un segno di inserimento sotto la riga in <code>range.start</code>, e <code>text</code> sopra.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td>L’intervallo colorato, e una bandierina nel margine con <code>label</code>, unita da una linea tratteggiata.</td>
+      <td><code>label</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>Un contorno attorno a ogni pezzo.</td>
+      <td><code>color</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Un’annotazione è `{ id, kind, range, text?, label?, color?, chapter? }`.
 L’`id` è dell’applicazione ospite e torna indietro da `annotationAt`. I

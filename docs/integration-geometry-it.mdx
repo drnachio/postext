@@ -47,15 +47,44 @@ Un intervallo dà un pezzo per ogni tratto di riga: un intervallo che va a
 capo su due righe dà due pezzi, uno che attraversa un salto di pagina dà due
 pezzi su due pagine. Ogni pezzo ha:
 
-| Campo | Che cos’è |
-|---|---|
-| `pageIndex` | La pagina in cui si trova. |
-| `blockId` | Il blocco che lo contiene (un paragrafo, un titolo, il blocco di una cella di tabella, una nuvoletta). |
-| `rect` | I suoi limiti allineati agli assi del foglio: bastano per un’evidenziazione su una pagina diritta. |
-| `quad` | I suoi quattro angoli nell’ordine della riga (in alto a sinistra, in alto a destra, in basso a destra, in basso a sinistra secondo il verso della riga). Su una pagina verticale o in una cornice ruotata non è un rettangolo del foglio: disegna il poligono. |
-| `baseline` | La linea di base sotto il pezzo, dall’inizio alla fine. Una sottolineatura la segue. |
-| `upright` | Presente quando `rect` coincide esattamente con il pezzo. |
-| `fontSize` | L’em del testo in px, per i segni che compongono un testo proprio. |
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Che cos’è</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td>La pagina in cui si trova.</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td>Il blocco che lo contiene (un paragrafo, un titolo, il blocco di una cella di tabella, una nuvoletta).</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td>I suoi limiti allineati agli assi del foglio: bastano per un’evidenziazione su una pagina diritta.</td>
+    </tr>
+    <tr>
+      <td><code>quad</code></td>
+      <td>I suoi quattro angoli nell’ordine della riga (in alto a sinistra, in alto a destra, in basso a destra, in basso a sinistra secondo il verso della riga). Su una pagina verticale o in una cornice ruotata non è un rettangolo del foglio: disegna il poligono.</td>
+    </tr>
+    <tr>
+      <td><code>baseline</code></td>
+      <td>La linea di base sotto il pezzo, dall’inizio alla fine. Una sottolineatura la segue.</td>
+    </tr>
+    <tr>
+      <td><code>upright</code></td>
+      <td>Presente quando <code>rect</code> coincide esattamente con il pezzo.</td>
+    </tr>
+    <tr>
+      <td><code>fontSize</code></td>
+      <td>L’em del testo in px, per i segni che compongono un testo proprio.</td>
+    </tr>
+  </tbody>
+</table>
 
 Per evidenziare una selezione su una pagina disegnata con `renderPage`:
 

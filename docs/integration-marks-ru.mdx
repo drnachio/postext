@@ -35,15 +35,52 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 
 ## Виды пометок
 
-| Вид | Как рисуется | Использует |
-|---|---|---|
-| `highlight` | Полупрозрачная заливка поверх каждого куска диапазона (35 %, `highlightOpacity`). | `color` |
-| `underline` | Линия под базовой линией; на вертикальной странице — боковая черта справа от колонки. | `color` |
-| `strike` | Линия через середину букв. | `color` |
-| `replace` | Зачёркивание и `text`, написанный над зачёркнутыми словами на подложке цвета бумаги. | `text`, `color` |
-| `insert` | Знак вставки под строкой в `range.start` и `text` над ним. | `text`, `color` |
-| `note` | Подкрашенный диапазон и флажок на поле с `label`, соединённые пунктирной выносной линией. | `label`, `color` |
-| `box` | Контур вокруг каждого куска. | `color` |
+<table>
+  <thead>
+    <tr>
+      <th>Вид</th>
+      <th>Как рисуется</th>
+      <th>Использует</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code></td>
+      <td>Полупрозрачная заливка поверх каждого куска диапазона (35 %, <code>highlightOpacity</code>).</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>Линия под базовой линией; на вертикальной странице — боковая черта справа от колонки.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>Линия через середину букв.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>replace</code></td>
+      <td>Зачёркивание и <code>text</code>, написанный над зачёркнутыми словами на подложке цвета бумаги.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>Знак вставки под строкой в <code>range.start</code> и <code>text</code> над ним.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td>Подкрашенный диапазон и флажок на поле с <code>label</code>, соединённые пунктирной выносной линией.</td>
+      <td><code>label</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>Контур вокруг каждого куска.</td>
+      <td><code>color</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Аннотация — это `{ id, kind, range, text?, label?, color?, chapter? }`.
 `id` принадлежит хост-системе и возвращается из `annotationAt`. Цвета по

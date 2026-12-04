@@ -47,4 +47,31 @@ describe("the docs pages", () => {
     }
     expect(dropped).toEqual([]);
   });
+
+  it("write their tables as JSX, not as Markdown pipe tables", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const dir = path.join(process.cwd(), "../../docs");
+    // The docs compile without GFM: a pipe table prints as a run of `|` text.
+    const piped: string[] = [];
+    for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".mdx"))) {
+      const lines = fs.readFileSync(path.join(dir, f), "utf8").split("\n");
+      let fence = false;
+      lines.forEach((line, i) => {
+        if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+        if (!fence && /^\s*\|?\s*:?-{3,}:?\s*\|/.test(line) && /^\s*\|/.test(lines[i - 1] ?? "")) piped.push(`${f}:${i}`);
+      });
+    }
+    expect(piped).toEqual([]);
+  });
+
+  it("render the integration package table as a table", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const source = fs.readFileSync(path.join(process.cwd(), "../../docs/integration-es.mdx"), "utf8");
+    const out = await html(source);
+    expect(out).toContain("<code>&lt;PostextViewer&gt;</code>");
+    expect(out).not.toContain("|---|");
+    expect(out.match(/<table/g)?.length).toBe(2);
+  });
 });

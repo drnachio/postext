@@ -624,13 +624,66 @@ const doc = buildDocument({ markdown }, config, createMeasurementCache(), { onPa
 
 Четвёртый замер засекает время целых книг с настоящим измерением текста (Skia, как измеряет CLI). `bun scripts/bench-layout.ts --runs 3 --stages <book>` в `packages/postext-cli` верстает книгу с нуля, глава за главой, и печатает время каждого запуска, память, хеш страниц и долю каждого этапа: измерение, разбивка строк, размещение и работа после проходов. Рабочий процесс Layout timing запускает его на пяти книгах витрины на машине GitHub после каждого выпуска и записывает таблицу в сводку запуска; он только сообщает и ничего не останавливает. Каждый запуск верстает на той же машине и коммит перед отправкой, чередуя его с новым: две машины различаются сильнее, чем экономит большинство изменений, поэтому смотреть нужно на разницу внутри запуска. Вот его числа для 1.88.1 (16 ноября 2026 года, медиана трёх запусков, один поток); три последних столбца — доли от времени запуска.
 
-| Книга | Страниц | Время | На страницу | Измерение | Разбивка строк | Размещение |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| «Дон Кихот» | 142 | 0,58 с | 4,1 мс | 22 % | 20 % | 18 % |
-| «Потерянный рай» | 402 | 2,12 с | 5,3 мс | 29 % | 8 % | 25 % |
-| Física universitaria (OpenStax) | 122 | 0,91 с | 7,5 мс | 25 % | 12 % | 35 % |
-| ألف ليلة وليلة | 2700 | 26,6 с | 9,8 мс | 49 % | 5 % | 23 % |
-| 紅樓夢 | 2030 | 3,55 с | 1,8 мс | 48 % | 0 % | 12 % |
+<table>
+  <thead>
+    <tr>
+      <th>Книга</th>
+      <th style={{ textAlign: "right" }}>Страниц</th>
+      <th style={{ textAlign: "right" }}>Время</th>
+      <th style={{ textAlign: "right" }}>На страницу</th>
+      <th style={{ textAlign: "right" }}>Измерение</th>
+      <th style={{ textAlign: "right" }}>Разбивка строк</th>
+      <th style={{ textAlign: "right" }}>Размещение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>«Дон Кихот»</td>
+      <td style={{ textAlign: "right" }}>142</td>
+      <td style={{ textAlign: "right" }}>0,58 с</td>
+      <td style={{ textAlign: "right" }}>4,1 мс</td>
+      <td style={{ textAlign: "right" }}>22 %</td>
+      <td style={{ textAlign: "right" }}>20 %</td>
+      <td style={{ textAlign: "right" }}>18 %</td>
+    </tr>
+    <tr>
+      <td>«Потерянный рай»</td>
+      <td style={{ textAlign: "right" }}>402</td>
+      <td style={{ textAlign: "right" }}>2,12 с</td>
+      <td style={{ textAlign: "right" }}>5,3 мс</td>
+      <td style={{ textAlign: "right" }}>29 %</td>
+      <td style={{ textAlign: "right" }}>8 %</td>
+      <td style={{ textAlign: "right" }}>25 %</td>
+    </tr>
+    <tr>
+      <td>Física universitaria (OpenStax)</td>
+      <td style={{ textAlign: "right" }}>122</td>
+      <td style={{ textAlign: "right" }}>0,91 с</td>
+      <td style={{ textAlign: "right" }}>7,5 мс</td>
+      <td style={{ textAlign: "right" }}>25 %</td>
+      <td style={{ textAlign: "right" }}>12 %</td>
+      <td style={{ textAlign: "right" }}>35 %</td>
+    </tr>
+    <tr>
+      <td>ألف ليلة وليلة</td>
+      <td style={{ textAlign: "right" }}>2700</td>
+      <td style={{ textAlign: "right" }}>26,6 с</td>
+      <td style={{ textAlign: "right" }}>9,8 мс</td>
+      <td style={{ textAlign: "right" }}>49 %</td>
+      <td style={{ textAlign: "right" }}>5 %</td>
+      <td style={{ textAlign: "right" }}>23 %</td>
+    </tr>
+    <tr>
+      <td>紅樓夢</td>
+      <td style={{ textAlign: "right" }}>2030</td>
+      <td style={{ textAlign: "right" }}>3,55 с</td>
+      <td style={{ textAlign: "right" }}>1,8 мс</td>
+      <td style={{ textAlign: "right" }}>48 %</td>
+      <td style={{ textAlign: "right" }}>0 %</td>
+      <td style={{ textAlign: "right" }}>12 %</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Поток данных
 

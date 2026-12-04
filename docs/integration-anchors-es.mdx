@@ -73,12 +73,32 @@ respuesta es `orphaned`.
 Qué hacer con cada respuesta lo decide el sistema. Algunas opciones
 habituales:
 
-| Estado | Un sistema típico |
-|---|---|
-| `exact` | Muestra el comentario. |
-| `moved` | Lo muestra en el nuevo rango y guarda la nueva ancla (`textAnchor(newMarkdown, found)`). |
-| `ambiguous` | Lo pone en la lista de «sin sitio» con los candidatos resaltados. |
-| `orphaned` | Lo conserva en el hilo, marcado como desprendido del texto. |
+<table>
+  <thead>
+    <tr>
+      <th>Estado</th>
+      <th>Un sistema típico</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>Muestra el comentario.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>Lo muestra en el nuevo rango y guarda la nueva ancla (<code>textAnchor(newMarkdown, found)</code>).</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>Lo pone en la lista de «sin sitio» con los candidatos resaltados.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>Lo conserva en el hilo, marcado como desprendido del texto.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Escribir cambios: `applyEdits`
 

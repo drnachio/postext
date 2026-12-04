@@ -26,12 +26,37 @@ export const metadata = {
 Το API ενσωμάτωσης απαντά σε τέσσερα ερωτήματα με όρους του Markdown στο
 οποίο είναι γραμμένο το βιβλίο:
 
-| Ερώτημα | Απάντηση | Πού |
-|---|---|---|
-| Πού βρίσκεται αυτό το εύρος του κειμένου στις σελίδες; | Περιστραμμένα ορθογώνια, ένα για κάθε κομμάτι γραμμής, σε οποιαδήποτε σελίδα και σε οποιαδήποτε κατεύθυνση γραφής | [Το κείμενο στη σελίδα](/el/docs/integration-geometry) |
-| Ποια μετατόπιση του κειμένου, ποια λέξη, ποιο μπλοκ βρίσκεται κάτω από αυτό το σημείο; | `caretAt`, `wordAt`, `blockAt` | [Το κείμενο στη σελίδα](/el/docs/integration-geometry) |
-| Πού είναι τώρα το κείμενο ενός σχολίου, αφού ο συγγραφέας το άλλαξε; | Άγκυρες με συμφραζόμενα, που εντοπίζονται ως ακριβείς, μετακινημένες, αμφίσημες ή ορφανές· αλλαγές που παίρνουν μαζί τους τις υπόλοιπες άγκυρες | [Άγκυρες και αλλαγές](/el/docs/integration-anchors) |
-| Πώς σχεδιάζω μια επισήμανση, μια διαγραφή, μια αντικατάσταση, μια σημείωση; | Σημάνσεις τοποθετημένες στο σύστημα συντεταγμένων του ίδιου του κειμένου, ζωγραφισμένες σε καμβά ή γραμμένες ως SVG, που βρίσκονται κάτω από ένα σημείο | [Σημάνσεις σχολιασμού](/el/docs/integration-marks) |
+<table>
+  <thead>
+    <tr>
+      <th>Ερώτημα</th>
+      <th>Απάντηση</th>
+      <th>Πού</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Πού βρίσκεται αυτό το εύρος του κειμένου στις σελίδες;</td>
+      <td>Περιστραμμένα ορθογώνια, ένα για κάθε κομμάτι γραμμής, σε οποιαδήποτε σελίδα και σε οποιαδήποτε κατεύθυνση γραφής</td>
+      <td><a href="/el/docs/integration-geometry">Το κείμενο στη σελίδα</a></td>
+    </tr>
+    <tr>
+      <td>Ποια μετατόπιση του κειμένου, ποια λέξη, ποιο μπλοκ βρίσκεται κάτω από αυτό το σημείο;</td>
+      <td><code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code></td>
+      <td><a href="/el/docs/integration-geometry">Το κείμενο στη σελίδα</a></td>
+    </tr>
+    <tr>
+      <td>Πού είναι τώρα το κείμενο ενός σχολίου, αφού ο συγγραφέας το άλλαξε;</td>
+      <td>Άγκυρες με συμφραζόμενα, που εντοπίζονται ως ακριβείς, μετακινημένες, αμφίσημες ή ορφανές· αλλαγές που παίρνουν μαζί τους τις υπόλοιπες άγκυρες</td>
+      <td><a href="/el/docs/integration-anchors">Άγκυρες και αλλαγές</a></td>
+    </tr>
+    <tr>
+      <td>Πώς σχεδιάζω μια επισήμανση, μια διαγραφή, μια αντικατάσταση, μια σημείωση;</td>
+      <td>Σημάνσεις τοποθετημένες στο σύστημα συντεταγμένων του ίδιου του κειμένου, ζωγραφισμένες σε καμβά ή γραμμένες ως SVG, που βρίσκονται κάτω από ένα σημείο</td>
+      <td><a href="/el/docs/integration-marks">Σημάνσεις σχολιασμού</a></td>
+    </tr>
+  </tbody>
+</table>
 
 Το [πρόγραμμα προβολής σελίδων](/el/docs/integration-viewer)
 (`postext-viewer`) συνδυάζει και τα τέσσερα: δείχνει τις σελίδες σε μια
@@ -61,12 +86,32 @@ Markdown, ζωγραφίζει τις σημάνσεις και δίνει στ�
 
 ## Τα πακέτα
 
-| Σημείο εισόδου | Για τι |
-|---|---|
-| `postext` | `rangeRects`, `caretRect`, `caretAt`, `wordAt`, `blockAt`, `wordRangeAt`, δίπλα στα `buildDocument`, `renderPage` και `sourceAt` |
-| `postext/geometry` | Τα ίδια, συν τα κομμάτια από τα οποία είναι φτιαγμένα (τοποθέτηση γραμμών, τίτλοι ταινιών εναρκτήριας σελίδας, πίνακες μετασχηματισμού πλαισίων), για φιλοξενούντα που ζωγραφίζει μόνος του τον δρομέα |
-| `postext/annotate` | `textAnchor`, `resolveAnchor`, `applyEdits`, `mapOffset`, `layoutAnnotations`, `paintAnnotations`, `annotationsSvg`, `annotationAt` |
-| `postext-viewer` | `createViewer`, το ενσωματώσιμο πρόγραμμα προβολής· `<PostextViewer>` από το `postext-viewer/react` |
+<table>
+  <thead>
+    <tr>
+      <th>Σημείο εισόδου</th>
+      <th>Για τι</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext</code></td>
+      <td><code>rangeRects</code>, <code>caretRect</code>, <code>caretAt</code>, <code>wordAt</code>, <code>blockAt</code>, <code>wordRangeAt</code>, δίπλα στα <code>buildDocument</code>, <code>renderPage</code> και <code>sourceAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/geometry</code></td>
+      <td>Τα ίδια, συν τα κομμάτια από τα οποία είναι φτιαγμένα (τοποθέτηση γραμμών, τίτλοι ταινιών εναρκτήριας σελίδας, πίνακες μετασχηματισμού πλαισίων), για φιλοξενούντα που ζωγραφίζει μόνος του τον δρομέα</td>
+    </tr>
+    <tr>
+      <td><code>postext/annotate</code></td>
+      <td><code>textAnchor</code>, <code>resolveAnchor</code>, <code>applyEdits</code>, <code>mapOffset</code>, <code>layoutAnnotations</code>, <code>paintAnnotations</code>, <code>annotationsSvg</code>, <code>annotationAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td><code>createViewer</code>, το ενσωματώσιμο πρόγραμμα προβολής· <code>&lt;PostextViewer&gt;</code> από το <code>postext-viewer/react</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ```sh
 npm install postext postext-viewer

@@ -35,15 +35,52 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 
 ## Les types
 
-| Type | Dessiné comme | Utilise |
-|---|---|---|
-| `highlight` | Un aplat translucide sur chaque morceau de la plage (35 %, `highlightOpacity`). | `color` |
-| `underline` | Un trait sous la ligne de base ; sur une page verticale, un trait latéral à droite de la colonne. | `color` |
-| `strike` | Un trait au milieu des lettres. | `color` |
-| `replace` | La rature, et `text` écrit au-dessus des mots barrés sur un fond couleur papier. | `text`, `color` |
-| `insert` | Un signe d’insertion sous la ligne à `range.start`, et `text` au-dessus. | `text`, `color` |
-| `note` | La plage teintée, et un drapeau dans la marge avec `label`, relié par un trait pointillé. | `label`, `color` |
-| `box` | Un contour autour de chaque morceau. | `color` |
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Dessiné comme</th>
+      <th>Utilise</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code></td>
+      <td>Un aplat translucide sur chaque morceau de la plage (35 %, <code>highlightOpacity</code>).</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>Un trait sous la ligne de base ; sur une page verticale, un trait latéral à droite de la colonne.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>Un trait au milieu des lettres.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>replace</code></td>
+      <td>La rature, et <code>text</code> écrit au-dessus des mots barrés sur un fond couleur papier.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>Un signe d’insertion sous la ligne à <code>range.start</code>, et <code>text</code> au-dessus.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td>La plage teintée, et un drapeau dans la marge avec <code>label</code>, relié par un trait pointillé.</td>
+      <td><code>label</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>Un contour autour de chaque morceau.</td>
+      <td><code>color</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Une annotation est `{ id, kind, range, text?, label?, color?, chapter? }`.
 L’`id` appartient à l’hôte et revient dans la réponse d’`annotationAt`. Les

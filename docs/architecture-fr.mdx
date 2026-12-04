@@ -629,13 +629,66 @@ Une réserve, par honnêteté : il n’y a pas de canvas dans Node : les bancs
 
 Un quatrième benchmark chronomètre des livres entiers avec une mesure réelle du texte (Skia, comme mesure la CLI). `bun scripts/bench-layout.ts --runs 3 --stages <book>`, lancé dans `packages/postext-cli`, compose un livre à froid, chapitre par chapitre, et affiche le temps de chaque exécution, la mémoire, un hash des pages et la part de chaque étape : mesure, coupure des lignes, placement et travail après les passes. Le workflow Layout timing le lance sur cinq livres de démonstration sur un runner GitHub après chaque version et écrit le tableau dans le résumé de l'exécution ; il rend compte et ne fait rien échouer. Chaque exécution compose aussi le commit qui précède le push sur le même runner, à tour de rôle avec le nouveau : deux runners diffèrent de plus que ce que gagnent la plupart des changements, la différence à lire est donc celle d'une même exécution. Voici ses chiffres pour la 1.88.1 (16 novembre 2026, médiane de trois exécutions, un fil) ; les trois dernières colonnes sont des parts de l'exécution.
 
-| Livre | Pages | Temps | Par page | Mesure | Coupure des lignes | Placement |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Don Quijote | 142 | 0.58 s | 4.1 ms | 22 % | 20 % | 18 % |
-| Paradise Lost | 402 | 2.12 s | 5.3 ms | 29 % | 8 % | 25 % |
-| Física universitaria (OpenStax) | 122 | 0.91 s | 7.5 ms | 25 % | 12 % | 35 % |
-| ألف ليلة وليلة | 2,700 | 26.6 s | 9.8 ms | 49 % | 5 % | 23 % |
-| 紅樓夢 | 2,030 | 3.55 s | 1.8 ms | 48 % | 0 % | 12 % |
+<table>
+  <thead>
+    <tr>
+      <th>Livre</th>
+      <th style={{ textAlign: "right" }}>Pages</th>
+      <th style={{ textAlign: "right" }}>Temps</th>
+      <th style={{ textAlign: "right" }}>Par page</th>
+      <th style={{ textAlign: "right" }}>Mesure</th>
+      <th style={{ textAlign: "right" }}>Coupure des lignes</th>
+      <th style={{ textAlign: "right" }}>Placement</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Don Quijote</td>
+      <td style={{ textAlign: "right" }}>142</td>
+      <td style={{ textAlign: "right" }}>0.58 s</td>
+      <td style={{ textAlign: "right" }}>4.1 ms</td>
+      <td style={{ textAlign: "right" }}>22 %</td>
+      <td style={{ textAlign: "right" }}>20 %</td>
+      <td style={{ textAlign: "right" }}>18 %</td>
+    </tr>
+    <tr>
+      <td>Paradise Lost</td>
+      <td style={{ textAlign: "right" }}>402</td>
+      <td style={{ textAlign: "right" }}>2.12 s</td>
+      <td style={{ textAlign: "right" }}>5.3 ms</td>
+      <td style={{ textAlign: "right" }}>29 %</td>
+      <td style={{ textAlign: "right" }}>8 %</td>
+      <td style={{ textAlign: "right" }}>25 %</td>
+    </tr>
+    <tr>
+      <td>Física universitaria (OpenStax)</td>
+      <td style={{ textAlign: "right" }}>122</td>
+      <td style={{ textAlign: "right" }}>0.91 s</td>
+      <td style={{ textAlign: "right" }}>7.5 ms</td>
+      <td style={{ textAlign: "right" }}>25 %</td>
+      <td style={{ textAlign: "right" }}>12 %</td>
+      <td style={{ textAlign: "right" }}>35 %</td>
+    </tr>
+    <tr>
+      <td>ألف ليلة وليلة</td>
+      <td style={{ textAlign: "right" }}>2,700</td>
+      <td style={{ textAlign: "right" }}>26.6 s</td>
+      <td style={{ textAlign: "right" }}>9.8 ms</td>
+      <td style={{ textAlign: "right" }}>49 %</td>
+      <td style={{ textAlign: "right" }}>5 %</td>
+      <td style={{ textAlign: "right" }}>23 %</td>
+    </tr>
+    <tr>
+      <td>紅樓夢</td>
+      <td style={{ textAlign: "right" }}>2,030</td>
+      <td style={{ textAlign: "right" }}>3.55 s</td>
+      <td style={{ textAlign: "right" }}>1.8 ms</td>
+      <td style={{ textAlign: "right" }}>48 %</td>
+      <td style={{ textAlign: "right" }}>0 %</td>
+      <td style={{ textAlign: "right" }}>12 %</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Flux de données
 

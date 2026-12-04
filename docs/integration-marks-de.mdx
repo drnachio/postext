@@ -36,15 +36,52 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 
 ## Die Zeichenarten
 
-| Art | Gezeichnet als | Verwendet |
-|---|---|---|
-| `highlight` | Eine durchscheinende Fläche über jedem Stück des Bereichs (35 %, `highlightOpacity`). | `color` |
-| `underline` | Eine Linie unter der Grundlinie; auf einer vertikalen Seite eine Seitenlinie rechts der Spalte. | `color` |
-| `strike` | Eine Linie durch die Mitte der Buchstaben. | `color` |
-| `replace` | Die Streichung, und `text` über den gestrichenen Wörtern auf einem papierfarbenen Hintergrund. | `text`, `color` |
-| `insert` | Ein Einfügezeichen unter der Zeile bei `range.start`, und `text` darüber. | `text`, `color` |
-| `note` | Der Bereich getönt, und ein Fähnchen am Rand mit `label`, verbunden durch eine gestrichelte Linie. | `label`, `color` |
-| `box` | Ein Umriss um jedes Stück. | `color` |
+<table>
+  <thead>
+    <tr>
+      <th>Art</th>
+      <th>Gezeichnet als</th>
+      <th>Verwendet</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code></td>
+      <td>Eine durchscheinende Fläche über jedem Stück des Bereichs (35 %, <code>highlightOpacity</code>).</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>Eine Linie unter der Grundlinie; auf einer vertikalen Seite eine Seitenlinie rechts der Spalte.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>Eine Linie durch die Mitte der Buchstaben.</td>
+      <td><code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>replace</code></td>
+      <td>Die Streichung, und <code>text</code> über den gestrichenen Wörtern auf einem papierfarbenen Hintergrund.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>Ein Einfügezeichen unter der Zeile bei <code>range.start</code>, und <code>text</code> darüber.</td>
+      <td><code>text</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>note</code></td>
+      <td>Der Bereich getönt, und ein Fähnchen am Rand mit <code>label</code>, verbunden durch eine gestrichelte Linie.</td>
+      <td><code>label</code>, <code>color</code></td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>Ein Umriss um jedes Stück.</td>
+      <td><code>color</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Eine Anmerkung ist `{ id, kind, range, text?, label?, color?, chapter? }`.
 Die `id` gehört dem Host und kommt von `annotationAt` zurück. Die

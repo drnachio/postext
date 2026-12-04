@@ -47,39 +47,149 @@ viewer.on('select', ({ range, text }) => {
 
 ## Επιλογές
 
-| Επιλογή | Προεπιλογή | Τι κάνει |
-|---|---|---|
-| `document` | | Το σελιδοποιημένο έγγραφο. |
-| `markdown` | | Το Markdown από το οποίο σελιδοποιήθηκε: χρειάζεται για τις λέξεις με διπλό κλικ, το επιλεγμένο κείμενο και την αντιγραφή. |
-| `annotations` | `[]` | Σημάνσεις από το `postext/annotate`. |
-| `zoom` | `'fit-width'` | Ένας αριθμός (CSS px ανά px σελίδας), `'fit-width'` ή `'fit-page'`. |
-| `minZoom`, `maxZoom` | 0.1, 8 | Τα όρια ενός αριθμητικού ζουμ. |
-| `gap` | 16 | CSS px ανάμεσα στις σελίδες και γύρω τους. |
-| `trim` | `false` | Δείχνει τις σελίδες κομμένες, χωρίς αιμορραγία και σημάδια κοπής. Οι συντεταγμένες μένουν του φύλλου. |
-| `selectable` | `true` | Αν ένα σύρσιμο επιλέγει κείμενο. |
-| `overscan` | 2 | Σελίδες που ζωγραφίζονται πέρα από τις ορατές, από κάθε πλευρά. |
-| `render` | | Επιλογές για το `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
-| `geometry` | | `{ ownChapter }` για ένα κεφάλαιο βιβλίου (δείτε [Το κείμενο στη σελίδα](/el/docs/integration-geometry#κεφάλαια-και-βιβλία)). |
-| `marks` | | Επιλογές για το `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
-| `layers` | `[]` | Επίπεδα του φιλοξενούντα, από κάτω προς τα πάνω. |
-| `labels` | Αγγλικά | Τι ανακοινώνει και πώς ονομάζει τα πράγματα το πρόγραμμα προβολής, στη γλώσσα του φιλοξενούντα. |
-| `copyText` | το Markdown | `(range, markdown) => string`: τι βάζει μια αντιγραφή στο πρόχειρο. |
+<table>
+  <thead>
+    <tr>
+      <th>Επιλογή</th>
+      <th>Προεπιλογή</th>
+      <th>Τι κάνει</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td></td>
+      <td>Το σελιδοποιημένο έγγραφο.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td></td>
+      <td>Το Markdown από το οποίο σελιδοποιήθηκε: χρειάζεται για τις λέξεις με διπλό κλικ, το επιλεγμένο κείμενο και την αντιγραφή.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>[]</code></td>
+      <td>Σημάνσεις από το <code>postext/annotate</code>.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td>Ένας αριθμός (CSS px ανά px σελίδας), <code>'fit-width'</code> ή <code>'fit-page'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code>, <code>maxZoom</code></td>
+      <td>0.1, 8</td>
+      <td>Τα όρια ενός αριθμητικού ζουμ.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td>16</td>
+      <td>CSS px ανάμεσα στις σελίδες και γύρω τους.</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>false</code></td>
+      <td>Δείχνει τις σελίδες κομμένες, χωρίς αιμορραγία και σημάδια κοπής. Οι συντεταγμένες μένουν του φύλλου.</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>true</code></td>
+      <td>Αν ένα σύρσιμο επιλέγει κείμενο.</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td>2</td>
+      <td>Σελίδες που ζωγραφίζονται πέρα από τις ορατές, από κάθε πλευρά.</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td></td>
+      <td>Επιλογές για το <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td></td>
+      <td><code>&#123; ownChapter &#125;</code> για ένα κεφάλαιο βιβλίου (δείτε <a href="/el/docs/integration-geometry#κεφάλαια-και-βιβλία">Το κείμενο στη σελίδα</a>).</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td></td>
+      <td>Επιλογές για το <code>layoutAnnotations</code> (<code>fontFamily</code>, <code>noteSide</code>, <code>paper</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>[]</code></td>
+      <td>Επίπεδα του φιλοξενούντα, από κάτω προς τα πάνω.</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td>Αγγλικά</td>
+      <td>Τι ανακοινώνει και πώς ονομάζει τα πράγματα το πρόγραμμα προβολής, στη γλώσσα του φιλοξενούντα.</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td>το Markdown</td>
+      <td><code>(range, markdown) =&gt; string</code>: τι βάζει μια αντιγραφή στο πρόχειρο.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Συμβάντα
 
 Το `viewer.on(type, handler)` επιστρέφει μια συνάρτηση που αφαιρεί τον
 χειριστή.
 
-| Συμβάν | Πότε | Τι φέρει |
-|---|---|---|
-| `selectionchange` | Η επιλογή άλλαξε, και κατά τη διάρκεια ενός συρσίματος. | `range` (ή `null`), `text`, `rects` |
-| `select` | Έγινε επιλογή: ο δείκτης αφέθηκε, διπλό κλικ σε λέξη, Shift + βέλος. | τα ίδια |
-| `click` | Ένα πάτημα σε μια σελίδα. | `pageIndex`, `x`, `y` (px σελίδας), `offset`, `chapter`, `blockId`, `annotations` (id, πρώτα αυτή που είναι από πάνω), `originalEvent` |
-| `hover` | Ο δείκτης πέρασε σε άλλο μπλοκ ή σε άλλες σημάνσεις. | τα ίδια με το `click` |
-| `annotationclick` | Πατήθηκε μια σήμανση, με τον δείκτη ή με το πληκτρολόγιο. | `id`, `annotation`, `pageIndex`, `originalEvent` |
-| `pagechange` | Άλλαξε η σελίδα που φαίνεται περισσότερο. | `pageIndex` |
-| `zoomchange` | Άλλαξε το ζουμ (μια κλήση, αλλαγή μεγέθους σε λειτουργία προσαρμογής). | `zoom` |
-| `render` | Ζωγραφίστηκε μια σελίδα. | `pageIndex` |
+<table>
+  <thead>
+    <tr>
+      <th>Συμβάν</th>
+      <th>Πότε</th>
+      <th>Τι φέρει</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>Η επιλογή άλλαξε, και κατά τη διάρκεια ενός συρσίματος.</td>
+      <td><code>range</code> (ή <code>null</code>), <code>text</code>, <code>rects</code></td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>Έγινε επιλογή: ο δείκτης αφέθηκε, διπλό κλικ σε λέξη, Shift + βέλος.</td>
+      <td>τα ίδια</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>Ένα πάτημα σε μια σελίδα.</td>
+      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (px σελίδας), <code>offset</code>, <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (id, πρώτα αυτή που είναι από πάνω), <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>Ο δείκτης πέρασε σε άλλο μπλοκ ή σε άλλες σημάνσεις.</td>
+      <td>τα ίδια με το <code>click</code></td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>Πατήθηκε μια σήμανση, με τον δείκτη ή με το πληκτρολόγιο.</td>
+      <td><code>id</code>, <code>annotation</code>, <code>pageIndex</code>, <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>Άλλαξε η σελίδα που φαίνεται περισσότερο.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>Άλλαξε το ζουμ (μια κλήση, αλλαγή μεγέθους σε λειτουργία προσαρμογής).</td>
+      <td><code>zoom</code></td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>Ζωγραφίστηκε μια σελίδα.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Οι πρώτες σελίδες ζωγραφίζονται στο καρέ μετά το `createViewer`, έτσι οι
 χειριστές που προστίθενται αμέσως μετά ακούν το πρώτο `render` και το πρώτο
@@ -102,20 +212,64 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
 
 ## Μέθοδοι
 
-| Μέθοδος | Τι κάνει |
-|---|---|
-| `setDocument(doc, markdown?)` | Δείχνει μια νέα σελιδοποίηση (μετά από μια αλλαγή). Η ορατή σελίδα, οι μετατοπίσεις της επιλογής και οι σημάνσεις διατηρούνται. |
-| `setMarkdown(md)` | Αλλάζει το Markdown χωρίς νέα σελιδοποίηση. |
-| `setAnnotations(list)`, `annotations` | Αντικαθιστά τις σημάνσεις. |
-| `setSelection(range)`, `selection` | Επιλέγει ένα εύρος από κώδικα ή καθαρίζει την επιλογή με `null`. |
-| `setZoom(zoom)`, `zoom` | Ζουμ, κρατώντας ορατό το ίδιο σημείο. |
-| `goToPage(i)`, `pageIndex` | Κύλιση σε μια σελίδα. |
-| `revealRange(range)`, `revealAnnotation(id)` | Κύλιση ώστε να φανεί ένα εύρος ή μια σήμανση. False όταν δεν βρίσκεται σε καμία σελίδα. |
-| `rangeRects(range)` | Το `rangeRects` πάνω στο έγγραφο που εμφανίζεται. |
-| `pageToClient(page, x, y)`, `clientToPage(x, y)` | Από px σελίδας σε px του viewport και αντίστροφα, για να τοποθετούνται αναδυόμενα πλαίσια. |
-| `pageElement(i)` | Το στοιχείο μιας σελίδας. |
-| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Επίπεδα του φιλοξενούντα. |
-| `destroy()` | Αφαιρεί το πρόγραμμα προβολής και ελευθερώνει τους καμβάδες του. |
+<table>
+  <thead>
+    <tr>
+      <th>Μέθοδος</th>
+      <th>Τι κάνει</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(doc, markdown?)</code></td>
+      <td>Δείχνει μια νέα σελιδοποίηση (μετά από μια αλλαγή). Η ορατή σελίδα, οι μετατοπίσεις της επιλογής και οι σημάνσεις διατηρούνται.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(md)</code></td>
+      <td>Αλλάζει το Markdown χωρίς νέα σελιδοποίηση.</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(list)</code>, <code>annotations</code></td>
+      <td>Αντικαθιστά τις σημάνσεις.</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range)</code>, <code>selection</code></td>
+      <td>Επιλέγει ένα εύρος από κώδικα ή καθαρίζει την επιλογή με <code>null</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
+      <td>Ζουμ, κρατώντας ορατό το ίδιο σημείο.</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(i)</code>, <code>pageIndex</code></td>
+      <td>Κύλιση σε μια σελίδα.</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code></td>
+      <td>Κύλιση ώστε να φανεί ένα εύρος ή μια σήμανση. False όταν δεν βρίσκεται σε καμία σελίδα.</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range)</code></td>
+      <td>Το <code>rangeRects</code> πάνω στο έγγραφο που εμφανίζεται.</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(page, x, y)</code>, <code>clientToPage(x, y)</code></td>
+      <td>Από px σελίδας σε px του viewport και αντίστροφα, για να τοποθετούνται αναδυόμενα πλαίσια.</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(i)</code></td>
+      <td>Το στοιχείο μιας σελίδας.</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer)</code>, <code>removeLayer(id)</code>, <code>refreshLayers()</code></td>
+      <td>Επίπεδα του φιλοξενούντα.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>Αφαιρεί το πρόγραμμα προβολής και ελευθερώνει τους καμβάδες του.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Επίπεδα του φιλοξενούντα
 
@@ -178,13 +332,36 @@ createViewer(el, {
 Το πρόγραμμα προβολής προσθέτει ένα μικρό φύλλο στυλ. Ορίστε αυτές τις
 προσαρμοσμένες ιδιότητες στον περιέκτη ή σε οποιονδήποτε πρόγονό του:
 
-| Ιδιότητα | Προεπιλογή |
-|---|---|
-| `--pv-background` | `#e8e6e1` |
-| `--pv-page-background` | `#fff` |
-| `--pv-page-shadow` | μια απαλή σκιά δύο στρώσεων |
-| `--pv-selection` | `rgb(47 111 214 / .3)` |
-| `--pv-focus` | `#2f6fd6` |
+<table>
+  <thead>
+    <tr>
+      <th>Ιδιότητα</th>
+      <th>Προεπιλογή</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td>μια απαλή σκιά δύο στρώσεων</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214 / .3)</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## React
 

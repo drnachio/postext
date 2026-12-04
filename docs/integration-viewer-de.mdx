@@ -48,39 +48,149 @@ das Dokument verwendet, bevor der Betrachter malt (`document.fonts.load`,
 
 ## Optionen
 
-| Option | Standard | Was sie tut |
-|---|---|---|
-| `document` | | Das gesetzte Dokument. |
-| `markdown` | | Das Markdown, aus dem es gesetzt wurde: nötig für Wörter per Doppelklick, den ausgewählten Text und das Kopieren. |
-| `annotations` | `[]` | Zeichen aus `postext/annotate`. |
-| `zoom` | `'fit-width'` | Eine Zahl (CSS-px pro Seiten-px), `'fit-width'` oder `'fit-page'`. |
-| `minZoom`, `maxZoom` | 0.1, 8 | Grenzen eines numerischen Zooms. |
-| `gap` | 16 | CSS-px zwischen den Seiten und um sie herum. |
-| `trim` | `false` | Zeigt die Seiten beschnitten, ohne Anschnitt und Schnittmarken. Die Koordinaten bleiben die des Blatts. |
-| `selectable` | `true` | Ob ein Ziehen Text auswählt. |
-| `overscan` | 2 | Seiten, die über die sichtbaren hinaus gemalt werden, auf jeder Seite. |
-| `render` | | Optionen für `renderPageToCanvas` (`singleInk`, `printPreview`, `finishes`…). |
-| `geometry` | | `{ ownChapter }` für ein Kapitel eines Buchs (siehe [Text auf der Seite](/de/docs/integration-geometry#kapitel-und-bücher)). |
-| `marks` | | Optionen für `layoutAnnotations` (`fontFamily`, `noteSide`, `paper`…). |
-| `layers` | `[]` | Ebenen des Hosts, von unten nach oben. |
-| `labels` | Englisch | Was der Betrachter ansagt und benennt, in der Sprache des Hosts. |
-| `copyText` | das Markdown | `(range, markdown) => string`: was beim Kopieren in die Zwischenablage kommt. |
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Standard</th>
+      <th>Was sie tut</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td></td>
+      <td>Das gesetzte Dokument.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td></td>
+      <td>Das Markdown, aus dem es gesetzt wurde: nötig für Wörter per Doppelklick, den ausgewählten Text und das Kopieren.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>[]</code></td>
+      <td>Zeichen aus <code>postext/annotate</code>.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td>Eine Zahl (CSS-px pro Seiten-px), <code>'fit-width'</code> oder <code>'fit-page'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code>, <code>maxZoom</code></td>
+      <td>0.1, 8</td>
+      <td>Grenzen eines numerischen Zooms.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td>16</td>
+      <td>CSS-px zwischen den Seiten und um sie herum.</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>false</code></td>
+      <td>Zeigt die Seiten beschnitten, ohne Anschnitt und Schnittmarken. Die Koordinaten bleiben die des Blatts.</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>true</code></td>
+      <td>Ob ein Ziehen Text auswählt.</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td>2</td>
+      <td>Seiten, die über die sichtbaren hinaus gemalt werden, auf jeder Seite.</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td></td>
+      <td>Optionen für <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td></td>
+      <td><code>&#123; ownChapter &#125;</code> für ein Kapitel eines Buchs (siehe <a href="/de/docs/integration-geometry#kapitel-und-bücher">Text auf der Seite</a>).</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td></td>
+      <td>Optionen für <code>layoutAnnotations</code> (<code>fontFamily</code>, <code>noteSide</code>, <code>paper</code>…).</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>[]</code></td>
+      <td>Ebenen des Hosts, von unten nach oben.</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td>Englisch</td>
+      <td>Was der Betrachter ansagt und benennt, in der Sprache des Hosts.</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td>das Markdown</td>
+      <td><code>(range, markdown) =&gt; string</code>: was beim Kopieren in die Zwischenablage kommt.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Ereignisse
 
 `viewer.on(type, handler)` gibt eine Funktion zurück, die den Handler wieder
 entfernt.
 
-| Ereignis | Wann | Enthält |
-|---|---|---|
-| `selectionchange` | Die Auswahl hat sich geändert, auch während des Ziehens. | `range` (oder `null`), `text`, `rects` |
-| `select` | Eine Auswahl wurde getroffen: Zeiger losgelassen, Wort doppelt angeklickt, Umschalt + Pfeiltaste. | dasselbe |
-| `click` | Ein Klick auf eine Seite. | `pageIndex`, `x`, `y` (Seiten-px), `offset`, `chapter`, `blockId`, `annotations` (IDs, das oberste zuerst), `originalEvent` |
-| `hover` | Der Zeiger ist auf einen anderen Block oder andere Zeichen gewechselt. | dasselbe wie `click` |
-| `annotationclick` | Ein Zeichen wurde betätigt, mit dem Zeiger oder der Tastatur. | `id`, `annotation`, `pageIndex`, `originalEvent` |
-| `pagechange` | Die am meisten sichtbare Seite hat gewechselt. | `pageIndex` |
-| `zoomchange` | Der Zoom hat sich geändert (ein Aufruf, eine Größenänderung in einem angepassten Modus). | `zoom` |
-| `render` | Eine Seite wurde gemalt. | `pageIndex` |
+<table>
+  <thead>
+    <tr>
+      <th>Ereignis</th>
+      <th>Wann</th>
+      <th>Enthält</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>Die Auswahl hat sich geändert, auch während des Ziehens.</td>
+      <td><code>range</code> (oder <code>null</code>), <code>text</code>, <code>rects</code></td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>Eine Auswahl wurde getroffen: Zeiger losgelassen, Wort doppelt angeklickt, Umschalt + Pfeiltaste.</td>
+      <td>dasselbe</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>Ein Klick auf eine Seite.</td>
+      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (Seiten-px), <code>offset</code>, <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (IDs, das oberste zuerst), <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>Der Zeiger ist auf einen anderen Block oder andere Zeichen gewechselt.</td>
+      <td>dasselbe wie <code>click</code></td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>Ein Zeichen wurde betätigt, mit dem Zeiger oder der Tastatur.</td>
+      <td><code>id</code>, <code>annotation</code>, <code>pageIndex</code>, <code>originalEvent</code></td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>Die am meisten sichtbare Seite hat gewechselt.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>Der Zoom hat sich geändert (ein Aufruf, eine Größenänderung in einem angepassten Modus).</td>
+      <td><code>zoom</code></td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>Eine Seite wurde gemalt.</td>
+      <td><code>pageIndex</code></td>
+    </tr>
+  </tbody>
+</table>
 
 Die ersten Seiten werden im Frame nach `createViewer` gemalt, sodass
 Handler, die gleich danach hinzugefügt werden, das erste `render` und das
@@ -103,20 +213,64 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
 
 ## Methoden
 
-| Methode | Was sie tut |
-|---|---|
-| `setDocument(doc, markdown?)` | Zeigt ein neues Layout (nach einer Änderung). Die sichtbare Seite, die Offsets der Auswahl und die Zeichen bleiben erhalten. |
-| `setMarkdown(md)` | Ändert das Markdown ohne neues Layout. |
-| `setAnnotations(list)`, `annotations` | Ersetzt die Zeichen. |
-| `setSelection(range)`, `selection` | Wählt einen Bereich per Code aus oder hebt die Auswahl mit `null` auf. |
-| `setZoom(zoom)`, `zoom` | Zoomt und behält die sichtbare Stelle im Blick. |
-| `goToPage(i)`, `pageIndex` | Scrollt zu einer Seite. |
-| `revealRange(range)`, `revealAnnotation(id)` | Scrollt einen Bereich oder ein Zeichen ins Bild. False, wenn es auf keiner Seite liegt. |
-| `rangeRects(range)` | `rangeRects` auf dem angezeigten Dokument. |
-| `pageToClient(page, x, y)`, `clientToPage(x, y)` | Seiten-px in Viewport-px und zurück, um Popover zu platzieren. |
-| `pageElement(i)` | Das Element einer Seite. |
-| `addLayer(layer)`, `removeLayer(id)`, `refreshLayers()` | Ebenen des Hosts. |
-| `destroy()` | Entfernt den Betrachter und gibt seine Canvas-Elemente frei. |
+<table>
+  <thead>
+    <tr>
+      <th>Methode</th>
+      <th>Was sie tut</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(doc, markdown?)</code></td>
+      <td>Zeigt ein neues Layout (nach einer Änderung). Die sichtbare Seite, die Offsets der Auswahl und die Zeichen bleiben erhalten.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(md)</code></td>
+      <td>Ändert das Markdown ohne neues Layout.</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(list)</code>, <code>annotations</code></td>
+      <td>Ersetzt die Zeichen.</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range)</code>, <code>selection</code></td>
+      <td>Wählt einen Bereich per Code aus oder hebt die Auswahl mit <code>null</code> auf.</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
+      <td>Zoomt und behält die sichtbare Stelle im Blick.</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(i)</code>, <code>pageIndex</code></td>
+      <td>Scrollt zu einer Seite.</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code></td>
+      <td>Scrollt einen Bereich oder ein Zeichen ins Bild. False, wenn es auf keiner Seite liegt.</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range)</code></td>
+      <td><code>rangeRects</code> auf dem angezeigten Dokument.</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(page, x, y)</code>, <code>clientToPage(x, y)</code></td>
+      <td>Seiten-px in Viewport-px und zurück, um Popover zu platzieren.</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(i)</code></td>
+      <td>Das Element einer Seite.</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer)</code>, <code>removeLayer(id)</code>, <code>refreshLayers()</code></td>
+      <td>Ebenen des Hosts.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>Entfernt den Betrachter und gibt seine Canvas-Elemente frei.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Ebenen des Hosts
 
@@ -178,13 +332,36 @@ createViewer(el, {
 Der Betrachter fügt ein kleines Stylesheet hinzu. Setzen Sie diese
 Custom Properties auf den Container oder einen seiner Vorfahren:
 
-| Eigenschaft | Standard |
-|---|---|
-| `--pv-background` | `#e8e6e1` |
-| `--pv-page-background` | `#fff` |
-| `--pv-page-shadow` | ein weicher zweilagiger Schatten |
-| `--pv-selection` | `rgb(47 111 214 / .3)` |
-| `--pv-focus` | `#2f6fd6` |
+<table>
+  <thead>
+    <tr>
+      <th>Eigenschaft</th>
+      <th>Standard</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td>ein weicher zweilagiger Schatten</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214 / .3)</code></td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## React
 
