@@ -2,13 +2,15 @@
 // are served by Vite and driven with Puppeteer.
 //   node e2e/run.mjs [screenshot.png]
 // CHROME names the browser; else the installed Google Chrome. FRAMES
-// names a folder for the frames seen across a relayout (#1789).
+// names a folder for the frames seen across a relayout (#1789), STILLS
+// one for stills of the caret (#1790). ONLY=caret runs one set of checks.
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer-core';
 import { readerChecks } from './reader.mjs';
 import { relayoutChecks } from './relayout.mjs';
+import { caretChecks } from './caret.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CHROME = process.env.CHROME
@@ -30,6 +32,7 @@ const harness = {
   browser,
   shot: process.argv[2],
   frames: process.env.FRAMES,
+  stills: process.env.STILLS,
   /** Open a page of this folder and wait for its first painting. */
   async open(file) {
     const page = await browser.newPage();
@@ -50,8 +53,10 @@ const harness = {
   },
 };
 try {
-  await readerChecks(harness);
-  await relayoutChecks(harness);
+  const only = process.env.ONLY;
+  if (!only || only === 'reader') await readerChecks(harness);
+  if (!only || only === 'relayout') await relayoutChecks(harness);
+  if (!only || only === 'caret') await caretChecks(harness);
 } finally {
   await browser.close();
   await server.close();

@@ -23,6 +23,7 @@ export interface PostextViewerProps extends Omit<ViewerOptions, 'document' | 'ma
   style?: CSSProperties;
   onSelectionChange?: Handler<'selectionchange'>;
   onSelect?: Handler<'select'>;
+  onCaretChange?: Handler<'caretchange'>;
   onClick?: Handler<'click'>;
   onHover?: Handler<'hover'>;
   onAnnotationClick?: Handler<'annotationclick'>;
@@ -35,6 +36,7 @@ export interface PostextViewerProps extends Omit<ViewerOptions, 'document' | 'ma
 const EVENTS = {
   selectionchange: 'onSelectionChange',
   select: 'onSelect',
+  caretchange: 'onCaretChange',
   click: 'onClick',
   hover: 'onHover',
   annotationclick: 'onAnnotationClick',

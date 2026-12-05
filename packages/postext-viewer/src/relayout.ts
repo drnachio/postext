@@ -10,7 +10,7 @@ import type { PageBox } from './layout.js';
 import { pageMostInView } from './layout.js';
 import { changeBetween, documentsAlike, offsetAfter, pagesAlike, sameValue } from './alike.js';
 import { layoutPages, mountMarkStops, needsPaint, paintMarks, syncPages, type TrackView } from './pages.js';
-import { sameRange } from './selection.js';
+import { ordered, sameRange } from './selection.js';
 
 export function insetOf(doc: VDTDocument, trim: boolean | undefined): number {
   return trim ? Math.max(0, doc.trimOffset ?? 0) : 0;
@@ -187,9 +187,21 @@ export function applyDocument(s: ViewerState, next: VDTDocument, options: SetDoc
   const view: TrackView = { top: moved ? wanted : Math.min(top, limit), height: viewHeight };
 
   const selectionBefore = s.selection;
+  const caretBefore = s.caret;
   if (options.selection !== undefined) {
     const r = options.selection;
     s.selection = r && r.end > r.start ? { start: r.start, end: r.end } : null;
+  }
+  if (s.caretSync) {
+    // The caret holds the selection: one given alone moves the other.
+    const given = options.caret;
+    if (given !== undefined) {
+      s.caret = given === null ? null : typeof given === 'number' ? { anchor: given, focus: given, affinity: 'downstream' } : { anchor: given.anchor ?? given.focus, focus: given.focus, affinity: given.affinity ?? 'downstream' };
+      s.selection = s.caret && s.caret.anchor !== s.caret.focus ? ordered(s.caret.anchor, s.caret.focus) : null;
+    } else if (options.selection !== undefined) {
+      if (s.selection) s.caret = { anchor: s.selection.start, focus: s.selection.end, affinity: 'upstream' };
+      else if (s.caret) s.caret = { ...s.caret, anchor: s.caret.focus };
+    }
   }
   const rects = rectsOf(s, s.selection);
   const selectionMoved = pagesThatDiffer(s.selectionRects, rects);
@@ -209,6 +221,7 @@ export function applyDocument(s: ViewerState, next: VDTDocument, options: SetDoc
 
   const page = pageMostInView(s.layout.boxes, view.top, view.height);
   if (!sameRange(selectionBefore, s.selection)) s.emit('selectionchange', { range: s.selection, text: s.markdown && s.selection ? s.markdown.slice(s.selection.start, s.selection.end) : '', rects: [...rects.values()].flat() });
+  s.caretSync?.(caretBefore, options.reveal === 'caret');
   const event: ViewerDocumentEvent = { document: next, kept, repainted, added, removed };
   s.emit('documentchange', event);
   if (page !== s.pageIndex) {

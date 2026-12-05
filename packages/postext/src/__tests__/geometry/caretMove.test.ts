@@ -252,6 +252,10 @@ describe('moveCaret on a justified two-column page', () => {
     const line = caretLineRange(doc, { offset: first + 5 })!;
     expect(LATIN.slice(line.start, line.end)).toBe(LATIN.slice(first, first + line.end - line.start));
     expect(line.start).toBe(first);
+    // As it reads: the marks of the Markdown left out.
+    const bold = caretLineRange(doc, { offset: LATIN.indexOf('each lid') }, { markdown: LATIN })!;
+    expect(bold.text).toContain('each lid');
+    expect(bold.text).not.toContain('*');
     const page = doc.pages[0]!;
     // In the left margin beside the paragraph's second line: its start.
     const second = block.lines[1]!;
@@ -371,6 +375,28 @@ describe('moveCaret on a vertical page', () => {
     const up = moveCaret(doc, markdown, head, 'up');
     expect(up.offset).toBe(head.offset - 1);
     expect(rect(doc, up).from.x).toBeGreaterThan(rect(doc, head).from.x);
+  });
+
+  it('walks a tate-chu-yoko run digit by digit and a warichu note in reading order', () => {
+    const md = '平成:tcy[25]年の春、寶玉:warichu[注釋の小字]道と云う。\n';
+    const page = build(md, {
+      locale: 'ja',
+      page: { width: pt(300), height: pt(420), margins: { top: pt(30), right: pt(30), bottom: pt(30), left: pt(30) } },
+      bodyText: { fontSize: pt(10), lineHeight: pt(18), textAlign: 'justify' },
+      layout: { writingMode: 'vertical-rl' },
+    });
+    const steps = walk(page, md, { offset: 0 }, 'down', 16);
+    const digits = md.indexOf('25');
+    const note = md.indexOf('注');
+    expect(steps.map((at) => at.offset)).toEqual([
+      1, 2, digits + 1, digits + 2, ...[...'年の春、寶玉'].map((c) => md.indexOf(c) + 1),
+      note + 1, note + 2, note + 3, note + 4, note + 5, md.indexOf('道') + 1,
+    ]);
+    // Each press shows the caret somewhere else; the note's second small line
+    // starts back at the note's head.
+    for (let i = 1; i < steps.length; i++) expect(key(rect(page, steps[i]!))).not.toBe(key(rect(page, steps[i - 1]!)));
+    expect(rect(page, steps[13]!).from.y).toBeLessThan(rect(page, steps[12]!).from.y);
+    expect(rect(page, steps[15]!).from.y).toBeGreaterThan(rect(page, steps[12]!).from.y);
   });
 });
 

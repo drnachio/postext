@@ -8,11 +8,15 @@ import type { ViewerState } from './state.js';
 import type { ViewerPointerEvent } from './types.js';
 import { trackToPage } from './layout.js';
 import { ordered, selectedText, stepOffset } from './selection.js';
+import type { CaretControl } from './caret.js';
 
 export interface InputHooks {
   setSelection(range: TextRange | null, final: boolean): void;
   goToPage(i: number): void;
   zoomBy(factor: number): void;
+  /** The caret, when the viewer has one (`caret: true`): the presses and
+   *  the keys are its own first. */
+  caret: CaretControl | null;
 }
 
 /** A viewport point on a page, in sheet px. */
@@ -43,12 +47,21 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
   let hoverKey = '';
   /** Ignore the click a selecting drag ends with. */
   let swallowClick = false;
+  /** A press the caret took. */
+  let caretDown = false;
 
   const ownOffset = (p: ViewerPointerEvent | null) =>
     p?.offset !== undefined && (p.chapter === undefined || p.chapter === s.options.geometry?.ownChapter) ? p.offset : null;
 
   const onDown = (e: PointerEvent) => {
     if (e.button !== 0 || s.options.selectable === false || e.pointerType === 'touch') return;
+    if (hooks.caret) {
+      if (!hooks.caret.down(e)) return;
+      caretDown = true;
+      s.track.setPointerCapture?.(e.pointerId);
+      s.root.focus({ preventScroll: true });
+      return;
+    }
     const p = pointerInfo(s, e);
     const offset = ownOffset(p);
     if (offset === null) return;
@@ -66,6 +79,10 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
   };
 
   const onMove = (e: PointerEvent) => {
+    if (caretDown) {
+      hooks.caret?.move(e);
+      return;
+    }
     if (anchor !== null && down) {
       if (!dragged && Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 3) return;
       dragged = true;
@@ -82,6 +99,12 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
   };
 
   const onUp = (e: PointerEvent) => {
+    if (caretDown) {
+      caretDown = false;
+      s.track.releasePointerCapture?.(e.pointerId);
+      if (hooks.caret?.up()) swallowClick = true;
+      return;
+    }
     if (anchor === null) return;
     s.track.releasePointerCapture?.(e.pointerId);
     if (dragged && s.selection) {
@@ -99,7 +122,7 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
     }
     const p = pointerInfo(s, e);
     if (!p) return;
-    if (!e.shiftKey && e.detail < 2 && s.selection) hooks.setSelection(null, true);
+    if (!hooks.caret && !e.shiftKey && e.detail < 2 && s.selection) hooks.setSelection(null, true);
     s.emit('click', p);
     const top = p.annotations[0];
     const a = top !== undefined ? s.annotations.find((x) => x.id === top) : undefined;
@@ -107,7 +130,7 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
   };
 
   const onDouble = (e: MouseEvent) => {
-    if (s.options.selectable === false || !s.markdown) return;
+    if (hooks.caret || s.options.selectable === false || !s.markdown) return;
     const at = clientToPage(s, e.clientX, e.clientY);
     if (!at) return;
     const word = wordAt(s.doc, at.pageIndex, at.x, at.y, s.markdown, s.options.geometry);
@@ -116,6 +139,10 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
 
   const onKey = (e: KeyboardEvent) => {
     if (e.target !== s.root) return;
+    if (hooks.caret?.key(e)) {
+      e.preventDefault();
+      return;
+    }
     const n = s.doc.pages.length;
     switch (e.key) {
       case 'PageDown': hooks.goToPage(Math.min(n - 1, s.pageIndex + 1)); break;

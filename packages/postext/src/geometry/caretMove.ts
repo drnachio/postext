@@ -362,12 +362,18 @@ export function caretNear(doc: VDTDocument, pageIndex: number, x: number, y: num
 /**
  * The line a caret stands on, as a range of the Markdown from its first
  * character to its last: what a reader of the screen is told when the
- * caret changes line. Null when the caret is on no line of the pages.
+ * caret changes line. With `markdown`, `text` is the line as it reads,
+ * its marks left out. Null when the caret is on no line of the pages.
  */
-export function caretLineRange(doc: VDTDocument, at: CaretPosition, scope?: CaretScope): TextRange | null {
-  const spot = caretSpotNear(doc, at.offset, at.affinity, scope);
+export function caretLineRange(doc: VDTDocument, at: CaretPosition, options?: CaretScope & { markdown?: string }): (TextRange & { text?: string }) | null {
+  const spot = caretSpotNear(doc, at.offset, at.affinity, options);
   if (!spot) return null;
   const { first, last } = lineEdges(spot.runs);
   const start = spotOffset(spot.block, first, 'downstream');
-  return { start, end: Math.max(start, spotOffset(spot.block, last, 'upstream')) };
+  const range = { start, end: Math.max(start, spotOffset(spot.block, last, 'upstream')) };
+  if (options?.markdown === undefined) return range;
+  const prefix = spot.block.plainPrefixLen ?? 0;
+  let text = '';
+  for (let i = first; i < last; i++) text += options.markdown[spot.block.sourceMap![i - prefix]!] ?? '';
+  return { ...range, text };
 }

@@ -3,7 +3,7 @@
  * the custom properties on `.postext-viewer` (or any ancestor).
  */
 const CSS = `
-.postext-viewer{--pv-background:#e8e6e1;--pv-page-shadow:0 1px 3px rgb(0 0 0/.18),0 4px 14px rgb(0 0 0/.1);--pv-selection:rgb(47 111 214/.3);--pv-focus:#2f6fd6;--pv-page-background:#fff;position:relative;width:100%;height:100%;min-height:0;overflow:hidden;background:var(--pv-background);outline:none}
+.postext-viewer{--pv-background:#e8e6e1;--pv-page-shadow:0 1px 3px rgb(0 0 0/.18),0 4px 14px rgb(0 0 0/.1);--pv-selection:rgb(47 111 214/.3);--pv-caret:#111;--pv-caret-width:2px;--pv-focus:#2f6fd6;--pv-page-background:#fff;position:relative;width:100%;height:100%;min-height:0;overflow:hidden;background:var(--pv-background);outline:none}
 .postext-viewer:focus-visible{box-shadow:inset 0 0 0 3px var(--pv-focus)}
 .postext-viewer .pv-scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain}
 .postext-viewer .pv-track{position:relative;touch-action:pan-x pan-y pinch-zoom}
@@ -14,8 +14,12 @@ const CSS = `
 .postext-viewer .pv-host *{pointer-events:auto}
 .postext-viewer .pv-mark{position:absolute;padding:0;margin:0;border:0;background:none;pointer-events:none;border-radius:2px}
 .postext-viewer .pv-mark:focus-visible{outline:3px solid var(--pv-focus);outline-offset:2px}
+.postext-viewer .pv-caret{position:absolute;z-index:2;width:var(--pv-caret-width);min-width:1px;background:var(--pv-caret);transform-origin:50% 0;pointer-events:none}
+.postext-viewer .pv-caret.pv-blink{animation:pv-caret-blink 1.06s steps(1,end) infinite}
+.postext-viewer:not(.pv-focused) .pv-caret,.postext-viewer .pv-caret.pv-caret-range{display:none}
+@keyframes pv-caret-blink{50%{opacity:0}}
 .postext-viewer .pv-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.postext-viewer .pv-scroll{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.postext-viewer .pv-scroll{scroll-behavior:auto}.postext-viewer .pv-caret.pv-blink{animation:none}}
 `;
 
 const ID = 'postext-viewer-style';

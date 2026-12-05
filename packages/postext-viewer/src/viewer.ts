@@ -15,6 +15,7 @@ import { pageMostInView, pageToTrack, scrollFor } from './layout.js';
 import { layoutPages, mountOverlay, paintMarks, releasePage, repaintAll, syncPages } from './pages.js';
 import { applyDocument, documentOptions, insetOf, rectsOf, shapesOf } from './relayout.js';
 import { attachInput, clientToPage } from './input.js';
+import { createCaret, type CaretControl } from './caret.js';
 import { sameRange, selectedText } from './selection.js';
 
 export function createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer {
@@ -54,6 +55,10 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     pageIndex: 0,
     selection: null,
     selectionRects: new Map(),
+    caret: null,
+    caretLine: null,
+    caretGoal: undefined,
+    caretSync: null,
     layers: [...(options.layers ?? [])],
     root,
     scroller,
@@ -70,7 +75,13 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
 
   const geometry = () => s.options.geometry ?? {};
 
-  const relayout = () => layoutPages(s, scroller.clientWidth, scroller.clientHeight);
+  let caret: CaretControl | null = null;
+  const relayout = () => {
+    const changed = layoutPages(s, scroller.clientWidth, scroller.clientHeight);
+    // The pages moved under the caret.
+    caret?.place();
+    return changed;
+  };
 
   let first = true;
   const update = () => {
@@ -143,10 +154,15 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     schedule();
   };
 
+  if (options.caret && options.selectable !== false) {
+    caret = createCaret(s, { setSelection, schedule });
+    s.caretSync = caret.afterDocument;
+  }
   const detach = attachInput(s, {
     setSelection,
     goToPage: (i) => goToPage(i),
     zoomBy: (f) => setZoom(s.zoom * f),
+    caret,
   });
 
   const resize = typeof ResizeObserver === 'function'
@@ -171,6 +187,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     get zoom() { return s.zoom; },
     get pageIndex() { return s.pageIndex; },
     get selection() { return s.selection; },
+    get caret() { return s.caret; },
     get annotations() { return s.annotations; },
     setDocument(document: VDTDocument, given?: SetDocumentOptions | string) {
       if (s.destroyed) return;
@@ -206,7 +223,18 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       }
       return false;
     },
-    setSelection: (range) => setSelection(range, true),
+    setSelection(range, opt) {
+      if (!caret) return setSelection(range, true);
+      if (range && range.end > range.start) {
+        const back = opt?.direction === 'backward';
+        caret.set({ anchor: back ? range.end : range.start, focus: back ? range.start : range.end, affinity: back ? 'downstream' : 'upstream' }, { final: true });
+      } else {
+        caret.set(s.caret ? { ...s.caret, anchor: s.caret.focus } : null, { final: true });
+      }
+    },
+    setCaret(given, opt) {
+      caret?.set(caret.read(given), { final: true, reveal: opt?.reveal !== false });
+    },
     addLayer(layer: ViewerLayer) {
       s.layers = [...s.layers.filter((l) => l.id !== layer.id), layer];
       repaintAll(s, 'overlay');
@@ -244,6 +272,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       s.destroyed = true;
       if (s.frame) cancelAnimationFrame(s.frame);
       detach();
+      caret?.destroy();
       resize?.disconnect();
       scroller.removeEventListener('scroll', schedule);
       s.window = s.views.length ? [0, s.views.length - 1] : null;

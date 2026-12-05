@@ -274,6 +274,7 @@ export async function relayoutChecks({ open, step, frames: framesDir }) {
     assert.equal(then.change.removed.length, grown.pages - before.pages);
     assert.equal(shrunk.page, before.page);
     assert.ok(Math.abs(shrunk.y - before.y) <= 1, `the line read moved from ${before.y} to ${shrunk.y}`);
+    console.log(`     ${grown.pages - before.pages} pages added and removed before the view; the line read moved ${Math.abs(grown.y - before.y).toFixed(2)} and ${Math.abs(shrunk.y - before.y).toFixed(2)} px`);
   });
 
   await step('a page added at the end leaves the view where it is', async () => {

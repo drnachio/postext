@@ -7,6 +7,7 @@ export const DEFAULT_LABELS: ViewerLabels = {
   selection: '{count} characters selected',
   selectionCleared: 'Selection cleared',
   annotation: '{kind}: {text}',
+  caretLine: '{text}',
   kinds: {
     highlight: 'Highlight',
     underline: 'Underline',

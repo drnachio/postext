@@ -1,7 +1,7 @@
 /**
  * The viewer's options, events and handle (#1764).
  */
-import type { RenderPageOptions, TextGeometryOptions, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
+import type { CaretAffinity, CaretLine, RenderPageOptions, TextGeometryOptions, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
 import type { Annotation, AnnotationKind, AnnotationLayoutOptions } from 'postext/annotate';
 
 /** How large the pages are shown: CSS px per page px, or fitted to the
@@ -53,6 +53,9 @@ export interface ViewerLabels {
   selectionCleared: string;
   /** An annotation's accessible name. */
   annotation: string;
+  /** Announced when the caret comes to another line: `{text}` is the
+   *  line. Default `'{text}'`. */
+  caretLine?: string;
   /** The kinds' names, used in `annotation`'s `{kind}`. */
   kinds: Record<AnnotationKind, string>;
 }
@@ -77,6 +80,20 @@ export interface ViewerOptions {
   trim?: boolean;
   /** Whether a drag selects text. Default true. */
   selectable?: boolean;
+  /**
+   * A caret on the page (#1790). Default false: the viewer is a reader's,
+   * as before 0.3. With it a click places the caret, Shift + click and a
+   * drag extend the selection from it, a double click selects a word and
+   * a triple click a paragraph (a drag after either goes on by words or
+   * by paragraphs), and the keys move it as the platform's text fields
+   * do: the arrows, with Option or Ctrl by words and paragraphs, Command
+   * + arrow or Home and End to the edges of the line, Page Up and Page
+   * Down by a view, each with Shift extending the selection, Select all,
+   * and Escape collapsing the selection to the caret. The viewer scrolls
+   * by the least that keeps the caret's line in view. Needs `markdown`,
+   * and has no effect with `selectable: false`.
+   */
+  caret?: boolean;
   /** Pages painted beyond those in view, each side. Default 2. */
   overscan?: number;
   /** Passed to `renderPageToCanvas` (its `scale` and `trim` are the
@@ -120,6 +137,32 @@ export interface ViewerSelectionEvent {
   rects: TextRect[];
 }
 
+/** A caret: where the selection started (`anchor`) and where it moves
+ *  (`focus`), offsets in the Markdown; the same offset when nothing is
+ *  selected. `affinity` is the side of the focus the caret stays with
+ *  where a line wraps there (`CaretAffinity` of `postext`). */
+export interface ViewerCaret {
+  anchor: number;
+  focus: number;
+  affinity: CaretAffinity;
+}
+
+/** A caret as a host gives it: the anchor is the focus when absent, the
+ *  affinity `'downstream'`. */
+export interface CaretInput {
+  anchor?: number;
+  focus: number;
+  affinity?: CaretAffinity;
+}
+
+export interface ViewerCaretEvent {
+  /** Null when the viewer has no caret. */
+  caret: ViewerCaret | null;
+  /** Where the caret is drawn (`caretRect` at its focus): a line across
+   *  the text line, in sheet px. Null when it is on no page. */
+  rect: CaretLine | null;
+}
+
 /**
  * The rest of a new state, given to `setDocument` with the document:
  * everything is applied in one pass and painted once, so no frame shows
@@ -134,14 +177,21 @@ export interface SetDocumentOptions {
   selection?: TextRange | null;
   /** The marks. Absent: they stand, laid out again on the new pages. */
   annotations?: readonly Annotation[];
+  /** The caret, in the new Markdown (with `caret: true`); it sets the
+   *  selection too. Null takes the caret away. Absent: its offsets stand
+   *  and it is placed again on the new pages. Fires `caretchange` when it
+   *  differs. */
+  caret?: CaretInput | number | null;
   /**
    * Where the view stands afterwards. `'keep'` (the default): the same
    * point of the same page under the same pixel; when pages were added or
    * removed before the view, the text that was at the top of the view
    * stays where it was (this needs the Markdown before and after).
    * `'page'`: the top of the page that was most in view, as before 0.3.
+   * `'caret'`: as `'keep'`, then the least scroll that shows the caret's
+   * line, when the new layout took it out of view.
    */
-  reveal?: 'keep' | 'page';
+  reveal?: 'keep' | 'page' | 'caret';
   /**
    * Which pages keep their box, painting, marks and mounts.
    * `'equal'` (the default): a page that is the same object as the page
@@ -176,6 +226,9 @@ export interface ViewerEvents {
   /** A selection was made: the pointer was released, a word double
    *  clicked or the keyboard extended it. */
   select: ViewerSelectionEvent;
+  /** The caret moved, was placed or was taken away (with `caret: true`):
+   *  by the pointer, a key, `setCaret`, `setSelection` or a new document. */
+  caretchange: ViewerCaretEvent;
   click: ViewerPointerEvent;
   /** The pointer moved onto other marks or another block. */
   hover: ViewerPointerEvent;
@@ -206,6 +259,10 @@ export interface PostextViewer {
   /** The page most in view. */
   readonly pageIndex: number;
   readonly selection: TextRange | null;
+  /** The caret: the selection's anchor and focus, the same offset when
+   *  nothing is selected. Null without `caret: true`, and until a press,
+   *  a key or `setCaret` places one. */
+  readonly caret: ViewerCaret | null;
   /**
    * Show a new layout. Pages that did not change keep their box, their
    * painting, their marks and their host mounts; the others are painted
@@ -231,7 +288,14 @@ export interface PostextViewer {
   /** Scroll a range of the Markdown into view. False when it is on no page. */
   revealRange(range: TextRange, options?: RevealOptions): boolean;
   revealAnnotation(id: string, options?: RevealOptions): boolean;
-  setSelection(range: TextRange | null): void;
+  /** Select a range; null clears the selection (with `caret: true` the
+   *  caret stays at its focus). `direction` says which end the caret is
+   *  at: the range's end (`'forward'`, the default) or its start. */
+  setSelection(range: TextRange | null, options?: { direction?: 'forward' | 'backward' }): void;
+  /** Place the caret (with `caret: true`): an offset, or an anchor and a
+   *  focus to select between them; null takes it away. The view scrolls
+   *  by the least that shows it unless `reveal` is false. */
+  setCaret(caret: CaretInput | number | null, options?: { reveal?: boolean }): void;
   addLayer(layer: ViewerLayer): () => void;
   removeLayer(id: string): void;
   /** Repaint the host layers (after the host's own data changed). */

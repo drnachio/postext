@@ -34,12 +34,13 @@ import { PostextViewer } from 'postext-viewer/react';
 ```
 
 - **Selection.** Drag to select, double click for a word, Shift + arrow to move the end, Escape to clear. Copying puts the Markdown on the clipboard. `selectionchange` and `select` carry the range, its text and its rectangles on the pages.
+- **Caret.** With `caret: true` a click places a caret and the keys move it as in a text field of the platform: by character, by word, to the edges of the line and of the text, a line up or down keeping its position along the line, a view at a time; Shift extends the selection, a double click takes a word and a triple click a paragraph, and their drags go on by words and by paragraphs. The moves follow what is seen, across columns and pages, on right-to-left lines and on vertical pages. `viewer.caret` answers `{ anchor, focus, affinity }`, `setCaret` and `setSelection(range, { direction })` place it, `caretchange` reports each move with the caret's line, and the view scrolls no more than it takes to keep the caret in sight. The caret is drawn in `--pv-caret`, `--pv-caret-width` wide. The viewer still changes no text: the host does that from the offsets.
 - **New layouts.** After an edit, `setDocument(doc, { markdown, selection, annotations })` shows the new layout in one pass. The pages that did not change keep their box, their painting, their marks and the host's mounts; the others are painted aside and swapped in, so no page is seen blank; the scroll keeps the same point of the same page under the same pixel. `documentchange` lists the pages kept, repainted, added and removed. A layout worker given a `tapesKey` answers with the unchanged pages as the same objects; a host that builds whole documents has its pages compared by content.
 - **Presses.** `click` and `hover` give the page, the point in page px, the Markdown offset under it, the block, and the marks there.
 - **Marks.** `setAnnotations` takes the marks of `postext/annotate`. Each mark is also a labelled keyboard stop, and `annotationclick` fires for a pointer or a key.
 - **Layers.** A layer paints on a canvas in page coordinates (`paint`) or mounts DOM over the page (`mount`).
 - **Coordinates.** `pageToClient`, `clientToPage`, `rangeRects`, `pageElement`, `revealRange`, `revealAnnotation`, `goToPage`.
-- **Look.** Custom properties on `.postext-viewer`: `--pv-background`, `--pv-page-background`, `--pv-page-shadow`, `--pv-selection`, `--pv-focus`. `labels` translates what is announced.
+- **Look.** Custom properties on `.postext-viewer`: `--pv-background`, `--pv-page-background`, `--pv-page-shadow`, `--pv-selection`, `--pv-focus`, `--pv-caret`, `--pv-caret-width`. `labels` translates what is announced.
 
 Load the document's fonts and register its images before the viewer paints, as for `renderPage`.
 
