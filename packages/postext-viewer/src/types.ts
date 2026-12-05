@@ -38,6 +38,14 @@ export interface ViewerLayer {
   id: string;
   paint?(ctx: CanvasRenderingContext2D, info: LayerPageInfo): void;
   mount?(element: HTMLElement, info: LayerPageInfo): void | (() => void);
+  /**
+   * Whose a press inside this layer's mount is. A press, a click, a
+   * double click or a move over what the layer mounted is the layer's:
+   * the viewer starts no selection, places no caret and emits no event
+   * of its own for it (#1796). True hands those to the viewer as well,
+   * for marks that only decorate the text under them. Default false.
+   */
+  passPointer?: boolean;
 }
 
 /** The strings the viewer shows or announces, for the host's language.
@@ -94,6 +102,18 @@ export interface ViewerOptions {
    * and has no effect with `selectable: false`.
    */
   caret?: boolean;
+  /**
+   * The host holds the selection (#1796). The viewer shows the one it is
+   * given (`setSelection`, `setCaret`, `setDocument`) and never changes it
+   * itself: what the person asks for with the pointer or the keys arrives
+   * as `selectionrequest`, and nothing is selected until the host answers
+   * with `setSelection`. Default false: the viewer applies each request
+   * unless a listener of `selectionrequest` calls `preventDefault()`.
+   */
+  controlledSelection?: boolean;
+  /** How far, in CSS px, the pointer may be released from where it was
+   *  pressed for the press to count as a `click`. Default 4. */
+  clickDistance?: number;
   /** Pages painted beyond those in view, each side. Default 2. */
   overscan?: number;
   /** Passed to `renderPageToCanvas` (its `scale` and `trim` are the
@@ -126,15 +146,89 @@ export interface ViewerPointerEvent {
   blockId?: string;
   /** Ids of the marks under the point, the top one first. */
   annotations: string[];
+  /**
+   * The offset of the place in text nearest the point on its page, for a
+   * point off the text too (a margin, the gap between two paragraphs, a
+   * picture): where a caret put there would stand (`caretNear` of
+   * `postext`). Absent on a page without text of this document. Worked
+   * out when it is read.
+   */
+  readonly nearestOffset?: number;
+  /** The side of `nearestOffset` the point is on, where a line wraps. */
+  readonly nearestAffinity?: CaretAffinity;
   originalEvent: MouseEvent | PointerEvent;
 }
 
+/** An event the viewer acts on after its listeners ran, unless one of
+ *  them refused it. */
+export interface ViewerCancelable {
+  /** Keep the viewer from doing what it would do next. */
+  preventDefault(): void;
+  readonly defaultPrevented: boolean;
+}
+
+/**
+ * A press on a page (`pointerdown`), before the viewer acts on it.
+ * `preventDefault()` makes the press the host's alone: the viewer starts
+ * no selection, places no caret, and the click that ends it clears
+ * nothing.
+ */
+export interface ViewerPressEvent extends ViewerPointerEvent, ViewerCancelable {
+  /** 1 for a press, 2 for the second of a double click, 3 for the third
+   *  of a triple click (within half a second and 5 CSS px of the last). */
+  clicks: number;
+}
+
+/** A double click, before the viewer selects the word.
+ *  `preventDefault()` leaves the selection as it is. */
+export interface ViewerDoubleClickEvent extends ViewerPressEvent {
+  /** The word there, when the viewer has the Markdown and there is one. */
+  range: TextRange | null;
+}
+
+/** What changed a selection: the person's pointer, a key, or the host
+ *  (`setSelection`, `setCaret`, `setDocument`). */
+export type ViewerSource = 'pointer' | 'keyboard' | 'api';
+
 export interface ViewerSelectionEvent {
-  /** Null when cleared. */
+  /** Null when nothing is selected. */
   range: TextRange | null;
   /** The Markdown in the range, when the viewer has it. */
   text: string;
   rects: TextRect[];
+  /** Where the selection started and the end that moves: the range with
+   *  its direction. The same offset when nothing is selected and the
+   *  viewer holds a place (the last press, a caret); null when it holds
+   *  none. */
+  anchor: number | null;
+  focus: number | null;
+  source: ViewerSource;
+  /** The page under the pointer, for a change the pointer made over a
+   *  page. */
+  pageIndex?: number;
+}
+
+/**
+ * What the person asks the selection to become (`selectionrequest`),
+ * before anything changes. In the default mode `preventDefault()` refuses
+ * it; with `controlledSelection` the viewer changes nothing either way and
+ * the host answers with `setSelection({ anchor, focus, affinity })`.
+ */
+export interface ViewerSelectionRequest extends ViewerCancelable {
+  /** Null when the request is to hold no place at all (a click off the
+   *  text in a viewer without a caret). */
+  anchor: number | null;
+  focus: number | null;
+  affinity: CaretAffinity;
+  /** The two in order; null when they are the same place. */
+  range: TextRange | null;
+  text: string;
+  source: 'pointer' | 'keyboard';
+  /** The gesture ended: the pointer was released, a word was double
+   *  clicked, a key was pressed. False while a drag goes on. */
+  final: boolean;
+  pageIndex?: number;
+  originalEvent?: Event;
 }
 
 /** A caret: where the selection started (`anchor`) and where it moves
@@ -156,8 +250,9 @@ export interface CaretInput {
 }
 
 export interface ViewerCaretEvent {
-  /** Null when the viewer has no caret. */
+  /** Null when the viewer holds no place. */
   caret: ViewerCaret | null;
+  source: ViewerSource;
   /** Where the caret is drawn (`caretRect` at its focus): a line across
    *  the text line, in sheet px. Null when it is on no page. */
   rect: CaretLine | null;
@@ -171,14 +266,15 @@ export interface ViewerCaretEvent {
 export interface SetDocumentOptions {
   /** The Markdown the document was laid out from. Absent: it stands. */
   markdown?: string;
-  /** The selection, in the new Markdown; null clears it. Absent: its
-   *  offsets stand and it is placed again on the new pages. Fires
-   *  `selectionchange` when it differs, never `select`. */
-  selection?: TextRange | null;
+  /** The selection, in the new Markdown: a range, or an anchor and a
+   *  focus; null clears it. Absent: its offsets stand and it is placed
+   *  again on the new pages. Fires `selectionchange` when it differs,
+   *  never `select`. */
+  selection?: TextRange | CaretInput | null;
   /** The marks. Absent: they stand, laid out again on the new pages. */
   annotations?: readonly Annotation[];
-  /** The caret, in the new Markdown (with `caret: true`); it sets the
-   *  selection too. Null takes the caret away. Absent: its offsets stand
+  /** The caret, in the new Markdown; it sets the selection too. Null
+   *  takes the caret away. Absent: its offsets stand
    *  and it is placed again on the new pages. Fires `caretchange` when it
    *  differs. */
   caret?: CaretInput | number | null;
@@ -226,9 +322,18 @@ export interface ViewerEvents {
   /** A selection was made: the pointer was released, a word double
    *  clicked or the keyboard extended it. */
   select: ViewerSelectionEvent;
-  /** The caret moved, was placed or was taken away (with `caret: true`):
-   *  by the pointer, a key, `setCaret`, `setSelection` or a new document. */
+  /** The anchor, the focus or the side of the focus changed: by the
+   *  pointer, a key, `setCaret`, `setSelection` or a new document. */
   caretchange: ViewerCaretEvent;
+  /** The person asks for another selection; nothing has changed yet. */
+  selectionrequest: ViewerSelectionRequest;
+  /** A press on a page, of any button, before the viewer acts on it. */
+  pointerdown: ViewerPressEvent;
+  /** A double click on a page, before the word is selected. With
+   *  `caret: true` it comes at the second press, where the word is
+   *  taken; without, at the second release. */
+  dblclick: ViewerDoubleClickEvent;
+  /** A press released within `clickDistance` of where it was made. */
   click: ViewerPointerEvent;
   /** The pointer moved onto other marks or another block. */
   hover: ViewerPointerEvent;
@@ -258,10 +363,13 @@ export interface PostextViewer {
   readonly zoom: number;
   /** The page most in view. */
   readonly pageIndex: number;
+  /** The selection, in order; null when nothing is selected. `caret`
+   *  gives its direction. */
   readonly selection: TextRange | null;
-  /** The caret: the selection's anchor and focus, the same offset when
-   *  nothing is selected. Null without `caret: true`, and until a press,
-   *  a key or `setCaret` places one. */
+  /** The selection's anchor and focus, the same offset when nothing is
+   *  selected: the caret. With `caret: true` it is drawn and the keys
+   *  move it; without, it is the place a Shift + press extends from.
+   *  Null until a press, a key or the host places one. */
   readonly caret: ViewerCaret | null;
   /**
    * Show a new layout. Pages that did not change keep their box, their
@@ -288,14 +396,19 @@ export interface PostextViewer {
   /** Scroll a range of the Markdown into view. False when it is on no page. */
   revealRange(range: TextRange, options?: RevealOptions): boolean;
   revealAnnotation(id: string, options?: RevealOptions): boolean;
-  /** Select a range; null clears the selection (with `caret: true` the
-   *  caret stays at its focus). `direction` says which end the caret is
-   *  at: the range's end (`'forward'`, the default) or its start. */
-  setSelection(range: TextRange | null, options?: { direction?: 'forward' | 'backward' }): void;
-  /** Place the caret (with `caret: true`): an offset, or an anchor and a
-   *  focus to select between them; null takes it away. The view scrolls
-   *  by the least that shows it unless `reveal` is false. */
-  setCaret(caret: CaretInput | number | null, options?: { reveal?: boolean }): void;
+  /**
+   * Select a range, or an anchor and a focus (the same offset for a
+   * caret); null clears the selection and the caret stays at its focus.
+   * For a range, `direction` says which end the focus is at: its end
+   * (`'forward'`, the default) or its start. `silent` emits no event and
+   * announces nothing, for a host that puts back a selection of its own.
+   * `reveal` scrolls by the least that shows the focus.
+   */
+  setSelection(range: TextRange | CaretInput | null, options?: { direction?: 'forward' | 'backward'; silent?: boolean; reveal?: boolean }): void;
+  /** Place the caret: an offset, or an anchor and a focus to select
+   *  between them; null takes it away. The view scrolls by the least
+   *  that shows it unless `reveal` is false. */
+  setCaret(caret: CaretInput | number | null, options?: { reveal?: boolean; silent?: boolean }): void;
   addLayer(layer: ViewerLayer): () => void;
   removeLayer(id: string): void;
   /** Repaint the host layers (after the host's own data changed). */

@@ -3,7 +3,8 @@
 //   node e2e/run.mjs [screenshot.png]
 // CHROME names the browser; else the installed Google Chrome. FRAMES
 // names a folder for the frames seen across a relayout (#1789), STILLS
-// one for stills of the caret (#1790). ONLY=caret runs one set of checks.
+// one for stills of the caret (#1790). ONLY=caret runs one set of checks
+// (reader, relayout, caret, select).
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createServer } from 'vite';
@@ -11,6 +12,7 @@ import puppeteer from 'puppeteer-core';
 import { readerChecks } from './reader.mjs';
 import { relayoutChecks } from './relayout.mjs';
 import { caretChecks } from './caret.mjs';
+import { selectChecks } from './select.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CHROME = process.env.CHROME
@@ -57,6 +59,7 @@ try {
   if (!only || only === 'reader') await readerChecks(harness);
   if (!only || only === 'relayout') await relayoutChecks(harness);
   if (!only || only === 'caret') await caretChecks(harness);
+  if (!only || only === 'select') await selectChecks(harness);
 } finally {
   await browser.close();
   await server.close();

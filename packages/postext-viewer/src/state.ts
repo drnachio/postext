@@ -42,13 +42,13 @@ export interface ViewerState {
   pageIndex: number;
   selection: TextRange | null;
   selectionRects: Map<number, TextRect[]>;
-  /** The caret (`caret: true`), where it is drawn, and the goal position
-   *  a run of moves across the lines keeps. */
+  /** The selection's anchor and focus (the caret), the line it stands on
+   *  and the goal position a run of moves across the lines keeps. */
   caret: ViewerCaret | null;
   caretLine: CaretLine | null;
   caretGoal: number | undefined;
-  /** Set by the caret: called when a new document was shown. */
-  caretSync: ((before: ViewerCaret | null, reveal: boolean) => void) | null;
+  /** Set by the selection: called when a new document was shown. */
+  caretSync: ((before: ViewerCaret | null, rangeBefore: TextRange | null, reveal: boolean) => void) | null;
   layers: ViewerLayer[];
   root: HTMLElement;
   scroller: HTMLElement;

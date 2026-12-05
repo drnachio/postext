@@ -8,60 +8,40 @@
  * its blinking, the units a double and a triple click select by, which
  * key asks for which move, and the scroll that follows it.
  */
-import { caretLineRange, caretNear, caretRect, moveCaret, wordRangeAt, type CaretAffinity, type CaretHit, type CaretMove, type CaretPosition, type TextRange } from 'postext';
+import { caretLineRange, caretNear, moveCaret, wordRangeAt, type CaretAffinity, type CaretHit, type CaretMove, type CaretPosition, type TextRange } from 'postext';
 import type { ViewerState } from './state.js';
-import type { CaretInput, ViewerCaret } from './types.js';
+import type { ViewerCaret } from './types.js';
 import { fill } from './labels.js';
-import { caretBox, keyMove, leastScroll, nearestPagePoint, type KeyMove } from './caretKeys.js';
-import { ordered } from './selection.js';
-
-export interface CaretHooks {
-  /** Paint a selection and tell the host (`final`: it was made). */
-  setSelection(range: TextRange | null, final: boolean): void;
-  schedule(): void;
-}
-
-interface How {
-  /** A selection was made: `select` fires when there is one. */
-  final?: boolean;
-  /** Scroll the caret into view, by the least that shows its line. */
-  reveal?: boolean;
-  /** The goal position the next move across the lines keeps. */
-  goal?: number;
-}
+import { caretBox, keyMove, nearestPagePoint, type KeyMove } from './caretKeys.js';
+import { trackToPage } from './layout.js';
+import { ordered, sameCaret } from './selection.js';
+import type { Change, SelectionControl } from './select.js';
 
 export interface CaretControl {
-  /** The caret as a host gives it, whole. */
-  read(given: CaretInput | number | null): ViewerCaret | null;
-  set(next: ViewerCaret | null, how?: How): void;
-  /** The pages moved (a zoom, a resize): put the caret where it is now. */
-  place(): void;
-  /** A new document was shown: place the caret, tell the host if it is
-   *  another one than `before`, and show it when asked. */
-  afterDocument(before: ViewerCaret | null, reveal: boolean): void;
-  /** A press on a page. False when it is not the caret's (no text). */
-  down(e: PointerEvent): boolean;
-  move(e: PointerEvent): void;
+  /** A press on a page, the `clicks`-th of its run. False when it is not
+   *  the caret's (no text). */
+  down(e: PointerEvent, clicks: number): boolean;
+  /** The word a double click there takes; null when there is none. */
+  word(e: PointerEvent): TextRange | null;
+  /** The pointer moved with the press held; true once it is a drag. */
+  move(e: PointerEvent): boolean;
   /** The press ended; true when it was a drag. */
-  up(): boolean;
+  up(e: PointerEvent): boolean;
   /** A key; true when it was the caret's. */
   key(e: KeyboardEvent): boolean;
   destroy(): void;
 }
 
-const same = (a: ViewerCaret | null, b: ViewerCaret | null) =>
-  a === b || (!!a && !!b && a.anchor === b.anchor && a.focus === b.focus && a.affinity === b.affinity);
-
-export function createCaret(s: ViewerState, hooks: CaretHooks): CaretControl {
+export function createCaret(s: ViewerState, sel: SelectionControl, schedule: () => void): CaretControl {
   const own = s.root.ownerDocument;
   const el = own.createElement('div');
   el.className = 'pv-caret';
   el.setAttribute('aria-hidden', 'true');
   let idle = 0;
   let line = '';
-  /** The unit a press selects by, and what it took first. */
-  let drag: { unit: 'char' | 'word' | 'block'; base: TextRange; x: number; y: number; dragged: boolean } | null = null;
-  let last = { time: 0, x: 0, y: 0, count: 0 };
+  /** The unit a press selects by, what it took first, and what was last
+   *  asked for. */
+  let drag: { unit: 'char' | 'word' | 'block'; base: TextRange; x: number; y: number; dragged: boolean; asked: ViewerCaret | null } | null = null;
 
   const geometry = () => ({ ...s.options.geometry, ...(s.markdown !== undefined ? { markdown: s.markdown } : {}) });
   const focusOf = (c: ViewerCaret): CaretPosition => ({ offset: c.focus, affinity: c.affinity });
@@ -75,7 +55,6 @@ export function createCaret(s: ViewerState, hooks: CaretHooks): CaretControl {
 
   const place = () => {
     const c = s.caret;
-    s.caretLine = c ? caretRect(s.doc, c.focus, { ...s.options.geometry, affinity: c.affinity }) : null;
     const view = s.caretLine ? s.views[s.caretLine.pageIndex] : undefined;
     if (!c || !s.caretLine || !view) {
       el.remove();
@@ -97,17 +76,6 @@ export function createCaret(s: ViewerState, hooks: CaretHooks): CaretControl {
     if (el.parentNode !== view.element) view.element.appendChild(el);
   };
 
-  const reveal = () => {
-    const box = s.caretLine ? caretBox(s.layout.boxes, s.zoom, s.inset, s.caretLine) : null;
-    if (!box) return;
-    const { scroller } = s;
-    const top = leastScroll(scroller.scrollTop, scroller.clientHeight, box.top, box.bottom);
-    const left = leastScroll(scroller.scrollLeft, scroller.clientWidth, box.left, box.right);
-    if (top === scroller.scrollTop && left === scroller.scrollLeft) return;
-    scroller.scrollTo({ top, left, behavior: 'auto' });
-    hooks.schedule();
-  };
-
   /** Tell a reader of the screen the line the caret came to. */
   const announce = () => {
     const c = s.caret;
@@ -119,24 +87,7 @@ export function createCaret(s: ViewerState, hooks: CaretHooks): CaretControl {
     if (range?.text) s.live.textContent = fill(s.labels.caretLine ?? '{text}', { text: range.text });
   };
 
-  const set = (next: ViewerCaret | null, how: How = {}) => {
-    const before = s.caret;
-    s.caret = next;
-    s.caretGoal = how.goal;
-    const range = next && next.anchor !== next.focus ? ordered(next.anchor, next.focus) : null;
-    hooks.setSelection(range, !!how.final && (range !== null || s.selection !== null));
-    place();
-    if (how.reveal) reveal();
-    rest();
-    if (!same(before, next)) s.emit('caretchange', { caret: next, rect: s.caretLine });
-    announce();
-  };
-
-  const read = (given: CaretInput | number | null): ViewerCaret | null => {
-    if (given === null) return null;
-    if (typeof given === 'number') return { anchor: given, focus: given, affinity: 'downstream' };
-    return { anchor: given.anchor ?? given.focus, focus: given.focus, affinity: given.affinity ?? 'downstream' };
-  };
+  sel.drawing = { place, rest, moved: announce };
 
   // --- the pointer -------------------------------------------------------
 
@@ -144,6 +95,20 @@ export function createCaret(s: ViewerState, hooks: CaretHooks): CaretControl {
     const r = s.track.getBoundingClientRect();
     const at = nearestPagePoint(s.layout.boxes, s.zoom, s.inset, e.clientX - r.left, e.clientY - r.top, near);
     return at ? caretNear(s.doc, at.pageIndex, at.x, at.y, geometry()) : null;
+  };
+
+  /** What the pointer asks for, with the page under it. */
+  const byPointer = (e: PointerEvent, final = false): Change => {
+    const r = s.track.getBoundingClientRect();
+    const at = trackToPage(s.layout.boxes, s.zoom, s.inset, e.clientX - r.left, e.clientY - r.top);
+    return { source: 'pointer', originalEvent: e, ...(final ? { final } : {}), ...(at ? { pageIndex: at.pageIndex } : {}) };
+  };
+
+  /** Ask for the next place of a press or a drag, once. */
+  const askDrag = (next: ViewerCaret, e: PointerEvent) => {
+    if (!drag || sameCaret(drag.asked, next)) return;
+    drag.asked = next;
+    sel.ask(next, byPointer(e));
   };
 
   /** The word or the paragraph a hit is in; the hit itself where there is
@@ -156,48 +121,53 @@ export function createCaret(s: ViewerState, hooks: CaretHooks): CaretControl {
     return word ?? { start: hit.offset, end: hit.offset };
   };
 
-  const down = (e: PointerEvent): boolean => {
+  const down = (e: PointerEvent, clicks: number): boolean => {
     const hit = hitAt(e, false);
     if (!hit) return false;
-    const again = e.timeStamp - last.time < 500 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 5;
-    last = { time: e.timeStamp, x: e.clientX, y: e.clientY, count: again ? (last.count % 3) + 1 : 1 };
     const affinity: CaretAffinity = hit.affinity ?? 'downstream';
-    if (last.count === 1) {
+    if (clicks <= 1) {
       const anchor = e.shiftKey && s.caret ? s.caret.anchor : hit.offset;
-      drag = { unit: 'char', base: { start: anchor, end: anchor }, x: e.clientX, y: e.clientY, dragged: false };
-      set({ anchor, focus: hit.offset, affinity });
+      drag = { unit: 'char', base: { start: anchor, end: anchor }, x: e.clientX, y: e.clientY, dragged: false, asked: null };
+      askDrag({ anchor, focus: hit.offset, affinity }, e);
     } else {
-      const unit = last.count === 2 ? 'word' : 'block';
+      const unit = clicks === 2 ? 'word' : 'block';
       const base = unitAt(unit, hit);
-      drag = { unit, base, x: e.clientX, y: e.clientY, dragged: false };
-      set({ anchor: base.start, focus: base.end, affinity: 'upstream' });
+      drag = { unit, base, x: e.clientX, y: e.clientY, dragged: false, asked: null };
+      askDrag({ anchor: base.start, focus: base.end, affinity: 'upstream' }, e);
     }
     return true;
   };
 
-  const move = (e: PointerEvent) => {
-    if (!drag) return;
-    if (!drag.dragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 3) return;
+  const word = (e: PointerEvent): TextRange | null => {
+    const hit = hitAt(e, false);
+    const range = hit ? unitAt('word', hit) : null;
+    return range && range.end > range.start ? range : null;
+  };
+
+  const move = (e: PointerEvent): boolean => {
+    if (!drag) return false;
+    if (!drag.dragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 3) return false;
     const hit = hitAt(e, true);
-    if (!hit) return;
+    if (!hit) return drag.dragged;
     drag.dragged = true;
     const { base } = drag;
     if (drag.unit === 'char') {
-      set({ anchor: base.start, focus: hit.offset, affinity: hit.affinity ?? 'downstream' });
-      return;
+      askDrag({ anchor: base.start, focus: hit.offset, affinity: hit.affinity ?? 'downstream' }, e);
+      return true;
     }
     // By words or by paragraphs: from the far end of what the press took.
     const unit = unitAt(drag.unit, hit);
-    if (unit.start < base.start) set({ anchor: base.end, focus: unit.start, affinity: 'downstream' });
-    else set({ anchor: base.start, focus: Math.max(unit.end, base.end), affinity: 'upstream' });
+    if (unit.start < base.start) askDrag({ anchor: base.end, focus: unit.start, affinity: 'downstream' }, e);
+    else askDrag({ anchor: base.start, focus: Math.max(unit.end, base.end), affinity: 'upstream' }, e);
+    return true;
   };
 
-  const up = (): boolean => {
+  const up = (e: PointerEvent): boolean => {
     if (!drag) return false;
-    const { dragged } = drag;
-    const selected = (dragged || drag.unit !== 'char') && !!s.caret && s.caret.anchor !== s.caret.focus;
+    const { dragged, asked, unit } = drag;
     drag = null;
-    if (selected) set(s.caret, { final: true });
+    // The gesture ended on a selection: it was made.
+    if ((dragged || unit !== 'char') && asked && asked.anchor !== asked.focus) sel.ask(asked, byPointer(e, true));
     return dragged;
   };
 
@@ -228,7 +198,7 @@ export function createCaret(s: ViewerState, hooks: CaretHooks): CaretControl {
     }
     const limit = Math.max(0, s.layout.height - s.scroller.clientHeight);
     s.scroller.scrollTop = Math.max(0, Math.min(limit, s.scroller.scrollTop + delta));
-    hooks.schedule();
+    schedule();
     // Nowhere further that way: the edge of the text.
     if (!hit || (step > 0 ? hit.offset <= c.focus : hit.offset >= c.focus)) return edge;
     return { offset: hit.offset, affinity: hit.affinity ?? 'downstream' };
@@ -240,9 +210,10 @@ export function createCaret(s: ViewerState, hooks: CaretHooks): CaretControl {
     if (!asked) return false;
     const c = s.caret ?? opening();
     if (!c) return false;
+    const byKey = (more: Partial<Change> = {}): Change => ({ source: 'keyboard', originalEvent: e, final: true, reveal: true, ...more });
     if (!s.caret) {
       // The first key puts the caret on the page; the next ones move it.
-      set(c, { reveal: true });
+      sel.ask(c, byKey({ final: false }));
       return true;
     }
     const range = ordered(c.anchor, c.focus);
@@ -251,19 +222,19 @@ export function createCaret(s: ViewerState, hooks: CaretHooks): CaretControl {
       const text = s.options.geometry;
       const start = moveCaret(s.doc, s.markdown ?? '', focusOf(c), 'textStart', text);
       const end = moveCaret(s.doc, s.markdown ?? '', focusOf(c), 'textEnd', text);
-      set({ anchor: start.offset, focus: end.offset, affinity: 'upstream' }, { final: true });
+      sel.ask({ anchor: start.offset, focus: end.offset, affinity: 'upstream' }, byKey({ reveal: false }));
       return true;
     }
     if (asked.kind === 'collapse') {
       if (collapsed) return false;
-      set({ anchor: c.focus, focus: c.focus, affinity: c.affinity }, { final: true, reveal: true });
+      sel.ask({ anchor: c.focus, focus: c.focus, affinity: c.affinity }, byKey());
       return true;
     }
     const extend = e.shiftKey;
     if (!extend && !collapsed && asked.collapses) {
       // An arrow along the line with a selection: its near end.
       const at = asked.backward ? range.start : range.end;
-      set({ anchor: at, focus: at, affinity: asked.backward ? 'downstream' : 'upstream' }, { final: true, reveal: true });
+      sel.ask({ anchor: at, focus: at, affinity: asked.backward ? 'downstream' : 'upstream' }, byKey());
       return true;
     }
     // Any other move without Shift starts from the selection's end on
@@ -272,7 +243,7 @@ export function createCaret(s: ViewerState, hooks: CaretHooks): CaretControl {
     let to: CaretPosition & { goal?: number };
     if (asked.kind === 'view') to = byView({ ...c, focus: from.offset, affinity: from.affinity ?? c.affinity }, asked.backward ? -1 : 1);
     else to = moveCaret(s.doc, s.markdown ?? '', from, asked.move as CaretMove, { ...s.options.geometry, ...(asked.across ? { goal: s.caretGoal } : {}), wordStop: asked.wordStop });
-    set({ anchor: extend ? c.anchor : to.offset, focus: to.offset, affinity: to.affinity ?? 'downstream' }, { final: true, reveal: true, goal: to.goal });
+    sel.ask({ anchor: extend ? c.anchor : to.offset, focus: to.offset, affinity: to.affinity ?? 'downstream' }, byKey(to.goal !== undefined ? { goal: to.goal } : {}));
     return true;
   };
 
@@ -286,22 +257,13 @@ export function createCaret(s: ViewerState, hooks: CaretHooks): CaretControl {
   if (own.activeElement === s.root) onFocus();
 
   return {
-    read,
-    set,
-    place,
-    afterDocument(before, show) {
-      place();
-      if (show) reveal();
-      if (!same(before, s.caret)) {
-        rest();
-        s.emit('caretchange', { caret: s.caret, rect: s.caretLine });
-      }
-    },
     down,
+    word,
     move,
     up,
     key,
     destroy() {
+      sel.drawing = null;
       clearTimeout(idle);
       s.root.removeEventListener('focus', onFocus);
       s.root.removeEventListener('blur', onBlur);

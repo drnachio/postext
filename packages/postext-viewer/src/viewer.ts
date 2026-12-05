@@ -5,18 +5,19 @@
  * The viewer keeps no records of its own: the host owns the annotations
  * and decides what a selection or a press means.
  */
-import { rangeRects, type TextRange, type VDTDocument } from 'postext';
+import { rangeRects, type VDTDocument } from 'postext';
 import type { Annotation } from 'postext/annotate';
 import type { ViewerState } from './state.js';
 import type { PostextViewer, RevealOptions, SetDocumentOptions, ViewerEvents, ViewerLayer, ViewerOptions, ViewerZoom } from './types.js';
 import { addStyles } from './styles.js';
-import { fill, labelsOf } from './labels.js';
+import { labelsOf } from './labels.js';
 import { pageMostInView, pageToTrack, scrollFor } from './layout.js';
 import { layoutPages, mountOverlay, paintMarks, releasePage, repaintAll, syncPages } from './pages.js';
-import { applyDocument, documentOptions, insetOf, rectsOf, shapesOf } from './relayout.js';
+import { applyDocument, documentOptions, insetOf, shapesOf } from './relayout.js';
 import { attachInput, clientToPage } from './input.js';
 import { createCaret, type CaretControl } from './caret.js';
-import { sameRange, selectedText } from './selection.js';
+import { readCaret, readSelection } from './selection.js';
+import { createSelection } from './select.js';
 
 export function createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer {
   const own = container.ownerDocument;
@@ -75,11 +76,13 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
 
   const geometry = () => s.options.geometry ?? {};
 
+  const sel = createSelection(s, () => schedule());
+  s.caretSync = sel.afterDocument;
   let caret: CaretControl | null = null;
   const relayout = () => {
     const changed = layoutPages(s, scroller.clientWidth, scroller.clientHeight);
     // The pages moved under the caret.
-    caret?.place();
+    sel.place();
     return changed;
   };
 
@@ -109,26 +112,6 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     s.shapes = shapesOf(s);
   };
 
-  const selectionEvent = () => ({
-    range: s.selection,
-    text: selectedText(s.markdown, s.selection),
-    rects: [...s.selectionRects.values()].flat(),
-  });
-
-  const setSelection = (range: TextRange | null, final: boolean) => {
-    const next = range && range.end > range.start ? { start: range.start, end: range.end } : null;
-    const changed = !sameRange(next, s.selection);
-    const before = new Set(s.selectionRects.keys());
-    s.selection = next;
-    s.selectionRects = rectsOf(s, next);
-    for (const i of new Set([...before, ...s.selectionRects.keys()])) paintMarks(s, i);
-    if (changed) s.emit('selectionchange', selectionEvent());
-    if (final) {
-      s.emit('select', selectionEvent());
-      live.textContent = next ? fill(s.labels.selection, { count: next.end - next.start, text: selectedText(s.markdown, next) }) : s.labels.selectionCleared;
-    }
-  };
-
   const scrollToTrack = (y: number, opt?: RevealOptions) => {
     scroller.scrollTo({ top: scrollFor(y, scroller.clientHeight, s.layout.height), behavior: opt?.behavior ?? 'auto' });
     schedule();
@@ -154,12 +137,9 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     schedule();
   };
 
-  if (options.caret && options.selectable !== false) {
-    caret = createCaret(s, { setSelection, schedule });
-    s.caretSync = caret.afterDocument;
-  }
+  if (options.caret && options.selectable !== false) caret = createCaret(s, sel, schedule);
   const detach = attachInput(s, {
-    setSelection,
+    sel,
     goToPage: (i) => goToPage(i),
     zoomBy: (f) => setZoom(s.zoom * f),
     caret,
@@ -224,16 +204,10 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       return false;
     },
     setSelection(range, opt) {
-      if (!caret) return setSelection(range, true);
-      if (range && range.end > range.start) {
-        const back = opt?.direction === 'backward';
-        caret.set({ anchor: back ? range.end : range.start, focus: back ? range.start : range.end, affinity: back ? 'downstream' : 'upstream' }, { final: true });
-      } else {
-        caret.set(s.caret ? { ...s.caret, anchor: s.caret.focus } : null, { final: true });
-      }
+      sel.set(readSelection(range, s.caret, opt?.direction === 'backward'), { source: 'api', final: true, ...(opt?.silent ? { silent: true } : {}), ...(opt?.reveal !== undefined ? { reveal: opt.reveal } : {}) });
     },
     setCaret(given, opt) {
-      caret?.set(caret.read(given), { final: true, reveal: opt?.reveal !== false });
+      sel.set(readCaret(given), { source: 'api', final: true, reveal: opt?.reveal !== false, ...(opt?.silent ? { silent: true } : {}) });
     },
     addLayer(layer: ViewerLayer) {
       s.layers = [...s.layers.filter((l) => l.id !== layer.id), layer];

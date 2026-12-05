@@ -467,13 +467,16 @@ export async function caretChecks({ open, step, stills }) {
       return viewer.pageToClient(w.pageIndex, w.rect.x + 2, w.rect.y + w.rect.height / 2);
     });
     await reader.mouse.click(r.x, r.y);
-    assert.equal(await reader.evaluate(() => window.e2e.viewer.caret), null);
+    // The place of the press is held (a Shift + press extends from it),
+    // and nothing is drawn there.
+    const held = await reader.evaluate(() => window.e2e.viewer.caret);
+    assert.equal(held.anchor, held.focus);
     assert.equal(await reader.$('.pv-caret'), null);
     await reader.keyboard.press('End');
     await sleep(120);
     assert.equal(await reader.evaluate(() => window.e2e.viewer.pageIndex), (await reader.evaluate(() => window.e2e.pages)) - 1);
     await reader.evaluate(() => window.e2e.viewer.setCaret(5));
-    assert.equal(await reader.evaluate(() => window.e2e.viewer.caret), null);
+    assert.equal(await reader.$('.pv-caret'), null);
   });
   await reader.close();
 }

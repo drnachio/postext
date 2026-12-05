@@ -2,20 +2,21 @@
  * Pointer and keyboard: drag to select, double click for a word, clicks
  * and hovers with what is under the point, page keys, copy.
  */
-import { caretAt, wordAt, type TextRange } from 'postext';
+import { caretAt, caretNear, wordAt, type CaretHit } from 'postext';
 import { annotationAt } from 'postext/annotate';
 import type { ViewerState } from './state.js';
-import type { ViewerPointerEvent } from './types.js';
+import type { ViewerCancelable, ViewerCaret, ViewerPointerEvent } from './types.js';
 import { trackToPage } from './layout.js';
-import { ordered, selectedText, stepOffset } from './selection.js';
+import { sameCaret, selectedText, stepOffset } from './selection.js';
 import type { CaretControl } from './caret.js';
+import type { Change, SelectionControl } from './select.js';
 
 export interface InputHooks {
-  setSelection(range: TextRange | null, final: boolean): void;
+  sel: SelectionControl;
   goToPage(i: number): void;
   zoomBy(factor: number): void;
-  /** The caret, when the viewer has one (`caret: true`): the presses and
-   *  the keys are its own first. */
+  /** The caret, when the viewer draws one (`caret: true`): the presses
+   *  and the keys are its own first. */
   caret: CaretControl | null;
 }
 
@@ -29,7 +30,7 @@ function pointerInfo(s: ViewerState, e: MouseEvent): ViewerPointerEvent | null {
   const at = clientToPage(s, e.clientX, e.clientY);
   if (!at) return null;
   const hit = caretAt(s.doc, at.pageIndex, at.x, at.y, s.options.geometry);
-  return {
+  const info: ViewerPointerEvent = {
     pageIndex: at.pageIndex,
     x: at.x,
     y: at.y,
@@ -37,13 +38,35 @@ function pointerInfo(s: ViewerState, e: MouseEvent): ViewerPointerEvent | null {
     annotations: annotationAt([...(s.shapes.get(at.pageIndex) ?? [])], at.pageIndex, at.x, at.y),
     originalEvent: e,
   };
+  // The nearest place in text is looked for when a listener reads it.
+  let near: CaretHit | null | undefined;
+  const nearest = () => (near === undefined ? (near = caretNear(s.doc, at.pageIndex, at.x, at.y, { ...s.options.geometry, ...(s.markdown !== undefined ? { markdown: s.markdown } : {}) })) : near);
+  Object.defineProperty(info, 'nearestOffset', { enumerable: true, get: () => nearest()?.offset });
+  Object.defineProperty(info, 'nearestAffinity', { enumerable: true, get: () => nearest()?.affinity });
+  return info;
+}
+
+/** The event with a `preventDefault` of its own. */
+function cancelable<T extends object>(event: T): T & ViewerCancelable {
+  let refused = false;
+  Object.defineProperty(event, 'preventDefault', { value: () => { refused = true; } });
+  Object.defineProperty(event, 'defaultPrevented', { enumerable: true, get: () => refused });
+  return event as T & ViewerCancelable;
 }
 
 /** Wire the input; returns the clean-up. */
 export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
-  let anchor: number | null = null;
-  let dragged = false;
-  let down: PointerEvent | null = null;
+  const { sel } = hooks;
+  /** A press on text in a viewer without a drawn caret: where it started,
+   *  and what was last asked for. */
+  let drag: { anchor: number; x: number; y: number; dragged: boolean; extended: boolean; asked: ViewerCaret | null } | null = null;
+  /** Where the last press was, for the click's distance, and its place
+   *  in a run of presses. */
+  let press = { time: 0, x: 0, y: 0, clicks: 0 };
+  /** The host took the press (`pointerdown` refused): the click that ends
+   *  it changes nothing. */
+  let refused = false;
+  let captured = false;
   let hoverKey = '';
   /** Ignore the click a selecting drag ends with. */
   let swallowClick = false;
@@ -53,41 +76,92 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
   const ownOffset = (p: ViewerPointerEvent | null) =>
     p?.offset !== undefined && (p.chapter === undefined || p.chapter === s.options.geometry?.ownChapter) ? p.offset : null;
 
+  /** Whether the event is inside what a layer mounted, and so the
+   *  layer's own. */
+  const inMount = (e: Event): boolean => {
+    const target = e.target as Element | null;
+    const host = target?.closest?.('.pv-host') as HTMLElement | null | undefined;
+    if (!host || host === target) return false;
+    return !s.layers.find((l) => l.id === host.dataset.layer)?.passPointer;
+  };
+
+  const byPointer = (e: MouseEvent, pageIndex: number | undefined, final = false): Change =>
+    ({ source: 'pointer', originalEvent: e, ...(final ? { final } : {}), ...(pageIndex !== undefined ? { pageIndex } : {}) });
+
+  /** The pointer is the viewer's from the moment a drag starts. */
+  const capture = (e: PointerEvent) => {
+    if (captured) return;
+    captured = true;
+    s.track.setPointerCapture?.(e.pointerId);
+  };
+  const release = (e: PointerEvent) => {
+    if (!captured) return;
+    captured = false;
+    s.track.releasePointerCapture?.(e.pointerId);
+  };
+
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0 || s.options.selectable === false || e.pointerType === 'touch') return;
+    refused = false;
+    swallowClick = false;
+    drag = null;
+    if (inMount(e)) return;
+    const again = e.button === 0 && e.timeStamp - press.time < 500 && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5;
+    press = { time: e.timeStamp, x: e.clientX, y: e.clientY, clicks: again ? (press.clicks % 3) + 1 : 1 };
+    const p = pointerInfo(s, e);
+    if (p) {
+      const event = cancelable(Object.assign(p, { clicks: press.clicks }));
+      s.emit('pointerdown', event);
+      refused = event.defaultPrevented;
+    }
+    if (refused || e.button !== 0 || s.options.selectable === false || e.pointerType === 'touch') return;
     if (hooks.caret) {
-      if (!hooks.caret.down(e)) return;
+      if (p && press.clicks === 2) {
+        // The word is taken at this press: the host hears of it first.
+        const event = cancelable(Object.assign(pointerInfo(s, e)!, { clicks: 2, range: hooks.caret.word(e) }));
+        s.emit('dblclick', event);
+        if (event.defaultPrevented) {
+          refused = true;
+          return;
+        }
+      }
+      if (!hooks.caret.down(e, press.clicks)) return;
       caretDown = true;
-      s.track.setPointerCapture?.(e.pointerId);
       s.root.focus({ preventScroll: true });
       return;
     }
-    const p = pointerInfo(s, e);
     const offset = ownOffset(p);
-    if (offset === null) return;
-    if (e.shiftKey && s.selection) {
-      const keep = Math.abs(offset - s.selection.start) > Math.abs(offset - s.selection.end) ? s.selection.start : s.selection.end;
-      anchor = keep;
-      hooks.setSelection(ordered(keep, offset), false);
-    } else {
-      anchor = offset;
-    }
-    dragged = false;
-    down = e;
-    s.track.setPointerCapture?.(e.pointerId);
+    if (offset === null || !p) return;
+    // Shift extends from the anchor held, whoever set it.
+    const from = e.shiftKey && s.caret ? s.caret.anchor : null;
+    drag = { anchor: from ?? offset, x: e.clientX, y: e.clientY, dragged: false, extended: from !== null, asked: null };
+    if (from !== null) askDrag(offset, e, p.pageIndex);
     s.root.focus({ preventScroll: true });
+  };
+
+  const askDrag = (offset: number, e: PointerEvent, pageIndex: number) => {
+    if (!drag) return;
+    const next: ViewerCaret = { anchor: drag.anchor, focus: offset, affinity: offset >= drag.anchor ? 'upstream' : 'downstream' };
+    if (sameCaret(drag.asked, next)) return;
+    drag.asked = next;
+    sel.ask(next, byPointer(e, pageIndex));
   };
 
   const onMove = (e: PointerEvent) => {
     if (caretDown) {
-      hooks.caret?.move(e);
+      if (hooks.caret?.move(e)) capture(e);
       return;
     }
-    if (anchor !== null && down) {
-      if (!dragged && Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 3) return;
-      dragged = true;
-      const offset = ownOffset(pointerInfo(s, e));
-      if (offset !== null) hooks.setSelection(anchor === offset ? null : ordered(anchor, offset), false);
+    if (drag) {
+      if (!drag.dragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 3) return;
+      drag.dragged = true;
+      capture(e);
+      const p = pointerInfo(s, e);
+      const offset = ownOffset(p);
+      if (offset !== null && p) askDrag(offset, e, p.pageIndex);
+      return;
+    }
+    if (inMount(e)) {
+      onLeave();
       return;
     }
     const p = pointerInfo(s, e);
@@ -101,28 +175,37 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
   const onUp = (e: PointerEvent) => {
     if (caretDown) {
       caretDown = false;
-      s.track.releasePointerCapture?.(e.pointerId);
-      if (hooks.caret?.up()) swallowClick = true;
+      release(e);
+      if (hooks.caret?.up(e)) swallowClick = true;
       return;
     }
-    if (anchor === null) return;
-    s.track.releasePointerCapture?.(e.pointerId);
-    if (dragged && s.selection) {
-      hooks.setSelection(s.selection, true);
-      swallowClick = true;
-    }
-    anchor = null;
-    down = null;
+    if (!drag) return;
+    release(e);
+    const { dragged, extended, asked } = drag;
+    drag = null;
+    if (!asked || !(dragged || extended)) return;
+    // The gesture ended: what it asked for last was made.
+    sel.ask(asked, byPointer(e, clientToPage(s, e.clientX, e.clientY)?.pageIndex, true));
+    if (dragged && asked.anchor !== asked.focus) swallowClick = true;
   };
 
   const onClick = (e: MouseEvent) => {
+    if (inMount(e)) return;
     if (swallowClick) {
       swallowClick = false;
       return;
     }
+    // A press dragged away and released elsewhere is no click.
+    if (e.detail > 0 && Math.hypot(e.clientX - press.x, e.clientY - press.y) > (s.options.clickDistance ?? 4)) return;
     const p = pointerInfo(s, e);
     if (!p) return;
-    if (!hooks.caret && !e.shiftKey && e.detail < 2 && s.selection) hooks.setSelection(null, true);
+    if (!refused && !hooks.caret && !e.shiftKey && e.detail < 2) {
+      // A plain click: nothing selected, and the place held for a Shift +
+      // press to extend from.
+      const offset = ownOffset(p);
+      const next: ViewerCaret | null = offset !== null ? { anchor: offset, focus: offset, affinity: 'downstream' } : null;
+      if (s.selection || !sameCaret(next, s.caret)) sel.ask(next, byPointer(e, p.pageIndex, true));
+    }
     s.emit('click', p);
     const top = p.annotations[0];
     const a = top !== undefined ? s.annotations.find((x) => x.id === top) : undefined;
@@ -130,11 +213,16 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
   };
 
   const onDouble = (e: MouseEvent) => {
-    if (hooks.caret || s.options.selectable === false || !s.markdown) return;
-    const at = clientToPage(s, e.clientX, e.clientY);
-    if (!at) return;
-    const word = wordAt(s.doc, at.pageIndex, at.x, at.y, s.markdown, s.options.geometry);
-    if (word && (word.chapter === undefined || word.chapter === s.options.geometry?.ownChapter)) hooks.setSelection({ start: word.start, end: word.end }, true);
+    // With a drawn caret the word was taken, and told, at the second press.
+    if (hooks.caret || inMount(e)) return;
+    const p = pointerInfo(s, e);
+    if (!p) return;
+    const found = s.markdown ? wordAt(s.doc, p.pageIndex, p.x, p.y, s.markdown, s.options.geometry) : null;
+    const word = found && (found.chapter === undefined || found.chapter === s.options.geometry?.ownChapter) ? { start: found.start, end: found.end } : null;
+    const event = cancelable(Object.assign(p, { clicks: 2, range: word }));
+    s.emit('dblclick', event);
+    if (event.defaultPrevented || refused || !word || s.options.selectable === false) return;
+    sel.ask({ anchor: word.start, focus: word.end, affinity: 'upstream' }, byPointer(e, p.pageIndex, true));
   };
 
   const onKey = (e: KeyboardEvent) => {
@@ -150,8 +238,8 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
       case 'Home': hooks.goToPage(0); break;
       case 'End': hooks.goToPage(n - 1); break;
       case 'Escape':
-        if (!s.selection) return;
-        hooks.setSelection(null, true);
+        if (!s.selection || !s.caret) return;
+        sel.ask({ ...s.caret, anchor: s.caret.focus }, { source: 'keyboard', final: true, originalEvent: e });
         break;
       case '+': case '=':
         if (!(e.ctrlKey || e.metaKey)) return;
@@ -164,8 +252,9 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
       case 'ArrowLeft': case 'ArrowRight': {
         // Shift + arrow moves the selection's end a character.
         if (!e.shiftKey || !s.selection || !s.markdown) return;
-        const end = stepOffset(s.markdown, s.selection.end, e.key === 'ArrowRight' ? 1 : -1);
-        hooks.setSelection(end <= s.selection.start ? null : { start: s.selection.start, end }, true);
+        const { start } = s.selection;
+        const end = Math.max(start, stepOffset(s.markdown, s.selection.end, e.key === 'ArrowRight' ? 1 : -1));
+        sel.ask({ anchor: start, focus: end, affinity: 'upstream' }, { source: 'keyboard', final: true, originalEvent: e });
         break;
       }
       default: return;
