@@ -6,7 +6,7 @@
  * own caret or selection the way the Sandbox does.
  */
 export { rangeRects, caretRect, caretAt, blockAt, wordAt, wordRangeAt } from './rangeGeometry.js';
-export type { TextRange, TextRect, TextQuad, TextGeometryOptions, CaretLine, CaretHit, BlockHit, WordRangeOptions } from './rangeGeometry.js';
+export type { TextRange, TextRect, TextQuad, TextGeometryOptions, CaretLine, CaretHit, CaretRectOptions, BlockHit, WordRangeOptions } from './rangeGeometry.js';
 export { sourceToPlainIndex, xForPlainInLine, plainRangeInLine, pixelToSourceOffset, sourceHitAt, spaceWidth, lineEndSpaceAdvance } from './textGeometry.js';
 export type { SourceHit } from './textGeometry.js';
 export { segmentPlainLength, opensWithRepeatedHyphen, addsHyphen, foldRefRuns, segmentGraphemeStarts, warichuOffset, xWithinSegment, offsetWithinSegment } from './segmentText.js';
@@ -18,6 +18,10 @@ export type { LinkTarget } from './hitTest.js';
 export { bandTitleBlocks, bandTitleOwner, isHiddenUnderBand, bandLineBoxes, bandPrefixX, bandCharAtX, bandPlainToSource, bandSourceToPlain } from './bandTitle.js';
 export type { BandLineBox } from './bandTitle.js';
 export { findCaretBlockIdx, findCarriedCaretBlockIdx } from './caret.js';
+export { moveCaret, caretNear, caretLineRange } from './caretMove.js';
+export type { CaretMove, CaretMoveOptions, CaretMoved, CaretNearOptions } from './caretMove.js';
+export { caretBlocks, caretRuns, caretSpot, caretSpotNear, spotCaret, spotOffset } from './caretText.js';
+export type { CaretAffinity, CaretPosition, CaretScope, CaretRun, CaretSpot } from './caretText.js';
 export { blockFrameMatrix, blockPointShown, intoBlockSpace, fromBlockSpace, toBalloonFrame, fromBalloonFrame } from './frameSpace.js';
 export type { FrameAffine, FramePoint, ComposedPageLike } from './frameSpace.js';
 export { documentShapingLanguage, measureInLanguage } from './measureLanguage.js';

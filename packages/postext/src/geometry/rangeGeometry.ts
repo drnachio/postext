@@ -19,6 +19,7 @@
 import type { BoundingBox, VDTBlock, VDTDesignTextBlock, VDTDocument, VDTLine, VDTPage } from '../vdt.js';
 import { flowToPage, pageToFlow } from '../vdt.js';
 import { pageComics } from '../comics/index.js';
+import { affinityAt, sidedCaretRect, type CaretAffinity } from './caretText.js';
 import { bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
 import { balloonTextNearest, balloonTextRangeRects } from './balloonText.js';
 import { blockFrameMatrix, fromBalloonFrame, fromBlockSpace, type FramePoint } from './frameSpace.js';
@@ -92,6 +93,19 @@ export interface CaretHit {
   chapter?: number;
   pageIndex: number;
   blockId: string;
+  /** Which side of the offset the point names (#1790): the end of a line
+   *  or the start of the next where a line wraps at the offset, one run or
+   *  the other where the direction of the text turns. Absent off the flow
+   *  (comic lettering, a title an opener band paints). */
+  affinity?: CaretAffinity;
+}
+
+/** Options of {@link caretRect}. */
+export interface CaretRectOptions extends TextGeometryOptions {
+  /** The side of the offset the caret stays with (#1790). Absent: the end
+   *  of the line where a line wraps at the offset, and the character after
+   *  the offset where the direction of the text turns. */
+  affinity?: CaretAffinity;
 }
 
 type Mapper = (x: number, y: number) => FramePoint;
@@ -253,9 +267,11 @@ function caretLineOf(block: VDTBlock, plain: number): VDTLine | undefined {
  * Where a caret at Markdown offset `offset` is painted: a line across the
  * text line at that character boundary, on the sheet. Null when no text of
  * the offset is on the pages. An offset between two blocks goes to the
- * nearer one (the one before it on a tie).
+ * nearer one (the one before it on a tie). Where a line wraps at the
+ * offset, or the direction of the text turns there, `affinity` says which
+ * of the two places is meant.
  */
-export function caretRect(doc: VDTDocument, offset: number, options?: TextGeometryOptions): CaretLine | null {
+export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectOptions): CaretLine | null {
   const own = options?.chapter === undefined || options.chapter === options.ownChapter;
   const lang = documentShapingLanguage(doc);
   if (own) {
@@ -275,6 +291,8 @@ export function caretRect(doc: VDTDocument, offset: number, options?: TextGeomet
       }
     }
   }
+  const sided = options?.affinity ? sidedCaretRect(doc, offset, options.affinity, options) : null;
+  if (sided) return sided;
   let best: { block: VDTBlock; distance: number } | undefined;
   for (const block of doc.blocks) {
     if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay) continue;
@@ -339,7 +357,8 @@ export function caretAt(doc: VDTDocument, pageIndex: number, x: number, y: numbe
   const hit = sourceHitAt(doc, pageIndex, flow.x, flow.y);
   if (!hit) return null;
   const chapter = hit.chapter !== undefined && hit.chapter !== options?.ownChapter ? hit.chapter : undefined;
-  return { offset: hit.offset, pageIndex, blockId: hit.blockId ?? `p${pageIndex}`, ...(chapter !== undefined ? { chapter } : {}) };
+  const affinity = chapter === undefined && hit.blockId !== undefined ? affinityAt(doc, hit.blockId, hit.offset, flow) : undefined;
+  return { offset: hit.offset, pageIndex, blockId: hit.blockId ?? `p${pageIndex}`, ...(chapter !== undefined ? { chapter } : {}), ...(affinity ? { affinity } : {}) };
 }
 
 /** What {@link blockAt} found: the block's whole range of Markdown. */
