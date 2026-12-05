@@ -14,9 +14,11 @@
 // 2. `--carets`: in the chapter as written, laid out with the option,
 //    every offset of the body answers `caretRect`, and the carets of
 //    offsets in order never go back on a line (by more than a thousandth
-//    of a pixel). Lines that hold text set right to left are left out of
-//    the second count (in a line of two directions the order of the
-//    offsets is not the order on the sheet).
+//    of a pixel). Blocks that hold text set right to left are left out
+//    of the second count (in a line of two directions the order of the
+//    offsets is not the order on the sheet, and the letters of a joining
+//    script change width with their neighbours); the unit tests of the
+//    engine cover a right-to-left paragraph.
 // 3. `--spaces`: a space typed at the end of a paragraph moves nothing.
 //    The cleaned chapter is laid out with the option once more, with a
 //    space after every paragraph of running text: the blocks and lines
@@ -27,7 +29,7 @@
 // Exits 1 when a check fails.
 
 import { buildDocument, caretRect, createMeasurementCache, type VDTDocument } from 'postext';
-import { isMirroredPage } from 'postext/geometry';
+import { bandTitleBlocks, bandTitleOwner } from 'postext/geometry';
 import { Options } from '../src/args';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
@@ -104,6 +106,13 @@ function caretFaults(doc: VDTDocument, markdown: string): { offsets: number; non
   const lines = markdown.split('\n');
   const from = lines[0] === '---' ? lines.slice(0, lines.indexOf('---', 1) + 1).join('\n').length + 1 : 0;
   const rtlBlocks = new Set(doc.blocks.filter((b) => b.lines.some((l) => RTL.test(l.text))).map((b) => b.id));
+  // A title printed in a band answers under its heading's id, or its
+  // page's band.
+  doc.pages.forEach((_, pageIndex) => {
+    for (const title of bandTitleBlocks(doc, pageIndex)) {
+      if (title.lines.some((l) => RTL.test(l.text))) rtlBlocks.add(bandTitleOwner(title) ?? `band${pageIndex}`);
+    }
+  });
   let none = 0;
   let back = 0;
   let first: string | undefined;
@@ -119,8 +128,7 @@ function caretFaults(doc: VDTDocument, markdown: string): { offsets: number; non
     const upright = Math.abs(c.to.y - c.from.y) >= Math.abs(c.to.x - c.from.x);
     const key = `${c.pageIndex}:${c.blockId}:${Math.round((upright ? c.from.y : c.from.x) * 10)}`;
     const at = upright ? c.from.x : c.from.y;
-    const mirrored = isMirroredPage(doc, c.pageIndex);
-    if (before && before.key === key && !rtlBlocks.has(c.blockId) && (at - before.at) * (mirrored && upright ? -1 : 1) < -BACK) {
+    if (before && before.key === key && !rtlBlocks.has(c.blockId) && at - before.at < -BACK) {
       back++;
       first ??= `back at ${offset} (${before.at.toFixed(1)} → ${at.toFixed(1)}): …${JSON.stringify(markdown.slice(Math.max(0, offset - 30), offset + 30))}…`;
     }
