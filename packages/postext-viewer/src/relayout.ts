@@ -9,7 +9,7 @@ import type { SetDocumentOptions, ViewerDocumentEvent } from './types.js';
 import type { PageBox } from './layout.js';
 import { pageMostInView } from './layout.js';
 import { changeBetween, documentsAlike, offsetAfter, pagesAlike, sameValue } from './alike.js';
-import { layoutPages, mountMarkStops, needsPaint, paintMarks, syncPages, type TrackView } from './pages.js';
+import { layoutPages, mountMarkStops, namePages, needsPaint, paintMarks, syncPages, type TrackView } from './pages.js';
 import { rangeOf, readCaret, readSelection } from './selection.js';
 import { syncMounts } from './mounts.js';
 
@@ -176,6 +176,7 @@ export function applyDocument(s: ViewerState, next: VDTDocument, options: SetDoc
   s.shapes = shapes;
 
   layoutPages(s, viewWidth, viewHeight);
+  namePages(s);
   const limit = Math.max(0, s.layout.height - viewHeight);
   const pageBefore = s.pageIndex;
   let wanted = top;

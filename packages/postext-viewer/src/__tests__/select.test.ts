@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { VDTDocument } from 'postext';
-import { createSelection, type Change } from './select.js';
-import { DEFAULT_LABELS } from './labels.js';
-import { readSelection } from './selection.js';
-import type { ViewerState } from './state.js';
-import type { ViewerCaret, ViewerEvents, ViewerOptions } from './types.js';
+import { createSelection, type Change } from '../select.js';
+import { DEFAULT_LABELS } from '../labels.js';
+import { readSelection } from '../selection.js';
+import type { ViewerState } from '../state.js';
+import type { ViewerCaret, ViewerEvents, ViewerOptions } from '../types.js';
 
 // #1796: the order and the contents of what a selection tells, for what
 // the host sets and for what the person asks, with the selection held by

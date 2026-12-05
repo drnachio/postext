@@ -78,8 +78,10 @@ export interface ViewerLayer {
 export interface ViewerLabels {
   /** The viewer's accessible name. */
   viewer: string;
-  /** A page's accessible name. */
-  page: string;
+  /** A page's accessible name: `{n}` is its place in the document,
+   *  `{count}` the number of pages and `{label}` the label printed on it
+   *  (`page.pageLabel`: "iv", "12"). Or a function of the page. */
+  page: string | ((page: VDTPage, index: number, count: number) => string);
   /** Announced when text is selected. */
   selection: string;
   /** Announced when the selection is cleared. */
@@ -156,6 +158,36 @@ export interface ViewerOptions {
   copyText?: (range: TextRange, markdown: string) => string;
   /** Paints a page; default `renderPageToCanvas`. */
   paintPage?: (page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) => void;
+  /**
+   * Attributes for a page's element, which the viewer keeps on it across
+   * documents: it asks again for every page at each new document and
+   * writes what differs. `class` holds class names, added beside the
+   * viewer's own. A value of `null`, `undefined` or `false` leaves the
+   * attribute out; `true` sets it empty. The viewer's own (`data-page`,
+   * `data-cut`, `role`, `aria-label`, `style`) are not taken from here.
+   */
+  pageAttributes?: (page: VDTPage, index: number) => Record<string, string | number | boolean | null | undefined> | null | undefined;
+  /** The viewer's element is a named `region`. Default true. False leaves
+   *  it without a role and a name, for a host that puts the viewer inside
+   *  a landmark of its own. */
+  landmark?: boolean;
+  /** The viewer's element is a stop of the Tab key. Default true. False
+   *  leaves it out of the tab order: a press still gives it the focus,
+   *  and the marks of the pages stay stops. */
+  focusable?: boolean;
+  /** Ctrl or Cmd with +, − and = zoom the pages while the viewer has the
+   *  focus. Default true. False leaves those keys to the page. */
+  zoomKeys?: boolean;
+  /** Ctrl or Cmd with the wheel (a pinch on a trackpad) zooms the pages
+   *  about the pointer. Default false: the gesture is the page's. */
+  zoomWheel?: boolean;
+  /** Add the viewer's stylesheet to the document as a `<style>` element.
+   *  Default true. False for a host that loads `postext-viewer/styles.css`
+   *  (or adds `viewerStyles`) itself. Read when the viewer is made. */
+  injectStyles?: boolean;
+  /** The `nonce` of the `<style>` element the viewer adds, for a page
+   *  whose style policy asks for one. Read when the viewer is made. */
+  nonce?: string;
 }
 
 /** A point of a page under the pointer, and what is there. */
@@ -344,16 +376,42 @@ export interface ViewerDocumentEvent {
 /** The options that can change on a live viewer (`setOptions`). */
 export type ViewerLiveOptions = Partial<Pick<ViewerOptions,
   'selectable' | 'caret' | 'controlledSelection' | 'clickDistance' | 'render' | 'labels' | 'geometry' | 'marks'
-  | 'trim' | 'gap' | 'overscan' | 'copyText' | 'paintPage' | 'minZoom' | 'maxZoom'>>;
+  | 'trim' | 'gap' | 'overscan' | 'copyText' | 'paintPage' | 'minZoom' | 'maxZoom'
+  | 'pageAttributes' | 'landmark' | 'focusable' | 'zoomKeys' | 'zoomWheel'>>;
 
 /** A page's painting, or something of a layer's on a page, threw. */
 export interface ViewerErrorEvent {
   pageIndex: number;
   error: unknown;
   /** The layer whose `paint`, `mount`, `update` or clean-up threw; absent
-   *  when it was the page's own painting. */
+   *  when it was the page's own painting, or a function of the options
+   *  asked about the page (`pageAttributes`, `labels.page`). */
   layer?: string;
 }
+
+/** How far the view is scrolled, in a way that holds at any zoom: the
+ *  page the top of the view is on (or the first below it) and how far
+ *  down that page it stands, as a fraction of the page's height. The
+ *  fraction is below 0 in the space above the page. */
+export interface ViewerScrollPosition {
+  pageIndex: number;
+  fraction: number;
+}
+
+export interface ViewerScrollEvent {
+  /** The scroll of `scrollElement`, CSS px. */
+  scrollTop: number;
+  scrollLeft: number;
+  position: ViewerScrollPosition;
+  /** True when this scroll answers `scrollPosition` being set: a host
+   *  that keeps two views at the same place passes on the others only. */
+  set: boolean;
+}
+
+/** What changed the zoom: the zoom keys, the wheel (`zoomWheel`), a call
+ *  (`setZoom`, `setOptions`, a new document under a fitted zoom) or the
+ *  viewer's box changing size under a fitted zoom. */
+export type ViewerZoomSource = 'keyboard' | 'wheel' | 'api' | 'resize';
 
 export interface ViewerEvents {
   /** The selection changed, while dragging too. */
@@ -380,7 +438,9 @@ export interface ViewerEvents {
   annotationclick: { id: string; annotation: Annotation; pageIndex: number; originalEvent: Event };
   /** The page most in view changed. */
   pagechange: { pageIndex: number };
-  zoomchange: { zoom: number };
+  zoomchange: { zoom: number; source: ViewerZoomSource };
+  /** The view was scrolled, by anything. */
+  scroll: ViewerScrollEvent;
   /** A page was painted. */
   render: { pageIndex: number };
   /** A page's painting threw: the page is left blank (`repaint` tries
@@ -394,6 +454,16 @@ export interface ViewerEvents {
 
 export interface RevealOptions {
   behavior?: ScrollBehavior;
+  /**
+   * Where the place stands down the view. `'nearest'`: the least scroll
+   * that shows it, none when it is in view. `'start'`: at the top.
+   * `'center'`: in the middle. Without it, a third of the way down
+   * whether or not it was in view, as before 0.3.
+   */
+  block?: 'nearest' | 'start' | 'center';
+  /** The same across the view, for pages wider than it. Without it the
+   *  view is not scrolled across, as before 0.3. */
+  inline?: 'nearest' | 'start' | 'center';
 }
 
 /** The viewer `createViewer` returns. */
@@ -436,9 +506,23 @@ export interface PostextViewer {
   readonly annotations: readonly Annotation[];
   setZoom(zoom: ViewerZoom): void;
   goToPage(pageIndex: number, options?: RevealOptions): void;
-  /** Scroll a range of the Markdown into view. False when it is on no page. */
+  /** Scroll a range of the Markdown into view: its first line. False
+   *  when it is on no page. */
   revealRange(range: TextRange, options?: RevealOptions): boolean;
   revealAnnotation(id: string, options?: RevealOptions): boolean;
+  /** Scroll a place of the Markdown into view: the line a caret at
+   *  `offset` stands on (the nearest one for an offset outside the
+   *  text). False when no page holds text. */
+  revealOffset(offset: number, options?: RevealOptions & { affinity?: CaretAffinity }): boolean;
+  /** The element that scrolls, for a host that reads or listens to it. */
+  readonly scrollElement: HTMLElement;
+  /**
+   * How far the view is scrolled, as a page and a fraction of it: read
+   * it from one viewer and set it on another of the same document, at any
+   * zoom, and both show the same place at the top. Setting it scrolls at
+   * once, and not at all when the view is already there.
+   */
+  scrollPosition: ViewerScrollPosition;
   /**
    * Select a range, or an anchor and a focus (the same offset for a
    * caret); null clears the selection and the caret stays at its focus.

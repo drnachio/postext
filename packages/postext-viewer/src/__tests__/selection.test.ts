@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ordered, sameRange, selectedText, stepOffset } from './selection.js';
-import { fill, labelsOf } from './labels.js';
+import { ordered, sameRange, selectedText, stepOffset } from '../selection.js';
+import { fill, labelsOf } from '../labels.js';
 
 describe('selection', () => {
   it('orders a drag either way', () => {

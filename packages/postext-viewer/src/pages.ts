@@ -10,7 +10,8 @@
 import { renderPageToCanvas } from 'postext';
 import { paintAnnotations } from 'postext/annotate';
 import type { PageView, ViewerState } from './state.js';
-import { fill } from './labels.js';
+import type { ViewerZoomSource } from './types.js';
+import { cutOf, dressChanges, fill, pageName, readDress } from './labels.js';
 import { guarded, layerInfo, placeMounts, releaseMounts, syncMounts, type MountReason } from './mounts.js';
 import { layoutTrack, pagesInView, resolveZoom, shownSizes } from './layout.js';
 
@@ -31,7 +32,7 @@ export function viewOf(s: ViewerState): TrackView {
  * Sizes, zoom and places of the pages for a viewport of `width` × `height`
  * CSS px, written to the boxes. True when the zoom changed.
  */
-export function layoutPages(s: ViewerState, width: number, height: number): boolean {
+export function layoutPages(s: ViewerState, width: number, height: number, source: ViewerZoomSource = 'api'): boolean {
   s.sizes = shownSizes(s.doc.pages, s.inset);
   const zoom = resolveZoom(s.zoomMode, s.sizes, width, height, s.gap, s.options.minZoom, s.options.maxZoom);
   const changed = Math.abs(zoom - s.zoom) > 1e-9;
@@ -45,7 +46,7 @@ export function layoutPages(s: ViewerState, width: number, height: number): bool
     s.views.forEach((v, i) => {
       if (v.marks) syncMounts(s, i, 'tell');
     });
-    s.emit('zoomchange', { zoom });
+    s.emit('zoomchange', { zoom, source });
   }
   return changed;
 }
@@ -68,15 +69,49 @@ export function syncPageBoxes(s: ViewerState): void {
     element.dataset.page = String(i);
     element.setAttribute('role', 'img');
     s.track.appendChild(element);
-    s.views.push({ element, paint: null, marks: null, overlay: null, paintedAt: 0, painted: null, revision: 0, placed: null, mounted: new Map() });
+    s.views.push({ element, paint: null, marks: null, overlay: null, paintedAt: 0, painted: null, revision: 0, placed: null, mounted: new Map(), name: null, cut: null, dress: { attributes: new Map(), classes: [] } });
   }
-  namePages(s);
 }
 
-/** "Page 3 of 30": every name holds the count. */
+/**
+ * Every page's element named ("Page 3 of 30": each name holds the count)
+ * and dressed: `data-cut` on a page with a die cut, and what the host's
+ * `pageAttributes` says. Asked again at each new document; only what
+ * differs from what the element has is written.
+ */
 export function namePages(s: ViewerState): void {
   const count = s.views.length;
-  s.views.forEach((v, i) => v.element.setAttribute('aria-label', fill(s.labels.page, { n: i + 1, count })));
+  s.views.forEach((v, i) => {
+    const page = s.doc.pages[i];
+    if (!page) return;
+    const el = v.element;
+    try {
+      const name = pageName(s.labels.page, page, i, count);
+      if (name !== v.name) el.setAttribute('aria-label', (v.name = name));
+      const cut = cutOf(page);
+      if (cut !== v.cut) {
+        if (cut === null) el.removeAttribute('data-cut');
+        else el.setAttribute('data-cut', cut);
+        v.cut = cut;
+      }
+      const dress = readDress(s.options.pageAttributes?.(page, i));
+      const changes = dressChanges(v.dress, dress);
+      // What was written is what is held, should one of them be refused.
+      for (const name of changes.remove) {
+        el.removeAttribute(name);
+        v.dress.attributes.delete(name);
+      }
+      for (const [name, value] of changes.set) {
+        el.setAttribute(name, value);
+        v.dress.attributes.set(name, value);
+      }
+      if (changes.removeClasses.length) el.classList.remove(...changes.removeClasses);
+      if (changes.addClasses.length) el.classList.add(...changes.addClasses);
+      v.dress.classes = dress.classes;
+    } catch (error) {
+      s.emit('error', { pageIndex: i, error });
+    }
+  });
 }
 
 /** Size and place the boxes from the layout: only those that moved. */

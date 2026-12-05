@@ -40,6 +40,7 @@ export interface PostextViewerProps extends Omit<ViewerOptions, 'document' | 'ma
   onAnnotationClick?: Handler<'annotationclick'>;
   onPageChange?: Handler<'pagechange'>;
   onZoomChange?: Handler<'zoomchange'>;
+  onScroll?: Handler<'scroll'>;
   onRender?: Handler<'render'>;
   onError?: Handler<'error'>;
   onDocumentChange?: Handler<'documentchange'>;
@@ -57,6 +58,7 @@ const EVENTS = {
   annotationclick: 'onAnnotationClick',
   pagechange: 'onPageChange',
   zoomchange: 'onZoomChange',
+  scroll: 'onScroll',
   render: 'onRender',
   error: 'onError',
   documentchange: 'onDocumentChange',

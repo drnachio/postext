@@ -1,6 +1,7 @@
 import type { CaretLine, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
 import type { Annotation, AnnotationShape } from 'postext/annotate';
 import type { PageBox, PageSize, TrackLayout } from './layout.js';
+import type { PageDress } from './labels.js';
 import type { ViewerCaret, ViewerEvents, ViewerLabels, ViewerLayer, ViewerOptions, ViewerZoom } from './types.js';
 
 /** A page's elements; the canvases and the overlay only while the page
@@ -23,6 +24,11 @@ export interface PageView {
   /** The host mounts, by layer id: the layer that made each, its
    *  element and its clean-up. */
   mounted: Map<string, { layer: ViewerLayer; host: HTMLElement; off: void | (() => void) }>;
+  /** What the viewer last wrote on the element for the page: its name,
+   *  its cut and the host's attributes and classes (`pageAttributes`). */
+  name: string | null;
+  cut: string | null;
+  dress: PageDress;
 }
 
 export interface ViewerState {
@@ -56,6 +62,8 @@ export interface ViewerState {
   track: HTMLElement;
   live: HTMLElement;
   frame: number;
+  /** The next scroll answers `scrollPosition` being set. */
+  scrollSet: boolean;
   /** The selection's colour as last read from the styles, for one task. */
   selectionColor: string | null;
   destroyed: boolean;

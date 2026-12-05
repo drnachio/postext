@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caretBox, keyMove, leastScroll, nearestPagePoint } from './caretKeys.js';
+import { caretBox, keyMove, leastScroll, nearestPagePoint } from '../caretKeys.js';
 
 const key = (k: string, mods: Partial<{ altKey: boolean; ctrlKey: boolean; metaKey: boolean }> = {}) =>
   ({ key: k, altKey: false, ctrlKey: false, metaKey: false, ...mods });

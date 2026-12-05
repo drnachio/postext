@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { VDTDocument } from 'postext';
-import { changedOptions, effectsOf, type LiveKey, type OptionEffects } from './live.js';
-import { planMounts } from './mounts.js';
-import type { ViewerLayer, ViewerOptions } from './types.js';
+import { changedOptions, effectsOf, type LiveKey, type OptionEffects } from '../live.js';
+import { planMounts } from '../mounts.js';
+import type { ViewerLayer, ViewerOptions } from '../types.js';
 
 // #1797: what a change of options asks to be done again, and which
 // mounts of a page stand. The viewer doing it is driven in Chrome
@@ -50,6 +50,11 @@ describe('setOptions', () => {
       render: only('pages'),
       paintPage: only('pages'),
       overscan: only('window'),
+      pageAttributes: only('labels'),
+      landmark: only('labels'),
+      focusable: only('labels'),
+      zoomKeys: none,
+      zoomWheel: none,
     };
     for (const [key, effects] of Object.entries(each)) expect(effectsOf([key as LiveKey]), key).toEqual(effects);
     expect(effectsOf(['labels', 'gap', 'render'])).toEqual(only('labels', 'layout', 'pages'));

@@ -4,6 +4,7 @@
  */
 export { createViewer } from './viewer.js';
 export { DEFAULT_LABELS } from './labels.js';
+export { viewerStyles } from './styles.js';
 export type {
   PostextViewer,
   ViewerOptions,
@@ -27,4 +28,7 @@ export type {
   ViewerDocumentEvent,
   SetDocumentOptions,
   RevealOptions,
+  ViewerScrollPosition,
+  ViewerScrollEvent,
+  ViewerZoomSource,
 } from './types.js';

@@ -12,7 +12,7 @@ export type LiveKey = keyof ViewerLiveOptions;
 export interface OptionEffects {
   /** Make or drop the caret (`caret`, `selectable`). */
   caret: boolean;
-  /** Name the viewer, the pages and the marks again. */
+  /** Name and dress the viewer, the pages and the marks again. */
   labels: boolean;
   /** Lay the marks out again, with their keyboard stops and painting. */
   marks: boolean;
@@ -55,6 +55,11 @@ const EFFECTS: Record<LiveKey, (keyof OptionEffects)[]> = {
   render: ['pages'],
   paintPage: ['pages'],
   overscan: ['window'],
+  pageAttributes: ['labels'],
+  landmark: ['labels'],
+  focusable: ['labels'],
+  zoomKeys: [],
+  zoomWheel: [],
 };
 
 export const LIVE_KEYS = Object.keys(EFFECTS) as LiveKey[];

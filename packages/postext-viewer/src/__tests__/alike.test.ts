@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { VDTDocument, VDTPage } from 'postext';
-import { changeBetween, documentsAlike, offsetAfter, pagesAlike, sameValue } from './alike.js';
-import { anchorPage } from './relayout.js';
+import { changeBetween, documentsAlike, offsetAfter, pagesAlike, sameValue } from '../alike.js';
+import { anchorPage } from '../relayout.js';
 
 /** A page as the build makes it, as far as the comparison reads it: one
  *  column, one paragraph of two lines that share their source map. */

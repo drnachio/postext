@@ -5,13 +5,14 @@
  * The viewer keeps no records of its own: the host owns the annotations
  * and decides what a selection or a press means.
  */
-import { rangeRects, type VDTDocument } from 'postext';
+import { caretRect, rangeRects, type VDTDocument } from 'postext';
 import type { Annotation } from 'postext/annotate';
 import type { ViewerState } from './state.js';
-import type { PostextViewer, RevealOptions, SetDocumentOptions, ViewerEvents, ViewerLayer, ViewerLiveOptions, ViewerOptions, ViewerZoom } from './types.js';
+import type { PostextViewer, RevealOptions, SetDocumentOptions, ViewerEvents, ViewerLayer, ViewerLiveOptions, ViewerOptions, ViewerScrollPosition, ViewerZoom, ViewerZoomSource } from './types.js';
 import { addStyles } from './styles.js';
 import { labelsOf } from './labels.js';
-import { pageMostInView, pageToTrack, scrollFor } from './layout.js';
+import { pageMostInView, pageToTrack, positionAt, revealAlong, scrollFor, scrollOfPosition } from './layout.js';
+import { caretBox } from './caretKeys.js';
 import { layoutPages, mountMarkStops, mountOverlay, namePages, paintMarks, paintPage, releasePage, repaintAll, syncPages } from './pages.js';
 import { applyDocument, documentOptions, insetOf, rectsOf, shapesOf } from './relayout.js';
 import { changedOptions, effectsOf } from './live.js';
@@ -22,11 +23,9 @@ import { createSelection } from './select.js';
 
 export function createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer {
   const own = container.ownerDocument;
-  addStyles(own);
+  if (options.injectStyles !== false) addStyles(own, options.nonce);
   const root = own.createElement('div');
   root.className = 'postext-viewer';
-  root.tabIndex = 0;
-  root.setAttribute('role', 'region');
   const scroller = own.createElement('div');
   scroller.className = 'pv-scroll';
   const track = own.createElement('div');
@@ -67,21 +66,46 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     track,
     live,
     frame: 0,
+    scrollSet: false,
     selectionColor: null,
     destroyed: false,
     emit(type, event) {
       for (const h of handlers.get(type) ?? []) (h as (e: typeof event) => void)(event);
     },
   };
-  root.setAttribute('aria-label', s.labels.viewer);
+  /** The root as the options ask: a named region or a plain element, a
+   *  Tab stop or one only a press focuses. */
+  const nameRoot = () => {
+    const landmark = s.options.landmark !== false;
+    if (landmark) {
+      root.setAttribute('role', 'region');
+      root.setAttribute('aria-label', s.labels.viewer);
+    } else {
+      root.removeAttribute('role');
+      root.removeAttribute('aria-label');
+    }
+    const stop = s.options.focusable !== false;
+    root.tabIndex = stop ? 0 : -1;
+    // A browser makes a scroller without stops inside it a stop of its
+    // own: out of the tab order goes for it too.
+    if (stop) scroller.removeAttribute('tabindex');
+    else scroller.tabIndex = -1;
+  };
+  nameRoot();
+  // A press on the pages of a viewer that is no Tab stop lands on the
+  // scroller: the focus, and the keys with it, are the root's.
+  const onScrollerFocus = () => {
+    if (s.options.focusable === false) root.focus({ preventScroll: true });
+  };
+  scroller.addEventListener('focus', onScrollerFocus);
 
   const geometry = () => s.options.geometry ?? {};
 
   const sel = createSelection(s, () => schedule());
   s.caretSync = sel.afterDocument;
   let caret: CaretControl | null = null;
-  const relayout = () => {
-    const changed = layoutPages(s, scroller.clientWidth, scroller.clientHeight);
+  const relayout = (source: ViewerZoomSource = 'api') => {
+    const changed = layoutPages(s, scroller.clientWidth, scroller.clientHeight, source);
     // The pages moved under the caret.
     sel.place();
     return changed;
@@ -98,7 +122,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       // The opening zoom and page, for listeners added after createViewer.
       first = false;
       s.pageIndex = page;
-      s.emit('zoomchange', { zoom: s.zoom });
+      s.emit('zoomchange', { zoom: s.zoom, source: 'api' });
       s.emit('pagechange', { pageIndex: page });
     } else if (page !== s.pageIndex) {
       s.pageIndex = page;
@@ -113,9 +137,24 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     s.shapes = shapesOf(s);
   };
 
-  const scrollToTrack = (y: number, opt?: RevealOptions) => {
-    scroller.scrollTo({ top: scrollFor(y, scroller.clientHeight, s.layout.height), behavior: opt?.behavior ?? 'auto' });
+  /** Bring a box of the track into view as the options ask. Without
+   *  `block` it stands a third of the way down, and nothing moves across. */
+  const revealBox = (box: { left: number; right: number; top: number; bottom: number }, opt?: RevealOptions) => {
+    const margin = Math.min(24, scroller.clientHeight / 4);
+    const top = opt?.block
+      ? revealAlong(opt.block, scroller.scrollTop, scroller.clientHeight, box.top, box.bottom, s.layout.height, margin)
+      : scrollFor(box.top, scroller.clientHeight, s.layout.height);
+    const left = opt?.inline
+      ? revealAlong(opt.inline, scroller.scrollLeft, scroller.clientWidth, box.left, box.right, s.layout.width, margin)
+      : scroller.scrollLeft;
+    if (Math.abs(top - scroller.scrollTop) < 0.5 && Math.abs(left - scroller.scrollLeft) < 0.5) return;
+    scroller.scrollTo({ top, left, behavior: opt?.behavior ?? 'auto' });
     schedule();
+  };
+  /** A rectangle of a page (sheet px) as a box of the track. */
+  const boxOf = (pageIndex: number, r: { x: number; y: number; width: number; height: number }) => {
+    const at = pageToTrack(s.layout.boxes, s.zoom, s.inset, pageIndex, r.x, r.y);
+    return at ? { left: at.x, top: at.y, right: at.x + r.width * s.zoom, bottom: at.y + r.height * s.zoom } : null;
   };
 
   const goToPage = (i: number, opt?: RevealOptions) => {
@@ -125,15 +164,20 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     schedule();
   };
 
-  const setZoom = (zoom: ViewerZoom, keepPage = true) => {
-    // Keep the point at the top of the view where it was on its page.
-    const page = s.pageIndex;
-    const b = s.layout.boxes[page];
-    const into = b ? (scroller.scrollTop - b.top) / b.height : 0;
+  /** `about`: a point of the view (CSS px from its corner) that stays on
+   *  the same point of its page; without it, the top of the view. */
+  const setZoom = (zoom: ViewerZoom, source: ViewerZoomSource = 'api', about?: { x: number; y: number }) => {
+    const at = { x: about?.x ?? 0, y: about?.y ?? 0 };
+    const place = positionAt(s.layout.boxes, scroller.scrollTop + at.y);
+    const b = place ? s.layout.boxes[place.pageIndex] : undefined;
+    const across = b ? (scroller.scrollLeft + at.x - b.left) / b.width : 0;
     s.zoomMode = zoom;
-    if (!relayout()) return;
-    const nb = s.layout.boxes[page];
-    if (keepPage && nb) scroller.scrollTop = nb.top + into * nb.height;
+    if (!relayout(source)) return;
+    const nb = place ? s.layout.boxes[place.pageIndex] : undefined;
+    if (place && nb) {
+      scroller.scrollTop = nb.top + place.fraction * nb.height - at.y;
+      if (about) scroller.scrollLeft = nb.left + across * nb.width - at.x;
+    }
     repaintAll(s, 'pages');
     schedule();
   };
@@ -153,7 +197,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
   const detach = attachInput(s, {
     sel,
     goToPage: (i) => goToPage(i),
-    zoomBy: (f) => setZoom(s.zoom * f),
+    zoomBy: (f, source, about) => setZoom(s.zoom * f, source, about),
     get caret() {
       return caret;
     },
@@ -164,15 +208,13 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     const keys = changedOptions(s.options, change);
     if (!keys.length) return;
     const fx = effectsOf(keys);
-    // The point at the top of the view, as a share of its page.
-    const page = s.pageIndex;
-    const box = s.layout.boxes[page];
-    const into = box ? (scroller.scrollTop - box.top) / box.height : 0;
+    // The place at the top of the view.
+    const place = positionAt(s.layout.boxes, scroller.scrollTop);
     s.options = { ...s.options, ...Object.fromEntries(keys.map((k) => [k, change[k]])) };
     if (fx.caret) syncCaret();
     if (fx.labels) {
       s.labels = labelsOf(s.options.labels);
-      root.setAttribute('aria-label', s.labels.viewer);
+      nameRoot();
       namePages(s);
     }
     let pages = fx.pages;
@@ -180,8 +222,8 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       s.gap = s.options.gap ?? 16;
       s.inset = insetOf(s.doc, s.options.trim);
       if (relayout()) pages = true;
-      const now = s.layout.boxes[page];
-      if (now) scroller.scrollTop = now.top + into * now.height;
+      const top = place ? scrollOfPosition(s.layout.boxes, place) : null;
+      if (top !== null) scroller.scrollTop = top;
     }
     if (fx.marks) layoutMarks();
     if (fx.selection) {
@@ -196,15 +238,30 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
 
   const resize = typeof ResizeObserver === 'function'
     ? new ResizeObserver(() => {
-        if (relayout()) repaintAll(s, 'pages');
+        // Under a fitted zoom the pages change size: the place at the top
+        // of the view stays there.
+        const place = positionAt(s.layout.boxes, scroller.scrollTop);
+        if (relayout('resize')) {
+          const top = place ? scrollOfPosition(s.layout.boxes, place) : null;
+          if (top !== null) scroller.scrollTop = top;
+          repaintAll(s, 'pages');
+        }
         schedule();
       })
     : null;
   resize?.observe(scroller);
-  scroller.addEventListener('scroll', schedule, { passive: true });
+  const position = (): ViewerScrollPosition => positionAt(s.layout.boxes, scroller.scrollTop) ?? { pageIndex: 0, fraction: 0 };
+  const onScroll = () => {
+    schedule();
+    const set = s.scrollSet;
+    s.scrollSet = false;
+    s.emit('scroll', { scrollTop: scroller.scrollTop, scrollLeft: scroller.scrollLeft, position: position(), set });
+  };
+  scroller.addEventListener('scroll', onScroll, { passive: true });
 
   layoutMarks();
   relayout();
+  namePages(s);
   // The first pages are painted on the next frame, once the host has
   // had the chance to listen for `render`, `zoomchange` and `pagechange`.
   schedule();
@@ -235,22 +292,41 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     goToPage,
     revealRange(range, opt) {
       const first = rangeRects(s.doc, range, geometry())[0];
-      if (!first) return false;
-      const at = pageToTrack(s.layout.boxes, s.zoom, s.inset, first.pageIndex, first.rect.x, first.rect.y);
-      if (!at) return false;
-      scrollToTrack(at.y, opt);
+      const box = first ? boxOf(first.pageIndex, first.rect) : null;
+      if (!box) return false;
+      revealBox(box, opt);
       return true;
     },
     revealAnnotation(id, opt) {
       for (const [i, shapes] of s.shapes) {
         const sh = shapes.find((x) => x.id === id);
         if (!sh) continue;
-        const at = pageToTrack(s.layout.boxes, s.zoom, s.inset, i, sh.bounds.x, sh.bounds.y);
-        if (!at) return false;
-        scrollToTrack(at.y, opt);
+        const box = boxOf(i, sh.bounds);
+        if (!box) return false;
+        revealBox(box, opt);
         return true;
       }
       return false;
+    },
+    revealOffset(offset, opt) {
+      const line = caretRect(s.doc, offset, { ...geometry(), ...(opt?.affinity ? { affinity: opt.affinity } : {}) });
+      const box = line ? caretBox(s.layout.boxes, s.zoom, s.inset, line) : null;
+      if (!box) return false;
+      revealBox(box, opt);
+      return true;
+    },
+    scrollElement: scroller,
+    get scrollPosition() { return position(); },
+    set scrollPosition(to: ViewerScrollPosition) {
+      const wanted = scrollOfPosition(s.layout.boxes, to);
+      if (wanted === null || s.destroyed) return;
+      const top = Math.max(0, Math.min(Math.max(0, s.layout.height - scroller.clientHeight), wanted));
+      // Less than a device pixel away: the view is there.
+      if (Math.abs(top - scroller.scrollTop) < 1) return;
+      const before = scroller.scrollTop;
+      scroller.scrollTop = top;
+      if (scroller.scrollTop !== before) s.scrollSet = true;
+      schedule();
     },
     setSelection(range, opt) {
       sel.set(readSelection(range, s.caret, opt?.direction === 'backward'), { source: 'api', final: true, ...(opt?.silent ? { silent: true } : {}), ...(opt?.reveal !== undefined ? { reveal: opt.reveal } : {}) });
@@ -309,7 +385,8 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       detach();
       caret?.destroy();
       resize?.disconnect();
-      scroller.removeEventListener('scroll', schedule);
+      scroller.removeEventListener('scroll', onScroll);
+      scroller.removeEventListener('focus', onScrollerFocus);
       s.window = s.views.length ? [0, s.views.length - 1] : null;
       s.views.forEach(releasePage);
       handlers.clear();

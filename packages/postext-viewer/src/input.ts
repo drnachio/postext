@@ -14,7 +14,9 @@ import type { Change, SelectionControl } from './select.js';
 export interface InputHooks {
   sel: SelectionControl;
   goToPage(i: number): void;
-  zoomBy(factor: number): void;
+  /** `about`: the point of the view (CSS px from its corner) the zoom
+   *  keeps in place. */
+  zoomBy(factor: number, source: 'keyboard' | 'wheel', about?: { x: number; y: number }): void;
   /** The caret, when the viewer draws one (`caret: true`): the presses
    *  and the keys are its own first. */
   caret: CaretControl | null;
@@ -242,12 +244,12 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
         sel.ask({ ...s.caret, anchor: s.caret.focus }, { source: 'keyboard', final: true, originalEvent: e });
         break;
       case '+': case '=':
-        if (!(e.ctrlKey || e.metaKey)) return;
-        hooks.zoomBy(1.25);
+        if (!(e.ctrlKey || e.metaKey) || s.options.zoomKeys === false) return;
+        hooks.zoomBy(1.25, 'keyboard');
         break;
       case '-':
-        if (!(e.ctrlKey || e.metaKey)) return;
-        hooks.zoomBy(0.8);
+        if (!(e.ctrlKey || e.metaKey) || s.options.zoomKeys === false) return;
+        hooks.zoomBy(0.8, 'keyboard');
         break;
       case 'ArrowLeft': case 'ArrowRight': {
         // Shift + arrow moves the selection's end a character.
@@ -269,6 +271,17 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
     e.preventDefault();
   };
 
+  /** Ctrl or Cmd with the wheel, which is also what a pinch on a
+   *  trackpad sends: the pages zoom about the pointer (`zoomWheel`). */
+  const onWheel = (e: WheelEvent) => {
+    if (!s.options.zoomWheel || !(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? s.scroller.clientHeight : 1);
+    const factor = Math.min(2, Math.max(0.5, Math.exp(-delta * 0.01)));
+    const r = s.scroller.getBoundingClientRect();
+    hooks.zoomBy(factor, 'wheel', { x: e.clientX - r.left, y: e.clientY - r.top });
+  };
+
   const onLeave = () => {
     hoverKey = '';
     s.track.style.cursor = '';
@@ -283,7 +296,9 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
   s.track.addEventListener('dblclick', onDouble);
   s.root.addEventListener('keydown', onKey);
   s.root.addEventListener('copy', onCopy);
+  s.scroller.addEventListener('wheel', onWheel, { passive: false });
   return () => {
+    s.scroller.removeEventListener('wheel', onWheel);
     s.track.removeEventListener('pointerdown', onDown);
     s.track.removeEventListener('pointermove', onMove);
     s.track.removeEventListener('pointerup', onUp);

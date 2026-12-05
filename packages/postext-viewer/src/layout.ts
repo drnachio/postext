@@ -105,3 +105,43 @@ export function pageToTrack(boxes: readonly PageBox[], zoom: number, inset: numb
 export function scrollFor(trackY: number, viewHeight: number, trackHeight: number): number {
   return Math.max(0, Math.min(trackHeight - viewHeight, trackY - viewHeight / 3));
 }
+
+/**
+ * The scroll along one axis that shows `[from, to]` in a view `view`
+ * long, of a track `extent` long. `'nearest'`: the least scroll, with
+ * `margin` round the place, and `scroll` itself when the view already
+ * shows it (a place longer than the view shows its start). `'start'`: the
+ * place at the view's start, `margin` before it. `'center'`: in the
+ * middle.
+ */
+export function revealAlong(align: 'nearest' | 'start' | 'center', scroll: number, view: number, from: number, to: number, extent: number, margin: number): number {
+  const m = Math.max(0, Math.min(margin, (view - (to - from)) / 2));
+  let wanted = scroll;
+  if (align === 'start') wanted = from - m;
+  else if (align === 'center') wanted = (from + to) / 2 - view / 2;
+  else if (from - m < scroll || to - from > view) wanted = from - m;
+  else if (to + m > scroll + view) wanted = to + m - view;
+  return Math.max(0, Math.min(Math.max(0, extent - view), wanted));
+}
+
+/**
+ * How far a track is scrolled, as a page and a fraction of it: the page
+ * the top of the view is on, or the first one below it, and the share of
+ * that page's height above the view's top (below 0 in the space above the
+ * page). Null without pages.
+ */
+export function positionAt(boxes: readonly PageBox[], scrollTop: number): { pageIndex: number; fraction: number } | null {
+  if (!boxes.length) return null;
+  let i = boxes.findIndex((b) => b.top + b.height > scrollTop);
+  if (i < 0) i = boxes.length - 1;
+  const b = boxes[i]!;
+  return { pageIndex: i, fraction: b.height > 0 ? (scrollTop - b.top) / b.height : 0 };
+}
+
+/** The scroll that puts a position at the top of the view; null when
+ *  the page is not there. */
+export function scrollOfPosition(boxes: readonly PageBox[], position: { pageIndex: number; fraction: number }): number | null {
+  const b = boxes[Math.max(0, Math.min(boxes.length - 1, Math.round(position.pageIndex)))];
+  if (!b || !Number.isFinite(position.fraction)) return null;
+  return b.top + position.fraction * b.height;
+}
