@@ -4,6 +4,7 @@ import { intoBlockSpace, blockFrameMatrix, blockPointShown } from './frameSpace.
 import { documentShapingLanguage } from './measureLanguage.js';
 import { placeLineSegments, xInPlaced, isMirroredPage } from './placement.js';
 import { warichuOffset, offsetWithinSegment } from './segmentText.js';
+import { hangingSpacesAt, overHangingSpaces } from './hangingSpaces.js';
 
 
 /**
@@ -205,7 +206,11 @@ export function sourceHitAt(
   let hitRank = -1;
   let xPage = xFlow;
   let yPage = yFlow;
-  for (const b of doc.blocks) {
+  const mirrored = isMirroredPage(doc, pageIndex);
+  // In the editing layout a point off every block may be over the spaces
+  // that hang past a line's end, outside its block's box: a second pass.
+  for (const pass of doc.editing ? [0, 1] : [0]) for (const b of doc.blocks) {
+    if (hitBlock && pass === 1) break;
     if (b.pageIndex !== pageIndex) continue;
     if (isHiddenUnderBand(b, bandTitles)) continue;
     // A heading drawn through an advanced design keeps invisible in-column
@@ -219,8 +224,12 @@ export function sourceHitAt(
     if (!blockPointShown(page, b.id, p)) continue;
     const bx = b.bbox.x;
     const by = b.bbox.y;
-    if (p.x < bx || p.x > bx + b.bbox.width) continue;
-    if (p.y < by || p.y > by + b.bbox.height) continue;
+    if (pass === 1) {
+      if (!overHangingSpaces(b, p.x, p.y, mirrored)) continue;
+    } else {
+      if (p.x < bx || p.x > bx + b.bbox.width) continue;
+      if (p.y < by || p.y > by + b.bbox.height) continue;
+    }
     // On a composed page frames overlap: the one painted on top wins
     // (#1761), the first in the document on a tie.
     const rank = frameRank(page, b.id);
@@ -267,7 +276,6 @@ export function sourceHitAt(
 
   // 3. Find the segment painted under the click (see placeLineSegments,
   //    which xForPlainInLine reads too) and the plain-char offset in it.
-  const mirrored = isMirroredPage(doc, pageIndex);
   const placed = placeLineSegments(hitBlock, hitLine, mirrored);
   const lineLen = Math.max(0, hitLine.plainEnd - hitLine.plainStart);
   let inLineOffset: number;
@@ -304,6 +312,9 @@ export function sourceHitAt(
       ? Math.min(hit.plainLen, warichuOffset(hit.seg, along, yPage - hitLine.baseline))
       : offsetWithinSegment(hit.seg, along, hit.plainLen, hit.width));
     inLineOffset = Math.min(inLineOffset, lineLen);
+    // A point past the line's end, over the spaces that hang there
+    // (`VDTLine.hangingSpaces`, the editing layout): after the nearest.
+    if (inLineOffset === lineLen && hitLine.hangingSpaces) inLineOffset += hangingSpacesAt(hitBlock, hitLine, xPage, mirrored);
   }
 
   const plainCharIndex = hitLine.plainStart + inLineOffset;

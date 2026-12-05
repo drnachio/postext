@@ -8,7 +8,12 @@
 // runs under a guard that freezes the pages taken after the edit, so that
 // a step which would set one of them a second time throws.
 //
-//   bun scripts/check-edits.ts [--rounds N] <book> [<book> …]
+//   bun scripts/check-edits.ts [--rounds N] [--editing] <book> [<book> …]
+//
+// With `--editing` every build is of the editing layout
+// (`PostextContent.editing`, #1788) and each round also types what only it
+// keeps: a space at the end of a paragraph and a second one inside it, an
+// empty paragraph after a paragraph, a forced break at a paragraph's end.
 //
 // A chapter is laid out here on its own, without what it would inherit
 // from the chapters before it in its book: the check is of the layouts'
@@ -26,9 +31,11 @@ import { openBook } from '../src/session';
 
 const argv = process.argv.slice(2);
 let rounds = 2;
+let editing = false;
 const books: string[] = [];
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === '--rounds') rounds = Number(argv[++i]);
+  else if (argv[i] === '--editing') editing = true;
   else books.push(argv[i]!);
 }
 
@@ -80,6 +87,37 @@ function split(markdown: string, share: number): string | undefined {
   return lines.join('\n');
 }
 
+/** The paragraph line nearest `share` that stands between two blank
+ *  lines, set by `edit` (which gets the lines and the line's index). */
+function typedInto(markdown: string, share: number, edit: (lines: string[], n: number) => void): string | undefined {
+  const lines = markdown.split('\n');
+  const body = lines[0] === '---' ? lines.indexOf('---', 1) + 1 : 0;
+  const candidates = lines.map((l, i) => (i >= body && PARAGRAPH_LINE.test(l) && l.length > 80 && !/[\s\\]$/.test(l) && (lines[i + 1] ?? '') === '' && (lines[i - 1] ?? '') === '' ? i : -1)).filter((i) => i >= 0);
+  if (candidates.length === 0) return undefined;
+  edit(lines, candidates[Math.min(candidates.length - 1, Math.floor(candidates.length * share))]!);
+  const edited = lines.join('\n');
+  return edited === markdown ? undefined : edited;
+}
+
+/** What the editing layout alone keeps, typed one after the other near
+ *  `share`: a space at the end of a paragraph, a second space after one of
+ *  its words, an empty paragraph after it, a forced break at its end. */
+function* typedSpaces(start: string, share: number): Generator<[string, string]> {
+  let markdown = start;
+  const steps: [string, (lines: string[], n: number) => void][] = [
+    ['space at the end', (lines, n) => { lines[n] += ' '; }],
+    ['second space', (lines, n) => { lines[n] = lines[n]!.replace(/(\p{L}) (\p{L})/u, '$1  $2'); }],
+    ['empty paragraph', (lines, n) => { lines.splice(n + 1, 0, '', ''); }],
+    ['forced break at the end', (lines, n) => { lines[n] += '\\'; }],
+  ];
+  for (const [name, edit] of steps) {
+    const next = typedInto(markdown, share, edit);
+    if (next === undefined) continue;
+    markdown = next;
+    yield [`${name} at ${share}`, markdown];
+  }
+}
+
 /** The edits of a round, made one after the other: a letter typed near
  *  the start, the middle and the end; in every other round also the last
  *  of them undone, a word deleted and a paragraph cut in two. */
@@ -94,6 +132,12 @@ function* editsOf(start: string, round: number): Generator<[string, string]> {
     if (round % 2 === 1 && share === 0.97) {
       markdown = before;
       yield [`undo at ${share}`, markdown];
+    }
+  }
+  if (editing) {
+    for (const edit of typedSpaces(markdown, round % 2 === 0 ? 0.8 : 0.3)) {
+      markdown = edit[1];
+      yield edit;
     }
   }
   if (round % 2 === 0) return;
@@ -134,7 +178,7 @@ async function checkBook(path: string): Promise<boolean> {
     const cache = createMeasurementCache();
     const tapes = createLayoutTapes();
     let markdown = book.chapters[at]!.markdown;
-    const build = (withTapes: boolean) => buildDocument({ markdown, resources: book.resources }, book.config, cache, withTapes ? { tapes } : undefined);
+    const build = (withTapes: boolean) => buildDocument({ markdown, resources: book.resources, ...(editing ? { editing: true } : {}) }, book.config, cache, withTapes ? { tapes } : undefined);
     // What the layout worker and its client do with each document built
     // with tapes (#1642): the worker sends it as it differs from the one
     // before, the client puts it together from the one it holds.

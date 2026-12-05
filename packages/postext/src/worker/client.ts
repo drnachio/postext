@@ -56,6 +56,9 @@ export interface LayoutWorkerHandle {
    *  face set so the next `registerFonts` for that family takes effect
    *  instead of being deduped against a stale face. */
   unregisterFonts(families: string[]): Promise<void>;
+  /** Lay `content` out. Its options travel with it: `{ markdown, editing:
+   *  true }` asks for the editing layout (`PostextContent.editing`), with
+   *  or without `tapesKey`. */
   build(
     content: PostextContent,
     config?: PostextConfig,

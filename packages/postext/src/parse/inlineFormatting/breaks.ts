@@ -296,21 +296,26 @@ const BODY_BREAK_RE = /[ \t]*(?:\\\\(?=[ \t\n]|$)[ \t]*\n?|\\\n)/g;
  * protected, so a `\\` in a formula or in code stays; one inside a link
  * destination or a directive's attributes stays too. A break that opens or
  * ends the block is no break (CommonMark: a backslash at the end of a
- * paragraph prints), and two in a row are one. A line feed left (a line
+ * paragraph prints), and two in a row are one; with `every` (the editing
+ * layout, #1788) each of them is a break, and the spaces before a break
+ * stay in the text. A line feed left (a line
  * join no break took) reads as the space it stands for. The break is
  * written as `mark`: the block parser passes {@link BODY_BREAK_MARK}, which
  * the emphasis patterns read as any character (U+2028 is a line terminator
  * to a regular expression's `.`), and turns it into the placeholder in the
  * spans ({@link bodyBreakSpans}).
  */
-export function replaceBodyBreaks(text: string, mark: string = BREAK_PLACEHOLDER): string {
+export function replaceBodyBreaks(text: string, mark: string = BREAK_PLACEHOLDER, every = false): string {
   if (!text.includes('\\')) return text;
   const kept = dataRanges(text);
   const out = text.replace(BODY_BREAK_RE, (match: string, offset: number) => {
     const at = offset + match.indexOf('\\');
-    const edge = text.slice(0, offset).trim() === '' || text.slice(offset + match.length).trim() === '';
-    return edge || kept.some(([s, e]) => at >= s && at < e) ? match.replace(/\n/g, ' ') : mark;
+    const edge = !every && (text.slice(0, offset).trim() === '' || text.slice(offset + match.length).trim() === '');
+    if (edge || kept.some(([s, e]) => at >= s && at < e)) return match.replace(/\n/g, ' ');
+    // The editing layout keeps the spaces typed before the break.
+    return every ? match.slice(0, match.indexOf('\\')).replace(/\t/g, ' ') + mark : mark;
   });
+  if (every) return out.replace(/\n/g, ' ');
   const twice = new RegExp(`${mark}(?:[ \\t]*${mark})+`, 'g');
   return out.replace(twice, mark).replace(/\n/g, ' ');
 }

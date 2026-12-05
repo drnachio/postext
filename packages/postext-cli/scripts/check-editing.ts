@@ -1,0 +1,189 @@
+// The checks of the editing layout (`PostextContent.editing`, #1788) on
+// whole books.
+//
+//   bun scripts/check-editing.ts [--carets] [--spaces] [--hash] <book> [<book> …]
+//
+// Every chapter is laid out on its own, as `check-edits.ts` does.
+//
+// 1. A text that keeps nothing is laid out as without the option. Each
+//    chapter is first cleaned of what the option keeps (spaces in a row,
+//    spaces at a line's end, blank lines in a row, the blank lines that
+//    open or end it), then laid out with the option and without it: the
+//    two documents must be equal, object for object, but for the flag the
+//    one says it was on with (`VDTDocument.editing`).
+// 2. `--carets`: in the chapter as written, laid out with the option,
+//    every offset of the body answers `caretRect`, and the carets of
+//    offsets in order never go back on a line (by more than a thousandth
+//    of a pixel). Lines that hold text set right to left are left out of
+//    the second count (in a line of two directions the order of the
+//    offsets is not the order on the sheet).
+// 3. `--spaces`: a space typed at the end of a paragraph moves nothing.
+//    The cleaned chapter is laid out with the option once more, with a
+//    space after every paragraph of running text: the blocks and lines
+//    are the same, in the same places.
+// 4. `--hash`: prints the layout hash (`vdtHash.ts`) of each book laid out
+//    without the option, to compare with another build of the engine.
+//
+// Exits 1 when a check fails.
+
+import { buildDocument, caretRect, createMeasurementCache, type VDTDocument } from 'postext';
+import { isMirroredPage } from 'postext/geometry';
+import { Options } from '../src/args';
+import { Reporter } from '../src/log';
+import { openBook } from '../src/session';
+import { vdtHash } from './vdtHash';
+
+const argv = process.argv.slice(2);
+const carets = argv.includes('--carets');
+const hash = argv.includes('--hash');
+const spaces = argv.includes('--spaces');
+const books = argv.filter((a) => !a.startsWith('--'));
+
+process.env.DISABLE_SYSTEM_FONTS_LOAD = '1';
+await import('../src/env');
+
+/** `markdown` without what the editing layout keeps. */
+function cleaned(markdown: string): string {
+  const lines = markdown.split('\n');
+  const body = lines[0] === '---' ? lines.indexOf('---', 1) + 1 : 0;
+  const out = lines.slice(0, body);
+  let blank = true;
+  const rest = lines.slice(body);
+  for (let i = 0; i < rest.length; i++) {
+    // The spaces that open a line are indentation: they stay. A forced
+    // break keeps the spaces before it, and leaves an empty line where
+    // nothing follows it in its paragraph.
+    let line = rest[i]!.replace(/[ \t]+$/, '').replace(/(\S) {2,}/g, '$1 ').replace(/ +\\$/, '\\');
+    if (line.endsWith('\\') && ((rest[i + 1] ?? '').trim() === '' || /^\s*\\$/.test(rest[i + 1]!) || /^\s*\\$/.test(line))) line = line.slice(0, -1).trimEnd();
+    if (line === '') {
+      if (!blank) out.push('');
+      blank = true;
+    } else {
+      out.push(line);
+      blank = false;
+    }
+  }
+  while (out.length > body && out[out.length - 1] === '') out.pop();
+  return out.join('\n');
+}
+
+/** `markdown` with a space typed at the end of every paragraph of running
+ *  text: a line that opens with a letter and stands before a blank line. */
+function spaced(markdown: string): string {
+  const lines = markdown.split('\n');
+  const body = lines[0] === '---' ? lines.indexOf('---', 1) + 1 : 0;
+  for (let i = body; i < lines.length; i++) {
+    if (/^\p{L}/u.test(lines[i]!) && !/[\\|]$/.test(lines[i]!) && (lines[i + 1] ?? '') === '') lines[i] += ' ';
+  }
+  return lines.join('\n');
+}
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+/** What a reader sees of `doc`: every block's place, every line's text
+ *  (but for the spaces after it) and place. */
+function seen(doc: VDTDocument): string[] {
+  const out: string[] = [];
+  for (const b of doc.blocks) {
+    out.push(`${b.id} ${b.type} ${b.pageIndex}/${b.columnIndex} ${r2(b.bbox.x)},${r2(b.bbox.y)},${r2(b.bbox.width)},${r2(b.bbox.height)}`);
+    for (const l of b.lines) out.push(` ${l.text.trimEnd()}|${r2(l.bbox.x)},${r2(l.bbox.y)},${r2(l.bbox.width)}|${r2(l.baseline)}|${l.hyphenated ? 1 : 0}`);
+  }
+  return out;
+}
+
+/** How far back a caret may stand from the one before it on its line and
+ *  still count as in place: a thousandth of a pixel (the two are sums of
+ *  the same widths taken in another order). */
+const BACK = 1e-3;
+
+const RTL = /[֐-ࣿיִ-﷿ﹰ-ﻼ]/;
+
+/** Every offset of `markdown`'s body against `doc`: how many have no
+ *  caret, and how many go back on their line. */
+function caretFaults(doc: VDTDocument, markdown: string): { offsets: number; none: number; back: number; first?: string } {
+  const lines = markdown.split('\n');
+  const from = lines[0] === '---' ? lines.slice(0, lines.indexOf('---', 1) + 1).join('\n').length + 1 : 0;
+  const rtlBlocks = new Set(doc.blocks.filter((b) => b.lines.some((l) => RTL.test(l.text))).map((b) => b.id));
+  let none = 0;
+  let back = 0;
+  let first: string | undefined;
+  let before: { key: string; at: number } | undefined;
+  for (let offset = from; offset <= markdown.length; offset++) {
+    const c = caretRect(doc, offset);
+    if (!c) {
+      none++;
+      first ??= `no caret at ${offset}: …${JSON.stringify(markdown.slice(Math.max(0, offset - 30), offset + 30))}…`;
+      before = undefined;
+      continue;
+    }
+    const upright = Math.abs(c.to.y - c.from.y) >= Math.abs(c.to.x - c.from.x);
+    const key = `${c.pageIndex}:${c.blockId}:${Math.round((upright ? c.from.y : c.from.x) * 10)}`;
+    const at = upright ? c.from.x : c.from.y;
+    const mirrored = isMirroredPage(doc, c.pageIndex);
+    if (before && before.key === key && !rtlBlocks.has(c.blockId) && (at - before.at) * (mirrored && upright ? -1 : 1) < -BACK) {
+      back++;
+      first ??= `back at ${offset} (${before.at.toFixed(1)} → ${at.toFixed(1)}): …${JSON.stringify(markdown.slice(Math.max(0, offset - 30), offset + 30))}…`;
+    }
+    before = { key, at };
+  }
+  return { offsets: markdown.length - from + 1, none, back, ...(first ? { first } : {}) };
+}
+
+async function checkBook(path: string): Promise<boolean> {
+  const opts = new Options({});
+  const reporter = new Reporter('quiet', true);
+  const { book } = await openBook({ command: 'check', inputs: [path], opts, reporter });
+  let differing = 0;
+  let keeping = 0;
+  let offsets = 0;
+  let none = 0;
+  let back = 0;
+  let moved = 0;
+  let spacedChapters = 0;
+  const off: VDTDocument[] = [];
+  for (let at = 0; at < book.chapters.length; at++) {
+    const written = book.chapters[at]!.markdown;
+    const cache = createMeasurementCache();
+    const build = (markdown: string, editing: boolean) => buildDocument({ markdown, resources: book.resources, ...(editing ? { editing: true } : {}) }, book.config, cache);
+    const text = cleaned(written);
+    const plain = build(text, false);
+    const typed = build(text, true);
+    if (typed.editing !== true || JSON.stringify({ ...typed, editing: undefined }) !== JSON.stringify(plain)) {
+      differing++;
+      if (differing <= 3) {
+        const a = JSON.stringify({ ...typed, editing: undefined });
+        const b = JSON.stringify(plain);
+        let i = 0;
+        while (i < a.length && a[i] === b[i]) i++;
+        process.stderr.write(`${book.name}, chapter ${at + 1}: the editing layout of a text that keeps nothing differs\n  editing: …${a.slice(Math.max(0, i - 160), i + 120)}…\n  plain:   …${b.slice(Math.max(0, i - 160), i + 120)}…\n`);
+      }
+    }
+    if (spaces) {
+      const withSpaces = spaced(text);
+      const a = seen(typed);
+      const b = seen(build(withSpaces, true));
+      const i = a.findIndex((line, n) => line !== b[n]);
+      if (withSpaces !== text) spacedChapters++;
+      if (i >= 0 || a.length !== b.length) {
+        moved++;
+        if (moved <= 3) process.stderr.write(`${book.name}, chapter ${at + 1}: a space typed at the end of a paragraph moves the layout\n  without: ${(a[i] ?? '(nothing)').slice(0, 200)}\n  with:    ${(b[i] ?? '(nothing)').slice(0, 200)}\n`);
+      }
+    }
+    const asWritten = hash || carets || text !== written ? build(written, false) : plain;
+    if (hash) off.push(asWritten);
+    if (text !== written) keeping++;
+    if (carets) {
+      const faults = caretFaults(build(written, true), written);
+      offsets += faults.offsets;
+      none += faults.none;
+      back += faults.back;
+      if (faults.first) process.stderr.write(`${book.name}, chapter ${at + 1}: ${faults.first}\n`);
+    }
+  }
+  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
+  return differing > 0 || none > 0 || back > 0 || moved > 0;
+}
+
+let failed = false;
+for (const path of books) if (await checkBook(path)) failed = true;
+process.exit(failed ? 1 : 0);

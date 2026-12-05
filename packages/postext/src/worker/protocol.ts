@@ -66,7 +66,9 @@ export type RequestMessage =
       /** Fingerprint of everything the document depends on. The worker
        *  keeps the last few documents by it: a build whose key it holds
        *  is answered from the cache, and a finished build is stored under
-       *  it. Omit for a document not worth keeping (screen geometry). */
+       *  it. Omit for a document not worth keeping (screen geometry). The
+       *  editing option (`content.editing`) is part of the key the worker
+       *  keeps a document under: a host need not put it in its own. */
       cacheKey?: string;
       /** False: build (and cache) the document but do not send it back —
        *  warming the cache for a chapter the reader may open next. */

@@ -24,7 +24,8 @@ import { balloonTextNearest, balloonTextRangeRects } from './balloonText.js';
 import { blockFrameMatrix, fromBalloonFrame, fromBlockSpace, type FramePoint } from './frameSpace.js';
 import { documentShapingLanguage } from './measureLanguage.js';
 import { isMirroredPage } from './placement.js';
-import { plainRangeInLine, sourceHitAt, sourceToPlainIndex, xForPlainInLine } from './textGeometry.js';
+import { plainRangeInLine, sourceHitAt, sourceToPlainIndex } from './textGeometry.js';
+import { caretXInLine, hangRangeInLine, lineCaretEnd } from './hangingSpaces.js';
 import { fontPx } from './fontPx.js';
 
 /** A range of a chapter's Markdown, `[start, end)`. */
@@ -200,10 +201,14 @@ function lineRects(doc: VDTDocument, block: VDTBlock, range: TextRange, mirrored
     if (line.plainStart === undefined || line.plainEnd === undefined) continue;
     const lo = Math.max(plainFrom, line.plainStart);
     const hi = Math.min(plainTo, line.plainEnd);
-    if (hi <= lo) continue;
-    for (const { x1, x2 } of plainRangeInLine(block, line, lo - line.plainStart, hi - line.plainStart, mirrored)) {
-      out.push(piece(block.pageIndex, block.id, map, x1, x2, line.bbox.y, line.bbox.y + line.bbox.height, line.baseline, emOf(block.fontString, line.bbox.height * 0.7)));
-    }
+    const put = (x1: number, x2: number) => out.push(piece(block.pageIndex, block.id, map, x1, x2, line.bbox.y, line.bbox.y + line.bbox.height, line.baseline, emOf(block.fontString, line.bbox.height * 0.7)));
+    if (hi > lo) for (const { x1, x2 } of plainRangeInLine(block, line, lo - line.plainStart, hi - line.plainStart, mirrored)) put(x1, x2);
+    // The editing layout (#1788): the spaces that hang past the line's
+    // end, and a line without text the range runs over.
+    if (!line.hangingSpaces) continue;
+    const over = line.sourceStart !== undefined && range.start <= line.sourceStart && range.end > line.sourceStart;
+    const hang = hangRangeInLine(block, line, plainFrom, plainTo, over, mirrored);
+    if (hang) put(hang.x1, hang.x2);
   }
   return out;
 }
@@ -231,7 +236,9 @@ export function rangeRects(doc: VDTDocument, range: TextRange, options?: TextGeo
       if (block.pageIndex !== pageIndex || block.type === 'callout' || block.designOverlay) continue;
       if (isHiddenUnderBand(block, titles) || !inChapter(block, options)) continue;
       if (block.sourceStart === undefined || block.sourceEnd === undefined) continue;
-      if (block.sourceEnd <= range.start || block.sourceStart > range.end) continue;
+      // In the editing layout a block that ends where the range starts may
+      // end in an empty line the range runs over.
+      if (block.sourceEnd < range.start || (block.sourceEnd === range.start && !doc.editing) || block.sourceStart > range.end) continue;
       out.push(...lineRects(doc, block, range, mirrored));
     }
   }
@@ -240,11 +247,12 @@ export function rangeRects(doc: VDTDocument, range: TextRange, options?: TextGeo
 
 /** The line of `block` the caret at plain index `plain` stands on: the
  *  first whose range holds it, so the end of a line wins over the start of
- *  the next, as the Sandbox shows it. */
+ *  the next, as the Sandbox shows it. A line's range reaches past the
+ *  spaces that hang after it (`VDTLine.hangingSpaces`). */
 function caretLineOf(block: VDTBlock, plain: number): VDTLine | undefined {
   for (const line of block.lines) {
     if (line.plainStart === undefined || line.plainEnd === undefined) continue;
-    if (plain >= line.plainStart && plain <= line.plainEnd) return line;
+    if (plain >= line.plainStart && plain <= lineCaretEnd(line)) return line;
   }
   return undefined;
 }
@@ -253,34 +261,52 @@ function caretLineOf(block: VDTBlock, plain: number): VDTLine | undefined {
  * Where a caret at Markdown offset `offset` is painted: a line across the
  * text line at that character boundary, on the sheet. Null when no text of
  * the offset is on the pages. An offset between two blocks goes to the
- * nearer one (the one before it on a tie).
+ * nearer one (the one before it on a tie), and one off a title printed in
+ * a band to that title when no block holds text.
  */
 export function caretRect(doc: VDTDocument, offset: number, options?: TextGeometryOptions): CaretLine | null {
   const own = options?.chapter === undefined || options.chapter === options.ownChapter;
   const lang = documentShapingLanguage(doc);
+  // A title printed in a band (a chapter opener's): the one the offset is
+  // in, or, when no other text answers, the one nearest it.
+  const inBand = (pageIndex: number, title: VDTDesignTextBlock): CaretLine | null => {
+    const boxes = bandLineBoxes(title, lang);
+    const plain = bandSourceToPlain(title, offset);
+    const box = boxes.find((b) => plain >= b.plainStart && plain <= b.plainStart + b.text.length) ?? boxes[boxes.length - 1];
+    if (!box) return null;
+    const owner = bandTitleOwner(title);
+    const map = blockToSheet(doc.pages[pageIndex], owner);
+    const x = bandPrefixX(box, plain - box.plainStart);
+    return { pageIndex, blockId: owner ?? `band${pageIndex}`, from: map(x, box.y), to: map(x, box.y + box.height) };
+  };
+  let nearestTitle: { pageIndex: number; title: VDTDesignTextBlock; distance: number } | undefined;
   if (own) {
     for (let pageIndex = 0; pageIndex < doc.pages.length; pageIndex++) {
       if (!onPages(pageIndex, options)) continue;
       for (const title of bandTitleBlocks(doc, pageIndex)) {
         if (title.sourceStart === undefined || title.sourceEnd === undefined) continue;
-        if (offset < title.sourceStart || offset > title.sourceEnd) continue;
-        const boxes = bandLineBoxes(title, lang);
-        const plain = bandSourceToPlain(title, offset);
-        const box = boxes.find((b) => plain >= b.plainStart && plain <= b.plainStart + b.text.length) ?? boxes[boxes.length - 1];
-        if (!box) continue;
-        const owner = bandTitleOwner(title);
-        const map = blockToSheet(doc.pages[pageIndex], owner);
-        const x = bandPrefixX(box, plain - box.plainStart);
-        return { pageIndex, blockId: owner ?? `band${pageIndex}`, from: map(x, box.y), to: map(x, box.y + box.height) };
+        const distance = offset < title.sourceStart ? title.sourceStart - offset : offset > title.sourceEnd ? offset - title.sourceEnd : 0;
+        if (distance > 0) {
+          if (!nearestTitle || distance < nearestTitle.distance) nearestTitle = { pageIndex, title, distance };
+          continue;
+        }
+        const caret = inBand(pageIndex, title);
+        if (caret) return caret;
       }
     }
   }
   let best: { block: VDTBlock; distance: number } | undefined;
   for (const block of doc.blocks) {
     if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay) continue;
+    // A block whose lines are no text of the source (a figure, a formula)
+    // holds no caret: an offset in it or next to it goes to the text
+    // nearest it.
+    if (block.lines[0]!.plainStart === undefined) continue;
     if (!inChapter(block, options) || !onPages(block.pageIndex, options)) continue;
     if (block.sourceStart === undefined || block.sourceEnd === undefined) continue;
-    if (own && isHiddenUnderBand(block, bandTitleBlocks(doc, block.pageIndex))) continue;
+    // Only a heading is printed in a band: the titles of its page are
+    // looked up for it alone (they are found by reading every block).
+    if (own && block.type === 'heading' && isHiddenUnderBand(block, bandTitleBlocks(doc, block.pageIndex))) continue;
     const distance = offset < block.sourceStart ? block.sourceStart - offset : offset > block.sourceEnd ? offset - block.sourceEnd : 0;
     if (distance === 0) {
       // A paragraph split over pages is one block per page: the one whose
@@ -302,8 +328,8 @@ export function caretRect(doc: VDTDocument, offset: number, options?: TextGeomet
     const plain = mapped === null ? prefixLen : Math.min(mapped, plainLen);
     const line = caretLineOf(block, plain) ?? (plain <= prefixLen ? block.lines[0] : block.lines[block.lines.length - 1]);
     if (line && line.plainStart !== undefined && line.plainEnd !== undefined) {
-      const within = Math.max(0, Math.min(plain, line.plainEnd) - line.plainStart);
-      const x = xForPlainInLine(block, line, within, isMirroredPage(doc, block.pageIndex));
+      const within = Math.max(0, Math.min(plain, lineCaretEnd(line)) - line.plainStart);
+      const x = caretXInLine(block, line, within, isMirroredPage(doc, block.pageIndex));
       const map = blockToSheet(doc.pages[block.pageIndex], block.id);
       return { pageIndex: block.pageIndex, blockId: block.id, from: map(x, line.bbox.y), to: map(x, line.bbox.y + line.bbox.height) };
     }
@@ -315,7 +341,35 @@ export function caretRect(doc: VDTDocument, offset: number, options?: TextGeomet
     const [first] = balloonRects(doc, pageIndex, { start: offset, end: offset + 1 }, lang);
     if (first) return { pageIndex, blockId: first.blockId, from: first.quad[0], to: first.quad[3] };
   }
-  return null;
+  // No text at the offset: the lettering or the band title nearest it.
+  const lettering = nearestLettering(doc, offset, lang, options);
+  if (lettering && (!nearestTitle || lettering.distance <= nearestTitle.distance)) return lettering.caret;
+  return nearestTitle ? inBand(nearestTitle.pageIndex, nearestTitle.title) : null;
+}
+
+/** The caret an offset outside every balloon's painted text takes: before
+ *  the first character painted after it in the balloon nearest it, or
+ *  after the last one before it. */
+function nearestLettering(doc: VDTDocument, offset: number, lang: string | undefined, options: TextGeometryOptions | undefined): { caret: CaretLine; distance: number } | undefined {
+  let best: { caret: CaretLine; distance: number } | undefined;
+  for (let pageIndex = 0; pageIndex < doc.pages.length; pageIndex++) {
+    const page = doc.pages[pageIndex]!;
+    if (!onPages(pageIndex, options)) continue;
+    for (const comic of pageComics(page)) {
+      for (const balloon of comic.balloons) {
+        const distance = offset < balloon.sourceStart ? balloon.sourceStart - offset : offset > balloon.sourceEnd ? offset - balloon.sourceEnd : 0;
+        if (best && distance >= best.distance) continue;
+        const map: Mapper = (x, y) => fromBalloonFrame(balloon, { x, y });
+        const [after] = balloonTextRangeRects(balloon, Math.max(offset, balloon.sourceStart), balloon.sourceEnd, { lang });
+        const before = after ? undefined : balloonTextRangeRects(balloon, balloon.sourceStart, Math.min(offset, balloon.sourceEnd), { lang }).pop();
+        const r = after ?? before;
+        if (!r) continue;
+        const x = after ? r.x : r.x + r.width;
+        best = { caret: { pageIndex, blockId: balloon.id, from: map(x, r.y), to: map(x, r.y + r.height) }, distance };
+      }
+    }
+  }
+  return best;
 }
 
 /**

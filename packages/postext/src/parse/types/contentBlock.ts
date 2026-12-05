@@ -131,12 +131,30 @@ export interface ParseOptions {
   /** Read `++text++` as underlined text (`bodyText.plusUnderline`,
    *  #1465). Default `false`: `:underline[text]` alone underlines. */
   plusUnderline?: boolean;
+  /** The editing layout (`PostextContent.editing`, #1788): keep what a
+   *  person types on the page and a book does not print. Every space of a
+   *  paragraph, a heading, a list item or a quotation stays in its text,
+   *  the ones in a row and the ones that end it (those that open a source
+   *  line are indentation, as ever); paragraphs are joined by one blank
+   *  line and what lies between two joins may be empty, an empty paragraph
+   *  of its own; a backslash that ends a paragraph's last line is a forced
+   *  break with an empty line after it, and two forced breaks in a row
+   *  leave an empty line between them. The blocks that keep any of it are
+   *  flagged (`ContentBlock.editing`); a text with none of it reads as
+   *  without the option. Default `false`. */
+  editing?: boolean;
 }
 
 export interface ContentBlock {
   type: ContentBlockType;
   text: string;
   spans: InlineSpan[];
+  /** Read in the editing layout (`ParseOptions.editing`, #1788) and
+   *  holding what only it keeps: spaces in a row or at the end of its
+   *  text, a forced break that opens or ends it or follows another, or no
+   *  text at all (an empty paragraph, list item or quotation). The layout
+   *  gives each of these its place: see `pipeline/blocks/editingLines.ts`. */
+  editing?: true;
   level?: number; // heading level 1-6
   /** For `heading` blocks: attributes parsed from a trailing
    *  `{key="value" other=bare}` on the heading line (e.g.
