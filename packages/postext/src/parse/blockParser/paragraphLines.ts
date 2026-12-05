@@ -4,6 +4,7 @@ import type { ParseState } from './parseState.js';
 import type { ContentBlock } from '../types.js';
 import { HEADING_RE, LIST_ITEM_RE, isFenceLine, FOOTNOTE_DEF_RE, INTERRUPTING_MATH_SINGLE_RE, BLOCK_MATH_FENCE_RE } from '../blockParser.js';
 import { codeFenceOpen } from '../codeFence.js';
+import { typedEnd, typedLine } from '../editing.js';
 
 /** What createParagraphLines takes from around the loop. */
 export interface ParagraphLinesDeps {
@@ -13,15 +14,17 @@ export interface ParagraphLinesDeps {
   rawLines: string[];
   lineOffsets: number[];
   lineEndOffset: (k: number) => number;
-  breakingRun: (lines: readonly string[], srcStart: number, srcEnd: number) => ReturnType<(raw: string, srcStart: number, srcEnd: number, hardBreaks?: boolean, report?: boolean, icons?: boolean) => { text: string; spans: ContentBlock["spans"]; sourceMap: number[]; }> & { literalBreaks?: ContentBlock["literalBreaks"]; };
+  breakingRun: (lines: readonly string[], srcStart: number, srcEnd: number, lineFeedAfter?: boolean) => ReturnType<(raw: string, srcStart: number, srcEnd: number, hardBreaks?: boolean, report?: boolean, icons?: boolean) => { text: string; spans: ContentBlock["spans"]; sourceMap: number[]; }> & { literalBreaks?: ContentBlock["literalBreaks"]; };
   isPageFenceLine: (pl: string) => boolean;
   hasClosingFence: (k: number) => boolean;
+  /** `ParseOptions.editing` (see `parse/editing.ts`). */
+  editing?: boolean;
 }
 
 export function createParagraphLines(deps: ParagraphLinesDeps) {
   const {
     parse, fences, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, isPageFenceLine,
-    hasClosingFence
+    hasClosingFence, editing
   } = deps;
   /** Reads a paragraph. */
   const parseParagraph = (): void => {
@@ -53,7 +56,7 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
         parse.interruptingDisplayAt = parse.i;
         break;
       }
-      paraLines.push(pl);
+      paraLines.push(editing ? typedLine(rawLine) : pl);
       lastIdx = parse.i;
       parse.i++;
     }
@@ -67,7 +70,7 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
         srcStart += rawLines[startIdx]!.indexOf(def[0]) + def[0].length;
       }
       const srcEnd = lineEndOffset(lastIdx);
-      const mapping = breakingRun(paraLines, srcStart, srcEnd);
+      const mapping = breakingRun(paraLines, srcStart, srcEnd, lastIdx + 1 < rawLines.length);
       blocks.push({
         type: 'paragraph',
         text: mapping.text,
@@ -75,8 +78,7 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
         ...(mapping.literalBreaks ? { literalBreaks: mapping.literalBreaks } : {}),
         ...(startIdx === parse.lastDisplayEnd + 1 && !def ? { continuesParagraph: true } : {}),
         ...(def ? { footnoteDef: def[1]! } : {}),
-        sourceStart: srcStart,
-        sourceEnd: srcEnd,
+        ...typedEnd(editing, mapping.text, srcStart, srcEnd, lineOffsets[lastIdx + 1]),
         sourceMap: mapping.sourceMap,
       });
     }

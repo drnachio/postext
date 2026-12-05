@@ -25,6 +25,7 @@ import { createFenceLines } from './blockParser/fenceLines.js';
 import { createHeadingLines } from './blockParser/headingLines.js';
 import { createListLines } from './blockParser/listLines.js';
 import { createParagraphLines } from './blockParser/paragraphLines.js';
+import { emptyParagraph, isEmptyParagraphLine } from './editing.js';
 
 export { parseDirectiveAttrs, spaceDirectiveLines, MAX_SPACE_LINES } from './attrs.js';
 export { codeFenceOpen } from './codeFence.js';
@@ -208,7 +209,8 @@ function optionsKey(options: ParseOptions | undefined): string {
   const indented = options?.indentedCode === true;
   const scores = options?.scores !== false;
   const plus = options?.plusUnderline === true;
-  return fences && !indented && scores && !plus ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${plus ? 'u' : ''}`;
+  const editing = options?.editing === true;
+  return fences && !indented && scores && !plus && !editing ? '' : `${fences ? 'f' : 'n'}${indented ? 'i' : ''}${scores ? '' : 'c'}${plus ? 'u' : ''}${editing ? 'e' : ''}`;
 }
 
 function parseMemoLookup(markdown: string, options?: ParseOptions): { blocks: ContentBlock[]; issues: ParseIssue[] } {
@@ -461,6 +463,8 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
   const scores = options?.scores !== false;
   // How inline marks are read (#1465): `++text++` underlines only when on.
   const inline = options?.plusUnderline ? { plusUnderline: true } : undefined;
+  // The editing layout (#1788, `parse/editing.ts`).
+  const editing = options?.editing === true;
   const blocks: ContentBlock[] = [];
   const issues: ParseIssue[] = [];
   const rawLines = markdown.split('\n');
@@ -500,7 +504,7 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
   const {
     inlineRun, breakingRun, parseVerse, containerStack
   } = createVerseParsing({
-    markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline
+    markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline, editing
   });
 
   const {
@@ -525,14 +529,14 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
     openModule, scopeSlot, parseFigure
   });
   const { parseHeadingLine } = createHeadingLines({
-    markdown, parse, blocks, issues, lineOffsets, lineEndOffset, scopeSlot, inline
+    markdown, parse, blocks, issues, lineOffsets, lineEndOffset, scopeSlot, inline, editing
   });
   const { parseListOrQuote } = createListLines({
-    parse, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun
+    parse, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, editing
   });
   const { parseParagraph } = createParagraphLines({
     parse, fences, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, isPageFenceLine,
-    hasClosingFence
+    hasClosingFence, editing
   });
 
   while (parse.i < rawLines.length) {
@@ -540,8 +544,9 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
     const line = rawLines[parse.i]!;
     const trimmed = line.trim();
 
-    // Skip blank lines
+    // Skip blank lines (one may be an empty paragraph, in the editing layout)
     if (trimmed === '') {
+      if (editing && isEmptyParagraphLine(rawLines, parse.i)) blocks.push(emptyParagraph(lineOffsets[parse.i]!, lineEndOffset(parse.i)));
       parse.i++;
       continue;
     }

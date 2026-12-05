@@ -148,11 +148,14 @@ export function collectContentWarnings(
   /** Where each chapter lies, for a whole book laid out as one document
    *  (`PostextContent.chapters`). */
   chapters?: readonly BookChapterRange[],
+  /** The content's `editing` option (`PostextContent.editing`): the text
+   *  is read as the build read it. */
+  editing?: boolean,
 ): ContentWarning[] {
   const fm = extractFrontmatter(markdown);
   const body = fm.content;
   const offset = fm.contentOffset;
-  const parseOptions = codeParseOptions(resolveAllConfig(config));
+  const parseOptions = codeParseOptions(resolveAllConfig(config), editing);
   const blocks = parseMarkdownMemo(body, parseOptions);
   const out: ContentWarning[] = [];
   // Front matter that does not parse: the document is set without its

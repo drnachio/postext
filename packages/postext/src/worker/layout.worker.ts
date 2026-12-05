@@ -23,6 +23,7 @@ import { forgetFontCoverage, installGlyphProbe, registerFontCoverage } from '../
 import type { PostextContent, Resource } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
 import { makeDocumentPatch, sentWhole, type SentDocument } from './docPatch.js';
+import { documentCacheKey } from './cacheKey.js';
 
 const ctx: DedicatedWorkerGlobalScope = self as unknown as DedicatedWorkerGlobalScope;
 
@@ -234,7 +235,10 @@ async function runBuild(msg: BuildRequest): Promise<void> {
   currentBuildId = msg.id;
   const content = withHeldResources(msg.content, msg.resourcesKey);
   try {
-    const cached = msg.cacheKey ? docCacheGet(msg.cacheKey) : undefined;
+    // The editing layout (`content.editing`) is another document than the
+    // one a host's fingerprint names without it.
+    const cacheKey = documentCacheKey(msg.cacheKey, content);
+    const cached = cacheKey ? docCacheGet(cacheKey) : undefined;
     if (cached) {
       post({ kind: 'built', id: msg.id, doc: msg.wantDoc === false ? null : cached, stats: { passes: [], totalMs: 0, cached: true } });
       return;
@@ -290,7 +294,7 @@ async function runBuild(msg: BuildRequest): Promise<void> {
     } else {
       // A document built with tapes is not kept: the next build of its
       // chapter moves the places in the source of its pages in place.
-      if (msg.cacheKey && msg.tapesKey === undefined) docCachePut(msg.cacheKey, doc);
+      if (cacheKey && msg.tapesKey === undefined) docCachePut(cacheKey, doc);
       const totalMs = performance.now() - startedAt;
       const missing = missingFonts(doc);
       const held = msg.tapesKey !== undefined && heldTapes?.key === msg.tapesKey && msg.wantDoc !== false ? heldTapes : undefined;

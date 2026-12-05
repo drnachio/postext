@@ -9,6 +9,8 @@ export { rangeRects, caretRect, caretAt, blockAt, wordAt, wordRangeAt } from './
 export type { TextRange, TextRect, TextQuad, TextGeometryOptions, CaretLine, CaretHit, CaretRectOptions, BlockHit, WordRangeOptions } from './rangeGeometry.js';
 export { sourceToPlainIndex, xForPlainInLine, plainRangeInLine, pixelToSourceOffset, sourceHitAt, spaceWidth, lineEndSpaceAdvance } from './textGeometry.js';
 export type { SourceHit } from './textGeometry.js';
+export { lineHang, lineCaretEnd, caretXInLine } from './hangingSpaces.js';
+export type { LineHang } from './hangingSpaces.js';
 export { segmentPlainLength, opensWithRepeatedHyphen, addsHyphen, foldRefRuns, segmentGraphemeStarts, warichuOffset, xWithinSegment, offsetWithinSegment } from './segmentText.js';
 export type { VDTSegment } from './segmentText.js';
 export { findResourceLocation, segmentInResourceLines, segmentInBlockLine, placeLineSegments, xInPlaced, isMirroredPage, resourceBlocksOnPage } from './placement.js';

@@ -69,12 +69,15 @@ const TAB_CODE = TAB_PLACEHOLDER.charCodeAt(0);
  * [blockSrcStart, blockSrcEnd)), skipping markdown markers and treating
  * newlines/tabs as spaces for paragraph line joins. Exported so inline
  * snippets (`inlineSnippet.ts`) share the exact same alignment rules.
+ * `typed` (the editing layout, #1788): a backslash that ends a line may
+ * have spaces after it, which the break takes.
  */
 export function computeSourceMap(
   markdown: string,
   blockSrcStart: number,
   blockSrcEnd: number,
   plainText: string,
+  typed = false,
 ): number[] {
   const map = new Array<number>(plainText.length);
   let r = blockSrcStart;
@@ -286,8 +289,10 @@ export function computeSourceMap(
           else if (markdown[j] === '\n') j++;
           return j - i;
         }
-        if (markdown[i + 1] === '\n') return 2;
-        if (markdown[i + 1] === '\r' && markdown[i + 2] === '\n') return 3;
+        let j = i + 1;
+        if (typed) while (j < blockSrcEnd && (markdown[j] === ' ' || markdown[j] === '\t')) j++;
+        if (markdown[j] === '\n') return j + 1 - i;
+        if (markdown[j] === '\r' && markdown[j + 1] === '\n') return j + 2 - i;
         return 0;
       };
       while (r < blockSrcEnd && breakAt(r) === 0) r++;
@@ -396,9 +401,12 @@ const collapsible = (c: number): boolean => c === 0x20 || (c >= 0x09 && c <= 0x0
  * engine actually renders — otherwise cursor/selection mapping drifts by one
  * character per collapsed whitespace character.
  */
-function normalizeWhitespaceInSpans(spans: InlineSpan[]): InlineSpan[] {
+function normalizeWhitespaceInSpans(spans: InlineSpan[], keep = false): InlineSpan[] {
   const out: InlineSpan[] = [];
   let inSpace = true; // start true to strip leading whitespace
+  // `keep` (the editing layout, #1788): every space past the text's first
+  // character stays, the ones in a row and the ones that end the text.
+  let lead = true;
   for (const span of spans) {
     // A tab (#622) takes the spaces around it: the one collapsed before it
     // is dropped, and the ones after it are not kept.
@@ -406,6 +414,7 @@ function normalizeWhitespaceInSpans(spans: InlineSpan[]): InlineSpan[] {
       dropTrailingSpace(out);
       out.push({ ...span, text: '\t' });
       inSpace = true;
+      lead = true;
       continue;
     }
     // `kept[i]`: characters kept before `span.text[i]` — remaps link ranges.
@@ -422,6 +431,10 @@ function normalizeWhitespaceInSpans(spans: InlineSpan[]): InlineSpan[] {
       if (!collapsible(c)) {
         length++;
         inSpace = false;
+        lead = false;
+      } else if (keep && c === 0x20 && !lead) {
+        length++;
+        inSpace = true;
       } else if (inSpace) {
         text += source.slice(from, i);
         from = i + 1;
@@ -447,7 +460,7 @@ function normalizeWhitespaceInSpans(spans: InlineSpan[]): InlineSpan[] {
     out.push(moved.length > 0 ? { ...rest, text, links: moved } : { ...rest, text });
   }
   // Strip trailing space from the last span that contributed content
-  for (let i = out.length - 1; i >= 0; i--) {
+  for (let i = keep ? -1 : out.length - 1; i >= 0; i--) {
     const text = out[i]!.text;
     if (text.length === 0) continue;
     if (text.endsWith(' ')) {
@@ -479,17 +492,22 @@ export function buildBlockMapping(
   blockSrcStart: number,
   blockSrcEnd: number,
   rawSpans: InlineSpan[],
+  /** The editing layout (`ParseOptions.editing`, #1788): the spaces of the
+   *  text are kept, each with its place in the source. The ones that open
+   *  the text are indentation and go, as ever. */
+  keep = false,
 ): { text: string; spans: InlineSpan[]; sourceMap: number[] } {
   const rawText = rawSpans.map((s) => s.text).join('');
-  const rawSourceMap = computeSourceMap(markdown, blockSrcStart, blockSrcEnd, rawText);
+  const rawSourceMap = computeSourceMap(markdown, blockSrcStart, blockSrcEnd, rawText, keep);
 
-  const spans = normalizeWhitespaceInSpans(rawSpans);
+  const spans = normalizeWhitespaceInSpans(rawSpans, keep);
   const text = spans.map((s) => s.text).join('');
 
   // Walk the raw text building the same normalization, and project each kept
   // normalized character onto the rawSourceMap to obtain the source offset.
   const sourceMap: number[] = [];
   let inSpace = true;
+  let lead = true;
   // Whether the last entry is a collapsed space (a tab drops it, #622).
   let collapsed = false;
   for (let i = 0; i < rawText.length; i++) {
@@ -498,10 +516,15 @@ export function buildBlockMapping(
       if (collapsed) sourceMap.pop();
       sourceMap.push(rawSourceMap[i] ?? blockSrcEnd);
       inSpace = true;
+      lead = true;
       collapsed = false;
       continue;
     }
-    if (collapsible(ch)) {
+    if (keep && ch === 0x20 && !lead) {
+      sourceMap.push(rawSourceMap[i] ?? blockSrcEnd);
+      collapsed = true;
+      inSpace = true;
+    } else if (collapsible(ch)) {
       if (!inSpace) {
         sourceMap.push(rawSourceMap[i] ?? blockSrcEnd);
         inSpace = true;
@@ -511,6 +534,7 @@ export function buildBlockMapping(
       collapsed = false;
       sourceMap.push(rawSourceMap[i] ?? blockSrcEnd);
       inSpace = false;
+      lead = false;
     }
   }
   if (sourceMap.length > text.length) sourceMap.length = text.length;

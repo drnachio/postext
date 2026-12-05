@@ -9,6 +9,7 @@ import { parseDirectiveAttrs } from '../attrs.js';
 import { TITLE_BREAK_RE, BREAK_PLACEHOLDER, extractInlineChips, protectCodeSpans, extractInlineRefs, extractInlineSwatches, injectChipSpans, injectRefSpans, injectSwatchSpans, trimSpans, parseInlineFormatting, titleBreakIndices } from '../inlineFormatting.js';
 import { extractInlineMath, injectMathSpans, fixMathSourceMap } from '../inlineMath.js';
 import { buildBlockMapping } from '../sourceMapping.js';
+import { keepsSpaces } from '../editing.js';
 
 /** What createHeadingLines takes from around the loop. */
 export interface HeadingLinesDeps {
@@ -21,11 +22,13 @@ export interface HeadingLinesDeps {
   scopeSlot: (slot: BlockSlot | undefined) => BlockSlot | undefined;
   /** How inline marks are read (`ParseOptions.plusUnderline`). */
   inline: InlineFormatOptions | undefined;
+  /** `ParseOptions.editing`: the title keeps its spaces (`parse/editing.ts`). */
+  editing?: boolean;
 }
 
 export function createHeadingLines(deps: HeadingLinesDeps) {
   const {
-    markdown, parse, blocks, issues, lineOffsets, lineEndOffset, scopeSlot, inline
+    markdown, parse, blocks, issues, lineOffsets, lineEndOffset, scopeSlot, inline, editing
   } = deps;
   /** Reads a heading line; `continue` once it is read. */
   const parseHeadingLine = (lineScan: LineScan): StepJump => {
@@ -33,7 +36,7 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
       line, trimmed
     } = lineScan;
     // Heading
-    const headingMatch = trimmed.match(HEADING_RE);
+    const headingMatch = (editing ? line.trimStart() : trimmed).match(HEADING_RE);
     if (headingMatch) {
       let headingRawContent = headingMatch[2]!;
       const srcStart = lineOffsets[parse.i]!;
@@ -95,10 +98,10 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
       // `headings.inlineMarks: false` sets them plain again
       // (`plainHeadingBlocks`).
       const rawSpans = injectChipSpans(injectRefSpans(injectSwatchSpans(
-        injectMathSpans(trimSpans(parseInlineFormatting(cleaned, inline)), maths), swExtract.swatches),
+        injectMathSpans(editing ? parseInlineFormatting(cleaned, inline) : trimSpans(parseInlineFormatting(cleaned, inline)), maths), swExtract.swatches),
         refExtract.refs,
       ), chipExtract.chips, inline);
-      const mapping = withChipSources(markdown, buildBlockMapping(markdown, srcStart, srcEnd, rawSpans));
+      const mapping = withChipSources(markdown, buildBlockMapping(markdown, srcStart, srcEnd, rawSpans, editing));
       fixMathSourceMap(markdown, mapping.text, mapping.spans, mapping.sourceMap);
       const titleBreaks = titleBreakIndices(mapping.text);
       blocks.push({
@@ -110,6 +113,7 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
         ...(attrSources ? { attrSources } : {}),
         ...(titleBreaks.length > 0 ? { titleBreaks } : {}),
         ...(headingSlot ? { slot: headingSlot } : {}),
+        ...(editing && keepsSpaces(mapping.text) ? { editing: true as const } : {}),
         sourceStart: srcStart,
         sourceEnd: srcEnd,
         sourceMap: mapping.sourceMap,

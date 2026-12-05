@@ -161,6 +161,11 @@ export interface VDTDocument {
    *  the pairs `[3 | 2]` and turn pages leftward. Absent for a left-bound
    *  book. */
   binding?: 'right';
+  /** Set when the document was laid out with the editing option
+   *  (`PostextContent.editing`, #1788): its lines keep every typed space,
+   *  its empty paragraphs are blocks with one empty line, and the geometry
+   *  (`caretRect`, `caretAt`, `rangeRects`, `blockAt`) answers for them. */
+  editing?: true;
   /** Layout warnings raised while placing the content: boxes the layout
    *  had to force (see {@link LayoutWarning}). Absent or empty when
    *  everything fit. */

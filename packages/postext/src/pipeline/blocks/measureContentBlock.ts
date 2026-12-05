@@ -39,6 +39,7 @@ import { resolveInlineSpans, poemStanzaIndices } from './measureContentBlock/inl
 import type { BlockMeasureContext, MeasureContentBlockOptions, MeasuredContentBlock } from './measureContentBlock/types.js';
 import { createMeasureOptions } from './measureContentBlock/measureOptions.js';
 import { linkQrSetting, hangLinkQr } from './measureContentBlock/linkQr.js';
+import { editingMeasure, settleEditingLines, stampHangingSpaces } from './editingLines.js';
 import { placementWidthOf, widthShareIn } from '../floats/placementLength.js';
 import { measureInPassageLanguage } from './measureContentBlock/passageLanguage.js';
 
@@ -237,7 +238,12 @@ function measureContentBlockIn(
       }
     }
   }
-  const hasRichSpans = contentBlock.spans.some((s) => s.bold || s.italic || s.mathRender || s.ref || s.footnote || s.swatch || s.chip || s.script || s.smallCaps || s.fixedSpace || s.labelTab || s.tab
+  // A block of the editing layout (#1788) goes to the measurers as
+  // `editingMeasure` says: `written` is the block as it is stamped.
+  const written = contentBlock;
+  const typed = rawBlock.editing && !contentBlock.verse ? editingMeasure(contentBlock) : undefined;
+  if (typed) contentBlock = typed.block;
+  const hasRichSpans = typed?.formatted === true || contentBlock.spans.some((s) => s.bold || s.italic || s.mathRender || s.ref || s.footnote || s.swatch || s.chip || s.script || s.smallCaps || s.fixedSpace || s.labelTab || s.tab
     || s.emphasisMark || s.properName !== undefined || s.bookTitle || s.ruby || s.warichu || s.inserted || s.sideline || s.kunten
     || s.charStyle !== undefined
     // An inline `:rtl[…]` / `:ltr[…]` isolate is read on the spans.
@@ -475,6 +481,7 @@ function measureContentBlockIn(
   }
 
   if (measured.lines.length === 0) return null;
+  if (rawBlock.editing) measured = settleEditingLines(measured);
 
   if (dropCap) {
     // A lead-in of the whole first line: its words, counted on this
@@ -534,11 +541,12 @@ function measureContentBlockIn(
       sourceMap: [...rawBlock.sourceMap.slice(0, start), ...rawBlock.sourceMap.slice(end)],
       sourceStart: start === 0 ? rawBlock.sourceMap[end] ?? rawBlock.sourceStart : rawBlock.sourceStart,
     };
-    stampSourceRanges(measured, strippedRaw, contentBlock, bodyOffset, ctx.source);
+    stampSourceRanges(measured, strippedRaw, written, bodyOffset, ctx.source);
     for (const line of measured.lines) {
       if (line.plainStart !== undefined) line.plainStart = fullPlainOffset(dropCap, line.plainStart);
       if (line.plainEnd !== undefined) line.plainEnd = fullPlainOffset(dropCap, line.plainEnd);
     }
+    if (rawBlock.editing) stampHangingSpaces(measured.lines, rawBlock.text, rawBlock, bodyOffset, style.fontString, trackingPx);
     const map = rawBlock.sourceMap;
     const width = dropCap.width;
     // Beside a wrapped picture (#627) the initial stands past its inset.
@@ -567,16 +575,17 @@ function measureContentBlockIn(
       ...(dropCap.hang ? { hang: { ...dropCap.hang, x: opposite ? capX + width : capX - dropCap.hang.width } } : {}),
     };
     return {
-      kind, contentBlock, measured, prefixLen: 0, absoluteSourceMap: rawBlock.sourceMap.map((o) => o + bodyOffset), mathDisplayRender,
+      kind, contentBlock: written, measured, prefixLen: 0, absoluteSourceMap: rawBlock.sourceMap.map((o) => o + bodyOffset), mathDisplayRender,
       ...(trackingPx !== 0 ? { letterSpacingPx: trackingPx } : {}),
       ...(runtTracking !== undefined ? { runtTracking } : {}),
       dropCap: placed,
     };
   }
-  const { prefixLen, absoluteSourceMap } = stampSourceRanges(measured, rawBlock, contentBlock, bodyOffset, ctx.source);
+  const { prefixLen, absoluteSourceMap } = stampSourceRanges(measured, rawBlock, written, bodyOffset, ctx.source);
+  if (rawBlock.editing) stampHangingSpaces(measured.lines, written.text, rawBlock, bodyOffset, style.fontString, trackingPx);
 
   return {
-    kind, contentBlock, measured, prefixLen, absoluteSourceMap, mathDisplayRender,
+    kind, contentBlock: written, measured, prefixLen, absoluteSourceMap, mathDisplayRender,
     ...(trackingPx !== 0 ? { letterSpacingPx: trackingPx } : {}),
     ...(runtTracking !== undefined ? { runtTracking } : {}),
   };
