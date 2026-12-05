@@ -10,6 +10,7 @@ import { TITLE_BREAK_RE, BREAK_PLACEHOLDER, extractInlineChips, protectCodeSpans
 import { extractInlineMath, injectMathSpans, fixMathSourceMap } from '../inlineMath.js';
 import { buildBlockMapping } from '../sourceMapping.js';
 import { keepsSpaces } from '../editing.js';
+import { markerEscaped } from './markerEscapes.js';
 
 /** What createHeadingLines takes from around the loop. */
 export interface HeadingLinesDeps {
@@ -79,6 +80,9 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
       }
       // `\\` marks a forced line break in the title (see BREAK_PLACEHOLDER).
       headingRawContent = headingRawContent.replace(TITLE_BREAK_RE, BREAK_PLACEHOLDER);
+      // A backslash before a block marker the title begins with (`# \# x`)
+      // sets the marker as text, as at the start of a paragraph (#1795).
+      headingRawContent = markerEscaped(headingRawContent);
       // Inline pre-passes run refs -> math -> formatting so a ref's `text="…"`
       // attribute is shielded from the later math/formatting scanners.
       // Chips run first, as in a paragraph (#1100): their words are shielded
@@ -101,7 +105,10 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
         injectMathSpans(editing ? parseInlineFormatting(cleaned, inline) : trimSpans(parseInlineFormatting(cleaned, inline)), maths), swExtract.swatches),
         refExtract.refs,
       ), chipExtract.chips, inline);
-      const mapping = withChipSources(markdown, buildBlockMapping(markdown, srcStart, srcEnd, rawSpans, editing));
+      // Mapped from the title's first character, not from the line's: a
+      // title that begins with a hash (`# \# x`, `# #1`) is not the
+      // heading's own marker.
+      const mapping = withChipSources(markdown, buildBlockMapping(markdown, contentAbsStart, srcEnd, rawSpans, editing));
       fixMathSourceMap(markdown, mapping.text, mapping.spans, mapping.sourceMap);
       const titleBreaks = titleBreakIndices(mapping.text);
       blocks.push({

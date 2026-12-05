@@ -70,7 +70,9 @@ const TAB_CODE = TAB_PLACEHOLDER.charCodeAt(0);
  * newlines/tabs as spaces for paragraph line joins. Exported so inline
  * snippets (`inlineSnippet.ts`) share the exact same alignment rules.
  * `typed` (the editing layout, #1788): a backslash that ends a line may
- * have spaces after it, which the break takes.
+ * have spaces after it, which the break takes. `quoted`: the block is a
+ * quotation, and the `>` that opens each of its lines is its marker, not
+ * text (a line that begins with an escaped one, `> \> x`, #1795).
  */
 export function computeSourceMap(
   markdown: string,
@@ -78,6 +80,7 @@ export function computeSourceMap(
   blockSrcEnd: number,
   plainText: string,
   typed = false,
+  quoted = false,
 ): number[] {
   const map = new Array<number>(plainText.length);
   let r = blockSrcStart;
@@ -325,6 +328,10 @@ export function computeSourceMap(
         }
       }
       const rc = markdown.charCodeAt(r);
+      if (quoted && rc === 0x3e && opensLine(markdown, r, blockSrcStart)) {
+        r++;
+        continue;
+      }
       if (rc === 0x3a) {
         while (ci < code.length && code[ci]![1] <= r) ci++;
         const inCode = ci < code.length && r >= code[ci]![0];
@@ -354,6 +361,17 @@ export function computeSourceMap(
     }
   }
   return map;
+}
+
+/** Whether only indentation stands between `r` and the start of its line
+ *  (or of the block). */
+function opensLine(markdown: string, r: number, blockSrcStart: number): boolean {
+  for (let k = r - 1; k >= blockSrcStart; k--) {
+    const c = markdown.charCodeAt(k);
+    if (c === 0x0a) return true;
+    if (c !== 0x20 && c !== 0x09) return false;
+  }
+  return true;
 }
 
 /** The `](destination)` of each Markdown link and image of `[from, end)`,
@@ -496,9 +514,11 @@ export function buildBlockMapping(
    *  text are kept, each with its place in the source. The ones that open
    *  the text are indentation and go, as ever. */
   keep = false,
+  /** The block is a quotation: see `computeSourceMap`. */
+  quoted = false,
 ): { text: string; spans: InlineSpan[]; sourceMap: number[] } {
   const rawText = rawSpans.map((s) => s.text).join('');
-  const rawSourceMap = computeSourceMap(markdown, blockSrcStart, blockSrcEnd, rawText, keep);
+  const rawSourceMap = computeSourceMap(markdown, blockSrcStart, blockSrcEnd, rawText, keep, quoted);
 
   const spans = normalizeWhitespaceInSpans(rawSpans, keep);
   const text = spans.map((s) => s.text).join('');

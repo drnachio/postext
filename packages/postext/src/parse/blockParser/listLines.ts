@@ -15,7 +15,7 @@ export interface ListLinesDeps {
   rawLines: string[];
   lineOffsets: number[];
   lineEndOffset: (k: number) => number;
-  breakingRun: (lines: readonly string[], srcStart: number, srcEnd: number, lineFeedAfter?: boolean) => ReturnType<(raw: string, srcStart: number, srcEnd: number, hardBreaks?: boolean, report?: boolean, icons?: boolean) => { text: string; spans: ContentBlock["spans"]; sourceMap: number[]; }> & { literalBreaks?: ContentBlock["literalBreaks"]; };
+  breakingRun: (lines: readonly string[], srcStart: number, srcEnd: number, lineFeedAfter?: boolean, quoted?: boolean) => ReturnType<(raw: string, srcStart: number, srcEnd: number, hardBreaks?: boolean, report?: boolean, icons?: boolean) => { text: string; spans: ContentBlock["spans"]; sourceMap: number[]; }> & { literalBreaks?: ContentBlock["literalBreaks"]; };
   /** `ParseOptions.editing` (see `parse/editing.ts`). */
   editing?: boolean;
 }
@@ -132,7 +132,7 @@ export function createListLines(deps: ListLinesDeps) {
       const srcEnd = lineEndOffset(lastIdx);
       // Lines join with a space, except between Chinese or Japanese
       // characters (#181) and at a forced line break (#620).
-      const mapping = breakingRun(quoteLines, srcStart, srcEnd, lastIdx + 1 < rawLines.length);
+      const mapping = breakingRun(quoteLines, srcStart, srcEnd, lastIdx + 1 < rawLines.length, true);
       blocks.push({
         type: 'blockquote',
         text: mapping.text,
