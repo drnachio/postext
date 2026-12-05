@@ -34,6 +34,7 @@ import { PostextViewer } from 'postext-viewer/react';
 ```
 
 - **Selection.** Drag to select, double click for a word, Shift + arrow to move the end, Escape to clear. Copying puts the Markdown on the clipboard. `selectionchange` and `select` carry the range, its text and its rectangles on the pages.
+- **New layouts.** After an edit, `setDocument(doc, { markdown, selection, annotations })` shows the new layout in one pass. The pages that did not change keep their box, their painting, their marks and the host's mounts; the others are painted aside and swapped in, so no page is seen blank; the scroll keeps the same point of the same page under the same pixel. `documentchange` lists the pages kept, repainted, added and removed. A layout worker given a `tapesKey` answers with the unchanged pages as the same objects; a host that builds whole documents has its pages compared by content.
 - **Presses.** `click` and `hover` give the page, the point in page px, the Markdown offset under it, the block, and the marks there.
 - **Marks.** `setAnnotations` takes the marks of `postext/annotate`. Each mark is also a labelled keyboard stop, and `annotationclick` fires for a pointer or a key.
 - **Layers.** A layer paints on a canvas in page coordinates (`paint`) or mounts DOM over the page (`mount`).

@@ -29,6 +29,7 @@ export interface PostextViewerProps extends Omit<ViewerOptions, 'document' | 'ma
   onPageChange?: Handler<'pagechange'>;
   onZoomChange?: Handler<'zoomchange'>;
   onRender?: Handler<'render'>;
+  onDocumentChange?: Handler<'documentchange'>;
 }
 
 const EVENTS = {
@@ -40,6 +41,7 @@ const EVENTS = {
   pagechange: 'onPageChange',
   zoomchange: 'onZoomChange',
   render: 'onRender',
+  documentchange: 'onDocumentChange',
 } as const satisfies { [K in keyof ViewerEvents]: keyof PostextViewerProps };
 
 export const PostextViewer = forwardRef<ViewerHandle | null, PostextViewerProps>(function PostextViewer(props, ref) {
@@ -66,20 +68,30 @@ export const PostextViewer = forwardRef<ViewerHandle | null, PostextViewerProps>
     };
   }, []);
 
+  // A new document takes the Markdown, the marks and the selection of the
+  // same render with it: one pass, one painting (#1789).
   const first = useRef(true);
+  const marks = useRef(props.annotations);
   useEffect(() => {
     if (!viewer) return;
     if (first.current) {
       first.current = false;
       return;
     }
-    viewer.setDocument(props.document, props.markdown);
+    marks.current = props.annotations;
+    viewer.setDocument(props.document, {
+      ...(props.markdown !== undefined ? { markdown: props.markdown } : {}),
+      ...(props.annotations ? { annotations: props.annotations } : {}),
+      ...(props.selection !== undefined ? { selection: props.selection } : {}),
+    });
   }, [viewer, props.document]);
   useEffect(() => {
     if (viewer && viewer.markdown !== props.markdown) viewer.setMarkdown(props.markdown);
   }, [viewer, props.markdown]);
   useEffect(() => {
-    if (viewer && props.annotations && viewer.annotations !== props.annotations) viewer.setAnnotations(props.annotations);
+    if (!viewer || !props.annotations || marks.current === props.annotations) return;
+    marks.current = props.annotations;
+    viewer.setAnnotations(props.annotations);
   }, [viewer, props.annotations]);
   useEffect(() => {
     if (viewer && props.zoom !== undefined) viewer.setZoom(props.zoom);

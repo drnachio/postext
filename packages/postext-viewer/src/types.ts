@@ -15,6 +15,11 @@ export interface LayerPageInfo {
   document: VDTDocument;
   /** CSS px per page px. */
   zoom: number;
+  /** Counts the contents this page's box has shown: it grows when a new
+   *  layout (`setDocument`) changed the page, and stands while the page
+   *  is kept. A layer that caches what it drew for a page keys it by
+   *  this. */
+  revision: number;
 }
 
 /**
@@ -24,6 +29,10 @@ export interface LayerPageInfo {
  * over the page, scaled so that its CSS px are page px, for DOM the host
  * owns (comment pins, avatars, buttons); what it returns is called when
  * the page leaves the painted window or the layer is removed.
+ *
+ * After a new layout (`setDocument`) both run again on the pages that
+ * changed. A page that was kept is not mounted again, and is painted
+ * again only when its marks or the selection on it changed.
  */
 export interface ViewerLayer {
   id: string;
@@ -111,6 +120,56 @@ export interface ViewerSelectionEvent {
   rects: TextRect[];
 }
 
+/**
+ * The rest of a new state, given to `setDocument` with the document:
+ * everything is applied in one pass and painted once, so no frame shows
+ * the new pages with the old selection or the old marks.
+ */
+export interface SetDocumentOptions {
+  /** The Markdown the document was laid out from. Absent: it stands. */
+  markdown?: string;
+  /** The selection, in the new Markdown; null clears it. Absent: its
+   *  offsets stand and it is placed again on the new pages. Fires
+   *  `selectionchange` when it differs, never `select`. */
+  selection?: TextRange | null;
+  /** The marks. Absent: they stand, laid out again on the new pages. */
+  annotations?: readonly Annotation[];
+  /**
+   * Where the view stands afterwards. `'keep'` (the default): the same
+   * point of the same page under the same pixel; when pages were added or
+   * removed before the view, the text that was at the top of the view
+   * stays where it was (this needs the Markdown before and after).
+   * `'page'`: the top of the page that was most in view, as before 0.3.
+   */
+  reveal?: 'keep' | 'page';
+  /**
+   * Which pages keep their box, painting, marks and mounts.
+   * `'equal'` (the default): a page that is the same object as the page
+   * before it at its index (a worker build with `tapesKey` answers with
+   * those), or whose content is equal to it apart from its places in the
+   * source (a host that builds whole documents). `'same'`: the same
+   * objects only, without comparing contents. `'none'`: every page is
+   * painted again, for a host that changed what the painter reads from
+   * outside the document (a registered picture, a font that arrived).
+   */
+  keep?: 'equal' | 'same' | 'none';
+}
+
+/** What a `setDocument` did with the pages, by page index. */
+export interface ViewerDocumentEvent {
+  document: VDTDocument;
+  /** Pages whose box, painting, marks and mounts stand. */
+  kept: number[];
+  /** Pages whose content changed. Those in the painted window are painted
+   *  again in place (the ones in view within the call, the others in the
+   *  next frames), each with a `render`; the rest when they come into it. */
+  repainted: number[];
+  /** Pages the document has past the count of the one before. */
+  added: number[];
+  /** Page indexes of the document before that this one does not reach. */
+  removed: number[];
+}
+
 export interface ViewerEvents {
   /** The selection changed, while dragging too. */
   selectionchange: ViewerSelectionEvent;
@@ -127,6 +186,9 @@ export interface ViewerEvents {
   zoomchange: { zoom: number };
   /** A page was painted. */
   render: { pageIndex: number };
+  /** A new document was set: what became of each page. Fired after the
+   *  pages in view were painted. */
+  documentchange: ViewerDocumentEvent;
 }
 
 export interface RevealOptions {
@@ -144,6 +206,22 @@ export interface PostextViewer {
   /** The page most in view. */
   readonly pageIndex: number;
   readonly selection: TextRange | null;
+  /**
+   * Show a new layout. Pages that did not change keep their box, their
+   * painting, their marks and their host mounts; the others are painted
+   * to a buffer and swapped in, so the old painting shows until the new
+   * one is ready. The scroll keeps the same point of the same page under
+   * the same pixel (see `SetDocumentOptions.reveal`). `documentchange`
+   * says what was kept, repainted, added and removed.
+   *
+   * With an options object the Markdown, the selection and the marks of
+   * the new state are applied in the same pass and painted once.
+   *
+   * The call of 0.2, `setDocument(document, markdown?)`, keeps working:
+   * given the document the viewer already shows, it paints every page
+   * again (for a font or a picture that arrived late).
+   */
+  setDocument(document: VDTDocument, options?: SetDocumentOptions): void;
   setDocument(document: VDTDocument, markdown?: string): void;
   setMarkdown(markdown: string | undefined): void;
   setAnnotations(annotations: readonly Annotation[]): void;

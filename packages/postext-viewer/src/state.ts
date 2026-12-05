@@ -1,6 +1,6 @@
-import type { TextRange, TextRect, VDTDocument } from 'postext';
+import type { TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
 import type { Annotation, AnnotationShape } from 'postext/annotate';
-import type { PageSize, TrackLayout } from './layout.js';
+import type { PageBox, PageSize, TrackLayout } from './layout.js';
 import type { ViewerEvents, ViewerLabels, ViewerLayer, ViewerOptions, ViewerZoom } from './types.js';
 
 /** A page's elements; the canvases and the overlay only while the page
@@ -12,6 +12,14 @@ export interface PageView {
   overlay: HTMLElement | null;
   /** Device px per page px the painting was made at; 0 when none. */
   paintedAt: number;
+  /** The page the painting shows, or one that paints the same; null when
+   *  there is none. Another page than the document's at this index: the
+   *  painting is of the layout before and waits to be replaced. */
+  painted: VDTPage | null;
+  /** Counts the contents this box has shown (`LayerPageInfo.revision`). */
+  revision: number;
+  /** The box as last written to the element's style. */
+  placed: PageBox | null;
   /** Host mounts' clean-ups, by layer id. */
   mounted: Map<string, () => void>;
 }
@@ -40,6 +48,8 @@ export interface ViewerState {
   track: HTMLElement;
   live: HTMLElement;
   frame: number;
+  /** The selection's colour as last read from the styles, for one task. */
+  selectionColor: string | null;
   destroyed: boolean;
   emit<K extends keyof ViewerEvents>(type: K, event: ViewerEvents[K]): void;
 }

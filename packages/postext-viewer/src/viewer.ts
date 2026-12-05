@@ -6,29 +6,16 @@
  * and decides what a selection or a press means.
  */
 import { rangeRects, type TextRange, type VDTDocument } from 'postext';
-import { layoutAnnotations, type Annotation, type AnnotationShape } from 'postext/annotate';
+import type { Annotation } from 'postext/annotate';
 import type { ViewerState } from './state.js';
-import type { PostextViewer, RevealOptions, ViewerEvents, ViewerLayer, ViewerOptions, ViewerZoom } from './types.js';
+import type { PostextViewer, RevealOptions, SetDocumentOptions, ViewerEvents, ViewerLayer, ViewerOptions, ViewerZoom } from './types.js';
 import { addStyles } from './styles.js';
 import { fill, labelsOf } from './labels.js';
-import { layoutTrack, pageMostInView, pageToTrack, resolveZoom, scrollFor, shownSizes } from './layout.js';
-import { buildPageBoxes, mountOverlay, paintMarks, placePageBoxes, repaintAll, syncPages } from './pages.js';
+import { pageMostInView, pageToTrack, scrollFor } from './layout.js';
+import { layoutPages, mountOverlay, paintMarks, releasePage, repaintAll, syncPages } from './pages.js';
+import { applyDocument, documentOptions, insetOf, rectsOf, shapesOf } from './relayout.js';
 import { attachInput, clientToPage } from './input.js';
 import { sameRange, selectedText } from './selection.js';
-
-function insetOf(doc: VDTDocument, trim: boolean | undefined): number {
-  return trim ? Math.max(0, doc.trimOffset ?? 0) : 0;
-}
-
-function shapesByPage(shapes: AnnotationShape[]): Map<number, AnnotationShape[]> {
-  const out = new Map<number, AnnotationShape[]>();
-  for (const sh of shapes) {
-    const list = out.get(sh.pageIndex);
-    if (list) list.push(sh);
-    else out.set(sh.pageIndex, [sh]);
-  }
-  return out;
-}
 
 export function createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer {
   const own = container.ownerDocument;
@@ -73,6 +60,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     track,
     live,
     frame: 0,
+    selectionColor: null,
     destroyed: false,
     emit(type, event) {
       for (const h of handlers.get(type) ?? []) (h as (e: typeof event) => void)(event);
@@ -82,22 +70,14 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
 
   const geometry = () => s.options.geometry ?? {};
 
-  const relayout = () => {
-    s.sizes = shownSizes(s.doc.pages, s.inset);
-    const zoom = resolveZoom(s.zoomMode, s.sizes, scroller.clientWidth, scroller.clientHeight, s.gap, s.options.minZoom, s.options.maxZoom);
-    const changed = Math.abs(zoom - s.zoom) > 1e-9;
-    s.zoom = zoom;
-    s.layout = layoutTrack(s.sizes, s.zoom, s.gap, scroller.clientWidth);
-    placePageBoxes(s);
-    if (changed) s.emit('zoomchange', { zoom });
-    return changed;
-  };
+  const relayout = () => layoutPages(s, scroller.clientWidth, scroller.clientHeight);
 
   let first = true;
   const update = () => {
     s.frame = 0;
     if (s.destroyed) return;
-    syncPages(s);
+    // The pages in view now; those beyond them a few ms a frame.
+    if (syncPages(s, undefined, 8)) schedule();
     const page = pageMostInView(s.layout.boxes, scroller.scrollTop, scroller.clientHeight || 1);
     if (first) {
       // The opening zoom and page, for listeners added after createViewer.
@@ -110,15 +90,12 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       s.emit('pagechange', { pageIndex: page });
     }
   };
-  const schedule = () => {
+  function schedule(): void {
     if (!s.frame && !s.destroyed) s.frame = requestAnimationFrame(update);
-  };
+  }
 
   const layoutMarks = () => {
-    const shapes = s.annotations.length
-      ? layoutAnnotations(s.doc, s.annotations, { ...s.options.marks, ...(geometry().ownChapter !== undefined ? { ownChapter: geometry().ownChapter } : {}) })
-      : [];
-    s.shapes = shapesByPage(shapes);
+    s.shapes = shapesOf(s);
   };
 
   const selectionEvent = () => ({
@@ -132,14 +109,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     const changed = !sameRange(next, s.selection);
     const before = new Set(s.selectionRects.keys());
     s.selection = next;
-    s.selectionRects = new Map();
-    if (next) {
-      for (const r of rangeRects(s.doc, next, geometry())) {
-        const list = s.selectionRects.get(r.pageIndex);
-        if (list) list.push(r);
-        else s.selectionRects.set(r.pageIndex, [r]);
-      }
-    }
+    s.selectionRects = rectsOf(s, next);
     for (const i of new Set([...before, ...s.selectionRects.keys()])) paintMarks(s, i);
     if (changed) s.emit('selectionchange', selectionEvent());
     if (final) {
@@ -190,7 +160,6 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
 
   layoutMarks();
   relayout();
-  buildPageBoxes(s);
   // The first pages are painted on the next frame, once the host has
   // had the chance to listen for `render`, `zoomchange` and `pagechange`.
   schedule();
@@ -203,18 +172,9 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     get pageIndex() { return s.pageIndex; },
     get selection() { return s.selection; },
     get annotations() { return s.annotations; },
-    setDocument(document, markdown) {
-      const page = s.pageIndex;
-      s.doc = document;
-      if (markdown !== undefined) s.markdown = markdown;
-      s.inset = insetOf(document, s.options.trim);
-      layoutMarks();
-      relayout();
-      buildPageBoxes(s);
-      goToPage(Math.min(page, document.pages.length - 1));
-      // The selection's offsets stand; its place on the pages is new.
-      setSelection(s.selection, false);
-      update();
+    setDocument(document: VDTDocument, given?: SetDocumentOptions | string) {
+      if (s.destroyed) return;
+      applyDocument(s, document, documentOptions(s, document, given), schedule);
     },
     setMarkdown(markdown) {
       s.markdown = markdown;
@@ -287,10 +247,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       resize?.disconnect();
       scroller.removeEventListener('scroll', schedule);
       s.window = s.views.length ? [0, s.views.length - 1] : null;
-      s.views.forEach((v) => {
-        for (const off of v.mounted.values()) off();
-        for (const c of [v.paint, v.marks]) if (c) c.width = c.height = 0;
-      });
+      s.views.forEach(releasePage);
       handlers.clear();
       root.remove();
     },

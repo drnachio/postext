@@ -14,5 +14,7 @@ export type {
   ViewerEvents,
   ViewerPointerEvent,
   ViewerSelectionEvent,
+  ViewerDocumentEvent,
+  SetDocumentOptions,
   RevealOptions,
 } from './types.js';
