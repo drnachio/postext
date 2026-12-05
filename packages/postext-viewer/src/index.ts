@@ -7,6 +7,8 @@ export { DEFAULT_LABELS } from './labels.js';
 export type {
   PostextViewer,
   ViewerOptions,
+  ViewerLiveOptions,
+  ViewerErrorEvent,
   ViewerZoom,
   ViewerLayer,
   LayerPageInfo,

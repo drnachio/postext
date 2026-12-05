@@ -8,12 +8,13 @@
 import { rangeRects, type VDTDocument } from 'postext';
 import type { Annotation } from 'postext/annotate';
 import type { ViewerState } from './state.js';
-import type { PostextViewer, RevealOptions, SetDocumentOptions, ViewerEvents, ViewerLayer, ViewerOptions, ViewerZoom } from './types.js';
+import type { PostextViewer, RevealOptions, SetDocumentOptions, ViewerEvents, ViewerLayer, ViewerLiveOptions, ViewerOptions, ViewerZoom } from './types.js';
 import { addStyles } from './styles.js';
 import { labelsOf } from './labels.js';
 import { pageMostInView, pageToTrack, scrollFor } from './layout.js';
-import { layoutPages, mountOverlay, paintMarks, releasePage, repaintAll, syncPages } from './pages.js';
-import { applyDocument, documentOptions, insetOf, shapesOf } from './relayout.js';
+import { layoutPages, mountMarkStops, mountOverlay, namePages, paintMarks, paintPage, releasePage, repaintAll, syncPages } from './pages.js';
+import { applyDocument, documentOptions, insetOf, rectsOf, shapesOf } from './relayout.js';
+import { changedOptions, effectsOf } from './live.js';
 import { attachInput, clientToPage } from './input.js';
 import { createCaret, type CaretControl } from './caret.js';
 import { readCaret, readSelection } from './selection.js';
@@ -137,13 +138,61 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     schedule();
   };
 
-  if (options.caret && options.selectable !== false) caret = createCaret(s, sel, schedule);
+  /** The caret is drawn while the options ask for one. */
+  const syncCaret = () => {
+    const wanted = !!s.options.caret && s.options.selectable !== false;
+    if (wanted && !caret) {
+      caret = createCaret(s, sel, schedule);
+      sel.place();
+    } else if (!wanted && caret) {
+      caret.destroy();
+      caret = null;
+    }
+  };
+  syncCaret();
   const detach = attachInput(s, {
     sel,
     goToPage: (i) => goToPage(i),
     zoomBy: (f) => setZoom(s.zoom * f),
-    caret,
+    get caret() {
+      return caret;
+    },
   });
+
+  const setOptions = (change: ViewerLiveOptions) => {
+    if (s.destroyed) return;
+    const keys = changedOptions(s.options, change);
+    if (!keys.length) return;
+    const fx = effectsOf(keys);
+    // The point at the top of the view, as a share of its page.
+    const page = s.pageIndex;
+    const box = s.layout.boxes[page];
+    const into = box ? (scroller.scrollTop - box.top) / box.height : 0;
+    s.options = { ...s.options, ...Object.fromEntries(keys.map((k) => [k, change[k]])) };
+    if (fx.caret) syncCaret();
+    if (fx.labels) {
+      s.labels = labelsOf(s.options.labels);
+      root.setAttribute('aria-label', s.labels.viewer);
+      namePages(s);
+    }
+    let pages = fx.pages;
+    if (fx.layout) {
+      s.gap = s.options.gap ?? 16;
+      s.inset = insetOf(s.doc, s.options.trim);
+      if (relayout()) pages = true;
+      const now = s.layout.boxes[page];
+      if (now) scroller.scrollTop = now.top + into * now.height;
+    }
+    if (fx.marks) layoutMarks();
+    if (fx.selection) {
+      s.selectionRects = rectsOf(s, s.selection);
+      sel.place();
+    }
+    if (s.window && (fx.marks || fx.labels)) for (let i = s.window[0]; i <= s.window[1]; i++) mountMarkStops(s, i);
+    if (pages) repaintAll(s, 'pages');
+    else if (fx.marks || fx.selection) repaintAll(s, 'marks');
+    schedule();
+  };
 
   const resize = typeof ResizeObserver === 'function'
     ? new ResizeObserver(() => {
@@ -209,20 +258,32 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     setCaret(given, opt) {
       sel.set(readCaret(given), { source: 'api', final: true, reveal: opt?.reveal !== false, ...(opt?.silent ? { silent: true } : {}) });
     },
+    setOptions,
+    repaint(pageIndex) {
+      if (s.destroyed || !s.window) return;
+      if (pageIndex === undefined) {
+        if (repaintAll(s, 'pages')) schedule();
+        return;
+      }
+      const v = s.views[pageIndex];
+      if (!v || pageIndex < s.window[0] || pageIndex > s.window[1]) return;
+      v.paintedAt = 0;
+      paintPage(s, pageIndex);
+    },
     addLayer(layer: ViewerLayer) {
       s.layers = [...s.layers.filter((l) => l.id !== layer.id), layer];
-      repaintAll(s, 'overlay');
+      repaintAll(s, 'overlay', 'layers');
       return () => viewer.removeLayer(layer.id);
     },
     removeLayer(id) {
       if (!s.layers.some((l) => l.id === id)) return;
       s.layers = s.layers.filter((l) => l.id !== id);
-      repaintAll(s, 'overlay');
+      repaintAll(s, 'overlay', 'layers');
     },
     refreshLayers() {
       if (!s.window) return;
       for (let i = s.window[0]; i <= s.window[1]; i++) {
-        mountOverlay(s, i);
+        mountOverlay(s, i, 'refresh');
         paintMarks(s, i);
       }
     },

@@ -10,8 +10,8 @@
 import { renderPageToCanvas } from 'postext';
 import { paintAnnotations } from 'postext/annotate';
 import type { PageView, ViewerState } from './state.js';
-import type { LayerPageInfo } from './types.js';
 import { fill } from './labels.js';
+import { guarded, layerInfo, placeMounts, releaseMounts, syncMounts, type MountReason } from './mounts.js';
 import { layoutTrack, pagesInView, resolveZoom, shownSizes } from './layout.js';
 
 const dpr = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
@@ -40,7 +40,13 @@ export function layoutPages(s: ViewerState, width: number, height: number): bool
   syncPageBoxes(s);
   placePageBoxes(s);
   placeOverlays(s);
-  if (changed) s.emit('zoomchange', { zoom });
+  if (changed) {
+    // The layers that follow what changes are told of the zoom.
+    s.views.forEach((v, i) => {
+      if (v.marks) syncMounts(s, i, 'tell');
+    });
+    s.emit('zoomchange', { zoom });
+  }
   return changed;
 }
 
@@ -64,7 +70,12 @@ export function syncPageBoxes(s: ViewerState): void {
     s.track.appendChild(element);
     s.views.push({ element, paint: null, marks: null, overlay: null, paintedAt: 0, painted: null, revision: 0, placed: null, mounted: new Map() });
   }
-  // "Page 3 of 30": every name holds the count.
+  namePages(s);
+}
+
+/** "Page 3 of 30": every name holds the count. */
+export function namePages(s: ViewerState): void {
+  const count = s.views.length;
   s.views.forEach((v, i) => v.element.setAttribute('aria-label', fill(s.labels.page, { n: i + 1, count })));
 }
 
@@ -93,17 +104,14 @@ function placeOverlay(s: ViewerState, i: number): void {
   if (style.height !== size.height) style.height = size.height;
   const transform = `translate(${-s.inset * s.zoom}px, ${-s.inset * s.zoom}px) scale(${s.zoom})`;
   if (style.transform !== transform) style.transform = transform;
+  placeMounts(s, i);
 }
 
-/** The overlays follow the zoom. */
+/** The overlays and the mounts follow the zoom. */
 export function placeOverlays(s: ViewerState): void {
   s.views.forEach((v, i) => {
     if (v.overlay) placeOverlay(s, i);
   });
-}
-
-function info(s: ViewerState, i: number): LayerPageInfo {
-  return { pageIndex: i, page: s.doc.pages[i]!, document: s.doc, zoom: s.zoom, revision: s.views[i]!.revision };
 }
 
 function releaseCanvas(c: HTMLCanvasElement | null): void {
@@ -111,8 +119,7 @@ function releaseCanvas(c: HTMLCanvasElement | null): void {
 }
 
 export function releasePage(v: PageView): void {
-  for (const off of v.mounted.values()) off();
-  v.mounted.clear();
+  releaseMounts(v);
   releaseCanvas(v.paint);
   releaseCanvas(v.marks);
   v.paint = v.marks = v.overlay = null;
@@ -154,9 +161,20 @@ export function paintPage(s: ViewerState, i: number): boolean {
   const page = s.doc.pages[i]!;
   const scale = s.zoom * dpr();
   const paint = s.options.paintPage ?? renderPageToCanvas;
-  const buffer = s.root.ownerDocument.createElement('canvas');
+  let buffer = s.root.ownerDocument.createElement('canvas');
   buffer.setAttribute('aria-hidden', 'true');
-  paint(page, s.doc, buffer, { ...s.options.render, scale, trim: !!s.options.trim });
+  let failed = false;
+  try {
+    paint(page, s.doc, buffer, { ...s.options.render, scale, trim: !!s.options.trim });
+  } catch (error) {
+    // The page is left blank (not half painted) and counts as painted,
+    // so the frame goes on to the others; `repaint` tries it again.
+    failed = true;
+    releaseCanvas(buffer);
+    buffer = s.root.ownerDocument.createElement('canvas');
+    buffer.setAttribute('aria-hidden', 'true');
+    s.emit('error', { pageIndex: i, error });
+  }
   const before = v.paint;
   if (before) before.replaceWith(buffer);
   else v.element.insertBefore(buffer, v.marks);
@@ -168,10 +186,10 @@ export function paintPage(s: ViewerState, i: number): boolean {
     // DOM are the new page's.
     v.painted = page;
     placeOverlay(s, i);
-    mountOverlay(s, i);
+    mountOverlay(s, i, 'page');
   }
   paintMarks(s, i);
-  s.emit('render', { pageIndex: i });
+  if (!failed) s.emit('render', { pageIndex: i });
   return true;
 }
 
@@ -220,7 +238,7 @@ export function paintMarks(s: ViewerState, i: number): void {
   for (const layer of s.layers) {
     if (!layer.paint) continue;
     ctx.save();
-    layer.paint(ctx, info(s, i));
+    guarded(s, i, layer.id, () => layer.paint!(ctx, layerInfo(s, i)));
     ctx.restore();
   }
 }
@@ -274,31 +292,11 @@ export function mountMarkStops(s: ViewerState, i: number): void {
   }
 }
 
-/** The host layers' own DOM over the page, mounted anew. */
-export function mountLayers(s: ViewerState, i: number): void {
-  const v = s.views[i]!;
-  if (!v.overlay) return;
-  for (const off of v.mounted.values()) off();
-  v.mounted.clear();
-  const doc = s.root.ownerDocument;
-  for (const layer of s.layers) {
-    if (!layer.mount) continue;
-    const host = doc.createElement('div');
-    host.className = 'pv-host';
-    host.dataset.layer = layer.id;
-    v.overlay.appendChild(host);
-    const off = layer.mount(host, info(s, i));
-    v.mounted.set(layer.id, () => {
-      if (typeof off === 'function') off();
-      host.remove();
-    });
-  }
-}
-
-/** The overlay: a keyboard stop over each mark, and the host mounts. */
-export function mountOverlay(s: ViewerState, i: number): void {
+/** A keyboard stop over each mark of the page, and the host mounts
+ *  brought up to date for `reason`. */
+export function mountOverlay(s: ViewerState, i: number, reason: MountReason): void {
   mountMarkStops(s, i);
-  mountLayers(s, i);
+  syncMounts(s, i, reason);
 }
 
 /** The page the reader is working on: the one the selection ends on. */
@@ -347,16 +345,17 @@ export function syncPages(s: ViewerState, view: TrackView = viewOf(s), budget = 
 /**
  * Everything in the painted window again: the paintings (after a zoom,
  * those in view at once, the rest on the next frames: true when some
- * wait), the marks, or the overlays with the marks.
+ * wait), the marks, or the marks with their keyboard stops and the host
+ * mounts brought up to date for `reason`.
  */
-export function repaintAll(s: ViewerState, what: 'pages' | 'marks' | 'overlay'): boolean {
+export function repaintAll(s: ViewerState, what: 'pages' | 'marks' | 'overlay', reason: MountReason = 'marks'): boolean {
   if (!s.window) return false;
   if (what === 'pages') {
     for (let i = s.window[0]; i <= s.window[1]; i++) s.views[i]!.paintedAt = 0;
     return syncPages(s, viewOf(s), 0);
   }
   for (let i = s.window[0]; i <= s.window[1]; i++) {
-    if (what === 'overlay') mountOverlay(s, i);
+    if (what === 'overlay') mountOverlay(s, i, reason);
     paintMarks(s, i);
   }
   return false;

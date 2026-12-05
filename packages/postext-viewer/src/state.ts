@@ -20,8 +20,9 @@ export interface PageView {
   revision: number;
   /** The box as last written to the element's style. */
   placed: PageBox | null;
-  /** Host mounts' clean-ups, by layer id. */
-  mounted: Map<string, () => void>;
+  /** The host mounts, by layer id: the layer that made each, its
+   *  element and its clean-up. */
+  mounted: Map<string, { layer: ViewerLayer; host: HTMLElement; off: void | (() => void) }>;
 }
 
 export interface ViewerState {

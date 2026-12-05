@@ -4,7 +4,7 @@
 // CHROME names the browser; else the installed Google Chrome. FRAMES
 // names a folder for the frames seen across a relayout (#1789), STILLS
 // one for stills of the caret (#1790). ONLY=caret runs one set of checks
-// (reader, relayout, caret, select).
+// (reader, relayout, caret, select, live).
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createServer } from 'vite';
@@ -13,6 +13,7 @@ import { readerChecks } from './reader.mjs';
 import { relayoutChecks } from './relayout.mjs';
 import { caretChecks } from './caret.mjs';
 import { selectChecks } from './select.mjs';
+import { liveChecks } from './live.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CHROME = process.env.CHROME
@@ -60,6 +61,7 @@ try {
   if (!only || only === 'relayout') await relayoutChecks(harness);
   if (!only || only === 'caret') await caretChecks(harness);
   if (!only || only === 'select') await selectChecks(harness);
+  if (!only || only === 'live') await liveChecks(harness);
 } finally {
   await browser.close();
   await server.close();

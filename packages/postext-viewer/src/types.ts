@@ -15,6 +15,10 @@ export interface LayerPageInfo {
   document: VDTDocument;
   /** CSS px per page px. */
   zoom: number;
+  /** Sheet px cut from each side of the page as it is shown (`trim`),
+   *  else 0: a sheet point (x, y) stands at ((x − inset) × zoom,
+   *  (y − inset) × zoom) from the corner of the page's box on screen. */
+  inset: number;
   /** Counts the contents this page's box has shown: it grows when a new
    *  layout (`setDocument`) changed the page, and stands while the page
    *  is kept. A layer that caches what it drew for a page keys it by
@@ -33,11 +37,32 @@ export interface LayerPageInfo {
  * After a new layout (`setDocument`) both run again on the pages that
  * changed. A page that was kept is not mounted again, and is painted
  * again only when its marks or the selection on it changed.
+ *
+ * A layer with `update` is mounted once per page: where the viewer would
+ * mount it again (a page that changed, new marks or Markdown,
+ * `refreshLayers`) it calls `update` with the same element, and also
+ * when the zoom changes. What the layer built there keeps its state and
+ * the keyboard focus. A layer without `update` is mounted again in a new
+ * element in those cases, as before 0.3, and is not told of a zoom.
+ * Adding or removing a layer leaves the mounts of the others alone.
  */
 export interface ViewerLayer {
   id: string;
   paint?(ctx: CanvasRenderingContext2D, info: LayerPageInfo): void;
   mount?(element: HTMLElement, info: LayerPageInfo): void | (() => void);
+  /** The page under a mount changed, its marks did, or the zoom: bring
+   *  what `mount` built up to date, in the same element. */
+  update?(element: HTMLElement, info: LayerPageInfo): void;
+  /**
+   * What a CSS px is inside the mount. `'page'` (the default): a sheet
+   * px, the mount scaled with the zoom, so things are placed with the
+   * numbers `rangeRects` gives and grow with the page. `'screen'`: a
+   * screen px; the mount is the page's box as it is shown and nothing in
+   * it is scaled, for marks of a fixed size and interface written in
+   * screen px (place them with `info.zoom` and `info.inset`). Every mount
+   * has the custom property `--pv-zoom`, kept up to date.
+   */
+  space?: 'page' | 'screen';
   /**
    * Whose a press inside this layer's mount is. A press, a click, a
    * double click or a move over what the layer mounted is the layer's:
@@ -316,6 +341,20 @@ export interface ViewerDocumentEvent {
   removed: number[];
 }
 
+/** The options that can change on a live viewer (`setOptions`). */
+export type ViewerLiveOptions = Partial<Pick<ViewerOptions,
+  'selectable' | 'caret' | 'controlledSelection' | 'clickDistance' | 'render' | 'labels' | 'geometry' | 'marks'
+  | 'trim' | 'gap' | 'overscan' | 'copyText' | 'paintPage' | 'minZoom' | 'maxZoom'>>;
+
+/** A page's painting, or something of a layer's on a page, threw. */
+export interface ViewerErrorEvent {
+  pageIndex: number;
+  error: unknown;
+  /** The layer whose `paint`, `mount`, `update` or clean-up threw; absent
+   *  when it was the page's own painting. */
+  layer?: string;
+}
+
 export interface ViewerEvents {
   /** The selection changed, while dragging too. */
   selectionchange: ViewerSelectionEvent;
@@ -344,6 +383,10 @@ export interface ViewerEvents {
   zoomchange: { zoom: number };
   /** A page was painted. */
   render: { pageIndex: number };
+  /** A page's painting threw: the page is left blank (`repaint` tries
+   *  again) and the others are painted. Or a layer threw on a page: the
+   *  other layers and pages go on. */
+  error: ViewerErrorEvent;
   /** A new document was set: what became of each page. Fired after the
    *  pages in view were painted. */
   documentchange: ViewerDocumentEvent;
@@ -409,9 +452,24 @@ export interface PostextViewer {
    *  between them; null takes it away. The view scrolls by the least
    *  that shows it unless `reveal` is false. */
   setCaret(caret: CaretInput | number | null, options?: { reveal?: boolean; silent?: boolean }): void;
+  /**
+   * Change options on the live viewer. Only what a change needs is done
+   * again: `render` and `paintPage` paint the pages again; `trim`, `gap`,
+   * `minZoom` and `maxZoom` lay the pages out again and keep the place in
+   * view; `geometry` and `marks` lay the marks and the selection out
+   * again; `labels` renames what is announced; `selectable` and `caret`
+   * take effect at the next press or key. An option given with the value
+   * it has does nothing.
+   */
+  setOptions(options: ViewerLiveOptions): void;
+  /** Paint a page again, or every page of the painted window: for a
+   *  `paintPage` whose result changed, a picture or a font that arrived. */
+  repaint(pageIndex?: number): void;
   addLayer(layer: ViewerLayer): () => void;
   removeLayer(id: string): void;
-  /** Repaint the host layers (after the host's own data changed). */
+  /** The host's own data changed: paint the layers again, and call
+   *  `update` on the mounts of the layers that have it (the others are
+   *  mounted again, as before 0.3). */
   refreshLayers(): void;
   /** The range on the pages, as `rangeRects` gives it. */
   rangeRects(range: TextRange): TextRect[];

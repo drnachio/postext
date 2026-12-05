@@ -1,7 +1,7 @@
 /**
  * `<PostextViewer>`: the viewer as a React component (postext-viewer/react).
- * Props are applied to the live viewer as they change; the handlers may be
- * new functions on every render. A ref gets the viewer's handle (`PostextViewer` from the main entry).
+ * Props are applied to the live viewer as they change (the options
+ * through `setOptions`); the handlers may be new functions on every render. A ref gets the viewer's handle (`PostextViewer` from the main entry).
  */
 import { createElement, forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from 'react';
 import type { Annotation } from 'postext/annotate';
@@ -9,6 +9,7 @@ import type { TextRange, VDTDocument } from 'postext';
 import { createViewer } from './viewer.js';
 import type { CaretInput, PostextViewer as ViewerHandle, ViewerEvents, ViewerLayer, ViewerOptions, ViewerZoom } from './types.js';
 import { readSelection, sameCaret } from './selection.js';
+import { LIVE_KEYS } from './live.js';
 
 type Handler<K extends keyof ViewerEvents> = (event: ViewerEvents[K]) => void;
 
@@ -40,6 +41,7 @@ export interface PostextViewerProps extends Omit<ViewerOptions, 'document' | 'ma
   onPageChange?: Handler<'pagechange'>;
   onZoomChange?: Handler<'zoomchange'>;
   onRender?: Handler<'render'>;
+  onError?: Handler<'error'>;
   onDocumentChange?: Handler<'documentchange'>;
 }
 
@@ -56,6 +58,7 @@ const EVENTS = {
   pagechange: 'onPageChange',
   zoomchange: 'onZoomChange',
   render: 'onRender',
+  error: 'onError',
   documentchange: 'onDocumentChange',
 } as const satisfies { [K in keyof ViewerEvents]: keyof PostextViewerProps };
 
@@ -103,6 +106,16 @@ export const PostextViewer = forwardRef<ViewerHandle | null, PostextViewerProps>
   useEffect(() => {
     if (viewer && viewer.markdown !== props.markdown) viewer.setMarkdown(props.markdown);
   }, [viewer, props.markdown]);
+  // The options that can change on a live viewer: those given with
+  // another value are applied. Plain data is compared by what it holds;
+  // a function is another one when it is another object, so `paintPage`
+  // wants a stable one (a new one paints the pages again).
+  useEffect(() => {
+    if (!viewer) return;
+    const live: Record<string, unknown> = {};
+    for (const key of LIVE_KEYS) if (key in props) live[key] = props[key];
+    viewer.setOptions(live);
+  });
   useEffect(() => {
     if (!viewer || !props.annotations || marks.current === props.annotations) return;
     marks.current = props.annotations;

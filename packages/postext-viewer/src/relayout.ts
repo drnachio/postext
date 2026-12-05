@@ -11,6 +11,7 @@ import { pageMostInView } from './layout.js';
 import { changeBetween, documentsAlike, offsetAfter, pagesAlike, sameValue } from './alike.js';
 import { layoutPages, mountMarkStops, needsPaint, paintMarks, syncPages, type TrackView } from './pages.js';
 import { rangeOf, readCaret, readSelection } from './selection.js';
+import { syncMounts } from './mounts.js';
 
 export function insetOf(doc: VDTDocument, trim: boolean | undefined): number {
   return trim ? Math.max(0, doc.trimOffset ?? 0) : 0;
@@ -204,6 +205,9 @@ export function applyDocument(s: ViewerState, next: VDTDocument, options: SetDoc
       // with its painting.
       if (painted.has(i) || needsPaint(s, i)) continue;
       if (marksMoved.has(i) || options.markdown !== undefined || options.annotations) mountMarkStops(s, i);
+      // A page that stands with other marks: the layers that follow what
+      // changes are told, and nothing is mounted again.
+      if (marksMoved.has(i) || options.annotations) syncMounts(s, i, 'tell');
       if (marksMoved.has(i) || selectionMoved.has(i)) paintMarks(s, i);
     }
   }
