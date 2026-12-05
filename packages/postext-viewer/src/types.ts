@@ -113,6 +113,19 @@ export interface ViewerOptions {
   /** Show each page as trimmed, without bleed, slug and crop marks.
    *  Coordinates stay the sheet's. Default false. */
   trim?: boolean;
+  /**
+   * How the pages stand (#1793). `'none'` (the default): a column, one
+   * page under another. `'facing'`: the book's openings, the two facing
+   * pages side by side with no space at the spine. The first page stands
+   * alone on its side as the book is bound (`document.binding`: in a
+   * book bound on its right edge the recto is the left page), and where
+   * the document starts (`document.pageIndexOffset`); a last page
+   * without a partner stands alone too. `'fit-width'` and `'fit-page'`
+   * fit an opening; Page Up and Page Down go by openings. Each page's
+   * element carries `data-side` (`left` or `right`). With `trim` the
+   * trimmed pages meet at the spine; without, the whole sheets do.
+   */
+  spread?: 'none' | 'facing';
   /** Whether a drag selects text. Default true. */
   selectable?: boolean;
   /**
@@ -164,7 +177,8 @@ export interface ViewerOptions {
    * writes what differs. `class` holds class names, added beside the
    * viewer's own. A value of `null`, `undefined` or `false` leaves the
    * attribute out; `true` sets it empty. The viewer's own (`data-page`,
-   * `data-cut`, `role`, `aria-label`, `style`) are not taken from here.
+   * `data-cut`, `data-side`, `role`, `aria-label`, `style`) are not taken
+   * from here.
    */
   pageAttributes?: (page: VDTPage, index: number) => Record<string, string | number | boolean | null | undefined> | null | undefined;
   /** The viewer's element is a named `region`. Default true. False leaves
@@ -377,7 +391,7 @@ export interface ViewerDocumentEvent {
 export type ViewerLiveOptions = Partial<Pick<ViewerOptions,
   'selectable' | 'caret' | 'controlledSelection' | 'clickDistance' | 'render' | 'labels' | 'geometry' | 'marks'
   | 'trim' | 'gap' | 'overscan' | 'copyText' | 'paintPage' | 'minZoom' | 'maxZoom'
-  | 'pageAttributes' | 'landmark' | 'focusable' | 'zoomKeys' | 'zoomWheel'>>;
+  | 'pageAttributes' | 'landmark' | 'focusable' | 'zoomKeys' | 'zoomWheel' | 'spread'>>;
 
 /** A page's painting, or something of a layer's on a page, threw. */
 export interface ViewerErrorEvent {
@@ -474,8 +488,11 @@ export interface PostextViewer {
   readonly markdown: string | undefined;
   /** CSS px per page px. */
   readonly zoom: number;
-  /** The page most in view. */
+  /** The page most in view; of two facing pages, the first. */
   readonly pageIndex: number;
+  /** How the pages stand: a column, or the book's openings
+   *  (`setOptions({ spread })` changes it). */
+  readonly spread: 'none' | 'facing';
   /** The selection, in order; null when nothing is selected. `caret`
    *  gives its direction. */
   readonly selection: TextRange | null;

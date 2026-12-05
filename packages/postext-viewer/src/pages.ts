@@ -13,7 +13,7 @@ import type { PageView, ViewerState } from './state.js';
 import type { ViewerZoomSource } from './types.js';
 import { cutOf, dressChanges, fill, pageName, readDress } from './labels.js';
 import { guarded, layerInfo, placeMounts, releaseMounts, syncMounts, type MountReason } from './mounts.js';
-import { layoutTrack, pagesInView, resolveZoom, shownSizes } from './layout.js';
+import { layoutTrack, openingPlaces, pagesInView, resolveZoom, shownSizes } from './layout.js';
 
 const dpr = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
 const now = () => (typeof performance === 'object' ? performance.now() : Date.now());
@@ -34,10 +34,12 @@ export function viewOf(s: ViewerState): TrackView {
  */
 export function layoutPages(s: ViewerState, width: number, height: number, source: ViewerZoomSource = 'api'): boolean {
   s.sizes = shownSizes(s.doc.pages, s.inset);
-  const zoom = resolveZoom(s.zoomMode, s.sizes, width, height, s.gap, s.options.minZoom, s.options.maxZoom);
+  // By openings: each page on its side of the spine, as the book is bound.
+  s.places = s.options.spread === 'facing' ? openingPlaces(s.doc.pages.length, s.doc.pageIndexOffset ?? 0, s.doc.binding === 'right') : null;
+  const zoom = resolveZoom(s.zoomMode, s.sizes, width, height, s.gap, s.options.minZoom, s.options.maxZoom, !!s.places);
   const changed = Math.abs(zoom - s.zoom) > 1e-9;
   s.zoom = zoom;
-  s.layout = layoutTrack(s.sizes, s.zoom, s.gap, width);
+  s.layout = layoutTrack(s.sizes, s.zoom, s.gap, width, s.places ?? undefined);
   syncPageBoxes(s);
   placePageBoxes(s);
   placeOverlays(s);
@@ -69,13 +71,14 @@ export function syncPageBoxes(s: ViewerState): void {
     element.dataset.page = String(i);
     element.setAttribute('role', 'img');
     s.track.appendChild(element);
-    s.views.push({ element, paint: null, marks: null, overlay: null, paintedAt: 0, painted: null, revision: 0, placed: null, mounted: new Map(), name: null, cut: null, dress: { attributes: new Map(), classes: [] } });
+    s.views.push({ element, paint: null, marks: null, overlay: null, paintedAt: 0, painted: null, revision: 0, placed: null, mounted: new Map(), name: null, cut: null, side: null, dress: { attributes: new Map(), classes: [] } });
   }
 }
 
 /**
  * Every page's element named ("Page 3 of 30": each name holds the count)
- * and dressed: `data-cut` on a page with a die cut, and what the host's
+ * and dressed: `data-side` by openings, `data-cut` on a page with a die
+ * cut, and what the host's
  * `pageAttributes` says. Asked again at each new document; only what
  * differs from what the element has is written.
  */
@@ -88,6 +91,12 @@ export function namePages(s: ViewerState): void {
     try {
       const name = pageName(s.labels.page, page, i, count);
       if (name !== v.name) el.setAttribute('aria-label', (v.name = name));
+      const side = s.places?.[i]?.side ?? null;
+      if (side !== v.side) {
+        if (side === null) el.removeAttribute('data-side');
+        else el.setAttribute('data-side', side);
+        v.side = side;
+      }
       const cut = cutOf(page);
       if (cut !== v.cut) {
         if (cut === null) el.removeAttribute('data-cut');

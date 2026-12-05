@@ -55,6 +55,7 @@ describe('setOptions', () => {
       focusable: only('labels'),
       zoomKeys: none,
       zoomWheel: none,
+      spread: only('layout', 'labels'),
     };
     for (const [key, effects] of Object.entries(each)) expect(effectsOf([key as LiveKey]), key).toEqual(effects);
     expect(effectsOf(['labels', 'gap', 'render'])).toEqual(only('labels', 'layout', 'pages'));

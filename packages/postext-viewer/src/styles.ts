@@ -11,6 +11,8 @@ const CSS = `
 .postext-viewer .pv-page{position:absolute;background:var(--pv-page-background);box-shadow:var(--pv-page-shadow);user-select:none;-webkit-user-select:none}
 .postext-viewer .pv-page[data-cut]{background:none}
 .postext-viewer .pv-page[data-cut~=outline]{box-shadow:none}
+.postext-viewer .pv-page[data-side=left]{clip-path:inset(-100vmax 0 -100vmax -100vmax)}
+.postext-viewer .pv-page[data-side=right]{clip-path:inset(-100vmax -100vmax -100vmax 0)}
 .postext-viewer .pv-page>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .postext-viewer .pv-overlay{position:absolute;transform-origin:0 0;pointer-events:none}
 .postext-viewer .pv-host{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}

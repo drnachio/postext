@@ -60,6 +60,7 @@ const EFFECTS: Record<LiveKey, (keyof OptionEffects)[]> = {
   focusable: ['labels'],
   zoomKeys: [],
   zoomWheel: [],
+  spread: ['layout', 'labels'],
 };
 
 export const LIVE_KEYS = Object.keys(EFFECTS) as LiveKey[];

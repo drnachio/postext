@@ -6,7 +6,7 @@ import { caretAt, caretNear, wordAt, type CaretHit } from 'postext';
 import { annotationAt } from 'postext/annotate';
 import type { ViewerState } from './state.js';
 import type { ViewerCancelable, ViewerCaret, ViewerPointerEvent } from './types.js';
-import { trackToPage } from './layout.js';
+import { pageByRow, trackToPage } from './layout.js';
 import { sameCaret, selectedText, stepOffset } from './selection.js';
 import type { CaretControl } from './caret.js';
 import type { Change, SelectionControl } from './select.js';
@@ -235,8 +235,9 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
     }
     const n = s.doc.pages.length;
     switch (e.key) {
-      case 'PageDown': hooks.goToPage(Math.min(n - 1, s.pageIndex + 1)); break;
-      case 'PageUp': hooks.goToPage(Math.max(0, s.pageIndex - 1)); break;
+      // By a page; by an opening when the pages face each other.
+      case 'PageDown': hooks.goToPage(pageByRow(s.layout.boxes, s.pageIndex, 1)); break;
+      case 'PageUp': hooks.goToPage(pageByRow(s.layout.boxes, s.pageIndex, -1)); break;
       case 'Home': hooks.goToPage(0); break;
       case 'End': hooks.goToPage(n - 1); break;
       case 'Escape':

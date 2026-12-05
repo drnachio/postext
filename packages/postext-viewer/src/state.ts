@@ -1,6 +1,6 @@
 import type { CaretLine, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
 import type { Annotation, AnnotationShape } from 'postext/annotate';
-import type { PageBox, PageSize, TrackLayout } from './layout.js';
+import type { PageBox, PagePlace, PageSize, TrackLayout } from './layout.js';
 import type { PageDress } from './labels.js';
 import type { ViewerCaret, ViewerEvents, ViewerLabels, ViewerLayer, ViewerOptions, ViewerZoom } from './types.js';
 
@@ -28,6 +28,7 @@ export interface PageView {
    *  its cut and the host's attributes and classes (`pageAttributes`). */
   name: string | null;
   cut: string | null;
+  side: 'left' | 'right' | null;
   dress: PageDress;
 }
 
@@ -44,6 +45,9 @@ export interface ViewerState {
   inset: number;
   sizes: PageSize[];
   layout: TrackLayout;
+  /** Each page's side and opening when the pages face each other
+   *  (`spread: 'facing'`); null in a column. */
+  places: PagePlace[] | null;
   views: PageView[];
   window: [number, number] | null;
   pageIndex: number;

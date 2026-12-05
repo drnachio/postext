@@ -66,7 +66,7 @@ const log: { type: string; viewer: string; event: Record<string, unknown> }[] = 
 const asked: number[] = [];
 const sides = (page: VDTPage, i: number) => {
   asked.push(i);
-  return { 'data-side': i % 2 ? 'left' : 'right', 'data-label': page.pageLabel, 'aria-current': i === 0, class: i === 0 ? 'e2e-first' : null };
+  return { 'data-hand': i % 2 ? 'left' : 'right', 'data-label': page.pageLabel, 'aria-current': i === 0, class: i === 0 ? 'e2e-first' : null };
 };
 const shared: Partial<ViewerOptions> = { landmark: false, ...(own ? { injectStyles: false } : { nonce: 'e2e' }) };
 const make = (id: string, options: Partial<ViewerOptions>): PostextViewer => {

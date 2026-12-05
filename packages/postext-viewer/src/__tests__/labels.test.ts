@@ -43,9 +43,9 @@ describe('page attributes', () => {
   it('writes only what differs from what the element has', () => {
     const held = readDress({ 'data-kind': 'cover', 'data-part': '1', class: 'cover left' });
     expect(dressChanges(held, held)).toEqual({ set: [], remove: [], addClasses: [], removeClasses: [] });
-    const next = readDress({ 'data-kind': 'body', 'data-side': 'right', class: 'left wide' });
-    expect(dressChanges(held, next)).toEqual({ set: [['data-kind', 'body'], ['data-side', 'right']], remove: ['data-part'], addClasses: ['wide'], removeClasses: ['cover'] });
-    expect(dressChanges(next, readDress(undefined))).toEqual({ set: [], remove: ['data-kind', 'data-side'], addClasses: [], removeClasses: ['left', 'wide'] });
+    const next = readDress({ 'data-kind': 'body', 'data-edge': 'right', 'data-side': 'left', class: 'left wide' });
+    expect(dressChanges(held, next)).toEqual({ set: [['data-kind', 'body'], ['data-edge', 'right']], remove: ['data-part'], addClasses: ['wide'], removeClasses: ['cover'] });
+    expect(dressChanges(next, readDress(undefined))).toEqual({ set: [], remove: ['data-kind', 'data-edge'], addClasses: [], removeClasses: ['left', 'wide'] });
   });
 });
 

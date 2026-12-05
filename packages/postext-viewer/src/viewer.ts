@@ -51,6 +51,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     inset: insetOf(options.document, options.trim),
     sizes: [],
     layout: { boxes: [], width: 0, height: 0 },
+    places: null,
     views: [],
     window: null,
     pageIndex: 0,
@@ -212,11 +213,6 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     const place = positionAt(s.layout.boxes, scroller.scrollTop);
     s.options = { ...s.options, ...Object.fromEntries(keys.map((k) => [k, change[k]])) };
     if (fx.caret) syncCaret();
-    if (fx.labels) {
-      s.labels = labelsOf(s.options.labels);
-      nameRoot();
-      namePages(s);
-    }
     let pages = fx.pages;
     if (fx.layout) {
       s.gap = s.options.gap ?? 16;
@@ -224,6 +220,12 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       if (relayout()) pages = true;
       const top = place ? scrollOfPosition(s.layout.boxes, place) : null;
       if (top !== null) scroller.scrollTop = top;
+    }
+    // After the layout: a page's side is part of how it is dressed.
+    if (fx.labels) {
+      s.labels = labelsOf(s.options.labels);
+      nameRoot();
+      namePages(s);
     }
     if (fx.marks) layoutMarks();
     if (fx.selection) {
@@ -272,6 +274,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     get markdown() { return s.markdown; },
     get zoom() { return s.zoom; },
     get pageIndex() { return s.pageIndex; },
+    get spread() { return s.options.spread ?? 'none'; },
     get selection() { return s.selection; },
     get caret() { return s.caret; },
     get annotations() { return s.annotations; },

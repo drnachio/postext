@@ -33,7 +33,7 @@ export async function placeChecks({ open, step, stills }) {
   });
 
   await step('what pageAttributes says stays on a page across documents, and follows the function', async () => {
-    const read = (i) => page.$eval(`#a .pv-page[data-page="${i}"]`, (el) => ({ side: el.dataset.side, label: el.dataset.label, current: el.getAttribute('aria-current'), classes: el.className, role: el.getAttribute('role') }));
+    const read = (i) => page.$eval(`#a .pv-page[data-page="${i}"]`, (el) => ({ side: el.dataset.hand, label: el.dataset.label, current: el.getAttribute('aria-current'), classes: el.className, role: el.getAttribute('role') }));
     assert.deepEqual(await read(0), { side: 'right', label: 'i', current: '', classes: 'pv-page e2e-first', role: 'img' });
     assert.deepEqual(await read(1), { side: 'left', label: 'ii', current: null, classes: 'pv-page', role: 'img' });
     // The host's own attribute on the element, and the element itself.
@@ -52,7 +52,7 @@ export async function placeChecks({ open, step, stills }) {
     assert.equal(await page.evaluate(() => window.e2e.a.pageElement(1) === window.second && window.second.dataset.mine), 'kept');
     // Another function: what it no longer says goes, what the viewer owns stays.
     await inPage((e) => e.a.setOptions({ pageAttributes: (p, i) => ({ 'data-n': i + 1, class: i === 1 ? 'e2e-second' : '', role: 'button', 'data-page': 99 }) }));
-    const now = await page.$eval('#a .pv-page[data-page="1"]', (el) => ({ n: el.dataset.n, side: el.dataset.side ?? null, classes: el.className, role: el.getAttribute('role'), mine: el.dataset.mine }));
+    const now = await page.$eval('#a .pv-page[data-page="1"]', (el) => ({ n: el.dataset.n, side: el.dataset.hand ?? null, classes: el.className, role: el.getAttribute('role'), mine: el.dataset.mine }));
     assert.deepEqual(now, { n: '2', side: null, classes: 'pv-page e2e-second', role: 'img', mine: 'kept' });
     assert.equal(await page.$eval('#a .pv-page[data-page="0"]', (el) => el.className), 'pv-page');
     await inPage((e) => e.a.setOptions({ pageAttributes: e.sides }));
