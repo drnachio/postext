@@ -101,6 +101,12 @@ layout, dropped in print. (Up to postext 1.107 the editing layout dropped
 the spaces a block opens with, and a no-break space at either end of a
 block was dropped with the option and without it.)
 
+So are the spaces typed where the line after a forced break begins: after a
+backslash that ends a line, the ones the next line begins with; after `\\`,
+the ones past the first, which ends the break as it does in print. Print
+reads them all as part of the break. (Up to postext 1.108 the editing layout
+dropped them too.)
+
 In Markdown an empty paragraph is two more line feeds: `One\n\n\n\nTwo` is
 One, an empty paragraph and Two, and a text that ends in `\n\n` ends in an
 empty paragraph. Table cells are a resource's text and take no caret.
@@ -154,8 +160,11 @@ offset. The viewer scrolls by the least that keeps the caret's line in view.
 
 A title a design paints (the band a chapter opens with, a part's page, a
 heading drawn in its own design) takes the caret on its own line, at the
-character, and the keys walk it like a paragraph. The number and the label
-the design writes beside it have no caret stop.
+character, and the keys walk it like a paragraph. The number and the label the
+design writes beside it have no caret stop. In a script that joins its letters
+(Arabic, Syriac) each letter of such a title has a place of its own, measured
+in the form the letter takes inside its word, and the letters a face sets as
+one glyph share its width.
 
 The text an exercise sets takes the caret in the same way: its statement,
 its options, the two sides of a pair to join, the items to order or to sort
@@ -316,9 +325,18 @@ the selection in their marks, or take them off a selection that has them. A
 paste is plain text unless `{ syntax: 'markdown' }` says the text is
 Markdown.
 
-Limits to know of: a space typed right after a forced line break takes no
-room; a Backspace does not remove a picture, a table or a formula that
-stands between two paragraphs.
+Among the letters of a chip (`:chip[…]`), and of a word of an exercise's bank
+(`::bank[…]`), text goes into the brackets and comes out of them letter by
+letter. The edge of a chip's box is no character: a Backspace right after the
+box takes the chip's last letter, one at its first letter takes what stands
+before the box, and a chip goes with its last letter. The words of a bank
+stand apart: a Backspace where a word begins takes nothing, and a word goes
+with its last letter, the bar beside it too.
+
+Limits to know of: a space typed where a line begins takes no room in a
+title a design paints with the Chinese and Japanese composer; a Backspace
+does not remove a picture, a table or a formula that stands between two
+paragraphs.
 
 ## The page editor
 

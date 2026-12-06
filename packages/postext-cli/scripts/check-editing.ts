@@ -44,7 +44,8 @@
 //    in front, every offset answers `caretRect`, none goes back on its
 //    line, every letter is the source's at its place, and the caret
 //    after each typed space stands on the line of the caret before it,
-//    further along.
+//    further along. So does a space typed where the line after every
+//    forced break of a text block begins (#1809, `typedSpaces.ts`).
 // 5. `--places` (#1810): every character a person writes has a place of
 //    its own. For each character of the blocks the Markdown reads as text,
 //    where the block prints the character the source holds there, the
@@ -69,6 +70,7 @@ import { Options } from '../src/args';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
 import { vdtHash } from './vdtHash';
+import { untyped, withBreakSpaces } from './typedSpaces';
 
 const argv = process.argv.slice(2);
 const carets = argv.includes('--carets');
@@ -458,7 +460,7 @@ function openingFaults(doc: VDTDocument, before: string, markdown: string, typed
   if (!read) first = `${was.length} blocks become ${now.length}`;
   for (let i = 0; read && i < was.length; i++) {
     if (was[i]!.type === now[i]!.type && was[i]!.text === now[i]!.text) continue;
-    if (was[i]!.type === now[i]!.type && now[i]!.text === ` ${was[i]!.text}`) changed++;
+    if (was[i]!.type === now[i]!.type && untyped(now[i]!.text) === untyped(was[i]!.text) && now[i]!.text.length > was[i]!.text.length) changed += now[i]!.text.length - was[i]!.text.length;
     else {
       read = false;
       first = `block ${i}, ${was[i]!.type} ${JSON.stringify(was[i]!.text.slice(0, 40))}, reads ${now[i]!.type} ${JSON.stringify(now[i]!.text.slice(0, 40))}`;
@@ -535,7 +537,7 @@ async function checkBook(path: string): Promise<boolean> {
       }
     }
     if (opening) {
-      const withOpening = opened(text);
+      const withOpening = withBreakSpaces(opened(text));
       if (withOpening.typed.length > 0) {
         const doc = build(withOpening.markdown, true);
         const faults = openingFaults(doc, text, withOpening.markdown, withOpening.typed);

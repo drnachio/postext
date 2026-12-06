@@ -40,6 +40,9 @@ export interface Want {
      *  first line: where a marker read by mistake is escaped. */
     anchor?: number;
   }>;
+  /** What else the text must read as: the words of a chip, which are
+   *  no text of its block (#1818). */
+  reads?: (after: Read) => boolean;
 }
 
 export interface Proposal {
@@ -74,7 +77,7 @@ function grade(after: Read, want: Want | null): 0 | 1 | 2 {
     if (!b || b.type !== w.type) return 0;
     if (w.text !== undefined && b.text !== w.text) exact = false;
   }
-  return exact ? 2 : 1;
+  return exact && (want.reads?.(after) ?? true) ? 2 : 1;
 }
 
 /** A marker that opens a line and what escapes it: the place of the

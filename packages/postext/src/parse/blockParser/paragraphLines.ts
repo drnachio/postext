@@ -4,7 +4,7 @@ import type { ParseState } from './parseState.js';
 import type { ContentBlock } from '../types.js';
 import { HEADING_RE, LIST_ITEM_RE, isFenceLine, FOOTNOTE_DEF_RE, INTERRUPTING_MATH_SINGLE_RE, BLOCK_MATH_FENCE_RE } from '../blockParser.js';
 import { codeFenceOpen } from '../codeFence.js';
-import { typedEnd, typedLine } from '../editing.js';
+import { typedEnd, typedLine, typedOnBlankLine } from '../editing.js';
 import { trimLine } from '../edges.js';
 
 /** What createParagraphLines takes from around the loop. */
@@ -39,7 +39,17 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
     while (parse.i < rawLines.length) {
       const rawLine = rawLines[parse.i]!;
       const pl = trimLine(rawLine);
-      if (pl === '' || pl.match(HEADING_RE) || pl.startsWith('>') || rawLine.match(LIST_ITEM_RE)) break;
+      if (pl === '') {
+        // The spaces typed on the empty line a forced break opens are the
+        // paragraph's (#1809); the line is still the blank one after it.
+        const spaces = editing && paraLines.length > 0 && paraLines[paraLines.length - 1]!.endsWith('\\') ? typedOnBlankLine(rawLine) : '';
+        if (spaces !== '') {
+          paraLines.push(spaces);
+          lastIdx = parse.i;
+        }
+        break;
+      }
+      if (pl.match(HEADING_RE) || pl.startsWith('>') || rawLine.match(LIST_ITEM_RE)) break;
       if (parse.i > startIdx && (isFenceLine(pl) || isPageFenceLine(pl))) break;
       // A code fence interrupts the paragraph (#624).
       if (parse.i > startIdx && fences && codeFenceOpen(rawLine)) break;
@@ -58,12 +68,19 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
         break;
       }
       // The spaces a paragraph opens with are typed text in the editing
-      // layout (#1805); a footnote's definition opens with its marker.
-      paraLines.push(editing ? typedLine(rawLine, paraLines.length === 0 && !FOOTNOTE_DEF_RE.test(pl)) : pl);
+      // layout (#1805); a footnote's definition opens with its marker. So
+      // are the ones a line begins with after a forced break (#1809).
+      const opens = paraLines.length === 0 ? !FOOTNOTE_DEF_RE.test(pl) : paraLines[paraLines.length - 1]!.endsWith('\\');
+      paraLines.push(editing ? typedLine(rawLine, opens) : pl);
       lastIdx = parse.i;
       parse.i++;
     }
     if (paraLines.length > 0) {
+      // The spaces after a `\\` that ends the paragraph are typed (#1809).
+      if (editing && lastIdx === parse.i - 1 && paraLines[paraLines.length - 1]!.endsWith('\\')) {
+        const opens = paraLines.length === 1 ? !FOOTNOTE_DEF_RE.test(trimLine(rawLines[lastIdx]!)) : paraLines[paraLines.length - 2]!.endsWith('\\');
+        paraLines[paraLines.length - 1] = typedLine(rawLines[lastIdx]!, opens, true);
+      }
       let srcStart = lineOffsets[startIdx]!;
       // `[^id]: text`: the definition of a footnote. The marker is left out
       // of the text, which starts past it.

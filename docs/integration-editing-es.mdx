@@ -105,6 +105,13 @@ descartaba los espacios con los que empieza un bloque, y un espacio de no
 separación en cualquiera de los dos extremos de un bloque se descartaba con
 la opción y sin ella.)
 
+También se conservan los espacios tecleados donde empieza la línea que sigue
+a un salto forzado: tras una barra invertida que termina una línea, los
+espacios con los que empieza la línea siguiente; tras `\\`, los que siguen
+al primero, que cierra el salto como en imprenta. La imprenta los lee todos
+como parte del salto. (Hasta postext 1.108 la maquetación de edición también
+los descartaba.)
+
 En Markdown un párrafo vacío son dos saltos de línea más: `One\n\n\n\nTwo` es
 One, un párrafo vacío y Two, y un texto que termina en `\n\n` termina en un
 párrafo vacío. Las celdas de una tabla son texto de un recurso y no admiten
@@ -158,11 +165,14 @@ línea se parte justo en su posición. El visor se desplaza lo mínimo para
 que la línea del cursor siga a la vista. `--pv-caret` y `--pv-caret-width`
 fijan su aspecto.
 
-Un título que pinta un diseño (la banda con la que abre un capítulo, la
-página de una parte, un encabezado dibujado con su propio diseño) recibe el
-cursor en su propia línea, en el carácter, y las teclas lo recorren como un
-párrafo. El número y el rótulo que el diseño escribe a su lado no tienen
-parada de cursor.
+Un título que pinta un diseño (la banda con la que abre un capítulo, la página
+de una parte, un encabezado dibujado con su propio diseño) recibe el cursor en
+su propia línea, en el carácter, y las teclas lo recorren como un párrafo. El
+número y el rótulo que el diseño escribe a su lado no tienen parada de cursor.
+En una escritura que une sus letras (árabe, siríaco) cada letra de un título
+así tiene su propio lugar, medido en la forma que la letra toma dentro de su
+palabra, y las letras que un tipo compone como un solo glifo se reparten su
+anchura.
 
 El texto que compone un ejercicio recibe el cursor del mismo modo: su
 enunciado, sus opciones, los dos lados de una pareja que unir, los elementos
@@ -332,9 +342,19 @@ propio sistema). Un Retroceso al principio de un párrafo lo une al anterior.
 quitan a una selección que ya las tiene. Un pegado es texto sin formato,
 salvo que `{ syntax: 'markdown' }` diga que el texto es Markdown.
 
-Límites que conviene conocer: un espacio tecleado justo después de un salto
-forzado no ocupa sitio; un Retroceso no elimina una imagen, una tabla
-o una fórmula que esté entre dos párrafos.
+Entre las letras de un chip (`:chip[…]`) y de una palabra del banco de un
+ejercicio (`::bank[…]`), el texto entra en los corchetes y sale de ellos letra
+a letra. El borde de la caja de un chip no es un carácter: un Retroceso justo
+después de la caja se lleva la última letra del chip, uno en su primera letra
+se lleva lo que hay antes de la caja, y el chip se va con su última letra. Las
+palabras de un banco van separadas: un Retroceso donde empieza una palabra no
+se lleva nada, y una palabra se va con su última letra, junto con la barra que
+tiene al lado.
+
+Límites que conviene conocer: un espacio tecleado donde empieza una línea no
+ocupa sitio en un título que un diseño pinta con el compositor de chino y
+japonés; un Retroceso no elimina una imagen, una tabla o una fórmula que
+esté entre dos párrafos.
 
 ## El editor de páginas
 

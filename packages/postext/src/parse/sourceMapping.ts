@@ -297,12 +297,17 @@ export function computeSourceMap(
       // (a title, a snippet) — with the spaces and the one newline after it
       // that the break swallowed, but not the next line's indentation — or
       // for a backslash ending a line (a snippet).
+      let typedAfter = 0;
+      if (typed) while (plainText.charCodeAt(p + 1 + typedAfter) === 0x20) typedAfter++;
       const breakAt = (i: number): number => {
         if (markdown[i] !== '\\') return 0;
         if (markdown[i + 1] === '\\') {
           let j = i + 2;
           while (j < blockSrcEnd && (markdown[j] === ' ' || markdown[j] === '\t')) j++;
-          if (markdown[j] === '\r' && markdown[j + 1] === '\n') j += 2;
+          // The spaces typed after the break on its line, or that end the
+          // block, are text (#1809): the last ones of the run.
+          if (typed && (j >= blockSrcEnd || (markdown[j] !== '\n' && markdown[j] !== '\r'))) j = Math.max(i + 2, j - typedAfter);
+          else if (markdown[j] === '\r' && markdown[j + 1] === '\n') j += 2;
           else if (markdown[j] === '\n') j++;
           return j - i;
         }
@@ -319,6 +324,8 @@ export function computeSourceMap(
       }
       map[p] = r;
       r += breakAt(r);
+      // Those a line begins with stand after its indentation's last tab.
+      if (typedAfter > 0 && !quoted && markdown.charCodeAt(r - 1) === 0x0a) r += typedStart(markdown.slice(r, Math.min(blockSrcEnd, r + 64)));
       continue;
     }
     // The tie of `Eq.~\eqref{…}` (#530) is the no-break space before the
@@ -346,7 +353,7 @@ export function computeSourceMap(
         r++;
         // The space after the mark is the mark's (#1805).
         if (typed && (markdown.charCodeAt(r) === 0x20 || markdown.charCodeAt(r) === 0x09)) r++;
-        if (p < lead) r += typedStart(markdown.slice(r, Math.min(blockSrcEnd, r + 64)));
+        if (p < lead || opensBrokenLine(plainText, p)) r += typedStart(markdown.slice(r, Math.min(blockSrcEnd, r + 64)));
         continue;
       }
       if (rc === 0x3a) {
@@ -381,6 +388,14 @@ export function computeSourceMap(
     }
   }
   return map;
+}
+
+/** Whether character `p` of a text is one of the spaces typed right after
+ *  a forced break (#1809). */
+function opensBrokenLine(plainText: string, p: number): boolean {
+  let k = p;
+  while (k >= 0 && plainText.charCodeAt(k) === 0x20) k--;
+  return k >= 0 && k < p && plainText[k] === BREAK_PLACEHOLDER;
 }
 
 /** Whether only indentation stands between `r` and the start of its line

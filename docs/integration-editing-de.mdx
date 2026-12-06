@@ -106,6 +106,13 @@ Leerzeichen, mit denen ein Block beginnt, und ein geschütztes Leerzeichen an
 einem der beiden Enden eines Blocks wurde mit der Option und ohne sie
 verworfen.)
 
+Ebenso bleiben die Leerzeichen erhalten, die am Anfang der Zeile nach einem
+erzwungenen Umbruch getippt werden: nach einem umgekehrten Schrägstrich am
+Zeilenende die, mit denen die nächste Zeile beginnt; nach `\\` die nach dem
+ersten, das den Umbruch wie im Druck abschließt. Der Druck liest sie alle
+als Teil des Umbruchs. (Bis postext 1.108 verwarf das Bearbeitungslayout
+auch sie.)
+
 Im Markdown ist ein leerer Absatz zwei weitere Zeilenvorschübe:
 `One\n\n\n\nTwo` ist One, ein leerer Absatz und Two, und ein Text, der auf
 `\n\n` endet, endet mit einem leeren Absatz. Tabellenzellen sind Text einer
@@ -159,11 +166,15 @@ seinem Offset eine Zeile umbricht. Der Betrachter scrollt nur so weit, wie
 nötig ist, damit die Zeile des Cursors im Bild bleibt. `--pv-caret` und
 `--pv-caret-width` bestimmen sein Aussehen.
 
-Ein Titel, den ein Design zeichnet (das Band, mit dem ein Kapitel beginnt,
-die Seite eines Teils, eine Überschrift in ihrem eigenen Design), erhält den
-Cursor in seiner eigenen Zeile, am Zeichen, und die Tasten durchlaufen ihn
-wie einen Absatz. Die Nummer und die Beschriftung, die das Design daneben
-schreibt, haben keinen Halt für den Cursor.
+Ein Titel, den ein Design zeichnet (das Band, mit dem ein Kapitel beginnt, die
+Seite eines Teils, eine Überschrift in ihrem eigenen Design), erhält den
+Cursor in seiner eigenen Zeile, am Zeichen, und die Tasten durchlaufen ihn wie
+einen Absatz. Die Nummer und die Beschriftung, die das Design daneben
+schreibt, haben keinen Halt für den Cursor. In einer Schrift, die ihre
+Buchstaben verbindet (Arabisch, Syrisch), hat jeder Buchstabe eines solchen
+Titels seinen eigenen Platz, gemessen in der Form, die der Buchstabe im Wort
+annimmt, und Buchstaben, die eine Schrift als eine einzige Glyphe setzt,
+teilen sich deren Breite.
 
 Der Text, den eine Übung setzt, erhält den Cursor auf dieselbe Weise: Ihre
 Aufgabenstellung, ihre Optionen, die beiden Seiten eines zu verbindenden
@@ -334,9 +345,19 @@ Auswahl oder nehmen sie von einer Auswahl, die sie schon hat. Ein Einfügen
 ist reiner Text, es sei denn, `{ syntax: 'markdown' }` sagt, dass der Text
 Markdown ist.
 
-Grenzen, die Sie kennen sollten: Ein direkt nach einem erzwungenen Umbruch
-getipptes Leerzeichen nimmt keinen Platz ein; eine Rücktaste entfernt kein Bild, keine
-Tabelle und keine Formel, die zwischen zwei Absätzen steht.
+Zwischen den Buchstaben eines Chips (`:chip[…]`) und eines Worts im Wortkasten
+einer Übung (`::bank[…]`) kommt Text Buchstabe für Buchstabe in die Klammern
+und aus ihnen heraus. Der Rand des Kastens eines Chips ist kein Zeichen: Eine
+Rücktaste direkt hinter dem Kasten nimmt den letzten Buchstaben des Chips,
+eine an seinem ersten Buchstaben nimmt, was vor dem Kasten steht, und der Chip
+geht mit seinem letzten Buchstaben. Die Wörter eines Wortkastens stehen für
+sich: Eine Rücktaste am Anfang eines Worts nimmt nichts, und ein Wort geht mit
+seinem letzten Buchstaben, samt dem Strich daneben.
+
+Grenzen, die Sie kennen sollten: Ein am Anfang einer Zeile getipptes
+Leerzeichen nimmt in einem Titel, den ein Design mit dem Setzer für
+Chinesisch und Japanisch zeichnet, keinen Platz ein; eine Rücktaste entfernt
+kein Bild, keine Tabelle und keine Formel, die zwischen zwei Absätzen steht.
 
 ## Der Seiteneditor
 

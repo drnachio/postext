@@ -1,5 +1,5 @@
 import type { VDTBlock, VDTDesignTextBlock, VDTDocument } from '../vdt.js';
-import { measureInLanguage } from './measureLanguage.js';
+import { prefixShares } from './bandPrefix.js';
 import { fontPx } from './fontPx.js';
 
 /**
@@ -159,8 +159,10 @@ export function bandLineBoxes(block: VDTDesignTextBlock, lang?: string): BandLin
   let pos = 0;
   return lines.map((l) => {
     // Wrapping trims spaces and breaks at newlines: skip them, then find the
-    // line's text at (or after) the cursor.
-    while (pos < title.length && /\s/.test(title[pos]!)) pos++;
+    // line's text at (or after) the cursor. A line that opens with spaces
+    // of the title (the editing layout's, #1805, #1809) keeps them.
+    const opens = /^[^\S\n]/.test(l.text);
+    while (pos < title.length && /\s/.test(title[pos]!) && !(opens && title.startsWith(l.text, pos))) pos++;
     const at = l.text.length > 0 ? title.indexOf(l.text, pos) : pos;
     const plainStart = at >= 0 ? at : pos;
     pos = plainStart + l.text.length;
@@ -180,15 +182,13 @@ export function bandLineBoxes(block: VDTDesignTextBlock, lang?: string): BandLin
 /** Width of the first `chars` characters of a line, measured with its font
  *  in the language the layout measured the line in ({@link BandLineBox.lang})
  *  and scaled so the whole text spans the laid-out line width (absorbing
- *  letter-spacing or kerning applied by the layout). */
+ *  letter-spacing or kerning applied by the layout). Joined letters are
+ *  measured in the form they take inside the word ({@link prefixShares}). */
 function prefixWidth(box: BandLineBox, chars: number): number {
   const n = Math.max(0, Math.min(box.text.length, chars));
   if (box.text.length === 0) return 0;
-  const full = measureInLanguage(box.lang, box.text, box.font);
-  if (full === null || !(full > 0)) return (n / box.text.length) * box.width;
-  const prefix = measureInLanguage(box.lang, box.text.slice(0, n), box.font);
-  if (prefix === null) return (n / box.text.length) * box.width;
-  return (prefix / full) * box.width;
+  const shares = prefixShares(box.lang, box.text, box.font);
+  return (shares ? shares[n]! : n / box.text.length) * box.width;
 }
 
 /** X coordinate of the caret placed before character `chars` of the line. */

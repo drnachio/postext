@@ -106,6 +106,13 @@ les espaces par lesquelles commence un bloc, et une espace insécable à l’une
 ou l’autre extrémité d’un bloc était supprimée avec l’option comme sans
 elle.)
 
+Les espaces tapées là où commence la ligne qui suit un saut de ligne forcé
+sont conservées de même : après une barre oblique inverse qui termine une
+ligne, celles par lesquelles commence la ligne suivante ; après `\\`, celles
+qui suivent la première, qui clôt le saut comme à l’impression. L’impression
+les lit toutes comme une partie du saut. (Jusqu’à postext 1.108, la mise en
+page d’édition les supprimait aussi.)
+
 En Markdown, un paragraphe vide, ce sont deux sauts de ligne de plus :
 `One\n\n\n\nTwo` donne One, un paragraphe vide et Two, et un texte qui finit
 par `\n\n` finit par un paragraphe vide. Les cellules d’un tableau sont le
@@ -160,11 +167,14 @@ quand une ligne se coupe à sa position. La visionneuse ne défile que du strict
 nécessaire pour garder visible la ligne du curseur. `--pv-caret` et
 `--pv-caret-width` règlent son apparence.
 
-Un titre peint par un design (le bandeau qui ouvre un chapitre, la page
-d’une partie, un titre dessiné avec son propre design) reçoit le curseur sur
-sa propre ligne, au caractère, et les touches le parcourent comme un
-paragraphe. Le numéro et le libellé que le design écrit à côté n’ont pas
-d’arrêt de curseur.
+Un titre peint par un design (le bandeau qui ouvre un chapitre, la page d’une
+partie, un titre dessiné avec son propre design) reçoit le curseur sur sa
+propre ligne, au caractère, et les touches le parcourent comme un paragraphe.
+Le numéro et le libellé que le design écrit à côté n’ont pas d’arrêt de
+curseur. Dans une écriture qui lie ses lettres (arabe, syriaque), chaque
+lettre d’un tel titre a sa propre place, mesurée dans la forme que la lettre
+prend à l’intérieur de son mot, et les lettres qu’une police compose en un
+seul glyphe s’en partagent la largeur.
 
 Le texte que compose un exercice reçoit le curseur de la même façon : son
 énoncé, ses options, les deux côtés d’une paire à relier, les éléments à
@@ -333,9 +343,19 @@ arrière en début de paragraphe le joint au précédent. `formatBold` et
 sélection qui les porte. Un collage est du texte brut, sauf si
 `{ syntax: 'markdown' }` dit que le texte est du Markdown.
 
-Des limites à connaître : une espace tapée juste après un saut de ligne
-forcé ne prend pas de place ; un Retour arrière ne retire pas une image, un
-tableau ou une formule placés entre deux paragraphes.
+Parmi les lettres d’une puce de texte (`:chip[…]`) et d’un mot de la banque
+d’un exercice (`::bank[…]`), le texte entre dans les crochets et en sort
+lettre par lettre. Le bord de la boîte d’une puce n’est pas un caractère : un
+Retour arrière juste après la boîte emporte la dernière lettre de la puce, un
+autre sur sa première lettre emporte ce qui se trouve avant la boîte, et la
+puce s’en va avec sa dernière lettre. Les mots d’une banque restent séparés :
+un Retour arrière là où commence un mot n’emporte rien, et un mot s’en va avec
+sa dernière lettre, ainsi que la barre qui le borde.
+
+Des limites à connaître : une espace tapée là où commence une ligne ne prend
+pas de place dans un titre peint par un design avec le compositeur chinois
+et japonais ; un Retour arrière ne retire pas une image, un tableau ou une
+formule placés entre deux paragraphes.
 
 ## L’éditeur de pages
 

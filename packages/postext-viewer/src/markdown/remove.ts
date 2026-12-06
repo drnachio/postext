@@ -96,7 +96,7 @@ function removeAcross(r: Read, A: number, i: number, B: number, j: number, ctx: 
       const s = b.sourceMap[k]!;
       const hard = md[s] === '\\' && (md[s + 1] === '\n' || md[s + 1] === '\r');
       if (md[s] !== '\n' && md[s] !== '\r' && !hard) continue;
-      const text = hard ? (oneLine ? '\\\\' : `\\\n${prefix}`) : oneLine ? ' ' : `\n${prefix}`;
+      const text = hard ? (oneLine ? '\\\\ ' : `\\\n${prefix}`) : oneLine ? ' ' : `\n${prefix}`;
       edits.push({ start: mb.start[k]!, end: mb.end[k]!, text });
     }
   }

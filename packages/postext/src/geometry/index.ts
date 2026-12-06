@@ -24,6 +24,7 @@ export { moveCaret, caretNear, caretLineRange } from './caretMove.js';
 export type { CaretMove, CaretMoveOptions, CaretMoved, CaretNearOptions } from './caretMove.js';
 export { caretBlocks, caretRuns, caretSpot, caretSpotNear, spotCaret, spotOffset } from './caretText.js';
 export type { CaretAffinity, CaretPosition, CaretScope, CaretRun, CaretSpot } from './caretText.js';
+export { chipTextAt } from './caretPieces.js';
 export { blockFrameMatrix, blockPointShown, intoBlockSpace, fromBlockSpace, toBalloonFrame, fromBalloonFrame } from './frameSpace.js';
 export type { FrameAffine, FramePoint, ComposedPageLike } from './frameSpace.js';
 export { documentShapingLanguage, measureInLanguage } from './measureLanguage.js';

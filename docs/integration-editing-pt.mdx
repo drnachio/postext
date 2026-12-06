@@ -104,6 +104,13 @@ postext 1.107, a diagramação para edição descartava os espaços com que um
 bloco começa, e um espaço inseparável em qualquer das duas pontas de um
 bloco era descartado com a opção e sem ela.)
 
+Também são mantidos os espaços digitados onde começa a linha que vem depois
+de uma quebra forçada: depois de uma barra invertida que termina uma linha,
+os espaços com que a linha seguinte começa; depois de `\\`, os que vêm após
+o primeiro, que fecha a quebra como na impressão. A impressão lê todos eles
+como parte da quebra. (Até o postext 1.108, a diagramação para edição também
+os descartava.)
+
 No Markdown, um parágrafo vazio são mais duas quebras de linha:
 `One\n\n\n\nTwo` é One, um parágrafo vazio e Two, e um texto que termina em
 `\n\n` termina em um parágrafo vazio. As células de tabela são texto de um
@@ -158,10 +165,14 @@ quebra na posição dele. O visualizador rola o mínimo necessário para manter
 a linha do cursor à vista. `--pv-caret` e `--pv-caret-width` definem a
 aparência dele.
 
-Um título pintado por um design (a faixa com que um capítulo abre, a página
-de uma parte, um título desenhado com seu próprio design) recebe o cursor em
-sua própria linha, no caractere, e as teclas o percorrem como um parágrafo.
-O número e o rótulo que o design escreve ao lado não têm parada de cursor.
+Um título pintado por um design (a faixa com que um capítulo abre, a página de
+uma parte, um título desenhado com seu próprio design) recebe o cursor em sua
+própria linha, no caractere, e as teclas o percorrem como um parágrafo. O
+número e o rótulo que o design escreve ao lado não têm parada de cursor. Em
+uma escrita que une suas letras (árabe, siríaco), cada letra de um título
+assim tem seu próprio lugar, medido na forma que a letra toma dentro da
+palavra, e as letras que uma fonte compõe como um só glifo dividem a largura
+dele.
 
 O texto que um exercício compõe recebe o cursor do mesmo modo: seu
 enunciado, suas opções, os dois lados de um par a ligar, os itens a ordenar
@@ -327,9 +338,19 @@ sistema). Um Backspace no começo de um parágrafo o junta ao anterior.
 de uma seleção que já a tem. Uma colagem é texto puro, a menos que
 `{ syntax: 'markdown' }` diga que o texto é Markdown.
 
-Limites que convém conhecer: um espaço digitado logo depois de uma quebra
-forçada não ocupa lugar; um Backspace não remove uma imagem, uma tabela ou uma
-fórmula que esteja entre dois parágrafos.
+Entre as letras de um chip (`:chip[…]`) e de uma palavra do banco de um
+exercício (`::bank[…]`), o texto entra nos colchetes e sai deles letra por
+letra. A borda da caixa de um chip não é um caractere: um Backspace logo
+depois da caixa leva a última letra do chip, um na primeira letra leva o que
+está antes da caixa, e o chip vai embora com sua última letra. As palavras de
+um banco ficam separadas: um Backspace onde uma palavra começa não leva nada,
+e uma palavra vai embora com sua última letra, junto com a barra que tem ao
+lado.
+
+Limites que convém conhecer: um espaço digitado onde uma linha começa não
+ocupa lugar em um título pintado por um design com o compositor de chinês e
+japonês; um Backspace não remove uma imagem, uma tabela ou uma fórmula que
+esteja entre dois parágrafos.
 
 ## O editor de páginas
 

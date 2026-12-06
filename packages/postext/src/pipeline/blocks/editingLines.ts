@@ -25,6 +25,11 @@
 // wide as a space and never stretched, and set back to spaces once the
 // lines are cut. A line that holds nothing but spaces is an empty line
 // whose spaces hang.
+//
+// Spaces after a forced break (#1809). The line a forced break opens is
+// broken on its own, as a paragraph is, so the spaces typed where it
+// begins go the same way: no-break spaces while the lines are cut, spaces
+// again once they are.
 import type { ContentBlock, InlineSpan } from '../../parse/index.js';
 import { BREAK_PLACEHOLDER } from '../../parse/inlineFormatting.js';
 import type { MeasuredBlock } from '../../measure/index.js';
@@ -53,9 +58,30 @@ function emptyLineStarts(text: string): number[] {
   const lead = openingSpaces(text);
   if (lead === text.length || text[lead] === BREAK_PLACEHOLDER) at.push(0);
   for (let i = text.indexOf(BREAK_PLACEHOLDER); i !== -1; i = text.indexOf(BREAK_PLACEHOLDER, i + 1)) {
-    if (i + 1 === text.length || text[i + 1] === BREAK_PLACEHOLDER) at.push(i + 1);
+    const next = i + 1 + spacesAt(text, i + 1);
+    if (next === text.length || text[next] === BREAK_PLACEHOLDER) at.push(i + 1);
   }
   return at;
+}
+
+/** How many spaces `text` holds from `from` on. */
+function spacesAt(text: string, from: number): number {
+  let n = 0;
+  while (text.charCodeAt(from + n) === SPACE) n++;
+  return n;
+}
+
+/** The spaces typed where a line begins after each forced break of
+ *  `text`, in order (#1809): none where the line holds nothing else, and
+ *  its spaces hang. */
+function brokenLineSpaces(text: string): number[] {
+  const counts: number[] = [];
+  for (let i = text.indexOf(BREAK_PLACEHOLDER); i !== -1; i = text.indexOf(BREAK_PLACEHOLDER, i + 1)) {
+    const n = spacesAt(text, i + 1);
+    const next = i + 1 + n;
+    counts.push(next === text.length || text[next] === BREAK_PLACEHOLDER ? 0 : n);
+  }
+  return counts;
 }
 
 /** Characters `[from, to)` of `span`, its links cut to them. */
@@ -108,18 +134,36 @@ export function withEmptyLineFills(block: ContentBlock): ContentBlock {
   return { ...block, spans };
 }
 
-/** `block` with the `count` spaces its text opens with as no-break
- *  spaces: what a line keeps where it starts. */
-function withOpeningSpaces(block: ContentBlock, count: number): ContentBlock {
+/** `block` with the `count` spaces its text opens with, and the `broken`
+ *  ones after each of its forced breaks, as no-break spaces: what a line
+ *  keeps where it starts. */
+function withOpeningSpaces(block: ContentBlock, count: number, broken: readonly number[]): ContentBlock {
+  const text = block.text.split('');
+  for (let k = 0; k < count; k++) text[k] = NO_BREAK_SPACE;
+  let n = 0;
+  for (let i = block.text.indexOf(BREAK_PLACEHOLDER); i !== -1; i = block.text.indexOf(BREAK_PLACEHOLDER, i + 1)) {
+    for (let k = 0; k < (broken[n] ?? 0); k++) text[i + 1 + k] = NO_BREAK_SPACE;
+    n++;
+  }
+  // The spans are walked by their own text: one set whole (a reference)
+  // holds other characters than the block's text does at its place.
   let left = count;
+  let nth = 0;
   const spans = block.spans.map((span) => {
-    if (left === 0 || span.inserted) return span;
-    const n = Math.min(left, openingSpaces(span.text));
-    // A span that is not all spaces ends the run.
-    left = n === span.text.length ? left - n : 0;
-    return n === 0 ? span : { ...span, text: NO_BREAK_SPACE.repeat(n) + span.text.slice(n) };
+    if (span.inserted || (left === 0 && !span.text.includes(BREAK_PLACEHOLDER))) return span;
+    const chars = span.text.split('');
+    let changed = false;
+    for (let k = 0; k < chars.length; k++) {
+      if (chars[k] === BREAK_PLACEHOLDER) left = broken[nth++] ?? 0;
+      else if (left > 0 && chars[k] === ' ') {
+        chars[k] = NO_BREAK_SPACE;
+        left--;
+        changed = true;
+      } else left = 0;
+    }
+    return changed ? { ...span, text: chars.join('') } : span;
   });
-  return { ...block, text: NO_BREAK_SPACE.repeat(count) + block.text.slice(count), spans };
+  return { ...block, text: text.join(''), spans };
 }
 
 /** A run of spaces, or a space before a forced break: spaces a line of
@@ -138,20 +182,21 @@ const INNER_SPACES_RE = new RegExp(` {2}| ${BREAK_PLACEHOLDER}`);
  * (`opening` of them) go as no-break spaces down either path: one typed
  * where a paragraph begins moves its text and sets its lines no other way.
  */
-export function editingMeasure(block: ContentBlock): { block: ContentBlock; formatted: boolean; opening: number } {
+export function editingMeasure(block: ContentBlock): { block: ContentBlock; formatted: boolean; opening: number; broken: number[] } {
   const text = block.text;
   const empty = emptyLineStarts(text).length > 0;
   // The spaces of a first line that holds nothing else hang after it.
   const opening = empty && emptyLineStarts(text)[0] === 0 ? 0 : openingSpaces(text);
-  const opened = opening > 0 ? withOpeningSpaces(block, opening) : block;
+  const broken = brokenLineSpaces(text);
+  const opened = opening > 0 || broken.some((n) => n > 0) ? withOpeningSpaces(block, opening, broken) : block;
   let end = text.length;
   while (end > 0 && text.charCodeAt(end - 1) === SPACE) end--;
   if (end > 0 && (end < text.length || opening > 0) && !INNER_SPACES_RE.test(text.slice(opening, end)) && !empty) {
-    if (end === text.length) return { block: opened, formatted: false, opening };
+    if (end === text.length) return { block: opened, formatted: false, opening, broken };
     const spans = withoutEndSpaces(opened.spans, text.length - end);
-    if (spans) return { block: { ...opened, text: opened.text.slice(0, end), spans }, formatted: false, opening };
+    if (spans) return { block: { ...opened, text: opened.text.slice(0, end), spans }, formatted: false, opening, broken };
   }
-  return { block: withEmptyLineFills(opened), formatted: true, opening };
+  return { block: withEmptyLineFills(opened), formatted: true, opening, broken };
 }
 
 /** `spans` without the `count` spaces that end their text, or undefined
@@ -263,12 +308,22 @@ function restoreOpeningSpaces(line: VDTLine, count: number, advance: number): vo
 /**
  * The lines of a flagged block as cut by a measurer, set for the editing
  * layout: the placeholder lines emptied, the runs of spaces in single
- * spaces, the `opening` spaces the text opens with as spaces again, each
- * as wide as a no-break space of the block's face (`font`, `tracking`).
+ * spaces, the `opening` spaces the text opens with and the `broken` ones
+ * after each forced break as spaces again, each as wide as a no-break
+ * space of the block's face (`font`, `tracking`).
  * Before the lines are mirrored, shifted, linked and stamped.
  */
-export function settleEditingLines(measured: MeasuredBlock, opening = 0, font = '', tracking = 0): MeasuredBlock {
-  if (opening > 0 && measured.lines.length > 0) restoreOpeningSpaces(measured.lines[0]!, opening, font === '' ? 0 : textWidth(NO_BREAK_SPACE, font, false) + tracking);
+export function settleEditingLines(measured: MeasuredBlock, opening = 0, font = '', tracking = 0, broken: readonly number[] = []): MeasuredBlock {
+  const advance = font === '' ? 0 : textWidth(NO_BREAK_SPACE, font, false) + tracking;
+  if (opening > 0 && measured.lines.length > 0) restoreOpeningSpaces(measured.lines[0]!, opening, advance);
+  // The line after the nth forced break is the one after the nth line
+  // that ends at one (`hardBreak`).
+  let nth = 0;
+  for (let i = 0; i + 1 < measured.lines.length && nth < broken.length; i++) {
+    if (!measured.lines[i]!.hardBreak) continue;
+    if (broken[nth]! > 0) restoreOpeningSpaces(measured.lines[i + 1]!, broken[nth]!, advance);
+    nth++;
+  }
   for (const line of measured.lines) {
     if (isFillLine(line)) {
       line.segments = [{ kind: 'text', text: '', width: 0, inserted: true }];

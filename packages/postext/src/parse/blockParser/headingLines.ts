@@ -86,7 +86,11 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
         srcEnd = contentAbsStart + headingRawContent.length;
       }
       // `\\` marks a forced line break in the title (see BREAK_PLACEHOLDER).
-      headingRawContent = headingRawContent.replace(TITLE_BREAK_RE, BREAK_PLACEHOLDER);
+      // In the editing layout the spaces after it past the first are typed
+      // text (#1809).
+      headingRawContent = editing
+        ? headingRawContent.replace(TITLE_BREAK_RE, (m: string) => BREAK_PLACEHOLDER + ' '.repeat(Math.max(0, m.length - m.indexOf('\\') - 3)))
+        : headingRawContent.replace(TITLE_BREAK_RE, BREAK_PLACEHOLDER);
       // A backslash before a block marker the title begins with (`# \# x`)
       // sets the marker as text, as at the start of a paragraph (#1795).
       headingRawContent = markerEscaped(headingRawContent);
@@ -127,7 +131,7 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
         ...(attrSources ? { attrSources } : {}),
         ...(titleBreaks.length > 0 ? { titleBreaks } : {}),
         ...(headingSlot ? { slot: headingSlot } : {}),
-        ...(editing && keepsSpaces(mapping.text) ? { editing: true as const } : {}),
+        ...(editing && (keepsSpaces(mapping.text) || mapping.text.includes(`${BREAK_PLACEHOLDER} `)) ? { editing: true as const } : {}),
         sourceStart: srcStart,
         sourceEnd: srcEnd,
         sourceMap: mapping.sourceMap,

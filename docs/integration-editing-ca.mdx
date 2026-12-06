@@ -103,6 +103,13 @@ mostra a la maquetació d'edició i es descarta a la impremta. (Fins a postext
 i un espai de no separació en qualsevol dels dos extrems d'un bloc es
 descartava amb l'opció i sense.)
 
+També es conserven els espais teclejats on comença la línia que segueix un
+salt forçat: després d'una barra inversa que acaba una línia, els espais amb
+què comença la línia següent; després de `\\`, els que segueixen el primer,
+que tanca el salt com a la impremta. La impremta els llegeix tots com a part
+del salt. (Fins a postext 1.108 la maquetació d'edició també els
+descartava.)
+
 En Markdown un paràgraf buit són dos salts de línia més: `One\n\n\n\nTwo` és
 One, un paràgraf buit i Two, i un text que acaba en `\n\n` acaba en un
 paràgraf buit. Les cel·les d'una taula són text d'un recurs i no admeten
@@ -158,10 +165,13 @@ la línia del cursor continuï a la vista. `--pv-caret` i `--pv-caret-width`
 en fixen l'aspecte.
 
 Un títol que pinta un disseny (la banda amb què obre un capítol, la pàgina
-d'una part, un encapçalament dibuixat amb el seu propi disseny) rep el
-cursor a la seva pròpia línia, al caràcter, i les tecles el recorren com un
-paràgraf. El número i l'etiqueta que el disseny escriu al costat no tenen
-parada de cursor.
+d'una part, un encapçalament dibuixat amb el seu propi disseny) rep el cursor
+a la seva pròpia línia, al caràcter, i les tecles el recorren com un paràgraf.
+El número i l'etiqueta que el disseny escriu al costat no tenen parada de
+cursor. En una escriptura que uneix les lletres (àrab, siríac) cada lletra
+d'un títol així té el seu propi lloc, mesurat en la forma que la lletra pren
+dins de la paraula, i les lletres que un tipus compon com un sol glif se'n
+reparteixen l'amplada.
 
 El text que compon un exercici rep el cursor de la mateixa manera: el seu
 enunciat, les seves opcions, els dos costats d'una parella per unir, els
@@ -329,9 +339,19 @@ sistema). Un Retrocés al començament d'un paràgraf l'uneix amb l'anterior.
 els treuen d'una selecció que ja els té. Una enganxada és text pla, tret que
 `{ syntax: 'markdown' }` digui que el text és Markdown.
 
-Límits que convé conèixer: un espai teclejat just després d'un salt forçat
-no ocupa lloc; un Retrocés no treu una imatge, una taula o una
-fórmula que hi hagi entre dos paràgrafs.
+Entre les lletres d'un xip (`:chip[…]`) i d'una paraula del banc d'un exercici
+(`::bank[…]`), el text entra als claudàtors i en surt lletra a lletra. La vora
+de la caixa d'un xip no és un caràcter: un Retrocés just després de la caixa
+s'endú l'última lletra del xip, un a la primera lletra s'endú el que hi ha
+abans de la caixa, i el xip se'n va amb la seva última lletra. Les paraules
+d'un banc van separades: un Retrocés on comença una paraula no s'endú res, i
+una paraula se'n va amb la seva última lletra, juntament amb la barra que té
+al costat.
+
+Límits que convé conèixer: un espai teclejat on comença una línia no ocupa
+lloc en un títol que un disseny pinta amb el compositor de xinès i japonès;
+un Retrocés no treu una imatge, una taula o una fórmula que hi hagi entre
+dos paràgrafs.
 
 ## L'editor de pàgines
 

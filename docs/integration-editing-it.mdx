@@ -104,6 +104,13 @@ in stampa. (Fino a postext 1.107 l’impaginazione per la modifica scartava
 gli spazi con cui comincia un blocco, e uno spazio non separabile a una
 delle due estremità di un blocco veniva scartato con l’opzione e senza.)
 
+Si conservano allo stesso modo gli spazi digitati dove comincia la riga che
+segue un’interruzione forzata: dopo una barra rovesciata che chiude una
+riga, quelli con cui comincia la riga successiva; dopo `\\`, quelli che
+seguono il primo, che chiude l’interruzione come in stampa. La stampa li
+legge tutti come parte dell’interruzione. (Fino a postext 1.108
+l’impaginazione per la modifica scartava anche questi.)
+
 In Markdown un paragrafo vuoto sono due ritorni a capo in più:
 `One\n\n\n\nTwo` è One, un paragrafo vuoto e Two, e un testo che finisce con
 `\n\n` finisce con un paragrafo vuoto. Le celle di una tabella sono testo di
@@ -161,8 +168,11 @@ serve a tenere in vista la riga del cursore. `--pv-caret` e
 Un titolo dipinto da un design (la fascia con cui si apre un capitolo, la
 pagina di una parte, un titolo disegnato con il proprio design) riceve il
 cursore sulla propria riga, al carattere, e i tasti lo percorrono come un
-paragrafo. Il numero e l’etichetta che il design scrive accanto non hanno
-una fermata del cursore.
+paragrafo. Il numero e l’etichetta che il design scrive accanto non hanno una
+fermata del cursore. In una scrittura che lega le sue lettere (arabo, siriaco)
+ogni lettera di un titolo così ha un posto suo, misurato nella forma che la
+lettera prende dentro la parola, e le lettere che un carattere compone come un
+solo glifo se ne dividono la larghezza.
 
 Il testo composto da un esercizio riceve il cursore allo stesso modo: la
 consegna, le opzioni, i due lati di una coppia da collegare, gli elementi da
@@ -336,9 +346,19 @@ nei loro marcatori, oppure li tolgono da una selezione che li ha. Un incolla
 è testo semplice, a meno che `{ syntax: 'markdown' }` dica che il testo è
 Markdown.
 
-Limiti da conoscere: uno spazio digitato subito dopo un’interruzione
-forzata non occupa posto; un Backspace non toglie un’immagine, una tabella o una
-formula che sta tra due paragrafi.
+Tra le lettere di un chip (`:chip[…]`) e di una parola della banca di un
+esercizio (`::bank[…]`), il testo entra nelle parentesi quadre e ne esce
+lettera per lettera. Il bordo del riquadro di un chip non è un carattere: un
+Backspace subito dopo il riquadro toglie l’ultima lettera del chip, uno sulla
+sua prima lettera toglie ciò che sta prima del riquadro, e il chip se ne va
+con la sua ultima lettera. Le parole di una banca restano separate: un
+Backspace dove comincia una parola non toglie nulla, e una parola se ne va con
+la sua ultima lettera, insieme alla barra che ha accanto.
+
+Limiti da conoscere: uno spazio digitato dove comincia una riga non occupa
+posto in un titolo dipinto da un design con il compositore per cinese e
+giapponese; un Backspace non toglie un’immagine, una tabella o una formula
+che sta tra due paragrafi.
 
 ## L’editor di pagina
 

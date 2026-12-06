@@ -220,6 +220,8 @@ function markedTitle(
   titleLength: number,
   title: string,
   expected: string,
+  /** The spaces after a break are typed text (see `applyTitleBreaks`). */
+  typed = false,
 ): string | undefined {
   let tChars = chars.slice();
   let tFlags = flags.slice();
@@ -233,7 +235,7 @@ function markedTitle(
       while (a >= 0 && (tChars[a] === ' ' || tChars[a] === '\t')) a--;
       let b = i + 1;
       while (b < tChars.length && (tChars[b] === ' ' || tChars[b] === '\t')) b++;
-      return tChars[a] !== '\n' && tChars[b] !== '\n';
+      return (typed || tChars[a] !== '\n') && tChars[b] !== '\n';
     });
     tFlags = tFlags.filter((_, i) => keep[i]);
     tChars = tChars.filter((_, i) => keep[i]);
@@ -349,7 +351,11 @@ export function defaultOpenerTitle(
     }
   }
   const title = chars.join('').slice(drop);
-  const titleText = applyTitleBreaks(title, titleBreaks, titleLength);
+  // A space after a forced break is one a chip left there, or one the
+  // editing layout keeps as typed (#1809): print reads the spaces after a
+  // break as part of it, so its titles hold none.
+  const typed = removedAt.length === 0;
+  const titleText = applyTitleBreaks(title, titleBreaks, titleLength, typed);
   // The heading's chips (#1162): the title with them, written as Markdown
   // a design text that reads inline marks sets them from. The plain title
   // leaves them out.
@@ -358,7 +364,7 @@ export function defaultOpenerTitle(
     if (marked !== undefined) return { titleText, marked, chips: true };
   }
   if (!hasMarks) return { titleText };
-  const marked = markedTitle(chars.slice(drop), flags.slice(drop), titleBreaks, titleLength, title, titleText);
+  const marked = markedTitle(chars.slice(drop), flags.slice(drop), titleBreaks, titleLength, title, titleText, typed);
   return marked === undefined ? { titleText } : { titleText, marked };
 }
 
