@@ -20,7 +20,7 @@ import type { BoundingBox, VDTBlock, VDTDesignTextBlock, VDTDocument, VDTLine, V
 import { flowToPage, pageToFlow } from '../vdt.js';
 import { pageComics } from '../comics/index.js';
 import { affinityAt, sidedCaretRect, type CaretAffinity } from './caretText.js';
-import { bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
+import { bandCaretTitles, bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
 import { balloonTextNearest, balloonTextRangeRects } from './balloonText.js';
 import { blockFrameMatrix, fromBalloonFrame, fromBlockSpace, type FramePoint } from './frameSpace.js';
 import { documentShapingLanguage } from './measureLanguage.js';
@@ -245,7 +245,8 @@ export function rangeRects(doc: VDTDocument, range: TextRange, options?: TextGeo
     const mirrored = isMirroredPage(doc, pageIndex);
     // Band titles, comic lettering: the document's own text only.
     const titles = own ? bandTitleBlocks(doc, pageIndex) : [];
-    if (own) out.push(...bandRects(doc, pageIndex, titles, range, lang), ...balloonRects(doc, pageIndex, range, lang));
+    const drawn = own ? bandCaretTitles(doc).filter((t) => t.pageIndex === pageIndex).map((t) => t.title) : [];
+    if (own) out.push(...bandRects(doc, pageIndex, drawn, range, lang), ...balloonRects(doc, pageIndex, range, lang));
     for (const block of doc.blocks) {
       if (block.pageIndex !== pageIndex || block.type === 'callout' || block.designOverlay) continue;
       if (isHiddenUnderBand(block, titles) || !inChapter(block, options)) continue;
@@ -297,16 +298,21 @@ export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectO
   };
   let nearestTitle: { pageIndex: number; title: VDTDesignTextBlock; distance: number } | undefined;
   if (own) {
-    for (let pageIndex = 0; pageIndex < doc.pages.length; pageIndex++) {
-      if (!onPages(pageIndex, options)) continue;
-      for (const title of bandTitleBlocks(doc, pageIndex)) {
-        if (title.sourceStart === undefined || title.sourceEnd === undefined) continue;
-        const distance = offset < title.sourceStart ? title.sourceStart - offset : offset > title.sourceEnd ? offset - title.sourceEnd : 0;
+    // The text that mirrors the offset's character first; then the title
+    // of the heading the offset is in (its marker, the space after it),
+    // never the number or the label the design writes over that heading's
+    // range (#1810).
+    const titles = bandCaretTitles(doc).filter((t) => onPages(t.pageIndex, options));
+    for (const reach of [false, true]) {
+      for (const t of titles) {
+        const start = reach ? t.start : t.title.sourceStart!;
+        const end = reach ? t.end : t.title.sourceEnd!;
+        const distance = offset < start ? start - offset : offset > end ? offset - end : 0;
         if (distance > 0) {
-          if (!nearestTitle || distance < nearestTitle.distance) nearestTitle = { pageIndex, title, distance };
+          if (reach && (!nearestTitle || distance < nearestTitle.distance)) nearestTitle = { pageIndex: t.pageIndex, title: t.title, distance };
           continue;
         }
-        const caret = inBand(pageIndex, title);
+        const caret = inBand(t.pageIndex, t.title);
         if (caret) return caret;
       }
     }

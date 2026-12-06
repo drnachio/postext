@@ -60,6 +60,73 @@ export function bandTitleOwner(title: VDTDesignTextBlock): string | undefined {
   return owners.get(title);
 }
 
+/** Whether a band text mirrors the characters of its source: it carries
+ *  a map of them. A text the design writes over a range (a chapter's
+ *  number, a label above the title) has none (#1810). */
+export function mirrorsSource(title: VDTDesignTextBlock): boolean {
+  return title.sourceMap !== undefined && title.sourceMap.length > 0;
+}
+
+/** A band text a caret and a selection are drawn on. */
+export interface BandCaretTitle {
+  pageIndex: number;
+  title: VDTDesignTextBlock;
+  /** The offsets whose caret is the title's: its own range, and for a
+   *  title that mirrors a heading the whole of the heading's, so the
+   *  marker written before the title goes to the title's start. */
+  start: number;
+  end: number;
+  /** The heading the design paints in the title's place: the one hidden
+   *  under the band, or the one whose overlay draws it. */
+  heading?: VDTBlock;
+  /** The title of a part, painted by the band of the part's page: no
+   *  heading stands for it among the blocks. */
+  part?: true;
+}
+
+const CARET_TITLES = new WeakMap<VDTDocument, BandCaretTitle[]>();
+
+/**
+ * The band texts of the document a caret and a selection are drawn on, in
+ * page order: those that mirror their characters, and one the design
+ * writes over a range only when no text of its page mirrors a piece of
+ * that range. The number and the label of a chapter opener take the
+ * heading's range, as its title does: the caret of the title's offsets is
+ * the title's (#1810).
+ */
+export function bandCaretTitles(doc: VDTDocument): readonly BandCaretTitle[] {
+  const held = CARET_TITLES.get(doc);
+  if (held) return held;
+  const headings = new Map<number, VDTBlock[]>();
+  for (const b of doc.blocks) {
+    if (b.type !== 'heading' || b.sourceStart === undefined || b.sourceEnd === undefined) continue;
+    const list = headings.get(b.pageIndex);
+    if (list) list.push(b);
+    else headings.set(b.pageIndex, [b]);
+  }
+  const out: BandCaretTitle[] = [];
+  for (let pageIndex = 0; pageIndex < doc.pages.length; pageIndex++) {
+    const page = doc.pages[pageIndex]!;
+    const titles = bandTitleBlocks(doc, pageIndex);
+    const mirrored = titles.filter(mirrorsSource);
+    for (const title of titles) {
+      const start = title.sourceStart!;
+      const end = title.sourceEnd!;
+      if (!mirrorsSource(title)) {
+        if (!mirrored.some((m) => m.sourceStart! >= start && m.sourceEnd! <= end)) out.push({ pageIndex, title, start, end });
+        continue;
+      }
+      const owner = bandTitleOwner(title);
+      const heading = headings.get(pageIndex)?.find((b) => (owner === undefined || b.id === owner) && b.sourceStart! <= start && b.sourceEnd! >= end);
+      if (heading) out.push({ pageIndex, title, start: Math.min(start, heading.sourceStart!), end: Math.max(end, heading.sourceEnd!), heading });
+      else if (page.partInfo && page.openerBand?.blocks.includes(title)) out.push({ pageIndex, title, start, end, part: true });
+      else out.push({ pageIndex, title, start, end });
+    }
+  }
+  CARET_TITLES.set(doc, out);
+  return out;
+}
+
 /** A flow heading rendered through an opener band keeps invisible lines
  *  under the band; its text is drawn by the band, so caret, selection and
  *  clicks should be routed through the band block instead. */

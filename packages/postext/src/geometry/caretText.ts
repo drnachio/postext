@@ -9,7 +9,8 @@
  */
 import type { VDTBlock, VDTDocument, VDTLine } from '../vdt.js';
 import { flowToPage } from '../vdt.js';
-import { bandTitleBlocks, isHiddenUnderBand } from './bandTitle.js';
+import { bandCaretTitles, bandTitleBlocks, isHiddenUnderBand, type BandCaretTitle } from './bandTitle.js';
+import { walkedTitle } from './bandCaret.js';
 import { blockFrameMatrix, fromBlockSpace, intoBlockSpace, type FramePoint } from './frameSpace.js';
 import { isMirroredPage, placeLineSegments, xInPlaced, type PlacedSegment } from './placement.js';
 import { sourceToPlainIndex, xForPlainInLine } from './textGeometry.js';
@@ -80,8 +81,35 @@ function indexOf(doc: VDTDocument): TextIndex {
   let index = INDEX.get(doc);
   if (index) return index;
   const blocks: VDTBlock[] = [];
+  const runs = new WeakMap<VDTLine, CaretRun[]>();
   const titles = new Map<number, ReturnType<typeof bandTitleBlocks>>();
+  // A heading a design paints (in a band, in its own overlay) is walked
+  // through the title the design set, in the heading's place (#1810).
+  // A part's title stands for no block: it is walked before the first
+  // text of its page or of a later one.
+  const painted = new Map<VDTBlock, BandCaretTitle[]>();
+  const parts: BandCaretTitle[] = [];
+  for (const t of bandCaretTitles(doc)) {
+    if (t.part) parts.push(t);
+    if (!t.heading) continue;
+    const list = painted.get(t.heading);
+    if (list) list.push(t);
+    else painted.set(t.heading, [t]);
+  }
+  const walk = (t: BandCaretTitle): void => {
+    const walked = walkedTitle(doc, t);
+    if (!walked) return;
+    blocks.push(walked.block);
+    for (const [line, held] of walked.runs) runs.set(line, held);
+  };
+  let part = 0;
   for (const block of doc.blocks) {
+    while (part < parts.length && block.pageIndex >= parts[part]!.pageIndex) walk(parts[part++]!);
+    const drawn = painted.get(block);
+    if (drawn) {
+      drawn.forEach(walk);
+      continue;
+    }
     if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay || block.hidden) continue;
     if (block.sourceStart === undefined || block.sourceEnd === undefined || !block.sourceMap) continue;
     if (!block.lines.some((l) => l.plainStart !== undefined && l.plainEnd !== undefined)) continue;
@@ -90,7 +118,8 @@ function indexOf(doc: VDTDocument): TextIndex {
     if (band.length > 0 && isHiddenUnderBand(block, band)) continue;
     blocks.push(block);
   }
-  index = { blocks, runs: new WeakMap() };
+  while (part < parts.length) walk(parts[part++]!);
+  index = { blocks, runs };
   INDEX.set(doc, index);
   return index;
 }

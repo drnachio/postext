@@ -1,0 +1,89 @@
+/**
+ * A title a design paints, as text a caret walks (#1810).
+ *
+ * A heading set in a design keeps no line of its own on the page: the
+ * band, or the heading's overlay, paints its title. The caret's index
+ * holds such a title as a block of lines like any other, built from the
+ * lines the design laid out, so the arrows, Home and End, a word and a
+ * line at a time move through it as through a paragraph.
+ */
+import type { VDTBlock, VDTDocument, VDTLine } from '../vdt.js';
+import { bandLineBoxes, bandPrefixX, bandTitleOwner, type BandCaretTitle } from './bandTitle.js';
+import { documentShapingLanguage } from './measureLanguage.js';
+import type { CaretRun } from './caretText.js';
+
+const graphemes = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : undefined;
+
+/** Where a caret stops in `text`, as indices into it: every character, or
+ *  every cluster where the text holds more than Latin letters. */
+function stops(text: string): number[] {
+  if (!graphemes || !/[^\u0000-˿]/.test(text)) return Array.from({ length: text.length + 1 }, (_, i) => i);
+  const marks: number[] = [];
+  for (const g of graphemes.segment(text)) marks.push(g.index);
+  marks.push(text.length);
+  return marks;
+}
+
+/** A title of a band as a walked block, and the runs of its lines. */
+export interface WalkedTitle {
+  block: VDTBlock;
+  runs: Map<VDTLine, CaretRun[]>;
+}
+
+/**
+ * The block a caret walks for `drawn`, a band text that mirrors a
+ * heading's title: one line per line the design set, its places measured
+ * as the band's caret measures them ({@link bandPrefixX}). What the design
+ * prints before and after the title (a number, a point) is no place for a
+ * caret. Null when the title has no character to stand at.
+ */
+export function walkedTitle(doc: VDTDocument, drawn: BandCaretTitle): WalkedTitle | null {
+  const { title, heading, pageIndex } = drawn;
+  const map = title.sourceMap;
+  if (!map || map.length === 0 || title.sourceStart === undefined || title.sourceEnd === undefined) return null;
+  const prefix = Math.min(map.length, Math.max(0, title.sourcePrefixLen ?? 0));
+  // What the design prints after the title is mapped to the title's end.
+  let end = map.length;
+  while (end > prefix && map[end - 1]! >= title.sourceEnd) end--;
+  const runs = new Map<VDTLine, CaretRun[]>();
+  const lines: VDTLine[] = [];
+  for (const box of bandLineBoxes(title, documentShapingLanguage(doc))) {
+    const from = Math.max(prefix, Math.min(end, box.plainStart));
+    const to = Math.max(from, Math.min(end, box.plainStart + box.text.length));
+    // A line that holds only what the design prints is none of the title's.
+    if (to === from && (box.plainStart + box.text.length <= prefix || box.plainStart >= end) && end > prefix) continue;
+    const line: VDTLine = {
+      text: box.text,
+      bbox: { x: box.x, y: box.y, width: box.width, height: box.height },
+      baseline: box.y + box.height * 0.8,
+      hyphenated: false,
+      plainStart: from,
+      plainEnd: to,
+    };
+    const x = (plain: number): number => bandPrefixX(box, Math.max(from, Math.min(to, plain)) - box.plainStart);
+    const marks = stops(box.text.slice(from - box.plainStart, to - box.plainStart)).map((m) => from + m);
+    const a = x(from);
+    const b = x(to);
+    runs.set(line, [{ from, to, reversed: false, marks, x, left: Math.min(a, b), right: Math.max(a, b) }]);
+    lines.push(line);
+  }
+  if (lines.length === 0) return null;
+  const block: VDTBlock = {
+    id: bandTitleOwner(title) ?? `band${pageIndex}`,
+    type: 'heading',
+    bbox: { ...title.bbox },
+    lines,
+    pageIndex,
+    columnIndex: heading?.columnIndex ?? 0,
+    dirty: false,
+    snappedToGrid: false,
+    fontString: title.fontString,
+    sourceStart: drawn.start,
+    sourceEnd: drawn.end,
+    sourceMap: map.slice(prefix, end),
+    ...(prefix > 0 ? { plainPrefixLen: prefix } : {}),
+    ...(heading?.headingLevel !== undefined ? { headingLevel: heading.headingLevel } : {}),
+    ...(heading?.sourceChapter !== undefined ? { sourceChapter: heading.sourceChapter } : {}),
+  } as VDTBlock;
+  return { block, runs };
+}
