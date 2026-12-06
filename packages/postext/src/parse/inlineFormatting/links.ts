@@ -1,7 +1,7 @@
 // Markdown links: where a destination ends, which schemes are kept, and
 // the link marks left in the text for the spans (#1276: split out of
 // inlineFormatting.ts).
-import { restoreEscapes, MARKUP_BOUNDARY } from './markup.js';
+import { restoreEscapes, unreadEscapes, escapedAt, MARKUP_BOUNDARY } from './markup.js';
 
 /** Private-use marks bracketing the text of a Markdown link while the
  *  emphasis scanners run (see {@link parseInlineFormatting}); never left in
@@ -25,7 +25,7 @@ export function linkHref(destination: string): string | undefined {
   const angled = /^<([^<>]*)>/.exec(d);
   const raw = angled ? angled[1]!.trim().replace(/ /g, '%20') : (d.split(/\s+/)[0] ?? '');
   // Backslash escapes stand for the character itself (`\_`, `\(`).
-  const url = restoreEscapes(raw).replace(/\\([!-/:-@[-`{-~])/g, '$1');
+  const url = restoreEscapes(unreadEscapes(raw)).replace(/\\([!-/:-@[-`{-~])/g, '$1');
   if (url.length === 0 || /[\s\u0000-\u001f\u007f]/.test(url)) return undefined;
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(url)?.[1]?.toLowerCase();
   if (scheme !== undefined && !SAFE_LINK_SCHEMES.has(scheme)) return undefined;
@@ -157,7 +157,13 @@ export function linkDestinationRanges(text: string): Array<readonly [number, num
   // before a `]` that no `(` follows fails at that same `]`.
   let pos = 0;
   for (let open = text.indexOf('['); open >= 0; open = text.indexOf('[', pos)) {
-    const close = text.indexOf(']', open + 1);
+    // A bracket behind a backslash is text (#1801).
+    if (escapedAt(text, open)) {
+      pos = open + 1;
+      continue;
+    }
+    let close = text.indexOf(']', open + 1);
+    while (close >= 0 && escapedAt(text, close)) close = text.indexOf(']', close + 1);
     if (close < 0) break;
     pos = close + 1;
     if (text[close + 1] !== '(') continue;

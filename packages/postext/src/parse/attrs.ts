@@ -83,6 +83,9 @@ function shiftGroups(m: RegExpExecArray): RegExpExecArray {
   return shifted;
 }
 
+const READ_RE = /[\ue200-\ue27f]/;
+const READ_ALL_RE = /[\ue200-\ue27f]/g;
+
 /** Parse the attribute blob inside a `:::name{ ... }` directive, a
  *  `:::container{ ... }` fence or an inline `:ref{ ... }`.
  *  Supports `key="quoted"`, `key='quoted'`, `key=“quoted”`,
@@ -93,7 +96,11 @@ function shiftGroups(m: RegExpExecArray): RegExpExecArray {
  *  pre-pass can share it without a circular import. */
 export function parseDirectiveAttrs(raw: string): DirectiveAttrs {
   const out: DirectiveAttrs = {};
-  for (const t of scanDirectiveAttrs(raw)) out[t.key] = t.value;
+  // Attributes are data: an escape the inline reading took in them gets
+  // its backslash and its character back (`unreadEscapes`, #1801; written
+  // here again, the inline formatting imports this module).
+  const written = READ_RE.test(raw) ? raw.replace(READ_ALL_RE, (m) => '\\' + String.fromCharCode(m.charCodeAt(0) & 0x7f)) : raw;
+  for (const t of scanDirectiveAttrs(written)) out[t.key] = t.value;
   return out;
 }
 

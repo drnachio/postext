@@ -15,7 +15,14 @@ import { parseDirectiveAttrs } from '../attrs.js';
  *  placeholders while the marker regexes run, restored in the spans. */
 const ESCAPE_RE = /\\([*_^~+`@])/g;
 export const ESCAPE_BASE = 0xe100;
-export const ESCAPED_RE = /[\ue100-\ue17f]/g;
+/** A character read behind its backslash by `readEscapes` (#1801: a
+ *  bracket, the mark of an image, a directive's colon, or the backslash of
+ *  a pair): the same placeholders one block further on, so that what is
+ *  data and not text (a formula, a directive's attributes, a link's
+ *  destination) gets its two characters back ({@link unreadEscapes}). */
+export const READ_BASE = 0xe200;
+export const ESCAPED_RE = /[\ue100-\ue17f\ue200-\ue27f]/g;
+const READ_RE = /[\ue200-\ue27f]/g;
 /** The faces `^_^` and `^o^` (#181) stay text, protected like escapes so
  *  that no marker scanner reads their carets or underscore: two `^_^` on a
  *  line must not pair their underscores into italics. `^o^` after a letter,
@@ -27,7 +34,20 @@ export function protectEscapes(text: string): string {
   return escaped.includes('^') ? escaped.replace(CARET_FACE_RE, (face) => face.replace(/./g, protectChar)) : escaped;
 }
 export function restoreEscapes(text: string): string {
-  return text.replace(ESCAPED_RE, (m) => String.fromCharCode(m.charCodeAt(0) - ESCAPE_BASE));
+  return text.replace(ESCAPED_RE, (m) => String.fromCharCode(m.charCodeAt(0) & 0x7f));
+}
+/** `text` with each escape `readEscapes` read written again as its
+ *  backslash and its character: the source as it was. */
+export function unreadEscapes(text: string): string {
+  return text.replace(READ_RE, (m) => '\\' + String.fromCharCode(m.charCodeAt(0) & 0x7f));
+}
+/** Whether the character at `at` stands behind a backslash that escapes
+ *  it: the run of backslashes before it is odd (in `\\[` the two are a
+ *  pair, and the bracket is read). */
+export function escapedAt(text: string, at: number): boolean {
+  let n = 0;
+  for (let i = at - 1; i >= 0 && text.charCodeAt(i) === 0x5c; i--) n++;
+  return (n & 1) === 1;
 }
 
 /** Inline code (`` `…` ``) is literal, as in CommonMark: the characters that
@@ -36,7 +56,7 @@ export function restoreEscapes(text: string): string {
  *  and restored in the spans, so `` `:ref{id="x"}` `` prints as written
  *  instead of resolving a reference. Length-preserving, so source offsets
  *  hold. Runs first, before any inline pre-pass. */
-export const CODE_SPAN_RE = /(?<!\\)`([^`\n]+?)`/g;
+export const CODE_SPAN_RE = /(?<!(?<!\\)(?:\\\\)*\\)`([^`\n]+?)`/g;
 const CODE_LITERAL_RE = /[:$*_^~+[\]{}\\@]/g;
 export function protectCodeSpans(text: string): string {
   if (!text.includes('`')) return text;

@@ -1,5 +1,6 @@
 import type { InlineSpan, MathMeta, ParseIssue } from './types.js';
 import { injectPlaceholderSpans } from './injectSpans.js';
+import { unreadEscapes } from './inlineFormatting/markup.js';
 
 /** Object Replacement Character — atomic plain-text placeholder for a math
  *  span. One code unit per formula so `sourceMap` stays 1-to-1. */
@@ -104,12 +105,12 @@ export function extractInlineMath(
         delimiter: '$',
         sourceStart: absAt(i),
         sourceEnd: fallbackEnd,
-        tex: text.slice(i + 1),
+        tex: unreadEscapes(text.slice(i + 1)),
       });
       // Keep the rest verbatim (covered by the final segment flush).
       break;
     }
-    const tex = text.slice(i + 1, foundClose).replace(/\\\$/g, '$');
+    const tex = unreadEscapes(text.slice(i + 1, foundClose)).replace(/\\\$/g, '$');
     maths.push({ tex, sourceStart: absAt(i), sourceEnd: absAt(foundClose) + 1 });
     parts.push(text.slice(segStart, i), MATH_PLACEHOLDER);
     i = foundClose + 1;

@@ -53,9 +53,13 @@ const ATOMS = [
 
 /** Where the character written at `s` ends: one character of the file,
  *  or the whole of a break, a formula, a note mark or a directive. */
-function ownEnd(markdown: string, b: ContentBlock, plain: string, s: number, limit: number): number {
+function ownEnd(markdown: string, b: ContentBlock, plain: string, s: number, limit: number, last = false): number {
   const ch = markdown[s]!;
-  if (b.type === 'code' || plain === ch) return s + 1;
+  if (b.type === 'code') return s + 1;
+  // Two backslashes read as one (#1801) are the character's, and so is
+  // the third that closes them at the end of the block.
+  if (plain === '\\' && ch === '\\' && markdown[s + 1] === '\\' && s + 2 <= limit) return s + 3 === limit && markdown[s + 2] === '\\' && last ? s + 3 : s + 2;
+  if (plain === ch) return s + 1;
   const prefix = (at: number) => at + (LINE_PREFIX[b.type]?.exec(markdown.slice(at, limit))?.[0].length ?? 0);
   if (ch === '\n') return Math.min(limit, prefix(s + 1));
   if (ch === '\r' && markdown[s + 1] === '\n') return Math.min(limit, prefix(s + 2));
@@ -91,7 +95,7 @@ export function inlineOf(markdown: string, block: ContentBlock): Inline {
     const floor = k === 0 ? from : end[k - 1]!;
     // An escape's backslash is the character's own.
     start.push(block.type !== 'code' && s - 1 >= floor && markdown[s - 1] === '\\' ? s - 1 : Math.max(s, floor));
-    end.push(Math.max(start[k]!, ownEnd(markdown, block, text[k]!, s, k + 1 < n ? map[k + 1]! : to)));
+    end.push(Math.max(start[k]!, ownEnd(markdown, block, text[k]!, s, k + 1 < n ? map[k + 1]! : to, k + 1 === n)));
   }
   const tokens: Token[] = [];
   if (block.type !== 'code') {

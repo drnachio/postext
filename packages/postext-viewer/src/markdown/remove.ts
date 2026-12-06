@@ -5,11 +5,12 @@
  * and Delete at its end.
  */
 import type { ContentBlock, TextRange } from 'postext';
-import type { TextEdit } from 'postext/annotate';
+import { applyEdits, mapOffset, type TextEdit } from 'postext/annotate';
 import { blockAt, isText, isWritable, lineEnd, plainIndex, read, type Read } from './blocks.js';
 import { inlineOf, mergeEdits, removeText, type Inline } from './inline.js';
 import { atTextIndex, dropEmpty, toParagraph } from './shape.js';
 import { settle, type Ctx, type Proposal, type Step, type Want } from './settle.js';
+import { writeText } from './escape.js';
 
 /** Which way a delete goes: it decides what a delete that takes no text
  *  does. `'range'`: a selection replaced or cut. */
@@ -27,6 +28,20 @@ function removeWithin(r: Read, index: number, m: Inline, i: number, j: number, c
     { edits: removeText(m, i, j), place, caret },
     { edits: [{ start: m.start[i]!, end: m.end[j - 1]!, text: '' }], place, caret },
   ];
+  // The backslashes left before the place are written by what follows
+  // them now (#1801).
+  let run = 0;
+  while (run < i && b.text[i - 1 - run] === '\\' && (run === 0 || m.end[i - 1 - run] === m.start[i - run])) run++;
+  if (run > 0) {
+    const first = proposals[0]!.edits;
+    const from = m.start[i - run]!;
+    const to = m.end[i - 1]!;
+    const applied = applyEdits(r.markdown, first);
+    const at = mapOffset(applied.map, to, 'before');
+    const end = mapOffset(applied.map, m.to, 'after');
+    const written = writeText('\\'.repeat(run), at >= end ? '' : applied.markdown.slice(at, Math.min(end, at + 2))).text;
+    if (written !== r.markdown.slice(from, to)) proposals.push({ edits: mergeEdits([{ start: from, end: to, text: written }, ...first]), place });
+  }
   if (b.type === 'heading' && i === 0 && j === m.start.length) {
     // A heading holds no empty line: without its text it is a paragraph.
     const empty: Want = { count: r.blocks.length, blocks: [{ index, type: 'paragraph', text: '' }] };

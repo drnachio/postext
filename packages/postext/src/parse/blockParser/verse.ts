@@ -4,7 +4,7 @@
 import type { ContentBlock, DirectiveAttrs, VerseLineInfo, VerseStanza, ContainerName, ParseIssue } from '../types.js';
 import type { InlineFormatOptions } from '../inlineFormatting.js';
 import { extractExerciseGaps, injectGapSpans, settleGapPlaceholders } from '../exerciseGaps.js';
-import { protectCodeSpans, extractInlineChips, extractInlineFootnotes, extractInlineRefs, extractInlineSwatches, extractInlineTabs, bodyBreakSpans, parseInlineFormatting, replaceBodyBreaks, BODY_BREAK_MARK, injectChipSpans, injectFootnoteSpans, injectRefSpans, injectSwatchSpans, injectTabSpans, BREAK_PLACEHOLDER } from '../inlineFormatting.js';
+import { protectCodeSpans, readEscapes, extractInlineChips, extractInlineFootnotes, extractInlineRefs, extractInlineSwatches, extractInlineTabs, bodyBreakSpans, parseInlineFormatting, replaceBodyBreaks, BODY_BREAK_MARK, injectChipSpans, injectFootnoteSpans, injectRefSpans, injectSwatchSpans, injectTabSpans, BREAK_PLACEHOLDER } from '../inlineFormatting.js';
 import { extractInlineCitations, injectCitationSpans } from '../citations.js';
 import { extractInlineMath, injectMathSpans } from '../inlineMath.js';
 import { withChipSources, joinedLines, CONTAINER_CLOSE_RE, HEMISTICH_WIKI_RE } from '../blockParser.js';
@@ -31,6 +31,14 @@ export interface VerseParsingDeps {
   /** `ParseOptions.editing`: paragraphs, list items and quotations keep
    *  their spaces and every forced break (`parse/editing.ts`). */
   editing?: boolean;
+}
+
+/** Whether `raw` ends in an odd run of three backslashes or more: its
+ *  text ends with a backslash, and no break follows (`readEscapes`). */
+function closesWithBackslash(raw: string): boolean {
+  let n = 0;
+  while (n < raw.length && raw.charCodeAt(raw.length - 1 - n) === 0x5c) n++;
+  return n >= 3 && (n & 1) === 1;
 }
 
 export function createVerseParsing(deps: VerseParsingDeps) {
@@ -60,9 +68,9 @@ export function createVerseParsing(deps: VerseParsingDeps) {
     const reported: ParseIssue[] = [];
     // The answers of an exercise (`[[…]]`, #1225), read first so their
     // words are shielded from the later passes.
-    const gapExtract = exercise ? extractExerciseGaps(protectCodeSpans(raw), srcStart) : undefined;
+    const gapExtract = exercise ? extractExerciseGaps(readEscapes(protectCodeSpans(raw), true), srcStart) : undefined;
     if (gapExtract) raw = gapExtract.cleaned;
-    const chipExtract = extractInlineChips(protectCodeSpans(raw), srcStart);
+    const chipExtract = extractInlineChips(readEscapes(protectCodeSpans(raw), true), srcStart);
     const fnExtract = extractInlineFootnotes(chipExtract.cleaned, srcStart);
     const refExtract = extractInlineRefs(fnExtract.cleaned, srcStart);
     const citeExtract = extractInlineCitations(refExtract.cleaned, srcStart);
@@ -103,7 +111,8 @@ export function createVerseParsing(deps: VerseParsingDeps) {
     });
     // The editing layout (#1788): a backslash that ends the last line,
     // with a line feed after it in the source, is a forced break too.
-    if (editing && lineFeedAfter && raw.endsWith('\\')) raw += '\n';
+    // Not after three or more that end the text with a backslash (#1801).
+    if (editing && lineFeedAfter && raw.endsWith('\\') && !closesWithBackslash(raw)) raw += '\n';
     if (!raw.includes('\\')) return inlineRun(raw, srcStart, srcEnd, false, true, false, editing, quoted);
     const mapping = inlineRun(raw, srcStart, srcEnd, true, true, false, editing, quoted);
     if (!mapping.text.includes(BREAK_PLACEHOLDER)) return mapping;

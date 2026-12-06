@@ -3,6 +3,8 @@ import { MATH_PLACEHOLDER } from './inlineMath.js';
 import { GAP_PLACEHOLDER, gapCloseAt } from './exerciseGaps.js';
 import { BREAK_PLACEHOLDER, CHIP_PLACEHOLDER, FOOTNOTE_PLACEHOLDER, MARK_OPENER, REF_PLACEHOLDER, SMALLCAPS_OPENER, SWATCH_PLACEHOLDER, TAB_PLACEHOLDER, UNDERLINE_OPENER, extractInlineRefs, readMarkAt, readUnderlineAt } from './inlineFormatting.js';
 import { sliceSpan } from './links.js';
+import { pairPlaces } from './inlineFormatting/escapes.js';
+import { escapedAt, protectCodeSpans } from './inlineFormatting/markup.js';
 import { linkDestinationRanges } from './inlineFormatting/links.js';
 import { orientationOpenerAt } from './orientationMarks.js';
 import { annotationSourceSkips } from './annotations.js';
@@ -32,7 +34,7 @@ function markSourceSkips(markdown: string, from: number, end: number, code: Arra
   const block = markdown.slice(from, end);
   for (let k = block.indexOf(MARK_OPENER); k >= 0; k = block.indexOf(MARK_OPENER, k + 1)) {
     const at = from + k;
-    if (code.some(([s, e]) => at >= s && at < e)) continue;
+    if (code.some(([s, e]) => at >= s && at < e) || escapedAt(block, k)) continue;
     const read = readMarkAt(block, k);
     if (!read) continue;
     const close = at + MARK_OPENER.length + read.inner.length;
@@ -41,7 +43,7 @@ function markSourceSkips(markdown: string, from: number, end: number, code: Arra
   // So does an underline's (`:underline[` and its `]`, #1465).
   for (let k = block.indexOf(UNDERLINE_OPENER); k >= 0; k = block.indexOf(UNDERLINE_OPENER, k + 1)) {
     const at = from + k;
-    if (code.some(([s, e]) => at >= s && at < e)) continue;
+    if (code.some(([s, e]) => at >= s && at < e) || escapedAt(block, k)) continue;
     const read = readUnderlineAt(block, k);
     if (read) out.push([at, at + UNDERLINE_OPENER.length], [from + read.end - 1, from + read.end]);
   }
@@ -110,6 +112,12 @@ export function computeSourceMap(
     ? extractInlineRefs(markdown.slice(blockSrcStart, blockSrcEnd), blockSrcStart).refs
     : [];
   let rfi = 0;
+  // The pairs of backslashes the body reads as one (#1801).
+  let pairs: Set<number> | undefined;
+  if (plainText.includes('\\')) {
+    const slice = markdown.slice(blockSrcStart, blockSrcEnd);
+    if (slice.includes('\\\\')) pairs = new Set(pairPlaces(protectCodeSpans(slice)).map((at) => blockSrcStart + at));
+  }
   for (let p = 0; p < plainText.length; p++) {
     const cc = plainText.charCodeAt(p);
     // A placeholder stands for markup; any other character is looked for
@@ -338,12 +346,14 @@ export function computeSourceMap(
         // The opener of a `:smallcaps[…]` run has no plain character: skip
         // it whole, so its letters never match the text inside. Not in
         // inline code, where it is printed.
-        if (!inCode && isSmallCapsOpenerAt(markdown, r, blockSrcEnd)) {
+        // Nor behind a backslash (#1801), where the colon is text.
+        const escaped = !inCode && r > blockSrcStart && markdown.charCodeAt(r - 1) === 0x5c && escapedAt(markdown, r);
+        if (!inCode && !escaped && isSmallCapsOpenerAt(markdown, r, blockSrcEnd)) {
           r += SMALLCAPS_OPENER.length;
           continue;
         }
         // So has the opener of `:tcy[…]`, `:upright[…]`, `:sideways[…]`.
-        const orientationOpener = inCode ? 0 : orientationOpenerAt(markdown, r, blockSrcEnd);
+        const orientationOpener = inCode || escaped ? 0 : orientationOpenerAt(markdown, r, blockSrcEnd);
         if (orientationOpener > 0) {
           r += orientationOpener;
           continue;
@@ -357,7 +367,8 @@ export function computeSourceMap(
       map[p] = blockSrcEnd;
     } else {
       map[p] = r;
-      r++;
+      // Two backslashes read as one (#1801) are both this character's.
+      r += cc === 0x5c && pairs?.has(r) ? 2 : 1;
     }
   }
   return map;
