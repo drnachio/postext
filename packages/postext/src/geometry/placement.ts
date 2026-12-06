@@ -127,11 +127,52 @@ export interface PlacedSegment {
  * right-to-left page (`pageIsMirrored`). `lang`: the language the
  * document's text is measured in (`documentShapingLanguage`; absent, the
  * host's), in which the letters of a word are measured when a place inside
- * it is asked. Null for a line without segments.
+ * it is asked. Null for a line without segments. The answer is kept for
+ * the line and given again to every call that asks the same of it: it is
+ * read, never changed.
  */
 export function placeLineSegments(block: VDTBlock, line: VDTLine, mirrored: boolean, fold = true, lang?: string): PlacedSegment[] | null {
   const segs = line.segments;
   if (!segs || segs.length === 0) return null;
+  // Every caret, click and range of a line asks for the same placement:
+  // it is kept while the line stands where it was placed.
+  let natural = 0;
+  for (const seg of segs) natural += seg.width;
+  const span = line.measure;
+  const kept = PLACED.get(line);
+  for (const k of kept ?? []) {
+    if (k.block === block && k.segs === segs && k.natural === natural && k.mirrored === mirrored && k.fold === fold && k.lang === lang && k.lineX === line.bbox.x && k.blockX === block.bbox.x
+      && k.blockWidth === block.bbox.width && k.spanX === span?.x && k.spanWidth === span?.width && k.align === block.textAlign && k.order === line.order && k.last === line.isLastLine) return k.placed;
+  }
+  const placed = placeLine(block, line, segs, mirrored, fold, lang);
+  const keep: Kept = { block, segs, natural, mirrored, fold, lang, lineX: line.bbox.x, blockX: block.bbox.x, blockWidth: block.bbox.width, spanX: span?.x, spanWidth: span?.width, align: block.textAlign, order: line.order, last: line.isLastLine, placed };
+  if (!kept) PLACED.set(line, [keep]);
+  else if (kept.length < 4) kept.push(keep);
+  else kept[0] = keep;
+  return placed;
+}
+
+/** A placement of a line with what it was made from. */
+interface Kept {
+  block: VDTBlock;
+  segs: VDTLine['segments'];
+  natural: number;
+  mirrored: boolean;
+  fold: boolean;
+  lang: string | undefined;
+  lineX: number;
+  blockX: number;
+  blockWidth: number;
+  spanX: number | undefined;
+  spanWidth: number | undefined;
+  align: VDTBlock['textAlign'];
+  order: VDTLine['order'];
+  last: VDTLine['isLastLine'];
+  placed: PlacedSegment[];
+}
+const PLACED = new WeakMap<VDTLine, Kept[]>();
+
+function placeLine(block: VDTBlock, line: VDTLine, segs: NonNullable<VDTLine['segments']>, mirrored: boolean, fold: boolean, lang: string | undefined): PlacedSegment[] {
   const span = line.measure;
   const lineX = span ? span.x : line.bbox.x;
   const effectiveWidth = span ? span.width : block.bbox.x + block.bbox.width - lineX;
