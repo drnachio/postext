@@ -380,6 +380,14 @@ export function caretSpot(doc: VDTDocument, offset: number, affinity?: CaretAffi
   let held = smallest(false);
   if (held.length === 0) held = smallest(true);
   if (held.length === 0) return null;
+  // A paragraph that goes on in the next column is one block for each
+  // part, each with its own range: where a word is divided between two of
+  // them the offset is the end of one and the start of the other, and
+  // both hold it (#1826).
+  const map = blocks[held[0]!]!.sourceMap;
+  if (map && held.length === 1 && !pieceOrigin(blocks[held[0]!]!)) {
+    held = blocks.flatMap((b, i) => (b.sourceMap === map && !pieceOrigin(b) && offset >= b.sourceStart! && offset <= b.sourceEnd! && inCaretScope(b, scope) ? [i] : []));
+  }
   // Every line of its pieces that holds the plain offset: two where a
   // line wraps at it, and the affinity picks.
   const on: [number, number, number][] = [];

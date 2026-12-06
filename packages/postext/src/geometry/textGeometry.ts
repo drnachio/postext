@@ -12,8 +12,8 @@ import { stretchEnd } from './caretPieces.js';
 /**
  * Convert an absolute source offset (in the original markdown) to a plain-text
  * character index within the given block's plain text. Returns null if the
- * offset is outside the block. Uses the block's per-char sourceMap plus any
- * numbering prefix length.
+ * offset is before the block, and the end of the block's text for one past
+ * it. Uses the block's per-char sourceMap plus any numbering prefix length.
  */
 export function sourceToPlainIndex(
   block: VDTDocument['blocks'][number],
@@ -22,7 +22,15 @@ export function sourceToPlainIndex(
   if (!block.sourceMap || block.sourceStart === undefined || block.sourceEnd === undefined) return null;
   const prefixLen = block.plainPrefixLen ?? 0;
   if (srcOffset < block.sourceStart) return null;
-  if (srcOffset >= block.sourceEnd) return prefixLen + block.sourceMap.length;
+  if (srcOffset >= block.sourceEnd) {
+    // A paragraph that goes on in the next column or page is one block for
+    // each part, each with the paragraph's whole map and its own range
+    // (#1826): an offset at a part's end, or past it, names where the part
+    // ends, not where the paragraph does.
+    const last = block.sourceMap[block.sourceMap.length - 1];
+    if (last === undefined || last < block.sourceEnd) return prefixLen + block.sourceMap.length;
+    srcOffset = block.sourceEnd;
+  }
   // Binary search: smallest i with sourceMap[i] >= srcOffset
   let lo = 0;
   let hi = block.sourceMap.length;
