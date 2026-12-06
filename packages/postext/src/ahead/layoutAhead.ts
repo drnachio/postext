@@ -382,11 +382,23 @@ class Ahead implements LayoutAhead {
     if (!was) return refuse('alone');
     if (lever && !sameLever(was.first, parts[0]!)) return refuse('lever');
     const old = parts.flatMap((part) => part.lines.map((line) => ({ line, x: part.bbox.x })));
+    // (A paragraph whose page takes its measure from the styled heading
+    // that opens its section, a colophon or a page of credits, comes out
+    // at the body's measure alone, and is refused here.)
     if (old.length !== was.lines.length || !near(was.first.bbox.width, parts[0]!.bbox.width) || !alike(was.first, parts[0], PLACE_OF_BLOCK)) return refuse('alone');
     for (let i = 0; i < old.length; i++) {
       const a = was.lines[i]!;
       const b = old[i]!;
       if (!sameSet(a.line, a.x, b.line, b.x) || a.line.sourceStart! + shift !== b.line.sourceStart || a.line.sourceEnd! + shift !== b.line.sourceEnd) return refuse('alone');
+    }
+
+    // An edit that changes nothing gives the document back. The paragraph
+    // has been laid out alone on the way: a host calls this where the caret
+    // was put, while nothing else is asked of it, and the first key there
+    // is laid out as the ones after it are.
+    if (start === end && text === '') {
+      if (!lever && parts.length === 1) for (const asked of linesAsked(document, parts[0]!)) this.takes(markdown, head, from, paragraph.start, paragraph.end, slice.carried, asked);
+      return { document, markdown, paint: [] };
     }
 
     // After the edit.

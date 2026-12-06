@@ -51,6 +51,23 @@ describe('a letter typed in a paragraph', () => {
     }
   }
 
+  it('gives the document back for an edit that changes nothing, and the key after it as the build has it (#1824)', () => {
+    const markdown = `# Título\n\n${JUSTIFIED.a}\n\n${JUSTIFIED.long}\n\n${JUSTIFIED.b}`;
+    const doc = build(markdown, JUSTIFIED.config, true);
+    const ahead = createLayoutAhead({ content: { editing: true }, config: JUSTIFIED.config });
+    const at = markdown.indexOf(JUSTIFIED.long) + 9;
+    // Where the caret was put: the paragraph is laid out alone, nothing changes.
+    const ready = ahead.edit(doc, markdown, { start: at, end: at, text: '' });
+    expect(ready.document).toBe(doc);
+    expect(ready.markdown).toBe(markdown);
+    expect(ready.paint).toEqual([]);
+    const { edit, after } = typed(markdown, at, 'i');
+    const next = given(ahead.edit(doc, markdown, edit));
+    expectSame(next.pages, build(after, JUSTIFIED.config, true).pages, 'pages');
+    // Where a key would wait for the build, nothing is readied.
+    expect(ahead.edit(doc, markdown, { start: 3, end: 3, text: '' }).refused).toBe('paragraph');
+  });
+
   it('gives it key after key, each from the document before', () => {
     let markdown = `${JUSTIFIED.a}\n\n${JUSTIFIED.long}\n\n${JUSTIFIED.b}`;
     let doc = build(markdown, JUSTIFIED.config, true);

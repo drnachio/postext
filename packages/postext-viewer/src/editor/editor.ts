@@ -132,7 +132,37 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     // Still behind: the next edits go on being told against the text.
     viewer.setPendingSelection(still ? selection : null);
     own = false;
-    if (!still && sure) emit('layout', { document: doc, markdown });
+    if (!still && sure) {
+      emit('layout', { document: doc, markdown });
+      ready();
+    }
+  }
+
+  /** A handle of the turn `ready` waits for, or 0. */
+  let readying = 0;
+  /**
+   * The caret's paragraph, laid out here while nothing else is asked of
+   * the page (#1824): the first key at a place then costs what the keys
+   * after it do (the paragraph as it was is laid out already), and the
+   * first key of all does not wait for the engine's code to be compiled on
+   * this thread, which no layout had run on. Asked for where the person put
+   * the caret and after each layout; a paragraph readied already costs a
+   * few comparisons.
+   */
+  function ready(): void {
+    if (options.ahead === false || readying || destroyed) return;
+    const run = (): void => {
+      readying = 0;
+      if (destroyed || !selection || selection.anchor !== selection.focus || shown !== text || stale || preparing || guessed || flight) return;
+      try {
+        forecast ??= createLayoutAhead({ content: { ...(resources ? { resources } : {}), editing: true }, config });
+        forecast.edit(viewer.document, text, { start: selection.focus, end: selection.focus, text: '' });
+      } catch {
+        // The first key there is laid out as it was before this.
+      }
+    };
+    const view = container.ownerDocument.defaultView;
+    readying = view?.requestIdleCallback ? view.requestIdleCallback(run, { timeout: 500 }) : (setTimeout(run, 30) as unknown as number);
   }
 
   function request(): void {
@@ -286,7 +316,10 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     // Placed on the pages, which may be behind the text.
     selection = e.caret ? carry(e.caret, ahead) : null;
     history.seal();
-    if (shown === text) return;
+    if (shown === text) {
+      ready();
+      return;
+    }
     moved = e.caret;
     own = true;
     viewer.setPendingSelection(selection);
