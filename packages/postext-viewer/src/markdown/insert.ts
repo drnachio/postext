@@ -11,13 +11,16 @@ import { markerAt, settle, type Ctx, type Proposal, type Step, type Want } from 
 
 /** The characters the engine reads as marks inside a line, each written
  *  with a backslash to show as itself. */
-const SPECIAL = /[*_^~+`@$]/g;
-
 const isSpecial = (ch: string) => '*_^~+`@$'.includes(ch);
 
-/** Text as Markdown that reads as that text inside a line. */
+/** Text as Markdown that reads as that text inside a line. A backslash
+ *  stays as typed: the engine reads one as itself wherever no mark follows
+ *  it, and before a mark the mark's own backslash follows (`\*` typed is
+ *  written `\\*`, a backslash and an escaped asterisk). */
 export function escapeText(text: string): string {
-  return text.replace(SPECIAL, '\\$&');
+  let out = '';
+  for (const ch of text) out += isSpecial(ch) ? `\\${ch}` : ch;
+  return out;
 }
 
 /** A line of text as a paragraph of its own: its marks escaped, and the

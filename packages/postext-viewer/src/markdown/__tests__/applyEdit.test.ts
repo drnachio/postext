@@ -177,7 +177,7 @@ describe('what applyEdit answers', () => {
     expect(joined.markdown).toBe('One twoThree');
     expect(mapOffset(joined.map, 12)).toBe(10);
     expect(joined.selection).toEqual({ anchor: 7, focus: 7, affinity: 'upstream' });
-    const cut = applyEdit('a **bo|ld** c'.replace('|', ''), { inputType: 'insertParagraph', range: { start: 6, end: 6 } })!;
+    const cut = applyEdit('a **bold** c', { inputType: 'insertParagraph', range: { start: 6, end: 6 } })!;
     expect(cut.markdown).toBe('a **bo**\n\n**ld** c');
     expect(mapOffset(cut.map, 7)).toBe(13);
     expect(mapOffset(cut.map, 2)).toBe(2);
