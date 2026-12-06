@@ -29,6 +29,8 @@ export interface CaretControl {
   up(e: PointerEvent): boolean;
   /** A key; true when it was the caret's. */
   key(e: KeyboardEvent): boolean;
+  /** Whether a key is one the caret moves by. */
+  wants(e: KeyboardEvent): boolean;
   destroy(): void;
 }
 
@@ -247,14 +249,20 @@ export function createCaret(s: ViewerState, sel: SelectionControl, schedule: () 
     return true;
   };
 
-  const onFocus = () => {
+  // The viewer has the focus when its root has it or, where the pages
+  // take text, the input surface: not when something a layer mounted has.
+  const mine = (t: EventTarget | null) => t === s.root || (!!s.input && t === s.input);
+  const onFocus = (e?: FocusEvent) => {
+    if (e && !mine(e.target)) return;
     s.root.classList.add('pv-focused');
     rest();
   };
-  const onBlur = () => s.root.classList.remove('pv-focused');
-  s.root.addEventListener('focus', onFocus);
-  s.root.addEventListener('blur', onBlur);
-  if (own.activeElement === s.root) onFocus();
+  const onBlur = (e: FocusEvent) => {
+    if (mine(e.target)) s.root.classList.remove('pv-focused');
+  };
+  s.root.addEventListener('focusin', onFocus);
+  s.root.addEventListener('focusout', onBlur);
+  if (mine(own.activeElement)) onFocus();
 
   return {
     down,
@@ -262,11 +270,12 @@ export function createCaret(s: ViewerState, sel: SelectionControl, schedule: () 
     move,
     up,
     key,
+    wants: (e) => keyMove(e, s.doc.pages[s.caretLine?.pageIndex ?? s.pageIndex]?.flow) !== null,
     destroy() {
       sel.drawing = null;
       clearTimeout(idle);
-      s.root.removeEventListener('focus', onFocus);
-      s.root.removeEventListener('blur', onBlur);
+      s.root.removeEventListener('focusin', onFocus);
+      s.root.removeEventListener('focusout', onBlur);
       el.remove();
     },
   };

@@ -53,6 +53,10 @@ export interface ViewerState {
   pageIndex: number;
   selection: TextRange | null;
   selectionRects: Map<number, TextRect[]>;
+  /** The text a composition has put so far, underlined (`editable`). */
+  composingRects: Map<number, TextRect[]>;
+  /** The element that takes the text and holds the focus (`editable`). */
+  input: HTMLElement | null;
   /** The selection's anchor and focus (the caret), the line it stands on
    *  and the goal position a run of moves across the lines keeps. */
   caret: ViewerCaret | null;

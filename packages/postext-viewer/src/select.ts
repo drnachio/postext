@@ -47,11 +47,13 @@ export interface SelectionControl {
   /** The person asks for a selection. True when it was applied. */
   ask(next: ViewerCaret | null, how: Change): boolean;
   /** The pages moved (a zoom, a resize): find the caret's line again. */
-  place(): void;
+  place(source?: ViewerSource | 'layout'): void;
   /** A new document was shown with the state already in it: place the
    *  caret, tell the host what differs from before, show it when asked. */
   afterDocument(before: ViewerCaret | null, rangeBefore: TextRange | null, reveal: boolean): void;
   drawing: CaretDrawing | null;
+  /** Told each time the caret was placed, and by what (`editable`). */
+  placed: ((source: ViewerSource | 'layout') => void) | null;
 }
 
 export function createSelection(s: ViewerState, schedule: () => void): SelectionControl {
@@ -59,12 +61,13 @@ export function createSelection(s: ViewerState, schedule: () => void): Selection
    *  gets the goal and the scroll the move came with. */
   let pending: { next: ViewerCaret; goal?: number; reveal?: boolean } | null = null;
 
-  const control: SelectionControl = { set, ask, place, afterDocument, drawing: null };
+  const control: SelectionControl = { set, ask, place, afterDocument, drawing: null, placed: null };
 
-  function place(): void {
+  function place(source: ViewerSource | 'layout' = 'layout'): void {
     const c = s.caret;
     s.caretLine = c ? caretRect(s.doc, c.focus, { ...s.options.geometry, affinity: c.affinity }) : null;
     control.drawing?.place();
+    control.placed?.(source);
   }
 
   function reveal(): void {
@@ -93,7 +96,7 @@ export function createSelection(s: ViewerState, schedule: () => void): Selection
       s.selectionRects = rectsOf(s, range);
       for (const i of new Set([...pages, ...s.selectionRects.keys()])) paintMarks(s, i);
     }
-    place();
+    place(how.source);
     if (how.reveal ?? asked?.reveal) reveal();
     control.drawing?.rest();
     if (how.silent) return;
@@ -142,7 +145,7 @@ export function createSelection(s: ViewerState, schedule: () => void): Selection
 
   function afterDocument(before: ViewerCaret | null, rangeBefore: TextRange | null, show: boolean): void {
     pending = null;
-    place();
+    place('api');
     if (show) reveal();
     if (!sameRange(rangeBefore, s.selection)) s.emit('selectionchange', selectionEvent(s, 'api'));
     if (!sameCaret(before, s.caret)) {

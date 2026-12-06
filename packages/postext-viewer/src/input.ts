@@ -10,6 +10,7 @@ import { pageByRow, trackToPage } from './layout.js';
 import { sameCaret, selectedText, stepOffset } from './selection.js';
 import type { CaretControl } from './caret.js';
 import type { Change, SelectionControl } from './select.js';
+import type { EditControl } from './edit/control.js';
 
 export interface InputHooks {
   sel: SelectionControl;
@@ -20,6 +21,8 @@ export interface InputHooks {
   /** The caret, when the viewer draws one (`caret: true`): the presses
    *  and the keys are its own first. */
   caret: CaretControl | null;
+  /** The input surface, when the pages take text (`editable`). */
+  edit: EditControl | null;
 }
 
 /** A viewport point on a page, in sheet px. */
@@ -107,6 +110,8 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
     swallowClick = false;
     drag = null;
     if (inMount(e)) return;
+    // A composition under way ends where it is before the caret moves.
+    hooks.edit?.settle();
     const again = e.button === 0 && e.timeStamp - press.time < 500 && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5;
     press = { time: e.timeStamp, x: e.clientX, y: e.clientY, clicks: again ? (press.clicks % 3) + 1 : 1 };
     const p = pointerInfo(s, e);
@@ -128,7 +133,7 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
       }
       if (!hooks.caret.down(e, press.clicks)) return;
       caretDown = true;
-      s.root.focus({ preventScroll: true });
+      (s.input ?? s.root).focus({ preventScroll: true });
       return;
     }
     const offset = ownOffset(p);
@@ -137,7 +142,7 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
     const from = e.shiftKey && s.caret ? s.caret.anchor : null;
     drag = { anchor: from ?? offset, x: e.clientX, y: e.clientY, dragged: false, extended: from !== null, asked: null };
     if (from !== null) askDrag(offset, e, p.pageIndex);
-    s.root.focus({ preventScroll: true });
+    (s.input ?? s.root).focus({ preventScroll: true });
   };
 
   const askDrag = (offset: number, e: PointerEvent, pageIndex: number) => {
@@ -228,7 +233,16 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
   };
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.target !== s.root) return;
+    if (e.target !== s.root && e.target !== s.input) return;
+    // The keys of a composition are the IME's.
+    if (e.target === s.input && (e.isComposing || e.keyCode === 229)) return;
+    // The host's text is ahead of the pages: a move of the caret waits
+    // for the pages it moves on.
+    if (hooks.edit?.waiting && hooks.caret?.wants(e)) {
+      hooks.edit.defer(() => hooks.caret?.key(e));
+      e.preventDefault();
+      return;
+    }
     if (hooks.caret?.key(e)) {
       e.preventDefault();
       return;
@@ -266,7 +280,8 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
   };
 
   const onCopy = (e: ClipboardEvent) => {
-    if (!s.selection || !s.markdown || !e.clipboardData) return;
+    // The input surface answered it already (`editable`).
+    if (e.defaultPrevented || !s.selection || !s.markdown || !e.clipboardData) return;
     const text = s.options.copyText ? s.options.copyText(s.selection, s.markdown) : selectedText(s.markdown, s.selection);
     e.clipboardData.setData('text/plain', text);
     e.preventDefault();
@@ -288,7 +303,17 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
     s.track.style.cursor = '';
   };
 
+  /** Where the pages take text a press leaves the focus in the input
+   *  surface: the browser would move it to the scroller and back, and an
+   *  IME's window and a phone's keyboard would close in between. */
+  const onMouseDown = (e: MouseEvent) => {
+    if (!s.input || inMount(e)) return;
+    e.preventDefault();
+    s.input.focus({ preventScroll: true });
+  };
+
   s.track.addEventListener('pointerdown', onDown);
+  s.track.addEventListener('mousedown', onMouseDown);
   s.track.addEventListener('pointermove', onMove);
   s.track.addEventListener('pointerup', onUp);
   s.track.addEventListener('pointercancel', onUp);
@@ -301,6 +326,7 @@ export function attachInput(s: ViewerState, hooks: InputHooks): () => void {
   return () => {
     s.scroller.removeEventListener('wheel', onWheel);
     s.track.removeEventListener('pointerdown', onDown);
+    s.track.removeEventListener('mousedown', onMouseDown);
     s.track.removeEventListener('pointermove', onMove);
     s.track.removeEventListener('pointerup', onUp);
     s.track.removeEventListener('pointercancel', onUp);

@@ -3,6 +3,7 @@
  */
 import type { CaretAffinity, CaretLine, RenderPageOptions, TextGeometryOptions, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
 import type { Annotation, AnnotationKind, AnnotationLayoutOptions } from 'postext/annotate';
+import type { ViewerEditEvents, ViewerEditing, ViewerEditOptions } from './edit/types.js';
 
 /** How large the pages are shown: CSS px per page px, or fitted to the
  *  viewer's width or to a whole page in view. */
@@ -91,11 +92,13 @@ export interface ViewerLabels {
   /** Announced when the caret comes to another line: `{text}` is the
    *  line. Default `'{text}'`. */
   caretLine?: string;
+  /** The name of the surface that takes the text (`editable`). */
+  input?: string;
   /** The kinds' names, used in `annotation`'s `{kind}`. */
   kinds: Record<AnnotationKind, string>;
 }
 
-export interface ViewerOptions {
+export interface ViewerOptions extends ViewerEditOptions {
   /** The laid-out document (`buildDocument`, or a worker's result). */
   document: VDTDocument;
   /** The Markdown the document was laid out from: words for a double
@@ -391,7 +394,7 @@ export interface ViewerDocumentEvent {
 export type ViewerLiveOptions = Partial<Pick<ViewerOptions,
   'selectable' | 'caret' | 'controlledSelection' | 'clickDistance' | 'render' | 'labels' | 'geometry' | 'marks'
   | 'trim' | 'gap' | 'overscan' | 'copyText' | 'paintPage' | 'minZoom' | 'maxZoom'
-  | 'pageAttributes' | 'landmark' | 'focusable' | 'zoomKeys' | 'zoomWheel' | 'spread'>>;
+  | 'pageAttributes' | 'landmark' | 'focusable' | 'zoomKeys' | 'zoomWheel' | 'spread' | 'editable' | 'composition'>>;
 
 /** A page's painting, or something of a layer's on a page, threw. */
 export interface ViewerErrorEvent {
@@ -427,7 +430,7 @@ export interface ViewerScrollEvent {
  *  viewer's box changing size under a fitted zoom. */
 export type ViewerZoomSource = 'keyboard' | 'wheel' | 'api' | 'resize';
 
-export interface ViewerEvents {
+export interface ViewerEvents extends ViewerEditEvents {
   /** The selection changed, while dragging too. */
   selectionchange: ViewerSelectionEvent;
   /** A selection was made: the pointer was released, a word double
@@ -481,7 +484,7 @@ export interface RevealOptions {
 }
 
 /** The viewer `createViewer` returns. */
-export interface PostextViewer {
+export interface PostextViewer extends ViewerEditing {
   /** The element the viewer made inside the container. */
   readonly element: HTMLElement;
   readonly document: VDTDocument;

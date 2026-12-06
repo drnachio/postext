@@ -277,6 +277,18 @@ export function paintMarks(s: ViewerState, i: number): void {
       ctx.fill();
     }
   }
+  const composing = s.composingRects.get(i);
+  if (composing?.length) {
+    // Under the text a composition has put, as the platform draws it.
+    ctx.strokeStyle = getComputedStyle(s.root).getPropertyValue('--pv-caret').trim() || '#111';
+    ctx.lineWidth = 1 / s.zoom;
+    ctx.beginPath();
+    for (const r of composing) {
+      ctx.moveTo(r.quad[3]!.x, r.quad[3]!.y);
+      ctx.lineTo(r.quad[2]!.x, r.quad[2]!.y);
+    }
+    ctx.stroke();
+  }
   const shapes = s.shapes.get(i);
   if (shapes?.length) paintAnnotations(ctx, shapes);
   for (const layer of s.layers) {
