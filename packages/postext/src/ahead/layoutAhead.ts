@@ -21,8 +21,10 @@
 //
 // A paragraph a balancing lever set a line longer or shorter (#1824) is
 // laid out alone with the same lever, and must come out with the line it
-// gained or lost, before the edit and after it. Whether the build keeps
-// the lever is the build's to say: what this gives is shown until then.
+// gained or lost, before the edit and after it. A paragraph with no lever,
+// where the build may ask a line of it, must answer after the edit as it
+// did before (`linesAsked`): the key that lets it take the line, or no
+// longer take it, is the key on which the build moves a lever.
 //
 // Anything else waits for the build, which is the layout in every case.
 import type { LayoutContinuation, PostextConfig, PostextContent } from '../types.js';
@@ -30,6 +32,7 @@ import type { BoundingBox, VDTBlock, VDTDocument, VDTLine } from '../vdt.js';
 import { flowRectToPage } from '../vdt.js';
 import { buildDocument, continuationAfter } from '../pipeline/index.js';
 import { withLooseParagraphs } from '../pipeline/build/passHelpers.js';
+import { collectColumnGaps } from '../pipeline/columns/columnBalancing/columnGaps.js';
 import { createMeasurementCache, type MeasurementCache } from '../measure/index.js';
 import { extractFrontmatter } from '../parse/frontmatter.js';
 import { parseMarkdown } from '../parse/index.js';
@@ -87,6 +90,47 @@ const sameLever = (part: VDTBlock, other: VDTBlock): boolean =>
   part.balancing?.extraLines === other.balancing?.extraLines && near(part.balancing?.tracking ?? 0, other.balancing?.tracking ?? 0);
 
 const refuse = (refused: LayoutAheadRefusal): LayoutAheadResult => ({ document: null, refused });
+
+/**
+ * The lines the build may ask of `part`, a paragraph no lever was used on
+ * (#1824): one more (1), and one fewer (-1) with `fillShortColumns`; none
+ * where no lever asks.
+ *
+ * Column balancing offers a line to the paragraphs that stand whole in a
+ * column that ends short, and keeps it on the first that takes it
+ * (`proposeBalanceLines`, `measureLooseParagraph`). All it reads of a
+ * paragraph is how many lines it has, as it is and with the line asked of
+ * it. A key that leaves it on its lines changes the first of those for no
+ * pass; where the second is the same too, every pass of the build decides
+ * as it did, and the levers stay where they were. Where it is not (the
+ * paragraph can take the line now, or no longer can), the build may bring
+ * the lever here or take it elsewhere, which a paragraph laid out alone
+ * does not tell: the caller asks both and waits for the build when they
+ * differ.
+ *
+ * A column was offered levers if it ends short with this paragraph among
+ * those it offers the line to (`collectColumnGaps`), or if a lever was
+ * used on its page or on a page before it: what closed the column's gap
+ * may be a line an earlier column passed on.
+ */
+function linesAsked(document: VDTDocument, part: VDTBlock): readonly number[] {
+  const balancing = document.config?.headings?.balancing;
+  if (!balancing?.enabled || !balancing.looseParagraphs || !document.config.bodyText?.optimalLineBreaking) return NO_LINES;
+  if (part.type !== 'paragraph' || part.containerId !== undefined || part.lines.length < 2) return NO_LINES;
+  if (!document.pages[part.pageIndex]?.columns[part.columnIndex]?.blocks.includes(part)) return NO_LINES;
+  const asked = balancing.fillShortColumns ? LONGER_OR_SHORTER : LONGER;
+  for (let p = 0; p <= part.pageIndex; p++) {
+    const page = document.pages[p]!;
+    if (page.floats?.some((b) => b.balancing) || page.columns.some((c) => c.blocks.some((b) => b.balancing))) return asked;
+  }
+  const gap = collectColumnGaps(document, NO_PAGES).find((g) => g.pageIndex === part.pageIndex && g.columnIndex === part.columnIndex);
+  return gap !== undefined && gap.gapLines > 0 && gap.candidates.some((c) => c.kind === 'looseParagraph' && c.contentIndex === part.contentIndex) ? asked : NO_LINES;
+}
+
+const NO_PAGES: ReadonlySet<number> = new Set();
+const NO_LINES: readonly number[] = [];
+const LONGER: readonly number[] = [1];
+const LONGER_OR_SHORTER: readonly number[] = [1, -1];
 
 /** The blocks of the paragraph that begins with `doc.blocks[i]`: itself
  *  and, when a column or a page cuts it, its continuations, which carry
@@ -199,6 +243,9 @@ class Ahead implements LayoutAhead {
   private slice: { start: number; markdown: string; slice: Slice; block?: number } | undefined;
   /** The slice last laid out alone: the next key's "before". */
   private last: Alone | undefined;
+  /** Whether the paragraph took the line a lever asked of it, by the
+   *  line and the slice's text: the next key's "before" too. */
+  private readonly took = new Map<string, boolean>();
 
   constructor(options: LayoutAheadOptions) {
     this.cache = options.cache ?? createMeasurementCache();
@@ -237,7 +284,34 @@ class Ahead implements LayoutAhead {
       slice.carried = { ...this.content.continuation, ...(resourceNumbers ? { resourceNumbers } : {}), ...(resourceCounters ? { resourceCounters } : {}), ...(statementCounters ? { statementCounters } : {}), ...(part ? { part } : {}) };
     }
     this.slice = slice ? { start: paragraph.start, markdown, slice } : undefined;
+    this.took.clear();
     return slice;
+  }
+
+  /** The number of the slice's paragraph among its blocks, which a lever
+   *  is told by: the same while the keys fall in it. */
+  private blockOf(content: PostextContent, at: number): number | undefined {
+    if (this.slice?.block !== undefined) return this.slice.block;
+    const block = buildDocument(content, this.config, this.cache).blocks.find((b) => b.sourceStart === at && TEXT.has(b.type))?.contentIndex;
+    if (block !== undefined && this.slice) this.slice.block = block;
+    return block;
+  }
+
+  /** Whether the paragraph of the slice from `from` to `to`, alone, takes
+   *  the line a lever asks of it: `lines` more (1) or fewer (-1). */
+  private takes(markdown: string, head: string, from: number, start: number, to: number, carried: LayoutContinuation | undefined, lines: number): boolean {
+    const key = `${lines}:${head.length - this.front.length}:${start - from}:${head.slice(this.front.length)}${markdown.slice(from, to)}`;
+    const kept = this.took.get(key);
+    if (kept !== undefined) return kept;
+    const content = { ...this.content, ...(carried ? { continuation: carried } : {}), markdown: `${head}${markdown.slice(from, to)}\n` };
+    const at = head.length + start - from;
+    const block = this.blockOf(content, at);
+    const doc = block === undefined ? undefined : withLooseParagraphs({ balanceLooseness: new Map([[block, lines]]) }, () => buildDocument(content, this.config, this.cache));
+    const took = doc?.blocks.find((b) => b.sourceStart === at && TEXT.has(b.type))?.balancing?.extraLines === lines;
+    // The text before this key and the text after it, a line more and a line fewer.
+    if (this.took.size >= 8) this.took.clear();
+    this.took.set(key, took);
+    return took;
   }
 
   /** The text from `from` to `to`, laid out alone, and its last paragraph
@@ -250,21 +324,15 @@ class Ahead implements LayoutAhead {
     const at = head.length + start - from;
     let doc: VDTDocument;
     if (lever) {
-      // The lever is told by the number of its block: the paragraph's
-      // among those of the slice, the same while the keys fall in it.
-      let block = this.slice?.block;
-      if (block === undefined) {
-        const plain = buildDocument(content, this.config, this.cache);
-        block = plain.blocks.find((b) => b.sourceStart === at && TEXT.has(b.type))?.contentIndex;
-        if (block === undefined) return undefined;
-        if (this.slice) this.slice.block = block;
-      }
+      const block = this.blockOf(content, at);
+      if (block === undefined) return undefined;
       const seed = { balanceLooseness: new Map([[block, lever.lines]]), ...(lever.untracked ? { balanceUntracked: new Set([block]) } : {}) };
       doc = withLooseParagraphs(seed, () => buildDocument(content, this.config, this.cache));
     } else doc = buildDocument(content, this.config, this.cache);
     const i = doc.blocks.findIndex((b) => b.sourceStart === at && TEXT.has(b.type));
     if (i < 0) return undefined;
     const first = doc.blocks[i]!;
+    if (!lever && this.slice && this.slice.block === undefined) this.slice.block = first.contentIndex;
     const lines: Alone['lines'] = [];
     const parts = partsFrom(doc, i);
     for (const part of parts) for (const line of part.lines) lines.push({ line, x: part.bbox.x });
@@ -329,6 +397,13 @@ class Ahead implements LayoutAhead {
     // The lever no longer gains its line.
     if (lever && now.first.balancing?.extraLines !== lever.lines) return refuse('lever');
     if (now.lines.length !== old.length) return refuse('lines');
+    // Where the build may ask a line of the paragraph, it takes it after
+    // the edit as it did before, or not as it did not.
+    if (!lever && parts.length === 1) {
+      for (const asked of linesAsked(document, parts[0]!)) {
+        if (this.takes(markdown, head, from, paragraph.start, paragraph.end, slice.carried, asked) !== this.takes(after, head, from, paragraph.start, paragraph.end + delta, slice.carried, asked)) return refuse('lever');
+      }
+    }
     // The new lines, at the places of the old ones.
     const moved = now.lines.map(({ line }) => withPlacesMoved(line, 0, shift, new Map()));
     const lines: VDTLine[] = [];

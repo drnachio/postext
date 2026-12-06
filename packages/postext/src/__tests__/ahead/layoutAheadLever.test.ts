@@ -52,6 +52,39 @@ for (const editing of [false, true]) {
       }
     });
 
+    it('waits for the build on the key that lets another paragraph of that column take the line', () => {
+      let markdown = MARKDOWN;
+      let doc = build(markdown);
+      const [block] = loose(doc);
+      const column = doc.pages[block!.pageIndex]!.columns[block!.columnIndex]!;
+      // A paragraph that stands whole in the column before the one with
+      // the lever: the build offers it the line first, and it cannot take
+      // it until its last line is long enough.
+      const other = column.blocks.find((b, i) => i > 0 && i < column.blocks.indexOf(block!) && b.type === 'paragraph' && !b.balancing);
+      expect(other).toBeDefined();
+      const ahead = createLayoutAhead({ content: { editing }, config });
+      let at = other!.sourceStart! + 9;
+      let laidOut = 0;
+      let moved = false;
+      for (let key = 0; key < 60 && !moved; key++) {
+        const result = ahead.edit(doc, markdown, { start: at, end: at, text: 'i' });
+        markdown = `${markdown.slice(0, at)}i${markdown.slice(at)}`;
+        at++;
+        const built = build(markdown);
+        moved = loose(built)[0]?.contentIndex === other!.contentIndex;
+        if (moved) expect(result.refused, `key ${key}`).toBe('lever');
+        else {
+          // The line stays where it was: laid out ahead, as the build has it.
+          expect(result.refused, `key ${key}`).toBeUndefined();
+          expect(JSON.stringify(result.document!.pages), `key ${key}`).toBe(JSON.stringify(built.pages));
+          laidOut++;
+        }
+        doc = built;
+      }
+      expect(moved).toBe(true);
+      expect(laidOut).toBeGreaterThan(0);
+    });
+
     it('waits for the build when the paragraph no longer has the lines the lever gave it', () => {
       const doc = build(MARKDOWN);
       const [block] = loose(doc);
