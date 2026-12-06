@@ -3,7 +3,10 @@
 // space, Backspace), each laid out ahead (`createLayoutAhead`) and then
 // built, and the two documents are compared.
 //
-//   bun scripts/check-ahead.ts [--editing] [--chapters 8] [--places 12] <book>...
+//   bun scripts/check-ahead.ts [--editing] [--levers] [--chapters 8] [--places 12] [--locale L] <book>...
+//
+// `--levers`: the keys go only into paragraphs column balancing set a line
+// longer or shorter (#1824), which are laid out ahead with that lever.
 //
 // Prints, per book: the keys laid out ahead, how many of those differ from
 // the build (a forecast that was wrong: the page is painted twice), the
@@ -36,8 +39,12 @@ const flag = (name: string, fallback: number): number => {
 };
 const editing = args.includes('--editing');
 if (editing) args.splice(args.indexOf('--editing'), 1);
+const leversOnly = args.includes('--levers');
+if (leversOnly) args.splice(args.indexOf('--levers'), 1);
 const chaptersWanted = flag('--chapters', 8);
 const places = flag('--places', 12);
+const localeAt = args.indexOf('--locale');
+const locale = localeAt < 0 ? undefined : args.splice(localeAt, 2)[1];
 const verbose = args.includes('--verbose');
 if (verbose) args.splice(args.indexOf('--verbose'), 1);
 const books = args;
@@ -91,7 +98,7 @@ const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floo
 const p95 = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(xs.length * 0.95))] ?? 0;
 
 async function checkBook(path: string): Promise<boolean> {
-  const opts = new Options({});
+  const opts = new Options(locale ? { locale } : {});
   const reporter = new Reporter('quiet', true);
   const { book, fonts } = await openBook({ command: 'check', inputs: [path], opts, reporter });
   // One layout of the book the usual way: fonts and engines as a build has them.
@@ -133,9 +140,12 @@ async function checkBook(path: string): Promise<boolean> {
       }
       offset += line.length + 1;
     });
-    const every = Math.max(1, Math.floor(starts.length / places));
+    const wanted = leversOnly
+      ? starts.filter((place) => doc.blocks.some((b) => Boolean(b.balancing?.extraLines) && b.sourceStart !== undefined && b.sourceStart <= place && place <= (b.sourceEnd ?? -1)))
+      : starts;
+    const every = Math.max(1, Math.floor(wanted.length / places));
     // From the end of the chapter back, so the places before stay where they are.
-    const chosen = starts.filter((_, k) => k % every === 0).slice(0, places).reverse();
+    const chosen = wanted.filter((_, k) => k % every === 0).slice(0, places).reverse();
     for (const [n, place] of chosen.entries()) {
       // Every other place the host shows what was laid out ahead and types
       // on from it; else from the build.
