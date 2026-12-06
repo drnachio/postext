@@ -217,9 +217,10 @@ export function runMeasurement(input: MeasurementInput): MeasurementResult {
     return { measured, mathDisplayRender: render };
   }
 
-  // Kept breaks and later measures are not part of the cache key: such a
-  // measurement goes around the cache.
-  const measured = cache && !measureOptions?.keepBreaks && !measureOptions?.restWidths && !measureOptions?.lineInsets
+  // Kept breaks are not part of the cache key: such a measurement goes
+  // around the cache. Later measures and lines set short are (`stepsKey`
+  // of `measure/cache.ts`).
+  const measured = cache && !measureOptions?.keepBreaks
     ? (useRich
         ? cachedMeasureRichBlock(contentBlock.spans, style.fontString, style.boldFontString!, style.italicFontString!, style.boldItalicFontString!, measureMaxWidth, style.lineHeightPx, measureOptions, cache)
         : cachedMeasureBlock(contentBlock.text, style.fontString, measureMaxWidth, style.lineHeightPx, measureOptions, cache))

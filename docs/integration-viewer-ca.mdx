@@ -411,7 +411,10 @@ les conserva sense mirar-hi a dins. Un sistema que genera documents sencers
 obté el mateix resultat amb una comparació de continguts (3 ms per a 27
 pàgines); `keep: 'same'` se salta aquesta comparació i `keep: 'none'` torna
 a pintar totes les pàgines. `documentchange` diu què se n'ha fet de cada
-pàgina.
+pàgina. Un sistema que maqueta un paràgraf per endavant amb
+`createLayoutAhead` passa les àrees que aquest retorna com a `paint`: les
+pàgines que anomenen es repinten només en aquestes àrees, i les altres es
+queden com estan, sense comparació.
 
 ## Pàgines encarades
 

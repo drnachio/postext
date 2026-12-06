@@ -105,10 +105,25 @@ const BY_LEVER: ReadonlySet<string> = new Set([
   'looseOutcome', 'looseOffGrid', 'balanceExtraPx', 'balanceLooseness', 'balanceUntracked', 'balanceLooseBudget',
 ]);
 
-/** The member that names the block a gap is owed after
- *  (`state.inlineGapOwed`): asked only by the block placed next after it.
- *  Once another block has been placed the gap is spent, whichever block it
- *  names, and one of a block the edit changed is told as {@link SPENT}. */
+/**
+ * The spent gap. `state.inlineGapOwed` is the space a block left under
+ * itself for the block right after it to collapse its top margin with,
+ * and its member `afterIdx` names the block that left it. Every reader
+ * (`blockDispatch.ts`, `sections.ts`) asks one thing of that number:
+ * whether it is the block before the one being placed (`afterIdx === idx
+ * - 1`). A pass about to place block `n` that holds a number under `n -
+ * 1` therefore reads "no gap owed" whatever the number is, and so does
+ * every block after it, which asks with a greater `idx`, until a block
+ * writes the record anew. So two passes that each hold such a number
+ * before their own next block stand alike though the numbers differ
+ * ({@link bothSpent}), and a rejoin is not refused for them: after Enter
+ * the pass before often names a block the edit removed, which has no
+ * number in the list of blocks now. Such a number is copied as
+ * {@link SPENT} (-2, under `idx - 1` for every block). A number that is
+ * `n - 1` (a gap still owed) is compared as any block's number, and the
+ * other members of the record (`pending`, `exact`, `container`) as they
+ * are.
+ */
 const SPENT_AFTER = 'afterIdx';
 const SPENT = -2;
 

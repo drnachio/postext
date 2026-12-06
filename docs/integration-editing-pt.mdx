@@ -564,21 +564,25 @@ Medidos no Chrome 158 em um Apple M4, com as verificações do repositório
       <td>28,0 ms e 24,0 ms na mediana</td>
     </tr>
     <tr>
-      <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, em um capítulo de 27 páginas: as teclas diagramadas de antemão (197 de 200)</td>
-      <td>8,3 ms na mediana, 19,6 ms no percentil 95</td>
+      <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, em um capítulo de 27 páginas: as teclas diagramadas de antemão (194 de 200)</td>
+      <td>7,6 ms na mediana, 16,2 ms no percentil 95</td>
     </tr>
     <tr>
-      <td>O mesmo para as teclas que esperaram pelo worker (3 de 200)</td>
-      <td>44,3 ms na mediana, 50,5 ms no percentil 95</td>
+      <td>O mesmo para as teclas que esperaram pelo worker (6 de 200)</td>
+      <td>45,5 ms na mediana, 53,2 ms no percentil 95</td>
     </tr>
     <tr>
       <td>O mesmo para todas as teclas com <code>ahead: false</code></td>
       <td>22,5 ms na mediana, 37,9 ms no percentil 95</td>
     </tr>
+    <tr>
+      <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, em uma reportagem de cinco páginas compostas (todas as teclas esperam pelo worker)</td>
+      <td>27,4 ms na mediana, 40,6 ms no percentil 95</td>
+    </tr>
   </tbody>
 </table>
 
-As três últimas linhas da tabela são 200 caracteres digitados a quinze por
+As quatro últimas linhas da tabela são 200 caracteres digitados a quinze por
 segundo com eventos de tecla reais, em uma tela de 60 Hz: nenhum se perdeu,
 e nenhum quadro mostrou o cursor longe da última letra digitada.
 

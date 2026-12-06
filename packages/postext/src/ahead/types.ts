@@ -21,7 +21,8 @@ export interface SourceEdit {
  *  - `lever`: the paragraph was set a line longer or shorter to level a
  *    column, and laid out alone with that lever it does not come out as
  *    the document has it, or no longer gains or loses the line after the
- *    edit;
+ *    edit; or it was not, and the edit changes whether it can take the
+ *    line its column may ask of it (the build may move a lever);
  *  - `alone`: laid out alone, the paragraph does not come out as the
  *    document has it (it wraps a picture, it stands in a frame, its text
  *    depends on the rest of the chapter);
@@ -73,6 +74,11 @@ export interface LayoutAhead {
    *
    * A forecast, not the layout: the build of the same text is what the
    * page shows in the end.
+   *
+   * An edit that changes nothing (`start` equal to `end`, no text) gives
+   * `document` back, and readies the paragraph at `start` for the keys to
+   * come: called where the caret was put, when the host is idle, it makes
+   * the first key there as quick as the ones after it.
    */
   edit(document: VDTDocument, markdown: string, edit: SourceEdit): LayoutAheadResult;
 }

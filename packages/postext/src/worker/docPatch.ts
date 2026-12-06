@@ -39,8 +39,19 @@ export function sentWhole(doc: VDTDocument, seq: number): SentDocument {
   return { seq, pages: [...doc.pages], blocks: [...doc.blocks] };
 }
 
-/** `doc` as it differs from the document sent as `sent`. */
-export function makeDocumentPatch(doc: VDTDocument, sent: SentDocument): DocumentPatch {
+/**
+ * `doc` as it differs from the document sent as `sent`.
+ *
+ * With `change` (how the text differs from the text `sent` was laid out
+ * from), a page the tapes did not keep is compared with the page sent
+ * before at its place, and named by that place when it holds the same but
+ * for its places in the source, as a page of a build whose tapes rest is
+ * (#1824). A pass places again the pages between its checkpoint and the
+ * edit, and all of them when it starts from its first block: they come out
+ * as they were, in other objects. On the showcase books that is 52 to 91 %
+ * of the pages the tapes do not keep.
+ */
+export function makeDocumentPatch(doc: VDTDocument, sent: SentDocument, change?: () => TextChange | undefined): DocumentPatch {
   const pageAt = new Map<object, number>(sent.pages.map((page, i) => [page, i]));
   const blockAt = new Map<object, number>(sent.blocks.map((block, i) => [block, i]));
   // The moves, by list: the pages and blocks a pass took share theirs.
@@ -53,26 +64,55 @@ export function makeDocumentPatch(doc: VDTDocument, sent: SentDocument): Documen
     if (!entry) moves.set(key, (entry = { list: made, pages: [], blocks: [] }));
     entry[kind].push(at);
   };
-  const pages = doc.pages.map((page) => {
+  /** The pages and blocks of `sent` the tapes kept: none is named twice. */
+  const pagesKept = new Set<number>();
+  const blocksKept = new Set<number>();
+  const pages: (number | object)[] = doc.pages.map((page) => {
     const at = pageAt.get(page);
     if (at === undefined) {
       movesMadeOn(page);
       return page;
     }
     note(page, 'pages', at);
+    pagesKept.add(at);
     return at;
   });
+  for (const block of doc.blocks) {
+    const at = blockAt.get(block);
+    if (at !== undefined) blocksKept.add(at);
+  }
+  // The pages placed again that hold what the page before held.
+  const alike = new Map<object, number>();
+  const edit = change && pages.some((page, i) => typeof page !== 'number' && !pagesKept.has(i) && i < sent.pages.length) ? change() ?? NO_CHANGE : undefined;
+  const move: DocumentPatch['moves'][number] | undefined = edit ? { list: [{ at: edit.at, delta: edit.delta }], pages: [], blocks: [] } : undefined;
+  if (edit && move) {
+    for (let i = 0; i < pages.length; i++) {
+      const before = sent.pages[i];
+      if (typeof pages[i] === 'number' || before === undefined || pagesKept.has(i)) continue;
+      const pairs: [object, number][] = [];
+      const moved = { any: false };
+      if (!sameMoved(before, pages[i], edit, false, blockAt, pairs, moved, true) || pairs.some(([, at]) => blocksKept.has(at))) continue;
+      pages[i] = i;
+      for (const [block, at] of pairs) alike.set(block, at);
+      if (moved.any) {
+        move.pages.push(i);
+        for (const [, at] of pairs) move.blocks.push(at);
+      }
+    }
+  }
   const blocks = doc.blocks.map((block) => {
     const at = blockAt.get(block);
     if (at === undefined) {
       movesMadeOn(block);
-      return block;
+      return alike.get(block) ?? block;
     }
     note(block, 'blocks', at);
     return at;
   });
-  return { base: sent.seq, pages, blocks, moves: [...moves.values()], rest: { ...doc, pages: [], blocks: [] } };
+  return { base: sent.seq, pages, blocks, moves: move && move.pages.length > 0 ? [...moves.values(), move] : [...moves.values()], rest: { ...doc, pages: [], blocks: [] } };
 }
+
+const NO_CHANGE: TextChange = { at: Infinity, delta: 0 };
 
 /** The places in the source at or after `at` are `delta` further on: how
  *  the text of one build differs from the text of the build before. */
@@ -94,18 +134,21 @@ export function textChange(before: string, after: string): TextChange | undefine
 /** Whether `now` is `was` with its places in the source moved by
  *  `change`: every other member the same. `pairs` takes each block of
  *  `was` (a key of `blockAt`) met on the way, with the one that stands for
- *  it in `now`; `moved.any` is set when a place did move. */
-function sameMoved(was: unknown, now: unknown, change: TextChange, places: boolean, blockAt: ReadonlyMap<object, number>, pairs: [object, number][], moved: { any: boolean }): boolean {
+ *  it in `now`; `moved.any` is set when a place did move. `apart`: a block
+ *  of `blockAt` that is the same object in both is no match (a build with
+ *  tapes moves the places of the blocks it keeps where they are, and tells
+ *  of each by itself: its page is sent). */
+function sameMoved(was: unknown, now: unknown, change: TextChange, places: boolean, blockAt: ReadonlyMap<object, number>, pairs: [object, number][], moved: { any: boolean }, apart = false): boolean {
   if (typeof was === 'number') {
     if (!places || was < change.at) return was === now;
     if (change.delta !== 0) moved.any = true;
     return was + change.delta === now;
   }
-  if (was === now) return true;
+  if (was === now) return !(apart && typeof was === 'object' && was !== null && blockAt.has(was));
   if (typeof was !== 'object' || typeof now !== 'object' || was === null || now === null) return false;
   if (Array.isArray(was)) {
     if (!Array.isArray(now) || was.length !== now.length) return false;
-    for (let i = 0; i < was.length; i++) if (!sameMoved(was[i], now[i], change, places, blockAt, pairs, moved)) return false;
+    for (let i = 0; i < was.length; i++) if (!sameMoved(was[i], now[i], change, places, blockAt, pairs, moved, apart)) return false;
     return true;
   }
   if (Array.isArray(now)) return false;
@@ -114,7 +157,7 @@ function sameMoved(was: unknown, now: unknown, change: TextChange, places: boole
   let members = 0;
   for (const key in a) {
     members++;
-    if (!(key in b) || !sameMoved(a[key], b[key], change, places || SOURCE_KEYS.has(key), blockAt, pairs, moved)) return false;
+    if (!(key in b) || !sameMoved(a[key], b[key], change, places || SOURCE_KEYS.has(key), blockAt, pairs, moved, apart)) return false;
   }
   for (const key in b) if (key in b) members--;
   if (members !== 0) return false;
@@ -154,18 +197,14 @@ export function makeRestedPatch(doc: VDTDocument, sent: SentDocument, change: Te
 
 /**
  * `doc` as it differs from the document sent as `sent`, however its build
- * went. `rested`: laid out whole, without tapes. A build with tapes whose
- * passes all started from their first block (an edit that made a block or
- * took one, as Enter and the key that joins two paragraphs do) kept no
- * page of the build before either, and its pages are told from those sent
- * by what they hold, as a rested build's are (#1803): the pages before
- * the edit stay the client's.
+ * went. `rested`: laid out whole, without tapes. A build with tapes names
+ * the pages it kept, and the ones it placed again are told from those sent
+ * by what they hold, as a rested build's are: all of them when every pass
+ * started from its first block (#1803: the pages before an Enter stay the
+ * client's), and those between a pass's checkpoint and the edit (#1824).
  */
 export function makePatch(doc: VDTDocument, sent: SentDocument, rested: boolean, change: () => TextChange | undefined): DocumentPatch {
-  if (rested) return makeRestedPatch(doc, sent, change());
-  const patch = makeDocumentPatch(doc, sent);
-  const kept = (list: readonly (number | object)[]): boolean => list.some((item) => typeof item === 'number');
-  return kept(patch.pages) || kept(patch.blocks) ? patch : makeRestedPatch(doc, sent, change());
+  return rested ? makeRestedPatch(doc, sent, change()) : makeDocumentPatch(doc, sent, change);
 }
 
 /**
@@ -174,16 +213,29 @@ export function makePatch(doc: VDTDocument, sent: SentDocument, rested: boolean,
  * the new document's, and the moved ones are moved in place.
  */
 export function applyDocumentPatch(patch: DocumentPatch, base: VDTDocument): VDTDocument {
+  // What two pages of `base` share (the places of a paragraph that runs
+  // from one page to the next are one list) is moved once by a change of
+  // the text, though one page be named by the tapes and the other by what
+  // it holds, each in its own entry of `moves`: the entries tell of the
+  // same change, the n-th of each with the n-th of the others. They may
+  // put it at another place of the text (where it begins, where it ends),
+  // which is the same for anything the edit did not reach, and nothing it
+  // reached is kept.
+  const movedBy = new Map<string, Set<object>>();
   for (const { list, pages, blocks } of patch.moves) {
+    let nth = 0;
     for (const { at, delta, blocks: renumber } of list) {
-      const seen = new Set<object>();
       // An edit that made a block or took one (#1824): the blocks after it
       // have other numbers, on the pages kept from before as well.
       if (renumber) {
+        const seen = new Set<object>();
         for (const i of pages) renumberCopy(base.pages[i], renumber, seen);
         for (const i of blocks) renumberCopy(base.blocks[i], renumber, seen);
         continue;
       }
+      const key = `${nth++}:${delta}`;
+      let seen = movedBy.get(key);
+      if (!seen) movedBy.set(key, (seen = new Set<object>()));
       for (const i of pages) moveSourcePlaces(base.pages[i], at, delta, seen);
       for (const i of blocks) moveSourcePlaces(base.blocks[i], at, delta, seen);
     }

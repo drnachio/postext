@@ -37,7 +37,7 @@
 
 import { buildDocument, createLayoutTapes, createMeasurementCache, type VDTDocument } from 'postext';
 // The worker's own pieces (#1642), not part of the package's face.
-import { applyDocumentPatch, makeDocumentPatch, sentWhole, type SentDocument } from '../../postext/dist/worker/docPatch.js';
+import { applyDocumentPatch, makePatch, sentWhole, textChange, type SentDocument } from '../../postext/dist/worker/docPatch.js';
 import { Options } from '../src/args';
 import { layOut } from '../src/layout';
 import { Reporter } from '../src/log';
@@ -203,6 +203,8 @@ async function checkBook(path: string): Promise<boolean> {
   let placedAgain = 0;
   let patched = 0;
   let pagesSent = 0;
+  let pagesKeptByTapes = 0;
+  let sendMs = 0;
   let pagesKept = 0;
   let pagesTaken = 0;
   let rejoined = 0;
@@ -249,6 +251,7 @@ async function checkBook(path: string): Promise<boolean> {
       // build is done again, counted below) where it would go unseen.
       (globalThis as { __postextGuardTaken?: boolean }).__postextGuardTaken = round % 2 === 1;
       for (const [share, next] of editsOf(markdown, round)) {
+        const before = markdown;
         markdown = next;
         edits++;
         let t0 = performance.now();
@@ -280,13 +283,24 @@ async function checkBook(path: string): Promise<boolean> {
           if (b > 0) fromCheckpoint++;
           else reasons.set(stats.reasons[i] || 'the checkpoint is at the first block', (reasons.get(stats.reasons[i] || 'the checkpoint is at the first block') ?? 0) + 1);
         });
-        const patch = structuredClone(makeDocumentPatch(taped, sent));
+        // As the worker sends it: the pages the tapes kept are named, and
+        // so are those placed again that hold what the page before held.
+        const keptByTapes = taped.pages.filter((page) => sent.pages.includes(page)).length;
+        t0 = performance.now();
+        const patch = structuredClone(makePatch(taped, sent, false, () => textChange(before, markdown)));
+        sendMs += performance.now() - t0;
         sent = { seq: ++seq, pages: [...taped.pages], blocks: [...taped.blocks] };
         held = applyDocumentPatch(patch, held);
         pagesSent += patch.pages.filter((p) => typeof p !== 'number').length;
-        if (JSON.stringify(held) !== JSON.stringify(taped)) {
+        pagesKeptByTapes += keptByTapes;
+        // A block of the list is the block its page holds, on the client too.
+        const inPages = new Set<object>(held.pages.flatMap((page) => [...page.columns.flatMap((column) => column.blocks), ...(page.floats ?? [])]));
+        const onPages = new Set<object>(taped.pages.flatMap((page) => [...page.columns.flatMap((column) => column.blocks), ...(page.floats ?? [])]));
+        const apartAt = taped.blocks.findIndex((block, i) => onPages.has(block) && !inPages.has(held.blocks[i]!));
+        if (apartAt >= 0 || JSON.stringify(held) !== JSON.stringify(taped)) {
           patched++;
-          if (patched <= 2) {
+          if (apartAt >= 0 && patched <= 2) process.stderr.write(`${book.name}, chapter ${at + 1}, edit at ${share}: block ${apartAt} of the list put together is not the block of its page\n`);
+          else if (patched <= 2) {
             const a = JSON.stringify(held);
             const b = JSON.stringify(taped);
             let i = 0;
@@ -310,7 +324,7 @@ async function checkBook(path: string): Promise<boolean> {
     if (at === longest && plainMs > 0) timing = `; longest chapter (${whole.docs[at]!.pages.length} pp), ${rounds * 3}+ edits: ${Math.round(tapedMs)} ms with tapes, ${Math.round(plainMs)} ms without`;
   }
   const why = [...reasons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n} ${r}`).join('; ');
-  process.stdout.write(`${book.name}: ${edits} edits, ${differing} differing; ${fromCheckpoint} of ${passes} passes from a checkpoint, ${placedAgain} placed again${why ? ` (from the first block: ${why})` : ''}; ${rejoined} rejoined the pass before; ${patched} put together from pieces differing, ${pagesSent} pages sent of ${edits === 0 ? 0 : Math.round(pagesSeen / Math.max(1, passes) * edits)}; of ${pagesSeen} pages, ${pagesKept} kept before the edit and ${pagesTaken} taken after it${timing}\n`);
+  process.stdout.write(`${book.name}: ${edits} edits, ${differing} differing; ${fromCheckpoint} of ${passes} passes from a checkpoint, ${placedAgain} placed again${why ? ` (from the first block: ${why})` : ''}; ${rejoined} rejoined the pass before; ${patched} put together from pieces differing, ${pagesSent} pages sent of ${edits === 0 ? 0 : Math.round(pagesSeen / Math.max(1, passes) * edits)} (${pagesKeptByTapes} kept by the tapes, the others named by what they hold; told apart and copied in ${Math.round(sendMs)} ms); of ${pagesSeen} pages, ${pagesKept} kept before the edit and ${pagesTaken} taken after it${timing}\n`);
   for (const [at, n] of [...builtAgain].sort((a, b) => b[1] - a[1])) process.stdout.write(`  ${n} builds done again: ${at}\n`);
   if (verify) process.stdout.write(`  ${verifying.verified} passes that could rejoin went on to their end and were compared\n`);
   if (apart) for (const [why, n] of [...apartWhy].sort((a, b) => b[1] - a[1])) process.stdout.write(`  ${n} passes apart, ${why}\n`);

@@ -412,7 +412,11 @@ page pour les pages qu’une modification n’a pas touchées, et la visionneuse
 les garde sans regarder dedans. Un hôte qui construit des documents entiers
 obtient le même résultat par une comparaison des contenus (3 ms pour
 27 pages) ; `keep: 'same'` saute cette comparaison et `keep: 'none'` repeint
-toutes les pages. `documentchange` dit ce qu’est devenue chaque page.
+toutes les pages. `documentchange` dit ce qu’est devenue chaque page. Un
+hôte qui met un paragraphe en page par anticipation avec `createLayoutAhead`
+passe les zones qu’il renvoie dans `paint` : les pages qu’elles désignent
+sont repeintes dans ces seules zones, et les autres restent telles quelles,
+sans comparaison.
 
 ## Pages en vis-à-vis
 

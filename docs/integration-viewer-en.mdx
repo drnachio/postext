@@ -406,7 +406,10 @@ pages an edit did not touch, and the viewer keeps those without looking
 inside. A host that builds whole documents gets the same result from a
 comparison of contents (3 ms for 27 pages); `keep: 'same'` skips that
 comparison and `keep: 'none'` paints every page again. `documentchange`
-says what became of each page.
+says what became of each page. A host that lays a paragraph out ahead with
+`createLayoutAhead` passes the areas it gives as `paint`: the pages they
+name are painted over in those areas, and the others stand without a
+comparison.
 
 ## Facing pages
 

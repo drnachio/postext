@@ -6,7 +6,7 @@
 // layout worker with no wait, one build at a time, the latest text next.
 //   keys.html?book=hongloumeng&chapter=chapters/en/028-chapter.md&locale=en[&compare=1]
 import { createLayoutAhead, renderPageToCanvas, type VDTDocument } from 'postext';
-import { config, markdown, query, resources, worker } from './keysBook.js';
+import { config, markdown, query, resources, wholeParagraphs, worker } from './keysBook.js';
 
 /** `compare=1`: the page is opened to compare pixels (`verify`), not to time keys. */
 const COMPARE = query.get('compare') === '1';
@@ -42,14 +42,10 @@ function writtenOn(doc: VDTDocument): { pageIndex: number; offset: number } {
   const middle = Math.floor(doc.pages.length / 2);
   const order = doc.pages.map((_, i) => i).sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle));
   for (const pageIndex of order) {
-    for (const column of doc.pages[pageIndex]!.columns) {
-      for (const block of column.blocks) {
-        if (block.type !== 'paragraph' || block.lines.length < 4 || block.id.includes('-cont-') || block.containerId || block.sourceMap === undefined) continue;
-        if (doc.blocks.some((b) => b.id.startsWith(`${block.id}-cont-`))) continue;
-        const line = block.lines[1]!;
-        const space = text.indexOf(' ', (line.sourceStart ?? block.sourceStart!) + 8);
-        if (space > 0 && space < (line.sourceEnd ?? 0)) return { pageIndex, offset: space };
-      }
+    for (const block of wholeParagraphs(doc, pageIndex)) {
+      const line = block.lines[1]!;
+      const space = text.indexOf(' ', (line.sourceStart ?? block.sourceStart!) + 8);
+      if (space > 0 && space < (line.sourceEnd ?? 0)) return { pageIndex, offset: space };
     }
   }
   throw new Error('no paragraph to write in');
@@ -85,7 +81,23 @@ const keys: Key[] = [];
 let waiting: { key: Key; at: number }[] = [];
 let busy = false;
 let wrongAhead = 0;
+/** Where each forecast that was not the build first differs from it. */
+let wrongAt: string[] = [];
 let checkAhead = false;
+
+/** Where two values first differ (the build's and the forecast's), or '':
+ *  the same members in another order are the same value, as the viewer
+ *  tells pages alike (`alike.ts`). */
+function differenceAt(a: unknown, b: unknown, at: string): string {
+  if (a === b) return '';
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return `${at}: ${JSON.stringify(a)?.slice(0, 60)} / ${JSON.stringify(b)?.slice(0, 60)}`;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const key of keys) {
+    const found = differenceAt((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], Array.isArray(a) ? `${at}[${key}]` : `${at}.${key}`);
+    if (found) return found;
+  }
+  return '';
+}
 
 const frame = () => new Promise<number>((resolve) => requestAnimationFrame(() => resolve(performance.now())));
 
@@ -100,8 +112,10 @@ async function pump(): Promise<void> {
       const doc = await build(markdown);
       if (shown.md === markdown) {
         // The forecast of this text is on screen: the build is the truth.
-        if (checkAhead && JSON.stringify(doc.pages) !== JSON.stringify(shown.doc.pages)) {
+        const differs = checkAhead && JSON.stringify(doc.pages) !== JSON.stringify(shown.doc.pages) ? differenceAt(doc.pages, shown.doc.pages, 'pages') : '';
+        if (differs) {
           wrongAhead++;
+          wrongAt.push(differs);
           paintWhole(doc);
         }
         shown = { doc, md: markdown };
@@ -190,6 +204,7 @@ async function verify(count: number) {
   await idle();
   checkAhead = true;
   wrongAhead = 0;
+  wrongAt = [];
   const from = place();
   let aheadKeys = 0;
   let pixels = 0;
@@ -230,7 +245,7 @@ async function verify(count: number) {
     }
   }
   checkAhead = false;
-  return { keys: count, ahead: aheadKeys, wrongAhead, pagesCompared, pixelsDiffering: pixels, box, stills };
+  return { keys: count, ahead: aheadKeys, wrongAhead, wrongAt, pagesCompared, pixelsDiffering: pixels, box, stills };
 }
 
 /** A paragraph's area painted alone and its page painted whole: the time
