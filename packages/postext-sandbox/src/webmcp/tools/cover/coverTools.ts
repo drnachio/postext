@@ -21,7 +21,7 @@ import { catalogueIdValid } from '../../../cover/collection.js';
 import { productionPatch, setCollection } from '../../../cover/versions.js';
 import { canvasJpeg, paintCoverZone } from '../../../cover/paintCover.js';
 import { canvasPng, paintCoverProof } from '../../../cover/coverProof.js';
-import { GUIDE_FAMILIES, type GuideFamily } from '../../../cover/coverGuides.js';
+import { familySwitches, GUIDE_FAMILIES, type GuideFamily } from '../../../cover/coverGuides.js';
 import { layOutPrintedCover } from '../../../cover/printedCover.js';
 import type { SandboxState } from '../../../context/SandboxContext.js';
 import { downloadBytes } from '../../../storage/persistence.js';
@@ -162,7 +162,7 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
   const exportCover: WebMcpTool = {
     name: 'sandbox_cover_export',
     title: 'Sandbox: export the print cover',
-    description: "Write a sheet of the print cover as the Cover panel does: pdf, the whole sheet for the printer (back, spine and front with the flaps, the bleed and the fold marks, written with the book's PDF settings: colour space, output profile, PDF/X), answered with the preflight's findings; or jpeg, one panel as a picture (zone: front by default, back, spine, a flap) with its long side in px; or proof, the whole sheet at 300 DPI with its guides painted over it (guides: trim, folds, safe, barcode; all by default), to check the wrap against a printer's template. The file is downloaded by the reader's browser, or handed back base64-encoded with deliver: \"data\".",
+    description: "Write a sheet of the print cover as the Cover panel does: pdf, the whole sheet for the printer (back, spine and front with the flaps, the bleed and the fold marks, written with the book's PDF settings: colour space, output profile, PDF/X), answered with the preflight's findings; or jpeg, one panel as a picture (zone: front by default, back, spine, a flap) with its long side in px; or proof, the whole sheet at 300 DPI with its guides painted over it (guides: trim, folds, safe, barcode, and bleed for the sheet's edge; all but bleed by default), to check the wrap against a printer's template. The file is downloaded by the reader's browser, or handed back base64-encoded with deliver: \"data\".",
     inputSchema: {
       type: 'object',
       properties: {
@@ -171,7 +171,7 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
         sheet: SHEET_PARAM,
         zone: { type: 'string', enum: ZONES, description: 'jpeg: the panel (default front).' },
         longSide: { type: 'integer', minimum: 200, maximum: 6000, description: 'jpeg: the picture\'s long side in px (default 2400).' },
-        guides: { type: 'array', items: { type: 'string', enum: GUIDE_FAMILIES }, description: 'proof: the guide families painted (default all).' },
+        guides: { type: 'array', items: { type: 'string', enum: GUIDE_FAMILIES }, description: 'proof: the guide families painted (default: all but bleed, the sheet\'s edge).' },
         deliver: { type: 'string', enum: ['download', 'data'], description: 'download (default) saves the file through the browser; data hands it back in the result.' },
       },
       required: ['format'],
@@ -199,8 +199,7 @@ export function coverTools(host: SandboxToolHost): WebMcpTool[] {
           worker.dispose();
         }
       } else if (format === 'proof') {
-        const wanted = args.guides as GuideFamily[] | undefined;
-        const families = Object.fromEntries(GUIDE_FAMILIES.map((f) => [f, !wanted || wanted.includes(f)])) as Record<GuideFamily, boolean>;
+        const families = familySwitches(args.guides as GuideFamily[] | undefined);
         const canvas = paintCoverProof(laid.built, laid.doc, families);
         const bytes = canvas ? await canvasPng(canvas) : null;
         if (canvas) {

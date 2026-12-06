@@ -61,6 +61,10 @@ export function coverIssueText(labels: SandboxLabels, issue: BuildCoverIssue): s
     case 'listingDescriptionTooLong': return fill(labels.coverCheckListingDescriptionLong, { chars: i.chars, platform: i.platform, max: i.max });
     case 'listingDescriptionTag': return fill(labels.coverCheckListingTag, { tag: i.tag, platform: i.platform });
     case 'listingDescriptionLink': return fill(labels.coverCheckListingLink, { text: i.text });
+    case 'listingKeywordTooManyChars': return fill(labels.coverCheckListingKeywordChars, { keyword: i.keyword, chars: i.chars, platform: i.platform, max: i.max });
+    case 'listingKeywordLineTooLong': return fill(labels.coverCheckListingLineLong, { chars: i.chars, platform: i.platform, max: i.max });
+    case 'listingDescriptionTooManyBytes': return fill(labels.coverCheckListingDescriptionBytes, { bytes: i.bytes, platform: i.platform, max: i.max });
+    case 'listingDescriptionTooShort': return fill(labels.coverCheckListingDescriptionShort, { chars: i.chars, platform: i.platform, min: i.min });
     case 'spineEstimated': return fill(labels.coverCheckSpineEstimated, { spine: mm(i.spine) });
     case 'coverTextBoxName': return fill(labels.coverCheckTextBoxName, { name: i.name });
     case 'coverTextBoxAnchor': return fill(labels.coverCheckTextBoxAnchor, { name: i.name, to: i.to });

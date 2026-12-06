@@ -5,7 +5,7 @@
 import type { VDTDocument } from 'postext';
 import type { BuiltCover } from 'postext/production';
 import { coverCanvas } from '../covers/renderCover.js';
-import { coverGuideShapes, paintGuides, type GuidesState } from './coverGuides.js';
+import { coverGuideShapes, paintGuides, shownFamilies, type GuidesState } from './coverGuides.js';
 import { sheetSpace } from './designer/sheetSpace.js';
 import { paintCoverPage, type CoverCanvas } from './paintCover.js';
 
@@ -27,7 +27,7 @@ export function paintCoverProof(built: BuiltCover, doc: VDTDocument, families: G
   g.drawImage(whole, -space.viewBox.x * k, -space.viewBox.y * k, out.width, out.height, 0, 0, out.width, out.height);
   whole.width = 0;
   whole.height = 0;
-  paintGuides(g, coverGuideShapes(built).filter((s) => families[s.family]), k);
+  paintGuides(g, coverGuideShapes(built, shownFamilies(families)), k);
   return out;
 }
 
