@@ -8,7 +8,7 @@
  */
 import type { ContentBlock } from 'postext';
 import type { TextEdit } from 'postext/annotate';
-import { LINE_PREFIX, contentEnd, contentStart } from './blocks.js';
+import { LINE_PREFIX, contentEnd, contentStart, lineEnd } from './blocks.js';
 
 /** A piece of syntax between two characters of a block's text. */
 export interface Token {
@@ -87,7 +87,11 @@ export function inlineOf(markdown: string, block: ContentBlock): Inline {
   const text = block.text;
   const n = Math.min(map.length, text.length);
   const from = contentStart(markdown, block);
-  const to = Math.max(from, contentEnd(markdown, block));
+  // A heading and a list item are one line of the file: what is typed on
+  // the empty line a forced break opens at their end goes on it (#1809),
+  // though the block reaches past the line feed.
+  const oneLine = block.type === 'heading' || block.type === 'listItem';
+  const to = Math.max(from, oneLine ? Math.min(contentEnd(markdown, block), lineEnd(markdown, from)) : contentEnd(markdown, block));
   const start: number[] = [];
   const end: number[] = [];
   for (let k = 0; k < n; k++) {

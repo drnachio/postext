@@ -128,8 +128,10 @@ describe('a line break (Shift + Enter)', () => {
   it('in a paragraph, a quotation, a list item and a heading', () => {
     expect(edit('One| two', 'insertLineBreak')).toBe('One\\\n| two');
     expect(edit('> a| b', 'insertLineBreak')).toBe('> a\\\n> | b');
-    expect(edit('- One| two', 'insertLineBreak')).toBe('- One\\\\| two');
-    expect(edit('# a| b', 'insertLineBreak')).toBe('# a\\\\| b');
+    // After two backslashes a space ends the break (#1809): the one typed
+    // before the next word stays that line's.
+    expect(edit('- One| two', 'insertLineBreak')).toBe('- One\\\\ | two');
+    expect(edit('# a| b', 'insertLineBreak')).toBe('# a\\\\ | b');
     for (const [before, kind] of [['One| two', 'p'], ['> a| b', 'quote'], ['- One| two', 'ul'], ['# a| b', 'h1']] as const) {
       const read = blocks(edit(before, 'insertLineBreak')!);
       expect(read).toHaveLength(1);

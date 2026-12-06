@@ -62,7 +62,11 @@ export function insertText(markdown: string, offset: number, text: string, ctx: 
   const m = inlineOf(markdown, b);
   const { at, index: i } = typingPlace(m, offset);
   // A quotation written `>` alone takes a space before its first word.
-  const lead = b.type === 'blockquote' && m.start.length === 0 && at === m.from && markdown[at - 1] === '>' ? ' ' : '';
+  // So does what follows two backslashes written with no space after them
+  // (#1809): the space ends the break, and in a heading, where the break
+  // needs none, a space typed there would be read as that one.
+  const glued = b.text[i - 1] === '\u2028' && at >= 2 && markdown[at - 1] === '\\' && markdown[at - 2] === '\\' && (b.type !== 'heading' || text[0] === ' ');
+  const lead = glued || (b.type === 'blockquote' && m.start.length === 0 && at === m.from && markdown[at - 1] === '>') ? ' ' : '';
   const caret = { at, bias: 'after' as const, affinity: 'upstream' as const };
   if (ctx.literal) return settle(markdown, [{ edits: [insertion(at, lead + text)], caret }], null, ctx);
   const want: Want = { count: r.blocks.length, blocks: [{ index, type: b.type, text: b.text.slice(0, i) + text + b.text.slice(i), anchor: at }] };
@@ -200,9 +204,9 @@ export function insertParagraph(markdown: string, offset: number, ctx: Ctx): Ste
 
 /**
  * A line break that stays in the block (Shift + Enter): a backslash at
- * the line's end in a paragraph or a quotation, two backslashes in a
- * heading or a list item (which are one line of the file), a line in a
- * listing.
+ * the line's end in a paragraph or a quotation, two backslashes and a
+ * space in a heading or a list item (which are one line of the file), a
+ * line in a listing.
  */
 export function insertLineBreak(markdown: string, offset: number, ctx: Ctx): Step | null {
   const r = read(markdown, ctx.parse);
@@ -212,7 +216,9 @@ export function insertLineBreak(markdown: string, offset: number, ctx: Ctx): Ste
   if (b.type === 'code') return codeLine(markdown, b, offset, ctx);
   const m = inlineOf(markdown, b);
   const { at } = typingPlace(m, offset);
-  const text = b.type === 'paragraph' ? '\\\n' : b.type === 'blockquote' ? '\\\n> ' : '\\\\';
+  // After two backslashes a space ends the break: what follows it, a
+  // space included, is the text of the line the break opens (#1809).
+  const text = b.type === 'paragraph' ? '\\\n' : b.type === 'blockquote' ? '\\\n> ' : '\\\\ ';
   const want: Want = { count: r.blocks.length, blocks: [{ index, type: b.type, anchor: at }] };
   return settle(markdown, [{ edits: [insertion(at, text)], caret: { at, bias: 'after', affinity: 'downstream' } }], want, ctx);
 }
