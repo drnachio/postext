@@ -91,6 +91,21 @@ d’autre ne bouge : le même texte sans ces espaces se met en page comme il
 s’imprime, et la sortie pour l’impression, le PDF et l’EPUB se construit sans
 l’option.
 
+Les espaces par lesquelles commence un paragraphe, un titre ou un élément de
+liste sont conservées aussi, avec un arrêt du curseur pour chaque caractère
+du Markdown : une espace tapée là où commence un paragraphe, ou dans un
+paragraphe vide, déplace le texte et le curseur d’une espace. L’impression
+lit ces espaces comme un retrait et les supprime. Une espace qui doit
+s’imprimer à cet endroit s’écrit comme une espace insécable (U+00A0) : seules
+l’espace et la tabulation sont un retrait, et toute autre espace est du
+texte où qu’elle se trouve, avec l’option comme sans elle. Une espace
+idéographique (U+3000) là où commence un paragraphe suit le sort de
+l’espace : affichée dans la mise en page d’édition, supprimée à
+l’impression. (Jusqu’à postext 1.107, la mise en page d’édition supprimait
+les espaces par lesquelles commence un bloc, et une espace insécable à l’une
+ou l’autre extrémité d’un bloc était supprimée avec l’option comme sans
+elle.)
+
 En Markdown, un paragraphe vide, ce sont deux sauts de ligne de plus :
 `One\n\n\n\nTwo` donne One, un paragraphe vide et Two, et un texte qui finit
 par `\n\n` finit par un paragraphe vide. Les cellules d’un tableau sont le
@@ -300,8 +315,8 @@ arrière en début de paragraphe le joint au précédent. `formatBold` et
 sélection qui les porte. Un collage est du texte brut, sauf si
 `{ syntax: 'markdown' }` dit que le texte est du Markdown.
 
-Des limites à connaître : une espace tapée en début de ligne est une
-indentation pour l’analyseur ; un Retour arrière ne retire pas une image, un
+Des limites à connaître : une espace tapée juste après un saut de ligne
+forcé ne prend pas de place ; un Retour arrière ne retire pas une image, un
 tableau ou une formule placés entre deux paragraphes.
 
 ## L’éditeur de pages

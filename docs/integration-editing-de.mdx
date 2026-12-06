@@ -91,6 +91,21 @@ Geometrieaufruf antwortet auch für sie (`caretRect`, `caretAt`,
 Leerzeichen wird so gesetzt, wie er gedruckt wird, und die Ausgabe für Druck,
 PDF und EPUB entsteht ohne die Option.
 
+Auch die Leerzeichen, mit denen ein Absatz, eine Überschrift oder ein
+Listenpunkt beginnt, bleiben erhalten, mit einer Cursorposition für jedes
+Zeichen des Markdown: Ein Leerzeichen, das am Anfang eines Absatzes oder in
+einem leeren Absatz getippt wird, verschiebt Text und Cursor um ein
+Leerzeichen. Der Druck liest diese Leerzeichen als Einrückung und verwirft
+sie. Ein Leerzeichen, das dort gedruckt werden soll, wird als geschütztes
+Leerzeichen (U+00A0) geschrieben: Nur das Leerzeichen und der Tabulator sind
+Einrückung, jedes andere Leerzeichen ist Text, wo immer es steht, mit der
+Option und ohne sie. Ein ideografisches Leerzeichen (U+3000) am Anfang eines
+Absatzes verhält sich wie das Leerzeichen: Das Bearbeitungslayout zeigt es,
+der Druck verwirft es. (Bis postext 1.107 verwarf das Bearbeitungslayout die
+Leerzeichen, mit denen ein Block beginnt, und ein geschütztes Leerzeichen an
+einem der beiden Enden eines Blocks wurde mit der Option und ohne sie
+verworfen.)
+
 Im Markdown ist ein leerer Absatz zwei weitere Zeilenvorschübe:
 `One\n\n\n\nTwo` ist One, ein leerer Absatz und Two, und ein Text, der auf
 `\n\n` endet, endet mit einem leeren Absatz. Tabellenzellen sind Text einer
@@ -300,8 +315,8 @@ Auswahl oder nehmen sie von einer Auswahl, die sie schon hat. Ein Einfügen
 ist reiner Text, es sei denn, `{ syntax: 'markdown' }` sagt, dass der Text
 Markdown ist.
 
-Grenzen, die Sie kennen sollten: Ein am Zeilenanfang getipptes Leerzeichen
-ist für den Parser eine Einrückung; eine Rücktaste entfernt kein Bild, keine
+Grenzen, die Sie kennen sollten: Ein direkt nach einem erzwungenen Umbruch
+getipptes Leerzeichen nimmt keinen Platz ein; eine Rücktaste entfernt kein Bild, keine
 Tabelle und keine Formel, die zwischen zwei Absätzen steht.
 
 ## Der Seiteneditor

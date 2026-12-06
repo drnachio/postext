@@ -89,6 +89,18 @@ forced break at a paragraph's end. Every geometry call answers for them
 without those spaces lays out as it prints, and the output for print, PDF
 and EPUB is built without the option.
 
+The spaces a paragraph, a heading or a list item opens with are kept too,
+one caret stop for each character of the Markdown: a space typed where a
+paragraph begins, or in an empty paragraph, moves the text and the caret by
+a space. Print reads those spaces as indentation and drops them. A space
+that has to print there is written as a no-break space (U+00A0): only the
+space and the tab are indentation, and every other space is text wherever
+it stands, with the option and without it. An ideographic space (U+3000)
+where a paragraph begins goes as the space does: shown in the editing
+layout, dropped in print. (Up to postext 1.107 the editing layout dropped
+the spaces a block opens with, and a no-break space at either end of a
+block was dropped with the option and without it.)
+
 In Markdown an empty paragraph is two more line feeds: `One\n\n\n\nTwo` is
 One, an empty paragraph and Two, and a text that ends in `\n\n` ends in an
 empty paragraph. Table cells are a resource's text and take no caret.
@@ -289,8 +301,8 @@ the selection in their marks, or take them off a selection that has them. A
 paste is plain text unless `{ syntax: 'markdown' }` says the text is
 Markdown.
 
-Limits to know of: a space typed at the start of a line is indentation to
-the parser; a Backspace does not remove a picture, a table or a formula that
+Limits to know of: a space typed right after a forced line break takes no
+room; a Backspace does not remove a picture, a table or a formula that
 stands between two paragraphs.
 
 ## The page editor

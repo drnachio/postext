@@ -91,6 +91,19 @@ Nient’altro si sposta: lo stesso testo senza quegli spazi si impagina come
 si stampa, e l’uscita per la stampa, il PDF e l’EPUB si costruisce senza
 l’opzione.
 
+Anche gli spazi con cui comincia un paragrafo, un titolo o una voce di
+elenco si conservano, con una posizione del cursore per ogni carattere del
+Markdown: uno spazio digitato dove comincia un paragrafo, o in un paragrafo
+vuoto, sposta il testo e il cursore di uno spazio. La stampa legge quegli
+spazi come rientro e li scarta. Uno spazio che deve essere stampato lì si
+scrive come spazio non separabile (U+00A0): solo lo spazio e la tabulazione
+sono rientro, e ogni altro spazio è testo ovunque si trovi, con l’opzione e
+senza. Uno spazio ideografico (U+3000) dove comincia un paragrafo segue la
+sorte dello spazio: si vede nell’impaginazione per la modifica e si scarta
+in stampa. (Fino a postext 1.107 l’impaginazione per la modifica scartava
+gli spazi con cui comincia un blocco, e uno spazio non separabile a una
+delle due estremità di un blocco veniva scartato con l’opzione e senza.)
+
 In Markdown un paragrafo vuoto sono due ritorni a capo in più:
 `One\n\n\n\nTwo` è One, un paragrafo vuoto e Two, e un testo che finisce con
 `\n\n` finisce con un paragrafo vuoto. Le celle di una tabella sono testo di
@@ -305,8 +318,8 @@ nei loro marcatori, oppure li tolgono da una selezione che li ha. Un incolla
 è testo semplice, a meno che `{ syntax: 'markdown' }` dica che il testo è
 Markdown.
 
-Limiti da conoscere: uno spazio digitato all’inizio di una riga è un rientro
-per il parser; un Backspace non toglie un’immagine, una tabella o una
+Limiti da conoscere: uno spazio digitato subito dopo un’interruzione
+forzata non occupa posto; un Backspace non toglie un’immagine, una tabella o una
 formula che sta tra due paragrafi.
 
 ## L’editor di pagina

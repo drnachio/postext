@@ -90,6 +90,19 @@ geometria en donen compte (`caretRect`, `caretAt`, `rangeRects`). No es mou
 res més: el mateix text sense aquests espais es maqueta tal com s'imprimeix,
 i la sortida per a impremta, PDF i EPUB es genera sense l'opció.
 
+Els espais amb què comença un paràgraf, un encapçalament o un element de
+llista també es conserven, amb una parada del cursor per cada caràcter del
+Markdown: un espai teclejat on comença un paràgraf, o en un paràgraf buit,
+desplaça el text i el cursor un espai. La impremta llegeix aquests espais
+com a sagnat i els descarta. Un espai que s'hagi d'imprimir allà s'escriu
+com a espai de no separació (U+00A0): només l'espai i el tabulador són
+sagnat, i qualsevol altre espai és text sigui on sigui, amb l'opció i sense.
+Un espai ideogràfic (U+3000) on comença un paràgraf va com l'espai: es
+mostra a la maquetació d'edició i es descarta a la impremta. (Fins a postext
+1.107 la maquetació d'edició descartava els espais amb què comença un bloc,
+i un espai de no separació en qualsevol dels dos extrems d'un bloc es
+descartava amb l'opció i sense.)
+
 En Markdown un paràgraf buit són dos salts de línia més: `One\n\n\n\nTwo` és
 One, un paràgraf buit i Two, i un text que acaba en `\n\n` acaba en un
 paràgraf buit. Les cel·les d'una taula són text d'un recurs i no admeten
@@ -298,8 +311,8 @@ sistema). Un Retrocés al començament d'un paràgraf l'uneix amb l'anterior.
 els treuen d'una selecció que ja els té. Una enganxada és text pla, tret que
 `{ syntax: 'markdown' }` digui que el text és Markdown.
 
-Límits que convé conèixer: un espai teclejat al començament d'una línia és
-sagnat per a l'analitzador; un Retrocés no treu una imatge, una taula o una
+Límits que convé conèixer: un espai teclejat just després d'un salt forçat
+no ocupa lloc; un Retrocés no treu una imatge, una taula o una
 fórmula que hi hagi entre dos paràgrafs.
 
 ## L'editor de pàgines
