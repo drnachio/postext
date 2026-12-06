@@ -340,6 +340,15 @@ arrière en début de paragraphe le joint au précédent. `formatBold` et
 sélection qui les porte. Un collage est du texte brut, sauf si
 `{ syntax: 'markdown' }` dit que le texte est du Markdown.
 
+Parmi les lettres d’une puce de texte (`:chip[…]`) et d’un mot de la banque
+d’un exercice (`::bank[…]`), le texte entre dans les crochets et en sort
+lettre par lettre. Le bord de la boîte d’une puce n’est pas un caractère : un
+Retour arrière juste après la boîte emporte la dernière lettre de la puce, un
+autre sur sa première lettre emporte ce qui se trouve avant la boîte, et la
+puce s’en va avec sa dernière lettre. Les mots d’une banque restent séparés :
+un Retour arrière là où commence un mot n’emporte rien, et un mot s’en va avec
+sa dernière lettre, ainsi que la barre qui le borde.
+
 Des limites à connaître : une espace tapée là où commence une ligne ne prend
 pas de place dans un titre peint par un design avec le compositeur chinois
 et japonais ; un Retour arrière ne retire pas une image, un tableau ou une

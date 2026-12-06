@@ -343,6 +343,15 @@ nei loro marcatori, oppure li tolgono da una selezione che li ha. Un incolla
 è testo semplice, a meno che `{ syntax: 'markdown' }` dica che il testo è
 Markdown.
 
+Tra le lettere di un chip (`:chip[…]`) e di una parola della banca di un
+esercizio (`::bank[…]`), il testo entra nelle parentesi quadre e ne esce
+lettera per lettera. Il bordo del riquadro di un chip non è un carattere: un
+Backspace subito dopo il riquadro toglie l’ultima lettera del chip, uno sulla
+sua prima lettera toglie ciò che sta prima del riquadro, e il chip se ne va
+con la sua ultima lettera. Le parole di una banca restano separate: un
+Backspace dove comincia una parola non toglie nulla, e una parola se ne va con
+la sua ultima lettera, insieme alla barra che ha accanto.
+
 Limiti da conoscere: uno spazio digitato dove comincia una riga non occupa
 posto in un titolo dipinto da un design con il compositore per cinese e
 giapponese; un Backspace non toglie un’immagine, una tabella o una formula

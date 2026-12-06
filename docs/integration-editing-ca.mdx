@@ -336,6 +336,15 @@ sistema). Un Retrocés al començament d'un paràgraf l'uneix amb l'anterior.
 els treuen d'una selecció que ja els té. Una enganxada és text pla, tret que
 `{ syntax: 'markdown' }` digui que el text és Markdown.
 
+Entre les lletres d'un xip (`:chip[…]`) i d'una paraula del banc d'un exercici
+(`::bank[…]`), el text entra als claudàtors i en surt lletra a lletra. La vora
+de la caixa d'un xip no és un caràcter: un Retrocés just després de la caixa
+s'endú l'última lletra del xip, un a la primera lletra s'endú el que hi ha
+abans de la caixa, i el xip se'n va amb la seva última lletra. Les paraules
+d'un banc van separades: un Retrocés on comença una paraula no s'endú res, i
+una paraula se'n va amb la seva última lletra, juntament amb la barra que té
+al costat.
+
 Límits que convé conèixer: un espai teclejat on comença una línia no ocupa
 lloc en un títol que un disseny pinta amb el compositor de xinès i japonès;
 un Retrocés no treu una imatge, una taula o una fórmula que hi hagi entre

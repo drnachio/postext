@@ -334,6 +334,15 @@ sistema). Um Backspace no começo de um parágrafo o junta ao anterior.
 de uma seleção que já a tem. Uma colagem é texto puro, a menos que
 `{ syntax: 'markdown' }` diga que o texto é Markdown.
 
+Entre as letras de um chip (`:chip[…]`) e de uma palavra do banco de um
+exercício (`::bank[…]`), o texto entra nos colchetes e sai deles letra por
+letra. A borda da caixa de um chip não é um caractere: um Backspace logo
+depois da caixa leva a última letra do chip, um na primeira letra leva o que
+está antes da caixa, e o chip vai embora com sua última letra. As palavras de
+um banco ficam separadas: um Backspace onde uma palavra começa não leva nada,
+e uma palavra vai embora com sua última letra, junto com a barra que tem ao
+lado.
+
 Limites que convém conhecer: um espaço digitado onde uma linha começa não
 ocupa lugar em um título pintado por um design com o compositor de chinês e
 japonês; um Backspace não remove uma imagem, uma tabela ou uma fórmula que

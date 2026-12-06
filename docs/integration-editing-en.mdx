@@ -322,6 +322,14 @@ the selection in their marks, or take them off a selection that has them. A
 paste is plain text unless `{ syntax: 'markdown' }` says the text is
 Markdown.
 
+Among the letters of a chip (`:chip[…]`), and of a word of an exercise's bank
+(`::bank[…]`), text goes into the brackets and comes out of them letter by
+letter. The edge of a chip's box is no character: a Backspace right after the
+box takes the chip's last letter, one at its first letter takes what stands
+before the box, and a chip goes with its last letter. The words of a bank
+stand apart: a Backspace where a word begins takes nothing, and a word goes
+with its last letter, the bar beside it too.
+
 Limits to know of: a space typed where a line begins takes no room in a
 title a design paints with the Chinese and Japanese composer; a Backspace
 does not remove a picture, a table or a formula that stands between two

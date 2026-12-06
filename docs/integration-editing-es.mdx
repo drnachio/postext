@@ -339,6 +339,15 @@ propio sistema). Un Retroceso al principio de un párrafo lo une al anterior.
 quitan a una selección que ya las tiene. Un pegado es texto sin formato,
 salvo que `{ syntax: 'markdown' }` diga que el texto es Markdown.
 
+Entre las letras de un chip (`:chip[…]`) y de una palabra del banco de un
+ejercicio (`::bank[…]`), el texto entra en los corchetes y sale de ellos letra
+a letra. El borde de la caja de un chip no es un carácter: un Retroceso justo
+después de la caja se lleva la última letra del chip, uno en su primera letra
+se lleva lo que hay antes de la caja, y el chip se va con su última letra. Las
+palabras de un banco van separadas: un Retroceso donde empieza una palabra no
+se lleva nada, y una palabra se va con su última letra, junto con la barra que
+tiene al lado.
+
 Límites que conviene conocer: un espacio tecleado donde empieza una línea no
 ocupa sitio en un título que un diseño pinta con el compositor de chino y
 japonés; un Retroceso no elimina una imagen, una tabla o una fórmula que
