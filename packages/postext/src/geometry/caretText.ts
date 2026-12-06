@@ -15,8 +15,9 @@ import { boxAround } from './caretBox.js';
 import { besideEachOther, pieceOrigin, rowGroup, stretchEnd, writtenPieces } from './caretPieces.js';
 import { blockChips, chipPlain, chipStopAt, chipStopFor, chipStops } from './chipText.js';
 import { blockFrameMatrix, fromBlockSpace, intoBlockSpace, type FramePoint } from './frameSpace.js';
-import { isMirroredPage, placeLineSegments, xInPlaced, type PlacedSegment } from './placement.js';
+import { isMirroredPage, placeLineSegments, xInPlaced } from './placement.js';
 import { documentShapingLanguage } from './measureLanguage.js';
+import { everyUnit, segmentStops } from './segmentLetters.js';
 import { sourceToPlainIndex, xForPlainInLine } from './textGeometry.js';
 import type { CaretLine, TextGeometryOptions } from './rangeGeometry.js';
 
@@ -194,38 +195,6 @@ export function sameText(a: VDTBlock, b: VDTBlock): boolean {
   return a === b || (a.sourceStart === b.sourceStart && a.sourceEnd === b.sourceEnd && a.sourceMap?.length === b.sourceMap?.length);
 }
 
-const graphemes = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : undefined;
-
-function everyUnit(n: number): number[] {
-  return Array.from({ length: n + 1 }, (_, i) => i);
-}
-
-/** Where the caret stops inside a placed segment, as offsets into its
- *  plain characters. */
-function marksIn(p: PlacedSegment): number[] {
-  const seg = p.seg;
-  if (seg.kind !== 'text' || seg.warichu || seg.refResourceId !== undefined || seg.footnoteId !== undefined || !graphemes) return everyUnit(p.plainLen);
-  // The segment's text as the plain text holds it: without the tatweels a
-  // kashida added and the hyphen a break added or repeated.
-  let text = seg.text;
-  if (seg.kashida?.length) {
-    const cut = new Set(seg.kashida);
-    text = Array.from({ length: text.length }, (_, i) => (cut.has(i) ? '' : text[i])).join('');
-  }
-  // A character the line does not print (#1815) is a stop of its own,
-  // at the place of the character after it.
-  const count = p.printed ? p.printed[p.printed.length - 1]! : p.plainLen;
-  if (text.length === count + 1 && text.endsWith('-')) text = text.slice(0, -1);
-  else if (text.length === count + 1 && text.startsWith('-')) text = text.slice(1);
-  if (text.length !== count || !/[^\u0000-˿]/.test(text)) return everyUnit(p.plainLen);
-  const marks: number[] = [];
-  for (const g of graphemes.segment(text)) marks.push(g.index);
-  marks.push(text.length);
-  if (!p.printed) return marks;
-  const starts = new Set(marks);
-  return everyUnit(p.plainLen).filter((w) => starts.has(p.printed![w]!));
-}
-
 function runOf(from: number, to: number, reversed: boolean, marks: number[], x: (plain: number) => number): CaretRun {
   const a = x(from);
   const b = x(to);
@@ -248,15 +217,14 @@ export function caretRuns(doc: VDTDocument, block: VDTBlock, line: VDTLine): Car
     const run = runOf(cap.plainStart, cap.plainEnd, false, [cap.plainStart, cap.plainEnd], (plain) => (plain <= cap.plainStart ? cap.x : cap.x + cap.width));
     all.push({ ...run, top: cap.baselineY - cap.fontSizePx, bottom: cap.baselineY });
   }
-  const lang = documentShapingLanguage(doc);
-  const placed = placeLineSegments(block, line, mirrored, true, lang);
+  const placed = placeLineSegments(block, line, mirrored, true, documentShapingLanguage(doc));
   if (placed) {
     for (const p of placed) {
       if (p.plainLen <= 0) continue;
       const from = start + p.plainStart;
       // A chip's letters, between the place before its box and the one
       // after it (#1811).
-      const chip = p.seg.kind === 'chip' && p.seg.chip && p.plainLen === 1 ? chipStops(p.seg.chip, mirrored, lang) : null;
+      const chip = p.seg.kind === 'chip' && p.seg.chip && p.plainLen === 1 ? chipStops(p.seg.chip, mirrored, documentShapingLanguage(doc)) : null;
       if (chip) {
         // A word of a bank is a chip with no mark of its own around its
         // letters: the place before its box is its first letter's and the
@@ -274,7 +242,7 @@ export function caretRuns(doc: VDTDocument, block: VDTBlock, line: VDTLine): Car
         all.push({ ...run, left: Math.min(run.left, p.x), right: Math.max(run.right, p.x + p.width) });
         continue;
       }
-      const run = runOf(from, from + p.plainLen, p.reversed, marksIn(p).map((m) => from + m), (plain) => xInPlaced(p, Math.max(0, Math.min(p.plainLen, plain - from))));
+      const run = runOf(from, from + p.plainLen, p.reversed, segmentStops(p).map((m) => from + m), (plain) => xInPlaced(p, Math.max(0, Math.min(p.plainLen, plain - from))));
       // A script's caret takes the script's own box (#1816).
       all.push(p.box ? { ...run, ...p.box } : run);
     }

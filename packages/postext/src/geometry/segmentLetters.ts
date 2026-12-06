@@ -159,3 +159,36 @@ export function offsetInPlaced(p: PlacedSegment, along: number): number {
   for (let j = 1; j <= count; j++) if (Math.abs(edge(j) - along) < Math.abs(edge(k) - along)) k = j;
   return withinOf(p, k);
 }
+
+const graphemes = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : undefined;
+
+/** The offsets 0 to `n`: a stop at every character. */
+export function everyUnit(n: number): number[] {
+  return Array.from({ length: n + 1 }, (_, i) => i);
+}
+
+/** Where the caret stops inside a placed segment, as offsets into its
+ *  plain characters. */
+export function segmentStops(p: PlacedSegment): number[] {
+  const seg = p.seg;
+  if (seg.kind !== 'text' || seg.warichu || seg.refResourceId !== undefined || seg.footnoteId !== undefined || !graphemes) return everyUnit(p.plainLen);
+  // The segment's text as the plain text holds it: without the tatweels a
+  // kashida added and the hyphen a break added or repeated.
+  let text = seg.text;
+  if (seg.kashida?.length) {
+    const cut = new Set(seg.kashida);
+    text = Array.from({ length: text.length }, (_, i) => (cut.has(i) ? '' : text[i])).join('');
+  }
+  // A character the line does not print (#1815) is a stop of its own,
+  // at the place of the character after it.
+  const count = p.printed ? p.printed[p.printed.length - 1]! : p.plainLen;
+  if (text.length === count + 1 && text.endsWith('-')) text = text.slice(0, -1);
+  else if (text.length === count + 1 && text.startsWith('-')) text = text.slice(1);
+  if (text.length !== count || !/[^\u0000-˿]/.test(text)) return everyUnit(p.plainLen);
+  const marks: number[] = [];
+  for (const g of graphemes.segment(text)) marks.push(g.index);
+  marks.push(text.length);
+  if (!p.printed) return marks;
+  const starts = new Set(marks);
+  return everyUnit(p.plainLen).filter((w) => starts.has(p.printed![w]!));
+}
