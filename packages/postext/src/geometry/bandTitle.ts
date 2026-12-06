@@ -1,5 +1,5 @@
 import type { VDTBlock, VDTDesignTextBlock, VDTDocument } from '../vdt.js';
-import { measureInLanguage } from './measureLanguage.js';
+import { prefixShares } from './bandPrefix.js';
 import { fontPx } from './fontPx.js';
 
 /**
@@ -182,15 +182,13 @@ export function bandLineBoxes(block: VDTDesignTextBlock, lang?: string): BandLin
 /** Width of the first `chars` characters of a line, measured with its font
  *  in the language the layout measured the line in ({@link BandLineBox.lang})
  *  and scaled so the whole text spans the laid-out line width (absorbing
- *  letter-spacing or kerning applied by the layout). */
+ *  letter-spacing or kerning applied by the layout). Joined letters are
+ *  measured in the form they take inside the word ({@link prefixShares}). */
 function prefixWidth(box: BandLineBox, chars: number): number {
   const n = Math.max(0, Math.min(box.text.length, chars));
   if (box.text.length === 0) return 0;
-  const full = measureInLanguage(box.lang, box.text, box.font);
-  if (full === null || !(full > 0)) return (n / box.text.length) * box.width;
-  const prefix = measureInLanguage(box.lang, box.text.slice(0, n), box.font);
-  if (prefix === null) return (n / box.text.length) * box.width;
-  return (prefix / full) * box.width;
+  const shares = prefixShares(box.lang, box.text, box.font);
+  return (shares ? shares[n]! : n / box.text.length) * box.width;
 }
 
 /** X coordinate of the caret placed before character `chars` of the line. */
