@@ -33,6 +33,10 @@
 //      A caret no click answers is counted apart and fails nothing: it
 //      stands outside its block's box, after punctuation that hangs past
 //      the line's end. Right-to-left text is left out of this count too.
+//    And two counts of what `caretRect` answers (`caretSides.ts`), with
+//    the option and without it: without an affinity an offset stands at
+//    the place of one of its sides (#1826), and an offset inside the
+//    source of a box stands in a text of the box (#1827).
 // 3. `--spaces`: a space typed at the end of a paragraph moves nothing.
 //    The cleaned chapter is laid out with the option once more, with a
 //    space after every paragraph of running text: the blocks and lines
@@ -64,13 +68,14 @@
 //
 // Exits 1 when a check fails.
 
-import { buildDocument, caretAt, caretRect, createMeasurementCache, parseMarkdown, segmentPlainLength, type VDTDocument } from 'postext';
-import { bandCaretTitles, bandTitleBlocks, bandTitleOwner, caretSpot, mirrorsSource } from 'postext/geometry';
+import { buildDocument, caretRect, createMeasurementCache, parseMarkdown, segmentPlainLength, type VDTDocument } from 'postext';
+import { bandCaretTitles, bandTitleBlocks, bandTitleOwner, mirrorsSource } from 'postext/geometry';
 import { Options } from '../src/args';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
 import { vdtHash } from './vdtHash';
 import { untyped, withBreakSpaces } from './typedSpaces';
+import { clickFaults, sideFaults, strayFaults } from './caretSides';
 
 const argv = process.argv.slice(2);
 const carets = argv.includes('--carets');
@@ -308,56 +313,6 @@ function letterFaults(doc: VDTDocument, markdown: string): { letters: number; wr
   return { letters, wrong, ...(first ? { first } : {}) };
 }
 
-/** Every offset of the body a block of text holds: how many clicks on
- *  its caret answer another one, and how many answer nothing. */
-function clickFaults(doc: VDTDocument, markdown: string): { clicks: number; astray: number; unanswered: number; first?: string } {
-  const lines = markdown.split('\n');
-  const from = lines[0] === '---' ? lines.slice(0, lines.indexOf('---', 1) + 1).join('\n').length + 1 : 0;
-  const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01;
-  let clicks = 0;
-  let astray = 0;
-  let unanswered = 0;
-  let first: string | undefined;
-  // Right-to-left text is left out, as it is of the carets' order: the
-  // letters of a joining script change width with their neighbours, and
-  // a caret inside a word is not where a click between two letters falls.
-  const rtlBlocks = rightToLeftBlocks(doc);
-  for (let offset = from; offset <= markdown.length; offset++) {
-    // Only the offsets a block of text holds: one in the syntax between
-    // two blocks, or in the front matter, is answered by the nearest text,
-    // whose own offset a click there gives.
-    if (!caretSpot(doc, offset)) continue;
-    const c = caretRect(doc, offset);
-    if (!c || rtlBlocks.has(c.blockId)) continue;
-    clicks++;
-    // The click is on the caret's middle, then a quarter of a pixel to
-    // either side of it along the line: a caret at a line's end stands on
-    // the edge of its block, where a point is neither in nor out.
-    const length = Math.hypot(c.to.x - c.from.x, c.to.y - c.from.y) || 1;
-    const along = { x: -(c.to.y - c.from.y) / length, y: (c.to.x - c.from.x) / length };
-    let hit: ReturnType<typeof caretAt> = null;
-    let found = false;
-    for (const step of [0, 0.25, -0.25]) {
-      const at = caretAt(doc, c.pageIndex, (c.from.x + c.to.x) / 2 + along.x * step, (c.from.y + c.to.y) / 2 + along.y * step);
-      if (!at) continue;
-      hit ??= at;
-      const back = at.offset === offset ? c : caretRect(doc, at.offset, at.affinity ? { affinity: at.affinity } : undefined);
-      if (back && back.pageIndex === c.pageIndex && near(back.from, c.from) && near(back.to, c.to)) {
-        found = true;
-        break;
-      }
-    }
-    if (found) continue;
-    if (!hit) {
-      unanswered++;
-      continue;
-    }
-    astray++;
-    first ??= `a click on the caret of ${offset} answers ${hit.offset}: …${JSON.stringify(markdown.slice(Math.max(0, offset - 20), offset + 20))}…`;
-  }
-  return { clicks, astray, unanswered, ...(first ? { first } : {}) };
-}
-
 const clusters = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 /** A character the page gives no room to: a caret before it and one after
@@ -499,6 +454,7 @@ async function checkBook(path: string): Promise<boolean> {
   let clicks = 0;
   let astray = 0;
   let unanswered = 0;
+  let [sided, stray] = [0, 0];
   let moved = 0;
   let spacedChapters = 0;
   let typedSpaces = 0;
@@ -581,17 +537,21 @@ async function checkBook(path: string): Promise<boolean> {
         const own = letterFaults(doc, written);
         letters += own.letters;
         wrong += own.wrong;
-        if (own.first) process.stderr.write(`${book.name}, chapter ${at + 1}: ${own.first}\n`);
+        const sides = sideFaults(doc, written);
+        const strays = strayFaults(doc, written);
+        sided += sides.sided;
+        stray += strays.stray;
+        for (const first of [own.first, sides.first, strays.first]) if (first) process.stderr.write(`${book.name}, chapter ${at + 1}: ${first}\n`);
       }
-      const clicked = clickFaults(edited, written);
+      const clicked = clickFaults(edited, written, rightToLeftBlocks(edited));
       clicks += clicked.clicks;
       astray += clicked.astray;
       unanswered += clicked.unanswered;
       if (clicked.first) process.stderr.write(`${book.name}, chapter ${at + 1}: ${clicked.first}\n`);
     }
   }
-  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets || opening ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line; ${letters} letters on their lines, ${wrong} not the source's; ${clicks} clicks on a caret, ${astray} astray, ${unanswered} unanswered` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${opening ? `; ${typedSpaces} spaces typed where a paragraph begins, ${unplaced} without a place, ${misread} chapters read otherwise` : ''}${placesAsked ? `; ${asked} characters of text${apart > 0 ? ` (and ${apart} a design prints in other words or an exercise draws or keeps for its answers)` : ''}, ${shared} with one place for the caret before and after${shared > 0 ? ` (${[...sharedKinds].map(([k, n]) => `${k} ${n}`).join(', ')})` : ''}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
-  return shared > 0 || differing > 0 || none > 0 || back > 0 || wrong > 0 || astray > 0 || moved > 0 || unplaced > 0 || misread > 0;
+  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets || opening ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line; ${letters} letters on their lines, ${wrong} not the source's; ${clicks} clicks on a caret, ${astray} astray, ${unanswered} unanswered${carets ? `; ${sided} carets at neither side, ${stray} outside their box` : ''}` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${opening ? `; ${typedSpaces} spaces typed where a paragraph begins, ${unplaced} without a place, ${misread} chapters read otherwise` : ''}${placesAsked ? `; ${asked} characters of text${apart > 0 ? ` (and ${apart} a design prints in other words or an exercise draws or keeps for its answers)` : ''}, ${shared} with one place for the caret before and after${shared > 0 ? ` (${[...sharedKinds].map(([k, n]) => `${k} ${n}`).join(', ')})` : ''}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
+  return sided > 0 || stray > 0 || shared > 0 || differing > 0 || none > 0 || back > 0 || wrong > 0 || astray > 0 || moved > 0 || unplaced > 0 || misread > 0;
 }
 
 let failed = false;
