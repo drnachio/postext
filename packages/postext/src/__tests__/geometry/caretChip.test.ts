@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildDocument } from '../../pipeline/index.js';
 import { createMeasurementCache } from '../../measure/index.js';
-import { caretAt, caretRect, moveCaret, rangeRects } from '../../geometry/index.js';
+import { caretAt, caretBlocks, caretRect, chipTextAt, moveCaret, rangeRects } from '../../geometry/index.js';
 import type { PostextConfig, VDTDocument } from '../../index.js';
 
 class StubCtx {
@@ -162,3 +162,41 @@ describe('the letters of a chip in a right-to-left text (#1811)', () => {
   }
 });
 
+
+describe('the words of a chip as they were written (#1818)', () => {
+  const textAt = (doc: VDTDocument, offset: number) => {
+    for (const block of caretBlocks(doc)) {
+      if (block.sourceStart! > offset || block.sourceEnd! < offset) continue;
+      const found = chipTextAt(block, offset);
+      if (found) return found;
+    }
+    return null;
+  };
+
+  it('among the letters the chip gives its words and where each is written', () => {
+    const markdown = 'Press :chip[allow *it*]{style="state"} to go on.\n';
+    const doc = build(markdown, true);
+    const a = markdown.indexOf('allow');
+    const i = markdown.indexOf('it*');
+    for (const offset of [a, a + 3, i + 1, i + 2]) {
+      expect(textAt(doc, offset), `at ${offset}`).toEqual({ text: 'allow it', map: [a, a + 1, a + 2, a + 3, a + 4, a + 5, i, i + 1] });
+    }
+  });
+
+  it('before the box and after it there is no chip', () => {
+    const markdown = 'Press :chip[allow]{style="state"} to go on.\n';
+    const doc = build(markdown, true);
+    expect(textAt(doc, markdown.indexOf(':chip'))).toBeNull();
+    expect(textAt(doc, markdown.indexOf(' to go'))).toBeNull();
+    expect(textAt(doc, 2)).toBeNull();
+  });
+
+  it('a word of an exercise\'s bank is read the same way', () => {
+    const markdown = ':::exercise{bank}\nComplete the sentence.\n\n1. The roots take in [[water]].\n\n::bank[stone | wind]\n:::\n';
+    const doc = build(markdown, true);
+    const w = markdown.indexOf('wind');
+    expect(textAt(doc, w + 2)).toEqual({ text: 'wind', map: [w, w + 1, w + 2, w + 3] });
+    const s = markdown.indexOf('stone');
+    expect(textAt(doc, s + 5)?.text).toBe('stone');
+  });
+});

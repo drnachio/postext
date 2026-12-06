@@ -11,7 +11,7 @@
  * paragraph: a piece, with the range of its characters.
  */
 import type { VDTBlock, VDTLine } from '../vdt.js';
-import { blockChips, closedChips } from './chipText.js';
+import { blockChips, closedChips, writtenChips } from './chipText.js';
 import type { CaretRun } from './caretText.js';
 
 const ORIGIN = new WeakMap<VDTBlock, VDTBlock>();
@@ -178,4 +178,28 @@ export function writtenPieces(block: VDTBlock, runsOf: (line: VDTLine) => CaretR
     out.push({ block: piece, runs });
   }
   return out.length > 0 ? out : null;
+}
+
+/**
+ * The words of the chip a Markdown offset stands among the letters of, in
+ * `block` (one of the blocks a caret walks): the text as it was written
+ * and where each of its characters is in the Markdown. Null when the
+ * offset is not among a chip's letters. What an input surface holds while
+ * a person writes there (#1818).
+ */
+export function chipTextAt(block: VDTBlock, offset: number): { text: string; map: number[] } | null {
+  const map = block.sourceMap;
+  if (!map) return null;
+  const chips = writtenChips(pieceOrigin(block) ?? block);
+  if (chips.size === 0) return null;
+  const prefix = block.plainPrefixLen ?? 0;
+  for (let i = 0; i < map.length; i++) {
+    const chip = chips.get(prefix + i);
+    const own = chip?.sourceOffsets;
+    if (!chip || !own?.length) continue;
+    const base = map[i]!;
+    if (offset < base + own[0]! || offset > base + own[own.length - 1]! + 1) continue;
+    return { text: chip.runs.map((r) => r.text).join(''), map: own.map((o) => base + o) };
+  }
+  return null;
 }

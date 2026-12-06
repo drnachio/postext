@@ -77,12 +77,18 @@ function stopsOf(chip: VDTChip, mirrored: boolean): ChipStops | null {
   };
 }
 
-const CHIPS = new WeakMap<VDTBlock, { stops: Map<number, ChipStops>; closed: Set<number> }>();
+interface BlockChips {
+  stops: Map<number, ChipStops>;
+  closed: Set<number>;
+  written: Map<number, VDTChip>;
+}
 
-function chipsOf(block: VDTBlock): { stops: Map<number, ChipStops>; closed: Set<number> } {
+const CHIPS = new WeakMap<VDTBlock, BlockChips>();
+
+function chipsOf(block: VDTBlock): BlockChips {
   let chips = CHIPS.get(block);
   if (chips) return chips;
-  chips = { stops: new Map(), closed: new Set() };
+  chips = { stops: new Map(), closed: new Set(), written: new Map() };
   for (const line of block.lines) lineChips(line, chips);
   CHIPS.set(block, chips);
   return chips;
@@ -101,7 +107,13 @@ export function closedChips(block: VDTBlock): ReadonlySet<number> {
   return chipsOf(block).closed;
 }
 
-function lineChips(line: VDTLine, into: { stops: Map<number, ChipStops>; closed: Set<number> }): void {
+/** The chips of a block that take a caret among their letters, as they
+ *  were set: their words and where each character is in the source. */
+export function writtenChips(block: VDTBlock): ReadonlyMap<number, VDTChip> {
+  return chipsOf(block).written;
+}
+
+function lineChips(line: VDTLine, into: BlockChips): void {
   const segs = line.segments;
   if (!segs || line.plainStart === undefined) return;
   let plain = line.plainStart;
@@ -110,8 +122,10 @@ function lineChips(line: VDTLine, into: { stops: Map<number, ChipStops>; closed:
     const len = segmentPlainLength(seg, i === segs.length - 1 && addsHyphen(line), opensWithRepeatedHyphen(line, i));
     if (seg.kind === 'chip' && seg.chip && len === 1) {
       const stops = chipStops(seg.chip);
-      if (stops) into.stops.set(plain, stops);
-      else into.closed.add(plain);
+      if (stops) {
+        into.stops.set(plain, stops);
+        into.written.set(plain, seg.chip);
+      } else into.closed.add(plain);
     }
     plain += len;
   }
