@@ -6,7 +6,7 @@ import { placeLineSegments, xInPlaced, isMirroredPage } from './placement.js';
 import { warichuOffset } from './segmentText.js';
 import { offsetInPlaced } from './segmentLetters.js';
 import { stackedAt } from './scriptCaret.js';
-import { hangingSpacesAt, overHangingSpaces } from './hangingSpaces.js';
+import { hangingSpacesAt, overHangingSpaces, overHungMark } from './hangingSpaces.js';
 import { chipStopNear, chipStops } from './chipText.js';
 import { stretchEnd } from './caretPieces.js';
 
@@ -223,9 +223,10 @@ export function sourceHitAt(
   let xPage = xFlow;
   let yPage = yFlow;
   const mirrored = isMirroredPage(doc, pageIndex);
-  // In the editing layout a point off every block may be over the spaces
-  // that hang past a line's end, outside its block's box: a second pass.
-  for (const pass of doc.editing ? [0, 1] : [0]) for (const b of doc.blocks) {
+  // A point off every block may be over what hangs past a line's end,
+  // outside its block's box: the spaces typed there in the editing layout,
+  // or a mark hung past the measure (#1832). A second pass.
+  for (const pass of [0, 1]) for (const b of doc.blocks) {
     if (hitBlock && pass === 1) break;
     if (b.pageIndex !== pageIndex) continue;
     if (isHiddenUnderBand(b, bandTitles)) continue;
@@ -241,7 +242,7 @@ export function sourceHitAt(
     const bx = b.bbox.x;
     const by = b.bbox.y;
     if (pass === 1) {
-      if (!overHangingSpaces(b, p.x, p.y, mirrored)) continue;
+      if (!overHangingSpaces(b, p.x, p.y, mirrored) && !overHungMark(b, p.x, p.y, mirrored)) continue;
     } else {
       if (p.x < bx || p.x > bx + b.bbox.width) continue;
       if (p.y < by || p.y > by + b.bbox.height) continue;

@@ -30,9 +30,10 @@
 //      address) maps to one place of the source and is left out.
 //    - a click on a caret gives the caret back: `caretAt` at the middle
 //      of `caretRect(offset)` answers an offset whose caret is that one.
-//      A caret no click answers is counted apart and fails nothing: it
-//      stands outside its block's box, after punctuation that hangs past
-//      the line's end. Right-to-left text is left out of this count too.
+//      A caret no click answers is counted apart and fails too (#1832):
+//      the caret after punctuation that hangs past the line's end stands
+//      outside its block's box, and a point there answers it. Right-to-
+//      left text is left out of this count too.
 //    And two counts of what `caretRect` answers (`caretSides.ts`), with
 //    the option and without it: without an affinity an offset stands at
 //    the place of one of its sides (#1826), and an offset inside the
@@ -557,7 +558,7 @@ async function checkBook(path: string): Promise<boolean> {
     }
   }
   process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets || opening ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line; ${letters} letters on their lines, ${wrong} not the source's; ${clicks} clicks on a caret, ${astray} astray, ${unanswered} unanswered${carets ? `; ${sided} carets at neither side, ${stray} outside their block or box` : ''}` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${opening ? `; ${typedSpaces} spaces typed where a paragraph${headings ? ' or a heading' : ''} begins, ${unplaced} without a place, ${misread} chapters read otherwise` : ''}${placesAsked ? `; ${asked} characters of text${apart > 0 ? ` (and ${apart} a design prints in other words or an exercise draws or keeps for its answers)` : ''}, ${shared} with one place for the caret before and after${shared > 0 ? ` (${[...sharedKinds].map(([k, n]) => `${k} ${n}`).join(', ')})` : ''}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
-  return sided > 0 || stray > 0 || shared > 0 || differing > 0 || none > 0 || back > 0 || wrong > 0 || astray > 0 || moved > 0 || unplaced > 0 || misread > 0;
+  return sided > 0 || stray > 0 || shared > 0 || differing > 0 || none > 0 || back > 0 || wrong > 0 || astray > 0 || unanswered > 0 || moved > 0 || unplaced > 0 || misread > 0;
 }
 
 let failed = false;
