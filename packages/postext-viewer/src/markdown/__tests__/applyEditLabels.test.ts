@@ -34,6 +34,8 @@ describe('typing among the letters of a chip', () => {
 
   it('a pasted text of several lines goes in as one', () => {
     expect(edit('One :chip[al|low] two.', 'insertFromPaste', 'a\nb')).toBe('One :chip[ala b|low] two.');
+    // The spaces and tabs beside a line end go with it; the others stay.
+    expect(edit('One :chip[al|low] two.', 'insertFromPaste', ' a \t\r\n\t b\rc ')).toBe('One :chip[al a b c |low] two.');
   });
 
   it('text typed over letters selected takes their place, and over all of them keeps the chip', () => {

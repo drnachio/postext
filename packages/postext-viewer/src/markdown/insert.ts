@@ -6,7 +6,7 @@ import type { ContentBlock } from 'postext';
 import type { TextEdit } from 'postext/annotate';
 import { blockAt, contentEnd, contentStart, lineEnd, lineStart, markerOf, plainIndex, read, type Read } from './blocks.js';
 import { cutAt, divider, gapRange, inlineOf, mergeEdits, removeText, type Inline } from './inline.js';
-import { labelAt, labelReads, sameLabel } from './label.js';
+import { labelAt, labelReads, oneLine, sameLabel } from './label.js';
 import { atTextStart, leaveBox, toParagraph } from './shape.js';
 import { markerAt, settle, type Ctx, type Proposal, type Step, type Want } from './settle.js';
 import { escapeText, writeText } from './escape.js';
@@ -56,7 +56,7 @@ export function insertText(markdown: string, offset: number, text: string, ctx: 
   if (label) {
     const over = end > offset && sameLabel(label, labelAt(r, end)) ? { i: plainIndex(label.block, offset), j: plainIndex(label.block, end) } : undefined;
     const reads = (now: string): Want => ({ count: r.blocks.length, blocks: [{ index: label.host, type: r.blocks[label.host]!.type }], reads: labelReads(label, now) });
-    return typeAt(inlineOf(markdown, label.block), offset, text.replace(/[ \t]*(?:\r\n|\r|\n)[ \t]*/g, ' '), ctx, reads, over);
+    return typeAt(inlineOf(markdown, label.block), offset, oneLine(text), ctx, reads, over);
   }
   const index = blockAt(r, offset, 'start');
   const b = r.blocks[index];

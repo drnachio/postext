@@ -110,3 +110,21 @@ export function labelWords(label: Label): Array<[number, number]> {
   }
   return out;
 }
+
+const blank = (c: string | undefined): boolean => c === ' ' || c === '\t';
+
+/** A text of several lines as one: each line end a space, the spaces and
+ *  tabs beside it gone. */
+export function oneLine(text: string): string {
+  const lines = text.split(/\r\n|\r|\n/);
+  if (lines.length === 1) return text;
+  return lines
+    .map((line, i) => {
+      let a = 0;
+      let z = line.length;
+      if (i > 0) while (a < z && blank(line[a])) a++;
+      if (i < lines.length - 1) while (z > a && blank(line[z - 1])) z--;
+      return line.slice(a, z);
+    })
+    .join(' ');
+}
