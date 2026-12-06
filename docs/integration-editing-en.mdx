@@ -176,6 +176,24 @@ caret. A chip takes the caret among its letters: `caretAt` on a letter
 answers the offset of that letter, inside the brackets of the chip, and the
 offsets before the chip and after it stand at the two sides of its box.
 
+Each letter of a chip has its place where the page paints it: the text before
+it is measured in the chip's face, with the tracking and the capitals of its
+paragraph. An offset inside the marks a box is written with (the line that
+opens an exercise, the arrow of a pair, the bar of a bank) has no character on
+the page, and `caretRect` answers the nearer of the end of the text before it
+and the start of the text after it, inside the box. Without an `affinity`,
+`caretRect` answers the place of one of the two sides of the offset: where a
+paragraph goes on in the next column or page, the offset after the last
+character of the column stands at the end of that column's last line. A mark
+that prints nothing (`:index{…}`) at the start or at the end of a paragraph is
+part of the paragraph, whose block begins at the mark: its offsets stand at
+the start of the paragraph's first line, or at the end of its last.
+
+On a page that holds a comic strip, `caretAt` answers a balloon only for a
+point on the strip: the balloon under the point, or the lettering of the strip
+nearest it. Every other point of the page answers the text under it, and the
+caret of an offset of a balloon's words stands in the balloon.
+
 A host that must agree to every move (a locked chapter, a selection shared
 with others) listens to `selectionrequest`, or sets `controlledSelection`
 and answers each request with `setSelection`; see
@@ -505,7 +523,7 @@ Measured in Chrome 158 on an Apple M4, with the checks of the repository
     </tr>
     <tr>
       <td>The same two keys on a 27-page chapter</td>
-      <td>44.1 ms and 44.5 ms at the median</td>
+      <td>35.0 ms and 35.2 ms at the median</td>
     </tr>
     <tr>
       <td>The same two keys on the 4-page chapter, in a web page that asks for a frame on every refresh of the screen</td>
@@ -549,6 +567,11 @@ running CSS animation does. The layout is then painted a frame later: 28 ms
 against 9 ms in the table. Keep the page still while a person types. The
 viewer's caret blinks by a timer for that reason, and carries the class
 `pv-off` while it is not drawn.
+
+After Enter or the key that joins, the worker lays a long chapter out from
+the page before the key to its end, not from its first page. On the 27-page
+chapter the two keys are painted in 51.0 ms a fifth of the way in, in 35.0
+ms halfway and in 25.4 ms four fifths of the way in.
 
 ## Browsers
 

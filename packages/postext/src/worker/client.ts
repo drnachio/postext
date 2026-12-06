@@ -18,6 +18,15 @@ import { registeredFontFiles } from '../svg/fontRegistry.js';
 import { featureFamilyParts, fontFeatureSettings } from '../fonts/figureStyle.js';
 import { applyDocumentPatch } from './docPatch.js';
 
+/** `config` as text, or nothing for one that has no text (a cycle). */
+function configText(config: PostextConfig): string | undefined {
+  try {
+    return JSON.stringify(config);
+  } catch {
+    return undefined;
+  }
+}
+
 export type { BuildStats, FontPayload } from './protocol.js';
 export type { BuildPassInfo } from '../pipeline/build.js';
 
@@ -158,6 +167,10 @@ export function createLayoutWorker(
   /** Fingerprint of the resource list the worker holds (messages are
    *  handled in order, so once sent it is there for every later build). */
   let sentResourcesKey: string | null = null;
+  /** The settings the worker holds, as their text, and the number they
+   *  were sent under (#1813): a build with the same settings names the
+   *  number and leaves them out. */
+  let sentConfig: { key: number; text: string } | null = null;
   /** Families already reported as missing in the worker (warned once). */
   const reportedMissingFonts = new Set<string>();
   /** The document of the chapter being edited (`tapesKey`) as last given
@@ -322,7 +335,18 @@ export function createLayoutWorker(
           if (sentResourcesKey === resourcesKey) payload = { ...content, resources: undefined };
           else sentResourcesKey = resourcesKey;
         }
-        send({ kind: 'build', id, content: payload, config, resourcesKey, cacheKey: opts?.cacheKey, wantDoc: opts?.wantDoc, ...(opts?.tapesKey !== undefined ? { tapesKey: opts.tapesKey, ...(heldDoc?.key === opts.tapesKey ? { haveDoc: heldDoc.seq } : {}) } : {}) });
+        // The settings read as the ones last sent stay in the worker. They
+        // are compared by their text, as a build compares them: an object
+        // changed in place is sent again.
+        let settings = config;
+        let configKey: number | undefined;
+        const text = config ? configText(config) : undefined;
+        if (text !== undefined) {
+          if (sentConfig?.text === text) settings = undefined;
+          else sentConfig = { key: (sentConfig?.key ?? 0) + 1, text };
+          configKey = sentConfig.key;
+        }
+        send({ kind: 'build', id, content: payload, config: settings, ...(configKey !== undefined ? { configKey } : {}), resourcesKey, cacheKey: opts?.cacheKey, wantDoc: opts?.wantDoc, ...(opts?.tapesKey !== undefined ? { tapesKey: opts.tapesKey, ...(heldDoc?.key === opts.tapesKey ? { haveDoc: heldDoc.seq } : {}) } : {}) });
       });
     },
     dispose() {

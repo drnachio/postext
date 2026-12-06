@@ -4,6 +4,7 @@ import { cdnWorkerEntryUrl } from '../../worker/entryUrl.js';
 import { documentFontFamilies, fontFaceDescriptors, unavailableFontFamilies } from '../../worker/fonts.js';
 import { buildDocument } from '../../pipeline/index.js';
 import type { ResponseMessage } from '../../worker/protocol.js';
+import type { PostextConfig } from '../../types.js';
 
 // Deterministic text measurement stub (no DOM in the node test env).
 class StubCtx {
@@ -100,6 +101,28 @@ describe('createLayoutWorker', () => {
     const calls = warn.mock.calls.filter((c) => String(c[0]).includes('EB Garamond'));
     expect(calls).toHaveLength(1);
     expect(String(calls[0]![0])).toContain('registerFonts');
+    layout.dispose();
+  });
+
+  it('sends the settings once while they read the same, under the number the worker holds them by (#1813)', () => {
+    const layout = createLayoutWorker({ url: '/assets/postext-worker.js' });
+    const worker = FakeWorker.last!;
+    const sent = () => worker.sent.at(-1) as { config?: unknown; configKey?: number };
+    const config: PostextConfig = { locale: 'en' };
+    void layout.build({ markdown: 'One.' }, config).catch(() => undefined);
+    expect(sent()).toMatchObject({ config, configKey: 1 });
+    // The same settings, whatever object they come in: left out.
+    void layout.build({ markdown: 'Two.' }, structuredClone(config)).catch(() => undefined);
+    expect(sent().config).toBeUndefined();
+    expect(sent().configKey).toBe(1);
+    // The object changed in place: sent again, under another number.
+    config.locale = 'es';
+    void layout.build({ markdown: 'Three.' }, config).catch(() => undefined);
+    expect(sent()).toMatchObject({ config, configKey: 2 });
+    // A build with no settings names none.
+    void layout.build({ markdown: 'Four.' }).catch(() => undefined);
+    expect(sent().config).toBeUndefined();
+    expect(sent().configKey).toBeUndefined();
     layout.dispose();
   });
 });

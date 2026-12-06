@@ -1,7 +1,8 @@
 // Writing on the page (#1791) in the text an exercise sets and among the
-// letters of a chip (#1812, #1811, #1818), in The Postext Guide: a click,
+// letters of a chip (#1812, #1811, #1818, #1825), in The Postext Guide: a click,
 // the arrows and a letter, each at its character. And a space typed where
-// the line after a forced break begins (#1809).
+// the line after a forced break begins (#1809), and a click on a page
+// that holds a comic strip (#1817).
 import assert from 'node:assert/strict';
 
 const frames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -167,6 +168,58 @@ async function boxEdge(page, words) {
   assert.equal(await focus(), close);
 }
 
+/** The places of the caret among the `n` letters of a chip that opens
+ *  with `words` stand where the page paints the letters (#1825): each is
+ *  compared with the text before it, measured here in the chip's face. A
+ *  click on the left of a letter stands before it, and a letter typed
+ *  goes in there. */
+async function atLetters(page, words, n, still) {
+  const settled = async () => { await page.evaluate(() => window.e2e.editor.settled()); await frames(page); };
+  const before = await page.evaluate(() => window.e2e.md);
+  const start = before.indexOf(words);
+  assert.ok(start > 0, `the chapter holds ${JSON.stringify(words)}`);
+  await page.evaluate((at) => window.e2e.viewer.revealOffset(at, { block: 'center' }), start);
+  await frames(page);
+  const got = await page.evaluate((from, count) => {
+    const text = window.e2e.md.slice(from, from + count);
+    let run = null;
+    for (const b of window.e2e.viewer.document.blocks) {
+      for (const l of b.lines) for (const s of l.segments ?? []) if (s.chip?.runs.length === 1 && s.chip.runs[0].text === text) run ??= s.chip.runs[0];
+    }
+    if (!run) return null;
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = run.fontString;
+    const whole = ctx.measureText(text).width;
+    return {
+      font: run.fontString,
+      at: Array.from({ length: count + 1 }, (_, k) => window.e2e.clientOf(from + k, k === count ? 'upstream' : 'downstream')),
+      shares: Array.from({ length: count + 1 }, (_, k) => ctx.measureText(text.slice(0, k)).width / whole),
+    };
+  }, start, n);
+  assert.ok(got, `a chip reads ${JSON.stringify(before.slice(start, start + n))}`);
+  const from = got.at[0].x;
+  const width = got.at[n].x - from;
+  const edge = (k) => from + got.shares[k] * width;
+  for (let k = 0; k <= n; k++) {
+    assert.ok(Math.abs(got.at[k].x - edge(k)) < 0.75, `the caret before letter ${k} of ${JSON.stringify(words)} stands at ${got.at[k].x}, the letter is painted at ${edge(k)} (${got.font})`);
+  }
+  // The letter whose left edge is farthest from an even share of the
+  // chip's text: a click on its left quarter stands before it.
+  let k = 1;
+  for (let j = 1; j < n; j++) if (Math.abs(got.shares[j] - j / n) > Math.abs(got.shares[k] - k / n)) k = j;
+  await page.mouse.click(edge(k) + (edge(k + 1) - edge(k)) * 0.25, got.at[k].y);
+  await frames(page);
+  const focus = () => page.evaluate(() => window.e2e.viewer.caret?.focus);
+  assert.equal(await focus(), start + k, `a click on the left of letter ${k} of ${JSON.stringify(words)}`);
+  await page.keyboard.type('x');
+  await settled();
+  same(await page.evaluate(() => window.e2e.md), before.slice(0, start + k) + 'x' + before.slice(start + k), `a letter typed between two letters of ${JSON.stringify(words)}`);
+  if (still) await page.screenshot({ path: still });
+  await page.keyboard.press('Backspace');
+  await settled();
+  same(await page.evaluate(() => window.e2e.md), before, 'the letter deleted from the chip');
+}
+
 export async function writtenChecks({ open, step, stills }) {
   await step('edit (guide): in the statement, an option and a side of a pair of an exercise, the caret stands at the click; the arrows walk the words and a letter goes in there, in a word of the bank too', async () => {
     const page = await open(`edit.html?doc=guide&holds=${encodeURIComponent(':::exercise{level=1}')}`);
@@ -182,12 +235,51 @@ export async function writtenChecks({ open, step, stills }) {
     await spaceAfterBreak(page, 'kinds\n', '\\\\ ', stills && `${stills}/edit-guide-break-space-heading.png`, true);
     await page.close();
   });
-  await step('edit (guide): among the letters of a chip, the caret stands at the click, the arrows walk the letters and a letter goes in there; the edge of the box is no character for Backspace', async () => {
+  await step('edit (guide): among the letters of a chip, the caret stands at the click, the arrows walk the letters and a letter goes in there; the edge of the box is no character for Backspace; each letter has its place where the page paints it', async () => {
     const page = await open(`edit.html?doc=guide&holds=${encodeURIComponent(':chip[allow]')}`);
     const words = await page.evaluate(() => window.e2e.md.indexOf(':chip[allow]'));
     assert.ok(words > 0);
     await write(page, 'allow]{', stills && `${stills}/edit-guide-chip.png`);
     await boxEdge(page, 'allow]{');
+    await atLetters(page, 'allow]{', 5, stills && `${stills}/edit-guide-chip-letters.png`);
+    await page.close();
+  });
+  await step('edit (guide): on a page that holds a comic strip, a click on a paragraph sets the caret there and a letter goes in; a click on a balloon sets it among the balloon\'s words', async () => {
+    const page = await open(`edit.html?doc=guide&holds=${encodeURIComponent(':::strip')}`);
+    const settled = async () => { await page.evaluate(() => window.e2e.editor.settled()); await frames(page); };
+    const caret = () => page.evaluate(() => {
+      const r = document.querySelector('.pv-caret').getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: (r.top + r.bottom) / 2, focus: window.e2e.viewer.caret?.focus };
+    });
+    // The first paragraph under the strip, on the strip's own page (#1817).
+    const under = await page.evaluate(() => {
+      const doc = window.e2e.viewer.document;
+      const pageIndex = doc.pages.findIndex((p) => (p.floats ?? []).some((f) => f.comic) || p.columns.some((c) => c.blocks.some((b) => b.comic)));
+      const b = doc.blocks.filter((x) => x.pageIndex === pageIndex && x.type === 'paragraph' && x.lines.length > 2).sort((m, n) => m.bbox.y - n.bbox.y || m.bbox.x - n.bbox.x)[0];
+      return b ? b.sourceStart + 14 : -1;
+    });
+    assert.ok(under > 0, 'a paragraph stands on the page of the strip');
+    const press = async (offset) => {
+      await page.evaluate((at) => window.e2e.viewer.revealOffset(at, { block: 'center' }), offset);
+      await frames(page);
+      const at = await page.evaluate((o) => window.e2e.clientOf(o), offset);
+      await page.mouse.click(at.x, at.y);
+      await frames(page);
+      const c = await caret();
+      assert.equal(c.focus, offset);
+      assert.ok(Math.abs(c.x - at.x) < 1.5 && Math.abs(c.y - at.y) < 3, `the caret stands at ${JSON.stringify(c)}, the click at ${JSON.stringify(at)}`);
+    };
+    await press(under);
+    if (stills) await page.screenshot({ path: `${stills}/edit-guide-strip-text.png` });
+    const before = await page.evaluate(() => window.e2e.md);
+    await page.keyboard.type('x');
+    await settled();
+    same(await page.evaluate(() => window.e2e.md), before.slice(0, under) + 'x' + before.slice(under), 'a letter typed under the strip');
+    await page.keyboard.press('Backspace');
+    await settled();
+    same(await page.evaluate(() => window.e2e.md), before, 'the letter taken out again');
+    await press(before.indexOf('The German edition') + 11);
+    if (stills) await page.screenshot({ path: `${stills}/edit-guide-strip-balloon.png` });
     await page.close();
   });
 }

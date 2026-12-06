@@ -185,6 +185,26 @@ lletres: `caretAt` sobre una lletra respon amb el desplaçament d'aquesta
 lletra, dins dels claudàtors del xip, i els desplaçaments anterior i
 posterior al xip queden als dos costats de la seva caixa.
 
+Cada lletra d'un xip té el seu lloc on la pàgina la pinta: el text que la
+precedeix es mesura amb el tipus del xip, amb l'interlletratge i les
+majúscules del seu paràgraf. Un desplaçament dins de les marques amb què
+s'escriu una caixa (la línia que obre un exercici, la fletxa d'una parella, la
+barra d'un banc) no té caràcter a la pàgina, i `caretRect` respon amb el més
+proper entre el final del text anterior i el començament del següent, dins de
+la caixa. Sense `affinity`, `caretRect` respon amb el lloc d'un dels dos
+costats del desplaçament: on un paràgraf continua a la columna o a la pàgina
+següent, el desplaçament després de l'últim caràcter de la columna queda al
+final de la seva última línia. Una marca que no imprimeix res (`:index{…}`) al
+principi o al final d'un paràgraf forma part del paràgraf, el bloc del qual
+comença a la marca: els seus desplaçaments queden al començament de la primera
+línia del paràgraf, o al final de l'última.
+
+En una pàgina que conté una tira de còmic, `caretAt` només respon amb una
+bafarada per a un punt de la tira: la bafarada que hi ha sota el punt, o la
+retolació de la tira més propera a ell. Qualsevol altre punt de la pàgina
+respon amb el text que té a sota, i el cursor d'un desplaçament de les
+paraules d'una bafarada queda a la bafarada.
+
 Un sistema que ha de donar el vistiplau a cada moviment (un capítol
 bloquejat, una selecció compartida amb altres persones) escolta
 `selectionrequest`, o bé activa `controlledSelection` i respon cada petició
@@ -526,7 +546,7 @@ Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
     </tr>
     <tr>
       <td>Les mateixes dues tecles en un capítol de 27 pàgines</td>
-      <td>44,1 ms i 44,5 ms de mediana</td>
+      <td>35,0 ms i 35,2 ms de mediana</td>
     </tr>
     <tr>
       <td>Les mateixes dues tecles al capítol de 4 pàgines, en una pàgina web que demana un fotograma a cada refresc de la pantalla</td>
@@ -572,6 +592,12 @@ de `requestAnimationFrame` o una animació CSS en marxa. La maquetació es
 pinta llavors un fotograma més tard: 28 ms davant de 9 ms a la taula. Deixa
 quieta la pàgina mentre algú escriu. Per això el cursor del visor parpelleja
 amb un temporitzador, i porta la classe `pv-off` mentre no es dibuixa.
+
+Després de Retorn o de la tecla que uneix, el worker maqueta un capítol
+llarg des de la pàgina anterior a la tecla fins al final, no des de la
+primera pàgina. Al capítol de 27 pàgines les dues tecles es pinten en 51,0
+ms a un cinquè del capítol, en 35,0 ms a la meitat i en 25,4 ms a quatre
+cinquens.
 
 ## Navegadors
 

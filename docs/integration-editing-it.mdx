@@ -186,6 +186,26 @@ un posto per un cursore. Un chip riceve il cursore tra le sue lettere:
 parentesi quadre del chip, e gli offset prima e dopo il chip stanno ai due
 lati del suo riquadro.
 
+Ogni lettera di un chip ha il suo posto dove la pagina la dipinge: il testo
+che la precede è misurato nel carattere del chip, con la spaziatura e le
+maiuscole del suo paragrafo. Un offset dentro i segni con cui è scritto un
+riquadro (la riga che apre un esercizio, la freccia di una coppia, la barra di
+una banca) non ha un carattere sulla pagina, e `caretRect` risponde con il più
+vicino tra la fine del testo che lo precede e l’inizio di quello che lo segue,
+dentro il riquadro. Senza `affinity`, `caretRect` risponde con il posto di uno
+dei due lati dell’offset: dove un paragrafo prosegue nella colonna o nella
+pagina successiva, l’offset dopo l’ultimo carattere della colonna sta alla
+fine della sua ultima riga. Un segno che non stampa nulla (`:index{…}`)
+all’inizio o alla fine di un paragrafo fa parte del paragrafo, il cui blocco
+comincia al segno: i suoi offset stanno all’inizio della prima riga del
+paragrafo, o alla fine dell’ultima.
+
+In una pagina che contiene una striscia, `caretAt` risponde con una nuvoletta
+solo per un punto della striscia: la nuvoletta sotto il punto, o il lettering
+della striscia più vicino a esso. Ogni altro punto della pagina risponde con
+il testo che ha sotto, e il cursore di un offset delle parole di una
+nuvoletta sta nella nuvoletta.
+
 Un’applicazione ospite che deve acconsentire a ogni spostamento (un capitolo
 bloccato, una selezione condivisa con altri) ascolta `selectionrequest`,
 oppure imposta `controlledSelection` e risponde a ogni richiesta con
@@ -535,7 +555,7 @@ Misurati in Chrome 158 su un Apple M4, con le verifiche del repository
     </tr>
     <tr>
       <td>Gli stessi due tasti su un capitolo di 27 pagine</td>
-      <td>44,1 ms e 44,5 ms di mediana</td>
+      <td>35,0 ms e 35,2 ms di mediana</td>
     </tr>
     <tr>
       <td>Gli stessi due tasti sul capitolo di 4 pagine, in una pagina web che chiede un frame a ogni aggiornamento dello schermo</td>
@@ -582,6 +602,11 @@ L’impaginazione viene allora disegnata un frame più tardi: 28 ms contro 9 ms
 nella tabella. Lascia ferma la pagina mentre qualcuno scrive. Per questo il
 cursore del visualizzatore lampeggia con un timer, e porta la classe
 `pv-off` finché non è disegnato.
+
+Dopo Invio o il tasto che unisce, il worker impagina un capitolo lungo dalla
+pagina che precede il tasto fino alla fine, non dalla prima pagina. Nel
+capitolo di 27 pagine i due tasti vengono disegnati in 51,0 ms a un quinto
+del capitolo, in 35,0 ms a metà e in 25,4 ms a quattro quinti.
 
 ## Browser
 

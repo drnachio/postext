@@ -53,7 +53,7 @@ export const FALLBACK_CAP_HEIGHT_RATIO = 0.72;
  *  group it sits in (its start marker's content index) and whether it is
  *  the group's first paragraph, and whether it sits in a box. */
 interface ParagraphPlace {
-  group?: number;
+  groupIdx?: number;
   first: boolean;
   inBox: boolean;
 }
@@ -98,7 +98,7 @@ function placesOf(blocks: readonly ContentBlock[]): (ParagraphPlace | undefined)
     let group: (typeof open)[number] | undefined;
     for (let j = open.length - 1; j >= 0; j--) if (open[j]!.name === 'paragraphs') { group = open[j]; break; }
     out[i] = {
-      ...(group ? { group: group.start } : {}),
+      ...(group ? { groupIdx: group.start } : {}),
       first: group ? !group.seen : false,
       inBox: open.some((c) => c.name === 'callout' && !c.story),
     };
@@ -163,8 +163,8 @@ export function dropCapRefusedInBox(raw: ContentBlock, idx: number, style: Block
   const blocks = ctx.contentBlocks;
   if (blocks[idx] !== raw || !isRunningParagraph(raw)) return false;
   const place = placesOf(blocks)[idx];
-  if (!place || !place.inBox || place.group === undefined) return false;
-  const attr = dropCapAttr(blocks[place.group]!.containerAttrs);
+  if (!place || !place.inBox || place.groupIdx === undefined) return false;
+  const attr = dropCapAttr(blocks[place.groupIdx]!.containerAttrs);
   if (attr === 'off') return false;
   return (style.dropCap !== undefined || attr !== undefined) && (place.first || style.dropCap?.each === true);
 }
@@ -176,8 +176,8 @@ export function paragraphDropCap(raw: ContentBlock, idx: number, style: BlockSty
   if (blocks[idx] !== raw || !isRunningParagraph(raw)) return undefined;
   const place = placesOf(blocks)[idx];
   if (!place || place.inBox) return undefined;
-  if (place.group !== undefined) {
-    const attr = dropCapAttr(blocks[place.group]!.containerAttrs);
+  if (place.groupIdx !== undefined) {
+    const attr = dropCapAttr(blocks[place.groupIdx]!.containerAttrs);
     if (attr === 'off') return undefined;
     const own = style.dropCap;
     if ((own || attr !== undefined) && (place.first || own?.each === true)) {

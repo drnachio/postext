@@ -274,6 +274,8 @@ export class PassRecording {
    *  follows (0: nothing moves). */
   private editAt = 0;
   private editDelta = 0;
+  /** The edit changed the number of content blocks. */
+  private renumbered = false;
   /** The checkpoints of the pass before that this pass may rejoin, by
    *  their block; and where it did: the pages and blocks it had then. */
   private rejoins: Map<number, Checkpoint> | undefined;
@@ -315,10 +317,11 @@ export class PassRecording {
           first = before.blocks.findIndex((b) => b.sourceEnd >= pairing.at);
           if (first < 0) first = before.blocks.length;
         }
-        if (pairing.changed.some((i) => i < first)) reason = 'a block before the edit changed';
+        if (pairing.changed.some((i) => i < first) || (pairing.shift !== 0 && pairing.cut < first)) reason = 'a block before the edit changed';
         else {
           this.editAt = pairing.at + input.bodyOffset;
           this.editDelta = pairing.delta;
+          this.renumbered = pairing.shift !== 0;
           const hintsSame = sameHintReads(before, input.roots.hints as Record<string, unknown>, pairing);
           names = before.names;
           names.succeed(pairing.pairs);
@@ -338,7 +341,11 @@ export class PassRecording {
           // its first checkpoint, may rejoin all the same.)
           this.paired = true;
           {
-            const whyNot = !before.end || !before.finished ? 'the pass before left no end'
+            // A block more or fewer (#1813): every block after the edit
+            // has another number, and with it every block of the pages
+            // after it. The pass places them all.
+            const whyNot = pairing.shift !== 0 ? 'the number of blocks changed'
+              : !before.end || !before.finished ? 'the pass before left no end'
               : before.end.opaque ? 'the end of the pass before cannot be read by another pass'
                 : hintsSame !== before.hintReads.length ? `the hints differ from read ${hintsSame} on (${String(before.hintReads[hintsSame]?.[0])})`
                   : !pagesStandAlone(input, before.finished.made.pages) ? 'the pages do not stand alone' : '';
@@ -389,7 +396,7 @@ export class PassRecording {
   private allStand(c: Checkpoint, before: PassRecord): boolean {
     const pages = (c.image.bindings.get('pass.doc') as { pages?: object[] } | undefined)?.pages;
     if (!pages || !before.finished || !pagesStandAlone(this.input, before.finished.made.pages)) return false;
-    const { kept, moved } = frontPages(before.finished, pages, this.editAt, this.editDelta);
+    const { kept, moved } = frontPages(before.finished, pages, this.editAt, this.editDelta, this.renumbered);
     return kept.length + moved.length === pages.length - 1;
   }
 
@@ -419,7 +426,7 @@ export class PassRecording {
     const changed = old.finished!.placed.pages.slice(0, pages).filter((page, i) => page !== doc.pages[i]);
     const gone = objectsOf(changed);
     for (const object of closed.keys()) gone.delete(object);
-    const here: Checkpoint = { blockIdx, readUpTo: this.tape.readUpTo, hintReads: this.tape.hintReads.length, image: this.tape.record() };
+    const here: Checkpoint = { blockIdx, readUpTo: this.tape.readUpTo, hintReads: this.tape.hintReads.length, image: this.tape.record(), ...(this.from?.carried ? { carried: true } : {}) };
     const blocks = doc.blocks.length;
     const taken = { stands: closed, gone, at: this.editAt, delta: this.editDelta };
     try {
@@ -448,7 +455,9 @@ export class PassRecording {
     if (pages < this.lastPages + PAGES_BETWEEN_CHECKPOINTS) return;
     this.lastPages = pages;
     this.tape.close(this.input.doc.pages.slice(0, -1));
-    this.record.checkpoints.push({ blockIdx, readUpTo: this.tape.readUpTo, hintReads: this.tape.hintReads.length, image: this.tape.record() });
+    // A pass that started from a carried checkpoint holds that pass's
+    // pages before it, as placed: so do the checkpoints it leaves (#1813).
+    this.record.checkpoints.push({ blockIdx, readUpTo: this.tape.readUpTo, hintReads: this.tape.hintReads.length, image: this.tape.record(), ...(this.from?.carried ? { carried: true } : {}) });
   }
 
   /**
@@ -478,13 +487,17 @@ export class PassRecording {
     let moves = old?.moves;
     const owedBefore = new Set<object>(moves?.objects);
     // The pages before the edit that stand from the pass before.
-    const { kept: keptBefore, moved: frontMoved } = usable ? frontPages(old, placed.pages, this.editAt, this.editDelta) : { kept: [], moved: [] };
+    const { kept: keptBefore, moved: frontMoved } = usable ? frontPages(old, placed.pages, this.editAt, this.editDelta, this.renumbered) : { kept: [], moved: [] };
     const kept = keptBefore.length + frontMoved.length;
     // A pass that started from a checkpoint carried from the build before
     // holds that build's pages as placed, their places not moved: each of
     // them must stand for what was made of it.
     if (this.from?.carried && kept < this.startPages) throw new ClosedPageWrite('A pass started from a carried checkpoint left a page before it that does not stand');
     for (const i of frontMoved) takes.push(old!.made.pages[i]!);
+    // A page before the edit that stands with its places moved is, as
+    // placed, a page of the build before: the checkpoints that hold it are
+    // carried from now on.
+    if (frontMoved.length > 0) this.record.checkpoints = this.record.checkpoints.map((c) => (c.carried ? c : { ...c, carried: true }));
     if (usable && this.rejoined) {
       for (let i = this.rejoined.pages; i < placed.pages.length; i++) if (placed.pages[i] === old.placed.pages[i]) takes.push(old.made.pages[i]!);
     }

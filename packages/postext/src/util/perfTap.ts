@@ -62,6 +62,8 @@ export interface PassTrace<Doc> {
   /** 0-based round of a document laying out its own contents. */
   tocRound: number;
   doc: Doc;
+  /** The hints the pass was placed with. */
+  hints?: object;
 }
 
 /** The benchmark's pass tap, when one is listening

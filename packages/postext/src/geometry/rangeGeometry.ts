@@ -16,13 +16,14 @@
  * counted, as every `sourceStart` of the VDT and `sourceAt` count them.
  * Coordinates are page px on the sheet, from its top-left corner.
  */
-import type { BoundingBox, VDTBlock, VDTDesignTextBlock, VDTDocument, VDTLine, VDTPage } from '../vdt.js';
+import type { BoundingBox, VDTBlock, VDTComicBalloon, VDTComicPage, VDTDesignTextBlock, VDTDocument, VDTLine, VDTPage } from '../vdt.js';
 import { flowToPage, pageToFlow } from '../vdt.js';
 import { pageComics } from '../comics/index.js';
-import { affinityAt, caretBlocks, caretPieces, sidedCaretRect, spotCaret, writtenSpot, type CaretAffinity, plainOf, plainSpanX } from './caretText.js';
+import { boxAround } from './caretBox.js';
+import { affinityAt, caretBlocks, caretPieces, caretSpot, sidedCaretRect, spotCaret, writtenSpot, type CaretAffinity, plainOf, plainSpanX } from './caretText.js';
 import { pieceOrigin } from './caretPieces.js';
 import { bandCaretTitles, bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
-import { balloonTextNearest, balloonTextRangeRects } from './balloonText.js';
+import { balloonTextAt, balloonTextDistance, balloonTextNearest, balloonTextRangeRects } from './balloonText.js';
 import { blockFrameMatrix, fromBalloonFrame, fromBlockSpace, type FramePoint } from './frameSpace.js';
 import { documentShapingLanguage } from './measureLanguage.js';
 import { isMirroredPage } from './placement.js';
@@ -345,6 +346,14 @@ export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectO
       }
     }
   }
+  // Comic lettering (#1817), where no text of the flow holds the offset:
+  // the start edge of the character there, and for an offset of a comic's
+  // script that paints no letter (a speaker's name, a `::panel` line) the
+  // lettering of that comic nearest it. Never the paragraph beside it.
+  if (own) {
+    const inComic = letteringCaret(doc, offset, lang, options);
+    if (inComic && !caretSpot(doc, offset, options?.affinity, options)) return inComic;
+  }
   const sided = options?.affinity ? sidedCaretRect(doc, offset, options.affinity, options) : null;
   if (sided) return sided;
   // Text only the walked places know: a piece of a paragraph an exercise
@@ -352,8 +361,12 @@ export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectO
   const written = own ? writtenSpot(doc, offset, options?.affinity, options) : null;
   if (written) return spotCaret(doc, written);
   let best: { block: VDTBlock; distance: number } | undefined;
-  for (const block of doc.blocks) {
+  // An offset in the marks of a box stands in a text of the box (#1827):
+  // the blocks inside it first, then all of them.
+  const box = own ? boxAround(doc, offset, options) : undefined;
+  for (const within of box ? [box, undefined] : [undefined]) for (const block of best ? [] : doc.blocks) {
     if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay || caretPieces(doc, block)) continue;
+    if (within && (block.sourceStart === undefined || block.sourceEnd === undefined || block.sourceStart < within.start || block.sourceEnd > within.end)) continue;
     // A block whose lines are no text of the source (a figure, a formula)
     // holds no caret: an offset in it or next to it goes to the text
     // nearest it.
@@ -391,27 +404,40 @@ export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectO
     }
   }
   if (!own) return null;
-  // Comic lettering: the start edge of the character at the offset.
-  for (let pageIndex = 0; pageIndex < doc.pages.length; pageIndex++) {
-    if (!onPages(pageIndex, options)) continue;
-    const [first] = balloonRects(doc, pageIndex, { start: offset, end: offset + 1 }, lang);
-    if (first) return { pageIndex, blockId: first.blockId, from: first.quad[0], to: first.quad[3] };
-  }
   // No text at the offset: the lettering or the band title nearest it.
   const lettering = nearestLettering(doc, offset, lang, options);
   if (lettering && (!nearestTitle || lettering.distance <= nearestTitle.distance)) return lettering.caret;
   return nearestTitle ? inBand(nearestTitle.pageIndex, nearestTitle.title) : null;
 }
 
+/** Whether a document holds a comic: most hold none, and are not asked. */
+const LETTERED = new WeakMap<VDTDocument, boolean>();
+
+/** The caret of an offset of a comic's script: the start edge of the
+ *  character painted at it, else the lettering of its comic nearest it. */
+function letteringCaret(doc: VDTDocument, offset: number, lang: string | undefined, options: TextGeometryOptions | undefined): CaretLine | undefined {
+  let any = LETTERED.get(doc);
+  if (any === undefined) LETTERED.set(doc, (any = doc.pages.some((p) => pageComics(p).length > 0)));
+  if (!any) return undefined;
+  for (let pageIndex = 0; pageIndex < doc.pages.length; pageIndex++) {
+    if (!onPages(pageIndex, options)) continue;
+    const [first] = balloonRects(doc, pageIndex, { start: offset, end: offset + 1 }, lang);
+    if (first) return { pageIndex, blockId: first.blockId, from: first.quad[0], to: first.quad[3] };
+  }
+  return nearestLettering(doc, offset, lang, options, true)?.caret;
+}
+
 /** The caret an offset outside every balloon's painted text takes: before
  *  the first character painted after it in the balloon nearest it, or
- *  after the last one before it. */
-function nearestLettering(doc: VDTDocument, offset: number, lang: string | undefined, options: TextGeometryOptions | undefined): { caret: CaretLine; distance: number } | undefined {
+ *  after the last one before it. With `own`, among the comics whose
+ *  script holds the offset. */
+function nearestLettering(doc: VDTDocument, offset: number, lang: string | undefined, options: TextGeometryOptions | undefined, own = false): { caret: CaretLine; distance: number } | undefined {
   let best: { caret: CaretLine; distance: number } | undefined;
   for (let pageIndex = 0; pageIndex < doc.pages.length; pageIndex++) {
     const page = doc.pages[pageIndex]!;
     if (!onPages(pageIndex, options)) continue;
     for (const comic of pageComics(page)) {
+      if (own && (offset < comic.sourceStart || offset > comic.sourceEnd)) continue;
       for (const balloon of comic.balloons) {
         const distance = offset < balloon.sourceStart ? balloon.sourceStart - offset : offset > balloon.sourceEnd ? offset - balloon.sourceEnd : 0;
         if (best && distance >= best.distance) continue;
@@ -437,17 +463,36 @@ function nearestLettering(doc: VDTDocument, offset: number, lang: string | undef
 export function caretAt(doc: VDTDocument, pageIndex: number, x: number, y: number, options?: Pick<TextGeometryOptions, 'ownChapter'>): CaretHit | null {
   const page = doc.pages[pageIndex];
   if (!page) return null;
-  // Comic lettering is on the sheet, over the flow.
+  // Comic lettering is on the sheet, over the flow: a point on its
+  // letters is theirs, and a point on a comic, off its letters, goes to
+  // the lettering of that comic nearest it. Any other point of a page
+  // that holds a strip is the flow's (#1817).
   const lang = documentShapingLanguage(doc);
-  for (const comic of pageComics(page)) {
+  const comics = pageComics(page);
+  for (const comic of comics) {
     for (const balloon of comic.balloons) {
-      const at = balloonTextNearest(balloon, x, y, { lang, slop: 2 });
+      const at = balloonTextAt(balloon, x, y, { lang, slop: 2 });
       if (at !== null) return { offset: at, pageIndex, blockId: balloon.id };
     }
   }
+  const lettering = (of: readonly VDTComicPage[]): CaretHit | null => {
+    let best: { balloon: VDTComicBalloon; d: number } | undefined;
+    for (const comic of of) {
+      for (const balloon of comic.balloons) {
+        const d = balloonTextDistance(balloon, x, y, { lang });
+        if (d < (best?.d ?? Infinity)) best = { balloon, d };
+      }
+    }
+    const at = best ? balloonTextNearest(best.balloon, x, y, { lang }) : null;
+    return at !== null ? { offset: at, pageIndex, blockId: best!.balloon.id } : null;
+  };
+  const inside = (c: VDTComicPage) => x >= c.frame.x && x <= c.frame.x + c.frame.width && y >= c.frame.y && y <= c.frame.y + c.frame.height;
+  const onComic = lettering(comics.filter(inside));
+  if (onComic) return onComic;
   const flow = pageToFlow(page, x, y);
   const hit = sourceHitAt(doc, pageIndex, flow.x, flow.y);
-  if (!hit) return null;
+  // A comic page holds no other text: its margins are its lettering's.
+  if (!hit) return page.comic ? lettering(comics.slice(0, 1)) : null;
   const chapter = hit.chapter !== undefined && hit.chapter !== options?.ownChapter ? hit.chapter : undefined;
   const affinity = chapter === undefined && hit.blockId !== undefined ? affinityAt(doc, hit.blockId, hit.offset, flow) : undefined;
   return { offset: hit.offset, pageIndex, blockId: hit.blockId ?? `p${pageIndex}`, ...(chapter !== undefined ? { chapter } : {}), ...(affinity ? { affinity } : {}) };

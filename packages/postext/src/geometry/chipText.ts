@@ -8,6 +8,7 @@
  * and the next: the two are the places before and after the box.
  */
 import type { VDTBlock, VDTChip, VDTLine } from '../vdt.js';
+import { letterEdges } from './chipLetters.js';
 import { addsHyphen, opensWithRepeatedHyphen, segmentPlainLength } from './segmentText.js';
 
 /** The stops of a chip's text: before each of its characters and after
@@ -20,7 +21,13 @@ export interface ChipStops {
   xs: number[];
 }
 
-const STOPS = [new WeakMap<VDTChip, ChipStops | null>(), new WeakMap<VDTChip, ChipStops | null>()];
+/** Where the letters of a chip are written: its stops without their
+ *  places, which nothing is measured for. */
+export type ChipOffsets = Pick<ChipStops, 'offsets'>;
+
+/** The stops of each chip asked for, with the language they were measured
+ *  in: a chip is of one document, and is measured in its language. */
+const STOPS = [new WeakMap<VDTChip, { lang: string | undefined; stops: ChipStops | null }>(), new WeakMap<VDTChip, { lang: string | undefined; stops: ChipStops | null }>()];
 const graphemes = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : undefined;
 
 /**
@@ -29,22 +36,54 @@ const graphemes = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.
  * prints nothing, an empty one. `mirrored`: the chip stands on a page set
  * right to left in a mirrored frame, where a run that reads from right to
  * left goes with the frame's x and one that reads from left to right
- * against it.
+ * against it. `lang`: the language the document's text is measured in
+ * (`documentShapingLanguage`), which the letters are measured in too.
+ *
+ * Each stop stands at the edge of its letter as the chip is painted
+ * (#1825): the letters of a run are measured in the run's face
+ * ({@link letterEdges}). Where nothing can measure (no canvas) a run's
+ * width is shared evenly over its letters.
  */
-export function chipStops(chip: VDTChip, mirrored = false): ChipStops | null {
+export function chipStops(chip: VDTChip, mirrored = false, lang?: string): ChipStops | null {
   const cache = STOPS[mirrored ? 1 : 0]!;
   const held = cache.get(chip);
-  if (held !== undefined) return held;
-  const stops = stopsOf(chip, mirrored);
-  cache.set(chip, stops);
+  if (held !== undefined && held.lang === lang) return held.stops;
+  const written = writtenIn(chip);
+  const stops = written ? stopsOf(chip, written, mirrored, lang) : null;
+  cache.set(chip, { lang, stops });
   return stops;
 }
 
-function stopsOf(chip: VDTChip, mirrored: boolean): ChipStops | null {
+/** The chip's words and where each character is written, null when its
+ *  text is no place for a caret. */
+function writtenIn(chip: VDTChip): { text: string; source: number[] } | null {
   const source = chip.sourceOffsets;
   const text = chip.runs.map((r) => r.text).join('');
   if (!source || chip.blank || text.length === 0 || source.length !== text.length) return null;
   for (let i = 1; i < source.length; i++) if (source[i]! <= source[i - 1]!) return null;
+  return { text, source };
+}
+
+/** Where each stop of `text` begins: a letter with the marks set on it is
+ *  one. */
+function letterStarts(text: string): number[] {
+  const starts: number[] = [];
+  if (graphemes && /[^\u0000-˿]/.test(text)) for (const g of graphemes.segment(text)) starts.push(g.index);
+  else for (let i = 0; i < text.length; i++) starts.push(i);
+  return starts;
+}
+
+/** The offsets of a chip's stops, null when its text is no place for a
+ *  caret: what {@link chipStops} answers, without the places. */
+export function chipOffsets(chip: VDTChip): ChipOffsets | null {
+  const written = writtenIn(chip);
+  if (!written) return null;
+  const { text, source } = written;
+  return { offsets: [...letterStarts(text).map((i) => source[i]!), source[source.length - 1]! + 1] };
+}
+
+function stopsOf(chip: VDTChip, written: { text: string; source: number[] }, mirrored: boolean, lang: string | undefined): ChipStops {
+  const { text, source } = written;
   // Each run from where the painter sets it: after the box's margin, border
   // and padding, in the order the runs are painted.
   const left: number[] = [];
@@ -53,6 +92,8 @@ function stopsOf(chip: VDTChip, mirrored: boolean): ChipStops | null {
     left[k] = x;
     x += chip.runs[k]!.width;
   }
+  // Where the letters of each run begin, measured once.
+  const edges: Array<Float64Array | null | undefined> = [];
   // The side of character `at` (an index into the joined text) nearest the
   // start of its run's text, or the far side of the one before it.
   const edge = (at: number, far: boolean): number => {
@@ -61,16 +102,15 @@ function stopsOf(chip: VDTChip, mirrored: boolean): ChipStops | null {
       const run = chip.runs[k]!;
       const n = run.text.length;
       if (n > 0 && at < first + n) {
-        const share = (at - first + (far ? 1 : 0)) / n;
-        return left[k]! + ((run.rtl === true) !== mirrored ? 1 - share : share) * run.width;
+        const within = at - first + (far ? 1 : 0);
+        const dx = (edges[k] ??= letterEdges(lang, run.text, run.fontString, run.width))?.[within] ?? (within / n) * run.width;
+        return left[k]! + ((run.rtl === true) !== mirrored ? run.width - dx : dx);
       }
       first += n;
     }
     return x;
   };
-  const starts: number[] = [];
-  if (graphemes && /[^\u0000-˿]/.test(text)) for (const g of graphemes.segment(text)) starts.push(g.index);
-  else for (let i = 0; i < text.length; i++) starts.push(i);
+  const starts = letterStarts(text);
   return {
     offsets: [...starts.map((i) => source[i]!), source[source.length - 1]! + 1],
     xs: [...starts.map((i) => edge(i, false)), edge(text.length - 1, true)],
@@ -78,7 +118,7 @@ function stopsOf(chip: VDTChip, mirrored: boolean): ChipStops | null {
 }
 
 interface BlockChips {
-  stops: Map<number, ChipStops>;
+  stops: Map<number, ChipOffsets>;
   closed: Set<number>;
   written: Map<number, VDTChip>;
 }
@@ -96,7 +136,7 @@ function chipsOf(block: VDTBlock): BlockChips {
 
 /** The chips of a block that take a caret among their letters, by the
  *  plain offset of each chip's character. */
-export function blockChips(block: VDTBlock): ReadonlyMap<number, ChipStops> {
+export function blockChips(block: VDTBlock): ReadonlyMap<number, ChipOffsets> {
   return chipsOf(block).stops;
 }
 
@@ -121,7 +161,7 @@ function lineChips(line: VDTLine, into: BlockChips): void {
     const seg = segs[i]!;
     const len = segmentPlainLength(seg, i === segs.length - 1 && addsHyphen(line), opensWithRepeatedHyphen(line, i));
     if (seg.kind === 'chip' && seg.chip && len === 1) {
-      const stops = chipStops(seg.chip);
+      const stops = chipOffsets(seg.chip);
       if (stops) {
         into.stops.set(plain, stops);
         into.written.set(plain, seg.chip);
@@ -134,13 +174,13 @@ function lineChips(line: VDTLine, into: BlockChips): void {
 /** The plain offset of stop `k` of a chip whose character is at `plain`:
  *  between the chip's own offset (before its box) and the next (after
  *  it), each stop its share of the way. */
-export function chipPlain(plain: number, stops: ChipStops, k: number): number {
+export function chipPlain(plain: number, stops: ChipOffsets, k: number): number {
   return plain + (k + 1) / (stops.offsets.length + 1);
 }
 
 /** The stop of a chip a plain offset inside its character names; null at
  *  the chip's own offset and at the next. */
-export function chipStopAt(plain: number, stops: ChipStops, at: number): number | null {
+export function chipStopAt(plain: number, stops: ChipOffsets, at: number): number | null {
   const share = at - plain;
   if (!(share > 0 && share < 1)) return null;
   return Math.max(0, Math.min(stops.offsets.length - 1, Math.round(share * (stops.offsets.length + 1)) - 1));
@@ -149,7 +189,7 @@ export function chipStopAt(plain: number, stops: ChipStops, at: number): number 
 /** The first stop of a chip at or after `rel`, a source offset counted
  *  from the chip's own: the last stop for what follows its words (the
  *  bracket that closes them, its attributes). */
-export function chipStopFor(stops: ChipStops, rel: number): number {
+export function chipStopFor(stops: ChipOffsets, rel: number): number {
   const k = stops.offsets.findIndex((o) => o >= rel);
   return k < 0 ? stops.offsets.length - 1 : k;
 }

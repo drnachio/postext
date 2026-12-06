@@ -176,17 +176,38 @@ lettre d’un tel titre a sa propre place, mesurée dans la forme que la lettre
 prend à l’intérieur de son mot, et les lettres qu’une police compose en un
 seul glyphe s’en partagent la largeur.
 
-Le texte que compose un exercice reçoit le curseur de la même façon : son
+Le texte que compose un exercice reçoit le curseur de la même façon : son
 énoncé, ses options, les deux côtés d’une paire à relier, les éléments à
 ordonner ou à classer et les mots de sa banque ont un arrêt de curseur à
 chaque caractère, dans l’ordre où l’exercice les imprime. Ce que la mise en
 page écrit (le numéro, les lettres des options, un blanc) n’en a aucun, et
 ce qu’un exercice dessine à partir de ses mots (la grille de mots croisés,
 une opération posée en colonnes) n’est pas un endroit pour un curseur. Une
-puce de texte (chip) reçoit le curseur parmi ses lettres : `caretAt` sur une
+puce de texte (chip) reçoit le curseur parmi ses lettres : `caretAt` sur une
 lettre répond par le décalage de cette lettre, entre les crochets de la
 puce, et les décalages avant et après la puce se tiennent des deux côtés de
 sa boîte.
+
+Chaque lettre d’une puce a sa place là où la page la peint : le texte qui la
+précède est mesuré dans la police de la puce, avec l’interlettrage et les
+capitales de son paragraphe. Un décalage à l’intérieur des marques avec
+lesquelles une boîte est écrite (la ligne qui ouvre un exercice, la flèche
+d’une paire, la barre d’une banque) n’a pas de caractère sur la page, et
+`caretRect` répond par le plus proche entre la fin du texte qui précède et le
+début de celui qui suit, à l’intérieur de la boîte. Sans `affinity`,
+`caretRect` répond par la place de l’un des deux côtés du décalage : là où un
+paragraphe se poursuit dans la colonne ou la page suivante, le décalage après
+le dernier caractère de la colonne se tient à la fin de sa dernière ligne. Une
+marque qui n’imprime rien (`:index{…}`) au début ou à la fin d’un paragraphe
+fait partie du paragraphe, dont le bloc commence à la marque : ses décalages
+se placent au début de la première ligne du paragraphe, ou à la fin de la
+dernière.
+
+Sur une page qui contient une bande dessinée en strip, `caretAt` ne répond par
+une bulle que pour un point du strip : la bulle qui se trouve sous le point,
+ou le lettrage du strip le plus proche de lui. Tout autre point de la page
+répond par le texte qui se trouve dessous, et le curseur d’un décalage des
+mots d’une bulle se tient dans la bulle.
 
 Un hôte qui doit approuver chaque déplacement (un chapitre verrouillé, une
 sélection partagée avec d’autres) écoute `selectionrequest`, ou active
@@ -534,7 +555,7 @@ Mesures prises dans Chrome 158 sur un Apple M4, avec les vérifications du dép�
     </tr>
     <tr>
       <td>Les deux mêmes touches sur un chapitre de 27 pages</td>
-      <td>44,1 ms et 44,5 ms en médiane</td>
+      <td>35,0 ms et 35,2 ms en médiane</td>
     </tr>
     <tr>
       <td>Les deux mêmes touches sur le chapitre de 4 pages, dans une page web qui demande une image à chaque rafraîchissement de l’écran</td>
@@ -578,10 +599,16 @@ worker, et la durée dépend de ce que fait par ailleurs la page web. Après
 une touche, Chrome retient la réponse d’un worker jusqu’à la fin de l’image
 suivante quand la page demande une image à chaque rafraîchissement de
 l’écran, comme le font une boucle `requestAnimationFrame` ou une animation
-CSS en cours. La mise en page est alors peinte une image plus tard : 28 ms
+CSS en cours. La mise en page est alors peinte une image plus tard : 28 ms
 contre 9 ms dans le tableau. Laissez la page immobile pendant qu’une
 personne écrit. C’est pourquoi le curseur de la visionneuse clignote avec
 une minuterie, et porte la classe `pv-off` tant qu’il n’est pas dessiné.
+
+Après Entrée ou la touche qui réunit, le worker met un long chapitre en page
+depuis la page qui précède la touche jusqu’à la fin, et non depuis sa
+première page. Sur le chapitre de 27 pages, les deux touches sont peintes en
+51,0 ms à un cinquième du chapitre, en 35,0 ms à la moitié et en 25,4 ms aux
+quatre cinquièmes.
 
 ## Navigateurs
 

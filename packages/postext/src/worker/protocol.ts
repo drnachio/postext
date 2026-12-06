@@ -57,6 +57,12 @@ export type RequestMessage =
       id: number;
       content: PostextContent;
       config?: PostextConfig;
+      /** The number the client gave the settings it sent (#1813). A
+       *  message that names the number of the settings the worker last
+       *  received may leave `config` out: the worker lays out with the
+       *  object it holds, which for the build is the same settings as in
+       *  the build before, already read. */
+      configKey?: number;
       /** Fingerprint of `content.resources`. When it matches the list the
        *  worker last received, `content.resources` may be left out and the
        *  worker lays out with the list it already holds — the resources of

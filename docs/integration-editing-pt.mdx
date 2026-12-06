@@ -185,6 +185,25 @@ chip recebe o cursor entre suas letras: `caretAt` sobre uma letra responde
 com o deslocamento dessa letra, dentro dos colchetes do chip, e os
 deslocamentos antes e depois do chip ficam nos dois lados de sua caixa.
 
+Cada letra de um chip tem seu lugar onde a página a pinta: o texto antes dela
+é medido na fonte do chip, com o espaçamento entre letras e as maiúsculas de
+seu parágrafo. Um deslocamento dentro das marcas com que uma caixa é escrita
+(a linha que abre um exercício, a seta de um par, a barra de um banco) não tem
+caractere na página, e `caretRect` responde com o mais próximo entre o fim do
+texto anterior e o começo do seguinte, dentro da caixa. Sem `affinity`,
+`caretRect` responde com o lugar de um dos dois lados do deslocamento: onde um
+parágrafo continua na coluna ou na página seguinte, o deslocamento depois do
+último caractere da coluna fica no fim da última linha dela. Uma marca que não
+imprime nada (`:index{…}`) no começo ou no fim de um parágrafo faz parte do
+parágrafo, cujo bloco começa na marca: seus deslocamentos ficam no começo da
+primeira linha do parágrafo, ou no fim da última.
+
+Em uma página que contém uma tira de quadrinhos, `caretAt` só responde com um
+balão para um ponto da tira: o balão sob o ponto, ou o letreiramento da tira
+mais próximo dele. Qualquer outro ponto da página responde com o texto que
+está sob ele, e o cursor de um deslocamento das palavras de um balão fica no
+balão.
+
 Um sistema que precisa concordar com cada movimento (um capítulo bloqueado,
 uma seleção compartilhada com outras pessoas) escuta `selectionrequest`, ou
 define `controlledSelection` e responde a cada pedido com `setSelection`;
@@ -522,7 +541,7 @@ Medidos no Chrome 158 em um Apple M4, com as verificações do repositório
     </tr>
     <tr>
       <td>As mesmas duas teclas em um capítulo de 27 páginas</td>
-      <td>44,1 ms e 44,5 ms na mediana</td>
+      <td>35,0 ms e 35,2 ms na mediana</td>
     </tr>
     <tr>
       <td>As mesmas duas teclas no capítulo de 4 páginas, em uma página web que pede um quadro a cada atualização da tela</td>
@@ -567,6 +586,11 @@ então pintada um quadro mais tarde: 28 ms contra 9 ms na tabela. Deixe a
 página parada enquanto alguém digita. Por isso o cursor do visualizador
 pisca com um temporizador, e leva a classe `pv-off` enquanto não é
 desenhado.
+
+Depois de Enter ou da tecla que une, o worker diagrama um capítulo longo da
+página anterior à tecla até o fim, não da primeira página. No capítulo de 27
+páginas as duas teclas são pintadas em 51,0 ms a um quinto do capítulo, em
+35,0 ms na metade e em 25,4 ms a quatro quintos.
 
 ## Navegadores
 
