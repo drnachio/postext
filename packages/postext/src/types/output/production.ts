@@ -157,11 +157,25 @@ export interface ListingRules {
     max?: number;
     /** Size of one keyword in UTF-8 bytes: an accented letter takes two. */
     maxBytes?: number;
+    /** Size of one keyword in characters, for a platform that counts
+     *  them so (Lulu: under 50). */
+    maxChars?: number;
+    /** Size of the whole list as the one line a platform takes, its
+     *  keywords joined by `;` with no spaces, in characters (IngramSpark:
+     *  500). */
+    maxLineChars?: number;
   };
   description?: {
     /** Characters, tags included. */
     maxChars?: number;
-    /** The HTML tags it takes, lower case; any other is reported. */
+    /** UTF-8 bytes, tags included, for a platform that counts them so
+     *  (IngramSpark: 4,000). */
+    maxBytes?: number;
+    /** The fewest characters it takes, spaces not counted (Lulu: 50). A
+     *  book without a description is not checked. */
+    minChars?: number;
+    /** The HTML tags it takes, lower case; any other is reported. An
+     *  empty list: no tag at all (Lulu). */
     tags?: string[];
   };
   /** Words and phrases a keyword may not use (claims, the platform's
