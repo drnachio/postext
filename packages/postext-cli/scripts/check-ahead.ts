@@ -148,9 +148,13 @@ async function checkBook(path: string): Promise<boolean> {
     const chosen = wanted.filter((_, k) => k % every === 0).slice(0, places).reverse();
     for (const [n, place] of chosen.entries()) {
       // Every other place the host shows what was laid out ahead and types
-      // on from it; else from the build.
+      // on from it; else from the build. A forecast that was not the build
+      // is not typed on from: the build has come and stands in its place
+      // (so one wrong forecast is counted once), as it has when the keys
+      // go on at another place.
       const chained = n % 2 === 1;
       let k = 0;
+      let last: VDTDocument | undefined;
       for (const edit of keysAt(place, cjk)) {
         keys++;
         const t0 = performance.now();
@@ -172,9 +176,11 @@ async function checkBook(path: string): Promise<boolean> {
           patched++;
           if (patched <= 2) process.stderr.write(`${book.name}, chapter ${at + 1}, at ${edit.start}: the document put together differs from the one built${apart ? ' (a block of the list is not the block of its page)' : `: ${difference(held, built)}`}\n`);
         }
+        let right = false;
         if (next.document) {
           ahead++;
           const d = difference(next.document.pages, built.pages, 'pages') ?? difference(next.document.blocks, built.blocks, 'blocks') ?? (next.markdown === after ? undefined : 'markdown');
+          right = d === undefined;
           if (d) {
             wrong++;
             if (wrongs.length < 6) wrongs.push(`chapter ${at + 1}, at ${edit.start} ${JSON.stringify(markdown.slice(edit.start - 20, edit.start))}+${JSON.stringify(edit.text)}: ${d.slice(0, 200)}`);
@@ -188,9 +194,11 @@ async function checkBook(path: string): Promise<boolean> {
           }
           refused.set(next.refused, entry);
         }
-        doc = chained && next.document ? next.document : built;
+        doc = chained && next.document && right ? next.document : built;
+        last = built;
         markdown = after;
       }
+      if (last) doc = last;
     }
   }
   const share = (n: number, of: number): string => (of === 0 ? '0 %' : `${(100 * n / of).toFixed(1)} %`);
