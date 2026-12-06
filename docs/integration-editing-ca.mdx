@@ -1,0 +1,550 @@
+{/* docs/integration-editing-ca.mdx */}
+
+export const metadata = {
+  title: 'Integració: editar a la pàgina',
+  sidebarTitle: 'Editar a la pàgina',
+  description: "Escriure a la pàgina maquetada amb postext-viewer: la maquetació d'edició, un cursor i les seves tecles, una superfície d'entrada per al teclat, els IME i el porta-retalls, edicions comunicades com a rangs del Markdown, applyEdit i un editor de pàgines per als sistemes que desen Markdown",
+  lang: 'ca',
+  lastUpdated: '2026-12-06',
+  readingTime: '12 min',
+  order: 62,
+  parent: 'integration',
+  plainSummary: "Aquesta pàgina és per a desenvolupadors. Explica com es pot escriure directament a les pàgines d'un llibre que es mostra dins d'un altre programa, com en un processador de textos. La persona fa clic en una pàgina, una ratlla que parpelleja li indica on és, i el que tecleja apareix allà. El programa que mostra les pàgines guarda el text i decideix qui el pot canviar. La pàgina també diu amb quina rapidesa funciona tot plegat i què fa diferent cada navegador.",
+};
+
+# Editar a la pàgina
+
+**Una persona fa clic en una pàgina del llibre i hi escriu. El visor rep les tecles i diu què s'ha volgut fer, en forma d'edició del Markdown; el sistema conserva el text.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { createPageEditor } from 'postext-viewer/editor';
+
+const editor = await createPageEditor(document.getElementById('pages'), {
+  markdown,
+  config,
+  fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
+});
+
+editor.on('change', ({ markdown }) => save(markdown)); // l'emmagatzematge propi del sistema
+```
+
+Això és un editor sencer per a un sistema que té el document en Markdown: un
+cursor allà on la persona fa clic, les fletxes, l'escriptura, Retorn,
+Retrocés, els accents i els mètodes d'entrada (IME), el porta-retalls,
+negreta i cursiva, desfer i refer, amb la maquetació feta en un worker.
+
+<CodePenExample name="page-editor" title="Postext · escriure a la pàgina" description="Fes clic en una pàgina i escriu: un editor de pàgines sobre el Markdown d'un capítol, amb postext-viewer." height={640} />
+
+## Tres maneres d'entrar-hi
+
+Un sistema n'agafa tant com li permet el seu propi model.
+
+<table>
+  <thead>
+    <tr>
+      <th>El sistema desa</th>
+      <th>Fa servir</th>
+      <th>Escriu pel seu compte</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Markdown, i vol un editor</td>
+      <td><a href="#leditor-de-pàgines"><code>createPageEditor</code></a></td>
+      <td>El desat, i el que mostra al voltant de les pàgines</td>
+    </tr>
+    <tr>
+      <td>Markdown, amb un bucle propi (el seu worker, el seu historial)</td>
+      <td>El visor amb <code>editable</code>, i <a href="#les-edicions-al-markdown-applyedit"><code>applyEdit</code></a></td>
+      <td>La maquetació després de cada edició i l'historial de desfer</td>
+    </tr>
+    <tr>
+      <td>Un arbre, files d'una base de dades, un document compartit</td>
+      <td>El visor amb <code>editable</code> i els seus <a href="#la-superfície-dentrada-i-lesdeveniment-edit">esdeveniments <code>edit</code></a></td>
+      <td>Cada edició com una operació sobre el seu model, i el Markdown a partir del model</td>
+    </tr>
+  </tbody>
+</table>
+
+## El que s'escriu té un lloc: la maquetació d'edició
+
+La maquetació d'un llibre descarta el que la impressió no mostra: l'espai al
+final d'un paràgraf, el segon de dos espais, un paràgraf buit. Qui els
+tecleja espera que el cursor es mogui. Un document maquetat per editar els
+conserva:
+
+```js
+const doc = buildDocument({ markdown, editing: true }, config);
+// o bé, en un worker
+const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
+```
+
+Amb `editing: true` els espais finals i els repetits ocupen lloc, un
+paràgraf buit és una línia on el cursor es pot posar, i també ho és la línia
+que segueix un salt forçat al final d'un paràgraf. Totes les crides de
+geometria en donen compte (`caretRect`, `caretAt`, `rangeRects`). No es mou
+res més: el mateix text sense aquests espais es maqueta tal com s'imprimeix,
+i la sortida per a impremta, PDF i EPUB es genera sense l'opció.
+
+En Markdown un paràgraf buit són dos salts de línia més: `One\n\n\n\nTwo` és
+One, un paràgraf buit i Two, i un text que acaba en `\n\n` acaba en un
+paràgraf buit. Les cel·les d'una taula són text d'un recurs i no admeten
+cursor.
+
+## El cursor i les seves tecles
+
+`caret: true` dibuixa un cursor a les pàgines de qualsevol visor;
+`editable: true` ja l'inclou. Un clic el col·loca, un arrossegament
+selecciona a partir d'on és, un doble clic agafa una paraula i un triple
+clic, un paràgraf.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tecles</th>
+      <th>Moviment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>← → ↑ ↓</td>
+      <td>Un caràcter o una línia, tal com els veu l'ull: d'una columna a l'altra i d'una pàgina a l'altra, també en text de dreta a esquerra i en vertical. Una sèrie de ↑ i ↓ conserva la columna.</td>
+    </tr>
+    <tr>
+      <td>Opció (macOS) o Ctrl + ← →, ↑ ↓</td>
+      <td>Una paraula; un paràgraf</td>
+    </tr>
+    <tr>
+      <td>⌘ + ← → (macOS), Inici, Fi</td>
+      <td>Els extrems de la línia tal com la parteix la pàgina</td>
+    </tr>
+    <tr>
+      <td>Re Pàg, Av Pàg</td>
+      <td>Una vista</td>
+    </tr>
+    <tr>
+      <td>Maj amb qualsevol de les anteriors</td>
+      <td>Amplia la selecció</td>
+    </tr>
+    <tr>
+      <td>Selecciona-ho tot; Esc</td>
+      <td>Tot el text; la selecció es redueix al cursor</td>
+    </tr>
+  </tbody>
+</table>
+
+`viewer.caret` és `{ anchor, focus, affinity }`, posicions del Markdown;
+`setCaret(offset)` el col·loca des del codi i `caretchange` comunica cada
+moviment. `affinity` diu amb quina línia es queda el cursor quan una línia es
+parteix just a la seva posició. El visor es desplaça el mínim que cal perquè
+la línia del cursor continuï a la vista. `--pv-caret` i `--pv-caret-width`
+en fixen l'aspecte.
+
+Un sistema que ha de donar el vistiplau a cada moviment (un capítol
+bloquejat, una selecció compartida amb altres persones) escolta
+`selectionrequest`, o bé activa `controlledSelection` i respon cada petició
+amb `setSelection`; vegeu
+[el visor de pàgines](/ca/docs/integration-viewer#la-selecció-en-mans-del-sistema).
+
+## La superfície d'entrada i l'esdeveniment `edit`
+
+```js
+const viewer = createViewer(el, { document: doc, markdown, editable: true });
+
+viewer.on('edit', (e) => {
+  // e.inputType: 'insertText', e.range: { start: 412, end: 412 }, e.text: 'a'
+});
+```
+
+Amb `editable` el visor reté el focus del teclat en una superfície d'entrada
+que manté al cursor, de manera que la finestra de l'IME, el menú d'accents i
+la bombolla de dictat s'obren allà on la persona escriu. La superfície conté
+el text del paràgraf del cursor tal com es llegeix, que és d'on un IME
+reconverteix, d'on un teclat prediu i el que un lector de pantalla diu en
+veu alta; `labels.input` li dona nom.
+
+El visor no canvia res del text. Diu què ha fet la persona, i les pàgines
+canvien quan el sistema li lliura el document següent.
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Què conté</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>inputType</code></td>
+      <td>El nom que l'especificació Input Events dona a l'edició: <code>insertText</code>, <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> i els seus bessons <code>Forward</code>, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code></td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td>El Markdown que l'edició substitueix: la selecció o, a partir del cursor, la unitat que s'endú una supressió (un caràcter, una paraula, la línia tal com la parteix la pàgina)</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td>El text teclejat o compost</td>
+    </tr>
+    <tr>
+      <td><code>dataTransfer</code></td>
+      <td>Les dades del porta-retalls, en una enganxada. Llegeix-les dins del gestor.</td>
+    </tr>
+    <tr>
+      <td><code>composing</code></td>
+      <td>Hi ha una composició en curs i això n'és un estat</td>
+    </tr>
+    <tr>
+      <td><code>selection</code>, <code>pending</code></td>
+      <td>La selecció a partir de la qual s'ha calculat el rang, i si era la del mateix sistema (vegeu més avall)</td>
+    </tr>
+    <tr>
+      <td><code>preventDefault()</code></td>
+      <td>El sistema rebutja l'edició: llavors una retallada no toca el porta-retalls i una composició s'acaba</td>
+    </tr>
+  </tbody>
+</table>
+
+**Composicions.** Un IME, una tecla morta i el menú d'accents componen el
+text per passos. Amb `composition: 'steps'` (el valor per defecte) cada
+estat arriba com un `edit` amb `composing: true`: el primer substitueix la
+selecció, cadascun dels següents substitueix el que hi havia posat
+l'anterior, i l'últim és `insertFromComposition`. La pàgina mostra llavors
+el text compost maquetat allà on quedarà, subratllat. Amb
+`composition: 'commit'` només es comunica el final, com una sola edició, i
+mentrestant el visor dibuixa ell mateix el text compost al cursor. Un
+sistema que comparteix el text amb altres autors tria `'commit'`, perquè no
+els arribi mai una paraula a mig compondre.
+
+**El porta-retalls.** Una còpia i una retallada hi escriuen la selecció tal
+com es llegeix (`text/plain`) i com a Markdown (`text/markdown`). Una
+retallada es comunica abans com a `deleteByCut`. Una enganxada arriba amb el
+`dataTransfer` del porta-retalls.
+
+**Una maquetació més lenta que una tecla.** Un sistema que maqueta en un
+worker ja ha aplicat l'edició al seu text abans que les pàgines la mostrin.
+Ho fa saber al visor amb `setPendingSelection(selection)`, la selecció en el
+seu propi text. Fins al `setDocument` següent, les edicions es comuniquen
+respecte d'aquesta selecció amb `pending: true`, una supressió sense
+selecció porta només el cursor (la unitat no es pot saber amb unes pàgines
+que van endarrerides, i `applyEdit` la treu del text), i les tecles que
+mouen el cursor esperen les pàgines sobre les quals es mouen. Així les
+tecles premudes en ràfega conserven l'ordre.
+
+## Les edicions al Markdown: `applyEdit`
+
+```js
+import { applyEdit } from 'postext-viewer/markdown';
+
+viewer.on('edit', (e) => {
+  const done = applyEdit(markdown, e);
+  if (!done) return; // no hi ha res a canviar
+  markdown = done.markdown;
+  const doc = buildDocument({ markdown, editing: true }, config);
+  viewer.setDocument(doc, { markdown, caret: done.selection, reveal: 'caret' });
+});
+```
+
+`applyEdit(markdown, edit, options?)` escriu una edició al Markdown com ho
+faria un processador de textos i respon `{ markdown, selection, edits, map }`,
+o null quan l'edició no canvia res. `edits` són les substitucions fetes, i
+`map` porta qualsevol altra posició del text antic al nou amb `mapOffset`
+([Àncores i edicions](/ca/docs/integration-anchors)).
+
+<table>
+  <thead>
+    <tr>
+      <th>On és el cursor</th>
+      <th>Què fa Retorn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>En un paràgraf</td>
+      <td>El parteix en dos</td>
+    </tr>
+    <tr>
+      <td>En un encapçalament</td>
+      <td>L'encapçalament es queda el que hi ha abans del cursor; la resta passa a un paràgraf</td>
+    </tr>
+    <tr>
+      <td>En un element de llista</td>
+      <td>Obre l'element següent; un element buit surt de la llista</td>
+    </tr>
+    <tr>
+      <td>En una cita</td>
+      <td>La parteix en dues; una de buida es converteix en paràgraf</td>
+    </tr>
+    <tr>
+      <td>A l'últim paràgraf, buit, d'un requadre</td>
+      <td>Surt del requadre</td>
+    </tr>
+    <tr>
+      <td>En un llistat de codi</td>
+      <td>Afegeix una línia</td>
+    </tr>
+  </tbody>
+</table>
+
+El text teclejat s'escapa, de manera que un asterisc teclejat és un asterisc
+a la pàgina i una línia que comença amb `#` o `1.` continua sent un paràgraf
+(`escapeText` i `escapeLine` ho fan per a les insercions del mateix
+sistema). Un Retrocés al començament d'un paràgraf l'uneix amb l'anterior.
+`formatBold` i `formatItalic` envolten la selecció amb els seus signes, o
+els treuen d'una selecció que ja els té. Una enganxada és text pla, tret que
+`{ syntax: 'markdown' }` digui que el text és Markdown.
+
+Límits que convé conèixer: un espai teclejat al començament d'una línia és
+sagnat per a l'analitzador; un Retrocés no treu una imatge, una taula o una
+fórmula que hi hagi entre dos paràgrafs.
+
+## L'editor de pàgines
+
+`createPageEditor(element, options)` es resol amb l'editor quan la primera
+maquetació ja és a la pàgina.
+
+<table>
+  <thead>
+    <tr>
+      <th>Opció</th>
+      <th>Què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code>, <code>config</code>, <code>resources</code></td>
+      <td>El capítol, el seu disseny i les seves imatges i taules</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td>Les opcions de <code>prepareFonts</code>, amb el resolutor que respon els fitxers de cada cara. L'editor els carrega per a la pàgina, els envia al worker i torna a preguntar quan es tecleja un caràcter que cap text anterior no tenia (el seu fitxer pot ser un altre rang de la família).</td>
+    </tr>
+    <tr>
+      <td><code>viewer</code></td>
+      <td>Opcions per al visor: zoom, etiquetes, capes, <code>spread</code>, <code>composition</code></td>
+    </tr>
+    <tr>
+      <td><code>worker</code></td>
+      <td>Un worker de maquetació que el sistema ja té en marxa; per defecte l'editor n'engega un i l'atura</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td><code>(content, config) =&gt; document</code>, o una promesa d'un document: la maquetació pròpia del sistema en lloc d'un worker</td>
+    </tr>
+    <tr>
+      <td><code>ahead</code></td>
+      <td><code>false</code> fa que cada tecla esperi la seva maquetació. Per defecte, una tecla que deixa el paràgraf amb les mateixes línies es maqueta al fil principal de la pàgina web i es mostra de seguida, i la maquetació que el worker fa del mateix text la confirma.</td>
+    </tr>
+    <tr>
+      <td><code>onEdit</code></td>
+      <td>Sent cada edició abans que s'apliqui; <code>preventDefault()</code> la rebutja</td>
+    </tr>
+    <tr>
+      <td><code>historyGroupMs</code>, <code>historyLimit</code></td>
+      <td>Quant ha de durar una pausa perquè una tirada d'escriptura es tanqui com un sol pas de desfer, i quants passos es conserven</td>
+    </tr>
+  </tbody>
+</table>
+
+El control de l'editor: `viewer` (el visor mateix, per a les marques, les
+capes i el zoom), `markdown`, `selection`, `canUndo`, `canRedo`,
+`apply(edit)` per als botons del mateix sistema, `undo()`, `redo()`,
+`setMarkdown(markdown, options?)`, `setConfig(config, resources?)`,
+`settled()` (una promesa que es compleix quan les pàgines han atrapat el
+text), `destroy()`, i els esdeveniments `change` (`markdown`, `selection`,
+`inputType`, `map`), `layout` i `error`.
+
+```js
+bold.addEventListener('click', () => {
+  editor.apply({ inputType: 'formatBold' }); // la selecció, com ⌘B o Ctrl+B
+  editor.viewer.element.focus();
+});
+```
+
+El text és sempre de l'editor i les pàgines el segueixen, una edició o dues
+endarrere mentre hi ha una maquetació en camí; una tirada d'escriptura és un
+sol pas de desfer. Una còpia feta d'una pàgina i enganxada de nou conserva
+els seus signes, perquè porta el seu Markdown.
+
+A React, `<PageEditor>` és a `postext-viewer/editor/react`, separat de
+`postext-viewer/react`, perquè un sistema que només fa servir
+`<PostextViewer>` no carregui cap worker de maquetació:
+
+```jsx
+import { PageEditor } from 'postext-viewer/editor/react';
+
+<PageEditor markdown={initial} config={config} fonts={fonts}
+  onChange={({ markdown }) => save(markdown)} style={{ height: '80vh' }} />
+```
+
+## El que queda en mans del sistema
+
+Com a la resta de l'[API d'integració](/ca/docs/integration), Postext hi
+posa la mecànica i no desa cap registre.
+
+- **El document.** El visor no canvia mai el text. Fins i tot l'editor de
+  pàgines només té el Markdown que li ha donat el sistema i en comunica cada
+  canvi.
+- **Qui pot editar, i què.** Aquí no hi ha rols. Un sistema rebutja una
+  edició amb `preventDefault()` (a `onEdit` o a l'`edit` del visor), i
+  desactiva l'escriptura per a un lector amb `setOptions({ editable: false })`.
+- **Desfer.** `historyUndo` i `historyRedo` són edicions com les altres.
+  L'editor de pàgines les respon amb el seu propi historial; un sistema amb
+  un model propi les respon amb l'historial d'aquest model.
+- **Suggeriments, comentaris, desat.** Una paraula ratllada, una nota al
+  marge i un canvi amb seguiment són [marques](/ca/docs/integration-marks)
+  que el sistema dibuixa a partir dels seus propis registres.
+
+## Un arbre o un document compartit com a model
+
+Un sistema que té el document com un arbre de nodes o com files d'una base
+de dades el conserva així. Escriu el Markdown a partir del model, recorda on
+hi comença el text de cada node i llegeix cada `edit` a través d'aquesta
+taula:
+
+```js
+viewer.on('edit', (e) => {
+  const from = locate(e.range.start); // { node, offset } al model del sistema
+  const to = locate(e.range.end);
+  if (!mayEdit(from.node, to.node)) return e.preventDefault();
+  model.replace(from, to, e); // partir, unir o canviar nodes: les operacions pròpies del sistema
+  const markdown = write(model);
+  viewer.setDocument(layOut(markdown), { markdown, caret: caretOf(model), reveal: 'caret' });
+});
+```
+
+Dins d'un node que té per text Markdown en línia, `applyEdit` sobre el text
+d'aquell node s'encarrega de l'escapament, dels formats i de la unitat d'una
+supressió. Tria `composition: 'commit'` perquè cada paraula composta sigui
+una sola operació.
+
+En un document que escriuen diverses persones (un CRDT, transformacions
+operacionals), el document compartit continua sent la veritat i l'editor de
+pàgines n'és la vista. Les edicions locals surten de `change`, o d'`onEdit`
+quan el sistema les aplica ell mateix. Les edicions remotes entren amb
+`setMarkdown(next, { history: 'keep' })`, que porta el cursor local a
+l'altra banda del canvi. Cada `change` té un `map`, de manera que els
+cursors dels altres autors segueixen el text amb `mapOffset` i una
+[capa del sistema](/ca/docs/integration-viewer#capes-del-sistema) els
+dibuixa amb `caretRect`.
+
+## Temps
+
+Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
+(`packages/postext-viewer/e2e`).
+
+<table>
+  <thead>
+    <tr>
+      <th>Què</th>
+      <th>Temps</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument</code> en un capítol de 27 pàgines amb una pàgina canviada, sense comptar la pintura</td>
+      <td>0,7 ms</td>
+    </tr>
+    <tr>
+      <td>Pintar la pàgina canviada</td>
+      <td>1,1 ms</td>
+    </tr>
+    <tr>
+      <td>Comparar 27 pàgines senceres, per a un sistema que genera documents sencers</td>
+      <td>3,0 ms</td>
+    </tr>
+    <tr>
+      <td>Maquetació al worker després d'una tecla, en un capítol de 5 pàgines i 11.000 caràcters</td>
+      <td>20 ms</td>
+    </tr>
+    <tr>
+      <td>El mateix en un capítol de 7 pàgines</td>
+      <td>de 19 a 32 ms</td>
+    </tr>
+    <tr>
+      <td>El mateix en un capítol de 39 pàgines</td>
+      <td>de 83 a 110 ms</td>
+    </tr>
+    <tr>
+      <td>L'editor de pàgines, des d'una tecla fins al fotograma que en mostra la lletra, en un capítol de 27 pàgines: les tecles maquetades per endavant (169 de 200)</td>
+      <td>7,0 ms de mediana, 14,3 ms al percentil 95</td>
+    </tr>
+    <tr>
+      <td>El mateix per a les tecles que han esperat el worker (31 de 200)</td>
+      <td>26,4 ms de mediana, 46,2 ms al percentil 95</td>
+    </tr>
+    <tr>
+      <td>El mateix per a totes les tecles amb <code>ahead: false</code></td>
+      <td>26,5 ms de mediana, 35,3 ms al percentil 95</td>
+    </tr>
+  </tbody>
+</table>
+
+Les tres últimes files són 200 caràcters teclejats a quinze per segon amb
+esdeveniments de tecla reals, en una pantalla de 60 Hz: no se'n va perdre
+cap, i cap fotograma no va mostrar el cursor lluny de l'última lletra
+teclejada.
+
+Un sistema que aplica les edicions ell mateix té una maquetació del capítol
+entre una tecla i la seva lletra: dos o tres fotogrames a 60 Hz en un
+capítol de llargada corrent, més en un de molt llarg. L'editor de pàgines
+escurça aquest temps per a les tecles que deixen el paràgraf amb les
+mateixes línies, que són la majoria. Maqueta el paràgraf al fil principal de
+la pàgina web amb `createLayoutAhead`, de `postext`, en pinta la zona i
+deixa que la maquetació del worker ho confirmi. Una tecla que afegeix o treu
+una línia, Retorn, un encapçalament i un paràgraf que el motor equilibra amb
+la seva columna esperen el worker. En tots dos casos, maqueta el capítol que
+s'està escrivint i no el llibre sencer, i passa un `tapesKey` a les crides
+de `build` del worker perquè cadascuna comenci a partir de l'anterior.
+
+## Navegadors
+
+<table>
+  <thead>
+    <tr>
+      <th>Navegador</th>
+      <th>La superfície</th>
+      <th>Què canvia</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Chrome i Edge, a partir del 121</td>
+      <td>Un <code>EditContext</code>: cap element editable a la pàgina</td>
+      <td>El text arriba del context sense cap esdeveniment d'entrada; el visor diu al navegador on són el cursor i el text compost, per a la finestra de l'IME.</td>
+    </tr>
+    <tr>
+      <td>Firefox</td>
+      <td>Un element editable fora de la vista, al cursor</td>
+      <td>L'element conté el paràgraf del cursor, i els esdeveniments d'entrada del navegador es comuniquen com a edicions en lloc d'aplicar-s'hi.</td>
+    </tr>
+    <tr>
+      <td>Safari</td>
+      <td>El mateix element</td>
+      <td>Envia els esdeveniments d'entrada d'una composició quan la composició ja s'ha acabat; el visor descarta el que no diu res de nou.</td>
+    </tr>
+  </tbody>
+</table>
+
+Cap navegador no envia un esdeveniment d'entrada per a cadascuna de les
+ordres de negreta, cursiva, desfer i refer, ni per a un Retorn o un Retrocés
+amb què l'element no té res a fer. El visor els comunica a partir de les
+tecles, de manera que un sistema sent la mateixa llista d'edicions als tres
+navegadors.
+
+`inputSurface: 'element'` demana l'element a tot arreu. Chrome 158 s'ha
+comprovat pels dos camins amb tecles, tecles mortes, un IME japonès i el
+porta-retalls. Firefox 158 s'ha comprovat amb punter i tecles: col·locar el
+cursor, escriure, Retorn, Retrocés i les fletxes. L'ordre dels esdeveniments
+de Safari el cobreixen les proves d'ordenació del paquet, i Safari mateix no
+s'ha posat a prova.
+
+## Al Receptari
+
+- [Escriure a la pàgina](/ca/cookbook/writing-on-the-page): un editor de pàgines amb la barra d'eines d'un sistema.
+- [Les edicions de la pàgina, al teu propi model](/ca/cookbook/edits-into-your-own-model): files d'una base de dades que fan de document.
+- [Dos cursors en una mateixa pàgina](/ca/cookbook/two-carets-on-one-page): el cursor d'una altra autora, que es mou amb cada edició.

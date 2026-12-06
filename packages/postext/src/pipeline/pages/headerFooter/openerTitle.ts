@@ -94,8 +94,9 @@ export function headingTitleText(
 
 type TitleRunFlags = { bold: boolean; italic: boolean; script?: 'sup' | 'sub'; chip?: VDTChip };
 const PLAIN_RUN: TitleRunFlags = { bold: false, italic: false };
-/** The marker characters a backslash escapes (see `protectEscapes`). */
-const TITLE_ESCAPE_RE = /[*_^~`]/g;
+/** The marker characters a backslash escapes (see `protectEscapes`), and
+ *  the brackets, which would read as a link (`readEscapes`, #1801). */
+const TITLE_ESCAPE_RE = /[*_^~`[\]]/g;
 const escapeTitleRun = (text: string): string => text.replace(TITLE_ESCAPE_RE, (c) => `\\${c}`);
 const sameEmphasis = (a: TitleRunFlags, b: TitleRunFlags): boolean => a.bold === b.bold && a.italic === b.italic;
 /** The characters a chip's label escapes: the inline markers and the

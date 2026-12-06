@@ -5,6 +5,7 @@ import type { InlineSpan, InlineLink } from '../types.js';
 import { stripAnnotations, type QueuedAnnotation, markAnnotations, applyAnnotationMarks } from '../annotations.js';
 import { dataRanges } from './breaks.js';
 import { replaceLinkSyntax, LINK_OPEN, LINK_CLOSE, stripNonEmphasisFormatting } from './links.js';
+import { readEscapes } from './escapes.js';
 import { MARKUP_BOUNDARY, restoreEscapes, replaceMarkSyntax, protectEscapes, INLINE_SMALLCAPS_RE, unescapeBrackets, UNDERSCORE_BOLD_RE, UNDERSCORE_ITALIC_RE, SUPERSCRIPT_RE, SUBSCRIPT_RE, ESCAPE_BASE, MARK_OPEN, MARK_CLOSE, splitScriptSpans, underscores, underscoresClose, markSmallCaps, ESCAPED_RE, applySmallCapsMarks, dropMarkupBoundaries, starsOpen, starsClose, STRIKE_OPEN, STRIKE_CLOSE, markStrikethrough, UNDERLINE_OPEN, UNDERLINE_CLOSE, markUnderline, markUnderlineDirective, type InlineFormatOptions } from './markup.js';
 
 const STAR_BOLD_RE = new RegExp(`${starsOpen(2)}(.+?)${starsClose(2)}`, 'gu');
@@ -19,7 +20,7 @@ export function stripInlineFormatting(text: string, options?: InlineFormatOption
   const b = MARKUP_BOUNDARY;
   const wrap = (_: string, inner: string): string => b + inner + b;
   const around = (inner: string): string => b + inner + b;
-  const struck = markStrikethrough(stripOrientationMarks(replaceLinkSyntax(replaceLinkSyntax(stripAnnotations(replaceMarkSyntax(markUnderlineDirective(protectEscapes(text), around), around), b), true, () => b), false, (label) => b + label + b), b), around);
+  const struck = markStrikethrough(stripOrientationMarks(replaceLinkSyntax(replaceLinkSyntax(stripAnnotations(replaceMarkSyntax(markUnderlineDirective(protectEscapes(readEscapes(text)), around), around), b), true, () => b), false, (label) => b + label + b), b), around);
   return restoreEscapes((options?.plusUnderline ? markUnderline(struck, around) : struck) // strikethrough (before the subscripts) and underline
     .replace(INLINE_SMALLCAPS_RE, (_, inner: string) => b + unescapeBrackets(inner) + b) // small caps
     .replace(/`(.+?)`/g, wrap)               // inline code
@@ -193,7 +194,7 @@ export function parseInlineFormatting(text: string, options?: InlineFormatOption
     struck = true;
     return UNDERLINE_OPEN + inner + UNDERLINE_CLOSE;
   };
-  const highlighted = replaceMarkSyntax(markUnderlineDirective(protectEscapes(text), underline), (inner, style) => {
+  const highlighted = replaceMarkSyntax(markUnderlineDirective(protectEscapes(readEscapes(text)), underline), (inner, style) => {
     markStyles.push(style);
     return MARK_OPEN + inner + MARK_CLOSE;
   });

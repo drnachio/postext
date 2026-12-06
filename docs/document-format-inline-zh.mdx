@@ -107,8 +107,8 @@ export const metadata = {
     </tr>
     <tr>
       <td>转义</td>
-      <td><code>{'\\*'}</code>、<code>{'\\_'}</code>、<code>{'\\^'}</code>、<code>{'\\~'}</code>、<code>{'\\`'}</code>、<code>{'\\$'}</code>、<code>{'\\@'}</code></td>
-      <td>反斜杠让标记字符按字面印出，而不是开始一段格式：表注的星号（<code>{'\\* pOH = −log [OH^−^]'}</code>）、字面的脱字符、不开启公式的美元符号、不构成引用的@。在正文、行内标签、题注、表格单元格和注释中都有效。（postext 1.4及以前，题注、单元格、注释和行内标签会把<code>{'\\$'}</code>中的反斜杠也印出来。）</td>
+      <td><code>{'\\*'}</code>、<code>{'\\_'}</code>、<code>{'\\^'}</code>、<code>{'\\~'}</code>、<code>{'\\`'}</code>、<code>{'\\$'}</code>、<code>{'\\@'}</code>、<code>{'\\['}</code>、<code>{'\\]'}</code>、<code>{'\\!'}</code>、<code>{'\\:'}</code>、<code>{'\\\\'}</code></td>
+      <td>反斜杠让标记字符按字面印出，而不是开始一段格式：表注的星号（<code>{'\\* pOH = −log [OH^−^]'}</code>）、字面的脱字符、不开启公式的美元符号、不构成引用的@。在正文、行内标签、题注、表格单元格和注释中都有效。（postext 1.4及以前，题注、单元格、注释和行内标签会把<code>{'\\$'}</code>中的反斜杠也印出来。）方括号、它前面的感叹号、行内指令的冒号和反斜杠本身也可以这样转义，见<a href="/zh/docs/document-format#书写约定">书写约定</a>。</td>
     </tr>
     <tr>
       <td>不换行空格</td>

@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Integração',
   description: 'O que o Postext oferece a um sistema de gestão de conteúdo, editorial ou de revisão, ou a um app de leitura, que mostra páginas diagramadas: geometria do texto, âncoras que sobrevivem às revisões, marcas de anotação e um visualizador de páginas incorporável, e o que ele deixa a cargo do sistema',
   lang: 'pt',
-  lastUpdated: '2026-12-04',
-  readingTime: '6 min',
+  lastUpdated: '2026-12-06',
+  readingTime: '7 min',
   order: 56,
   plainSummary: "Esta página é para quem programa um sistema de conteúdo, como uma ferramenta em que autores escrevem e editores corrigem. Ela explica o que o Postext oferece para mostrar as páginas reais de um livro dentro da própria ferramenta. O leitor pode selecionar palavras em uma página, e a ferramenta sabe quais palavras do texto são. A ferramenta pode desenhar nas páginas realces, palavras riscadas e notas. Quem pode mudar o quê, e o que acontece com uma nota, continua sendo assunto da ferramenta.",
 };
@@ -70,6 +70,13 @@ junta as quatro coisas: mostra as páginas em uma coluna com rolagem, informa
 seleções e cliques como intervalos e posições do Markdown, pinta as marcas e
 dá ao sistema camadas próprias sobre cada página.
 
+O mesmo visualizador recebe texto. Com a [Edição na página](/pt/docs/integration-editing),
+uma pessoa clica em uma página e escreve ali, como em um processador de
+texto: o visualizador desenha o cursor, recebe o teclado, o IME e a área de
+transferência, e informa cada edição como um intervalo do Markdown. Um
+sistema que guarda Markdown ganha um editor de páginas inteiro com uma
+chamada.
+
 ## O que fica a cargo do sistema
 
 O Postext não sabe nada de pessoas, papéis, estados ou decisões. Não existe
@@ -115,6 +122,14 @@ e move as outras âncoras, mas a decisão de chamá-la é do sistema.
       <td><code>postext-viewer</code></td>
       <td><code>createViewer</code>, o visualizador incorporável; <code>&lt;PostextViewer&gt;</code> em <code>postext-viewer/react</code></td>
     </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td><code>applyEdit</code>, <code>escapeText</code>, <code>escapeLine</code>: uma edição da página escrita no Markdown</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td><code>createPageEditor</code>, o editor de páginas; <code>&lt;PageEditor&gt;</code> em <code>postext-viewer/editor/react</code></td>
+    </tr>
   </tbody>
 </table>
 
@@ -132,6 +147,7 @@ marcas para um e-mail ou um PDF de comentários.
 - Para mostrar páginas e reagir às seleções, comece pelo [visualizador](/pt/docs/integration-viewer). É o caminho mais curto: uma chamada e alguns eventos.
 - Para desenhar sobre páginas que o seu sistema já mostra (arquivos PNG da [linha de comando](/pt/docs/command-line), o renderizador HTML, o seu próprio canvas), use [O texto na página](/pt/docs/integration-geometry) e [Marcas de anotação](/pt/docs/integration-marks), que geram SVG para sobrepor a uma imagem.
 - Para manter os comentários no lugar enquanto o texto muda, leia [Âncoras e edições](/pt/docs/integration-anchors) antes de projetar as suas tabelas: guarde âncoras, não posições soltas.
+- Para deixar as pessoas escreverem nas páginas, leia [Edição na página](/pt/docs/integration-editing): um editor de páginas para um sistema que guarda Markdown, e eventos de edição para um sistema com modelo próprio.
 - Para deixar os leitores marcarem e anotarem um livro no seu app de leitura ou visualizador, siga os dois exemplos completos em [Apps de leitura e outros visualizadores](/pt/docs/integration-readers).
 
 As [Receitas](/pt/cookbook) têm uma parte para desenvolvedores com exemplos

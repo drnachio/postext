@@ -1,0 +1,54 @@
+---
+title: "Escriure a la pàgina: un editor de pàgines en una crida"
+summary: "createPageEditor, de postext-viewer, posa un cursor en un capítol maquetat i deixa escriure-hi, amb desfer, negreta, cursiva i la barra d'eines del lloc."
+plain: "Un capítol d'un llibre sobre l'escriptura, en pàgines reals dins d'un web. Fas clic en una pàgina i hi escrius com en un processador de textos. Uns botons a sobre posen negreta i cursiva, desfan un pas i compten les paraules."
+description: "Un capítol maquetat amb postext fa d'editor: fes clic en una pàgina i escriu, amb cursor, IME, porta-retalls i desfer, en una crida de postext-viewer."
+question: "Com deixo que la gent escrigui directament a les pàgines maquetades d'un llibre al meu CMS?"
+aliases: ["createPageEditor", "editor de pàgines", "WYSIWYG", "editar a la pàgina", "escriure a la pàgina", "cursor", "caret", "teclejar", "IME", "mètode d'entrada", "desfer", "postext-viewer/editor"]
+shots: ["L'editor tal com s'obre: una pàgina de The Patient Sentence sota la barra d'eines del lloc, amb negreta, cursiva, desfer, refer i el recompte de paraules.", "Una frase teclejada al final d'un paràgraf: el cursor queda al darrere, el recompte ha pujat onze paraules i el botó de desfer ja té un pas per tornar enrere.", "Tres paraules d'aquesta frase seleccionades i posades en negreta des de la barra; la línia s'ha tornat a justificar al voltant de les lletres més gruixudes."]
+---
+
+## Què compondràs
+
+El quart capítol de *The Patient Sentence*, un llibre sobre la revisió de textos, compost en una pàgina de 125 × 190 mm, i una persona que hi escriu. Un clic posa un cursor al text. Les lletres, Retorn, Retrocés, els accents i les paraules d'un IME apareixen allà on es teclegen, a la pàgina tal com s'imprimirà, amb les línies justificades, els guionets i les capçaleres. El paràgraf torna a partir les línies a mesura que creix, i el text de sota baixa per la pàgina. La barra d'eines de damunt de les pàgines és del lloc: negreta, cursiva, desfer, refer i un recompte de paraules, que es posa al dia amb el que comunica l'editor.
+
+## Elaboració
+
+### 1 · Compon una pàgina on es pugui escriure
+
+<Excerpt region="book" />
+
+La pàgina és la d'un llibre, amb obertura i capçaleres, perquè aquí s'escriu per veure el text com el veurà qui el llegeixi. La mateixa configuració serveix per imprimir. Res no hi diu «editor»: l'editor demana pel seu compte la maquetació d'edició, que dona un lloc a la pàgina a un espai teclejat i a un paràgraf buit.
+
+### 2 · Crea l'editor i escolta'l
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. `createPageEditor` carrega les cares amb el resolutor de `fonts`, maqueta el capítol en un worker de maquetació i el mostra en un visor que rep text. A partir d'aquí el Markdown és de l'editor: cada edició s'hi escriu, el worker el torna a maquetar i la pàgina mostra el resultat amb el cursor allà on l'ha deixat l'edició. El lloc sent `change` després de cada edició, amb el text sencer. Aquí compta les paraules; un CMS el desaria.
+
+### 3 · Dona a la barra els noms que fan servir les tecles
+
+Un botó crida `editor.apply` amb el nom que envia la seva tecla (`formatBold` és ⌘B o Ctrl+B), de manera que un botó i la seva tecla fan sempre el mateix. `undo()` i `redo()` recorren l'historial de l'editor, on una tirada d'escriptura és un sol pas, i `canUndo` i `canRedo` diuen quan cada botó té alguna cosa a fer. Després d'un clic el pen torna el focus a la pàgina, perquè la tecla següent torni a ser text.
+
+### 4 · Anomena-ho tot en la llengua del lector
+
+<Excerpt region="labels" />
+
+El visor anomena per als lectors de pantalla la seva regió, cada pàgina i el lloc que rep el text. En anglès només necessita un nom, `input`; l'edició castellana li passa les seves `labels`, i els quatre botons porten nom perquè només mostren una lletra o una fletxa. [Editar a la pàgina](/ca/docs/integration-editing) recull totes les opcions, les tecles i el que fa cada navegador.
+
+## Variants
+
+### Rebutja una edició
+
+`onEdit` sent cada edició abans que s'apliqui, i `preventDefault()` la rebutja.
+
+```diff
+   fonts: kitFonts(FONTS), // where the faces' files are: for the page and for the worker
++  onEdit: (e) => { if (e.inputType === 'insertFromPaste') e.preventDefault(); }, // no pasting
+```
+
+### Tingues un model propi
+
+<RecipeLink slug="edits-into-your-own-model">Les edicions de la pàgina, al teu propi model</RecipeLink> porta les mateixes edicions a les files d'una base de dades, sense l'editor de pàgines.
+
+### Mostra qui més escriu
+
+<RecipeLink slug="two-carets-on-one-page">Dos cursors en una mateixa pàgina</RecipeLink> dibuixa el cursor d'una altra autora i el mou amb cada edició.

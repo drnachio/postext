@@ -1,0 +1,23 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1d1d1f;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+/* The editor fills its container: give it a height. */
+#pages {
+  flex: 1;
+  min-height: 0;
+  --pv-background: #ecebe6;
+  --pv-caret: #2f6fd6;
+}
+#status {
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid #d8d6cf;
+  font-size: 14px;
+}

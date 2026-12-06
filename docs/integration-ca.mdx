@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Integració',
   description: "El que Postext dona a un sistema de gestió de continguts, editorial o de revisió, o a una aplicació de lectura, que mostra pàgines maquetades: geometria del text, àncores que sobreviuen a les revisions, marques d'anotació i un visor de pàgines incrustable, i el que deixa en mans del sistema",
   lang: 'ca',
-  lastUpdated: '2026-12-04',
-  readingTime: '6 min',
+  lastUpdated: '2026-12-06',
+  readingTime: '7 min',
   order: 56,
   plainSummary: "Aquesta pàgina és per a qui programa un sistema de continguts, per exemple una eina on els autors escriuen i els editors corregeixen. Explica el que Postext li ofereix per mostrar les pàgines reals d'un llibre dins la seva pròpia eina. El lector pot seleccionar paraules en una pàgina, i l'eina sap quines paraules del text són. L'eina pot dibuixar a les pàgines ressaltats, paraules ratllades i notes. Qui pot canviar què, i què es fa amb una nota, continua sent cosa de l'eina.",
 };
@@ -71,6 +71,12 @@ comunica les seleccions i les pulsacions com a rangs i posicions del
 Markdown, pinta les marques i dona al sistema capes pròpies damunt de cada
 pàgina.
 
+El mateix visor rep text. Amb [Editar a la pàgina](/ca/docs/integration-editing)
+una persona fa clic en una pàgina i hi escriu, com en un processador de
+textos: el visor dibuixa el cursor, rep el teclat, l'IME i el porta-retalls,
+i comunica cada edició com un rang del Markdown. Un sistema que desa
+Markdown té un editor de pàgines sencer amb una sola crida.
+
 ## El que queda en mans del sistema
 
 Postext no sap res de persones, rols, estats ni decisions. En cap d'aquests
@@ -116,6 +122,14 @@ altres àncores, però decidir quan cridar-la correspon al sistema.
       <td><code>postext-viewer</code></td>
       <td><code>createViewer</code>, el visor incrustable; <code>&lt;PostextViewer&gt;</code> des de <code>postext-viewer/react</code></td>
     </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td><code>applyEdit</code>, <code>escapeText</code>, <code>escapeLine</code>: una edició de la pàgina escrita al Markdown</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td><code>createPageEditor</code>, l'editor de pàgines; <code>&lt;PageEditor&gt;</code> des de <code>postext-viewer/editor/react</code></td>
+    </tr>
   </tbody>
 </table>
 
@@ -134,6 +148,7 @@ de comentaris.
 - Per mostrar pàgines i reaccionar a les seleccions, comença pel [visor](/ca/docs/integration-viewer). És el camí més curt: una crida i uns quants esdeveniments.
 - Per dibuixar sobre pàgines que el teu sistema ja mostra (fitxers PNG de la [línia d'ordres](/ca/docs/command-line), el renderitzador HTML, el teu propi canvas), fes servir [El text a la pàgina](/ca/docs/integration-geometry) i [Marques d'anotació](/ca/docs/integration-marks), que donen SVG per superposar a una imatge.
 - Perquè els comentaris es quedin al seu lloc mentre el text canvia, llegeix [Àncores i edicions](/ca/docs/integration-anchors) abans de dissenyar les taules: desa àncores, no posicions soltes.
+- Perquè la gent escrigui a les pàgines, llegeix [Editar a la pàgina](/ca/docs/integration-editing): un editor de pàgines per a un sistema que desa Markdown, i esdeveniments d'edició per a un sistema amb un model propi.
 - Perquè els lectors subratllin i anotin un llibre a la teva aplicació de lectura o al teu visor, segueix els dos exemples desenvolupats a [Aplicacions de lectura i altres visors](/ca/docs/integration-readers).
 
 El [Receptari](/ca/cookbook) té una part per a desenvolupadors amb exemples

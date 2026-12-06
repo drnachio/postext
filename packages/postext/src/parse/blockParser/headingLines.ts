@@ -6,7 +6,7 @@ import type { ContentBlock, ParseIssue, BlockSlot } from '../types.js';
 import type { InlineFormatOptions } from '../inlineFormatting.js';
 import { HEADING_RE, HEADING_ATTRS_RE, headingAttrTokens, withChipSources } from '../blockParser.js';
 import { parseDirectiveAttrs } from '../attrs.js';
-import { TITLE_BREAK_RE, BREAK_PLACEHOLDER, extractInlineChips, protectCodeSpans, extractInlineRefs, extractInlineSwatches, injectChipSpans, injectRefSpans, injectSwatchSpans, trimSpans, parseInlineFormatting, titleBreakIndices } from '../inlineFormatting.js';
+import { TITLE_BREAK_RE, BREAK_PLACEHOLDER, extractInlineChips, protectCodeSpans, readEscapes, extractInlineRefs, extractInlineSwatches, injectChipSpans, injectRefSpans, injectSwatchSpans, trimSpans, parseInlineFormatting, titleBreakIndices } from '../inlineFormatting.js';
 import { extractInlineMath, injectMathSpans, fixMathSourceMap } from '../inlineMath.js';
 import { buildBlockMapping } from '../sourceMapping.js';
 import { keepsSpaces } from '../editing.js';
@@ -87,7 +87,7 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
       // attribute is shielded from the later math/formatting scanners.
       // Chips run first, as in a paragraph (#1100): their words are shielded
       // from the later passes.
-      const chipExtract = extractInlineChips(protectCodeSpans(headingRawContent), contentAbsStart);
+      const chipExtract = extractInlineChips(readEscapes(protectCodeSpans(headingRawContent)), contentAbsStart);
       const refExtract = extractInlineRefs(chipExtract.cleaned, contentAbsStart);
       const swExtract = extractInlineSwatches(refExtract.cleaned, contentAbsStart);
       const { cleaned, maths, issues: mathIssues } = extractInlineMath(

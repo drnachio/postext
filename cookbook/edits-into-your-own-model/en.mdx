@@ -1,0 +1,52 @@
+---
+title: "Edits of the page into your own model"
+summary: "A CMS keeps a chapter as rows. The viewer reports each edit as a range of the Markdown, and the host turns it into a row changed, split or joined."
+plain: "A chapter of a newspaper's style guide, shown as pages beside the list of records a content system keeps for it. When you write on a page, the record of that paragraph changes. Enter makes a new record."
+description: "The edit events of postext-viewer mapped onto a host's own records: a text changed, a row split, two rows joined, with the host's undo and a locked title."
+question: "How do I apply what people type on the page to my own document model, not to Markdown?"
+aliases: ["edit event", "editable", "applyEdit", "document model", "tree", "database rows", "block editor", "custom undo", "preventDefault"]
+shots: ["The chapter as it opens: the pages of the stylebook on the left, and on the right the fifteen rows the host keeps, each with its id, its kind and the length of its text.", "A clause typed into the rule on words and figures: row r4 is marked, its text is sixteen characters longer, and the line over the list says which row changed.", "Enter between the two sentences of that rule: r4 keeps the first, a new row r16 holds the second, and the page shows two paragraphs."]
+---
+
+## What you'll build
+
+The chapter on numbers of *The Harbour Gazette Stylebook*, kept the way a content system keeps it: fifteen rows, each with an id, a kind (title, section, rule) and a text. The pages on the left are laid out from those rows; the list on the right is the rows themselves. A person writes on the page, and each thing they do reaches the host as an edit of a range of the Markdown. The host finds the rows the range touches and changes them: a text gets longer, Enter splits a row in two, a Backspace at the start of a paragraph joins two rows. The title row is locked, and the undo belongs to the rows.
+
+## Method
+
+### 1 · Keep the chapter as your rows
+
+<Excerpt region="model" />
+
+The Markdown is written from the rows and never read back. While it writes, each row notes where its text starts, and `locate` reads that table the other way: an offset of the Markdown becomes a row and a place in its text. An offset in a heading's `## ` or in the blank line between two blocks lands at the nearest end of a row, which is where an edit there belongs.
+
+### 2 · Show the pages and let them take text
+
+<Excerpt region="pages" />
+
+`editable` gives the viewer a caret and an input surface for the keyboard, the IME and the clipboard. The viewer changes nothing: it reports, and the pages change when the host hands over the next document with the caret. A chapter this size lays out in 20 ms, so the pen builds it on the main thread after each operation; a longer one goes to a worker, with `setPendingSelection` while the layout is on its way. `composition: 'commit'` sends an IME's word as one edit when it is finished, so the rows never hold half a word.
+
+### 3 · Turn each edit into an operation
+
+The code is [the short answer](#the-short-answer) above. An edit says what it replaces (`range`) and how (`inputType`, `text`). A range that crosses the end of a row joins the rows it runs over, in the model. Inside a row the text is inline Markdown, and `applyEdit` on that text alone does what is fiddly: it escapes a typed asterisk, wraps a selection in bold, deletes a word. A paragraph break in the text that comes back is the sign of an Enter or of a paste with several paragraphs, and each piece after the first becomes a new row. An edit that touches the title is refused with `preventDefault()`: who may change what is the host's to say.
+
+### 4 · Keep the history where the rows are
+
+<Excerpt region="undo" />
+
+⌘Z and Ctrl+Z arrive as an edit named `historyUndo`. The viewer has no history, so the host answers from its own: here a copy of the rows before each operation, in a real system the log its database already keeps.
+
+## Variations
+
+### Hear every state of a composition
+
+With `'steps'` each state of an IME's text is an edit with `composing: true`, and the page shows the unfinished word laid out in its line.
+
+```diff
+-  composition: 'commit', // an IME's word reaches the rows once, when it is finished
++  composition: 'steps', // every state of the composed text is an edit
+```
+
+### Let the page editor keep the text
+
+When the document is Markdown itself, <RecipeLink slug="writing-on-the-page">Writing on the page</RecipeLink> does all of this in one call.

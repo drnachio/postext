@@ -70,6 +70,10 @@ export const POSTEXT_ANNOTATE_URL = "https://esm.sh/postext/annotate";
 export const POSTEXT_GEOMETRY_URL = "https://esm.sh/postext/geometry";
 /** The embeddable page viewer (developer recipes, #1767). */
 export const POSTEXT_VIEWER_URL = "https://esm.sh/postext-viewer";
+/** Edits of the page written into Markdown: `applyEdit` (#1794). */
+export const POSTEXT_VIEWER_MARKDOWN_URL = "https://esm.sh/postext-viewer/markdown";
+/** The page editor for hosts that keep Markdown: `createPageEditor` (#1794). */
+export const POSTEXT_VIEWER_EDITOR_URL = "https://esm.sh/postext-viewer/editor";
 
 // ─── Imports and API ────────────────────────────────────────────────────────
 
@@ -128,7 +132,7 @@ export function parseImports(js: string, scan: JsScan = scanJs(js)): PenImport[]
 /** True for the engine's module URLs (any version or query: the lint
  *  decides which forms are allowed). */
 export function isEngineUrl(url: string): boolean {
-  return /^https:\/\/esm\.sh\/postext(-pdf|-citeproc|-folio|-epub|-scorm|-viewer)?(@[^/?]*)?(\/worker|\/production|\/annotate|\/geometry)?(\?.*)?$/.test(url);
+  return /^https:\/\/esm\.sh\/postext(-pdf|-citeproc|-folio|-epub|-scorm|-viewer)?(@[^/?]*)?(\/worker|\/production|\/annotate|\/geometry|\/markdown|\/editor)?(\?.*)?$/.test(url);
 }
 
 /** `text` as a literal inside a regular expression (backslash included). */

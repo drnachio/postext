@@ -1,0 +1,52 @@
+---
+title: "Les edicions de la pàgina, al teu propi model"
+summary: "Un CMS desa un capítol en files. El visor comunica cada edició com un rang del Markdown, i el lloc la converteix en una fila canviada, partida o unida."
+plain: "Un capítol del llibre d'estil d'un diari, mostrat en pàgines al costat de la llista de registres que un sistema de continguts en desa. Quan escrius en una pàgina, canvia el registre d'aquell paràgraf. Retorn crea un registre nou."
+description: "Els esdeveniments edit de postext-viewer portats als registres del lloc: text canviat, fila partida, dues files unides, desfer del lloc i títol bloquejat."
+question: "Com aplico el que la gent tecleja a la pàgina al meu propi model de document, i no a Markdown?"
+aliases: ["esdeveniment edit", "editable", "applyEdit", "model de document", "arbre", "files d'una base de dades", "editor de blocs", "desfer propi", "preventDefault"]
+shots: ["El capítol tal com s'obre: a l'esquerra les pàgines del llibre d'estil, i a la dreta les quinze files que desa el lloc, cadascuna amb el seu id, el seu tipus i la llargada del seu text.", "Un incís teclejat a la norma sobre paraules i xifres: la fila r4 queda marcada, el seu text té setze caràcters més i la línia de damunt de la llista diu quina fila ha canviat.", "Retorn entre les dues frases d'aquesta norma: r4 es queda la primera, una fila nova, r16, té la segona, i la pàgina mostra dos paràgrafs."]
+---
+
+## Què compondràs
+
+El capítol sobre els nombres de *The Harbour Gazette Stylebook*, desat com el desa un sistema de continguts: quinze files, cadascuna amb un id, un tipus (títol, secció, norma) i un text. Les pàgines de l'esquerra es maqueten a partir d'aquestes files; la llista de la dreta són les files mateixes. Una persona escriu a la pàgina, i cada cosa que fa arriba al lloc com una edició d'un rang del Markdown. El lloc troba les files que el rang toca i les canvia: un text s'allarga, Retorn parteix una fila en dues, un Retrocés al començament d'un paràgraf n'uneix dues. La fila del títol està bloquejada, i el desfer és de les files.
+
+## Elaboració
+
+### 1 · Desa el capítol en les teves files
+
+<Excerpt region="model" />
+
+El Markdown s'escriu a partir de les files i no es torna a llegir mai. Mentre s'escriu, cada fila apunta on comença el seu text, i `locate` llegeix aquesta taula en sentit contrari: una posició del Markdown es converteix en una fila i un punt del seu text. Una posició dins del `## ` d'un títol o a la línia en blanc entre dos blocs va a parar a l'extrem de fila més proper, que és on correspon una edició feta allà.
+
+### 2 · Mostra les pàgines i deixa que rebin text
+
+<Excerpt region="pages" />
+
+`editable` dona al visor un cursor i una superfície d'entrada per al teclat, l'IME i el porta-retalls. El visor no canvia res: comunica, i les pàgines canvien quan el lloc li lliura el document següent amb el cursor. Un capítol d'aquesta mida es maqueta en 20 ms, així que el pen el genera al fil principal després de cada operació; un de més llarg va a un worker, amb `setPendingSelection` mentre la maquetació és en camí. `composition: 'commit'` envia la paraula d'un IME com una sola edició quan està acabada, de manera que les files no tenen mai mitja paraula.
+
+### 3 · Converteix cada edició en una operació
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. Una edició diu què substitueix (`range`) i com (`inputType`, `text`). Un rang que travessa el final d'una fila uneix, al model, les files per on passa. Dins d'una fila el text és Markdown en línia, i `applyEdit` sobre aquest text sol fa la part enrevessada: escapa un asterisc teclejat, envolta una selecció amb negreta, esborra una paraula. Un salt de paràgraf en el text que torna és el senyal d'un Retorn o d'una enganxada amb diversos paràgrafs, i cada tros després del primer es converteix en una fila nova. Una edició que toca el títol es rebutja amb `preventDefault()`: qui pot canviar què ho diu el lloc.
+
+### 4 · Tingues l'historial allà on són les files
+
+<Excerpt region="undo" />
+
+⌘Z i Ctrl+Z arriben com una edició anomenada `historyUndo`. El visor no té historial, així que el lloc respon amb el seu: aquí una còpia de les files d'abans de cada operació, en un sistema real el registre que la seva base de dades ja porta.
+
+## Variants
+
+### Escolta cada estat d'una composició
+
+Amb `'steps'` cada estat del text d'un IME és una edició amb `composing: true`, i la pàgina mostra la paraula inacabada maquetada a la seva línia.
+
+```diff
+-  composition: 'commit', // an IME's word reaches the rows once, when it is finished
++  composition: 'steps', // every state of the composed text is an edit
+```
+
+### Deixa el text a l'editor de pàgines
+
+Quan el document ja és Markdown, <RecipeLink slug="writing-on-the-page">Escriure a la pàgina</RecipeLink> fa tot això en una sola crida.

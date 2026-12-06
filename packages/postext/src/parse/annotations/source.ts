@@ -2,6 +2,7 @@
 // (#1278: split out of annotations.ts).
 import type { InlineSpan, InlineSideline } from '../types.js';
 import { nextAnnotation, type FoundAnnotation } from './scan.js';
+import { escapedAt } from '../inlineFormatting/markup.js';
 
 /**
  * Where the annotations of a stretch of source (`[from, end)` of
@@ -25,7 +26,8 @@ export function annotationSourceSkips(markdown: string, from: number, end: numbe
     for (;;) {
       const found = nextAnnotation(markdown, at, stop, true);
       if (!found) return;
-      if (inCode(found.start)) {
+      // One in inline code, or behind a backslash (#1801), is text.
+      if (inCode(found.start) || escapedAt(markdown, found.start)) {
         at = found.start + 1;
         continue;
       }

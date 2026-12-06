@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Integration',
   description: 'Was Postext einem Content-Management-, Redaktions- oder Korrektursystem, das gesetzte Seiten zeigt, und ebenso einer Lese-App: Textgeometrie, Anker, die Überarbeitungen überstehen, Anmerkungszeichen und einen einbettbaren Seitenbetrachter, und was es dem Host überlässt',
   lang: 'de',
-  lastUpdated: '2026-12-04',
-  readingTime: '6 min',
+  lastUpdated: '2026-12-06',
+  readingTime: '7 min',
   order: 56,
   plainSummary: "Diese Seite richtet sich an Entwickler, die ein Redaktionssystem bauen, etwa ein Werkzeug, in dem Autoren schreiben und Lektoren korrigieren. Sie erklärt, was Postext ihnen gibt, um die echten Seiten eines Buchs in ihrem eigenen Werkzeug zu zeigen. Leser können Wörter auf einer Seite markieren, und das Werkzeug erfährt, welche Wörter des Textes das sind. Das Werkzeug kann Hervorhebungen, durchgestrichene Wörter und Notizen auf die Seiten zeichnen. Wer was ändern darf und was mit einer Notiz geschieht, bleibt Sache des Werkzeugs.",
 };
@@ -71,6 +71,13 @@ die vier zusammen: Er zeigt die Seiten in einer scrollenden Spalte, meldet
 Auswahlen und Klicks als Bereiche und Offsets im Markdown, malt die Zeichen
 und gibt dem Host eigene Ebenen über jeder Seite.
 
+Derselbe Betrachter nimmt Text an. Mit [Bearbeiten auf der Seite](/de/docs/integration-editing)
+klickt jemand in eine Seite und schreibt dort wie in einer Textverarbeitung:
+Der Betrachter zeichnet den Cursor, übernimmt Tastatur, IME und
+Zwischenablage und meldet jede Änderung als Bereich des Markdowns. Ein Host,
+der sein Dokument als Markdown führt, bekommt mit einem Aufruf einen ganzen
+Seiteneditor.
+
 ## Was beim Host bleibt
 
 Postext kennt weder Personen noch Rollen, Zustände oder Entscheidungen. In
@@ -118,6 +125,14 @@ aufgerufen wird, entscheidet der Host.
       <td><code>postext-viewer</code></td>
       <td><code>createViewer</code>, der einbettbare Betrachter; <code>&lt;PostextViewer&gt;</code> aus <code>postext-viewer/react</code></td>
     </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td><code>applyEdit</code>, <code>escapeText</code>, <code>escapeLine</code>: eine Änderung der Seite, ins Markdown geschrieben</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td><code>createPageEditor</code>, der Seiteneditor; <code>&lt;PageEditor&gt;</code> aus <code>postext-viewer/editor/react</code></td>
+    </tr>
   </tbody>
 </table>
 
@@ -135,6 +150,7 @@ eine E-Mail oder ein PDF mit Kommentaren erzeugt.
 - Um Seiten zu zeigen und auf Auswahlen zu reagieren, beginnen Sie mit dem [Betrachter](/de/docs/integration-viewer). Das ist der kürzeste Weg: ein Aufruf, einige Ereignisse.
 - Um auf Seiten zu zeichnen, die Ihr System bereits zeigt (PNG-Dateien aus der [Kommandozeile](/de/docs/command-line), der HTML-Renderer, Ihr eigenes Canvas), verwenden Sie [Text auf der Seite](/de/docs/integration-geometry) und [Anmerkungszeichen](/de/docs/integration-marks), die SVG zum Überlagern eines Bildes liefern.
 - Damit Kommentare an ihrem Platz bleiben, während sich der Text ändert, lesen Sie [Anker und Änderungen](/de/docs/integration-anchors), bevor Sie Ihre Tabellen entwerfen: Speichern Sie Anker, keine bloßen Offsets.
+- Damit Menschen auf den Seiten schreiben können, lesen Sie [Bearbeiten auf der Seite](/de/docs/integration-editing): ein Seiteneditor für einen Host, der sein Dokument als Markdown führt, und `edit`-Ereignisse für einen Host mit eigenem Modell.
 - Damit Lesende ein Buch in Ihrer Lese-App oder Ihrem Betrachter markieren und kommentieren können, folgen Sie den beiden ausgearbeiteten Beispielen in [Lese-Apps und andere Betrachter](/de/docs/integration-readers).
 
 Die [Rezepte](/de/cookbook) haben einen Teil für Entwickler mit kleinen

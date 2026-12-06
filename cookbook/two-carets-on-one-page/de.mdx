@@ -1,0 +1,48 @@
+---
+title: "Zwei Cursor auf einer Seite"
+summary: "Eine Ebene des Hosts zeichnet den Cursor einer Mitautorin auf die Seiten eines Seiteneditors, und mapOffset trägt ihn durch jede Änderung, die eigene wie ihre."
+plain: "Ein Kapitel, das zwei gemeinsam schreiben, als echte Seiten. Der eigene blinkende Strich ist grün. Der der Mitautorin ist orange, mit ihrem Namen auf einem Fähnchen. Fügt man über ihr Wörter ein, rückt ihr Strich mit ihrem Text nach unten."
+description: "Zu zweit schreiben auf gesetzten Seiten: ein Seiteneditor aus postext-viewer, eine Ebene, die den fremden Cursor malt, und mapOffset auf der map jeder Änderung."
+question: "Wie zeige ich, wo eine andere Person auf derselben Seite schreibt, und halte das richtig, während ich tippe?"
+aliases: ["gemeinsames Bearbeiten", "kollaboratives Schreiben", "fremder Cursor", "Präsenz", "mapOffset", "caretRect", "setMarkdown", "Ebene des Hosts", "CRDT", "gemeinsames Dokument"]
+shots: ["Das Kapitel beim Öffnen: Der Cursor von Inés, orange und mit ihrem Namen auf einem Fähnchen, steht am Ende eines Absatzes, und die Leiste sagt, auf welcher Seite sie ist.", "Inés hat dort einen Satz geschrieben. Ihre Änderungen kamen als Bereiche des Texts an, und ihr Cursor steht hinter dem letzten Wort, das sie schrieb.", "Ein eigener Satz, in den Absatz über ihrem getippt: Der eigene Cursor ist der grüne, und ihr Text und ihr Cursor sind mit ihm über den Seitenumbruch gerückt."]
+---
+
+## Was Sie setzen
+
+Das Märzkapitel von *The Tidal Year*, das zwei Naturforschende gemeinsam schreiben, auf einer Seite von 128 × 198 mm. Sie sind eine der beiden Personen, in einem Seiteneditor mit grünem Cursor. Die andere, Inés, spielt der Pen: Der Cursor von Inés ist orange und trägt ihren Namen auf einem Fähnchen, und ein Knopf lässt sie einen Satz Buchstabe für Buchstabe schreiben. Was Sie über ihrer Stelle tippen, schiebt ihren Text die Seite hinab, wenn nötig über einen Seitenumbruch, und ihr Cursor bleibt hinter demselben Wort. Schreibt sie, behält der grüne Cursor seinen Platz in Ihrem eigenen Satz.
+
+## Zubereitung
+
+### 1 · Das Kapitel für die Person an dieser Tastatur öffnen
+
+<Excerpt region="editor" />
+
+Der Seiteneditor hält den Text und einen Cursor, den eigenen. Andere Schreibende sind Sache des Hosts, und was der Host für sie braucht, steckt in jeder Änderung, die der Editor meldet: eine Abbildung von den Offsets des Texts davor auf die des Texts danach.
+
+### 2 · Den Cursor von Inés durch jede Änderung tragen
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. Der Cursor von Inés ist eine Zahl, ein Offset des Markdowns. Bei jedem `change` schickt der Pen sie durch `mapOffset`, mit der `map` der Änderung: Eine Änderung vor Inés verschiebt die Zahl um die Länge der Änderung, eine Änderung hinter ihr lässt sie stehen. Die Seiten folgen dem Text eine oder zwei Änderungen zurück, solange ein Layout unterwegs ist; deshalb führt der Pen eine zweite Zahl, `drawn`, für den Text, den die Seiten zeigen, und bringt sie bei `layout` auf den Stand.
+
+### 3 · Den Cursor von Inés in einer Ebene malen
+
+Eine Ebene des Hosts malt auf jede sichtbare Seite, in den Koordinaten der Seite. `caretRect` liefert für einen Offset den Strich des Cursors: die Seite, auf der er liegt, und die beiden Enden eines Strichs, so hoch wie der Text dort, was auch in einem gedrehten oder vertikalen Block stimmt. Das Fähnchen wird vom selben Punkt aus gezeichnet. Der eigene Cursor nimmt seine Farbe aus `--pv-caret`.
+
+### 4 · Die Änderungen von Inés hereinholen
+
+Die Änderungen von Inés kommen an, wie das Netz sie brächte, als Bereich des Texts mit dem, was ihn ersetzt. `applyEdits` schreibt eine davon ins Markdown des Editors, und `setMarkdown` übergibt das Ergebnis; der Editor trägt den eigenen Cursor über die Änderung hinweg und setzt das Kapitel neu. Mit `history: 'keep'` ist eine Änderung von Inés ein Rückgängig-Schritt des Editors wie eine eigene. Ein gemeinsames Dokument mit einem Verlauf pro Person beantwortet `historyUndo` selbst, aus `onEdit`.
+
+## Varianten
+
+### Ein unfertiges Wort an niemanden schicken
+
+Mit `'commit'` erreicht die Komposition einer IME `change` ein einziges Mal, wenn sie endet, sodass die anderen Schreibenden nie ein halbes Wort bekommen.
+
+```diff
+-  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+```
+
+### Das Dokument in eigenen Datensätzen führen
+
+<RecipeLink slug="edits-into-your-own-model">Änderungen der Seite ins eigene Modell übernehmen</RecipeLink> bildet dieselben Änderungen auf die Datensätze eines Systems ab.

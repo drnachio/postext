@@ -1,6 +1,6 @@
 import type { InlineSpan } from './types.js';
 import type { Resource } from '../types.js';
-import { extractInlineChips, extractInlineRefs, extractInlineSwatches, injectChipSpans, injectRefSpans, injectSwatchSpans, parseInlineFormatting, protectCodeSpans, protectDollarEscapes, replaceSnippetBreaks, type InlineFormatOptions } from './inlineFormatting.js';
+import { extractInlineChips, extractInlineRefs, extractInlineSwatches, injectChipSpans, injectRefSpans, injectSwatchSpans, parseInlineFormatting, protectCodeSpans, readEscapes, protectDollarEscapes, replaceSnippetBreaks, type InlineFormatOptions } from './inlineFormatting.js';
 import { computeSourceMap } from './sourceMapping.js';
 import { joinEastAsianSnippetLines } from './softBreaks.js';
 import { extractInlineCitations, injectCitationSpans } from './citations.js';
@@ -42,7 +42,7 @@ import { extractInlineMath, injectMathSpans } from './inlineMath.js';
  *  #1465) `++text++` underlines, as in the body. */
 export function parseInlineSnippetSpans(content: string, options?: { citations?: boolean } & InlineFormatOptions): InlineSpan[] {
   const inline = options?.plusUnderline ? { plusUnderline: true } : undefined;
-  const chips = extractInlineChips(protectDollarEscapes(replaceSnippetBreaks(protectCodeSpans(content))), 0);
+  const chips = extractInlineChips(protectDollarEscapes(replaceSnippetBreaks(readEscapes(protectCodeSpans(content)))), 0);
   const { cleaned, refs } = extractInlineRefs(chips.cleaned, 0);
   const cites = options?.citations ? extractInlineCitations(cleaned, 0) : { cleaned, citations: [] };
   const sw = extractInlineSwatches(cites.cleaned, 0, { icons: true });

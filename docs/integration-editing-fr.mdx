@@ -1,0 +1,557 @@
+{/* docs/integration-editing-fr.mdx */}
+
+export const metadata = {
+  title: 'Intégration : l’édition sur la page',
+  sidebarTitle: 'Édition sur la page',
+  description: 'Écrire sur la page mise en page avec postext-viewer : la mise en page d’édition, un curseur et ses touches, une surface de saisie pour le clavier, les IME et le presse-papiers, des modifications signalées sous forme de plages du Markdown, applyEdit, et un éditeur de pages pour les hôtes qui gardent du Markdown',
+  lang: 'fr',
+  lastUpdated: '2026-12-06',
+  readingTime: '12 min',
+  order: 62,
+  parent: 'integration',
+  plainSummary: "Cette page s’adresse aux développeurs. Elle explique comment on peut écrire directement sur les pages d’un livre affiché dans un autre programme, comme dans un traitement de texte. On clique sur une page, un trait clignotant montre où l’on se trouve, et ce que l’on tape apparaît à cet endroit. Le programme qui affiche les pages garde le texte et décide qui peut le changer. La page indique aussi à quelle vitesse cela fonctionne et ce que chaque navigateur web fait différemment.",
+};
+
+# L’édition sur la page
+
+**Une personne clique dans une page du livre et y écrit. La visionneuse prend les touches et dit ce qui a été demandé, sous forme de modification du Markdown ; l’hôte garde le texte.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { createPageEditor } from 'postext-viewer/editor';
+
+const editor = await createPageEditor(document.getElementById('pages'), {
+  markdown,
+  config,
+  fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
+});
+
+editor.on('change', ({ markdown }) => save(markdown)); // le stockage propre de l’hôte
+```
+
+C’est un éditeur complet pour un hôte dont le document est du Markdown : un
+curseur là où la personne clique, les flèches, la frappe, Entrée, Retour
+arrière, les accents et les IME, le presse-papiers, le gras et l’italique,
+annuler et rétablir, avec la mise en page faite dans un worker.
+
+<CodePenExample name="page-editor" title="Postext · écrire sur la page" description="Cliquez sur une page et écrivez : un éditeur de pages sur le Markdown d’un chapitre, avec postext-viewer." height={640} />
+
+## Trois façons d’entrer
+
+Un hôte prend ce que son propre modèle lui permet de prendre.
+
+<table>
+  <thead>
+    <tr>
+      <th>L’hôte garde</th>
+      <th>Il utilise</th>
+      <th>Il écrit lui-même</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Du Markdown, et veut un éditeur</td>
+      <td><a href="#léditeur-de-pages"><code>createPageEditor</code></a></td>
+      <td>L’enregistrement, et ce qu’il affiche autour des pages</td>
+    </tr>
+    <tr>
+      <td>Du Markdown, avec sa propre boucle (son worker, son historique)</td>
+      <td>La visionneuse avec <code>editable</code>, et <a href="#écrire-une-modification-dans-le-markdown-applyedit"><code>applyEdit</code></a></td>
+      <td>La mise en page après chaque modification et l’historique d’annulation</td>
+    </tr>
+    <tr>
+      <td>Un arbre, des lignes de base de données, un document partagé</td>
+      <td>La visionneuse avec <code>editable</code> et ses <a href="#la-surface-de-saisie-et-lévénement-edit">événements <code>edit</code></a></td>
+      <td>Chaque modification comme une opération sur son modèle, et le Markdown à partir du modèle</td>
+    </tr>
+  </tbody>
+</table>
+
+## Ce qui est tapé a une place : la mise en page d’édition
+
+La mise en page d’un livre écarte ce que l’impression ne montre pas : l’espace
+en fin de paragraphe, la seconde de deux espaces, un paragraphe vide.
+Quelqu’un qui les tape s’attend à voir le curseur avancer. Un document mis en
+page pour l’édition les garde :
+
+```js
+const doc = buildDocument({ markdown, editing: true }, config);
+// ou, dans un worker
+const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
+```
+
+Avec `editing: true`, les espaces finales et répétées prennent de la place, un
+paragraphe vide est une ligne où le curseur peut se poser, et la ligne qui
+suit un saut de ligne forcé en fin de paragraphe aussi. Tous les appels de
+géométrie en tiennent compte (`caretRect`, `caretAt`, `rangeRects`). Rien
+d’autre ne bouge : le même texte sans ces espaces se met en page comme il
+s’imprime, et la sortie pour l’impression, le PDF et l’EPUB se construit sans
+l’option.
+
+En Markdown, un paragraphe vide, ce sont deux sauts de ligne de plus :
+`One\n\n\n\nTwo` donne One, un paragraphe vide et Two, et un texte qui finit
+par `\n\n` finit par un paragraphe vide. Les cellules d’un tableau sont le
+texte d’une ressource et ne reçoivent pas de curseur.
+
+## Le curseur et ses touches
+
+`caret: true` dessine un curseur sur les pages de n’importe quelle
+visionneuse ; `editable: true` l’inclut. Un clic le place, un glissé
+sélectionne à partir de lui, un double clic prend un mot et un triple clic un
+paragraphe.
+
+<table>
+  <thead>
+    <tr>
+      <th>Touches</th>
+      <th>Déplacement</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>← → ↑ ↓</td>
+      <td>Un caractère ou une ligne, tels que l’œil les voit : d’une colonne et d’une page à l’autre, y compris dans un texte de droite à gauche ou vertical. Une suite de ↑ et de ↓ garde sa colonne.</td>
+    </tr>
+    <tr>
+      <td>Option (macOS) ou Ctrl + ← →, ↑ ↓</td>
+      <td>Un mot ; un paragraphe</td>
+    </tr>
+    <tr>
+      <td>⌘ + ← → (macOS), Début, Fin</td>
+      <td>Les bords de la ligne telle que la page la coupe</td>
+    </tr>
+    <tr>
+      <td>Page précédente, Page suivante</td>
+      <td>Une vue</td>
+    </tr>
+    <tr>
+      <td>Maj avec n’importe laquelle de ces touches</td>
+      <td>Étend la sélection</td>
+    </tr>
+    <tr>
+      <td>Tout sélectionner ; Échap</td>
+      <td>Le texte entier ; la sélection se réduit au curseur</td>
+    </tr>
+  </tbody>
+</table>
+
+`viewer.caret` vaut `{ anchor, focus, affinity }`, des positions dans le
+Markdown ; `setCaret(offset)` le place depuis le code et `caretchange` signale
+chaque déplacement. `affinity` dit à quelle ligne le curseur reste attaché
+quand une ligne se coupe à sa position. La visionneuse ne défile que du strict
+nécessaire pour garder visible la ligne du curseur. `--pv-caret` et
+`--pv-caret-width` règlent son apparence.
+
+Un hôte qui doit approuver chaque déplacement (un chapitre verrouillé, une
+sélection partagée avec d’autres) écoute `selectionrequest`, ou active
+`controlledSelection` et répond à chaque demande par `setSelection` ; voir
+[la visionneuse de pages](/fr/docs/integration-viewer#la-sélection-aux-mains-de-lhôte).
+
+## La surface de saisie et l’événement `edit`
+
+```js
+const viewer = createViewer(el, { document: doc, markdown, editable: true });
+
+viewer.on('edit', (e) => {
+  // e.inputType: 'insertText', e.range: { start: 412, end: 412 }, e.text: 'a'
+});
+```
+
+Avec `editable`, la visionneuse garde le focus du clavier dans une surface de
+saisie qu’elle maintient au curseur : la fenêtre de l’IME, le menu des accents
+et la bulle de dictée s’ouvrent donc là où la personne écrit. La surface
+contient le texte du paragraphe du curseur tel qu’il se lit : c’est de lui
+qu’un IME repart pour reconvertir, qu’un clavier tire ses prédictions, et
+c’est lui que prononce un lecteur d’écran ; `labels.input` la nomme.
+
+La visionneuse ne change rien au texte. Elle dit ce que la personne a fait,
+et les pages changent quand l’hôte lui remet le document suivant.
+
+<table>
+  <thead>
+    <tr>
+      <th>Champ</th>
+      <th>Ce qu’il contient</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>inputType</code></td>
+      <td>Le nom que la spécification Input Events donne à la modification : <code>insertText</code>, <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> et leurs jumeaux <code>Forward</code>, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code></td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td>Le Markdown que la modification remplace : la sélection ou, à partir du curseur, l’unité qu’emporte une suppression (un caractère, un mot, la ligne telle que la page la coupe)</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td>Le texte tapé ou composé</td>
+    </tr>
+    <tr>
+      <td><code>dataTransfer</code></td>
+      <td>Les données du presse-papiers, pour un collage. Lisez-les dans le gestionnaire.</td>
+    </tr>
+    <tr>
+      <td><code>composing</code></td>
+      <td>Une composition est en cours et ceci en est un état</td>
+    </tr>
+    <tr>
+      <td><code>selection</code>, <code>pending</code></td>
+      <td>La sélection à partir de laquelle la plage a été calculée, et si c’était celle de l’hôte (voir plus bas)</td>
+    </tr>
+    <tr>
+      <td><code>preventDefault()</code></td>
+      <td>L’hôte refuse la modification : la commande Couper laisse alors le presse-papiers intact et une composition prend fin</td>
+    </tr>
+  </tbody>
+</table>
+
+**Les compositions.** Un IME, une touche morte et le menu des accents
+composent le texte par étapes. Avec `composition: 'steps'` (la valeur par
+défaut), chaque état arrive comme un `edit` avec `composing: true` : le
+premier remplace la sélection, chacun des suivants remplace ce que le
+précédent a mis, et le dernier est `insertFromComposition`. La page montre
+alors le texte composé mis en page là où il se tiendra, souligné. Avec
+`composition: 'commit'`, seule la fin est signalée, en une seule modification,
+et entre-temps la visionneuse dessine elle-même le texte composé au curseur. Un
+hôte qui partage son texte avec d’autres rédacteurs prend `'commit'`, pour
+qu’un mot à moitié composé ne leur parvienne jamais.
+
+**Le presse-papiers.** Copier et Couper écrivent la sélection telle qu’elle
+se lit (`text/plain`) et en Markdown (`text/markdown`). Couper est d’abord
+signalé comme `deleteByCut`. Un collage arrive avec le `dataTransfer` du
+presse-papiers.
+
+**Une mise en page plus lente qu’une touche.** Un hôte dont la mise en page
+tourne dans un worker a appliqué la modification à son texte avant que les
+pages ne la montrent. Il le dit à la visionneuse avec
+`setPendingSelection(selection)`, la sélection dans son propre texte.
+Jusqu’au `setDocument` suivant, les modifications sont signalées par rapport
+à cette sélection avec `pending: true`, une suppression sans sélection ne
+porte que le curseur (des pages en retard ne permettent pas de connaître
+l’unité, et `applyEdit` la tire du texte), et les touches qui déplacent le
+curseur attendent les pages sur lesquelles elles le déplacent. Des touches
+tapées en rafale gardent ainsi leur ordre.
+
+## Écrire une modification dans le Markdown : `applyEdit`
+
+```js
+import { applyEdit } from 'postext-viewer/markdown';
+
+viewer.on('edit', (e) => {
+  const done = applyEdit(markdown, e);
+  if (!done) return; // rien à changer
+  markdown = done.markdown;
+  const doc = buildDocument({ markdown, editing: true }, config);
+  viewer.setDocument(doc, { markdown, caret: done.selection, reveal: 'caret' });
+});
+```
+
+`applyEdit(markdown, edit, options?)` écrit une modification dans le Markdown
+comme le ferait un traitement de texte et renvoie
+`{ markdown, selection, edits, map }`, ou null quand la modification ne
+change rien. `edits` contient les remplacements effectués, et `map` convertit
+avec `mapOffset` n’importe quelle autre position de l’ancien texte en
+position du nouveau ([Ancres et modifications](/fr/docs/integration-anchors)).
+
+<table>
+  <thead>
+    <tr>
+      <th>Où se trouve le curseur</th>
+      <th>Ce que fait Entrée</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Un paragraphe</td>
+      <td>Le coupe en deux</td>
+    </tr>
+    <tr>
+      <td>Un titre</td>
+      <td>Le titre garde ce qui précède le curseur ; un paragraphe prend le reste</td>
+    </tr>
+    <tr>
+      <td>Un élément de liste</td>
+      <td>Ouvre l’élément suivant ; un élément vide sort de la liste</td>
+    </tr>
+    <tr>
+      <td>Une citation</td>
+      <td>La coupe en deux ; une citation vide devient un paragraphe</td>
+    </tr>
+    <tr>
+      <td>Le dernier paragraphe, vide, d’un encadré</td>
+      <td>Sort de l’encadré</td>
+    </tr>
+    <tr>
+      <td>Un bloc de code</td>
+      <td>Ajoute une ligne</td>
+    </tr>
+  </tbody>
+</table>
+
+Le texte tapé est échappé : un astérisque tapé est un astérisque sur la page,
+et une ligne qui commence par `#` ou `1.` reste un paragraphe (`escapeText`
+et `escapeLine` le font pour les insertions propres à l’hôte). Un Retour
+arrière en début de paragraphe le joint au précédent. `formatBold` et
+`formatItalic` entourent la sélection de leurs marques, ou les retirent d’une
+sélection qui les porte. Un collage est du texte brut, sauf si
+`{ syntax: 'markdown' }` dit que le texte est du Markdown.
+
+Des limites à connaître : une espace tapée en début de ligne est une
+indentation pour l’analyseur ; un Retour arrière ne retire pas une image, un
+tableau ou une formule placés entre deux paragraphes.
+
+## L’éditeur de pages
+
+`createPageEditor(element, options)` se résout avec l’éditeur une fois la
+première mise en page affichée.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Ce qu’elle fait</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code>, <code>config</code>, <code>resources</code></td>
+      <td>Le chapitre, sa maquette, ses images et ses tableaux</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td>Les options de <code>prepareFonts</code>, avec le résolveur qui donne les fichiers de chaque fonte. L’éditeur les charge pour la page, les envoie au worker, et interroge de nouveau le résolveur quand on tape un caractère qu’aucun texte ne contenait jusque-là (son fichier peut être une autre plage de la famille).</td>
+    </tr>
+    <tr>
+      <td><code>viewer</code></td>
+      <td>Options de la visionneuse : zoom, étiquettes, calques, <code>spread</code>, <code>composition</code></td>
+    </tr>
+    <tr>
+      <td><code>worker</code></td>
+      <td>Un worker de mise en page que l’hôte fait déjà tourner ; par défaut, l’éditeur en démarre un et l’arrête</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td><code>(content, config) =&gt; document</code>, ou une promesse de document : la mise en page propre de l’hôte à la place d’un worker</td>
+    </tr>
+    <tr>
+      <td><code>ahead</code></td>
+      <td><code>false</code> fait attendre à chaque touche sa mise en page. Par défaut, une touche qui laisse son paragraphe sur les mêmes lignes est mise en page sur le fil principal de la page et affichée aussitôt, et la mise en page du même texte par le worker la confirme.</td>
+    </tr>
+    <tr>
+      <td><code>onEdit</code></td>
+      <td>Reçoit chaque modification avant qu’elle soit appliquée ; <code>preventDefault()</code> la refuse</td>
+    </tr>
+    <tr>
+      <td><code>historyGroupMs</code>, <code>historyLimit</code></td>
+      <td>La durée de la pause qui clôt une suite de frappes en une seule étape d’annulation, et le nombre d’étapes conservées</td>
+    </tr>
+  </tbody>
+</table>
+
+Le handle de l’éditeur : `viewer` (la visionneuse elle-même, pour les marques,
+les calques et le zoom), `markdown`, `selection`, `canUndo`, `canRedo`,
+`apply(edit)` pour les boutons propres à l’hôte, `undo()`, `redo()`,
+`setMarkdown(markdown, options?)`, `setConfig(config, resources?)`,
+`settled()` (une promesse tenue quand les pages ont rattrapé le texte),
+`destroy()`, et les événements `change` (`markdown`, `selection`,
+`inputType`, `map`), `layout` et `error`.
+
+```js
+bold.addEventListener('click', () => {
+  editor.apply({ inputType: 'formatBold' }); // la sélection, comme ⌘B ou Ctrl+B
+  editor.viewer.element.focus();
+});
+```
+
+Le texte est toujours celui de l’éditeur et les pages le suivent, avec une ou
+deux modifications de retard pendant qu’une mise en page est en cours ; une
+suite de frappes est une seule étape d’annulation. Une copie prise sur une
+page puis recollée garde ses marques, puisqu’elle emporte son Markdown.
+
+En React, `<PageEditor>` se trouve dans `postext-viewer/editor/react`, séparé
+de `postext-viewer/react`, pour qu’un hôte qui n’utilise que
+`<PostextViewer>` ne charge aucun worker de mise en page :
+
+```jsx
+import { PageEditor } from 'postext-viewer/editor/react';
+
+<PageEditor markdown={initial} config={config} fonts={fonts}
+  onChange={({ markdown }) => save(markdown)} style={{ height: '80vh' }} />
+```
+
+## Ce qui reste chez l’hôte
+
+Comme dans le reste de l’[API d’intégration](/fr/docs/integration), Postext
+fournit la mécanique et ne garde aucun enregistrement.
+
+- **Le document.** La visionneuse ne change jamais le texte. Même l’éditeur
+  de pages ne fait que tenir le Markdown que l’hôte lui a donné et signaler
+  chaque changement.
+- **Qui peut modifier, et quoi.** Il n’y a pas de rôles ici. Un hôte refuse
+  une modification avec `preventDefault()` (dans `onEdit` ou sur l’`edit` de
+  la visionneuse), et désactive l’écriture pour un lecteur avec
+  `setOptions({ editable: false })`.
+- **L’annulation.** `historyUndo` et `historyRedo` sont des modifications
+  comme les autres. L’éditeur de pages y répond depuis son propre
+  historique ; un hôte qui a son propre modèle y répond depuis l’historique
+  de ce modèle.
+- **Suggestions, commentaires, enregistrement.** Un mot barré, une note en
+  marge et une modification suivie sont des
+  [marques](/fr/docs/integration-marks) que l’hôte dessine à partir de ses
+  propres enregistrements.
+
+## Un arbre ou un document partagé pour modèle
+
+Un hôte dont le document est un arbre de nœuds ou des lignes de base de
+données le garde. Il écrit le Markdown à partir du modèle, retient où
+commence le texte de chaque nœud dans ce Markdown, et relit chaque `edit` à
+travers cette table :
+
+```js
+viewer.on('edit', (e) => {
+  const from = locate(e.range.start); // { node, offset } dans le modèle de l’hôte
+  const to = locate(e.range.end);
+  if (!mayEdit(from.node, to.node)) return e.preventDefault();
+  model.replace(from, to, e); // couper, joindre ou changer des nœuds : les opérations propres de l’hôte
+  const markdown = write(model);
+  viewer.setDocument(layOut(markdown), { markdown, caret: caretOf(model), reveal: 'caret' });
+});
+```
+
+Dans un nœud dont le texte est du Markdown en ligne, `applyEdit` appliqué au
+texte de ce nœud se charge de l’échappement, des formats et de l’unité d’une
+suppression. Prenez `composition: 'commit'` pour que chaque mot composé soit
+une seule opération.
+
+Pour un document que plusieurs personnes écrivent (un CRDT, des
+transformations opérationnelles), le document partagé reste la référence et
+l’éditeur de pages en est la vue. Les modifications locales partent de
+`change`, ou de `onEdit` quand l’hôte les applique lui-même. Les
+modifications distantes entrent par
+`setMarkdown(next, { history: 'keep' })`, qui garde le curseur local à sa
+place à travers le changement. Chaque `change` a une `map` : les curseurs des autres
+rédacteurs suivent donc avec `mapOffset`, et un
+[calque de l’hôte](/fr/docs/integration-viewer#calques-de-lhôte) les dessine
+avec `caretRect`.
+
+## Temps mesurés
+
+Mesures prises dans Chrome 158 sur un Apple M4, avec les vérifications du dépôt
+(`packages/postext-viewer/e2e`).
+
+<table>
+  <thead>
+    <tr>
+      <th>Quoi</th>
+      <th>Temps</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument</code> sur un chapitre de 27 pages dont une a changé, sans la peinture</td>
+      <td>0,7 ms</td>
+    </tr>
+    <tr>
+      <td>Peindre la page qui a changé</td>
+      <td>1,1 ms</td>
+    </tr>
+    <tr>
+      <td>Comparer 27 pages entières, pour un hôte qui construit des documents entiers</td>
+      <td>3,0 ms</td>
+    </tr>
+    <tr>
+      <td>Mise en page dans le worker après une touche, pour un chapitre de 5 pages et 11 000 caractères</td>
+      <td>20 ms</td>
+    </tr>
+    <tr>
+      <td>La même chose sur un chapitre de 7 pages</td>
+      <td>19 à 32 ms</td>
+    </tr>
+    <tr>
+      <td>La même chose sur un chapitre de 39 pages</td>
+      <td>83 à 110 ms</td>
+    </tr>
+    <tr>
+      <td>L’éditeur de pages, d’une touche à l’image qui montre sa lettre, sur un chapitre de 27 pages : les touches mises en page par anticipation (169 sur 200)</td>
+      <td>7,0 ms en médiane, 14,3 ms au 95e centile</td>
+    </tr>
+    <tr>
+      <td>La même chose pour les touches qui ont attendu le worker (31 sur 200)</td>
+      <td>26,4 ms en médiane, 46,2 ms au 95e centile</td>
+    </tr>
+    <tr>
+      <td>La même chose pour toutes les touches avec <code>ahead: false</code></td>
+      <td>26,5 ms en médiane, 35,3 ms au 95e centile</td>
+    </tr>
+  </tbody>
+</table>
+
+Les trois dernières lignes correspondent à 200 caractères tapés à quinze par
+seconde avec de vrais événements de clavier, sur un écran à 60 Hz : aucun n’a
+été perdu, et aucune image n’a montré le curseur ailleurs qu’après la
+dernière lettre tapée.
+
+Un hôte qui applique lui-même les modifications a une mise en page du
+chapitre entre une touche et sa lettre : deux ou trois images à 60 Hz sur un
+chapitre de longueur ordinaire, davantage sur un chapitre très long.
+L’éditeur de pages raccourcit ce délai pour les touches qui laissent leur
+paragraphe sur les mêmes lignes, c’est-à-dire la plupart. Il met le
+paragraphe en page sur le fil principal de la page avec `createLayoutAhead`
+de `postext`, peint sa zone, et laisse la mise en page du worker le
+confirmer. Une touche qui ajoute ou retire une ligne, Entrée, un titre, et un
+paragraphe que le moteur équilibre avec sa colonne attendent le worker. Dans
+les deux cas, mettez en page le chapitre en cours d’écriture et non le livre
+entier, et donnez un `tapesKey` aux constructions du worker pour qu’il
+reparte chaque fois de la précédente.
+
+## Navigateurs
+
+<table>
+  <thead>
+    <tr>
+      <th>Navigateur</th>
+      <th>La surface</th>
+      <th>Ce qui diffère</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Chrome et Edge, à partir de la version 121</td>
+      <td>Un <code>EditContext</code> : aucun élément éditable dans la page</td>
+      <td>Le texte arrive du contexte sans événement de saisie ; la visionneuse dit au navigateur où se trouvent le curseur et le texte composé, pour la fenêtre de l’IME.</td>
+    </tr>
+    <tr>
+      <td>Firefox</td>
+      <td>Un élément éditable hors de vue, au curseur</td>
+      <td>L’élément contient le paragraphe du curseur, et les événements de saisie du navigateur sont signalés comme des modifications au lieu de lui être appliqués.</td>
+    </tr>
+    <tr>
+      <td>Safari</td>
+      <td>Le même élément</td>
+      <td>Il envoie les événements de saisie d’une composition après la fin de celle-ci ; la visionneuse écarte ce qui ne dit rien de nouveau.</td>
+    </tr>
+  </tbody>
+</table>
+
+Aucun navigateur n’envoie un événement de saisie pour chacune de ces actions
+(gras, italique, annuler, rétablir), ni pour une Entrée ou un Retour arrière
+sur lesquels l’élément n’a pas de prise. La visionneuse les signale d’après
+les touches : un hôte reçoit donc la même liste de modifications dans les
+trois navigateurs.
+
+`inputSurface: 'element'` demande l’élément partout. Chrome 158 a été vérifié
+sur les deux chemins avec des touches, des touches mortes, un IME japonais et
+le presse-papiers. Firefox 158 a été vérifié au pointeur et au clavier :
+placer le curseur, taper, Entrée, Retour arrière et les flèches. L’ordre des
+événements de Safari est couvert par les tests de tri du paquet, et Safari
+lui-même n’a pas été piloté.
+
+## Dans les Recettes
+
+- [Écrire sur la page](/fr/cookbook/writing-on-the-page) : un éditeur de pages avec la barre d’outils d’un hôte.
+- [Les modifications de la page dans votre propre modèle](/fr/cookbook/edits-into-your-own-model) : des lignes de base de données qui tiennent lieu de document.
+- [Deux curseurs sur une page](/fr/cookbook/two-carets-on-one-page) : le curseur d’un autre rédacteur, qui suit chaque modification.

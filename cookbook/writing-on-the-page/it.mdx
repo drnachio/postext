@@ -1,0 +1,54 @@
+---
+title: "Scrivere sulla pagina: un editor di pagina in una chiamata"
+summary: "createPageEditor, di postext-viewer, mette un cursore su un capitolo impaginato e ci lascia scrivere, con annulla, grassetto, corsivo e la barra del sito."
+plain: "Un capitolo di un libro sulla scrittura, in pagine vere dentro una pagina web. Fai clic su una pagina e scrivi lì, come in un programma di videoscrittura. I pulsanti in alto danno grassetto e corsivo, annullano un passo e contano le parole."
+description: "Un capitolo impaginato con postext diventa un editor: fai clic su una pagina e scrivi, con cursore, IME, appunti e annulla, in una chiamata di postext-viewer."
+question: "Come faccio a far scrivere le persone direttamente sulle pagine impaginate di un libro nel mio CMS?"
+aliases: ["createPageEditor", "editor di pagina", "page editor", "WYSIWYG", "modificare sulla pagina", "cursore", "digitazione", "IME", "annulla", "postext-viewer/editor"]
+shots: ["L'editor all'apertura: una pagina di The Patient Sentence sotto la barra degli strumenti del sito, con grassetto, corsivo, annulla, ripeti e il conteggio delle parole.", "Una frase digitata alla fine di un paragrafo: il cursore le sta dopo, il conteggio è cresciuto di undici parole e Annulla ha un passo su cui tornare.", "Tre parole di quella frase selezionate e messe in grassetto dalla barra; la riga è stata giustificata di nuovo attorno alle lettere più pesanti."]
+---
+
+## Che cosa comporrai
+
+Il quarto capitolo di *The Patient Sentence*, un libro sulla revisione dei testi, in pagina 125 × 190 mm, e una persona che ci scrive dentro. Un clic mette un cursore nel testo. Lettere, Invio, Backspace, accenti e le parole di un IME compaiono dove vengono digitati, sulla pagina come verrà stampata, con le sue righe giustificate, le sue sillabazioni e le sue testatine. Il paragrafo spezza di nuovo le sue righe man mano che cresce, e il testo che gli sta sotto scende lungo la pagina. La barra degli strumenti sopra le pagine è del sito: grassetto, corsivo, annulla, ripeti e un conteggio delle parole, tenuto aggiornato a partire da ciò che l'editor comunica.
+
+## Preparazione
+
+### 1 · Componi una pagina su cui si possa scrivere
+
+<Excerpt region="book" />
+
+La pagina è quella di un libro, con un'apertura e le testatine, perché qui si scrive per vedere il testo come lo vedrà chi legge. La stessa configurazione va in stampa. Niente lì dentro dice «editor»: l'impaginazione per la modifica la chiede l'editor stesso, e dà un posto sulla pagina a uno spazio digitato e a un paragrafo vuoto.
+
+### 2 · Crea l'editor e ascoltalo
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `createPageEditor` carica i font attraverso il resolver di `fonts`, impagina il capitolo in un worker di impaginazione e lo mostra in un visualizzatore che accetta testo. Da quel momento il Markdown è dell'editor: ogni modifica vi viene scritta, il worker lo impagina di nuovo e la pagina mostra il risultato con il cursore dove la modifica l'ha lasciato. Il sito riceve `change` dopo ogni modifica, con tutto il testo. Qui conta le parole; un CMS salverebbe.
+
+### 3 · Dai alla barra i nomi che usano i tasti
+
+Un pulsante chiama `editor.apply` con il nome che manda il suo tasto (`formatBold` è ⌘B o Ctrl+B), così un pulsante e il suo tasto fanno sempre la stessa cosa. `undo()` e `redo()` percorrono la cronologia dell'editor, dove una serie di battute è un solo passo, e `canUndo` e `canRedo` dicono quando ciascun pulsante ha qualcosa da fare. Dopo un clic il pen restituisce il focus alla pagina, così il tasto successivo è di nuovo testo.
+
+### 4 · Dai un nome a tutto nella lingua del lettore
+
+<Excerpt region="labels" />
+
+Il visualizzatore dà un nome alla sua regione, a ogni pagina e al punto che riceve il testo, per i lettori di schermo. In inglese gli serve un solo nome, `input`; l'edizione spagnola passa le sue `labels`, e i quattro pulsanti hanno un nome perché mostrano solo una lettera o una freccia. [Modifica sulla pagina](/it/docs/integration-editing) elenca tutte le opzioni, i tasti e che cosa fa ogni browser.
+
+## Varianti
+
+### Rifiuta una modifica
+
+`onEdit` riceve ogni modifica prima che venga applicata, e `preventDefault()` la rifiuta.
+
+```diff
+   fonts: kitFonts(FONTS), // where the faces' files are: for the page and for the worker
++  onEdit: (e) => { if (e.inputType === 'insertFromPaste') e.preventDefault(); }, // no pasting
+```
+
+### Tieni un modello tuo
+
+<RecipeLink slug="edits-into-your-own-model">Le modifiche della pagina nel tuo modello</RecipeLink> porta le stesse modifiche nelle righe di un database, senza l'editor di pagina.
+
+### Mostra chi altro sta scrivendo
+
+<RecipeLink slug="two-carets-on-one-page">Due cursori sulla stessa pagina</RecipeLink> disegna il cursore di un'altra persona e lo porta attraverso ogni modifica.

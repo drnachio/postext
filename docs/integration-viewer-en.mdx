@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Page viewer',
   description: 'postext-viewer: an embeddable viewer that shows the pages, reports selections and presses as Markdown ranges and offsets, paints annotation marks, gives the host layers over each page, and converts between page and screen coordinates; with a React component',
   lang: 'en',
-  lastUpdated: '2026-12-04',
-  readingTime: '10 min',
+  lastUpdated: '2026-12-06',
+  readingTime: '12 min',
   order: 60,
   parent: 'integration',
   plainSummary: "This page is for developers. It shows a ready-made viewer that puts the pages of a book inside a web page with one call. People can scroll, zoom and select words, and the system learns which words of the text they chose. The system can draw its marks on the pages and place its own buttons over them. The viewer also works with the keyboard and with screen readers.",
@@ -90,9 +90,34 @@ uses before the viewer paints (`document.fonts.load`, `registerResourceImage`).
       <td>Show pages trimmed, without bleed and crop marks. Coordinates stay the sheet's.</td>
     </tr>
     <tr>
+      <td><code>spread</code></td>
+      <td><code>'none'</code></td>
+      <td><code>'facing'</code> shows the book's openings, two pages side by side (see <a href="#facing-pages">Facing pages</a>).</td>
+    </tr>
+    <tr>
       <td><code>selectable</code></td>
       <td><code>true</code></td>
       <td>Whether a drag selects text.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>false</code></td>
+      <td>A caret on the page, moved by a click and by the keys of the platform's text fields (see <a href="/en/docs/integration-editing#the-caret-and-its-keys">Editing on the page</a>).</td>
+    </tr>
+    <tr>
+      <td><code>editable</code>, <code>composition</code>, <code>inputSurface</code></td>
+      <td><code>false</code>, <code>'steps'</code>, <code>'auto'</code></td>
+      <td>The pages take text, told as <code>edit</code> events (see <a href="/en/docs/integration-editing">Editing on the page</a>).</td>
+    </tr>
+    <tr>
+      <td><code>controlledSelection</code></td>
+      <td><code>false</code></td>
+      <td>The host holds the selection (see <a href="#the-selection-in-the-hosts-hands">below</a>).</td>
+    </tr>
+    <tr>
+      <td><code>clickDistance</code></td>
+      <td>4</td>
+      <td>How far, in CSS px, a press may be released from where it was made and still be a <code>click</code>.</td>
     </tr>
     <tr>
       <td><code>overscan</code></td>
@@ -129,8 +154,40 @@ uses before the viewer paints (`document.fonts.load`, `registerResourceImage`).
       <td>the Markdown</td>
       <td><code>(range, markdown) =&gt; string</code>: what a copy puts on the clipboard.</td>
     </tr>
+    <tr>
+      <td><code>paintPage</code></td>
+      <td><code>renderPageToCanvas</code></td>
+      <td><code>(page, doc, canvas, options)</code>: the host's own painter for a page.</td>
+    </tr>
+    <tr>
+      <td><code>pageAttributes</code></td>
+      <td></td>
+      <td><code>(page, index)</code> answers attributes for a page's element (<code>class</code>, <code>data-…</code>), kept across documents.</td>
+    </tr>
+    <tr>
+      <td><code>landmark</code>, <code>focusable</code></td>
+      <td><code>true</code></td>
+      <td>The viewer is a named region and a stop of the Tab key. False for a host that puts it inside a landmark or a focus order of its own.</td>
+    </tr>
+    <tr>
+      <td><code>zoomKeys</code>, <code>zoomWheel</code></td>
+      <td><code>true</code>, <code>false</code></td>
+      <td>Ctrl or ⌘ with + and − zoom while the viewer has the focus; Ctrl or ⌘ with the wheel, or a pinch, zooms about the pointer.</td>
+    </tr>
+    <tr>
+      <td><code>injectStyles</code>, <code>nonce</code></td>
+      <td><code>true</code></td>
+      <td>The viewer adds its stylesheet in a <code>&lt;style&gt;</code> element, with that nonce. False for a host that loads <code>postext-viewer/styles.css</code> itself.</td>
+    </tr>
   </tbody>
 </table>
+
+`viewer.setOptions(options)` changes most of them on a live viewer and does
+again only what the change needs: `selectable`, `caret`, `editable`,
+`composition`, `controlledSelection`, `clickDistance`, `render`,
+`paintPage`, `labels`, `geometry`, `marks`, `trim`, `gap`, `overscan`,
+`copyText`, `minZoom`, `maxZoom`, `pageAttributes`, `landmark`, `focusable`,
+`zoomKeys`, `zoomWheel` and `spread`.
 
 ## Events
 
@@ -156,9 +213,24 @@ uses before the viewer paints (`document.fonts.load`, `registerResourceImage`).
       <td>the same</td>
     </tr>
     <tr>
+      <td><code>caretchange</code></td>
+      <td>The caret moved: a press, a key, <code>setCaret</code>, a new document.</td>
+      <td><code>caret</code> (<code>anchor</code>, <code>focus</code>, <code>affinity</code>, or <code>null</code>), <code>source</code>, <code>rect</code></td>
+    </tr>
+    <tr>
+      <td><code>selectionrequest</code></td>
+      <td>The person asks for another selection; nothing has changed yet.</td>
+      <td><code>anchor</code>, <code>focus</code>, <code>affinity</code>, <code>range</code>, <code>text</code>, <code>source</code>, <code>final</code>, <code>preventDefault()</code></td>
+    </tr>
+    <tr>
+      <td><code>pointerdown</code>, <code>dblclick</code></td>
+      <td>A press and a double click, before the viewer acts on them.</td>
+      <td>the same as <code>click</code>, with <code>clicks</code> and <code>preventDefault()</code>; a double click also has the word's <code>range</code></td>
+    </tr>
+    <tr>
       <td><code>click</code></td>
-      <td>A press on a page.</td>
-      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (page px), <code>offset</code>, <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (ids, top first), <code>originalEvent</code></td>
+      <td>A press on a page, released within <code>clickDistance</code>.</td>
+      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (page px), <code>offset</code>, <code>nearestOffset</code> (for a point off the text), <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (ids, top first), <code>originalEvent</code></td>
     </tr>
     <tr>
       <td><code>hover</code></td>
@@ -177,13 +249,33 @@ uses before the viewer paints (`document.fonts.load`, `registerResourceImage`).
     </tr>
     <tr>
       <td><code>zoomchange</code></td>
-      <td>The zoom changed (a call, a resize in a fitted mode).</td>
-      <td><code>zoom</code></td>
+      <td>The zoom changed.</td>
+      <td><code>zoom</code>, <code>source</code> (<code>'keyboard'</code>, <code>'wheel'</code>, <code>'api'</code>, <code>'resize'</code>)</td>
+    </tr>
+    <tr>
+      <td><code>scroll</code></td>
+      <td>The view was scrolled, by anything.</td>
+      <td><code>scrollTop</code>, <code>scrollLeft</code>, <code>position</code>, <code>set</code> (true when it answers <code>scrollPosition</code> being set)</td>
     </tr>
     <tr>
       <td><code>render</code></td>
       <td>A page was painted.</td>
       <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>documentchange</code></td>
+      <td>A new document was set.</td>
+      <td><code>document</code>, and page indexes <code>kept</code>, <code>repainted</code>, <code>added</code>, <code>removed</code></td>
+    </tr>
+    <tr>
+      <td><code>edit</code></td>
+      <td>The person typed, deleted, pasted or asked for a format (<code>editable</code>).</td>
+      <td>see <a href="/en/docs/integration-editing#the-input-surface-and-the-edit-event">Editing on the page</a></td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>A page's painting or a layer threw; the other pages and layers go on.</td>
+      <td><code>pageIndex</code>, <code>error</code>, <code>layer</code></td>
     </tr>
   </tbody>
 </table>
@@ -217,8 +309,8 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
   </thead>
   <tbody>
     <tr>
-      <td><code>setDocument(doc, markdown?)</code></td>
-      <td>Show a new layout (after an edit). The page in view, the selection's offsets and the marks are kept.</td>
+      <td><code>setDocument(doc, options?)</code></td>
+      <td>Show a new layout, keeping the pages that did not change (see <a href="#a-new-layout">A new layout</a>). <code>setDocument(doc, markdown?)</code> works as before.</td>
     </tr>
     <tr>
       <td><code>setMarkdown(md)</code></td>
@@ -229,8 +321,16 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
       <td>Replace the marks.</td>
     </tr>
     <tr>
-      <td><code>setSelection(range)</code>, <code>selection</code></td>
-      <td>Select a range from code, or clear with <code>null</code>.</td>
+      <td><code>setSelection(range, options?)</code>, <code>selection</code></td>
+      <td>Select a range, or an anchor and a focus, from code; <code>null</code> clears. <code>direction</code> says which end moves, <code>silent</code> emits no event.</td>
+    </tr>
+    <tr>
+      <td><code>setCaret(offset)</code>, <code>caret</code></td>
+      <td>Place the caret, or select between an anchor and a focus; <code>null</code> takes it away.</td>
+    </tr>
+    <tr>
+      <td><code>setOptions(options)</code></td>
+      <td>Change options on the live viewer.</td>
     </tr>
     <tr>
       <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
@@ -241,8 +341,16 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
       <td>Scroll to a page.</td>
     </tr>
     <tr>
-      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code></td>
-      <td>Scroll a range or a mark into view. False when it is on no page.</td>
+      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code>, <code>revealOffset(offset)</code></td>
+      <td>Scroll a range, a mark or a place of the text into view. False when it is on no page. <code>&#123; block: 'nearest' &#125;</code> scrolls only when it is out of view; <code>'start'</code> and <code>'center'</code> say where it stands.</td>
+    </tr>
+    <tr>
+      <td><code>scrollPosition</code>, <code>scrollElement</code></td>
+      <td>How far the view is scrolled, as a page and a fraction of it: read it from one viewer and set it on another, at any zoom. And the element that scrolls.</td>
+    </tr>
+    <tr>
+      <td><code>repaint(pageIndex?)</code></td>
+      <td>Paint a page, or every painted page, again: a picture or a font that arrived late.</td>
     </tr>
     <tr>
       <td><code>rangeRects(range)</code></td>
@@ -266,6 +374,72 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
     </tr>
   </tbody>
 </table>
+
+## A new layout
+
+After an edit the host lays the text out again and hands the document over.
+The viewer compares it with the one it shows, page by page:
+
+```js
+viewer.setDocument(doc, {
+  markdown,          // the text it was laid out from
+  caret: 418,        // or selection: { start, end }; absent, the offsets stand
+  annotations,       // absent, the marks stand
+  reveal: 'caret',   // 'keep' (the default), 'page' or 'caret'
+});
+```
+
+A page that did not change keeps its box, its painting, its marks and what
+the host's layers mounted on it. A page that changed is painted to a buffer
+and swapped in, so the old painting shows until the new one is ready and no
+frame is blank. The Markdown, the selection and the marks given with the
+document are applied in the same pass and painted once.
+
+The scroll stays where it was: the same point of the same page under the
+same pixel, and when pages were added or removed above the view, the text
+that was at its top. `reveal: 'caret'` then scrolls by the least that shows
+the caret's line; `'page'` goes to the top of the page most in view, as the
+viewer did before 0.3.
+
+A worker build with a `tapesKey` answers with the same page objects for the
+pages an edit did not touch, and the viewer keeps those without looking
+inside. A host that builds whole documents gets the same result from a
+comparison of contents (3 ms for 27 pages); `keep: 'same'` skips that
+comparison and `keep: 'none'` paints every page again. `documentchange`
+says what became of each page.
+
+## Facing pages
+
+```js
+createViewer(el, { document: doc, markdown, spread: 'facing', zoom: 'fit-page' });
+```
+
+`spread: 'facing'` shows the book's openings, the two facing pages side by
+side with no space at the spine. The first page stands alone on its side as
+the book is bound: in a book bound on its right edge (Arabic, vertical
+Japanese) the recto is the left page. A document that starts in the middle
+of a book (`pageIndexOffset`) pairs its pages as the book does. `'fit-width'`
+and `'fit-page'` fit an opening, Page Up and Page Down go by openings, and
+each page's element carries `data-side`. `viewer.setOptions({ spread })`
+changes it on a live viewer, keeping the place in view.
+
+## The selection in the host's hands
+
+A host may refuse or own what the pointer and the keys ask for. Each change
+of the selection is first a `selectionrequest`; `preventDefault()` refuses
+it. With `controlledSelection: true` the viewer never changes the selection
+itself, and the host answers each request:
+
+```js
+const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
+viewer.on('selectionrequest', (e) => {
+  if (isLocked(e.focus)) return;      // nothing is selected
+  viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
+});
+```
+
+`pointerdown` and `dblclick` arrive before the viewer acts on a press, and
+`preventDefault()` on them makes the press the host's alone.
 
 ## Host layers
 
@@ -298,10 +472,19 @@ it leaves, so a long book never has more than a few pages of host DOM.
 `refreshLayers()` paints and mounts the layers again after the host's data
 changed.
 
+A layer with an `update(element, info)` function is mounted once per page:
+where the viewer would mount it again (a page that changed, new marks,
+`refreshLayers()`, a zoom) it calls `update` with the same element, and what
+the layer built there keeps its state and the keyboard focus.
+`space: 'screen'` gives a mount whose CSS px are screen px, for marks of a
+fixed size. A press on what a layer mounted is the layer's own, and the
+viewer starts no selection from it unless the layer says `passPointer: true`.
+
 ## Keyboard and screen readers
 
 - The viewer is a focusable region named by `labels.viewer`; each page is named "Page 3 of 41".
-- Page Up and Page Down go a page back and forward, Home and End to the first and last page; Ctrl or ⌘ with + and − zoom.
+- Page Up and Page Down go a page back and forward, Home and End to the first and last page; Ctrl or ⌘ with + and − zoom (`zoomKeys`).
+- With `caret` or `editable` the keys move the caret as in a text field; see [Editing on the page](/en/docs/integration-editing#the-caret-and-its-keys).
 - Escape clears the selection; Shift + ← and → move its end a character.
 - Each mark is a button over its words, with a name such as "Replacement: young bees", in the tab order; Enter or Space fires `annotationclick`.
 - A selection is announced in a live region ("13 characters selected").
@@ -351,6 +534,10 @@ container or any ancestor:
       <td><code>rgb(47 111 214 / .3)</code></td>
     </tr>
     <tr>
+      <td><code>--pv-caret</code>, <code>--pv-caret-width</code></td>
+      <td><code>#111</code>, <code>2px</code></td>
+    </tr>
+    <tr>
       <td><code>--pv-focus</code></td>
       <td><code>#2f6fd6</code></td>
     </tr>
@@ -379,11 +566,14 @@ function Proofs({ doc, markdown, marks, onComment }) {
 ```
 
 Props follow the options and the events (`onSelect`, `onSelectionChange`,
+`onCaretChange`, `onSelectionRequest`, `onPointerDown`, `onDoubleClick`,
 `onClick`, `onHover`, `onAnnotationClick`, `onPageChange`, `onZoomChange`,
-`onRender`). `document`, `markdown`, `annotations`, `zoom`, `layers` and
-`selection` are applied to the live viewer when they change; handlers may be
-new functions on each render. The ref is the viewer's handle, with every
-method above.
+`onScroll`, `onRender`, `onDocumentChange`, `onEdit`, `onError`).
+`document`, `markdown`, `annotations`, `zoom`, `layers`, `selection` and the
+options `setOptions` takes are applied to the live viewer when they change;
+handlers may be new functions on each render. The ref is the viewer's
+handle, with every method above. The page editor's component is
+`<PageEditor>` of `postext-viewer/editor/react`.
 
 ## Without the viewer
 

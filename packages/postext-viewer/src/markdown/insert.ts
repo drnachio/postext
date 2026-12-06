@@ -8,25 +8,24 @@ import { blockAt, contentEnd, contentStart, lineEnd, lineStart, markerOf, plainI
 import { cutAt, divider, gapRange, inlineOf, type Inline } from './inline.js';
 import { atTextStart, leaveBox, toParagraph } from './shape.js';
 import { markerAt, settle, type Ctx, type Proposal, type Step, type Want } from './settle.js';
+import { escapeText, writeText } from './escape.js';
 
-/** The characters the engine reads as marks inside a line, each written
- *  with a backslash to show as itself. */
-const isSpecial = (ch: string) => '*_^~+`@$'.includes(ch);
+export { escapeText };
 
-/** Text as Markdown that reads as that text inside a line. A backslash
- *  stays as typed: the engine reads one as itself wherever no mark follows
- *  it, and before a mark the mark's own backslash follows (`\*` typed is
- *  written `\\*`, a backslash and an escaped asterisk). */
-export function escapeText(text: string): string {
-  let out = '';
-  for (const ch of text) out += isSpecial(ch) ? `\\${ch}` : ch;
-  return out;
-}
+/** The characters the engine may read as markup inside a line: one
+ *  written bare is escaped when what is typed later makes it markup. */
+const isSpecial = (ch: string) => '*_^~+`@$[]:!'.includes(ch);
+
+/** Backslashes of the text right before a marker that opens the line: the
+ *  engine takes the last of them for the marker's escape (#1795). */
+const ESCAPED_MARKER = /^[ \t]*(?:\\+(?=[-#>]|::)|\d+\\+(?=[.)]))/;
 
 /** A line of text as a paragraph of its own: its marks escaped, and the
  *  marker it may open with. */
 export function escapeLine(text: string): string {
-  const out = escapeText(text);
+  const out = writeText(text, '').text;
+  const taken = ESCAPED_MARKER.exec(out);
+  if (taken) return out.slice(0, taken[0].length) + '\\' + out.slice(taken[0].length);
   const k = markerAt(out);
   return k < 0 || out[k] === '\\' ? out : out.slice(0, k) + '\\' + out.slice(k);
 }
@@ -76,6 +75,17 @@ export function insertText(markdown: string, offset: number, text: string, ctx: 
   const near = bare.filter((k) => k < i).pop();
   if (near !== undefined) proposals.push({ edits: [insertion(at, lead + escaped), insertion(m.start[near]!, '\\')], caret });
   if (bare.length > (near !== undefined ? 1 : 0)) proposals.push({ edits: [insertion(at, lead + escaped), ...bare.map((k) => insertion(m.start[k]!, '\\'))], caret });
+  // The text with the backslashes beside it, written by what follows
+  // them in the file (#1801).
+  let before = 0;
+  while (before < i && b.text[i - 1 - before] === '\\' && m.end[i - 1 - before] === (before === 0 ? at : m.start[i - before])) before++;
+  let behind = 0;
+  while (i + behind < m.start.length && b.text[i + behind] === '\\' && m.start[i + behind] === (behind === 0 ? at : m.end[i + behind - 1])) behind++;
+  const from = before > 0 ? m.start[i - before]! : at;
+  const to = behind > 0 ? m.end[i + behind - 1]! : at;
+  const written = writeText('\\'.repeat(before) + text + '\\'.repeat(behind), to >= m.to ? '' : markdown.slice(to, Math.min(m.to, to + 2)));
+  const typedEnd = from + lead.length + written.ends[before + text.length - 1]!;
+  proposals.push({ edits: [{ start: from, end: to, text: lead + written.text }], place: () => ({ offset: typedEnd, affinity: 'upstream' }) });
   return settle(markdown, proposals, want, ctx);
 }
 

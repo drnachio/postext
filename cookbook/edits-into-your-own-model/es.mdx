@@ -1,0 +1,52 @@
+---
+title: "Llevar las ediciones de la página a tu propio modelo"
+summary: "Un CMS guarda un capítulo en filas. El visor comunica cada edición como un rango del Markdown, y el sitio la convierte en una fila cambiada, partida o unida."
+plain: "Un capítulo del libro de estilo de un periódico, mostrado como páginas junto a la lista de registros que un sistema de contenidos guarda de él. Al escribir en una página cambia el registro de ese párrafo. Intro crea un registro nuevo."
+description: "Los eventos edit de postext-viewer llevados a los registros del sitio: un texto cambiado, una fila partida, dos unidas, con su deshacer y un título bloqueado."
+question: "¿Cómo aplico lo que se teclea en la página a mi propio modelo de documento, y no al Markdown?"
+aliases: ["evento edit", "editable", "applyEdit", "modelo de documento", "árbol", "filas de una base de datos", "editor de bloques", "deshacer propio", "preventDefault"]
+shots: ["El capítulo al abrirse: a la izquierda, las páginas del libro de estilo; a la derecha, las quince filas que guarda el sitio, cada una con su id, su tipo y la longitud de su texto.", "Unas palabras tecleadas en la norma sobre letras y cifras: la fila r4 queda marcada, su texto tiene trece caracteres más y la línea de encima de la lista dice qué fila ha cambiado.", "Intro entre las dos frases de esa norma: r4 se queda con la primera, una fila nueva, r16, contiene la segunda, y la página muestra dos párrafos."]
+---
+
+## Lo que vas a componer
+
+El capítulo de los números del *Libro de estilo de La Gaceta del Puerto*, guardado como lo guarda un sistema de contenidos: quince filas, cada una con un id, un tipo (título, sección, norma) y un texto. Las páginas de la izquierda se componen a partir de esas filas; la lista de la derecha son las filas mismas. Una persona escribe en la página, y cada cosa que hace llega al sitio como una edición de un rango del Markdown. El sitio busca las filas que toca el rango y las cambia: un texto se alarga, Intro parte una fila en dos, un Retroceso al principio de un párrafo une dos filas. La fila del título está bloqueada, y el deshacer es el de las filas.
+
+## Elaboración
+
+### 1 · Guarda el capítulo en tus filas
+
+<Excerpt region="model" />
+
+El Markdown se escribe a partir de las filas y nunca se lee de vuelta. Mientras se escribe, cada fila anota dónde empieza su texto, y `locate` lee esa tabla al revés: una posición del Markdown se convierte en una fila y un punto de su texto. Una posición que cae en el `## ` de un título o en la línea en blanco entre dos bloques va a parar al extremo más cercano de una fila, que es donde corresponde una edición hecha ahí.
+
+### 2 · Muestra las páginas y deja que reciban texto
+
+<Excerpt region="pages" />
+
+`editable` da al visor un cursor y una superficie de entrada para el teclado, el método de entrada y el portapapeles. El visor no cambia nada: comunica, y las páginas cambian cuando el sitio entrega el documento siguiente con el cursor. Un capítulo de este tamaño se compone en 20 ms, así que el pen lo compone en el hilo principal después de cada operación; uno más largo va a un worker, con `setPendingSelection` mientras el worker lo compone. `composition: 'commit'` envía la palabra de un método de entrada como una sola edición cuando está terminada, así que las filas nunca contienen media palabra.
+
+### 3 · Convierte cada edición en una operación
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. Una edición dice qué sustituye (`range`) y cómo (`inputType`, `text`). Un rango que cruza el final de una fila une, en el modelo, las filas por las que pasa. Dentro de una fila el texto es Markdown en línea, y `applyEdit`, aplicado solo a ese texto, hace lo engorroso: escapa un asterisco tecleado, envuelve una selección en negrita, borra una palabra. Un salto de párrafo en el texto que devuelve es la señal de un Intro o de un pegado con varios párrafos, y cada trozo después del primero pasa a ser una fila nueva. Una edición que toca el título se rechaza con `preventDefault()`: quién puede cambiar qué lo dice el sitio.
+
+### 4 · Ten el historial donde están las filas
+
+<Excerpt region="undo" />
+
+⌘Z y Ctrl+Z llegan como una edición llamada `historyUndo`. El visor no tiene historial, así que el sitio responde con el suyo: aquí, una copia de las filas antes de cada operación; en un sistema real, el registro que su base de datos ya lleva.
+
+## Variantes
+
+### Recibe cada estado de una composición
+
+Con `'steps'` cada estado del texto de un método de entrada es una edición con `composing: true`, y la página muestra la palabra sin terminar maquetada en su línea.
+
+```diff
+-  composition: 'commit', // an IME's word reaches the rows once, when it is finished
++  composition: 'steps', // every state of the composed text is an edit
+```
+
+### Deja el texto al editor de páginas
+
+Cuando el documento es el propio Markdown, <RecipeLink slug="writing-on-the-page">Escribir en la página</RecipeLink> hace todo esto en una llamada.

@@ -1,0 +1,40 @@
+/* The host's frame: the pages on the left, the rows of its database on the right.
+   The viewer fills its container, so the container gets a height. */
+main#pages {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 34%);
+  height: max(540px, 100vh); justify-items: normal; padding: 0;
+}
+#viewer { min-width: 0; min-height: 0; }
+#viewer .postext-viewer {
+  --pv-background: #121110;
+  --pv-page-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 18px 40px -16px rgb(0 0 0 / .8);
+  --pv-focus: #e0867d;
+  --pv-caret: #a3261c; /* the masthead's red */
+  --pv-caret-width: 2px;
+  --pv-selection: rgb(163 38 28 / .2);
+}
+#model {
+  display: flex; flex-direction: column; min-height: 0; background: #191817;
+  border-left: 1px solid #2c2a27; color: #f3f1ee; font: 14px/1.35 system-ui, sans-serif;
+}
+#model h2 { margin: 0; padding: 14px 16px 2px; font-size: 15px; font-weight: 600; }
+#last { margin: 0; padding: 0 16px 12px; min-height: 1.35em; color: #f0a29a; }
+#rows { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none;
+  border-top: 1px solid #2c2a27; }
+#rows button {
+  display: grid; grid-template-columns: 3.2em 4.6em minmax(0, 1fr) 2.6em; gap: 8px;
+  align-items: baseline; width: 100%; min-height: 44px; padding: 6px 16px; border: 0;
+  border-bottom: 1px solid #262422; background: none; color: inherit; font: inherit;
+  text-align: left; cursor: pointer;
+}
+#rows button:hover { background: #211f1d; }
+#rows button:focus-visible { outline: 2px solid #e0867d; outline-offset: -2px; }
+#rows button[aria-current] { background: #2a1d1b; box-shadow: inset 3px 0 #e0867d; }
+#rows .id, #rows .size { font: 13px/1.35 ui-monospace, Menlo, monospace; color: #c9c5bf; }
+#rows .size { text-align: right; }
+#rows .kind { color: #f0a29a; }
+#rows .text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 720px) {
+  main#pages { grid-template-columns: 1fr; grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
+  #model { border-left: 0; border-top: 1px solid #2c2a27; }
+}

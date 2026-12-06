@@ -1,0 +1,52 @@
+---
+title: "As edições da página no seu próprio modelo"
+summary: "Um CMS guarda um capítulo em registros. O visualizador informa cada edição como intervalo do Markdown, e o sistema altera, divide ou une registros."
+plain: "Um capítulo do manual de redação de um jornal, mostrado como páginas ao lado da lista de registros que um sistema de conteúdo guarda dele. Quando você escreve em uma página, o registro daquele parágrafo muda. Enter cria um registro novo."
+description: "Os eventos de edição do postext-viewer levados aos registros do sistema: texto alterado, registro dividido, dois unidos, desfazer próprio e título bloqueado."
+question: "Como aplico o que as pessoas digitam na página ao meu próprio modelo de documento, e não ao Markdown?"
+aliases: ["evento edit", "evento de edição", "editable", "applyEdit", "modelo de documento", "árvore", "linhas de banco de dados", "registros", "editor de blocos", "desfazer próprio", "preventDefault"]
+shots: ["O capítulo ao abrir: as páginas do manual de redação à esquerda e, à direita, os quinze registros que o sistema guarda, cada um com o seu id, o seu tipo e o tamanho do seu texto.", "Uma oração digitada na regra sobre palavras e algarismos: o registro r4 fica marcado, o texto dele tem dezesseis caracteres a mais, e a linha acima da lista diz qual registro mudou.", "Enter entre as duas frases dessa regra: r4 fica com a primeira, um registro novo, r16, guarda a segunda, e a página mostra dois parágrafos."]
+---
+
+## O que você vai compor
+
+O capítulo sobre números de *The Harbour Gazette Stylebook*, guardado como um sistema de conteúdo o guarda: quinze registros, cada um com um id, um tipo (título, seção, regra) e um texto. As páginas à esquerda são diagramadas a partir desses registros; a lista à direita são os próprios registros. Uma pessoa escreve na página, e cada coisa que ela faz chega ao sistema como uma edição de um intervalo do Markdown. O sistema encontra os registros em que o intervalo toca e os altera: um texto fica mais longo, Enter divide um registro em dois, um Backspace no começo de um parágrafo une dois registros. O registro do título está bloqueado, e o desfazer pertence aos registros.
+
+## Preparo
+
+### 1 · Guarde o capítulo nos seus registros
+
+<Excerpt region="model" />
+
+O Markdown é escrito a partir dos registros e nunca é lido de volta. Enquanto ele é escrito, cada registro anota onde começa o seu texto, e `locate` lê essa tabela no outro sentido: uma posição do Markdown vira um registro e um ponto no texto dele. Uma posição no `## ` de um título ou na linha em branco entre dois blocos cai na ponta mais próxima de um registro, que é o lugar de uma edição feita ali.
+
+### 2 · Mostre as páginas e deixe que recebam texto
+
+<Excerpt region="pages" />
+
+`editable` dá ao visualizador um cursor e uma superfície de entrada para o teclado, o IME e a área de transferência. O visualizador não altera nada: ele informa, e as páginas mudam quando o sistema entrega o documento seguinte com o cursor. Um capítulo deste tamanho é diagramado em 20 ms, então o pen o gera na thread principal depois de cada operação; um mais longo vai para um worker, com `setPendingSelection` enquanto a diagramação está a caminho. `composition: 'commit'` envia a palavra de um IME como uma só edição quando ela está pronta, então os registros nunca guardam meia palavra.
+
+### 3 · Transforme cada edição em uma operação
+
+O código é [a resposta curta](#a-resposta-curta) acima. Uma edição diz o que ela substitui (`range`) e como (`inputType`, `text`). Um intervalo que atravessa o fim de um registro une, no modelo, os registros por onde passa. Dentro de um registro o texto é Markdown em linha, e `applyEdit` só sobre esse texto faz o que é trabalhoso: escapa um asterisco digitado, envolve uma seleção em negrito, apaga uma palavra. Uma quebra de parágrafo no texto que volta é o sinal de um Enter ou de uma colagem com vários parágrafos, e cada pedaço depois do primeiro vira um registro novo. Uma edição que toca no título é recusada com `preventDefault()`: quem pode mudar o quê é o sistema que diz.
+
+### 4 · Guarde o histórico onde estão os registros
+
+<Excerpt region="undo" />
+
+⌘Z e Ctrl+Z chegam como uma edição chamada `historyUndo`. O visualizador não tem histórico, então o sistema responde com o seu: aqui, uma cópia dos registros antes de cada operação; em um sistema real, o log que o banco de dados dele já mantém.
+
+## Variações
+
+### Ouça cada estado de uma composição
+
+Com `'steps'`, cada estado do texto de um IME é uma edição com `composing: true`, e a página mostra a palavra inacabada diagramada na sua linha.
+
+```diff
+-  composition: 'commit', // an IME's word reaches the rows once, when it is finished
++  composition: 'steps', // every state of the composed text is an edit
+```
+
+### Deixe o texto com o editor de páginas
+
+Quando o documento é o próprio Markdown, <RecipeLink slug="writing-on-the-page">Escrever na página</RecipeLink> faz tudo isso em uma chamada.

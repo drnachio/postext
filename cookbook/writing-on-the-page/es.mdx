@@ -1,0 +1,54 @@
+---
+title: "Escribir en la página: un editor de páginas en una llamada"
+summary: "createPageEditor, de postext-viewer, pone un cursor en un capítulo compuesto y deja escribir ahí, con deshacer, negrita, cursiva y la barra del propio sitio."
+plain: "Un capítulo de un libro sobre la escritura, mostrado como páginas reales en una web. Haces clic en una página y escribes ahí como en un procesador de textos. Unos botones ponen negrita y cursiva, deshacen un paso y cuentan las palabras."
+description: "Un capítulo compuesto con postext se vuelve editor: clic en una página y a escribir, con cursor, IME, portapapeles y deshacer, en una llamada de postext-viewer."
+question: "¿Cómo dejo que la gente escriba directamente en las páginas compuestas de un libro en mi CMS?"
+aliases: ["createPageEditor", "editor de páginas", "WYSIWYG", "editar en la página", "cursor de texto", "escribir en la página", "IME", "método de entrada", "deshacer", "postext-viewer/editor"]
+shots: ["El editor al abrirse: una página de La frase paciente bajo la barra de herramientas del sitio, con negrita, cursiva, deshacer, rehacer y el recuento de palabras.", "Una frase tecleada al final de un párrafo: el cursor queda detrás de ella, el recuento ha subido diez palabras y Deshacer ya tiene algo que deshacer.", "Tres palabras de esa frase seleccionadas y puestas en negrita desde la barra; la línea se ha vuelto a justificar alrededor de las letras más gruesas."]
+---
+
+## Lo que vas a componer
+
+El cuarto capítulo de *La frase paciente*, un libro sobre la revisión de textos, compuesto en página de 125 × 190 mm, y una persona que escribe en él. Un clic pone un cursor en el texto. Las letras, Intro, Retroceso, los acentos y las palabras de un método de entrada aparecen donde se teclean, en la página tal como se imprimirá, con sus líneas justificadas, sus guiones y sus cabeceras. El párrafo vuelve a partir sus líneas a medida que crece, y el texto que tiene debajo baja por la página. La barra de herramientas que hay sobre las páginas es del sitio: negrita, cursiva, deshacer, rehacer y un recuento de palabras, puesto al día con lo que comunica el editor.
+
+## Elaboración
+
+### 1 · Compón una página en la que se pueda trabajar
+
+<Excerpt region="book" />
+
+La página es la de un libro, con apertura y cabeceras, porque aquí se escribe para ver el texto como lo verá su lector. La misma configuración sirve para imprimir. Nada en ella dice «editor»: la maquetación de edición la pide el propio editor, y es la que da un sitio en la página a un espacio tecleado y a un párrafo vacío.
+
+### 2 · Crea el editor y escúchalo
+
+El código es [la respuesta corta](#la-respuesta-corta) de arriba. `createPageEditor` carga las caras con el resolvedor de `fonts`, compone el capítulo en un worker de maquetación y lo muestra en un visor que recibe texto. Desde ese momento el Markdown es del editor: cada edición se escribe en él, el worker lo vuelve a componer y la página muestra el resultado con el cursor donde lo dejó la edición. El sitio recibe `change` después de cada edición, con el texto entero. Aquí cuenta las palabras; un CMS lo guardaría.
+
+### 3 · Da a la barra los nombres que usan las teclas
+
+Cada botón llama a `editor.apply` con el nombre que envía su tecla (`formatBold` es ⌘B o Ctrl+B), así que un botón y su tecla hacen siempre lo mismo. `undo()` y `redo()` recorren el historial del editor, donde un tramo de escritura seguida es un solo paso, y `canUndo` y `canRedo` dicen cuándo tiene algo que hacer cada botón. Después de un clic el pen devuelve el foco a la página, para que la tecla siguiente vuelva a ser texto.
+
+### 4 · Nómbralo todo en la lengua del lector
+
+<Excerpt region="labels" />
+
+El visor nombra para los lectores de pantalla su región, cada página y el lugar que recibe el texto. En inglés le basta un nombre, `input`; la edición española le pasa sus propias `labels`, y los cuatro botones llevan nombre porque solo muestran una letra o una flecha. [Editar en la página](/es/docs/integration-editing) recoge todas las opciones, las teclas y lo que hace cada navegador.
+
+## Variantes
+
+### Rechaza una edición
+
+`onEdit` recibe cada edición antes de que se aplique, y `preventDefault()` la rechaza.
+
+```diff
+   fonts: kitFonts(FONTS), // where the faces' files are: for the page and for the worker
++  onEdit: (e) => { if (e.inputType === 'insertFromPaste') e.preventDefault(); }, // no pasting
+```
+
+### Conserva tu propio modelo
+
+<RecipeLink slug="edits-into-your-own-model">Llevar las ediciones de la página a tu propio modelo</RecipeLink> pasa esas mismas ediciones a las filas de una base de datos, sin el editor de páginas.
+
+### Muestra quién más está escribiendo
+
+<RecipeLink slug="two-carets-on-one-page">Dos cursores en una misma página</RecipeLink> dibuja el cursor de otra persona y lo lleva a través de cada edición.

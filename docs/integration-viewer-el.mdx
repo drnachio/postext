@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Πρόγραμμα προβολής',
   description: 'postext-viewer: ένα ενσωματώσιμο πρόγραμμα προβολής που δείχνει τις σελίδες, αναφέρει επιλογές και πατήματα ως εύρη και μετατοπίσεις του Markdown, ζωγραφίζει σημάνσεις σχολιασμού, δίνει στον φιλοξενούντα επίπεδα πάνω από κάθε σελίδα και μετατρέπει συντεταγμένες σελίδας σε συντεταγμένες οθόνης και αντίστροφα· με στοιχείο React',
   lang: 'el',
-  lastUpdated: '2026-12-04',
-  readingTime: '10 min',
+  lastUpdated: '2026-12-06',
+  readingTime: '12 min',
   order: 60,
   parent: 'integration',
   plainSummary: "Αυτή η σελίδα απευθύνεται σε προγραμματιστές. Παρουσιάζει ένα έτοιμο πρόγραμμα προβολής που βάζει τις σελίδες ενός βιβλίου μέσα σε μια ιστοσελίδα με μία κλήση. Οι άνθρωποι μπορούν να κυλούν, να μεγεθύνουν και να επιλέγουν λέξεις, και το σύστημα μαθαίνει ποιες λέξεις του κειμένου διάλεξαν. Το σύστημα μπορεί να σχεδιάζει τις σημάνσεις του πάνω στις σελίδες και να βάζει από πάνω τα δικά του κουμπιά. Το πρόγραμμα προβολής δουλεύει και με το πληκτρολόγιο και με αναγνώστες οθόνης.",
@@ -92,9 +92,34 @@ viewer.on('select', ({ range, text }) => {
       <td>Δείχνει τις σελίδες κομμένες, χωρίς αιμορραγία και σημάδια κοπής. Οι συντεταγμένες μένουν του φύλλου.</td>
     </tr>
     <tr>
+      <td><code>spread</code></td>
+      <td><code>'none'</code></td>
+      <td>Το <code>'facing'</code> δείχνει τα δισέλιδα του βιβλίου, δύο σελίδες δίπλα δίπλα (δείτε <a href="#αντικριστές-σελίδες">Αντικριστές σελίδες</a>).</td>
+    </tr>
+    <tr>
       <td><code>selectable</code></td>
       <td><code>true</code></td>
       <td>Αν ένα σύρσιμο επιλέγει κείμενο.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>false</code></td>
+      <td>Ένας δρομέας πάνω στη σελίδα, που μετακινείται με ένα κλικ και με τα πλήκτρα των πεδίων κειμένου της πλατφόρμας (δείτε <a href="/el/docs/integration-editing#ο-δρομέας-και-τα-πλήκτρα-του">Επεξεργασία πάνω στη σελίδα</a>).</td>
+    </tr>
+    <tr>
+      <td><code>editable</code>, <code>composition</code>, <code>inputSurface</code></td>
+      <td><code>false</code>, <code>'steps'</code>, <code>'auto'</code></td>
+      <td>Οι σελίδες δέχονται κείμενο, που αναφέρεται ως συμβάντα <code>edit</code> (δείτε <a href="/el/docs/integration-editing">Επεξεργασία πάνω στη σελίδα</a>).</td>
+    </tr>
+    <tr>
+      <td><code>controlledSelection</code></td>
+      <td><code>false</code></td>
+      <td>Την επιλογή την κρατά ο φιλοξενών (δείτε <a href="#η-επιλογή-στα-χέρια-του-φιλοξενούντα">παρακάτω</a>).</td>
+    </tr>
+    <tr>
+      <td><code>clickDistance</code></td>
+      <td>4</td>
+      <td>Πόσο μακριά, σε CSS px, από το σημείο όπου έγινε μπορεί να αφεθεί ένα πάτημα και να μετρά ακόμη ως <code>click</code>.</td>
     </tr>
     <tr>
       <td><code>overscan</code></td>
@@ -131,8 +156,40 @@ viewer.on('select', ({ range, text }) => {
       <td>το Markdown</td>
       <td><code>(range, markdown) =&gt; string</code>: τι βάζει μια αντιγραφή στο πρόχειρο.</td>
     </tr>
+    <tr>
+      <td><code>paintPage</code></td>
+      <td><code>renderPageToCanvas</code></td>
+      <td><code>(page, doc, canvas, options)</code>: ο ζωγράφος του ίδιου του φιλοξενούντα για μια σελίδα.</td>
+    </tr>
+    <tr>
+      <td><code>pageAttributes</code></td>
+      <td></td>
+      <td>Το <code>(page, index)</code> δίνει χαρακτηριστικά για το στοιχείο μιας σελίδας (<code>class</code>, <code>data-…</code>), που διατηρούνται από έγγραφο σε έγγραφο.</td>
+    </tr>
+    <tr>
+      <td><code>landmark</code>, <code>focusable</code></td>
+      <td><code>true</code></td>
+      <td>Το πρόγραμμα προβολής είναι μια περιοχή με όνομα και μια στάση του πλήκτρου Tab. False για φιλοξενούντα που το βάζει μέσα σε δικό του ορόσημο (landmark) ή σε δική του σειρά εστίασης.</td>
+    </tr>
+    <tr>
+      <td><code>zoomKeys</code>, <code>zoomWheel</code></td>
+      <td><code>true</code>, <code>false</code></td>
+      <td>Το Ctrl ή το ⌘ με + και − κάνουν ζουμ όσο το πρόγραμμα προβολής έχει την εστίαση· το Ctrl ή το ⌘ με τον τροχό, ή ένα τσίμπημα, κάνουν ζουμ γύρω από τον δείκτη.</td>
+    </tr>
+    <tr>
+      <td><code>injectStyles</code>, <code>nonce</code></td>
+      <td><code>true</code></td>
+      <td>Το πρόγραμμα προβολής προσθέτει το φύλλο στυλ του σε ένα στοιχείο <code>&lt;style&gt;</code>, με αυτό το nonce. False για φιλοξενούντα που φορτώνει ο ίδιος το <code>postext-viewer/styles.css</code>.</td>
+    </tr>
   </tbody>
 </table>
+
+Το `viewer.setOptions(options)` αλλάζει τις περισσότερες σε ένα ενεργό
+πρόγραμμα προβολής και ξανακάνει μόνο ό,τι χρειάζεται η αλλαγή: `selectable`,
+`caret`, `editable`, `composition`, `controlledSelection`, `clickDistance`,
+`render`, `paintPage`, `labels`, `geometry`, `marks`, `trim`, `gap`,
+`overscan`, `copyText`, `minZoom`, `maxZoom`, `pageAttributes`, `landmark`,
+`focusable`, `zoomKeys`, `zoomWheel` και `spread`.
 
 ## Συμβάντα
 
@@ -159,9 +216,24 @@ viewer.on('select', ({ range, text }) => {
       <td>τα ίδια</td>
     </tr>
     <tr>
+      <td><code>caretchange</code></td>
+      <td>Ο δρομέας μετακινήθηκε: ένα πάτημα, ένα πλήκτρο, το <code>setCaret</code>, ένα νέο έγγραφο.</td>
+      <td><code>caret</code> (<code>anchor</code>, <code>focus</code>, <code>affinity</code>, ή <code>null</code>), <code>source</code>, <code>rect</code></td>
+    </tr>
+    <tr>
+      <td><code>selectionrequest</code></td>
+      <td>Ο άνθρωπος ζητά άλλη επιλογή· τίποτα δεν έχει αλλάξει ακόμη.</td>
+      <td><code>anchor</code>, <code>focus</code>, <code>affinity</code>, <code>range</code>, <code>text</code>, <code>source</code>, <code>final</code>, <code>preventDefault()</code></td>
+    </tr>
+    <tr>
+      <td><code>pointerdown</code>, <code>dblclick</code></td>
+      <td>Ένα πάτημα και ένα διπλό κλικ, πριν δράσει πάνω τους το πρόγραμμα προβολής.</td>
+      <td>τα ίδια με το <code>click</code>, μαζί με <code>clicks</code> και <code>preventDefault()</code>· ένα διπλό κλικ έχει και το <code>range</code> της λέξης</td>
+    </tr>
+    <tr>
       <td><code>click</code></td>
-      <td>Ένα πάτημα σε μια σελίδα.</td>
-      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (px σελίδας), <code>offset</code>, <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (id, πρώτα αυτή που είναι από πάνω), <code>originalEvent</code></td>
+      <td>Ένα πάτημα σε μια σελίδα, που αφέθηκε μέσα στο <code>clickDistance</code>.</td>
+      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (px σελίδας), <code>offset</code>, <code>nearestOffset</code> (για ένα σημείο έξω από το κείμενο), <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (id, πρώτα αυτή που είναι από πάνω), <code>originalEvent</code></td>
     </tr>
     <tr>
       <td><code>hover</code></td>
@@ -180,13 +252,33 @@ viewer.on('select', ({ range, text }) => {
     </tr>
     <tr>
       <td><code>zoomchange</code></td>
-      <td>Άλλαξε το ζουμ (μια κλήση, αλλαγή μεγέθους σε λειτουργία προσαρμογής).</td>
-      <td><code>zoom</code></td>
+      <td>Άλλαξε το ζουμ.</td>
+      <td><code>zoom</code>, <code>source</code> (<code>'keyboard'</code>, <code>'wheel'</code>, <code>'api'</code>, <code>'resize'</code>)</td>
+    </tr>
+    <tr>
+      <td><code>scroll</code></td>
+      <td>Έγινε κύλιση της προβολής, από οποιαδήποτε αιτία.</td>
+      <td><code>scrollTop</code>, <code>scrollLeft</code>, <code>position</code>, <code>set</code> (true όταν η κύλιση απαντά σε τιμή που ορίστηκε στο <code>scrollPosition</code>)</td>
     </tr>
     <tr>
       <td><code>render</code></td>
       <td>Ζωγραφίστηκε μια σελίδα.</td>
       <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>documentchange</code></td>
+      <td>Ορίστηκε νέο έγγραφο.</td>
+      <td><code>document</code>, και οι δείκτες σελίδων <code>kept</code>, <code>repainted</code>, <code>added</code>, <code>removed</code></td>
+    </tr>
+    <tr>
+      <td><code>edit</code></td>
+      <td>Ο άνθρωπος πληκτρολόγησε, διέγραψε, επικόλλησε ή ζήτησε μια μορφοποίηση (<code>editable</code>).</td>
+      <td>δείτε <a href="/el/docs/integration-editing#η-επιφάνεια-εισαγωγής-και-το-συμβάν-edit">Επεξεργασία πάνω στη σελίδα</a></td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>Το ζωγράφισμα μιας σελίδας ή ένα επίπεδο πέταξε σφάλμα· οι άλλες σελίδες και τα άλλα επίπεδα συνεχίζουν.</td>
+      <td><code>pageIndex</code>, <code>error</code>, <code>layer</code></td>
     </tr>
   </tbody>
 </table>
@@ -221,8 +313,8 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
   </thead>
   <tbody>
     <tr>
-      <td><code>setDocument(doc, markdown?)</code></td>
-      <td>Δείχνει μια νέα σελιδοποίηση (μετά από μια αλλαγή). Η ορατή σελίδα, οι μετατοπίσεις της επιλογής και οι σημάνσεις διατηρούνται.</td>
+      <td><code>setDocument(doc, options?)</code></td>
+      <td>Δείχνει μια νέα σελιδοποίηση και κρατά τις σελίδες που δεν άλλαξαν (δείτε <a href="#μια-νέα-σελιδοποίηση">Μια νέα σελιδοποίηση</a>). Το <code>setDocument(doc, markdown?)</code> δουλεύει όπως πριν.</td>
     </tr>
     <tr>
       <td><code>setMarkdown(md)</code></td>
@@ -233,8 +325,16 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
       <td>Αντικαθιστά τις σημάνσεις.</td>
     </tr>
     <tr>
-      <td><code>setSelection(range)</code>, <code>selection</code></td>
-      <td>Επιλέγει ένα εύρος από κώδικα ή καθαρίζει την επιλογή με <code>null</code>.</td>
+      <td><code>setSelection(range, options?)</code>, <code>selection</code></td>
+      <td>Επιλέγει από κώδικα ένα εύρος, ή ένα <code>anchor</code> και ένα <code>focus</code>· το <code>null</code> καθαρίζει την επιλογή. Το <code>direction</code> λέει ποιο άκρο κινείται, το <code>silent</code> δεν εκπέμπει συμβάν.</td>
+    </tr>
+    <tr>
+      <td><code>setCaret(offset)</code>, <code>caret</code></td>
+      <td>Τοποθετεί τον δρομέα, ή επιλέγει ανάμεσα σε ένα <code>anchor</code> και ένα <code>focus</code>· το <code>null</code> τον αφαιρεί.</td>
+    </tr>
+    <tr>
+      <td><code>setOptions(options)</code></td>
+      <td>Αλλάζει επιλογές στο ενεργό πρόγραμμα προβολής.</td>
     </tr>
     <tr>
       <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
@@ -245,8 +345,16 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
       <td>Κύλιση σε μια σελίδα.</td>
     </tr>
     <tr>
-      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code></td>
-      <td>Κύλιση ώστε να φανεί ένα εύρος ή μια σήμανση. False όταν δεν βρίσκεται σε καμία σελίδα.</td>
+      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code>, <code>revealOffset(offset)</code></td>
+      <td>Κύλιση ώστε να φανεί ένα εύρος, μια σήμανση ή ένα σημείο του κειμένου. False όταν δεν βρίσκεται σε καμία σελίδα. Το <code>&#123; block: 'nearest' &#125;</code> κάνει κύλιση μόνο όταν δεν φαίνεται· τα <code>'start'</code> και <code>'center'</code> λένε πού θα σταθεί.</td>
+    </tr>
+    <tr>
+      <td><code>scrollPosition</code>, <code>scrollElement</code></td>
+      <td>Πόσο έχει κυλήσει η προβολή, ως σελίδα και κλάσμα της: διαβάστε το από ένα πρόγραμμα προβολής και ορίστε το σε άλλο, σε οποιοδήποτε ζουμ. Και το στοιχείο που κυλά.</td>
+    </tr>
+    <tr>
+      <td><code>repaint(pageIndex?)</code></td>
+      <td>Ζωγραφίζει ξανά μια σελίδα, ή όλες τις ζωγραφισμένες: μια εικόνα ή μια γραμματοσειρά που έφτασε αργά.</td>
     </tr>
     <tr>
       <td><code>rangeRects(range)</code></td>
@@ -270,6 +378,80 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
     </tr>
   </tbody>
 </table>
+
+## Μια νέα σελιδοποίηση
+
+Μετά από μια αλλαγή ο φιλοξενών σελιδοποιεί ξανά το κείμενο και παραδίδει το
+έγγραφο. Το πρόγραμμα προβολής το συγκρίνει με αυτό που δείχνει, σελίδα προς
+σελίδα:
+
+```js
+viewer.setDocument(doc, {
+  markdown,          // το κείμενο από το οποίο σελιδοποιήθηκε
+  caret: 418,        // ή selection: { start, end }· αν λείπει, οι μετατοπίσεις μένουν
+  annotations,       // αν λείπουν, οι σημάνσεις μένουν
+  reveal: 'caret',   // 'keep' (η προεπιλογή), 'page' ή 'caret'
+});
+```
+
+Μια σελίδα που δεν άλλαξε κρατά το κουτί της, το ζωγράφισμά της, τις
+σημάνσεις της και ό,τι προσάρτησαν πάνω της τα επίπεδα του φιλοξενούντα. Μια
+σελίδα που άλλαξε ζωγραφίζεται σε ενδιάμεση μνήμη και μπαίνει στη θέση της
+παλιάς, έτσι το παλιό ζωγράφισμα φαίνεται ώσπου να είναι έτοιμο το νέο και
+κανένα καρέ δεν μένει κενό. Το Markdown, η επιλογή και οι σημάνσεις που
+δίνονται μαζί με το έγγραφο εφαρμόζονται στο ίδιο πέρασμα και ζωγραφίζονται
+μία φορά.
+
+Η κύλιση μένει εκεί που ήταν: το ίδιο σημείο της ίδιας σελίδας κάτω από το
+ίδιο pixel, και, όταν προστέθηκαν ή αφαιρέθηκαν σελίδες πάνω από την προβολή,
+το κείμενο που βρισκόταν στην κορυφή της. Το `reveal: 'caret'` κάνει μετά τη
+μικρότερη κύλιση που δείχνει τη γραμμή του δρομέα· το `'page'` πηγαίνει στην
+κορυφή της σελίδας που φαίνεται περισσότερο, όπως έκανε το πρόγραμμα προβολής
+πριν από την έκδοση 0.3.
+
+Μια κατασκευή του worker με `tapesKey` απαντά με τα ίδια αντικείμενα σελίδας
+για τις σελίδες που δεν άγγιξε μια αλλαγή, και το πρόγραμμα προβολής τις
+κρατά χωρίς να κοιτάξει μέσα τους. Ένας φιλοξενών που κατασκευάζει ολόκληρα
+έγγραφα παίρνει το ίδιο αποτέλεσμα από μια σύγκριση των περιεχομένων (3 ms
+για 27 σελίδες)· το `keep: 'same'` παραλείπει αυτή τη σύγκριση και το
+`keep: 'none'` ζωγραφίζει ξανά κάθε σελίδα. Το `documentchange` λέει τι
+απέγινε κάθε σελίδα.
+
+## Αντικριστές σελίδες
+
+```js
+createViewer(el, { document: doc, markdown, spread: 'facing', zoom: 'fit-page' });
+```
+
+Το `spread: 'facing'` δείχνει τα δισέλιδα του βιβλίου, τις δύο αντικριστές
+σελίδες δίπλα δίπλα χωρίς κενό στη ράχη. Η πρώτη σελίδα στέκεται μόνη στην
+πλευρά της, όπως είναι δεμένο το βιβλίο: σε ένα βιβλίο δεμένο στη δεξιά του
+ακμή (αραβικά, κατακόρυφα ιαπωνικά) το recto είναι η αριστερή σελίδα. Ένα
+έγγραφο που αρχίζει στη μέση ενός βιβλίου (`pageIndexOffset`) ζευγαρώνει τις
+σελίδες του όπως το βιβλίο. Τα `'fit-width'` και `'fit-page'` προσαρμόζουν
+ένα δισέλιδο, τα Page Up και Page Down προχωρούν ανά δισέλιδο, και το
+στοιχείο κάθε σελίδας φέρει `data-side`. Το `viewer.setOptions({ spread })`
+το αλλάζει σε ένα ενεργό πρόγραμμα προβολής και κρατά ορατό το ίδιο σημείο.
+
+## Η επιλογή στα χέρια του φιλοξενούντα
+
+Ο φιλοξενών μπορεί να αρνηθεί ό,τι ζητούν ο δείκτης και τα πλήκτρα, ή να το
+κάνει δικό του. Κάθε αλλαγή της επιλογής είναι πρώτα ένα `selectionrequest`·
+το `preventDefault()` την αρνείται. Με `controlledSelection: true` το
+πρόγραμμα προβολής δεν αλλάζει ποτέ μόνο του την επιλογή, και ο φιλοξενών
+απαντά σε κάθε αίτημα:
+
+```js
+const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
+viewer.on('selectionrequest', (e) => {
+  if (isLocked(e.focus)) return;      // δεν επιλέγεται τίποτα
+  viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
+});
+```
+
+Τα `pointerdown` και `dblclick` φτάνουν πριν δράσει το πρόγραμμα προβολής
+πάνω σε ένα πάτημα, και το `preventDefault()` σε αυτά αφήνει το πάτημα μόνο
+στον φιλοξενούντα.
 
 ## Επίπεδα του φιλοξενούντα
 
@@ -304,10 +486,21 @@ viewer.addLayer({
 `refreshLayers()` ζωγραφίζει και προσαρτά ξανά τα επίπεδα αφού αλλάξουν τα
 δεδομένα του φιλοξενούντα.
 
+Ένα επίπεδο με συνάρτηση `update(element, info)` προσαρτάται μία φορά ανά
+σελίδα: εκεί όπου το πρόγραμμα προβολής θα το προσαρτούσε ξανά (μια σελίδα
+που άλλαξε, νέες σημάνσεις, το `refreshLayers()`, ένα ζουμ) καλεί το `update`
+με το ίδιο στοιχείο, και ό,τι έχτισε εκεί το επίπεδο κρατά την κατάστασή του
+και την εστίαση του πληκτρολογίου. Το `space: 'screen'` δίνει μια προσάρτηση
+που τα CSS px της είναι px οθόνης, για σημάνσεις σταθερού μεγέθους. Ένα
+πάτημα πάνω σε ό,τι προσάρτησε ένα επίπεδο ανήκει στο επίπεδο, και το
+πρόγραμμα προβολής δεν ξεκινά επιλογή από αυτό, εκτός αν το επίπεδο πει
+`passPointer: true`.
+
 ## Πληκτρολόγιο και αναγνώστες οθόνης
 
 - Το πρόγραμμα προβολής είναι μια περιοχή που δέχεται εστίαση, με όνομα από το `labels.viewer`· κάθε σελίδα ονομάζεται «Page 3 of 41».
-- Τα Page Up και Page Down πηγαίνουν μία σελίδα πίσω και μπροστά, τα Home και End στην πρώτη και στην τελευταία σελίδα· το Ctrl ή το ⌘ με + και − κάνουν ζουμ.
+- Τα Page Up και Page Down πηγαίνουν μία σελίδα πίσω και μπροστά, τα Home και End στην πρώτη και στην τελευταία σελίδα· το Ctrl ή το ⌘ με + και − κάνουν ζουμ (`zoomKeys`).
+- Με `caret` ή `editable` τα πλήκτρα μετακινούν τον δρομέα όπως σε ένα πεδίο κειμένου· δείτε [Επεξεργασία πάνω στη σελίδα](/el/docs/integration-editing#ο-δρομέας-και-τα-πλήκτρα-του).
 - Το Escape καθαρίζει την επιλογή· τα Shift + ← και → μετακινούν το τέλος της κατά έναν χαρακτήρα.
 - Κάθε σήμανση είναι κουμπί πάνω από τις λέξεις της, με όνομα όπως «Replacement: young bees», μέσα στη σειρά του Tab· τα Enter ή Space προκαλούν `annotationclick`.
 - Μια επιλογή ανακοινώνεται σε ζωντανή περιοχή («13 characters selected»).
@@ -357,6 +550,10 @@ createViewer(el, {
       <td><code>rgb(47 111 214 / .3)</code></td>
     </tr>
     <tr>
+      <td><code>--pv-caret</code>, <code>--pv-caret-width</code></td>
+      <td><code>#111</code>, <code>2px</code></td>
+    </tr>
+    <tr>
       <td><code>--pv-focus</code></td>
       <td><code>#2f6fd6</code></td>
     </tr>
@@ -385,12 +582,15 @@ function Proofs({ doc, markdown, marks, onComment }) {
 ```
 
 Τα props ακολουθούν τις επιλογές και τα συμβάντα (`onSelect`,
-`onSelectionChange`, `onClick`, `onHover`, `onAnnotationClick`,
-`onPageChange`, `onZoomChange`, `onRender`). Τα `document`, `markdown`,
-`annotations`, `zoom`, `layers` και `selection` εφαρμόζονται στο ενεργό
-πρόγραμμα προβολής όταν αλλάζουν· οι χειριστές μπορούν να είναι νέες
+`onSelectionChange`, `onCaretChange`, `onSelectionRequest`, `onPointerDown`,
+`onDoubleClick`, `onClick`, `onHover`, `onAnnotationClick`, `onPageChange`,
+`onZoomChange`, `onScroll`, `onRender`, `onDocumentChange`, `onEdit`,
+`onError`). Τα `document`, `markdown`, `annotations`, `zoom`, `layers`,
+`selection` και οι επιλογές που δέχεται το `setOptions` εφαρμόζονται στο
+ενεργό πρόγραμμα προβολής όταν αλλάζουν· οι χειριστές μπορούν να είναι νέες
 συναρτήσεις σε κάθε απόδοση. Το ref είναι η λαβή του προγράμματος προβολής,
-με όλες τις παραπάνω μεθόδους.
+με όλες τις παραπάνω μεθόδους. Το component του επεξεργαστή σελίδων είναι το
+`<PageEditor>` του `postext-viewer/editor/react`.
 
 ## Χωρίς το πρόγραμμα προβολής
 

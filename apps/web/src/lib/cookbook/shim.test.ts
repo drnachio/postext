@@ -11,7 +11,7 @@ import {
 } from "../../../scripts/cookbook/shim.ts";
 import { productionShim, scormShim } from "../../../scripts/cookbook/shim/sources.ts";
 import type { ScormRecord } from "../../../scripts/cookbook/checks.ts";
-import { POSTEXT_EPUB_URL, POSTEXT_EPUB_WORKER_URL, POSTEXT_FOLIO_URL, POSTEXT_SCORM_URL, POSTEXT_VIEWER_URL, isEngineUrl } from "./detect.ts";
+import { POSTEXT_EPUB_URL, POSTEXT_EPUB_WORKER_URL, POSTEXT_FOLIO_URL, POSTEXT_SCORM_URL, POSTEXT_VIEWER_URL, POSTEXT_VIEWER_MARKDOWN_URL, POSTEXT_VIEWER_EDITOR_URL, isEngineUrl } from "./detect.ts";
 import { ALLOWED_IMPORTS } from "./lint.ts";
 import { REPO_DIR, WEB_DIR } from "./paths.ts";
 import { compareSemVer } from "./validate.ts";
@@ -77,6 +77,19 @@ describe("capture shims", () => {
     // The viewer's own imports of the engine resolve to the workspace's too.
     expect(localImports()["postext/annotate"]).toBe("/__local/postext/annotate/index.js");
     expect(localImports()["postext-viewer"]).toBe("/__local/postext-viewer/index.js");
+  });
+
+  it("serve the viewer's Markdown and editor entries, the editor through a recording shim (#1794)", () => {
+    const npm = resolveEngine("npm");
+    const shims = shimModules(npm);
+    expect(shims["/__shim/postext-viewer-markdown.js"]).toContain(`https://esm.sh/postext-viewer@${npm.postextViewer}/markdown?deps=postext@${npm.postext}`);
+    expect(shims["/__shim/postext-viewer-editor.js"]).toContain(`https://esm.sh/postext-viewer@${npm.postextViewer}/editor?deps=postext@${npm.postext}`);
+    expect(shims["/__shim/postext-viewer-editor.js"]).toContain("export async function createPageEditor(element, options)");
+    const local = shimModules(resolveEngine("local"));
+    expect(local["/__shim/postext-viewer-markdown.js"]).toContain("'/__local/postext-viewer/markdown/index.js'");
+    expect(local["/__shim/postext-viewer-editor.js"]).toContain("'/__local/postext-viewer/editor/index.js'");
+    expect(importMapTag()).toContain(`"${POSTEXT_VIEWER_EDITOR_URL}":"/__shim/postext-viewer-editor.js"`);
+    expect(isEngineUrl(POSTEXT_VIEWER_MARKDOWN_URL)).toBe(true);
   });
 
   it("record each cover sheet the pen builds with postext/production, and its Markdown (#1671)", async () => {

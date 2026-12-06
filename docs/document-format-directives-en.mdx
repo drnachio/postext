@@ -646,7 +646,7 @@ Ana Ruiz \\ Calle Mayor 4 \\ 28013 Madrid
 - The line before a break is set at its natural width, as the last line of a paragraph is, never stretched to the measure. The text after it opens a new line of the same paragraph, with no first-line indent and no space above; under a hanging indent it hangs like any line after the first.
 - Paragraphs, quotations (`> First line\` over `> second line`), footnotes and list items take it. A list item is one line of source, so it breaks at `\\`.
 - A backslash that ends the paragraph prints, as in CommonMark, and two breaks in a row make one: for an empty line, start a new paragraph or add a [`:::space`](#space).
-- A `\\` glued to the next character is no break: `\\*` prints a backslash and an escaped asterisk, `C:\\Temp` both backslashes. In inline code and in a formula the backslashes belong to the code and to the formula.
+- A `\\` glued to the next character is no break: `C:\\Temp` prints both backslashes. Before a character that a backslash escapes, the two are one backslash: `\\*word*` is a backslash and the word in italics (up to postext 1.105, a backslash and the asterisks). In inline code and in a formula the backslashes belong to the code and to the formula.
 - Two spaces at the end of a line, CommonMark's other hard break, are not one: they cannot be seen in an editor, and many editors leave them behind, so they would break lines nobody meant to break.
 - Text copied from the HTML viewer has a line feed at the break, the reflowable EPUB a `<br/>`, the text of the PDF a line end, and a Word export a manual line break (Shift+Enter), which the Word import reads back as a break.
 - A poem keeps its lines, indents and stanzas in a [`:::verse`](#verse) block, with no backslash on every line.

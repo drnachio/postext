@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Integration',
   description: 'What Postext gives a content management, editorial or review system, or a reading app, that shows laid-out pages: text geometry, anchors that survive revisions, annotation marks and an embeddable page viewer, and what it leaves to the host',
   lang: 'en',
-  lastUpdated: '2026-12-04',
-  readingTime: '6 min',
+  lastUpdated: '2026-12-06',
+  readingTime: '7 min',
   order: 56,
   plainSummary: "This page is for developers who build a content system, such as a tool where authors write and editors correct. It explains what Postext gives them to show the real pages of a book inside their own tool. Readers can select words on a page, and the tool learns which words of the text they are. The tool can draw highlights, crossed-out words and notes on the pages. Who may change what, and what happens to a note, stays the tool's own business.",
 };
@@ -70,6 +70,12 @@ four together: it shows the pages in a scrolling column, reports selections
 and presses as Markdown ranges and offsets, paints the marks and gives the
 host layers of its own over each page.
 
+The same viewer takes text. With [Editing on the page](/en/docs/integration-editing)
+a person clicks into a page and writes there, as in a word processor: the
+viewer draws the caret, takes the keyboard, the IME and the clipboard, and
+reports each edit as a range of the Markdown. A host that keeps Markdown
+gets a whole page editor in one call.
+
 ## What stays in the host
 
 Postext has no idea of people, roles, states or decisions. There is no
@@ -116,6 +122,14 @@ host.
       <td><code>postext-viewer</code></td>
       <td><code>createViewer</code>, the embeddable viewer; <code>&lt;PostextViewer&gt;</code> from <code>postext-viewer/react</code></td>
     </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td><code>applyEdit</code>, <code>escapeText</code>, <code>escapeLine</code>: an edit of the page written into Markdown</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td><code>createPageEditor</code>, the page editor; <code>&lt;PageEditor&gt;</code> from <code>postext-viewer/editor/react</code></td>
+    </tr>
   </tbody>
 </table>
 
@@ -133,6 +147,7 @@ marks for an e-mail or a PDF of comments.
 - To show pages and react to selections, start with the [viewer](/en/docs/integration-viewer). It is the shortest path: one call, a few events.
 - To draw on pages your system already shows (PNG files from the [command line](/en/docs/command-line), the HTML renderer, your own canvas), use [Text on the page](/en/docs/integration-geometry) and [Annotation marks](/en/docs/integration-marks), which give SVG to lay over an image.
 - To keep comments in place while the text changes, read [Anchors and edits](/en/docs/integration-anchors) before you design your tables: store anchors, not bare offsets.
+- To let people write on the pages, read [Editing on the page](/en/docs/integration-editing): a page editor for a host that keeps Markdown, and edit events for a host with a model of its own.
 - To let readers highlight and annotate a book in your reading app or viewer, follow the two worked examples in [Reading apps and other viewers](/en/docs/integration-readers).
 
 The [Cookbook](/en/cookbook) has a part for developers with small runnable

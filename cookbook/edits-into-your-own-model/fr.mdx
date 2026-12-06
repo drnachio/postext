@@ -1,0 +1,52 @@
+---
+title: "Les modifications de la page dans votre propre modèle"
+summary: "Un CMS garde un chapitre en lignes. La visionneuse signale chaque modification comme une plage du Markdown, et l'hôte change, coupe ou joint une ligne."
+plain: "Un chapitre du guide de style d'un journal, montré en pages à côté de la liste des enregistrements qu'un système de contenu en garde. Quand vous écrivez sur une page, l'enregistrement de ce paragraphe change. Entrée en crée un nouveau."
+description: "Les événements edit de postext-viewer reportés sur les lignes d'un hôte : texte changé, ligne coupée, lignes jointes, annulation de l'hôte et titre verrouillé."
+question: "Comment appliquer ce que l'on tape sur la page à mon propre modèle de document, et non au Markdown ?"
+aliases: ["événement edit", "editable", "applyEdit", "modèle de document", "arbre", "lignes de base de données", "éditeur par blocs", "annulation personnalisée", "preventDefault"]
+shots: ["Le chapitre à l'ouverture : à gauche les pages du guide de style, à droite les quinze lignes que garde l'hôte, chacune avec son identifiant, son type et la longueur de son texte.", "Un membre de phrase tapé dans la règle sur les mots et les chiffres : la ligne r4 est signalée, son texte a seize caractères de plus, et la mention au-dessus de la liste dit quelle ligne a changé.", "Entrée entre les deux phrases de cette règle : r4 garde la première, une nouvelle ligne r16 contient la seconde, et la page montre deux paragraphes."]
+---
+
+## Ce que vous allez composer
+
+Le chapitre sur les nombres de *The Harbour Gazette Stylebook*, gardé comme le garde un système de contenu : quinze lignes, chacune avec un identifiant, un type (titre, section, règle) et un texte. Les pages, à gauche, sont mises en page à partir de ces lignes ; la liste, à droite, ce sont les lignes elles-mêmes. Quelqu'un écrit sur la page, et chacun de ses gestes parvient à l'hôte comme la modification d'une plage du Markdown. L'hôte trouve les lignes que touche la plage et les change : un texte s'allonge, Entrée coupe une ligne en deux, un Retour arrière en début de paragraphe joint deux lignes. La ligne du titre est verrouillée, et l'annulation appartient aux lignes.
+
+## Préparation
+
+### 1 · Garder le chapitre dans vos lignes
+
+<Excerpt region="model" />
+
+Le Markdown s'écrit à partir des lignes et n'est jamais relu. Pendant l'écriture, chaque ligne note où commence son texte, et `locate` lit cette table dans l'autre sens : une position du Markdown devient une ligne et un endroit dans son texte. Une position dans le `## ` d'un titre ou dans le blanc qui sépare deux blocs tombe à l'extrémité la plus proche d'une ligne, là où une modification faite à cet endroit a sa place.
+
+### 2 · Afficher les pages et leur laisser recevoir du texte
+
+<Excerpt region="pages" />
+
+`editable` donne à la visionneuse un curseur et une surface de saisie pour le clavier, l'IME et le presse-papiers. La visionneuse ne change rien : elle signale, et les pages changent quand l'hôte lui remet le document suivant avec le curseur. Un chapitre de cette taille se met en page en 20 ms, et le pen le construit donc sur le fil principal après chaque opération ; un chapitre plus long va dans un worker, avec `setPendingSelection` tant que la mise en page est en cours. `composition: 'commit'` envoie le mot d'un IME en une seule modification, une fois terminé : les lignes ne contiennent jamais un demi-mot.
+
+### 3 · Faire de chaque modification une opération
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. Une modification dit ce qu'elle remplace (`range`) et comment (`inputType`, `text`). Une plage qui franchit la fin d'une ligne joint, dans le modèle, les lignes qu'elle recouvre. À l'intérieur d'une ligne, le texte est du Markdown en ligne, et `applyEdit` sur ce seul texte fait ce qui est délicat : il échappe un astérisque tapé, met une sélection en gras, supprime un mot. Un saut de paragraphe dans le texte qui revient est le signe d'une Entrée ou d'un collage de plusieurs paragraphes, et chaque morceau après le premier devient une nouvelle ligne. Une modification qui touche au titre est refusée avec `preventDefault()` : c'est à l'hôte de dire qui peut changer quoi.
+
+### 4 · Garder l'historique là où sont les lignes
+
+<Excerpt region="undo" />
+
+⌘Z et Ctrl+Z arrivent comme une modification nommée `historyUndo`. La visionneuse n'a pas d'historique, et l'hôte répond donc depuis le sien : ici une copie des lignes avant chaque opération, dans un vrai système le journal que sa base de données tient déjà.
+
+## Variantes
+
+### Recevoir chaque état d'une composition
+
+Avec `'steps'`, chaque état du texte d'un IME est une modification avec `composing: true`, et la page montre le mot inachevé mis en page dans sa ligne de texte.
+
+```diff
+-  composition: 'commit', // an IME's word reaches the rows once, when it is finished
++  composition: 'steps', // every state of the composed text is an edit
+```
+
+### Laisser l'éditeur de pages garder le texte
+
+Quand le document est lui-même du Markdown, <RecipeLink slug="writing-on-the-page">Écrire sur la page</RecipeLink> fait tout cela en un seul appel.

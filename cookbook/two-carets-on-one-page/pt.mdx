@@ -1,0 +1,48 @@
+---
+title: "Dois cursores em uma página"
+summary: "Uma camada do sistema desenha o cursor de outra pessoa nas páginas de um editor de páginas, e mapOffset o leva por todas as edições, as suas e as dela."
+plain: "Um capítulo que duas pessoas escrevem juntas, em páginas de verdade. A sua linha que pisca é verde. A da outra pessoa é laranja, com o nome dela em uma bandeirinha. Quando você põe palavras acima das dela, a linha dela desce com o texto."
+description: "Cursores colaborativos em páginas diagramadas: o editor de páginas do postext-viewer, uma camada que pinta o outro cursor e mapOffset no map de cada mudança."
+question: "Como mostro onde outra pessoa está escrevendo na mesma página, e mantenho isso certo enquanto digito?"
+aliases: ["edição colaborativa", "cursor remoto", "presença", "mapOffset", "caretRect", "setMarkdown", "camada do sistema", "CRDT", "documento compartilhado"]
+shots: ["O capítulo ao abrir: o cursor de Inés, laranja e com o nome dela em uma bandeira, fica no fim de um parágrafo, e a barra diz em que página ela está.", "Inés escreveu uma frase ali. As edições dela chegaram como intervalos do texto, e o cursor dela fica depois da última palavra que ela escreveu.", "Uma frase sua, digitada no parágrafo acima do dela: o seu cursor é o verde, e o texto e o cursor dela atravessaram a quebra de página junto com ele."]
+---
+
+## O que você vai compor
+
+O capítulo de março de *The Tidal Year*, que dois naturalistas escrevem juntos, em página de 128 × 198 mm. Você é um deles, em um editor de páginas com um cursor verde. A outra, Inés, é interpretada pelo pen: o cursor dela é laranja, com o nome em uma bandeira por cima, e um botão a faz escrever uma frase, uma letra de cada vez. Tudo o que você digita acima dela empurra o texto dela página abaixo, através de uma quebra de página se for preciso, e o cursor dela continua depois da mesma palavra. Quando ela escreve, o seu cursor mantém o lugar na sua própria frase.
+
+## Preparo
+
+### 1 · Abra o capítulo para quem escreve neste teclado
+
+<Excerpt region="editor" />
+
+O editor de páginas guarda o texto e um cursor, o seu. As outras pessoas que escrevem são assunto do sistema, e o que o sistema precisa para elas está em cada mudança que o editor informa: um mapa das posições do texto anterior para as do texto novo.
+
+### 2 · Leve o cursor dela por todas as mudanças
+
+O código é [a resposta curta](#a-resposta-curta) acima. O cursor dela é um número, uma posição do Markdown. A cada `change`, o pen o passa por `mapOffset` com o `map` da mudança: uma edição antes dela a desloca pelo próprio tamanho, uma edição depois dela a deixa onde está. As páginas seguem o texto uma ou duas edições atrás enquanto uma diagramação está a caminho, então o pen guarda um segundo número, `drawn`, para o texto que as páginas mostram, e o atualiza em `layout`.
+
+### 3 · Pinte o cursor dela em uma camada
+
+Uma camada do sistema pinta em cada página à vista, nas coordenadas da própria página. `caretRect` dá a linha do cursor para uma posição: a página em que ele está e as duas pontas de uma linha da altura do texto naquele ponto, o que também vale em um bloco girado ou vertical. A bandeira é desenhada a partir do mesmo ponto. O seu próprio cursor tira a cor de `--pv-caret`.
+
+### 4 · Traga as edições dela
+
+As edições dela chegam como a rede as traria, um intervalo do texto e o que o substitui. `applyEdits` escreve uma delas no Markdown do editor e `setMarkdown` entrega o resultado; o editor leva o seu cursor através da mudança e diagrama o capítulo de novo. Com `history: 'keep'`, a edição dela é um passo do desfazer do editor, como as suas. Um documento compartilhado com um histórico por pessoa responde ele mesmo a `historyUndo`, em `onEdit`.
+
+## Variações
+
+### Não mande a ninguém uma palavra inacabada
+
+Com `'commit'`, a composição de um IME chega a `change` uma vez, quando termina, então as outras pessoas nunca recebem meia palavra.
+
+```diff
+-  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+```
+
+### Guarde o documento em registros próprios
+
+<RecipeLink slug="edits-into-your-own-model">As edições da página no seu próprio modelo</RecipeLink> leva as mesmas edições aos registros de um sistema.

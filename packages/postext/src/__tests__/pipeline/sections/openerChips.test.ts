@@ -62,6 +62,11 @@ describe('a heading chip in a design-drawn opener (#1162)', () => {
     expect(defaultOpenerTitle(marked as never, '', undefined, 5)).toEqual({ titleText: 'A b', marked: 'A :chip[**x\\]**]{style="mark"} *b*', chips: true });
   });
 
+  it('writes the brackets of a title behind a backslash, so they read back as text (#1801)', () => {
+    const lines = [{ text: '[a](b) c', segments: [{ text: '[a](b)' }, { text: ' ' }, { text: 'c', italic: true }] }];
+    expect(defaultOpenerTitle(lines as never, '', undefined, 8)).toEqual({ titleText: '[a](b) c', marked: '\\[a\\](b) *c*' });
+  });
+
   it('reads a chip set alone on the first line of a heading', () => {
     const lines = [
       { text: CHIP_PLACEHOLDER, segments: [{ text: CHIP_PLACEHOLDER, chip: chip('///') }] },

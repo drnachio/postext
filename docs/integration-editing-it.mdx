@@ -1,0 +1,558 @@
+{/* docs/integration-editing-it.mdx */}
+
+export const metadata = {
+  title: 'Integrazione: modifica sulla pagina',
+  sidebarTitle: 'Modifica sulla pagina',
+  description: 'Scrivere sulla pagina impaginata con postext-viewer: l’impaginazione per la modifica, un cursore e i suoi tasti, una superficie di input per la tastiera, gli IME e gli appunti, le modifiche riportate come intervalli del Markdown, applyEdit e un editor di pagina per le applicazioni ospiti che tengono Markdown',
+  lang: 'it',
+  lastUpdated: '2026-12-06',
+  readingTime: '12 min',
+  order: 62,
+  parent: 'integration',
+  plainSummary: "Questa pagina è per gli sviluppatori. Spiega come le persone possono scrivere direttamente sulle pagine di un libro mostrato dentro un altro programma, come farebbero in un programma di videoscrittura. Fanno clic su una pagina, una linea che lampeggia mostra dove si trovano e ciò che digitano compare lì. Il programma che mostra le pagine tiene il testo e decide chi può cambiarlo. La pagina dice anche quanto è veloce tutto questo e che cosa fa di diverso ogni browser.",
+};
+
+# Modifica sulla pagina
+
+**Una persona fa clic su una pagina del libro e scrive lì. Il visualizzatore riceve i tasti e dice che cosa si voleva fare, come modifica del Markdown; l’applicazione ospite tiene il testo.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { createPageEditor } from 'postext-viewer/editor';
+
+const editor = await createPageEditor(document.getElementById('pages'), {
+  markdown,
+  config,
+  fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
+});
+
+editor.on('change', ({ markdown }) => save(markdown)); // l’archivio proprio dell’applicazione ospite
+```
+
+È un editor completo per un’applicazione ospite il cui documento è
+Markdown: un cursore dove la persona fa clic, i tasti freccia, la
+digitazione, Invio, Backspace, gli accenti e gli IME, gli appunti, grassetto
+e corsivo, annulla e ripeti, con l’impaginazione fatta in un worker.
+
+<CodePenExample name="page-editor" title="Postext · scrivere sulla pagina" description="Fai clic su una pagina e scrivi: un editor di pagina sul Markdown di un capitolo, con postext-viewer." height={640} />
+
+## Tre vie d’ingresso
+
+Un’applicazione ospite prende quanto il suo modello le consente.
+
+<table>
+  <thead>
+    <tr>
+      <th>L’applicazione ospite tiene</th>
+      <th>Usa</th>
+      <th>Scrive da sé</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Markdown, e vuole un editor</td>
+      <td><a href="#leditor-di-pagina"><code>createPageEditor</code></a></td>
+      <td>Il salvataggio, e ciò che mostra attorno alle pagine</td>
+    </tr>
+    <tr>
+      <td>Markdown, con un ciclo proprio (il suo worker, la sua cronologia)</td>
+      <td>Il visualizzatore con <code>editable</code>, e <a href="#le-modifiche-nel-markdown-applyedit"><code>applyEdit</code></a></td>
+      <td>L’impaginazione dopo ogni modifica e la cronologia di annullamento</td>
+    </tr>
+    <tr>
+      <td>Un albero, righe di un database, un documento condiviso</td>
+      <td>Il visualizzatore con <code>editable</code> e i suoi <a href="#la-superficie-di-input-e-levento-edit">eventi <code>edit</code></a></td>
+      <td>Ogni modifica come operazione sul suo modello, e il Markdown a partire dal modello</td>
+    </tr>
+  </tbody>
+</table>
+
+## Ciò che si digita ha un posto: l’impaginazione per la modifica
+
+L’impaginazione di un libro scarta ciò che la stampa non mostra: lo spazio
+alla fine di un paragrafo, il secondo di due spazi, un paragrafo vuoto. Chi
+li digita si aspetta che il cursore si muova. Un documento impaginato per la
+modifica li conserva:
+
+```js
+const doc = buildDocument({ markdown, editing: true }, config);
+// oppure, in un worker
+const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
+```
+
+Con `editing: true` gli spazi finali e quelli ripetuti occupano posto, un
+paragrafo vuoto è una riga su cui il cursore può stare, e lo è anche la riga
+dopo un’interruzione forzata alla fine di un paragrafo. Tutte le chiamate di
+geometria ne tengono conto (`caretRect`, `caretAt`, `rangeRects`).
+Nient’altro si sposta: lo stesso testo senza quegli spazi si impagina come
+si stampa, e l’uscita per la stampa, il PDF e l’EPUB si costruisce senza
+l’opzione.
+
+In Markdown un paragrafo vuoto sono due ritorni a capo in più:
+`One\n\n\n\nTwo` è One, un paragrafo vuoto e Two, e un testo che finisce con
+`\n\n` finisce con un paragrafo vuoto. Le celle di una tabella sono testo di
+una risorsa e non accolgono il cursore.
+
+## Il cursore e i suoi tasti
+
+`caret: true` disegna un cursore sulle pagine di qualsiasi visualizzatore;
+`editable: true` lo comprende. Un clic lo posa, un trascinamento seleziona a
+partire da lì, un doppio clic prende una parola e un triplo clic un
+paragrafo.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tasti</th>
+      <th>Spostamento</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>← → ↑ ↓</td>
+      <td>Un carattere o una riga, come li vede l’occhio: attraverso colonne e pagine, anche nel testo da destra a sinistra e in quello verticale. Una serie di ↑ e ↓ mantiene la sua colonna.</td>
+    </tr>
+    <tr>
+      <td>Opzione (macOS) o Ctrl + ← →, ↑ ↓</td>
+      <td>Una parola; un paragrafo</td>
+    </tr>
+    <tr>
+      <td>⌘ + ← → (macOS), Home, Fine</td>
+      <td>I due estremi della riga, come la spezza la pagina</td>
+    </tr>
+    <tr>
+      <td>Pag su, Pag giù</td>
+      <td>Una schermata</td>
+    </tr>
+    <tr>
+      <td>Maiusc con uno qualsiasi di questi</td>
+      <td>Estende la selezione</td>
+    </tr>
+    <tr>
+      <td>Seleziona tutto; Esc</td>
+      <td>Tutto il testo; la selezione si riduce al cursore</td>
+    </tr>
+  </tbody>
+</table>
+
+`viewer.caret` è `{ anchor, focus, affinity }`, offset nel Markdown;
+`setCaret(offset)` lo posa da codice e `caretchange` riporta ogni
+spostamento. `affinity` dice con quale riga resta il cursore quando una riga
+va a capo proprio al suo offset. Il visualizzatore scorre del minimo che
+serve a tenere in vista la riga del cursore. `--pv-caret` e
+`--pv-caret-width` ne definiscono l’aspetto.
+
+Un’applicazione ospite che deve acconsentire a ogni spostamento (un capitolo
+bloccato, una selezione condivisa con altri) ascolta `selectionrequest`,
+oppure imposta `controlledSelection` e risponde a ogni richiesta con
+`setSelection`; vedi
+[il visualizzatore di pagine](/it/docs/integration-viewer#la-selezione-in-mano-allapplicazione-ospite).
+
+## La superficie di input e l’evento `edit`
+
+```js
+const viewer = createViewer(el, { document: doc, markdown, editable: true });
+
+viewer.on('edit', (e) => {
+  // e.inputType: 'insertText', e.range: { start: 412, end: 412 }, e.text: 'a'
+});
+```
+
+Con `editable` il visualizzatore tiene il focus della tastiera in una
+superficie di input che mantiene sul cursore, così la finestra dell’IME, il
+menu degli accenti e il fumetto della dettatura si aprono dove la persona
+sta scrivendo. La superficie contiene il testo del paragrafo del cursore
+così come si legge: da lì un IME riconverte, una tastiera ricava le sue
+previsioni e un lettore di schermo legge a voce; `labels.input` le dà il
+nome.
+
+Il visualizzatore non cambia nulla del testo. Dice che cosa ha fatto la
+persona, e le pagine cambiano quando l’applicazione ospite consegna il
+documento successivo.
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Che cosa contiene</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>inputType</code></td>
+      <td>Il nome che la specifica Input Events dà alla modifica: <code>insertText</code>, <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> e i loro gemelli <code>Forward</code>, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code></td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td>Il Markdown che la modifica sostituisce: la selezione, oppure, a partire dal cursore, l’unità che una cancellazione prende (un carattere, una parola, la riga come la spezza la pagina)</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td>Il testo digitato o composto</td>
+    </tr>
+    <tr>
+      <td><code>dataTransfer</code></td>
+      <td>I dati degli appunti, per un incolla. Leggili dentro il gestore.</td>
+    </tr>
+    <tr>
+      <td><code>composing</code></td>
+      <td>È in corso una composizione e questo ne è uno stato</td>
+    </tr>
+    <tr>
+      <td><code>selection</code>, <code>pending</code></td>
+      <td>La selezione da cui è stato ricavato l’intervallo, e se era quella dell’applicazione ospite (vedi sotto)</td>
+    </tr>
+    <tr>
+      <td><code>preventDefault()</code></td>
+      <td>L’applicazione ospite rifiuta la modifica: un taglio allora non tocca gli appunti e una composizione viene chiusa</td>
+    </tr>
+  </tbody>
+</table>
+
+**Le composizioni.** Un IME, un tasto morto e il menu degli accenti
+compongono il testo per passi. Con `composition: 'steps'` (il valore
+predefinito) ogni stato arriva come un `edit` con `composing: true`: il
+primo sostituisce la selezione, ognuno dei successivi sostituisce ciò che ha
+messo il precedente, e l’ultimo è `insertFromComposition`. La pagina mostra
+allora il testo composto impaginato dove starà, sottolineato. Con
+`composition: 'commit'` viene comunicata solo la fine, come un’unica
+modifica, e nel frattempo è il visualizzatore a disegnare il testo composto
+sul cursore. Un’applicazione ospite che condivide il suo testo con altre
+persone che scrivono sceglie `'commit'`, così una parola composta a metà non
+arriva mai a loro.
+
+**Gli appunti.** Una copia e un taglio scrivono la selezione così come si
+legge (`text/plain`) e come Markdown (`text/markdown`). Un taglio viene
+prima comunicato come `deleteByCut`. Un incolla arriva con il `dataTransfer`
+degli appunti.
+
+**Un’impaginazione più lenta di un tasto.** Un’applicazione ospite che
+impagina in un worker ha già applicato la modifica al suo testo prima che le
+pagine la mostrino. Lo dice al visualizzatore con
+`setPendingSelection(selection)`, la selezione nel proprio testo. Fino al
+`setDocument` successivo le modifiche vengono comunicate rispetto a quella
+selezione con `pending: true`, una cancellazione senza testo selezionato
+porta il solo cursore (l’unità non si ricava da pagine rimaste indietro, e
+`applyEdit` la prende dal testo), e i tasti che muovono il cursore aspettano
+le pagine su cui si muovono. Così i tasti premuti a raffica mantengono il
+loro ordine.
+
+## Le modifiche nel Markdown: `applyEdit`
+
+```js
+import { applyEdit } from 'postext-viewer/markdown';
+
+viewer.on('edit', (e) => {
+  const done = applyEdit(markdown, e);
+  if (!done) return; // niente da cambiare
+  markdown = done.markdown;
+  const doc = buildDocument({ markdown, editing: true }, config);
+  viewer.setDocument(doc, { markdown, caret: done.selection, reveal: 'caret' });
+});
+```
+
+`applyEdit(markdown, edit, options?)` scrive una modifica nel Markdown come
+farebbe un word processor e restituisce
+`{ markdown, selection, edits, map }`, oppure null quando la modifica non
+cambia nulla. `edits` sono le sostituzioni fatte, e `map` porta qualsiasi
+altro offset del vecchio testo in quello nuovo con `mapOffset`
+([Ancore e modifiche](/it/docs/integration-anchors)).
+
+<table>
+  <thead>
+    <tr>
+      <th>Dove si trova il cursore</th>
+      <th>Che cosa fa Invio</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Un paragrafo</td>
+      <td>Lo divide in due</td>
+    </tr>
+    <tr>
+      <td>Un titolo</td>
+      <td>Il titolo tiene ciò che sta prima del cursore; un paragrafo prende il resto</td>
+    </tr>
+    <tr>
+      <td>Una voce di elenco</td>
+      <td>Apre la voce successiva; una voce vuota esce dall’elenco</td>
+    </tr>
+    <tr>
+      <td>Una citazione</td>
+      <td>La divide in due; una citazione vuota diventa un paragrafo</td>
+    </tr>
+    <tr>
+      <td>L’ultimo paragrafo, vuoto, di un riquadro</td>
+      <td>Esce dal riquadro</td>
+    </tr>
+    <tr>
+      <td>Un listato di codice</td>
+      <td>Aggiunge una riga</td>
+    </tr>
+  </tbody>
+</table>
+
+Al testo digitato viene applicato l’escape, così un asterisco digitato è un
+asterisco sulla pagina e una riga che comincia con `#` o `1.` resta un
+paragrafo (`escapeText` ed `escapeLine` lo fanno per gli inserimenti
+dell’applicazione ospite). Un Backspace all’inizio di un paragrafo lo unisce
+a quello precedente. `formatBold` e `formatItalic` racchiudono la selezione
+nei loro marcatori, oppure li tolgono da una selezione che li ha. Un incolla
+è testo semplice, a meno che `{ syntax: 'markdown' }` dica che il testo è
+Markdown.
+
+Limiti da conoscere: uno spazio digitato all’inizio di una riga è un rientro
+per il parser; un Backspace non toglie un’immagine, una tabella o una
+formula che sta tra due paragrafi.
+
+## L’editor di pagina
+
+`createPageEditor(element, options)` restituisce una promise che si risolve
+nell’editor quando la prima impaginazione è sulla pagina.
+
+<table>
+  <thead>
+    <tr>
+      <th>Opzione</th>
+      <th>Che cosa fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code>, <code>config</code>, <code>resources</code></td>
+      <td>Il capitolo, il suo progetto e le sue immagini e tabelle</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td>Le opzioni di <code>prepareFonts</code>, con il resolver che indica i file di ogni font. L’editor li carica per la pagina, li manda al worker e torna a chiedere quando viene digitato un carattere che il testo fino a quel momento non aveva (il suo file può essere un altro sottoinsieme della famiglia).</td>
+    </tr>
+    <tr>
+      <td><code>viewer</code></td>
+      <td>Opzioni per il visualizzatore: zoom, etichette, livelli, <code>spread</code>, <code>composition</code></td>
+    </tr>
+    <tr>
+      <td><code>worker</code></td>
+      <td>Un worker di impaginazione che l’applicazione ospite ha già in esecuzione; per impostazione predefinita l’editor ne avvia uno e lo chiude</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td><code>(content, config) =&gt; document</code>, o una promise che lo dà: l’impaginazione propria dell’applicazione ospite al posto di un worker</td>
+    </tr>
+    <tr>
+      <td><code>ahead</code></td>
+      <td><code>false</code> fa aspettare a ogni tasto la sua impaginazione. Per impostazione predefinita un tasto che lascia il paragrafo sulle stesse righe viene impaginato nel thread della pagina e mostrato subito, e l’impaginazione dello stesso testo fatta dal worker lo conferma.</td>
+    </tr>
+    <tr>
+      <td><code>onEdit</code></td>
+      <td>Riceve ogni modifica prima che venga applicata; <code>preventDefault()</code> la rifiuta</td>
+    </tr>
+    <tr>
+      <td><code>historyGroupMs</code>, <code>historyLimit</code></td>
+      <td>Quanto deve durare una pausa per chiudere una serie di battute come un solo passo di annullamento, e quanti passi si conservano</td>
+    </tr>
+  </tbody>
+</table>
+
+L’handle dell’editor: `viewer` (il visualizzatore stesso, per segni, livelli
+e zoom), `markdown`, `selection`, `canUndo`, `canRedo`, `apply(edit)` per i
+pulsanti dell’applicazione ospite, `undo()`, `redo()`,
+`setMarkdown(markdown, options?)`, `setConfig(config, resources?)`,
+`settled()` (una promise che si risolve quando le pagine hanno raggiunto il
+testo), `destroy()`, e gli eventi `change` (`markdown`, `selection`,
+`inputType`, `map`), `layout` ed `error`.
+
+```js
+bold.addEventListener('click', () => {
+  editor.apply({ inputType: 'formatBold' }); // la selezione, come ⌘B o Ctrl+B
+  editor.viewer.element.focus();
+});
+```
+
+Il testo è sempre quello dell’editor e le pagine lo seguono, una o due
+modifiche indietro mentre un’impaginazione è in corso; una serie di battute
+è un solo passo di annullamento. Una copia fatta da una pagina e incollata
+di nuovo conserva i suoi marcatori, perché porta con sé il suo Markdown.
+
+In React, `<PageEditor>` sta in `postext-viewer/editor/react`, separato da
+`postext-viewer/react`, così un’applicazione ospite che usa solo
+`<PostextViewer>` non carica nessun worker di impaginazione:
+
+```jsx
+import { PageEditor } from 'postext-viewer/editor/react';
+
+<PageEditor markdown={initial} config={config} fonts={fonts}
+  onChange={({ markdown }) => save(markdown)} style={{ height: '80vh' }} />
+```
+
+## Che cosa resta all’applicazione ospite
+
+Come nel resto dell’[API di integrazione](/it/docs/integration), Postext dà
+la meccanica e non tiene alcun record.
+
+- **Il documento.** Il visualizzatore non cambia mai il testo. Anche
+  l’editor di pagina si limita a tenere il Markdown che l’applicazione
+  ospite gli ha dato e a riportare ogni cambiamento.
+- **Chi può modificare, e che cosa.** Qui non ci sono ruoli. Un’applicazione
+  ospite rifiuta una modifica con `preventDefault()` (in `onEdit` o
+  sull’`edit` del visualizzatore), e disattiva la scrittura per un lettore
+  con `setOptions({ editable: false })`.
+- **Annulla.** `historyUndo` e `historyRedo` sono modifiche come le altre.
+  L’editor di pagina vi risponde dalla propria cronologia; un’applicazione
+  ospite con un modello proprio vi risponde dalla cronologia di quel
+  modello.
+- **Suggerimenti, commenti, salvataggio.** Una parola barrata, una nota a
+  margine e una revisione tracciata sono [segni](/it/docs/integration-marks)
+  che l’applicazione ospite disegna a partire dai propri record.
+
+## Un albero o un documento condiviso come modello
+
+Un’applicazione ospite il cui documento è un albero di nodi o le righe di un
+database se lo tiene. Scrive il Markdown a partire dal modello, ricorda dove
+comincia lì dentro il testo di ogni nodo e rilegge ogni `edit` attraverso
+quella tabella:
+
+```js
+viewer.on('edit', (e) => {
+  const from = locate(e.range.start); // { node, offset } nel modello dell’applicazione ospite
+  const to = locate(e.range.end);
+  if (!mayEdit(from.node, to.node)) return e.preventDefault();
+  model.replace(from, to, e); // dividere, unire o cambiare nodi: le operazioni proprie dell’applicazione ospite
+  const markdown = write(model);
+  viewer.setDocument(layOut(markdown), { markdown, caret: caretOf(model), reveal: 'caret' });
+});
+```
+
+Dentro un nodo il cui testo è Markdown in linea, `applyEdit` sul testo di
+quel nodo si occupa dell’escape, dei formati e dell’unità di una
+cancellazione. Scegli `composition: 'commit'`, così ogni parola composta è
+una sola operazione.
+
+Per un documento scritto da più persone (un CRDT, trasformazioni
+operazionali), il documento condiviso resta quello che fa fede e l’editor
+di pagina ne è la vista. Le modifiche locali escono da `change`, o da `onEdit`
+quando è l’applicazione ospite ad applicarle. Le modifiche remote entrano
+con `setMarkdown(next, { history: 'keep' })`, che porta il cursore locale
+attraverso il cambiamento. Ogni `change` ha una `map`, così i cursori delle
+altre persone seguono con `mapOffset` e un
+[livello dell’applicazione ospite](/it/docs/integration-viewer#livelli-dellapplicazione-ospite)
+li disegna con `caretRect`.
+
+## Tempi
+
+Misurati in Chrome 158 su un Apple M4, con le verifiche del repository
+(`packages/postext-viewer/e2e`).
+
+<table>
+  <thead>
+    <tr>
+      <th>Che cosa</th>
+      <th>Tempo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument</code> su un capitolo di 27 pagine con una pagina cambiata, senza il disegno</td>
+      <td>0,7 ms</td>
+    </tr>
+    <tr>
+      <td>Il disegno della pagina cambiata</td>
+      <td>1,1 ms</td>
+    </tr>
+    <tr>
+      <td>Il confronto di 27 pagine intere, per un’applicazione ospite che costruisce documenti interi</td>
+      <td>3,0 ms</td>
+    </tr>
+    <tr>
+      <td>L’impaginazione nel worker dopo un tasto, un capitolo di 5 pagine e 11.000 caratteri</td>
+      <td>20 ms</td>
+    </tr>
+    <tr>
+      <td>Lo stesso su un capitolo di 7 pagine</td>
+      <td>da 19 a 32 ms</td>
+    </tr>
+    <tr>
+      <td>Lo stesso su un capitolo di 39 pagine</td>
+      <td>da 83 a 110 ms</td>
+    </tr>
+    <tr>
+      <td>L’editor di pagina, da un tasto al frame che ne mostra la lettera, su un capitolo di 27 pagine: i tasti impaginati in anticipo (169 su 200)</td>
+      <td>7,0 ms di mediana, 14,3 ms al 95º percentile</td>
+    </tr>
+    <tr>
+      <td>Lo stesso per i tasti che hanno aspettato il worker (31 su 200)</td>
+      <td>26,4 ms di mediana, 46,2 ms al 95º percentile</td>
+    </tr>
+    <tr>
+      <td>Lo stesso per tutti i tasti con <code>ahead: false</code></td>
+      <td>26,5 ms di mediana, 35,3 ms al 95º percentile</td>
+    </tr>
+  </tbody>
+</table>
+
+Le ultime tre righe sono 200 caratteri digitati al ritmo di quindici al
+secondo con veri eventi di tastiera, su uno schermo a 60 Hz: nessuno è
+andato perso, e nessun frame ha mostrato il cursore lontano dall’ultima
+lettera digitata.
+
+Un’applicazione ospite che applica da sé le modifiche ha un’impaginazione
+del capitolo tra un tasto e la sua lettera: due o tre frame a 60 Hz su un
+capitolo di lunghezza normale, di più su uno molto lungo. L’editor di pagina
+accorcia questo tempo per i tasti che lasciano il paragrafo sulle stesse
+righe, che sono la maggior parte. Impagina il paragrafo nel thread della
+pagina con `createLayoutAhead` di `postext`, ne disegna l’area e lascia che
+l’impaginazione del worker lo confermi. Un tasto che aggiunge o toglie una
+riga, Invio, un titolo e un paragrafo che il motore bilancia rispetto alla
+sua colonna aspettano il worker. In entrambi i casi, impagina il capitolo
+che si sta scrivendo e non il libro intero, e dai alle build del worker una
+`tapesKey`, così ognuna parte dalla precedente.
+
+## Browser
+
+<table>
+  <thead>
+    <tr>
+      <th>Browser</th>
+      <th>La superficie</th>
+      <th>Che cosa cambia</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Chrome ed Edge, dalla 121</td>
+      <td>Un <code>EditContext</code>: nessun elemento modificabile nella pagina</td>
+      <td>Il testo arriva dal contesto senza eventi di input; il visualizzatore dice al browser dove sono il cursore e il testo composto, per la finestra dell’IME.</td>
+    </tr>
+    <tr>
+      <td>Firefox</td>
+      <td>Un elemento modificabile fuori vista, sul cursore</td>
+      <td>L’elemento contiene il paragrafo del cursore, e gli eventi di input del browser vengono comunicati come modifiche invece di essergli applicati.</td>
+    </tr>
+    <tr>
+      <td>Safari</td>
+      <td>Lo stesso elemento</td>
+      <td>Manda gli eventi di input di una composizione dopo che la composizione è finita; il visualizzatore scarta ciò che non dice niente di nuovo.</td>
+    </tr>
+  </tbody>
+</table>
+
+Nessun browser manda un evento di input per ciascuno tra grassetto, corsivo,
+annulla e ripeti, né per un Invio o un Backspace su cui l’elemento non ha
+nulla da fare. Il visualizzatore li ricava dai tasti, così un’applicazione
+ospite riceve lo stesso elenco di modifiche nei tre browser.
+
+`inputSurface: 'element'` chiede l’elemento ovunque. Chrome 158 è stato
+verificato su entrambe le strade con tasti, tasti morti, un IME giapponese e
+gli appunti. Firefox 158 è stato verificato con un puntatore e con i tasti:
+posare il cursore, digitare, Invio, Backspace e le frecce. L’ordine degli
+eventi di Safari è coperto dai test di ordinamento del pacchetto, e su
+Safari stesso non è stata fatta alcuna prova.
+
+## Nel Ricettario
+
+- [Scrivere sulla pagina](/it/cookbook/writing-on-the-page): un editor di pagina con la barra degli strumenti di un’applicazione ospite.
+- [Le modifiche della pagina nel tuo modello](/it/cookbook/edits-into-your-own-model): le righe di un database tenute come documento.
+- [Due cursori sulla stessa pagina](/it/cookbook/two-carets-on-one-page): il cursore di un’altra persona portato attraverso ogni modifica.

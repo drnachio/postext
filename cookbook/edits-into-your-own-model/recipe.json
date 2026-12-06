@@ -1,0 +1,101 @@
+{
+  "$schema": "../recipe.schema.json",
+  "schemaVersion": 1,
+  "number": 228,
+  "status": "published",
+  "chapter": "cms",
+  "order": 160,
+  "level": 3,
+  "genres": [
+    "manual"
+  ],
+  "outputs": [
+    "canvas",
+    "live"
+  ],
+  "features": {
+    "primary": [
+      "page-editing"
+    ],
+    "also": [
+      "page-viewer",
+      "font-loading",
+      "opener-design",
+      "heading-attributes",
+      "running-heads",
+      "mirrored-margins",
+      "color-palette"
+    ]
+  },
+  "answers": [
+    "Q263"
+  ],
+  "gotchas": [],
+  "related": [
+    "writing-on-the-page",
+    "two-carets-on-one-page",
+    "applying-accepted-edits",
+    "selection-as-markdown-range"
+  ],
+  "engine": {
+    "postext": "1.106.0"
+  },
+  "kit": [
+    "core",
+    "fonts",
+    "viewer",
+    "shots"
+  ],
+  "sample": {
+    "locales": [
+      "en",
+      "es"
+    ]
+  },
+  "capture": {
+    "hero": 1,
+    "card": "screenshot",
+    "selector": "#pages",
+    "viewport": {
+      "width": 1200,
+      "height": 900
+    },
+    "pages": "all",
+    "shots": [
+      {},
+      {
+        "state": "typed"
+      },
+      {
+        "state": "split"
+      }
+    ],
+    "doc": "first"
+  },
+  "credits": {
+    "authors": [
+      {
+        "name": "Ignacio Ferro",
+        "github": "drnachio"
+      }
+    ],
+    "text": [],
+    "images": [],
+    "fonts": [
+      {
+        "family": "Newsreader",
+        "license": "OFL-1.1"
+      },
+      {
+        "family": "Barlow Condensed",
+        "license": "OFL-1.1"
+      }
+    ]
+  },
+  "license": {
+    "code": "MIT",
+    "content": "CC-BY-4.0"
+  },
+  "created": "2026-12-06",
+  "updated": "2026-12-06"
+}

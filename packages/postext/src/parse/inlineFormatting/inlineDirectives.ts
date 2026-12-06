@@ -9,7 +9,7 @@ import type { Dimension, TabStop } from '../../types.js';
 import { parseLengthText, tabStopFromAttrs } from '../../defaults/text/tabStops.js';
 import { bracketTextEnd, dataRanges } from './breaks.js';
 import { nextBraced } from './crossRefs.js';
-import { CODE_SPAN_RE, type InlineFormatOptions } from './markup.js';
+import { CODE_SPAN_RE, restoreEscapes, type InlineFormatOptions } from './markup.js';
 import { parseInlineFormatting, protectDollarEscapes } from './parse.js';
 
 /** Atomic plain-text placeholder for an inline colour swatch span
@@ -163,7 +163,7 @@ function readIcon(text: string, index: number): { end: number; color: string; ic
   while (close < text.length && text[close] !== '}' && text[close] !== '\n') close++;
   if (text[close] !== '}') return null;
   const attrs = parseDirectiveAttrs(text.slice(read.at + 2, close));
-  const alt = text.slice(from, read.at).replace(/\\([[\]])/g, '$1').replace(/\s+/g, ' ').trim();
+  const alt = restoreEscapes(text.slice(from, read.at).replace(/\\([[\]])/g, '$1')).replace(/\s+/g, ' ').trim();
   const resource = attrs.resource?.trim();
   const glyph = attrs.glyph;
   const lineRaw = attrs.line?.trim().toLowerCase();
