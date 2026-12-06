@@ -509,13 +509,15 @@ Ein eigenes Profil des Buchs kann dieselben Regeln tragen. Sie sind optional, un
 
 ### Bogenmaße, Hilfslinien und ein Proof
 
-Der Abschnitt **Bogen** im Bedienfeld Umschlag nennt die Maße des Bogens wie der Rechner einer Print-on-Demand-Plattform: die Seitenzahl, den ganzen Bogen, den Rücken und jede Fläche, in Millimetern, Zoll oder Pixeln bei 300 dpi. **Hilfslinien zeigen** zeichnet Beschnitt, Falze und Flächenkanten, Sicherheitsbereiche und das Strichcode-Feld über den Bogen, jede Gruppe mit eigenem Schalter. So lässt sich die Gestaltung mit der Vorlage der Plattform vergleichen, ohne das Gestaltungswerkzeug zu öffnen.
+Der Abschnitt **Bogen** im Bedienfeld Umschlag nennt die Maße des Bogens wie der Rechner einer Print-on-Demand-Plattform: die Seitenzahl, den ganzen Bogen, den Rücken und jede Fläche, in Millimetern, Zoll oder Pixeln bei 300 dpi. **Hilfslinien zeigen** zeichnet Beschnitt, Falze und Flächenkanten, Sicherheitsbereiche und das Strichcode-Feld über den Bogen, jede Gruppe mit eigenem Schalter. So lässt sich die Gestaltung mit der Vorlage der Plattform vergleichen, ohne das Gestaltungswerkzeug zu öffnen. Ein fünfter Schalter, **Rand der Beschnittzugabe**, zeichnet den äußeren Rand des Bogens, an dem die Beschnittzugabe endet. Er ist aus, bis er eingeschaltet wird: Bogen und Proof zeigen die vier anderen Gruppen, solange er nicht verlangt wird.
 
 **Proof als PNG** unter **Dateien für die Druckerei** schreibt den ganzen Bogen mit 300 dpi, darüber die eingeschalteten Hilfslinien. Legen Sie ihn zum Vergleich neben die Vorlage der Plattform. Die Kommandozeile schreibt denselben Proof mit `--guides`:
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
+
+Mit `--bleed-guide` trägt der Proof auch den Rand der Beschnittzugabe.
 
 ### Der Shop-Eintrag des Buchs
 
@@ -539,7 +541,9 @@ description: <p>On an island with one road and one light, the keeper has gone mi
 - Ein Schlüsselwort, das ein anderes wiederholt (der Shop behandelt Plural und Großschreibung gleich), eines, das nur Wörter aus Titel oder Autor wiederholt, und eines mit einer Werbeaussage oder einem Programmnamen, den die Plattform nicht erlaubt (`bestseller`, `#1`, `Kindle Unlimited`…).
 - Eine zu lange Beschreibung (KDP: 4.000 Zeichen, Tags eingerechnet), ein Tag, den die Plattform nicht annimmt (KDP nimmt `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`), und eine Web- oder E-Mail-Adresse.
 
-Der Abschnitt **Shop-Eintrag** im Bedienfeld Umschlag zeigt die Schlüsselwörter mit ihrer Größe in Bytes und die Beschreibung mit dem Teil, den ein Handy vor dem Link „Mehr lesen“ zeigt. Die Schlüsselwörter gehen auch ins EPUB ein, je eines als `dc:subject`. Ein Profil des Buchs kann in `listing` eigene Regeln tragen: `platform` (der Name, den die Prüfungen nennen), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) und `bannedTerms`.
+Der Abschnitt **Shop-Eintrag** im Bedienfeld Umschlag zeigt die Schlüsselwörter mit ihrer Größe in Bytes und die Beschreibung mit dem Teil, den ein Handy vor dem Link „Mehr lesen“ zeigt. Die Schlüsselwörter gehen auch ins EPUB ein, je eines als `dc:subject`. Ein Profil des Buchs kann in `listing` eigene Regeln tragen: `platform` (der Name, den die Prüfungen nennen), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) und `bannedTerms`.
+
+Auch IngramSpark und Lulu veröffentlichen Regeln für den Shop-Eintrag, und `postext/production` hält sie als `INGRAM_LISTING` und `LULU_LISTING` bereit. IngramSpark zählt die Schlüsselwörter als eine Zeile, durch Semikolons getrennt, mit höchstens 500 Zeichen (`keywords.maxLineChars`), und nimmt eine vollständige Beschreibung von 4.000 Bytes (`description.maxBytes`) mit den Tags `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` und `ul`. Lulu nimmt Schlüsselwörter mit weniger als 50 Zeichen (`keywords.maxChars`: 49), eine Beschreibung von mindestens 50 Zeichen ohne Leerzeichen (`description.minChars`) und keinen HTML-Tag. Die Zahlen stammen aus den Hilfeseiten der Plattformen, gelesen im Dezember 2026. Die eingebauten Profile von IngramSpark und Lulu tragen diese Regeln nicht, sodass ein Buch, das schon geprüft wurde, dieselben Prüfungen erhält: Setzen Sie sie im `listing` eines Profils des Buchs, oder fragen Sie sie im Code mit `listingRulesOf(profile)` ab.
 
 ## Die Prüfungen
 
@@ -570,6 +574,7 @@ Beim Aufbau eines Umschlags wird gemeldet, was sich nicht wie verlangt umsetzen 
     <tr><td><code>coverBarcodeZoneBusy</code></td><td>Elemente der Gestaltung liegen im Strichcode-Feld der Plattform, das sie verdecken wird.</td></tr>
     <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Die Schlüsselwörter des Shop-Eintrags verstoßen gegen die Regeln der Plattform (<a href="#der-shop-eintrag-des-buchs">Der Shop-Eintrag des Buchs</a>).</td></tr>
     <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>Die Beschreibung des Shop-Eintrags ist zu lang, nutzt einen Tag, den die Plattform nicht annimmt, oder enthält eine Adresse.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>Auf einer Plattform, die so zählt: ein Schlüsselwort über seiner Größe in Zeichen, die Schlüsselwörter in einer Zeile über deren Größe, eine Beschreibung über ihrer Größe in Bytes oder unter ihrer Mindestlänge.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>Das Buch hat keine solche Ausgabe oder die Ausgabe keinen solchen Bogen.</td></tr>
   </tbody>
 </table>
@@ -608,7 +613,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` wählt die Ausgabe (standardmäßig die erste), `--sheet` den Bogen (`cover`, `jacket`, `endpaper-front` oder `endpaper-back`). Ein Pfad auf `.png`, `.jpg` oder `.webp` oder `--format` malt eine Fläche statt des PDFs: die Vorderseite, es sei denn, `--zone` nennt eine andere (`back`, `spine`, `flapFront`, `flapBack` oder `sheet` für den ganzen Bogen). Die PDF-Optionen (`--color-space`, `--pdfx`, `--profile` und die übrigen) gelten wie bei `postext pdf`. Mit `--json` enthält das Ergebnis einen Eintrag `cover` mit der Ausgabe, dem Bogen und seinen Maßen in mm (`widthMm`, `heightMm`, `spineMm`), um den berechneten Rücken mit dem der Druckerei zu vergleichen. `--guides` malt den ganzen Bogen mit dem angegebenen `--dpi` als Proof, mit Beschnitt, Falzen, Sicherheitsbereichen und Strichcode-Feld. Siehe [Kommandozeile](/de/docs/command-line).
+`--print-version` wählt die Ausgabe (standardmäßig die erste), `--sheet` den Bogen (`cover`, `jacket`, `endpaper-front` oder `endpaper-back`). Ein Pfad auf `.png`, `.jpg` oder `.webp` oder `--format` malt eine Fläche statt des PDFs: die Vorderseite, es sei denn, `--zone` nennt eine andere (`back`, `spine`, `flapFront`, `flapBack` oder `sheet` für den ganzen Bogen). Die PDF-Optionen (`--color-space`, `--pdfx`, `--profile` und die übrigen) gelten wie bei `postext pdf`. Mit `--json` enthält das Ergebnis einen Eintrag `cover` mit der Ausgabe, dem Bogen und seinen Maßen in mm (`widthMm`, `heightMm`, `spineMm`), um den berechneten Rücken mit dem der Druckerei zu vergleichen. `--guides` malt den ganzen Bogen mit dem angegebenen `--dpi` als Proof, mit Beschnitt, Falzen, Sicherheitsbereichen und Strichcode-Feld. `--bleed-guide` malt diesen Proof zusätzlich mit dem Rand der Beschnittzugabe. Siehe [Kommandozeile](/de/docs/command-line).
 
 ## Im Code
 
@@ -647,6 +652,7 @@ Der Rest des Moduls legt jeden Schritt offen:
 - **Die Gestaltung**: `coverPage` stellt die Seitenvorlage eines Bogens zusammen, `coverSource` das Markdown, aus dem er gesetzt wird, `coverZoneBox` den Rahmen einer Zone, `placeCoverElement` und `coverElementRect` die Stelle eines Elements, `basicShape`, `pathData` und `flattenCoverPath` seine Formen; `coverSheetNames` und `coverDesignFor` die Gestaltung, die ein Bogen erhält, und `withCatalogue` und `expandCatalogueText` die Bilder und Zeilen des Katalogs.
 - **Profile und Einstellungen**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` und `readProductionConfig`, das einen `production`-Block aus nicht vertrauenswürdigen Daten liest und meldet, was es verworfen hat.
 - **Folio**: `folioOfBook` liefert die Folio-Einstellungen mit der Bindung der ersten Ausgabe, `productionFolioBinding` und `folioVersionOf` die einer gewählten Ausgabe.
+- **Print-on-Demand**: `versionSheets(…).spine.source`, bei einem gebauten Umschlag unter `cover.sheets.spine.source`, sagt, woher der Rücken kommt: `'override'` (das `spineOverride` der Ausgabe), `'estimate'` (ein Profil mit `spineEstimated`), `'pageCaliper'`, `'spineTable'` oder `'paper'` (das Papier des Buchs). `isPrintOnDemandProfile` sagt, ob ein Profil das einer Plattform ist: ein eingebautes oder eine Kopie des Buchs unter anderer id, erkennbar an den Plattformfeldern, die sie behält (`pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` oder `listing`). `coverGuideShapes` liefert die Hilfslinien eines Bogens in mm, `paintGuides` zeichnet sie auf ein Canvas. Die Gruppen sind `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`). Ein Aufruf, der keine nennt, erhält `DEFAULT_GUIDE_FAMILIES`, die ersten vier: `bleed`, der äußere Rand des Bogens, wird nur auf Wunsch gezeichnet. `lintListing` prüft einen Shop-Eintrag gegen die Regeln eines Profils, und `listingReading` gibt zurück, was diese Prüfungen gezählt haben: jedes Schlüsselwort mit seinen Bytes, seinen Zeichen und seinen Grenzen, die Beschreibung mit ihren Zählungen und dem Teil, der vor dem Umbruch zu sehen ist, und jede Prüfung zu einem Schlüsselwort mit dem `index` dieses Schlüsselworts.
 
 ## In einer `.postext`-Datei
 

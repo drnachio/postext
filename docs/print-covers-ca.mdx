@@ -509,13 +509,15 @@ Un perfil del mateix llibre pot portar les mateixes regles. Són opcionals, i la
 
 ### Les mides del plec, les guies i una prova
 
-La secció **Plec** del tauler Coberta dona les mides del plec com una calculadora d'impressió sota demanda: el nombre de pàgines, el plec sencer, el llom i cada zona, en mil·límetres, polzades o píxels a 300 ppp. **Mostra les guies** dibuixa sobre el plec el tall, els plegats i les vores de les zones, les àrees segures i la caixa del codi de barres, cada família amb el seu interruptor, per comprovar el disseny amb la plantilla de la plataforma sense tenir obert el dissenyador.
+La secció **Plec** del tauler Coberta dona les mides del plec com una calculadora d'impressió sota demanda: el nombre de pàgines, el plec sencer, el llom i cada zona, en mil·límetres, polzades o píxels a 300 ppp. **Mostra les guies** dibuixa sobre el plec el tall, els plegats i les vores de les zones, les àrees segures i la caixa del codi de barres, cada família amb el seu interruptor, per comprovar el disseny amb la plantilla de la plataforma sense tenir obert el dissenyador. Un cinquè interruptor, **Vora del sang**, dibuixa la vora exterior del plec, on s'acaba el sang. Està apagat fins que s'activa, de manera que el plec i la prova mostren les altres quatre famílies si no es demana.
 
 **Prova PNG**, a **Fitxers per a la impremta**, escriu el plec sencer a 300 ppp amb les guies activades dibuixades a sobre. Posa-la al costat de la plantilla de la plataforma per comparar-les. La línia d'ordres escriu la mateixa prova amb `--guides`:
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
+
+Amb `--bleed-guide` la prova porta també la vora del sang.
 
 ### La fitxa de venda
 
@@ -539,7 +541,9 @@ description: <p>On an island with one road and one light, the keeper has gone mi
 - Una paraula clau que en repeteix una altra (per a la botiga, un plural o una majúscula no la fan diferent), una que només repeteix paraules del títol o de l'autor, i una amb una promesa o el nom d'un programa que la plataforma no permet (`bestseller`, `#1`, `Kindle Unlimited`…).
 - Una descripció que passa de la seva llargada (KDP: 4.000 caràcters, etiquetes incloses), una etiqueta que la plataforma no admet (KDP admet `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) i una adreça web o de correu.
 
-La secció **Fitxa de venda** del tauler Coberta mostra les paraules clau amb la seva mida en bytes, i la descripció amb el que un mòbil ensenya abans de l'enllaç **Llegeix-ne més**. Les paraules clau també passen a l'EPUB, cadascuna en un `dc:subject`. Un perfil del llibre pot portar les seves pròpies regles a `listing`: `platform` (el nom que donen les revisions), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) i `bannedTerms`.
+La secció **Fitxa de venda** del tauler Coberta mostra les paraules clau amb la seva mida en bytes, i la descripció amb el que un mòbil ensenya abans de l'enllaç **Llegeix-ne més**. Les paraules clau també passen a l'EPUB, cadascuna en un `dc:subject`. Un perfil del llibre pot portar les seves pròpies regles a `listing`: `platform` (el nom que donen les revisions), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) i `bannedTerms`.
+
+IngramSpark i Lulu també publiquen regles per a la fitxa, i `postext/production` les té a `INGRAM_LISTING` i `LULU_LISTING`. IngramSpark compta les paraules clau com una sola línia unida amb punt i coma, de 500 caràcters com a màxim (`keywords.maxLineChars`), i admet una descripció completa de 4.000 bytes (`description.maxBytes`) amb les etiquetes `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` i `ul`. Lulu admet paraules clau de menys de 50 caràcters (`keywords.maxChars`: 49), una descripció de 50 caràcters com a mínim sense comptar els espais (`description.minChars`) i cap etiqueta HTML. Les xifres es van llegir a les pàgines d'ajuda de cada plataforma el desembre de 2026. Els perfils d'IngramSpark i Lulu que porta Postext no tenen aquestes regles, de manera que un llibre que ja es revisava rep les mateixes revisions: posa-les al `listing` d'un perfil del llibre, o demana-les des del codi amb `listingRulesOf(profile)`.
 
 ## Les revisions
 
@@ -570,6 +574,7 @@ En compondre una coberta s'informa del que no s'ha pogut fer com es demanava. El
     <tr><td><code>coverBarcodeZoneBusy</code></td><td>Hi ha elements del disseny dins la caixa del codi de barres de la plataforma, que els taparà.</td></tr>
     <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Les paraules clau de la fitxa incompleixen les regles de la plataforma (<a href="#la-fitxa-de-venda">La fitxa de venda</a>).</td></tr>
     <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>La descripció de la fitxa és massa llarga, fa servir una etiqueta que la plataforma no admet o conté una adreça.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>En una plataforma que compta així: una paraula clau que passa de la seva mida en caràcters, les paraules clau en una línia que passen de la seva, una descripció que passa de la seva mida en bytes o que no arriba a la llargada mínima.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>El llibre no té aquesta versió, o la versió no té aquest plec.</td></tr>
   </tbody>
 </table>
@@ -608,7 +613,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` tria la versió (la primera per defecte) i `--sheet` el plec (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Un camí que acaba en `.png`, `.jpg` o `.webp`, o `--format`, pinta una zona en lloc del PDF: la coberta, tret que `--zone` n'anomeni una altra (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` per al plec sencer). Les opcions del PDF (`--color-space`, `--pdfx`, `--profile` i les altres) s'apliquen com a `postext pdf`. Amb `--json`, el resultat porta una entrada `cover` amb la versió, el plec i les seves mides en mm (`widthMm`, `heightMm`, `spineMm`), per comparar el llom calculat amb el de la impremta. `--guides` pinta el plec sencer al `--dpi` indicat amb el tall, els plegats, les àrees segures i la caixa del codi de barres, com a prova. Vegeu [Línia d'ordres](/ca/docs/command-line).
+`--print-version` tria la versió (la primera per defecte) i `--sheet` el plec (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Un camí que acaba en `.png`, `.jpg` o `.webp`, o `--format`, pinta una zona en lloc del PDF: la coberta, tret que `--zone` n'anomeni una altra (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` per al plec sencer). Les opcions del PDF (`--color-space`, `--pdfx`, `--profile` i les altres) s'apliquen com a `postext pdf`. Amb `--json`, el resultat porta una entrada `cover` amb la versió, el plec i les seves mides en mm (`widthMm`, `heightMm`, `spineMm`), per comparar el llom calculat amb el de la impremta. `--guides` pinta el plec sencer al `--dpi` indicat amb el tall, els plegats, les àrees segures i la caixa del codi de barres, com a prova. `--bleed-guide` pinta aquesta prova amb la vora del sang, a més. Vegeu [Línia d'ordres](/ca/docs/command-line).
 
 ## Des del codi
 
@@ -647,6 +652,7 @@ La resta del mòdul exposa cada pas:
 - **El disseny**: `coverPage` compon la plantilla de pàgina d'un plec, `coverSource` el Markdown amb què es maqueta, `coverZoneBox` la caixa d'una zona, `placeCoverElement` i `coverElementRect` la posició d'un element, i `basicShape`, `pathData` i `flattenCoverPath` les seves formes; `coverSheetNames` i `coverDesignFor` el disseny que pren un plec, i `withCatalogue` i `expandCatalogueText` les imatges i les línies del catàleg.
 - **Perfils i configuració**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` i `readProductionConfig`, que llegeix un bloc `production` de dades no fiables i informa del que ha descartat.
 - **Folio**: `folioOfBook` dona la configuració de Folio amb l'enquadernació de la primera versió, i `productionFolioBinding` i `folioVersionOf` la d'una versió triada.
+- **Impressió sota demanda**: `versionSheets(…).spine.source`, que una coberta construïda porta a `cover.sheets.spine.source`, diu d'on ha sortit el llom: `'override'` (el `spineOverride` de la versió), `'estimate'` (un perfil amb `spineEstimated`), `'pageCaliper'`, `'spineTable'` o `'paper'` (el paper del llibre). `isPrintOnDemandProfile` diu si un perfil és d'una plataforma: un dels que porta Postext, o una còpia del llibre amb un altre id, que es reconeix pels camps de plataforma que conserva (`pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` o `listing`). `coverGuideShapes` dona les guies d'un plec en mm i `paintGuides` les dibuixa en un canvas. Les famílies són `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`). Una crida que no en nomena cap rep `DEFAULT_GUIDE_FAMILIES`, les quatre primeres: `bleed`, la vora exterior del plec, només es dibuixa quan es demana. `lintListing` revisa una fitxa amb les regles d'un perfil, i `listingReading` torna el que han comptat aquestes revisions: cada paraula clau amb els seus bytes, els seus caràcters i els seus límits, la descripció amb els seus comptes i la part que es veu abans del tall, i cada revisió sobre una paraula clau amb l'`index` d'aquesta paraula.
 
 ## En un fitxer `.postext`
 

@@ -195,6 +195,7 @@ postext cover book.postext -o front.jpg --dpi 300
 - `--sheet cover|jacket|endpaper-front|endpaper-back`：用紙（既定は`cover`）。
 - パスが`.png`、`.jpg`、`.webp`で終わるか`--format`を指定すると、PDFを書く代わりに1つの面を描きます。`--zone`で`back`、`spine`、`flapFront`、`flapBack`、全体なら`sheet`を指定しない限り表1です。`--dpi`と`--quality`は`image`と同じように使えます。
 - `--guides`（画像のパスと一緒に）：用紙全体を確認用に、仕上がり線、折り目、安全領域、バーコードの枠を描いて`--dpi`で書き出します。
+- `--bleed-guide`（画像のパスと一緒に）：同じ確認用の画像に、塗り足しの端、つまり用紙の外側の端も描きます。`--guides`だけでは描きません。
 - `pdf`のオプション（`--pdfx`、`--profile`、`--color-space`など）はPDFに使えます。
 
 表紙のチェック（文字を入れるには細すぎる背、折丁で増えた白ページ、無効なISBN、プリント・オン・デマンドのプラットフォームの範囲外のページ数、販売ページのキーワードと内容紹介）は警告として出力されます。

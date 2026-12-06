@@ -509,13 +509,15 @@ Un profilo del libro può avere le stesse regole. Sono facoltative, e la copia d
 
 ### Le misure del foglio, le guide e una prova
 
-La sezione **Foglio** del pannello Copertina dà le misure del foglio come un calcolatore di stampa su richiesta: il numero di pagine, il foglio intero, il dorso e ogni pannello, in millimetri, pollici o pixel a 300 dpi. **Mostra le guide** disegna sul foglio il taglio, le pieghe e i bordi dei pannelli, le aree di sicurezza e il riquadro del codice a barre, ogni famiglia con il suo interruttore, così la grafica si confronta con il modello della piattaforma senza aprire l’editor grafico.
+La sezione **Foglio** del pannello Copertina dà le misure del foglio come un calcolatore di stampa su richiesta: il numero di pagine, il foglio intero, il dorso e ogni pannello, in millimetri, pollici o pixel a 300 dpi. **Mostra le guide** disegna sul foglio il taglio, le pieghe e i bordi dei pannelli, le aree di sicurezza e il riquadro del codice a barre, ogni famiglia con il suo interruttore, così la grafica si confronta con il modello della piattaforma senza aprire l’editor grafico. Un quinto interruttore, **Bordo dell’abbondanza**, disegna il bordo esterno del foglio, dove finisce l’abbondanza. Resta spento finché non lo si attiva, quindi il foglio e la prova mostrano le altre quattro famiglie, a meno che non lo si chieda.
 
 **Prova PNG**, in **File per la tipografia**, scrive il foglio intero a 300 dpi con le guide attive disegnate sopra. Mettila accanto al modello della piattaforma per confrontarli. La riga di comando scrive la stessa prova con `--guides`:
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
+
+Con `--bleed-guide` la prova porta anche il bordo dell’abbondanza.
 
 ### La scheda di vendita
 
@@ -539,7 +541,9 @@ description: <p>On an island with one road and one light, the keeper has gone mi
 - Una parola chiave che ne ripete un’altra (per il negozio plurali e maiuscole non fanno differenza), una che ripete solo parole del titolo o dell’autore, e una con una promessa o il nome di un programma che la piattaforma non ammette (`bestseller`, `#1`, `Kindle Unlimited`…).
 - Una descrizione oltre la sua lunghezza (KDP: 4.000 caratteri, tag inclusi), un tag che la piattaforma non accetta (KDP accetta `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) e un indirizzo web o e-mail.
 
-La sezione **Scheda di vendita** del pannello Copertina mostra le parole chiave con la loro dimensione in byte, e la descrizione con ciò che un telefono mostra prima del link **Leggi di più**. Le parole chiave finiscono anche nell’EPUB, una per `dc:subject`. Un profilo del libro può avere regole proprie in `listing`: `platform` (il nome usato dai controlli), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) e `bannedTerms`.
+La sezione **Scheda di vendita** del pannello Copertina mostra le parole chiave con la loro dimensione in byte, e la descrizione con ciò che un telefono mostra prima del link **Leggi di più**. Le parole chiave finiscono anche nell’EPUB, una per `dc:subject`. Un profilo del libro può avere regole proprie in `listing`: `platform` (il nome usato dai controlli), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) e `bannedTerms`.
+
+Anche IngramSpark e Lulu pubblicano regole per la scheda, e `postext/production` le tiene in `INGRAM_LISTING` e `LULU_LISTING`. IngramSpark conta le parole chiave come un’unica riga separata da punti e virgola, di 500 caratteri al massimo (`keywords.maxLineChars`), e accetta una descrizione completa di 4.000 byte (`description.maxBytes`) con i tag `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` e `ul`. Lulu accetta parole chiave di meno di 50 caratteri (`keywords.maxChars`: 49), una descrizione di almeno 50 caratteri senza contare gli spazi (`description.minChars`) e nessun tag HTML. Le cifre sono state lette nelle pagine di aiuto di ciascuna piattaforma a dicembre 2026. I profili inclusi di IngramSpark e Lulu non portano queste regole, così un libro che era già controllato riceve gli stessi controlli: mettile nel `listing` di un profilo del libro, o chiedile dal codice con `listingRulesOf(profile)`.
 
 ## I controlli
 
@@ -570,6 +574,7 @@ La generazione di una copertina segnala ciò che non ha potuto fare come richies
     <tr><td><code>coverBarcodeZoneBusy</code></td><td>Elementi della grafica si trovano nel riquadro del codice a barre della piattaforma, che li coprirà.</td></tr>
     <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Le parole chiave della scheda violano le regole della piattaforma (<a href="#la-scheda-di-vendita">La scheda di vendita</a>).</td></tr>
     <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>La descrizione della scheda è troppo lunga, usa un tag che la piattaforma non accetta o contiene un indirizzo.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>Su una piattaforma che conta così: una parola chiave oltre la sua dimensione in caratteri, le parole chiave su una riga oltre la loro, una descrizione oltre la sua dimensione in byte o sotto la lunghezza minima.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>Il libro non ha quella versione, o la versione non ha quel foglio.</td></tr>
   </tbody>
 </table>
@@ -608,7 +613,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` sceglie la versione (la prima per impostazione predefinita), `--sheet` il foglio (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Un percorso che termina in `.png`, `.jpg` o `.webp`, oppure `--format`, dipinge un pannello invece del PDF: la prima di copertina, a meno che `--zone` non ne indichi un altro (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` per il foglio intero). Le opzioni del PDF (`--color-space`, `--pdfx`, `--profile` e le altre) valgono come per `postext pdf`. Con `--json`, il risultato contiene una voce `cover` con la versione, il foglio e le sue misure in mm (`widthMm`, `heightMm`, `spineMm`), per confrontare il dorso calcolato con quello della tipografia. `--guides` dipinge il foglio intero al `--dpi` indicato con il taglio, le pieghe, le aree di sicurezza e il riquadro del codice a barre, come prova. Vedi [Riga di comando](/it/docs/command-line).
+`--print-version` sceglie la versione (la prima per impostazione predefinita), `--sheet` il foglio (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Un percorso che termina in `.png`, `.jpg` o `.webp`, oppure `--format`, dipinge un pannello invece del PDF: la prima di copertina, a meno che `--zone` non ne indichi un altro (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` per il foglio intero). Le opzioni del PDF (`--color-space`, `--pdfx`, `--profile` e le altre) valgono come per `postext pdf`. Con `--json`, il risultato contiene una voce `cover` con la versione, il foglio e le sue misure in mm (`widthMm`, `heightMm`, `spineMm`), per confrontare il dorso calcolato con quello della tipografia. `--guides` dipinge il foglio intero al `--dpi` indicato con il taglio, le pieghe, le aree di sicurezza e il riquadro del codice a barre, come prova. `--bleed-guide` dipinge quella prova anche con il bordo dell’abbondanza. Vedi [Riga di comando](/it/docs/command-line).
 
 ## Dal codice
 
@@ -647,6 +652,7 @@ Il resto del modulo espone ogni passo:
 - **La grafica**: `coverPage` compone il modello di pagina di un foglio, `coverSource` il Markdown da cui viene impaginato, `coverZoneBox` il riquadro di una zona, `placeCoverElement` e `coverElementRect` la posizione di un elemento, `basicShape`, `pathData` e `flattenCoverPath` le sue forme; `coverSheetNames` e `coverDesignFor` la grafica che prende un foglio, e `withCatalogue` e `expandCatalogueText` le immagini e le righe del catalogo.
 - **Profili e impostazioni**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` e `readProductionConfig`, che legge un blocco `production` da dati non affidabili e segnala ciò che ha scartato.
 - **Folio**: `folioOfBook` dà le impostazioni di Folio con la legatura della prima versione, e `productionFolioBinding` e `folioVersionOf` quelle di una versione scelta.
+- **Stampa su richiesta**: `versionSheets(…).spine.source`, che una copertina costruita porta in `cover.sheets.spine.source`, dice da dove viene il dorso: `'override'` (lo `spineOverride` della versione), `'estimate'` (un profilo con `spineEstimated`), `'pageCaliper'`, `'spineTable'` o `'paper'` (la carta del libro). `isPrintOnDemandProfile` dice se un profilo è di una piattaforma: uno incluso, o una copia del libro con un altro id, riconosciuta dai campi di piattaforma che conserva (`pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` o `listing`). `coverGuideShapes` dà le guide di un foglio in mm e `paintGuides` le disegna su un canvas. Le famiglie sono `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`). Una chiamata che non ne nomina nessuna riceve `DEFAULT_GUIDE_FAMILIES`, le prime quattro: `bleed`, il bordo esterno del foglio, è disegnato solo su richiesta. `lintListing` controlla una scheda con le regole di un profilo, e `listingReading` restituisce ciò che quei controlli hanno contato: ogni parola chiave con i suoi byte, i suoi caratteri e i suoi limiti, la descrizione con i suoi conteggi e la parte visibile prima del taglio, e ogni controllo su una parola chiave con l’`index` di quella parola.
 
 ## In un file `.postext`
 

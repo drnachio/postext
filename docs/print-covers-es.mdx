@@ -509,13 +509,15 @@ Un perfil del propio libro puede llevar las mismas reglas. Son opcionales, y la 
 
 ### Las medidas del pliego, las guías y una prueba
 
-La sección **Pliego** del panel Cubierta da las medidas del pliego como una calculadora de impresión bajo demanda: el número de páginas, el pliego entero, el lomo y cada zona, en milímetros, pulgadas o píxeles a 300 ppp. **Mostrar guías** dibuja sobre el pliego el corte, los pliegues y los bordes de las zonas, las áreas seguras y la caja del código de barras, cada familia con su propio interruptor, para comprobar el diseño contra la plantilla de la plataforma sin tener abierto el diseñador.
+La sección **Pliego** del panel Cubierta da las medidas del pliego como una calculadora de impresión bajo demanda: el número de páginas, el pliego entero, el lomo y cada zona, en milímetros, pulgadas o píxeles a 300 ppp. **Mostrar guías** dibuja sobre el pliego el corte, los pliegues y los bordes de las zonas, las áreas seguras y la caja del código de barras, cada familia con su propio interruptor, para comprobar el diseño contra la plantilla de la plataforma sin tener abierto el diseñador. Un quinto interruptor, **Borde del sangrado**, dibuja el borde exterior del pliego, donde termina el sangrado. Está apagado hasta que se activa, así que el pliego y la prueba muestran las otras cuatro familias salvo que se pida.
 
 **Prueba PNG**, en **Archivos para la imprenta**, escribe el pliego entero a 300 ppp con las guías activadas dibujadas encima. Ponla junto a la plantilla de la plataforma para compararlas. La línea de comandos escribe la misma prueba con `--guides`:
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
+
+Con `--bleed-guide` la prueba lleva además el borde del sangrado.
 
 ### La ficha de venta
 
@@ -539,7 +541,9 @@ description: <p>On an island with one road and one light, the keeper has gone mi
 - Una palabra clave que repite otra (para la tienda, un plural o una mayúscula no la hacen distinta), una que solo repite palabras del título o del autor, y una con una promesa o el nombre de un programa que la plataforma no permite (`bestseller`, `#1`, `Kindle Unlimited`…).
 - Una descripción que pasa de su longitud (KDP: 4000 caracteres, etiquetas incluidas), una etiqueta que la plataforma no admite (KDP admite `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) y una dirección web o de correo.
 
-La sección **Ficha de venta** del panel Cubierta muestra las palabras clave con su tamaño en bytes, y la descripción con lo que se ve en un móvil antes del enlace **Leer más**. Las palabras clave pasan también al EPUB, cada una en un `dc:subject`. Un perfil del libro puede llevar sus propias reglas en `listing`: `platform` (el nombre que dan las revisiones), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) y `bannedTerms`.
+La sección **Ficha de venta** del panel Cubierta muestra las palabras clave con su tamaño en bytes, y la descripción con lo que se ve en un móvil antes del enlace **Leer más**. Las palabras clave pasan también al EPUB, cada una en un `dc:subject`. Un perfil del libro puede llevar sus propias reglas en `listing`: `platform` (el nombre que dan las revisiones), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) y `bannedTerms`.
+
+IngramSpark y Lulu también publican reglas para la ficha, y `postext/production` las tiene en `INGRAM_LISTING` y `LULU_LISTING`. IngramSpark cuenta las palabras clave como una sola línea unida con punto y coma, de 500 caracteres como máximo (`keywords.maxLineChars`), y admite una descripción completa de 4000 bytes (`description.maxBytes`) con las etiquetas `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` y `ul`. Lulu admite palabras clave de menos de 50 caracteres (`keywords.maxChars`: 49), una descripción de 50 caracteres como mínimo sin contar los espacios (`description.minChars`) y ninguna etiqueta HTML. Las cifras se leyeron en las páginas de ayuda de cada plataforma en diciembre de 2026. Los perfiles de IngramSpark y Lulu que trae Postext no llevan estas reglas, de modo que un libro que ya se revisaba recibe las mismas revisiones: ponlas en el `listing` de un perfil del libro, o pídelas desde el código con `listingRulesOf(profile)`.
 
 ## Las revisiones
 
@@ -570,6 +574,7 @@ Al componer una cubierta se informa de lo que no se ha podido hacer como se ped�
     <tr><td><code>coverBarcodeZoneBusy</code></td><td>Hay elementos del diseño dentro de la caja del código de barras de la plataforma, que los tapará.</td></tr>
     <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Las palabras clave de la ficha incumplen las reglas de la plataforma (<a href="#la-ficha-de-venta">La ficha de venta</a>).</td></tr>
     <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>La descripción de la ficha es demasiado larga, usa una etiqueta que la plataforma no admite o contiene una dirección.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>En una plataforma que cuenta así: una palabra clave que pasa de su tamaño en caracteres, las palabras clave en una línea que pasan del suyo, una descripción que pasa de su tamaño en bytes o que no llega a su longitud mínima.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>El libro no tiene esa versión, o la versión no tiene ese pliego.</td></tr>
   </tbody>
 </table>
@@ -608,7 +613,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` elige la versión (la primera por defecto) y `--sheet` el pliego (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Una ruta que termina en `.png`, `.jpg` o `.webp`, o `--format`, pinta una zona en lugar del PDF: la cubierta, salvo que `--zone` nombre otra (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` para el pliego entero). Las opciones del PDF (`--color-space`, `--pdfx`, `--profile` y las demás) se aplican como en `postext pdf`. Con `--json`, el resultado lleva una entrada `cover` con la versión, el pliego y sus medidas en mm (`widthMm`, `heightMm`, `spineMm`), para comparar el lomo calculado con el de la imprenta. `--guides` pinta el pliego entero al `--dpi` indicado con su corte, sus pliegues, sus áreas seguras y la caja del código de barras, como prueba. Véase [Línea de comandos](/es/docs/command-line).
+`--print-version` elige la versión (la primera por defecto) y `--sheet` el pliego (`cover`, `jacket`, `endpaper-front` o `endpaper-back`). Una ruta que termina en `.png`, `.jpg` o `.webp`, o `--format`, pinta una zona en lugar del PDF: la cubierta, salvo que `--zone` nombre otra (`back`, `spine`, `flapFront`, `flapBack`, o `sheet` para el pliego entero). Las opciones del PDF (`--color-space`, `--pdfx`, `--profile` y las demás) se aplican como en `postext pdf`. Con `--json`, el resultado lleva una entrada `cover` con la versión, el pliego y sus medidas en mm (`widthMm`, `heightMm`, `spineMm`), para comparar el lomo calculado con el de la imprenta. `--guides` pinta el pliego entero al `--dpi` indicado con su corte, sus pliegues, sus áreas seguras y la caja del código de barras, como prueba. `--bleed-guide` pinta esa prueba con el borde del sangrado además. Véase [Línea de comandos](/es/docs/command-line).
 
 ## Desde el código
 
@@ -647,6 +652,7 @@ El resto del módulo expone cada paso:
 - **El diseño**: `coverPage` compone la plantilla de página de un pliego, `coverSource` el Markdown con que se maqueta, `coverZoneBox` la caja de una zona, `placeCoverElement` y `coverElementRect` la posición de un elemento, y `basicShape`, `pathData` y `flattenCoverPath` sus formas; `coverSheetNames` y `coverDesignFor` el diseño que toma un pliego, y `withCatalogue` y `expandCatalogueText` las imágenes y las líneas del catálogo.
 - **Perfiles y ajustes**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` y `readProductionConfig`, que lee un bloque `production` de datos no fiables e informa de lo que ha descartado.
 - **Folio**: `folioOfBook` da los ajustes de Folio con la encuadernación de la primera versión, y `productionFolioBinding` y `folioVersionOf` los de una versión elegida.
+- **Impresión bajo demanda**: `versionSheets(…).spine.source`, que una cubierta construida lleva en `cover.sheets.spine.source`, dice de dónde salió el lomo: `'override'` (el `spineOverride` de la versión), `'estimate'` (un perfil con `spineEstimated`), `'pageCaliper'`, `'spineTable'` o `'paper'` (el papel del libro). `isPrintOnDemandProfile` dice si un perfil es de una plataforma: uno de los que trae Postext, o una copia del libro con otro id, que se reconoce por los campos de plataforma que conserva (`pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` o `listing`). `coverGuideShapes` da las guías de un pliego en mm y `paintGuides` las dibuja en un canvas. Las familias son `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`). Una llamada que no nombra ninguna recibe `DEFAULT_GUIDE_FAMILIES`, las cuatro primeras: `bleed`, el borde exterior del pliego, solo se dibuja cuando se pide. `lintListing` revisa una ficha con las reglas de un perfil, y `listingReading` devuelve lo que contaron esas revisiones: cada palabra clave con sus bytes, sus caracteres y sus límites, la descripción con sus cuentas y la parte que se ve antes del corte, y cada revisión sobre una palabra clave con el `index` de esa palabra.
 
 ## En un archivo `.postext`
 
