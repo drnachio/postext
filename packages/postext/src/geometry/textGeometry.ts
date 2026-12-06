@@ -3,7 +3,8 @@ import { bandTitleBlocks, bandTitleOwner, bandLineBoxes, bandPlainToSource, band
 import { intoBlockSpace, blockFrameMatrix, blockPointShown } from './frameSpace.js';
 import { documentShapingLanguage } from './measureLanguage.js';
 import { placeLineSegments, xInPlaced, isMirroredPage } from './placement.js';
-import { warichuOffset, offsetWithinSegment } from './segmentText.js';
+import { warichuOffset } from './segmentText.js';
+import { offsetInPlaced } from './segmentLetters.js';
 import { hangingSpacesAt, overHangingSpaces } from './hangingSpaces.js';
 import { chipStopNear, chipStops } from './chipText.js';
 import { stretchEnd } from './caretPieces.js';
@@ -47,15 +48,18 @@ export function sourceToPlainIndex(
  * coordinate (in the page's flow frame, px) where the renderers paint that
  * character boundary (see {@link placeLineSegments}): per-segment widths,
  * justified slack over the spaces, the line's alignment and its bidi
- * order. `mirrored`: the line is on a right-to-left page.
+ * order. `mirrored`: the line is on a right-to-left page. Inside a word
+ * the boundary stands at the edge of its letter, measured in the word's
+ * face in `lang` (`documentShapingLanguage`; absent, the host's language).
  */
 export function xForPlainInLine(
   block: VDTDocument['blocks'][number],
   line: VDTDocument['blocks'][number]['lines'][number],
   inLineOffset: number,
   mirrored = false,
+  lang?: string,
 ): number {
-  const placed = placeLineSegments(block, line, mirrored);
+  const placed = placeLineSegments(block, line, mirrored, true, lang);
   if (!placed) {
     const blockRight = block.bbox.x + block.bbox.width;
     const lineLen = Math.max(0, (line.plainEnd ?? 0) - (line.plainStart ?? 0));
@@ -92,8 +96,9 @@ export function plainRangeInLine(
   from: number,
   to: number,
   mirrored = false,
+  lang?: string,
 ): { x1: number; x2: number }[] {
-  const placed = placeLineSegments(block, line, mirrored);
+  const placed = placeLineSegments(block, line, mirrored, true, lang);
   if (!placed) {
     const a = xForPlainInLine(block, line, from, mirrored);
     const b = xForPlainInLine(block, line, to, mirrored);
@@ -286,7 +291,7 @@ export function sourceHitAt(
 
   // 3. Find the segment painted under the click (see placeLineSegments,
   //    which xForPlainInLine reads too) and the plain-char offset in it.
-  const placed = placeLineSegments(hitBlock, hitLine, mirrored);
+  const placed = placeLineSegments(hitBlock, hitLine, mirrored, true, documentShapingLanguage(doc));
   const lineLen = Math.max(0, hitLine.plainEnd - hitLine.plainStart);
   let inLineOffset: number;
 
@@ -326,7 +331,7 @@ export function sourceHitAt(
     const along = hit.reversed ? hit.width - dx : dx;
     inLineOffset = hit.plainStart + (hit.seg.warichu
       ? Math.min(hit.plainLen, warichuOffset(hit.seg, along, yPage - hitLine.baseline))
-      : offsetWithinSegment(hit.seg, along, hit.plainLen, hit.width));
+      : offsetInPlaced(hit, along));
     inLineOffset = Math.min(inLineOffset, lineLen);
     // A point past the line's end, over the spaces that hang there
     // (`VDTLine.hangingSpaces`, the editing layout): after the nearest.

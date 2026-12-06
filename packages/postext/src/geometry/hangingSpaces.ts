@@ -41,9 +41,9 @@ export function lineHang(block: VDTBlock, line: VDTLine, mirrored: boolean): Lin
 
 /** {@link xForPlainInLine} for a caret: an offset past the line's last
  *  character stands after that many of its hanging spaces. */
-export function caretXInLine(block: VDTBlock, line: VDTLine, within: number, mirrored: boolean): number {
+export function caretXInLine(block: VDTBlock, line: VDTLine, within: number, mirrored: boolean, lang?: string): number {
   const length = Math.max(0, (line.plainEnd ?? 0) - (line.plainStart ?? 0));
-  if (within <= length) return xForPlainInLine(block, line, within, mirrored);
+  if (within <= length) return xForPlainInLine(block, line, within, mirrored, lang);
   const hang = lineHang(block, line, mirrored);
   if (!hang) return xForPlainInLine(block, line, length, mirrored);
   return hang.x + hang.step * Math.min(within - length, hang.count);

@@ -8,6 +8,7 @@
 // face that has it is not marked.
 
 import { resourceBlockRectToPage, type VDTBlock, type VDTDocument, type VDTLine } from 'postext';
+import { documentShapingLanguage } from 'postext/geometry';
 import { placeLineSegments, xInPlaced, type PlacedSegment } from './geometry/placement.js';
 
 /** A character no family has: the PDF prints an empty box. */
@@ -61,10 +62,10 @@ function bandsIn(placed: readonly PlacedSegment[], line: VDTLine, chars: Readonl
 
 /** The bands behind `chars` in `block`: its own lines, then its resource's
  *  caption, note and cells (turned with a rotated resource). */
-function blockBands(block: VDTBlock, chars: ReadonlySet<string>, mirrored: boolean): Array<{ x: number; y: number; width: number; height: number }> {
+function blockBands(block: VDTBlock, chars: ReadonlySet<string>, mirrored: boolean, lang: string | undefined): Array<{ x: number; y: number; width: number; height: number }> {
   const out: Array<{ x: number; y: number; width: number; height: number }> = [];
   for (const line of block.lines ?? []) {
-    const placed = placeLineSegments(block, line, mirrored, false);
+    const placed = placeLineSegments(block, line, mirrored, false, lang);
     if (placed) out.push(...bandsIn(placed, line, chars));
   }
   const rb = block.resourceBlock;
@@ -83,13 +84,14 @@ export function glyphMarks(doc: VDTDocument, pageIndex: number, mirrored: boolea
   if (!page) return [];
   let byId: Map<string, VDTBlock> | undefined;
   const out: GlyphMark[] = [];
+  const lang = documentShapingLanguage(doc);
   for (const w of doc.contentWarnings ?? []) {
     if (w.kind !== 'glyphFallbackAt' || w.pageIndex !== pageIndex) continue;
     byId ??= new Map([...page.columns.flatMap((c) => c.blocks), ...(page.floats ?? []), ...(page.marginNotes ?? [])].map((b) => [b.id, b]));
     const block = byId.get(w.blockId);
     if (!block) continue;
     const fill = w.supplier !== undefined ? SUPPLIED_GLYPH_FILL : MISSING_GLYPH_FILL;
-    for (const band of blockBands(block, new Set(w.characters), mirrored)) out.push({ ...band, fill, block });
+    for (const band of blockBands(block, new Set(w.characters), mirrored, lang)) out.push({ ...band, fill, block });
   }
   return out;
 }

@@ -228,7 +228,7 @@ function lineRects(doc: VDTDocument, block: VDTBlock, range: TextRange, mirrored
     const lo = Math.max(plainFrom, line.plainStart);
     const hi = Math.min(plainTo, line.plainEnd);
     const put = (x1: number, x2: number) => out.push(piece(block.pageIndex, block.id, map, x1, x2, line.bbox.y, line.bbox.y + line.bbox.height, line.baseline, emOf(block.fontString, line.bbox.height * 0.7)));
-    const spans = hi > lo ? plainRangeInLine(block, line, lo - line.plainStart, hi - line.plainStart, mirrored) : [];
+    const spans = hi > lo ? plainRangeInLine(block, line, lo - line.plainStart, hi - line.plainStart, mirrored, documentShapingLanguage(doc)) : [];
     for (const [a, b] of letters) {
       const span = Math.floor(a) >= line.plainStart && Math.floor(a) < line.plainEnd ? plainSpanX(doc, block, line, a, b) : null;
       if (span && span.x2 > span.x1) spans.push(span);
@@ -398,7 +398,7 @@ export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectO
     const line = caretLineOf(block, plain) ?? (plain <= prefixLen ? block.lines[0] : block.lines[block.lines.length - 1]);
     if (line && line.plainStart !== undefined && line.plainEnd !== undefined) {
       const within = Math.max(0, Math.min(plain, lineCaretEnd(line)) - line.plainStart);
-      const x = caretXInLine(block, line, within, isMirroredPage(doc, block.pageIndex));
+      const x = caretXInLine(block, line, within, isMirroredPage(doc, block.pageIndex), lang);
       const map = blockToSheet(doc.pages[block.pageIndex], block.id);
       return { pageIndex: block.pageIndex, blockId: block.id, from: map(x, line.bbox.y), to: map(x, line.bbox.y + line.bbox.height) };
     }

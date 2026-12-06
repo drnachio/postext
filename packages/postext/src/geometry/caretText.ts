@@ -242,14 +242,15 @@ export function caretRuns(doc: VDTDocument, block: VDTBlock, line: VDTLine): Car
     const run = runOf(cap.plainStart, cap.plainEnd, false, [cap.plainStart, cap.plainEnd], (plain) => (plain <= cap.plainStart ? cap.x : cap.x + cap.width));
     all.push({ ...run, top: cap.baselineY - cap.fontSizePx, bottom: cap.baselineY });
   }
-  const placed = placeLineSegments(block, line, mirrored);
+  const lang = documentShapingLanguage(doc);
+  const placed = placeLineSegments(block, line, mirrored, true, lang);
   if (placed) {
     for (const p of placed) {
       if (p.plainLen <= 0) continue;
       const from = start + p.plainStart;
       // A chip's letters, between the place before its box and the one
       // after it (#1811).
-      const chip = p.seg.kind === 'chip' && p.seg.chip && p.plainLen === 1 ? chipStops(p.seg.chip, mirrored, documentShapingLanguage(doc)) : null;
+      const chip = p.seg.kind === 'chip' && p.seg.chip && p.plainLen === 1 ? chipStops(p.seg.chip, mirrored, lang) : null;
       if (chip) {
         // A word of a bank is a chip with no mark of its own around its
         // letters: the place before its box is its first letter's and the

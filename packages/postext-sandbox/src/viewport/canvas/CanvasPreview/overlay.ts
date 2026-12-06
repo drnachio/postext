@@ -407,7 +407,7 @@ function drawOverlayMarks(
       const lineEnd = line.plainEnd;
       if (lineStart === undefined || lineEnd === undefined) continue;
       if (plainCaret < lineStart || plainCaret > lineEnd) continue;
-      let x = xForPlainInLine(caretBlock, line, plainCaret - lineStart, mirrored);
+      let x = xForPlainInLine(caretBlock, line, plainCaret - lineStart, mirrored, bandLang);
       // Past the spaces typed at the block's end, which the layout drops (#1714).
       const spaces = selection.spacesBefore ?? 0;
       if (spaces > 0 && plainCaret >= plainLen && caretBlock.sourceEnd !== undefined && head >= caretBlock.sourceEnd) x += spaces * lineEndSpaceAdvance(caretBlock, line, mirrored);
@@ -512,7 +512,7 @@ function drawOverlayMarks(
         const hi = Math.min(plainTo, lineEnd);
         if (hi <= lo) continue;
         // A bidi line shows the range as the pieces it is painted in.
-        for (const { x1, x2 } of plainRangeInLine(block, line, lo - lineStart, hi - lineStart, mirrored)) {
+        for (const { x1, x2 } of plainRangeInLine(block, line, lo - lineStart, hi - lineStart, mirrored, bandLang)) {
           const rect = document.createElementNS(SVG_NS, 'rect');
           rect.setAttribute('x', String(x1));
           rect.setAttribute('y', String(line.bbox.y));

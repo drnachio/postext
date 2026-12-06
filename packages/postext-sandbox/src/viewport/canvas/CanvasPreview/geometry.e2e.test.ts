@@ -76,13 +76,16 @@ describe('click → source offset matches the rendered glyph (real pipeline)', (
         const isLast = i === segs.length - 1;
         const plainLen = seg.refResourceId !== undefined ? 1
           : (isLast && line.hyphenated && !line.hardHyphen && seg.text.endsWith('-')) ? seg.text.length - 1 : seg.text.length;
+        // The characters the segment paints: the hyphen a break added is
+        // one of them, after the letters, and takes no width of theirs (#1828).
+        const drawn = seg.refResourceId !== undefined ? 1 : seg.text.length;
         for (let k = 0; k < plainLen; k++) {
           const plainIdx = line.plainStart! + cum + k;
           const expected = block.sourceMap![plainIdx - prefix];
-          const xc = xs[i]! + ((k + 0.25) / plainLen) * seg.width; // left half of the glyph → caret before it
+          const xc = xs[i]! + ((k + 0.25) / drawn) * seg.width; // left half of the glyph → caret before it
           const got = pixelToSourceOffset(doc, block.pageIndex, xc, yMid);
           const xBack = xForPlainInLine(block, line, cum + k);
-          const xExpected = xs[i]! + (k / plainLen) * seg.width;
+          const xExpected = xs[i]! + (k / drawn) * seg.width;
           if (got !== expected || Math.abs(xBack - xExpected) > 0.5) {
             mismatches.push(`line "${line.text}" seg "${seg.text}" k=${k}: src got ${got} want ${expected} (${JSON.stringify(content.markdown.slice(got ?? 0, (got ?? 0) + 6))} vs ${JSON.stringify(content.markdown.slice(expected!, expected! + 6))}); x back ${xBack.toFixed(1)} want ${xExpected.toFixed(1)}`);
           }
