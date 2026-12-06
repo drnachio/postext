@@ -105,6 +105,13 @@ descartaba los espacios con los que empieza un bloque, y un espacio de no
 separación en cualquiera de los dos extremos de un bloque se descartaba con
 la opción y sin ella.)
 
+También se conservan los espacios tecleados donde empieza la línea que sigue
+a un salto forzado: tras una barra invertida que termina una línea, los
+espacios con los que empieza la línea siguiente; tras `\\`, los que siguen
+al primero, que cierra el salto como en imprenta. La imprenta los lee todos
+como parte del salto. (Hasta postext 1.108 la maquetación de edición también
+los descartaba.)
+
 En Markdown un párrafo vacío son dos saltos de línea más: `One\n\n\n\nTwo` es
 One, un párrafo vacío y Two, y un texto que termina en `\n\n` termina en un
 párrafo vacío. Las celdas de una tabla son texto de un recurso y no admiten
@@ -332,9 +339,10 @@ propio sistema). Un Retroceso al principio de un párrafo lo une al anterior.
 quitan a una selección que ya las tiene. Un pegado es texto sin formato,
 salvo que `{ syntax: 'markdown' }` diga que el texto es Markdown.
 
-Límites que conviene conocer: un espacio tecleado justo después de un salto
-forzado no ocupa sitio; un Retroceso no elimina una imagen, una tabla
-o una fórmula que esté entre dos párrafos.
+Límites que conviene conocer: un espacio tecleado donde empieza una línea no
+ocupa sitio en un título que un diseño pinta con el compositor de chino y
+japonés; un Retroceso no elimina una imagen, una tabla o una fórmula que
+esté entre dos párrafos.
 
 ## El editor de páginas
 

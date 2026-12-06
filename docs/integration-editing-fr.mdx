@@ -106,6 +106,13 @@ les espaces par lesquelles commence un bloc, et une espace insécable à l’une
 ou l’autre extrémité d’un bloc était supprimée avec l’option comme sans
 elle.)
 
+Les espaces tapées là où commence la ligne qui suit un saut de ligne forcé
+sont conservées de même : après une barre oblique inverse qui termine une
+ligne, celles par lesquelles commence la ligne suivante ; après `\\`, celles
+qui suivent la première, qui clôt le saut comme à l’impression. L’impression
+les lit toutes comme une partie du saut. (Jusqu’à postext 1.108, la mise en
+page d’édition les supprimait aussi.)
+
 En Markdown, un paragraphe vide, ce sont deux sauts de ligne de plus :
 `One\n\n\n\nTwo` donne One, un paragraphe vide et Two, et un texte qui finit
 par `\n\n` finit par un paragraphe vide. Les cellules d’un tableau sont le
@@ -333,9 +340,10 @@ arrière en début de paragraphe le joint au précédent. `formatBold` et
 sélection qui les porte. Un collage est du texte brut, sauf si
 `{ syntax: 'markdown' }` dit que le texte est du Markdown.
 
-Des limites à connaître : une espace tapée juste après un saut de ligne
-forcé ne prend pas de place ; un Retour arrière ne retire pas une image, un
-tableau ou une formule placés entre deux paragraphes.
+Des limites à connaître : une espace tapée là où commence une ligne ne prend
+pas de place dans un titre peint par un design avec le compositeur chinois
+et japonais ; un Retour arrière ne retire pas une image, un tableau ou une
+formule placés entre deux paragraphes.
 
 ## L’éditeur de pages
 

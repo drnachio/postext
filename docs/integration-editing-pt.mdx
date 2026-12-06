@@ -104,6 +104,13 @@ postext 1.107, a diagramação para edição descartava os espaços com que um
 bloco começa, e um espaço inseparável em qualquer das duas pontas de um
 bloco era descartado com a opção e sem ela.)
 
+Também são mantidos os espaços digitados onde começa a linha que vem depois
+de uma quebra forçada: depois de uma barra invertida que termina uma linha,
+os espaços com que a linha seguinte começa; depois de `\\`, os que vêm após
+o primeiro, que fecha a quebra como na impressão. A impressão lê todos eles
+como parte da quebra. (Até o postext 1.108, a diagramação para edição também
+os descartava.)
+
 No Markdown, um parágrafo vazio são mais duas quebras de linha:
 `One\n\n\n\nTwo` é One, um parágrafo vazio e Two, e um texto que termina em
 `\n\n` termina em um parágrafo vazio. As células de tabela são texto de um
@@ -327,9 +334,10 @@ sistema). Um Backspace no começo de um parágrafo o junta ao anterior.
 de uma seleção que já a tem. Uma colagem é texto puro, a menos que
 `{ syntax: 'markdown' }` diga que o texto é Markdown.
 
-Limites que convém conhecer: um espaço digitado logo depois de uma quebra
-forçada não ocupa lugar; um Backspace não remove uma imagem, uma tabela ou uma
-fórmula que esteja entre dois parágrafos.
+Limites que convém conhecer: um espaço digitado onde uma linha começa não
+ocupa lugar em um título pintado por um design com o compositor de chinês e
+japonês; um Backspace não remove uma imagem, uma tabela ou uma fórmula que
+esteja entre dois parágrafos.
 
 ## O editor de páginas
 

@@ -103,6 +103,13 @@ mostra a la maquetació d'edició i es descarta a la impremta. (Fins a postext
 i un espai de no separació en qualsevol dels dos extrems d'un bloc es
 descartava amb l'opció i sense.)
 
+També es conserven els espais teclejats on comença la línia que segueix un
+salt forçat: després d'una barra inversa que acaba una línia, els espais amb
+què comença la línia següent; després de `\\`, els que segueixen el primer,
+que tanca el salt com a la impremta. La impremta els llegeix tots com a part
+del salt. (Fins a postext 1.108 la maquetació d'edició també els
+descartava.)
+
 En Markdown un paràgraf buit són dos salts de línia més: `One\n\n\n\nTwo` és
 One, un paràgraf buit i Two, i un text que acaba en `\n\n` acaba en un
 paràgraf buit. Les cel·les d'una taula són text d'un recurs i no admeten
@@ -329,9 +336,10 @@ sistema). Un Retrocés al començament d'un paràgraf l'uneix amb l'anterior.
 els treuen d'una selecció que ja els té. Una enganxada és text pla, tret que
 `{ syntax: 'markdown' }` digui que el text és Markdown.
 
-Límits que convé conèixer: un espai teclejat just després d'un salt forçat
-no ocupa lloc; un Retrocés no treu una imatge, una taula o una
-fórmula que hi hagi entre dos paràgrafs.
+Límits que convé conèixer: un espai teclejat on comença una línia no ocupa
+lloc en un títol que un disseny pinta amb el compositor de xinès i japonès;
+un Retrocés no treu una imatge, una taula o una fórmula que hi hagi entre
+dos paràgrafs.
 
 ## L'editor de pàgines
 

@@ -101,6 +101,12 @@ layout, dropped in print. (Up to postext 1.107 the editing layout dropped
 the spaces a block opens with, and a no-break space at either end of a
 block was dropped with the option and without it.)
 
+So are the spaces typed where the line after a forced break begins: after a
+backslash that ends a line, the ones the next line begins with; after `\\`,
+the ones past the first, which ends the break as it does in print. Print
+reads them all as part of the break. (Up to postext 1.108 the editing layout
+dropped them too.)
+
 In Markdown an empty paragraph is two more line feeds: `One\n\n\n\nTwo` is
 One, an empty paragraph and Two, and a text that ends in `\n\n` ends in an
 empty paragraph. Table cells are a resource's text and take no caret.
@@ -316,9 +322,10 @@ the selection in their marks, or take them off a selection that has them. A
 paste is plain text unless `{ syntax: 'markdown' }` says the text is
 Markdown.
 
-Limits to know of: a space typed right after a forced line break takes no
-room; a Backspace does not remove a picture, a table or a formula that
-stands between two paragraphs.
+Limits to know of: a space typed where a line begins takes no room in a
+title a design paints with the Chinese and Japanese composer; a Backspace
+does not remove a picture, a table or a formula that stands between two
+paragraphs.
 
 ## The page editor
 
