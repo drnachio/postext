@@ -40,7 +40,8 @@
 // 3. `--spaces`: a space typed at the end of a paragraph moves nothing.
 //    The cleaned chapter is laid out with the option once more, with a
 //    space after every paragraph of running text: the blocks and lines
-//    are the same, in the same places.
+//    are the same, in the same places. No space is typed in a listing,
+//    which keeps every character of its lines (#1835).
 // 4. `--opening` (#1805): a space typed where a paragraph begins has its
 //    place. The cleaned chapter is laid out with the option once more,
 //    with a space before every paragraph of running text: the blocks are
@@ -74,7 +75,7 @@ import { Options } from '../src/args';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
 import { vdtHash } from './vdtHash';
-import { untyped, withBreakSpaces } from './typedSpaces';
+import { runningLines, spaced, untyped, withBreakSpaces } from './typedSpaces';
 import { clickFaults, sideFaults, strayFaults } from './caretSides';
 
 const argv = process.argv.slice(2);
@@ -147,31 +148,17 @@ function opened(markdown: string): { markdown: string; typed: number[] } {
   const lines = markdown.split('\n');
   const body = lines[0] === '---' ? lines.indexOf('---', 1) + 1 : 0;
   const typed: number[] = [];
-  let fence: string | undefined;
+  const running = runningLines(lines);
   let at = lines.slice(0, body).reduce((n, line) => n + line.length + 1, 0);
   for (let i = body; i < lines.length; i++) {
     const line = lines[i]!;
-    const mark = /^\s*(`{3,}|~{3,}|\$\$)/.exec(line)?.[1];
-    if (mark && fence === undefined) fence = mark[0] === '$' ? (line.trim().length > 2 && line.trim().endsWith('$$') ? undefined : '$$') : mark;
-    else if (mark && fence !== undefined && mark.startsWith(fence)) fence = undefined;
-    else if (fence === undefined && /^\p{L}/u.test(line) && (i === body || lines[i - 1] === '')) {
+    if (running[i] && /^\p{L}/u.test(line) && (i === body || lines[i - 1] === '')) {
       lines[i] = ` ${line}`;
       typed.push(at);
     }
     at += lines[i]!.length + 1;
   }
   return { markdown: lines.join('\n'), typed };
-}
-
-/** `markdown` with a space typed at the end of every paragraph of running
- *  text: a line that opens with a letter and stands before a blank line. */
-function spaced(markdown: string): string {
-  const lines = markdown.split('\n');
-  const body = lines[0] === '---' ? lines.indexOf('---', 1) + 1 : 0;
-  for (let i = body; i < lines.length; i++) {
-    if (/^\p{L}/u.test(lines[i]!) && !/[\\|]$/.test(lines[i]!) && (lines[i + 1] ?? '') === '') lines[i] += ' ';
-  }
-  return lines.join('\n');
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;

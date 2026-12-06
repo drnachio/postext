@@ -1,9 +1,38 @@
-// The spaces the whole-book editing check (`check-editing.ts --opening`)
-// types where the line after a forced break begins (#1809).
+// The spaces the whole-book editing check (`check-editing.ts`) types: at
+// the end of every paragraph (`--spaces`) and where the line after a
+// forced break begins (`--opening`, #1809).
 import { parseMarkdown } from 'postext';
 
 const BREAK = '\u2028';
 const TEXT = new Set(['paragraph', 'heading', 'listItem', 'blockquote']);
+
+/** For each line of a text, whether it is running text: not a line of a
+ *  fenced block (a code listing, a display formula between `$$`), nor one
+ *  that opens or closes it. */
+export function runningLines(lines: readonly string[]): boolean[] {
+  let fence: string | undefined;
+  return lines.map((line) => {
+    const mark = /^\s*(`{3,}|~{3,}|\$\$)/.exec(line)?.[1];
+    if (mark && fence === undefined) fence = mark[0] === '$' ? (line.trim().length > 2 && line.trim().endsWith('$$') ? undefined : '$$') : mark;
+    else if (mark && fence !== undefined && mark.startsWith(fence)) fence = undefined;
+    else return fence === undefined;
+    return false;
+  });
+}
+
+/** `markdown` with a space typed at the end of every paragraph of running
+ *  text: a line that opens with a letter and stands before a blank line,
+ *  outside a fence. A line of a listing is no paragraph: a listing keeps
+ *  every character, and a space typed there makes its line wider (#1835). */
+export function spaced(markdown: string): string {
+  const lines = markdown.split('\n');
+  const body = lines[0] === '---' ? lines.indexOf('---', 1) + 1 : 0;
+  const running = runningLines(lines);
+  for (let i = body; i < lines.length; i++) {
+    if (running[i] && /^\p{L}/u.test(lines[i]!) && !/[\\|]$/.test(lines[i]!) && (lines[i + 1] ?? '') === '') lines[i] += ' ';
+  }
+  return lines.join('\n');
+}
 
 /**
  * `typed.markdown` with a space typed too where the line after each
