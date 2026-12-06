@@ -12,7 +12,7 @@ import { flowToPage } from '../vdt.js';
 import { bandCaretTitles, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand, mirrorsSource, type BandCaretTitle } from './bandTitle.js';
 import { walkedTitle } from './bandCaret.js';
 import { boxAround } from './caretBox.js';
-import { besideEachOther, pieceOrigin, rowGroup, writtenPieces } from './caretPieces.js';
+import { besideEachOther, pieceOrigin, rowGroup, stretchEnd, writtenPieces } from './caretPieces.js';
 import { blockChips, chipPlain, chipStopAt, chipStopFor, chipStops } from './chipText.js';
 import { blockFrameMatrix, fromBlockSpace, intoBlockSpace, type FramePoint } from './frameSpace.js';
 import { isMirroredPage, placeLineSegments, xInPlaced, type PlacedSegment } from './placement.js';
@@ -251,11 +251,19 @@ export function caretRuns(doc: VDTDocument, block: VDTBlock, line: VDTLine): Car
       // after it (#1811).
       const chip = p.seg.kind === 'chip' && p.seg.chip && p.plainLen === 1 ? chipStops(p.seg.chip, mirrored, documentShapingLanguage(doc)) : null;
       if (chip) {
+        // A word of a bank is a chip with no mark of its own around its
+        // letters: the place before its box is its first letter's and the
+        // one after it its last letter's end, one stop each and not two
+        // (#1836).
+        const last = chip.xs.length - 1;
+        const opens = chip.offsets[0] === 0;
+        const closes = stretchEnd(block, from + 1 - prefix) === block.sourceMap![from - prefix]! + chip.offsets[last]!;
         const x = (plain: number): number => {
-          const k = chipStopAt(from, chip, plain);
+          const k = chipStopAt(from, chip, plain) ?? (opens && plain <= from ? 0 : closes && plain > from ? last : null);
           return k === null ? xInPlaced(p, plain <= from ? 0 : 1) : p.x + chip.xs[k]!;
         };
-        const run = runOf(from, from + 1, chip.xs[chip.xs.length - 1]! < chip.xs[0]!, [from, ...chip.xs.map((_, k) => chipPlain(from, chip, k)), from + 1], x);
+        const stops = chip.xs.map((_, k) => chipPlain(from, chip, k)).slice(opens ? 1 : 0, closes ? last : undefined);
+        const run = runOf(from, from + 1, chip.xs[last]! < chip.xs[0]!, [from, ...stops, from + 1], x);
         all.push({ ...run, left: Math.min(run.left, p.x), right: Math.max(run.right, p.x + p.width) });
         continue;
       }
@@ -350,7 +358,10 @@ export function plainOf(block: VDTBlock, offset: number): number {
   const chip = chips.size > 0 && at > 0 && map[at] !== offset ? chips.get(plain - 1) : undefined;
   if (!chip) return plain;
   const rel = offset - map[at - 1]!;
-  return rel > chip.offsets[chip.offsets.length - 1]! ? plain : chipPlain(plain - 1, chip, chipStopFor(chip, rel));
+  // Past its last letter, and where the block ends with that letter (a word
+  // of a bank): after the chip.
+  if (rel > chip.offsets[chip.offsets.length - 1]! || offset >= block.sourceEnd!) return plain;
+  return chipPlain(plain - 1, chip, chipStopFor(chip, rel));
 }
 
 /**
