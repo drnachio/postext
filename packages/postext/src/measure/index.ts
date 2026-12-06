@@ -59,9 +59,10 @@ function cacheFor(cache: MeasurementCache, options: MeasureBlockOptions | undefi
 
 /** {@link measureBlock} through `cache`: the same text, font, width,
  *  leading and options measured before come back from it (a copy). A
- *  measurement with `options.keepBreaks`, `options.restWidths` or
- *  `options.lineInsets` is never cached, since its lines follow the breaks it keeps or the measures it
- *  was given: it is measured afresh and leaves the cache as it was. One
+ *  measurement with `options.keepBreaks` is never cached, since its lines
+ *  follow the breaks it keeps: it is measured afresh and leaves the cache
+ *  as it was. The measures it changes to (`options.restWidths`) and the
+ *  lines it sets short (`options.lineInsets`) are part of its key. One
  *  with `breakAfterDashes`, `optimalRagged`, `breakAfterHyphens`,
  *  `hyphenateCompounds: false` or `repeatHyphen` is kept apart from the
  *  others, one set per combination of them. */
@@ -73,14 +74,13 @@ export function cachedMeasureBlock(
   options: MeasureBlockOptions | undefined,
   cache: MeasurementCache,
 ): MeasuredBlock {
-  return options?.keepBreaks || options?.restWidths || options?.lineInsets
+  return options?.keepBreaks
     ? perfTimed('measure.uncached', () => measureBlock(text, font, maxWidthPx, lineHeightPx, options))
     : cachedPlainBlock(text, font, maxWidthPx, lineHeightPx, options, cacheFor(cache, options, text));
 }
 
 /** {@link measureRichBlock} through `cache`, as {@link cachedMeasureBlock}
- *  does it: a measurement with `options.keepBreaks` or
- *  `options.restWidths` is never cached. */
+ *  does it: a measurement with `options.keepBreaks` is never cached. */
 export function cachedMeasureRichBlock(
   spans: InlineSpan[],
   normalFont: string,
@@ -92,7 +92,7 @@ export function cachedMeasureRichBlock(
   options: MeasureBlockOptions | undefined,
   cache: MeasurementCache,
 ): MeasuredBlock {
-  return options?.keepBreaks || options?.restWidths || options?.lineInsets
+  return options?.keepBreaks
     ? perfTimed('measure.uncached', () => measureRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options))
     : cachedRichBlock(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cacheFor(cache, options, spans.map((s) => s.text).join('')));
 }
@@ -112,7 +112,7 @@ export function cachedMeasureRichSnippet(
   options: MeasureBlockOptions | undefined,
   cache: MeasurementCache,
 ): MeasuredBlock {
-  return options?.keepBreaks || options?.restWidths || options?.lineInsets
+  return options?.keepBreaks
     ? perfTimed('measure.uncached', () => measureRichSnippet(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options))
     : cachedRichSnippet(spans, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options, cacheFor(cache, options, spans.map((s) => s.text).join('')));
 }

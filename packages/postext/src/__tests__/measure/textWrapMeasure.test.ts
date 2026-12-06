@@ -136,7 +136,9 @@ describe('lineInsets on every breaker (#627)', () => {
     for (const l of again.lines.slice(3, 7)) expect(inkWidth(l)).toBeLessThanOrEqual(W - 120 + 0.5);
   });
 
-  it('is never cached, and leaves the cache as it was', () => {
+  // #1824: a frame of a composed page gives its paragraphs these lines on
+  // every layout; measured afresh each time they were most of a key's build.
+  it('is kept under a key of its own, and leaves the measurement without insets as it was', () => {
     const cache = createMeasurementCache();
     const opts = base('justify', true);
     const plain = cachedMeasureBlock(text, font, W, LH, opts, cache);
@@ -145,6 +147,19 @@ describe('lineInsets on every breaker (#627)', () => {
     const again = cachedMeasureBlock(text, font, W, LH, opts, cache);
     expect(again.lines.map((l) => [l.text, l.bbox.x])).toEqual(plain.lines.map((l) => [l.text, l.bbox.x]));
     expect(again.lines.some((l) => l.measure)).toBe(false);
+    // The same lines set short again: the block measured without the cache.
+    const fresh = measureBlock(text, font, W, LH, { ...opts, lineInsets: inset('start') });
+    const kept = cachedMeasureBlock(text, font, W, LH, { ...opts, lineInsets: inset('start') }, cache);
+    expect(JSON.stringify(kept)).toBe(JSON.stringify(fresh));
+    expect(JSON.stringify(kept)).toBe(JSON.stringify(wrapped));
+    expect(kept.lines[2]).not.toBe(wrapped.lines[2]);
+    // Other lines set short, another side, a measure that changes: other keys.
+    const other = inset('start').map((s) => ({ ...s, toLine: (s.toLine ?? 3) + 1 }));
+    for (const more of [{ lineInsets: other }, { lineInsets: inset('end') }, { lineInsets: inset('start'), restWidths: [{ fromLine: 5, maxWidthPx: W - 40 }] }]) {
+      const o = { ...opts, ...more };
+      expect(JSON.stringify(cachedMeasureBlock(text, font, W, LH, o, cache))).toBe(JSON.stringify(measureBlock(text, font, W, LH, o)));
+      expect(JSON.stringify(cachedMeasureBlock(text, font, W, LH, o, cache))).toBe(JSON.stringify(measureBlock(text, font, W, LH, o)));
+    }
   });
 });
 
