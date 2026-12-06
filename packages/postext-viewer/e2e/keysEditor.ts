@@ -3,8 +3,11 @@
 // Nothing here asks for a frame while a key waits (#1803): on a page that
 // runs one every tick the browser holds the worker's answer back until
 // the frame after the key is done, and the letter is painted a frame late.
-//   keysEditor.html?book=…&chapter=…&locale=…[&ahead=0]
+//   keysEditor.html?book=…&chapter=…&locale=…[&ahead=0][&lever=1]
 // `ahead=0`: every key waits for its layout (the editor's `ahead: false`).
+// `lever=1`: the keys go into a paragraph column balancing set a line
+// longer or shorter (#1824), and each key tells whether its paragraph was
+// one when it went down.
 import { caretRect, type VDTDocument } from 'postext';
 import { createPageEditor } from '../src/editor/index.js';
 import { config, markdown, query, resources, worker } from './keysBook.js';
@@ -17,6 +20,7 @@ const editor = await createPageEditor(document.getElementById('viewer')!, {
   ...(query.get('ahead') === '0' ? { ahead: false } : {}),
 });
 const viewer = editor.viewer;
+const lever = query.get('lever') === '1';
 
 /** A place inside a paragraph of four lines or more that no column cuts,
  *  on the page nearest the middle of the chapter that has one. */
@@ -28,13 +32,14 @@ function writtenOn(doc: VDTDocument): number {
       for (const block of column.blocks) {
         if (block.type !== 'paragraph' || block.lines.length < 4 || block.id.includes('-cont-') || block.containerId || block.sourceMap === undefined) continue;
         if (doc.blocks.some((b) => b.id.startsWith(`${block.id}-cont-`))) continue;
+        if (lever && !block.balancing?.extraLines) continue;
         const line = block.lines[1]!;
         const space = markdown.indexOf(' ', (line.sourceStart ?? block.sourceStart!) + 8);
         if (space > 0 && space < (line.sourceEnd ?? 0)) return space;
       }
     }
   }
-  throw new Error('no paragraph to write in');
+  throw new Error(lever ? 'no paragraph set by a balancing lever to write in' : 'no paragraph to write in');
 }
 const place = writtenOn(viewer.document);
 
@@ -59,8 +64,14 @@ let laidOut = 0;
  *  from the last letter typed. */
 let caretAway = 0;
 let layouts = 0;
+/** Whether each key went down in a paragraph a balancing lever had set. */
+const levers: boolean[] = [];
+function levered(): boolean {
+  const at = viewer.caret?.focus;
+  return at !== undefined && viewer.document.blocks.some((b) => Boolean(b.balancing?.extraLines) && b.sourceStart !== undefined && b.sourceStart <= at && at <= (b.sourceEnd ?? -1));
+}
 editor.on('layout', (e) => { layouts++; laidOut = Math.max(laidOut, e.markdown.length - base); });
-document.addEventListener('keydown', (e) => { if (e.key.length === 1) downs.push(e.timeStamp); }, true);
+document.addEventListener('keydown', (e) => { if (e.key.length === 1) { downs.push(e.timeStamp); levers.push(levered()); } }, true);
 /** The frame that paints the pages the viewer was just given. */
 function painted(): void {
   const now = performance.now();
@@ -84,7 +95,7 @@ async function report(typed: string) {
   await editor.settled();
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const expected = markdown.slice(0, place) + typed + markdown.slice(place);
-  return { pages: viewer.document.pages.length, keys: downs.length, frames: frames.slice(), early: early.slice(), caretAway, layouts, lost: editor.markdown === expected && viewer.markdown === expected ? 0 : 1 };
+  return { pages: viewer.document.pages.length, keys: downs.length, frames: frames.slice(), early: early.slice(), levers: levers.slice(), caretAway, layouts, lost: editor.markdown === expected && viewer.markdown === expected ? 0 : 1 };
 }
 
 Object.assign(window, { keysEditor: { target, report, get caret() { return viewer.caret?.focus; }, place }, ready: true });
