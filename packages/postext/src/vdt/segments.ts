@@ -260,7 +260,9 @@ export interface VDTLineSegment {
    *  runs (a label in small capitals: one run per case). Such a segment
    *  continues the previous one's reference: it takes no plain-text char of
    *  its own, and renderers extend that segment's link (one anchor, one
-   *  annotation, one `Link` element) instead of opening another. */
+   *  annotation, one `Link` element) instead of opening another. Also on
+   *  the later runs of a note's call set in pieces the same way (`(a)` in
+   *  small capitals), which carry the call's `footnoteId`. */
   refContinues?: boolean;
   /** A space of a bibliography entry's label column (#290): its width is
    *  set, so renderers paint the line segment by segment. */

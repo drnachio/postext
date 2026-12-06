@@ -18,8 +18,8 @@ const SOFT_HYPHEN_CODE = 0xad;
 const ZERO_WIDTH_SPACE_CODE = 0x200b;
 const HYPHEN_CODE = 0x2d;
 
-/** What a reference counts as in a line's units (see `stampSourceRanges`):
- *  a noncharacter, which no plain text holds. */
+/** What a reference or a note's call counts as in a line's units (see
+ *  `stampSourceRanges`): a noncharacter, which no plain text holds. */
 const REF_UNIT = '\uFFFF';
 
 /** ASCII punctuation: what a backslash may escape (CommonMark). */
@@ -76,13 +76,15 @@ export function stampSourceRanges(
   // occupies a single placeholder char in the block's plain text /
   // `sourceMap` (mirrors the math placeholder): it counts as `REF_UNIT`,
   // which matches no plain character; the later runs of a reference painted
-  // in pieces (small capitals) count 0.
+  // in pieces (small capitals) count 0. A note's call is one placeholder
+  // too, whatever it prints (#1806): `12`, `（1）` and `(١)` are one
+  // character of the paragraph's text.
   const unitsOf = (line: MeasuredBlock['lines'][number]): string => {
     if (!line.segments || line.segments.length === 0) return line.text;
     let units = '';
     for (const seg of line.segments) {
       if (seg.refContinues || seg.inserted || seg.leader) continue;
-      units += seg.refResourceId !== undefined ? REF_UNIT : writtenText(seg);
+      units += seg.refResourceId !== undefined || seg.footnoteId !== undefined ? REF_UNIT : writtenText(seg);
     }
     return units;
   };
@@ -94,7 +96,7 @@ export function stampSourceRanges(
       // are no plain text.
       // A leader (#622) is no character either.
       if (seg.refContinues || seg.inserted || seg.leader) continue;
-      if (seg.refResourceId !== undefined) return REF_UNIT;
+      if (seg.refResourceId !== undefined || seg.footnoteId !== undefined) return REF_UNIT;
       // Tatweels kashida justification inserted are no plain text.
       const text = writtenText(seg);
       if (text.length > 0) return text[0];

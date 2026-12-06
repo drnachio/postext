@@ -125,7 +125,7 @@ function everyUnit(n: number): number[] {
  *  plain characters. */
 function marksIn(p: PlacedSegment): number[] {
   const seg = p.seg;
-  if (seg.kind !== 'text' || seg.warichu || seg.refResourceId !== undefined || !graphemes) return everyUnit(p.plainLen);
+  if (seg.kind !== 'text' || seg.warichu || seg.refResourceId !== undefined || seg.footnoteId !== undefined || !graphemes) return everyUnit(p.plainLen);
   // The segment's text as the plain text holds it: without the tatweels a
   // kashida added and the hyphen a break added or repeated.
   let text = seg.text;
