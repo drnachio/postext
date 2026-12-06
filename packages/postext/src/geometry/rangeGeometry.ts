@@ -28,7 +28,7 @@ import { blockFrameMatrix, fromBalloonFrame, fromBlockSpace, type FramePoint } f
 import { documentShapingLanguage } from './measureLanguage.js';
 import { isMirroredPage } from './placement.js';
 import { plainRangeInLine, sourceHitAt, sourceToPlainIndex } from './textGeometry.js';
-import { caretXInLine, hangRangeInLine, lineCaretEnd } from './hangingSpaces.js';
+import { caretPlaceInLine, hangRangeInLine, lineCaretEnd } from './hangingSpaces.js';
 import { fontPx } from './fontPx.js';
 
 /** A range of a chapter's Markdown, `[start, end)`. */
@@ -398,9 +398,9 @@ export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectO
     const line = caretLineOf(block, plain) ?? (plain <= prefixLen ? block.lines[0] : block.lines[block.lines.length - 1]);
     if (line && line.plainStart !== undefined && line.plainEnd !== undefined) {
       const within = Math.max(0, Math.min(plain, lineCaretEnd(line)) - line.plainStart);
-      const x = caretXInLine(block, line, within, isMirroredPage(doc, block.pageIndex), lang);
+      const at = caretPlaceInLine(block, line, within, isMirroredPage(doc, block.pageIndex), lang, offset);
       const map = blockToSheet(doc.pages[block.pageIndex], block.id);
-      return { pageIndex: block.pageIndex, blockId: block.id, from: map(x, line.bbox.y), to: map(x, line.bbox.y + line.bbox.height) };
+      return { pageIndex: block.pageIndex, blockId: block.id, from: map(at.x, at.top), to: map(at.x, at.bottom) };
     }
   }
   if (!own) return null;

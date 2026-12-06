@@ -4,6 +4,7 @@
 import { type VDTDocument, lineTextAlign, pageIsMirrored } from '../vdt.js';
 import { type VDTLine, type VDTSegment, type VDTBlock, segmentPlainLength, addsHyphen, opensWithRepeatedHyphen, plainSpans } from './segmentText.js';
 import { alongPlaced, segmentLetters, type SegmentLetters } from './segmentLetters.js';
+import { placeStacks, scriptBox, type CaretBox } from './scriptCaret.js';
 
 /** Page-space position of a resource embed (inline block or float band). */
 export interface ResourceLocation {
@@ -105,6 +106,10 @@ export interface PlacedSegment {
    *  prints. Such a character takes no width: the offsets before it and
    *  after it name one place. */
   printed?: readonly number[];
+  /** Set on a superscript and on a subscript (#1816): the box a caret in
+   *  it takes across the line, in the block's frame. The two of a stack
+   *  share their `x`, each as wide as its own letters. */
+  box?: CaretBox;
 }
 
 /**
@@ -163,6 +168,7 @@ export function placeLineSegments(block: VDTBlock, line: VDTLine, mirrored: bool
   // where each segment stands among them.
   const spans = line.unprinted ? plainSpans(line) : undefined;
   let cum = 0;
+  let scripts = false;
   for (let i = 0; i < segs.length; i++) {
     const seg = segs[i]!;
     const repeated = opensWithRepeatedHyphen(line, i);
@@ -183,10 +189,14 @@ export function placeLineSegments(block: VDTBlock, line: VDTLine, mirrored: bool
       const letters = segmentLetters(block, seg, count, repeated, lang);
       if (letters) placed.letters = letters;
       if (printed) placed.printed = printed;
+      const box = seg.script ? scriptBox(block, line, seg) : undefined;
+      if (box) placed.box = box;
+      scripts ||= box !== undefined;
       out.push(placed);
     }
     cum += plainLen;
   }
+  if (scripts) placeStacks(out, lang);
   return out;
 }
 

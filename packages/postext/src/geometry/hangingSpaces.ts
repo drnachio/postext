@@ -4,6 +4,7 @@
 // function here then answers as the geometry always did.
 import type { VDTBlock, VDTLine } from '../vdt.js';
 import { placeLineSegments } from './placement.js';
+import { scriptCaretIn, type CaretPlace } from './scriptCaret.js';
 import { xForPlainInLine } from './textGeometry.js';
 
 /** The last plain offset a caret on `line` may stand at: its end, or past
@@ -47,6 +48,20 @@ export function caretXInLine(block: VDTBlock, line: VDTLine, within: number, mir
   const hang = lineHang(block, line, mirrored);
   if (!hang) return xForPlainInLine(block, line, length, mirrored);
   return hang.x + hang.step * Math.min(within - length, hang.count);
+}
+
+/**
+ * The place of a caret without a side at plain offset `within` of a line:
+ * {@link caretXInLine} across the line's box, or, where the text that
+ * ends or starts at the offset is a superscript or a subscript, the place
+ * `offset` (the caret's place in the Markdown) is written in
+ * ({@link scriptCaretIn}, #1816). For a host that draws its own caret.
+ */
+export function caretPlaceInLine(block: VDTBlock, line: VDTLine, within: number, mirrored: boolean, lang: string | undefined, offset: number): CaretPlace {
+  const length = Math.max(0, (line.plainEnd ?? 0) - (line.plainStart ?? 0));
+  const placed = within <= length && line.segments?.some((s) => s.script !== undefined) ? placeLineSegments(block, line, mirrored, true, lang) : null;
+  const script = placed ? scriptCaretIn(placed, block, line, within, offset) : null;
+  return script ?? { x: caretXInLine(block, line, within, mirrored, lang), top: line.bbox.y, bottom: line.bbox.y + line.bbox.height };
 }
 
 /**

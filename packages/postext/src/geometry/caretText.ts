@@ -56,7 +56,8 @@ export interface CaretRun {
   right: number;
   /** The x of a plain offset in it. */
   x(plain: number): number;
-  /** Set on a drop cap's run: the caret spans the initial, not the line. */
+  /** Set on a drop cap's run, and on a script's (#1816): the caret spans
+   *  the initial, or the script's own box, not the line. */
   top?: number;
   bottom?: number;
 }
@@ -273,7 +274,9 @@ export function caretRuns(doc: VDTDocument, block: VDTBlock, line: VDTLine): Car
         all.push({ ...run, left: Math.min(run.left, p.x), right: Math.max(run.right, p.x + p.width) });
         continue;
       }
-      all.push(runOf(from, from + p.plainLen, p.reversed, marksIn(p).map((m) => from + m), (plain) => xInPlaced(p, Math.max(0, Math.min(p.plainLen, plain - from)))));
+      const run = runOf(from, from + p.plainLen, p.reversed, marksIn(p).map((m) => from + m), (plain) => xInPlaced(p, Math.max(0, Math.min(p.plainLen, plain - from))));
+      // A script's caret takes the script's own box (#1816).
+      all.push(p.box ? { ...run, ...p.box } : run);
     }
   } else if (end > start) {
     all.push(runOf(start, end, mirrored, everyUnit(end - start).map((m) => start + m), (plain) => xForPlainInLine(block, line, plain - start, mirrored)));
@@ -575,11 +578,15 @@ export function affinityAt(doc: VDTDocument, blockId: string, offset: number, fl
   if (!line) return undefined;
   const runs = caretRuns(doc, block, line);
   const plain = plainOf(block, offset);
+  // The run under the point: of two scripts set one over the other, the
+  // one whose box holds it, or whose middle is nearer (`stackedAt`).
   let under = runs[0]!;
-  let gap = Infinity;
+  let [gap, mid] = [Infinity, Infinity];
   for (const run of runs) {
-    const d = p.x < run.left ? run.left - p.x : p.x > run.right ? p.x - run.right : 0;
-    if (d < gap) { gap = d; under = run; }
+    const boxed = run.top !== undefined && run.bottom !== undefined;
+    const d = Math.max(0, run.left - p.x, p.x - run.right) + (boxed ? Math.max(0, run.top! - p.y, p.y - run.bottom!) : 0);
+    const m = boxed ? Math.abs((run.top! + run.bottom!) / 2 - p.y) : Infinity;
+    if (d < gap || (d === gap && m < mid)) [gap, mid, under] = [d, m, run];
   }
   return plain >= under.to && under.to > under.from ? 'upstream' : 'downstream';
 }
