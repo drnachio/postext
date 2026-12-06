@@ -164,6 +164,18 @@ cursor en su propia línea, en el carácter, y las teclas lo recorren como un
 párrafo. El número y el rótulo que el diseño escribe a su lado no tienen
 parada de cursor.
 
+El texto que compone un ejercicio recibe el cursor del mismo modo: su
+enunciado, sus opciones, los dos lados de una pareja que unir, los elementos
+que ordenar o clasificar y las palabras de su banco tienen una parada de
+cursor en cada carácter, en el orden en que el ejercicio los imprime. Lo que
+escribe la maquetación (el número, las letras de las opciones, un hueco) no
+tiene ninguna, y lo que un ejercicio dibuja a partir de sus palabras (la
+cuadrícula de un crucigrama, una operación puesta en columnas) no es lugar
+para un cursor. Un chip recibe el cursor entre sus letras: `caretAt` sobre
+una letra responde con el desplazamiento de esa letra, dentro de los
+corchetes del chip, y los desplazamientos anterior y posterior al chip
+quedan a los dos lados de su caja.
+
 Un sistema que tiene que dar su visto bueno a cada movimiento (un capítulo
 bloqueado, una selección compartida con otras personas) escucha
 `selectionrequest`, o activa `controlledSelection` y responde a cada

@@ -166,6 +166,18 @@ sa propre ligne, au caractère, et les touches le parcourent comme un
 paragraphe. Le numéro et le libellé que le design écrit à côté n’ont pas
 d’arrêt de curseur.
 
+Le texte que compose un exercice reçoit le curseur de la même façon : son
+énoncé, ses options, les deux côtés d’une paire à relier, les éléments à
+ordonner ou à classer et les mots de sa banque ont un arrêt de curseur à
+chaque caractère, dans l’ordre où l’exercice les imprime. Ce que la mise en
+page écrit (le numéro, les lettres des options, un blanc) n’en a aucun, et
+ce qu’un exercice dessine à partir de ses mots (la grille de mots croisés,
+une opération posée en colonnes) n’est pas un endroit pour un curseur. Une
+puce de texte (chip) reçoit le curseur parmi ses lettres : `caretAt` sur une
+lettre répond par le décalage de cette lettre, entre les crochets de la
+puce, et les décalages avant et après la puce se tiennent des deux côtés de
+sa boîte.
+
 Un hôte qui doit approuver chaque déplacement (un chapitre verrouillé, une
 sélection partagée avec d’autres) écoute `selectionrequest`, ou active
 `controlledSelection` et répond à chaque demande par `setSelection` ; voir

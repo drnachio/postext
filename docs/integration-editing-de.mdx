@@ -165,6 +165,19 @@ Cursor in seiner eigenen Zeile, am Zeichen, und die Tasten durchlaufen ihn
 wie einen Absatz. Die Nummer und die Beschriftung, die das Design daneben
 schreibt, haben keinen Halt für den Cursor.
 
+Der Text, den eine Übung setzt, erhält den Cursor auf dieselbe Weise: Ihre
+Aufgabenstellung, ihre Optionen, die beiden Seiten eines zu verbindenden
+Paars, die zu ordnenden oder zu sortierenden Elemente und die Wörter ihres
+Wortkastens haben an jedem Zeichen einen Halt für den Cursor, in der
+Reihenfolge, in der die Übung sie druckt. Was das Layout schreibt (die
+Nummer, die Buchstaben der Optionen, eine Lücke), hat keinen, und was eine
+Übung aus ihren Wörtern zeichnet (das Gitter eines Kreuzworträtsels, eine in
+Spalten gesetzte Rechnung), ist kein Ort für einen Cursor. Ein Chip erhält
+den Cursor zwischen seinen Buchstaben: `caretAt` auf einem Buchstaben
+antwortet mit dem Offset dieses Buchstabens innerhalb der Klammern des
+Chips, und die Offsets vor und nach dem Chip stehen an den beiden Seiten
+seines Kastens.
+
 Ein Host, der jeder Bewegung zustimmen muss (ein gesperrtes Kapitel, eine mit
 anderen geteilte Auswahl), hört auf `selectionrequest` oder setzt
 `controlledSelection` und beantwortet jede Anfrage mit `setSelection`; siehe

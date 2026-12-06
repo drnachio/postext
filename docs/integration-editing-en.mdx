@@ -157,6 +157,16 @@ heading drawn in its own design) takes the caret on its own line, at the
 character, and the keys walk it like a paragraph. The number and the label
 the design writes beside it have no caret stop.
 
+The text an exercise sets takes the caret in the same way: its statement,
+its options, the two sides of a pair to join, the items to order or to sort
+and the words of its bank have a caret stop at every character, in the order
+the exercise prints them. What the layout writes (the number, the letters of
+the options, a blank) has none, and what an exercise draws from its words
+(the grid of a crossword, an operation set in columns) is no place for a
+caret. A chip takes the caret among its letters: `caretAt` on a letter
+answers the offset of that letter, inside the brackets of the chip, and the
+offsets before the chip and after it stand at the two sides of its box.
+
 A host that must agree to every move (a locked chapter, a selection shared
 with others) listens to `selectionrequest`, or sets `controlledSelection`
 and answers each request with `setSelection`; see
