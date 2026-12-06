@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { runningLines, spaced } from '../../scripts/typedSpaces';
+import { runningLines, spaced, withHeadingSpaces } from '../../scripts/typedSpaces';
 
 // The spaces the whole-book editing check types (`scripts/check-editing.ts`).
 
@@ -29,5 +29,20 @@ describe('the space typed after every paragraph (--spaces)', () => {
     const text = 'One.\n\n$$\nx\n\ny\n$$\n\nTwo.\n\n$$ z $$\n\nThree.';
     expect(runningLines(text.split('\n'))).toEqual([true, true, false, false, false, false, false, true, true, true, false, true, true]);
     expect(spaced(text)).toBe('One. \n\n$$\nx\n\ny\n$$\n\nTwo. \n\n$$ z $$\n\nThree. ');
+  });
+});
+
+describe('the space typed where every heading begins (--headings)', () => {
+  it('goes after the marker\'s own space, and the offsets typed before move by it', () => {
+    const markdown = '# One\n\n Text.\n\n## Two \\\\ Three\n\nMore.';
+    const out = withHeadingSpaces({ markdown, typed: [7] });
+    expect(out.markdown).toBe('#  One\n\n Text.\n\n##  Two \\\\ Three\n\nMore.');
+    expect(out.typed).toEqual([2, 8, 19]);
+    for (const at of out.typed) expect(out.markdown[at]).toBe(' ');
+  });
+
+  it('leaves a title that opens with a space or with a mark', () => {
+    const typed = { markdown: '#  One\n\n# **Two**\n\nText.', typed: [] };
+    expect(withHeadingSpaces(typed)).toBe(typed);
   });
 });

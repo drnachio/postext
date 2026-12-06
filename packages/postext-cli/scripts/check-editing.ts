@@ -1,7 +1,7 @@
 // The checks of the editing layout (`PostextContent.editing`, #1788) on
 // whole books.
 //
-//   bun scripts/check-editing.ts [--carets] [--spaces] [--opening] [--places] [--hash] <book> [<book> …]
+//   bun scripts/check-editing.ts [--carets] [--spaces] [--opening [--headings]] [--places] [--hash] <book> [<book> …]
 //
 // Every chapter is laid out on its own, as `check-edits.ts` does.
 //
@@ -51,6 +51,11 @@
 //    after each typed space stands on the line of the caret before it,
 //    further along. So does a space typed where the line after every
 //    forced break of a text block begins (#1809, `typedSpaces.ts`).
+//    With `--headings` (#1822) a space is typed where the title of every
+//    heading begins too, and this layout sets the design texts of
+//    Chinese and Japanese with the CJK composer (`cjk.composeDesignText`),
+//    whatever the book says. A heading whose design prints other words
+//    has no place for it: that space is typed and not asked.
 // 5. `--places` (#1810): every character a person writes has a place of
 //    its own. For each character of the blocks the Markdown reads as text,
 //    where the block prints the character the source holds there, the
@@ -75,7 +80,7 @@ import { Options } from '../src/args';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
 import { vdtHash } from './vdtHash';
-import { runningLines, spaced, untyped, withBreakSpaces } from './typedSpaces';
+import { runningLines, spaced, untyped, withBreakSpaces, withHeadingSpaces } from './typedSpaces';
 import { clickFaults, sideFaults, strayFaults } from './caretSides';
 
 const argv = process.argv.slice(2);
@@ -83,6 +88,7 @@ const carets = argv.includes('--carets');
 const hash = argv.includes('--hash');
 const spaces = argv.includes('--spaces');
 const opening = argv.includes('--opening');
+const headings = argv.includes('--headings');
 const placesAsked = argv.includes('--places');
 const books = argv.filter((a) => !a.startsWith('--'));
 
@@ -353,14 +359,7 @@ function placeFaults(doc: VDTDocument, markdown: string): { asked: number; apart
     const c = caretRect(doc, offset, affinity ? { affinity } : undefined);
     return c ? `${c.pageIndex}:${c.from.x.toFixed(2)},${c.from.y.toFixed(2)},${c.to.x.toFixed(2)},${c.to.y.toFixed(2)}` : undefined;
   };
-  // Headings a design prints in other words: no text of the band or of
-  // the heading's own design mirrors their line.
-  const unprinted: Array<{ start: number; end: number }> = bandCaretTitles(doc).filter((t) => !mirrorsSource(t.title));
-  for (const b of doc.blocks) {
-    if (b.type !== 'heading' || !b.designOverlay || b.sourceStart === undefined || b.sourceEnd === undefined) continue;
-    const { sourceStart: start, sourceEnd: end } = b;
-    if (!b.designOverlay.blocks.some((t) => t.kind === 'text' && mirrorsSource(t) && t.sourceStart! >= start && t.sourceEnd! <= end)) unprinted.push({ start, end });
-  }
+  const unprinted = inOtherWords(doc);
   const ask = (offset: number, next: number, kind: string): void => {
     const a = place(offset);
     asked++;
@@ -387,6 +386,18 @@ function placeFaults(doc: VDTDocument, markdown: string): { asked: number; apart
   }
   for (const offset of chips) if (/[\p{L}\p{N}]/u.test(markdown[offset] ?? '') && !/\p{M}/u.test(markdown[offset + 1] ?? '')) ask(offset, offset + 1, 'chip');
   return { asked, apart, shared, kinds, firsts };
+}
+
+/** The source ranges of the headings a design prints in other words: no
+ *  text of the band or of the heading's own design mirrors their line. */
+function inOtherWords(doc: VDTDocument): Array<{ start: number; end: number }> {
+  const out: Array<{ start: number; end: number }> = bandCaretTitles(doc).filter((t) => !mirrorsSource(t.title));
+  for (const b of doc.blocks) {
+    if (b.type !== 'heading' || !b.designOverlay || b.sourceStart === undefined || b.sourceEnd === undefined) continue;
+    const { sourceStart: start, sourceEnd: end } = b;
+    if (!b.designOverlay.blocks.some((t) => t.kind === 'text' && mirrorsSource(t) && t.sourceStart! >= start && t.sourceEnd! <= end)) out.push({ start, end });
+  }
+  return out;
 }
 
 /** How far a caret must stand from the one before a typed space to count
@@ -417,7 +428,9 @@ function openingFaults(doc: VDTDocument, before: string, markdown: string, typed
     first = `${typed.length} spaces typed, ${changed} read`;
   }
   let unplaced = 0;
+  const other = headings ? inOtherWords(doc) : [];
   for (const at of typed) {
+    if (other.some((t) => t.start <= at && at < t.end)) continue;
     const a = caretRect(doc, at);
     const b = caretRect(doc, at + 1);
     const place = (c: NonNullable<typeof a>) => {
@@ -484,9 +497,11 @@ async function checkBook(path: string): Promise<boolean> {
       }
     }
     if (opening) {
-      const withOpening = withBreakSpaces(opened(text));
+      const withOpening = headings ? withHeadingSpaces(withBreakSpaces(opened(text))) : withBreakSpaces(opened(text));
       if (withOpening.typed.length > 0) {
-        const doc = build(withOpening.markdown, true);
+        const doc = headings
+          ? buildDocument({ markdown: withOpening.markdown, resources: book.resources, editing: true }, { ...book.config, cjk: { ...book.config.cjk, composeDesignText: true } }, createMeasurementCache())
+          : build(withOpening.markdown, true);
         const faults = openingFaults(doc, text, withOpening.markdown, withOpening.typed);
         const stops = caretFaults(doc, withOpening.markdown);
         const own = letterFaults(doc, withOpening.markdown);
@@ -541,7 +556,7 @@ async function checkBook(path: string): Promise<boolean> {
       if (clicked.first) process.stderr.write(`${book.name}, chapter ${at + 1}: ${clicked.first}\n`);
     }
   }
-  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets || opening ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line; ${letters} letters on their lines, ${wrong} not the source's; ${clicks} clicks on a caret, ${astray} astray, ${unanswered} unanswered${carets ? `; ${sided} carets at neither side, ${stray} outside their block or box` : ''}` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${opening ? `; ${typedSpaces} spaces typed where a paragraph begins, ${unplaced} without a place, ${misread} chapters read otherwise` : ''}${placesAsked ? `; ${asked} characters of text${apart > 0 ? ` (and ${apart} a design prints in other words or an exercise draws or keeps for its answers)` : ''}, ${shared} with one place for the caret before and after${shared > 0 ? ` (${[...sharedKinds].map(([k, n]) => `${k} ${n}`).join(', ')})` : ''}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
+  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets || opening ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line; ${letters} letters on their lines, ${wrong} not the source's; ${clicks} clicks on a caret, ${astray} astray, ${unanswered} unanswered${carets ? `; ${sided} carets at neither side, ${stray} outside their block or box` : ''}` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${opening ? `; ${typedSpaces} spaces typed where a paragraph${headings ? ' or a heading' : ''} begins, ${unplaced} without a place, ${misread} chapters read otherwise` : ''}${placesAsked ? `; ${asked} characters of text${apart > 0 ? ` (and ${apart} a design prints in other words or an exercise draws or keeps for its answers)` : ''}, ${shared} with one place for the caret before and after${shared > 0 ? ` (${[...sharedKinds].map(([k, n]) => `${k} ${n}`).join(', ')})` : ''}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
   return sided > 0 || stray > 0 || shared > 0 || differing > 0 || none > 0 || back > 0 || wrong > 0 || astray > 0 || moved > 0 || unplaced > 0 || misread > 0;
 }
 

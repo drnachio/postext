@@ -1,6 +1,7 @@
 // The spaces the whole-book editing check (`check-editing.ts`) types: at
-// the end of every paragraph (`--spaces`) and where the line after a
-// forced break begins (`--opening`, #1809).
+// the end of every paragraph (`--spaces`), where the line after a forced
+// break begins (`--opening`, #1809) and where a heading's title begins
+// (`--headings`, #1822).
 import { parseMarkdown } from 'postext';
 
 const BREAK = '\u2028';
@@ -34,6 +35,21 @@ export function spaced(markdown: string): string {
   return lines.join('\n');
 }
 
+/** `markdown` with the spaces typed before each offset of `at` (sorted),
+ *  and the offsets of every space typed, those of `typed` moved by them. */
+function typedAt(markdown: string, typed: readonly number[], at: readonly number[]): { markdown: string; typed: number[] } {
+  let out = '';
+  let from = 0;
+  for (const s of at) {
+    out += `${markdown.slice(from, s)} `;
+    from = s;
+  }
+  // Each offset moves by the spaces typed before it.
+  const before = (offset: number, own: boolean): number => at.filter((s) => (own ? s < offset : s <= offset)).length;
+  const all = [...typed.map((o) => o + before(o, false)), ...at.map((s) => s + before(s, true))].sort((x, y) => x - y);
+  return { markdown: out + markdown.slice(from), typed: all };
+}
+
 /**
  * `typed.markdown` with a space typed too where the line after each
  * forced break of a paragraph, a heading, a list item or a quotation
@@ -51,17 +67,25 @@ export function withBreakSpaces(typed: { markdown: string; typed: number[] }): {
     }
   }
   if (at.length === 0) return typed;
-  at.sort((x, y) => x - y);
-  let out = '';
-  let from = 0;
-  for (const s of at) {
-    out += `${markdown.slice(from, s)} `;
-    from = s;
+  return typedAt(markdown, typed.typed, at.sort((x, y) => x - y));
+}
+
+/**
+ * `typed.markdown` with a space typed too where the title of every
+ * heading begins, after the marker's own space (`--headings`, #1822), and
+ * the offsets of every space typed, in order. A title that opens with a
+ * space, or with a mark that is no character of it, is left.
+ */
+export function withHeadingSpaces(typed: { markdown: string; typed: number[] }): { markdown: string; typed: number[] } {
+  const { markdown } = typed;
+  const at: number[] = [];
+  for (const b of parseMarkdown(markdown, { editing: true })) {
+    if (b.type !== 'heading' || b.text.length === 0 || b.text[0] === ' ' || b.text[0] === '\u3000') continue;
+    const s = b.sourceMap[0]!;
+    if (markdown[s - 1] === ' ' && markdown[s] === b.text[0]) at.push(s);
   }
-  // Each offset moves by the spaces typed before it.
-  const before = (offset: number, own: boolean): number => at.filter((s) => (own ? s < offset : s <= offset)).length;
-  const all = [...typed.typed.map((o) => o + before(o, false)), ...at.map((s) => s + before(s, true))].sort((x, y) => x - y);
-  return { markdown: out + markdown.slice(from), typed: all };
+  if (at.length === 0) return typed;
+  return typedAt(markdown, typed.typed, at.sort((x, y) => x - y));
 }
 
 /** A block's text without the spaces the check types: the one it opens
