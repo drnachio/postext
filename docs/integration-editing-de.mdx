@@ -189,6 +189,18 @@ antwortet mit dem Offset dieses Buchstabens innerhalb der Klammern des
 Chips, und die Offsets vor und nach dem Chip stehen an den beiden Seiten
 seines Kastens.
 
+Jeder Buchstabe eines Chips hat seinen Platz dort, wo die Seite ihn malt: Der
+Text vor ihm wird in der Schrift des Chips gemessen, mit der Laufweite und den
+Versalien seines Absatzes. Ein Offset innerhalb der Zeichen, mit denen ein
+Kasten geschrieben wird (die Zeile, die eine Übung öffnet, der Pfeil eines
+Paars, der Strich eines Wortkastens), hat kein Zeichen auf der Seite, und
+`caretRect` antwortet innerhalb des Kastens mit dem näheren von beiden: dem
+Ende des Textes davor oder dem Anfang des Textes danach. Ohne `affinity`
+antwortet `caretRect` mit dem Platz einer der beiden Seiten des Offsets: Wo
+ein Absatz in der nächsten Spalte oder auf der nächsten Seite weitergeht,
+steht der Offset nach dem letzten Zeichen der Spalte am Ende ihrer letzten
+Zeile.
+
 Ein Host, der jeder Bewegung zustimmen muss (ein gesperrtes Kapitel, eine mit
 anderen geteilte Auswahl), hört auf `selectionrequest` oder setzt
 `controlledSelection` und beantwortet jede Anfrage mit `setSelection`; siehe

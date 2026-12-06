@@ -185,6 +185,16 @@ chip recebe o cursor entre suas letras: `caretAt` sobre uma letra responde
 com o deslocamento dessa letra, dentro dos colchetes do chip, e os
 deslocamentos antes e depois do chip ficam nos dois lados de sua caixa.
 
+Cada letra de um chip tem seu lugar onde a página a pinta: o texto antes dela
+é medido na fonte do chip, com o espaçamento entre letras e as maiúsculas de
+seu parágrafo. Um deslocamento dentro das marcas com que uma caixa é escrita
+(a linha que abre um exercício, a seta de um par, a barra de um banco) não tem
+caractere na página, e `caretRect` responde com o mais próximo entre o fim do
+texto anterior e o começo do seguinte, dentro da caixa. Sem `affinity`,
+`caretRect` responde com o lugar de um dos dois lados do deslocamento: onde um
+parágrafo continua na coluna ou na página seguinte, o deslocamento depois do
+último caractere da coluna fica no fim da última linha dela.
+
 Um sistema que precisa concordar com cada movimento (um capítulo bloqueado,
 uma seleção compartilhada com outras pessoas) escuta `selectionrequest`, ou
 define `controlledSelection` e responde a cada pedido com `setSelection`;

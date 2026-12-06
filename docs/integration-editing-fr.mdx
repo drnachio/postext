@@ -188,6 +188,17 @@ lettre répond par le décalage de cette lettre, entre les crochets de la
 puce, et les décalages avant et après la puce se tiennent des deux côtés de
 sa boîte.
 
+Chaque lettre d’une puce a sa place là où la page la peint : le texte qui la
+précède est mesuré dans la police de la puce, avec l’interlettrage et les
+capitales de son paragraphe. Un décalage à l’intérieur des marques avec
+lesquelles une boîte est écrite (la ligne qui ouvre un exercice, la flèche
+d’une paire, la barre d’une banque) n’a pas de caractère sur la page, et
+`caretRect` répond par le plus proche entre la fin du texte qui précède et le
+début de celui qui suit, à l’intérieur de la boîte. Sans `affinity`,
+`caretRect` répond par la place de l’un des deux côtés du décalage : là où un
+paragraphe se poursuit dans la colonne ou la page suivante, le décalage après
+le dernier caractère de la colonne se tient à la fin de sa dernière ligne.
+
 Un hôte qui doit approuver chaque déplacement (un chapitre verrouillé, une
 sélection partagée avec d’autres) écoute `selectionrequest`, ou active
 `controlledSelection` et répond à chaque demande par `setSelection` ; voir

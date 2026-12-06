@@ -185,6 +185,17 @@ lletres: `caretAt` sobre una lletra respon amb el desplaçament d'aquesta
 lletra, dins dels claudàtors del xip, i els desplaçaments anterior i
 posterior al xip queden als dos costats de la seva caixa.
 
+Cada lletra d'un xip té el seu lloc on la pàgina la pinta: el text que la
+precedeix es mesura amb el tipus del xip, amb l'interlletratge i les
+majúscules del seu paràgraf. Un desplaçament dins de les marques amb què
+s'escriu una caixa (la línia que obre un exercici, la fletxa d'una parella, la
+barra d'un banc) no té caràcter a la pàgina, i `caretRect` respon amb el més
+proper entre el final del text anterior i el començament del següent, dins de
+la caixa. Sense `affinity`, `caretRect` respon amb el lloc d'un dels dos
+costats del desplaçament: on un paràgraf continua a la columna o a la pàgina
+següent, el desplaçament després de l'últim caràcter de la columna queda al
+final de la seva última línia.
+
 Un sistema que ha de donar el vistiplau a cada moviment (un capítol
 bloquejat, una selecció compartida amb altres persones) escolta
 `selectionrequest`, o bé activa `controlledSelection` i respon cada petició
