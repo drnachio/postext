@@ -250,6 +250,16 @@ export interface VDTLine {
   plainStart?: number;
   /** Plain-text end offset within the block's plain text (exclusive) */
   plainEnd?: number;
+  /** The characters of the line's plain range that it does not print
+   *  (#1815), counted from `plainStart`, ascending: a soft hyphen (U+00AD)
+   *  the line did not break at, or broke at (the hyphen it then ends with
+   *  is the break's own, see {@link hyphenated}), and a zero-width space
+   *  (U+200B) inside it. Each is a character of the text and of the source
+   *  that no segment holds: the caret before one and the caret after it
+   *  stand at one place, and the geometry counts them where it walks the
+   *  line's segments (`placeLineSegments`). Absent on a line that prints
+   *  every character of its range. */
+  unprinted?: number[];
   /** In the editing layout (`PostextContent.editing`, #1788): the spaces
    *  typed after the line's last character that the line does not print
    *  (`count`), which hang past its end, each `advance` px along the line.

@@ -2,7 +2,7 @@
 // line placed in paint order, mirrored pages and a page's resource blocks
 // (#1276: split out of geometry.ts).
 import { type VDTDocument, lineTextAlign, pageIsMirrored } from '../vdt.js';
-import { type VDTLine, type VDTSegment, type VDTBlock, segmentPlainLength, addsHyphen, opensWithRepeatedHyphen } from './segmentText.js';
+import { type VDTLine, type VDTSegment, type VDTBlock, segmentPlainLength, addsHyphen, opensWithRepeatedHyphen, plainSpans } from './segmentText.js';
 import { alongPlaced, segmentLetters, type SegmentLetters } from './segmentLetters.js';
 
 /** Page-space position of a resource embed (inline block or float band). */
@@ -99,6 +99,12 @@ export interface PlacedSegment {
    *  painted in and the language it is measured in. {@link xInPlaced} then
    *  stands a plain offset at the edge of its letter. */
   letters?: SegmentLetters;
+  /** Set on a segment whose plain characters hold some the line does not
+   *  print (`VDTLine.unprinted`, #1815): for each plain offset into it, up
+   *  to `plainLen`, how many of the characters before it the segment
+   *  prints. Such a character takes no width: the offsets before it and
+   *  after it name one place. */
+  printed?: readonly number[];
 }
 
 /**
@@ -153,11 +159,18 @@ export function placeLineSegments(block: VDTBlock, line: VDTLine, mirrored: bool
 
   const out: PlacedSegment[] = [];
   const lastIdx = segs.length - 1;
+  // A line that holds characters it does not print (a soft hyphen) says
+  // where each segment stands among them.
+  const spans = line.unprinted ? plainSpans(line) : undefined;
   let cum = 0;
   for (let i = 0; i < segs.length; i++) {
     const seg = segs[i]!;
     const repeated = opensWithRepeatedHyphen(line, i);
-    const plainLen = segmentPlainLength(seg, i === lastIdx && addsHyphen(line), repeated);
+    const span = spans?.[i];
+    const count = span ? span.count : segmentPlainLength(seg, i === lastIdx && addsHyphen(line), repeated);
+    const plainLen = span ? span.len : count;
+    const printed = span?.printed;
+    if (span) cum = span.start;
     const last = out[out.length - 1];
     if (fold && seg.refContinues && last && last.seg.refResourceId === seg.refResourceId && last.seg.footnoteId === seg.footnoteId) {
       // One reference, or one note's call, painted in pieces: one box
@@ -167,8 +180,9 @@ export function placeLineSegments(block: VDTBlock, line: VDTLine, mirrored: bool
       out[out.length - 1] = { ...last, seg: { ...last.seg, text: last.seg.text + seg.text, width: last.seg.width + seg.width }, x: left, width: right - left };
     } else {
       const placed: PlacedSegment = { seg, x: xs[i]!, width: widths[i]!, plainStart: cum, plainLen, reversed: (seg.rtl === true) !== mirrored };
-      const letters = segmentLetters(block, seg, plainLen, repeated, lang);
+      const letters = segmentLetters(block, seg, count, repeated, lang);
       if (letters) placed.letters = letters;
+      if (printed) placed.printed = printed;
       out.push(placed);
     }
     cum += plainLen;

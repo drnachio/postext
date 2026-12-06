@@ -79,11 +79,17 @@ interface Held extends SegmentLetters {
 /** The edges of each segment asked for, with what they were measured by. */
 const EDGES = new WeakMap<VDTSegment, Held>();
 
+/** How many characters of its line's text `p` prints: its plain
+ *  characters, less the ones the line does not print (#1815). */
+function printedCount(p: PlacedSegment): number {
+  return p.printed ? p.printed[p.printed.length - 1]! : p.plainLen;
+}
+
 /** The letters of `p`, measured once: null when they are not measured. */
 function lettersOf(p: PlacedSegment): Held | null {
   const letters = p.letters;
   if (!letters) return null;
-  const count = p.plainLen;
+  const count = printedCount(p);
   const held = EDGES.get(p.seg);
   if (held && held.font === letters.font && held.lang === letters.lang && held.lead === letters.lead && held.width === p.width && held.count === count) return held;
   const painted = letterEdges(letters.lang, p.seg.text, letters.font, p.width);
@@ -117,11 +123,23 @@ export function alongPlaced(p: PlacedSegment, within: number): number {
   // The two ends of a segment are its own, whatever its letters measure.
   if (p.letters && within <= 0) return 0;
   if (p.letters && within >= p.plainLen) return p.width;
+  // A character the line does not print takes no width: the offset after
+  // it stands where the offset before it does.
+  const count = printedCount(p);
+  const k = p.printed ? p.printed[Math.max(0, Math.min(p.plainLen, Math.floor(within)))]! : within;
   const edges = lettersOf(p)?.edges;
-  if (!edges) return xWithinSegment(p.seg, within, p.plainLen, p.width);
-  const at = Math.max(0, Math.min(p.plainLen, within));
+  if (!edges) return xWithinSegment(p.seg, k, count, p.width);
+  const at = Math.max(0, Math.min(count, k));
   const lo = Math.floor(at);
   return lo === at ? edges[lo]! : edges[lo]! + (edges[lo + 1]! - edges[lo]!) * (at - lo);
+}
+
+/** The plain offset into `p` of the boundary before printed character
+ *  `k`: before the characters the line does not print there. */
+function withinOf(p: PlacedSegment, k: number): number {
+  if (!p.printed) return k;
+  const within = p.printed.indexOf(k);
+  return within < 0 ? p.plainLen : within;
 }
 
 /**
@@ -132,12 +150,12 @@ export function alongPlaced(p: PlacedSegment, within: number): number {
 export function offsetInPlaced(p: PlacedSegment, along: number): number {
   const held = lettersOf(p);
   const edges = held?.edges;
-  if (!held || !edges) return offsetWithinSegment(p.seg, along, p.plainLen, p.width);
-  const count = p.plainLen;
+  const count = printedCount(p);
+  if (!held || !edges) return withinOf(p, offsetWithinSegment(p.seg, along, count, p.width));
   const edge = (j: number): number => (j === 0 ? held.first : j === count ? held.last : edges[j]!);
   // The first of the boundaries that stand at one place: never inside a
   // letter, which begins where its first character does.
   let k = 0;
   for (let j = 1; j <= count; j++) if (Math.abs(edge(j) - along) < Math.abs(edge(k) - along)) k = j;
-  return k;
+  return withinOf(p, k);
 }

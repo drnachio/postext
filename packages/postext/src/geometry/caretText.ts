@@ -211,13 +211,18 @@ function marksIn(p: PlacedSegment): number[] {
     const cut = new Set(seg.kashida);
     text = Array.from({ length: text.length }, (_, i) => (cut.has(i) ? '' : text[i])).join('');
   }
-  if (text.length === p.plainLen + 1 && text.endsWith('-')) text = text.slice(0, -1);
-  else if (text.length === p.plainLen + 1 && text.startsWith('-')) text = text.slice(1);
-  if (text.length !== p.plainLen || !/[^\u0000-˿]/.test(text)) return everyUnit(p.plainLen);
+  // A character the line does not print (#1815) is a stop of its own,
+  // at the place of the character after it.
+  const count = p.printed ? p.printed[p.printed.length - 1]! : p.plainLen;
+  if (text.length === count + 1 && text.endsWith('-')) text = text.slice(0, -1);
+  else if (text.length === count + 1 && text.startsWith('-')) text = text.slice(1);
+  if (text.length !== count || !/[^\u0000-˿]/.test(text)) return everyUnit(p.plainLen);
   const marks: number[] = [];
   for (const g of graphemes.segment(text)) marks.push(g.index);
   marks.push(text.length);
-  return marks;
+  if (!p.printed) return marks;
+  const starts = new Set(marks);
+  return everyUnit(p.plainLen).filter((w) => starts.has(p.printed![w]!));
 }
 
 function runOf(from: number, to: number, reversed: boolean, marks: number[], x: (plain: number) => number): CaretRun {
