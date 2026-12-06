@@ -1,0 +1,197 @@
+// The edited paragraph laid out ahead of the build (#1792), checked on
+// whole books: keys are typed into paragraphs of each chapter (letters, a
+// space, Backspace), each laid out ahead (`createLayoutAhead`) and then
+// built, and the two documents are compared.
+//
+//   bun scripts/check-ahead.ts [--editing] [--chapters 8] [--places 12] <book>...
+//
+// Prints, per book: the keys laid out ahead, how many of those differ from
+// the build (a forecast that was wrong: the page is painted twice), the
+// keys refused by reason, with those the build then set on the same lines
+// (a forecast that could have been made), and the time a forecast takes.
+// Exits 1 when more than 1 % of the keys laid out ahead differ.
+//
+// Each build is also sent as the layout worker sends a chapter it laid out
+// whole (`makeRestedPatch`) and put together as its client does: the
+// document put together is compared with the one built, and the pages
+// that crossed are counted.
+
+import { buildDocument, createLayoutAhead, createMeasurementCache, type LayoutAheadRefusal, type VDTDocument } from 'postext';
+import { applyDocumentPatch, makeRestedPatch, sentWhole, textChange, type SentDocument } from '../../postext/dist/worker/docPatch.js';
+import { Options } from '../src/args';
+import { layOut } from '../src/layout';
+import { Reporter } from '../src/log';
+import { openBook } from '../src/session';
+
+process.env.DISABLE_SYSTEM_FONTS_LOAD = '1';
+await import('../src/env');
+
+const args = process.argv.slice(2);
+const flag = (name: string, fallback: number): number => {
+  const i = args.indexOf(name);
+  if (i < 0) return fallback;
+  const value = Number(args[i + 1]);
+  args.splice(i, 2);
+  return value;
+};
+const editing = args.includes('--editing');
+if (editing) args.splice(args.indexOf('--editing'), 1);
+const chaptersWanted = flag('--chapters', 8);
+const places = flag('--places', 12);
+const verbose = args.includes('--verbose');
+if (verbose) args.splice(args.indexOf('--verbose'), 1);
+const books = args;
+
+const PARAGRAPH_LINE = /^[\p{L}\p{N}«“"¿¡(>\-*]/u;
+const EPS = 1e-6;
+
+/** Where two values differ, or nothing: numbers within a millionth. */
+function difference(a: unknown, b: unknown, at = ''): string | undefined {
+  if (a === b) return undefined;
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= EPS ? undefined : `${at}: ${a} / ${b}`;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return `${at}: ${JSON.stringify(a)?.slice(0, 60)} / ${JSON.stringify(b)?.slice(0, 60)}`;
+  if (Array.isArray(a) !== Array.isArray(b)) return `${at}: a list and a record`;
+  if (Array.isArray(a)) {
+    const list = b as unknown[];
+    if (a.length !== list.length) return `${at}.length: ${a.length} / ${list.length}`;
+    for (let i = 0; i < a.length; i++) {
+      const d = difference(a[i], list[i], `${at}[${i}]`);
+      if (d) return d;
+    }
+    return undefined;
+  }
+  const ao = a as Record<string, unknown>;
+  const bo = b as Record<string, unknown>;
+  for (const key of new Set([...Object.keys(ao), ...Object.keys(bo)])) {
+    const d = difference(ao[key], bo[key], `${at}.${key}`);
+    if (d) return d;
+  }
+  return undefined;
+}
+
+/** How the lines of the text blocks fall: a build that leaves this as it
+ *  was moved nothing. */
+const shapeOf = (doc: VDTDocument): string => doc.blocks.map((b) => `${b.type}:${b.pageIndex}:${b.columnIndex}:${b.lines.length}:${Math.round(b.bbox.y)}:${Math.round(b.bbox.height)}`).join('|');
+
+/** The keys typed at one place: three letters, a space (a comma where
+ *  the script has no spaces), a letter, then two of them taken back. */
+function* keysAt(place: number, cjk: boolean): Generator<{ start: number; end: number; text: string }> {
+  let at = place;
+  for (const text of cjk ? ['\u7684', '\u4e86', '\u5728', '\uff0c', '\u662f'] : ['x', 'y', 'z', ' ', 'q']) {
+    yield { start: at, end: at, text };
+    at += 1;
+  }
+  for (let k = 0; k < 2; k++) {
+    yield { start: at - 1, end: at, text: '' };
+    at -= 1;
+  }
+}
+
+const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
+const p95 = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(xs.length * 0.95))] ?? 0;
+
+async function checkBook(path: string): Promise<boolean> {
+  const opts = new Options({});
+  const reporter = new Reporter('quiet', true);
+  const { book, fonts } = await openBook({ command: 'check', inputs: [path], opts, reporter });
+  // One layout of the book the usual way: fonts and engines as a build has them.
+  const whole = await layOut(book, opts, reporter, createMeasurementCache(), fonts);
+  const withText = book.chapters.map((_, i) => i).filter((i) => whole.docs[i]!.pages.length > 0);
+  const step = Math.max(1, Math.floor(withText.length / chaptersWanted));
+  const chapters = withText.filter((_, k) => k % step === 0).slice(0, chaptersWanted);
+
+  let keys = 0;
+  let ahead = 0;
+  let wrong = 0;
+  const refused = new Map<LayoutAheadRefusal, { n: number; missed: number }>();
+  const firstMs: number[] = [];
+  const nextMs: number[] = [];
+  const wrongs: string[] = [];
+  let patched = 0;
+  let pagesSent = 0;
+  let pagesBuilt = 0;
+  const patchMs: number[] = [];
+  const content = { resources: book.resources, ...(editing ? { editing: true } : {}) };
+  for (const at of chapters) {
+    const cache = createMeasurementCache();
+    const forecast = createLayoutAhead({ content, config: book.config });
+    let markdown = book.chapters[at]!.markdown;
+    let doc = buildDocument({ ...content, markdown }, book.config, cache);
+    let seq = 1;
+    let sent: SentDocument = sentWhole(doc, seq);
+    let held: VDTDocument = structuredClone(doc);
+    const lines = markdown.split('\n');
+    // A script written without spaces: the keys are its own characters.
+    const cjk = (markdown.match(/[\u3400-\u9fff\u3040-\u30ff]/g)?.length ?? 0) > markdown.length / 4;
+    const starts: number[] = [];
+    let offset = 0;
+    const body = lines[0] === '---' ? lines.indexOf('---', 1) + 1 : 0;
+    lines.forEach((line, i) => {
+      if (i >= body && PARAGRAPH_LINE.test(line) && line.length > (cjk ? 12 : 40)) {
+        const space = cjk ? Math.floor(line.length / 2) : line.indexOf(' ', Math.floor(line.length / 2));
+        if (space > 0 && (!cjk || /^[\u3400-\u9fff\u3040-\u30ff]{2}$/.test(line.slice(space - 1, space + 1)))) starts.push(offset + space);
+      }
+      offset += line.length + 1;
+    });
+    const every = Math.max(1, Math.floor(starts.length / places));
+    // From the end of the chapter back, so the places before stay where they are.
+    const chosen = starts.filter((_, k) => k % every === 0).slice(0, places).reverse();
+    for (const [n, place] of chosen.entries()) {
+      // Every other place the host shows what was laid out ahead and types
+      // on from it; else from the build.
+      const chained = n % 2 === 1;
+      let k = 0;
+      for (const edit of keysAt(place, cjk)) {
+        keys++;
+        const t0 = performance.now();
+        const next = forecast.edit(doc, markdown, edit);
+        (k++ === 0 ? firstMs : nextMs).push(performance.now() - t0);
+        const after = markdown.slice(0, edit.start) + edit.text + markdown.slice(edit.end);
+        const built = buildDocument({ ...content, markdown: after }, book.config, cache);
+        const t1 = performance.now();
+        const made = makeRestedPatch(built, sent, textChange(markdown, after));
+        patchMs.push(performance.now() - t1);
+        const patch = structuredClone(made);
+        sent = { seq: ++seq, pages: [...built.pages], blocks: [...built.blocks] };
+        held = applyDocumentPatch(patch, held);
+        pagesSent += patch.pages.filter((p) => typeof p !== 'number').length;
+        pagesBuilt += built.pages.length;
+        const inPages = new Set<unknown>(held.pages.flatMap((p) => [...p.columns.flatMap((c) => c.blocks), ...(p.floats ?? [])]));
+        const apart = built.blocks.some((b, i) => built.pages.some((p) => p.columns.some((c) => c.blocks.includes(b)) || (p.floats ?? []).includes(b)) && !inPages.has(held.blocks[i]));
+        if (apart || JSON.stringify(held) !== JSON.stringify(built)) {
+          patched++;
+          if (patched <= 2) process.stderr.write(`${book.name}, chapter ${at + 1}, at ${edit.start}: the document put together differs from the one built${apart ? ' (a block of the list is not the block of its page)' : `: ${difference(held, built)}`}\n`);
+        }
+        if (next.document) {
+          ahead++;
+          const d = difference(next.document.pages, built.pages, 'pages') ?? difference(next.document.blocks, built.blocks, 'blocks') ?? (next.markdown === after ? undefined : 'markdown');
+          if (d) {
+            wrong++;
+            if (wrongs.length < 6) wrongs.push(`chapter ${at + 1}, at ${edit.start} ${JSON.stringify(markdown.slice(edit.start - 20, edit.start))}+${JSON.stringify(edit.text)}: ${d.slice(0, 200)}`);
+          }
+        } else {
+          const entry = refused.get(next.refused) ?? { n: 0, missed: 0 };
+          entry.n++;
+          if (shapeOf(built) === shapeOf(doc)) {
+            entry.missed++;
+            if (verbose && entry.missed <= 3) process.stderr.write(`  ${next.refused}, chapter ${at + 1}, at ${edit.start}: ${JSON.stringify(markdown.slice(edit.start - 30, edit.start + 10))}\n`);
+          }
+          refused.set(next.refused, entry);
+        }
+        doc = chained && next.document ? next.document : built;
+        markdown = after;
+      }
+    }
+  }
+  const share = (n: number, of: number): string => (of === 0 ? '0 %' : `${(100 * n / of).toFixed(1)} %`);
+  const why = [...refused].sort((a, b) => b[1].n - a[1].n).map(([reason, { n, missed }]) => `${n} ${reason} (${missed} on the same lines)`).join(', ');
+  const still = [...refused.values()].reduce((a, b) => a + b.missed, 0);
+  process.stdout.write(`${book.name}: ${keys} keys in ${chapters.length} chapters; ${ahead} laid out ahead (${share(ahead, keys)}; ${share(ahead, ahead + still)} of those the build left on the same lines), ${wrong} of them differ from the build (${share(wrong, ahead)}); refused: ${why || 'none'}; a forecast takes ${median(firstMs).toFixed(1)} ms (p95 ${p95(firstMs).toFixed(1)}) at a new place, ${median(nextMs).toFixed(1)} ms (p95 ${p95(nextMs).toFixed(1)}) on the keys after\n`);
+  process.stdout.write(`  sent as it differs from the build before: ${pagesSent} pages of ${pagesBuilt} crossed (${share(pagesSent, pagesBuilt)}), ${patched} put together differing; telling the pages apart takes ${median(patchMs).toFixed(1)} ms (p95 ${p95(patchMs).toFixed(1)})\n`);
+  for (const line of wrongs) process.stdout.write(`  differs: ${line}\n`);
+  return wrong > ahead * 0.01 || patched > 0;
+}
+
+let failed = false;
+for (const path of books) if (await checkBook(path)) failed = true;
+process.exit(failed ? 1 : 0);

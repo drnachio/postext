@@ -6,7 +6,7 @@ import { parseMarkdownMemo, type ContentBlock } from '../../parse/index.js';
 import type { VDTDocument, VDTBlock, ContentWarning, ResolvedConfig } from '../../vdt.js';
 import { figureLabelWarnings } from '../../composed/labels.js';
 import { extractFrontmatter } from '../../parse/frontmatter.js';
-import { collectConfigWarnings } from '../../checks/configWarnings.js';
+import { buildConfigWarnings } from './configWarnings.js';
 import type { MeasurementCache } from '../../measure/index.js';
 import { markTurnedBoxes, nameExerciseAnchors, exerciseOutline } from '../../exercises/build.js';
 import { hasExercises } from '../../exercises/model.js';
@@ -189,6 +189,7 @@ function* buildDocumentSteps(
   const book = config;
   if (config) config = runs ? chapterConfig(config, runs[0]?.style) : chapterConfigOf(config, content.markdown, content.continuation?.part?.style);
   validateConfigCache(config);
+  const read = config;
   lap('build.before');
   const doc = runs && runs.length > 1 ? yield* buildChapterRuns(content, book!, runs, cache, options) : yield* buildDocumentRounds(content, config, cache, options);
   // The warnings below read the book's settings and where each chapter lies.
@@ -289,7 +290,8 @@ function* buildDocumentSteps(
   // Config values the build replaced (an unknown number format, a font
   // stack, a side column no column width can take): walked once per build,
   // not per pass — they belong to no page.
-  const configWarnings = collectConfigWarnings(config, { resources: content.resources, metadata: doc.metadata });
+  // Kept from the build before while they would read the same (#1792).
+  const configWarnings = buildConfigWarnings(config, content.resources, doc.metadata, config === read);
   if (configWarnings.length > 0) doc.configWarnings = configWarnings;
   lap('post.config');
   return doc;

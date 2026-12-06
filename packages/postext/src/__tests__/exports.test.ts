@@ -1141,6 +1141,7 @@ describe("package exports", () => {
       "decodePrintRaster",
       "rasterProfile",
       "rasterToRgba",
+      "createLayoutAhead",
       "rangeRects",
       "caretRect",
       "caretAt",
