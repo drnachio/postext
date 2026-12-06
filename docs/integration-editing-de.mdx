@@ -159,6 +159,12 @@ seinem Offset eine Zeile umbricht. Der Betrachter scrollt nur so weit, wie
 nötig ist, damit die Zeile des Cursors im Bild bleibt. `--pv-caret` und
 `--pv-caret-width` bestimmen sein Aussehen.
 
+Ein Titel, den ein Design zeichnet (das Band, mit dem ein Kapitel beginnt,
+die Seite eines Teils, eine Überschrift in ihrem eigenen Design), erhält den
+Cursor in seiner eigenen Zeile, am Zeichen, und die Tasten durchlaufen ihn
+wie einen Absatz. Die Nummer und die Beschriftung, die das Design daneben
+schreibt, haben keinen Halt für den Cursor.
+
 Ein Host, der jeder Bewegung zustimmen muss (ein gesperrtes Kapitel, eine mit
 anderen geteilte Auswahl), hört auf `selectionrequest` oder setzt
 `controlledSelection` und beantwortet jede Anfrage mit `setSelection`; siehe

@@ -158,6 +158,12 @@ línea se parte justo en su posición. El visor se desplaza lo mínimo para
 que la línea del cursor siga a la vista. `--pv-caret` y `--pv-caret-width`
 fijan su aspecto.
 
+Un título que pinta un diseño (la banda con la que abre un capítulo, la
+página de una parte, un encabezado dibujado con su propio diseño) recibe el
+cursor en su propia línea, en el carácter, y las teclas lo recorren como un
+párrafo. El número y el rótulo que el diseño escribe a su lado no tienen
+parada de cursor.
+
 Un sistema que tiene que dar su visto bueno a cada movimiento (un capítulo
 bloqueado, una selección compartida con otras personas) escucha
 `selectionrequest`, o activa `controlledSelection` y responde a cada

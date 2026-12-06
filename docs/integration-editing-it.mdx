@@ -158,6 +158,12 @@ va a capo proprio al suo offset. Il visualizzatore scorre del minimo che
 serve a tenere in vista la riga del cursore. `--pv-caret` e
 `--pv-caret-width` ne definiscono l’aspetto.
 
+Un titolo dipinto da un design (la fascia con cui si apre un capitolo, la
+pagina di una parte, un titolo disegnato con il proprio design) riceve il
+cursore sulla propria riga, al carattere, e i tasti lo percorrono come un
+paragrafo. Il numero e l’etichetta che il design scrive accanto non hanno
+una fermata del cursore.
+
 Un’applicazione ospite che deve acconsentire a ogni spostamento (un capitolo
 bloccato, una selezione condivisa con altri) ascolta `selectionrequest`,
 oppure imposta `controlledSelection` e risponde a ogni richiesta con

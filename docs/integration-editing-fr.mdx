@@ -160,6 +160,12 @@ quand une ligne se coupe à sa position. La visionneuse ne défile que du strict
 nécessaire pour garder visible la ligne du curseur. `--pv-caret` et
 `--pv-caret-width` règlent son apparence.
 
+Un titre peint par un design (le bandeau qui ouvre un chapitre, la page
+d’une partie, un titre dessiné avec son propre design) reçoit le curseur sur
+sa propre ligne, au caractère, et les touches le parcourent comme un
+paragraphe. Le numéro et le libellé que le design écrit à côté n’ont pas
+d’arrêt de curseur.
+
 Un hôte qui doit approuver chaque déplacement (un chapitre verrouillé, une
 sélection partagée avec d’autres) écoute `selectionrequest`, ou active
 `controlledSelection` et répond à chaque demande par `setSelection` ; voir

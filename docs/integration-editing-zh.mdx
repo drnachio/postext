@@ -124,6 +124,8 @@ const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 
 
 `viewer.caret`是`{ anchor, focus, affinity }`，都是Markdown中的偏移量；`setCaret(offset)`用代码放置光标，`caretchange`报告每次移动。光标的偏移量正好落在折行处时，`affinity`说明它留在哪一行。查看器只滚动刚好让光标所在行留在视野里的距离。`--pv-caret`和`--pv-caret-width`设置它的外观。
 
+由设计绘制的标题（章首的色带、分部页、按自身设计绘制的标题）在自己的行上、在对应的字符处显示光标，按键像在段落中一样在其中移动。设计在标题旁写出的编号和标签没有光标停靠位置。
+
 每次移动都要经它同意的宿主系统（锁定的章节、与他人共享的选区）监听`selectionrequest`，或者设置`controlledSelection`，再用`setSelection`答复每个请求；见[页面查看器](/zh/docs/integration-viewer#选区由宿主系统掌管)。
 
 ## 输入区与`edit`事件

@@ -152,6 +152,11 @@ a word and a triple click a paragraph.
 offset. The viewer scrolls by the least that keeps the caret's line in view.
 `--pv-caret` and `--pv-caret-width` set its look.
 
+A title a design paints (the band a chapter opens with, a part's page, a
+heading drawn in its own design) takes the caret on its own line, at the
+character, and the keys walk it like a paragraph. The number and the label
+the design writes beside it have no caret stop.
+
 A host that must agree to every move (a locked chapter, a selection shared
 with others) listens to `selectionrequest`, or sets `controlledSelection`
 and answers each request with `setSelection`; see
