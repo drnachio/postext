@@ -339,13 +339,23 @@ export async function caretChecks({ open, step, stills }) {
     await inPage((_e, sc) => { sc.scrollTop = 0; });
     await click(first + 12);
     await sleep(650);
-    const idle = await page.$eval('.pv-caret', (el) => ({ blink: el.classList.contains('pv-blink'), animation: getComputedStyle(el).animationName }));
-    assert.deepEqual(idle, { blink: true, animation: 'pv-caret-blink' });
+    // A class a timer turns on and off, and no animation: nothing asks
+    // the page for a frame between two blinks (#1803).
+    const seen = async () => page.$eval('.pv-caret', (el) => ({ blink: el.classList.contains('pv-blink'), off: el.classList.contains('pv-off'), opacity: getComputedStyle(el).opacity, animation: getComputedStyle(el).animationName }));
+    assert.deepEqual(await seen(), { blink: true, off: false, opacity: '1', animation: 'none' });
+    await sleep(530);
+    assert.deepEqual(await seen(), { blink: true, off: true, opacity: '0', animation: 'none' });
+    await sleep(530);
+    assert.equal((await seen()).opacity, '1');
+    await sleep(530);
+    assert.equal((await seen()).opacity, '0');
     await press('ArrowRight');
-    assert.equal(await page.$eval('.pv-caret', (el) => el.classList.contains('pv-blink')), false);
-    await sleep(650);
+    assert.deepEqual(await seen(), { blink: false, off: false, opacity: '1', animation: 'none' });
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-    assert.equal(await page.$eval('.pv-caret', (el) => getComputedStyle(el).animationName), 'none');
+    await sleep(1300);
+    assert.equal((await seen()).opacity, '1');
+    await sleep(530);
+    assert.equal((await seen()).opacity, '1');
     await page.emulateMediaFeatures([]);
     await page.evaluate(() => document.querySelector('.postext-viewer').blur());
     assert.equal(await page.$eval('.pv-caret', (el) => getComputedStyle(el).display), 'none');
