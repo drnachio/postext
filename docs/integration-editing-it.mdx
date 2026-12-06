@@ -165,6 +165,20 @@ va a capo proprio al suo offset. Il visualizzatore scorre del minimo che
 serve a tenere in vista la riga del cursore. `--pv-caret` e
 `--pv-caret-width` ne definiscono l’aspetto.
 
+Dentro una parola del testo corrente il cursore sta al bordo di ogni lettera,
+misurato nel carattere, nel corpo e nella spaziatura con cui la parola è
+dipinta: `caretAt` sulla prima metà di una lettera risponde con l’offset che
+la precede, sulla seconda metà con quello che la segue. Un trattino morbido o
+uno spazio a larghezza zero che non stampa nulla non occupa posto: gli offset
+prima e dopo stanno nello stesso posto. In un apice o in un pedice il cursore
+prende il riquadro dell’apice o del pedice, così la linea con cui risponde
+`caretRect` è alta quanto l’apice o il pedice e sta alla sua altezza. Dove un
+pedice è posto sotto un apice (`x~i~^2^`) i due cominciano nello stesso punto
+della riga e ciascuno ha le sue fermate del cursore: `caretAt` li distingue
+dall’altezza del punto. Un segno che sporge oltre la fine di una riga
+(`cjk.hangingPunctuation`) sta fuori dal riquadro del suo blocco, e un punto
+su di esso risponde come un punto della riga.
+
 Un titolo dipinto da un design (la fascia con cui si apre un capitolo, la
 pagina di una parte, un titolo disegnato con il proprio design) riceve il
 cursore sulla propria riga, al carattere, e i tasti lo percorrono come un

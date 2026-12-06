@@ -167,6 +167,20 @@ quand une ligne se coupe à sa position. La visionneuse ne défile que du strict
 nécessaire pour garder visible la ligne du curseur. `--pv-caret` et
 `--pv-caret-width` règlent son apparence.
 
+À l’intérieur d’un mot du texte courant, le curseur se tient au bord de chaque
+lettre, mesuré dans la police, le corps et l’interlettrage avec lesquels le
+mot est peint : `caretAt` sur la première moitié d’une lettre répond par le
+décalage qui la précède, sur la seconde moitié par celui qui la suit. Un trait
+d’union conditionnel ou une espace sans chasse qui n’imprime rien ne prend pas
+de place : les décalages qui le précèdent et le suivent se tiennent au même
+endroit. Dans un exposant ou un indice, le curseur prend la boîte de
+l’exposant ou de l’indice : la ligne par laquelle `caretRect` répond en a la
+hauteur et se tient à son niveau. Là où un indice est placé sous un exposant
+(`x~i~^2^`), les deux commencent au même point de la ligne et chacun a ses
+arrêts : `caretAt` les distingue par la hauteur du point. Un signe suspendu
+au-delà de la fin d’une ligne (`cjk.hangingPunctuation`) se tient hors de la
+boîte de son bloc, et un point sur lui répond comme un point de la ligne.
+
 Un titre peint par un design (le bandeau qui ouvre un chapitre, la page d’une
 partie, un titre dessiné avec son propre design) reçoit le curseur sur sa
 propre ligne, au caractère, et les touches le parcourent comme un paragraphe.

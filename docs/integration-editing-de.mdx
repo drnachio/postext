@@ -166,6 +166,21 @@ seinem Offset eine Zeile umbricht. Der Betrachter scrollt nur so weit, wie
 nötig ist, damit die Zeile des Cursors im Bild bleibt. `--pv-caret` und
 `--pv-caret-width` bestimmen sein Aussehen.
 
+Innerhalb eines Wortes im Fließtext steht der Cursor an der Kante jedes
+Buchstabens, gemessen in der Schrift, der Größe und der Laufweite, in der das
+Wort gemalt wird: `caretAt` auf der ersten Hälfte eines Buchstabens antwortet
+mit dem Offset davor, auf der zweiten Hälfte mit dem danach. Ein bedingter
+Trennstrich oder ein Leerzeichen ohne Breite, das nichts druckt, nimmt keinen
+Platz ein: Die Offsets davor und danach stehen an derselben Stelle. In einem
+hoch- oder tiefgestellten Text nimmt der Cursor dessen Kasten: Die Linie, mit
+der `caretRect` antwortet, ist so hoch wie dieser Text und steht auf seiner
+Höhe. Wo ein tiefgestellter Text unter einem hochgestellten steht (`x~i~^2^`),
+beginnen beide an derselben Stelle der Zeile, und jeder hat seine eigenen
+Halte für den Cursor: `caretAt` unterscheidet sie an der Höhe des Punkts. Ein
+Zeichen, das über das Zeilenende hinaus hängt (`cjk.hangingPunctuation`),
+steht außerhalb des Kastens seines Blocks, und ein Punkt darauf antwortet wie
+ein Punkt der Zeile.
+
 Ein Titel, den ein Design zeichnet (das Band, mit dem ein Kapitel beginnt, die
 Seite eines Teils, eine Überschrift in ihrem eigenen Design), erhält den
 Cursor in seiner eigenen Zeile, am Zeichen, und die Tasten durchlaufen ihn wie

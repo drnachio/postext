@@ -164,6 +164,20 @@ parteix just a la seva posició. El visor es desplaça el mínim que cal perquè
 la línia del cursor continuï a la vista. `--pv-caret` i `--pv-caret-width`
 en fixen l'aspecte.
 
+Dins d'una paraula del text corregut el cursor queda a la vora de cada lletra,
+mesurada amb el tipus, el cos i l'interlletratge amb què es pinta la paraula:
+`caretAt` sobre la primera meitat d'una lletra respon amb el desplaçament
+anterior a ella, i sobre la segona meitat amb el posterior. Un guionet tou o
+un espai d'amplada zero que no imprimeix res no ocupa lloc: els desplaçaments
+anterior i posterior queden al mateix lloc. En un superíndex o un subíndex el
+cursor pren la caixa de l'índex, de manera que la línia amb què respon
+`caretRect` és tan alta com l'índex i és a la seva alçada. On un subíndex va
+sota un superíndex (`x~i~^2^`) tots dos comencen al mateix punt de la línia i
+cadascun té les seves parades: `caretAt` els distingeix per l'alçada del punt.
+Un signe que penja més enllà del final d'una línia (`cjk.hangingPunctuation`)
+queda fora de la caixa del seu bloc, i un punt sobre ell respon com un de la
+línia.
+
 Un títol que pinta un disseny (la banda amb què obre un capítol, la pàgina
 d'una part, un encapçalament dibuixat amb el seu propi disseny) rep el cursor
 a la seva pròpia línia, al caràcter, i les tecles el recorren com un paràgraf.

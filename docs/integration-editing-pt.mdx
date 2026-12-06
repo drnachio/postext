@@ -165,6 +165,20 @@ quebra na posição dele. O visualizador rola o mínimo necessário para manter
 a linha do cursor à vista. `--pv-caret` e `--pv-caret-width` definem a
 aparência dele.
 
+Dentro de uma palavra do texto corrido o cursor fica na borda de cada letra,
+medida na fonte, no tamanho e no espaçamento entre letras com que a palavra é
+pintada: `caretAt` sobre a primeira metade de uma letra responde com o
+deslocamento antes dela, sobre a segunda metade com o de depois. Um hífen
+condicional ou um espaço de largura zero que não imprime nada não ocupa lugar:
+os deslocamentos antes e depois dele ficam no mesmo lugar. Em um sobrescrito
+ou um subscrito o cursor toma a caixa do sobrescrito ou do subscrito, de modo
+que a linha com que `caretRect` responde tem a mesma altura que ele e fica na
+altura dele. Onde um subscrito fica sob um sobrescrito (`x~i~^2^`) os dois
+começam no mesmo ponto da linha e cada um tem suas paradas: `caretAt` os
+distingue pela altura do ponto. Um sinal pendente além do fim de uma linha
+(`cjk.hangingPunctuation`) fica fora da caixa de seu bloco, e um ponto sobre
+ele responde como um ponto da linha.
+
 Um título pintado por um design (a faixa com que um capítulo abre, a página de
 uma parte, um título desenhado com seu próprio design) recebe o cursor em sua
 própria linha, no caractere, e as teclas o percorrem como um parágrafo. O
