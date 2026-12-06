@@ -234,6 +234,18 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
       });
   }
 
+  /** The edit being applied was laid out ahead and shown. */
+  let laidAhead = false;
+
+  /** Whether `e` is of the kind that is laid out ahead where its paragraph
+   *  keeps its lines: text put in or taken out inside one line of the
+   *  source, on pages that show the text. */
+  function mayLayAhead(e: ViewerEditEvent): boolean {
+    if (options.ahead === false || shown !== text || stale || preparing || destroyed) return false;
+    if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak' || e.dataTransfer || e.text?.includes('\n')) return false;
+    return !text.slice(e.range.start, e.range.end).includes('\n');
+  }
+
   /** The edit that made `before` the text, laid out here when it leaves
    *  its paragraph on the same lines (#1792): the pages show the text at
    *  once, and the layout asked for next confirms them. */
@@ -249,6 +261,7 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
       const result = forecast.edit(viewer.document, before, { start: head, end: before.length - tail, text: text.slice(head, text.length - tail) });
       if (!result.document) return;
       guessed = true;
+      laidAhead = true;
       shownTurn = turn;
       show(result.document, text, selection, ahead.length, false, result.paint);
     } catch {
@@ -309,7 +322,20 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     if (e.defaultPrevented) return;
     if (e.inputType === 'historyUndo') step(history.undo(), 'historyUndo');
     else if (e.inputType === 'historyRedo') step(history.redo(), 'historyRedo');
-    else apply(e, e.composing);
+    else {
+      // The frame that shows the letter is asked for before the letter is
+      // laid out (#1824). A frame the screen begins while this task runs is
+      // then held for it and paints the letter as the task ends; asked for
+      // at the end, as the pages are given the letter, it is the frame
+      // after that one, 16.7 ms later. Not for a key that waits for its
+      // layout whatever its paragraph does (Enter, a join, pages behind the
+      // text): a frame on its way holds the worker's answer back (#1803).
+      const view = mayLayAhead(e) ? container.ownerDocument.defaultView : null;
+      const frame = view ? view.requestAnimationFrame(() => undefined) : 0;
+      laidAhead = false;
+      apply(e, e.composing);
+      if (view && !laidAhead) view.cancelAnimationFrame(frame);
+    }
   });
   const offCaret = viewer.on('caretchange', (e) => {
     if (own) return;
