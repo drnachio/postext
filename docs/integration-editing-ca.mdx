@@ -194,7 +194,10 @@ proper entre el final del text anterior i el començament del següent, dins de
 la caixa. Sense `affinity`, `caretRect` respon amb el lloc d'un dels dos
 costats del desplaçament: on un paràgraf continua a la columna o a la pàgina
 següent, el desplaçament després de l'últim caràcter de la columna queda al
-final de la seva última línia.
+final de la seva última línia. Una marca que no imprimeix res (`:index{…}`) al
+principi o al final d'un paràgraf forma part del paràgraf, el bloc del qual
+comença a la marca: els seus desplaçaments queden al començament de la primera
+línia del paràgraf, o al final de l'última.
 
 Un sistema que ha de donar el vistiplau a cada moviment (un capítol
 bloquejat, una selecció compartida amb altres persones) escolta

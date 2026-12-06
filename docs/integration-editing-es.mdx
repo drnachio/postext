@@ -195,7 +195,10 @@ cercano entre el final del texto anterior y el comienzo del siguiente, dentro
 de la caja. Sin `affinity`, `caretRect` responde con el sitio de uno de los
 dos lados del desplazamiento: donde un párrafo sigue en la columna o en la
 página siguiente, el desplazamiento tras el último carácter de la columna
-queda al final de su última línea.
+queda al final de su última línea. Una marca que no imprime nada (`:index{…}`)
+al principio o al final de un párrafo forma parte del párrafo, cuyo bloque
+empieza en la marca: sus desplazamientos quedan al comienzo de la primera
+línea del párrafo, o al final de la última.
 
 Un sistema que tiene que dar su visto bueno a cada movimiento (un capítulo
 bloqueado, una selección compartida con otras personas) escucha

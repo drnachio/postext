@@ -195,7 +195,10 @@ vicino tra la fine del testo che lo precede e l’inizio di quello che lo segue,
 dentro il riquadro. Senza `affinity`, `caretRect` risponde con il posto di uno
 dei due lati dell’offset: dove un paragrafo prosegue nella colonna o nella
 pagina successiva, l’offset dopo l’ultimo carattere della colonna sta alla
-fine della sua ultima riga.
+fine della sua ultima riga. Un segno che non stampa nulla (`:index{…}`)
+all’inizio o alla fine di un paragrafo fa parte del paragrafo, il cui blocco
+comincia al segno: i suoi offset stanno all’inizio della prima riga del
+paragrafo, o alla fine dell’ultima.
 
 Un’applicazione ospite che deve acconsentire a ogni spostamento (un capitolo
 bloccato, una selezione condivisa con altri) ascolta `selectionrequest`,

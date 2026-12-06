@@ -193,7 +193,10 @@ caractere na página, e `caretRect` responde com o mais próximo entre o fim do
 texto anterior e o começo do seguinte, dentro da caixa. Sem `affinity`,
 `caretRect` responde com o lugar de um dos dois lados do deslocamento: onde um
 parágrafo continua na coluna ou na página seguinte, o deslocamento depois do
-último caractere da coluna fica no fim da última linha dela.
+último caractere da coluna fica no fim da última linha dela. Uma marca que não
+imprime nada (`:index{…}`) no começo ou no fim de um parágrafo faz parte do
+parágrafo, cujo bloco começa na marca: seus deslocamentos ficam no começo da
+primeira linha do parágrafo, ou no fim da última.
 
 Um sistema que precisa concordar com cada movimento (um capítulo bloqueado,
 uma seleção compartilhada com outras pessoas) escuta `selectionrequest`, ou
