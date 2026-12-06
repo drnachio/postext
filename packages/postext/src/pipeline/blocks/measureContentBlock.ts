@@ -35,6 +35,8 @@ import { lineInsetsAt } from '../../measure/types.js';
 import { measureCodeLines } from '../code/codeLines.js';
 import { withInlineCode } from '../code/codeInline.js';
 import { containerStartOf, wordSpacingProfile, runtTrackingLadder, headingJidori } from './measureContentBlock/helpers.js';
+import { measureKept } from './measureContentBlock/kept.js';
+import { flowIsAsked, leftTheFlow, noted } from './measureContentBlock/flowReads.js';
 import { resolveInlineSpans, poemStanzaIndices } from './measureContentBlock/inlineSpans.js';
 import type { BlockMeasureContext, MeasureContentBlockOptions, MeasuredContentBlock } from './measureContentBlock/types.js';
 import { createMeasureOptions } from './measureContentBlock/measureOptions.js';
@@ -76,8 +78,11 @@ export function measureContentBlock(
   ctx: BlockMeasureContext,
   opts?: MeasureContentBlockOptions,
 ): MeasuredContentBlock | null {
-  return measureInPassageLanguage(rawBlock, ctx, (c) => measureContentBlockIn(rawBlock, blockIdx, columnWidth, c, opts));
+  return measureKept(measureFresh, rawBlock, blockIdx, columnWidth, ctx, opts);
 }
+
+const measureFresh: typeof measureContentBlock = (rawBlock, blockIdx, columnWidth, ctx, opts) =>
+  measureInPassageLanguage(rawBlock, ctx, (c) => measureContentBlockIn(rawBlock, blockIdx, columnWidth, c, opts));
 
 function measureContentBlockIn(
   rawBlock: ContentBlock,
@@ -178,6 +183,7 @@ function measureContentBlockIn(
       measureOptions: { textAlign: style.textAlign },
       mathEnabled,
       useRich: false,
+      ...(cache ? { cache } : {}),
       resolved,
       resources: ctx.resources,
       resourceTypes: ctx.resourceTypes,
@@ -222,16 +228,16 @@ function measureContentBlockIn(
   let dropCap: PreparedDropCap | undefined;
   const capSettings = vdtType === 'paragraph' && !opts?.dropCap?.skip ? paragraphDropCap(rawBlock, blockIdx, style, ctx) : undefined;
   // Asked for in a box, where no drop cap is set (#922): said once.
-  if (!capSettings && vdtType === 'paragraph' && !opts?.dropCap && dropCapRefusedInBox(rawBlock, blockIdx, style, ctx)) ctx.dropCapNotes?.set(blockIdx, { reason: 'inBox' });
+  if (!capSettings && vdtType === 'paragraph' && !opts?.dropCap && dropCapRefusedInBox(rawBlock, blockIdx, style, ctx)) noted(ctx.dropCapNotes)?.set(blockIdx, { reason: 'inBox' });
   if (capSettings) {
-    if (!opts?.dropCap) ctx.dropCapNotes?.delete(blockIdx);
+    if (!opts?.dropCap) noted(ctx.dropCapNotes)?.delete(blockIdx);
     const shrunk = opts?.dropCap?.lines;
     const settings = shrunk !== undefined ? { ...capSettings, lines: shrunk, sink: Math.min(capSettings.sink, shrunk) } : capSettings;
     if (vertical) {
-      ctx.dropCapNotes?.set(blockIdx, { reason: 'verticalText' });
+      noted(ctx.dropCapNotes)?.set(blockIdx, { reason: 'verticalText' });
     } else {
       const prep = prepareDropCap(contentBlock, settings, style, resolved, opts?.dropCap?.leadInWords);
-      if (typeof prep === 'string') ctx.dropCapNotes?.set(blockIdx, { reason: prep });
+      if (typeof prep === 'string') noted(ctx.dropCapNotes)?.set(blockIdx, { reason: prep });
       else {
         dropCap = prep;
         contentBlock = prep.block;
@@ -335,9 +341,9 @@ function measureContentBlockIn(
     let afterSpace = false;
     while (prevIdx >= 0) {
       const prev = contentBlocks[prevIdx]!;
-      if (prev.type === 'containerEnd' && ctx.leftFlow && ctx.leftFlow.size > 0) {
+      if (prev.type === 'containerEnd' && flowIsAsked(ctx.leftFlow)) {
         const start = containerStartOf(contentBlocks, prevIdx);
-        if (start !== undefined && ctx.leftFlow.has(start)) {
+        if (start !== undefined && leftTheFlow(ctx.leftFlow, start)) {
           prevIdx = start - 1;
           continue;
         }
@@ -379,7 +385,7 @@ function measureContentBlockIn(
   // The words of a joining script take none of the style's tracking (the
   // measurer leaves them untracked, `measure/rtl/joining.ts`): say so.
   if (ctx.joiningLetterSpacing && hasRichFonts && (style.letterSpacingPx ?? 0) !== 0 && joiningScriptIn(contentBlock.text)) {
-    ctx.joiningLetterSpacing.add(blockIdx);
+    noted(ctx.joiningLetterSpacing).add(blockIdx);
   }
 
   const {
@@ -495,7 +501,7 @@ function measureContentBlockIn(
     const n = measured.lines.length;
     if (n < dropCap.sink && opts?.dropCap?.lines === undefined) {
       const handling = dropCap.settings.shortParagraph;
-      ctx.dropCapNotes?.set(blockIdx, { reason: 'shortParagraph', handling, ...(handling === 'shrink' ? { lines: n } : {}) });
+      noted(ctx.dropCapNotes)?.set(blockIdx, { reason: 'shortParagraph', handling, ...(handling === 'shrink' ? { lines: n } : {}) });
       if (handling === 'skip') return measureContentBlock(rawBlock, blockIdx, columnWidth, ctx, { ...opts, dropCap: { skip: true } });
       if (handling === 'shrink') return measureContentBlock(rawBlock, blockIdx, columnWidth, ctx, { ...opts, dropCap: { ...opts?.dropCap, lines: n } });
     }

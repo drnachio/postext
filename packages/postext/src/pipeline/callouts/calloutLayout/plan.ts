@@ -72,7 +72,10 @@ export function pickCalloutStyle(
  *  `resolveBodyStyle`, the list item resolvers and the indent cascade yield
  *  the callout typography without any callout-specific branches (the
  *  body's `italic` / `smallCaps` ride on `bodyText` for that). Child
- *  headings (rare) keep the normal heading styles. */
+ *  headings (rare) keep the normal heading styles. The same object for the
+ *  same two (#1824): a box is laid out at every pass, and at every height
+ *  a box across the columns is tried at, and nothing writes to what it
+ *  derives. */
 export function deriveCalloutResolvedConfig(
   resolved: ResolvedConfig,
   style: ResolvedCalloutStyleConfig,
@@ -80,7 +83,45 @@ export function deriveCalloutResolvedConfig(
   // A main-flow group's box (#634) lends its blocks nothing: they are set
   // as the text around them.
   if (isFlowColumnsStyle(style.id)) return resolved;
-  const { body, lists } = style;
+  let known = derivedConfigs.get(resolved);
+  if (!known) derivedConfigs.set(resolved, (known = { byStyle: new WeakMap(), byText: new Map() }));
+  let derived = known.byStyle.get(style);
+  if (!derived) {
+    // The boxes the build makes (a table across the page, a listing) get
+    // their style at every pass: what is derived reads the style's body
+    // and lists, and nothing else of it.
+    const text = JSON.stringify([style.body, style.lists]);
+    derived = known.byText.get(text);
+    if (!derived) {
+      if (known.byText.size >= 256) known.byText.clear();
+      known.byText.set(text, (derived = shared(derivedConfig(resolved, style.body, style.lists), 3)));
+    }
+    known.byStyle.set(style, derived);
+  }
+  return derived;
+}
+
+/** `made`, which every box of its style reads from here on. The tests
+ *  freeze what was made for it (`__tests__/keptMeasures.ts`), so that a
+ *  write to it fails there; what it holds of the document's settings is
+ *  frozen with it, and nothing writes to those either. */
+function shared<T>(made: T, depth: number): T {
+  if ((globalThis as { __postextKeptMeasuresCheck?: unknown }).__postextKeptMeasuresCheck) freeze(made, depth);
+  return made;
+}
+
+function freeze(value: unknown, depth: number): void {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value) || value instanceof Map || value instanceof Set) return;
+  Object.freeze(value);
+  if (depth > 0) for (const member of Object.values(value)) freeze(member, depth - 1);
+}
+
+const derivedConfigs = new WeakMap<ResolvedConfig, {
+  byStyle: WeakMap<ResolvedCalloutStyleConfig, ResolvedConfig>;
+  byText: Map<string, ResolvedConfig>;
+}>();
+
+function derivedConfig(resolved: ResolvedConfig, body: ResolvedCalloutStyleConfig['body'], lists: ResolvedCalloutStyleConfig['lists']): ResolvedConfig {
   const ul = resolved.unorderedLists;
   const ol = resolved.orderedLists;
   // Level-specific bullets/colours only follow the override when it actually
@@ -207,17 +248,45 @@ export function deriveCalloutMeasureContext(
   // lend their children nothing: they are set as the text around them.
   if (isFlowColumnsStyle(style.id) || style.id === FRAME_STYLE_ID) return ctx;
   const resolved = deriveCalloutResolvedConfig(ctx.resolved, style);
-  const bodyStyle = resolveBodyStyle(resolved);
+  let styles = derivedStyles.get(resolved);
+  if (!styles) {
+    const bodyStyle = resolveBodyStyle(resolved);
+    styles = {
+      bodyStyle: shared(bodyStyle, 1),
+      blockquoteStyle: shared(resolveBlockquoteStyle(resolved), 1),
+      listLevelIndentsPx: shared(computeLevelIndentsPx(resolved, bodyStyle.fontSizePx), 1),
+    };
+    derivedStyles.set(resolved, styles);
+  }
+  // The widths of the numbers are the chapter's, measured at every pass:
+  // the indents made for the last widths, while these read the same.
+  const widths = ctx.orderedMetrics.maxWidthByDepth;
+  if (!styles.orderedWidths || !sameWidths(styles.orderedWidths, widths)) {
+    styles.orderedWidths = new Map(widths);
+    styles.orderedLevelIndentsPx = shared(computeOrderedLevelIndentsPx(resolved, styles.bodyStyle.fontSizePx, widths), 1);
+  }
   return {
     ...ctx,
     resolved,
-    bodyStyle,
-    blockquoteStyle: resolveBlockquoteStyle(resolved),
-    listLevelIndentsPx: computeLevelIndentsPx(resolved, bodyStyle.fontSizePx),
-    orderedLevelIndentsPx: computeOrderedLevelIndentsPx(
-      resolved,
-      bodyStyle.fontSizePx,
-      ctx.orderedMetrics.maxWidthByDepth,
-    ),
+    bodyStyle: styles.bodyStyle,
+    blockquoteStyle: styles.blockquoteStyle,
+    listLevelIndentsPx: styles.listLevelIndentsPx,
+    orderedLevelIndentsPx: styles.orderedLevelIndentsPx!,
   };
 }
+
+function sameWidths(a: ReadonlyMap<number, number>, b: ReadonlyMap<number, number>): boolean {
+  if (a.size !== b.size) return false;
+  for (const [depth, width] of a) if (b.get(depth) !== width) return false;
+  return true;
+}
+
+/** What a box's measure context derives from its settings alone, made once
+ *  for each derived settings (#1824). */
+const derivedStyles = new WeakMap<ResolvedConfig, {
+  bodyStyle: BlockMeasureContext['bodyStyle'];
+  blockquoteStyle: BlockMeasureContext['blockquoteStyle'];
+  listLevelIndentsPx: BlockMeasureContext['listLevelIndentsPx'];
+  orderedWidths?: Map<number, number>;
+  orderedLevelIndentsPx?: BlockMeasureContext['orderedLevelIndentsPx'];
+}>();

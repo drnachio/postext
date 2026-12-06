@@ -31,6 +31,7 @@ import { hasCJK } from '../../measure/cjk/cjk.js';
 import { joinsWithNext } from '../../writing/bidi.js';
 import { dimensionToPx } from '../../units.js';
 import { isMarkerBlock } from '../blocks/buildHelpers.js';
+import { flowIsAsked, leftTheFlow } from '../blocks/measureContentBlock/flowReads.js';
 import { uppercasePreservingLength } from '../blocks/buildBlockKind.js';
 
 /** `containerAttrs` key of a composed page's story box (`FRAME_ATTR` of
@@ -127,10 +128,10 @@ function headingBefore(idx: number, ctx: DropCapContext): number | undefined {
   while (i >= 0) {
     const prev = blocks[i]!;
     if (prev.type === 'heading') return i;
-    if (prev.type === 'containerEnd' && ctx.leftFlow && ctx.leftFlow.size > 0 && prev.containerId !== undefined) {
+    if (prev.type === 'containerEnd' && flowIsAsked(ctx.leftFlow) && prev.containerId !== undefined) {
       let start = i - 1;
       while (start >= 0 && !(blocks[start]!.type === 'containerStart' && blocks[start]!.containerId === prev.containerId)) start--;
-      if (start >= 0 && ctx.leftFlow.has(start)) {
+      if (start >= 0 && leftTheFlow(ctx.leftFlow, start)) {
         i = start - 1;
         continue;
       }
