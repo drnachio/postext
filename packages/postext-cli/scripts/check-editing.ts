@@ -55,7 +55,9 @@
 //    line, have one place on one side and two on another. A formula's TeX,
 //    a score's source and what a directive draws are no text of a block.
 //    A heading whose design prints other words in its place (the value of
-//    an attribute) has one place for its line, and is counted apart.
+//    an attribute) has one place for its line, and is counted apart, as
+//    is what an exercise draws or keeps for its answers (#1812). The
+//    letters of the chips the pages print are asked too (#1811).
 // 6. `--hash`: prints the layout hash (`vdtHash.ts`) of each book laid out
 //    without the option, to compare with another build of the engine.
 //
@@ -204,8 +206,9 @@ function caretFaults(doc: VDTDocument, markdown: string): { offsets: number; non
   const lines = markdown.split('\n');
   const from = lines[0] === '---' ? lines.slice(0, lines.indexOf('---', 1) + 1).join('\n').length + 1 : 0;
   const rtlBlocks = rightToLeftBlocks(doc);
-  let none = 0;
-  let back = 0;
+  // A paragraph an exercise composed prints its words in its own order.
+  for (const b of doc.blocks) if (b.sourceStart === b.sourceEnd && b.sourceMap?.some((o) => o !== b.sourceStart)) rtlBlocks.add(b.id);
+  let [none, back] = [0, 0];
   let first: string | undefined;
   let before: { key: string; at: number } | undefined;
   for (let offset = from; offset <= markdown.length; offset++) {
@@ -361,6 +364,28 @@ function roomless(c: string): boolean {
   return /^[\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufe00-\ufe0f\ufeff]$/.test(c) || /^\p{M}$/u.test(c);
 }
 
+/** The offsets of the source `doc` prints (in its lines and in the texts
+ *  its designs draw from the document), and those of its chips' letters. */
+function printedOffsets(doc: VDTDocument): { printed: Set<number>; chips: number[] } {
+  const [printed, chips] = [new Set<number>(), [] as number[]];
+  for (const block of doc.blocks) {
+    const map = block.sourceMap;
+    if (!map || block.sourceChapter !== undefined) continue;
+    for (const line of block.lines) {
+      if (line.plainStart === undefined || line.plainEnd === undefined) continue;
+      let p = line.plainStart - (block.plainPrefixLen ?? 0);
+      for (let q = p; q < p + line.plainEnd - line.plainStart; q++) if (map[q] !== undefined) printed.add(map[q]!);
+      (line.segments ?? []).forEach((seg, i, segs) => {
+        const at = map[p];
+        if (seg.chip?.sourceOffsets && !seg.chip.blank && at !== undefined) for (const rel of seg.chip.sourceOffsets) chips.push(at + rel);
+        p += segmentPlainLength(seg, i === segs.length - 1 && line.hyphenated === true && line.hardHyphen !== true, i === 0 && line.repeatedHyphen === true);
+      });
+    }
+  }
+  for (let i = 0; i < doc.pages.length; i++) for (const t of bandTitleBlocks(doc, i)) for (const at of t.sourceMap ?? []) printed.add(at);
+  return { printed, chips };
+}
+
 /** The text a person writes, character by character, against `doc`: how
  *  many characters were asked, and how many have the caret before them and
  *  the caret after them at one place. The characters are those of the
@@ -371,9 +396,7 @@ function placeFaults(doc: VDTDocument, markdown: string): { asked: number; apart
   const from = bodyStart(markdown);
   const kinds = new Map<string, number>();
   const firsts = new Map<string, string>();
-  let asked = 0;
-  let apart = 0;
-  let shared = 0;
+  let [asked, apart, shared] = [0, 0, 0];
   // The place of an offset as it is asked, or with a side. A space a
   // line's wrap took has the end of its line on one side and the start of
   // the next on the other; a run set against its line's direction has its
@@ -390,7 +413,18 @@ function placeFaults(doc: VDTDocument, markdown: string): { asked: number; apart
     const { sourceStart: start, sourceEnd: end } = b;
     if (!b.designOverlay.blocks.some((t) => t.kind === 'text' && mirrorsSource(t) && t.sourceStart! >= start && t.sourceEnd! <= end)) unprinted.push({ start, end });
   }
+  const ask = (offset: number, next: number, kind: string): void => {
+    const a = place(offset);
+    asked++;
+    if (a === undefined || a !== place(next) || place(offset, 'downstream') !== place(next, 'downstream') || place(offset, 'downstream') !== place(next, 'upstream')) return;
+    shared++;
+    kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+    if (!firsts.has(kind)) firsts.set(kind, `the carets of ${offset} and ${next} share a place (${kind}): …${JSON.stringify(markdown.slice(Math.max(0, offset - 30), offset))}|${JSON.stringify(markdown.slice(offset, offset + 30))}…`);
+  };
+  const { printed, chips } = printedOffsets(doc);
+  let exercise = 0;
   for (const block of parseMarkdown(markdown, { editing: true })) {
+    if (block.containerName === 'exercise') exercise += block.type === 'containerStart' ? 1 : -1;
     const map = block.sourceMap;
     const text = block.text;
     if (!map || map.length === 0 || map.length !== text.length || map[0]! < from) continue;
@@ -399,19 +433,11 @@ function placeFaults(doc: VDTDocument, markdown: string): { asked: number; apart
       // The character as the source writes it, alone at its place.
       if (segment !== markdown.slice(offset, offset + segment.length) || segment === '\n' || [...segment].every(roomless)) continue;
       const end = index + segment.length;
-      const next = end < map.length ? map[end]! : offset + segment.length;
-      if (block.type === 'heading' && unprinted.some((t) => t.start <= offset && offset < t.end)) {
-        apart++;
-        continue;
-      }
-      const a = place(offset);
-      asked++;
-      if (a === undefined || a !== place(next) || place(offset, 'downstream') !== place(next, 'downstream') || place(offset, 'downstream') !== place(next, 'upstream')) continue;
-      shared++;
-      kinds.set(block.type, (kinds.get(block.type) ?? 0) + 1);
-      if (!firsts.has(block.type)) firsts.set(block.type, `the carets of ${offset} and ${next} share a place (${block.type}): …${JSON.stringify(markdown.slice(Math.max(0, offset - 30), offset))}|${JSON.stringify(markdown.slice(offset, offset + 30))}…`);
+      if ((block.type === 'heading' && unprinted.some((t) => t.start <= offset && offset < t.end)) || (exercise > 0 && !printed.has(offset))) apart++;
+      else ask(offset, end < map.length ? map[end]! : offset + segment.length, block.type);
     }
   }
+  for (const offset of chips) if (/[\p{L}\p{N}]/u.test(markdown[offset] ?? '') && !/\p{M}/u.test(markdown[offset + 1] ?? '')) ask(offset, offset + 1, 'chip');
   return { asked, apart, shared, kinds, firsts };
 }
 
@@ -474,9 +500,7 @@ async function checkBook(path: string): Promise<boolean> {
   let moved = 0;
   let spacedChapters = 0;
   let typedSpaces = 0;
-  let asked = 0;
-  let apart = 0;
-  let shared = 0;
+  let [asked, apart, shared] = [0, 0, 0];
   const sharedKinds = new Map<string, number>();
   let told = 0;
   let misread = 0;
@@ -564,7 +588,7 @@ async function checkBook(path: string): Promise<boolean> {
       if (clicked.first) process.stderr.write(`${book.name}, chapter ${at + 1}: ${clicked.first}\n`);
     }
   }
-  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets || opening ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line; ${letters} letters on their lines, ${wrong} not the source's; ${clicks} clicks on a caret, ${astray} astray, ${unanswered} unanswered` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${opening ? `; ${typedSpaces} spaces typed where a paragraph begins, ${unplaced} without a place, ${misread} chapters read otherwise` : ''}${placesAsked ? `; ${asked} characters of text${apart > 0 ? ` (and ${apart} of headings a design prints in other words)` : ''}, ${shared} with one place for the caret before and after${shared > 0 ? ` (${[...sharedKinds].map(([k, n]) => `${k} ${n}`).join(', ')})` : ''}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
+  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets || opening ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line; ${letters} letters on their lines, ${wrong} not the source's; ${clicks} clicks on a caret, ${astray} astray, ${unanswered} unanswered` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${opening ? `; ${typedSpaces} spaces typed where a paragraph begins, ${unplaced} without a place, ${misread} chapters read otherwise` : ''}${placesAsked ? `; ${asked} characters of text${apart > 0 ? ` (and ${apart} a design prints in other words or an exercise draws or keeps for its answers)` : ''}, ${shared} with one place for the caret before and after${shared > 0 ? ` (${[...sharedKinds].map(([k, n]) => `${k} ${n}`).join(', ')})` : ''}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
   return shared > 0 || differing > 0 || none > 0 || back > 0 || wrong > 0 || astray > 0 || moved > 0 || unplaced > 0 || misread > 0;
 }
 
