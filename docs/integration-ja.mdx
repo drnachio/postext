@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '連携',
   description: '組まれたページを表示するコンテンツ管理・編集・校閲のシステムや読書アプリにPostextが提供するもの（テキストのジオメトリ、改稿後も保たれるアンカー、注釈のマーク、埋め込み用のページビューアー）と、ホストに任せるもの',
   lang: 'ja',
-  lastUpdated: '2026-12-04',
+  lastUpdated: '2026-12-06',
   readingTime: '7分',
   order: 56,
   plainSummary: "このページは、著者が原稿を書き、編集者が直すツールのような、コンテンツシステムを作る開発者のためのものです。本の実際のページを自分のツールの中に表示するために、Postextが何を提供するかを説明します。読む人がページ上の言葉を選ぶと、ツールはそれが原稿のどの言葉かを知ることができます。ツールはページの上にハイライト、取り消し線、メモを描けます。誰が何を変えてよいか、メモをどう扱うかは、ツールの側で決めることです。",
@@ -55,6 +55,8 @@ export const metadata = {
 
 [ページビューアー](/ja/docs/integration-viewer)（`postext-viewer`）はこの四つをまとめたものです。スクロールする縦の列にページを並べ、選択と押下をMarkdownの範囲とオフセットで知らせ、マークを描き、ホストが使えるレイヤーを各ページの上に用意します。
 
+同じビューアーがテキストも受け取ります。[ページ上での編集](/ja/docs/integration-editing)では、人がページをクリックして、ワープロのようにそこに書きます。ビューアーはキャレットを描き、キーボード、IME、クリップボードを受け取り、各編集をMarkdownの範囲として知らせます。Markdownを持つホストは、呼び出し1回でページエディターを丸ごと手に入れます。
+
 ## ホストに残るもの
 
 Postextは、人、役割、状態、判断というものを知りません。これらのパッケージには「校閲者」も「保留中の変更」も「承認」ボタンもなく、今後も加えません。コンテンツシステムには、誰が何をしてよいかを決める独自のモデルがすでにあります。コメントや修正提案は自分のデータベースに保存します。消された語が提案なのか、指示なのか、すでに反映された変更なのかを決めるのもシステムです。
@@ -93,6 +95,14 @@ Postextは、人、役割、状態、判断というものを知りません。�
       <td><code>postext-viewer</code></td>
       <td>埋め込み用のビューアー<code>createViewer</code>。<code>postext-viewer/react</code>の<code>&lt;PostextViewer&gt;</code></td>
     </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td><code>applyEdit</code>、<code>escapeText</code>、<code>escapeLine</code>。ページでの編集をMarkdownに書き込む</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td>ページエディター<code>createPageEditor</code>。<code>postext-viewer/editor/react</code>の<code>&lt;PageEditor&gt;</code></td>
+    </tr>
   </tbody>
 </table>
 
@@ -107,6 +117,7 @@ npm install postext postext-viewer
 - ページを表示して選択に応じるなら、[ビューアー](/ja/docs/integration-viewer)から始めます。呼び出し1回とイベントいくつかで済む、いちばんの近道です。
 - システムがすでに表示しているページ（[コマンドライン](/ja/docs/command-line)が書き出したPNGファイル、HTMLレンダラー、独自のcanvas）に描くなら、[ページ上のテキスト](/ja/docs/integration-geometry)と[注釈のマーク](/ja/docs/integration-marks)を使います。画像に重ねるSVGが得られます。
 - テキストが変わってもコメントの位置を保つなら、テーブルを設計する前に[アンカーと編集](/ja/docs/integration-anchors)を読んでください。保存するのはオフセットそのものではなく、アンカーです。
+- 人がページの上で書けるようにするなら、[ページ上での編集](/ja/docs/integration-editing)を読んでください。Markdownを持つホストにはページエディターが、独自のモデルを持つホストには編集のイベントがあります。
 - 読書アプリやビューアーで読者が本にハイライトやメモを付けられるようにするなら、[読書アプリとそのほかのビューアー](/ja/docs/integration-readers)の二つの実例をたどってください。
 
 [レシピ集](/ja/cookbook)には開発者向けの部があり、各手順を小さな実行可能な例で示しています。例にはそれぞれCodePenがあります。

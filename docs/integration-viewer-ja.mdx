@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'ページビューアー',
   description: 'postext-viewer：ページを表示し、選択と押下をMarkdownの範囲とオフセットで知らせ、注釈のマークを描き、ホスト用のレイヤーを各ページの上に用意し、ページ座標と画面座標を変換する埋め込み用のビューアー。Reactコンポーネントつき',
   lang: 'ja',
-  lastUpdated: '2026-12-04',
+  lastUpdated: '2026-12-06',
   readingTime: '12分',
   order: 60,
   parent: 'integration',
@@ -85,9 +85,34 @@ viewer.on('select', ({ range, text }) => {
       <td>裁ち落としとトンボを除いた仕上がりのページを表示する。座標は用紙のままです。</td>
     </tr>
     <tr>
+      <td><code>spread</code></td>
+      <td><code>'none'</code></td>
+      <td><code>'facing'</code>は本の見開きを、2ページを横に並べて表示する（<a href="#見開き">見開き</a>を参照）。</td>
+    </tr>
+    <tr>
       <td><code>selectable</code></td>
       <td><code>true</code></td>
       <td>ドラッグでテキストを選ぶかどうか。</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>false</code></td>
+      <td>ページ上のキャレット。クリックと、そのプラットフォームのテキスト欄と同じキーで動く（<a href="/ja/docs/integration-editing#キャレットとキー操作">ページ上での編集</a>を参照）。</td>
+    </tr>
+    <tr>
+      <td><code>editable</code>、<code>composition</code>、<code>inputSurface</code></td>
+      <td><code>false</code>、<code>'steps'</code>、<code>'auto'</code></td>
+      <td>ページがテキストを受け取り、<code>edit</code>イベントとして伝える（<a href="/ja/docs/integration-editing">ページ上での編集</a>を参照）。</td>
+    </tr>
+    <tr>
+      <td><code>controlledSelection</code></td>
+      <td><code>false</code></td>
+      <td>選択をホストが持つ（<a href="#選択をホストが握る">後述</a>）。</td>
+    </tr>
+    <tr>
+      <td><code>clickDistance</code></td>
+      <td>4</td>
+      <td>押した場所からどれだけ離れて離しても<code>click</code>とみなすか。CSS pxで指定する。</td>
     </tr>
     <tr>
       <td><code>overscan</code></td>
@@ -124,8 +149,35 @@ viewer.on('select', ({ range, text }) => {
       <td>Markdown</td>
       <td><code>(range, markdown) =&gt; string</code>：コピーでクリップボードに入れるもの。</td>
     </tr>
+    <tr>
+      <td><code>paintPage</code></td>
+      <td><code>renderPageToCanvas</code></td>
+      <td><code>(page, doc, canvas, options)</code>：ページを描く、ホスト独自の関数。</td>
+    </tr>
+    <tr>
+      <td><code>pageAttributes</code></td>
+      <td></td>
+      <td><code>(page, index)</code>が、ページの要素に付ける属性（<code>class</code>、<code>data-…</code>）を返す。文書が替わっても保たれます。</td>
+    </tr>
+    <tr>
+      <td><code>landmark</code>、<code>focusable</code></td>
+      <td><code>true</code></td>
+      <td>ビューアーは名前の付いた領域で、Tabキーが止まる場所になる。ビューアーを独自のランドマークやフォーカス順の中に置くホストはfalseにします。</td>
+    </tr>
+    <tr>
+      <td><code>zoomKeys</code>、<code>zoomWheel</code></td>
+      <td><code>true</code>、<code>false</code></td>
+      <td>ビューアーにフォーカスがある間、Ctrlまたは⌘と+、−で拡大縮小する。Ctrlまたは⌘とホイール、またはピンチで、ポインターの位置を中心に拡大縮小する。</td>
+    </tr>
+    <tr>
+      <td><code>injectStyles</code>、<code>nonce</code></td>
+      <td><code>true</code></td>
+      <td>ビューアーは、そのnonceを付けた<code>&lt;style&gt;</code>要素でスタイルシートを加える。<code>postext-viewer/styles.css</code>を自分で読み込むホストはfalseにします。</td>
+    </tr>
   </tbody>
 </table>
+
+`viewer.setOptions(options)`は、動いているビューアーでこれらのほとんどを変え、その変更に必要なことだけをやり直します。対象は`selectable`、`caret`、`editable`、`composition`、`controlledSelection`、`clickDistance`、`render`、`paintPage`、`labels`、`geometry`、`marks`、`trim`、`gap`、`overscan`、`copyText`、`minZoom`、`maxZoom`、`pageAttributes`、`landmark`、`focusable`、`zoomKeys`、`zoomWheel`、`spread`です。
 
 ## イベント
 
@@ -151,9 +203,24 @@ viewer.on('select', ({ range, text }) => {
       <td>同上</td>
     </tr>
     <tr>
+      <td><code>caretchange</code></td>
+      <td>キャレットが動いたとき。押した、キーを打った、<code>setCaret</code>、新しい文書。</td>
+      <td><code>caret</code>（<code>anchor</code>、<code>focus</code>、<code>affinity</code>、または<code>null</code>）、<code>source</code>、<code>rect</code></td>
+    </tr>
+    <tr>
+      <td><code>selectionrequest</code></td>
+      <td>人が別の選択を求めたとき。まだ何も変わっていません。</td>
+      <td><code>anchor</code>、<code>focus</code>、<code>affinity</code>、<code>range</code>、<code>text</code>、<code>source</code>、<code>final</code>、<code>preventDefault()</code></td>
+    </tr>
+    <tr>
+      <td><code>pointerdown</code>、<code>dblclick</code></td>
+      <td>押したとき、ダブルクリックしたとき。ビューアーがそれに応じる前に発生します。</td>
+      <td><code>click</code>と同じものに、<code>clicks</code>と<code>preventDefault()</code>が加わる。ダブルクリックにはその語の<code>range</code>もある</td>
+    </tr>
+    <tr>
       <td><code>click</code></td>
-      <td>ページ上で押したとき。</td>
-      <td><code>pageIndex</code>、<code>x</code>、<code>y</code>（ページpx）、<code>offset</code>、<code>chapter</code>、<code>blockId</code>、<code>annotations</code>（id、上にあるものが先）、<code>originalEvent</code></td>
+      <td>ページ上で押し、<code>clickDistance</code>の内側で離したとき。</td>
+      <td><code>pageIndex</code>、<code>x</code>、<code>y</code>（ページpx）、<code>offset</code>、<code>nearestOffset</code>（テキストから外れた点のため）、<code>chapter</code>、<code>blockId</code>、<code>annotations</code>（id、上にあるものが先）、<code>originalEvent</code></td>
     </tr>
     <tr>
       <td><code>hover</code></td>
@@ -172,13 +239,33 @@ viewer.on('select', ({ range, text }) => {
     </tr>
     <tr>
       <td><code>zoomchange</code></td>
-      <td>倍率が変わったとき（呼び出し、または合わせるモードでのサイズ変更）。</td>
-      <td><code>zoom</code></td>
+      <td>倍率が変わったとき。</td>
+      <td><code>zoom</code>、<code>source</code>（<code>'keyboard'</code>、<code>'wheel'</code>、<code>'api'</code>、<code>'resize'</code>）</td>
+    </tr>
+    <tr>
+      <td><code>scroll</code></td>
+      <td>表示がスクロールしたとき。原因は問いません。</td>
+      <td><code>scrollTop</code>、<code>scrollLeft</code>、<code>position</code>、<code>set</code>（<code>scrollPosition</code>を設定した結果のときにtrue）</td>
     </tr>
     <tr>
       <td><code>render</code></td>
       <td>ページを描いたとき。</td>
       <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>documentchange</code></td>
+      <td>新しい文書が設定されたとき。</td>
+      <td><code>document</code>と、ページ番号の<code>kept</code>、<code>repainted</code>、<code>added</code>、<code>removed</code></td>
+    </tr>
+    <tr>
+      <td><code>edit</code></td>
+      <td>人が文字を打った、削除した、貼り付けた、書式を求めたとき（<code>editable</code>）。</td>
+      <td><a href="/ja/docs/integration-editing#入力面とeditイベント">ページ上での編集</a>を参照</td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>ページの描画かレイヤーが例外を投げたとき。ほかのページとレイヤーは動き続けます。</td>
+      <td><code>pageIndex</code>、<code>error</code>、<code>layer</code></td>
     </tr>
   </tbody>
 </table>
@@ -211,8 +298,8 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
   </thead>
   <tbody>
     <tr>
-      <td><code>setDocument(doc, markdown?)</code></td>
-      <td>新しいレイアウトを表示する（編集のあと）。見えているページ、選択のオフセット、マークは保たれます。</td>
+      <td><code>setDocument(doc, options?)</code></td>
+      <td>新しいレイアウトを表示し、変わらなかったページはそのまま保つ（<a href="#新しいレイアウト">新しいレイアウト</a>を参照）。<code>setDocument(doc, markdown?)</code>はこれまでどおり使えます。</td>
     </tr>
     <tr>
       <td><code>setMarkdown(md)</code></td>
@@ -223,8 +310,16 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
       <td>マークを置き換える。</td>
     </tr>
     <tr>
-      <td><code>setSelection(range)</code>、<code>selection</code></td>
-      <td>コードから範囲を選ぶ。<code>null</code>で解除。</td>
+      <td><code>setSelection(range, options?)</code>、<code>selection</code></td>
+      <td>コードから範囲を、またはanchorとfocusを選ぶ。<code>null</code>で解除。<code>direction</code>はどちらの端が動くかを示し、<code>silent</code>ではイベントが発生しません。</td>
+    </tr>
+    <tr>
+      <td><code>setCaret(offset)</code>、<code>caret</code></td>
+      <td>キャレットを置く、またはanchorとfocusの間を選ぶ。<code>null</code>でキャレットを消す。</td>
+    </tr>
+    <tr>
+      <td><code>setOptions(options)</code></td>
+      <td>動いているビューアーのオプションを変える。</td>
     </tr>
     <tr>
       <td><code>setZoom(zoom)</code>、<code>zoom</code></td>
@@ -235,8 +330,16 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
       <td>ページまでスクロールする。</td>
     </tr>
     <tr>
-      <td><code>revealRange(range)</code>、<code>revealAnnotation(id)</code></td>
-      <td>範囲やマークが見えるところまでスクロールする。どのページにもなければfalse。</td>
+      <td><code>revealRange(range)</code>、<code>revealAnnotation(id)</code>、<code>revealOffset(offset)</code></td>
+      <td>範囲、マーク、テキストのある位置が見えるところまでスクロールする。どのページにもなければfalse。<code>&#123; block: 'nearest' &#125;</code>では、見えていないときだけスクロールします。<code>'start'</code>と<code>'center'</code>は、それをどこに置くかを指定します。</td>
+    </tr>
+    <tr>
+      <td><code>scrollPosition</code>、<code>scrollElement</code></td>
+      <td>表示がどこまでスクロールしているかを、ページとその中の割合で表したもの。あるビューアーから読み取って、別のビューアーに設定できます。倍率が違ってもかまいません。そして、スクロールする要素。</td>
+    </tr>
+    <tr>
+      <td><code>repaint(pageIndex?)</code></td>
+      <td>1ページを、または描いてあるすべてのページを描き直す。画像やフォントが遅れて届いたときに使う。</td>
     </tr>
     <tr>
       <td><code>rangeRects(range)</code></td>
@@ -260,6 +363,47 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
     </tr>
   </tbody>
 </table>
+
+## 新しいレイアウト
+
+編集のあと、ホストはテキストを組み直して文書を渡します。ビューアーはそれを、表示中の文書とページごとに比べます。
+
+```js
+viewer.setDocument(doc, {
+  markdown,          // 文書を組んだもとのテキスト
+  caret: 418,        // または selection: { start, end }。省くとオフセットはそのまま
+  annotations,       // 省くとマークはそのまま
+  reveal: 'caret',   // 'keep'（既定値）、'page'、'caret'
+});
+```
+
+変わらなかったページは、その枠、描画、マーク、ホストのレイヤーがそこにマウントしたものを保ちます。変わったページはバッファーに描いてから差し替えるので、新しい描画ができるまで古い描画が見え、空白のフレームは出ません。文書と一緒に渡したMarkdown、選択、マークは同じ1回の処理で適用され、描画は1回です。
+
+スクロールは元の位置にとどまります。同じページの同じ点が、同じピクセルの下にあります。表示より上でページが増減したときは、表示のいちばん上にあったテキストがそこにとどまります。`reveal: 'caret'`は、そのうえで、キャレットの行が見える最小限だけスクロールします。`'page'`は、いちばん大きく見えているページの先頭へ移ります。0.3より前のビューアーの動きです。
+
+`tapesKey`を付けたワーカーのビルドは、編集がかからなかったページについて同じページオブジェクトを返すので、ビューアーは中を見ずにそれらを保ちます。文書を丸ごと組み立てるホストは、内容の比較で同じ結果を得ます（27ページで3 ms）。`keep: 'same'`はその比較を省き、`keep: 'none'`はすべてのページを描き直します。`documentchange`は、各ページがどうなったかを伝えます。
+
+## 見開き
+
+```js
+createViewer(el, { document: doc, markdown, spread: 'facing', zoom: 'fit-page' });
+```
+
+`spread: 'facing'`は本の見開きを表示します。向かい合う2ページを、のどに隙間を空けずに横に並べます。最初のページは、本の綴じ方に合った側に単独で置かれます。右綴じの本（アラビア語、日本語の縦組み）では、紙の表にあたるページは左ページです。本の途中から始まる文書（`pageIndexOffset`）は、本と同じ組み合わせでページを対にします。`'fit-width'`と`'fit-page'`は見開きに合わせ、Page UpとPage Downは見開きごとに進み、各ページの要素には`data-side`が付きます。`viewer.setOptions({ spread })`は、動いているビューアーで、見えている位置を保ったまま切り替えます。
+
+## 選択をホストが握る
+
+ホストは、ポインターとキーが求めることを拒むことも、自分で引き受けることもできます。選択の変更はどれも、まず`selectionrequest`になります。`preventDefault()`でそれを拒みます。`controlledSelection: true`では、ビューアーが自分で選択を変えることはなく、ホストが各要求に答えます。
+
+```js
+const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
+viewer.on('selectionrequest', (e) => {
+  if (isLocked(e.focus)) return;      // 何も選ばれない
+  viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
+});
+```
+
+`pointerdown`と`dblclick`は、ビューアーが押下に応じる前に届きます。そこで`preventDefault()`を呼ぶと、その押下はホストだけのものになります。
 
 ## ホストのレイヤー
 
@@ -288,10 +432,13 @@ viewer.addLayer({
 
 `mount`はページが描画の範囲に入ったときに実行され、その戻り値はページが範囲を出たときに実行されます。そのため、長い本でもホストのDOMは数ページ分を超えません。`refreshLayers()`は、ホストのデータが変わったあとでレイヤーを描き直し、マウントし直します。
 
+`update(element, info)`関数を持つレイヤーは、ページごとに1回だけマウントされます。ビューアーがマウントし直すはずの場面（変わったページ、新しいマーク、`refreshLayers()`、拡大縮小）では、同じ要素で`update`を呼ぶので、レイヤーがそこに作ったものは状態とキーボードのフォーカスを保ちます。`space: 'screen'`は、CSS pxが画面pxになるマウント先を与えます。大きさを固定したマークのためのものです。レイヤーがマウントしたものの上での押下はレイヤー自身のもので、レイヤーが`passPointer: true`を指定しないかぎり、ビューアーはそこから選択を始めません。
+
 ## キーボードとスクリーンリーダー
 
 - ビューアーはフォーカスできる領域で、名前は`labels.viewer`です。各ページには「Page 3 of 41」のような名前が付きます。
-- Page UpとPage Downで1ページ戻り、進みます。HomeとEndで最初と最後のページへ移ります。Ctrlまたは⌘と+、−で拡大縮小します。
+- Page UpとPage Downで1ページ戻り、進みます。HomeとEndで最初と最後のページへ移ります。Ctrlまたは⌘と+、−で拡大縮小します（`zoomKeys`）。
+- `caret`か`editable`があると、キーはテキスト欄と同じようにキャレットを動かします。[ページ上での編集](/ja/docs/integration-editing#キャレットとキー操作)を参照してください。
 - Escapeで選択を解除します。Shift + ←と→で、選択の終わりを1文字動かします。
 - 各マークは、その言葉の上に重なるボタンで、「Replacement: young bees」のような名前を持ち、タブ順に入ります。EnterかSpaceで`annotationclick`が発生します。
 - 選択はライブリージョンで読み上げられます（「13 characters selected」）。
@@ -340,6 +487,10 @@ createViewer(el, {
       <td><code>rgb(47 111 214 / .3)</code></td>
     </tr>
     <tr>
+      <td><code>--pv-caret</code>、<code>--pv-caret-width</code></td>
+      <td><code>#111</code>、<code>2px</code></td>
+    </tr>
+    <tr>
       <td><code>--pv-focus</code></td>
       <td><code>#2f6fd6</code></td>
     </tr>
@@ -367,7 +518,7 @@ function Proofs({ doc, markdown, marks, onComment }) {
 }
 ```
 
-propsはオプションとイベントに対応します（`onSelect`、`onSelectionChange`、`onClick`、`onHover`、`onAnnotationClick`、`onPageChange`、`onZoomChange`、`onRender`）。`document`、`markdown`、`annotations`、`zoom`、`layers`、`selection`は、変わったときに動いているビューアーに反映されます。ハンドラーはレンダーのたびに新しい関数でもかまいません。refはビューアーのハンドルで、上のメソッドがすべて使えます。
+propsはオプションとイベントに対応します（`onSelect`、`onSelectionChange`、`onCaretChange`、`onSelectionRequest`、`onPointerDown`、`onDoubleClick`、`onClick`、`onHover`、`onAnnotationClick`、`onPageChange`、`onZoomChange`、`onScroll`、`onRender`、`onDocumentChange`、`onEdit`、`onError`）。`document`、`markdown`、`annotations`、`zoom`、`layers`、`selection`と、`setOptions`が受け取るオプションは、変わったときに動いているビューアーに反映されます。ハンドラーはレンダーのたびに新しい関数でもかまいません。refはビューアーのハンドルで、上のメソッドがすべて使えます。ページエディターのコンポーネントは、`postext-viewer/editor/react`の`<PageEditor>`です。
 
 ## ビューアーを使わない場合
 

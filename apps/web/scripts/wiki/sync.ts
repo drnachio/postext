@@ -86,6 +86,7 @@ const DOC_PAGES: Record<string, string> = {
   "integration-marks": "Integration-Annotation-Marks",
   "integration-viewer": "Integration-Page-Viewer",
   "integration-readers": "Integration-Reading-Apps",
+  "integration-editing": "Integration-Editing-on-the-Page",
 };
 
 /** The Configuration reference in reading order: the entry page, then the

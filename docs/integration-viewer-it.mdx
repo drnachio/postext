@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Visualizzatore di pagine',
   description: 'postext-viewer: un visualizzatore da incorporare che mostra le pagine, riporta selezioni e clic come intervalli e offset del Markdown, disegna i segni di annotazione, dà all’applicazione ospite livelli sopra ogni pagina e converte tra coordinate di pagina e di schermo; con un componente React',
   lang: 'it',
-  lastUpdated: '2026-12-04',
-  readingTime: '10 min',
+  lastUpdated: '2026-12-06',
+  readingTime: '12 min',
   order: 60,
   parent: 'integration',
   plainSummary: "Questa pagina è per gli sviluppatori. Presenta un visualizzatore già pronto che mette le pagine di un libro dentro una pagina web con una sola chiamata. Si può scorrere, ingrandire e selezionare parole, e il sistema sa quali parole del testo sono state scelte. Il sistema può disegnare i propri segni sulle pagine e posarci sopra i propri pulsanti. Il visualizzatore funziona anche da tastiera e con i lettori di schermo.",
@@ -92,9 +92,34 @@ usa prima che il visualizzatore disegni (`document.fonts.load`,
       <td>Mostra le pagine rifilate, senza abbondanza né segni di taglio. Le coordinate restano quelle del foglio.</td>
     </tr>
     <tr>
+      <td><code>spread</code></td>
+      <td><code>'none'</code></td>
+      <td><code>'facing'</code> mostra le doppie pagine del libro, due pagine una accanto all’altra (vedi <a href="#pagine-affiancate">Pagine affiancate</a>).</td>
+    </tr>
+    <tr>
       <td><code>selectable</code></td>
       <td><code>true</code></td>
       <td>Se un trascinamento seleziona il testo.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>false</code></td>
+      <td>Un cursore sulla pagina, mosso da un clic e dai tasti dei campi di testo della piattaforma (vedi <a href="/it/docs/integration-editing#il-cursore-e-i-suoi-tasti">Modifica sulla pagina</a>).</td>
+    </tr>
+    <tr>
+      <td><code>editable</code>, <code>composition</code>, <code>inputSurface</code></td>
+      <td><code>false</code>, <code>'steps'</code>, <code>'auto'</code></td>
+      <td>Le pagine accettano testo, comunicato come eventi <code>edit</code> (vedi <a href="/it/docs/integration-editing">Modifica sulla pagina</a>).</td>
+    </tr>
+    <tr>
+      <td><code>controlledSelection</code></td>
+      <td><code>false</code></td>
+      <td>La selezione la tiene l’applicazione ospite (vedi <a href="#la-selezione-in-mano-allapplicazione-ospite">più sotto</a>).</td>
+    </tr>
+    <tr>
+      <td><code>clickDistance</code></td>
+      <td>4</td>
+      <td>Fino a che distanza dal punto in cui è cominciata, in px CSS, una pressione può essere rilasciata ed essere ancora un <code>click</code>.</td>
     </tr>
     <tr>
       <td><code>overscan</code></td>
@@ -131,8 +156,40 @@ usa prima che il visualizzatore disegni (`document.fonts.load`,
       <td>il Markdown</td>
       <td><code>(range, markdown) =&gt; string</code>: che cosa mette negli appunti una copia.</td>
     </tr>
+    <tr>
+      <td><code>paintPage</code></td>
+      <td><code>renderPageToCanvas</code></td>
+      <td><code>(page, doc, canvas, options)</code>: la funzione con cui l’applicazione ospite disegna da sé una pagina.</td>
+    </tr>
+    <tr>
+      <td><code>pageAttributes</code></td>
+      <td></td>
+      <td><code>(page, index)</code> restituisce gli attributi per l’elemento di una pagina (<code>class</code>, <code>data-…</code>), mantenuti da un documento all’altro.</td>
+    </tr>
+    <tr>
+      <td><code>landmark</code>, <code>focusable</code></td>
+      <td><code>true</code></td>
+      <td>Il visualizzatore è una regione con un nome e una tappa del tasto Tab. Falso per un’applicazione ospite che lo mette dentro un landmark o un ordine di focus propri.</td>
+    </tr>
+    <tr>
+      <td><code>zoomKeys</code>, <code>zoomWheel</code></td>
+      <td><code>true</code>, <code>false</code></td>
+      <td>Ctrl o ⌘ con + e − cambiano lo zoom mentre il visualizzatore ha il focus; Ctrl o ⌘ con la rotellina, o un pizzico, cambiano lo zoom attorno al puntatore.</td>
+    </tr>
+    <tr>
+      <td><code>injectStyles</code>, <code>nonce</code></td>
+      <td><code>true</code></td>
+      <td>Il visualizzatore aggiunge il suo foglio di stile in un elemento <code>&lt;style&gt;</code>, con quel nonce. Falso per un’applicazione ospite che carica da sé <code>postext-viewer/styles.css</code>.</td>
+    </tr>
   </tbody>
 </table>
+
+`viewer.setOptions(options)` ne cambia la maggior parte su un visualizzatore
+già attivo e rifà solo ciò che il cambiamento richiede: `selectable`,
+`caret`, `editable`, `composition`, `controlledSelection`, `clickDistance`,
+`render`, `paintPage`, `labels`, `geometry`, `marks`, `trim`, `gap`,
+`overscan`, `copyText`, `minZoom`, `maxZoom`, `pageAttributes`, `landmark`,
+`focusable`, `zoomKeys`, `zoomWheel` e `spread`.
 
 ## Eventi
 
@@ -158,9 +215,24 @@ usa prima che il visualizzatore disegni (`document.fonts.load`,
       <td>lo stesso</td>
     </tr>
     <tr>
+      <td><code>caretchange</code></td>
+      <td>Il cursore si è spostato: una pressione, un tasto, <code>setCaret</code>, un nuovo documento.</td>
+      <td><code>caret</code> (<code>anchor</code>, <code>focus</code>, <code>affinity</code>, o <code>null</code>), <code>source</code>, <code>rect</code></td>
+    </tr>
+    <tr>
+      <td><code>selectionrequest</code></td>
+      <td>La persona chiede un’altra selezione; non è ancora cambiato nulla.</td>
+      <td><code>anchor</code>, <code>focus</code>, <code>affinity</code>, <code>range</code>, <code>text</code>, <code>source</code>, <code>final</code>, <code>preventDefault()</code></td>
+    </tr>
+    <tr>
+      <td><code>pointerdown</code>, <code>dblclick</code></td>
+      <td>Una pressione e un doppio clic, prima che il visualizzatore agisca.</td>
+      <td>lo stesso di <code>click</code>, con <code>clicks</code> e <code>preventDefault()</code>; un doppio clic ha anche il <code>range</code> della parola</td>
+    </tr>
+    <tr>
       <td><code>click</code></td>
-      <td>Una pressione su una pagina.</td>
-      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (px di pagina), <code>offset</code>, <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (identificatori, prima quello in cima), <code>originalEvent</code></td>
+      <td>Una pressione su una pagina, rilasciata entro <code>clickDistance</code>.</td>
+      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (px di pagina), <code>offset</code>, <code>nearestOffset</code> (per un punto fuori dal testo), <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (identificatori, prima quello in cima), <code>originalEvent</code></td>
     </tr>
     <tr>
       <td><code>hover</code></td>
@@ -179,13 +251,33 @@ usa prima che il visualizzatore disegni (`document.fonts.load`,
     </tr>
     <tr>
       <td><code>zoomchange</code></td>
-      <td>È cambiato lo zoom (una chiamata, un ridimensionamento in una modalità adattata).</td>
-      <td><code>zoom</code></td>
+      <td>È cambiato lo zoom.</td>
+      <td><code>zoom</code>, <code>source</code> (<code>'keyboard'</code>, <code>'wheel'</code>, <code>'api'</code>, <code>'resize'</code>)</td>
+    </tr>
+    <tr>
+      <td><code>scroll</code></td>
+      <td>La vista è stata fatta scorrere, da qualunque cosa.</td>
+      <td><code>scrollTop</code>, <code>scrollLeft</code>, <code>position</code>, <code>set</code> (vero quando risponde a un’assegnazione di <code>scrollPosition</code>)</td>
     </tr>
     <tr>
       <td><code>render</code></td>
       <td>È stata disegnata una pagina.</td>
       <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>documentchange</code></td>
+      <td>È stato impostato un nuovo documento.</td>
+      <td><code>document</code>, e gli indici di pagina <code>kept</code>, <code>repainted</code>, <code>added</code>, <code>removed</code></td>
+    </tr>
+    <tr>
+      <td><code>edit</code></td>
+      <td>La persona ha digitato, cancellato, incollato o chiesto un formato (<code>editable</code>).</td>
+      <td>vedi <a href="/it/docs/integration-editing#la-superficie-di-input-e-levento-edit">Modifica sulla pagina</a></td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>Il disegno di una pagina o un livello ha lanciato un errore; le altre pagine e gli altri livelli proseguono.</td>
+      <td><code>pageIndex</code>, <code>error</code>, <code>layer</code></td>
     </tr>
   </tbody>
 </table>
@@ -221,8 +313,8 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
   </thead>
   <tbody>
     <tr>
-      <td><code>setDocument(doc, markdown?)</code></td>
-      <td>Mostra una nuova impaginazione (dopo una modifica). La pagina visibile, gli offset della selezione e i segni vengono mantenuti.</td>
+      <td><code>setDocument(doc, options?)</code></td>
+      <td>Mostra una nuova impaginazione, mantenendo le pagine che non sono cambiate (vedi <a href="#una-nuova-impaginazione">Una nuova impaginazione</a>). <code>setDocument(doc, markdown?)</code> funziona come prima.</td>
     </tr>
     <tr>
       <td><code>setMarkdown(md)</code></td>
@@ -233,8 +325,16 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
       <td>Sostituisce i segni.</td>
     </tr>
     <tr>
-      <td><code>setSelection(range)</code>, <code>selection</code></td>
-      <td>Seleziona un intervallo da codice, o toglie la selezione con <code>null</code>.</td>
+      <td><code>setSelection(range, options?)</code>, <code>selection</code></td>
+      <td>Seleziona da codice un intervallo, o un <code>anchor</code> e un <code>focus</code>; <code>null</code> toglie la selezione. <code>direction</code> dice quale estremo si muove, <code>silent</code> non emette alcun evento.</td>
+    </tr>
+    <tr>
+      <td><code>setCaret(offset)</code>, <code>caret</code></td>
+      <td>Posa il cursore, o seleziona tra un <code>anchor</code> e un <code>focus</code>; <code>null</code> lo toglie.</td>
+    </tr>
+    <tr>
+      <td><code>setOptions(options)</code></td>
+      <td>Cambia le opzioni sul visualizzatore già attivo.</td>
     </tr>
     <tr>
       <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
@@ -245,8 +345,16 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
       <td>Scorre fino a una pagina.</td>
     </tr>
     <tr>
-      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code></td>
-      <td>Fa scorrere un intervallo o un segno finché è visibile. Falso quando non è in nessuna pagina.</td>
+      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code>, <code>revealOffset(offset)</code></td>
+      <td>Fa scorrere un intervallo, un segno o un punto del testo finché è visibile. Falso quando non è in nessuna pagina. <code>&#123; block: 'nearest' &#125;</code> scorre solo quando è fuori vista; <code>'start'</code> e <code>'center'</code> dicono dove va a stare.</td>
+    </tr>
+    <tr>
+      <td><code>scrollPosition</code>, <code>scrollElement</code></td>
+      <td>Di quanto è scorsa la vista, come una pagina e una sua frazione: leggila da un visualizzatore e impostala su un altro, a qualsiasi zoom. E l’elemento che scorre.</td>
+    </tr>
+    <tr>
+      <td><code>repaint(pageIndex?)</code></td>
+      <td>Disegna di nuovo una pagina, o tutte le pagine disegnate: un’immagine o un font arrivati in ritardo.</td>
     </tr>
     <tr>
       <td><code>rangeRects(range)</code></td>
@@ -270,6 +378,79 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
     </tr>
   </tbody>
 </table>
+
+## Una nuova impaginazione
+
+Dopo una modifica l’applicazione ospite impagina di nuovo il testo e
+consegna il documento. Il visualizzatore lo confronta con quello che mostra,
+pagina per pagina:
+
+```js
+viewer.setDocument(doc, {
+  markdown,          // il testo da cui è stato impaginato
+  caret: 418,        // oppure selection: { start, end }; se manca, gli offset restano
+  annotations,       // se mancano, i segni restano
+  reveal: 'caret',   // 'keep' (il valore predefinito), 'page' o 'caret'
+});
+```
+
+Una pagina che non è cambiata conserva il suo riquadro, il suo disegno, i
+suoi segni e ciò che i livelli dell’applicazione ospite vi hanno montato.
+Una pagina che è cambiata viene disegnata in un buffer e poi sostituita,
+così il vecchio disegno resta visibile finché il nuovo non è pronto e nessun
+frame è vuoto. Il Markdown, la selezione e i segni dati con il documento
+vengono applicati nella stessa passata e disegnati una volta sola.
+
+Lo scorrimento resta dov’era: lo stesso punto della stessa pagina sotto lo
+stesso pixel e, quando sopra la vista sono state aggiunte o tolte pagine, il
+testo che stava in cima. `reveal: 'caret'` scorre poi del minimo che serve a
+mostrare la riga del cursore; `'page'` va all’inizio della pagina più
+visibile, come faceva il visualizzatore prima della 0.3.
+
+Una build del worker con una `tapesKey` restituisce gli stessi oggetti
+pagina per le pagine che una modifica non ha toccato, e il visualizzatore le
+mantiene senza guardarci dentro. Un’applicazione ospite che costruisce
+documenti interi ottiene lo stesso risultato da un confronto dei contenuti
+(3 ms per 27 pagine); `keep: 'same'` salta quel confronto e `keep: 'none'`
+disegna di nuovo tutte le pagine. `documentchange` dice che ne è stato di
+ogni pagina.
+
+## Pagine affiancate
+
+```js
+createViewer(el, { document: doc, markdown, spread: 'facing', zoom: 'fit-page' });
+```
+
+`spread: 'facing'` mostra le doppie pagine del libro, le due pagine a fronte
+una accanto all’altra senza spazio al dorso. La prima pagina sta da sola dal
+suo lato, secondo la rilegatura del libro: in un libro rilegato sul bordo
+destro (arabo, giapponese verticale) il recto è la pagina di sinistra. Un
+documento che comincia a metà di un libro (`pageIndexOffset`) accoppia le
+sue pagine come fa il libro. `'fit-width'` e `'fit-page'` adattano una
+doppia pagina, Pag su e Pag giù vanno di doppia pagina in doppia pagina, e
+l’elemento di ogni pagina porta `data-side`. `viewer.setOptions({ spread })`
+lo cambia su un visualizzatore già attivo, tenendo in vista il punto
+mostrato.
+
+## La selezione in mano all’applicazione ospite
+
+Un’applicazione ospite può rifiutare ciò che chiedono il puntatore e i
+tasti, oppure farlo suo. Ogni cambiamento della selezione è prima un
+`selectionrequest`; `preventDefault()` lo rifiuta. Con
+`controlledSelection: true` il visualizzatore non cambia mai la selezione da
+sé, e l’applicazione ospite risponde a ogni richiesta:
+
+```js
+const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
+viewer.on('selectionrequest', (e) => {
+  if (isLocked(e.focus)) return;      // non viene selezionato nulla
+  viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
+});
+```
+
+`pointerdown` e `dblclick` arrivano prima che il visualizzatore agisca su
+una pressione, e `preventDefault()` su di essi lascia la pressione alla sola
+applicazione ospite.
 
 ## Livelli dell’applicazione ospite
 
@@ -303,10 +484,20 @@ suo valore di ritorno quando ne esce, così un libro lungo non ha mai più di
 qualche pagina di DOM dell’applicazione ospite. `refreshLayers()` ridisegna e
 rimonta i livelli dopo che i dati dell’applicazione ospite sono cambiati.
 
+Un livello con una funzione `update(element, info)` viene montato una volta
+per pagina: dove il visualizzatore lo monterebbe di nuovo (una pagina
+cambiata, nuovi segni, `refreshLayers()`, uno zoom) chiama `update` con lo
+stesso elemento, e ciò che il livello vi ha costruito conserva il suo stato
+e il focus della tastiera. `space: 'screen'` dà un elemento i cui px CSS
+sono px di schermo, per segni di dimensione fissa. Una pressione su ciò che
+un livello ha montato è del livello, e il visualizzatore non ne fa partire
+una selezione a meno che il livello dica `passPointer: true`.
+
 ## Tastiera e lettori di schermo
 
 - Il visualizzatore è una regione che può ricevere il focus, con il nome dato da `labels.viewer`; ogni pagina si chiama «Pagina 3 di 41».
-- Pag su e Pag giù vanno alla pagina precedente e alla successiva, Home e Fine alla prima e all’ultima; Ctrl o ⌘ con + e − cambiano lo zoom.
+- Pag su e Pag giù vanno alla pagina precedente e alla successiva, Home e Fine alla prima e all’ultima; Ctrl o ⌘ con + e − cambiano lo zoom (`zoomKeys`).
+- Con `caret` o `editable` i tasti muovono il cursore come in un campo di testo; vedi [Modifica sulla pagina](/it/docs/integration-editing#il-cursore-e-i-suoi-tasti).
 - Esc toglie la selezione; Maiusc + ← e → ne spostano la fine di un carattere.
 - Ogni segno è un pulsante sopra le sue parole, con un nome come «Sostituzione: young bees», nell’ordine di tabulazione; Invio o Spazio attivano `annotationclick`.
 - Una selezione viene annunciata in una regione live («13 caratteri selezionati»).
@@ -356,6 +547,10 @@ proprietà personalizzate sul contenitore o su un suo antenato:
       <td><code>rgb(47 111 214 / .3)</code></td>
     </tr>
     <tr>
+      <td><code>--pv-caret</code>, <code>--pv-caret-width</code></td>
+      <td><code>#111</code>, <code>2px</code></td>
+    </tr>
+    <tr>
       <td><code>--pv-focus</code></td>
       <td><code>#2f6fd6</code></td>
     </tr>
@@ -384,11 +579,15 @@ function Proofs({ doc, markdown, marks, onComment }) {
 ```
 
 Le props seguono le opzioni e gli eventi (`onSelect`, `onSelectionChange`,
+`onCaretChange`, `onSelectionRequest`, `onPointerDown`, `onDoubleClick`,
 `onClick`, `onHover`, `onAnnotationClick`, `onPageChange`, `onZoomChange`,
-`onRender`). `document`, `markdown`, `annotations`, `zoom`, `layers` e
-`selection` vengono applicati al visualizzatore già attivo quando cambiano; i
-gestori possono essere funzioni nuove a ogni render. La ref è l’handle del
-visualizzatore, con tutti i metodi qui sopra.
+`onScroll`, `onRender`, `onDocumentChange`, `onEdit`, `onError`).
+`document`, `markdown`, `annotations`, `zoom`, `layers`, `selection` e le
+opzioni che `setOptions` accetta vengono applicati al visualizzatore già
+attivo quando cambiano; i gestori possono essere funzioni nuove a ogni
+render. La ref è l’handle del visualizzatore, con tutti i metodi qui sopra.
+Il componente dell’editor di pagina è `<PageEditor>` di
+`postext-viewer/editor/react`.
 
 ## Senza il visualizzatore
 

@@ -51,6 +51,6 @@ import { PostextViewer } from 'postext-viewer/react';
 
 Load the document's fonts and register its images before the viewer paints, as for `renderPage`.
 
-Documentation: <https://postext.dev/docs/integration-viewer>.
+Documentation: <https://postext.dev/docs/integration-viewer> for the viewer and <https://postext.dev/docs/integration-editing> for writing on the page.
 
 MIT licence.

@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: '集成',
   description: 'Postext能为显示排版页面的内容管理、编辑或审校系统，或者阅读应用，提供什么：文字几何、在修订后依然有效的锚点、批注标记和可嵌入的页面查看器，以及哪些事留给宿主系统',
   lang: 'zh',
-  lastUpdated: '2026-12-04',
-  readingTime: '5分钟',
+  lastUpdated: '2026-12-06',
+  readingTime: '6分钟',
   order: 56,
   plainSummary: "本页写给开发内容系统的人，比如供作者写作、编辑改稿的工具。它说明Postext提供哪些功能，让这类工具在自己的界面里显示一本书的真实页面。读者可以在页面上选中文字，工具就能知道选中的是原文中的哪些字。工具可以在页面上画出高亮、删除线和批注。谁可以改什么、一条批注最后怎样处理，仍由工具自己决定。",
 };
@@ -55,6 +55,8 @@ export const metadata = {
 
 [页面查看器](/zh/docs/integration-viewer)（`postext-viewer`）把这四部分合在一起：它在一个滚动的纵列里显示页面，以Markdown范围和偏移量报告选区和点按，画出标记，并在每页上方为宿主系统提供自己的图层。
 
+同一个查看器也接收文字。有了[在页面上编辑](/zh/docs/integration-editing)，用户在页面上点一下就在那里写字，和在文字处理软件里一样：查看器画出光标，接管键盘、输入法和剪贴板，并把每次修改报告为Markdown中的一个范围。保存Markdown的宿主系统，一次调用就得到一个完整的页面编辑器。
+
 ## 留给宿主系统的事
 
 Postext不知道人、角色、状态和决定是什么。这些包里没有“审校人”，没有“待处理的修改”，也没有“批准”按钮，以后也不会有。内容系统本来就有自己的模型，规定谁能做什么；它把评论和修改建议存在自己的数据库里；一个被划掉的词算建议、算指令，还是已经生效的修改，也由它决定。
@@ -93,6 +95,14 @@ Postext不知道人、角色、状态和决定是什么。这些包里没有“�
       <td><code>postext-viewer</code></td>
       <td>可嵌入的查看器<code>createViewer</code>；<code>postext-viewer/react</code>中的<code>&lt;PostextViewer&gt;</code></td>
     </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td><code>applyEdit</code>、<code>escapeText</code>、<code>escapeLine</code>：把页面上的一次修改写进Markdown</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td>页面编辑器<code>createPageEditor</code>；<code>postext-viewer/editor/react</code>中的<code>&lt;PageEditor&gt;</code></td>
+    </tr>
   </tbody>
 </table>
 
@@ -107,6 +117,7 @@ npm install postext postext-viewer
 - 要显示页面并响应选区，从[查看器](/zh/docs/integration-viewer)开始。这是最短的路：一次调用，几个事件。
 - 要在系统已经显示的页面上作画（[命令行](/zh/docs/command-line)生成的PNG文件、HTML渲染器、你自己的canvas），使用[页面上的文字](/zh/docs/integration-geometry)和[批注标记](/zh/docs/integration-marks)，它们给出可以叠在图像上的SVG。
 - 要在文字变动时让评论留在原处，先读[锚点与修改](/zh/docs/integration-anchors)，再设计数据表：存锚点，不要只存偏移量。
+- 要让人在页面上写字，读[在页面上编辑](/zh/docs/integration-editing)：保存Markdown的宿主系统用页面编辑器，有自己模型的宿主系统用`edit`事件。
 - 要让读者在你的阅读应用或查看器里给书加高亮和附注，照着[阅读应用和其他查看器](/zh/docs/integration-readers)中的两个完整例子去做。
 
 [排版食谱](/zh/cookbook)中有一个面向开发者的部分，用可运行的小例子演示每一步，每个例子都有自己的CodePen。

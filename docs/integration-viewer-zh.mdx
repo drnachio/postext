@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: '页面查看器',
   description: 'postext-viewer：可嵌入的查看器，显示页面，以Markdown范围和偏移量报告选区和点按，绘制批注标记，在每页上方为宿主系统提供图层，并在页面坐标和屏幕坐标之间换算；附React组件',
   lang: 'zh',
-  lastUpdated: '2026-12-04',
-  readingTime: '8分钟',
+  lastUpdated: '2026-12-06',
+  readingTime: '10分钟',
   order: 60,
   parent: 'integration',
   plainSummary: "本页写给开发者。它介绍一个现成的查看器，只要一次调用，就能把一本书的页面放进网页。用户可以滚动、缩放和选中文字，系统会知道他们选的是原文中的哪些字。系统可以在页面上画自己的标记，也可以在页面上方放自己的按钮。查看器也支持键盘操作和读屏软件。",
@@ -85,9 +85,34 @@ viewer.on('select', ({ range, text }) => {
       <td>显示裁切后的页面，不带出血和裁切线。坐标仍按纸面计算。</td>
     </tr>
     <tr>
+      <td><code>spread</code></td>
+      <td><code>'none'</code></td>
+      <td><code>'facing'</code>按书的跨页显示，两页并排（见<a href="#对页">对页</a>）。</td>
+    </tr>
+    <tr>
       <td><code>selectable</code></td>
       <td><code>true</code></td>
       <td>拖动时是否选中文字。</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>false</code></td>
+      <td>页面上的光标，点一下或用平台文本框的那些按键来移动（见<a href="/zh/docs/integration-editing#光标和它的按键">在页面上编辑</a>）。</td>
+    </tr>
+    <tr>
+      <td><code>editable</code>、<code>composition</code>、<code>inputSurface</code></td>
+      <td><code>false</code>、<code>'steps'</code>、<code>'auto'</code></td>
+      <td>页面接收文字，以<code>edit</code>事件报告（见<a href="/zh/docs/integration-editing">在页面上编辑</a>）。</td>
+    </tr>
+    <tr>
+      <td><code>controlledSelection</code></td>
+      <td><code>false</code></td>
+      <td>选区由宿主系统掌管（见<a href="#选区由宿主系统掌管">下文</a>）。</td>
+    </tr>
+    <tr>
+      <td><code>clickDistance</code></td>
+      <td>4</td>
+      <td>按下之后，在多少CSS px以内松开仍算一次<code>click</code>。</td>
     </tr>
     <tr>
       <td><code>overscan</code></td>
@@ -124,8 +149,35 @@ viewer.on('select', ({ range, text }) => {
       <td>Markdown原文</td>
       <td><code>(range, markdown) =&gt; string</code>：复制时放进剪贴板的内容。</td>
     </tr>
+    <tr>
+      <td><code>paintPage</code></td>
+      <td><code>renderPageToCanvas</code></td>
+      <td><code>(page, doc, canvas, options)</code>：宿主系统自己的页面绘制函数。</td>
+    </tr>
+    <tr>
+      <td><code>pageAttributes</code></td>
+      <td></td>
+      <td><code>(page, index)</code>返回某一页元素的属性（<code>class</code>、<code>data-…</code>），更换文档后仍保留。</td>
+    </tr>
+    <tr>
+      <td><code>landmark</code>、<code>focusable</code></td>
+      <td><code>true</code></td>
+      <td>查看器是一个有名称的区域，也是Tab键的一站。宿主系统把它放进自己的地标或焦点顺序时，设为false。</td>
+    </tr>
+    <tr>
+      <td><code>zoomKeys</code>、<code>zoomWheel</code></td>
+      <td><code>true</code>、<code>false</code></td>
+      <td>查看器有焦点时，Ctrl或⌘加+和−缩放；Ctrl或⌘加滚轮，或双指捏合，以指针为中心缩放。</td>
+    </tr>
+    <tr>
+      <td><code>injectStyles</code>、<code>nonce</code></td>
+      <td><code>true</code></td>
+      <td>查看器在一个<code>&lt;style&gt;</code>元素里添加它的样式表，并带上这个nonce。宿主系统自己加载<code>postext-viewer/styles.css</code>时，设为false。</td>
+    </tr>
   </tbody>
 </table>
+
+`viewer.setOptions(options)`在正在运行的查看器上修改其中的大多数选项，并且只重做这次修改需要的部分：`selectable`、`caret`、`editable`、`composition`、`controlledSelection`、`clickDistance`、`render`、`paintPage`、`labels`、`geometry`、`marks`、`trim`、`gap`、`overscan`、`copyText`、`minZoom`、`maxZoom`、`pageAttributes`、`landmark`、`focusable`、`zoomKeys`、`zoomWheel`和`spread`。
 
 ## 事件
 
@@ -151,9 +203,24 @@ viewer.on('select', ({ range, text }) => {
       <td>同上</td>
     </tr>
     <tr>
+      <td><code>caretchange</code></td>
+      <td>光标移动了：一次按下、一个按键、<code>setCaret</code>、一份新文档。</td>
+      <td><code>caret</code>（<code>anchor</code>、<code>focus</code>、<code>affinity</code>，或<code>null</code>）、<code>source</code>、<code>rect</code></td>
+    </tr>
+    <tr>
+      <td><code>selectionrequest</code></td>
+      <td>用户要求换一个选区；这时什么都还没变。</td>
+      <td><code>anchor</code>、<code>focus</code>、<code>affinity</code>、<code>range</code>、<code>text</code>、<code>source</code>、<code>final</code>、<code>preventDefault()</code></td>
+    </tr>
+    <tr>
+      <td><code>pointerdown</code>、<code>dblclick</code></td>
+      <td>一次按下和一次双击，在查看器处理它们之前。</td>
+      <td>与<code>click</code>相同，另有<code>clicks</code>和<code>preventDefault()</code>；双击还带有这个词的<code>range</code></td>
+    </tr>
+    <tr>
       <td><code>click</code></td>
-      <td>在页面上按下。</td>
-      <td><code>pageIndex</code>、<code>x</code>、<code>y</code>（页面px）、<code>offset</code>、<code>chapter</code>、<code>blockId</code>、<code>annotations</code>（id，最上层的在前）、<code>originalEvent</code></td>
+      <td>在页面上按下，并在<code>clickDistance</code>以内松开。</td>
+      <td><code>pageIndex</code>、<code>x</code>、<code>y</code>（页面px）、<code>offset</code>、<code>nearestOffset</code>（用于不在文字上的点）、<code>chapter</code>、<code>blockId</code>、<code>annotations</code>（id，最上层的在前）、<code>originalEvent</code></td>
     </tr>
     <tr>
       <td><code>hover</code></td>
@@ -172,13 +239,33 @@ viewer.on('select', ({ range, text }) => {
     </tr>
     <tr>
       <td><code>zoomchange</code></td>
-      <td>缩放变了（一次调用，或适应模式下尺寸改变）。</td>
-      <td><code>zoom</code></td>
+      <td>缩放变了。</td>
+      <td><code>zoom</code>、<code>source</code>（<code>'keyboard'</code>、<code>'wheel'</code>、<code>'api'</code>、<code>'resize'</code>）</td>
+    </tr>
+    <tr>
+      <td><code>scroll</code></td>
+      <td>视图滚动了，不论由什么引起。</td>
+      <td><code>scrollTop</code>、<code>scrollLeft</code>、<code>position</code>、<code>set</code>（它是对设置<code>scrollPosition</code>的回应时为true）</td>
     </tr>
     <tr>
       <td><code>render</code></td>
       <td>一页绘制完成。</td>
       <td><code>pageIndex</code></td>
+    </tr>
+    <tr>
+      <td><code>documentchange</code></td>
+      <td>设置了新文档。</td>
+      <td><code>document</code>，以及页面索引<code>kept</code>、<code>repainted</code>、<code>added</code>、<code>removed</code></td>
+    </tr>
+    <tr>
+      <td><code>edit</code></td>
+      <td>用户打字、删除、粘贴或要求某种格式（<code>editable</code>）。</td>
+      <td>见<a href="/zh/docs/integration-editing#输入区与edit事件">在页面上编辑</a></td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>某一页的绘制或某个图层抛出了错误；其他页面和图层照常工作。</td>
+      <td><code>pageIndex</code>、<code>error</code>、<code>layer</code></td>
     </tr>
   </tbody>
 </table>
@@ -211,8 +298,8 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
   </thead>
   <tbody>
     <tr>
-      <td><code>setDocument(doc, markdown?)</code></td>
-      <td>显示新的排版结果（修改之后）。可见的页面、选区的偏移量和标记都会保留。</td>
+      <td><code>setDocument(doc, options?)</code></td>
+      <td>显示新的排版结果，没有变化的页面保留下来（见<a href="#新的排版结果">新的排版结果</a>）。<code>setDocument(doc, markdown?)</code>照旧可用。</td>
     </tr>
     <tr>
       <td><code>setMarkdown(md)</code></td>
@@ -223,8 +310,16 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
       <td>替换标记。</td>
     </tr>
     <tr>
-      <td><code>setSelection(range)</code>、<code>selection</code></td>
-      <td>用代码选中一个范围，传入<code>null</code>则清除。</td>
+      <td><code>setSelection(range, options?)</code>、<code>selection</code></td>
+      <td>用代码选中一个范围，或给出一个起点（anchor）和一个终点（focus）；传入<code>null</code>则清除。<code>direction</code>说明移动的是哪一端，<code>silent</code>不发出事件。</td>
+    </tr>
+    <tr>
+      <td><code>setCaret(offset)</code>、<code>caret</code></td>
+      <td>放置光标，或在一个起点和一个终点之间选取；传入<code>null</code>则拿走光标。</td>
+    </tr>
+    <tr>
+      <td><code>setOptions(options)</code></td>
+      <td>在正在运行的查看器上修改选项。</td>
     </tr>
     <tr>
       <td><code>setZoom(zoom)</code>、<code>zoom</code></td>
@@ -235,8 +330,16 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
       <td>滚动到某一页。</td>
     </tr>
     <tr>
-      <td><code>revealRange(range)</code>、<code>revealAnnotation(id)</code></td>
-      <td>把一个范围或一个标记滚动到可见处。它不在任何页面上时返回false。</td>
+      <td><code>revealRange(range)</code>、<code>revealAnnotation(id)</code>、<code>revealOffset(offset)</code></td>
+      <td>把一个范围、一个标记或文字中的一个位置滚动到可见处。它不在任何页面上时返回false。<code>&#123; block: 'nearest' &#125;</code>只在它不可见时才滚动；<code>'start'</code>和<code>'center'</code>说明它停在哪里。</td>
+    </tr>
+    <tr>
+      <td><code>scrollPosition</code>、<code>scrollElement</code></td>
+      <td>视图滚动到了哪里，用页面和页内的比例表示：从一个查看器读出，设到另一个上，缩放不同也可以。还有负责滚动的那个元素。</td>
+    </tr>
+    <tr>
+      <td><code>repaint(pageIndex?)</code></td>
+      <td>重新绘制一页，或所有已绘制的页面：用于迟到的图片或字体。</td>
     </tr>
     <tr>
       <td><code>rangeRects(range)</code></td>
@@ -260,6 +363,47 @@ viewer.on('annotationclick', ({ id }) => openThread(id));
     </tr>
   </tbody>
 </table>
+
+## 新的排版结果
+
+修改之后，宿主系统把文字重新排一遍，把文档交过来。查看器把它和正在显示的那份逐页比较：
+
+```js
+viewer.setDocument(doc, {
+  markdown,          // 排出这份文档的文字
+  caret: 418,        // 或selection: { start, end }；不给时，偏移量不变
+  annotations,       // 不给时，标记不变
+  reveal: 'caret',   // 'keep'（默认）、'page'或'caret'
+});
+```
+
+没有变化的页面保留它的框、画好的画面、标记，以及宿主系统的图层挂载在上面的东西。有变化的页面先画到缓冲区再换上去，所以新画面准备好之前一直显示旧画面，没有一帧是空白的。随文档一起给出的Markdown、选区和标记在同一趟里应用，只绘制一次。
+
+滚动位置留在原处：同一页的同一点仍在同一个像素下面；视图上方增减了页面时，原来在视图顶部的文字仍在顶部。之后`reveal: 'caret'`只滚动刚好露出光标所在行的距离；`'page'`回到可见面积最大的那一页的顶部，0.3之前的查看器就是这样做的。
+
+带`tapesKey`的worker构建，对修改没有碰到的页面返回同样的页面对象，查看器不看里面的内容就保留它们。每次都构建整份文档的宿主系统，靠比较内容得到同样的结果（27页用3 ms）；`keep: 'same'`跳过这次比较，`keep: 'none'`把每一页都重画一遍。`documentchange`说明每一页的去向。
+
+## 对页
+
+```js
+createViewer(el, { document: doc, markdown, spread: 'facing', zoom: 'fit-page' });
+```
+
+`spread: 'facing'`按书的跨页显示，相对的两页并排，书脊处不留空隙。第一页按书的装订方式单独排在它那一侧：在右侧装订的书里（阿拉伯文、日文竖排），奇数页（recto）是左页。从书中间开始的文档（`pageIndexOffset`）按书本身的方式给页面配对。`'fit-width'`和`'fit-page'`按一个跨页来适应，Page Up和Page Down按跨页翻，每一页的元素都带有`data-side`。`viewer.setOptions({ spread })`在正在运行的查看器上切换它，眼前的位置保持不变。
+
+## 选区由宿主系统掌管
+
+指针和按键要求的东西，宿主系统可以拒绝，也可以自己接管。选区的每次变化都先是一个`selectionrequest`；`preventDefault()`拒绝它。设了`controlledSelection: true`，查看器自己从不改变选区，由宿主系统答复每个请求：
+
+```js
+const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
+viewer.on('selectionrequest', (e) => {
+  if (isLocked(e.focus)) return;      // 什么也不选
+  viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
+});
+```
+
+`pointerdown`和`dblclick`在查看器处理一次按下之前到来，对它们调用`preventDefault()`，这次按下就只归宿主系统处理。
 
 ## 宿主系统的图层
 
@@ -288,10 +432,13 @@ viewer.addLayer({
 
 `mount`在页面进入绘制窗口时运行，它的返回值在页面离开时运行，所以再长的书，宿主系统的DOM也只有几页。宿主系统的数据变化后，`refreshLayers()`重新绘制并挂载图层。
 
+带有`update(element, info)`函数的图层，每页只挂载一次：在查看器本来要重新挂载它的时候（页面有变化、有了新标记、`refreshLayers()`、缩放），它改为用同一个元素调用`update`，图层在那里建好的东西保留状态和键盘焦点。`space: 'screen'`给出一个CSS px就是屏幕px的挂载点，用于固定大小的标记。按在图层挂载的东西上，这次按下归图层自己，查看器不会由此开始选取，除非图层设了`passPointer: true`。
+
 ## 键盘与读屏软件
 
 - 查看器是一个可获得焦点的区域，名称取自`labels.viewer`；每一页的名称形如“Page 3 of 41”。
-- Page Up和Page Down向前、向后翻一页，Home和End跳到第一页和最后一页；Ctrl或⌘加+和−缩放。
+- Page Up和Page Down向前、向后翻一页，Home和End跳到第一页和最后一页；Ctrl或⌘加+和−缩放（`zoomKeys`）。
+- 设了`caret`或`editable`，按键像在文本框里那样移动光标；见[在页面上编辑](/zh/docs/integration-editing#光标和它的按键)。
 - Escape清除选区；Shift + ←和→把选区的终点移动一个字符。
 - 每个标记都是覆盖在它所指文字上的按钮，有“Replacement: young bees”这样的名称，并在Tab键顺序中；Enter或Space触发`annotationclick`。
 - 选区会在实时区域中朗读出来（“13 characters selected”）。
@@ -340,6 +487,10 @@ createViewer(el, {
       <td><code>rgb(47 111 214 / .3)</code></td>
     </tr>
     <tr>
+      <td><code>--pv-caret</code>、<code>--pv-caret-width</code></td>
+      <td><code>#111</code>、<code>2px</code></td>
+    </tr>
+    <tr>
       <td><code>--pv-focus</code></td>
       <td><code>#2f6fd6</code></td>
     </tr>
@@ -367,7 +518,7 @@ function Proofs({ doc, markdown, marks, onComment }) {
 }
 ```
 
-属性与选项和事件一一对应（`onSelect`、`onSelectionChange`、`onClick`、`onHover`、`onAnnotationClick`、`onPageChange`、`onZoomChange`、`onRender`）。`document`、`markdown`、`annotations`、`zoom`、`layers`和`selection`变化时会应用到正在运行的查看器上；处理函数在每次渲染时都可以是新的函数。ref就是查看器的句柄，带有上面所有的方法。
+属性与选项和事件一一对应（`onSelect`、`onSelectionChange`、`onCaretChange`、`onSelectionRequest`、`onPointerDown`、`onDoubleClick`、`onClick`、`onHover`、`onAnnotationClick`、`onPageChange`、`onZoomChange`、`onScroll`、`onRender`、`onDocumentChange`、`onEdit`、`onError`）。`document`、`markdown`、`annotations`、`zoom`、`layers`、`selection`和`setOptions`接受的那些选项变化时会应用到正在运行的查看器上；处理函数在每次渲染时都可以是新的函数。ref就是查看器的句柄，带有上面所有的方法。页面编辑器的组件是`postext-viewer/editor/react`中的`<PageEditor>`。
 
 ## 不用查看器
 

@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Intégration',
   description: 'Ce que Postext apporte à un système de gestion de contenu, un système éditorial ou un outil de relecture, ou à une application de lecture, qui affiche des pages mises en page : la géométrie du texte, des ancres qui survivent aux révisions, des marques d’annotation et une visionneuse de pages à intégrer, et ce qu’il laisse à l’hôte',
   lang: 'fr',
-  lastUpdated: '2026-12-04',
-  readingTime: '6 min',
+  lastUpdated: '2026-12-06',
+  readingTime: '7 min',
   order: 56,
   plainSummary: "Cette page s’adresse aux développeurs qui construisent un système éditorial, par exemple un outil où les auteurs écrivent et où les éditeurs corrigent. Elle explique ce que Postext leur donne pour afficher les vraies pages d’un livre dans leur propre outil. Les lecteurs peuvent sélectionner des mots sur une page, et l’outil sait de quels mots du texte il s’agit. L’outil peut dessiner sur les pages des surlignages, des mots barrés et des notes. Qui a le droit de changer quoi, et ce que devient une note, reste l’affaire de l’outil.",
 };
@@ -72,6 +72,13 @@ les sélections et les clics sous forme de plages et de positions du Markdown,
 peint les marques et donne à l’hôte ses propres calques au-dessus de chaque
 page.
 
+La même visionneuse reçoit du texte. Avec
+[L’édition sur la page](/fr/docs/integration-editing), une personne clique
+dans une page et y écrit, comme dans un traitement de texte : la visionneuse
+dessine le curseur, prend le clavier, l’IME et le presse-papiers, et signale
+chaque modification sous forme de plage du Markdown. Un hôte qui garde du
+Markdown obtient un éditeur de pages complet en un appel.
+
 ## Ce qui reste chez l’hôte
 
 Postext ne connaît ni personnes, ni rôles, ni états, ni décisions. Il n’y a
@@ -118,6 +125,14 @@ l’hôte de décider de l’appeler.
       <td><code>postext-viewer</code></td>
       <td><code>createViewer</code>, la visionneuse à intégrer ; <code>&lt;PostextViewer&gt;</code> depuis <code>postext-viewer/react</code></td>
     </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td><code>applyEdit</code>, <code>escapeText</code>, <code>escapeLine</code> : une modification de la page écrite dans le Markdown</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td><code>createPageEditor</code>, l’éditeur de pages ; <code>&lt;PageEditor&gt;</code> depuis <code>postext-viewer/editor/react</code></td>
+    </tr>
   </tbody>
 </table>
 
@@ -136,6 +151,7 @@ de commentaires.
 - Pour afficher des pages et réagir aux sélections, commencez par la [visionneuse](/fr/docs/integration-viewer). C’est le chemin le plus court : un appel, quelques événements.
 - Pour dessiner sur des pages que votre système affiche déjà (fichiers PNG produits par la [ligne de commande](/fr/docs/command-line), le moteur de rendu HTML, votre propre canvas), utilisez [Le texte sur la page](/fr/docs/integration-geometry) et [Marques d’annotation](/fr/docs/integration-marks), qui donnent du SVG à poser sur une image.
 - Pour garder les commentaires en place pendant que le texte change, lisez [Ancres et modifications](/fr/docs/integration-anchors) avant de concevoir vos tables : enregistrez des ancres, pas de simples positions.
+- Pour laisser écrire sur les pages, lisez [L’édition sur la page](/fr/docs/integration-editing) : un éditeur de pages pour un hôte qui garde du Markdown, et des événements de modification pour un hôte qui a son propre modèle.
 - Pour laisser les lecteurs surligner et annoter un livre dans votre application de lecture ou votre visionneuse, suivez les deux exemples détaillés dans [Applications de lecture et autres visionneuses](/fr/docs/integration-readers).
 
 Les [Recettes](/fr/cookbook) ont une partie pour les développeurs, avec de

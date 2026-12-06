@@ -1,0 +1,428 @@
+{/* docs/integration-editing-ja.mdx */}
+
+export const metadata = {
+  title: '連携：ページ上での編集',
+  sidebarTitle: 'ページ上での編集',
+  description: 'postext-viewerで、組まれたページに直接書く：編集用のレイアウト、キャレットとキー操作、キーボード・IME・クリップボードを受ける入力面、Markdownの範囲として伝わる編集、applyEdit、Markdownを持つホストのためのページエディター',
+  lang: 'ja',
+  lastUpdated: '2026-12-06',
+  readingTime: '12分',
+  order: 62,
+  parent: 'integration',
+  plainSummary: "このページは開発者向けです。別のプログラムの中に表示した本のページに、ワープロのようにそのまま書き込めるようにする方法を説明します。使う人がページをクリックすると、点滅する線が今いる場所を示し、打った文字がそこに現れます。ページを表示するプログラムがテキストを持ち、誰が変えてよいかを決めます。どのくらい速く動くか、Webブラウザーごとに何が違うかも説明します。",
+};
+
+# ページ上での編集
+
+**人が本のページをクリックして、そこに書きます。ビューアーはキー入力を受け取り、その意図をMarkdownへの編集として伝えます。テキストを持つのはホストです。**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { createPageEditor } from 'postext-viewer/editor';
+
+const editor = await createPageEditor(document.getElementById('pages'), {
+  markdown,
+  config,
+  fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
+});
+
+editor.on('change', ({ markdown }) => save(markdown)); // ホスト自身の保存先
+```
+
+文書がMarkdownであるホストには、これでエディターがひととおりそろいます。クリックした場所に立つキャレット、矢印キー、文字入力、Enter、Backspace、アクセントとIME、クリップボード、太字と斜体、取り消しとやり直しがあり、レイアウトはワーカーで行われます。
+
+<CodePenExample name="page-editor" title="Postext · ページの上に書く" description="ページをクリックして書きます。postext-viewerによる、章のMarkdownの上のページエディターです。" height={640} />
+
+## 三つの入り口
+
+ホストは、自分のモデルが許すところまでを使います。
+
+<table>
+  <thead>
+    <tr>
+      <th>ホストが持つもの</th>
+      <th>使うもの</th>
+      <th>自分で書くもの</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Markdown。エディターが欲しい</td>
+      <td><a href="#ページエディター"><code>createPageEditor</code></a></td>
+      <td>保存と、ページの周りに表示するもの</td>
+    </tr>
+    <tr>
+      <td>Markdown。処理のループは自前（自分のワーカー、自分の履歴）</td>
+      <td><code>editable</code>を付けたビューアーと、<a href="#編集をmarkdownに書き込むapplyedit"><code>applyEdit</code></a></td>
+      <td>編集のたびのレイアウトと、取り消しの履歴</td>
+    </tr>
+    <tr>
+      <td>ツリー、データベースの行、共有文書</td>
+      <td><code>editable</code>を付けたビューアーと、その<a href="#入力面とeditイベント"><code>edit</code>イベント</a></td>
+      <td>各編集をモデルへの操作にすること、モデルからMarkdownを書き出すこと</td>
+    </tr>
+  </tbody>
+</table>
+
+## 打ったものには場所がある：編集用のレイアウト
+
+本のレイアウトは、印刷に出ないものを落とします。段落の終わりのスペース、二つ続くスペースの二つ目、空の段落です。それを打った人は、キャレットが動くものと思っています。編集用に組んだ文書は、これらを残します。
+
+```js
+const doc = buildDocument({ markdown, editing: true }, config);
+// または、ワーカーで
+const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
+```
+
+`editing: true`では、行末のスペースと連続するスペースが幅を取り、空の段落はキャレットが立てる1行になります。段落の終わりの強制改行に続く行も同じです。ジオメトリの呼び出しはどれも、これらについて答えます（`caretRect`、`caretAt`、`rangeRects`）。ほかは何も動きません。これらのスペースがない同じテキストは印刷と同じように組まれ、印刷、PDF、EPUBの出力はこのオプションなしで作ります。
+
+Markdownでは、空の段落は改行をさらに二つ足したものです。`One\n\n\n\nTwo`はOne、空の段落、Twoで、`\n\n`で終わるテキストは空の段落で終わります。表のセルはリソースのテキストなので、キャレットは入りません。
+
+## キャレットとキー操作
+
+`caret: true`は、どのビューアーのページにもキャレットを描きます。`editable: true`にはこれが含まれます。クリックでキャレットを置き、ドラッグでそこから選択し、ダブルクリックで語を、トリプルクリックで段落を選びます。
+
+<table>
+  <thead>
+    <tr>
+      <th>キー</th>
+      <th>動き</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>← → ↑ ↓</td>
+      <td>目に見えるとおりの1文字または1行。段やページをまたぎ、右から左へのテキストでも縦組みでも同じです。↑と↓を続けて押す間は、行の中の同じ位置を保ちます。</td>
+    </tr>
+    <tr>
+      <td>Option（macOS）またはCtrl + ← →、↑ ↓</td>
+      <td>1語、1段落</td>
+    </tr>
+    <tr>
+      <td>⌘ + ← →（macOS）、Home、End</td>
+      <td>ページ上で折り返された行の両端</td>
+    </tr>
+    <tr>
+      <td>Page Up、Page Down</td>
+      <td>1画面分</td>
+    </tr>
+    <tr>
+      <td>これらのどれかとShift</td>
+      <td>選択を広げる</td>
+    </tr>
+    <tr>
+      <td>すべて選択、Escape</td>
+      <td>テキスト全体を選ぶ。選択をキャレットだけに戻す</td>
+    </tr>
+  </tbody>
+</table>
+
+`viewer.caret`は`{ anchor, focus, affinity }`で、オフセットはMarkdownのものです。`setCaret(offset)`はコードからキャレットを置き、`caretchange`は動くたびに知らせます。`affinity`は、そのオフセットで行が折り返されるとき、キャレットがどちらの行に付くかを示します。ビューアーは、キャレットの行が見える範囲に収まる最小限だけスクロールします。見た目は`--pv-caret`と`--pv-caret-width`で決めます。
+
+動きのひとつひとつに同意が要るホスト（ロックされた章、ほかの人と共有する選択）は、`selectionrequest`を聞くか、`controlledSelection`を設定して各要求に`setSelection`で答えます。[ページビューアー](/ja/docs/integration-viewer#選択をホストが握る)を参照してください。
+
+## 入力面と`edit`イベント
+
+```js
+const viewer = createViewer(el, { document: doc, markdown, editable: true });
+
+viewer.on('edit', (e) => {
+  // e.inputType: 'insertText', e.range: { start: 412, end: 412 }, e.text: 'a'
+});
+```
+
+`editable`では、ビューアーはキャレットの位置に置いた入力面にキーボードのフォーカスを持たせます。そのため、IMEの候補ウィンドウ、アクセントのメニュー、音声入力の吹き出しは、書いている場所に開きます。入力面は、キャレットのある段落のテキストを読まれるとおりに持ちます。IMEが再変換に使い、キーボードが予測に使い、スクリーンリーダーが読み上げるのはこのテキストです。入力面の名前は`labels.input`で付けます。
+
+ビューアーはテキストを一切変えません。人が何をしたかを伝え、ページはホストが次の文書を渡したときに変わります。
+
+<table>
+  <thead>
+    <tr>
+      <th>フィールド</th>
+      <th>内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>inputType</code></td>
+      <td>Input Events仕様がその編集に付けている名前。<code>insertText</code>、<code>insertParagraph</code>、<code>insertLineBreak</code>、<code>insertFromPaste</code>、<code>insertCompositionText</code>、<code>insertFromComposition</code>、<code>deleteContentBackward</code>、<code>deleteWordBackward</code>、<code>deleteSoftLineBackward</code>とそれぞれの<code>Forward</code>版、<code>deleteByCut</code>、<code>formatBold</code>、<code>formatItalic</code>、<code>historyUndo</code>、<code>historyRedo</code></td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td>編集が置き換えるMarkdown。選択、または、削除がキャレットから取る単位（1文字、1語、ページ上で折り返された行）</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td>打った、またはコンポジションで組み立てたテキスト</td>
+    </tr>
+    <tr>
+      <td><code>dataTransfer</code></td>
+      <td>貼り付けのときの、クリップボードのデータ。リスナーの中で読んでください。</td>
+    </tr>
+    <tr>
+      <td><code>composing</code></td>
+      <td>コンポジションが進行中で、この編集はその途中の状態である</td>
+    </tr>
+    <tr>
+      <td><code>selection</code>、<code>pending</code></td>
+      <td>範囲を求めるもとになった選択と、それがホスト自身の選択だったかどうか（下記参照）</td>
+    </tr>
+    <tr>
+      <td><code>preventDefault()</code></td>
+      <td>ホストが編集を拒む。切り取りではクリップボードに手を付けず、コンポジションは終了する</td>
+    </tr>
+  </tbody>
+</table>
+
+**コンポジション**。IME、デッドキー、アクセントのメニューは、テキストを段階を踏んで組み立てます。`composition: 'steps'`（既定値）では、各状態が`composing: true`の`edit`として届きます。最初の状態は選択を置き換え、その後の状態はそれぞれ直前の状態が置いたものを置き換え、最後は`insertFromComposition`です。このときページは、未確定のテキストを最終的に置かれる場所に組み、下線を付けて表示します。`composition: 'commit'`では終わりだけが1つの編集として伝えられ、その間はビューアー自身が未確定のテキストをキャレットの位置に描きます。ほかの書き手とテキストを共有するホストは`'commit'`を選びます。変換途中の語が相手に届くことがないからです。
+
+**クリップボード**。コピーと切り取りは、選択を読まれるとおりのテキスト（`text/plain`）とMarkdown（`text/markdown`）として書き込みます。切り取りは、まず`deleteByCut`として伝えられます。貼り付けは、クリップボードの`dataTransfer`とともに届きます。
+
+**キー入力より遅いレイアウト**。レイアウトをワーカーで行うホストでは、ページに表示される前に、ホストが編集を自分のテキストに適用し終えています。ホストは`setPendingSelection(selection)`で、自分のテキストでの選択をビューアーに伝えます。次の`setDocument`まで、編集はその選択を基準に、`pending: true`を付けて伝えられます。選択のない削除はキャレットだけを運びます（遅れているページからは単位がわからないので、`applyEdit`がテキストから求めます）。キャレットを動かすキーは、動く先のページが届くまで待ちます。こうして、続けざまに打ったキーも順序を保ちます。
+
+## 編集をMarkdownに書き込む：`applyEdit`
+
+```js
+import { applyEdit } from 'postext-viewer/markdown';
+
+viewer.on('edit', (e) => {
+  const done = applyEdit(markdown, e);
+  if (!done) return; // 変えるものがない
+  markdown = done.markdown;
+  const doc = buildDocument({ markdown, editing: true }, config);
+  viewer.setDocument(doc, { markdown, caret: done.selection, reveal: 'caret' });
+});
+```
+
+`applyEdit(markdown, edit, options?)`は、ワープロと同じように編集をMarkdownに書き込み、`{ markdown, selection, edits, map }`を返します。編集が何も変えないときはnullです。`edits`は行った置換で、`map`は古いテキストのほかのオフセットを`mapOffset`で新しいテキストへ運びます（[アンカーと編集](/ja/docs/integration-anchors)）。
+
+<table>
+  <thead>
+    <tr>
+      <th>キャレットのある場所</th>
+      <th>Enterの働き</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>段落</td>
+      <td>二つに分ける</td>
+    </tr>
+    <tr>
+      <td>見出し</td>
+      <td>キャレットより前は見出しに残り、残りは段落になる</td>
+    </tr>
+    <tr>
+      <td>リストの項目</td>
+      <td>次の項目を開く。空の項目ではリストを抜ける</td>
+    </tr>
+    <tr>
+      <td>引用</td>
+      <td>二つに分ける。空の引用は段落になる</td>
+    </tr>
+    <tr>
+      <td>囲みの最後にある空の段落</td>
+      <td>囲みを抜ける</td>
+    </tr>
+    <tr>
+      <td>コードリスト</td>
+      <td>1行加える</td>
+    </tr>
+  </tbody>
+</table>
+
+打ったテキストはエスケープされるので、打ったアスタリスクはページでもアスタリスクになり、`#`や`1.`で始まる行は段落のままです（ホストが自分で挿入するテキストには`escapeText`と`escapeLine`を使います）。段落の先頭でのBackspaceは、その段落を前の段落につなげます。`formatBold`と`formatItalic`は選択をそれぞれの記号で囲み、すでに囲まれている選択からは記号を外します。貼り付けはプレーンテキストとして扱われます。`{ syntax: 'markdown' }`を渡すと、テキストはMarkdownとして扱われます。
+
+知っておくべき制限があります。行頭に打ったスペースは、パーサーにとってインデントです。Backspaceは、二つの段落の間にある画像、表、数式を削除しません。
+
+## ページエディター
+
+`createPageEditor(element, options)`が返すPromiseは、最初のレイアウトがページに表示された時点でエディターに解決されます。
+
+<table>
+  <thead>
+    <tr>
+      <th>オプション</th>
+      <th>働き</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code>、<code>config</code>、<code>resources</code></td>
+      <td>章、そのデザイン、その画像と表</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td><code>prepareFonts</code>のオプション。各書体のファイルを答えるリゾルバーを含みます。エディターはフォントをページ用に読み込み、ワーカーに送ります。それまでのテキストになかった文字が打たれると、もう一度問い合わせます（その文字のファイルは、同じファミリーの別の範囲かもしれません）。</td>
+    </tr>
+    <tr>
+      <td><code>viewer</code></td>
+      <td>ビューアーのオプション：倍率、ラベル、レイヤー、<code>spread</code>、<code>composition</code></td>
+    </tr>
+    <tr>
+      <td><code>worker</code></td>
+      <td>ホストがすでに動かしているレイアウトワーカー。既定では、エディターが自分で起動し、終了させます</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td><code>(content, config) =&gt; document</code>、またはそのPromise。ワーカーの代わりに使う、ホスト独自のレイアウト</td>
+    </tr>
+    <tr>
+      <td><code>ahead</code></td>
+      <td><code>false</code>では、どのキーもレイアウトを待ちます。既定では、段落の行数が変わらないキーはページ自身のスレッドで組んですぐに表示し、同じテキストに対するワーカーのレイアウトがそれを確かめます。</td>
+    </tr>
+    <tr>
+      <td><code>onEdit</code></td>
+      <td>各編集を、適用する前に受け取る。<code>preventDefault()</code>で拒める</td>
+    </tr>
+    <tr>
+      <td><code>historyGroupMs</code>、<code>historyLimit</code></td>
+      <td>どれだけ間が空くと、ひと続きの入力を取り消しの1ステップとして区切るか。そして、何ステップ残すか</td>
+    </tr>
+  </tbody>
+</table>
+
+エディターのハンドルには次のものがあります。`viewer`（ビューアーそのもの。マーク、レイヤー、拡大縮小に使う）、`markdown`、`selection`、`canUndo`、`canRedo`、ホスト自身のボタンのための`apply(edit)`、`undo()`、`redo()`、`setMarkdown(markdown, options?)`、`setConfig(config, resources?)`、`settled()`（ページがテキストに追いついたときに解決されるPromise）、`destroy()`。イベントは`change`（`markdown`、`selection`、`inputType`、`map`）、`layout`、`error`です。
+
+```js
+bold.addEventListener('click', () => {
+  editor.apply({ inputType: 'formatBold' }); // 選択に対して。⌘BやCtrl+Bと同じ
+  editor.viewer.element.focus();
+});
+```
+
+テキストは常にエディターが持ち、ページはそれを追います。レイアウトの途中では、ページは編集1つか2つ分遅れます。ひと続きの入力は、取り消しの1ステップです。ページからコピーして貼り戻したものは、Markdownを一緒に運ぶので、書式の記号を保ちます。
+
+Reactでは、`<PageEditor>`は`postext-viewer/react`とは別の`postext-viewer/editor/react`にあります。`<PostextViewer>`だけを使うホストが、レイアウトワーカーを読み込まずに済むようにするためです。
+
+```jsx
+import { PageEditor } from 'postext-viewer/editor/react';
+
+<PageEditor markdown={initial} config={config} fonts={fonts}
+  onChange={({ markdown }) => save(markdown)} style={{ height: '80vh' }} />
+```
+
+## ホストに残るもの
+
+[連携API](/ja/docs/integration)のほかの部分と同じく、Postextは仕組みを提供し、記録は持ちません。
+
+- **文書**。ビューアーがテキストを変えることはありません。ページエディターも、ホストが渡したMarkdownを預かり、変更のたびに知らせるだけです。
+- **誰が何を編集してよいか**。ここに役割というものはありません。ホストは`preventDefault()`で編集を拒み（`onEdit`の中で、またはビューアーの`edit`で）、読むだけの人には`setOptions({ editable: false })`で書き込みを止めます。
+- **取り消し**。`historyUndo`と`historyRedo`も、ほかと同じ編集です。ページエディターは自分の履歴から答え、独自のモデルを持つホストはそのモデルの履歴から答えます。
+- **提案、コメント、保存**。取り消し線を引いた語、余白のメモ、記録された変更は、ホストが自分のレコードから描く[マーク](/ja/docs/integration-marks)です。
+
+## ツリーや共有文書をモデルにする
+
+文書がノードのツリーやデータベースの行であるホストは、それをそのまま持ち続けます。モデルからMarkdownを書き出し、各ノードのテキストがその中のどこから始まるかを覚えておき、その表を通して各`edit`を読み戻します。
+
+```js
+viewer.on('edit', (e) => {
+  const from = locate(e.range.start); // ホストのモデルでの { node, offset }
+  const to = locate(e.range.end);
+  if (!mayEdit(from.node, to.node)) return e.preventDefault();
+  model.replace(from, to, e); // ノードを分ける、つなぐ、変える：ホスト自身の操作
+  const markdown = write(model);
+  viewer.setDocument(layOut(markdown), { markdown, caret: caretOf(model), reveal: 'caret' });
+});
+```
+
+テキストがインラインのMarkdownであるノードの中では、そのノードのテキストに`applyEdit`を使えば、エスケープ、書式、削除の単位を任せられます。`composition: 'commit'`を選ぶと、変換した語がそれぞれ1つの操作になります。
+
+複数の人が書く文書（CRDT、操作変換）では、共有文書が正本のままで、ページエディターはそのビューです。手元の編集は`change`から送り出します。ホストが自分で適用する場合は`onEdit`からです。リモートの編集は`setMarkdown(next, { history: 'keep' })`で取り込みます。この呼び出しは、手元のキャレットを変更の前後で運びます。どの`change`にも`map`があるので、ほかの書き手のキャレットは`mapOffset`で追従させ、[ホストのレイヤー](/ja/docs/integration-viewer#ホストのレイヤー)が`caretRect`で描きます。
+
+## 計測値
+
+Apple M4上のChrome 158で、リポジトリのチェック（`packages/postext-viewer/e2e`）を使って計測しました。
+
+<table>
+  <thead>
+    <tr>
+      <th>対象</th>
+      <th>時間</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>27ページの章で1ページが変わったときの<code>setDocument</code>。描画は除く</td>
+      <td>0.7 ms</td>
+    </tr>
+    <tr>
+      <td>変わったページの描画</td>
+      <td>1.1 ms</td>
+    </tr>
+    <tr>
+      <td>27ページ全体の比較。文書を丸ごと組み立てるホストの場合</td>
+      <td>3.0 ms</td>
+    </tr>
+    <tr>
+      <td>キー入力のあとのワーカーでのレイアウト。5ページ、11,000文字の章</td>
+      <td>20 ms</td>
+    </tr>
+    <tr>
+      <td>同じことを7ページの章で</td>
+      <td>19〜32 ms</td>
+    </tr>
+    <tr>
+      <td>同じことを39ページの章で</td>
+      <td>83〜110 ms</td>
+    </tr>
+    <tr>
+      <td>ページエディターで、キーを押してからその文字を表示するフレームまで。27ページの章で、先に組んだキー（200回のうち169回）</td>
+      <td>中央値7.0 ms、95パーセンタイル14.3 ms</td>
+    </tr>
+    <tr>
+      <td>同じことを、ワーカーを待ったキーで（200回のうち31回）</td>
+      <td>中央値26.4 ms、95パーセンタイル46.2 ms</td>
+    </tr>
+    <tr>
+      <td>同じことを、<code>ahead: false</code>にしたすべてのキーで</td>
+      <td>中央値26.5 ms、95パーセンタイル35.3 ms</td>
+    </tr>
+  </tbody>
+</table>
+
+最後の3行は、60 Hzの画面で、実際のキーイベントを使って毎秒15文字の速さで200文字を打ったものです。失われた文字はなく、キャレットが最後に打った文字から離れて見えたフレームもありませんでした。
+
+編集を自分で適用するホストでは、キーを押してからその文字が出るまでに、章のレイアウトが1回入ります。普通の長さの章なら60 Hzで2、3フレーム、とても長い章ではそれ以上です。ページエディターは、段落の行数が変わらないキーについてこの時間を縮めます。ほとんどのキーがこれに当たります。エディターは`postext`の`createLayoutAhead`を使ってページのスレッドで段落を組み、その領域を描き、ワーカーのレイアウトに確かめさせます。行を増やす、または減らすキー、Enter、見出し、そしてエンジンが段に合わせて調整する段落は、ワーカーを待ちます。どちらの場合も、本全体ではなく書いている章を組み、ワーカーのビルドには`tapesKey`を渡して、毎回前回のビルドから始められるようにしてください。
+
+## ブラウザー
+
+<table>
+  <thead>
+    <tr>
+      <th>ブラウザー</th>
+      <th>入力面</th>
+      <th>違い</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ChromeとEdgeの121以降</td>
+      <td><code>EditContext</code>。ページに編集可能な要素はない</td>
+      <td>テキストは入力イベントなしでコンテキストから届きます。ビューアーは、IMEのウィンドウのために、キャレットと未確定のテキストの位置をブラウザーに伝えます。</td>
+    </tr>
+    <tr>
+      <td>Firefox</td>
+      <td>キャレットの位置に置いた、見えない編集可能な要素</td>
+      <td>要素はキャレットのある段落を持ちます。ブラウザーの入力イベントは要素に適用されず、編集として伝えられます。</td>
+    </tr>
+    <tr>
+      <td>Safari</td>
+      <td>同じ要素</td>
+      <td>コンポジションの入力イベントを、コンポジションが終わったあとに送ります。ビューアーは、新しいことを何も伝えないイベントを捨てます。</td>
+    </tr>
+  </tbody>
+</table>
+
+太字、斜体、取り消し、やり直しのすべてに入力イベントを送るブラウザーはありません。要素の中に対象がないEnterやBackspaceにも送りません。ビューアーはこれらをキーから判断して伝えるので、ホストは三つのブラウザーで同じ編集の並びを受け取ります。
+
+`inputSurface: 'element'`は、どのブラウザーでも要素を使わせます。Chrome 158は、両方の経路について、キー、デッドキー、日本語IME、クリップボードで確認しました。Firefox 158は、ポインターとキーで確認しました。キャレットを置く、文字を打つ、Enter、Backspace、矢印キーです。Safariのイベントの順序は、パッケージにある並べ替えのテストで扱っています。Safariそのものは動かしていません。
+
+## レシピ集では
+
+- [ページの上に書く](/ja/cookbook/writing-on-the-page)：ホストのツールバーを付けたページエディター。
+- [ページでの編集を自分のモデルへ](/ja/cookbook/edits-into-your-own-model)：データベースの行を文書として持つ。
+- [1ページに二つのキャレット](/ja/cookbook/two-carets-on-one-page)：もう一人の書き手のキャレットを、すべての編集を通して運ぶ。
