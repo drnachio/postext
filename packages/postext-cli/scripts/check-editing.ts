@@ -69,7 +69,7 @@
 // Exits 1 when a check fails.
 
 import { buildDocument, caretRect, createMeasurementCache, parseMarkdown, segmentPlainLength, type VDTDocument } from 'postext';
-import { bandCaretTitles, bandTitleBlocks, bandTitleOwner, mirrorsSource } from 'postext/geometry';
+import { bandCaretTitles, bandTitleBlocks, bandTitleOwner, caretSpot, mirrorsSource } from 'postext/geometry';
 import { Options } from '../src/args';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
@@ -217,7 +217,10 @@ function caretFaults(doc: VDTDocument, markdown: string): { offsets: number; non
   for (const b of doc.blocks) if (b.sourceStart === b.sourceEnd && b.sourceMap?.some((o) => o !== b.sourceStart)) rtlBlocks.add(b.id);
   let [none, back] = [0, 0];
   let first: string | undefined;
-  let before: { key: string; at: number } | undefined;
+  // Along one text: the texts a box draws beside each other (the pairs of
+  // a matching exercise, the right ones shuffled) share a row in an order
+  // that is not the source's.
+  let before: { key: string; at: number; text: unknown } | undefined;
   for (let offset = from; offset <= markdown.length; offset++) {
     const c = caretRect(doc, offset);
     if (!c) {
@@ -229,11 +232,12 @@ function caretFaults(doc: VDTDocument, markdown: string): { offsets: number; non
     const upright = Math.abs(c.to.y - c.from.y) >= Math.abs(c.to.x - c.from.x);
     const key = `${c.pageIndex}:${c.blockId}:${Math.round((upright ? c.from.y : c.from.x) * 10)}`;
     const at = upright ? c.from.x : c.from.y;
-    if (before && before.key === key && !rtlBlocks.has(c.blockId) && at - before.at < -BACK) {
+    const text = caretSpot(doc, offset)?.block;
+    if (before && text && before.text === text && before.key === key && !rtlBlocks.has(c.blockId) && at - before.at < -BACK) {
       back++;
       first ??= `back at ${offset} (${before.at.toFixed(1)} → ${at.toFixed(1)}): …${JSON.stringify(markdown.slice(Math.max(0, offset - 30), offset + 30))}…`;
     }
-    before = { key, at };
+    before = { key, at, text };
   }
   return { offsets: markdown.length - from + 1, none, back, ...(first ? { first } : {}) };
 }
@@ -550,7 +554,7 @@ async function checkBook(path: string): Promise<boolean> {
       if (clicked.first) process.stderr.write(`${book.name}, chapter ${at + 1}: ${clicked.first}\n`);
     }
   }
-  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets || opening ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line; ${letters} letters on their lines, ${wrong} not the source's; ${clicks} clicks on a caret, ${astray} astray, ${unanswered} unanswered${carets ? `; ${sided} carets at neither side, ${stray} outside their box` : ''}` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${opening ? `; ${typedSpaces} spaces typed where a paragraph begins, ${unplaced} without a place, ${misread} chapters read otherwise` : ''}${placesAsked ? `; ${asked} characters of text${apart > 0 ? ` (and ${apart} a design prints in other words or an exercise draws or keeps for its answers)` : ''}, ${shared} with one place for the caret before and after${shared > 0 ? ` (${[...sharedKinds].map(([k, n]) => `${k} ${n}`).join(', ')})` : ''}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
+  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets || opening ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line; ${letters} letters on their lines, ${wrong} not the source's; ${clicks} clicks on a caret, ${astray} astray, ${unanswered} unanswered${carets ? `; ${sided} carets at neither side, ${stray} outside their block or box` : ''}` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${opening ? `; ${typedSpaces} spaces typed where a paragraph begins, ${unplaced} without a place, ${misread} chapters read otherwise` : ''}${placesAsked ? `; ${asked} characters of text${apart > 0 ? ` (and ${apart} a design prints in other words or an exercise draws or keeps for its answers)` : ''}, ${shared} with one place for the caret before and after${shared > 0 ? ` (${[...sharedKinds].map(([k, n]) => `${k} ${n}`).join(', ')})` : ''}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
   return sided > 0 || stray > 0 || shared > 0 || differing > 0 || none > 0 || back > 0 || wrong > 0 || astray > 0 || moved > 0 || unplaced > 0 || misread > 0;
 }
 

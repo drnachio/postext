@@ -5,10 +5,11 @@
 //   the place of one of its two sides. Where a paragraph goes on in the
 //   next column the offset that closes the column was answered with the
 //   start of the next, a place neither side has.
-// - Strays (#1827): an offset inside the source of a block stands in a
-//   text of that block. A box (an exercise, a callout) holds the offsets
-//   of its marks too: the line that opens it, the arrow of a pair to
-//   join, the bar of a word bank.
+// - Strays (#1827, #1829): an offset inside the source of a block stands
+//   in a text of that block. A box (an exercise, a callout) holds the
+//   offsets of its marks too: the line that opens it, the arrow of a pair
+//   to join, the bar of a word bank. A block of text holds the marks that
+//   print nothing at its two ends (`:index{…}`).
 import { caretAt, caretRect, type VDTDocument } from 'postext';
 import { caretBlocks, caretSpot } from 'postext/geometry';
 
@@ -41,9 +42,11 @@ export function sideFaults(doc: VDTDocument, markdown: string): { sided: number;
 const whole = (id: string): string => id.replace(/-cont-\d+$/, '');
 
 /**
- * How many offsets inside the source of a box are answered with a place
- * outside it. A box counts when it holds text a caret walks; the boxes
- * inside it are asked on their own.
+ * How many offsets inside the source of a box, or of a block of text, are
+ * answered with a place outside it. A box counts when it holds text a
+ * caret walks; the boxes inside it are asked on their own. A block of
+ * text is asked whole, the parts it is set in over columns and pages
+ * together.
  */
 export function strayFaults(doc: VDTDocument, markdown: string): { held: number; stray: number; first?: string } {
   const walked = caretBlocks(doc).filter((b) => b.sourceChapter === undefined);
@@ -51,10 +54,14 @@ export function strayFaults(doc: VDTDocument, markdown: string): { held: number;
   let stray = 0;
   let first: string | undefined;
   const seen = new Set<string>();
-  // Where each block is written: a text a box draws answers with the id
-  // of the box that draws it.
+  // Where each block is written, its parts together: a text a box draws
+  // answers with the id of the box that draws it.
   const ranges = new Map<string, [number, number]>();
-  for (const b of doc.blocks) if (b.sourceStart !== undefined && b.sourceEnd !== undefined && !ranges.has(whole(b.id))) ranges.set(whole(b.id), [b.sourceStart, b.sourceEnd]);
+  for (const b of doc.blocks) {
+    if (b.sourceStart === undefined || b.sourceEnd === undefined) continue;
+    const at = ranges.get(whole(b.id));
+    ranges.set(whole(b.id), at ? [Math.min(at[0], b.sourceStart), Math.max(at[1], b.sourceEnd)] : [b.sourceStart, b.sourceEnd]);
+  }
   for (const box of doc.blocks) {
     if (box.type !== 'callout' || box.sourceChapter !== undefined) continue;
     const [start, end] = [box.sourceStart, box.sourceEnd];
@@ -71,6 +78,24 @@ export function strayFaults(doc: VDTDocument, markdown: string): { held: number;
       if (!at || (at[0] >= start && at[1] <= end)) continue;
       stray++;
       first ??= `offset ${offset} of the box ${id} is answered in ${c.blockId}: ${around(markdown, offset)}`;
+    }
+  }
+  for (const block of walked) {
+    const id = whole(block.id);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    // A text a box draws is no block of the document: its own range.
+    const [start, end] = ranges.get(id) ?? [block.sourceStart!, block.sourceEnd!];
+    for (let offset = start; offset <= end; offset++) {
+      const c = caretRect(doc, offset);
+      if (!c) continue;
+      held++;
+      const at = ranges.get(whole(c.blockId));
+      // The block itself, a text written inside it, or one that holds the
+      // offset too (the box that draws it, the block that begins there).
+      if (!at || (at[0] >= start && at[1] <= end) || (at[0] <= offset && at[1] >= offset)) continue;
+      stray++;
+      first ??= `offset ${offset} of the block ${id} is answered in ${c.blockId}: ${around(markdown, offset)}`;
     }
   }
   return { held, stray, ...(first ? { first } : {}) };
