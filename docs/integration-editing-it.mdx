@@ -621,6 +621,12 @@ nella tabella. Lascia ferma la pagina mentre qualcuno scrive. Per questo il
 cursore del visualizzatore lampeggia con un timer, e porta la classe
 `pv-off` finché non è disegnato.
 
+Anche scrivere nel DOM della pagina web stessa nell’evento `change` costa
+parte di un frame: con un contatore di parole scritto lì, i due tasti
+vengono disegnati in 13,9 ms e 13,2 ms sul capitolo di 4 pagine. Scritto
+nell’evento `layout`, che arriva con le pagine, il contatore viene disegnato
+nel loro frame e i tasti impiegano quanto su una pagina ferma.
+
 Dopo Invio o il tasto che unisce, il worker impagina un capitolo lungo dalla
 pagina che precede il tasto fino alla prima pagina che esce com’era, e
 prende le successive dall’impaginazione precedente. Nel capitolo di 27 pagine i due tasti vengono disegnati in 21,3 ms a un quinto

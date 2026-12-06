@@ -585,6 +585,12 @@ against 7 ms in the table. Keep the page still while a person types. The
 viewer's caret blinks by a timer for that reason, and carries the class
 `pv-off` while it is not drawn.
 
+A write to the web page's own DOM in the `change` event costs part of a
+frame too: with a word count written there, the two keys are painted in 13.9
+ms and 13.2 ms on the 4-page chapter. Written in the `layout` event, which
+comes with the pages, the count is painted in their frame and the keys take
+what they take on a still page.
+
 After Enter or the key that joins, the worker lays a long chapter out from
 the page before the key to the first page that comes out as it was, and
 takes the pages after it from the layout before. On the 27-page chapter the

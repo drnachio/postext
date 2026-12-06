@@ -611,6 +611,13 @@ pinta llavors un fotograma més tard: 28 ms davant de 7 ms a la taula. Deixa
 quieta la pàgina mentre algú escriu. Per això el cursor del visor parpelleja
 amb un temporitzador, i porta la classe `pv-off` mentre no es dibuixa.
 
+Escriure al DOM de la mateixa pàgina web a l'esdeveniment `change` costa
+també part d'un fotograma: amb un comptador de paraules escrit allà, les
+dues tecles es pinten en 13,9 ms i 13,2 ms al capítol de 4 pàgines. Escrit a
+l'esdeveniment `layout`, que arriba amb les pàgines, el comptador es pinta
+al fotograma d'aquestes i les tecles triguen el mateix que en una pàgina
+quieta.
+
 Després de Retorn o de la tecla que uneix, el worker maqueta un capítol
 llarg des de la pàgina anterior a la tecla fins a la primera pàgina que surt
 com estava, i pren les següents de la maquetació anterior. Al capítol de 27 pàgines les dues tecles es pinten en 21,3

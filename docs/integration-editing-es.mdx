@@ -612,6 +612,13 @@ la tabla. Deja quieta la página mientras alguien escribe. Por eso el cursor
 del visor parpadea con un temporizador, y lleva la clase `pv-off` mientras
 no se dibuja.
 
+Escribir en el DOM de la propia página web en el evento `change` cuesta
+también parte de un fotograma: con un contador de palabras escrito ahí, las
+dos teclas se pintan en 13,9 ms y 13,2 ms en el capítulo de 4 páginas.
+Escrito en el evento `layout`, que llega con las páginas, el contador se
+pinta en el fotograma de estas y las teclas tardan lo mismo que en una
+página quieta.
+
 Tras Intro o la tecla que une, el worker maqueta un capítulo largo desde la
 página anterior a la tecla hasta la primera página que sale como estaba, y
 toma las siguientes de la maquetación anterior. En el capítulo de 27 páginas las dos teclas se pintan en 21,3 ms a un quinto del

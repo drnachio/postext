@@ -622,6 +622,13 @@ contre 7 ms dans le tableau. Laissez la page immobile pendant qu’une
 personne écrit. C’est pourquoi le curseur de la visionneuse clignote avec
 une minuterie, et porte la classe `pv-off` tant qu’il n’est pas dessiné.
 
+Écrire dans le DOM de la page web elle-même pendant l’événement `change`
+coûte aussi une part d’image : avec un compteur de mots écrit là, les deux
+touches sont peintes en 13,9 ms et 13,2 ms sur le chapitre de 4 pages. Écrit
+pendant l’événement `layout`, qui arrive avec les pages, le compteur est
+peint dans leur image et les touches prennent le même temps que sur une page
+immobile.
+
 Après Entrée ou la touche qui réunit, le worker met un long chapitre en page
 depuis la page qui précède la touche jusqu’à la première page qui sort
 comme elle était, et reprend les suivantes de la mise en page précédente.

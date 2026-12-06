@@ -622,6 +622,13 @@ laufende CSS-Animation tut. Das Layout wird dann einen Frame später gemalt:
 jemand schreibt. Deshalb blinkt der Cursor des Betrachters über einen Timer
 und trägt die Klasse `pv-off`, solange er nicht gezeichnet wird.
 
+Auch ein Schreiben in das eigene DOM der Webseite im Ereignis `change`
+kostet einen Teil eines Frames: Mit einem Wortzähler, der dort geschrieben
+wird, werden die beiden Tasten im 4-seitigen Kapitel in 13,9 ms und 13,2 ms
+gemalt. Im Ereignis `layout` geschrieben, das mit den Seiten kommt, wird der
+Zähler in deren Frame gemalt, und die Tasten brauchen so lange wie auf einer
+ruhigen Seite.
+
 Nach der Eingabetaste oder der Taste, die zwei Absätze verbindet, setzt der
 Worker ein langes Kapitel von der Seite vor der Taste bis zur ersten Seite,
 die so herauskommt, wie sie war, und übernimmt die folgenden aus dem Layout

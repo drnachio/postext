@@ -605,6 +605,12 @@ página parada enquanto alguém digita. Por isso o cursor do visualizador
 pisca com um temporizador, e leva a classe `pv-off` enquanto não é
 desenhado.
 
+Escrever no DOM da própria página web no evento `change` também custa parte
+de um quadro: com um contador de palavras escrito ali, as duas teclas são
+pintadas em 13,9 ms e 13,2 ms no capítulo de 4 páginas. Escrito no evento
+`layout`, que chega com as páginas, o contador é pintado no quadro delas e
+as teclas levam o mesmo que em uma página parada.
+
 Depois de Enter ou da tecla que une, o worker diagrama um capítulo longo da
 página anterior à tecla até a primeira página que sai como estava, e toma
 as seguintes da diagramação anterior. No capítulo de 27
