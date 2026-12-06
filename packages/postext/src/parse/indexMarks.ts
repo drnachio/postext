@@ -367,7 +367,10 @@ export function remapParseOffsets(
   toOriginal: (offset: number) => number,
 ): void {
   for (const b of result.blocks) {
-    b.sourceStart = toOriginal(b.sourceStart);
+    // A paragraph begins where its Markdown begins (#1829): the marks it
+    // opens with were taken out at its start, and are part of it.
+    const opens = b.type === 'paragraph' && b.sourceStart > 0;
+    b.sourceStart = opens ? toOriginal(b.sourceStart - 1) + 1 : toOriginal(b.sourceStart);
     b.sourceEnd = toOriginal(b.sourceEnd);
     for (let i = 0; i < b.sourceMap.length; i++) b.sourceMap[i] = toOriginal(b.sourceMap[i]!);
     if (b.attrSources) {
