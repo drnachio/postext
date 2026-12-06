@@ -251,6 +251,24 @@ export function balloonTextNearest(balloon: VDTComicBalloon, x: number, y: numbe
   return boundaryToSource(block, best.line, boundaryAt(best.line, best.s - best.line.s0));
 }
 
+/**
+ * How far `(x, y)` is from a balloon's words (sheet px): 0 on one of
+ * their lines, between its ends. Infinity when the balloon holds no words
+ * that map back to the script.
+ */
+export function balloonTextDistance(balloon: VDTComicBalloon, x: number, y: number, opts: BalloonTextOptions = {}): number {
+  const measure = opts.measure ?? measureIn(opts.lang);
+  const p = unturned(balloon, x, y);
+  let best = Infinity;
+  for (const line of lineFrames(balloon, measure)) {
+    const { s, t } = toFrame(balloon.text[line.block]!, p);
+    const across = t < line.t0 ? line.t0 - t : t > line.t1 ? t - line.t1 : 0;
+    const along = s < line.s0 ? line.s0 - s : s > line.s1 ? s - line.s1 : 0;
+    best = Math.min(best, Math.hypot(across, along));
+  }
+  return best;
+}
+
 /** A rectangle of a balloon's own frame (sheet px before the balloon is
  *  turned and leaned: `fromBalloonFrame` puts it on the sheet). */
 export interface BalloonTextRect {
