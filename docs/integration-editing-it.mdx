@@ -479,16 +479,28 @@ Misurati in Chrome 158 su un Apple M4, con le verifiche del repository
       <td>da 83 a 110 ms</td>
     </tr>
     <tr>
+      <td>L’editor di pagina, da Invio in mezzo a un paragrafo al frame che mostra i due paragrafi, e dal Backspace che li riunisce, su un capitolo di 4 pagine</td>
+      <td>8,9 ms e 8,2 ms di mediana</td>
+    </tr>
+    <tr>
+      <td>Gli stessi due tasti su un capitolo di 27 pagine</td>
+      <td>44,1 ms e 44,5 ms di mediana</td>
+    </tr>
+    <tr>
+      <td>Gli stessi due tasti sul capitolo di 4 pagine, in una pagina web che chiede un frame a ogni aggiornamento dello schermo</td>
+      <td>28,0 ms e 24,0 ms di mediana</td>
+    </tr>
+    <tr>
       <td>L’editor di pagina, da un tasto al frame che ne mostra la lettera, su un capitolo di 27 pagine: i tasti impaginati in anticipo (169 su 200)</td>
-      <td>7,0 ms di mediana, 14,3 ms al 95º percentile</td>
+      <td>6,4 ms di mediana, 19,0 ms al 95º percentile</td>
     </tr>
     <tr>
       <td>Lo stesso per i tasti che hanno aspettato il worker (31 su 200)</td>
-      <td>26,4 ms di mediana, 46,2 ms al 95º percentile</td>
+      <td>21,9 ms di mediana, 42,8 ms al 95º percentile</td>
     </tr>
     <tr>
       <td>Lo stesso per tutti i tasti con <code>ahead: false</code></td>
-      <td>26,5 ms di mediana, 35,3 ms al 95º percentile</td>
+      <td>22,5 ms di mediana, 37,9 ms al 95º percentile</td>
     </tr>
   </tbody>
 </table>
@@ -499,7 +511,7 @@ andato perso, e nessun frame ha mostrato il cursore lontano dall’ultima
 lettera digitata.
 
 Un’applicazione ospite che applica da sé le modifiche ha un’impaginazione
-del capitolo tra un tasto e la sua lettera: due o tre frame a 60 Hz su un
+del capitolo tra un tasto e la sua lettera: uno o due frame a 60 Hz su un
 capitolo di lunghezza normale, di più su uno molto lungo. L’editor di pagina
 accorcia questo tempo per i tasti che lasciano il paragrafo sulle stesse
 righe, che sono la maggior parte. Impagina il paragrafo nel thread della
@@ -509,6 +521,16 @@ riga, Invio, un titolo e un paragrafo che il motore bilancia rispetto alla
 sua colonna aspettano il worker. In entrambi i casi, impagina il capitolo
 che si sta scrivendo e non il libro intero, e dai alle build del worker una
 `tapesKey`, così ognuna parte dalla precedente.
+
+Invio e il tasto che unisce due paragrafi aspettano sempre il worker, e
+quanto dipende da che cos’altro fa la pagina web. Dopo un tasto, Chrome
+trattiene la risposta di un worker fino alla fine del frame successivo
+quando la pagina chiede un frame a ogni aggiornamento dello schermo, come
+fanno un ciclo di `requestAnimationFrame` o un’animazione CSS in corso.
+L’impaginazione viene allora disegnata un frame più tardi: 28 ms contro 9 ms
+nella tabella. Lascia ferma la pagina mentre qualcuno scrive. Per questo il
+cursore del visualizzatore lampeggia con un timer, e porta la classe
+`pv-off` finché non è disegnato.
 
 ## Browser
 

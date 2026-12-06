@@ -470,16 +470,28 @@ Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
       <td>de 83 a 110 ms</td>
     </tr>
     <tr>
+      <td>L'editor de pàgines, des de Retorn al mig d'un paràgraf fins al fotograma que mostra els dos paràgrafs, i des del Retrocés que els torna a unir, en un capítol de 4 pàgines</td>
+      <td>8,9 ms i 8,2 ms de mediana</td>
+    </tr>
+    <tr>
+      <td>Les mateixes dues tecles en un capítol de 27 pàgines</td>
+      <td>44,1 ms i 44,5 ms de mediana</td>
+    </tr>
+    <tr>
+      <td>Les mateixes dues tecles al capítol de 4 pàgines, en una pàgina web que demana un fotograma a cada refresc de la pantalla</td>
+      <td>28,0 ms i 24,0 ms de mediana</td>
+    </tr>
+    <tr>
       <td>L'editor de pàgines, des d'una tecla fins al fotograma que en mostra la lletra, en un capítol de 27 pàgines: les tecles maquetades per endavant (169 de 200)</td>
-      <td>7,0 ms de mediana, 14,3 ms al percentil 95</td>
+      <td>6,4 ms de mediana, 19,0 ms al percentil 95</td>
     </tr>
     <tr>
       <td>El mateix per a les tecles que han esperat el worker (31 de 200)</td>
-      <td>26,4 ms de mediana, 46,2 ms al percentil 95</td>
+      <td>21,9 ms de mediana, 42,8 ms al percentil 95</td>
     </tr>
     <tr>
       <td>El mateix per a totes les tecles amb <code>ahead: false</code></td>
-      <td>26,5 ms de mediana, 35,3 ms al percentil 95</td>
+      <td>22,5 ms de mediana, 37,9 ms al percentil 95</td>
     </tr>
   </tbody>
 </table>
@@ -490,7 +502,7 @@ cap, i cap fotograma no va mostrar el cursor lluny de l'última lletra
 teclejada.
 
 Un sistema que aplica les edicions ell mateix té una maquetació del capítol
-entre una tecla i la seva lletra: dos o tres fotogrames a 60 Hz en un
+entre una tecla i la seva lletra: un o dos fotogrames a 60 Hz en un
 capítol de llargada corrent, més en un de molt llarg. L'editor de pàgines
 escurça aquest temps per a les tecles que deixen el paràgraf amb les
 mateixes línies, que són la majoria. Maqueta el paràgraf al fil principal de
@@ -500,6 +512,15 @@ una línia, Retorn, un encapçalament i un paràgraf que el motor equilibra amb
 la seva columna esperen el worker. En tots dos casos, maqueta el capítol que
 s'està escrivint i no el llibre sencer, i passa un `tapesKey` a les crides
 de `build` del worker perquè cadascuna comenci a partir de l'anterior.
+
+Retorn i la tecla que uneix dos paràgrafs esperen sempre el worker, i quant
+de temps depèn del que faci a més la pàgina web. Després d'una tecla, Chrome
+reté la resposta d'un worker fins que s'acaba el fotograma següent quan la
+pàgina demana un fotograma a cada refresc de la pantalla, com fan un bucle
+de `requestAnimationFrame` o una animació CSS en marxa. La maquetació es
+pinta llavors un fotograma més tard: 28 ms davant de 9 ms a la taula. Deixa
+quieta la pàgina mentre algú escriu. Per això el cursor del visor parpelleja
+amb un temporitzador, i porta la classe `pv-off` mentre no es dibuixa.
 
 ## Navegadors
 

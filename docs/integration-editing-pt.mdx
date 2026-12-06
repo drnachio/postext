@@ -467,16 +467,28 @@ Medidos no Chrome 158 em um Apple M4, com as verificações do repositório
       <td>83 a 110 ms</td>
     </tr>
     <tr>
+      <td>O editor de páginas, de Enter no meio de um parágrafo até o quadro que mostra os dois parágrafos, e do Backspace que os junta de novo, em um capítulo de 4 páginas</td>
+      <td>8,9 ms e 8,2 ms na mediana</td>
+    </tr>
+    <tr>
+      <td>As mesmas duas teclas em um capítulo de 27 páginas</td>
+      <td>44,1 ms e 44,5 ms na mediana</td>
+    </tr>
+    <tr>
+      <td>As mesmas duas teclas no capítulo de 4 páginas, em uma página web que pede um quadro a cada atualização da tela</td>
+      <td>28,0 ms e 24,0 ms na mediana</td>
+    </tr>
+    <tr>
       <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, em um capítulo de 27 páginas: as teclas diagramadas de antemão (169 de 200)</td>
-      <td>7,0 ms na mediana, 14,3 ms no percentil 95</td>
+      <td>6,4 ms na mediana, 19,0 ms no percentil 95</td>
     </tr>
     <tr>
       <td>O mesmo para as teclas que esperaram pelo worker (31 de 200)</td>
-      <td>26,4 ms na mediana, 46,2 ms no percentil 95</td>
+      <td>21,9 ms na mediana, 42,8 ms no percentil 95</td>
     </tr>
     <tr>
       <td>O mesmo para todas as teclas com <code>ahead: false</code></td>
-      <td>26,5 ms na mediana, 35,3 ms no percentil 95</td>
+      <td>22,5 ms na mediana, 37,9 ms no percentil 95</td>
     </tr>
   </tbody>
 </table>
@@ -486,7 +498,7 @@ segundo com eventos de tecla reais, em uma tela de 60 Hz: nenhum se perdeu,
 e nenhum quadro mostrou o cursor longe da última letra digitada.
 
 Um sistema que aplica ele mesmo as edições tem uma diagramação do capítulo
-entre uma tecla e a letra dela: dois ou três quadros a 60 Hz em um capítulo
+entre uma tecla e a letra dela: um ou dois quadros a 60 Hz em um capítulo
 de tamanho comum, mais em um muito longo. O editor de páginas encurta isso
 para as teclas que deixam o parágrafo nas mesmas linhas, que são a maioria.
 Ele diagrama o parágrafo na thread da página com `createLayoutAhead`, do
@@ -495,6 +507,16 @@ tecla que acrescenta ou tira uma linha, Enter, um título e um parágrafo que
 o motor equilibra com a sua coluna esperam pelo worker. Nos dois casos,
 diagrame o capítulo que está sendo escrito e não o livro inteiro, e dê às
 diagramações do worker um `tapesKey`, para que cada uma parta da anterior.
+
+Enter e a tecla que junta dois parágrafos sempre esperam pelo worker, e
+quanto tempo depende do que mais a página web faz. Depois de uma tecla, o
+Chrome segura a resposta de um worker até o quadro seguinte terminar quando
+a página pede um quadro a cada atualização da tela, como fazem um laço de
+`requestAnimationFrame` ou uma animação CSS em andamento. A diagramação é
+então pintada um quadro mais tarde: 28 ms contra 9 ms na tabela. Deixe a
+página parada enquanto alguém digita. Por isso o cursor do visualizador
+pisca com um temporizador, e leva a classe `pv-off` enquanto não é
+desenhado.
 
 ## Navegadores
 

@@ -455,16 +455,28 @@ Measured in Chrome 158 on an Apple M4, with the checks of the repository
       <td>83 to 110 ms</td>
     </tr>
     <tr>
+      <td>The page editor, from Enter in the middle of a paragraph to the frame that shows the two paragraphs, and from the Backspace that joins them again, on a 4-page chapter</td>
+      <td>8.9 ms and 8.2 ms at the median</td>
+    </tr>
+    <tr>
+      <td>The same two keys on a 27-page chapter</td>
+      <td>44.1 ms and 44.5 ms at the median</td>
+    </tr>
+    <tr>
+      <td>The same two keys on the 4-page chapter, in a web page that asks for a frame on every refresh of the screen</td>
+      <td>28.0 ms and 24.0 ms at the median</td>
+    </tr>
+    <tr>
       <td>The page editor, from a key to the frame that shows its letter, on a 27-page chapter: the keys laid out ahead (169 of 200)</td>
-      <td>7.0 ms at the median, 14.3 ms at the 95th percentile</td>
+      <td>6.4 ms at the median, 19.0 ms at the 95th percentile</td>
     </tr>
     <tr>
       <td>The same for the keys that waited for the worker (31 of 200)</td>
-      <td>26.4 ms at the median, 46.2 ms at the 95th percentile</td>
+      <td>21.9 ms at the median, 42.8 ms at the 95th percentile</td>
     </tr>
     <tr>
       <td>The same for every key with <code>ahead: false</code></td>
-      <td>26.5 ms at the median, 35.3 ms at the 95th percentile</td>
+      <td>22.5 ms at the median, 37.9 ms at the 95th percentile</td>
     </tr>
   </tbody>
 </table>
@@ -474,7 +486,7 @@ key events, on a 60 Hz screen: none was lost, and no frame showed the caret
 away from the last letter typed.
 
 A host that applies the edits itself has one layout of the chapter between
-a key and its letter: two or three frames at 60 Hz on a chapter of ordinary
+a key and its letter: one or two frames at 60 Hz on a chapter of ordinary
 length, more on a very long one. The page editor shortens that for the keys
 that leave their paragraph on the same lines, which are most of them. It
 lays the paragraph out on the page's thread with `createLayoutAhead` of
@@ -483,6 +495,15 @@ that adds or takes a line, Enter, a heading, and a paragraph the engine
 balances against its column wait for the worker. In either case, lay out
 the chapter being written and not the whole book, and give the worker's
 builds a `tapesKey` so that it starts each one from the last.
+
+Enter and the key that joins two paragraphs always wait for the worker, and
+what else the web page does decides for how long. After a key, Chrome holds
+a worker's answer until the next frame is done when the page asks for a
+frame on every refresh of the screen, as a `requestAnimationFrame` loop or a
+running CSS animation does. The layout is then painted a frame later: 28 ms
+against 9 ms in the table. Keep the page still while a person types. The
+viewer's caret blinks by a timer for that reason, and carries the class
+`pv-off` while it is not drawn.
 
 ## Browsers
 
