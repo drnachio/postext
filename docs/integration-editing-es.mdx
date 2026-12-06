@@ -556,11 +556,15 @@ Medidos en Chrome 158 en un Apple M4, con las comprobaciones del repositorio
     </tr>
     <tr>
       <td>El editor de páginas, de Intro en mitad de un párrafo al fotograma que muestra los dos párrafos, y del Retroceso que los vuelve a unir, en un capítulo de 4 páginas</td>
-      <td>8,9 ms y 8,2 ms de mediana</td>
+      <td>6,7 ms y 6,0 ms de mediana</td>
     </tr>
     <tr>
       <td>Las mismas dos teclas en un capítulo de 27 páginas</td>
-      <td>26,8 ms y 27,6 ms de mediana</td>
+      <td>25,1 ms y 23,8 ms de mediana</td>
+    </tr>
+    <tr>
+      <td>Las mismas dos teclas en un capítulo de 6 páginas con una caja a lo ancho de sus columnas</td>
+      <td>11,2 ms y 10,5 ms de mediana</td>
     </tr>
     <tr>
       <td>Las mismas dos teclas en el capítulo de 4 páginas, en una página web que pide un fotograma en cada refresco de la pantalla</td>
@@ -603,15 +607,22 @@ depende de lo que haga además la página web. Tras una tecla, Chrome retiene
 la respuesta de un worker hasta que termina el fotograma siguiente cuando la
 página pide un fotograma en cada refresco de la pantalla, como hacen un
 bucle de `requestAnimationFrame` o una animación CSS en marcha. La
-maquetación se pinta entonces un fotograma más tarde: 28 ms frente a 9 ms en
+maquetación se pinta entonces un fotograma más tarde: 28 ms frente a 7 ms en
 la tabla. Deja quieta la página mientras alguien escribe. Por eso el cursor
 del visor parpadea con un temporizador, y lleva la clase `pv-off` mientras
 no se dibuja.
 
+Escribir en el DOM de la propia página web en el evento `change` cuesta
+también parte de un fotograma: con un contador de palabras escrito ahí, las
+dos teclas se pintan en 13,9 ms y 13,2 ms en el capítulo de 4 páginas.
+Escrito en el evento `layout`, que llega con las páginas, el contador se
+pinta en el fotograma de estas y las teclas tardan lo mismo que en una
+página quieta.
+
 Tras Intro o la tecla que une, el worker maqueta un capítulo largo desde la
 página anterior a la tecla hasta la primera página que sale como estaba, y
-toma las siguientes de la maquetación anterior. En el capítulo de 27 páginas las dos teclas se pintan en 23,4 ms a un quinto del
-capítulo, en 35,0 ms a la mitad y en 25,4 ms a cuatro quintos.
+toma las siguientes de la maquetación anterior. En el capítulo de 27 páginas las dos teclas se pintan en 21,3 ms a un quinto del
+capítulo, en 31,8 ms a la mitad y en 22,5 ms a cuatro quintos.
 
 ## Navegadores
 

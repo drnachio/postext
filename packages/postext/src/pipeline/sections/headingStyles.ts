@@ -144,6 +144,15 @@ export interface HeadingLevelResolver {
   forLevel(level: number, styleId?: string): ResolvedHeadingLevelConfig | undefined;
 }
 
+const resolverSettings = new WeakMap<HeadingLevelResolver, ResolvedConfig>();
+
+/** The settings `levels` was made from: two resolvers made from settings
+ *  that read the same answer the same (the measures kept between passes
+ *  compare them so, #1824). */
+export function headingLevelSettings(levels: HeadingLevelResolver): ResolvedConfig | undefined {
+  return resolverSettings.get(levels);
+}
+
 export function createHeadingLevelResolver(resolved: ResolvedConfig): HeadingLevelResolver {
   const byLevel = buildHeadingLevelMap(resolved);
   const cache = new Map<string, ResolvedHeadingLevelConfig>();
@@ -166,10 +175,12 @@ export function createHeadingLevelResolver(resolved: ResolvedConfig): HeadingLev
     cache.set(key, merged);
     return merged;
   };
-  return {
+  const levels: HeadingLevelResolver = {
     forLevel,
     forBlock: (block) => forLevel(block.level ?? 1, block.type === 'heading' ? block.attrs?.style : undefined),
   };
+  resolverSettings.set(levels, resolved);
+  return levels;
 }
 
 export interface HeadingSectionPlan {

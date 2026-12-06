@@ -116,13 +116,27 @@ export function knownConfigFingerprint(config: PostextConfig): string | undefine
  * `JSON.stringify` of the config.
  */
 export function validateConfigCache(config: PostextConfig | undefined): void {
-  if (!config) return;
+  if (!config || held.has(config)) return;
   const fingerprint = configFingerprint(config);
   if (fingerprint === undefined) return;
   const known = fingerprints.get(config);
   if (known === fingerprint) return;
   if (known !== undefined) invalidateConfig(config);
   fingerprints.set(config, fingerprint);
+}
+
+const held = new WeakSet<PostextConfig>();
+
+/**
+ * Tell the engine nothing changes `config` in place: the builds that take
+ * it no longer read it whole to compare it (`validateConfigCache`, a
+ * tenth of a millisecond or two on every key of a chapter being written,
+ * #1824). The layout worker does for the settings it holds, which it read
+ * from a message and keeps to itself. `invalidateConfig` does not undo it.
+ */
+export function holdConfig(config: PostextConfig): void {
+  validateConfigCache(config);
+  held.add(config);
 }
 
 /** `dieCuts` resolved, as a spread: nothing when it cuts nothing. */

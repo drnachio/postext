@@ -564,11 +564,15 @@ Gemessen in Chrome 158 auf einem Apple M4, mit den Prüfungen des Repositorys
     </tr>
     <tr>
       <td>Der Seiteneditor, von der Eingabetaste mitten in einem Absatz bis zu dem Frame, der die beiden Absätze zeigt, und von der Rücktaste, die sie wieder verbindet, in einem Kapitel mit 4 Seiten</td>
-      <td>8,9 ms und 8,2 ms im Median</td>
+      <td>6,7 ms und 6,0 ms im Median</td>
     </tr>
     <tr>
       <td>Dieselben zwei Tasten in einem Kapitel mit 27 Seiten</td>
-      <td>26,8 ms und 27,6 ms im Median</td>
+      <td>25,1 ms und 23,8 ms im Median</td>
+    </tr>
+    <tr>
+      <td>Dieselben zwei Tasten in einem Kapitel mit 6 Seiten und einem Kasten über alle Spalten</td>
+      <td>11,2 ms und 10,5 ms im Median</td>
     </tr>
     <tr>
       <td>Dieselben zwei Tasten im Kapitel mit 4 Seiten, auf einer Webseite, die bei jeder Bildwiederholung einen Frame anfordert</td>
@@ -614,16 +618,23 @@ tut. Nach einer Taste hält Chrome die Antwort eines Workers zurück, bis der
 nächste Frame fertig ist, wenn die Seite bei jeder Bildwiederholung einen
 Frame anfordert, wie es eine Schleife mit `requestAnimationFrame` oder eine
 laufende CSS-Animation tut. Das Layout wird dann einen Frame später gemalt:
-28 ms gegenüber 9 ms in der Tabelle. Halten Sie die Seite ruhig, während
+28 ms gegenüber 7 ms in der Tabelle. Halten Sie die Seite ruhig, während
 jemand schreibt. Deshalb blinkt der Cursor des Betrachters über einen Timer
 und trägt die Klasse `pv-off`, solange er nicht gezeichnet wird.
+
+Auch ein Schreiben in das eigene DOM der Webseite im Ereignis `change`
+kostet einen Teil eines Frames: Mit einem Wortzähler, der dort geschrieben
+wird, werden die beiden Tasten im 4-seitigen Kapitel in 13,9 ms und 13,2 ms
+gemalt. Im Ereignis `layout` geschrieben, das mit den Seiten kommt, wird der
+Zähler in deren Frame gemalt, und die Tasten brauchen so lange wie auf einer
+ruhigen Seite.
 
 Nach der Eingabetaste oder der Taste, die zwei Absätze verbindet, setzt der
 Worker ein langes Kapitel von der Seite vor der Taste bis zur ersten Seite,
 die so herauskommt, wie sie war, und übernimmt die folgenden aus dem Layout
 davor. Im Kapitel mit 27 Seiten sind die beiden Tasten
-nach einem Fünftel des Kapitels in 23,4 ms gemalt, in der Mitte in 35,0 ms
-und nach vier Fünfteln in 25,4 ms.
+nach einem Fünftel des Kapitels in 21,3 ms gemalt, in der Mitte in 31,8 ms
+und nach vier Fünfteln in 22,5 ms.
 
 ## Browser
 

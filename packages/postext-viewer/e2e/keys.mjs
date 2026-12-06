@@ -9,7 +9,9 @@
 // else and `--letters-only` runs the letters alone, `--chapter
 // book:file:locale` names one chapter for both, `--lever` has the page
 // editor type into a paragraph column balancing set a line longer or
-// shorter and tells those keys apart (#1824), `--rows`
+// shorter and tells those keys apart (#1824), `--writes change` has the
+// page of the breaks write a count into its own DOM when the text changes
+// and `--writes layout` when its layout comes, `--rows`
 // prints each key, and `--rest 800` has each key wait that many ms after
 // the one before (past half a second the caret blinks when the key comes).
 // CHROME names the browser; else the installed Google Chrome. STILLS
@@ -42,6 +44,7 @@ const breaksOnly = process.argv.includes('--breaks-only');
 const lettersOnly = process.argv.includes('--letters-only');
 const lever = process.argv.includes('--lever');
 const rest = arg('--rest', 0);
+const writes = process.argv.includes('--writes') ? process.argv[process.argv.indexOf('--writes') + 1] : '';
 const named = process.argv.indexOf('--chapter');
 
 const SENTENCE = 'the keeper of the light went down to the quay before the tide and counted the boats that had come in during the night, one by one, ';
@@ -87,7 +90,7 @@ async function breaksOn({ book, chapter, locale }, everyTick) {
   const page = await browser.newPage();
   page.on('pageerror', (e) => { failed = true; console.log('page error:', e.message); });
   await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
-  await page.goto(`${url}keysBreaks.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${everyTick ? '&frames=1' : ''}`, { waitUntil: 'networkidle0' });
+  await page.goto(`${url}keysBreaks.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${everyTick ? '&frames=1' : ''}${writes ? `&writes=${writes}` : ''}`, { waitUntil: 'networkidle0' });
   await page.waitForFunction(() => window.ready === true, { timeout: 120_000 });
   const { interval, pages } = await page.evaluate(() => ({ interval: window.keysBreaks.interval, pages: window.keysBreaks.pages }));
   const settle = () => page.waitForFunction(() => window.keysBreaks.idle(), { timeout: 30_000 });
@@ -108,6 +111,11 @@ async function breaksOn({ book, chapter, locale }, everyTick) {
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const at = await page.evaluate((w, s) => window.keysBreaks.target(w, s), where, share);
     await page.mouse.click(at.x, at.y);
+    // The frame the press asked for (the caret) is run before the first
+    // key: Chrome holds a worker's answer back while a frame asked for
+    // before the key waits, and nobody types 2 ms after a press.
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await wait(120, 160);
     const caret = await page.evaluate(() => [window.keysBreaks.caret, window.keysBreaks.place]);
     if (caret[0] !== caret[1]) { failed = true; console.log(`    ${where} at ${share}: the caret is at ${caret[0]}, not at ${caret[1]}`); continue; }
     const from = (await page.evaluate(() => window.keysBreaks.keys)).length;
@@ -136,14 +144,14 @@ async function breaksOn({ book, chapter, locale }, everyTick) {
     const within = ks.filter((k) => k.screen <= 2 * interval + 0.5).length;
     console.log(`    ${label}: key to the pages painted ${line(ks.map((k) => k.painted))}; on the screen ${line(ks.map((k) => k.screen))}, ${within} of ${ks.length} within two frames; the build ${line(built.map((k) => k.workerMs))} in ${line(built.map((k) => k.passes)).replace(/ ms$/, '')} passes, ${(built.reduce((a, k) => a + (k.pagesSent ?? k.pages), 0) / Math.max(1, built.length)).toFixed(1)} of ${pages} pages crossing, with the page ${line(built.map((k) => k.back))} after the key`);
   };
-  console.log(`  ${book}, ${chapter}, ${pages} pages: Enter and the key that joins again, ${breaks} of each at a place${everyTick ? ', on a page that asks for a frame every tick' : ''} (a frame is ${ms(interval)} ms):`);
+  console.log(`  ${book}, ${chapter}, ${pages} pages: Enter and the key that joins again, ${breaks} of each at a place${everyTick ? ', on a page that asks for a frame every tick' : ''}${writes ? `, on a page that writes to its DOM on \`${writes}\`` : ''} (a frame is ${ms(interval)} ms):`);
   for (const t of taken) {
     const name = t.where === 'middle' ? `before a word, ${Math.round(t.share * 100)} % of the way` : t.where === 'end' ? 'at a paragraph\'s end, mid-chapter' : 'at the end of the last paragraph';
     told(`${name}, Enter`, t.keys.filter((k) => k.key === 'Enter'));
     told(`${name}, ${t.joins}`, t.keys.filter((k) => k.key === t.joins));
   }
   if (process.argv.includes('--rows')) {
-    for (const t of taken) for (const k of t.keys) console.log(`      ${t.where} ${t.share} ${k.key}: painted ${ms(k.painted)}, on the screen ${ms(k.screen)}, the build ${ms(k.workerMs ?? 0)} in ${k.passes} passes, asked ${ms(k.toPost ?? 0)}, with the page ${ms(k.back ?? 0)}, given ${ms(k.given)}${k.tapes ? `; passes ${k.tapes}` : ''}`);
+    for (const t of taken) for (const k of t.keys) console.log(`      ${t.where} ${t.share} ${k.key}: painted ${ms(k.painted)}, on the screen ${ms(k.screen)}, the build ${ms(k.workerMs ?? 0)} in ${k.passes} passes, asked ${ms(k.toPost ?? 0)}, with the page ${ms(k.back ?? 0)}, the page free ${ms(k.free ?? 0)}, given ${ms(k.given)}${k.tapes ? `; passes ${k.tapes}` : ''}`);
   }
   const every = taken.flatMap((t) => t.keys);
   told('every Enter', every.filter((k) => k.key === 'Enter'));

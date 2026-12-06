@@ -13,9 +13,7 @@
 
 import type { ContentBlock } from '../../parse/index.js';
 import type { ResolvedCalloutStyleConfig } from '../../types.js';
-import { getMeasureArabicNumbers, getMeasureDirection } from '../../measure/rtl/bidiLines.js';
-import { measureLanguageKey } from '../../measure/canvas.js';
-import { getMeasureRegion, getMeasureUprightDigits, getMeasureWritingMode } from '../../measure/vertical.js';
+import { measureStateKey } from '../blocks/measureContentBlock/stateKey.js';
 import { measureContentBlock, type BlockMeasureContext, type DropCapNote, type MeasureContentBlockOptions, type MeasuredContentBlock } from '../blocks/measureContentBlock.js';
 
 interface MemoEntry {
@@ -37,11 +35,7 @@ export function createMeasureMemo(): MeasureMemo {
   return { ids: new WeakMap(), next: 1, entries: new Map() };
 }
 
-/** What the measuring code reads of the module state besides its
- *  arguments: writing mode, region, upright digits, direction, Arabic
- *  numerals and language. */
-export const measureStateKey = (): string =>
-  `${getMeasureWritingMode()}${getMeasureRegion()}${getMeasureUprightDigits()}${getMeasureDirection()}${getMeasureArabicNumbers() ? 'a' : ''}${measureLanguageKey()}`;
+export { measureStateKey };
 
 export const idOf = (memo: { readonly ids: WeakMap<object, number>; next: number }, o: object | undefined): number => {
   if (!o) return 0;
