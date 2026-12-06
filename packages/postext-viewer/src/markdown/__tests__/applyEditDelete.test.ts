@@ -60,6 +60,10 @@ describe('Backspace at the start of a block', () => {
     ['after a box, with text: nothing', ':::callout\nIn\n:::\n\n|After', 'deleteContentBackward', null],
     ['after a box, an empty paragraph goes', ':::callout\nIn‹\n:::\n\n›\n\nAfter', 'deleteContentBackward', ':::callout\nIn|\n:::\n\nAfter', ['<callout>: ', 'p: In', '</callout>: ', 'p: After']],
     ['the first paragraph of a box: nothing', 'A‹\n\n:::callout\n›In\n:::', 'deleteContentBackward', null],
+    // #1824: Enter at the end of a box's last paragraph and then Backspace
+    // leave the box as it was, its fence on the line under the text.
+    ['the empty paragraph that ends a box: its fence stands under the text again', ':::callout\nIn\n\nLast\n\n|\n\n:::\n\nAfter', 'deleteContentBackward', ':::callout\nIn\n\nLast|\n:::\n\nAfter', ['<callout>: ', 'p: In', 'p: Last', '</callout>: ', 'p: After']],
+    ['the same in a box of one paragraph', ':::callout\nOnly\n\n|\n\n:::', 'deleteContentBackward', ':::callout\nOnly|\n:::', ['<callout>: ', 'p: Only', '</callout>: ']],
     ['after a formula on its own lines: nothing', 'Ab‹\n\n$$\nx\n$$\n\n›Cd', 'deleteContentBackward', null],
     ['at the start of a listing: nothing', 'A‹\n\n```\n›x\n```', 'deleteContentBackward', null],
   ]);
