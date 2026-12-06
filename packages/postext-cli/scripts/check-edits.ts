@@ -200,7 +200,17 @@ async function checkBook(path: string): Promise<boolean> {
     const cache = createMeasurementCache();
     const tapes = createLayoutTapes();
     let markdown = book.chapters[at]!.markdown;
-    const build = (withTapes: boolean) => buildDocument({ markdown, resources: book.resources, ...(editing ? { editing: true } : {}) }, book.config, cache, withTapes ? { tapes } : undefined);
+    // The build without tapes also places every pass of its search, where
+    // a build takes the layout of an earlier pass placed with the same band
+    // caps (#1813): the two documents are compared on that too.
+    const build = (withTapes: boolean) => {
+      (globalThis as { __postextPlaceEveryPass?: boolean }).__postextPlaceEveryPass = !withTapes;
+      try {
+        return buildDocument({ markdown, resources: book.resources, ...(editing ? { editing: true } : {}) }, book.config, cache, withTapes ? { tapes } : undefined);
+      } finally {
+        (globalThis as { __postextPlaceEveryPass?: boolean }).__postextPlaceEveryPass = false;
+      }
+    };
     // What the layout worker and its client do with each document built
     // with tapes (#1642): the worker sends it as it differs from the one
     // before, the client puts it together from the one it holds.

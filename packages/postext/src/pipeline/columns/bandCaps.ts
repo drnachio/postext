@@ -382,7 +382,8 @@ export function* resolveBandCapsGen<T extends BandPassReport>(
   // still counts as a pass of the search.
   const placed = new Map<string, T>();
   const place = (): T => {
-    if (!given) return runPass(caps);
+    // (The whole-book checks place every pass of the builds they compare with.)
+    if (!given || (globalThis as { __postextPlaceEveryPass?: boolean }).__postextPlaceEveryPass) return runPass(caps);
     const key = `${given()}|${JSON.stringify([...caps])}`;
     let known = placed.get(key);
     if (!known) placed.set(key, (known = runPass(caps)));
