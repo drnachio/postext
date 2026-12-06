@@ -211,6 +211,27 @@ async function surfaceChecks({ open, step, stills, browser }, path) {
     assert.equal(s.surface.start, s.surface.text.length);
   });
 
+  await step(name('the page typed on, painted over by area key after key, is the page painted whole'), async () => {
+    // The keys laid out ahead paint the area of their paragraph on the
+    // page's own painting (#1824); the same document given again paints
+    // every page whole.
+    const apart = await page.evaluate(() => {
+      const v = window.e2e.viewer;
+      const pageIndex = v.rangeRects({ start: v.caret.focus - 1, end: v.caret.focus })[0].pageIndex;
+      const read = () => {
+        const canvas = v.pageElement(pageIndex).querySelector('canvas');
+        return canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      };
+      const byArea = read();
+      v.setDocument(v.document, { markdown: v.markdown, caret: v.caret });
+      const whole = read();
+      let n = byArea.length === whole.length ? 0 : whole.length;
+      for (let i = 0; i < whole.length && n < whole.length; i++) if (byArea[i] !== whole[i]) n++;
+      return n;
+    });
+    assert.equal(apart, 0, `${apart} bytes of the painting differ`);
+  });
+
   await step(name('Enter twice, then a letter'), async () => {
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');

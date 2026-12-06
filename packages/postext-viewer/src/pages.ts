@@ -71,7 +71,7 @@ export function syncPageBoxes(s: ViewerState): void {
     element.dataset.page = String(i);
     element.setAttribute('role', 'img');
     s.track.appendChild(element);
-    s.views.push({ element, paint: null, marks: null, overlay: null, paintedAt: 0, painted: null, revision: 0, placed: null, mounted: new Map(), name: null, cut: null, side: null, dress: { attributes: new Map(), classes: [] } });
+    s.views.push({ element, paint: null, marks: null, overlay: null, paintedAt: 0, painted: null, areas: null, revision: 0, placed: null, mounted: new Map(), name: null, cut: null, side: null, dress: { attributes: new Map(), classes: [] } });
   }
 }
 
@@ -169,6 +169,7 @@ export function releasePage(v: PageView): void {
   v.paint = v.marks = v.overlay = null;
   v.paintedAt = 0;
   v.painted = null;
+  v.areas = null;
   v.element.replaceChildren();
 }
 
@@ -204,6 +205,25 @@ export function paintPage(s: ViewerState, i: number): boolean {
   const v = s.views[i]!;
   const page = s.doc.pages[i]!;
   const scale = s.zoom * dpr();
+  // The page differs from the one painted in a few areas (a paragraph laid
+  // out ahead of its build, #1824): painted over in them, on the painting
+  // it has. One whose painting is missing, of another size or made by the
+  // host's own painter is painted whole, as is one this fails on.
+  const areas = v.areas;
+  v.areas = null;
+  if (areas && v.paint && v.painted && !s.options.paintPage && Math.abs(v.paintedAt - scale) < 1e-6) {
+    try {
+      for (const region of areas) renderPageToCanvas(page, s.doc, v.paint, { ...s.options.render, scale, trim: !!s.options.trim, region });
+      v.painted = page;
+      placeOverlay(s, i);
+      mountOverlay(s, i, 'page');
+      paintMarks(s, i);
+      s.emit('render', { pageIndex: i });
+      return true;
+    } catch {
+      // Painted whole below, to a canvas of its own.
+    }
+  }
   const paint = s.options.paintPage ?? renderPageToCanvas;
   let buffer = s.root.ownerDocument.createElement('canvas');
   buffer.setAttribute('aria-hidden', 'true');

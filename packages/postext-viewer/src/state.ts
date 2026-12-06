@@ -1,4 +1,4 @@
-import type { CaretLine, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
+import type { BoundingBox, CaretLine, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
 import type { Annotation, AnnotationShape } from 'postext/annotate';
 import type { PageBox, PagePlace, PageSize, TrackLayout } from './layout.js';
 import type { PageDress } from './labels.js';
@@ -17,6 +17,10 @@ export interface PageView {
    *  there is none. Another page than the document's at this index: the
    *  painting is of the layout before and waits to be replaced. */
   painted: VDTPage | null;
+  /** The areas in which the page differs from the one painted, when it
+   *  differs in those alone (`SetDocumentOptions.paint`): the painting is
+   *  made over in them. Null: the page is painted whole. */
+  areas: BoundingBox[] | null;
   /** Counts the contents this box has shown (`LayerPageInfo.revision`). */
   revision: number;
   /** The box as last written to the element's style. */

@@ -10,7 +10,7 @@
  * that layout (#1792): the paragraph is laid out here (`createLayoutAhead`)
  * and shown in the key's own task, and the layout that follows confirms it.
  */
-import { createLayoutAhead, type LayoutAhead, type PostextConfig, type PostextContent, type Resource, type VDTDocument } from 'postext';
+import { createLayoutAhead, type LayoutAhead, type LayoutAheadPaint, type PostextConfig, type PostextContent, type Resource, type VDTDocument } from 'postext';
 import { applyEdits, mapOffset, type OffsetMap } from 'postext/annotate';
 import { createLayoutWorker, type LayoutWorkerHandle } from 'postext/worker';
 import { createViewer } from '../viewer.js';
@@ -123,12 +123,12 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
   };
 
   /** Show a laid-out state. `sure`: a layout gave it (not one laid out ahead). */
-  function show(doc: VDTDocument, markdown: string, caret: ViewerCaret | null, taken: number, sure = true): void {
+  function show(doc: VDTDocument, markdown: string, caret: ViewerCaret | null, taken: number, sure = true, paint?: readonly LayoutAheadPaint[]): void {
     ahead.splice(0, taken);
     shown = markdown;
     const still = shown !== text;
     own = true;
-    viewer.setDocument(doc, { markdown, caret, reveal: still ? 'keep' : 'caret' });
+    viewer.setDocument(doc, { markdown, caret, reveal: still ? 'keep' : 'caret', ...(paint ? { paint } : {}) });
     // Still behind: the next edits go on being told against the text.
     viewer.setPendingSelection(still ? selection : null);
     own = false;
@@ -250,7 +250,7 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
       if (!result.document) return;
       guessed = true;
       shownTurn = turn;
-      show(result.document, text, selection, ahead.length, false);
+      show(result.document, text, selection, ahead.length, false, result.paint);
     } catch {
       // The layout on its way shows the text.
     }
