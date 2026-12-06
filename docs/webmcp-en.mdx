@@ -661,7 +661,7 @@ writes `production.versions`, `production.collection` and `cover`
   (`format: "pdf"`, with the preflight's findings), one panel as a JPEG
   (`format: "jpeg"`, `zone`, `longSide`), or a proof of the whole sheet at
   300 DPI with its guides painted (`format: "proof"`, `guides`: `trim`,
-  `folds`, `safe`, `barcode`), downloaded or, with `deliver: "data"`,
+  `folds`, `safe`, `barcode`, and `bleed`, the sheet's bleed edge, drawn only when named), downloaded or, with `deliver: "data"`,
   handed back base64-encoded.
 - `sandbox_cover_sheet_design` chooses the design a sheet of a hardcover is
   drawn with, as "Design of this sheet" does: `design: "book"` (the book's

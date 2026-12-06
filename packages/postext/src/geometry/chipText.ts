@@ -9,7 +9,7 @@
  */
 import type { VDTBlock, VDTChip, VDTLine } from '../vdt.js';
 import { letterEdges } from './chipLetters.js';
-import { addsHyphen, opensWithRepeatedHyphen, segmentPlainLength } from './segmentText.js';
+import { addsHyphen, opensWithRepeatedHyphen, plainSpans, segmentPlainLength } from './segmentText.js';
 
 /** The stops of a chip's text: before each of its characters and after
  *  the last. */
@@ -156,10 +156,13 @@ export function writtenChips(block: VDTBlock): ReadonlyMap<number, VDTChip> {
 function lineChips(line: VDTLine, into: BlockChips): void {
   const segs = line.segments;
   if (!segs || line.plainStart === undefined) return;
+  // A chip after a character its line does not print stands past it.
+  const spans = line.unprinted ? plainSpans(line) : undefined;
   let plain = line.plainStart;
   for (let i = 0; i < segs.length; i++) {
     const seg = segs[i]!;
-    const len = segmentPlainLength(seg, i === segs.length - 1 && addsHyphen(line), opensWithRepeatedHyphen(line, i));
+    const len = spans ? spans[i]!.len : segmentPlainLength(seg, i === segs.length - 1 && addsHyphen(line), opensWithRepeatedHyphen(line, i));
+    if (spans) plain = line.plainStart + spans[i]!.start;
     if (seg.kind === 'chip' && seg.chip && len === 1) {
       const stops = chipOffsets(seg.chip);
       if (stops) {

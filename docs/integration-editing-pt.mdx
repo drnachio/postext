@@ -165,6 +165,20 @@ quebra na posição dele. O visualizador rola o mínimo necessário para manter
 a linha do cursor à vista. `--pv-caret` e `--pv-caret-width` definem a
 aparência dele.
 
+Dentro de uma palavra do texto corrido o cursor fica na borda de cada letra,
+medida na fonte, no tamanho e no espaçamento entre letras com que a palavra é
+pintada: `caretAt` sobre a primeira metade de uma letra responde com o
+deslocamento antes dela, sobre a segunda metade com o de depois. Um hífen
+condicional ou um espaço de largura zero que não imprime nada não ocupa lugar:
+os deslocamentos antes e depois dele ficam no mesmo lugar. Em um sobrescrito
+ou um subscrito o cursor toma a caixa do sobrescrito ou do subscrito, de modo
+que a linha com que `caretRect` responde tem a mesma altura que ele e fica na
+altura dele. Onde um subscrito fica sob um sobrescrito (`x~i~^2^`) os dois
+começam no mesmo ponto da linha e cada um tem suas paradas: `caretAt` os
+distingue pela altura do ponto. Um sinal pendente além do fim de uma linha
+(`cjk.hangingPunctuation`) fica fora da caixa de seu bloco, e um ponto sobre
+ele responde como um ponto da linha.
+
 Um título pintado por um design (a faixa com que um capítulo abre, a página de
 uma parte, um título desenhado com seu próprio design) recebe o cursor em sua
 própria linha, no caractere, e as teclas o percorrem como um parágrafo. O
@@ -366,10 +380,8 @@ um banco ficam separadas: um Backspace onde uma palavra começa não leva nada,
 e uma palavra vai embora com sua última letra, junto com a barra que tem ao
 lado.
 
-Limites que convém conhecer: um espaço digitado onde uma linha começa não
-ocupa lugar em um título pintado por um design com o compositor de chinês e
-japonês; um Backspace não remove uma imagem, uma tabela ou uma fórmula que
-esteja entre dois parágrafos.
+Um limite que convém conhecer: um Backspace não remove uma imagem, uma
+tabela ou uma fórmula que esteja entre dois parágrafos.
 
 ## O editor de páginas
 
@@ -541,19 +553,19 @@ Medidos no Chrome 158 em um Apple M4, com as verificações do repositório
     </tr>
     <tr>
       <td>As mesmas duas teclas em um capítulo de 27 páginas</td>
-      <td>35,0 ms e 35,2 ms na mediana</td>
+      <td>26,8 ms e 27,6 ms na mediana</td>
     </tr>
     <tr>
       <td>As mesmas duas teclas no capítulo de 4 páginas, em uma página web que pede um quadro a cada atualização da tela</td>
       <td>28,0 ms e 24,0 ms na mediana</td>
     </tr>
     <tr>
-      <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, em um capítulo de 27 páginas: as teclas diagramadas de antemão (169 de 200)</td>
-      <td>6,4 ms na mediana, 19,0 ms no percentil 95</td>
+      <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, em um capítulo de 27 páginas: as teclas diagramadas de antemão (197 de 200)</td>
+      <td>8,3 ms na mediana, 19,6 ms no percentil 95</td>
     </tr>
     <tr>
-      <td>O mesmo para as teclas que esperaram pelo worker (31 de 200)</td>
-      <td>21,9 ms na mediana, 42,8 ms no percentil 95</td>
+      <td>O mesmo para as teclas que esperaram pelo worker (3 de 200)</td>
+      <td>44,3 ms na mediana, 50,5 ms no percentil 95</td>
     </tr>
     <tr>
       <td>O mesmo para todas as teclas com <code>ahead: false</code></td>
@@ -572,8 +584,10 @@ de tamanho comum, mais em um muito longo. O editor de páginas encurta isso
 para as teclas que deixam o parágrafo nas mesmas linhas, que são a maioria.
 Ele diagrama o parágrafo na thread da página com `createLayoutAhead`, do
 `postext`, pinta a área dele e deixa a diagramação do worker confirmar. Uma
-tecla que acrescenta ou tira uma linha, Enter, um título e um parágrafo que
-o motor equilibra com a sua coluna esperam pelo worker. Nos dois casos,
+tecla que acrescenta ou tira uma linha, Enter e um título esperam pelo worker. Um
+parágrafo que o motor compôs com uma linha a mais ou a menos para igualar a
+sua coluna é diagramado com antecedência com essa linha, e espera pelo
+worker quando deixa de tê-la. Nos dois casos,
 diagrame o capítulo que está sendo escrito e não o livro inteiro, e dê às
 diagramações do worker um `tapesKey`, para que cada uma parta da anterior.
 
@@ -588,8 +602,9 @@ pisca com um temporizador, e leva a classe `pv-off` enquanto não é
 desenhado.
 
 Depois de Enter ou da tecla que une, o worker diagrama um capítulo longo da
-página anterior à tecla até o fim, não da primeira página. No capítulo de 27
-páginas as duas teclas são pintadas em 51,0 ms a um quinto do capítulo, em
+página anterior à tecla até a primeira página que sai como estava, e toma
+as seguintes da diagramação anterior. No capítulo de 27
+páginas as duas teclas são pintadas em 23,4 ms a um quinto do capítulo, em
 35,0 ms na metade e em 25,4 ms a quatro quintos.
 
 ## Navegadores

@@ -1,9 +1,12 @@
-// The editing layout's part of the text geometry (#1788): the spaces that
-// hang past a line's end (`VDTLine.hangingSpaces`) and the lines without
-// text. A document laid out without the option stamps neither, and every
-// function here then answers as the geometry always did.
+// What stands past a line's end, and where a caret stands on a line: the
+// spaces that hang there in the editing layout (#1788,
+// `VDTLine.hangingSpaces`) and its lines without text, a mark hung past
+// the measure (#1832), the place of a caret without a side (#1816). A
+// document laid out without the editing option stamps no hanging spaces,
+// and the functions that read them answer as the geometry always did.
 import type { VDTBlock, VDTLine } from '../vdt.js';
 import { placeLineSegments } from './placement.js';
+import { scriptCaretIn, type CaretPlace } from './scriptCaret.js';
 import { xForPlainInLine } from './textGeometry.js';
 
 /** The last plain offset a caret on `line` may stand at: its end, or past
@@ -41,12 +44,26 @@ export function lineHang(block: VDTBlock, line: VDTLine, mirrored: boolean): Lin
 
 /** {@link xForPlainInLine} for a caret: an offset past the line's last
  *  character stands after that many of its hanging spaces. */
-export function caretXInLine(block: VDTBlock, line: VDTLine, within: number, mirrored: boolean): number {
+export function caretXInLine(block: VDTBlock, line: VDTLine, within: number, mirrored: boolean, lang?: string): number {
   const length = Math.max(0, (line.plainEnd ?? 0) - (line.plainStart ?? 0));
-  if (within <= length) return xForPlainInLine(block, line, within, mirrored);
+  if (within <= length) return xForPlainInLine(block, line, within, mirrored, lang);
   const hang = lineHang(block, line, mirrored);
   if (!hang) return xForPlainInLine(block, line, length, mirrored);
   return hang.x + hang.step * Math.min(within - length, hang.count);
+}
+
+/**
+ * The place of a caret without a side at plain offset `within` of a line:
+ * {@link caretXInLine} across the line's box, or, where the text that
+ * ends or starts at the offset is a superscript or a subscript, the place
+ * `offset` (the caret's place in the Markdown) is written in
+ * ({@link scriptCaretIn}, #1816). For a host that draws its own caret.
+ */
+export function caretPlaceInLine(block: VDTBlock, line: VDTLine, within: number, mirrored: boolean, lang: string | undefined, offset: number): CaretPlace {
+  const length = Math.max(0, (line.plainEnd ?? 0) - (line.plainStart ?? 0));
+  const placed = within <= length && line.segments?.some((s) => s.script !== undefined) ? placeLineSegments(block, line, mirrored, true, lang) : null;
+  const script = placed ? scriptCaretIn(placed, block, line, within, offset) : null;
+  return script ?? { x: caretXInLine(block, line, within, mirrored, lang), top: line.bbox.y, bottom: line.bbox.y + line.bbox.height };
 }
 
 /**
@@ -92,6 +109,20 @@ export function overHangingSpaces(block: VDTBlock, x: number, y: number, mirrore
     if (!hang) continue;
     const far = hang.x + hang.step * hang.count;
     if (x >= Math.min(hang.x, far) - 0.5 && x <= Math.max(hang.x, far) + 0.5) return true;
+  }
+  return false;
+}
+
+/** Whether a point (the block's frame) is over a mark hung past the end of
+ *  one of `block`'s lines (`cjk.hangingPunctuation`, a segment flagged
+ *  `hangs`): the line's measure leaves the mark out, so it stands outside
+ *  the block's box, and the caret after it at its far edge. */
+export function overHungMark(block: VDTBlock, x: number, y: number, mirrored: boolean): boolean {
+  for (const line of block.lines) {
+    if (y < line.bbox.y || y > line.bbox.y + line.bbox.height || !line.segments?.some((s) => s.hangs)) continue;
+    for (const p of placeLineSegments(block, line, mirrored) ?? []) {
+      if (p.seg.hangs && x >= p.x - 0.5 && x <= p.x + p.width + 0.5) return true;
+    }
   }
   return false;
 }

@@ -3,8 +3,10 @@ import { bandTitleBlocks, bandTitleOwner, bandLineBoxes, bandPlainToSource, band
 import { intoBlockSpace, blockFrameMatrix, blockPointShown } from './frameSpace.js';
 import { documentShapingLanguage } from './measureLanguage.js';
 import { placeLineSegments, xInPlaced, isMirroredPage } from './placement.js';
-import { warichuOffset, offsetWithinSegment } from './segmentText.js';
-import { hangingSpacesAt, overHangingSpaces } from './hangingSpaces.js';
+import { warichuOffset } from './segmentText.js';
+import { offsetInPlaced } from './segmentLetters.js';
+import { stackedAt } from './scriptCaret.js';
+import { hangingSpacesAt, overHangingSpaces, overHungMark } from './hangingSpaces.js';
 import { chipStopNear, chipStops } from './chipText.js';
 import { stretchEnd } from './caretPieces.js';
 
@@ -47,15 +49,18 @@ export function sourceToPlainIndex(
  * coordinate (in the page's flow frame, px) where the renderers paint that
  * character boundary (see {@link placeLineSegments}): per-segment widths,
  * justified slack over the spaces, the line's alignment and its bidi
- * order. `mirrored`: the line is on a right-to-left page.
+ * order. `mirrored`: the line is on a right-to-left page. Inside a word
+ * the boundary stands at the edge of its letter, measured in the word's
+ * face in `lang` (`documentShapingLanguage`; absent, the host's language).
  */
 export function xForPlainInLine(
   block: VDTDocument['blocks'][number],
   line: VDTDocument['blocks'][number]['lines'][number],
   inLineOffset: number,
   mirrored = false,
+  lang?: string,
 ): number {
-  const placed = placeLineSegments(block, line, mirrored);
+  const placed = placeLineSegments(block, line, mirrored, true, lang);
   if (!placed) {
     const blockRight = block.bbox.x + block.bbox.width;
     const lineLen = Math.max(0, (line.plainEnd ?? 0) - (line.plainStart ?? 0));
@@ -92,8 +97,9 @@ export function plainRangeInLine(
   from: number,
   to: number,
   mirrored = false,
+  lang?: string,
 ): { x1: number; x2: number }[] {
-  const placed = placeLineSegments(block, line, mirrored);
+  const placed = placeLineSegments(block, line, mirrored, true, lang);
   if (!placed) {
     const a = xForPlainInLine(block, line, from, mirrored);
     const b = xForPlainInLine(block, line, to, mirrored);
@@ -217,9 +223,10 @@ export function sourceHitAt(
   let xPage = xFlow;
   let yPage = yFlow;
   const mirrored = isMirroredPage(doc, pageIndex);
-  // In the editing layout a point off every block may be over the spaces
-  // that hang past a line's end, outside its block's box: a second pass.
-  for (const pass of doc.editing ? [0, 1] : [0]) for (const b of doc.blocks) {
+  // A point off every block may be over what hangs past a line's end,
+  // outside its block's box: the spaces typed there in the editing layout,
+  // or a mark hung past the measure (#1832). A second pass.
+  for (const pass of [0, 1]) for (const b of doc.blocks) {
     if (hitBlock && pass === 1) break;
     if (b.pageIndex !== pageIndex) continue;
     if (isHiddenUnderBand(b, bandTitles)) continue;
@@ -235,7 +242,7 @@ export function sourceHitAt(
     const bx = b.bbox.x;
     const by = b.bbox.y;
     if (pass === 1) {
-      if (!overHangingSpaces(b, p.x, p.y, mirrored)) continue;
+      if (!overHangingSpaces(b, p.x, p.y, mirrored) && !overHungMark(b, p.x, p.y, mirrored)) continue;
     } else {
       if (p.x < bx || p.x > bx + b.bbox.width) continue;
       if (p.y < by || p.y > by + b.bbox.height) continue;
@@ -286,9 +293,12 @@ export function sourceHitAt(
 
   // 3. Find the segment painted under the click (see placeLineSegments,
   //    which xForPlainInLine reads too) and the plain-char offset in it.
-  const placed = placeLineSegments(hitBlock, hitLine, mirrored);
+  const placed = placeLineSegments(hitBlock, hitLine, mirrored, true, documentShapingLanguage(doc));
   const lineLen = Math.max(0, hitLine.plainEnd - hitLine.plainStart);
   let inLineOffset: number;
+  /** After the last letter of a script the point is on: how far on the
+   *  next character is written when only the script's marks part them. */
+  let closes = 0;
 
   if (!placed) {
     const blockRight = hitBlock.bbox.x + hitBlock.bbox.width;
@@ -316,6 +326,9 @@ export function sourceHitAt(
       if (d < best) { best = d; hit = p; }
       if (d === 0) break;
     }
+    // Two scripts set one over the other share their place along the
+    // line: the one the point is over (#1816).
+    hit = stackedAt(placed, hit, clampedX, yPage);
     // A chip's letters (#1811): the stop nearest the point, through the
     // chip's own map.
     const stops = hit.seg.kind === 'chip' && hit.seg.chip && hit.plainLen === 1 ? chipStops(hit.seg.chip, mirrored, documentShapingLanguage(doc)) : null;
@@ -326,8 +339,9 @@ export function sourceHitAt(
     const along = hit.reversed ? hit.width - dx : dx;
     inLineOffset = hit.plainStart + (hit.seg.warichu
       ? Math.min(hit.plainLen, warichuOffset(hit.seg, along, yPage - hitLine.baseline))
-      : offsetWithinSegment(hit.seg, along, hit.plainLen, hit.width));
+      : offsetInPlaced(hit, along));
     inLineOffset = Math.min(inLineOffset, lineLen);
+    if (hit.box && inLineOffset === hit.plainStart + hit.plainLen && yPage >= hit.box.top && yPage <= hit.box.bottom) closes = hit.seg.stacked ? 3 : 2;
     // A point past the line's end, over the spaces that hang there
     // (`VDTLine.hangingSpaces`, the editing layout): after the nearest.
     if (inLineOffset === lineLen && hitLine.hangingSpaces) inLineOffset += hangingSpacesAt(hitBlock, hitLine, xPage, mirrored);
@@ -345,6 +359,14 @@ export function sourceHitAt(
   const ended = stretchEnd(hitBlock, mapIdx);
   if (ended !== undefined) return hitOf(ended, hitBlock);
   if (mapIdx >= hitBlock.sourceMap.length) return hitOf(hitBlock.sourceEnd ?? null, hitBlock);
+  // After the last letter of a superscript or a subscript, on the script
+  // (#1816): the offset right after that letter, inside the script's
+  // marks, where the source writes the letter as one character and only
+  // the marks follow (the one that closes the script, and the one that
+  // opens the script set over it). The offset of the next character is
+  // outside the script.
+  const last = hitBlock.sourceMap[mapIdx - 1];
+  if (closes > 0 && last !== undefined && hitBlock.sourceMap[mapIdx] === last + closes) return hitOf(last + 1, hitBlock);
   return hitOf(hitBlock.sourceMap[mapIdx] ?? null, hitBlock);
 }
 

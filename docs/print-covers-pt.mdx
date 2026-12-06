@@ -509,13 +509,15 @@ Um perfil do próprio livro pode ter as mesmas regras. Elas são opcionais, e a 
 
 ### As medidas da folha, as guias e uma prova
 
-A seção **Folha** do painel Capa mostra as medidas da folha como uma calculadora de impressão sob demanda: o número de páginas, a folha inteira, a lombada e cada painel, em milímetros, polegadas ou pixels a 300 dpi. **Mostrar guias** desenha sobre a folha o corte, as dobras e as bordas dos painéis, as áreas de segurança e a caixa do código de barras, cada grupo com a sua chave, para conferir o projeto com o modelo da plataforma sem abrir o editor.
+A seção **Folha** do painel Capa mostra as medidas da folha como uma calculadora de impressão sob demanda: o número de páginas, a folha inteira, a lombada e cada painel, em milímetros, polegadas ou pixels a 300 dpi. **Mostrar guias** desenha sobre a folha o corte, as dobras e as bordas dos painéis, as áreas de segurança e a caixa do código de barras, cada grupo com a sua chave, para conferir o projeto com o modelo da plataforma sem abrir o editor. Uma quinta chave, **Borda da sangria**, desenha a borda externa da folha, onde a sangria termina. Fica desligada até ser ativada, então a folha e a prova mostram os outros quatro grupos, a menos que ela seja pedida.
 
 **Prova PNG**, em **Arquivos para a gráfica**, grava a folha inteira a 300 dpi com as guias ativadas desenhadas por cima. Coloque-a ao lado do modelo da plataforma para comparar. A linha de comando grava a mesma prova com `--guides`:
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
+
+Com `--bleed-guide` a prova traz também a borda da sangria.
 
 ### A página de venda
 
@@ -539,7 +541,9 @@ description: <p>On an island with one road and one light, the keeper has gone mi
 - Uma palavra-chave que repete outra (para a loja, plural e maiúsculas não fazem diferença), uma que só repete palavras do título ou do autor, e uma com uma promessa ou o nome de um programa que a plataforma não permite (`bestseller`, `#1`, `Kindle Unlimited`…).
 - Uma descrição acima do tamanho (KDP: 4.000 caracteres, etiquetas incluídas), uma etiqueta que a plataforma não aceita (a KDP aceita `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`) e um endereço da web ou de e-mail.
 
-A seção **Página de venda** do painel Capa mostra as palavras-chave com o tamanho em bytes, e a descrição com o que o celular mostra antes do link **Ler mais**. As palavras-chave também vão para o EPUB, cada uma num `dc:subject`. Um perfil do livro pode ter as suas próprias regras em `listing`: `platform` (o nome que as verificações usam), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) e `bannedTerms`.
+A seção **Página de venda** do painel Capa mostra as palavras-chave com o tamanho em bytes, e a descrição com o que o celular mostra antes do link **Ler mais**. As palavras-chave também vão para o EPUB, cada uma num `dc:subject`. Um perfil do livro pode ter as suas próprias regras em `listing`: `platform` (o nome que as verificações usam), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) e `bannedTerms`.
+
+A IngramSpark e a Lulu também publicam regras para a página de venda, e `postext/production` as guarda em `INGRAM_LISTING` e `LULU_LISTING`. A IngramSpark conta as palavras-chave como uma única linha separada por ponto e vírgula, de no máximo 500 caracteres (`keywords.maxLineChars`), e aceita uma descrição completa de 4.000 bytes (`description.maxBytes`) com as etiquetas `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` e `ul`. A Lulu aceita palavras-chave com menos de 50 caracteres (`keywords.maxChars`: 49), uma descrição de pelo menos 50 caracteres sem contar os espaços (`description.minChars`) e nenhuma etiqueta HTML. Os números foram lidos nas páginas de ajuda de cada plataforma em dezembro de 2026. Os perfis embutidos da IngramSpark e da Lulu não trazem essas regras, de modo que um livro que já era verificado recebe as mesmas verificações: coloque-as no `listing` de um perfil do livro, ou peça-as pelo código com `listingRulesOf(profile)`.
 
 ## As verificações
 
@@ -570,6 +574,7 @@ A montagem de uma capa informa o que não conseguiu fazer como foi pedido. O San
     <tr><td><code>coverBarcodeZoneBusy</code></td><td>Há itens do projeto dentro da caixa do código de barras da plataforma, que vai cobri-los.</td></tr>
     <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>As palavras-chave da página de venda violam as regras da plataforma (<a href="#a-página-de-venda">A página de venda</a>).</td></tr>
     <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>A descrição da página de venda é longa demais, usa uma etiqueta que a plataforma não aceita ou contém um endereço.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>Numa plataforma que conta assim: uma palavra-chave acima do seu tamanho em caracteres, as palavras-chave numa linha acima do tamanho dela, uma descrição acima do seu tamanho em bytes ou abaixo do comprimento mínimo.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>O livro não tem essa versão, ou a versão não tem essa folha.</td></tr>
   </tbody>
 </table>
@@ -608,7 +613,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` escolhe a versão (a primeira, por padrão), `--sheet` a folha (`cover`, `jacket`, `endpaper-front` ou `endpaper-back`). Um caminho terminado em `.png`, `.jpg` ou `.webp`, ou `--format`, pinta um painel em vez do PDF: a capa, a menos que `--zone` indique outro (`back`, `spine`, `flapFront`, `flapBack` ou `sheet` para a folha inteira). As opções de PDF (`--color-space`, `--pdfx`, `--profile` e as demais) valem como em `postext pdf`. Com `--json`, o resultado traz uma entrada `cover` com a versão, a folha e as suas medidas em mm (`widthMm`, `heightMm`, `spineMm`), para comparar a lombada calculada com a da gráfica. `--guides` pinta a folha inteira no `--dpi` indicado com o corte, as dobras, as áreas de segurança e a caixa do código de barras, como prova. Veja [Linha de comando](/pt/docs/command-line).
+`--print-version` escolhe a versão (a primeira, por padrão), `--sheet` a folha (`cover`, `jacket`, `endpaper-front` ou `endpaper-back`). Um caminho terminado em `.png`, `.jpg` ou `.webp`, ou `--format`, pinta um painel em vez do PDF: a capa, a menos que `--zone` indique outro (`back`, `spine`, `flapFront`, `flapBack` ou `sheet` para a folha inteira). As opções de PDF (`--color-space`, `--pdfx`, `--profile` e as demais) valem como em `postext pdf`. Com `--json`, o resultado traz uma entrada `cover` com a versão, a folha e as suas medidas em mm (`widthMm`, `heightMm`, `spineMm`), para comparar a lombada calculada com a da gráfica. `--guides` pinta a folha inteira no `--dpi` indicado com o corte, as dobras, as áreas de segurança e a caixa do código de barras, como prova. `--bleed-guide` pinta essa prova também com a borda da sangria. Veja [Linha de comando](/pt/docs/command-line).
 
 ## No código
 
@@ -647,6 +652,7 @@ O resto do módulo expõe cada etapa:
 - **O projeto**: `coverPage` compõe o modelo de página de uma folha, `coverSource` o Markdown a partir do qual ela é diagramada, `coverZoneBox` a caixa de uma zona, `placeCoverElement` e `coverElementRect` o lugar de um item, `basicShape`, `pathData` e `flattenCoverPath` as suas formas; `coverSheetNames` e `coverDesignFor` o projeto que uma folha usa, e `withCatalogue` e `expandCatalogueText` as imagens e as linhas do catálogo.
 - **Perfis e configurações**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` e `readProductionConfig`, que lê um bloco `production` de dados não confiáveis e informa o que descartou.
 - **Folio**: `folioOfBook` dá as configurações do Folio com a encadernação da primeira versão, e `productionFolioBinding` e `folioVersionOf` as de uma versão escolhida.
+- **Impressão sob demanda**: `versionSheets(…).spine.source`, que uma capa construída traz em `cover.sheets.spine.source`, diz de onde veio a lombada: `'override'` (o `spineOverride` da versão), `'estimate'` (um perfil com `spineEstimated`), `'pageCaliper'`, `'spineTable'` ou `'paper'` (o papel do livro). `isPrintOnDemandProfile` diz se um perfil é de uma plataforma: um embutido, ou uma cópia do livro com outro id, reconhecida pelos campos de plataforma que ela mantém (`pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` ou `listing`). `coverGuideShapes` dá as guias de uma folha em mm e `paintGuides` as desenha num canvas. Os grupos são `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`). Uma chamada que não nomeia nenhum recebe `DEFAULT_GUIDE_FAMILIES`, os quatro primeiros: `bleed`, a borda externa da folha, só é desenhada quando pedida. `lintListing` verifica uma página de venda com as regras de um perfil, e `listingReading` devolve o que essas verificações contaram: cada palavra-chave com os seus bytes, os seus caracteres e os seus limites, a descrição com as suas contagens e a parte que aparece antes do corte, e cada verificação sobre uma palavra-chave com o `index` dessa palavra.
 
 ## Num arquivo `.postext`
 

@@ -12,6 +12,37 @@ import { offsetBlock } from '../callouts/calloutLayout.js';
 import { chapterNumberCounter } from '../pages/placeholders.js';
 import { mostlyJoiningScript } from '../../measure/rtl/joining.js';
 import { composesAsCjk } from '../../measure/cjk/cjkCompose.js';
+import type { PassHints } from './passTypes.js';
+
+/** Paragraphs set a line longer or shorter in every pass of the builds
+ *  run inside {@link withLooseParagraphs}. */
+let looseSeed: Pick<PassHints, 'balanceLooseness' | 'balanceUntracked'> | undefined;
+
+/**
+ * Run `run` with the paragraphs of `seed` set as a balancing lever set
+ * them, in builds that do no balancing of their own: a paragraph laid out
+ * ahead of its build (`ahead/layoutAhead.ts`, #1824) keeps the line the
+ * build before gave or took from it.
+ */
+export function withLooseParagraphs<T>(seed: Pick<PassHints, 'balanceLooseness' | 'balanceUntracked'>, run: () => T): T {
+  const was = looseSeed;
+  looseSeed = seed;
+  try {
+    return run();
+  } finally {
+    looseSeed = was;
+  }
+}
+
+/** `hints` with the paragraphs of {@link withLooseParagraphs}. */
+export function seededHints(hints: PassHints | undefined): PassHints | undefined {
+  if (!looseSeed) return hints;
+  return {
+    ...hints,
+    balanceLooseness: new Map([...(hints?.balanceLooseness ?? []), ...(looseSeed.balanceLooseness ?? [])]),
+    ...(looseSeed.balanceUntracked ? { balanceUntracked: new Set([...(hints?.balanceUntracked ?? []), ...looseSeed.balanceUntracked]) } : {}),
+  };
+}
 
 /** The page each floated resource or callout box of `doc` lies on (its
  *  first slice's). */

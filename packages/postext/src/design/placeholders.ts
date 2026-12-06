@@ -38,6 +38,11 @@ export interface HeadingPlaceholderInfo {
    *  inline marks sets them as the heading does. Absent otherwise, and a
    *  design text then reads `:chip[…]` as written. */
   chipStyles?: readonly ResolvedChipStyleConfig[];
+  /** The title is a heading's read back in the editing layout
+   *  (`PostextContent.editing`) and a row of it begins with spaces a
+   *  person typed (#1805, #1809): a design text sets them where the CJK
+   *  composer would drop them (#1822). Never set on a printed page. */
+  typedSpaces?: true;
   /** Formatted number per the level's `numberingTemplate`, or empty string. */
   formattedNumber: string;
   /** Raw numeric counter for the heading level, if available. */

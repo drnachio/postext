@@ -35,6 +35,17 @@ export function signaturePages(pages: number, signature?: number): { pages: numb
  *  in µm. */
 export const leafMm = (grammage: number, bulk: number): number => (grammage * bulk) / 1000;
 
+/** Where the spine a version's sheets use comes from, in the order it is
+ *  decided:
+ *  - `'override'`: the version's `spineOverride`, a figure set by hand
+ *    (usually read off the printer's template);
+ *  - `'estimate'`: a profile marked `spineEstimated`, whose calculated
+ *    spine stands in for the one the platform's template gives;
+ *  - `'pageCaliper'`: pages × the printer's thickness per page;
+ *  - `'spineTable'`: the printer's table of finished spines by page count;
+ *  - `'paper'`: the book's own paper, leaf by leaf (`spineFromRuns`). */
+export type SpineSource = 'override' | 'estimate' | 'pageCaliper' | 'spineTable' | 'paper';
+
 export interface SpineReading {
   /** Pages after rounding to the signature, and the blanks that added. */
   pages: number;

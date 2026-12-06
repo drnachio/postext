@@ -7,6 +7,7 @@ import type { VDTBlock } from '../../vdt/blocks.js';
 import type { VDTLine } from '../../vdt/lines.js';
 import type { VDTLineSegment } from '../../vdt/segments.js';
 import { segmentPlainLength } from '../segmentPlainLength.js';
+import { plainSpans } from '../../geometry/segmentText.js';
 
 export interface Atom { at: number; start: number; end: number; kind: string }
 
@@ -96,7 +97,9 @@ function atomEnd(seg: VDTLineSegment, kind: string, start: number, next: number)
 /**
  * The source of a line of a block with a `sourceMap`: each segment
  * counts {@link segmentPlainLength} plain characters from the line's
- * `plainStart`; an added or repeated hyphen, inserted brackets, leaders and
+ * `plainStart`, and past the ones the line does not print (an author's
+ * soft hyphen or zero-width space, #1837: {@link plainSpans}, as the caret
+ * geometry counts them); an added or repeated hyphen, inserted brackets, leaders and
  * kashida get -1, a placeholder (reference, footnote marker, formula,
  * swatch, chip, tab) records an atom and maps every character it prints
  * to the construct's start (#1394), so the whole printed label ("Fig.
@@ -110,8 +113,10 @@ export function lineSource(block: SourceBlock, line: VDTLine): LineSource {
     if (line.plainStart !== undefined) {
       const dropLead = line.repeatedHyphen === true && line.text.startsWith('-') ? 1 : 0;
       const dropTail = line.hyphenated && !line.hardHyphen && line.text.endsWith('-') ? 1 : 0;
+      const gone = line.unprinted;
       let p = line.plainStart;
       for (let i = dropLead; i < line.text.length - dropTail; i++) {
+        while (gone?.includes(p - line.plainStart)) p++;
         if (line.plainEnd !== undefined && p >= line.plainEnd) break;
         map[i] = sourceOfPlain(block, p++);
       }
@@ -123,12 +128,16 @@ export function lineSource(block: SourceBlock, line: VDTLine): LineSource {
   const atoms: Atom[] = [];
   const dropTrailing = line.hyphenated === true && line.hardHyphen !== true;
   const hasPlain = line.plainStart !== undefined;
+  // Where each segment stands when the line leaves a character unprinted.
+  const spans = hasPlain && line.unprinted && line.unprinted.length > 0 ? plainSpans(line) : undefined;
   let p = line.plainStart ?? 0;
   segs.forEach((seg, i) => {
     const shown = segmentShownText(seg);
     const at = text.length;
     text += shown;
-    const len = hasPlain ? segmentPlainLength(seg, i === segs.length - 1 && dropTrailing, i === 0 && line.repeatedHyphen === true) : 0;
+    const span = spans?.[i];
+    if (span) p = line.plainStart! + span.start;
+    const len = span ? span.len : hasPlain ? segmentPlainLength(seg, i === segs.length - 1 && dropTrailing, i === 0 && line.repeatedHyphen === true) : 0;
     const kind = atomKind(seg);
     const out = new Array<number>(shown.length).fill(-1);
     if (len > 0 && kind !== undefined && kind !== 'tab') {
@@ -147,9 +156,14 @@ export function lineSource(block: SourceBlock, line: VDTLine): LineSource {
       const skip = new Set<number>(seg.kashida ?? []);
       if (i === 0 && line.repeatedHyphen && seg.text.startsWith('-')) skip.add(0);
       if (i === segs.length - 1 && dropTrailing && seg.text.endsWith('-')) skip.add(seg.text.length - 1);
+      // `before[w]`: how many characters before plain offset `w` of the
+      // segment it prints; an unprinted one takes no painted character.
+      const before = span?.printed;
       let q = p;
       for (let k = 0; k < shown.length && q < p + len; k++) {
         if (skip.has(k)) continue;
+        while (before && q < p + len && before[q - p + 1] === before[q - p]) q++;
+        if (q >= p + len) break;
         out[k] = sourceOfPlain(block, q++);
       }
       if (kind === 'tab' && out[0] !== undefined && out[0] >= 0) atoms.push({ at, start: out[0], end: atomEnd(seg, kind, out[0], sourceOfPlain(block, p + len)), kind });

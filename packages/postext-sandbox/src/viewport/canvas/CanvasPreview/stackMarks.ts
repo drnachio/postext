@@ -4,6 +4,7 @@
 // `findStacks`, the same stacks the Review panel lists.
 
 import { findStacks, type VDTBlock, type VDTDocument, type VDTLine, type StackRange } from 'postext';
+import { documentShapingLanguage } from 'postext/geometry';
 import { placeLineSegments, xInPlaced } from './geometry/placement.js';
 import type { GlyphMark } from './glyphMarks.js';
 
@@ -11,8 +12,8 @@ import type { GlyphMark } from './glyphMarks.js';
 export const STACK_FILL = 'rgba(234, 88, 12, 0.28)';
 
 /** The bands of one line's ranges. */
-function lineBands(block: VDTBlock, line: VDTLine, ranges: StackRange[], mirrored: boolean): GlyphMark[] {
-  const placed = placeLineSegments(block, line, mirrored, false);
+function lineBands(block: VDTBlock, line: VDTLine, ranges: StackRange[], mirrored: boolean, lang: string | undefined): GlyphMark[] {
+  const placed = placeLineSegments(block, line, mirrored, false, lang);
   if (!placed) return [];
   const out: GlyphMark[] = [];
   for (const r of ranges) {
@@ -31,9 +32,10 @@ function lineBands(block: VDTBlock, line: VDTLine, ranges: StackRange[], mirrore
 export function stackMarks(doc: VDTDocument, pageIndex: number, mirrored: boolean): GlyphMark[] {
   if (doc.config.bodyText.stacks === 'allow') return [];
   const out: GlyphMark[] = [];
+  const lang = documentShapingLanguage(doc);
   for (const s of findStacks(doc, { pageIndex })) {
-    out.push(...lineBands(s.block, s.block.lines[s.line]!, s.ranges[0], mirrored));
-    out.push(...lineBands(s.block, s.block.lines[s.line + 1]!, s.ranges[1], mirrored));
+    out.push(...lineBands(s.block, s.block.lines[s.line]!, s.ranges[0], mirrored, lang));
+    out.push(...lineBands(s.block, s.block.lines[s.line + 1]!, s.ranges[1], mirrored, lang));
   }
   return out;
 }

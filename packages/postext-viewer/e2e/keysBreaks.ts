@@ -11,7 +11,10 @@ import type { LayoutWorkerHandle } from 'postext/worker';
 import { createPageEditor } from '../src/editor/index.js';
 import { config, markdown, query, resources, worker } from './keysBook.js';
 
-interface Built { workerMs: number; passes: number; pagesSent: number | undefined; posted: number; back: number }
+/** `tapes`: where each pass started and rejoined the pass before, or why it did not. */
+interface TapeStats { startedAt?: (number | undefined)[]; rejoinedAt?: (number | undefined)[]; apartAt?: (string | undefined)[] }
+const tapesOf = (t: TapeStats | undefined): string | undefined => (t ? `started ${(t.startedAt ?? []).join(',')} rejoined ${Array.from(t.rejoinedAt ?? [], (b) => b ?? '').join(',')} ${Array.from(t.apartAt ?? [], (a) => a ?? '').filter(Boolean).join(' | ')}` : undefined);
+interface Built { workerMs: number; passes: number; pagesSent: number | undefined; tapes?: string; posted: number; back: number }
 const builds: Built[] = [];
 const timed: LayoutWorkerHandle = Object.create(worker) as LayoutWorkerHandle;
 timed.build = (content, cfg, options) => {
@@ -19,7 +22,7 @@ timed.build = (content, cfg, options) => {
   let stats: Omit<Built, 'posted' | 'back'> | undefined;
   const built = worker.build(content, cfg, {
     ...options,
-    onStats: (told) => { stats = { workerMs: told.totalMs, passes: told.passes.length, pagesSent: (told as { pagesSent?: number }).pagesSent }; },
+    onStats: (told) => { stats = { workerMs: told.totalMs, passes: told.passes.length, pagesSent: (told as { pagesSent?: number }).pagesSent, tapes: tapesOf((told as { tapes?: TapeStats }).tapes) }; },
   });
   // The document is in the page's hands: before the editor's own turn.
   void built.then(() => { if (stats) builds.push({ ...stats, posted, back: performance.now() }); }, () => undefined);
@@ -98,7 +101,7 @@ function target(where: Where, share: number): { x: number; y: number } {
  *  is on the screen (its time and one interval). `early`: shown ahead of
  *  its layout. With the build that laid it out: to its request (`toPost`)
  *  and to its answer in the page's hands (`back`). */
-interface Key { key: string; at: number; given: number; painted: number; screen: number; early: boolean; pages: number; workerMs?: number; passes?: number; pagesSent?: number; toPost?: number; back?: number }
+interface Key { key: string; at: number; given: number; painted: number; screen: number; early: boolean; pages: number; workerMs?: number; passes?: number; pagesSent?: number; tapes?: string; toPost?: number; back?: number }
 const keys: Key[] = [];
 /** The key that went down and is not painted yet. */
 let pending: { key: string; at: number; before: string; given?: number; early?: boolean } | null = null;
@@ -133,7 +136,7 @@ async function idle(): Promise<boolean> {
   const last = keys[keys.length - 1];
   const build = builds[builds.length - 1];
   if (last && last.workerMs === undefined && build && build.posted >= last.at) {
-    Object.assign(last, { workerMs: build.workerMs, passes: build.passes, pagesSent: build.pagesSent, toPost: build.posted - last.at, back: build.back - last.at });
+    Object.assign(last, { workerMs: build.workerMs, passes: build.passes, pagesSent: build.pagesSent, tapes: build.tapes, toPost: build.posted - last.at, back: build.back - last.at });
   }
   return true;
 }

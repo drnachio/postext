@@ -2,6 +2,7 @@
 // page editor, run through both of the surface's paths.
 import assert from 'node:assert/strict';
 import { guideChecks } from './editGuide.mjs';
+import { letterChecks } from './editLetters.mjs';
 import { writtenChecks } from './editWritten.mjs';
 
 const MOD = process.platform === 'darwin' ? 'Meta' : 'Control';
@@ -16,6 +17,7 @@ export async function editChecks(h) {
     await commitChecks(h, path);
   }
   await fontChecks(h);
+  await letterChecks(h);
   await guideChecks(h);
   await writtenChecks(h);
 }

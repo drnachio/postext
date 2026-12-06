@@ -220,6 +220,8 @@ export function layoutVerticalTextElement(
   anchoredToElement: boolean,
   seams?: readonly number[],
   chipStyles?: readonly ResolvedChipStyleConfig[],
+  /** The spaces typed where a row begins (see `layoutTextElement`). */
+  typedRows?: ReadonlyMap<number, number>,
 ): ResolvedTextPrimitive[] {
   const flowPin: AnchorResult = { anchorX: pin.anchorY, anchorY: -pin.anchorX, pinX: pin.pinY, pinY: flipPin(pin.pinX) };
   const flowContainer: AnchorReference = { x: container.y, y: -(container.x + container.width), width: container.height, height: container.width };
@@ -240,7 +242,7 @@ export function layoutVerticalTextElement(
       ? { box: { ...el.box, ...(padding ? { padding: { top: padding.right, right: padding.bottom, bottom: padding.left, left: padding.top } } : {}) } }
       : {}),
   };
-  const [main] = withMeasureWritingMode('vertical-rl', () => layoutTextElement(turned, resolvedText, flowPin, flowContainer, dpi, anchoredToElement, chipStyles ? { chipStyles } : {}, seams));
+  const [main] = withMeasureWritingMode('vertical-rl', () => layoutTextElement(turned, resolvedText, flowPin, flowContainer, dpi, anchoredToElement, chipStyles ? { chipStyles } : {}, seams, typedRows));
   return [{ ...main!, x: -(main!.y + main!.height), y: main!.x, width: main!.height, height: main!.width, vertical: true }];
 }
 

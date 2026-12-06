@@ -18,8 +18,10 @@ export interface SourceEdit {
  *    it is in the front matter);
  *  - `paragraph`: it is not inside one paragraph, list item or quotation of
  *    the document's flow;
- *  - `lever`: the paragraph was set longer, shorter or tracked to level a
- *    column;
+ *  - `lever`: the paragraph was set a line longer or shorter to level a
+ *    column, and laid out alone with that lever it does not come out as
+ *    the document has it, or no longer gains or loses the line after the
+ *    edit;
  *  - `alone`: laid out alone, the paragraph does not come out as the
  *    document has it (it wraps a picture, it stands in a frame, its text
  *    depends on the rest of the chapter);

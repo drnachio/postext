@@ -5,7 +5,7 @@ import type { ResourceSelection } from '../../../context/SandboxContext.js';
 import { getSvgTextIndex } from '../../../controls/media/svgTextIndex.js';
 import { svgSourceOffsetToCaret, svgSourceRangeToBoxes, type SvgCharBox } from '../../../controls/media/svgSource.js';
 import { SVG_NS } from './dom.js';
-import { lineEndSpaceAdvance, spaceWidth, plainRangeInLine, sourceToPlainIndex, xForPlainInLine } from './geometry.js';
+import { caretPlaceInLine, lineEndSpaceAdvance, spaceWidth, plainRangeInLine, sourceToPlainIndex } from './geometry.js';
 import { bandCaretTitles, bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
 import { blockFrameMatrix, type FrameAffine } from '../../composed/frameHit.js';
 import { glyphMarks } from './glyphMarks.js';
@@ -407,14 +407,17 @@ function drawOverlayMarks(
       const lineEnd = line.plainEnd;
       if (lineStart === undefined || lineEnd === undefined) continue;
       if (plainCaret < lineStart || plainCaret > lineEnd) continue;
-      let x = xForPlainInLine(caretBlock, line, plainCaret - lineStart, mirrored);
+      // In a superscript or a subscript the caret takes the script's box
+      // (#1816), else the line's.
+      const place = caretPlaceInLine(caretBlock, line, plainCaret - lineStart, mirrored, bandLang, head);
+      let x = place.x;
       // Past the spaces typed at the block's end, which the layout drops (#1714).
       const spaces = selection.spacesBefore ?? 0;
       if (spaces > 0 && plainCaret >= plainLen && caretBlock.sourceEnd !== undefined && head >= caretBlock.sourceEnd) x += spaces * lineEndSpaceAdvance(caretBlock, line, mirrored);
       cursorRect.setAttribute('x', String(x - 1.5));
-      cursorRect.setAttribute('y', String(line.bbox.y));
+      cursorRect.setAttribute('y', String(place.top));
       cursorRect.setAttribute('width', '3');
-      cursorRect.setAttribute('height', String(line.bbox.height));
+      cursorRect.setAttribute('height', String(place.bottom - place.top));
       cursorRect.setAttribute('fill', debug.cursorSync.color.hex);
       setMatrix(cursorRect, matrixOf(caretBlock.id));
       if (cursorActive) {
@@ -512,7 +515,7 @@ function drawOverlayMarks(
         const hi = Math.min(plainTo, lineEnd);
         if (hi <= lo) continue;
         // A bidi line shows the range as the pieces it is painted in.
-        for (const { x1, x2 } of plainRangeInLine(block, line, lo - lineStart, hi - lineStart, mirrored)) {
+        for (const { x1, x2 } of plainRangeInLine(block, line, lo - lineStart, hi - lineStart, mirrored, bandLang)) {
           const rect = document.createElementNS(SVG_NS, 'rect');
           rect.setAttribute('x', String(x1));
           rect.setAttribute('y', String(line.bbox.y));

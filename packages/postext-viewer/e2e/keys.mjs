@@ -6,7 +6,10 @@
 // Then Enter and the key that joins two paragraphs again (#1803), in
 // `keysBreaks.html`, `--breaks` of each at five places of each chapter and
 // of a short one whose links print as codes; `--breaks-only` runs nothing
-// else, `--chapter book:file:locale` names one chapter for it, `--rows`
+// else and `--letters-only` runs the letters alone, `--chapter
+// book:file:locale` names one chapter for both, `--lever` has the page
+// editor type into a paragraph column balancing set a line longer or
+// shorter and tells those keys apart (#1824), `--rows`
 // prints each key, and `--rest 800` has each key wait that many ms after
 // the one before (past half a second the caret blinks when the key comes).
 // CHROME names the browser; else the installed Google Chrome. STILLS
@@ -36,21 +39,25 @@ const perSecond = arg('--per-second', 15);
 const throttle = arg('--throttle', 1);
 const breaks = arg('--breaks', 12);
 const breaksOnly = process.argv.includes('--breaks-only');
+const lettersOnly = process.argv.includes('--letters-only');
+const lever = process.argv.includes('--lever');
 const rest = arg('--rest', 0);
 const named = process.argv.indexOf('--chapter');
 
 const SENTENCE = 'the keeper of the light went down to the quay before the tide and counted the boats that had come in during the night, one by one, ';
 
-const CHAPTERS = [
+/** The chapter `--chapter` names, for the letters and for the breaks. */
+const NAMED = named >= 0
+  ? [Object.fromEntries(process.argv[named + 1].split(':').map((v, i) => [['book', 'chapter', 'locale'][i], v]))]
+  : undefined;
+const CHAPTERS = NAMED ?? [
   { book: 'hongloumeng', chapter: 'chapters/en/028-chapter.md', locale: 'en' },
   { book: 'senales', chapter: 'chapters/es/07-quien-contamina-paga.md', locale: 'es' },
 ];
 /** Where Enter and the join are pressed: the chapters above, and six pages
  *  whose links print as codes beside their notes, with a box across the
  *  columns (four or five passes a build). */
-const BREAK_CHAPTERS = named >= 0
-  ? [Object.fromEntries(process.argv[named + 1].split(':').map((v, i) => [['book', 'chapter', 'locale'][i], v]))]
-  : [...CHAPTERS, { book: 'senales', chapter: 'chapters/es/03-aire.md', locale: 'es' }];
+const BREAK_CHAPTERS = NAMED ?? [...CHAPTERS, { book: 'senales', chapter: 'chapters/es/03-aire.md', locale: 'es' }];
 
 const repo = path.resolve(here, '../../..');
 const server = await createServer({
@@ -136,7 +143,7 @@ async function breaksOn({ book, chapter, locale }, everyTick) {
     told(`${name}, ${t.joins}`, t.keys.filter((k) => k.key === t.joins));
   }
   if (process.argv.includes('--rows')) {
-    for (const t of taken) for (const k of t.keys) console.log(`      ${t.where} ${t.share} ${k.key}: painted ${ms(k.painted)}, on the screen ${ms(k.screen)}, the build ${ms(k.workerMs ?? 0)} in ${k.passes} passes, asked ${ms(k.toPost ?? 0)}, with the page ${ms(k.back ?? 0)}, given ${ms(k.given)}`);
+    for (const t of taken) for (const k of t.keys) console.log(`      ${t.where} ${t.share} ${k.key}: painted ${ms(k.painted)}, on the screen ${ms(k.screen)}, the build ${ms(k.workerMs ?? 0)} in ${k.passes} passes, asked ${ms(k.toPost ?? 0)}, with the page ${ms(k.back ?? 0)}, given ${ms(k.given)}${k.tapes ? `; passes ${k.tapes}` : ''}`);
   }
   const every = taken.flatMap((t) => t.keys);
   told('every Enter', every.filter((k) => k.key === 'Enter'));
@@ -196,7 +203,7 @@ try {
       const edited = await browser.newPage();
       edited.on('pageerror', (e) => { failed = true; console.log('page error:', e.message); });
       await edited.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
-      await edited.goto(`${url}keysEditor.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${aheadOn ? '' : '&ahead=0'}`, { waitUntil: 'networkidle0' });
+      await edited.goto(`${url}keysEditor.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${aheadOn ? '' : '&ahead=0'}${lever ? '&lever=1' : ''}`, { waitUntil: 'networkidle0' });
       await edited.waitForFunction(() => window.ready === true, { timeout: 120_000 });
       const at = await edited.evaluate(() => window.keysEditor.target());
       await edited.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -214,13 +221,17 @@ try {
         const late = told.frames.filter((_, i) => !told.early[i]);
         const of = (xs) => (xs.length === 0 ? 'none' : `${xs.length} keys, median ${ms(pct(xs, 0.5))}, p95 ${ms(pct(xs, 0.95))}, most ${ms(pct(xs, 1))} ms`);
         console.log(`    shown ahead of their layout: ${of(early)}; shown by their layout: ${of(late)}`);
+        if (lever) {
+          const set = (ahead) => told.frames.filter((_, i) => told.levers[i] && told.early[i] === ahead);
+          console.log(`    of them, in a paragraph a balancing lever had set: shown ahead of their layout: ${of(set(true))}; shown by their layout: ${of(set(false))}`);
+        }
       }
       if (told.lost || told.frames.length !== told.keys || told.caretAway > 0) failed = true;
       await edited.close();
     }
   }
-  console.log('Enter and the key that joins two paragraphs again, in the page editor:');
-  for (const where of BREAK_CHAPTERS) {
+  if (!lettersOnly) console.log('Enter and the key that joins two paragraphs again, in the page editor:');
+  for (const where of lettersOnly ? [] : BREAK_CHAPTERS) {
     const pages = await breaksOn(where, false);
     // The same keys where the page's own frames hold the worker's answer
     // back: on the short chapters, whose builds are a few ms.

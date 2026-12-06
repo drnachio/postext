@@ -5,7 +5,7 @@
 
 import { createCanvas, type Canvas } from '@napi-rs/canvas';
 import type { VDTDocument } from 'postext';
-import { buildCover, coverGuideShapes, coverZoneBox, paintGuides, type BuildCoverIssue, type BuiltCover, type CoverSheetKind } from 'postext/production';
+import { buildCover, coverGuideShapes, coverZoneBox, GUIDE_FAMILIES, paintGuides, type BuildCoverIssue, type BuiltCover, type CoverSheetKind } from 'postext/production';
 import { CliError, Options, UsageError } from '../args';
 import type { FontSet } from '../fonts';
 import type { Book } from '../input';
@@ -102,8 +102,9 @@ export async function paintCover(cover: LaidOutCover, zone: string, options: Pai
 /** The whole sheet, bleed or turn-in included and the marks' room cut
  *  off, with the trim, the folds, the safe areas and the platform's
  *  barcode box drawn over it: a proof to check against a printer's
- *  template (#1776). */
-export async function paintCoverProof(cover: LaidOutCover, options: PaintOptions, reporter: Reporter): Promise<Canvas> {
+ *  template (#1776). `bleedEdge` draws the sheet's own edge too, where
+ *  the bleed ends (#1799). */
+export async function paintCoverProof(cover: LaidOutCover, options: PaintOptions, reporter: Reporter, bleedEdge = false): Promise<Canvas> {
   const { doc, built } = cover;
   const painted = await paintPage(cover.book, { doc, page: doc.pages[0]!, position: 1, label: 'cover', chapter: 1 }, options, reporter);
   const scale = options.dpi / (doc.config.page.dpi || 300);
@@ -117,6 +118,6 @@ export async function paintCoverProof(cover: LaidOutCover, options: PaintOptions
   const x0 = Math.max(0, doc.trimOffset) * scale - built.sheet.trim.x * k;
   const y0 = Math.max(0, doc.trimOffset) * scale - built.sheet.trim.y * k;
   g.drawImage(painted, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
-  paintGuides(g, coverGuideShapes(built), k);
+  paintGuides(g, bleedEdge ? coverGuideShapes(built, GUIDE_FAMILIES) : coverGuideShapes(built), k);
   return out;
 }

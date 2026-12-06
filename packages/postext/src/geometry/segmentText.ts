@@ -55,6 +55,69 @@ export function addsHyphen(line: Pick<VDTLine, 'hyphenated' | 'hardHyphen'>): bo
   return line.hyphenated === true && line.hardHyphen !== true;
 }
 
+/** Where a segment stands in its line's plain text (see {@link plainSpans}). */
+export interface PlainSpan {
+  /** Its first plain character, counted from the line's `plainStart`. */
+  start: number;
+  /** The plain characters it stands for, the ones the line does not print
+   *  among them. */
+  len: number;
+  /** The plain characters it prints ({@link segmentPlainLength}). */
+  count: number;
+  /** When `len` is more than `count`: for each plain offset into the
+   *  segment, up to `len`, how many of the characters before it the
+   *  segment prints. */
+  printed?: number[];
+}
+
+/** Whether a segment takes in the characters its line does not print that
+ *  stand beside its own: running text, not a label that is one character. */
+function takesUnprinted(seg: VDTSegment): boolean {
+  return (seg.kind === 'text' || seg.kind === 'space') && !standsForOne(seg) && !seg.warichu;
+}
+
+/**
+ * Where each segment of `line` stands in the line's plain text, the
+ * characters the line does not print counted (`VDTLine.unprinted`, #1815:
+ * an author's soft hyphen or zero-width space). One that stands inside a
+ * segment of text, or right after it, is that segment's; one before a
+ * label that is one character (a reference, a chip) is no segment's, and
+ * the segment starts past it. On a line that prints every character the
+ * spans follow one another by {@link segmentPlainLength}.
+ */
+export function plainSpans(line: Pick<VDTLine, 'segments' | 'unprinted' | 'hyphenated' | 'hardHyphen' | 'repeatedHyphen'>): PlainSpan[] {
+  const segs = line.segments ?? [];
+  const gaps = line.unprinted ?? [];
+  const out: PlainSpan[] = [];
+  let gap = 0;
+  let cum = 0;
+  for (let i = 0; i < segs.length; i++) {
+    const seg = segs[i]!;
+    const count = segmentPlainLength(seg, i === segs.length - 1 && addsHyphen(line), opensWithRepeatedHyphen(line, i));
+    const span: PlainSpan = { start: cum, len: count, count };
+    if (count > 0 && gap < gaps.length) {
+      if (takesUnprinted(seg)) {
+        const held: number[] = [];
+        for (let n = 0; n < count || gaps[gap] === cum + held.length;) {
+          held.push(n);
+          if (gaps[gap] === cum + held.length - 1) gap++;
+          else n++;
+        }
+        if (held.length > count) {
+          span.printed = [...held, count];
+          span.len = held.length;
+        }
+      } else {
+        while (gaps[gap] === cum) { gap++; cum++; }
+        span.start = cum;
+      }
+    }
+    out.push(span);
+    cum += span.len;
+  }
+  return out;
+}
+
 /**
  * A line's segments with the runs of one `:ref` or one note's call painted
  * in pieces (a label in small capitals: one run per case, the later ones

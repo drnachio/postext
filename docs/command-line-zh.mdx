@@ -195,6 +195,7 @@ postext cover book.postext -o front.jpg --dpi 300
 - `--sheet cover|jacket|endpaper-front|endpaper-back`：版面（默认`cover`）。
 - 路径以`.png`、`.jpg`或`.webp`结尾，或给出`--format`时，画出一个区域而不是写PDF：默认是封面，除非`--zone`指定`back`、`spine`、`flapFront`、`flapBack`，或表示整张版面的`sheet`。`--dpi`和`--quality`的用法与`image`相同。
 - `--guides`（与图片路径一起用）：按`--dpi`写出整张版面作为校样，上面画出裁切线、折线、安全区和条码框。
+- `--bleed-guide`（与图片路径一起用）：同样的校样，另外画出出血边缘，即版面的外边缘。只用`--guides`时不画它。
 - `pdf`的选项（`--pdfx`、`--profile`、`--color-space`等）适用于PDF。
 
 封面的检查（书脊太窄不能印字、印张补足增加的空白页、无效的ISBN、超出按需印刷平台范围的页数、销售页面的关键词和简介）作为警告打印出来。

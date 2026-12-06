@@ -2778,8 +2778,10 @@ production
 │   ├─ spineEstimated  true: the spine is a guess, check `spineEstimated` says compare with the template
 │   ├─ spineText       { minPages?, minSpine? } the platform's lettering rule, under the version's
 │   ├─ barcodeBox      { width, height, fromSpine, fromFoot } mm on the back, from its spine edge and foot
-│   └─ listing         ListingRules { platform, keywords?: { max, maxBytes }, description?: { maxChars,
-│                      tags[] }, bannedTerms[] }: front matter keywords/description checked with the cover
+│   └─ listing         ListingRules { platform, keywords?: { max, maxBytes, maxChars, maxLineChars },
+│                      description?: { maxChars, maxBytes, minChars, tags[] }, bannedTerms[] }: front matter
+│                      keywords/description checked with the cover (maxChars, maxLineChars = the keywords as
+│                      one `;` line, maxBytes, minChars = without spaces, and tags: [] = no tag: #1799)
 ├─ papers[]     PaperProfile  a folio paper ({ type, grammage, bulk, … }) + id, name, supplier, commercialName
 └─ collection   { name, isbn?, catalogue?: [{ id, title, resource? }], volume? }
                  isbn: printed beside the barcode of a version with no workIsbn; volume: the catalogue
@@ -2894,13 +2896,17 @@ cover
   `coverBarcodeOutside` (a `cover.barcode` place past the zone's safe area: kept, may be trimmed),
   `coverIsbnInvalid` (the ISBN does not read: no barcode), `pagesOutOfRange`, `spineTextTooFewPages`
   (spine left blank), `spineEstimated`, `coverBarcodeZoneBusy` (design items in the barcode box),
-  `listingKeywordsTooMany|TooLong|Repeated|InTitle|Banned`, `listingDescriptionTooLong|Tag|Link`, and,
-  with no cover built at all,
+  `listingKeywordsTooMany|TooLong|Repeated|InTitle|Banned`, `listingDescriptionTooLong|Tag|Link`,
+  `listingKeywordTooManyChars`, `listingKeywordLineTooLong`, `listingDescriptionTooManyBytes`,
+  `listingDescriptionTooShort` (#1799, under rules that count so: `INGRAM_LISTING` and `LULU_LISTING` of
+  `postext/production` hold IngramSpark's and Lulu's, which the built-in profiles do not carry: copy
+  them into the `listing` of a profile of the book), and, with no cover built at all,
   `coverVersionMissing` (no such version id) and `coverSheetMissing` (the version has no such sheet:
   a jacket asked of a version without `flaps`, an endpaper of a softcover).
 - Output: `postext cover book.postext [--print-version ID] [--sheet cover|jacket|endpaper-front|endpaper-back]
   -o cover.pdf` (or `-o front.jpg [--zone back|spine|…|sheet]`, or `-o proof.png --guides` for the
-  whole sheet with trim, folds, safe areas and barcode box painted); `buildCover` from `postext/production`.
+  whole sheet with trim, folds, safe areas and barcode box painted, `--bleed-guide` for the same proof
+  with the sheet's bleed edge too, #1799); `buildCover` from `postext/production`.
   `--json` adds `cover: { version, sheet, widthMm, heightMm, spineMm }` to the result. The first
   version is the default, and it is also the one Folio binds the book as.
 - `spineText.direction` defaults to `topToBottom` since 1.93; 1.92 rose (`bottomToTop`) when unset.

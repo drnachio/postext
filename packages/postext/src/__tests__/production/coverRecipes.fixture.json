@@ -1,0 +1,1629 @@
+[
+ {
+  "recipe": "cover-text-boxes-anchored",
+  "number": 200,
+  "input": {
+   "config": {
+    "locale": "en",
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 125,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 195,
+      "unit": "mm"
+     },
+     "dpi": 300
+    },
+    "folio": {
+     "paper": {
+      "type": "bookWove",
+      "grammage": 120,
+      "bulk": 2.2,
+      "shade": "#f8f3e8"
+     }
+    },
+    "production": {
+     "bindings": [
+      {
+       "id": "pur",
+       "name": "PUR perfect binding",
+       "style": "perfect",
+       "signature": 16,
+       "measures": {
+        "bleed": 3,
+        "spineAllowance": 0.5
+       }
+      }
+     ],
+     "versions": [
+      {
+       "id": "paperback",
+       "name": "Paperback",
+       "binding": "pur",
+       "isbn": "978-84-0000-200-8",
+       "spineText": {
+        "minSpine": 4.5
+       }
+      }
+     ]
+    },
+    "cover": {
+     "background": {
+      "hex": "#14110f",
+      "model": "hex"
+     },
+     "elements": [
+      {
+       "id": "art",
+       "kind": "image",
+       "zone": "front",
+       "x": 0,
+       "y": -3,
+       "width": 128,
+       "height": 201,
+       "resourceId": "masque",
+       "fit": "cover"
+      }
+     ],
+     "textBoxes": [
+      {
+       "name": "title",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "height": 14
+       },
+       "anchor": {
+        "to": "front",
+        "edge": "top",
+        "y": 8
+       },
+       "maxHeight": 40
+      },
+      {
+       "name": "subtitle",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "height": 9
+       },
+       "anchor": {
+        "to": "title",
+        "edge": "below",
+        "y": 2
+       }
+      },
+      {
+       "name": "author",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "height": 8
+       },
+       "anchor": {
+        "to": "front",
+        "edge": "bottom",
+        "y": -6
+       }
+      },
+      {
+       "name": "blurb",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 94,
+        "height": 50
+       },
+       "anchor": {
+        "to": "back",
+        "edge": "top",
+        "y": 6
+       },
+       "next": "blurb-end"
+      },
+      {
+       "name": "quote",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 94,
+        "height": 24
+       },
+       "anchor": {
+        "to": "blurb",
+        "edge": "below",
+        "y": 5
+       },
+       "verticalAlign": "middle"
+      },
+      {
+       "name": "blurb-end",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 94,
+        "height": 46
+       },
+       "anchor": {
+        "to": "quote",
+        "edge": "below",
+        "y": 5
+       }
+      }
+     ],
+     "barcode": {
+      "edge": "bottom-left"
+     }
+    }
+   },
+   "version": "paperback",
+   "pages": 64,
+   "markdown": ":::frame{slot=\"front\"}\n:::\n\n:::frame{slot=\"title\"}\n:::paragraphs{style=\"cover-title\"}\nThe Masque of the Red Death\n:::\n:::\n\n:::frame{slot=\"subtitle\"}\n:::paragraphs{style=\"cover-subtitle\"}\nand The Oval Portrait\n:::\n:::\n\n:::frame{slot=\"author\"}\n:::paragraphs{style=\"cover-author\"}\nEdgar Allan Poe\n:::\n:::\n\n:::frame{slot=\"blurb\"}\n:::paragraphs{style=\"cover-blurb-first\"}\nWhile a plague empties his country, Prince Prospero shuts himself up with a thousand of his courtiers in a fortified abbey, welds the gates behind them and gives a masked ball in a suite of seven rooms, each hung in one colour and lit through stained glass by a brazier. In the last room, black with windows the colour of blood, stands a clock of ebony that stops the music every hour.\n:::\n\n:::paragraphs{style=\"cover-blurb\"}\nPoe published the tale in *Graham’s Magazine* in May 1842, a month after “Life in Death”, the first version of “The Oval Portrait”. In that one a wounded traveller spends the night in an abandoned château in the Apennines and finds, by candlelight, the portrait of a young woman painted by her husband. The two tales run to some twenty pages together, and each takes place in a single night.\n:::\n\n:::paragraphs{style=\"cover-note\"}\nFrom the Raven Edition of Poe’s works\n:::\n:::\n\n:::frame{slot=\"quote\"}\n:::paragraphs{style=\"cover-quote\"}\nAnd Darkness and Decay and the Red Death held illimitable dominion over all.\n:::\n:::\n",
+   "metadata": {
+    "title": "The Masque of the Red Death",
+    "subtitle": "and The Oval Portrait",
+    "author": "Edgar Allan Poe"
+   },
+   "resources": []
+  },
+  "expected": {
+   "spine": {
+    "pages": 64,
+    "blanks": 0,
+    "block": 8.448,
+    "spine": 8.948,
+    "used": 8.948
+   },
+   "measures": {
+    "spineAllowance": 0.5,
+    "bleed": 3,
+    "hingeScore": 6,
+    "flapWidth": 83.33333333333333,
+    "flapFoldInset": 2,
+    "board": 2,
+    "square": 3,
+    "joint": 7,
+    "turnIn": 15,
+    "boardSetback": 7,
+    "caseSpineAllowance": 0,
+    "roundSpineAllowance": 3,
+    "jacketFoldAllowance": 3,
+    "jacketFlapWidth": 83.33333333333333,
+    "jacketBleed": 3,
+    "endpaperGlueStrip": 5,
+    "endpaperBleed": 3,
+    "safeMargin": 5,
+    "designMargin": 5
+   },
+   "sheet": {
+    "kind": "softcover",
+    "width": 264.948,
+    "height": 200.99999999999997,
+    "trim": {
+     "x": 3,
+     "y": 3,
+     "width": 258.948,
+     "height": 194.99999999999997
+    },
+    "bleed": 3,
+    "zones": [
+     {
+      "name": "back",
+      "rect": {
+       "x": 3,
+       "y": 3,
+       "width": 125,
+       "height": 194.99999999999997
+      },
+      "safe": {
+       "x": 8,
+       "y": 8,
+       "width": 109,
+       "height": 184.99999999999997
+      }
+     },
+     {
+      "name": "spine",
+      "rect": {
+       "x": 128,
+       "y": 3,
+       "width": 8.948,
+       "height": 194.99999999999997
+      },
+      "safe": {
+       "x": 129,
+       "y": 8,
+       "width": 6.948,
+       "height": 184.99999999999997
+      }
+     },
+     {
+      "name": "front",
+      "rect": {
+       "x": 136.948,
+       "y": 3,
+       "width": 125,
+       "height": 194.99999999999997
+      },
+      "safe": {
+       "x": 147.948,
+       "y": 8,
+       "width": 109,
+       "height": 184.99999999999997
+      }
+     }
+    ],
+    "lines": [
+     {
+      "x": 122,
+      "kind": "score"
+     },
+     {
+      "x": 128,
+      "kind": "fold"
+     },
+     {
+      "x": 136.948,
+      "kind": "fold"
+     },
+     {
+      "x": 142.948,
+      "kind": "score"
+     }
+    ],
+    "spine": 8.948
+   },
+   "barcodeBox": null,
+   "guides": [
+    {
+     "family": "trim",
+     "kind": "rect",
+     "rect": {
+      "x": 3,
+      "y": 3,
+      "width": 258.948,
+      "height": 194.99999999999997
+     }
+    },
+    {
+     "family": "folds",
+     "kind": "line",
+     "x1": 122,
+     "y1": 3,
+     "x2": 122,
+     "y2": 197.99999999999997
+    },
+    {
+     "family": "folds",
+     "kind": "line",
+     "x1": 128,
+     "y1": 3,
+     "x2": 128,
+     "y2": 197.99999999999997
+    },
+    {
+     "family": "folds",
+     "kind": "line",
+     "x1": 136.948,
+     "y1": 3,
+     "x2": 136.948,
+     "y2": 197.99999999999997
+    },
+    {
+     "family": "folds",
+     "kind": "line",
+     "x1": 142.948,
+     "y1": 3,
+     "x2": 142.948,
+     "y2": 197.99999999999997
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 8,
+      "y": 8,
+      "width": 109,
+      "height": 184.99999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 129,
+      "y": 8,
+      "width": 6.948,
+      "height": 184.99999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 147.948,
+      "y": 8,
+      "width": 109,
+      "height": 184.99999999999997
+     },
+     "dashed": true
+    }
+   ],
+   "issues": [],
+   "page": "5306:515bc754"
+  }
+ },
+ {
+  "recipe": "kdp-paperback-cover-wrap",
+  "number": 225,
+  "input": {
+   "config": {
+    "locale": "en-gb",
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 152.4,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 228.6,
+      "unit": "mm"
+     },
+     "dpi": 300
+    },
+    "production": {
+     "versions": [
+      {
+       "id": "kdp",
+       "name": "KDP paperback",
+       "binding": "kdp-paperback-cream",
+       "barcodeBy": "printer"
+      }
+     ]
+    },
+    "cover": {
+     "background": {
+      "hex": "#1d1f17",
+      "model": "hex"
+     },
+     "elements": [
+      {
+       "id": "art",
+       "kind": "image",
+       "zone": "front",
+       "x": 0,
+       "y": 64,
+       "width": 155.6,
+       "height": 168,
+       "resourceId": "orchard",
+       "fit": "cover"
+      }
+     ],
+     "verticalAlign": {
+      "back": "middle"
+     },
+     "textBoxes": [
+      {
+       "name": "author",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 130,
+        "height": 8
+       },
+       "anchor": {
+        "to": "front",
+        "edge": "top",
+        "y": 10
+       }
+      },
+      {
+       "name": "title",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 140,
+        "height": 22
+       },
+       "anchor": {
+        "to": "author",
+        "edge": "below",
+        "y": 3
+       }
+      },
+      {
+       "name": "subtitle",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 130,
+        "height": 9
+       },
+       "anchor": {
+        "to": "title",
+        "edge": "below",
+        "y": 1
+       }
+      }
+     ]
+    }
+   },
+   "version": "kdp",
+   "pages": 248,
+   "markdown": ":::frame{slot=\"front\"}\n:::\n\n:::frame{slot=\"author\"}\n:::paragraphs{style=\"cover-author\"}\nJuan Valera\n:::\n:::\n\n:::frame{slot=\"title\"}\n:::paragraphs{style=\"cover-title\"}\nPepita Ximenez\n:::\n:::\n\n:::frame{slot=\"subtitle\"}\n:::paragraphs{style=\"cover-subtitle\"}\nA novel\n:::\n:::\n\n:::frame{slot=\"back\"}\n:::paragraphs{style=\"cover-blurb-first\"}\nLuis de Vargas is twenty-two and has spent ten years in a seminary. He comes home to his father’s village in Andalusia for a few weeks before he is ordained, and writes to his uncle, the dean, about the orchards, the visits and the dinners given in his honour.\n:::\n\n:::paragraphs{style=\"cover-blurb\"}\nMore and more his letters are about Pepita, a widow of twenty whom the whole village watches, and whom his father, at fifty-five, means to marry.\n:::\n\n:::paragraphs{style=\"cover-quote\"}\nEvery one says she is very beautiful.\n:::\n\n:::paragraphs{style=\"cover-blurb\"}\nJuan Valera wrote the novel in 1874, at fifty, after years as a diplomat in Naples, Lisbon, Rio de Janeiro and Saint Petersburg. It was his first, and the one Spain still reads.\n:::\n\n:::paragraphs{style=\"cover-note\"}\nIn the English translation of 1886\n:::\n:::\n",
+   "metadata": {
+    "title": "Pepita Ximenez",
+    "subtitle": "A novel",
+    "author": "Juan Valera",
+    "keywords": [
+     "nineteenth-century Spanish novel",
+     "epistolary novel",
+     "Andalusian village life",
+     "seminarian in love",
+     "young widow romance",
+     "Spanish realism in translation",
+     "classic love story"
+    ],
+    "description": "<p>Luis de Vargas is twenty-two and has spent ten years in a seminary. Home in his father’s Andalusian village for a few weeks before he is ordained, he writes to his uncle, the dean, about orchards, visits and dinners, and more and more about Pepita, the young widow his father means to marry.</p><p><b>Juan Valera</b> published <i>Pepita Jiménez</i> in Madrid in 1874. This is the English translation D. Appleton printed in New York in 1886.</p>"
+   },
+   "resources": []
+  },
+  "expected": {
+   "spine": {
+    "pages": 248,
+    "blanks": 0,
+    "block": 15.748000000000001,
+    "spine": 15.748000000000001,
+    "used": 15.748000000000001
+   },
+   "measures": {
+    "spineAllowance": 0,
+    "bleed": 3.175,
+    "hingeScore": 0,
+    "flapWidth": 101.6,
+    "flapFoldInset": 2,
+    "board": 2.5,
+    "square": 3,
+    "joint": 7,
+    "turnIn": 15,
+    "boardSetback": 7,
+    "caseSpineAllowance": 0,
+    "roundSpineAllowance": 3,
+    "jacketFoldAllowance": 3,
+    "jacketFlapWidth": 101.6,
+    "jacketBleed": 3,
+    "endpaperGlueStrip": 5,
+    "endpaperBleed": 3,
+    "safeMargin": 3.175,
+    "designMargin": 5,
+    "spineSafe": 1.5875
+   },
+   "sheet": {
+    "kind": "softcover",
+    "width": 326.898,
+    "height": 234.95,
+    "trim": {
+     "x": 3.175,
+     "y": 3.175,
+     "width": 320.548,
+     "height": 228.6
+    },
+    "bleed": 3.175,
+    "zones": [
+     {
+      "name": "back",
+      "rect": {
+       "x": 3.175,
+       "y": 3.175,
+       "width": 152.4,
+       "height": 228.6
+      },
+      "safe": {
+       "x": 6.35,
+       "y": 6.35,
+       "width": 146.04999999999998,
+       "height": 222.24999999999997
+      }
+     },
+     {
+      "name": "spine",
+      "rect": {
+       "x": 155.57500000000002,
+       "y": 3.175,
+       "width": 15.748000000000001,
+       "height": 228.6
+      },
+      "safe": {
+       "x": 157.16250000000002,
+       "y": 6.35,
+       "width": 12.573,
+       "height": 222.24999999999997
+      }
+     },
+     {
+      "name": "front",
+      "rect": {
+       "x": 171.323,
+       "y": 3.175,
+       "width": 152.4,
+       "height": 228.6
+      },
+      "safe": {
+       "x": 174.49800000000002,
+       "y": 6.35,
+       "width": 146.04999999999998,
+       "height": 222.24999999999997
+      }
+     }
+    ],
+    "lines": [
+     {
+      "x": 155.57500000000002,
+      "kind": "fold"
+     },
+     {
+      "x": 171.323,
+      "kind": "fold"
+     }
+    ],
+    "spine": 15.748000000000001
+   },
+   "barcodeBox": {
+    "x": 98.42500000000003,
+    "y": 194.94500000000002,
+    "width": 50.8,
+    "height": 30.479999999999997
+   },
+   "guides": [
+    {
+     "family": "trim",
+     "kind": "rect",
+     "rect": {
+      "x": 3.175,
+      "y": 3.175,
+      "width": 320.548,
+      "height": 228.6
+     }
+    },
+    {
+     "family": "folds",
+     "kind": "line",
+     "x1": 155.575,
+     "y1": 3.175,
+     "x2": 155.575,
+     "y2": 231.775
+    },
+    {
+     "family": "folds",
+     "kind": "line",
+     "x1": 171.323,
+     "y1": 3.175,
+     "x2": 171.323,
+     "y2": 231.775
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 6.35,
+      "y": 6.35,
+      "width": 146.04999999999998,
+      "height": 222.24999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 157.16250000000002,
+      "y": 6.35,
+      "width": 12.573,
+      "height": 222.24999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 174.49800000000002,
+      "y": 6.35,
+      "width": 146.04999999999998,
+      "height": 222.24999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "barcode",
+     "kind": "rect",
+     "rect": {
+      "x": 98.42500000000003,
+      "y": 194.94500000000002,
+      "width": 50.8,
+      "height": 30.479999999999997
+     },
+     "filled": true
+    }
+   ],
+   "issues": [],
+   "page": "3983:8cd1fc4d"
+  }
+ },
+ {
+  "recipe": "one-cover-three-printers",
+  "number": 226,
+  "input": {
+   "config": {
+    "locale": "en-gb",
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 152.4,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 228.6,
+      "unit": "mm"
+     },
+     "dpi": 300
+    },
+    "production": {
+     "versions": [
+      {
+       "id": "kdp",
+       "name": "KDP hardcover",
+       "binding": "kdp-hardcover-cream",
+       "barcodeBy": "printer"
+      },
+      {
+       "id": "ingram",
+       "name": "IngramSpark paperback",
+       "binding": "ingramspark-paperback-creme",
+       "isbn": "978-84-0000-226-8"
+      },
+      {
+       "id": "lulu",
+       "name": "Lulu casewrap",
+       "binding": "lulu-casewrap"
+      }
+     ]
+    },
+    "cover": {
+     "background": {
+      "hex": "#5a2016",
+      "model": "hex"
+     },
+     "image": {
+      "resourceId": "socartes",
+      "area": "front"
+     },
+     "verticalAlign": {
+      "back": "middle"
+     },
+     "textBoxes": [
+      {
+       "name": "title",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 130,
+        "height": 24
+       },
+       "anchor": {
+        "to": "front",
+        "edge": "top",
+        "y": 12
+       }
+      },
+      {
+       "name": "author",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 120,
+        "height": 9
+       },
+       "anchor": {
+        "to": "front",
+        "edge": "bottom",
+        "y": -10
+       }
+      }
+     ]
+    }
+   },
+   "version": "kdp",
+   "pages": 212,
+   "markdown": ":::frame{slot=\"front\"}\n:::\n\n:::frame{slot=\"title\"}\n:::paragraphs{style=\"cover-title\"}\nMarianela\n:::\n:::\n\n:::frame{slot=\"author\"}\n:::paragraphs{style=\"cover-author\"}\nB. Pérez Galdós\n:::\n:::\n\n:::frame{slot=\"back\"}\n:::paragraphs{style=\"cover-blurb-first\"}\nAt nightfall the eye surgeon Teodoro Golfín loses his way among the iron mines of Socartes, in the north of Spain, and is led out of the pits by Pablo, a young man blind from birth who knows every path by heart.\n:::\n\n:::paragraphs{style=\"cover-blurb\"}\nPablo’s guide is Nela, a small orphan girl the mining families keep out of charity. She tells him every day what the world looks like, and he believes her when she says it is beautiful. Golfín means to give him his sight.\n:::\n\n:::paragraphs{style=\"cover-quote\"}\nI am blind, it is true, Señor.\n:::\n\n:::paragraphs{style=\"cover-note\"}\nIn Clara Bell’s translation of 1883\n:::\n:::\n",
+   "metadata": {
+    "title": "Marianela",
+    "subtitle": "A novel",
+    "author": "B. Pérez Galdós",
+    "keywords": [
+     "nineteenth-century Spanish novel",
+     "blind young man",
+     "mining village in northern Spain",
+     "orphan girl",
+     "Cantabria fiction",
+     "Spanish realism in translation",
+     "tragic love story"
+    ],
+    "description": "<p>Teodoro Golfín, an eye surgeon back from the Americas, loses his way at nightfall among the iron mines of Socartes and is led out by Pablo, a blind young man who knows every path. Pablo’s guide is Nela, a small orphan girl the mining families keep out of charity, who tells him every day what the world looks like.</p><p><b>Benito Pérez Galdós</b> published <i>Marianela</i> in 1878. This is Clara Bell’s translation of 1883.</p>"
+   },
+   "resources": []
+  },
+  "expected": {
+   "spine": {
+    "pages": 212,
+    "blanks": 0,
+    "block": 13.462,
+    "spine": 13.462,
+    "used": 13.462,
+    "caseSpine": 18.262
+   },
+   "measures": {
+    "spineAllowance": 0,
+    "bleed": 3,
+    "hingeScore": 0,
+    "flapWidth": 101.6,
+    "flapFoldInset": 2,
+    "board": 2,
+    "square": 3,
+    "joint": 0,
+    "turnIn": 15,
+    "boardSetback": -2,
+    "caseSpineAllowance": 0.8,
+    "roundSpineAllowance": 3,
+    "jacketFoldAllowance": 3,
+    "jacketFlapWidth": 101.6,
+    "jacketBleed": 3,
+    "endpaperGlueStrip": 5,
+    "endpaperBleed": 3,
+    "safeMargin": 1.1749999999999998,
+    "designMargin": 5,
+    "spineSafe": 1.5875,
+    "hingeClear": 10
+   },
+   "sheet": {
+    "kind": "case",
+    "width": 363.062,
+    "height": 264.6,
+    "trim": {
+     "x": 15,
+     "y": 15,
+     "width": 333.062,
+     "height": 234.6
+    },
+    "bleed": 15,
+    "zones": [
+     {
+      "name": "back",
+      "rect": {
+       "x": 15,
+       "y": 15,
+       "width": 157.4,
+       "height": 234.6
+      },
+      "safe": {
+       "x": 18.175,
+       "y": 18.175,
+       "width": 143.04999999999998,
+       "height": 228.24999999999997
+      }
+     },
+     {
+      "name": "jointBack",
+      "rect": {
+       "x": 172.4,
+       "y": 15,
+       "width": 0,
+       "height": 234.6
+      },
+      "safe": {
+       "x": 173.57500000000002,
+       "y": 18.175,
+       "width": 0,
+       "height": 228.24999999999997
+      }
+     },
+     {
+      "name": "spine",
+      "rect": {
+       "x": 172.4,
+       "y": 15,
+       "width": 18.262,
+       "height": 234.6
+      },
+      "safe": {
+       "x": 173.9875,
+       "y": 18.175,
+       "width": 15.087000000000002,
+       "height": 228.24999999999997
+      }
+     },
+     {
+      "name": "jointFront",
+      "rect": {
+       "x": 190.662,
+       "y": 15,
+       "width": 0,
+       "height": 234.6
+      },
+      "safe": {
+       "x": 191.83700000000002,
+       "y": 18.175,
+       "width": 0,
+       "height": 228.24999999999997
+      }
+     },
+     {
+      "name": "front",
+      "rect": {
+       "x": 190.662,
+       "y": 15,
+       "width": 157.4,
+       "height": 234.6
+      },
+      "safe": {
+       "x": 201.83700000000002,
+       "y": 18.175,
+       "width": 143.04999999999998,
+       "height": 228.24999999999997
+      }
+     }
+    ],
+    "lines": [
+     {
+      "x": 15,
+      "kind": "fold"
+     },
+     {
+      "x": 172.4,
+      "kind": "joint"
+     },
+     {
+      "x": 172.4,
+      "kind": "joint"
+     },
+     {
+      "x": 190.662,
+      "kind": "joint"
+     },
+     {
+      "x": 190.662,
+      "kind": "joint"
+     },
+     {
+      "x": 348.062,
+      "kind": "fold"
+     }
+    ],
+    "spine": 18.262
+   },
+   "barcodeBox": {
+    "x": 105.25000000000001,
+    "y": 214.816,
+    "width": 50.8,
+    "height": 30.479999999999997
+   },
+   "guides": [
+    {
+     "family": "trim",
+     "kind": "rect",
+     "rect": {
+      "x": 15,
+      "y": 15,
+      "width": 333.062,
+      "height": 234.6
+     }
+    },
+    {
+     "family": "folds",
+     "kind": "line",
+     "x1": 172.4,
+     "y1": 15,
+     "x2": 172.4,
+     "y2": 249.6
+    },
+    {
+     "family": "folds",
+     "kind": "line",
+     "x1": 190.662,
+     "y1": 15,
+     "x2": 190.662,
+     "y2": 249.6
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 18.175,
+      "y": 18.175,
+      "width": 143.04999999999998,
+      "height": 228.24999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 173.57500000000002,
+      "y": 18.175,
+      "width": 0,
+      "height": 228.24999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 173.9875,
+      "y": 18.175,
+      "width": 15.087000000000002,
+      "height": 228.24999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 191.83700000000002,
+      "y": 18.175,
+      "width": 0,
+      "height": 228.24999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 201.83700000000002,
+      "y": 18.175,
+      "width": 143.04999999999998,
+      "height": 228.24999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "barcode",
+     "kind": "rect",
+     "rect": {
+      "x": 105.25000000000001,
+      "y": 214.816,
+      "width": 50.8,
+      "height": 30.479999999999997
+     },
+     "filled": true
+    }
+   ],
+   "issues": [],
+   "page": "3528:9457c8bf"
+  }
+ },
+ {
+  "recipe": "one-cover-three-printers",
+  "number": 226,
+  "input": {
+   "config": {
+    "locale": "en-gb",
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 152.4,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 228.6,
+      "unit": "mm"
+     },
+     "dpi": 300
+    },
+    "production": {
+     "versions": [
+      {
+       "id": "kdp",
+       "name": "KDP hardcover",
+       "binding": "kdp-hardcover-cream",
+       "barcodeBy": "printer"
+      },
+      {
+       "id": "ingram",
+       "name": "IngramSpark paperback",
+       "binding": "ingramspark-paperback-creme",
+       "isbn": "978-84-0000-226-8"
+      },
+      {
+       "id": "lulu",
+       "name": "Lulu casewrap",
+       "binding": "lulu-casewrap"
+      }
+     ]
+    },
+    "cover": {
+     "background": {
+      "hex": "#5a2016",
+      "model": "hex"
+     },
+     "image": {
+      "resourceId": "socartes",
+      "area": "front"
+     },
+     "verticalAlign": {
+      "back": "middle"
+     },
+     "textBoxes": [
+      {
+       "name": "title",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 130,
+        "height": 24
+       },
+       "anchor": {
+        "to": "front",
+        "edge": "top",
+        "y": 12
+       }
+      },
+      {
+       "name": "author",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 120,
+        "height": 9
+       },
+       "anchor": {
+        "to": "front",
+        "edge": "bottom",
+        "y": -10
+       }
+      }
+     ]
+    }
+   },
+   "version": "ingram",
+   "pages": 212,
+   "markdown": ":::frame{slot=\"front\"}\n:::\n\n:::frame{slot=\"title\"}\n:::paragraphs{style=\"cover-title\"}\nMarianela\n:::\n:::\n\n:::frame{slot=\"author\"}\n:::paragraphs{style=\"cover-author\"}\nB. Pérez Galdós\n:::\n:::\n\n:::frame{slot=\"back\"}\n:::paragraphs{style=\"cover-blurb-first\"}\nAt nightfall the eye surgeon Teodoro Golfín loses his way among the iron mines of Socartes, in the north of Spain, and is led out of the pits by Pablo, a young man blind from birth who knows every path by heart.\n:::\n\n:::paragraphs{style=\"cover-blurb\"}\nPablo’s guide is Nela, a small orphan girl the mining families keep out of charity. She tells him every day what the world looks like, and he believes her when she says it is beautiful. Golfín means to give him his sight.\n:::\n\n:::paragraphs{style=\"cover-quote\"}\nI am blind, it is true, Señor.\n:::\n\n:::paragraphs{style=\"cover-note\"}\nIn Clara Bell’s translation of 1883\n:::\n:::\n",
+   "metadata": {
+    "title": "Marianela",
+    "subtitle": "A novel",
+    "author": "B. Pérez Galdós",
+    "keywords": [
+     "nineteenth-century Spanish novel",
+     "blind young man",
+     "mining village in northern Spain",
+     "orphan girl",
+     "Cantabria fiction",
+     "Spanish realism in translation",
+     "tragic love story"
+    ],
+    "description": "<p>Teodoro Golfín, an eye surgeon back from the Americas, loses his way at nightfall among the iron mines of Socartes and is led out by Pablo, a blind young man who knows every path. Pablo’s guide is Nela, a small orphan girl the mining families keep out of charity, who tells him every day what the world looks like.</p><p><b>Benito Pérez Galdós</b> published <i>Marianela</i> in 1878. This is Clara Bell’s translation of 1883.</p>"
+   },
+   "resources": []
+  },
+  "expected": {
+   "spine": {
+    "pages": 212,
+    "blanks": 0,
+    "block": 12.127927927927928,
+    "spine": 12.127927927927928,
+    "used": 12.127927927927928
+   },
+   "measures": {
+    "spineAllowance": 0,
+    "bleed": 3.175,
+    "hingeScore": 0,
+    "flapWidth": 101.6,
+    "flapFoldInset": 2,
+    "board": 2.5,
+    "square": 3,
+    "joint": 7,
+    "turnIn": 15,
+    "boardSetback": 7,
+    "caseSpineAllowance": 0,
+    "roundSpineAllowance": 3,
+    "jacketFoldAllowance": 3,
+    "jacketFlapWidth": 101.6,
+    "jacketBleed": 3,
+    "endpaperGlueStrip": 5,
+    "endpaperBleed": 3,
+    "safeMargin": 6.35,
+    "designMargin": 5
+   },
+   "sheet": {
+    "kind": "softcover",
+    "width": 323.277927927928,
+    "height": 234.95,
+    "trim": {
+     "x": 3.175,
+     "y": 3.175,
+     "width": 316.92792792792795,
+     "height": 228.6
+    },
+    "bleed": 3.175,
+    "zones": [
+     {
+      "name": "back",
+      "rect": {
+       "x": 3.175,
+       "y": 3.175,
+       "width": 152.4,
+       "height": 228.6
+      },
+      "safe": {
+       "x": 9.524999999999999,
+       "y": 9.524999999999999,
+       "width": 139.70000000000002,
+       "height": 215.9
+      }
+     },
+     {
+      "name": "spine",
+      "rect": {
+       "x": 155.57500000000002,
+       "y": 3.175,
+       "width": 12.127927927927928,
+       "height": 228.6
+      },
+      "safe": {
+       "x": 157.57500000000002,
+       "y": 9.524999999999999,
+       "width": 8.127927927927928,
+       "height": 215.9
+      }
+     },
+     {
+      "name": "front",
+      "rect": {
+       "x": 167.70292792792793,
+       "y": 3.175,
+       "width": 152.4,
+       "height": 228.6
+      },
+      "safe": {
+       "x": 174.05292792792793,
+       "y": 9.524999999999999,
+       "width": 139.70000000000002,
+       "height": 215.9
+      }
+     }
+    ],
+    "lines": [
+     {
+      "x": 155.57500000000002,
+      "kind": "fold"
+     },
+     {
+      "x": 167.70292792792793,
+      "kind": "fold"
+     }
+    ],
+    "spine": 12.127927927927928
+   },
+   "barcodeBox": null,
+   "guides": [
+    {
+     "family": "trim",
+     "kind": "rect",
+     "rect": {
+      "x": 3.175,
+      "y": 3.175,
+      "width": 316.92792792792795,
+      "height": 228.6
+     }
+    },
+    {
+     "family": "folds",
+     "kind": "line",
+     "x1": 155.575,
+     "y1": 3.175,
+     "x2": 155.575,
+     "y2": 231.775
+    },
+    {
+     "family": "folds",
+     "kind": "line",
+     "x1": 167.703,
+     "y1": 3.175,
+     "x2": 167.703,
+     "y2": 231.775
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 9.524999999999999,
+      "y": 9.524999999999999,
+      "width": 139.70000000000002,
+      "height": 215.9
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 157.57500000000002,
+      "y": 9.524999999999999,
+      "width": 8.127927927927928,
+      "height": 215.9
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 174.05292792792793,
+      "y": 9.524999999999999,
+      "width": 139.70000000000002,
+      "height": 215.9
+     },
+     "dashed": true
+    }
+   ],
+   "issues": [
+    {
+     "kind": "spineEstimated",
+     "profile": "ingramspark-paperback-creme",
+     "spine": 12.127927927927928
+    }
+   ],
+   "page": "3780:b86546c1"
+  }
+ },
+ {
+  "recipe": "one-cover-three-printers",
+  "number": 226,
+  "input": {
+   "config": {
+    "locale": "en-gb",
+    "page": {
+     "sizePreset": "custom",
+     "width": {
+      "value": 152.4,
+      "unit": "mm"
+     },
+     "height": {
+      "value": 228.6,
+      "unit": "mm"
+     },
+     "dpi": 300
+    },
+    "production": {
+     "versions": [
+      {
+       "id": "kdp",
+       "name": "KDP hardcover",
+       "binding": "kdp-hardcover-cream",
+       "barcodeBy": "printer"
+      },
+      {
+       "id": "ingram",
+       "name": "IngramSpark paperback",
+       "binding": "ingramspark-paperback-creme",
+       "isbn": "978-84-0000-226-8"
+      },
+      {
+       "id": "lulu",
+       "name": "Lulu casewrap",
+       "binding": "lulu-casewrap"
+      }
+     ]
+    },
+    "cover": {
+     "background": {
+      "hex": "#5a2016",
+      "model": "hex"
+     },
+     "image": {
+      "resourceId": "socartes",
+      "area": "front"
+     },
+     "verticalAlign": {
+      "back": "middle"
+     },
+     "textBoxes": [
+      {
+       "name": "title",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 130,
+        "height": 24
+       },
+       "anchor": {
+        "to": "front",
+        "edge": "top",
+        "y": 12
+       }
+      },
+      {
+       "name": "author",
+       "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 120,
+        "height": 9
+       },
+       "anchor": {
+        "to": "front",
+        "edge": "bottom",
+        "y": -10
+       }
+      }
+     ]
+    }
+   },
+   "version": "lulu",
+   "pages": 212,
+   "markdown": ":::frame{slot=\"front\"}\n:::\n\n:::frame{slot=\"title\"}\n:::paragraphs{style=\"cover-title\"}\nMarianela\n:::\n:::\n\n:::frame{slot=\"author\"}\n:::paragraphs{style=\"cover-author\"}\nB. Pérez Galdós\n:::\n:::\n\n:::frame{slot=\"back\"}\n:::paragraphs{style=\"cover-blurb-first\"}\nAt nightfall the eye surgeon Teodoro Golfín loses his way among the iron mines of Socartes, in the north of Spain, and is led out of the pits by Pablo, a young man blind from birth who knows every path by heart.\n:::\n\n:::paragraphs{style=\"cover-blurb\"}\nPablo’s guide is Nela, a small orphan girl the mining families keep out of charity. She tells him every day what the world looks like, and he believes her when she says it is beautiful. Golfín means to give him his sight.\n:::\n\n:::paragraphs{style=\"cover-quote\"}\nI am blind, it is true, Señor.\n:::\n\n:::paragraphs{style=\"cover-note\"}\nIn Clara Bell’s translation of 1883\n:::\n:::\n",
+   "metadata": {
+    "title": "Marianela",
+    "subtitle": "A novel",
+    "author": "B. Pérez Galdós",
+    "keywords": [
+     "nineteenth-century Spanish novel",
+     "blind young man",
+     "mining village in northern Spain",
+     "orphan girl",
+     "Cantabria fiction",
+     "Spanish realism in translation",
+     "tragic love story"
+    ],
+    "description": "<p>Teodoro Golfín, an eye surgeon back from the Americas, loses his way at nightfall among the iron mines of Socartes and is led out by Pablo, a blind young man who knows every path. Pablo’s guide is Nela, a small orphan girl the mining families keep out of charity, who tells him every day what the world looks like.</p><p><b>Benito Pérez Galdós</b> published <i>Marianela</i> in 1878. This is Clara Bell’s translation of 1883.</p>"
+   },
+   "resources": []
+  },
+  "expected": {
+   "spine": {
+    "pages": 212,
+    "blanks": 0,
+    "block": 11.925,
+    "spine": 19.049999999999997,
+    "used": 19.049999999999997,
+    "caseSpine": 19.049999999999997
+   },
+   "measures": {
+    "spineAllowance": 0.5,
+    "bleed": 3,
+    "hingeScore": 0,
+    "flapWidth": 101.6,
+    "flapFoldInset": 2,
+    "board": 2,
+    "square": 3.175,
+    "joint": 0,
+    "turnIn": 19.049999999999997,
+    "boardSetback": 0,
+    "caseSpineAllowance": 0,
+    "roundSpineAllowance": 3,
+    "jacketFoldAllowance": 3,
+    "jacketFlapWidth": 101.6,
+    "jacketBleed": 3,
+    "endpaperGlueStrip": 5,
+    "endpaperBleed": 3,
+    "safeMargin": 3.175,
+    "designMargin": 5,
+    "spineSafe": 3.175,
+    "hingeClear": 6.35
+   },
+   "sheet": {
+    "kind": "case",
+    "width": 368.30000000000007,
+    "height": 273.04999999999995,
+    "trim": {
+     "x": 19.049999999999997,
+     "y": 19.049999999999997,
+     "width": 330.20000000000005,
+     "height": 234.95
+    },
+    "bleed": 19.049999999999997,
+    "zones": [
+     {
+      "name": "back",
+      "rect": {
+       "x": 19.049999999999997,
+       "y": 19.049999999999997,
+       "width": 155.57500000000002,
+       "height": 234.95
+      },
+      "safe": {
+       "x": 24.224999999999998,
+       "y": 24.224999999999998,
+       "width": 140.875,
+       "height": 224.59999999999997
+      }
+     },
+     {
+      "name": "jointBack",
+      "rect": {
+       "x": 174.625,
+       "y": 19.049999999999997,
+       "width": 0,
+       "height": 234.95
+      },
+      "safe": {
+       "x": 177.8,
+       "y": 24.224999999999998,
+       "width": 0,
+       "height": 224.59999999999997
+      }
+     },
+     {
+      "name": "spine",
+      "rect": {
+       "x": 174.625,
+       "y": 19.049999999999997,
+       "width": 19.049999999999997,
+       "height": 234.95
+      },
+      "safe": {
+       "x": 177.8,
+       "y": 24.224999999999998,
+       "width": 12.699999999999996,
+       "height": 224.59999999999997
+      }
+     },
+     {
+      "name": "jointFront",
+      "rect": {
+       "x": 193.675,
+       "y": 19.049999999999997,
+       "width": 0,
+       "height": 234.95
+      },
+      "safe": {
+       "x": 196.85000000000002,
+       "y": 24.224999999999998,
+       "width": 0,
+       "height": 224.59999999999997
+      }
+     },
+     {
+      "name": "front",
+      "rect": {
+       "x": 193.675,
+       "y": 19.049999999999997,
+       "width": 155.57500000000002,
+       "height": 234.95
+      },
+      "safe": {
+       "x": 203.20000000000002,
+       "y": 24.224999999999998,
+       "width": 140.875,
+       "height": 224.59999999999997
+      }
+     }
+    ],
+    "lines": [
+     {
+      "x": 19.049999999999997,
+      "kind": "fold"
+     },
+     {
+      "x": 174.625,
+      "kind": "joint"
+     },
+     {
+      "x": 174.625,
+      "kind": "joint"
+     },
+     {
+      "x": 193.675,
+      "kind": "joint"
+     },
+     {
+      "x": 193.675,
+      "kind": "joint"
+     },
+     {
+      "x": 349.25000000000006,
+      "kind": "fold"
+     }
+    ],
+    "spine": 19.049999999999997
+   },
+   "barcodeBox": null,
+   "guides": [
+    {
+     "family": "trim",
+     "kind": "rect",
+     "rect": {
+      "x": 19.049999999999997,
+      "y": 19.049999999999997,
+      "width": 330.20000000000005,
+      "height": 234.95
+     }
+    },
+    {
+     "family": "folds",
+     "kind": "line",
+     "x1": 174.625,
+     "y1": 19.049999999999997,
+     "x2": 174.625,
+     "y2": 254
+    },
+    {
+     "family": "folds",
+     "kind": "line",
+     "x1": 193.675,
+     "y1": 19.049999999999997,
+     "x2": 193.675,
+     "y2": 254
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 24.224999999999998,
+      "y": 24.224999999999998,
+      "width": 140.875,
+      "height": 224.59999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 177.8,
+      "y": 24.224999999999998,
+      "width": 0,
+      "height": 224.59999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 177.8,
+      "y": 24.224999999999998,
+      "width": 12.699999999999996,
+      "height": 224.59999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 196.85000000000002,
+      "y": 24.224999999999998,
+      "width": 0,
+      "height": 224.59999999999997
+     },
+     "dashed": true
+    },
+    {
+     "family": "safe",
+     "kind": "rect",
+     "rect": {
+      "x": 203.20000000000002,
+      "y": 24.224999999999998,
+      "width": 140.875,
+      "height": 224.59999999999997
+     },
+     "dashed": true
+    }
+   ],
+   "issues": [],
+   "page": "3529:752898ce"
+  }
+ }
+]
