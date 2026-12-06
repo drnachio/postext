@@ -1,0 +1,48 @@
+---
+title: "Dos cursors en una mateixa pàgina"
+summary: "Una capa del lloc dibuixa el cursor d'una altra autora a les pàgines d'un editor de pàgines, i mapOffset l'actualitza a cada edició, les teves i les seves."
+plain: "Un capítol que escriuen dues persones, en pàgines reals. La teva ratlla que parpelleja és verda. La de l'altra autora és taronja, amb el seu nom en una bandereta. Quan afegeixes paraules més amunt, la seva ratlla baixa amb el seu text."
+description: "Cursors col·laboratius en pàgines maquetades: l'editor de postext-viewer, una capa del lloc que pinta el cursor de l'altra autora i mapOffset a cada canvi."
+question: "Com mostro on escriu una altra persona a la mateixa pàgina, i ho mantinc bé mentre teclejo?"
+aliases: ["edició col·laborativa", "cursor remot", "presència", "mapOffset", "caretRect", "setMarkdown", "capa del sistema", "capa del lloc", "CRDT", "document compartit"]
+shots: ["El capítol tal com s'obre: el cursor d'Inés, taronja i amb el seu nom en una bandera, és al final d'un paràgraf, i la barra diu a quina pàgina és ella.", "Inés hi ha escrit una frase. Les seves edicions han arribat com a rangs del text i el seu cursor queda després de l'última paraula que ha escrit.", "Una frase teva, teclejada al paràgraf de damunt del seu: el teu cursor és el verd, i el seu text i, amb ell, el seu cursor han passat a l'altra banda del salt de pàgina."]
+---
+
+## Què compondràs
+
+El capítol de març de *The Tidal Year*, que dos naturalistes escriuen plegats, en una pàgina de 128 × 198 mm. Tu n'ets un, en un editor de pàgines amb un cursor verd. L'altra, Inés, la fa el pen: el seu cursor és taronja, amb el seu nom en una bandera al damunt, i un botó la fa escriure una frase lletra a lletra. Tot el que tecleges per damunt d'ella fa baixar el seu text per la pàgina, a l'altra banda d'un salt de pàgina si cal, i el seu cursor continua després de la mateixa paraula. Quan escriu ella, el teu cursor conserva el lloc dins de la teva frase.
+
+## Elaboració
+
+### 1 · Obre el capítol per a qui escriu en aquest teclat
+
+<Excerpt region="editor" />
+
+L'editor de pàgines té el text i un sol cursor, el teu. Els altres autors són cosa del lloc, i el que el lloc necessita per a ells és a cada canvi que comunica l'editor: un mapa de les posicions del text d'abans a les del text de després.
+
+### 2 · Fes que el seu cursor segueixi cada canvi
+
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. El seu cursor és un sol número, una posició del Markdown. A cada `change` el pen el passa per `mapOffset` amb el `map` del canvi: una edició anterior a ella la desplaça tant com fa de llarga, una de posterior la deixa on és. Les pàgines segueixen el text una edició o dues endarrere mentre hi ha una maquetació en camí, així que el pen guarda un segon número, `drawn`, per al text que mostren les pàgines, i el posa al dia a `layout`.
+
+### 3 · Pinta el seu cursor en una capa
+
+Una capa del lloc pinta a cada pàgina visible, en les coordenades de la mateixa pàgina. `caretRect` dona la ratlla del cursor per a una posició: la pàgina on és i els dos extrems d'una ratlla tan alta com el text d'aquell punt, cosa que també val en un bloc girat o vertical. La bandera es dibuixa des del mateix punt. El teu cursor agafa el color de `--pv-caret`.
+
+### 4 · Fes entrar les seves edicions
+
+Les seves edicions arriben com les portaria la xarxa, un rang del text i el que el substitueix. `applyEdits` n'escriu una al Markdown de l'editor i `setMarkdown` li lliura el resultat; l'editor porta el teu cursor a l'altra banda del canvi i torna a maquetar el capítol. Amb `history: 'keep'` la seva edició és un pas del desfer de l'editor, com les teves. Un document compartit amb un historial per autor respon `historyUndo` pel seu compte, des d'`onEdit`.
+
+## Variants
+
+### No enviïs a ningú una paraula inacabada
+
+Amb `'commit'` la composició d'un IME arriba a `change` una sola vegada, quan s'acaba, de manera que els altres autors no reben mai mitja paraula.
+
+```diff
+-  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+```
+
+### Desa el document en files pròpies
+
+<RecipeLink slug="edits-into-your-own-model">Les edicions de la pàgina, al teu propi model</RecipeLink> porta les mateixes edicions als registres d'un lloc.

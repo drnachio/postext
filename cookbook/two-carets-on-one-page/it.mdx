@@ -1,0 +1,48 @@
+---
+title: "Due cursori sulla stessa pagina"
+summary: "Un livello del sito disegna il cursore di un'altra persona sulle pagine di un editor di pagina, e mapOffset lo porta attraverso ogni modifica, tua e sua."
+plain: "Un capitolo che due persone scrivono insieme, in pagine vere. La tua linea lampeggiante è verde. Quella dell'altra è arancione, con il suo nome su una bandierina. Quando aggiungi parole sopra le sue, la sua linea scende con il suo testo."
+description: "Cursori collaborativi su pagine impaginate: un editor di pagina di postext-viewer, un livello che disegna il cursore altrui e mapOffset a ogni modifica."
+question: "Come mostro dove sta scrivendo un'altra persona sulla stessa pagina, e lo tengo giusto mentre digito?"
+aliases: ["scrittura collaborativa", "cursore remoto", "presenza", "mapOffset", "caretRect", "setMarkdown", "livello del sito", "host layer", "CRDT", "documento condiviso"]
+shots: ["Il capitolo all'apertura: il cursore di Inés, arancione con il suo nome su una bandierina, sta alla fine di un paragrafo, e la barra dice in quale pagina si trova.", "Inés ha scritto lì una frase. Le sue modifiche sono arrivate come intervalli del testo e il suo cursore sta dopo l'ultima parola che ha scritto.", "Una frase tua, digitata nel paragrafo sopra il suo: il tuo cursore è quello verde, e il suo testo, con il suo cursore, è passato oltre l'interruzione di pagina."]
+---
+
+## Che cosa comporrai
+
+Il capitolo di marzo di *The Tidal Year*, che due naturalisti scrivono insieme, in pagina 128 × 198 mm. Tu sei uno dei due, in un editor di pagina con un cursore verde. L'altra, Inés, la interpreta il pen: il suo cursore è arancione, con il suo nome su una bandierina sopra, e un pulsante le fa scrivere una frase una lettera alla volta. Tutto ciò che digiti sopra di lei fa scendere il suo testo lungo la pagina, oltre un'interruzione di pagina se serve, e il suo cursore resta dopo la stessa parola. Quando scrive lei, il tuo cursore mantiene il suo posto nella tua frase.
+
+## Preparazione
+
+### 1 · Apri il capitolo per chi scrive a questa tastiera
+
+<Excerpt region="editor" />
+
+L'editor di pagina tiene il testo e un solo cursore, il tuo. Le altre persone che scrivono sono affare del sito, e ciò che al sito serve per loro sta in ogni cambiamento che l'editor comunica: una mappa dagli offset del testo di prima a quelli del testo di dopo.
+
+### 2 · Porta il suo cursore attraverso ogni cambiamento
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Il suo cursore è un numero, un offset del Markdown. A ogni `change` il pen lo fa passare per `mapOffset` con la `map` del cambiamento: una modifica prima di lei la sposta della propria lunghezza, una modifica dopo di lei la lascia dov'è. Le pagine seguono il testo una o due modifiche indietro mentre un'impaginazione è in corso, quindi il pen tiene un secondo numero, `drawn`, per il testo che le pagine mostrano, e lo aggiorna a ogni `layout`.
+
+### 3 · Disegna il suo cursore in un livello
+
+Un livello del sito disegna su ogni pagina in vista, nelle coordinate della pagina. `caretRect` dà il segmento del cursore per un offset: la pagina in cui si trova e i due estremi di un segmento alto quanto il testo in quel punto, giusto anche in un blocco ruotato o verticale. La bandierina si disegna a partire dallo stesso punto. Il tuo cursore prende il colore da `--pv-caret`.
+
+### 4 · Fai entrare le sue modifiche
+
+Le sue modifiche arrivano come le porterebbe la rete, un intervallo del testo e ciò che lo sostituisce. `applyEdits` ne scrive una nel Markdown dell'editor e `setMarkdown` consegna il risultato; l'editor porta il tuo cursore attraverso il cambiamento e impagina di nuovo il capitolo. Con `history: 'keep'` la sua modifica è un passo dell'annulla dell'editor come le tue. Un documento condiviso con una cronologia per ogni persona risponde da sé a `historyUndo`, da `onEdit`.
+
+## Varianti
+
+### Non mandare a nessuno una parola non finita
+
+Con `'commit'` la composizione di un IME arriva a `change` una volta sola, quando finisce, così gli altri non ricevono mai mezza parola.
+
+```diff
+-  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+```
+
+### Tieni il documento in righe tue
+
+<RecipeLink slug="edits-into-your-own-model">Le modifiche della pagina nel tuo modello</RecipeLink> porta le stesse modifiche sui record di un sito.

@@ -514,6 +514,85 @@
       ],
       "gaps": [],
       "explainsWarnings": []
+    },
+    {
+      "slug": "writing-on-the-page",
+      "number": 227,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 150,
+      "level": 2,
+      "title": {
+        "en": "Writing on the page: a page editor in one call",
+        "es": "Escribir sobre la página: un editor de páginas en una llamada"
+      },
+      "features": {
+        "primary": [
+          "page-editing"
+        ],
+        "also": [
+          "page-viewer",
+          "worker"
+        ]
+      },
+      "answers": [
+        "Q262"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "edits-into-your-own-model",
+      "number": 228,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 160,
+      "level": 3,
+      "title": {
+        "en": "Edits of the page into your own model",
+        "es": "Llevar las ediciones de la página a tu propio modelo"
+      },
+      "features": {
+        "primary": [
+          "page-editing"
+        ],
+        "also": [
+          "page-viewer"
+        ]
+      },
+      "answers": [
+        "Q263"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
+    },
+    {
+      "slug": "two-carets-on-one-page",
+      "number": 229,
+      "wave": 13,
+      "chapter": "cms",
+      "order": 170,
+      "level": 3,
+      "title": {
+        "en": "Two carets on one page",
+        "es": "Dos cursores en una misma página"
+      },
+      "features": {
+        "primary": [
+          "page-editing",
+          "text-anchors"
+        ],
+        "also": [
+          "text-geometry",
+          "page-viewer",
+          "worker"
+        ]
+      },
+      "answers": [
+        "Q264"
+      ],
+      "gaps": [],
+      "explainsWarnings": []
     }
   ]
 }

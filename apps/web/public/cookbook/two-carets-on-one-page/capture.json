@@ -1,0 +1,523 @@
+{
+  "schemaVersion": 1,
+  "slug": "two-carets-on-one-page",
+  "sourceHash": "b30f5ce3b7f24b62a734536efadb760e56bf1fa74eec179f4250b96173d000e7",
+  "engine": {
+    "postext": "1.106.0",
+    "source": "npm"
+  },
+  "chrome": "158.0.8127.108",
+  "capturedAt": "2026-12-06T02:23:54.307Z",
+  "variants": {
+    "en": {
+      "hash8": "194b6334",
+      "vdtHash": "4f98ca17f9e6ad95403027969a8812fb02119749",
+      "timings": {
+        "importMs": 1186,
+        "fontsMs": 0,
+        "buildMs": 364,
+        "totalMs": 2144,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          128,
+          198
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Crimson Pro",
+          "sizePt": 11.5,
+          "leadingPt": 15
+        },
+        "families": [
+          "Crimson Pro",
+          "DM Sans"
+        ],
+        "pages": 2,
+        "ownLines": 186
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1547,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 93358,
+          "alt": "Opening page 1: March."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "body",
+          "w": 1000,
+          "h": 1547,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 52324,
+          "alt": "Page 2: AT THE HIDE."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "screenshot"
+      },
+      "shots": [
+        {
+          "file": "s01.webp",
+          "thumb": "s01.s.webp",
+          "w": 1600,
+          "h": 1147,
+          "bytes": 64726
+        },
+        {
+          "file": "s02.webp",
+          "thumb": "s02.s.webp",
+          "w": 1600,
+          "h": 1147,
+          "bytes": 78024
+        },
+        {
+          "file": "s03.webp",
+          "thumb": "s03.s.webp",
+          "w": 1600,
+          "h": 1147,
+          "bytes": 74950
+        }
+      ],
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "detected": {
+        "apis": [
+          "applyEdits",
+          "caretRect",
+          "createPageEditor",
+          "mapOffset"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].color",
+          "headings.levels[].fontFamily",
+          "headings.levels[].fontSize",
+          "headings.levels[].letterSpacing",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "headings.levels[].textTransform",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "page"
+        ],
+        "configLeaves": 120,
+        "designElements": 5,
+        "directives": [],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Crimson Pro",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Crimson Pro",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "DM Sans",
+            "weight": 500,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "heading-attributes",
+          "opener-design",
+          "page-editing",
+          "page-role-filters",
+          "text-anchors",
+          "text-geometry"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 1,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.59
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "C3",
+            "severity": "info",
+            "detail": "a worker recipe: captured without request interception (hosts checked, network not cached)"
+          },
+          {
+            "check": "C26",
+            "severity": "warn",
+            "detail": "the hero is 2.5 % colour, pictures or display type (aim for 25 %+)"
+          }
+        ]
+      }
+    },
+    "es": {
+      "hash8": "76b00bbe",
+      "vdtHash": "43de936e9bada68e73f6134bf202d1e539f91990",
+      "timings": {
+        "importMs": 1187,
+        "fontsMs": 1,
+        "buildMs": 364,
+        "totalMs": 2145,
+        "builds": 1
+      },
+      "specimen": {
+        "trimMm": [
+          128,
+          198
+        ],
+        "dpi": 150,
+        "layoutType": "single",
+        "mirror": true,
+        "body": {
+          "family": "Crimson Pro",
+          "sizePt": 11.5,
+          "leadingPt": 15
+        },
+        "families": [
+          "Crimson Pro",
+          "DM Sans"
+        ],
+        "pages": 2,
+        "ownLines": 186
+      },
+      "pages": [
+        {
+          "n": 1,
+          "label": "1",
+          "role": "opener",
+          "w": 1000,
+          "h": 1547,
+          "file": "p01.webp",
+          "strip": "p01.s.webp",
+          "bytes": 87778,
+          "alt": "Página de apertura 1: Marzo."
+        },
+        {
+          "n": 2,
+          "label": "2",
+          "role": "body",
+          "w": 1000,
+          "h": 1547,
+          "file": "p02.webp",
+          "strip": "p02.s.webp",
+          "bytes": 64352,
+          "alt": "Página 2: EN EL OBSERVATORIO."
+        }
+      ],
+      "spreads": [
+        [
+          null,
+          0
+        ],
+        [
+          1,
+          null
+        ]
+      ],
+      "card": {
+        "file": "card.webp",
+        "file480": "card.480.webp",
+        "w": 960,
+        "h": 720,
+        "mode": "screenshot"
+      },
+      "shots": [
+        {
+          "file": "s01.webp",
+          "thumb": "s01.s.webp",
+          "w": 1600,
+          "h": 1147,
+          "bytes": 59950
+        },
+        {
+          "file": "s02.webp",
+          "thumb": "s02.s.webp",
+          "w": 1600,
+          "h": 1147,
+          "bytes": 80392
+        },
+        {
+          "file": "s03.webp",
+          "thumb": "s03.s.webp",
+          "w": 1600,
+          "h": 1147,
+          "bytes": 75704
+        }
+      ],
+      "og": {
+        "file": "og.jpg",
+        "w": 580,
+        "h": 622
+      },
+      "detected": {
+        "apis": [
+          "applyEdits",
+          "caretRect",
+          "createPageEditor",
+          "mapOffset"
+        ],
+        "configKeys": [
+          "bodyText",
+          "bodyText.avoidOrphans",
+          "bodyText.avoidRunts",
+          "bodyText.avoidWidows",
+          "bodyText.boldColor",
+          "bodyText.color",
+          "bodyText.firstLineIndent",
+          "bodyText.fontFamily",
+          "bodyText.fontSize",
+          "bodyText.hyphenation",
+          "bodyText.hyphenation.enabled",
+          "bodyText.indentAfterHeading",
+          "bodyText.italicColor",
+          "bodyText.lineHeight",
+          "bodyText.optimalLineBreaking",
+          "bodyText.referenceColor",
+          "bodyText.textAlign",
+          "colorPalette",
+          "colorPalette[].id",
+          "colorPalette[].name",
+          "colorPalette[].value",
+          "footer",
+          "footer.elements",
+          "footer.elements[].color",
+          "footer.elements[].content",
+          "footer.elements[].fontFamily",
+          "footer.elements[].fontSize",
+          "footer.elements[].fontWeight",
+          "footer.elements[].id",
+          "footer.elements[].kind",
+          "footer.elements[].placement",
+          "header",
+          "header.elements",
+          "header.elements[].color",
+          "header.elements[].content",
+          "header.elements[].fontFamily",
+          "header.elements[].fontSize",
+          "header.elements[].fontWeight",
+          "header.elements[].id",
+          "header.elements[].kind",
+          "header.elements[].letterSpacing",
+          "header.elements[].pages",
+          "header.elements[].parity",
+          "header.elements[].placement",
+          "header.elements[].textTransform",
+          "headings",
+          "headings.color",
+          "headings.fontFamily",
+          "headings.fontWeight",
+          "headings.levels",
+          "headings.levels[].advancedDesign",
+          "headings.levels[].color",
+          "headings.levels[].fontFamily",
+          "headings.levels[].fontSize",
+          "headings.levels[].letterSpacing",
+          "headings.levels[].level",
+          "headings.levels[].lineHeight",
+          "headings.levels[].marginBottom",
+          "headings.levels[].marginTop",
+          "headings.levels[].textTransform",
+          "layout",
+          "layout.layoutType",
+          "locale",
+          "page",
+          "page.dpi",
+          "page.height",
+          "page.margins",
+          "page.margins.bottom",
+          "page.margins.left",
+          "page.margins.mirror",
+          "page.margins.right",
+          "page.margins.top",
+          "page.sizePreset",
+          "page.width"
+        ],
+        "configSections": [
+          "bodyText",
+          "colorPalette",
+          "footer",
+          "header",
+          "headings",
+          "layout",
+          "locale",
+          "page"
+        ],
+        "configLeaves": 120,
+        "designElements": 5,
+        "directives": [],
+        "inline": [
+          "{attrs}"
+        ],
+        "resources": {
+          "svg": 0,
+          "bitmap": 0,
+          "table": 0
+        },
+        "fonts": [
+          {
+            "family": "Crimson Pro",
+            "weight": 400,
+            "style": "italic"
+          },
+          {
+            "family": "Crimson Pro",
+            "weight": 400,
+            "style": "normal"
+          },
+          {
+            "family": "DM Sans",
+            "weight": 500,
+            "style": "normal"
+          }
+        ],
+        "features": [
+          "heading-attributes",
+          "opener-design",
+          "page-editing",
+          "page-role-filters",
+          "text-anchors",
+          "text-geometry"
+        ],
+        "suggestedLevel": 3
+      },
+      "diagnostics": {
+        "converged": true,
+        "iterationCount": 2,
+        "looseLines": {
+          "count": 0,
+          "share": 0,
+          "worst": 1.84
+        },
+        "raggedLines": {
+          "count": 0
+        },
+        "findings": [
+          {
+            "check": "C3",
+            "severity": "info",
+            "detail": "a worker recipe: captured without request interception (hosts checked, network not cached)"
+          },
+          {
+            "check": "C26",
+            "severity": "warn",
+            "detail": "the hero is 2.5 % colour, pictures or display type (aim for 25 %+)"
+          }
+        ]
+      }
+    }
+  }
+}

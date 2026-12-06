@@ -8258,5 +8258,101 @@
       "ru": "Одна обложка для нескольких платформ печати по требованию"
     },
     "theme": "output"
+  },
+  "Q262": {
+    "kind": "how",
+    "text": {
+      "en": "How do I let people write straight on the laid-out pages of a book in my CMS?",
+      "es": "¿Cómo dejo que la gente escriba directamente en las páginas compuestas de un libro en mi CMS?",
+      "ca": "Com deixo que la gent escrigui directament a les pàgines maquetades d'un llibre al meu CMS?",
+      "zh": "怎样让人在我的CMS里直接在排好的书页上写字？",
+      "ar": "كيف أتيح للناس الكتابة مباشرة على الصفحات المُخرَجة لكتاب في نظام إدارة المحتوى عندي؟",
+      "ja": "CMSで、組まれた本のページに直接書けるようにするには？",
+      "pt": "Como deixo as pessoas escreverem direto nas páginas diagramadas de um livro no meu CMS?",
+      "fr": "Comment laisser écrire directement sur les pages mises en page d’un livre dans mon CMS ?",
+      "de": "Wie lasse ich in meinem CMS direkt auf den gesetzten Seiten eines Buchs schreiben?",
+      "it": "Come faccio a far scrivere le persone direttamente sulle pagine impaginate di un libro nel mio CMS?",
+      "el": "Πώς αφήνω τους ανθρώπους να γράφουν κατευθείαν πάνω στις σελιδοποιημένες σελίδες ενός βιβλίου στο CMS μου;",
+      "ru": "Как дать людям писать прямо на свёрстанных страницах книги в своей CMS?"
+    },
+    "index": {
+      "en": "Writing on the page, a page editor",
+      "es": "Escribir en la página, un editor de páginas",
+      "ca": "Escriure a la pàgina, un editor de pàgines",
+      "zh": "在页面上写字，页面编辑器",
+      "ar": "الكتابة على الصفحة، محرّر صفحة",
+      "ja": "ページの上に書く、ページエディター",
+      "pt": "Escrever na página, um editor de páginas",
+      "fr": "Écrire sur la page, un éditeur de pages",
+      "de": "Schreiben auf der Seite, ein Seiteneditor",
+      "it": "Scrivere sulla pagina, un editor di pagina",
+      "el": "Γράψιμο πάνω στη σελίδα, επεξεργαστής σελίδων",
+      "ru": "Писать на странице, редактор страниц"
+    },
+    "theme": "cms"
+  },
+  "Q263": {
+    "kind": "how",
+    "text": {
+      "en": "How do I apply what people type on the page to my own document model, not to Markdown?",
+      "es": "¿Cómo aplico lo que se teclea en la página a mi propio modelo de documento, y no al Markdown?",
+      "ca": "Com aplico el que la gent tecleja a la pàgina al meu propi model de document, i no a Markdown?",
+      "zh": "怎样把用户在页面上打的字应用到我自己的文档模型，而不是Markdown？",
+      "ar": "كيف أطبّق ما يكتبه الناس على الصفحة على نموذج مستندي الخاص، لا على Markdown؟",
+      "ja": "ページに打たれた内容を、Markdownではなく自分の文書モデルに反映するには？",
+      "pt": "Como aplico o que as pessoas digitam na página ao meu próprio modelo de documento, e não ao Markdown?",
+      "fr": "Comment appliquer ce que l’on tape sur la page à mon propre modèle de document, et non au Markdown ?",
+      "de": "Wie übertrage ich, was auf der Seite getippt wird, in mein eigenes Dokumentmodell statt in Markdown?",
+      "it": "Come applico ciò che le persone digitano sulla pagina al mio modello di documento, e non al Markdown?",
+      "el": "Πώς εφαρμόζω ό,τι πληκτρολογούν οι άνθρωποι στη σελίδα στο δικό μου μοντέλο εγγράφου, όχι στο Markdown;",
+      "ru": "Как применять то, что люди набирают на странице, к своей модели документа, а не к Markdown?"
+    },
+    "index": {
+      "en": "Edits of the page into a model of one's own",
+      "es": "Ediciones de la página en un modelo propio",
+      "ca": "Edicions de la pàgina portades a un model propi",
+      "zh": "把页面上的修改写进自己的模型",
+      "ar": "تعديلات الصفحة في نموذج خاص",
+      "ja": "ページでの編集を独自のモデルへ",
+      "pt": "As edições da página em um modelo próprio",
+      "fr": "Modifications de la page dans un modèle à soi",
+      "de": "Änderungen der Seite in ein eigenes Modell",
+      "it": "Le modifiche della pagina in un modello proprio",
+      "el": "Αλλαγές της σελίδας σε δικό σου μοντέλο",
+      "ru": "Правки страницы в собственной модели"
+    },
+    "theme": "cms"
+  },
+  "Q264": {
+    "kind": "how",
+    "text": {
+      "en": "How do I show where another person is writing on the same page, and keep it right as I type?",
+      "es": "¿Cómo muestro dónde escribe otra persona en la misma página, y lo mantengo en su sitio mientras tecleo?",
+      "ca": "Com mostro on escriu una altra persona a la mateixa pàgina, i ho mantinc bé mentre teclejo?",
+      "zh": "怎样显示另一个人正在同一页的什么地方写字，并在我打字时保持位置正确？",
+      "ar": "كيف أُظهر أين يكتب شخص آخر على الصفحة نفسها، وأبقي موضعه صحيحًا وأنا أكتب؟",
+      "ja": "同じページでほかの人が書いている場所を見せ、自分が打っても正しく保つには？",
+      "pt": "Como mostro onde outra pessoa está escrevendo na mesma página, e mantenho isso certo enquanto digito?",
+      "fr": "Comment montrer où une autre personne écrit sur la même page, et le garder juste pendant que je tape ?",
+      "de": "Wie zeige ich, wo eine andere Person auf derselben Seite schreibt, und halte das richtig, während ich tippe?",
+      "it": "Come mostro dove sta scrivendo un'altra persona sulla stessa pagina, e lo tengo giusto mentre digito?",
+      "el": "Πώς δείχνω πού γράφει ένας άλλος άνθρωπος στην ίδια σελίδα, και το κρατώ σωστό όσο πληκτρολογώ;",
+      "ru": "Как показать, где на той же странице пишет другой человек, и не терять это место, пока я печатаю?"
+    },
+    "index": {
+      "en": "Another writer's caret on the page",
+      "es": "Cursor de otra persona en la página",
+      "ca": "El cursor d'un altre autor a la pàgina",
+      "zh": "页面上另一位写作者的光标",
+      "ar": "مؤشر كاتب آخر على الصفحة",
+      "ja": "ページ上のほかの書き手のキャレット",
+      "pt": "O cursor de outra pessoa na página",
+      "fr": "Curseur d’un autre rédacteur sur la page",
+      "de": "Der Cursor einer Mitautorin auf der Seite",
+      "it": "Il cursore di un'altra persona sulla pagina",
+      "el": "Ο δρομέας ενός άλλου συντάκτη πάνω στη σελίδα",
+      "ru": "Курсор другого автора на странице"
+    },
+    "theme": "cms"
   }
 }

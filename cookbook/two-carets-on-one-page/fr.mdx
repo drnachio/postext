@@ -1,0 +1,48 @@
+---
+title: "Deux curseurs sur une page"
+summary: "Un calque de l'hôte dessine le curseur d'une autre rédactrice dans un éditeur de pages ; mapOffset lui fait suivre chaque modification, la vôtre ou la sienne."
+plain: "Un chapitre écrit à deux, montré en vraies pages. Votre trait clignotant est vert. Celui de l'autre rédactrice est orange, avec son nom sur un petit drapeau. Si vous ajoutez des mots au-dessus des siens, son trait descend avec son texte."
+description: "Des curseurs collaboratifs sur des pages mises en page : l'éditeur de pages de postext-viewer, un calque pour l'autre curseur et mapOffset à chaque changement."
+question: "Comment montrer où une autre personne écrit sur la même page, et le garder juste pendant que je tape ?"
+aliases: ["édition collaborative", "curseur distant", "présence", "mapOffset", "caretRect", "setMarkdown", "calque de l'hôte", "CRDT", "document partagé"]
+shots: ["Le chapitre à l'ouverture : le curseur d'Inés, orange avec son nom sur un drapeau, se tient à la fin d'un paragraphe, et la barre dit sur quelle page elle se trouve.", "Inés y a écrit une phrase. Ses modifications sont arrivées sous forme de plages du texte et son curseur se tient après le dernier mot qu'elle a écrit.", "Une phrase à vous, tapée dans le paragraphe au-dessus du sien : votre curseur est le vert, et son texte et son curseur ont franchi le saut de page avec lui."]
+---
+
+## Ce que vous allez composer
+
+Le chapitre de mars de *The Tidal Year*, que deux naturalistes écrivent ensemble, sur une page de 128 × 198 mm. Vous êtes l'un des deux, dans un éditeur de pages au curseur vert. L'autre, Inés, est jouée par le pen : son curseur est orange, surmonté d'un drapeau à son nom, et un bouton lui fait écrire une phrase lettre par lettre. Tout ce que vous tapez au-dessus d'elle fait descendre son texte dans la page, au-delà d'un saut de page s'il le faut, et son curseur reste après le même mot. Quand elle écrit, votre curseur garde sa place dans votre propre phrase.
+
+## Préparation
+
+### 1 · Ouvrir le chapitre pour la personne qui est à ce clavier
+
+<Excerpt region="editor" />
+
+L'éditeur de pages tient le texte et un seul curseur, le vôtre. Les autres rédacteurs sont l'affaire de l'hôte, et ce qu'il lui faut pour eux se trouve dans chaque changement que signale l'éditeur : une table qui mène des positions du texte d'avant à celles du texte d'après.
+
+### 2 · Faire suivre chaque changement à son curseur
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. Son curseur est un nombre, une position du Markdown. À chaque `change`, le pen le fait passer par `mapOffset` avec la `map` du changement : une modification avant elle la déplace de sa longueur, une modification après elle la laisse où elle est. Les pages suivent le texte avec une ou deux modifications de retard tant qu'une mise en page est en cours : le pen garde donc un second nombre, `drawn`, pour le texte que montrent les pages, et le met à jour à chaque `layout`.
+
+### 3 · Peindre son curseur dans un calque
+
+Un calque de l'hôte peint sur chaque page visible, dans les coordonnées de la page. Pour une position, `caretRect` donne le trait du curseur : la page où il se trouve et les deux extrémités d'un trait aussi haut que le texte à cet endroit, ce qui reste juste dans un bloc tourné ou vertical. Le drapeau se dessine à partir du même point. Votre propre curseur prend sa couleur de `--pv-caret`.
+
+### 4 · Faire entrer ses modifications
+
+Ses modifications arrivent comme le réseau les apporterait : une plage du texte et ce qui la remplace. `applyEdits` en écrit une dans le Markdown de l'éditeur et `setMarkdown` lui remet le résultat ; l'éditeur garde votre curseur à sa place à travers le changement et remet le chapitre en page. Avec `history: 'keep'`, sa modification est une étape de l'annulation de l'éditeur, comme les vôtres. Un document partagé qui tient un historique par rédacteur répond lui-même à `historyUndo`, depuis `onEdit`.
+
+## Variantes
+
+### N'envoyer à personne un mot inachevé
+
+Avec `'commit'`, la composition d'un IME atteint `change` une seule fois, quand elle se termine : les autres rédacteurs ne reçoivent jamais un demi-mot.
+
+```diff
+-  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+```
+
+### Garder le document dans vos propres lignes
+
+<RecipeLink slug="edits-into-your-own-model">Les modifications de la page dans votre propre modèle</RecipeLink> reporte les mêmes modifications sur les enregistrements d'un hôte.

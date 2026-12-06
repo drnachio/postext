@@ -1,0 +1,32 @@
+/* The host's frame: who is writing, over the pages. The editor fills its container,
+   so the container gets a height: whatever the window leaves under the bar. */
+main#pages {
+  display: flex; flex-direction: column; height: max(540px, 100vh);
+  justify-items: normal; padding: 0;
+}
+#tools {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 8px 24px; padding: 8px 16px; background: #15171a; border-bottom: 1px solid #262a30;
+  font: 500 14px/1.2 system-ui, sans-serif; color: #f2f3f5;
+}
+#tools .group { display: flex; align-items: center; gap: 12px; }
+.writer { display: inline-flex; align-items: center; gap: 6px; }
+.writer::before { content: ''; width: 3px; height: 18px; border-radius: 1px; background: currentColor; }
+.writer.mine { color: #7fc4a5; }
+.writer.theirs { color: #f0a36b; }
+#tools button {
+  min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid #4b525c;
+  border-radius: 6px; background: #1d2126; color: #f2f3f5; font: inherit; cursor: pointer;
+}
+#tools button:hover { border-color: #f0a36b; }
+#tools button:focus-visible { outline: 2px solid #7fc4a5; outline-offset: 2px; }
+#where { font-variant-numeric: tabular-nums; color: #c8ccd2; }
+#viewer { flex: 1; min-height: 0; }
+#viewer .postext-viewer {
+  --pv-background: #0e1012;
+  --pv-page-shadow: 0 1px 2px rgb(0 0 0 / .5), 0 18px 40px -16px rgb(0 0 0 / .8);
+  --pv-focus: #7fc4a5;
+  --pv-caret: #1d6b4f; /* this writer's green */
+  --pv-caret-width: 2px;
+  --pv-selection: rgb(29 107 79 / .22);
+}

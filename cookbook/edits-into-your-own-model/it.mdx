@@ -1,0 +1,52 @@
+---
+title: "Le modifiche della pagina nel tuo modello"
+summary: "Un CMS tiene un capitolo come righe. Il visualizzatore riporta ogni modifica come intervallo del Markdown, e il sito ne fa una riga cambiata, divisa o unita."
+plain: "Un capitolo del manuale di stile di un giornale, mostrato come pagine accanto all'elenco dei record che un sistema di contenuti ne conserva. Quando scrivi su una pagina, cambia il record di quel paragrafo. Invio crea un record nuovo."
+description: "Gli eventi edit di postext-viewer portati sui record del sito: un testo cambiato, una riga divisa, due righe unite, con l'annulla del sito e un titolo bloccato."
+question: "Come applico ciò che le persone digitano sulla pagina al mio modello di documento, e non al Markdown?"
+aliases: ["evento edit", "editable", "applyEdit", "modello di documento", "albero", "righe di database", "editor a blocchi", "annulla personalizzato", "preventDefault"]
+shots: ["Il capitolo all'apertura: a sinistra le pagine del manuale di stile, a destra le quindici righe che il sito tiene, ognuna con il suo id, il suo tipo e la lunghezza del suo testo.", "Un inciso digitato nella regola su parole e cifre: la riga r4 è segnata, il suo testo è più lungo di sedici caratteri e l'avviso sopra l'elenco dice quale riga è cambiata.", "Invio tra le due frasi di quella regola: r4 tiene la prima, una riga nuova, r16, contiene la seconda, e la pagina mostra due paragrafi."]
+---
+
+## Che cosa comporrai
+
+Il capitolo sui numeri di *The Harbour Gazette Stylebook*, tenuto come lo tiene un sistema di contenuti: quindici righe, ognuna con un id, un tipo (titolo, sezione, regola) e un testo. Le pagine a sinistra sono impaginate a partire da quelle righe; l'elenco a destra sono le righe stesse. Una persona scrive sulla pagina, e ogni cosa che fa arriva al sito come modifica di un intervallo del Markdown. Il sito trova le righe che l'intervallo tocca e le cambia: un testo si allunga, Invio divide una riga in due, un Backspace all'inizio di un paragrafo unisce due righe. La riga del titolo è bloccata, e l'annulla appartiene alle righe.
+
+## Preparazione
+
+### 1 · Tieni il capitolo nelle tue righe
+
+<Excerpt region="model" />
+
+Il Markdown si scrive a partire dalle righe e non si rilegge mai. Durante la scrittura ogni riga annota dove comincia il suo testo, e `locate` legge quella tabella nell'altro senso: un offset del Markdown diventa una riga e un punto nel suo testo. Un offset dentro il `## ` di un titolo o nella linea vuota tra due blocchi finisce all'estremo più vicino di una riga, che è dove va una modifica fatta lì.
+
+### 2 · Mostra le pagine e lascia che accettino testo
+
+<Excerpt region="pages" />
+
+`editable` dà al visualizzatore un cursore e una superficie di input per la tastiera, l'IME e gli appunti. Il visualizzatore non cambia nulla: comunica, e le pagine cambiano quando il sito consegna il documento successivo con il cursore. Un capitolo di queste dimensioni si impagina in 20 ms, quindi il pen lo costruisce nel thread principale dopo ogni operazione; uno più lungo va in un worker, con `setPendingSelection` mentre l'impaginazione è in corso. `composition: 'commit'` manda la parola di un IME come una sola modifica quando è finita, così le righe non contengono mai mezza parola.
+
+### 3 · Trasforma ogni modifica in un'operazione
+
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. Una modifica dice che cosa sostituisce (`range`) e come (`inputType`, `text`). Un intervallo che supera la fine di una riga unisce, nel modello, le righe su cui passa. Dentro una riga il testo è Markdown in linea, e `applyEdit` su quel solo testo fa la parte minuta: mette l'escape a un asterisco digitato, racchiude una selezione nel grassetto, cancella una parola. Un'interruzione di paragrafo nel testo che torna indietro è il segno di un Invio o di un incolla con più paragrafi, e ogni pezzo dopo il primo diventa una riga nuova. Una modifica che tocca il titolo viene rifiutata con `preventDefault()`: chi può cambiare che cosa lo dice il sito.
+
+### 4 · Tieni la cronologia dove stanno le righe
+
+<Excerpt region="undo" />
+
+⌘Z e Ctrl+Z arrivano come una modifica chiamata `historyUndo`. Il visualizzatore non ha cronologia, quindi il sito risponde dalla sua: qui una copia delle righe prima di ogni operazione, in un sistema reale il registro che il suo database tiene già.
+
+## Varianti
+
+### Ricevi ogni stato di una composizione
+
+Con `'steps'` ogni stato del testo di un IME è una modifica con `composing: true`, e la pagina mostra la parola non finita impaginata nella sua riga di testo.
+
+```diff
+-  composition: 'commit', // an IME's word reaches the rows once, when it is finished
++  composition: 'steps', // every state of the composed text is an edit
+```
+
+### Lascia il testo all'editor di pagina
+
+Quando il documento è già Markdown, <RecipeLink slug="writing-on-the-page">Scrivere sulla pagina</RecipeLink> fa tutto questo in una sola chiamata.

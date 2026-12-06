@@ -1,0 +1,54 @@
+---
+title: "Écrire sur la page : un éditeur de pages en un appel"
+summary: "createPageEditor, de postext-viewer, pose un curseur sur un chapitre mis en page et laisse y écrire, avec annulation, gras, italique et la barre de l'hôte."
+plain: "Un chapitre d'un livre sur l'écriture, montré en vraies pages dans une page web. On clique sur une page et on y écrit comme dans un traitement de texte. Des boutons mettent en gras et en italique, annulent une étape et comptent les mots."
+description: "Un chapitre mis en page avec postext devient un éditeur : cliquez sur une page et écrivez, avec curseur, IME, presse-papiers et annulation, en un seul appel."
+question: "Comment laisser écrire directement sur les pages mises en page d'un livre dans mon CMS ?"
+aliases: ["createPageEditor", "éditeur de pages", "WYSIWYG", "écrire sur la page", "curseur", "saisie", "IME", "annuler", "postext-viewer/editor"]
+shots: ["L'éditeur à l'ouverture : une page de The Patient Sentence sous la barre d'outils de l'hôte, avec gras, italique, annuler, rétablir et le compte des mots.", "Une phrase tapée à la fin d'un paragraphe : le curseur se tient après elle, le compte a augmenté de onze mots et Annuler a quelque chose à reprendre.", "Trois mots de cette phrase sélectionnés et mis en gras depuis la barre d'outils ; la ligne a été justifiée de nouveau autour des lettres plus grasses."]
+---
+
+## Ce que vous allez composer
+
+Le quatrième chapitre de *The Patient Sentence*, un livre sur la révision des textes, composé sur une page de 125 × 190 mm, et quelqu'un qui y écrit. Un clic pose un curseur dans le texte. Les lettres, Entrée, Retour arrière, les accents et les mots d'un IME apparaissent là où on les tape, sur la page telle qu'elle s'imprimera, avec ses lignes justifiées, ses césures et ses titres courants. Le paragraphe recoupe ses lignes à mesure qu'il grandit, et le texte qui le suit descend dans la page. La barre d'outils au-dessus des pages appartient à l'hôte : gras, italique, annuler, rétablir et un compte des mots, tenu à jour d'après ce que signale l'éditeur.
+
+## Préparation
+
+### 1 · Composer une page où l'on peut écrire
+
+<Excerpt region="book" />
+
+La page est celle d'un livre, avec une ouverture et des titres courants, car on écrit ici pour voir le texte comme le verra son lecteur. La même configuration s'imprime. Rien n'y dit « éditeur » : l'éditeur demande lui-même la mise en page d'édition, qui donne une place sur la page à une espace tapée et à un paragraphe vide.
+
+### 2 · Créer l'éditeur et l'écouter
+
+Le code est [la réponse courte](#la-réponse-courte) plus haut. `createPageEditor` charge les fontes par le résolveur de `fonts`, met le chapitre en page dans un worker de mise en page et l'affiche dans une visionneuse qui reçoit du texte. Dès lors, le Markdown appartient à l'éditeur : chaque modification y est écrite, le worker le remet en page et la page montre le résultat, avec le curseur là où la modification l'a laissé. L'hôte reçoit `change` après chaque modification, avec le texte entier. Ici, il compte les mots ; un CMS enregistrerait.
+
+### 3 · Donner à la barre d'outils les noms qu'envoient les touches
+
+Un bouton appelle `editor.apply` avec le nom qu'envoie sa touche (`formatBold`, c'est ⌘B ou Ctrl+B) : un bouton et sa touche font donc toujours la même chose. `undo()` et `redo()` parcourent l'historique de l'éditeur, où une suite de frappes compte pour une étape, et `canUndo` et `canRedo` disent quand chaque bouton a quelque chose à faire. Après un clic, le pen rend le focus à la page, pour que la touche suivante soit de nouveau du texte.
+
+### 4 · Tout nommer dans la langue du lecteur
+
+<Excerpt region="labels" />
+
+La visionneuse nomme sa région, chaque page et l'endroit qui reçoit le texte pour les lecteurs d'écran. En anglais, il lui faut un seul nom, `input` ; l'édition espagnole lui passe ses propres `labels`, et les quatre boutons ont un nom parce qu'ils n'affichent qu'une lettre ou une flèche. [L'édition sur la page](/fr/docs/integration-editing) donne toutes les options, les touches et ce que fait chaque navigateur.
+
+## Variantes
+
+### Refuser une modification
+
+`onEdit` reçoit chaque modification avant qu'elle soit appliquée, et `preventDefault()` la refuse.
+
+```diff
+   fonts: kitFonts(FONTS), // where the faces' files are: for the page and for the worker
++  onEdit: (e) => { if (e.inputType === 'insertFromPaste') e.preventDefault(); }, // no pasting
+```
+
+### Garder votre propre modèle
+
+<RecipeLink slug="edits-into-your-own-model">Les modifications de la page dans votre propre modèle</RecipeLink> porte les mêmes modifications dans les lignes d'une base de données, sans l'éditeur de pages.
+
+### Montrer qui d'autre écrit
+
+<RecipeLink slug="two-carets-on-one-page">Deux curseurs sur une page</RecipeLink> dessine le curseur d'un autre rédacteur et lui fait suivre chaque modification.

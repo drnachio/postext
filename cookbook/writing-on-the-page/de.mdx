@@ -1,0 +1,54 @@
+---
+title: "Schreiben auf der Seite: ein Seiteneditor in einem Aufruf"
+summary: "createPageEditor aus postext-viewer setzt einen Cursor in ein gesetztes Kapitel und lässt dort schreiben, mit Rückgängig, Fett, Kursiv und eigener Leiste."
+plain: "Ein Kapitel eines Buchs über das Schreiben, als echte Seiten in einer Website. Man klickt auf eine Seite und schreibt wie in einer Textverarbeitung. Knöpfe darüber setzen Fett und Kursiv, nehmen einen Schritt zurück und zählen die Wörter."
+description: "Ein mit postext gesetztes Kapitel wird zum Editor: auf eine Seite klicken und schreiben, mit Cursor, IMEs, Zwischenablage und Rückgängig, in einem Aufruf."
+question: "Wie lasse ich in meinem CMS direkt auf den gesetzten Seiten eines Buchs schreiben?"
+aliases: ["createPageEditor", "Seiteneditor", "WYSIWYG", "auf der Seite bearbeiten", "Cursor", "Schreibmarke", "Tippen", "IME", "Rückgängig", "postext-viewer/editor"]
+shots: ["Der Editor beim Öffnen: eine Seite von The Patient Sentence unter der Werkzeugleiste der Website, mit Fett, Kursiv, Rückgängig, Wiederholen und der Wortzahl.", "Ein Satz, ans Ende eines Absatzes getippt: Der Cursor steht dahinter, die Wortzahl ist um elf gewachsen, und Rückgängig hat etwas zurückzunehmen.", "Drei Wörter dieses Satzes ausgewählt und über die Leiste fett gesetzt; die Zeile wurde um die fetteren Buchstaben herum neu ausgeschlossen."]
+---
+
+## Was Sie setzen
+
+Das vierte Kapitel von *The Patient Sentence*, einem Buch über das Überarbeiten, gesetzt auf einer Seite von 125 × 190 mm, und eine Person, die darin schreibt. Ein Klick setzt einen Cursor in den Text. Buchstaben, Eingabetaste, Rücktaste, Akzente und die Wörter einer IME erscheinen dort, wo sie getippt werden, auf der Seite, wie sie gedruckt wird, mit ihrem Blocksatz, ihren Trennungen und ihren Kolumnentiteln. Der Absatz bricht seine Zeilen neu um, während er wächst, und der Text darunter rückt die Seite hinab. Die Werkzeugleiste über den Seiten gehört der Website: Fett, Kursiv, Rückgängig, Wiederholen und eine Wortzahl, die aus den Meldungen des Editors aktuell gehalten wird.
+
+## Zubereitung
+
+### 1 · Eine Seite setzen, auf der sich schreiben lässt
+
+<Excerpt region="book" />
+
+Die Seite ist die eines Buchs, mit Eröffnung und Kolumnentiteln, denn hier schreibt man, um den Text so zu sehen, wie ihn seine Leser sehen werden. Dieselbe Konfiguration druckt. Nichts darin sagt „Editor“: Das Bearbeitungslayout verlangt der Editor selbst, und es gibt einem getippten Leerzeichen und einem leeren Absatz einen Platz auf der Seite.
+
+### 2 · Den Editor anlegen und ihm zuhören
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `createPageEditor` lädt die Schriftschnitte über den Resolver in `fonts`, setzt das Kapitel auf einem Layout-Worker und zeigt es in einem Betrachter, der Text annimmt. Von da an gehört das Markdown dem Editor: Jede Änderung wird hineingeschrieben, der Worker setzt es neu, und die Seite zeigt das Ergebnis mit dem Cursor dort, wo die Änderung ihn gelassen hat. Die Website hört nach jeder Änderung `change`, mit dem ganzen Text. Hier zählt sie die Wörter; ein CMS würde speichern.
+
+### 3 · Der Leiste die Namen geben, die die Tasten verwenden
+
+Ein Knopf ruft `editor.apply` mit dem Namen auf, den seine Taste schickt (`formatBold` ist ⌘B oder Strg+B), ein Knopf und seine Taste tun also immer dasselbe. `undo()` und `redo()` gehen durch den Verlauf des Editors, in dem eine Tippfolge ein Schritt ist, und `canUndo` und `canRedo` sagen, wann der jeweilige Knopf etwas zu tun hat. Nach einem Klick gibt der Pen den Fokus an die Seite zurück, damit die nächste Taste wieder Text ist.
+
+### 4 · Alles in der Sprache des Lesers benennen
+
+<Excerpt region="labels" />
+
+Der Betrachter benennt für Screenreader seinen Bereich, jede Seite und die Stelle, die den Text annimmt. Auf Englisch braucht er einen einzigen Namen, `input`; die spanische Ausgabe übergibt eigene `labels`, und die vier Knöpfe bekommen Namen, weil sie nur einen Buchstaben oder einen Pfeil zeigen. [Bearbeiten auf der Seite](/de/docs/integration-editing) führt alle Optionen auf, die Tasten und was jeder Browser tut.
+
+## Varianten
+
+### Eine Änderung ablehnen
+
+`onEdit` hört jede Änderung, bevor sie angewendet wird, und `preventDefault()` lehnt sie ab.
+
+```diff
+   fonts: kitFonts(FONTS), // where the faces' files are: for the page and for the worker
++  onEdit: (e) => { if (e.inputType === 'insertFromPaste') e.preventDefault(); }, // no pasting
+```
+
+### Ein eigenes Modell führen
+
+<RecipeLink slug="edits-into-your-own-model">Änderungen der Seite ins eigene Modell übernehmen</RecipeLink> bringt dieselben Änderungen in die Datensätze einer Datenbank, ohne den Seiteneditor.
+
+### Zeigen, wer sonst noch schreibt
+
+<RecipeLink slug="two-carets-on-one-page">Zwei Cursor auf einer Seite</RecipeLink> zeichnet den Cursor einer Mitautorin und trägt ihn durch jede Änderung.

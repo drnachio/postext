@@ -1,0 +1,48 @@
+---
+title: "Two carets on one page"
+summary: "A host layer draws another writer's caret on the pages of a page editor, and mapOffset carries it through every edit, yours and hers."
+plain: "A chapter that two people write together, shown as real pages. Your blinking line is green. The other writer's is orange, with her name on a small flag. When you add words above hers, her line moves down with her text."
+description: "Collaborative carets on laid-out pages: a page editor of postext-viewer, a host layer that paints the other writer's caret, and mapOffset on each change's map."
+question: "How do I show where another person is writing on the same page, and keep it right as I type?"
+aliases: ["collaborative editing", "remote cursor", "presence", "mapOffset", "caretRect", "setMarkdown", "host layer", "CRDT", "shared document"]
+shots: ["The chapter as it opens: Inés's caret, in orange with her name on a flag, stands at the end of a paragraph, and the bar says which page she is on.", "Inés has written a sentence there. Her edits came in as ranges of the text and her caret stands after the last word she wrote.", "A sentence of yours, typed in the paragraph above hers: your caret is the green one, and her text and her caret have moved over the page break with it."]
+---
+
+## What you'll build
+
+The March chapter of *The Tidal Year*, which two naturalists write together, on a 128 × 198 mm page. You are one of them, in a page editor with a green caret. The other one, Inés, is played by the pen: her caret is orange, with her name on a flag over it, and a button lets her write a sentence a letter at a time. Whatever you type above her moves her text down the page, across a page break if it must, and her caret stays after the same word. When she writes, your caret keeps its place in your own sentence.
+
+## Method
+
+### 1 · Open the chapter for the writer at this keyboard
+
+<Excerpt region="editor" />
+
+The page editor holds the text and one caret, yours. Other writers are the host's affair, and what the host needs for them is in every change the editor reports: a map from the offsets of the text before to those of the text after.
+
+### 2 · Carry her caret through every change
+
+The code is [the short answer](#the-short-answer) above. Her caret is one number, an offset of the Markdown. On each `change` the pen passes it through `mapOffset` with the change's `map`: an edit before her moves her by its length, an edit after her leaves her where she is. The pages follow the text an edit or two behind while a layout is on its way, so the pen keeps a second number, `drawn`, for the text the pages show, and brings it up to date on `layout`.
+
+### 3 · Paint her caret in a layer
+
+A host layer paints on each page in view, in the page's own coordinates. `caretRect` gives the caret's line for an offset: the page it is on and the two ends of a line as tall as the text there, which is also right in a rotated or vertical block. The flag is drawn from the same point. Your own caret takes its colour from `--pv-caret`.
+
+### 4 · Bring her edits in
+
+Her edits arrive as the network would bring them, a range of the text and what replaces it. `applyEdits` writes one into the editor's Markdown and `setMarkdown` hands the result over; the editor carries your caret across the change and lays the chapter out again. With `history: 'keep'` her edit is a step of the editor's undo like yours. A shared document with one history per writer answers `historyUndo` itself, from `onEdit`.
+
+## Variations
+
+### Send an unfinished word to nobody
+
+With `'commit'` an IME's composition reaches `change` once, when it ends, so the other writers never receive half a word.
+
+```diff
+-  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer },
++  viewer: { zoom: 'fit-width', maxZoom: 0.95, gap: 24, labels: labels.viewer, composition: 'commit' },
+```
+
+### Keep the document in rows of your own
+
+<RecipeLink slug="edits-into-your-own-model">Edits of the page into your own model</RecipeLink> maps the same edits onto a host's records.

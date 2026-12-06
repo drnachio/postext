@@ -1,0 +1,52 @@
+---
+title: "Änderungen der Seite ins eigene Modell übernehmen"
+summary: "Ein CMS führt ein Kapitel als Datensätze. Der Betrachter meldet jede Änderung als Bereich des Markdowns, und das CMS ändert, teilt oder verbindet Datensätze."
+plain: "Ein Kapitel aus dem Stilbuch einer Zeitung, als Seiten neben der Liste der Einträge, die ein Redaktionssystem dafür führt. Schreibt man auf einer Seite, ändert sich der Eintrag dieses Absatzes. Die Eingabetaste legt einen neuen Eintrag an."
+description: "Die edit-Ereignisse von postext-viewer auf eigene Datensätze abgebildet: Text geändert, Datensatz geteilt, zwei verbunden, eigenes Rückgängig, gesperrter Titel."
+question: "Wie übertrage ich, was auf der Seite getippt wird, in mein eigenes Dokumentmodell statt in Markdown?"
+aliases: ["edit-Ereignis", "editable", "applyEdit", "Dokumentmodell", "Baum", "Datenbankzeilen", "Datensätze", "Blockeditor", "eigenes Rückgängig", "preventDefault"]
+shots: ["Das Kapitel beim Öffnen: links die Seiten des Stilbuchs, rechts die fünfzehn Datensätze des Systems, jeder mit seiner ID, seiner Art und der Länge seines Texts.", "Ein Satzteil, in die Regel über Wörter und Ziffern getippt: Datensatz r4 ist markiert, sein Text ist sechzehn Zeichen länger, und die Zeile über der Liste nennt den geänderten Datensatz.", "Eingabetaste zwischen den beiden Sätzen dieser Regel: r4 behält den ersten, ein neuer Datensatz r16 hält den zweiten, und die Seite zeigt zwei Absätze."]
+---
+
+## Was Sie setzen
+
+Das Kapitel über Zahlen aus *The Harbour Gazette Stylebook*, so geführt, wie ein Redaktionssystem es führt: fünfzehn Datensätze, jeder mit einer ID, einer Art (Titel, Abschnitt, Regel) und einem Text. Die Seiten links sind aus diesen Datensätzen gesetzt; die Liste rechts zeigt die Datensätze selbst. Eine Person schreibt auf der Seite, und alles, was sie tut, erreicht das System als Änderung eines Bereichs des Markdowns. Das System sucht die Datensätze, die der Bereich berührt, und ändert sie: Ein Text wird länger, die Eingabetaste teilt einen Datensatz in zwei, eine Rücktaste am Anfang eines Absatzes verbindet zwei Datensätze. Der Datensatz des Titels ist gesperrt, und das Rückgängig gehört den Datensätzen.
+
+## Zubereitung
+
+### 1 · Das Kapitel in den eigenen Datensätzen führen
+
+<Excerpt region="model" />
+
+Das Markdown wird aus den Datensätzen geschrieben und nie zurückgelesen. Beim Schreiben notiert jeder Datensatz, wo sein Text beginnt, und `locate` liest diese Tabelle in der Gegenrichtung: Aus einem Offset des Markdowns werden ein Datensatz und eine Stelle in seinem Text. Ein Offset im `## ` einer Überschrift oder in der Leerzeile zwischen zwei Blöcken landet am nächsten Ende eines Datensatzes, und dorthin gehört eine Änderung an dieser Stelle.
+
+### 2 · Die Seiten zeigen und Text annehmen lassen
+
+<Excerpt region="pages" />
+
+`editable` gibt dem Betrachter einen Cursor und eine Eingabefläche für Tastatur, IME und Zwischenablage. Der Betrachter ändert nichts: Er meldet, und die Seiten ändern sich, wenn das System das nächste Dokument mit dem Cursor übergibt. Ein Kapitel dieser Größe ist in 20 ms gesetzt, also baut der Pen es nach jeder Operation im Hauptthread; ein längeres geht an einen Worker, mit `setPendingSelection`, solange das Layout unterwegs ist. `composition: 'commit'` schickt das Wort einer IME als eine einzige Änderung, wenn es fertig ist, sodass die Datensätze nie ein halbes Wort enthalten.
+
+### 3 · Aus jeder Änderung eine Operation machen
+
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. Eine Änderung sagt, was sie ersetzt (`range`) und wie (`inputType`, `text`). Ein Bereich, der über das Ende eines Datensatzes hinausreicht, verbindet im Modell die Datensätze, über die er läuft. Innerhalb eines Datensatzes ist der Text Inline-Markdown, und `applyEdit` allein auf diesem Text erledigt das Kniffelige: Es maskiert ein getipptes Sternchen, setzt eine Auswahl fett, löscht ein Wort. Ein Absatzumbruch im Text, der zurückkommt, zeigt eine Eingabetaste an oder ein Einfügen mit mehreren Absätzen, und jedes Stück nach dem ersten wird ein neuer Datensatz. Eine Änderung, die den Titel berührt, wird mit `preventDefault()` abgelehnt: Wer was ändern darf, bestimmt das System.
+
+### 4 · Den Verlauf dort führen, wo die Datensätze sind
+
+<Excerpt region="undo" />
+
+⌘Z und Strg+Z kommen als Änderung mit dem Namen `historyUndo` an. Der Betrachter hat keinen Verlauf, also antwortet das System aus seinem eigenen: hier eine Kopie der Datensätze vor jeder Operation, in einem echten System das Protokoll, das seine Datenbank ohnehin führt.
+
+## Varianten
+
+### Jeden Zustand einer Komposition hören
+
+Mit `'steps'` ist jeder Zustand des Texts einer IME eine Änderung mit `composing: true`, und die Seite zeigt das unfertige Wort in seiner Zeile gesetzt.
+
+```diff
+-  composition: 'commit', // an IME's word reaches the rows once, when it is finished
++  composition: 'steps', // every state of the composed text is an edit
+```
+
+### Den Text dem Seiteneditor überlassen
+
+Ist das Dokument selbst Markdown, erledigt <RecipeLink slug="writing-on-the-page">Schreiben auf der Seite</RecipeLink> all das in einem Aufruf.

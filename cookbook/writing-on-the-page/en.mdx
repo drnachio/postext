@@ -1,0 +1,54 @@
+---
+title: "Writing on the page: a page editor in one call"
+summary: "createPageEditor from postext-viewer puts a caret on a laid-out chapter and lets a person write there, with undo, bold, italic and the host's own toolbar."
+plain: "A chapter of a book about writing, shown as real pages inside a web page. You click on a page and write there as in a word processor. Buttons above the pages set bold and italic, undo a step and count the words."
+description: "A chapter laid out with postext becomes an editor: click on a page and write, with a caret, IMEs, the clipboard and undo, in one call of postext-viewer."
+question: "How do I let people write straight on the laid-out pages of a book in my CMS?"
+aliases: ["createPageEditor", "page editor", "WYSIWYG", "edit on the page", "caret", "typing", "IME", "undo", "postext-viewer/editor"]
+shots: ["The editor as it opens: a page of The Patient Sentence under the host's toolbar, with bold, italic, undo, redo and the count of words.", "A sentence typed at the end of a paragraph: the caret stands after it, the count has grown by eleven words and Undo has something to take back.", "Three words of that sentence selected and set in bold from the toolbar; the line was justified again round the heavier letters."]
+---
+
+## What you'll build
+
+The fourth chapter of *The Patient Sentence*, a book on revising, set on a 125 × 190 mm page, and a person writing in it. A click puts a caret in the text. Letters, Enter, Backspace, accents and the words of an IME show where they are typed, on the page as it will print, with its justified lines, its hyphens and its running heads. The paragraph breaks its lines again as it grows, and the text under it moves down the page. The toolbar above the pages is the host's: bold, italic, undo, redo and a count of the words, kept up to date from what the editor reports.
+
+## Method
+
+### 1 · Set a page a writer can work on
+
+<Excerpt region="book" />
+
+The page is a book's, with an opener and running heads, because the reason to write here is to see the text as its reader will. The same config prints. Nothing in it says "editor": the editor asks for the editing layout itself, which gives a typed space and an empty paragraph a place on the page.
+
+### 2 · Make the editor and listen to it
+
+The code is [the short answer](#the-short-answer) above. `createPageEditor` loads the faces through the resolver in `fonts`, lays the chapter out on a layout worker and shows it in a viewer that takes text. From then on the Markdown is the editor's: each edit is written into it, the worker lays it out again and the page shows the result with the caret where the edit left it. The host hears `change` after every edit, with the whole text. Here it counts the words; a CMS would save.
+
+### 3 · Give the toolbar the names the keys use
+
+A button calls `editor.apply` with the name its key sends (`formatBold` is ⌘B or Ctrl+B), so a button and its key always do the same thing. `undo()` and `redo()` step through the editor's history, where a run of typing is one step, and `canUndo` and `canRedo` say when each button has something to do. After a click the pen gives the focus back to the page, so that the next key is text again.
+
+### 4 · Name everything in the reader's language
+
+<Excerpt region="labels" />
+
+The viewer names its region, each page and the place that takes the text for screen readers. In English it needs one name, `input`; the Spanish edition passes its own `labels`, and the four buttons get names because they show only a letter or an arrow. [Editing on the page](/en/docs/integration-editing) lists every option, the keys and what each browser does.
+
+## Variations
+
+### Refuse an edit
+
+`onEdit` hears each edit before it is applied, and `preventDefault()` refuses it.
+
+```diff
+   fonts: kitFonts(FONTS), // where the faces' files are: for the page and for the worker
++  onEdit: (e) => { if (e.inputType === 'insertFromPaste') e.preventDefault(); }, // no pasting
+```
+
+### Keep a model of your own
+
+<RecipeLink slug="edits-into-your-own-model">Edits of the page into your own model</RecipeLink> takes the same edits into the rows of a database, without the page editor.
+
+### Show who else is writing
+
+<RecipeLink slug="two-carets-on-one-page">Two carets on one page</RecipeLink> draws another writer's caret and carries it through every edit.
