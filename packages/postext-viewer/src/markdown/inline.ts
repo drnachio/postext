@@ -42,6 +42,9 @@ export interface Inline {
 const MARKS = new Set(['*', '_', '~', '^', '`', '+', '=']);
 const CLOSER = /^\]\([^()\n]*\)(?:\{[^{}\n]*\})?|^\](?:\{[^{}\n]*\})?/;
 const OPENER = /^(?:!|:[A-Za-z][\w-]*)?\[/;
+/** A directive that prints nothing (`:index{…}`): it stands between two
+ *  characters of the text, and nothing inside it is a mark. */
+const SILENT = /^:[A-Za-z][\w-]*\{[^{}\n]*\}/;
 /** What stands for one character of the text and is written with more. */
 const ATOMS = [
   /^\$\$?(?:\\.|[^$\\\n])+\$\$?/,
@@ -137,6 +140,11 @@ export function inlineOf(markdown: string, block: ContentBlock): Inline {
           continue;
         }
         const rest = markdown.slice(p, q);
+        const silent = c === ':' ? SILENT.exec(rest) : null;
+        if (silent) {
+          p += silent[0].length;
+          continue;
+        }
         const closer = c === ']' ? CLOSER.exec(rest) : null;
         if (closer) {
           // The bracket it closes; marks left open inside it stay unpaired.
@@ -180,6 +188,16 @@ export function divider(m: Inline, g: number): number {
   return gapRange(m, g).end;
 }
 
+/** Where the directives that print nothing begin when the block opens
+ *  with them: they go with its first words, so a cut before the first
+ *  character is a cut before them. The end of gap 0 when there are none. */
+function silentLead(m: Inline): number {
+  const { start, end } = gapRange(m, 0);
+  let p = start;
+  while (p < end && (m.markdown[p] === ' ' || m.markdown[p] === '\t')) p++;
+  return p < end && SILENT.test(m.markdown.slice(p, end)) ? p : end;
+}
+
 /** What is open across the divider of gap `g`, outermost first. */
 export function openAt(m: Inline, g: number): Token[] {
   return m.tokens.filter((t) => t.opens && t.gap < g && t.pair >= 0 && m.tokens[t.pair]!.gap > g);
@@ -200,7 +218,7 @@ export function cutAt(m: Inline, i: number): { at: number; index: number; close:
   }
   const marks = openAt(m, g);
   return {
-    at: divider(m, g),
+    at: g === 0 ? Math.min(divider(m, 0), silentLead(m)) : divider(m, g),
     index: g,
     close: marks.map((t) => t.text).reverse().join(''),
     open: marks.map((t) => t.text).join(''),
