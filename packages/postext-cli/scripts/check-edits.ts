@@ -202,13 +202,18 @@ async function checkBook(path: string): Promise<boolean> {
     let markdown = book.chapters[at]!.markdown;
     // The build without tapes also places every pass of its search, where
     // a build takes the layout of an earlier pass placed with the same band
-    // caps (#1813): the two documents are compared on that too.
+    // caps (#1813), and measures every block at every pass, where a build
+    // takes the measures an earlier pass kept (#1824): the two documents
+    // are compared on those too.
+    const flags = globalThis as { __postextPlaceEveryPass?: boolean; __postextNoKeptMeasures?: boolean };
     const build = (withTapes: boolean) => {
-      (globalThis as { __postextPlaceEveryPass?: boolean }).__postextPlaceEveryPass = !withTapes;
+      flags.__postextPlaceEveryPass = !withTapes;
+      flags.__postextNoKeptMeasures = !withTapes;
       try {
         return buildDocument({ markdown, resources: book.resources, ...(editing ? { editing: true } : {}) }, book.config, cache, withTapes ? { tapes } : undefined);
       } finally {
-        (globalThis as { __postextPlaceEveryPass?: boolean }).__postextPlaceEveryPass = false;
+        flags.__postextPlaceEveryPass = false;
+        flags.__postextNoKeptMeasures = false;
       }
     };
     // What the layout worker and its client do with each document built
