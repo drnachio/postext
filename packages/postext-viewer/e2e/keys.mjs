@@ -2,14 +2,21 @@
 // chapter and on a short one typed into at 15 characters a second:
 // `keys.html` (the engine's pieces alone, a key is a call) and
 // `keysEditor.html` (the page editor, real key events).
-//   node e2e/keys.mjs [--chars 200] [--per-second 15] [--throttle 1]
+//   node e2e/keys.mjs [--chars 200] [--per-second 15] [--throttle 1] [--breaks 12] [--rest 0]
+// Then Enter and the key that joins two paragraphs again (#1803), in
+// `keysBreaks.html`, `--breaks` of each at five places of each chapter and
+// of a short one whose links print as codes; `--breaks-only` runs nothing
+// else, `--chapter book:file:locale` names one chapter for it, `--rows`
+// prints each key, and `--rest 800` has each key wait that many ms after
+// the one before (past half a second the caret blinks when the key comes).
 // CHROME names the browser; else the installed Google Chrome. STILLS
 // names a folder for a page painted by area and the same page painted
 // whole. `--throttle
 // 4` slows the page's thread four times (the worker's is not slowed). Exits 1 when a
 // key was lost, when a forecast was not the build, when a page painted by
 // area is not, pixel by pixel, the page painted whole, or when the
-// editor's caret is seen away from the last letter typed.
+// editor's caret is seen away from the last letter typed, or when an Enter
+// and its join leave another text than the one before them.
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { writeFileSync } from 'node:fs';
@@ -27,6 +34,10 @@ const arg = (name, fallback) => {
 const chars = arg('--chars', 200);
 const perSecond = arg('--per-second', 15);
 const throttle = arg('--throttle', 1);
+const breaks = arg('--breaks', 12);
+const breaksOnly = process.argv.includes('--breaks-only');
+const rest = arg('--rest', 0);
+const named = process.argv.indexOf('--chapter');
 
 const SENTENCE = 'the keeper of the light went down to the quay before the tide and counted the boats that had come in during the night, one by one, ';
 
@@ -34,6 +45,12 @@ const CHAPTERS = [
   { book: 'hongloumeng', chapter: 'chapters/en/028-chapter.md', locale: 'en' },
   { book: 'senales', chapter: 'chapters/es/07-quien-contamina-paga.md', locale: 'es' },
 ];
+/** Where Enter and the join are pressed: the chapters above, and six pages
+ *  whose links print as codes beside their notes, with a box across the
+ *  columns (four or five passes a build). */
+const BREAK_CHAPTERS = named >= 0
+  ? [Object.fromEntries(process.argv[named + 1].split(':').map((v, i) => [['book', 'chapter', 'locale'][i], v]))]
+  : [...CHAPTERS, { book: 'senales', chapter: 'chapters/es/03-aire.md', locale: 'es' }];
 
 const repo = path.resolve(here, '../../..');
 const server = await createServer({
@@ -52,8 +69,83 @@ const ms = (x) => x.toFixed(1);
 const line = (xs) => `median ${ms(pct(xs, 0.5))}, p95 ${ms(pct(xs, 0.95))}, most ${ms(pct(xs, 1))} ms`;
 
 let failed = false;
+
+/** Enter and the key that joins the two paragraphs again (#1803), in the
+ *  page editor: before a word of a paragraph, at a paragraph's end and at
+ *  the end of the chapter's last paragraph. Each key is held as a finger
+ *  holds it, and the next comes at no fixed place of a frame. `everyTick`:
+ *  on a page that asks for a frame on every tick, as one with an animation
+ *  of its own does. */
+async function breaksOn({ book, chapter, locale }, everyTick) {
+  const page = await browser.newPage();
+  page.on('pageerror', (e) => { failed = true; console.log('page error:', e.message); });
+  await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+  await page.goto(`${url}keysBreaks.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${everyTick ? '&frames=1' : ''}`, { waitUntil: 'networkidle0' });
+  await page.waitForFunction(() => window.ready === true, { timeout: 120_000 });
+  const { interval, pages } = await page.evaluate(() => ({ interval: window.keysBreaks.interval, pages: window.keysBreaks.pages }));
+  const settle = () => page.waitForFunction(() => window.keysBreaks.idle(), { timeout: 30_000 });
+  const wait = (from, to) => new Promise((r) => setTimeout(r, from + Math.random() * (to - from)));
+  const press = async (key) => {
+    if (rest > 0) await wait(rest, rest + 60);
+    await page.keyboard.down(key);
+    await wait(45, 75);
+    await page.keyboard.up(key);
+    await settle();
+    await wait(40, 90);
+  };
+  /** A text as a join leaves it: the blank lines between blocks counted as one. */
+  const lines = (text) => text.replace(/\n+/g, '\n');
+  const taken = [];
+  for (const [where, share, joins] of [['middle', 0.2, 'Backspace'], ['middle', 0.5, 'Backspace'], ['middle', 0.8, 'Delete'], ['end', 0.5, 'Backspace'], ['last', 1, 'Backspace']]) {
+    await page.evaluate((w, s) => window.keysBreaks.target(w, s), where, share);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const at = await page.evaluate((w, s) => window.keysBreaks.target(w, s), where, share);
+    await page.mouse.click(at.x, at.y);
+    const caret = await page.evaluate(() => [window.keysBreaks.caret, window.keysBreaks.place]);
+    if (caret[0] !== caret[1]) { failed = true; console.log(`    ${where} at ${share}: the caret is at ${caret[0]}, not at ${caret[1]}`); continue; }
+    const from = (await page.evaluate(() => window.keysBreaks.keys)).length;
+    const before = await page.evaluate(() => window.keysBreaks.text);
+    for (let n = 0; n < breaks; n++) {
+      await press('Enter');
+      // Delete joins from the end of the paragraph before the break.
+      if (joins === 'Delete') { await page.keyboard.press('ArrowLeft'); await wait(40, 90); }
+      await press(joins);
+    }
+    const all = await page.evaluate(() => window.keysBreaks.keys);
+    taken.push({ where, share, joins, keys: all.slice(from) });
+    const after = await page.evaluate(() => window.keysBreaks.text);
+    if (lines(after) !== lines(before)) {
+      failed = true;
+      let i = 0;
+      while (i < after.length && after[i] === before[i]) i++;
+      console.log(`    ${where} at ${share}: after the last join ${JSON.stringify(before.slice(Math.max(0, i - 20), i + 20))} is ${JSON.stringify(after.slice(Math.max(0, i - 20), i + 20))}`);
+    }
+    if (all.length - from !== 2 * breaks) { failed = true; console.log(`    ${where} at ${share}: ${all.length - from} keys painted of ${2 * breaks}`); }
+  }
+  await page.close();
+  const told = (label, ks) => {
+    if (ks.length === 0) return;
+    const built = ks.filter((k) => k.workerMs !== undefined);
+    const within = ks.filter((k) => k.screen <= 2 * interval + 0.5).length;
+    console.log(`    ${label}: key to the pages painted ${line(ks.map((k) => k.painted))}; on the screen ${line(ks.map((k) => k.screen))}, ${within} of ${ks.length} within two frames; the build ${line(built.map((k) => k.workerMs))} in ${line(built.map((k) => k.passes)).replace(/ ms$/, '')} passes, ${(built.reduce((a, k) => a + (k.pagesSent ?? k.pages), 0) / Math.max(1, built.length)).toFixed(1)} of ${pages} pages crossing, with the page ${line(built.map((k) => k.back))} after the key`);
+  };
+  console.log(`  ${book}, ${chapter}, ${pages} pages: Enter and the key that joins again, ${breaks} of each at a place${everyTick ? ', on a page that asks for a frame every tick' : ''} (a frame is ${ms(interval)} ms):`);
+  for (const t of taken) {
+    const name = t.where === 'middle' ? `before a word, ${Math.round(t.share * 100)} % of the way` : t.where === 'end' ? 'at a paragraph\'s end, mid-chapter' : 'at the end of the last paragraph';
+    told(`${name}, Enter`, t.keys.filter((k) => k.key === 'Enter'));
+    told(`${name}, ${t.joins}`, t.keys.filter((k) => k.key === t.joins));
+  }
+  if (process.argv.includes('--rows')) {
+    for (const t of taken) for (const k of t.keys) console.log(`      ${t.where} ${t.share} ${k.key}: painted ${ms(k.painted)}, on the screen ${ms(k.screen)}, the build ${ms(k.workerMs ?? 0)} in ${k.passes} passes, asked ${ms(k.toPost ?? 0)}, with the page ${ms(k.back ?? 0)}, given ${ms(k.given)}`);
+  }
+  const every = taken.flatMap((t) => t.keys);
+  told('every Enter', every.filter((k) => k.key === 'Enter'));
+  told('every join', every.filter((k) => k.key !== 'Enter'));
+  return pages;
+}
+
 try {
-  for (const { book, chapter, locale } of CHAPTERS) {
+  for (const { book, chapter, locale } of breaksOnly ? [] : CHAPTERS) {
     const open = async (compare) => {
       const page = await browser.newPage();
       page.on('pageerror', (e) => { failed = true; console.log('page error:', e.message); });
@@ -116,7 +208,7 @@ try {
       await edited.keyboard.type(typed, { delay: 1000 / perSecond });
       const told = await edited.evaluate((t) => window.keysEditor.report(t), typed);
       const within = told.frames.filter((f) => f <= 1000 / 60 + 0.5).length;
-      console.log(`  page editor, ${aheadOn ? 'paragraphs laid out ahead' : 'every key waits for its layout'}: ${told.keys} keys at ${perSecond} a second, key to the frame that shows it: median ${ms(pct(told.frames, 0.5))}, p95 ${ms(pct(told.frames, 0.95))}, p99 ${ms(pct(told.frames, 0.99))}, most ${ms(pct(told.frames, 1))} ms; ${within} of ${told.frames.length} within a frame (16.7 ms); ${told.layouts} layouts; ${told.lost || told.frames.length !== told.keys ? 'KEYS LOST' : 'none lost'}; the caret away from the last letter in ${told.caretAway} frames`);
+      console.log(`  page editor, ${aheadOn ? 'paragraphs laid out ahead' : 'every key waits for its layout'}: ${told.keys} keys at ${perSecond} a second, key to the pages painted: median ${ms(pct(told.frames, 0.5))}, p95 ${ms(pct(told.frames, 0.95))}, p99 ${ms(pct(told.frames, 0.99))}, most ${ms(pct(told.frames, 1))} ms; ${within} of ${told.frames.length} within a frame (16.7 ms); ${told.layouts} layouts; ${told.lost || told.frames.length !== told.keys ? 'KEYS LOST' : 'none lost'}; the caret away from the last letter in ${told.caretAway} frames`);
       if (aheadOn) {
         const early = told.frames.filter((_, i) => told.early[i]);
         const late = told.frames.filter((_, i) => !told.early[i]);
@@ -126,6 +218,13 @@ try {
       if (told.lost || told.frames.length !== told.keys || told.caretAway > 0) failed = true;
       await edited.close();
     }
+  }
+  console.log('Enter and the key that joins two paragraphs again, in the page editor:');
+  for (const where of BREAK_CHAPTERS) {
+    const pages = await breaksOn(where, false);
+    // The same keys where the page's own frames hold the worker's answer
+    // back: on the short chapters, whose builds are a few ms.
+    if (pages < 12) await breaksOn(where, true);
   }
 } finally {
   await browser.close();
