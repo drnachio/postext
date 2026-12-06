@@ -118,7 +118,9 @@ function stretchableSpaces(text: string): number {
  * inline marks are cut the same way, keeping their fonts; a subscript and
  * a superscript set over each other are left whole. A line with no space
  * to stretch, or already as wide as its room, is returned as it is (its
- * trailing spaces dropped).
+ * trailing spaces dropped). The `lead` spaces a person typed where the
+ * line begins (the editing layout, #1834) are no word spaces: they stand
+ * in runs of their own, as wide as they are.
  */
 function justifyLine(
   line: { text: string; width: number; runs?: DesignTextRun[] },
@@ -126,6 +128,7 @@ function justifyLine(
   measure: TextMeasure,
   measureIn: (text: string, font: string) => number,
   font: string,
+  lead = 0,
 ): { text: string; width: number; runs?: DesignTextRun[]; wordSpacingPx?: number } {
   // Trailing spaces (a plain wrapped line may keep them) are not stretched.
   let runs = line.runs;
@@ -135,9 +138,26 @@ function justifyLine(
     text = text.replace(/[ \u00A0]+$/, '');
     natural = measure(text);
   }
-  const pieces: DesignTextRun[] = runs ?? [{ text, fontString: font, width: natural }];
+  const pieces: DesignTextRun[] = [];
+  /** How many of the first pieces are the typed spaces the line begins with. */
+  let held = 0;
+  for (const r of runs ?? [{ text, fontString: font, width: natural }]) {
+    let n = 0;
+    while (held === pieces.length && n < lead && r.text[n] === ' ') n++;
+    lead -= n;
+    if (n === 0 || r.chip) {
+      pieces.push(r);
+    } else if (n === r.text.length) {
+      pieces.push(r);
+      held++;
+    } else {
+      const own = measureIn(r.text.slice(0, n), r.fontString);
+      pieces.push({ ...r, text: r.text.slice(0, n), width: own }, { ...r, text: r.text.slice(n), width: r.width - own });
+      held++;
+    }
+  }
   // A run the author oriented in vertical text is never cut at its spaces.
-  const splittable = (i: number): boolean => !pieces[i]!.stacked && !pieces[i - 1]?.stacked && !pieces[i]!.tcy && !pieces[i]!.orientation && !pieces[i]!.chip;
+  const splittable = (i: number): boolean => i >= held && !pieces[i]!.stacked && !pieces[i - 1]?.stacked && !pieces[i]!.tcy && !pieces[i]!.orientation && !pieces[i]!.chip;
   let spaces = 0;
   pieces.forEach((r, i) => { if (splittable(i)) spaces += stretchableSpaces(r.text); });
   const room = width - natural;
@@ -279,16 +299,30 @@ export function layoutTextElement(
   // consecutive newlines count as one.
   const source = richM ? richM.rt.text : text;
   const paraRanges: [number, number][] = [];
+  /** The typed spaces a paragraph set as plain text begins with, by its
+   *  index in `paraRanges`. */
+  const typedLead = new Map<number, number>();
   let rowStart = 0;
   for (const row of source.split('\n')) {
     let a = rowStart;
     let b = rowStart + row.length;
-    // A row the CJK composer sets keeps the spaces typed where it begins
-    // (#1822), unless a drop cap takes the paragraph's first letter.
-    const typed = typedAt(rowStart) > 0 && !(el.dropCap && paraRanges.length === 0) && composesDesignAsCjk(row);
-    while (!typed && a < b && /\s/.test(source[a]!)) a++;
+    // A row keeps the spaces typed where it begins (#1822, #1834), unless
+    // a drop cap takes the paragraph's first letter. One the CJK composer
+    // sets goes to it whole, and the composer drops the spaces before
+    // them; a row set as plain text starts at the first of them.
+    const typed = el.dropCap && paraRanges.length === 0 ? 0 : typedAt(rowStart);
+    const plain = typed > 0 && !composesDesignAsCjk(row);
+    if (plain) {
+      while (source[a] === ' ') a++;
+      a -= Math.min(typed, a - rowStart);
+    } else if (typed === 0) {
+      while (a < b && /\s/.test(source[a]!)) a++;
+    }
     while (b > a && /\s/.test(source[b - 1]!)) b--;
-    if (b > a) paraRanges.push([a, b]);
+    if (b > a) {
+      if (plain) typedLead.set(paraRanges.length, typed);
+      paraRanges.push([a, b]);
+    }
     rowStart += row.length + 1;
   }
   const paragraphs = paraRanges.map(([a, b]) => source.slice(a, b));
@@ -374,7 +408,7 @@ export function layoutTextElement(
         // stretched until their last glyph ends on the edge: the tracking
         // after it runs past (EF-153).
         const line = justify && i < lines.length - 1
-          ? justifyLine(l, maxW - offsetOf(i) + trailingTracking(l.text.trimEnd(), letterSpacingPx), measure, measureIn, fontString)
+          ? justifyLine(l, maxW - offsetOf(i) + trailingTracking(l.text.trimEnd(), letterSpacingPx), measure, measureIn, fontString, i === 0 ? typedLead.get(p) ?? 0 : 0)
           : l;
         wrapped.push({
           text: line.text,
