@@ -9,7 +9,11 @@
 // else and `--letters-only` runs the letters alone, `--chapter
 // book:file:locale` names one chapter for both, `--lever` has the page
 // editor type into a paragraph column balancing set a line longer or
-// shorter and tells those keys apart (#1824), `--rows`
+// shorter and tells those keys apart (#1824), `--start` has it type into
+// the chapter's first paragraph, `--composed` runs the documents of
+// composed pages in place of the chapters (a `book` that ends in
+// `.postext` is a bundle under the site's `public`, its `file` the
+// chapter's number from 0), `--rows`
 // prints each key, and `--rest 800` has each key wait that many ms after
 // the one before (past half a second the caret blinks when the key comes).
 // CHROME names the browser; else the installed Google Chrome. STILLS
@@ -41,6 +45,8 @@ const breaks = arg('--breaks', 12);
 const breaksOnly = process.argv.includes('--breaks-only');
 const lettersOnly = process.argv.includes('--letters-only');
 const lever = process.argv.includes('--lever');
+const atStart = process.argv.includes('--start');
+const composed = process.argv.includes('--composed');
 const rest = arg('--rest', 0);
 const named = process.argv.indexOf('--chapter');
 
@@ -50,14 +56,23 @@ const SENTENCE = 'the keeper of the light went down to the quay before the tide 
 const NAMED = named >= 0
   ? [Object.fromEntries(process.argv[named + 1].split(':').map((v, i) => [['book', 'chapter', 'locale'][i], v]))]
   : undefined;
-const CHAPTERS = NAMED ?? [
+/** `--composed`: documents of composed pages (#1824). A Cookbook feature
+ *  of five pages threaded through frames, which opens with one (the
+ *  bundle names its faces and carries none: page and worker set it in the
+ *  same fallback), and the guide's last chapter, three pages of flowing
+ *  text and then a page of frames. */
+const COMPOSED = [
+  { book: 'cookbook/magazine-threaded-frames/en/magazine-threaded-frames.postext', chapter: '0', locale: 'en' },
+  { book: 'bundles/postext-guide.postext', chapter: '19', locale: 'en' },
+];
+const CHAPTERS = NAMED ?? (composed ? COMPOSED : undefined) ?? [
   { book: 'hongloumeng', chapter: 'chapters/en/028-chapter.md', locale: 'en' },
   { book: 'senales', chapter: 'chapters/es/07-quien-contamina-paga.md', locale: 'es' },
 ];
 /** Where Enter and the join are pressed: the chapters above, and six pages
  *  whose links print as codes beside their notes, with a box across the
  *  columns (four or five passes a build). */
-const BREAK_CHAPTERS = NAMED ?? [...CHAPTERS, { book: 'senales', chapter: 'chapters/es/03-aire.md', locale: 'es' }];
+const BREAK_CHAPTERS = NAMED ?? (composed ? COMPOSED : [...CHAPTERS, { book: 'senales', chapter: 'chapters/es/03-aire.md', locale: 'es' }]);
 
 const repo = path.resolve(here, '../../..');
 const server = await createServer({
@@ -156,9 +171,10 @@ try {
     const open = async (compare) => {
       const page = await browser.newPage();
       page.on('pageerror', (e) => { failed = true; console.log('page error:', e.message); });
+      if (process.env.KEYS_DEBUG) { page.on('console', (m) => console.log('console:', m.text().slice(0, 400))); page.on('requestfailed', (r) => console.log('request failed:', r.url())); page.on('response', (r) => { if (r.status() >= 400) console.log('response', r.status(), r.url()); }); }
       await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
       await page.goto(`${url}keys.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${compare ? '&compare=1' : ''}`, { waitUntil: 'networkidle0' });
-      await page.waitForFunction(() => window.ready === true, { timeout: 120_000 });
+      await page.waitForFunction(() => window.ready === true, { timeout: Number(process.env.KEYS_READY_MS ?? 120_000) });
       return page;
     };
     const compared = await open(true);
@@ -177,10 +193,14 @@ try {
     if (process.env.STILLS && checked.stills) {
       for (const [name, data] of Object.entries(checked.stills)) writeFileSync(path.join(process.env.STILLS, `${book}-${name}.png`), Buffer.from(data.split(',')[1], 'base64'));
     }
+    for (const at of checked.wrongAt) console.log(`    not the build (the build / laid out ahead): ${at}`);
     if (checked.wrongAhead > 0 || checked.pixelsDiffering > 0) failed = true;
 
-    const paints = await page.evaluate(() => window.keys.paintTimes());
-    console.log(`  painting a paragraph's area: ${line(paints.area)}; the whole page: ${line(paints.whole)}`);
+    // A paragraph in a frame of a composed page is not laid out ahead: no area to paint.
+    if (checked.ahead > 0) {
+      const paints = await page.evaluate(() => window.keys.paintTimes());
+      console.log(`  painting a paragraph's area: ${line(paints.area)}; the whole page: ${line(paints.whole)}`);
+    }
 
     const run = await page.evaluate((n, rate) => window.keys.type(n, rate), chars, perSecond);
     const ahead = run.keys.filter((k) => !k.refused);
@@ -203,7 +223,7 @@ try {
       const edited = await browser.newPage();
       edited.on('pageerror', (e) => { failed = true; console.log('page error:', e.message); });
       await edited.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
-      await edited.goto(`${url}keysEditor.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${aheadOn ? '' : '&ahead=0'}${lever ? '&lever=1' : ''}`, { waitUntil: 'networkidle0' });
+      await edited.goto(`${url}keysEditor.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${aheadOn ? '' : '&ahead=0'}${lever ? '&lever=1' : ''}${atStart ? '&where=start' : ''}`, { waitUntil: 'networkidle0' });
       await edited.waitForFunction(() => window.ready === true, { timeout: 120_000 });
       const at = await edited.evaluate(() => window.keysEditor.target());
       await edited.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));

@@ -9,7 +9,7 @@
 import { caretRect, type VDTDocument } from 'postext';
 import type { LayoutWorkerHandle } from 'postext/worker';
 import { createPageEditor } from '../src/editor/index.js';
-import { config, markdown, query, resources, worker } from './keysBook.js';
+import { config, markdown, query, resources, wholeParagraphs, worker } from './keysBook.js';
 
 /** `tapes`: where each pass started and rejoined the pass before, or why it did not. */
 interface TapeStats { startedAt?: (number | undefined)[]; rejoinedAt?: (number | undefined)[]; apartAt?: (string | undefined)[] }
@@ -57,13 +57,8 @@ function paragraphNear(doc: VDTDocument, share: number): VDTDocument['blocks'][n
   const target = Math.min(doc.pages.length - 1, Math.floor(doc.pages.length * share));
   const order = doc.pages.map((_, i) => i).sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
   for (const pageIndex of order) {
-    for (const column of doc.pages[pageIndex]!.columns) {
-      for (const block of column.blocks) {
-        if (block.type !== 'paragraph' || block.lines.length < 4 || block.id.includes('-cont-') || block.containerId || block.sourceMap === undefined) continue;
-        if (doc.blocks.some((b) => b.id.startsWith(`${block.id}-cont-`))) continue;
-        return block;
-      }
-    }
+    const [block] = wholeParagraphs(doc, pageIndex);
+    if (block) return block;
   }
   throw new Error('no paragraph to write in');
 }
@@ -74,13 +69,19 @@ function paragraphNear(doc: VDTDocument, share: number): VDTDocument['blocks'][n
 function placeOf(where: Where, share: number): number {
   const doc = viewer.document;
   if (where === 'last') {
-    const paragraphs = doc.blocks.filter((b) => b.type === 'paragraph' && !b.containerId && b.sourceMap !== undefined && b.footnoteNote === undefined);
+    const texts = doc.blocks.filter((b) => b.type === 'paragraph' && b.sourceMap !== undefined && b.footnoteNote === undefined);
+    // Outside every box; in a document of composed pages, in its frames.
+    const paragraphs = texts.some((b) => !b.containerId) ? texts.filter((b) => !b.containerId) : texts;
     return paragraphs[paragraphs.length - 1]!.sourceEnd!;
   }
   const block = paragraphNear(doc, share);
   if (where === 'end') return block.sourceEnd!;
   const line = block.lines[1]!;
-  const space = editor.markdown.indexOf(' ', (line.sourceStart ?? block.sourceStart!) + 8);
+  // A space with a letter after it: before a marker (the backtick of
+  // inline code) the caret has no place, and goes past it.
+  const from = (line.sourceStart ?? block.sourceStart!) + 8;
+  const found = editor.markdown.slice(from).search(/ \p{L}/u);
+  const space = found < 0 ? -1 : from + found;
   if (space < 0 || space + 1 >= (line.sourceEnd ?? 0)) throw new Error('no space to break at');
   // After the space: Enter before it would drop it, as the indentation of
   // the paragraph it opens, and the join would not give the text back.
