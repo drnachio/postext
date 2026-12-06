@@ -1,13 +1,15 @@
-// Key to paint on a chapter being written (#1792), in Chrome: `keys.html`
-// on a long chapter and on a short one, typed into at 15 characters a
-// second.
+// Key to paint on a chapter being written (#1792), in Chrome, on a long
+// chapter and on a short one typed into at 15 characters a second:
+// `keys.html` (the engine's pieces alone, a key is a call) and
+// `keysEditor.html` (the page editor, real key events).
 //   node e2e/keys.mjs [--chars 200] [--per-second 15] [--throttle 1]
 // CHROME names the browser; else the installed Google Chrome. STILLS
 // names a folder for a page painted by area and the same page painted
 // whole. `--throttle
 // 4` slows the page's thread four times (the worker's is not slowed). Exits 1 when a
-// key was lost, when a forecast was not the build, or when a page painted
-// by area is not, pixel by pixel, the page painted whole.
+// key was lost, when a forecast was not the build, when a page painted by
+// area is not, pixel by pixel, the page painted whole, or when the
+// editor's caret is seen away from the last letter typed.
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { writeFileSync } from 'node:fs';
@@ -25,6 +27,8 @@ const arg = (name, fallback) => {
 const chars = arg('--chars', 200);
 const perSecond = arg('--per-second', 15);
 const throttle = arg('--throttle', 1);
+
+const SENTENCE = 'the keeper of the light went down to the quay before the tide and counted the boats that had come in during the night, one by one, ';
 
 const CHAPTERS = [
   { book: 'hongloumeng', chapter: 'chapters/en/028-chapter.md', locale: 'en' },
@@ -93,6 +97,35 @@ try {
     console.log(`    ${run.builds.length} builds on the worker: in the worker ${line(run.builds.map((b) => b.workerMs))}, asked to answered ${line(run.builds.map((b) => b.ms))}; passes ${line(run.builds.map((b) => b.passes)).replace(/ ms$/, '')}; pages that crossed ${sent.length ? `${(sent.reduce((a, b) => a + b.pagesSent, 0) / sent.length).toFixed(1)} of ${run.pages} a build` : 'all'}`);
     if (run.lost) failed = true;
     await page.close();
+
+    // The page editor, with real key events: with the paragraph laid out
+    // ahead, and with every key waiting for its layout.
+    for (const aheadOn of [true, false]) {
+      const edited = await browser.newPage();
+      edited.on('pageerror', (e) => { failed = true; console.log('page error:', e.message); });
+      await edited.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+      await edited.goto(`${url}keysEditor.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${aheadOn ? '' : '&ahead=0'}`, { waitUntil: 'networkidle0' });
+      await edited.waitForFunction(() => window.ready === true, { timeout: 120_000 });
+      const at = await edited.evaluate(() => window.keysEditor.target());
+      await edited.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const pressed = await edited.evaluate(() => window.keysEditor.target());
+      await edited.mouse.click(pressed.x ?? at.x, pressed.y ?? at.y);
+      const caret = await edited.evaluate(() => [window.keysEditor.caret, window.keysEditor.place]);
+      if (caret[0] !== caret[1]) { failed = true; console.log(`  page editor: the caret is at ${caret[0]}, not at ${caret[1]}`); }
+      const typed = SENTENCE.repeat(Math.ceil(chars / SENTENCE.length)).slice(0, chars);
+      await edited.keyboard.type(typed, { delay: 1000 / perSecond });
+      const told = await edited.evaluate((t) => window.keysEditor.report(t), typed);
+      const within = told.frames.filter((f) => f <= 1000 / 60 + 0.5).length;
+      console.log(`  page editor, ${aheadOn ? 'paragraphs laid out ahead' : 'every key waits for its layout'}: ${told.keys} keys at ${perSecond} a second, key to the frame that shows it: median ${ms(pct(told.frames, 0.5))}, p95 ${ms(pct(told.frames, 0.95))}, p99 ${ms(pct(told.frames, 0.99))}, most ${ms(pct(told.frames, 1))} ms; ${within} of ${told.frames.length} within a frame (16.7 ms); ${told.layouts} layouts; ${told.lost || told.frames.length !== told.keys ? 'KEYS LOST' : 'none lost'}; the caret away from the last letter in ${told.caretAway} frames`);
+      if (aheadOn) {
+        const early = told.frames.filter((_, i) => told.early[i]);
+        const late = told.frames.filter((_, i) => !told.early[i]);
+        const of = (xs) => (xs.length === 0 ? 'none' : `${xs.length} keys, median ${ms(pct(xs, 0.5))}, p95 ${ms(pct(xs, 0.95))}, most ${ms(pct(xs, 1))} ms`);
+        console.log(`    shown ahead of their layout: ${of(early)}; shown by their layout: ${of(late)}`);
+      }
+      if (told.lost || told.frames.length !== told.keys || told.caretAway > 0) failed = true;
+      await edited.close();
+    }
   }
 } finally {
   await browser.close();

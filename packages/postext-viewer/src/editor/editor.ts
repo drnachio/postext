@@ -5,8 +5,12 @@
  * page before the edit, and the viewer shows it with the caret where the
  * edit left it. The text is always the editor's: the pages follow it, an
  * edit or two behind while a layout is on its way.
+ *
+ * A key that leaves its paragraph on the same lines does not wait for
+ * that layout (#1792): the paragraph is laid out here (`createLayoutAhead`)
+ * and shown in the key's own task, and the layout that follows confirms it.
  */
-import type { PostextConfig, PostextContent, Resource, VDTDocument } from 'postext';
+import { createLayoutAhead, type LayoutAhead, type PostextConfig, type PostextContent, type Resource, type VDTDocument } from 'postext';
 import { applyEdits, mapOffset, type OffsetMap } from 'postext/annotate';
 import { createLayoutWorker, type LayoutWorkerHandle } from 'postext/worker';
 import { createViewer } from '../viewer.js';
@@ -89,7 +93,7 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
   const ahead: OffsetMap[] = [];
   /** The layout on its way: the text it sets, the selection then, and how
    *  many of `ahead` it takes in. */
-  let flight: { markdown: string; selection: ViewerCaret | null; taken: number } | null = null;
+  let flight: { markdown: string; selection: ViewerCaret | null; taken: number; turn: number } | null = null;
   /** The person moved the caret on the pages while a layout was on its
    *  way: where, in the text those pages show. */
   let moved: ViewerCaret | null = null;
@@ -100,8 +104,16 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
   let waiters: (() => void)[] = [];
   /** A change of the selection that is the editor's own doing. */
   let own = false;
+  /** What lays a key's paragraph out ahead of the layout, for the design
+   *  and the resources as they are. */
+  let forecast: LayoutAhead | null = null;
+  /** The pages show `shown` as laid out ahead: no layout has said so yet. */
+  let guessed = false;
+  /** The texts, counted: the one the editor holds and the one the pages show. */
+  let turn = 0;
+  let shownTurn = 0;
 
-  const behind = () => shown !== text || stale;
+  const behind = () => shown !== text || stale || guessed;
   /** Nothing is on its way: whoever waits for the pages goes on. */
   const settle = (failed = false) => {
     if (flight || (behind() && !failed)) return;
@@ -110,8 +122,8 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     done.forEach((resolve) => resolve());
   };
 
-  /** Show a laid-out state. */
-  function show(doc: VDTDocument, markdown: string, caret: ViewerCaret | null, taken: number): void {
+  /** Show a laid-out state. `sure`: a layout gave it (not one laid out ahead). */
+  function show(doc: VDTDocument, markdown: string, caret: ViewerCaret | null, taken: number, sure = true): void {
     ahead.splice(0, taken);
     shown = markdown;
     const still = shown !== text;
@@ -120,7 +132,7 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     // Still behind: the next edits go on being told against the text.
     viewer.setPendingSelection(still ? selection : null);
     own = false;
-    if (!still) emit('layout', { document: doc, markdown });
+    if (!still && sure) emit('layout', { document: doc, markdown });
   }
 
   function request(): void {
@@ -128,7 +140,7 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
       settle();
       return;
     }
-    const mine = { markdown: text, selection, taken: ahead.length };
+    const mine = { markdown: text, selection, taken: ahead.length, turn };
     moved = null;
     stale = false;
     let result: Promise<VDTDocument> | VDTDocument;
@@ -140,6 +152,8 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
       return;
     }
     if (!(result instanceof Promise)) {
+      guessed = false;
+      shownTurn = mine.turn;
       show(result, mine.markdown, mine.selection, mine.taken);
       settle();
       return;
@@ -149,8 +163,19 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
       (doc) => {
         flight = null;
         if (destroyed) return;
+        if (guessed && mine.turn < shownTurn) {
+          // The pages show a later text, laid out ahead: this layout is
+          // of a text before it, and the one of that text follows.
+          request();
+          return;
+        }
+        // The pages showed this text already, laid out ahead: the caret
+        // is where the person has it now.
+        const confirms = guessed && mine.turn === shownTurn && mine.turn === turn;
+        guessed = false;
+        shownTurn = mine.turn;
         // A caret the person placed since is carried into this text.
-        const caret = moved ? carry(moved, ahead.slice(0, mine.taken)) : mine.selection;
+        const caret = confirms ? selection : moved ? carry(moved, ahead.slice(0, mine.taken)) : mine.selection;
         moved = null;
         show(doc, mine.markdown, caret, mine.taken);
         request();
@@ -179,9 +204,33 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
       });
   }
 
+  /** The edit that made `before` the text, laid out here when it leaves
+   *  its paragraph on the same lines (#1792): the pages show the text at
+   *  once, and the layout asked for next confirms them. */
+  function layAhead(before: string): void {
+    if (options.ahead === false) return;
+    const most = Math.min(before.length, text.length);
+    let head = 0;
+    while (head < most && before.charCodeAt(head) === text.charCodeAt(head)) head++;
+    let tail = 0;
+    while (tail < most - head && before.charCodeAt(before.length - 1 - tail) === text.charCodeAt(text.length - 1 - tail)) tail++;
+    try {
+      forecast ??= createLayoutAhead({ content: { ...(resources ? { resources } : {}), editing: true }, config });
+      const result = forecast.edit(viewer.document, before, { start: head, end: before.length - tail, text: text.slice(head, text.length - tail) });
+      if (!result.document) return;
+      guessed = true;
+      shownTurn = turn;
+      show(result.document, text, selection, ahead.length, false);
+    } catch {
+      // The layout on its way shows the text.
+    }
+  }
+
   /** The text became `next`: tell, and lay it out. `put` is what the
    *  change brought in, when it is known. */
   function change(next: HistoryState, map: OffsetMap, inputType: string, put?: string): void {
+    const before = text;
+    turn++;
     text = next.markdown;
     selection = next.selection;
     ahead.push(map);
@@ -190,8 +239,13 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     own = false;
     emit('change', { markdown: text, selection, inputType, map });
     // A character no text before had may need another file of its family.
-    if (fresh(put ?? text)) prepare();
-    else request();
+    if (fresh(put ?? text)) {
+      prepare();
+      return;
+    }
+    // On pages that show the text before this edit, and the design as it is.
+    if (shown === before && !stale && !preparing && !destroyed) layAhead(before);
+    request();
   }
 
   function apply(edit: Parameters<PageEditor['apply']>[0], composing = false): boolean {
@@ -269,6 +323,7 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     },
     setConfig(next, list) {
       config = next;
+      forecast = null;
       if (list) {
         resources = list;
         resourcesAt++;

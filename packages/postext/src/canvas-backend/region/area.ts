@@ -1,7 +1,7 @@
 // A page painted over an area of its own bitmap (#1792,
 // `RenderPageOptions.region`): which pages can be, the area in bitmap
 // pixels, and the text that is too far from it to paint anything in it.
-import type { BoundingBox, VDTBlock, VDTPage } from '../vdt.js';
+import type { BoundingBox, VDTBlock, VDTPage } from '../../vdt.js';
 
 /** The options of a painting that decide whether it can be made by area. */
 interface AreaOptions {

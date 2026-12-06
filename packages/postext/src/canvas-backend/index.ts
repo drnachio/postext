@@ -22,7 +22,7 @@ import { comicHoldsText, comicPaintsUnderText, composedFrameBlockIds, paintsOver
 import { pageComics } from '../comics/transform.js';
 import { proofPixels, type PrintPreview } from '../color/softProof.js';
 import { resetContextState, restoreContext, saveContext, setNewState } from './contextState.js';
-import { bitmapArea, outsideBand, paintsByArea } from './area.js';
+import { bitmapArea, outsideBand, paintsByArea } from './region/area.js';
 import { resetWordSpacing } from './contextText.js';
 import { paperPaint, screenFinishPaints } from './finish/paint.js';
 import { paintFinishPreview, type FinishPreviewMode } from './finish/preview.js';

@@ -5,55 +5,21 @@
 // (`renderPageToCanvas` with `region`), and the chapter built on the
 // layout worker with no wait, one build at a time, the latest text next.
 //   keys.html?book=hongloumeng&chapter=chapters/en/028-chapter.md&locale=en[&compare=1]
-import { addFeatureFaces, createLayoutAhead, prepareFonts, renderPageToCanvas, type PostextConfig, type Resource, type VDTDocument } from 'postext';
-import { loadBundleFonts, readBundle, registerBundleImages } from 'postext/bundle';
-import { createLayoutWorker } from 'postext/worker';
+import { createLayoutAhead, renderPageToCanvas, type VDTDocument } from 'postext';
+import { config, markdown, query, resources, worker } from './keysBook.js';
 
-declare const __PRESETS__: string;
-const query = new URLSearchParams(location.search);
-const BOOK = `/@fs${__PRESETS__}/${query.get('book') ?? 'hongloumeng'}/`;
-const CHAPTER = query.get('chapter') ?? 'chapters/en/028-chapter.md';
-const LOCALE = query.get('locale') ?? 'en';
 /** `compare=1`: the page is opened to compare pixels (`verify`), not to time keys. */
 const COMPARE = query.get('compare') === '1';
-
-const read = async (file: string) => {
-  const r = await fetch(BOOK + file);
-  if (!r.ok) throw new Error(`${file}: ${r.status}`);
-  return r.arrayBuffer();
-};
-const manifest = JSON.parse(new TextDecoder().decode(await read('preset.json')));
-const chapterText = new TextDecoder().decode(await read(CHAPTER));
-const design = JSON.stringify([manifest.config, manifest.localized?.[LOCALE]?.config ?? {}]);
-manifest.chapters = { ...manifest.chapters, [LOCALE]: manifest.chapters[LOCALE].filter((c: { file: string }) => c.file === CHAPTER) };
-manifest.resources = (manifest.resources ?? []).filter((r: { id: string }) => chapterText.includes(r.id) || design.includes(`"${r.id}"`));
-delete manifest.coverMarkdown;
-const bundle = await readBundle(manifest, read, { locale: LOCALE });
-const files = new Map<string, Uint8Array>([
-  ...bundle.blobs.map((b) => [b.fileId, new Uint8Array(b.bytes)] as [string, Uint8Array]),
-  ...bundle.fonts.map((f) => [f.fileId, new Uint8Array(f.bytes)] as [string, Uint8Array]),
-]);
-const config: PostextConfig = bundle.config;
-const resources: Resource[] = bundle.resources;
-await loadBundleFonts({ fonts: bundle.fonts, config });
-await registerBundleImages({ config, resources, files, fonts: bundle.fonts });
-
-const worker = createLayoutWorker();
-let text = bundle.chapters[0]!.markdown;
-for (const family of new Set((await prepareFonts({ markdown: text, resources }, config)).missing.map((f) => f.family))) {
-  const base = family.split('@')[0];
-  addFeatureFaces(document.fonts, family, bundle.fonts.filter((f) => f.family === base).map((f) => ({ source: f.bytes, descriptors: { weight: String(f.weight), style: f.style } })));
-}
-await worker.prepareFonts!({ markdown: text, resources }, config);
+let text = markdown;
 
 interface Built { ms: number; workerMs: number; passes: number; pagesSent: number | undefined; pages: number }
 const builds: Built[] = [];
-async function build(markdown: string): Promise<VDTDocument> {
+async function build(md: string): Promise<VDTDocument> {
   const t0 = performance.now();
   let workerMs = 0;
   let passes = 0;
   let pagesSent: number | undefined;
-  const doc = await worker.build({ markdown, resources, editing: true }, config, {
+  const doc = await worker.build({ markdown: md, resources, editing: true }, config, {
     tapesKey: 'chapter',
     resourcesKey: 'chapter',
     onStats: (stats) => {
