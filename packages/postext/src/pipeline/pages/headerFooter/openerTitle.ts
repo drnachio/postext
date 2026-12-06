@@ -84,6 +84,9 @@ export interface DefaultOpenerTitle {
  *  was broken from the next one. */
 export type TitleLine = JoinedLine & {
   segments?: readonly { text: string; bold?: boolean; italic?: boolean; script?: 'sup' | 'sub'; chip?: VDTChip }[];
+  /** The spaces typed after the line that are not the next line's
+   *  (`VDTLine.hangingSpaces`, the editing layout). */
+  hangingSpaces?: { count: number };
 };
 
 /** `{titleText}` of a heading, from the lines it was laid out in: the
@@ -205,6 +208,14 @@ function readTitleChars(lines: readonly TitleLine[], keepChips: boolean): { char
       separators.add(chars.length);
       chars.push(separator);
       flags.push(PLAIN_RUN);
+      // A break in a run of typed spaces took them all (the editing
+      // layout, #1833): the ones that hang past the line come back with
+      // the one the break reads as, so the title keeps its length and
+      // every character its place.
+      for (let k = separator === ' ' ? ln.hangingSpaces?.count ?? 0 : 0; k > 0; k--) {
+        chars.push(' ');
+        flags.push(PLAIN_RUN);
+      }
     }
   });
   if (missing) return undefined;
