@@ -200,6 +200,12 @@ al principio o al final de un párrafo forma parte del párrafo, cuyo bloque
 empieza en la marca: sus desplazamientos quedan al comienzo de la primera
 línea del párrafo, o al final de la última.
 
+En una página que contiene una tira de cómic, `caretAt` solo responde con un
+bocadillo para un punto de la tira: el bocadillo que está bajo el punto, o la
+rotulación de la tira más cercana a él. Cualquier otro punto de la página
+responde con el texto que tiene debajo, y el cursor de un desplazamiento de
+las palabras de un bocadillo queda en el bocadillo.
+
 Un sistema que tiene que dar su visto bueno a cada movimiento (un capítulo
 bloqueado, una selección compartida con otras personas) escucha
 `selectionrequest`, o activa `controlledSelection` y responde a cada

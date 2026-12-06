@@ -199,6 +199,12 @@ principi o al final d'un paràgraf forma part del paràgraf, el bloc del qual
 comença a la marca: els seus desplaçaments queden al començament de la primera
 línia del paràgraf, o al final de l'última.
 
+En una pàgina que conté una tira de còmic, `caretAt` només respon amb una
+bafarada per a un punt de la tira: la bafarada que hi ha sota el punt, o la
+retolació de la tira més propera a ell. Qualsevol altre punt de la pàgina
+respon amb el text que té a sota, i el cursor d'un desplaçament de les
+paraules d'una bafarada queda a la bafarada.
+
 Un sistema que ha de donar el vistiplau a cada moviment (un capítol
 bloquejat, una selecció compartida amb altres persones) escolta
 `selectionrequest`, o bé activa `controlledSelection` i respon cada petició

@@ -189,6 +189,11 @@ that prints nothing (`:index{…}`) at the start or at the end of a paragraph is
 part of the paragraph, whose block begins at the mark: its offsets stand at
 the start of the paragraph's first line, or at the end of its last.
 
+On a page that holds a comic strip, `caretAt` answers a balloon only for a
+point on the strip: the balloon under the point, or the lettering of the strip
+nearest it. Every other point of the page answers the text under it, and the
+caret of an offset of a balloon's words stands in the balloon.
+
 A host that must agree to every move (a locked chapter, a selection shared
 with others) listens to `selectionrequest`, or sets `controlledSelection`
 and answers each request with `setSelection`; see

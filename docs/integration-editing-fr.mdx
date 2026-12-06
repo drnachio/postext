@@ -203,6 +203,12 @@ fait partie du paragraphe, dont le bloc commence à la marque : ses décalages
 se placent au début de la première ligne du paragraphe, ou à la fin de la
 dernière.
 
+Sur une page qui contient une bande dessinée en strip, `caretAt` ne répond par
+une bulle que pour un point du strip : la bulle qui se trouve sous le point,
+ou le lettrage du strip le plus proche de lui. Tout autre point de la page
+répond par le texte qui se trouve dessous, et le curseur d’un décalage des
+mots d’une bulle se tient dans la bulle.
+
 Un hôte qui doit approuver chaque déplacement (un chapitre verrouillé, une
 sélection partagée avec d’autres) écoute `selectionrequest`, ou active
 `controlledSelection` et répond à chaque demande par `setSelection` ; voir

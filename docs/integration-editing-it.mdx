@@ -200,6 +200,12 @@ all’inizio o alla fine di un paragrafo fa parte del paragrafo, il cui blocco
 comincia al segno: i suoi offset stanno all’inizio della prima riga del
 paragrafo, o alla fine dell’ultima.
 
+In una pagina che contiene una striscia, `caretAt` risponde con una nuvoletta
+solo per un punto della striscia: la nuvoletta sotto il punto, o il lettering
+della striscia più vicino a esso. Ogni altro punto della pagina risponde con
+il testo che ha sotto, e il cursore di un offset delle parole di una
+nuvoletta sta nella nuvoletta.
+
 Un’applicazione ospite che deve acconsentire a ogni spostamento (un capitolo
 bloccato, una selezione condivisa con altri) ascolta `selectionrequest`,
 oppure imposta `controlledSelection` e risponde a ogni richiesta con

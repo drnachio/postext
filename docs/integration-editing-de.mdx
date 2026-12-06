@@ -204,6 +204,12 @@ eines Absatzes gehört zum Absatz, dessen Block bei der Marke beginnt: Ihre
 Offsets stehen am Anfang der ersten Zeile des Absatzes oder am Ende der
 letzten.
 
+Auf einer Seite mit einem Comicstrip antwortet `caretAt` nur für einen Punkt
+des Strips mit einer Sprechblase: der Sprechblase unter dem Punkt oder dem
+Lettering des Strips, das ihm am nächsten liegt. Jeder andere Punkt der Seite
+antwortet mit dem Text darunter, und der Cursor eines Offsets in den Wörtern
+einer Sprechblase steht in der Sprechblase.
+
 Ein Host, der jeder Bewegung zustimmen muss (ein gesperrtes Kapitel, eine mit
 anderen geteilte Auswahl), hört auf `selectionrequest` oder setzt
 `controlledSelection` und beantwortet jede Anfrage mit `setSelection`; siehe

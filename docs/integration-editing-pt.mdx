@@ -198,6 +198,12 @@ imprime nada (`:index{…}`) no começo ou no fim de um parágrafo faz parte do
 parágrafo, cujo bloco começa na marca: seus deslocamentos ficam no começo da
 primeira linha do parágrafo, ou no fim da última.
 
+Em uma página que contém uma tira de quadrinhos, `caretAt` só responde com um
+balão para um ponto da tira: o balão sob o ponto, ou o letreiramento da tira
+mais próximo dele. Qualquer outro ponto da página responde com o texto que
+está sob ele, e o cursor de um deslocamento das palavras de um balão fica no
+balão.
+
 Um sistema que precisa concordar com cada movimento (um capítulo bloqueado,
 uma seleção compartilhada com outras pessoas) escuta `selectionrequest`, ou
 define `controlledSelection` e responde a cada pedido com `setSelection`;
