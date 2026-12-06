@@ -13,7 +13,7 @@ import { plainDesignText } from '../richText.js';
 import { layoutVerticalTextElement, layoutLeaderTextElement, layoutRuleElement, layoutPathElement, layoutImageElement, layoutBoxElement } from './elements.js';
 import { type AnchorResult, type AnchorReference, anchorTargetId, sizeTargetIds, topoSort, frameFor, ELEMENT_TO_ELEMENT_EDGES, resolveElementAnchor, resolveContainerAnchor, resolveFixedSize, dimPx } from './geometry.js';
 import { type ResolvedPrimitive, type DesignFrames, type LayoutIssue, type ResolvedPathPrimitive, type LayoutContext, type DesignSlotLayout, pageMatchesParity, pageMatchesRole, applyPaletteOverrides } from './primitives.js';
-import { mirroredTextSeams } from './text.js';
+import { mirroredTextSeams, typedRowSpaces } from './text.js';
 import { layoutTextElement } from './textElement.js';
 import { toCapitals } from '../../pipeline/text/greekCaps.js';
 
@@ -275,6 +275,16 @@ export function layoutDesignSlot(
       if (seams.length > 0) textSeams.set(el.id, seams);
     }
   }
+  // The spaces typed where a row of a heading's title begins (#1822): a
+  // title the editing layout read, and no other.
+  const typedRows = new Map<string, Map<number, number>>();
+  if (context.placeholders.heading?.typedSpaces) {
+    for (const el of ordered) {
+      if (el.kind !== 'text') continue;
+      const rows = typedRowSpaces(el, placeholdersOf(el));
+      if (rows.size > 0) typedRows.set(el.id, rows);
+    }
+  }
 
   const resolvedGeo = new Map<string, ResolvedPrimitive>();
   // Primitives per element, keyed by the element itself (a text element may
@@ -347,10 +357,10 @@ export function layoutDesignSlot(
       const leadered = content.includes(LEADER_MARK) && leader && !turned && getMeasureWritingMode() !== 'vertical-rl';
       const text = leadered ? content : content.split(LEADER_MARK).join('');
       const prims = turned
-        ? layoutVerticalTextElement(el, text, pin, fillRef, context.dpi, useElementEdge, textSeams.get(el.id), chipStyles)
+        ? layoutVerticalTextElement(el, text, pin, fillRef, context.dpi, useElementEdge, textSeams.get(el.id), chipStyles, typedRows.get(el.id))
         : leadered
           ? layoutLeaderTextElement(el, text, leader, pin, fillRef, context.dpi, useElementEdge, context)
-          : layoutTextElement(el, text, pin, fillRef, context.dpi, useElementEdge, textFrame, textSeams.get(el.id));
+          : layoutTextElement(el, text, pin, fillRef, context.dpi, useElementEdge, textFrame, textSeams.get(el.id), typedRows.get(el.id));
       resolvedGeo.set(el.id, prims[0]!);
       primsByElement.set(given, prims);
       const truncated = prims[0]!.truncated;

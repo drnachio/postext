@@ -72,6 +72,12 @@ export interface DefaultOpenerTitle {
    *  which a design text sets with the document's chip styles. A heading
    *  with chips has a marked title even without other runs. */
   chips?: true;
+  /** Set when a row of the title begins with spaces a person typed: the
+   *  ones the editing layout keeps where a block begins (#1805) and after
+   *  a forced break (#1809). A design text sets them in a row the CJK
+   *  composer would start at its first character (#1822). The lines of a
+   *  printed heading begin with no space, so its title never has it. */
+  typedSpaces?: true;
 }
 
 /** A heading line as the title readers need it: its segments, and how it
@@ -91,6 +97,9 @@ export function headingTitleText(
 ): string {
   return defaultOpenerTitle(lines, numberPrefix, titleBreaks, titleLength, numberSeparator).titleText;
 }
+
+/** A row of a title that begins with a space and goes on into text. */
+const TYPED_ROW_RE = /(?:^|\n) +[^ \n]/;
 
 type TitleRunFlags = { bold: boolean; italic: boolean; script?: 'sup' | 'sub'; chip?: VDTChip };
 const PLAIN_RUN: TitleRunFlags = { bold: false, italic: false };
@@ -363,9 +372,10 @@ export function defaultOpenerTitle(
     const marked = markedTitleWithChips(lines, numberPrefix, numberSeparator, keptBreaks, keptLength, titleText);
     if (marked !== undefined) return { titleText, marked, chips: true };
   }
-  if (!hasMarks) return { titleText };
+  const read: DefaultOpenerTitle = typed && TYPED_ROW_RE.test(titleText) ? { titleText, typedSpaces: true } : { titleText };
+  if (!hasMarks) return read;
   const marked = markedTitle(chars.slice(drop), flags.slice(drop), titleBreaks, titleLength, title, titleText, typed);
-  return marked === undefined ? { titleText } : { titleText, marked };
+  return marked === undefined ? read : { ...read, marked };
 }
 
 /** {@link DefaultOpenerTitle.marked} of a heading with chips (#1162): its
@@ -393,13 +403,16 @@ function markedTitleWithChips(
 
 /** The marked title of a heading placeholder (`titleMarked`), with the
  *  document's chip styles when it holds the heading's chips (#1162). A
- *  title with chips and no styles to set them in is left plain. */
+ *  title with chips and no styles to set them in is left plain. With it,
+ *  whether a row of the title begins with typed spaces (`typedSpaces`,
+ *  #1822). */
 export function markedTitleFields(
   title: DefaultOpenerTitle,
   chipStyles: readonly ResolvedChipStyleConfig[] | undefined,
-): Pick<HeadingPlaceholderInfo, 'titleMarked' | 'chipStyles'> {
-  if (title.marked === undefined) return {};
-  if (!title.chips) return { titleMarked: title.marked };
+): Pick<HeadingPlaceholderInfo, 'titleMarked' | 'chipStyles' | 'typedSpaces'> {
+  const typed = title.typedSpaces ? { typedSpaces: true as const } : {};
+  if (title.marked === undefined) return typed;
+  if (!title.chips) return { ...typed, titleMarked: title.marked };
   return chipStyles ? { titleMarked: title.marked, chipStyles } : {};
 }
 

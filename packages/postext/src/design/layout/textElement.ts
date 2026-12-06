@@ -160,6 +160,9 @@ function justifyLine(
   return { text, width: natural + room, runs, wordSpacingPx: extra };
 }
 
+/** No row of a text begins with typed spaces. */
+const NO_TYPED_ROWS: ReadonlyMap<number, number> = new Map();
+
 /** Distance between the baselines of a design text: its absolute leading
  *  (`lineHeightLength`), else its multiplier times the font size. Read
  *  through `resolveDesignLineHeight` as well, so a slot built by hand (not
@@ -185,9 +188,14 @@ export function layoutTextElement(
    *  number the layout wrote meets a text mirrored from the document
    *  (#724, {@link mirroredTextSeams}). */
   seams: readonly number[] = [],
+  /** The spaces a person typed where a row of the printed text begins,
+   *  by the row's offset in it (the editing layout, #1822,
+   *  `typedRowSpaces`): a row the CJK composer sets keeps them. */
+  typedRows: ReadonlyMap<number, number> = NO_TYPED_ROWS,
 ): ResolvedTextPrimitive[] {
   let text = resolvedText;
   const seamsOf = (a: number, b: number): number[] => seams.filter((s) => s > a && s < b).map((s) => s - a);
+  const typedAt = (a: number): number => typedRows.get(a) ?? 0;
   const fontSizePx = dimPx(el.fontSize, dpi);
   const weight = el.fontWeight === 400 ? 'normal' : String(el.fontWeight);
   const style = el.italic ? 'italic' : 'normal';
@@ -275,7 +283,10 @@ export function layoutTextElement(
   for (const row of source.split('\n')) {
     let a = rowStart;
     let b = rowStart + row.length;
-    while (a < b && /\s/.test(source[a]!)) a++;
+    // A row the CJK composer sets keeps the spaces typed where it begins
+    // (#1822), unless a drop cap takes the paragraph's first letter.
+    const typed = typedAt(rowStart) > 0 && !(el.dropCap && paraRanges.length === 0) && composesDesignAsCjk(row);
+    while (!typed && a < b && /\s/.test(source[a]!)) a++;
     while (b > a && /\s/.test(source[b - 1]!)) b--;
     if (b > a) paraRanges.push([a, b]);
     rowStart += row.length + 1;
@@ -340,7 +351,7 @@ export function layoutTextElement(
         const indents: number[] = [];
         for (let i = 0; i <= Math.max(capLines, 1); i++) indents.push(offsetOf(i));
         const [a, b] = paraRanges[p]!;
-        for (const l of composeCjkDesignParagraph(spansOf(a, b, para), cjkFonts, maxW, lineHeightPx, letterSpacingPx, measureIn, indents, seamsOf(a, b))) {
+        for (const l of composeCjkDesignParagraph(spansOf(a, b, para), cjkFonts, maxW, lineHeightPx, letterSpacingPx, measureIn, indents, seamsOf(a, b), typedAt(a))) {
           wrapped.push({
             text: l.text,
             width: l.width,
@@ -383,7 +394,7 @@ export function layoutTextElement(
     m = { lines: wrapped, contentWidth: w, contentHeight: wrapped.length * lineHeightPx, needsClip: false };
   } else {
     const cjk = source.split('\n').some(composesDesignAsCjk)
-      ? layoutCjkRows(source, (a, b) => spansOf(a, b, source.slice(a, b)), cjkFonts, richM, measure, measureIn, lineHeightPx, letterSpacingPx, el.overflow, contentMax, el.hyphenate, seamsOf)
+      ? layoutCjkRows(source, (a, b) => spansOf(a, b, source.slice(a, b)), cjkFonts, richM, measure, measureIn, lineHeightPx, letterSpacingPx, el.overflow, contentMax, el.hyphenate, seamsOf, typedAt)
       : undefined;
     if (cjk) m = cjk;
     else if (richM && contentMax !== undefined) m = layoutRichText(richM, lineHeightPx, el.overflow, contentMax, el.hyphenate);

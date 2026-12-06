@@ -9,6 +9,13 @@
 // `inkOffset` places the glyph in it, as on a body segment; a dash of a
 // 破折号 keeps the stretch that joins the pair into one rule (`inkScale`,
 // #652).
+//
+// Spaces a row begins with. The composer drops them, as it does where a
+// paragraph of the body begins. The ones a person typed in a title the
+// editing layout mirrors (#1822) go the way the body's do
+// (`pipeline/blocks/editingLines.ts`): no-break spaces while the lines are
+// cut, spaces again once they are, in a run of their own as wide as the
+// renderers paint it.
 
 import type { InlineSpan } from '../parse/types.js';
 import type { VDTLine } from '../vdt.js';
@@ -46,6 +53,69 @@ export function composesDesignAsCjk(text: string): boolean {
 /** Room for one line when a text is laid out on its natural width. */
 const UNBOUNDED_PX = 1e7;
 
+const NO_BREAK_SPACE = '\u00a0';
+
+/** `spans` with the `count` spaces before their first character that is
+ *  none as no-break spaces: what a line keeps where it starts. The spaces
+ *  before those (a template's, ahead of the title) stay the composer's to
+ *  drop. */
+function withOpeningSpaces(spans: InlineSpan[], count: number): InlineSpan[] {
+  const leading = (text: string): number => {
+    let n = 0;
+    while (text[n] === ' ') n++;
+    return n;
+  };
+  let total = 0;
+  for (const span of spans) {
+    const n = leading(span.text);
+    total += n;
+    if (n < span.text.length) break;
+  }
+  let skip = Math.max(0, total - count);
+  let left = total - skip;
+  return spans.map((span) => {
+    if (left === 0) return span;
+    const n = leading(span.text);
+    const kept = Math.min(skip, n);
+    skip -= kept;
+    left -= n - kept;
+    return n === kept ? span : { ...span, text: span.text.slice(0, kept) + NO_BREAK_SPACE.repeat(n - kept) + span.text.slice(n) };
+  });
+}
+
+/** `line`, the first of a row measured through {@link withOpeningSpaces},
+ *  with those `count` characters as the spaces they are: each run of them
+ *  as wide as `measureIn` finds its spaces, and the line with it. */
+function restoreOpeningSpaces(line: CjkDesignLine, count: number, fonts: CjkDesignFonts, measureIn: (text: string, font: string) => number): CjkDesignLine {
+  const lead = (text: string, most: number): number => {
+    let n = 0;
+    while (n < most && text[n] === NO_BREAK_SPACE) n++;
+    return n;
+  };
+  const total = lead(line.text, count);
+  if (total === 0) return line;
+  const text = ' '.repeat(total) + line.text.slice(total);
+  /** How much wider `n` spaces are than the no-break spaces measured. */
+  const wider = (n: number, font: string): number => measureIn(' '.repeat(n), font) - measureIn(NO_BREAK_SPACE.repeat(n), font);
+  if (!line.runs) return { ...line, text, width: line.width + wider(total, fonts.normal) };
+  let left = total;
+  let width = line.width;
+  const runs = line.runs.map((run) => {
+    const n = left === 0 || run.chip ? 0 : lead(run.text, left);
+    left = n > 0 && n === run.text.length ? left - n : 0;
+    if (n === 0) return run;
+    const spaces = ' '.repeat(n);
+    // A run of nothing else is as wide as its spaces; one that goes on
+    // into letters keeps what the composer gave them.
+    const set = n === run.text.length ? measureIn(spaces, run.fontString) : run.width + wider(n, run.fontString);
+    width += set - run.width;
+    const next: DesignTextRun = { ...run, text: spaces + run.text.slice(n), width: set };
+    if (n === run.text.length) delete next.inkOffset;
+    return next;
+  });
+  return { ...line, text, width, runs };
+}
+
 /**
  * Compose one paragraph of design text (no newline in it) with the CJK
  * composer: `spans` in `fonts`, lines `maxWidth` wide less `indents[i]`
@@ -67,14 +137,19 @@ export function composeCjkDesignParagraph(
    *  document, as offsets into the paragraph (#724,
    *  `MeasureBlockOptions.numberSeams`). */
   seams: readonly number[] = [],
+  /** How many of the spaces the paragraph begins with a person typed in
+   *  the editing layout (#1822): the first line keeps them. */
+  typedSpaces = 0,
 ): CjkDesignLine[] {
-  const measured = composeCjkParagraph(spans, fonts.normal, fonts.bold, fonts.italic, fonts.boldItalic, maxWidth ?? UNBOUNDED_PX, lineHeightPx, {
+  const measured = composeCjkParagraph(typedSpaces > 0 ? withOpeningSpaces(spans, typedSpaces) : spans, fonts.normal, fonts.bold, fonts.italic, fonts.boldItalic, maxWidth ?? UNBOUNDED_PX, lineHeightPx, {
     textAlign: 'left',
     ...(letterSpacingPx !== 0 ? { letterSpacingPx } : {}),
     ...(indents.some((x) => x > 0) ? { lineIndentsPx: indents } : {}),
     ...(seams.length > 0 ? { numberSeams: seams } : {}),
   });
-  return measured.lines.map((line) => designLineOf(line, fonts, measureIn));
+  const lines = measured.lines.map((line) => designLineOf(line, fonts, measureIn));
+  if (typedSpaces > 0 && lines.length > 0) lines[0] = restoreOpeningSpaces(lines[0]!, typedSpaces, fonts, measureIn);
+  return lines;
 }
 
 /** A composed line as design runs (see the module comment). */
