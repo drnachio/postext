@@ -11,7 +11,9 @@ export type VDTSegment = NonNullable<VDTLine['segments']>[number];
  * Plain-text chars a rendered segment occupies in the block's `text` /
  * `sourceMap`. An inline `:ref` renders its resolved label ("tabla 1.1") but
  * is a single placeholder char in the plain text, so it must count as 1 or
- * every glyph after it on the line maps to the wrong source offset. Mirrors
+ * every glyph after it on the line maps to the wrong source offset. A
+ * note's call is one placeholder as well, whatever it prints (`12`, `（1）`,
+ * `(١)`: #1806). Mirrors
  * the line-length math in `stampSourceRanges`. The hyphen a break added at
  * the end of a hyphenated line's last segment has no source char either
  * (see {@link addsHyphen}), nor the hyphen a line opens with when it repeats
@@ -22,7 +24,7 @@ export function segmentPlainLength(seg: VDTSegment, dropTrailingHyphen: boolean,
   // Brackets the layout added (a book title's 《》, a warichu note's) are
   // no plain text (#193, #195), nor a tab stop's leader (#622).
   if (seg.refContinues || seg.inserted || seg.leader !== undefined) return 0;
-  if (seg.refResourceId !== undefined) return 1;
+  if (seg.refResourceId !== undefined || seg.footnoteId !== undefined) return 1;
   if (seg.kind === 'swatch') return 1;
   // The tatweels kashida justification inserted are painted, not plain
   // text (#375).
@@ -30,6 +32,13 @@ export function segmentPlainLength(seg: VDTSegment, dropTrailingHyphen: boolean,
   if (dropLeadingHyphen && seg.text.startsWith('-')) len--;
   if (dropTrailingHyphen && seg.text.endsWith('-') && len > 0) len--;
   return Math.max(0, len);
+}
+
+/** Whether a text segment prints a label that is one character of the
+ *  plain text: a reference or a note's call. The caret stands before it
+ *  or after it, never among the characters it prints. */
+function standsForOne(seg: VDTSegment): boolean {
+  return seg.refResourceId !== undefined || seg.footnoteId !== undefined;
 }
 
 /** Whether segment `i` of a line opens with the hyphen the line repeats
@@ -47,8 +56,9 @@ export function addsHyphen(line: Pick<VDTLine, 'hyphenated' | 'hardHyphen'>): bo
 }
 
 /**
- * A line's segments with the runs of one `:ref` painted in pieces (a label
- * in small capitals: one run per case, the later ones `refContinues`)
+ * A line's segments with the runs of one `:ref` or one note's call painted
+ * in pieces (a label in small capitals: one run per case, the later ones
+ * `refContinues`)
  * folded into one segment, so the caret and click math treat the whole
  * label as the reference's single plain char. Returns `segs` itself when
  * nothing folds.
@@ -58,7 +68,7 @@ export function foldRefRuns(segs: readonly VDTSegment[]): VDTSegment[] {
   const out: VDTSegment[] = [];
   for (const seg of segs) {
     const last = out[out.length - 1];
-    if (seg.refContinues && last && last.refResourceId === seg.refResourceId) {
+    if (seg.refContinues && last && last.refResourceId === seg.refResourceId && last.footnoteId === seg.footnoteId) {
       out[out.length - 1] = { ...last, text: last.text + seg.text, width: last.width + seg.width };
     } else {
       out.push(seg);
@@ -104,7 +114,7 @@ export function xWithinSegment(seg: VDTSegment, within: number, plainLen: number
     const cell = warichuCell(seg);
     return within <= w.upper.length ? within * cell : (within - w.upper.length) * cell;
   }
-  const starts = seg.kind === 'text' ? segmentGraphemeStarts(seg) : null;
+  const starts = seg.kind === 'text' && !standsForOne(seg) ? segmentGraphemeStarts(seg) : null;
   if (!starts || starts.length < 2) return plainLen > 0 ? (within / plainLen) * rendered : 0;
   const n = starts.length - 1;
   let k = 0;
@@ -140,7 +150,7 @@ export function warichuOffset(seg: VDTSegment, dx: number, dy: number): number {
  *  wide (see {@link xWithinSegment}). */
 export function offsetWithinSegment(seg: VDTSegment, dx: number, plainLen: number, rendered: number): number {
   const ratio = rendered > 0 ? dx / rendered : 0;
-  const starts = seg.kind === 'text' ? segmentGraphemeStarts(seg) : null;
+  const starts = seg.kind === 'text' && !standsForOne(seg) ? segmentGraphemeStarts(seg) : null;
   if (!starts || starts.length < 2) return Math.round(ratio * plainLen);
   const n = starts.length - 1;
   const k = Math.max(0, Math.min(n, Math.round(ratio * n)));

@@ -125,7 +125,7 @@ function everyUnit(n: number): number[] {
  *  plain characters. */
 function marksIn(p: PlacedSegment): number[] {
   const seg = p.seg;
-  if (seg.kind !== 'text' || seg.warichu || seg.refResourceId !== undefined || !graphemes) return everyUnit(p.plainLen);
+  if (seg.kind !== 'text' || seg.warichu || seg.refResourceId !== undefined || seg.footnoteId !== undefined || !graphemes) return everyUnit(p.plainLen);
   // The segment's text as the plain text holds it: without the tatweels a
   // kashida added and the hyphen a break added or repeated.
   let text = seg.text;
@@ -224,6 +224,18 @@ function spotOn(doc: VDTDocument, blockIndex: number, lineIndex: number, plain: 
   return { blockIndex, lineIndex, block, line, runs, run: runAt(runs, at, affinity), plain: at };
 }
 
+/** The id of a note the layout wrote: the address of a printed link
+ *  (`LINK_NOTE_PREFIX`) or a citation set as a note
+ *  (`CITATION_NOTE_PREFIX`). No `[^id]` an author writes takes either. */
+const WRITTEN_NOTE = /^(?:__postext-link:|__cite-)/;
+
+/** Whether the layout wrote `block`: such a note takes the source range of
+ *  the block that calls it (a piece of it carried to the next column, the
+ *  end of that range alone), and its text is none of the source's. */
+function isWrittenNote(block: VDTBlock): boolean {
+  return block.footnoteNote !== undefined && WRITTEN_NOTE.test(block.footnoteNote);
+}
+
 /** The plain offset of a block a Markdown offset inside its range names. */
 function plainOf(block: VDTBlock, offset: number): number {
   const prefix = block.plainPrefixLen ?? 0;
@@ -239,16 +251,25 @@ function plainOf(block: VDTBlock, offset: number): number {
 export function caretSpot(doc: VDTDocument, offset: number, affinity?: CaretAffinity, scope?: CaretScope): CaretSpot | null {
   const { blocks } = indexOf(doc);
   // The smallest block that holds the offset: a list item, not the list.
-  let size = Infinity;
-  let held: number[] = [];
-  for (let i = 0; i < blocks.length; i++) {
-    const b = blocks[i]!;
-    if (offset < b.sourceStart! || offset > b.sourceEnd! || !inCaretScope(b, scope)) continue;
-    const span = b.sourceEnd! - b.sourceStart!;
-    if (span > size) continue;
-    if (span < size) { size = span; held = []; }
-    held.push(i);
-  }
+  // A note the layout wrote takes the range of the block that calls it:
+  // the caret of that block's text stays in the block (#1807), and such a
+  // note answers only for an offset nothing else holds.
+  const smallest = (written: boolean): number[] => {
+    let size = Infinity;
+    let held: number[] = [];
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i]!;
+      if (offset < b.sourceStart! || offset > b.sourceEnd! || !inCaretScope(b, scope)) continue;
+      if (!written && isWrittenNote(b)) continue;
+      const span = b.sourceEnd! - b.sourceStart!;
+      if (span > size) continue;
+      if (span < size) { size = span; held = []; }
+      held.push(i);
+    }
+    return held;
+  };
+  let held = smallest(false);
+  if (held.length === 0) held = smallest(true);
   if (held.length === 0) return null;
   // Every line of its pieces that holds the plain offset: two where a
   // line wraps at it, and the affinity picks.
@@ -281,7 +302,7 @@ export function caretSpotNear(doc: VDTDocument, offset: number, affinity?: Caret
   let after = -1;
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i]!;
-    if (!inCaretScope(b, scope)) continue;
+    if (!inCaretScope(b, scope) || isWrittenNote(b)) continue;
     if (b.sourceEnd! < offset && (before < 0 || b.sourceEnd! >= blocks[before]!.sourceEnd!)) before = i;
     if (b.sourceStart! > offset && (after < 0 || b.sourceStart! < blocks[after]!.sourceStart!)) after = i;
   }

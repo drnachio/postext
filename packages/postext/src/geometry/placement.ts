@@ -150,8 +150,9 @@ export function placeLineSegments(block: VDTBlock, line: VDTLine, mirrored: bool
     const seg = segs[i]!;
     const plainLen = segmentPlainLength(seg, i === lastIdx && addsHyphen(line), opensWithRepeatedHyphen(line, i));
     const last = out[out.length - 1];
-    if (fold && seg.refContinues && last && last.seg.refResourceId === seg.refResourceId) {
-      // One reference painted in pieces: one box over all of them.
+    if (fold && seg.refContinues && last && last.seg.refResourceId === seg.refResourceId && last.seg.footnoteId === seg.footnoteId) {
+      // One reference, or one note's call, painted in pieces: one box
+      // over all of them.
       const left = Math.min(last.x, xs[i]!);
       const right = Math.max(last.x + last.width, xs[i]! + widths[i]!);
       out[out.length - 1] = { ...last, seg: { ...last.seg, text: last.seg.text + seg.text, width: last.seg.width + seg.width }, x: left, width: right - left };

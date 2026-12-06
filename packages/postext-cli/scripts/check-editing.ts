@@ -18,7 +18,20 @@
 //    of the second count (in a line of two directions the order of the
 //    offsets is not the order on the sheet, and the letters of a joining
 //    script change width with their neighbours); the unit tests of the
-//    engine cover a right-to-left paragraph.
+//    engine cover a right-to-left paragraph. Two more counts, on the
+//    lines themselves (#1806):
+//    - every letter and digit a line prints is the one the Markdown holds
+//      at the place the line gives it (`plainStart` and the block's
+//      `sourceMap`, walked segment by segment as the caret walks them). A
+//      line whose range is not its own fails here: the caret would stand
+//      beside one character for another's offset. Text the layout wrote
+//      (a contents row, an index entry, a citation's label, a printed
+//      address) maps to one place of the source and is left out.
+//    - a click on a caret gives the caret back: `caretAt` at the middle
+//      of `caretRect(offset)` answers an offset whose caret is that one.
+//      A caret no click answers is counted apart and fails nothing: it
+//      stands outside its block's box, after punctuation that hangs past
+//      the line's end. Right-to-left text is left out of this count too.
 // 3. `--spaces`: a space typed at the end of a paragraph moves nothing.
 //    The cleaned chapter is laid out with the option once more, with a
 //    space after every paragraph of running text: the blocks and lines
@@ -28,8 +41,8 @@
 //
 // Exits 1 when a check fails.
 
-import { buildDocument, caretRect, createMeasurementCache, type VDTDocument } from 'postext';
-import { bandTitleBlocks, bandTitleOwner } from 'postext/geometry';
+import { buildDocument, caretAt, caretRect, createMeasurementCache, segmentPlainLength, type VDTDocument } from 'postext';
+import { bandTitleBlocks, bandTitleOwner, caretSpot } from 'postext/geometry';
 import { Options } from '../src/args';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
@@ -100,11 +113,8 @@ const BACK = 1e-3;
 
 const RTL = /[֐-ࣿיִ-﷿ﹰ-ﻼ]/;
 
-/** Every offset of `markdown`'s body against `doc`: how many have no
- *  caret, and how many go back on their line. */
-function caretFaults(doc: VDTDocument, markdown: string): { offsets: number; none: number; back: number; first?: string } {
-  const lines = markdown.split('\n');
-  const from = lines[0] === '---' ? lines.slice(0, lines.indexOf('---', 1) + 1).join('\n').length + 1 : 0;
+/** The ids the carets of right-to-left text answer under. */
+function rightToLeftBlocks(doc: VDTDocument): Set<string> {
   const rtlBlocks = new Set(doc.blocks.filter((b) => b.lines.some((l) => RTL.test(l.text))).map((b) => b.id));
   // A title printed in a band answers under its heading's id, or its
   // page's band.
@@ -113,6 +123,15 @@ function caretFaults(doc: VDTDocument, markdown: string): { offsets: number; non
       if (title.lines.some((l) => RTL.test(l.text))) rtlBlocks.add(bandTitleOwner(title) ?? `band${pageIndex}`);
     }
   });
+  return rtlBlocks;
+}
+
+/** Every offset of `markdown`'s body against `doc`: how many have no
+ *  caret, and how many go back on their line. */
+function caretFaults(doc: VDTDocument, markdown: string): { offsets: number; none: number; back: number; first?: string } {
+  const lines = markdown.split('\n');
+  const from = lines[0] === '---' ? lines.slice(0, lines.indexOf('---', 1) + 1).join('\n').length + 1 : 0;
+  const rtlBlocks = rightToLeftBlocks(doc);
   let none = 0;
   let back = 0;
   let first: string | undefined;
@@ -137,6 +156,131 @@ function caretFaults(doc: VDTDocument, markdown: string): { offsets: number; non
   return { offsets: markdown.length - from + 1, none, back, ...(first ? { first } : {}) };
 }
 
+type Segment = NonNullable<VDTDocument['blocks'][number]['lines'][number]['segments']>[number];
+
+/** A segment that stands for a construct of the source, or that the layout
+ *  added: no character of it is compared with the source's. */
+function isAtom(seg: Segment): boolean {
+  return seg.kind !== 'text' || seg.inserted === true || seg.leader !== undefined || seg.refContinues === true || seg.refResourceId !== undefined
+    || seg.footnoteId !== undefined || seg.chip !== undefined || seg.mathRender !== undefined || seg.swatch !== undefined || seg.tab !== undefined || seg.labelTab === true || seg.captionLabel === true;
+}
+
+/** A soft hyphen or a zero-width space: text a line may leave unprinted. */
+function unprinted(c: string | undefined): boolean {
+  return c === '­' || c === '​';
+}
+
+/** Whether a printed character is the source's: the same letter, in
+ *  another case (a heading in capitals, small capitals), without its
+ *  accent (Greek capitals) or in another form of the same character. */
+function sameLetter(printed: string, source: string | undefined): boolean {
+  if (source === undefined) return false;
+  if (printed === source) return true;
+  const bare = (c: string) => c.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  return bare(printed) === bare(source) || printed.toLowerCase() === source.toLowerCase() || printed.toUpperCase() === source.toUpperCase();
+}
+
+/** The lines of `doc` against `markdown`: how many letters and digits
+ *  were compared, and how many are not the source's. */
+function letterFaults(doc: VDTDocument, markdown: string): { letters: number; wrong: number; first?: string } {
+  let letters = 0;
+  let wrong = 0;
+  let first: string | undefined;
+  for (const block of doc.blocks) {
+    const map = block.sourceMap;
+    if (!map || block.sourceChapter !== undefined) continue;
+    const prefix = block.plainPrefixLen ?? 0;
+    for (const line of block.lines) {
+      const segs = line.segments;
+      if (!segs || line.plainStart === undefined) continue;
+      const added = line.hyphenated === true && line.hardHyphen !== true;
+      let p = line.plainStart - prefix;
+      segs.forEach((seg, i) => {
+        const len = segmentPlainLength(seg, i === segs.length - 1 && added, i === 0 && line.repeatedHyphen === true);
+        if (isAtom(seg)) {
+          p += len;
+          return;
+        }
+        const skip = new Set<number>(seg.kashida ?? []);
+        if (i === 0 && line.repeatedHyphen && seg.text.startsWith('-')) skip.add(0);
+        let q = p;
+        let end = p + len;
+        for (let k = 0; k < seg.text.length && q < end; k++) {
+          if (skip.has(k)) continue;
+          // An author's soft hyphen or zero-width space the line does not
+          // print is a character of the text between two of the line's.
+          while (unprinted(markdown[map[q]!]) && seg.text[k] !== markdown[map[q]!]) { q++; p++; end++; }
+          const at = map[q];
+          const generated = q < 0 || at === undefined || at === map[q - 1] || at === map[q + 1];
+          q++;
+          const c = seg.text[k]!;
+          if (generated || !/[\p{L}\p{N}]/u.test(c)) continue;
+          const source = markdown[at!];
+          // A character reference (`&eacute;`) and a typed replacement
+          // (`--`, `...`, a straight quote) print another character.
+          if (source === '&' || (source !== undefined && !/[\p{L}\p{N}]/u.test(source))) continue;
+          letters++;
+          if (sameLetter(c, source)) continue;
+          wrong++;
+          first ??= `${block.id}: the line ${JSON.stringify(line.text.slice(0, 24))} prints ${JSON.stringify(c)} for offset ${at}, where the Markdown holds ${JSON.stringify(markdown.slice(at!, at! + 12))}`;
+        }
+        p += len;
+      });
+    }
+  }
+  return { letters, wrong, ...(first ? { first } : {}) };
+}
+
+/** Every offset of the body a block of text holds: how many clicks on
+ *  its caret answer another one, and how many answer nothing. */
+function clickFaults(doc: VDTDocument, markdown: string): { clicks: number; astray: number; unanswered: number; first?: string } {
+  const lines = markdown.split('\n');
+  const from = lines[0] === '---' ? lines.slice(0, lines.indexOf('---', 1) + 1).join('\n').length + 1 : 0;
+  const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01;
+  let clicks = 0;
+  let astray = 0;
+  let unanswered = 0;
+  let first: string | undefined;
+  // Right-to-left text is left out, as it is of the carets' order: the
+  // letters of a joining script change width with their neighbours, and
+  // a caret inside a word is not where a click between two letters falls.
+  const rtlBlocks = rightToLeftBlocks(doc);
+  for (let offset = from; offset <= markdown.length; offset++) {
+    // Only the offsets a block of text holds: one in the syntax between
+    // two blocks, or in the front matter, is answered by the nearest text,
+    // whose own offset a click there gives.
+    if (!caretSpot(doc, offset)) continue;
+    const c = caretRect(doc, offset);
+    if (!c || rtlBlocks.has(c.blockId)) continue;
+    clicks++;
+    // The click is on the caret's middle, then a quarter of a pixel to
+    // either side of it along the line: a caret at a line's end stands on
+    // the edge of its block, where a point is neither in nor out.
+    const length = Math.hypot(c.to.x - c.from.x, c.to.y - c.from.y) || 1;
+    const along = { x: -(c.to.y - c.from.y) / length, y: (c.to.x - c.from.x) / length };
+    let hit: ReturnType<typeof caretAt> = null;
+    let found = false;
+    for (const step of [0, 0.25, -0.25]) {
+      const at = caretAt(doc, c.pageIndex, (c.from.x + c.to.x) / 2 + along.x * step, (c.from.y + c.to.y) / 2 + along.y * step);
+      if (!at) continue;
+      hit ??= at;
+      const back = at.offset === offset ? c : caretRect(doc, at.offset, at.affinity ? { affinity: at.affinity } : undefined);
+      if (back && back.pageIndex === c.pageIndex && near(back.from, c.from) && near(back.to, c.to)) {
+        found = true;
+        break;
+      }
+    }
+    if (found) continue;
+    if (!hit) {
+      unanswered++;
+      continue;
+    }
+    astray++;
+    first ??= `a click on the caret of ${offset} answers ${hit.offset}: …${JSON.stringify(markdown.slice(Math.max(0, offset - 20), offset + 20))}…`;
+  }
+  return { clicks, astray, unanswered, ...(first ? { first } : {}) };
+}
+
 async function checkBook(path: string): Promise<boolean> {
   const opts = new Options({});
   const reporter = new Reporter('quiet', true);
@@ -146,6 +290,11 @@ async function checkBook(path: string): Promise<boolean> {
   let offsets = 0;
   let none = 0;
   let back = 0;
+  let letters = 0;
+  let wrong = 0;
+  let clicks = 0;
+  let astray = 0;
+  let unanswered = 0;
   let moved = 0;
   let spacedChapters = 0;
   const off: VDTDocument[] = [];
@@ -181,15 +330,28 @@ async function checkBook(path: string): Promise<boolean> {
     if (hash) off.push(asWritten);
     if (text !== written) keeping++;
     if (carets) {
-      const faults = caretFaults(build(written, true), written);
+      const edited = build(written, true);
+      const faults = caretFaults(edited, written);
       offsets += faults.offsets;
       none += faults.none;
       back += faults.back;
       if (faults.first) process.stderr.write(`${book.name}, chapter ${at + 1}: ${faults.first}\n`);
+      // The lines' ranges, with the option and without it.
+      for (const doc of [edited, asWritten]) {
+        const own = letterFaults(doc, written);
+        letters += own.letters;
+        wrong += own.wrong;
+        if (own.first) process.stderr.write(`${book.name}, chapter ${at + 1}: ${own.first}\n`);
+      }
+      const clicked = clickFaults(edited, written);
+      clicks += clicked.clicks;
+      astray += clicked.astray;
+      unanswered += clicked.unanswered;
+      if (clicked.first) process.stderr.write(`${book.name}, chapter ${at + 1}: ${clicked.first}\n`);
     }
   }
-  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
-  return differing > 0 || none > 0 || back > 0 || moved > 0;
+  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line; ${letters} letters on their lines, ${wrong} not the source's; ${clicks} clicks on a caret, ${astray} astray, ${unanswered} unanswered` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
+  return differing > 0 || none > 0 || back > 0 || wrong > 0 || astray > 0 || moved > 0;
 }
 
 let failed = false;

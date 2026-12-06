@@ -484,8 +484,9 @@ export function expandSmallCaps(
         const piece: VDTLineSegment = { ...rest, text: run.text, width };
         if (run.small || seg.fontString) piece.fontString = font;
         else delete piece.fontString;
-        // A reference stays one reference: the later runs continue it.
-        if (i > 0 && seg.refResourceId !== undefined) piece.refContinues = true;
+        // A reference stays one reference, and a note's call one call
+        // (#1806): the later runs continue it.
+        if (i > 0 && (seg.refResourceId !== undefined || seg.footnoteId !== undefined)) piece.refContinues = true;
         out.push(piece);
       });
     }
