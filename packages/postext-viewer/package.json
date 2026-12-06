@@ -38,6 +38,14 @@
       "types": "./dist/markdown/index.d.ts",
       "default": "./dist/markdown/index.js"
     },
+    "./editor": {
+      "types": "./dist/editor/index.d.ts",
+      "default": "./dist/editor/index.js"
+    },
+    "./editor/react": {
+      "types": "./dist/editor/react.d.ts",
+      "default": "./dist/editor/react.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },

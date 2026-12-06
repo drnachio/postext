@@ -44,6 +44,8 @@ export interface PostextViewerProps extends Omit<ViewerOptions, 'document' | 'ma
   onRender?: Handler<'render'>;
   onError?: Handler<'error'>;
   onDocumentChange?: Handler<'documentchange'>;
+  /** What the person did to the text (`editable`). */
+  onEdit?: Handler<'edit'>;
 }
 
 const EVENTS = {
@@ -62,6 +64,7 @@ const EVENTS = {
   render: 'onRender',
   error: 'onError',
   documentchange: 'onDocumentChange',
+  edit: 'onEdit',
 } as const satisfies { [K in keyof ViewerEvents]: keyof PostextViewerProps };
 
 export const PostextViewer = forwardRef<ViewerHandle | null, PostextViewerProps>(function PostextViewer(props, ref) {
