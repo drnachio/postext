@@ -21,6 +21,7 @@ import type { ContentBlock, InlineSpan } from '../parse/types.js';
 import type { VDTPage } from '../vdt.js';
 import { measurementGeneration } from '../measure/canvas.js';
 import { layoutComposedPage, type ComposedPageInput, type ComposedPageLayout } from '../pipeline/composedPages/composedLayout.js';
+import { CAP_HEADING_ATTR } from './wrap.js';
 
 /** What the memo reads of the pass that lays the page out. */
 export interface ComposedMemoContext {
@@ -141,14 +142,28 @@ function containerIdsOf(blocks: readonly ContentBlock[]): number[] {
 const SOURCE_KEYS = new Set(['sourceStart', 'sourceEnd', 'textStart', 'textEnd']);
 
 /** The page's blocks as a key: source offsets counted from `base`,
- *  container ids by their order. */
-function blocksKey(blocks: readonly ContentBlock[], base: number, ids: readonly number[]): string {
+ *  container ids by their order. `end` is where the page's last block
+ *  ends. */
+function blocksKey(blocks: readonly ContentBlock[], base: number, end: number, ids: readonly number[]): string {
   const ordinal = new Map(ids.map((id, i) => [id, i]));
   return JSON.stringify(blocks, function (this: unknown, key: string, value: unknown) {
     if (typeof value === 'number') {
       if (SOURCE_KEYS.has(key)) return value - base;
       if (key === 'containerId') return `#${ordinal.get(value) ?? value}`;
     }
+    // A story box's heading (#947) is named by where it starts in the
+    // Markdown, as text: counted from `base` like any offset when the
+    // heading is one of the page's (#1824: left as it was, a key typed
+    // before the page gave the page another key, so it was laid out
+    // again on every key and a copy of it kept the old one). One outside
+    // the page keeps its place in the file, which no part of the key holds.
+    if (key === CAP_HEADING_ATTR && typeof value === 'string') {
+      const at = Number(value);
+      return at >= base && at < end ? `+${at - base}` : value;
+    }
+    // The ranges of a block's inline code (`` `x` ``) are places in the
+    // Markdown too (#1824).
+    if (key === 'inlineCode' && Array.isArray(value)) return (value as Array<{ start: number; end: number }>).map((r) => [r.start - base, r.end - base]);
     // A block's character map follows from the page's Markdown, which the
     // key holds whole.
     if (key === 'sourceMap') return undefined;
@@ -248,7 +263,7 @@ export function layoutComposedPageMemo(input: ComposedPageInput, ctx: ComposedMe
     configKeyOf(input.template),
     String(input.fence.fenceIndex),
     ctx.markdown.slice(first.sourceStart, last.sourceEnd),
-    blocksKey(range, first.sourceStart, ids),
+    blocksKey(range, first.sourceStart, last.sourceEnd, ids),
     // Geometry to a millionth of a pixel: a verso and a recto of the same
     // margins differ in the last digits only.
     JSON.stringify(rounded([input.areas, input.dpi, input.emPx, input.mirrored, input.pushGapPx, input.page.width, input.page.height, input.page.contentArea])),

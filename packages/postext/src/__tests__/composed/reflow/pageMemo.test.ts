@@ -135,6 +135,35 @@ describe('composed pages laid out once, reused where they did not change (#857)'
     expect(keys(b)[2]).toBe(keys(a)[2]);
   });
 
+  it('a page keeps its key when the text before it moves, with inline code and a story under a heading another frame takes (#1824)', () => {
+    const mm = (value: number) => ({ value, unit: 'mm' as const });
+    const cfg: PostextConfig = {
+      ...config,
+      pageTemplates: [...config.pageTemplates!, {
+        id: 'abre',
+        header: false,
+        footer: false,
+        frames: [
+          { name: 'titulo', takes: 'h1', placement: { anchor: { to: 'container', edge: 'top-left' } } },
+          { name: 'texto', flow: true, width: mm(90), height: mm(120), placement: { anchor: { to: '#titulo', edge: 'below' } } },
+        ],
+      }],
+    };
+    const page = '::::page{template="abre"}\n# Un título\n\nEl texto que sigue al título, con `código` entre sus palabras.\n::::';
+    const md = (before: string): string => `${before}\n\n:::pagebreak\n\n${page}\n`;
+    const key = (d: VDTDocument) => d.pages.find((p) => p.composed)!.composed!.layoutKey;
+    const first = build(md('Una línea antes.'), cfg);
+    expect(typeof key(first)).toBe('string');
+    const before = composedPageMemoStats();
+    const moved = md('Una línea antes, algo más larga.');
+    const second = build(moved, cfg);
+    const d = delta(before);
+    expect(d.misses).toBe(0);
+    expect(d.hits).toBeGreaterThan(0);
+    expect(key(second)).toBe(key(first));
+    expect(shape(second)).toBe(fresh(moved, cfg));
+  });
+
   it('pages of another locale are not taken for these', () => {
     const en = page8Fixture('en');
     build(chapter(2));
