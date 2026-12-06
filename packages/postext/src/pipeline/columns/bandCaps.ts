@@ -342,8 +342,9 @@ const capKey = (spanIndex: number, cap: BandCap): string =>
 export function resolveBandCaps<T extends BandPassReport>(
   initial: T,
   runPass: (bandCaps: ReadonlyMap<number, BandCap>) => T,
+  given?: () => string | number,
 ): { result: T; bandCaps: Map<number, BandCap>; passCount: number } {
-  return drainPasses(resolveBandCapsGen(initial, runPass));
+  return drainPasses(resolveBandCapsGen(initial, runPass, given));
 }
 
 /** Run a pass driver to completion synchronously. */
@@ -360,6 +361,10 @@ export function drainPasses<R>(gen: Generator<void, R, void>): R {
 export function* resolveBandCapsGen<T extends BandPassReport>(
   initial: T,
   runPass: (bandCaps: ReadonlyMap<number, BandCap>) => T,
+  /** What else a pass is placed with that a pass here may change (the
+   *  captions set under their figure), as a value that tells two states
+   *  apart. Without it every pass is placed. */
+  given?: () => string | number,
 ): Generator<void, { result: T; bandCaps: Map<number, BandCap>; passCount: number }, void> {
   const caps = new Map<number, BandCap>();
   let result = initial;
@@ -371,6 +376,18 @@ export function* resolveBandCapsGen<T extends BandPassReport>(
   if (spanProposals(initial).length === 0) return { result, bandCaps: caps, passCount };
 
   const tried = new Set<string>();
+  // Caps this loop has placed with already (a cap that was not applied is
+  // dropped, and what is left is what an earlier pass had), with the same
+  // `given`, are that pass's layout: it is not placed again (#1813). It
+  // still counts as a pass of the search.
+  const placed = new Map<string, T>();
+  const place = (): T => {
+    if (!given) return runPass(caps);
+    const key = `${given()}|${JSON.stringify([...caps])}`;
+    let known = placed.get(key);
+    if (!known) placed.set(key, (known = runPass(caps)));
+    return known;
+  };
   for (let extra = 0; extra < MAX_BAND_PASSES; extra++) {
     let changed = false;
     for (const [spanIndex, cap] of [...caps]) {
@@ -394,7 +411,7 @@ export function* resolveBandCapsGen<T extends BandPassReport>(
       break;
     }
     for (const [spanIndex, cap] of caps) tried.add(capKey(spanIndex, cap));
-    result = runPass(caps);
+    result = place();
     passCount++;
     yield;
   }
@@ -410,7 +427,7 @@ export function* resolveBandCapsGen<T extends BandPassReport>(
       result = initial;
       break;
     }
-    result = runPass(caps);
+    result = place();
     passCount++;
     yield;
   }

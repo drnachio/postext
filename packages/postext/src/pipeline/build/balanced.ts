@@ -52,17 +52,18 @@ export function* buildDocumentBalanced(
   const runPass = (hints?: PassHints): PassResult => {
     passIndex++;
     const started = onPass ? now() : 0;
-    const result = buildDocumentPass(content, config, cache, passOptions, {
+    const given: PassHints = {
       ...hints,
       captionUnder,
       ...(align.pads.size > 0 ? { floatPads: align.pads } : {}),
       ...(footnoteNumbers ? { footnoteNumbers } : {}),
       ...(citingPage.size > 0 ? { citingPageFloats: new Map(citingPage) } : {}),
-    });
+    };
+    const result = buildDocumentPass(content, config, cache, passOptions, given);
     for (const id of result.captionUnderProposals) captionUnder.add(id);
     for (const k of result.looseOffGrid) looseOffGrid.add(k);
     onPass?.({ pass: passIndex, tocRound, ms: now() - started, pages: result.doc.pages.length });
-    passTap<VDTDocument>()?.({ pass: passIndex, tocRound, doc: result.doc });
+    passTap<VDTDocument>()?.({ pass: passIndex, tocRound, doc: result.doc, hints: given });
     return result;
   };
   // The first pass is a pass too: let a cancel land before the caps run.
@@ -119,14 +120,14 @@ export function* buildDocumentBalanced(
   // re-places the document with it (and grows / drops caps whose band
   // overflowed) before balancing runs. Documents without such blocks get
   // their first pass back untouched — no extra pass.
-  let bands = yield* resolveBandCapsGen(initial, (bandCaps) => runPass({ bandCaps }));
+  let bands = yield* resolveBandCapsGen(initial, (bandCaps) => runPass({ bandCaps }), () => captionUnder.size);
   // A cap that took a citing line off the page its float heads: drop that
   // float's hint and settle the caps again without it.
   while (dropRefusedCiting(bands.result)) {
     initial = runPass();
     yield;
     const passes = bands.passCount;
-    bands = yield* resolveBandCapsGen(initial, (bandCaps) => runPass({ bandCaps }));
+    bands = yield* resolveBandCapsGen(initial, (bandCaps) => runPass({ bandCaps }), () => captionUnder.size);
     bands = { ...bands, passCount: bands.passCount + passes + 1 };
   }
   let best = bands.result;

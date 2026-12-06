@@ -250,6 +250,37 @@ describe('page-span blocks mid-page (span blocks, stage 2 — band caps)', () =>
     expect(unapplied.result).toBe(initial);
   });
 
+  it('does not place again with caps an earlier pass had, while what else the passes are given is the same (#1813)', () => {
+    const cap = (startContentIndex: number): BandCap => ({ kind: 'span', startContentIndex, startPart: 0, lines: 5, retries: 0 });
+    const report = (proposals: [number, BandCap][], placed: number[], applied: number[]): BandPassReport => ({
+      bandCapProposals: new Map(proposals), spanPlacedInBand: new Set(placed), bandCapsApplied: new Set(applied),
+    });
+    // The first box takes its band; with its cap the second proposes one,
+    // which its band never opens with: that cap is dropped, and what is
+    // left is the caps of the second pass.
+    const initial = report([[9, cap(0)]], [], []);
+    const run = (given?: () => number) => {
+      const seen: string[] = [];
+      const out = resolveBandCaps(initial, (caps) => {
+        seen.push([...caps.keys()].join('+'));
+        return caps.has(20) ? report([], [9], [9]) : report([[20, cap(12)]], [9], [9]);
+      }, given);
+      return { seen, out };
+    };
+    const every = run();
+    expect(every.seen).toEqual(['9', '9+20', '9']);
+    const once = run(() => 0);
+    expect(once.seen).toEqual(['9', '9+20']);
+    // The same layout, and the same count of the passes of the search.
+    expect(once.out.result).toEqual(every.out.result);
+    expect(once.out.passCount).toBe(every.out.passCount);
+    expect([...once.out.bandCaps.keys()]).toEqual([9]);
+    // What the passes are given changed in between: placed again.
+    let state = 0;
+    const changed = run(() => state++);
+    expect(changed.seen).toEqual(['9', '9+20', '9']);
+  });
+
   // Three full builds, the heaviest test in the file: it runs ~1.5s on a dev
   // machine and has timed out against the 5s default on a loaded CI runner.
   it('falls back to next-page placement when the cap leaves no room for block plus minimum text', () => {
