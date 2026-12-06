@@ -41,7 +41,9 @@ if (q.get('doc') === 'guide') {
   ]);
   // The first chapter of running text: past the cover and the contents.
   const chapters = sampleChapterTexts(DEFAULT_MARKDOWN_EN);
-  markdown = chapters.find((c) => c.split(/\s+/).length > 600)!;
+  // Or the chapter that holds the words `?holds=` asks for.
+  const holds = q.get('holds');
+  markdown = chapters.find((c) => (holds ? c.includes(holds) : c.split(/\s+/).length > 600))!;
   config = createPostextGuideConfig('en');
   resources = await buildDefaultResources('en');
 }
