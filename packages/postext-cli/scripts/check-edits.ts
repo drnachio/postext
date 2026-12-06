@@ -8,12 +8,18 @@
 // runs under a guard that freezes the pages taken after the edit, so that
 // a step which would set one of them a second time throws.
 //
-//   bun scripts/check-edits.ts [--rounds N] [--editing] <book> [<book> …]
+//   bun scripts/check-edits.ts [--rounds N] [--editing] [--chapter N] [--rows] <book> [<book> …]
 //
 // With `--editing` every build is of the editing layout
 // (`PostextContent.editing`, #1788) and each round also types what only it
 // keeps: a space at the end of a paragraph and a second one inside it, an
 // empty paragraph after a paragraph, a forced break at a paragraph's end.
+// Every round also cuts a paragraph in two and joins the two again, at
+// two places (#1813): the number of blocks changes, and the passes still
+// start from a checkpoint before the cut. `--chapter` checks one chapter
+// (1-based); `--rows` prints, for each edit, where its passes started,
+// the pages they kept and took, and why a pass started from its first
+// block.
 //
 // A chapter is laid out here on its own, without what it would inherit
 // from the chapters before it in its book: the check is of the layouts'
@@ -32,10 +38,14 @@ import { openBook } from '../src/session';
 const argv = process.argv.slice(2);
 let rounds = 2;
 let editing = false;
+let only: number | undefined;
+let rows = false;
 const books: string[] = [];
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === '--rounds') rounds = Number(argv[++i]);
   else if (argv[i] === '--editing') editing = true;
+  else if (argv[i] === '--chapter') only = Number(argv[++i]) - 1;
+  else if (argv[i] === '--rows') rows = true;
   else books.push(argv[i]!);
 }
 
@@ -119,8 +129,9 @@ function* typedSpaces(start: string, share: number): Generator<[string, string]>
 }
 
 /** The edits of a round, made one after the other: a letter typed near
- *  the start, the middle and the end; in every other round also the last
- *  of them undone, a word deleted and a paragraph cut in two. */
+ *  the start, the middle and the end, then a paragraph cut in two and
+ *  joined again at two places; in every other round also the last letter
+ *  undone, a word deleted and a paragraph cut in two. */
 function* editsOf(start: string, round: number): Generator<[string, string]> {
   let markdown = start;
   for (const share of [0.03, 0.5, 0.97]) {
@@ -139,6 +150,16 @@ function* editsOf(start: string, round: number): Generator<[string, string]> {
       markdown = edit[1];
       yield edit;
     }
+  }
+  // A paragraph cut in two and the two joined again (#1813), one place
+  // after the other: the number of blocks changes, and with it the number
+  // of every block after the cut.
+  for (const share of round % 2 === 0 ? [0.2, 0.8] : [0.5, 0.95]) {
+    const cut = split(markdown, share);
+    if (cut === undefined) continue;
+    const joined = markdown;
+    yield [`paragraph cut at ${share}`, (markdown = cut)];
+    yield [`paragraphs joined at ${share}`, (markdown = joined)];
   }
   if (round % 2 === 0) return;
   const gone = deleted(markdown, 0.5);
@@ -175,6 +196,7 @@ async function checkBook(path: string): Promise<boolean> {
   const reasons = new Map<string, number>();
   let timing = '';
   for (let at = 0; at < book.chapters.length; at++) {
+    if (only !== undefined && at !== only) continue;
     const cache = createMeasurementCache();
     const tapes = createLayoutTapes();
     let markdown = book.chapters[at]!.markdown;
@@ -228,6 +250,7 @@ async function checkBook(path: string): Promise<boolean> {
             process.stderr.write(`${book.name}, chapter ${at + 1}, edit at ${share}: the document put together differs from the one built\n  together: …${a.slice(Math.max(0, i - 160), i + 120)}…\n  built:    …${b.slice(Math.max(0, i - 160), i + 120)}…\n`);
           }
         }
+        if (rows) process.stderr.write(`  ${share}: started ${stats.startedAt.join(',')} kept ${stats.pagesKept.join(',')} taken ${stats.pagesTaken.join(',')} rejoined ${stats.rejoinedAt.join(',')}${stats.placedAgain ? `, ${stats.placedAgain} placed again` : ''}${stats.builtAgain ? ', the build done again' : ''} | ${stats.reasons.join(' | ')}\n`);
         if (JSON.stringify(taped) !== JSON.stringify(plain)) {
           differing++;
           if (differing <= 3) {
