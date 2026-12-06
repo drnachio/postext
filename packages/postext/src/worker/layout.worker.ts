@@ -20,7 +20,7 @@ import type { RequestMessage, ResponseMessage, FontPayload } from './protocol.js
 import { documentFontFamilies, fontFaceDescriptors, unavailableFontFamilies } from './fonts.js';
 import { createFontGenerations, installFontGenerations } from './fontGenerations.js';
 import { forgetFontCoverage, installGlyphProbe, registerFontCoverage } from '../fonts/glyphFallback.js';
-import type { PostextContent, Resource } from '../types.js';
+import type { PostextConfig, PostextContent, Resource } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
 import { makePatch, sentWhole, textChange, type SentDocument } from './docPatch.js';
 import { tapesRest } from '../pipeline/build/passReuse.js';
@@ -91,6 +91,23 @@ function withHeldResources(content: PostextContent, resourcesKey: string | undef
   }
   if (heldResources?.key === resourcesKey) return { ...content, resources: heldResources.resources };
   return content;
+}
+
+let heldConfig: { key: number; config: PostextConfig } | null = null;
+
+/** The build as it is laid out: its settings and its resources filled in
+ *  from the ones held when the message left them out. Read when the
+ *  message arrives, and not when its turn comes: a build cancelled while
+ *  it waited still brought what the next one leaves out. */
+function withHeld(msg: BuildRequest): BuildRequest {
+  const content = withHeldResources(msg.content, msg.resourcesKey);
+  let config = msg.config;
+  if (msg.configKey !== undefined) {
+    if (config) heldConfig = { key: msg.configKey, config };
+    else if (heldConfig?.key === msg.configKey) config = heldConfig.config;
+    else throw new Error('The layout worker does not hold the settings the build names');
+  }
+  return content === msg.content && config === msg.config ? msg : { ...msg, content, config };
 }
 
 function faceKey(p: Pick<FontPayload, 'family' | 'weight' | 'style' | 'unicodeRange'>): string {
@@ -234,7 +251,7 @@ async function pump(): Promise<void> {
 
 async function runBuild(msg: BuildRequest): Promise<void> {
   currentBuildId = msg.id;
-  const content = withHeldResources(msg.content, msg.resourcesKey);
+  const content = msg.content;
   try {
     // The editing layout (`content.editing`) is another document than the
     // one a host's fingerprint names without it.
@@ -359,7 +376,12 @@ ctx.addEventListener('message', async (event: MessageEvent<RequestMessage>) => {
       return;
     }
     case 'build': {
-      queue.push(msg);
+      try {
+        queue.push(withHeld(msg));
+      } catch (err) {
+        post({ kind: 'error', id: msg.id, ...serializeError(err) });
+        return;
+      }
       void pump();
       return;
     }
