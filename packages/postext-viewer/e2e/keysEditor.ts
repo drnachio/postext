@@ -53,6 +53,14 @@ const base = markdown.length;
  *  with its letter. */
 const downs: number[] = [];
 const frames: number[] = [];
+/** How long after each key the pages were given its letter (the key
+ *  handled and, shown ahead, its paragraph laid out): the frame that
+ *  paints it is the first to start after that. */
+const givens: number[] = [];
+/** How long after each key its event reached the page, and when the frame
+ *  that painted its letter began. */
+const reached: number[] = [];
+const began: number[] = [];
 /** Whether each key's letter showed before the layout of its text came
  *  back: laid out ahead. */
 const early: boolean[] = [];
@@ -69,13 +77,14 @@ function levered(): boolean {
   return at !== undefined && viewer.document.blocks.some((b) => Boolean(b.balancing?.extraLines) && b.sourceStart !== undefined && b.sourceStart <= at && at <= (b.sourceEnd ?? -1));
 }
 editor.on('layout', (e) => { layouts++; laidOut = Math.max(laidOut, e.markdown.length - base); });
-document.addEventListener('keydown', (e) => { if (e.key.length === 1) { downs.push(e.timeStamp); levers.push(levered()); } }, true);
+document.addEventListener('keydown', (e) => { if (e.key.length === 1) { downs.push(e.timeStamp); reached.push(performance.now() - e.timeStamp); levers.push(levered()); } }, true);
 /** The frame that paints the pages the viewer was just given. */
-function painted(): void {
+function painted(frame: number): void {
   const now = performance.now();
   const shown = viewer.markdown.length - base;
   while (frames.length < Math.min(shown, downs.length)) {
     early.push(laidOut < frames.length + 1);
+    began.push(frame - downs[frames.length]!);
     frames.push(now - downs[frames.length]!);
   }
   if (viewer.markdown === editor.markdown && shown > 0 && viewer.caret && viewer.caret.focus !== place + shown) caretAway++;
@@ -85,15 +94,37 @@ function painted(): void {
 const setDocument = viewer.setDocument.bind(viewer);
 viewer.setDocument = ((doc: VDTDocument, given?: unknown) => {
   setDocument(doc, given as never);
+  const now = performance.now();
+  const shown = viewer.markdown.length - base;
+  while (givens.length < Math.min(shown, downs.length)) givens.push(now - downs[givens.length]!);
   requestAnimationFrame(painted);
 }) as typeof viewer.setDocument;
+
+/** The pixels of the page written on that differ between its painting as
+ *  the keys left it (made over by area, key after key, #1824) and the
+ *  same page painted whole. */
+function pixelsApart(): number {
+  const pageIndex = caretRect(viewer.document, viewer.caret?.focus ?? place)?.pageIndex ?? 0;
+  const read = (): Uint8ClampedArray => {
+    const canvas = viewer.element.querySelector<HTMLCanvasElement>(`.pv-page[data-page="${pageIndex}"] canvas`)!;
+    return canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+  };
+  const byArea = read();
+  // The document it shows, given again: every page is painted whole.
+  viewer.setDocument(viewer.document);
+  const whole = read();
+  if (byArea.length !== whole.length) return Math.max(byArea.length, whole.length) / 4;
+  let apart = 0;
+  for (let i = 0; i < whole.length; i += 4) if (byArea[i] !== whole[i] || byArea[i + 1] !== whole[i + 1] || byArea[i + 2] !== whole[i + 2] || byArea[i + 3] !== whole[i + 3]) apart++;
+  return apart;
+}
 
 /** What the run measured, once the pages show the text. */
 async function report(typed: string) {
   await editor.settled();
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const expected = markdown.slice(0, place) + typed + markdown.slice(place);
-  return { pages: viewer.document.pages.length, keys: downs.length, frames: frames.slice(), early: early.slice(), levers: levers.slice(), caretAway, layouts, lost: editor.markdown === expected && viewer.markdown === expected ? 0 : 1 };
+  return { pixelsApart: pixelsApart(), pages: viewer.document.pages.length, keys: downs.length, frames: frames.slice(), given: givens.slice(), reached: reached.slice(), began: began.slice(), early: early.slice(), levers: levers.slice(), caretAway, layouts, lost: editor.markdown === expected && viewer.markdown === expected ? 0 : 1 };
 }
 
 Object.assign(window, { keysEditor: { target, report, get caret() { return viewer.caret?.focus; }, place }, ready: true });

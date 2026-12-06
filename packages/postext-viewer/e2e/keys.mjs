@@ -15,7 +15,8 @@
 // `.postext` is a bundle under the site's `public`, its `file` the
 // chapter's number from 0), `--writes change` has the page of the breaks
 // write a count into its own DOM when the text changes and `--writes
-// layout` when its layout comes, `--rows`
+// layout` when its layout comes, `--profile file.cpuprofile` writes a CPU
+// profile of the page while the page editor takes its letters, `--rows`
 // prints each key, and `--rest 800` has each key wait that many ms after
 // the one before (past half a second the caret blinks when the key comes).
 // CHROME names the browser; else the installed Google Chrome. STILLS
@@ -50,6 +51,7 @@ const lever = process.argv.includes('--lever');
 const atStart = process.argv.includes('--start');
 const composed = process.argv.includes('--composed');
 const rest = arg('--rest', 0);
+const profileTo = process.argv.includes('--profile') ? process.argv[process.argv.indexOf('--profile') + 1] : '';
 const writes = process.argv.includes('--writes') ? process.argv[process.argv.indexOf('--writes') + 1] : '';
 const named = process.argv.indexOf('--chapter');
 
@@ -239,8 +241,19 @@ try {
       await edited.mouse.click(pressed.x ?? at.x, pressed.y ?? at.y);
       const caret = await edited.evaluate(() => [window.keysEditor.caret, window.keysEditor.place]);
       if (caret[0] !== caret[1]) { failed = true; console.log(`  page editor: the caret is at ${caret[0]}, not at ${caret[1]}`); }
+      // The hand goes from the mouse to the keys: the editor readies the
+      // caret's paragraph meanwhile (#1824).
+      await new Promise((r) => setTimeout(r, 300));
       const typed = SENTENCE.repeat(Math.ceil(chars / SENTENCE.length)).slice(0, chars);
+      // Where the page's thread spends the keys (`--profile`): samples 0.1 ms apart.
+      const cdp = profileTo && aheadOn ? await edited.createCDPSession() : null;
+      if (cdp) {
+        await cdp.send('Profiler.enable');
+        await cdp.send('Profiler.setSamplingInterval', { interval: 100 });
+        await cdp.send('Profiler.start');
+      }
       await edited.keyboard.type(typed, { delay: 1000 / perSecond });
+      if (cdp) writeFileSync(profileTo, JSON.stringify((await cdp.send('Profiler.stop')).profile));
       const told = await edited.evaluate((t) => window.keysEditor.report(t), typed);
       const within = told.frames.filter((f) => f <= 1000 / 60 + 0.5).length;
       console.log(`  page editor, ${aheadOn ? 'paragraphs laid out ahead' : 'every key waits for its layout'}: ${told.keys} keys at ${perSecond} a second, key to the pages painted: median ${ms(pct(told.frames, 0.5))}, p95 ${ms(pct(told.frames, 0.95))}, p99 ${ms(pct(told.frames, 0.99))}, most ${ms(pct(told.frames, 1))} ms; ${within} of ${told.frames.length} within a frame (16.7 ms); ${told.layouts} layouts; ${told.lost || told.frames.length !== told.keys ? 'KEYS LOST' : 'none lost'}; the caret away from the last letter in ${told.caretAway} frames`);
@@ -248,7 +261,20 @@ try {
         const early = told.frames.filter((_, i) => told.early[i]);
         const late = told.frames.filter((_, i) => !told.early[i]);
         const of = (xs) => (xs.length === 0 ? 'none' : `${xs.length} keys, median ${ms(pct(xs, 0.5))}, p95 ${ms(pct(xs, 0.95))}, most ${ms(pct(xs, 1))} ms`);
-        console.log(`    shown ahead of their layout: ${of(early)}; shown by their layout: ${of(late)}`);
+        console.log(`    shown ahead of their layout: ${of(early)}; shown by their layout: ${of(late)}; the first key ${ms(told.frames[0])} ms`);
+        // A key is painted by the first frame that starts once the pages
+        // have its letter: the slowest of those shown ahead, by what they
+        // waited for.
+        const ahead = told.frames.map((painted, i) => ({ painted, given: told.given[i], reached: told.reached[i], began: told.began[i] })).filter((_, i) => told.early[i]).sort((a, b) => b.painted - a.painted);
+        const slow = ahead.slice(0, Math.max(1, Math.ceil(ahead.length * 0.05)));
+        if (ahead.length > 0) {
+          console.log(`    shown ahead: the key's event reached the page median ${ms(pct(ahead.map((k) => k.reached), 0.5))}, p95 ${ms(pct(ahead.map((k) => k.reached), 0.95))} ms after the key; the pages were given the letter median ${ms(pct(ahead.map((k) => k.given - k.reached), 0.5))}, p95 ${ms(pct(ahead.map((k) => k.given - k.reached), 0.95))} ms after that; the frame that painted it began median ${ms(pct(ahead.map((k) => k.began - k.given), 0.5))}, p95 ${ms(pct(ahead.map((k) => k.began - k.given), 0.95))} ms later and ran median ${ms(pct(ahead.map((k) => k.painted - k.began), 0.5))}, p95 ${ms(pct(ahead.map((k) => k.painted - k.began), 0.95))} ms after it began`);
+          console.log(`    the slowest ${slow.length} to be painted (the event reached the page + the letter given + the wait for a frame + the frame's start to its painting): ${slow.map((k) => `${ms(k.painted)} = ${ms(k.reached)} + ${ms(k.given - k.reached)} + ${ms(k.began - k.given)} + ${ms(k.painted - k.began)}`).join('; ')} ms`);
+        }
+        const waited = told.frames.map((painted, i) => ({ painted, given: told.given[i], began: told.began[i] })).filter((_, i) => !told.early[i]);
+        if (waited.length > 0) console.log(`    shown by their layout: the pages were given the letter median ${ms(pct(waited.map((k) => k.given), 0.5))}, p95 ${ms(pct(waited.map((k) => k.given), 0.95))} ms after the key; the frame that painted it began median ${ms(pct(waited.map((k) => k.began - k.given), 0.5))}, p95 ${ms(pct(waited.map((k) => k.began - k.given), 0.95))} ms later and ran median ${ms(pct(waited.map((k) => k.painted - k.began), 0.5))} ms after it began: ${waited.map((k) => `${ms(k.painted)} = ${ms(k.given)} + ${ms(k.began - k.given)} + ${ms(k.painted - k.began)}`).join('; ')}`);
+        console.log(`    the page written on, painted over by area key after key, against the same page painted whole: ${told.pixelsApart} pixels differing`);
+        if (told.pixelsApart > 0) failed = true;
         if (lever) {
           const set = (ahead) => told.frames.filter((_, i) => told.levers[i] && told.early[i] === ahead);
           console.log(`    of them, in a paragraph a balancing lever had set: shown ahead of their layout: ${of(set(true))}; shown by their layout: ${of(set(false))}`);
