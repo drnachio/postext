@@ -3,6 +3,7 @@
 // numbers its checkpoints name the objects of a setup by.
 import { SOURCE_KEYS } from './passMade.js';
 import { ALL_OF_IT, HintGroupRead, groupHint, type SetupNames } from './passTape.js';
+import { blockAfter, idAfter, leverAfter, type Renumber } from './passRenumber.js';
 
 /** What a pass leaves of its setup for the next build's comparison. */
 export interface PassSetup {
@@ -88,6 +89,7 @@ export interface Pairing {
  *  blocks; else by the block they name. */
 const BLOCK_KEYS: ReadonlySet<string> = new Set([
   'startIdx', 'endIdx', 'firstBlockIdx', 'blockIdx', 'headingIdx', 'fenceIdx', 'openIdx', 'closeIdx', 'markerIdx', 'groupIdx', 'contentIndex', 'lastBlock',
+  'startContentIndex',
 ]);
 
 /** Members kept by block (#1813): a list with an entry for each block,
@@ -324,64 +326,153 @@ export function pairSetups(before: PassSetup, roots: Record<string, unknown>, bo
   return p;
 }
 
+/** The hints kept by the key of a balancing lever, and by a block. */
+const HINTS_BY_LEVER: ReadonlySet<string> = new Set(['balanceExtraPx', 'balanceLooseness', 'balanceUntracked', 'balanceLooseBudget']);
+const HINTS_BY_BLOCK: ReadonlySet<string> = new Set(['bandCaps']);
+
+/** The key the pass before asked the hint `member` for, as this pass
+ *  would ask for it (#1824): a block after the edit has another number.
+ *  Undefined for a block the edit changed. */
+export function hintKeyAfter(member: string, key: unknown, r: Renumber): unknown {
+  if (key instanceof HintGroupRead) {
+    // The group is named by the block its band opens with.
+    const colon = key.group.indexOf(':');
+    const was = Number(key.group.slice(0, colon));
+    const block = blockAfter(was, r);
+    return block === undefined ? undefined : block === was ? key : new HintGroupRead(`${block}${key.group.slice(colon)}`);
+  }
+  // A float is named by its resource, or by the block it is made from.
+  if (typeof key === 'string') return idAfter(key, r);
+  if (typeof key !== 'number') return key;
+  if (HINTS_BY_LEVER.has(member)) return leverAfter(key, r);
+  return HINTS_BY_BLOCK.has(member) ? blockAfter(key, r) : key;
+}
+
+/** Whether a hint's value before (`a`) is the value now (`b`), a block it
+ *  names read in the numbers of now. */
+function sameHintValue(a: unknown, b: unknown, key: string, r: Renumber): boolean {
+  if (typeof a !== 'object' || a === null) {
+    if (typeof a === 'number' && BLOCK_KEYS.has(key)) return b === blockAfter(a, r);
+    return Object.is(a, b);
+  }
+  if (typeof b !== 'object' || b === null) return false;
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((item, i) => sameHintValue(item, b[i], key, r));
+  const x = a as Record<string, unknown>;
+  const y = b as Record<string, unknown>;
+  for (const name in x) if (!sameHintValue(x[name], y[name], name, r)) return false;
+  for (const name in y) if (!(name in x) && y[name] !== undefined) return false;
+  return true;
+}
+
+/** Whether the hint collection `member` holds now what it held before,
+ *  entry for entry in the same order, read in the numbers of now. */
+function sameHintsRenumbered(member: string, a: unknown, b: unknown, r: Renumber): boolean {
+  if (a === undefined || b === undefined) return a === b;
+  if (a instanceof Set) {
+    if (!(b instanceof Set) || a.size !== b.size) return false;
+    const items = b.values();
+    for (const item of a) if (!Object.is(hintKeyAfter(member, item, r), items.next().value)) return false;
+    return true;
+  }
+  if (!(a instanceof Map) || !(b instanceof Map) || a.size !== b.size) return false;
+  const entries = b.entries();
+  for (const [k, v] of a) {
+    const [nk, nv] = entries.next().value as [unknown, unknown];
+    if (!Object.is(hintKeyAfter(member, k, r), nk) || !sameHintValue(v, nv, member, r)) return false;
+  }
+  return true;
+}
+
 /**
- * How many of the reads the pass before made of its hints this pass's
- * hints answer the same way: a checkpoint taken before the first read
- * that differs was reached under the same answers. Pairs the hint objects
- * found equal. A hint that is no map or set (read with no note) must be
- * equal, or none of the reads counts.
+ * Which of the reads the pass before made of its hints this pass's hints
+ * answer the same way. `same`: how many from the first on; a checkpoint
+ * taken before the first read that differs was reached under the same
+ * answers, and a pass may start from it. `last`: the last read that
+ * differs (-1: none); past it the pass before read only what this pass
+ * would read, so a pass in the same state as that one at a checkpoint
+ * taken after it goes on as that pass did, and may rejoin it there
+ * (#1824: a lever on the page of the edit differs, those of the pages
+ * after it do not). Pairs the hint objects found equal. A hint that is no
+ * map or set (read with no note) must be equal, or none of the reads
+ * counts.
+ *
+ * With a block more or fewer (#1813) a number names another block from
+ * the first that changed on. For `same` a read that names one of those,
+ * or reads a whole collection that holds one, says nothing of this pass
+ * and the count stops there: the checkpoint a pass starts from holds what
+ * the pass before read, in the numbers that pass had. (A lever's key that
+ * is no block number is negative.) For `last` each read is asked of this
+ * pass's hints by the number its block has now (#1824): the state a pass
+ * rejoins in is compared in those numbers too.
  */
-export function sameHintReads(before: PassSetup, hints: Record<string, unknown>, p: Pairing): number {
+export function sameHintReads(before: PassSetup, hints: Record<string, unknown>, p: Pairing): { same: number; last: number } {
   const old = before.roots.hints as Record<string, unknown>;
   p.pairs.set(old, hints);
   const strict: Pairing = { ...p, delta: 0, shift: 0 };
-  // With a block more or fewer (#1813) a number names another block from
-  // the first that changed on: a read that names one of those, or reads a
-  // whole collection that holds one, says nothing of this pass, and the
-  // count stops there. (A lever's key that is no block number is negative.)
   const moved = p.shift !== 0;
-  const later = (key: unknown): boolean => typeof key === 'number' && !(Number.isInteger(key) && key >= 0 && key < p.cut);
-  const holdsLater = (collection: Map<unknown, unknown> | Set<unknown> | undefined): boolean => {
-    if (collection) for (const key of collection.keys()) if (later(key)) return true;
-    return false;
-  };
+  const r: Renumber = { cut: p.cut, tail: p.tail, shift: p.shift, idCut: 0, idTail: 0, idShift: 0 };
+  const none = { same: 0, last: Infinity };
   for (const member of new Set([...Object.keys(old), ...Object.keys(hints)])) {
     const a = old[member];
     const b = hints[member];
     if (a instanceof Map || a instanceof Set || b instanceof Map || b instanceof Set) {
       // A collection the pass before was not given left no read behind:
       // where that pass would have asked it is not known.
-      if (a === undefined || a === null) return 0;
+      if (a === undefined || a === null) return none;
       continue;
     }
-    if (!same(a, b, member, strict)) return 0;
+    if (!same(a, b, member, strict)) return none;
   }
   const whole = new Map<string, boolean>();
   const wholeSame = (member: string): boolean => {
     let known = whole.get(member);
-    if (known === undefined) whole.set(member, (known = same(old[member], hints[member], member, { ...strict, pairs: new Map(p.pairs) })));
+    if (known === undefined) whole.set(member, (known = moved ? sameHintsRenumbered(member, old[member], hints[member], r) : same(old[member], hints[member], member, { ...strict, pairs: new Map(p.pairs) })));
     return known;
   };
-  for (let i = 0; i < before.hintReads.length; i++) {
-    const [member, key] = before.hintReads[i]!;
+  const answered = (i: number): boolean => {
+    const [member, asked] = before.hintReads[i]!;
     const a = old[member] as Map<unknown, unknown> | Set<unknown> | undefined;
     const b = hints[member] as Map<unknown, unknown> | Set<unknown> | undefined;
-    if (key === ALL_OF_IT || a === undefined || b === undefined) {
-      if (!wholeSame(member) || (moved && (holdsLater(a) || holdsLater(b)))) return i;
-      continue;
+    if (asked === ALL_OF_IT || a === undefined || b === undefined) return wholeSame(member);
+    const key = moved ? hintKeyAfter(member, asked, r) : asked;
+    if (key === undefined) return false;
+    if (asked instanceof HintGroupRead) {
+      if (!(a instanceof Map) || !(b instanceof Map)) return false;
+      const was = groupHint(member, a).get(asked.group) ?? [];
+      const now = groupHint(member, b).get((key as HintGroupRead).group) ?? [];
+      if (was.length !== now.length) return false;
+      return was.every(([k, v], n) => (moved ? Object.is(hintKeyAfter(member, k, r), now[n]![0]) && sameHintValue(v, now[n]![1], member, r) : Object.is(k, now[n]![0]) && same(v, now[n]![1], member, strict)));
     }
-    if (moved && later(key)) return i;
-    if (key instanceof HintGroupRead) {
-      if (!(a instanceof Map) || !(b instanceof Map)) return i;
-      // The group is named by the block its band opens with.
-      if (moved && later(Number(key.group.split(':', 1)[0]))) return i;
-      const before = groupHint(member, a).get(key.group) ?? [];
-      const now = groupHint(member, b).get(key.group) ?? [];
-      if (before.length !== now.length || !before.every(([k, v], n) => Object.is(k, now[n]![0]) && same(v, now[n]![1], member, strict))) return i;
-      continue;
+    if (a.has(asked) !== b.has(key)) return false;
+    return !(a instanceof Map && b instanceof Map) || (moved ? sameHintValue(a.get(asked), b.get(key), member, r) : same(a.get(asked), b.get(key), member, strict));
+  };
+  // The reads a checkpoint to start from may stand on.
+  const later = (key: unknown): boolean => typeof key === 'number' && !(Number.isInteger(key) && key >= 0 && key < p.cut);
+  const holdsLater = (collection: Map<unknown, unknown> | Set<unknown> | undefined): boolean => {
+    if (collection) for (const key of collection.keys()) if (later(key)) return true;
+    return false;
+  };
+  const stands = (i: number): boolean => {
+    if (!moved) return true;
+    const [member, asked] = before.hintReads[i]!;
+    const a = old[member] as Map<unknown, unknown> | Set<unknown> | undefined;
+    const b = hints[member] as Map<unknown, unknown> | Set<unknown> | undefined;
+    if (asked === ALL_OF_IT || a === undefined || b === undefined) return !holdsLater(a) && !holdsLater(b);
+    if (later(asked)) return false;
+    if (asked instanceof HintGroupRead) {
+      if (later(Number(asked.group.split(':', 1)[0]))) return false;
+      const was = groupHint(member, a as Map<unknown, unknown>).get(asked.group) ?? [];
+      const now = groupHint(member, b as Map<unknown, unknown>).get(asked.group) ?? [];
+      return was.length === now.length && was.every(([k, v], n) => Object.is(k, now[n]![0]) && same(v, now[n]![1], member, strict));
     }
-    if (a.has(key) !== b.has(key)) return i;
-    if (a instanceof Map && b instanceof Map && !same(a.get(key), b.get(key), member, strict)) return i;
+    return !(a instanceof Map && b instanceof Map) || same(a.get(asked), b.get(asked), member, strict);
+  };
+  let first = before.hintReads.length;
+  let last = -1;
+  for (let i = 0; i < before.hintReads.length; i++) {
+    const answers = answered(i);
+    if (first === before.hintReads.length && !(answers && stands(i))) first = i;
+    if (!answers) last = i;
   }
-  return before.hintReads.length;
+  return { same: first, last };
 }

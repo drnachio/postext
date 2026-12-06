@@ -83,7 +83,9 @@ describe('a build with tapes after an edit (#1650)', () => {
     blocks[10] = `${blocks[10]}x`;
     const near = both(blocks, config, tapes);
     expect(near.taped).toBe(near.plain);
-    const rejoined = Math.max(0, ...Array.from(near.stats.rejoinedAt, (b) => b ?? 0));
+    // Where the first pass rejoined (#1824: a later pass, whose levers
+    // differ on the page of the edit, may rejoin further on).
+    const rejoined = near.stats.rejoinedAt[0] ?? 0;
     expect(rejoined).toBeGreaterThan(10);
     expect(rejoined).toBeLessThan(100);
     blocks[110] = `${blocks[110]}x`;

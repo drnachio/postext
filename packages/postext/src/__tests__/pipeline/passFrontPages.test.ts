@@ -66,7 +66,7 @@ describe('the pages before an edit (#1660)', () => {
     blocks[130] = `${blocks[130]}y`;
     const far = both(blocks, config, tapes);
     expect(far.taped).toBe(far.plain);
-    expect(Math.min(...far.stats.startedAt)).toBeGreaterThan(Math.max(...Array.from(near.stats.rejoinedAt, (b) => b ?? 0)));
+    expect(Math.min(...far.stats.startedAt)).toBeGreaterThan(near.stats.rejoinedAt[0] ?? Infinity);
     expect(far.stats.builtAgain).toBe(false);
   });
 });
