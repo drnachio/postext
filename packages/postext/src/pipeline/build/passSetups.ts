@@ -65,10 +65,85 @@ export interface Pairing {
   at: number;
   delta: number;
   pairs: Map<object, object>;
-  /** Content blocks that differ, by index. */
+  /** Content blocks that differ, by index (in the setup before). */
   changed: number[];
   tracksBefore: (value: object) => boolean;
   tracksNow: (value: object) => boolean;
+  /** How many blocks more the setup has now (#1813). When it is not 0,
+   *  the blocks before `cut` pair by their number, and those from `tail`
+   *  on (numbered as before) with the blocks `shift` places further;
+   *  between the two is what the edit changed. */
+  shift: number;
+  cut: number;
+  tail: number;
+  /** The blocks each setup has. */
+  counts: readonly [before: number, now: number];
+  /** While one block is tried against another: what was paired, to undo. */
+  log?: object[];
+}
+
+/** Members that hold the number of a content block (#1813): where a box,
+ *  a part or a section starts and ends, the block a float is first
+ *  referred to in. Compared as numbers when the two setups have as many
+ *  blocks; else by the block they name. */
+const BLOCK_KEYS: ReadonlySet<string> = new Set([
+  'startIdx', 'endIdx', 'firstBlockIdx', 'blockIdx', 'headingIdx', 'fenceIdx', 'openIdx', 'closeIdx', 'markerIdx', 'groupIdx', 'contentIndex', 'lastBlock',
+]);
+
+/** Members kept by block (#1813): a list with an entry for each block,
+ *  or a map whose keys are block numbers. */
+const BY_BLOCK: ReadonlySet<string> = new Set([
+  'byBlock', 'byStart', 'byEnd', 'calloutPlan', 'floatsByFirstBlock', 'headingPrefixes', 'headingNumbers', 'chapterNumberByBlock',
+  'composedPlans', 'comicTextPlans', 'paragraphContainers', 'dropCapTable', 'blocks',
+]);
+
+/** Whether `now` names, among the blocks now, the block `before` named. */
+function sameBlock(before: number, now: unknown, p: Pairing): boolean {
+  if (before < p.cut) return now === before;
+  if (before >= p.tail) return now === before + p.shift;
+  // A block the edit changed: the block at its place counted from the
+  // first that changed, while there is one, or from the last (the block a
+  // chapter ends with, when the edit is in its last paragraph).
+  return (now === before && before < p.tail + p.shift) || (now === before + p.shift && now >= p.cut);
+}
+
+/** The number the block `index` (of the setup before) has now; undefined
+ *  for a block the edit changed that has none at its place. */
+function blockNow(index: number, p: Pairing): number | undefined {
+  if (index < p.cut) return index;
+  if (index >= p.tail) return index + p.shift;
+  return index < p.tail + p.shift ? index : undefined;
+}
+
+/** A map by block number, or a list with an entry for each block: the
+ *  entries of the blocks that pair must be equal. An entry of a block the
+ *  edit changed is compared when both have one at its place. */
+function sameByBlock(before: unknown[] | Map<unknown, unknown>, other: unknown[] | Map<unknown, unknown>, key: string, p: Pairing): boolean {
+  if (Array.isArray(before)) {
+    const now = other as unknown[];
+    for (let i = 0; i < before.length; i++) {
+      const j = blockNow(i, p);
+      if (j !== undefined && !same(before[i], now[j], key, p)) return false;
+    }
+    return true;
+  }
+  const now = other as Map<unknown, unknown>;
+  let paired = 0;
+  for (const [k, v] of before) {
+    if (typeof k !== 'number' || !Number.isInteger(k) || k < 0) return false;
+    const j = blockNow(k, p);
+    const changed = k >= p.cut && k < p.tail;
+    if (j === undefined || (changed && !now.has(j))) continue;
+    if (!now.has(j) || !same(v, now.get(j), key, p)) return false;
+    if (!changed) paired++;
+  }
+  // Nothing more now, outside what the edit changed.
+  let outside = 0;
+  for (const k of now.keys()) {
+    if (typeof k !== 'number') return false;
+    if (k < p.cut || k >= p.tail + p.shift) outside++;
+  }
+  return outside === paired;
 }
 
 /** Whether `before` and `now` are equal for a layout: the same data, the
@@ -76,6 +151,7 @@ export interface Pairing {
  *  objects it finds equal. `key`: the member name they stand under. */
 function same(before: unknown, now: unknown, key: string, p: Pairing): boolean {
   if (typeof before !== 'object' || before === null) {
+    if (p.shift !== 0 && typeof before === 'number' && BLOCK_KEYS.has(key)) return sameBlock(before, now, p);
     if (Object.is(before, now)) return true;
     return typeof before === 'number' && SOURCE_KEYS.has(key) && p.delta !== 0 && before >= p.at && now === before + p.delta;
   }
@@ -88,8 +164,13 @@ function same(before: unknown, now: unknown, key: string, p: Pairing): boolean {
   const stateBefore = p.tracksBefore(before);
   if (stateBefore || p.tracksNow(other)) return stateBefore && p.tracksNow(other);
   p.pairs.set(before, other);
+  p.log?.push(before);
+  const byBlock = p.shift !== 0 && BY_BLOCK.has(key);
   if (Array.isArray(before)) {
-    if (!Array.isArray(other) || other.length !== before.length) return false;
+    if (!Array.isArray(other)) return false;
+    if (byBlock && before.length === p.counts[0] && other.length === p.counts[1]) return sameByBlock(before, other, key, p);
+    if (other.length !== before.length) return false;
+    const blocks = p.shift !== 0 && BLOCK_KEYS.has(key);
     // A source map holds a number per letter of its paragraph: numbers
     // are compared here, without a call each (#1637).
     const places = p.delta !== 0 && SOURCE_KEYS.has(key);
@@ -97,7 +178,7 @@ function same(before: unknown, now: unknown, key: string, p: Pairing): boolean {
       const a: unknown = before[i];
       const b: unknown = other[i];
       if (typeof a === 'number') {
-        if (Object.is(a, b) || (places && a >= p.at && b === a + p.delta)) continue;
+        if (blocks ? sameBlock(a, b, p) : Object.is(a, b) || (places && a >= p.at && b === a + p.delta)) continue;
         return false;
       }
       if (!same(a, b, key, p)) return false;
@@ -105,7 +186,9 @@ function same(before: unknown, now: unknown, key: string, p: Pairing): boolean {
     return true;
   }
   if (before instanceof Map) {
-    if (!(other instanceof Map) || other.size !== before.size) return false;
+    if (!(other instanceof Map)) return false;
+    if (byBlock) return sameByBlock(before, other, key, p);
+    if (other.size !== before.size) return false;
     const entries = other.entries();
     for (const [k, v] of before) {
       const [ok, ov] = entries.next().value as [unknown, unknown];
@@ -114,7 +197,21 @@ function same(before: unknown, now: unknown, key: string, p: Pairing): boolean {
     return true;
   }
   if (before instanceof Set) {
-    if (!(other instanceof Set) || other.size !== before.size) return false;
+    if (!(other instanceof Set)) return false;
+    if (p.shift !== 0 && BLOCK_KEYS.has(key)) {
+      // A set of block numbers: the same blocks, but for those the edit changed.
+      let paired = 0;
+      for (const item of before) {
+        if (typeof item !== 'number') return false;
+        if (item >= p.cut && item < p.tail) continue;
+        if (!other.has(blockNow(item, p))) return false;
+        paired++;
+      }
+      let outside = 0;
+      for (const item of other) if (typeof item !== 'number' || item < p.cut || item >= p.tail + p.shift) outside++;
+      return outside === paired;
+    }
+    if (other.size !== before.size) return false;
     const items = other.values();
     for (const item of before) if (!same(item, items.next().value, '', p)) return false;
     return true;
@@ -132,7 +229,7 @@ function same(before: unknown, now: unknown, key: string, p: Pairing): boolean {
 }
 
 /** The blocks the last comparison read, and what it found of them. */
-let lastBlocks: { before: unknown[]; now: unknown[]; at: number; delta: number; changed: number[]; pairs: [object, object][] } | undefined;
+let lastBlocks: { before: unknown[]; now: unknown[]; at: number; delta: number; changed: number[]; cut: number; tail: number; pairs: [object, object][] } | undefined;
 
 /** Whether two lists hold the same objects, in order. */
 function sameItems(a: readonly unknown[], b: readonly unknown[]): boolean {
@@ -155,19 +252,50 @@ export function pairSetups(before: PassSetup, roots: Record<string, unknown>, bo
   let at = 0;
   const limit = Math.min(before.body.length, body.length);
   while (at < limit && before.body.charCodeAt(at) === body.charCodeAt(at)) at++;
-  const p: Pairing = { at, delta: body.length - before.body.length, pairs: new Map(), changed: [], tracksBefore: before.tracks, tracksNow };
+  const p: Pairing = { at, delta: body.length - before.body.length, pairs: new Map(), changed: [], tracksBefore: before.tracks, tracksNow, shift: 0, cut: 0, tail: 0, counts: [0, 0] };
   // The content blocks first, each a zone of its own: a block that differs
   // is paired with its successor all the same, so that the lists that
   // hold it compare equal; what it holds stays unpaired.
   const blocksBefore = (before.roots.contentSetup as { contentBlocks?: unknown[] } | undefined)?.contentBlocks;
   const blocksNow = (roots.contentSetup as { contentBlocks?: unknown[] } | undefined)?.contentBlocks;
-  if (!blocksBefore || !blocksNow || blocksBefore.length !== blocksNow.length) return 'the number of blocks changed';
+  if (!blocksBefore || !blocksNow) return 'the setup has no blocks';
+  p.shift = blocksNow.length - blocksBefore.length;
+  p.counts = [blocksBefore.length, blocksNow.length];
+  p.cut = p.tail = blocksBefore.length;
   const known = lastBlocks !== undefined && lastBlocks.at === at && lastBlocks.delta === p.delta && sameItems(lastBlocks.before, blocksBefore) && sameItems(lastBlocks.now, blocksNow) ? lastBlocks : undefined;
   if (known) {
     // The passes of a build read the same blocks (#1637): the comparison
     // the first one made holds for the others.
     for (const [a, b] of known.pairs) p.pairs.set(a, b);
     p.changed.push(...known.changed);
+    p.cut = known.cut;
+    p.tail = known.tail;
+  } else if (p.shift !== 0) {
+    // A block more or fewer (a paragraph cut in two, two joined, #1813):
+    // the blocks before the edit pair by their number, the blocks after it
+    // from the end. A block tried against one that is not its successor
+    // leaves no pair.
+    const tried = (a: object, b: object): boolean => {
+      p.log = [];
+      const equal = same(a, b, '', p);
+      if (!equal) for (const object of p.log) p.pairs.delete(object);
+      p.log = undefined;
+      return equal;
+    };
+    const most = Math.min(blocksBefore.length, blocksNow.length);
+    let cut = 0;
+    while (cut < most && tried(blocksBefore[cut] as object, blocksNow[cut] as object)) cut++;
+    let after = 0;
+    while (after < most - cut && tried(blocksBefore[blocksBefore.length - 1 - after] as object, blocksNow[blocksNow.length - 1 - after] as object)) after++;
+    p.cut = cut;
+    p.tail = blocksBefore.length - after;
+    for (let i = p.cut; i < p.tail; i++) {
+      p.changed.push(i);
+      // Paired with the block at its place, as a block that differs is
+      // when the blocks are as many: the lists that hold it compare equal.
+      if (i < p.tail + p.shift) p.pairs.set(blocksBefore[i] as object, blocksNow[i] as object);
+    }
+    lastBlocks = { before: blocksBefore, now: blocksNow, at, delta: p.delta, changed: [...p.changed], cut: p.cut, tail: p.tail, pairs: [...p.pairs] };
   } else {
     for (let i = 0; i < blocksBefore.length; i++) {
       const a = blocksBefore[i] as object;
@@ -176,7 +304,7 @@ export function pairSetups(before: PassSetup, roots: Record<string, unknown>, bo
       p.changed.push(i);
       p.pairs.set(a, b);
     }
-    lastBlocks = { before: blocksBefore, now: blocksNow, at, delta: p.delta, changed: [...p.changed], pairs: [...p.pairs] };
+    lastBlocks = { before: blocksBefore, now: blocksNow, at, delta: p.delta, changed: [...p.changed], cut: p.cut, tail: p.tail, pairs: [...p.pairs] };
   }
   p.pairs.set(before.roots, roots);
   for (const rootName in before.roots) {
@@ -206,11 +334,26 @@ export function pairSetups(before: PassSetup, roots: Record<string, unknown>, bo
 export function sameHintReads(before: PassSetup, hints: Record<string, unknown>, p: Pairing): number {
   const old = before.roots.hints as Record<string, unknown>;
   p.pairs.set(old, hints);
-  const strict: Pairing = { ...p, delta: 0 };
+  const strict: Pairing = { ...p, delta: 0, shift: 0 };
+  // With a block more or fewer (#1813) a number names another block from
+  // the first that changed on: a read that names one of those, or reads a
+  // whole collection that holds one, says nothing of this pass, and the
+  // count stops there. (A lever's key that is no block number is negative.)
+  const moved = p.shift !== 0;
+  const later = (key: unknown): boolean => typeof key === 'number' && !(Number.isInteger(key) && key >= 0 && key < p.cut);
+  const holdsLater = (collection: Map<unknown, unknown> | Set<unknown> | undefined): boolean => {
+    if (collection) for (const key of collection.keys()) if (later(key)) return true;
+    return false;
+  };
   for (const member of new Set([...Object.keys(old), ...Object.keys(hints)])) {
     const a = old[member];
     const b = hints[member];
-    if (a instanceof Map || a instanceof Set || b instanceof Map || b instanceof Set) continue;
+    if (a instanceof Map || a instanceof Set || b instanceof Map || b instanceof Set) {
+      // A collection the pass before was not given left no read behind:
+      // where that pass would have asked it is not known.
+      if (a === undefined || a === null) return 0;
+      continue;
+    }
     if (!same(a, b, member, strict)) return 0;
   }
   const whole = new Map<string, boolean>();
@@ -224,11 +367,14 @@ export function sameHintReads(before: PassSetup, hints: Record<string, unknown>,
     const a = old[member] as Map<unknown, unknown> | Set<unknown> | undefined;
     const b = hints[member] as Map<unknown, unknown> | Set<unknown> | undefined;
     if (key === ALL_OF_IT || a === undefined || b === undefined) {
-      if (!wholeSame(member)) return i;
+      if (!wholeSame(member) || (moved && (holdsLater(a) || holdsLater(b)))) return i;
       continue;
     }
+    if (moved && later(key)) return i;
     if (key instanceof HintGroupRead) {
       if (!(a instanceof Map) || !(b instanceof Map)) return i;
+      // The group is named by the block its band opens with.
+      if (moved && later(Number(key.group.split(':', 1)[0]))) return i;
       const before = groupHint(member, a).get(key.group) ?? [];
       const now = groupHint(member, b).get(key.group) ?? [];
       if (before.length !== now.length || !before.every(([k, v], n) => Object.is(k, now[n]![0]) && same(v, now[n]![1], member, strict))) return i;

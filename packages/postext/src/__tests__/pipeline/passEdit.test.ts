@@ -107,16 +107,15 @@ describe('a build with tapes after an edit', () => {
     expect(edited.taped).toBe(edited.plain);
   });
 
-  it('starts over when the edit changes more than a block: a block added, the configuration changed', () => {
+  it('starts before a block added (#1813), and over when the configuration changed', () => {
     const config = { page } as PostextConfig;
-    const blocks = chapter(40);
+    const blocks = chapter(80);
     const tapes = createLayoutTapes();
     both(blocks, config, tapes);
-    blocks.splice(20, 0, 'A new paragraph between two others.');
+    blocks.splice(60, 0, 'A new paragraph between two others.');
     const added = both(blocks, config, tapes);
     expect(added.taped).toBe(added.plain);
-    expect(added.stats.startedAt.every((b) => b === 0)).toBe(true);
-    expect(added.stats.reasons[0]).toBe('the number of blocks changed');
+    expect(added.stats.reasons).not.toContain('the number of blocks changed');
 
     const wider = { page: { ...page, margins: { ...page.margins, left: pt(30) } } } as PostextConfig;
     const changed = both(blocks, wider, tapes);

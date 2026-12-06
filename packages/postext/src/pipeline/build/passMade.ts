@@ -181,6 +181,10 @@ export function frontPages(
   pages: readonly object[],
   at: number,
   delta: number,
+  /** The edit changed the number of content blocks (#1813): a page that
+   *  names a place after it may name a block after it too, by a number
+   *  that is another now. Such a page does not stand. */
+  renumbered = false,
 ): { kept: number[]; moved: number[] } {
   const owed = new Set<object>(old.moves?.objects);
   const waiting = (page: object) => (owed.has(page) ? old.moves!.list : []);
@@ -190,7 +194,7 @@ export function frontPages(
   for (let i = 0; i < pages.length - 1 && pages[i] === old.placed.pages[i]; i++) {
     const made = old.made.pages[i]!;
     if (delta === 0 || placeAfter((old.lastPlace[i] ??= lastPlaceOf(made)), waiting(made)) < at) kept.push(i);
-    else if (!touchesEdit(made, at, end, waiting(made))) moved.push(i);
+    else if (!renumbered && !touchesEdit(made, at, end, waiting(made))) moved.push(i);
     else break;
   }
   return { kept, moved };
