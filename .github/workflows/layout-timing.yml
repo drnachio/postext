@@ -131,6 +131,13 @@ jobs:
             done
           done
 
+      # Key to paint on a chapter being written (#1792), in the runner's
+      # Chrome: the paragraph laid out ahead of the build, its painting and
+      # the worker's builds, on a long chapter and on a short one.
+      - name: Type into a chapter in Chrome
+        continue-on-error: true
+        run: node packages/postext-viewer/e2e/keys.mjs | tee "$RUNNER_TEMP/layout-timing/keys.txt"
+
       - name: Report
         if: always()
         env:
@@ -147,6 +154,11 @@ jobs:
             node .github/scripts/layout-timing-threads.mjs "$out"
             node .github/scripts/layout-timing.mjs "$out/layout-timing.json" "The head, whole book, cold"
             node .github/scripts/layout-timing.mjs "$out/layout-timing-cold-host.json" "The head, the canvas asked on every run"
+            if [ -s "$out/keys.txt" ]; then
+              printf '\n### Key to paint in Chrome\n\n```\n'
+              cat "$out/keys.txt"
+              printf '```\n'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4

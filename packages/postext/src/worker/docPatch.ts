@@ -5,7 +5,7 @@
 // puts the document together from the one it holds.
 
 import type { VDTDocument } from '../vdt.js';
-import { moveSourcePlaces, movesMadeOn } from '../pipeline/build/passMade.js';
+import { SOURCE_KEYS, moveSourcePlaces, movesMadeOn } from '../pipeline/build/passMade.js';
 
 /** The pages and blocks of the document last sent, as the worker holds
  *  them, and the number it was sent under. */
@@ -74,6 +74,84 @@ export function makeDocumentPatch(doc: VDTDocument, sent: SentDocument): Documen
     return at;
   });
   return { base: sent.seq, pages, blocks, moves: [...moves.values()], rest: { ...doc, pages: [], blocks: [] } };
+}
+
+/** The places in the source at or after `at` are `delta` further on: how
+ *  the text of one build differs from the text of the build before. */
+export interface TextChange { at: number; delta: number }
+
+/** How `after` differs from `before`, as one change: what lies after
+ *  their common start and before their common end. Nothing when they are
+ *  the same text. */
+export function textChange(before: string, after: string): TextChange | undefined {
+  if (before === after) return undefined;
+  const most = Math.min(before.length, after.length);
+  let head = 0;
+  while (head < most && before.charCodeAt(head) === after.charCodeAt(head)) head++;
+  let tail = 0;
+  while (tail < most - head && before.charCodeAt(before.length - 1 - tail) === after.charCodeAt(after.length - 1 - tail)) tail++;
+  return { at: before.length - tail, delta: after.length - before.length };
+}
+
+/** Whether `now` is `was` with its places in the source moved by
+ *  `change`: every other member the same. `pairs` takes each block of
+ *  `was` (a key of `blockAt`) met on the way, with the one that stands for
+ *  it in `now`; `moved.any` is set when a place did move. */
+function sameMoved(was: unknown, now: unknown, change: TextChange, places: boolean, blockAt: ReadonlyMap<object, number>, pairs: [object, number][], moved: { any: boolean }): boolean {
+  if (typeof was === 'number') {
+    if (!places || was < change.at) return was === now;
+    if (change.delta !== 0) moved.any = true;
+    return was + change.delta === now;
+  }
+  if (was === now) return true;
+  if (typeof was !== 'object' || typeof now !== 'object' || was === null || now === null) return false;
+  if (Array.isArray(was)) {
+    if (!Array.isArray(now) || was.length !== now.length) return false;
+    for (let i = 0; i < was.length; i++) if (!sameMoved(was[i], now[i], change, places, blockAt, pairs, moved)) return false;
+    return true;
+  }
+  if (Array.isArray(now)) return false;
+  const a = was as Record<string, unknown>;
+  const b = now as Record<string, unknown>;
+  let members = 0;
+  for (const key in a) {
+    members++;
+    if (!(key in b) || !sameMoved(a[key], b[key], change, places || SOURCE_KEYS.has(key), blockAt, pairs, moved)) return false;
+  }
+  for (const key in b) if (key in b) members--;
+  if (members !== 0) return false;
+  const at = blockAt.get(was);
+  if (at !== undefined) pairs.push([now, at]);
+  return true;
+}
+
+/**
+ * `doc`, laid out whole (a short chapter, whose tapes rest: every page is
+ * a new object), as it differs from the document sent as `sent` (#1792):
+ * a page that came out as the page before it at the same place, apart
+ * from its places in the source, which `change` moved, is named by that
+ * place, as a page the tapes kept is. `change`: how the text differs from
+ * the text `sent` was laid out from.
+ */
+export function makeRestedPatch(doc: VDTDocument, sent: SentDocument, change: TextChange | undefined): DocumentPatch {
+  const none: TextChange = change ?? { at: Infinity, delta: 0 };
+  const blockAt = new Map<object, number>(sent.blocks.map((block, i) => [block, i]));
+  const keptBlock = new Map<object, number>();
+  const move: DocumentPatch['moves'][number] = { list: [{ at: none.at, delta: none.delta }], pages: [], blocks: [] };
+  const pages = doc.pages.map((page, i) => {
+    const before = sent.pages[i];
+    const pairs: [object, number][] = [];
+    const moved = { any: false };
+    if (before === undefined || !sameMoved(before, page, none, false, blockAt, pairs, moved)) return page;
+    for (const [block, at] of pairs) keptBlock.set(block, at);
+    if (moved.any) {
+      move.pages.push(i);
+      for (const [, at] of pairs) move.blocks.push(at);
+    }
+    return i;
+  });
+  const blocks = doc.blocks.map((block) => keptBlock.get(block) ?? block);
+  return { base: sent.seq, pages, blocks, moves: move.pages.length > 0 ? [move] : [], rest: { ...doc, pages: [], blocks: [] } };
 }
 
 /**

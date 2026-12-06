@@ -32,3 +32,4 @@ export type {
   ViewerScrollEvent,
   ViewerZoomSource,
 } from './types.js';
+export type { ViewerEditOptions, ViewerEditEvent, ViewerEditEvents, ViewerEditing } from './edit/types.js';

@@ -104,6 +104,11 @@ export function invalidateConfig(config: PostextConfig): void {
   forgetFlowColorValues(config);
 }
 
+/** The text of `config` as the last build or resolution read it. */
+export function knownConfigFingerprint(config: PostextConfig): string | undefined {
+  return fingerprints.get(config);
+}
+
 /**
  * Check, once per build, that `config` still reads as it did when it was
  * resolved; if it was changed in place since, drop the cached resolution

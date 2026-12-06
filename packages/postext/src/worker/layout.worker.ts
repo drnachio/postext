@@ -22,7 +22,8 @@ import { createFontGenerations, installFontGenerations } from './fontGenerations
 import { forgetFontCoverage, installGlyphProbe, registerFontCoverage } from '../fonts/glyphFallback.js';
 import type { PostextContent, Resource } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
-import { makeDocumentPatch, sentWhole, type SentDocument } from './docPatch.js';
+import { makeDocumentPatch, makeRestedPatch, sentWhole, textChange, type SentDocument } from './docPatch.js';
+import { tapesRest } from '../pipeline/build/passReuse.js';
 import { documentCacheKey } from './cacheKey.js';
 
 const ctx: DedicatedWorkerGlobalScope = self as unknown as DedicatedWorkerGlobalScope;
@@ -64,7 +65,7 @@ function docCachePut(key: string, doc: VDTDocument): void {
 
 /** The tapes of the document being edited (`tapesKey` in the protocol,
  *  #1640): one document's at a time. */
-let heldTapes: { key: string; tapes: LayoutTapes; sent?: SentDocument } | null = null;
+let heldTapes: { key: string; tapes: LayoutTapes; sent?: SentDocument; /** The text `sent` was laid out from. */ text?: string } | null = null;
 let docSeq = 0;
 
 /** A chapter laid out on fewer pages is laid out without tapes (#1650):
@@ -278,8 +279,11 @@ async function runBuild(msg: BuildRequest): Promise<void> {
     let lastProgressAt = 0;
     const passes: BuildPassInfo[] = [];
     const startedAt = performance.now();
+    const tapes = msg.tapesKey !== undefined && msg.wantDoc !== false ? tapesOf(msg.tapesKey) : undefined;
+    // A short chapter is laid out whole (#1650): every page a new object.
+    const rested = tapes !== undefined && tapesRest(tapes);
     const doc = await buildDocumentAsync(content, msg.config, measurementCache, {
-      ...(msg.tapesKey !== undefined && msg.wantDoc !== false ? { tapes: tapesOf(msg.tapesKey) } : {}),
+      ...(tapes ? { tapes } : {}),
       shouldCancel: () => cancelRequestedFor === msg.id,
       onPass: (info) => { passes.push(info); },
       onProgress: (progress) => {
@@ -307,11 +311,16 @@ async function runBuild(msg: BuildRequest): Promise<void> {
         const before = held.sent;
         const seq = ++docSeq;
         if (before && msg.haveDoc === before.seq) {
-          const patch = makeDocumentPatch(doc, before);
+          // Laid out whole, its pages are told from those sent by what
+          // they hold (#1792): the ones a key left as they were stay the
+          // client's.
+          const patch = rested ? makeRestedPatch(doc, before, textChange(held.text ?? content.markdown, content.markdown)) : makeDocumentPatch(doc, before);
           held.sent = { seq, pages: [...doc.pages], blocks: [...doc.blocks] };
+          held.text = content.markdown;
           post({ kind: 'built', id: msg.id, doc: null, patch, docSeq: seq, stats: { ...stats, pagesSent: patch.pages.filter((page) => typeof page !== 'number').length } });
         } else {
           held.sent = sentWhole(doc, seq);
+          held.text = content.markdown;
           post({ kind: 'built', id: msg.id, doc, docSeq: seq, stats });
         }
       }

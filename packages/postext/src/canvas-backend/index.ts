@@ -1,5 +1,5 @@
-import type { RenderWarning, VDTDocument, VDTPage } from '../vdt.js';
-import { computePageTextExtent, verticalFlowOf } from '../vdt.js';
+import type { BoundingBox, RenderWarning, VDTDocument, VDTPage } from '../vdt.js';
+import { computePageTextExtent, pageRectToFlow, verticalFlowOf } from '../vdt.js';
 import { dimensionToPx } from '../units.js';
 import { columnClipRect } from '../paint/columnClip.js';
 import { pageColumnRule } from '../paint/columnRule.js';
@@ -21,7 +21,8 @@ import { renderComicTextFrames, renderComposedDecoration, renderComposedFrames }
 import { comicHoldsText, comicPaintsUnderText, composedFrameBlockIds, paintsOverFrames } from '../composed/paint.js';
 import { pageComics } from '../comics/transform.js';
 import { proofPixels, type PrintPreview } from '../color/softProof.js';
-import { resetContextState, restoreContext, saveContext } from './contextState.js';
+import { resetContextState, restoreContext, saveContext, setNewState } from './contextState.js';
+import { bitmapArea, outsideBand, paintsByArea } from './region/area.js';
 import { resetWordSpacing } from './contextText.js';
 import { paperPaint, screenFinishPaints } from './finish/paint.js';
 import { paintFinishPreview, type FinishPreviewMode } from './finish/preview.js';
@@ -96,6 +97,16 @@ export interface RenderPageOptions {
    *  pages beneath are drawn back into the holes (`composeThrough`), else
    *  the holes stay transparent and show what is behind the canvas. */
   beneath?: PageImageSource;
+  /** Paint this area of the page alone (#1792), in page coordinates, on a
+   *  canvas that holds the page as painted before with the same `scale`
+   *  and `trim`: the bitmap keeps its size and what is outside the area,
+   *  widened to whole bitmap pixels. For a change that stays in a few
+   *  lines (a paragraph being written), a fraction of the page's painting.
+   *  Everything of the page that reaches into the area is painted, so the
+   *  pixels are those of a whole painting. The page is painted whole when
+   *  the canvas is not of the page's size, with a print preview, a finish
+   *  preview (`'sheen'`, `'map'`), a negative, or on a die-cut page. */
+  region?: BoundingBox;
 }
 
 /** How far the painted area sits inside the sheet: the trim offset when
@@ -146,11 +157,29 @@ function paintPage(
 ): void {
   const scale = options?.scale && options.scale > 0 ? options.scale : 1;
   const inset = trimInset(doc, options);
-  canvas.width = Math.max(1, Math.round((page.width - 2 * inset) * scale));
-  canvas.height = Math.max(1, Math.round((page.height - 2 * inset) * scale));
+  const width = Math.max(1, Math.round((page.width - 2 * inset) * scale));
+  const height = Math.max(1, Math.round((page.height - 2 * inset) * scale));
+  // An area of a canvas that holds the page already: the bitmap is kept.
+  const area = options?.region && canvas.width === width && canvas.height === height && paintsByArea(page, options)
+    ? bitmapArea(options.region, inset, scale, scale, width, height)
+    : undefined;
+  if (!area) {
+    canvas.width = width;
+    canvas.height = height;
+  }
 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  if (area) {
+    if (area.width <= 0 || area.height <= 0) return;
+    saveContext(ctx);
+    setNewState(ctx);
+    ctx.beginPath();
+    ctx.rect(area.x, area.y, area.width, area.height);
+    ctx.clip();
+    // As a canvas just given its size: nothing of the painting before.
+    ctx.clearRect(area.x, area.y, area.width, area.height);
+  }
   // Text is painted from where the layout measured it, left to right. A
   // canvas inside a right-to-left container inherits `rtl`, which would
   // set a line's 'start' at its right end and reorder mixed runs: the page
@@ -164,7 +193,7 @@ function paintPage(
   // for every painter, only on a document that has one.
   const endFinishes = screenFinishPaints(ctx, doc);
   try {
-    paintContext(ctx, canvas, page, doc, options);
+    paintContext(ctx, canvas, page, doc, options, area ? options?.region : undefined);
     const finishes = options?.finishes;
     if (finishes === 'sheen' || finishes === 'map') paintFinishPreview(ctx, canvas, page, doc, finishes, scale, options?.trim === true);
   } finally {
@@ -178,6 +207,7 @@ function paintPage(
     // next (annotation marks with their own `scale`) is not scaled twice.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (language !== undefined && (ctx as CanvasRenderingContext2D & { lang: string }).lang !== language) (ctx as CanvasRenderingContext2D & { lang: string }).lang = language;
+    if (area) restoreContext(ctx);
   }
 }
 
@@ -197,9 +227,14 @@ function paintContext(
   page: VDTPage,
   doc: VDTDocument,
   options?: RenderPageOptions,
+  region?: BoundingBox,
 ): void {
-  // The canvas was just given its size: its state is new.
+  // The canvas was just given its size, or the state of one that was
+  // (an area painted again): its state is new.
   resetContextState(ctx);
+  // The area in the flow's coordinates: the text of the columns far from
+  // it is not painted at all.
+  const band = region ? pageRectToFlow(page, region) : undefined;
   // The page is painted in the language it was measured in (`ctx.lang`,
   // Chrome 136+; #764): the document's own (the default of
   // `bodyText.shapingLanguage` since postext 1.30, #770), so the browser
@@ -351,6 +386,7 @@ function paintContext(
     ctx.clip();
     for (const block of col.blocks) {
       if (block.tocPart && block.designOverlay) continue;
+      if (band && outsideBand(block, band)) continue;
       renderBlock(ctx, block, col.bbox.width, col.bbox.x, inkHex);
     }
     restoreContext(ctx);

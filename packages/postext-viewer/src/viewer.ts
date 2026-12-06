@@ -20,6 +20,7 @@ import { attachInput, clientToPage } from './input.js';
 import { createCaret, type CaretControl } from './caret.js';
 import { readCaret, readSelection } from './selection.js';
 import { createSelection } from './select.js';
+import { createEditing, type EditControl } from './edit/control.js';
 
 export function createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer {
   const own = container.ownerDocument;
@@ -57,6 +58,8 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     pageIndex: 0,
     selection: null,
     selectionRects: new Map(),
+    composingRects: new Map(),
+    input: null,
     caret: null,
     caretLine: null,
     caretGoal: undefined,
@@ -86,7 +89,9 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       root.removeAttribute('aria-label');
     }
     const stop = s.options.focusable !== false;
-    root.tabIndex = stop ? 0 : -1;
+    // Where the pages take text the stop is the surface that takes it.
+    root.tabIndex = stop && !s.input ? 0 : -1;
+    if (s.input) s.input.tabIndex = stop ? 0 : -1;
     // A browser makes a scroller without stops inside it a stop of its
     // own: out of the tab order goes for it too.
     if (stop) scroller.removeAttribute('tabindex');
@@ -96,7 +101,8 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
   // A press on the pages of a viewer that is no Tab stop lands on the
   // scroller: the focus, and the keys with it, are the root's.
   const onScrollerFocus = () => {
-    if (s.options.focusable === false) root.focus({ preventScroll: true });
+    if (s.input) s.input.focus({ preventScroll: true });
+    else if (s.options.focusable === false) root.focus({ preventScroll: true });
   };
   scroller.addEventListener('focus', onScrollerFocus);
 
@@ -105,6 +111,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
   const sel = createSelection(s, () => schedule());
   s.caretSync = sel.afterDocument;
   let caret: CaretControl | null = null;
+  let editing: EditControl | null = null;
   const relayout = (source: ViewerZoomSource = 'api') => {
     const changed = layoutPages(s, scroller.clientWidth, scroller.clientHeight, source);
     // The pages moved under the caret.
@@ -183,9 +190,19 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     schedule();
   };
 
-  /** The caret is drawn while the options ask for one. */
+  /** The caret is drawn while the options ask for one, and the input
+   *  surface is there while the pages take text. */
   const syncCaret = () => {
-    const wanted = !!s.options.caret && s.options.selectable !== false;
+    const editable = !!s.options.editable && s.options.selectable !== false;
+    if (editable && !editing) {
+      editing = createEditing(s);
+      sel.placed = editing.placed;
+    } else if (!editable && editing) {
+      sel.placed = null;
+      editing.destroy();
+      editing = null;
+    }
+    const wanted = (!!s.options.caret || editable) && s.options.selectable !== false;
     if (wanted && !caret) {
       caret = createCaret(s, sel, schedule);
       sel.place();
@@ -193,6 +210,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       caret.destroy();
       caret = null;
     }
+    nameRoot();
   };
   syncCaret();
   const detach = attachInput(s, {
@@ -201,6 +219,9 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     zoomBy: (f, source, about) => setZoom(s.zoom * f, source, about),
     get caret() {
       return caret;
+    },
+    get edit() {
+      return editing;
     },
   });
 
@@ -277,6 +298,10 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     get spread() { return s.options.spread ?? 'none'; },
     get selection() { return s.selection; },
     get caret() { return s.caret; },
+    get editable() { return editing !== null; },
+    setPendingSelection(selection) {
+      editing?.setPending(selection ? readSelection(selection, null) : null);
+    },
     get annotations() { return s.annotations; },
     setDocument(document: VDTDocument, given?: SetDocumentOptions | string) {
       if (s.destroyed) return;
@@ -386,6 +411,7 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       s.destroyed = true;
       if (s.frame) cancelAnimationFrame(s.frame);
       detach();
+      editing?.destroy();
       caret?.destroy();
       resize?.disconnect();
       scroller.removeEventListener('scroll', onScroll);

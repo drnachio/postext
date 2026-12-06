@@ -61,6 +61,8 @@ const EFFECTS: Record<LiveKey, (keyof OptionEffects)[]> = {
   zoomKeys: [],
   zoomWheel: [],
   spread: ['layout', 'labels'],
+  editable: ['caret'],
+  composition: [],
 };
 
 export const LIVE_KEYS = Object.keys(EFFECTS) as LiveKey[];

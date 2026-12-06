@@ -13,7 +13,7 @@ const MADE = Symbol('made by the build before');
 
 /** Where a block or a line stands in the source: an edit moves these, for
  *  everything after it, by its length. */
-export const SOURCE_KEYS: ReadonlySet<string> = new Set(['sourceStart', 'sourceEnd', 'sourceMap', 'attrSources', 'titleSourceStart']);
+export const SOURCE_KEYS: ReadonlySet<string> = new Set(['sourceStart', 'sourceEnd', 'sourceMap', 'attrSources', 'titleSourceStart', 'titleSourceEnd']);
 
 /** Whether `value` (a page, a block, a line) stands as the build before
  *  made it: every step after the placing leaves it alone. */

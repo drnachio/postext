@@ -96,3 +96,34 @@ export function languageOf(ctx: object): string | undefined {
 export function resetContextState(ctx: object): void {
   spacings.delete(ctx);
 }
+
+/** Give a context that has painted before the state of a canvas just given
+ *  its size, inside a state the caller saved (`saveContext`) and restores:
+ *  a page painted over part of its own bitmap (`RenderPageOptions.region`,
+ *  #1792) starts from what a whole painting starts from. */
+export function setNewState(ctx: CanvasRenderingContext2D): void {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.filter = 'none';
+  ctx.fillStyle = '#000000';
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 1;
+  ctx.lineCap = 'butt';
+  ctx.lineJoin = 'miter';
+  ctx.miterLimit = 10;
+  ctx.setLineDash([]);
+  ctx.lineDashOffset = 0;
+  ctx.shadowBlur = 0;
+  ctx.shadowColor = 'rgba(0, 0, 0, 0)';
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'start';
+  ctx.textBaseline = 'alphabetic';
+  ctx.letterSpacing = '0px';
+  ctx.wordSpacing = '0px';
+  ctx.fontKerning = 'auto';
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'low';
+}
