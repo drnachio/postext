@@ -15,6 +15,7 @@ import { besideEachOther, pieceOrigin, writtenPieces } from './caretPieces.js';
 import { blockChips, chipPlain, chipStopAt, chipStopFor, chipStops } from './chipText.js';
 import { blockFrameMatrix, fromBlockSpace, intoBlockSpace, type FramePoint } from './frameSpace.js';
 import { isMirroredPage, placeLineSegments, xInPlaced, type PlacedSegment } from './placement.js';
+import { documentShapingLanguage } from './measureLanguage.js';
 import { sourceToPlainIndex, xForPlainInLine } from './textGeometry.js';
 import type { CaretLine, TextGeometryOptions } from './rangeGeometry.js';
 
@@ -247,7 +248,7 @@ export function caretRuns(doc: VDTDocument, block: VDTBlock, line: VDTLine): Car
       const from = start + p.plainStart;
       // A chip's letters, between the place before its box and the one
       // after it (#1811).
-      const chip = p.seg.kind === 'chip' && p.seg.chip && p.plainLen === 1 ? chipStops(p.seg.chip, mirrored) : null;
+      const chip = p.seg.kind === 'chip' && p.seg.chip && p.plainLen === 1 ? chipStops(p.seg.chip, mirrored, documentShapingLanguage(doc)) : null;
       if (chip) {
         const x = (plain: number): number => {
           const k = chipStopAt(from, chip, plain);

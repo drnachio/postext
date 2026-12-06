@@ -310,7 +310,7 @@ export function sourceHitAt(
     }
     // A chip's letters (#1811): the stop nearest the point, through the
     // chip's own map.
-    const stops = hit.seg.kind === 'chip' && hit.seg.chip && hit.plainLen === 1 ? chipStops(hit.seg.chip, mirrored) : null;
+    const stops = hit.seg.kind === 'chip' && hit.seg.chip && hit.plainLen === 1 ? chipStops(hit.seg.chip, mirrored, documentShapingLanguage(doc)) : null;
     const chipAt = stops ? hitBlock.sourceMap?.[hitLine.plainStart + hit.plainStart - (hitBlock.plainPrefixLen ?? 0)] : undefined;
     const dx = Math.max(0, Math.min(hit.width, clampedX - hit.x));
     const stop = stops && chipAt !== undefined ? chipStopNear(stops, dx, hit.width) : null;
