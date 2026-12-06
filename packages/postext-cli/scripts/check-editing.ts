@@ -168,8 +168,13 @@ function opened(markdown: string): { markdown: string; typed: number[] } {
 function spaced(markdown: string): string {
   const lines = markdown.split('\n');
   const body = lines[0] === '---' ? lines.indexOf('---', 1) + 1 : 0;
+  // A line of a fenced block is left: a space after a line of code is
+  // part of the code, and the line is set wider with it.
+  let fence = '';
   for (let i = body; i < lines.length; i++) {
-    if (/^\p{L}/u.test(lines[i]!) && !/[\\|]$/.test(lines[i]!) && (lines[i + 1] ?? '') === '') lines[i] += ' ';
+    const mark = /^ {0,3}(`{3,}|~{3,})/.exec(lines[i]!)?.[1];
+    if (mark && (fence === '' || (mark[0] === fence[0] && mark.length >= fence.length))) fence = fence === '' ? mark : '';
+    else if (fence === '' && /^\p{L}/u.test(lines[i]!) && !/[\\|]$/.test(lines[i]!) && (lines[i + 1] ?? '') === '') lines[i] += ' ';
   }
   return lines.join('\n');
 }
