@@ -21,222 +21,28 @@
 
 import { measurementGeneration } from '../../measure/canvas.js';
 import { isMathReady } from '../../math/index.js';
-import { ClosedPageWrite, type PassTape, type TapeImage } from './passTape.js';
+import { ALL_OF_IT, ClosedPageWrite, type PassTape, type TapeImage, type TapeTaken } from './passTape.js';
 import { carryMarks, frontPages, hadMarks, makeMoves, markMade, moveSourcePlaces, movesWait, unfrozenCopy, type WaitingMoves } from './passMade.js';
-import { objectsOf, tapeRejoins } from './passRejoin.js';
-import { Names, pairSetups, sameHintReads, type PassSetup } from './passSetups.js';
+import { objectsOf, tapeRejoins, type DocBlocks } from './passRejoin.js';
+import { Renumbering, canRenumber, changedBlockEntries, differsRenumbered, putChangedBlockEntries, renumberCopy, renumberMade, type Renumber } from './passRenumber.js';
+import { Names, hintKeyAfter, pairSetups, sameHintReads } from './passSetups.js';
+import type { Checkpoint, LayoutTapes, Listed, PassRecord, Tapes } from './passTapes.js';
+
+export * from './passTapes.js';
 
 /** A checkpoint is taken when this many pages have opened since the last. */
 const PAGES_BETWEEN_CHECKPOINTS = 4;
 
-
-interface Checkpoint {
-  /** The block the pass was about to place. */
-  blockIdx: number;
-  /** The highest block it had read. */
-  readUpTo: number;
-  /** How many reads of the hints it had made (`PassTape.hintReads`). */
-  hintReads: number;
-  image: TapeImage;
-  /** Taken from the pass before past the block where this pass rejoined
-   *  it (#1650). Its closed pages are that pass's, their places in the
-   *  source not moved by the edits since: a pass that rejoins at it pairs
-   *  them, one that starts from it keeps or takes what the build before
-   *  made of them, their places moved (#1660). */
-  carried?: true;
-}
-
-/** What a pass leaves for the same pass of the next build. */
-interface PassRecord extends PassSetup {
-  /** The content blocks, for where each stands in the source. */
-  blocks: readonly { sourceStart: number; sourceEnd: number }[];
-  /** The text the blocks were read from. */
-  body: string;
-  /** Fonts and engines the pass measured with. */
-  environment: string;
-  /** Whether an object is on the pass's tape (state, not setup). */
-  tracks: (value: object) => boolean;
-  names: Names;
-  checkpoints: Checkpoint[];
-  /** The reads of the hints the pass made, in order. */
-  hintReads: [member: string, key: unknown][];
-  /** The pass's pages and blocks as it placed them and as its finish (and
-   *  the marks after it) left them, place by place; its document, whose
-   *  block list ends with what the finish added. */
-  finished?: { placed: Listed; made: Listed; doc: Document; lastPlace: (number | undefined)[]; moves?: WaitingMoves; movesFrom?: number };
-  /** The tape once the pass had placed its last block. */
-  end?: TapeImage;
-  /** Freeze pages or blocks of this pass (its own setup left alone). */
-  freeze: (values: readonly unknown[]) => void;
-}
-
-interface Listed {
-  pages: object[];
-  blocks: object[];
-}
-
-interface Document {
-  pages: object[];
-  blocks: object[];
-}
+type Document = Listed;
 
 /** The page a block is on, as blocks and pages say it. */
 const pageOf = (value: object): unknown => (value as { pageIndex?: unknown }).pageIndex;
 const indexOf = (page: object): unknown => (page as { index?: unknown }).index;
 
-/** What the last build with a set of tapes did, for tests and benchmarks. */
-export interface LayoutTapeStats {
-  /** Placement passes run. */
-  passes: number;
-  /** The block each pass started from (0: from the first). */
-  startedAt: number[];
-  /** Why a pass that had a pass before it started from its first block. */
-  reasons: string[];
-  /** Passes placed again from the first block after starting from a
-   *  checkpoint (a write to a closed page). */
-  placedAgain: number;
-  /** For each pass, the pages that kept what the build before made of
-   *  them: not finished again. */
-  pagesKept: number[];
-  /** For each pass, the block where it rejoined the pass before it and
-   *  stopped placing (undefined: it placed to its last block), and the
-   *  pages after that block it took from the build before. */
-  rejoinedAt: (number | undefined)[];
-  pagesTaken: number[];
-  /** For a pass that tried to rejoin and did not: the last block it tried
-   *  at and what first differed there. */
-  apartAt: (string | undefined)[];
-  /** The build was done again without what the build before left: a
-   *  step after the placing wrote to a page that was kept. */
-  builtAgain: boolean;
-  /** Where that write was, when there was one. */
-  builtAgainAt?: string;
-}
-
-/**
- * The checkpoints of a document's layout, kept by its host from one build
- * to the next (`BuildDocumentOptions.tapes`): a build of the document
- * after an edit then places only from the page before the edit. One set
- * of tapes serves one document (a chapter); its content, configuration
- * and resources must not be changed in place between two builds.
- */
-export interface LayoutTapes {
-  readonly stats: LayoutTapeStats;
-}
-
-/** How a host's tapes behave (`createLayoutTapes`). */
-export interface LayoutTapesOptions {
-  /** A document laid out on fewer pages than this is laid out without the
-   *  tapes, until it has as many again (#1650): on a short chapter what a
-   *  pass records costs more than what the next build saves. 0 (the
-   *  default): the tapes always record. */
-  restBelowPages?: number;
-}
-
-class Tapes implements LayoutTapes {
-  constructor(readonly restBelowPages = 0) {}
-  /** The last build was of fewer pages than {@link restBelowPages}. */
-  resting = false;
-  previous: (PassRecord | undefined)[] = [];
-  current: (PassRecord | undefined)[] = [];
-  private held: (PassRecord | undefined)[] | undefined;
-  stats: LayoutTapeStats = { passes: 0, startedAt: [], reasons: [], placedAgain: 0, pagesKept: [], rejoinedAt: [], pagesTaken: [], apartAt: [], builtAgain: false };
-  /** The build is done again because a page it kept never had its marks:
-   *  a pass of the build before whose pages never had them is not used. */
-  marksOnly = false;
-
-  /** A build starts: its passes pair with those of the build before. */
-  begin(): void {
-    this.marksOnly = false;
-    this.held = this.previous;
-    this.previous = this.current;
-    this.current = [];
-    this.stats = { passes: 0, startedAt: [], reasons: [], placedAgain: 0, pagesKept: [], rejoinedAt: [], pagesTaken: [], apartAt: [], builtAgain: false };
-  }
-
-  /** The build did not end (cancelled, failed): the build before stands. */
-  abandon(): void {
-    this.current = this.previous;
-    this.previous = this.held ?? [];
-  }
-
-  /** The build is done again from the build before, without the passes
-   *  of that build whose pages never had their marks. */
-  retry(error: Error): void {
-    this.current = [];
-    this.marksOnly = true;
-    this.stats = { passes: 0, startedAt: [], reasons: [], placedAgain: 0, pagesKept: [], rejoinedAt: [], pagesTaken: [], apartAt: [], builtAgain: true, builtAgainAt: whereOf(error) };
-  }
-
-  /** Forget every build: the next one starts from nothing. */
-  forget(error: Error): void {
-    this.previous = [];
-    this.current = [];
-    this.held = undefined;
-    this.stats = { passes: 0, startedAt: [], reasons: [], placedAgain: 0, pagesKept: [], rejoinedAt: [], pagesTaken: [], apartAt: [], builtAgain: true, builtAgainAt: whereOf(error) };
-  }
-}
-
-/** Where `error` was thrown, in a line. */
-const whereOf = (error: Error): string => String(error.stack).split('\n').slice(0, 4).map((line) => line.trim().replace(/\(.*\/(src|dist)\//, '(')).join(' < ');
-
-/** Tapes for one document. */
-export function createLayoutTapes(options?: LayoutTapesOptions): LayoutTapes {
-  return new Tapes(options?.restBelowPages);
-}
-
-/** Whether the next build with `tapes` is to be laid out without them. */
-export function tapesRest(tapes: LayoutTapes): boolean {
-  return (tapes as Tapes).resting;
-}
-
-/** A build with `tapes` (resting or not) laid its document out on
- *  `pages` pages. Tapes that start or stop resting forget every build: the
- *  next one that records starts from nothing. */
-export function noteTapedPages(tapes: LayoutTapes, pages: number): void {
-  const t = tapes as Tapes;
-  const resting = pages < t.restBelowPages;
-  if (resting === t.resting) return;
-  t.resting = resting;
-  t.previous = [];
-  t.current = [];
-}
-
-/** A build with `tapes` starts. */
-export function beginLayoutTapes(tapes: LayoutTapes | undefined): void {
-  (tapes as Tapes | undefined)?.begin();
-}
-
-/** A build with `tapes` did not end. */
-export function abandonLayoutTapes(tapes: LayoutTapes | undefined): void {
-  (tapes as Tapes | undefined)?.abandon();
-}
-
-/** A build with `tapes` wrote to a page it had kept from the build before
- *  and is done again: with the same tapes, emptied. */
-export function forgetLayoutTapes(tapes: LayoutTapes, error: Error): void {
-  (tapes as Tapes).forget(error);
-}
-
-/** A build with `tapes` kept a page that never had its marks and is done
- *  again from the build before, without its passes whose pages lack them. */
-export function retryLayoutTapes(tapes: LayoutTapes, error: Error): void {
-  (tapes as Tapes).retry(error);
-}
-
-/** The place of the next pass among the passes of the build. */
-export function nextTapePass(tapes: LayoutTapes | undefined): number | undefined {
-  return tapes ? (tapes as Tapes).stats.passes++ : undefined;
-}
-
-/** Pass `ordinal` started from a checkpoint and could not go on: it leaves
- *  no record, and is placed again without the tapes. */
-export function dropTapePass(tapes: LayoutTapes, ordinal: number): void {
-  const t = tapes as Tapes;
-  t.current[ordinal] = undefined;
-  t.stats.startedAt[ordinal] = 0;
-  t.stats.placedAgain++;
-}
+/** The check of the rejoins (`check-edits --verify`): a pass that could
+ *  rejoin the one before goes on placing instead, and what it ends with is
+ *  compared with what it would have taken. What differs is noted here. */
+const verifying = (): { failures: string[]; verified: number } | undefined => (globalThis as { __postextVerifyRejoin?: { failures: string[]; verified: number } }).__postextVerifyRejoin;
 
 const environment = (): string => `${measurementGeneration()}|${isMathReady() ? 1 : 0}`;
 
@@ -252,6 +58,8 @@ export interface PassRecordingInput {
   numbersLines: boolean;
   /** Where the text starts in the source the places count from. */
   bodyOffset: number;
+  /** The number the next block the pass makes is to take. */
+  idCounter: () => number;
 }
 
 /** Whether the steps after the placing make, of a page of `doc`, only
@@ -274,14 +82,20 @@ export class PassRecording {
    *  follows (0: nothing moves). */
   private editAt = 0;
   private editDelta = 0;
-  /** The edit changed the number of content blocks. */
+  /** The edit changed the number of content blocks: which, and by how
+   *  many (`Pairing`). */
   private renumbered = false;
+  private blocks = { cut: 0, tail: 0, shift: 0 };
+  /** Under the check of the rejoins: what the pass would have taken. */
+  private verify: { image: TapeImage; pages: number; blockIdx: number; renumber: Renumber | undefined } | undefined;
   /** The checkpoints of the pass before that this pass may rejoin, by
    *  their block; and where it did: the pages and blocks it had then. */
   private rejoins: Map<number, Checkpoint> | undefined;
   /** The setup of this pass is that of the pass before, but for the edit. */
   private paired = false;
-  private rejoined: { pages: number; blocks: number } | undefined;
+  /** `blocks`: how long its list of blocks was; from `aligned` on the list
+   *  is the pass before's, `offset` places further on than there. */
+  private rejoined: { pages: number; blocks: number; aligned: number; offset: number; renumber?: Renumber } | undefined;
   private readonly before: PassRecord | undefined;
   private lastPages = 0;
   /** The pages the checkpoint the pass started from held before the one
@@ -322,12 +136,13 @@ export class PassRecording {
           this.editAt = pairing.at + input.bodyOffset;
           this.editDelta = pairing.delta;
           this.renumbered = pairing.shift !== 0;
-          const hintsSame = sameHintReads(before, input.roots.hints as Record<string, unknown>, pairing);
+          this.blocks = { cut: pairing.cut, tail: pairing.tail, shift: pairing.shift };
+          const { same: hintsSame, last: hintsDiffer } = sameHintReads(before, input.roots.hints as Record<string, unknown>, pairing);
           names = before.names;
           names.succeed(pairing.pairs);
           for (let i = before.checkpoints.length - 1; i >= 0; i--) {
             const c = before.checkpoints[i]!;
-            if (c.image.opaque || c.readUpTo >= first || c.blockIdx > first || c.hintReads > hintsSame) continue;
+            if (c.image.opaque || c.renumbered || c.readUpTo >= first || c.blockIdx > first || c.hintReads > hintsSame) continue;
             if (c.carried && !this.allStand(c, before)) continue;
             this.from = c;
             this.adopted = before.checkpoints.slice(0, i + 1);
@@ -343,13 +158,14 @@ export class PassRecording {
           {
             // A block more or fewer (#1813): every block after the edit
             // has another number, and with it every block of the pages
-            // after it. The pass places them all.
-            const whyNot = pairing.shift !== 0 ? 'the number of blocks changed'
-              : !before.end || !before.finished ? 'the pass before left no end'
+            // after it. The pass rejoins the one before where the two are
+            // in the same state once those numbers are read as they are
+            // now (#1824).
+            const whyNot = !before.end || !before.finished ? 'the pass before left no end'
               : before.end.opaque ? 'the end of the pass before cannot be read by another pass'
-                : hintsSame !== before.hintReads.length ? `the hints differ from read ${hintsSame} on (${String(before.hintReads[hintsSame]?.[0])})`
+                : hintsDiffer === Infinity ? 'the hints differ'
                   : !pagesStandAlone(input, before.finished.made.pages) ? 'the pages do not stand alone' : '';
-            if (!whyNot) this.rejoins = new Map(before.checkpoints.filter((c) => c.blockIdx > last && !c.image.opaque).map((c) => [c.blockIdx, c]));
+            if (!whyNot) this.rejoins = new Map(before.checkpoints.filter((c) => c.blockIdx > last && (pairing.shift === 0 || c.blockIdx >= pairing.tail) && c.hintReads > hintsDiffer && !c.image.opaque).map((c) => [c.blockIdx + pairing.shift, c]));
             t.stats.apartAt[ordinal] = whyNot || (this.rejoins!.size === 0 ? 'the pass before left no checkpoint after the edit' : undefined);
           }
           if (!this.from) {
@@ -364,7 +180,7 @@ export class PassRecording {
     tape.names = names;
     tape.atoms(input.roots);
     this.record = {
-      roots: input.roots, blocks: input.blocks, body: input.body, environment: environment(), tracks, names, checkpoints: [], hintReads: tape.hintReads,
+      roots: input.roots, blocks: input.blocks, body: input.body, environment: environment(), tracks, names, checkpoints: [], hintReads: tape.hintReads, idAt: [],
       freeze: (values) => tape.close(values),
     };
     t.stats.reasons[ordinal] = reason;
@@ -383,9 +199,17 @@ export class PassRecording {
     // one throws, and the pass is placed again from its first block.
     this.tape.close(this.input.doc.pages.slice(0, -1));
     this.tape.readUpTo = from.readUpTo;
-    // The reads the checkpoint stands on, then this pass's own.
-    this.tape.hintReads.splice(0, Infinity, ...this.before!.hintReads.slice(0, from.hintReads));
+    // The reads the checkpoint stands on, then this pass's own. After an
+    // edit that made a block or took one, a read that named a block after
+    // it is kept as this pass would have asked it (#1824).
+    let stood = this.before!.hintReads.slice(0, from.hintReads);
+    if (this.blocks.shift !== 0) {
+      const r = { ...this.blocks, idCut: 0, idTail: 0, idShift: 0 };
+      stood = stood.map(([member, key]) => [member, key === ALL_OF_IT ? key : hintKeyAfter(member, key, r)]);
+    }
+    this.tape.hintReads.splice(0, Infinity, ...stood);
     this.record.checkpoints = this.adopted;
+    this.record.idAt = this.before!.idAt.slice(0, from.blockIdx);
     this.lastPages = this.input.doc.pages.length;
     (this.tapes as Tapes).stats.startedAt[this.ordinal] = from.blockIdx;
     return from.blockIdx;
@@ -404,20 +228,57 @@ export class PassRecording {
    *  it has rejoined the pass before it, and its tape is now as that pass
    *  left its own. */
   atBlock(blockIdx: number): boolean {
+    this.record.idAt[blockIdx] = this.input.idCounter();
     const candidate = this.rejoins?.get(blockIdx);
     if (candidate && this.rejoin(candidate, blockIdx)) return true;
     this.checkpoint(blockIdx);
     return false;
   }
 
+  /** How the numbers of the pass before are read at its checkpoint `c`,
+   *  where this pass is at `blockIdx`: or why they cannot be. */
+  private renumberAt(c: Checkpoint, blockIdx: number): Renumber | string {
+    const { cut, tail, shift } = this.blocks;
+    const was = this.before!.idAt;
+    const now = this.record.idAt;
+    const idShift = now[blockIdx]! - (was[c.blockIdx] ?? NaN);
+    if (!Number.isInteger(idShift)) return 'the pass before did not count the blocks it made';
+    // From the first block after the edit to here, each block was come to
+    // with the same number of blocks made more (or fewer).
+    for (let b = tail; b < c.blockIdx; b++) {
+      const before = was[b];
+      if (before === undefined ? now[b + shift] !== undefined : now[b + shift] !== before + idShift) return `the blocks made differ from block ${b + shift} on`;
+    }
+    // The blocks made before the pass came to the edit keep their names,
+    // those made after it are `idShift` further on.
+    let first = Math.min(cut, was.length - 1);
+    while (first > 0 && was[first] === undefined) first--;
+    if (was[first] === undefined || now[first] !== was[first]) return 'the blocks made before the edit differ';
+    let last = tail;
+    while (last < c.blockIdx && was[last] === undefined) last++;
+    return { cut, tail, shift, idCut: was[first]!, idTail: was[last]!, idShift };
+  }
+
   /** Try to rejoin the pass before at its checkpoint `c`. */
   private rejoin(c: Checkpoint, blockIdx: number): boolean {
     const doc = this.input.doc as Document;
     const old = this.before!;
+    const stats = (this.tapes as Tapes).stats;
+    const shift = this.blocks.shift;
+    let renumber: Renumbering | undefined;
+    const lists: DocBlocks = { live: doc.blocks.length, old: doc.blocks.length, tail: 0 };
+    if (shift !== 0) {
+      const r = this.renumberAt(c, blockIdx);
+      if (typeof r === 'string') {
+        stats.apartAt[this.ordinal] = `block ${blockIdx}: ${r}`;
+        return false;
+      }
+      renumber = new Renumbering(r);
+    }
     this.tape.close(doc.pages.slice(0, -1));
-    const closed = tapeRejoins(this.tape, c.image, this.editAt, this.editDelta);
+    const closed = tapeRejoins(this.tape, c.image, this.editAt, this.editDelta, renumber, lists, { live: blockIdx, old: c.blockIdx });
     if (typeof closed === 'string') {
-      (this.tapes as Tapes).stats.apartAt[this.ordinal] = `block ${blockIdx}: ${closed}`;
+      stats.apartAt[this.ordinal] = `block ${blockIdx}: ${closed}`;
       return false;
     }
     // The closed objects of the pages the edit changed: the end of the
@@ -426,28 +287,90 @@ export class PassRecording {
     const changed = old.finished!.placed.pages.slice(0, pages).filter((page, i) => page !== doc.pages[i]);
     const gone = objectsOf(changed);
     for (const object of closed.keys()) gone.delete(object);
-    const here: Checkpoint = { blockIdx, readUpTo: this.tape.readUpTo, hintReads: this.tape.hintReads.length, image: this.tape.record(), ...(this.from?.carried ? { carried: true } : {}) };
     const blocks = doc.blocks.length;
-    const taken = { stands: closed, gone, at: this.editAt, delta: this.editDelta };
+    const aligned = renumber ? lists.live - lists.tail : blocks;
+    const offset = renumber ? lists.live - lists.old : 0;
+    const taken: TapeTaken = {
+      stands: closed, gone, at: this.editAt, delta: this.editDelta,
+      ...(renumber ? { renumber, docBlocks: { head: doc.blocks.slice(0, aligned), from: lists.old - lists.tail } } : {}),
+    };
+    // The hints the pass before read from here on, asked as this pass
+    // would ask them; and what it made of the pages after this block,
+    // which must hold no number of a block the edit changed.
+    let reads = old.hintReads.slice(c.hintReads);
+    if (renumber) {
+      const r = renumber.r;
+      reads = reads.map(([member, key]) => [member, key === ALL_OF_IT ? key : hintKeyAfter(member, key, r)]);
+      const made = old.finished!;
+      if (reads.some(([, key]) => key === undefined) || !canRenumber(made.made.pages.slice(pages), r) || !canRenumber(made.doc.blocks.slice(lists.old - lists.tail), r)) {
+        stats.apartAt[this.ordinal] = `block ${blockIdx}: the pages after it name a block the edit changed`;
+        return false;
+      }
+    }
+    // What this pass keeps of the blocks the edit changed stays its own.
+    const own = renumber ? changedBlockEntries(this.tape.parts().bindings, renumber.r) : [];
+    const check = verifying();
+    if (check) {
+      // The check: the pass goes on, and is compared at its end with what
+      // it would have taken here.
+      const image = this.tape.translate(old.end!, taken);
+      if (image) {
+        putChangedBlockEntries(image.bindings, own);
+        this.verify = { image, pages, blockIdx, renumber: renumber?.r };
+      }
+      this.rejoins = undefined;
+      return false;
+    }
+    const here: Checkpoint = { blockIdx, readUpTo: this.tape.readUpTo, hintReads: this.tape.hintReads.length, image: this.tape.record(), ...(this.from?.carried ? { carried: true } : {}) };
     try {
       this.tape.putBack(old.end!, taken);
     } catch (error) {
       if (!(error instanceof ClosedPageWrite)) throw error;
+      stats.apartAt[this.ordinal] = `block ${blockIdx}: ${error.message}`;
       return false;
     }
+    putChangedBlockEntries(this.tape.parts().bindings, own);
     // The checkpoint the next build may rejoin at, those the pass before
     // took after it (a pass after an edit further on may rejoin there,
     // #1650), and the hints the pass before read from here on.
     this.record.checkpoints.push(here);
     for (const later of old.checkpoints) {
-      if (later.blockIdx <= blockIdx || later.image.opaque) continue;
+      if (later.blockIdx <= c.blockIdx || later.image.opaque) continue;
       const image = this.tape.translate(later.image, taken);
-      if (image) this.record.checkpoints.push({ blockIdx: later.blockIdx, readUpTo: later.readUpTo, hintReads: here.hintReads + later.hintReads - c.hintReads, image, carried: true });
+      if (image) {
+        putChangedBlockEntries(image.bindings, own);
+        this.record.checkpoints.push({
+          blockIdx: later.blockIdx + shift, readUpTo: later.readUpTo + shift, hintReads: here.hintReads + later.hintReads - c.hintReads, image, carried: true,
+          ...(renumber || later.renumbered ? { renumbered: true } : {}),
+        });
+      }
     }
-    this.tape.hintReads.push(...old.hintReads.slice(c.hintReads));
-    this.rejoined = { pages, blocks };
-    (this.tapes as Tapes).stats.rejoinedAt[this.ordinal] = blockIdx;
+    this.tape.hintReads.push(...reads);
+    const idShift = renumber?.r.idShift ?? 0;
+    for (let b = c.blockIdx; b < old.idAt.length; b++) if (old.idAt[b] !== undefined) this.record.idAt[b + shift] = old.idAt[b]! + idShift;
+    this.rejoined = { pages, blocks, aligned, offset, ...(renumber ? { renumber: renumber.r } : {}) };
+    stats.rejoinedAt[this.ordinal] = blockIdx;
     return true;
+  }
+
+  /** The check of the rejoins: the pass placed its last block, and is
+   *  compared with what it would have taken where it could rejoin. */
+  private verifyEnd(doc: Document): void {
+    const check = verifying();
+    const { image, pages, blockIdx, renumber } = this.verify!;
+    if (!check) return;
+    check.verified++;
+    const old = this.before!.finished!;
+    const note = (what: string): void => { check.failures.push(`pass ${this.ordinal}, could rejoin at block ${blockIdx}${renumber ? ` (blocks ${renumber.cut} to ${renumber.tail} changed, ${renumber.shift} more)` : ''}: ${what}`); };
+    // (At its end a pass has no block left to place: every gap is spent.)
+    const end = tapeRejoins(this.tape, image, 0, 0, undefined, undefined, { live: Infinity, old: Infinity });
+    if (typeof end === 'string') note(`the end of the tape differs at ${end}`);
+    if (doc.pages.length !== old.placed.pages.length) return note(`${doc.pages.length} pages, the pass before ${old.placed.pages.length}`);
+    const kept = this.tape.parts().kept;
+    for (let i = pages; i < doc.pages.length; i++) {
+      const differs = differsRenumbered(doc.pages[i], old.placed.pages[i], renumber, this.editAt, this.editDelta, (value) => kept.has(value));
+      if (differs) return note(`page ${i + 1} differs at ${differs}`);
+    }
   }
 
   private checkpoint(blockIdx: number): void {
@@ -475,9 +398,14 @@ export class PassRecording {
     // as they are, for a pass of the next build that rejoins this one.
     this.tape.close(doc.pages);
     this.record.end = this.tape.record();
+    if (this.verify) this.verifyEnd(doc);
     const placed: Listed = { pages: [...doc.pages], blocks: [...doc.blocks] };
     const old = this.paired ? this.before?.finished : undefined;
     const usable = old !== undefined && old.placed.pages.length === placed.pages.length && pagesStandAlone(this.input);
+    const renumber = this.rejoined?.renumber;
+    if (renumber && !usable) throw new ClosedPageWrite('A pass that rejoined across a change of block numbers cannot take the pages after it');
+    /** Where the block at `j` of this pass's list stood in the pass before's. */
+    const oldAt = (j: number): number => (this.rejoined && j >= this.rejoined.aligned ? j - this.rejoined.offset : j);
     const stands = new Map<object, object>();
     // The pages this pass takes from the one before, and the moves that
     // pass left waiting on its own: they go on waiting when the same
@@ -551,12 +479,13 @@ export class PassRecording {
     if (old) {
       for (let j = 0; j < placed.blocks.length; j++) {
         const block = placed.blocks[j]!;
-        const same = block === old.placed.blocks[j];
+        const o = oldAt(j);
+        const same = block === old.placed.blocks[o];
         if (same && keptPages.has(pageOf(block))) {
-          stands.set(block, old.made.blocks[j]!);
-          frozen.push(old.made.blocks[j]!);
+          stands.set(block, old.made.blocks[o]!);
+          frozen.push(old.made.blocks[o]!);
         } else if (same && (takenPages.has(pageOf(block)) || movedPages.has(pageOf(block)))) {
-          stands.set(block, taken(old.made.blocks[j]!));
+          stands.set(block, taken(old.made.blocks[o]!));
         } else if (this.rejoined && j >= this.rejoined.blocks && Object.isFrozen(block)) {
           stale.push(j);
         }
@@ -569,8 +498,16 @@ export class PassRecording {
     const before = added.filter((b) => keptPages.has(pageOf(b)) || movedPages.has(pageOf(b))).map((b) => (movedPages.has(pageOf(b)) ? taken(b) : b));
     const after = added.filter((b) => takenPages.has(pageOf(b))).map(taken);
     if (kept > 0) this.before!.freeze([...keptBefore.map((i) => old!.made.pages[i]!), ...frozen, ...before.filter((b) => keptPages.has(pageOf(b)))]);
+    // After an edit that made a block or took one, the pages taken name
+    // their blocks by the numbers they had: they are given those of now
+    // before anything reads them (the search reads the pages of each pass).
+    if (renumber && owed.length > 0) (this.tapes as Tapes).renumbered.push(renumberMade(owed, renumber));
     this.tape.open(stands.size > 0 ? stands : undefined);
-    for (const j of stale) moveSourcePlaces(doc.blocks[j], at, delta, moved);
+    const renumbered = new Set<object>();
+    for (const j of stale) {
+      moveSourcePlaces(doc.blocks[j], at, delta, moved);
+      if (renumber) renumberCopy(doc.blocks[j], renumber, renumbered);
+    }
     for (const block of before) doc.blocks.push(block);
     if (after.length > 0) this.tape.afterFinish = () => { for (const block of after) doc.blocks.push(block); };
     // The move this edit owes the pages taken waits with the others.

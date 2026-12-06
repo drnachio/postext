@@ -167,6 +167,20 @@ quand une ligne se coupe à sa position. La visionneuse ne défile que du strict
 nécessaire pour garder visible la ligne du curseur. `--pv-caret` et
 `--pv-caret-width` règlent son apparence.
 
+À l’intérieur d’un mot du texte courant, le curseur se tient au bord de chaque
+lettre, mesuré dans la police, le corps et l’interlettrage avec lesquels le
+mot est peint : `caretAt` sur la première moitié d’une lettre répond par le
+décalage qui la précède, sur la seconde moitié par celui qui la suit. Un trait
+d’union conditionnel ou une espace sans chasse qui n’imprime rien ne prend pas
+de place : les décalages qui le précèdent et le suivent se tiennent au même
+endroit. Dans un exposant ou un indice, le curseur prend la boîte de
+l’exposant ou de l’indice : la ligne par laquelle `caretRect` répond en a la
+hauteur et se tient à son niveau. Là où un indice est placé sous un exposant
+(`x~i~^2^`), les deux commencent au même point de la ligne et chacun a ses
+arrêts : `caretAt` les distingue par la hauteur du point. Un signe suspendu
+au-delà de la fin d’une ligne (`cjk.hangingPunctuation`) se tient hors de la
+boîte de son bloc, et un point sur lui répond comme un point de la ligne.
+
 Un titre peint par un design (le bandeau qui ouvre un chapitre, la page d’une
 partie, un titre dessiné avec son propre design) reçoit le curseur sur sa
 propre ligne, au caractère, et les touches le parcourent comme un paragraphe.
@@ -373,10 +387,8 @@ puce s’en va avec sa dernière lettre. Les mots d’une banque restent sépar�
 un Retour arrière là où commence un mot n’emporte rien, et un mot s’en va avec
 sa dernière lettre, ainsi que la barre qui le borde.
 
-Des limites à connaître : une espace tapée là où commence une ligne ne prend
-pas de place dans un titre peint par un design avec le compositeur chinois
-et japonais ; un Retour arrière ne retire pas une image, un tableau ou une
-formule placés entre deux paragraphes.
+Une limite à connaître : un Retour arrière ne retire pas une image, un
+tableau ou une formule placés entre deux paragraphes.
 
 ## L’éditeur de pages
 
@@ -555,19 +567,19 @@ Mesures prises dans Chrome 158 sur un Apple M4, avec les vérifications du dép�
     </tr>
     <tr>
       <td>Les deux mêmes touches sur un chapitre de 27 pages</td>
-      <td>35,0 ms et 35,2 ms en médiane</td>
+      <td>26,8 ms et 27,6 ms en médiane</td>
     </tr>
     <tr>
       <td>Les deux mêmes touches sur le chapitre de 4 pages, dans une page web qui demande une image à chaque rafraîchissement de l’écran</td>
       <td>28,0 ms et 24,0 ms en médiane</td>
     </tr>
     <tr>
-      <td>L’éditeur de pages, d’une touche à l’image qui montre sa lettre, sur un chapitre de 27 pages : les touches mises en page par anticipation (169 sur 200)</td>
-      <td>6,4 ms en médiane, 19,0 ms au 95e centile</td>
+      <td>L’éditeur de pages, d’une touche à l’image qui montre sa lettre, sur un chapitre de 27 pages : les touches mises en page par anticipation (197 sur 200)</td>
+      <td>8,3 ms en médiane, 19,6 ms au 95e centile</td>
     </tr>
     <tr>
-      <td>La même chose pour les touches qui ont attendu le worker (31 sur 200)</td>
-      <td>21,9 ms en médiane, 42,8 ms au 95e centile</td>
+      <td>La même chose pour les touches qui ont attendu le worker (3 sur 200)</td>
+      <td>44,3 ms en médiane, 50,5 ms au 95e centile</td>
     </tr>
     <tr>
       <td>La même chose pour toutes les touches avec <code>ahead: false</code></td>
@@ -588,8 +600,10 @@ L’éditeur de pages raccourcit ce délai pour les touches qui laissent leur
 paragraphe sur les mêmes lignes, c’est-à-dire la plupart. Il met le
 paragraphe en page sur le fil principal de la page avec `createLayoutAhead`
 de `postext`, peint sa zone, et laisse la mise en page du worker le
-confirmer. Une touche qui ajoute ou retire une ligne, Entrée, un titre, et un
-paragraphe que le moteur équilibre avec sa colonne attendent le worker. Dans
+confirmer. Une touche qui ajoute ou retire une ligne, Entrée et un titre
+attendent le worker. Un paragraphe que le moteur a composé avec une ligne de
+plus ou de moins pour égaliser sa colonne est mis en page à l’avance avec
+cette ligne, et attend le worker dès qu’il ne la garde plus. Dans
 les deux cas, mettez en page le chapitre en cours d’écriture et non le livre
 entier, et donnez un `tapesKey` aux constructions du worker pour qu’il
 reparte chaque fois de la précédente.
@@ -605,9 +619,10 @@ personne écrit. C’est pourquoi le curseur de la visionneuse clignote avec
 une minuterie, et porte la classe `pv-off` tant qu’il n’est pas dessiné.
 
 Après Entrée ou la touche qui réunit, le worker met un long chapitre en page
-depuis la page qui précède la touche jusqu’à la fin, et non depuis sa
-première page. Sur le chapitre de 27 pages, les deux touches sont peintes en
-51,0 ms à un cinquième du chapitre, en 35,0 ms à la moitié et en 25,4 ms aux
+depuis la page qui précède la touche jusqu’à la première page qui sort
+comme elle était, et reprend les suivantes de la mise en page précédente.
+Sur le chapitre de 27 pages, les deux touches sont peintes en
+23,4 ms à un cinquième du chapitre, en 35,0 ms à la moitié et en 25,4 ms aux
 quatre cinquièmes.
 
 ## Navigateurs

@@ -88,6 +88,44 @@ describe('postext cover', () => {
     expect(report.warnings.some((w: { kind: string }) => w.kind === 'cover.spineTextTooFewPages')).toBe(true);
   }, 60_000);
 
+  it('draws the bleed edge on the proof only with --bleed-guide: the same sheet, a line along its edge', async () => {
+    const { createCanvas, loadImage } = await import('@napi-rs/canvas');
+    const dir = book();
+    expect(run(['cover', '.', '--print-version', 'kdp', '-o', 'plain.png', '--guides', '--dpi', '100'], dir).code).toBe(0);
+    expect(run(['cover', '.', '--print-version', 'kdp', '-o', 'bleed.png', '--bleed-guide', '--dpi', '100'], dir).code).toBe(0);
+    const pixels = async (file: string) => {
+      const image = await loadImage(readFileSync(join(dir, file)));
+      const canvas = createCanvas(image.width, image.height);
+      const g = canvas.getContext('2d');
+      g.drawImage(image, 0, 0);
+      return { width: image.width, height: image.height, data: g.getImageData(0, 0, image.width, image.height).data };
+    };
+    const plain = await pixels('plain.png');
+    const bleed = await pixels('bleed.png');
+    expect([bleed.width, bleed.height]).toEqual([plain.width, plain.height]);
+    const at = (p: typeof plain, x: number, y: number) => Array.from(p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 3));
+    // GUIDE_COLOR.bleed, #30a46c, on the sheet's four edges, and only
+    // with the flag. The sheet is not a whole number of pixels, so the far
+    // edges blend with what is under them.
+    const off = (rgb: number[]) => Math.abs(rgb[0]! - 0x30) + Math.abs(rgb[1]! - 0xa4) + Math.abs(rgb[2]! - 0x6c);
+    const mid = { x: Math.floor(plain.width / 2), y: Math.floor(plain.height / 2) };
+    const edges: [number, number][] = [[0, mid.y], [plain.width - 1, mid.y], [mid.x, 0], [mid.x, plain.height - 1]];
+    expect(at(bleed, 0, mid.y)).toEqual([0x30, 0xa4, 0x6c]);
+    for (const [x, y] of edges) {
+      expect(off(at(bleed, x, y))).toBeLessThan(80);
+      expect(off(at(plain, x, y))).toBeGreaterThan(100);
+    }
+    // Away from the edge the two proofs are one picture.
+    let differing = 0;
+    for (let y = 2; y < plain.height - 2; y++) {
+      for (let x = 2; x < plain.width - 2; x++) {
+        const i = (y * plain.width + x) * 4;
+        if (plain.data[i] !== bleed.data[i] || plain.data[i + 1] !== bleed.data[i + 1] || plain.data[i + 2] !== bleed.data[i + 2]) differing++;
+      }
+    }
+    expect(differing).toBe(0);
+  }, 60_000);
+
   it('takes another version and sheet, and keeps the other sheets\' frames out of the warnings', () => {
     const dir = book();
     const r = run(['cover', '.', '--print-version', 'hc', '--sheet', 'endpaper-front', '-o', 'ep.pdf', '--json'], dir);

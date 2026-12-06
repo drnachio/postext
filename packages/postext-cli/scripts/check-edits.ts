@@ -8,7 +8,7 @@
 // runs under a guard that freezes the pages taken after the edit, so that
 // a step which would set one of them a second time throws.
 //
-//   bun scripts/check-edits.ts [--rounds N] [--editing] [--chapter N] [--rows] <book> [<book> …]
+//   bun scripts/check-edits.ts [--rounds N] [--editing] [--chapter N] [--rows] [--verify] [--apart] [--locale L] <book> [<book> …]
 //
 // With `--editing` every build is of the editing layout
 // (`PostextContent.editing`, #1788) and each round also types what only it
@@ -20,6 +20,14 @@
 // (1-based); `--rows` prints, for each edit, where its passes started,
 // the pages they kept and took, and why a pass started from its first
 // block.
+//
+// With `--verify` (#1824) a pass that could rejoin the pass before it goes
+// on placing instead: the tape it ends with must be the one it would have
+// taken there, and each page it places the page the pass before placed,
+// their block numbers read as they are after the edit. That checks what
+// tells one state from another, where the equality of the documents
+// checks what was taken. `--apart` prints why the passes that tried to
+// rejoin did not.
 //
 // A chapter is laid out here on its own, without what it would inherit
 // from the chapters before it in its book: the check is of the layouts'
@@ -40,12 +48,19 @@ let rounds = 2;
 let editing = false;
 let only: number | undefined;
 let rows = false;
+let verify = false;
+let apart = false;
+/** The edition of a book in several languages (its first when left out). */
+let locale: string | undefined;
 const books: string[] = [];
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === '--rounds') rounds = Number(argv[++i]);
   else if (argv[i] === '--editing') editing = true;
   else if (argv[i] === '--chapter') only = Number(argv[++i]) - 1;
   else if (argv[i] === '--rows') rows = true;
+  else if (argv[i] === '--locale') locale = argv[++i];
+  else if (argv[i] === '--verify') verify = true;
+  else if (argv[i] === '--apart') apart = true;
   else books.push(argv[i]!);
 }
 
@@ -173,7 +188,7 @@ function* editsOf(start: string, round: number): Generator<[string, string]> {
 // of the loop's bindings from the book before (its configuration, its
 // layout), so a book was now and then laid out with another's settings.
 async function checkBook(path: string): Promise<boolean> {
-  const opts = new Options({});
+  const opts = new Options(locale ? { locale } : {});
   const reporter = new Reporter('quiet', true);
   const { book, fonts } = await openBook({ command: 'check', inputs: [path], opts, reporter });
   // One layout of the book the usual way: fonts and engines as a build has them.
@@ -194,6 +209,8 @@ async function checkBook(path: string): Promise<boolean> {
   let pagesSeen = 0;
   const builtAgain = new Map<string, number>();
   const reasons = new Map<string, number>();
+  const apartWhy = new Map<string, number>();
+  const verifying = { failures: [] as string[], verified: 0 };
   let timing = '';
   for (let at = 0; at < book.chapters.length; at++) {
     if (only !== undefined && at !== only) continue;
@@ -205,6 +222,7 @@ async function checkBook(path: string): Promise<boolean> {
     // caps (#1813): the two documents are compared on that too.
     const build = (withTapes: boolean) => {
       (globalThis as { __postextPlaceEveryPass?: boolean }).__postextPlaceEveryPass = !withTapes;
+      (globalThis as { __postextVerifyRejoin?: typeof verifying }).__postextVerifyRejoin = verify && withTapes ? verifying : undefined;
       try {
         return buildDocument({ markdown, resources: book.resources, ...(editing ? { editing: true } : {}) }, book.config, cache, withTapes ? { tapes } : undefined);
       } finally {
@@ -242,6 +260,17 @@ async function checkBook(path: string): Promise<boolean> {
         rejoined += stats.rejoinedAt.filter((b) => b !== undefined).length;
         pagesSeen += stats.passes * taped.pages.length;
         if (stats.builtAgain) builtAgain.set(stats.builtAgainAt ?? '?', (builtAgain.get(stats.builtAgainAt ?? '?') ?? 0) + 1);
+        stats.apartAt.forEach((why, i) => {
+          if (why === undefined || stats.rejoinedAt[i] !== undefined) return;
+          const kind = `${/cut|joined/.test(share) ? 'a block more or fewer' : 'as many blocks'}: ${why.replace(/^block \d+: /, '').replace(/\d+/g, 'N')}`;
+          apartWhy.set(kind, (apartWhy.get(kind) ?? 0) + 1);
+        });
+        if (verifying.failures.length > 0) {
+          for (const failure of verifying.failures.splice(0)) {
+            differing++;
+            if (differing <= 6) process.stderr.write(`${book.name}, chapter ${at + 1}, edit at ${share}: ${failure}\n`);
+          }
+        }
         stats.startedAt.forEach((b, i) => {
           if (b > 0) fromCheckpoint++;
           else reasons.set(stats.reasons[i] || 'the checkpoint is at the first block', (reasons.get(stats.reasons[i] || 'the checkpoint is at the first block') ?? 0) + 1);
@@ -278,6 +307,8 @@ async function checkBook(path: string): Promise<boolean> {
   const why = [...reasons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n} ${r}`).join('; ');
   process.stdout.write(`${book.name}: ${edits} edits, ${differing} differing; ${fromCheckpoint} of ${passes} passes from a checkpoint, ${placedAgain} placed again${why ? ` (from the first block: ${why})` : ''}; ${rejoined} rejoined the pass before; ${patched} put together from pieces differing, ${pagesSent} pages sent of ${edits === 0 ? 0 : Math.round(pagesSeen / Math.max(1, passes) * edits)}; of ${pagesSeen} pages, ${pagesKept} kept before the edit and ${pagesTaken} taken after it${timing}\n`);
   for (const [at, n] of [...builtAgain].sort((a, b) => b[1] - a[1])) process.stdout.write(`  ${n} builds done again: ${at}\n`);
+  if (verify) process.stdout.write(`  ${verifying.verified} passes that could rejoin went on to their end and were compared\n`);
+  if (apart) for (const [why, n] of [...apartWhy].sort((a, b) => b[1] - a[1])) process.stdout.write(`  ${n} passes apart, ${why}\n`);
   return differing > 0 || patched > 0;
 }
 

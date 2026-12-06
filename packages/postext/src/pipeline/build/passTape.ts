@@ -18,6 +18,7 @@
 // imports nothing: the modules that keep side tables import it.
 
 import { SOURCE_KEYS } from './passMade.js';
+import type { Renumbering } from './passRenumber.js';
 
 /** A table another module keeps by an object of the document. */
 type SideTable = WeakMap<object, unknown> | WeakSet<object>;
@@ -97,7 +98,16 @@ export interface TapeTaken {
   gone: ReadonlySet<object>;
   at: number;
   delta: number;
+  /** The edit made a block or took one (#1824): what is copied is given
+   *  the numbers its blocks have now. */
+  renumber?: Renumbering;
+  /** With `renumber`, the list of the blocks made: the first `from` of the
+   *  pass before's give way to `head`, this pass's. */
+  docBlocks?: { head: readonly unknown[]; from: number };
 }
+
+/** The name of a binding or a table without its owner's. */
+const shortName = (name: string): string => name.slice(name.indexOf('.') + 1);
 
 /** An object of the setup as a checkpoint names it when the pass's setup
  *  is numbered ({@link SetupNames}): by its number, which the same object
@@ -334,6 +344,8 @@ export class PassTape {
    *  of this pass's setup, and throws on a number it does not have. */
   private copier(side: TapeImage['side'], mode?: 'thaw' | 'name' | 'resolve', flags?: { opaque: boolean }, finished?: ReadonlyMap<object, object>, taken?: TapeTaken): (value: unknown) => unknown {
     const done = new Map<object, object>();
+    /** The list of the blocks made, in the image being copied. */
+    const docBlocks: { list: unknown } = { list: undefined };
     /** A member that holds places in the source, moved by the edit. */
     const movedPlaces = (member: unknown): unknown => {
       if (typeof member === 'number') return member >= taken!.at ? member + taken!.delta : member;
@@ -347,9 +359,21 @@ export class PassTape {
     };
     const thaw = mode === 'thaw';
     const names = this.names;
-    const copy = (value: unknown): unknown => {
+    const renumber = taken?.renumber;
+    /** A number or a text of the pass before, as it is told now. */
+    const told = <T>(now: T | undefined): T => {
+      if (now === undefined) throw new ClosedPageWrite('The pass before names a block the edit changed');
+      return now;
+    };
+    /** Under the words of a line: text, which names no block. */
+    let words = 0;
+    const copy = (value: unknown, key = ''): unknown => {
       if (typeof value !== 'object' || value === null) {
         if (flags && typeof value === 'function') flags.opaque = true;
+        if (renumber && words === 0) {
+          if (typeof value === 'number') return told(renumber.leaf(value, key));
+          if (typeof value === 'string') return told(renumber.text(value, key));
+        }
         return value;
       }
       // A page (or a block) the build before finished stands as it left it.
@@ -378,17 +402,29 @@ export class PassTape {
       if (known !== undefined) return known;
       let out: object;
       if (Array.isArray(value)) {
+        if (value === docBlocks.list) {
+          const list: unknown[] = [...taken!.docBlocks!.head];
+          done.set(value, (out = list));
+          for (let i = taken!.docBlocks!.from; i < value.length; i++) list.push(copy(value[i], key));
+          return out;
+        }
         const list: unknown[] = new Array(value.length);
         done.set(value, (out = list));
-        for (let i = 0; i < value.length; i++) if (i in value) list[i] = copy(value[i]);
+        for (let i = 0; i < value.length; i++) if (i in value) list[i] = copy(value[i], key);
       } else if (value instanceof Map) {
         const map = new Map<unknown, unknown>();
         done.set(value, (out = map));
-        for (const [k, v] of value) map.set(copy(k), copy(v));
+        const byText = renumber?.byBlockText(key) === true;
+        for (const [k, v] of value) {
+          // What the pass before kept of a block the edit changed is not
+          // this pass's (`passRenumber.ts`).
+          if (byText && renumber!.changedText(k)) continue;
+          map.set(renumber && typeof k !== 'object' ? told(renumber.entry(k, key)) : copy(k, key), copy(v, key));
+        }
       } else if (value instanceof Set) {
         const set = new Set<unknown>();
         done.set(value, (out = set));
-        for (const item of value) set.add(copy(item));
+        for (const item of value) set.add(renumber && typeof item !== 'object' ? told(renumber.entry(item, key)) : copy(item, key));
       } else if (isPlain(value)) {
         const object: Plain = Object.getPrototypeOf(value) === null ? Object.create(null) as Plain : {};
         done.set(value, (out = object));
@@ -398,7 +434,11 @@ export class PassTape {
           // measurement cache and never written to once placed (#1609): an
           // opened page takes a list of its own with the same words.
           if (taken && SOURCE_KEYS.has(key)) object[key] = movedPlaces(member);
-          else object[key] = thaw && key === 'segments' && Array.isArray(member) ? member.map((word) => (Object.isFrozen(word) ? word : copy(word))) : copy(member);
+          else if (key === 'segments') {
+            words++;
+            object[key] = thaw && Array.isArray(member) ? member.map((word) => (Object.isFrozen(word) ? word : copy(word))) : copy(member);
+            words--;
+          } else object[key] = copy(member, key);
         }
       } else {
         // An object of a class, a weak collection: by reference.
@@ -407,11 +447,23 @@ export class PassTape {
       }
       for (const { name, table } of this.tables) {
         if (!table.has(value)) continue;
-        side.push({ key: out, table: name, value: table instanceof WeakMap ? copy(table.get(value)) : true });
+        side.push({ key: out, table: name, value: table instanceof WeakMap ? copy(table.get(value), shortName(name)) : true });
       }
       return out;
     };
-    return copy;
+    if (!renumber) return copy;
+    // An image of the pass before, read in the numbers of now: each
+    // collection of the tape under its own name, which says what its
+    // numbers are.
+    return (root: unknown): unknown => {
+      const image = root as TapeImage;
+      docBlocks.list = taken.docBlocks ? (image.bindings.get('pass.doc') as { blocks?: unknown } | undefined)?.blocks : undefined;
+      const bindings = new Map<string, unknown>();
+      for (const [name, value] of image.bindings) bindings.set(name, copy(value, shortName(name)));
+      const variables = new Map<string, unknown>();
+      for (const [name, value] of image.variables) variables.set(name, copy(value, shortName(name)));
+      return { bindings, variables, side: image.side.map((entry) => ({ key: copy(entry.key), table: entry.table, value: copy(entry.value, shortName(entry.table)) })) };
+    };
   }
 
   /** A copy of everything on the tape. */

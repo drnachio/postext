@@ -122,13 +122,19 @@ export function stampSourceRanges(
     // NaN, which equals nothing, as `undefined` did.
     const lastUnit = units.length - 1;
     const breakHyphen = line.hyphenated === true;
+    // The characters of the line's range it does not print (#1815), from
+    // the line's start: the geometry gives them no width.
+    let unprinted: number[] | undefined;
     for (let u = line.repeatedHyphen && units[0] === '-' ? 1 : 0; u <= lastUnit; u++) {
       const c = units.charCodeAt(u);
       let p = plain.charCodeAt(i);
       // A zero-width character the line holds and the plain text does not
       // (a break opportunity a measurer inserted) is no source character.
       if ((c === SOFT_HYPHEN_CODE || c === ZERO_WIDTH_SPACE_CODE) && c !== p) continue;
-      while ((p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE) && c !== p) p = plain.charCodeAt(++i);
+      while ((p === SOFT_HYPHEN_CODE || p === ZERO_WIDTH_SPACE_CODE) && c !== p) {
+        (unprinted ??= []).push(i - cumPlain);
+        p = plain.charCodeAt(++i);
+      }
       if (u === lastUnit && breakHyphen && c === HYPHEN_CODE && p !== HYPHEN_CODE) {
         // The hyphen of a break inside an `l·l` stands for the middle dot
         // the line drops: the dot is this line's.
@@ -139,6 +145,8 @@ export function stampSourceRanges(
     }
     line.plainStart = cumPlain;
     line.plainEnd = i;
+    if (unprinted) line.unprinted = unprinted;
+    else if (line.unprinted) delete line.unprinted;
     // Advance past the separator the break consumed: the space (or an
     // author's soft hyphen or zero-width space) right after the line in the
     // plain text. A break that consumed nothing — at a syllable or a hard

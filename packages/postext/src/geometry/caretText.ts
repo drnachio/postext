@@ -12,11 +12,12 @@ import { flowToPage } from '../vdt.js';
 import { bandCaretTitles, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand, mirrorsSource, type BandCaretTitle } from './bandTitle.js';
 import { walkedTitle } from './bandCaret.js';
 import { boxAround } from './caretBox.js';
-import { besideEachOther, pieceOrigin, rowGroup, writtenPieces } from './caretPieces.js';
+import { besideEachOther, pieceOrigin, rowGroup, stretchEnd, writtenPieces } from './caretPieces.js';
 import { blockChips, chipPlain, chipStopAt, chipStopFor, chipStops } from './chipText.js';
 import { blockFrameMatrix, fromBlockSpace, intoBlockSpace, type FramePoint } from './frameSpace.js';
-import { isMirroredPage, placeLineSegments, xInPlaced, type PlacedSegment } from './placement.js';
+import { isMirroredPage, placeLineSegments, xInPlaced } from './placement.js';
 import { documentShapingLanguage } from './measureLanguage.js';
+import { everyUnit, segmentStops } from './segmentLetters.js';
 import { sourceToPlainIndex, xForPlainInLine } from './textGeometry.js';
 import type { CaretLine, TextGeometryOptions } from './rangeGeometry.js';
 
@@ -56,7 +57,8 @@ export interface CaretRun {
   right: number;
   /** The x of a plain offset in it. */
   x(plain: number): number;
-  /** Set on a drop cap's run: the caret spans the initial, not the line. */
+  /** Set on a drop cap's run, and on a script's (#1816): the caret spans
+   *  the initial, or the script's own box, not the line. */
   top?: number;
   bottom?: number;
 }
@@ -193,33 +195,6 @@ export function sameText(a: VDTBlock, b: VDTBlock): boolean {
   return a === b || (a.sourceStart === b.sourceStart && a.sourceEnd === b.sourceEnd && a.sourceMap?.length === b.sourceMap?.length);
 }
 
-const graphemes = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : undefined;
-
-function everyUnit(n: number): number[] {
-  return Array.from({ length: n + 1 }, (_, i) => i);
-}
-
-/** Where the caret stops inside a placed segment, as offsets into its
- *  plain characters. */
-function marksIn(p: PlacedSegment): number[] {
-  const seg = p.seg;
-  if (seg.kind !== 'text' || seg.warichu || seg.refResourceId !== undefined || seg.footnoteId !== undefined || !graphemes) return everyUnit(p.plainLen);
-  // The segment's text as the plain text holds it: without the tatweels a
-  // kashida added and the hyphen a break added or repeated.
-  let text = seg.text;
-  if (seg.kashida?.length) {
-    const cut = new Set(seg.kashida);
-    text = Array.from({ length: text.length }, (_, i) => (cut.has(i) ? '' : text[i])).join('');
-  }
-  if (text.length === p.plainLen + 1 && text.endsWith('-')) text = text.slice(0, -1);
-  else if (text.length === p.plainLen + 1 && text.startsWith('-')) text = text.slice(1);
-  if (text.length !== p.plainLen || !/[^\u0000-˿]/.test(text)) return everyUnit(p.plainLen);
-  const marks: number[] = [];
-  for (const g of graphemes.segment(text)) marks.push(g.index);
-  marks.push(text.length);
-  return marks;
-}
-
 function runOf(from: number, to: number, reversed: boolean, marks: number[], x: (plain: number) => number): CaretRun {
   const a = x(from);
   const b = x(to);
@@ -242,7 +217,7 @@ export function caretRuns(doc: VDTDocument, block: VDTBlock, line: VDTLine): Car
     const run = runOf(cap.plainStart, cap.plainEnd, false, [cap.plainStart, cap.plainEnd], (plain) => (plain <= cap.plainStart ? cap.x : cap.x + cap.width));
     all.push({ ...run, top: cap.baselineY - cap.fontSizePx, bottom: cap.baselineY });
   }
-  const placed = placeLineSegments(block, line, mirrored);
+  const placed = placeLineSegments(block, line, mirrored, true, documentShapingLanguage(doc));
   if (placed) {
     for (const p of placed) {
       if (p.plainLen <= 0) continue;
@@ -251,15 +226,25 @@ export function caretRuns(doc: VDTDocument, block: VDTBlock, line: VDTLine): Car
       // after it (#1811).
       const chip = p.seg.kind === 'chip' && p.seg.chip && p.plainLen === 1 ? chipStops(p.seg.chip, mirrored, documentShapingLanguage(doc)) : null;
       if (chip) {
+        // A word of a bank is a chip with no mark of its own around its
+        // letters: the place before its box is its first letter's and the
+        // one after it its last letter's end, one stop each and not two
+        // (#1836).
+        const last = chip.xs.length - 1;
+        const opens = chip.offsets[0] === 0;
+        const closes = stretchEnd(block, from + 1 - prefix) === block.sourceMap![from - prefix]! + chip.offsets[last]!;
         const x = (plain: number): number => {
-          const k = chipStopAt(from, chip, plain);
+          const k = chipStopAt(from, chip, plain) ?? (opens && plain <= from ? 0 : closes && plain > from ? last : null);
           return k === null ? xInPlaced(p, plain <= from ? 0 : 1) : p.x + chip.xs[k]!;
         };
-        const run = runOf(from, from + 1, chip.xs[chip.xs.length - 1]! < chip.xs[0]!, [from, ...chip.xs.map((_, k) => chipPlain(from, chip, k)), from + 1], x);
+        const stops = chip.xs.map((_, k) => chipPlain(from, chip, k)).slice(opens ? 1 : 0, closes ? last : undefined);
+        const run = runOf(from, from + 1, chip.xs[last]! < chip.xs[0]!, [from, ...stops, from + 1], x);
         all.push({ ...run, left: Math.min(run.left, p.x), right: Math.max(run.right, p.x + p.width) });
         continue;
       }
-      all.push(runOf(from, from + p.plainLen, p.reversed, marksIn(p).map((m) => from + m), (plain) => xInPlaced(p, Math.max(0, Math.min(p.plainLen, plain - from)))));
+      const run = runOf(from, from + p.plainLen, p.reversed, segmentStops(p).map((m) => from + m), (plain) => xInPlaced(p, Math.max(0, Math.min(p.plainLen, plain - from))));
+      // A script's caret takes the script's own box (#1816).
+      all.push(p.box ? { ...run, ...p.box } : run);
     }
   } else if (end > start) {
     all.push(runOf(start, end, mirrored, everyUnit(end - start).map((m) => start + m), (plain) => xForPlainInLine(block, line, plain - start, mirrored)));
@@ -322,7 +307,7 @@ const WRITTEN_NOTE = /^(?:__postext-link:|__cite-)/;
 /** Whether the layout wrote `block`: such a note takes the source range of
  *  the block that calls it (a piece of it carried to the next column, the
  *  end of that range alone), and its text is none of the source's. */
-function isWrittenNote(block: VDTBlock): boolean {
+export function isWrittenNote(block: VDTBlock): boolean {
   return block.footnoteNote !== undefined && WRITTEN_NOTE.test(block.footnoteNote);
 }
 
@@ -350,7 +335,10 @@ export function plainOf(block: VDTBlock, offset: number): number {
   const chip = chips.size > 0 && at > 0 && map[at] !== offset ? chips.get(plain - 1) : undefined;
   if (!chip) return plain;
   const rel = offset - map[at - 1]!;
-  return rel > chip.offsets[chip.offsets.length - 1]! ? plain : chipPlain(plain - 1, chip, chipStopFor(chip, rel));
+  // Past its last letter, and where the block ends with that letter (a word
+  // of a bank): after the chip.
+  if (rel > chip.offsets[chip.offsets.length - 1]! || offset >= block.sourceEnd!) return plain;
+  return chipPlain(plain - 1, chip, chipStopFor(chip, rel));
 }
 
 /**
@@ -558,11 +546,15 @@ export function affinityAt(doc: VDTDocument, blockId: string, offset: number, fl
   if (!line) return undefined;
   const runs = caretRuns(doc, block, line);
   const plain = plainOf(block, offset);
+  // The run under the point: of two scripts set one over the other, the
+  // one whose box holds it, or whose middle is nearer (`stackedAt`).
   let under = runs[0]!;
-  let gap = Infinity;
+  let [gap, mid] = [Infinity, Infinity];
   for (const run of runs) {
-    const d = p.x < run.left ? run.left - p.x : p.x > run.right ? p.x - run.right : 0;
-    if (d < gap) { gap = d; under = run; }
+    const boxed = run.top !== undefined && run.bottom !== undefined;
+    const d = Math.max(0, run.left - p.x, p.x - run.right) + (boxed ? Math.max(0, run.top! - p.y, p.y - run.bottom!) : 0);
+    const m = boxed ? Math.abs((run.top! + run.bottom!) / 2 - p.y) : Infinity;
+    if (d < gap || (d === gap && m < mid)) [gap, mid, under] = [d, m, run];
   }
   return plain >= under.to && under.to > under.from ? 'upstream' : 'downstream';
 }

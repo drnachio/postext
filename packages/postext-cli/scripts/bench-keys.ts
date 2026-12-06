@@ -6,7 +6,7 @@
 // its passes, the time outside them by stage (`util/perfTap.ts`) and what
 // the tapes did.
 //
-//   bun scripts/bench-keys.ts [--chapter N] [--rounds N] [--rest N] [--alone] [--no-outline] <book> [<book> …]
+//   bun scripts/bench-keys.ts [--chapter N] [--rounds N] [--rest N] [--alone] [--no-outline] [--locale L] <book> [<book> …]
 //
 // `--chapter`: the chapter (1-based; the longest when left out).
 // `--rest`: the pages under which the tapes rest (24, the worker's).
@@ -32,12 +32,15 @@ let chapter: number | undefined;
 let rest = 24;
 let alone = false;
 let noOutline = false;
+/** The edition of a book in several languages (its first when left out). */
+let locale: string | undefined;
 const books: string[] = [];
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === '--rounds') rounds = Number(argv[++i]);
   else if (argv[i] === '--chapter') chapter = Number(argv[++i]) - 1;
   else if (argv[i] === '--rest') rest = Number(argv[++i]);
   else if (argv[i] === '--alone') alone = true;
+  else if (argv[i] === '--locale') locale = argv[++i];
   else if (argv[i] === '--no-outline') noOutline = true;
   else books.push(argv[i]!);
 }
@@ -59,7 +62,7 @@ const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floo
 const ms = (x: number): string => x.toFixed(1);
 
 async function forBook(path: string): Promise<void> {
-  const opts = new Options({});
+  const opts = new Options(locale ? { locale } : {});
   const reporter = new Reporter('quiet', true);
   const { book } = await openBook({ command: 'check', inputs: [path], opts, reporter });
   await prepareEngines(book.chapters.map((c) => c.markdown), book, reporter);

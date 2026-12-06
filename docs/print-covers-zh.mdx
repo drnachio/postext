@@ -509,13 +509,15 @@ KDP在封底的一个白框中印上自己的条码，框为2 × 1.2英寸，距
 
 ### 展开尺寸、参考线和校样
 
-封面面板的**版面**部分像按需印刷的计算器那样给出整张的尺寸：页数、整张、书脊和每个区域，单位可选毫米、英寸或300 DPI像素。**显示参考线**在版面上画出裁切线、折线和区域边界、安全区以及条码框，每类各有开关，不打开平台的设计工具也能对照模板检查设计。
+封面面板的**版面**部分像按需印刷的计算器那样给出整张的尺寸：页数、整张、书脊和每个区域，单位可选毫米、英寸或300 DPI像素。**显示参考线**在版面上画出裁切线、折线和区域边界、安全区以及条码框，每类各有开关，不打开平台的设计工具也能对照模板检查设计。第五个开关**出血边缘**画出版面的外边缘，也就是出血结束的地方。它在打开之前是关着的，所以不特意要求时，版面和校样只显示另外四类。
 
 **印厂文件**中的**校样 PNG**以300 DPI写出整张版面，并在上面画出已打开的参考线。把它和平台的模板放在一起对比。命令行用`--guides`写出同样的校样：
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
+
+加上`--bleed-guide`，校样上还会画出出血边缘。
 
 ### 图书的销售页面
 
@@ -539,7 +541,9 @@ description: <p>岛上只有一条路、一盏灯，守灯人却不见了。</p>
 - 重复另一个关键词的关键词（商店把复数和大小写视为相同）、只重复书名或作者中的词的关键词，以及含有平台不允许的宣传语或项目名称的关键词（`bestseller`、`#1`、`Kindle Unlimited`……）。
 - 超过长度上限的简介（KDP：4,000个字符，含标签）、平台不接受的标签（KDP接受`b`、`br`、`em`、`h4`–`h6`、`i`、`li`、`ol`、`p`、`strong`、`u`、`ul`），以及网址或电子邮件地址。
 
-封面面板的**销售页面**部分列出关键词及其字节数，并显示简介在手机上“阅读更多”链接之前露出的部分。关键词也写进EPUB，每个一条`dc:subject`。书的配置可以在`listing`中带自己的规则：`platform`（检查中显示的名称）、`keywords`（`max`、`maxBytes`）、`description`（`maxChars`、`tags`）和`bannedTerms`。
+封面面板的**销售页面**部分列出关键词及其字节数，并显示简介在手机上“阅读更多”链接之前露出的部分。关键词也写进EPUB，每个一条`dc:subject`。书的配置可以在`listing`中带自己的规则：`platform`（检查中显示的名称）、`keywords`（`max`、`maxBytes`、`maxChars`、`maxLineChars`）、`description`（`maxChars`、`maxBytes`、`minChars`、`tags`）和`bannedTerms`。
+
+IngramSpark和Lulu也公布了销售页面的规则，`postext/production`把它们放在`INGRAM_LISTING`和`LULU_LISTING`里。IngramSpark把关键词算作用分号连成的一行，最多500个字符（`keywords.maxLineChars`），完整简介最多4,000字节（`description.maxBytes`），可用的标签是`b`、`br`、`em`、`i`、`li`、`ol`、`p`、`strong`和`ul`。Lulu接受少于50个字符的关键词（`keywords.maxChars`：49），简介不计空格至少50个字符（`description.minChars`），不接受任何HTML标签。这些数字于2026年12月取自各平台的帮助页面。内置的IngramSpark和Lulu配置不带这些规则，所以原来已在检查的书得到的检查不变：把它们写进书自己配置的`listing`，或在代码中用`listingRulesOf(profile)`取得。
 
 ## 检查
 
@@ -570,6 +574,7 @@ description: <p>岛上只有一条路、一盏灯，守灯人却不见了。</p>
     <tr><td><code>coverBarcodeZoneBusy</code></td><td>设计中的项目落在平台的条码框内，会被条码框盖住。</td></tr>
     <tr><td><code>listingKeywordsTooMany</code>、<code>listingKeywordTooLong</code>、<code>listingKeywordRepeated</code>、<code>listingKeywordInTitle</code>、<code>listingKeywordBanned</code></td><td>销售页面的关键词违反平台的规则（<a href="#图书的销售页面">图书的销售页面</a>）。</td></tr>
     <tr><td><code>listingDescriptionTooLong</code>、<code>listingDescriptionTag</code>、<code>listingDescriptionLink</code></td><td>销售页面的简介太长、用了平台不接受的标签，或含有地址。</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>在这样计数的平台上：关键词超过按字符计的长度、连成一行的关键词超过该行的长度、简介超过按字节计的长度，或短于最短长度。</td></tr>
     <tr><td><code>coverVersionMissing</code>、<code>coverSheetMissing</code></td><td>书中没有这个版本，或者版本没有这张版面。</td></tr>
   </tbody>
 </table>
@@ -608,7 +613,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version`选择版本（默认第一个），`--sheet`选择版面（`cover`、`jacket`、`endpaper-front`或`endpaper-back`）。路径以`.png`、`.jpg`或`.webp`结尾，或给出`--format`时，画出一个区域而不是写PDF：默认是封面，除非`--zone`指定别的区域（`back`、`spine`、`flapFront`、`flapBack`，或表示整张版面的`sheet`）。PDF选项（`--color-space`、`--pdfx`、`--profile`等）的用法与`postext pdf`相同。加上`--json`时，结果中有一个`cover`条目，带版本、版面及其以mm计的尺寸（`widthMm`、`heightMm`、`spineMm`），用来把计算出的书脊和印厂给的书脊对比。`--guides`按给定的`--dpi`画出整张版面及其裁切线、折线、安全区和条码框，作为校样。见[命令行](/zh/docs/command-line)。
+`--print-version`选择版本（默认第一个），`--sheet`选择版面（`cover`、`jacket`、`endpaper-front`或`endpaper-back`）。路径以`.png`、`.jpg`或`.webp`结尾，或给出`--format`时，画出一个区域而不是写PDF：默认是封面，除非`--zone`指定别的区域（`back`、`spine`、`flapFront`、`flapBack`，或表示整张版面的`sheet`）。PDF选项（`--color-space`、`--pdfx`、`--profile`等）的用法与`postext pdf`相同。加上`--json`时，结果中有一个`cover`条目，带版本、版面及其以mm计的尺寸（`widthMm`、`heightMm`、`spineMm`），用来把计算出的书脊和印厂给的书脊对比。`--guides`按给定的`--dpi`画出整张版面及其裁切线、折线、安全区和条码框，作为校样。`--bleed-guide`画同样的校样，并加上出血边缘。见[命令行](/zh/docs/command-line)。
 
 ## 在代码中
 
@@ -647,6 +652,7 @@ const pdf = await renderToPdf([doc], {
 - **设计**：`coverPage`组成版面的页面模板，`coverSource`生成用来排版的Markdown，`coverZoneBox`给出区域的框，`placeCoverElement`和`coverElementRect`给出项目的位置，`basicShape`、`pathData`和`flattenCoverPath`处理它的形状；`coverSheetNames`和`coverDesignFor`给出一张版面使用的设计，`withCatalogue`和`expandCatalogueText`给出书目的图片和文字行。
 - **配置与设置**：`BUILT_IN_BINDING_PROFILES`、`DEFAULT_BINDING_MEASURES`、`DEFAULT_SPINE_TEXT`、`exportProductionProfiles`、`importProductionProfiles`和`readProductionConfig`；最后这个从不可信的数据中读取`production`块，并报告丢弃了什么。
 - **Folio**：`folioOfBook`给出带第一个版本装订方式的Folio设置，`productionFolioBinding`和`folioVersionOf`给出所选版本的设置。
+- **按需印刷**：`versionSheets(…).spine.source`说明书脊从哪里来，已生成的封面在`cover.sheets.spine.source`中带着它：`'override'`（版本的`spineOverride`）、`'estimate'`（带`spineEstimated`的配置）、`'pageCaliper'`、`'spineTable'`或`'paper'`（书的纸张）。`isPrintOnDemandProfile`说明一个配置是否属于某个平台：内置的平台配置，或书里换了id的副本，后者靠它保留的平台字段（`pageCaliper`、`spineTable`、`spineEstimated`、`barcodeBox`或`listing`）来识别。`coverGuideShapes`以mm给出一张版面的参考线，`paintGuides`把它们画到canvas上。参考线的类别在`GUIDE_FAMILIES`中（`trim`、`folds`、`safe`、`barcode`、`bleed`）。不指定类别的调用得到`DEFAULT_GUIDE_FAMILIES`，即前四类：`bleed`是版面的外边缘，只在要求时才画。`lintListing`按配置的规则检查销售页面，`listingReading`返回这些检查所数的内容：每个关键词的字节数、字符数和上限，简介的各项计数和折叠之前露出的部分，以及针对某个关键词的每条检查结果连同该关键词的`index`。
 
 ## 在`.postext`文件中
 

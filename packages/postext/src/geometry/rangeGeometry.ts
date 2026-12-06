@@ -20,7 +20,7 @@ import type { BoundingBox, VDTBlock, VDTComicBalloon, VDTComicPage, VDTDesignTex
 import { flowToPage, pageToFlow } from '../vdt.js';
 import { pageComics } from '../comics/index.js';
 import { boxAround } from './caretBox.js';
-import { affinityAt, caretBlocks, caretPieces, caretSpot, sidedCaretRect, spotCaret, writtenSpot, type CaretAffinity, plainOf, plainSpanX } from './caretText.js';
+import { affinityAt, caretBlocks, caretPieces, caretSpot, isWrittenNote, sidedCaretRect, spotCaret, writtenSpot, type CaretAffinity, plainOf, plainSpanX } from './caretText.js';
 import { pieceOrigin } from './caretPieces.js';
 import { bandCaretTitles, bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
 import { balloonTextAt, balloonTextDistance, balloonTextNearest, balloonTextRangeRects } from './balloonText.js';
@@ -28,7 +28,7 @@ import { blockFrameMatrix, fromBalloonFrame, fromBlockSpace, type FramePoint } f
 import { documentShapingLanguage } from './measureLanguage.js';
 import { isMirroredPage } from './placement.js';
 import { plainRangeInLine, sourceHitAt, sourceToPlainIndex } from './textGeometry.js';
-import { caretXInLine, hangRangeInLine, lineCaretEnd } from './hangingSpaces.js';
+import { caretPlaceInLine, hangRangeInLine, lineCaretEnd } from './hangingSpaces.js';
 import { fontPx } from './fontPx.js';
 
 /** A range of a chapter's Markdown, `[start, end)`. */
@@ -228,7 +228,7 @@ function lineRects(doc: VDTDocument, block: VDTBlock, range: TextRange, mirrored
     const lo = Math.max(plainFrom, line.plainStart);
     const hi = Math.min(plainTo, line.plainEnd);
     const put = (x1: number, x2: number) => out.push(piece(block.pageIndex, block.id, map, x1, x2, line.bbox.y, line.bbox.y + line.bbox.height, line.baseline, emOf(block.fontString, line.bbox.height * 0.7)));
-    const spans = hi > lo ? plainRangeInLine(block, line, lo - line.plainStart, hi - line.plainStart, mirrored) : [];
+    const spans = hi > lo ? plainRangeInLine(block, line, lo - line.plainStart, hi - line.plainStart, mirrored, documentShapingLanguage(doc)) : [];
     for (const [a, b] of letters) {
       const span = Math.floor(a) >= line.plainStart && Math.floor(a) < line.plainEnd ? plainSpanX(doc, block, line, a, b) : null;
       if (span && span.x2 > span.x1) spans.push(span);
@@ -364,8 +364,11 @@ export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectO
   // An offset in the marks of a box stands in a text of the box (#1827):
   // the blocks inside it first, then all of them.
   const box = own ? boxAround(doc, offset, options) : undefined;
-  for (const within of box ? [box, undefined] : [undefined]) for (const block of best ? [] : doc.blocks) {
-    if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay || caretPieces(doc, block)) continue;
+  // A note the layout wrote (a printed link's address) takes the range of
+  // the block that calls it and is no text of the source: it answers only
+  // where no other text does (#1820).
+  for (const notes of [false, true]) for (const within of box ? [box, undefined] : [undefined]) for (const block of best ? [] : doc.blocks) {
+    if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay || caretPieces(doc, block) || isWrittenNote(block) !== notes) continue;
     if (within && (block.sourceStart === undefined || block.sourceEnd === undefined || block.sourceStart < within.start || block.sourceEnd > within.end)) continue;
     // A block whose lines are no text of the source (a figure, a formula)
     // holds no caret: an offset in it or next to it goes to the text
@@ -398,9 +401,9 @@ export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectO
     const line = caretLineOf(block, plain) ?? (plain <= prefixLen ? block.lines[0] : block.lines[block.lines.length - 1]);
     if (line && line.plainStart !== undefined && line.plainEnd !== undefined) {
       const within = Math.max(0, Math.min(plain, lineCaretEnd(line)) - line.plainStart);
-      const x = caretXInLine(block, line, within, isMirroredPage(doc, block.pageIndex));
+      const at = caretPlaceInLine(block, line, within, isMirroredPage(doc, block.pageIndex), lang, offset);
       const map = blockToSheet(doc.pages[block.pageIndex], block.id);
-      return { pageIndex: block.pageIndex, blockId: block.id, from: map(x, line.bbox.y), to: map(x, line.bbox.y + line.bbox.height) };
+      return { pageIndex: block.pageIndex, blockId: block.id, from: map(at.x, at.top), to: map(at.x, at.bottom) };
     }
   }
   if (!own) return null;

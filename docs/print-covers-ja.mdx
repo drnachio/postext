@@ -509,13 +509,15 @@ KDPは表4の白い枠に自前のバーコードを印刷します。2 × 1.2�
 
 ### 展開図、ガイド、確認用 PNG
 
-**カバー**パネルの**用紙**の項目は、プリント・オン・デマンドの計算ツールと同じように用紙の寸法を示します。ページ数、用紙全体、背、各面を、ミリ、インチ、300 dpiのピクセルで表示します。**ガイドを表示**は、仕上がり線、折り目と面の境、安全領域、バーコードの枠を用紙の上に描きます。種類ごとにスイッチがあるので、プラットフォームのデザインツールを開かなくても、テンプレートに合っているかを確かめられます。
+**カバー**パネルの**用紙**の項目は、プリント・オン・デマンドの計算ツールと同じように用紙の寸法を示します。ページ数、用紙全体、背、各面を、ミリ、インチ、300 dpiのピクセルで表示します。**ガイドを表示**は、仕上がり線、折り目と面の境、安全領域、バーコードの枠を用紙の上に描きます。種類ごとにスイッチがあるので、プラットフォームのデザインツールを開かなくても、テンプレートに合っているかを確かめられます。5つめのスイッチ**塗り足しの端**は、用紙の外側の端、つまり塗り足しが終わる位置を描きます。オンにするまではオフなので、指定しない限り、用紙と確認用の画像にはほかの4種類だけが出ます。
 
 **印刷所用ファイル**の**確認用 PNG**は、用紙全体を300 dpiで書き出し、オンにしたガイドをその上に描きます。プラットフォームのテンプレートと並べて見比べます。コマンドラインでは`--guides`で同じ確認用の画像を書き出します。
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
+
+`--bleed-guide`を付けると、確認用の画像に塗り足しの端も描かれます。
 
 ### 本の販売ページ
 
@@ -539,7 +541,9 @@ description: <p>道が一本、灯りがひとつの島で、灯台守が姿を�
 - ほかのキーワードの繰り返しになっているキーワード（ストアは複数形や大文字小文字を同じものとみなします）、書名や著者の語を繰り返すだけのキーワード、プラットフォームが認めない宣伝文句やプログラム名を含むキーワード（`bestseller`、`#1`、`Kindle Unlimited`など）。
 - 長さの上限を超える内容紹介（KDPはタグを含めて4,000文字）、プラットフォームが受け付けないタグ（KDPが受け付けるのは`b`、`br`、`em`、`h4`〜`h6`、`i`、`li`、`ol`、`p`、`strong`、`u`、`ul`）、ウェブアドレスやメールアドレス。
 
-**カバー**パネルの**販売ページ**の項目には、キーワードがそのバイト数とともに、内容紹介がスマートフォンで「続きを読む」の前に見える部分とともに表示されます。キーワードはEPUBにも、1つずつ`dc:subject`として入ります。本のプロファイルは`listing`に独自の規則を持てます。`platform`（チェックが示す名前）、`keywords`（`max`、`maxBytes`）、`description`（`maxChars`、`tags`）、`bannedTerms`です。
+**カバー**パネルの**販売ページ**の項目には、キーワードがそのバイト数とともに、内容紹介がスマートフォンで「続きを読む」の前に見える部分とともに表示されます。キーワードはEPUBにも、1つずつ`dc:subject`として入ります。本のプロファイルは`listing`に独自の規則を持てます。`platform`（チェックが示す名前）、`keywords`（`max`、`maxBytes`、`maxChars`、`maxLineChars`）、`description`（`maxChars`、`maxBytes`、`minChars`、`tags`）、`bannedTerms`です。
+
+IngramSparkとLuluも販売ページの規則を公開しており、`postext/production`はそれを`INGRAM_LISTING`と`LULU_LISTING`として持っています。IngramSparkはキーワードをセミコロンでつないだ1行として数え、500文字まで（`keywords.maxLineChars`）です。内容紹介の全文は4,000バイトまで（`description.maxBytes`）で、使えるタグは`b`、`br`、`em`、`i`、`li`、`ol`、`p`、`strong`、`ul`です。Luluは50文字未満のキーワード（`keywords.maxChars`：49）と、空白を数えずに50文字以上の内容紹介（`description.minChars`）を受け付け、HTMLタグは受け付けません。数値は2026年12月に各プラットフォームのヘルプページで確かめたものです。組み込みのIngramSparkとLuluのプロファイルはこれらの規則を持たないので、すでにチェックされていた本のチェックは変わりません。規則は本のプロファイルの`listing`に書くか、コードから`listingRulesOf(profile)`で取得します。
 
 ## チェック
 
@@ -570,6 +574,7 @@ description: <p>道が一本、灯りがひとつの島で、灯台守が姿を�
     <tr><td><code>coverBarcodeZoneBusy</code></td><td>デザインの要素がプラットフォームのバーコードの枠の中にあり、枠に覆われます。</td></tr>
     <tr><td><code>listingKeywordsTooMany</code>、<code>listingKeywordTooLong</code>、<code>listingKeywordRepeated</code>、<code>listingKeywordInTitle</code>、<code>listingKeywordBanned</code></td><td>販売ページのキーワードがプラットフォームの規則に反しています（<a href="#本の販売ページ">本の販売ページ</a>）。</td></tr>
     <tr><td><code>listingDescriptionTooLong</code>、<code>listingDescriptionTag</code>、<code>listingDescriptionLink</code></td><td>販売ページの内容紹介が長すぎるか、プラットフォームが受け付けないタグを使っているか、アドレスを含んでいます。</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>そのように数えるプラットフォームで、キーワードが文字数の上限を超えている、1行にしたキーワードがその上限を超えている、内容紹介がバイト数の上限を超えている、または最小の長さに届いていません。</td></tr>
     <tr><td><code>coverVersionMissing</code>、<code>coverSheetMissing</code></td><td>本にその版がないか、版にその用紙がありません。</td></tr>
   </tbody>
 </table>
@@ -608,7 +613,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version`で版を（既定は最初の版）、`--sheet`で用紙を（`cover`、`jacket`、`endpaper-front`、`endpaper-back`）選びます。パスが`.png`、`.jpg`、`.webp`で終わるか`--format`を指定すると、PDFの代わりに1つの面を描きます。`--zone`でほかの面（`back`、`spine`、`flapFront`、`flapBack`、全体なら`sheet`）を指定しない限り表1です。PDFのオプション（`--color-space`、`--pdfx`、`--profile`など）は`postext pdf`と同じように使えます。`--json`を付けると、結果に`cover`の項目が入り、版、用紙、そのmm単位の寸法（`widthMm`、`heightMm`、`spineMm`）を持ちます。計算した背幅を印刷所の背幅と比べるのに使います。`--guides`は、指定した`--dpi`で用紙全体に仕上がり線、折り目、安全領域、バーコードの枠を描き、確認用の画像にします。[コマンドライン](/ja/docs/command-line)を参照してください。
+`--print-version`で版を（既定は最初の版）、`--sheet`で用紙を（`cover`、`jacket`、`endpaper-front`、`endpaper-back`）選びます。パスが`.png`、`.jpg`、`.webp`で終わるか`--format`を指定すると、PDFの代わりに1つの面を描きます。`--zone`でほかの面（`back`、`spine`、`flapFront`、`flapBack`、全体なら`sheet`）を指定しない限り表1です。PDFのオプション（`--color-space`、`--pdfx`、`--profile`など）は`postext pdf`と同じように使えます。`--json`を付けると、結果に`cover`の項目が入り、版、用紙、そのmm単位の寸法（`widthMm`、`heightMm`、`spineMm`）を持ちます。計算した背幅を印刷所の背幅と比べるのに使います。`--guides`は、指定した`--dpi`で用紙全体に仕上がり線、折り目、安全領域、バーコードの枠を描き、確認用の画像にします。`--bleed-guide`は、その確認用の画像に塗り足しの端も描きます。[コマンドライン](/ja/docs/command-line)を参照してください。
 
 ## コードから
 
@@ -647,6 +652,7 @@ const pdf = await renderToPdf([doc], {
 - **デザイン**：`coverPage`は用紙のページテンプレートを、`coverSource`は組むもとになるMarkdownを組み立てます。`coverZoneBox`はゾーンの枠、`placeCoverElement`と`coverElementRect`は要素の位置、`basicShape`、`pathData`、`flattenCoverPath`はその形を扱います。`coverSheetNames`と`coverDesignFor`は用紙が使うデザインを、`withCatalogue`と`expandCatalogueText`は書目の画像と文字の行を扱います。
 - **プロファイルと設定**：`BUILT_IN_BINDING_PROFILES`、`DEFAULT_BINDING_MEASURES`、`DEFAULT_SPINE_TEXT`、`exportProductionProfiles`、`importProductionProfiles`、`readProductionConfig`。最後のものは、信頼できないデータから`production`ブロックを読み、捨てたものを報告します。
 - **Folio**：`folioOfBook`は最初の版の製本を使うFolio設定を返し、`productionFolioBinding`と`folioVersionOf`は選んだ版の設定を返します。
+- **プリント・オン・デマンド**：`versionSheets(…).spine.source`は背幅がどこから来たかを示し、組み立てた表紙では`cover.sheets.spine.source`にあります。値は`'override'`（版の`spineOverride`）、`'estimate'`（`spineEstimated`を持つプロファイル）、`'pageCaliper'`、`'spineTable'`、`'paper'`（本の紙）です。`isPrintOnDemandProfile`は、プロファイルがプラットフォームのものかどうかを返します。組み込みのもののほか、本の中で別のidを付けた複製も、残っているプラットフォームのフィールド（`pageCaliper`、`spineTable`、`spineEstimated`、`barcodeBox`、`listing`）で見分けます。`coverGuideShapes`は用紙のガイドをmmで返し、`paintGuides`はそれをcanvasに描きます。ガイドの種類は`GUIDE_FAMILIES`（`trim`、`folds`、`safe`、`barcode`、`bleed`）です。種類を指定しない呼び出しは`DEFAULT_GUIDE_FAMILIES`、つまり最初の4つを受け取ります。用紙の外側の端である`bleed`は、指定したときだけ描かれます。`lintListing`は販売ページをプロファイルの規則でチェックし、`listingReading`はそのチェックが数えたものを返します。各キーワードのバイト数、文字数、上限、内容紹介の各カウントと折りたたみの前に見える部分、そしてキーワードについての各チェックとそのキーワードの`index`です。
 
 ## `.postext`ファイルの中
 

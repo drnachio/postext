@@ -229,8 +229,8 @@ describe('a space typed in a title a design paints', () => {
   } as PostextConfig);
 
   // A Chinese title here is set as plain design text
-  // (`cjk.composeDesignText: false`): a row the CJK composer sets drops
-  // the spaces it begins with.
+  // (`cjk.composeDesignText: false`); the rows the CJK composer sets are
+  // in `designTitleSpaces.test.ts` (#1822).
   const plainRows = { ...VERTICAL, config: { ...VERTICAL.config, cjk: { composeDesignText: false } } as PostextConfig };
 
   for (const setting of [JUSTIFIED, plainRows]) {

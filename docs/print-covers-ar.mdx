@@ -509,13 +509,15 @@ production: {
 
 ### مقاسات الفرخ والأدلة والبروفة
 
-يعرض قسم **الفرخ** في لوحة الغلاف مقاسات الفرخ كما تفعل حاسبات الطباعة عند الطلب: عدد الصفحات، والفرخ كاملًا، والكعب، وكل لوحة، بالمليمتر أو البوصة أو البكسل بدقة 300 نقطة في البوصة. ويرسم **إظهار الأدلة** فوق الفرخ خط القص، والطيّات وحواف اللوحات، والمناطق الآمنة، ومربّع الرمز الشريطي، ولكل فئة مفتاحها، فيُطابَق التصميم بقالب المنصة دون فتح أداة التصميم الخاصة بها.
+يعرض قسم **الفرخ** في لوحة الغلاف مقاسات الفرخ كما تفعل حاسبات الطباعة عند الطلب: عدد الصفحات، والفرخ كاملًا، والكعب، وكل لوحة، بالمليمتر أو البوصة أو البكسل بدقة 300 نقطة في البوصة. ويرسم **إظهار الأدلة** فوق الفرخ خط القص، والطيّات وحواف اللوحات، والمناطق الآمنة، ومربّع الرمز الشريطي، ولكل فئة مفتاحها، فيُطابَق التصميم بقالب المنصة دون فتح أداة التصميم الخاصة بها. ويرسم مفتاح خامس، **حافة النزف**، الحافة الخارجية للفرخ، حيث ينتهي النزف. وهو مطفأ إلى أن يُفعَّل، فيُظهر الفرخ والبروفة الفئات الأربع الأخرى ما لم يُطلب.
 
 وتكتب **بروفة PNG**، في **ملفات المطبعة**، الفرخ كاملًا بدقة 300 نقطة في البوصة مرسومةً فوقه الأدلة المفعّلة. ضعها بجانب قالب المنصة للمقارنة. ويكتب سطر الأوامر البروفة نفسها بـ`--guides`:
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
+
+ومع `--bleed-guide` تحمل البروفة حافة النزف أيضًا.
 
 ### بطاقة بيع الكتاب
 
@@ -539,7 +541,9 @@ description: <p>في جزيرة لها طريق واحد ومنارة واحدة
 - كلمة مفتاحية تكرر أخرى (يطابق المتجر بين صيغ الجمع وحالة الأحرف)، وكلمة لا تفعل إلا أن تكرر كلمات العنوان أو المؤلف، وكلمة فيها ادعاء أو اسم برنامج لا تسمح به المنصة (`bestseller` و`#1` و`Kindle Unlimited`…).
 - وصف يتجاوز طوله (KDP: ‏4000 حرف، بالوسوم)، ووسم لا تقبله المنصة (تقبل KDP ‏`b` و`br` و`em` و`h4`–`h6` و`i` و`li` و`ol` و`p` و`strong` و`u` و`ul`)، وعنوان ويب أو بريد إلكتروني.
 
-ويعرض قسم **بطاقة البيع** في لوحة الغلاف الكلمات المفتاحية مع حجمها بالبايت، والوصف مع ما يظهر منه على الهاتف قبل رابط «اقرأ المزيد». وتدخل الكلمات المفتاحية أيضًا في ملف EPUB، كل واحدة في `dc:subject`. ويمكن لملف تعريف الكتاب أن يحمل قواعده في `listing`: ‏`platform` (الاسم الذي تذكره الفحوص)، و`keywords` (`max` و`maxBytes`)، و`description` (`maxChars` و`tags`)، و`bannedTerms`.
+ويعرض قسم **بطاقة البيع** في لوحة الغلاف الكلمات المفتاحية مع حجمها بالبايت، والوصف مع ما يظهر منه على الهاتف قبل رابط «اقرأ المزيد». وتدخل الكلمات المفتاحية أيضًا في ملف EPUB، كل واحدة في `dc:subject`. ويمكن لملف تعريف الكتاب أن يحمل قواعده في `listing`: ‏`platform` (الاسم الذي تذكره الفحوص)، و`keywords` (`max` و`maxBytes` و`maxChars` و`maxLineChars`)، و`description` (`maxChars` و`maxBytes` و`minChars` و`tags`)، و`bannedTerms`.
+
+وتنشر IngramSpark وLulu قواعد لبطاقة البيع أيضًا، ويحملها `postext/production` في `INGRAM_LISTING` و`LULU_LISTING`. تعدّ IngramSpark الكلمات المفتاحية سطرًا واحدًا تفصل بينها فاصلة منقوطة، بحد أقصى 500 حرف (`keywords.maxLineChars`)، وتقبل وصفًا كاملًا من 4000 بايت (`description.maxBytes`) بالوسوم `b` و`br` و`em` و`i` و`li` و`ol` و`p` و`strong` و`ul`. وتقبل Lulu كلمات مفتاحية أقل من 50 حرفًا (`keywords.maxChars`: ‏49)، ووصفًا لا يقل عن 50 حرفًا دون عدّ المسافات (`description.minChars`)، ولا تقبل أي وسم HTML. قُرئت الأرقام في صفحات المساعدة لكل منصة في ديسمبر 2026. وملفات التعريف المدمجة لـIngramSpark وLulu لا تحمل هذه القواعد، فالكتاب الذي كان يُفحص من قبل ينال الفحوص نفسها: ضعها في `listing` ضمن ملف تعريف خاص بالكتاب، أو اطلبها من الشيفرة بـ`listingRulesOf(profile)`.
 
 ## الفحوص
 
@@ -570,6 +574,7 @@ description: <p>في جزيرة لها طريق واحد ومنارة واحدة
     <tr><td><code>coverBarcodeZoneBusy</code></td><td>عناصر من التصميم تقع في مربّع الرمز الشريطي للمنصة، وسيغطيها.</td></tr>
     <tr><td><code>listingKeywordsTooMany</code>، <code>listingKeywordTooLong</code>، <code>listingKeywordRepeated</code>، <code>listingKeywordInTitle</code>، <code>listingKeywordBanned</code></td><td>الكلمات المفتاحية في بطاقة البيع تخالف قواعد المنصة (<a href="#بطاقة-بيع-الكتاب">بطاقة بيع الكتاب</a>).</td></tr>
     <tr><td><code>listingDescriptionTooLong</code>، <code>listingDescriptionTag</code>، <code>listingDescriptionLink</code></td><td>وصف بطاقة البيع أطول مما ينبغي، أو يستعمل وسمًا لا تقبله المنصة، أو يحمل عنوانًا.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>في منصة تعدّ هكذا: كلمة مفتاحية تتجاوز حجمها بالحروف، أو الكلمات المفتاحية في سطر واحد يتجاوز حجمه، أو وصف يتجاوز حجمه بالبايت، أو وصف أقصر من طوله الأدنى.</td></tr>
     <tr><td><code>coverVersionMissing</code>، <code>coverSheetMissing</code></td><td>ليس للكتاب هذه النسخة، أو ليس للنسخة هذا الفرخ.</td></tr>
   </tbody>
 </table>
@@ -608,7 +613,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-يختار `--print-version` النسخة (الأولى افتراضيًا)، و`--sheet` الفرخ (`cover` أو `jacket` أو `endpaper-front` أو `endpaper-back`). والمسار الذي ينتهي بـ`.png` أو `.jpg` أو `.webp`، أو `--format`، يرسم لوحة واحدة بدل ملف PDF: الغلاف الأمامي، ما لم يسمِّ `--zone` غيرها (`back` أو `spine` أو `flapFront` أو `flapBack`، أو `sheet` للفرخ كله). وتنطبق خيارات PDF (`--color-space` و`--pdfx` و`--profile` وغيرها) كما في `postext pdf`. ومع `--json` تحمل النتيجة مدخل `cover` فيه النسخة والفرخ ومقاساته بالمليمتر (`widthMm` و`heightMm` و`spineMm`)، لمقارنة الكعب المحسوب بكعب المطبعة. ويرسم `--guides` الفرخ كاملًا بالدقة المعطاة في `--dpi` مع خط القص والطيّات والمناطق الآمنة ومربّع الرمز الشريطي، بروفةً. انظر [سطر الأوامر](/ar/docs/command-line).
+يختار `--print-version` النسخة (الأولى افتراضيًا)، و`--sheet` الفرخ (`cover` أو `jacket` أو `endpaper-front` أو `endpaper-back`). والمسار الذي ينتهي بـ`.png` أو `.jpg` أو `.webp`، أو `--format`، يرسم لوحة واحدة بدل ملف PDF: الغلاف الأمامي، ما لم يسمِّ `--zone` غيرها (`back` أو `spine` أو `flapFront` أو `flapBack`، أو `sheet` للفرخ كله). وتنطبق خيارات PDF (`--color-space` و`--pdfx` و`--profile` وغيرها) كما في `postext pdf`. ومع `--json` تحمل النتيجة مدخل `cover` فيه النسخة والفرخ ومقاساته بالمليمتر (`widthMm` و`heightMm` و`spineMm`)، لمقارنة الكعب المحسوب بكعب المطبعة. ويرسم `--guides` الفرخ كاملًا بالدقة المعطاة في `--dpi` مع خط القص والطيّات والمناطق الآمنة ومربّع الرمز الشريطي، بروفةً. ويرسم `--bleed-guide` تلك البروفة مع حافة النزف أيضًا. انظر [سطر الأوامر](/ar/docs/command-line).
 
 ## من الشيفرة
 
@@ -647,6 +652,7 @@ const pdf = await renderToPdf([doc], {
 - **التصميم**: يركّب `coverPage` قالب صفحة الفرخ، و`coverSource` الـMarkdown الذي يُخرج منه، و`coverZoneBox` مربّع منطقة، و`placeCoverElement` و`coverElementRect` موضع عنصر، و`basicShape` و`pathData` و`flattenCoverPath` أشكاله؛ و`coverSheetNames` و`coverDesignFor` التصميم الذي يأخذه الفرخ، و`withCatalogue` و`expandCatalogueText` صور الفهرس وأسطره.
 - **ملفات التعريف والإعدادات**: `BUILT_IN_BINDING_PROFILES` و`DEFAULT_BINDING_MEASURES` و`DEFAULT_SPINE_TEXT` و`exportProductionProfiles` و`importProductionProfiles` و`readProductionConfig`، الذي يقرأ كتلة `production` من بيانات غير موثوقة ويذكر ما أسقطه.
 - **Folio**: يعطي `folioOfBook` إعدادات Folio بتجليد النسخة الأولى، و`productionFolioBinding` و`folioVersionOf` تجليد نسخة مختارة.
+- **الطباعة عند الطلب**: يذكر `versionSheets(…).spine.source`، وهو في الغلاف المبني عند `cover.sheets.spine.source`، من أين جاء الكعب: `'override'` (القيمة `spineOverride` في النسخة)، أو `'estimate'` (ملف تعريف فيه `spineEstimated`)، أو `'pageCaliper'`، أو `'spineTable'`، أو `'paper'` (ورق الكتاب). ويذكر `isPrintOnDemandProfile` هل ملف التعريف لمنصة: ملف مدمج، أو نسخة منه في الكتاب بمعرّف آخر تُعرف بحقول المنصة التي تحتفظ بها (`pageCaliper` أو `spineTable` أو `spineEstimated` أو `barcodeBox` أو `listing`). ويعطي `coverGuideShapes` أدلة الفرخ بالمليمتر، ويرسمها `paintGuides` على canvas. والفئات هي `GUIDE_FAMILIES` (`trim` و`folds` و`safe` و`barcode` و`bleed`). والنداء الذي لا يسمّي أيًّا منها ينال `DEFAULT_GUIDE_FAMILIES`، أي الأربع الأولى: أما `bleed`، وهي الحافة الخارجية للفرخ، فلا تُرسم إلا عند الطلب. ويفحص `lintListing` بطاقة البيع بقواعد ملف التعريف، ويعيد `listingReading` ما عدّته تلك الفحوص: كل كلمة مفتاحية ببايتاتها وحروفها وحدودها، والوصف بأعداده والجزء الظاهر قبل الطيّ، وكل فحص يخص كلمة مفتاحية مع `index` تلك الكلمة.
 
 ## في ملف `.postext`
 

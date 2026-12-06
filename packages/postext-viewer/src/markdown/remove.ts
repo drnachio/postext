@@ -105,6 +105,25 @@ function removeAcross(r: Read, A: number, i: number, B: number, j: number, ctx: 
 }
 
 /**
+ * Backspace on the empty paragraph that ends a box, after a block of
+ * text: the paragraph goes with the blank line Enter gave it, and the
+ * box's closing fence stands on the line under the text again (#1824).
+ */
+function closeUnderText(r: Read, index: number, ctx: Ctx): Step | null {
+  const prev = r.blocks[index - 1]!;
+  const next = r.blocks[index + 1];
+  if (r.blocks[index]!.text !== '' || next?.type !== 'containerEnd') return null;
+  const m = inlineOf(r.markdown, prev);
+  const i = prev.text.length;
+  const want: Want = {
+    count: r.blocks.length - 1,
+    blocks: [{ index: index - 1, type: prev.type, text: prev.text, anchor: prev.sourceStart }, { index, type: next.type, text: next.text }],
+  };
+  const caret = { at: i > 0 ? m.end[i - 1]! : m.from, bias: 'before' as const, affinity: i > 0 ? 'upstream' as const : 'downstream' as const };
+  return settle(r.markdown, [{ edits: [{ start: lineEnd(r.markdown, prev.sourceEnd), end: next.sourceStart, text: '\n' }], place: atTextIndex(index - 1, i), caret }], want, ctx);
+}
+
+/**
  * Backspace where a block's text starts. A list item, a heading or a
  * quotation first becomes a paragraph; a paragraph joins the text block
  * before it; an empty paragraph after something that is not text (a
@@ -115,7 +134,7 @@ function atStart(r: Read, index: number, ctx: Ctx): Step | null {
   if (b.type === 'listItem' || b.type === 'heading' || b.type === 'blockquote') return toParagraph(r, index, ctx);
   if (b.type !== 'paragraph') return null;
   const prev = r.blocks[index - 1];
-  if (isText(prev)) return removeAcross(r, index - 1, prev.text.length, index, 0, ctx, true);
+  if (isText(prev)) return closeUnderText(r, index, ctx) ?? removeAcross(r, index - 1, prev.text.length, index, 0, ctx, true);
   if (b.text === '') return dropEmpty(r, index, ctx);
   return null;
 }

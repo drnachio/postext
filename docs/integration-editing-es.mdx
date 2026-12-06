@@ -165,6 +165,20 @@ línea se parte justo en su posición. El visor se desplaza lo mínimo para
 que la línea del cursor siga a la vista. `--pv-caret` y `--pv-caret-width`
 fijan su aspecto.
 
+Dentro de una palabra del texto corrido el cursor queda en el borde de cada
+letra, medido con el tipo, el cuerpo y el interletraje con que se pinta la
+palabra: `caretAt` sobre la primera mitad de una letra responde con el
+desplazamiento anterior a ella, y sobre la segunda mitad con el posterior. Un
+guion blando o un espacio de anchura cero que no imprime nada no ocupa sitio:
+los desplazamientos anterior y posterior a él quedan en el mismo lugar. En un
+superíndice o un subíndice el cursor toma la caja del índice, así que la línea
+con que responde `caretRect` es tan alta como el índice y está a su altura.
+Donde un subíndice va debajo de un superíndice (`x~i~^2^`) los dos empiezan en
+el mismo punto de la línea y cada uno tiene sus paradas: `caretAt` los
+distingue por la altura del punto. Un signo que cuelga más allá del final de
+una línea (`cjk.hangingPunctuation`) queda fuera de la caja de su bloque, y un
+punto sobre él responde como uno de la línea.
+
 Un título que pinta un diseño (la banda con la que abre un capítulo, la página
 de una parte, un encabezado dibujado con su propio diseño) recibe el cursor en
 su propia línea, en el carácter, y las teclas lo recorren como un párrafo. El
@@ -371,10 +385,8 @@ palabras de un banco van separadas: un Retroceso donde empieza una palabra no
 se lleva nada, y una palabra se va con su última letra, junto con la barra que
 tiene al lado.
 
-Límites que conviene conocer: un espacio tecleado donde empieza una línea no
-ocupa sitio en un título que un diseño pinta con el compositor de chino y
-japonés; un Retroceso no elimina una imagen, una tabla o una fórmula que
-esté entre dos párrafos.
+Un límite que conviene conocer: un Retroceso no elimina una imagen, una
+tabla o una fórmula que esté entre dos párrafos.
 
 ## El editor de páginas
 
@@ -548,19 +560,19 @@ Medidos en Chrome 158 en un Apple M4, con las comprobaciones del repositorio
     </tr>
     <tr>
       <td>Las mismas dos teclas en un capítulo de 27 páginas</td>
-      <td>35,0 ms y 35,2 ms de mediana</td>
+      <td>26,8 ms y 27,6 ms de mediana</td>
     </tr>
     <tr>
       <td>Las mismas dos teclas en el capítulo de 4 páginas, en una página web que pide un fotograma en cada refresco de la pantalla</td>
       <td>28,0 ms y 24,0 ms de mediana</td>
     </tr>
     <tr>
-      <td>El editor de páginas, de una tecla al fotograma que muestra su letra, en un capítulo de 27 páginas: las teclas maquetadas por adelantado (169 de 200)</td>
-      <td>6,4 ms de mediana, 19,0 ms en el percentil 95</td>
+      <td>El editor de páginas, de una tecla al fotograma que muestra su letra, en un capítulo de 27 páginas: las teclas maquetadas por adelantado (197 de 200)</td>
+      <td>8,3 ms de mediana, 19,6 ms en el percentil 95</td>
     </tr>
     <tr>
-      <td>Lo mismo para las teclas que esperaron al worker (31 de 200)</td>
-      <td>21,9 ms de mediana, 42,8 ms en el percentil 95</td>
+      <td>Lo mismo para las teclas que esperaron al worker (3 de 200)</td>
+      <td>44,3 ms de mediana, 50,5 ms en el percentil 95</td>
     </tr>
     <tr>
       <td>Lo mismo para todas las teclas con <code>ahead: false</code></td>
@@ -579,9 +591,10 @@ capítulo de longitud corriente, más en uno muy largo. El editor de páginas
 acorta ese tiempo para las teclas que dejan su párrafo en las mismas líneas,
 que son la mayoría. Maqueta el párrafo en el hilo de la página con
 `createLayoutAhead`, de `postext`, pinta su zona y deja que la maquetación
-del worker lo confirme. Una tecla que añade o quita una línea, Intro, un
-encabezado y un párrafo que el motor equilibra con su columna esperan al
-worker. En los dos casos, maqueta el capítulo que se está escribiendo y no
+del worker lo confirme. Una tecla que añade o quita una línea, Intro y un
+encabezado esperan al worker. Un párrafo que el motor compuso con una línea
+más o una menos para igualar su columna se maqueta por adelantado con esa
+línea, y espera al worker cuando deja de tenerla. En los dos casos, maqueta el capítulo que se está escribiendo y no
 el libro entero, y da a las compilaciones del worker un `tapesKey` para que
 cada una parta de la anterior.
 
@@ -596,8 +609,8 @@ del visor parpadea con un temporizador, y lleva la clase `pv-off` mientras
 no se dibuja.
 
 Tras Intro o la tecla que une, el worker maqueta un capítulo largo desde la
-página anterior a la tecla hasta el final, no desde su primera página. En el
-capítulo de 27 páginas las dos teclas se pintan en 51,0 ms a un quinto del
+página anterior a la tecla hasta la primera página que sale como estaba, y
+toma las siguientes de la maquetación anterior. En el capítulo de 27 páginas las dos teclas se pintan en 23,4 ms a un quinto del
 capítulo, en 35,0 ms a la mitad y en 25,4 ms a cuatro quintos.
 
 ## Navegadores

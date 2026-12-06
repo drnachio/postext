@@ -158,6 +158,19 @@ a word and a triple click a paragraph.
 offset. The viewer scrolls by the least that keeps the caret's line in view.
 `--pv-caret` and `--pv-caret-width` set its look.
 
+Inside a word of the running text the caret stands at the edge of each letter,
+measured in the face, the size and the tracking the word is painted in:
+`caretAt` on the first half of a letter answers the offset before it, on its
+second half the one after. A soft hyphen or a zero-width space that prints
+nothing takes no room: the offsets before it and after it stand at the same
+place. In a superscript or a subscript the caret takes the box of the script,
+so the line `caretRect` answers is as tall as the script and stands at its
+height. Where a subscript is set under a superscript (`x~i~^2^`) the two begin
+at the same place along the line and each has its own stops: `caretAt` tells
+them by the height of the point. A mark hung past the end of a line
+(`cjk.hangingPunctuation`) stands outside its block's box, and a point on it
+answers as a point on the line does.
+
 A title a design paints (the band a chapter opens with, a part's page, a
 heading drawn in its own design) takes the caret on its own line, at the
 character, and the keys walk it like a paragraph. The number and the label the
@@ -351,10 +364,8 @@ before the box, and a chip goes with its last letter. The words of a bank
 stand apart: a Backspace where a word begins takes nothing, and a word goes
 with its last letter, the bar beside it too.
 
-Limits to know of: a space typed where a line begins takes no room in a
-title a design paints with the Chinese and Japanese composer; a Backspace
-does not remove a picture, a table or a formula that stands between two
-paragraphs.
+A limit to know of: a Backspace does not remove a picture, a table or a
+formula that stands between two paragraphs.
 
 ## The page editor
 
@@ -523,19 +534,19 @@ Measured in Chrome 158 on an Apple M4, with the checks of the repository
     </tr>
     <tr>
       <td>The same two keys on a 27-page chapter</td>
-      <td>35.0 ms and 35.2 ms at the median</td>
+      <td>26.8 ms and 27.6 ms at the median</td>
     </tr>
     <tr>
       <td>The same two keys on the 4-page chapter, in a web page that asks for a frame on every refresh of the screen</td>
       <td>28.0 ms and 24.0 ms at the median</td>
     </tr>
     <tr>
-      <td>The page editor, from a key to the frame that shows its letter, on a 27-page chapter: the keys laid out ahead (169 of 200)</td>
-      <td>6.4 ms at the median, 19.0 ms at the 95th percentile</td>
+      <td>The page editor, from a key to the frame that shows its letter, on a 27-page chapter: the keys laid out ahead (197 of 200)</td>
+      <td>8.3 ms at the median, 19.6 ms at the 95th percentile</td>
     </tr>
     <tr>
-      <td>The same for the keys that waited for the worker (31 of 200)</td>
-      <td>21.9 ms at the median, 42.8 ms at the 95th percentile</td>
+      <td>The same for the keys that waited for the worker (3 of 200)</td>
+      <td>44.3 ms at the median, 50.5 ms at the 95th percentile</td>
     </tr>
     <tr>
       <td>The same for every key with <code>ahead: false</code></td>
@@ -554,10 +565,12 @@ length, more on a very long one. The page editor shortens that for the keys
 that leave their paragraph on the same lines, which are most of them. It
 lays the paragraph out on the page's thread with `createLayoutAhead` of
 `postext`, paints its area, and lets the worker's layout confirm it. A key
-that adds or takes a line, Enter, a heading, and a paragraph the engine
-balances against its column wait for the worker. In either case, lay out
-the chapter being written and not the whole book, and give the worker's
-builds a `tapesKey` so that it starts each one from the last.
+that adds or takes a line, Enter and a heading wait for the worker. A
+paragraph the engine set a line longer or shorter to level its column is
+laid out ahead with that line, and waits for the worker once it no longer
+holds it. In either case, lay out the chapter being written and not the
+whole book, and give the worker's builds a `tapesKey` so that it starts
+each one from the last.
 
 Enter and the key that joins two paragraphs always wait for the worker, and
 what else the web page does decides for how long. After a key, Chrome holds
@@ -569,9 +582,10 @@ viewer's caret blinks by a timer for that reason, and carries the class
 `pv-off` while it is not drawn.
 
 After Enter or the key that joins, the worker lays a long chapter out from
-the page before the key to its end, not from its first page. On the 27-page
-chapter the two keys are painted in 51.0 ms a fifth of the way in, in 35.0
-ms halfway and in 25.4 ms four fifths of the way in.
+the page before the key to the first page that comes out as it was, and
+takes the pages after it from the layout before. On the 27-page chapter the
+two keys are painted in 23.4 ms a fifth of the way in, in 35.0 ms halfway
+and in 25.4 ms four fifths of the way in.
 
 ## Browsers
 

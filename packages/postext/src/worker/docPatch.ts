@@ -5,7 +5,8 @@
 // puts the document together from the one it holds.
 
 import type { VDTDocument } from '../vdt.js';
-import { SOURCE_KEYS, moveSourcePlaces, movesMadeOn } from '../pipeline/build/passMade.js';
+import { SOURCE_KEYS, moveSourcePlaces, movesMadeOn, type Move } from '../pipeline/build/passMade.js';
+import { renumberCopy } from '../pipeline/build/passRenumber.js';
 
 /** The pages and blocks of the document last sent, as the worker holds
  *  them, and the number it was sent under. */
@@ -14,9 +15,6 @@ export interface SentDocument {
   pages: readonly object[];
   blocks: readonly object[];
 }
-
-/** A move of the places in the source: those at or after `at`, by `delta`. */
-interface Move { at: number; delta: number }
 
 /** A document as it differs from the one sent under `base`. */
 export interface DocumentPatch {
@@ -50,7 +48,7 @@ export function makeDocumentPatch(doc: VDTDocument, sent: SentDocument): Documen
   const note = (object: object, kind: 'pages' | 'blocks', at: number): void => {
     const made = movesMadeOn(object);
     if (!made || made.length === 0) return;
-    const key = made.map((m) => `${m.at}:${m.delta}`).join(',');
+    const key = made.map((m) => (m.blocks ? `b${m.blocks.cut}:${m.blocks.tail}:${m.blocks.shift}:${m.blocks.idCut}:${m.blocks.idTail}:${m.blocks.idShift}` : `${m.at}:${m.delta}`)).join(',');
     let entry = moves.get(key);
     if (!entry) moves.set(key, (entry = { list: made, pages: [], blocks: [] }));
     entry[kind].push(at);
@@ -177,8 +175,15 @@ export function makePatch(doc: VDTDocument, sent: SentDocument, rested: boolean,
  */
 export function applyDocumentPatch(patch: DocumentPatch, base: VDTDocument): VDTDocument {
   for (const { list, pages, blocks } of patch.moves) {
-    for (const { at, delta } of list) {
+    for (const { at, delta, blocks: renumber } of list) {
       const seen = new Set<object>();
+      // An edit that made a block or took one (#1824): the blocks after it
+      // have other numbers, on the pages kept from before as well.
+      if (renumber) {
+        for (const i of pages) renumberCopy(base.pages[i], renumber, seen);
+        for (const i of blocks) renumberCopy(base.blocks[i], renumber, seen);
+        continue;
+      }
       for (const i of pages) moveSourcePlaces(base.pages[i], at, delta, seen);
       for (const i of blocks) moveSourcePlaces(base.blocks[i], at, delta, seen);
     }

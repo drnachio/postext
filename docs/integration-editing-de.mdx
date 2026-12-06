@@ -166,6 +166,21 @@ seinem Offset eine Zeile umbricht. Der Betrachter scrollt nur so weit, wie
 nötig ist, damit die Zeile des Cursors im Bild bleibt. `--pv-caret` und
 `--pv-caret-width` bestimmen sein Aussehen.
 
+Innerhalb eines Wortes im Fließtext steht der Cursor an der Kante jedes
+Buchstabens, gemessen in der Schrift, der Größe und der Laufweite, in der das
+Wort gemalt wird: `caretAt` auf der ersten Hälfte eines Buchstabens antwortet
+mit dem Offset davor, auf der zweiten Hälfte mit dem danach. Ein bedingter
+Trennstrich oder ein Leerzeichen ohne Breite, das nichts druckt, nimmt keinen
+Platz ein: Die Offsets davor und danach stehen an derselben Stelle. In einem
+hoch- oder tiefgestellten Text nimmt der Cursor dessen Kasten: Die Linie, mit
+der `caretRect` antwortet, ist so hoch wie dieser Text und steht auf seiner
+Höhe. Wo ein tiefgestellter Text unter einem hochgestellten steht (`x~i~^2^`),
+beginnen beide an derselben Stelle der Zeile, und jeder hat seine eigenen
+Halte für den Cursor: `caretAt` unterscheidet sie an der Höhe des Punkts. Ein
+Zeichen, das über das Zeilenende hinaus hängt (`cjk.hangingPunctuation`),
+steht außerhalb des Kastens seines Blocks, und ein Punkt darauf antwortet wie
+ein Punkt der Zeile.
+
 Ein Titel, den ein Design zeichnet (das Band, mit dem ein Kapitel beginnt, die
 Seite eines Teils, eine Überschrift in ihrem eigenen Design), erhält den
 Cursor in seiner eigenen Zeile, am Zeichen, und die Tasten durchlaufen ihn wie
@@ -375,10 +390,8 @@ geht mit seinem letzten Buchstaben. Die Wörter eines Wortkastens stehen für
 sich: Eine Rücktaste am Anfang eines Worts nimmt nichts, und ein Wort geht mit
 seinem letzten Buchstaben, samt dem Strich daneben.
 
-Grenzen, die Sie kennen sollten: Ein am Anfang einer Zeile getipptes
-Leerzeichen nimmt in einem Titel, den ein Design mit dem Setzer für
-Chinesisch und Japanisch zeichnet, keinen Platz ein; eine Rücktaste entfernt
-kein Bild, keine Tabelle und keine Formel, die zwischen zwei Absätzen steht.
+Eine Grenze, die Sie kennen sollten: Eine Rücktaste entfernt kein Bild,
+keine Tabelle und keine Formel, die zwischen zwei Absätzen steht.
 
 ## Der Seiteneditor
 
@@ -555,19 +568,19 @@ Gemessen in Chrome 158 auf einem Apple M4, mit den Prüfungen des Repositorys
     </tr>
     <tr>
       <td>Dieselben zwei Tasten in einem Kapitel mit 27 Seiten</td>
-      <td>35,0 ms und 35,2 ms im Median</td>
+      <td>26,8 ms und 27,6 ms im Median</td>
     </tr>
     <tr>
       <td>Dieselben zwei Tasten im Kapitel mit 4 Seiten, auf einer Webseite, die bei jeder Bildwiederholung einen Frame anfordert</td>
       <td>28,0 ms und 24,0 ms im Median</td>
     </tr>
     <tr>
-      <td>Der Seiteneditor, von einer Taste bis zu dem Frame, der ihren Buchstaben zeigt, in einem Kapitel mit 27 Seiten: die vorab gesetzten Tasten (169 von 200)</td>
-      <td>6,4 ms im Median, 19,0 ms im 95. Perzentil</td>
+      <td>Der Seiteneditor, von einer Taste bis zu dem Frame, der ihren Buchstaben zeigt, in einem Kapitel mit 27 Seiten: die vorab gesetzten Tasten (197 von 200)</td>
+      <td>8,3 ms im Median, 19,6 ms im 95. Perzentil</td>
     </tr>
     <tr>
-      <td>Dasselbe für die Tasten, die auf den Worker gewartet haben (31 von 200)</td>
-      <td>21,9 ms im Median, 42,8 ms im 95. Perzentil</td>
+      <td>Dasselbe für die Tasten, die auf den Worker gewartet haben (3 von 200)</td>
+      <td>44,3 ms im Median, 50,5 ms im 95. Perzentil</td>
     </tr>
     <tr>
       <td>Dasselbe für jede Taste mit <code>ahead: false</code></td>
@@ -588,8 +601,10 @@ verkürzt das für die Tasten, die ihren Absatz auf denselben Zeilen lassen,
 und das sind die meisten. Er setzt den Absatz mit `createLayoutAhead` aus
 `postext` im Hauptthread der Seite, malt dessen Fläche, und das Layout des
 Workers bestätigt es. Eine Taste, die eine Zeile hinzufügt oder wegnimmt, die
-Eingabetaste, eine Überschrift und ein Absatz, den die Engine gegen seine
-Spalte ausgleicht, warten auf den Worker. Setzen Sie in beiden Fällen das
+Eingabetaste und eine Überschrift warten auf den Worker. Ein Absatz, den die
+Engine eine Zeile länger oder kürzer gesetzt hat, um seine Spalte
+auszugleichen, wird mit dieser Zeile im Voraus gesetzt und wartet auf den
+Worker, sobald er sie nicht mehr hält. Setzen Sie in beiden Fällen das
 Kapitel, an dem geschrieben wird, und nicht das ganze Buch, und geben Sie den
 Builds des Workers einen `tapesKey`, damit er jeden vom vorigen aus beginnt.
 
@@ -604,9 +619,10 @@ jemand schreibt. Deshalb blinkt der Cursor des Betrachters über einen Timer
 und trägt die Klasse `pv-off`, solange er nicht gezeichnet wird.
 
 Nach der Eingabetaste oder der Taste, die zwei Absätze verbindet, setzt der
-Worker ein langes Kapitel von der Seite vor der Taste bis zum Ende, nicht
-von seiner ersten Seite an. Im Kapitel mit 27 Seiten sind die beiden Tasten
-nach einem Fünftel des Kapitels in 51,0 ms gemalt, in der Mitte in 35,0 ms
+Worker ein langes Kapitel von der Seite vor der Taste bis zur ersten Seite,
+die so herauskommt, wie sie war, und übernimmt die folgenden aus dem Layout
+davor. Im Kapitel mit 27 Seiten sind die beiden Tasten
+nach einem Fünftel des Kapitels in 23,4 ms gemalt, in der Mitte in 35,0 ms
 und nach vier Fünfteln in 25,4 ms.
 
 ## Browser

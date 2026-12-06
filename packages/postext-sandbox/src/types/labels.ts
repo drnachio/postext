@@ -6592,6 +6592,7 @@ export interface SandboxLabels {
   coverGuideFolds: string;
   coverGuideSafe: string;
   coverGuideBarcode: string;
+  coverGuideBleed: string;
   coverSheet: string;
   coverSheetCover: string;
   coverSheetCase: string;
@@ -6644,6 +6645,10 @@ export interface SandboxLabels {
   coverCheckListingDescriptionLong: string;
   coverCheckListingTag: string;
   coverCheckListingLink: string;
+  coverCheckListingKeywordChars: string;
+  coverCheckListingLineLong: string;
+  coverCheckListingDescriptionBytes: string;
+  coverCheckListingDescriptionShort: string;
   coverListing: string;
   coverListingIntro: string;
   coverListingKeywords: string;
@@ -6651,6 +6656,7 @@ export interface SandboxLabels {
   coverListingNoKeywords: string;
   coverListingDescription: string;
   coverListingChars: string;
+  coverListingLine: string;
   coverListingFold: string;
   coverListingNoDescription: string;
   coverCheckTextBoxName: string;

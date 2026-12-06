@@ -9,7 +9,7 @@ import { type FloatAlignState, lineUpFloats, settleFloatPads, holdsSettled } fro
 import { resolveBandCapsGen, resolveTrailingCapsGen } from '../columns/bandCaps.js';
 import { type CitingPageState, now, MAX_CITING_PAGE_ROUNDS } from './drivers.js';
 import { buildDocumentPass } from './pass.js';
-import { floatPagesOf } from './passHelpers.js';
+import { floatPagesOf, seededHints } from './passHelpers.js';
 import { pullFloatsToCitation, withPull, pullHeld } from './floatPull.js';
 import { markGridRefusals } from './gridRefusals.js';
 import { type BuildDocumentOptions, type PassHints, type PassResult, BOX_ROOM_EPS_PX } from './passTypes.js';
@@ -53,7 +53,7 @@ export function* buildDocumentBalanced(
     passIndex++;
     const started = onPass ? now() : 0;
     const given: PassHints = {
-      ...hints,
+      ...seededHints(hints),
       captionUnder,
       ...(align.pads.size > 0 ? { floatPads: align.pads } : {}),
       ...(footnoteNumbers ? { footnoteNumbers } : {}),

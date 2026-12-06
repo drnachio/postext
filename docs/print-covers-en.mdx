@@ -509,13 +509,15 @@ A book's own profile can take the same rules. They are optional, and a copy of a
 
 ### The wrap, the guides and a proof
 
-The Cover panel's **Sheet** section gives the sheet's measures as a print-on-demand calculator does: the page count, the whole sheet, the spine and each panel, in millimetres, inches or pixels at 300 DPI. **Show guides** draws the trim, the folds and panel edges, the safe areas and the barcode box over the sheet, each family with its own switch, so the design can be checked against the platform's template without the designer open.
+The Cover panel's **Sheet** section gives the sheet's measures as a print-on-demand calculator does: the page count, the whole sheet, the spine and each panel, in millimetres, inches or pixels at 300 DPI. **Show guides** draws the trim, the folds and panel edges, the safe areas and the barcode box over the sheet, each family with its own switch, so the design can be checked against the platform's template without the designer open. A fifth switch, **Bleed edge**, draws the sheet's outer edge, where the bleed ends. It is off until switched on, so the sheet and the proof show the other four unless it is asked for.
 
 **Proof PNG**, under **Files for the printer**, writes the whole sheet at 300 DPI with the guides that are switched on painted over it. Put it next to the platform's template to compare. The command line writes the same proof with `--guides`:
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
+
+With `--bleed-guide` the proof also has the bleed edge.
 
 ### The book's listing
 
@@ -539,7 +541,9 @@ description: <p>On an island with one road and one light, the keeper has gone mi
 - A keyword that repeats another one (the store matches plurals and capitals), one that only repeats words of the title or the author, and one with a claim or a programme name the platform does not allow (`bestseller`, `#1`, `Kindle Unlimited`…).
 - A description over its length (KDP: 4,000 characters, tags included), a tag the platform does not take (KDP takes `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`), and a web or e-mail address.
 
-The Cover panel's **Retail listing** section shows the keywords with their size in bytes, and the description with what a phone shows before its **Read more** link. The keywords also go into the EPUB, one `dc:subject` each. A profile of the book can carry its own rules in `listing`: `platform` (the name the checks give), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) and `bannedTerms`.
+The Cover panel's **Retail listing** section shows the keywords with their size in bytes, and the description with what a phone shows before its **Read more** link. The keywords also go into the EPUB, one `dc:subject` each. A profile of the book can carry its own rules in `listing`: `platform` (the name the checks give), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) and `bannedTerms`.
+
+IngramSpark and Lulu publish rules for the listing too, and `postext/production` holds them as `INGRAM_LISTING` and `LULU_LISTING`. IngramSpark counts the keywords as one line joined by semicolons, 500 characters at most (`keywords.maxLineChars`), and takes a full description of 4,000 bytes (`description.maxBytes`) with the tags `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` and `ul`. Lulu takes keywords under 50 characters (`keywords.maxChars`: 49), a description of at least 50 characters without counting spaces (`description.minChars`) and no HTML tag. The figures were read in each platform's help pages in December 2026. The built-in IngramSpark and Lulu profiles do not carry these rules, so a book that was already checked gets the same checks: set them in the `listing` of a profile of the book, or ask for them from code with `listingRulesOf(profile)`.
 
 ## The checks
 
@@ -570,6 +574,7 @@ Building a cover reports what it could not do as asked. The Sandbox shows them i
     <tr><td><code>coverBarcodeZoneBusy</code></td><td>Items of the design stand in the platform's barcode box, which will cover them.</td></tr>
     <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>The listing's keywords break the platform's rules (<a href="#the-books-listing">The book's listing</a>).</td></tr>
     <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>The listing's description is too long, uses a tag the platform does not take, or holds an address.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>On a platform that counts them so: a keyword over its size in characters, the keywords in one line over theirs, a description over its size in bytes, or one under its shortest length.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>The book has no such version, or the version no such sheet.</td></tr>
   </tbody>
 </table>
@@ -608,7 +613,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` chooses the version (the first by default), `--sheet` the sheet (`cover`, `jacket`, `endpaper-front` or `endpaper-back`). A path ending in `.png`, `.jpg` or `.webp`, or `--format`, paints one panel instead of the PDF: the front cover unless `--zone` names another (`back`, `spine`, `flapFront`, `flapBack`, or `sheet` for the whole). The PDF options (`--color-space`, `--pdfx`, `--profile` and the rest) apply as for `postext pdf`. With `--json`, the result carries a `cover` entry with the version, the sheet and its measures in mm (`widthMm`, `heightMm`, `spineMm`), to compare the calculated spine with the printer's. `--guides` paints the whole sheet at the given `--dpi` with its trim, folds, safe areas and barcode box, as a proof. See [Command line](/en/docs/command-line).
+`--print-version` chooses the version (the first by default), `--sheet` the sheet (`cover`, `jacket`, `endpaper-front` or `endpaper-back`). A path ending in `.png`, `.jpg` or `.webp`, or `--format`, paints one panel instead of the PDF: the front cover unless `--zone` names another (`back`, `spine`, `flapFront`, `flapBack`, or `sheet` for the whole). The PDF options (`--color-space`, `--pdfx`, `--profile` and the rest) apply as for `postext pdf`. With `--json`, the result carries a `cover` entry with the version, the sheet and its measures in mm (`widthMm`, `heightMm`, `spineMm`), to compare the calculated spine with the printer's. `--guides` paints the whole sheet at the given `--dpi` with its trim, folds, safe areas and barcode box, as a proof. `--bleed-guide` paints that proof with the bleed edge too. See [Command line](/en/docs/command-line).
 
 ## From code
 
@@ -647,6 +652,7 @@ The rest of the module exposes each step:
 - **The design**: `coverPage` composes a sheet's page template, `coverSource` the Markdown it is laid out from, `coverZoneBox` a zone's box, `placeCoverElement` and `coverElementRect` an item's place, `basicShape`, `pathData` and `flattenCoverPath` its shapes; `coverSheetNames` and `coverDesignFor` the design a sheet takes, and `withCatalogue` and `expandCatalogueText` the catalogue's pictures and lines.
 - **Profiles and settings**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` and `readProductionConfig`, which reads a `production` block from untrusted data and reports what it dropped.
 - **Folio**: `folioOfBook` gives the Folio settings with the first version's binding, and `productionFolioBinding` and `folioVersionOf` a chosen version's.
+- **Print on demand**: `versionSheets(…).spine.source`, which a built cover has at `cover.sheets.spine.source`, says where the spine came from: `'override'` (the version's `spineOverride`), `'estimate'` (a profile with `spineEstimated`), `'pageCaliper'`, `'spineTable'` or `'paper'` (the book's paper). `isPrintOnDemandProfile` says whether a profile is a platform's: a built-in one, or a book's copy under another id, known by the platform fields the copy keeps (`pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` or `listing`). `coverGuideShapes` gives a sheet's guides in mm and `paintGuides` draws them on a canvas. The families are `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`). A call that names none gets `DEFAULT_GUIDE_FAMILIES`, the first four: `bleed`, the sheet's outer edge, is drawn only when asked for. `lintListing` checks a listing against a profile's rules, and `listingReading` returns what those checks counted: each keyword with its bytes, its characters and its limits, the description with its counts and the part shown before the fold, and each check about one keyword with the `index` of that keyword.
 
 ## In a `.postext` file
 

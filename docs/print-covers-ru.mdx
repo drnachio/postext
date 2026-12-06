@@ -509,13 +509,15 @@ KDP печатает свой штрихкод в белом поле на за�
 
 ### Размеры листа, направляющие и пробный оттиск
 
-Раздел **Лист** панели «Обложка» показывает размеры листа так же, как калькулятор платформы печати по требованию: число страниц, весь лист, корешок и каждую панель в миллиметрах, дюймах или пикселях при 300 dpi. **Показать направляющие** рисует поверх листа обрез, сгибы и края панелей, безопасные зоны и поле штрихкода, у каждой группы свой переключатель. Так дизайн можно сверить с шаблоном платформы, не открывая редактор.
+Раздел **Лист** панели «Обложка» показывает размеры листа так же, как калькулятор платформы печати по требованию: число страниц, весь лист, корешок и каждую панель в миллиметрах, дюймах или пикселях при 300 dpi. **Показать направляющие** рисует поверх листа обрез, сгибы и края панелей, безопасные зоны и поле штрихкода, у каждой группы свой переключатель. Так дизайн можно сверить с шаблоном платформы, не открывая редактор. Пятый переключатель, **Край вылета**, рисует внешний край листа, где кончается вылет. Он выключен, пока его не включат, поэтому лист и пробный оттиск показывают остальные четыре группы, если его не запросили.
 
 **Пробный PNG** в разделе **Файлы для типографии** записывает весь лист при 300 dpi с включёнными направляющими поверх. Положите его рядом с шаблоном платформы и сравните. Из командной строки тот же пробный оттиск пишет `--guides`:
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
+
+С `--bleed-guide` на пробном оттиске есть и край вылета.
 
 ### Карточка книги в магазине
 
@@ -539,7 +541,9 @@ description: <p>On an island with one road and one light, the keeper has gone mi
 - О ключевом слове, которое повторяет другое (магазин не различает множественное число и регистр), о слове, которое лишь повторяет слова из названия или имени автора, и о слове с рекламным обещанием или названием программы, которых платформа не допускает (`bestseller`, `#1`, `Kindle Unlimited`…).
 - Об описании длиннее предела (KDP: 4000 знаков вместе с тегами), о теге, которого платформа не принимает (KDP принимает `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`), и об адресе сайта или электронной почты.
 
-Раздел **Карточка в магазине** панели «Обложка» показывает ключевые слова с их размером в байтах и описание с той частью, которую телефон показывает до ссылки «Читать дальше». Ключевые слова попадают и в EPUB, каждое в свой `dc:subject`. Профиль книги может нести собственные правила в `listing`: `platform` (название, которое приводят проверки), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) и `bannedTerms`.
+Раздел **Карточка в магазине** панели «Обложка» показывает ключевые слова с их размером в байтах и описание с той частью, которую телефон показывает до ссылки «Читать дальше». Ключевые слова попадают и в EPUB, каждое в свой `dc:subject`. Профиль книги может нести собственные правила в `listing`: `platform` (название, которое приводят проверки), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) и `bannedTerms`.
+
+IngramSpark и Lulu тоже публикуют правила для карточки, и в `postext/production` они есть как `INGRAM_LISTING` и `LULU_LISTING`. IngramSpark считает ключевые слова одной строкой через точку с запятой, не длиннее 500 знаков (`keywords.maxLineChars`), и принимает полное описание в 4000 байт (`description.maxBytes`) с тегами `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` и `ul`. Lulu принимает ключевые слова короче 50 знаков (`keywords.maxChars`: 49), описание не короче 50 знаков без учёта пробелов (`description.minChars`) и ни одного тега HTML. Цифры взяты со страниц справки каждой платформы в декабре 2026 года. Встроенные профили IngramSpark и Lulu этих правил не несут, так что книга, которая уже проверялась, получает те же проверки: задайте их в `listing` профиля книги или запросите из кода через `listingRulesOf(profile)`.
 
 ## Проверки
 
@@ -570,6 +574,7 @@ description: <p>On an island with one road and one light, the keeper has gone mi
     <tr><td><code>coverBarcodeZoneBusy</code></td><td>Элементы дизайна стоят в поле штрихкода платформы, и оно их закроет.</td></tr>
     <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Ключевые слова карточки нарушают правила платформы (<a href="#карточка-книги-в-магазине">Карточка книги в магазине</a>).</td></tr>
     <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>Описание в карточке слишком длинное, в нём есть тег, которого платформа не принимает, или адрес.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>На платформе, которая считает так: ключевое слово длиннее допустимого в знаках, ключевые слова одной строкой длиннее допустимого, описание больше допустимого в байтах или короче наименьшей длины.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>В книге нет такой версии или в версии нет такого листа.</td></tr>
   </tbody>
 </table>
@@ -608,7 +613,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` выбирает версию (по умолчанию первую), `--sheet` — лист (`cover`, `jacket`, `endpaper-front` или `endpaper-back`). Путь на `.png`, `.jpg` или `.webp` либо `--format` рисует вместо PDF одну панель: переднюю сторону, если `--zone` не называет другую (`back`, `spine`, `flapFront`, `flapBack` или `sheet` — весь лист). Параметры PDF (`--color-space`, `--pdfx`, `--profile` и остальные) действуют как для `postext pdf`. С `--json` в результате есть запись `cover` с версией, листом и его размерами в мм (`widthMm`, `heightMm`, `spineMm`), чтобы сравнить расчётный корешок с типографским. `--guides` рисует весь лист при заданном `--dpi` с обрезом, сгибами, безопасными зонами и полем штрихкода, как пробный оттиск. См. [Командная строка](/ru/docs/command-line).
+`--print-version` выбирает версию (по умолчанию первую), `--sheet` — лист (`cover`, `jacket`, `endpaper-front` или `endpaper-back`). Путь на `.png`, `.jpg` или `.webp` либо `--format` рисует вместо PDF одну панель: переднюю сторону, если `--zone` не называет другую (`back`, `spine`, `flapFront`, `flapBack` или `sheet` — весь лист). Параметры PDF (`--color-space`, `--pdfx`, `--profile` и остальные) действуют как для `postext pdf`. С `--json` в результате есть запись `cover` с версией, листом и его размерами в мм (`widthMm`, `heightMm`, `spineMm`), чтобы сравнить расчётный корешок с типографским. `--guides` рисует весь лист при заданном `--dpi` с обрезом, сгибами, безопасными зонами и полем штрихкода, как пробный оттиск. `--bleed-guide` рисует тот же оттиск ещё и с краем вылета. См. [Командная строка](/ru/docs/command-line).
 
 ## Из кода
 
@@ -647,6 +652,7 @@ const pdf = await renderToPdf([doc], {
 - **Дизайн**: `coverPage` составляет шаблон страницы листа, `coverSource` — Markdown, из которого он верстается, `coverZoneBox` — рамку зоны, `placeCoverElement` и `coverElementRect` — место элемента, `basicShape`, `pathData` и `flattenCoverPath` — его фигуры; `coverSheetNames` и `coverDesignFor` — дизайн, который берёт лист, а `withCatalogue` и `expandCatalogueText` — картинки и строки каталога.
 - **Профили и настройки**: `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` и `readProductionConfig`, который читает блок `production` из недоверенных данных и сообщает, что отбросил.
 - **Folio**: `folioOfBook` даёт настройки Folio с переплётом первой версии, а `productionFolioBinding` и `folioVersionOf` — выбранной.
+- **Печать по требованию**: `versionSheets(…).spine.source`, у собранной обложки это `cover.sheets.spine.source`, говорит, откуда взят корешок: `'override'` (`spineOverride` версии), `'estimate'` (профиль с `spineEstimated`), `'pageCaliper'`, `'spineTable'` или `'paper'` (бумага книги). `isPrintOnDemandProfile` говорит, принадлежит ли профиль платформе: встроенный или копия в книге под другим id, которая узнаётся по сохранённым полям платформы (`pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` или `listing`). `coverGuideShapes` даёт направляющие листа в мм, а `paintGuides` рисует их на canvas. Группы перечислены в `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`). Вызов, который не называет ни одной, получает `DEFAULT_GUIDE_FAMILIES`, первые четыре: `bleed`, внешний край листа, рисуется только по запросу. `lintListing` проверяет карточку по правилам профиля, а `listingReading` возвращает то, что эти проверки насчитали: каждое ключевое слово с его байтами, знаками и пределами, описание с его подсчётами и частью, видной до сворачивания, и каждую проверку о ключевом слове с `index` этого слова.
 
 ## В файле `.postext`
 

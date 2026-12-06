@@ -3,6 +3,7 @@
 import { type BoundingBox, type VDTPage, type VDTLineSegment, type VDTBlock, type VDTLine, lineTextAlign } from '../../vdt.js';
 import type { SourceMapOptions, SourceElement } from '../sourceMap.js';
 import { segmentPlainLength } from '../../paint/segmentPlainLength.js';
+import { plainSpans } from '../../geometry/segmentText.js';
 
 /** The file a source reference names: its name and, for text of another
  *  chapter, which one. */
@@ -62,7 +63,12 @@ interface PlacedSegment {
   x: number;
   width: number;
   plainStart: number;
+  /** The plain characters it prints. */
   plainLen: number;
+  /** When the segment holds characters its line does not print: for each
+   *  plain offset into it, how many of the characters before it are printed
+   *  (`PlainSpan.printed`). */
+  printed?: number[];
 }
 
 function placeSegments(block: VDTBlock, line: VDTLine): PlacedSegment[] {
@@ -95,13 +101,53 @@ function placeSegments(block: VDTBlock, line: VDTLine): PlacedSegment[] {
   }
   const out: PlacedSegment[] = [];
   const dropTrailing = line.hyphenated === true && line.hardHyphen !== true;
+  // Where each segment stands when the line leaves a character unprinted
+  // (#1837), as the caret geometry counts them.
+  const spans = line.unprinted && line.unprinted.length > 0 ? plainSpans(line) : undefined;
   let cum = 0;
   segs.forEach((seg, i) => {
-    const plainLen = segmentPlainLength(seg, i === segs.length - 1 && dropTrailing, i === 0 && line.repeatedHyphen === true);
-    out.push({ seg, index: i, x: xs[i]!, width: widths[i]!, plainStart: cum, plainLen });
+    const span = spans?.[i];
+    const plainLen = span ? span.count : segmentPlainLength(seg, i === segs.length - 1 && dropTrailing, i === 0 && line.repeatedHyphen === true);
+    out.push({ seg, index: i, x: xs[i]!, width: widths[i]!, plainStart: span ? span.start : cum, plainLen, ...(span?.printed ? { printed: span.printed } : {}) });
     cum += plainLen;
   });
   return out;
+}
+
+/** The plain offset, into the segment, of the `k`-th character it prints:
+ *  past the ones before it the line does not print. */
+function plainOfPrinted(p: PlacedSegment, k: number): number {
+  const before = p.printed;
+  if (!before) return k;
+  // Past its last printed character: the plain characters that follow it.
+  if (k >= p.plainLen) return plainOfPrinted(p, p.plainLen - 1) + 1 + (k - p.plainLen);
+  // `before[w]` counts the printed characters ahead of offset `w`: the
+  // `k`-th one stands at the last offset that has `k` of them ahead.
+  let w = k;
+  while (before[w + 1]! <= k) w++;
+  return w;
+}
+
+/** A soft hyphen or a zero-width space a segment keeps in its text. */
+const ZERO_WIDTH = /[\u00ad\u200b]/;
+
+/** Which of the `n` characters a segment prints stands `frac` of the way
+ *  along it: an even share of its width each, and none for a soft hyphen
+ *  or a zero-width space the segment keeps, which has no width. */
+function printedAt(seg: VDTLineSegment, n: number, frac: number, dropLead: boolean, dropTail: boolean): number {
+  const even = Math.min(n - 1, Math.floor(frac * n));
+  if (!ZERO_WIDTH.test(seg.text)) return even;
+  const added = new Set<number>(seg.kashida ?? []);
+  const from = dropLead && seg.text.startsWith('-') ? 1 : 0;
+  const to = seg.text.length - (dropTail && seg.text.endsWith('-') ? 1 : 0);
+  const wide: number[] = [];
+  let k = 0;
+  for (let j = from; j < to; j++) {
+    if (added.has(j)) continue;
+    if (!ZERO_WIDTH.test(seg.text[j]!)) wide.push(k);
+    k++;
+  }
+  return k === n && wide.length > 0 ? wide[Math.min(wide.length - 1, Math.floor(frac * wide.length))]! : even;
 }
 
 /** The source offset of plain character `plain` (block-relative, its
@@ -130,7 +176,7 @@ export function glyphAt(block: VDTBlock, line: VDTLine, x: number): { start: num
   const seg = hit.seg;
   const along = Math.max(0, Math.min(hit.width, x - hit.x));
   const rtl = seg.rtl === true;
-  const plainOf = (k: number) => line.plainStart! + hit.plainStart + k;
+  const plainOf = (k: number) => line.plainStart! + hit.plainStart + plainOfPrinted(hit, k);
   // A chip: the character of its words under `x`, through its own map.
   if (seg.chip) {
     const chipAt = sourceOfPlain(block, plainOf(0));
@@ -169,7 +215,8 @@ export function glyphAt(block: VDTBlock, line: VDTLine, x: number): { start: num
     return { start: at, end: next !== undefined && next > at ? next : at + 1, plain: plainOf(0) };
   }
   const frac = hit.width > 0 ? Math.max(0, Math.min(0.9999, along / hit.width)) : 0;
-  const k = Math.min(hit.plainLen - 1, Math.floor((rtl ? 1 - frac : frac) * hit.plainLen));
+  const last = hit.index === (line.segments?.length ?? 0) - 1;
+  const k = printedAt(seg, hit.plainLen, rtl ? 1 - frac : frac, hit.index === 0 && line.repeatedHyphen === true, last && line.hyphenated === true && line.hardHyphen !== true);
   const at = sourceOfPlain(block, plainOf(k));
   if (at === undefined) return undefined;
   return { start: at, end: at + 1, plain: plainOf(k) };

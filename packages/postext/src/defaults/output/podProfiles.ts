@@ -30,6 +30,74 @@ export const KDP_LISTING: ListingRules = {
   bannedTerms: ['bestseller', 'best seller', 'best-seller', 'bestselling', 'best selling', 'best-selling', '#1', 'number one', 'on sale', 'available now', 'new release', 'kindle unlimited', 'kdp select', 'amazon'],
 };
 
+/** IngramSpark's listing (#1799), from Ingram's "Global Discoverability
+ *  Guidance", read on 6 Dec 2026:
+ *  https://marketing.ingramcontent.com/mrkng/documents/publishers/Global%20Discoverability%20Guide.pdf
+ *  (the same text at
+ *  https://www.ingramspark.com/blog/global-discoverability-guidance).
+ *
+ *  It asks for "at least seven keywords" as advice and sets no most, so
+ *  no count is checked; its 250-byte short description has no field in
+ *  the front matter. "Do not include active hyperlinks in your
+ *  description" is checked for every platform. */
+export const INGRAM_LISTING: ListingRules = {
+  platform: 'IngramSpark',
+  // "Separate keywords by semi-colons (500 character limit). Do not put
+  // spaces in between keywords." (same guide, "Keywords")
+  keywords: { maxLineChars: 500 },
+  description: {
+    // "Each book description field has a byte limit. […] 4000 bytes for
+    // a full description" (same guide, "Book Descriptions")
+    maxBytes: 4000,
+    // "HTML can be used to format book descriptions but should be
+    // limited to: <p>, <br />, <ul>, <ol>, <li>, <em> or <i>, <strong>
+    // or <b>, and corresponding end tags." (same guide)
+    tags: ['b', 'br', 'em', 'i', 'li', 'ol', 'p', 'strong', 'ul'],
+  },
+};
+
+/** Lulu's listing (#1799), for a book in its retail distribution, from
+ *  "Mandatory Print Book Distribution Requirements" (modified 24 Nov
+ *  2026), read on 6 Dec 2026:
+ *  https://help.lulu.com/en/support/solutions/articles/64000255462
+ *
+ *  The page sets no most for the description nor a number of keywords.
+ *  "Your description cannot contain any advertisements or hyperlinks" is
+ *  checked for every platform. */
+export const LULU_LISTING: ListingRules = {
+  platform: 'Lulu',
+  // "Keywords must be less than 50 characters." (same page, "Keywords")
+  keywords: { maxChars: 49 },
+  description: {
+    // "Your description must consist of at least 50 characters,
+    // excluding blank spaces." (same page, "Description")
+    minChars: 50,
+    // "Do not use HTML tags or other text formatting for the
+    // description." (same page, "Description")
+    tags: [],
+  },
+};
+
+// The built-in IngramSpark and Lulu profiles do not carry these rules: a
+// cover built on one of them reports what it reported before the rules
+// were here. A book that wants them checked sets `listing` on its own copy
+// of the profile, or reads them with `listingRulesOf`.
+//
+// Neither platform publishes a barcode box as KDP does, a size at a place,
+// so none of their profiles has a `barcodeBox` (read on 6 Dec 2026):
+// - IngramSpark takes the publisher's barcode anywhere inside the back
+//   cover's safe area, and when there is none asks for "an area of at
+//   least 1.75" wide x 1" high" (File Creation Guide 8.24.26, "Cover:
+//   Requirements"; https://www.ingramspark.com/hubfs/downloads/file-creation-guide.pdf)
+//   and places its own "in the lower right corner of the back cover"
+//   (https://help.ingramspark.com/hc/en-us/articles/35303841585933-Cover-Template-Generator).
+//   No distance from the spine fold or the foot is given.
+// - Lulu prints none on an uploaded cover: the book's own must stand on a
+//   white ground "2.5" (63.5 mm) wide by 1.7" (43.18 mm) tall", "no closer
+//   than 0.25" (6.35 mm) to any edge of the cover"
+//   (https://help.lulu.com/en/support/solutions/articles/64000255462,
+//   "Cover PDF"). A size and a clearance, not a place.
+
 /** KDP paperback (kdp.amazon.com, "Create a Paperback Cover", "Print
  *  Options"): 0.125 in bleed and text inside the trim, 0.0625 in inside
  *  the spine folds, no allowance on the spine, spine lettering from 79

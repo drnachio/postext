@@ -220,6 +220,47 @@ async function atLetters(page, words, n, still) {
   same(await page.evaluate(() => window.e2e.md), before, 'the letter deleted from the chip');
 }
 
+// A word of a bank is a chip with no mark around its letters (#1836): its
+// first stop is its first letter's, and every press of an arrow moves the
+// caret, into the word, along it and out of it at both ends.
+async function walksWord(page, word, before, still) {
+  const start = (await page.evaluate(() => window.e2e.md)).indexOf(word);
+  const n = word.length;
+  const caret = () => page.evaluate(() => {
+    const r = document.querySelector('.pv-caret').getBoundingClientRect();
+    return { x: r.left + r.width / 2, focus: window.e2e.viewer.caret?.focus };
+  });
+  const [first, second] = await page.evaluate((at) => [window.e2e.clientOf(at), window.e2e.clientOf(at + 1)], start);
+  await page.mouse.click(first.x + (second.x - first.x) * 0.25, first.y);
+  await frames(page);
+  let c = await caret();
+  assert.equal(c.focus, start, `a click on the left of the first letter of ${JSON.stringify(word)}`);
+  assert.ok(Math.abs(c.x - first.x) < 1.5, `the caret stands at ${c.x}, the first letter at ${first.x}`);
+  if (still) await page.screenshot({ path: still, clip: { x: first.x - 150, y: first.y - 35, width: 300, height: 70 } });
+  for (let k = 1; k <= n; k++) {
+    const last = c;
+    await page.keyboard.press('ArrowRight');
+    await frames(page);
+    c = await caret();
+    assert.equal(c.focus, start + k, `Right ${k} from the start of ${JSON.stringify(word)}`);
+    assert.ok(c.x > last.x + 0.5, `Right ${k}: the caret went from ${last.x} to ${c.x}`);
+  }
+  await page.keyboard.press('ArrowRight');
+  await frames(page);
+  assert.notEqual((await caret()).focus, start + n, `Right at the end of ${JSON.stringify(word)} leaves the word`);
+  await page.keyboard.press('ArrowLeft');
+  await frames(page);
+  for (let k = n; k >= 1; k--) {
+    assert.equal((await caret()).focus, start + k, `Left back to letter ${k} of ${JSON.stringify(word)}`);
+    await page.keyboard.press('ArrowLeft');
+    await frames(page);
+  }
+  assert.equal((await caret()).focus, start);
+  await page.keyboard.press('ArrowLeft');
+  await frames(page);
+  assert.equal((await caret()).focus, before, `Left at the start of ${JSON.stringify(word)} goes to the end of the word before it`);
+}
+
 export async function writtenChecks({ open, step, stills }) {
   await step('edit (guide): in the statement, an option and a side of a pair of an exercise, the caret stands at the click; the arrows walk the words and a letter goes in there, in a word of the bank too', async () => {
     const page = await open(`edit.html?doc=guide&holds=${encodeURIComponent(':::exercise{level=1}')}`);
@@ -227,6 +268,10 @@ export async function writtenChecks({ open, step, stills }) {
     await write(page, 'The colour of the chapter band', stills && `${stills}/edit-guide-exercise-option.png`);
     await write(page, 'A learning platform', stills && `${stills}/edit-guide-exercise-pair.png`);
     await write(page, 'margin', stills && `${stills}/edit-guide-exercise-bank.png`);
+    // Each letter of the word where Chrome paints it, the first too.
+    await atLetters(page, 'margin', 6, stills && `${stills}/edit-guide-bank-letters.png`);
+    const md = await page.evaluate(() => window.e2e.md);
+    await walksWord(page, 'margin', md.indexOf('column', md.indexOf('margin')) + 'column'.length, stills && `${stills}/edit-guide-bank-first.png`);
     await page.close();
   });
   await step('edit (guide): a space typed where the line after a forced break begins moves the caret by a space, in a paragraph and in a heading; Backspace takes it alone', async () => {
