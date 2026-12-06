@@ -1,7 +1,7 @@
 // The checks of the editing layout (`PostextContent.editing`, #1788) on
 // whole books.
 //
-//   bun scripts/check-editing.ts [--carets] [--spaces] [--opening] [--hash] <book> [<book> …]
+//   bun scripts/check-editing.ts [--carets] [--spaces] [--opening] [--places] [--hash] <book> [<book> …]
 //
 // Every chapter is laid out on its own, as `check-edits.ts` does.
 //
@@ -45,13 +45,24 @@
 //    line, every letter is the source's at its place, and the caret
 //    after each typed space stands on the line of the caret before it,
 //    further along.
-// 5. `--hash`: prints the layout hash (`vdtHash.ts`) of each book laid out
+// 5. `--places` (#1810): every character a person writes has a place of
+//    its own. For each character of the blocks the Markdown reads as text,
+//    where the block prints the character the source holds there, the
+//    caret before it and the caret after it stand at two places, with the
+//    option and without it. The two are asked as they come, with the side
+//    of the character after, and each with the character's own side: a
+//    space a line's wrap took, and a run set against the direction of its
+//    line, have one place on one side and two on another. A formula's TeX,
+//    a score's source and what a directive draws are no text of a block.
+//    A heading whose design prints other words in its place (the value of
+//    an attribute) has one place for its line, and is counted apart.
+// 6. `--hash`: prints the layout hash (`vdtHash.ts`) of each book laid out
 //    without the option, to compare with another build of the engine.
 //
 // Exits 1 when a check fails.
 
 import { buildDocument, caretAt, caretRect, createMeasurementCache, parseMarkdown, segmentPlainLength, type VDTDocument } from 'postext';
-import { bandTitleBlocks, bandTitleOwner, caretSpot } from 'postext/geometry';
+import { bandCaretTitles, bandTitleBlocks, bandTitleOwner, caretSpot, mirrorsSource } from 'postext/geometry';
 import { Options } from '../src/args';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
@@ -62,6 +73,7 @@ const carets = argv.includes('--carets');
 const hash = argv.includes('--hash');
 const spaces = argv.includes('--spaces');
 const opening = argv.includes('--opening');
+const placesAsked = argv.includes('--places');
 const books = argv.filter((a) => !a.startsWith('--'));
 
 process.env.DISABLE_SYSTEM_FONTS_LOAD = '1';
@@ -341,6 +353,68 @@ function clickFaults(doc: VDTDocument, markdown: string): { clicks: number; astr
   return { clicks, astray, unanswered, ...(first ? { first } : {}) };
 }
 
+const clusters = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+/** A character the page gives no room to: a caret before it and one after
+ *  it may be the same. */
+function roomless(c: string): boolean {
+  return /^[\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufe00-\ufe0f\ufeff]$/.test(c) || /^\p{M}$/u.test(c);
+}
+
+/** The text a person writes, character by character, against `doc`: how
+ *  many characters were asked, and how many have the caret before them and
+ *  the caret after them at one place. The characters are those of the
+ *  blocks the Markdown reads as text (`sourceMap`), where the block prints
+ *  the character the source holds there: a formula's TeX, a score's
+ *  source and what a directive draws are no text of a block. */
+function placeFaults(doc: VDTDocument, markdown: string): { asked: number; apart: number; shared: number; kinds: Map<string, number>; firsts: Map<string, string> } {
+  const from = bodyStart(markdown);
+  const kinds = new Map<string, number>();
+  const firsts = new Map<string, string>();
+  let asked = 0;
+  let apart = 0;
+  let shared = 0;
+  // The place of an offset as it is asked, or with a side. A space a
+  // line's wrap took has the end of its line on one side and the start of
+  // the next on the other; a run set against its line's direction has its
+  // two ends at one place on either side, and two with each end's own.
+  const place = (offset: number, affinity?: 'upstream' | 'downstream'): string | undefined => {
+    const c = caretRect(doc, offset, affinity ? { affinity } : undefined);
+    return c ? `${c.pageIndex}:${c.from.x.toFixed(2)},${c.from.y.toFixed(2)},${c.to.x.toFixed(2)},${c.to.y.toFixed(2)}` : undefined;
+  };
+  // Headings a design prints in other words: no text of the band or of
+  // the heading's own design mirrors their line.
+  const unprinted: Array<{ start: number; end: number }> = bandCaretTitles(doc).filter((t) => !mirrorsSource(t.title));
+  for (const b of doc.blocks) {
+    if (b.type !== 'heading' || !b.designOverlay || b.sourceStart === undefined || b.sourceEnd === undefined) continue;
+    const { sourceStart: start, sourceEnd: end } = b;
+    if (!b.designOverlay.blocks.some((t) => t.kind === 'text' && mirrorsSource(t) && t.sourceStart! >= start && t.sourceEnd! <= end)) unprinted.push({ start, end });
+  }
+  for (const block of parseMarkdown(markdown, { editing: true })) {
+    const map = block.sourceMap;
+    const text = block.text;
+    if (!map || map.length === 0 || map.length !== text.length || map[0]! < from) continue;
+    for (const { segment, index } of clusters.segment(text)) {
+      const offset = map[index]!;
+      // The character as the source writes it, alone at its place.
+      if (segment !== markdown.slice(offset, offset + segment.length) || segment === '\n' || [...segment].every(roomless)) continue;
+      const end = index + segment.length;
+      const next = end < map.length ? map[end]! : offset + segment.length;
+      if (block.type === 'heading' && unprinted.some((t) => t.start <= offset && offset < t.end)) {
+        apart++;
+        continue;
+      }
+      const a = place(offset);
+      asked++;
+      if (a === undefined || a !== place(next) || place(offset, 'downstream') !== place(next, 'downstream') || place(offset, 'downstream') !== place(next, 'upstream')) continue;
+      shared++;
+      kinds.set(block.type, (kinds.get(block.type) ?? 0) + 1);
+      if (!firsts.has(block.type)) firsts.set(block.type, `the carets of ${offset} and ${next} share a place (${block.type}): …${JSON.stringify(markdown.slice(Math.max(0, offset - 30), offset))}|${JSON.stringify(markdown.slice(offset, offset + 30))}…`);
+    }
+  }
+  return { asked, apart, shared, kinds, firsts };
+}
+
 /** How far a caret must stand from the one before a typed space to count
  *  as moved by it, in pixels. */
 const ADVANCE = 0.01;
@@ -400,6 +474,11 @@ async function checkBook(path: string): Promise<boolean> {
   let moved = 0;
   let spacedChapters = 0;
   let typedSpaces = 0;
+  let asked = 0;
+  let apart = 0;
+  let shared = 0;
+  const sharedKinds = new Map<string, number>();
+  let told = 0;
   let misread = 0;
   let unplaced = 0;
   const off: VDTDocument[] = [];
@@ -450,6 +529,17 @@ async function checkBook(path: string): Promise<boolean> {
         if (first) process.stderr.write(`${book.name}, chapter ${at + 1}, a space typed where every paragraph begins: ${first}\n`);
       }
     }
+    if (placesAsked) {
+      // With the option and without it: the caret is asked of both pages.
+      for (const editing of [true, false]) {
+        const faults = placeFaults(build(written, editing), written);
+        asked += faults.asked;
+        apart += faults.apart;
+        shared += faults.shared;
+        for (const [kind, n] of faults.kinds) sharedKinds.set(kind, (sharedKinds.get(kind) ?? 0) + n);
+        for (const first of faults.firsts.values()) if (told++ < 24) process.stderr.write(`${book.name}, chapter ${at + 1}${editing ? '' : ', in print'}: ${first}\n`);
+      }
+    }
     const asWritten = hash || carets || text !== written ? build(written, false) : plain;
     if (hash) off.push(asWritten);
     if (text !== written) keeping++;
@@ -474,8 +564,8 @@ async function checkBook(path: string): Promise<boolean> {
       if (clicked.first) process.stderr.write(`${book.name}, chapter ${at + 1}: ${clicked.first}\n`);
     }
   }
-  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets || opening ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line; ${letters} letters on their lines, ${wrong} not the source's; ${clicks} clicks on a caret, ${astray} astray, ${unanswered} unanswered` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${opening ? `; ${typedSpaces} spaces typed where a paragraph begins, ${unplaced} without a place, ${misread} chapters read otherwise` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
-  return differing > 0 || none > 0 || back > 0 || wrong > 0 || astray > 0 || moved > 0 || unplaced > 0 || misread > 0;
+  process.stdout.write(`${book.name}: ${book.chapters.length} chapters (${keeping} hold spaces or blank lines the option keeps), ${differing} differing once cleaned${carets || opening ? `; ${offsets} offsets, ${none} without a caret, ${back} back on their line; ${letters} letters on their lines, ${wrong} not the source's; ${clicks} clicks on a caret, ${astray} astray, ${unanswered} unanswered` : ''}${spaces ? `; a space after every paragraph of ${spacedChapters} chapters moves ${moved}` : ''}${opening ? `; ${typedSpaces} spaces typed where a paragraph begins, ${unplaced} without a place, ${misread} chapters read otherwise` : ''}${placesAsked ? `; ${asked} characters of text${apart > 0 ? ` (and ${apart} of headings a design prints in other words)` : ''}, ${shared} with one place for the caret before and after${shared > 0 ? ` (${[...sharedKinds].map(([k, n]) => `${k} ${n}`).join(', ')})` : ''}` : ''}${hash ? `; layout hash ${vdtHash(off)}` : ''}\n`);
+  return shared > 0 || differing > 0 || none > 0 || back > 0 || wrong > 0 || astray > 0 || moved > 0 || unplaced > 0 || misread > 0;
 }
 
 let failed = false;
