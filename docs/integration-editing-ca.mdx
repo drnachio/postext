@@ -526,7 +526,7 @@ Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
     </tr>
     <tr>
       <td>Les mateixes dues tecles en un capítol de 27 pàgines</td>
-      <td>44,1 ms i 44,5 ms de mediana</td>
+      <td>35,0 ms i 35,2 ms de mediana</td>
     </tr>
     <tr>
       <td>Les mateixes dues tecles al capítol de 4 pàgines, en una pàgina web que demana un fotograma a cada refresc de la pantalla</td>
@@ -572,6 +572,12 @@ de `requestAnimationFrame` o una animació CSS en marxa. La maquetació es
 pinta llavors un fotograma més tard: 28 ms davant de 9 ms a la taula. Deixa
 quieta la pàgina mentre algú escriu. Per això el cursor del visor parpelleja
 amb un temporitzador, i porta la classe `pv-off` mentre no es dibuixa.
+
+Després de Retorn o de la tecla que uneix, el worker maqueta un capítol
+llarg des de la pàgina anterior a la tecla fins al final, no des de la
+primera pàgina. Al capítol de 27 pàgines les dues tecles es pinten en 51,0
+ms a un cinquè del capítol, en 35,0 ms a la meitat i en 25,4 ms a quatre
+cinquens.
 
 ## Navegadors
 

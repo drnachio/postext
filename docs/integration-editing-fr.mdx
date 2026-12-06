@@ -534,7 +534,7 @@ Mesures prises dans Chrome 158 sur un Apple M4, avec les vérifications du dép�
     </tr>
     <tr>
       <td>Les deux mêmes touches sur un chapitre de 27 pages</td>
-      <td>44,1 ms et 44,5 ms en médiane</td>
+      <td>35,0 ms et 35,2 ms en médiane</td>
     </tr>
     <tr>
       <td>Les deux mêmes touches sur le chapitre de 4 pages, dans une page web qui demande une image à chaque rafraîchissement de l’écran</td>
@@ -582,6 +582,12 @@ CSS en cours. La mise en page est alors peinte une image plus tard : 28 ms
 contre 9 ms dans le tableau. Laissez la page immobile pendant qu’une
 personne écrit. C’est pourquoi le curseur de la visionneuse clignote avec
 une minuterie, et porte la classe `pv-off` tant qu’il n’est pas dessiné.
+
+Après Entrée ou la touche qui réunit, le worker met un long chapitre en page
+depuis la page qui précède la touche jusqu’à la fin, et non depuis sa
+première page. Sur le chapitre de 27 pages, les deux touches sont peintes en
+51,0 ms à un cinquième du chapitre, en 35,0 ms à la moitié et en 25,4 ms aux
+quatre cinquièmes.
 
 ## Navigateurs
 

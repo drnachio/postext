@@ -534,7 +534,7 @@ Gemessen in Chrome 158 auf einem Apple M4, mit den Prüfungen des Repositorys
     </tr>
     <tr>
       <td>Dieselben zwei Tasten in einem Kapitel mit 27 Seiten</td>
-      <td>44,1 ms und 44,5 ms im Median</td>
+      <td>35,0 ms und 35,2 ms im Median</td>
     </tr>
     <tr>
       <td>Dieselben zwei Tasten im Kapitel mit 4 Seiten, auf einer Webseite, die bei jeder Bildwiederholung einen Frame anfordert</td>
@@ -581,6 +581,12 @@ laufende CSS-Animation tut. Das Layout wird dann einen Frame später gemalt:
 28 ms gegenüber 9 ms in der Tabelle. Halten Sie die Seite ruhig, während
 jemand schreibt. Deshalb blinkt der Cursor des Betrachters über einen Timer
 und trägt die Klasse `pv-off`, solange er nicht gezeichnet wird.
+
+Nach der Eingabetaste oder der Taste, die zwei Absätze verbindet, setzt der
+Worker ein langes Kapitel von der Seite vor der Taste bis zum Ende, nicht
+von seiner ersten Seite an. Im Kapitel mit 27 Seiten sind die beiden Tasten
+nach einem Fünftel des Kapitels in 51,0 ms gemalt, in der Mitte in 35,0 ms
+und nach vier Fünfteln in 25,4 ms.
 
 ## Browser
 

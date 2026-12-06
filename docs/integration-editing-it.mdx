@@ -535,7 +535,7 @@ Misurati in Chrome 158 su un Apple M4, con le verifiche del repository
     </tr>
     <tr>
       <td>Gli stessi due tasti su un capitolo di 27 pagine</td>
-      <td>44,1 ms e 44,5 ms di mediana</td>
+      <td>35,0 ms e 35,2 ms di mediana</td>
     </tr>
     <tr>
       <td>Gli stessi due tasti sul capitolo di 4 pagine, in una pagina web che chiede un frame a ogni aggiornamento dello schermo</td>
@@ -582,6 +582,11 @@ L’impaginazione viene allora disegnata un frame più tardi: 28 ms contro 9 ms
 nella tabella. Lascia ferma la pagina mentre qualcuno scrive. Per questo il
 cursore del visualizzatore lampeggia con un timer, e porta la classe
 `pv-off` finché non è disegnato.
+
+Dopo Invio o il tasto che unisce, il worker impagina un capitolo lungo dalla
+pagina che precede il tasto fino alla fine, non dalla prima pagina. Nel
+capitolo di 27 pagine i due tasti vengono disegnati in 51,0 ms a un quinto
+del capitolo, in 35,0 ms a metà e in 25,4 ms a quattro quinti.
 
 ## Browser
 

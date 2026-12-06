@@ -528,7 +528,7 @@ Medidos en Chrome 158 en un Apple M4, con las comprobaciones del repositorio
     </tr>
     <tr>
       <td>Las mismas dos teclas en un capítulo de 27 páginas</td>
-      <td>44,1 ms y 44,5 ms de mediana</td>
+      <td>35,0 ms y 35,2 ms de mediana</td>
     </tr>
     <tr>
       <td>Las mismas dos teclas en el capítulo de 4 páginas, en una página web que pide un fotograma en cada refresco de la pantalla</td>
@@ -574,6 +574,11 @@ maquetación se pinta entonces un fotograma más tarde: 28 ms frente a 9 ms en
 la tabla. Deja quieta la página mientras alguien escribe. Por eso el cursor
 del visor parpadea con un temporizador, y lleva la clase `pv-off` mientras
 no se dibuja.
+
+Tras Intro o la tecla que une, el worker maqueta un capítulo largo desde la
+página anterior a la tecla hasta el final, no desde su primera página. En el
+capítulo de 27 páginas las dos teclas se pintan en 51,0 ms a un quinto del
+capítulo, en 35,0 ms a la mitad y en 25,4 ms a cuatro quintos.
 
 ## Navegadores
 

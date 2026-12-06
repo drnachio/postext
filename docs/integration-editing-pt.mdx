@@ -522,7 +522,7 @@ Medidos no Chrome 158 em um Apple M4, com as verificações do repositório
     </tr>
     <tr>
       <td>As mesmas duas teclas em um capítulo de 27 páginas</td>
-      <td>44,1 ms e 44,5 ms na mediana</td>
+      <td>35,0 ms e 35,2 ms na mediana</td>
     </tr>
     <tr>
       <td>As mesmas duas teclas no capítulo de 4 páginas, em uma página web que pede um quadro a cada atualização da tela</td>
@@ -567,6 +567,11 @@ então pintada um quadro mais tarde: 28 ms contra 9 ms na tabela. Deixe a
 página parada enquanto alguém digita. Por isso o cursor do visualizador
 pisca com um temporizador, e leva a classe `pv-off` enquanto não é
 desenhado.
+
+Depois de Enter ou da tecla que une, o worker diagrama um capítulo longo da
+página anterior à tecla até o fim, não da primeira página. No capítulo de 27
+páginas as duas teclas são pintadas em 51,0 ms a um quinto do capítulo, em
+35,0 ms na metade e em 25,4 ms a quatro quintos.
 
 ## Navegadores
 

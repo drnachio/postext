@@ -505,7 +505,7 @@ Measured in Chrome 158 on an Apple M4, with the checks of the repository
     </tr>
     <tr>
       <td>The same two keys on a 27-page chapter</td>
-      <td>44.1 ms and 44.5 ms at the median</td>
+      <td>35.0 ms and 35.2 ms at the median</td>
     </tr>
     <tr>
       <td>The same two keys on the 4-page chapter, in a web page that asks for a frame on every refresh of the screen</td>
@@ -549,6 +549,11 @@ running CSS animation does. The layout is then painted a frame later: 28 ms
 against 9 ms in the table. Keep the page still while a person types. The
 viewer's caret blinks by a timer for that reason, and carries the class
 `pv-off` while it is not drawn.
+
+After Enter or the key that joins, the worker lays a long chapter out from
+the page before the key to its end, not from its first page. On the 27-page
+chapter the two keys are painted in 51.0 ms a fifth of the way in, in 35.0
+ms halfway and in 25.4 ms four fifths of the way in.
 
 ## Browsers
 
