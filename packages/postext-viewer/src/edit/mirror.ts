@@ -3,10 +3,11 @@
  * block the caret is in, as it reads, with the selection in its
  * characters. An IME reconverts from it, a keyboard corrects and predicts
  * from it, a reader of the screen reads it. Pure: it is read from the
- * laid-out blocks and the Markdown.
+ * laid-out blocks and the Markdown. With the caret among the letters of
+ * a chip it is the chip's words.
  */
 import type { TextRange, VDTBlock, VDTDocument } from 'postext';
-import { caretBlocks } from 'postext/geometry';
+import { caretBlocks, chipTextAt } from 'postext/geometry';
 import type { ViewerCaret } from '../types.js';
 import type { MirrorRange } from './sort.js';
 
@@ -56,6 +57,15 @@ export function mirrorOf(doc: VDTDocument, markdown: string | undefined, caret: 
   if (!caret || markdown === undefined) return NONE;
   const block = caretBlocks(doc).find((b) => own(b, ownChapter) && b.sourceStart! <= caret.focus && caret.focus <= b.sourceEnd!);
   if (!block) return NONE;
+  // Among the letters of a chip or of a bank's word (#1818): the words
+  // in the box, which are one character of the block's own text.
+  const chip = chipTextAt(block, caret.focus);
+  if (chip) {
+    const a = indexOf(chip.map, caret.anchor);
+    const f = indexOf(chip.map, caret.focus);
+    const last = chip.map[chip.map.length - 1]!;
+    return { text: chip.text, start: Math.min(a, f), end: Math.max(a, f), map: chip.map, from: chip.map[0]!, to: last + 1, font: block.fontString };
+  }
   const map = block.sourceMap!;
   let text = '';
   for (const at of map) text += shown(markdown, at);

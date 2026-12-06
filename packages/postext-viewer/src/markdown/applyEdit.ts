@@ -9,7 +9,9 @@ import { applyEdits } from 'postext/annotate';
 import { blockAt, read } from './blocks.js';
 import { format, isFormat } from './format.js';
 import { escapeLine, insertLineBreak, insertParagraph, insertText } from './insert.js';
-import { remove, type RemoveMode, type RemoveUnit } from './remove.js';
+import { labelAt, sameLabel } from './label.js';
+import { remove } from './labelRemove.js';
+import type { RemoveMode, RemoveUnit } from './remove.js';
 import { between, settle, type Ctx, type Step } from './settle.js';
 import type { AppliedEdit, ApplyEditOptions, MarkdownEdit } from './types.js';
 
@@ -97,6 +99,10 @@ const DELETES: Record<string, [RemoveMode, RemoveUnit?]> = {
  *   joins the next block.
  * - `formatBold`, `formatItalic`: the mark on the range, or off it when
  *   all of it has the mark.
+ *
+ * Among the letters of a chip (`:chip[…]`) or of a word of an exercise's
+ * bank (`::bank[…]`) text goes into the brackets and comes out of them
+ * by the letter; a chip left with no letter goes whole.
  */
 export function applyEdit(markdown: string, edit: MarkdownEdit, options: ApplyEditOptions = {}): AppliedEdit | null {
   const ctx: Ctx = { parse: options.parse, literal: options.syntax === 'markdown' };
@@ -110,8 +116,15 @@ export function applyEdit(markdown: string, edit: MarkdownEdit, options: ApplyEd
   else if (type === 'insertLineBreak') step = run(markdown, start, [...clear, (md, at) => insertLineBreak(md, at, ctx)]);
   else if (type.startsWith('insert')) {
     const text = edit.text ?? edit.dataTransfer?.getData('text/plain') ?? '';
-    const stages: Stage[] = ctx.literal ? [(md, at) => insertText(md, at, text, ctx)] : textStages(text, ctx);
-    step = run(markdown, start, [...clear, ...stages]);
+    const r = read(markdown, ctx.parse);
+    const label = labelAt(r, start);
+    // Among the letters of a chip or of a bank's word the text goes in
+    // as one line, and takes the place of the letters selected (#1818).
+    if (label && text && (end === start || sameLabel(label, labelAt(r, end)))) step = insertText(markdown, start, text, ctx, end);
+    else {
+      const stages: Stage[] = ctx.literal ? [(md, at) => insertText(md, at, text, ctx)] : textStages(text, ctx);
+      step = run(markdown, start, [...clear, ...stages]);
+    }
   } else if (DELETES[type]) step = remove(markdown, range, DELETES[type][0], ctx, DELETES[type][1]);
   else if (isFormat(type)) step = format(markdown, range, type, ctx);
   else return null;

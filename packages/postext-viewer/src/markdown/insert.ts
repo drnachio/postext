@@ -5,7 +5,8 @@
 import type { ContentBlock } from 'postext';
 import type { TextEdit } from 'postext/annotate';
 import { blockAt, contentEnd, contentStart, lineEnd, lineStart, markerOf, plainIndex, read, type Read } from './blocks.js';
-import { cutAt, divider, gapRange, inlineOf, type Inline } from './inline.js';
+import { cutAt, divider, gapRange, inlineOf, mergeEdits, removeText, type Inline } from './inline.js';
+import { labelAt, labelReads, sameLabel } from './label.js';
 import { atTextStart, leaveBox, toParagraph } from './shape.js';
 import { markerAt, settle, type Ctx, type Proposal, type Step, type Want } from './settle.js';
 import { escapeText, writeText } from './escape.js';
@@ -46,9 +47,17 @@ export function typingPlace(m: Inline, offset: number): { at: number; index: num
 const insertion = (at: number, text: string): TextEdit => ({ start: at, end: at, text });
 
 /** Characters typed or pasted at a place, none of them a line end. */
-export function insertText(markdown: string, offset: number, text: string, ctx: Ctx): Step | null {
+export function insertText(markdown: string, offset: number, text: string, ctx: Ctx, end = offset): Step | null {
   if (!text) return null;
   const r = read(markdown, ctx.parse);
+  // Among the letters of a chip or of a bank's word: the words inside
+  // the brackets are typed in, and a line end is a space there.
+  const label = labelAt(r, offset);
+  if (label) {
+    const over = end > offset && sameLabel(label, labelAt(r, end)) ? { i: plainIndex(label.block, offset), j: plainIndex(label.block, end) } : undefined;
+    const reads = (now: string): Want => ({ count: r.blocks.length, blocks: [{ index: label.host, type: r.blocks[label.host]!.type }], reads: labelReads(label, now) });
+    return typeAt(inlineOf(markdown, label.block), offset, text.replace(/[ \t]*(?:\r\n|\r|\n)[ \t]*/g, ' '), ctx, reads, over);
+  }
   const index = blockAt(r, offset, 'start');
   const b = r.blocks[index];
   if (!b) {
@@ -59,7 +68,30 @@ export function insertText(markdown: string, offset: number, text: string, ctx: 
     const at = clamp(offset, contentStart(markdown, b), contentEnd(markdown, b));
     return settle(markdown, [{ edits: [insertion(at, text)], caret: { at, bias: 'after', affinity: 'upstream' } }], null, ctx);
   }
-  const m = inlineOf(markdown, b);
+  return typeAt(inlineOf(markdown, b), offset, text, ctx, (now, at) => ({ count: r.blocks.length, blocks: [{ index, type: b.type, text: now, anchor: at }] }));
+}
+
+/**
+ * Type `text` at a place of a block's words, read as `m`. `wantOf` says
+ * what the blocks should be once the words read `now`, the place of the
+ * typing given for the marker a line may come to open with. `over`: the
+ * characters of the words the text takes the place of.
+ */
+export function typeAt(m: Inline, offset: number, text: string, ctx: Ctx, wantOf: (now: string, at: number) => Want, over?: { i: number; j: number }): Step | null {
+  const { markdown, block: b } = m;
+  if (over && over.j > over.i) {
+    // What is selected goes and the text comes in its place, in one
+    // change: the brackets round the words are never left empty.
+    const at = m.start[over.i]!;
+    const caret = { at, bias: 'after' as const, affinity: 'upstream' as const };
+    const now = b.text.slice(0, over.i) + text + b.text.slice(over.j);
+    const gone = removeText(m, over.i, over.j);
+    const whole = { start: at, end: m.end[over.j - 1]!, text: '' };
+    const put = (edits: TextEdit[], typed: string): TextEdit[] => mergeEdits([insertion(at, typed), ...edits]);
+    if (ctx.literal) return settle(markdown, [{ edits: put([whole], text), caret }], null, ctx);
+    const escaped = escapeText(text);
+    return settle(markdown, [put(gone, text), put(gone, escaped), put([whole], text), put([whole], escaped)].map((edits) => ({ edits, caret })), wantOf(now, at), ctx);
+  }
   const { at, index: i } = typingPlace(m, offset);
   // A quotation written `>` alone takes a space before its first word.
   // So does what follows two backslashes written with no space after them
@@ -69,7 +101,7 @@ export function insertText(markdown: string, offset: number, text: string, ctx: 
   const lead = glued || (b.type === 'blockquote' && m.start.length === 0 && at === m.from && markdown[at - 1] === '>') ? ' ' : '';
   const caret = { at, bias: 'after' as const, affinity: 'upstream' as const };
   if (ctx.literal) return settle(markdown, [{ edits: [insertion(at, lead + text)], caret }], null, ctx);
-  const want: Want = { count: r.blocks.length, blocks: [{ index, type: b.type, text: b.text.slice(0, i) + text + b.text.slice(i), anchor: at }] };
+  const want = wantOf(b.text.slice(0, i) + text + b.text.slice(i), at);
   const escaped = escapeText(text);
   const proposals: Proposal[] = [{ edits: [insertion(at, lead + text)], caret }];
   if (escaped !== text) proposals.push({ edits: [insertion(at, lead + escaped)], caret });
@@ -139,6 +171,7 @@ const atBlock = (index: number) => (after: Read) => (after.blocks[index] ? { off
  */
 export function insertParagraph(markdown: string, offset: number, ctx: Ctx): Step | null {
   const r = read(markdown, ctx.parse);
+  if (labelAt(r, offset)?.kind === 'bank') return null;
   const index = blockAt(r, offset, 'start');
   const b = r.blocks[index];
   if (!b) {
@@ -210,6 +243,7 @@ export function insertParagraph(markdown: string, offset: number, ctx: Ctx): Ste
  */
 export function insertLineBreak(markdown: string, offset: number, ctx: Ctx): Step | null {
   const r = read(markdown, ctx.parse);
+  if (labelAt(r, offset)?.kind === 'bank') return null;
   const index = blockAt(r, offset, 'start');
   const b = r.blocks[index];
   if (!b) return null;
