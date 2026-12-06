@@ -2,7 +2,7 @@
  * The page editor (#1791): a viewer that takes text, a layout of it after
  * each edit, `applyEdit` and a history, for a host that keeps Markdown.
  */
-import type { PostextConfig, PostextContent, Resource, VDTDocument } from 'postext';
+import type { PostextConfig, PostextContent, PrepareFontsOptions, Resource, VDTDocument } from 'postext';
 import type { OffsetMap } from 'postext/annotate';
 import type { LayoutWorkerHandle } from 'postext/worker';
 import type { CaretInput, PostextViewer, ViewerCaret, ViewerOptions } from '../types.js';
@@ -16,6 +16,16 @@ export interface PageEditorOptions {
    *  (`loadBundleFonts`, the page's `@font-face` rules, a resolver). */
   config: PostextConfig;
   resources?: Resource[];
+  /**
+   * How the fonts are found (`prepareFonts` of `postext`): a `resolve`
+   * that gives the files of the faces nothing on the page declares, more
+   * `faces` to load. The editor prepares the fonts on the page and sends
+   * their files to its worker before the first layout, after `setConfig`,
+   * and again when a character is typed that no text before had (its
+   * face may be in another file of the family). Not used with `layout`,
+   * whose fonts are the host's.
+   */
+  fonts?: PrepareFontsOptions;
   /**
    * What lays the text out. Without it the editor starts a layout worker
    * of its own (`createLayoutWorker` of `postext/worker`), prepares the

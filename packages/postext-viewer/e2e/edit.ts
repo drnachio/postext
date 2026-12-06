@@ -46,11 +46,19 @@ if (q.get('doc') === 'guide') {
 }
 
 const layouts: number[] = [];
+/** The texts the font resolver was asked files for. */
+const fontAsks: string[] = [];
 const editor = await createPageEditor(document.getElementById('viewer')!, {
   markdown,
   config,
   ...(resources ? { resources } : {}),
   ...(q.get('layout') === 'page' ? { layout: (content, cfg) => buildDocument(content, cfg) } : {}),
+  fonts: {
+    resolve: (_family, _weight, _style, request) => {
+      fontAsks.push(request.text);
+      return null;
+    },
+  },
   onEdit: (e) => (window as unknown as { refuse?: (e: unknown) => void }).refuse?.(e),
   viewer: {
     inputSurface: q.get('surface') === 'element' ? 'element' : 'auto',
@@ -93,7 +101,7 @@ function surface() {
 }
 Object.assign(window, {
   e2e: {
-    editor, viewer, log, edits, changes, layouts, clientOf, blocks, surface,
+    editor, viewer, log, edits, changes, layouts, fontAsks, clientOf, blocks, surface,
     get md() { return editor.markdown; },
     get shown() { return viewer.markdown; },
     at: (text: string, from = 0) => editor.markdown.indexOf(text, from),

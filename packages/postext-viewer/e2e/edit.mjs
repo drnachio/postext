@@ -13,6 +13,7 @@ export async function editChecks(h) {
     await surfaceChecks(h, path);
     await commitChecks(h, path);
   }
+  await fontChecks(h);
   await guideChecks(h);
 }
 
@@ -80,6 +81,28 @@ async function commitChecks({ open, step, stills }, path) {
 }
 
 /** The guide's first chapter: a hundred keys at twelve a second. */
+/** The fonts of a character no text before had (`fonts`). */
+async function fontChecks({ open, step }) {
+  const page = await open('edit.html');
+  const asks = () => page.evaluate(() => window.e2e.fontAsks.splice(0));
+  await step('edit (fonts): the resolver is asked before the first layout, and again only for a character the text did not have', async () => {
+    const first = await asks();
+    assert.ok(first.length > 0 && first.every((text) => text.includes('k')), 'asked for the faces of the first text');
+    const at = await page.evaluate(() => window.e2e.clientOf(window.e2e.at('Last paragraph.') + 15, 'upstream'));
+    await page.mouse.click(at.x, at.y);
+    await page.keyboard.type('a');
+    await page.evaluate(() => window.e2e.editor.settled());
+    assert.deepEqual(await asks(), [], 'a letter the text had asks for nothing');
+    await page.keyboard.type('ő');
+    await page.evaluate(() => window.e2e.editor.settled());
+    const again = await asks();
+    assert.ok(again.length > 0 && again.every((text) => text.includes('ő')), `asked again with the new character: ${JSON.stringify(again).slice(0, 120)}`);
+    const s = await page.evaluate(() => ({ md: window.e2e.md, shown: window.e2e.shown }));
+    assert.ok(s.md.includes('Last paragraph.aő') && s.shown === s.md, 'the pages show the text with it');
+  });
+  await page.close();
+}
+
 async function guideChecks({ open, step, stills }) {
   const page = await open('edit.html?doc=guide');
   const SENTENCE = ' Every key typed here is laid out on the page before the next one comes, a hundred of them in a row.';

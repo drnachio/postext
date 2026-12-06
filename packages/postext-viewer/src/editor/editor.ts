@@ -53,8 +53,23 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     for (const h of handlers.get(type) ?? []) (h as (e: PageEditorEvents[K]) => void)(event);
   };
 
+  /** The characters the worker has had its fonts prepared for. */
+  const known = new Set<number>();
+  /** Whether `given` holds a character none of the texts before had: its
+   *  face may be in a file not loaded yet (another range of the family). */
+  const fresh = (given: string): boolean => {
+    let found = false;
+    for (const ch of given) {
+      const code = ch.codePointAt(0)!;
+      if (known.has(code)) continue;
+      known.add(code);
+      found = true;
+    }
+    return found;
+  };
+  fresh(text);
   try {
-    if (worker?.prepareFonts) await worker.prepareFonts(content(text), config);
+    if (worker?.prepareFonts) await worker.prepareFonts(content(text), config, options.fonts);
   } catch (error) {
     ownWorker?.dispose();
     throw error;
@@ -80,6 +95,8 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
   let moved: ViewerCaret | null = null;
   /** The design changed: the same text is laid out again. */
   let stale = false;
+  /** Fonts are on their way to the worker: no layout starts meanwhile. */
+  let preparing = 0;
   let waiters: (() => void)[] = [];
   /** A change of the selection that is the editor's own doing. */
   let own = false;
@@ -107,7 +124,7 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
   }
 
   function request(): void {
-    if (flight || destroyed || !behind()) {
+    if (flight || destroyed || preparing || !behind()) {
       settle();
       return;
     }
@@ -147,8 +164,24 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     );
   }
 
-  /** The text became `next`: tell, and lay it out. */
-  function change(next: HistoryState, map: OffsetMap, inputType: string): void {
+  /** Lay the text out once the worker has the fonts it is set in. */
+  function prepare(): void {
+    if (!worker?.prepareFonts) {
+      request();
+      return;
+    }
+    preparing++;
+    void worker.prepareFonts(content(text), config, options.fonts)
+      .then(() => undefined, (error: unknown) => emit('error', { error }))
+      .then(() => {
+        preparing--;
+        if (!destroyed) request();
+      });
+  }
+
+  /** The text became `next`: tell, and lay it out. `put` is what the
+   *  change brought in, when it is known. */
+  function change(next: HistoryState, map: OffsetMap, inputType: string, put?: string): void {
     text = next.markdown;
     selection = next.selection;
     ahead.push(map);
@@ -156,7 +189,9 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     viewer.setPendingSelection(selection ?? { anchor: 0, focus: 0, affinity: 'downstream' });
     own = false;
     emit('change', { markdown: text, selection, inputType, map });
-    request();
+    // A character no text before had may need another file of its family.
+    if (fresh(put ?? text)) prepare();
+    else request();
   }
 
   function apply(edit: Parameters<PageEditor['apply']>[0], composing = false): boolean {
@@ -175,7 +210,7 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     const before = { markdown: text, selection };
     const after = { markdown: result.markdown, selection: result.selection };
     history.push(before, after, composing ? 'insertCompositionText' : edit.inputType, Date.now());
-    change(after, result.map, edit.inputType);
+    change(after, result.map, edit.inputType, result.edits.map((e) => e.text).join(''));
     return true;
   }
 
@@ -240,8 +275,7 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
       }
       stale = true;
       // The faces the new design asks for go to the worker first.
-      const ready = worker?.prepareFonts ? worker.prepareFonts(content(text), config).then(() => undefined, (error: unknown) => emit('error', { error })) : Promise.resolve();
-      void ready.then(request);
+      prepare();
     },
     apply: (edit) => apply(edit),
     undo: () => step(history.undo(), 'historyUndo'),
