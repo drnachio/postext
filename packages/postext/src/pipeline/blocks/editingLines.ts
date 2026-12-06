@@ -19,6 +19,12 @@
 // and justification are those of the text without them. Each line says
 // how many hang past its end and how far each advances
 // (`VDTLine.hangingSpaces`), for the caret and the selection.
+//
+// Spaces a block opens with (#1805). The breakers drop them too. They are
+// measured as no-break spaces, which a line keeps where it starts, each as
+// wide as a space and never stretched, and set back to spaces once the
+// lines are cut. A line that holds nothing but spaces is an empty line
+// whose spaces hang.
 import type { ContentBlock, InlineSpan } from '../../parse/index.js';
 import { BREAK_PLACEHOLDER } from '../../parse/inlineFormatting.js';
 import type { MeasuredBlock } from '../../measure/index.js';
@@ -29,13 +35,23 @@ import { textWidth } from '../../measure/rich/tokens.js';
 const FILL = 'x';
 
 const SPACE = 0x20;
+const NO_BREAK_SPACE = '\u00a0';
+
+/** How many spaces `text` opens with. */
+function openingSpaces(text: string): number {
+  let n = 0;
+  while (text.charCodeAt(n) === SPACE) n++;
+  return n;
+}
 
 /** The plain offsets of `text` where a line with nothing on it starts: the
- *  start of a text without characters or that opens with a forced break,
- *  and after a forced break that ends the text or meets another. */
+ *  start of a text without characters, or that opens with a forced break
+ *  or holds only spaces before it, and after a forced break that ends the
+ *  text or meets another. */
 function emptyLineStarts(text: string): number[] {
   const at: number[] = [];
-  if (text === '' || text[0] === BREAK_PLACEHOLDER) at.push(0);
+  const lead = openingSpaces(text);
+  if (lead === text.length || text[lead] === BREAK_PLACEHOLDER) at.push(0);
   for (let i = text.indexOf(BREAK_PLACEHOLDER); i !== -1; i = text.indexOf(BREAK_PLACEHOLDER, i + 1)) {
     if (i + 1 === text.length || text[i + 1] === BREAK_PLACEHOLDER) at.push(i + 1);
   }
@@ -92,6 +108,20 @@ export function withEmptyLineFills(block: ContentBlock): ContentBlock {
   return { ...block, spans };
 }
 
+/** `block` with the `count` spaces its text opens with as no-break
+ *  spaces: what a line keeps where it starts. */
+function withOpeningSpaces(block: ContentBlock, count: number): ContentBlock {
+  let left = count;
+  const spans = block.spans.map((span) => {
+    if (left === 0 || span.inserted) return span;
+    const n = Math.min(left, openingSpaces(span.text));
+    // A span that is not all spaces ends the run.
+    left = n === span.text.length ? left - n : 0;
+    return n === 0 ? span : { ...span, text: NO_BREAK_SPACE.repeat(n) + span.text.slice(n) };
+  });
+  return { ...block, text: NO_BREAK_SPACE.repeat(count) + block.text.slice(count), spans };
+}
+
 /** A run of spaces, or a space before a forced break: spaces a line of
  *  the block's body keeps. */
 const INNER_SPACES_RE = new RegExp(` {2}| ${BREAK_PLACEHOLDER}`);
@@ -104,17 +134,24 @@ const INNER_SPACES_RE = new RegExp(` {2}| ${BREAK_PLACEHOLDER}`);
  * must not set its lines another way. Any other (a run of spaces inside
  * it, spaces before a forced break, an empty line) is set by the
  * formatted measurer (`formatted`), which keeps its spaces, with a
- * placeholder on its empty lines.
+ * placeholder on its empty lines. The spaces the text opens with
+ * (`opening` of them) go as no-break spaces down either path: one typed
+ * where a paragraph begins moves its text and sets its lines no other way.
  */
-export function editingMeasure(block: ContentBlock): { block: ContentBlock; formatted: boolean } {
+export function editingMeasure(block: ContentBlock): { block: ContentBlock; formatted: boolean; opening: number } {
   const text = block.text;
+  const empty = emptyLineStarts(text).length > 0;
+  // The spaces of a first line that holds nothing else hang after it.
+  const opening = empty && emptyLineStarts(text)[0] === 0 ? 0 : openingSpaces(text);
+  const opened = opening > 0 ? withOpeningSpaces(block, opening) : block;
   let end = text.length;
   while (end > 0 && text.charCodeAt(end - 1) === SPACE) end--;
-  if (end > 0 && end < text.length && !INNER_SPACES_RE.test(text.slice(0, end)) && emptyLineStarts(text).length === 0) {
-    const spans = withoutEndSpaces(block.spans, text.length - end);
-    if (spans) return { block: { ...block, text: text.slice(0, end), spans }, formatted: false };
+  if (end > 0 && (end < text.length || opening > 0) && !INNER_SPACES_RE.test(text.slice(opening, end)) && !empty) {
+    if (end === text.length) return { block: opened, formatted: false, opening };
+    const spans = withoutEndSpaces(opened.spans, text.length - end);
+    if (spans) return { block: { ...opened, text: opened.text.slice(0, end), spans }, formatted: false, opening };
   }
-  return { block: withEmptyLineFills(block), formatted: true };
+  return { block: withEmptyLineFills(opened), formatted: true, opening };
 }
 
 /** `spans` without the `count` spaces that end their text, or undefined
@@ -169,12 +206,69 @@ function splitSpaceRuns(line: VDTLine): void {
   line.segments = out;
 }
 
+/** Whether `seg` is a plain run of text: one whose characters carry
+ *  nothing counted by their place in it. */
+function isPlainRun(seg: VDTLineSegment): boolean {
+  return seg.kind === 'text' && !seg.runs && !seg.kashida && !seg.ruby && !seg.kunten && !seg.warichu && !seg.cjkMarks && !seg.charStyle
+    && seg.sourceText === undefined && seg.tracking === undefined && !seg.tcy && !seg.stacked && !seg.tab && seg.refResourceId === undefined;
+}
+
+/** The first `count` characters of `line`, measured as no-break spaces
+ *  (`withOpeningSpaces`), as the spaces they are, in a segment of their
+ *  own: a measurer glues them to the word after them, and a caret is
+ *  placed inside a segment by its share of the characters, so a space
+ *  left in the word's segment would stand as wide as one of its letters.
+ *  `advance` is the width of one of them in the block's face. */
+function restoreOpeningSpaces(line: VDTLine, count: number, advance: number): void {
+  if (!line.text.startsWith(NO_BREAK_SPACE)) return;
+  const spaces = (text: string, n: number): string => ' '.repeat(n) + text.slice(n);
+  const lead = (text: string, most: number): number => {
+    let n = 0;
+    while (n < most && text[n] === NO_BREAK_SPACE) n++;
+    return n;
+  };
+  line.text = spaces(line.text, lead(line.text, count));
+  const segs = line.segments;
+  if (!segs) return;
+  let left = count;
+  let split = -1;
+  // The segments are the measurer's own, kept for the next layout.
+  const out: VDTLineSegment[] = [];
+  for (const seg of segs) {
+    const n = left === 0 || seg.inserted || seg.leader !== undefined ? 0 : lead(seg.text, left);
+    if (n === 0) {
+      out.push(seg);
+      continue;
+    }
+    left = n === seg.text.length ? left - n : 0;
+    const width = Math.min(n * advance, seg.width);
+    if (n === seg.text.length || !isPlainRun(seg) || !(width > 0)) {
+      out.push({ ...seg, text: spaces(seg.text, n) });
+      continue;
+    }
+    split = out.length;
+    out.push({ ...seg, text: ' '.repeat(n), width }, { ...seg, text: seg.text.slice(n), width: seg.width - width });
+  }
+  // The paint order (`order`: the visual one, left to right) counts the
+  // two halves: the spaces before their word, or after it where the run
+  // is set right to left. A line without one is painted as written.
+  if (split >= 0 && (line.order?.length === segs.length || (!line.order && out[split]!.rtl))) {
+    const rtl = out[split]!.rtl === true;
+    const order = line.order ?? segs.map((_, i) => i);
+    line.order = order.flatMap((i) => (i < split ? [i] : i > split ? [i + 1] : rtl ? [i + 1, i] : [i, i + 1]));
+  }
+  line.segments = out;
+}
+
 /**
  * The lines of a flagged block as cut by a measurer, set for the editing
  * layout: the placeholder lines emptied, the runs of spaces in single
- * spaces. Before the lines are mirrored, shifted, linked and stamped.
+ * spaces, the `opening` spaces the text opens with as spaces again, each
+ * as wide as a no-break space of the block's face (`font`, `tracking`).
+ * Before the lines are mirrored, shifted, linked and stamped.
  */
-export function settleEditingLines(measured: MeasuredBlock): MeasuredBlock {
+export function settleEditingLines(measured: MeasuredBlock, opening = 0, font = '', tracking = 0): MeasuredBlock {
+  if (opening > 0 && measured.lines.length > 0) restoreOpeningSpaces(measured.lines[0]!, opening, font === '' ? 0 : textWidth(NO_BREAK_SPACE, font, false) + tracking);
   for (const line of measured.lines) {
     if (isFillLine(line)) {
       line.segments = [{ kind: 'text', text: '', width: 0, inserted: true }];

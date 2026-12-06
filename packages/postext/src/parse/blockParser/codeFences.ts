@@ -2,6 +2,7 @@
 // Part of parseBlocks (blockParser.ts), split out of it in #1276.
 import type { CodeBlockInfo, ContentBlock, ParseIssue, BlockSlot } from '../types.js';
 import { closesCodeFence } from '../codeFence.js';
+import { isBlankLine } from '../edges.js';
 import { readCodeInfo, slotOf, indentedCodeCut } from '../blockParser.js';
 import { SCORE_LANGUAGES } from '../../music/types.js';
 import type { ParseState } from './parseState.js';
@@ -123,7 +124,7 @@ export function createCodeParsing(deps: CodeParsingDeps) {
     let last = start;
     while (end < rawLines.length) {
       const raw = rawLines[end]!;
-      if (raw.trim() === '') { end++; continue; }
+      if (isBlankLine(raw)) { end++; continue; }
       if (indentedCodeCut(raw) < 0) break;
       last = end;
       end++;

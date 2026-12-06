@@ -5,6 +5,7 @@ import type { ContentBlock } from '../types.js';
 import { HEADING_RE, LIST_ITEM_RE, isFenceLine, FOOTNOTE_DEF_RE, INTERRUPTING_MATH_SINGLE_RE, BLOCK_MATH_FENCE_RE } from '../blockParser.js';
 import { codeFenceOpen } from '../codeFence.js';
 import { typedEnd, typedLine } from '../editing.js';
+import { trimLine } from '../edges.js';
 
 /** What createParagraphLines takes from around the loop. */
 export interface ParagraphLinesDeps {
@@ -37,7 +38,7 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
     let lastIdx = parse.i;
     while (parse.i < rawLines.length) {
       const rawLine = rawLines[parse.i]!;
-      const pl = rawLine.trim();
+      const pl = trimLine(rawLine);
       if (pl === '' || pl.match(HEADING_RE) || pl.startsWith('>') || rawLine.match(LIST_ITEM_RE)) break;
       if (parse.i > startIdx && (isFenceLine(pl) || isPageFenceLine(pl))) break;
       // A code fence interrupts the paragraph (#624).
@@ -56,7 +57,9 @@ export function createParagraphLines(deps: ParagraphLinesDeps) {
         parse.interruptingDisplayAt = parse.i;
         break;
       }
-      paraLines.push(editing ? typedLine(rawLine) : pl);
+      // The spaces a paragraph opens with are typed text in the editing
+      // layout (#1805); a footnote's definition opens with its marker.
+      paraLines.push(editing ? typedLine(rawLine, paraLines.length === 0 && !FOOTNOTE_DEF_RE.test(pl)) : pl);
       lastIdx = parse.i;
       parse.i++;
     }

@@ -4,6 +4,7 @@
 import type { InlineSpan } from '../types.js';
 import { sliceSpan } from '../links.js';
 import { parseDirectiveAttrs } from '../attrs.js';
+import { trimLineEnd, trimLineStart } from '../edges.js';
 
 /**
  * Strip inline markdown formatting for plain-text extraction.
@@ -390,7 +391,7 @@ export function trimSpans(spans: InlineSpan[]): InlineSpan[] {
   const out = [...spans];
   while (out.length > 0) {
     const first = out[0]!;
-    const text = first.text.trimStart();
+    const text = trimLineStart(first.text);
     if (text.length > 0) {
       if (text.length !== first.text.length) out[0] = sliceSpan(first, first.text.length - text.length);
       break;
@@ -399,7 +400,7 @@ export function trimSpans(spans: InlineSpan[]): InlineSpan[] {
   }
   while (out.length > 0) {
     const last = out[out.length - 1]!;
-    const text = last.text.trimEnd();
+    const text = trimLineEnd(last.text);
     if (text.length > 0) {
       if (text.length !== last.text.length) out[out.length - 1] = sliceSpan(last, 0, text.length);
       break;

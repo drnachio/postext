@@ -67,8 +67,9 @@ describe('spaces', () => {
   it('keeps the ones before a line feed and takes the indentation after it out', () => {
     // `One`, two spaces, a line feed (one space), two of indentation, `two`.
     expect(typed('One  \n  two')[0]).toMatchObject({ text: 'One   two', sourceMap: [0, 1, 2, 3, 4, 5, 8, 9, 10], editing: true });
-    // Indentation alone keeps nothing.
-    expect(typed('  One\n  two')).toEqual(parseMarkdown('  One\n  two'));
+    // The indentation of a later line keeps nothing. The spaces the block
+    // opens with are typed text (#1805, `openingSpaces.test.ts`).
+    expect(typed('One\n  two')).toEqual(parseMarkdown('One\n  two'));
   });
 
   it('keeps them in a list item, a heading and a quotation', () => {

@@ -17,7 +17,7 @@ import { composesDashRow, composesAsCjk, composeCjkParagraph } from '../cjk/cjkC
 import { getCjkComposition } from '../cjk/cjkPunctuation.js';
 import { graphemeCount } from '../graphemes.js';
 import { getMeasureWritingMode, withMeasureWritingMode, measuringVertically, getMeasureUprightDigits, getMeasureRegion, lineBaselineOffset } from '../vertical.js';
-import { isBlankText } from '../spaces.js';
+import { isBlankBody, isBlankText } from '../spaces.js';
 import { raggedStretchPx } from '../breakRules.js';
 import { joiningScriptIn } from '../rtl/joining.js';
 import { isNumberWord } from './numbers.js';
@@ -46,7 +46,7 @@ export function measureRichBlock(
   options?: MeasureBlockOptions,
 ): MeasuredBlock {
   const plainText = spans.map((s) => s.text).join('');
-  if (plainText.trim() === '') {
+  if (isBlankBody(plainText)) {
     return { lines: [], totalHeight: 0 };
   }
   return measureRichText(spans, plainText, normalFont, boldFont, italicFont, boldItalicFont, maxWidthPx, lineHeightPx, options);
@@ -57,8 +57,8 @@ export function measureRichBlock(
  * caption or a note: a text of nothing but no-break spaces sets a line of
  * them, as CommonMark reads a line holding U+00A0 (EF-154). Ordinary
  * whitespace, and a lone zero-width U+FEFF, still set none (see
- * {@link isBlankText}). The body keeps {@link measureRichBlock}'s rule, as
- * its parser drops such a paragraph too.
+ * {@link isBlankText}). The body has {@link measureRichBlock}'s rule: every
+ * space but the ordinary one is a character there (#1805).
  */
 export function measureRichSnippet(
   spans: InlineSpan[],
