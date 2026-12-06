@@ -563,11 +563,15 @@ Misurati in Chrome 158 su un Apple M4, con le verifiche del repository
     </tr>
     <tr>
       <td>L’editor di pagina, da Invio in mezzo a un paragrafo al frame che mostra i due paragrafi, e dal Backspace che li riunisce, su un capitolo di 4 pagine</td>
-      <td>8,9 ms e 8,2 ms di mediana</td>
+      <td>6,7 ms e 6,0 ms di mediana</td>
     </tr>
     <tr>
       <td>Gli stessi due tasti su un capitolo di 27 pagine</td>
-      <td>26,8 ms e 27,6 ms di mediana</td>
+      <td>25,1 ms e 23,8 ms di mediana</td>
+    </tr>
+    <tr>
+      <td>Gli stessi due tasti su un capitolo di 6 pagine con un riquadro a tutta larghezza sulle colonne</td>
+      <td>11,2 ms e 10,5 ms di mediana</td>
     </tr>
     <tr>
       <td>Gli stessi due tasti sul capitolo di 4 pagine, in una pagina web che chiede un frame a ogni aggiornamento dello schermo</td>
@@ -612,15 +616,15 @@ quanto dipende da che cos’altro fa la pagina web. Dopo un tasto, Chrome
 trattiene la risposta di un worker fino alla fine del frame successivo
 quando la pagina chiede un frame a ogni aggiornamento dello schermo, come
 fanno un ciclo di `requestAnimationFrame` o un’animazione CSS in corso.
-L’impaginazione viene allora disegnata un frame più tardi: 28 ms contro 9 ms
+L’impaginazione viene allora disegnata un frame più tardi: 28 ms contro 7 ms
 nella tabella. Lascia ferma la pagina mentre qualcuno scrive. Per questo il
 cursore del visualizzatore lampeggia con un timer, e porta la classe
 `pv-off` finché non è disegnato.
 
 Dopo Invio o il tasto che unisce, il worker impagina un capitolo lungo dalla
 pagina che precede il tasto fino alla prima pagina che esce com’era, e
-prende le successive dall’impaginazione precedente. Nel capitolo di 27 pagine i due tasti vengono disegnati in 23,4 ms a un quinto
-del capitolo, in 35,0 ms a metà e in 25,4 ms a quattro quinti.
+prende le successive dall’impaginazione precedente. Nel capitolo di 27 pagine i due tasti vengono disegnati in 21,3 ms a un quinto
+del capitolo, in 31,8 ms a metà e in 22,5 ms a quattro quinti.
 
 ## Browser
 

@@ -554,11 +554,15 @@ Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
     </tr>
     <tr>
       <td>L'editor de pàgines, des de Retorn al mig d'un paràgraf fins al fotograma que mostra els dos paràgrafs, i des del Retrocés que els torna a unir, en un capítol de 4 pàgines</td>
-      <td>8,9 ms i 8,2 ms de mediana</td>
+      <td>6,7 ms i 6,0 ms de mediana</td>
     </tr>
     <tr>
       <td>Les mateixes dues tecles en un capítol de 27 pàgines</td>
-      <td>26,8 ms i 27,6 ms de mediana</td>
+      <td>25,1 ms i 23,8 ms de mediana</td>
+    </tr>
+    <tr>
+      <td>Les mateixes dues tecles en un capítol de 6 pàgines amb una caixa a tota l’amplada de les columnes</td>
+      <td>11,2 ms i 10,5 ms de mediana</td>
     </tr>
     <tr>
       <td>Les mateixes dues tecles al capítol de 4 pàgines, en una pàgina web que demana un fotograma a cada refresc de la pantalla</td>
@@ -603,14 +607,14 @@ de temps depèn del que faci a més la pàgina web. Després d'una tecla, Chrome
 reté la resposta d'un worker fins que s'acaba el fotograma següent quan la
 pàgina demana un fotograma a cada refresc de la pantalla, com fan un bucle
 de `requestAnimationFrame` o una animació CSS en marxa. La maquetació es
-pinta llavors un fotograma més tard: 28 ms davant de 9 ms a la taula. Deixa
+pinta llavors un fotograma més tard: 28 ms davant de 7 ms a la taula. Deixa
 quieta la pàgina mentre algú escriu. Per això el cursor del visor parpelleja
 amb un temporitzador, i porta la classe `pv-off` mentre no es dibuixa.
 
 Després de Retorn o de la tecla que uneix, el worker maqueta un capítol
 llarg des de la pàgina anterior a la tecla fins a la primera pàgina que surt
-com estava, i pren les següents de la maquetació anterior. Al capítol de 27 pàgines les dues tecles es pinten en 23,4
-ms a un cinquè del capítol, en 35,0 ms a la meitat i en 25,4 ms a quatre
+com estava, i pren les següents de la maquetació anterior. Al capítol de 27 pàgines les dues tecles es pinten en 21,3
+ms a un cinquè del capítol, en 31,8 ms a la meitat i en 22,5 ms a quatre
 cinquens.
 
 ## Navegadors

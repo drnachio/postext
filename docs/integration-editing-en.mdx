@@ -530,11 +530,15 @@ Measured in Chrome 158 on an Apple M4, with the checks of the repository
     </tr>
     <tr>
       <td>The page editor, from Enter in the middle of a paragraph to the frame that shows the two paragraphs, and from the Backspace that joins them again, on a 4-page chapter</td>
-      <td>8.9 ms and 8.2 ms at the median</td>
+      <td>6.7 ms and 6.0 ms at the median</td>
     </tr>
     <tr>
       <td>The same two keys on a 27-page chapter</td>
-      <td>26.8 ms and 27.6 ms at the median</td>
+      <td>25.1 ms and 23.8 ms at the median</td>
+    </tr>
+    <tr>
+      <td>The same two keys on a 6-page chapter with a box across its columns</td>
+      <td>11.2 ms and 10.5 ms at the median</td>
     </tr>
     <tr>
       <td>The same two keys on the 4-page chapter, in a web page that asks for a frame on every refresh of the screen</td>
@@ -577,15 +581,15 @@ what else the web page does decides for how long. After a key, Chrome holds
 a worker's answer until the next frame is done when the page asks for a
 frame on every refresh of the screen, as a `requestAnimationFrame` loop or a
 running CSS animation does. The layout is then painted a frame later: 28 ms
-against 9 ms in the table. Keep the page still while a person types. The
+against 7 ms in the table. Keep the page still while a person types. The
 viewer's caret blinks by a timer for that reason, and carries the class
 `pv-off` while it is not drawn.
 
 After Enter or the key that joins, the worker lays a long chapter out from
 the page before the key to the first page that comes out as it was, and
 takes the pages after it from the layout before. On the 27-page chapter the
-two keys are painted in 23.4 ms a fifth of the way in, in 35.0 ms halfway
-and in 25.4 ms four fifths of the way in.
+two keys are painted in 21.3 ms a fifth of the way in, in 31.8 ms halfway
+and in 22.5 ms four fifths of the way in.
 
 ## Browsers
 

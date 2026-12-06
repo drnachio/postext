@@ -563,11 +563,15 @@ Mesures prises dans Chrome 158 sur un Apple M4, avec les vérifications du dép�
     </tr>
     <tr>
       <td>L’éditeur de pages, d’Entrée au milieu d’un paragraphe à l’image qui montre les deux paragraphes, et du Retour arrière qui les réunit, sur un chapitre de 4 pages</td>
-      <td>8,9 ms et 8,2 ms en médiane</td>
+      <td>6,7 ms et 6,0 ms en médiane</td>
     </tr>
     <tr>
       <td>Les deux mêmes touches sur un chapitre de 27 pages</td>
-      <td>26,8 ms et 27,6 ms en médiane</td>
+      <td>25,1 ms et 23,8 ms en médiane</td>
+    </tr>
+    <tr>
+      <td>Les deux mêmes touches sur un chapitre de 6 pages avec un encadré sur toute la largeur des colonnes</td>
+      <td>11,2 ms et 10,5 ms en médiane</td>
     </tr>
     <tr>
       <td>Les deux mêmes touches sur le chapitre de 4 pages, dans une page web qui demande une image à chaque rafraîchissement de l’écran</td>
@@ -614,7 +618,7 @@ une touche, Chrome retient la réponse d’un worker jusqu’à la fin de l’im
 suivante quand la page demande une image à chaque rafraîchissement de
 l’écran, comme le font une boucle `requestAnimationFrame` ou une animation
 CSS en cours. La mise en page est alors peinte une image plus tard : 28 ms
-contre 9 ms dans le tableau. Laissez la page immobile pendant qu’une
+contre 7 ms dans le tableau. Laissez la page immobile pendant qu’une
 personne écrit. C’est pourquoi le curseur de la visionneuse clignote avec
 une minuterie, et porte la classe `pv-off` tant qu’il n’est pas dessiné.
 
@@ -622,7 +626,7 @@ Après Entrée ou la touche qui réunit, le worker met un long chapitre en page
 depuis la page qui précède la touche jusqu’à la première page qui sort
 comme elle était, et reprend les suivantes de la mise en page précédente.
 Sur le chapitre de 27 pages, les deux touches sont peintes en
-23,4 ms à un cinquième du chapitre, en 35,0 ms à la moitié et en 25,4 ms aux
+21,3 ms à un cinquième du chapitre, en 31,8 ms à la moitié et en 22,5 ms aux
 quatre cinquièmes.
 
 ## Navigateurs
