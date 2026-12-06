@@ -1,5 +1,8 @@
-// Key to frame in the page editor (#1792), measured in Chrome with real
-// key events: from each keydown to the frame whose pages show its letter.
+// Key to paint in the page editor (#1792), measured in Chrome with real
+// key events: from each keydown to the pages painted with its letter.
+// Nothing here asks for a frame while a key waits (#1803): on a page that
+// runs one every tick the browser holds the worker's answer back until
+// the frame after the key is done, and the letter is painted a frame late.
 //   keysEditor.html?book=…&chapter=…&locale=…[&ahead=0]
 // `ahead=0`: every key waits for its layout (the editor's `ahead: false`).
 import { caretRect, type VDTDocument } from 'postext';
@@ -43,7 +46,8 @@ function target(): { x: number; y: number } {
 }
 
 const base = markdown.length;
-/** When each key went down, and the frame that showed its letter. */
+/** When each key went down, and how long after it the pages were painted
+ *  with its letter. */
 const downs: number[] = [];
 const frames: number[] = [];
 /** Whether each key's letter showed before the layout of its text came
@@ -57,16 +61,23 @@ let caretAway = 0;
 let layouts = 0;
 editor.on('layout', (e) => { layouts++; laidOut = Math.max(laidOut, e.markdown.length - base); });
 document.addEventListener('keydown', (e) => { if (e.key.length === 1) downs.push(e.timeStamp); }, true);
-function tick(t: number): void {
+/** The frame that paints the pages the viewer was just given. */
+function painted(): void {
+  const now = performance.now();
   const shown = viewer.markdown.length - base;
   while (frames.length < Math.min(shown, downs.length)) {
     early.push(laidOut < frames.length + 1);
-    frames.push(t - downs[frames.length]!);
+    frames.push(now - downs[frames.length]!);
   }
   if (viewer.markdown === editor.markdown && shown > 0 && viewer.caret && viewer.caret.focus !== place + shown) caretAway++;
-  requestAnimationFrame(tick);
 }
-requestAnimationFrame(tick);
+// Each time the pages are given a document: the viewer asked for its
+// frame before this one, so it has painted when this runs.
+const setDocument = viewer.setDocument.bind(viewer);
+viewer.setDocument = ((doc: VDTDocument, given?: unknown) => {
+  setDocument(doc, given as never);
+  requestAnimationFrame(painted);
+}) as typeof viewer.setDocument;
 
 /** What the run measured, once the pages show the text. */
 async function report(typed: string) {

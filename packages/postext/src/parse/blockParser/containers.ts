@@ -7,6 +7,7 @@ import type { SourceRange } from '../../composed/types.js';
 import { parseDirectiveAttrs } from '../attrs.js';
 import { labelElementId } from '../../composed/ids.js';
 import { BREAK_PLACEHOLDER } from '../inlineFormatting.js';
+import { isBlankLine } from '../edges.js';
 import type { ParseState } from './parseState.js';
 
 /** What createContainerParsing takes from the pass. */
@@ -54,7 +55,7 @@ export function createContainerParsing(deps: ContainerParsingDeps) {
    *  if that line is one. */
   const oneLineDirectiveBefore = (at: number): DirectiveName | undefined => {
     let j = at - 1;
-    while (j >= 0 && rawLines[j]!.trim() === '') j--;
+    while (j >= 0 && isBlankLine(rawLines[j]!)) j--;
     const m = j >= 0 ? rawLines[j]!.trim().match(DIRECTIVE_RE) : null;
     return m && ONE_LINE_DIRECTIVES.has(m[1] as DirectiveName) ? m[1] as DirectiveName : undefined;
   };
@@ -342,7 +343,7 @@ export function createContainerParsing(deps: ContainerParsingDeps) {
   const hasClosingFence = (k: number): boolean => {
     for (let j = k + 1; j < rawLines.length; j++) {
       const l = rawLines[j]!;
-      if (l.trim() === '') return false;
+      if (isBlankLine(l)) return false;
       if (BLOCK_MATH_FENCE_RE.test(l)) return true;
     }
     return false;

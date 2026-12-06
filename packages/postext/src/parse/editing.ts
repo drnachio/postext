@@ -4,9 +4,11 @@
 //
 // Spaces. Every space of a paragraph, a heading, a list item or a
 // quotation stays in the block's text with its place in the source: the
-// second of two, the ones before a line's end. The spaces that open a
-// source line are indentation, as ever, and so are the ones after a
-// backslash that ends a line.
+// second of two, the ones before a line's end, and the ones the block
+// opens with (#1805: after its marker, or where a paragraph's first line
+// begins). The spaces that open any later source line are indentation, as
+// ever, and so are the ones after a backslash that ends a line. A blank
+// line that is an empty paragraph holds the spaces typed on it.
 //
 // Empty paragraphs. Paragraphs are joined by one blank line (two line
 // feeds), and what lies between two joins may be empty: `One`, three blank
@@ -23,21 +25,23 @@
 // too.
 import type { ContentBlock } from './types.js';
 import { BREAK_PLACEHOLDER } from './inlineFormatting.js';
+import { isBlankLine, openingSpaces, trimLineEnd, trimLineStart } from './edges.js';
 
 /** A source line of a block as the editing layout reads it: its
  *  indentation off, the spaces that end it kept, unless it ends in a
- *  backslash (a forced break takes the spaces after it). */
-export function typedLine(rawLine: string): string {
-  const line = rawLine.trimStart();
-  const ended = line.trimEnd();
+ *  backslash (a forced break takes the spaces after it). `opens`: the
+ *  block's text begins on it, and the spaces it begins with are text. */
+export function typedLine(rawLine: string, opens = false): string {
+  const line = opens ? openingSpaces(rawLine) : trimLineStart(rawLine);
+  const ended = trimLineEnd(line);
   return ended.endsWith('\\') ? ended : line;
 }
 
-const KEPT_SPACES_RE = / {2}| $/;
+const KEPT_SPACES_RE = /^ | {2}| $/;
 const KEPT_BREAKS_RE = new RegExp(` ${BREAK_PLACEHOLDER}|^${BREAK_PLACEHOLDER}|${BREAK_PLACEHOLDER}$|${BREAK_PLACEHOLDER}{2}`);
 
 /** Whether a block's text holds spaces only the editing layout keeps: two
- *  in a row, or one at its end. */
+ *  in a row, or one at either end. */
 export function keepsSpaces(text: string): boolean {
   return KEPT_SPACES_RE.test(text);
 }
@@ -55,16 +59,25 @@ export function keepsTyped(text: string): boolean {
  *  third… of a run that opens the text), with a blank line after it or the
  *  end of the text. */
 export function isEmptyParagraphLine(rawLines: readonly string[], i: number): boolean {
-  if (i + 1 < rawLines.length && rawLines[i + 1]!.trim() !== '') return false;
+  if (i + 1 < rawLines.length && !isBlankLine(rawLines[i + 1]!)) return false;
   let start = i;
-  while (start > 0 && rawLines[start - 1]!.trim() === '') start--;
+  while (start > 0 && isBlankLine(rawLines[start - 1]!)) start--;
   return (i - start) % 2 === (start === 0 ? 0 : 1);
 }
 
 /** The empty paragraph that blank line `i` is (see
- *  {@link isEmptyParagraphLine}). */
-export function emptyParagraph(sourceStart: number, sourceEnd: number): ContentBlock {
-  return { type: 'paragraph', text: '', spans: [{ text: '', bold: false, italic: false }], sourceStart, sourceEnd, sourceMap: [], editing: true };
+ *  {@link isEmptyParagraphLine}). The spaces and ideographic spaces typed
+ *  on the line (`rawLine`) are its text, each with its place (#1805). */
+export function emptyParagraph(sourceStart: number, sourceEnd: number, rawLine = ''): ContentBlock {
+  const sourceMap: number[] = [];
+  let text = '';
+  for (let i = 0; i < rawLine.length; i++) {
+    const c = rawLine.charCodeAt(i);
+    if (c !== 0x20 && c !== 0x3000) continue;
+    sourceMap.push(sourceStart + i);
+    text += rawLine[i];
+  }
+  return { type: 'paragraph', text, spans: [{ text, bold: false, italic: false }], sourceStart, sourceEnd, sourceMap, editing: true };
 }
 
 /**

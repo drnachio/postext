@@ -8,6 +8,7 @@ import { type MeasureBlockOptions, type MeasuredBlock, lineStartAt, maxLineInden
 import { withLineEndHyphen, endsInsideGeminate, GEMINATE_DOT } from './geminate.js';
 import { normalSpaceWidthFor, cleanSoftHyphens, measureTextWidth } from './canvas.js';
 import { isRuntLastLine } from './runts.js';
+import { isBlankBody } from './spaces.js';
 import { justifiedSpaceRatios } from './spaceRatios.js';
 import { measureRichBlock } from './rich.js';
 import { hasCJK, hasCJKRun } from './cjk/cjk.js';
@@ -41,7 +42,7 @@ export function measureBlock(
   lineHeightPx: number,
   options?: MeasureBlockOptions,
 ): MeasuredBlock {
-  if (text.trim() === '') {
+  if (isBlankBody(text)) {
     return { lines: [], totalHeight: 0 };
   }
   // A writing mode asked for this text alone (`options.writingMode`).

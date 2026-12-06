@@ -73,6 +73,13 @@ export function isBreakingSpaceRun(text: string): boolean {
   return /^[^\S\u00A0\u2007\u202F\uFEFF\u3000]+$/.test(text);
 }
 
+/** Whether a run of whitespace holds none of what Markdown indents and
+ *  ends a line with (the space, the tab, a line end): an em space, a thin
+ *  space, any other space Unicode has, each a character of the text. */
+export function isCharacterSpaceRun(text: string): boolean {
+  return !/[ \t\n\v\f\r]/.test(text);
+}
+
 /** Whether `text` sets nothing: empty, or breaking whitespace only. A
  *  no-break space (U+00A0, U+2007, U+202F) is content, as in CommonMark,
  *  where a line holding one is no blank line (`String.prototype.trim` would
@@ -81,6 +88,14 @@ export function isBreakingSpaceRun(text: string): boolean {
  *  as `trim` has it. */
 export function isBlankText(text: string): boolean {
   return /^[^\S\u00A0\u2007\u202F]*$/.test(text);
+}
+
+/** Whether a text of the body sets nothing: empty, or nothing but what
+ *  the parser takes for indentation and a line's end (the space, the tab,
+ *  the line ends and a lone U+FEFF: `parse/edges.ts`, #1805). Every other
+ *  space is a character, and a paragraph of one sets a line. */
+export function isBlankBody(text: string): boolean {
+  return /^[ \t\n\v\f\r\ufeff\u2028\u2029]*$/.test(text);
 }
 
 /** `text` with every run of breaking whitespace set as one space and the

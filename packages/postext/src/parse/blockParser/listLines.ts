@@ -7,6 +7,7 @@ import { TASK_ITEM_RE, ORDERED_LIST_ITEM_RE, LIST_ITEM_RE } from '../blockParser
 import { nestListItem, indentColumn, listDepth } from '../listNesting.js';
 import { asciiDigits } from '../../numerals/arabicNumerals.js';
 import { typedEnd, typedLine } from '../editing.js';
+import { isBlankLine, openingSpaces, typedStart, trimLine, trimLineStart } from '../edges.js';
 
 /** What createListLines takes from around the loop. */
 export interface ListLinesDeps {
@@ -79,7 +80,11 @@ export function createListLines(deps: ListLinesDeps) {
           const contentOffset = leading + markerLength;
           const itemSrcStart = srcStart + contentOffset;
           // A `\\` in the item is a forced line break (#620).
-          const mapping = breakingRun([editing ? typedLine(itemText) : itemText], itemSrcStart, srcEnd, parse.i + 1 < rawLines.length);
+          // After the marker's one space: indentation in print, typed
+          // spaces in the editing layout (#1805).
+          const lead = editing ? typedStart(itemText) : itemText.length - trimLineStart(itemText).length;
+          const written = itemText.slice(lead);
+          const mapping = breakingRun([editing ? typedLine(written, true) : written], itemSrcStart + lead, srcEnd, parse.i + 1 < rawLines.length);
           const block: ContentBlock = {
             type: 'listItem',
             text: mapping.text,
@@ -98,7 +103,7 @@ export function createListLines(deps: ListLinesDeps) {
         }
         // Blank line: allow a single blank followed by another list item.
         if (
-          curRaw.trim() === '' &&
+          isBlankLine(curRaw) &&
           parse.i + 1 < rawLines.length &&
           (TASK_ITEM_RE.test(rawLines[parse.i + 1]!) ||
             ORDERED_LIST_ITEM_RE.test(rawLines[parse.i + 1]!) ||
@@ -118,13 +123,14 @@ export function createListLines(deps: ListLinesDeps) {
       const startIdx = parse.i;
       let lastIdx = parse.i;
       while (parse.i < rawLines.length) {
-        const ql = rawLines[parse.i]!.trim();
+        const ql = trimLine(rawLines[parse.i]!);
         if (!ql.startsWith('>')) break;
         // In the editing layout a line keeps the spaces that end it, and a
         // `>` with nothing after it adds no space of its own to the text.
-        const typed = editing ? typedLine(rawLines[parse.i]!).replace(/^>[ \t]*/, '') : undefined;
-        if (typed === undefined) quoteLines.push(ql.replace(/^>\s?/, ''));
-        else if (typed !== '' || (quoteLines.length === 0 && !rawLines[parse.i + 1]?.trim().startsWith('>'))) quoteLines.push(typed);
+        // The spaces after the first line's `> ` are typed text (#1805).
+        const typed = editing ? (quoteLines.length === 0 ? openingSpaces(typedLine(rawLines[parse.i]!).replace(/^>[ \t]?/, '')) : typedLine(rawLines[parse.i]!).replace(/^>[ \t]*/, '')) : undefined;
+        if (typed === undefined) quoteLines.push(ql.replace(/^>[ \t\u3000]?/, ''));
+        else if (typed !== '' || (quoteLines.length === 0 && !trimLineStart(rawLines[parse.i + 1] ?? '').startsWith('>'))) quoteLines.push(typed);
         lastIdx = parse.i;
         parse.i++;
       }

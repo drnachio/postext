@@ -22,7 +22,7 @@ import { createFontGenerations, installFontGenerations } from './fontGenerations
 import { forgetFontCoverage, installGlyphProbe, registerFontCoverage } from '../fonts/glyphFallback.js';
 import type { PostextContent, Resource } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
-import { makeDocumentPatch, makeRestedPatch, sentWhole, textChange, type SentDocument } from './docPatch.js';
+import { makePatch, sentWhole, textChange, type SentDocument } from './docPatch.js';
 import { tapesRest } from '../pipeline/build/passReuse.js';
 import { documentCacheKey } from './cacheKey.js';
 
@@ -314,7 +314,7 @@ async function runBuild(msg: BuildRequest): Promise<void> {
           // Laid out whole, its pages are told from those sent by what
           // they hold (#1792): the ones a key left as they were stay the
           // client's.
-          const patch = rested ? makeRestedPatch(doc, before, textChange(held.text ?? content.markdown, content.markdown)) : makeDocumentPatch(doc, before);
+          const patch = makePatch(doc, before, rested, () => textChange(held.text ?? content.markdown, content.markdown));
           held.sent = { seq, pages: [...doc.pages], blocks: [...doc.blocks] };
           held.text = content.markdown;
           post({ kind: 'built', id: msg.id, doc: null, patch, docSeq: seq, stats: { ...stats, pagesSent: patch.pages.filter((page) => typeof page !== 'number').length } });

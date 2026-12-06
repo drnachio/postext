@@ -89,10 +89,29 @@ function utf8(text: string): number[] {
   return Array.from(new TextEncoder().encode(text));
 }
 
+/** The symbols encoded last, by level and text. A layout asks for the code
+ *  of a link's note each time it measures the note, pass after pass and
+ *  build after build of a text being written (#1803); choosing a symbol's
+ *  mask is some hundred times the work of measuring the note's lines. */
+const encoded = new Map<string, QrMatrix | null>();
+const ENCODED_KEPT = 512;
+
 /** Encode `text` (UTF-8, byte mode) in the smallest version that holds it at
  *  `ecl`, raising the level while the version still holds the data.
  *  `undefined` when even version 40 is too small. */
 export function encodeQr(text: string, ecl: QrErrorCorrection = 'M'): QrMatrix | undefined {
+  const key = `${ecl}\u0000${text}`;
+  let matrix = encoded.get(key);
+  if (matrix === undefined) {
+    matrix = encodeSymbol(text, ecl) ?? null;
+    if (encoded.size >= ENCODED_KEPT) encoded.delete(encoded.keys().next().value!);
+    encoded.set(key, matrix);
+  }
+  // A list of its own for each caller: the rows kept are never handed out.
+  return matrix ? { size: matrix.size, rows: matrix.rows.slice() } : undefined;
+}
+
+function encodeSymbol(text: string, ecl: QrErrorCorrection): QrMatrix | undefined {
   const data = utf8(text);
   let ver = 1;
   const usedBits = (v: number): number => 4 + (v <= 9 ? 8 : 16) + data.length * 8;

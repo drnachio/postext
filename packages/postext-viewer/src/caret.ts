@@ -34,12 +34,16 @@ export interface CaretControl {
   destroy(): void;
 }
 
+/** The caret is drawn this long, then not drawn as long, while it blinks. */
+const BLINK_MS = 530;
+
 export function createCaret(s: ViewerState, sel: SelectionControl, schedule: () => void): CaretControl {
   const own = s.root.ownerDocument;
   const el = own.createElement('div');
   el.className = 'pv-caret';
   el.setAttribute('aria-hidden', 'true');
   let idle = 0;
+  let blink = 0;
   let line = '';
   /** The unit a press selects by, what it took first, and what was last
    *  asked for. */
@@ -48,11 +52,28 @@ export function createCaret(s: ViewerState, sel: SelectionControl, schedule: () 
   const geometry = () => ({ ...s.options.geometry, ...(s.markdown !== undefined ? { markdown: s.markdown } : {}) });
   const focusOf = (c: ViewerCaret): CaretPosition => ({ offset: c.focus, affinity: c.affinity });
 
-  /** Still while something happens; blinking again half a second later. */
-  const rest = () => {
-    el.classList.remove('pv-blink');
+  const win = own.defaultView!;
+  const calm = typeof win.matchMedia === 'function' ? win.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  /** No blinking: the caret stands, drawn. */
+  const stand = () => {
+    el.classList.remove('pv-blink', 'pv-off');
     clearTimeout(idle);
-    idle = own.defaultView!.setTimeout(() => el.classList.add('pv-blink'), 500);
+    clearInterval(blink);
+  };
+  /** Still while something happens; blinking again half a second later.
+   *  The blink is a class a timer turns on and off, not an animation: an
+   *  animation that runs has the page make a frame on every tick, and a
+   *  browser then keeps the layout a key asked for from the page until
+   *  the frame after the key is done, a frame late (#1803). */
+  const rest = () => {
+    stand();
+    idle = win.setTimeout(() => {
+      el.classList.add('pv-blink');
+      blink = win.setInterval(() => {
+        // Not turned off for a person who asked for less motion.
+        el.classList.toggle('pv-off', !calm?.matches && !el.classList.contains('pv-off'));
+      }, BLINK_MS);
+    }, 500);
   };
 
   const place = () => {
@@ -258,7 +279,10 @@ export function createCaret(s: ViewerState, sel: SelectionControl, schedule: () 
     rest();
   };
   const onBlur = (e: FocusEvent) => {
-    if (mine(e.target)) s.root.classList.remove('pv-focused');
+    if (!mine(e.target)) return;
+    s.root.classList.remove('pv-focused');
+    // Not drawn without the focus: nothing to turn on and off.
+    stand();
   };
   s.root.addEventListener('focusin', onFocus);
   s.root.addEventListener('focusout', onBlur);
@@ -273,7 +297,7 @@ export function createCaret(s: ViewerState, sel: SelectionControl, schedule: () 
     wants: (e) => keyMove(e, s.doc.pages[s.caretLine?.pageIndex ?? s.pageIndex]?.flow) !== null,
     destroy() {
       sel.drawing = null;
-      clearTimeout(idle);
+      stand();
       s.root.removeEventListener('focusin', onFocus);
       s.root.removeEventListener('focusout', onBlur);
       el.remove();

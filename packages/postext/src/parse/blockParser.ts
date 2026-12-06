@@ -26,11 +26,12 @@ import { createHeadingLines } from './blockParser/headingLines.js';
 import { createListLines } from './blockParser/listLines.js';
 import { createParagraphLines } from './blockParser/paragraphLines.js';
 import { emptyParagraph, isEmptyParagraphLine } from './editing.js';
+import { isBlankLine, trimLine } from './edges.js';
 
 export { parseDirectiveAttrs, spaceDirectiveLines, MAX_SPACE_LINES } from './attrs.js';
 export { codeFenceOpen } from './codeFence.js';
 
-export const HEADING_RE = /^(#{1,6})\s+(.+)$/;
+export const HEADING_RE = /^(#{1,6})[ \t\u3000]+(.+)$/;
 /** `:::name` or `:::name{attrs}` on its own line. Shared by single-line
  *  directives and container opening fences. */
 export const DIRECTIVE_RE = /^:::\s*([a-z][a-z0-9-]*)\s*(?:\{([^}]*)\}\s*)?$/;
@@ -132,15 +133,18 @@ export function isFenceLine(trimmed: string): boolean {
 }
 /** A footnote definition: `[^id]:` opening a paragraph. */
 export const FOOTNOTE_DEF_RE = /^\[\^([\p{L}\p{N}_.:-]+)\]:[ \t]*/u;
-export const TASK_ITEM_RE = /^(\s*)([-*+])\s+\[([ xX])\]\s+(.*)\r?$/;
+export const TASK_ITEM_RE = /^([ \t\u3000]*)([-*+])[ \t\u3000]+\[([ xX])\][ \t\u3000](.*)\r?$/;
 /** An exercise's word bank (#1225): `::bank`, `::bank[sun | rain]`, with
  *  optional attributes. Read only inside a `:::exercise`. */
 export const BANK_LINE_RE = /^::bank(?:\[(.*)\])?(?:\{([^}]*)\})?\s*$/;
+// A marker takes the space, the tab and the ideographic space for its
+// indentation and for what parts it from the text (#1805): any other
+// space is text.
 /** An ordered list item: its number in European, Arabic-Indic (١.) or
  *  Persian (۱.) digits — what an Arabic or Persian keyboard types — then
  *  `.` or `)`. */
-export const ORDERED_LIST_ITEM_RE = /^(\s*)([0-9]+|[\u0660-\u0669]+|[\u06f0-\u06f9]+)([.)])\s+(.*)\r?$/;
-export const LIST_ITEM_RE = /^(\s*)([-*+])\s+(.*)\r?$/;
+export const ORDERED_LIST_ITEM_RE = /^([ \t\u3000]*)([0-9]+|[\u0660-\u0669]+|[\u06f0-\u06f9]+)([.)])[ \t\u3000](.*)\r?$/;
+export const LIST_ITEM_RE = /^([ \t\u3000]*)([-*+])[ \t\u3000](.*)\r?$/;
 
 /** One-line `$$ ... $$` display math (the whole line is the formula). */
 export const BLOCK_MATH_SINGLE_RE = /^\s*\$\$([\s\S]+?)\$\$\s*$/;
@@ -542,11 +546,11 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
   while (parse.i < rawLines.length) {
     const lineScan = {} as LineScan;
     const line = rawLines[parse.i]!;
-    const trimmed = line.trim();
+    const trimmed = trimLine(line);
 
     // Skip blank lines (one may be an empty paragraph, in the editing layout)
     if (trimmed === '') {
-      if (editing && isEmptyParagraphLine(rawLines, parse.i)) blocks.push(emptyParagraph(lineOffsets[parse.i]!, lineEndOffset(parse.i)));
+      if (editing && isEmptyParagraphLine(rawLines, parse.i)) blocks.push(emptyParagraph(lineOffsets[parse.i]!, lineEndOffset(parse.i), line));
       parse.i++;
       continue;
     }
@@ -562,7 +566,7 @@ export function parseBlocks(markdown: string, options?: ParseOptions): { blocks:
     // a blank line (or at the start), and not a list item under a list.
     if (
       indentedCode
-      && (parse.i === 0 || rawLines[parse.i - 1]!.trim() === '')
+      && (parse.i === 0 || isBlankLine(rawLines[parse.i - 1]!))
       && indentedCodeCut(line) >= 0
       && !(blocks[blocks.length - 1]?.type === 'listItem' && (TASK_ITEM_RE.test(line) || ORDERED_LIST_ITEM_RE.test(line) || LIST_ITEM_RE.test(line)))
     ) {

@@ -10,6 +10,7 @@ import { TITLE_BREAK_RE, BREAK_PLACEHOLDER, extractInlineChips, protectCodeSpans
 import { extractInlineMath, injectMathSpans, fixMathSourceMap } from '../inlineMath.js';
 import { buildBlockMapping } from '../sourceMapping.js';
 import { keepsSpaces } from '../editing.js';
+import { typedStart, trimLineStart } from '../edges.js';
 import { markerEscaped } from './markerEscapes.js';
 
 /** What createHeadingLines takes from around the loop. */
@@ -37,14 +38,20 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
       line, trimmed
     } = lineScan;
     // Heading
-    const headingMatch = (editing ? line.trimStart() : trimmed).match(HEADING_RE);
+    const headingLine = editing ? trimLineStart(line) : trimmed;
+    const headingMatch = headingLine.match(HEADING_RE);
     if (headingMatch) {
-      let headingRawContent = headingMatch[2]!;
+      // The title: what follows the hashes and their one space. More
+      // spaces there are indentation in print and typed text in the
+      // editing layout; any other space is the title's (#1805).
+      const afterMarker = headingLine.slice(headingMatch[1]!.length + 1);
+      const lead = editing ? typedStart(afterMarker) : afterMarker.length - trimLineStart(afterMarker).length;
+      let headingRawContent = afterMarker.slice(lead);
       const srcStart = lineOffsets[parse.i]!;
       let srcEnd = lineEndOffset(parse.i);
       // Absolute offset of the first content char (after the `# `).
-      const prefixLen = line.indexOf(headingRawContent);
-      const contentAbsStart = srcStart + (prefixLen >= 0 ? prefixLen : 0);
+      const prefixLen = line.length - trimLineStart(line).length + headingMatch[1]!.length + 1 + lead;
+      const contentAbsStart = srcStart + prefixLen;
       // Trailing `{key="value" …}` heading attributes. Stripped from the
       // heading text before inline processing, and the block's source range
       // is shortened to the visible content so `sourceMap` stays aligned

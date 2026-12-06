@@ -52,6 +52,14 @@ describe('EF-154: no-break spaces in table cells', () => {
     expect(cellAt(cellsOf(doc), 0, 1).rect.height).toBeCloseTo(first.rect.height, 6);
   });
 
+  it('a cell keeps the no-break and the wide spaces it begins and ends with (#1805)', () => {
+    for (const space of [NBSP, String.fromCharCode(0x2003), String.fromCharCode(0x2009), String.fromCharCode(0x202f)]) {
+      const doc = buildDocument({ markdown: '::resource{id="t"}\n', resources: [table({ rows: [[{ content: `${space}x${space}` }, { content: ' y ' }]] })] }, config);
+      expect(cellAt(cellsOf(doc), 0, 0).lines.map((l) => l.text)).toEqual([`${space}x${space}`]);
+      expect(cellAt(cellsOf(doc), 0, 1).lines.map((l) => l.text)).toEqual(['y']);
+    }
+  });
+
   it('a blank cell line (ordinary spaces only) still adds nothing', () => {
     const doc = buildDocument({ markdown: '::resource{id="t"}\n', resources: [table({ rows: [[{ content: '1\n   \n2' }]] })] }, config);
     expect(cellAt(cellsOf(doc), 0, 0).lines.map((l) => l.text)).toEqual(['1', '2']);
@@ -95,8 +103,9 @@ describe('EF-154: no-break spaces in table cells', () => {
     const F = '16px T';
     expect(measureRichSnippet([run(NBSP)], F, F, F, F, 200, 20).lines.map((l) => l.text)).toEqual([NBSP]);
     expect(measureRichSnippet([run(' \n\t ')], F, F, F, F, 200, 20).lines).toEqual([]);
-    // The body keeps its rule: its parser drops such a paragraph as well.
-    expect(measureRichBlock([run(NBSP)], F, F, F, F, 200, 20).lines).toEqual([]);
+    // So does the body's, whose parser reads such a paragraph (#1805).
+    expect(measureRichBlock([run(NBSP)], F, F, F, F, 200, 20).lines.map((l) => l.text)).toEqual([NBSP]);
+    expect(measureRichBlock([run(' \n\t ')], F, F, F, F, 200, 20).lines).toEqual([]);
   });
 
   it('a caption piece holding only a no-break space between two forced breaks is a line', () => {

@@ -11,7 +11,7 @@ import { hasCJK } from '../cjk/cjk.js';
 import { spanMarks, cjkWordBreaks } from '../cjk/cjkCompose.js';
 import { graphemeCount } from '../graphemes.js';
 import { measuringVertically, getMeasureWritingMode } from '../vertical.js';
-import { WORDS_AND_SPACES_RE, isBreakingSpaceRun } from '../spaces.js';
+import { WORDS_AND_SPACES_RE, isBreakingSpaceRun, isCharacterSpaceRun } from '../spaces.js';
 import { ZERO_WIDTH_SPACE, isDash, breaksAfterDash } from '../breakRules.js';
 import { wordLetterSpacing, joiningScriptIn, insideJoiningWord } from '../rtl/joining.js';
 import { type BidiParagraph, type BidiIsolate, spanIsolates } from '../../writing/bidi.js';
@@ -354,6 +354,12 @@ export function tokenizeSpans(
     applyChipGaps(tokens, (t, run) => measureTextWidth(run, tokenFont(t, normalFont, boldFont, italicFont, boldItalicFont)) + (letterSpacingPx === 0 ? 0 : letterSpacingPx * graphemeCount(run)));
   }
   if (dashBreaks) markDashJoins(tokens);
+  // A space that is not the ordinary one (an em space, a thin space) is a
+  // character where the text begins and where it ends (#1805): no line
+  // drops it there, as none drops a no-break space.
+  for (const edge of [tokens[0], tokens[tokens.length - 1]]) {
+    if (edge?.kind === 'space' && !edge.fixedGlue && isCharacterSpaceRun(edge.text)) edge.kind = 'text';
+  }
   return tokens;
 }
 

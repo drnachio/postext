@@ -91,6 +91,21 @@ d’autre ne bouge : le même texte sans ces espaces se met en page comme il
 s’imprime, et la sortie pour l’impression, le PDF et l’EPUB se construit sans
 l’option.
 
+Les espaces par lesquelles commence un paragraphe, un titre ou un élément de
+liste sont conservées aussi, avec un arrêt du curseur pour chaque caractère
+du Markdown : une espace tapée là où commence un paragraphe, ou dans un
+paragraphe vide, déplace le texte et le curseur d’une espace. L’impression
+lit ces espaces comme un retrait et les supprime. Une espace qui doit
+s’imprimer à cet endroit s’écrit comme une espace insécable (U+00A0) : seules
+l’espace et la tabulation sont un retrait, et toute autre espace est du
+texte où qu’elle se trouve, avec l’option comme sans elle. Une espace
+idéographique (U+3000) là où commence un paragraphe suit le sort de
+l’espace : affichée dans la mise en page d’édition, supprimée à
+l’impression. (Jusqu’à postext 1.107, la mise en page d’édition supprimait
+les espaces par lesquelles commence un bloc, et une espace insécable à l’une
+ou l’autre extrémité d’un bloc était supprimée avec l’option comme sans
+elle.)
+
 En Markdown, un paragraphe vide, ce sont deux sauts de ligne de plus :
 `One\n\n\n\nTwo` donne One, un paragraphe vide et Two, et un texte qui finit
 par `\n\n` finit par un paragraphe vide. Les cellules d’un tableau sont le
@@ -300,8 +315,8 @@ arrière en début de paragraphe le joint au précédent. `formatBold` et
 sélection qui les porte. Un collage est du texte brut, sauf si
 `{ syntax: 'markdown' }` dit que le texte est du Markdown.
 
-Des limites à connaître : une espace tapée en début de ligne est une
-indentation pour l’analyseur ; un Retour arrière ne retire pas une image, un
+Des limites à connaître : une espace tapée juste après un saut de ligne
+forcé ne prend pas de place ; un Retour arrière ne retire pas une image, un
 tableau ou une formule placés entre deux paragraphes.
 
 ## L’éditeur de pages
@@ -476,16 +491,28 @@ Mesures prises dans Chrome 158 sur un Apple M4, avec les vérifications du dép�
       <td>83 à 110 ms</td>
     </tr>
     <tr>
+      <td>L’éditeur de pages, d’Entrée au milieu d’un paragraphe à l’image qui montre les deux paragraphes, et du Retour arrière qui les réunit, sur un chapitre de 4 pages</td>
+      <td>8,9 ms et 8,2 ms en médiane</td>
+    </tr>
+    <tr>
+      <td>Les deux mêmes touches sur un chapitre de 27 pages</td>
+      <td>44,1 ms et 44,5 ms en médiane</td>
+    </tr>
+    <tr>
+      <td>Les deux mêmes touches sur le chapitre de 4 pages, dans une page web qui demande une image à chaque rafraîchissement de l’écran</td>
+      <td>28,0 ms et 24,0 ms en médiane</td>
+    </tr>
+    <tr>
       <td>L’éditeur de pages, d’une touche à l’image qui montre sa lettre, sur un chapitre de 27 pages : les touches mises en page par anticipation (169 sur 200)</td>
-      <td>7,0 ms en médiane, 14,3 ms au 95e centile</td>
+      <td>6,4 ms en médiane, 19,0 ms au 95e centile</td>
     </tr>
     <tr>
       <td>La même chose pour les touches qui ont attendu le worker (31 sur 200)</td>
-      <td>26,4 ms en médiane, 46,2 ms au 95e centile</td>
+      <td>21,9 ms en médiane, 42,8 ms au 95e centile</td>
     </tr>
     <tr>
       <td>La même chose pour toutes les touches avec <code>ahead: false</code></td>
-      <td>26,5 ms en médiane, 35,3 ms au 95e centile</td>
+      <td>22,5 ms en médiane, 37,9 ms au 95e centile</td>
     </tr>
   </tbody>
 </table>
@@ -496,7 +523,7 @@ seconde avec de vrais événements de clavier, sur un écran à 60 Hz : aucun n
 dernière lettre tapée.
 
 Un hôte qui applique lui-même les modifications a une mise en page du
-chapitre entre une touche et sa lettre : deux ou trois images à 60 Hz sur un
+chapitre entre une touche et sa lettre : une ou deux images à 60 Hz sur un
 chapitre de longueur ordinaire, davantage sur un chapitre très long.
 L’éditeur de pages raccourcit ce délai pour les touches qui laissent leur
 paragraphe sur les mêmes lignes, c’est-à-dire la plupart. Il met le
@@ -507,6 +534,16 @@ paragraphe que le moteur équilibre avec sa colonne attendent le worker. Dans
 les deux cas, mettez en page le chapitre en cours d’écriture et non le livre
 entier, et donnez un `tapesKey` aux constructions du worker pour qu’il
 reparte chaque fois de la précédente.
+
+Entrée et la touche qui réunit deux paragraphes attendent toujours le
+worker, et la durée dépend de ce que fait par ailleurs la page web. Après
+une touche, Chrome retient la réponse d’un worker jusqu’à la fin de l’image
+suivante quand la page demande une image à chaque rafraîchissement de
+l’écran, comme le font une boucle `requestAnimationFrame` ou une animation
+CSS en cours. La mise en page est alors peinte une image plus tard : 28 ms
+contre 9 ms dans le tableau. Laissez la page immobile pendant qu’une
+personne écrit. C’est pourquoi le curseur de la visionneuse clignote avec
+une minuterie, et porte la classe `pv-off` tant qu’il n’est pas dessiné.
 
 ## Navigateurs
 

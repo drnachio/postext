@@ -91,6 +91,20 @@ llamadas de geometría responden por ellos (`caretRect`, `caretAt`,
 como se imprime, y la salida para imprenta, PDF y EPUB se genera sin la
 opción.
 
+Los espacios con los que empieza un párrafo, un encabezado o un elemento de
+lista también se conservan, con una parada del cursor por cada carácter del
+Markdown: un espacio tecleado donde empieza un párrafo, o en un párrafo
+vacío, desplaza el texto y el cursor un espacio. La imprenta lee esos
+espacios como sangría y los descarta. Un espacio que deba imprimirse ahí se
+escribe como espacio de no separación (U+00A0): solo el espacio y el
+tabulador son sangría, y cualquier otro espacio es texto esté donde esté,
+con la opción y sin ella. Un espacio ideográfico (U+3000) donde empieza un
+párrafo va como el espacio: se muestra en la maquetación de edición y se
+descarta en imprenta. (Hasta postext 1.107 la maquetación de edición
+descartaba los espacios con los que empieza un bloque, y un espacio de no
+separación en cualquiera de los dos extremos de un bloque se descartaba con
+la opción y sin ella.)
+
 En Markdown un párrafo vacío son dos saltos de línea más: `One\n\n\n\nTwo` es
 One, un párrafo vacío y Two, y un texto que termina en `\n\n` termina en un
 párrafo vacío. Las celdas de una tabla son texto de un recurso y no admiten
@@ -300,8 +314,8 @@ propio sistema). Un Retroceso al principio de un párrafo lo une al anterior.
 quitan a una selección que ya las tiene. Un pegado es texto sin formato,
 salvo que `{ syntax: 'markdown' }` diga que el texto es Markdown.
 
-Límites que conviene conocer: un espacio tecleado al principio de una línea
-es sangría para el analizador; un Retroceso no elimina una imagen, una tabla
+Límites que conviene conocer: un espacio tecleado justo después de un salto
+forzado no ocupa sitio; un Retroceso no elimina una imagen, una tabla
 o una fórmula que esté entre dos párrafos.
 
 ## El editor de páginas
@@ -471,16 +485,28 @@ Medidos en Chrome 158 en un Apple M4, con las comprobaciones del repositorio
       <td>de 83 a 110 ms</td>
     </tr>
     <tr>
+      <td>El editor de páginas, de Intro en mitad de un párrafo al fotograma que muestra los dos párrafos, y del Retroceso que los vuelve a unir, en un capítulo de 4 páginas</td>
+      <td>8,9 ms y 8,2 ms de mediana</td>
+    </tr>
+    <tr>
+      <td>Las mismas dos teclas en un capítulo de 27 páginas</td>
+      <td>44,1 ms y 44,5 ms de mediana</td>
+    </tr>
+    <tr>
+      <td>Las mismas dos teclas en el capítulo de 4 páginas, en una página web que pide un fotograma en cada refresco de la pantalla</td>
+      <td>28,0 ms y 24,0 ms de mediana</td>
+    </tr>
+    <tr>
       <td>El editor de páginas, de una tecla al fotograma que muestra su letra, en un capítulo de 27 páginas: las teclas maquetadas por adelantado (169 de 200)</td>
-      <td>7,0 ms de mediana, 14,3 ms en el percentil 95</td>
+      <td>6,4 ms de mediana, 19,0 ms en el percentil 95</td>
     </tr>
     <tr>
       <td>Lo mismo para las teclas que esperaron al worker (31 de 200)</td>
-      <td>26,4 ms de mediana, 46,2 ms en el percentil 95</td>
+      <td>21,9 ms de mediana, 42,8 ms en el percentil 95</td>
     </tr>
     <tr>
       <td>Lo mismo para todas las teclas con <code>ahead: false</code></td>
-      <td>26,5 ms de mediana, 35,3 ms en el percentil 95</td>
+      <td>22,5 ms de mediana, 37,9 ms en el percentil 95</td>
     </tr>
   </tbody>
 </table>
@@ -490,7 +516,7 @@ eventos de teclado reales, en una pantalla de 60 Hz: no se perdió ninguno, y
 ningún fotograma mostró el cursor lejos de la última letra tecleada.
 
 Un sistema que aplica las ediciones él mismo tiene una maquetación del
-capítulo entre una tecla y su letra: dos o tres fotogramas a 60 Hz en un
+capítulo entre una tecla y su letra: uno o dos fotogramas a 60 Hz en un
 capítulo de longitud corriente, más en uno muy largo. El editor de páginas
 acorta ese tiempo para las teclas que dejan su párrafo en las mismas líneas,
 que son la mayoría. Maqueta el párrafo en el hilo de la página con
@@ -500,6 +526,16 @@ encabezado y un párrafo que el motor equilibra con su columna esperan al
 worker. En los dos casos, maqueta el capítulo que se está escribiendo y no
 el libro entero, y da a las compilaciones del worker un `tapesKey` para que
 cada una parta de la anterior.
+
+Intro y la tecla que une dos párrafos esperan siempre al worker, y cuánto
+depende de lo que haga además la página web. Tras una tecla, Chrome retiene
+la respuesta de un worker hasta que termina el fotograma siguiente cuando la
+página pide un fotograma en cada refresco de la pantalla, como hacen un
+bucle de `requestAnimationFrame` o una animación CSS en marcha. La
+maquetación se pinta entonces un fotograma más tarde: 28 ms frente a 9 ms en
+la tabla. Deja quieta la página mientras alguien escribe. Por eso el cursor
+del visor parpadea con un temporizador, y lleva la clase `pv-off` mientras
+no se dibuja.
 
 ## Navegadores
 

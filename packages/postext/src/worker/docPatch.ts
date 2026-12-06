@@ -155,6 +155,22 @@ export function makeRestedPatch(doc: VDTDocument, sent: SentDocument, change: Te
 }
 
 /**
+ * `doc` as it differs from the document sent as `sent`, however its build
+ * went. `rested`: laid out whole, without tapes. A build with tapes whose
+ * passes all started from their first block (an edit that made a block or
+ * took one, as Enter and the key that joins two paragraphs do) kept no
+ * page of the build before either, and its pages are told from those sent
+ * by what they hold, as a rested build's are (#1803): the pages before
+ * the edit stay the client's.
+ */
+export function makePatch(doc: VDTDocument, sent: SentDocument, rested: boolean, change: () => TextChange | undefined): DocumentPatch {
+  if (rested) return makeRestedPatch(doc, sent, change());
+  const patch = makeDocumentPatch(doc, sent);
+  const kept = (list: readonly (number | object)[]): boolean => list.some((item) => typeof item === 'number');
+  return kept(patch.pages) || kept(patch.blocks) ? patch : makeRestedPatch(doc, sent, change());
+}
+
+/**
  * The document `patch` describes, from `base`, the document it differs
  * from as the client holds it. `base` is used up: its unchanged pages are
  * the new document's, and the moved ones are moved in place.

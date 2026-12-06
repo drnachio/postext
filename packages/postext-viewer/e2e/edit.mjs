@@ -295,6 +295,69 @@ async function surfaceChecks({ open, step, stills, browser }, path) {
     assert.equal(told.range[1] - told.range[0], 2);
   });
 
+  await step(name('a space where a paragraph begins has its place; the arrows, Backspace and Delete take it alone'), async () => {
+    await clickAt('Last paragraph.');
+    const before = await md();
+    const caretX = () => page.evaluate(() => document.querySelector('.pv-caret').getBoundingClientRect().left);
+    const letters = () => page.evaluate(() => {
+      const at = window.e2e.at('Last paragraph.');
+      return [window.e2e.clientOf(at).x, window.e2e.clientOf(at + 1).x];
+    });
+    const x0 = await caretX();
+    const [l0] = await letters();
+    await page.keyboard.type(' ');
+    await settled();
+    assert.ok((await md()).includes('\n\n Last paragraph.'));
+    const x1 = await caretX();
+    const [l1, l2] = await letters();
+    // The caret and the text move by the same space, narrower than the
+    // letter after it, and the caret stands where that letter starts.
+    assert.ok(x1 > x0 + 1, `the caret went from ${x0} to ${x1}`);
+    assert.ok(Math.abs((l1 - l0) - (x1 - x0)) < 1.01, `the text moved ${l1 - l0}px, the caret ${x1 - x0}px`);
+    assert.ok(x1 - x0 < (l2 - l1) * 0.8, `a space of ${x1 - x0}px before a letter of ${l2 - l1}px`);
+    await page.keyboard.press('ArrowLeft');
+    await settled();
+    assert.ok(Math.abs((await caretX()) - x0) < 0.5);
+    await page.keyboard.press('ArrowRight');
+    await settled();
+    assert.ok(Math.abs((await caretX()) - x1) < 0.5);
+    await page.keyboard.press('Backspace');
+    await settled();
+    assert.equal(await md(), before);
+    assert.ok(Math.abs((await caretX()) - x0) < 0.5);
+    await page.keyboard.type(' ');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Delete');
+    await settled();
+    assert.equal(await md(), before);
+    assert.ok(Math.abs((await caretX()) - x0) < 0.5);
+  });
+
+  await step(name('Enter, then a space in the empty paragraph: the caret stands a space in'), async () => {
+    await clickAt('Last paragraph.', { after: true });
+    const before = await md();
+    const caretX = () => page.evaluate(() => document.querySelector('.pv-caret').getBoundingClientRect().left);
+    await page.keyboard.press('Enter');
+    await settled();
+    const x0 = await caretX();
+    await page.keyboard.type(' ');
+    await settled();
+    const x1 = await caretX();
+    assert.ok(x1 > x0 + 1, `the caret went from ${x0} to ${x1}`);
+    await page.keyboard.type(' ');
+    await settled();
+    const x2 = await caretX();
+    // The caret is drawn on whole and half pixels.
+    assert.ok(Math.abs(x2 - x1 - (x1 - x0)) < 1.01, `the caret went ${x0}, ${x1}, ${x2}; the text ends ${JSON.stringify((await md()).slice(-24))}`);
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Backspace');
+    await settled();
+    assert.ok(Math.abs((await caretX()) - x0) < 0.5);
+    await page.keyboard.press('Backspace');
+    await settled();
+    assert.equal(await md(), before);
+  });
+
   await step(name('typing is one step of undo; redo brings it back'), async () => {
     await clickAt('Last paragraph.', { after: true });
     const before = await md();

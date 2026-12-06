@@ -91,6 +91,21 @@ Geometrieaufruf antwortet auch für sie (`caretRect`, `caretAt`,
 Leerzeichen wird so gesetzt, wie er gedruckt wird, und die Ausgabe für Druck,
 PDF und EPUB entsteht ohne die Option.
 
+Auch die Leerzeichen, mit denen ein Absatz, eine Überschrift oder ein
+Listenpunkt beginnt, bleiben erhalten, mit einer Cursorposition für jedes
+Zeichen des Markdown: Ein Leerzeichen, das am Anfang eines Absatzes oder in
+einem leeren Absatz getippt wird, verschiebt Text und Cursor um ein
+Leerzeichen. Der Druck liest diese Leerzeichen als Einrückung und verwirft
+sie. Ein Leerzeichen, das dort gedruckt werden soll, wird als geschütztes
+Leerzeichen (U+00A0) geschrieben: Nur das Leerzeichen und der Tabulator sind
+Einrückung, jedes andere Leerzeichen ist Text, wo immer es steht, mit der
+Option und ohne sie. Ein ideografisches Leerzeichen (U+3000) am Anfang eines
+Absatzes verhält sich wie das Leerzeichen: Das Bearbeitungslayout zeigt es,
+der Druck verwirft es. (Bis postext 1.107 verwarf das Bearbeitungslayout die
+Leerzeichen, mit denen ein Block beginnt, und ein geschütztes Leerzeichen an
+einem der beiden Enden eines Blocks wurde mit der Option und ohne sie
+verworfen.)
+
 Im Markdown ist ein leerer Absatz zwei weitere Zeilenvorschübe:
 `One\n\n\n\nTwo` ist One, ein leerer Absatz und Two, und ein Text, der auf
 `\n\n` endet, endet mit einem leeren Absatz. Tabellenzellen sind Text einer
@@ -300,8 +315,8 @@ Auswahl oder nehmen sie von einer Auswahl, die sie schon hat. Ein Einfügen
 ist reiner Text, es sei denn, `{ syntax: 'markdown' }` sagt, dass der Text
 Markdown ist.
 
-Grenzen, die Sie kennen sollten: Ein am Zeilenanfang getipptes Leerzeichen
-ist für den Parser eine Einrückung; eine Rücktaste entfernt kein Bild, keine
+Grenzen, die Sie kennen sollten: Ein direkt nach einem erzwungenen Umbruch
+getipptes Leerzeichen nimmt keinen Platz ein; eine Rücktaste entfernt kein Bild, keine
 Tabelle und keine Formel, die zwischen zwei Absätzen steht.
 
 ## Der Seiteneditor
@@ -474,16 +489,28 @@ Gemessen in Chrome 158 auf einem Apple M4, mit den Prüfungen des Repositorys
       <td>83 bis 110 ms</td>
     </tr>
     <tr>
+      <td>Der Seiteneditor, von der Eingabetaste mitten in einem Absatz bis zu dem Frame, der die beiden Absätze zeigt, und von der Rücktaste, die sie wieder verbindet, in einem Kapitel mit 4 Seiten</td>
+      <td>8,9 ms und 8,2 ms im Median</td>
+    </tr>
+    <tr>
+      <td>Dieselben zwei Tasten in einem Kapitel mit 27 Seiten</td>
+      <td>44,1 ms und 44,5 ms im Median</td>
+    </tr>
+    <tr>
+      <td>Dieselben zwei Tasten im Kapitel mit 4 Seiten, auf einer Webseite, die bei jeder Bildwiederholung einen Frame anfordert</td>
+      <td>28,0 ms und 24,0 ms im Median</td>
+    </tr>
+    <tr>
       <td>Der Seiteneditor, von einer Taste bis zu dem Frame, der ihren Buchstaben zeigt, in einem Kapitel mit 27 Seiten: die vorab gesetzten Tasten (169 von 200)</td>
-      <td>7,0 ms im Median, 14,3 ms im 95. Perzentil</td>
+      <td>6,4 ms im Median, 19,0 ms im 95. Perzentil</td>
     </tr>
     <tr>
       <td>Dasselbe für die Tasten, die auf den Worker gewartet haben (31 von 200)</td>
-      <td>26,4 ms im Median, 46,2 ms im 95. Perzentil</td>
+      <td>21,9 ms im Median, 42,8 ms im 95. Perzentil</td>
     </tr>
     <tr>
       <td>Dasselbe für jede Taste mit <code>ahead: false</code></td>
-      <td>26,5 ms im Median, 35,3 ms im 95. Perzentil</td>
+      <td>22,5 ms im Median, 37,9 ms im 95. Perzentil</td>
     </tr>
   </tbody>
 </table>
@@ -494,7 +521,7 @@ verloren, und kein Frame zeigte den Cursor abseits des zuletzt getippten
 Buchstabens.
 
 Ein Host, der die Änderungen selbst anwendet, hat zwischen einer Taste und
-ihrem Buchstaben ein Layout des Kapitels: zwei oder drei Frames bei 60 Hz in
+ihrem Buchstaben ein Layout des Kapitels: ein oder zwei Frames bei 60 Hz in
 einem Kapitel gewöhnlicher Länge, mehr in einem sehr langen. Der Seiteneditor
 verkürzt das für die Tasten, die ihren Absatz auf denselben Zeilen lassen,
 und das sind die meisten. Er setzt den Absatz mit `createLayoutAhead` aus
@@ -504,6 +531,16 @@ Eingabetaste, eine Überschrift und ein Absatz, den die Engine gegen seine
 Spalte ausgleicht, warten auf den Worker. Setzen Sie in beiden Fällen das
 Kapitel, an dem geschrieben wird, und nicht das ganze Buch, und geben Sie den
 Builds des Workers einen `tapesKey`, damit er jeden vom vorigen aus beginnt.
+
+Die Eingabetaste und die Taste, die zwei Absätze verbindet, warten immer
+auf den Worker, und wie lange, hängt davon ab, was die Webseite sonst noch
+tut. Nach einer Taste hält Chrome die Antwort eines Workers zurück, bis der
+nächste Frame fertig ist, wenn die Seite bei jeder Bildwiederholung einen
+Frame anfordert, wie es eine Schleife mit `requestAnimationFrame` oder eine
+laufende CSS-Animation tut. Das Layout wird dann einen Frame später gemalt:
+28 ms gegenüber 9 ms in der Tabelle. Halten Sie die Seite ruhig, während
+jemand schreibt. Deshalb blinkt der Cursor des Betrachters über einen Timer
+und trägt die Klasse `pv-off`, solange er nicht gezeichnet wird.
 
 ## Browser
 

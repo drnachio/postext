@@ -1,0 +1,159 @@
+// Enter, and the Backspace or Delete that joins two paragraphs again, in
+// the page editor (#1803), measured in Chrome with real key events: from
+// each keydown to the pages painted with the text after it, and to the
+// frame that carries them to the screen. Nothing here asks for a frame
+// while a key waits: on a page that runs one every tick the browser holds
+// the worker's answer back until the frame after the key is done, and the
+// pages are painted a frame later. `frames=1` makes this page such a one.
+//   keysBreaks.html?book=…&chapter=…&locale=…[&ahead=0][&frames=1]
+import { caretRect, type VDTDocument } from 'postext';
+import type { LayoutWorkerHandle } from 'postext/worker';
+import { createPageEditor } from '../src/editor/index.js';
+import { config, markdown, query, resources, worker } from './keysBook.js';
+
+interface Built { workerMs: number; passes: number; pagesSent: number | undefined; posted: number; back: number }
+const builds: Built[] = [];
+const timed: LayoutWorkerHandle = Object.create(worker) as LayoutWorkerHandle;
+timed.build = (content, cfg, options) => {
+  const posted = performance.now();
+  let stats: Omit<Built, 'posted' | 'back'> | undefined;
+  const built = worker.build(content, cfg, {
+    ...options,
+    onStats: (told) => { stats = { workerMs: told.totalMs, passes: told.passes.length, pagesSent: (told as { pagesSent?: number }).pagesSent }; },
+  });
+  // The document is in the page's hands: before the editor's own turn.
+  void built.then(() => { if (stats) builds.push({ ...stats, posted, back: performance.now() }); }, () => undefined);
+  return built;
+};
+
+/** The ms between two frames of this screen. */
+const interval = await new Promise<number>((resolve) => {
+  const at: number[] = [];
+  const next = (t: number) => {
+    at.push(t);
+    if (at.length < 30) requestAnimationFrame(next);
+    else resolve((at[29]! - at[9]!) / 20);
+  };
+  requestAnimationFrame(next);
+});
+
+const editor = await createPageEditor(document.getElementById('viewer')!, {
+  markdown,
+  config,
+  resources,
+  worker: timed,
+  ...(query.get('ahead') === '0' ? { ahead: false } : {}),
+});
+const viewer = editor.viewer;
+
+type Where = 'middle' | 'end' | 'last';
+
+/** A paragraph of four lines or more that no column cuts, on the page
+ *  nearest `share` of the way through the chapter that has one. */
+function paragraphNear(doc: VDTDocument, share: number): VDTDocument['blocks'][number] {
+  const target = Math.min(doc.pages.length - 1, Math.floor(doc.pages.length * share));
+  const order = doc.pages.map((_, i) => i).sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
+  for (const pageIndex of order) {
+    for (const column of doc.pages[pageIndex]!.columns) {
+      for (const block of column.blocks) {
+        if (block.type !== 'paragraph' || block.lines.length < 4 || block.id.includes('-cont-') || block.containerId || block.sourceMap === undefined) continue;
+        if (doc.blocks.some((b) => b.id.startsWith(`${block.id}-cont-`))) continue;
+        return block;
+      }
+    }
+  }
+  throw new Error('no paragraph to write in');
+}
+
+/** The offset the caret is put at: before a word of a paragraph's
+ *  second line, at a paragraph's end, or at the end of the chapter's last
+ *  paragraph. */
+function placeOf(where: Where, share: number): number {
+  const doc = viewer.document;
+  if (where === 'last') {
+    const paragraphs = doc.blocks.filter((b) => b.type === 'paragraph' && !b.containerId && b.sourceMap !== undefined && b.footnoteNote === undefined);
+    return paragraphs[paragraphs.length - 1]!.sourceEnd!;
+  }
+  const block = paragraphNear(doc, share);
+  if (where === 'end') return block.sourceEnd!;
+  const line = block.lines[1]!;
+  const space = editor.markdown.indexOf(' ', (line.sourceStart ?? block.sourceStart!) + 8);
+  if (space < 0 || space + 1 >= (line.sourceEnd ?? 0)) throw new Error('no space to break at');
+  // After the space: Enter before it would drop it, as the indentation of
+  // the paragraph it opens, and the join would not give the text back.
+  return space + 1;
+}
+
+let place = 0;
+/** Where to press to put the caret at the place, in viewport px. */
+function target(where: Where, share: number): { x: number; y: number } {
+  place = placeOf(where, share);
+  viewer.revealOffset(place, { block: 'center' });
+  const r = caretRect(viewer.document, place)!;
+  return viewer.pageToClient(r.pageIndex, (r.from.x + r.to.x) / 2, (r.from.y + r.to.y) / 2)!;
+}
+
+/** A key, in ms from its keydown: `given`, the pages have the text after
+ *  it; `painted`, the frame that paints them is run; `screen`, that frame
+ *  is on the screen (its time and one interval). `early`: shown ahead of
+ *  its layout. With the build that laid it out: to its request (`toPost`)
+ *  and to its answer in the page's hands (`back`). */
+interface Key { key: string; at: number; given: number; painted: number; screen: number; early: boolean; pages: number; workerMs?: number; passes?: number; pagesSent?: number; toPost?: number; back?: number }
+const keys: Key[] = [];
+/** The key that went down and is not painted yet. */
+let pending: { key: string; at: number; before: string; given?: number; early?: boolean } | null = null;
+/** The text the last layout told of. */
+let laidOut = markdown;
+editor.on('layout', (e) => { laidOut = e.markdown; });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === 'Backspace' || e.key === 'Delete' || (e.key.length === 1 && !e.metaKey && !e.ctrlKey)) pending = { key: e.key, at: e.timeStamp, before: editor.markdown };
+}, true);
+// The pages are given a text: the first time it is the one after the key,
+// the frame that paints it is waited for (the viewer asked for its own
+// before this one, so it has painted by then).
+const setDocument = viewer.setDocument.bind(viewer);
+viewer.setDocument = ((doc: VDTDocument, given?: unknown) => {
+  setDocument(doc, given as never);
+  const k = pending;
+  if (!k || k.given !== undefined || editor.markdown === k.before || viewer.markdown !== editor.markdown) return;
+  k.given = performance.now() - k.at;
+  // The editor tells of a layout right after it shows it.
+  queueMicrotask(() => { k.early = laidOut !== editor.markdown; });
+  requestAnimationFrame((frame) => {
+    keys.push({ key: k.key, at: k.at, given: k.given!, painted: performance.now() - k.at, screen: frame + interval - k.at, early: k.early ?? false, pages: viewer.document.pages.length });
+    if (pending === k) pending = null;
+  });
+}) as typeof viewer.setDocument;
+
+/** Once the key that went down is painted and its layout is back: the
+ *  build that laid it out is told with it. */
+async function idle(): Promise<boolean> {
+  if (pending) return false;
+  await editor.settled();
+  const last = keys[keys.length - 1];
+  const build = builds[builds.length - 1];
+  if (last && last.workerMs === undefined && build && build.posted >= last.at) {
+    Object.assign(last, { workerMs: build.workerMs, passes: build.passes, pagesSent: build.pagesSent, toPost: build.posted - last.at, back: build.back - last.at });
+  }
+  return true;
+}
+
+// A page with an animation of its own: a frame asked for on every tick.
+if (query.get('frames') === '1') {
+  const spin = () => requestAnimationFrame(spin);
+  requestAnimationFrame(spin);
+}
+Object.assign(window, {
+  keysBreaks: {
+    interval,
+    pages: viewer.document.pages.length,
+    target,
+    idle,
+    get keys() { return keys.slice(); },
+    get caret() { return viewer.caret?.focus; },
+    get place() { return place; },
+    get text() { return editor.markdown; },
+    original: markdown,
+  },
+  ready: true,
+});

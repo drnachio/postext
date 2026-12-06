@@ -171,6 +171,23 @@ describe('QR codes', () => {
     expect(a.rows[3]!.slice(0, 7)).toBe('1011101');
   });
 
+  it('hands each caller rows of its own, the same for the same text and level (#1803)', () => {
+    const first = encodeQr('https://example.com/a/long/address?of=a&link=1', 'M')!;
+    const rows = first.rows.slice();
+    first.rows.length = 0;
+    first.size = 0;
+    const again = encodeQr('https://example.com/a/long/address?of=a&link=1', 'M')!;
+    expect(again.rows).toEqual(rows);
+    expect(again.size).toBe(rows.length);
+    // Another level is another symbol; a text too long is told so each time.
+    expect(encodeQr('https://example.com/a/long/address?of=a&link=1', 'H')!.rows).not.toEqual(rows);
+    expect(encodeQr('y'.repeat(4000), 'H')).toBeUndefined();
+    expect(encodeQr('y'.repeat(4000), 'H')).toBeUndefined();
+    // More texts than are kept: the first is encoded again, the same.
+    for (let i = 0; i < 600; i++) encodeQr(`https://example.com/${i}`, 'L');
+    expect(encodeQr('https://example.com/a/long/address?of=a&link=1', 'M')!.rows).toEqual(rows);
+  });
+
   it('grows with the data and gives up past version 40', () => {
     expect(encodeQr('x'.repeat(500), 'L')!.size).toBeGreaterThan(57);
     expect(encodeQr('x'.repeat(4000), 'H')).toBeUndefined();

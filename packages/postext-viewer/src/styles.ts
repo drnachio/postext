@@ -21,14 +21,13 @@ const CSS = `
 .postext-viewer .pv-mark{position:absolute;padding:0;margin:0;border:0;background:none;pointer-events:none;border-radius:2px}
 .postext-viewer .pv-mark:focus-visible{outline:3px solid var(--pv-focus);outline-offset:2px}
 .postext-viewer .pv-caret{position:absolute;z-index:2;width:var(--pv-caret-width);min-width:1px;background:var(--pv-caret);transform-origin:50% 0;pointer-events:none}
-.postext-viewer .pv-caret.pv-blink{animation:pv-caret-blink 1.06s steps(1,end) infinite}
+.postext-viewer .pv-caret.pv-off{opacity:0}
 .postext-viewer:not(.pv-focused) .pv-caret,.postext-viewer .pv-caret.pv-caret-range{display:none}
-@keyframes pv-caret-blink{50%{opacity:0}}
 .postext-viewer .pv-input{position:absolute;z-index:1;width:1px;min-height:1px;margin:0;padding:0;border:0;outline:none;overflow:hidden;white-space:pre;opacity:0;color:transparent;caret-color:transparent;pointer-events:none;user-select:text;-webkit-user-select:text}
 .postext-viewer .pv-composition{position:absolute;z-index:2;transform-origin:0 0;white-space:pre;color:var(--pv-caret);background:var(--pv-page-background);box-shadow:inset 0 -1px var(--pv-caret),1px 0 var(--pv-caret);pointer-events:none}
 .postext-viewer.pv-composing .pv-caret{display:none}
 .postext-viewer .pv-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.postext-viewer .pv-scroll{scroll-behavior:auto}.postext-viewer .pv-caret.pv-blink{animation:none}}
+@media (prefers-reduced-motion:reduce){.postext-viewer .pv-scroll{scroll-behavior:auto}.postext-viewer .pv-caret.pv-off{opacity:1}}
 `;
 
 const ID = 'postext-viewer-style';

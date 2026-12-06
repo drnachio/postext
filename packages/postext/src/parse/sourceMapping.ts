@@ -8,6 +8,7 @@ import { escapedAt, protectCodeSpans } from './inlineFormatting/markup.js';
 import { linkDestinationRanges } from './inlineFormatting/links.js';
 import { orientationOpenerAt } from './orientationMarks.js';
 import { annotationSourceSkips } from './annotations.js';
+import { typedStart } from './edges.js';
 import { CITATION_PLACEHOLDER, extractInlineCitations } from './citations.js';
 
 /** A `:smallcaps[` at `r` that the parser took as markup: its closing `]`
@@ -118,6 +119,11 @@ export function computeSourceMap(
     const slice = markdown.slice(blockSrcStart, blockSrcEnd);
     if (slice.includes('\\\\')) pairs = new Set(pairPlaces(protectCodeSpans(slice)).map((at) => blockSrcStart + at));
   }
+  // The spaces a typed text opens with (#1805) are the source's after the
+  // last tab of its indentation (`typedStart`).
+  let lead = 0;
+  if (typed) while (plainText.charCodeAt(lead) === 0x20) lead++;
+  if (lead > 0) r += typedStart(markdown.slice(r, Math.min(blockSrcEnd, r + 64)));
   for (let p = 0; p < plainText.length; p++) {
     const cc = plainText.charCodeAt(p);
     // A placeholder stands for markup; any other character is looked for
@@ -338,6 +344,9 @@ export function computeSourceMap(
       const rc = markdown.charCodeAt(r);
       if (quoted && rc === 0x3e && opensLine(markdown, r, blockSrcStart)) {
         r++;
+        // The space after the mark is the mark's (#1805).
+        if (typed && (markdown.charCodeAt(r) === 0x20 || markdown.charCodeAt(r) === 0x09)) r++;
+        if (p < lead) r += typedStart(markdown.slice(r, Math.min(blockSrcEnd, r + 64)));
         continue;
       }
       if (rc === 0x3a) {
@@ -360,7 +369,7 @@ export function computeSourceMap(
         }
       }
       if (rc === cc) break;
-      if (isSpace && (rc === 0x0a || rc === 0x09)) break;
+      if (isSpace && (rc === 0x0a || rc === 0x09) && p >= lead) break;
       r++;
     }
     if (r >= blockSrcEnd) {
@@ -433,9 +442,11 @@ const collapsible = (c: number): boolean => c === 0x20 || (c >= 0x09 && c <= 0x0
 function normalizeWhitespaceInSpans(spans: InlineSpan[], keep = false): InlineSpan[] {
   const out: InlineSpan[] = [];
   let inSpace = true; // start true to strip leading whitespace
-  // `keep` (the editing layout, #1788): every space past the text's first
-  // character stays, the ones in a row and the ones that end the text.
-  let lead = true;
+  // `keep` (the editing layout, #1788): every space of the text stays,
+  // the ones in a row, the ones that end it and the ones it opens with
+  // (#1805: the callers take a line's indentation off before it is read).
+  // After a tab the spaces go.
+  let lead = !keep;
   for (const span of spans) {
     // A tab (#622) takes the spaces around it: the one collapsed before it
     // is dropped, and the ones after it are not kept.
@@ -522,8 +533,8 @@ export function buildBlockMapping(
   blockSrcEnd: number,
   rawSpans: InlineSpan[],
   /** The editing layout (`ParseOptions.editing`, #1788): the spaces of the
-   *  text are kept, each with its place in the source. The ones that open
-   *  the text are indentation and go, as ever. */
+   *  text are kept, each with its place in the source, the ones that open
+   *  it too (#1805). */
   keep = false,
   /** The block is a quotation: see `computeSourceMap`. */
   quoted = false,
@@ -538,7 +549,7 @@ export function buildBlockMapping(
   // normalized character onto the rawSourceMap to obtain the source offset.
   const sourceMap: number[] = [];
   let inSpace = true;
-  let lead = true;
+  let lead = !keep;
   // Whether the last entry is a collapsed space (a tab drops it, #622).
   let collapsed = false;
   for (let i = 0; i < rawText.length; i++) {
