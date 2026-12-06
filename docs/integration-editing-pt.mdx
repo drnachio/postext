@@ -541,19 +541,19 @@ Medidos no Chrome 158 em um Apple M4, com as verificações do repositório
     </tr>
     <tr>
       <td>As mesmas duas teclas em um capítulo de 27 páginas</td>
-      <td>35,0 ms e 35,2 ms na mediana</td>
+      <td>26,8 ms e 27,6 ms na mediana</td>
     </tr>
     <tr>
       <td>As mesmas duas teclas no capítulo de 4 páginas, em uma página web que pede um quadro a cada atualização da tela</td>
       <td>28,0 ms e 24,0 ms na mediana</td>
     </tr>
     <tr>
-      <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, em um capítulo de 27 páginas: as teclas diagramadas de antemão (169 de 200)</td>
-      <td>6,4 ms na mediana, 19,0 ms no percentil 95</td>
+      <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, em um capítulo de 27 páginas: as teclas diagramadas de antemão (197 de 200)</td>
+      <td>8,3 ms na mediana, 19,6 ms no percentil 95</td>
     </tr>
     <tr>
-      <td>O mesmo para as teclas que esperaram pelo worker (31 de 200)</td>
-      <td>21,9 ms na mediana, 42,8 ms no percentil 95</td>
+      <td>O mesmo para as teclas que esperaram pelo worker (3 de 200)</td>
+      <td>44,3 ms na mediana, 50,5 ms no percentil 95</td>
     </tr>
     <tr>
       <td>O mesmo para todas as teclas com <code>ahead: false</code></td>
@@ -572,8 +572,10 @@ de tamanho comum, mais em um muito longo. O editor de páginas encurta isso
 para as teclas que deixam o parágrafo nas mesmas linhas, que são a maioria.
 Ele diagrama o parágrafo na thread da página com `createLayoutAhead`, do
 `postext`, pinta a área dele e deixa a diagramação do worker confirmar. Uma
-tecla que acrescenta ou tira uma linha, Enter, um título e um parágrafo que
-o motor equilibra com a sua coluna esperam pelo worker. Nos dois casos,
+tecla que acrescenta ou tira uma linha, Enter e um título esperam pelo worker. Um
+parágrafo que o motor compôs com uma linha a mais ou a menos para igualar a
+sua coluna é diagramado com antecedência com essa linha, e espera pelo
+worker quando deixa de tê-la. Nos dois casos,
 diagrame o capítulo que está sendo escrito e não o livro inteiro, e dê às
 diagramações do worker um `tapesKey`, para que cada uma parta da anterior.
 
@@ -588,8 +590,9 @@ pisca com um temporizador, e leva a classe `pv-off` enquanto não é
 desenhado.
 
 Depois de Enter ou da tecla que une, o worker diagrama um capítulo longo da
-página anterior à tecla até o fim, não da primeira página. No capítulo de 27
-páginas as duas teclas são pintadas em 51,0 ms a um quinto do capítulo, em
+página anterior à tecla até a primeira página que sai como estava, e toma
+as seguintes da diagramação anterior. No capítulo de 27
+páginas as duas teclas são pintadas em 23,4 ms a um quinto do capítulo, em
 35,0 ms na metade e em 25,4 ms a quatro quintos.
 
 ## Navegadores

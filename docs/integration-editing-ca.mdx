@@ -546,19 +546,19 @@ Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
     </tr>
     <tr>
       <td>Les mateixes dues tecles en un capítol de 27 pàgines</td>
-      <td>35,0 ms i 35,2 ms de mediana</td>
+      <td>26,8 ms i 27,6 ms de mediana</td>
     </tr>
     <tr>
       <td>Les mateixes dues tecles al capítol de 4 pàgines, en una pàgina web que demana un fotograma a cada refresc de la pantalla</td>
       <td>28,0 ms i 24,0 ms de mediana</td>
     </tr>
     <tr>
-      <td>L'editor de pàgines, des d'una tecla fins al fotograma que en mostra la lletra, en un capítol de 27 pàgines: les tecles maquetades per endavant (169 de 200)</td>
-      <td>6,4 ms de mediana, 19,0 ms al percentil 95</td>
+      <td>L'editor de pàgines, des d'una tecla fins al fotograma que en mostra la lletra, en un capítol de 27 pàgines: les tecles maquetades per endavant (197 de 200)</td>
+      <td>8,3 ms de mediana, 19,6 ms al percentil 95</td>
     </tr>
     <tr>
-      <td>El mateix per a les tecles que han esperat el worker (31 de 200)</td>
-      <td>21,9 ms de mediana, 42,8 ms al percentil 95</td>
+      <td>El mateix per a les tecles que han esperat el worker (3 de 200)</td>
+      <td>44,3 ms de mediana, 50,5 ms al percentil 95</td>
     </tr>
     <tr>
       <td>El mateix per a totes les tecles amb <code>ahead: false</code></td>
@@ -579,8 +579,10 @@ escurça aquest temps per a les tecles que deixen el paràgraf amb les
 mateixes línies, que són la majoria. Maqueta el paràgraf al fil principal de
 la pàgina web amb `createLayoutAhead`, de `postext`, en pinta la zona i
 deixa que la maquetació del worker ho confirmi. Una tecla que afegeix o treu
-una línia, Retorn, un encapçalament i un paràgraf que el motor equilibra amb
-la seva columna esperen el worker. En tots dos casos, maqueta el capítol que
+una línia, Retorn i un encapçalament esperen el worker. Un paràgraf que el
+motor ha compost amb una línia més o una de menys per igualar la seva
+columna es maqueta per endavant amb aquesta línia, i espera el worker quan
+deixa de tenir-la. En tots dos casos, maqueta el capítol que
 s'està escrivint i no el llibre sencer, i passa un `tapesKey` a les crides
 de `build` del worker perquè cadascuna comenci a partir de l'anterior.
 
@@ -594,8 +596,8 @@ quieta la pàgina mentre algú escriu. Per això el cursor del visor parpelleja
 amb un temporitzador, i porta la classe `pv-off` mentre no es dibuixa.
 
 Després de Retorn o de la tecla que uneix, el worker maqueta un capítol
-llarg des de la pàgina anterior a la tecla fins al final, no des de la
-primera pàgina. Al capítol de 27 pàgines les dues tecles es pinten en 51,0
+llarg des de la pàgina anterior a la tecla fins a la primera pàgina que surt
+com estava, i pren les següents de la maquetació anterior. Al capítol de 27 pàgines les dues tecles es pinten en 23,4
 ms a un cinquè del capítol, en 35,0 ms a la meitat i en 25,4 ms a quatre
 cinquens.
 

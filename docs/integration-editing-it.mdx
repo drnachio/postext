@@ -555,19 +555,19 @@ Misurati in Chrome 158 su un Apple M4, con le verifiche del repository
     </tr>
     <tr>
       <td>Gli stessi due tasti su un capitolo di 27 pagine</td>
-      <td>35,0 ms e 35,2 ms di mediana</td>
+      <td>26,8 ms e 27,6 ms di mediana</td>
     </tr>
     <tr>
       <td>Gli stessi due tasti sul capitolo di 4 pagine, in una pagina web che chiede un frame a ogni aggiornamento dello schermo</td>
       <td>28,0 ms e 24,0 ms di mediana</td>
     </tr>
     <tr>
-      <td>L’editor di pagina, da un tasto al frame che ne mostra la lettera, su un capitolo di 27 pagine: i tasti impaginati in anticipo (169 su 200)</td>
-      <td>6,4 ms di mediana, 19,0 ms al 95º percentile</td>
+      <td>L’editor di pagina, da un tasto al frame che ne mostra la lettera, su un capitolo di 27 pagine: i tasti impaginati in anticipo (197 su 200)</td>
+      <td>8,3 ms di mediana, 19,6 ms al 95º percentile</td>
     </tr>
     <tr>
-      <td>Lo stesso per i tasti che hanno aspettato il worker (31 su 200)</td>
-      <td>21,9 ms di mediana, 42,8 ms al 95º percentile</td>
+      <td>Lo stesso per i tasti che hanno aspettato il worker (3 su 200)</td>
+      <td>44,3 ms di mediana, 50,5 ms al 95º percentile</td>
     </tr>
     <tr>
       <td>Lo stesso per tutti i tasti con <code>ahead: false</code></td>
@@ -588,8 +588,10 @@ accorcia questo tempo per i tasti che lasciano il paragrafo sulle stesse
 righe, che sono la maggior parte. Impagina il paragrafo nel thread della
 pagina con `createLayoutAhead` di `postext`, ne disegna l’area e lascia che
 l’impaginazione del worker lo confermi. Un tasto che aggiunge o toglie una
-riga, Invio, un titolo e un paragrafo che il motore bilancia rispetto alla
-sua colonna aspettano il worker. In entrambi i casi, impagina il capitolo
+riga, Invio e un titolo aspettano il worker. Un paragrafo che il motore ha
+composto con una riga in più o in meno per pareggiare la sua colonna viene
+impaginato in anticipo con quella riga, e aspetta il worker quando non la
+tiene più. In entrambi i casi, impagina il capitolo
 che si sta scrivendo e non il libro intero, e dai alle build del worker una
 `tapesKey`, così ognuna parte dalla precedente.
 
@@ -604,8 +606,8 @@ cursore del visualizzatore lampeggia con un timer, e porta la classe
 `pv-off` finché non è disegnato.
 
 Dopo Invio o il tasto che unisce, il worker impagina un capitolo lungo dalla
-pagina che precede il tasto fino alla fine, non dalla prima pagina. Nel
-capitolo di 27 pagine i due tasti vengono disegnati in 51,0 ms a un quinto
+pagina che precede il tasto fino alla prima pagina che esce com’era, e
+prende le successive dall’impaginazione precedente. Nel capitolo di 27 pagine i due tasti vengono disegnati in 23,4 ms a un quinto
 del capitolo, in 35,0 ms a metà e in 25,4 ms a quattro quinti.
 
 ## Browser
