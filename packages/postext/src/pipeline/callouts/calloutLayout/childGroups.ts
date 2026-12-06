@@ -15,6 +15,7 @@ import type { ResolvedCalloutStyleConfig } from '../../../types/boxes/callouts.j
 import type { BlockMeasureContext } from '../../blocks/measureContentBlock.js';
 import type { Dimension } from '../../../types.js';
 import type { Stack, GroupItem, ColumnCut } from './layoutCalloutTypes.js';
+import { stampDesignSources } from '../designSources.js';
 
 /** What createChildGroups takes from the pass. */
 export interface ChildGroupsDeps {
@@ -113,6 +114,7 @@ export function createChildGroups(deps: ChildGroupsDeps) {
     const lastRaw = closed ? children[k1] : children[k1 - 1];
     if (firstRaw) frame.sourceStart = firstRaw.sourceStart + bodyOff;
     if (lastRaw) frame.sourceEnd = lastRaw.sourceEnd + bodyOff;
+    stampDesignSources(frame, open, bodyOff);
     offsetCalloutToAbsolute(nested, x, st.cursorY);
     const blocks = [frame, ...nested.children];
     into.push(...blocks);

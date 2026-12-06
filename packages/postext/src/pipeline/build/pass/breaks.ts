@@ -14,6 +14,7 @@ import type { LayoutContinuation } from '../../../types/content.js';
 import type { BandCapZone } from '../../columns/bandCaps.js';
 import type { PassState, PassLate } from './state.js';
 import { passTape } from '../passTape.js';
+import { stampDesignSources } from '../../callouts/designSources.js';
 
 /** What createBreaks takes from the pass. */
 export interface BreaksDeps {
@@ -353,6 +354,7 @@ export function createBreaks(deps: BreaksDeps) {
     const last = range && range.lastChildIdx < plan.endIdx - 1 ? contentBlocks[range.lastChildIdx]! : endBlock;
     frame.sourceStart = first.sourceStart + bodyOffset;
     frame.sourceEnd = last.sourceEnd + bodyOffset;
+    stampDesignSources(frame, startBlock, bodyOffset);
   };
   return {
     closeFlowSegment, leaveCurrentPage, breakForPaper, pageNumberSegments, pageTakesNumbering,

@@ -85,6 +85,40 @@ export function splitRun(run: Run, sep: RegExp): Run[] {
   return out;
 }
 
+/** Where the words of a chip stand in the source, counted from the chip's
+ *  own offset `at` (`chip.sourceOffsets`, #1811): when the run is text of
+ *  the source read in order from `at` (a word of the bank, a word to mark),
+ *  not words the engine sets. */
+export function chipSource(run: Run, at: number): { sourceOffsets?: number[] } {
+  const map = run.sourceMap;
+  if (map.length === 0 || map.length !== run.text.length || map[0] !== at) return {};
+  for (let i = 1; i < map.length; i++) if (map[i]! <= map[i - 1]!) return {};
+  return { sourceOffsets: map.map((o) => o - at) };
+}
+
+/** A run that repeats text set elsewhere (an option in the answer key):
+ *  every character at the offset of its first word of the source, so the
+ *  caret of that text stays where the exercise sets it (#1812). */
+export function repeatedRun(run: Run, anchor: number): Run {
+  const at = run.sourceMap.find((o) => o !== anchor) ?? anchor;
+  return { ...run, sourceMap: run.sourceMap.map(() => at) };
+}
+
+/** The plain text of a run, its chips' words included. */
+export function plain(run: Run | InlineSpan[]): string {
+  const spans = Array.isArray(run) ? run : run.spans;
+  return spans.map((s) => (s.chip ? plain(s.chip.spans) : s.tab ? ' ' : s.text)).join('');
+}
+
+/** A word the exercise prints from an item of its list (a word to find):
+ *  set as the engine's, and read where the item writes it when it prints
+ *  as written (#1812). */
+export function wordRun(word: string, item: Pick<ContentBlock, 'text' | 'spans' | 'sourceMap'> | undefined, at: number): Run {
+  const written = item ? trimRun(runOf(item)) : undefined;
+  const run = textRun(word, at);
+  return written && written.text === word && word !== '' ? { ...run, sourceMap: written.sourceMap } : run;
+}
+
 /** A content block of `type` holding `run`. */
 export function blockOfRun(type: ContentBlock['type'], run: Run, fields: Partial<ContentBlock> = {}): ContentBlock {
   const start = run.sourceMap.length > 0 ? Math.min(...run.sourceMap) : (fields.sourceStart ?? 0);

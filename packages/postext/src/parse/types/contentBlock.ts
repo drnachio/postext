@@ -145,6 +145,15 @@ export interface ParseOptions {
   editing?: boolean;
 }
 
+/** A text a drawn box prints from the document (`ContentBlock.designSources`):
+ *  the text as printed and where each of its characters is written, the
+ *  first `prefix` the engine's own (a letter set before the words). */
+export interface DesignSource {
+  text: string;
+  sourceMap: number[];
+  prefix?: number;
+}
+
 export interface ContentBlock {
   type: ContentBlockType;
   text: string;
@@ -278,6 +287,12 @@ export interface ContentBlock {
    *  Always present on a start marker (empty object when the fence carries
    *  no `{…}`). */
   containerAttrs?: DirectiveAttrs;
+  /** For the `containerStart` of a box the engine draws from the document
+   *  (an exercise's pairs to join, #1812): the texts of the box's design
+   *  that print words of the source, by element id. The design's text
+   *  blocks take them (`VDTDesignTextBlock.sourceMap`), so a caret stands
+   *  among their characters. */
+  designSources?: Readonly<Record<string, DesignSource>>;
   /** For `containerStart` blocks with attributes: the absolute source
    *  range of each attribute's value (a `:::frame{label="…"}`'s tab text
    *  maps back to it, #857). */

@@ -9,8 +9,10 @@
  */
 import type { VDTBlock, VDTDocument, VDTLine } from '../vdt.js';
 import { flowToPage } from '../vdt.js';
-import { bandCaretTitles, bandTitleBlocks, isHiddenUnderBand, type BandCaretTitle } from './bandTitle.js';
+import { bandCaretTitles, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand, mirrorsSource, type BandCaretTitle } from './bandTitle.js';
 import { walkedTitle } from './bandCaret.js';
+import { besideEachOther, pieceOrigin, writtenPieces } from './caretPieces.js';
+import { blockChips, chipPlain, chipStopAt, chipStopFor, chipStops } from './chipText.js';
 import { blockFrameMatrix, fromBlockSpace, intoBlockSpace, type FramePoint } from './frameSpace.js';
 import { isMirroredPage, placeLineSegments, xInPlaced, type PlacedSegment } from './placement.js';
 import { sourceToPlainIndex, xForPlainInLine } from './textGeometry.js';
@@ -72,6 +74,10 @@ export interface CaretSpot {
 interface TextIndex {
   blocks: VDTBlock[];
   runs: WeakMap<VDTLine, CaretRun[]>;
+  /** The pieces of each paragraph the layout composed (#1812). */
+  pieces: Map<VDTBlock, VDTBlock[]>;
+  /** Whether a block holds a chip with letters to stand among (#1811). */
+  chips?: boolean;
   origins?: Map<VDTBlock, number>;
 }
 
@@ -82,6 +88,11 @@ function indexOf(doc: VDTDocument): TextIndex {
   if (index) return index;
   const blocks: VDTBlock[] = [];
   const runs = new WeakMap<VDTLine, CaretRun[]>();
+  const pieces = new Map<VDTBlock, VDTBlock[]>();
+  // Held from here on: the runs of a composed paragraph's lines are asked
+  // while its pieces are cut.
+  index = { blocks, runs, pieces };
+  INDEX.set(doc, index);
   const titles = new Map<number, ReturnType<typeof bandTitleBlocks>>();
   // A heading a design paints (in a band, in its own overlay) is walked
   // through the title the design set, in the heading's place (#1810).
@@ -89,8 +100,14 @@ function indexOf(doc: VDTDocument): TextIndex {
   // text of its page or of a later one.
   const painted = new Map<VDTBlock, BandCaretTitle[]>();
   const parts: BandCaretTitle[] = [];
+  // The words of the document a box draws (an exercise's pairs to join)
+  // are walked where the box stands (#1812).
+  const boxed = new Map<string, BandCaretTitle[]>();
+  const anchored = new Map<string, string>();
   for (const t of bandCaretTitles(doc)) {
     if (t.part) parts.push(t);
+    const box = t.heading || t.part || !mirrorsSource(t.title) ? undefined : bandTitleOwner(t.title);
+    if (box !== undefined) boxed.set(box, [...(boxed.get(box) ?? []), t]);
     if (!t.heading) continue;
     const list = painted.get(t.heading);
     if (list) list.push(t);
@@ -110,18 +127,48 @@ function indexOf(doc: VDTDocument): TextIndex {
       drawn.forEach(walk);
       continue;
     }
+    const texts = block.type === 'callout' && block.designOverlay ? boxed.get(block.id)?.filter((t) => t.pageIndex === block.pageIndex) : undefined;
+    if (texts && texts.length > 0) {
+      const from = blocks.length;
+      texts.forEach(walk);
+      besideEachOther(blocks.slice(from), block);
+    }
     if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay || block.hidden) continue;
     if (block.sourceStart === undefined || block.sourceEnd === undefined || !block.sourceMap) continue;
     if (!block.lines.some((l) => l.plainStart !== undefined && l.plainEnd !== undefined)) continue;
     let band = titles.get(block.pageIndex);
     if (!band) titles.set(block.pageIndex, band = bandTitleBlocks(doc, block.pageIndex));
     if (band.length > 0 && isHiddenUnderBand(block, band)) continue;
-    blocks.push(block);
+    // A paragraph the layout composed (an exercise's) is walked through
+    // the stretches of it a person wrote (#1812). One that prints only
+    // what the layout writes (a heading over an exercise's clues) names
+    // one place of the source, as every such paragraph of its exercise
+    // does: the first of them stands for that place, the others for none.
+    const written = writtenPieces(block, (line) => caretRuns(doc, block, line));
+    if (block.sourceStart === block.sourceEnd && block.sourceMap.length > 0) {
+      const place = `${block.sourceChapter ?? ''}:${block.sourceStart}`;
+      const first = anchored.get(place);
+      if (first !== undefined && first !== block.id && !written) continue;
+      if (first === undefined) anchored.set(place, block.id);
+    }
+    if (!written) {
+      blocks.push(block);
+      continue;
+    }
+    pieces.set(block, written.map((w) => w.block));
+    for (const w of written) {
+      blocks.push(w.block);
+      for (const [line, held] of w.runs) runs.set(line, held);
+    }
   }
   while (part < parts.length) walk(parts[part++]!);
-  index = { blocks, runs };
-  INDEX.set(doc, index);
   return index;
+}
+
+/** The pieces a paragraph the layout composed is walked through, in the
+ *  order it prints them; undefined for any other block. */
+export function caretPieces(doc: VDTDocument, block: VDTBlock): readonly VDTBlock[] | undefined {
+  return indexOf(doc).pieces.get(block);
 }
 
 /** The blocks whose text a caret walks, in reading order: those with lines
@@ -198,6 +245,18 @@ export function caretRuns(doc: VDTDocument, block: VDTBlock, line: VDTLine): Car
     for (const p of placed) {
       if (p.plainLen <= 0) continue;
       const from = start + p.plainStart;
+      // A chip's letters, between the place before its box and the one
+      // after it (#1811).
+      const chip = p.seg.kind === 'chip' && p.seg.chip && p.plainLen === 1 ? chipStops(p.seg.chip, mirrored) : null;
+      if (chip) {
+        const x = (plain: number): number => {
+          const k = chipStopAt(from, chip, plain);
+          return k === null ? xInPlaced(p, plain <= from ? 0 : 1) : p.x + chip.xs[k]!;
+        };
+        const run = runOf(from, from + 1, chip.xs[chip.xs.length - 1]! < chip.xs[0]!, [from, ...chip.xs.map((_, k) => chipPlain(from, chip, k)), from + 1], x);
+        all.push({ ...run, left: Math.min(run.left, p.x), right: Math.max(run.right, p.x + p.width) });
+        continue;
+      }
       all.push(runOf(from, from + p.plainLen, p.reversed, marksIn(p).map((m) => from + m), (plain) => xInPlaced(p, Math.max(0, Math.min(p.plainLen, plain - from)))));
     }
   } else if (end > start) {
@@ -265,11 +324,31 @@ function isWrittenNote(block: VDTBlock): boolean {
   return block.footnoteNote !== undefined && WRITTEN_NOTE.test(block.footnoteNote);
 }
 
-/** The plain offset of a block a Markdown offset inside its range names. */
-function plainOf(block: VDTBlock, offset: number): number {
+/** Where plain offset `from` of `block` and `to` after it stand across
+ *  `line`, px in the block's frame: the two ends of a stretch of one run
+ *  (letters of a chip). Null when no run of the line holds both. */
+export function plainSpanX(doc: VDTDocument, block: VDTBlock, line: VDTLine, from: number, to: number): { x1: number; x2: number } | null {
+  const run = caretRuns(doc, block, line).find((r) => from >= r.from && to <= r.to);
+  if (!run) return null;
+  const a = run.x(from);
+  const b = run.x(to);
+  return { x1: Math.min(a, b), x2: Math.max(a, b) };
+}
+
+/** The plain offset of a block a Markdown offset inside its range names:
+ *  between two whole ones among the letters of a chip. */
+export function plainOf(block: VDTBlock, offset: number): number {
   const prefix = block.plainPrefixLen ?? 0;
   if (offset <= block.sourceStart!) return prefix;
-  return sourceToPlainIndex(block, offset) ?? prefix;
+  const plain = sourceToPlainIndex(block, offset) ?? prefix;
+  // Past a chip's own offset, among its letters: the stop of the offset.
+  const chips = blockChips(pieceOrigin(block) ?? block);
+  const map = block.sourceMap!;
+  const at = plain - prefix;
+  const chip = chips.size > 0 && at > 0 && map[at] !== offset ? chips.get(plain - 1) : undefined;
+  if (!chip) return plain;
+  const rel = offset - map[at - 1]!;
+  return rel > chip.offsets[chip.offsets.length - 1]! ? plain : chipPlain(plain - 1, chip, chipStopFor(chip, rel));
 }
 
 /**
@@ -338,6 +417,20 @@ export function caretSpotNear(doc: VDTDocument, offset: number, affinity?: Caret
   if (before < 0 && after < 0) return null;
   const takeBefore = after < 0 || (before >= 0 && offset - blocks[before]!.sourceEnd! <= blocks[after]!.sourceStart! - offset);
   return takeBefore ? blockEdge(doc, before, 'end') : blockEdge(doc, after, 'start');
+}
+
+/**
+ * The place of an offset that only the walked text knows: in a piece of a
+ * paragraph the layout composed, at its nearer end when the offset is
+ * beside one (#1812), or among a chip's letters (#1811). Null for any
+ * other offset: its block answers by its own range.
+ */
+export function writtenSpot(doc: VDTDocument, offset: number, affinity?: CaretAffinity, scope?: CaretScope): CaretSpot | null {
+  const index = indexOf(doc);
+  index.chips ??= doc.blocks.some((b) => blockChips(b).size > 0);
+  if (index.pieces.size === 0 && !index.chips) return null;
+  const spot = caretSpotNear(doc, offset, affinity, scope);
+  return spot && (pieceOrigin(spot.block) || !Number.isInteger(spot.plain)) ? spot : null;
 }
 
 /** The first place of a walked block, or its last. */
@@ -413,6 +506,11 @@ export function spotOffset(block: VDTBlock, plain: number, affinity: CaretAffini
   const i = plain - (block.plainPrefixLen ?? 0);
   if (map.length === 0) return block.sourceStart!;
   if (i <= 0) return map[0]!;
+  // Among a chip's letters, and just past its box: after the whole chip.
+  const chips = blockChips(pieceOrigin(block) ?? block);
+  const chip = chips.size > 0 ? chips.get(Math.ceil(plain) - 1) : undefined;
+  if (chip && !Number.isInteger(i)) return map[Math.floor(i)]! + chip.offsets[chipStopAt(Math.floor(plain), chip, plain) ?? 0]!;
+  if (chip && affinity === 'upstream') return i < map.length && map[i]! > map[i - 1]! ? map[i]! : block.sourceEnd!;
   if (affinity === 'downstream' && i < map.length) return map[i]!;
   const at = map[Math.min(i, map.length) - 1]!;
   const next = i < map.length && map[i]! > at ? map[i]! : block.sourceEnd!;
@@ -427,8 +525,8 @@ export function spotOffset(block: VDTBlock, plain: number, affinity: CaretAffini
  */
 export function affinityAt(doc: VDTDocument, blockId: string, offset: number, flow: FramePoint): CaretAffinity | undefined {
   const { blocks } = indexOf(doc);
-  const block = blocks.find((b) => b.id === blockId);
-  if (!block || offset < block.sourceStart! || offset > block.sourceEnd!) return undefined;
+  const block = blocks.find((b) => b.id === blockId && offset >= b.sourceStart! && offset <= b.sourceEnd!);
+  if (!block) return undefined;
   const p = intoBlockFrame(doc, block, flow);
   let line: VDTLine | undefined;
   let best = Infinity;
@@ -461,5 +559,5 @@ export function lineOrigin(doc: VDTDocument, block: VDTBlock): number {
       for (const column of page.columns) for (const b of column.blocks) index.origins.set(b, column.bbox.x);
     }
   }
-  return index.origins.get(block) ?? block.bbox.x;
+  return index.origins.get(pieceOrigin(block) ?? block) ?? block.bbox.x;
 }

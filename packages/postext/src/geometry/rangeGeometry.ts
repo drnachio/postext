@@ -19,7 +19,8 @@
 import type { BoundingBox, VDTBlock, VDTDesignTextBlock, VDTDocument, VDTLine, VDTPage } from '../vdt.js';
 import { flowToPage, pageToFlow } from '../vdt.js';
 import { pageComics } from '../comics/index.js';
-import { affinityAt, sidedCaretRect, type CaretAffinity } from './caretText.js';
+import { affinityAt, caretBlocks, caretPieces, sidedCaretRect, spotCaret, writtenSpot, type CaretAffinity, plainOf, plainSpanX } from './caretText.js';
+import { pieceOrigin } from './caretPieces.js';
 import { bandCaretTitles, bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
 import { balloonTextNearest, balloonTextRangeRects } from './balloonText.js';
 import { blockFrameMatrix, fromBalloonFrame, fromBlockSpace, type FramePoint } from './frameSpace.js';
@@ -157,6 +158,9 @@ function pagesOf(doc: VDTDocument, range: TextRange, options: TextGeometryOption
     if (!inChapter(b, options) || !onPages(b.pageIndex, options)) continue;
     pages.add(b.pageIndex);
   }
+  for (const b of caretBlocks(doc)) {
+    if (pieceOrigin(b) && b.sourceEnd! >= range.start && b.sourceStart! <= range.end && inChapter(b, options) && onPages(b.pageIndex, options)) pages.add(b.pageIndex);
+  }
   // Lettering and band titles live on pages of their own blocks too, but a
   // comic page may hold no flow block of the range: every page is asked
   // when the range reaches no block.
@@ -207,8 +211,15 @@ function lineRects(doc: VDTDocument, block: VDTBlock, range: TextRange, mirrored
   if (block.sourceStart === undefined || block.sourceEnd === undefined) return [];
   const prefixLen = block.plainPrefixLen ?? 0;
   const plainEnd = prefixLen + (block.sourceMap?.length ?? 0);
-  const plainFrom = range.start <= block.sourceStart ? prefixLen : (sourceToPlainIndex(block, range.start) ?? prefixLen);
-  const plainTo = range.end >= block.sourceEnd ? plainEnd : (sourceToPlainIndex(block, range.end) ?? plainEnd);
+  // An end among the letters of a chip stands between two plain offsets
+  // (#1811): the whole characters first, then the letters of that chip.
+  const from = range.start <= block.sourceStart ? prefixLen : plainOf(block, range.start);
+  const to = range.end >= block.sourceEnd ? plainEnd : plainOf(block, range.end);
+  const plainFrom = Math.ceil(from);
+  const plainTo = Math.floor(to);
+  const letters: [number, number][] = [];
+  if (from < plainFrom) letters.push([from, Math.min(to, plainFrom)]);
+  if (to > plainTo && plainTo >= plainFrom) letters.push([plainTo, to]);
   const map = blockToSheet(doc.pages[block.pageIndex], block.id);
   const out: TextRect[] = [];
   for (const line of block.lines) {
@@ -216,7 +227,19 @@ function lineRects(doc: VDTDocument, block: VDTBlock, range: TextRange, mirrored
     const lo = Math.max(plainFrom, line.plainStart);
     const hi = Math.min(plainTo, line.plainEnd);
     const put = (x1: number, x2: number) => out.push(piece(block.pageIndex, block.id, map, x1, x2, line.bbox.y, line.bbox.y + line.bbox.height, line.baseline, emOf(block.fontString, line.bbox.height * 0.7)));
-    if (hi > lo) for (const { x1, x2 } of plainRangeInLine(block, line, lo - line.plainStart, hi - line.plainStart, mirrored)) put(x1, x2);
+    const spans = hi > lo ? plainRangeInLine(block, line, lo - line.plainStart, hi - line.plainStart, mirrored) : [];
+    for (const [a, b] of letters) {
+      const span = Math.floor(a) >= line.plainStart && Math.floor(a) < line.plainEnd ? plainSpanX(doc, block, line, a, b) : null;
+      if (span && span.x2 > span.x1) spans.push(span);
+    }
+    if (letters.length > 0) spans.sort((u, v) => u.x1 - v.x1);
+    spans.forEach((span, k) => {
+      // The letters of a chip go on from the characters beside it.
+      const before = letters.length > 0 ? spans[k - 1] : undefined;
+      if (before && span.x1 <= before.x2 + 0.5) [span.x1, span.x2] = [before.x1, Math.max(before.x2, span.x2)];
+      const after = letters.length > 0 ? spans[k + 1] : undefined;
+      if (!after || after.x1 > span.x2 + 0.5) put(span.x1, span.x2);
+    });
     // The editing layout (#1788): the spaces that hang past the line's
     // end, and a line without text the range runs over.
     if (!line.hangingSpaces) continue;
@@ -253,8 +276,13 @@ export function rangeRects(doc: VDTDocument, range: TextRange, options?: TextGeo
       if (block.sourceStart === undefined || block.sourceEnd === undefined) continue;
       // In the editing layout a block that ends where the range starts may
       // end in an empty line the range runs over.
+      // A paragraph an exercise composed: each stretch a person wrote, on
+      // the paragraph's own lines.
+      for (const piece of caretPieces(doc, block) ?? []) {
+        if (piece.sourceEnd! > range.start && piece.sourceStart! < range.end) out.push(...lineRects(doc, { ...piece, lines: block.lines }, range, mirrored));
+      }
       if (block.sourceEnd < range.start || (block.sourceEnd === range.start && !doc.editing) || block.sourceStart > range.end) continue;
-      out.push(...lineRects(doc, block, range, mirrored));
+      if (!caretPieces(doc, block)) out.push(...lineRects(doc, block, range, mirrored));
     }
   }
   return out;
@@ -319,9 +347,13 @@ export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectO
   }
   const sided = options?.affinity ? sidedCaretRect(doc, offset, options.affinity, options) : null;
   if (sided) return sided;
+  // Text only the walked places know: a piece of a paragraph an exercise
+  // composed, the letters of a chip.
+  const written = own ? writtenSpot(doc, offset, options?.affinity, options) : null;
+  if (written) return spotCaret(doc, written);
   let best: { block: VDTBlock; distance: number } | undefined;
   for (const block of doc.blocks) {
-    if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay) continue;
+    if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay || caretPieces(doc, block)) continue;
     // A block whose lines are no text of the source (a figure, a formula)
     // holds no caret: an offset in it or next to it goes to the text
     // nearest it.

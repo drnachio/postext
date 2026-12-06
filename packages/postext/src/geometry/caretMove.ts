@@ -18,6 +18,7 @@ import {
   blockEdge, caretBlocks, caretRuns, caretSpotNear, inCaretScope, intoBlockFrame, lineEdges, lineOrigin, sameText, spotOffset, spotX,
   type CaretAffinity, type CaretPosition, type CaretRun, type CaretScope, type CaretSpot,
 } from './caretText.js';
+import { pieceLine, rowGroup } from './caretPieces.js';
 import { caretAt, type CaretHit, type TextRange } from './rangeGeometry.js';
 
 /**
@@ -182,14 +183,43 @@ function atEdge(spot: CaretSpot, markdown: string): CaretMoved {
 /** A line up or down at the goal position. */
 function lineStep(doc: VDTDocument, markdown: string, spot: CaretSpot, step: Step, options: CaretMoveOptions | undefined): CaretMoved | null {
   const goal = options?.goal ?? spotX(spot) - lineOrigin(doc, spot.block);
-  const next = adjacentLine(doc, spot, step, options);
+  const blocks = caretBlocks(doc);
+  // The pieces of one line (an exercise's options set in a row, its pairs
+  // in two columns) stand side by side: the line above or below is past
+  // all of them.
+  const row = pieceLine(spot.line);
+  let next = adjacentLine(doc, spot, step, options);
+  while (next && pieceLine(blocks[next[0]]!.lines[next[1]]!) === row) next = adjacentLine(doc, { ...spot, blockIndex: next[0], lineIndex: next[1], block: blocks[next[0]]! }, step, options);
   if (!next) {
     // No line further: the edge of the text, as editors do.
     const edge = textEdge(doc, step > 0 ? 'end' : 'start', options);
     return edge ? { ...atEdge(edge, markdown), goal } : null;
   }
-  const origin = lineOrigin(doc, caretBlocks(doc)[next[0]]!);
-  return { ...nearestOnLine(doc, next[0], next[1], goal + origin, markdown), goal };
+  const origin = lineOrigin(doc, blocks[next[0]]!);
+  const [bi, li] = nearestInRow(doc, next[0], next[1], goal + origin, step);
+  return { ...nearestOnLine(doc, bi, li, goal + origin, markdown), goal };
+}
+
+/** Of the pieces set side by side with line `li` of walked block `bi`,
+ *  the one nearest `x` along the line: the others follow it in the
+ *  direction of the move. */
+function nearestInRow(doc: VDTDocument, bi: number, li: number, x: number, step: Step): [number, number] {
+  const blocks = caretBlocks(doc);
+  const origin = rowGroup(blocks[bi]!);
+  const row = pieceLine(blocks[bi]!.lines[li]!);
+  let best: [number, number] = [bi, li];
+  if (!origin) return best;
+  let gap = Infinity;
+  for (let i = bi; i >= 0 && i < blocks.length && rowGroup(blocks[i]!) === origin; i += step) {
+    const at = blocks[i]!.lines.findIndex((l) => pieceLine(l) === row);
+    if (at < 0) continue;
+    const runs = caretRuns(doc, blocks[i]!, blocks[i]!.lines[at]!);
+    const left = Math.min(...runs.map((r) => r.left));
+    const right = Math.max(...runs.map((r) => r.right));
+    const d = x < left ? left - x : x > right ? x - right : 0;
+    if (d < gap) { gap = d; best = [i, at]; }
+  }
+  return best;
 }
 
 interface Word { start: number; end: number }

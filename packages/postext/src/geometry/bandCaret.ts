@@ -70,7 +70,7 @@ export function walkedTitle(doc: VDTDocument, drawn: BandCaretTitle): WalkedTitl
   if (lines.length === 0) return null;
   const block: VDTBlock = {
     id: bandTitleOwner(title) ?? `band${pageIndex}`,
-    type: 'heading',
+    type: heading || drawn.part ? 'heading' : 'paragraph',
     bbox: { ...title.bbox },
     lines,
     pageIndex,

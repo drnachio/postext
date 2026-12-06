@@ -25,6 +25,7 @@ export type {
   ParseIssueKind,
   ParseIssue,
   ContentBlock,
+  DesignSource,
   TocBlockInfo,
   TocGroupInfo,
   IndexBlockInfo,
