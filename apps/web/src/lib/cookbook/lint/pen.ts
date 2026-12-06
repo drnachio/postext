@@ -2,7 +2,7 @@
 // kit calls, config and Markdown, and the engine pins and level-one breaks
 // it tests (#1276: split out of lint.ts).
 import { defineData } from '../compose.ts';
-import { scanJs, lineLookup, parseImports, isEngineUrl, POSTEXT_URL, POSTEXT_BUNDLE_URL, POSTEXT_PDF_URL, POSTEXT_PDF_BUNDLE_URL, POSTEXT_EPUB_URL, POSTEXT_EPUB_WORKER_URL, POSTEXT_SCORM_URL, usedApis, configObjectRange, configKeys, CONFIG_KEYS, matchBracket, referencesIdentifier, malformedResourceEmbeds, markdownConstructs, configString, staticLevel } from '../detect.ts';
+import { scanJs, lineLookup, parseImports, isEngineUrl, POSTEXT_URL, POSTEXT_BUNDLE_URL, POSTEXT_PDF_URL, POSTEXT_PDF_BUNDLE_URL, POSTEXT_EPUB_URL, POSTEXT_EPUB_WORKER_URL, POSTEXT_SCORM_URL, POSTEXT_VIEWER_EDITOR_URL, usedApis, configObjectRange, configKeys, CONFIG_KEYS, matchBracket, referencesIdentifier, malformedResourceEmbeds, markdownConstructs, configString, staticLevel } from '../detect.ts';
 import { type KitBlock, KIT_ORDER, type ComposedPen, type RecipeMeta, type RecipeSources, type Locale } from '../types.ts';
 import { unquotedFrontmatter, compareSemVer } from '../validate.ts';
 import { textLength, CJK_CHARS_PER_WORD, JAPANESE_CHARS_PER_WORD, styleMessages } from '../style.ts';
@@ -126,7 +126,10 @@ export function lintPen(
   }
   const staticImports = imports.filter((imp) => !imp.dynamic);
   const postextImports = staticImports.filter((imp) => imp.url === POSTEXT_URL || imp.url === POSTEXT_BUNDLE_URL);
-  if (postextImports.length !== 1) {
+  // The page editor lays the document out itself: its pen may import nothing
+  // from the engine (#1794).
+  const editorPen = staticImports.some((imp) => imp.url === POSTEXT_VIEWER_EDITOR_URL);
+  if (postextImports.length !== 1 && !(editorPen && postextImports.length === 0)) {
     fails.push(`script.js: exactly one import statement from ${POSTEXT_URL} (or ?bundle for math), found ${postextImports.length}`);
   }
   const math = Boolean(meta.engine?.math);
@@ -180,6 +183,9 @@ export function lintPen(
   for (const block of meta.kit ?? []) {
     const need = KIT_IMPORTS[block];
     if (!need) continue;
+    // A pen that shows its pages through postext-viewer lists the viewer
+    // block for its bar and never calls its painter (#1794).
+    if (block === "viewer" && !/\bshow(?:Pages|Book)\s*\(/.test(ownBare)) continue;
     const names = need.module === "postext" ? postextNames : pdfNames;
     if (!names.has(need.name)) fails.push(`script.js: the "${block}" kit block needs \`${need.name}\` imported from ${need.module}`);
   }

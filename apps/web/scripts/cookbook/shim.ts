@@ -22,7 +22,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { REPO_DIR } from "../../src/lib/cookbook/paths.ts";
-import { RECORDER, engineShim, workerShim, pdfShim, epubShim, epubWorkerShim, scormShim, productionShim } from "./shim/sources.ts";
+import { RECORDER, engineShim, workerShim, pdfShim, epubShim, epubWorkerShim, scormShim, productionShim, editorShim } from "./shim/sources.ts";
 
 export interface EngineSpec {
   /** Pinned postext version, e.g. "1.4.1". */
@@ -128,6 +128,8 @@ export const SHIM_PATHS = {
   "https://esm.sh/postext-epub/worker": "/__shim/postext-epub-worker.js",
   "https://esm.sh/postext-scorm": "/__shim/postext-scorm.js",
   "https://esm.sh/postext-viewer": "/__shim/postext-viewer.js",
+  "https://esm.sh/postext-viewer/markdown": "/__shim/postext-viewer-markdown.js",
+  "https://esm.sh/postext-viewer/editor": "/__shim/postext-viewer-editor.js",
 } as const;
 
 /** Where the local engine's modules are served (`packages/<name>/dist`). */
@@ -315,6 +317,8 @@ export function shimModules(engine: EngineSpec, { pdfDate = null, force = forced
       "/__shim/postext-annotate.js": `export * from '${local("postext/annotate/index.js")}';\n`,
       "/__shim/postext-geometry.js": `export * from '${local("postext/geometry/index.js")}';\n`,
       "/__shim/postext-viewer.js": `export * from '${local("postext-viewer/index.js")}';\n`,
+      "/__shim/postext-viewer-markdown.js": `export * from '${local("postext-viewer/markdown/index.js")}';\n`,
+      "/__shim/postext-viewer-editor.js": editorShim(local("postext-viewer/editor/index.js")),
     };
   }
   return {
@@ -341,5 +345,8 @@ export function shimModules(engine: EngineSpec, { pdfDate = null, force = forced
     "/__shim/postext-annotate.js": `export * from 'https://esm.sh/postext@${V}/annotate';\n`,
     "/__shim/postext-geometry.js": `export * from 'https://esm.sh/postext@${V}/geometry';\n`,
     "/__shim/postext-viewer.js": `export * from 'https://esm.sh/postext-viewer@${engine.postextViewer}?deps=postext@${V}';\n`,
+    // Its entries of #1791: edits into Markdown, and the page editor.
+    "/__shim/postext-viewer-markdown.js": `export * from 'https://esm.sh/postext-viewer@${engine.postextViewer}/markdown?deps=postext@${V}';\n`,
+    "/__shim/postext-viewer-editor.js": editorShim(`https://esm.sh/postext-viewer@${engine.postextViewer}/editor?deps=postext@${V}`),
   };
 }

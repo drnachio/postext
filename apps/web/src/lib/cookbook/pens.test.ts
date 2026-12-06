@@ -208,6 +208,20 @@ describe("lintPen (fixture)", () => {
     expect(twice).toContain("script.js: exactly one import statement from https://esm.sh/postext (or ?bundle for math), found 2");
   });
 
+  it("lets a page-editor pen import nothing from the engine, and a pen that never calls showPages do without its painter (#1794)", () => {
+    const rule = "exactly one import statement from https://esm.sh/postext";
+    const dropEngine = (s: string) => s.replace(/import \{[^}]*\} from 'https:\/\/esm\.sh\/postext';\n/, "");
+    expect(lint(dropEngine).fails.some((f) => f.includes(rule))).toBe(true);
+    const editor = lint((s) => dropEngine(s).replace("const LANG", "import { createPageEditor } from 'https://esm.sh/postext-viewer/editor';\nconst LANG")).fails;
+    expect(editor.some((f) => f.includes(rule))).toBe(false);
+    expect(editor.some((f) => f.includes("pens import only from"))).toBe(false);
+    // The viewer block's painter is needed by showPages alone.
+    const painter = 'script.js: the "viewer" kit block needs `renderPageToCanvas` imported from postext';
+    const noPainter = (s: string) => s.replace(" renderPageToCanvas,", "");
+    expect(lint(noPainter).fails).toContain(painter);
+    expect(lint((s) => noPainter(s).replace(/^showPages\(.*\n/m, "")).fails).not.toContain(painter);
+  });
+
   it("keeps ?bundle to engine.math recipes, which may also use the plain import (#641)", () => {
     const toBundle = (s: string) => s.replace("'https://esm.sh/postext';", "'https://esm.sh/postext?bundle';");
     const bundled = lint(toBundle).fails;

@@ -112,10 +112,15 @@ not hold, and the tools know which (`isDeveloperRecipe` in `lib/cookbook/types.t
   viewport.
 - **No `showPages` needed.** The `viewer` kit block is still listed (its `kitStatus` puts a
   line in the bar), but a pen that shows its pages through `postext-viewer` or its own canvas
-  does not call `showPages`.
+  does not call `showPages`, and then need not import `renderPageToCanvas` for it.
+- **A page editor's pen imports no engine.** `createPageEditor` (from
+  `https://esm.sh/postext-viewer/editor`) loads the fonts, lays the document out on a worker
+  and shows it, so its pen may have no import from `https://esm.sh/postext`. It sets
+  `engine.worker: true`, and the capture records the document the editor laid out first.
+  `applyEdit` comes from `https://esm.sh/postext-viewer/markdown`.
 - **Levels.** 1: one viewer or one call over a built document; 2: events, marks, layers or
-  anchors combined; 3: a viewer of the pen's own, edits carried through a revision, or several
-  writing modes.
+  anchors combined; 3: a viewer of the pen's own, edits carried through a revision, a model
+  of the host's own kept beside the pages, or several writing modes.
 
 `postext-viewer` is versioned on its own, like `postext-folio`: the capture pins
 `packages/postext-viewer`'s version over the pinned engine. Until it is on npm a developer
@@ -254,8 +259,8 @@ maths, workers or interactive rebuilds.
 3. **One engine entry.** Named imports come from `https://esm.sh/postext` (plus
    `https://esm.sh/postext-pdf` for PDFs, `https://esm.sh/postext-folio` for the 3D book,
    `https://esm.sh/postext-epub` for EPUB files, `https://esm.sh/postext-scorm` for SCORM packages,
-   and, in a developer recipe, `https://esm.sh/postext/annotate`, `https://esm.sh/postext/geometry` and
-   `https://esm.sh/postext-viewer`), never pinned: the capture pins the released
+   and, in a developer recipe, `https://esm.sh/postext/annotate`, `https://esm.sh/postext/geometry`,
+   `https://esm.sh/postext-viewer` and its entries `/markdown` and `/editor`), never pinned: the capture pins the released
    version for you. Maths recipes use the same import; `https://esm.sh/postext?bundle`, which
    postext 1.4 needed for MathJax, still lints in an `engine.math` recipe written with it.
 4. **Design first.** The file reads top to bottom: design, content, fonts, build. The answer

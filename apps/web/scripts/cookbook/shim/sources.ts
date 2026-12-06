@@ -186,6 +186,34 @@ export function createLayoutWorker(...args) {
 `;
 }
 
+/** The page editor (#1794) lays its text out on a worker of its own, which
+ *  no other shim sees: the document it opens with is recorded as a build of
+ *  the worker's, with the configuration the capture forces. */
+export function editorShim(url: string): string {
+  return `export * from '${url}';
+import * as real from '${url}';
+// A pen may import nothing else: the engine's shim registers the engine the probes read.
+import '/__shim/postext.js';
+import { cb, record, begin, end, forced } from '/__shim/recorder.js';
+
+export async function createPageEditor(element, options) {
+  const config = forced(options.config);
+  const t0 = begin();
+  let editor;
+  try { editor = await real.createPageEditor(element, { ...options, config }); } finally { end(); }
+  const content = { markdown: editor.markdown, ...(options.resources ? { resources: options.resources } : {}), editing: true };
+  record({ kind: 'worker', shim: 'postext', content, config, docs: [editor.viewer.document], ms: performance.now() - t0, at: t0, fonts: null });
+  // Each layout after an edit counts as work under way until its pages show.
+  let waiting = false;
+  editor.on('change', () => { if (!waiting) { waiting = true; cb.pending++; } });
+  const settle = () => { if (waiting) { waiting = false; end(); } };
+  editor.on('layout', settle);
+  editor.on('error', settle);
+  return editor;
+}
+`;
+}
+
 /** `date`: the date the capture gives a PDF whose pen sets none (#734), so
  *  a recapture with an unchanged layout writes the same bytes. A pen on a
  *  postext-pdf without the option ignores it. */
