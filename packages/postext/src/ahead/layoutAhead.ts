@@ -13,9 +13,9 @@
 //
 // - the slice as it was before the edit gives the lines the document has
 //   (same breaks, same widths, same marks): the paragraph can be laid out
-//   alone. One that wraps a picture, stands in a frame of a composed page
-//   or prints a number the rest of the chapter decides cannot, and is
-//   refused;
+//   alone. One that wraps a picture or prints a number the rest of the
+//   chapter decides cannot, and is refused; one on a composed page is
+//   refused before the slice is built;
 // - the slice after the edit gives as many lines, as tall: nothing else on
 //   the page moves, and the new lines take the places of the old ones.
 //
@@ -294,6 +294,13 @@ class Ahead implements LayoutAhead {
       // In a column of its page, or in a box set outside the columns.
       const page = document.pages[part.pageIndex];
       if (part.turn || !page || !(page.columns[part.columnIndex]?.blocks.includes(part) || page.floats?.includes(part))) return refuse('paragraph');
+      // On a composed page (#1824): the page keeps a key of what it was
+      // laid out from (`composed.layoutKey`), its text among it, and may
+      // hold the paragraph a second time (the copy a facing frame shows).
+      // A slice gives neither, so what it gave differed from the build on
+      // every key; and where the frame sets the paragraph round what it
+      // holds, building the slice to learn it was 4 ms of every key.
+      if (page.composed) return refuse('alone');
     }
     const slice = this.sliceFor(markdown, body, paragraph);
     if (!slice) return refuse('alone');
