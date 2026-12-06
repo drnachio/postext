@@ -7,8 +7,8 @@
 // second of two, the ones before a line's end, and the ones the block
 // opens with (#1805: after its marker, or where a paragraph's first line
 // begins). The spaces that open any later source line are indentation, as
-// ever, and so are the ones after a backslash that ends a line. A blank
-// line that is an empty paragraph holds the spaces typed on it.
+// ever, and so are the ones between a backslash and the end of its line. A
+// blank line that is an empty paragraph holds the spaces typed on it.
 //
 // Empty paragraphs. Paragraphs are joined by one blank line (two line
 // feeds), and what lies between two joins may be empty: `One`, three blank
@@ -23,6 +23,12 @@
 // line feed after it, is a forced break with an empty line after it; a
 // break that opens a paragraph or follows another leaves an empty line
 // too.
+//
+// Spaces after a forced break (#1809). The line a forced break opens
+// begins with what was typed there: the spaces a source line begins with
+// after a line that ends in a backslash (in a quotation, after its `>`
+// and the one space of the mark), and the spaces after `\\` on its line
+// past the first, which ends the break as it does in print.
 import type { ContentBlock } from './types.js';
 import { BREAK_PLACEHOLDER } from './inlineFormatting.js';
 import { isBlankLine, openingSpaces, trimLineEnd, trimLineStart } from './edges.js';
@@ -30,15 +36,30 @@ import { isBlankLine, openingSpaces, trimLineEnd, trimLineStart } from './edges.
 /** A source line of a block as the editing layout reads it: its
  *  indentation off, the spaces that end it kept, unless it ends in a
  *  backslash (a forced break takes the spaces after it). `opens`: the
- *  block's text begins on it, and the spaces it begins with are text. */
-export function typedLine(rawLine: string, opens = false): string {
+ *  block's text begins on it, or the line after a forced break does
+ *  (#1809), and the spaces it begins with are text. `last`: the block
+ *  ends on it. */
+export function typedLine(rawLine: string, opens = false, last = false): string {
   const line = opens ? openingSpaces(rawLine) : trimLineStart(rawLine);
   const ended = trimLineEnd(line);
-  return ended.endsWith('\\') ? ended : line;
+  if (!ended.endsWith('\\')) return line;
+  // On a block's last line the spaces after `\\` are the ones typed on
+  // the line that break opens (#1809).
+  return last && ended.endsWith('\\\\') && line.length > ended.length + 1 ? line : ended;
+}
+
+/** The spaces typed on the blank line `rawLine` (#1809), the one after a
+ *  line that ends in a forced break: what the line that break opens holds.
+ *  Empty when the line holds none. */
+export function typedOnBlankLine(rawLine: string): string {
+  let text = '';
+  const line = openingSpaces(rawLine);
+  for (let i = 0; i < line.length; i++) if (line.charCodeAt(i) === 0x20 || line.charCodeAt(i) === 0x3000) text += line[i];
+  return text;
 }
 
 const KEPT_SPACES_RE = /^ | {2}| $/;
-const KEPT_BREAKS_RE = new RegExp(` ${BREAK_PLACEHOLDER}|^${BREAK_PLACEHOLDER}|${BREAK_PLACEHOLDER}$|${BREAK_PLACEHOLDER}{2}`);
+const KEPT_BREAKS_RE = new RegExp(` ${BREAK_PLACEHOLDER}|${BREAK_PLACEHOLDER} |^${BREAK_PLACEHOLDER}|${BREAK_PLACEHOLDER}$|${BREAK_PLACEHOLDER}{2}`);
 
 /** Whether a block's text holds spaces only the editing layout keeps: two
  *  in a row, or one at either end. */

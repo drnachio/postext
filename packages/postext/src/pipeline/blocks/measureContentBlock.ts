@@ -481,7 +481,7 @@ function measureContentBlockIn(
   }
 
   if (measured.lines.length === 0) return null;
-  if (rawBlock.editing) measured = settleEditingLines(measured, typed?.opening, style.fontString, trackingPx);
+  if (rawBlock.editing) measured = settleEditingLines(measured, typed?.opening, style.fontString, trackingPx, typed?.broken);
 
   if (dropCap) {
     // A lead-in of the whole first line: its words, counted on this

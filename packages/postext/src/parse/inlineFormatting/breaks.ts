@@ -242,12 +242,14 @@ export function flattenTitleBreakSpans<T extends { text: string; math?: unknown 
 
 /** Insert `\n` at the recorded break indices when the (possibly uppercased
  *  or otherwise length-preserving transformed) title still has the parsed
- *  length; otherwise the title is returned unchanged. */
-export function applyTitleBreaks(title: string, breaks: readonly number[] | undefined, parsedLength: number): string {
+ *  length; otherwise the title is returned unchanged. The spaces and tabs
+ *  around a break go with it, but with `typed` those after it: the ones
+ *  the editing layout keeps where the line after a break begins (#1809). */
+export function applyTitleBreaks(title: string, breaks: readonly number[] | undefined, parsedLength: number, typed = false): string {
   if (!breaks || breaks.length === 0 || title.length !== parsedLength) return title;
   const chars = title.split('');
   for (const i of breaks) if (i < chars.length) chars[i] = '\n';
-  return chars.join('').replace(/[ \t]*\n[ \t]*/g, '\n');
+  return chars.join('').replace(typed ? /[ \t]*\n/g : /[ \t]*\n[ \t]*/g, '\n');
 }
 
 /** The inline directives whose `{…}` attributes are data, never text to
@@ -297,8 +299,9 @@ const BODY_BREAK_RE = /[ \t]*(?:\\\\(?=[ \t\n]|$)[ \t]*\n?|\\\n)/g;
  * destination or a directive's attributes stays too. A break that opens or
  * ends the block is no break (CommonMark: a backslash at the end of a
  * paragraph prints), and two in a row are one; with `every` (the editing
- * layout, #1788) each of them is a break, and the spaces before a break
- * stay in the text. A line feed left (a line
+ * layout, #1788) each of them is a break, the spaces before a break stay
+ * in the text, and so do the spaces after `\\` on its line past the one
+ * that ends it (#1809). A line feed left (a line
  * join no break took) reads as the space it stands for. The break is
  * written as `mark`: the block parser passes {@link BODY_BREAK_MARK}, which
  * the emphasis patterns read as any character (U+2028 is a line terminator
@@ -312,8 +315,12 @@ export function replaceBodyBreaks(text: string, mark: string = BREAK_PLACEHOLDER
     const at = offset + match.indexOf('\\');
     const edge = !every && (text.slice(0, offset).trim() === '' || text.slice(offset + match.length).trim() === '');
     if (edge || kept.some(([s, e]) => at >= s && at < e)) return match.replace(/\n/g, ' ');
-    // The editing layout keeps the spaces typed before the break.
-    return every ? match.slice(0, match.indexOf('\\')).replace(/\t/g, ' ') + mark : mark;
+    if (!every) return mark;
+    // The editing layout keeps the spaces typed before the break, and
+    // those after `\\` past the one that ends it (#1809), on its line.
+    const k = match.indexOf('\\');
+    const after = match[k + 1] === '\\' && !match.endsWith('\n') ? match.slice(k + 3) : '';
+    return match.slice(0, k).replace(/\t/g, ' ') + mark + after.replace(/\t/g, ' ');
   });
   if (every) return out.replace(/\n/g, ' ');
   const twice = new RegExp(`${mark}(?:[ \\t]*${mark})+`, 'g');

@@ -84,7 +84,7 @@ export function createListLines(deps: ListLinesDeps) {
           // spaces in the editing layout (#1805).
           const lead = editing ? typedStart(itemText) : itemText.length - trimLineStart(itemText).length;
           const written = itemText.slice(lead);
-          const mapping = breakingRun([editing ? typedLine(written, true) : written], itemSrcStart + lead, srcEnd, parse.i + 1 < rawLines.length);
+          const mapping = breakingRun([editing ? typedLine(written, true, true) : written], itemSrcStart + lead, srcEnd, parse.i + 1 < rawLines.length);
           const block: ContentBlock = {
             type: 'listItem',
             text: mapping.text,
@@ -128,7 +128,9 @@ export function createListLines(deps: ListLinesDeps) {
         // In the editing layout a line keeps the spaces that end it, and a
         // `>` with nothing after it adds no space of its own to the text.
         // The spaces after the first line's `> ` are typed text (#1805).
-        const typed = editing ? (quoteLines.length === 0 ? openingSpaces(typedLine(rawLines[parse.i]!).replace(/^>[ \t]?/, '')) : typedLine(rawLines[parse.i]!).replace(/^>[ \t]*/, '')) : undefined;
+        // So are the ones after the `> ` of a line a forced break opens (#1809).
+        const opens = quoteLines.length === 0 || quoteLines[quoteLines.length - 1]!.endsWith('\\');
+        const typed = editing ? (opens ? openingSpaces(typedLine(rawLines[parse.i]!).replace(/^>[ \t]?/, '')) : typedLine(rawLines[parse.i]!).replace(/^>[ \t]*/, '')) : undefined;
         if (typed === undefined) quoteLines.push(ql.replace(/^>[ \t\u3000]?/, ''));
         else if (typed !== '' || (quoteLines.length === 0 && !trimLineStart(rawLines[parse.i + 1] ?? '').startsWith('>'))) quoteLines.push(typed);
         lastIdx = parse.i;

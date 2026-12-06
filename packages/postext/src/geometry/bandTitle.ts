@@ -159,8 +159,10 @@ export function bandLineBoxes(block: VDTDesignTextBlock, lang?: string): BandLin
   let pos = 0;
   return lines.map((l) => {
     // Wrapping trims spaces and breaks at newlines: skip them, then find the
-    // line's text at (or after) the cursor.
-    while (pos < title.length && /\s/.test(title[pos]!)) pos++;
+    // line's text at (or after) the cursor. A line that opens with spaces
+    // of the title (the editing layout's, #1805, #1809) keeps them.
+    const opens = /^[^\S\n]/.test(l.text);
+    while (pos < title.length && /\s/.test(title[pos]!) && !(opens && title.startsWith(l.text, pos))) pos++;
     const at = l.text.length > 0 ? title.indexOf(l.text, pos) : pos;
     const plainStart = at >= 0 ? at : pos;
     pos = plainStart + l.text.length;
