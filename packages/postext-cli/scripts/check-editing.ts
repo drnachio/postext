@@ -165,6 +165,11 @@ function isAtom(seg: Segment): boolean {
     || seg.footnoteId !== undefined || seg.chip !== undefined || seg.mathRender !== undefined || seg.swatch !== undefined || seg.tab !== undefined || seg.labelTab === true || seg.captionLabel === true;
 }
 
+/** A soft hyphen or a zero-width space: text a line may leave unprinted. */
+function unprinted(c: string | undefined): boolean {
+  return c === '­' || c === '​';
+}
+
 /** Whether a printed character is the source's: the same letter, in
  *  another case (a heading in capitals, small capitals), without its
  *  accent (Greek capitals) or in another form of the same character. */
@@ -199,8 +204,12 @@ function letterFaults(doc: VDTDocument, markdown: string): { letters: number; wr
         const skip = new Set<number>(seg.kashida ?? []);
         if (i === 0 && line.repeatedHyphen && seg.text.startsWith('-')) skip.add(0);
         let q = p;
-        for (let k = 0; k < seg.text.length && q < p + len; k++) {
+        let end = p + len;
+        for (let k = 0; k < seg.text.length && q < end; k++) {
           if (skip.has(k)) continue;
+          // An author's soft hyphen or zero-width space the line does not
+          // print is a character of the text between two of the line's.
+          while (unprinted(markdown[map[q]!]) && seg.text[k] !== markdown[map[q]!]) { q++; p++; end++; }
           const at = map[q];
           const generated = q < 0 || at === undefined || at === map[q - 1] || at === map[q + 1];
           q++;
