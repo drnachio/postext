@@ -430,7 +430,7 @@ class Emitter {
     const ex = this.ex;
     const frame = this.style.box && this.ctx.boxIds.has(this.style.box) ? this.style.box : this.ids.frame;
     const attrs: DirectiveAttrs = { type: frame, exercise: String(ex.id) };
-    const outer = { start: marker('containerStart', 'callout', ex.id, this.at, attrs), end: marker('containerEnd', 'callout', ex.id, this.blocks[ex.end]!.sourceStart) };
+    const outer = { start: marker('containerStart', 'callout', ex.id, this.at, attrs), end: marker('containerEnd', 'callout', ex.id, this.blocks[ex.end]!.sourceEnd) };
     // A `{#id}` on the fence names the exercise.
     if (ex.attrs.id) outer.start.containerAttrs = { ...outer.start.containerAttrs, id: ex.attrs.id };
     let head = this.head();

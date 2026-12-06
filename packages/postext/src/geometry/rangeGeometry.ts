@@ -19,6 +19,7 @@
 import type { BoundingBox, VDTBlock, VDTDesignTextBlock, VDTDocument, VDTLine, VDTPage } from '../vdt.js';
 import { flowToPage, pageToFlow } from '../vdt.js';
 import { pageComics } from '../comics/index.js';
+import { boxAround } from './caretBox.js';
 import { affinityAt, caretBlocks, caretPieces, sidedCaretRect, spotCaret, writtenSpot, type CaretAffinity, plainOf, plainSpanX } from './caretText.js';
 import { pieceOrigin } from './caretPieces.js';
 import { bandCaretTitles, bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
@@ -352,8 +353,12 @@ export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectO
   const written = own ? writtenSpot(doc, offset, options?.affinity, options) : null;
   if (written) return spotCaret(doc, written);
   let best: { block: VDTBlock; distance: number } | undefined;
-  for (const block of doc.blocks) {
+  // An offset in the marks of a box stands in a text of the box (#1827):
+  // the blocks inside it first, then all of them.
+  const box = own ? boxAround(doc, offset, options) : undefined;
+  for (const within of box ? [box, undefined] : [undefined]) for (const block of best ? [] : doc.blocks) {
     if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay || caretPieces(doc, block)) continue;
+    if (within && (block.sourceStart === undefined || block.sourceEnd === undefined || block.sourceStart < within.start || block.sourceEnd > within.end)) continue;
     // A block whose lines are no text of the source (a figure, a formula)
     // holds no caret: an offset in it or next to it goes to the text
     // nearest it.

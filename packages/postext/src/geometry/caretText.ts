@@ -11,7 +11,8 @@ import type { VDTBlock, VDTDocument, VDTLine } from '../vdt.js';
 import { flowToPage } from '../vdt.js';
 import { bandCaretTitles, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand, mirrorsSource, type BandCaretTitle } from './bandTitle.js';
 import { walkedTitle } from './bandCaret.js';
-import { besideEachOther, pieceOrigin, writtenPieces } from './caretPieces.js';
+import { boxAround } from './caretBox.js';
+import { besideEachOther, pieceOrigin, rowGroup, writtenPieces } from './caretPieces.js';
 import { blockChips, chipPlain, chipStopAt, chipStopFor, chipStops } from './chipText.js';
 import { blockFrameMatrix, fromBlockSpace, intoBlockSpace, type FramePoint } from './frameSpace.js';
 import { isMirroredPage, placeLineSegments, xInPlaced, type PlacedSegment } from './placement.js';
@@ -409,37 +410,47 @@ export function caretSpot(doc: VDTDocument, offset: number, affinity?: CaretAffi
 /**
  * {@link caretSpot}, else the end of the walked block before the offset or
  * the start of the one after it, whichever is nearer (the one before on a
- * tie). Null when the pages hold no text to walk.
+ * tie), among the texts of the box the offset is in when it is in one.
+ * Null when the pages hold no text to walk.
  */
 export function caretSpotNear(doc: VDTDocument, offset: number, affinity?: CaretAffinity, scope?: CaretScope): CaretSpot | null {
   const exact = caretSpot(doc, offset, affinity, scope);
   if (exact) return exact;
   const { blocks } = indexOf(doc);
-  let before = -1;
-  let after = -1;
-  for (let i = 0; i < blocks.length; i++) {
-    const b = blocks[i]!;
-    if (!inCaretScope(b, scope) || isWrittenNote(b)) continue;
-    if (b.sourceEnd! < offset && (before < 0 || b.sourceEnd! >= blocks[before]!.sourceEnd!)) before = i;
-    if (b.sourceStart! > offset && (after < 0 || b.sourceStart! < blocks[after]!.sourceStart!)) after = i;
+  const box = boxAround(doc, offset, scope);
+  for (const within of box ? [box, undefined] : [undefined]) {
+    let before = -1;
+    let after = -1;
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i]!;
+      if (!inCaretScope(b, scope) || isWrittenNote(b)) continue;
+      if (within && (b.sourceStart! < within.start || b.sourceEnd! > within.end)) continue;
+      if (b.sourceEnd! < offset && (before < 0 || b.sourceEnd! >= blocks[before]!.sourceEnd!)) before = i;
+      if (b.sourceStart! > offset && (after < 0 || b.sourceStart! < blocks[after]!.sourceStart!)) after = i;
+    }
+    if (before < 0 && after < 0) continue;
+    if (after >= 0 && (before < 0 || offset - blocks[before]!.sourceEnd! > blocks[after]!.sourceStart! - offset)) return blockEdge(doc, after, 'start');
+    // Where the block's own last offset stands: after the last letter of
+    // a word of a bank, not past its box.
+    const own = caretSpot(doc, blocks[before]!.sourceEnd!, 'upstream', scope);
+    return own && own.block === blocks[before] ? own : blockEdge(doc, before, 'end');
   }
-  if (before < 0 && after < 0) return null;
-  const takeBefore = after < 0 || (before >= 0 && offset - blocks[before]!.sourceEnd! <= blocks[after]!.sourceStart! - offset);
-  return takeBefore ? blockEdge(doc, before, 'end') : blockEdge(doc, after, 'start');
+  return null;
 }
 
 /**
  * The place of an offset that only the walked text knows: in a piece of a
- * paragraph the layout composed, at its nearer end when the offset is
- * beside one (#1812), or among a chip's letters (#1811). Null for any
- * other offset: its block answers by its own range.
+ * paragraph the layout composed or in a text a box draws, at its nearer
+ * end when the offset is beside one (#1812, #1827), or among a chip's
+ * letters (#1811). Null for any other offset: its block answers by its
+ * own range.
  */
 export function writtenSpot(doc: VDTDocument, offset: number, affinity?: CaretAffinity, scope?: CaretScope): CaretSpot | null {
   const index = indexOf(doc);
   index.chips ??= doc.blocks.some((b) => blockChips(b).size > 0);
   if (index.pieces.size === 0 && !index.chips) return null;
   const spot = caretSpotNear(doc, offset, affinity, scope);
-  return spot && (pieceOrigin(spot.block) || !Number.isInteger(spot.plain)) ? spot : null;
+  return spot && (rowGroup(spot.block) || !Number.isInteger(spot.plain)) ? spot : null;
 }
 
 /** The first place of a walked block, or its last. */
