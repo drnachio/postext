@@ -578,21 +578,25 @@ Mesures prises dans Chrome 158 sur un Apple M4, avec les vérifications du dép�
       <td>28,0 ms et 24,0 ms en médiane</td>
     </tr>
     <tr>
-      <td>L’éditeur de pages, d’une touche à l’image qui montre sa lettre, sur un chapitre de 27 pages : les touches mises en page par anticipation (197 sur 200)</td>
-      <td>8,3 ms en médiane, 19,6 ms au 95e centile</td>
+      <td>L’éditeur de pages, d’une touche à l’image qui montre sa lettre, sur un chapitre de 27 pages : les touches mises en page par anticipation (194 sur 200)</td>
+      <td>7,6 ms en médiane, 16,2 ms au 95e centile</td>
     </tr>
     <tr>
-      <td>La même chose pour les touches qui ont attendu le worker (3 sur 200)</td>
-      <td>44,3 ms en médiane, 50,5 ms au 95e centile</td>
+      <td>La même chose pour les touches qui ont attendu le worker (6 sur 200)</td>
+      <td>45,5 ms en médiane, 53,2 ms au 95e centile</td>
     </tr>
     <tr>
       <td>La même chose pour toutes les touches avec <code>ahead: false</code></td>
       <td>22,5 ms en médiane, 37,9 ms au 95e centile</td>
     </tr>
+    <tr>
+      <td>L’éditeur de pages, d’une touche à l’image qui montre sa lettre, sur un reportage de cinq pages composées (toutes les touches attendent le worker)</td>
+      <td>27,4 ms en médiane, 40,6 ms au 95e centile</td>
+    </tr>
   </tbody>
 </table>
 
-Les trois dernières lignes correspondent à 200 caractères tapés à quinze par
+Les quatre dernières lignes correspondent à 200 caractères tapés à quinze par
 seconde avec de vrais événements de clavier, sur un écran à 60 Hz : aucun n’a
 été perdu, et aucune image n’a montré le curseur ailleurs qu’après la
 dernière lettre tapée.

@@ -579,21 +579,25 @@ Gemessen in Chrome 158 auf einem Apple M4, mit den Prüfungen des Repositorys
       <td>28,0 ms und 24,0 ms im Median</td>
     </tr>
     <tr>
-      <td>Der Seiteneditor, von einer Taste bis zu dem Frame, der ihren Buchstaben zeigt, in einem Kapitel mit 27 Seiten: die vorab gesetzten Tasten (197 von 200)</td>
-      <td>8,3 ms im Median, 19,6 ms im 95. Perzentil</td>
+      <td>Der Seiteneditor, von einer Taste bis zu dem Frame, der ihren Buchstaben zeigt, in einem Kapitel mit 27 Seiten: die vorab gesetzten Tasten (194 von 200)</td>
+      <td>7,6 ms im Median, 16,2 ms im 95. Perzentil</td>
     </tr>
     <tr>
-      <td>Dasselbe für die Tasten, die auf den Worker gewartet haben (3 von 200)</td>
-      <td>44,3 ms im Median, 50,5 ms im 95. Perzentil</td>
+      <td>Dasselbe für die Tasten, die auf den Worker gewartet haben (6 von 200)</td>
+      <td>45,5 ms im Median, 53,2 ms im 95. Perzentil</td>
     </tr>
     <tr>
       <td>Dasselbe für jede Taste mit <code>ahead: false</code></td>
       <td>22,5 ms im Median, 37,9 ms im 95. Perzentil</td>
     </tr>
+    <tr>
+      <td>Der Seiteneditor, von einer Taste bis zu dem Frame, der ihren Buchstaben zeigt, in einem Beitrag aus fünf zusammengesetzten Seiten (jede Taste wartet auf den Worker)</td>
+      <td>27,4 ms im Median, 40,6 ms im 95. Perzentil</td>
+    </tr>
   </tbody>
 </table>
 
-Die letzten drei Zeilen sind 200 Zeichen, mit fünfzehn pro Sekunde und
+Die letzten vier Zeilen sind 200 Zeichen, mit fünfzehn pro Sekunde und
 echten Tastenereignissen getippt, auf einem Bildschirm mit 60 Hz: Keines ging
 verloren, und kein Frame zeigte den Cursor abseits des zuletzt getippten
 Buchstabens.

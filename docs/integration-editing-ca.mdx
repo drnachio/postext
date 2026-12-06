@@ -569,21 +569,25 @@ Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
       <td>28,0 ms i 24,0 ms de mediana</td>
     </tr>
     <tr>
-      <td>L'editor de pàgines, des d'una tecla fins al fotograma que en mostra la lletra, en un capítol de 27 pàgines: les tecles maquetades per endavant (197 de 200)</td>
-      <td>8,3 ms de mediana, 19,6 ms al percentil 95</td>
+      <td>L'editor de pàgines, des d'una tecla fins al fotograma que en mostra la lletra, en un capítol de 27 pàgines: les tecles maquetades per endavant (194 de 200)</td>
+      <td>7,6 ms de mediana, 16,2 ms al percentil 95</td>
     </tr>
     <tr>
-      <td>El mateix per a les tecles que han esperat el worker (3 de 200)</td>
-      <td>44,3 ms de mediana, 50,5 ms al percentil 95</td>
+      <td>El mateix per a les tecles que han esperat el worker (6 de 200)</td>
+      <td>45,5 ms de mediana, 53,2 ms al percentil 95</td>
     </tr>
     <tr>
       <td>El mateix per a totes les tecles amb <code>ahead: false</code></td>
       <td>22,5 ms de mediana, 37,9 ms al percentil 95</td>
     </tr>
+    <tr>
+      <td>L'editor de pàgines, des d'una tecla fins al fotograma que en mostra la lletra, en un reportatge de cinc pàgines compostes (totes les tecles esperen el worker)</td>
+      <td>27,4 ms de mediana, 40,6 ms al percentil 95</td>
+    </tr>
   </tbody>
 </table>
 
-Les tres últimes files són 200 caràcters teclejats a quinze per segon amb
+Les quatre últimes files són 200 caràcters teclejats a quinze per segon amb
 esdeveniments de tecla reals, en una pantalla de 60 Hz: no se'n va perdre
 cap, i cap fotograma no va mostrar el cursor lluny de l'última lletra
 teclejada.

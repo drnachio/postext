@@ -410,7 +410,10 @@ de página para as páginas em que uma edição não tocou, e o visualizador as
 mantém sem olhar dentro. Um sistema que gera documentos inteiros obtém o
 mesmo resultado de uma comparação de conteúdo (3 ms para 27 páginas);
 `keep: 'same'` pula essa comparação e `keep: 'none'` pinta todas as páginas
-de novo. `documentchange` diz o que foi feito de cada página.
+de novo. `documentchange` diz o que foi feito de cada página. Um sistema que
+diagrama um parágrafo de antemão com `createLayoutAhead` passa as áreas que
+ele devolve como `paint`: as páginas que elas indicam são repintadas só
+nessas áreas, e as outras ficam como estão, sem comparação.
 
 ## Páginas duplas
 
