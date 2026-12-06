@@ -70,6 +70,20 @@ export interface PostextContent {
    *  the chapters of one style are laid out together, and those of
    *  another style from a new page. Absent: the document is one chapter. */
   chapters?: readonly BookChapterRange[];
+  /** The editing layout (#1788), for a host that lets a person type on the
+   *  page: the layout keeps what was typed and a book does not print.
+   *  Every space of a paragraph, heading, list item or quotation has its
+   *  own caret stop and width (the ones at a line's end hang past the
+   *  measure and leave the line's breaks and justification alone); a
+   *  paragraph may be empty (a blank line between two paragraph joins:
+   *  `One`, three blank lines, `Two`) and is a block with one empty line;
+   *  a forced break leaves an empty line after it at a paragraph's end.
+   *  `caretRect`, `caretAt`, `rangeRects` and `blockAt` answer for all of
+   *  them. A text with none of these is laid out exactly as without the
+   *  option, and the built document says it was on
+   *  (`VDTDocument.editing`). Off by default; a whole book in more than
+   *  one chapter style (`chapters`) is laid out without it. */
+  editing?: boolean;
 }
 
 /** Where one chapter lies in a whole book's source (`PostextContent.chapters`):

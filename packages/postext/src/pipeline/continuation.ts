@@ -34,14 +34,14 @@ const NO_HEADINGS: HeadingCounters = { h1: 0, h2: 0, h3: 0, h4: 0, h5: 0, h6: 0 
  *  resource references. Chain it chapter by chapter to number a book that
  *  is laid out one chapter at a time. */
 export function continuationAfter(
-  content: Pick<PostextContent, 'markdown' | 'resources'>,
+  content: Pick<PostextContent, 'markdown' | 'resources' | 'editing'>,
   config?: PostextConfig,
   before?: LayoutContinuation,
 ): LayoutContinuation {
   if (config) config = chapterConfigOf(config, content.markdown, before?.part?.style);
   const body = extractFrontmatter(content.markdown).content;
   const resolved = resolveAllConfig(config);
-  const blocks = parseMarkdownMemo(body, codeParseOptions(resolved));
+  const blocks = parseMarkdownMemo(body, codeParseOptions(resolved, content.editing));
   const headingContext = computeHeadingContext(blocks, before?.headings, (b) => headingIsNumbered(b, resolved));
   const headings = headingContext.length > 0
     ? headingContext[headingContext.length - 1]!
@@ -127,14 +127,14 @@ function lastPartEnd(blocks: readonly ContentBlock[], partEnds: Iterable<number>
  *  `continuationAfter`, to assemble a book's outline before any page is
  *  laid out. */
 export function contentOutline(
-  content: Pick<PostextContent, 'markdown'> & Partial<Pick<PostextContent, 'resources'>>,
+  content: Pick<PostextContent, 'markdown'> & Partial<Pick<PostextContent, 'resources' | 'editing'>>,
   config?: PostextConfig,
   before?: LayoutContinuation,
 ): { outline: OutlineEntry[]; hasToc: boolean; hasIndex: boolean; hasRefs: boolean } {
   if (config) config = chapterConfigOf(config, content.markdown, before?.part?.style);
   const body = extractFrontmatter(content.markdown).content;
   const resolved = resolveAllConfig(config);
-  const blocks = parseMarkdownMemo(body, codeParseOptions(resolved));
+  const blocks = parseMarkdownMemo(body, codeParseOptions(resolved, content.editing));
   return {
     // An exercise's key joins the outline, for the book's solutions (#1229),
     // and a reference to an exercise prints its name ("Exercise 3").

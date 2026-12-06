@@ -1,0 +1,97 @@
+// The editing layout's part of the text geometry (#1788): the spaces that
+// hang past a line's end (`VDTLine.hangingSpaces`) and the lines without
+// text. A document laid out without the option stamps neither, and every
+// function here then answers as the geometry always did.
+import type { VDTBlock, VDTLine } from '../vdt.js';
+import { placeLineSegments } from './placement.js';
+import { xForPlainInLine } from './textGeometry.js';
+
+/** The last plain offset a caret on `line` may stand at: its end, or past
+ *  the spaces that hang after it. */
+export function lineCaretEnd(line: Pick<VDTLine, 'plainEnd' | 'hangingSpaces'>): number {
+  return (line.plainEnd ?? 0) + (line.hangingSpaces?.count ?? 0);
+}
+
+/** Where a line's hanging spaces stand: `x` (flow frame) of the line's end,
+ *  where the first begins, the signed advance of each along the frame's x
+ *  (`step`: negative where the text there runs towards the left) and how
+ *  many there are. */
+export interface LineHang {
+  x: number;
+  step: number;
+  count: number;
+}
+
+/** The hanging spaces of `line`, or null when the layout stamped none
+ *  (`VDTLine.hangingSpaces`). An empty line answers with `count` 0: `x` is
+ *  where its caret stands and `step` one space in the direction it is
+ *  typed in. */
+export function lineHang(block: VDTBlock, line: VDTLine, mirrored: boolean): LineHang | null {
+  const hang = line.hangingSpaces;
+  if (!hang || line.plainStart === undefined || line.plainEnd === undefined) return null;
+  const length = line.plainEnd - line.plainStart;
+  const x = xForPlainInLine(block, line, length, mirrored);
+  // The spaces go on in the direction of the text they follow; on a line
+  // without text, in the block's: against the frame when the block is set
+  // against it (its lines carry a `measure`).
+  let reversed = line.measure !== undefined && !line.measure.wrap;
+  for (const p of placeLineSegments(block, line, mirrored) ?? []) if (p.plainLen > 0) reversed = p.reversed;
+  return { x, step: reversed ? -hang.advance : hang.advance, count: hang.count };
+}
+
+/** {@link xForPlainInLine} for a caret: an offset past the line's last
+ *  character stands after that many of its hanging spaces. */
+export function caretXInLine(block: VDTBlock, line: VDTLine, within: number, mirrored: boolean): number {
+  const length = Math.max(0, (line.plainEnd ?? 0) - (line.plainStart ?? 0));
+  if (within <= length) return xForPlainInLine(block, line, within, mirrored);
+  const hang = lineHang(block, line, mirrored);
+  if (!hang) return xForPlainInLine(block, line, length, mirrored);
+  return hang.x + hang.step * Math.min(within - length, hang.count);
+}
+
+/**
+ * The x extent (flow frame) a plain range `[from, to)` of the block covers
+ * past the end of `line`: its hanging spaces in the range, or, on a line
+ * without text that the range runs over (`whole`), one space's advance, as
+ * an editor shows a selected empty line. Null when the range holds neither.
+ */
+export function hangRangeInLine(block: VDTBlock, line: VDTLine, from: number, to: number, whole: boolean, mirrored: boolean): { x1: number; x2: number } | null {
+  const hang = lineHang(block, line, mirrored);
+  if (!hang || line.plainEnd === undefined) return null;
+  const lo = Math.max(from, line.plainEnd);
+  const hi = Math.min(to, line.plainEnd + hang.count);
+  let a: number;
+  let b: number;
+  if (hi > lo) {
+    a = hang.x + hang.step * (lo - line.plainEnd);
+    b = hang.x + hang.step * (hi - line.plainEnd);
+  } else if (whole && hang.count === 0 && line.plainEnd === line.plainStart) {
+    a = hang.x;
+    b = hang.x + hang.step;
+  } else {
+    return null;
+  }
+  return { x1: Math.min(a, b), x2: Math.max(a, b) };
+}
+
+/** How many of `line`'s hanging spaces a point at `x` (flow frame) is
+ *  past: 0 at the line's end or before it. */
+export function hangingSpacesAt(block: VDTBlock, line: VDTLine, x: number, mirrored: boolean): number {
+  const hang = lineHang(block, line, mirrored);
+  if (!hang || hang.count === 0) return 0;
+  return Math.max(0, Math.min(hang.count, Math.round((x - hang.x) / hang.step)));
+}
+
+/** Whether a point (the block's frame) is over the spaces that hang past
+ *  the end of one of `block`'s lines. */
+export function overHangingSpaces(block: VDTBlock, x: number, y: number, mirrored: boolean): boolean {
+  for (const line of block.lines) {
+    if (!line.hangingSpaces || line.hangingSpaces.count === 0) continue;
+    if (y < line.bbox.y || y > line.bbox.y + line.bbox.height) continue;
+    const hang = lineHang(block, line, mirrored);
+    if (!hang) continue;
+    const far = hang.x + hang.step * hang.count;
+    if (x >= Math.min(hang.x, far) - 0.5 && x <= Math.max(hang.x, far) + 0.5) return true;
+  }
+  return false;
+}

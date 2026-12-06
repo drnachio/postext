@@ -201,6 +201,8 @@ function* buildDocumentSteps(
   // moved before anything reads them: the warnings below name the places
   // of lines (#1637).
   settleMoves(doc.pages);
+  // The editing layout (#1788): the document says it was on.
+  if (content.editing) doc.editing = true;
   // Boxes printed upside down (#1229): their blocks learn the point they
   // turn about.
   markTurnedBoxes(doc);
@@ -209,7 +211,7 @@ function* buildDocumentSteps(
   // `doc.warnings`, whose entries keep their postext 1.4 shape.
   const bookAnchors = content.outline ? new Set(anchorOutline(content.outline).map((e) => e.anchorId!)) : undefined;
   const bookCitationKeys = content.citations ? new Set(content.citations.items.map((i) => i.id)) : undefined;
-  const found = [...collectContentWarnings(content.markdown, config, content.resources ?? [], bookAnchors, bookCitationKeys, content.chapters),...(indexWarnings.get(doc) ?? [])];
+  const found = [...collectContentWarnings(content.markdown, config, content.resources ?? [], bookAnchors, bookCitationKeys, content.chapters, content.editing),...(indexWarnings.get(doc) ?? [])];
   const located = found.length > 0 ? locateContentWarnings(doc, found) : [];
   // Justified CJK lines the composer could not fill within its tracking
   // cap; words of a joining script that run past their line, and styles
@@ -311,7 +313,7 @@ function* buildDocumentRounds(
   // follows, and a numbering restart after the front matter usually settles
   // it in one extra round.
   if (content.outline === undefined) {
-    const parsed = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolveAllConfig(config)));
+    const parsed = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolveAllConfig(config), content.editing));
     // A reference printing an anchor's page (#263) settles the same way.
     const pageRefs = (): boolean => {
       if (!hasAnchorRefs(parsed, new Set((content.resources ?? []).map((r) => r.id)))) return false;
@@ -348,8 +350,12 @@ function* buildChapterRuns(
   const parsed = parseMarkdownMemo(extractFrontmatter(content.markdown).content, codeParseOptions(resolved));
   const lists = content.outline === undefined && (hasTocDirective(parsed) || hasIndexDirective(parsed) || hasAnchorRefs(parsed, new Set((content.resources ?? []).map((r) => r.id))));
   let outline = lists ? ownOutline(parsed, resolved, content.continuation) : content.outline;
-  const { chapters: _chapters, ...rest } = content;
+  // The runs are laid out without the editing option (`editing`): each
+  // one's source is the book's with the other chapters blanked, and their
+  // blank lines are no empty paragraphs.
+  const { chapters: _chapters, editing: _editing, ...rest } = content;
   void _chapters;
+  void _editing;
   for (let round = 0; ; round++) {
     const docs: VDTDocument[] = [];
     let continuation = content.continuation;

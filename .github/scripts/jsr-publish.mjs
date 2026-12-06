@@ -43,11 +43,13 @@ const manifests = Object.fromEntries(
 );
 
 /** The modules a package exports, without the ones JSR has no use for: the
- *  manifest itself, and wildcards (the ICC profiles), which JSR refuses. */
+ *  manifest itself, wildcards (the ICC profiles), which JSR refuses, and
+ *  stylesheets, which are files and not modules (they still ship in
+ *  `dist`). */
 function moduleExports(pkg) {
   const out = {};
   for (const [key, value] of Object.entries(pkg.exports)) {
-    if (key === './package.json' || key.includes('*')) continue;
+    if (key === './package.json' || key.includes('*') || key.endsWith('.css')) continue;
     out[key] = typeof value === 'string' ? value : value.default;
   }
   return out;

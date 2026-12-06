@@ -6,6 +6,7 @@ import type { ContentBlock, ListKind } from '../types.js';
 import { TASK_ITEM_RE, ORDERED_LIST_ITEM_RE, LIST_ITEM_RE } from '../blockParser.js';
 import { nestListItem, indentColumn, listDepth } from '../listNesting.js';
 import { asciiDigits } from '../../numerals/arabicNumerals.js';
+import { typedEnd, typedLine } from '../editing.js';
 
 /** What createListLines takes from around the loop. */
 export interface ListLinesDeps {
@@ -14,12 +15,14 @@ export interface ListLinesDeps {
   rawLines: string[];
   lineOffsets: number[];
   lineEndOffset: (k: number) => number;
-  breakingRun: (lines: readonly string[], srcStart: number, srcEnd: number) => ReturnType<(raw: string, srcStart: number, srcEnd: number, hardBreaks?: boolean, report?: boolean, icons?: boolean) => { text: string; spans: ContentBlock["spans"]; sourceMap: number[]; }> & { literalBreaks?: ContentBlock["literalBreaks"]; };
+  breakingRun: (lines: readonly string[], srcStart: number, srcEnd: number, lineFeedAfter?: boolean, quoted?: boolean) => ReturnType<(raw: string, srcStart: number, srcEnd: number, hardBreaks?: boolean, report?: boolean, icons?: boolean) => { text: string; spans: ContentBlock["spans"]; sourceMap: number[]; }> & { literalBreaks?: ContentBlock["literalBreaks"]; };
+  /** `ParseOptions.editing` (see `parse/editing.ts`). */
+  editing?: boolean;
 }
 
 export function createListLines(deps: ListLinesDeps) {
   const {
-    parse, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun
+    parse, blocks, rawLines, lineOffsets, lineEndOffset, breakingRun, editing
   } = deps;
   /** Reads a list item or a blockquote; `continue` once it is read. */
   const parseListOrQuote = (lineScan: LineScan): StepJump => {
@@ -76,7 +79,7 @@ export function createListLines(deps: ListLinesDeps) {
           const contentOffset = leading + markerLength;
           const itemSrcStart = srcStart + contentOffset;
           // A `\\` in the item is a forced line break (#620).
-          const mapping = breakingRun([itemText], itemSrcStart, srcEnd);
+          const mapping = breakingRun([editing ? typedLine(itemText) : itemText], itemSrcStart, srcEnd, parse.i + 1 < rawLines.length);
           const block: ContentBlock = {
             type: 'listItem',
             text: mapping.text,
@@ -84,8 +87,7 @@ export function createListLines(deps: ListLinesDeps) {
             ...(mapping.literalBreaks ? { literalBreaks: mapping.literalBreaks } : {}),
             depth,
             listKind,
-            sourceStart: srcStart,
-            sourceEnd: srcEnd,
+            ...typedEnd(editing, mapping.text, srcStart, srcEnd, lineOffsets[parse.i + 1]),
             sourceMap: mapping.sourceMap,
           };
           if (startNumber !== undefined) block.startNumber = startNumber;
@@ -118,7 +120,11 @@ export function createListLines(deps: ListLinesDeps) {
       while (parse.i < rawLines.length) {
         const ql = rawLines[parse.i]!.trim();
         if (!ql.startsWith('>')) break;
-        quoteLines.push(ql.replace(/^>\s?/, ''));
+        // In the editing layout a line keeps the spaces that end it, and a
+        // `>` with nothing after it adds no space of its own to the text.
+        const typed = editing ? typedLine(rawLines[parse.i]!).replace(/^>[ \t]*/, '') : undefined;
+        if (typed === undefined) quoteLines.push(ql.replace(/^>\s?/, ''));
+        else if (typed !== '' || (quoteLines.length === 0 && !rawLines[parse.i + 1]?.trim().startsWith('>'))) quoteLines.push(typed);
         lastIdx = parse.i;
         parse.i++;
       }
@@ -126,13 +132,12 @@ export function createListLines(deps: ListLinesDeps) {
       const srcEnd = lineEndOffset(lastIdx);
       // Lines join with a space, except between Chinese or Japanese
       // characters (#181) and at a forced line break (#620).
-      const mapping = breakingRun(quoteLines, srcStart, srcEnd);
+      const mapping = breakingRun(quoteLines, srcStart, srcEnd, lastIdx + 1 < rawLines.length, true);
       blocks.push({
         type: 'blockquote',
         text: mapping.text,
-        spans: mapping.spans,
-        sourceStart: srcStart,
-        sourceEnd: srcEnd,
+        spans: mapping.spans.length > 0 || !editing ? mapping.spans : [{ text: '', bold: false, italic: false }],
+        ...typedEnd(editing, mapping.text, srcStart, srcEnd, lineOffsets[lastIdx + 1]),
         sourceMap: mapping.sourceMap,
         ...(mapping.literalBreaks ? { literalBreaks: mapping.literalBreaks } : {}),
       });

@@ -250,6 +250,18 @@ export interface VDTLine {
   plainStart?: number;
   /** Plain-text end offset within the block's plain text (exclusive) */
   plainEnd?: number;
+  /** In the editing layout (`PostextContent.editing`, #1788): the spaces
+   *  typed after the line's last character that the line does not print
+   *  (`count`), which hang past its end, each `advance` px along the line.
+   *  The caret stops after each: plain offsets `plainEnd` to `plainEnd +
+   *  count` are the line's, and the geometry places them (`caretRect`,
+   *  `caretAt`, `rangeRects`). Before a forced break and at the text's end
+   *  every space hangs; where the text wraps, the last one's far side is
+   *  the next line's start. Set too, with `count` 0, on a line without
+   *  text (an empty paragraph, the line after a forced break that ends a
+   *  paragraph), whose selection is one `advance` wide. Absent on every
+   *  other line, and in a document laid out without the option. */
+  hangingSpaces?: { count: number; advance: number };
   /** For justified (non-last) lines: the width every space of the line is
    *  painted at, over the space of the block's regular face (with the
    *  block's tracking). 1.0 means the regular space. The line's

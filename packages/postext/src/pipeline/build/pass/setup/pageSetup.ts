@@ -149,7 +149,7 @@ export function createPageSetup(deps: PageSetupDeps) {
   // line breaks (`bodyText.hardLineBreaks: false`).
   // Code fences (#624) as `codeStyle` reads them: a configuration stored
   // before #624 reads their lines as Markdown (`codeStyle.blocks: false`).
-  const parsedBody = numberTitlesFor(headingMarksFor(dialogueDashFor(tashkilFor(literalBreaksFor(parseMarkdownMemo(markdownBody, codeParseOptions(setup.resolved)), setup.resolved), setup.resolved.bodyText.tashkil), setup.resolved.bodyText), setup.resolved), setup.resolved);
+  const parsedBody = numberTitlesFor(headingMarksFor(dialogueDashFor(tashkilFor(literalBreaksFor(parseMarkdownMemo(markdownBody, codeParseOptions(setup.resolved, content.editing)), setup.resolved), setup.resolved.bodyText.tashkil), setup.resolved.bodyText), setup.resolved), setup.resolved);
   return {
     baselineGrid, doc, continuation, pageIndexOffset, afterPartPage, pageMetrics, pageWidthPx,
     pageHeightPx, freshPageFlowColumns, designFramesOn, toLeaf, frontmatterMeta, markdownBody,

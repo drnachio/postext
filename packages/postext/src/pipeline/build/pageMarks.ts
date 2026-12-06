@@ -161,7 +161,7 @@ export function withIndexMarks(doc: VDTDocument, content: PostextContent): VDTDo
     if (located.length > 0) doc.carriedOutline = located;
   }
   const { content: body, contentOffset } = extractFrontmatter(content.markdown);
-  const blocks = parseMarkdownMemo(body, codeParseOptions(doc.config));
+  const blocks = parseMarkdownMemo(body, codeParseOptions(doc.config, content.editing));
   if (content.markdown.includes(':index')) {
     const marks = locateIndexMarks(doc, blocks, contentOffset);
     if (marks) doc.indexMarks = marks;

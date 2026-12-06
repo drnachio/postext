@@ -12,6 +12,7 @@ import { buildBlockMapping } from '../sourceMapping.js';
 import { parseDirectiveAttrs } from '../attrs.js';
 import type { ParseState } from './parseState.js';
 import { keptInlineRun, type KeptReading } from './keptRuns.js';
+import { markerEscapedLines } from './markerEscapes.js';
 
 /** A run of inline Markdown read: its plain text, spans and source map. */
 type InlineReading = { text: string; spans: ContentBlock['spans']; sourceMap: number[] };
@@ -27,11 +28,14 @@ export interface VerseParsingDeps {
   parse: ParseState;
   /** How inline marks are read (`ParseOptions.plusUnderline`). */
   inline: InlineFormatOptions | undefined;
+  /** `ParseOptions.editing`: paragraphs, list items and quotations keep
+   *  their spaces and every forced break (`parse/editing.ts`). */
+  editing?: boolean;
 }
 
 export function createVerseParsing(deps: VerseParsingDeps) {
   const {
-    markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline
+    markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline, editing
   } = deps;
   /** The spans, plain text and source map of a run of inline Markdown
    *  (`raw`, whose source runs from `srcStart` to `srcEnd`): chips,
@@ -41,17 +45,18 @@ export function createVerseParsing(deps: VerseParsingDeps) {
    *  `replaceBodyBreaks`; `raw` joins its lines with a line feed after a
    *  line that ends in a backslash). Maths issues are reported once, by
    *  the reading with `report`. With `icons` the inline symbols
-   *  (`:icon[…]{…}`, #1058) are read: a figure label's text. */
-  const inlineRun = (raw: string, srcStart: number, srcEnd: number, hardBreaks = false, report = true, icons = false): InlineReading => {
+   *  (`:icon[…]{…}`, #1058) are read: a figure label's text. `quoted`:
+   *  the run is a quotation's, whose lines open with a `>` in the source. */
+  const inlineRun = (raw: string, srcStart: number, srcEnd: number, hardBreaks = false, report = true, icons = false, keep = false, quoted = false): InlineReading => {
     // Kept by its text and how it is read (#1647): a keystroke reads one
     // paragraph anew, the others come back moved in the source.
     const exercise = inExerciseText();
-    const how = `${hardBreaks ? 1 : 0}${report ? 1 : 0}${icons ? 1 : 0}${exercise ? 1 : 0}${inline?.plusUnderline ? 1 : 0}`;
+    const how = `${hardBreaks ? 1 : 0}${report ? 1 : 0}${icons ? 1 : 0}${exercise ? 1 : 0}${inline?.plusUnderline ? 1 : 0}${keep ? 1 : ''}${quoted ? 'q' : ''}`;
     const key = `${how}\u0000${raw}\u0000${markdown.slice(srcStart, srcEnd)}`;
-    return keptInlineRun(key, srcStart, issues, () => readInlineRun(raw, srcStart, srcEnd, hardBreaks, report, icons, exercise));
+    return keptInlineRun(key, srcStart, issues, () => readInlineRun(raw, srcStart, srcEnd, hardBreaks, report, icons, exercise, keep, quoted));
   };
 
-  const readInlineRun = (raw: string, srcStart: number, srcEnd: number, hardBreaks: boolean, report: boolean, icons: boolean, exercise: boolean): KeptReading<InlineReading> => {
+  const readInlineRun = (raw: string, srcStart: number, srcEnd: number, hardBreaks: boolean, report: boolean, icons: boolean, exercise: boolean, keep: boolean, quoted: boolean): KeptReading<InlineReading> => {
     const reported: ParseIssue[] = [];
     // The answers of an exercise (`[[…]]`, #1225), read first so their
     // words are shielded from the later passes.
@@ -67,14 +72,14 @@ export function createVerseParsing(deps: VerseParsingDeps) {
     // Tabs (#622): `:tab` and tab characters, outside code and maths.
     const tabExtract = extractInlineTabs(mathExtract.cleaned);
     const formatted = hardBreaks
-      ? bodyBreakSpans(parseInlineFormatting(replaceBodyBreaks(tabExtract.cleaned, BODY_BREAK_MARK), inline))
+      ? bodyBreakSpans(parseInlineFormatting(replaceBodyBreaks(tabExtract.cleaned, BODY_BREAK_MARK, keep), inline))
       : parseInlineFormatting(tabExtract.cleaned, inline);
     const rawSpans = injectChipSpans(injectFootnoteSpans(injectRefSpans(injectCitationSpans(injectSwatchSpans(
       injectMathSpans(injectTabSpans(formatted, tabExtract.tabs), mathExtract.maths), swExtract.swatches), citeExtract.citations),
       refExtract.refs,
     ), fnExtract.markers), chipExtract.chips, inline);
     const spans = gapExtract && gapExtract.gaps.length > 0 ? injectGapSpans(rawSpans, gapExtract.gaps, inline) : rawSpans;
-    const result = settleGapPlaceholders(withChipSources(markdown, joinedLines(markdown, buildBlockMapping(markdown, srcStart, srcEnd, spans))));
+    const result = settleGapPlaceholders(withChipSources(markdown, joinedLines(markdown, buildBlockMapping(markdown, srcStart, srcEnd, spans, keep, quoted))));
     return { result, issues: reported };
   };
 
@@ -84,17 +89,25 @@ export function createVerseParsing(deps: VerseParsingDeps) {
    * after a line that ends in a backslash, for `replaceBodyBreaks`. When
    * the block has a break, `literalBreaks` is the reading postext 1.22
    * made of it (every line joined with a space, the backslashes printed).
+   * `lineFeedAfter`: a line feed follows the block's last line. `quoted`:
+   * the lines are a quotation's.
    */
-  const breakingRun = (lines: readonly string[], srcStart: number, srcEnd: number): ReturnType<typeof inlineRun> & { literalBreaks?: ContentBlock['literalBreaks'] } => {
+  const breakingRun = (written: readonly string[], srcStart: number, srcEnd: number, lineFeedAfter = false, quoted = false): ReturnType<typeof inlineRun> & { literalBreaks?: ContentBlock['literalBreaks'] } => {
+    // A backslash before the block marker a line begins with sets the
+    // marker as text (#1795).
+    const lines = markerEscapedLines(written);
     let raw = '';
     lines.forEach((l, k) => {
       if (k > 0) raw += lines[k - 1]!.endsWith('\\') ? '\n' : ' ';
       raw += l;
     });
-    if (!raw.includes('\\')) return inlineRun(raw, srcStart, srcEnd);
-    const mapping = inlineRun(raw, srcStart, srcEnd, true);
+    // The editing layout (#1788): a backslash that ends the last line,
+    // with a line feed after it in the source, is a forced break too.
+    if (editing && lineFeedAfter && raw.endsWith('\\')) raw += '\n';
+    if (!raw.includes('\\')) return inlineRun(raw, srcStart, srcEnd, false, true, false, editing, quoted);
+    const mapping = inlineRun(raw, srcStart, srcEnd, true, true, false, editing, quoted);
     if (!mapping.text.includes(BREAK_PLACEHOLDER)) return mapping;
-    const literal = inlineRun(lines.join(' '), srcStart, srcEnd, false, false);
+    const literal = inlineRun(written.join(' '), srcStart, srcEnd, false, false, false, false, quoted);
     return { ...mapping, literalBreaks: { text: literal.text, spans: literal.spans, sourceMap: literal.sourceMap } };
   };
 

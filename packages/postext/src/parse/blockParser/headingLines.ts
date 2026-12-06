@@ -9,6 +9,8 @@ import { parseDirectiveAttrs } from '../attrs.js';
 import { TITLE_BREAK_RE, BREAK_PLACEHOLDER, extractInlineChips, protectCodeSpans, extractInlineRefs, extractInlineSwatches, injectChipSpans, injectRefSpans, injectSwatchSpans, trimSpans, parseInlineFormatting, titleBreakIndices } from '../inlineFormatting.js';
 import { extractInlineMath, injectMathSpans, fixMathSourceMap } from '../inlineMath.js';
 import { buildBlockMapping } from '../sourceMapping.js';
+import { keepsSpaces } from '../editing.js';
+import { markerEscaped } from './markerEscapes.js';
 
 /** What createHeadingLines takes from around the loop. */
 export interface HeadingLinesDeps {
@@ -21,11 +23,13 @@ export interface HeadingLinesDeps {
   scopeSlot: (slot: BlockSlot | undefined) => BlockSlot | undefined;
   /** How inline marks are read (`ParseOptions.plusUnderline`). */
   inline: InlineFormatOptions | undefined;
+  /** `ParseOptions.editing`: the title keeps its spaces (`parse/editing.ts`). */
+  editing?: boolean;
 }
 
 export function createHeadingLines(deps: HeadingLinesDeps) {
   const {
-    markdown, parse, blocks, issues, lineOffsets, lineEndOffset, scopeSlot, inline
+    markdown, parse, blocks, issues, lineOffsets, lineEndOffset, scopeSlot, inline, editing
   } = deps;
   /** Reads a heading line; `continue` once it is read. */
   const parseHeadingLine = (lineScan: LineScan): StepJump => {
@@ -33,7 +37,7 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
       line, trimmed
     } = lineScan;
     // Heading
-    const headingMatch = trimmed.match(HEADING_RE);
+    const headingMatch = (editing ? line.trimStart() : trimmed).match(HEADING_RE);
     if (headingMatch) {
       let headingRawContent = headingMatch[2]!;
       const srcStart = lineOffsets[parse.i]!;
@@ -76,6 +80,9 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
       }
       // `\\` marks a forced line break in the title (see BREAK_PLACEHOLDER).
       headingRawContent = headingRawContent.replace(TITLE_BREAK_RE, BREAK_PLACEHOLDER);
+      // A backslash before a block marker the title begins with (`# \# x`)
+      // sets the marker as text, as at the start of a paragraph (#1795).
+      headingRawContent = markerEscaped(headingRawContent);
       // Inline pre-passes run refs -> math -> formatting so a ref's `text="…"`
       // attribute is shielded from the later math/formatting scanners.
       // Chips run first, as in a paragraph (#1100): their words are shielded
@@ -95,10 +102,13 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
       // `headings.inlineMarks: false` sets them plain again
       // (`plainHeadingBlocks`).
       const rawSpans = injectChipSpans(injectRefSpans(injectSwatchSpans(
-        injectMathSpans(trimSpans(parseInlineFormatting(cleaned, inline)), maths), swExtract.swatches),
+        injectMathSpans(editing ? parseInlineFormatting(cleaned, inline) : trimSpans(parseInlineFormatting(cleaned, inline)), maths), swExtract.swatches),
         refExtract.refs,
       ), chipExtract.chips, inline);
-      const mapping = withChipSources(markdown, buildBlockMapping(markdown, srcStart, srcEnd, rawSpans));
+      // Mapped from the title's first character, not from the line's: a
+      // title that begins with a hash (`# \# x`, `# #1`) is not the
+      // heading's own marker.
+      const mapping = withChipSources(markdown, buildBlockMapping(markdown, contentAbsStart, srcEnd, rawSpans, editing));
       fixMathSourceMap(markdown, mapping.text, mapping.spans, mapping.sourceMap);
       const titleBreaks = titleBreakIndices(mapping.text);
       blocks.push({
@@ -110,6 +120,7 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
         ...(attrSources ? { attrSources } : {}),
         ...(titleBreaks.length > 0 ? { titleBreaks } : {}),
         ...(headingSlot ? { slot: headingSlot } : {}),
+        ...(editing && keepsSpaces(mapping.text) ? { editing: true as const } : {}),
         sourceStart: srcStart,
         sourceEnd: srcEnd,
         sourceMap: mapping.sourceMap,
