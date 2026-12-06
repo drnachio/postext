@@ -339,7 +339,7 @@ const WRITTEN_NOTE = /^(?:__postext-link:|__cite-)/;
 /** Whether the layout wrote `block`: such a note takes the source range of
  *  the block that calls it (a piece of it carried to the next column, the
  *  end of that range alone), and its text is none of the source's. */
-function isWrittenNote(block: VDTBlock): boolean {
+export function isWrittenNote(block: VDTBlock): boolean {
   return block.footnoteNote !== undefined && WRITTEN_NOTE.test(block.footnoteNote);
 }
 

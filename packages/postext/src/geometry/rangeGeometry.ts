@@ -20,7 +20,7 @@ import type { BoundingBox, VDTBlock, VDTComicBalloon, VDTComicPage, VDTDesignTex
 import { flowToPage, pageToFlow } from '../vdt.js';
 import { pageComics } from '../comics/index.js';
 import { boxAround } from './caretBox.js';
-import { affinityAt, caretBlocks, caretPieces, caretSpot, sidedCaretRect, spotCaret, writtenSpot, type CaretAffinity, plainOf, plainSpanX } from './caretText.js';
+import { affinityAt, caretBlocks, caretPieces, caretSpot, isWrittenNote, sidedCaretRect, spotCaret, writtenSpot, type CaretAffinity, plainOf, plainSpanX } from './caretText.js';
 import { pieceOrigin } from './caretPieces.js';
 import { bandCaretTitles, bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
 import { balloonTextAt, balloonTextDistance, balloonTextNearest, balloonTextRangeRects } from './balloonText.js';
@@ -364,8 +364,11 @@ export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectO
   // An offset in the marks of a box stands in a text of the box (#1827):
   // the blocks inside it first, then all of them.
   const box = own ? boxAround(doc, offset, options) : undefined;
-  for (const within of box ? [box, undefined] : [undefined]) for (const block of best ? [] : doc.blocks) {
-    if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay || caretPieces(doc, block)) continue;
+  // A note the layout wrote (a printed link's address) takes the range of
+  // the block that calls it and is no text of the source: it answers only
+  // where no other text does (#1820).
+  for (const notes of [false, true]) for (const within of box ? [box, undefined] : [undefined]) for (const block of best ? [] : doc.blocks) {
+    if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay || caretPieces(doc, block) || isWrittenNote(block) !== notes) continue;
     if (within && (block.sourceStart === undefined || block.sourceEnd === undefined || block.sourceStart < within.start || block.sourceEnd > within.end)) continue;
     // A block whose lines are no text of the source (a figure, a formula)
     // holds no caret: an offset in it or next to it goes to the text
