@@ -1,6 +1,8 @@
 // Writing on the page (#1791): the checks of the input surface and of the
 // page editor, run through both of the surface's paths.
 import assert from 'node:assert/strict';
+import { guideChecks } from './editGuide.mjs';
+import { writtenChecks } from './editWritten.mjs';
 
 const MOD = process.platform === 'darwin' ? 'Meta' : 'Control';
 const ALT = 1;
@@ -15,6 +17,7 @@ export async function editChecks(h) {
   }
   await fontChecks(h);
   await guideChecks(h);
+  await writtenChecks(h);
 }
 
 const frames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -99,42 +102,6 @@ async function fontChecks({ open, step }) {
     assert.ok(again.length > 0 && again.every((text) => text.includes('ő')), `asked again with the new character: ${JSON.stringify(again).slice(0, 120)}`);
     const s = await page.evaluate(() => ({ md: window.e2e.md, shown: window.e2e.shown }));
     assert.ok(s.md.includes('Last paragraph.aő') && s.shown === s.md, 'the pages show the text with it');
-  });
-  await page.close();
-}
-
-async function guideChecks({ open, step, stills }) {
-  const page = await open('edit.html?doc=guide');
-  const SENTENCE = ' Every key typed here is laid out on the page before the next one comes, a hundred of them in a row.';
-  await step('edit (guide): one hundred keystrokes at 12 per second lose none', async () => {
-    assert.equal(SENTENCE.length, 100);
-    const place = await page.evaluate(() => {
-      // The end of a paragraph of running text on the first page.
-      const md = window.e2e.md;
-      const blocks = md.split('\n\n');
-      const para = blocks.find((b) => /^[A-Z]/.test(b) && b.length > 200 && !b.includes('\n'));
-      const end = md.indexOf(para) + para.length;
-      window.e2e.viewer.revealOffset(end, { block: 'center' });
-      return { end, tail: para.slice(-30), pages: window.e2e.viewer.document.pages.length, chars: md.length };
-    });
-    await frames(page);
-    const at = await page.evaluate((end) => window.e2e.clientOf(end, 'upstream'), place.end);
-    await page.mouse.click(at.x, at.y);
-    assert.equal(await page.evaluate(() => window.e2e.viewer.caret?.focus), place.end);
-    await page.evaluate(() => { window.e2e.edits.length = 0; window.e2e.layouts.length = 0; });
-    const t0 = Date.now();
-    await page.keyboard.type(SENTENCE, { delay: 1000 / 12 });
-    const typedIn = Date.now() - t0;
-    await page.evaluate(() => window.e2e.editor.settled());
-    await frames(page);
-    const s = await page.evaluate(() => ({ md: window.e2e.md, shown: window.e2e.shown === window.e2e.md, edits: window.e2e.edits.length, pending: window.e2e.edits.filter((e) => e.pending).length, layouts: window.e2e.layouts.length, caret: window.e2e.viewer.caret.focus }));
-    assert.ok(s.md.includes(place.tail + SENTENCE + '\n'), 'the sentence stands whole at the end of the paragraph');
-    assert.equal(s.md.length, place.chars + 100);
-    assert.equal(s.edits, 100);
-    assert.equal(s.shown, true);
-    assert.equal(s.caret, place.end + 100);
-    console.log(`     ${place.pages} pages, ${place.chars} characters; 100 keys in ${typedIn} ms, ${s.layouts} layouts caught up with the text, ${s.pending} keys came while one was on its way`);
-    if (stills) await page.screenshot({ path: `${stills}/edit-guide-typed.png` });
   });
   await page.close();
 }

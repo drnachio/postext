@@ -5,6 +5,7 @@
 // the browser has an EditContext too; `?composition=commit` tells a
 // composition by its end alone; `?layout=page` lays out on the page.
 import { buildDocument, caretRect, parseMarkdown, type CaretAffinity, type PostextConfig, type Resource } from 'postext';
+import { bandCaretTitles } from 'postext/geometry';
 import { createPageEditor } from '../src/editor/index.js';
 
 const q = new URLSearchParams(location.search);
@@ -40,7 +41,9 @@ if (q.get('doc') === 'guide') {
   ]);
   // The first chapter of running text: past the cover and the contents.
   const chapters = sampleChapterTexts(DEFAULT_MARKDOWN_EN);
-  markdown = chapters.find((c) => c.split(/\s+/).length > 600)!;
+  // Or the chapter that holds the words `?holds=` asks for.
+  const holds = q.get('holds');
+  markdown = chapters.find((c) => (holds ? c.includes(holds) : c.split(/\s+/).length > 600))!;
   config = createPostextGuideConfig('en');
   resources = await buildDefaultResources('en');
 }
@@ -99,9 +102,19 @@ function surface() {
     box: el.getBoundingClientRect().toJSON(),
   };
 }
+/** The box of the title a design paints for the heading that holds
+ *  `offset` (a chapter opener's band), in viewport px. */
+function titleBox(offset: number) {
+  const drawn = bandCaretTitles(viewer.document).find((t) => t.heading && offset >= t.title.sourceStart! && offset <= t.title.sourceEnd!);
+  if (!drawn) return null;
+  const { x, y, width, height } = drawn.title.bbox;
+  const a = viewer.pageToClient(drawn.pageIndex, x, y)!;
+  const b = viewer.pageToClient(drawn.pageIndex, x + width, y + height)!;
+  return { left: a.x, top: a.y, right: b.x, bottom: b.y, start: drawn.title.sourceStart!, end: drawn.title.sourceEnd!, lines: drawn.title.lines.length };
+}
 Object.assign(window, {
   e2e: {
-    editor, viewer, log, edits, changes, layouts, fontAsks, clientOf, blocks, surface,
+    editor, viewer, log, edits, changes, layouts, fontAsks, clientOf, blocks, surface, titleBox,
     get md() { return editor.markdown; },
     get shown() { return viewer.markdown; },
     at: (text: string, from = 0) => editor.markdown.indexOf(text, from),

@@ -5,7 +5,7 @@
  * design (`designs.ts`). The teacher's edition draws the answers in place.
  */
 
-import type { ContentBlock } from '../parse/index.js';
+import type { ContentBlock, DesignSource } from '../parse/index.js';
 import type { DigitSystem, CalloutStyleConfig } from '../types.js';
 import type { ResolvedExerciseStyle } from '../defaults/boxes/exercises.js';
 import type { ExerciseModel } from './types.js';
@@ -29,8 +29,8 @@ export interface GridBoxInput {
   blocks?: readonly ContentBlock[];
   /** Match: the left items, the right column in printed order, the right
    *  position each left item joins (a teacher's edition) and the labels. */
-  left?: string[];
-  right?: string[];
+  left?: Run[];
+  right?: Run[];
   links?: number[];
   labels?: string[];
   /** A right-to-left page: the engine mirrors the drawing. */
@@ -51,6 +51,9 @@ export type GridBox = CalloutStyleConfig & {
   key?: string[];
   clues?: Array<{ label: string; clue?: Run; heading?: boolean }>;
   words?: string[];
+  /** The texts the box draws from the document, by element
+   *  (`ContentBlock.designSources`). */
+  sources?: Record<string, DesignSource>;
   info?: Omit<ExerciseGridInfo, 'box'>;
   /** Words a crossword or word search could not place. */
   unplaced?: string[];

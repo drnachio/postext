@@ -15,7 +15,7 @@ import { pickExerciseStyle, solutionsOf } from '../defaults/boxes/exercises.js';
 import { counterStyleOf, formatCounter } from '../numerals/numbering.js';
 import { readExercises, containerEndOf } from './model.js';
 import type { ExerciseIssue, ExerciseModel } from './types.js';
-import { EMPTY_RUN, joinRuns, runOf, sliceRun, textRun, trimRun, blockOfRun, type Run } from './text.js';
+import { EMPTY_RUN, chipSource, joinRuns, plain, repeatedRun, runOf, sliceRun, textRun, trimRun, wordRun, blockOfRun, type Run } from './text.js';
 import { exerciseBoxStyles, exerciseChipStyles, exerciseParagraphStyles, exerciseStyleIds, shapedNumberBand, type ExerciseStyleIds } from './styles.js';
 import { areaElements, drawnBox, type AreaKind } from './designs.js';
 import { seededRandom, shuffledOrder } from './shuffle.js';
@@ -84,7 +84,7 @@ function chipSpan(style: string, run: Run, extra: Partial<NonNullable<InlineSpan
 
 /** A run of one chip, mapped to `at`. */
 function chipRun(style: string, run: Run, at: number, extra: Partial<NonNullable<InlineSpan['chip']>> = {}): Run {
-  return { text: CHIP_PLACEHOLDER, spans: [chipSpan(style, run, extra)], sourceMap: [at] };
+  return { text: CHIP_PLACEHOLDER, spans: [chipSpan(style, run, { ...chipSource(run, at), ...extra })], sourceMap: [at] };
 }
 
 /** A tab to the paragraph style's next stop: a tab span holds `'\t'` once
@@ -96,12 +96,6 @@ function marker(type: 'containerStart' | 'containerEnd', name: ContentBlock['con
     type, text: '', spans: [], sourceMap: [], sourceStart: at, sourceEnd: at,
     containerName: name, containerId: id, ...(attrs ? { containerAttrs: attrs } : {}),
   };
-}
-
-/** The plain text of a run, its chips' words included. */
-function plain(run: Run | InlineSpan[]): string {
-  const spans = Array.isArray(run) ? run : run.spans;
-  return spans.map((s) => (s.chip ? plain(s.chip.spans) : s.tab ? ' ' : s.text)).join('');
 }
 
 /** An option's label (`a)`, `ア`, `أ)`), `''` for none. */
@@ -383,9 +377,10 @@ class Emitter {
 
   /** A drawn grid as blocks, its geometry and slots recorded. */
   private drawnGrid(box: GridBox): ContentBlock[] {
-    const { slots, key, clues, words, info, unplaced, ...style } = box;
+    const { slots, key, clues, words, info, unplaced, sources, ...style } = box;
     void key; void clues; void words; void unplaced;
     const blocks = this.drawn(style);
+    if (sources) blocks[0]!.designSources = sources;
     const id = blocks[0]!.containerId!;
     if (info) this.grids.push({ ...info, box: id });
     for (const s of slots ?? []) this.slots.push({ ...s, box: id });
@@ -986,7 +981,7 @@ class Emitter {
     if (this.style.match.look === 'dots') {
       return this.drawnGrid(gridBox({
         kind: 'match', id: `${this.ids.frame}-match-${this.ex.ordinal}`, style: this.style,
-        left: lefts.map((p) => plain(this.gapsOf(p.left))), right: order.map((k) => plain(this.gapsOf(rights[k]!))),
+        left: lefts.map((p) => this.gapsOf(p.left)), right: order.map((k) => this.gapsOf(rights[k]!)),
         links: this.teacher ? lefts.map((p) => posOf.get(pairs.indexOf(p))!) : this.example && lefts[0] ? [posOf.get(pairs.indexOf(lefts[0]))!] : undefined,
         bodySizePt: this.ctx.bodySizePt, lineHeightPt: this.ctx.lineHeightPt, measurePt: this.measure, labels: order.map((_, pos) => this.label(pos)),
         ...(this.style.grid.fontFamily ?? this.ctx.bodyFont ? { font: this.style.grid.fontFamily ?? this.ctx.bodyFont } : {}),
@@ -1086,7 +1081,8 @@ class Emitter {
         : joinRuns(textRun(c.label, this.at, { bold: true }), tabRun(this.at), c.clue ? this.gapsOf(c.clue) : EMPTY_RUN)))));
     }
     if (box.words && box.words.length > 0 && ex.attrs.hidden === undefined) {
-      out.push(...this.paragraphs(this.ids.row, [joinRuns(...box.words.flatMap((w, k) => (k > 0 ? [textRun('\u2003', this.at), textRun(w, this.at)] : [textRun(w, this.at)])))]));
+      const word = (w: string, k: number): Run => wordRun(w, this.blocks[ex.entries[k]?.block ?? -1], this.at);
+      out.push(...this.paragraphs(this.ids.row, [joinRuns(...box.words.flatMap((w, k) => (k > 0 ? [textRun('\u2003', this.at), word(w, k)] : [word(w, k)])))]));
     }
     return out;
   }
@@ -1100,7 +1096,7 @@ class Emitter {
     if (this.key.length === 0) this.exerciseBlocks();
     const sol = solutionsOf(this.style, this.book);
     const lead = listed && this.number ? [textRun(`${this.number}${this.style.number.suffix || '.'}`, this.at, { bold: this.numberBold }), tabRun(this.at)] : [];
-    const keyRun = this.key.length > 0 ? joinRuns(...this.key.flatMap((r, k) => (k > 0 ? [textRun(this.sep, this.at), r] : [r]))) : EMPTY_RUN;
+    const keyRun = this.key.length > 0 ? joinRuns(...this.key.flatMap((r, k) => (k > 0 ? [textRun(this.sep, this.at), repeatedRun(r, this.at)] : [repeatedRun(r, this.at)]))) : EMPTY_RUN;
     const out: ContentBlock[] = [];
     const worked: ContentBlock[] = [];
     if (sol.layout === 'full') {

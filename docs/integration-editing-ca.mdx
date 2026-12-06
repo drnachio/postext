@@ -157,6 +157,24 @@ parteix just a la seva posició. El visor es desplaça el mínim que cal perquè
 la línia del cursor continuï a la vista. `--pv-caret` i `--pv-caret-width`
 en fixen l'aspecte.
 
+Un títol que pinta un disseny (la banda amb què obre un capítol, la pàgina
+d'una part, un encapçalament dibuixat amb el seu propi disseny) rep el
+cursor a la seva pròpia línia, al caràcter, i les tecles el recorren com un
+paràgraf. El número i l'etiqueta que el disseny escriu al costat no tenen
+parada de cursor.
+
+El text que compon un exercici rep el cursor de la mateixa manera: el seu
+enunciat, les seves opcions, els dos costats d'una parella per unir, els
+elements per ordenar o classificar i les paraules del seu banc tenen una
+parada de cursor a cada caràcter, en l'ordre en què l'exercici els
+imprimeix. El que escriu la maquetació (el número, les lletres de les
+opcions, un buit) no en té cap, i el que un exercici dibuixa a partir de les
+seves paraules (la graella d'uns mots encreuats, una operació posada en
+columnes) no és lloc per a un cursor. Un xip rep el cursor entre les seves
+lletres: `caretAt` sobre una lletra respon amb el desplaçament d'aquesta
+lletra, dins dels claudàtors del xip, i els desplaçaments anterior i
+posterior al xip queden als dos costats de la seva caixa.
+
 Un sistema que ha de donar el vistiplau a cada moviment (un capítol
 bloquejat, una selecció compartida amb altres persones) escolta
 `selectionrequest`, o bé activa `controlledSelection` i respon cada petició

@@ -4,6 +4,8 @@ import { textElement, pathElement, drawnBox } from '../designs.js';
 import { dimPt } from '../expand.js';
 import type { GridBoxInput, GridBox } from '../grids.js';
 import { r } from './common.js';
+import { plain, type Run } from '../text.js';
+import type { DesignSource } from '../../parse/types.js';
 
 /** A circle path (two arcs) of radius `rad` at (x, y). */
 const circle = (x: number, y: number, rad: number): string => `M${r(x - rad)} ${r(y)}A${r(rad)} ${r(rad)} 0 1 0 ${r(x + rad)} ${r(y)}A${r(rad)} ${r(rad)} 0 1 0 ${r(x - rad)} ${r(y)}Z`;
@@ -12,8 +14,14 @@ const circle = (x: number, y: number, rad: number): string => `M${r(x - rad)} ${
 
 export function matchBox(input: GridBoxInput): GridBox {
   const { style } = input;
-  const left = input.left ?? [];
-  const right = input.right ?? [];
+  const left = (input.left ?? []).map(plain);
+  const right = (input.right ?? []).map(plain);
+  // Where the words of each side are written: a caret stands among them.
+  const sources: Record<string, DesignSource> = {};
+  const written = (id: string, run: Run | undefined, text: string, prefix: number): void => {
+    if (!run || run.text !== text.slice(prefix) || run.sourceMap.length !== run.text.length || run.text === '') return;
+    sources[id] = { text, sourceMap: [...new Array<number>(prefix).fill(run.sourceMap[0]!), ...run.sourceMap], ...(prefix > 0 ? { prefix } : {}) };
+  };
   const size = input.bodySizePt;
   const w = input.measurePt;
   const gap = Math.min(w * 0.3, dimPt(style.match.gap, size));
@@ -38,11 +46,13 @@ export function matchBox(input: GridBoxInput): GridBox {
     const cy = tops[i]! + rowH[i]! / 2;
     if (left[i] !== undefined) {
       els.push(textElement(`l${i}`, left[i]!, 0, tops[i]!, colW - dot * 4, rowH[i]!, size, { align: 'end', overflow: 'wrap', lineHeight: { value: input.lineHeightPt, unit: 'pt' }, ...(input.font ? { fontFamily: input.font } : {}) }));
+      written(`l${i}`, input.left?.[i], left[i]!, 0);
       dots += circle(lx, cy, dot);
     }
     if (right[i] !== undefined) {
       const label = input.labels?.[i] && style.match.look === 'letters' ? `${input.labels[i]} ` : '';
       els.push(textElement(`r${i}`, label + right[i]!, colW + gap + dot * 4, tops[i]!, colW - dot * 4, rowH[i]!, size, { align: 'start', overflow: 'wrap', lineHeight: { value: input.lineHeightPt, unit: 'pt' }, ...(input.font ? { fontFamily: input.font } : {}) }));
+      written(`r${i}`, input.right?.[i], label + right[i]!, label.length);
       dots += circle(rx, tops[i]! + rowH[i]! / 2, dot);
     }
   }
@@ -55,6 +65,7 @@ export function matchBox(input: GridBoxInput): GridBox {
     els.push(pathElement('links', d, w, height, style.answers.color, 1.1));
   }
   const box = drawnBox(input.id, els, height) as GridBox;
+  if (Object.keys(sources).length > 0) box.sources = sources;
   box.info = { kind: 'match', rows, cols: 2, cellPt: 0, xPt: lx, yPt: 0, rowsPt: tops.map((t, i) => t + rowH[i]! / 2), dotsPt: [lx, rx], ...(input.rtl ? { rtl: true as const } : {}) };
   return box;
 }

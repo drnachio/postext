@@ -6,7 +6,7 @@ import { getSvgTextIndex } from '../../../controls/media/svgTextIndex.js';
 import { svgSourceOffsetToCaret, svgSourceRangeToBoxes, type SvgCharBox } from '../../../controls/media/svgSource.js';
 import { SVG_NS } from './dom.js';
 import { lineEndSpaceAdvance, spaceWidth, plainRangeInLine, sourceToPlainIndex, xForPlainInLine } from './geometry.js';
-import { bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
+import { bandCaretTitles, bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
 import { blockFrameMatrix, type FrameAffine } from '../../composed/frameHit.js';
 import { glyphMarks } from './glyphMarks.js';
 import { stackMarks } from './stackMarks.js';
@@ -365,7 +365,11 @@ function drawOverlayMarks(
   const caretBlock = doc.blocks[caretBlockIdx];
   let cursorPositioned = false;
 
-  const bandCaretBlock = bandTitles.find((t) => head >= t.sourceStart! && head <= t.sourceEnd!);
+  // The texts of the band a caret and a selection are drawn on: the title,
+  // not the number or the label the design writes over its range (#1810).
+  const drawnTitles = carried?.only ? [] : bandCaretTitles(doc).filter((t) => t.pageIndex === pageIndex);
+  const bandCaretBlock = (drawnTitles.find((t) => head >= t.title.sourceStart! && head <= t.title.sourceEnd!)
+    ?? drawnTitles.find((t) => head >= t.start && head <= t.end))?.title;
   if (bandCaretBlock) {
     const boxes = bandLineBoxes(bandCaretBlock, bandLang);
     const plainCaret = bandSourceToPlain(bandCaretBlock, head);
@@ -430,7 +434,7 @@ function drawOverlayMarks(
 
   if (!selectionActive) return cursorPositioned ? cursorRect : null;
 
-  for (const title of bandTitles) {
+  for (const { title } of drawnTitles) {
     const tStart = title.sourceStart!;
     const tEnd = title.sourceEnd!;
     if (tEnd <= from || tStart > to) continue;

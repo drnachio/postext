@@ -5,6 +5,8 @@ import { documentShapingLanguage } from './measureLanguage.js';
 import { placeLineSegments, xInPlaced, isMirroredPage } from './placement.js';
 import { warichuOffset, offsetWithinSegment } from './segmentText.js';
 import { hangingSpacesAt, overHangingSpaces } from './hangingSpaces.js';
+import { chipStopNear, chipStops } from './chipText.js';
+import { stretchEnd } from './caretPieces.js';
 
 
 /**
@@ -306,7 +308,13 @@ export function sourceHitAt(
       if (d < best) { best = d; hit = p; }
       if (d === 0) break;
     }
+    // A chip's letters (#1811): the stop nearest the point, through the
+    // chip's own map.
+    const stops = hit.seg.kind === 'chip' && hit.seg.chip && hit.plainLen === 1 ? chipStops(hit.seg.chip, mirrored) : null;
+    const chipAt = stops ? hitBlock.sourceMap?.[hitLine.plainStart + hit.plainStart - (hitBlock.plainPrefixLen ?? 0)] : undefined;
     const dx = Math.max(0, Math.min(hit.width, clampedX - hit.x));
+    const stop = stops && chipAt !== undefined ? chipStopNear(stops, dx, hit.width) : null;
+    if (stop !== null) return hitOf(chipAt! + stops!.offsets[stop]!, hitBlock);
     const along = hit.reversed ? hit.width - dx : dx;
     inLineOffset = hit.plainStart + (hit.seg.warichu
       ? Math.min(hit.plainLen, warichuOffset(hit.seg, along, yPage - hitLine.baseline))
@@ -324,6 +332,10 @@ export function sourceHitAt(
   const mapIdx = plainCharIndex - prefixLen;
   if (!hitBlock.sourceMap) return hitOf(hitBlock.sourceStart ?? null, hitBlock);
   if (mapIdx < 0) return hitOf(hitBlock.sourceStart ?? null, hitBlock);
+  // After the last of the words a person wrote in a paragraph the layout
+  // composed (#1812): past that word, not at what the layout writes next.
+  const ended = stretchEnd(hitBlock, mapIdx);
+  if (ended !== undefined) return hitOf(ended, hitBlock);
   if (mapIdx >= hitBlock.sourceMap.length) return hitOf(hitBlock.sourceEnd ?? null, hitBlock);
   return hitOf(hitBlock.sourceMap[mapIdx] ?? null, hitBlock);
 }

@@ -158,6 +158,22 @@ quebra na posição dele. O visualizador rola o mínimo necessário para manter
 a linha do cursor à vista. `--pv-caret` e `--pv-caret-width` definem a
 aparência dele.
 
+Um título pintado por um design (a faixa com que um capítulo abre, a página
+de uma parte, um título desenhado com seu próprio design) recebe o cursor em
+sua própria linha, no caractere, e as teclas o percorrem como um parágrafo.
+O número e o rótulo que o design escreve ao lado não têm parada de cursor.
+
+O texto que um exercício compõe recebe o cursor do mesmo modo: seu
+enunciado, suas opções, os dois lados de um par a ligar, os itens a ordenar
+ou a classificar e as palavras de seu banco têm uma parada de cursor em cada
+caractere, na ordem em que o exercício os imprime. O que a diagramação
+escreve (o número, as letras das opções, uma lacuna) não tem nenhuma, e o
+que um exercício desenha a partir de suas palavras (a grade de palavras
+cruzadas, uma operação armada em colunas) não é lugar para um cursor. Um
+chip recebe o cursor entre suas letras: `caretAt` sobre uma letra responde
+com o deslocamento dessa letra, dentro dos colchetes do chip, e os
+deslocamentos antes e depois do chip ficam nos dois lados de sua caixa.
+
 Um sistema que precisa concordar com cada movimento (um capítulo bloqueado,
 uma seleção compartilhada com outras pessoas) escuta `selectionrequest`, ou
 define `controlledSelection` e responde a cada pedido com `setSelection`;
