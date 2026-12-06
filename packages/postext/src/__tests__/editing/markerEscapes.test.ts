@@ -174,7 +174,7 @@ describe('the marker on the page', () => {
         const doc = build(`${setting.a}\n\n${markdown}\n\n${setting.b}`, setting.config, editing);
         const base = setting.a.length + 2;
         const line = doc.blocks.find((b) => b.sourceStart === base)!.lines[0]!;
-        expect(line.text.startsWith(markdown.replace('\\', '').slice(0, 3))).toBe(true);
+        expect(line.text.startsWith(markdown.replace(/\\/g, '').slice(0, 3))).toBe(true);
         const stop = stopAt(doc, base + marker);
         const hit = caretAt(doc, stop.caret.pageIndex, stop.x, stop.y);
         expect(hit?.offset).toBe(base + marker);
