@@ -570,6 +570,13 @@ export function passTape(): PassTape {
   return current;
 }
 
+/** The tape of the pass being run, if one is: the measures kept from one
+ *  pass to the next (#1824) are taken only inside a pass, and count the
+ *  blocks they read on its tape. */
+export function passTapeIfAny(): PassTape | undefined {
+  return current;
+}
+
 /** Run `pass` with a new tape. */
 export function withPassTape<T>(pass: (tape: PassTape) => T): T {
   const before = current;

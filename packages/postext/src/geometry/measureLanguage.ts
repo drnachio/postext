@@ -19,10 +19,11 @@ import type { VDTDocument } from '../vdt.js';
  * Serif SC at 50 px, stood 11 px past the number, on a context left in the
  * host's language.
  *
- * Most of the Sandbox's geometry needs none of this: the caret, the
- * selection and the hit test of the body text, the captions and the table
- * cells read the places and the widths of the segments the layout
- * measured, and share a segment's width over its characters.
+ * The caret, the selection and the hit test of the body text read the
+ * places and the widths of the segments the layout measured; inside a
+ * word they stand at the edges of its letters, which are measured here in
+ * the same language (#1828). The captions and the table cells share a
+ * segment's width over its characters.
  */
 
 /** {@link shapingLanguageOf} of each resolved config: asked on every
@@ -111,10 +112,20 @@ export function measureInLanguage(lang: string | undefined, text: string, font: 
   const ctx = contextIn(lang);
   if (!ctx) return null;
   try {
-    ctx.font = font;
+    // The context is this module's own: its font is the last one set
+    // here. A word's letters are measured in one face, text after text
+    // (#1828), and the face is given once.
+    if (fontSet.get(ctx) !== font) {
+      ctx.font = font;
+      fontSet.set(ctx, font);
+    }
     const width = ctx.measureText(text).width;
     return Number.isFinite(width) ? width : null;
   } catch {
+    fontSet.delete(ctx);
     return null;
   }
 }
+
+/** The font each context was last given. */
+const fontSet = new WeakMap<MeasuringContext, string>();

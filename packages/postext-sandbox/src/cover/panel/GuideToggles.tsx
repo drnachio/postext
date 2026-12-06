@@ -1,6 +1,7 @@
 'use client';
 
-// The guides over the sheet (#1776): shown or not, and which.
+// The guides over the sheet (#1776): shown or not, and which. The bleed
+// edge (#1799) starts switched off.
 
 import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { ToggleSwitch } from '../../controls/index.js';
@@ -13,6 +14,7 @@ const FAMILY_LABEL: Record<GuideFamily, keyof SandboxLabels> = {
   folds: 'coverGuideFolds',
   safe: 'coverGuideSafe',
   barcode: 'coverGuideBarcode',
+  bleed: 'coverGuideBleed',
 };
 
 export function GuideToggles({ hasBarcodeBox }: { hasBarcodeBox: boolean }) {

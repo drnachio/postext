@@ -158,6 +158,19 @@ a word and a triple click a paragraph.
 offset. The viewer scrolls by the least that keeps the caret's line in view.
 `--pv-caret` and `--pv-caret-width` set its look.
 
+Inside a word of the running text the caret stands at the edge of each letter,
+measured in the face, the size and the tracking the word is painted in:
+`caretAt` on the first half of a letter answers the offset before it, on its
+second half the one after. A soft hyphen or a zero-width space that prints
+nothing takes no room: the offsets before it and after it stand at the same
+place. In a superscript or a subscript the caret takes the box of the script,
+so the line `caretRect` answers is as tall as the script and stands at its
+height. Where a subscript is set under a superscript (`x~i~^2^`) the two begin
+at the same place along the line and each has its own stops: `caretAt` tells
+them by the height of the point. A mark hung past the end of a line
+(`cjk.hangingPunctuation`) stands outside its block's box, and a point on it
+answers as a point on the line does.
+
 A title a design paints (the band a chapter opens with, a part's page, a
 heading drawn in its own design) takes the caret on its own line, at the
 character, and the keys walk it like a paragraph. The number and the label the
@@ -351,10 +364,8 @@ before the box, and a chip goes with its last letter. The words of a bank
 stand apart: a Backspace where a word begins takes nothing, and a word goes
 with its last letter, the bar beside it too.
 
-Limits to know of: a space typed where a line begins takes no room in a
-title a design paints with the Chinese and Japanese composer; a Backspace
-does not remove a picture, a table or a formula that stands between two
-paragraphs.
+A limit to know of: a Backspace does not remove a picture, a table or a
+formula that stands between two paragraphs.
 
 ## The page editor
 
@@ -519,11 +530,15 @@ Measured in Chrome 158 on an Apple M4, with the checks of the repository
     </tr>
     <tr>
       <td>The page editor, from Enter in the middle of a paragraph to the frame that shows the two paragraphs, and from the Backspace that joins them again, on a 4-page chapter</td>
-      <td>8.9 ms and 8.2 ms at the median</td>
+      <td>6.7 ms and 6.0 ms at the median</td>
     </tr>
     <tr>
       <td>The same two keys on a 27-page chapter</td>
-      <td>26.8 ms and 27.6 ms at the median</td>
+      <td>25.1 ms and 23.8 ms at the median</td>
+    </tr>
+    <tr>
+      <td>The same two keys on a 6-page chapter with a box across its columns</td>
+      <td>11.2 ms and 10.5 ms at the median</td>
     </tr>
     <tr>
       <td>The same two keys on the 4-page chapter, in a web page that asks for a frame on every refresh of the screen</td>
@@ -566,15 +581,21 @@ what else the web page does decides for how long. After a key, Chrome holds
 a worker's answer until the next frame is done when the page asks for a
 frame on every refresh of the screen, as a `requestAnimationFrame` loop or a
 running CSS animation does. The layout is then painted a frame later: 28 ms
-against 9 ms in the table. Keep the page still while a person types. The
+against 7 ms in the table. Keep the page still while a person types. The
 viewer's caret blinks by a timer for that reason, and carries the class
 `pv-off` while it is not drawn.
+
+A write to the web page's own DOM in the `change` event costs part of a
+frame too: with a word count written there, the two keys are painted in 13.9
+ms and 13.2 ms on the 4-page chapter. Written in the `layout` event, which
+comes with the pages, the count is painted in their frame and the keys take
+what they take on a still page.
 
 After Enter or the key that joins, the worker lays a long chapter out from
 the page before the key to the first page that comes out as it was, and
 takes the pages after it from the layout before. On the 27-page chapter the
-two keys are painted in 23.4 ms a fifth of the way in, in 35.0 ms halfway
-and in 25.4 ms four fifths of the way in.
+two keys are painted in 21.3 ms a fifth of the way in, in 31.8 ms halfway
+and in 22.5 ms four fifths of the way in.
 
 ## Browsers
 

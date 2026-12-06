@@ -2,7 +2,9 @@
 // line placed in paint order, mirrored pages and a page's resource blocks
 // (#1276: split out of geometry.ts).
 import { type VDTDocument, lineTextAlign, pageIsMirrored } from '../vdt.js';
-import { type VDTLine, type VDTSegment, type VDTBlock, segmentPlainLength, addsHyphen, opensWithRepeatedHyphen, xWithinSegment } from './segmentText.js';
+import { type VDTLine, type VDTSegment, type VDTBlock, segmentPlainLength, addsHyphen, opensWithRepeatedHyphen, plainSpans } from './segmentText.js';
+import { alongPlaced, segmentLetters, type SegmentLetters } from './segmentLetters.js';
+import { placeStacks, scriptBox, type CaretBox } from './scriptCaret.js';
 
 /** Page-space position of a resource embed (inline block or float band). */
 export interface ResourceLocation {
@@ -94,6 +96,20 @@ export interface PlacedSegment {
   plainStart: number;
   plainLen: number;
   reversed: boolean;
+  /** Set on a segment whose letters are measured (#1828): the face it is
+   *  painted in and the language it is measured in. {@link xInPlaced} then
+   *  stands a plain offset at the edge of its letter. */
+  letters?: SegmentLetters;
+  /** Set on a segment whose plain characters hold some the line does not
+   *  print (`VDTLine.unprinted`, #1815): for each plain offset into it, up
+   *  to `plainLen`, how many of the characters before it the segment
+   *  prints. Such a character takes no width: the offsets before it and
+   *  after it name one place. */
+  printed?: readonly number[];
+  /** Set on a superscript and on a subscript (#1816): the box a caret in
+   *  it takes across the line, in the block's frame. The two of a stack
+   *  share their `x`, each as wide as its own letters. */
+  box?: CaretBox;
 }
 
 /**
@@ -108,11 +124,55 @@ export interface PlacedSegment {
  * one at the same distance from the line's logical start. With `fold`, the
  * runs of one `:ref` painted in pieces are one segment (see
  * {@link foldRefRuns}) spanning all of them. `mirrored`: the line is on a
- * right-to-left page (`pageIsMirrored`). Null for a line without segments.
+ * right-to-left page (`pageIsMirrored`). `lang`: the language the
+ * document's text is measured in (`documentShapingLanguage`; absent, the
+ * host's), in which the letters of a word are measured when a place inside
+ * it is asked. Null for a line without segments. The answer is kept for
+ * the line and given again to every call that asks the same of it: it is
+ * read, never changed.
  */
-export function placeLineSegments(block: VDTBlock, line: VDTLine, mirrored: boolean, fold = true): PlacedSegment[] | null {
+export function placeLineSegments(block: VDTBlock, line: VDTLine, mirrored: boolean, fold = true, lang?: string): PlacedSegment[] | null {
   const segs = line.segments;
   if (!segs || segs.length === 0) return null;
+  // Every caret, click and range of a line asks for the same placement:
+  // it is kept while the line stands where it was placed.
+  let natural = 0;
+  for (const seg of segs) natural += seg.width;
+  const span = line.measure;
+  const kept = PLACED.get(line);
+  for (const k of kept ?? []) {
+    if (k.block === block && k.segs === segs && k.natural === natural && k.mirrored === mirrored && k.fold === fold && k.lang === lang && k.lineX === line.bbox.x && k.blockX === block.bbox.x
+      && k.blockWidth === block.bbox.width && k.spanX === span?.x && k.spanWidth === span?.width && k.align === block.textAlign && k.order === line.order && k.last === line.isLastLine) return k.placed;
+  }
+  const placed = placeLine(block, line, segs, mirrored, fold, lang);
+  const keep: Kept = { block, segs, natural, mirrored, fold, lang, lineX: line.bbox.x, blockX: block.bbox.x, blockWidth: block.bbox.width, spanX: span?.x, spanWidth: span?.width, align: block.textAlign, order: line.order, last: line.isLastLine, placed };
+  if (!kept) PLACED.set(line, [keep]);
+  else if (kept.length < 4) kept.push(keep);
+  else kept[0] = keep;
+  return placed;
+}
+
+/** A placement of a line with what it was made from. */
+interface Kept {
+  block: VDTBlock;
+  segs: VDTLine['segments'];
+  natural: number;
+  mirrored: boolean;
+  fold: boolean;
+  lang: string | undefined;
+  lineX: number;
+  blockX: number;
+  blockWidth: number;
+  spanX: number | undefined;
+  spanWidth: number | undefined;
+  align: VDTBlock['textAlign'];
+  order: VDTLine['order'];
+  last: VDTLine['isLastLine'];
+  placed: PlacedSegment[];
+}
+const PLACED = new WeakMap<VDTLine, Kept[]>();
+
+function placeLine(block: VDTBlock, line: VDTLine, segs: NonNullable<VDTLine['segments']>, mirrored: boolean, fold: boolean, lang: string | undefined): PlacedSegment[] {
   const span = line.measure;
   const lineX = span ? span.x : line.bbox.x;
   const effectiveWidth = span ? span.width : block.bbox.x + block.bbox.width - lineX;
@@ -145,10 +205,19 @@ export function placeLineSegments(block: VDTBlock, line: VDTLine, mirrored: bool
 
   const out: PlacedSegment[] = [];
   const lastIdx = segs.length - 1;
+  // A line that holds characters it does not print (a soft hyphen) says
+  // where each segment stands among them.
+  const spans = line.unprinted ? plainSpans(line) : undefined;
   let cum = 0;
+  let scripts = false;
   for (let i = 0; i < segs.length; i++) {
     const seg = segs[i]!;
-    const plainLen = segmentPlainLength(seg, i === lastIdx && addsHyphen(line), opensWithRepeatedHyphen(line, i));
+    const repeated = opensWithRepeatedHyphen(line, i);
+    const span = spans?.[i];
+    const count = span ? span.count : segmentPlainLength(seg, i === lastIdx && addsHyphen(line), repeated);
+    const plainLen = span ? span.len : count;
+    const printed = span?.printed;
+    if (span) cum = span.start;
     const last = out[out.length - 1];
     if (fold && seg.refContinues && last && last.seg.refResourceId === seg.refResourceId && last.seg.footnoteId === seg.footnoteId) {
       // One reference, or one note's call, painted in pieces: one box
@@ -157,16 +226,25 @@ export function placeLineSegments(block: VDTBlock, line: VDTLine, mirrored: bool
       const right = Math.max(last.x + last.width, xs[i]! + widths[i]!);
       out[out.length - 1] = { ...last, seg: { ...last.seg, text: last.seg.text + seg.text, width: last.seg.width + seg.width }, x: left, width: right - left };
     } else {
-      out.push({ seg, x: xs[i]!, width: widths[i]!, plainStart: cum, plainLen, reversed: (seg.rtl === true) !== mirrored });
+      const placed: PlacedSegment = { seg, x: xs[i]!, width: widths[i]!, plainStart: cum, plainLen, reversed: (seg.rtl === true) !== mirrored };
+      const letters = segmentLetters(block, seg, count, repeated, lang);
+      if (letters) placed.letters = letters;
+      if (printed) placed.printed = printed;
+      const box = seg.script ? scriptBox(block, line, seg) : undefined;
+      if (box) placed.box = box;
+      scripts ||= box !== undefined;
+      out.push(placed);
     }
     cum += plainLen;
   }
+  if (scripts) placeStacks(out, lang);
   return out;
 }
 
-/** The x (flow frame) of plain offset `within` of a placed segment. */
+/** The x (flow frame) of plain offset `within` of a placed segment: at
+ *  the edge of its letter where the segment's letters are measured. */
 export function xInPlaced(p: PlacedSegment, within: number): number {
-  const dx = xWithinSegment(p.seg, within, p.plainLen, p.width);
+  const dx = alongPlaced(p, within);
   return p.reversed ? p.x + p.width - dx : p.x + dx;
 }
 

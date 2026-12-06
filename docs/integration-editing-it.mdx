@@ -165,6 +165,20 @@ va a capo proprio al suo offset. Il visualizzatore scorre del minimo che
 serve a tenere in vista la riga del cursore. `--pv-caret` e
 `--pv-caret-width` ne definiscono l’aspetto.
 
+Dentro una parola del testo corrente il cursore sta al bordo di ogni lettera,
+misurato nel carattere, nel corpo e nella spaziatura con cui la parola è
+dipinta: `caretAt` sulla prima metà di una lettera risponde con l’offset che
+la precede, sulla seconda metà con quello che la segue. Un trattino morbido o
+uno spazio a larghezza zero che non stampa nulla non occupa posto: gli offset
+prima e dopo stanno nello stesso posto. In un apice o in un pedice il cursore
+prende il riquadro dell’apice o del pedice, così la linea con cui risponde
+`caretRect` è alta quanto l’apice o il pedice e sta alla sua altezza. Dove un
+pedice è posto sotto un apice (`x~i~^2^`) i due cominciano nello stesso punto
+della riga e ciascuno ha le sue fermate del cursore: `caretAt` li distingue
+dall’altezza del punto. Un segno che sporge oltre la fine di una riga
+(`cjk.hangingPunctuation`) sta fuori dal riquadro del suo blocco, e un punto
+su di esso risponde come un punto della riga.
+
 Un titolo dipinto da un design (la fascia con cui si apre un capitolo, la
 pagina di una parte, un titolo disegnato con il proprio design) riceve il
 cursore sulla propria riga, al carattere, e i tasti lo percorrono come un
@@ -375,10 +389,8 @@ con la sua ultima lettera. Le parole di una banca restano separate: un
 Backspace dove comincia una parola non toglie nulla, e una parola se ne va con
 la sua ultima lettera, insieme alla barra che ha accanto.
 
-Limiti da conoscere: uno spazio digitato dove comincia una riga non occupa
-posto in un titolo dipinto da un design con il compositore per cinese e
-giapponese; un Backspace non toglie un’immagine, una tabella o una formula
-che sta tra due paragrafi.
+Un limite da conoscere: un Backspace non toglie un’immagine, una tabella o
+una formula che sta tra due paragrafi.
 
 ## L’editor di pagina
 
@@ -551,11 +563,15 @@ Misurati in Chrome 158 su un Apple M4, con le verifiche del repository
     </tr>
     <tr>
       <td>L’editor di pagina, da Invio in mezzo a un paragrafo al frame che mostra i due paragrafi, e dal Backspace che li riunisce, su un capitolo di 4 pagine</td>
-      <td>8,9 ms e 8,2 ms di mediana</td>
+      <td>6,7 ms e 6,0 ms di mediana</td>
     </tr>
     <tr>
       <td>Gli stessi due tasti su un capitolo di 27 pagine</td>
-      <td>26,8 ms e 27,6 ms di mediana</td>
+      <td>25,1 ms e 23,8 ms di mediana</td>
+    </tr>
+    <tr>
+      <td>Gli stessi due tasti su un capitolo di 6 pagine con un riquadro a tutta larghezza sulle colonne</td>
+      <td>11,2 ms e 10,5 ms di mediana</td>
     </tr>
     <tr>
       <td>Gli stessi due tasti sul capitolo di 4 pagine, in una pagina web che chiede un frame a ogni aggiornamento dello schermo</td>
@@ -600,15 +616,21 @@ quanto dipende da che cos’altro fa la pagina web. Dopo un tasto, Chrome
 trattiene la risposta di un worker fino alla fine del frame successivo
 quando la pagina chiede un frame a ogni aggiornamento dello schermo, come
 fanno un ciclo di `requestAnimationFrame` o un’animazione CSS in corso.
-L’impaginazione viene allora disegnata un frame più tardi: 28 ms contro 9 ms
+L’impaginazione viene allora disegnata un frame più tardi: 28 ms contro 7 ms
 nella tabella. Lascia ferma la pagina mentre qualcuno scrive. Per questo il
 cursore del visualizzatore lampeggia con un timer, e porta la classe
 `pv-off` finché non è disegnato.
 
+Anche scrivere nel DOM della pagina web stessa nell’evento `change` costa
+parte di un frame: con un contatore di parole scritto lì, i due tasti
+vengono disegnati in 13,9 ms e 13,2 ms sul capitolo di 4 pagine. Scritto
+nell’evento `layout`, che arriva con le pagine, il contatore viene disegnato
+nel loro frame e i tasti impiegano quanto su una pagina ferma.
+
 Dopo Invio o il tasto che unisce, il worker impagina un capitolo lungo dalla
 pagina che precede il tasto fino alla prima pagina che esce com’era, e
-prende le successive dall’impaginazione precedente. Nel capitolo di 27 pagine i due tasti vengono disegnati in 23,4 ms a un quinto
-del capitolo, in 35,0 ms a metà e in 25,4 ms a quattro quinti.
+prende le successive dall’impaginazione precedente. Nel capitolo di 27 pagine i due tasti vengono disegnati in 21,3 ms a un quinto
+del capitolo, in 31,8 ms a metà e in 22,5 ms a quattro quinti.
 
 ## Browser
 

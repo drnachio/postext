@@ -355,6 +355,54 @@ export function mirroredTextSeams(el: ResolvedDesignTextElement, printed: string
 }
 
 /**
+ * The spaces a person typed where a row of a heading's title begins, in
+ * the text a design text prints with `{titleText}` (#1822): the offset of
+ * each such row's start in the printed text (its inline marks dropped) and
+ * how many spaces the row begins with. Only a title the editing layout
+ * read holds any (`HeadingPlaceholderInfo.typedSpaces`), so a design text
+ * of a printed page has none. A row the CJK composer sets keeps them
+ * (`composeCjkDesignParagraph`); a row set as plain text keeps every space
+ * it begins with as it is.
+ *
+ * A row of the title is a row of the printed text after a forced break
+ * of its own, and where the title starts one, alone or after spaces of the
+ * template; text of the template before the title on its row leaves the
+ * spaces inside the row. Empty when the printed text does not hold the
+ * title as written.
+ */
+export function typedRowSpaces(el: ResolvedDesignTextElement, placeholders: DesignPlaceholderContext): Map<number, number> {
+  const out = new Map<number, number>();
+  const at = el.content.indexOf('{titleText}');
+  if (at < 0 || !placeholders.heading?.typedSpaces) return out;
+  const upper = el.textTransform === 'uppercase';
+  const print = (template: string): string => {
+    const resolved = resolveDesignText(template, placeholders, el.inlineMarks === true);
+    const plain = el.inlineMarks ? plainDesignText(resolved, placeholders.heading?.chipStyles !== undefined) : resolved;
+    return upper ? toCapitals(plain) : plain;
+  };
+  const whole = print(el.content);
+  const title = print('{titleText}');
+  const start = print(el.content.slice(0, at)).length;
+  if (whole.slice(start, start + title.length) !== title) return out;
+  // Where the printed row the title starts on begins, when nothing but
+  // spaces stands before the title on it.
+  let opens = start;
+  while (opens > 0 && whole[opens - 1] === ' ') opens--;
+  if (opens > 0 && whole[opens - 1] !== '\n') opens = -1;
+  for (let row = 0; ;) {
+    let n = 0;
+    while (title[row + n] === ' ') n++;
+    const at = row > 0 ? start + row : opens;
+    // A row of nothing but spaces is no row of text.
+    if (n > 0 && at >= 0 && row + n < title.length && title[row + n] !== '\n') out.set(at, n);
+    const next = title.indexOf('\n', row);
+    if (next < 0) break;
+    row = next + 1;
+  }
+  return out;
+}
+
+/**
  * Lay out a text some of whose rows (`\n` apart) compose as CJK (#637):
  * those rows are set by the CJK composer (`design/cjkText.ts`), wrapped
  * when `overflow` wraps and set on one line otherwise; the others as
@@ -376,6 +424,9 @@ export function layoutCjkRows(
   hyphenate: boolean | undefined,
   /** The number seams of a range of `source`, relative to its start (#724). */
   seamsOf: (a: number, b: number) => number[] = () => [],
+  /** How many spaces a person typed where the row that starts at an
+   *  offset of `source` begins ({@link typedRowSpaces}). */
+  typedAt: (start: number) => number = () => 0,
 ): TextMeasurement | undefined {
   const wrap = overflow === 'wrap' && maxContentWidth !== undefined;
   const rows: { text: string; width: number; runs?: DesignTextRun[]; xOffset?: number; wordDivided?: 'syllable' | 'character' }[] = [];
@@ -387,7 +438,7 @@ export function layoutCjkRows(
   for (const row of source.split('\n')) {
     const end = start + row.length;
     if (composesDesignAsCjk(row)) {
-      const lines = composeCjkDesignParagraph(spansOf(start, end), fonts, wrap ? maxContentWidth : undefined, lineHeightPx, letterSpacingPx, measureIn, [], seamsOf(start, end));
+      const lines = composeCjkDesignParagraph(spansOf(start, end), fonts, wrap ? maxContentWidth : undefined, lineHeightPx, letterSpacingPx, measureIn, [], seamsOf(start, end), typedAt(start));
       if (lines.some((l) => tooWide(l.width))) {
         if (overflow !== 'clip') return undefined;
         truncated = true;

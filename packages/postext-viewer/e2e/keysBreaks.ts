@@ -5,7 +5,7 @@
 // while a key waits: on a page that runs one every tick the browser holds
 // the worker's answer back until the frame after the key is done, and the
 // pages are painted a frame later. `frames=1` makes this page such a one.
-//   keysBreaks.html?book=…&chapter=…&locale=…[&ahead=0][&frames=1]
+//   keysBreaks.html?book=…&chapter=…&locale=…[&ahead=0][&frames=1][&writes=change|layout]
 import { caretRect, type VDTDocument } from 'postext';
 import type { LayoutWorkerHandle } from 'postext/worker';
 import { createPageEditor } from '../src/editor/index.js';
@@ -101,16 +101,24 @@ function target(where: Where, share: number): { x: number; y: number } {
  *  it; `painted`, the frame that paints them is run; `screen`, that frame
  *  is on the screen (its time and one interval). `early`: shown ahead of
  *  its layout. With the build that laid it out: to its request (`toPost`)
- *  and to its answer in the page's hands (`back`). */
-interface Key { key: string; at: number; given: number; painted: number; screen: number; early: boolean; pages: number; workerMs?: number; passes?: number; pagesSent?: number; tapes?: string; toPost?: number; back?: number }
+ *  and to its answer in the page's hands (`back`). `free`: the page takes
+ *  a message again. */
+interface Key { key: string; at: number; free: number; given: number; painted: number; screen: number; early: boolean; pages: number; workerMs?: number; passes?: number; pagesSent?: number; tapes?: string; toPost?: number; back?: number }
 const keys: Key[] = [];
 /** The key that went down and is not painted yet. */
-let pending: { key: string; at: number; before: string; given?: number; early?: boolean } | null = null;
+let pending: { key: string; at: number; free?: number; before: string; given?: number; early?: boolean } | null = null;
 /** The text the last layout told of. */
 let laidOut = markdown;
 editor.on('layout', (e) => { laidOut = e.markdown; });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' || e.key === 'Backspace' || e.key === 'Delete' || (e.key.length === 1 && !e.metaKey && !e.ctrlKey)) pending = { key: e.key, at: e.timeStamp, before: editor.markdown };
+  if (e.key === 'Enter' || e.key === 'Backspace' || e.key === 'Delete' || (e.key.length === 1 && !e.metaKey && !e.ctrlKey)) {
+    const k = (pending = { key: e.key, at: e.timeStamp, before: editor.markdown } as NonNullable<typeof pending>);
+    // When the page next takes a message after the key's own turn: late
+    // when Chrome holds messages back for a frame that waits.
+    const port = new MessageChannel();
+    port.port1.onmessage = () => { k.free = performance.now() - k.at; port.port1.close(); };
+    port.port2.postMessage(0);
+  }
 }, true);
 // The pages are given a text: the first time it is the one after the key,
 // the frame that paints it is waited for (the viewer asked for its own
@@ -124,7 +132,7 @@ viewer.setDocument = ((doc: VDTDocument, given?: unknown) => {
   // The editor tells of a layout right after it shows it.
   queueMicrotask(() => { k.early = laidOut !== editor.markdown; });
   requestAnimationFrame((frame) => {
-    keys.push({ key: k.key, at: k.at, given: k.given!, painted: performance.now() - k.at, screen: frame + interval - k.at, early: k.early ?? false, pages: viewer.document.pages.length });
+    keys.push({ key: k.key, at: k.at, free: k.free ?? 0, given: k.given!, painted: performance.now() - k.at, screen: frame + interval - k.at, early: k.early ?? false, pages: viewer.document.pages.length });
     if (pending === k) pending = null;
   });
 }) as typeof viewer.setDocument;
@@ -142,6 +150,17 @@ async function idle(): Promise<boolean> {
   return true;
 }
 
+// A page that writes to its own DOM (a word count, a "not saved" mark):
+// `writes=change` when the text changes, in the key's turn, where the
+// write asks for a frame of its own; `writes=layout` when the layout of
+// that text comes, where it is painted in the frame of the pages.
+if (query.get('writes')) {
+  const count = document.createElement('div');
+  count.style.cssText = 'position:fixed;top:0;right:0;font:12px system-ui';
+  document.body.append(count);
+  let changes = 0;
+  editor.on(query.get('writes') === 'layout' ? 'layout' : 'change', () => { count.textContent = String(++changes); });
+}
 // A page with an animation of its own: a frame asked for on every tick.
 if (query.get('frames') === '1') {
   const spin = () => requestAnimationFrame(spin);

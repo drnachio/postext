@@ -16,7 +16,7 @@ export default async function cover(ctx: CommandContext): Promise<void> {
   const laid = await reporter.time('cover', () => layOutCover(book, layout, fonts, opts, reporter));
   if ((out !== '-' && /^\.(png|jpe?g|webp)$/i.test(extname(out))) || opts.string('format')) {
     const options = paintOptions(opts, out);
-    const painted = opts.flag('guides') ? paintCoverProof(laid, options, reporter) : paintCover(laid, opts.string('zone', 'front'), options, reporter);
+    const painted = opts.flag('guides') || opts.flag('bleed-guide') ? paintCoverProof(laid, options, reporter, opts.flag('bleed-guide')) : paintCover(laid, opts.string('zone', 'front'), options, reporter);
     const bytes = await reporter.time('image', async () => encode(await painted, options));
     await writeOut(out, bytes);
     reporter.output({ kind: 'image', path: out, bytes: byteLength(bytes) });

@@ -41,6 +41,30 @@ import { extractInlineMath, injectMathSpans } from './inlineMath.js';
  *  cell) it stays text. With `plusUnderline` (`bodyText.plusUnderline`,
  *  #1465) `++text++` underlines, as in the body. */
 export function parseInlineSnippetSpans(content: string, options?: { citations?: boolean } & InlineFormatOptions): InlineSpan[] {
+  // A table is laid out at every pass of a build, and at every height a
+  // box that holds it is tried at: each of its cells is read once (#1824).
+  // Nothing writes to the spans read (the tests freeze them).
+  const key = `${options?.citations ? 'c' : '-'}${options?.plusUnderline ? 'u' : '-'}${content}`;
+  let spans = snippetSpans.get(key);
+  if (!spans) {
+    if (snippetSpans.size >= MAX_SNIPPETS) snippetSpans.clear();
+    spans = readInlineSnippetSpans(content, options);
+    if ((globalThis as { __postextKeptMeasuresCheck?: unknown }).__postextKeptMeasuresCheck) freezeSpans(spans);
+    snippetSpans.set(key, spans);
+  }
+  return spans;
+}
+
+const snippetSpans = new Map<string, InlineSpan[]>();
+const MAX_SNIPPETS = 4096;
+
+function freezeSpans(value: unknown): void {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return;
+  Object.freeze(value);
+  for (const member of Object.values(value)) freezeSpans(member);
+}
+
+function readInlineSnippetSpans(content: string, options?: { citations?: boolean } & InlineFormatOptions): InlineSpan[] {
   const inline = options?.plusUnderline ? { plusUnderline: true } : undefined;
   const chips = extractInlineChips(protectDollarEscapes(replaceSnippetBreaks(readEscapes(protectCodeSpans(content)))), 0);
   const { cleaned, refs } = extractInlineRefs(chips.cleaned, 0);

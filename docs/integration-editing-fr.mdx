@@ -167,6 +167,20 @@ quand une ligne se coupe à sa position. La visionneuse ne défile que du strict
 nécessaire pour garder visible la ligne du curseur. `--pv-caret` et
 `--pv-caret-width` règlent son apparence.
 
+À l’intérieur d’un mot du texte courant, le curseur se tient au bord de chaque
+lettre, mesuré dans la police, le corps et l’interlettrage avec lesquels le
+mot est peint : `caretAt` sur la première moitié d’une lettre répond par le
+décalage qui la précède, sur la seconde moitié par celui qui la suit. Un trait
+d’union conditionnel ou une espace sans chasse qui n’imprime rien ne prend pas
+de place : les décalages qui le précèdent et le suivent se tiennent au même
+endroit. Dans un exposant ou un indice, le curseur prend la boîte de
+l’exposant ou de l’indice : la ligne par laquelle `caretRect` répond en a la
+hauteur et se tient à son niveau. Là où un indice est placé sous un exposant
+(`x~i~^2^`), les deux commencent au même point de la ligne et chacun a ses
+arrêts : `caretAt` les distingue par la hauteur du point. Un signe suspendu
+au-delà de la fin d’une ligne (`cjk.hangingPunctuation`) se tient hors de la
+boîte de son bloc, et un point sur lui répond comme un point de la ligne.
+
 Un titre peint par un design (le bandeau qui ouvre un chapitre, la page d’une
 partie, un titre dessiné avec son propre design) reçoit le curseur sur sa
 propre ligne, au caractère, et les touches le parcourent comme un paragraphe.
@@ -373,10 +387,8 @@ puce s’en va avec sa dernière lettre. Les mots d’une banque restent sépar�
 un Retour arrière là où commence un mot n’emporte rien, et un mot s’en va avec
 sa dernière lettre, ainsi que la barre qui le borde.
 
-Des limites à connaître : une espace tapée là où commence une ligne ne prend
-pas de place dans un titre peint par un design avec le compositeur chinois
-et japonais ; un Retour arrière ne retire pas une image, un tableau ou une
-formule placés entre deux paragraphes.
+Une limite à connaître : un Retour arrière ne retire pas une image, un
+tableau ou une formule placés entre deux paragraphes.
 
 ## L’éditeur de pages
 
@@ -551,11 +563,15 @@ Mesures prises dans Chrome 158 sur un Apple M4, avec les vérifications du dép�
     </tr>
     <tr>
       <td>L’éditeur de pages, d’Entrée au milieu d’un paragraphe à l’image qui montre les deux paragraphes, et du Retour arrière qui les réunit, sur un chapitre de 4 pages</td>
-      <td>8,9 ms et 8,2 ms en médiane</td>
+      <td>6,7 ms et 6,0 ms en médiane</td>
     </tr>
     <tr>
       <td>Les deux mêmes touches sur un chapitre de 27 pages</td>
-      <td>26,8 ms et 27,6 ms en médiane</td>
+      <td>25,1 ms et 23,8 ms en médiane</td>
+    </tr>
+    <tr>
+      <td>Les deux mêmes touches sur un chapitre de 6 pages avec un encadré sur toute la largeur des colonnes</td>
+      <td>11,2 ms et 10,5 ms en médiane</td>
     </tr>
     <tr>
       <td>Les deux mêmes touches sur le chapitre de 4 pages, dans une page web qui demande une image à chaque rafraîchissement de l’écran</td>
@@ -602,15 +618,22 @@ une touche, Chrome retient la réponse d’un worker jusqu’à la fin de l’im
 suivante quand la page demande une image à chaque rafraîchissement de
 l’écran, comme le font une boucle `requestAnimationFrame` ou une animation
 CSS en cours. La mise en page est alors peinte une image plus tard : 28 ms
-contre 9 ms dans le tableau. Laissez la page immobile pendant qu’une
+contre 7 ms dans le tableau. Laissez la page immobile pendant qu’une
 personne écrit. C’est pourquoi le curseur de la visionneuse clignote avec
 une minuterie, et porte la classe `pv-off` tant qu’il n’est pas dessiné.
+
+Écrire dans le DOM de la page web elle-même pendant l’événement `change`
+coûte aussi une part d’image : avec un compteur de mots écrit là, les deux
+touches sont peintes en 13,9 ms et 13,2 ms sur le chapitre de 4 pages. Écrit
+pendant l’événement `layout`, qui arrive avec les pages, le compteur est
+peint dans leur image et les touches prennent le même temps que sur une page
+immobile.
 
 Après Entrée ou la touche qui réunit, le worker met un long chapitre en page
 depuis la page qui précède la touche jusqu’à la première page qui sort
 comme elle était, et reprend les suivantes de la mise en page précédente.
 Sur le chapitre de 27 pages, les deux touches sont peintes en
-23,4 ms à un cinquième du chapitre, en 35,0 ms à la moitié et en 25,4 ms aux
+21,3 ms à un cinquième du chapitre, en 31,8 ms à la moitié et en 22,5 ms aux
 quatre cinquièmes.
 
 ## Navigateurs

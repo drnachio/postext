@@ -24,6 +24,7 @@ import type { PostextConfig, PostextContent, Resource } from '../types.js';
 import type { VDTDocument } from '../vdt.js';
 import { makePatch, sentWhole, textChange, type SentDocument } from './docPatch.js';
 import { tapesRest } from '../pipeline/build/passReuse.js';
+import { holdConfig } from '../pipeline/config.js';
 import { documentCacheKey } from './cacheKey.js';
 
 const ctx: DedicatedWorkerGlobalScope = self as unknown as DedicatedWorkerGlobalScope;
@@ -103,8 +104,11 @@ function withHeld(msg: BuildRequest): BuildRequest {
   const content = withHeldResources(msg.content, msg.resourcesKey);
   let config = msg.config;
   if (msg.configKey !== undefined) {
-    if (config) heldConfig = { key: msg.configKey, config };
-    else if (heldConfig?.key === msg.configKey) config = heldConfig.config;
+    if (config) {
+      heldConfig = { key: msg.configKey, config };
+      // Read from the message and kept here: nothing changes it in place.
+      holdConfig(config);
+    } else if (heldConfig?.key === msg.configKey) config = heldConfig.config;
     else throw new Error('The layout worker does not hold the settings the build names');
   }
   return content === msg.content && config === msg.config ? msg : { ...msg, content, config };

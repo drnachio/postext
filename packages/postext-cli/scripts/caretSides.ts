@@ -141,6 +141,7 @@ export function clickFaults(doc: VDTDocument, markdown: string, rtlBlocks: Reado
     if (found) continue;
     if (!hit) {
       unanswered++;
+      first ??= `a click on the caret of ${offset} answers nothing: …${JSON.stringify(markdown.slice(Math.max(0, offset - 20), offset + 20))}…`;
       continue;
     }
     astray++;

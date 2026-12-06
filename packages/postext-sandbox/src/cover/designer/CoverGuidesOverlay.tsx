@@ -6,12 +6,12 @@
 import { useMemo } from 'react';
 import type { VDTDocument } from 'postext';
 import type { BuiltCover } from 'postext/production';
-import { coverGuideShapes, GUIDE_COLOR, type GuidesState } from '../coverGuides.js';
+import { coverGuideShapes, GUIDE_COLOR, shownFamilies, type GuidesState } from '../coverGuides.js';
 import { sheetSpace } from './sheetSpace.js';
 
 export function CoverGuidesOverlay({ built, doc, families }: { built: BuiltCover; doc: VDTDocument; families: GuidesState['families'] }) {
   const v = useMemo(() => sheetSpace(built.sheet, doc).viewBox, [built.sheet, doc]);
-  const shapes = useMemo(() => coverGuideShapes(built).filter((s) => families[s.family]), [built, families]);
+  const shapes = useMemo(() => coverGuideShapes(built, shownFamilies(families)), [built, families]);
   return (
     <svg viewBox={`${v.x} ${v.y} ${v.width} ${v.height}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
       {shapes.map((s, i) => {

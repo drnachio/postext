@@ -165,6 +165,20 @@ quebra na posição dele. O visualizador rola o mínimo necessário para manter
 a linha do cursor à vista. `--pv-caret` e `--pv-caret-width` definem a
 aparência dele.
 
+Dentro de uma palavra do texto corrido o cursor fica na borda de cada letra,
+medida na fonte, no tamanho e no espaçamento entre letras com que a palavra é
+pintada: `caretAt` sobre a primeira metade de uma letra responde com o
+deslocamento antes dela, sobre a segunda metade com o de depois. Um hífen
+condicional ou um espaço de largura zero que não imprime nada não ocupa lugar:
+os deslocamentos antes e depois dele ficam no mesmo lugar. Em um sobrescrito
+ou um subscrito o cursor toma a caixa do sobrescrito ou do subscrito, de modo
+que a linha com que `caretRect` responde tem a mesma altura que ele e fica na
+altura dele. Onde um subscrito fica sob um sobrescrito (`x~i~^2^`) os dois
+começam no mesmo ponto da linha e cada um tem suas paradas: `caretAt` os
+distingue pela altura do ponto. Um sinal pendente além do fim de uma linha
+(`cjk.hangingPunctuation`) fica fora da caixa de seu bloco, e um ponto sobre
+ele responde como um ponto da linha.
+
 Um título pintado por um design (a faixa com que um capítulo abre, a página de
 uma parte, um título desenhado com seu próprio design) recebe o cursor em sua
 própria linha, no caractere, e as teclas o percorrem como um parágrafo. O
@@ -366,10 +380,8 @@ um banco ficam separadas: um Backspace onde uma palavra começa não leva nada,
 e uma palavra vai embora com sua última letra, junto com a barra que tem ao
 lado.
 
-Limites que convém conhecer: um espaço digitado onde uma linha começa não
-ocupa lugar em um título pintado por um design com o compositor de chinês e
-japonês; um Backspace não remove uma imagem, uma tabela ou uma fórmula que
-esteja entre dois parágrafos.
+Um limite que convém conhecer: um Backspace não remove uma imagem, uma
+tabela ou uma fórmula que esteja entre dois parágrafos.
 
 ## O editor de páginas
 
@@ -537,11 +549,15 @@ Medidos no Chrome 158 em um Apple M4, com as verificações do repositório
     </tr>
     <tr>
       <td>O editor de páginas, de Enter no meio de um parágrafo até o quadro que mostra os dois parágrafos, e do Backspace que os junta de novo, em um capítulo de 4 páginas</td>
-      <td>8,9 ms e 8,2 ms na mediana</td>
+      <td>6,7 ms e 6,0 ms na mediana</td>
     </tr>
     <tr>
       <td>As mesmas duas teclas em um capítulo de 27 páginas</td>
-      <td>26,8 ms e 27,6 ms na mediana</td>
+      <td>25,1 ms e 23,8 ms na mediana</td>
+    </tr>
+    <tr>
+      <td>As mesmas duas teclas em um capítulo de 6 páginas com uma caixa que atravessa as colunas</td>
+      <td>11,2 ms e 10,5 ms na mediana</td>
     </tr>
     <tr>
       <td>As mesmas duas teclas no capítulo de 4 páginas, em uma página web que pede um quadro a cada atualização da tela</td>
@@ -584,16 +600,22 @@ quanto tempo depende do que mais a página web faz. Depois de uma tecla, o
 Chrome segura a resposta de um worker até o quadro seguinte terminar quando
 a página pede um quadro a cada atualização da tela, como fazem um laço de
 `requestAnimationFrame` ou uma animação CSS em andamento. A diagramação é
-então pintada um quadro mais tarde: 28 ms contra 9 ms na tabela. Deixe a
+então pintada um quadro mais tarde: 28 ms contra 7 ms na tabela. Deixe a
 página parada enquanto alguém digita. Por isso o cursor do visualizador
 pisca com um temporizador, e leva a classe `pv-off` enquanto não é
 desenhado.
 
+Escrever no DOM da própria página web no evento `change` também custa parte
+de um quadro: com um contador de palavras escrito ali, as duas teclas são
+pintadas em 13,9 ms e 13,2 ms no capítulo de 4 páginas. Escrito no evento
+`layout`, que chega com as páginas, o contador é pintado no quadro delas e
+as teclas levam o mesmo que em uma página parada.
+
 Depois de Enter ou da tecla que une, o worker diagrama um capítulo longo da
 página anterior à tecla até a primeira página que sai como estava, e toma
 as seguintes da diagramação anterior. No capítulo de 27
-páginas as duas teclas são pintadas em 23,4 ms a um quinto do capítulo, em
-35,0 ms na metade e em 25,4 ms a quatro quintos.
+páginas as duas teclas são pintadas em 21,3 ms a um quinto do capítulo, em
+31,8 ms na metade e em 22,5 ms a quatro quintos.
 
 ## Navegadores
 

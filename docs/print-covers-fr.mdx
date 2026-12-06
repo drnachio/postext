@@ -509,13 +509,15 @@ Un profil propre au livre peut porter les mêmes règles. Elles sont facultative
 
 ### Les mesures de la feuille, les repères et une épreuve
 
-La section **Feuille** du panneau Couverture donne les mesures de la feuille comme le calculateur d’une plateforme d’impression à la demande : le nombre de pages, la feuille entière, le dos et chaque panneau, en millimètres, en pouces ou en pixels à 300 ppp. **Afficher les repères** trace sur la feuille la coupe, les plis et les bords des panneaux, les zones de sécurité et le cadre du code-barres, chaque famille avec son interrupteur : la maquette se compare ainsi au gabarit de la plateforme sans que l’éditeur de maquette soit ouvert.
+La section **Feuille** du panneau Couverture donne les mesures de la feuille comme le calculateur d’une plateforme d’impression à la demande : le nombre de pages, la feuille entière, le dos et chaque panneau, en millimètres, en pouces ou en pixels à 300 ppp. **Afficher les repères** trace sur la feuille la coupe, les plis et les bords des panneaux, les zones de sécurité et le cadre du code-barres, chaque famille avec son interrupteur : la maquette se compare ainsi au gabarit de la plateforme sans que l’éditeur de maquette soit ouvert. Un cinquième interrupteur, **Bord du fond perdu**, trace le bord extérieur de la feuille, là où s’arrête le fond perdu. Il est éteint tant qu’on ne l’active pas : la feuille et l’épreuve montrent les quatre autres familles, sauf demande.
 
 **Épreuve PNG**, sous **Fichiers pour l’imprimeur**, écrit la feuille entière à 300 ppp avec les repères activés tracés par-dessus. Posez-la à côté du gabarit de la plateforme pour comparer. La ligne de commande écrit la même épreuve avec `--guides` :
 
 ```bash
 postext cover book.postext --print-version kdp -o proof.png --guides
 ```
+
+Avec `--bleed-guide`, l’épreuve porte aussi le bord du fond perdu.
 
 ### La fiche de vente du livre
 
@@ -539,7 +541,9 @@ description: <p>On an island with one road and one light, the keeper has gone mi
 - Un mot-clé qui en répète un autre (la boutique ne distingue ni le pluriel ni les majuscules), un mot-clé qui ne fait que reprendre des mots du titre ou de l’auteur, et un mot-clé qui contient une promesse ou un nom de programme que la plateforme refuse (`bestseller`, `#1`, `Kindle Unlimited`…).
 - Une description trop longue (KDP : 4 000 caractères, balises comprises), une balise que la plateforme n’accepte pas (KDP accepte `b`, `br`, `em`, `h4`–`h6`, `i`, `li`, `ol`, `p`, `strong`, `u`, `ul`), et une adresse web ou électronique.
 
-La section **Fiche de vente** du panneau Couverture montre les mots-clés avec leur taille en octets, et la description avec la partie qu’un téléphone affiche avant son lien « Lire la suite ». Les mots-clés passent aussi dans l’EPUB, un `dc:subject` chacun. Un profil du livre peut porter ses propres règles dans `listing` : `platform` (le nom que citent les vérifications), `keywords` (`max`, `maxBytes`), `description` (`maxChars`, `tags`) et `bannedTerms`.
+La section **Fiche de vente** du panneau Couverture montre les mots-clés avec leur taille en octets, et la description avec la partie qu’un téléphone affiche avant son lien « Lire la suite ». Les mots-clés passent aussi dans l’EPUB, un `dc:subject` chacun. Un profil du livre peut porter ses propres règles dans `listing` : `platform` (le nom que citent les vérifications), `keywords` (`max`, `maxBytes`, `maxChars`, `maxLineChars`), `description` (`maxChars`, `maxBytes`, `minChars`, `tags`) et `bannedTerms`.
+
+IngramSpark et Lulu publient aussi des règles pour la fiche de vente, et `postext/production` les tient dans `INGRAM_LISTING` et `LULU_LISTING`. IngramSpark compte les mots-clés comme une seule ligne, séparés par des points-virgules, de 500 caractères au plus (`keywords.maxLineChars`), et accepte une description complète de 4 000 octets (`description.maxBytes`) avec les balises `b`, `br`, `em`, `i`, `li`, `ol`, `p`, `strong` et `ul`. Lulu accepte des mots-clés de moins de 50 caractères (`keywords.maxChars` : 49), une description d’au moins 50 caractères sans compter les espaces (`description.minChars`) et aucune balise HTML. Les chiffres ont été lus dans les pages d’aide de chaque plateforme en décembre 2026. Les profils intégrés d’IngramSpark et de Lulu ne portent pas ces règles, si bien qu’un livre déjà vérifié reçoit les mêmes vérifications : placez-les dans le `listing` d’un profil du livre, ou demandez-les depuis le code avec `listingRulesOf(profile)`.
 
 ## Les vérifications
 
@@ -570,6 +574,7 @@ La génération d’une couverture signale ce qu’elle n’a pas pu faire comme
     <tr><td><code>coverBarcodeZoneBusy</code></td><td>Des éléments de la maquette se trouvent dans le cadre du code-barres de la plateforme, qui les recouvrira.</td></tr>
     <tr><td><code>listingKeywordsTooMany</code>, <code>listingKeywordTooLong</code>, <code>listingKeywordRepeated</code>, <code>listingKeywordInTitle</code>, <code>listingKeywordBanned</code></td><td>Les mots-clés de la fiche de vente enfreignent les règles de la plateforme (<a href="#la-fiche-de-vente-du-livre">La fiche de vente du livre</a>).</td></tr>
     <tr><td><code>listingDescriptionTooLong</code>, <code>listingDescriptionTag</code>, <code>listingDescriptionLink</code></td><td>La description de la fiche de vente est trop longue, emploie une balise que la plateforme n’accepte pas ou contient une adresse.</td></tr>
+    <tr><td><code>listingKeywordTooManyChars</code>, <code>listingKeywordLineTooLong</code>, <code>listingDescriptionTooManyBytes</code>, <code>listingDescriptionTooShort</code></td><td>Sur une plateforme qui compte ainsi : un mot-clé qui dépasse sa taille en caractères, les mots-clés sur une ligne qui dépassent la leur, une description qui dépasse sa taille en octets ou qui n’atteint pas sa longueur minimale.</td></tr>
     <tr><td><code>coverVersionMissing</code>, <code>coverSheetMissing</code></td><td>Le livre n’a pas cette version, ou la version n’a pas cette feuille.</td></tr>
   </tbody>
 </table>
@@ -608,7 +613,7 @@ postext cover book.postext --print-version hardcover --sheet jacket -o jacket.pd
 postext cover book.postext -o front.jpg --dpi 300
 ```
 
-`--print-version` choisit la version (la première par défaut), `--sheet` la feuille (`cover`, `jacket`, `endpaper-front` ou `endpaper-back`). Un chemin qui se termine par `.png`, `.jpg` ou `.webp`, ou `--format`, peint un panneau au lieu du PDF : la première de couverture, sauf si `--zone` en nomme un autre (`back`, `spine`, `flapFront`, `flapBack`, ou `sheet` pour la feuille entière). Les options PDF (`--color-space`, `--pdfx`, `--profile` et les autres) s’appliquent comme pour `postext pdf`. Avec `--json`, le résultat porte une entrée `cover` avec la version, la feuille et ses mesures en mm (`widthMm`, `heightMm`, `spineMm`), pour comparer le dos calculé à celui de l’imprimeur. `--guides` peint la feuille entière au `--dpi` donné, avec sa coupe, ses plis, ses zones de sécurité et le cadre du code-barres, comme épreuve. Voir [Ligne de commande](/fr/docs/command-line).
+`--print-version` choisit la version (la première par défaut), `--sheet` la feuille (`cover`, `jacket`, `endpaper-front` ou `endpaper-back`). Un chemin qui se termine par `.png`, `.jpg` ou `.webp`, ou `--format`, peint un panneau au lieu du PDF : la première de couverture, sauf si `--zone` en nomme un autre (`back`, `spine`, `flapFront`, `flapBack`, ou `sheet` pour la feuille entière). Les options PDF (`--color-space`, `--pdfx`, `--profile` et les autres) s’appliquent comme pour `postext pdf`. Avec `--json`, le résultat porte une entrée `cover` avec la version, la feuille et ses mesures en mm (`widthMm`, `heightMm`, `spineMm`), pour comparer le dos calculé à celui de l’imprimeur. `--guides` peint la feuille entière au `--dpi` donné, avec sa coupe, ses plis, ses zones de sécurité et le cadre du code-barres, comme épreuve. `--bleed-guide` peint cette épreuve avec, en plus, le bord du fond perdu. Voir [Ligne de commande](/fr/docs/command-line).
 
 ## Depuis le code
 
@@ -647,6 +652,7 @@ Le reste du module expose chaque étape :
 - **La maquette** : `coverPage` compose le gabarit de page d’une feuille, `coverSource` le Markdown à partir duquel elle est mise en page, `coverZoneBox` le cadre d’une zone, `placeCoverElement` et `coverElementRect` la place d’un élément, `basicShape`, `pathData` et `flattenCoverPath` ses formes ; `coverSheetNames` et `coverDesignFor` la maquette que prend une feuille, et `withCatalogue` et `expandCatalogueText` les images et les lignes du catalogue.
 - **Profils et réglages** : `BUILT_IN_BINDING_PROFILES`, `DEFAULT_BINDING_MEASURES`, `DEFAULT_SPINE_TEXT`, `exportProductionProfiles`, `importProductionProfiles` et `readProductionConfig`, qui lit un bloc `production` depuis des données non fiables et signale ce qu’il a écarté.
 - **Folio** : `folioOfBook` donne les réglages Folio avec la reliure de la première version, et `productionFolioBinding` et `folioVersionOf` ceux d’une version choisie.
+- **Impression à la demande** : `versionSheets(…).spine.source`, qu’une couverture construite porte dans `cover.sheets.spine.source`, dit d’où vient le dos : `'override'` (le `spineOverride` de la version), `'estimate'` (un profil avec `spineEstimated`), `'pageCaliper'`, `'spineTable'` ou `'paper'` (le papier du livre). `isPrintOnDemandProfile` dit si un profil est celui d’une plateforme : un profil intégré, ou une copie du livre sous un autre id, reconnue aux champs de plateforme qu’elle garde (`pageCaliper`, `spineTable`, `spineEstimated`, `barcodeBox` ou `listing`). `coverGuideShapes` donne les repères d’une feuille en mm et `paintGuides` les trace sur un canvas. Les familles sont `GUIDE_FAMILIES` (`trim`, `folds`, `safe`, `barcode`, `bleed`). Un appel qui n’en nomme aucune reçoit `DEFAULT_GUIDE_FAMILIES`, les quatre premières : `bleed`, le bord extérieur de la feuille, n’est tracé que sur demande. `lintListing` vérifie une fiche de vente avec les règles d’un profil, et `listingReading` renvoie ce que ces vérifications ont compté : chaque mot-clé avec ses octets, ses caractères et ses limites, la description avec ses comptes et la partie visible avant la coupure, et chaque vérification portant sur un mot-clé avec l’`index` de ce mot-clé.
 
 ## Dans un fichier `.postext`
 
