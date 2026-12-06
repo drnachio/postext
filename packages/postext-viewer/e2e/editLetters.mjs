@@ -1,7 +1,8 @@
 // Writing among the letters of a word (#1828): the caret stands at the
 // edge of each letter as the page paints it, a click on a letter's left
 // half stands before it and on its right half after it, and a letter
-// typed goes in there.
+// typed goes in there. And in a subscript set under a superscript
+// (#1816): the caret is drawn as tall as the script, at its height.
 import assert from 'node:assert/strict';
 
 const frames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -88,6 +89,53 @@ export async function letterChecks({ open, step, stills }) {
     await settled();
     assert.equal(await page.evaluate(() => window.e2e.md), before, 'the letter deleted from the word');
     assert.equal((await caret()).focus, start + k);
+    await page.close();
+  });
+
+  await step('edit (letters): in a subscript set under a superscript the caret is drawn as tall as the script, low in the one and high in the other; the three stops of the pair stand apart and a click on each script stands in it', async () => {
+    const page = await open('edit.html');
+    // The marks of the pair are written in the source: typed on the page
+    // they would be characters of the text.
+    await page.evaluate(() => window.e2e.editor.setMarkdown(window.e2e.md.replace('Last paragraph.', 'Last paragraph, p~x~^1^.')));
+    await page.evaluate(() => window.e2e.editor.settled());
+    await frames(page);
+    const s = await page.evaluate(() => window.e2e.at('p~x~^1^'));
+    assert.ok(s > 0, 'the pair is in the text');
+    // A press on the paragraph: the pages show the caret.
+    const first = await page.evaluate((at) => window.e2e.clientOf(at), s - 10);
+    await page.mouse.click(first.x, first.y);
+    await new Promise((r) => setTimeout(r, 700));
+    const caretAt = async (focus, affinity) => {
+      await page.evaluate((caret) => window.e2e.viewer.setCaret(caret), { focus, affinity });
+      await frames(page);
+      return page.evaluate(() => {
+        const r = document.querySelector('.pv-caret').getBoundingClientRect();
+        return { x: r.left + r.width / 2, top: r.top, bottom: r.bottom, height: r.height };
+      });
+    };
+    // After `p` (the line's caret), round `x` (the subscript), round `1`
+    // (the superscript), and after the mark that closes the pair, each
+    // with the side of the character it is told by.
+    const line = await caretAt(s + 1, 'upstream');
+    const [sub0, sub1] = [await caretAt(s + 2, 'downstream'), await caretAt(s + 3, 'upstream')];
+    const [sup0, sup1] = [await caretAt(s + 5, 'downstream'), await caretAt(s + 6, 'upstream')];
+    const after = await caretAt(s + 7, 'downstream');
+    const told = JSON.stringify({ line, sub0, sub1, sup0, sup1, after });
+    for (const c of [sub0, sub1, sup0, sup1]) assert.ok(c.height < line.height * 0.85 && c.top >= line.top - 0.5 && c.bottom <= line.bottom + 0.5, `a caret in a script is shorter than the line's and inside it: ${told}`);
+    assert.ok(Math.abs(after.height - line.height) < 0.5, `after the pair the caret is the line's: ${told}`);
+    assert.ok(sub0.top > sup0.top + 2 && sub0.bottom > sup0.bottom + 2, `the subscript's caret stands lower than the superscript's: ${told}`);
+    // Before the pair, between the two and after it: three places.
+    assert.ok(Math.abs(sub0.x - sup0.x) < 0.5, `the two scripts begin at one place along the line: ${told}`);
+    assert.ok(sub1.x > sub0.x + 1 && sup1.x > sup0.x + 1, `the caret after a script's letter stands past it: ${told}`);
+    const focus = () => page.evaluate(() => window.e2e.viewer.caret?.focus);
+    await page.mouse.click((sub0.x + sub1.x) / 2, (sub1.top + sub1.bottom) / 2);
+    await frames(page);
+    assert.ok([s + 2, s + 3].includes(await focus()), `a click on the subscript stands at ${await focus()}, the letter at ${s + 2}`);
+    await new Promise((r) => setTimeout(r, 700));
+    await page.mouse.click((sup0.x + sup1.x) / 2, (sup0.top + sup0.bottom) / 2);
+    await frames(page);
+    assert.ok([s + 5, s + 6].includes(await focus()), `a click on the superscript stands at ${await focus()}, the letter at ${s + 5}`);
+    if (stills) await page.screenshot({ path: `${stills}/edit-script-pair.png` });
     await page.close();
   });
 }
