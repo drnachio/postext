@@ -208,6 +208,15 @@ export function frontPages(
 // ({@link settleMoves}), when another edit changes which pages are taken,
 // or when eight have gathered.
 
+/** A move of the places in the source: those at or after `at`, by `delta`.
+ *  With `blocks`, no place moves: the blocks are given other numbers
+ *  (`passRenumber.ts`, #1824). */
+export interface Move {
+  at: number;
+  delta: number;
+  blocks?: { cut: number; tail: number; shift: number; idCut: number; idTail: number; idShift: number };
+}
+
 /** The moves not yet made on the pages a pass took, in order. */
 export interface WaitingMoves {
   /** The pages (and the blocks no page holds) they are owed to. */
@@ -316,14 +325,28 @@ export function makeMoves(moves: WaitingMoves): void {
 
 /** The moves made on each page and block since it was last asked: what a
  *  host that holds a copy of the page has to do to its copy (#1642). */
-const journal = new WeakMap<object, { at: number; delta: number }[]>();
+const journal = new WeakMap<object, Move[]>();
 
 /** The moves made on `object` (a page, a block) since this was last
  *  asked of it, in order; then none. */
-export function movesMadeOn(object: object): { at: number; delta: number }[] | undefined {
+export function movesMadeOn(object: object): Move[] | undefined {
   const made = journal.get(object);
   if (made) journal.delete(object);
   return made;
+}
+
+/** `move` was made on `object`. */
+export function noteMove(object: object, move: Move): void {
+  const noted = journal.get(object);
+  if (noted) noted.push(move);
+  else journal.set(object, [move]);
+}
+
+/** `move` was undone on `object`: its host is not told of it. */
+export function forgetMove(object: object, move: Move): void {
+  const noted = journal.get(object);
+  const i = noted ? noted.lastIndexOf(move) : -1;
+  if (i >= 0) noted!.splice(i, 1);
 }
 
 /** The moves that wait on a page, by the page: the document that goes
