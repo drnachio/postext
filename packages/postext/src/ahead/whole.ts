@@ -64,17 +64,44 @@ const UNPAINTED: ReadonlySet<string> = new Set([
   'carriedOutline', 'pendingJumps', 'exercises', 'exerciseDigital', 'converged', 'iterationCount',
 ]);
 
-/** Whether two values paint the same: equal but for places in the source.
- *  An object of another kind than a plain one (a bitmap, a path) is the
- *  same only when it is the same object. */
-function same(a: unknown, b: unknown, pairs: Map<object, object>): boolean {
+/** Numbers closer than this paint the same: a line Enter shifted in its
+ *  column lands within float noise of where a build puts it (#1853). */
+const NEAR = 1e-6;
+
+/** The objects of one document met beside each of the other's: the first
+ *  one met, and any more. One object may stand beside several equal ones:
+ *  a segment two table cells share in one build may be two in another
+ *  (#1853). */
+interface Pairs { first: Map<object, object>; more: Map<object, Set<object>> }
+
+const pairsOf = (): Pairs => ({ first: new Map(), more: new Map() });
+
+/** Whether `a` was met beside `b`; it is noted if not. */
+function met(a: object, b: object, pairs: Pairs): boolean {
+  const first = pairs.first.get(a);
+  if (first === undefined) {
+    pairs.first.set(a, b);
+    return false;
+  }
+  if (first === b) return true;
+  const more = pairs.more.get(a);
+  if (more === undefined) pairs.more.set(a, new Set([b]));
+  else if (more.has(b)) return true;
+  else more.add(b);
+  return false;
+}
+
+/** Whether two values paint the same: equal but for places in the source,
+ *  numbers within `NEAR`. An object of another kind than a plain one (a
+ *  bitmap, a path) is the same only when it is the same object. */
+function same(a: unknown, b: unknown, pairs: Pairs): boolean {
   if (a === b) return true;
   if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) {
-    return typeof a === 'number' && typeof b === 'number' && Number.isNaN(a) && Number.isNaN(b);
+    return typeof a === 'number' && typeof b === 'number' && (Math.abs(a - b) <= NEAR || (Number.isNaN(a) && Number.isNaN(b)));
   }
-  const paired = pairs.get(a);
-  if (paired !== undefined) return paired === b;
-  pairs.set(a, b);
+  // A pair met before is taken as the same: had it differed, the
+  // comparison would have ended there.
+  if (met(a, b, pairs)) return true;
   if (Array.isArray(a)) {
     if (!Array.isArray(b) || a.length !== b.length) return false;
     for (let i = 0; i < a.length; i++) if (!same(a[i], b[i], pairs)) return false;
@@ -96,13 +123,13 @@ function same(a: unknown, b: unknown, pairs: Map<object, object>): boolean {
 }
 
 function pageSame(a: VDTPage, b: VDTPage): boolean {
-  return a.width === b.width && a.height === b.height && a.index === b.index && same(a, b, new Map());
+  return a.width === b.width && a.height === b.height && a.index === b.index && same(a, b, pairsOf());
 }
 
 function restSame(a: VDTDocument, b: VDTDocument): boolean {
   const x = a as unknown as Record<string, unknown>;
   const y = b as unknown as Record<string, unknown>;
-  const pairs = new Map<object, object>();
+  const pairs = pairsOf();
   for (const key of new Set([...Object.keys(x), ...Object.keys(y)])) if (!UNPAINTED.has(key) && !same(x[key], y[key], pairs)) return false;
   return true;
 }
@@ -142,8 +169,9 @@ export class WholeBuild {
    *  the maths engine runs on this thread. */
   private math = false;
   /** Whether the last build timed while idle painted as the document it was
-   *  timed beside (`ready`), and when it was made. */
+   *  timed beside (`ready`), that document, and when it was made. */
   private agrees: boolean | undefined;
+  private checked: VDTDocument | undefined;
   private checkedAt = -Infinity;
 
   constructor(
@@ -199,7 +227,11 @@ export class WholeBuild {
   /** While the host is idle, `document` laid out from `markdown`: time a
    *  whole build, while too few are timed to say what one takes, while
    *  the estimate overruns the budget by less than twice, or while the
-   *  last did not paint as `document` (every two seconds at most). */
+   *  last did not paint as the document it was timed beside: again for
+   *  each document shown, and every two seconds while one stays. A
+   *  document the page laid out ahead that differs from a build says
+   *  nothing of how this thread sets the text; the worker's next layout
+   *  is checked as soon as it is shown (#1853). */
   ready(document: VDTDocument, markdown: string): void {
     const pages = document.pages.length;
     if (FLOOR * pages > this.budget) return;
@@ -209,7 +241,7 @@ export class WholeBuild {
     if (ms !== undefined) {
       const few = this.perPage.length < FIRST && this.idle < FIRST;
       const near = ms > this.budget && ms <= 2 * this.budget && this.idle < KEPT;
-      const again = this.agrees === false && now() - this.checkedAt >= RECHECK;
+      const again = this.agrees === false && (document !== this.checked || now() - this.checkedAt >= RECHECK);
       if (!few && !near && !again) return;
     } else {
       // The first build fills the measurements; the ones timed are the
@@ -219,6 +251,7 @@ export class WholeBuild {
     const built = this.timed(markdown);
     this.idle++;
     this.agrees = pagesToPaint(document, built).length === 0;
+    this.checked = document;
     this.checkedAt = now();
   }
 
