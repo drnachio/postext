@@ -40,6 +40,7 @@ export type { VerticalAlternatesFace } from './verticalText.js';
 export { renderFinishMask, type FinishMask, type FinishMaskOptions, type FinishMaskPass, type FinishMaskCanvas } from './finish/mask.js';
 export { applyFinishPreview, type FinishPreviewMode } from './finish/preview.js';
 export { finishMaskSvg } from './finish/maskSvg.js';
+export { paintPageAreas, type PaintPageAreasOptions, type PaintPageAreasResult, type PaintedPage } from './region/moves.js';
 
 /** Options of a canvas paint: scale, overlays, ink, trim and print preview. */
 export interface RenderPageOptions {
@@ -107,6 +108,9 @@ export interface RenderPageOptions {
    *  the canvas is not of the page's size, with a print preview, a finish
    *  preview (`'sheen'`, `'map'`), a negative, or on a die-cut page. */
   region?: BoundingBox;
+  /** Several areas painted as `region` paints one, in one painting
+   *  (#1848): the clip is their union. With `region`, both are painted. */
+  regions?: readonly BoundingBox[];
 }
 
 /** How far the painted area sits inside the sheet: the trim offset when
@@ -159,10 +163,14 @@ function paintPage(
   const inset = trimInset(doc, options);
   const width = Math.max(1, Math.round((page.width - 2 * inset) * scale));
   const height = Math.max(1, Math.round((page.height - 2 * inset) * scale));
-  // An area of a canvas that holds the page already: the bitmap is kept.
-  const area = options?.region && canvas.width === width && canvas.height === height && paintsByArea(page, options)
-    ? bitmapArea(options.region, inset, scale, scale, width, height)
-    : undefined;
+  // Areas of a canvas that holds the page already: the bitmap is kept.
+  const asked = options?.region || options?.regions ? [...(options.region ? [options.region] : []), ...(options.regions ?? [])] : undefined;
+  const byArea = !!asked && canvas.width === width && canvas.height === height && paintsByArea(page, options!);
+  // In bitmap pixels, as the page is stretched to the bitmap (`paintContext`).
+  const fx = width / (page.width - 2 * inset);
+  const fy = height / (page.height - 2 * inset);
+  const areas = byArea ? asked.map((r) => bitmapArea(r, inset, fx, fy, width, height)).filter((a) => a.width > 0 && a.height > 0) : undefined;
+  const area = areas !== undefined;
   if (!area) {
     canvas.width = width;
     canvas.height = height;
@@ -170,15 +178,15 @@ function paintPage(
 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  if (area) {
-    if (area.width <= 0 || area.height <= 0) return;
+  if (areas) {
+    if (areas.length === 0) return;
     saveContext(ctx);
     setNewState(ctx);
     ctx.beginPath();
-    ctx.rect(area.x, area.y, area.width, area.height);
+    for (const a of areas) ctx.rect(a.x, a.y, a.width, a.height);
     ctx.clip();
     // As a canvas just given its size: nothing of the painting before.
-    ctx.clearRect(area.x, area.y, area.width, area.height);
+    for (const a of areas) ctx.clearRect(a.x, a.y, a.width, a.height);
   }
   // Text is painted from where the layout measured it, left to right. A
   // canvas inside a right-to-left container inherits `rtl`, which would
@@ -193,7 +201,10 @@ function paintPage(
   // for every painter, only on a document that has one.
   const endFinishes = screenFinishPaints(ctx, doc);
   try {
-    paintContext(ctx, canvas, page, doc, options, area ? options?.region : undefined);
+    // What is left out of the painting is left by the areas as cleared:
+    // whole pixels, wider than the areas asked.
+    const cleared = areas?.map((a) => ({ x: a.x / fx + inset, y: a.y / fy + inset, width: a.width / fx, height: a.height / fy }));
+    paintContext(ctx, canvas, page, doc, options, cleared);
     const finishes = options?.finishes;
     if (finishes === 'sheen' || finishes === 'map') paintFinishPreview(ctx, canvas, page, doc, finishes, scale, options?.trim === true);
   } finally {
@@ -211,6 +222,9 @@ function paintPage(
   }
 }
 
+/** Whether two rectangles overlap. */
+const meets = (a: BoundingBox, b: BoundingBox): boolean => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
 /** {@link shapingLanguageOf} of each resolved config: every page of a
  *  document asks for it. */
 const langByConfig = new WeakMap<object, string | undefined>();
@@ -227,14 +241,14 @@ function paintContext(
   page: VDTPage,
   doc: VDTDocument,
   options?: RenderPageOptions,
-  region?: BoundingBox,
+  regions?: readonly BoundingBox[],
 ): void {
   // The canvas was just given its size, or the state of one that was
   // (an area painted again): its state is new.
   resetContextState(ctx);
   // The area in the flow's coordinates: the text of the columns far from
   // it is not painted at all.
-  const band = region ? pageRectToFlow(page, region) : undefined;
+  const bands = regions?.map((r) => pageRectToFlow(page, r));
   // The page is painted in the language it was measured in (`ctx.lang`,
   // Chrome 136+; #764): the document's own (the default of
   // `bodyText.shapingLanguage` since postext 1.30, #770), so the browser
@@ -380,14 +394,18 @@ function paintContext(
   const hanging = doc.config.cjk?.hangingPunctuation !== 'none';
   for (const col of page.columns) {
     const clip = columnClipRect(col, doc.config.page.dpi, hanging);
+    // Nothing of a column paints outside its clip: one that reaches none
+    // of the areas is left (its part rows of the contents with it, below).
+    const reached = bands && !col.blocks.some((b) => b.tocPart && b.designOverlay) ? bands.filter((b) => meets(b, clip)) : bands;
+    if (reached && reached.length === 0) continue;
     saveContext(ctx);
     ctx.beginPath();
     ctx.rect(clip.x, clip.y, clip.width, clip.height);
     ctx.clip();
     for (const block of col.blocks) {
       if (block.tocPart && block.designOverlay) continue;
-      if (band && outsideBand(block, band)) continue;
-      renderBlock(ctx, block, col.bbox.width, col.bbox.x, inkHex);
+      if (reached && reached.every((band) => outsideBand(block, band))) continue;
+      renderBlock(ctx, block, col.bbox.width, col.bbox.x, inkHex, reached);
     }
     restoreContext(ctx);
     // A part row of the contents carries a design of its own, which may

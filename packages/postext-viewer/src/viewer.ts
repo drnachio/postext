@@ -13,6 +13,7 @@ import { addStyles } from './styles.js';
 import { labelsOf } from './labels.js';
 import { pageMostInView, pageToTrack, positionAt, revealAlong, scrollFor, scrollOfPosition } from './layout.js';
 import { caretBox } from './caretKeys.js';
+import { refinePages } from './moves.js';
 import { layoutPages, mountMarkStops, mountOverlay, namePages, paintMarks, paintPage, releasePage, repaintAll, syncPages } from './pages.js';
 import { applyDocument, documentOptions, insetOf, rectsOf, shapesOf } from './relayout.js';
 import { changedOptions, effectsOf } from './live.js';
@@ -73,6 +74,11 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
     scrollSet: false,
     selectionColor: null,
     destroyed: false,
+    previous: null,
+    spent: [],
+    sources: null,
+    spare: [],
+    refineSoon: () => refineSoon(),
     emit(type, event) {
       for (const h of handlers.get(type) ?? []) (h as (e: typeof event) => void)(event);
     },
@@ -139,6 +145,22 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
   };
   function schedule(): void {
     if (!s.frame && !s.destroyed) s.frame = requestAnimationFrame(update);
+  }
+
+  // The areas a move copied a fraction of a pixel off (#1848), painted
+  // once the frame that shows the move is done: a task queued from the
+  // next frame runs after it is painted.
+  let refining = 0;
+  let refineTimer: ReturnType<typeof setTimeout> | undefined;
+  function refineSoon(): void {
+    if (refining || refineTimer !== undefined || s.destroyed) return;
+    refining = requestAnimationFrame(() => {
+      refining = 0;
+      refineTimer = setTimeout(() => {
+        refineTimer = undefined;
+        if (!s.destroyed && refinePages(s, 8)) refineSoon();
+      }, 0);
+    });
   }
 
   const layoutMarks = () => {
@@ -410,6 +432,10 @@ export function createViewer(container: HTMLElement, options: ViewerOptions): Po
       if (s.destroyed) return;
       s.destroyed = true;
       if (s.frame) cancelAnimationFrame(s.frame);
+      if (refining) cancelAnimationFrame(refining);
+      if (refineTimer !== undefined) clearTimeout(refineTimer);
+      for (const c of s.spare) c.width = c.height = 0;
+      s.spare = [];
       detach();
       editing?.destroy();
       caret?.destroy();

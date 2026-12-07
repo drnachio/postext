@@ -33,6 +33,7 @@ import type { PostextConfig, PostextContent } from '../types.js';
 import type { VDTDocument, VDTPage } from '../vdt.js';
 import type { MeasurementCache } from '../measure/index.js';
 import type { LayoutAheadPaint, LayoutAheadRefusal, SourceEdit } from './types.js';
+import { pagesAreas } from './moves.js';
 
 /** `LayoutAheadOptions.budget` by default, in milliseconds: a build and
  *  the painting of its pages within the frame of the key (16.7 ms). */
@@ -110,15 +111,18 @@ function restSame(a: VDTDocument, b: VDTDocument): boolean {
  *  their place: every one when what the documents hold beside their pages
  *  differs. A page the viewer is then given in place of the one it shows
  *  paints the same, and the worker's layout of the same text, compared
- *  page by page, paints nothing again. */
-export function pagesToPaint(before: VDTDocument, after: VDTDocument): LayoutAheadPaint[] {
+ *  page by page, paints nothing again. Given the `edit` `after` was laid
+ *  out from, the lines a page holds of the pages before are told as moves
+ *  (#1848), and the rest of what changed on it as areas. */
+export function pagesToPaint(before: VDTDocument, after: VDTDocument, edit?: SourceEdit): LayoutAheadPaint[] {
   const all = !restSame(before, after);
-  const paint: LayoutAheadPaint[] = [];
+  const changed: number[] = [];
   after.pages.forEach((page, pageIndex) => {
     const was = before.pages[pageIndex];
-    if (all || !was || !pageSame(was, page)) paint.push({ pageIndex, box: { x: 0, y: 0, width: page.width, height: page.height } });
+    if (all || !was || !pageSame(was, page)) changed.push(pageIndex);
   });
-  return paint;
+  if (all || !edit) return changed.map((pageIndex) => ({ pageIndex, box: { x: 0, y: 0, width: after.pages[pageIndex]!.width, height: after.pages[pageIndex]!.height } }));
+  return pagesAreas(before, after, changed, edit);
 }
 
 /** What `pages` pages take by `perPage`, the times per page of the last
@@ -227,6 +231,6 @@ export class WholeBuild {
     this.idle = 0;
     // The key put in the first formula: it waits for the engine.
     if (this.math && !isMathReady()) return 'budget';
-    return { document: built, markdown: after, paint: pagesToPaint(document, built) };
+    return { document: built, markdown: after, paint: pagesToPaint(document, built, edit) };
   }
 }

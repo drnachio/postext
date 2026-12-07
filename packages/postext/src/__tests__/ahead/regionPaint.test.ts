@@ -92,6 +92,23 @@ describe('a page painted over an area of its bitmap', () => {
     expect(texts(negative.calls)).toBe(whole);
   });
 
+  it('paints several areas in one painting: their union clipped, the lines near them alone (#1848)', () => {
+    const { canvas, calls } = recordingCanvas();
+    renderPageToCanvas(page, doc, canvas, { scale: 1.5 });
+    const whole = texts(calls);
+    calls.length = 0;
+    const lines = page.columns[0]!.blocks.flatMap((b) => b.lines);
+    const strip = (k: number) => ({ x: page.columns[0]!.bbox.x, y: lines[k]!.bbox.y, width: page.columns[0]!.bbox.width, height: lines[k]!.bbox.height });
+    renderPageToCanvas(page, doc, canvas, { scale: 1.5, regions: [strip(2), strip(lines.length - 3)] });
+    const names = calls.map(([name]) => name);
+    expect(names.filter((n) => n === 'rect').length).toBeGreaterThanOrEqual(2);
+    expect(names.filter((n) => n === 'clip').length).toBeGreaterThanOrEqual(1);
+    expect(calls.filter(([name]) => name === 'clearRect').length).toBeGreaterThanOrEqual(2);
+    // Each strip and a line either side of it: far fewer than its blocks.
+    expect(texts(calls)).toBeGreaterThan(0);
+    expect(texts(calls)).toBeLessThan((whole / lines.length) * 7);
+  });
+
   it('paints nothing for an area outside the page', () => {
     const { canvas, calls } = recordingCanvas();
     renderPageToCanvas(page, doc, canvas, { scale: 1 });
