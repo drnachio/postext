@@ -38,14 +38,15 @@ import { extractFrontmatter } from '../parse/frontmatter.js';
 import { parseMarkdown } from '../parse/index.js';
 import { alike, near } from './alike.js';
 import { withPlacesMoved } from './places.js';
+import { layOutBreak, type BreakDeps } from './breaks.js';
 import type { LayoutAhead, LayoutAheadOptions, LayoutAheadPaint, LayoutAheadRefusal, LayoutAheadResult, SourceEdit } from './types.js';
 
-const TEXT: ReadonlySet<string> = new Set(['paragraph', 'listItem', 'blockquote']);
+export const TEXT: ReadonlySet<string> = new Set(['paragraph', 'listItem', 'blockquote']);
 
 /** What says where a block stands, or which block of its document it is:
  *  kept from the document's own block, and left out when a block laid out
  *  alone is compared with it. */
-const PLACE_OF_BLOCK: ReadonlySet<string> = new Set([
+export const PLACE_OF_BLOCK: ReadonlySet<string> = new Set([
   'id', 'bbox', 'lines', 'pageIndex', 'columnIndex', 'contentIndex', 'containerId', 'calloutPath', 'balancing', 'dirty', 'snappedToGrid', 'regainsGrid',
   'sourceStart', 'sourceEnd', 'sourceMap', 'bulletOffsetX', 'bulletY', 'bulletBaselineY', 'separatorX', 'prefixX',
 ]);
@@ -57,11 +58,11 @@ const SET_BY_TEXT = ['letterSpacing', 'runtFix'] as const;
 const PLACE_OR_TEXT: ReadonlySet<string> = new Set([...PLACE_OF_BLOCK, ...SET_BY_TEXT]);
 
 /** What a line holds apart from its place. */
-const PLACE_OF_LINE: ReadonlySet<string> = new Set(['bbox', 'baseline', 'sourceStart', 'sourceEnd']);
+export const PLACE_OF_LINE: ReadonlySet<string> = new Set(['bbox', 'baseline', 'sourceStart', 'sourceEnd']);
 
 /** A paragraph as a document holds it: one block, or one per column it
  *  runs through. */
-interface Paragraph {
+export interface Paragraph {
   parts: VDTBlock[];
   start: number;
   end: number;
@@ -92,7 +93,7 @@ interface Lever {
 const sameLever = (part: VDTBlock, other: VDTBlock): boolean =>
   part.balancing?.extraLines === other.balancing?.extraLines && near(part.balancing?.tracking ?? 0, other.balancing?.tracking ?? 0);
 
-const refuse = (refused: LayoutAheadRefusal): LayoutAheadResult => ({ document: null, refused });
+export const refuse = (refused: LayoutAheadRefusal): LayoutAheadResult => ({ document: null, refused });
 
 /**
  * The lines the build may ask of `part`, a paragraph no lever was used on
@@ -156,6 +157,15 @@ function columnsApart(page: VDTPage): boolean {
 }
 
 const NO_PAGES: ReadonlySet<number> = new Set();
+/** The first page that holds text at or after `at` (0 when none). */
+function editedPage(doc: VDTDocument, at: number): number {
+  let page = doc.pages.length;
+  for (const block of doc.blocks) if (block.sourceEnd !== undefined && block.sourceEnd >= at && block.pageIndex < page) page = block.pageIndex;
+  return page === doc.pages.length ? 0 : page;
+}
+
+/** `LayoutAheadOptions.wholePages` by default. */
+const WHOLE_PAGES = 12;
 const NO_LINES: readonly number[] = [];
 const LONGER: readonly number[] = [1];
 const LONGER_OR_SHORTER: readonly number[] = [1, -1];
@@ -164,7 +174,7 @@ const LONGER_OR_SHORTER: readonly number[] = [1, -1];
  *  and, when a column or a page cuts it, its continuations, which carry
  *  its id (`…-cont-1`). The children of a box share the box's content
  *  index, so that does not tell a paragraph's blocks. */
-function partsFrom(doc: VDTDocument, i: number): VDTBlock[] {
+export function partsFrom(doc: VDTDocument, i: number): VDTBlock[] {
   const first = doc.blocks[i]!;
   const parts = [first];
   const base = `${first.id}-cont-`;
@@ -189,7 +199,7 @@ function paragraphAt(doc: VDTDocument, start: number, end: number): Paragraph | 
   return undefined;
 }
 
-const CONTINUED = /-cont-\d+$/;
+export const CONTINUED = /-cont-\d+$/;
 
 /** The most text taken before a paragraph for what it decides of it (a
  *  box, the items of its list): more than this and the paragraph is laid
@@ -199,7 +209,7 @@ const MOST_BEFORE = 6000;
 /** The text a paragraph is laid out alone from: the fences it stands in
  *  (a box, a style of paragraphs, a part: what sets its measure and its
  *  face) as `fences`, and where the text taken before it begins. */
-interface Slice {
+export interface Slice {
   fences: string;
   from: number;
   /** What the slice takes from the chapter around it. */
@@ -272,8 +282,20 @@ class Ahead implements LayoutAhead {
   /** The slice last laid out alone: the next key's "before". */
   private last: Alone | undefined;
 
+  /** What Enter and the join are laid out with (`breaks.ts`). */
+  private readonly breakDeps: BreakDeps;
+
+  /** What a whole build is given (`wholePages`): the content as the
+   *  worker has it, or nothing when no whole build is made. */
+  private readonly whole: { content: Omit<PostextContent, 'markdown'>; pages: number } | undefined;
+  /** A whole build has been made, and the measurements are warm. */
+  private warm = false;
+
   constructor(options: LayoutAheadOptions) {
     this.cache = options.cache ?? createMeasurementCache();
+    const pages = options.wholePages ?? WHOLE_PAGES;
+    // A book in several chapter styles is not laid out as one chapter.
+    this.whole = pages > 0 && !(options.content as { chapters?: unknown } | undefined)?.chapters ? { content: { ...options.content }, pages } : undefined;
     // A paragraph alone is not a book in several chapter styles.
     const content = { ...options.content } as Omit<PostextContent, 'markdown'> & { chapters?: unknown };
     delete content.chapters;
@@ -283,6 +305,24 @@ class Ahead implements LayoutAhead {
     const config = options.config ?? {};
     this.given = options.config;
     this.config = { ...config, headings: { ...config.headings, balancing: { ...config.headings?.balancing, enabled: false } } } as PostextConfig;
+    this.breakDeps = { content: this.content, config: this.config, cache: this.cache, front: () => this.front, sliceFor: (markdown, body, paragraph) => this.sliceFor(markdown, body, paragraph) };
+  }
+
+  /** `document` after `edit`, built whole on this thread: for a short
+   *  chapter, what the worker will give. */
+  private wholly(document: VDTDocument, markdown: string, edit: SourceEdit): LayoutAheadResult | undefined {
+    if (!this.whole || document.pages.length > this.whole.pages) return undefined;
+    const after = markdown.slice(0, edit.start) + edit.text + markdown.slice(edit.end);
+    this.warm = true;
+    const built = buildDocument({ ...this.whole.content, markdown: after }, this.given, this.cache);
+    if (built.pages.length > this.whole.pages) return undefined;
+    // Its pages are other objects: those from the page of the edit on are
+    // painted again. The pages before it are the ones shown (a page an
+    // edit further on changes, a reference's page number, is painted by
+    // the worker's layout, which the viewer compares).
+    const from = editedPage(document, edit.start);
+    const paint = built.pages.flatMap((page, pageIndex) => (pageIndex < from ? [] : [{ pageIndex, box: { x: 0, y: 0, width: page.width, height: page.height } }]));
+    return { document: built, markdown: after, paint, whole: true };
   }
 
   /** Where the text after the front matter begins. */
@@ -357,11 +397,24 @@ class Ahead implements LayoutAhead {
 
   edit(document: VDTDocument, markdown: string, edit: SourceEdit): LayoutAheadResult {
     const { start, end, text } = edit;
-    if (!(start <= end) || text.includes('\n') || text.includes('\r') || markdown.slice(start, end).includes('\n')) return refuse('edit');
+    if (!(start <= end) || text.includes('\r')) return refuse('edit');
+    const breaks = text.includes('\n') || markdown.slice(start, end).includes('\n');
     const body = this.bodyOf(markdown);
     if (start < body) return refuse('edit');
     // A document of the other layout (`editing`) is not the one a slice gives.
     if (Boolean(document.editing) !== Boolean(this.content.editing)) return refuse('alone');
+    // Enter, and the key that joins two paragraphs (#1843): in its column,
+    // or else the whole chapter when it is short.
+    if (breaks) {
+      const local = layOutBreak(this.breakDeps, document, markdown, body, edit);
+      return local.document ? local : this.wholly(document, markdown, edit) ?? local;
+    }
+    // Where the caret was put, while the host is idle: a short chapter is
+    // built once, so that the first Enter finds its measurements.
+    if (start === end && text === '' && !this.warm && this.whole && document.pages.length <= this.whole.pages) {
+      this.warm = true;
+      buildDocument({ ...this.whole.content, markdown }, this.given, this.cache);
+    }
     const paragraph = paragraphAt(document, start, end);
     if (!paragraph) return refuse('paragraph');
     const { parts } = paragraph;
@@ -478,7 +531,7 @@ function notesOf(lines: readonly VDTLine[]): string {
 
 /** Whether a line laid out alone (its block's left edge at `ax`) is the
  *  line `b` of the document (its block's at `bx`), set elsewhere. */
-function sameSet(a: VDTLine, ax: number, b: VDTLine, bx: number): boolean {
+export function sameSet(a: VDTLine, ax: number, b: VDTLine, bx: number): boolean {
   return near(a.bbox.x - ax, b.bbox.x - bx) && near(a.bbox.width, b.bbox.width) && near(a.bbox.height, b.bbox.height)
     && near(a.baseline - a.bbox.y, b.baseline - b.bbox.y) && alike(a, b, PLACE_OF_LINE);
 }
@@ -486,7 +539,7 @@ function sameSet(a: VDTLine, ax: number, b: VDTLine, bx: number): boolean {
 /** The area of its page a block paints on: its box and the room a glyph
  *  may take past it (an italic's overhang, a hung mark, a descender under
  *  the last line). */
-function paintBox(doc: VDTDocument, part: VDTBlock): BoundingBox {
+export function paintBox(doc: VDTDocument, part: VDTBlock): BoundingBox {
   const pad = part.lines[0]?.bbox.height ?? 0;
   const { x, y, width, height } = part.bbox;
   const page = doc.pages[part.pageIndex]!;

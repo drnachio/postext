@@ -14,8 +14,7 @@ export interface SourceEdit {
 
 /** Why an edit was not laid out ahead (`LayoutAheadResult.refused`):
  *
- *  - `edit`: not a change inside one line of text (it holds a line feed, or
- *    it is in the front matter);
+ *  - `edit`: it is in the front matter, or holds a carriage return;
  *  - `paragraph`: it is not inside one paragraph, list item or quotation of
  *    the document's flow;
  *  - `lever`: the paragraph was set a line longer or shorter to level a
@@ -27,11 +26,20 @@ export interface SourceEdit {
  *    document has it (it wraps a picture, it stands in a frame, its text
  *    depends on the rest of the chapter);
  *  - `structure`: after the edit the text is no longer that one paragraph
- *    (a marker typed at its start);
+ *    (a marker typed at its start), or Enter or a join is in a list (the
+ *    items after it are numbered again);
  *  - `lines`: its lines are not as many, or as tall, as they were;
  *  - `column`: a line that ends a column would change how it ends, or a
- *    note's call would move to another column. */
-export type LayoutAheadRefusal = 'edit' | 'paragraph' | 'lever' | 'alone' | 'structure' | 'lines' | 'column';
+ *    note's call would move to another column;
+ *  - `pages`: Enter or a join (#1843) would move lines into another column
+ *    or page, or bring some back from one, or its page holds what reads
+ *    where the lines of the column stand (a float, a note, a number in
+ *    the margin); and the chapter is longer than `wholePages`.
+ *
+ *  Enter and a join that are refused in their column are laid out by a
+ *  build of the whole chapter when it has `wholePages` pages or fewer: the
+ *  reason given is then the column's only when that build is not made. */
+export type LayoutAheadRefusal = 'edit' | 'paragraph' | 'lever' | 'alone' | 'structure' | 'lines' | 'column' | 'pages';
 
 export interface LayoutAheadOptions {
   /** What the document is laid out from, apart from its Markdown: the
@@ -41,6 +49,14 @@ export interface LayoutAheadOptions {
   config?: PostextConfig;
   /** The measurements kept between edits. One is made when absent. */
   cache?: MeasurementCache;
+  /**
+   * The most pages of a document that Enter or a join (#1843) lays out
+   * whole, here, when it changes more than its column: the build of the
+   * text after the key on this thread, as the worker will build it. A
+   * chapter of a few pages takes a few milliseconds; a longer one waits for
+   * the worker (`pages`). 0: never. Default 12.
+   */
+  wholePages?: number;
 }
 
 /** An area of a page to paint again, in page coordinates. */
@@ -61,16 +77,24 @@ export type LayoutAheadResult =
       markdown: string;
       /** What changed on the pages. */
       paint: LayoutAheadPaint[];
+      /** Enter or a join laid out by a build of the whole chapter on this
+       *  thread (`wholePages`), not in its column alone. */
+      whole?: true;
       refused?: undefined;
     }
-  | { document: null; refused: LayoutAheadRefusal; markdown?: undefined; paint?: undefined };
+  | { document: null; refused: LayoutAheadRefusal; markdown?: undefined; paint?: undefined; whole?: undefined };
 
 export interface LayoutAhead {
   /**
    * `document`, laid out from `markdown`, after `edit`: when the edit is
    * inside one paragraph that keeps its lines' count and height, the
-   * document with that paragraph's new lines. Nothing is guessed: any
-   * other edit is refused, and the host waits for the build.
+   * document with that paragraph's new lines. Enter and the key that joins
+   * two paragraphs (an edit that puts a line feed in or takes one out,
+   * #1843) give the document with the paragraphs they touch laid out again
+   * and what follows in their column moved, when the column still holds it
+   * all; else, in a chapter of `wholePages` pages or fewer, the document
+   * built whole here (`whole`). Nothing is guessed: any other edit is
+   * refused, and the host waits for the build.
    *
    * A forecast, not the layout: the build of the same text is what the
    * page shows in the end.
