@@ -579,6 +579,20 @@ coordinates). `setDocument` takes them: the pages named are painted over in
 those areas, on the painting they have, and no page is compared. A page
 painted by area is, pixel by pixel, the page painted whole.
 
+After Enter or a join, most of what changes is lines that only moved: down
+or up their column, or onto another page. An area that holds such lines
+comes with `from: { pageIndex, x, y }`, where what it holds stood on a page
+of the document painted before. The viewer copies those pixels from the
+painting before and paints the rest. Where a move is not a whole number of
+the bitmap's pixels, the copy is within half a pixel, and the area is
+painted again on the next frame. A host that paints its own pages does the
+same with `paintPageAreas(page, document, canvas, areas, { scale, previous })`
+of `postext`, where `previous(i)` gives the painting of page `i` before the
+edit; it answers in `again` what to paint again later, in one painting
+with `renderPageToCanvas` and `regions`: the areas copied a fraction of a
+pixel off, with the areas beside them. A painter that does not copy paints
+an area with `from` as any other.
+
 A host with its own loop uses the same pieces:
 
 ```js

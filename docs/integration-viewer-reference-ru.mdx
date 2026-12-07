@@ -373,7 +373,7 @@ createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
       <td><code>paint</code></td>
       <td><code>readonly LayoutAheadPaint[]</code></td>
       <td>нет</td>
-      <td>Изменившиеся области в том виде, в каком их даёт <code>createLayoutAhead</code> из <code>postext</code>: названные страницы перерисовываются в этих областях, остальные остаются без сравнения. Не вместе с <code>keep: 'none'</code>.</td>
+      <td>Изменившиеся области в том виде, в каком их даёт <code>createLayoutAhead</code> из <code>postext</code>: названные страницы перерисовываются в этих областях, остальные остаются без сравнения. Область с <code>from</code> копируется из прежней отрисовки. Не вместе с <code>keep: 'none'</code>.</td>
     </tr>
   </tbody>
 </table>

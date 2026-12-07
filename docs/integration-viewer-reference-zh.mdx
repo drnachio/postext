@@ -354,7 +354,7 @@ createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
       <td><code>paint</code></td>
       <td><code>readonly LayoutAheadPaint[]</code></td>
       <td>无</td>
-      <td>有变化的区域，即<code>postext</code>的<code>createLayoutAhead</code>给出的那些：列出的页面只在这些区域里重画，其余页面不作比较，原样保留。不能和<code>keep: 'none'</code>一起用。</td>
+      <td>有变化的区域，即<code>postext</code>的<code>createLayoutAhead</code>给出的那些：列出的页面只在这些区域里重画，其余页面不作比较，原样保留。带<code>from</code>的区域从之前的绘制结果复制。不能和<code>keep: 'none'</code>一起用。</td>
     </tr>
   </tbody>
 </table>

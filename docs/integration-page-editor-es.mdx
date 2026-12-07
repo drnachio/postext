@@ -591,6 +591,21 @@ repintan en esas áreas, sobre el pintado que ya tienen, y no se compara
 ninguna página. Una página pintada por áreas es, píxel a píxel, la página
 pintada entera.
 
+Tras Enter o una unión, casi todo lo que cambia son líneas que solo se han
+movido: hacia abajo o hacia arriba en su columna, o a otra página. Un área
+que contiene esas líneas lleva `from: { pageIndex, x, y }`, el lugar donde
+estaba lo que contiene, en una página del documento pintado antes. El visor
+copia esos píxeles de la pintura anterior y pinta el resto. Cuando un
+movimiento no es un número entero de píxeles del mapa de bits, la copia queda
+a menos de medio píxel, y el área se repinta en el fotograma siguiente. Un
+sistema que pinta sus propias páginas hace lo mismo con
+`paintPageAreas(page, document, canvas, areas, { scale, previous })` de
+`postext`, donde `previous(i)` da la pintura de la página `i` antes de la
+edición; devuelve en `again` lo que hay que repintar después, en una sola pintura con
+`renderPageToCanvas` y `regions`: las áreas copiadas a una fracción de píxel,
+con las áreas de al lado. Un pintor que no copia pinta un
+área con `from` como cualquier otra.
+
 Un sistema con su propio bucle usa las mismas piezas:
 
 ```js

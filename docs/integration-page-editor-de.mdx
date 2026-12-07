@@ -605,6 +605,23 @@ sie an: Die genannten Seiten werden in diesen Bereichen übermalt, auf dem
 Bild, das sie haben, und keine Seite wird verglichen. Eine Seite, die nach
 Bereich gemalt wird, ist Pixel für Pixel die ganz gemalte Seite.
 
+Nach Enter oder einem Zusammenfügen sind die meisten Änderungen Zeilen, die
+sich nur verschoben haben: in ihrer Spalte nach unten oder oben, oder auf
+eine andere Seite. Ein Bereich mit solchen Zeilen trägt
+`from: { pageIndex, x, y }`, die Stelle, an der sein Inhalt auf einer Seite
+des zuvor gemalten Dokuments stand. Der Viewer kopiert diese Pixel aus dem
+Bild davor und malt den Rest. Ist eine Verschiebung keine ganze Zahl von
+Pixeln der Bitmap, liegt die Kopie innerhalb eines halben Pixels, und der
+Bereich wird im nächsten Frame neu gemalt. Ein Host, der seine Seiten selbst
+malt, macht dasselbe mit
+`paintPageAreas(page, document, canvas, areas, { scale, previous })` aus
+`postext`, wobei `previous(i)` das Bild der Seite `i` vor der Bearbeitung
+liefert; die Funktion gibt in `again` zurück, was später in einem einzigen Malvorgang
+mit `renderPageToCanvas` und `regions` neu zu malen ist: die Bereiche, die um
+einen Bruchteil eines Pixels versetzt kopiert wurden, mit den Bereichen
+daneben. Ein Maler, der nicht kopiert, malt einen Bereich mit
+`from` wie jeden anderen.
+
 Ein Host mit eigener Schleife verwendet dieselben Teile:
 
 ```js

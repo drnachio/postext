@@ -588,6 +588,21 @@ de página). `setDocument` as recebe: as páginas indicadas são repintadas
 nessas áreas, sobre a pintura que já têm, e nenhuma página é comparada. Uma
 página pintada por área é, pixel a pixel, a página pintada inteira.
 
+Depois de Enter ou de uma junção, quase tudo o que muda são linhas que só
+se moveram: para baixo ou para cima na sua coluna, ou para outra página. Uma
+área que contém essas linhas traz `from: { pageIndex, x, y }`, o lugar onde
+estava o que ela contém, numa página do documento pintado antes. O
+visualizador copia esses pixels da pintura anterior e pinta o resto. Quando
+um movimento não é um número inteiro de pixels do bitmap, a cópia fica a
+menos de meio pixel, e a área é repintada no quadro seguinte. Um sistema que
+pinta as próprias páginas faz o mesmo com
+`paintPageAreas(page, document, canvas, areas, { scale, previous })` do
+`postext`, em que `previous(i)` dá a pintura da página `i` antes da edição;
+a função devolve em `again` o que repintar depois, numa só pintura com
+`renderPageToCanvas` e `regions`: as áreas copiadas a uma fração de pixel,
+com as áreas ao lado. Um pintor que não copia pinta uma área
+com `from` como qualquer outra.
+
 Um sistema com ciclo próprio usa as mesmas peças:
 
 ```js
