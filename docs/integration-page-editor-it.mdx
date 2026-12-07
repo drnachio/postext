@@ -486,11 +486,27 @@ Nelle verifiche sui libri della vetrina, sulla guida e sulle ricette del
 Ricettario con pagine composte, nessuna previsione si è discostata dalla
 build.
 
+Anche Invio, un’interruzione di riga e il tasto che unisce due paragrafi
+(Backspace all’inizio di uno, Canc alla fine del precedente) vengono
+impaginati in anticipo. Dove i paragrafi che toccano stanno interi in una
+colonna che ha ancora spazio per ciò che li segue, quei paragrafi vengono
+impaginati di nuovo e il resto della colonna scende o sale. Dove delle righe
+passerebbero nella colonna o nella pagina successiva, o ne tornerebbero, il
+capitolo viene costruito intero nel thread della pagina, come lo costruirà
+il worker, quando quella build sta in un budget di tempo (14 ms per
+impostazione predefinita, così la build e il suo disegno cadono nel frame
+del tasto). Ogni build intera viene cronometrata, le prime mentre la pagina
+è inattiva, e la successiva si fa solo quando la parte lenta delle ultime
+(il tempo per pagina, moltiplicato per le pagine del capitolo) sta nel
+budget. Un tasto la cui build non ci starebbe, e che la sua colonna non può
+accogliere, viene rifiutato prima di impaginare qualsiasi cosa, e aspetta il
+worker come farebbe senza la previsione. Vengono ridisegnate solo le pagine
+che differiscono da quelle mostrate, così l’impaginazione dello stesso testo
+nel worker non disegna nulla. Un incolla o un rilascio vengono impaginati in
+anticipo allo stesso modo.
+
 Un tasto aspetta il worker:
 
-- quando è Invio, un’interruzione di riga, un incolla o un rilascio, o porta
-  un ritorno a capo;
-- quando il suo intervallo si estende su più di una riga del Markdown;
 - mentre le pagine sono indietro rispetto al testo, si sta impaginando un
   nuovo progetto grafico o si stanno caricando dei font (un carattere che
   nessun testo precedente aveva);
@@ -506,7 +522,7 @@ Un tasto aspetta il worker:
   <tbody>
     <tr>
       <td><code>'edit'</code></td>
-      <td>Non è un cambiamento dentro una sola riga di testo (contiene un ritorno a capo, oppure sta nel front matter)</td>
+      <td>Sta nel front matter, oppure contiene un ritorno carrello</td>
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
@@ -522,7 +538,7 @@ Un tasto aspetta il worker:
     </tr>
     <tr>
       <td><code>'structure'</code></td>
-      <td>Dopo la modifica il testo non è più quel solo paragrafo (un marcatore digitato al suo inizio, come <code>#</code> o <code>-</code>)</td>
+      <td>Dopo la modifica il testo non è più quel solo paragrafo (un marcatore digitato al suo inizio, come <code>#</code> o <code>-</code>), oppure è Invio o un’unione in un elenco, le cui voci successive vengono rinumerate</td>
     </tr>
     <tr>
       <td><code>'lines'</code></td>
@@ -532,8 +548,21 @@ Un tasto aspetta il worker:
       <td><code>'column'</code></td>
       <td>Cambia come finisce una riga che chiude una colonna, o sposta il richiamo di una nota in un’altra colonna</td>
     </tr>
+    <tr>
+      <td><code>'pages'</code></td>
+      <td>È Invio o un’unione che porta righe in un’altra colonna o pagina, o ne riporta indietro alcune, o che sta in una pagina con un elemento flottante, una nota o dei numeri nel margine, quando non si fa nessuna build intera (<code>budget: 0</code>)</td>
+    </tr>
+    <tr>
+      <td><code>'budget'</code></td>
+      <td>È Invio o un’unione che la sua colonna non può accogliere, in un capitolo di cui non si sa se la build intera sta nel budget: non ne è stata ancora cronometrata nessuna, oppure le ultime, moltiplicate per le pagine del capitolo, richiedono di più</td>
+    </tr>
   </tbody>
 </table>
+
+Invio e un’unione che la loro colonna non può accogliere vengono costruiti
+con il capitolo intero quando quella build sta nel budget, quindi il loro
+motivo è `'budget'` quando non ci sta, e quello della colonna solo quando
+non si fa nessuna build intera.
 
 Nemmeno il lettering dei fumetti e le celle delle tabelle vengono impaginati
 in anticipo.
@@ -585,13 +614,22 @@ viewer.on('edit', async (e) => {
 });
 ```
 
-`createLayoutAhead({ content, config, cache })` accetta il contenuto che
-riceve la build a parte il suo Markdown (le risorse, la continuazione,
+`createLayoutAhead({ content, config, cache, budget })` accetta il contenuto
+che riceve la build a parte il suo Markdown (le risorse, la continuazione,
 l’impaginazione per la modifica) e il progetto grafico; creane una nuova
-quando l’uno o l’altro cambiano. `ahead.edit(document, markdown, { start, end, text })` accetta il
-documento impaginato da `markdown` e una sua modifica, e restituisce `{ document, markdown, paint }` oppure
-`{ document: null, refused }`. Il documento restituito condivide ogni
-pagina, blocco e riga che la modifica non ha spostato.
+quando l’uno o l’altro cambiano. `budget` è il tempo, in millisecondi, che
+Invio e un’unione possono spendere per costruire il capitolo intero nel
+thread della pagina (14 per impostazione predefinita; con 0, mai). Abbassalo
+su un dispositivo lento, o dove la pagina web ha altro lavoro nel frame di
+un tasto. Le prime build intere vengono cronometrate quando una modifica che
+non cambia nulla prepara il paragrafo del cursore, quindi fai questa
+chiamata mentre la pagina è inattiva.
+`ahead.edit(document, markdown, { start, end, text })` accetta il documento
+impaginato da `markdown` e una sua modifica, e restituisce
+`{ document, markdown, paint }` oppure `{ document: null, refused }`, con
+`whole: true` quando il capitolo è stato costruito intero. Il documento
+restituito condivide ogni pagina, blocco e riga che la modifica non ha
+spostato.
 
 ## Salvataggio
 
@@ -717,7 +755,7 @@ Misurati in Chrome 158 su un Apple M4, con le verifiche del repository
       <td>da 83 a 110 ms</td>
     </tr>
     <tr>
-      <td>L’editor di pagina, da Invio in mezzo a un paragrafo al frame che mostra i due paragrafi, e dal Backspace che li riunisce, su un capitolo di 4 pagine</td>
+      <td>L’editor di pagina, da Invio in mezzo a un paragrafo al frame che mostra i due paragrafi, e dal Backspace che li riunisce, su un capitolo di 4 pagine, quando entrambi aspettano il worker</td>
       <td>6,7 ms e 6,0 ms di mediana</td>
     </tr>
     <tr>
@@ -731,6 +769,14 @@ Misurati in Chrome 158 su un Apple M4, con le verifiche del repository
     <tr>
       <td>Gli stessi due tasti sul capitolo di 4 pagine, in una pagina web che chiede un frame a ogni aggiornamento dello schermo</td>
       <td>28,0 ms e 24,0 ms di mediana</td>
+    </tr>
+    <tr>
+      <td>L’editor di pagina, Invio e il Backspace che riunisce i due paragrafi, impaginati in anticipo, sul capitolo di 7 pagine (60 per ciascuno, in cinque punti), dal tasto alle pagine disegnate</td>
+      <td>13,2 ms e 14,3 ms di mediana, 21,3 ms e 19,9 ms al 95º percentile (15,2 e 16,2, 28,8 e 26,6 quando aspettano il worker)</td>
+    </tr>
+    <tr>
+      <td>Gli stessi due tasti su un servizio di cinque pagine composte</td>
+      <td>21,6 ms e 21,6 ms di mediana (33,1 e 33,9 quando aspettano il worker)</td>
     </tr>
     <tr>
       <td>L’editor di pagina, da un tasto al frame che ne mostra la lettera, su un capitolo di 27 pagine: i tasti impaginati in anticipo (194 su 200)</td>
@@ -772,22 +818,27 @@ accorcia questo tempo per i tasti che lasciano il paragrafo sulle stesse
 righe, che sono la maggior parte. Impagina il paragrafo nel thread della
 pagina con `createLayoutAhead` di `postext`, ne disegna l’area e lascia che
 l’impaginazione del worker lo confermi. Un tasto che aggiunge o toglie una
-riga, Invio e un titolo aspettano il worker. Un paragrafo che il motore ha
-composto con una riga in più o in meno per pareggiare la sua colonna viene
-impaginato in anticipo con quella riga, e aspetta il worker quando non la
-tiene più. In entrambi i casi, impagina il capitolo che si sta scrivendo e
-non il libro intero, e dai alle build del worker una `tapesKey`, così ognuna
-parte dalla precedente.
+riga, e un tasto in un titolo, aspettano il worker. Un paragrafo che il
+motore ha composto con una riga in più o in meno per pareggiare la sua
+colonna viene impaginato in anticipo con quella riga, e aspetta il worker
+quando non la tiene più. In entrambi i casi, impagina il capitolo che si sta
+scrivendo e non il libro intero, e dai alle build del worker una `tapesKey`,
+così ognuna parte dalla precedente.
 
-Invio e il tasto che unisce due paragrafi aspettano sempre il worker, e
-quanto dipende da che cos’altro fa la pagina web. Dopo un tasto, Chrome
-trattiene la risposta di un worker fino alla fine del frame successivo
-quando la pagina chiede un frame a ogni aggiornamento dello schermo, come
-fanno un ciclo di `requestAnimationFrame` o un’animazione CSS in corso.
-L’impaginazione viene allora disegnata un frame più tardi: 28 ms contro 7 ms
-nella tabella. Lascia ferma la pagina mentre qualcuno scrive. Per questo il
-cursore del visualizzatore lampeggia con un timer, e porta la classe
-`pv-off` finché non è disegnato.
+Invio e il tasto che unisce due paragrafi vengono impaginati in anticipo
+nella loro colonna, oppure con una build del capitolo intero nel thread
+della pagina quando quella build sta nel budget. Quella build richiede più o
+meno quanto quella del worker e risparmia l’andata e il ritorno dal worker.
+Su un capitolo la cui build richiede di più aspettano il worker.
+
+Quanto aspetta un tasto che aspetta il worker dipende da che cos’altro fa la
+pagina web. Dopo un tasto, Chrome trattiene la risposta di un worker fino
+alla fine del frame successivo quando la pagina chiede un frame a ogni
+aggiornamento dello schermo, come fanno un ciclo di `requestAnimationFrame`
+o un’animazione CSS in corso. L’impaginazione viene allora disegnata un
+frame più tardi: 28 ms contro 7 ms nella tabella. Lascia ferma la pagina
+mentre qualcuno scrive. Per questo il cursore del visualizzatore lampeggia
+con un timer, e porta la classe `pv-off` finché non è disegnato.
 
 Anche scrivere nel DOM della pagina web stessa nell’evento `change` costa
 parte di un frame: con un contatore di parole scritto lì, i due tasti
@@ -795,8 +846,8 @@ vengono disegnati in 13,9 ms e 13,2 ms sul capitolo di 4 pagine. Scritto
 nell’evento `layout`, che arriva con le pagine, il contatore viene disegnato
 nel loro frame e i tasti impiegano quanto su una pagina ferma.
 
-Dopo Invio o il tasto che unisce, il worker impagina un capitolo lungo dalla
-pagina che precede il tasto fino alla prima pagina che esce com’era, e
+Dopo Invio o il tasto che unisce su un capitolo lungo, il worker lo impagina
+dalla pagina che precede il tasto fino alla prima pagina che esce com’era, e
 prende le successive dall’impaginazione precedente. Nel capitolo di 27
 pagine i due tasti vengono disegnati in 21,3 ms a un quinto del capitolo, in
 31,8 ms a metà e in 22,5 ms a quattro quinti.

@@ -477,11 +477,26 @@ o mesmo número de linhas, da mesma altura. Nas verificações sobre os livros
 de demonstração, o guia e as receitas de páginas compostas, nenhuma
 previsão diferiu da construção.
 
+Enter, uma quebra de linha e a tecla que junta dois parágrafos (Backspace no
+início de um, Delete no fim do anterior) também são diagramados de antemão.
+Onde os parágrafos que eles tocam estão inteiros em uma coluna que ainda tem
+espaço para o que vem depois deles, esses parágrafos são diagramados de novo
+e o resto da coluna desce ou sobe. Onde linhas passariam para a coluna ou a
+página seguinte, ou voltariam dela, o capítulo é construído inteiro na
+thread da página, como o worker vai construí-lo, quando essa construção cabe
+em um orçamento de tempo (14 ms por padrão, para que a construção e a sua
+pintura caiam no quadro da tecla). Cada construção inteira é cronometrada,
+as primeiras enquanto a página está parada, e a seguinte só é feita quando a
+parte lenta das últimas (o tempo por página, multiplicado pelas páginas do
+capítulo) cabe no orçamento. Uma tecla cuja construção não caberia, e que a
+sua coluna não comporta, é recusada antes de qualquer diagramação, e espera
+pelo worker como esperaria sem a previsão. Só as páginas que diferem das
+mostradas são pintadas de novo, então a diagramação do mesmo texto no worker
+não pinta nada. Uma colagem ou um arraste solto são diagramados de antemão
+do mesmo jeito.
+
 Uma tecla espera pelo worker:
 
-- quando é Enter, uma quebra de linha, uma colagem ou um arraste solto, ou
-  traz uma quebra de linha;
-- quando o seu intervalo abrange mais de uma linha do Markdown;
 - enquanto as páginas estão atrás do texto, um design novo está sendo
   diagramado ou fontes estão sendo carregadas (um caractere que nenhum texto
   anterior tinha);
@@ -497,7 +512,7 @@ Uma tecla espera pelo worker:
   <tbody>
     <tr>
       <td><code>'edit'</code></td>
-      <td>Não é uma mudança dentro de uma só linha de texto (contém uma quebra de linha, ou está no front matter)</td>
+      <td>Está no front matter, ou contém um retorno de carro</td>
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
@@ -513,7 +528,7 @@ Uma tecla espera pelo worker:
     </tr>
     <tr>
       <td><code>'structure'</code></td>
-      <td>Depois da edição, o texto já não é aquele único parágrafo (um marcador digitado no seu início, como <code>#</code> ou <code>-</code>)</td>
+      <td>Depois da edição, o texto já não é aquele único parágrafo (um marcador digitado no seu início, como <code>#</code> ou <code>-</code>), ou é Enter ou uma junção dentro de uma lista, cujos itens seguintes são numerados de novo</td>
     </tr>
     <tr>
       <td><code>'lines'</code></td>
@@ -523,8 +538,21 @@ Uma tecla espera pelo worker:
       <td><code>'column'</code></td>
       <td>Muda como termina uma linha que fecha uma coluna, ou leva a chamada de uma nota para outra coluna</td>
     </tr>
+    <tr>
+      <td><code>'pages'</code></td>
+      <td>É Enter ou uma junção que leva linhas para outra coluna ou página, ou traz algumas de volta dela, ou que está em uma página com um flutuante, uma nota ou números na margem, quando nenhuma construção inteira é feita (<code>budget: 0</code>)</td>
+    </tr>
+    <tr>
+      <td><code>'budget'</code></td>
+      <td>É Enter ou uma junção que a sua coluna não comporta, em um capítulo do qual não se sabe se a construção inteira cabe no orçamento: nenhuma foi cronometrada ainda, ou as últimas, multiplicadas pelas páginas do capítulo, levam mais tempo</td>
+    </tr>
   </tbody>
 </table>
+
+Enter e uma junção que a coluna deles não comporta são construídos com o
+capítulo inteiro quando essa construção cabe no orçamento, então o motivo
+deles é `'budget'` quando ela não cabe, e o da coluna só quando nenhuma
+construção inteira é feita.
 
 O letreiramento de quadrinhos e as células de tabela também não são
 diagramados de antemão.
@@ -575,14 +603,20 @@ viewer.on('edit', async (e) => {
 });
 ```
 
-`createLayoutAhead({ content, config, cache })` recebe o conteúdo dado à
-construção, fora o seu Markdown (os recursos, a continuação, a diagramação
-para edição), e o design; crie um novo quando qualquer um dos dois mudar.
+`createLayoutAhead({ content, config, cache, budget })` recebe o conteúdo
+dado à construção, fora o seu Markdown (os recursos, a continuação, a
+diagramação para edição), e o design; crie um novo quando qualquer um dos
+dois mudar. `budget` é o tempo, em milissegundos, que Enter e uma junção
+podem gastar construindo o capítulo inteiro na thread da página (14 por
+padrão; com 0, nunca). Diminua-o em um dispositivo lento, ou onde a página
+web tem outro trabalho no quadro de uma tecla. As primeiras construções
+inteiras são cronometradas quando uma edição que não muda nada prepara o
+parágrafo do cursor, então faça essa chamada enquanto a página está parada.
 `ahead.edit(document, markdown, { start, end, text })` recebe o documento
 diagramado a partir de `markdown` e uma edição dele, e responde
-`{ document, markdown, paint }` ou `{ document: null, refused }`. O
-documento devolvido compartilha cada página, bloco e linha que a edição não
-moveu.
+`{ document, markdown, paint }` ou `{ document: null, refused }`, com
+`whole: true` quando o capítulo foi construído inteiro. O documento
+devolvido compartilha cada página, bloco e linha que a edição não moveu.
 
 ## Salvar
 
@@ -702,7 +736,7 @@ Medidos no Chrome 158 em um Apple M4, com as verificações do repositório
       <td>83 a 110 ms</td>
     </tr>
     <tr>
-      <td>O editor de páginas, de Enter no meio de um parágrafo até o quadro que mostra os dois parágrafos, e do Backspace que os junta de novo, em um capítulo de 4 páginas</td>
+      <td>O editor de páginas, de Enter no meio de um parágrafo até o quadro que mostra os dois parágrafos, e do Backspace que os junta de novo, em um capítulo de 4 páginas, quando as duas esperam pelo worker</td>
       <td>6,7 ms e 6,0 ms na mediana</td>
     </tr>
     <tr>
@@ -716,6 +750,14 @@ Medidos no Chrome 158 em um Apple M4, com as verificações do repositório
     <tr>
       <td>As mesmas duas teclas no capítulo de 4 páginas, em uma página web que pede um quadro a cada atualização da tela</td>
       <td>28,0 ms e 24,0 ms na mediana</td>
+    </tr>
+    <tr>
+      <td>O editor de páginas, Enter e o Backspace que junta de novo os dois parágrafos, diagramados de antemão, no capítulo de 7 páginas (60 de cada, em cinco lugares), da tecla até as páginas pintadas</td>
+      <td>13,2 ms e 14,3 ms na mediana, 21,3 ms e 19,9 ms no percentil 95 (15,2 e 16,2, 28,8 e 26,6 quando esperam pelo worker)</td>
+    </tr>
+    <tr>
+      <td>As mesmas duas teclas em uma reportagem de cinco páginas compostas</td>
+      <td>21,6 ms e 21,6 ms na mediana (33,1 e 33,9 quando esperam pelo worker)</td>
     </tr>
     <tr>
       <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, em um capítulo de 27 páginas: as teclas diagramadas de antemão (194 de 200)</td>
@@ -750,27 +792,32 @@ molduras. `node e2e/keys.mjs` em `packages/postext-viewer` roda de novo as
 medições das teclas.
 
 Um sistema que aplica ele mesmo as edições tem uma diagramação do capítulo
-entre uma tecla e a letra dela: um ou dois quadros a 60 Hz em um capítulo
-de tamanho comum, mais em um muito longo. O editor de páginas encurta isso
-para as teclas que deixam o parágrafo nas mesmas linhas, que são a maioria.
-Ele diagrama o parágrafo na thread da página com `createLayoutAhead`, do
+entre uma tecla e a letra dela: um ou dois quadros a 60 Hz em um capítulo de
+tamanho comum, mais em um muito longo. O editor de páginas encurta isso para
+as teclas que deixam o parágrafo nas mesmas linhas, que são a maioria. Ele
+diagrama o parágrafo na thread da página com `createLayoutAhead`, do
 `postext`, pinta a área dele e deixa a diagramação do worker confirmar. Uma
-tecla que acrescenta ou tira uma linha, Enter e um título esperam pelo worker. Um
-parágrafo que o motor compôs com uma linha a mais ou a menos para igualar a
-sua coluna é diagramado com antecedência com essa linha, e espera pelo
-worker quando deixa de tê-la. Nos dois casos,
-diagrame o capítulo que está sendo escrito e não o livro inteiro, e dê às
-diagramações do worker um `tapesKey`, para que cada uma parta da anterior.
+tecla que acrescenta ou tira uma linha, e uma tecla em um título, esperam
+pelo worker. Um parágrafo que o motor compôs com uma linha a mais ou a menos
+para igualar a sua coluna é diagramado com antecedência com essa linha, e
+espera pelo worker quando deixa de tê-la. Nos dois casos, diagrame o
+capítulo que está sendo escrito e não o livro inteiro, e dê às diagramações
+do worker um `tapesKey`, para que cada uma parta da anterior.
 
-Enter e a tecla que junta dois parágrafos sempre esperam pelo worker, e
-quanto tempo depende do que mais a página web faz. Depois de uma tecla, o
-Chrome segura a resposta de um worker até o quadro seguinte terminar quando
-a página pede um quadro a cada atualização da tela, como fazem um laço de
-`requestAnimationFrame` ou uma animação CSS em andamento. A diagramação é
-então pintada um quadro mais tarde: 28 ms contra 7 ms na tabela. Deixe a
-página parada enquanto alguém digita. Por isso o cursor do visualizador
-pisca com um temporizador, e leva a classe `pv-off` enquanto não é
-desenhado.
+Enter e a tecla que junta dois parágrafos são diagramados de antemão na sua
+coluna, ou por uma construção do capítulo inteiro na thread da página quando
+essa construção cabe no orçamento. Essa construção leva mais ou menos o que
+leva a do worker e poupa a ida até o worker e a volta. Em um capítulo cuja
+construção leva mais tempo, eles esperam pelo worker.
+
+Quanto tempo espera uma tecla que espera pelo worker depende do que mais a
+página web faz. Depois de uma tecla, o Chrome segura a resposta de um worker
+até o quadro seguinte terminar quando a página pede um quadro a cada
+atualização da tela, como fazem um laço de `requestAnimationFrame` ou uma
+animação CSS em andamento. A diagramação é então pintada um quadro mais
+tarde: 28 ms contra 7 ms na tabela. Deixe a página parada enquanto alguém
+digita. Por isso o cursor do visualizador pisca com um temporizador, e leva
+a classe `pv-off` enquanto não é desenhado.
 
 Escrever no DOM da própria página web no evento `change` também custa parte
 de um quadro: com um contador de palavras escrito ali, as duas teclas são
@@ -778,9 +825,9 @@ pintadas em 13,9 ms e 13,2 ms no capítulo de 4 páginas. Escrito no evento
 `layout`, que chega com as páginas, o contador é pintado no quadro delas e
 as teclas levam o mesmo que em uma página parada.
 
-Depois de Enter ou da tecla que une, o worker diagrama um capítulo longo da
-página anterior à tecla até a primeira página que sai como estava, e toma
-as seguintes da diagramação anterior. No capítulo de 27
+Depois de Enter ou da tecla que une em um capítulo longo, o worker o
+diagrama da página anterior à tecla até a primeira página que sai como
+estava, e toma as seguintes da diagramação anterior. No capítulo de 27
 páginas as duas teclas são pintadas em 21,3 ms a um quinto do capítulo, em
 31,8 ms na metade e em 22,5 ms a quatro quintos.
 

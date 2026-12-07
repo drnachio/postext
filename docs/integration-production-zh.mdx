@@ -105,7 +105,7 @@ export const metadata = {
 
 - **有人在工作时，排这一章，不要排整本书**。排版时间随所排内容的长度增长：5页20 ms，39页83到110 ms。书的每一章都带着整本书的`continuation`和`outline`来排（见[书的各章](/zh/docs/integration-books#书的各章)）。编辑用的构建里省掉`outline`，每按一个键都要为这一章的目录多排一遍：在指南里一个八页的章上，是4遍对3遍（#1813）。
 - **在worker中排版**。在网页线程上排100 ms，就是用户看得出的一帧掉帧。`createLayoutWorker`让网页保持响应，`tapesKey`让每次构建从上一次的结果出发（见[在worker中排版](/zh/docs/integration-books#在worker中排版)）。
-- **有人打字时，让网页保持静止**。每次屏幕刷新都请求一帧的网页（`requestAnimationFrame`循环、正在运行的CSS动画），会让Chrome把worker的回答压到下一帧：在静止的网页上Enter用6.7 ms，这时用28.0 ms。查看器的光标因此用定时器闪烁；改用CSS动画时，同样的Enter用28.2 ms，而不是9.6 ms（#1803）。
+- **有人打字时，让网页保持静止**。每次屏幕刷新都请求一帧的网页（`requestAnimationFrame`循环、正在运行的CSS动画），会让Chrome把worker的回答压到下一帧：在静止的网页上等worker的Enter用6.7 ms，这时用28.0 ms。查看器的光标因此用定时器闪烁；改用CSS动画时，同样的Enter用28.2 ms，而不是9.6 ms（#1803）。
 - **在`layout`里写宿主系统的DOM，不要在`change`里写**。在#1824的测量中，宿主系统在页面编辑器的`change`事件里写自己的DOM，中位数多花5到10 ms，第95百分位多花7到18 ms；改在`layout`里写，它就和页面在同一帧里绘制。
 - **保留配置对象**。构建时会把配置和它的文本比较，所以就地修改过的配置要重新解析。每次构建都重建这个对象的宿主系统，每次都要付出解析的开销。
 - **允许断行器运行**。内容安全策略里没有`'wasm-unsafe-eval'`时，每个段落都交给TypeScript断行器。页面一样，排版更慢。

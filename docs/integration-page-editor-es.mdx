@@ -479,11 +479,27 @@ de después da las mismas líneas, con la misma altura. En las comprobaciones
 sobre los libros de muestra, la guía y las recetas con páginas compuestas del
 Recetario, ninguna previsión se apartó de la compilación.
 
+Intro, un salto de línea y la tecla que une dos párrafos (Retroceso al
+principio de uno, Supr al final del anterior) también se maquetan por
+adelantado. Donde los párrafos que tocan están enteros en una columna a la
+que aún le queda sitio para lo que los sigue, esos párrafos se vuelven a
+maquetar y el resto de la columna baja o sube. Donde las líneas pasarían a
+la columna o la página siguiente, o volverían de ella, el capítulo se
+compila entero en el hilo de la página, como lo compilará el worker, cuando
+esa compilación cabe en un presupuesto de tiempo (14 ms por defecto, para
+que la compilación y su pintado caigan en el fotograma de la tecla). Cada
+compilación entera se cronometra, las primeras mientras la página está
+ociosa, y la siguiente solo se hace cuando la parte lenta de las últimas (el
+tiempo por página, multiplicado por las páginas del capítulo) cabe en el
+presupuesto. Una tecla cuya compilación no cabría, y que su columna no puede
+asumir, se rechaza antes de maquetar nada, y espera al worker como lo haría
+sin la previsión. Solo se vuelven a pintar las páginas que difieren de las
+que se muestran, así que la maquetación del mismo texto en el worker no
+pinta nada. Un pegado o un soltar se maquetan por adelantado de la misma
+manera.
+
 Una tecla espera al worker:
 
-- cuando es Intro, un salto de línea, un pegado o un soltar, o trae un salto
-  de línea;
-- cuando su rango abarca más de una línea del Markdown;
 - mientras las páginas van por detrás del texto, se maqueta un diseño nuevo o
   se cargan fuentes (un carácter que ningún texto anterior tenía);
 - cuando la previsión la rechaza, por alguna de estas razones.
@@ -498,7 +514,7 @@ Una tecla espera al worker:
   <tbody>
     <tr>
       <td><code>'edit'</code></td>
-      <td>No es un cambio dentro de una sola línea de texto (contiene un salto de línea, o está en el frontmatter)</td>
+      <td>Está en el frontmatter, o contiene un retorno de carro</td>
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
@@ -514,7 +530,7 @@ Una tecla espera al worker:
     </tr>
     <tr>
       <td><code>'structure'</code></td>
-      <td>Tras la edición el texto ya no es ese único párrafo (un marcador tecleado al principio, como <code>#</code> o <code>-</code>)</td>
+      <td>Tras la edición el texto ya no es ese único párrafo (un marcador tecleado al principio, como <code>#</code> o <code>-</code>), o es Intro o una unión dentro de una lista, cuyos elementos posteriores se vuelven a numerar</td>
     </tr>
     <tr>
       <td><code>'lines'</code></td>
@@ -524,8 +540,21 @@ Una tecla espera al worker:
       <td><code>'column'</code></td>
       <td>Cambia cómo termina una línea que cierra una columna, o lleva la llamada de una nota a otra columna</td>
     </tr>
+    <tr>
+      <td><code>'pages'</code></td>
+      <td>Es Intro o una unión que lleva líneas a otra columna o página, o trae algunas de vuelta de ella, o que está en una página con un flotante, una nota o números en el margen, cuando no se hace ninguna compilación entera (<code>budget: 0</code>)</td>
+    </tr>
+    <tr>
+      <td><code>'budget'</code></td>
+      <td>Es Intro o una unión que su columna no puede asumir, en un capítulo del que no se sabe si su compilación entera cabe en el presupuesto: aún no se ha cronometrado ninguna, o las últimas, multiplicadas por las páginas del capítulo, tardan más</td>
+    </tr>
   </tbody>
 </table>
+
+Intro y una unión que su columna no puede asumir se compilan enteros cuando
+esa compilación cabe en el presupuesto, así que su razón es `'budget'`
+cuando no cabe, y la de la columna solo cuando no se hace ninguna
+compilación entera.
 
 La rotulación de los cómics y las celdas de las tablas tampoco se maquetan
 por adelantado.
@@ -577,14 +606,22 @@ viewer.on('edit', async (e) => {
 });
 ```
 
-`createLayoutAhead({ content, config, cache })` recibe el contenido que se da
-a la compilación salvo su Markdown (los recursos, la continuación, la
-maquetación de edición) y el diseño; crea uno nuevo cuando cambia cualquiera
-de los dos. `ahead.edit(document, markdown, { start, end, text })` recibe el
-documento maquetado a partir de `markdown` y una edición de este, y devuelve
-`{ document, markdown, paint }` o `{ document: null, refused }`. El documento
-que devuelve comparte todas las páginas, bloques y líneas que la edición no
-ha movido.
+`createLayoutAhead({ content, config, cache, budget })` recibe el contenido
+que se da a la compilación salvo su Markdown (los recursos, la continuación,
+la maquetación de edición) y el diseño; crea uno nuevo cuando cambia
+cualquiera de los dos. `budget` es el tiempo, en milisegundos, que Intro y
+una unión pueden dedicar a compilar el capítulo entero en el hilo de la
+página (14 por defecto; con 0, nunca). Bájalo en un dispositivo lento, o
+donde la página web tenga otro trabajo en el fotograma de una tecla. Las
+primeras compilaciones enteras se cronometran cuando una edición que no
+cambia nada prepara el párrafo del cursor, así que haz esa llamada mientras
+la página está ociosa.
+`ahead.edit(document, markdown, { start, end, text })` recibe el documento
+maquetado a partir de `markdown` y una edición de este, y devuelve
+`{ document, markdown, paint }` o `{ document: null, refused }`, con
+`whole: true` cuando el capítulo se compiló entero. El documento que
+devuelve comparte todas las páginas, bloques y líneas que la edición no ha
+movido.
 
 ## Guardar
 
@@ -707,7 +744,7 @@ Medidos en Chrome 158 en un Apple M4, con las comprobaciones del repositorio
       <td>de 83 a 110 ms</td>
     </tr>
     <tr>
-      <td>El editor de páginas, de Intro en mitad de un párrafo al fotograma que muestra los dos párrafos, y del Retroceso que los vuelve a unir, en un capítulo de 4 páginas</td>
+      <td>El editor de páginas, de Intro en mitad de un párrafo al fotograma que muestra los dos párrafos, y del Retroceso que los vuelve a unir, en un capítulo de 4 páginas, cuando las dos esperan al worker</td>
       <td>6,7 ms y 6,0 ms de mediana</td>
     </tr>
     <tr>
@@ -721,6 +758,14 @@ Medidos en Chrome 158 en un Apple M4, con las comprobaciones del repositorio
     <tr>
       <td>Las mismas dos teclas en el capítulo de 4 páginas, en una página web que pide un fotograma en cada refresco de la pantalla</td>
       <td>28,0 ms y 24,0 ms de mediana</td>
+    </tr>
+    <tr>
+      <td>El editor de páginas, Intro y el Retroceso que vuelve a unir los dos párrafos, maquetados por adelantado, en el capítulo de 7 páginas (60 de cada uno, en cinco lugares), de la tecla a las páginas pintadas</td>
+      <td>13,2 ms y 14,3 ms de mediana, 21,3 ms y 19,9 ms en el percentil 95 (15,2 y 16,2, 28,8 y 26,6 cuando esperan al worker)</td>
+    </tr>
+    <tr>
+      <td>Las mismas dos teclas en un reportaje de cinco páginas compuestas</td>
+      <td>21,6 ms y 21,6 ms de mediana (33,1 y 33,9 cuando esperan al worker)</td>
     </tr>
     <tr>
       <td>El editor de páginas, de una tecla al fotograma que muestra su letra, en un capítulo de 27 páginas: las teclas maquetadas por adelantado (194 de 200)</td>
@@ -760,23 +805,29 @@ capítulo de longitud corriente, más en uno muy largo. El editor de páginas
 acorta ese tiempo para las teclas que dejan su párrafo en las mismas líneas,
 que son la mayoría. Maqueta el párrafo en el hilo de la página con
 `createLayoutAhead`, de `postext`, pinta su zona y deja que la maquetación
-del worker lo confirme. Una tecla que añade o quita una línea, Intro y un
-encabezado esperan al worker. Un párrafo que el motor compuso con una línea
-más o una menos para igualar su columna se maqueta por adelantado con esa
-línea, y espera al worker cuando deja de tenerla. En los dos casos, maqueta
-el capítulo que se está escribiendo y no el libro entero, y da a las
+del worker lo confirme. Una tecla que añade o quita una línea, y una tecla
+en un encabezado, esperan al worker. Un párrafo que el motor compuso con una
+línea más o una menos para igualar su columna se maqueta por adelantado con
+esa línea, y espera al worker cuando deja de tenerla. En los dos casos,
+maqueta el capítulo que se está escribiendo y no el libro entero, y da a las
 compilaciones del worker un `tapesKey` para que cada una parta de la
 anterior.
 
-Intro y la tecla que une dos párrafos esperan siempre al worker, y cuánto
-depende de lo que haga además la página web. Tras una tecla, Chrome retiene
-la respuesta de un worker hasta que termina el fotograma siguiente cuando la
-página pide un fotograma en cada refresco de la pantalla, como hacen un
-bucle de `requestAnimationFrame` o una animación CSS en marcha. La
-maquetación se pinta entonces un fotograma más tarde: 28 ms frente a 7 ms en
-la tabla. Deja quieta la página mientras alguien escribe. Por eso el cursor
-del visor parpadea con un temporizador, y lleva la clase `pv-off` mientras
-no se dibuja.
+Intro y la tecla que une dos párrafos se maquetan por adelantado en su
+columna, o con una compilación del capítulo entero en el hilo de la página
+cuando esa compilación cabe en el presupuesto. Esa compilación tarda más o
+menos lo que la del worker y se ahorra el viaje de ida y vuelta al worker.
+En un capítulo cuya compilación tarda más esperan al worker.
+
+Cuánto espera una tecla que espera al worker depende de lo que haga además
+la página web. Tras una tecla, Chrome retiene la respuesta de un worker
+hasta que termina el fotograma siguiente cuando la página pide un fotograma
+en cada refresco de la pantalla, como hacen un bucle de
+`requestAnimationFrame` o una animación CSS en marcha. La maquetación se
+pinta entonces un fotograma más tarde: 28 ms frente a 7 ms en la tabla. Deja
+quieta la página mientras alguien escribe. Por eso el cursor del visor
+parpadea con un temporizador, y lleva la clase `pv-off` mientras no se
+dibuja.
 
 Escribir en el DOM de la propia página web en el evento `change` cuesta
 también parte de un fotograma: con un contador de palabras escrito ahí, las
@@ -785,11 +836,11 @@ Escrito en el evento `layout`, que llega con las páginas, el contador se
 pinta en el fotograma de estas y las teclas tardan lo mismo que en una
 página quieta.
 
-Tras Intro o la tecla que une, el worker maqueta un capítulo largo desde la
-página anterior a la tecla hasta la primera página que sale como estaba, y
-toma las siguientes de la maquetación anterior. En el capítulo de 27 páginas
-las dos teclas se pintan en 21,3 ms a un quinto del capítulo, en 31,8 ms a la
-mitad y en 22,5 ms a cuatro quintos.
+Tras Intro o la tecla que une en un capítulo largo, el worker lo maqueta
+desde la página anterior a la tecla hasta la primera página que sale como
+estaba, y toma las siguientes de la maquetación anterior. En el capítulo de
+27 páginas las dos teclas se pintan en 21,3 ms a un quinto del capítulo, en
+31,8 ms a la mitad y en 22,5 ms a cuatro quintos.
 
 Lo que una aplicación entera debe prever, con estas cifras, está en
 [Producción](/es/docs/integration-production#rendimiento).

@@ -489,11 +489,28 @@ lignes du document et que la tranche d’après en donne autant, aussi hautes.
 Dans les vérifications sur les livres vitrines, le guide et les recettes
 composées des Recettes, aucune prévision n’a différé de la construction.
 
+Entrée, un saut de ligne et la touche qui réunit deux paragraphes (Retour
+arrière au début de l’un, Suppr à la fin du précédent) sont aussi mis en
+page par anticipation. Là où les paragraphes qu’ils touchent tiennent
+entiers dans une colonne qui a encore de la place pour ce qui les suit, ces
+paragraphes sont remis en page et le reste de la colonne descend ou remonte.
+Là où des lignes passeraient dans la colonne ou la page suivante, ou en
+reviendraient, le chapitre est construit entier sur le fil de la page, comme
+le worker le construira, quand cette construction tient dans un budget de
+temps (14 ms par défaut, pour que la construction et sa peinture tombent
+dans l’image de la touche). Chaque construction entière est chronométrée,
+les premières pendant que la page est inactive, et la suivante n’est faite
+que si le haut de la fourchette des dernières (le temps par page, multiplié
+par les pages du chapitre) tient dans le budget. Une touche dont la
+construction ne tiendrait pas, et que sa colonne ne peut pas absorber, est
+refusée avant que rien ne soit mis en page, et attend le worker comme elle
+le ferait sans la prévision. Seules les pages qui diffèrent de celles
+affichées sont repeintes, si bien que la mise en page du même texte par le
+worker ne peint rien. Un collage ou un dépôt est mis en page par
+anticipation de la même façon.
+
 Une touche attend le worker :
 
-- quand c’est Entrée, un saut de ligne, un collage ou un dépôt, ou qu’elle
-  apporte un saut de ligne ;
-- quand sa plage s’étend sur plus d’une ligne du Markdown ;
 - pendant que les pages sont en retard sur le texte, qu’une nouvelle maquette
   est en cours de mise en page, ou que des polices sont en cours de
   chargement (un caractère qu’aucun texte ne contenait jusque-là) ;
@@ -509,7 +526,7 @@ Une touche attend le worker :
   <tbody>
     <tr>
       <td><code>'edit'</code></td>
-      <td>N’est pas un changement à l’intérieur d’une ligne de texte (elle contient un saut de ligne, ou elle est dans l’en-tête YAML)</td>
+      <td>Est dans l’en-tête YAML, ou contient un retour chariot</td>
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
@@ -525,7 +542,7 @@ Une touche attend le worker :
     </tr>
     <tr>
       <td><code>'structure'</code></td>
-      <td>Après la modification, le texte n’est plus ce seul paragraphe (une marque tapée à son début, comme <code>#</code> ou <code>-</code>)</td>
+      <td>Après la modification, le texte n’est plus ce seul paragraphe (une marque tapée à son début, comme <code>#</code> ou <code>-</code>), ou c’est Entrée ou une jonction dans une liste, dont les éléments suivants sont renumérotés</td>
     </tr>
     <tr>
       <td><code>'lines'</code></td>
@@ -535,8 +552,21 @@ Une touche attend le worker :
       <td><code>'column'</code></td>
       <td>Change la façon dont se termine une ligne qui finit une colonne, ou déplace l’appel d’une note dans une autre colonne</td>
     </tr>
+    <tr>
+      <td><code>'pages'</code></td>
+      <td>Est Entrée ou une jonction qui fait passer des lignes dans une autre colonne ou page, ou en fait revenir, ou qui se trouve sur une page avec un flottant, une note ou des numéros dans la marge, quand aucune construction entière n’est faite (<code>budget: 0</code>)</td>
+    </tr>
+    <tr>
+      <td><code>'budget'</code></td>
+      <td>Est Entrée ou une jonction que sa colonne ne peut pas absorber, dans un chapitre dont on ne sait pas si la construction entière tient dans le budget : aucune n’a encore été chronométrée, ou les dernières, multipliées par les pages du chapitre, prennent plus longtemps</td>
+    </tr>
   </tbody>
 </table>
+
+Entrée et une jonction que leur colonne ne peut pas absorber sont
+construites avec le chapitre entier quand cette construction tient dans le
+budget, si bien que leur raison est `'budget'` quand elle n’y tient pas, et
+celle de la colonne seulement quand aucune construction entière n’est faite.
 
 Le lettrage des bandes dessinées et les cellules des tableaux ne sont pas non
 plus mis en page par anticipation.
@@ -588,14 +618,22 @@ viewer.on('edit', async (e) => {
 });
 ```
 
-`createLayoutAhead({ content, config, cache })` prend le contenu que reçoit
-la construction, à part son Markdown (les ressources, la continuation, la
-mise en page d’édition), et la maquette ; créez-en un nouveau quand l’un ou
-l’autre change. `ahead.edit(document, markdown, { start, end, text })` prend
-le document mis en page à partir de `markdown` et une modification de
-celui-ci, et répond par `{ document, markdown, paint }` ou par
-`{ document: null, refused }`. Le document renvoyé partage chaque page, bloc
-et ligne que la modification n’a pas déplacés.
+`createLayoutAhead({ content, config, cache, budget })` prend le contenu que
+reçoit la construction, à part son Markdown (les ressources, la
+continuation, la mise en page d’édition), et la maquette ; créez-en un
+nouveau quand l’un ou l’autre change. `budget` est le temps, en
+millisecondes, qu’Entrée et une jonction peuvent passer à construire le
+chapitre entier sur le fil de la page (14 par défaut ; 0 jamais). Baissez-le
+sur un appareil lent, ou là où la page web a d’autres tâches dans l’image
+d’une touche. Les premières constructions entières sont chronométrées quand
+une modification qui ne change rien prépare le paragraphe du curseur, donc
+faites cet appel pendant que la page est inactive.
+`ahead.edit(document, markdown, { start, end, text })` prend le document mis
+en page à partir de `markdown` et une modification de celui-ci, et répond
+par `{ document, markdown, paint }` ou par `{ document: null, refused }`,
+avec `whole: true` quand le chapitre a été construit entier. Le document
+renvoyé partage chaque page, bloc et ligne que la modification n’a pas
+déplacés.
 
 ## Enregistrement
 
@@ -719,7 +757,7 @@ dépôt (`packages/postext-viewer/e2e`).
       <td>83 à 110 ms</td>
     </tr>
     <tr>
-      <td>L’éditeur de pages, d’Entrée au milieu d’un paragraphe à l’image qui montre les deux paragraphes, et du Retour arrière qui les réunit, sur un chapitre de 4 pages</td>
+      <td>L’éditeur de pages, d’Entrée au milieu d’un paragraphe à l’image qui montre les deux paragraphes, et du Retour arrière qui les réunit, sur un chapitre de 4 pages, quand les deux attendent le worker</td>
       <td>6,7 ms et 6,0 ms en médiane</td>
     </tr>
     <tr>
@@ -733,6 +771,14 @@ dépôt (`packages/postext-viewer/e2e`).
     <tr>
       <td>Les deux mêmes touches sur le chapitre de 4 pages, dans une page web qui demande une image à chaque rafraîchissement de l’écran</td>
       <td>28,0 ms et 24,0 ms en médiane</td>
+    </tr>
+    <tr>
+      <td>L’éditeur de pages, Entrée et le Retour arrière qui réunit les deux paragraphes, mis en page par anticipation, sur le chapitre de 7 pages (60 de chaque, à cinq endroits), de la touche aux pages peintes</td>
+      <td>13,2 ms et 14,3 ms en médiane, 21,3 ms et 19,9 ms au 95e centile (15,2 et 16,2, 28,8 et 26,6 quand elles attendent le worker)</td>
+    </tr>
+    <tr>
+      <td>Les deux mêmes touches sur un reportage de cinq pages composées</td>
+      <td>21,6 ms et 21,6 ms en médiane (33,1 et 33,9 quand elles attendent le worker)</td>
     </tr>
     <tr>
       <td>L’éditeur de pages, d’une touche à l’image qui montre sa lettre, sur un chapitre de 27 pages : les touches mises en page par anticipation (194 sur 200)</td>
@@ -775,23 +821,30 @@ L’éditeur de pages raccourcit ce délai pour les touches qui laissent leur
 paragraphe sur les mêmes lignes, c’est-à-dire la plupart. Il met le
 paragraphe en page sur le fil de la page avec `createLayoutAhead` de
 `postext`, peint sa zone, et laisse la mise en page du worker le confirmer.
-Une touche qui ajoute ou retire une ligne, Entrée et un titre attendent le
-worker. Un paragraphe que le moteur a composé avec une ligne de plus ou de
-moins pour égaliser sa colonne est mis en page à l’avance avec cette ligne,
-et attend le worker dès qu’il ne la garde plus. Dans les deux cas, mettez en
-page le chapitre en cours d’écriture et non le livre entier, et donnez un
-`tapesKey` aux constructions du worker pour qu’il reparte chaque fois de la
-précédente.
+Une touche qui ajoute ou retire une ligne, et une touche dans un titre,
+attendent le worker. Un paragraphe que le moteur a composé avec une ligne de
+plus ou de moins pour égaliser sa colonne est mis en page à l’avance avec
+cette ligne, et attend le worker dès qu’il ne la garde plus. Dans les deux
+cas, mettez en page le chapitre en cours d’écriture et non le livre entier,
+et donnez un `tapesKey` aux constructions du worker pour qu’il reparte
+chaque fois de la précédente.
 
-Entrée et la touche qui réunit deux paragraphes attendent toujours le
-worker, et la durée dépend de ce que fait par ailleurs la page web. Après
-une touche, Chrome retient la réponse d’un worker jusqu’à la fin de l’image
-suivante quand la page demande une image à chaque rafraîchissement de
-l’écran, comme le font une boucle `requestAnimationFrame` ou une animation
-CSS en cours. La mise en page est alors peinte une image plus tard : 28 ms
-contre 7 ms dans le tableau. Laissez la page immobile pendant qu’une
-personne écrit. C’est pourquoi le curseur de la visionneuse clignote avec
-une minuterie, et porte la classe `pv-off` tant qu’il n’est pas dessiné.
+Entrée et la touche qui réunit deux paragraphes sont mises en page par
+anticipation dans leur colonne, ou par une construction du chapitre entier
+sur le fil de la page quand cette construction tient dans le budget. Cette
+construction prend à peu près le temps de celle du worker et épargne
+l’aller-retour jusqu’au worker. Sur un chapitre dont la construction prend
+plus longtemps, elles attendent le worker.
+
+Une touche qui attend le worker attend aussi longtemps que le permet ce que
+fait par ailleurs la page web. Après une touche, Chrome retient la réponse
+d’un worker jusqu’à la fin de l’image suivante quand la page demande une
+image à chaque rafraîchissement de l’écran, comme le font une boucle
+`requestAnimationFrame` ou une animation CSS en cours. La mise en page est
+alors peinte une image plus tard : 28 ms contre 7 ms dans le tableau.
+Laissez la page immobile pendant qu’une personne écrit. C’est pourquoi le
+curseur de la visionneuse clignote avec une minuterie, et porte la classe
+`pv-off` tant qu’il n’est pas dessiné.
 
 Écrire dans le DOM de la page web elle-même pendant l’événement `change`
 coûte aussi une part d’image : avec un compteur de mots écrit là, les deux
@@ -800,12 +853,12 @@ pendant l’événement `layout`, qui arrive avec les pages, le compteur est
 peint dans leur image et les touches prennent le même temps que sur une page
 immobile.
 
-Après Entrée ou la touche qui réunit, le worker met un long chapitre en page
-depuis la page qui précède la touche jusqu’à la première page qui sort
-comme elle était, et reprend les suivantes de la mise en page précédente.
-Sur le chapitre de 27 pages, les deux touches sont peintes en 21,3 ms à un
-cinquième du chapitre, en 31,8 ms à la moitié et en 22,5 ms aux quatre
-cinquièmes.
+Après Entrée ou la touche qui réunit sur un long chapitre, le worker le met
+en page depuis la page qui précède la touche jusqu’à la première page qui
+sort comme elle était, et reprend les suivantes de la mise en page
+précédente. Sur le chapitre de 27 pages, les deux touches sont peintes en
+21,3 ms à un cinquième du chapitre, en 31,8 ms à la moitié et en 22,5 ms aux
+quatre cinquièmes.
 
 Ce qu’une application entière doit prévoir, au vu de ces chiffres, se trouve
 dans [Production](/fr/docs/integration-production#performances).
