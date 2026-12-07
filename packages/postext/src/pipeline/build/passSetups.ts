@@ -20,6 +20,26 @@ export interface PassSetup {
  *  its parse (the blocks made from it are compared one by one). */
 const TEXT_KEYS = new Set(['markdown', 'markdownBody', 'parsedBody']);
 
+/** A box's attribute that names the heading its dropped capital follows,
+ *  by the heading's place written as text (`composed/wrap.ts`). */
+const CAP_HEADING = '__capHeading';
+
+/** Members of a setup that hold places in the source, every number under
+ *  them one (#1847): those of a layout ({@link SOURCE_KEYS}), and those
+ *  of the parse that no page holds: the character an index mark or an
+ *  anchor is attached to (`IndexMark.anchor`), the ranges of inline code
+ *  (`ContentBlock.inlineCode`), the lines of a listing
+ *  (`CodeBlockInfo.lineStarts`), the text of a figure's label
+ *  (`FigureLabel.textStart`), the value of a block's `slot` and the
+ *  heading a box's dropped capital follows (`__capHeading`). */
+const PLACE_KEYS: ReadonlySet<string> = new Set([...SOURCE_KEYS, 'anchor', 'inlineCode', 'lineStarts', 'textStart', 'textEnd', 'slot', CAP_HEADING]);
+
+/** The place in the source `value` holds under `key`, if any. */
+function placeOf(value: unknown, key: string): number | undefined {
+  if (typeof value === 'number') return value;
+  return key === CAP_HEADING && typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : undefined;
+}
+
 /** The numbers of the objects of a pass's setups, build after build. */
 export class Names implements SetupNames {
   private readonly ids = new WeakMap<object, number>();
@@ -155,7 +175,9 @@ function same(before: unknown, now: unknown, key: string, p: Pairing): boolean {
   if (typeof before !== 'object' || before === null) {
     if (p.shift !== 0 && typeof before === 'number' && BLOCK_KEYS.has(key)) return sameBlock(before, now, p);
     if (Object.is(before, now)) return true;
-    return typeof before === 'number' && SOURCE_KEYS.has(key) && p.delta !== 0 && before >= p.at && now === before + p.delta;
+    if (p.delta === 0 || !PLACE_KEYS.has(key)) return false;
+    const a = placeOf(before, key);
+    return a !== undefined && a >= p.at && placeOf(now, key) === a + p.delta;
   }
   // Objects are walked even when they are one object in both setups: the
   // pairing must hold every object the checkpoints may name.
@@ -175,7 +197,7 @@ function same(before: unknown, now: unknown, key: string, p: Pairing): boolean {
     const blocks = p.shift !== 0 && BLOCK_KEYS.has(key);
     // A source map holds a number per letter of its paragraph: numbers
     // are compared here, without a call each (#1637).
-    const places = p.delta !== 0 && SOURCE_KEYS.has(key);
+    const places = p.delta !== 0 && PLACE_KEYS.has(key);
     for (let i = 0; i < before.length; i++) {
       const a: unknown = before[i];
       const b: unknown = other[i];
@@ -224,7 +246,7 @@ function same(before: unknown, now: unknown, key: string, p: Pairing): boolean {
   const b = other as Record<string, unknown>;
   // Under a member that holds places in the source (`attrSources`: each
   // attribute's start and end) every number is one.
-  const places = SOURCE_KEYS.has(key);
+  const places = PLACE_KEYS.has(key);
   for (const name in a) if (!same(a[name], b[name], places ? key : name, p)) return false;
   for (const name in b) if (!(name in a) && b[name] !== undefined) return false;
   return true;

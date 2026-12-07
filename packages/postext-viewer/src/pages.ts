@@ -14,6 +14,7 @@ import type { ViewerZoomSource } from './types.js';
 import { cutOf, dressChanges, fill, pageName, readDress } from './labels.js';
 import { guarded, layerInfo, placeMounts, releaseMounts, syncMounts, type MountReason } from './mounts.js';
 import { layoutTrack, openingPlaces, pagesInView, resolveZoom, shownSizes } from './layout.js';
+import { giveUp, paintMoved } from './moves.js';
 
 const dpr = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
 const now = () => (typeof performance === 'object' ? performance.now() : Date.now());
@@ -71,7 +72,7 @@ export function syncPageBoxes(s: ViewerState): void {
     element.dataset.page = String(i);
     element.setAttribute('role', 'img');
     s.track.appendChild(element);
-    s.views.push({ element, paint: null, marks: null, overlay: null, paintedAt: 0, painted: null, areas: null, revision: 0, placed: null, mounted: new Map(), name: null, cut: null, side: null, dress: { attributes: new Map(), classes: [] } });
+    s.views.push({ element, paint: null, marks: null, overlay: null, paintedAt: 0, painted: null, areas: null, refine: null, revision: 0, placed: null, mounted: new Map(), name: null, cut: null, side: null, dress: { attributes: new Map(), classes: [] } });
   }
 }
 
@@ -170,6 +171,7 @@ export function releasePage(v: PageView): void {
   v.paintedAt = 0;
   v.painted = null;
   v.areas = null;
+  v.refine = null;
   v.element.replaceChildren();
 }
 
@@ -213,7 +215,14 @@ export function paintPage(s: ViewerState, i: number): boolean {
   v.areas = null;
   if (areas && v.paint && v.painted && !s.options.paintPage && Math.abs(v.paintedAt - scale) < 1e-6) {
     try {
-      for (const region of areas) renderPageToCanvas(page, s.doc, v.paint, { ...s.options.render, scale, trim: !!s.options.trim, region });
+      // With moves (#1848), copied from the paintings before; false:
+      // painted whole.
+      if (s.previous) {
+        if (!paintMoved(s, i, areas, scale)) throw new Error('painted whole');
+      } else {
+        renderPageToCanvas(page, s.doc, v.paint, { ...s.options.render, scale, trim: !!s.options.trim, regions: areas.map((a) => a.box) });
+        v.refine = null;
+      }
       v.painted = page;
       placeOverlay(s, i);
       mountOverlay(s, i, 'page');
@@ -242,9 +251,10 @@ export function paintPage(s: ViewerState, i: number): boolean {
   const before = v.paint;
   if (before) before.replaceWith(buffer);
   else v.element.insertBefore(buffer, v.marks);
-  releaseCanvas(before);
+  giveUp(s, before);
   v.paint = buffer;
   v.paintedAt = scale;
+  v.refine = null;
   if (v.painted !== page) {
     // Another page in this box: its size, its stops and the host's own
     // DOM are the new page's.

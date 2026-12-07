@@ -16,6 +16,10 @@ import { cdnWorkerEntryUrl } from './entryUrl.js';
 import { fontSampleText, prepareFonts, type FontReport, type PrepareFontsOptions } from '../fonts/prepare.js';
 import { registeredFontFiles } from '../svg/fontRegistry.js';
 import { featureFamilyParts, fontFeatureSettings } from '../fonts/figureStyle.js';
+import { STANDARD_FONT_VARIANTS } from '../fonts/usage.js';
+
+/** A fetch that fetches nothing: files the registry holds the bytes of only. */
+const IN_HAND: typeof fetch = () => Promise.reject(new Error('not in hand'));
 import { applyDocumentPatch } from './docPatch.js';
 
 /** `config` as text, or nothing for one that has no text (a cycle). */
@@ -273,11 +277,19 @@ export function createLayoutWorker(
       const report = await prepareFonts(content, config, options);
       const codePoints = new Set<number>();
       for (const ch of fontSampleText(content, config)) codePoints.add(ch.codePointAt(0)!);
+      // A family's other cuts the page holds already go too (#1849): its
+      // italic and bold, which a box or style in that family may set
+      // though nothing asked for them. Without them the worker made the
+      // italic from the upright, wider than the face the page paints. Only
+      // files in hand: nothing is fetched for them.
+      const asked = [...report.loaded, ...report.synthesized];
+      const families = [...new Set(asked.map((f) => f.family))];
+      const extra = families.flatMap((family) => STANDARD_FONT_VARIANTS.map((v) => ({ family, ...v, inHand: true })));
       // A feature family (#1237) is sent as its base family's files with
       // its features.
-      const files = (await Promise.all([...report.loaded, ...report.synthesized].map(async (f) => {
+      const files = (await Promise.all([...asked, ...extra].map(async (f) => {
         const parts = featureFamilyParts(f.family);
-        const found = await registeredFontFiles(parts.family, f.weight, f.style, { codePoints, styleSheets: true });
+        const found = await registeredFontFiles(parts.family, f.weight, f.style, { codePoints, styleSheets: true, ...('inHand' in f ? { fetch: IN_HAND } : {}) });
         if (parts.features.length === 0) return found;
         const featureSettings = fontFeatureSettings(parts.features);
         return found.map((file) => ({ ...file, family: f.family, featureSettings }));

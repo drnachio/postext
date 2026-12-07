@@ -68,3 +68,42 @@ describe('Enter and the join laid out ahead, then by the worker', () => {
     });
   }
 });
+
+// #1846: a letter that adds a line to its paragraph or takes one away, laid
+// out by the whole build, is what the worker gives too.
+describe('a letter that changes its paragraph\'s lines, laid out ahead, then by the worker', () => {
+  it('paints nothing again when the worker\'s layout comes', () => {
+    const markdown = ['One', ...Array.from({ length: 60 }, () => LONG), 'Two'].join('\n\n');
+    let doc = worker(markdown);
+    expect(doc.pages.length).toBeGreaterThan(1);
+    const ahead = createLayoutAhead({ content: { editing: true }, config, budget: 1e6 });
+    const start = markdown.indexOf(LONG);
+    ahead.edit(doc, markdown, { start, end: start, text: '' });
+    const lines = doc.blocks[1]!.lines.length;
+    // Letters at the paragraph's end until a word wraps, then Backspace.
+    const end = start + LONG.length;
+    let text = markdown;
+    let typed = 0;
+    while (typed < 120 && worker(text).blocks[1]!.lines.length === lines) {
+      text = `${text.slice(0, end + typed)}${typed % 6 === 5 ? ' ' : 'w'}${text.slice(end + typed)}`;
+      typed++;
+    }
+    const keys = [
+      ...Array.from({ length: typed }, (_, k) => ({ start: end + k, end: end + k, text: k % 6 === 5 ? ' ' : 'w' })),
+      ...Array.from({ length: typed }, (_, k) => ({ start: end + typed - k - 1, end: end + typed - k, text: '' })),
+    ];
+    text = markdown;
+    let whole = 0;
+    for (const edit of keys) {
+      const result = ahead.edit(doc, text, edit);
+      expect(result.refused, JSON.stringify(edit)).toBeUndefined();
+      if (result.whole) whole++;
+      text = text.slice(0, edit.start) + edit.text + text.slice(edit.end);
+      expectNothingRepainted(result.document!, worker(text));
+      doc = result.document!;
+    }
+    expect(text).toBe(markdown);
+    // The key that wraps the word and the one that brings it back.
+    expect(whole).toBeGreaterThanOrEqual(2);
+  });
+});

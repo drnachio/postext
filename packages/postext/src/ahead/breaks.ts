@@ -32,8 +32,7 @@
 // after the edit moves by its length. Anything else waits for the build
 // (`pages`: the lines after the edit would cross a column or a page).
 import type { LayoutContinuation, PostextConfig, PostextContent } from '../types.js';
-import type { BoundingBox, VDTBlock, VDTDocument, VDTPage } from '../vdt.js';
-import { flowRectToPage } from '../vdt.js';
+import type { VDTBlock, VDTDocument, VDTPage } from '../vdt.js';
 import { buildDocument } from '../pipeline/index.js';
 import { collectColumnGaps } from '../pipeline/columns/columnBalancing/columnGaps.js';
 import { idAfter, type Renumber } from '../pipeline/build/passRenumber.js';
@@ -41,6 +40,7 @@ import { SOURCE_KEYS } from '../pipeline/build/passMade.js';
 import type { MeasurementCache } from '../measure/index.js';
 import { alike, near } from './alike.js';
 import { withPlacesMoved } from './places.js';
+import { pagesAreas } from './moves.js';
 import { CONTINUED, PLACE_OF_BLOCK, TEXT, partsFrom, refuse, sameSet, type Paragraph, type Slice } from './layoutAhead.js';
 import type { LayoutAheadRefusal, LayoutAheadResult, SourceEdit } from './types.js';
 
@@ -154,14 +154,6 @@ function laidRun(deps: BreakDeps, markdown: string, head: string, from: number, 
   const i = doc.blocks.findIndex((b) => b.sourceStart === at && TEXT.has(b.type));
   if (i < 0) return undefined;
   return { blocks: doc.blocks.slice(i), before: doc.blocks.slice(0, i).map((b) => b.type).join(',') };
-}
-
-/** The area of a column from `top` down, with room for what a glyph
- *  takes past it. */
-function columnBox(page: VDTPage, column: VDTPage['columns'][number], top: number, pad: number): BoundingBox {
-  const { x, width } = column.bbox;
-  const bottom = column.bbox.y + column.bbox.height;
-  return flowRectToPage(page, { x: x - pad, y: top - pad, width: width + 2 * pad, height: bottom - top + 2 * pad });
 }
 
 /** The blocks an edit that makes or takes a paragraph touches, standing
@@ -329,9 +321,9 @@ export function layOutBreak(deps: BreakDeps, document: VDTDocument, markdown: st
   if (stale.found) return refuse('pages');
   if (balances && (leversBefore(document, first.pageIndex) || offered(document, first.pageIndex) || offered(result, first.pageIndex))) return refuse('lever');
 
-  const top = Math.min(first.bbox.y, made[0]!.bbox.y);
-  const pad = first.lines[0]?.bbox.height ?? 0;
-  return { document: result, markdown: next, paint: [{ pageIndex: first.pageIndex, box: columnBox(page, column, top, pad) }] };
+  // What changed on the page: the lines after the run moved (#1848), the
+  // rest painted.
+  return { document: result, markdown: next, paint: pagesAreas(document, result, [first.pageIndex], edit) };
 }
 
 /** Column balancing would offer a column of the page a line. */

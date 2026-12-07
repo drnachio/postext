@@ -9,8 +9,12 @@
 // joins the two paragraphs again (#1843), counted apart: laid out in their
 // column, or by a build of the whole chapter when it fits the budget
 // (`--budget`, the engine's own by default; a large one checks every whole
-// build). Before each of the two the caret's paragraph is readied, as the
-// page editor does when it is idle after a layout.
+// build). Before each of the two, and before the first letter at a place,
+// the caret's paragraph is readied, as the page editor does when it is
+// idle after a layout. A letter its paragraph cannot take in place (a line
+// more or fewer, a lever, a column) is laid out by the same whole build
+// when it fits (#1846), counted apart from the letters laid out in their
+// paragraph.
 // `AHEAD_DUMP=<folder>` writes there the text and the key of each forecast
 // that differs from the build, to lay it out again alone.
 //
@@ -133,6 +137,9 @@ async function checkBook(path: string): Promise<boolean> {
   /** Those laid out by a build of the whole chapter (`budget`). */
   let breaksWhole = 0;
   const wholeMs: number[] = [];
+  /** Letters laid out by a build of the whole chapter (#1846). */
+  let lettersWhole = 0;
+  const letterWholeMs: number[] = [];
   let wrong = 0;
   const refused = new Map<LayoutAheadRefusal, { n: number; missed: number }>();
   const firstMs: number[] = [];
@@ -183,10 +190,12 @@ async function checkBook(path: string): Promise<boolean> {
         keys++;
         const broke = breaks(markdown, edit);
         // Idle after the layout before: the caret's paragraph readied.
-        if (broke) forecast.edit(doc, markdown, { start: edit.start, end: edit.start, text: '' });
+        if (broke || k === 0) forecast.edit(doc, markdown, { start: edit.start, end: edit.start, text: '' });
         const t0 = performance.now();
         const next = forecast.edit(doc, markdown, edit);
-        (broke ? (next.whole ? wholeMs : breakMs) : k++ === 0 ? firstMs : nextMs).push(performance.now() - t0);
+        const first = !broke && k++ === 0;
+        (broke ? (next.whole ? wholeMs : breakMs) : next.whole ? letterWholeMs : first ? firstMs : nextMs).push(performance.now() - t0);
+        if (!broke && next.whole) lettersWhole++;
         if (broke) {
           breakKeys++;
           if (next.whole) breaksWhole++;
@@ -239,6 +248,7 @@ async function checkBook(path: string): Promise<boolean> {
   const why = [...refused].sort((a, b) => b[1].n - a[1].n).map(([reason, { n, missed }]) => `${n} ${reason} (${missed} on the same lines)`).join(', ');
   const still = [...refused.values()].reduce((a, b) => a + b.missed, 0);
   process.stdout.write(`${book.name}: ${keys} keys in ${chapters.length} chapters; ${ahead} laid out ahead (${share(ahead, keys)}; ${share(ahead, ahead + still)} of those the build left on the same lines), ${wrong} of them differ from the build (${share(wrong, ahead)}); refused: ${why || 'none'}; a forecast takes ${median(firstMs).toFixed(1)} ms (p95 ${p95(firstMs).toFixed(1)}) at a new place, ${median(nextMs).toFixed(1)} ms (p95 ${p95(nextMs).toFixed(1)}) on the keys after\n`);
+  process.stdout.write(`  letters: ${lettersWhole} laid out ahead by a build of the whole chapter (${median(letterWholeMs).toFixed(1)} ms, p95 ${p95(letterWholeMs).toFixed(1)}), the rest in their paragraph\n`);
   process.stdout.write(`  sent as it differs from the build before: ${pagesSent} pages of ${pagesBuilt} crossed (${share(pagesSent, pagesBuilt)}), ${patched} put together differing; telling the pages apart takes ${median(patchMs).toFixed(1)} ms (p95 ${p95(patchMs).toFixed(1)})\n`);
   process.stdout.write(`  Enter and the join: ${breaksAhead} of ${breakKeys} laid out ahead (${share(breaksAhead, breakKeys)}), ${breaksAhead - breaksWhole} in their column and ${breaksWhole} by a build of the whole chapter (${median(wholeMs).toFixed(1)} ms, p95 ${p95(wholeMs).toFixed(1)}); refused: ${[...breaksRefused].sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n} ${r}`).join(', ') || 'none'}; a forecast in the column or a refusal takes ${median(breakMs).toFixed(1)} ms (p95 ${p95(breakMs).toFixed(1)})\n`);
   for (const line of wrongs) process.stdout.write(`  differs: ${line}\n`);

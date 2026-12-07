@@ -68,6 +68,15 @@ export interface BuildDocumentOptions {
    *  about a layout, and what follows the placing (notes, running heads)
    *  is still done for every page. */
   tapes?: LayoutTapes;
+  /**
+   * `false`: the checks that only make content warnings are left out (the
+   * references and markup the source names wrongly, lines and words that
+   * overrun, faces and characters the fonts lack), and the document holds
+   * none of them in `contentWarnings`. Its pages are the same. For a
+   * document that is only painted, such as the whole build of a key laid
+   * out ahead (#1847), whose warnings come with the worker's build.
+   */
+  warnings?: boolean;
 }
 
 /** One placement pass of a build, as reported to {@link BuildDocumentOptions.onPass}. */

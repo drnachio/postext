@@ -5,8 +5,13 @@
 // while a key waits: on a page that runs one every tick the browser holds
 // the worker's answer back until the frame after the key is done, and the
 // pages are painted a frame later. `frames=1` makes this page such a one.
-//   keysBreaks.html?book=…&chapter=…&locale=…[&ahead=0][&frames=1][&writes=change|layout]
-import { caretRect, type VDTDocument } from 'postext';
+// `paint=areas` (#1848) has the pages painted by the areas the layout
+// ahead names with its moves painted, not copied, and `paint=pages` by one
+// area a page round all it names, as before the moves; each key tells how
+// long `setDocument` took, and `compare()` the pixels of the pages in
+// view that differ from those pages painted whole.
+//   keysBreaks.html?book=…&chapter=…&locale=…[&ahead=0][&frames=1][&writes=change|layout][&paint=areas|pages]
+import { caretRect, renderPageToCanvas, type LayoutAheadPaint, type VDTDocument } from 'postext';
 import type { LayoutWorkerHandle } from 'postext/worker';
 import { createPageEditor } from '../src/editor/index.js';
 import { config, markdown, query, resources, wholeParagraphs, worker } from './keysBook.js';
@@ -103,7 +108,7 @@ function target(where: Where, share: number): { x: number; y: number } {
  *  its layout. With the build that laid it out: to its request (`toPost`)
  *  and to its answer in the page's hands (`back`). `free`: the page takes
  *  a message again. */
-interface Key { key: string; at: number; free: number; given: number; painted: number; screen: number; early: boolean; pages: number; workerMs?: number; passes?: number; pagesSent?: number; tapes?: string; toPost?: number; back?: number }
+interface Key { key: string; at: number; free: number; given: number; painted: number; screen: number; early: boolean; pages: number; set: number; moves: number; areas: number; approximate: number; workerMs?: number; passes?: number; pagesSent?: number; tapes?: string; toPost?: number; back?: number }
 const keys: Key[] = [];
 /** The key that went down and is not painted yet. */
 let pending: { key: string; at: number; free?: number; before: string; given?: number; early?: boolean } | null = null;
@@ -124,15 +129,45 @@ document.addEventListener('keydown', (e) => {
 // the frame that paints it is waited for (the viewer asked for its own
 // before this one, so it has painted by then).
 const setDocument = viewer.setDocument.bind(viewer);
-viewer.setDocument = ((doc: VDTDocument, given?: unknown) => {
-  setDocument(doc, given as never);
+const asked = query.get('paint');
+/** The areas as `paint` asks them painted. */
+function areasOf(paint: readonly LayoutAheadPaint[]): LayoutAheadPaint[] {
+  if (asked === 'areas') return paint.map((a) => ({ pageIndex: a.pageIndex, box: a.box }));
+  if (asked !== 'pages') return [...paint];
+  const round = new Map<number, LayoutAheadPaint['box']>();
+  for (const { pageIndex, box } of paint) {
+    const b = round.get(pageIndex);
+    round.set(pageIndex, !b ? box : { x: Math.min(b.x, box.x), y: Math.min(b.y, box.y), width: Math.max(b.x + b.width, box.x + box.width) - Math.min(b.x, box.x), height: Math.max(b.y + b.height, box.y + box.height) - Math.min(b.y, box.y) });
+  }
+  return [...round].map(([pageIndex, box]) => ({ pageIndex, box }));
+}
+/** The moves of `paint` that land a fraction of a pixel off at the
+ *  viewer's scale, and are painted again after the frame (#1848). */
+function approximateOf(doc: VDTDocument, paint: readonly LayoutAheadPaint[]): number {
+  const scale = viewer.zoom * devicePixelRatio;
+  return paint.filter((a) => {
+    if (!a.from) return false;
+    const page = doc.pages[a.pageIndex]!;
+    const fx = Math.max(1, Math.round(page.width * scale)) / page.width;
+    const fy = Math.max(1, Math.round(page.height * scale)) / page.height;
+    const off = (d: number, f: number) => Math.abs(d * f - Math.round(d * f)) > 1 / 64;
+    return off(a.box.x - a.from.x, fx) || off(a.box.y - a.from.y, fy);
+  }).length;
+}
+let lastSet = { ms: 0, moves: 0, areas: 0, approximate: 0 };
+viewer.setDocument = ((doc: VDTDocument, given?: { paint?: readonly LayoutAheadPaint[] }) => {
+  const options = given && typeof given === 'object' && given.paint ? { ...given, paint: areasOf(given.paint) } : given;
+  const t = performance.now();
+  setDocument(doc, options as never);
+  lastSet = { ms: performance.now() - t, moves: options?.paint?.filter((a) => a.from).length ?? 0, areas: options?.paint?.length ?? 0, approximate: options?.paint ? approximateOf(doc, options.paint) : 0 };
   const k = pending;
   if (!k || k.given !== undefined || editor.markdown === k.before || viewer.markdown !== editor.markdown) return;
   k.given = performance.now() - k.at;
+  const set = lastSet;
   // The editor tells of a layout right after it shows it.
   queueMicrotask(() => { k.early = laidOut !== editor.markdown; });
   requestAnimationFrame((frame) => {
-    keys.push({ key: k.key, at: k.at, free: k.free ?? 0, given: k.given!, painted: performance.now() - k.at, screen: frame + interval - k.at, early: k.early ?? false, pages: viewer.document.pages.length });
+    keys.push({ key: k.key, at: k.at, free: k.free ?? 0, given: k.given!, painted: performance.now() - k.at, screen: frame + interval - k.at, early: k.early ?? false, pages: viewer.document.pages.length, set: set.ms, moves: set.moves, areas: set.areas, approximate: set.approximate });
     if (pending === k) pending = null;
   });
 }) as typeof viewer.setDocument;
@@ -166,8 +201,51 @@ if (query.get('frames') === '1') {
   const spin = () => requestAnimationFrame(spin);
   requestAnimationFrame(spin);
 }
+/** The pages in view as painted, against the same pages painted whole
+ *  at the same scale: the pixels that differ, and by how much at most. */
+/** The pixels of `canvas`, read from a copy: a canvas read back often is
+ *  moved off the GPU by Chrome, and what is painted on it after that is
+ *  set apart (a shade darker) from what was painted before. */
+function pixelsOf(canvas: HTMLCanvasElement): Uint8ClampedArray {
+  const copy = document.createElement('canvas');
+  copy.width = canvas.width;
+  copy.height = canvas.height;
+  const ctx = copy.getContext('2d', { willReadFrequently: true })!;
+  ctx.drawImage(canvas, 0, 0);
+  const data = ctx.getImageData(0, 0, copy.width, copy.height).data;
+  copy.width = copy.height = 0;
+  return data;
+}
+
+function compare(): { pages: number; pixels: number; most: number } {
+  const doc = viewer.document;
+  const scale = viewer.zoom * devicePixelRatio;
+  let pages = 0;
+  let pixels = 0;
+  let most = 0;
+  for (const element of document.getElementById('viewer')!.querySelectorAll<HTMLElement>('.pv-page')) {
+    const shown = element.querySelector<HTMLCanvasElement>(':scope > canvas');
+    const page = doc.pages[Number(element.dataset.page)];
+    const r = element.getBoundingClientRect();
+    if (!shown || !page || shown.width === 0 || r.bottom < 0 || r.top > innerHeight) continue;
+    const whole = document.createElement('canvas');
+    renderPageToCanvas(page, doc, whole, { scale });
+    pages++;
+    if (whole.width !== shown.width || whole.height !== shown.height) { pixels += whole.width * whole.height; continue; }
+    const a = pixelsOf(shown);
+    const b = pixelsOf(whole);
+    for (let i = 0; i < a.length; i += 4) {
+      const d = Math.max(Math.abs(a[i]! - b[i]!), Math.abs(a[i + 1]! - b[i + 1]!), Math.abs(a[i + 2]! - b[i + 2]!), Math.abs(a[i + 3]! - b[i + 3]!));
+      if (d > 0) { pixels++; if (d > most) most = d; }
+    }
+    whole.width = whole.height = 0;
+  }
+  return { pages, pixels, most };
+}
+
 Object.assign(window, {
   keysBreaks: {
+    compare,
     interval,
     pages: viewer.document.pages.length,
     target,

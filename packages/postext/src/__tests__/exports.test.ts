@@ -100,6 +100,7 @@ describe("package exports", () => {
       "renderFinishMask",
       "applyFinishPreview",
       "finishMaskSvg",
+      "paintPageAreas",
       "renderToHtml",
       "renderToHtmlIndexed",
       "anchoredResourceIds",

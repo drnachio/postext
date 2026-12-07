@@ -13,13 +13,27 @@
 // budget by less than twice, five in a row at most (the first builds of a
 // page are its slowest). A chapter that overruns it by more is measured no
 // further.
+//
+// Nor is a build made that would set the text otherwise than the worker
+// (#1846). A build timed while idle is of the text the document shown was
+// laid out from, and must paint as it does: where it does not (a face the
+// page has not loaded, measured otherwise than the worker's), no whole
+// build is made until one timed later does. The worker starts the maths
+// engine and the music engraver before a build that needs them; on the
+// page's thread they run only if the host started them. A build that set a
+// formula as a placeholder box, or a text that holds a score, is built
+// whole only once the engine runs here: it is started then, at an idle
+// moment.
 
 import { buildDocument } from '../pipeline/index.js';
+import { formulasUnset, initMathEngine, isMathReady } from '../math/engine.js';
+import { contentHasScore, initMusicEngine, isMusicReady } from '../music/index.js';
 import { SOURCE_KEYS } from '../pipeline/build/passMade.js';
 import type { PostextConfig, PostextContent } from '../types.js';
 import type { VDTDocument, VDTPage } from '../vdt.js';
 import type { MeasurementCache } from '../measure/index.js';
 import type { LayoutAheadPaint, LayoutAheadRefusal, SourceEdit } from './types.js';
+import { pagesAreas } from './moves.js';
 
 /** `LayoutAheadOptions.budget` by default, in milliseconds: a build and
  *  the painting of its pages within the frame of the key (16.7 ms). */
@@ -30,9 +44,17 @@ const KEPT = 5;
 /** The builds timed while idle before the keys' builds take over. */
 const FIRST = 3;
 
+/** Milliseconds between the idle builds that look again whether this
+ *  thread lays the text out as the worker did, while it did not. */
+const RECHECK = 2000;
+
 /** Less than any page takes to build: a chapter whose pages at this
  *  rate already overrun the budget is not built to be measured. */
 const FLOOR = 0.5;
+
+/** A whole build here is only painted: its warnings come with the
+ *  worker's build of the same text (#1847). */
+const PAINTED = { warnings: false } as const;
 
 const now: () => number = typeof performance !== 'undefined' ? () => performance.now() : () => Date.now();
 
@@ -89,15 +111,18 @@ function restSame(a: VDTDocument, b: VDTDocument): boolean {
  *  their place: every one when what the documents hold beside their pages
  *  differs. A page the viewer is then given in place of the one it shows
  *  paints the same, and the worker's layout of the same text, compared
- *  page by page, paints nothing again. */
-export function pagesToPaint(before: VDTDocument, after: VDTDocument): LayoutAheadPaint[] {
+ *  page by page, paints nothing again. Given the `edit` `after` was laid
+ *  out from, the lines a page holds of the pages before are told as moves
+ *  (#1848), and the rest of what changed on it as areas. */
+export function pagesToPaint(before: VDTDocument, after: VDTDocument, edit?: SourceEdit): LayoutAheadPaint[] {
   const all = !restSame(before, after);
-  const paint: LayoutAheadPaint[] = [];
+  const changed: number[] = [];
   after.pages.forEach((page, pageIndex) => {
     const was = before.pages[pageIndex];
-    if (all || !was || !pageSame(was, page)) paint.push({ pageIndex, box: { x: 0, y: 0, width: page.width, height: page.height } });
+    if (all || !was || !pageSame(was, page)) changed.push(pageIndex);
   });
-  return paint;
+  if (all || !edit) return changed.map((pageIndex) => ({ pageIndex, box: { x: 0, y: 0, width: after.pages[pageIndex]!.width, height: after.pages[pageIndex]!.height } }));
+  return pagesAreas(before, after, changed, edit);
 }
 
 /** What `pages` pages take by `perPage`, the times per page of the last
@@ -113,6 +138,13 @@ export class WholeBuild {
   private readonly perPage: number[] = [];
   /** Builds timed while idle since the last one made for a key. */
   private idle = 0;
+  /** A build here set a formula as a placeholder box: none is made until
+   *  the maths engine runs on this thread. */
+  private math = false;
+  /** Whether the last build timed while idle painted as the document it was
+   *  timed beside (`ready`), and when it was made. */
+  private agrees: boolean | undefined;
+  private checkedAt = -Infinity;
 
   constructor(
     private readonly content: Omit<PostextContent, 'markdown'>,
@@ -126,47 +158,79 @@ export class WholeBuild {
     return estimateOf(this.perPage, pages);
   }
 
-  /** Whether a whole build of a document of `pages` pages fits the budget. */
-  fits(pages: number): boolean {
+  /** Whether a whole build of a document of `pages` pages, laid out from
+   *  `markdown`, fits the budget and sets it as the worker will. */
+  fits(pages: number, markdown: string): boolean {
     const ms = this.estimate(pages);
-    return ms !== undefined && ms <= this.budget;
+    return ms !== undefined && ms <= this.budget && this.agrees !== false && this.engines(markdown);
+  }
+
+  /** Whether the engines the worker would start for `markdown` run on this
+   *  thread; one that does not is started. */
+  private engines(markdown: string): boolean {
+    if (this.math && !isMathReady()) return false;
+    if (!isMusicReady() && contentHasScore({ markdown, ...(this.content.resources ? { resources: this.content.resources } : {}) })) {
+      void initMusicEngine().catch(() => undefined);
+      return false;
+    }
+    return true;
+  }
+
+  /** `markdown` built whole; a formula it set as a placeholder box starts
+   *  the maths engine. */
+  private build(markdown: string): VDTDocument {
+    const unset = formulasUnset();
+    const built = buildDocument({ ...this.content, markdown }, this.config, this.cache, PAINTED);
+    if (formulasUnset() !== unset && !this.math) {
+      this.math = true;
+      void initMathEngine().catch(() => undefined);
+    }
+    return built;
   }
 
   private timed(markdown: string): VDTDocument {
     const t0 = now();
-    const built = buildDocument({ ...this.content, markdown }, this.config, this.cache);
+    const built = this.build(markdown);
     this.perPage.push((now() - t0) / Math.max(1, built.pages.length));
     if (this.perPage.length > KEPT) this.perPage.shift();
     return built;
   }
 
   /** While the host is idle, `document` laid out from `markdown`: time a
-   *  whole build, while too few are timed to say what one takes, or while
-   *  the estimate overruns the budget by less than twice. */
+   *  whole build, while too few are timed to say what one takes, while
+   *  the estimate overruns the budget by less than twice, or while the
+   *  last did not paint as `document` (every two seconds at most). */
   ready(document: VDTDocument, markdown: string): void {
     const pages = document.pages.length;
     if (FLOOR * pages > this.budget) return;
+    // An engine the text needs is started now, while idle.
+    this.engines(markdown);
     const ms = this.estimate(pages);
     if (ms !== undefined) {
       const few = this.perPage.length < FIRST && this.idle < FIRST;
       const near = ms > this.budget && ms <= 2 * this.budget && this.idle < KEPT;
-      if (!few && !near) return;
+      const again = this.agrees === false && now() - this.checkedAt >= RECHECK;
+      if (!few && !near && !again) return;
     } else {
       // The first build fills the measurements; the ones timed are the
       // ones a key would make.
-      buildDocument({ ...this.content, markdown }, this.config, this.cache);
+      this.build(markdown);
     }
-    this.timed(markdown);
+    const built = this.timed(markdown);
     this.idle++;
+    this.agrees = pagesToPaint(document, built).length === 0;
+    this.checkedAt = now();
   }
 
   /** `document`, laid out from `markdown`, after `edit`, built whole: or
    *  `budget` when that build would not fit. */
   layOut(document: VDTDocument, markdown: string, edit: SourceEdit): { document: VDTDocument; markdown: string; paint: LayoutAheadPaint[] } | LayoutAheadRefusal {
-    if (!this.fits(document.pages.length)) return 'budget';
     const after = markdown.slice(0, edit.start) + edit.text + markdown.slice(edit.end);
+    if (!this.fits(document.pages.length, after)) return 'budget';
     const built = this.timed(after);
     this.idle = 0;
-    return { document: built, markdown: after, paint: pagesToPaint(document, built) };
+    // The key put in the first formula: it waits for the engine.
+    if (this.math && !isMathReady()) return 'budget';
+    return { document: built, markdown: after, paint: pagesToPaint(document, built, edit) };
   }
 }

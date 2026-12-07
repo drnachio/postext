@@ -71,7 +71,7 @@ describe('a letter typed in a paragraph', () => {
   it('gives it key after key, each from the document before', () => {
     let markdown = `${JUSTIFIED.a}\n\n${JUSTIFIED.long}\n\n${JUSTIFIED.b}`;
     let doc = build(markdown, JUSTIFIED.config, true);
-    const ahead = createLayoutAhead({ content: { editing: true }, config: JUSTIFIED.config });
+    const ahead = createLayoutAhead({ content: { editing: true }, config: JUSTIFIED.config, budget: 0 });
     let at = JUSTIFIED.a.length + 2 + 20;
     let forecast = 0;
     for (const key of ['a', 'b', ' ', 'c', '', '']) {
@@ -84,8 +84,9 @@ describe('a letter typed in a paragraph', () => {
         expectSame(result.document.blocks, built.blocks, `blocks after ${JSON.stringify(key)}`);
         forecast++;
       } else {
-        // A key that changes how many lines the paragraph takes waits for
-        // the build, and the keys after it go on from that build.
+        // A key that changes how many lines the paragraph takes is not laid
+        // out in its paragraph; with no whole build (`budget` 0) it waits
+        // for the build, and the keys after it go on from that build.
         expect(result.refused).toBe('lines');
         expect(built.blocks[1]!.lines.length).not.toBe(doc.blocks[1]!.lines.length);
       }
@@ -185,7 +186,7 @@ describe('a paragraph cut by a column', () => {
 describe('what is not laid out ahead', () => {
   const markdown = `---\ntitle: Bees\n---\n\n# Hives\n\n${JUSTIFIED.long}\n\n- ${JUSTIFIED.a}\n\n${JUSTIFIED.b}`;
   const doc = build(markdown, JUSTIFIED.config, true);
-  const ahead = () => createLayoutAhead({ content: { editing: true }, config: JUSTIFIED.config });
+  const ahead = () => createLayoutAhead({ content: { editing: true }, config: JUSTIFIED.config, budget: 0 });
   const paragraph = markdown.indexOf(JUSTIFIED.long);
 
   it('an edit with a carriage return, or in the front matter', () => {

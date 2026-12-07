@@ -62,7 +62,7 @@ for (const editing of [false, true]) {
       // it until its last line is long enough.
       const other = column.blocks.find((b, i) => i > 0 && i < column.blocks.indexOf(block!) && b.type === 'paragraph' && !b.balancing);
       expect(other).toBeDefined();
-      const ahead = createLayoutAhead({ content: { editing }, config });
+      const ahead = createLayoutAhead({ content: { editing }, config, budget: 0 });
       let at = other!.sourceStart! + 9;
       let laidOut = 0;
       let moved = false;
@@ -88,7 +88,7 @@ for (const editing of [false, true]) {
     it('waits for the build when the paragraph no longer has the lines the lever gave it', () => {
       const doc = build(MARKDOWN);
       const [block] = loose(doc);
-      const ahead = createLayoutAhead({ content: { editing }, config });
+      const ahead = createLayoutAhead({ content: { editing }, config, budget: 0 });
       const at = block!.sourceStart!;
       // A sentence taken out: the paragraph is lines shorter, lever or not.
       const result = ahead.edit(doc, MARKDOWN, { start: at, end: at + SENTENCE.length, text: '' });
@@ -97,3 +97,128 @@ for (const editing of [false, true]) {
     });
   });
 }
+
+// #1846: with a whole build allowed (`budget`), the keys above that wait for
+// the build are laid out by a build of the whole chapter on this thread,
+// as the build gives them.
+
+/** Room enough for any whole build of these chapters. */
+const ROOMY = 1e6;
+
+for (const editing of [false, true]) {
+  describe(`a letter under a column-balancing lever${editing ? ' (editing layout)' : ''}`, () => {
+    const buildLevered = (markdown: string): VDTDocument => buildDocument({ markdown, editing }, config, createMeasurementCache());
+    const loose = (doc: VDTDocument) => doc.blocks.filter((b) => b.balancing?.levers.includes('looseParagraph'));
+
+    it('is laid out by the whole build on the key that moves the lever, as the build gives it', () => {
+      let markdown = MARKDOWN;
+      let doc = buildLevered(markdown);
+      const [block] = loose(doc);
+      const column = doc.pages[block!.pageIndex]!.columns[block!.columnIndex]!;
+      // A paragraph the build offers the line first: it takes it once its
+      // last line is long enough, and the lever moves to it.
+      const other = column.blocks.find((b, i) => i > 0 && i < column.blocks.indexOf(block!) && b.type === 'paragraph' && !b.balancing);
+      expect(other).toBeDefined();
+      const ahead = createLayoutAhead({ content: { editing }, config: config, budget: ROOMY });
+      ahead.edit(doc, markdown, { start: other!.sourceStart!, end: other!.sourceStart!, text: '' });
+      let at = other!.sourceStart! + 9;
+      let moved = false;
+      let whole = 0;
+      for (let key = 0; key < 60 && !moved; key++) {
+        const result = ahead.edit(doc, markdown, { start: at, end: at, text: 'i' });
+        markdown = `${markdown.slice(0, at)}i${markdown.slice(at)}`;
+        at++;
+        const built = buildLevered(markdown);
+        moved = loose(built)[0]?.contentIndex === other!.contentIndex;
+        expect(result.refused, `key ${key}`).toBeUndefined();
+        expect(JSON.stringify(result.document!.pages), `key ${key}`).toBe(JSON.stringify(built.pages));
+        expect(JSON.stringify(result.document!.blocks), `key ${key}`).toBe(JSON.stringify(built.blocks));
+        if (result.whole) whole++;
+        doc = result.document!;
+      }
+      expect(moved).toBe(true);
+      expect(whole).toBeGreaterThan(0);
+    });
+
+    it('is laid out by the whole build when the levered paragraph loses the line it gained', () => {
+      const doc = buildLevered(MARKDOWN);
+      const [block] = loose(doc);
+      const ahead = createLayoutAhead({ content: { editing }, config: config, budget: ROOMY });
+      const at = block!.sourceStart!;
+      ahead.edit(doc, MARKDOWN, { start: at, end: at, text: '' });
+      const result = ahead.edit(doc, MARKDOWN, { start: at, end: at + SENTENCE.length, text: '' });
+      expect(result.whole).toBe(true);
+      const built = buildLevered(MARKDOWN.slice(0, at) + MARKDOWN.slice(at + SENTENCE.length));
+      expect(JSON.stringify(result.document!.pages)).toBe(JSON.stringify(built.pages));
+    });
+  });
+}
+
+describe('declines', () => {
+  const doc = buildDocument({ markdown: MARKDOWN }, config, createMeasurementCache());
+  const [block] = doc.blocks.filter((b) => Boolean(b.balancing?.extraLines));
+  // A paragraph the document shows a lever's tracking on, with no line
+  // gained: nothing laid out alone gives it.
+  const tracked: VDTDocument = {
+    ...doc,
+    blocks: doc.blocks.map((b) => (b === block ? { ...b, balancing: { ...b.balancing!, extraLines: 0, tracking: 0.01 } } : b)),
+  };
+  tracked.pages = doc.pages.map((page) => ({ ...page, columns: page.columns.map((c) => ({ ...c, blocks: c.blocks.map((b) => tracked.blocks[doc.blocks.indexOf(b)] ?? b) })) }));
+  const at = block!.sourceStart! + 9;
+  const letter = { start: at, end: at, text: 'x' };
+
+  it('says budget for a letter the document shows its paragraph cannot take, when no whole build is known to fit', () => {
+    expect(createLayoutAhead({ config, budget: ROOMY }).declines(tracked, MARKDOWN, letter)).toBe('budget');
+    expect(createLayoutAhead({ config, budget: ROOMY }).edit(tracked, MARKDOWN, letter).refused).toBe('budget');
+    // No whole build: the paragraph's own reason.
+    expect(createLayoutAhead({ config, budget: 0 }).declines(tracked, MARKDOWN, letter)).toBe('lever');
+  });
+
+  it('declines nothing such a letter once a whole build is known to fit, and lays it out whole', () => {
+    const ahead = createLayoutAhead({ config, budget: ROOMY });
+    // Readied beside the document the build gives: a build here paints as
+    // it does, so whole builds are made.
+    ahead.edit(doc, MARKDOWN, { start: at, end: at, text: '' });
+    expect(ahead.declines(tracked, MARKDOWN, letter)).toBeUndefined();
+    const result = ahead.edit(tracked, MARKDOWN, letter);
+    expect(result.whole).toBe(true);
+    expect(JSON.stringify(result.document!.pages)).toBe(JSON.stringify(buildDocument({ markdown: `${MARKDOWN.slice(0, at)}x${MARKDOWN.slice(at)}` }, config, createMeasurementCache()).pages));
+  });
+
+  it('declines nothing a letter that may keep its lines, and a letter in a heading for its paragraph', () => {
+    const ahead = createLayoutAhead({ config, budget: ROOMY });
+    const plain = doc.blocks.find((b) => b.type === 'paragraph' && !b.balancing)!;
+    expect(ahead.declines(doc, MARKDOWN, { start: plain.sourceStart! + 9, end: plain.sourceStart! + 9, text: 'x' })).toBeUndefined();
+    const titled = `# Hives\n\n${MARKDOWN}`;
+    expect(ahead.declines(buildDocument({ markdown: titled }, config, createMeasurementCache()), titled, { start: 3, end: 3, text: 'x' })).toBe('paragraph');
+  });
+});
+
+describe('a whole build on a thread that lays the text out otherwise than the worker', () => {
+  it('is not made while a build here does not paint as the document shown, and is again once one does', () => {
+    const doc = buildDocument({ markdown: MARKDOWN }, config, createMeasurementCache());
+    const plain = doc.blocks.find((b) => b.type === 'paragraph' && !b.balancing && b.lines.length > 2)!;
+    const at = plain.sourceStart! + 9;
+    const sentence = { start: at, end: at, text: SENTENCE };
+    // The document shown as another thread laid it out: a line a little
+    // wider than this thread measures it.
+    const other: VDTDocument = structuredClone(doc);
+    const page = other.pages[other.pages.length - 1]!;
+    page.columns[page.columns.length - 1]!.blocks.at(-1)!.lines[0]!.bbox.width += 2.5;
+    expect(page.index).not.toBe(plain.pageIndex);
+    const ahead = createLayoutAhead({ config, budget: ROOMY });
+    ahead.edit(other, MARKDOWN, { start: at, end: at, text: '' });
+    expect(ahead.edit(other, MARKDOWN, sentence).refused).toBe('budget');
+    // Readied again, two seconds on, beside a document this thread gives.
+    const realNow = performance.now.bind(performance);
+    performance.now = () => realNow() + 5000;
+    try {
+      ahead.edit(doc, MARKDOWN, { start: at, end: at, text: '' });
+    } finally {
+      performance.now = realNow;
+    }
+    const result = ahead.edit(doc, MARKDOWN, sentence);
+    expect(result.whole).toBe(true);
+    expect(JSON.stringify(result.document!.pages)).toBe(JSON.stringify(buildDocument({ markdown: `${MARKDOWN.slice(0, at)}${SENTENCE}${MARKDOWN.slice(at)}` }, config, createMeasurementCache()).pages));
+  });
+});

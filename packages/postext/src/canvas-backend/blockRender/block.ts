@@ -1,6 +1,6 @@
 // Painting a whole block: list markers, task boxes, drop caps, strikes,
 // strip captions, and the upright/vertical entry point.
-import type { VDTBlock, VDTDropCap } from '../../vdt.js';
+import type { BoundingBox, VDTBlock, VDTDropCap, VDTLine } from '../../vdt.js';
 import { renderHeaderFooterSlot } from '../headerFooter.js';
 import { renderResourceBlock } from '../renderResourceBlock.js';
 import { lineTrailingTracking } from '../../paint/lineInk.js';
@@ -177,6 +177,10 @@ export function renderBlock(
   columnX: number,
   /** The document's single ink (`documentInkHex`), null when off. */
   inkHex: string | null = null,
+  /** The areas being painted (flow coordinates, #1848), when the page is
+   *  painted by area: a line of running text too far from all of them to
+   *  paint in any is left out. */
+  bands?: readonly BoundingBox[],
 ): void {
   if (block.hidden) return;
   // A box printed upside down (#1229): painted turned about its centre.
@@ -193,7 +197,25 @@ export function renderBlock(
     }
     return;
   }
-  renderBlockUpright(ctx, block, columnWidth, columnX, inkHex);
+  renderBlockUpright(ctx, block, columnWidth, columnX, inkHex, bands && cullsLines(block) ? bands : undefined);
+}
+
+/** Whether the lines of `block` may be left out one by one: running text
+ *  that paints nothing across its lines. */
+function cullsLines(block: VDTBlock): boolean {
+  return (block.type === 'paragraph' || block.type === 'listItem' || block.type === 'blockquote') && !block.designOverlay && !block.dropCap
+    && !block.callout && !block.comic && !block.turn && !block.strikethroughText;
+}
+
+/** Whether `line` paints nothing in any of `bands`: its box and a line's
+ *  room above and below it (with the marks that reach past it) meet none. */
+function lineOutside(line: VDTLine, bands: readonly BoundingBox[]): boolean {
+  if (line.qr) return false;
+  const room = line.bbox.height + Math.max(line.markInk?.above ?? 0, line.markInk?.below ?? 0);
+  if (room <= 0) return false;
+  const top = line.bbox.y - room;
+  const bottom = line.bbox.y + line.bbox.height + room;
+  return bands.every((b) => top > b.y + b.height || bottom < b.y);
 }
 
 function renderBlockUpright(
@@ -202,6 +224,7 @@ function renderBlockUpright(
   columnWidth: number,
   columnX: number,
   inkHex: string | null,
+  bands?: readonly BoundingBox[],
 ): void {
   if (block.designOverlay) {
     renderHeaderFooterSlot(ctx, block.designOverlay, inkHex);
@@ -242,6 +265,7 @@ function renderBlockUpright(
   // extra advance after every glyph, so paint them the same way.
   const tocEntry = block.tocEntry !== undefined;
   for (const line of block.lines) {
+    if (bands && lineOutside(line, bands)) continue;
     const tracking = (block.letterSpacing ?? 0) + (line.letterSpacing ?? 0);
     // Highlight bands (`:mark[…]`, #888), under the text.
     if (line.highlights) paintLineHighlights(ctx, line);
