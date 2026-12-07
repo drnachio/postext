@@ -84,6 +84,16 @@ export interface LayoutAheadOptions {
 export interface LayoutAheadPaint {
   pageIndex: number;
   box: BoundingBox;
+  /**
+   * A move (#1848): the area holds what the painting before held at
+   * another place, of the same page or of another one, as large as `box`
+   * at (`x`, `y`) on page `pageIndex` of the document painted before. A
+   * painter that keeps the paintings before may copy those pixels in
+   * place of painting the area (`paintPageAreas`); one that does not
+   * paints the area as any other. The areas of a page not named stand as
+   * they were painted.
+   */
+  from?: { pageIndex: number; x: number; y: number };
 }
 
 /** An edit laid out ahead: the document with the paragraph's new lines,

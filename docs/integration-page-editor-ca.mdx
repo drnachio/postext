@@ -593,6 +593,21 @@ repinten en aquestes àrees, damunt de la pintura que tenen, i no es compara
 cap pàgina. Una pàgina pintada per àrees és, píxel a píxel, la pàgina
 pintada sencera.
 
+Després d'Enter o d'una unió, gairebé tot el que canvia són línies que
+només s'han mogut: avall o amunt dins la seva columna, o a una altra pàgina.
+Una àrea que conté aquestes línies porta `from: { pageIndex, x, y }`, el lloc
+on era el que conté, en una pàgina del document pintat abans. El visor copia
+aquests píxels de la pintura anterior i pinta la resta. Quan un moviment no
+és un nombre enter de píxels del mapa de bits, la còpia queda a menys de mig
+píxel, i l'àrea es repinta al fotograma següent. Un sistema que pinta les
+seves pròpies pàgines fa el mateix amb
+`paintPageAreas(page, document, canvas, areas, { scale, previous })` de
+`postext`, on `previous(i)` dona la pintura de la pàgina `i` abans de
+l'edició; retorna a `again` el que cal repintar després, en una sola pintura amb
+`renderPageToCanvas` i `regions`: les àrees copiades a una fracció de píxel,
+amb les àrees del costat. Un pintor que no copia pinta
+una àrea amb `from` com qualsevol altra.
+
 Un sistema amb un bucle propi fa servir les mateixes peces:
 
 ```js

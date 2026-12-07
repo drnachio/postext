@@ -370,7 +370,7 @@ createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
       <td><code>paint</code></td>
       <td><code>readonly LayoutAheadPaint[]</code></td>
       <td>لا شيء</td>
-      <td>المناطق التي تغيّرت، كما تعطيها <code>createLayoutAhead</code> من <code>postext</code>: تُرسم الصفحات المسمّاة من جديد في تلك المناطق، وتبقى الأخرى كما هي من دون مقارنة. ولا يُستعمل مع <code>keep: 'none'</code>.</td>
+      <td>المناطق التي تغيّرت، كما تعطيها <code>createLayoutAhead</code> من <code>postext</code>: تُرسم الصفحات المسمّاة من جديد في تلك المناطق، وتبقى الأخرى كما هي من دون مقارنة. والمنطقة التي تحمل <code>from</code> تُنسخ من الرسم السابق. ولا يُستعمل مع <code>keep: 'none'</code>.</td>
     </tr>
   </tbody>
 </table>

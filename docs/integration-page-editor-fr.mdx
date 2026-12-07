@@ -604,6 +604,21 @@ repeintes dans ces zones, sur la peinture qu’elles ont, et aucune page n’est
 comparée. Une page peinte par zone est, pixel pour pixel, la page peinte en
 entier.
 
+Après Entrée ou une jonction, l’essentiel de ce qui change, ce sont des
+lignes qui n’ont fait que bouger : vers le bas ou vers le haut dans leur
+colonne, ou sur une autre page. Une zone qui contient de telles lignes porte
+`from: { pageIndex, x, y }`, l’endroit où se trouvait ce qu’elle contient, sur
+une page du document peint avant. La visionneuse copie ces pixels depuis la
+peinture d’avant et peint le reste. Quand un déplacement n’est pas un nombre
+entier de pixels du bitmap, la copie est à moins d’un demi-pixel, et la zone
+est repeinte à l’image suivante. Un hôte qui peint ses propres pages fait de
+même avec `paintPageAreas(page, document, canvas, areas, { scale, previous })`
+de `postext`, où `previous(i)` donne la peinture de la page `i` avant
+l’édition ; la fonction rend dans `again` ce qu’il faut repeindre ensuite, en une seule
+peinture avec `renderPageToCanvas` et `regions` : les zones copiées à une
+fraction de pixel près, avec les zones voisines. Un peintre qui ne
+copie pas peint une zone avec `from` comme n’importe quelle autre.
+
 Un hôte qui a sa propre boucle utilise les mêmes pièces :
 
 ```js

@@ -20,6 +20,12 @@
 // profile of the page while the page editor takes its letters, `--rows`
 // prints each key, and `--rest 800` has each key wait that many ms after
 // the one before (past half a second the caret blinks when the key comes).
+// Each Enter and join tells how long `setDocument` took; `--paint areas`
+// has the pages paint the moves the layout ahead names as any other area,
+// `--paint pages` one area a page round all it names, as before the moves
+// (#1848); `--compare` compares the pages in view, once each key is
+// painted and its layout back, with the same pages painted whole;
+// `--view 1400x1000` sizes the page of the breaks.
 // CHROME names the browser; else the installed Google Chrome. STILLS
 // names a folder for a page painted by area and the same page painted
 // whole. `--throttle
@@ -57,6 +63,10 @@ const composed = process.argv.includes('--composed');
 const rest = arg('--rest', 0);
 const profileTo = process.argv.includes('--profile') ? process.argv[process.argv.indexOf('--profile') + 1] : '';
 const writes = process.argv.includes('--writes') ? process.argv[process.argv.indexOf('--writes') + 1] : '';
+const paintMode = process.argv.includes('--paint') ? process.argv[process.argv.indexOf('--paint') + 1] : '';
+const compare = process.argv.includes('--compare');
+/** `--view 1400x1000`: the size of the breaks' page, in CSS px. */
+const [viewWidth, viewHeight] = (process.argv.includes('--view') ? process.argv[process.argv.indexOf('--view') + 1] : '900x760').split('x').map(Number);
 const named = process.argv.indexOf('--chapter');
 
 const SENTENCE = 'the keeper of the light went down to the quay before the tide and counted the boats that had come in during the night, one by one, ';
@@ -110,9 +120,10 @@ let failed = false;
 async function breaksOn({ book, chapter, locale }, everyTick) {
   const page = await browser.newPage();
   page.on('pageerror', (e) => { failed = true; console.log('page error:', e.message); });
-  await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
-  await page.goto(`${url}keysBreaks.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${everyTick ? '&frames=1' : ''}${writes ? `&writes=${writes}` : ''}`, { waitUntil: 'networkidle0' });
+  await page.setViewport({ width: viewWidth, height: viewHeight, deviceScaleFactor: 2 });
+  await page.goto(`${url}keysBreaks.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${everyTick ? '&frames=1' : ''}${writes ? `&writes=${writes}` : ''}${paintMode ? `&paint=${paintMode}` : ''}`, { waitUntil: 'networkidle0' });
   await page.waitForFunction(() => window.ready === true, { timeout: 120_000 });
+  const compared = { keys: 0, pages: 0, pixels: 0, most: 0 };
   const { interval, pages } = await page.evaluate(() => ({ interval: window.keysBreaks.interval, pages: window.keysBreaks.pages }));
   const settle = () => page.waitForFunction(() => window.keysBreaks.idle(), { timeout: 30_000 });
   const wait = (from, to) => new Promise((r) => setTimeout(r, from + Math.random() * (to - from)));
@@ -122,6 +133,16 @@ async function breaksOn({ book, chapter, locale }, everyTick) {
     await wait(45, 75);
     await page.keyboard.up(key);
     await settle();
+    if (compare) {
+      // Once what a move left a fraction of a pixel off is painted again.
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 50)))));
+      const c = await page.evaluate(() => window.keysBreaks.compare());
+      compared.keys++;
+      compared.pages += c.pages;
+      compared.pixels += c.pixels;
+      compared.most = Math.max(compared.most, c.most);
+      if (c.pixels > 0) console.log(`      after ${key}: ${c.pixels} pixels of ${c.pages} pages differ from the pages painted whole, by ${c.most} at most`);
+    }
     await wait(40, 90);
   };
   /** A text as a join leaves it: the blank lines between blocks counted as one. */
@@ -159,10 +180,16 @@ async function breaksOn({ book, chapter, locale }, everyTick) {
     if (all.length - from !== 2 * breaks) { failed = true; console.log(`    ${where} at ${share}: ${all.length - from} keys painted of ${2 * breaks}`); }
   }
   await page.close();
+  if (compare) {
+    console.log(`    compared after ${compared.keys} keys: ${compared.pixels} pixels of ${compared.pages} pages in view differ from the pages painted whole${compared.pixels ? `, by ${compared.most} at most` : ''}`);
+    if (compared.pixels > 0) failed = true;
+  }
   const told = (label, ks) => {
     if (ks.length === 0) return;
     const built = ks.filter((k) => k.workerMs !== undefined);
     const within = ks.filter((k) => k.screen <= 2 * interval + 0.5).length;
+    const early = ks.filter((k) => k.early);
+    if (early.length) console.log(`    ${label}: setDocument ${line(early.map((k) => k.set))}; ${early.reduce((a, k) => a + k.moves, 0)} moves (${early.reduce((a, k) => a + k.approximate, 0)} a fraction of a pixel off) and ${early.reduce((a, k) => a + k.areas - k.moves, 0)} areas painted`);
     console.log(`    ${label}: ${ks.filter((k) => k.early).length} of ${ks.length} shown ahead of their layout; key to the pages painted ${line(ks.map((k) => k.painted))}; on the screen ${line(ks.map((k) => k.screen))}, ${within} of ${ks.length} within two frames; the build ${line(built.map((k) => k.workerMs))} in ${line(built.map((k) => k.passes)).replace(/ ms$/, '')} passes, ${(built.reduce((a, k) => a + (k.pagesSent ?? k.pages), 0) / Math.max(1, built.length)).toFixed(1)} of ${pages} pages crossing, with the page ${line(built.map((k) => k.back))} after the key`);
   };
   console.log(`  ${book}, ${chapter}, ${pages} pages: Enter and the key that joins again, ${breaks} of each at a place${everyTick ? ', on a page that asks for a frame every tick' : ''}${writes ? `, on a page that writes to its DOM on \`${writes}\`` : ''} (a frame is ${ms(interval)} ms):`);

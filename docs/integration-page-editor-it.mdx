@@ -599,6 +599,21 @@ ridisegnate in quelle aree, sul disegno che hanno già, e nessuna pagina
 viene confrontata. Una pagina ridisegnata per aree è, pixel per pixel, la
 pagina disegnata intera.
 
+Dopo Invio o un’unione, quasi tutto ciò che cambia sono righe che si sono
+solo spostate: in giù o in su nella loro colonna, o su un’altra pagina.
+Un’area che contiene righe così porta `from: { pageIndex, x, y }`, il punto in
+cui stava ciò che contiene, su una pagina del documento disegnato prima. Il
+visualizzatore copia quei pixel dal disegno precedente e disegna il resto.
+Quando uno spostamento non è un numero intero di pixel della bitmap, la copia
+resta entro mezzo pixel, e l’area viene ridisegnata al frame successivo.
+Un’applicazione ospite che disegna da sé le sue pagine fa lo stesso con
+`paintPageAreas(page, document, canvas, areas, { scale, previous })` di
+`postext`, dove `previous(i)` dà il disegno della pagina `i` prima della
+modifica; restituisce in `again` ciò che va ridisegnato poi, in un solo disegno con
+`renderPageToCanvas` e `regions`: le aree copiate a una frazione di pixel,
+con le aree accanto. Un pittore che non copia disegna
+un’area con `from` come qualsiasi altra.
+
 Un’applicazione ospite con un ciclo proprio usa gli stessi pezzi:
 
 ```js

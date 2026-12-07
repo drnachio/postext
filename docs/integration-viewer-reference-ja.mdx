@@ -354,7 +354,7 @@ createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
       <td><code>paint</code></td>
       <td><code>readonly LayoutAheadPaint[]</code></td>
       <td>なし</td>
-      <td>変わった領域。<code>postext</code>の<code>createLayoutAhead</code>が返すとおりのもの：指定されたページはその領域だけ描き直され、ほかのページは比較されずにそのまま残ります。<code>keep: 'none'</code>とは一緒に使えません。</td>
+      <td>変わった領域。<code>postext</code>の<code>createLayoutAhead</code>が返すとおりのもの：指定されたページはその領域だけ描き直され、ほかのページは比較されずにそのまま残ります。<code>from</code>の付いた領域は前の描画からコピーされます。<code>keep: 'none'</code>とは一緒に使えません。</td>
     </tr>
   </tbody>
 </table>

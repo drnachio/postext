@@ -1,4 +1,4 @@
-import type { BoundingBox, CaretLine, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
+import type { BoundingBox, CaretLine, LayoutAheadPaint, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
 import type { Annotation, AnnotationShape } from 'postext/annotate';
 import type { PageBox, PagePlace, PageSize, TrackLayout } from './layout.js';
 import type { PageDress } from './labels.js';
@@ -19,8 +19,12 @@ export interface PageView {
   painted: VDTPage | null;
   /** The areas in which the page differs from the one painted, when it
    *  differs in those alone (`SetDocumentOptions.paint`): the painting is
-   *  made over in them. Null: the page is painted whole. */
-  areas: BoundingBox[] | null;
+   *  made over in them, moves copied from the paintings before while
+   *  those stand (#1848). Null: the page is painted whole. */
+  areas: LayoutAheadPaint[] | null;
+  /** Areas copied by whole pixels from a place a fraction of a pixel off
+   *  (#1848), painted again once the frame of the key is on the screen. */
+  refine: BoundingBox[] | null;
   /** Counts the contents this box has shown (`LayerPageInfo.revision`). */
   revision: number;
   /** The box as last written to the element's style. */
@@ -79,5 +83,17 @@ export interface ViewerState {
   /** The selection's colour as last read from the styles, for one task. */
   selectionColor: string | null;
   destroyed: boolean;
+  /** While `setDocument` paints the pages in view with moves (#1848): the
+   *  paintings of the document before, by page, that the moves copy from
+   *  (a page's own canvas, or a copy of it taken before it was painted
+   *  over), and the canvases replaced, given up once the pass is done. */
+  previous: Map<number, HTMLCanvasElement> | null;
+  spent: HTMLCanvasElement[];
+  /** The pages the moves of the pass copy from. */
+  sources: Set<number> | null;
+  /** Canvases off the page kept for those copies, from pass to pass. */
+  spare: HTMLCanvasElement[];
+  /** Asks for the areas to `refine` to be painted after the next frame. */
+  refineSoon: () => void;
   emit<K extends keyof ViewerEvents>(type: K, event: ViewerEvents[K]): void;
 }

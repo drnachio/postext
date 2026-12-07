@@ -2,7 +2,7 @@
  * A new layout in the viewer (#1789): which pages stand, where the view
  * stays, and everything of the new state painted in one pass.
  */
-import { caretAt, caretRect, rangeRects, type BoundingBox, type TextRange, type TextRect, type VDTDocument } from 'postext';
+import { caretAt, caretRect, rangeRects, type LayoutAheadPaint, type TextRange, type TextRect, type VDTDocument } from 'postext';
 import { layoutAnnotations, type AnnotationShape } from 'postext/annotate';
 import type { ViewerState } from './state.js';
 import type { SetDocumentOptions, ViewerDocumentEvent } from './types.js';
@@ -12,6 +12,7 @@ import { changeBetween, documentsAlike, offsetAfter, pagesAlike, sameValue } fro
 import { layoutPages, mountMarkStops, namePages, needsPaint, paintMarks, syncPages, type TrackView } from './pages.js';
 import { rangeOf, readCaret, readSelection } from './selection.js';
 import { syncMounts } from './mounts.js';
+import { asPainted, endMoves, paintingsBefore } from './moves.js';
 
 export function insetOf(doc: VDTDocument, trim: boolean | undefined): number {
   return trim ? Math.max(0, doc.trimOffset ?? 0) : 0;
@@ -150,10 +151,12 @@ export function applyDocument(s: ViewerState, next: VDTDocument, options: SetDoc
   let alike: boolean | undefined;
   // The host says where the document differs (`paint`): the pages it does
   // not name stand, and none is compared.
-  let areas: Map<number, BoundingBox[]> | null = null;
+  let areas: Map<number, LayoutAheadPaint[]> | null = null;
   if (options.paint && keep !== 'none' && had === count) {
     areas = new Map();
-    for (const { pageIndex, box } of options.paint) areas.set(pageIndex, [...(areas.get(pageIndex) ?? []), box]);
+    for (const area of options.paint) areas.set(area.pageIndex, [...(areas.get(area.pageIndex) ?? []), area]);
+    // What the moves copy from: the paintings shown now (#1848).
+    s.previous = paintingsBefore(s, before.doc, options.paint);
   }
   for (let i = 0; i < Math.min(had, count); i++) {
     const a = before.doc.pages[i]!;
@@ -172,8 +175,12 @@ export function applyDocument(s: ViewerState, next: VDTDocument, options: SetDoc
       // A painting of the page before is made over in the areas that
       // changed; one still of a page before that, in those it waited for
       // as well. Any other change paints the page whole.
+      // Moves read the painting before: on one still older they are
+      // painted, and what waited to be painted again is painted with them.
       const named = a !== b ? areas?.get(i) : undefined;
-      v.areas = named && v.painted === a ? named : named && v.areas ? [...v.areas, ...named] : null;
+      const refine = v.refine ? v.refine.map((box) => ({ pageIndex: i, box })) : [];
+      v.areas = named && v.painted === a ? [...named, ...refine] : named && v.areas ? asPainted([...v.areas, ...named, ...refine]) : null;
+      v.refine = null;
     }
   }
   const added = Array.from({ length: Math.max(0, count - had) }, (_, k) => had + k);
@@ -212,6 +219,7 @@ export function applyDocument(s: ViewerState, next: VDTDocument, options: SetDoc
 
   const painted = new Set<number>();
   const waiting = syncPages(s, view, 0, painted);
+  endMoves(s);
   if (s.window) {
     for (let i = s.window[0]; i <= s.window[1]; i++) {
       // A page that was painted has its marks; one that waits gets them
