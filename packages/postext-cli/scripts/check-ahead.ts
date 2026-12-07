@@ -3,11 +3,14 @@
 // space, Backspace), each laid out ahead (`createLayoutAhead`) and then
 // built, and the two documents are compared.
 //
-//   bun scripts/check-ahead.ts [--editing] [--levers] [--chapters 8] [--places 12] [--locale L] <book>...
+//   bun scripts/check-ahead.ts [--editing] [--levers] [--chapters 8] [--places 12] [--budget ms] [--locale L] <book>...
 //
 // At each place the letters are followed by Enter and the Backspace that
 // joins the two paragraphs again (#1843), counted apart: laid out in their
-// column, or by a build of the whole chapter (`wholePages`).
+// column, or by a build of the whole chapter when it fits the budget
+// (`--budget`, the engine's own by default; a large one checks every whole
+// build). Before each of the two the caret's paragraph is readied, as the
+// page editor does when it is idle after a layout.
 // `AHEAD_DUMP=<folder>` writes there the text and the key of each forecast
 // that differs from the build, to lay it out again alone.
 //
@@ -49,6 +52,7 @@ const leversOnly = args.includes('--levers');
 if (leversOnly) args.splice(args.indexOf('--levers'), 1);
 const chaptersWanted = flag('--chapters', 8);
 const places = flag('--places', 12);
+const budget = flag('--budget', NaN);
 const localeAt = args.indexOf('--locale');
 const locale = localeAt < 0 ? undefined : args.splice(localeAt, 2)[1];
 const verbose = args.includes('--verbose');
@@ -126,7 +130,7 @@ async function checkBook(path: string): Promise<boolean> {
   let breaksAhead = 0;
   const breaksRefused = new Map<LayoutAheadRefusal, number>();
   const breakMs: number[] = [];
-  /** Those laid out by a build of the whole chapter (`wholePages`). */
+  /** Those laid out by a build of the whole chapter (`budget`). */
   let breaksWhole = 0;
   const wholeMs: number[] = [];
   let wrong = 0;
@@ -141,7 +145,7 @@ async function checkBook(path: string): Promise<boolean> {
   const content = { resources: book.resources, ...(editing ? { editing: true } : {}) };
   for (const at of chapters) {
     const cache = createMeasurementCache();
-    const forecast = createLayoutAhead({ content, config: book.config });
+    const forecast = createLayoutAhead({ content, config: book.config, ...(Number.isNaN(budget) ? {} : { budget }) });
     let markdown = book.chapters[at]!.markdown;
     let doc = buildDocument({ ...content, markdown }, book.config, cache);
     let seq = 1;
@@ -178,6 +182,8 @@ async function checkBook(path: string): Promise<boolean> {
       for (const edit of keysAt(place, cjk)) {
         keys++;
         const broke = breaks(markdown, edit);
+        // Idle after the layout before: the caret's paragraph readied.
+        if (broke) forecast.edit(doc, markdown, { start: edit.start, end: edit.start, text: '' });
         const t0 = performance.now();
         const next = forecast.edit(doc, markdown, edit);
         (broke ? (next.whole ? wholeMs : breakMs) : k++ === 0 ? firstMs : nextMs).push(performance.now() - t0);
