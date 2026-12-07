@@ -367,21 +367,28 @@ class Ahead implements LayoutAhead {
     return (this.last = { key, first, lines, before, carried, took });
   }
 
+  declines(document: VDTDocument, markdown: string, edit: SourceEdit): LayoutAheadRefusal | undefined {
+    const { start, end, text } = edit;
+    if (!(start <= end) || text.includes('\r')) return 'edit';
+    if (start < this.bodyOf(markdown)) return 'edit';
+    // A document of the other layout (`editing`) is not the one a slice gives.
+    if (Boolean(document.editing) !== Boolean(this.content.editing)) return 'alone';
+    // Enter or a join whose whole build would not fit, and that its column
+    // cannot take by what the document shows: it waits for the worker as
+    // soon as it would without a forecast.
+    const breaks = text.includes('\n') || markdown.slice(start, end).includes('\n');
+    if (breaks && this.whole && !this.whole.fits(document.pages.length) && !mayStayInColumn(document, markdown, edit)) return 'budget';
+    return undefined;
+  }
+
   edit(document: VDTDocument, markdown: string, edit: SourceEdit): LayoutAheadResult {
     const { start, end, text } = edit;
-    if (!(start <= end) || text.includes('\r')) return refuse('edit');
-    const breaks = text.includes('\n') || markdown.slice(start, end).includes('\n');
+    const declined = this.declines(document, markdown, edit);
+    if (declined) return refuse(declined);
     const body = this.bodyOf(markdown);
-    if (start < body) return refuse('edit');
-    // A document of the other layout (`editing`) is not the one a slice gives.
-    if (Boolean(document.editing) !== Boolean(this.content.editing)) return refuse('alone');
     // Enter, and the key that joins two paragraphs (#1843): in its column,
     // or else the whole chapter when its build fits the budget.
-    if (breaks) {
-      // A key whose whole build would not fit, and that its column cannot
-      // take by what the document shows, is refused before anything is laid
-      // out: it waits for the worker as soon as it would without this.
-      if (this.whole && !this.whole.fits(document.pages.length) && !mayStayInColumn(document, markdown, edit)) return refuse('budget');
+    if (text.includes('\n') || markdown.slice(start, end).includes('\n')) {
       const local = layOutBreak(this.breakDeps, document, markdown, body, edit);
       if (local.document || !this.whole) return local;
       const built = this.whole.layOut(document, markdown, edit);

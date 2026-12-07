@@ -117,4 +117,12 @@ export interface LayoutAhead {
    * build of the chapter for Enter and the join (`budget`).
    */
   edit(document: VDTDocument, markdown: string, edit: SourceEdit): LayoutAheadResult;
+  /**
+   * Why `edit` would be refused, when the document alone tells it, without
+   * laying anything out; `undefined` when `edit` may be laid out ahead. For
+   * a host that asks for a frame before a key's layout: a key that waits
+   * for the build need not ask for one, which would hold the build's
+   * answer back until that frame is done.
+   */
+  declines(document: VDTDocument, markdown: string, edit: SourceEdit): LayoutAheadRefusal | undefined;
 }

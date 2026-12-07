@@ -3,15 +3,16 @@
 // will build it, when that build fits the time a host gives it.
 //
 // The time is not guessed from the pages. Each whole build here is timed,
-// and the next is made only when the time per page of the last few builds,
-// taken high (the fifth slowest in five), times the pages of the chapter,
-// fits `budget`: builds of one chapter on one machine range over four
-// times, and one quick build is not to let a slow one hold a key. The
-// first measures are taken while the host is idle (`ready`): a build that
-// fills the measurements, then one timed at each idle moment until three
-// are, and more while the estimate overruns the budget by less than twice,
-// three in a row at most. A chapter that overruns it by more is measured
-// no further.
+// and the next is made only when the time per page of the last builds,
+// their median (the slowest while fewer than three are timed), times the
+// pages of the chapter, fits `budget`: builds of one chapter on one
+// machine range over four times, and neither one quick build nor one slow
+// one decides. The first measures are taken while the host is idle
+// (`ready`): a build that fills the measurements, then one timed at each
+// idle moment until three are, and more while the estimate overruns the
+// budget by less than twice, five in a row at most (the first builds of a
+// page are its slowest). A chapter that overruns it by more is measured no
+// further.
 
 import { buildDocument } from '../pipeline/index.js';
 import { SOURCE_KEYS } from '../pipeline/build/passMade.js';
@@ -100,11 +101,11 @@ export function pagesToPaint(before: VDTDocument, after: VDTDocument): LayoutAhe
 }
 
 /** What `pages` pages take by `perPage`, the times per page of the last
- *  builds: the slowest of up to four, the fourth of five. */
+ *  builds: their median, or the slowest while fewer than three. */
 export function estimateOf(perPage: readonly number[], pages: number): number | undefined {
   if (perPage.length === 0) return undefined;
   const sorted = [...perPage].sort((a, b) => a - b);
-  return sorted[Math.ceil(sorted.length * 0.8) - 1]! * pages;
+  return sorted[sorted.length < FIRST ? sorted.length - 1 : Math.floor(sorted.length / 2)]! * pages;
 }
 
 export class WholeBuild {
@@ -120,8 +121,7 @@ export class WholeBuild {
     private readonly budget: number,
   ) {}
 
-  /** Milliseconds a whole build of `pages` pages is taken to need: the
-   *  time per page of the last builds, the slow end of them. */
+  /** Milliseconds a whole build of `pages` pages is taken to need. */
   private estimate(pages: number): number | undefined {
     return estimateOf(this.perPage, pages);
   }
@@ -149,7 +149,7 @@ export class WholeBuild {
     const ms = this.estimate(pages);
     if (ms !== undefined) {
       const few = this.perPage.length < FIRST && this.idle < FIRST;
-      const near = ms > this.budget && ms <= 2 * this.budget && this.idle < FIRST;
+      const near = ms > this.budget && ms <= 2 * this.budget && this.idle < KEPT;
       if (!few && !near) return;
     } else {
       // The first build fills the measurements; the ones timed are the

@@ -267,14 +267,24 @@ describe('what a key costs before it waits for the worker', () => {
     expect(createLayoutAhead({ content: { editing: true }, config }).edit(doc, long30, { start: first, end: first + 2, text: '' }).refused).toBe('budget');
   });
 
-  it('takes the slow end of the last builds', () => {
+  it('takes the median of the last builds, the slowest while fewer than three', () => {
     expect(estimateOf([], 7)).toBeUndefined();
     expect(estimateOf([2], 7)).toBe(14);
+    expect(estimateOf([1, 2], 1)).toBe(2);
     // One quick build among slow ones does not let a slow one through…
     expect(estimateOf([3, 3, 3, 3, 1], 1)).toBe(3);
-    // …and one slow build among quick ones does not hold every key.
-    expect(estimateOf([1, 1, 1, 1, 4], 1)).toBe(1);
-    // Fewer than five: the slowest.
-    expect(estimateOf([1, 2, 4], 1)).toBe(4);
+    // …and one or two slow builds among quick ones (the first of a page)
+    // do not hold every key.
+    expect(estimateOf([4, 3, 1, 1, 1], 1)).toBe(1);
+  });
+
+  it('declines, before laying anything out, what it would refuse at once', () => {
+    const long30 = [a, ...Array.from({ length: 30 }, () => long), b].join('\n\n');
+    const doc = build(long30, config, true);
+    const ahead = createLayoutAhead({ content: { editing: true }, config });
+    const first = long30.indexOf(long) + long.length;
+    expect(ahead.declines(doc, long30, { start: first, end: first + 2, text: '' })).toBe('budget');
+    expect(ahead.declines(doc, long30, { start: first, end: first, text: '\r\n' })).toBe('edit');
+    expect(ahead.declines(doc, long30, { start: first - 3, end: first - 3, text: 'x' })).toBeUndefined();
   });
 });

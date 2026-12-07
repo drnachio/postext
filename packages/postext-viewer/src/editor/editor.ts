@@ -236,6 +236,10 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
 
   /** The edit being applied was laid out ahead and shown. */
   let laidAhead = false;
+  /** While an edit event that may be laid out ahead is applied, the
+   *  window to ask the frame that shows it of; and the frame asked. */
+  let early: (Window & typeof globalThis) | null = null;
+  let frame = 0;
 
   /** Whether `e` is of the kind that may be laid out ahead, on pages that
    *  show the text: a key typed or taken back, Enter and the key that joins
@@ -257,7 +261,11 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     while (tail < most - head && before.charCodeAt(before.length - 1 - tail) === text.charCodeAt(text.length - 1 - tail)) tail++;
     try {
       forecast ??= createLayoutAhead({ content: { ...(resources ? { resources } : {}), editing: true }, config });
-      const result = forecast.edit(viewer.document, before, { start: head, end: before.length - tail, text: text.slice(head, text.length - tail) });
+      const edit = { start: head, end: before.length - tail, text: text.slice(head, text.length - tail) };
+      // The frame that shows the key, asked for before it is laid out; not
+      // for a key the forecast declines at once (#1843).
+      if (early && !frame && !forecast.declines(viewer.document, before, edit)) frame = early.requestAnimationFrame(() => undefined);
+      const result = forecast.edit(viewer.document, before, edit);
       if (!result.document) return;
       guessed = true;
       laidAhead = true;
@@ -323,18 +331,24 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     else if (e.inputType === 'historyRedo') step(history.redo(), 'historyRedo');
     else {
       // The frame that shows the letter is asked for before the letter is
-      // laid out (#1824). A frame the screen begins while this task runs is
-      // then held for it and paints the letter as the task ends; asked for
-      // at the end, as the pages are given the letter, it is the frame
-      // after that one, 16.7 ms later. Not for a key that waits for its
-      // layout whatever its paragraph does (a paste, pages behind the
-      // text): a frame on its way holds the worker's answer back (#1803);
-      // and cancelled when the key was not laid out ahead.
-      const view = mayLayAhead(e) ? container.ownerDocument.defaultView : null;
-      const frame = view ? view.requestAnimationFrame(() => undefined) : 0;
+      // laid out (#1824), in `layAhead`. A frame the screen begins while
+      // this task runs is then held for it and paints the letter as the
+      // task ends; asked for at the end, as the pages are given the letter,
+      // it is the frame after that one, 16.7 ms later. Not for a key that
+      // waits for its layout whatever its paragraph does (a paste, pages
+      // behind the text, a key the forecast declines): a frame on its way
+      // holds the worker's answer back (#1803); and cancelled when the key
+      // was not laid out ahead.
+      early = mayLayAhead(e) ? container.ownerDocument.defaultView : null;
+      frame = 0;
       laidAhead = false;
-      apply(e, e.composing);
-      if (view && !laidAhead) view.cancelAnimationFrame(frame);
+      try {
+        apply(e, e.composing);
+      } finally {
+        if (early && frame && !laidAhead) early.cancelAnimationFrame(frame);
+        early = null;
+        frame = 0;
+      }
     }
   });
   const offCaret = viewer.on('caretchange', (e) => {
