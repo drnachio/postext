@@ -210,36 +210,41 @@ function* buildDocumentSteps(
   // References and markup the source names wrongly: read from the source
   // once, located on the pages of the finished layout. Kept apart from
   // `doc.warnings`, whose entries keep their postext 1.4 shape.
-  const bookAnchors = content.outline ? new Set(anchorOutline(content.outline).map((e) => e.anchorId!)) : undefined;
-  const bookCitationKeys = content.citations ? new Set(content.citations.items.map((i) => i.id)) : undefined;
-  const found = [...collectContentWarnings(content.markdown, config, content.resources ?? [], bookAnchors, bookCitationKeys, content.chapters, content.editing),...(indexWarnings.get(doc) ?? [])];
-  const located = found.length > 0 ? locateContentWarnings(doc, found) : [];
-  // Justified CJK lines the composer could not fill within its tracking
-  // cap; words of a joining script that run past their line, and styles
-  // whose letter-spacing such words do not take.
-  // Line numbers set over a float of the side column (#621).
-  const loose = [...cjkLooseLineWarnings(doc), ...raggedLineWarnings(doc), ...stackWarnings(doc), ...spaceBreakWarnings(doc), ...hyphenRuleWarnings(doc), ...wordOverflowWarnings(doc), ...(joiningSpacingWarnings.get(doc) ?? []), ...(dropCapWarningsByDoc.get(doc) ?? []), ...lineNumberWarnings(doc), ...codeOverflowWarnings(doc), ...(floatShrinkWarningsByDoc.get(doc) ?? []), ...(textWrapWarningsByDoc.get(doc) ?? []), ...(compositionWarningsByDoc.get(doc) ?? []), ...(composedWarningsByDoc.get(doc) ?? [])];
-  // Side boxes and side floats set on pages after the text, and what the
-  // layout could place nowhere (#639).
-  loose.push(...afterTextWarnings(doc), ...(unplacedByDoc.get(doc) ?? []));
-  // Design texts cut to fit their width (#628).
-  loose.push(...designTruncationWarnings(doc));
-  // Figure labels at anchors their picture lacks, anchors left without a
-  // word in this locale (#860).
-  loose.push(...figureLabelWarnings(doc, (b) => (b.sourceStart !== undefined && b.sourceEnd !== undefined ? { start: b.sourceStart, end: b.sourceEnd } : undefined)));
-  // Connectors' ends at an anchor their frame's picture lacks (#1057).
-  loose.push(...connectorAnchorUnknownWarnings(doc));
-  // Composed pages that draw no folio or running head their siblings of
-  // the same template and side draw (#1163).
-  loose.push(...pageFurnitureWarnings(doc));
-  // Comic panels whose cell cannot hold their picture's safe area (#556).
-  for (const page of doc.pages) {
-    if (page.comic) loose.push(...comicPageLayoutWarnings(page.comic));
-    // Strips (#566), reported on the page they landed on.
-    const strips = new Set<VDTBlock>();
-    for (const col of page.columns) for (const b of col.blocks) if (b.comic) strips.add(b);
-    for (const b of page.floats ?? []) if (b.comic) strips.add(b);
-    for (const b of strips) loose.push(...comicPageLayoutWarnings(b.comic!).map((w) => ({ ...w, pageIndex: page.index })));
+  const warned = options?.warnings !== false;
+  const located: ContentWarning[] = [];
+  const loose: ContentWarning[] = [];
+  if (warned) {
+    const bookAnchors = content.outline ? new Set(anchorOutline(content.outline).map((e) => e.anchorId!)) : undefined;
+    const bookCitationKeys = content.citations ? new Set(content.citations.items.map((i) => i.id)) : undefined;
+    const found = [...collectContentWarnings(content.markdown, config, content.resources ?? [], bookAnchors, bookCitationKeys, content.chapters, content.editing),...(indexWarnings.get(doc) ?? [])];
+    if (found.length > 0) located.push(...locateContentWarnings(doc, found));
+    // Justified CJK lines the composer could not fill within its tracking
+    // cap; words of a joining script that run past their line, and styles
+    // whose letter-spacing such words do not take.
+    // Line numbers set over a float of the side column (#621).
+    loose.push(...cjkLooseLineWarnings(doc), ...raggedLineWarnings(doc), ...stackWarnings(doc), ...spaceBreakWarnings(doc), ...hyphenRuleWarnings(doc), ...wordOverflowWarnings(doc), ...(joiningSpacingWarnings.get(doc) ?? []), ...(dropCapWarningsByDoc.get(doc) ?? []), ...lineNumberWarnings(doc), ...codeOverflowWarnings(doc), ...(floatShrinkWarningsByDoc.get(doc) ?? []), ...(textWrapWarningsByDoc.get(doc) ?? []), ...(compositionWarningsByDoc.get(doc) ?? []), ...(composedWarningsByDoc.get(doc) ?? []));
+    // Side boxes and side floats set on pages after the text, and what the
+    // layout could place nowhere (#639).
+    loose.push(...afterTextWarnings(doc), ...(unplacedByDoc.get(doc) ?? []));
+    // Design texts cut to fit their width (#628).
+    loose.push(...designTruncationWarnings(doc));
+    // Figure labels at anchors their picture lacks, anchors left without a
+    // word in this locale (#860).
+    loose.push(...figureLabelWarnings(doc, (b) => (b.sourceStart !== undefined && b.sourceEnd !== undefined ? { start: b.sourceStart, end: b.sourceEnd } : undefined)));
+    // Connectors' ends at an anchor their frame's picture lacks (#1057).
+    loose.push(...connectorAnchorUnknownWarnings(doc));
+    // Composed pages that draw no folio or running head their siblings of
+    // the same template and side draw (#1163).
+    loose.push(...pageFurnitureWarnings(doc));
+    // Comic panels whose cell cannot hold their picture's safe area (#556).
+    for (const page of doc.pages) {
+      if (page.comic) loose.push(...comicPageLayoutWarnings(page.comic));
+      // Strips (#566), reported on the page they landed on.
+      const strips = new Set<VDTBlock>();
+      for (const col of page.columns) for (const b of col.blocks) if (b.comic) strips.add(b);
+      for (const b of page.floats ?? []) if (b.comic) strips.add(b);
+      for (const b of strips) loose.push(...comicPageLayoutWarnings(b.comic!).map((w) => ({ ...w, pageIndex: page.index })));
+    }
   }
   lap('post.warnings');
   // Chinese marks placed where the lines are painted (#193), and the
@@ -265,7 +270,7 @@ function* buildDocumentSteps(
   afterMarks(doc.pages);
   lap('post.marks');
   // Faces the text was set in that the font set could not give (#629).
-  const checkFonts = resolveDebugConfig(config?.debug).warnings.missingFont;
+  const checkFonts = warned && resolveDebugConfig(config?.debug).warnings.missingFont;
   const fallbacks: ContentWarning[] = fontSet && checkFonts
     ? fontFallbacks(documentFontFaces(doc), fontSet).map((f) => ({ kind: 'fontFallback', family: f.family, weight: f.weight, style: f.style, reason: f.reason }))
     : [];

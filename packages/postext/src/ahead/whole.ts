@@ -34,6 +34,10 @@ const FIRST = 3;
  *  rate already overrun the budget is not built to be measured. */
 const FLOOR = 0.5;
 
+/** A whole build here is only painted: its warnings come with the
+ *  worker's build of the same text (#1847). */
+const PAINTED = { warnings: false } as const;
+
 const now: () => number = typeof performance !== 'undefined' ? () => performance.now() : () => Date.now();
 
 /** What a document holds beside its pages that no painter reads. */
@@ -134,7 +138,7 @@ export class WholeBuild {
 
   private timed(markdown: string): VDTDocument {
     const t0 = now();
-    const built = buildDocument({ ...this.content, markdown }, this.config, this.cache);
+    const built = buildDocument({ ...this.content, markdown }, this.config, this.cache, PAINTED);
     this.perPage.push((now() - t0) / Math.max(1, built.pages.length));
     if (this.perPage.length > KEPT) this.perPage.shift();
     return built;
@@ -154,7 +158,7 @@ export class WholeBuild {
     } else {
       // The first build fills the measurements; the ones timed are the
       // ones a key would make.
-      buildDocument({ ...this.content, markdown }, this.config, this.cache);
+      buildDocument({ ...this.content, markdown }, this.config, this.cache, PAINTED);
     }
     this.timed(markdown);
     this.idle++;
