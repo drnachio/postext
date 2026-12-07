@@ -1,0 +1,472 @@
+{/* docs/integration-production-zh.mdx */}
+
+export const metadata = {
+  title: '集成：投入生产',
+  sidebarTitle: '投入生产',
+  description: '宿主系统上线Postext之前需要知道的事：绘制、排版和按键的实测耗时，已绘制页面和图片缓存占用的内存，内容安全策略（nonce、worker-src blob:、wasm-unsafe-eval），不可信的Markdown能做和不能做的事，无障碍检查清单，标签，从右向左和竖排的页面，npm和JSR上的发布以及configVersion和migrateConfig，由Chrome驱动的测试，以及一张故障排除表',
+  lang: 'zh',
+  lastUpdated: '2026-12-07',
+  readingTime: '23分钟',
+  order: 68,
+  parent: 'integration',
+  plainSummary: "本页是给开发者的一份清单，在把Postext交给真正的用户之前对照。它给出显示和修改页面的实测时间，以及页面占用多少内存。它说明网站需要哪些安全规则，以及为什么陌生人写的文档无法运行代码。它列出页面查看器为使用键盘或读屏软件的人做了什么，以及网站还得补上什么。最后说明新版本怎样发布，怎样测试使用Postext的网站，以及页面显示不对时该怎么办。",
+};
+
+# 投入生产
+
+**上线Postext的宿主系统要事先考虑几件事：排版要花的时间，已绘制的页面占用的内存，网页的内容安全策略，用键盘或读屏软件阅读的人，以及日后要升级的版本。本页为每一项给出数字和规则，并附一张问题及其原因的表。**
+
+这些数字来自仓库自己的测量，每一个都注明在哪里测得。宿主系统的页面、字体和机器会得出别的数字，所以请用同样的检查测量宿主系统自己的书（见[测试](#测试)）。
+
+## 性能
+
+宿主系统用起来感觉如何，取决于三项开销：排版（从Markdown到页面）、绘制（从页面到像素），以及有人在页面上写字时，从按下一个键到显示出这个字母的那一帧所用的时间。
+
+<table>
+  <thead>
+    <tr>
+      <th>项目</th>
+      <th>测得</th>
+      <th>测量环境</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>在查看器中绘制有变化的一页</td>
+      <td>1.1 ms</td>
+      <td>Chrome 158，Apple M4，查看器的检查（<code>packages/postext-viewer/e2e</code>），27页的一章</td>
+    </tr>
+    <tr>
+      <td>在27页的一章上调用<code>setDocument</code>，其中一页有变化，不含绘制</td>
+      <td>0.7 ms（超过2 ms检查就失败）</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>比较27个完整的页面，针对每次都构建整份文档的宿主系统</td>
+      <td>3.0 ms</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>按一次键之后在worker中排版，5页、7页和39页的章</td>
+      <td>20 ms；19到32 ms；83到110 ms</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>页面编辑器，从按下一个键到显示出这个字母的那一帧，27页的一章，先行排版的按键（200个中的194个）</td>
+      <td>中位数8.3 ms，第95百分位15.9 ms</td>
+      <td>同上，在60 Hz的屏幕上以每秒十五个的速度打出200个字符</td>
+    </tr>
+    <tr>
+      <td>同上，等worker的按键（200个中的6个）</td>
+      <td>中位数32.4 ms，第95百分位59.8 ms</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>同上，设了<code>ahead: false</code></td>
+      <td>中位数22.5 ms，第95百分位37.9 ms</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>页面编辑器，在五页模板页上，每个按键都等worker</td>
+      <td>中位数27.9 ms，第95百分位41.6 ms</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>页面编辑器，Enter和把两个段落重新接起来的键，4页和27页的章</td>
+      <td>6.7 ms和6.0 ms；25.1 ms和23.8 ms（中位数）</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>在worker之前先行排版，预测一个段落要占的行数</td>
+      <td>在Bun中中位数0.8到3.5 ms；在Chrome中连同绘制这块区域中位数3.1 ms，27页</td>
+      <td>展示用的书，issue #1792</td>
+    </tr>
+    <tr>
+      <td>把一份配置和此前解析过的那份比较（每次构建一次<code>JSON.stringify</code>）</td>
+      <td>55 KB用0.1 ms；240 KB用1.5 ms</td>
+      <td><a href="/zh/docs/configuration-programmatic-usage#同一页面中共享的全局状态">同一页面中共享的全局状态</a></td>
+    </tr>
+    <tr>
+      <td>WebAssembly断行器与TypeScript断行器相比</td>
+      <td>整本书约快15 %</td>
+      <td><a href="/zh/docs/configuration-programmatic-usage#断行器webassembly">断行器</a></td>
+    </tr>
+    <tr>
+      <td>命令行</td>
+      <td>启动只需几百分之一秒；一本140页的插图小说，约10 s</td>
+      <td><a href="/zh/docs/command-line">命令行</a></td>
+    </tr>
+  </tbody>
+</table>
+
+页面编辑器的完整表格，连同测量所用的各章，见[页面编辑器 › 耗时](/zh/docs/integration-page-editor#耗时)。在`packages/postext-viewer`中运行`node e2e/keys.mjs`会重新测量按键，`layout-timing`工作流在仓库的每个拉取请求上运行这些测量。
+
+这些数字对宿主系统意味着：
+
+- **有人在工作时，排这一章，不要排整本书**。排版时间随所排内容的长度增长：5页20 ms，39页83到110 ms。书的每一章都带着整本书的`continuation`和`outline`来排（见[书的各章](/zh/docs/integration-books#书的各章)）。编辑用的构建里省掉`outline`，每按一个键都要为这一章的目录多排一遍：在指南里一个八页的章上，是4遍对3遍（#1813）。
+- **在worker中排版**。在网页线程上排100 ms，就是用户看得出的一帧掉帧。`createLayoutWorker`让网页保持响应，`tapesKey`让每次构建从上一次的结果出发（见[在worker中排版](/zh/docs/integration-books#在worker中排版)）。
+- **有人打字时，让网页保持静止**。每次屏幕刷新都请求一帧的网页（`requestAnimationFrame`循环、正在运行的CSS动画），会让Chrome把worker的回答压到下一帧：在静止的网页上Enter用6.7 ms，这时用28.0 ms。查看器的光标因此用定时器闪烁；改用CSS动画时，同样的Enter用28.2 ms，而不是9.6 ms（#1803）。
+- **在`layout`里写宿主系统的DOM，不要在`change`里写**。在#1824的测量中，宿主系统在页面编辑器的`change`事件里写自己的DOM，中位数多花5到10 ms，第95百分位多花7到18 ms；改在`layout`里写，它就和页面在同一帧里绘制。
+- **保留配置对象**。构建时会把配置和它的文本比较，所以就地修改过的配置要重新解析。每次构建都重建这个对象的宿主系统，每次都要付出解析的开销。
+- **允许断行器运行**。内容安全策略里没有`'wasm-unsafe-eval'`时，每个段落都交给TypeScript断行器。页面一样，排版更慢。
+
+## 内存
+
+**已绘制的页面**。查看器绘制视野中的页面，以及两侧各`overscan`页（默认2页）。每个已绘制的页面有两块canvas，尺寸是页面显示的大小乘以屏幕的像素比：一块画页面，一块画标记、选区和宿主系统的`paint`图层。canvas每个设备像素占4字节：
+
+```text
+页面canvas = (显示宽度 × 像素比) × (显示高度 × 像素比) × 4字节
+标记canvas = 同样大小
+已绘制的页数 = 视野中的页数 + 2 × overscan
+```
+
+在像素比为2的屏幕上，以800 × 1,130 CSS px显示的页面有两块1,600 × 2,260设备像素的canvas，每块约14.5 MB。视野中有两页、`overscan: 2`时绘制六页：约170 MB。开销随缩放倍数的平方增长。离开绘制窗口的页面会交还它的canvas（尺寸设为0 × 0），连同宿主系统挂在上面的图层。新的排版结果把每个有变化的页面画在备用的canvas上再换进来，所以一页重绘时会短暂地多占一块canvas。书的长度不影响这些：600页的书在查看器里占用的canvas内存和6页的一章一样多。绘制窗口见[页面查看器](/zh/docs/integration-viewer)。
+
+要少花一些：
+
+- `overscan: 1`或`0`。这样，滚进视野的页面在到达时才绘制，快速滚动时它可能有一帧是空白的。`setOptions({ overscan })`可以在运行中的查看器上修改它。
+- 调低`maxZoom`（默认8）。缩放到8倍时，一页的canvas是1倍时的64倍。
+- 浏览器限制单块canvas的尺寸和一个标签页的canvas内存，各浏览器和设备的限制不同。请在宿主系统支持的最小设备上，测试它提供的最高缩放倍数。
+
+**图片**。canvas绘制器把它画过的图片的缩放副本保存在一个约256 MB的缓存里，同一个JavaScript领域中的所有页面和查看器共用。一份缩放副本最多占缓存的四分之一，任何一边超过8,192设备像素的图片不做副本直接绘制。解码后的图片本身一直保持注册，直到宿主系统放开它们：宿主系统关闭一本书时，用`unregisterResourceImage(fileId)`放开一张，用`clearResourceImages()`放开全部。`bundleImageUrl`创建对象URL，宿主系统用它的`revoke()`释放。
+
+**worker**。排版worker按`cacheKey`保留最近构建的8份文档，这样再次打开的一章不必重排；字体一变，它们就被清空。它保留一组tapes，对应最后一个`tapesKey`。少于24页的章不用tapes排版，因为在那里记录tapes的开销比省下的还多。`dispose()`结束worker，释放它的全部内存。
+
+**Node中的长书**。`buildBundle`会保留每章的文档，直到写入器完成。在小服务器上排长书时，请运行命令行，或者在输出允许的地方一次写一章（页面图像、每章一次检查）。
+
+## 安全
+
+### 查看器向网页添加的内容
+
+第一次创建查看器时，它向文档添加一个`<style id="postext-viewer-style">`元素，除此之外不在自己的容器以外添加任何东西。它把页面写成canvas，把页面和标记的名称写成属性和文本（`textContent`、`setAttribute`）；它从不根据字符串写入HTML。网页的策略拒绝内联样式时，有两种办法：
+
+- `nonce`：查看器把策略的nonce写在它的`<style>`元素上。
+- `injectStyles: false`，样式表作为文件加载（`postext-viewer/styles.css`，只在npm上提供），或者把导出的`viewerStyles`放进宿主系统自己的样式表。
+
+两个选项都在创建查看器时读取。
+
+### 不可信的Markdown
+
+显示不受信任的人所写的Markdown时，宿主系统可以依靠引擎的以下规则：
+
+- **没有HTML**。Markdown中的HTML不会被解释。章节里的`<script>`或`<img onerror>`作为字面文字排在页面上（见[文档格式 › 不支持的内容](/zh/docs/document-format#不支持的内容)）。`renderToHtml`会转义它写出的文字。
+- **没有来自网址的图片**。Markdown的图片语法（一个感叹号、方括号里的替代文字和一个网址）会被删除。图片是宿主系统提供的资源，按id调用，未知的id作为警告报告。引擎不会获取它在章节中读到的任何网址。
+- **只有安全协议的链接**。链接的目标是`http:`、`https:`、`mailto:`、`tel:`或`ftp:` URL，或者相对URL时，链接才会保留。其他任何协议，包括`javascript:`，都只排出链接的文字，不带链接。PDF只链接绝对URL，HTML输出会加上`rel="noopener noreferrer"`。查看器不打开任何链接：需要链接的宿主系统用`linkTargetAtPixel`找到它们，再决定怎么做。
+- **文件包不越界**。`openBundle`拒绝路径离开文件包的文件。
+
+不可信的Markdown仍然能做的，是耗费时间和内存。很长的一章要排很久，带乐谱的一章会让排版worker加载音乐引擎，约12 MB的WebAssembly。排版陌生人所写内容的宿主系统，应当在worker中排版，取消运行太久的构建（`build`的`signal`），限制它接受的长度，并自己检查大小。
+
+设置也是输入。它们会提到字体族和图片id，而引擎两者都不加载：字体和图片是宿主系统给它的。接受用户设置的宿主系统，仍然应当按自己打算允许的范围检查它们。
+
+### 内容安全策略
+
+<table>
+  <thead>
+    <tr>
+      <th>指令</th>
+      <th>用于</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>style-src 'nonce-…'</code></td>
+      <td>查看器的<code>&lt;style&gt;</code>元素，配合<code>nonce</code>选项；或者用<code>injectStyles: false</code>，把样式表作为文件加载。</td>
+    </tr>
+    <tr>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>断行器（WebAssembly，包内30 KB；不发请求）。没有它时由TypeScript断行器作答，断行相同。PDF写入器的文字塑形器（HarfBuzz）和音乐引擎也是WebAssembly。</td>
+    </tr>
+    <tr>
+      <td><code>worker-src blob:</code></td>
+      <td>从esm.sh或其他源启动的排版worker：<code>createLayoutWorker</code>通过一个<code>blob:</code> URL中只有一行的模块来启动它，这个模块导入worker。从宿主系统自己的源提供的worker需要<code>worker-src 'self'</code>。</td>
+    </tr>
+    <tr>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>从esm.sh导入的模块，在网页中和worker中都是。</td>
+    </tr>
+    <tr>
+      <td><code>img-src blob:</code></td>
+      <td>SVG图片，它们通过<code>&lt;img&gt;</code>中的对象URL解码（没有对象URL的地方用<code>data:</code> URL），以及<code>bundleImageUrl</code>创建的URL。</td>
+    </tr>
+    <tr>
+      <td><code>connect-src</code></td>
+      <td>只用于在浏览器中生成的PDF：<code>harfbuzz.wasm</code>来自模块旁边，或者在CDN移动了模块时来自jsDelivr和esm.sh；CMYK或PDF/X文件从jsDelivr获取输出特性文件，除非宿主系统传入<code>outputProfile</code>或<code>profileBaseUrl</code>。</td>
+    </tr>
+    <tr>
+      <td><code>font-src</code></td>
+      <td>宿主系统提供字体文件的地方。</td>
+    </tr>
+  </tbody>
+</table>
+
+一个自己提供所有文件、从自己的源加载worker的宿主系统，可以用这样的策略：
+
+```text
+Content-Security-Policy:
+  default-src 'self';
+  script-src 'self' 'wasm-unsafe-eval';
+  worker-src 'self' blob:;
+  style-src 'self' 'nonce-R4nd0m';
+  img-src 'self' blob:;
+  font-src 'self';
+  connect-src 'self'
+```
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const viewer = createViewer(document.getElementById('pages'), {
+  document: doc,
+  markdown,
+  nonce: 'R4nd0m', // 和服务器放在响应头里的值相同，每个响应都换新的
+});
+```
+
+这份清单是根据代码整理的：worker的`blob:`模块、WebAssembly模块、SVG图片的对象URL。宿主系统应当在它支持的浏览器中打开控制台检查自己的策略，被拒绝的请求会在那里报告。
+
+## 无障碍
+
+页面是画在canvas上的文字图片。查看器给它们命名，并让它们可以用键盘操作；它不会把页面的文字提供给读屏软件。服务于用读屏软件阅读的人的宿主系统，要用别的方式提供文字。
+
+<table>
+  <thead>
+    <tr>
+      <th>查看器做的</th>
+      <th>宿主系统补上的</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>容器是一个由<code>labels.viewer</code>（“Document pages”）命名的区域，也是Tab键的一站。<code>landmark: false</code>去掉角色和名称；<code>focusable: false</code>把它移出Tab顺序。</td>
+      <td>这块区域的标题或名称；宿主系统有自己的地标时，把查看器放进去（这时设<code>landmark: false</code>）。</td>
+    </tr>
+    <tr>
+      <td>每一页是一张名为“Page 3 of 41”的图像（<code>labels.page</code>）。canvas对辅助技术隐藏。</td>
+      <td>页面的文字：这一章的HTML、无障碍PDF或EPUB，链接放在查看器旁边。<code>pageAttributes</code>可以给每一页加上属性，比如指向宿主系统中这一页文字的<code>aria-describedby</code>。</td>
+    </tr>
+    <tr>
+      <td>每个标记是盖在它所指文字上的一个<code>&lt;button&gt;</code>，名为“Replacement: young bees”（<code>labels.annotation</code>），在Tab顺序中；Enter或空格键触发<code>annotationclick</code>。</td>
+      <td>标记通向的东西：宿主系统的评论、一个对话框、一份不看页面也能阅读的标记列表。</td>
+    </tr>
+    <tr>
+      <td>一个实时区域播报选区（“13 characters selected”、“Selection cleared”），有光标时还播报光标所在行的文字。</td>
+      <td>播报宿主系统做的事：标记已保存、修改被拒绝。</td>
+    </tr>
+    <tr>
+      <td>Page Up、Page Down、Home和End在页面之间移动；Ctrl或⌘加+和−缩放；Escape和Shift加方向键改变选区；光标像在文本框里一样移动。</td>
+      <td>不用指针也能做标记的方法：一个作用于当前选区的按钮。</td>
+    </tr>
+    <tr>
+      <td>查看器和每个标记上有可见的焦点环，3 px，颜色为<code>--pv-focus</code>。</td>
+      <td>与宿主系统背景对比度足够的<code>--pv-focus</code>颜色。</td>
+    </tr>
+    <tr>
+      <td>设了<code>prefers-reduced-motion</code>时，不平滑滚动，光标也不闪烁。</td>
+      <td>宿主系统自己的动画也同样照顾到。</td>
+    </tr>
+    <tr>
+      <td>编辑用的输入区名为“Page text”（<code>labels.input</code>）。</td>
+      <td>给借助辅助技术在页面上写字的人的说明，以及作为另一种方式的普通文本框。</td>
+    </tr>
+  </tbody>
+</table>
+
+按键和标签见[页面查看器 › 键盘与读屏软件](/zh/docs/integration-viewer#键盘与读屏软件)，每个标签及其英文文本见[查看器参考 › 标签](/zh/docs/integration-viewer-reference#标签)。
+
+上线前的检查清单：
+
+- 用Tab到达每个标记，用Enter打开它。
+- 用Shift加方向键选取文字，在读屏软件中听到字数。
+- 把浏览器缩放到200 %，检查查看器周围宿主系统的控件仍然放得下。
+- 不看页面，通过宿主系统提供的链接阅读这一章的文字。
+- 检查宿主系统提供的每种语言的标签。
+- 对照页面检查标记的颜色。`postext/annotate`的默认颜色（`DEFAULT_ANNOTATION_COLORS`）在白色和#1e1e1e上的对比度都至少为3:1；自己设置颜色的宿主系统应当检查它们。
+
+除非设置关掉了这一功能（`renderToPdf`的`accessible`、设置中的`pdfGeneration.accessible`、命令行的`--accessible`和`--no-accessible`），`postext-pdf`写出的PDF都按PDF/UA-1加了标签。它可以作为文字版本，放在查看器旁边提供。
+
+## 语言与书写方向
+
+**标签**。查看器播报的每个词都来自`labels`，默认是英文（`DEFAULT_LABELS`）。在创建时传入宿主系统的语言，或者以后用`setOptions({ labels })`传入。`page`接受`{n}`、`{count}`和`{label}`（这一页印出的页码），或者一个以页面为参数的函数。查看器不设置`lang`或`dir`属性：在容器或它的某个祖先上，按标签所用的语言设置`lang`，让读屏软件用正确的语音朗读它们。
+
+**从右向左**。偏移量是Markdown中的位置，而Markdown按阅读顺序保存文字，所以在阿拉伯文或希伯来文的页面上，标记、锚点和修改用的是同样的调用。在从右向左的行上，标记从右边开始排。有光标时，方向键跟随屏幕上的行：在从右向左的行上，向右键也是向右走。
+
+**竖排页面**。在竖排的页面上（`layout.writingMode: 'vertical-rl'`），标记沿着栏排布，向上和向下键让光标沿栏移动。页面本身仍然一页在另一页下面，滚动也是纵向的。
+
+**装订边**。设了`spread: 'facing'`时，查看器按书的装订方式把页面配成对：在右边装订的书（`document.binding`为`'right'`，阿拉伯文或竖排日文就是这样）把奇数页放在每个对页的左边，和在左边装订的书正好相反。一章的第一页放在它的页码所决定的那一边（`document.pageIndexOffset`）。
+
+让一本书从右向左或竖排的设置，以及宿主系统按语言保存的内容，见[加载图书 › 语言与书写方向](/zh/docs/integration-books#语言与书写方向)。排版食谱在[从右到左和竖排页面上的同一套标记](/zh/cookbook/marks-on-rtl-and-vertical-pages)中，在一页阿拉伯文和一页竖排日文上画出同样的标记。
+
+## 版本
+
+**所有包一起发布**。这些包从仓库的`main`分支一起发布。每次发布让所有库前进同样的一步：`postext`、`postext-pdf`、`postext-epub`、`postext-folio`、`postext-citeproc`、`postext-scorm`、`postext-idml`和`postext-viewer`。合并的拉取请求注明时，这一步是次版本或主版本，否则是补丁版本。命令行（`postext-cli`）、Python包和Rust crate取`postext`的版本号。2026年12月7日的发布是postext 1.112.0和postext-viewer 0.10.0。每个版本的GitHub Release带有命令行的可执行文件；没有更新日志文件，发布提交所链接的拉取请求和issue说明改了什么。
+
+<table>
+  <thead>
+    <tr>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>postext</code></td><td><code>@postext/postext</code></td></tr>
+    <tr><td><code>postext-viewer</code></td><td><code>@postext/viewer</code></td></tr>
+    <tr><td><code>postext-pdf</code></td><td><code>@postext/pdf</code></td></tr>
+    <tr><td><code>postext-epub</code></td><td><code>@postext/epub</code></td></tr>
+    <tr><td><code>postext-folio</code></td><td><code>@postext/folio</code></td></tr>
+    <tr><td><code>postext-citeproc</code></td><td><code>@postext/citeproc</code></td></tr>
+    <tr><td><code>postext-scorm</code></td><td><code>@postext/scorm</code></td></tr>
+    <tr><td><code>postext-idml</code></td><td><code>@postext/idml</code></td></tr>
+    <tr><td><code>postext-cli</code></td><td>（只在npm上；另有Homebrew、Scoop、PyPI的<code>postext</code>、crates.io的<code>postext</code>）</td></tr>
+  </tbody>
+</table>
+
+**版本号说明什么**。
+
+- `postext`处于1.x。次版本增加功能；补丁版本修正问题。对排版的修正可能让以前排好的书里的行移动，任何版本都可能这样，只要这处修正没有对应的设置，也没有固定旧结果的值。
+- `postext-viewer`还在1.0以下。次版本（从0.10到0.11）可能改变某个默认值，就像0.3改变了`setDocument`保持视野位置的方式那样。
+- 查看器把构建它时所用的引擎版本或更新的1.x版本列为对等依赖：postext-viewer 0.10.0要求`postext` `^1.112.0`。React（18或更新）是可选的对等依赖，供`postext-viewer/react`使用。
+
+把两个包都固定到确切的版本；在CDN上用`?deps=postext@1.112.0`固定查看器所用的那份引擎，这样网页只加载一份引擎（见[快速入门 › 安装](/zh/docs/integration-quick-start#安装)）。有意识地升级到新版本：用旧版本和新版本分别排一遍保存的书，比较页数和每个标题落在哪里。`postext info book.postext --pages --json`在命令行中给出一个文件包的页数。
+
+**跨版本的设置**。`CONFIG_VERSION`（postext 1.112.0中为22）指明一份配置是按哪套规则写的。某次发布改变了一项设置的含义时，这个数字就会增加，`postext/bundle`的`migrateConfig(config, configVersion, { content })`会把保持旧结果的值写进较旧的设置。把这个数字和设置一起保存，数字变化时迁移一次，再把结果保存在新的数字之下：有些固定值会乘以一个值，所以迁移了两次的设置会被改动两次。对文件包，`openBundle`会做这件事。详情见[加载图书 › 引擎升级](/zh/docs/integration-books#引擎升级)。
+
+## 测试
+
+仓库在Chrome中测试查看器（`packages/postext-viewer/e2e`，在这个包中运行`pnpm e2e`）。宿主系统可以用同样的方法测试自己的集成。值得借鉴的做法：
+
+- **真实的浏览器，固定的屏幕**。Vite提供一些小网页，Puppeteer以无头模式驱动已安装的Chrome，视口为900 × 760，像素比为2（`--force-device-scale-factor=2`）。像素比为2时，能发现像素比为1时隐藏的错误。
+- **记录每个事件**。每个测试网页都在`window.e2e`上保存查看器、Markdown和每个事件的记录。测试等待第一个`render`事件，执行操作，再读取记录：`select`事件的`text`、`pagechange`事件的`pageIndex`。
+- **由偏移量得到点**。测试不去猜像素。它问查看器一段文字在哪里（`viewer.rangeRects(range)`），把结果换算成屏幕上的一个点（`viewer.pageToClient`），再把鼠标移到那里。
+- **用户听到什么**。检查会读取页面和标记的名称（`aria-label`）以及实时区域（`.pv-live`）的文字。
+- **不需要权限的剪贴板**。检查`copy`时，派发一个带自己`DataTransfer`的`ClipboardEvent`，再读取查看器放进去的内容。
+- **没有空白帧**。有一项检查在十次新的排版中用DevTools协议的screencast录下屏幕，只要有一帧显示空白页面就失败。
+- **把耗时当作测试**。`setDocument`的开销是一项超过2 ms就失败的检查，按键的测量在每个拉取请求上运行。
+
+拖动选中四个词，以及查看器报告的内容：
+
+```js
+import assert from 'node:assert/strict';
+import puppeteer from 'puppeteer-core';
+
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME, // 已安装的Chrome
+  headless: true,
+  args: ['--force-device-scale-factor=2'],
+});
+const page = await browser.newPage();
+await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+await page.goto('http://localhost:5173/reader.html'); // 宿主系统自己的测试网页
+// 测试网页设置window.e2e = { viewer, log: [], at(text) }，并把每个事件放进log。
+await page.waitForFunction(() => window.e2e?.log.some((l) => l.type === 'render'));
+
+/** 一段文字开头或结尾在屏幕上的点。 */
+const pointOf = (text, side) => page.evaluate((t, s) => {
+  const { viewer, at } = window.e2e;
+  const r = viewer.rangeRects(at(t))[0]; // at()：宿主系统的辅助函数，给出一段文字的Markdown范围
+  const x = s === 'start' ? r.rect.x + 0.5 : r.rect.x + r.rect.width - 0.5;
+  return viewer.pageToClient(r.pageIndex, x, r.rect.y + r.rect.height / 2);
+}, text, side);
+
+const a = await pointOf('hives at dawn', 'start');
+const b = await pointOf('hives at dawn', 'end');
+await page.mouse.move(a.x, a.y);
+await page.mouse.down();
+await page.mouse.move(b.x, b.y, { steps: 8 });
+await page.mouse.up();
+
+const select = await page.evaluate(() => window.e2e.log.find((l) => l.type === 'select')?.event);
+assert.equal(select?.text, 'hives at dawn');
+assert.match(await page.$eval('.pv-live', (e) => e.textContent), /13 characters selected/);
+await browser.close();
+```
+
+查看器之外，宿主系统测试的是属于自己的东西：修订前保存的锚点在修订后能找到（`resolveAnchor`返回`exact`或`moved`），它的标记跟着修改走，流水线中的检查在某章出错时会失败（见[流水线中的检查](/zh/docs/integration-server#流水线中的检查)）。
+
+## 故障排除
+
+<table>
+  <thead>
+    <tr>
+      <th>现象</th>
+      <th>原因</th>
+      <th>解决办法</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>查看器什么也不显示，也没有报错。</td>
+      <td>容器没有高度。查看器填满它的容器（<code>height: 100%</code>），自身没有高度的容器高0 px。</td>
+      <td>给容器一个高度，或者把它放进能给它高度的flex或grid父元素中。</td>
+    </tr>
+    <tr>
+      <td>有一页始终空白。</td>
+      <td>绘制这一页时抛出了异常（比如<code>paintPage</code>或宿主系统的图层）。查看器让这一页空着，并触发<code>error</code>，带<code>pageIndex</code>、<code>error</code>，图层出错时还带<code>layer</code>。</td>
+      <td>监听<code>error</code>，修正原因，再调用<code>viewer.repaint(pageIndex)</code>。</td>
+    </tr>
+    <tr>
+      <td>文字用错了字体，或者正确的字体出现后，行断得很奇怪。</td>
+      <td>排版之前没有加载字体，所以文字是用替代字体测量的。在worker中：worker不共享网页的字体；控制台显示<code>"…" is not available inside the layout worker</code>，构建的统计数据列出<code>missingFonts</code>。</td>
+      <td>在第一次排版之前等待<code>prepareFonts</code>（或<code>loadBundleFonts</code>）完成；用<code>registerFonts</code>把字面发给worker；重新排版。绘制之后才到的字体需要<code>viewer.repaint()</code>。</td>
+    </tr>
+    <tr>
+      <td>该有图片的地方是灰色的框。</td>
+      <td>没有为图片的<code>fileId</code>注册图像。绘制器画出占位框，并以<code>missingImage</code>报告给<code>onWarning</code>。</td>
+      <td>在绘制之前调用<code>registerResourceImage</code>或<code>registerBundleImages</code>；在查看器中，<code>render: &#123; onWarning &#125;</code>会显示是哪些。然后调用<code>viewer.repaint()</code>。</td>
+    </tr>
+    <tr>
+      <td>标记或选区偏了几个字符。</td>
+      <td>宿主系统在另一份文字中计算偏移量：去掉了front matter，改过换行符，按字节计算，或者按码位计算。偏移量是章节文件按保存原样（包括front matter）的UTF-16位置；一个emoji算2个。</td>
+      <td>让这一章的文字和排版时完全一样，并用JavaScript字符串索引计数。把做标记时的文字和锚点一起保存（见<a href="/zh/docs/integration-anchors">锚点与修改</a>）。</td>
+    </tr>
+    <tr>
+      <td>用Windows换行符的一章丢了列表、代码块和框。</td>
+      <td>postext 1.104.1之前，用CRLF换行的Markdown不会像用LF的Markdown那样解析（#1785）。</td>
+      <td>升级。从1.104.1起CRLF按LF读取；每个<code>\r</code>在偏移量中仍然计数。</td>
+    </tr>
+    <tr>
+      <td>修改之后，标记移到了错误的文字上。</td>
+      <td>不带<code>annotations</code>的<code>setDocument</code>把标记留在原来的偏移量上，而这些偏移量现在指向别的文字。</td>
+      <td>用<code>mapOffset(change.map, offset)</code>让每个标记跟着修改移动（页面编辑器的<code>change</code>和<code>applyEdits</code>都返回一个<code>map</code>），并把新的标记和新的文档一起传入。</td>
+    </tr>
+    <tr>
+      <td>宿主系统改了图片或资源之后，页面没有变化。</td>
+      <td>worker构建拿到的<code>resourcesKey</code>和之前相同，所以worker保留了原来的资源。</td>
+      <td>资源一变就改<code>resourcesKey</code>，或者不传它。</td>
+    </tr>
+    <tr>
+      <td>文字或设置改了之后，页面仍然显示旧的排版。</td>
+      <td><code>cacheKey</code>没有随这一章的文字和设置改变：遇到一个已有的键，worker从缓存中拿出以前构建的文档作答。</td>
+      <td>用排版读取的所有内容（文字、设置、资源、continuation）构造<code>cacheKey</code>，或者不传它。<code>tapesKey</code>不同：它指明这一章，在这一章的各次修改中保持不变。</td>
+    </tr>
+    <tr>
+      <td>引擎来自CDN时，排版worker启动不了。</td>
+      <td>浏览器只从网页自己的源启动worker。来自esm.sh时，客户端通过一个<code>blob:</code>模块启动它；策略在<code>worker-src</code>中拒绝了<code>blob:</code>，或者别的CDN没有发送CORS头。</td>
+      <td>加上<code>worker-src blob:</code>；来自别的CDN时，给<code>createLayoutWorker</code>传入<code>url</code>，并带CORS提供它，或者从宿主系统的源提供worker（见<a href="/zh/docs/configuration-programmatic-usage#从cdn加载工作线程">从CDN加载工作线程</a>）。</td>
+    </tr>
+    <tr>
+      <td>代码明明注册了宿主系统的图片，它们却画成了占位框。</td>
+      <td>加载了两份引擎（CDN没有用<code>?deps=</code>，或者JSR安装加了第二个名称）。图片和缓存按副本分别保存。</td>
+      <td>只加载一份：在esm.sh上固定<code>?deps=postext@…</code>，或者安装npm包（见<a href="/zh/docs/integration-quick-start#安装">快速入门 › 安装</a>）。</td>
+    </tr>
+    <tr>
+      <td>查看器没有样式，控制台报告有样式被拒绝。</td>
+      <td>网页的策略拒绝内联样式。</td>
+      <td>传入<code>nonce</code>，或者用<code>injectStyles: false</code>并把样式表作为文件加载。</td>
+    </tr>
+    <tr>
+      <td>双击、复制和光标都不起作用。</td>
+      <td>没有给查看器<code>markdown</code>。</td>
+      <td>把<code>markdown</code>和文档一起传入，文字变化时也随每次<code>setDocument</code>传入。</td>
+    </tr>
+    <tr>
+      <td>在Node中：<code>document is not defined</code>。</td>
+      <td><code>renderPage</code>、<code>loadBundleFonts</code>和<code>registerBundleImages</code>使用浏览器的DOM。</td>
+      <td>在Skia的canvas上使用<code>renderPageToCanvas</code>，并把字体和图片注册到Skia（见<a href="/zh/docs/integration-server#node">服务器与流水线 › Node</a>）。</td>
+    </tr>
+    <tr>
+      <td>在Node中：<code>renderToPdf</code>以<code>failed to load font(s)</code>失败。</td>
+      <td>设置用到了文件包里没有的字体族。</td>
+      <td>给<code>bundleFontProvider</code>传入一个<code>fallback</code>，以<code>Uint8Array</code>返回字面的字节。</td>
+    </tr>
+  </tbody>
+</table>

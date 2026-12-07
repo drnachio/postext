@@ -1,0 +1,1985 @@
+{/* docs/integration-viewer-reference-zh.mdx */}
+
+export const metadata = {
+  title: '集成：查看器参考',
+  sidebarTitle: '查看器参考',
+  description: 'postext-viewer 0.10.0的完整参考：createViewer的每个选项及其类型、默认值和setOptions能否修改它，每个事件及其载荷，每个方法和属性，ViewerLayer和LayerPageInfo，标签和DEFAULT_LABELS，CSS自定义属性和类名，React属性，页面编辑器，postext-viewer/markdown，createHistory以及导出的类型',
+  lang: 'zh',
+  lastUpdated: '2026-12-07',
+  readingTime: '28分钟',
+  order: 63,
+  parent: 'integration',
+  plainSummary: "本页写给开发者。它完整列出页面查看器向使用它的程序提供的一切。每个设置、查看器发出的每条消息和它接受的每条命令，都列出了作用。前一页的指南说明这些部分怎样配合工作。",
+};
+
+# 查看器参考
+
+**`postext-viewer` 0.10.0（随`postext` 1.112.0发布）的每个公开名称：它接受什么，返回什么，默认值是什么，什么时候起作用。**
+
+[页面查看器指南](/zh/docs/integration-viewer)说明这些部分怎样配合工作。本页中的偏移量和范围，是排出文档的那个Markdown文件中的UTF-16偏移量，前置元数据（front matter）也计算在内，与[页面上的文字](/zh/docs/integration-geometry)的算法相同。页面px是纸面的像素，与`rangeRects`给出的一致；CSS px是宿主网页的像素。
+
+这个包有五个入口和一个样式表：
+
+<table>
+  <thead>
+    <tr>
+      <th>入口</th>
+      <th>导出</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td><code>createViewer</code>、<code>DEFAULT_LABELS</code>、<code>viewerStyles</code>，以及查看器的类型</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/react</code></td>
+      <td><code>PostextViewer</code>（组件）、<code>PostextViewerProps</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td><code>createPageEditor</code>、<code>createHistory</code>、<code>groupOf</code>，以及页面编辑器和它的历史记录的类型</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor/react</code></td>
+      <td><code>PageEditor</code>（组件）、<code>PageEditorProps</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td><code>applyEdit</code>、<code>escapeText</code>、<code>escapeLine</code>、<code>MarkdownEdit</code>、<code>ApplyEditOptions</code>、<code>AppliedEdit</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/styles.css</code></td>
+      <td>样式表，供设了<code>injectStyles: false</code>的宿主系统使用</td>
+    </tr>
+  </tbody>
+</table>
+
+`postext-viewer/editor`会启动一个排版worker（`postext/worker`），其他入口不会。`postext-viewer/markdown`不需要浏览器。
+
+## 选项
+
+```ts
+createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
+```
+
+“运行中”一列说明查看器创建之后怎样修改这个选项：“是”表示`setOptions`接受它；写着方法名的，用那个方法修改；“否”表示只读取一次。`setOptions`按内容比较`render`、`labels`、`geometry`和`marks`，其余的按引用比较；传入与当前相同的值，什么也不做。
+
+<table>
+  <thead>
+    <tr>
+      <th>选项</th>
+      <th>类型</th>
+      <th>默认值</th>
+      <th>运行中</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>必填</td>
+      <td><code>setDocument</code></td>
+      <td>排好的文档：<code>buildDocument</code>的结果，或worker的结果。</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>无</td>
+      <td><code>setMarkdown</code>、<code>setDocument</code></td>
+      <td>排出这份文档的Markdown。双击取词、事件中的<code>text</code>、复制、光标和编辑都需要它。</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td><code>[]</code></td>
+      <td><code>setAnnotations</code>、<code>setDocument</code></td>
+      <td>来自<code>postext/annotate</code>的标记，按给出的顺序绘制。</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>ViewerZoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td><code>setZoom</code></td>
+      <td>每页面px对应的CSS px，或者<code>'fit-width'</code>（最宽的页面，两侧各减去<code>gap</code>）或<code>'fit-page'</code>（同时容下最高的那一整页）。适配式的缩放随查看器的尺寸变化。</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code></td>
+      <td><code>number</code></td>
+      <td><code>0.1</code></td>
+      <td>是</td>
+      <td>最小缩放；适配式的缩放也受它限制。</td>
+    </tr>
+    <tr>
+      <td><code>maxZoom</code></td>
+      <td><code>number</code></td>
+      <td><code>8</code></td>
+      <td>是</td>
+      <td>最大缩放。</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>number</code></td>
+      <td><code>16</code></td>
+      <td>是</td>
+      <td>页面之间和页面四周的CSS px。</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>是</td>
+      <td>显示裁切后的页面，不带出血、页边信息区和裁切线。坐标仍按纸面计算。修改它会重新绘制每一页。</td>
+    </tr>
+    <tr>
+      <td><code>spread</code></td>
+      <td><code>'none' | 'facing'</code></td>
+      <td><code>'none'</code></td>
+      <td>是</td>
+      <td>一列页面，或者书的跨页：对页并排，第一页按书的装订方向（<code>document.binding</code>）和文档开始的位置（<code>document.pageIndexOffset</code>）放在它该在的一侧。</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>是</td>
+      <td>拖动时是否选中文字。设为false也会关掉<code>caret</code>和<code>editable</code>。从下一次按下或按键起生效。</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>是</td>
+      <td>页面上的光标，点一下放下，像在平台的文本框里一样用按键移动；三击选中一段。需要<code>markdown</code>。</td>
+    </tr>
+    <tr>
+      <td><code>controlledSelection</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>是</td>
+      <td>选区由宿主系统掌管：查看器从不自己改动它，每个手势都作为<code>selectionrequest</code>到来，由宿主系统用<code>setSelection</code>答复。</td>
+    </tr>
+    <tr>
+      <td><code>editable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>是</td>
+      <td>页面接收文字：画出光标，由一个输入区接收按键，用户所做的事以<code>edit</code>事件报告。宿主系统交来下一份文档之前，文字不会改变。</td>
+    </tr>
+    <tr>
+      <td><code>composition</code></td>
+      <td><code>'steps' | 'commit'</code></td>
+      <td><code>'steps'</code></td>
+      <td>是</td>
+      <td>宿主系统能听到输入法、死键或重音菜单的哪些动静。<code>'steps'</code>：每个状态都是一个带<code>composing: true</code>的<code>edit</code>，结束时再来一个带<code>composing: false</code>的。<code>'commit'</code>：只报告结束，作为一次修改；其间查看器自己把组字中的文字画在光标处。</td>
+    </tr>
+    <tr>
+      <td><code>inputSurface</code></td>
+      <td><code>'auto' | 'element'</code></td>
+      <td><code>'auto'</code></td>
+      <td>否（在<code>editable</code>打开时读取）</td>
+      <td>由什么接收文字：浏览器提供<code>EditContext</code>时用它（Chrome和Edge，121起），否则用一个看不见的可编辑元素。<code>'element'</code>始终用这个元素。</td>
+    </tr>
+    <tr>
+      <td><code>clickDistance</code></td>
+      <td><code>number</code></td>
+      <td><code>4</code></td>
+      <td>是</td>
+      <td>按下之后，在离按下处多少CSS px以内松开仍算一次<code>click</code>。</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td><code>number</code></td>
+      <td><code>2</code></td>
+      <td>是</td>
+      <td>可见页面两侧各多绘制的页数。更远的页面不持有canvas。</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td><code>Omit&lt;RenderPageOptions, 'scale' | 'trim'&gt;</code></td>
+      <td>无</td>
+      <td>是</td>
+      <td>传给<code>renderPageToCanvas</code>（<code>singleInk</code>、<code>printPreview</code>、<code>finishes</code>、<code>pageNegative</code>…）。修改它会重新绘制页面。</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td><code>Pick&lt;TextGeometryOptions, 'ownChapter'&gt;</code></td>
+      <td>无</td>
+      <td>是</td>
+      <td><code>&#123; ownChapter &#125;</code>：这份文档所排的那一章在书中的位置，用来把其他章带到它页面上的文字与它自己的文字区分开。修改它会重新排布标记和选区。</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td><code>Omit&lt;AnnotationLayoutOptions, 'ownChapter' | 'pages'&gt;</code></td>
+      <td>无</td>
+      <td>是</td>
+      <td>传给<code>layoutAnnotations</code>：<code>fontFamily</code>、<code>measure</code>、<code>noteSide</code>、<code>highlightOpacity</code>、<code>paper</code>。</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>readonly ViewerLayer[]</code></td>
+      <td><code>[]</code></td>
+      <td><code>addLayer</code>、<code>removeLayer</code></td>
+      <td>宿主系统的图层，从下到上（见<a href="#图层">图层</a>）。</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td><code>Partial&lt;Omit&lt;ViewerLabels, 'kinds'&gt;&gt; &amp; &#123; kinds?: Partial&lt;Record&lt;AnnotationKind, string&gt;&gt; &#125;</code></td>
+      <td><code>DEFAULT_LABELS</code></td>
+      <td>是</td>
+      <td>查看器命名和朗读所用的文字。与默认值合并，<code>kinds</code>也一样（见<a href="#标签">标签</a>）。</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td><code>(range: TextRange, markdown: string) =&gt; string</code></td>
+      <td>选区的Markdown</td>
+      <td>是</td>
+      <td>复制时作为<code>text/plain</code>放进剪贴板的内容。设了<code>editable</code>时，默认放的是可读的文字，Markdown另外作为<code>text/markdown</code>放进去。</td>
+    </tr>
+    <tr>
+      <td><code>paintPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
+      <td><code>renderPageToCanvas</code></td>
+      <td>是</td>
+      <td>宿主系统自己的页面绘制函数。换一个新函数会重新绘制页面。</td>
+    </tr>
+    <tr>
+      <td><code>pageAttributes</code></td>
+      <td><code>(page: VDTPage, index: number) =&gt; Record&lt;string, string | number | boolean | null | undefined&gt; | null | undefined</code></td>
+      <td>无</td>
+      <td>是</td>
+      <td>某一页元素的属性，每次换文档都重新询问；只写入有差别的部分。<code>class</code>添加类名。<code>null</code>、<code>undefined</code>和<code>false</code>不写这个属性，<code>true</code>把它设为空值。查看器自己的属性（<code>data-page</code>、<code>data-cut</code>、<code>data-side</code>、<code>role</code>、<code>aria-label</code>、<code>style</code>）会被忽略。</td>
+    </tr>
+    <tr>
+      <td><code>landmark</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>是</td>
+      <td>查看器的元素是一个以<code>labels.viewer</code>命名的<code>region</code>。设为false时，它没有角色，也没有名称。</td>
+    </tr>
+    <tr>
+      <td><code>focusable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>是</td>
+      <td>查看器是Tab键的一站。设为false时，它不在Tab顺序里；按一下仍会让它获得焦点，标记也仍然是各自的一站。</td>
+    </tr>
+    <tr>
+      <td><code>zoomKeys</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>是</td>
+      <td>查看器有焦点时，Ctrl或Cmd加+或=放大到1.25倍，加−缩小到0.8倍。</td>
+    </tr>
+    <tr>
+      <td><code>zoomWheel</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>是</td>
+      <td>Ctrl或Cmd加滚轮，或在触控板上双指捏合，以指针为中心缩放。</td>
+    </tr>
+    <tr>
+      <td><code>injectStyles</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>否</td>
+      <td>把样式表作为一个<code>&lt;style id="postext-viewer-style"&gt;</code>加进文档，每个文档只加一次。宿主系统自己加载<code>postext-viewer/styles.css</code>或<code>viewerStyles</code>时，设为false。</td>
+    </tr>
+    <tr>
+      <td><code>nonce</code></td>
+      <td><code>string</code></td>
+      <td>无</td>
+      <td>否</td>
+      <td>那个<code>&lt;style&gt;</code>元素的<code>nonce</code>，供要求nonce的内容安全策略（Content Security Policy）使用。</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerLiveOptions`是`setOptions`接受的类型：标为“是”的那些选项的部分集合。
+
+通过`setOptions`做的修改，只重做需要重做的部分：`trim`、`gap`、`minZoom`、`maxZoom`和`spread`重新排布页面，并保持视图顶部的位置不变；`labels`、`pageAttributes`、`landmark`和`focusable`重新给元素命名和设置属性；`overscan`从下一帧起生效；`controlledSelection`、`clickDistance`、`copyText`、`composition`、`zoomKeys`和`zoomWheel`从下一个手势起生效。
+
+### `SetDocumentOptions`
+
+`setDocument(document, options)`的第二个参数。所有内容在同一趟里应用，只绘制一次。
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>不给时</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>Markdown不变</td>
+      <td>排出这份文档的Markdown。</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | CaretInput | null</code></td>
+      <td>它的偏移量不变，重新放到新的页面上</td>
+      <td>新Markdown中的选区；<code>null</code>清除选区。有差别时触发<code>selectionchange</code>，从不触发<code>select</code>。</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td>标记不变，重新排布</td>
+      <td>标记。</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>CaretInput | number | null</code></td>
+      <td>它的偏移量不变</td>
+      <td>新Markdown中的光标；它同时设定选区。<code>null</code>拿走光标。有差别时触发<code>caretchange</code>。</td>
+    </tr>
+    <tr>
+      <td><code>reveal</code></td>
+      <td><code>'keep' | 'page' | 'caret'</code></td>
+      <td><code>'keep'</code></td>
+      <td><code>'keep'</code>：同一页的同一点留在同一个像素下；如果它前面增加或删除了页面，则保持视图顶部的文字不变（这需要修改前后的Markdown）。<code>'page'</code>：可见面积最大那一页的顶部。<code>'caret'</code>：先按<code>'keep'</code>，再滚动刚好让光标所在行可见的最小距离。</td>
+    </tr>
+    <tr>
+      <td><code>keep</code></td>
+      <td><code>'equal' | 'same' | 'none'</code></td>
+      <td><code>'equal'</code></td>
+      <td>保留哪些页面。<code>'equal'</code>：与之前同一索引的页面是同一个对象，或者除了在源文本中的位置之外内容相同。<code>'same'</code>：只保留同一个对象。<code>'none'</code>：每一页都重新绘制。</td>
+    </tr>
+    <tr>
+      <td><code>paint</code></td>
+      <td><code>readonly LayoutAheadPaint[]</code></td>
+      <td>无</td>
+      <td>有变化的区域，即<code>postext</code>的<code>createLayoutAhead</code>给出的那些：列出的页面只在这些区域里重画，其余页面不作比较，原样保留。不能和<code>keep: 'none'</code>一起用。</td>
+    </tr>
+  </tbody>
+</table>
+
+用字符串调用的`setDocument(document, markdown?)`是0.2版的写法。传入查看器已经在显示的文档时，它会重新绘制每一页。
+
+### `RevealOptions`
+
+`goToPage`、`revealRange`、`revealAnnotation`和`revealOffset`接受它。
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>behavior</code></td>
+      <td><code>ScrollBehavior</code></td>
+      <td><code>'auto'</code>（默认）或<code>'smooth'</code>。</td>
+    </tr>
+    <tr>
+      <td><code>block</code></td>
+      <td><code>'nearest' | 'start' | 'center'</code></td>
+      <td>目标在视图纵向上停在哪里：<code>'nearest'</code>滚动刚好让它显示出来的最小距离，已经可见时不滚动；<code>'start'</code>停在顶部；<code>'center'</code>停在中间。不给时：停在从上往下三分之一处，不论它原先是否可见。<code>goToPage</code>忽略这个字段，总把页面放在顶部。</td>
+    </tr>
+    <tr>
+      <td><code>inline</code></td>
+      <td><code>'nearest' | 'start' | 'center'</code></td>
+      <td>横向上的同样设置，用于比视图还宽的页面。不给时：不横向滚动。</td>
+    </tr>
+  </tbody>
+</table>
+
+## 事件
+
+```ts
+viewer.on<K extends keyof ViewerEvents>(type: K, handler: (event: ViewerEvents[K]) => void): () => void
+```
+
+`on`返回一个用来移除该处理函数的函数。处理函数按添加的顺序同步运行。可取消的事件带有`preventDefault()`和`defaultPrevented`（`ViewerCancelable`）：处理函数都运行完之后查看器才动作，除非其中有一个拒绝了。
+
+<table>
+  <thead>
+    <tr>
+      <th>事件</th>
+      <th>时机</th>
+      <th>载荷</th>
+      <th>可取消</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>选区变了：拖动过程中、按键、<code>setSelection</code>、<code>setCaret</code>或<code>setDocument</code>。</td>
+      <td><code>ViewerSelectionEvent</code></td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>完成或清除了一次选择：松开指针、双击一个词、按键，或者宿主系统调用<code>setSelection</code>和<code>setCaret</code>（<code>source: 'api'</code>）。</td>
+      <td><code>ViewerSelectionEvent</code></td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td><code>caretchange</code></td>
+      <td>起点、终点或affinity变了：一次按下、一个按键、<code>setCaret</code>、<code>setSelection</code>、一份新文档。</td>
+      <td><code>ViewerCaretEvent</code></td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td><code>selectionrequest</code></td>
+      <td>用户用指针或按键要求换一个选区；这时什么都还没变。</td>
+      <td><code>ViewerSelectionRequest</code></td>
+      <td>是：选区保持原样</td>
+    </tr>
+    <tr>
+      <td><code>pointerdown</code></td>
+      <td>在页面上按下任意一个键，在查看器处理之前。</td>
+      <td><code>ViewerPressEvent</code></td>
+      <td>是：不开始选择，不放置光标，结束这次按下的click也不清除任何东西</td>
+    </tr>
+    <tr>
+      <td><code>dblclick</code></td>
+      <td>在页面上双击，在选中这个词之前。有<code>caret</code>时在第二次按下时触发，没有时在第二次松开时触发。</td>
+      <td><code>ViewerDoubleClickEvent</code></td>
+      <td>是：不选中这个词</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>在页面上按下，并在离按下处<code>clickDistance</code>以内松开。</td>
+      <td><code>ViewerPointerEvent</code></td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>指针移到另一页、另一个块或另一些标记上。</td>
+      <td><code>ViewerPointerEvent</code></td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>按下了一个标记：点它的键盘停靠点，或在它上面按Enter或空格。</td>
+      <td><code>&#123; id: string; annotation: Annotation; pageIndex: number; originalEvent: Event &#125;</code></td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>可见面积最大的页面变了；第一帧时也触发一次。</td>
+      <td><code>&#123; pageIndex: number &#125;</code></td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>缩放变了；第一帧时也触发一次。</td>
+      <td><code>&#123; zoom: number; source: ViewerZoomSource &#125;</code></td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td><code>scroll</code></td>
+      <td>视图滚动了，不论由什么引起。</td>
+      <td><code>ViewerScrollEvent</code></td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>一页绘制完成（绘制抛出错误时不触发）。</td>
+      <td><code>&#123; pageIndex: number &#125;</code></td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td><code>documentchange</code></td>
+      <td>设置了新文档；在可见页面绘制完之后触发。</td>
+      <td><code>ViewerDocumentEvent</code></td>
+      <td>否</td>
+    </tr>
+    <tr>
+      <td><code>edit</code></td>
+      <td>用户打字、删除、粘贴、剪切、组字，或者要求某种格式、撤销或重做（<code>editable</code>）。</td>
+      <td><code>ViewerEditEvent</code></td>
+      <td>是：宿主系统拒绝了它；这时剪切不动剪贴板，组字也会结束</td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>某一页的绘制抛出了错误（这一页留白），或者某个图层的某部分在一页上抛出了错误。其他页面和图层照常工作。</td>
+      <td><code>ViewerErrorEvent</code></td>
+      <td>否</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerSelectionEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>按先后顺序排好的选区；什么都没选中时为<code>null</code>。</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code></td>
+      <td>范围中的Markdown；没有<code>markdown</code>时为空。</td>
+    </tr>
+    <tr>
+      <td><code>rects</code></td>
+      <td><code>TextRect[]</code></td>
+      <td>范围在各页上的片段，与<code>rangeRects</code>给出的一致。</td>
+    </tr>
+    <tr>
+      <td><code>anchor</code>、<code>focus</code></td>
+      <td><code>number | null</code></td>
+      <td>选区开始的地方，以及移动的那一端。什么都没选中而查看器持有一个位置时，两者是同一个偏移量；不持有位置时为<code>null</code>。</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>ViewerSource</code></td>
+      <td><code>'pointer'</code>、<code>'keyboard'</code>或<code>'api'</code>（宿主系统的调用）。</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code>（可选）</td>
+      <td>指针下的页面，用于指针在页面上造成的变化。</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerSelectionRequest`
+
+可取消。默认模式下，`preventDefault()`拒绝这个请求；设了`controlledSelection`时，无论如何都不会有变化，由宿主系统用`setSelection({ anchor, focus, affinity })`答复。
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>anchor</code>、<code>focus</code></td>
+      <td><code>number | null</code></td>
+      <td>请求的选区；<code>null</code>表示完全不持有位置（在没有光标的查看器里点在文字之外）。</td>
+    </tr>
+    <tr>
+      <td><code>affinity</code></td>
+      <td><code>CaretAffinity</code></td>
+      <td>在折行处，光标留在终点的哪一侧。</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>按先后顺序排好的两端；两者在同一位置时为<code>null</code>。</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code></td>
+      <td>范围中的Markdown。</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>'pointer' | 'keyboard'</code></td>
+      <td>由什么发出请求。</td>
+    </tr>
+    <tr>
+      <td><code>final</code></td>
+      <td><code>boolean</code></td>
+      <td>手势已经结束（松开指针、双击一个词、按下一个键）；拖动还在进行时为false。</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code>（可选）</td>
+      <td>指针下的页面。</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>Event</code>（可选）</td>
+      <td>浏览器的事件。</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerCaretEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td><code>&#123; anchor, focus, affinity &#125;</code>；查看器不持有位置时为<code>null</code>。</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>ViewerSource</code></td>
+      <td>由什么移动了它。</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td><code>CaretLine | null</code></td>
+      <td>光标画在哪里（在终点处调用<code>caretRect</code>的结果），以页面px为单位；不在任何页面上时为<code>null</code>。</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerPointerEvent`
+
+`click`和`hover`的载荷，也是`pointerdown`和`dblclick`的基础。
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>页面。</td>
+    </tr>
+    <tr>
+      <td><code>x</code>、<code>y</code></td>
+      <td><code>number</code></td>
+      <td>这个点，以页面px为单位。</td>
+    </tr>
+    <tr>
+      <td><code>offset</code></td>
+      <td><code>number</code>（可选）</td>
+      <td>离这个点最近的Markdown偏移量，那里有文字时才有。</td>
+    </tr>
+    <tr>
+      <td><code>chapter</code></td>
+      <td><code>number</code>（可选）</td>
+      <td>在承载了另一章文字的页面上，这个偏移量所属的那一章。</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td><code>string</code>（可选）</td>
+      <td>这个点下的块。</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>string[]</code></td>
+      <td>这个点下各个标记的id，最上层的在前。</td>
+    </tr>
+    <tr>
+      <td><code>nearestOffset</code></td>
+      <td><code>number</code>（可选，只读）</td>
+      <td>同一页上离这个点最近的文字位置，点不在文字上（页边、空隙、图片）时也有：放在那里的光标会停在的位置（<code>caretNear</code>）。读取时才计算。</td>
+    </tr>
+    <tr>
+      <td><code>nearestAffinity</code></td>
+      <td><code>CaretAffinity</code>（可选，只读）</td>
+      <td>在折行处，这个点位于<code>nearestOffset</code>的哪一侧。</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>MouseEvent | PointerEvent</code></td>
+      <td>浏览器的事件。</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerPressEvent`（`pointerdown`）另有`clicks: number`：一次按下为1，双击的第二下为2，三击的第三下为3，每一下都要在上一下之后半秒以内、5 CSS px以内。`ViewerDoubleClickEvent`（`dblclick`）另有`range: TextRange | null`，即查看器有Markdown时那里的词。两者都可以取消。
+
+### `ViewerDocumentEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>现在显示的文档。</td>
+    </tr>
+    <tr>
+      <td><code>kept</code></td>
+      <td><code>number[]</code></td>
+      <td>框、画面、标记和挂载内容都保留下来的页面。</td>
+    </tr>
+    <tr>
+      <td><code>repainted</code></td>
+      <td><code>number[]</code></td>
+      <td>内容有变化的页面。可见的那些在调用之内绘制，视图附近的其他页面在接下来的几帧里绘制，每页各触发一次<code>render</code>；其余的等它们靠近视图时再绘制。</td>
+    </tr>
+    <tr>
+      <td><code>added</code></td>
+      <td><code>number[]</code></td>
+      <td>超出之前那份文档页数的页面。</td>
+    </tr>
+    <tr>
+      <td><code>removed</code></td>
+      <td><code>number[]</code></td>
+      <td>之前那份文档中、这份文档已经达不到的页面索引。</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerScrollEvent`、`ViewerErrorEvent`和`ViewerZoomSource`
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>scrollTop</code>、<code>scrollLeft</code></td>
+      <td><code>number</code></td>
+      <td><code>scrollElement</code>的滚动量，以CSS px为单位。</td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>ViewerScrollPosition</code></td>
+      <td><code>&#123; pageIndex, fraction &#125;</code>：视图顶部的页面，以及顶部在这一页上往下多远，用占页高的比例表示（在它上方的空隙里时小于0）。任何缩放下都一样。</td>
+    </tr>
+    <tr>
+      <td><code>set</code></td>
+      <td><code>boolean</code></td>
+      <td>这次滚动是对设置<code>scrollPosition</code>的回应时为true：让两个视图同步滚动的宿主系统只转发其他的滚动。</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code>（error）</td>
+      <td><code>number</code></td>
+      <td>页面。</td>
+    </tr>
+    <tr>
+      <td><code>error</code>（error）</td>
+      <td><code>unknown</code></td>
+      <td>抛出的东西。</td>
+    </tr>
+    <tr>
+      <td><code>layer</code>（error）</td>
+      <td><code>string</code>（可选）</td>
+      <td><code>paint</code>、<code>mount</code>、<code>update</code>或清理函数抛出错误的那个图层；页面自身的绘制、<code>pageAttributes</code>或<code>labels.page</code>函数出错时没有这个字段。</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerZoomSource`是`'keyboard'`（缩放键）、`'wheel'`（`zoomWheel`）、`'api'`（`setZoom`、`setOptions`、适配式缩放下的一份新文档、第一帧）或`'resize'`（适配式缩放下查看器的框改变了尺寸）。
+
+### `ViewerEditEvent`
+
+可取消。它的形状正是`applyEdit`接受的形状。[在页面上编辑](/zh/docs/integration-editing#输入区与edit事件)逐一说明各种输入。
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>inputType</code></td>
+      <td><code>string</code></td>
+      <td>Input Events规范中的名称：<a href="#postext-viewermarkdown"><code>applyEdit</code></a>会写入的那些，<code>historyUndo</code>、<code>historyRedo</code>，以及浏览器发来的其他名称。</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange</code></td>
+      <td>这次修改所替换的Markdown：选区，从光标算起、一次删除所取的单位，或者组字到目前为止放进去的内容。宿主系统领先于页面时（<code>pending</code>），删除的范围只是光标位置。</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code>（可选）</td>
+      <td>打出或组出的文字；粘贴或拖放时没有。</td>
+    </tr>
+    <tr>
+      <td><code>dataTransfer</code></td>
+      <td><code>DataTransfer | null</code>（可选）</td>
+      <td>剪贴板或拖动的数据。请在处理函数内读取：之后浏览器会把它清空。</td>
+    </tr>
+    <tr>
+      <td><code>composing</code></td>
+      <td><code>boolean</code></td>
+      <td>组字的一个状态，会被下一个状态替换。</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret</code></td>
+      <td>推算范围时所依据的选区：查看器的选区，或者宿主系统领先时它自己的选区。</td>
+    </tr>
+    <tr>
+      <td><code>pending</code></td>
+      <td><code>boolean</code></td>
+      <td>宿主系统的文字领先于页面（<code>setPendingSelection</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>Event</code>（可选）</td>
+      <td>浏览器的事件。</td>
+    </tr>
+  </tbody>
+</table>
+
+## 方法和属性
+
+`createViewer`返回一个`PostextViewer`。
+
+
+<table>
+  <thead>
+    <tr>
+      <th>属性</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>element</code></td>
+      <td><code>HTMLElement</code></td>
+      <td>容器中查看器的元素（<code>.postext-viewer</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>正在显示的文档。</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string | undefined</code></td>
+      <td>持有的Markdown。</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td>持有的标记。</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>number</code></td>
+      <td>每页面px对应的CSS px；适配式的缩放已换算成数字。</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>可见面积最大的页面；两页对页时取第一页。</td>
+    </tr>
+    <tr>
+      <td><code>spread</code></td>
+      <td><code>'none' | 'facing'</code></td>
+      <td>页面怎样排列。</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>按先后顺序排好的选区；它的方向由<code>caret</code>给出。</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>起点、终点和affinity；在一次按下、一个按键或宿主系统放置光标之前为<code>null</code>。</td>
+    </tr>
+    <tr>
+      <td><code>editable</code></td>
+      <td><code>boolean</code></td>
+      <td>页面现在是否接收文字。</td>
+    </tr>
+    <tr>
+      <td><code>scrollElement</code></td>
+      <td><code>HTMLElement</code></td>
+      <td>负责滚动的元素。</td>
+    </tr>
+    <tr>
+      <td><code>scrollPosition</code></td>
+      <td><code>ViewerScrollPosition</code>（可读写）</td>
+      <td>视图滚动到了哪里，用一页和页内的比例表示。设置它会立即滚动；视图已经在那里时什么也不发生。从一个查看器读出，设到同一份文档的另一个查看器上，不论缩放多少，两者显示的位置相同。</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>方法</th>
+      <th>返回</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(document, options?: SetDocumentOptions)</code></td>
+      <td><code>void</code></td>
+      <td>显示新的排版结果，保留没有变化的页面；见<a href="#setdocumentoptions"><code>SetDocumentOptions</code></a>。</td>
+    </tr>
+    <tr>
+      <td><code>setDocument(document, markdown?: string)</code></td>
+      <td><code>void</code></td>
+      <td>0.2版的写法；传入同一份文档会重新绘制每一页。</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown: string | undefined)</code></td>
+      <td><code>void</code></td>
+      <td>更换Markdown而不重新排版。</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(annotations: readonly Annotation[])</code></td>
+      <td><code>void</code></td>
+      <td>替换所有标记。视图附近页面上的标记和挂载内容会重新生成。</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom: ViewerZoom)</code></td>
+      <td><code>void</code></td>
+      <td>缩放，保持视图顶部的位置不变。受<code>minZoom</code>和<code>maxZoom</code>限制。</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(pageIndex: number, options?: RevealOptions)</code></td>
+      <td><code>void</code></td>
+      <td>把一页滚动到顶部，上方留出<code>gap</code>。超出范围的索引会到第一页或最后一页。</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range: TextRange, options?: RevealOptions)</code></td>
+      <td><code>boolean</code></td>
+      <td>把范围的第一行滚动到可见处；它不在任何页面上时返回false。</td>
+    </tr>
+    <tr>
+      <td><code>revealAnnotation(id: string, options?: RevealOptions)</code></td>
+      <td><code>boolean</code></td>
+      <td>把一个标记滚动到可见处；它不在任何页面上时返回false。</td>
+    </tr>
+    <tr>
+      <td><code>revealOffset(offset: number, options?: RevealOptions &amp; &#123; affinity?: CaretAffinity &#125;)</code></td>
+      <td><code>boolean</code></td>
+      <td>把位于<code>offset</code>的光标所在的那一行滚动到可见处（偏移量在文字之外时取最近的一行）；没有任何页面带文字时返回false。</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range: TextRange | CaretInput | null, options?: &#123; direction?: 'forward' | 'backward'; silent?: boolean; reveal?: boolean &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>选中一个范围，或者一个起点和一个终点；<code>null</code>清除选区，光标留在终点处。<code>direction</code>：范围的哪一端是终点（默认<code>'forward'</code>）。<code>silent</code>：不发出事件，也不朗读。<code>reveal</code>：滚动刚好让终点可见的最小距离。这些事件带<code>source: 'api'</code>。</td>
+    </tr>
+    <tr>
+      <td><code>setCaret(caret: CaretInput | number | null, options?: &#123; reveal?: boolean; silent?: boolean &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>放置光标，或在一个起点和一个终点之间选取；<code>null</code>拿走光标。除非<code>reveal</code>为false，否则滚动刚好让它可见的最小距离。</td>
+    </tr>
+    <tr>
+      <td><code>setPendingSelection(selection: TextRange | CaretInput | null)</code></td>
+      <td><code>void</code></td>
+      <td>宿主系统已经应用了一次修改，它的排版还在路上：在下一次<code>setDocument</code>之前（或在这里传入<code>null</code>之前），修改按这个选区报告，移动光标的按键则等待页面。</td>
+    </tr>
+    <tr>
+      <td><code>setOptions(options: ViewerLiveOptions)</code></td>
+      <td><code>void</code></td>
+      <td>修改<a href="#选项">选项</a>中标为“是”的那些选项。</td>
+    </tr>
+    <tr>
+      <td><code>repaint(pageIndex?: number)</code></td>
+      <td><code>void</code></td>
+      <td>重新绘制绘制窗口中的一页，或整个窗口：用于迟到的图片或字体，或结果有变化的<code>paintPage</code>。</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer: ViewerLayer)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>在最上面添加一个图层，替换<code>id</code>相同的那个；返回一个移除它的函数。</td>
+    </tr>
+    <tr>
+      <td><code>removeLayer(id: string)</code></td>
+      <td><code>void</code></td>
+      <td>移除一个图层；其他图层的挂载内容保留。</td>
+    </tr>
+    <tr>
+      <td><code>refreshLayers()</code></td>
+      <td><code>void</code></td>
+      <td>宿主系统的数据变了：在窗口内的页面上重新绘制各图层，并对它们的挂载内容调用<code>update</code>（没有<code>update</code>的图层重新挂载）。</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range: TextRange)</code></td>
+      <td><code>TextRect[]</code></td>
+      <td>在正在显示的文档上，用查看器的<code>geometry</code>调用<code>postext</code>的<code>rangeRects</code>。</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(pageIndex: number, x: number, y: number)</code></td>
+      <td><code>&#123; x, y &#125; | null</code></td>
+      <td>按当前的缩放和滚动，把页面上的一个点（页面px）换算成视口px；页面不存在时为<code>null</code>。</td>
+    </tr>
+    <tr>
+      <td><code>clientToPage(clientX: number, clientY: number)</code></td>
+      <td><code>&#123; pageIndex, x, y &#125; | null</code></td>
+      <td>视口中落在某一页上的点，换算成页面px；不在页面上时为<code>null</code>。</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(pageIndex: number)</code></td>
+      <td><code>HTMLElement | null</code></td>
+      <td>某一页的框（<code>.pv-page</code>），用于在它旁边放东西。</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>添加一个事件处理函数；返回移除它的函数。</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td><code>void</code></td>
+      <td>移除查看器的元素，释放所有canvas，运行各图层的清理函数，并丢弃所有处理函数。</td>
+    </tr>
+  </tbody>
+</table>
+
+## 图层
+
+`ViewerLayer`是宿主系统自己画在绘制窗口每一页上的图形或DOM。
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>图层的名称；用另一个图层的id添加的图层会替换它。</td>
+    </tr>
+    <tr>
+      <td><code>paint</code></td>
+      <td><code>(ctx: CanvasRenderingContext2D, info: LayerPageInfo) =&gt; void</code>（可选）</td>
+      <td>在标记canvas上绘图，以页面px为单位，位于选区和标记之上。调用前保存上下文，调用后恢复。</td>
+    </tr>
+    <tr>
+      <td><code>mount</code></td>
+      <td><code>(element: HTMLElement, info: LayerPageInfo) =&gt; void | (() =&gt; void)</code>（可选）</td>
+      <td>在一个叠在页面上的元素里构建DOM。它返回的函数在页面离开绘制窗口或图层被移除时运行。</td>
+    </tr>
+    <tr>
+      <td><code>update</code></td>
+      <td><code>(element: HTMLElement, info: LayerPageInfo) =&gt; void</code>（可选）</td>
+      <td>有了它，图层每页只挂载一次：页面变化、新的标记或Markdown、<code>refreshLayers</code>和缩放，都用同一个元素调用它。</td>
+    </tr>
+    <tr>
+      <td><code>space</code></td>
+      <td><code>'page' | 'screen'</code>（可选）</td>
+      <td><code>'page'</code>（默认）：挂载元素里的一个CSS px就是一个页面px，挂载元素随缩放一起缩放。<code>'screen'</code>：挂载元素就是显示出来的页面框，不做任何缩放。</td>
+    </tr>
+    <tr>
+      <td><code>passPointer</code></td>
+      <td><code>boolean</code>（可选）</td>
+      <td>false（默认）：在图层挂载的内容上的按下、单击、双击或移动都归图层所有，查看器对它们一概不处理。设为true时，也把它们交给查看器。</td>
+    </tr>
+  </tbody>
+</table>
+
+各个函数在什么情况下运行：
+
+<table>
+  <thead>
+    <tr>
+      <th>发生了什么</th>
+      <th>有<code>update</code>的图层</th>
+      <th>没有<code>update</code>的图层</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>一页进入绘制窗口</td>
+      <td><code>mount</code></td>
+      <td><code>mount</code></td>
+    </tr>
+    <tr>
+      <td>一页离开窗口，或者图层被移除</td>
+      <td>清理函数</td>
+      <td>清理函数</td>
+    </tr>
+    <tr>
+      <td><code>setDocument</code>改变了这一页</td>
+      <td><code>update</code></td>
+      <td>清理函数，然后在一个新元素里<code>mount</code></td>
+    </tr>
+    <tr>
+      <td><code>setDocument</code>保留了这一页</td>
+      <td>不运行；它上面的标记移动了时运行<code>update</code></td>
+      <td>不运行</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations</code>、<code>setMarkdown</code>、<code>refreshLayers</code></td>
+      <td><code>update</code></td>
+      <td>清理函数，然后<code>mount</code></td>
+    </tr>
+    <tr>
+      <td>缩放变了</td>
+      <td><code>update</code></td>
+      <td>不运行</td>
+    </tr>
+    <tr>
+      <td>添加或移除了另一个图层</td>
+      <td>不运行</td>
+      <td>不运行</td>
+    </tr>
+  </tbody>
+</table>
+
+每次绘制页面的标记canvas时，`paint`都会运行：随页面一起绘制时，这一页上的选区或标记变化之后，以及调用`refreshLayers`时。
+
+图层挂载所用的元素带有`data-layer`（值为图层的id）、类名`pv-host`（`space: 'screen'`时另有`pv-screen`），以及随时更新的自定义属性`--pv-zoom`。它是页面框的子元素，位于标记的停靠点之上。这个元素本身让指针穿过（`pointer-events: none`）；它的子元素通过一条没有优先级（specificity）的规则接收指针，所以宿主系统在子元素上自己写的`pointer-events: none`依然有效。里面的东西可以超出页面的边缘。
+
+### `LayerPageInfo`
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>页面。</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>VDTPage</code></td>
+      <td>这一页的排版，<code>width</code>和<code>height</code>以页面px为单位。</td>
+    </tr>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>正在显示的文档。</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>number</code></td>
+      <td>每页面px对应的CSS px。</td>
+    </tr>
+    <tr>
+      <td><code>inset</code></td>
+      <td><code>number</code></td>
+      <td>设了<code>trim</code>时每边裁去的页面px，否则为0。纸面上的点(x, y)位于距页面框角((x − inset) × zoom, (y − inset) × zoom)处。</td>
+    </tr>
+    <tr>
+      <td><code>revision</code></td>
+      <td><code>number</code></td>
+      <td>新的排版改变了这一页时增大；页面保留期间不变。缓存自己所画内容的图层以它作键。</td>
+    </tr>
+  </tbody>
+</table>
+
+## 标签
+
+`ViewerLabels`保存查看器命名和朗读所用的文字。`{name}`形式的占位符会被填入；标签没有用到的占位符会被忽略。
+
+<table>
+  <thead>
+    <tr>
+      <th>键</th>
+      <th>占位符</th>
+      <th><code>DEFAULT_LABELS</code></th>
+      <th>用于</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td></td>
+      <td>Document pages</td>
+      <td>查看器的无障碍名称（设了<code>landmark</code>时）。</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>&#123;n&#125;</code>、<code>&#123;count&#125;</code>、<code>&#123;label&#125;</code></td>
+      <td>Page &#123;n&#125; of &#123;count&#125;</td>
+      <td>每一页的无障碍名称：它的位置、页数、印在页上的页码（<code>page.pageLabel</code>：“iv”“12”）。也可以是一个函数<code>(page, index, count) =&gt; string</code>。</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>&#123;count&#125;</code>、<code>&#123;text&#125;</code></td>
+      <td>&#123;count&#125; characters selected</td>
+      <td>选中文字时朗读；<code>&#123;count&#125;</code>是范围的长度，以UTF-16单位计。</td>
+    </tr>
+    <tr>
+      <td><code>selectionCleared</code></td>
+      <td></td>
+      <td>Selection cleared</td>
+      <td>清除选区时朗读。</td>
+    </tr>
+    <tr>
+      <td><code>annotation</code></td>
+      <td><code>&#123;kind&#125;</code>、<code>&#123;text&#125;</code></td>
+      <td>&#123;kind&#125;: &#123;text&#125;</td>
+      <td>标记的键盘停靠点。<code>&#123;text&#125;</code>是标记的<code>label</code>，没有时用它的<code>text</code>，再没有时用它覆盖的Markdown。</td>
+    </tr>
+    <tr>
+      <td><code>caretLine</code></td>
+      <td><code>&#123;text&#125;</code></td>
+      <td>&#123;text&#125;</td>
+      <td>光标来到另一行时朗读：这一行的可读文字。</td>
+    </tr>
+    <tr>
+      <td><code>input</code></td>
+      <td></td>
+      <td>Page text</td>
+      <td>接收文字的输入区的名称（<code>editable</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>kinds.highlight</code></td>
+      <td></td>
+      <td>Highlight</td>
+      <td>这种标记的名称，用在<code>annotation</code>的<code>&#123;kind&#125;</code>中。</td>
+    </tr>
+    <tr>
+      <td><code>kinds.underline</code></td>
+      <td></td>
+      <td>Underline</td>
+      <td>同上。</td>
+    </tr>
+    <tr>
+      <td><code>kinds.strike</code></td>
+      <td></td>
+      <td>Deletion</td>
+      <td>同上。</td>
+    </tr>
+    <tr>
+      <td><code>kinds.replace</code></td>
+      <td></td>
+      <td>Replacement</td>
+      <td>同上。</td>
+    </tr>
+    <tr>
+      <td><code>kinds.insert</code></td>
+      <td></td>
+      <td>Insertion</td>
+      <td>同上。</td>
+    </tr>
+    <tr>
+      <td><code>kinds.note</code></td>
+      <td></td>
+      <td>Note</td>
+      <td>同上。</td>
+    </tr>
+    <tr>
+      <td><code>kinds.box</code></td>
+      <td></td>
+      <td>Box</td>
+      <td>同上。</td>
+    </tr>
+  </tbody>
+</table>
+
+`DEFAULT_LABELS`是导出的，供宿主系统在它的基础上构建自己的标签。抛出错误的`labels.page`函数会以`error`报告，这一页保留原来的名称。
+
+## 样式
+
+样式表每个文档添加一次（`injectStyles`），它也以文件`postext-viewer/styles.css`和字符串`viewerStyles`的形式提供。自定义属性设在`.postext-viewer`或它的任何祖先元素上。
+
+<table>
+  <thead>
+    <tr>
+      <th>自定义属性</th>
+      <th>默认值</th>
+      <th>绘制</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+      <td>页面四周的区域。</td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+      <td>每一页的背后，以及正在组字的文字背后。</td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td><code>0 1px 3px rgb(0 0 0/.18),0 4px 14px rgb(0 0 0/.1)</code></td>
+      <td>每一页的阴影。</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214/.3)</code></td>
+      <td>选区。在绘制标记时读取。</td>
+    </tr>
+    <tr>
+      <td><code>--pv-caret</code></td>
+      <td><code>#111</code></td>
+      <td>光标，以及组字下方的线。</td>
+    </tr>
+    <tr>
+      <td><code>--pv-caret-width</code></td>
+      <td><code>2px</code></td>
+      <td>光标的宽度。</td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+      <td>查看器和标记停靠点的焦点环。</td>
+    </tr>
+    <tr>
+      <td><code>--pv-zoom</code></td>
+      <td>由查看器设置</td>
+      <td>在每个图层的挂载元素上：当前的缩放，供读取，不要设置。</td>
+    </tr>
+  </tbody>
+</table>
+
+各个元素，以及它们的类名和属性：
+
+<table>
+  <thead>
+    <tr>
+      <th>选择器</th>
+      <th>是什么</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>.postext-viewer</code></td>
+      <td>查看器的元素（<code>viewer.element</code>），设了<code>landmark</code>时为<code>role="region"</code>。有焦点时带<code>.pv-focused</code>，在光标处绘制组字时带<code>.pv-composing</code>。</td>
+    </tr>
+    <tr>
+      <td><code>.pv-scroll</code></td>
+      <td>负责滚动的元素（<code>scrollElement</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>.pv-track</code></td>
+      <td>容纳页面的滚动区域。</td>
+    </tr>
+    <tr>
+      <td><code>.pv-page</code></td>
+      <td>某一页的框，<code>role="img"</code>，以<code>labels.page</code>命名。属性：<code>data-page</code>（它的索引）、<code>data-side</code>（对页时为<code>left</code>或<code>right</code>）、<code>data-cut</code>（模切页面上为<code>holes</code>、<code>outline</code>或两者，这种页面背后没有框），以及<code>pageAttributes</code>添加的属性。</td>
+    </tr>
+    <tr>
+      <td><code>.pv-page &gt; canvas</code></td>
+      <td>页面画面和标记canvas，<code>aria-hidden</code>。</td>
+    </tr>
+    <tr>
+      <td><code>.pv-overlay</code></td>
+      <td>页面上方以页面px为单位的DOM，放着标记的停靠点。</td>
+    </tr>
+    <tr>
+      <td><code>.pv-mark</code></td>
+      <td>标记的键盘停靠点：一个<code>button</code>，<code>data-annotation</code>设为标记的id。</td>
+    </tr>
+    <tr>
+      <td><code>.pv-host</code>、<code>.pv-screen</code></td>
+      <td>图层的挂载元素，位于页面框中，带<code>data-layer</code>；<code>space: 'screen'</code>时为<code>.pv-screen</code>。</td>
+    </tr>
+    <tr>
+      <td><code>.pv-caret</code></td>
+      <td>光标。闪烁中隐去时带<code>.pv-off</code>（静止半秒之后，每530 ms一次；减少动态效果时从不闪烁），闪烁期间带<code>.pv-blink</code>，选中文字时带<code>.pv-caret-range</code>（隐藏）。查看器没有焦点时隐藏。</td>
+    </tr>
+    <tr>
+      <td><code>.pv-input</code></td>
+      <td>输入区（<code>editable</code>），放在光标处，看不见。</td>
+    </tr>
+    <tr>
+      <td><code>.pv-composition</code></td>
+      <td>画在光标处的组字文字（<code>composition: 'commit'</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>.pv-live</code></td>
+      <td>朗读选区和光标所在行的实时区域（live region）。</td>
+    </tr>
+  </tbody>
+</table>
+
+## React属性
+
+`postext-viewer/react`导出`PostextViewer`，这个组件的ref就是查看器的句柄（主入口的`PostextViewer`）。它的属性`PostextViewerProps`包括`ViewerOptions`的每个选项，另外还有：
+
+<table>
+  <thead>
+    <tr>
+      <th>属性</th>
+      <th>类型</th>
+      <th>怎样生效</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>新的文档连同同一次渲染的<code>markdown</code>、<code>annotations</code>和<code>selection</code>一起交给<code>setDocument</code>。</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>与查看器的不同时，调用<code>setMarkdown</code>。</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td>换了一个数组时，调用<code>setAnnotations</code>。</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>ViewerZoom</code></td>
+      <td>变化时调用<code>setZoom</code>。</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>readonly ViewerLayer[]</code></td>
+      <td>添加这些图层；换了一个数组时，移除原来的，添加新的。</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | CaretInput | null</code></td>
+      <td>与查看器的不同时，调用<code>setSelection</code>；设了<code>controlledSelection</code>时不发出事件。</td>
+    </tr>
+    <tr>
+      <td><code>className</code>、<code>style</code></td>
+      <td><code>string</code>、<code>CSSProperties</code></td>
+      <td>设在容器<code>div</code>上，它带有<code>position: relative</code>。请给它一个高度。</td>
+    </tr>
+  </tbody>
+</table>
+
+`setOptions`接受的那些选项，每次渲染都经它传入，比较方式与`setOptions`相同；请给`paintPage`一个稳定的函数。只读取一次的选项（`inputSurface`、`injectStyles`、`nonce`）取第一次渲染时的值。处理函数每次渲染都可以是新函数。
+
+<table>
+  <thead>
+    <tr>
+      <th>属性</th>
+      <th>事件</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>onSelectionChange</code></td><td><code>selectionchange</code></td></tr>
+    <tr><td><code>onSelect</code></td><td><code>select</code></td></tr>
+    <tr><td><code>onCaretChange</code></td><td><code>caretchange</code></td></tr>
+    <tr><td><code>onSelectionRequest</code></td><td><code>selectionrequest</code></td></tr>
+    <tr><td><code>onPointerDown</code></td><td><code>pointerdown</code></td></tr>
+    <tr><td><code>onDoubleClick</code></td><td><code>dblclick</code></td></tr>
+    <tr><td><code>onClick</code></td><td><code>click</code></td></tr>
+    <tr><td><code>onHover</code></td><td><code>hover</code></td></tr>
+    <tr><td><code>onAnnotationClick</code></td><td><code>annotationclick</code></td></tr>
+    <tr><td><code>onPageChange</code></td><td><code>pagechange</code></td></tr>
+    <tr><td><code>onZoomChange</code></td><td><code>zoomchange</code></td></tr>
+    <tr><td><code>onScroll</code></td><td><code>scroll</code></td></tr>
+    <tr><td><code>onRender</code></td><td><code>render</code></td></tr>
+    <tr><td><code>onDocumentChange</code></td><td><code>documentchange</code></td></tr>
+    <tr><td><code>onEdit</code></td><td><code>edit</code></td></tr>
+    <tr><td><code>onError</code></td><td><code>error</code></td></tr>
+  </tbody>
+</table>
+
+组件在第一次渲染之后创建查看器，所以在那之前ref为`null`；组件卸载时销毁查看器。
+
+## 页面编辑器
+
+```ts
+createPageEditor(container: HTMLElement, options: PageEditorOptions): Promise<PageEditor>
+```
+
+在`postext-viewer/editor`中。字体准备好、第一次排版显示出来之后，promise完成；两者之一失败时promise被拒绝，编辑器自己的worker随即停止。指南见[页面编辑器](/zh/docs/integration-page-editor)。
+
+### `PageEditorOptions`
+
+<table>
+  <thead>
+    <tr>
+      <th>选项</th>
+      <th>类型</th>
+      <th>默认值</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>必填</td>
+      <td>这一章的Markdown。</td>
+    </tr>
+    <tr>
+      <td><code>config</code></td>
+      <td><code>PostextConfig</code></td>
+      <td>必填</td>
+      <td>怎样排版。其中的字体由宿主系统负责加载。</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td><code>Resource[]</code></td>
+      <td>无</td>
+      <td>这一章的资源。</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td><code>PrepareFontsOptions</code></td>
+      <td>无</td>
+      <td><code>postext</code>的<code>prepareFonts</code>接受的内容（给出字体文件的<code>resolve</code>，更多的<code>faces</code>）。在第一次排版之前、<code>setConfig</code>之后，以及打出此前文字里没有的字符时准备。和<code>layout</code>一起时不使用。</td>
+    </tr>
+    <tr>
+      <td><code>worker</code></td>
+      <td><code>LayoutWorkerHandle</code></td>
+      <td>编辑器自己的worker</td>
+      <td>宿主系统已经在运行的排版worker（<code>postext/worker</code>的<code>createLayoutWorker</code>）。编辑器用自己的<code>tapesKey</code>构建。</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td><code>(content: PostextContent, config: PostextConfig) =&gt; Promise&lt;VDTDocument&gt; | VDTDocument</code></td>
+      <td>无</td>
+      <td>宿主系统自己的排版，代替worker。它收到的内容要求编辑用排版（<code>editing: true</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>ahead</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>不改变所在段落行数的按键，在页面自己的线程里排版并立刻显示（<code>createLayoutAhead</code>），再由排版确认。设为false时，每个按键都等自己的排版。</td>
+    </tr>
+    <tr>
+      <td><code>viewer</code></td>
+      <td><code>Omit&lt;ViewerOptions, 'document' | 'markdown' | 'editable' | 'controlledSelection'&gt;</code></td>
+      <td>无</td>
+      <td>查看器的其他选项。</td>
+    </tr>
+    <tr>
+      <td><code>syntax</code></td>
+      <td><code>'text' | 'markdown'</code></td>
+      <td><code>'text'</code></td>
+      <td>怎样读取打出和粘贴的文字（<code>applyEdit</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>parse</code></td>
+      <td><code>Omit&lt;ParseOptions, 'editing'&gt;</code></td>
+      <td>无</td>
+      <td>排版怎样读取Markdown，只写与默认值不同的部分。</td>
+    </tr>
+    <tr>
+      <td><code>onEdit</code></td>
+      <td><code>(event: ViewerEditEvent) =&gt; void</code></td>
+      <td>无</td>
+      <td>在每次修改应用之前收到它；<code>preventDefault()</code>拒绝它。</td>
+    </tr>
+    <tr>
+      <td><code>historyGroupMs</code></td>
+      <td><code>number</code></td>
+      <td><code>1000</code></td>
+      <td>两次修改之间的间隔不超过这个毫秒数时，打字和删除仍算撤销的同一步。</td>
+    </tr>
+    <tr>
+      <td><code>historyLimit</code></td>
+      <td><code>number</code></td>
+      <td><code>500</code></td>
+      <td>保留的撤销步数。</td>
+    </tr>
+  </tbody>
+</table>
+
+### `PageEditor`句柄
+
+<table>
+  <thead>
+    <tr>
+      <th>成员</th>
+      <th>类型或返回值</th>
+      <th>是什么或做什么</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td><code>PostextViewer</code></td>
+      <td>页面所在的查看器：它的缩放、图层和事件。</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>当前的文字，可能比页面领先一次修改。</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td><code>markdown</code>中的选区。</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>、<code>canRedo</code></td>
+      <td><code>boolean</code></td>
+      <td>有没有可以撤销或重做的步骤。</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown, options?: &#123; selection?: CaretInput | number | null; history?: 'reset' | 'keep' &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>替换文字。历史记录从头开始，除非<code>history: 'keep'</code>把这次变化记为一步。</td>
+    </tr>
+    <tr>
+      <td><code>setConfig(config, resources?)</code></td>
+      <td><code>void</code></td>
+      <td>用另一种设计或另一些资源把同样的文字重新排一遍。</td>
+    </tr>
+    <tr>
+      <td><code>apply(edit)</code></td>
+      <td><code>boolean</code></td>
+      <td>像用户亲手做的那样应用一次修改（工具栏的粗体按钮：<code>&#123; inputType: 'formatBold' &#125;</code>）；不给<code>range</code>时作用于选区。什么也没改变时返回false。</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code>、<code>redo()</code></td>
+      <td><code>boolean</code></td>
+      <td>后退或前进一步；没有可走的步骤时返回false。</td>
+    </tr>
+    <tr>
+      <td><code>settled()</code></td>
+      <td><code>Promise&lt;void&gt;</code></td>
+      <td>页面显示出当前的文字时完成。</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>添加一个<code>PageEditorEvents</code>的处理函数。</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td><code>void</code></td>
+      <td>销毁查看器；worker是编辑器自己的时，也销毁它。</td>
+    </tr>
+  </tbody>
+</table>
+
+### `PageEditorEvents`和`PageEditorChange`
+
+<table>
+  <thead>
+    <tr>
+      <th>事件</th>
+      <th>时机</th>
+      <th>载荷</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>change</code></td>
+      <td>文字变了：一次修改、撤销或重做、<code>setMarkdown</code>。在它的排版之前触发。</td>
+      <td><code>PageEditorChange</code></td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td>页面显示出了这些文字：每次排版赶上文字之后。宿主网页自己的DOM要在这里写，不要在<code>change</code>里写。</td>
+      <td><code>&#123; document: VDTDocument; markdown: string &#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>一次排版失败了；文字保留，下一次修改会重新排版。</td>
+      <td><code>&#123; error: unknown &#125;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th><code>PageEditorChange</code>的字段</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>变化之后的文字。</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>变化之后的选区。</td>
+    </tr>
+    <tr>
+      <td><code>inputType</code></td>
+      <td><code>string</code></td>
+      <td>由什么引起：输入的名称、<code>historyUndo</code>、<code>historyRedo</code>，<code>setMarkdown</code>则为<code>set</code>。</td>
+    </tr>
+    <tr>
+      <td><code>map</code></td>
+      <td><code>OffsetMap</code></td>
+      <td>变化之前文字中的偏移量去了哪里，供<code>postext/annotate</code>的<code>mapOffset</code>使用：批注、锚点、其他光标。</td>
+    </tr>
+  </tbody>
+</table>
+
+### `<PageEditor>`组件
+
+`postext-viewer/editor/react`导出`PageEditor`，它的ref是`PageEditor`句柄（第一次排版显示出来之前为`null`）。它的属性`PageEditorProps`包括`PageEditorOptions`的每个选项，另外还有：
+
+<table>
+  <thead>
+    <tr>
+      <th>属性</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>className</code>、<code>style</code></td>
+      <td><code>string</code>、<code>CSSProperties</code></td>
+      <td>设在容器<code>div</code>上，它带有<code>position: relative</code>。</td>
+    </tr>
+    <tr>
+      <td><code>onChange</code></td>
+      <td><code>(change: PageEditorChange) =&gt; void</code></td>
+      <td><code>change</code>事件。</td>
+    </tr>
+    <tr>
+      <td><code>onLayout</code></td>
+      <td><code>(event: &#123; document, markdown &#125;) =&gt; void</code></td>
+      <td><code>layout</code>事件。</td>
+    </tr>
+    <tr>
+      <td><code>onError</code></td>
+      <td><code>(event: &#123; error: unknown &#125;) =&gt; void</code></td>
+      <td><code>error</code>事件，以及创建编辑器失败。</td>
+    </tr>
+    <tr>
+      <td><code>onReady</code></td>
+      <td><code>(editor: PageEditor) =&gt; void</code></td>
+      <td>编辑器已创建，最初几页已经排好。</td>
+    </tr>
+  </tbody>
+</table>
+
+与编辑器文字不同的`markdown`属性会替换文字（历史记录从头开始）；请在`onChange`里让这个属性保持同步。新的`config`或`resources`交给`setConfig`。其他选项只在创建编辑器时读取一次。
+
+## postext-viewer/markdown
+
+```ts
+applyEdit(markdown: string, edit: MarkdownEdit, options?: ApplyEditOptions): AppliedEdit | null
+escapeText(text: string): string
+escapeLine(text: string): string
+```
+
+`applyEdit`像文字处理软件那样，把一次修改写进一章的Markdown。修改什么也没改变时返回`null`：在文字开头按Backspace，或者某个并不改动文字的输入，例如`historyUndo`。它是纯函数，不需要浏览器。`escapeText`把文字写成在一行之内读起来就是这段文字的Markdown；`escapeLine`把一行写成独立的段落，开头的记号也一并转义。示例见[在页面上编辑](/zh/docs/integration-editing#把修改写进markdownapplyedit)。
+
+<table>
+  <thead>
+    <tr>
+      <th>输入</th>
+      <th><code>applyEdit</code>的作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>insertText</code>、<code>insertReplacementText</code>、<code>insertFromPaste</code>、<code>insertFromDrop</code>、<code>insertFromYank</code>、<code>insertCompositionText</code>、<code>insertFromComposition</code></td>
+      <td>用文字替换范围，Markdown会读成语法的地方加以转义（除非设了<code>syntax: 'markdown'</code>）。粘贴文字中的每个行尾都算一次Enter。</td>
+    </tr>
+    <tr>
+      <td><code>insertParagraph</code></td>
+      <td>把一个段落一分为二；在列表中开出下一项，空的列表项则退出列表；标题保留光标之前的部分；框末尾的空段落退出这个框。</td>
+    </tr>
+    <tr>
+      <td><code>insertLineBreak</code></td>
+      <td>一个留在块内的换行。</td>
+    </tr>
+    <tr>
+      <td><code>deleteContentBackward</code>、<code>deleteContentForward</code>、<code>deleteWordBackward</code>、<code>deleteWordForward</code>、<code>deleteSoftLineBackward</code>、<code>deleteSoftLineForward</code>、<code>deleteHardLineBackward</code>、<code>deleteHardLineForward</code>、<code>deleteContent</code>、<code>deleteByCut</code>、<code>deleteByDrag</code></td>
+      <td>删去范围，让各种记号保持闭合，并把最后一个块剩下的部分接到第一个块上。只是一个光标位置的范围，按输入名称所说的单位删除。没有删去任何文字的Backspace会把列表项、标题或引用块变成段落，再把它接到前一个块上。</td>
+    </tr>
+    <tr>
+      <td><code>formatBold</code>、<code>formatItalic</code></td>
+      <td>给范围加上这个记号；整个范围都已带有它时则去掉。</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>类型和字段</th>
+      <th>类型</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>MarkdownEdit.inputType</code></td>
+      <td><code>string</code></td>
+      <td>输入的名称，见上表。</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.range</code></td>
+      <td><code>TextRange</code></td>
+      <td>这次修改所替换的Markdown。</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.text</code></td>
+      <td><code>string</code>（可选）</td>
+      <td>打出、组出或粘贴的文字。</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.dataTransfer</code></td>
+      <td><code>Pick&lt;DataTransfer, 'getData'&gt; | null</code>（可选）</td>
+      <td>没有<code>text</code>时，从中读取<code>text/plain</code>。</td>
+    </tr>
+    <tr>
+      <td><code>ApplyEditOptions.syntax</code></td>
+      <td><code>'text' | 'markdown'</code></td>
+      <td><code>'text'</code>（默认）：打出的文字加以转义，读起来就是打出的样子。<code>'markdown'</code>：原样写入。</td>
+    </tr>
+    <tr>
+      <td><code>ApplyEditOptions.parse</code></td>
+      <td><code>Omit&lt;ParseOptions, 'editing'&gt;</code></td>
+      <td>宿主系统的排版怎样读取Markdown（<code>fences</code>、<code>indentedCode</code>、<code>scores</code>、<code>plusUnderline</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.markdown</code></td>
+      <td><code>string</code></td>
+      <td>修改之后的Markdown。</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.selection</code></td>
+      <td><code>&#123; anchor: number; focus: number; affinity: CaretAffinity &#125;</code></td>
+      <td>修改之后光标停在哪里，形式正是<code>setDocument</code>的<code>caret</code>所接受的。</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.edits</code></td>
+      <td><code>TextEdit[]</code></td>
+      <td>这次变化，表示为对修改之前Markdown的一系列替换，按顺序排列。</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.map</code></td>
+      <td><code>OffsetMap</code></td>
+      <td>修改之前Markdown中的偏移量去了哪里，供<code>mapOffset</code>使用。</td>
+    </tr>
+  </tbody>
+</table>
+
+## 历史记录
+
+```ts
+createHistory(options?: { groupMs?: number; limit?: number }): History
+groupOf(inputType: string): string | null
+```
+
+`postext-viewer/editor`导出页面编辑器所用的历史记录，供自己应用修改、又想要同样撤销行为的宿主系统使用。它是纯的：时间由宿主系统传入。
+
+```js
+import { applyEdit } from 'postext-viewer/markdown';
+import { createHistory } from 'postext-viewer/editor';
+
+const history = createHistory({ groupMs: 1000, limit: 500 });
+
+viewer.on('edit', (e) => {
+  if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
+    const state = e.inputType === 'historyUndo' ? history.undo() : history.redo();
+    if (state) show(state.markdown, state.selection); // 宿主系统自己的重新排版
+    return;
+  }
+  const done = applyEdit(markdown, e);
+  if (!done) return;
+  history.push({ markdown, selection: viewer.caret }, { markdown: done.markdown, selection: done.selection }, e.inputType, performance.now());
+  show(done.markdown, done.selection);
+});
+viewer.on('caretchange', ({ source }) => { if (source !== 'api') history.seal(); });
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>成员</th>
+      <th>类型或返回值</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>push(before, after, inputType, now)</code></td>
+      <td><code>void</code></td>
+      <td>记录从一个<code>HistoryState</code>到另一个的变化。<code>now</code>是以毫秒计的时间。</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code></td>
+      <td><code>HistoryState | null</code></td>
+      <td>要回到的状态；没有时为<code>null</code>。</td>
+    </tr>
+    <tr>
+      <td><code>redo()</code></td>
+      <td><code>HistoryState | null</code></td>
+      <td>撤销之前的那个状态；什么都没撤销过时为<code>null</code>。</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>、<code>canRedo</code></td>
+      <td><code>boolean</code></td>
+      <td>有没有可走的步骤。</td>
+    </tr>
+    <tr>
+      <td><code>seal()</code></td>
+      <td><code>void</code></td>
+      <td>下一次变化单独成为一步：光标移动过，或者文字从外部设置过。</td>
+    </tr>
+    <tr>
+      <td><code>clear()</code></td>
+      <td><code>void</code></td>
+      <td>忘掉所有步骤。</td>
+    </tr>
+  </tbody>
+</table>
+
+`HistoryState`是`{ markdown: string; selection: ViewerCaret | null }`。
+
+`groupOf`说出一个输入归入哪一类步骤：`insertText`是`'type'`，`insertCompositionText`和`insertFromComposition`是`'compose'`，`deleteContentBackward`是`'back'`，`deleteContentForward`是`'forward'`，其他输入都是`null`，各自单独成为一步。一次变化在以下条件都满足时并入上一步：两者属于同一类；它从上一步留下的文字和光标出发；此后没有撤销过；距上一次变化不超过`groupMs`（1000）。组字不论持续多久都并入同一步，`insertFromComposition`结束这一步。组字结束时文字回到了开始时的样子，就不留下任何步骤。撤销会封住它退回越过的那一步。超过`limit`（500，至少为1）步时，最早的步骤被丢弃。
+
+## 类型
+
+按入口列出每个导出的类型（“主入口”指`postext-viewer`）。来自`postext`的类型（`TextRange`、`TextRect`、`CaretLine`、`CaretAffinity`、`VDTDocument`、`VDTPage`、`RenderPageOptions`、`TextGeometryOptions`、`LayoutAheadPaint`、`PostextConfig`、`PostextContent`、`Resource`、`ParseOptions`、`PrepareFontsOptions`）和来自`postext/annotate`的类型（`Annotation`、`AnnotationKind`、`AnnotationLayoutOptions`、`OffsetMap`、`TextEdit`）在[页面上的文字](/zh/docs/integration-geometry)、[锚点与修改](/zh/docs/integration-anchors)和[批注标记](/zh/docs/integration-marks)中说明；`LayoutWorkerHandle`来自`postext/worker`。
+
+<table>
+  <thead>
+    <tr>
+      <th>类型</th>
+      <th>入口</th>
+      <th>是什么</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>PostextViewer</code></td><td>主入口</td><td>查看器的句柄。</td></tr>
+    <tr><td><code>ViewerOptions</code>、<code>ViewerLiveOptions</code>、<code>ViewerEditOptions</code></td><td>主入口</td><td><code>createViewer</code>和<code>setOptions</code>接受的内容；编辑选项。</td></tr>
+    <tr><td><code>ViewerEditing</code></td><td>主入口</td><td>句柄的<code>editable</code>和<code>setPendingSelection</code>。</td></tr>
+    <tr><td><code>ViewerZoom</code></td><td>主入口</td><td><code>number | 'fit-width' | 'fit-page'</code>。</td></tr>
+    <tr><td><code>ViewerLayer</code>、<code>LayerPageInfo</code></td><td>主入口</td><td>宿主系统的图层，以及告诉它的信息。</td></tr>
+    <tr><td><code>ViewerLabels</code></td><td>主入口</td><td>标签，所有键都齐全。</td></tr>
+    <tr><td><code>ViewerEvents</code>、<code>ViewerEditEvents</code></td><td>主入口</td><td>事件名称到载荷的对应。</td></tr>
+    <tr><td><code>ViewerPointerEvent</code>、<code>ViewerPressEvent</code>、<code>ViewerDoubleClickEvent</code></td><td>主入口</td><td>指针事件的载荷。</td></tr>
+    <tr><td><code>ViewerCancelable</code></td><td>主入口</td><td><code>preventDefault()</code>和<code>defaultPrevented</code>。</td></tr>
+    <tr><td><code>ViewerSelectionEvent</code>、<code>ViewerSelectionRequest</code></td><td>主入口</td><td>选区事件的载荷。</td></tr>
+    <tr><td><code>ViewerSource</code></td><td>主入口</td><td><code>'pointer' | 'keyboard' | 'api'</code>。</td></tr>
+    <tr><td><code>ViewerCaret</code></td><td>主入口</td><td><code>&#123; anchor: number; focus: number; affinity: CaretAffinity &#125;</code>。</td></tr>
+    <tr><td><code>CaretInput</code></td><td>主入口</td><td><code>&#123; anchor?: number; focus: number; affinity?: CaretAffinity &#125;</code>：不给起点时起点就是终点，affinity为<code>'downstream'</code>。</td></tr>
+    <tr><td><code>ViewerCaretEvent</code></td><td>主入口</td><td><code>caretchange</code>的载荷。</td></tr>
+    <tr><td><code>ViewerDocumentEvent</code>、<code>SetDocumentOptions</code></td><td>主入口</td><td>新的排版结果，以及它做了什么。</td></tr>
+    <tr><td><code>RevealOptions</code></td><td>主入口</td><td>各个reveal调用怎样滚动。</td></tr>
+    <tr><td><code>ViewerScrollPosition</code>、<code>ViewerScrollEvent</code></td><td>主入口</td><td>视图在哪里。</td></tr>
+    <tr><td><code>ViewerZoomSource</code></td><td>主入口</td><td><code>'keyboard' | 'wheel' | 'api' | 'resize'</code>。</td></tr>
+    <tr><td><code>ViewerErrorEvent</code></td><td>主入口</td><td><code>error</code>的载荷。</td></tr>
+    <tr><td><code>ViewerEditEvent</code></td><td>主入口</td><td><code>edit</code>的载荷。</td></tr>
+    <tr><td><code>PostextViewerProps</code></td><td><code>/react</code></td><td>组件的属性。</td></tr>
+    <tr><td><code>PageEditor</code>、<code>PageEditorOptions</code>、<code>PageEditorChange</code>、<code>PageEditorEvents</code></td><td><code>/editor</code></td><td>页面编辑器。</td></tr>
+    <tr><td><code>History</code>、<code>HistoryState</code></td><td><code>/editor</code></td><td>历史记录。</td></tr>
+    <tr><td><code>PageEditorProps</code></td><td><code>/editor/react</code></td><td>组件的属性。</td></tr>
+    <tr><td><code>MarkdownEdit</code>、<code>ApplyEditOptions</code>、<code>AppliedEdit</code></td><td><code>/markdown</code></td><td><code>applyEdit</code>接受和返回的内容。</td></tr>
+  </tbody>
+</table>

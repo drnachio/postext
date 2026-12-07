@@ -3,59 +3,151 @@
 export const metadata = {
   title: '集成：内容系统中的Postext',
   sidebarTitle: '集成',
-  description: 'Postext能为显示排版页面的内容管理、编辑或审校系统，或者阅读应用，提供什么：文字几何、在修订后依然有效的锚点、批注标记和可嵌入的页面查看器，以及哪些事留给宿主系统',
+  description: '在Postext之上开发的开发者指南：显示排版页面的内容管理、编辑和审校系统，以及阅读应用。模型（Markdown即原文、UTF-16范围、排版、页面、几何、标记），每个包和入口（postext、postext/geometry、postext/annotate、postext/worker、postext/bundle、postext-viewer及其各入口），哪些事留给宿主系统，按目标划分的阅读路线，以及排版食谱中面向开发者的示例',
   lang: 'zh',
-  lastUpdated: '2026-12-06',
-  readingTime: '6分钟',
+  lastUpdated: '2026-12-07',
+  readingTime: '8分钟',
   order: 56,
-  plainSummary: "本页写给开发内容系统的人，比如供作者写作、编辑改稿的工具。它说明Postext提供哪些功能，让这类工具在自己的界面里显示一本书的真实页面。读者可以在页面上选中文字，工具就能知道选中的是原文中的哪些字。工具可以在页面上画出高亮、删除线和批注。谁可以改什么、一条批注最后怎样处理，仍由工具自己决定。",
+  plainSummary: "本章写给在Postext之上开发工具的人。有些人开发的系统供作者写书、编辑改稿。有些人开发的应用供人读书、做笔记。本页说明各个部分怎样配合，各自负责什么。它也说明Postext把哪些事留给工具自己，比如谁可以改一段文字。最后列出每类工作该读的页面。",
 };
 
 # 集成
 
 **内容系统显示书的真实页面，让人指向其中的文字，再在页面上画出自己的标记。页面上的事交给Postext，工作流程留在系统里。**
 
-一个在内容管理系统里写书、改书的团队，想看到页面印出来的样子：在第37页选中一句话，给它加一条评论，划掉一个词并在行间写上改法；作者重写这一段之后，还要能找回那条评论。每一步都要知道一段文字落在排好的页面上的什么位置，而这正是Postext计算的东西。
+本章写给在Postext之上开发的人。读完之后，宿主系统不必读Postext的源代码，就能排出它保存的书、显示页面、把人在页面上的操作换算成原文中的范围、画出标记、让标记在修订之后依然有效，并让人在页面上写字。
 
-同样的问题也来自出版的另一端。阅读应用、电子书阅读器或学习平台显示的是成书，让读者给段落涂上高亮、在页边写附注，并在下一版里再找到它们。[阅读应用和其他查看器](/zh/docs/integration-readers)把两者都完整走了一遍，一支荧光笔和一本读者笔记本，还说明了怎样在应用自己绘制的查看器里显示同样的标记。
+## 两类宿主系统
 
-集成API用书的Markdown原文回答四个问题：
+**内容管理、编辑和审校系统**。一个团队在内容管理系统里写书、改书。它想看到页面印出来的样子：在第37页选中一句话，给它加一条评论，划掉一个词并在行间写上改法；作者重写这一段之后，还要能找回那条评论。翻译工具和审校工具提出的也是同样的问题。每一步都要知道一段文字落在排好的页面上的什么位置，而这正是Postext计算的东西。
+
+**阅读应用和查看器**。阅读应用、电子书阅读器、学习平台或图书馆的在线阅读器显示的是成书。读者给段落涂上高亮、在页边写附注，并在下一版里再找到它们。有些应用自己绘制页面：画在自己的canvas上、画成3D，或者显示为图像。调用都一样：集成API中没有任何部分关心是谁在看这些页面。
+
+两类宿主系统用的是同样的包。本章各页把两者都称为“宿主系统”。
+
+## 模型
+
+**Markdown是原文**。一本书由每章一个Markdown文件、一份配置（它的设计）、资源（插图和表格）以及字体组成，由宿主系统保存。Postext交回的一切，无论是页面、选区、标记还是修改，都以这份Markdown为准来表述。
+
+**范围是章节文件中的偏移量**。范围写作`{ start, end }`：按排版时所用的那份章节Markdown字符串计算的UTF-16码元，计入front matter，不含end。`markdown.slice(start, end)`就是这个范围的文字。一章的范围放到另一章里没有意义，所以宿主系统在保存的每个范围旁边都存下章节。
+
+工作分四步，每一步有自己的调用：
 
 <table>
   <thead>
     <tr>
-      <th>问题</th>
-      <th>回答</th>
-      <th>位置</th>
+      <th>步骤</th>
+      <th>从</th>
+      <th>到</th>
+      <th>调用</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>原文的这一段在页面上的什么地方？</td>
-      <td>旋转的矩形，每段行内片段一个，适用于任何页面、任何书写方向</td>
-      <td><a href="/zh/docs/integration-geometry">页面上的文字</a></td>
+      <td>排版</td>
+      <td>Markdown和设置</td>
+      <td>一个<code>VDTDocument</code>：每一页、页上的每一行，以及每一行来自原文的哪些偏移量</td>
+      <td><code>buildDocument</code>、<code>createLayoutWorker().build</code>、<code>buildBundle</code></td>
     </tr>
     <tr>
-      <td>这个点下面是原文的哪个偏移量、哪个词、哪个块？</td>
-      <td><code>caretAt</code>、<code>wordAt</code>、<code>blockAt</code></td>
-      <td><a href="/zh/docs/integration-geometry">页面上的文字</a></td>
+      <td>页面</td>
+      <td>文档</td>
+      <td>像素：每页一个canvas、一张图像、一个PDF</td>
+      <td><code>createViewer</code>、<code>renderPageToCanvas</code>、<code>renderPage</code></td>
     </tr>
     <tr>
-      <td>作者改过之后，评论所指的文字现在在哪里？</td>
-      <td>带上下文的锚点，解析结果为exact、moved、ambiguous或orphaned；写入修改时连带移动其他锚点</td>
-      <td><a href="/zh/docs/integration-anchors">锚点与修改</a></td>
+      <td>几何</td>
+      <td>一个范围，或页面上的一个点</td>
+      <td>范围覆盖的矩形，或点下面的偏移量、词和块</td>
+      <td><code>rangeRects</code>、<code>caretRect</code>、<code>caretAt</code>、<code>wordAt</code>、<code>blockAt</code>、<code>wordRangeAt</code></td>
     </tr>
     <tr>
-      <td>怎样画高亮、删除线、替换和附注？</td>
-      <td>按文字自身的坐标系排布的标记，画在canvas上或输出为SVG，并能按点查找</td>
-      <td><a href="/zh/docs/integration-marks">批注标记</a></td>
+      <td>标记</td>
+      <td>带有种类的范围（高亮、删除线、附注…）</td>
+      <td>按文字自身坐标系排布的形状，画在canvas上或输出为SVG</td>
+      <td><code>setAnnotations</code>、<code>layoutAnnotations</code>、<code>paintAnnotations</code>、<code>annotationsSvg</code></td>
     </tr>
   </tbody>
 </table>
 
-[页面查看器](/zh/docs/integration-viewer)（`postext-viewer`）把这四部分合在一起：它在一个滚动的纵列里显示页面，以Markdown范围和偏移量报告选区和点按，画出标记，并在每页上方为宿主系统提供自己的图层。
+另有两个调用在文字变动时让范围保持正确。**锚点**（`textAnchor`）是一个范围，连同它的文字和一些上下文一起保存；`resolveAnchor`在后来的文字版本中找到它，找不到时也会明说。**修改**是一个范围和替换它的文字：查看器把人打的字报告为修改，`applyEdit`把一次修改写进Markdown，`applyEdits`写入宿主系统自己的修改，并连带移动其他每个锚点。
 
-同一个查看器也接收文字。有了[在页面上编辑](/zh/docs/integration-editing)，用户在页面上点一下就在那里写字，和在文字处理软件里一样：查看器画出光标，接管键盘、输入法和剪贴板，并把每次修改报告为Markdown中的一个范围。保存Markdown的宿主系统，一次调用就得到一个完整的页面编辑器。
+## 各个包
+
+`postext`和`postext-viewer`一起发布。本章说明的是`postext` 1.112.0和`postext-viewer` 0.10.0。两者都在npm和JSR上（`@postext/postext`、`@postext/viewer`）；见[安装](/zh/docs/integration-quick-start#安装)。
+
+```sh
+npm install postext postext-viewer
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>入口</th>
+      <th>用途</th>
+      <th>主要名称</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext</code></td>
+      <td>排一章或一本书、绘制页面、加载字体和图片，以及宿主系统需要的几何调用</td>
+      <td><code>buildDocument</code>、<code>buildDocumentWithFonts</code>、<code>prepareFonts</code>、<code>registerResourceImage</code>、<code>renderPageToCanvas</code>、<code>rangeRects</code>、<code>caretAt</code>、<code>wordAt</code>、<code>blockAt</code>、<code>wordRangeAt</code>、<code>sourceAt</code>、<code>continuationAfter</code>、<code>openBundle</code>、<code>buildBundle</code>、<code>createLayoutAhead</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/geometry</code></td>
+      <td>几何调用以及构成它们的部件（行的摆放、框的矩阵、光标移动），供自己画光标或选区的宿主系统使用</td>
+      <td><code>rangeRects</code>、<code>caretRect</code>、<code>moveCaret</code>、<code>blockFrameMatrix</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/annotate</code></td>
+      <td>锚点、修改和标记：纯函数，可在浏览器、worker或Node中运行</td>
+      <td><code>textAnchor</code>、<code>resolveAnchor</code>、<code>applyEdits</code>、<code>mapOffset</code>、<code>layoutAnnotations</code>、<code>paintAnnotations</code>、<code>annotationsSvg</code>、<code>annotationAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/worker</code></td>
+      <td>在Web Worker中排版，排一章时页面保持可响应</td>
+      <td><code>createLayoutWorker</code>；其句柄的<code>build</code>、<code>prepareFonts</code>、<code>registerFonts</code>、<code>warm</code>、<code>dispose</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/bundle</code></td>
+      <td><code>.postext</code>文件和保存的设置：<code>postext</code>中的文件包调用，另有底层编解码器和规则版本</td>
+      <td><code>openBundle</code>、<code>createBundle</code>、<code>buildBundle</code>、<code>layOutChapter</code>、<code>CONFIG_VERSION</code>、<code>migrateConfig</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td>页面查看器：在一个滚动的纵列里显示页面，以Markdown范围报告选区和点按，画出标记，提供宿主系统的图层、光标和文字输入</td>
+      <td><code>createViewer</code>、<code>DEFAULT_LABELS</code>、<code>viewerStyles</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/react</code></td>
+      <td>作为React组件的查看器</td>
+      <td><code>&lt;PostextViewer&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td>把页面上的一次修改写进Markdown，并转义Markdown的语法；纯函数，不需要浏览器</td>
+      <td><code>applyEdit</code>、<code>escapeText</code>、<code>escapeLine</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td>供保存Markdown的宿主系统使用的页面编辑器：查看器、排版worker、<code>applyEdit</code>和撤销历史，一次调用全部得到</td>
+      <td><code>createPageEditor</code>、<code>createHistory</code>、<code>groupOf</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor/react</code></td>
+      <td>作为React组件的页面编辑器，与<code>postext-viewer/react</code>分开，这样只用查看器的宿主系统不会加载排版worker</td>
+      <td><code>&lt;PageEditor&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/styles.css</code></td>
+      <td>查看器样式表的文件形式，供内容安全策略拒绝查看器所添加的<code>&lt;style&gt;</code>元素的页面使用（仅npm）</td>
+      <td>配合<code>injectStyles: false</code>加载</td>
+    </tr>
+  </tbody>
+</table>
+
+一切都在浏览器中运行。`postext`、`postext/geometry`、`postext/annotate`、`postext/bundle`和`postext-viewer/markdown`也能在Node、Bun和Deno中运行，排版时需要提供一个`OffscreenCanvas`（例如`@napi-rs/canvas`），这样服务器就能生成带标记的页面图像或评论汇总PDF（见[服务器与流水线](/zh/docs/integration-server)）。
 
 ## 留给宿主系统的事
 
@@ -65,59 +157,82 @@ Postext不知道人、角色、状态和决定是什么。这些包里没有“�
 
 - **范围**：Markdown中的一段（`{ start, end }`，章节文件中的UTF-16偏移量，计入front matter）；
 - **锚点**：范围加上它所覆盖的文字和两侧的一些上下文，与记录存放在一起；
-- **批注**：一个范围加一种标记（`highlight`、`underline`、`strike`、`replace`、`insert`、`note`、`box`），可选颜色、标签或文字。
+- **批注**：一个范围加一种标记（`highlight`、`underline`、`strike`、`replace`、`insert`、`note`、`box`），可选颜色、标签或文字；
+- **修改**：一个范围和替换它的文字。
 
-其余的一切（讨论串、作者、通知、接受一条建议并把它写进Markdown）都是宿主系统的代码。`applyEdits`负责写入Markdown并移动其他锚点，但要不要调用它，由宿主系统决定。
+其余的一切（讨论串、作者、通知、接受一条建议并把它写进Markdown、保存、权限）都是宿主系统的代码。`applyEdits`负责写入Markdown并移动其他锚点，但要不要调用它，由宿主系统决定。查看器自己什么都不拒绝：锁定部分文字的宿主系统，对查看器报告的选区和修改调用`preventDefault()`来拒绝它们。
 
-## 各个包
+## 从哪里开始
+
+每条路线按阅读顺序列出页面。
+
+**在内容管理系统中显示一本书的页面，带选区和标记。**
+1. [快速上手](/zh/docs/integration-quick-start)：在查看器中显示一章，把选区变成高亮并保存下来。
+2. [加载图书](/zh/docs/integration-books)：从宿主系统的存储到排好的章节、字体和图片、worker，以及要存什么。
+3. [页面查看器](/zh/docs/integration-viewer)，然后是[查看器参考](/zh/docs/integration-viewer-reference)，其中列出每个选项、事件和方法。
+4. [批注标记](/zh/docs/integration-marks)：各种标记及其外观。
+
+**文字变动时让评论留在原处。**
+1. [锚点与修改](/zh/docs/integration-anchors)，在设计数据表之前读：存锚点，不要只存偏移量。
+2. [加载图书](/zh/docs/integration-books#要存什么)：锚点所依据的章节文字。
+
+**在宿主系统已经显示的页面上作画**（命令行生成的页面图像、HTML渲染器、自己的canvas）。
+1. [页面上的文字](/zh/docs/integration-geometry)：一个范围在哪里，一个点下面是什么。
+2. [批注标记](/zh/docs/integration-marks)：画在canvas上的标记，或叠在图像上的SVG标记。
+
+**开发阅读应用。**
+1. [快速上手](/zh/docs/integration-quick-start)。
+2. [阅读应用和其他查看器](/zh/docs/integration-readers)：一支荧光笔、一本读者笔记本，以及在应用自己绘制的查看器里显示同样的标记。
+
+**让人在页面上写字。**
+1. [在页面上编辑](/zh/docs/integration-editing)：光标、按键、输入区、`edit`事件和`applyEdit`；以及模型不是Markdown的宿主系统。
+2. [页面编辑器](/zh/docs/integration-page-editor)：供保存Markdown的宿主系统一次调用得到整个循环，带撤销、保存，以及一次按键的实测耗时。
+
+**在服务器或内容流水线中运行Postext。**
+1. [服务器与流水线](/zh/docs/integration-server)：Node、带标记的页面图像、PDF、EPUB、Word和InDesign导出、命令行和检查。
+
+**投入生产环境。**
+1. [生产环境](/zh/docs/integration-production)：性能和内存预算、安全、无障碍、语言、版本、测试和故障排查。
+
+## 排版食谱中的示例
+
+[排版食谱](/zh/cookbook)中有一个面向开发者的部分：用可运行的小例子演示每一步，每个例子都有自己的CodePen。
 
 <table>
   <thead>
     <tr>
-      <th>入口</th>
-      <th>用途</th>
+      <th>任务</th>
+      <th>食谱</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>postext</code></td>
-      <td><code>rangeRects</code>、<code>caretRect</code>、<code>caretAt</code>、<code>wordAt</code>、<code>blockAt</code>、<code>wordRangeAt</code>，与<code>buildDocument</code>、<code>renderPage</code>和<code>sourceAt</code>并列</td>
+      <td>显示页面</td>
+      <td><a href="/zh/cookbook/book-in-a-page-viewer">页面查看器中的一本书</a>；<a href="/zh/cookbook/own-canvas-page-view">不用查看器，用你自己的canvas</a></td>
     </tr>
     <tr>
-      <td><code>postext/geometry</code></td>
-      <td>同上，另含构成它们的部件（行的摆放、色带标题、框的变换矩阵），供自己画光标的宿主系统使用</td>
+      <td>读出人指向的内容</td>
+      <td><a href="/zh/cookbook/selection-as-markdown-range">把选区读成Markdown范围</a>；<a href="/zh/cookbook/click-to-markdown-source">从一次点击回到原文</a></td>
     </tr>
     <tr>
-      <td><code>postext/annotate</code></td>
-      <td><code>textAnchor</code>、<code>resolveAnchor</code>、<code>applyEdits</code>、<code>mapOffset</code>、<code>layoutAnnotations</code>、<code>paintAnnotations</code>、<code>annotationsSvg</code>、<code>annotationAt</code></td>
+      <td>画出标记</td>
+      <td><a href="/zh/cookbook/highlights-from-ranges">从一组范围画出高亮</a>；<a href="/zh/cookbook/proofreading-marks-on-pages">校对标记</a>；<a href="/zh/cookbook/margin-notes-with-popovers">页边附注和弹出框</a>；<a href="/zh/cookbook/search-results-on-pages">页面上的搜索结果</a>；<a href="/zh/cookbook/marks-on-rtl-and-vertical-pages">从右向左和竖排页面上的同样标记</a></td>
     </tr>
     <tr>
-      <td><code>postext-viewer</code></td>
-      <td>可嵌入的查看器<code>createViewer</code>；<code>postext-viewer/react</code>中的<code>&lt;PostextViewer&gt;</code></td>
+      <td>不用查看器的标记</td>
+      <td><a href="/zh/cookbook/marks-as-svg-over-pages">叠在页面图像上的SVG标记，用于报告</a></td>
     </tr>
     <tr>
-      <td><code>postext-viewer/markdown</code></td>
-      <td><code>applyEdit</code>、<code>escapeText</code>、<code>escapeLine</code>：把页面上的一次修改写进Markdown</td>
+      <td>让标记在修订之后依然有效</td>
+      <td><a href="/zh/cookbook/anchors-through-a-revision">经过一次修订的锚点</a>；<a href="/zh/cookbook/applying-accepted-edits">写入已接受的修改并连带移动其他附注</a></td>
     </tr>
     <tr>
-      <td><code>postext-viewer/editor</code></td>
-      <td>页面编辑器<code>createPageEditor</code>；<code>postext-viewer/editor/react</code>中的<code>&lt;PageEditor&gt;</code></td>
+      <td>阅读应用</td>
+      <td><a href="/zh/cookbook/reader-highlighter">读者的荧光笔</a>；<a href="/zh/cookbook/reader-notebook">读者笔记本</a></td>
+    </tr>
+    <tr>
+      <td>在页面上写字</td>
+      <td><a href="/zh/cookbook/writing-on-the-page">一次调用得到页面编辑器</a>；<a href="/zh/cookbook/edits-into-your-own-model">把修改写进自己的模型</a>；<a href="/zh/cookbook/two-carets-on-one-page">同一页上的两个光标</a></td>
     </tr>
   </tbody>
 </table>
-
-```sh
-npm install postext postext-viewer
-```
-
-它们都在浏览器中运行。对于在Node中排好的文档（配合`@napi-rs/canvas`这类`OffscreenCanvas`），`postext/geometry`和`postext/annotate`也能在Node中运行，供服务器为电子邮件或评论汇总PDF生成带标记的页面图像。
-
-## 从哪里开始
-
-- 要显示页面并响应选区，从[查看器](/zh/docs/integration-viewer)开始。这是最短的路：一次调用，几个事件。
-- 要在系统已经显示的页面上作画（[命令行](/zh/docs/command-line)生成的PNG文件、HTML渲染器、你自己的canvas），使用[页面上的文字](/zh/docs/integration-geometry)和[批注标记](/zh/docs/integration-marks)，它们给出可以叠在图像上的SVG。
-- 要在文字变动时让评论留在原处，先读[锚点与修改](/zh/docs/integration-anchors)，再设计数据表：存锚点，不要只存偏移量。
-- 要让人在页面上写字，读[在页面上编辑](/zh/docs/integration-editing)：保存Markdown的宿主系统用页面编辑器，有自己模型的宿主系统用`edit`事件。
-- 要让读者在你的阅读应用或查看器里给书加高亮和附注，照着[阅读应用和其他查看器](/zh/docs/integration-readers)中的两个完整例子去做。
-
-[排版食谱](/zh/cookbook)中有一个面向开发者的部分，用可运行的小例子演示每一步，每个例子都有自己的CodePen。

@@ -1,0 +1,472 @@
+{/* docs/integration-production-pt.mdx */}
+
+export const metadata = {
+  title: 'Integração: produção',
+  sidebarTitle: 'Produção',
+  description: 'O que um sistema precisa antes de pôr o Postext em produção: tempos medidos de pintura, diagramação e teclas, a memória das páginas pintadas e do cache de imagens, uma política de segurança de conteúdo (nonce, worker-src blob:, wasm-unsafe-eval), o que um Markdown não confiável pode e não pode fazer, uma lista de verificação de acessibilidade, rótulos, páginas da direita para a esquerda e verticais, versões no npm e no JSR com configVersion e migrateConfig, testes conduzidos no Chrome e uma tabela de solução de problemas',
+  lang: 'pt',
+  lastUpdated: '2026-12-07',
+  readingTime: '23 min',
+  order: 68,
+  parent: 'integration',
+  plainSummary: "Esta página é uma lista de verificação para desenvolvedores antes de pôr o Postext diante de pessoas reais. Ela dá os tempos medidos para mostrar e alterar páginas, e quanta memória as páginas ocupam. Explica de que regras de segurança um site precisa e por que um documento escrito por um desconhecido não consegue executar código. Lista o que o visualizador de páginas faz por quem usa o teclado ou um leitor de tela, e o que o site precisa acrescentar. Termina com como saem as novas versões, como testar um site que usa o Postext e o que fazer quando as páginas aparecem erradas.",
+};
+
+# Produção
+
+**Um sistema que põe o Postext em produção precisa prever o tempo de uma diagramação, a memória que as páginas pintadas ocupam, a política de segurança de conteúdo da página, as pessoas que leem com o teclado ou com um leitor de tela e as versões que ele vai adotar depois. Esta página dá os números e as regras de cada um, e uma tabela de problemas com as suas causas.**
+
+Os números vêm das medições do próprio repositório. Cada um diz onde foi medido. As páginas, as fontes e as máquinas de um sistema darão outros números, então meça os livros do próprio sistema com as mesmas verificações (veja [Testes](#testes)).
+
+## Desempenho
+
+Três custos decidem como um sistema se comporta: a diagramação (do Markdown às páginas), a pintura (das páginas aos pixels) e, enquanto uma pessoa escreve na página, o tempo entre uma tecla e o quadro que mostra a letra dela.
+
+<table>
+  <thead>
+    <tr>
+      <th>O quê</th>
+      <th>Medido</th>
+      <th>Onde</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pintar uma página alterada no visualizador</td>
+      <td>1,1 ms</td>
+      <td>Chrome 158, Apple M4, as verificações do visualizador (<code>packages/postext-viewer/e2e</code>), um capítulo de 27 páginas</td>
+    </tr>
+    <tr>
+      <td><code>setDocument</code> com uma página alterada em um capítulo de 27 páginas, sem a pintura</td>
+      <td>0,7 ms (as verificações falham acima de 2 ms)</td>
+      <td>O mesmo</td>
+    </tr>
+    <tr>
+      <td>A comparação de 27 páginas inteiras, para um sistema que gera documentos inteiros</td>
+      <td>3,0 ms</td>
+      <td>O mesmo</td>
+    </tr>
+    <tr>
+      <td>A diagramação no worker depois de uma tecla, capítulos de 5, 7 e 39 páginas</td>
+      <td>20 ms; 19 a 32 ms; 83 a 110 ms</td>
+      <td>O mesmo</td>
+    </tr>
+    <tr>
+      <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, capítulo de 27 páginas, teclas diagramadas de antemão (194 de 200)</td>
+      <td>8,3 ms na mediana, 15,9 ms no percentil 95</td>
+      <td>O mesmo, 200 caracteres a quinze por segundo em uma tela de 60 Hz</td>
+    </tr>
+    <tr>
+      <td>O mesmo, para as teclas que esperaram pelo worker (6 de 200)</td>
+      <td>32,4 ms na mediana, 59,8 ms no percentil 95</td>
+      <td>O mesmo</td>
+    </tr>
+    <tr>
+      <td>O mesmo com <code>ahead: false</code></td>
+      <td>22,5 ms na mediana, 37,9 ms no percentil 95</td>
+      <td>O mesmo</td>
+    </tr>
+    <tr>
+      <td>O editor de páginas em cinco páginas compostas, onde toda tecla espera pelo worker</td>
+      <td>27,9 ms na mediana, 41,6 ms no percentil 95</td>
+      <td>O mesmo</td>
+    </tr>
+    <tr>
+      <td>O editor de páginas, Enter e a tecla que junta os parágrafos de novo, capítulos de 4 e de 27 páginas</td>
+      <td>6,7 e 6,0 ms; 25,1 e 23,8 ms (medianas)</td>
+      <td>O mesmo</td>
+    </tr>
+    <tr>
+      <td>A previsão das linhas que um parágrafo vai ocupar, diagramada antes do worker</td>
+      <td>0,8 a 3,5 ms na mediana no Bun; 3,1 ms na mediana no Chrome com a pintura da área, 27 páginas</td>
+      <td>Os livros de demonstração, issue #1792</td>
+    </tr>
+    <tr>
+      <td>A comparação de uma configuração com a resolvida antes (um <code>JSON.stringify</code> por construção)</td>
+      <td>0,1 ms para 55 KB; 1,5 ms para 240 KB</td>
+      <td><a href="/pt/docs/configuration-programmatic-usage#estado-global-compartilhado-em-uma-página">Estado global compartilhado em uma página</a></td>
+    </tr>
+    <tr>
+      <td>O quebrador de linhas em WebAssembly comparado ao de TypeScript</td>
+      <td>Um livro inteiro cerca de 15 % mais rápido</td>
+      <td><a href="/pt/docs/configuration-programmatic-usage#o-quebrador-de-linhas-webassembly">O quebrador de linhas</a></td>
+    </tr>
+    <tr>
+      <td>A linha de comando</td>
+      <td>Inicia em poucos centésimos de segundo; um romance ilustrado de 140 páginas, cerca de 10 s</td>
+      <td><a href="/pt/docs/command-line">Linha de comando</a></td>
+    </tr>
+  </tbody>
+</table>
+
+A tabela completa do editor de páginas, com os capítulos em que foi medida, está em [O editor de páginas › Tempos](/pt/docs/integration-page-editor#tempos). `node e2e/keys.mjs` em `packages/postext-viewer` repete as medições de teclas, e o workflow `layout-timing` as executa em cada pull request do repositório.
+
+O que esses números significam para um sistema:
+
+- **Diagrame o capítulo, não o livro, enquanto uma pessoa trabalha.** O tempo de diagramação cresce com o tamanho do que é diagramado: 20 ms para 5 páginas, 83 a 110 ms para 39. Cada capítulo de um livro é diagramado com a `continuation` e o `outline` do livro (veja [Capítulos de um livro](/pt/docs/integration-books#capítulos-de-um-livro)). Deixar o `outline` de fora de uma construção para edição custa uma passada para o sumário do capítulo a cada tecla: 4 passadas contra 3 em um capítulo de oito páginas do guia (#1813).
+- **Diagrame em um worker.** Uma diagramação de 100 ms na thread da página é um quadro que a pessoa vê cair. `createLayoutWorker` mantém a página responsiva, e um `tapesKey` deixa cada construção partir da anterior (veja [Diagramação em um worker](/pt/docs/integration-books#diagramação-em-um-worker)).
+- **Deixe a página parada enquanto alguém digita.** Uma página que pede um quadro a cada atualização da tela (um laço de `requestAnimationFrame`, uma animação CSS em andamento) faz o Chrome segurar a resposta do worker até o quadro seguinte: o Enter levou 28,0 ms contra 6,7 ms em uma página parada. Por isso o cursor do visualizador pisca com um temporizador; com uma animação CSS, o mesmo Enter levou 28,2 ms contra 9,6 ms (#1803).
+- **Escreva no DOM do sistema em `layout`, não em `change`.** Uma escrita do próprio sistema no DOM durante o evento `change` do editor de páginas custou de 5 a 10 ms na mediana e de 7 a 18 ms no percentil 95 nas medições de #1824; escrita em `layout`, ela é pintada no quadro das páginas.
+- **Mantenha o objeto de configuração.** Uma construção compara a configuração pelo seu texto, então uma configuração alterada no próprio objeto é resolvida de novo. Um sistema que recria o objeto a cada construção paga a resolução todas as vezes.
+- **Permita o quebrador de linhas.** Uma política de segurança de conteúdo sem `'wasm-unsafe-eval'` manda cada parágrafo para o quebrador em TypeScript. As páginas saem iguais; a diagramação fica mais lenta.
+
+## Memória
+
+**Páginas pintadas.** O visualizador pinta as páginas à vista e `overscan` páginas de cada lado (2 por padrão). Cada página pintada tem dois canvas do tamanho em que aparece, multiplicado pela densidade de pixels da tela: um para a página, outro para as marcas, a seleção e as camadas `paint` do sistema. Um canvas custa 4 bytes por pixel do dispositivo:
+
+```text
+canvas da página  = (largura exibida × densidade de pixels) × (altura exibida × densidade de pixels) × 4 bytes
+canvas das marcas = o mesmo tamanho
+páginas pintadas  = páginas à vista + 2 × overscan
+```
+
+Uma página exibida com 800 por 1.130 px CSS em uma tela com densidade de pixels 2 tem dois canvas de 1.600 por 2.260 px do dispositivo, cerca de 14,5 MB cada. Duas páginas à vista com `overscan: 2` pintam seis páginas: cerca de 170 MB. O custo cresce com o quadrado do zoom. Uma página que sai da janela pintada devolve os seus canvas (eles passam a medir 0 por 0), junto com o que as camadas do sistema montaram nela. Uma nova diagramação pinta cada página alterada em um canvas de reserva e o troca, então enquanto uma página é pintada de novo ela ocupa por um instante um canvas a mais. O tamanho do livro não conta: um livro de 600 páginas no visualizador ocupa tanta memória de canvas quanto um capítulo de 6 páginas. Veja [O visualizador de páginas](/pt/docs/integration-viewer) para a janela de pintura.
+
+Para gastar menos:
+
+- `overscan: 1` ou `0`. Uma página que entra na vista com a rolagem é pintada quando chega, e uma rolagem rápida pode mostrá-la em branco por um quadro. `setOptions({ overscan })` muda isso em um visualizador em funcionamento.
+- Um `maxZoom` menor (8 por padrão). No zoom 8, uma página ocupa 64 vezes o canvas que ocupa no zoom 1.
+- Os navegadores limitam o tamanho de um canvas e a memória de canvas de uma aba, e os limites variam entre navegadores e aparelhos. Teste o maior zoom que o sistema oferece no menor aparelho que ele suporta.
+
+**Imagens.** O pintor de canvas guarda cópias redimensionadas das imagens que desenha em um cache de cerca de 256 MB, compartilhado por todas as páginas e visualizadores do mesmo realm JavaScript. Uma cópia redimensionada pode ocupar no máximo um quarto do cache, e uma imagem com mais de 8.192 px do dispositivo de lado é desenhada sem cópia. As próprias imagens decodificadas continuam registradas até que o sistema as libere: `unregisterResourceImage(fileId)` para uma, `clearResourceImages()` para todas, quando o sistema fecha um livro. `bundleImageUrl` cria URLs de objeto, que o sistema libera com o `revoke()` delas.
+
+**O worker.** O worker de diagramação guarda os 8 últimos documentos construídos, por `cacheKey`, para que um capítulo aberto de novo não custe diagramação; uma mudança de fontes os descarta. Ele guarda um conjunto de fitas, o do último `tapesKey`. Um capítulo com menos de 24 páginas é diagramado sem fitas, já que gravá-las custa ali mais do que economiza. `dispose()` encerra o worker e libera tudo isso.
+
+**Livros longos no Node.** `buildBundle` guarda o documento de cada capítulo até que os escritores terminem. Para um livro longo em um servidor pequeno, use a linha de comando, ou escreva um capítulo por vez onde a saída permitir (imagens de página, uma verificação por capítulo).
+
+## Segurança
+
+### O que o visualizador acrescenta à página
+
+O visualizador acrescenta ao documento um elemento `<style id="postext-viewer-style">`, na primeira vez que um visualizador é criado, e nada mais fora do seu contêiner. Ele escreve as páginas como canvas e os nomes das páginas e das marcas como atributos e texto (`textContent`, `setAttribute`); nunca escreve HTML a partir de uma string. Uma página cuja política recusa estilos em linha tem dois caminhos:
+
+- `nonce`: o visualizador escreve o nonce da política no seu elemento `<style>`.
+- `injectStyles: false`, com a folha de estilo carregada como arquivo (`postext-viewer/styles.css`, só no npm) ou com a exportação `viewerStyles` posta na folha de estilo do próprio sistema.
+
+As duas opções são lidas quando o visualizador é criado.
+
+### Markdown não confiável
+
+Um sistema que mostra Markdown escrito por pessoas em quem não confia pode contar com estas regras do motor:
+
+- **Nada de HTML.** O HTML no Markdown não é interpretado. Um `<script>` ou um `<img onerror>` em um capítulo sai como texto literal na página (veja [Formato do documento › O que NÃO é suportado](/pt/docs/document-format#o-que-não-é-suportado)). `renderToHtml` escapa o texto que escreve.
+- **Nada de imagens a partir de endereços.** A sintaxe de imagem do Markdown (um ponto de exclamação, o texto alternativo entre colchetes e um endereço) é removida. Uma imagem é um recurso que o sistema fornece, chamado pelo seu id, e um id desconhecido é informado como aviso. O motor não busca nenhum endereço que lê em um capítulo.
+- **Links só com esquemas seguros.** Um link é mantido quando o seu destino é uma URL `http:`, `https:`, `mailto:`, `tel:` ou `ftp:`, ou uma URL relativa. Qualquer outro esquema, `javascript:` entre eles, deixa o texto do link sem link. O PDF só cria links para URLs absolutas, e a saída HTML acrescenta `rel="noopener noreferrer"`. O visualizador não abre links: um sistema que os quer encontra-os com `linkTargetAtPixel` e decide o que fazer.
+- **Os bundles ficam dentro de si.** `openBundle` recusa um arquivo cujo caminho sai do bundle.
+
+O que um Markdown não confiável ainda pode fazer é custar tempo e memória. Um capítulo muito longo demora a ser diagramado, e um capítulo com uma partitura faz o worker de diagramação carregar o motor de música, cerca de 12 MB de WebAssembly. Um sistema que diagrama o que desconhecidos escrevem deve fazê-lo em um worker, cancelar uma construção que dure demais (o `signal` de `build`), limitar o tamanho que aceita e fazer as suas próprias verificações de tamanho.
+
+As configurações também são entrada. Elas nomeiam famílias de fontes e ids de imagens, e o motor não carrega nenhum dos dois: fontes e imagens são o que o sistema lhe dá. Um sistema que aceita configurações dos usuários deve, ainda assim, compará-las com o que pretende permitir.
+
+### Uma política de segurança de conteúdo
+
+<table>
+  <thead>
+    <tr>
+      <th>Diretiva</th>
+      <th>Necessária para</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>style-src 'nonce-…'</code></td>
+      <td>O elemento <code>&lt;style&gt;</code> do visualizador, com a opção <code>nonce</code>; ou <code>injectStyles: false</code> e a folha de estilo como arquivo.</td>
+    </tr>
+    <tr>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>O quebrador de linhas (WebAssembly, 30 KB dentro do pacote; nenhuma requisição). Sem ela, responde o quebrador em TypeScript, com as mesmas quebras. O modelador de texto do escritor de PDF (HarfBuzz) e o motor de música também são WebAssembly.</td>
+    </tr>
+    <tr>
+      <td><code>worker-src blob:</code></td>
+      <td>Um worker de diagramação iniciado a partir do esm.sh ou de outra origem: <code>createLayoutWorker</code> o inicia por um módulo de uma linha em uma URL <code>blob:</code> que importa o worker. Um worker servido pela própria origem do sistema precisa de <code>worker-src 'self'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>Módulos importados do esm.sh, na página e no worker.</td>
+    </tr>
+    <tr>
+      <td><code>img-src blob:</code></td>
+      <td>Imagens SVG, que são decodificadas por URLs de objeto em um <code>&lt;img&gt;</code> (uma URL <code>data:</code> onde faltam URLs de objeto), e as URLs que <code>bundleImageUrl</code> cria.</td>
+    </tr>
+    <tr>
+      <td><code>connect-src</code></td>
+      <td>Só para um PDF gerado no navegador: <code>harfbuzz.wasm</code> vem de junto do módulo, ou do jsDelivr e do esm.sh quando um CDN moveu o módulo; um arquivo CMYK ou PDF/X busca o seu perfil de saída no jsDelivr, a menos que o sistema passe <code>outputProfile</code> ou <code>profileBaseUrl</code>.</td>
+    </tr>
+    <tr>
+      <td><code>font-src</code></td>
+      <td>De onde quer que o sistema sirva os seus arquivos de fonte.</td>
+    </tr>
+  </tbody>
+</table>
+
+Uma política para um sistema que serve tudo por conta própria e carrega o worker da sua própria origem:
+
+```text
+Content-Security-Policy:
+  default-src 'self';
+  script-src 'self' 'wasm-unsafe-eval';
+  worker-src 'self' blob:;
+  style-src 'self' 'nonce-R4nd0m';
+  img-src 'self' blob:;
+  font-src 'self';
+  connect-src 'self'
+```
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const viewer = createViewer(document.getElementById('pages'), {
+  document: doc,
+  markdown,
+  nonce: 'R4nd0m', // o mesmo valor que o servidor pôs no cabeçalho, novo a cada resposta
+});
+```
+
+Esta lista foi montada a partir do código: o módulo `blob:` do worker, os módulos WebAssembly, as URLs de objeto das imagens SVG. Um sistema deve verificar a sua política nos navegadores que suporta com o console do navegador aberto, já que uma requisição recusada é informada ali.
+
+## Acessibilidade
+
+As páginas são imagens de texto pintadas em canvas. O visualizador lhes dá nome e as torna utilizáveis com o teclado; ele não expõe o texto de uma página a um leitor de tela. Um sistema que atende pessoas que leem com um leitor de tela oferece o texto de outro jeito.
+
+<table>
+  <thead>
+    <tr>
+      <th>O visualizador faz</th>
+      <th>O sistema acrescenta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>O contêiner é uma região com o nome dado por <code>labels.viewer</code> ("Document pages"), e uma parada da tecla Tab. <code>landmark: false</code> retira o papel e o nome; <code>focusable: false</code> o tira da ordem de tabulação.</td>
+      <td>Um título ou um nome para a área, e o visualizador dentro da região do próprio sistema quando houver uma (então <code>landmark: false</code>).</td>
+    </tr>
+    <tr>
+      <td>Cada página é uma imagem chamada "Page 3 of 41" (<code>labels.page</code>). Os canvas ficam ocultos para as tecnologias assistivas.</td>
+      <td>O texto das páginas: o capítulo em HTML, o PDF acessível ou o EPUB, com um link ao lado do visualizador. <code>pageAttributes</code> pode acrescentar atributos a cada página, como um <code>aria-describedby</code> que aponta para o texto dessa página no sistema.</td>
+    </tr>
+    <tr>
+      <td>Cada marca é um <code>&lt;button&gt;</code> sobre as suas palavras, com um nome como "Replacement: young bees" (<code>labels.annotation</code>), na ordem de tabulação; Enter ou Espaço disparam <code>annotationclick</code>.</td>
+      <td>Aquilo a que uma marca leva: o comentário do sistema, um diálogo, uma lista de marcas que pode ser lida sem as páginas.</td>
+    </tr>
+    <tr>
+      <td>Uma região dinâmica anuncia a seleção ("13 characters selected", "Selection cleared") e, com um cursor, o texto da linha do cursor.</td>
+      <td>Anúncios do que o sistema faz: uma marca salva, uma edição recusada.</td>
+    </tr>
+    <tr>
+      <td>Page Up, Page Down, Home e End passam de uma página a outra; Ctrl ou ⌘ com + e − mudam o zoom; Esc e Shift com as setas mudam a seleção; o cursor se move como em um campo de texto.</td>
+      <td>Um jeito de fazer uma marca sem ponteiro: um botão que age sobre a seleção atual.</td>
+    </tr>
+    <tr>
+      <td>Um anel de foco visível, de 3 px em <code>--pv-focus</code>, no visualizador e em cada marca.</td>
+      <td>Uma cor de <code>--pv-focus</code> com contraste suficiente contra o fundo do sistema.</td>
+    </tr>
+    <tr>
+      <td>Com <code>prefers-reduced-motion</code>, nada de rolagem suave nem de cursor piscando.</td>
+      <td>O mesmo cuidado nas animações do próprio sistema.</td>
+    </tr>
+    <tr>
+      <td>A superfície de edição se chama "Page text" (<code>labels.input</code>).</td>
+      <td>Instruções para as pessoas que escrevem na página com tecnologias assistivas, e um campo de texto simples como outro caminho.</td>
+    </tr>
+  </tbody>
+</table>
+
+As teclas e os rótulos estão descritos em [O visualizador de páginas › Teclado e leitores de tela](/pt/docs/integration-viewer#teclado-e-leitores-de-tela), e cada rótulo com o seu texto em inglês em [Referência do visualizador › Rótulos](/pt/docs/integration-viewer-reference#rótulos).
+
+Uma lista de verificação antes do lançamento:
+
+- Chegue a cada marca com Tab e abra-a com Enter.
+- Selecione texto com Shift e as setas, e ouça a contagem em um leitor de tela.
+- Aproxime o navegador a 200 % e confira se os controles do sistema em volta do visualizador ainda cabem.
+- Leia o texto do capítulo sem as páginas, pelo que o sistema oferece em link.
+- Confira os rótulos em cada idioma que o sistema oferece.
+- Confira as cores das marcas contra a página. As cores padrão de `postext/annotate` (`DEFAULT_ANNOTATION_COLORS`) têm, cada uma, contraste de pelo menos 3:1 sobre o branco e sobre #1e1e1e; um sistema que define as suas próprias deve conferi-las.
+
+O PDF escrito pelo `postext-pdf` sai marcado para PDF/UA-1, a menos que as configurações o desliguem (`accessible` de `renderToPdf`, `pdfGeneration.accessible` nas configurações, `--accessible` e `--no-accessible` na linha de comando). É uma versão em texto para oferecer ao lado do visualizador.
+
+## Idiomas e direções de escrita
+
+**Rótulos.** Cada palavra que o visualizador anuncia vem de `labels`, em inglês por padrão (`DEFAULT_LABELS`). Passe o idioma do sistema na criação, ou depois com `setOptions({ labels })`. `page` aceita `{n}`, `{count}` e `{label}` (o número impresso da página), ou uma função da página. O visualizador não define nenhum atributo `lang` nem `dir`: ponha `lang` no contêiner, ou em um ancestral, no idioma dos rótulos, para que um leitor de tela os leia com a voz certa.
+
+**Da direita para a esquerda.** As posições são posições no Markdown, que mantém o texto em ordem de leitura, então marcas, âncoras e edições são as mesmas chamadas em uma página em árabe ou hebraico. As marcas são dispostas a partir da direita em uma linha da direita para a esquerda. Com um cursor, as setas seguem a linha na tela: a seta para a direita vai para a direita também em uma linha da direita para a esquerda.
+
+**Páginas verticais.** Em uma página composta em linhas verticais (`layout.writingMode: 'vertical-rl'`), as marcas são dispostas ao longo das colunas, e as setas para cima e para baixo movem o cursor ao longo da coluna. As próprias páginas continuam uma abaixo da outra, e a rolagem é vertical.
+
+**Lado da encadernação.** Com `spread: 'facing'`, o visualizador emparelha as páginas como o livro é encadernado: um livro encadernado pela borda direita (`document.binding` é `'right'`, como em árabe ou em japonês vertical) põe as páginas ímpares à esquerda de cada página dupla, ao contrário de um livro encadernado pela esquerda. A primeira página de um capítulo fica do lado que o seu número indica (`document.pageIndexOffset`).
+
+As configurações que tornam um livro da direita para a esquerda ou vertical, e o que o sistema guarda por idioma, estão em [Carregar livros › Idiomas e direções de escrita](/pt/docs/integration-books#idiomas-e-direções-de-escrita). As Receitas desenham as mesmas marcas em uma página em árabe e em uma página em japonês vertical em [As mesmas marcas em páginas da direita para a esquerda e verticais](/pt/cookbook/marks-on-rtl-and-vertical-pages).
+
+## Versões
+
+**Um lançamento para todos.** Os pacotes são lançados juntos a partir do branch `main` do repositório. Cada lançamento sobe todas as bibliotecas no mesmo passo: `postext`, `postext-pdf`, `postext-epub`, `postext-folio`, `postext-citeproc`, `postext-scorm`, `postext-idml` e `postext-viewer`. O passo é minor ou major quando o pull request integrado diz isso, e patch nos outros casos. A linha de comando (`postext-cli`), o pacote Python e o crate Rust recebem a versão do `postext`. O lançamento de 7 de dezembro de 2026 foi o postext 1.112.0 com o postext-viewer 0.10.0. O GitHub Release de cada versão traz os executáveis da linha de comando; não há arquivo de changelog, e os pull requests e as issues ligados ao commit de lançamento dizem o que mudou.
+
+<table>
+  <thead>
+    <tr>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>postext</code></td><td><code>@postext/postext</code></td></tr>
+    <tr><td><code>postext-viewer</code></td><td><code>@postext/viewer</code></td></tr>
+    <tr><td><code>postext-pdf</code></td><td><code>@postext/pdf</code></td></tr>
+    <tr><td><code>postext-epub</code></td><td><code>@postext/epub</code></td></tr>
+    <tr><td><code>postext-folio</code></td><td><code>@postext/folio</code></td></tr>
+    <tr><td><code>postext-citeproc</code></td><td><code>@postext/citeproc</code></td></tr>
+    <tr><td><code>postext-scorm</code></td><td><code>@postext/scorm</code></td></tr>
+    <tr><td><code>postext-idml</code></td><td><code>@postext/idml</code></td></tr>
+    <tr><td><code>postext-cli</code></td><td>(só no npm; também Homebrew, Scoop, PyPI <code>postext</code>, crates.io <code>postext</code>)</td></tr>
+  </tbody>
+</table>
+
+**O que um número de versão diz.**
+
+- O `postext` está na 1.x. Uma versão minor acrescenta; uma patch corrige. Uma correção da diagramação pode mover linhas de um livro diagramado antes, em qualquer versão, quando não tem configuração nem fixação.
+- O `postext-viewer` está abaixo da 1.0. Uma versão minor (da 0.10 para a 0.11) pode mudar um padrão, como a 0.3 fez com o lugar em que `setDocument` mantém a vista.
+- O visualizador pede, como dependência peer, a versão do motor com que foi construído ou uma 1.x posterior: o postext-viewer 0.10.0 pede `postext` `^1.112.0`. O React (18 ou posterior) é uma dependência peer opcional, para `postext-viewer/react`.
+
+Fixe os dois pacotes em versões exatas e, em um CDN, fixe a cópia do motor usada pelo visualizador com `?deps=postext@1.112.0`, para que a página carregue uma só cópia do motor (veja [Início rápido › Instalação](/pt/docs/integration-quick-start#instalação)). Adote uma nova versão de propósito: diagrame os livros guardados com a versão antiga e com a nova, e compare o número de páginas e onde cai cada título. `postext info book.postext --pages --json` dá as páginas de um bundle pela linha de comando.
+
+**As configurações entre versões.** `CONFIG_VERSION` (22 no postext 1.112.0) nomeia as regras para as quais uma configuração foi escrita. Quando uma versão muda o que uma configuração significa, o número sobe, e `migrateConfig(config, configVersion, { content })` de `postext/bundle` escreve nas configurações mais antigas os valores que mantêm o resultado antigo. Guarde o número junto com as configurações, migre uma vez quando ele mudar e guarde o resultado com o número novo: algumas fixações multiplicam um valor, então configurações migradas duas vezes mudariam duas vezes. `openBundle` faz isso para um bundle. Os detalhes estão em [Carregar livros › Atualizações do motor](/pt/docs/integration-books#atualizações-do-motor).
+
+## Testes
+
+O visualizador é testado no Chrome pelo repositório (`packages/postext-viewer/e2e`, `pnpm e2e` nesse pacote). Um sistema pode testar a sua integração do mesmo jeito. As ideias que valem a pena aproveitar:
+
+- **Um navegador de verdade, uma tela fixa.** O Vite serve páginas pequenas e o Puppeteer conduz o Chrome instalado sem interface, com uma janela de 900 por 760 e densidade de pixels 2 (`--force-device-scale-factor=2`). Uma densidade de pixels 2 encontra os erros que uma densidade 1 esconde.
+- **Um registro de cada evento.** Cada página de teste mantém o visualizador, o Markdown e um registro de cada evento em `window.e2e`. Um teste espera o primeiro evento `render`, age e lê o registro: o `text` do evento `select`, o `pageIndex` do evento `pagechange`.
+- **Pontos a partir de posições.** Um teste não adivinha pixels. Ele pergunta ao visualizador onde está um trecho de texto (`viewer.rangeRects(range)`), converte isso em um ponto da tela (`viewer.pageToClient`) e então move o mouse até lá.
+- **O que uma pessoa ouve.** As verificações leem os nomes das páginas e das marcas (`aria-label`) e o texto da região dinâmica (`.pv-live`).
+- **A área de transferência sem permissões.** Uma `copy` é verificada disparando um `ClipboardEvent` com um `DataTransfer` próprio e lendo o que o visualizador pôs nele.
+- **Nenhum quadro em branco.** Uma verificação grava a tela com o screencast do protocolo do DevTools ao longo de dez novas diagramações e falha se algum quadro mostrar uma página em branco.
+- **Tempos como testes.** O custo de `setDocument` é uma verificação que falha acima de 2 ms, e as medições de teclas rodam em cada pull request.
+
+Um arraste que seleciona quatro palavras, e o que o visualizador informa:
+
+```js
+import assert from 'node:assert/strict';
+import puppeteer from 'puppeteer-core';
+
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME, // o Chrome instalado
+  headless: true,
+  args: ['--force-device-scale-factor=2'],
+});
+const page = await browser.newPage();
+await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+await page.goto('http://localhost:5173/reader.html'); // a página de teste do próprio sistema
+// A página de teste define window.e2e = { viewer, log: [], at(text) } e põe cada evento em log.
+await page.waitForFunction(() => window.e2e?.log.some((l) => l.type === 'render'));
+
+/** O ponto da tela no começo ou no fim de um texto. */
+const pointOf = (text, side) => page.evaluate((t, s) => {
+  const { viewer, at } = window.e2e;
+  const r = viewer.rangeRects(at(t))[0]; // at(): o auxiliar do sistema, o intervalo do Markdown de um texto
+  const x = s === 'start' ? r.rect.x + 0.5 : r.rect.x + r.rect.width - 0.5;
+  return viewer.pageToClient(r.pageIndex, x, r.rect.y + r.rect.height / 2);
+}, text, side);
+
+const a = await pointOf('hives at dawn', 'start');
+const b = await pointOf('hives at dawn', 'end');
+await page.mouse.move(a.x, a.y);
+await page.mouse.down();
+await page.mouse.move(b.x, b.y, { steps: 8 });
+await page.mouse.up();
+
+const select = await page.evaluate(() => window.e2e.log.find((l) => l.type === 'select')?.event);
+assert.equal(select?.text, 'hives at dawn');
+assert.match(await page.$eval('.pv-live', (e) => e.textContent), /13 characters selected/);
+await browser.close();
+```
+
+Além do visualizador, um sistema testa o que é seu: que uma âncora guardada antes de uma revisão seja encontrada depois dela (`resolveAnchor` responde `exact` ou `moved`), que as suas marcas acompanhem uma edição e que as suas verificações em um pipeline falhem diante de um capítulo quebrado (veja [Verificações em um pipeline](/pt/docs/integration-server#verificações-em-um-pipeline)).
+
+## Solução de problemas
+
+<table>
+  <thead>
+    <tr>
+      <th>Sintoma</th>
+      <th>Causa</th>
+      <th>Solução</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>O visualizador não mostra nada, sem nenhum erro.</td>
+      <td>O contêiner não tem altura. O visualizador ocupa o seu contêiner (<code>height: 100%</code>), e um contêiner sem altura própria mede 0 px de altura.</td>
+      <td>Dê uma altura ao contêiner, ou ponha-o dentro de um pai flex ou grid que lhe dê uma.</td>
+    </tr>
+    <tr>
+      <td>Uma página fica em branco.</td>
+      <td>A pintura dela lançou um erro (um <code>paintPage</code> ou uma camada do sistema, por exemplo). O visualizador deixa a página em branco e dispara <code>error</code> com <code>pageIndex</code>, <code>error</code> e, para uma camada, <code>layer</code>.</td>
+      <td>Escute <code>error</code>, corrija a causa e chame <code>viewer.repaint(pageIndex)</code>.</td>
+    </tr>
+    <tr>
+      <td>Texto na fonte errada, ou linhas que quebram de um jeito estranho quando a fonte certa aparece.</td>
+      <td>As fontes não estavam carregadas antes da diagramação, então o texto foi medido em uma fonte substituta. Em um worker: o worker não compartilha as fontes da página; o console mostra <code>"…" is not available inside the layout worker</code> e as estatísticas da construção listam <code>missingFonts</code>.</td>
+      <td>Espere por <code>prepareFonts</code> (ou <code>loadBundleFonts</code>) antes da primeira diagramação; envie as faces ao worker com <code>registerFonts</code>; diagrame de novo. Fontes que chegam depois da pintura pedem <code>viewer.repaint()</code>.</td>
+    </tr>
+    <tr>
+      <td>Caixas cinzas onde deveriam estar as imagens.</td>
+      <td>Não há imagem registrada para o <code>fileId</code> da imagem. O pintor desenha um marcador de posição e informa <code>missingImage</code> a <code>onWarning</code>.</td>
+      <td><code>registerResourceImage</code> ou <code>registerBundleImages</code> antes de pintar; no visualizador, <code>render: &#123; onWarning &#125;</code> mostra quais. Depois, <code>viewer.repaint()</code>.</td>
+    </tr>
+    <tr>
+      <td>Marcas ou seleções deslocadas alguns caracteres.</td>
+      <td>O sistema conta as posições em outro texto: sem o front matter, depois de uma mudança das quebras de linha, em bytes ou em pontos de código. As posições são posições UTF-16 no arquivo do capítulo como ele está guardado, front matter incluído; um emoji conta 2.</td>
+      <td>Mantenha o texto do capítulo exatamente como foi diagramado, e conte com os índices de string do JavaScript. Guarde o texto sobre o qual uma marca foi feita com a sua âncora (veja <a href="/pt/docs/integration-anchors">Âncoras e edições</a>).</td>
+    </tr>
+    <tr>
+      <td>Um capítulo com quebras de linha do Windows perde as suas listas, blocos de código e boxes.</td>
+      <td>Antes do postext 1.104.1, o Markdown com quebras de linha CRLF não era lido como o Markdown com LF (#1785).</td>
+      <td>Atualize. Desde a 1.104.1, CRLF é lido como LF; cada <code>\r</code> continua contando nas posições.</td>
+    </tr>
+    <tr>
+      <td>As marcas vão para as palavras erradas depois de uma edição.</td>
+      <td><code>setDocument</code> sem <code>annotations</code> mantém as marcas nas suas posições antigas, que agora apontam para outro texto.</td>
+      <td>Leve cada marca através da edição com <code>mapOffset(change.map, offset)</code> (o <code>change</code> do editor de páginas e <code>applyEdits</code> respondem, os dois, com um <code>map</code>) e passe as marcas novas com o documento novo.</td>
+    </tr>
+    <tr>
+      <td>As páginas não mudam depois que o sistema mudou as imagens ou os recursos.</td>
+      <td>A construção no worker recebeu o mesmo <code>resourcesKey</code> de antes, então o worker manteve os recursos que tinha.</td>
+      <td>Mude <code>resourcesKey</code> sempre que os recursos mudarem, ou deixe-o de fora.</td>
+    </tr>
+    <tr>
+      <td>As páginas continuam mostrando uma diagramação antiga depois que o texto ou as configurações mudaram.</td>
+      <td>Um <code>cacheKey</code> que não muda com o texto e as configurações do capítulo: o worker responde a uma construção com uma chave que já tem no cache com o documento construído antes.</td>
+      <td>Monte o <code>cacheKey</code> a partir de tudo o que a diagramação lê (o texto, as configurações, os recursos, a continuação), ou deixe-o de fora. <code>tapesKey</code> é outra coisa: ele nomeia o capítulo e continua o mesmo ao longo das edições dele.</td>
+    </tr>
+    <tr>
+      <td>O worker de diagramação não inicia quando o motor vem de um CDN.</td>
+      <td>Um navegador só inicia um worker a partir da própria origem da página. A partir do esm.sh, o cliente o inicia por um módulo <code>blob:</code>; a política recusa <code>blob:</code> em <code>worker-src</code>, ou outro CDN não envia cabeçalhos CORS.</td>
+      <td>Acrescente <code>worker-src blob:</code>; a partir de outro CDN, passe <code>url</code> para <code>createLayoutWorker</code> e sirva-o com CORS, ou sirva o worker a partir da origem do sistema (veja <a href="/pt/docs/configuration-programmatic-usage#carregar-o-worker-de-um-cdn">Carregar o worker de um CDN</a>).</td>
+    </tr>
+    <tr>
+      <td>As imagens registradas pelo sistema são pintadas como marcadores de posição, embora o código as registre.</td>
+      <td>Duas cópias do motor estão carregadas (um CDN sem <code>?deps=</code>, ou uma instalação pelo JSR que acrescenta um segundo nome). Imagens e caches ficam em cada cópia.</td>
+      <td>Carregue uma só cópia: fixe <code>?deps=postext@…</code> no esm.sh, ou instale os pacotes do npm (veja <a href="/pt/docs/integration-quick-start#instalação">Início rápido › Instalação</a>).</td>
+    </tr>
+    <tr>
+      <td>O visualizador não tem estilo, e o console informa um estilo recusado.</td>
+      <td>A política da página recusa estilos em linha.</td>
+      <td>Passe <code>nonce</code>, ou <code>injectStyles: false</code> com a folha de estilo como arquivo.</td>
+    </tr>
+    <tr>
+      <td>O clique duplo, a cópia e o cursor não fazem nada.</td>
+      <td>O visualizador não recebeu nenhum <code>markdown</code>.</td>
+      <td>Passe <code>markdown</code> com o documento, e com cada <code>setDocument</code> quando o texto mudar.</td>
+    </tr>
+    <tr>
+      <td>No Node: <code>document is not defined</code>.</td>
+      <td><code>renderPage</code>, <code>loadBundleFonts</code> e <code>registerBundleImages</code> usam o DOM do navegador.</td>
+      <td>Use <code>renderPageToCanvas</code> sobre um canvas Skia, e registre fontes e imagens no Skia (veja <a href="/pt/docs/integration-server#node">Servidor e pipelines › Node</a>).</td>
+    </tr>
+    <tr>
+      <td>No Node: <code>renderToPdf</code> falha com <code>failed to load font(s)</code>.</td>
+      <td>As configurações nomeiam uma família que o bundle não traz.</td>
+      <td>Passe a <code>bundleFontProvider</code> um <code>fallback</code> que responda com os bytes da face como um <code>Uint8Array</code>.</td>
+    </tr>
+  </tbody>
+</table>

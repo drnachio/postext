@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'التكامل: تطبيقات القراءة والعارضات الأخرى',
   sidebarTitle: 'تطبيقات القراءة',
-  description: 'واجهة التكامل البرمجية في تطبيق قراءة أو قارئ كتب إلكترونية أو منصّة دراسية: قلم تظليل يلتقط الكلمات كاملة ويحفظ ألوانه من طبعة إلى أخرى، وملاحظات القارئ في الهامش مع دفتر، والعلامات نفسها في عارض خاص بك',
+  description: 'واجهة التكامل البرمجية في تطبيق قراءة أو قارئ كتب إلكترونية أو منصّة دراسية: صفحات تُعرض للقراءة، وقلم تظليل يلتقط الكلمات كاملة ويحفظ ألوانه من طبعة إلى أخرى، وملاحظات القارئ في الهامش مع دفتر، والموضع الذي توقّف عنده القارئ، والعلامات نفسها في عارض خاص بك',
   lang: 'ar',
-  lastUpdated: '2026-12-04',
-  readingTime: '9 دقائق',
-  order: 61,
+  lastUpdated: '2026-12-07',
+  readingTime: '8 دقائق',
+  order: 64,
   parent: 'integration',
-  plainSummary: "هذه الصفحة للمطوّرين الذين يبنون تطبيقًا يقرأ فيه الناس كتابًا. تبيّن كيف يستطيع القرّاء تلوين المقاطع وكتابة ملاحظات بجانبها. تُحفظ العلامات على جهاز القارئ، وتجد كلماتها من جديد حين تصدر طبعة مصحّحة. وتعمل الأدوات نفسها في العارض الجاهز وفي عارض يرسمه التطبيق بنفسه.",
+  plainSummary: "هذه الصفحة للمطوّرين الذين يبنون تطبيقًا يقرأ فيه الناس كتابًا. تبيّن كيف يستطيع القرّاء تلوين المقاطع وكتابة ملاحظات بجانبها. تُحفظ العلامات على جهاز القارئ، وتجد كلماتها من جديد حين تصدر طبعة مصحّحة. ويستطيع التطبيق أيضًا أن يفتح الكتاب حيث توقّف القارئ. وتعمل الأدوات نفسها في العارض الجاهز وفي عارض يرسمه التطبيق بنفسه.",
 };
 
 # تطبيقات القراءة والعارضات الأخرى
@@ -33,6 +33,10 @@ export const metadata = {
   </thead>
   <tbody>
     <tr>
+      <td>يقرأ الصفحات كما يطبعها الكتاب، صفحة أو صفحتين في كل مرة</td>
+      <td><code>trim</code> و<code>spread: 'facing'</code> و<code>zoom: 'fit-page'</code> في العارض</td>
+    </tr>
+    <tr>
       <td>يحدّد مقطعًا، ويحصل على كلمات كاملة حتى لو سحب بلا عناية</td>
       <td>حدث <code>select</code> في العارض، و<code>wordRangeAt</code></td>
     </tr>
@@ -45,7 +49,7 @@ export const metadata = {
       <td><code>rangeRects</code> و<code>pageToClient</code></td>
     </tr>
     <tr>
-      <td>ينقر علامة ليغيّرها أو يقرأها</td>
+      <td>يضغط علامة ليغيّرها أو يقرأها</td>
       <td><code>annotationclick</code>، أو <code>annotationAt</code> خارج العارض</td>
     </tr>
     <tr>
@@ -56,21 +60,57 @@ export const metadata = {
       <td>يجد مقطعًا من قائمة العلامات</td>
       <td><code>revealAnnotation</code></td>
     </tr>
+    <tr>
+      <td>يفتح الكتاب حيث توقّف</td>
+      <td><code>scrollPosition</code>، أو مرساة و<code>revealOffset</code></td>
+    </tr>
   </tbody>
 </table>
 
-المثالان التاليان هما لبّ وصفتين في دليل الوصفات، لكل منهما CodePen قابل
-للتشغيل: [قلم تظليل للقارئ](/ar/cookbook/reader-highlighter) و[دفتر
+تفترض الأمثلة التالية عارضًا على فصل مُخرَج، كما في
+[البدء السريع](/ar/docs/integration-quick-start). وتشرح [تحميل
+الكتب](/ar/docs/integration-books) كيف يصل الكتاب من تخزين التطبيق إلى تلك
+النقطة: حزمة `.postext` أو Markdown وإعدادات، وخطوطه وصوره، وفصلًا بعد فصل.
+وكل خيار وحدث مستعمل هنا موجود في [مرجع العارض](/ar/docs/integration-viewer-reference).
+
+قلم التظليل والدفتر هما لبّ وصفتين في دليل الوصفات، لكل منهما قلم CodePen
+قابل للتشغيل: [قلم تظليل للقارئ](/ar/cookbook/reader-highlighter) و[دفتر
 القارئ](/ar/cookbook/reader-notebook).
+
+## صفحات للقراءة
+
+لا يريد القارئ علامات القص، ويُقرأ الكتاب أفضل ما يُقرأ صفحتين متقابلتين
+على شاشة عريضة. وثلاثة خيارات في العارض تفعل ذلك:
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const wide = matchMedia('(min-width: 900px)').matches;
+const view = createViewer(element, {
+  document: doc,
+  markdown,
+  trim: true,                           // صفحات بلا نزف ولا علامات قص
+  spread: wide ? 'facing' : 'none',     // الكتاب مفتوحًا على صفحتين في الشاشة العريضة
+  zoom: wide ? 'fit-page' : 'fit-width',
+  labels: appLabels,                    // لغة التطبيق: الأسماء التي تقرؤها قارئات الشاشة
+});
+```
+
+مع `trim` تبقى الإحداثيات إحداثيات الورقة، فالنطاقات والعلامات والمراسي هي
+نفسها من دونه. ومع الصفحات المتقابلة ينتقل Page Up وPage Down صفحتين
+متقابلتين في كل مرة، وتقف الصفحة الأولى وحدها في الجهة التي يُجلَّد منها
+الكتاب. وحين يتغيّر عرض الشاشة استدعِ `view.setOptions({ spread })`
+و`view.setZoom(zoom)`: فللتكبير استدعاء خاص به. ويبيّن [دليل عارض
+الصفحات](/ar/docs/integration-viewer#الحجم-والموضع) كيف يُعطى العارض مكانه في
+تخطيط التطبيق.
 
 ## قلم تظليل
 
 يسحب القارئ المؤشر على جملة، فيظهر فوقها شريط صغير بأربعة ألوان، وتظلّل
-نقرةٌ الجملة. والنقر على مقطع مظلّل يعيد الشريط لتغيير اللون أو إزالته.
+ضغطةٌ الجملة. والضغط على مقطع مظلّل يعيد الشريط لتغيير اللون أو إزالته.
 
 ```js
 import { buildDocument, wordRangeAt } from 'postext';
-import { textAnchor, resolveAnchor } from 'postext/annotate';
 import { createViewer } from 'postext-viewer';
 
 const PENS = { yellow: '#f2c230', green: '#5cb85c', blue: '#4a90d9', pink: '#e26a9a' };
@@ -88,10 +128,9 @@ const snap = ({ start, end }) => {
     end: b && b.start < end && end < b.end ? b.end : end };
 };
 
-view.on('select', ({ range }) => {
-  if (!range || range.end <= range.start) return closeBar();
-  const same = pending?.range?.start === range.start && pending?.range?.end === range.end;
-  if (same) return; // النطاق المضبوط على الكلمات عائدًا من setSelection
+view.on('select', ({ range, source }) => {
+  if (source === 'api') return; // استدعاء setSelection من التطبيق نفسه عائدًا
+  if (!range) return closeBar(); // شريط التطبيق نفسه
   pending = { range: snap(range) };
   view.setSelection(pending.range);
   openBar(pending.range);
@@ -117,12 +156,13 @@ function pick(pen) {
 - **اضبط النطاق على الكلمات قبل الحفظ.** يحدّد العارض حرفًا حرفًا كما يفعل
   المتصفح. تعمل `wordRangeAt` على Markdown وحده وتتبع قواعد الكلمات في اللغة
   (ومنها الصينية واليابانية)، فلا يبدأ النطاق المحفوظ أبدًا في منتصف كلمة.
-- **تجاهل الصدى.** تطلق `setSelection` الحدث `select` مرة أخرى بالنطاق
-  المضبوط. ومن دون هذا الفحص يظلّ المعالج يعرض الشريط بلا نهاية.
+- **تجاهل الصدى.** تطلق `setSelection` الحدث `select` مرة أخرى، بالنطاق
+  المضبوط و`source: 'api'`. ومن دون هذا الفحص يظلّ المعالج يضبط النطاق ويعرض
+  الشريط بلا نهاية. والفحص نفسه يمرّر `setSelection(null)` في `pick`.
 - **الألوان للتطبيق.** تقبل علامة `highlight` أيّ لون CSS وتضعه تعبئةً شبه
-  شفافة (35 %) فوق الكلمات، فيبقى الحبر مقروءًا. والعلامات بيانات التطبيق
-  نفسه: لا يحتفظ العارض بقائمة لها، وكل استدعاء لـ`setAnnotations` يستبدل
-  المجموعة كلها.
+  شفافة فوق الكلمات (35 % افتراضيًا، ويغيّره `marks: { highlightOpacity }`)،
+  فيبقى الحبر مقروءًا. والعلامات بيانات التطبيق نفسه: لا يحتفظ العارض بقائمة
+  لها، وكل استدعاء لـ`setAnnotations` يستبدل المجموعة كلها.
 
 ### الشريط فوق الكلمات
 
@@ -135,16 +175,17 @@ function placeBar(range) {
   const first = view.rangeRects(range)[0];
   const at = first && view.pageToClient(first.pageIndex,
     first.rect.x + first.rect.width / 2, first.rect.y);
-  if (!at) return closeBar(); // المقطع ليس على أيّ صفحة ظاهرة
+  if (!at) return closeBar(); // المقطع ليس على أيّ صفحة
   Object.assign(bar.style, { left: `${at.x}px`, top: `${at.y - 10}px` });
 }
 view.on('zoomchange', () => pending && placeBar(currentRange()));
-view.element.addEventListener('scroll', () => pending && placeBar(currentRange()),
-  { capture: true, passive: true });
+view.on('scroll', () => pending && placeBar(currentRange()));
 ```
 
 مع `position: fixed` و`translate(-50%, -100%)` على الشريط، يستقرّ في الوسط
-فوق السطر الأول من المقطع ويتبعه حين يمرّر القارئ أو يكبّر.
+فوق السطر الأول من المقطع ويتبعه حين يمرّر القارئ أو يكبّر. والشريط الذي
+ينبغي أن يبقى داخل صندوق العارض يستطيع أن يُخفي نفسه حين تقع `at.y` خارج
+`view.element.getBoundingClientRect()`.
 
 ## ملاحظات في الهامش
 
@@ -155,7 +196,7 @@ view.element.addEventListener('scroll', () => pending && placeBar(currentRange()
 ```js
 const view = createViewer(element, {
   document: doc, markdown, zoom: 'fit-width',
-  marks: { noteSide: 'end' }, // كل الأعلام في الهامش الخارجي
+  marks: { noteSide: 'end' }, // كل الأعلام في هامش النهاية
 });
 
 function render() {
@@ -163,21 +204,22 @@ function render() {
   view.setAnnotations(notes.map(({ id, range }, i) => ({
     id, kind: 'note', range, label: String(i + 1), color: '#0f766e',
   })));
-  renderNotebook(notes);
+  renderNotebook(notes); // قائمة التطبيق نفسه
 }
 
-view.on('select', ({ range }) => {
-  if (range && range.end > range.start) openCard({ range, mode: 'write' });
+view.on('select', ({ range, source }) => {
+  if (range && source !== 'api') openCard({ range, mode: 'write' }); // بطاقة التطبيق نفسه
 });
 view.on('annotationclick', ({ id }) => openCard({ id, mode: 'read' }));
 ```
 
 تلوّن علامة `note` الكلمات وترسم علَمًا في الهامش الأقرب إلى سطرها، موصولًا
-بالكلمات بخط متقطّع؛ ويرسل `noteSide: 'end'` كل الأعلام إلى هامش النهاية
-(الأيمن في كتاب يُقرأ من اليسار إلى اليمين، والأيسر في كتاب عربي). وتتراصّ
-الأعلام التي على الارتفاع نفسه نزولًا في الهامش بلا تداخل. اترك لها مكانًا
-في الهامش ضمن تصميم الكتاب نفسه: فالصفحة ذات الهامش الخارجي 20 mm لا مكان
-فيها لعلَم.
+بالكلمات بخط متقطّع؛ ويرسل `noteSide: 'end'` كل الأعلام إلى هامش نهاية السطر
+(الأيمن في كتاب يُقرأ من اليسار إلى اليمين)، و`'start'` إلى الهامش الآخر.
+وتتراصّ الأعلام التي على الارتفاع نفسه نزولًا في الهامش بلا تداخل. اترك لها
+مكانًا في الهامش ضمن تصميم الكتاب نفسه: فالصفحة ذات الهامش الخارجي الضيّق لا
+مكان فيها لعلَم. وتُكتب تسمية العلَم بـ`marks.fontFamily`
+(`system-ui, sans-serif` افتراضيًا).
 
 توضع البطاقة كما يوضع شريط قلم التظليل، لكن تحت آخر قطعة من النطاق بدل فوق
 أولها:
@@ -187,9 +229,15 @@ const last = view.rangeRects(range).at(-1);
 const at = view.pageToClient(last.pageIndex, last.rect.x, last.rect.y + last.rect.height);
 ```
 
-كل مدخل في الدفتر زرّ يستدعي `view.revealAnnotation(id)` ويفتح البطاقة:
-يمرّر العارض كلمات الملاحظة إلى مجال الرؤية، أيًّا كانت الصفحة التي هي
-عليها. ورقم الصفحة للمدخل يأتي من `view.rangeRects(range)[0].pageIndex`.
+كل مدخل في الدفتر زرّ يستدعي `view.revealAnnotation(id, { block: 'center' })`
+ويفتح البطاقة: يمرّر العارض كلمات الملاحظة إلى وسط العرض، أيًّا كانت الصفحة
+التي هي عليها. ورقم الصفحة المطبوع بجانب المدخل هو تسمية الصفحة نفسها، وقد
+يكون رقمًا رومانيًا في الصفحات التمهيدية:
+
+```js
+const { pageIndex } = view.rangeRects(note.range)[0];
+const printed = doc.pages[pageIndex].pageLabel; // "iv"، "37"
+```
 
 ## حفظ العلامات
 
@@ -198,6 +246,8 @@ const at = view.pageToClient(last.pageIndex, last.rect.x, last.rect.y + last.rec
 احفظ مرساة، لا النطاق المجرّد:
 
 ```js
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+
 const save = (marks) => localStorage.setItem(key, JSON.stringify(
   marks.map(({ id, pen, range }) => ({ id, pen, anchor: textAnchor(markdown, range) }))));
 
@@ -210,20 +260,64 @@ const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) =
 });
 ```
 
-تحفظ `textAnchor` النطاق والكلمات التي غطّاها وشيئًا من النص على كل جانب.
-وتبحث `resolveAnchor` عنها في النص الذي لدى التطبيق الآن:
+تحفظ `textAnchor` النطاق والكلمات التي غطّاها وما يصل إلى 32 حرفًا من النص
+على كل جانب. وتبحث `resolveAnchor` عنها في النص الذي لدى التطبيق الآن:
 
 - **`exact`**: المكان نفسه والكلمات نفسها. وهي الحالة الشائعة.
 - **`moved`**: وُجدت الكلمات في مكان آخر بفضل سياقها. احفظ المرساة من جديد
   ليبدأ البحث التالي من المكان الجديد.
 - **`ambiguous`**: الكلمات ترد أكثر من مرة ولا يحسم السياق أيّها المقصود.
-  اعرض المواضع المرشّحة ودع القارئ يختار، أو ضع العلامة جانبًا.
+  يسرد الجواب المواضع المرشّحة (`candidates`): اعرضها ودع القارئ يختار، أو
+  ضع العلامة جانبًا.
 - **`orphaned`**: اختفت الكلمات. لا تحذف ملاحظة القارئ في صمت؛ اعرضها
-  منفصلة مع الكلمات التي كانت عنها («حُذف هذا المقطع في الطبعة الجديدة»).
+  منفصلة مع الكلمات التي كانت عنها (`anchor.text`): «حُذف هذا المقطع في
+  الطبعة الجديدة».
 
 المرساة JSON عادي، فيمكن أن تذهب السجلات نفسها إلى خادم التطبيق لتتبع القارئ
 من الهاتف إلى الجهاز اللوحي. اجعل مفتاحها الكتاب وملف الفصل؛ ولا حاجة إلى أن
-تكون الطبعة جزءًا من المفتاح، لأن المرساة تجد كلماتها في أيّ طبعة.
+تكون الطبعة جزءًا من المفتاح، لأن المرساة تجد كلماتها في أيّ طبعة. وفي
+[المراسي والتعديلات](/ar/docs/integration-anchors) التفاصيل، وفي [تحميل
+الكتب](/ar/docs/integration-books#ما-يُحفظ) ما يُحفظ غير ذلك بجانب الفصول.
+
+## حيث توقّف القارئ
+
+في الطبعة الواحدة يكفي `scrollPosition` في العارض: فهرس صفحة وكسر من تلك
+الصفحة، وهما نفسهما بأيّ تكبير وأيّ حجم للشاشة.
+
+```js
+view.on('pagechange', () => {
+  localStorage.setItem(placeKey, JSON.stringify(view.scrollPosition));
+});
+
+const saved = JSON.parse(localStorage.getItem(placeKey) ?? 'null');
+if (saved) view.scrollPosition = saved; // { pageIndex, fraction }
+```
+
+يمكن ضبط `scrollPosition` مباشرة بعد `createViewer`: فالصفحات توضع في
+أماكنها داخل الاستدعاء نفسه. أما من طبعة إلى أخرى فلا يعود فهرس الصفحة يشير
+إلى النص نفسه. احفظ بدلًا منه مرساة للنص الذي في أعلى العرض، وأظهِرها في
+الطبعة الجديدة:
+
+```js
+import { caretNear } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+
+function readingPlace() {
+  const { pageIndex, fraction } = view.scrollPosition;
+  const page = view.document.pages[pageIndex];
+  const hit = caretNear(view.document, pageIndex, page.width / 2,
+    Math.max(0, fraction) * page.height, { markdown });
+  return hit && textAnchor(markdown, { start: hit.offset, end: hit.offset });
+}
+
+const found = resolveAnchor(markdown, savedPlace);
+if (found.status === 'exact' || found.status === 'moved') {
+  view.revealOffset(found.start, { block: 'start' });
+}
+```
+
+تجيب `caretNear` بأقرب موضع في النص إلى نقطة، حتى حين تقع النقطة في هامش أو
+على صورة؛ والمرساة الفارغة يُعثر عليها من جديد بسياقها وحده.
 
 ## في عارض خاص بك
 
@@ -239,6 +333,7 @@ const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) =
 import { layoutAnnotations, annotationsSvg, annotationAt } from 'postext/annotate';
 
 const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Inter' });
+// علامات صفحة واحدة، بصيغة SVG بحجم الصفحة؛ كل علامة <g data-annotation="id">
 overlay.innerHTML = annotationsSvg(shapes, doc.pages[i], { pageIndex: i });
 ```
 
@@ -253,18 +348,31 @@ pageImage.addEventListener('pointerup', (e) => {
   const x = (e.clientX - r.left) * (doc.pages[i].width / r.width);
   const y = (e.clientY - r.top) * (doc.pages[i].height / r.height);
   const [id] = annotationAt(shapes, i, x, y); // العلامة العليا، إن وُجدت
-  if (id) return openMark(id);
-  const hit = caretAt(doc, i, x, y); // وإلا فحدّ الحرف الذي تحت المؤشر
-  if (hit) extendSelection(hit.offset);
+  if (id) return openMark(id);                 // بطاقة التطبيق نفسه
+  const hit = caretAt(doc, i, x, y);           // وإلا فحدّ الحرف الذي تحت المؤشر
+  if (hit) extendSelection(hit.offset);        // تحديد التطبيق نفسه
 });
 ```
 
-التحديد المصنوع من إزاحتين من `caretAt` يُضبط على الكلمات بـ`wordRangeAt`
-ويُرسم من `rangeRects` كأيّ نطاق آخر. وفي [النص على
-الصفحة](/ar/docs/integration-geometry) التفاصيل الخاصة بالأطر المدوّرة
-والصفحات العمودية، ووصفة دليل الوصفات
+يفترض هذا التحويل أن الصورة تعرض الورقة كلها، كما تفعل `renderPage` وصور
+الصفحات التي يصنعها سطر الأوامر. والتحديد المصنوع من إزاحتين من `caretAt`
+يُضبط على الكلمات بـ`wordRangeAt` ويُرسم من `rangeRects` كأيّ نطاق آخر. وفي
+[النص على الصفحة](/ar/docs/integration-geometry) التفاصيل الخاصة بالأطر
+المدوّرة والصفحات العمودية، ووصفة دليل الوصفات
 [Canvas خاص بك](/ar/cookbook/own-canvas-page-view) تبني تحديدًا ومؤشر
-كتابة بهذه الطريقة.
+كتابة بهذه الطريقة. وتصنع [الخادم وخطوط
+المعالجة](/ar/docs/integration-server#صور-الصفحات-مع-العلامات) صور الصفحات
+نفسها مع علاماتها خارج المتصفح.
+
+## قبل الإصدار
+
+يفتح تطبيق القراءة كتبًا كثيرة على أجهزة كثيرة. وتتناول صفحة
+[الإنتاج](/ar/docs/integration-production) ما ينبغي فحصه: ذاكرة نافذة الرسم
+على الهاتف ([الذاكرة](/ar/docs/integration-production#الذاكرة))، والتسميات
+واتجاهات الكتابة لكل لغة في الفهرس ([اللغات واتجاهات
+الكتابة](/ar/docs/integration-production#اللغات-واتجاهات-الكتابة))، وما يُفعل
+حين تظهر صفحة فارغة أو تقع علامة على كلمات غير كلماتها ([استكشاف الأخطاء
+وإصلاحها](/ar/docs/integration-production#استكشاف-الأخطاء-وإصلاحها)).
 
 ## في دليل الوصفات
 
@@ -277,20 +385,28 @@ pageImage.addEventListener('pointerup', (e) => {
   </thead>
   <tbody>
     <tr>
-      <td><a href="/ar/cookbook/reader-highlighter">قلم تظليل للقارئ</a></td>
+      <td><a href="/ar/cookbook/reader-highlighter">قلم تظليل للقارئ: مقطع ولون</a></td>
       <td>أربعة ألوان فوق التحديد، وكلمات مضبوطة، ومراسٍ في <code>localStorage</code>، وقائمة بجانب الصفحات</td>
     </tr>
     <tr>
-      <td><a href="/ar/cookbook/reader-notebook">دفتر القارئ</a></td>
+      <td><a href="/ar/cookbook/reader-notebook">دفتر القارئ: ملاحظات على ما يحدّده من نص</a></td>
       <td>ملاحظات تُكتب على تحديد، وأعلام في الهامش، وبطاقة توضع من إحداثيات الصفحة، ودفتر</td>
     </tr>
     <tr>
-      <td><a href="/ar/cookbook/margin-notes-with-popovers">ملاحظات في الهامش، ونافذة منبثقة</a></td>
+      <td><a href="/ar/cookbook/book-in-a-page-viewer">كتاب في عارض صفحات: الصفحات والتكبير والتنقّل</a></td>
+      <td>شريط أدوات التطبيق نفسه بأزرار للتكبير وعدّاد للصفحات</td>
+    </tr>
+    <tr>
+      <td><a href="/ar/cookbook/margin-notes-with-popovers">ملاحظات في الهامش، ونافذة منبثقة تُوضع من إحداثيات الصفحة</a></td>
       <td>أعلام ونافذة منبثقة تحت الكلمات، لملاحظات تأتي من مكان آخر</td>
     </tr>
     <tr>
       <td><a href="/ar/cookbook/search-results-on-pages">نتائج البحث مرسومة على الصفحات</a></td>
       <td>كل تطابق ملوّن، والحالي داخل إطار، والتالي والسابق</td>
+    </tr>
+    <tr>
+      <td><a href="/ar/cookbook/marks-on-rtl-and-vertical-pages">العلامات نفسها على صفحات من اليمين إلى اليسار وصفحات عمودية</a></td>
+      <td>العلامات نفسها على صفحات عربية وصفحات يابانية عمودية</td>
     </tr>
     <tr>
       <td><a href="/ar/cookbook/marks-as-svg-over-pages">علامات بصيغة SVG فوق صور الصفحات، لتقرير</a></td>

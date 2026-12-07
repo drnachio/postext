@@ -1,0 +1,2089 @@
+{/* docs/integration-viewer-reference-it.mdx */}
+
+export const metadata = {
+  title: 'Integrazione: riferimento del visualizzatore',
+  sidebarTitle: 'Riferimento del visualizzatore',
+  description: 'Il riferimento completo di postext-viewer 0.10.0: ogni opzione di createViewer con il suo tipo, il suo valore predefinito e se setOptions la cambia, ogni evento e il suo contenuto, ogni metodo e proprietà, ViewerLayer e LayerPageInfo, le etichette con DEFAULT_LABELS, le proprietà personalizzate e le classi CSS, le props di React, l’editor di pagina, postext-viewer/markdown, createHistory e i tipi esportati',
+  lang: 'it',
+  lastUpdated: '2026-12-07',
+  readingTime: '28 min',
+  order: 63,
+  parent: 'integration',
+  plainSummary: "Questa pagina è per gli sviluppatori. È un elenco completo di ciò che il visualizzatore di pagine offre a un programma che lo usa. Ogni impostazione, ogni messaggio che il visualizzatore manda e ogni comando che accetta compare con ciò che fa. La guida della pagina precedente spiega come le parti lavorano insieme.",
+};
+
+# Riferimento del visualizzatore
+
+**Ogni nome pubblico di `postext-viewer` 0.10.0, pubblicato con `postext` 1.112.0: che cosa accetta, che cosa restituisce, il suo valore predefinito e quando si applica.**
+
+La [guida al visualizzatore di pagine](/it/docs/integration-viewer) spiega
+come le parti lavorano insieme. Gli offset e gli intervalli di questa pagina
+sono offset UTF-16 nel file Markdown da cui il documento è stato impaginato,
+front matter compreso, contati come li conta
+[Il testo sulla pagina](/it/docs/integration-geometry). I px di pagina sono i
+pixel del foglio, come li dà `rangeRects`; i px CSS sono quelli della pagina
+dell’applicazione ospite.
+
+Il pacchetto ha cinque punti d’ingresso e un foglio di stile:
+
+<table>
+  <thead>
+    <tr>
+      <th>Punto d’ingresso</th>
+      <th>Esporta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td><code>createViewer</code>, <code>DEFAULT_LABELS</code>, <code>viewerStyles</code> e i tipi del visualizzatore</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/react</code></td>
+      <td><code>PostextViewer</code> (componente), <code>PostextViewerProps</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td><code>createPageEditor</code>, <code>createHistory</code>, <code>groupOf</code> e i tipi dell’editor di pagina e della sua cronologia</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor/react</code></td>
+      <td><code>PageEditor</code> (componente), <code>PageEditorProps</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td><code>applyEdit</code>, <code>escapeText</code>, <code>escapeLine</code>, <code>MarkdownEdit</code>, <code>ApplyEditOptions</code>, <code>AppliedEdit</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/styles.css</code></td>
+      <td>Il foglio di stile, per un’applicazione ospite che imposta <code>injectStyles: false</code></td>
+    </tr>
+  </tbody>
+</table>
+
+`postext-viewer/editor` avvia un worker di impaginazione (`postext/worker`);
+gli altri punti d’ingresso no. `postext-viewer/markdown` non ha bisogno di un
+browser.
+
+## Opzioni
+
+```ts
+createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
+```
+
+La colonna «Dal vivo» dice come cambia un’opzione dopo che il visualizzatore
+è stato creato: «sì» per un’opzione che `setOptions` accetta, il metodo che
+la cambia, oppure «no» per un’opzione letta una volta sola. `setOptions`
+confronta `render`, `labels`, `geometry` e `marks` per contenuto, e le altre
+per identità; un’opzione data con il valore che ha già non fa nulla.
+
+<table>
+  <thead>
+    <tr>
+      <th>Opzione</th>
+      <th>Tipo</th>
+      <th>Predefinito</th>
+      <th>Dal vivo</th>
+      <th>Che cosa fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>obbligatoria</td>
+      <td><code>setDocument</code></td>
+      <td>Il documento impaginato: <code>buildDocument</code>, o il risultato di un worker.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>nessuno</td>
+      <td><code>setMarkdown</code>, <code>setDocument</code></td>
+      <td>Il Markdown da cui il documento è stato impaginato. Serve per la parola al doppio clic, il <code>text</code> degli eventi, la copia, il cursore e la modifica.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td><code>[]</code></td>
+      <td><code>setAnnotations</code>, <code>setDocument</code></td>
+      <td>Segni di <code>postext/annotate</code>, disegnati nell’ordine dato.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>ViewerZoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td><code>setZoom</code></td>
+      <td>Px CSS per px di pagina, oppure <code>'fit-width'</code> (la pagina più larga, meno <code>gap</code> per lato) o <code>'fit-page'</code> (anche tutta la pagina più alta). Uno zoom adattato segue la dimensione del visualizzatore.</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code></td>
+      <td><code>number</code></td>
+      <td><code>0.1</code></td>
+      <td>sì</td>
+      <td>Lo zoom più basso; anche gli zoom adattati vi si fermano.</td>
+    </tr>
+    <tr>
+      <td><code>maxZoom</code></td>
+      <td><code>number</code></td>
+      <td><code>8</code></td>
+      <td>sì</td>
+      <td>Lo zoom più alto.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>number</code></td>
+      <td><code>16</code></td>
+      <td>sì</td>
+      <td>Px CSS tra le pagine e attorno.</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>sì</td>
+      <td>Mostra ogni pagina rifilata, senza abbondanza, margine di servizio e segni di taglio. Le coordinate restano quelle del foglio. Un cambiamento ridisegna tutte le pagine.</td>
+    </tr>
+    <tr>
+      <td><code>spread</code></td>
+      <td><code>'none' | 'facing'</code></td>
+      <td><code>'none'</code></td>
+      <td>sì</td>
+      <td>Una colonna di pagine, oppure le doppie pagine del libro: le pagine a fronte una accanto all’altra, la prima pagina dal suo lato secondo la rilegatura del libro (<code>document.binding</code>) e il punto in cui comincia il documento (<code>document.pageIndexOffset</code>).</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>sì</td>
+      <td>Se un trascinamento seleziona il testo. Falso spegne anche <code>caret</code> ed <code>editable</code>. Ha effetto alla pressione o al tasto successivi.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>sì</td>
+      <td>Un cursore sulla pagina, posato da un clic e mosso dai tasti come nei campi di testo della piattaforma; un triplo clic prende un paragrafo. Richiede <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>controlledSelection</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>sì</td>
+      <td>La selezione la tiene l’applicazione ospite: il visualizzatore non la cambia mai da sé, e ogni gesto arriva come <code>selectionrequest</code>, a cui l’applicazione ospite risponde con <code>setSelection</code>.</td>
+    </tr>
+    <tr>
+      <td><code>editable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>sì</td>
+      <td>Le pagine accettano testo: viene disegnato un cursore, una superficie di input riceve i tasti e ciò che fa la persona viene comunicato come eventi <code>edit</code>. Il testo non cambia finché l’applicazione ospite non consegna il documento successivo.</td>
+    </tr>
+    <tr>
+      <td><code>composition</code></td>
+      <td><code>'steps' | 'commit'</code></td>
+      <td><code>'steps'</code></td>
+      <td>sì</td>
+      <td>Che cosa arriva all’applicazione ospite di un IME, di un tasto morto o del menu degli accenti. <code>'steps'</code>: ogni stato è un <code>edit</code> con <code>composing: true</code>, e la fine uno in più con <code>composing: false</code>. <code>'commit'</code>: solo la fine, come un’unica modifica; nel frattempo il visualizzatore disegna il testo composto sul cursore.</td>
+    </tr>
+    <tr>
+      <td><code>inputSurface</code></td>
+      <td><code>'auto' | 'element'</code></td>
+      <td><code>'auto'</code></td>
+      <td>no (letta quando <code>editable</code> si accende)</td>
+      <td>Che cosa riceve il testo: un <code>EditContext</code> dove il browser ne ha uno (Chrome ed Edge dalla 121), altrimenti un elemento modificabile fuori vista. <code>'element'</code> usa sempre l’elemento.</td>
+    </tr>
+    <tr>
+      <td><code>clickDistance</code></td>
+      <td><code>number</code></td>
+      <td><code>4</code></td>
+      <td>sì</td>
+      <td>Fino a che distanza dal punto in cui è cominciata, in px CSS, una pressione può essere rilasciata ed essere ancora un <code>click</code>.</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td><code>number</code></td>
+      <td><code>2</code></td>
+      <td>sì</td>
+      <td>Pagine disegnate oltre quelle visibili, per lato. Le pagine più lontane non hanno alcun canvas.</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td><code>Omit&lt;RenderPageOptions, 'scale' | 'trim'&gt;</code></td>
+      <td>nessuno</td>
+      <td>sì</td>
+      <td>Passate a <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>, <code>pageNegative</code>…). Un cambiamento ridisegna le pagine.</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td><code>Pick&lt;TextGeometryOptions, 'ownChapter'&gt;</code></td>
+      <td>nessuno</td>
+      <td>sì</td>
+      <td><code>&#123; ownChapter &#125;</code>: la posizione nel libro del capitolo che questo documento impagina, così il testo che un altro capitolo porta sulle sue pagine si distingue dal suo. Un cambiamento dispone di nuovo i segni e la selezione.</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td><code>Omit&lt;AnnotationLayoutOptions, 'ownChapter' | 'pages'&gt;</code></td>
+      <td>nessuno</td>
+      <td>sì</td>
+      <td>Passate a <code>layoutAnnotations</code>: <code>fontFamily</code>, <code>measure</code>, <code>noteSide</code>, <code>highlightOpacity</code>, <code>paper</code>.</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>readonly ViewerLayer[]</code></td>
+      <td><code>[]</code></td>
+      <td><code>addLayer</code>, <code>removeLayer</code></td>
+      <td>Livelli dell’applicazione ospite, dal basso verso l’alto (vedi <a href="#livelli">Livelli</a>).</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td><code>Partial&lt;Omit&lt;ViewerLabels, 'kinds'&gt;&gt; &amp; &#123; kinds?: Partial&lt;Record&lt;AnnotationKind, string&gt;&gt; &#125;</code></td>
+      <td><code>DEFAULT_LABELS</code></td>
+      <td>sì</td>
+      <td>Ciò che il visualizzatore nomina e annuncia. Fuse con i valori predefiniti, <code>kinds</code> compreso (vedi <a href="#etichette">Etichette</a>).</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td><code>(range: TextRange, markdown: string) =&gt; string</code></td>
+      <td>il Markdown della selezione</td>
+      <td>sì</td>
+      <td>Che cosa mette una copia negli appunti come <code>text/plain</code>. Con <code>editable</code> il valore predefinito è il testo come si legge, e il Markdown va anche come <code>text/markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>paintPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
+      <td><code>renderPageToCanvas</code></td>
+      <td>sì</td>
+      <td>La funzione con cui l’applicazione ospite disegna da sé una pagina. Una funzione nuova ridisegna le pagine.</td>
+    </tr>
+    <tr>
+      <td><code>pageAttributes</code></td>
+      <td><code>(page: VDTPage, index: number) =&gt; Record&lt;string, string | number | boolean | null | undefined&gt; | null | undefined</code></td>
+      <td>nessuno</td>
+      <td>sì</td>
+      <td>Attributi per l’elemento di una pagina, richiesti di nuovo a ogni nuovo documento; si scrive solo ciò che cambia. <code>class</code> aggiunge nomi di classe. <code>null</code>, <code>undefined</code> e <code>false</code> omettono un attributo, <code>true</code> lo imposta vuoto. Quelli del visualizzatore (<code>data-page</code>, <code>data-cut</code>, <code>data-side</code>, <code>role</code>, <code>aria-label</code>, <code>style</code>) vengono ignorati.</td>
+    </tr>
+    <tr>
+      <td><code>landmark</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>sì</td>
+      <td>L’elemento del visualizzatore è una <code>region</code> con il nome dato da <code>labels.viewer</code>. Falso lo lascia senza ruolo né nome.</td>
+    </tr>
+    <tr>
+      <td><code>focusable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>sì</td>
+      <td>Il visualizzatore è una tappa del tasto Tab. Falso lo toglie dall’ordine di tabulazione; una pressione gli dà comunque il focus, e i segni restano tappe.</td>
+    </tr>
+    <tr>
+      <td><code>zoomKeys</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>sì</td>
+      <td>Ctrl o Cmd con + o = ingrandisce di 1,25, con − riduce di 0,8, mentre il visualizzatore ha il focus.</td>
+    </tr>
+    <tr>
+      <td><code>zoomWheel</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>sì</td>
+      <td>Ctrl o Cmd con la rotellina, o un pizzico sul trackpad, cambia lo zoom attorno al puntatore.</td>
+    </tr>
+    <tr>
+      <td><code>injectStyles</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>no</td>
+      <td>Aggiunge il foglio di stile al documento come <code>&lt;style id="postext-viewer-style"&gt;</code>, una volta per documento. Falso per un’applicazione ospite che carica da sé <code>postext-viewer/styles.css</code> o <code>viewerStyles</code>.</td>
+    </tr>
+    <tr>
+      <td><code>nonce</code></td>
+      <td><code>string</code></td>
+      <td>nessuno</td>
+      <td>no</td>
+      <td>Il <code>nonce</code> di quell’elemento <code>&lt;style&gt;</code>, per una Content Security Policy che ne chiede uno.</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerLiveOptions` è il tipo che `setOptions` accetta: un sottoinsieme
+parziale delle opzioni segnate «sì».
+
+Un cambiamento fatto con `setOptions` rifà solo ciò che serve: `trim`,
+`gap`, `minZoom`, `maxZoom` e `spread` dispongono di nuovo le pagine e
+tengono il punto che sta in cima alla vista; `labels`, `pageAttributes`,
+`landmark` e `focusable` danno di nuovo nomi e attributi agli elementi;
+`overscan` si applica al frame successivo; `controlledSelection`,
+`clickDistance`, `copyText`, `composition`, `zoomKeys` e `zoomWheel` dal
+gesto successivo.
+
+### `SetDocumentOptions`
+
+Il secondo argomento di `setDocument(document, options)`. Tutto viene
+applicato in una sola passata e disegnato una volta.
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Tipo</th>
+      <th>Se manca</th>
+      <th>Che cosa fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>il Markdown resta</td>
+      <td>Il Markdown da cui il documento è stato impaginato.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | CaretInput | null</code></td>
+      <td>i suoi offset restano, collocati di nuovo sulle nuove pagine</td>
+      <td>La selezione nel nuovo Markdown; <code>null</code> la toglie. Emette <code>selectionchange</code> quando è diversa, mai <code>select</code>.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td>i segni restano, disposti di nuovo</td>
+      <td>I segni.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>CaretInput | number | null</code></td>
+      <td>i suoi offset restano</td>
+      <td>Il cursore nel nuovo Markdown; imposta anche la selezione. <code>null</code> lo toglie. Emette <code>caretchange</code> quando è diverso.</td>
+    </tr>
+    <tr>
+      <td><code>reveal</code></td>
+      <td><code>'keep' | 'page' | 'caret'</code></td>
+      <td><code>'keep'</code></td>
+      <td><code>'keep'</code>: lo stesso punto della stessa pagina sotto lo stesso pixel, oppure il testo che stava in cima alla vista quando prima di esso sono state aggiunte o tolte pagine (per questo servono il Markdown di prima e quello di dopo). <code>'page'</code>: l’inizio della pagina più visibile. <code>'caret'</code>: <code>'keep'</code>, poi lo scorrimento minimo che mostra la riga del cursore.</td>
+    </tr>
+    <tr>
+      <td><code>keep</code></td>
+      <td><code>'equal' | 'same' | 'none'</code></td>
+      <td><code>'equal'</code></td>
+      <td>Quali pagine si mantengono. <code>'equal'</code>: lo stesso oggetto della pagina che prima stava a quell’indice, oppure uguale a essa nel contenuto a parte le sue posizioni nel sorgente. <code>'same'</code>: solo gli stessi oggetti. <code>'none'</code>: tutte le pagine vengono ridisegnate.</td>
+    </tr>
+    <tr>
+      <td><code>paint</code></td>
+      <td><code>readonly LayoutAheadPaint[]</code></td>
+      <td>nessuno</td>
+      <td>Le aree cambiate, come le dà <code>createLayoutAhead</code> di <code>postext</code>: le pagine indicate vengono ridisegnate in quelle aree, le altre restano senza confronto. Non con <code>keep: 'none'</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+`setDocument(document, markdown?)` con una stringa è la chiamata della 0.2.
+Se riceve il documento che il visualizzatore mostra già, ridisegna tutte le
+pagine.
+
+### `RevealOptions`
+
+Accettate da `goToPage`, `revealRange`, `revealAnnotation` e `revealOffset`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Tipo</th>
+      <th>Che cosa fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>behavior</code></td>
+      <td><code>ScrollBehavior</code></td>
+      <td><code>'auto'</code> (il valore predefinito) o <code>'smooth'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>block</code></td>
+      <td><code>'nearest' | 'start' | 'center'</code></td>
+      <td>Dove va a stare il punto in verticale nella vista: <code>'nearest'</code> scorre del minimo che serve a mostrarlo, e per niente quando è già in vista; <code>'start'</code> in cima; <code>'center'</code> al centro. Se manca: a un terzo dall’alto, che sia in vista o no. <code>goToPage</code> lo ignora e mette la pagina in cima.</td>
+    </tr>
+    <tr>
+      <td><code>inline</code></td>
+      <td><code>'nearest' | 'start' | 'center'</code></td>
+      <td>Lo stesso in orizzontale, per pagine più larghe della vista. Se manca: nessuno scorrimento orizzontale.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Eventi
+
+```ts
+viewer.on<K extends keyof ViewerEvents>(type: K, handler: (event: ViewerEvents[K]) => void): () => void
+```
+
+`on` restituisce una funzione che rimuove il gestore. I gestori vengono
+eseguiti nell’ordine in cui sono stati aggiunti, in modo sincrono. Un evento
+annullabile ha `preventDefault()` e `defaultPrevented` (`ViewerCancelable`):
+il visualizzatore agisce dopo che i suoi gestori sono stati eseguiti, a meno
+che uno abbia rifiutato.
+
+<table>
+  <thead>
+    <tr>
+      <th>Evento</th>
+      <th>Quando</th>
+      <th>Contenuto</th>
+      <th>Annullabile</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>La selezione è cambiata: durante un trascinamento, per un tasto, per <code>setSelection</code>, <code>setCaret</code> o <code>setDocument</code>.</td>
+      <td><code>ViewerSelectionEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>È stata fatta o tolta una selezione: puntatore rilasciato, doppio clic su una parola, un tasto, oppure <code>setSelection</code> e <code>setCaret</code> dell’applicazione ospite (<code>source: 'api'</code>).</td>
+      <td><code>ViewerSelectionEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>caretchange</code></td>
+      <td>È cambiato <code>anchor</code>, <code>focus</code> o l’affinità: una pressione, un tasto, <code>setCaret</code>, <code>setSelection</code>, un nuovo documento.</td>
+      <td><code>ViewerCaretEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>selectionrequest</code></td>
+      <td>La persona chiede un’altra selezione, con il puntatore o con un tasto; non è ancora cambiato nulla.</td>
+      <td><code>ViewerSelectionRequest</code></td>
+      <td>sì: la selezione resta com’è</td>
+    </tr>
+    <tr>
+      <td><code>pointerdown</code></td>
+      <td>Una pressione su una pagina, di qualsiasi pulsante, prima che il visualizzatore agisca.</td>
+      <td><code>ViewerPressEvent</code></td>
+      <td>sì: non comincia alcuna selezione, non si posa alcun cursore, il clic che la conclude non toglie nulla</td>
+    </tr>
+    <tr>
+      <td><code>dblclick</code></td>
+      <td>Un doppio clic su una pagina, prima che la parola venga selezionata. Con <code>caret</code> alla seconda pressione, senza al secondo rilascio.</td>
+      <td><code>ViewerDoubleClickEvent</code></td>
+      <td>sì: la parola non viene selezionata</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>Una pressione su una pagina rilasciata entro <code>clickDistance</code> dal punto in cui è cominciata.</td>
+      <td><code>ViewerPointerEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>Il puntatore è passato su un’altra pagina, un altro blocco o altri segni.</td>
+      <td><code>ViewerPointerEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>È stato premuto un segno: un clic sulla sua fermata della tastiera, oppure Invio o Spazio su di essa.</td>
+      <td><code>&#123; id: string; annotation: Annotation; pageIndex: number; originalEvent: Event &#125;</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>È cambiata la pagina più visibile; una volta al primo frame.</td>
+      <td><code>&#123; pageIndex: number &#125;</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>È cambiato lo zoom; una volta al primo frame.</td>
+      <td><code>&#123; zoom: number; source: ViewerZoomSource &#125;</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>scroll</code></td>
+      <td>La vista è stata fatta scorrere, da qualunque cosa.</td>
+      <td><code>ViewerScrollEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>È stata disegnata una pagina (non quando il suo disegno ha lanciato un errore).</td>
+      <td><code>&#123; pageIndex: number &#125;</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>documentchange</code></td>
+      <td>È stato impostato un nuovo documento; emesso dopo che le pagine in vista sono state disegnate.</td>
+      <td><code>ViewerDocumentEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>edit</code></td>
+      <td>La persona ha digitato, cancellato, incollato, tagliato, composto, oppure ha chiesto un formato, un annulla o un ripeti (<code>editable</code>).</td>
+      <td><code>ViewerEditEvent</code></td>
+      <td>sì: l’applicazione ospite l’ha rifiutata; un taglio non tocca gli appunti e una composizione viene chiusa</td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>Il disegno di una pagina ha lanciato un errore (la pagina resta bianca), o qualcosa di un livello ha lanciato un errore su una pagina. Le altre pagine e gli altri livelli proseguono.</td>
+      <td><code>ViewerErrorEvent</code></td>
+      <td>no</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerSelectionEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>La selezione in ordine; <code>null</code> quando non c’è nulla di selezionato.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code></td>
+      <td>Il Markdown nell’intervallo; vuoto senza <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>rects</code></td>
+      <td><code>TextRect[]</code></td>
+      <td>I pezzi dell’intervallo sulle pagine, come li dà <code>rangeRects</code>.</td>
+    </tr>
+    <tr>
+      <td><code>anchor</code>, <code>focus</code></td>
+      <td><code>number | null</code></td>
+      <td>Dove è cominciata la selezione e l’estremo che si muove. Lo stesso offset quando non c’è nulla di selezionato e il visualizzatore tiene una posizione; <code>null</code> quando non ne tiene nessuna.</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>ViewerSource</code></td>
+      <td><code>'pointer'</code>, <code>'keyboard'</code> o <code>'api'</code> (le chiamate dell’applicazione ospite).</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code> (facoltativo)</td>
+      <td>La pagina sotto il puntatore, per un cambiamento fatto dal puntatore sopra una pagina.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerSelectionRequest`
+
+Annullabile. Nella modalità predefinita `preventDefault()` rifiuta la
+richiesta; con `controlledSelection` non cambia nulla in nessun caso, e
+l’applicazione ospite risponde con `setSelection({ anchor, focus, affinity })`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>anchor</code>, <code>focus</code></td>
+      <td><code>number | null</code></td>
+      <td>La selezione richiesta; <code>null</code> per non tenere alcuna posizione (un clic fuori dal testo in un visualizzatore senza cursore).</td>
+    </tr>
+    <tr>
+      <td><code>affinity</code></td>
+      <td><code>CaretAffinity</code></td>
+      <td>Il lato di <code>focus</code> con cui resta il cursore dove una riga va a capo.</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>I due in ordine; <code>null</code> quando sono la stessa posizione.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code></td>
+      <td>Il Markdown nell’intervallo.</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>'pointer' | 'keyboard'</code></td>
+      <td>Chi ha chiesto.</td>
+    </tr>
+    <tr>
+      <td><code>final</code></td>
+      <td><code>boolean</code></td>
+      <td>Il gesto è finito (puntatore rilasciato, doppio clic su una parola, tasto premuto); falso mentre un trascinamento continua.</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code> (facoltativo)</td>
+      <td>La pagina sotto il puntatore.</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>Event</code> (facoltativo)</td>
+      <td>L’evento del browser.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerCaretEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td><code>&#123; anchor, focus, affinity &#125;</code>; <code>null</code> quando il visualizzatore non tiene alcuna posizione.</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>ViewerSource</code></td>
+      <td>Che cosa l’ha mosso.</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td><code>CaretLine | null</code></td>
+      <td>Dove è disegnato il cursore (<code>caretRect</code> al suo <code>focus</code>), in px di pagina; <code>null</code> quando non sta su alcuna pagina.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerPointerEvent`
+
+Il contenuto di `click` e `hover`, e la base di `pointerdown` e `dblclick`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>La pagina.</td>
+    </tr>
+    <tr>
+      <td><code>x</code>, <code>y</code></td>
+      <td><code>number</code></td>
+      <td>Il punto, in px di pagina.</td>
+    </tr>
+    <tr>
+      <td><code>offset</code></td>
+      <td><code>number</code> (facoltativo)</td>
+      <td>L’offset del Markdown più vicino al punto, quando lì c’è del testo.</td>
+    </tr>
+    <tr>
+      <td><code>chapter</code></td>
+      <td><code>number</code> (facoltativo)</td>
+      <td>Il capitolo in cui conta l’offset, su una pagina che porta testo di un altro capitolo.</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td><code>string</code> (facoltativo)</td>
+      <td>Il blocco sotto il punto.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>string[]</code></td>
+      <td>Gli identificatori dei segni sotto il punto, prima quello in cima.</td>
+    </tr>
+    <tr>
+      <td><code>nearestOffset</code></td>
+      <td><code>number</code> (facoltativo, sola lettura)</td>
+      <td>La posizione nel testo più vicina al punto sulla sua pagina, anche per un punto fuori dal testo (un margine, uno spazio vuoto, un’immagine): dove starebbe un cursore posato lì (<code>caretNear</code>). Calcolata quando la si legge.</td>
+    </tr>
+    <tr>
+      <td><code>nearestAffinity</code></td>
+      <td><code>CaretAffinity</code> (facoltativo, sola lettura)</td>
+      <td>Il lato di <code>nearestOffset</code> su cui sta il punto, dove una riga va a capo.</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>MouseEvent | PointerEvent</code></td>
+      <td>L’evento del browser.</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerPressEvent` (`pointerdown`) aggiunge `clicks: number`: 1 per una
+pressione, 2 per la seconda di un doppio clic, 3 per la terza di un triplo
+clic, ciascuna entro mezzo secondo e 5 px CSS dalla precedente.
+`ViewerDoubleClickEvent` (`dblclick`) aggiunge `range: TextRange | null`, la
+parola in quel punto quando il visualizzatore ha il Markdown. Entrambi sono
+annullabili.
+
+### `ViewerDocumentEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>Il documento ora mostrato.</td>
+    </tr>
+    <tr>
+      <td><code>kept</code></td>
+      <td><code>number[]</code></td>
+      <td>Le pagine il cui riquadro, disegno, segni ed elementi montati restano.</td>
+    </tr>
+    <tr>
+      <td><code>repainted</code></td>
+      <td><code>number[]</code></td>
+      <td>Le pagine il cui contenuto è cambiato. Quelle in vista sono state disegnate durante la chiamata, le altre vicine alla vista nei frame successivi, ciascuna con un <code>render</code>; le restanti quando si avvicinano.</td>
+    </tr>
+    <tr>
+      <td><code>added</code></td>
+      <td><code>number[]</code></td>
+      <td>Le pagine oltre il numero di pagine del documento precedente.</td>
+    </tr>
+    <tr>
+      <td><code>removed</code></td>
+      <td><code>number[]</code></td>
+      <td>Gli indici di pagina del documento precedente a cui questo non arriva.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerScrollEvent`, `ViewerErrorEvent` e `ViewerZoomSource`
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>scrollTop</code>, <code>scrollLeft</code></td>
+      <td><code>number</code></td>
+      <td>Lo scorrimento di <code>scrollElement</code>, in px CSS.</td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>ViewerScrollPosition</code></td>
+      <td><code>&#123; pageIndex, fraction &#125;</code>: la pagina in cima alla vista e quanto più in basso, come frazione della sua altezza (sotto 0 nello spazio sopra di essa). Lo stesso a qualsiasi zoom.</td>
+    </tr>
+    <tr>
+      <td><code>set</code></td>
+      <td><code>boolean</code></td>
+      <td>Vero quando questo scorrimento risponde a un’assegnazione di <code>scrollPosition</code>: un’applicazione ospite che tiene allineate due viste trasmette solo gli altri.</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code> (errore)</td>
+      <td><code>number</code></td>
+      <td>La pagina.</td>
+    </tr>
+    <tr>
+      <td><code>error</code> (errore)</td>
+      <td><code>unknown</code></td>
+      <td>Ciò che è stato lanciato.</td>
+    </tr>
+    <tr>
+      <td><code>layer</code> (errore)</td>
+      <td><code>string</code> (facoltativo)</td>
+      <td>Il livello il cui <code>paint</code>, <code>mount</code>, <code>update</code> o la cui funzione di pulizia ha lanciato l’errore; manca per il disegno della pagina stessa, per <code>pageAttributes</code> o per una funzione <code>labels.page</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerZoomSource` è `'keyboard'` (i tasti dello zoom), `'wheel'`
+(`zoomWheel`), `'api'` (`setZoom`, `setOptions`, un nuovo documento con uno
+zoom adattato, il primo frame) o `'resize'` (il riquadro del visualizzatore
+ha cambiato dimensione con uno zoom adattato).
+
+### `ViewerEditEvent`
+
+Annullabile. Ha la forma che accetta `applyEdit`. [Modifica sulla
+pagina](/it/docs/integration-editing#la-superficie-di-input-e-levento-edit)
+spiega ogni input.
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>inputType</code></td>
+      <td><code>string</code></td>
+      <td>Il nome secondo Input Events: quelli che <a href="#postext-viewermarkdown"><code>applyEdit</code></a> scrive, <code>historyUndo</code>, <code>historyRedo</code> e qualsiasi altro mandi il browser.</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange</code></td>
+      <td>Il Markdown che la modifica sostituisce: la selezione, l’unità che una cancellazione prende a partire dal cursore, o ciò che una composizione ha messo finora. Mentre l’applicazione ospite è avanti (<code>pending</code>) l’intervallo di una cancellazione è il solo cursore.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code> (facoltativo)</td>
+      <td>Il testo digitato o composto; manca per un incolla o un rilascio.</td>
+    </tr>
+    <tr>
+      <td><code>dataTransfer</code></td>
+      <td><code>DataTransfer | null</code> (facoltativo)</td>
+      <td>I dati degli appunti o del trascinamento. Leggili dentro il gestore: dopo, il browser li svuota.</td>
+    </tr>
+    <tr>
+      <td><code>composing</code></td>
+      <td><code>boolean</code></td>
+      <td>Uno stato di una composizione, che il successivo sostituirà.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret</code></td>
+      <td>La selezione da cui è stato ricavato l’intervallo: quella del visualizzatore, o quella propria dell’applicazione ospite mentre è avanti.</td>
+    </tr>
+    <tr>
+      <td><code>pending</code></td>
+      <td><code>boolean</code></td>
+      <td>Il testo dell’applicazione ospite è più avanti delle pagine (<code>setPendingSelection</code>).</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>Event</code> (facoltativo)</td>
+      <td>L’evento del browser.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Metodi e proprietà
+
+`createViewer` restituisce un `PostextViewer`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Proprietà</th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>element</code></td>
+      <td><code>HTMLElement</code></td>
+      <td>L’elemento del visualizzatore (<code>.postext-viewer</code>) dentro il contenitore.</td>
+    </tr>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>Il documento mostrato.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string | undefined</code></td>
+      <td>Il Markdown che tiene.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td>I segni che tiene.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>number</code></td>
+      <td>Px CSS per px di pagina, con uno zoom adattato già risolto.</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>La pagina più visibile; di due pagine a fronte, la prima.</td>
+    </tr>
+    <tr>
+      <td><code>spread</code></td>
+      <td><code>'none' | 'facing'</code></td>
+      <td>Come sono disposte le pagine.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>La selezione in ordine; <code>caret</code> ne dà la direzione.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td><code>anchor</code>, <code>focus</code> e l’affinità; <code>null</code> finché una pressione, un tasto o l’applicazione ospite non ne posano uno.</td>
+    </tr>
+    <tr>
+      <td><code>editable</code></td>
+      <td><code>boolean</code></td>
+      <td>Se le pagine accettano testo in questo momento.</td>
+    </tr>
+    <tr>
+      <td><code>scrollElement</code></td>
+      <td><code>HTMLElement</code></td>
+      <td>L’elemento che scorre.</td>
+    </tr>
+    <tr>
+      <td><code>scrollPosition</code></td>
+      <td><code>ViewerScrollPosition</code> (lettura e scrittura)</td>
+      <td>Di quanto è scorsa la vista, come una pagina e una sua frazione. Impostala per scorrere subito; non succede nulla quando la vista è già lì. Letta da un visualizzatore e impostata su un altro dello stesso documento, a qualsiasi zoom, entrambi mostrano lo stesso punto.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metodo</th>
+      <th>Restituisce</th>
+      <th>Che cosa fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(document, options?: SetDocumentOptions)</code></td>
+      <td><code>void</code></td>
+      <td>Mostra una nuova impaginazione, mantenendo le pagine che non sono cambiate; vedi <a href="#setdocumentoptions"><code>SetDocumentOptions</code></a>.</td>
+    </tr>
+    <tr>
+      <td><code>setDocument(document, markdown?: string)</code></td>
+      <td><code>void</code></td>
+      <td>La chiamata della 0.2; lo stesso documento ridisegna tutte le pagine.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown: string | undefined)</code></td>
+      <td><code>void</code></td>
+      <td>Cambia il Markdown senza una nuova impaginazione.</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(annotations: readonly Annotation[])</code></td>
+      <td><code>void</code></td>
+      <td>Sostituisce tutti i segni. I segni e gli elementi montati delle pagine vicine alla vista vengono rifatti.</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom: ViewerZoom)</code></td>
+      <td><code>void</code></td>
+      <td>Cambia lo zoom tenendo il punto che sta in cima alla vista. Limitato da <code>minZoom</code> e <code>maxZoom</code>.</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(pageIndex: number, options?: RevealOptions)</code></td>
+      <td><code>void</code></td>
+      <td>Scorre una pagina fino in cima, con <code>gap</code> sopra. Un indice fuori dai limiti va alla prima o all’ultima pagina.</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range: TextRange, options?: RevealOptions)</code></td>
+      <td><code>boolean</code></td>
+      <td>Fa scorrere la prima riga dell’intervallo finché è visibile; falso quando non sta su alcuna pagina.</td>
+    </tr>
+    <tr>
+      <td><code>revealAnnotation(id: string, options?: RevealOptions)</code></td>
+      <td><code>boolean</code></td>
+      <td>Fa scorrere un segno finché è visibile; falso quando non sta su alcuna pagina.</td>
+    </tr>
+    <tr>
+      <td><code>revealOffset(offset: number, options?: RevealOptions &amp; &#123; affinity?: CaretAffinity &#125;)</code></td>
+      <td><code>boolean</code></td>
+      <td>Fa scorrere finché è visibile la riga su cui starebbe un cursore a <code>offset</code> (la riga più vicina per un offset fuori dal testo); falso quando nessuna pagina contiene testo.</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range: TextRange | CaretInput | null, options?: &#123; direction?: 'forward' | 'backward'; silent?: boolean; reveal?: boolean &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>Seleziona un intervallo, o un <code>anchor</code> e un <code>focus</code>; <code>null</code> toglie la selezione, e il cursore resta al suo <code>focus</code>. <code>direction</code>: quale estremo di un intervallo è il <code>focus</code> (<code>'forward'</code> per impostazione predefinita). <code>silent</code>: nessun evento, nessun annuncio. <code>reveal</code>: scorre del minimo che mostra il <code>focus</code>. Gli eventi hanno <code>source: 'api'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setCaret(caret: CaretInput | number | null, options?: &#123; reveal?: boolean; silent?: boolean &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>Posa il cursore, o seleziona tra un <code>anchor</code> e un <code>focus</code>; <code>null</code> lo toglie. Scorre del minimo che lo mostra, a meno che <code>reveal</code> sia falso.</td>
+    </tr>
+    <tr>
+      <td><code>setPendingSelection(selection: TextRange | CaretInput | null)</code></td>
+      <td><code>void</code></td>
+      <td>L’applicazione ospite ha applicato una modifica e la sua impaginazione è in arrivo: fino al <code>setDocument</code> successivo (o a <code>null</code> qui) le modifiche vengono comunicate rispetto a questa selezione, e i tasti che muovono il cursore aspettano le pagine.</td>
+    </tr>
+    <tr>
+      <td><code>setOptions(options: ViewerLiveOptions)</code></td>
+      <td><code>void</code></td>
+      <td>Cambia le opzioni segnate «sì» in <a href="#opzioni">Opzioni</a>.</td>
+    </tr>
+    <tr>
+      <td><code>repaint(pageIndex?: number)</code></td>
+      <td><code>void</code></td>
+      <td>Ridisegna una pagina della finestra di disegno, o tutta la finestra: un’immagine o un font arrivati, un <code>paintPage</code> il cui risultato è cambiato.</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer: ViewerLayer)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>Aggiunge un livello in cima, sostituendo quello con lo stesso <code>id</code>; restituisce una funzione che lo rimuove.</td>
+    </tr>
+    <tr>
+      <td><code>removeLayer(id: string)</code></td>
+      <td><code>void</code></td>
+      <td>Rimuove un livello; gli elementi montati degli altri restano.</td>
+    </tr>
+    <tr>
+      <td><code>refreshLayers()</code></td>
+      <td><code>void</code></td>
+      <td>I dati dell’applicazione ospite sono cambiati: ridisegna i livelli sulle pagine della finestra e chiama <code>update</code> sui loro elementi montati (i livelli che non lo hanno vengono montati di nuovo).</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range: TextRange)</code></td>
+      <td><code>TextRect[]</code></td>
+      <td><code>rangeRects</code> di <code>postext</code> sul documento mostrato, con la <code>geometry</code> del visualizzatore.</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(pageIndex: number, x: number, y: number)</code></td>
+      <td><code>&#123; x, y &#125; | null</code></td>
+      <td>Un punto di una pagina (px di pagina) in px della finestra, allo zoom e allo scorrimento attuali; <code>null</code> per una pagina che non esiste.</td>
+    </tr>
+    <tr>
+      <td><code>clientToPage(clientX: number, clientY: number)</code></td>
+      <td><code>&#123; pageIndex, x, y &#125; | null</code></td>
+      <td>Un punto della finestra su una pagina, in px di pagina; <code>null</code> fuori dalle pagine.</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(pageIndex: number)</code></td>
+      <td><code>HTMLElement | null</code></td>
+      <td>Il riquadro di una pagina (<code>.pv-page</code>), per collocarvi accanto altre cose.</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>Aggiunge un gestore di eventi; restituisce la funzione che lo rimuove.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td><code>void</code></td>
+      <td>Rimuove l’elemento del visualizzatore, libera tutti i canvas, esegue le funzioni di pulizia dei livelli e lascia cadere tutti i gestori.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Livelli
+
+Un `ViewerLayer` è il disegno o il DOM proprio dell’applicazione ospite sopra
+ogni pagina della finestra di disegno.
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>Il nome del livello; un livello aggiunto con l’id di un altro lo sostituisce.</td>
+    </tr>
+    <tr>
+      <td><code>paint</code></td>
+      <td><code>(ctx: CanvasRenderingContext2D, info: LayerPageInfo) =&gt; void</code> (facoltativo)</td>
+      <td>Disegna sul canvas dei segni, in px di pagina, sopra la selezione e i segni. Il contesto viene salvato prima e ripristinato dopo.</td>
+    </tr>
+    <tr>
+      <td><code>mount</code></td>
+      <td><code>(element: HTMLElement, info: LayerPageInfo) =&gt; void | (() =&gt; void)</code> (facoltativo)</td>
+      <td>Costruisce DOM in un elemento posato sopra la pagina. La funzione che restituisce viene eseguita quando la pagina esce dalla finestra di disegno, o quando il livello viene rimosso.</td>
+    </tr>
+    <tr>
+      <td><code>update</code></td>
+      <td><code>(element: HTMLElement, info: LayerPageInfo) =&gt; void</code> (facoltativo)</td>
+      <td>Con questa funzione il livello viene montato una volta per pagina: una pagina cambiata, nuovi segni o nuovo Markdown, <code>refreshLayers</code> e uno zoom la chiamano con lo stesso elemento.</td>
+    </tr>
+    <tr>
+      <td><code>space</code></td>
+      <td><code>'page' | 'screen'</code> (facoltativo)</td>
+      <td><code>'page'</code> (predefinito): un px CSS nell’elemento montato è un px di pagina, e l’elemento scala con lo zoom. <code>'screen'</code>: l’elemento montato è il riquadro della pagina come appare, senza nulla in scala.</td>
+    </tr>
+    <tr>
+      <td><code>passPointer</code></td>
+      <td><code>boolean</code> (facoltativo)</td>
+      <td>Falso (predefinito): una pressione, un clic, un doppio clic o un movimento sopra ciò che il livello ha montato sono del livello, e il visualizzatore non agisce su nessuno di essi. Vero li passa anche al visualizzatore.</td>
+    </tr>
+  </tbody>
+</table>
+
+Quando viene eseguita ogni funzione, secondo ciò che è successo:
+
+<table>
+  <thead>
+    <tr>
+      <th>Che cosa è successo</th>
+      <th>Livello con <code>update</code></th>
+      <th>Livello senza <code>update</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Una pagina entra nella finestra di disegno</td>
+      <td><code>mount</code></td>
+      <td><code>mount</code></td>
+    </tr>
+    <tr>
+      <td>Una pagina ne esce, o il livello viene rimosso</td>
+      <td>la funzione di pulizia</td>
+      <td>la funzione di pulizia</td>
+    </tr>
+    <tr>
+      <td><code>setDocument</code> ha cambiato la pagina</td>
+      <td><code>update</code></td>
+      <td>la funzione di pulizia, poi <code>mount</code> in un nuovo elemento</td>
+    </tr>
+    <tr>
+      <td><code>setDocument</code> ha mantenuto la pagina</td>
+      <td>nulla, oppure <code>update</code> quando i suoi segni si sono spostati</td>
+      <td>nulla</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations</code>, <code>setMarkdown</code>, <code>refreshLayers</code></td>
+      <td><code>update</code></td>
+      <td>la funzione di pulizia, poi <code>mount</code></td>
+    </tr>
+    <tr>
+      <td>È cambiato lo zoom</td>
+      <td><code>update</code></td>
+      <td>nulla</td>
+    </tr>
+    <tr>
+      <td>È stato aggiunto o rimosso un altro livello</td>
+      <td>nulla</td>
+      <td>nulla</td>
+    </tr>
+  </tbody>
+</table>
+
+`paint` viene eseguita ogni volta che si disegna il canvas dei segni della
+pagina: con la pagina, dopo un cambiamento della selezione o dei segni che vi
+stanno sopra, e a ogni `refreshLayers`.
+
+L’elemento in cui un livello viene montato porta `data-layer` con l’id del
+livello, le classi `pv-host` (e `pv-screen` per `space: 'screen'`) e la
+proprietà personalizzata `--pv-zoom`, tenuta aggiornata. È un figlio del
+riquadro della pagina, sopra le fermate dei segni. L’elemento stesso lascia
+passare il puntatore (`pointer-events: none`); i suoi figli lo ricevono,
+grazie a una regola senza specificità, così un `pointer-events: none` messo
+su di essi dall’applicazione ospite resta valido. Ciò che contiene può
+sporgere oltre il bordo della pagina.
+
+### `LayerPageInfo`
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>La pagina.</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>VDTPage</code></td>
+      <td>L’impaginazione della pagina, con <code>width</code> e <code>height</code> in px di pagina.</td>
+    </tr>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>Il documento mostrato.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>number</code></td>
+      <td>Px CSS per px di pagina.</td>
+    </tr>
+    <tr>
+      <td><code>inset</code></td>
+      <td><code>number</code></td>
+      <td>I px di pagina tolti da ogni lato con <code>trim</code>, altrimenti 0. Un punto del foglio (x, y) sta a ((x − inset) × zoom, (y − inset) × zoom) dall’angolo del riquadro della pagina.</td>
+    </tr>
+    <tr>
+      <td><code>revision</code></td>
+      <td><code>number</code></td>
+      <td>Cresce quando una nuova impaginazione ha cambiato la pagina; resta fermo finché la pagina viene mantenuta. Un livello che conserva in cache ciò che ha disegnato usa questo valore come chiave.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Etichette
+
+`ViewerLabels` contiene ciò che il visualizzatore nomina e annuncia. I
+segnaposto `{name}` vengono riempiti; un segnaposto che l’etichetta non usa
+viene ignorato.
+
+<table>
+  <thead>
+    <tr>
+      <th>Chiave</th>
+      <th>Segnaposto</th>
+      <th><code>DEFAULT_LABELS</code></th>
+      <th>Usata per</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td></td>
+      <td>Document pages</td>
+      <td>Il nome accessibile del visualizzatore (con <code>landmark</code>).</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>&#123;n&#125;</code>, <code>&#123;count&#125;</code>, <code>&#123;label&#125;</code></td>
+      <td>Page &#123;n&#125; of &#123;count&#125;</td>
+      <td>Il nome accessibile di ogni pagina: la sua posizione, il numero di pagine, l’etichetta stampata su di essa (<code>page.pageLabel</code>: "iv", "12"). Oppure una funzione <code>(page, index, count) =&gt; string</code>.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>&#123;count&#125;</code>, <code>&#123;text&#125;</code></td>
+      <td>&#123;count&#125; characters selected</td>
+      <td>Annunciata quando si seleziona del testo; <code>&#123;count&#125;</code> è la lunghezza dell’intervallo in unità UTF-16.</td>
+    </tr>
+    <tr>
+      <td><code>selectionCleared</code></td>
+      <td></td>
+      <td>Selection cleared</td>
+      <td>Annunciata quando la selezione viene tolta.</td>
+    </tr>
+    <tr>
+      <td><code>annotation</code></td>
+      <td><code>&#123;kind&#125;</code>, <code>&#123;text&#125;</code></td>
+      <td>&#123;kind&#125;: &#123;text&#125;</td>
+      <td>La fermata della tastiera di un segno. <code>&#123;text&#125;</code> è la <code>label</code> del segno, altrimenti il suo <code>text</code>, altrimenti il Markdown che copre.</td>
+    </tr>
+    <tr>
+      <td><code>caretLine</code></td>
+      <td><code>&#123;text&#125;</code></td>
+      <td>&#123;text&#125;</td>
+      <td>Annunciata quando il cursore arriva su un’altra riga: la riga come si legge.</td>
+    </tr>
+    <tr>
+      <td><code>input</code></td>
+      <td></td>
+      <td>Page text</td>
+      <td>Il nome della superficie che riceve il testo (<code>editable</code>).</td>
+    </tr>
+    <tr>
+      <td><code>kinds.highlight</code></td>
+      <td></td>
+      <td>Highlight</td>
+      <td>Il nome del tipo, nel <code>&#123;kind&#125;</code> di <code>annotation</code>.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.underline</code></td>
+      <td></td>
+      <td>Underline</td>
+      <td>Lo stesso.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.strike</code></td>
+      <td></td>
+      <td>Deletion</td>
+      <td>Lo stesso.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.replace</code></td>
+      <td></td>
+      <td>Replacement</td>
+      <td>Lo stesso.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.insert</code></td>
+      <td></td>
+      <td>Insertion</td>
+      <td>Lo stesso.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.note</code></td>
+      <td></td>
+      <td>Note</td>
+      <td>Lo stesso.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.box</code></td>
+      <td></td>
+      <td>Box</td>
+      <td>Lo stesso.</td>
+    </tr>
+  </tbody>
+</table>
+
+`DEFAULT_LABELS` viene esportato, per un’applicazione ospite che costruisce
+le proprie etichette a partire da esso. Una funzione `labels.page` che lancia
+un errore viene comunicata come `error`, e la pagina conserva il nome di
+prima.
+
+## Stili
+
+Il foglio di stile viene aggiunto una volta per documento (`injectStyles`),
+ed è anche il file `postext-viewer/styles.css` e la stringa `viewerStyles`.
+Imposta le proprietà personalizzate su `.postext-viewer` o su un suo
+antenato.
+
+<table>
+  <thead>
+    <tr>
+      <th>Proprietà personalizzata</th>
+      <th>Predefinito</th>
+      <th>Che cosa colora</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+      <td>L’area attorno alle pagine.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+      <td>Il fondo di ogni pagina, e quello del testo in composizione.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td><code>0 1px 3px rgb(0 0 0/.18),0 4px 14px rgb(0 0 0/.1)</code></td>
+      <td>L’ombra di ogni pagina.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214/.3)</code></td>
+      <td>La selezione. Letta quando si disegnano i segni.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-caret</code></td>
+      <td><code>#111</code></td>
+      <td>Il cursore, e la riga sotto una composizione.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-caret-width</code></td>
+      <td><code>2px</code></td>
+      <td>La larghezza del cursore.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+      <td>L’anello di focus del visualizzatore e delle fermate dei segni.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-zoom</code></td>
+      <td>impostata dal visualizzatore</td>
+      <td>Su ogni elemento montato da un livello: lo zoom attuale, da leggere, non da impostare.</td>
+    </tr>
+  </tbody>
+</table>
+
+Gli elementi, le loro classi e i loro attributi:
+
+<table>
+  <thead>
+    <tr>
+      <th>Selettore</th>
+      <th>Che cos’è</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>.postext-viewer</code></td>
+      <td>L’elemento del visualizzatore (<code>viewer.element</code>), <code>role="region"</code> con <code>landmark</code>. Porta <code>.pv-focused</code> mentre ha il focus e <code>.pv-composing</code> mentre una composizione è disegnata sul cursore.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-scroll</code></td>
+      <td>L’elemento che scorre (<code>scrollElement</code>).</td>
+    </tr>
+    <tr>
+      <td><code>.pv-track</code></td>
+      <td>L’area che scorre e contiene le pagine.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-page</code></td>
+      <td>Il riquadro di una pagina, <code>role="img"</code>, con il nome dato da <code>labels.page</code>. Attributi: <code>data-page</code> (il suo indice), <code>data-side</code> (<code>left</code> o <code>right</code> con le pagine affiancate), <code>data-cut</code> (<code>holes</code>, <code>outline</code> o entrambi, su una pagina fustellata, che non ha alcun riquadro dietro) e ciò che aggiunge <code>pageAttributes</code>.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-page &gt; canvas</code></td>
+      <td>Il canvas del disegno e quello dei segni, <code>aria-hidden</code>.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-overlay</code></td>
+      <td>Il DOM sopra una pagina, in px di pagina, che contiene le fermate dei segni.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-mark</code></td>
+      <td>La fermata della tastiera di un segno: un <code>button</code> con <code>data-annotation</code> uguale all’id del segno.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-host</code>, <code>.pv-screen</code></td>
+      <td>L’elemento montato da un livello, nel riquadro della pagina, con <code>data-layer</code>; <code>.pv-screen</code> per <code>space: 'screen'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-caret</code></td>
+      <td>Il cursore. <code>.pv-off</code> mentre un lampeggio lo nasconde (ogni 530 ms, dopo mezzo secondo di immobilità; mai con il movimento ridotto), <code>.pv-blink</code> mentre lampeggia, <code>.pv-caret-range</code> (nascosto) mentre c’è del testo selezionato. Nascosto mentre il visualizzatore non ha il focus.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-input</code></td>
+      <td>La superficie di input (<code>editable</code>), fuori vista sul cursore.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-composition</code></td>
+      <td>Il testo composto disegnato sul cursore (<code>composition: 'commit'</code>).</td>
+    </tr>
+    <tr>
+      <td><code>.pv-live</code></td>
+      <td>La regione live che annuncia la selezione e la riga del cursore.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Props di React
+
+`postext-viewer/react` esporta `PostextViewer`, un componente la cui ref è
+l’handle del visualizzatore (il `PostextViewer` del punto d’ingresso
+principale). Le sue props, `PostextViewerProps`, sono tutte le opzioni di
+`ViewerOptions` e inoltre:
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Tipo</th>
+      <th>Come si applica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>Uno nuovo va a <code>setDocument</code> con <code>markdown</code>, <code>annotations</code> e <code>selection</code> dello stesso render.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td><code>setMarkdown</code> quando è diverso da quello del visualizzatore.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td><code>setAnnotations</code> quando è un altro array.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>ViewerZoom</code></td>
+      <td><code>setZoom</code> quando cambia.</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>readonly ViewerLayer[]</code></td>
+      <td>Aggiunti; un altro array li rimuove e aggiunge i nuovi.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | CaretInput | null</code></td>
+      <td><code>setSelection</code> quando è diversa da quella del visualizzatore; senza eventi con <code>controlledSelection</code>.</td>
+    </tr>
+    <tr>
+      <td><code>className</code>, <code>style</code></td>
+      <td><code>string</code>, <code>CSSProperties</code></td>
+      <td>Sul <code>div</code> contenitore, che ha <code>position: relative</code>. Dagli un’altezza.</td>
+    </tr>
+  </tbody>
+</table>
+
+Le opzioni che `setOptions` accetta passano da lì a ogni render, confrontate
+come le confronta `setOptions`; dai a `paintPage` una funzione stabile. Le
+opzioni lette una volta sola (`inputSurface`, `injectStyles`, `nonce`) sono
+quelle del primo render. I gestori possono essere funzioni nuove a ogni
+render.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Evento</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>onSelectionChange</code></td><td><code>selectionchange</code></td></tr>
+    <tr><td><code>onSelect</code></td><td><code>select</code></td></tr>
+    <tr><td><code>onCaretChange</code></td><td><code>caretchange</code></td></tr>
+    <tr><td><code>onSelectionRequest</code></td><td><code>selectionrequest</code></td></tr>
+    <tr><td><code>onPointerDown</code></td><td><code>pointerdown</code></td></tr>
+    <tr><td><code>onDoubleClick</code></td><td><code>dblclick</code></td></tr>
+    <tr><td><code>onClick</code></td><td><code>click</code></td></tr>
+    <tr><td><code>onHover</code></td><td><code>hover</code></td></tr>
+    <tr><td><code>onAnnotationClick</code></td><td><code>annotationclick</code></td></tr>
+    <tr><td><code>onPageChange</code></td><td><code>pagechange</code></td></tr>
+    <tr><td><code>onZoomChange</code></td><td><code>zoomchange</code></td></tr>
+    <tr><td><code>onScroll</code></td><td><code>scroll</code></td></tr>
+    <tr><td><code>onRender</code></td><td><code>render</code></td></tr>
+    <tr><td><code>onDocumentChange</code></td><td><code>documentchange</code></td></tr>
+    <tr><td><code>onEdit</code></td><td><code>edit</code></td></tr>
+    <tr><td><code>onError</code></td><td><code>error</code></td></tr>
+  </tbody>
+</table>
+
+Il componente crea il visualizzatore dopo il suo primo render, quindi fino
+ad allora la ref è `null`, e lo distrugge quando viene smontato.
+
+## L’editor di pagina
+
+```ts
+createPageEditor(container: HTMLElement, options: PageEditorOptions): Promise<PageEditor>
+```
+
+`postext-viewer/editor`. La promise si risolve quando i font sono pronti e
+la prima impaginazione è sulla pagina; viene rifiutata quando una delle due
+cose fallisce, e allora il worker proprio dell’editor viene fermato.
+[L’editor di pagina](/it/docs/integration-page-editor) è la guida.
+
+### `PageEditorOptions`
+
+<table>
+  <thead>
+    <tr>
+      <th>Opzione</th>
+      <th>Tipo</th>
+      <th>Predefinito</th>
+      <th>Che cosa fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>obbligatoria</td>
+      <td>Il Markdown del capitolo.</td>
+    </tr>
+    <tr>
+      <td><code>config</code></td>
+      <td><code>PostextConfig</code></td>
+      <td>obbligatoria</td>
+      <td>Come viene composto. I suoi font li carica l’applicazione ospite.</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td><code>Resource[]</code></td>
+      <td>nessuno</td>
+      <td>Le risorse del capitolo.</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td><code>PrepareFontsOptions</code></td>
+      <td>nessuno</td>
+      <td>Ciò che accetta <code>prepareFonts</code> di <code>postext</code> (un <code>resolve</code> per i file dei font, altre <code>faces</code>). Preparati prima della prima impaginazione, dopo <code>setConfig</code>, e quando si digita un carattere che nessun testo precedente aveva. Non usato con <code>layout</code>.</td>
+    </tr>
+    <tr>
+      <td><code>worker</code></td>
+      <td><code>LayoutWorkerHandle</code></td>
+      <td>un worker proprio</td>
+      <td>Un worker di impaginazione che l’applicazione ospite ha già in esecuzione (<code>createLayoutWorker</code> di <code>postext/worker</code>). L’editor fa le sue build con una <code>tapesKey</code> propria.</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td><code>(content: PostextContent, config: PostextConfig) =&gt; Promise&lt;VDTDocument&gt; | VDTDocument</code></td>
+      <td>nessuno</td>
+      <td>L’impaginazione propria dell’applicazione ospite, al posto di un worker. Il contenuto che riceve chiede l’impaginazione per la modifica (<code>editing: true</code>).</td>
+    </tr>
+    <tr>
+      <td><code>ahead</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Un tasto che lascia il suo paragrafo sulle stesse righe viene impaginato nel thread della pagina e mostrato subito (<code>createLayoutAhead</code>), poi confermato dall’impaginazione. Falso: ogni tasto aspetta la sua impaginazione.</td>
+    </tr>
+    <tr>
+      <td><code>viewer</code></td>
+      <td><code>Omit&lt;ViewerOptions, 'document' | 'markdown' | 'editable' | 'controlledSelection'&gt;</code></td>
+      <td>nessuno</td>
+      <td>Le altre opzioni del visualizzatore.</td>
+    </tr>
+    <tr>
+      <td><code>syntax</code></td>
+      <td><code>'text' | 'markdown'</code></td>
+      <td><code>'text'</code></td>
+      <td>Come si legge il testo digitato e incollato (<code>applyEdit</code>).</td>
+    </tr>
+    <tr>
+      <td><code>parse</code></td>
+      <td><code>Omit&lt;ParseOptions, 'editing'&gt;</code></td>
+      <td>nessuno</td>
+      <td>Come l’impaginazione legge il Markdown, dove si scosta dai valori predefiniti.</td>
+    </tr>
+    <tr>
+      <td><code>onEdit</code></td>
+      <td><code>(event: ViewerEditEvent) =&gt; void</code></td>
+      <td>nessuno</td>
+      <td>Riceve ogni modifica prima che venga applicata; <code>preventDefault()</code> la rifiuta.</td>
+    </tr>
+    <tr>
+      <td><code>historyGroupMs</code></td>
+      <td><code>number</code></td>
+      <td><code>1000</code></td>
+      <td>Digitazione e cancellazione restano un solo passo di annullamento finché tra due modifiche non passano più di questi ms.</td>
+    </tr>
+    <tr>
+      <td><code>historyLimit</code></td>
+      <td><code>number</code></td>
+      <td><code>500</code></td>
+      <td>I passi di annullamento conservati.</td>
+    </tr>
+  </tbody>
+</table>
+
+### L’handle `PageEditor`
+
+<table>
+  <thead>
+    <tr>
+      <th>Membro</th>
+      <th>Tipo o risposta</th>
+      <th>Che cos’è o che cosa fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td><code>PostextViewer</code></td>
+      <td>Il visualizzatore in cui stanno le pagine: il suo zoom, i suoi livelli, i suoi eventi.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>Il testo com’è adesso, che può essere una modifica più avanti delle pagine.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>La selezione in <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>, <code>canRedo</code></td>
+      <td><code>boolean</code></td>
+      <td>Se c’è un passo da annullare o da ripetere.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown, options?: &#123; selection?: CaretInput | number | null; history?: 'reset' | 'keep' &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>Sostituisce il testo. La cronologia ricomincia, a meno che <code>history: 'keep'</code> registri il cambiamento come un passo.</td>
+    </tr>
+    <tr>
+      <td><code>setConfig(config, resources?)</code></td>
+      <td><code>void</code></td>
+      <td>Compone di nuovo lo stesso testo con un altro progetto o con altre risorse.</td>
+    </tr>
+    <tr>
+      <td><code>apply(edit)</code></td>
+      <td><code>boolean</code></td>
+      <td>Applica una modifica come se l’avesse fatta la persona (il grassetto di una barra degli strumenti: <code>&#123; inputType: 'formatBold' &#125;</code>); senza un <code>range</code>, la selezione. Falso quando non cambia nulla.</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code>, <code>redo()</code></td>
+      <td><code>boolean</code></td>
+      <td>Un passo indietro o avanti; falso quando non ce n’è.</td>
+    </tr>
+    <tr>
+      <td><code>settled()</code></td>
+      <td><code>Promise&lt;void&gt;</code></td>
+      <td>Si risolve quando le pagine mostrano il testo com’è adesso.</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>Aggiunge un gestore di <code>PageEditorEvents</code>.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td><code>void</code></td>
+      <td>Distrugge il visualizzatore, e il worker quando è quello proprio dell’editor.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `PageEditorEvents` e `PageEditorChange`
+
+<table>
+  <thead>
+    <tr>
+      <th>Evento</th>
+      <th>Quando</th>
+      <th>Contenuto</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>change</code></td>
+      <td>Il testo è cambiato: una modifica, un annulla o un ripeti, <code>setMarkdown</code>. Emesso prima della sua impaginazione.</td>
+      <td><code>PageEditorChange</code></td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td>Le pagine mostrano il testo: dopo ogni impaginazione che lo raggiunge. Scrivi qui nel DOM della pagina dell’applicazione ospite, non su <code>change</code>.</td>
+      <td><code>&#123; document: VDTDocument; markdown: string &#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>Un’impaginazione è fallita; il testo resta e la modifica successiva impagina di nuovo.</td>
+      <td><code>&#123; error: unknown &#125;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Campo di <code>PageEditorChange</code></th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>Il testo dopo il cambiamento.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>La selezione dopo il cambiamento.</td>
+    </tr>
+    <tr>
+      <td><code>inputType</code></td>
+      <td><code>string</code></td>
+      <td>Che cosa l’ha cambiato: il nome di un input, <code>historyUndo</code>, <code>historyRedo</code>, oppure <code>set</code> per <code>setMarkdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>map</code></td>
+      <td><code>OffsetMap</code></td>
+      <td>Dove sono finiti gli offset del testo di prima, per <code>mapOffset</code> di <code>postext/annotate</code>: annotazioni, ancore, altri cursori.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Il componente `<PageEditor>`
+
+`postext-viewer/editor/react` esporta `PageEditor`, la cui ref è l’handle
+`PageEditor` (`null` finché la prima impaginazione non è sulla pagina). Le
+sue props, `PageEditorProps`, sono tutte le opzioni di `PageEditorOptions` e
+inoltre:
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>className</code>, <code>style</code></td>
+      <td><code>string</code>, <code>CSSProperties</code></td>
+      <td>Sul <code>div</code> contenitore, che ha <code>position: relative</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onChange</code></td>
+      <td><code>(change: PageEditorChange) =&gt; void</code></td>
+      <td>L’evento <code>change</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onLayout</code></td>
+      <td><code>(event: &#123; document, markdown &#125;) =&gt; void</code></td>
+      <td>L’evento <code>layout</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onError</code></td>
+      <td><code>(event: &#123; error: unknown &#125;) =&gt; void</code></td>
+      <td>L’evento <code>error</code>, e il fallimento nella creazione dell’editor.</td>
+    </tr>
+    <tr>
+      <td><code>onReady</code></td>
+      <td><code>(editor: PageEditor) =&gt; void</code></td>
+      <td>L’editor è stato creato e le sue prime pagine sono impaginate.</td>
+    </tr>
+  </tbody>
+</table>
+
+Una prop `markdown` diversa dal testo dell’editor lo sostituisce (la
+cronologia ricomincia); tieni la prop allineata da `onChange`. Un nuovo
+`config` o nuove `resources` vanno a `setConfig`. Le altre opzioni vengono
+lette una volta sola, quando l’editor viene creato.
+
+## postext-viewer/markdown
+
+```ts
+applyEdit(markdown: string, edit: MarkdownEdit, options?: ApplyEditOptions): AppliedEdit | null
+escapeText(text: string): string
+escapeLine(text: string): string
+```
+
+`applyEdit` scrive una modifica nel Markdown di un capitolo, come la
+prenderebbe un word processor. Restituisce `null` quando la modifica non
+cambia nulla: un Backspace all’inizio del testo, o un input che non è un
+cambiamento del testo, come `historyUndo`. È una funzione pura e non ha
+bisogno di un browser. `escapeText` scrive un testo come Markdown che dentro
+una riga si legge come quel testo; `escapeLine` scrive una riga come un
+paragrafo a sé, applicando l’escape anche al suo marcatore iniziale.
+[Modifica sulla
+pagina](/it/docs/integration-editing#le-modifiche-nel-markdown-applyedit) dà
+degli esempi.
+
+<table>
+  <thead>
+    <tr>
+      <th>Input</th>
+      <th>Che cosa fa <code>applyEdit</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>insertText</code>, <code>insertReplacementText</code>, <code>insertFromPaste</code>, <code>insertFromDrop</code>, <code>insertFromYank</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code></td>
+      <td>Sostituisce l’intervallo con il testo, con l’escape dove il Markdown leggerebbe una sintassi (a meno di <code>syntax: 'markdown'</code>). Ogni fine riga di un testo incollato è un Invio.</td>
+    </tr>
+    <tr>
+      <td><code>insertParagraph</code></td>
+      <td>Divide un paragrafo in due; in un elenco apre la voce successiva, e una voce vuota esce dall’elenco; un titolo tiene ciò che sta prima del cursore; un paragrafo vuoto che chiude un riquadro ne esce.</td>
+    </tr>
+    <tr>
+      <td><code>insertLineBreak</code></td>
+      <td>Un’interruzione che resta nel blocco.</td>
+    </tr>
+    <tr>
+      <td><code>deleteContentBackward</code>, <code>deleteContentForward</code>, <code>deleteWordBackward</code>, <code>deleteWordForward</code>, <code>deleteSoftLineBackward</code>, <code>deleteSoftLineForward</code>, <code>deleteHardLineBackward</code>, <code>deleteHardLineForward</code>, <code>deleteContent</code>, <code>deleteByCut</code>, <code>deleteByDrag</code></td>
+      <td>Toglie l’intervallo, lasciando chiusi i marcatori, e unisce ciò che resta del suo ultimo blocco al primo. Un intervallo che è il solo cursore prende l’unità che l’input indica. Un Backspace che non toglie testo trasforma una voce di elenco, un titolo o una citazione in un paragrafo, poi lo unisce al blocco precedente.</td>
+    </tr>
+    <tr>
+      <td><code>formatBold</code>, <code>formatItalic</code></td>
+      <td>Mette il marcatore sull’intervallo, oppure lo toglie quando tutto l’intervallo lo ha già.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo e campo</th>
+      <th>Tipo</th>
+      <th>Significato</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>MarkdownEdit.inputType</code></td>
+      <td><code>string</code></td>
+      <td>Il nome dell’input, come sopra.</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.range</code></td>
+      <td><code>TextRange</code></td>
+      <td>Il Markdown che la modifica sostituisce.</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.text</code></td>
+      <td><code>string</code> (facoltativo)</td>
+      <td>Il testo digitato, composto o incollato.</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.dataTransfer</code></td>
+      <td><code>Pick&lt;DataTransfer, 'getData'&gt; | null</code> (facoltativo)</td>
+      <td>Letto per il suo <code>text/plain</code> quando manca <code>text</code>.</td>
+    </tr>
+    <tr>
+      <td><code>ApplyEditOptions.syntax</code></td>
+      <td><code>'text' | 'markdown'</code></td>
+      <td><code>'text'</code> (predefinito): al testo digitato si applica l’escape, così si legge come è stato digitato. <code>'markdown'</code>: scritto così come arriva.</td>
+    </tr>
+    <tr>
+      <td><code>ApplyEditOptions.parse</code></td>
+      <td><code>Omit&lt;ParseOptions, 'editing'&gt;</code></td>
+      <td>Come l’impaginazione dell’applicazione ospite legge il Markdown (<code>fences</code>, <code>indentedCode</code>, <code>scores</code>, <code>plusUnderline</code>).</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.markdown</code></td>
+      <td><code>string</code></td>
+      <td>Il Markdown dopo la modifica.</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.selection</code></td>
+      <td><code>&#123; anchor: number; focus: number; affinity: CaretAffinity &#125;</code></td>
+      <td>Dove sta il cursore dopo, nella forma in cui lo accetta il <code>caret</code> di <code>setDocument</code>.</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.edits</code></td>
+      <td><code>TextEdit[]</code></td>
+      <td>Il cambiamento come sostituzioni del Markdown di prima, in ordine.</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.map</code></td>
+      <td><code>OffsetMap</code></td>
+      <td>Dove sono finiti gli offset del Markdown di prima, per <code>mapOffset</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Cronologia
+
+```ts
+createHistory(options?: { groupMs?: number; limit?: number }): History
+groupOf(inputType: string): string | null
+```
+
+`postext-viewer/editor` esporta la cronologia che usa l’editor di pagina,
+per un’applicazione ospite che applica da sé le modifiche e vuole lo stesso
+annullamento. È pura: il tempo lo passa l’applicazione ospite.
+
+```js
+import { applyEdit } from 'postext-viewer/markdown';
+import { createHistory } from 'postext-viewer/editor';
+
+const history = createHistory({ groupMs: 1000, limit: 500 });
+
+viewer.on('edit', (e) => {
+  if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
+    const state = e.inputType === 'historyUndo' ? history.undo() : history.redo();
+    if (state) show(state.markdown, state.selection); // la nuova impaginazione propria dell’applicazione ospite
+    return;
+  }
+  const done = applyEdit(markdown, e);
+  if (!done) return;
+  history.push({ markdown, selection: viewer.caret }, { markdown: done.markdown, selection: done.selection }, e.inputType, performance.now());
+  show(done.markdown, done.selection);
+});
+viewer.on('caretchange', ({ source }) => { if (source !== 'api') history.seal(); });
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Membro</th>
+      <th>Tipo o risposta</th>
+      <th>Che cosa fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>push(before, after, inputType, now)</code></td>
+      <td><code>void</code></td>
+      <td>Registra un cambiamento da un <code>HistoryState</code> a un altro. <code>now</code> è un tempo in ms.</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code></td>
+      <td><code>HistoryState | null</code></td>
+      <td>Lo stato a cui tornare; <code>null</code> quando non ce n’è.</td>
+    </tr>
+    <tr>
+      <td><code>redo()</code></td>
+      <td><code>HistoryState | null</code></td>
+      <td>Lo stato che un annullamento ha lasciato; <code>null</code> quando non è stato annullato nulla.</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>, <code>canRedo</code></td>
+      <td><code>boolean</code></td>
+      <td>Se c’è un passo.</td>
+    </tr>
+    <tr>
+      <td><code>seal()</code></td>
+      <td><code>void</code></td>
+      <td>Il cambiamento successivo comincia un passo a sé: il cursore è stato spostato, il testo è stato impostato dall’esterno.</td>
+    </tr>
+    <tr>
+      <td><code>clear()</code></td>
+      <td><code>void</code></td>
+      <td>Dimentica tutti i passi.</td>
+    </tr>
+  </tbody>
+</table>
+
+`HistoryState` è `{ markdown: string; selection: ViewerCaret | null }`.
+
+`groupOf` nomina il tipo di passo a cui un input si unisce: `insertText` è
+`'type'`, `insertCompositionText` e `insertFromComposition` sono
+`'compose'`, `deleteContentBackward` è `'back'`, `deleteContentForward` è
+`'forward'`, e qualsiasi altro input è `null`, un passo a sé. Un
+cambiamento si unisce all’ultimo passo quando entrambi sono dello stesso
+tipo, parte dal testo e dal cursore che l’ultimo ha lasciato, da allora non
+è stato annullato nulla e dall’ultimo cambiamento non sono passati più di
+`groupMs` (1000). Una composizione si unisce per quanto tempo duri, e
+`insertFromComposition` chiude il suo passo. Una composizione che finisce
+sul testo da cui era partita non lascia alcun passo. Un annullamento chiude
+il passo che ha ripercorso. Oltre `limit` passi (500, almeno 1) se ne vanno
+i più vecchi.
+
+## Tipi
+
+Ogni tipo esportato, per punto d’ingresso («principale» è `postext-viewer`).
+I tipi di `postext` (`TextRange`, `TextRect`, `CaretLine`, `CaretAffinity`,
+`VDTDocument`, `VDTPage`, `RenderPageOptions`, `TextGeometryOptions`,
+`LayoutAheadPaint`, `PostextConfig`, `PostextContent`, `Resource`,
+`ParseOptions`, `PrepareFontsOptions`) e di `postext/annotate`
+(`Annotation`, `AnnotationKind`, `AnnotationLayoutOptions`, `OffsetMap`,
+`TextEdit`) sono descritti in
+[Il testo sulla pagina](/it/docs/integration-geometry),
+[Ancore e modifiche](/it/docs/integration-anchors) e
+[Segni di annotazione](/it/docs/integration-marks); `LayoutWorkerHandle`
+viene da `postext/worker`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Punto d’ingresso</th>
+      <th>Che cos’è</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>PostextViewer</code></td><td>principale</td><td>L’handle del visualizzatore.</td></tr>
+    <tr><td><code>ViewerOptions</code>, <code>ViewerLiveOptions</code>, <code>ViewerEditOptions</code></td><td>principale</td><td>Ciò che accettano <code>createViewer</code> e <code>setOptions</code>; le opzioni di modifica.</td></tr>
+    <tr><td><code>ViewerEditing</code></td><td>principale</td><td><code>editable</code> e <code>setPendingSelection</code> dell’handle.</td></tr>
+    <tr><td><code>ViewerZoom</code></td><td>principale</td><td><code>number | 'fit-width' | 'fit-page'</code>.</td></tr>
+    <tr><td><code>ViewerLayer</code>, <code>LayerPageInfo</code></td><td>principale</td><td>Un livello dell’applicazione ospite e ciò che riceve.</td></tr>
+    <tr><td><code>ViewerLabels</code></td><td>principale</td><td>Le etichette, con tutte le chiavi presenti.</td></tr>
+    <tr><td><code>ViewerEvents</code>, <code>ViewerEditEvents</code></td><td>principale</td><td>Dai nomi degli eventi ai loro contenuti.</td></tr>
+    <tr><td><code>ViewerPointerEvent</code>, <code>ViewerPressEvent</code>, <code>ViewerDoubleClickEvent</code></td><td>principale</td><td>I contenuti degli eventi del puntatore.</td></tr>
+    <tr><td><code>ViewerCancelable</code></td><td>principale</td><td><code>preventDefault()</code> e <code>defaultPrevented</code>.</td></tr>
+    <tr><td><code>ViewerSelectionEvent</code>, <code>ViewerSelectionRequest</code></td><td>principale</td><td>I contenuti degli eventi di selezione.</td></tr>
+    <tr><td><code>ViewerSource</code></td><td>principale</td><td><code>'pointer' | 'keyboard' | 'api'</code>.</td></tr>
+    <tr><td><code>ViewerCaret</code></td><td>principale</td><td><code>&#123; anchor: number; focus: number; affinity: CaretAffinity &#125;</code>.</td></tr>
+    <tr><td><code>CaretInput</code></td><td>principale</td><td><code>&#123; anchor?: number; focus: number; affinity?: CaretAffinity &#125;</code>: se manca, <code>anchor</code> è il <code>focus</code> e l’affinità è <code>'downstream'</code>.</td></tr>
+    <tr><td><code>ViewerCaretEvent</code></td><td>principale</td><td>Il contenuto di <code>caretchange</code>.</td></tr>
+    <tr><td><code>ViewerDocumentEvent</code>, <code>SetDocumentOptions</code></td><td>principale</td><td>Una nuova impaginazione e ciò che ha fatto.</td></tr>
+    <tr><td><code>RevealOptions</code></td><td>principale</td><td>Come scorrono le chiamate che mostrano un punto.</td></tr>
+    <tr><td><code>ViewerScrollPosition</code>, <code>ViewerScrollEvent</code></td><td>principale</td><td>Dove si trova la vista.</td></tr>
+    <tr><td><code>ViewerZoomSource</code></td><td>principale</td><td><code>'keyboard' | 'wheel' | 'api' | 'resize'</code>.</td></tr>
+    <tr><td><code>ViewerErrorEvent</code></td><td>principale</td><td>Il contenuto di <code>error</code>.</td></tr>
+    <tr><td><code>ViewerEditEvent</code></td><td>principale</td><td>Il contenuto di <code>edit</code>.</td></tr>
+    <tr><td><code>PostextViewerProps</code></td><td><code>/react</code></td><td>Le props del componente.</td></tr>
+    <tr><td><code>PageEditor</code>, <code>PageEditorOptions</code>, <code>PageEditorChange</code>, <code>PageEditorEvents</code></td><td><code>/editor</code></td><td>L’editor di pagina.</td></tr>
+    <tr><td><code>History</code>, <code>HistoryState</code></td><td><code>/editor</code></td><td>La cronologia.</td></tr>
+    <tr><td><code>PageEditorProps</code></td><td><code>/editor/react</code></td><td>Le props del componente.</td></tr>
+    <tr><td><code>MarkdownEdit</code>, <code>ApplyEditOptions</code>, <code>AppliedEdit</code></td><td><code>/markdown</code></td><td>Ciò che <code>applyEdit</code> accetta e restituisce.</td></tr>
+  </tbody>
+</table>

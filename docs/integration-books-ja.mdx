@@ -1,0 +1,633 @@
+{/* docs/integration-books-ja.mdx */}
+
+export const metadata = {
+  title: '連携：本の読み込み',
+  sidebarTitle: '本の読み込み',
+  description: 'ホストの保管場所から組まれた文書へ、そしてその逆へ。Markdownと設定、.postextバンドル（openBundle、loadBundleFonts、registerBundleImages、buildBundle、layOutChapter）、フォントと画像、本の章（continuation、outline、pageIndexOffset、ownChapter）、ワーカーでのレイアウト（createLayoutWorker、進捗、統計、取り消し、tapesKey）、キャッシュ、保存するもの、エンジンの更新（configVersion、migrateConfig）、言語',
+  lang: 'ja',
+  lastUpdated: '2026-12-07',
+  readingTime: '24分',
+  order: 58,
+  parent: 'integration',
+  plainSummary: "このページは開発者向けです。本を自分のデータベースに保管しているシステムが、それをページにする方法を説明します。各章のテキスト、デザインの設定、フォント、画像を扱います。本の章がページ番号や目次とともにどう続いていくかを示します。人が打っている間も画面が素早く動くように、処理を裏で行う方法を示します。何を保存すればよいか、Postextを更新したあとも古い本の見た目を保つにはどうするかも説明します。",
+};
+
+# 本の読み込み
+
+**ホストは本を、Markdownファイル、設定、画像、フォントとして保管します。Postextはそれを章ごとに1つの組まれた文書にし、章のテキストが変わるたびにその章を組み直します。**
+
+この章のほかのページはどれも、組まれた文書、つまり`buildDocument`が返す`VDTDocument`から話を始めます。このページは、ホストの保管場所からそこまでの道筋と、人が本の作業をしている間その文書を最新に保つ方法を説明します。
+
+<table>
+  <thead>
+    <tr>
+      <th>ホストが保管するもの</th>
+      <th>渡す先</th>
+      <th>節</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>章ごとに1つのMarkdownファイルと、本の設定</td>
+      <td><code>buildDocument(&#123; markdown, resources &#125;, config)</code></td>
+      <td><a href="#markdownと設定">Markdownと設定</a></td>
+    </tr>
+    <tr>
+      <td><code>.postext</code>ファイル</td>
+      <td><code>openBundle</code>、続いて<code>buildBundle</code></td>
+      <td><a href="#バンドル">バンドル</a></td>
+    </tr>
+    <tr>
+      <td>フォントファイルと画像</td>
+      <td><code>prepareFonts</code>、<code>registerResourceImage</code></td>
+      <td><a href="#フォントと画像">フォントと画像</a></td>
+    </tr>
+    <tr>
+      <td>多くの章からなる本</td>
+      <td><code>buildBundle</code>、または<code>continuation</code>と<code>outline</code>を添えた1章</td>
+      <td><a href="#本の章">本の章</a></td>
+    </tr>
+    <tr>
+      <td>人が書いている章</td>
+      <td><code>createLayoutWorker().build(…, &#123; tapesKey &#125;)</code></td>
+      <td><a href="#ワーカーでのレイアウト">ワーカーでのレイアウト</a></td>
+    </tr>
+  </tbody>
+</table>
+
+[プログラムからの利用](/ja/docs/configuration-programmatic-usage)と[バンドル](/ja/docs/configuration-bundles)が、すべての呼び出しを詳しく説明しています。このページは、それらをホストが使う順に並べたものです。
+
+## Markdownと設定
+
+文書は二つの値から組まれます。コンテンツと設定です。
+
+```js
+import { buildDocument } from 'postext';
+
+const doc = buildDocument(
+  { markdown, resources },          // コンテンツ：1つの章
+  config,                           // 設定：本のデザイン
+);
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>コンテンツのフィールド</th>
+      <th>中身</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td>章のテキスト。front matterも含む。エンジンとビューアーが知らせるオフセットは、すべてこの文字列で数える。</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td>テキストが埋め込む（<code>::resource&#123;id="…"&#125;</code>）か参照する（<code>:ref&#123;id="…"&#125;</code>）図と表。画像は<code>bitmap.fileId</code>か<code>svg.fileId</code>でファイルを指定し、大きさをピクセルで与える。</td>
+    </tr>
+    <tr>
+      <td><code>metadata</code></td>
+      <td>タイトル、著者など。柱とPDFに使う。章自身のfront matterがこれより優先される。</td>
+    </tr>
+    <tr>
+      <td><code>continuation</code></td>
+      <td>この章より前の章が残したもの。ページ、ページ番号、見出しとリソースのカウンター。<a href="#本の章">本の章</a>を参照。</td>
+    </tr>
+    <tr>
+      <td><code>outline</code></td>
+      <td>本の見出しと索引の印、そのページ。目次や索引を印刷する章のため。</td>
+    </tr>
+    <tr>
+      <td><code>editing</code></td>
+      <td>人がページの上で書く章なら<code>true</code>。すべての空白にキャレットの止まる位置ができ、空の段落もブロックになる。それらを含まないテキストは、このオプションがないときと同じように組まれる。<a href="/ja/docs/integration-editing#打ったものには場所がある編集用のレイアウト">編集用のレイアウト</a>を参照。</td>
+    </tr>
+  </tbody>
+</table>
+
+設定は`PostextConfig`です。その一部だけでもよく、残りはエンジンの既定値になります。ホストは、デザインエディターやSandboxが書いたとおりにオブジェクトを保存し、本のすべてのレイアウトに渡します。すべてのフィールドは[設定](/ja/docs/configuration)のページで説明しています。
+
+`buildDocument`は呼び出したスレッドで動き、章を組み終えてから戻ります。誤った参照や不明なスタイルがあっても止まりません。代わりのものを使い、それを`doc.contentWarnings`に記録します。各項目は`kind`を持ち、コンテンツに関する種類ではMarkdownの範囲（`sourceStart`、`sourceEnd`）とページも持ちます。フォントセットが用意できなかったフェイスは`fontFallback`の項目になります。ホストは、Sandboxのチェックと同じように、これらをテキストの隣に表示します。種類の一覧は[文書の中の警告](/ja/docs/configuration-programmatic-usage#文書の中の警告)にあります。
+
+**オフセット**。これらのページの範囲は、渡したときの`markdown`文字列のUTF-16コード単位で数えます。front matterも数え、改行の前の`\r`も数え、基本多言語面の外の文字（絵文字、まれな漢字）は2と数えます。テキストは組んだときのまま保存してください。保存の際に改行コードやUnicodeの正規化を変えるホストは、変えた箇所より後ろのオフセットをすべて動かしてしまいます。変えるなら取り込みの時に1回だけ、アンカーを作る前に行います。
+
+## バンドル
+
+`.postext`ファイルは、1冊の本全体を1つのzipにしたものです。マニフェスト`preset.json`、章ごとに1つのMarkdownファイル、画像、フォントファイルが入っています。Sandbox、コマンドライン、エージェントスキルがこれを読み書きします。ホストはファイルをそのまま保存してもよく、一度開いてその部品を自分のテーブルに保管してもかまいません。
+
+```js
+import { openBundle, loadBundleFonts, registerBundleImages, buildBundle } from 'postext';
+
+const bundle = await openBundle(await file.arrayBuffer(), { locale: 'en' });
+await loadBundleFonts(bundle);      // バンドルのフェイスをdocument.fontsとフォントレジストリへ
+await registerBundleImages(bundle); // バンドルの画像を、canvas用にデコードして
+
+const docs = buildBundle(bundle);   // 章ごとに1つのVDTDocument、本の順に
+```
+
+<table>
+  <thead>
+    <tr>
+      <th><code>openBundle</code>の結果のフィールド</th>
+      <th>中身</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>chapters</code></td>
+      <td>章ごとの<code>&#123; title, file, markdown &#125;</code>、本の順。各章のオフセットはその<code>markdown</code>で数える。</td>
+    </tr>
+    <tr>
+      <td><code>config</code></td>
+      <td><code>buildDocument</code>にそのまま渡せる設定。版の言語が適用され、<code>customFonts</code>がバンドル自身のフォントファイルを指す。古いエンジンが書いたマニフェストは<code>migrateConfig</code>を通して読む（<a href="#エンジンの更新">エンジンの更新</a>を参照）。</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td>リソース。読んだ言語のキャプション付き。</td>
+    </tr>
+    <tr>
+      <td><code>files</code></td>
+      <td>zipのすべてのファイルを、そのパスで。リソースの<code>fileId</code>はそのパスなので、<code>bundle.files.get(fileId)</code>でバイト列が得られる。</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td>フェイスごとに1項目：<code>&#123; family, weight, style, format, file, bytes &#125;</code>。</td>
+    </tr>
+    <tr>
+      <td><code>locale</code>、<code>locales</code></td>
+      <td>読んだ言語と、本が持つすべての言語。</td>
+    </tr>
+    <tr>
+      <td><code>start</code></td>
+      <td>本がより長い本の一部であるときに始まる位置（58ページ、第4章）。<code>buildBundle</code>は最初の章をそこから組む。</td>
+    </tr>
+    <tr>
+      <td><code>warnings</code></td>
+      <td>読めなかったもの。zipにないフォントファイル、見つからない印刷用マスター。</td>
+    </tr>
+  </tbody>
+</table>
+
+`openBundle`は、バイト列がzipでないとき、有効な`preset.json`がないとき、マニフェストが指定する章や画像が見つからないときに例外を投げます。
+
+`createBundle({ name, chapters, config, resources, files })`は、ホスト自身のレコードからファイルを書き出します。書き出しや、Sandboxやコマンドラインへの受け渡しに使います。その`bytes`が`.postext`ファイルです。
+
+`layOutChapter(job, context)`は、`buildBundle`が各章に対して行う手順です。章を自分のワーカーに振り分けるホスト（`buildBundleParallel`）が使います。すべてのフィールド、多言語の本、デザインのバンドル、低レベルのコーデックは[バンドル](/ja/docs/configuration-bundles)にあります。
+
+## フォントと画像
+
+### レイアウトのためのフォント
+
+レイアウトは、実行した時点でフォントセットにあるフェイスで各語を計測します。読み込まれていないフェイスは代替フォントとして計測され、行はそのフォントに合わせて改行されます。あとで本来のフェイスでページを描くと、テキストが行長からはみ出したり、手前で止まったりします。最初のレイアウトの前に、すべてのフェイスを読み込んでください。
+
+`prepareFonts(content, config, options)`は、設定とそのテキストが求めるフェイスを読み込みます。本文、見出し、リスト、囲み、表、柱などを、設定が使うそれぞれのウェイトと傾きで、テキストが含む文字の分だけ読み込みます。ページが宣言しているフェイス（`@font-face`規則、追加済みの`FontFace`）は、フォントセットを通して読み込みます。ページが宣言していないフェイスは`resolve`に問い合わせ、`resolve`はファイルを返します。
+
+```js
+import { prepareFonts, buildDocument } from 'postext';
+
+// ホスト独自のフォント置き場：フェイスのURL（またはバイト列）、なければnull。
+async function resolve(family, weight, style) {
+  return `/fonts/${family.replaceAll(' ', '')}-${weight}-${style}.woff2`;
+}
+
+const report = await prepareFonts({ markdown, resources }, config, { resolve });
+// report.loaded、report.missing、report.synthesized：{ family, weight, style }[]
+const doc = buildDocument({ markdown, resources }, config);
+```
+
+`resolve(family, weight, style, { text, codePoints })`は、複数のファイル（フェイスの`unicode-range`のスライス）を返してもかまいません。スライスで配信されるファミリー、たとえばGoogle FontsやFontsourceの中国語、日本語、アラビア文字のファミリーは、テキストが必要とするスライスだけを読み込みます。`buildDocumentWithFonts(content, config, { resolve })`はフェイスを準備してテキストを組み、ページが必要としていたとわかったフェイスを読み込んで、もう一度組みます。リゾルバーの取り決め、レポート、数字のスタイルは[レイアウトの前にフォントを読み込む](/ja/docs/configuration-programmatic-usage#レイアウトの前にフォントを読み込む)にあります。
+
+バンドルは自分のフェイスを持っています。`loadBundleFonts(bundle)`は、それを`document.fonts`とエンジンのフォントレジストリに加えます。バンドルが名前を挙げているのに持っていないファミリー（Google Fontsから来ることを前提にしたもの）は、ホストが`prepareFonts`で読み込む必要があります。
+
+あとから届くフェイス（いま打った文字のためのスライス、ページが使うとわかったウェイト）は、次のレイアウトが拾います。`onFontsChanged`はそれが起きたことをホストに知らせるので、ホストは章を組み直せます。
+
+```js
+import { onFontsChanged } from 'postext';
+
+const off = onFontsChanged((families) => relayout()); // ホスト独自の関数
+```
+
+### レイアウトワーカーのフォント
+
+ワーカーは自分のフォントセットを持っています。そこにあるのは、送られたフェイスとシステムにインストールされたフォントで、ページのWebフォントは一つもありません。ワーカーが持たないファミリーのテキストは代替フォントで計測されます。ワーカーのクライアントはファミリーごとに1回コンソールに警告を出し、ビルドの統計は`missingFonts`にそれを挙げます。
+
+`worker.prepareFonts(content, config, options)`は、ページで`prepareFonts`を実行し、フォントレジストリで見つけたすべてのフェイスのファイルをワーカーに送ります。リゾルバーのファイル、バンドルのフェイス、そしてページがファイルを読める場合はページ自身の`@font-face`規則です。バイト列を手元に持っているホストは、自分で送ります。
+
+```js
+await worker.registerFonts([
+  { family: 'EB Garamond', weight: 400, style: 'normal', buffer: regularBytes },
+  { family: 'EB Garamond', weight: 400, style: 'italic', buffer: italicBytes },
+]);
+```
+
+`registerFonts`は各`buffer`を転送します。送ったあとホストの側は空になるので、手元に残すバイト列はコピーを送ってください。同じ名前のままファイルが変わるファミリーは、先に`unregisterFonts([family])`で外します。
+
+### 画像
+
+レイアウトは、画像の大きさをリソースから読みます。ピクセル単位の`bitmap.width`と`bitmap.height`、またはSVGの大きさです。画像そのものは要りません。描画にはデコードした画像が必要で、ページを描く前に、リソースの`fileId`で登録しておきます。
+
+```js
+import { registerResourceImage, registerSvgImage } from 'postext';
+
+// ビットマップ。
+const blob = await (await fetch(`/media/${fileId}`)).blob();
+registerResourceImage(fileId, await createImageBitmap(blob));
+
+// SVG：そのマークアップ。テキストが指定するフェイスを埋め込んで。
+await registerSvgImage('map.svg', svgText);
+```
+
+登録されていない画像は「Image」または「SVG」と書いた灰色の箱として描かれ、ページのほかの部分はいつもどおり描かれます。`registerBundleImages(bundle)`は、バンドルのすべての画像を登録します。画像は、エンジンのモジュールのコピーごとに、それを描くページの側で保持されます。レイアウトワーカーには要りません。ビューアーがページを描いたあとに届いた画像には、`viewer.repaint()`が必要です。
+
+## 本の章
+
+本は1章ずつ組まれます。各章は前の章から続きます。最初のページは前のページが残した側に置かれ、ページ番号は続き、最初の`#`見出しは次の章番号になり、図の番号も続きます。目次（`:::toc`）や索引（`:::index`）を印刷する章には、すべての章のページが必要です。
+
+### 本全体
+
+`buildBundle`は、開いたバンドルに限らず、`chapters`、`config`、`resources`を持つどんなオブジェクトに対してもこれをすべて行います。
+
+```js
+import { buildBundle, createBundleLayoutCache } from 'postext';
+
+const layoutCache = createBundleLayoutCache(); // 本が画面にある間ずっと保持する
+
+const docs = buildBundle(
+  { chapters: rows.map((row) => ({ markdown: row.markdown })), config, resources },
+  { layoutCache, onChapter: (index, doc) => progress(index) },
+);
+```
+
+- **本のメタデータ**。最初の章のfront matterが本のものになります。その`title`と`author`は、すべての章の柱と`doc.metadata`に届きます。後の章の冒頭にあるfront matterのブロックは読まれませんが、その文字はその章のオフセットに数えられます。
+- **目次と索引**。目次が印刷するページの表記が動いている間、本は最大3回まで組み直されます。
+- **変わったものだけ**。すべてのビルドに`layoutCache`を渡すと、入力が変わらなかった章は前のビルドから取られます。`layoutCache.stats.laidOut[i]`は、どの章を組んだかを示します。キャッシュはフォントを見ていないので、フェイスが変わったら新しいキャッシュを作ってください。
+- **スレッド**。`buildBundle`は呼び出したスレッドで動きます。ページが忙しくなってもかまわない場所（取り込み、書き出し、サーバー）か、ホスト自身のワーカーで呼んでください。`buildBundleParallel(book, { layOutChapters })`は、複数の章を同時に組む実行器から同じ文書を返します。ワーカーはホストが起動した数だけ使います。
+
+各文書は自分の位置を知っています。`doc.pageIndexOffset`は本の中でそれより前にあるページの数で、各ページの`pageLabel`はそこに印刷される番号です。
+
+### ビューアーに1章を表示する
+
+ビューアーが表示するのは1つの文書です。章`i`なら次のようにします。
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const viewer = createViewer(el, {
+  document: docs[i],
+  markdown: rows[i].markdown,
+  geometry: { ownChapter: i },          // 本の中での章の位置
+  spread: 'facing',                     // 本の綴じ方どおり、pageIndexOffsetでページを対にする
+  labels: { page: 'Page {label}' },     // 1から数えた数ではなく、印刷されたページ番号
+});
+```
+
+選択、押下、マークは、その章のMarkdownで数えます。テンプレートページで組んだ本のページには、流れによって別の章から運ばれてきたテキストが載ることがあります。そこではビューアーの`click`と`caretAt`がオフセットの隣に`chapter`を返し、`ownChapter`はどの番号が文書自身のファイルを指すかをエンジンに伝えます（[ページ上のテキスト](/ja/docs/integration-geometry)を参照）。アンカーのオフセットは別の章のファイルでは意味を持たないので、ホストはすべてのアンカーの隣に章を保存します。
+
+### 1章だけを組む
+
+人が1つの章の作業をしている間、ホストはその章だけを、ワーカーで何度も組みます。周りの本が与えるはずのものを、章に与えます。`continuation`と本の`outline`です。どちらも本全体のレイアウトから読み取ります。
+
+```js
+import { continuationAfter, contentOutline, outlineFromDoc } from 'postext';
+
+/** 章`i`が本のほかの部分から必要とするものを、`docs`から読み取る
+ *  （章ごとに1つの組まれた文書。buildBundleの結果）。 */
+function chapterContext(chapters, docs, config, resources, i) {
+  let counters;                // ここまでの章の終わりでのカウンター
+  let inherited;               // 章`i`が始まるときのカウンター
+  const outline = [];
+  chapters.forEach(({ markdown }, k) => {
+    if (k === i) inherited = counters;
+    outline.push(...outlineFromDoc(docs[k], contentOutline({ markdown, resources }, config, counters).outline));
+    counters = continuationAfter({ markdown, resources }, config, counters);
+  });
+  const before = docs[i - 1];
+  const last = before?.pages.at(-1);
+  const continuation = before && {
+    ...inherited,
+    pageIndexOffset: (before.pageIndexOffset ?? 0) + before.pages.length,
+    pageNumbering: { startAt: last.pageNumberValue + 1, format: last.pageNumberFormat },
+  };
+  return { continuation, outline, metadata: docs[0].metadata };
+}
+```
+
+- `continuationAfter(content, config, before)`は、レイアウトせずにテキストだけからカウンターを読み取ります。見出し、図と表、本を通して番号を振る脚注、開いている`:::part`です。章から章へとつないでいきます。
+- ページの側（`pageIndexOffset`、`pageNumbering`）は、前のページから得ます。章のページ数を変える編集は、それより後のすべての章が始まる側を動かすので、章の最後のページが変わったときは、ホストは本を組み直します（`layoutCache`があれば、動いたものだけ）。
+- `outline`は、目次を印刷する章だけでなく、単独で組むすべての章に渡してください。渡されなかった章は自分で見出しの一覧を作り、ページの表記が落ち着くまで組み直します。編集用のビルドでは、キーを打つたびに1パス増えることになります。
+- 総ページ数を印刷する本（`{bookTotalPages}`）は、continuationに`bookPageCount`も渡します。
+
+この関数は、流れが章のファイルをまたがない本を対象にしています。またぐ本（テキストが後の章で続くテンプレートページ）は、流れを受け渡す`buildBundle`で組みます。
+
+## ワーカーでのレイアウト
+
+章を初めて組むには0.1秒以上、本全体なら数秒かかります。ページのメインスレッドでは、その間、入力、スクロール、描画が止まります。`postext/worker`は、同じレイアウトをWeb Workerで実行します。
+
+```js
+import { createLayoutWorker } from 'postext/worker';
+
+const worker = createLayoutWorker();
+await worker.prepareFonts({ markdown, resources }, config, { resolve });
+
+const doc = await worker.build({ markdown, resources }, config);
+```
+
+`build(content, config, options)`は`buildDocument`と同じものを受け取り、同じ文書で解決します。ワーカーは生きている間ずっと計測キャッシュを持つので、段落を1つ変えたテキストの2回目のビルドでは、その段落だけを計測します。
+
+<table>
+  <thead>
+    <tr>
+      <th><code>build</code>のオプション</th>
+      <th>働き</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>signal</code></td>
+      <td><code>AbortSignal</code>。中止するとビルドは<code>AbortError</code>で拒否される。ワーカーは次のブロックでビルドを止め、まだ始まっていなければ捨てる。</td>
+    </tr>
+    <tr>
+      <td><code>onProgress</code></td>
+      <td>最大で80 msごとに<code>&#123; pass, blocks, totalBlocks, pages &#125;</code>で呼ばれる。配置のパス、全体のうち配置したブロック数、開いたページ数。</td>
+    </tr>
+    <tr>
+      <td><code>onStats</code></td>
+      <td>ビルドが解決する前に<code>&#123; passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? &#125;</code>で呼ばれる。</td>
+    </tr>
+    <tr>
+      <td><code>resourcesKey</code></td>
+      <td>リソースのリストの名前。同じキーのビルドはリストを1回だけ送り、ワーカーがそれを保持する。リストが変わったらキーを変える。</td>
+    </tr>
+    <tr>
+      <td><code>cacheKey</code></td>
+      <td>文書が依存するすべてのものの指紋。ワーカーは直近8つの文書をキーで保持し、同じ要求にはそこから答える。</td>
+    </tr>
+    <tr>
+      <td><code>tapesKey</code></td>
+      <td>編集中の文書の名前（章のid）。<a href="#変わり続ける章">変わり続ける章</a>を参照。</td>
+    </tr>
+  </tbody>
+</table>
+
+設定がワーカーに渡るのは1回だけです。クライアントは各ビルドの`config`を、最後に送ったものとJSONのテキストで比べ、同じであれば代わりに番号を送ります。ワーカーは自分が持っているオブジェクトで組みます。そのため、その場で書き換えた`config`も変更として認識され、もう一度送られます。JSONとして書けない`config`（循環を含むもの）は、ビルドのたびに送られます。
+
+### ビルドの順序
+
+ワーカーはビルドを1つずつ、要求された順に組みます。新しいビルドは古いビルドを止めません。最後のテキストだけが必要なプレビューは、前のビルドを中止します。
+
+```js
+let pending = null;
+
+async function relayout(markdown) {
+  pending?.abort();
+  pending = new AbortController();
+  try {
+    const doc = await worker.build({ markdown, resources }, config, { signal: pending.signal, resourcesKey });
+    viewer.setDocument(doc, { markdown });
+  } catch (error) {
+    if (error.name !== 'AbortError') throw error;
+  }
+}
+```
+
+`worker.dispose()`はワーカーを終了し、まだ待っているビルドをすべて`AbortError`で拒否します。ワーカーを持つビューがなくなるときに呼んでください。
+
+### 変わり続ける章
+
+`tapesKey`は、編集中の章に名前を付けます。ワーカーは、その名前での最後のビルドが記録したもの、つまり各配置パスのチェックポイントを保持し、次のテキストを編集箇所の前のページから組みます。そして変わったページだけを送り（`stats.pagesSent`）、クライアントはそれ以外のページについて前と同じページオブジェクトをホストに渡します。`viewer.setDocument`は、それらのページ、その描画、ホストのレイヤーを、比較せずにそのまま保ちます。
+
+```js
+const doc = await worker.build(
+  { markdown, resources, editing: true, continuation, outline, metadata },
+  config,
+  { tapesKey: chapterId, resourcesKey },
+);
+viewer.setDocument(doc, { markdown, caret });
+```
+
+- 名前は一度に1つです。別の名前でビルドするとその章を最初から組み、ワーカーが最初の章について持っていたものは捨てられます。
+- 24ページ未満の章は、名前があってもなくても、ビルドのたびに全体を組みます。その大きさでは、チェックポイントを記録する手間のほうが、それで省ける手間より大きいからです。
+- 名前を付けて組んだ文書は、文書キャッシュには保持されません。
+- 前のビルドから引き継いだページは同じオブジェクトで、そのオフセットはその場で新しいテキストに合わせて動かされます。そのため、同じ名前での以前のビルドが返した文書は、それ自身のテキストの記録にはなりません。Markdownを隣に保持するか、最新の文書だけを保持してください。
+- このオプションは型の中で実験的とされています。名前と形はマイナーリリースで変わることがあります。
+
+ページエディター（`postext-viewer/editor`の`createPageEditor`）はワーカーをこのように動かしており、自分でループを書くホストの手本になります。
+
+- 自分のワーカーを1つ起動するか、ホストのもの（`worker`）を受け取り、テキストのすべての状態を1つの名前でビルドします。`editing: true`を付け、`setConfig`が新しいリソースのリストを持ってきたときに変わる`resourcesKey`を使い、設定は1回だけ送ります。
+- 最初のレイアウトの前、新しいデザインのあと、そしてそれまでのどのテキストにもなかった文字が打たれたときに、ワーカーでフォントを準備します。その文字のフェイスがファミリーの別のスライスにあるかもしれないからです。フォントを読み込んでいる間は、レイアウトを始めません。
+- 進行中のビルドは1つだけです。ビルドが終わったときにテキストがすでに先に進んでいれば、今のテキストを求めます。ビルドは中止しません。ビルド中に打ったキーは、その次のビルドが組みます。
+- その`layout`オプションは、ワーカーをホストの関数`(content, config) => document`に置き換えます。章が本の中にあるホストは、そこで章の文脈を加えます。
+
+```js
+import { createPageEditor } from 'postext-viewer/editor';
+
+const { continuation, outline, metadata } = chapterContext(chapters, docs, config, resources, i);
+const editor = await createPageEditor(el, {
+  markdown: chapters[i].markdown,
+  config,
+  resources,
+  layout: (content, settings) => worker.build(
+    { ...content, continuation, outline, metadata },
+    settings,
+    { tapesKey: chapterIds[i], resourcesKey },
+  ),
+  viewer: { geometry: { ownChapter: i } },
+});
+```
+
+`layout`を使うと、エディターはフォントを読み込みません。ホストが先に自分のワーカーでフォントを準備します。そのほかのこと、つまり履歴、ワーカーより先にページ自身のスレッドで組むレイアウト、保存、1回のキー入力にかかる計測時間は、[ページエディター](/ja/docs/integration-page-editor)にあります。
+
+### CDNから
+
+バンドラー（Vite、webpack、Next.js）を使うときは、`createLayoutWorker()`にオプションは要りません。バンドラーがワーカーをアプリのファイルとして出力します。esm.shから読み込んだときは、同じバージョンの対応するワーカーを、`blob:` URLに入れた1行のモジュールを通して起動します。それ以外のサーバーは`createLayoutWorker({ url })`で指定し、そのサーバーはクロスオリジンのリクエストを許可していなければなりません。[CDNからワーカーを読み込む](/ja/docs/configuration-programmatic-usage#cdnからワーカーを読み込む)を参照してください。
+
+## キャッシュ
+
+<table>
+  <thead>
+    <tr>
+      <th>キャッシュ</th>
+      <th>場所</th>
+      <th>保持するもの</th>
+      <th>捨てられるとき</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>計測</td>
+      <td>ワーカー（生きている間に1つ）。メインスレッドでは、ホストが<code>buildDocument</code>や<code>buildBundle</code>に渡す<code>createMeasurementCache()</code></td>
+      <td>計測したすべての段落。テキスト、フォント、幅、改行のオプションをキーにする</td>
+      <td>ファミリーごとに、そのファミリーのフェイスが変わったとき</td>
+    </tr>
+    <tr>
+      <td>文書</td>
+      <td>ワーカー</td>
+      <td>直近8つの文書。<code>cacheKey</code>をキーにする</td>
+      <td>いずれかのフェイスが変わったとき</td>
+    </tr>
+    <tr>
+      <td>チェックポイント</td>
+      <td>ワーカー</td>
+      <td>1つの章のもの。<code>tapesKey</code>をキーにする</td>
+      <td>別の名前でビルドしたとき</td>
+    </tr>
+    <tr>
+      <td>本の章</td>
+      <td>ホストの<code>createBundleLayoutCache()</code></td>
+      <td>各章の文書。入力をキーにする</td>
+      <td>自分からは捨てない。フェイスが変わったら新しいものを作る</td>
+    </tr>
+    <tr>
+      <td>画面上のページ</td>
+      <td>ビューアー</td>
+      <td>表示中の各ページの描画</td>
+      <td>ページが描画の範囲を出たとき、またはページが変わったとき</td>
+    </tr>
+  </tbody>
+</table>
+
+`worker.warm(content, config, { cacheKey })`は、文書を組んでワーカーのキャッシュに入れ、送り返しはしません。人が次に開きそうな章に使います。そのキーでの次の`build`はすぐに答えます。`editing`オプションはワーカーが使うキーに含まれるので、ホストが自分のキーに入れる必要はありません。
+
+`cacheKey`は、レイアウトが読むものからホストが作ります。Markdown、設定、リソース、continuationとoutline、エンジンのバージョンです。`postext`の`stableStringify(value)`は、すべてのオブジェクトのキーを並べ替えてJSONを書くので、同じ内容からは同じテキストが得られます。`hashStringWide(text)`はそれを2つの32ビットハッシュと長さにまとめます。長いテキストどうしを取り違えないキーです。
+
+```js
+import { hashStringWide, stableStringify } from 'postext';
+import postextPackage from 'postext/package.json' with { type: 'json' };
+
+const ENGINE = postextPackage.version; // '1.112.0'
+const cacheKey = hashStringWide(stableStringify([ENGINE, markdown, config, resourcesKey, continuation, outline]));
+```
+
+## 保存するもの
+
+ホストが本について保存するものと、その理由です。
+
+<table>
+  <thead>
+    <tr>
+      <th>レコード</th>
+      <th>理由</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>章ごとに1つのMarkdownテキスト、本の順</td>
+      <td>アンカー、マーク、編集は、1つの章のテキストで数える。本を1つのテキストとして保存すると、編集のたびに、それより後のすべての章のすべてのオフセットが動いてしまう。</td>
+    </tr>
+    <tr>
+      <td>設定と<code>configVersion</code></td>
+      <td>設定は本の組み方を表し、バージョンはそれがどの規則のもとで書かれたかを表す。そのため後のエンジンも、意図されたとおりに設定を読める（<a href="#エンジンの更新">エンジンの更新</a>を参照）。</td>
+    </tr>
+    <tr>
+      <td>リソースと、<code>fileId</code>ごとのそのファイル</td>
+      <td>リソースのレコードはキャプション、表、画像の大きさを持ち、ファイルは描かれる。両者を結ぶのが<code>fileId</code>。</td>
+    </tr>
+    <tr>
+      <td>フォントファイル、またはその入手先</td>
+      <td>ページが正しいのは、組んだときのフェイスで描いたときだけ。</td>
+    </tr>
+    <tr>
+      <td>ページを組んだエンジンのバージョン</td>
+      <td>保存したページ、ページ数、ページ画像が古くなったことを知るため。</td>
+    </tr>
+    <tr>
+      <td>章ごとのページ数と最後のページの番号、およびそのスタンプ</td>
+      <td>本を開いたときに章がすでに所定の位置にあり、画面上の章だけを組めば済む。</td>
+    </tr>
+  </tbody>
+</table>
+
+SQLでのスキーマの例です。同じフィールドを保持できるなら、どんな保管場所でもかまいません。
+
+```sql
+create table books (
+  id              text primary key,
+  config          json not null,      -- PostextConfig。ホストのデザインエディターが書いたとおりに
+  config_version  integer not null,   -- configを書いたときのCONFIG_VERSION（postext 1.112.0では22）
+  locale          text not null
+);
+
+create table chapters (
+  id        text primary key,
+  book_id   text not null references books(id),
+  position  integer not null,         -- 本の順、0から。ビューアーの`ownChapter`
+  markdown  text not null             -- 組んだときと1バイトも違わないもの
+);
+
+create table resources (
+  id       text not null,             -- Markdownが指定するid
+  book_id  text not null references books(id),
+  record   json not null,             -- Resource：kind、caption、bitmap { fileId, width, height }…
+  primary key (book_id, id)
+);
+
+create table files (
+  book_id  text not null references books(id),
+  file_id  text not null,             -- リソースのfileId、またはフォントのもの
+  bytes    blob not null,
+  primary key (book_id, file_id)
+);
+
+-- 各章のレイアウトが返したもの。スタンプが一致している間だけ有効。
+create table chapter_pages (
+  chapter_id        text primary key references chapters(id),
+  engine            text not null,     -- postextのバージョン
+  inputs            text not null,     -- 章を組むもとになるもののhashStringWide(stableStringify(...))
+  page_count        integer not null,
+  last_page_number  integer not null,
+  last_page_format  text not null
+);
+```
+
+ページのレコードはホスト独自のもので、エンジンはその形式を持っていません。スタンプが一致するレコードは、レイアウトせずに次の章の`pageIndexOffset`と`pageNumbering`を与えます。Sandboxも同じレコードを持ち、書き出す`.postext`ファイルに`layouts.json`として書き込みます。`openBundle`はこれを無視します。このファイルは[サーバーとパイプライン](/ja/docs/integration-server)で扱います。
+
+コメントやハイライトのアンカーは、それぞれの隣に章のidを置いて、専用のテーブルに入れます。[アンカーと編集](/ja/docs/integration-anchors)を参照してください。
+
+## エンジンの更新
+
+組んで承認した本は、ホストがPostextの新しいリリースを取り込んでもページを保たなければなりません。そのためにエンジンには三つの手段があり、ホストには一つあります。
+
+**規則には番号が付いています**。`CONFIG_VERSION`（postext 1.112.0では22）は、設定がどの規則に向けて書かれたかを示します。あるリリースが設定の意味や、設定がないときのエンジンの動きを変えると、番号が上がります。`migrateConfig`は古い設定に、古い結果を保つ値、つまりピンを書き込みます。番号は設定と一緒に保存し、設定は`migrateConfig`を通して読んでください。
+
+```js
+import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';
+
+const book = await db.getBook(bookId);          // ホスト独自の呼び出し
+const chapters = await db.getChapters(bookId);  // ホスト独自の呼び出し
+let config = book.config;
+if (book.config_version !== CONFIG_VERSION) {
+  config = migrateConfig(config, book.config_version, { content: chapters.map((c) => c.markdown) });
+  await db.saveConfig(bookId, config, CONFIG_VERSION); // 1回だけ：同じ設定を2回移行しない
+}
+```
+
+`content`は本のMarkdownです。ほとんどのピンは、それが関わるもの（数式、行内の図、見出し）がテキストにある場合にだけ与えられるので、保存する設定は短く済みます。`content`がなければ、そのバージョンが求めるピンをすべて与えます。移行は1回だけ行い、結果を新しい番号で保存してください。値を何倍かするピンもあるので、2回移行した設定は2回変わってしまいます。`openBundle`はバンドルのマニフェストに対してこれを行います。規則の変更ごとに1つずつあるピンの一覧は、[postext 1.4以前で書き出したバンドル](/ja/docs/configuration-bundles#postext-14以前で書き出したバンドル)にあります。
+
+**新しい調整手段は無効になっています**。以前に組んだ本の行を動かすような新しい振る舞いは、既定で無効の設定として加わります。たとえば[段末そろえ](/ja/docs/configuration-page-flow)の`shrinkListSpacing`です。本がそれを使うのは、デザイナーが有効にしたときです。
+
+**修正でページが動くことはあります**。設定もピンもないレイアウトの修正は、すべての本に適用されます。
+
+**ホストはバージョンを固定します**。ホストの依存関係には範囲を使わずに正確なバージョンを書き、CDNでも同じバージョンを使ってください。
+
+```json
+{
+  "dependencies": {
+    "postext": "1.112.0",
+    "postext-viewer": "0.10.0"
+  }
+}
+```
+
+`postext`と`postext-viewer`は一緒にリリースされ、ビューアーはピア依存として、自分がビルドされたエンジンのリリースかそれ以降の1.xを求めます（`postext-viewer` 0.10.0には`postext` 1.112.0）。新しいリリースを取り込む前に、保存している本を古いバージョンと新しいバージョンで組み、章ごとにページ数と各見出しが載るページを比べてください。`postext info book.postext --pages --json`は、コマンドラインからバンドルのページを返します（[サーバーとパイプライン](/ja/docs/integration-server)を参照）。エンジンのバージョンをページのレコードやページ画像の隣に保存し、別のバージョンのレコードは古いものとして扱ってください。
+
+## 言語と書字方向
+
+言語は設定が持っています。`locale`（`'en-us'`、`'ar'`、`'ja'`）が、ハイフネーション、図と表の組み込みのラベル、テキストをシェーピングする言語、方向を決めます。既定の`direction: 'auto'`は、アラビア語、ヘブライ語、ペルシア語、ウルドゥー語の本を右から左に組みます。`layout.writingMode: 'vertical-rl'`は、中国語や日本語の本を縦組みにします。[テキストの方向](/ja/docs/configuration-language#テキストの方向)と[縦組み](/ja/docs/configuration-page-layout#縦組み)を参照してください。
+
+ホストの側は何も変わりません。オフセットはMarkdownの中の位置で、Markdownは方向にかかわらずテキストを読む順に保っているので、アンカー、マーク、編集は、右から左のページでも縦組みのページでも同じ呼び出しです。エンジンとビューアーが、オフセットを正しい形に変えます。縦組みのページでは回転した断片に、アラビア文字の行では右から並ぶ断片になります。右綴じの本（アラビア語、日本語の縦組み）は、`spread: 'facing'`でページを逆向きに対にします。
+
+- **フォント**。`unicode-range`のスライスで配信されるファミリーは、`prepareFonts`を通して、テキストが必要とするスライスを読み込みます。縦組みのページでは、`loadVerticalAlternates(family, faces)`が、ブラウザーがcanvasのテキストに縦書き用の字形を適用する場合に、フォントの約物の縦書き用字形を読み込みます。
+- **版**。多言語のバンドルは`openBundle(bytes, { locale })`で1つの言語として開きます。言語ごとに章があるので、ホストは章のテキストとそのアンカーを言語ごとに保持します。
+- **ビューアーの言葉**。ビューアーは、`labels`で指定しないかぎり、ページの名前と選択の読み上げを英語で行います。キーの一覧は[ビューアーリファレンス](/ja/docs/integration-viewer-reference#ラベル)にあります。
+
+レシピ集では、同じマークをアラビア語のページと日本語の縦組みのページに描いています。[右から左のページと縦組みのページに同じマーク](/ja/cookbook/marks-on-rtl-and-vertical-pages)です。

@@ -1,0 +1,472 @@
+{/* docs/integration-production-ca.mdx */}
+
+export const metadata = {
+  title: 'Integració: producció',
+  sidebarTitle: 'Producció',
+  description: "El que necessita un sistema abans de publicar amb Postext: temps mesurats de pintura, maquetació i tecles, memòria de les pàgines pintades i de la memòria cau d'imatges, una política de seguretat de continguts (nonce, worker-src blob:, wasm-unsafe-eval), què pot fer i què no un Markdown de poca confiança, una llista de comprovació d'accessibilitat, etiquetes, pàgines de dreta a esquerra i verticals, versions a npm i JSR amb configVersion i migrateConfig, proves amb Chrome i una taula de resolució de problemes",
+  lang: 'ca',
+  lastUpdated: '2026-12-07',
+  readingTime: '23 min',
+  order: 68,
+  parent: 'integration',
+  plainSummary: "Aquesta pàgina és una llista de comprovació per a desenvolupadors abans de posar Postext davant d'usuaris reals. Dona els temps mesurats per mostrar i canviar pàgines, i quanta memòria ocupen les pàgines. Explica quines regles de seguretat necessita un lloc web i per què un document escrit per un desconegut no pot executar codi. Llista el que fa el visor de pàgines per a les persones que fan servir el teclat o un lector de pantalla, i el que hi ha d'afegir el lloc. Acaba amb com surten les versions noves, com es prova un lloc que fa servir Postext i què fer quan les pàgines no es veuen bé.",
+};
+
+# Producció
+
+**Un sistema que publica amb Postext ha de preveure el temps que triga una maquetació, la memòria que ocupen les pàgines pintades, la política de seguretat de continguts de la pàgina, les persones que llegeixen amb el teclat o amb un lector de pantalla, i les versions que adoptarà més endavant. Aquesta pàgina en dona les xifres i les regles, i una taula de problemes amb les seves causes.**
+
+Les xifres surten de les mesures del mateix repositori. Cadascuna diu on es va mesurar. Les pàgines, les fonts i les màquines d'un sistema donaran altres xifres, així que mesura els llibres propis del sistema amb les mateixes comprovacions (vegeu [Proves](#proves)).
+
+## Rendiment
+
+Tres costos decideixen com respon un sistema: la maquetació (del Markdown a les pàgines), la pintura (de les pàgines als píxels) i, mentre una persona escriu a la pàgina, el temps que va d'una tecla al fotograma que en mostra la lletra.
+
+<table>
+  <thead>
+    <tr>
+      <th>Què</th>
+      <th>Mesura</th>
+      <th>On</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pintar una pàgina canviada al visor</td>
+      <td>1,1 ms</td>
+      <td>Chrome 158, Apple M4, les comprovacions del visor (<code>packages/postext-viewer/e2e</code>), un capítol de 27 pàgines</td>
+    </tr>
+    <tr>
+      <td><code>setDocument</code> amb una pàgina canviada en un capítol de 27 pàgines, sense comptar la pintura</td>
+      <td>0,7 ms (les comprovacions fallen per sobre de 2 ms)</td>
+      <td>Ídem</td>
+    </tr>
+    <tr>
+      <td>Comparar 27 pàgines senceres, per a un sistema que genera documents sencers</td>
+      <td>3,0 ms</td>
+      <td>Ídem</td>
+    </tr>
+    <tr>
+      <td>Maquetació al worker després d'una tecla, capítols de 5, 7 i 39 pàgines</td>
+      <td>20 ms; de 19 a 32 ms; de 83 a 110 ms</td>
+      <td>Ídem</td>
+    </tr>
+    <tr>
+      <td>Editor de pàgines, d'una tecla al fotograma que en mostra la lletra, capítol de 27 pàgines, tecles maquetades per endavant (194 de 200)</td>
+      <td>8,3 ms de mediana, 15,9 ms al percentil 95</td>
+      <td>Ídem, 200 caràcters a quinze per segon en una pantalla de 60 Hz</td>
+    </tr>
+    <tr>
+      <td>El mateix, tecles que han esperat el worker (6 de 200)</td>
+      <td>32,4 ms de mediana, 59,8 ms al percentil 95</td>
+      <td>Ídem</td>
+    </tr>
+    <tr>
+      <td>El mateix amb <code>ahead: false</code></td>
+      <td>22,5 ms de mediana, 37,9 ms al percentil 95</td>
+      <td>Ídem</td>
+    </tr>
+    <tr>
+      <td>Editor de pàgines en cinc pàgines compostes, on totes les tecles esperen el worker</td>
+      <td>27,9 ms de mediana, 41,6 ms al percentil 95</td>
+      <td>Ídem</td>
+    </tr>
+    <tr>
+      <td>Editor de pàgines, Retorn i la tecla que torna a unir els paràgrafs, capítols de 4 i de 27 pàgines</td>
+      <td>6,7 i 6,0 ms; 25,1 i 23,8 ms (medianes)</td>
+      <td>Ídem</td>
+    </tr>
+    <tr>
+      <td>La previsió de les línies que ocuparà un paràgraf, maquetada abans que respongui el worker</td>
+      <td>De 0,8 a 3,5 ms de mediana a Bun; 3,1 ms de mediana a Chrome amb la pintura de l'àrea, 27 pàgines</td>
+      <td>Els llibres d'exposició, issue #1792</td>
+    </tr>
+    <tr>
+      <td>Comparar una configuració amb la resolta abans (un <code>JSON.stringify</code> per <code>build</code>)</td>
+      <td>0,1 ms per a 55 KB; 1,5 ms per a 240 KB</td>
+      <td><a href="/ca/docs/configuration-programmatic-usage#estat-global-compartit-en-una-pàgina">Estat global compartit en una pàgina</a></td>
+    </tr>
+    <tr>
+      <td>El separador de línies de WebAssembly davant del de TypeScript</td>
+      <td>Un llibre sencer, un 15 % més ràpid aproximadament</td>
+      <td><a href="/ca/docs/configuration-programmatic-usage#el-separador-de-línies-webassembly">El separador de línies</a></td>
+    </tr>
+    <tr>
+      <td>La línia d'ordres</td>
+      <td>S'engega en unes quantes centèsimes de segon; una novel·la il·lustrada de 140 pàgines, uns 10 s</td>
+      <td><a href="/ca/docs/command-line">Línia d'ordres</a></td>
+    </tr>
+  </tbody>
+</table>
+
+La taula completa de l'editor de pàgines, amb els capítols on es va mesurar, és a [L'editor de pàgines › Temps](/ca/docs/integration-page-editor#temps). `node e2e/keys.mjs` a `packages/postext-viewer` torna a fer les mesures de les tecles, i el flux de treball `layout-timing` les fa a cada pull request del repositori.
+
+Què volen dir aquestes xifres per a un sistema:
+
+- **Maqueta el capítol, no el llibre, mentre una persona treballa.** El temps de maquetació creix amb la llargada del que es maqueta: 20 ms per a 5 pàgines, de 83 a 110 ms per a 39. Cada capítol d'un llibre es maqueta amb la `continuation` i l'`outline` del llibre (vegeu [Capítols d'un llibre](/ca/docs/integration-books#capítols-dun-llibre)). Deixar l'`outline` fora d'un `build` d'edició costa una passada per al sumari del capítol a cada tecla: 4 passades davant de 3 en un capítol de vuit pàgines de la guia (#1813).
+- **Maqueta en un worker.** Una maquetació de 100 ms al fil de la pàgina és un fotograma que la persona veu caure. `createLayoutWorker` manté la pàgina àgil, i un `tapesKey` permet que cada `build` comenci a partir de l'anterior (vegeu [Maquetació en un worker](/ca/docs/integration-books#maquetació-en-un-worker)).
+- **Deixa quieta la pàgina mentre una persona escriu.** Una pàgina que demana un fotograma a cada refresc de la pantalla (un bucle de `requestAnimationFrame`, una animació CSS en marxa) fa que Chrome retingui la resposta del worker fins al fotograma següent: Retorn va trigar 28,0 ms davant de 6,7 ms en una pàgina quieta. Per això el cursor del visor parpelleja amb un temporitzador; amb una animació CSS el mateix Retorn va trigar 28,2 ms davant de 9,6 ms (#1803).
+- **Escriu al DOM del sistema a `layout`, no a `change`.** Una escriptura del sistema al seu propi DOM a l'esdeveniment `change` de l'editor de pàgines va costar de 5 a 10 ms de mediana i de 7 a 18 ms al percentil 95 a les mesures de #1824; escrita a `layout`, es pinta al fotograma de les pàgines.
+- **Conserva l'objecte de configuració.** Un `build` compara la configuració amb el seu text, de manera que una configuració canviada sobre el mateix objecte es torna a resoldre. Un sistema que torna a construir l'objecte per a cada `build` paga la resolució cada vegada.
+- **Permet el separador de línies.** Una política de seguretat de continguts sense `'wasm-unsafe-eval'` envia tots els paràgrafs al separador de TypeScript. Les pàgines són les mateixes; la maquetació és més lenta.
+
+## Memòria
+
+**Pàgines pintades.** El visor pinta les pàgines que són a la vista i `overscan` pàgines a cada costat (2 per defecte). Cada pàgina pintada té dos canvas de la mida a què es mostra, multiplicada per la densitat de píxels de la pantalla: un per a la pàgina i un altre per a les marques, la selecció i les capes `paint` del sistema. Un canvas costa 4 bytes per píxel del dispositiu:
+
+```text
+canvas de pàgina  = (amplada mostrada × densitat) × (alçada mostrada × densitat) × 4 bytes
+canvas de marques = la mateixa mida
+pàgines pintades  = pàgines a la vista + 2 × overscan
+```
+
+Una pàgina mostrada a 800 per 1.130 px CSS en una pantalla amb una densitat de píxels de 2 té dos canvas de 1.600 per 2.260 px del dispositiu, d'uns 14,5 MB cadascun. Dues pàgines a la vista amb `overscan: 2` pinten sis pàgines: uns 170 MB. El cost creix amb el quadrat del zoom. Una pàgina que surt de la finestra pintada torna els seus canvas (passen a 0 per 0), amb tot el que les capes del sistema hi havien muntat. Una maquetació nova pinta cada pàgina canviada en un canvas de reserva i després l'intercanvia, de manera que, mentre es torna a pintar, una pàgina té un canvas més durant un moment. La llargada del llibre no compta: un llibre de 600 pàgines al visor ocupa tanta memòria de canvas com un capítol de 6 pàgines. Vegeu [El visor de pàgines](/ca/docs/integration-viewer) per a la finestra pintada.
+
+Per gastar-ne menys:
+
+- `overscan: 1` o `0`. Llavors una pàgina que entra a la vista es pinta quan hi arriba, i un desplaçament ràpid la pot mostrar en blanc durant un fotograma. `setOptions({ overscan })` ho canvia en un visor en marxa.
+- Un `maxZoom` més baix (8 per defecte). Amb zoom 8 una pàgina ocupa 64 vegades el canvas que ocupa amb zoom 1.
+- Els navegadors limiten la mida d'un canvas i la memòria de canvas d'una pestanya, i els límits varien d'un navegador i d'un dispositiu a l'altre. Prova el zoom més alt que ofereix el sistema en el dispositiu més petit que admet.
+
+**Imatges.** El pintor de canvas guarda còpies escalades de les imatges que dibuixa en una memòria cau d'uns 256 MB, compartida per totes les pàgines i tots els visors del mateix àmbit de JavaScript. Una còpia escalada pot ocupar com a màxim una quarta part de la memòria cau, i una imatge de més de 8.192 px del dispositiu de costat es dibuixa sense còpia. Les imatges descodificades es queden registrades fins que el sistema les allibera: `unregisterResourceImage(fileId)` per a una, `clearResourceImages()` per a totes, quan el sistema tanca un llibre. `bundleImageUrl` crea URL d'objecte, que el sistema allibera amb el seu `revoke()`.
+
+**El worker.** El worker de maquetació guarda els 8 últims documents construïts, per `cacheKey`, perquè un capítol que es torna a obrir no costi cap maquetació; un canvi de fonts els buida. Guarda un sol conjunt de cintes, per a l'últim `tapesKey`. Un capítol de menys de 24 pàgines es maqueta sense cintes, perquè enregistrar-les hi costa més del que estalvia. `dispose()` atura el worker i ho allibera tot.
+
+**Llibres llargs a Node.** `buildBundle` guarda el document de cada capítol fins que els generadors acaben. Per a un llibre llarg en un servidor petit, fes servir la línia d'ordres, o escriu un capítol cada vegada allà on la sortida ho permeti (imatges de pàgina, una comprovació per capítol).
+
+## Seguretat
+
+### El que el visor afegeix a la pàgina
+
+El visor afegeix un element `<style id="postext-viewer-style">` al document, la primera vegada que es crea un visor, i res més fora del seu contenidor. Escriu les pàgines com a canvas i els noms de les pàgines i les marques com a atributs i text (`textContent`, `setAttribute`); mai no escriu HTML a partir d'una cadena. Una pàgina amb una política que rebutja els estils en línia té dues sortides:
+
+- `nonce`: el visor escriu el nonce de la política al seu element `<style>`.
+- `injectStyles: false`, amb el full d'estils carregat com a fitxer (`postext-viewer/styles.css`, només a npm) o l'exportació `viewerStyles` posada dins del full d'estils propi del sistema.
+
+Totes dues opcions es llegeixen quan es crea el visor.
+
+### Markdown de poca confiança
+
+Un sistema que mostra Markdown escrit per persones de qui no es fia pot comptar amb aquestes regles del motor:
+
+- **Gens d'HTML.** L'HTML dins del Markdown no s'interpreta. Un `<script>` o un `<img onerror>` en un capítol es compon com a text literal a la pàgina (vegeu [Format del document › Què NO s'admet](/ca/docs/document-format#què-no-sadmet)). `renderToHtml` escapa el text que escriu.
+- **Cap imatge des d'adreces.** La sintaxi d'imatge del Markdown (un signe d'exclamació, el text alternatiu entre claudàtors i una adreça) s'elimina. Una imatge és un recurs que proporciona el sistema, cridat pel seu identificador, i un identificador desconegut es comunica com a avís. El motor no baixa cap adreça que llegeixi en un capítol.
+- **Només enllaços amb esquemes segurs.** Un enllaç es conserva quan la seva destinació és una URL `http:`, `https:`, `mailto:`, `tel:` o `ftp:`, o una de relativa. Qualsevol altre esquema, `javascript:` inclòs, compon el text de l'enllaç sense enllaç. El PDF només enllaça URL absolutes, i la sortida HTML hi afegeix `rel="noopener noreferrer"`. El visor no obre cap enllaç: un sistema que els vulgui els troba amb `linkTargetAtPixel` i decideix què en fa.
+- **Els paquets es queden a dins.** `openBundle` rebutja un fitxer amb un camí que surt del paquet.
+
+El que encara pot fer un Markdown de poca confiança és costar temps i memòria. Un capítol molt llarg triga molt a maquetar-se, i un capítol amb una partitura fa que el worker de maquetació carregui el motor de música, uns 12 MB de WebAssembly. Un sistema que maqueta el que escriuen desconeguts ho ha de fer en un worker, cancel·lar un `build` que dura massa (el `signal` de `build`), limitar la llargada que accepta i fer les seves pròpies comprovacions de mida.
+
+Els ajustos també són una entrada. Anomenen famílies tipogràfiques i identificadors d'imatges, i el motor no carrega ni les unes ni els altres: les fonts i les imatges són el que li dona el sistema. Un sistema que accepta ajustos dels usuaris els ha de comprovar igualment contra el que vol permetre.
+
+### Una política de seguretat de continguts
+
+<table>
+  <thead>
+    <tr>
+      <th>Directiva</th>
+      <th>Cal per a</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>style-src 'nonce-…'</code></td>
+      <td>L'element <code>&lt;style&gt;</code> del visor, amb l'opció <code>nonce</code>; o bé <code>injectStyles: false</code> i el full d'estils com a fitxer.</td>
+    </tr>
+    <tr>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>El separador de línies (WebAssembly, 30 KB dins del paquet; cap petició). Sense aquesta directiva respon el separador de TypeScript, amb els mateixos salts. El conformador de text del generador de PDF (HarfBuzz) i el motor de música també són WebAssembly.</td>
+    </tr>
+    <tr>
+      <td><code>worker-src blob:</code></td>
+      <td>Un worker de maquetació engegat des d'esm.sh o d'un altre origen: <code>createLayoutWorker</code> l'engega a través d'un mòdul d'una línia en una URL <code>blob:</code> que importa el worker. Un worker servit des del mateix origen del sistema necessita <code>worker-src 'self'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>Mòduls importats d'esm.sh, a la pàgina i al worker.</td>
+    </tr>
+    <tr>
+      <td><code>img-src blob:</code></td>
+      <td>Les imatges SVG, que es descodifiquen a través d'URL d'objecte en un <code>&lt;img&gt;</code> (una URL <code>data:</code> on no hi ha URL d'objecte), i les URL que crea <code>bundleImageUrl</code>.</td>
+    </tr>
+    <tr>
+      <td><code>connect-src</code></td>
+      <td>Només per a un PDF fet al navegador: <code>harfbuzz.wasm</code> arriba del costat del mòdul, o de jsDelivr i esm.sh quan una CDN ha mogut el mòdul; un fitxer CMYK o PDF/X baixa el seu perfil de sortida de jsDelivr, tret que el sistema passi <code>outputProfile</code> o <code>profileBaseUrl</code>.</td>
+    </tr>
+    <tr>
+      <td><code>font-src</code></td>
+      <td>D'on sigui que el sistema serveixi els seus fitxers de fonts.</td>
+    </tr>
+  </tbody>
+</table>
+
+Una política per a un sistema que ho serveix tot ell mateix i carrega el worker des del seu propi origen:
+
+```text
+Content-Security-Policy:
+  default-src 'self';
+  script-src 'self' 'wasm-unsafe-eval';
+  worker-src 'self' blob:;
+  style-src 'self' 'nonce-R4nd0m';
+  img-src 'self' blob:;
+  font-src 'self';
+  connect-src 'self'
+```
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const viewer = createViewer(document.getElementById('pages'), {
+  document: doc,
+  markdown,
+  nonce: 'R4nd0m', // el mateix valor que el servidor ha posat a la capçalera, nou a cada resposta
+});
+```
+
+Aquesta llista s'ha fet a partir del codi: el mòdul `blob:` del worker, els mòduls de WebAssembly, les URL d'objecte de les imatges SVG. Un sistema ha de comprovar la seva política als navegadors que admet amb la consola del navegador oberta, perquè una petició rebutjada s'hi comunica.
+
+## Accessibilitat
+
+Les pàgines són imatges de text pintades en canvas. El visor les anomena i les fa utilitzables amb el teclat; no exposa el text d'una pàgina a un lector de pantalla. Un sistema que atén persones que llegeixen amb un lector de pantalla els dona el text d'una altra manera.
+
+<table>
+  <thead>
+    <tr>
+      <th>El visor fa</th>
+      <th>El sistema hi afegeix</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>El contenidor és una regió amb el nom de <code>labels.viewer</code> («Document pages») i una parada de la tecla Tab. <code>landmark: false</code> en treu el rol i el nom; <code>focusable: false</code> el treu de l'ordre de tabulació.</td>
+      <td>Un encapçalament o un nom per a la zona, i el visor dins de la regió de referència pròpia del sistema quan n'hi ha una (llavors, <code>landmark: false</code>).</td>
+    </tr>
+    <tr>
+      <td>Cada pàgina és una imatge amb el nom «Page 3 of 41» (<code>labels.page</code>). Els canvas queden amagats per a les tecnologies d'assistència.</td>
+      <td>El text de les pàgines: el capítol en HTML, el PDF accessible o l'EPUB, enllaçats al costat del visor. <code>pageAttributes</code> pot afegir atributs a cada pàgina, com un <code>aria-describedby</code> que apunti al text d'aquella pàgina que té el sistema.</td>
+    </tr>
+    <tr>
+      <td>Cada marca és un <code>&lt;button&gt;</code> damunt de les seves paraules, amb un nom com «Replacement: young bees» (<code>labels.annotation</code>), dins de l'ordre de tabulació; Retorn o Espai disparen <code>annotationclick</code>.</td>
+      <td>On porta una marca: el comentari del sistema, un diàleg, una llista de marques que es pot llegir sense les pàgines.</td>
+    </tr>
+    <tr>
+      <td>Una regió viva anuncia la selecció («13 characters selected», «Selection cleared») i, amb un cursor, el text de la línia del cursor.</td>
+      <td>Anuncis del que fa el sistema: una marca desada, una edició rebutjada.</td>
+    </tr>
+    <tr>
+      <td>Re Pàg, Av Pàg, Inici i Fi van d'una pàgina a l'altra; Ctrl o ⌘ amb + i − canvien el zoom; Esc i Maj amb les fletxes canvien la selecció; el cursor es mou com en un camp de text.</td>
+      <td>Una manera de fer una marca sense punter: un botó que actua sobre la selecció actual.</td>
+    </tr>
+    <tr>
+      <td>Un anell de focus visible, de 3 px en <code>--pv-focus</code>, al visor i a cada marca.</td>
+      <td>Un color <code>--pv-focus</code> amb prou contrast sobre el fons del sistema.</td>
+    </tr>
+    <tr>
+      <td>Amb <code>prefers-reduced-motion</code>, ni desplaçament suau ni parpelleig del cursor.</td>
+      <td>La mateixa cura a les animacions pròpies del sistema.</td>
+    </tr>
+    <tr>
+      <td>La superfície d'edició es diu «Page text» (<code>labels.input</code>).</td>
+      <td>Instruccions per a les persones que escriuen a la pàgina amb tecnologies d'assistència, i un camp de text senzill com a alternativa.</td>
+    </tr>
+  </tbody>
+</table>
+
+Les tecles i les etiquetes es descriuen a [El visor de pàgines › Teclat i lectors de pantalla](/ca/docs/integration-viewer#teclat-i-lectors-de-pantalla), i cada etiqueta amb el seu text anglès, a [Referència del visor › Etiquetes](/ca/docs/integration-viewer-reference#etiquetes).
+
+Una llista de comprovació abans de publicar:
+
+- Arriba a cada marca amb Tab i obre-la amb Retorn.
+- Selecciona text amb Maj i les fletxes, i escolta el recompte en un lector de pantalla.
+- Amplia el navegador al 200 % i comprova que els controls del sistema al voltant del visor encara hi caben.
+- Llegeix el text del capítol sense les pàgines, a través del que enllaça el sistema.
+- Comprova les etiquetes en cada llengua que ofereix el sistema.
+- Comprova els colors de les marques sobre la pàgina. Els colors per defecte de `postext/annotate` (`DEFAULT_ANNOTATION_COLORS`) tenen cadascun un contrast d'almenys 3:1 sobre blanc i sobre #1e1e1e; un sistema que fixa els seus propis colors els ha de comprovar.
+
+El PDF que escriu `postext-pdf` està etiquetat per a PDF/UA-1, tret que els ajustos ho desactivin (l'`accessible` de `renderToPdf`, `pdfGeneration.accessible` als ajustos, `--accessible` i `--no-accessible` a la línia d'ordres). És una versió en text per oferir al costat del visor.
+
+## Llengües i direccions d'escriptura
+
+**Etiquetes.** Totes les paraules que anuncia el visor surten de `labels`, en anglès per defecte (`DEFAULT_LABELS`). Passa-hi l'idioma del sistema en crear el visor, o més endavant amb `setOptions({ labels })`. `page` admet `{n}`, `{count}` i `{label}` (el número imprès de la pàgina), o una funció de la pàgina. El visor no posa cap atribut `lang` ni `dir`: posa `lang` al contenidor, o a un avantpassat, en la llengua de les etiquetes, perquè un lector de pantalla les llegeixi amb la veu adequada.
+
+**De dreta a esquerra.** Les posicions són posicions del Markdown, que guarda el text en ordre de lectura, de manera que les marques, les àncores i les edicions són les mateixes crides en una pàgina àrab o hebrea. En una línia de dreta a esquerra, les marques es col·loquen des de la dreta. Amb un cursor, les fletxes segueixen la línia a la pantalla: la fletxa dreta va cap a la dreta també en una línia de dreta a esquerra.
+
+**Pàgines verticals.** En una pàgina composta en línies verticals (`layout.writingMode: 'vertical-rl'`) les marques es col·loquen al llarg de les columnes, i les fletxes amunt i avall mouen el cursor al llarg de la columna. Les pàgines, però, continuen l'una sota l'altra, i el desplaçament és vertical.
+
+**Costat d'enquadernació.** Amb `spread: 'facing'` el visor aparella les pàgines tal com s'enquaderna el llibre: un llibre enquadernat per la vora dreta (`document.binding` és `'right'`, com en àrab o en japonès vertical) posa les pàgines senars a l'esquerra de cada doble pàgina, al revés que un llibre enquadernat per l'esquerra. La primera pàgina d'un capítol queda al costat que li dona el seu número (`document.pageIndexOffset`).
+
+Els ajustos que fan que un llibre sigui de dreta a esquerra o vertical, i el que el sistema ha de guardar per a cada llengua, són a [Carregar llibres › Llengües i direccions d'escriptura](/ca/docs/integration-books#llengües-i-direccions-descriptura). El Receptari dibuixa les mateixes marques en una pàgina àrab i en una pàgina japonesa vertical a [Marques en pàgines de dreta a esquerra i en vertical](/ca/cookbook/marks-on-rtl-and-vertical-pages).
+
+## Versions
+
+**Una sola versió per a tots.** Els paquets es publiquen junts des de la branca `main` del repositori. Cada versió fa pujar totes les biblioteques el mateix pas: `postext`, `postext-pdf`, `postext-epub`, `postext-folio`, `postext-citeproc`, `postext-scorm`, `postext-idml` i `postext-viewer`. El pas és menor o major quan ho diu la pull request fusionada, i de pedaç en els altres casos. La línia d'ordres (`postext-cli`), el paquet de Python i el crate de Rust prenen la versió de `postext`. La versió del 7 de desembre de 2026 va ser postext 1.112.0 amb postext-viewer 0.10.0. La GitHub Release de cada versió porta els executables de la línia d'ordres; no hi ha cap fitxer de canvis, i les pull requests i les issues enllaçades des del commit de la versió diuen què ha canviat.
+
+<table>
+  <thead>
+    <tr>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>postext</code></td><td><code>@postext/postext</code></td></tr>
+    <tr><td><code>postext-viewer</code></td><td><code>@postext/viewer</code></td></tr>
+    <tr><td><code>postext-pdf</code></td><td><code>@postext/pdf</code></td></tr>
+    <tr><td><code>postext-epub</code></td><td><code>@postext/epub</code></td></tr>
+    <tr><td><code>postext-folio</code></td><td><code>@postext/folio</code></td></tr>
+    <tr><td><code>postext-citeproc</code></td><td><code>@postext/citeproc</code></td></tr>
+    <tr><td><code>postext-scorm</code></td><td><code>@postext/scorm</code></td></tr>
+    <tr><td><code>postext-idml</code></td><td><code>@postext/idml</code></td></tr>
+    <tr><td><code>postext-cli</code></td><td>(només npm; també Homebrew, Scoop, <code>postext</code> a PyPI, <code>postext</code> a crates.io)</td></tr>
+  </tbody>
+</table>
+
+**Què diu un número de versió.**
+
+- `postext` és a la 1.x. Una versió menor afegeix; un pedaç corregeix. Una correcció de la maquetació pot moure línies d'un llibre maquetat abans, en qualsevol versió, quan no té cap ajust ni cap fixació.
+- `postext-viewer` és per sota de la 1.0. Una versió menor (de la 0.10 a la 0.11) pot canviar un valor per defecte, com va fer la 0.3 amb el lloc on `setDocument` conserva la vista.
+- El visor demana com a dependència entre iguals la versió del motor amb què es va construir, o una 1.x posterior: postext-viewer 0.10.0 demana `postext` `^1.112.0`. React (18 o posterior) és una dependència entre iguals opcional, per a `postext-viewer/react`.
+
+Fixa tots dos paquets a versions exactes, i en una CDN fixa la còpia del motor que fa servir el visor amb `?deps=postext@1.112.0`, perquè la pàgina carregui una sola còpia del motor (vegeu [Inici ràpid › Instal·lació](/ca/docs/integration-quick-start#installació)). Adopta una versió nova expressament: maqueta els llibres desats amb la versió antiga i amb la nova, i compara el nombre de pàgines i on cau cada encapçalament. `postext info book.postext --pages --json` dona les pàgines d'un paquet des de la línia d'ordres.
+
+**Els ajustos d'una versió a l'altra.** `CONFIG_VERSION` (22 a postext 1.112.0) indica les regles per a les quals s'ha escrit una configuració. Quan una versió canvia el que vol dir un ajust, el número puja, i el `migrateConfig(config, configVersion, { content })` de `postext/bundle` escriu als ajustos antics els valors que mantenen el resultat antic. Desa el número amb els ajustos, migra una sola vegada quan canvia i desa el resultat amb el número nou: algunes fixacions multipliquen un valor, de manera que uns ajustos migrats dues vegades canviarien dues vegades. `openBundle` ho fa per a un paquet. Els detalls són a [Carregar llibres › Actualitzacions del motor](/ca/docs/integration-books#actualitzacions-del-motor).
+
+## Proves
+
+El repositori prova el visor a Chrome (`packages/postext-viewer/e2e`, `pnpm e2e` en aquest paquet). Un sistema pot provar la seva integració de la mateixa manera. Les idees que val la pena aprofitar:
+
+- **Un navegador real, una pantalla fixa.** Vite serveix pàgines petites, i Puppeteer fa anar el Chrome instal·lat sense interfície, amb una àrea de visualització de 900 per 760 i una densitat de píxels de 2 (`--force-device-scale-factor=2`). Una densitat de 2 troba els errors que una densitat d'1 amaga.
+- **Un registre de cada esdeveniment.** Cada pàgina de prova guarda el visor, el Markdown i un registre de cada esdeveniment a `window.e2e`. Una prova espera el primer esdeveniment `render`, actua i llegeix el registre: el `text` de l'esdeveniment `select`, el `pageIndex` de l'esdeveniment `pagechange`.
+- **Punts a partir de posicions.** Una prova no endevina píxels. Pregunta al visor on és un tros de text (`viewer.rangeRects(range)`), ho converteix en un punt de la pantalla (`viewer.pageToClient`) i hi mou el ratolí.
+- **El que sent una persona.** Les comprovacions llegeixen els noms de les pàgines i de les marques (`aria-label`) i el text de la regió viva (`.pv-live`).
+- **El porta-retalls sense permisos.** Una còpia (`copy`) es comprova despatxant un `ClipboardEvent` amb un `DataTransfer` propi i llegint el que el visor hi ha posat.
+- **Cap fotograma en blanc.** Una comprovació enregistra la pantalla amb el screencast del protocol de DevTools durant deu maquetacions noves i falla si algun fotograma mostra una pàgina en blanc.
+- **Els temps com a proves.** El cost de `setDocument` és una comprovació que falla per sobre de 2 ms, i les mesures de les tecles es fan a cada pull request.
+
+Un arrossegament que selecciona quatre paraules, i el que en comunica el visor:
+
+```js
+import assert from 'node:assert/strict';
+import puppeteer from 'puppeteer-core';
+
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME, // el Chrome instal·lat
+  headless: true,
+  args: ['--force-device-scale-factor=2'],
+});
+const page = await browser.newPage();
+await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+await page.goto('http://localhost:5173/reader.html'); // la pàgina de prova pròpia del sistema
+// La pàgina de prova defineix window.e2e = { viewer, log: [], at(text) } i afegeix cada esdeveniment a log.
+await page.waitForFunction(() => window.e2e?.log.some((l) => l.type === 'render'));
+
+/** El punt de la pantalla al començament o al final d'un text. */
+const pointOf = (text, side) => page.evaluate((t, s) => {
+  const { viewer, at } = window.e2e;
+  const r = viewer.rangeRects(at(t))[0]; // at(): l'ajuda del sistema, el rang del Markdown d'un text
+  const x = s === 'start' ? r.rect.x + 0.5 : r.rect.x + r.rect.width - 0.5;
+  return viewer.pageToClient(r.pageIndex, x, r.rect.y + r.rect.height / 2);
+}, text, side);
+
+const a = await pointOf('hives at dawn', 'start');
+const b = await pointOf('hives at dawn', 'end');
+await page.mouse.move(a.x, a.y);
+await page.mouse.down();
+await page.mouse.move(b.x, b.y, { steps: 8 });
+await page.mouse.up();
+
+const select = await page.evaluate(() => window.e2e.log.find((l) => l.type === 'select')?.event);
+assert.equal(select?.text, 'hives at dawn');
+assert.match(await page.$eval('.pv-live', (e) => e.textContent), /13 characters selected/);
+await browser.close();
+```
+
+Més enllà del visor, un sistema prova el que és seu: que una àncora desada abans d'una revisió es troba després (`resolveAnchor` retorna `exact` o `moved`), que les seves marques segueixen una edició, i que les seves comprovacions en una cadena de processament fallen amb un capítol trencat (vegeu [Comprovacions en una cadena de processament](/ca/docs/integration-server#comprovacions-en-una-cadena-de-processament)).
+
+## Resolució de problemes
+
+<table>
+  <thead>
+    <tr>
+      <th>Símptoma</th>
+      <th>Causa</th>
+      <th>Solució</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>El visor no mostra res, sense cap error.</td>
+      <td>El contenidor no té alçada. El visor omple el seu contenidor (<code>height: 100%</code>), i un contenidor sense alçada pròpia fa 0 px d'alt.</td>
+      <td>Dona una alçada al contenidor, o posa'l dins d'un pare flex o de graella que li'n doni una.</td>
+    </tr>
+    <tr>
+      <td>Una pàgina es queda en blanc.</td>
+      <td>La seva pintura ha llançat un error (un <code>paintPage</code> o una capa del sistema, per exemple). El visor deixa la pàgina en blanc i dispara <code>error</code> amb <code>pageIndex</code>, <code>error</code> i, per a una capa, <code>layer</code>.</td>
+      <td>Escolta <code>error</code>, corregeix la causa i crida <code>viewer.repaint(pageIndex)</code>.</td>
+    </tr>
+    <tr>
+      <td>Text amb una font equivocada, o línies que es parteixen de manera estranya quan apareix la font correcta.</td>
+      <td>Les fonts no s'havien carregat abans de la maquetació, de manera que el text es va mesurar amb una font de reserva. En un worker: el worker no comparteix les fonts de la pàgina; la consola mostra <code>"…" is not available inside the layout worker</code> i les estadístiques del <code>build</code> llisten <code>missingFonts</code>.</td>
+      <td>Espera <code>prepareFonts</code> (o <code>loadBundleFonts</code>) abans de la primera maquetació; envia les cares al worker amb <code>registerFonts</code>; torna a maquetar. Les fonts que arriben després de la pintura necessiten <code>viewer.repaint()</code>.</td>
+    </tr>
+    <tr>
+      <td>Caixes grises on hi hauria d'haver imatges.</td>
+      <td>No hi ha cap imatge registrada per al <code>fileId</code> de la imatge. El pintor dibuixa un marcador de posició i comunica <code>missingImage</code> a <code>onWarning</code>.</td>
+      <td><code>registerResourceImage</code> o <code>registerBundleImages</code> abans de pintar; al visor, <code>render: &#123; onWarning &#125;</code> mostra quines són. Després, <code>viewer.repaint()</code>.</td>
+    </tr>
+    <tr>
+      <td>Marques o seleccions desplaçades uns quants caràcters.</td>
+      <td>El sistema compta les posicions en un altre text: sense el front matter, després d'un canvi de finals de línia, en bytes o en punts de codi. Les posicions són posicions UTF-16 al fitxer del capítol tal com està desat, front matter inclòs; un emoji compta 2.</td>
+      <td>Conserva el text del capítol exactament tal com es va maquetar, i compta amb els índexs de cadena de JavaScript. Desa el text sobre el qual es va fer una marca amb la seva àncora (vegeu <a href="/ca/docs/integration-anchors">Àncores i edicions</a>).</td>
+    </tr>
+    <tr>
+      <td>Un capítol amb finals de línia de Windows perd les llistes, els blocs de codi i els requadres.</td>
+      <td>Abans de postext 1.104.1, el Markdown amb finals de línia CRLF no s'analitzava de la mateixa manera que el mateix Markdown amb finals de línia LF (#1785).</td>
+      <td>Actualitza. Des de la 1.104.1, CRLF es llegeix com LF; cada <code>\r</code> continua comptant en les posicions.</td>
+    </tr>
+    <tr>
+      <td>Les marques passen a paraules equivocades després d'una edició.</td>
+      <td><code>setDocument</code> sense <code>annotations</code> deixa les marques a les posicions antigues, que ara assenyalen un altre text.</td>
+      <td>Porta cada marca a través de l'edició amb <code>mapOffset(change.map, offset)</code> (el <code>change</code> de l'editor de pàgines i <code>applyEdits</code> retornen tots dos un <code>map</code>) i passa les marques noves amb el document nou.</td>
+    </tr>
+    <tr>
+      <td>Les pàgines no canvien després que el sistema ha canviat les imatges o els recursos.</td>
+      <td>El <code>build</code> del worker va rebre el mateix <code>resourcesKey</code> que abans, de manera que el worker va conservar els recursos que tenia.</td>
+      <td>Canvia <code>resourcesKey</code> cada vegada que canvien els recursos, o no el passis.</td>
+    </tr>
+    <tr>
+      <td>Les pàgines continuen mostrant una maquetació antiga després que han canviat el text o els ajustos.</td>
+      <td>Una <code>cacheKey</code> que no canvia amb el text i els ajustos del capítol: el worker respon un <code>build</code> amb una clau que té a la memòria cau amb el document construït abans.</td>
+      <td>Construeix la <code>cacheKey</code> a partir de tot el que llegeix la maquetació (el text, els ajustos, els recursos, la continuació), o no la passis. <code>tapesKey</code> és diferent: anomena el capítol i es manté igual al llarg de les seves edicions.</td>
+    </tr>
+    <tr>
+      <td>El worker de maquetació no s'engega quan el motor arriba d'una CDN.</td>
+      <td>Un navegador només engega un worker des del mateix origen de la pàgina. Des d'esm.sh el client l'engega a través d'un mòdul <code>blob:</code>; la política rebutja <code>blob:</code> a <code>worker-src</code>, o una altra CDN no envia capçaleres CORS.</td>
+      <td>Afegeix <code>worker-src blob:</code>; des d'una altra CDN, passa <code>url</code> a <code>createLayoutWorker</code> i serveix-lo amb CORS, o serveix el worker des de l'origen del sistema (vegeu <a href="/ca/docs/configuration-programmatic-usage#carregar-el-worker-des-duna-cdn">Carregar el worker des d'una CDN</a>).</td>
+    </tr>
+    <tr>
+      <td>Les imatges registrades pel sistema es pinten com a marcadors de posició, tot i que el codi les registra.</td>
+      <td>Hi ha dues còpies del motor carregades (una CDN sense <code>?deps=</code>, o una instal·lació des de JSR que afegeix un segon nom). Les imatges i les memòries cau es guarden per còpia.</td>
+      <td>Carrega una sola còpia: fixa <code>?deps=postext@…</code> a esm.sh, o instal·la els paquets d'npm (vegeu <a href="/ca/docs/integration-quick-start#installació">Inici ràpid › Instal·lació</a>).</td>
+    </tr>
+    <tr>
+      <td>El visor no té estil, i la consola informa d'un estil rebutjat.</td>
+      <td>La política de la pàgina rebutja els estils en línia.</td>
+      <td>Passa <code>nonce</code>, o <code>injectStyles: false</code> amb el full d'estils com a fitxer.</td>
+    </tr>
+    <tr>
+      <td>El doble clic, la còpia i el cursor no fan res.</td>
+      <td>El visor no ha rebut cap <code>markdown</code>.</td>
+      <td>Passa <code>markdown</code> amb el document, i amb cada <code>setDocument</code> quan el text canvia.</td>
+    </tr>
+    <tr>
+      <td>A Node: <code>document is not defined</code>.</td>
+      <td><code>renderPage</code>, <code>loadBundleFonts</code> i <code>registerBundleImages</code> fan servir el DOM del navegador.</td>
+      <td>Fes servir <code>renderPageToCanvas</code> sobre un canvas de Skia, i registra les fonts i les imatges a Skia (vegeu <a href="/ca/docs/integration-server#node">Servidor i cadenes de processament › Node</a>).</td>
+    </tr>
+    <tr>
+      <td>A Node: <code>renderToPdf</code> falla amb <code>failed to load font(s)</code>.</td>
+      <td>Els ajustos anomenen una família que el paquet no porta.</td>
+      <td>Passa a <code>bundleFontProvider</code> un <code>fallback</code> que retorni els bytes de la cara com un <code>Uint8Array</code>.</td>
+    </tr>
+  </tbody>
+</table>

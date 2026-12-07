@@ -3,38 +3,48 @@
 export const metadata = {
   title: '集成：在页面上编辑',
   sidebarTitle: '在页面上编辑',
-  description: '用postext-viewer在排好的页面上写字：编辑用排版，光标和它的按键，接收键盘、输入法和剪贴板的输入区，以Markdown范围报告的修改，applyEdit，以及给保存Markdown的宿主系统用的页面编辑器',
+  description: '用postext-viewer在排好的页面上写字：编辑用排版（PostextContent.editing）和它保留的空格，光标和它的按键，光标停在哪里，输入区与edit事件，组字，剪贴板，setPendingSelection，applyEdit及其转义，标签块和词库，宿主系统自己的模型，以及各个浏览器的做法',
   lang: 'zh',
-  lastUpdated: '2026-12-06',
-  readingTime: '12分钟',
-  order: 62,
+  lastUpdated: '2026-12-07',
+  readingTime: '24分钟',
+  order: 65,
   parent: 'integration',
-  plainSummary: "本页写给开发者。它说明怎样让人像用文字处理软件那样，直接在另一个程序显示的书页上写字。在页面上点一下，一条闪烁的竖线标出所在的位置，打出的字就出现在那里。显示页面的程序保管文字，并决定谁可以修改。本页还说明这样做有多快，以及各个浏览器有哪些不同。",
+  plainSummary: "本页写给开发者。它说明怎样让人像用文字处理软件那样，直接在另一个程序显示的书页上写字。在页面上点一下，一条闪烁的竖线标出所在的位置，打出的字就出现在那里。查看器告诉程序这个人做了什么，程序再修改自己保存的那份文字。本页还说明空格、重音字符和剪贴板怎样处理，以及各个浏览器有哪些不同。",
 };
 
 # 在页面上编辑
 
-**用户在书的某一页上点一下，就在那里写字。查看器接收按键，再把用户想做的事报告为对Markdown的一次修改；文字由宿主系统保管。**
+**用户在书的某一页上点一下，就在那里写字。查看器接收按键，再把用户想做的事报告为对Markdown的一次修改；宿主系统修改自己的文字，再把下一次排版交给查看器。**
 
 ```sh
 npm install postext postext-viewer
 ```
 
 ```js
-import { createPageEditor } from 'postext-viewer/editor';
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+import { applyEdit } from 'postext-viewer/markdown';
 
-const editor = await createPageEditor(document.getElementById('pages'), {
+let markdown = chapter; // 宿主系统自己的文字
+const layOut = (md) => buildDocument({ markdown: md, editing: true }, config);
+
+const viewer = createViewer(document.getElementById('pages'), {
+  document: layOut(markdown),
   markdown,
-  config,
-  fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
+  editable: true,
 });
 
-editor.on('change', ({ markdown }) => save(markdown)); // 宿主系统自己的存储
+viewer.on('edit', (e) => {
+  const done = applyEdit(markdown, e);
+  if (!done) return; // 没有要改的，或者是宿主系统自己答复的撤销
+  markdown = done.markdown;
+  viewer.setDocument(layOut(markdown), { markdown, caret: done.selection, reveal: 'caret' });
+});
 ```
 
-对文档就是Markdown的宿主系统来说，这已经是一个完整的编辑器：点在哪里，光标就在哪里，方向键、打字、Enter、Backspace、重音字符和输入法、剪贴板、粗体和斜体、撤销和重做都有，排版在worker中完成。
+整个机制就是这个循环：查看器把一次修改报告为Markdown中的一个范围，`applyEdit`把它写进文字，下一次排版回到查看器，光标停在修改留下它的地方。查看器自己从不改动文字。
 
-<CodePenExample name="page-editor" title="Postext · 在页面上写字" description="在页面上点一下就能写：用postext-viewer在一章的Markdown上搭起的页面编辑器。" height={640} />
+文档就是Markdown、想让别人替它跑这个循环的宿主系统（带排版worker、撤销历史和先行排版的按键），用[页面编辑器](/zh/docs/integration-page-editor)。本页介绍它底下的各个部件。
 
 ## 三种接入方式
 
@@ -51,13 +61,13 @@ editor.on('change', ({ markdown }) => save(markdown)); // 宿主系统自己的�
   <tbody>
     <tr>
       <td>Markdown，并且想要一个编辑器</td>
-      <td><a href="#页面编辑器"><code>createPageEditor</code></a></td>
+      <td><a href="/zh/docs/integration-page-editor"><code>createPageEditor</code></a>或<code>&lt;PageEditor&gt;</code></td>
       <td>保存，以及页面四周显示的东西</td>
     </tr>
     <tr>
       <td>Markdown，但有自己的循环（自己的worker、自己的历史记录）</td>
       <td>带<code>editable</code>的查看器，加上<a href="#把修改写进markdownapplyedit"><code>applyEdit</code></a></td>
-      <td>每次修改之后的排版，以及撤销历史</td>
+      <td>每次修改之后的排版，以及撤销历史（可以用<a href="/zh/docs/integration-page-editor#历史记录"><code>createHistory</code></a>）</td>
     </tr>
     <tr>
       <td>一棵树、数据库里的行、一份共享文档</td>
@@ -66,6 +76,8 @@ editor.on('change', ({ markdown }) => save(markdown)); // 宿主系统自己的�
     </tr>
   </tbody>
 </table>
+
+三种方式用的都是同一种文字排版，下面就来介绍。
 
 ## 打出的字都有位置：编辑用排版
 
@@ -77,17 +89,142 @@ const doc = buildDocument({ markdown, editing: true }, config);
 const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
 ```
 
-设了`editing: true`，末尾的空格和连续的空格都占位置，空段落是光标可以停的一行，段末强制换行之后的那一行也是。所有几何调用（`caretRect`、`caretAt`、`rangeRects`）都把它们算在内。其余的都不动：同样的文字去掉这些空格，排出来和印刷时一样；印刷、PDF和EPUB的输出在构建时不带这个选项。
+`editing`是内容的一个字段（`PostextContent.editing`），和`markdown`并列。构建出的文档会说明它开着（`doc.editing === true`）。worker把同一份文字的两种排版存在两个键下，所以宿主系统不必把这个选项加进自己的`cacheKey`，在同一个`tapesKey`下的两次构建之间也可以改变这个选项。
 
-段落、标题或列表项开头的空格也保留，Markdown里的每个字符对应一个光标可以停的位置：在段首或空段落里打一个空格，文字和光标都向后移一个空格。印刷时这些空格当作缩进，会被去掉。要让那里印出一个空格，就写成不换行空格（U+00A0）：只有空格和制表符是缩进，其他空格无论写在哪里都是文字，带不带这个选项都一样。段首的全角空格（U+3000）和空格一样：编辑用排版显示它，印刷时去掉。（postext 1.107及更早的版本里，编辑用排版会去掉块开头的空格，块两端的不换行空格不论带不带这个选项都会被去掉。）
+设了`editing: true`：
 
-强制换行后那一行开头打的空格同样保留：行尾的反斜杠之后，是下一行开头的空格；`\\`之后，是第一个空格以后的空格，第一个空格和印刷时一样用来结束换行。印刷时这些空格都算作换行的一部分。（postext 1.108及更早的版本里，编辑用排版也会去掉它们。）
+- 段落、标题、列表项和引用块中的每个空格都保留自己的偏移量和宽度。一行中连续的几个空格，每个都占自己的位置。
+- 一行最后一个字符之后的空格（段末、强制换行之前、文字折行处）悬挂在行宽之外。这一行照着没有这些空格来断行和两端对齐，所以在段末打一个空格，段落的哪一行都不动。`VDTLine.hangingSpaces`说明悬挂了几个空格、伸出多远。
+- 空段落是光标可以停的一行，段末强制换行之后的那一行也是。
+- `caretRect`、`caretAt`、`rangeRects`和`blockAt`都把它们算在内。
 
-在Markdown里，空段落就是多出的两个换行符：`One\n\n\n\nTwo`是One、一个空段落和Two，以`\n\n`结尾的文字以一个空段落结尾。表格单元格里是资源的文字，不放光标。
+其余的都不动。没有这些空格和空段落的文字，排出来和印刷时完全一样；印刷、PDF和EPUB的输出在构建时不带这个选项。
+
+### 空段落
+
+段落之间用一个空行（两个换行符）连接，两处连接之间的内容可以是空的。在段末按Enter会写入两个换行符，两处连接之间的那个偏移量就属于这个空段落。
+
+<table>
+  <thead>
+    <tr>
+      <th>Markdown</th>
+      <th>设了<code>editing</code>时的块</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>{'One\\n\\nTwo'}</code></td>
+      <td>One、Two</td>
+    </tr>
+    <tr>
+      <td><code>{'One\\n\\n\\n\\nTwo'}</code></td>
+      <td>One、一个空段落、Two</td>
+    </tr>
+    <tr>
+      <td><code>{'One\\n\\n\\n\\n\\n\\nTwo'}</code></td>
+      <td>One、两个空段落、Two</td>
+    </tr>
+    <tr>
+      <td>文字末尾的<code>{'One\\n\\n'}</code></td>
+      <td>One、一个空段落</td>
+    </tr>
+    <tr>
+      <td>空的文字</td>
+      <td>一个空段落</td>
+    </tr>
+  </tbody>
+</table>
+
+没有文字的列表项（`- `之后什么都没有）排成带项目符号的一个空行。列表项之间的空行仍然是列表项的分隔：列表里没有空段落。没有文字的引用行（`>`）是引用块中的一个空行。
+
+### 块开头的空格
+
+段落、标题、列表项或引用块开头的空格同样保留，Markdown里的每个字符对应一个光标可以停的位置。在段首或空段落里打一个空格，文字和光标都向后移一个空格。这些空格单独排成一段，每个都和块所用字面的空格一样宽，所以最后一个空格之后的光标停在第一个字母之前。在从右向左的段落里，这段空格位于右侧。
+
+印刷时这些空格当作缩进，会被去掉。只有空格、制表符和全角空格（U+3000）是缩进；其他空格无论写在哪里都是文字，带不带这个选项都一样。
+
+<table>
+  <thead>
+    <tr>
+      <th>源文本</th>
+      <th>印刷</th>
+      <th>设了<code>editing</code>时</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>写成<code>␠two</code>的段落</td>
+      <td><code>two</code></td>
+      <td><code>␠two</code>，这个空格有自己的偏移量</td>
+    </tr>
+    <tr>
+      <td>夹在两个段落之间、由三个空格组成的段落</td>
+      <td>什么都没有</td>
+      <td>由三个空格组成的段落</td>
+    </tr>
+    <tr>
+      <td><code>#␠␠Title</code>、<code>-␠␠item</code>、<code>&gt;␠␠quoted</code></td>
+      <td><code>Title</code>、<code>item</code>、<code>quoted</code></td>
+      <td><code>␠Title</code>、<code>␠item</code>、<code>␠quoted</code>（标记本身占去一个空格）</td>
+    </tr>
+    <tr>
+      <td>块开头或结尾的不换行空格（U+00A0）、全身空格（U+2003）、窄空格（U+2009）</td>
+      <td>印出</td>
+      <td>印出</td>
+    </tr>
+    <tr>
+      <td>段首的全角空格（U+3000）</td>
+      <td>去掉：由设计的段首缩进来排</td>
+      <td>打出的文字，有自己的宽度和停靠位置</td>
+    </tr>
+  </tbody>
+</table>
+
+所以在段首打的空格写成普通空格，必须在那里印出的空格写成不换行空格。开头的空格中夹着制表符时，缩进到制表符为止：直到最后一个制表符为止的部分是缩进，它后面的空格是打出的文字。（postext 1.107及更早的版本里，编辑用排版会去掉块开头的空格，块两端的不换行空格不论带不带这个选项都会被去掉。）
+
+### 强制换行之后的空格
+
+强制换行后那一行开头打的空格同样是打出的文字，每个都有自己的偏移量、宽度和光标停靠位置。印刷时这些空格算作换行的一部分。
+
+<table>
+  <thead>
+    <tr>
+      <th>源文本</th>
+      <th>设了<code>editing</code>时的读法</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>段落<code>{'a\\'}</code>，下一行是<code>␠b</code></td>
+      <td><code>a</code>、换行、一个空格、<code>b</code></td>
+    </tr>
+    <tr>
+      <td><code>{'a\\\\␠␠b'}</code>，在标题或列表项中也一样</td>
+      <td><code>a</code>、换行、一个空格、<code>b</code></td>
+    </tr>
+    <tr>
+      <td><code>{'a\\\\␠b'}</code></td>
+      <td><code>a</code>、换行、<code>b</code>，和印刷时一样</td>
+    </tr>
+  </tbody>
+</table>
+
+行尾的反斜杠之后，下一行开头的每个空格都是文字。`\\`之后，第一个空格和印刷时一样用来结束换行，只有它后面的空格是文字。所以换行之后没有打空格的文字，带不带这个选项排出来都一样。两次换行之间只有空格的一行，会把这些空格一个个显示出来。（postext 1.108及更早的版本里，编辑用排版会去掉这些空格。）
+
+### 由设计绘制的标题
+
+由设计绘制的标题（章首的色带、分部页、按自身设计绘制的标题）保留开头打的空格和强制换行之后的空格，每个都有自己的位置，横排和竖排都一样。两端对齐的设计文字让这些空格保持自然宽度，只有词间空格被拉宽。由CJK排版器排出的中文或日文标题也保留它们。首字下沉的下方不放这些空格。
+
+### 这个选项不管的内容
+
+- 表格单元格。表格是资源，不是这一章Markdown里的文字，光标不会停在单元格里。
+- 以多种章节样式排成一份文档的整本书（`PostextContent.chapters`）不带这个选项排版。请把正在写的那一章单独排版。
 
 ## 光标和它的按键
 
-`caret: true`在任何查看器的页面上画出光标；`editable: true`已经包含它。点一下放下光标，拖动从光标处开始选取，双击选中一个词，三击选中一段。
+`caret: true`在任何查看器的页面上画出光标；`editable: true`已经包含它。两者都需要`markdown`，设了`selectable: false`时不起作用。点一下放下光标，Shift + 点击和拖动从光标处扩展选区，双击选中一个词，三击选中一段；双击或三击之后再拖动，就按词或按段继续选取。
+
+方向键指向页面上它所指的方向。在从右向左排的页面上，←沿着文字往后走；在竖排页面上，↑和↓沿着行走，←和→换行。
 
 <table>
   <thead>
@@ -99,42 +236,68 @@ const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 
   <tbody>
     <tr>
       <td>← → ↑ ↓</td>
-      <td>一个字符或一行，按眼睛看到的方向走：可以跨栏、跨页，从右向左和竖排的文字也一样。连按↑和↓时，光标保持起步时的列位置。</td>
+      <td>沿着行走一个字符，或者横过行走一行，按眼睛看到的方向走：可以跨栏、跨页，从右向左和竖排的文字也一样。连按↑和↓时，光标保持起步时在行上的位置。有选区时，沿着行的方向键走到选区在那一侧的一端。</td>
     </tr>
     <tr>
-      <td>Option（macOS）或Ctrl + ← →、↑ ↓</td>
-      <td>一个词；一段</td>
+      <td>Option（macOS）或Ctrl（Windows、Linux）加← →</td>
+      <td>一个词。向前时，在macOS上停在词尾，在其他系统上停在下一个词的开头，和各系统自己的做法一样。</td>
     </tr>
     <tr>
-      <td>⌘ + ← →（macOS）、Home、End</td>
+      <td>Option或Ctrl加↑ ↓</td>
+      <td>段落的开头或结尾；在那里再按一次，就到前一段或后一段的开头或结尾</td>
+    </tr>
+    <tr>
+      <td>⌘加← →（macOS）、Home、End</td>
       <td>页面实际断出的那一行的两端</td>
     </tr>
     <tr>
+      <td>⌘加↑ ↓（macOS），Ctrl加Home或End（Windows、Linux）</td>
+      <td>文字的开头或结尾</td>
+    </tr>
+    <tr>
       <td>Page Up、Page Down</td>
-      <td>一屏</td>
+      <td>一屏；对页时为一个跨页</td>
     </tr>
     <tr>
       <td>Shift加以上任一按键</td>
       <td>扩展选区</td>
     </tr>
     <tr>
-      <td>全选；Escape</td>
-      <td>全部文字；选区收拢到光标处</td>
+      <td>⌘ A或Ctrl A</td>
+      <td>全部文字</td>
+    </tr>
+    <tr>
+      <td>Escape</td>
+      <td>选区收拢到它的焦点处</td>
     </tr>
   </tbody>
 </table>
 
-`viewer.caret`是`{ anchor, focus, affinity }`，都是Markdown中的偏移量；`setCaret(offset)`用代码放置光标，`caretchange`报告每次移动。光标的偏移量正好落在折行处时，`affinity`说明它留在哪一行。查看器只滚动刚好让光标所在行留在视野里的距离。`--pv-caret`和`--pv-caret-width`设置它的外观。
+还没有点击过时，第一个移动光标的按键把光标放到视野中那一页的第一个位置。系统自己保留的按键（macOS上的Ctrl加方向键，其他系统上的Alt或Windows键）留给系统。
 
-在正文的一个词之内，光标位于每个字母的边缘，按绘出该词所用的字体、字号和字距测量：在某个字母的前半部分调用 `caretAt` 返回该字母之前的偏移，在后半部分则返回其后的偏移。不印出任何内容的软连字符或零宽空格不占位置：它前后的两个偏移位于同一处。在上标或下标中，光标取该上标或下标自身的方框，因此 `caretRect` 返回的线段与上标或下标等高，并位于它的高度上。下标排在上标之下时（`x~i~^2^`），两者从行上的同一位置开始，各有自己的光标停靠位置：`caretAt` 按点的高度区分它们。悬挂在行尾之外的标点（`cjk.hangingPunctuation`）位于所在块的方框之外，落在它上面的点与落在行上的点一样返回结果。
+`viewer.caret`是`{ anchor, focus, affinity }`，都是Markdown中的偏移量。光标的偏移量正好落在折行处时，`affinity`说明它留在哪一行（`'upstream'`是行尾，`'downstream'`是下一行的开头）。`setCaret(offset)`或`setCaret({ anchor, focus })`用代码放置光标，`caretchange`报告每次移动，带有`caret`、`source`和`rect`（光标画在哪里，和`caretRect`的答复一样）。查看器只滚动刚好让光标所在行留在视野里的距离。光标来到另一行时，读屏软件会读出这一行（`labels.caretLine`）。
 
-由设计绘制的标题（章首的色带、分部页、按自身设计绘制的标题）在自己的行上、在对应的字符处显示光标，按键像在段落中一样在其中移动。设计在标题旁写出的编号和标签没有光标停靠位置。在字母相连书写的文字（阿拉伯文、叙利亚文）中，这类标题的每个字母都有自己的位置，按该字母在词中所取的字形来度量；字体排成一个字形的几个字母则平分该字形的宽度。
+只有查看器拥有焦点、并且没有选中任何内容时，才画出光标。它用定时器闪烁，不用CSS动画，没有画出来的时候带有`pv-off`这个类；要求减少动效的用户看到的是不闪的光标。`--pv-caret`和`--pv-caret-width`设置它的外观。
 
-练习排出的文字以同样的方式接受光标：题干、选项、连线题每一组的两侧、需要排序或归类的条目以及词库中的词，都按练习印出的顺序在每个字符处有光标停靠位置。排版写出的内容（题号、选项的字母、空格）没有停靠位置，练习用文字画出的内容（填字游戏的网格、竖式运算）也不是放置光标的地方。标签块（chip）在其字符之间接受光标：对某个字符调用 `caretAt` 会返回该字符在标签块方括号内的偏移，标签块之前和之后的偏移则位于其方框的两侧。
+### 光标停在哪里
 
-标签块的每个字符都在页面绘出它的地方有自己的位置：它之前的文字按标签块的字体测量，并带上所在段落的字距和大写。位于方框书写标记内部的偏移（练习的起始行、连线题一组中的箭头、词库的竖线）在页面上没有对应的字符，`caretRect` 会在方框之内返回较近的一处：前面文字的结尾，或后面文字的开头。不带 `affinity` 时，`caretRect` 返回该偏移两侧之一的位置：段落在下一栏或下一页继续时，本栏最后一个字符之后的偏移位于本栏最后一行的行尾。位于段落开头或结尾、不印出任何内容的标记（`:index{…}`）属于该段落，段落的块从标记处开始：标记内的偏移位于段落第一行的开头，或最后一行的结尾。
+Markdown的每个偏移量都有一个光标位置，按顺序走过各个偏移量时，光标在行上从不往回退。不绘出任何内容的语法（`**`、链接的地址）内部的偏移量，和最近的那个绘出的字符共用一个位置。下面这些规则在印刷和编辑用排版中都成立：
 
-在含有漫画条的页面上，只有落在漫画条上的点，`caretAt` 才返回对白框：该点之下的对白框，或漫画条中离它最近的嵌字。页面上的其他点都返回其下方的正文，而对白框文字中某个偏移的光标位于对白框之内。
+- **在一个词之内**，光标位于每个字母的边缘，按绘出该词所用的字面、字号、字距和大写来测量。在某个字母的前半部分调用`caretAt`返回该字母之前的偏移量，在后半部分则返回其后的偏移量。不印出任何内容的软连字符或零宽空格不占位置：它前后的两个偏移量位于同一处。
+- **在上标或下标中**，光标取该上标或下标自身的方框，因此`caretRect`返回的线段与上标或下标等高，并位于它的高度上。下标排在上标之下时（`x~i~^2^`），两者从行上的同一位置开始，各有自己的停靠位置：`caretAt`按点的高度区分它们。
+- **不带`affinity`时**，`caretRect`返回该偏移量两侧之一的位置：除折行处以外都是`'downstream'`的位置，折行处则是行尾。段落在下一栏或下一页继续时，本栏最后一个字符之后的偏移量位于本栏最后一行的行尾。
+- **由设计绘制的标题**在自己的行上、在对应的字符处显示光标，按键像在段落中一样在其中移动。设计在标题旁写出的编号和标签没有停靠位置。在字母相连书写的文字（阿拉伯文、叙利亚文）中，每个字母都有自己的位置，按该字母在词中所取的字形来测量；字面排成一个字形的几个字母则平分该字形的宽度。
+- **标签块**（`:chip[…]`）在其字母之间接受光标，每个位置都在页面绘出的边缘处。标签块之前和之后的偏移量位于其方框的两侧。从右向左排的标签块从右侧读起。
+- **练习**在用户写下的每个字符处都有光标停靠位置：题干、选项、连线题每一组的两侧、需要排序或归类的条目以及词库中的词，按练习印出的顺序排列。排版写出的内容（题号、选项的字母、空格）没有停靠位置，练习用文字画出的内容（填字游戏或找词游戏的网格、竖式运算）也不是放置光标的地方。词库中一个词的第一个字母之前的光标，位于这个字母处，在方框之内。
+- **位于方框书写标记内部的偏移量**（练习的起始行、连线题一组中的箭头、词库的竖线、结尾的`:::`）在页面上没有对应的字符。`caretRect`在方框之内返回较近的一处：前面文字的结尾，或后面文字的开头。
+- **不印出任何内容的标记**（`:index{…}`）位于段落开头或结尾时属于该段落：它的偏移量位于段落第一行的开头，或最后一行的结尾。
+- **排版写出的注释**（作为注释印出的链接）从不占用引用它的那个段落中某个偏移量的光标。
+- **悬挂在行尾之外的标点**（`cjk.hangingPunctuation`）位于所在块的方框之外，落在它上面的点返回它之后的光标。
+- **在含有漫画条的页面上**，只有落在漫画条上的点，`caretAt`才返回对白框：该点之下的对白框，或漫画条中离它最近的嵌字。页面上的其他点都返回其下方的正文，而对白框文字中某个偏移量的光标位于对白框之内。
+
+这些都是引擎几何计算给出的答复，查看器照此绘制。自己绘制光标的宿主系统读取的是同样的答复（[页面上的文字](/zh/docs/integration-geometry)）。
+
+### 每次移动都要经它同意的宿主系统
 
 每次移动都要经它同意的宿主系统（锁定的章节、与他人共享的选区）监听`selectionrequest`，或者设置`controlledSelection`，再用`setSelection`答复每个请求；见[页面查看器](/zh/docs/integration-viewer#选区由宿主系统掌管)。
 
@@ -148,7 +311,9 @@ viewer.on('edit', (e) => {
 });
 ```
 
-设了`editable`，查看器把键盘焦点放在一个输入区里，并让输入区始终跟着光标，所以输入法的候选窗、重音菜单和听写气泡都在用户正在写的地方打开。输入区里是光标所在段落的可读文字：输入法据此重新转换，键盘据此预测，读屏软件读的也是它；`labels.input`给它命名。
+设了`editable`，查看器把键盘焦点放在一个输入区里，并让输入区始终跟着光标，所以输入法的候选窗、重音菜单和听写气泡都在用户正在写的地方打开。输入区里是光标所在段落的可读文字：输入法据此重新转换，键盘据此预测，读屏软件读的也是它。光标在标签块的字母之间时，输入区里是标签块的文字。`labels.input`给它命名（默认是`'Page text'`）。让查看器的元素获得焦点（`viewer.element.focus()`），焦点就交给输入区。
+
+`editable`可以在运行中的查看器上改变：`setOptions({ editable: false })`关掉写入，页面保持原样。`viewer.editable`说明页面现在是否接受文字。
 
 查看器不改动任何文字。它说出用户做了什么，等宿主系统交来下一份文档，页面才变。
 
@@ -162,56 +327,176 @@ viewer.on('edit', (e) => {
   <tbody>
     <tr>
       <td><code>inputType</code></td>
-      <td>Input Events规范给这次修改起的名字：<code>insertText</code>、<code>insertParagraph</code>、<code>insertLineBreak</code>、<code>insertFromPaste</code>、<code>insertCompositionText</code>、<code>insertFromComposition</code>、<code>deleteContentBackward</code>、<code>deleteWordBackward</code>、<code>deleteSoftLineBackward</code>和它们对应的<code>Forward</code>版本、<code>deleteByCut</code>、<code>formatBold</code>、<code>formatItalic</code>、<code>historyUndo</code>、<code>historyRedo</code></td>
+      <td>Input Events规范给这次修改起的名字：<code>insertText</code>、<code>insertReplacementText</code>（拼写更正）、<code>insertParagraph</code>、<code>insertLineBreak</code>、<code>insertFromPaste</code>、<code>insertFromDrop</code>、<code>insertCompositionText</code>、<code>insertFromComposition</code>、<code>deleteContentBackward</code>、<code>deleteWordBackward</code>、<code>deleteSoftLineBackward</code>和它们对应的<code>Forward</code>版本、<code>deleteByCut</code>、<code>formatBold</code>、<code>formatItalic</code>、<code>historyUndo</code>、<code>historyRedo</code>，以及浏览器发来的其他任何名字</td>
     </tr>
     <tr>
       <td><code>range</code></td>
-      <td>这次修改所替换的Markdown：选区，或者从光标算起、一次删除所取的单位（一个字符、一个词、页面实际断出的那一行）</td>
+      <td>这次修改所替换的Markdown：选区；从光标算起、一次删除所取的单位（一个字符、一个词、页面实际断出的那一行）；或者组字到目前为止放进去的文字</td>
     </tr>
     <tr>
       <td><code>text</code></td>
-      <td>打出或组出的文字</td>
+      <td>打出或组出的文字。修改不带来文字时没有这个字段，粘贴和拖放时也没有。</td>
     </tr>
     <tr>
       <td><code>dataTransfer</code></td>
-      <td>粘贴时剪贴板的数据。请在处理函数内读取。</td>
+      <td>粘贴或拖放时，剪贴板或拖动的数据。请在监听函数内读取：之后浏览器会清空它。</td>
     </tr>
     <tr>
       <td><code>composing</code></td>
-      <td>组字正在进行，这是其中的一个状态</td>
+      <td>组字正在进行，这是其中的一个状态，会被下一个状态替换</td>
     </tr>
     <tr>
       <td><code>selection</code>、<code>pending</code></td>
-      <td>推算范围时所依据的选区，以及它是不是宿主系统自己给出的那个（见下文）</td>
+      <td>推算范围时所依据的选区，以及它是不是宿主系统自己给出的那个（见<a href="#比按键慢的排版">比按键慢的排版</a>）</td>
     </tr>
     <tr>
-      <td><code>preventDefault()</code></td>
+      <td><code>originalEvent</code></td>
+      <td>浏览器的事件，如果有的话</td>
+    </tr>
+    <tr>
+      <td><code>preventDefault()</code>、<code>defaultPrevented</code></td>
       <td>宿主系统拒绝这次修改：这时剪切不动剪贴板，组字也会结束</td>
     </tr>
   </tbody>
 </table>
 
-**组字**。输入法、死键和重音菜单分步组出文字。设`composition: 'steps'`（默认值）时，每个状态都作为一次带`composing: true`的`edit`到来：第一次替换选区，之后每一次替换前一次放进去的内容，最后一次是`insertFromComposition`。这时页面把组出的文字排在它将来所在的位置，并加下划线。设`composition: 'commit'`时，只在结束时报告一次，作为一次修改，其间查看器自己把组字中的文字画在光标处。与其他写作者共享文字的宿主系统用`'commit'`，这样只组了一半的词不会传到别人那里。
+这个事件的结构正是`applyEdit`接受的结构，所以宿主系统可以原样转交。
 
-**剪贴板**。复制和剪切把选区写成两种形式：可读文字（`text/plain`）和Markdown（`text/markdown`）。剪切先以`deleteByCut`报告。粘贴带着剪贴板的`dataTransfer`到来。
+### 编辑用的按键
 
-**排版比按键慢**。在worker中排版的宿主系统，页面还没显示出来，就已经把修改写进了自己的文字。它用`setPendingSelection(selection)`把这一点告诉查看器，传入的是它自己文字中的选区。在下一次`setDocument`之前，修改按这个选区报告，并带`pending: true`；选区收拢时的删除只带光标位置（落后的页面给不出删除的单位，`applyEdit`会从文字中取得），移动光标的按键则等到它们要走的页面到来。这样，连续快打的按键保持原来的顺序。
+<table>
+  <thead>
+    <tr>
+      <th>按键</th>
+      <th><code>inputType</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Enter；Shift + Enter</td>
+      <td><code>insertParagraph</code>；<code>insertLineBreak</code></td>
+    </tr>
+    <tr>
+      <td>Backspace；Delete</td>
+      <td><code>deleteContentBackward</code>；<code>deleteContentForward</code></td>
+    </tr>
+    <tr>
+      <td>Option（macOS）或Ctrl（Windows、Linux）加Backspace或Delete</td>
+      <td><code>deleteWordBackward</code>、<code>deleteWordForward</code></td>
+    </tr>
+    <tr>
+      <td>⌘加Backspace或Delete（macOS）</td>
+      <td><code>deleteSoftLineBackward</code>、<code>deleteSoftLineForward</code></td>
+    </tr>
+    <tr>
+      <td>⌘ B、⌘ I（macOS）；Ctrl B、Ctrl I</td>
+      <td><code>formatBold</code>、<code>formatItalic</code></td>
+    </tr>
+    <tr>
+      <td>⌘ Z、Shift ⌘ Z（macOS）；Ctrl Z、Shift Ctrl Z或Ctrl Y</td>
+      <td><code>historyUndo</code>、<code>historyRedo</code></td>
+    </tr>
+  </tbody>
+</table>
+
+粗体、斜体、撤销和重做，没有哪个浏览器会逐一发出input事件；元素里没有东西可作用的Enter或Backspace也一样。查看器根据按键报告这些修改，所以宿主系统在每个浏览器里收到的都是同一份修改清单。
+
+### 组字
+
+输入法、死键和重音菜单分步组出文字。设`composition: 'steps'`（默认值）时，每个状态都作为一次带`composing: true`的`edit`到来：第一次替换选区，之后每一次替换前一次放进去的内容，最后一次是带`composing: false`的`insertFromComposition`。页面把组出的文字排在它将来所在的位置，并加下划线。设`composition: 'commit'`时，只在结束时报告一次，作为一次修改，其间查看器自己把组字中的文字画在光标处（元素`.pv-composition`）。与其他写作者共享文字的宿主系统用`'commit'`，这样只组了一半的词不会传到别人那里。`composition`可以在运行中的查看器上改变。
+
+### 剪贴板
+
+复制和剪切把选区写成两种形式：可读文字（`text/plain`）和Markdown（`text/markdown`）。查看器的`copyText`选项可以替换其中的纯文本。剪切先以`deleteByCut`报告；宿主系统拒绝它时，剪贴板保持原样。粘贴以`insertFromPaste`到来，带着剪贴板的`dataTransfer`。从Postext页面上复制的文字带着自己的Markdown，所以宿主系统可以连同格式一起粘贴：
+
+```js
+viewer.on('edit', (e) => {
+  const copied = e.inputType === 'insertFromPaste' ? e.dataTransfer?.getData('text/markdown') : '';
+  const done = copied
+    ? applyEdit(markdown, { inputType: e.inputType, range: e.range, text: copied }, { syntax: 'markdown' })
+    : applyEdit(markdown, e);
+  // ……和第一个示例一样
+});
+```
+
+### 比按键慢的排版
+
+在worker中排版的宿主系统，页面还没显示出来，就已经把修改写进了自己的文字。它用`setPendingSelection(selection)`把这一点告诉查看器，传入的是它自己文字中的选区。在下一次`setDocument`（或`setPendingSelection(null)`）之前：
+
+- 修改按这个选区报告，并带`pending: true`；
+- 选区收拢时的删除只带光标位置，因为落后的页面给不出删除的单位，`applyEdit`会从文字中取得；
+- 移动光标的按键等到它们要走的页面到来。
+
+这样，连续快打的按键保持原来的顺序。
+
+```js
+import { createLayoutWorker } from 'postext/worker';
+import { createViewer } from 'postext-viewer';
+import { applyEdit } from 'postext-viewer/markdown';
+
+const worker = createLayoutWorker();
+const layOut = (md) => worker.build({ markdown: md, editing: true }, config, { tapesKey: 'chapter-3' });
+
+let markdown = chapter; // 宿主系统自己的文字
+const viewer = createViewer(el, { document: await layOut(markdown), markdown, editable: true });
+
+let asked = 0;
+viewer.on('edit', async (e) => {
+  const done = applyEdit(markdown, e);
+  if (!done) return;
+  markdown = done.markdown;
+  viewer.setPendingSelection(done.selection); // 宿主系统的文字走在页面前面
+  const mine = ++asked;
+  const doc = await layOut(markdown);
+  if (mine !== asked) return; // 后来的修改有自己的排版正在路上
+  viewer.setDocument(doc, { markdown, caret: done.selection, reveal: 'caret' });
+});
+```
+
+排版在同一个任务里就给出答复的宿主系统（在页面上调用`buildDocument`），用不着`setPendingSelection`。`tapesKey`让worker每次构建都从上一次出发；见[加载图书](/zh/docs/integration-books#在worker中排版)。新文档怎样替换页面而不出现空白帧，见[页面查看器](/zh/docs/integration-viewer#新的排版结果)。
 
 ## 把修改写进Markdown：`applyEdit`
 
 ```js
 import { applyEdit } from 'postext-viewer/markdown';
 
-viewer.on('edit', (e) => {
-  const done = applyEdit(markdown, e);
-  if (!done) return; // 没有要改的
-  markdown = done.markdown;
-  const doc = buildDocument({ markdown, editing: true }, config);
-  viewer.setDocument(doc, { markdown, caret: done.selection, reveal: 'caret' });
-});
+const done = applyEdit(markdown, edit, options);
+// done: { markdown, selection, edits, map }，或者 null
 ```
 
-`applyEdit(markdown, edit, options?)`像文字处理软件那样把一次修改写进Markdown，返回`{ markdown, selection, edits, map }`；修改什么也没改变时返回null。`edits`是实际做出的替换，`map`配合`mapOffset`把旧文字中的任何其他偏移量换算到新文字里（[锚点与修改](/zh/docs/integration-anchors)）。
+`applyEdit(markdown, edit, options?)`像文字处理软件那样把一次修改写进Markdown。它是作用于字符串的纯函数，不需要查看器，也不需要浏览器。它返回：
+
+- `markdown`，修改之后的文字；
+- `selection`，`{ anchor, focus, affinity }`，修改之后光标所在的位置，可以直接交给`setDocument`的`caret`；
+- `edits`，这次变化，表示为对修改前文字的一组按顺序的替换；
+- `map`，配合`postext/annotate`的`mapOffset`，把旧文字中的任何其他偏移量换算到新文字里（[锚点与修改](/zh/docs/integration-anchors)）。
+
+修改什么也没改变时它返回null：在文字开头按Backspace，或者不是文字变化的输入（`historyUndo`、`historyRedo`）。
+
+`edit`是`{ inputType, range, text?, dataTransfer? }`，也就是查看器事件的结构。宿主系统自己的按钮也发送同样的东西：`applyEdit(markdown, { inputType: 'formatBold', range: { start: 40, end: 52 } })`。
+
+<table>
+  <thead>
+    <tr>
+      <th>选项</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>syntax</code></td>
+      <td><code>'text'</code>（默认值）：打出和粘贴的文字就是组成它的那些字符，凡是Markdown会当作语法读的地方都加以转义。<code>'markdown'</code>：原样写进文件，供自己打语法的写作者使用。</td>
+    </tr>
+    <tr>
+      <td><code>parse</code></td>
+      <td>宿主系统的排版读取Markdown时与默认值不同的地方（<code>fences</code>、<code>indentedCode</code>、<code>scores</code>、<code>plusUnderline</code>）。编辑用排版总是默认开着的。</td>
+    </tr>
+  </tbody>
+</table>
+
+`applyEdit`用引擎自己的解析器读取文字，并把每个结果重新读一遍来检查，所以修改之后的块正是用户预期的那些。
+
+### Enter与换行
 
 <table>
   <thead>
@@ -223,7 +508,7 @@ viewer.on('edit', (e) => {
   <tbody>
     <tr>
       <td>段落</td>
-      <td>把它一分为二</td>
+      <td>把它一分为二；在段末则开出一个空段落</td>
     </tr>
     <tr>
       <td>标题</td>
@@ -231,7 +516,7 @@ viewer.on('edit', (e) => {
     </tr>
     <tr>
       <td>列表项</td>
-      <td>开出下一项；空的列表项则退出列表</td>
+      <td>开出下一项，并编号；空的列表项则退出列表</td>
     </tr>
     <tr>
       <td>引用块</td>
@@ -245,88 +530,110 @@ viewer.on('edit', (e) => {
       <td>代码清单</td>
       <td>添加一行</td>
     </tr>
+    <tr>
+      <td>标签块的字母之间</td>
+      <td>在标签块之后开出一个段落</td>
+    </tr>
+    <tr>
+      <td>练习词库中的某个词里</td>
+      <td>什么也不做</td>
+    </tr>
   </tbody>
 </table>
 
-打出的文字会被转义，所以打一个星号，页面上就是一个星号，以`#`或`1.`开头的行仍然是段落（宿主系统自己插入文字时，用`escapeText`和`escapeLine`做同样的事）。在段首按Backspace，这一段并入前一段。`formatBold`和`formatItalic`给选区加上各自的记号，选区已经带有记号时则去掉。粘贴的内容当作纯文本，除非用`{ syntax: 'markdown' }`说明它是Markdown。
+按Enter之后，原本会位于新块开头的空格被去掉，和缩进一样。在以索引标记开头的段落的第一个字母处按Enter，空段落放在标记之前。
 
-在标签块（`:chip[…]`）的字符之间，以及练习词库（`::bank[…]`）中某个词的字符之间，文字逐个字符地进入方括号，也逐个字符地从中删去。标签块方框的边缘不算字符：紧跟在方框之后按Backspace会删去标签块的最后一个字符，在第一个字符处按Backspace会删去方框之前的内容，最后一个字符删去时标签块也随之消失。词库中的词彼此分开：在词的开头按Backspace不会删去任何内容，一个词失去最后一个字符时，连同旁边的竖线一起消失。
+Shift + Enter（`insertLineBreak`）是留在块内的换行：在段落或引用块中是行尾的一个反斜杠，在标题或列表项中（它们在文件里只占一行）是两个反斜杠加一个空格，在代码清单中是新的一行。光标停在它们之后，所以接下来按的空格是新一行的第一个字符。
 
-要知道的限制：Backspace不会删除夹在两个段落之间的图片、表格或公式。
+### 删除
 
-## 页面编辑器
+删除去掉它的范围，让周围的标记保持闭合，再把最后一个块剩下的部分接到第一个块上。只是一个光标位置的范围（宿主系统的文字走在页面前面时）按输入的名字从文字中取单位：一个按人的计数方式算的字符，一个词连同它和光标之间的空格，或者一直到换行处或块的边缘。
 
-`createPageEditor(element, options)`返回的promise在第一次排版显示到页面上之后给出编辑器。
+在块的开头，不删去文字的Backspace先把列表项、标题或引用块变成段落，再把段落接到它前面的文字块上。在块的末尾按Delete，接上下一个块。在框里最后一个段落的末尾先按Enter再按Backspace，结尾的围栏仍然留在文字下面。
+
+### 格式与粘贴的文字
+
+`formatBold`和`formatItalic`给范围加上各自的记号，整个范围都已带有记号时则去掉。粘贴的内容当作纯文本，除非用`{ syntax: 'markdown' }`说明它是Markdown；粘贴文字中的每个行尾都是一次Enter，在两个段落之间粘贴的长文字作为段落插入。
+
+### 转义
+
+设`syntax: 'text'`时，`applyEdit`写入打出的内容，让它读出来就是那段文字：打一个星号，页面上就是一个星号，以`#`或`1.`开头的行仍然是段落。只有在引擎会把某个字符读成标记的地方，才在它前面加反斜杠，并把结果重新读一遍来检查。
 
 <table>
   <thead>
     <tr>
-      <th>选项</th>
-      <th>作用</th>
+      <th>打出的</th>
+      <th>写入的</th>
+      <th>原因</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>markdown</code>、<code>config</code>、<code>resources</code></td>
-      <td>这一章、它的设计，以及它的图片和表格</td>
+      <td>行中的<code>*b*</code></td>
+      <td><code>{'\\*b\\*'}</code></td>
+      <td>否则会成为斜体</td>
     </tr>
     <tr>
-      <td><code>fonts</code></td>
-      <td><code>prepareFonts</code>的选项，其中的解析函数给出每个字面的文件。编辑器为页面加载这些文件，把它们发给worker；打出此前文字里没有的字符时，它会再问一次（这个字符的文件可能是同一字体族的另一个字符范围）。</td>
+      <td><code>[a](b)</code></td>
+      <td><code>{'\\[a\\](b)'}</code></td>
+      <td>否则会成为链接；转义过的方括号不开启任何东西</td>
     </tr>
     <tr>
-      <td><code>viewer</code></td>
-      <td>给查看器的选项：缩放、标签、图层、<code>spread</code>、<code>composition</code></td>
+      <td>段首的<code># x</code>、<code>- x</code>、<code>&gt; x</code></td>
+      <td><code>{'\\# x'}</code>、<code>{'\\- x'}</code>、<code>{'\\> x'}</code></td>
+      <td>否则会成为标题、列表项、引用块</td>
     </tr>
     <tr>
-      <td><code>worker</code></td>
-      <td>宿主系统已经在运行的排版worker；默认由编辑器启动一个，并负责结束它</td>
+      <td>段首的<code>1. x</code></td>
+      <td><code>{'1\\. x'}</code></td>
+      <td>否则会成为编号列表项</td>
     </tr>
     <tr>
-      <td><code>layout</code></td>
-      <td><code>(content, config) =&gt; document</code>，或者一个给出文档的promise：用宿主系统自己的排版代替worker</td>
+      <td><code>:index[x]</code></td>
+      <td><code>{'\\:index\\[x\\]'}</code></td>
+      <td>字母前的冒号会开启一个行内指令</td>
     </tr>
     <tr>
-      <td><code>ahead</code></td>
-      <td>设为<code>false</code>时，每个按键都等自己的排版。默认情况下，不改变所在段落行数的按键，在页面自己的线程里排版并立刻显示，worker对同一份文字的排版再来确认它。</td>
+      <td><code>![x](y)</code></td>
+      <td><code>{'!\\[x\\](y)'}</code></td>
+      <td>否则会成为图片</td>
     </tr>
     <tr>
-      <td><code>onEdit</code></td>
-      <td>在每次修改应用之前收到它；<code>preventDefault()</code>拒绝它</td>
-    </tr>
-    <tr>
-      <td><code>historyGroupMs</code>、<code>historyLimit</code></td>
-      <td>停顿多久就把一串连续的打字收成撤销的一步，以及保留多少步</td>
+      <td>段末的反斜杠</td>
+      <td>后面还有段落时写成<code>{'end\\\\\\'}</code></td>
+      <td>前两个表示反斜杠本身，第三个说明它不是换行</td>
     </tr>
   </tbody>
 </table>
 
-编辑器的句柄有：`viewer`（查看器本身，用于标记、图层和缩放）、`markdown`、`selection`、`canUndo`、`canRedo`、供宿主系统自己的按钮调用的`apply(edit)`、`undo()`、`redo()`、`setMarkdown(markdown, options?)`、`setConfig(config, resources?)`、`settled()`（一个promise，页面赶上文字时完成）、`destroy()`，以及事件`change`（`markdown`、`selection`、`inputType`、`map`）、`layout`和`error`。
+光标旁边的反斜杠，在它们后面的内容变化时会重新写过：在`end\\\`之后打一个字母，结果是`end\a`；删除使某个标记紧挨着反斜杠时，这个反斜杠会加倍。`escapeText(text)`以这种方式写出一行中的一段文字，`escapeLine(text)`写出独立成段的文字，供自己拼装Markdown的宿主系统使用。引擎读取的规则见[文档格式](/zh/docs/document-format#书写约定)；方括号、指令冒号、图片记号和反斜杠的转义，从postext 1.106起才会被读取。
 
-```js
-bold.addEventListener('click', () => {
-  editor.apply({ inputType: 'formatBold' }); // 作用于选区，和⌘B或Ctrl+B一样
-  editor.viewer.element.focus();
-});
-```
+### 标签块与词库中的词
 
-文字始终归编辑器管，页面跟着文字走，排版还在路上时会落后一两次修改；一串连续的打字是撤销的一步。从页面上复制的内容再粘贴回来，格式还在，因为它带着自己的Markdown。
+在标签块（`:chip[…]`）的字母之间，以及练习词库（`::bank[…]`）中某个词的字母之间，文字在光标处进入方括号，也逐个字母地从中删去。
 
-在React里，`<PageEditor>`放在`postext-viewer/editor/react`中，与`postext-viewer/react`分开，这样只用`<PostextViewer>`的宿主系统不会加载排版worker：
+- 打出、粘贴或组出的字母在光标处插入，和在段落中一样转义（右方括号也一样）。粘贴的多行文字作为一行插入，每个行尾变成一个空格。
+- 在选中的字母上打字，一次就替换掉它们，所以字母全被选中的标签块仍然保留它的方框和样式。
+- 标签块方框的边缘不算字符。紧跟在方框之后按Backspace会删去标签块的最后一个字母，在第一个字母处按Backspace会删去方框之前的内容；Delete反方向同理。最后一个字母删去时，标签块连同它的方括号和属性一起消失。
+- 词库中的词彼此分开。在词的开头删除不会删去任何内容；一个词失去最后一个字母时，连同旁边的竖线一起消失。在词库里打出的竖线就是竖线：这个词变成两个。
+- 在标签块内部的选区上，`formatBold`和`formatItalic`什么也不做；选区跨过方框时，它们作用于整个标签块。
 
-```jsx
-import { PageEditor } from 'postext-viewer/editor/react';
+### 限制
 
-<PageEditor markdown={initial} config={config} fonts={fonts}
-  onChange={({ markdown }) => save(markdown)} style={{ height: '80vh' }} />
-```
+- Backspace不会删除夹在两个段落之间的图片、表格或公式。宿主系统用自己的控件删除这个块。
+- 段落内软换行之前紧挨着的反斜杠是硬换行。在标题、图注或单元格里，`\\`无论在哪里都是换行，所以那里无法把标记之前的反斜杠写成文字。
+- 粗体和斜体以外的格式由宿主系统自己用对Markdown的修改来写。
+
+## 页面编辑器
+
+`postext-viewer/editor`的`createPageEditor`和`postext-viewer/editor/react`的`<PageEditor>`，为保存Markdown的宿主系统运行本页的循环：带`editable`的查看器、排版worker、`applyEdit`、撤销历史和先行排版的按键。它们的选项、事件和方法，保存的做法，以及测得的耗时，都在[页面编辑器](/zh/docs/integration-page-editor)一页。
 
 ## 留给宿主系统的事
 
 和[集成API](/zh/docs/integration)的其他部分一样，Postext提供机制，不保存任何记录。
 
 - **文档**。查看器从不改动文字。就连页面编辑器，也只是拿着宿主系统交给它的Markdown，并报告每次变化。
-- **谁可以改，改什么**。这里没有角色。宿主系统用`preventDefault()`拒绝一次修改（在`onEdit`里，或在查看器的`edit`事件上），用`setOptions({ editable: false })`对读者关掉写入。
+- **谁可以改，改什么**。这里没有角色。宿主系统用`preventDefault()`拒绝一次修改（在页面编辑器的`onEdit`里，或在查看器的`edit`事件上），用`setOptions({ editable: false })`对读者关掉写入。
 - **撤销**。`historyUndo`和`historyRedo`和别的修改一样，是修改的一种。页面编辑器用自己的历史记录答复它们；有自己模型的宿主系统，用那个模型的历史记录来答复。
 - **建议、评论、保存**。划掉的词、页边的附注和修订痕迹，都是宿主系统根据自己的记录画出的[标记](/zh/docs/integration-marks)。
 
@@ -348,87 +655,6 @@ viewer.on('edit', (e) => {
 节点的文字是行内Markdown时，对这个节点的文字调用`applyEdit`，转义、格式和删除的单位都由它处理。请用`composition: 'commit'`，让每个组出的词成为一个操作。
 
 多人同写的文档（CRDT、操作转换），以共享文档为准，页面编辑器是它的视图。本地的修改从`change`发出；宿主系统自己应用修改时，从`onEdit`发出。远端的修改用`setMarkdown(next, { history: 'keep' })`送进来，它会带着本地的光标越过这次变化。每个`change`都带一个`map`，所以其他写作者的光标用`mapOffset`跟上，再由一个[宿主系统的图层](/zh/docs/integration-viewer#宿主系统的图层)用`caretRect`画出来。
-
-## 耗时
-
-在Apple M4上的Chrome 158中测得，用的是仓库里的检查（`packages/postext-viewer/e2e`）。
-
-<table>
-  <thead>
-    <tr>
-      <th>项目</th>
-      <th>时间</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>在27页的一章上调用<code>setDocument</code>，其中一页有变化，不含绘制</td>
-      <td>0.7 ms</td>
-    </tr>
-    <tr>
-      <td>绘制有变化的那一页</td>
-      <td>1.1 ms</td>
-    </tr>
-    <tr>
-      <td>比较27个完整的页面，针对每次都构建整份文档的宿主系统</td>
-      <td>3.0 ms</td>
-    </tr>
-    <tr>
-      <td>按一次键之后在worker中排版，5页、11,000个字符的一章</td>
-      <td>20 ms</td>
-    </tr>
-    <tr>
-      <td>同上，7页的一章</td>
-      <td>19到32 ms</td>
-    </tr>
-    <tr>
-      <td>同上，39页的一章</td>
-      <td>83到110 ms</td>
-    </tr>
-    <tr>
-      <td>页面编辑器，从在段落中间按下Enter到显示出两个段落的那一帧，以及从把它们重新接起来的Backspace算起，4页的一章</td>
-      <td>中位数6.7 ms和6.0 ms</td>
-    </tr>
-    <tr>
-      <td>同样的两个键，27页的一章</td>
-      <td>中位数25.1 ms和23.8 ms</td>
-    </tr>
-    <tr>
-      <td>同样的两个键，6页的一章，其中有一个横跨各栏的框</td>
-      <td>中位数11.2 ms和10.5 ms</td>
-    </tr>
-    <tr>
-      <td>同样的两个键，4页的那一章，所在网页每次屏幕刷新都请求一帧</td>
-      <td>中位数28.0 ms和24.0 ms</td>
-    </tr>
-    <tr>
-      <td>页面编辑器，从按下一个键到显示出这个字母的那一帧，27页的一章：先行排版的按键（200个中的194个）</td>
-      <td>中位数8.3 ms，第95百分位15.9 ms</td>
-    </tr>
-    <tr>
-      <td>同上，等worker的按键（200个中的6个）</td>
-      <td>中位数32.4 ms，第95百分位59.8 ms</td>
-    </tr>
-    <tr>
-      <td>同上，设了<code>ahead: false</code>时的所有按键</td>
-      <td>中位数22.5 ms，第95百分位37.9 ms</td>
-    </tr>
-    <tr>
-      <td>页面编辑器，从按下一个键到显示出这个字母的那一帧，五页模板页的一篇报道（每个按键都等worker）</td>
-      <td>中位数27.9 ms，第95百分位41.6 ms</td>
-    </tr>
-  </tbody>
-</table>
-
-最后四行是用真实的按键事件，以每秒十五个的速度打出200个字符，屏幕为60 Hz：一个字符也没有丢，也没有哪一帧里光标离开了最后打出的那个字母。
-
-自己应用修改的宿主系统，从按下一个键到字母出现，中间要把这一章排一遍：篇幅平常的一章是60 Hz下的一两帧，很长的一章更多。对于不改变所在段落行数的按键，页面编辑器缩短了这段时间，而这样的按键占大多数。它用`postext`的`createLayoutAhead`在页面的线程里排这个段落，绘制它所占的区域，再由worker的排版来确认。增加或减少一行的按键、Enter和标题都等worker。引擎为了拉齐所在的栏而多排一行或少排一行的段落，带着这一行提前排好；这一行保不住时，再等worker。两种情况下，都只排正在写的那一章，不要排整本书；给worker的构建设一个`tapesKey`，让它每次都从上一次的结果出发。
-
-Enter和把两个段落接起来的键总是等worker，等多久要看网页还在做什么。按键之后，如果网页每次屏幕刷新都请求一帧（`requestAnimationFrame`循环或正在运行的CSS动画就是这样），Chrome会把worker的回答压到下一帧完成之后，排版因此晚一帧绘制：表中是28 ms对7 ms。有人打字时，让网页保持静止。查看器的光标因此用定时器闪烁，没有画出来的时候带有`pv-off`这个类。
-
-在`change`事件里写网页自己的DOM，也要花掉一帧的一部分：在那里写一个字数统计，4页的那一章上这两个键分别在13.9 ms和13.2 ms后绘制。改在`layout`事件里写，它和页面一起到，字数统计就在页面的那一帧里绘制，两个键用的时间和静止的网页上一样。
-
-按下Enter或把两个段落接起来的键之后，worker从按键前一页排到第一个排出来和原先一样的页，后面的页沿用上一次的排版。在27页的那一章里，这两个键在全章五分之一处用21.3 ms画出，在一半处用31.8 ms，在五分之四处用22.5 ms。
 
 ## 浏览器
 
@@ -461,7 +687,7 @@ Enter和把两个段落接起来的键总是等worker，等多久要看网页还
 
 粗体、斜体、撤销和重做，没有哪个浏览器会逐一发出input事件；元素里没有东西可作用的Enter或Backspace也一样。查看器根据按键报告这些修改，所以宿主系统在三个浏览器里收到的是同一份修改清单。
 
-`inputSurface: 'element'`要求在所有浏览器里都用这个元素。Chrome 158的两条路径都检查过，用了按键、死键、日文输入法和剪贴板。Firefox 158用指针和按键检查过：放置光标、打字、Enter、Backspace和方向键。Safari的事件顺序由包里针对排序的测试覆盖，Safari本身没有实际操作过。
+`inputSurface: 'element'`要求在所有浏览器里都用这个元素（默认值是`'auto'`）。Chrome 158的两条路径都检查过，用了按键、死键、日文输入法和剪贴板。Firefox 158用指针和按键检查过：放置光标、打字、Enter、Backspace和方向键。Safari的事件顺序由包里针对排序的测试覆盖，Safari本身没有实际操作过。
 
 ## 排版食谱中的示例
 

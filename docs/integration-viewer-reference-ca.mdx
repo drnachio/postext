@@ -1,0 +1,2082 @@
+{/* docs/integration-viewer-reference-ca.mdx */}
+
+export const metadata = {
+  title: 'Integració: referència del visor',
+  sidebarTitle: 'Referència del visor',
+  description: "La referència completa de postext-viewer 0.10.0: cada opció de createViewer amb el seu tipus, el valor per defecte i si setOptions la canvia, cada esdeveniment i el que porta, cada mètode i propietat, ViewerLayer i LayerPageInfo, les etiquetes amb DEFAULT_LABELS, les propietats personalitzades i les classes CSS, les props de React, l'editor de pàgines, postext-viewer/markdown, createHistory i els tipus exportats",
+  lang: 'ca',
+  lastUpdated: '2026-12-07',
+  readingTime: '28 min',
+  order: 63,
+  parent: 'integration',
+  plainSummary: "Aquesta pàgina és per a desenvolupadors. És una llista completa del que el visor de pàgines ofereix a un programa que el fa servir. Cada ajust, cada missatge que envia el visor i cada ordre que admet hi apareixen amb el que fan. La guia de la pàgina anterior explica com funcionen juntes totes les peces.",
+};
+
+# Referència del visor
+
+**Tots els noms públics de `postext-viewer` 0.10.0, publicat amb `postext` 1.112.0: què admeten, què responen, el seu valor per defecte i quan s'apliquen.**
+
+La [guia del visor de pàgines](/ca/docs/integration-viewer) explica com
+funcionen juntes les peces. Les posicions i els rangs d'aquesta pàgina són
+posicions UTF-16 al fitxer Markdown a partir del qual es va maquetar el
+document, comptant el front matter, tal com les compta [El text a la
+pàgina](/ca/docs/integration-geometry). Els px de pàgina són els píxels del
+full, tal com els dona `rangeRects`; els px CSS són els de la pàgina del
+sistema.
+
+El paquet té cinc entrades i un full d'estils:
+
+<table>
+  <thead>
+    <tr>
+      <th>Entrada</th>
+      <th>Exporta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td><code>createViewer</code>, <code>DEFAULT_LABELS</code>, <code>viewerStyles</code> i els tipus del visor</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/react</code></td>
+      <td><code>PostextViewer</code> (component), <code>PostextViewerProps</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td><code>createPageEditor</code>, <code>createHistory</code>, <code>groupOf</code> i els tipus de l'editor de pàgines i del seu historial</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor/react</code></td>
+      <td><code>PageEditor</code> (component), <code>PageEditorProps</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td><code>applyEdit</code>, <code>escapeText</code>, <code>escapeLine</code>, <code>MarkdownEdit</code>, <code>ApplyEditOptions</code>, <code>AppliedEdit</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/styles.css</code></td>
+      <td>El full d'estils, per a un sistema que posa <code>injectStyles: false</code></td>
+    </tr>
+  </tbody>
+</table>
+
+`postext-viewer/editor` engega un worker de maquetació (`postext/worker`);
+les altres entrades no. `postext-viewer/markdown` no necessita el navegador.
+
+## Opcions
+
+```ts
+createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
+```
+
+La columna «En marxa» diu com canvia una opció un cop creat el visor: «sí»
+per a una opció que admet `setOptions`, el mètode que la canvia, o «no» per
+a una opció que es llegeix una sola vegada. `setOptions` compara `render`,
+`labels`, `geometry` i `marks` pel contingut, i les altres per identitat;
+una opció que es dona amb el valor que ja té no fa res.
+
+<table>
+  <thead>
+    <tr>
+      <th>Opció</th>
+      <th>Tipus</th>
+      <th>Per defecte</th>
+      <th>En marxa</th>
+      <th>Què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>obligatòria</td>
+      <td><code>setDocument</code></td>
+      <td>El document maquetat: <code>buildDocument</code>, o el resultat d'un worker.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>cap</td>
+      <td><code>setMarkdown</code>, <code>setDocument</code></td>
+      <td>El Markdown a partir del qual es va maquetar el document. Cal per a la paraula d'un doble clic, el <code>text</code> dels esdeveniments, la còpia, el cursor i l'edició.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td><code>[]</code></td>
+      <td><code>setAnnotations</code>, <code>setDocument</code></td>
+      <td>Marques de <code>postext/annotate</code>, pintades en l'ordre donat.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>ViewerZoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td><code>setZoom</code></td>
+      <td>Px CSS per px de pàgina, o <code>'fit-width'</code> (la pàgina més ampla, menys <code>gap</code> a cada costat) o <code>'fit-page'</code> (a més, tota la pàgina més alta). Un zoom ajustat segueix la mida del visor.</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code></td>
+      <td><code>number</code></td>
+      <td><code>0.1</code></td>
+      <td>sí</td>
+      <td>El zoom més baix; també limita els zooms ajustats.</td>
+    </tr>
+    <tr>
+      <td><code>maxZoom</code></td>
+      <td><code>number</code></td>
+      <td><code>8</code></td>
+      <td>sí</td>
+      <td>El zoom més alt.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>number</code></td>
+      <td><code>16</code></td>
+      <td>sí</td>
+      <td>Px CSS entre les pàgines i al seu voltant.</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>sí</td>
+      <td>Mostra cada pàgina tallada, sense sang, zona d'informació ni marques de tall. Les coordenades continuen sent les del full. Un canvi torna a pintar totes les pàgines.</td>
+    </tr>
+    <tr>
+      <td><code>spread</code></td>
+      <td><code>'none' | 'facing'</code></td>
+      <td><code>'none'</code></td>
+      <td>sí</td>
+      <td>Una columna de pàgines, o les dobles pàgines del llibre: pàgines encarades l'una al costat de l'altra, la primera pàgina al seu costat segons com s'enquaderna el llibre (<code>document.binding</code>) i on comença el document (<code>document.pageIndexOffset</code>).</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>sí</td>
+      <td>Si un arrossegament selecciona text. Fals també desactiva <code>caret</code> i <code>editable</code>. S'aplica a la pulsació o la tecla següent.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>sí</td>
+      <td>Un cursor a la pàgina, que es col·loca amb un clic i es mou amb les tecles com als camps de text de la plataforma; un triple clic agafa un paràgraf. Necessita <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>controlledSelection</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>sí</td>
+      <td>La selecció la té el sistema: el visor no la canvia mai pel seu compte, i cada gest arriba com a <code>selectionrequest</code> perquè el sistema el respongui amb <code>setSelection</code>.</td>
+    </tr>
+    <tr>
+      <td><code>editable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>sí</td>
+      <td>Les pàgines reben text: es dibuixa un cursor, una superfície d'entrada rep les tecles i el que fa la persona es comunica com a esdeveniments <code>edit</code>. No canvia cap text fins que el sistema dona el document següent.</td>
+    </tr>
+    <tr>
+      <td><code>composition</code></td>
+      <td><code>'steps' | 'commit'</code></td>
+      <td><code>'steps'</code></td>
+      <td>sí</td>
+      <td>El que sent el sistema d'un IME, una tecla morta o el menú d'accents. <code>'steps'</code>: cada estat és un <code>edit</code> amb <code>composing: true</code>, i el final un més amb <code>composing: false</code>. <code>'commit'</code>: només el final, com una sola edició; mentrestant el visor dibuixa el text compost al cursor.</td>
+    </tr>
+    <tr>
+      <td><code>inputSurface</code></td>
+      <td><code>'auto' | 'element'</code></td>
+      <td><code>'auto'</code></td>
+      <td>no (es llegeix quan s'activa <code>editable</code>)</td>
+      <td>Què rep el text: un <code>EditContext</code> allà on el navegador en té (Chrome i Edge a partir del 121), o si no un element editable fora de la vista. <code>'element'</code> fa servir sempre l'element.</td>
+    </tr>
+    <tr>
+      <td><code>clickDistance</code></td>
+      <td><code>number</code></td>
+      <td><code>4</code></td>
+      <td>sí</td>
+      <td>Fins a quina distància, en px CSS, es pot deixar anar una pulsació del punt on s'ha fet perquè encara sigui un <code>click</code>.</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td><code>number</code></td>
+      <td><code>2</code></td>
+      <td>sí</td>
+      <td>Pàgines que es pinten més enllà de les visibles, a cada costat. Les pàgines més allunyades no tenen cap canvas.</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td><code>Omit&lt;RenderPageOptions, 'scale' | 'trim'&gt;</code></td>
+      <td>cap</td>
+      <td>sí</td>
+      <td>Es passa a <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>, <code>pageNegative</code>…). Un canvi torna a pintar les pàgines.</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td><code>Pick&lt;TextGeometryOptions, 'ownChapter'&gt;</code></td>
+      <td>cap</td>
+      <td>sí</td>
+      <td><code>&#123; ownChapter &#125;</code>: la posició dins del llibre del capítol que maqueta aquest document, perquè el text que un altre capítol porta a les seves pàgines es distingeixi del seu propi. Un canvi torna a col·locar les marques i la selecció.</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td><code>Omit&lt;AnnotationLayoutOptions, 'ownChapter' | 'pages'&gt;</code></td>
+      <td>cap</td>
+      <td>sí</td>
+      <td>Es passa a <code>layoutAnnotations</code>: <code>fontFamily</code>, <code>measure</code>, <code>noteSide</code>, <code>highlightOpacity</code>, <code>paper</code>.</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>readonly ViewerLayer[]</code></td>
+      <td><code>[]</code></td>
+      <td><code>addLayer</code>, <code>removeLayer</code></td>
+      <td>Capes del sistema, de baix a dalt (vegeu <a href="#capes">Capes</a>).</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td><code>Partial&lt;Omit&lt;ViewerLabels, 'kinds'&gt;&gt; &amp; &#123; kinds?: Partial&lt;Record&lt;AnnotationKind, string&gt;&gt; &#125;</code></td>
+      <td><code>DEFAULT_LABELS</code></td>
+      <td>sí</td>
+      <td>El que el visor anomena i anuncia. Es combina amb els valors per defecte, <code>kinds</code> inclòs (vegeu <a href="#etiquetes">Etiquetes</a>).</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td><code>(range: TextRange, markdown: string) =&gt; string</code></td>
+      <td>el Markdown de la selecció</td>
+      <td>sí</td>
+      <td>El que una còpia posa al porta-retalls com a <code>text/plain</code>. Amb <code>editable</code>, el valor per defecte és el text tal com es llegeix, i el Markdown hi va també com a <code>text/markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>paintPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
+      <td><code>renderPageToCanvas</code></td>
+      <td>sí</td>
+      <td>El pintor propi del sistema per a una pàgina. Una funció nova torna a pintar les pàgines.</td>
+    </tr>
+    <tr>
+      <td><code>pageAttributes</code></td>
+      <td><code>(page: VDTPage, index: number) =&gt; Record&lt;string, string | number | boolean | null | undefined&gt; | null | undefined</code></td>
+      <td>cap</td>
+      <td>sí</td>
+      <td>Atributs per a l'element d'una pàgina, que es tornen a demanar a cada document nou; només s'escriu el que és diferent. <code>class</code> afegeix noms de classe. <code>null</code>, <code>undefined</code> i <code>false</code> deixen fora un atribut, <code>true</code> el posa buit. Els del mateix visor (<code>data-page</code>, <code>data-cut</code>, <code>data-side</code>, <code>role</code>, <code>aria-label</code>, <code>style</code>) no es tenen en compte.</td>
+    </tr>
+    <tr>
+      <td><code>landmark</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>sí</td>
+      <td>L'element del visor és una <code>region</code> amb el nom de <code>labels.viewer</code>. Fals el deixa sense rol ni nom.</td>
+    </tr>
+    <tr>
+      <td><code>focusable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>sí</td>
+      <td>El visor és una parada de la tecla Tab. Fals el deixa fora de l'ordre de tabulació; una pulsació encara li dona el focus, i les marques continuen sent parades.</td>
+    </tr>
+    <tr>
+      <td><code>zoomKeys</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>sí</td>
+      <td>Ctrl o Cmd amb + o = amplia per 1,25, i amb − redueix per 0,8, mentre el visor té el focus.</td>
+    </tr>
+    <tr>
+      <td><code>zoomWheel</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>sí</td>
+      <td>Ctrl o Cmd amb la roda, o un pessic en un ratolí tàctil, canvien el zoom al voltant del punter.</td>
+    </tr>
+    <tr>
+      <td><code>injectStyles</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>no</td>
+      <td>Afegeix el full d'estils al document com un <code>&lt;style id="postext-viewer-style"&gt;</code>, un cop per document. Fals per a un sistema que carrega <code>postext-viewer/styles.css</code> o <code>viewerStyles</code> pel seu compte.</td>
+    </tr>
+    <tr>
+      <td><code>nonce</code></td>
+      <td><code>string</code></td>
+      <td>cap</td>
+      <td>no</td>
+      <td>El <code>nonce</code> d'aquest element <code>&lt;style&gt;</code>, per a una Content Security Policy que en demana un.</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerLiveOptions` és el tipus que admet `setOptions`: una part de les
+opcions marcades amb «sí».
+
+Un canvi a través de `setOptions` només torna a fer el que cal: `trim`,
+`gap`, `minZoom`, `maxZoom` i `spread` tornen a col·locar les pàgines i
+conserven el lloc que hi ha a dalt de la vista; `labels`, `pageAttributes`,
+`landmark` i `focusable` tornen a anomenar i a vestir els elements;
+`overscan` s'aplica al fotograma següent; `controlledSelection`,
+`clickDistance`, `copyText`, `composition`, `zoomKeys` i `zoomWheel`, a
+partir del gest següent.
+
+### `SetDocumentOptions`
+
+El segon argument de `setDocument(document, options)`. Tot s'aplica en una
+sola passada i es pinta una sola vegada.
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Tipus</th>
+      <th>Si no hi és</th>
+      <th>Què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>el Markdown es manté</td>
+      <td>El Markdown a partir del qual es va maquetar el document.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | CaretInput | null</code></td>
+      <td>les seves posicions es mantenen, col·locades de nou a les pàgines noves</td>
+      <td>La selecció en el Markdown nou; <code>null</code> l'esborra. Dispara <code>selectionchange</code> quan és diferent, mai <code>select</code>.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td>les marques es mantenen, col·locades de nou</td>
+      <td>Les marques.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>CaretInput | number | null</code></td>
+      <td>les seves posicions es mantenen</td>
+      <td>El cursor en el Markdown nou; també fixa la selecció. <code>null</code> el treu. Dispara <code>caretchange</code> quan és diferent.</td>
+    </tr>
+    <tr>
+      <td><code>reveal</code></td>
+      <td><code>'keep' | 'page' | 'caret'</code></td>
+      <td><code>'keep'</code></td>
+      <td><code>'keep'</code>: el mateix punt de la mateixa pàgina sota el mateix píxel, o el text que hi havia a dalt de la vista quan s'han afegit o tret pàgines per damunt (això necessita el Markdown d'abans i el de després). <code>'page'</code>: el capdamunt de la pàgina més visible. <code>'caret'</code>: <code>'keep'</code>, i després el desplaçament mínim que mostra la línia del cursor.</td>
+    </tr>
+    <tr>
+      <td><code>keep</code></td>
+      <td><code>'equal' | 'same' | 'none'</code></td>
+      <td><code>'equal'</code></td>
+      <td>Quines pàgines es conserven. <code>'equal'</code>: el mateix objecte que la pàgina que hi havia abans al seu índex, o igual en contingut llevat dels seus llocs a la font. <code>'same'</code>: només els mateixos objectes. <code>'none'</code>: es tornen a pintar totes les pàgines.</td>
+    </tr>
+    <tr>
+      <td><code>paint</code></td>
+      <td><code>readonly LayoutAheadPaint[]</code></td>
+      <td>cap</td>
+      <td>Les àrees que han canviat, tal com les dona el <code>createLayoutAhead</code> de <code>postext</code>: les pàgines anomenades es repinten en aquestes àrees, i les altres es queden com estan sense cap comparació. No amb <code>keep: 'none'</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+`setDocument(document, markdown?)` amb una cadena és la crida de la 0.2. Si
+rep el document que el visor ja mostra, torna a pintar totes les pàgines.
+
+### `RevealOptions`
+
+Les admeten `goToPage`, `revealRange`, `revealAnnotation` i `revealOffset`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Tipus</th>
+      <th>Què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>behavior</code></td>
+      <td><code>ScrollBehavior</code></td>
+      <td><code>'auto'</code> (el valor per defecte) o <code>'smooth'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>block</code></td>
+      <td><code>'nearest' | 'start' | 'center'</code></td>
+      <td>On queda el lloc en vertical dins de la vista: <code>'nearest'</code> es desplaça el mínim que el mostra, gens quan ja és a la vista; <code>'start'</code>, a dalt; <code>'center'</code>, al mig. Si no hi és: a un terç de l'alçada, sigui o no a la vista. <code>goToPage</code> no en fa cas i posa la pàgina a dalt.</td>
+    </tr>
+    <tr>
+      <td><code>inline</code></td>
+      <td><code>'nearest' | 'start' | 'center'</code></td>
+      <td>El mateix en horitzontal, per a pàgines més amples que la vista. Si no hi és: cap desplaçament horitzontal.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Esdeveniments
+
+```ts
+viewer.on<K extends keyof ViewerEvents>(type: K, handler: (event: ViewerEvents[K]) => void): () => void
+```
+
+`on` respon amb una funció que treu el gestor. Els gestors s'executen en
+l'ordre en què s'han afegit, de manera síncrona. Un esdeveniment cancel·lable
+té `preventDefault()` i `defaultPrevented` (`ViewerCancelable`): el visor
+actua després que s'hagin executat els seus gestors, tret que un l'hagi
+rebutjat.
+
+<table>
+  <thead>
+    <tr>
+      <th>Esdeveniment</th>
+      <th>Quan</th>
+      <th>Porta</th>
+      <th>Cancel·lable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>Ha canviat la selecció: durant un arrossegament, amb una tecla, amb <code>setSelection</code>, <code>setCaret</code> o <code>setDocument</code>.</td>
+      <td><code>ViewerSelectionEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>S'ha fet o s'ha esborrat una selecció: s'ha deixat anar el punter, doble clic en una paraula, una tecla, o el <code>setSelection</code> i el <code>setCaret</code> del sistema (<code>source: 'api'</code>).</td>
+      <td><code>ViewerSelectionEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>caretchange</code></td>
+      <td>Han canviat l'ancoratge, el focus o l'afinitat: una pulsació, una tecla, <code>setCaret</code>, <code>setSelection</code>, un document nou.</td>
+      <td><code>ViewerCaretEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>selectionrequest</code></td>
+      <td>La persona demana una altra selecció, amb el punter o amb una tecla; encara no ha canviat res.</td>
+      <td><code>ViewerSelectionRequest</code></td>
+      <td>sí: la selecció es queda com és</td>
+    </tr>
+    <tr>
+      <td><code>pointerdown</code></td>
+      <td>Una pulsació en una pàgina, de qualsevol botó, abans que el visor hi actuï.</td>
+      <td><code>ViewerPressEvent</code></td>
+      <td>sí: no comença cap selecció, no es col·loca cap cursor, i el clic que la tanca no esborra res</td>
+    </tr>
+    <tr>
+      <td><code>dblclick</code></td>
+      <td>Un doble clic en una pàgina, abans que se seleccioni la paraula. Amb <code>caret</code>, a la segona pulsació; sense, quan es deixa anar la segona.</td>
+      <td><code>ViewerDoubleClickEvent</code></td>
+      <td>sí: la paraula no se selecciona</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>Una pulsació en una pàgina, deixada anar dins de <code>clickDistance</code> del punt on s'ha fet.</td>
+      <td><code>ViewerPointerEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>El punter ha passat a una altra pàgina, a un altre bloc o a altres marques.</td>
+      <td><code>ViewerPointerEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>S'ha premut una marca: un clic a la seva parada de teclat, o Retorn o Espai sobre ella.</td>
+      <td><code>&#123; id: string; annotation: Annotation; pageIndex: number; originalEvent: Event &#125;</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>Ha canviat la pàgina més visible; una vegada al primer fotograma.</td>
+      <td><code>&#123; pageIndex: number &#125;</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>Ha canviat el zoom; una vegada al primer fotograma.</td>
+      <td><code>&#123; zoom: number; source: ViewerZoomSource &#125;</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>scroll</code></td>
+      <td>La vista s'ha desplaçat, per la causa que sigui.</td>
+      <td><code>ViewerScrollEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>S'ha pintat una pàgina (no quan la seva pintura ha llançat un error).</td>
+      <td><code>&#123; pageIndex: number &#125;</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>documentchange</code></td>
+      <td>S'ha posat un document nou; es dispara després de pintar les pàgines que són a la vista.</td>
+      <td><code>ViewerDocumentEvent</code></td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td><code>edit</code></td>
+      <td>La persona ha teclejat, esborrat, enganxat, retallat, compost, o demanat un format, desfer o refer (<code>editable</code>).</td>
+      <td><code>ViewerEditEvent</code></td>
+      <td>sí: el sistema l'ha rebutjat; una retallada no toca el porta-retalls i una composició s'acaba</td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>La pintura d'una pàgina ha llançat un error (la pàgina queda en blanc), o alguna cosa d'una capa ha llançat un error en una pàgina. Les altres pàgines i capes continuen.</td>
+      <td><code>ViewerErrorEvent</code></td>
+      <td>no</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerSelectionEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>La selecció en ordre; <code>null</code> quan no hi ha res seleccionat.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code></td>
+      <td>El Markdown del rang; buit sense <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>rects</code></td>
+      <td><code>TextRect[]</code></td>
+      <td>Els trossos del rang a les pàgines, tal com els dona <code>rangeRects</code>.</td>
+    </tr>
+    <tr>
+      <td><code>anchor</code>, <code>focus</code></td>
+      <td><code>number | null</code></td>
+      <td>On ha començat la selecció i l'extrem que es mou. La mateixa posició quan no hi ha res seleccionat i el visor té un lloc; <code>null</code> quan no en té cap.</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>ViewerSource</code></td>
+      <td><code>'pointer'</code>, <code>'keyboard'</code> o <code>'api'</code> (les crides del sistema).</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code> (opcional)</td>
+      <td>La pàgina sota el punter, per a un canvi que el punter ha fet damunt d'una pàgina.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerSelectionRequest`
+
+Cancel·lable. En el mode per defecte `preventDefault()` rebutja la petició;
+amb `controlledSelection` no canvia res en cap cas, i el sistema respon amb
+`setSelection({ anchor, focus, affinity })`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>anchor</code>, <code>focus</code></td>
+      <td><code>number | null</code></td>
+      <td>La selecció demanada; <code>null</code> per no tenir cap lloc (un clic fora del text en un visor sense cursor).</td>
+    </tr>
+    <tr>
+      <td><code>affinity</code></td>
+      <td><code>CaretAffinity</code></td>
+      <td>El costat del focus amb què es queda el cursor quan una línia es parteix.</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>Tots dos en ordre; <code>null</code> quan són el mateix lloc.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code></td>
+      <td>El Markdown del rang.</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>'pointer' | 'keyboard'</code></td>
+      <td>Què ho ha demanat.</td>
+    </tr>
+    <tr>
+      <td><code>final</code></td>
+      <td><code>boolean</code></td>
+      <td>El gest s'ha acabat (punter deixat anar, doble clic en una paraula, tecla premuda); fals mentre dura un arrossegament.</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code> (opcional)</td>
+      <td>La pàgina sota el punter.</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>Event</code> (opcional)</td>
+      <td>L'esdeveniment del navegador.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerCaretEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td><code>&#123; anchor, focus, affinity &#125;</code>; <code>null</code> quan el visor no té cap lloc.</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>ViewerSource</code></td>
+      <td>Què l'ha mogut.</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td><code>CaretLine | null</code></td>
+      <td>On es dibuixa el cursor (<code>caretRect</code> al seu focus), en px de pàgina; <code>null</code> quan no és a cap pàgina.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerPointerEvent`
+
+El que porten `click` i `hover`, i la base de `pointerdown` i `dblclick`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>La pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>x</code>, <code>y</code></td>
+      <td><code>number</code></td>
+      <td>El punt, en px de pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>offset</code></td>
+      <td><code>number</code> (opcional)</td>
+      <td>La posició del Markdown més propera al punt, quan hi ha text.</td>
+    </tr>
+    <tr>
+      <td><code>chapter</code></td>
+      <td><code>number</code> (opcional)</td>
+      <td>El capítol en què compta la posició, en una pàgina que porta text d'un altre capítol.</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td><code>string</code> (opcional)</td>
+      <td>El bloc sota el punt.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>string[]</code></td>
+      <td>Identificadors de les marques sota el punt, primer la de dalt.</td>
+    </tr>
+    <tr>
+      <td><code>nearestOffset</code></td>
+      <td><code>number</code> (opcional, només de lectura)</td>
+      <td>La posició del text més propera al punt dins de la seva pàgina, també per a un punt fora del text (un marge, un espai, una imatge): on quedaria un cursor posat allà (<code>caretNear</code>). Es calcula quan es llegeix.</td>
+    </tr>
+    <tr>
+      <td><code>nearestAffinity</code></td>
+      <td><code>CaretAffinity</code> (opcional, només de lectura)</td>
+      <td>El costat de <code>nearestOffset</code> on és el punt, quan una línia es parteix.</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>MouseEvent | PointerEvent</code></td>
+      <td>L'esdeveniment del navegador.</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerPressEvent` (`pointerdown`) hi afegeix `clicks: number`: 1 per a una
+pulsació, 2 per a la segona d'un doble clic, 3 per a la tercera d'un triple
+clic, cadascuna dins de mig segon i de 5 px CSS de l'anterior.
+`ViewerDoubleClickEvent` (`dblclick`) hi afegeix `range: TextRange | null`,
+la paraula que hi ha allà quan el visor té el Markdown. Tots dos són
+cancel·lables.
+
+### `ViewerDocumentEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>El document que es mostra ara.</td>
+    </tr>
+    <tr>
+      <td><code>kept</code></td>
+      <td><code>number[]</code></td>
+      <td>Pàgines que conserven la caixa, la pintura, les marques i els muntatges.</td>
+    </tr>
+    <tr>
+      <td><code>repainted</code></td>
+      <td><code>number[]</code></td>
+      <td>Pàgines amb el contingut canviat. Les que són a la vista s'han pintat dins de la crida, les altres properes a la vista als fotogrames següents, cadascuna amb un <code>render</code>; la resta, quan s'hi acosten.</td>
+    </tr>
+    <tr>
+      <td><code>added</code></td>
+      <td><code>number[]</code></td>
+      <td>Pàgines més enllà del nombre de pàgines del document anterior.</td>
+    </tr>
+    <tr>
+      <td><code>removed</code></td>
+      <td><code>number[]</code></td>
+      <td>Índexs de pàgina del document anterior als quals no arriba aquest.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerScrollEvent`, `ViewerErrorEvent` i `ViewerZoomSource`
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>scrollTop</code>, <code>scrollLeft</code></td>
+      <td><code>number</code></td>
+      <td>El desplaçament de <code>scrollElement</code>, en px CSS.</td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>ViewerScrollPosition</code></td>
+      <td><code>&#123; pageIndex, fraction &#125;</code>: la pàgina que hi ha a dalt de la vista i fins on s'hi ha baixat, com una fracció de la seva alçada (per sota de 0 a l'espai que hi ha damunt). La mateixa amb qualsevol zoom.</td>
+    </tr>
+    <tr>
+      <td><code>set</code></td>
+      <td><code>boolean</code></td>
+      <td>Cert quan aquest desplaçament respon a una assignació de <code>scrollPosition</code>: un sistema que manté dues vistes juntes només transmet els altres.</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code> (error)</td>
+      <td><code>number</code></td>
+      <td>La pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>error</code> (error)</td>
+      <td><code>unknown</code></td>
+      <td>El que s'ha llançat.</td>
+    </tr>
+    <tr>
+      <td><code>layer</code> (error)</td>
+      <td><code>string</code> (opcional)</td>
+      <td>La capa el <code>paint</code>, el <code>mount</code>, l'<code>update</code> o la neteja de la qual ha llançat l'error; no hi és per a la pintura de la mateixa pàgina, per a <code>pageAttributes</code> ni per a una funció <code>labels.page</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerZoomSource` és `'keyboard'` (les tecles de zoom), `'wheel'`
+(`zoomWheel`), `'api'` (`setZoom`, `setOptions`, un document nou amb un zoom
+ajustat, el primer fotograma) o `'resize'` (la caixa del visor ha canviat de
+mida amb un zoom ajustat).
+
+### `ViewerEditEvent`
+
+Cancel·lable. Té la forma que admet `applyEdit`. [Editar a la
+pàgina](/ca/docs/integration-editing#la-superfície-dentrada-i-lesdeveniment-edit)
+explica cada entrada.
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>inputType</code></td>
+      <td><code>string</code></td>
+      <td>El nom d'Input Events: els que escriu <a href="#postext-viewermarkdown"><code>applyEdit</code></a>, <code>historyUndo</code>, <code>historyRedo</code>, i qualsevol altre que enviï el navegador.</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange</code></td>
+      <td>El Markdown que l'edició substitueix: la selecció, la unitat que s'endú una supressió a partir del cursor, o el que una composició hi ha posat fins ara. Mentre el sistema va per davant (<code>pending</code>), el rang d'una supressió és només el cursor.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code> (opcional)</td>
+      <td>El text teclejat o compost; no hi és en una enganxada o una deixada.</td>
+    </tr>
+    <tr>
+      <td><code>dataTransfer</code></td>
+      <td><code>DataTransfer | null</code> (opcional)</td>
+      <td>Les dades del porta-retalls o de l'arrossegament. Llegeix-les dins del gestor: després el navegador les buida.</td>
+    </tr>
+    <tr>
+      <td><code>composing</code></td>
+      <td><code>boolean</code></td>
+      <td>Un estat d'una composició, que substituirà el següent.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret</code></td>
+      <td>La selecció a partir de la qual s'ha calculat el rang: la del visor, o la del mateix sistema mentre va per davant.</td>
+    </tr>
+    <tr>
+      <td><code>pending</code></td>
+      <td><code>boolean</code></td>
+      <td>El text del sistema va per davant de les pàgines (<code>setPendingSelection</code>).</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>Event</code> (opcional)</td>
+      <td>L'esdeveniment del navegador.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Mètodes i propietats
+
+`createViewer` respon amb un `PostextViewer`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Propietat</th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>element</code></td>
+      <td><code>HTMLElement</code></td>
+      <td>L'element del visor (<code>.postext-viewer</code>) dins del contenidor.</td>
+    </tr>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>El document que es mostra.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string | undefined</code></td>
+      <td>El Markdown que té.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td>Les marques que té.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>number</code></td>
+      <td>Px CSS per px de pàgina, amb un zoom ajustat ja resolt.</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>La pàgina més visible; de dues pàgines encarades, la primera.</td>
+    </tr>
+    <tr>
+      <td><code>spread</code></td>
+      <td><code>'none' | 'facing'</code></td>
+      <td>Com es disposen les pàgines.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>La selecció en ordre; <code>caret</code> en dona la direcció.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>L'ancoratge, el focus i l'afinitat; <code>null</code> fins que una pulsació, una tecla o el sistema en col·loquen un.</td>
+    </tr>
+    <tr>
+      <td><code>editable</code></td>
+      <td><code>boolean</code></td>
+      <td>Si les pàgines reben text ara.</td>
+    </tr>
+    <tr>
+      <td><code>scrollElement</code></td>
+      <td><code>HTMLElement</code></td>
+      <td>L'element que es desplaça.</td>
+    </tr>
+    <tr>
+      <td><code>scrollPosition</code></td>
+      <td><code>ViewerScrollPosition</code> (lectura i escriptura)</td>
+      <td>Fins on s'ha desplaçat la vista, com una pàgina i una fracció de la pàgina. Assigna-la per desplaçar-te de seguida; no passa res quan la vista ja hi és. Llegida d'un visor i assignada a un altre del mateix document, amb qualsevol zoom, tots dos mostren el mateix lloc.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mètode</th>
+      <th>Respon</th>
+      <th>Què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(document, options?: SetDocumentOptions)</code></td>
+      <td><code>void</code></td>
+      <td>Mostra una maquetació nova i conserva les pàgines que no han canviat; vegeu <a href="#setdocumentoptions"><code>SetDocumentOptions</code></a>.</td>
+    </tr>
+    <tr>
+      <td><code>setDocument(document, markdown?: string)</code></td>
+      <td><code>void</code></td>
+      <td>La crida de la 0.2; el mateix document torna a pintar totes les pàgines.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown: string | undefined)</code></td>
+      <td><code>void</code></td>
+      <td>Canvia el Markdown sense una maquetació nova.</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(annotations: readonly Annotation[])</code></td>
+      <td><code>void</code></td>
+      <td>Substitueix totes les marques. Es tornen a fer les marques i els muntatges de les pàgines properes a la vista.</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom: ViewerZoom)</code></td>
+      <td><code>void</code></td>
+      <td>Canvia el zoom i conserva el lloc que hi ha a dalt de la vista. Limitat per <code>minZoom</code> i <code>maxZoom</code>.</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(pageIndex: number, options?: RevealOptions)</code></td>
+      <td><code>void</code></td>
+      <td>Desplaça una pàgina fins a dalt, amb <code>gap</code> per damunt. Un índex fora de l'interval va a la primera o a l'última pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range: TextRange, options?: RevealOptions)</code></td>
+      <td><code>boolean</code></td>
+      <td>Desplaça la vista fins que la primera línia del rang hi és; fals quan no és a cap pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>revealAnnotation(id: string, options?: RevealOptions)</code></td>
+      <td><code>boolean</code></td>
+      <td>Desplaça la vista fins que una marca hi és; fals quan no és a cap pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>revealOffset(offset: number, options?: RevealOptions &amp; &#123; affinity?: CaretAffinity &#125;)</code></td>
+      <td><code>boolean</code></td>
+      <td>Desplaça la vista fins a la línia on quedaria un cursor a <code>offset</code> (la línia més propera per a una posició fora del text); fals quan cap pàgina no té text.</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range: TextRange | CaretInput | null, options?: &#123; direction?: 'forward' | 'backward'; silent?: boolean; reveal?: boolean &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>Selecciona un rang, o un ancoratge i un focus; <code>null</code> esborra la selecció i el cursor es queda al seu focus. <code>direction</code>: quin extrem d'un rang és el focus (<code>'forward'</code> per defecte). <code>silent</code>: cap esdeveniment, res anunciat. <code>reveal</code>: desplaça el mínim que mostra el focus. Els esdeveniments porten <code>source: 'api'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setCaret(caret: CaretInput | number | null, options?: &#123; reveal?: boolean; silent?: boolean &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>Col·loca el cursor, o selecciona entre un ancoratge i un focus; <code>null</code> el treu. Desplaça el mínim que el mostra, tret que <code>reveal</code> sigui fals.</td>
+    </tr>
+    <tr>
+      <td><code>setPendingSelection(selection: TextRange | CaretInput | null)</code></td>
+      <td><code>void</code></td>
+      <td>El sistema ha aplicat una edició i la seva maquetació és en camí: fins al <code>setDocument</code> següent (o fins a un <code>null</code> aquí), les edicions es comuniquen respecte d'aquesta selecció i les tecles que mouen el cursor esperen les pàgines.</td>
+    </tr>
+    <tr>
+      <td><code>setOptions(options: ViewerLiveOptions)</code></td>
+      <td><code>void</code></td>
+      <td>Canvia les opcions marcades amb «sí» a <a href="#opcions">Opcions</a>.</td>
+    </tr>
+    <tr>
+      <td><code>repaint(pageIndex?: number)</code></td>
+      <td><code>void</code></td>
+      <td>Torna a pintar una pàgina de la finestra pintada, o tota la finestra: una imatge o una font que han arribat, un <code>paintPage</code> el resultat del qual ha canviat.</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer: ViewerLayer)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>Afegeix una capa a dalt de tot, i substitueix la que tingui el mateix <code>id</code>; respon amb una funció que la treu.</td>
+    </tr>
+    <tr>
+      <td><code>removeLayer(id: string)</code></td>
+      <td><code>void</code></td>
+      <td>Treu una capa; els muntatges de les altres es mantenen.</td>
+    </tr>
+    <tr>
+      <td><code>refreshLayers()</code></td>
+      <td><code>void</code></td>
+      <td>Les dades del sistema han canviat: torna a pintar les capes a les pàgines de la finestra i crida <code>update</code> als seus muntatges (les capes que no en tenen es tornen a muntar).</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range: TextRange)</code></td>
+      <td><code>TextRect[]</code></td>
+      <td>El <code>rangeRects</code> de <code>postext</code> sobre el document que es mostra, amb la <code>geometry</code> del visor.</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(pageIndex: number, x: number, y: number)</code></td>
+      <td><code>&#123; x, y &#125; | null</code></td>
+      <td>Un punt d'una pàgina (px de pàgina) en px de la finestra, amb el zoom i el desplaçament actuals; <code>null</code> per a una pàgina que no existeix.</td>
+    </tr>
+    <tr>
+      <td><code>clientToPage(clientX: number, clientY: number)</code></td>
+      <td><code>&#123; pageIndex, x, y &#125; | null</code></td>
+      <td>Un punt de la finestra damunt d'una pàgina, en px de pàgina; <code>null</code> fora de les pàgines.</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(pageIndex: number)</code></td>
+      <td><code>HTMLElement | null</code></td>
+      <td>La caixa d'una pàgina (<code>.pv-page</code>), per col·locar-hi coses al costat.</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>Afegeix un gestor d'esdeveniments; respon amb la funció que el treu.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td><code>void</code></td>
+      <td>Treu l'element del visor, allibera tots els canvas, executa les funcions de neteja de les capes i descarta tots els gestors.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Capes
+
+Una `ViewerLayer` és el dibuix o el DOM propi del sistema damunt de cada
+pàgina de la finestra pintada.
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>El nom de la capa; una capa afegida amb l'id d'una altra la substitueix.</td>
+    </tr>
+    <tr>
+      <td><code>paint</code></td>
+      <td><code>(ctx: CanvasRenderingContext2D, info: LayerPageInfo) =&gt; void</code> (opcional)</td>
+      <td>Dibuixa al canvas de marques, en px de pàgina, damunt de la selecció i de les marques. El context es desa abans i es restaura després.</td>
+    </tr>
+    <tr>
+      <td><code>mount</code></td>
+      <td><code>(element: HTMLElement, info: LayerPageInfo) =&gt; void | (() =&gt; void)</code> (opcional)</td>
+      <td>Construeix DOM en un element posat damunt de la pàgina. La funció que retorna s'executa quan la pàgina surt de la finestra pintada, o quan es treu la capa.</td>
+    </tr>
+    <tr>
+      <td><code>update</code></td>
+      <td><code>(element: HTMLElement, info: LayerPageInfo) =&gt; void</code> (opcional)</td>
+      <td>Amb aquesta funció la capa es munta una sola vegada per pàgina: una pàgina canviada, marques o Markdown nous, <code>refreshLayers</code> i un zoom la criden amb el mateix element.</td>
+    </tr>
+    <tr>
+      <td><code>space</code></td>
+      <td><code>'page' | 'screen'</code> (opcional)</td>
+      <td><code>'page'</code> (per defecte): un px CSS del muntatge és un px de pàgina, i el muntatge s'escala amb el zoom. <code>'screen'</code>: el muntatge és la caixa de la pàgina tal com es mostra, sense res escalat.</td>
+    </tr>
+    <tr>
+      <td><code>passPointer</code></td>
+      <td><code>boolean</code> (opcional)</td>
+      <td>Fals (per defecte): una pulsació, un clic, un doble clic o un moviment damunt del que ha muntat la capa són de la capa, i el visor no actua sobre cap d'ells. Cert els passa també al visor.</td>
+    </tr>
+  </tbody>
+</table>
+
+Quan s'executa cada funció, segons el que ha passat:
+
+<table>
+  <thead>
+    <tr>
+      <th>Què ha passat</th>
+      <th>Capa amb <code>update</code></th>
+      <th>Capa sense <code>update</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Una pàgina entra a la finestra pintada</td>
+      <td><code>mount</code></td>
+      <td><code>mount</code></td>
+    </tr>
+    <tr>
+      <td>Una pàgina en surt, o es treu la capa</td>
+      <td>la neteja</td>
+      <td>la neteja</td>
+    </tr>
+    <tr>
+      <td><code>setDocument</code> ha canviat la pàgina</td>
+      <td><code>update</code></td>
+      <td>la neteja, i després <code>mount</code> en un element nou</td>
+    </tr>
+    <tr>
+      <td><code>setDocument</code> ha conservat la pàgina</td>
+      <td>res, o <code>update</code> quan s'han mogut les seves marques</td>
+      <td>res</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations</code>, <code>setMarkdown</code>, <code>refreshLayers</code></td>
+      <td><code>update</code></td>
+      <td>la neteja, i després <code>mount</code></td>
+    </tr>
+    <tr>
+      <td>Ha canviat el zoom</td>
+      <td><code>update</code></td>
+      <td>res</td>
+    </tr>
+    <tr>
+      <td>S'ha afegit o tret una altra capa</td>
+      <td>res</td>
+      <td>res</td>
+    </tr>
+  </tbody>
+</table>
+
+`paint` s'executa cada vegada que es pinta el canvas de marques de la
+pàgina: amb la pàgina, després d'un canvi de la selecció o de les marques que
+hi ha, i amb `refreshLayers`.
+
+L'element on es munta una capa porta `data-layer` amb l'id de la capa, les
+classes `pv-host` (i `pv-screen` per a `space: 'screen'`) i la propietat
+personalitzada `--pv-zoom`, sempre actualitzada. És fill de la caixa de la
+pàgina, damunt de les parades de les marques. L'element mateix deixa passar
+el punter (`pointer-events: none`); els seus fills el reben, amb una regla
+sense especificitat, de manera que un `pointer-events: none` propi del
+sistema sobre ells es respecta. El que hi ha a dins pot sortir de la vora de
+la pàgina.
+
+### `LayerPageInfo`
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>La pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>VDTPage</code></td>
+      <td>La maquetació de la pàgina, <code>width</code> i <code>height</code> en px de pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>El document que es mostra.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>number</code></td>
+      <td>Px CSS per px de pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>inset</code></td>
+      <td><code>number</code></td>
+      <td>Px de pàgina retallats de cada costat amb <code>trim</code>, si no, 0. Un punt del full (x, y) queda a ((x − inset) × zoom, (y − inset) × zoom) de la cantonada de la caixa de la pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>revision</code></td>
+      <td><code>number</code></td>
+      <td>Creix quan una maquetació nova ha canviat la pàgina; es manté mentre la pàgina es conserva. Una capa que guarda en memòria cau el que ha dibuixat la identifica amb aquest número.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Etiquetes
+
+`ViewerLabels` conté el que el visor anomena i anuncia. Els espais `{name}`
+s'omplen; un espai que l'etiqueta no fa servir no es té en compte.
+
+<table>
+  <thead>
+    <tr>
+      <th>Clau</th>
+      <th>Espais</th>
+      <th><code>DEFAULT_LABELS</code></th>
+      <th>Per a</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td></td>
+      <td>Document pages</td>
+      <td>El nom accessible del visor (amb <code>landmark</code>).</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>&#123;n&#125;</code>, <code>&#123;count&#125;</code>, <code>&#123;label&#125;</code></td>
+      <td>Page &#123;n&#125; of &#123;count&#125;</td>
+      <td>El nom accessible de cada pàgina: el seu lloc, el nombre de pàgines, l'etiqueta que porta impresa (<code>page.pageLabel</code>: «iv», «12»). O una funció <code>(page, index, count) =&gt; string</code>.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>&#123;count&#125;</code>, <code>&#123;text&#125;</code></td>
+      <td>&#123;count&#125; characters selected</td>
+      <td>S'anuncia quan se selecciona text; <code>&#123;count&#125;</code> és la llargada del rang en unitats UTF-16.</td>
+    </tr>
+    <tr>
+      <td><code>selectionCleared</code></td>
+      <td></td>
+      <td>Selection cleared</td>
+      <td>S'anuncia quan s'esborra la selecció.</td>
+    </tr>
+    <tr>
+      <td><code>annotation</code></td>
+      <td><code>&#123;kind&#125;</code>, <code>&#123;text&#125;</code></td>
+      <td>&#123;kind&#125;: &#123;text&#125;</td>
+      <td>La parada de teclat d'una marca. <code>&#123;text&#125;</code> és la <code>label</code> de la marca, si no el seu <code>text</code>, si no el Markdown que cobreix.</td>
+    </tr>
+    <tr>
+      <td><code>caretLine</code></td>
+      <td><code>&#123;text&#125;</code></td>
+      <td>&#123;text&#125;</td>
+      <td>S'anuncia quan el cursor arriba a una altra línia: la línia tal com es llegeix.</td>
+    </tr>
+    <tr>
+      <td><code>input</code></td>
+      <td></td>
+      <td>Page text</td>
+      <td>El nom de la superfície que rep el text (<code>editable</code>).</td>
+    </tr>
+    <tr>
+      <td><code>kinds.highlight</code></td>
+      <td></td>
+      <td>Highlight</td>
+      <td>El nom del tipus, a l'espai <code>&#123;kind&#125;</code> d'<code>annotation</code>.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.underline</code></td>
+      <td></td>
+      <td>Underline</td>
+      <td>Ídem.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.strike</code></td>
+      <td></td>
+      <td>Deletion</td>
+      <td>Ídem.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.replace</code></td>
+      <td></td>
+      <td>Replacement</td>
+      <td>Ídem.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.insert</code></td>
+      <td></td>
+      <td>Insertion</td>
+      <td>Ídem.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.note</code></td>
+      <td></td>
+      <td>Note</td>
+      <td>Ídem.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.box</code></td>
+      <td></td>
+      <td>Box</td>
+      <td>Ídem.</td>
+    </tr>
+  </tbody>
+</table>
+
+`DEFAULT_LABELS` s'exporta, per a un sistema que hi basa les seves. Una
+funció `labels.page` que llança un error es comunica com a `error`, i la
+pàgina conserva el nom antic.
+
+## Estils
+
+El full d'estils s'afegeix una sola vegada per document (`injectStyles`), i
+també és el fitxer `postext-viewer/styles.css` i la cadena `viewerStyles`.
+Defineix les propietats personalitzades a `.postext-viewer` o a qualsevol
+dels seus avantpassats.
+
+<table>
+  <thead>
+    <tr>
+      <th>Propietat personalitzada</th>
+      <th>Per defecte</th>
+      <th>Pinta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+      <td>La zona al voltant de les pàgines.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+      <td>El fons de cada pàgina, i el del text que s'està component.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td><code>0 1px 3px rgb(0 0 0/.18),0 4px 14px rgb(0 0 0/.1)</code></td>
+      <td>L'ombra de cada pàgina.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214/.3)</code></td>
+      <td>La selecció. Es llegeix quan es pinten les marques.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-caret</code></td>
+      <td><code>#111</code></td>
+      <td>El cursor, i la línia sota una composició.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-caret-width</code></td>
+      <td><code>2px</code></td>
+      <td>L'amplada del cursor.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+      <td>L'anell de focus del visor i de les parades de les marques.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-zoom</code></td>
+      <td>la defineix el visor</td>
+      <td>En el muntatge de cada capa: el zoom actual, per llegir-lo, no per definir-lo.</td>
+    </tr>
+  </tbody>
+</table>
+
+Els elements, les seves classes i els seus atributs:
+
+<table>
+  <thead>
+    <tr>
+      <th>Selector</th>
+      <th>Què és</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>.postext-viewer</code></td>
+      <td>L'element del visor (<code>viewer.element</code>), <code>role="region"</code> amb <code>landmark</code>. Porta <code>.pv-focused</code> mentre té el focus i <code>.pv-composing</code> mentre es dibuixa una composició al cursor.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-scroll</code></td>
+      <td>L'element que es desplaça (<code>scrollElement</code>).</td>
+    </tr>
+    <tr>
+      <td><code>.pv-track</code></td>
+      <td>La zona desplaçada que conté les pàgines.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-page</code></td>
+      <td>La caixa d'una pàgina, <code>role="img"</code>, amb el nom de <code>labels.page</code>. Atributs: <code>data-page</code> (el seu índex), <code>data-side</code> (<code>left</code> o <code>right</code> amb pàgines encarades), <code>data-cut</code> (<code>holes</code>, <code>outline</code> o tots dos, en una pàgina troquelada, que no té cap caixa al darrere), i el que hi afegeix <code>pageAttributes</code>.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-page &gt; canvas</code></td>
+      <td>El canvas de la pintura i el de les marques, <code>aria-hidden</code>.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-overlay</code></td>
+      <td>El DOM damunt d'una pàgina, en px de pàgina, que conté les parades de les marques.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-mark</code></td>
+      <td>La parada de teclat d'una marca: un <code>button</code> amb <code>data-annotation</code> igual a l'id de la marca.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-host</code>, <code>.pv-screen</code></td>
+      <td>El muntatge d'una capa, dins de la caixa de la pàgina, amb <code>data-layer</code>; <code>.pv-screen</code> per a <code>space: 'screen'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-caret</code></td>
+      <td>El cursor. <code>.pv-off</code> mentre un parpelleig l'amaga (cada 530 ms, després de mig segon quiet; mai amb moviment reduït), <code>.pv-blink</code> mentre parpelleja, <code>.pv-caret-range</code> (amagat) mentre hi ha text seleccionat. Amagat mentre el visor no té el focus.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-input</code></td>
+      <td>La superfície d'entrada (<code>editable</code>), fora de la vista, al cursor.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-composition</code></td>
+      <td>El text compost dibuixat al cursor (<code>composition: 'commit'</code>).</td>
+    </tr>
+    <tr>
+      <td><code>.pv-live</code></td>
+      <td>La regió viva que anuncia la selecció i la línia del cursor.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Props de React
+
+`postext-viewer/react` exporta `PostextViewer`, un component la ref del qual
+és el control del visor (el `PostextViewer` de l'entrada principal). Les
+seves props, `PostextViewerProps`, són totes les opcions de `ViewerOptions` i
+aquestes:
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Tipus</th>
+      <th>Com s'aplica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>Un de nou va a <code>setDocument</code> amb el <code>markdown</code>, les <code>annotations</code> i la <code>selection</code> de la mateixa renderització.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td><code>setMarkdown</code> quan és diferent del del visor.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td><code>setAnnotations</code> quan és una altra matriu.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>ViewerZoom</code></td>
+      <td><code>setZoom</code> quan canvia.</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>readonly ViewerLayer[]</code></td>
+      <td>S'afegeixen; una altra matriu les treu i afegeix les noves.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | CaretInput | null</code></td>
+      <td><code>setSelection</code> quan és diferent de la del visor; sense esdeveniments amb <code>controlledSelection</code>.</td>
+    </tr>
+    <tr>
+      <td><code>className</code>, <code>style</code></td>
+      <td><code>string</code>, <code>CSSProperties</code></td>
+      <td>Al <code>div</code> contenidor, que té <code>position: relative</code>. Dona-li una alçada.</td>
+    </tr>
+  </tbody>
+</table>
+
+Les opcions que admet `setOptions` hi passen a cada renderització,
+comparades com les compara aquest mètode; dona a `paintPage` una funció
+estable. Les opcions que es llegeixen una sola vegada (`inputSurface`,
+`injectStyles`, `nonce`) són les de la primera renderització. Els gestors
+poden ser funcions noves a cada renderització.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Esdeveniment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>onSelectionChange</code></td><td><code>selectionchange</code></td></tr>
+    <tr><td><code>onSelect</code></td><td><code>select</code></td></tr>
+    <tr><td><code>onCaretChange</code></td><td><code>caretchange</code></td></tr>
+    <tr><td><code>onSelectionRequest</code></td><td><code>selectionrequest</code></td></tr>
+    <tr><td><code>onPointerDown</code></td><td><code>pointerdown</code></td></tr>
+    <tr><td><code>onDoubleClick</code></td><td><code>dblclick</code></td></tr>
+    <tr><td><code>onClick</code></td><td><code>click</code></td></tr>
+    <tr><td><code>onHover</code></td><td><code>hover</code></td></tr>
+    <tr><td><code>onAnnotationClick</code></td><td><code>annotationclick</code></td></tr>
+    <tr><td><code>onPageChange</code></td><td><code>pagechange</code></td></tr>
+    <tr><td><code>onZoomChange</code></td><td><code>zoomchange</code></td></tr>
+    <tr><td><code>onScroll</code></td><td><code>scroll</code></td></tr>
+    <tr><td><code>onRender</code></td><td><code>render</code></td></tr>
+    <tr><td><code>onDocumentChange</code></td><td><code>documentchange</code></td></tr>
+    <tr><td><code>onEdit</code></td><td><code>edit</code></td></tr>
+    <tr><td><code>onError</code></td><td><code>error</code></td></tr>
+  </tbody>
+</table>
+
+El component crea el visor després de la seva primera renderització, de
+manera que la ref és `null` fins llavors, i el destrueix en desmuntar-se.
+
+## L'editor de pàgines
+
+```ts
+createPageEditor(container: HTMLElement, options: PageEditorOptions): Promise<PageEditor>
+```
+
+`postext-viewer/editor`. La promesa es compleix quan les fonts estan
+preparades i es mostra la primera maquetació; es rebutja quan falla
+qualsevol de les dues coses, i llavors s'atura el worker propi de l'editor.
+[L'editor de pàgines](/ca/docs/integration-page-editor) n'és la guia.
+
+### `PageEditorOptions`
+
+<table>
+  <thead>
+    <tr>
+      <th>Opció</th>
+      <th>Tipus</th>
+      <th>Per defecte</th>
+      <th>Què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>obligatòria</td>
+      <td>El Markdown del capítol.</td>
+    </tr>
+    <tr>
+      <td><code>config</code></td>
+      <td><code>PostextConfig</code></td>
+      <td>obligatòria</td>
+      <td>Com es compon. Les seves fonts les ha de carregar el sistema.</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td><code>Resource[]</code></td>
+      <td>cap</td>
+      <td>Els recursos del capítol.</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td><code>PrepareFontsOptions</code></td>
+      <td>cap</td>
+      <td>El que admet el <code>prepareFonts</code> de <code>postext</code> (un <code>resolve</code> per als fitxers de fonts, més <code>faces</code>). Es preparen abans de la primera maquetació, després de <code>setConfig</code>, i quan es tecleja un caràcter que cap text anterior no tenia. No es fa servir amb <code>layout</code>.</td>
+    </tr>
+    <tr>
+      <td><code>worker</code></td>
+      <td><code>LayoutWorkerHandle</code></td>
+      <td>un worker propi</td>
+      <td>Un worker de maquetació que el sistema ja té en marxa (<code>createLayoutWorker</code>, de <code>postext/worker</code>). L'editor fa les crides de <code>build</code> amb un <code>tapesKey</code> propi.</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td><code>(content: PostextContent, config: PostextConfig) =&gt; Promise&lt;VDTDocument&gt; | VDTDocument</code></td>
+      <td>cap</td>
+      <td>La maquetació pròpia del sistema, en lloc d'un worker. El contingut que rep demana la maquetació d'edició (<code>editing: true</code>).</td>
+    </tr>
+    <tr>
+      <td><code>ahead</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Una tecla que deixa el paràgraf amb les mateixes línies es maqueta al fil de la pàgina i es mostra de seguida (<code>createLayoutAhead</code>), i després la confirma la maquetació. Fals: cada tecla espera la seva maquetació.</td>
+    </tr>
+    <tr>
+      <td><code>viewer</code></td>
+      <td><code>Omit&lt;ViewerOptions, 'document' | 'markdown' | 'editable' | 'controlledSelection'&gt;</code></td>
+      <td>cap</td>
+      <td>Les altres opcions del visor.</td>
+    </tr>
+    <tr>
+      <td><code>syntax</code></td>
+      <td><code>'text' | 'markdown'</code></td>
+      <td><code>'text'</code></td>
+      <td>Com es llegeix el text teclejat i l'enganxat (<code>applyEdit</code>).</td>
+    </tr>
+    <tr>
+      <td><code>parse</code></td>
+      <td><code>Omit&lt;ParseOptions, 'editing'&gt;</code></td>
+      <td>cap</td>
+      <td>Com llegeix el Markdown la maquetació, allà on es diferencia dels valors per defecte.</td>
+    </tr>
+    <tr>
+      <td><code>onEdit</code></td>
+      <td><code>(event: ViewerEditEvent) =&gt; void</code></td>
+      <td>cap</td>
+      <td>Sent cada edició abans que s'apliqui; <code>preventDefault()</code> la rebutja.</td>
+    </tr>
+    <tr>
+      <td><code>historyGroupMs</code></td>
+      <td><code>number</code></td>
+      <td><code>1000</code></td>
+      <td>Escriure i esborrar continuen sent un sol pas de desfer mentre entre dues edicions no passa més d'aquest temps, en ms.</td>
+    </tr>
+    <tr>
+      <td><code>historyLimit</code></td>
+      <td><code>number</code></td>
+      <td><code>500</code></td>
+      <td>Els passos de desfer que es conserven.</td>
+    </tr>
+  </tbody>
+</table>
+
+### El control `PageEditor`
+
+<table>
+  <thead>
+    <tr>
+      <th>Membre</th>
+      <th>Tipus o resposta</th>
+      <th>Què és o què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td><code>PostextViewer</code></td>
+      <td>El visor on són les pàgines: el seu zoom, les seves capes i els seus esdeveniments.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>El text tal com és ara, que pot anar una edició per davant de les pàgines.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>La selecció a <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>, <code>canRedo</code></td>
+      <td><code>boolean</code></td>
+      <td>Si hi ha un pas per desfer o per refer.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown, options?: &#123; selection?: CaretInput | number | null; history?: 'reset' | 'keep' &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>Substitueix el text. L'historial torna a començar, tret que <code>history: 'keep'</code> registri el canvi com un pas.</td>
+    </tr>
+    <tr>
+      <td><code>setConfig(config, resources?)</code></td>
+      <td><code>void</code></td>
+      <td>Torna a compondre el mateix text amb un altre disseny o amb altres recursos.</td>
+    </tr>
+    <tr>
+      <td><code>apply(edit)</code></td>
+      <td><code>boolean</code></td>
+      <td>Aplica una edició com si l'hagués feta la persona (la negreta d'una barra d'eines: <code>&#123; inputType: 'formatBold' &#125;</code>); sense <code>range</code>, la selecció. Fals quan no canvia res.</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code>, <code>redo()</code></td>
+      <td><code>boolean</code></td>
+      <td>Un pas enrere o endavant; fals quan no n'hi ha cap.</td>
+    </tr>
+    <tr>
+      <td><code>settled()</code></td>
+      <td><code>Promise&lt;void&gt;</code></td>
+      <td>Es compleix quan les pàgines mostren el text tal com és ara.</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>Afegeix un gestor de <code>PageEditorEvents</code>.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td><code>void</code></td>
+      <td>Destrueix el visor, i el worker quan és el propi de l'editor.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `PageEditorEvents` i `PageEditorChange`
+
+<table>
+  <thead>
+    <tr>
+      <th>Esdeveniment</th>
+      <th>Quan</th>
+      <th>Porta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>change</code></td>
+      <td>Ha canviat el text: una edició, un desfer o un refer, <code>setMarkdown</code>. Es dispara abans de la seva maquetació.</td>
+      <td><code>PageEditorChange</code></td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td>Les pàgines mostren el text: després de cada maquetació que l'atrapa. Escriu aquí al DOM propi de la pàgina del sistema, no a <code>change</code>.</td>
+      <td><code>&#123; document: VDTDocument; markdown: string &#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>Ha fallat una maquetació; el text es conserva i l'edició següent torna a maquetar.</td>
+      <td><code>&#123; error: unknown &#125;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp de <code>PageEditorChange</code></th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>El text després del canvi.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>La selecció després del canvi.</td>
+    </tr>
+    <tr>
+      <td><code>inputType</code></td>
+      <td><code>string</code></td>
+      <td>Què l'ha canviat: el nom d'una entrada, <code>historyUndo</code>, <code>historyRedo</code>, o <code>set</code> per a <code>setMarkdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>map</code></td>
+      <td><code>OffsetMap</code></td>
+      <td>On han anat a parar les posicions del text anterior, per al <code>mapOffset</code> de <code>postext/annotate</code>: anotacions, àncores, altres cursors.</td>
+    </tr>
+  </tbody>
+</table>
+
+### El component `<PageEditor>`
+
+`postext-viewer/editor/react` exporta `PageEditor`, la ref del qual és el
+control `PageEditor` (`null` fins que es mostra la primera maquetació). Les
+seves props, `PageEditorProps`, són totes les opcions de `PageEditorOptions`
+i aquestes:
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>className</code>, <code>style</code></td>
+      <td><code>string</code>, <code>CSSProperties</code></td>
+      <td>Al <code>div</code> contenidor, que té <code>position: relative</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onChange</code></td>
+      <td><code>(change: PageEditorChange) =&gt; void</code></td>
+      <td>L'esdeveniment <code>change</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onLayout</code></td>
+      <td><code>(event: &#123; document, markdown &#125;) =&gt; void</code></td>
+      <td>L'esdeveniment <code>layout</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onError</code></td>
+      <td><code>(event: &#123; error: unknown &#125;) =&gt; void</code></td>
+      <td>L'esdeveniment <code>error</code>, i un error en crear l'editor.</td>
+    </tr>
+    <tr>
+      <td><code>onReady</code></td>
+      <td><code>(editor: PageEditor) =&gt; void</code></td>
+      <td>L'editor ja està fet i les seves primeres pàgines, maquetades.</td>
+    </tr>
+  </tbody>
+</table>
+
+Una prop `markdown` que no coincideix amb el text de l'editor el substitueix
+(l'historial torna a començar); manté la prop al dia des d'`onChange`. Un
+`config` o uns `resources` nous van a `setConfig`. Les altres opcions es
+llegeixen una sola vegada, quan es crea l'editor.
+
+## postext-viewer/markdown
+
+```ts
+applyEdit(markdown: string, edit: MarkdownEdit, options?: ApplyEditOptions): AppliedEdit | null
+escapeText(text: string): string
+escapeLine(text: string): string
+```
+
+`applyEdit` escriu una edició al Markdown d'un capítol, tal com la faria un
+processador de textos. Respon `null` quan l'edició no canvia res: un
+Retrocés al començament del text, o una entrada que no és cap canvi del
+text, com ara `historyUndo`. És una funció pura i no necessita el navegador.
+`escapeText` escriu un text com un Markdown que es llegeix com aquest text
+dins d'una línia; `escapeLine` escriu una línia com un paràgraf sencer, amb
+el seu marcador inicial també escapat. [Editar a la
+pàgina](/ca/docs/integration-editing#les-edicions-al-markdown-applyedit) en
+dona exemples.
+
+<table>
+  <thead>
+    <tr>
+      <th>Entrada</th>
+      <th>Què fa <code>applyEdit</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>insertText</code>, <code>insertReplacementText</code>, <code>insertFromPaste</code>, <code>insertFromDrop</code>, <code>insertFromYank</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code></td>
+      <td>Substitueix el rang pel text, escapat allà on el Markdown hi llegiria sintaxi (tret que hi hagi <code>syntax: 'markdown'</code>). Cada final de línia d'un text enganxat és un Retorn.</td>
+    </tr>
+    <tr>
+      <td><code>insertParagraph</code></td>
+      <td>Parteix un paràgraf en dos; en una llista obre l'element següent, i un element buit surt de la llista; un encapçalament es queda el que hi ha abans del cursor; un paràgraf buit que acaba un requadre en surt.</td>
+    </tr>
+    <tr>
+      <td><code>insertLineBreak</code></td>
+      <td>Un salt que es queda dins del bloc.</td>
+    </tr>
+    <tr>
+      <td><code>deleteContentBackward</code>, <code>deleteContentForward</code>, <code>deleteWordBackward</code>, <code>deleteWordForward</code>, <code>deleteSoftLineBackward</code>, <code>deleteSoftLineForward</code>, <code>deleteHardLineBackward</code>, <code>deleteHardLineForward</code>, <code>deleteContent</code>, <code>deleteByCut</code>, <code>deleteByDrag</code></td>
+      <td>Treu el rang, deixa tancats els signes i uneix el que queda del seu últim bloc al primer. Un rang que és només el cursor pren la unitat que diu l'entrada. Un Retrocés que no s'endú text converteix un element de llista, un encapçalament o una cita en paràgraf, i després l'uneix al bloc anterior.</td>
+    </tr>
+    <tr>
+      <td><code>formatBold</code>, <code>formatItalic</code></td>
+      <td>Posa el signe al rang, o el treu quan tot el rang ja el té.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipus i camp</th>
+      <th>Tipus</th>
+      <th>Significat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>MarkdownEdit.inputType</code></td>
+      <td><code>string</code></td>
+      <td>El nom de l'entrada, com a dalt.</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.range</code></td>
+      <td><code>TextRange</code></td>
+      <td>El Markdown que l'edició substitueix.</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.text</code></td>
+      <td><code>string</code> (opcional)</td>
+      <td>El text teclejat, compost o enganxat.</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.dataTransfer</code></td>
+      <td><code>Pick&lt;DataTransfer, 'getData'&gt; | null</code> (opcional)</td>
+      <td>Se'n llegeix el <code>text/plain</code> quan no hi ha <code>text</code>.</td>
+    </tr>
+    <tr>
+      <td><code>ApplyEditOptions.syntax</code></td>
+      <td><code>'text' | 'markdown'</code></td>
+      <td><code>'text'</code> (per defecte): el text teclejat s'escapa perquè es llegeixi tal com s'ha teclejat. <code>'markdown'</code>: s'escriu tal com arriba.</td>
+    </tr>
+    <tr>
+      <td><code>ApplyEditOptions.parse</code></td>
+      <td><code>Omit&lt;ParseOptions, 'editing'&gt;</code></td>
+      <td>Com llegeix el Markdown la maquetació del sistema (<code>fences</code>, <code>indentedCode</code>, <code>scores</code>, <code>plusUnderline</code>).</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.markdown</code></td>
+      <td><code>string</code></td>
+      <td>El Markdown després de l'edició.</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.selection</code></td>
+      <td><code>&#123; anchor: number; focus: number; affinity: CaretAffinity &#125;</code></td>
+      <td>On queda el cursor després, tal com l'admet el <code>caret</code> de <code>setDocument</code>.</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.edits</code></td>
+      <td><code>TextEdit[]</code></td>
+      <td>El canvi com a substitucions del Markdown anterior, en ordre.</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.map</code></td>
+      <td><code>OffsetMap</code></td>
+      <td>On han anat a parar les posicions del Markdown anterior, per a <code>mapOffset</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Historial
+
+```ts
+createHistory(options?: { groupMs?: number; limit?: number }): History
+groupOf(inputType: string): string | null
+```
+
+`postext-viewer/editor` exporta l'historial que fa servir l'editor de
+pàgines, per a un sistema que aplica les edicions ell mateix i vol el mateix
+desfer. És pur: el sistema hi passa el temps.
+
+```js
+import { applyEdit } from 'postext-viewer/markdown';
+import { createHistory } from 'postext-viewer/editor';
+
+const history = createHistory({ groupMs: 1000, limit: 500 });
+
+viewer.on('edit', (e) => {
+  if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
+    const state = e.inputType === 'historyUndo' ? history.undo() : history.redo();
+    if (state) show(state.markdown, state.selection); // la nova maquetació pròpia del sistema
+    return;
+  }
+  const done = applyEdit(markdown, e);
+  if (!done) return;
+  history.push({ markdown, selection: viewer.caret }, { markdown: done.markdown, selection: done.selection }, e.inputType, performance.now());
+  show(done.markdown, done.selection);
+});
+viewer.on('caretchange', ({ source }) => { if (source !== 'api') history.seal(); });
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Membre</th>
+      <th>Tipus o resposta</th>
+      <th>Què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>push(before, after, inputType, now)</code></td>
+      <td><code>void</code></td>
+      <td>Registra un canvi d'un <code>HistoryState</code> a un altre. <code>now</code> és un temps en ms.</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code></td>
+      <td><code>HistoryState | null</code></td>
+      <td>L'estat al qual cal tornar; <code>null</code> quan no n'hi ha cap.</td>
+    </tr>
+    <tr>
+      <td><code>redo()</code></td>
+      <td><code>HistoryState | null</code></td>
+      <td>L'estat que va deixar un desfer; <code>null</code> quan no s'ha desfet res.</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>, <code>canRedo</code></td>
+      <td><code>boolean</code></td>
+      <td>Si hi ha un pas.</td>
+    </tr>
+    <tr>
+      <td><code>seal()</code></td>
+      <td><code>void</code></td>
+      <td>El canvi següent comença un pas propi: s'ha mogut el cursor, s'ha posat el text des de fora.</td>
+    </tr>
+    <tr>
+      <td><code>clear()</code></td>
+      <td><code>void</code></td>
+      <td>Oblida tots els passos.</td>
+    </tr>
+  </tbody>
+</table>
+
+`HistoryState` és `{ markdown: string; selection: ViewerCaret | null }`.
+
+`groupOf` diu a quina mena de pas s'afegeix una entrada: `insertText` és
+`'type'`, `insertCompositionText` i `insertFromComposition` són
+`'compose'`, `deleteContentBackward` és `'back'`, `deleteContentForward` és
+`'forward'`, i qualsevol altra entrada és `null`, un pas propi. Un canvi
+s'afegeix a l'últim pas quan tots dos són de la mateixa mena, parteix del
+text i del cursor que va deixar l'últim, no s'ha desfet res des de llavors i
+no han passat més de `groupMs` (1000) des de l'últim canvi. Una composició
+s'hi afegeix duri el que duri, i `insertFromComposition` tanca el seu pas.
+Una composició que acaba en el text de partida no deixa cap pas. Un desfer
+tanca el pas que ha desfet. Per sobre de `limit` (500, com a mínim 1) passos,
+se'n van els més antics.
+
+## Tipus
+
+Tots els tipus exportats, per entrada («principal» és `postext-viewer`). Els tipus de `postext`
+(`TextRange`, `TextRect`, `CaretLine`, `CaretAffinity`, `VDTDocument`,
+`VDTPage`, `RenderPageOptions`, `TextGeometryOptions`, `LayoutAheadPaint`,
+`PostextConfig`, `PostextContent`, `Resource`, `ParseOptions`,
+`PrepareFontsOptions`) i de `postext/annotate` (`Annotation`,
+`AnnotationKind`, `AnnotationLayoutOptions`, `OffsetMap`, `TextEdit`) es
+descriuen a [El text a la pàgina](/ca/docs/integration-geometry), [Àncores i
+edicions](/ca/docs/integration-anchors) i [Marques
+d'anotació](/ca/docs/integration-marks); `LayoutWorkerHandle` ve de
+`postext/worker`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipus</th>
+      <th>Entrada</th>
+      <th>Què és</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>PostextViewer</code></td><td>principal</td><td>El control del visor.</td></tr>
+    <tr><td><code>ViewerOptions</code>, <code>ViewerLiveOptions</code>, <code>ViewerEditOptions</code></td><td>principal</td><td>El que admeten <code>createViewer</code> i <code>setOptions</code>; les opcions d'edició.</td></tr>
+    <tr><td><code>ViewerEditing</code></td><td>principal</td><td><code>editable</code> i <code>setPendingSelection</code> del control.</td></tr>
+    <tr><td><code>ViewerZoom</code></td><td>principal</td><td><code>number | 'fit-width' | 'fit-page'</code>.</td></tr>
+    <tr><td><code>ViewerLayer</code>, <code>LayerPageInfo</code></td><td>principal</td><td>Una capa del sistema i el que se li diu.</td></tr>
+    <tr><td><code>ViewerLabels</code></td><td>principal</td><td>Les etiquetes, amb totes les claus.</td></tr>
+    <tr><td><code>ViewerEvents</code>, <code>ViewerEditEvents</code></td><td>principal</td><td>Dels noms dels esdeveniments al que porten.</td></tr>
+    <tr><td><code>ViewerPointerEvent</code>, <code>ViewerPressEvent</code>, <code>ViewerDoubleClickEvent</code></td><td>principal</td><td>El que porten els esdeveniments del punter.</td></tr>
+    <tr><td><code>ViewerCancelable</code></td><td>principal</td><td><code>preventDefault()</code> i <code>defaultPrevented</code>.</td></tr>
+    <tr><td><code>ViewerSelectionEvent</code>, <code>ViewerSelectionRequest</code></td><td>principal</td><td>El que porten els esdeveniments de selecció.</td></tr>
+    <tr><td><code>ViewerSource</code></td><td>principal</td><td><code>'pointer' | 'keyboard' | 'api'</code>.</td></tr>
+    <tr><td><code>ViewerCaret</code></td><td>principal</td><td><code>&#123; anchor: number; focus: number; affinity: CaretAffinity &#125;</code>.</td></tr>
+    <tr><td><code>CaretInput</code></td><td>principal</td><td><code>&#123; anchor?: number; focus: number; affinity?: CaretAffinity &#125;</code>: si no hi ha ancoratge, és el focus, i l'afinitat és <code>'downstream'</code>.</td></tr>
+    <tr><td><code>ViewerCaretEvent</code></td><td>principal</td><td>El que porta <code>caretchange</code>.</td></tr>
+    <tr><td><code>ViewerDocumentEvent</code>, <code>SetDocumentOptions</code></td><td>principal</td><td>Una maquetació nova i el que ha fet.</td></tr>
+    <tr><td><code>RevealOptions</code></td><td>principal</td><td>Com es desplacen les crides de tipus reveal.</td></tr>
+    <tr><td><code>ViewerScrollPosition</code>, <code>ViewerScrollEvent</code></td><td>principal</td><td>On és la vista.</td></tr>
+    <tr><td><code>ViewerZoomSource</code></td><td>principal</td><td><code>'keyboard' | 'wheel' | 'api' | 'resize'</code>.</td></tr>
+    <tr><td><code>ViewerErrorEvent</code></td><td>principal</td><td>El que porta <code>error</code>.</td></tr>
+    <tr><td><code>ViewerEditEvent</code></td><td>principal</td><td>El que porta <code>edit</code>.</td></tr>
+    <tr><td><code>PostextViewerProps</code></td><td><code>/react</code></td><td>Les props del component.</td></tr>
+    <tr><td><code>PageEditor</code>, <code>PageEditorOptions</code>, <code>PageEditorChange</code>, <code>PageEditorEvents</code></td><td><code>/editor</code></td><td>L'editor de pàgines.</td></tr>
+    <tr><td><code>History</code>, <code>HistoryState</code></td><td><code>/editor</code></td><td>L'historial.</td></tr>
+    <tr><td><code>PageEditorProps</code></td><td><code>/editor/react</code></td><td>Les props del component.</td></tr>
+    <tr><td><code>MarkdownEdit</code>, <code>ApplyEditOptions</code>, <code>AppliedEdit</code></td><td><code>/markdown</code></td><td>El que admet i respon <code>applyEdit</code>.</td></tr>
+  </tbody>
+</table>

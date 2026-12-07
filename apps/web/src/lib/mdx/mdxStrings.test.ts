@@ -72,6 +72,6 @@ describe("the docs pages", () => {
     const out = await html(source);
     expect(out).toContain("<code>&lt;PostextViewer&gt;</code>");
     expect(out).not.toContain("|---|");
-    expect(out.match(/<table/g)?.length).toBe(2);
+    expect(out.match(/<table/g)?.length).toBe(source.match(/<table/g)?.length);
   });
 });

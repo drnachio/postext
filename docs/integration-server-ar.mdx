@@ -1,0 +1,441 @@
+{/* docs/integration-server-ar.mdx */}
+
+export const metadata = {
+  title: 'التكامل: الخادم وخطوط المعالجة',
+  sidebarTitle: 'الخادم وخطوط المعالجة',
+  description: 'Postext خارج المتصفح: إخراج الفصول في Node مع @napi-rs/canvas، وصور صفحات ترسم عليها علامات النظام المضيف أو توضع فوقها بـannotationsSvg، وPDF للتعليقات، وتصدير PDF وEPUB وWord وInDesign من الحزم البرمجية، وسطر الأوامر postext مع --json وغلافاه في Python وRust، وpostext check وinfo في خط معالجة، والحزم مع سجلات ترقيم صفحاتها، وضمّ الأجزاء',
+  lang: 'ar',
+  lastUpdated: '2026-12-07',
+  readingTime: '18 دقيقة',
+  order: 67,
+  parent: 'integration',
+  plainSummary: "هذه الصفحة للمطوّرين الذين يصنعون ملفات الكتب على خادم بدل صفحة ويب. تبيّن كيف يُخرج فصل على الخادم وتُحفظ صور صفحاته، وعليها تصحيحات نظام المحتوى وملاحظاته. وتبيّن كيف يُصنع من الكتاب نفسه ملف PDF والكتاب الإلكتروني وملف Word وملف InDesign. وتشرح برنامج postext، الذي يفعل الشيء نفسه من الطرفية أو من برنامج نصي، وكيف يتوقّف البناء حين تكون في الكتاب مشكلة.",
+};
+
+# الخادم وخطوط المعالجة
+
+**يعمل المحرّك في Node كما يعمل في المتصفح. يُخرج خط معالجة المحتوى الفصول، ويرسم صور الصفحات مع علاماته الخاصة، ويكتب ملفات الطباعة والكتاب الإلكتروني، ويوقف البناء حين يجد `postext check` مشكلة.**
+
+هناك طريقتان لتشغيل Postext خارج المتصفح:
+
+- **المكتبات في Node.** تعمل `postext` و`postext/annotate` و`postext-pdf` و`postext-epub` و`postext/word` و`postext-idml` في Node (وفي Bun وDeno) متى كان للمحرّك Canvas يقيس به النص. يقرأ برنامج نصي للنظام المضيف سجلاته، ويُخرج الفصول، ويكتب ما يحتاج إليه: صور صفحات مع علامات، أو PDF، أو تقريرًا.
+- **سطر الأوامر `postext`.** ملف تنفيذي واحد لكل نظام تشغيل، وفيه المحرّك والكُتّاب ورسّام الصفحات والخطوط الافتراضية. يقرأ حزمة `.postext` أو مجلد كتاب أو ملفات Markdown منفردة، ويكتب PDF وHTML وEPUB وصور الصفحات وWord وIDML، ويفحص الكتاب، ويجيب بـJSON. وتشغّل حزمتا Python وRust الملف التنفيذي نفسه.
+
+<table>
+  <thead>
+    <tr>
+      <th>يحتاج خط المعالجة إلى</th>
+      <th>استعمل</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>صور صفحات مع علامات النظام المضيف، أو تقرير بروفة، أو PDF للتعليقات</td>
+      <td>Node: <a href="#صور-الصفحات-مع-العلامات">صور الصفحات مع العلامات</a></td>
+    </tr>
+    <tr>
+      <td>ملف PDF أو EPUB أو Word أو IDML للكتاب، من حزمة أو مجلد</td>
+      <td>سطر الأوامر (<code>postext build</code>)، أو الحزم البرمجية في Node حين يحفظ النظام المضيف الكتاب في سجلات خاصة به</td>
+    </tr>
+    <tr>
+      <td>بناء يفشل حين تكون في الكتاب مشكلة</td>
+      <td><code>postext check --strict --json</code></td>
+    </tr>
+    <tr>
+      <td>خدمة بلغة Python أو Rust</td>
+      <td><code>pip install postext</code>، <code>cargo add postext</code>: سطر الأوامر من الشيفرة</td>
+    </tr>
+    <tr>
+      <td>فصول صُنعت منفصلة، تُضمّ في كتاب واحد</td>
+      <td><code>postext join</code>، أو <code>joinBundleFiles</code> من <code>postext/bundle</code></td>
+    </tr>
+  </tbody>
+</table>
+
+تُخرج الطريقتان الكتاب كما يُخرجه [Sandbox](/ar/sandbox) و[عارض الصفحات](/ar/docs/integration-viewer)، فالنطاق من Markdown الذي يحفظه النظام المضيف يشير إلى الكلمات نفسها في كل مُخرَج. أما إخراج الكتاب في المتصفح فتصفه صفحة [تحميل الكتب](/ar/docs/integration-books).
+
+## Node
+
+```sh
+npm install postext postext-pdf @napi-rs/canvas
+```
+
+يقيس المحرّك النص على `OffscreenCanvas`. وليس في Node شيء منه، فأعطه واحدًا قبل البناء الأول. و`@napi-rs/canvas` هو Skia، الرسّام الذي يستعمله سطر الأوامر (الإصدار 1.0.13 في postext 1.112.0):
+
+```js
+import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
+
+globalThis.OffscreenCanvas = class {
+  constructor(width, height) {
+    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
+  }
+};
+globalThis.Path2D ??= Path2D;
+globalThis.DOMMatrix ??= DOMMatrix;
+globalThis.ImageData ??= ImageData;
+```
+
+يصنع المحرّك سياق القياس الخاص به في أول مرة يقيس فيها، فيكفي أن تعمل هذه الأسطر قبل أول `buildDocument`، لا قبل الاستيرادات.
+
+**الخطوط.** يقيس Skia بأشكال الخطوط المسجّلة لديه. سجّل كل شكل خط يصفّ به الكتاب نصًّا، تحت اسم العائلة الذي تستعمله الإعدادات، بـ`GlobalFonts.register(bytes, family)` أو `GlobalFonts.registerFromPath(path, family)`:
+
+- يقرأ Skia خطوط TrueType وOpenType. فكّ ضغط شكل الخط بصيغة WOFF2 أولًا بـ`decompressWoff2` من `postext-pdf`.
+- يحمّل `@napi-rs/canvas` أيضًا الخطوط المثبّتة على الجهاز، ما لم يكن متغيّر البيئة `DISABLE_SYSTEM_FONTS_LOAD` مضبوطًا حين يُستورد. ويضبطه سطر الأوامر، حتى يقطع الكتاب أسطره بالطريقة نفسها على كل جهاز. اضبطه أنت أيضًا (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`)، فتظهر العائلة التي نسيها البرنامج النصي خطًّا بديلًا لا خطًّا تصادف أنه مثبّت على أحد الخوادم.
+- يأخذ Skia وزن شكل الخط وميله من الملف نفسه، أما المتصفح فيأخذهما من قاعدة `@font-face`. فالملف الذي تخالف علاماته شكلَ الخط الذي يمثّله يُسجَّل شكلًا آخر. ويكتب سطر الأوامر نسخة مصحّحة من مثل هذا الملف؛ أما البرنامج النصي فيعطي الملف الصحيح.
+- لا يقرأ Skia الوزن في اختصار الخط (font shorthand) إلا إذا كان مئة كاملة. فالإعدادات التي تضبط وزنًا مثل 450 أو 550 تُقاس خطأً في برنامج Node نصي عادي؛ ويعيد سطر الأوامر كتابة تلك الأوزان قبل أن يراها Skia.
+- [نمط الأرقام](/ar/docs/configuration-fonts-colors-viewers#أنماط-الأرقام) يصفّ نصه بعائلة ميزات (`EB Garamond@onum`). ولا يضبط Skia أيّ ميزات OpenType: سجّل نسخة من شكل الخط مصنوعة بـ`freezeFontFeatures(bytes, features)` تحت اسم عائلة الميزات.
+
+**الصور.** يرسم رسّام Canvas الصورة من الصورة المسجّلة لـ`fileId` الخاص بها. فكّ ترميز كل ملف بـ`loadImage` من `@napi-rs/canvas` وسجّله بـ`registerResourceImage(fileId, image, { vector })`. والصورة التي لم يُسجَّل لها شيء تُرسم عنصرًا نائبًا ويُبلَّغ عنها `missingImage` إلى `onWarning`. وللكتاب المطبوع بحبر واحد، تعيد `diagramInkHex(config)` (في `postext/bundle`) الحبر، أو `null` حين لا تطلبه الإعدادات؛ أعد تلوين ترميز كل SVG بـ`applySingleInkToSvg(svgText, ink)` قبل فكّ ترميزه، كما يفعل سطر الأوامر. ورسّام SVG في Skia ليس رسّام متصفح، ويلتفّ سطر الأوامر على بعض الفروق بينهما: في كتاب فيه أشكال SVG كثيرة، قارن صفحة بـ`postext image` قبل الاعتماد على برنامج نصي.
+
+**ما يحتاج إلى متصفح.** تصنع `renderPage` لوحة Canvas الخاصة بها بـ`document.createElement`؛ وفي Node مرّر لوحة Skia إلى `renderPageToCanvas`. وتحمّل `loadBundleFonts` و`registerBundleImages` في مجموعة خطوط الصفحة وتفكّ الترميز بمفكّكات الصور في المتصفح؛ وفي Node سجّل `fonts` الحزمة وصورها لدى Skia كما سبق. ولا تفعل `prepareFonts` شيئًا حيث لا توجد مجموعة خطوط، وتبلّغ أن كل شكل خط قد حُمّل. وعامل الإخراج لصفحة يجب أن تبقى مستجيبة: أما الخادم فيستدعي `buildDocument` مباشرة.
+
+**فصل أو الكتاب كله.** تُخرج `buildDocument({ markdown, resources }, config)` فصلًا واحدًا وحده: تُرقَّم صفحاته من 1 وتبدأ عدّاداته من الصفر. وتُخرج `buildBundle(bundle)` الفصول بالترتيب، كلٌّ يواصل ما قبله (أرقام الصفحات، وعدّادات العناوين والأشكال، وزوجية الصفحات)، وتعيد مستندًا لكل فصل. استعمل الثانية حين يجب أن تُظهر الصور أرقام الصفحات التي في الكتاب المطبوع. وخيار سطر الأوامر `--chapters` يُخرج الفصول كلًّا وحده، كما تفعل `buildDocument`.
+
+## صور الصفحات مع العلامات
+
+تقرير البروفة، ورسالة المراجعة بالبريد الإلكتروني، وPDF التعليقات، كلها تبدأ بالطريقة نفسها: صفحات الفصل صورًا، وعليها علامات النظام المضيف. والعلامات سجلات النظام المضيف. يضعها Postext فوق الأسطر ويرسمها؛ ولا يعرف من وضعها ولا ما آل إليه أمرها (انظر [علامات التعليق](/ar/docs/integration-marks)).
+
+يقرأ هذا البرنامج النصي حزمة `.postext` وملف JSON لعلامات النظام المضيف، كلٌّ منها محفوظ مع [مرساة نصية](/ar/docs/integration-anchors)، ويكتب صورة PNG لكل صفحة من الفصل الأول وعليها العلامات مرسومة:
+
+```js
+// marked-pages.mjs
+// DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
+import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
+import { decompressWoff2 } from 'postext-pdf';
+
+const [bookPath, marksPath, outDir] = process.argv.slice(2);
+
+// 1. لوحة Canvas للمحرّك، قبل البناء الأول.
+globalThis.OffscreenCanvas = class {
+  constructor(width, height) {
+    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
+  }
+};
+globalThis.Path2D ??= Path2D;
+globalThis.DOMMatrix ??= DOMMatrix;
+globalThis.ImageData ??= ImageData;
+
+// 2. الكتاب، وأشكال خطوطه، وصوره.
+const bundle = await openBundle(await readFile(bookPath));
+for (const face of bundle.fonts) {
+  const bytes = new Uint8Array(face.bytes);
+  const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;
+  GlobalFonts.register(Buffer.from(sfnt), face.family);
+}
+GlobalFonts.registerFromPath('fonts/OpenSans-Regular.ttf', 'Open Sans'); // نص العلامات نفسها
+for (const r of bundle.resources) {
+  const fileId = r.kind === 'bitmap' ? r.bitmap?.fileId : r.kind === 'svg' ? r.svg?.fileId : undefined;
+  const bytes = fileId ? bundle.files.get(fileId) : undefined;
+  if (bytes) registerResourceImage(fileId, await loadImage(Buffer.from(bytes)), { vector: r.kind === 'svg' });
+}
+
+// 3. فصل واحد، يُخرَج وحده.
+const chapter = bundle.chapters[0];
+const doc = buildDocument({ markdown: chapter.markdown, resources: bundle.resources }, bundle.config);
+
+// 4. علامات النظام المضيف، يُعثر عليها من جديد في نص اليوم.
+const stored = JSON.parse(await readFile(marksPath, 'utf8')); // [{ id, kind, anchor, text?, label? }]
+const marks = [];
+for (const m of stored) {
+  const found = resolveAnchor(chapter.markdown, m.anchor);
+  if (found.status !== 'exact' && found.status !== 'moved') continue; // ambiguous أو orphaned: اعرضها منفصلة
+  marks.push({ id: m.id, kind: m.kind, range: { start: found.start, end: found.end }, text: m.text, label: m.label });
+}
+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Open Sans' });
+
+// 5. صورة PNG لكل صفحة بدقة 150 dpi، والعلامات مرسومة فوق الصفحة.
+const scale = 150 / (doc.config.page.dpi || 300);
+await mkdir(outDir, { recursive: true });
+for (const page of doc.pages) {
+  const canvas = createCanvas(1, 1);
+  renderPageToCanvas(page, doc, canvas, { scale, onWarning: (w) => console.warn(`${w.kind}: ${w.fileId}`) });
+  paintAnnotations(canvas.getContext('2d'), shapes, { pageIndex: page.index, scale });
+  await writeFile(`${outDir}/page-${page.index + 1}.png`, await canvas.encode('png'));
+}
+```
+
+- تضبط `renderPageToCanvas` حجم اللوحة على حجم الصفحة مضروبًا في `scale`. و`scale` هو بكسلات الصورة النقطية لكل px من الصفحة، وpx الصفحة نقطة واحدة بدقة `page.dpi` في الإعدادات (300 افتراضيًا)، فيعطي `150 / dpi` صورة بدقة 150 dpi.
+- ترسم `paintAnnotations` على سياق أصله الزاوية العليا اليسرى من الصفحة، بوحدات px الصفحة مضروبةً في `scale`، وتترك السياق كما وجدته. ارسم الصفحة أولًا، ثم العلامات.
+- تُصفّ تسميات العلامات (الاستبدال، والإدراج، وعلَم الملاحظة) بـ`fontFamily`، و`system-ui, sans-serif` افتراضيًا. ومع إيقاف خطوط النظام سجّل تلك العائلة أيضًا، وإلا فلن تكون للتسميات حروف.
+- يُخرج البرنامج النصي الفصل كما رآه محرّرو النظام المضيف. ونطاق العلامة يُعدّ في ملف Markdown للفصل، والمقدّمة الوصفية محسوبة، فمرّر الملف كما هو محفوظ.
+
+### العلامات بصيغة SVG فوق الصور
+
+حين تكون الصفحات موجودة صورًا أصلًا (من `postext images`، أو من ذاكرة مؤقتة للصفحات، أو من الخطوة السابقة بلا علامات)، تكتب `annotationsSvg` علامات صفحة واحدة بصيغة SVG توضع فوق صورتها. ولـSVG حجم الصفحة بوحدات px الصفحة و`viewBox`، فيتغيّر حجمه مع الصورة التي تحته:
+
+```js
+import { annotationsSvg } from 'postext/annotate';
+
+let html = '';
+for (const page of doc.pages) {
+  const svg = annotationsSvg(shapes, page, { pageIndex: page.index });
+  html += `<figure style="position:relative;margin:0 0 24px">
+    <img src="page-${page.index + 1}.png" alt="الصفحة ${page.index + 1}" style="display:block;width:100%">
+    <div class="marks" style="position:absolute;inset:0">${svg}</div>
+  </figure>`;
+}
+// ورقة أنماط النظام المضيف نفسه: .marks svg { width: 100%; height: 100%; }
+```
+
+كل علامة عنصر `<g data-annotation="…" data-kind="…">`، فيستطيع التقرير أن يربط قائمة التعليقات بعلاماتها، وتستطيع CSS أن تنسّقها. ويُهرَّب نص الاستبدال أو الملاحظة داخل SVG. ويجب أن تأتي الصور من الإخراج نفسه الذي جاءت منه الأشكال: فصل مُخرَج وحده (`buildDocument`، `postext images --chapters`) أو داخل كتابه (`buildBundle`، `postext images` على الكتاب كله). وكثير من برامج البريد لا يعرض SVG المضمَّن؛ فللبريد الإلكتروني أرسل صورة PNG والعلامات مرسومة فيها، كما في البرنامج النصي. ووصفة دليل الوصفات [علامات بصيغة SVG فوق صور الصفحات، لتقرير](/ar/cookbook/marks-as-svg-over-pages) تبني تقريرًا كهذا.
+
+### PDF للتعليقات
+
+يكتب `postext-pdf` الكتاب ولا يرسم علامات تعليق. وPDF التعليقات هو صور الصفحات المعلَّمة، صورة لكل صفحة PDF، تُجمع بمكتبة PDF التي يستعملها النظام المضيف أصلًا. مع `pdf-lib`:
+
+```js
+import { readFile, writeFile } from 'node:fs/promises';
+import { PDFDocument } from 'pdf-lib';
+
+const pdf = await PDFDocument.create();
+const dpi = doc.config.page.dpi || 300;
+for (const page of doc.pages) {
+  const image = await pdf.embedPng(await readFile(`out/page-${page.index + 1}.png`));
+  const width = (page.width * 72) / dpi; // من px الصفحة إلى نقاط PDF
+  const height = (page.height * 72) / dpi;
+  pdf.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
+}
+await writeFile('comments.pdf', await pdf.save());
+```
+
+الصفحات صور، فلا نص في ملف PDF يُبحث فيه أو يُحدَّد. ولقائمة بالتعليقات مع كلماتها، اكتبها بعد الصفحات من سجلات النظام المضيف، أو اطبع تقرير HTML السابق بمتصفح بلا واجهة.
+
+## التصدير
+
+يأخذ كل كاتب المستندات المُخرَجة، مستندًا لكل فصل، فتُصنع ملفات الكتاب من إخراج واحد.
+
+<table>
+  <thead>
+    <tr>
+      <th>المُخرَج</th>
+      <th>في Node</th>
+      <th>سطر الأوامر</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PDF</td>
+      <td><code>renderToPdf(docs, &#123; fontProvider, resourceBytes &#125;)</code> من <code>postext-pdf</code></td>
+      <td><code>postext pdf</code></td>
+    </tr>
+    <tr>
+      <td>EPUB 3</td>
+      <td><code>renderToEpub(docs, &#123; layout, metadata, fonts, resourceBytes &#125;)</code> من <code>postext-epub</code></td>
+      <td><code>postext epub</code></td>
+    </tr>
+    <tr>
+      <td>Word</td>
+      <td><code>semanticDocx</code>، <code>facsimileDocx</code> من <code>postext/word</code></td>
+      <td><code>postext docx</code></td>
+    </tr>
+    <tr>
+      <td>InDesign (IDML)</td>
+      <td><code>idmlDocument(&#123; docs, resourceBytes &#125;)</code> من <code>postext-idml</code></td>
+      <td><code>postext idml</code></td>
+    </tr>
+    <tr>
+      <td>صفحات HTML</td>
+      <td><code>renderToHtml</code> من <code>postext</code></td>
+      <td><code>postext html</code></td>
+    </tr>
+    <tr>
+      <td>صور الصفحات</td>
+      <td><code>renderPageToCanvas</code> على لوحة Skia</td>
+      <td><code>postext image</code>، <code>postext images</code></td>
+    </tr>
+  </tbody>
+</table>
+
+PDF وEPUB لحزمة، في Node، بعد لوحة Canvas والخطوط من قسم [Node](#node):
+
+```js
+import { readFile, writeFile } from 'node:fs/promises';
+import { buildBundle, bundleFontProvider, bundlePreviewBytes, bundleResourceBytes, openBundle } from 'postext';
+import { decompressWoff2, renderToPdf } from 'postext-pdf';
+import { renderToEpub } from 'postext-epub';
+
+const bundle = await openBundle(await readFile('book.postext'));
+const docs = buildBundle(bundle); // مستند لكل فصل، مرقّم ترقيم كتاب
+
+const pdf = await renderToPdf(docs, {
+  fontProvider: bundleFontProvider(bundle, {
+    decodeWoff2: decompressWoff2,
+    // عائلة لا تحملها الحزمة: ملفات النظام المضيف نفسه.
+    fallback: async (family, weight, style) => new Uint8Array(await readFile(fontFileOf(family, weight, style))),
+  }),
+  resourceBytes: bundleResourceBytes(bundle),
+  previewBytes: bundlePreviewBytes(bundle),
+});
+await writeFile('book.pdf', pdf);
+
+const epub = await renderToEpub(docs, {
+  layout: 'reflowable',
+  metadata: { title: bundle.name, language: bundle.locale },
+  fonts: bundle.fonts.map((f) => ({ family: f.family, weight: f.weight, style: f.style, bytes: new Uint8Array(f.bytes), format: f.format })),
+  resourceBytes: (fileId) => {
+    const bytes = bundle.files.get(fileId);
+    return bytes ? { bytes, mediaType: '' } : undefined;
+  },
+});
+await writeFile('book.epub', epub);
+```
+
+- `fontFileOf` تمثّل بحث النظام المضيف نفسه عن ملف خط. وتسمّي القيم الافتراضية في الإعدادات عائلات قد لا تحملها الحزمة (Open Sans لبعض العناوين والتسميات)؛ ومن دون `fallback` لها تتوقّف `renderToPdf` بالخطأ `failed to load font(s)` وتسمّي أشكال الخطوط.
+- أعطِ كاتب PDF بايتات الخط في `Uint8Array` خاص بها. فـ`Buffer` من Node يأتي مباشرة من `readFile` جعل أداة تقليص الخطوط تفشل بالخطأ `Index out of range` حين فُحصت هذه الصفحة؛ و`new Uint8Array(buffer)` تنسخه.
+- خيارات كل كاتب في [إنتاج PDF](/ar/docs/configuration-pdf-output)، و[كتب EPUB](/ar/docs/configuration-html-folio-epub#كتب-epub-postext-epub)، و[مستندات Word](/ar/docs/configuration-programmatic-usage#مستندات-word-postextword)، و[حزم InDesign](/ar/docs/configuration-programmatic-usage#حزم-indesign-postext-idml).
+
+**حزمة من سجلات النظام المضيف.** النظام المضيف الذي يحفظ في قاعدة بيانات نص Markdown لكل فصل، وإعدادات، وصورها، يكتب ملف `.postext` بـ`createBundle({ name, locale, chapters, config, resources, files, mtime })` (انظر [إنشاء حزمة](/ar/docs/configuration-bundles#إنشاء-حزمة)). ومع `mtime` ثابت، مثل `new Date(1980, 0, 1)`، يعطي المُدخَل نفسه البايتات نفسها، فيستطيع خط المعالجة أن يحسب بصمة الملف ويتخطّى البناء حين لا يتغيّر شيء. ويعطي `postext pack` الضمان نفسه لمجلد أو لملفات Markdown منفردة. ولا تحتاج `createBundle` و`openBundle` إلى DOM.
+
+## سطر الأوامر
+
+سطر الأوامر أقصر طريق من كتاب إلى ملفاته حين يكون الكتاب حزمة أو مجلدًا أو بضعة ملفات Markdown. ثبّته من [Homebrew أو Scoop أو إصدار GitHub](/ar/docs/command-line#الحصول-عليه)، أو شغّله بـ`npx postext-cli`. وإصداره إصدار postext: في `postext-cli` 1.112.0 المحرّك 1.112.0.
+
+```sh
+# كتاب كامل، عدة مخرجات من إخراج واحد
+postext build book.postext --pdf out/book.pdf --epub out/book.epub --images out/pages --pages 1-4
+
+# ملفات Markdown منفردة من تصدير النظام المضيف: الفصول بالترتيب المعطى
+postext pdf 01-intro.md 02-method.md --config design.json --resources pictures/ --fonts fonts/ --name "Field notes" -o notes.pdf
+
+# إعداد واحد مغيَّر لهذا التشغيل
+postext pdf book.postext --set page.dpi=150 -o screen.pdf
+```
+
+يقبل كل أمر `--json`. فيطبع كائن JSON واحدًا على المخرج القياسي حين ينتهي الأمر، وتذهب كل رسالة إلى مخرج الأخطاء القياسي:
+
+```json
+{
+  "ok": true,
+  "command": "check",
+  "version": "1.112.0",
+  "book": { "name": "The Lantern", "id": "the-lantern", "locale": "en", "chapters": 2 },
+  "pages": 2,
+  "contrast": { "level": "AA", "issues": 0, "accepted": 0 },
+  "reflow": [],
+  "check": { "errors": 0, "warnings": 0, "passed": true },
+  "outputs": [],
+  "warnings": [],
+  "timings": { "canvas": 36, "load": 112, "read": 4.4, "fonts": 67.4, "layout": 85.7, "contrast": 0.9, "total": 275 },
+  "exitCode": 0
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>ما يحمله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ok</code>، <code>exitCode</code></td><td>هل انتهى الأمر بالرمز 0، والرمز.</td></tr>
+    <tr><td><code>outputs</code></td><td><code>&#123; kind, path, bytes, pages &#125;</code> لكل ملف مكتوب.</td></tr>
+    <tr><td><code>warnings</code></td><td><code>&#123; kind, severity, message, at, page, data &#125;</code> لكل مشكلة. <code>severity</code> هو <code>error</code> أو <code>warning</code> أو <code>info</code>؛ و<code>at</code> ملف الفصل والسطر (<code>chapters/02-night.md:14</code>)؛ و<code>page</code> الصفحة كما تُطبع.</td></tr>
+    <tr><td><code>timings</code></td><td>ملّي ثانية لكل خطوة.</td></tr>
+    <tr><td><code>error</code></td><td>الرسالة، حين يفشل الأمر.</td></tr>
+    <tr><td><code>check</code>، <code>contrast</code>، <code>preflight</code>، <code>reflow</code></td><td>لـ<code>check</code> وحده: الأعداد، وهل نجح الكتاب، ونتائج كل فحص.</td></tr>
+    <tr><td><code>chapters</code>، <code>resources</code>، <code>fonts</code></td><td>لـ<code>info</code> وحده: الفصول (العنوان، والملف، والكلمات، والصفحات مع <code>--pages</code>)، والموارد بحسب نوعها، وكل عائلة خطوط مع مصدرها.</td></tr>
+  </tbody>
+</table>
+
+رموز الخروج: `0` تمّ، و`1` فشل، و`2` استعمال خاطئ (خيار غير معروف، أو مُدخَل ناقص)، و`3` حين يجد `check` أخطاء، أو تحذيرات مع `--strict`. ويُطبع التقرير أيًّا كان الرمز. ولا ينتظر الأمر أيّ مُدخَل أبدًا. من Node:
+
+```js
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const run = promisify(execFile);
+
+/** يشغّل أمرًا من postext ويعيد تقرير JSON الخاص به، أيًّا كان رمز خروجه. */
+async function postext(...args) {
+  try {
+    const { stdout } = await run('postext', [...args, '--json'], { maxBuffer: 64 * 1024 * 1024 });
+    return JSON.parse(stdout);
+  } catch (error) {
+    if (typeof error.stdout === 'string' && error.stdout.trim().startsWith('{')) return JSON.parse(error.stdout);
+    throw error; // لم يعمل الملف التنفيذي
+  }
+}
+
+const report = await postext('build', 'book.postext', '--pdf', 'out/book.pdf');
+```
+
+**Python وRust.** ينزّل `pip install postext` و`cargo add postext` الملف التنفيذي من الإصدار نفسه عند أول استعمال، ويشغّلانه مع `--json`. وكل أمر دالة (في Python) أو باني (في Rust)، ويعود التقرير كائنًا:
+
+```python
+import postext
+
+report = postext.check("book.postext", strict=True, raise_on_problems=False)
+if not report.passed:
+    for w in report.warnings:
+        print(w.severity, w.kind, w.at, w.message)
+    raise SystemExit(1)
+postext.build("book.postext", pdf="out/book.pdf", epub="out/book.epub")
+```
+
+```rust
+fn main() -> postext::Result<()> {
+    let check = postext::check("book.postext").strict(true).allow_problems().run()?;
+    if !check.passed {
+        for w in &check.warnings {
+            eprintln!("{} {} {:?} {}", w.severity, w.kind, w.at, w.message);
+        }
+        std::process::exit(1);
+    }
+    postext::build("book.postext").pdf("out/book.pdf").epub("out/book.epub").run()?;
+    Ok(())
+}
+```
+
+يسمّي `POSTEXT_BIN` ملفًا تنفيذيًا موجودًا أصلًا على الجهاز، فلا يُنزَّل شيء. وكل خيار مذكور في [سطر الأوامر › Python](/ar/docs/command-line#python) و[سطر الأوامر › Rust](/ar/docs/command-line#rust).
+
+**الخطوط على جهاز البناء.** العائلة التي لا يحملها الكتاب يُبحث عنها في مجلدات `--font-dir`، ثم في الملف التنفيذي (EB Garamond وOpen Sans)، ثم في ذاكرة التنزيل المؤقتة، ثم في Google Fonts أو Fontsource. ولا يستعمل سطر الأوامر أبدًا الخطوط المثبّتة على الجهاز. ولعمليات بناء تخرج متطابقة في كل مرة، ضع أشكال الخطوط في الحزمة أو في مجلد يُعطى بـ`--font-dir`، ومرّر `--offline`. ولإبقاء التنزيلات بين عمليات البناء، احفظ في الذاكرة المؤقتة المجلد الذي يسمّيه `--cache-dir` (`~/.cache/postext` افتراضيًا). والعائلة التي لا توجد في أيّ مكان تُصفّ بـEB Garamond تحت اسمها، ويُبلَّغ عنها `missingFont` (انظر [سطر الأوامر › الخطوط](/ar/docs/command-line#الخطوط)).
+
+## الفحوص في خط المعالجة
+
+يُخرج `postext check` الكتاب ويبلّغ عمّا تعرضه لوحة الفحوص في Sandbox: Markdown لا يُغلق، وموارد وتوجيهات وأنماط غير معروفة، وصناديق اضطر الإخراج إلى فرضها، وخطوط مفقودة (`missingFont`، `fontFallback`)، وحروف لا حرف مرسوم لها في شكل الخط (`glyphFallback`)، وإعدادات اضطر المحرّك إلى استبدالها، ونص يصعب قراؤه على خلفيته (`contrast.*`)، وللكتاب المعدّ للطباعة أو مع `--preflight`، الفحص المسبق للطباعة (`preflight.*`). وكل مشكلة تسمّي ملف الفصل والسطر والصفحة.
+
+```sh
+postext check book.postext --strict --json > check.json   # رمز الخروج 3 عند أيّ تحذير
+postext info book.postext --pages --json > info.json      # الفصول، والكلمات، والصفحات، والموارد، والخطوط
+```
+
+خطوة توقف البناء عند مشكلة، ثم تصدّر، في GitHub Actions:
+
+```yaml
+- name: Check the book
+  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+- name: Export
+  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+- uses: actions/upload-artifact@v4
+  if: always()
+  with:
+    name: book
+    path: |
+      out/
+      check.json
+```
+
+تنتهي الخطوة الأولى بالرمز 3 حين يفشل الفحص، فتتوقّف المهمة هناك. ويبقى JSON ليقرأه النظام المضيف: تعليق على طلب سحب، أو قائمة في نظام المحتوى مع رابط إلى كل فصل وسطر. ومن دون `--strict` لا تُفشل الخطوةَ إلا الأخطاء، وتُسرد التحذيرات. والتحذير الذي يقبله الكتاب عن قصد (زوج من الألوان، نص في التصميم) يُقبل في إعدادات الكتاب، كما يفعل `contrast.allow` و`checks.contentInConfig.allow`، لا يُستبعد من خط المعالجة.
+
+فحوص أخرى يستطيع خط المعالجة إجراءها بالأدوات نفسها:
+
+- **عدد الصفحات.** يعطي `info --pages --json` صفحات كل فصل. وخط المعالجة الذي يحفظ الأعداد يستطيع أن ينبّه إلى تصحيح حرّك الكتاب صفحة.
+- **التغييرات المرئية.** `postext images book.postext --pages 1-10 --dpi 72 -o pages/` قبل التغيير وبعده، مع المقارنة بأيّ أداة لمقارنة الصور. وتُسمّى الصفحة كما تُطبع (`12`، `iv`) أو بموضعها (`#1`).
+- **فصل في كل مرة.** يُخرج `--chapters 3` فصلًا واحدًا، مرقّمًا من صفحته الأولى: سريع لفحص الفصل المصحَّح للتوّ، لا لأرقام صفحات الكتاب.
+
+### الحزم وترقيم الصفحات والأجزاء
+
+الحزمة التي يصدّرها Sandbox تحمل ترقيم صفحات الكتاب في `layouts.json` (`layouts.<locale>.json` لكل طبعة من كتاب بعدة لغات): عدد صفحات كل فصل وترقيمه، مختومًا بإصدار المحرّك والإعدادات والموارد التي أُخرج بها. ويفتح Sandbox مثل هذا الكتاب مرقّم الصفحات أصلًا، ولا يُخرج من جديد إلا ما لم تعد الأختام تضمنه. وتتجاهل `openBundle` الملف. ويقرؤه سطر الأوامر على أنه أعداد الصفحات التي بدأ منها كل فصل، وهي ما يحتاج إليه `--threads auto`: فهو لا يُخرج الكتاب على عدة خيوط إلا حين تكون لديه تلك السجلات، و8 فصول أو أكثر، و4,000,000 حرف أو أكثر. وعلى مشغّل بأربع أنوية، أُخرج كتاب من 2.6 مليون حرف في 2,030 صفحة أبطأ بعُشر على عدة خيوط، وآخر من 7.4 مليون حرف في 2,700 صفحة أسرع بالربع (#1611). والصفحات هي نفسها على أيّ عدد من الخيوط. وخط المعالجة الذي يعيد كتابة حزمة يُبقي `layouts.json` فيها؛ ويُبقي `postext join` طبعات الحزمة الأخرى وأغلفتها وإخراجاتها المحفوظة كما كانت.
+
+الكتاب المصنوع أجزاءً (فصول حُوّلت أو صُحّحت منفصلة، وصُدّر كلٌّ منها في `.postext` خاص به) يُضمّ من جديد بـ`postext join`:
+
+```sh
+postext join book.postext part.postext --dry-run --json   # الخطة، ولا يُكتب شيء
+postext join book.postext part.postext                    # كل فصل يستبدل الفصل الذي يحمل رقمه أو يُضاف عنده
+```
+
+يحتفظ كل فصل من الجزء بالرقم الذي يعطيه له الإخراج، ويستبدل فصل الكتاب الذي يحمل ذلك الرقم، أو يُضاف في مكانه. والموارد التي تتصادم معرّفاتها يُعاد تسميتها في الفصول القادمة معها (`--rename OLD=NEW` يختار الاسم)، ولا يُضاف من عائلات الخطوط إلا ما ينقص الكتاب. والاختيار الذي لا يلائم يوقف الأمر ولا يكتب شيئًا. وفي Node، تعطي `inspectBundleJoin` و`joinBundleFiles` و`planPartJoin` من `postext/bundle` الخطة نفسها والنتيجة نفسها لنظام مضيف يحفظ الكتب في سجلات خاصة به (انظر [ضمّ جزء من الكتاب](/ar/docs/configuration-bundles#ضمّ-جزء-من-الكتاب)).

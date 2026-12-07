@@ -1,0 +1,443 @@
+{/* docs/integration-quick-start-ja.mdx */}
+
+export const metadata = {
+  title: '連携：クイックスタート',
+  sidebarTitle: 'クイックスタート',
+  description: '空のプロジェクトから、postext-viewerに組まれたページを表示するまで。npm、JSR、esm.shからのインストール、描く前のフォントと画像の読み込み、選択からハイライトへ、textAnchorによるアンカーとしての保存とresolveAnchorによる再発見。素のJavaScript、React、ほかのフレームワークでの例と、スタイルとコンテンツセキュリティポリシー',
+  lang: 'ja',
+  lastUpdated: '2026-12-07',
+  readingTime: '13分',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "このページは開発者向けです。小さな例を一つ、最初から作ります。章をページに組み、Webページの中に表示します。人がいくつかの言葉を選んでボタンを押すと、その言葉に色の付いたマークが付きます。例ではそのマークを保存し、テキストが直されたあとでもその言葉を見つけられるようにします。最後に、同じ例をReactとほかのWebフレームワークで示します。",
+};
+
+# クイックスタート
+
+**Markdownの章を1つ組んでページとして表示し、人がページの上で付けたハイライトを、ホストが自分のデータベースに保存します。**
+
+このページの例は、四つのことを順に行います。章を組み、`postext-viewer`にページを表示し、選択をハイライトにし、そのハイライトを後の版のテキストでも言葉を見つけ直せるように保存します。使う名前はすべて`postext` 1.112.0と`postext-viewer` 0.10.0にあります。
+
+## インストール
+
+二つのパッケージはnpmとJSRにあり、コードもバージョン番号も同じです。`postext`はテキストを組み、ページについての問いに答えます。`postext-viewer`はページを表示し、人がその上で行ったことを知らせます。ビューアーは`postext`をピア依存として挙げているので、両方をインストールします。
+
+```sh
+npm install postext postext-viewer
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>パッケージ</th>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>エンジン</td>
+      <td><code>postext</code></td>
+      <td><code>@postext/postext</code></td>
+    </tr>
+    <tr>
+      <td>ビューアー</td>
+      <td><code>postext-viewer</code></td>
+      <td><code>@postext/viewer</code></td>
+    </tr>
+  </tbody>
+</table>
+
+```sh
+deno add jsr:@postext/postext jsr:@postext/viewer   # Deno
+pnpm add jsr:@postext/postext jsr:@postext/viewer   # pnpm 10.9以降
+```
+
+JSRから入れたときのインポート名はJSRの名前です。`postext/annotate`は`@postext/postext/annotate`に、`postext-viewer/react`は`@postext/viewer/react`になります。これらのページの例はnpmの名前を使います。スタイルシートのファイル`postext-viewer/styles.css`はnpmにしかありません。ビューアーは同じスタイルを自分で加えます（[スタイルとコンテンツセキュリティポリシー](#スタイルとコンテンツセキュリティポリシー)を参照）。
+
+エンジンは、モジュールのコピーごとにいくつかの状態を持ちます。描画用に登録した画像、見たことのあるフォント、計測のキャッシュです。ホストとビューアーは同じコピーを使わなければなりません。`npx jsr add`と`bunx jsr add`は`@postext/postext`を2つ目の名前（`@jsr/postext__postext`）でインストールし、ビューアーはそちらをインポートするので、コピーが2つになります。npmとBunではnpmのパッケージをインストールしてください。DenoとpnpmはJSRからコピーを1つだけインストールします。
+
+バンドラーを使わないときは、esm.shからモジュールをインポートします。両方のバージョンを固定し、ビューアーが使うエンジンのコピーも`?deps=`で同じバージョンに固定して、ページが読み込むコピーを1つにします。
+
+```js
+import { buildDocument } from 'https://esm.sh/postext@1.112.0';
+import { textAnchor, resolveAnchor } from 'https://esm.sh/postext@1.112.0/annotate';
+import { createViewer } from 'https://esm.sh/postext-viewer@0.10.0?deps=postext@1.112.0';
+```
+
+## ページを表示する
+
+ページには、高さを持つコンテナと、デザインが指定するフォントが必要です。この例では本文をEB Garamondで組み、見出しはエンジンの既定の見出しファミリーであるOpen Sansのままにします。どちらもGoogle Fontsから読み込みます。
+
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@600;700&display=swap">
+
+<div id="pages" style="height: 80vh"></div>
+<button id="highlight" disabled>ハイライト</button>
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+
+const config = {
+  page: { width: { value: 120, unit: 'mm' }, height: { value: 170, unit: 'mm' } },
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 11, unit: 'pt' }, lineHeight: { value: 15, unit: 'pt' } },
+};
+
+// Postextは、ブラウザーが読み込んだフォントでテキストを計測する。
+await Promise.all([
+  document.fonts.load('16px "EB Garamond"'),
+  document.fonts.load('italic 16px "EB Garamond"'),
+  document.fonts.load('bold 16px "Open Sans"'),
+]);
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+```
+
+`buildDocument`はテキストを組み、文書を返します。文書には、ページ、そこに載る各行、各行のもとになったMarkdownのオフセットが入っています。`createViewer`はページをスクロールする列に並べ、コンテナの幅に合わせます（`zoom: 'fit-width'`）。描くのは見えているページとその前後2ページずつだけなので、長い本でもcanvasは数ページ分で済みます。
+
+ビューアーには、文書だけでなく`markdown`も渡します。ビューアーはそこから選択したテキストを読み、ダブルクリックした位置の語を探し、人がコピーしたときにそれをクリップボードに入れます。
+
+### 描く前にフォントと画像を用意する
+
+レイアウトは、実行した時点でブラウザーが読み込んでいるフェイスですべての語を計測します。読み込み中のフェイスは代替フォントとして計測され、ページの行はそのフォントに合わせて改行されます。フェイスを先に読み込んでください。
+
+上の例は、この章のCodePenと同じく、`document.fonts.load`で各フェイスを指定しています。`postext`の`prepareFonts({ markdown }, config)`は、設定とテキストが求めるすべてのフェイス（本文、見出し、リスト、柱を、それぞれのウェイトと傾きで）について同じことを行います。`buildDocumentWithFonts(content, config, options)`はフェイスを準備してテキストを組み、ページが無いフェイスを使っていたとわかればもう一度組みます。
+
+```js
+import { buildDocumentWithFonts } from 'postext';
+
+const doc = await buildDocumentWithFonts({ markdown }, config);
+```
+
+画像は、リソースが指定する`fileId`でホストが登録した画像から描かれます。レイアウトは画像の大きさをリソースから読むので、画像そのものは要りません。描画には必要で、画像がなければその場所に「Image」と書いた灰色の箱を描きます。ビューアーが描く前に、画像をそれぞれ登録してください。
+
+```js
+import { registerResourceImage } from 'postext';
+
+const bytes = await (await fetch('/media/hive.jpg')).blob();
+registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // リソースのbitmap.fileId
+```
+
+ページを描いたあとに届いた画像やフェイスには、`viewer.repaint()`が必要です。レイアウトのあとに届いたフェイスには、新しいレイアウトと`viewer.setDocument(doc, { markdown })`が必要です。ページが宣言していないフォントファイル、フォントと画像を自分で持つバンドル、レイアウトワーカーのフォントまで含めた全体は、[本の読み込み](/ja/docs/integration-books#フォントと画像)にあります。
+
+<CodePenExample name="viewer-basics" title="Postext · 埋め込み用のページビューアー" description="postext-viewerで、ページ上のテキストを選び、ハイライトやメモを付け、それを一覧にします。" height={640} />
+
+## 選択からマークへ
+
+ビューアーは選択をMarkdownの範囲`{ start, end }`として知らせます。オフセットは、文書を組んだもとの文字列のUTF-16コード単位で数え、front matterも含みます。ビューアーから読んだ範囲は、`markdown.slice(start, end)`でMarkdownから切り出せます。
+
+```js
+let selected = null;
+const button = document.getElementById('highlight');
+
+viewer.on('selectionchange', ({ range, text }) => {
+  selected = range; // 何も選ばれていなければnull
+  button.disabled = !range;
+});
+
+let marks = [];
+
+button.addEventListener('click', () => {
+  if (!selected) return;
+  marks = [...marks, { id: crypto.randomUUID(), kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+`selectionchange`は人がドラッグしている間に発生し、選択が解除されたときにもう一度発生します。`select`は選択が確定したときに1回だけ発生します。ポインターを離した、語をダブルクリックした、Shiftと矢印キーで選択の終わりを動かした、という場面です。選択のたびにフォームを開くホストは`select`を聞きます。
+
+マークは`{ id, kind, range }`で、任意で`color`、`label`（メモの旗に書くテキスト）、`text`（`replace`や`insert`の新しい言葉）を持ちます。種類は`highlight`、`underline`、`strike`、`replace`、`insert`、`note`、`box`です。`setAnnotations`はリスト全体を置き換えます。`id`はホストのもので、人がマークを押すとビューアーがそれを返します。
+
+```js
+viewer.on('annotationclick', ({ id }) => {
+  openRecord(id); // ホスト独自のコード
+});
+```
+
+各マークはキーボードのタブ順に入るボタンでもあり、種類と言葉から名前が付きます。その上でEnterかSpaceを押しても`annotationclick`が発生します。
+
+## マークを残す
+
+範囲が正しいのは、それを読み取ったテキストに対してだけです。著者がその前の文を変えると、オフセットは別の言葉を指してしまいます。代わりにアンカーを保存します。範囲、範囲が覆っていた言葉、前後それぞれ最大32文字です。
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+button.addEventListener('click', async () => {
+  if (!selected) return;
+  const anchor = textAnchor(markdown, selected);
+  // { start, end, text: 'hives at dawn', before: '…', after: '…' }
+  const saved = await api.saveHighlight({ chapterId, anchor }); // ホスト独自のAPI
+  marks = [...marks, { id: saved.id, kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+章をもう一度開くとき（後の版になっていることもあります）は、各アンカーを今のMarkdownの中で探します。
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const records = await api.listHighlights(chapterId); // ホスト独自のAPI
+const lost = [];
+marks = [];
+for (const record of records) {
+  const found = resolveAnchor(markdown, record.anchor);
+  if (found.status === 'exact' || found.status === 'moved') {
+    marks.push({ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } });
+  } else {
+    lost.push({ record, found }); // 'ambiguous'（候補つき）または'orphaned'
+  }
+}
+viewer.setAnnotations(marks);
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>状態</th>
+      <th>意味</th>
+      <th>ホスト</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>言葉は元の場所にある。</td>
+      <td>マークを表示する。</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>言葉は別の場所、文脈ごと当てはまる唯一の場所にある。</td>
+      <td>マークを表示する。新しいオフセットを保存してもよい。</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>言葉が複数の場所に当てはまり、文脈で見分けられない。<code>candidates</code>がそれを挙げる。</td>
+      <td>人に尋ねるか、マークなしでレコードを表示する。</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>言葉がもうテキストにない。</td>
+      <td>マークなしでレコードを表示する。</td>
+    </tr>
+  </tbody>
+</table>
+
+本は章ごとに1つのMarkdownファイルを持ち、オフセットはそのうちの1つで数えるので、ホストは各アンカーの隣に章を保存します。ホスト自身がテキストを変えるときは、`applyEdits`が変更を書き込み、ほかのすべてのアンカーを一緒に動かします。どちらも、保存のスキーマと合わせて[アンカーと編集](/ja/docs/integration-anchors)にあります。
+
+## React
+
+`postext-viewer/react`にはコンポーネントとしてのビューアーがあります。propsはビューアーのオプションで、イベントは`onSelect`、`onSelectionChange`、`onAnnotationClick`などの名前のpropsです。`document`、`markdown`、`annotations`、`selection`は、変わったときに動いているビューアーに反映されます。ハンドラーはレンダーのたびに新しい関数でもかまいません。
+
+```jsx
+import { useEffect, useState } from 'react';
+import { buildDocumentWithFonts } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+import { PostextViewer } from 'postext-viewer/react';
+
+function marksFrom(markdown, records) {
+  return records.flatMap((record) => {
+    const found = resolveAnchor(markdown, record.anchor);
+    return found.status === 'exact' || found.status === 'moved'
+      ? [{ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } }]
+      : [];
+  });
+}
+
+export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
+  const [doc, setDoc] = useState(null);
+  const [range, setRange] = useState(null);
+  const [marks, setMarks] = useState([]);
+
+  // フォントが先、レイアウトはその後。新しいテキストが来たら古い結果は使わない。
+  useEffect(() => {
+    let current = true;
+    buildDocumentWithFonts({ markdown }, config).then((next) => {
+      if (current) setDoc(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [markdown, config]);
+
+  useEffect(() => setMarks(marksFrom(markdown, records)), [markdown, records]);
+
+  async function highlight() {
+    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // ホスト独自のAPI
+    setMarks((list) => [...list, { id: saved.id, kind: 'highlight', range }]);
+    setRange(null);
+  }
+
+  if (!doc) return <p>ページを組んでいます…</p>;
+  return (
+    <>
+      <button disabled={!range} onClick={highlight}>ハイライト</button>
+      <PostextViewer
+        document={doc}
+        markdown={markdown}
+        annotations={marks}
+        selection={range}
+        onSelectionChange={(e) => setRange(e.range)}
+        style={{ height: '80vh' }}
+      />
+    </>
+  );
+}
+```
+
+コンポーネントは、マウントしたときにビューアーを1回だけ作り、アンマウントしたときに破棄します。`config`はレンダーの間で同じオブジェクトに保ってください（定数、state、`useMemo`）。レンダーのたびに新しいオブジェクトを渡すと、章をもう一度組むことになります。コンポーネントの`ref`はビューアーそのもので、`createViewer`が返すもののメソッド（`goToPage`、`revealAnnotation`、`pageToClient`…）がすべて使えます。
+
+`buildDocumentWithFonts`はページのメインスレッドで動きます。長い章や、人が打つたびに変わる章は、ワーカーで組んでください（[ワーカーでのレイアウト](/ja/docs/integration-books#ワーカーでのレイアウト)を参照）。
+
+## ほかのフレームワーク
+
+ビューアーは素のJavaScriptで、要素が1つあれば足ります。Vue、Svelte、Angularなどのフレームワークでは、要素が文書に入ったあとで実行されるフックでビューアーを作り、変更はそのメソッドを通して渡し、コンポーネントがなくなるときに実行されるフックで破棄します。`viewer.destroy()`は、ビューアーの要素、リスナー、canvasを取り除きます。
+
+```vue
+<script setup>
+import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
+import { buildDocumentWithFonts } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const props = defineProps({ markdown: String, config: Object, marks: Array });
+const emit = defineEmits(['select']);
+const pages = useTemplateRef('pages');
+// ただの変数：ビューアーはリアクティブな状態ではない。
+let viewer = null;
+
+onMounted(async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  if (!pages.value) return; // レイアウトの間にアンマウントされた
+  viewer = createViewer(pages.value, { document: doc, markdown: props.markdown, annotations: props.marks });
+  viewer.on('select', ({ range }) => emit('select', range));
+});
+
+watch(() => props.marks, (marks) => viewer?.setAnnotations(marks));
+watch(() => [props.markdown, props.config], async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  viewer?.setDocument(doc, { markdown: props.markdown });
+});
+
+onBeforeUnmount(() => {
+  viewer?.destroy();
+  viewer = null;
+});
+</script>
+
+<template>
+  <div ref="pages" style="height: 80vh"></div>
+</template>
+```
+
+同じ三つの手順を、フレームワークごとに示します。
+
+<table>
+  <thead>
+    <tr>
+      <th>フレームワーク</th>
+      <th>ビューアーを作る場所</th>
+      <th>破棄する場所</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Vue 3</td>
+      <td><code>onMounted</code></td>
+      <td><code>onBeforeUnmount</code></td>
+    </tr>
+    <tr>
+      <td>Svelte</td>
+      <td><code>onMount</code></td>
+      <td><code>onMount</code>が返す関数</td>
+    </tr>
+    <tr>
+      <td>Angular</td>
+      <td><code>ngAfterViewInit</code></td>
+      <td><code>ngOnDestroy</code></td>
+    </tr>
+    <tr>
+      <td>Webコンポーネント</td>
+      <td><code>connectedCallback</code></td>
+      <td><code>disconnectedCallback</code></td>
+    </tr>
+  </tbody>
+</table>
+
+ビューアーはフレームワークのリアクティブな状態の外に置いてください。ビューアーは変化をプロパティではなくイベントで知らせるので、プロキシで包んでも得るものはありません。
+
+## スタイルとコンテンツセキュリティポリシー
+
+ビューアーは、最初に作られたときに、小さなスタイルシートを1つ`<style>`要素として文書に加えます。見た目は、コンテナかその祖先に設定するカスタムプロパティで決めます。
+
+```css
+#pages {
+  --pv-background: #ecebe6;      /* ページの背後 */
+  --pv-selection: rgb(47 111 214 / .3);
+  --pv-focus: #2f6fd6;           /* ビューアーと各マークのフォーカスリング */
+}
+```
+
+プロパティとクラスの全一覧は[ビューアーリファレンス](/ja/docs/integration-viewer-reference#スタイル)にあります。
+
+コンテンツセキュリティポリシーがインラインのスタイルを拒むページには、二つの方法があります。
+
+- ポリシーのnonceをビューアーに渡す：`createViewer(el, { document: doc, markdown, nonce })`。`<style>`要素がそれを持ちます。
+- または、スタイルシートをファイルとして読み込み、ビューアーには加えないように伝える：`import 'postext-viewer/styles.css'`（またはそれへの`<link>`）と`injectStyles: false`。同じテキストがエクスポート`viewerStyles`にもあり、自分でスタイルシートを書くホストが使えます。
+
+ポリシーのそれ以外の部分は、ページが読み込むものに従います。
+
+<table>
+  <thead>
+    <tr>
+      <th>対象</th>
+      <th>ディレクティブ</th>
+      <th>理由</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>esm.shのモジュール</td>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>エンジンとビューアーをそこからインポートする。</td>
+    </tr>
+    <tr>
+      <td>esm.shやほかのオリジンから起動するレイアウトワーカー</td>
+      <td><code>worker-src blob:</code></td>
+      <td><code>createLayoutWorker</code>は、別のオリジンのワーカーを、それをインポートする1行のモジュールを入れた<code>blob:</code> URLを通して起動する。</td>
+    </tr>
+    <tr>
+      <td>改行器</td>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>段落はWebAssemblyのモジュールで改行される。これがなければTypeScriptの改行器が同じ改行で答える。</td>
+    </tr>
+    <tr>
+      <td>Webフォント</td>
+      <td><code>font-src</code>、<code>style-src</code></td>
+      <td>フォントファイルと、それを宣言するスタイルシート。ホストが配信している場所から。</td>
+    </tr>
+  </tbody>
+</table>
+
+ページはcanvas要素に描かれます。MarkdownのテキストがHTMLとしてページに書き込まれることはありません。
+
+## 次に読むもの
+
+- 本全体を組み、人が書く間も組んだ状態を保ち、レイアウトをページのメインスレッドの外で行うには：[本の読み込み](/ja/docs/integration-books)。
+- ビューアーを使わずに、範囲がページのどこにあるか、点の下に何があるかを読むには：[ページ上のテキスト](/ja/docs/integration-geometry)。
+- コメントを保つテーブルを設計し、受け入れた変更をテキストに書き込むには：[アンカーと編集](/ja/docs/integration-anchors)。
+- すべての種類のマークをcanvasやSVGで扱うには：[注釈のマーク](/ja/docs/integration-marks)。
+- ビューアーの拡大縮小、見開き、ホストのレイヤー、キーボード、ラベルについては[ページビューアー](/ja/docs/integration-viewer)を、すべてのオプションとイベントは[ビューアーリファレンス](/ja/docs/integration-viewer-reference)を。
+- 読書アプリの蛍光ペンとノートは：[読書アプリとそのほかのビューアー](/ja/docs/integration-readers)。
+- ページの上で人に書かせるには：[ページ上での編集](/ja/docs/integration-editing)と[ページエディター](/ja/docs/integration-page-editor)。
+- サーバーでのページ画像、PDF、チェックは：[サーバーとパイプライン](/ja/docs/integration-server)。
+- 公開する前に：[本番運用](/ja/docs/integration-production)。
+
+レシピ集には各手順の実行可能な版があり、それぞれにCodePenがあります。[ページビューアーで見る本](/ja/cookbook/book-in-a-page-viewer)、[Markdownの範囲として読む選択](/ja/cookbook/selection-as-markdown-range)、[範囲のリストからハイライトを描く](/ja/cookbook/highlights-from-ranges)です。

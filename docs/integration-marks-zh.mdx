@@ -3,20 +3,20 @@
 export const metadata = {
   title: '集成：批注标记',
   sidebarTitle: '批注标记',
-  description: 'layoutAnnotations在排好的页面上排布高亮、下划线、删除线、写在行间的替换文字、插入符号、页边附注和方框；paintAnnotations、annotationsSvg和annotationAt负责绘制标记，并按点查找标记',
+  description: 'layoutAnnotations在排好的页面上排布高亮、下划线、删除线、写在行间的替换文字、插入符号、页边附注和方框；paintAnnotations、annotationsSvg和annotationAt负责绘制标记，并按点查找标记；ANNOTATION_KINDS，每种标记和排布的选项，MarkPrimitive和MarkCanvas，从右向左和竖排页面上的标记，绘制顺序，点击检测，以及何时重新排布标记',
   lang: 'zh',
-  lastUpdated: '2026-12-04',
-  readingTime: '7分钟',
-  order: 59,
+  lastUpdated: '2026-12-07',
+  readingTime: '12分钟',
+  order: 61,
   parent: 'integration',
-  plainSummary: "本页写给开发者。它说明怎样在页面上画校对符号：高亮、下划线、删除线、写在行上方的新词、表示此处插入文字的符号、页边的附注和方框。这些标记沿着文字行走，在从右向左排的页面和竖排的栏里也一样。标记可以画在canvas上，也可以输出为SVG图形，叠在页面图像上。点一下某个标记，就能知道是哪一个。",
+  plainSummary: "本页写给开发者。它说明怎样在页面上画校对符号：高亮、下划线、删除线、写在行上方的新词、表示此处插入文字的符号、页边的附注和方框。这些标记沿着文字行走，在从右向左排的页面和竖排的栏里也一样。标记可以画在canvas上，也可以输出为SVG图形，叠在页面图像上。点一下某个标记，就能知道是哪一个。每次页面变化，都要重新摆放这些标记。",
 };
 
 # 批注标记
 
 **七种标记，按文字自身的坐标系排布，画在canvas上或输出为SVG。**
 
-`layoutAnnotations`把宿主系统的批注变成纸面上的绘图图元。它了解每一行，所以删除线在字母中部的高度穿过字母，替换文字写在被划掉的词上方的行距里，附注的旗标放到最近的页边，用虚线引线连到它所指的词。
+`layoutAnnotations`把宿主系统的批注变成纸面上的绘图图元。它读取排好的文档中的各行，所以删除线在字母中部的高度穿过字母，替换文字写在被划掉的词上方的行距里，附注的旗标放到最近的页边，用虚线引线连到它所指的词。
 
 ```js
 import { layoutAnnotations, paintAnnotations } from 'postext/annotate';
@@ -28,6 +28,8 @@ const shapes = layoutAnnotations(doc, [
 ]);
 paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 ```
+
+标记不知道是谁做的，也不知道后来怎样了。宿主系统根据自己的记录选择种类、颜色和标签：一条评论变成`note`，一处已接受的修改变成`replace`，一个待核实的事实变成按其状态着色的`highlight`。范围来自在当前显示的文字中解析过的[锚点](/zh/docs/integration-anchors)。
 
 ## 标记的种类
 
@@ -42,54 +44,177 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
   <tbody>
     <tr>
       <td><code>highlight</code></td>
-      <td>在范围的每个片段上铺一层半透明色（35 %，<code>highlightOpacity</code>）。</td>
-      <td><code>color</code></td>
+      <td>在范围的每个片段上铺一层半透明色（不透明度0.35，<code>highlightOpacity</code>）。</td>
+      <td><code>range</code>、<code>color</code></td>
     </tr>
     <tr>
       <td><code>underline</code></td>
       <td>基线下方的一条线；在竖排页面上，是栏右侧的旁线。</td>
-      <td><code>color</code></td>
+      <td><code>range</code>、<code>color</code></td>
     </tr>
     <tr>
       <td><code>strike</code></td>
       <td>穿过字母中部的一条线。</td>
-      <td><code>color</code></td>
+      <td><code>range</code>、<code>color</code></td>
     </tr>
     <tr>
       <td><code>replace</code></td>
       <td>删除线，并在被划掉的词上方、纸色底衬上写出<code>text</code>。</td>
-      <td><code>text</code>、<code>color</code></td>
+      <td><code>range</code>、<code>text</code>、<code>color</code></td>
     </tr>
     <tr>
       <td><code>insert</code></td>
       <td>在<code>range.start</code>处、行下方的插入符号，上方写出<code>text</code>。</td>
-      <td><code>text</code>、<code>color</code></td>
+      <td><code>range.start</code>、<code>text</code>、<code>color</code></td>
     </tr>
     <tr>
       <td><code>note</code></td>
-      <td>给范围着色，并在页边放一个写有<code>label</code>的旗标，用虚线引线相连。</td>
-      <td><code>label</code>、<code>color</code></td>
+      <td>给范围着色（不透明度0.18），并在页边放一个写有<code>label</code>的旗标，用虚线引线连到范围。</td>
+      <td><code>range</code>、<code>label</code>、<code>color</code></td>
     </tr>
     <tr>
       <td><code>box</code></td>
       <td>围绕每个片段的轮廓线。</td>
-      <td><code>color</code></td>
+      <td><code>range</code>、<code>color</code></td>
     </tr>
   </tbody>
 </table>
 
-批注写作`{ id, kind, range, text?, label?, color?, chapter? }`。`id`属于宿主系统，会由`annotationAt`原样返回。默认颜色（`DEFAULT_ANNOTATION_COLORS`）与白纸和深色纸（#1e1e1e）的对比度都至少为3:1。按作者或按状态给标记上色的宿主系统，传入`color`即可。
+`ANNOTATION_KINDS`按这个顺序列出七个名称，`AnnotationKind`是它们的类型。从数据库读取种类的宿主系统，在排布标记之前先用这个列表核对它们。
 
-标记怎样排自己的文字：
+批注（`Annotation`）有以下字段：
 
-- 替换文字和插入文字的字号取自被标记的文字（其em的0.62），字体为`fontFamily`（默认`system-ui, sans-serif`）。同一行上的两处替换文字会沿行推开，绝不重叠。
-- 在从右向左的页面上，文字按正确的方向阅读。在竖排页面上，文字正立，一个字一个字沿栏往下排。
-- 附注旗标沿页边堆叠，互不重叠，也不会超出页面。页边放不下的长标签用省略号截短；完整的标签仍保存在批注上，宿主系统可以在别处显示。`noteSide: 'start' | 'end'`指定使用哪一侧页边，而不是最近的一侧。
-- `measure(text, font)`代替浏览器的canvas测量，供Node或自有字体度量的宿主系统使用。`paper`是标签背后的颜色（默认白色）。
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td>宿主系统的id，一个字符串。<code>annotationAt</code>以它作答，SVG把它写在标记上。</td>
+    </tr>
+    <tr>
+      <td><code>kind</code></td>
+      <td><code>ANNOTATION_KINDS</code>中的一个。</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td>这一章Markdown中的一个<code>TextRange</code>。<code>insert</code>标记的是<code>range.start</code>这一点，忽略<code>range.end</code>。</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>replace</code>：新的文字；<code>insert</code>：插入的文字。没有它时，<code>replace</code>只是一条删除线，<code>insert</code>只是一个插入符号。其他种类忽略它。</td>
+    </tr>
+    <tr>
+      <td><code>label</code></td>
+      <td><code>note</code>：旗标里的短标签（一个数字、一个首字母）。没有它时，旗标显示这条附注在那一页同一侧页边的附注中的序号，按给出的顺序从1数起。其他种类忽略它。</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>一个CSS颜色。不给时：这个种类的默认颜色。</td>
+    </tr>
+    <tr>
+      <td><code>chapter</code></td>
+      <td>范围所在那一章在书中的位置，用于文字流从另一章带过来的文字（见<a href="/zh/docs/integration-geometry#章与书">页面上的文字</a>）。</td>
+    </tr>
+  </tbody>
+</table>
+
+默认颜色（`DEFAULT_ANNOTATION_COLORS`）与白纸和深色纸（#1e1e1e）的对比度都至少为3:1：
+
+<table>
+  <thead>
+    <tr>
+      <th>种类</th>
+      <th>默认值</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>highlight</code></td><td><code>#c08300</code></td></tr>
+    <tr><td><code>underline</code></td><td><code>#2f6fd6</code></td></tr>
+    <tr><td><code>strike</code></td><td><code>#d6322b</code></td></tr>
+    <tr><td><code>replace</code></td><td><code>#d6322b</code></td></tr>
+    <tr><td><code>insert</code></td><td><code>#1f8a4c</code></td></tr>
+    <tr><td><code>note</code></td><td><code>#8a55d6</code></td></tr>
+    <tr><td><code>box</code></td><td><code>#2f6fd6</code></td></tr>
+  </tbody>
+</table>
+
+按作者或按状态给标记上色的宿主系统传入`color`，并自己检查这些颜色与页面纸色的对比度。
+
+### 每种标记的画法
+
+尺寸取自被标记文字的em，而不是行高，因为行高会随行距增大。
+
+- **删除线**：穿过小写字母的中部，在基线上方0.27 em处；在竖排页面上，沿栏的中线向下。线宽是行高的7 %，至少1 px。
+- **下划线**：在基线下方0.13 em处，线宽是行高的6 %，至少1 px。在竖排页面上，它是栏右侧的旁线，位于字母和行的边缘之间的正中。
+- **替换**：删除线，新文字只写在范围的第一页上，在第一个片段上方居中。文字以被标记文字em的0.62倍、用`fontFamily`排出，放在`paper`颜色（不透明度0.94）的底衬上，底衬带一条标记颜色的细线。底衬紧贴在字母上方；行距很少能容下它，所以它可能盖住上一行的底部，底衬保证它仍然可读。
+- **插入**：行底部的一个楔形，尖端指向插入处，大小按文字的em确定；有`text`时，像替换那样在行的上方放一个标签。插入符号的位置就是[`caretRect`](/zh/docs/integration-geometry#光标caretrect)给出的位置。
+- **附注**：范围的每个片段着色，并在范围的第一页上、页边处放一个旗标。旗标用标记的颜色作底，白色文字，字重600，大小是这一侧页边的附注所标记的最大文字em的0.78倍。它的引线从旗标连到范围的起点。
+- **框**：围绕每个片段的轮廓线，内边距为行高的6 %。
+- **高亮**：每个片段以`highlightOpacity`填色。
+
+同一页上替换和插入的标签沿各自的行推开，后面的向前推，使它们互不遮盖。附注旗标沿页边堆叠，互不重叠，也不会超出页面：每个旗标在它的页边中居中（页边比旗标窄时，贴着页面边缘、向内2 px），与它的范围对齐，并沿页边推过它之前的旗标，必要时再从页面底部往回推。侧边页边放不下的长标签用省略号截短，连一个字母都放不下时换成附注的序号；完整的标签仍保存在批注上，宿主系统可以在别处显示。这里的页边是页面版心之外的页边。
+
+## 排布选项
+
+`layoutAnnotations(doc, annotations, options)`接受一个`AnnotationLayoutOptions`：
+
+<table>
+  <thead>
+    <tr>
+      <th>选项</th>
+      <th>默认值</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>'system-ui, sans-serif'</code></td>
+      <td>排标记自己的文字（替换文字、插入文字、旗标）所用的字体族。</td>
+    </tr>
+    <tr>
+      <td><code>measure</code></td>
+      <td>浏览器的canvas，按文档的语言</td>
+      <td><code>(text, font) =&gt; number | null</code>：一段文字在某个CSS字体中的宽度，供Node或有自己字体度量的宿主系统使用。返回<code>null</code>或没有canvas时，按每个字符0.55 em估算。</td>
+    </tr>
+    <tr>
+      <td><code>noteSide</code></td>
+      <td><code>'nearest'</code></td>
+      <td>附注旗标放在哪一侧页边：较近的一侧，或者行的<code>'start'</code>或<code>'end'</code>一侧（从左向右的页面上是左和右，从右向左的页面上是右和左，竖排页面上是天头和地脚）。</td>
+    </tr>
+    <tr>
+      <td><code>highlightOpacity</code></td>
+      <td><code>0.35</code></td>
+      <td>高亮的不透明度。附注保持自己的着色。</td>
+    </tr>
+    <tr>
+      <td><code>paper</code></td>
+      <td><code>'#ffffff'</code></td>
+      <td>替换和插入标签背后的颜色。在深色或有底色的页面上，设为页面的纸色。</td>
+    </tr>
+    <tr>
+      <td><code>ownChapter</code></td>
+      <td>无</td>
+      <td><code>doc</code>所排那一章在书中的位置。</td>
+    </tr>
+    <tr>
+      <td><code>pages</code></td>
+      <td>所有页面</td>
+      <td><code>&#123; from, to &#125;</code>，不含<code>to</code>：只排这些页面上的标记，用于由几章拼接而成的文档。</td>
+    </tr>
+  </tbody>
+</table>
+
+[查看器](/zh/docs/integration-viewer)以它的`marks`选项接受同样的选项，但没有`ownChapter`和`pages`，`ownChapter`由它的`geometry`选项设置。
 
 ## 图形
 
-每条批注在它涉及的每一页上给出一个`AnnotationShape`：
+每条批注在它涉及的每一页上给出一个`AnnotationShape`，按批注给出的顺序排列：
 
 ```js
 {
@@ -100,11 +225,53 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 }
 ```
 
-图元使用纸面上的页面px。宿主系统可以用自己的绘图代码（WebGL、PDF生成器）来画，也可以使用下面两个绘制函数之一。
+范围不在页面上的标记不给出图形：front matter的范围、表格单元格的范围、文档没有排的某一章的范围。在页面旁边列出自己记录的宿主系统，把它给出的id与图形的id比较，把缺少的那些显示为“不在这些页面上”。
+
+图元（`MarkPrimitive`）使用纸面上的页面px：
+
+<table>
+  <thead>
+    <tr>
+      <th>类型</th>
+      <th>字段</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>polygon</code></td>
+      <td><code>points</code>（<code>FramePoint[]</code>）、<code>fill?</code>、<code>stroke?</code>、<code>lineWidth?</code>、<code>opacity?</code>、<code>dash?</code></td>
+    </tr>
+    <tr>
+      <td><code>line</code></td>
+      <td><code>from</code>、<code>to</code>、<code>stroke</code>、<code>lineWidth</code>、<code>dash?</code>、<code>opacity?</code></td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>at</code>（文字对齐所依据的基线上的点）、<code>text</code>、<code>font</code>（CSS字体简写）、<code>fill</code>、<code>angle</code>（弧度，绕<code>at</code>旋转）、<code>align</code>（<code>'left' | 'center' | 'right'</code>）</td>
+    </tr>
+  </tbody>
+</table>
+
+宿主系统可以用自己的绘图代码来画（WebGL、PDF生成器、原生视图），也可以使用下面两个绘制函数之一。
 
 ### 画在canvas上：`paintAnnotations`
 
-`paintAnnotations(ctx, shapes, { pageIndex, scale })`把一页的图形画在一个2D上下文上，上下文的原点是页面左上角。先画页面（`renderPage`、`renderPageToCanvas`），再画标记。上下文会恢复到调用前的状态。
+`paintAnnotations(ctx, shapes, { pageIndex, scale })`把图形画在一个2D上下文上，上下文的原点是页面左上角。先画页面（`renderPage`、`renderPageToCanvas`），再画标记。两个渲染器都把上下文留在单位变换上，所以`scale`就是绘制页面时的缩放比例：
+
+```js
+import { renderPageToCanvas } from 'postext';
+import { paintAnnotations } from 'postext/annotate';
+
+const scale = 2;
+renderPageToCanvas(doc.pages[3], doc, canvas, { scale });
+paintAnnotations(canvas.getContext('2d'), shapes, { pageIndex: 3, scale });
+```
+
+- `pageIndex`选出一页的图形。没有它时，每个图形都会画出来，不管它属于哪一页：一个canvas只显示一页时，请一律设上它。
+- `scale`是每个页面px对应的设备px。默认为1。
+- 上下文会恢复到调用前的状态（它的变换、alpha、字体和线条设置）。
+
+上下文可以是任何具有`MarkCanvas`的方法和属性的对象：`save`、`restore`、`beginPath`、`moveTo`、`lineTo`、`closePath`、`fill`、`stroke`、`fillText`、`translate`、`rotate`、`scale`、`setLineDash`，以及`fillStyle`、`strokeStyle`、`lineWidth`、`globalAlpha`、`font`、`textAlign`、`lineCap`、`lineJoin`。浏览器的`CanvasRenderingContext2D`、worker中的`OffscreenCanvasRenderingContext2D`、Node中的canvas，或者宿主系统自己记录这些调用的对象，都可以。
 
 ### 以SVG叠在图像上：`annotationsSvg`
 
@@ -117,7 +284,14 @@ overlay.innerHTML = svg; // 叠在页面的<img>上，尺寸相同
 
 <CodePenExample name="marks-svg" title="Postext · 页面图像上的校对符号" description="以SVG在页面图像上排布高亮、替换、删除线、插入、下划线和附注标记，并找出点击处的标记。" height={600} />
 
-SVG与页面同样大小，`viewBox`以页面px为单位，所以会随下面的图像一起缩放。每个标记是一个`<g data-annotation="c2" data-kind="replace">`，可以用CSS设置样式，也能被事件找到。系统已经以图像形式持有页面时，就用这种方法加标记：命令行的`postext images`、页面缓存、为电子邮件渲染页面的服务器。
+`annotationsSvg(shapes, page, options)`接受图形、页面的尺寸（`{ width, height }`，一个`VDTPage`即可）和`AnnotationsSvgOptions`，后者只有一个字段`pageIndex`：只取那一页的图形。SVG与页面同样大小，`viewBox`以页面px为单位，所以会随下面的图像一起缩放，而且没有背景。坐标取两位小数；id、颜色和文字都经过转义。每个标记是一个`<g data-annotation="c2" data-kind="replace">`，可以用CSS设置样式，也能被事件找到：
+
+```css
+.page-overlay svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.page-overlay [data-annotation] { pointer-events: visiblePainted; cursor: pointer; }
+```
+
+SVG中的文字用`font-size`、`font-family`和`font-weight`属性设定：显示它的页面需要有`fontFamily`可用，和任何文字一样。系统已经以图像形式持有页面时，就用这种方法加标记：命令行的`postext images`、页面缓存、为电子邮件或报告渲染页面的服务器（见[服务器与流水线](/zh/docs/integration-server#带标记的页面图像)）。
 
 ## 点下面是哪个标记：`annotationAt`
 
@@ -127,8 +301,111 @@ import { annotationAt } from 'postext/annotate';
 const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1']：最上层的在前
 ```
 
-每个标记靠它的点击区域查找：范围的各个片段、它的线（留几px余量）、它的标签、它的旗标。一个点落在两个标记上时，两个都返回，按绘制顺序排列，最上层的在前。
+`x`和`y`是第`pageIndex`页纸面上的页面px（查看器的`clientToPage`给出它们）。每个标记靠它的点击区域查找：
+
+<table>
+  <thead>
+    <tr>
+      <th>种类</th>
+      <th>点击区域</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code>、<code>note</code></td>
+      <td>范围的各个片段；附注的旗标也算（引线不算）。</td>
+    </tr>
+    <tr>
+      <td><code>underline</code>、<code>strike</code>、<code>replace</code></td>
+      <td>范围的各个片段，以及两侧各至少加宽到3 px的线；替换的标签也算。</td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>楔形，有文字时还有标签。</td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>每个轮廓线以内的整个区域。</td>
+    </tr>
+  </tbody>
+</table>
+
+一个点落在两个标记上时，两个都返回，最上层的在前。不论点落在一个标记的几个区域里，这个标记都只出现一次。点在另一页的图形上什么也不返回：这个调用只读取`pageIndex`等于所给值的图形。
+
+SVG自己的元素也能接收事件（`event.target.closest('[data-annotation]')`），但它们画得多细就有多细：一条删除线只是一两px宽的线。`annotationAt`在删除线所划的词上任何一处都能找到它，对指针来说是更好的办法。
+
+## 绘制顺序
+
+标记按批注给出的顺序绘制：后给出的标记画在先给出的标记之上，`annotationAt`也先返回它。在一个标记内部，图元按顺序绘制；附注的旗标和引线属于附注的图形，所以在顺序中附注所在的位置绘制。
+
+- 先给出高亮和附注（填色），最后给出删除线、替换和插入（线条和标签），这样填色永远不会盖住被划掉的词或标签。
+- 把有人正在处理的那条记录放在最后，这样它在最上层，也是`annotationAt`返回的第一个id。
+- 查看器在页面之上先画选区，再画标记，然后画宿主系统的[图层](/zh/docs/integration-viewer#宿主系统的图层)。
+
+## 从右向左和竖排页面
+
+调用方式完全不变：每个标记都在它的片段自己的坐标系（[`rangeRects`](/zh/docs/integration-geometry#一段文字在哪里rangerects)给出的quad）中排布，所以同样的批注在每种页面上都给出正确的标记。
+
+<table>
+  <thead>
+    <tr>
+      <th>种类</th>
+      <th>从右向左</th>
+      <th>竖排（<code>vertical-rl</code>）</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code>、<code>box</code>、<code>note</code>的着色</td>
+      <td>各个片段，按行断开范围的方式；混合方向的行每一段给出一个片段。</td>
+      <td>沿栏向下的各个片段。</td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>在基线下方。</td>
+      <td>栏右侧的旁线。</td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>穿过字母的中部。</td>
+      <td>沿栏的中线向下。</td>
+    </tr>
+    <tr>
+      <td><code>replace</code>、<code>insert</code>的文字</td>
+      <td>在行的上方，按正确的方向阅读，从不倒置。</td>
+      <td>正立，一个字接一个字，沿栏的右侧向下排。</td>
+    </tr>
+    <tr>
+      <td><code>note</code>的旗标</td>
+      <td>较近的侧边页边；<code>noteSide: 'start'</code>是右侧。</td>
+      <td>天头或地脚，取较近的一个；<code>'start'</code>是天头。标签在那里不截短。</td>
+    </tr>
+  </tbody>
+</table>
+
+在旋转了一定角度的模板页框里，标记也随之旋转。[从右向左和竖排页面上的同样标记](/zh/cookbook/marks-on-rtl-and-vertical-pages)这道食谱把同一组标记分别画在一个阿拉伯文页面和一个日文竖排页面上。
 
 ## 让图形保持最新
 
-图形属于某一次排版。文档重新排版后（文字变了，字号变了），先在新文字中解析批注的锚点，再重新排布批注（见[锚点与修改](/zh/docs/integration-anchors)）。[查看器](/zh/docs/integration-viewer)在`setDocument`和`setAnnotations`时会替你做这件事。
+图形属于某一次排版和某一组批注。在以下情况下重新排布批注：
+
+- **文档重新排版了**：新的文字、别的设置、第一次排版之后才加载的字体、另一种页面尺寸。新的`VDTDocument`意味着新的图形，即使你看的那一页没有变化。
+- **列表变了**：添加、删除了一个标记，或者改了它的颜色或标签。要排整个列表，而不是只排新的标记：一侧页边的旗标一起堆叠，一页上的标签互相推开，所以一条新附注可能挪动其他附注。
+- **选项变了**：`fontFamily`、`noteSide`、`paper`、`highlightOpacity`、`measure`。
+- **标记所用的字体加载完成了**，而之前的排布是用后备字体测量标签的。
+
+它们不随缩放、滚动或绘制页面的比例而变：图形以页面px为单位，`scale`在绘制时给出。
+
+文字有了新的修订版之后，顺序是：在新的Markdown中解析锚点（见[锚点与修改](/zh/docs/integration-anchors)），排版文档，然后根据解析出的范围排布标记。在新的排版上用旧的范围排布标记，标记会落到错误的词上。[查看器](/zh/docs/integration-viewer)在`setDocument`和`setAnnotations`时重新排布标记；它需要的是已经解析好的范围。
+
+### 开销
+
+`layoutAnnotations`为每个标记调用`rangeRects`（插入则调用`caretRect`），所以它的开销随标记的数量和文档的大小增长（见[开销](/zh/docs/integration-geometry#开销)）。然后它把每个标签与同一页上较早的标签比较，并摆放每一侧页边的旗标。绘制时每个图元只需几次canvas调用。在长章节上排一长串标记时，保留图形，直到发生上面所列的某种变化；列表多到几百条时，只排可见页面上的标记。
+
+## 排版食谱中的示例
+
+- [校对标记：删除、替换和插入](/zh/cookbook/proofreading-marks-on-pages)
+- [页边附注，以及按页面坐标放置的弹出框](/zh/cookbook/margin-notes-with-popovers)
+- [叠在页面图像上的SVG标记，用于报告](/zh/cookbook/marks-as-svg-over-pages)
+- [从右向左和竖排页面上的同样标记](/zh/cookbook/marks-on-rtl-and-vertical-pages)
+- [从一组范围画出高亮](/zh/cookbook/highlights-from-ranges)

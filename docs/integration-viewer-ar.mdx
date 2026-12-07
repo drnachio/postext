@@ -3,18 +3,22 @@
 export const metadata = {
   title: 'التكامل: عارض الصفحات',
   sidebarTitle: 'عارض الصفحات',
-  description: 'postext-viewer: عارض قابل للتضمين يعرض الصفحات، ويبلّغ عن التحديدات والنقرات بنطاقات Markdown وإزاحاته، ويرسم علامات التعليق، ويمنح النظام المضيف طبقات فوق كل صفحة، ويحوّل بين إحداثيات الصفحة والشاشة؛ مع مكوّن React',
+  description: 'دليل postext-viewer: createViewer في صفحة النظام المضيف، وتحديد حجمه في تخطيط النظام المضيف، ونافذة الرسم وذاكرتها، والخيارات والأحداث الرئيسية، والإخراج الجديد بـsetDocument، والصفحات المتقابلة، والتحديد بيد النظام المضيف، وطبقات النظام المضيف، ولوحة المفاتيح وقارئات الشاشة، والأنماط، ومكوّن React وأطر العمل الأخرى',
   lang: 'ar',
-  lastUpdated: '2026-12-06',
-  readingTime: '12 دقيقة',
-  order: 60,
+  lastUpdated: '2026-12-07',
+  readingTime: '13 دقيقة',
+  order: 62,
   parent: 'integration',
   plainSummary: "هذه الصفحة للمطوّرين. تعرض عارضًا جاهزًا يضع صفحات الكتاب داخل صفحة ويب باستدعاء واحد. يستطيع الناس التمرير والتكبير وتحديد الكلمات، ويعرف النظام أيّ كلمات النص اختاروا. ويستطيع النظام أن يرسم علاماته على الصفحات وأن يضع أزراره الخاصة فوقها. ويعمل العارض أيضًا بلوحة المفاتيح ومع قارئات الشاشة.",
 };
 
 # عارض الصفحات
 
-**يعرض `postext-viewer` الصفحات ويتكلّم بنطاقات Markdown: ما الذي حُدِّد، وما الذي نُقر، وأين تذهب العلامة.**
+**يعرض `postext-viewer` صفحات مستند مُخرَج ويبلّغ عن كل شيء بنطاقات Markdown: ما الذي حُدِّد، وما الذي ضُغط، وأين تذهب العلامة.**
+
+هذه الصفحة هي الدليل: كيف تضع العارض في صفحة النظام المضيف وكيف تعمل أجزاؤه.
+ويسرد [مرجع العارض](/ar/docs/integration-viewer-reference) كل خيار وحدث ودالة
+ونوع. وللبدء من مشروع فارغ، اتبع [البدء السريع](/ar/docs/integration-quick-start).
 
 ```sh
 npm install postext postext-viewer
@@ -28,266 +32,164 @@ const doc = buildDocument({ markdown }, config);
 const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
 
 viewer.on('select', ({ range, text }) => {
-  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+  if (range) console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
 });
 ```
 
-يملأ العارض حاويته: أعطِ الحاوية ارتفاعًا. يعرض الصفحات في عمود قابل
-للتمرير، ويرسمها بـ`renderPageToCanvas` بالحجم الذي تُعرض به مضروبًا في
-نسبة بكسلات الشاشة. لا تُرسم إلا الصفحات الظاهرة وصفحتان على كل جانب
-(`overscan`)؛ والصفحات الأبعد تعيد ذاكرتها، فلا يكلّف كتاب من 600 صفحة إلا
-بضع صفحات من Canvas.
+تضيف `createViewer(container, options)` عنصرًا واحدًا إلى الحاوية وتجيب بمقبض
+العارض فورًا. وتُرسم الصفحات الأولى في إطار الحركة التالي، فالمعالجات المضافة
+بعد الاستدعاء مباشرة تسمع أول `render` و`zoomchange` و`pagechange`.
 
-كما في `renderPage`، حمّل الخطوط وسجّل الصور التي يستعملها المستند قبل أن
-يرسم العارض (`document.fonts.load`، `registerResourceImage`).
+يرسم العارض بـ`renderPageToCanvas` من `postext`. وكما في أي رسم، حمّل الخطوط
+وسجّل الصور التي يستعملها المستند قبل أن يرسم العارض (`document.fonts.load`،
+`registerResourceImage`، أو `loadBundleFonts` و`registerBundleImages` للحزمة).
+والصورة أو الخط الذي يصل لاحقًا يُرسم بـ`viewer.repaint()`. وتتناول
+[تحميل الكتب](/ar/docs/integration-books#الخطوط-والصور) هذه الخطوة.
+
+لا يحتفظ العارض بأي سجلات. فالعلامات التي يرسمها، والتحديد الذي يُظهره، والنص
+الذي أُخرج منه، يعطيها كلها النظام المضيف، والنظام المضيف هو الذي يقرّر ما يعنيه
+التحديد أو الضغطة.
 
 <CodePenExample name="viewer-basics" title="Postext · عارض صفحات قابل للتضمين" description="حدّد نصًا على الصفحات، وأضف تظليلًا أو ملاحظة، واعرض قائمتها، باستعمال postext-viewer." height={640} />
 
+## الحجم والموضع
+
+يملأ العارض حاويته. لعنصره (`.postext-viewer`) القيمتان `width: 100%`
+و`height: 100%`، وتُمرَّر الصفحات داخله، فتحتاج الحاوية إلى ارتفاع من تخطيط
+النظام المضيف. والحاوية التي لا يأتي ارتفاعها إلا من محتواها لا ارتفاع لها على
+الإطلاق، ولا يُظهر العارض فيها شيئًا.
+
+ثلاثة تخطيطات شائعة:
+
+```css
+/* مساحة ثابتة من الصفحة */
+#pages { height: 80vh; }
+
+/* شريط أدوات فوق الصفحات، والصفحات تأخذ بقية النافذة */
+.proofs { display: flex; flex-direction: column; height: 100vh; }
+.proofs > .toolbar { flex: none; }
+.proofs > #pages { flex: 1; min-height: 0; }
+
+/* لوحة جانبية بجانب الصفحات في شبكة */
+.desk { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+.desk > #pages { min-height: 0; }
+```
+
+`min-height: 0` مهمّة في عمود flex وفي الشبكة: من دونها يكبر العنصر مع محتواه
+ولا يبدأ تمرير العارض الخاص أبدًا.
+
+يراقب العارض حجم صندوقه. مع `zoom: 'fit-width'` (الافتراضي) أو `'fit-page'`،
+تتبع الصفحات تغيّر حجم الصندوق: يتغيّر التكبير، ويُطلق `zoomchange` مع
+`source: 'resize'`، ويبقى النص الذي في أعلى العرض حيث هو. والتكبير الرقمي يُبقي
+الصفحات بحجمها، والصفحات الأعرض من الصندوق تُمرَّر أفقيًا. وتلائم `'fit-width'`
+أعرض صفحة، مطروحًا منها `gap` (16 CSS px افتراضيًا) على كل جانب؛ وتلائم
+`'fit-page'` أطول صفحة كاملة أيضًا.
+
+تُمرَّر الصفحات داخل العارض، لا صفحة النظام المضيف: `viewer.scrollElement` هو
+العنصر الذي يُمرَّر. ولا ينتقل تمريره إلى صفحة النظام المضيف عند طرفيه
+(`overscroll-behavior: contain`). ويقول الحدث `scroll` و`scrollPosition` أين
+العرض (انظر [المرجع](/ar/docs/integration-viewer-reference#الدوال-والخصائص)).
+
+أعطِ العارض حاوية خاصة به: فالعارض يضيف عنصره بعد كل ما تحويه الحاوية. ويزيل
+`viewer.destroy()` العنصر ويحرّر كل Canvas؛ والنظام المضيف الذي يزيل الحاوية من
+صفحته يستدعيه أولًا.
+
+## نافذة الرسم
+
+لو رُسمت كل صفحة لاحتاج الكتاب الطويل إلى ذاكرة أكثر مما يعطيه المتصفح لعلامة
+تبويب. لا يرسم العارض إلا الصفحات القريبة من العرض: الظاهرة، و`overscan` صفحة
+(2 افتراضيًا) على كل جانب. والصفحة التي تخرج من تلك النافذة تعيد لوحات Canvas
+الخاصة بها وما ركّبته عليها طبقات النظام المضيف. فيكلّف كتاب من 600 صفحة من ذاكرة
+Canvas ما يكلّفه فصل من 6 صفحات.
+
+كل صفحة مرسومة تحمل لوحتَي Canvas بالحجم الذي تُعرض به، مضروبًا في نسبة بكسلات
+الشاشة: الرسم، والعلامات مع التحديد وطبقات `paint` الخاصة بالنظام المضيف. وتكلّف
+لوحة Canvas 4 بايتات لكل بكسل جهاز. والصفحة المعروضة بعرض 800 CSS px وارتفاع
+1,130 CSS px على شاشة نسبة بكسلاتها 2 لها لوحتان بحجم 1,600 × 2,260 px جهاز، نحو
+14.5 MB لكل منهما. ومع صفحتين ظاهرتين و`overscan: 2`، تُرسم ست صفحات: نحو
+170 MB. والتكبير يرفع ذلك بمربّع التكبير.
+
+لإنفاق أقل:
+
+- `overscan: 1` أو `0` يرسم صفحات أقل بعد العرض. وعندئذ تُرسم الصفحات المُمرَّرة إلى
+  العرض حين تصل، وقد يُرى ذلك في التمرير السريع صفحةً فارغة لإطار واحد.
+- `zoom: 'fit-width'` في صندوق ضيّق يُبقي لوحات Canvas صغيرة؛ والنظام المضيف الذي
+  يتيح تكبيرًا عاليًا يستطيع أن يخفض `maxZoom` (8 افتراضيًا).
+- `setOptions({ overscan })` تغيّر النافذة على عارض حيّ.
+
+يتبع ترتيب الرسم ما يراه الشخص. في كل إطار تُرسم الصفحات الظاهرة أولًا (والصفحة
+التي ينتهي عليها التحديد قبلها)، ثم الصفحات التي بعد العرض ما دامت نحو 8 ms من
+الإطار باقية؛ والبقية تنتظر الإطارات التالية. وبعد التكبير تُرسم الصفحات
+الظاهرة بالحجم الجديد فورًا، والأخرى في الإطارات التالية. وفي قياسات المستودع
+(Chrome 158، Apple M4) رُسمت صفحة متغيّرة من فصل من 27 صفحة في 1.1 ms؛ وتسرد
+[الأزمنة](/ar/docs/integration-page-editor#الأزمنة) البقية.
+
 ## الخيارات
 
-<table>
-  <thead>
-    <tr>
-      <th>الخيار</th>
-      <th>الافتراضي</th>
-      <th>ما يفعله</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>document</code></td>
-      <td></td>
-      <td>المستند المُخرَج.</td>
-    </tr>
-    <tr>
-      <td><code>markdown</code></td>
-      <td></td>
-      <td>ملف Markdown الذي أُخرج منه: يلزم لتحديد الكلمة بالنقر المزدوج، وللنص المحدَّد، وللنسخ.</td>
-    </tr>
-    <tr>
-      <td><code>annotations</code></td>
-      <td><code>[]</code></td>
-      <td>علامات من <code>postext/annotate</code>.</td>
-    </tr>
-    <tr>
-      <td><code>zoom</code></td>
-      <td><code>'fit-width'</code></td>
-      <td>رقم (CSS px لكل px صفحة)، أو <code>'fit-width'</code> أو <code>'fit-page'</code>.</td>
-    </tr>
-    <tr>
-      <td><code>minZoom</code>، <code>maxZoom</code></td>
-      <td>0.1، 8</td>
-      <td>حدود التكبير الرقمي.</td>
-    </tr>
-    <tr>
-      <td><code>gap</code></td>
-      <td>16</td>
-      <td>CSS px بين الصفحات وحولها.</td>
-    </tr>
-    <tr>
-      <td><code>trim</code></td>
-      <td><code>false</code></td>
-      <td>يعرض الصفحات مقصوصة، بلا نزف ولا علامات قص. وتبقى الإحداثيات إحداثيات الورقة.</td>
-    </tr>
-    <tr>
-      <td><code>spread</code></td>
-      <td><code>'none'</code></td>
-      <td><code>'facing'</code> يعرض الكتاب كما يُفتح، كل صفحتين متقابلتين جنبًا إلى جنب (انظر <a href="#الصفحات-المتقابلة">الصفحات المتقابلة</a>).</td>
-    </tr>
-    <tr>
-      <td><code>selectable</code></td>
-      <td><code>true</code></td>
-      <td>هل يحدّد السحب النص.</td>
-    </tr>
-    <tr>
-      <td><code>caret</code></td>
-      <td><code>false</code></td>
-      <td>مؤشر كتابة على الصفحة، تحرّكه النقرة ومفاتيح حقول النص في المنصّة (انظر <a href="/ar/docs/integration-editing#مؤشر-الكتابة-ومفاتيحه">التحرير على الصفحة</a>).</td>
-    </tr>
-    <tr>
-      <td><code>editable</code>، <code>composition</code>، <code>inputSurface</code></td>
-      <td><code>false</code>، <code>'steps'</code>، <code>'auto'</code></td>
-      <td>تقبل الصفحات النص، ويُبلَّغ عنه بأحداث <code>edit</code> (انظر <a href="/ar/docs/integration-editing">التحرير على الصفحة</a>).</td>
-    </tr>
-    <tr>
-      <td><code>controlledSelection</code></td>
-      <td><code>false</code></td>
-      <td>التحديد بيد النظام المضيف (انظر <a href="#التحديد-بيد-النظام-المضيف">أدناه</a>).</td>
-    </tr>
-    <tr>
-      <td><code>clickDistance</code></td>
-      <td>4</td>
-      <td>أقصى مسافة، بوحدة CSS px، بين موضع الضغطة وموضع إفلاتها لتبقى <code>click</code>.</td>
-    </tr>
-    <tr>
-      <td><code>overscan</code></td>
-      <td>2</td>
-      <td>الصفحات التي تُرسم بعد الصفحات الظاهرة، على كل جانب.</td>
-    </tr>
-    <tr>
-      <td><code>render</code></td>
-      <td></td>
-      <td>خيارات <code>renderPageToCanvas</code> (<code>singleInk</code>، <code>printPreview</code>، <code>finishes</code>…).</td>
-    </tr>
-    <tr>
-      <td><code>geometry</code></td>
-      <td></td>
-      <td><code>&#123; ownChapter &#125;</code> لفصل من كتاب (انظر <a href="/ar/docs/integration-geometry#الفصول-والكتب">النص على الصفحة</a>).</td>
-    </tr>
-    <tr>
-      <td><code>marks</code></td>
-      <td></td>
-      <td>خيارات <code>layoutAnnotations</code> (<code>fontFamily</code>، <code>noteSide</code>، <code>paper</code>…).</td>
-    </tr>
-    <tr>
-      <td><code>layers</code></td>
-      <td><code>[]</code></td>
-      <td>طبقات النظام المضيف، من الأسفل إلى الأعلى.</td>
-    </tr>
-    <tr>
-      <td><code>labels</code></td>
-      <td>الإنجليزية</td>
-      <td>ما يعلنه العارض ويسمّيه، بلغة النظام المضيف.</td>
-    </tr>
-    <tr>
-      <td><code>copyText</code></td>
-      <td>ملف Markdown</td>
-      <td><code>(range, markdown) =&gt; string</code>: ما يضعه النسخ في الحافظة.</td>
-    </tr>
-    <tr>
-      <td><code>paintPage</code></td>
-      <td><code>renderPageToCanvas</code></td>
-      <td><code>(page, doc, canvas, options)</code>: رسّام خاص بالنظام المضيف يرسم الصفحة.</td>
-    </tr>
-    <tr>
-      <td><code>pageAttributes</code></td>
-      <td></td>
-      <td><code>(page, index)</code> تجيب بسمات لعنصر الصفحة (<code>class</code>، <code>data-…</code>)، وتبقى من مستند إلى آخر.</td>
-    </tr>
-    <tr>
-      <td><code>landmark</code>، <code>focusable</code></td>
-      <td><code>true</code></td>
-      <td>العارض منطقة مسمّاة ومحطة لمفتاح Tab. والقيمة false لنظام مضيف يضعه داخل معلَم أو ترتيب تركيز خاص به.</td>
-    </tr>
-    <tr>
-      <td><code>zoomKeys</code>، <code>zoomWheel</code></td>
-      <td><code>true</code>، <code>false</code></td>
-      <td>يكبّر Ctrl أو ⌘ مع + و− ويصغّر ما دام التركيز على العارض؛ ويكبّر Ctrl أو ⌘ مع العجلة، أو القرص بإصبعين، حول المؤشر.</td>
-    </tr>
-    <tr>
-      <td><code>injectStyles</code>، <code>nonce</code></td>
-      <td><code>true</code></td>
-      <td>يضيف العارض ورقة أنماطه في عنصر <code>&lt;style&gt;</code>، بذلك الـnonce. والقيمة false لنظام مضيف يحمّل <code>postext-viewer/styles.css</code> بنفسه.</td>
-    </tr>
-  </tbody>
-</table>
+تأخذ `createViewer` كائن خيارات واحدًا. وهذه أكثر ما يضبطه النظام المضيف:
 
-تغيّر `viewer.setOptions(options)` معظمها على عارض حيّ، ولا تعيد إلا ما
-يحتاجه التغيير: `selectable` و`caret` و`editable` و`composition`
-و`controlledSelection` و`clickDistance` و`render` و`paintPage` و`labels`
-و`geometry` و`marks` و`trim` و`gap` و`overscan` و`copyText` و`minZoom`
-و`maxZoom` و`pageAttributes` و`landmark` و`focusable` و`zoomKeys`
-و`zoomWheel` و`spread`.
+- `document` و`markdown`: المستند المُخرَج وMarkdown الذي أُخرج منه. ومن دون
+  Markdown يبقى العارض يعرض الصفحات، لكن النقر المزدوج لا يحدّد أي كلمة، وتحمل
+  الأحداث `text` فارغًا، ولا يضع النسخ شيئًا في الحافظة.
+- `annotations`: العلامات التي تُرسم، من `postext/annotate` (انظر
+  [علامات التعليق](/ar/docs/integration-marks)).
+- `zoom` (`'fit-width'` أو `'fit-page'` أو عدد من CSS px لكل px صفحة)، و`minZoom`
+  و`maxZoom` (0.1 و8)، و`gap` (16)، و`trim` (صفحات معروضة بلا نزف ولا علامات قص؛
+  وتبقى الإحداثيات إحداثيات الورقة).
+- `spread: 'facing'` لعرض الكتاب مفتوحًا (انظر [الصفحات المتقابلة](#الصفحات-المتقابلة)).
+- `selectable` (true)، و`caret` (false)، و`controlledSelection` (false): ما يفعله
+  السحب والنقر والمفاتيح بالتحديد.
+- `editable`: تقبل الصفحات النص، ويُبلَّغ عنه بأحداث `edit` (انظر [التحرير على
+  الصفحة](/ar/docs/integration-editing)).
+- `layers`: طبقات النظام المضيف الخاصة فوق كل صفحة (انظر [طبقات النظام المضيف](#طبقات-النظام-المضيف)).
+- `labels`: ما يسمّيه العارض ويعلنه، بلغة النظام المضيف.
+- `render` و`marks` و`geometry`: خيارات تُمرَّر إلى `renderPageToCanvas`
+  و`layoutAnnotations` والاستدعاءات الهندسية. و`geometry: { ownChapter }` لفصل من
+  كتاب تحمل صفحاته نصًا من الفصول المحيطة به (انظر [فصول الكتاب](/ar/docs/integration-books#فصول-الكتاب)).
+- `injectStyles` و`nonce`: كيف تدخل ورقة الأنماط إلى الصفحة (انظر
+  [المظهر](#المظهر)).
+
+معظم الخيارات تتغيّر على عارض حيّ بـ`viewer.setOptions(options)`، التي لا تعيد إلا
+ما يحتاجه التغيير: `render` و`paintPage` يعيدان رسم الصفحات، و`trim` و`gap`
+و`minZoom` و`maxZoom` و`spread` تعيد ترتيب الصفحات وتُبقي الموضع الظاهر،
+و`geometry` و`marks` يعيدان وضع العلامات والتحديد. والخيار المعطى بالقيمة التي
+له أصلًا لا يفعل شيئًا، و`render` و`labels` و`geometry` و`marks` تُقارَن
+بمحتواها، فللنظام المضيف أن يمرّر كائنًا جديدًا في كل مرة. وللمستند وMarkdown
+والعلامات والتكبير والطبقات دوالّها الخاصة (`setDocument`، `setMarkdown`،
+`setAnnotations`، `setZoom`، `addLayer`). أما `inputSurface` و`injectStyles`
+و`nonce` فتُقرأ مرة واحدة، حين يُنشأ العارض.
+
+يعطي [المرجع](/ar/docs/integration-viewer-reference#الخيارات) كل خيار مع نوعه
+وقيمته الافتراضية وهل تقبله `setOptions`.
 
 ## الأحداث
 
-تعيد `viewer.on(type, handler)` دالة تزيل المعالج.
+تضيف `viewer.on(type, handler)` معالجًا وتجيب بدالة تزيله. والأحداث التي يستمع
+إليها النظام المضيف أكثر من غيرها:
 
-<table>
-  <thead>
-    <tr>
-      <th>الحدث</th>
-      <th>متى</th>
-      <th>ما يحمله</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>selectionchange</code></td>
-      <td>تغيّر التحديد، وأثناء السحب أيضًا.</td>
-      <td><code>range</code> (أو <code>null</code>)، <code>text</code>، <code>rects</code></td>
-    </tr>
-    <tr>
-      <td><code>select</code></td>
-      <td>اكتمل تحديد: أُفلت المؤشر، أو نُقرت كلمة نقرًا مزدوجًا، أو Shift مع سهم.</td>
-      <td>الشيء نفسه</td>
-    </tr>
-    <tr>
-      <td><code>caretchange</code></td>
-      <td>تحرّك مؤشر الكتابة: ضغطة، أو مفتاح، أو <code>setCaret</code>، أو مستند جديد.</td>
-      <td><code>caret</code> (<code>anchor</code>، <code>focus</code>، <code>affinity</code>، أو <code>null</code>)، <code>source</code>، <code>rect</code></td>
-    </tr>
-    <tr>
-      <td><code>selectionrequest</code></td>
-      <td>يطلب الشخص تحديدًا آخر؛ ولم يتغيّر شيء بعد.</td>
-      <td><code>anchor</code>، <code>focus</code>، <code>affinity</code>، <code>range</code>، <code>text</code>، <code>source</code>، <code>final</code>، <code>preventDefault()</code></td>
-    </tr>
-    <tr>
-      <td><code>pointerdown</code>، <code>dblclick</code></td>
-      <td>ضغطة ونقرة مزدوجة، قبل أن يتصرّف العارض بهما.</td>
-      <td>ما يحمله <code>click</code>، مع <code>clicks</code> و<code>preventDefault()</code>؛ وللنقرة المزدوجة أيضًا <code>range</code> الكلمة</td>
-    </tr>
-    <tr>
-      <td><code>click</code></td>
-      <td>نقرة على صفحة، أُفلتت ضمن <code>clickDistance</code>.</td>
-      <td><code>pageIndex</code>، <code>x</code>، <code>y</code> (px الصفحة)، <code>offset</code>، <code>nearestOffset</code> (لنقطة خارج النص)، <code>chapter</code>، <code>blockId</code>، <code>annotations</code> (المعرّفات، العليا أولًا)، <code>originalEvent</code></td>
-    </tr>
-    <tr>
-      <td><code>hover</code></td>
-      <td>انتقل المؤشر إلى كتلة أخرى أو علامات أخرى.</td>
-      <td>ما يحمله <code>click</code></td>
-    </tr>
-    <tr>
-      <td><code>annotationclick</code></td>
-      <td>نُقرت علامة، بالمؤشر أو بلوحة المفاتيح.</td>
-      <td><code>id</code>، <code>annotation</code>، <code>pageIndex</code>، <code>originalEvent</code></td>
-    </tr>
-    <tr>
-      <td><code>pagechange</code></td>
-      <td>تغيّرت الصفحة الأكثر ظهورًا.</td>
-      <td><code>pageIndex</code></td>
-    </tr>
-    <tr>
-      <td><code>zoomchange</code></td>
-      <td>تغيّر التكبير.</td>
-      <td><code>zoom</code>، <code>source</code> (<code>'keyboard'</code>، <code>'wheel'</code>، <code>'api'</code>، <code>'resize'</code>)</td>
-    </tr>
-    <tr>
-      <td><code>scroll</code></td>
-      <td>مُرِّر العرض، بأي وسيلة.</td>
-      <td><code>scrollTop</code>، <code>scrollLeft</code>، <code>position</code>، <code>set</code> (true حين يكون جوابًا لضبط <code>scrollPosition</code>)</td>
-    </tr>
-    <tr>
-      <td><code>render</code></td>
-      <td>رُسمت صفحة.</td>
-      <td><code>pageIndex</code></td>
-    </tr>
-    <tr>
-      <td><code>documentchange</code></td>
-      <td>ضُبط مستند جديد.</td>
-      <td><code>document</code>، وفهارس الصفحات <code>kept</code>، <code>repainted</code>، <code>added</code>، <code>removed</code></td>
-    </tr>
-    <tr>
-      <td><code>edit</code></td>
-      <td>كتب الشخص أو حذف أو لصق أو طلب تنسيقًا (<code>editable</code>).</td>
-      <td>انظر <a href="/ar/docs/integration-editing#سطح-الإدخال-والحدث-edit">التحرير على الصفحة</a></td>
-    </tr>
-    <tr>
-      <td><code>error</code></td>
-      <td>رمى رسمُ صفحة أو طبقةٌ خطأً؛ وتواصل الصفحات والطبقات الأخرى عملها.</td>
-      <td><code>pageIndex</code>، <code>error</code>، <code>layer</code></td>
-    </tr>
-  </tbody>
-</table>
-
-تُرسم الصفحات الأولى في الإطار الذي يلي `createViewer`، فالمعالجات المضافة
-بعده مباشرة تسمع أول `render` وأول `pagechange`.
+- `select`: اكتمل تحديد (أُفلت المؤشر، أو نُقرت كلمة نقرًا مزدوجًا، أو Shift مع
+  سهم) أو مُسح. يحمل `range` (أو `null`)، و`text`، و`rects` على الصفحات، و`anchor`
+  و`focus`، و`source`: `'pointer'`، أو `'keyboard'`، أو `'api'` حين يكون سببه
+  `setSelection` من النظام المضيف نفسه.
+- `selectionchange`: كل تغيير في التحديد، وأثناء السحب أيضًا.
+- `click` و`hover`: ضغطة أُفلتت ضمن `clickDistance` (4 CSS px)، وانتقال المؤشر
+  إلى كتلة أخرى أو علامات أخرى. ويحمل كلاهما الصفحة، والنقطة بوحدة px الصفحة،
+  و`offset` في Markdown تحتها، و`blockId`، ومعرّفات العلامات تحتها، و`nearestOffset`
+  لنقطة خارج النص.
+- `annotationclick`: ضُغطت علامة، بالمؤشر أو بـEnter أو Space على موقفها في لوحة
+  المفاتيح. يحمل `id` العلامة والعلامة نفسها.
+- `pagechange` و`zoomchange`: لعدّاد الصفحات وحقل التكبير في شريط أدوات.
+- `documentchange`: ما فعلته `setDocument` بكل صفحة.
+- `error`: رمى رسمُ صفحة أو طبقةٌ خطأً. تُترك الصفحة فارغة، وتواصل الصفحات والطبقات
+  الأخرى عملها، و`repaint(pageIndex)` تحاول من جديد.
 
 تحديد يصير تعليقًا، وهذا كل ما على النظام المضيف:
 
 ```js
-viewer.on('select', async ({ range }) => {
-  if (!range) return;
+import { textAnchor } from 'postext/annotate';
+
+viewer.on('select', async ({ range, source }) => {
+  if (!range || source === 'api') return; // لا شيء محدَّد، أو استدعاء النظام المضيف نفسه
   const body = prompt('Comment');
   if (!body) return;
   const anchor = textAnchor(markdown, range);
@@ -295,85 +197,14 @@ viewer.on('select', async ({ range }) => {
   viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
   viewer.setSelection(null);
 });
-viewer.on('annotationclick', ({ id }) => openThread(id));
+viewer.on('annotationclick', ({ id }) => openThread(id)); // لوحة النظام المضيف الخاصة
 ```
 
-## الدوال
+تُطلق `viewer.setSelection(null)` الحدث `select` من جديد، مع `range: null`
+و`source: 'api'`؛ والسطر الأول من المعالج يتركه يمرّ.
 
-<table>
-  <thead>
-    <tr>
-      <th>الدالة</th>
-      <th>ما تفعله</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>setDocument(doc, options?)</code></td>
-      <td>تعرض إخراجًا جديدًا، مع إبقاء الصفحات التي لم تتغيّر (انظر <a href="#إخراج-جديد">إخراج جديد</a>). وتعمل <code>setDocument(doc, markdown?)</code> كما كانت.</td>
-    </tr>
-    <tr>
-      <td><code>setMarkdown(md)</code></td>
-      <td>تغيّر Markdown بلا إخراج جديد.</td>
-    </tr>
-    <tr>
-      <td><code>setAnnotations(list)</code>، <code>annotations</code></td>
-      <td>تستبدل العلامات.</td>
-    </tr>
-    <tr>
-      <td><code>setSelection(range, options?)</code>، <code>selection</code></td>
-      <td>تحدّد من الشيفرة نطاقًا، أو طرفًا ثابتًا (anchor) وطرفًا متحرّكًا (focus)؛ و<code>null</code> تمسح التحديد. يقول <code>direction</code> أي الطرفين يتحرّك، ولا يُصدَر مع <code>silent</code> أي حدث.</td>
-    </tr>
-    <tr>
-      <td><code>setCaret(offset)</code>، <code>caret</code></td>
-      <td>تضع مؤشر الكتابة، أو تحدّد بين طرف ثابت وطرف متحرّك؛ و<code>null</code> تزيله.</td>
-    </tr>
-    <tr>
-      <td><code>setOptions(options)</code></td>
-      <td>تغيّر الخيارات على العارض الحيّ.</td>
-    </tr>
-    <tr>
-      <td><code>setZoom(zoom)</code>، <code>zoom</code></td>
-      <td>تكبّر مع إبقاء الموضع ظاهرًا.</td>
-    </tr>
-    <tr>
-      <td><code>goToPage(i)</code>، <code>pageIndex</code></td>
-      <td>تمرّر إلى صفحة.</td>
-    </tr>
-    <tr>
-      <td><code>revealRange(range)</code>، <code>revealAnnotation(id)</code>، <code>revealOffset(offset)</code></td>
-      <td>تمرّر حتى يظهر نطاق أو علامة أو موضع من النص. وتعيد false حين لا يكون على أي صفحة. مع <code>&#123; block: 'nearest' &#125;</code> لا تمرّر إلا إذا كان خارج العرض؛ و<code>'start'</code> و<code>'center'</code> تحدّدان أين يستقرّ.</td>
-    </tr>
-    <tr>
-      <td><code>scrollPosition</code>، <code>scrollElement</code></td>
-      <td>مقدار تمرير العرض، صفحةً وكسرًا منها: اقرأه من عارض واضبطه على آخر، بأي تكبير. والعنصر الذي يُمرَّر.</td>
-    </tr>
-    <tr>
-      <td><code>repaint(pageIndex?)</code></td>
-      <td>ترسم من جديد صفحة، أو كل الصفحات المرسومة: لصورة أو خط وصل متأخرًا.</td>
-    </tr>
-    <tr>
-      <td><code>rangeRects(range)</code></td>
-      <td><code>rangeRects</code> على المستند المعروض.</td>
-    </tr>
-    <tr>
-      <td><code>pageToClient(page, x, y)</code>، <code>clientToPage(x, y)</code></td>
-      <td>من px الصفحة إلى px منفذ العرض وبالعكس، لوضع النوافذ المنبثقة.</td>
-    </tr>
-    <tr>
-      <td><code>pageElement(i)</code></td>
-      <td>عنصر الصفحة.</td>
-    </tr>
-    <tr>
-      <td><code>addLayer(layer)</code>، <code>removeLayer(id)</code>، <code>refreshLayers()</code></td>
-      <td>طبقات النظام المضيف.</td>
-    </tr>
-    <tr>
-      <td><code>destroy()</code></td>
-      <td>تزيل العارض وتحرّر لوحات Canvas الخاصة به.</td>
-    </tr>
-  </tbody>
-</table>
+يسرد [المرجع](/ar/docs/integration-viewer-reference#الأحداث) كل حدث مع كل حقل
+فيما يحمله، ويقول أيّها يمكن رفضه بـ`preventDefault()`.
 
 ## إخراج جديد
 
@@ -390,7 +221,7 @@ viewer.setDocument(doc, {
 ```
 
 الصفحة التي لم تتغيّر تحتفظ بصندوقها ورسمها وعلاماتها وما ركّبته عليها
-طبقات النظام المضيف. والصفحة التي تغيّرت تُرسم في مخزن مؤقت ثم تُبدَّل،
+طبقات النظام المضيف. والصفحة التي تغيّرت تُرسم على Canvas خاص بها ثم تُبدَّل،
 فيبقى الرسم القديم ظاهرًا إلى أن يجهز الجديد ولا يخلو أي إطار. ويُطبَّق
 Markdown والتحديد والعلامات المعطاة مع المستند في المرور نفسه وتُرسم مرة
 واحدة.
@@ -401,13 +232,17 @@ Markdown والتحديد والعلامات المعطاة مع المستند 
 الصفحة الأكثر ظهورًا، كما كان العارض يفعل قبل 0.3.
 
 البناء في العامل مع `tapesKey` يجيب بكائنات الصفحات نفسها للصفحات التي لم
-يمسّها التعديل، ويحتفظ بها العارض من دون أن ينظر داخلها. والنظام المضيف
-الذي يبني مستندات كاملة يحصل على النتيجة نفسها بمقارنة المحتويات (3 ms
-لـ27 صفحة)؛ ويتخطّى `keep: 'same'` تلك المقارنة، ويرسم `keep: 'none'` كل
-صفحة من جديد. ويقول `documentchange` ما آل إليه أمر كل صفحة. والنظام المضيف
+يمسّها التعديل، ويحتفظ بها العارض من دون أن ينظر داخلها (انظر
+[الإخراج في عامل](/ar/docs/integration-books#الإخراج-في-عامل)). والنظام المضيف
+الذي يبني مستندات كاملة يحصل على النتيجة نفسها بمقارنة المحتويات، 3.0 ms لـ27
+صفحة في الأزمنة نفسها. ويتخطّى `keep: 'same'` تلك المقارنة، ويرسم `keep: 'none'`
+كل صفحة من جديد. ويقول `documentchange` ما آل إليه أمر كل صفحة. والنظام المضيف
 الذي يُخرج فقرة مسبقًا بـ`createLayoutAhead` يمرّر المناطق التي يعطيها في
 `paint`: فتُرسم الصفحات التي تسمّيها من جديد في تلك المناطق وحدها، وتبقى
 الأخرى كما هي من دون مقارنة.
+
+والاستدعاء الأقدم، `setDocument(doc, markdown)`، ما زال يعمل. وإذا أُعطي المستند
+الذي يعرضه العارض أصلًا، أعاد رسم كل صفحة.
 
 ## الصفحات المتقابلة
 
@@ -419,40 +254,47 @@ createViewer(el, { document: doc, markdown, spread: 'facing', zoom: 'fit-page' }
 جنب بلا فراغ عند الكعب. وتقف الصفحة الأولى وحدها في جهتها بحسب تجليد
 الكتاب: في الكتاب المجلّد من حافته اليمنى (العربي، والياباني العمودي) وجه
 الورقة هو الصفحة اليسرى. والمستند الذي يبدأ في منتصف كتاب
-(`pageIndexOffset`) يقرن صفحاته كما يقرنها الكتاب. تلائم `'fit-width'`
-و`'fit-page'` صفحتين متقابلتين، وينتقل Page Up وPage Down صفحتين متقابلتين
-في كل مرة، ويحمل عنصر كل صفحة `data-side`. وتغيّره
-`viewer.setOptions({ spread })` على عارض حيّ، مع إبقاء الموضع الظاهر.
+(`pageIndexOffset`) يقرن صفحاته كما يقرنها الكتاب، والصفحة الأخيرة التي لا
+قرينة لها تقف وحدها. تلائم `'fit-width'` و`'fit-page'` صفحتين متقابلتين، وينتقل
+Page Up وPage Down صفحتين متقابلتين في كل مرة، ويحمل عنصر كل صفحة `data-side`
+(`left` أو `right`). ومع `trim` تلتقي الصفحات المقصوصة عند الكعب؛ ومن دونه،
+تلتقي الأوراق كاملة. ويعمل التحديد ومؤشر الكتابة و`goToPage` ودوال الإظهار
+والإحداثيات صفحةً صفحة، كما في العمود. وتغيّره `viewer.setOptions({ spread })`
+على عارض حيّ، مع إبقاء الموضع الظاهر.
 
 ## التحديد بيد النظام المضيف
 
 للنظام المضيف أن يرفض ما يطلبه المؤشر والمفاتيح أو أن يتولّاه. كل تغيير في
-التحديد هو أولًا `selectionrequest`، وترفضه `preventDefault()`. ومع
-`controlledSelection: true` لا يغيّر العارض التحديد بنفسه أبدًا، ويجيب
-النظام المضيف عن كل طلب:
+التحديد هو أولًا `selectionrequest`، مع `anchor` و`focus` و`range` المطلوبة؛
+وترفضه `preventDefault()`. ومع `controlledSelection: true` لا يغيّر العارض
+التحديد بنفسه أبدًا، ويجيب النظام المضيف عن كل طلب:
 
 ```js
 const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
 viewer.on('selectionrequest', (e) => {
-  if (isLocked(e.focus)) return;      // لا يُحدَّد شيء
+  if (isLocked(e.focus)) return;      // قاعدة النظام المضيف نفسه: لا يُحدَّد شيء
   viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
 });
 ```
 
-يصل `pointerdown` و`dblclick` قبل أن يتصرّف العارض بالضغطة،
-و`preventDefault()` عليهما تجعل الضغطة للنظام المضيف وحده.
+يصل `pointerdown` و`dblclick` قبل أن يتصرّف العارض بالضغطة. و`preventDefault()`
+على `pointerdown` تجعل الضغطة للنظام المضيف وحده: لا يبدأ العارض أي تحديد ولا
+يضع مؤشر كتابة. وعلى `dblclick` تترك التحديد كما هو بدل أن تأخذ الكلمة. وتعيد
+`setSelection(range, { silent: true })` تحديدًا خاصًا بالنظام المضيف من غير حدث.
 
 ## طبقات النظام المضيف
 
 ترسم الطبقة فوق الصفحات ما يملكه النظام المضيف: دبابيس التعليقات، ومؤشر
 أحد المتعاونين، ومربّعات تطابق من ذاكرة الترجمة.
 
-```js
+```jsx
+import { createRoot } from 'react-dom/client';
+
 viewer.addLayer({
   id: 'pins',
   // على Canvas بوحدة px الصفحة، فوق العلامات
   paint(ctx, { pageIndex, page }) {
-    for (const c of commentsOn(pageIndex)) {
+    for (const c of commentsOn(pageIndex)) { // بيانات النظام المضيف نفسه
       ctx.fillStyle = c.color;
       ctx.beginPath();
       ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
@@ -468,25 +310,25 @@ viewer.addLayer({
 });
 ```
 
-تعمل `mount` حين تدخل الصفحة نافذة الرسم، وتعمل القيمة التي تعيدها حين
-تخرج منها، فلا يحمل كتاب طويل أبدًا DOM النظام المضيف إلا على بضع صفحات.
-وتعيد `refreshLayers()` رسم الطبقات وتركيبها بعد أن تتغيّر بيانات النظام
-المضيف.
+تعمل `mount` حين تدخل الصفحة نافذة الرسم، وتعمل الدالة التي تعيدها حين تخرج
+منها، فلا يحمل كتاب طويل أبدًا DOM النظام المضيف إلا على بضع صفحات. وتعيد
+`refreshLayers()` رسم الطبقات وتركيبها بعد أن تتغيّر بيانات النظام المضيف. وتجيب
+`addLayer` بدالة تزيل الطبقة؛ والطبقة المضافة بـ`id` طبقة أخرى تحلّ محلّها.
 
 الطبقة التي لها دالة `update(element, info)` تُركَّب مرة واحدة لكل صفحة:
 حيث كان العارض سيركّبها من جديد (صفحة تغيّرت، أو علامات جديدة، أو
 `refreshLayers()`، أو تكبير) يستدعي `update` بالعنصر نفسه، فيحتفظ ما بنته
 الطبقة هناك بحالته وبتركيز لوحة المفاتيح. ويعطي `space: 'screen'` تركيبًا
-وحدات CSS px فيه هي px الشاشة، لعلامات ذات حجم ثابت. والضغطة على ما ركّبته
-طبقة هي للطبقة نفسها، ولا يبدأ العارض منها أي تحديد إلا إذا قالت الطبقة
-`passPointer: true`.
+وحدات CSS px فيه هي px الشاشة، لعلامات ذات حجم ثابت؛ ضع الأشياء فيه بـ`info.zoom`
+و`info.inset`. والضغطة على ما ركّبته طبقة هي للطبقة نفسها، ولا يبدأ العارض منها
+أي تحديد إلا إذا قالت الطبقة `passPointer: true`.
 
 ## لوحة المفاتيح وقارئات الشاشة
 
 - العارض منطقة قابلة للتركيز اسمها من `labels.viewer`؛ وكل صفحة اسمها «Page 3 of 41».
-- ينتقل Page Up وPage Down صفحة إلى الخلف وإلى الأمام، وHome وEnd إلى الصفحة الأولى والأخيرة؛ ويكبّر Ctrl أو ⌘ مع + و− ويصغّر (`zoomKeys`).
+- ينتقل Page Up وPage Down صفحة إلى الخلف وإلى الأمام (صفحتين متقابلتين مع الصفحات المتقابلة)، وHome وEnd إلى الصفحة الأولى والأخيرة؛ ويكبّر Ctrl أو ⌘ مع + بمعامل 1.25 ويصغّر مع − بمعامل 0.8 (`zoomKeys`).
 - مع `caret` أو `editable` تحرّك المفاتيح مؤشر الكتابة كما في حقل نص؛ انظر [التحرير على الصفحة](/ar/docs/integration-editing#مؤشر-الكتابة-ومفاتيحه).
-- يمسح Escape التحديد؛ وينقل Shift مع ← و→ طرفه حرفًا واحدًا.
+- يطوي Escape التحديد إلى طرفه المتحرّك؛ وينقل Shift مع ← و→ طرفه حرفًا واحدًا.
 - كل علامة زرّ فوق كلماتها، باسم مثل «Replacement: young bees»، ضمن ترتيب التنقّل بالمفتاح Tab؛ ويطلق Enter أو Space الحدث `annotationclick`.
 - يُعلَن التحديد في منطقة حيّة («13 characters selected»).
 
@@ -495,6 +337,7 @@ viewer.addLayer({
 ```js
 createViewer(el, {
   document: doc,
+  markdown,
   labels: {
     viewer: 'Páginas del libro',
     page: 'Página {n} de {count}',
@@ -504,6 +347,13 @@ createViewer(el, {
   },
 });
 ```
+
+النظام المضيف الذي يضع العارض داخل معلَم خاص به يضبط `landmark: false`، والذي له
+ترتيب تركيز خاص به يضبط `focusable: false`: وتبقى الضغطة تعطي العارض التركيز،
+وتبقى العلامات محطات لمفتاح Tab. ويترك `zoomKeys: false`
+الضغط على Ctrl أو ⌘ مع + و− للمتصفح؛ ويكبّر `zoomWheel: true` حول المؤشر بـCtrl أو ⌘ مع العجلة، أو بالقرص
+بإصبعين على لوحة اللمس. وفي [الإنتاج](/ar/docs/integration-production#إمكانية-الوصول)
+قائمة تحقّق لصفحة النظام المضيف كلها.
 
 ## المظهر
 
@@ -545,20 +395,32 @@ createViewer(el, {
   </tbody>
 </table>
 
+تدخل ورقة الأنماط إلى الصفحة في عنصر `<style>` أول مرة يُنشأ فيها عارض فيها.
+والصفحة التي تطلب سياسة أمان المحتوى فيها nonce للأنماط تمرّره في `nonce`.
+والنظام المضيف الذي يحمّل أنماطه بنفسه يضبط `injectStyles: false` ويستورد
+`postext-viewer/styles.css`، أو يضيف النص نفسه من المُصدَّر `viewerStyles`.
+والأصناف والسمات التي يضعها العارض على عناصره (`pv-page`، و`data-side`، و`pv-off`
+على مؤشر كتابة غير مرسوم) مذكورة تحت [الأنماط](/ar/docs/integration-viewer-reference#الأنماط).
+
+تعطي `pageAttributes(page, index)` عنصر الصفحة أصنافًا وسمات من النظام المضيف،
+تبقى من مستند إلى آخر، لصفحة ينسّقها النظام المضيف بنفسه (صفحة مقفلة للمراجعة،
+أو صفحة عليها تعليقات).
+
 ## React
 
 ```jsx
+import { useRef } from 'react';
 import { PostextViewer } from 'postext-viewer/react';
 
 function Proofs({ doc, markdown, marks, onComment }) {
-  const viewer = useRef(null);
+  const viewer = useRef(null); // مقبض العارض، وفيه كل الدوال
   return (
     <PostextViewer
       ref={viewer}
       document={doc}
       markdown={markdown}
       annotations={marks}
-      onSelect={({ range }) => range && onComment(range)}
+      onSelect={({ range, source }) => range && source !== 'api' && onComment(range)}
       onAnnotationClick={({ id }) => openThread(id)}
       style={{ height: '80vh' }}
     />
@@ -566,19 +428,58 @@ function Proofs({ doc, markdown, marks, onComment }) {
 }
 ```
 
-تتبع الخصائص (props) الخيارات والأحداث (`onSelect`، `onSelectionChange`،
-`onCaretChange`، `onSelectionRequest`، `onPointerDown`، `onDoubleClick`،
-`onClick`، `onHover`، `onAnnotationClick`، `onPageChange`، `onZoomChange`،
-`onScroll`، `onRender`، `onDocumentChange`، `onEdit`، `onError`). وتُطبَّق
-`document` و`markdown` و`annotations` و`zoom` و`layers` و`selection`
-والخيارات التي تقبلها `setOptions` على العارض الحيّ حين تتغيّر؛ ويمكن أن
-تكون المعالجات دوال جديدة في كل عرض. والمرجع (ref) هو مقبض العارض، وفيه كل
-الدوال المذكورة أعلاه. ومكوّن محرّر الصفحة هو `<PageEditor>` من
-`postext-viewer/editor/react`.
+تتبع الخصائص (props) الخيارات والأحداث (`onSelect` لـ`select`، و`onDoubleClick`
+لـ`dblclick`، وهكذا). والخاصية `document` الجديدة تُسلَّم إلى العارض مع الخصائص
+`markdown` و`annotations` و`selection` من العرض نفسه، في `setDocument` واحدة.
+وتُطبَّق الخيارات الأخرى التي تقبلها `setOptions` حين تتغيّر؛ وكذلك `zoom`
+و`layers`. ويمكن أن تكون المعالجات دوال جديدة في كل عرض. أبقِ `paintPage` ومصفوفة
+`layers` ثابتتين: فالدالة الجديدة تعيد رسم الصفحات، والمصفوفة الجديدة تعيد تركيب
+الطبقات. والخيارات التي تُقرأ مرة واحدة (`inputSurface`، `injectStyles`، `nonce`)
+هي التي في العرض الأول. ومكوّن محرّر الصفحة هو `<PageEditor>` من
+`postext-viewer/editor/react` (انظر [محرّر
+الصفحة](/ar/docs/integration-page-editor#react)).
+
+## أطر العمل الأخرى
+
+العارض DOM مجرّد، فيركّبه أي إطار عمل بالطريقة نفسها: أنشئه في الخطّاف الذي يعمل
+بعد أن تصير الحاوية في الصفحة، وسلّمه المستندات والعلامات الجديدة من حالة إطار
+العمل، واستدعِ `destroy()` في الخطّاف الذي يعمل عند فكّ التركيب. ويبيّن
+[البدء السريع](/ar/docs/integration-quick-start#أطر-العمل-الأخرى) ذلك في Vue
+وSvelte وAngular.
 
 ## من دون العارض
 
-النظام المضيف الذي يعرض الصفحات بطريقته (Canvas يرسمه أصلًا، أو صور
-الصفحات، أو كتاب ثلاثي الأبعاد) لا يحتاج إلى العارض: يعطي
-[النص على الصفحة](/ar/docs/integration-geometry) و[علامات التعليق](/ar/docs/integration-marks)
-الهندسة نفسها والعلامات نفسها في هيئة دوال.
+النظام المضيف الذي يعرض الصفحات بطريقته (Canvas يرسمه أصلًا، أو صور الصفحات، أو
+كتاب ثلاثي الأبعاد) لا يحتاج إلى العارض: يعطي [النص على الصفحة](/ar/docs/integration-geometry)
+و[علامات التعليق](/ar/docs/integration-marks) الهندسة نفسها والعلامات نفسها في
+هيئة استدعاءات، وتعرضها [تطبيقات القراءة والعارضات
+الأخرى](/ar/docs/integration-readers#في-عارض-خاص-بك) في عارض خاص بالتطبيق.
+
+## في دليل الوصفات
+
+<table>
+  <thead>
+    <tr>
+      <th>الوصفة</th>
+      <th>ما تعرضه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/ar/cookbook/book-in-a-page-viewer">كتاب في عارض صفحات: الصفحات والتكبير والتنقّل</a></td>
+      <td>شريط أدوات للنظام المضيف فيه التكبير وعدّاد صفحات يغذّيه <code>zoomchange</code> و<code>pagechange</code>، وتسميات بلغتين</td>
+    </tr>
+    <tr>
+      <td><a href="/ar/cookbook/selection-as-markdown-range">حدِّد على الصفحة واقرأ نطاق Markdown ونصّه</a></td>
+      <td>ما يعطيه <code>select</code>، معروضًا مقابل ملف Markdown</td>
+    </tr>
+    <tr>
+      <td><a href="/ar/cookbook/margin-notes-with-popovers">ملاحظات في الهامش، ونافذة منبثقة تُوضع من إحداثيات الصفحة</a></td>
+      <td>علامات الملاحظات وبطاقة توضع بـ<code>rangeRects</code> و<code>pageToClient</code></td>
+    </tr>
+    <tr>
+      <td><a href="/ar/cookbook/two-carets-on-one-page">مؤشرا كتابة على صفحة واحدة</a></td>
+      <td>مؤشر كتابة لكاتب آخر ترسمه طبقة من طبقات النظام المضيف</td>
+    </tr>
+  </tbody>
+</table>

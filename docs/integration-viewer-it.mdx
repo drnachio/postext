@@ -3,18 +3,24 @@
 export const metadata = {
   title: 'Integrazione: il visualizzatore di pagine',
   sidebarTitle: 'Visualizzatore di pagine',
-  description: 'postext-viewer: un visualizzatore da incorporare che mostra le pagine, riporta selezioni e clic come intervalli e offset del Markdown, disegna i segni di annotazione, dà all’applicazione ospite livelli sopra ogni pagina e converte tra coordinate di pagina e di schermo; con un componente React',
+  description: 'Una guida a postext-viewer: createViewer in una pagina dell’applicazione ospite, le sue dimensioni nel layout dell’applicazione ospite, la finestra di disegno e la sua memoria, le opzioni e gli eventi principali, nuove impaginazioni con setDocument, pagine affiancate, una selezione controllata dall’applicazione ospite, livelli dell’applicazione ospite, tastiera e lettori di schermo, stili, il componente React e altri framework',
   lang: 'it',
-  lastUpdated: '2026-12-06',
-  readingTime: '12 min',
-  order: 60,
+  lastUpdated: '2026-12-07',
+  readingTime: '13 min',
+  order: 62,
   parent: 'integration',
   plainSummary: "Questa pagina è per gli sviluppatori. Presenta un visualizzatore già pronto che mette le pagine di un libro dentro una pagina web con una sola chiamata. Si può scorrere, ingrandire e selezionare parole, e il sistema sa quali parole del testo sono state scelte. Il sistema può disegnare i propri segni sulle pagine e posarci sopra i propri pulsanti. Il visualizzatore funziona anche da tastiera e con i lettori di schermo.",
 };
 
 # Il visualizzatore di pagine
 
-**`postext-viewer` mostra le pagine e parla per intervalli del Markdown: che cosa è stato selezionato, che cosa è stato premuto, dove va un segno.**
+**`postext-viewer` mostra le pagine di un documento impaginato e riporta tutto in intervalli del Markdown: che cosa è stato selezionato, che cosa è stato premuto, dove va un segno.**
+
+Questa pagina è la guida: come mettere il visualizzatore in una pagina
+dell’applicazione ospite e come funzionano le sue parti. Il [Riferimento del
+visualizzatore](/it/docs/integration-viewer-reference) elenca ogni opzione,
+evento, metodo e tipo. Per partire da un progetto vuoto, segui l’[Avvio
+rapido](/it/docs/integration-quick-start).
 
 ```sh
 npm install postext postext-viewer
@@ -28,356 +34,220 @@ const doc = buildDocument({ markdown }, config);
 const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
 
 viewer.on('select', ({ range, text }) => {
-  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+  if (range) console.log(range, text); // { start: 36, end: 49 } 'hives at dawn'
 });
 ```
 
-Il visualizzatore riempie il suo contenitore: dai un’altezza al contenitore.
-Mostra le pagine in una colonna che scorre e le disegna con
-`renderPageToCanvas` alla dimensione a cui sono mostrate, moltiplicata per il
-rapporto di pixel dello schermo. Vengono disegnate solo le pagine visibili e
-due per lato (`overscan`); le pagine più lontane restituiscono la memoria,
-così un libro di 600 pagine costa qualche pagina di canvas.
+`createViewer(container, options)` aggiunge un elemento al contenitore e
+restituisce subito l’handle del visualizzatore. Le prime pagine vengono
+disegnate nel frame di animazione successivo, quindi i gestori aggiunti
+subito dopo la chiamata ricevono il primo `render`, il primo `zoomchange` e
+il primo `pagechange`.
 
-Come per `renderPage`, carica i font e registra le immagini che il documento
-usa prima che il visualizzatore disegni (`document.fonts.load`,
-`registerResourceImage`).
+Il visualizzatore disegna con `renderPageToCanvas` di `postext`. Come per
+qualunque disegno, carica i font e registra le immagini che il documento usa
+prima che il visualizzatore disegni (`document.fonts.load`,
+`registerResourceImage`, oppure `loadBundleFonts` e `registerBundleImages`
+per un pacchetto). Un’immagine o un font che arriva più tardi si disegna con
+`viewer.repaint()`. [Caricare i
+libri](/it/docs/integration-books#font-e-immagini) tratta questo passaggio.
+
+Il visualizzatore non conserva record. I segni che disegna, la selezione che
+mostra e il testo da cui è stato impaginato li dà l’applicazione ospite, ed è
+l’applicazione ospite a decidere che cosa significa una selezione o una
+pressione.
 
 <CodePenExample name="viewer-basics" title="Postext · un visualizzatore di pagine da incorporare" description="Seleziona del testo sulle pagine, aggiungi un’evidenziazione o una nota ed elencale, con postext-viewer." height={640} />
 
+## Dimensioni e posizione
+
+Il visualizzatore riempie il suo contenitore. Il suo elemento
+(`.postext-viewer`) ha `width: 100%` e `height: 100%`, e le pagine scorrono
+al suo interno, quindi il contenitore ha bisogno di un’altezza dal layout
+dell’applicazione ospite. Un contenitore la cui altezza viene solo dal
+contenuto non ha nessuna altezza, e il visualizzatore non mostra nulla.
+
+Tre layout comuni:
+
+```css
+/* Un’area fissa della pagina */
+#pages { height: 80vh; }
+
+/* Una barra degli strumenti sopra le pagine, le pagine prendono il resto della finestra */
+.proofs { display: flex; flex-direction: column; height: 100vh; }
+.proofs > .toolbar { flex: none; }
+.proofs > #pages { flex: 1; min-height: 0; }
+
+/* Un pannello laterale accanto alle pagine in una griglia */
+.desk { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+.desk > #pages { min-height: 0; }
+```
+
+`min-height: 0` conta in una colonna flex e in una griglia: senza di esso
+l’elemento cresce fino al suo contenuto e lo scorrimento proprio del
+visualizzatore non comincia mai.
+
+Il visualizzatore osserva la dimensione del suo riquadro. Con
+`zoom: 'fit-width'` (il valore predefinito) o `'fit-page'`, le pagine
+seguono il riquadro quando cambia dimensione: lo zoom cambia, `zoomchange`
+scatta con `source: 'resize'`, e il testo in cima alla vista resta lì. Uno
+zoom numerico tiene le pagine alla loro dimensione, e le pagine più larghe
+del riquadro scorrono di lato. `'fit-width'` adatta la pagina più larga,
+meno il `gap` (16 px CSS per impostazione predefinita) per lato;
+`'fit-page'` adatta anche l’intera pagina più alta.
+
+Le pagine scorrono dentro il visualizzatore, non nella pagina
+dell’applicazione ospite: `viewer.scrollElement` è l’elemento che scorre. Il
+suo scorrimento non passa alla pagina dell’applicazione ospite quando arriva
+agli estremi (`overscroll-behavior: contain`). L’evento `scroll` e
+`scrollPosition` dicono dove si trova la vista (vedi [il
+riferimento](/it/docs/integration-viewer-reference#metodi-e-proprietà)).
+
+Dai al visualizzatore un contenitore tutto suo: il visualizzatore aggiunge il
+proprio elemento dopo qualunque cosa il contenitore contenga.
+`viewer.destroy()` rimuove l’elemento e libera ogni canvas; un’applicazione
+ospite che toglie il contenitore dalla propria pagina la chiama prima.
+
+## La finestra di disegno
+
+Un libro lungo richiederebbe più memoria di quella che un browser concede a
+una scheda se si disegnassero tutte le pagine. Il visualizzatore disegna solo
+le pagine vicine alla vista: quelle visibili, e `overscan` pagine (2 per
+impostazione predefinita) per lato. Una pagina che esce da quella finestra
+restituisce i suoi canvas e ciò che i livelli dell’applicazione ospite vi
+hanno montato. Un libro di 600 pagine costa la stessa memoria di canvas di un
+capitolo di 6 pagine.
+
+Ogni pagina disegnata contiene due canvas della dimensione a cui è mostrata,
+moltiplicata per il rapporto di pixel dello schermo: il disegno, e i segni
+con la selezione e i livelli `paint` dell’applicazione ospite. Un canvas
+costa 4 byte per pixel del dispositivo. Una pagina mostrata larga 800 px CSS e
+alta 1.130 px CSS su uno schermo con rapporto di pixel 2 ha due canvas di
+1.600 × 2.260 px del dispositivo, circa 14,5 MB ciascuno. Con due pagine
+visibili e `overscan: 2`, si disegnano sei pagine: circa 170 MB. Ingrandire
+fa crescere la cifra con il quadrato dello zoom.
+
+Per spendere meno:
+
+- `overscan: 1` o `0` disegna meno pagine oltre la vista. Le pagine che
+  entrano nella vista vengono allora disegnate al loro arrivo, e uno
+  scorrimento veloce può vederle come una pagina vuota per un frame.
+- `zoom: 'fit-width'` in un riquadro stretto tiene piccoli i canvas;
+  un’applicazione ospite che offre uno zoom alto può abbassare `maxZoom`
+  (8 per impostazione predefinita).
+- `setOptions({ overscan })` cambia la finestra su un visualizzatore già
+  attivo.
+
+L’ordine di disegno segue ciò che la persona vede. In ogni frame si disegnano
+prima le pagine visibili (prima ancora la pagina su cui finisce la
+selezione), poi le pagine oltre la vista finché durano circa 8 ms del frame;
+il resto aspetta i frame successivi. Dopo uno zoom le pagine visibili vengono
+disegnate subito alla nuova dimensione, le altre nei frame successivi. Nelle
+misure del repository (Chrome 158, Apple M4) una pagina cambiata di un
+capitolo di 27 pagine è stata disegnata in 1,1 ms; i
+[tempi](/it/docs/integration-page-editor#tempi) elencano gli altri.
+
 ## Opzioni
 
-<table>
-  <thead>
-    <tr>
-      <th>Opzione</th>
-      <th>Predefinito</th>
-      <th>Che cosa fa</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>document</code></td>
-      <td></td>
-      <td>Il documento impaginato.</td>
-    </tr>
-    <tr>
-      <td><code>markdown</code></td>
-      <td></td>
-      <td>Il Markdown da cui è stato impaginato: serve per le parole al doppio clic, il testo selezionato e la copia.</td>
-    </tr>
-    <tr>
-      <td><code>annotations</code></td>
-      <td><code>[]</code></td>
-      <td>Segni di <code>postext/annotate</code>.</td>
-    </tr>
-    <tr>
-      <td><code>zoom</code></td>
-      <td><code>'fit-width'</code></td>
-      <td>Un numero (px CSS per px di pagina), <code>'fit-width'</code> o <code>'fit-page'</code>.</td>
-    </tr>
-    <tr>
-      <td><code>minZoom</code>, <code>maxZoom</code></td>
-      <td>0.1, 8</td>
-      <td>Limiti di uno zoom numerico.</td>
-    </tr>
-    <tr>
-      <td><code>gap</code></td>
-      <td>16</td>
-      <td>Px CSS tra le pagine e attorno.</td>
-    </tr>
-    <tr>
-      <td><code>trim</code></td>
-      <td><code>false</code></td>
-      <td>Mostra le pagine rifilate, senza abbondanza né segni di taglio. Le coordinate restano quelle del foglio.</td>
-    </tr>
-    <tr>
-      <td><code>spread</code></td>
-      <td><code>'none'</code></td>
-      <td><code>'facing'</code> mostra le doppie pagine del libro, due pagine una accanto all’altra (vedi <a href="#pagine-affiancate">Pagine affiancate</a>).</td>
-    </tr>
-    <tr>
-      <td><code>selectable</code></td>
-      <td><code>true</code></td>
-      <td>Se un trascinamento seleziona il testo.</td>
-    </tr>
-    <tr>
-      <td><code>caret</code></td>
-      <td><code>false</code></td>
-      <td>Un cursore sulla pagina, mosso da un clic e dai tasti dei campi di testo della piattaforma (vedi <a href="/it/docs/integration-editing#il-cursore-e-i-suoi-tasti">Modifica sulla pagina</a>).</td>
-    </tr>
-    <tr>
-      <td><code>editable</code>, <code>composition</code>, <code>inputSurface</code></td>
-      <td><code>false</code>, <code>'steps'</code>, <code>'auto'</code></td>
-      <td>Le pagine accettano testo, comunicato come eventi <code>edit</code> (vedi <a href="/it/docs/integration-editing">Modifica sulla pagina</a>).</td>
-    </tr>
-    <tr>
-      <td><code>controlledSelection</code></td>
-      <td><code>false</code></td>
-      <td>La selezione la tiene l’applicazione ospite (vedi <a href="#la-selezione-in-mano-allapplicazione-ospite">più sotto</a>).</td>
-    </tr>
-    <tr>
-      <td><code>clickDistance</code></td>
-      <td>4</td>
-      <td>Fino a che distanza dal punto in cui è cominciata, in px CSS, una pressione può essere rilasciata ed essere ancora un <code>click</code>.</td>
-    </tr>
-    <tr>
-      <td><code>overscan</code></td>
-      <td>2</td>
-      <td>Pagine disegnate oltre quelle visibili, per lato.</td>
-    </tr>
-    <tr>
-      <td><code>render</code></td>
-      <td></td>
-      <td>Opzioni per <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>…).</td>
-    </tr>
-    <tr>
-      <td><code>geometry</code></td>
-      <td></td>
-      <td><code>&#123; ownChapter &#125;</code> per un capitolo di un libro (vedi <a href="/it/docs/integration-geometry#capitoli-e-libri">Il testo sulla pagina</a>).</td>
-    </tr>
-    <tr>
-      <td><code>marks</code></td>
-      <td></td>
-      <td>Opzioni per <code>layoutAnnotations</code> (<code>fontFamily</code>, <code>noteSide</code>, <code>paper</code>…).</td>
-    </tr>
-    <tr>
-      <td><code>layers</code></td>
-      <td><code>[]</code></td>
-      <td>Livelli dell’applicazione ospite, dal basso verso l’alto.</td>
-    </tr>
-    <tr>
-      <td><code>labels</code></td>
-      <td>inglese</td>
-      <td>Ciò che il visualizzatore annuncia e nomina, nella lingua dell’applicazione ospite.</td>
-    </tr>
-    <tr>
-      <td><code>copyText</code></td>
-      <td>il Markdown</td>
-      <td><code>(range, markdown) =&gt; string</code>: che cosa mette negli appunti una copia.</td>
-    </tr>
-    <tr>
-      <td><code>paintPage</code></td>
-      <td><code>renderPageToCanvas</code></td>
-      <td><code>(page, doc, canvas, options)</code>: la funzione con cui l’applicazione ospite disegna da sé una pagina.</td>
-    </tr>
-    <tr>
-      <td><code>pageAttributes</code></td>
-      <td></td>
-      <td><code>(page, index)</code> restituisce gli attributi per l’elemento di una pagina (<code>class</code>, <code>data-…</code>), mantenuti da un documento all’altro.</td>
-    </tr>
-    <tr>
-      <td><code>landmark</code>, <code>focusable</code></td>
-      <td><code>true</code></td>
-      <td>Il visualizzatore è una regione con un nome e una tappa del tasto Tab. Falso per un’applicazione ospite che lo mette dentro un landmark o un ordine di focus propri.</td>
-    </tr>
-    <tr>
-      <td><code>zoomKeys</code>, <code>zoomWheel</code></td>
-      <td><code>true</code>, <code>false</code></td>
-      <td>Ctrl o ⌘ con + e − cambiano lo zoom mentre il visualizzatore ha il focus; Ctrl o ⌘ con la rotellina, o un pizzico, cambiano lo zoom attorno al puntatore.</td>
-    </tr>
-    <tr>
-      <td><code>injectStyles</code>, <code>nonce</code></td>
-      <td><code>true</code></td>
-      <td>Il visualizzatore aggiunge il suo foglio di stile in un elemento <code>&lt;style&gt;</code>, con quel nonce. Falso per un’applicazione ospite che carica da sé <code>postext-viewer/styles.css</code>.</td>
-    </tr>
-  </tbody>
-</table>
+`createViewer` accetta un unico oggetto di opzioni. Quelle che
+un’applicazione ospite imposta più spesso:
 
-`viewer.setOptions(options)` ne cambia la maggior parte su un visualizzatore
-già attivo e rifà solo ciò che il cambiamento richiede: `selectable`,
-`caret`, `editable`, `composition`, `controlledSelection`, `clickDistance`,
-`render`, `paintPage`, `labels`, `geometry`, `marks`, `trim`, `gap`,
-`overscan`, `copyText`, `minZoom`, `maxZoom`, `pageAttributes`, `landmark`,
-`focusable`, `zoomKeys`, `zoomWheel` e `spread`.
+- `document` e `markdown`: il documento impaginato e il Markdown da cui è
+  stato impaginato. Senza il Markdown il visualizzatore mostra comunque le
+  pagine, ma un doppio clic non seleziona nessuna parola, gli eventi portano
+  un `text` vuoto e una copia non mette nulla negli appunti.
+- `annotations`: i segni da disegnare, da `postext/annotate` (vedi [Segni di
+  annotazione](/it/docs/integration-marks)).
+- `zoom` (`'fit-width'`, `'fit-page'` o un numero di px CSS per px di
+  pagina), `minZoom` e `maxZoom` (0,1 e 8), `gap` (16) e `trim` (pagine
+  mostrate senza abbondanza né segni di taglio; le coordinate restano quelle
+  del foglio).
+- `spread: 'facing'` per le doppie pagine del libro (vedi [Pagine
+  affiancate](#pagine-affiancate)).
+- `selectable` (true), `caret` (false), `controlledSelection` (false): che
+  cosa fanno con la selezione un trascinamento, un clic e i tasti.
+- `editable`: le pagine accettano testo, comunicato come eventi `edit` (vedi
+  [Modifica sulla pagina](/it/docs/integration-editing)).
+- `layers`: i livelli propri dell’applicazione ospite sopra ogni pagina (vedi
+  [Livelli dell’applicazione ospite](#livelli-dellapplicazione-ospite)).
+- `labels`: ciò che il visualizzatore nomina e annuncia, nella lingua
+  dell’applicazione ospite.
+- `render`, `marks` e `geometry`: opzioni passate a `renderPageToCanvas`,
+  `layoutAnnotations` e alle chiamate di geometria. `geometry: { ownChapter }`
+  serve per un capitolo di un libro le cui pagine portano testo dei capitoli
+  vicini (vedi [I capitoli di un
+  libro](/it/docs/integration-books#i-capitoli-di-un-libro)).
+- `injectStyles` e `nonce`: come entra nella pagina il foglio di stile (vedi
+  [Aspetto](#aspetto)).
+
+La maggior parte delle opzioni cambia su un visualizzatore già attivo con
+`viewer.setOptions(options)`, che rifà solo ciò che il cambiamento richiede:
+`render` e `paintPage` disegnano di nuovo le pagine, `trim`, `gap`,
+`minZoom`, `maxZoom` e `spread` dispongono di nuovo le pagine e tengono in
+vista il punto mostrato, `geometry` e `marks` dispongono di nuovo i segni e
+la selezione. Un’opzione data con il valore che ha già non fa nulla, e
+`render`, `labels`, `geometry` e `marks` si confrontano per contenuto, quindi
+un’applicazione ospite può passare ogni volta un oggetto nuovo. Il documento,
+il Markdown, i segni, lo zoom e i livelli hanno metodi propri (`setDocument`,
+`setMarkdown`, `setAnnotations`, `setZoom`, `addLayer`). `inputSurface`,
+`injectStyles` e `nonce` si leggono una volta sola, quando si crea il
+visualizzatore.
+
+Il [riferimento](/it/docs/integration-viewer-reference#opzioni) dà ogni
+opzione con il suo tipo, il suo valore predefinito e se `setOptions` la
+accetta.
 
 ## Eventi
 
-`viewer.on(type, handler)` restituisce una funzione che rimuove il gestore.
+`viewer.on(type, handler)` aggiunge un gestore e restituisce una funzione che
+lo rimuove. Gli eventi che un’applicazione ospite ascolta più spesso:
 
-<table>
-  <thead>
-    <tr>
-      <th>Evento</th>
-      <th>Quando</th>
-      <th>Porta</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>selectionchange</code></td>
-      <td>La selezione è cambiata, anche durante un trascinamento.</td>
-      <td><code>range</code> (o <code>null</code>), <code>text</code>, <code>rects</code></td>
-    </tr>
-    <tr>
-      <td><code>select</code></td>
-      <td>È stata fatta una selezione: puntatore rilasciato, doppio clic su una parola, Maiusc + freccia.</td>
-      <td>lo stesso</td>
-    </tr>
-    <tr>
-      <td><code>caretchange</code></td>
-      <td>Il cursore si è spostato: una pressione, un tasto, <code>setCaret</code>, un nuovo documento.</td>
-      <td><code>caret</code> (<code>anchor</code>, <code>focus</code>, <code>affinity</code>, o <code>null</code>), <code>source</code>, <code>rect</code></td>
-    </tr>
-    <tr>
-      <td><code>selectionrequest</code></td>
-      <td>La persona chiede un’altra selezione; non è ancora cambiato nulla.</td>
-      <td><code>anchor</code>, <code>focus</code>, <code>affinity</code>, <code>range</code>, <code>text</code>, <code>source</code>, <code>final</code>, <code>preventDefault()</code></td>
-    </tr>
-    <tr>
-      <td><code>pointerdown</code>, <code>dblclick</code></td>
-      <td>Una pressione e un doppio clic, prima che il visualizzatore agisca.</td>
-      <td>lo stesso di <code>click</code>, con <code>clicks</code> e <code>preventDefault()</code>; un doppio clic ha anche il <code>range</code> della parola</td>
-    </tr>
-    <tr>
-      <td><code>click</code></td>
-      <td>Una pressione su una pagina, rilasciata entro <code>clickDistance</code>.</td>
-      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (px di pagina), <code>offset</code>, <code>nearestOffset</code> (per un punto fuori dal testo), <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (identificatori, prima quello in cima), <code>originalEvent</code></td>
-    </tr>
-    <tr>
-      <td><code>hover</code></td>
-      <td>Il puntatore è passato su un altro blocco o su altri segni.</td>
-      <td>lo stesso di <code>click</code></td>
-    </tr>
-    <tr>
-      <td><code>annotationclick</code></td>
-      <td>È stato premuto un segno, con il puntatore o con la tastiera.</td>
-      <td><code>id</code>, <code>annotation</code>, <code>pageIndex</code>, <code>originalEvent</code></td>
-    </tr>
-    <tr>
-      <td><code>pagechange</code></td>
-      <td>È cambiata la pagina più visibile.</td>
-      <td><code>pageIndex</code></td>
-    </tr>
-    <tr>
-      <td><code>zoomchange</code></td>
-      <td>È cambiato lo zoom.</td>
-      <td><code>zoom</code>, <code>source</code> (<code>'keyboard'</code>, <code>'wheel'</code>, <code>'api'</code>, <code>'resize'</code>)</td>
-    </tr>
-    <tr>
-      <td><code>scroll</code></td>
-      <td>La vista è stata fatta scorrere, da qualunque cosa.</td>
-      <td><code>scrollTop</code>, <code>scrollLeft</code>, <code>position</code>, <code>set</code> (vero quando risponde a un’assegnazione di <code>scrollPosition</code>)</td>
-    </tr>
-    <tr>
-      <td><code>render</code></td>
-      <td>È stata disegnata una pagina.</td>
-      <td><code>pageIndex</code></td>
-    </tr>
-    <tr>
-      <td><code>documentchange</code></td>
-      <td>È stato impostato un nuovo documento.</td>
-      <td><code>document</code>, e gli indici di pagina <code>kept</code>, <code>repainted</code>, <code>added</code>, <code>removed</code></td>
-    </tr>
-    <tr>
-      <td><code>edit</code></td>
-      <td>La persona ha digitato, cancellato, incollato o chiesto un formato (<code>editable</code>).</td>
-      <td>vedi <a href="/it/docs/integration-editing#la-superficie-di-input-e-levento-edit">Modifica sulla pagina</a></td>
-    </tr>
-    <tr>
-      <td><code>error</code></td>
-      <td>Il disegno di una pagina o un livello ha lanciato un errore; le altre pagine e gli altri livelli proseguono.</td>
-      <td><code>pageIndex</code>, <code>error</code>, <code>layer</code></td>
-    </tr>
-  </tbody>
-</table>
-
-Le prime pagine vengono disegnate nel frame successivo a `createViewer`,
-quindi i gestori aggiunti subito dopo ricevono il primo `render` e il primo
-`pagechange`.
+- `select`: è stata fatta una selezione (puntatore rilasciato, doppio clic su
+  una parola, Maiusc con una freccia) o è stata tolta. Porta `range` (o
+  `null`), `text`, `rects` sulle pagine, `anchor` e `focus`, e `source`:
+  `'pointer'`, `'keyboard'`, o `'api'` quando l’ha causata il `setSelection`
+  dell’applicazione ospite stessa.
+- `selectionchange`: ogni cambiamento della selezione, anche durante un
+  trascinamento.
+- `click` e `hover`: una pressione rilasciata entro `clickDistance` (4 px
+  CSS), e il puntatore che passa su un altro blocco o su altri segni. Entrambi
+  portano la pagina, il punto in px di pagina, l’`offset` del Markdown che sta
+  sotto, il `blockId`, gli id dei segni che stanno sotto e `nearestOffset`
+  per un punto fuori dal testo.
+- `annotationclick`: è stato premuto un segno, con il puntatore o con Invio o
+  Spazio sulla sua tappa della tastiera. Porta l’`id` del segno e il segno.
+- `pagechange` e `zoomchange`: per il contatore di pagine e il campo dello
+  zoom di una barra degli strumenti.
+- `documentchange`: che cosa ha fatto un `setDocument` a ogni pagina.
+- `error`: il disegno di una pagina o un livello ha lanciato un errore. La
+  pagina resta vuota, le altre pagine e gli altri livelli proseguono, e
+  `repaint(pageIndex)` ci riprova.
 
 Una selezione trasformata in commento, tutto il lato dell’applicazione
 ospite:
 
 ```js
-viewer.on('select', async ({ range }) => {
-  if (!range) return;
-  const body = prompt('Comment');
+import { textAnchor } from 'postext/annotate';
+
+viewer.on('select', async ({ range, source }) => {
+  if (!range || source === 'api') return; // nulla di selezionato, o la chiamata propria dell’applicazione ospite
+  const body = prompt('Commento');
   if (!body) return;
   const anchor = textAnchor(markdown, range);
   const saved = await api.createComment({ chapter, anchor, body }); // l’API propria dell’applicazione ospite
   viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
   viewer.setSelection(null);
 });
-viewer.on('annotationclick', ({ id }) => openThread(id));
+viewer.on('annotationclick', ({ id }) => openThread(id)); // il pannello proprio dell’applicazione ospite
 ```
 
-## Metodi
+`viewer.setSelection(null)` fa scattare di nuovo `select`, con
+`range: null` e `source: 'api'`; la prima riga del gestore lo lascia
+passare.
 
-<table>
-  <thead>
-    <tr>
-      <th>Metodo</th>
-      <th>Che cosa fa</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>setDocument(doc, options?)</code></td>
-      <td>Mostra una nuova impaginazione, mantenendo le pagine che non sono cambiate (vedi <a href="#una-nuova-impaginazione">Una nuova impaginazione</a>). <code>setDocument(doc, markdown?)</code> funziona come prima.</td>
-    </tr>
-    <tr>
-      <td><code>setMarkdown(md)</code></td>
-      <td>Cambia il Markdown senza una nuova impaginazione.</td>
-    </tr>
-    <tr>
-      <td><code>setAnnotations(list)</code>, <code>annotations</code></td>
-      <td>Sostituisce i segni.</td>
-    </tr>
-    <tr>
-      <td><code>setSelection(range, options?)</code>, <code>selection</code></td>
-      <td>Seleziona da codice un intervallo, o un <code>anchor</code> e un <code>focus</code>; <code>null</code> toglie la selezione. <code>direction</code> dice quale estremo si muove, <code>silent</code> non emette alcun evento.</td>
-    </tr>
-    <tr>
-      <td><code>setCaret(offset)</code>, <code>caret</code></td>
-      <td>Posa il cursore, o seleziona tra un <code>anchor</code> e un <code>focus</code>; <code>null</code> lo toglie.</td>
-    </tr>
-    <tr>
-      <td><code>setOptions(options)</code></td>
-      <td>Cambia le opzioni sul visualizzatore già attivo.</td>
-    </tr>
-    <tr>
-      <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
-      <td>Cambia lo zoom tenendo in vista il punto mostrato.</td>
-    </tr>
-    <tr>
-      <td><code>goToPage(i)</code>, <code>pageIndex</code></td>
-      <td>Scorre fino a una pagina.</td>
-    </tr>
-    <tr>
-      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code>, <code>revealOffset(offset)</code></td>
-      <td>Fa scorrere un intervallo, un segno o un punto del testo finché è visibile. Falso quando non è in nessuna pagina. <code>&#123; block: 'nearest' &#125;</code> scorre solo quando è fuori vista; <code>'start'</code> e <code>'center'</code> dicono dove va a stare.</td>
-    </tr>
-    <tr>
-      <td><code>scrollPosition</code>, <code>scrollElement</code></td>
-      <td>Di quanto è scorsa la vista, come una pagina e una sua frazione: leggila da un visualizzatore e impostala su un altro, a qualsiasi zoom. E l’elemento che scorre.</td>
-    </tr>
-    <tr>
-      <td><code>repaint(pageIndex?)</code></td>
-      <td>Disegna di nuovo una pagina, o tutte le pagine disegnate: un’immagine o un font arrivati in ritardo.</td>
-    </tr>
-    <tr>
-      <td><code>rangeRects(range)</code></td>
-      <td><code>rangeRects</code> sul documento mostrato.</td>
-    </tr>
-    <tr>
-      <td><code>pageToClient(page, x, y)</code>, <code>clientToPage(x, y)</code></td>
-      <td>Da px di pagina a px della finestra e ritorno, per posizionare i popover.</td>
-    </tr>
-    <tr>
-      <td><code>pageElement(i)</code></td>
-      <td>L’elemento di una pagina.</td>
-    </tr>
-    <tr>
-      <td><code>addLayer(layer)</code>, <code>removeLayer(id)</code>, <code>refreshLayers()</code></td>
-      <td>Livelli dell’applicazione ospite.</td>
-    </tr>
-    <tr>
-      <td><code>destroy()</code></td>
-      <td>Rimuove il visualizzatore e libera i suoi canvas.</td>
-    </tr>
-  </tbody>
-</table>
+Il [riferimento](/it/docs/integration-viewer-reference#eventi) elenca ogni
+evento con ogni campo del suo contenuto e dice quali si possono rifiutare con
+`preventDefault()`.
 
 ## Una nuova impaginazione
 
@@ -396,10 +266,11 @@ viewer.setDocument(doc, {
 
 Una pagina che non è cambiata conserva il suo riquadro, il suo disegno, i
 suoi segni e ciò che i livelli dell’applicazione ospite vi hanno montato.
-Una pagina che è cambiata viene disegnata in un buffer e poi sostituita,
-così il vecchio disegno resta visibile finché il nuovo non è pronto e nessun
-frame è vuoto. Il Markdown, la selezione e i segni dati con il documento
-vengono applicati nella stessa passata e disegnati una volta sola.
+Una pagina che è cambiata viene disegnata su un canvas a parte e poi
+sostituita, così il vecchio disegno resta visibile finché il nuovo non è
+pronto e nessun frame è vuoto. Il Markdown, la selezione e i segni dati con
+il documento vengono applicati nella stessa passata e disegnati una volta
+sola.
 
 Lo scorrimento resta dov’era: lo stesso punto della stessa pagina sotto lo
 stesso pixel e, quando sopra la vista sono state aggiunte o tolte pagine, il
@@ -409,14 +280,20 @@ visibile, come faceva il visualizzatore prima della 0.3.
 
 Una build del worker con una `tapesKey` restituisce gli stessi oggetti
 pagina per le pagine che una modifica non ha toccato, e il visualizzatore le
-mantiene senza guardarci dentro. Un’applicazione ospite che costruisce
-documenti interi ottiene lo stesso risultato da un confronto dei contenuti
-(3 ms per 27 pagine); `keep: 'same'` salta quel confronto e `keep: 'none'`
-disegna di nuovo tutte le pagine. `documentchange` dice che ne è stato di
-ogni pagina. Un’applicazione ospite che impagina un paragrafo in anticipo
-con `createLayoutAhead` passa le aree che ne riceve come `paint`: le pagine
-che indicano vengono ridisegnate solo in quelle aree, e le altre restano
-come sono, senza confronto.
+mantiene senza guardarci dentro (vedi [L’impaginazione in un
+worker](/it/docs/integration-books#limpaginazione-in-un-worker)).
+Un’applicazione ospite che costruisce documenti interi ottiene lo stesso
+risultato da un confronto dei contenuti, 3,0 ms per 27 pagine negli stessi
+tempi. `keep: 'same'` salta quel confronto e `keep: 'none'` disegna di nuovo
+tutte le pagine. `documentchange` dice che ne è stato di ogni pagina.
+Un’applicazione ospite che impagina un paragrafo in anticipo con
+`createLayoutAhead` passa le aree che ne riceve come `paint`: le pagine che
+indicano vengono ridisegnate solo in quelle aree, e le altre restano come
+sono, senza confronto.
+
+La chiamata precedente, `setDocument(doc, markdown)`, funziona ancora. Se le
+si dà il documento che il visualizzatore mostra già, disegna di nuovo tutte
+le pagine.
 
 ## Pagine affiancate
 
@@ -429,31 +306,38 @@ una accanto all’altra senza spazio al dorso. La prima pagina sta da sola dal
 suo lato, secondo la rilegatura del libro: in un libro rilegato sul bordo
 destro (arabo, giapponese verticale) il recto è la pagina di sinistra. Un
 documento che comincia a metà di un libro (`pageIndexOffset`) accoppia le
-sue pagine come fa il libro. `'fit-width'` e `'fit-page'` adattano una
-doppia pagina, Pag su e Pag giù vanno di doppia pagina in doppia pagina, e
-l’elemento di ogni pagina porta `data-side`. `viewer.setOptions({ spread })`
-lo cambia su un visualizzatore già attivo, tenendo in vista il punto
-mostrato.
+sue pagine come fa il libro, e un’ultima pagina senza compagna sta da sola.
+`'fit-width'` e `'fit-page'` adattano una doppia pagina, Pag su e Pag giù
+vanno di doppia pagina in doppia pagina, e l’elemento di ogni pagina porta
+`data-side` (`left` o `right`). Con `trim` le pagine rifilate si incontrano al
+dorso; senza, si incontrano i fogli interi. La selezione, il cursore,
+`goToPage`, le chiamate per rendere visibile e le coordinate funzionano per
+pagina, come in una colonna. `viewer.setOptions({ spread })` lo cambia su un
+visualizzatore già attivo, tenendo in vista il punto mostrato.
 
 ## La selezione in mano all’applicazione ospite
 
 Un’applicazione ospite può rifiutare ciò che chiedono il puntatore e i
 tasti, oppure farlo suo. Ogni cambiamento della selezione è prima un
-`selectionrequest`; `preventDefault()` lo rifiuta. Con
-`controlledSelection: true` il visualizzatore non cambia mai la selezione da
-sé, e l’applicazione ospite risponde a ogni richiesta:
+`selectionrequest`, con l’`anchor`, il `focus` e il `range` richiesti;
+`preventDefault()` lo rifiuta. Con `controlledSelection: true` il
+visualizzatore non cambia mai la selezione da sé, e l’applicazione ospite
+risponde a ogni richiesta:
 
 ```js
 const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
 viewer.on('selectionrequest', (e) => {
-  if (isLocked(e.focus)) return;      // non viene selezionato nulla
+  if (isLocked(e.focus)) return;      // la regola propria dell’applicazione ospite: non viene selezionato nulla
   viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
 });
 ```
 
 `pointerdown` e `dblclick` arrivano prima che il visualizzatore agisca su
-una pressione, e `preventDefault()` su di essi lascia la pressione alla sola
-applicazione ospite.
+una pressione. `preventDefault()` su `pointerdown` lascia la pressione alla
+sola applicazione ospite: il visualizzatore non avvia nessuna selezione e non
+posa nessun cursore. Su `dblclick` lascia la selezione com’è invece di
+prendere la parola. `setSelection(range, { silent: true })` rimette una
+selezione propria dell’applicazione ospite senza alcun evento.
 
 ## Livelli dell’applicazione ospite
 
@@ -461,12 +345,14 @@ Un livello disegna sopra le pagine ciò che appartiene all’applicazione
 ospite: le puntine dei commenti, il cursore di un collaboratore, i riquadri
 di una corrispondenza della memoria di traduzione.
 
-```js
+```jsx
+import { createRoot } from 'react-dom/client';
+
 viewer.addLayer({
   id: 'pins',
   // Su un canvas in px di pagina, sopra i segni
   paint(ctx, { pageIndex, page }) {
-    for (const c of commentsOn(pageIndex)) {
+    for (const c of commentsOn(pageIndex)) { // i dati propri dell’applicazione ospite
       ctx.fillStyle = c.color;
       ctx.beginPath();
       ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
@@ -482,26 +368,30 @@ viewer.addLayer({
 });
 ```
 
-`mount` viene eseguito quando una pagina entra nella finestra disegnata, e il
-suo valore di ritorno quando ne esce, così un libro lungo non ha mai più di
-qualche pagina di DOM dell’applicazione ospite. `refreshLayers()` ridisegna e
-rimonta i livelli dopo che i dati dell’applicazione ospite sono cambiati.
+`mount` viene eseguito quando una pagina entra nella finestra di disegno, e
+la funzione che restituisce viene eseguita quando la pagina ne esce, così un
+libro lungo non ha mai più di qualche pagina di DOM dell’applicazione ospite.
+`refreshLayers()` ridisegna e rimonta i livelli dopo che i dati
+dell’applicazione ospite sono cambiati. `addLayer` restituisce una funzione
+che rimuove il livello; un livello aggiunto con l’`id` di un altro lo
+sostituisce.
 
 Un livello con una funzione `update(element, info)` viene montato una volta
 per pagina: dove il visualizzatore lo monterebbe di nuovo (una pagina
 cambiata, nuovi segni, `refreshLayers()`, uno zoom) chiama `update` con lo
 stesso elemento, e ciò che il livello vi ha costruito conserva il suo stato
 e il focus della tastiera. `space: 'screen'` dà un elemento i cui px CSS
-sono px di schermo, per segni di dimensione fissa. Una pressione su ciò che
-un livello ha montato è del livello, e il visualizzatore non ne fa partire
-una selezione a meno che il livello dica `passPointer: true`.
+sono px di schermo, per segni di dimensione fissa; vi si collocano le cose
+con `info.zoom` e `info.inset`. Una pressione su ciò che un livello ha
+montato è del livello, e il visualizzatore non ne fa partire una selezione a
+meno che il livello dica `passPointer: true`.
 
 ## Tastiera e lettori di schermo
 
 - Il visualizzatore è una regione che può ricevere il focus, con il nome dato da `labels.viewer`; ogni pagina si chiama «Pagina 3 di 41».
-- Pag su e Pag giù vanno alla pagina precedente e alla successiva, Home e Fine alla prima e all’ultima; Ctrl o ⌘ con + e − cambiano lo zoom (`zoomKeys`).
+- Pag su e Pag giù vanno alla pagina precedente e alla successiva (una doppia pagina con le pagine affiancate), Home e Fine alla prima e all’ultima; Ctrl o ⌘ con + e − ingrandiscono di 1,25 e rimpiccioliscono di 0,8 (`zoomKeys`).
 - Con `caret` o `editable` i tasti muovono il cursore come in un campo di testo; vedi [Modifica sulla pagina](/it/docs/integration-editing#il-cursore-e-i-suoi-tasti).
-- Esc toglie la selezione; Maiusc + ← e → ne spostano la fine di un carattere.
+- Esc riduce la selezione al suo estremo `focus`; Maiusc + ← e → ne spostano la fine di un carattere.
 - Ogni segno è un pulsante sopra le sue parole, con un nome come «Sostituzione: young bees», nell’ordine di tabulazione; Invio o Spazio attivano `annotationclick`.
 - Una selezione viene annunciata in una regione live («13 caratteri selezionati»).
 
@@ -510,6 +400,7 @@ una selezione a meno che il livello dica `passPointer: true`.
 ```js
 createViewer(el, {
   document: doc,
+  markdown,
   labels: {
     viewer: 'Páginas del libro',
     page: 'Página {n} de {count}',
@@ -519,6 +410,15 @@ createViewer(el, {
   },
 });
 ```
+
+Un’applicazione ospite che mette il visualizzatore dentro un proprio
+landmark imposta `landmark: false`, e una con un proprio ordine di focus
+imposta `focusable: false`: una pressione dà comunque il focus al
+visualizzatore, e i segni restano tappe del tasto Tab. `zoomKeys: false`
+lascia al browser Ctrl o ⌘ con + e −; `zoomWheel: true` cambia lo zoom
+attorno al puntatore con Ctrl o ⌘ e la rotellina, o con un pizzico sul
+trackpad. [Produzione](/it/docs/integration-production#accessibilità) ha un
+elenco di controllo per l’intera pagina dell’applicazione ospite.
 
 ## Aspetto
 
@@ -560,20 +460,35 @@ proprietà personalizzate sul contenitore o su un suo antenato:
   </tbody>
 </table>
 
+Il foglio di stile entra nella pagina come elemento `<style>` la prima volta
+che vi si crea un visualizzatore. Una pagina la cui Content Security Policy
+chiede un nonce sugli stili lo passa come `nonce`. Un’applicazione ospite che
+carica da sé i propri stili imposta `injectStyles: false` e importa
+`postext-viewer/styles.css`, oppure aggiunge lo stesso testo dall’export
+`viewerStyles`. Le classi e gli attributi che il visualizzatore mette sui
+suoi elementi (`pv-page`, `data-side`, `pv-off` su un cursore non disegnato)
+sono elencati in [Stili](/it/docs/integration-viewer-reference#stili).
+
+`pageAttributes(page, index)` dà all’elemento di una pagina classi e
+attributi propri dell’applicazione ospite, mantenuti da un documento
+all’altro, per una pagina a cui l’applicazione ospite dà uno stile proprio
+(una pagina bloccata per la revisione, una pagina con commenti).
+
 ## React
 
 ```jsx
+import { useRef } from 'react';
 import { PostextViewer } from 'postext-viewer/react';
 
 function Proofs({ doc, markdown, marks, onComment }) {
-  const viewer = useRef(null);
+  const viewer = useRef(null); // l’handle del visualizzatore, con tutti i metodi
   return (
     <PostextViewer
       ref={viewer}
       document={doc}
       markdown={markdown}
       annotations={marks}
-      onSelect={({ range }) => range && onComment(range)}
+      onSelect={({ range, source }) => range && source !== 'api' && onComment(range)}
       onAnnotationClick={({ id }) => openThread(id)}
       style={{ height: '80vh' }}
     />
@@ -581,16 +496,27 @@ function Proofs({ doc, markdown, marks, onComment }) {
 }
 ```
 
-Le props seguono le opzioni e gli eventi (`onSelect`, `onSelectionChange`,
-`onCaretChange`, `onSelectionRequest`, `onPointerDown`, `onDoubleClick`,
-`onClick`, `onHover`, `onAnnotationClick`, `onPageChange`, `onZoomChange`,
-`onScroll`, `onRender`, `onDocumentChange`, `onEdit`, `onError`).
-`document`, `markdown`, `annotations`, `zoom`, `layers`, `selection` e le
-opzioni che `setOptions` accetta vengono applicati al visualizzatore già
-attivo quando cambiano; i gestori possono essere funzioni nuove a ogni
-render. La ref è l’handle del visualizzatore, con tutti i metodi qui sopra.
-Il componente dell’editor di pagina è `<PageEditor>` di
-`postext-viewer/editor/react`.
+Le props seguono le opzioni e gli eventi (`onSelect` per `select`,
+`onDoubleClick` per `dblclick`, e così via). Una nuova prop `document` viene
+passata al visualizzatore con le props `markdown`, `annotations` e
+`selection` dello stesso render, in un unico `setDocument`. Le altre opzioni
+che `setOptions` accetta vengono applicate quando cambiano; anche `zoom` e
+`layers`. I gestori possono essere funzioni nuove a ogni render. Tieni
+stabili `paintPage` e l’array `layers`: una funzione nuova disegna di nuovo
+le pagine, e un array nuovo monta di nuovo i livelli. Le opzioni lette una
+volta sola (`inputSurface`, `injectStyles`, `nonce`) sono quelle del primo
+render. Il componente dell’editor di pagina è `<PageEditor>` di
+`postext-viewer/editor/react` (vedi [L’editor di
+pagina](/it/docs/integration-page-editor#react)).
+
+## Altri framework
+
+Il visualizzatore è DOM semplice, quindi qualunque framework lo monta allo
+stesso modo: crealo nell’hook che viene eseguito quando il contenitore è
+nella pagina, passagli nuovi documenti e segni dallo stato del framework, e
+chiama `destroy()` nell’hook che viene eseguito allo smontaggio. L’[Avvio
+rapido](/it/docs/integration-quick-start#altri-framework) lo mostra per Vue,
+Svelte e Angular.
 
 ## Senza il visualizzatore
 
@@ -598,4 +524,35 @@ Un’applicazione ospite con una propria visualizzazione delle pagine (un
 canvas che disegna già, immagini delle pagine, un libro 3D) non ha bisogno
 del visualizzatore: [Il testo sulla pagina](/it/docs/integration-geometry) e
 [Segni di annotazione](/it/docs/integration-marks) danno la stessa geometria
-e gli stessi segni sotto forma di chiamate.
+e gli stessi segni sotto forma di chiamate, e [App di lettura e altri
+visualizzatori](/it/docs/integration-readers#in-un-visualizzatore-proprio) li
+mostra in un visualizzatore proprio dell’app.
+
+## Nel Ricettario
+
+<table>
+  <thead>
+    <tr>
+      <th>Ricetta</th>
+      <th>Mostra</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/it/cookbook/book-in-a-page-viewer">Un libro in un visualizzatore di pagine: pagine, zoom, navigazione</a></td>
+      <td>Una barra degli strumenti dell’applicazione ospite con zoom e un contatore di pagine alimentati da <code>zoomchange</code> e <code>pagechange</code>, etichette in due lingue</td>
+    </tr>
+    <tr>
+      <td><a href="/it/cookbook/selection-as-markdown-range">Selezionare sulla pagina, leggere l’intervallo e il testo del Markdown</a></td>
+      <td>Che cosa dà <code>select</code>, mostrato accanto al file Markdown</td>
+    </tr>
+    <tr>
+      <td><a href="/it/cookbook/margin-notes-with-popovers">Note a margine, con un popover dalle coordinate della pagina</a></td>
+      <td>Segni di nota e una scheda collocata con <code>rangeRects</code> e <code>pageToClient</code></td>
+    </tr>
+    <tr>
+      <td><a href="/it/cookbook/two-carets-on-one-page">Due cursori su una pagina</a></td>
+      <td>Il cursore di un altro autore disegnato da un livello dell’applicazione ospite</td>
+    </tr>
+  </tbody>
+</table>

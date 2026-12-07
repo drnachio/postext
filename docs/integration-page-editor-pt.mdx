@@ -1,0 +1,794 @@
+{/* docs/integration-page-editor-pt.mdx */}
+
+export const metadata = {
+  title: 'Integração: o editor de páginas',
+  sidebarTitle: 'Editor de páginas',
+  description: 'O editor de páginas do postext-viewer para sistemas que guardam Markdown: createPageEditor com suas opções, eventos e métodos, o componente React PageEditor, o histórico de desfazer (createHistory, groupOf), teclas diagramadas de antemão (createLayoutAhead, ahead, as áreas de pintura de setDocument), salvar em change e escrever na página em layout, capítulos de um livro e tempos medidos',
+  lang: 'pt',
+  lastUpdated: '2026-12-07',
+  readingTime: '17 min',
+  order: 66,
+  parent: 'integration',
+  plainSummary: "Esta página é para desenvolvedores. Ela descreve um editor pronto que deixa as pessoas escreverem nas páginas de um livro dentro de outro programa. O programa entrega a ele o texto de um capítulo e o seu design, e recebe o texto novo depois de cada tecla, para guardá-lo onde guarda os seus documentos. O editor também desfaz e refaz mudanças, e mostra a maioria das letras na página antes do quadro seguinte da tela. A página termina com tempos medidos para cada tipo de tecla.",
+};
+
+# O editor de páginas
+
+**O `createPageEditor` transforma um visualizador de páginas em um editor para o Markdown de um capítulo: a pessoa escreve na página, o editor diagrama o texto de novo depois de cada tecla e diz ao sistema como o texto ficou.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { createPageEditor } from 'postext-viewer/editor';
+
+const editor = await createPageEditor(document.getElementById('pages'), {
+  markdown,
+  config,
+  fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
+});
+
+editor.on('change', ({ markdown }) => store.keep(markdown)); // o armazenamento do próprio sistema
+```
+
+Isso é um editor inteiro para um sistema cujo documento é Markdown: um cursor
+onde a pessoa clica, as setas, a digitação, Enter, Backspace, os acentos e
+os IMEs, a área de transferência, negrito e itálico, desfazer e refazer, com
+a diagramação feita em um worker. Por baixo estão as peças de
+[Edição na página](/pt/docs/integration-editing): um visualizador com
+`editable`, `applyEdit`, um histórico e o `createLayoutAhead` do `postext`.
+
+<CodePenExample name="page-editor" title="Postext · escrever na página" description="Clique em uma página e escreva: um editor de páginas sobre o Markdown de um capítulo, com o postext-viewer." height={640} />
+
+## Criar um editor
+
+`createPageEditor(element, options)` retorna uma promessa do editor. Nesse
+meio-tempo, ele carrega as fontes na página e no seu worker (a menos que
+`layout` seja dado), diagrama o capítulo com a diagramação para edição
+(`editing: true`) e cria um visualizador com `editable` dentro de `element`.
+A promessa é rejeitada quando as fontes ou a primeira diagramação falham, e
+um worker que o editor iniciou é encerrado nesse momento.
+
+O visualizador ocupa todo o contêiner, então o contêiner precisa de uma
+altura própria (fixa, ou uma faixa de flex ou de grid). Os estilos do
+visualizador chegam como em qualquer visualizador
+([O visualizador de páginas](/pt/docs/integration-viewer#aparência)).
+
+<table>
+  <thead>
+    <tr>
+      <th>Opção</th>
+      <th>Padrão</th>
+      <th>O que faz</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td>Obrigatória</td>
+      <td>O Markdown do capítulo.</td>
+    </tr>
+    <tr>
+      <td><code>config</code></td>
+      <td>Obrigatória</td>
+      <td>O design do capítulo.</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td>Nenhum</td>
+      <td>As suas imagens e tabelas, como em <code>buildDocument</code>.</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td>Nenhum</td>
+      <td>As opções de <code>prepareFonts</code> do <code>postext</code>: um <code>resolve</code> que responde com os arquivos das faces que nada na página declara, e mais <code>faces</code> a carregar. O editor as carrega na página e as envia ao seu worker antes da primeira diagramação e depois de <code>setConfig</code>, e de novo quando se digita um caractere que nenhum texto anterior tinha (a face dele pode estar em outro arquivo da família). Não é usada com <code>layout</code>.</td>
+    </tr>
+    <tr>
+      <td><code>worker</code></td>
+      <td>O editor inicia um</td>
+      <td>Um worker de diagramação que o sistema já mantém (<code>createLayoutWorker</code> de <code>postext/worker</code>). O worker do próprio editor é encerrado por <code>destroy()</code>; o do sistema continua rodando.</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td>Nenhum</td>
+      <td><code>(content, config) =&gt; document</code>, ou uma promessa de um: a diagramação do próprio sistema no lugar de um worker. <code>content</code> é <code>&#123; markdown, resources, editing: true &#125;</code>. Um documento devolvido na hora é mostrado na hora.</td>
+    </tr>
+    <tr>
+      <td><code>ahead</code></td>
+      <td><code>true</code></td>
+      <td><code>false</code> faz cada tecla esperar pela sua diagramação. Veja <a href="#diagramação-antecipada">Diagramação antecipada</a>.</td>
+    </tr>
+    <tr>
+      <td><code>viewer</code></td>
+      <td>Nenhum</td>
+      <td>As opções do visualizador (zoom, rótulos, camadas, <code>spread</code>, <code>composition</code>, <code>inputSurface</code>…), sem <code>document</code>, <code>markdown</code>, <code>editable</code> e <code>controlledSelection</code>, que são do editor.</td>
+    </tr>
+    <tr>
+      <td><code>syntax</code></td>
+      <td><code>'text'</code></td>
+      <td>Como <code>applyEdit</code> lê o texto digitado e colado: como texto, escapado onde o Markdown leria sintaxe, ou como Markdown (<code>'markdown'</code>).</td>
+    </tr>
+    <tr>
+      <td><code>parse</code></td>
+      <td>Nenhum</td>
+      <td>Como a diagramação lê o Markdown onde ela difere do padrão (o <code>parse</code> de <code>applyEdit</code>).</td>
+    </tr>
+    <tr>
+      <td><code>onEdit</code></td>
+      <td>Nenhum</td>
+      <td>Ouve cada edição, desfazer e refazer incluídos, antes de ela ser aplicada; <code>preventDefault()</code> nela a recusa e o texto fica como está.</td>
+    </tr>
+    <tr>
+      <td><code>historyGroupMs</code></td>
+      <td>1000</td>
+      <td>A pausa mais longa, em ms, com que uma sequência de digitação ou de exclusão continua em um só passo de desfazer. Veja <a href="#histórico">Histórico</a>.</td>
+    </tr>
+    <tr>
+      <td><code>historyLimit</code></td>
+      <td>500</td>
+      <td>Os passos de desfazer guardados; os mais antigos saem primeiro.</td>
+    </tr>
+  </tbody>
+</table>
+
+O controle do editor:
+
+<table>
+  <thead>
+    <tr>
+      <th>Membro</th>
+      <th>O que é</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td>O visualizador em que as páginas estão: o seu zoom, as suas camadas, as suas marcas, os seus eventos. O <code>caret</code> dele está no texto que as suas páginas mostram, que pode estar uma edição atrás.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td>O texto como está agora.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td>A seleção em <code>markdown</code>, <code>&#123; anchor, focus, affinity &#125;</code>; null até que a pessoa ou o sistema posicione um cursor.</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>, <code>canRedo</code></td>
+      <td>Se há um passo a desfazer ou a refazer.</td>
+    </tr>
+    <tr>
+      <td><code>apply(edit)</code></td>
+      <td>Aplica uma edição como se a pessoa a tivesse feito: <code>&#123; inputType, range?, text?, dataTransfer? &#125;</code>. Sem <code>range</code>, a seleção. Falso quando não muda nada, ou quando não há intervalo nem seleção.</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code>, <code>redo()</code></td>
+      <td>Um passo do histórico; falso quando não há nenhum.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown, options?)</code></td>
+      <td>Substitui o texto (um carregamento, uma mudança vinda de fora). <code>selection</code>: o cursor no texto novo; ausente, o cursor atual é levado através da mudança. <code>history</code>: <code>'reset'</code> (o padrão) recomeça o histórico, <code>'keep'</code> registra a mudança como um passo de desfazer.</td>
+    </tr>
+    <tr>
+      <td><code>setConfig(config, resources?)</code></td>
+      <td>Diagrama o mesmo texto com outro design, e com outros recursos quando dados. As fontes que o novo design pede são carregadas antes. O histórico fica.</td>
+    </tr>
+    <tr>
+      <td><code>settled()</code></td>
+      <td>Uma promessa que se resolve quando as páginas mostram o texto como está agora. Também se resolve quando uma diagramação falha e quando o editor é destruído.</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td>Escuta <code>change</code>, <code>layout</code> ou <code>error</code>; retorna a função que para de escutar.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>Remove o visualizador, encerra o worker do próprio editor, descarta os ouvintes e resolve o que espera em <code>settled()</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Evento</th>
+      <th>Campos</th>
+      <th>Quando</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>change</code></td>
+      <td><code>markdown</code>, <code>selection</code>, <code>inputType</code>, <code>map</code></td>
+      <td>O texto mudou: uma edição, um desfazer ou um refazer (<code>historyUndo</code>, <code>historyRedo</code>), ou <code>setMarkdown</code> (<code>inputType: 'set'</code>). Na própria tarefa da tecla, antes da diagramação dela.</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td><code>document</code>, <code>markdown</code></td>
+      <td>Uma diagramação alcançou o texto e as páginas o mostram.</td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td><code>error</code></td>
+      <td>Uma diagramação ou o carregamento de fontes falhou. O texto é mantido, e a edição seguinte o diagrama de novo.</td>
+    </tr>
+  </tbody>
+</table>
+
+Os tipos completos (`PageEditorOptions`, `PageEditorEvents`, `PageEditorChange`)
+estão na [Referência do visualizador](/pt/docs/integration-viewer-reference#o-editor-de-páginas).
+
+O texto é sempre o do editor e as páginas o seguem, uma ou duas edições
+atrás enquanto uma diagramação está a caminho. Um cursor que a pessoa
+posiciona em páginas atrasadas é levado para o texto como está agora.
+
+### Uma barra de ferramentas e um cursor pelo código
+
+Um botão do sistema é uma edição com o nome que uma tecla enviaria. Depois
+dele, o foco volta para a página, para que a tecla seguinte seja texto de
+novo:
+
+```js
+bold.addEventListener('click', () => {
+  editor.apply({ inputType: 'formatBold' }); // a seleção, como ⌘B ou Ctrl+B
+  editor.viewer.element.focus();
+});
+
+// Uma palavra inserida em uma posição escolhida pelo sistema
+editor.apply({ inputType: 'insertText', range: { start: 120, end: 120 }, text: 'apiário' });
+
+// O cursor posicionado pelo código, em páginas que mostram o texto
+editor.viewer.setCaret(120);
+```
+
+Uma cópia de uma página colada de volta mantém a sua marcação, já que leva o
+seu Markdown (`text/markdown`): o editor cola isso como Markdown e qualquer
+outro texto como texto puro.
+
+### Recusar edições
+
+`onEdit` ouve cada edição primeiro. Um sistema que mantém uma parte do
+capítulo bloqueada recusa o que toca nela:
+
+```js
+const editor = await createPageEditor(el, {
+  markdown,
+  config,
+  onEdit(e) {
+    if (locked.some((r) => e.range.start < r.end && e.range.end > r.start)) e.preventDefault();
+  },
+});
+```
+
+`locked` é a lista de intervalos do próprio sistema. Ela se move com o
+texto: leve cada intervalo através de cada `change` com
+`mapOffset(map, offset)` de `postext/annotate`.
+
+### Um worker ou uma diagramação do sistema
+
+```js
+import { buildDocument } from 'postext';
+import { createLayoutWorker } from 'postext/worker';
+
+// O worker do sistema, compartilhado com as suas outras vistas do livro
+const worker = createLayoutWorker();
+const editor = await createPageEditor(el, { markdown, config, fonts, worker });
+
+// Ou uma diagramação na página, para um texto curto
+const small = await createPageEditor(el, {
+  markdown,
+  config,
+  layout: (content, config) => buildDocument(content, config),
+});
+```
+
+Com `worker`, o editor constrói com um `tapesKey` próprio, então cada
+construção parte da anterior. Com `layout`, carregar as fontes antes da
+primeira diagramação cabe ao sistema, e uma diagramação na página ocupa a
+thread da página pelo tempo que levar.
+
+### Outros frameworks
+
+`createPageEditor` é assíncrono, então um componente pode ser removido antes
+que a promessa se resolva. Crie o editor no hook que roda quando o elemento
+já está na página e destrua-o na saída, o que vier primeiro:
+
+```js
+let editor = null;
+let gone = false;
+
+// na montagem (onMounted do Vue, onMount do Svelte, ngAfterViewInit do Angular)
+createPageEditor(el, { markdown, config, fonts }).then((made) => {
+  if (gone) made.destroy();
+  else editor = made;
+});
+
+// na desmontagem (onBeforeUnmount, onDestroy, ngOnDestroy)
+gone = true;
+editor?.destroy();
+```
+
+## React
+
+`<PageEditor>` fica em `postext-viewer/editor/react`, separado de
+`postext-viewer/react`, para que um sistema que usa só `<PostextViewer>` não
+carregue nenhum worker de diagramação:
+
+```jsx
+import { useRef, useState } from 'react';
+import { PageEditor } from 'postext-viewer/editor/react';
+
+function Chapter({ initial, config, fonts, onSave }) {
+  const text = useRef(initial);
+  const [words, setWords] = useState(0);
+  return (
+    <>
+      <PageEditor
+        markdown={initial}
+        config={config}
+        fonts={fonts}
+        onChange={({ markdown }) => { text.current = markdown; onSave(markdown); }}
+        onLayout={() => setWords(count(text.current))}
+        style={{ height: '80vh' }}
+      />
+      <p>{words} palavras</p>
+    </>
+  );
+}
+```
+
+`count` e `onSave` são do próprio sistema.
+
+As props são as opções de `createPageEditor`, com `className`, `style`,
+`onChange`, `onLayout`, `onError` e `onReady(editor)` (o editor foi criado e
+as suas primeiras páginas foram diagramadas). Uma `ref` dá o controle do
+editor, null até que ele esteja pronto. O elemento do componente tem
+`position: relative` e precisa de uma altura.
+
+- O editor é criado uma vez, com as props da primeira renderização.
+  Mudanças posteriores em `fonts`, `worker`, `layout`, `viewer`, `onEdit` e
+  nas outras opções não são lidas. `onChange`, `onLayout` e `onError` são
+  lidas a cada evento, então podem ser funções novas a cada renderização.
+- Uma prop `markdown` diferente do texto do editor o substitui, com
+  `setMarkdown` e um histórico novo. Passe o texto do capítulo quando ele é
+  carregado, não o texto de cada mudança: uma prop alimentada por `onChange`
+  é igual ao texto do editor e não faz nada, mas cada renderização que ela
+  causa custa um quadro à tecla (veja [Salvar](#salvar)).
+- Um objeto `config` ou `resources` novo chama `setConfig`. Mantenha-os no
+  estado ou em um memo, para que cada renderização não dê um objeto novo.
+- Escreva o que a página mostra (uma contagem de palavras, uma marca de
+  salvo) a partir de `onLayout`, como acima, e não de `onChange`.
+
+## Histórico
+
+O editor mantém o seu próprio histórico do texto. ⌘Z e Ctrl+Z, Shift ⌘Z,
+Shift Ctrl+Z e Ctrl+Y, e os métodos `undo()` e `redo()` o percorrem. Cada
+passo guarda o texto e a seleção de antes e de depois, então um desfazer põe
+o cursor de volta onde estava.
+
+As edições que uma pessoa faz de uma vez são um só passo. `groupOf(inputType)`
+diz a que tipo de passo uma entrada se junta:
+
+<table>
+  <thead>
+    <tr>
+      <th><code>inputType</code></th>
+      <th>Grupo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>insertText</code></td>
+      <td><code>'type'</code></td>
+    </tr>
+    <tr>
+      <td><code>insertCompositionText</code>, <code>insertFromComposition</code></td>
+      <td><code>'compose'</code></td>
+    </tr>
+    <tr>
+      <td><code>deleteContentBackward</code></td>
+      <td><code>'back'</code></td>
+    </tr>
+    <tr>
+      <td><code>deleteContentForward</code></td>
+      <td><code>'forward'</code></td>
+    </tr>
+    <tr>
+      <td>Qualquer outra: Enter, uma quebra de linha, uma colagem, um recorte, uma palavra ou uma linha apagada, negrito, itálico, <code>'set'</code></td>
+      <td><code>null</code>: um passo só seu</td>
+    </tr>
+  </tbody>
+</table>
+
+Uma edição se junta ao passo anterior quando tudo isto vale:
+
+- as duas são do mesmo grupo, e o grupo não é `null`;
+- nada foi desfeito desde esse passo;
+- a edição parte do texto e do cursor que o passo deixou;
+- não passou mais que `historyGroupMs` (1000 ms por padrão) desde a última
+  edição do passo. Uma composição é um só passo, por mais que demore.
+
+Assim, uma palavra digitada sem pausa é um passo, uma sequência de
+Backspaces é outro, e digitar depois de um Backspace começa um terceiro.
+Uma composição encerra o seu passo quando é confirmada, e uma composição
+cancelada de volta ao texto de onde partiu não deixa passo nenhum. Mover o
+cursor, um desfazer e um texto definido de fora fecham o passo, então a
+edição seguinte começa um novo.
+
+`setMarkdown(next)` recomeça o histórico. `setMarkdown(next, { history:
+'keep' })` registra a mudança como um passo, que é o que um sistema faz com
+uma edição de outra pessoa que escreve e que deve poder ser desfeita.
+
+### Um histórico para o ciclo do próprio sistema
+
+`createHistory` e `groupOf` são exportados para um sistema que roda ele
+mesmo o ciclo de [Edição na página](/pt/docs/integration-editing):
+
+```js
+import { createHistory } from 'postext-viewer/editor';
+import { applyEdit } from 'postext-viewer/markdown';
+
+const history = createHistory({ groupMs: 1000, limit: 500 });
+let text = markdown;
+
+viewer.on('edit', (e) => {
+  let next = null;
+  if (e.inputType === 'historyUndo') next = history.undo();
+  else if (e.inputType === 'historyRedo') next = history.redo();
+  else {
+    const done = applyEdit(text, e);
+    if (!done) return;
+    next = { markdown: done.markdown, selection: done.selection };
+    history.push({ markdown: text, selection: e.selection }, next, e.composing ? 'insertCompositionText' : e.inputType, Date.now());
+  }
+  if (!next) return;
+  text = next.markdown;
+  viewer.setDocument(layOut(text), { markdown: text, caret: next.selection, reveal: 'caret' });
+});
+
+// A pessoa moveu o cursor: a edição seguinte é um passo só seu.
+viewer.on('caretchange', ({ source }) => {
+  if (source !== 'api') history.seal();
+});
+```
+
+`push(before, after, inputType, now)` registra uma mudança; `undo()` e
+`redo()` respondem com o estado a restaurar, `{ markdown, selection }`, ou
+null; `seal()` fecha o último passo; `clear()` esvazia o histórico. As duas
+funções são puras e não precisam de navegador.
+
+## Diagramação antecipada
+
+Diagramar um capítulo inteiro depois de cada tecla leva mais que um quadro
+em qualquer capítulo que não seja curto. A maioria das teclas não move
+nenhuma linha: uma letra digitada ou apagada dentro de um parágrafo o deixa
+com o mesmo número de linhas, da mesma altura. Para essas, o editor diagrama
+só o parágrafo, na thread da própria página, e o mostra dentro da tarefa da
+tecla. A diagramação do mesmo texto no worker vem depois e a confirma, e uma
+diagramação de um texto mais antigo que o que as páginas mostram não é
+exibida.
+
+Isso é o `createLayoutAhead` do `postext`. Nada é adivinhado: a previsão
+diagrama um trecho do Markdown (o parágrafo, as cercas em que ele está e o
+bloco anterior) pela própria construção, e só responde quando o trecho de
+antes da edição dá exatamente as linhas do documento e o trecho de depois dá
+o mesmo número de linhas, da mesma altura. Nas verificações sobre os livros
+de demonstração, o guia e as receitas de páginas compostas, nenhuma
+previsão diferiu da construção.
+
+Uma tecla espera pelo worker:
+
+- quando é Enter, uma quebra de linha, uma colagem ou um arraste solto, ou
+  traz uma quebra de linha;
+- quando o seu intervalo abrange mais de uma linha do Markdown;
+- enquanto as páginas estão atrás do texto, um design novo está sendo
+  diagramado ou fontes estão sendo carregadas (um caractere que nenhum texto
+  anterior tinha);
+- quando a previsão a recusa, por um destes motivos.
+
+<table>
+  <thead>
+    <tr>
+      <th><code>refused</code></th>
+      <th>A edição</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>'edit'</code></td>
+      <td>Não é uma mudança dentro de uma só linha de texto (contém uma quebra de linha, ou está no front matter)</td>
+    </tr>
+    <tr>
+      <td><code>'paragraph'</code></td>
+      <td>Não está dentro de um só parágrafo, item de lista ou citação do fluxo do documento</td>
+    </tr>
+    <tr>
+      <td><code>'lever'</code></td>
+      <td>Está em um parágrafo composto com uma linha a mais ou a menos para igualar a sua coluna, e esse parágrafo, diagramado sozinho, não sai como o documento o tem, ou deixa de ganhar ou de perder a linha depois da edição; ou está em outro parágrafo e muda se esse parágrafo pode receber a linha que a sua coluna pode lhe pedir. A construção pode mover uma alavanca, então a tecla espera por ela</td>
+    </tr>
+    <tr>
+      <td><code>'alone'</code></td>
+      <td>Está em um parágrafo que não sai sozinho como o documento o tem: contorna uma imagem, está em uma moldura de uma página composta, o seu texto depende do resto do capítulo</td>
+    </tr>
+    <tr>
+      <td><code>'structure'</code></td>
+      <td>Depois da edição, o texto já não é aquele único parágrafo (um marcador digitado no seu início, como <code>#</code> ou <code>-</code>)</td>
+    </tr>
+    <tr>
+      <td><code>'lines'</code></td>
+      <td>Dá ao parágrafo mais ou menos linhas, ou linhas de outra altura</td>
+    </tr>
+    <tr>
+      <td><code>'column'</code></td>
+      <td>Muda como termina uma linha que fecha uma coluna, ou leva a chamada de uma nota para outra coluna</td>
+    </tr>
+  </tbody>
+</table>
+
+O letreiramento de quadrinhos e as células de tabela também não são
+diagramados de antemão.
+
+Enquanto a página está parada, o editor também prepara o parágrafo do cursor
+(`ahead.edit` com uma edição que não muda nada, onde a pessoa pôs o cursor e
+depois de cada diagramação), para que a primeira tecla ali custe o que
+custam as teclas seguintes. Ele pede o quadro que vai mostrar a letra de uma
+tecla antes de diagramá-la, para que um quadro que a tela comece nesse meio
+tempo a pinte.
+
+`ahead: false` desliga tudo isso: cada tecla espera pela sua diagramação.
+
+### Pintar só o que mudou
+
+Uma previsão responde com o documento com as linhas novas do parágrafo e as
+áreas das páginas que mudaram (`paint: [{ pageIndex, box }]`, em coordenadas
+de página). `setDocument` as recebe: as páginas indicadas são repintadas
+nessas áreas, sobre a pintura que já têm, e nenhuma página é comparada. Uma
+página pintada por área é, pixel a pixel, a página pintada inteira.
+
+Um sistema com ciclo próprio usa as mesmas peças:
+
+```js
+import { createLayoutAhead } from 'postext';
+
+const ahead = createLayoutAhead({ content: { editing: true }, config }); // o conteúdo da construção, sem o seu Markdown
+let shown = markdown; // o texto que as páginas mostram
+
+viewer.on('edit', async (e) => {
+  const before = markdown;
+  const done = applyEdit(markdown, e);
+  if (!done) return;
+  markdown = done.markdown;
+  if (shown === before && done.edits.length === 1) {
+    const [{ start, end, text }] = done.edits;
+    const guess = ahead.edit(viewer.document, before, { start, end, text });
+    if (guess.document) {
+      shown = markdown;
+      viewer.setDocument(guess.document, { markdown, caret: done.selection, paint: guess.paint });
+    }
+  }
+  if (shown !== markdown) viewer.setPendingSelection(done.selection);
+  const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
+  if (markdown !== done.markdown) return; // uma edição posterior tem a sua própria diagramação a caminho
+  shown = markdown;
+  viewer.setDocument(doc, { markdown, caret: done.selection }); // a construção confirma a previsão, ou mostra a edição
+});
+```
+
+`createLayoutAhead({ content, config, cache })` recebe o conteúdo dado à
+construção, fora o seu Markdown (os recursos, a continuação, a diagramação
+para edição), e o design; crie um novo quando qualquer um dos dois mudar.
+`ahead.edit(document, markdown, { start, end, text })` recebe o documento
+diagramado a partir de `markdown` e uma edição dele, e responde
+`{ document, markdown, paint }` ou `{ document: null, refused }`. O
+documento devolvido compartilha cada página, bloco e linha que a edição não
+moveu.
+
+## Salvar
+
+O editor guarda o texto e informa cada mudança; armazená-lo cabe ao sistema.
+
+- `change` chega na própria tarefa da tecla, antes da diagramação, com o
+  novo `markdown`, a `selection`, o `inputType` e o `map` das posições
+  antigas para as novas. É o lugar para guardar o texto e para levar as
+  posições do próprio sistema (comentários, marcas, outros cursores) com
+  `mapOffset`.
+- `layout` chega quando uma diagramação alcançou o texto e as páginas o
+  mostram. Uma tecla diagramada de antemão já está nas páginas antes dele; o
+  seu `layout` chega com a diagramação do worker que a confirma. É o lugar
+  para o que o sistema escreve na sua própria página.
+
+```js
+import { mapOffset } from 'postext/annotate';
+
+let timer = 0;
+editor.on('change', ({ markdown, map }) => {
+  comments.forEach((c) => { c.start = mapOffset(map, c.start); c.end = mapOffset(map, c.end); }); // os registros do sistema
+  clearTimeout(timer);
+  timer = setTimeout(() => api.saveChapter(chapterId, markdown), 800); // a API do próprio sistema
+});
+
+editor.on('layout', ({ markdown }) => {
+  status.textContent = `${count(markdown)} palavras`; // escrito com as páginas, no quadro delas
+});
+```
+
+Escrever no DOM do próprio sistema em `change` custa parte de um quadro: a
+escrita pede um quadro ao navegador, e o quadro que pinta as páginas então
+espera pelo tique seguinte da tela. Em um capítulo de 4 páginas, com uma
+contagem de palavras escrita em `change`, o Enter e o Backspace que junta
+são pintados em 13,9 ms e 13,2 ms na mediana, contra 6,7 ms e 6,0 ms em uma
+página que fica parada ([Tempos](#tempos)). Escrita em `layout`, a contagem
+não custa nada. Isso vale para tudo o que o sistema atualiza em `change`:
+uma contagem, uma marca de texto não salvo, um estado de framework que
+renderiza. Guarde o texto em `change` e desenhe em `layout`.
+
+`editor.markdown` é o texto a qualquer momento, então um sistema que salva
+ao sair da página o lê ali. `settled()` espera pelas páginas, para um
+sistema que tira uma imagem delas ou exporta o que elas mostram.
+
+Para um armazenamento que guarda as marcas por âncoras e não por posições,
+veja [Âncoras e edições](/pt/docs/integration-anchors).
+
+## Capítulos de um livro
+
+Um editor guarda um capítulo. Um livro no sistema é um Markdown por capítulo
+([Carregar livros](/pt/docs/integration-books#capítulos-de-um-livro)), e o
+editor mostra o capítulo que está sendo escrito:
+
+- Para abrir outro capítulo, `setMarkdown(next)` (o histórico recomeça) e
+  `setConfig` quando o capítulo tem outro design; ou `destroy()` no editor e
+  um novo.
+- Diagrame o capítulo e não o livro inteiro. O tempo de uma tecla cresce com
+  o tamanho do capítulo (veja [Tempos](#tempos)).
+- Um capítulo diagramado dentro do seu livro continua a numeração dos
+  capítulos anteriores e lista o conteúdo do livro. O worker do próprio
+  editor diagrama o Markdown sozinho. Para o resto, dê um `layout` que o
+  acrescente ao conteúdo:
+
+```js
+import { createLayoutWorker } from 'postext/worker';
+
+const worker = createLayoutWorker();
+await worker.prepareFonts({ markdown, editing: true }, config, fonts); // com layout, as fontes cabem ao sistema
+
+const editor = await createPageEditor(el, {
+  markdown,
+  config,
+  layout: (content, config) => worker.build({ ...content, continuation, outline }, config, { tapesKey: chapterId }),
+});
+```
+
+`continuation` vem dos capítulos anteriores (`continuationAfter` do
+`postext`, encadeado) e `outline` é o do livro. Passe o `outline`: sem ele,
+a construção deriva o sumário do próprio capítulo e paga uma rodada por isso
+a cada tecla (4 passadas contra 3 em um capítulo de oito páginas do guia).
+
+## Tempos
+
+Medidos no Chrome 158 em um Apple M4, com as verificações do repositório
+(`packages/postext-viewer/e2e`).
+
+<table>
+  <thead>
+    <tr>
+      <th>O quê</th>
+      <th>Tempo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument</code> em um capítulo de 27 páginas com uma página alterada, sem a pintura</td>
+      <td>0,7 ms</td>
+    </tr>
+    <tr>
+      <td>A pintura da página alterada</td>
+      <td>1,1 ms</td>
+    </tr>
+    <tr>
+      <td>A comparação de 27 páginas inteiras, para um sistema que gera documentos inteiros</td>
+      <td>3,0 ms</td>
+    </tr>
+    <tr>
+      <td>A diagramação no worker depois de uma tecla, em um capítulo de 5 páginas e 11.000 caracteres</td>
+      <td>20 ms</td>
+    </tr>
+    <tr>
+      <td>O mesmo em um capítulo de 7 páginas</td>
+      <td>19 a 32 ms</td>
+    </tr>
+    <tr>
+      <td>O mesmo em um capítulo de 39 páginas</td>
+      <td>83 a 110 ms</td>
+    </tr>
+    <tr>
+      <td>O editor de páginas, de Enter no meio de um parágrafo até o quadro que mostra os dois parágrafos, e do Backspace que os junta de novo, em um capítulo de 4 páginas</td>
+      <td>6,7 ms e 6,0 ms na mediana</td>
+    </tr>
+    <tr>
+      <td>As mesmas duas teclas em um capítulo de 27 páginas</td>
+      <td>25,1 ms e 23,8 ms na mediana</td>
+    </tr>
+    <tr>
+      <td>As mesmas duas teclas em um capítulo de 6 páginas com uma caixa que atravessa as colunas</td>
+      <td>11,2 ms e 10,5 ms na mediana</td>
+    </tr>
+    <tr>
+      <td>As mesmas duas teclas no capítulo de 4 páginas, em uma página web que pede um quadro a cada atualização da tela</td>
+      <td>28,0 ms e 24,0 ms na mediana</td>
+    </tr>
+    <tr>
+      <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, em um capítulo de 27 páginas: as teclas diagramadas de antemão (194 de 200)</td>
+      <td>8,3 ms na mediana, 15,9 ms no percentil 95</td>
+    </tr>
+    <tr>
+      <td>O mesmo para as teclas que esperaram pelo worker (6 de 200)</td>
+      <td>32,4 ms na mediana, 59,8 ms no percentil 95</td>
+    </tr>
+    <tr>
+      <td>O mesmo para todas as teclas com <code>ahead: false</code></td>
+      <td>22,5 ms na mediana, 37,9 ms no percentil 95</td>
+    </tr>
+    <tr>
+      <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, em uma reportagem de cinco páginas compostas (todas as teclas esperam pelo worker)</td>
+      <td>27,9 ms na mediana, 41,6 ms no percentil 95</td>
+    </tr>
+  </tbody>
+</table>
+
+As quatro últimas linhas da tabela são 200 caracteres digitados a quinze por
+segundo com eventos de tecla reais, em uma tela de 60 Hz: nenhum se perdeu,
+e nenhum quadro mostrou o cursor longe da última letra digitada.
+
+Os capítulos são dos livros de demonstração e do guia: o capítulo de 27
+páginas é um do *Dream of the Red Chamber* em inglês, os capítulos de 4 e
+de 6 páginas são da edição espanhola de *Señales 2020*, o capítulo de 5
+páginas é o primeiro do guia e o de 7 páginas é o seu capítulo sobre a
+composição da linha (o capítulo de 39 páginas é esse texto cinco vezes). As
+páginas compostas são a reportagem de revista das Receitas, encadeada por
+molduras. `node e2e/keys.mjs` em `packages/postext-viewer` roda de novo as
+medições das teclas.
+
+Um sistema que aplica ele mesmo as edições tem uma diagramação do capítulo
+entre uma tecla e a letra dela: um ou dois quadros a 60 Hz em um capítulo
+de tamanho comum, mais em um muito longo. O editor de páginas encurta isso
+para as teclas que deixam o parágrafo nas mesmas linhas, que são a maioria.
+Ele diagrama o parágrafo na thread da página com `createLayoutAhead`, do
+`postext`, pinta a área dele e deixa a diagramação do worker confirmar. Uma
+tecla que acrescenta ou tira uma linha, Enter e um título esperam pelo worker. Um
+parágrafo que o motor compôs com uma linha a mais ou a menos para igualar a
+sua coluna é diagramado com antecedência com essa linha, e espera pelo
+worker quando deixa de tê-la. Nos dois casos,
+diagrame o capítulo que está sendo escrito e não o livro inteiro, e dê às
+diagramações do worker um `tapesKey`, para que cada uma parta da anterior.
+
+Enter e a tecla que junta dois parágrafos sempre esperam pelo worker, e
+quanto tempo depende do que mais a página web faz. Depois de uma tecla, o
+Chrome segura a resposta de um worker até o quadro seguinte terminar quando
+a página pede um quadro a cada atualização da tela, como fazem um laço de
+`requestAnimationFrame` ou uma animação CSS em andamento. A diagramação é
+então pintada um quadro mais tarde: 28 ms contra 7 ms na tabela. Deixe a
+página parada enquanto alguém digita. Por isso o cursor do visualizador
+pisca com um temporizador, e leva a classe `pv-off` enquanto não é
+desenhado.
+
+Escrever no DOM da própria página web no evento `change` também custa parte
+de um quadro: com um contador de palavras escrito ali, as duas teclas são
+pintadas em 13,9 ms e 13,2 ms no capítulo de 4 páginas. Escrito no evento
+`layout`, que chega com as páginas, o contador é pintado no quadro delas e
+as teclas levam o mesmo que em uma página parada.
+
+Depois de Enter ou da tecla que une, o worker diagrama um capítulo longo da
+página anterior à tecla até a primeira página que sai como estava, e toma
+as seguintes da diagramação anterior. No capítulo de 27
+páginas as duas teclas são pintadas em 21,3 ms a um quinto do capítulo, em
+31,8 ms na metade e em 22,5 ms a quatro quintos.
+
+O que uma aplicação inteira deve prever, com esses números, está em
+[Produção](/pt/docs/integration-production#desempenho).
+
+## Nas Receitas
+
+- [Escrever na página](/pt/cookbook/writing-on-the-page): um editor de páginas com a barra de ferramentas de um sistema.
+- [Dois cursores em uma página](/pt/cookbook/two-carets-on-one-page): o cursor de outra pessoa levado por todas as edições, com `setMarkdown(next, { history: 'keep' })`.
+- [As edições da página no seu próprio modelo](/pt/cookbook/edits-into-your-own-model): as edições do visualizador aplicadas a um modelo do sistema, sem o editor de páginas.

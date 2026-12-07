@@ -3,41 +3,54 @@
 export const metadata = {
   title: 'Integració: editar a la pàgina',
   sidebarTitle: 'Editar a la pàgina',
-  description: "Escriure a la pàgina maquetada amb postext-viewer: la maquetació d'edició, un cursor i les seves tecles, una superfície d'entrada per al teclat, els IME i el porta-retalls, edicions comunicades com a rangs del Markdown, applyEdit i un editor de pàgines per als sistemes que desen Markdown",
+  description: "Escriure a la pàgina maquetada amb postext-viewer: la maquetació d'edició (PostextContent.editing) i els espais que conserva, el cursor i les seves tecles, on queda el cursor, la superfície d'entrada i l'esdeveniment edit, les composicions, el porta-retalls, setPendingSelection, applyEdit amb els seus escapaments, els xips i els bancs de paraules, un model propi del sistema, i què fa cada navegador",
   lang: 'ca',
-  lastUpdated: '2026-12-06',
-  readingTime: '12 min',
-  order: 62,
+  lastUpdated: '2026-12-07',
+  readingTime: '24 min',
+  order: 65,
   parent: 'integration',
-  plainSummary: "Aquesta pàgina és per a desenvolupadors. Explica com es pot escriure directament a les pàgines d'un llibre que es mostra dins d'un altre programa, com en un processador de textos. La persona fa clic en una pàgina, una ratlla que parpelleja li indica on és, i el que tecleja apareix allà. El programa que mostra les pàgines guarda el text i decideix qui el pot canviar. La pàgina també diu amb quina rapidesa funciona tot plegat i què fa diferent cada navegador.",
+  plainSummary: "Aquesta pàgina és per a desenvolupadors. Explica com es pot escriure directament a les pàgines d'un llibre que es mostra dins d'un altre programa, com en un processador de textos. La persona fa clic en una pàgina, una ratlla que parpelleja li indica on és, i el que tecleja apareix allà. El visor diu al programa què ha fet la persona, i el programa canvia la seva pròpia còpia del text. La pàgina també explica com es tracten els espais, els accents i el porta-retalls, i què fa diferent cada navegador.",
 };
 
 # Editar a la pàgina
 
-**Una persona fa clic en una pàgina del llibre i hi escriu. El visor rep les tecles i diu què s'ha volgut fer, en forma d'edició del Markdown; el sistema conserva el text.**
+**Una persona fa clic en una pàgina del llibre i hi escriu. El visor rep les tecles i diu què s'ha volgut fer, en forma d'edició del Markdown; el sistema canvia el seu text i dona al visor la maquetació següent.**
 
 ```sh
 npm install postext postext-viewer
 ```
 
 ```js
-import { createPageEditor } from 'postext-viewer/editor';
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+import { applyEdit } from 'postext-viewer/markdown';
 
-const editor = await createPageEditor(document.getElementById('pages'), {
+let markdown = chapter; // el text propi del sistema
+const layOut = (md) => buildDocument({ markdown: md, editing: true }, config);
+
+const viewer = createViewer(document.getElementById('pages'), {
+  document: layOut(markdown),
   markdown,
-  config,
-  fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
+  editable: true,
 });
 
-editor.on('change', ({ markdown }) => save(markdown)); // l'emmagatzematge propi del sistema
+viewer.on('edit', (e) => {
+  const done = applyEdit(markdown, e);
+  if (!done) return; // no hi ha res a canviar, o és un desfer que el sistema respon ell mateix
+  markdown = done.markdown;
+  viewer.setDocument(layOut(markdown), { markdown, caret: done.selection, reveal: 'caret' });
+});
 ```
 
-Això és un editor sencer per a un sistema que té el document en Markdown: un
-cursor allà on la persona fa clic, les fletxes, l'escriptura, Retorn,
-Retrocés, els accents i els mètodes d'entrada (IME), el porta-retalls,
-negreta i cursiva, desfer i refer, amb la maquetació feta en un worker.
+Aquest bucle és tot el mecanisme: el visor comunica una edició com un rang
+del Markdown, `applyEdit` l'escriu al text, i la maquetació següent torna al
+visor amb el cursor allà on l'ha deixat l'edició. El visor no canvia mai el
+text pel seu compte.
 
-<CodePenExample name="page-editor" title="Postext · escriure a la pàgina" description="Fes clic en una pàgina i escriu: un editor de pàgines sobre el Markdown d'un capítol, amb postext-viewer." height={640} />
+Un sistema que té el document en Markdown i vol que el bucle se li faci, amb
+un worker de maquetació, un historial de desfer i les tecles maquetades per
+endavant, fa servir [l'editor de pàgines](/ca/docs/integration-page-editor).
+Aquesta pàgina descriu les peces que hi ha a sota.
 
 ## Tres maneres d'entrar-hi
 
@@ -54,13 +67,13 @@ Un sistema n'agafa tant com li permet el seu propi model.
   <tbody>
     <tr>
       <td>Markdown, i vol un editor</td>
-      <td><a href="#leditor-de-pàgines"><code>createPageEditor</code></a></td>
+      <td><a href="/ca/docs/integration-page-editor"><code>createPageEditor</code></a> o <code>&lt;PageEditor&gt;</code></td>
       <td>El desat, i el que mostra al voltant de les pàgines</td>
     </tr>
     <tr>
       <td>Markdown, amb un bucle propi (el seu worker, el seu historial)</td>
       <td>El visor amb <code>editable</code>, i <a href="#les-edicions-al-markdown-applyedit"><code>applyEdit</code></a></td>
-      <td>La maquetació després de cada edició i l'historial de desfer</td>
+      <td>La maquetació després de cada edició i l'historial de desfer (per a això hi ha <a href="/ca/docs/integration-page-editor#historial"><code>createHistory</code></a>)</td>
     </tr>
     <tr>
       <td>Un arbre, files d'una base de dades, un document compartit</td>
@@ -69,6 +82,8 @@ Un sistema n'agafa tant com li permet el seu propi model.
     </tr>
   </tbody>
 </table>
+
+Totes tres fan servir la mateixa maquetació del text, descrita tot seguit.
 
 ## El que s'escriu té un lloc: la maquetació d'edició
 
@@ -83,44 +98,201 @@ const doc = buildDocument({ markdown, editing: true }, config);
 const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
 ```
 
-Amb `editing: true` els espais finals i els repetits ocupen lloc, un
-paràgraf buit és una línia on el cursor es pot posar, i també ho és la línia
-que segueix un salt forçat al final d'un paràgraf. Totes les crides de
-geometria en donen compte (`caretRect`, `caretAt`, `rangeRects`). No es mou
-res més: el mateix text sense aquests espais es maqueta tal com s'imprimeix,
-i la sortida per a impremta, PDF i EPUB es genera sense l'opció.
+`editing` és un camp del contingut (`PostextContent.editing`), al costat de
+`markdown`. El document construït diu que estava activat
+(`doc.editing === true`). El worker guarda les dues maquetacions d'un text
+amb dues claus, de manera que un sistema no ha d'afegir l'opció a la seva
+pròpia `cacheKey`, i l'opció pot canviar entre dues crides de `build` amb el
+mateix `tapesKey`.
 
-Els espais amb què comença un paràgraf, un encapçalament o un element de
-llista també es conserven, amb una parada del cursor per cada caràcter del
-Markdown: un espai teclejat on comença un paràgraf, o en un paràgraf buit,
-desplaça el text i el cursor un espai. La impremta llegeix aquests espais
-com a sagnat i els descarta. Un espai que s'hagi d'imprimir allà s'escriu
-com a espai de no separació (U+00A0): només l'espai i el tabulador són
-sagnat, i qualsevol altre espai és text sigui on sigui, amb l'opció i sense.
-Un espai ideogràfic (U+3000) on comença un paràgraf va com l'espai: es
-mostra a la maquetació d'edició i es descarta a la impremta. (Fins a postext
-1.107 la maquetació d'edició descartava els espais amb què comença un bloc,
-i un espai de no separació en qualsevol dels dos extrems d'un bloc es
-descartava amb l'opció i sense.)
+Amb `editing: true`:
 
-També es conserven els espais teclejats on comença la línia que segueix un
-salt forçat: després d'una barra inversa que acaba una línia, els espais amb
-què comença la línia següent; després de `\\`, els que segueixen el primer,
-que tanca el salt com a la impremta. La impremta els llegeix tots com a part
-del salt. (Fins a postext 1.108 la maquetació d'edició també els
-descartava.)
+- Cada espai d'un paràgraf, un encapçalament, un element de llista i una
+  cita conserva la seva posició i la seva amplada. Una sèrie d'espais dins
+  d'una línia ocupa el lloc de cada espai.
+- Els espais que hi ha després de l'últim caràcter d'una línia (al final
+  del paràgraf, abans d'un salt forçat, on el text canvia de línia) pengen
+  més enllà de la mesura. La línia es parteix i es justifica com si no hi
+  fossin, de manera que un espai teclejat al final d'un paràgraf no mou cap
+  de les seves línies. `VDTLine.hangingSpaces` diu quants en pengen i fins
+  on.
+- Un paràgraf buit és una línia on el cursor es pot posar, i també ho és la
+  línia que segueix un salt forçat al final d'un paràgraf.
+- `caretRect`, `caretAt`, `rangeRects` i `blockAt` en donen compte.
 
-En Markdown un paràgraf buit són dos salts de línia més: `One\n\n\n\nTwo` és
-One, un paràgraf buit i Two, i un text que acaba en `\n\n` acaba en un
-paràgraf buit. Les cel·les d'una taula són text d'un recurs i no admeten
-cursor.
+No es mou res més. Un text sense aquests espais ni paràgrafs buits es
+maqueta tal com s'imprimeix, i la sortida per a impremta, PDF i EPUB es
+genera sense l'opció.
+
+### Paràgrafs buits
+
+Els paràgrafs s'uneixen amb una línia en blanc (dos salts de línia), i el
+que hi ha entre dues unions pot ser buit. Retorn al final d'un paràgraf
+escriu dos salts de línia, i la posició entre les dues unions és la del
+paràgraf buit.
+
+<table>
+  <thead>
+    <tr>
+      <th>Markdown</th>
+      <th>Blocs amb <code>editing</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>{'One\\n\\nTwo'}</code></td>
+      <td>One, Two</td>
+    </tr>
+    <tr>
+      <td><code>{'One\\n\\n\\n\\nTwo'}</code></td>
+      <td>One, un paràgraf buit, Two</td>
+    </tr>
+    <tr>
+      <td><code>{'One\\n\\n\\n\\n\\n\\nTwo'}</code></td>
+      <td>One, dos paràgrafs buits, Two</td>
+    </tr>
+    <tr>
+      <td><code>{'One\\n\\n'}</code> al final del text</td>
+      <td>One, un paràgraf buit</td>
+    </tr>
+    <tr>
+      <td>Un text buit</td>
+      <td>Un paràgraf buit</td>
+    </tr>
+  </tbody>
+</table>
+
+Un element de llista sense text (`- ` i res més) es maqueta amb el seu
+marcador i una línia buida. Les línies en blanc entre elements continuen
+separant elements: una llista no conté paràgrafs buits. Una línia de cita
+sense text (`>`) és una línia buida de la cita.
+
+### Espais on comença un bloc
+
+Els espais amb què comença un paràgraf, un encapçalament, un element de
+llista o una cita també es conserven, amb una parada del cursor per cada
+caràcter del Markdown. Un espai teclejat on comença un paràgraf, o en un
+paràgraf buit, desplaça el text i el cursor un espai. Els espais es componen
+com una sèrie pròpia, cadascun tan ample com un espai del tipus del bloc, de
+manera que el cursor després de l'últim queda davant de la primera lletra.
+En un paràgraf de dreta a esquerra la sèrie queda a la dreta.
+
+La impremta llegeix aquests espais com a sagnat i els descarta. Només
+l'espai, el tabulador i l'espai ideogràfic (U+3000) són sagnat; qualsevol
+altre espai és text sigui on sigui, amb l'opció i sense.
+
+<table>
+  <thead>
+    <tr>
+      <th>Font</th>
+      <th>Impremta</th>
+      <th>Amb <code>editing</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Un paràgraf escrit <code>␠two</code></td>
+      <td><code>two</code></td>
+      <td><code>␠two</code>, l'espai amb la seva pròpia posició</td>
+    </tr>
+    <tr>
+      <td>Un paràgraf de tres espais entre dos més</td>
+      <td>Res</td>
+      <td>Un paràgraf de tres espais</td>
+    </tr>
+    <tr>
+      <td><code>#␠␠Title</code>, <code>-␠␠item</code>, <code>&gt;␠␠quoted</code></td>
+      <td><code>Title</code>, <code>item</code>, <code>quoted</code></td>
+      <td><code>␠Title</code>, <code>␠item</code>, <code>␠quoted</code> (el marcador se n'endú un espai)</td>
+    </tr>
+    <tr>
+      <td>Un espai de no separació (U+00A0), un espai quadratí (U+2003), un espai fi (U+2009) on comença o acaba un bloc</td>
+      <td>S'imprimeix</td>
+      <td>S'imprimeix</td>
+    </tr>
+    <tr>
+      <td>Un espai ideogràfic (U+3000) on comença un paràgraf</td>
+      <td>Es descarta: el posa el sagnat de paràgraf del disseny</td>
+      <td>Text teclejat, amb la seva amplada i la seva parada</td>
+    </tr>
+  </tbody>
+</table>
+
+Així, un espai teclejat on comença un paràgraf s'escriu com un espai
+corrent, i un espai que s'hi ha d'imprimir s'escriu com a espai de no
+separació. Un tabulador entre els espais inicials acaba el sagnat: el que hi
+ha fins a l'últim tabulador és sagnat, i els espais que el segueixen són
+text teclejat. (Fins a postext 1.107 la maquetació d'edició descartava els
+espais amb què comença un bloc, i un espai de no separació en qualsevol dels
+dos extrems d'un bloc es descartava amb l'opció i sense.)
+
+### Espais després d'un salt forçat
+
+Els espais teclejats on comença la línia que segueix un salt forçat també
+són text teclejat, cadascun amb la seva posició, la seva amplada i la seva
+parada del cursor. La impremta els llegeix com a part del salt.
+
+<table>
+  <thead>
+    <tr>
+      <th>Font</th>
+      <th>Lectura amb <code>editing</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Un paràgraf <code>{'a\\'}</code>, i després una línia <code>␠b</code></td>
+      <td><code>a</code>, el salt, un espai, <code>b</code></td>
+    </tr>
+    <tr>
+      <td><code>{'a\\\\␠␠b'}</code>, també en un encapçalament o un element de llista</td>
+      <td><code>a</code>, el salt, un espai, <code>b</code></td>
+    </tr>
+    <tr>
+      <td><code>{'a\\\\␠b'}</code></td>
+      <td><code>a</code>, el salt, <code>b</code>, com a la impremta</td>
+    </tr>
+  </tbody>
+</table>
+
+Després d'una barra inversa que acaba una línia, tots els espais amb què
+comença la línia següent són text. Després de `\\`, el primer espai tanca el
+salt, com a la impremta, i només els espais que el segueixen són text. Així,
+un text sense cap espai teclejat després dels seus salts es maqueta igual
+amb l'opció i sense. Una línia entre dos salts que només conté espais els
+mostra un per un. (Fins a postext 1.108 la maquetació d'edició descartava
+aquests espais.)
+
+### Títols que pinta un disseny
+
+Un títol que pinta un disseny (la banda amb què obre un capítol, la pàgina
+d'una part, un encapçalament dibuixat amb el seu propi disseny) conserva els
+espais teclejats on comença i després del seu salt forçat, cadascun amb el
+seu lloc, en text horitzontal i vertical. Un text de disseny justificat els
+manté a la seva amplada natural, de manera que només s'estiren els espais
+entre paraules. Un títol xinès o japonès compost pel compositor CJK també
+els conserva. Sota una caplletra queden fora.
+
+### El que l'opció deixa fora
+
+- Les cel·les d'una taula. Una taula és un recurs, no text del Markdown del
+  capítol, i el cursor no es posa dins de les seves cel·les.
+- Un llibre sencer maquetat com un sol document amb més d'un estil de
+  capítol (`PostextContent.chapters`) es maqueta sense l'opció. Maqueta a
+  part el capítol que s'està escrivint.
 
 ## El cursor i les seves tecles
 
 `caret: true` dibuixa un cursor a les pàgines de qualsevol visor;
-`editable: true` ja l'inclou. Un clic el col·loca, un arrossegament
-selecciona a partir d'on és, un doble clic agafa una paraula i un triple
-clic, un paràgraf.
+`editable: true` ja l'inclou. Tots dos necessiten `markdown` i no tenen cap
+efecte amb `selectable: false`. Un clic col·loca el cursor, Maj + clic i un
+arrossegament amplien la selecció a partir d'on és, un doble clic agafa una
+paraula i un triple clic, un paràgraf; un arrossegament després de
+qualsevol dels dos continua per paraules o per paràgrafs.
+
+Les fletxes volen dir allò cap a on apunten al full. En una pàgina composta
+de dreta a esquerra, ← avança en el text; en una pàgina vertical, ↑ i ↓
+recorren la línia i ← i → canvien de línia.
 
 <table>
   <thead>
@@ -132,92 +304,132 @@ clic, un paràgraf.
   <tbody>
     <tr>
       <td>← → ↑ ↓</td>
-      <td>Un caràcter o una línia, tal com els veu l'ull: d'una columna a l'altra i d'una pàgina a l'altra, també en text de dreta a esquerra i en vertical. Una sèrie de ↑ i ↓ conserva la columna.</td>
+      <td>Un caràcter al llarg de la línia o una línia de través, tal com els veu l'ull: d'una columna a l'altra i d'una pàgina a l'altra, també en text de dreta a esquerra i en vertical. Una sèrie de ↑ i ↓ conserva el lloc al llarg de la línia. Amb una selecció, una fletxa al llarg de la línia va a l'extrem de la selecció que hi ha al seu costat.</td>
     </tr>
     <tr>
-      <td>Opció (macOS) o Ctrl + ← →, ↑ ↓</td>
-      <td>Una paraula; un paràgraf</td>
+      <td>Opció (macOS) o Ctrl (Windows, Linux) amb ← →</td>
+      <td>Una paraula. Endavant, s'atura al final de la paraula a macOS i al començament de la paraula següent als altres sistemes, com fa cada sistema.</td>
     </tr>
     <tr>
-      <td>⌘ + ← → (macOS), Inici, Fi</td>
+      <td>Opció o Ctrl amb ↑ ↓</td>
+      <td>El començament o el final del paràgraf; si es torna a prémer allà, els del paràgraf anterior o següent</td>
+    </tr>
+    <tr>
+      <td>⌘ amb ← → (macOS), Inici, Fi</td>
       <td>Els extrems de la línia tal com la parteix la pàgina</td>
     </tr>
     <tr>
+      <td>⌘ amb ↑ ↓ (macOS), Ctrl amb Inici o Fi (Windows, Linux)</td>
+      <td>El començament o el final del text</td>
+    </tr>
+    <tr>
       <td>Re Pàg, Av Pàg</td>
-      <td>Una vista</td>
+      <td>Una vista; una doble pàgina amb pàgines encarades</td>
     </tr>
     <tr>
       <td>Maj amb qualsevol de les anteriors</td>
       <td>Amplia la selecció</td>
     </tr>
     <tr>
-      <td>Selecciona-ho tot; Esc</td>
-      <td>Tot el text; la selecció es redueix al cursor</td>
+      <td>⌘ A o Ctrl A</td>
+      <td>Tot el text</td>
+    </tr>
+    <tr>
+      <td>Esc</td>
+      <td>La selecció es redueix al seu focus</td>
     </tr>
   </tbody>
 </table>
 
-`viewer.caret` és `{ anchor, focus, affinity }`, posicions del Markdown;
-`setCaret(offset)` el col·loca des del codi i `caretchange` comunica cada
-moviment. `affinity` diu amb quina línia es queda el cursor quan una línia es
-parteix just a la seva posició. El visor es desplaça el mínim que cal perquè
-la línia del cursor continuï a la vista. `--pv-caret` i `--pv-caret-width`
-en fixen l'aspecte.
+La primera tecla que mou el cursor, abans de cap clic, el posa al primer
+lloc de la pàgina que és a la vista. Les tecles que es reserva el sistema
+operatiu (Ctrl amb una fletxa a macOS, Alt o la tecla Windows als altres) es
+deixen per a ell.
 
-Dins d'una paraula del text corregut el cursor queda a la vora de cada lletra,
-mesurada amb el tipus, el cos i l'interlletratge amb què es pinta la paraula:
-`caretAt` sobre la primera meitat d'una lletra respon amb el desplaçament
-anterior a ella, i sobre la segona meitat amb el posterior. Un guionet tou o
-un espai d'amplada zero que no imprimeix res no ocupa lloc: els desplaçaments
-anterior i posterior queden al mateix lloc. En un superíndex o un subíndex el
-cursor pren la caixa de l'índex, de manera que la línia amb què respon
-`caretRect` és tan alta com l'índex i és a la seva alçada. On un subíndex va
-sota un superíndex (`x~i~^2^`) tots dos comencen al mateix punt de la línia i
-cadascun té les seves parades: `caretAt` els distingeix per l'alçada del punt.
-Un signe que penja més enllà del final d'una línia (`cjk.hangingPunctuation`)
-queda fora de la caixa del seu bloc, i un punt sobre ell respon com un de la
-línia.
+`viewer.caret` és `{ anchor, focus, affinity }`, posicions del Markdown.
+`affinity` diu amb quina línia es queda el cursor quan una línia es parteix
+just a la seva posició (`'upstream'`, el final de la línia; `'downstream'`,
+el començament de la següent). `setCaret(offset)` o
+`setCaret({ anchor, focus })` el col·loca des del codi, i `caretchange`
+comunica cada moviment amb `caret`, `source` i `rect` (on es dibuixa el
+cursor, tal com respon `caretRect`). El visor es desplaça el mínim que cal
+perquè la línia del cursor continuï a la vista. Quan el cursor arriba a una
+altra línia, un lector de pantalla llegeix aquesta línia
+(`labels.caretLine`).
 
-Un títol que pinta un disseny (la banda amb què obre un capítol, la pàgina
-d'una part, un encapçalament dibuixat amb el seu propi disseny) rep el cursor
-a la seva pròpia línia, al caràcter, i les tecles el recorren com un paràgraf.
-El número i l'etiqueta que el disseny escriu al costat no tenen parada de
-cursor. En una escriptura que uneix les lletres (àrab, siríac) cada lletra
-d'un títol així té el seu propi lloc, mesurat en la forma que la lletra pren
-dins de la paraula, i les lletres que un tipus compon com un sol glif se'n
-reparteixen l'amplada.
+El cursor només es dibuixa mentre el visor té el focus i no hi ha res
+seleccionat. Parpelleja amb un temporitzador, no amb una animació CSS, i
+porta la classe `pv-off` mentre no es dibuixa; una persona que ha demanat
+menys moviment el veu fix. `--pv-caret` i `--pv-caret-width` en fixen
+l'aspecte.
 
-El text que compon un exercici rep el cursor de la mateixa manera: el seu
-enunciat, les seves opcions, els dos costats d'una parella per unir, els
-elements per ordenar o classificar i les paraules del seu banc tenen una
-parada de cursor a cada caràcter, en l'ordre en què l'exercici els
-imprimeix. El que escriu la maquetació (el número, les lletres de les
-opcions, un buit) no en té cap, i el que un exercici dibuixa a partir de les
-seves paraules (la graella d'uns mots encreuats, una operació posada en
-columnes) no és lloc per a un cursor. Un xip rep el cursor entre les seves
-lletres: `caretAt` sobre una lletra respon amb el desplaçament d'aquesta
-lletra, dins dels claudàtors del xip, i els desplaçaments anterior i
-posterior al xip queden als dos costats de la seva caixa.
+### On queda el cursor
 
-Cada lletra d'un xip té el seu lloc on la pàgina la pinta: el text que la
-precedeix es mesura amb el tipus del xip, amb l'interlletratge i les
-majúscules del seu paràgraf. Un desplaçament dins de les marques amb què
-s'escriu una caixa (la línia que obre un exercici, la fletxa d'una parella, la
-barra d'un banc) no té caràcter a la pàgina, i `caretRect` respon amb el més
-proper entre el final del text anterior i el començament del següent, dins de
-la caixa. Sense `affinity`, `caretRect` respon amb el lloc d'un dels dos
-costats del desplaçament: on un paràgraf continua a la columna o a la pàgina
-següent, el desplaçament després de l'últim caràcter de la columna queda al
-final de la seva última línia. Una marca que no imprimeix res (`:index{…}`) al
-principi o al final d'un paràgraf forma part del paràgraf, el bloc del qual
-comença a la marca: els seus desplaçaments queden al començament de la primera
-línia del paràgraf, o al final de l'última.
+Cada posició del Markdown té un cursor, i recórrer les posicions en ordre
+mai no el fa tornar enrere al llarg d'una línia. Les posicions dins d'una
+sintaxi que no pinta res (`**`, l'adreça d'un enllaç) comparteixen el lloc
+del caràcter pintat més proper. Aquestes regles valen a la impremta i a la
+maquetació d'edició:
 
-En una pàgina que conté una tira de còmic, `caretAt` només respon amb una
-bafarada per a un punt de la tira: la bafarada que hi ha sota el punt, o la
-retolació de la tira més propera a ell. Qualsevol altre punt de la pàgina
-respon amb el text que té a sota, i el cursor d'un desplaçament de les
-paraules d'una bafarada queda a la bafarada.
+- **Dins d'una paraula** el cursor queda a la vora de cada lletra, mesurada
+  amb el tipus, el cos, l'interlletratge i les majúscules amb què es pinta
+  la paraula. `caretAt` sobre la primera meitat d'una lletra respon amb la
+  posició anterior a ella, i sobre la segona meitat amb la posterior. Un
+  guionet tou o un espai d'amplada zero que no imprimeix res no ocupa lloc:
+  les posicions anterior i posterior comparteixen lloc.
+- **En un superíndex o un subíndex** el cursor pren la caixa de l'índex, de
+  manera que la línia amb què respon `caretRect` és tan alta com l'índex i
+  és a la seva alçada. On un subíndex va sota un superíndex (`x~i~^2^`)
+  tots dos comencen al mateix punt de la línia i cadascun té les seves
+  parades: `caretAt` els distingeix per l'alçada del punt.
+- **Sense `affinity`**, `caretRect` respon amb un dels dos costats de la
+  posició: el lloc `'downstream'` a tot arreu menys on una línia es parteix,
+  i allà, el final de la línia. On un paràgraf continua a la columna o a la
+  pàgina següent, la posició després de l'últim caràcter de la columna
+  queda al final de l'última línia d'aquesta columna.
+- **Un títol que pinta un disseny** rep el cursor a la seva pròpia línia, al
+  caràcter, i les tecles el recorren com un paràgraf. El número i
+  l'etiqueta que el disseny escriu al costat no tenen parada. En una
+  escriptura que uneix les lletres (àrab, siríac) cada lletra té el seu
+  propi lloc, mesurat en la forma que pren dins de la paraula, i les lletres
+  que un tipus compon com un sol glif se'n reparteixen l'amplada.
+- **Un xip** (`:chip[…]`) rep el cursor entre les seves lletres, cadascuna a
+  la vora que pinta la pàgina. Les posicions anterior i posterior al xip
+  queden als dos costats de la seva caixa. Un xip compost de dreta a
+  esquerra es llegeix des de la dreta.
+- **Un exercici** té una parada del cursor a cada caràcter que ha escrit una
+  persona: el seu enunciat, les seves opcions, els dos costats d'una parella
+  per unir, els elements per ordenar o classificar i les paraules del seu
+  banc, en l'ordre en què l'exercici els imprimeix. El que escriu la
+  maquetació (el número, les lletres de les opcions, un buit) no en té cap,
+  i el que un exercici dibuixa a partir de les seves paraules (la graella
+  d'uns mots encreuats o d'una sopa de lletres, una operació posada en
+  columnes) no és lloc per a un cursor. El cursor davant de la primera
+  lletra d'una paraula d'un banc queda en aquesta lletra, dins de la caixa.
+- **Una posició dins de les marques amb què s'escriu una caixa** (la línia
+  que obre un exercici, la fletxa d'una parella, la barra d'un banc, un
+  `:::` de tancament) no té caràcter a la pàgina. `caretRect` respon amb el
+  més proper entre el final del text anterior i el començament del següent,
+  dins de la caixa.
+- **Una marca que no imprimeix res** (`:index{…}`) al principi o al final
+  d'un paràgraf forma part del paràgraf: les seves posicions queden al
+  començament de la primera línia del paràgraf, o al final de l'última.
+- **Una nota que escriu la maquetació** (un enllaç imprès com a nota) no rep
+  mai el cursor d'una posició del paràgraf que la crida.
+- **Un signe que penja més enllà del final d'una línia**
+  (`cjk.hangingPunctuation`) queda fora de la caixa del seu bloc, i un punt
+  sobre ell respon amb el cursor que el segueix.
+- **En una pàgina que conté una tira de còmic**, `caretAt` només respon amb
+  una bafarada per a un punt de la tira: la bafarada que hi ha sota el
+  punt, o la retolació de la tira més propera a ell. Qualsevol altre punt
+  de la pàgina respon amb el text que té a sota, i el cursor d'una posició
+  de les paraules d'una bafarada queda a la bafarada.
+
+Aquestes són les respostes de la geometria del motor, que el visor dibuixa.
+Un sistema que dibuixa el seu propi cursor llegeix les mateixes respostes
+([El text a la pàgina](/ca/docs/integration-geometry)).
+
+### Un sistema que dona el vistiplau a cada moviment
 
 Un sistema que ha de donar el vistiplau a cada moviment (un capítol
 bloquejat, una selecció compartida amb altres persones) escolta
@@ -240,7 +452,13 @@ que manté al cursor, de manera que la finestra de l'IME, el menú d'accents i
 la bombolla de dictat s'obren allà on la persona escriu. La superfície conté
 el text del paràgraf del cursor tal com es llegeix, que és d'on un IME
 reconverteix, d'on un teclat prediu i el que un lector de pantalla diu en
-veu alta; `labels.input` li dona nom.
+veu alta. Entre les lletres d'un xip conté les paraules del xip.
+`labels.input` li dona nom (per defecte `'Page text'`). Donar el focus a
+l'element del visor (`viewer.element.focus()`) el dona a la superfície.
+
+`editable` canvia en un visor en marxa: `setOptions({ editable: false })`
+desactiva l'escriptura i deixa les pàgines com són. `viewer.editable` diu
+si les pàgines reben text ara.
 
 El visor no canvia res del text. Diu què ha fet la persona, i les pàgines
 canvien quan el sistema li lliura el document següent.
@@ -255,80 +473,220 @@ canvien quan el sistema li lliura el document següent.
   <tbody>
     <tr>
       <td><code>inputType</code></td>
-      <td>El nom que l'especificació Input Events dona a l'edició: <code>insertText</code>, <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> i els seus bessons <code>Forward</code>, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code></td>
+      <td>El nom que l'especificació Input Events dona a l'edició: <code>insertText</code>, <code>insertReplacementText</code> (una correcció ortogràfica), <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertFromDrop</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> i els seus bessons <code>Forward</code>, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code>, i qualsevol altre que enviï el navegador</td>
     </tr>
     <tr>
       <td><code>range</code></td>
-      <td>El Markdown que l'edició substitueix: la selecció o, a partir del cursor, la unitat que s'endú una supressió (un caràcter, una paraula, la línia tal com la parteix la pàgina)</td>
+      <td>El Markdown que l'edició substitueix: la selecció; a partir del cursor, la unitat que s'endú una supressió (un caràcter, una paraula, la línia tal com la parteix la pàgina); o el text que una composició hi ha posat fins ara</td>
     </tr>
     <tr>
       <td><code>text</code></td>
-      <td>El text teclejat o compost</td>
+      <td>El text teclejat o compost. No hi és quan l'edició no porta text, ni en una enganxada o una deixada.</td>
     </tr>
     <tr>
       <td><code>dataTransfer</code></td>
-      <td>Les dades del porta-retalls, en una enganxada. Llegeix-les dins del gestor.</td>
+      <td>Les dades del porta-retalls o de l'arrossegament, en una enganxada o una deixada. Llegeix-les dins del gestor: després el navegador les buida.</td>
     </tr>
     <tr>
       <td><code>composing</code></td>
-      <td>Hi ha una composició en curs i això n'és un estat</td>
+      <td>Hi ha una composició en curs i això n'és un estat, que substituirà el següent</td>
     </tr>
     <tr>
       <td><code>selection</code>, <code>pending</code></td>
-      <td>La selecció a partir de la qual s'ha calculat el rang, i si era la del mateix sistema (vegeu més avall)</td>
+      <td>La selecció a partir de la qual s'ha calculat el rang, i si era la del mateix sistema (vegeu <a href="#una-maquetació-més-lenta-que-una-tecla">Una maquetació més lenta que una tecla</a>)</td>
     </tr>
     <tr>
-      <td><code>preventDefault()</code></td>
+      <td><code>originalEvent</code></td>
+      <td>L'esdeveniment del navegador, quan n'hi ha</td>
+    </tr>
+    <tr>
+      <td><code>preventDefault()</code>, <code>defaultPrevented</code></td>
       <td>El sistema rebutja l'edició: llavors una retallada no toca el porta-retalls i una composició s'acaba</td>
     </tr>
   </tbody>
 </table>
 
-**Composicions.** Un IME, una tecla morta i el menú d'accents componen el
-text per passos. Amb `composition: 'steps'` (el valor per defecte) cada
-estat arriba com un `edit` amb `composing: true`: el primer substitueix la
-selecció, cadascun dels següents substitueix el que hi havia posat
-l'anterior, i l'últim és `insertFromComposition`. La pàgina mostra llavors
-el text compost maquetat allà on quedarà, subratllat. Amb
-`composition: 'commit'` només es comunica el final, com una sola edició, i
-mentrestant el visor dibuixa ell mateix el text compost al cursor. Un
-sistema que comparteix el text amb altres autors tria `'commit'`, perquè no
-els arribi mai una paraula a mig compondre.
+L'esdeveniment té la forma que admet `applyEdit`, de manera que un sistema
+l'hi passa tal com arriba.
 
-**El porta-retalls.** Una còpia i una retallada hi escriuen la selecció tal
-com es llegeix (`text/plain`) i com a Markdown (`text/markdown`). Una
-retallada es comunica abans com a `deleteByCut`. Una enganxada arriba amb el
-`dataTransfer` del porta-retalls.
+### Les tecles que editen
 
-**Una maquetació més lenta que una tecla.** Un sistema que maqueta en un
-worker ja ha aplicat l'edició al seu text abans que les pàgines la mostrin.
-Ho fa saber al visor amb `setPendingSelection(selection)`, la selecció en el
-seu propi text. Fins al `setDocument` següent, les edicions es comuniquen
-respecte d'aquesta selecció amb `pending: true`, una supressió sense
-selecció porta només el cursor (la unitat no es pot saber amb unes pàgines
-que van endarrerides, i `applyEdit` la treu del text), i les tecles que
-mouen el cursor esperen les pàgines sobre les quals es mouen. Així les
-tecles premudes en ràfega conserven l'ordre.
+<table>
+  <thead>
+    <tr>
+      <th>Tecles</th>
+      <th><code>inputType</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Retorn; Maj + Retorn</td>
+      <td><code>insertParagraph</code>; <code>insertLineBreak</code></td>
+    </tr>
+    <tr>
+      <td>Retrocés; Supr</td>
+      <td><code>deleteContentBackward</code>; <code>deleteContentForward</code></td>
+    </tr>
+    <tr>
+      <td>Opció (macOS) o Ctrl (Windows, Linux) amb Retrocés o Supr</td>
+      <td><code>deleteWordBackward</code>, <code>deleteWordForward</code></td>
+    </tr>
+    <tr>
+      <td>⌘ amb Retrocés o Supr (macOS)</td>
+      <td><code>deleteSoftLineBackward</code>, <code>deleteSoftLineForward</code></td>
+    </tr>
+    <tr>
+      <td>⌘ B, ⌘ I (macOS); Ctrl B, Ctrl I</td>
+      <td><code>formatBold</code>, <code>formatItalic</code></td>
+    </tr>
+    <tr>
+      <td>⌘ Z, Maj ⌘ Z (macOS); Ctrl Z, Maj Ctrl Z o Ctrl Y</td>
+      <td><code>historyUndo</code>, <code>historyRedo</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Cap navegador no envia un esdeveniment d'entrada per a cadascuna de les
+ordres de negreta, cursiva, desfer i refer, ni per a un Retorn o un Retrocés
+amb què l'element no té res a fer. El visor els dedueix de les tecles, de
+manera que un sistema sent la mateixa llista d'edicions a tots els
+navegadors.
+
+### Composicions
+
+Un IME, una tecla morta i el menú d'accents componen el text per passos. Amb
+`composition: 'steps'` (el valor per defecte) cada estat arriba com un
+`edit` amb `composing: true`: el primer substitueix la selecció, cadascun
+dels següents substitueix el que hi havia posat l'anterior, i l'últim és
+`insertFromComposition` amb `composing: false`. La pàgina mostra el text
+compost maquetat allà on quedarà, subratllat. Amb `composition: 'commit'`
+només es comunica el final, com una sola edició, i mentrestant el visor
+dibuixa ell mateix el text compost al cursor (l'element `.pv-composition`).
+Un sistema que comparteix el text amb altres autors tria `'commit'`, perquè
+no els arribi mai una paraula a mig compondre. `composition` canvia en un
+visor en marxa.
+
+### El porta-retalls
+
+Una còpia i una retallada hi escriuen la selecció tal com es llegeix
+(`text/plain`) i com a Markdown (`text/markdown`). L'opció `copyText` del
+visor substitueix el text pla. Una retallada es comunica abans com a
+`deleteByCut`; un sistema que la rebutja deixa el porta-retalls com era.
+Una enganxada arriba com a `insertFromPaste` amb el `dataTransfer` del
+porta-retalls. El text copiat d'una pàgina de Postext porta el seu Markdown,
+de manera que un sistema el pot enganxar amb els seus signes:
+
+```js
+viewer.on('edit', (e) => {
+  const copied = e.inputType === 'insertFromPaste' ? e.dataTransfer?.getData('text/markdown') : '';
+  const done = copied
+    ? applyEdit(markdown, { inputType: e.inputType, range: e.range, text: copied }, { syntax: 'markdown' })
+    : applyEdit(markdown, e);
+  // … com al primer exemple
+});
+```
+
+### Una maquetació més lenta que una tecla
+
+Un sistema que maqueta en un worker ja ha aplicat l'edició al seu text abans
+que les pàgines la mostrin. Ho fa saber al visor amb
+`setPendingSelection(selection)`, la selecció en el seu propi text. Fins al
+`setDocument` següent (o fins a `setPendingSelection(null)`):
+
+- les edicions es comuniquen respecte d'aquesta selecció, amb
+  `pending: true`;
+- una supressió sense selecció porta només el cursor, perquè la unitat no es
+  pot saber amb unes pàgines que van endarrerides, i `applyEdit` la treu del
+  text;
+- les tecles que mouen el cursor esperen les pàgines sobre les quals es
+  mouen.
+
+Així les tecles premudes en ràfega conserven l'ordre.
+
+```js
+import { createLayoutWorker } from 'postext/worker';
+import { createViewer } from 'postext-viewer';
+import { applyEdit } from 'postext-viewer/markdown';
+
+const worker = createLayoutWorker();
+const layOut = (md) => worker.build({ markdown: md, editing: true }, config, { tapesKey: 'chapter-3' });
+
+let markdown = chapter; // el text propi del sistema
+const viewer = createViewer(el, { document: await layOut(markdown), markdown, editable: true });
+
+let asked = 0;
+viewer.on('edit', async (e) => {
+  const done = applyEdit(markdown, e);
+  if (!done) return;
+  markdown = done.markdown;
+  viewer.setPendingSelection(done.selection); // el text del sistema va per davant de les pàgines
+  const mine = ++asked;
+  const doc = await layOut(markdown);
+  if (mine !== asked) return; // una edició posterior té la seva pròpia maquetació en camí
+  viewer.setDocument(doc, { markdown, caret: done.selection, reveal: 'caret' });
+});
+```
+
+Un sistema la maquetació del qual respon dins de la mateixa tasca
+(`buildDocument` a la pàgina) no necessita `setPendingSelection`. El
+`tapesKey` permet que el worker comenci cada `build` a partir de l'anterior;
+vegeu [Carregar llibres](/ca/docs/integration-books#maquetació-en-un-worker).
+Com substitueix un document nou les pàgines sense cap fotograma en blanc
+s'explica a [el visor de pàgines](/ca/docs/integration-viewer#una-maquetació-nova).
 
 ## Les edicions al Markdown: `applyEdit`
 
 ```js
 import { applyEdit } from 'postext-viewer/markdown';
 
-viewer.on('edit', (e) => {
-  const done = applyEdit(markdown, e);
-  if (!done) return; // no hi ha res a canviar
-  markdown = done.markdown;
-  const doc = buildDocument({ markdown, editing: true }, config);
-  viewer.setDocument(doc, { markdown, caret: done.selection, reveal: 'caret' });
-});
+const done = applyEdit(markdown, edit, options);
+// done: { markdown, selection, edits, map }, o null
 ```
 
 `applyEdit(markdown, edit, options?)` escriu una edició al Markdown com ho
-faria un processador de textos i respon `{ markdown, selection, edits, map }`,
-o null quan l'edició no canvia res. `edits` són les substitucions fetes, i
-`map` porta qualsevol altra posició del text antic al nou amb `mapOffset`
-([Àncores i edicions](/ca/docs/integration-anchors)).
+faria un processador de textos. És una funció pura sobre cadenes i no
+necessita ni el visor ni el navegador. Respon:
+
+- `markdown`, el text després de l'edició;
+- `selection`, `{ anchor, focus, affinity }`, on queda el cursor després,
+  tal com l'admet el `caret` de `setDocument`;
+- `edits`, el canvi com a substitucions del text anterior, en ordre;
+- `map`, que porta qualsevol altra posició del text antic al nou amb el
+  `mapOffset` de `postext/annotate`
+  ([Àncores i edicions](/ca/docs/integration-anchors)).
+
+Respon null quan l'edició no canvia res: un Retrocés al començament del
+text, una entrada que no és cap canvi del text (`historyUndo`,
+`historyRedo`).
+
+`edit` és `{ inputType, range, text?, dataTransfer? }`, la forma de
+l'esdeveniment del visor. Un botó del mateix sistema envia el mateix:
+`applyEdit(markdown, { inputType: 'formatBold', range: { start: 40, end: 52 } })`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Opció</th>
+      <th>Què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>syntax</code></td>
+      <td><code>'text'</code> (el valor per defecte): el text teclejat i l'enganxat són els caràcters de què estan fets, escapats allà on el Markdown els llegiria com a sintaxi. <code>'markdown'</code>: s'escriu al fitxer tal com arriba, per a autors que teclegen ells mateixos la sintaxi.</td>
+    </tr>
+    <tr>
+      <td><code>parse</code></td>
+      <td>Com llegeix el Markdown la maquetació del sistema allà on es diferencia dels valors per defecte (<code>fences</code>, <code>indentedCode</code>, <code>scores</code>, <code>plusUnderline</code>). Sempre se suposa la maquetació d'edició.</td>
+    </tr>
+  </tbody>
+</table>
+
+`applyEdit` llegeix el text amb l'analitzador del mateix motor i comprova
+cada resultat tornant-lo a llegir, de manera que els blocs que queden
+després d'una edició són els que una persona espera.
+
+### Retorn i el salt de línia
 
 <table>
   <thead>
@@ -340,7 +698,7 @@ o null quan l'edició no canvia res. `edits` són les substitucions fetes, i
   <tbody>
     <tr>
       <td>En un paràgraf</td>
-      <td>El parteix en dos</td>
+      <td>El parteix en dos; al final, obre un paràgraf buit</td>
     </tr>
     <tr>
       <td>En un encapçalament</td>
@@ -348,7 +706,7 @@ o null quan l'edició no canvia res. `edits` són les substitucions fetes, i
     </tr>
     <tr>
       <td>En un element de llista</td>
-      <td>Obre l'element següent; un element buit surt de la llista</td>
+      <td>Obre l'element següent, numerat; un element buit surt de la llista</td>
     </tr>
     <tr>
       <td>En una cita</td>
@@ -362,107 +720,160 @@ o null quan l'edició no canvia res. `edits` són les substitucions fetes, i
       <td>En un llistat de codi</td>
       <td>Afegeix una línia</td>
     </tr>
+    <tr>
+      <td>Entre les lletres d'un xip</td>
+      <td>Obre un paràgraf després del xip</td>
+    </tr>
+    <tr>
+      <td>En una paraula del banc d'un exercici</td>
+      <td>Res</td>
+    </tr>
   </tbody>
 </table>
 
-El text teclejat s'escapa, de manera que un asterisc teclejat és un asterisc
-a la pàgina i una línia que comença amb `#` o `1.` continua sent un paràgraf
-(`escapeText` i `escapeLine` ho fan per a les insercions del mateix
-sistema). Un Retrocés al començament d'un paràgraf l'uneix amb l'anterior.
-`formatBold` i `formatItalic` envolten la selecció amb els seus signes, o
-els treuen d'una selecció que ja els té. Una enganxada és text pla, tret que
-`{ syntax: 'markdown' }` digui que el text és Markdown.
+Els espais que obririen el bloc nou després de Retorn desapareixen, com ho
+faria un sagnat. Retorn a la primera lletra d'un paràgraf que comença amb
+una marca d'índex posa el paràgraf buit abans de la marca.
 
-Entre les lletres d'un xip (`:chip[…]`) i d'una paraula del banc d'un exercici
-(`::bank[…]`), el text entra als claudàtors i en surt lletra a lletra. La vora
-de la caixa d'un xip no és un caràcter: un Retrocés just després de la caixa
-s'endú l'última lletra del xip, un a la primera lletra s'endú el que hi ha
-abans de la caixa, i el xip se'n va amb la seva última lletra. Les paraules
-d'un banc van separades: un Retrocés on comença una paraula no s'endú res, i
-una paraula se'n va amb la seva última lletra, juntament amb la barra que té
-al costat.
+Maj + Retorn (`insertLineBreak`) és un salt que es queda dins del bloc: una
+barra inversa al final de la línia en un paràgraf o una cita, dues barres
+inverses i un espai en un encapçalament o un element de llista (que són una
+sola línia del fitxer), una línia en un llistat. El cursor queda després
+d'aquests signes, de manera que el següent Espai és el primer caràcter de la
+línia nova.
 
-Un límit que convé conèixer: un Retrocés no treu una imatge, una taula o
-una fórmula que hi hagi entre dos paràgrafs.
+### Esborrar
 
-## L'editor de pàgines
+Una supressió treu el seu rang, deixa tancats els signes que l'envolten i
+uneix el que queda del seu últim bloc al primer. Un rang que és només el
+cursor (el text d'un sistema que va per davant de les pàgines) pren del text
+la unitat que diu l'entrada: un caràcter tal com el compta una persona, una
+paraula amb els espais que hi ha entre ella i el cursor, o fins a un salt o
+la vora del bloc.
 
-`createPageEditor(element, options)` es resol amb l'editor quan la primera
-maquetació ja és a la pàgina.
+Al començament d'un bloc, un Retrocés que no s'endú text primer converteix
+un element de llista, un encapçalament o una cita en paràgraf, i després
+uneix el paràgraf amb el bloc de text anterior. Supr al final d'un bloc hi
+uneix el següent. Retorn i després Retrocés al final de l'últim paràgraf
+d'un requadre deixen la tanca de tancament sota el text.
+
+### Formats i text enganxat
+
+`formatBold` i `formatItalic` posen el signe al rang, o el treuen quan tot el
+rang ja el té. Una enganxada és text pla, tret que `{ syntax: 'markdown' }`
+digui que el text és Markdown; cada final de línia d'un text enganxat és un
+Retorn, i un text llarg enganxat entre dos paràgrafs hi entra com a
+paràgrafs.
+
+### Escapaments
+
+Amb `syntax: 'text'`, `applyEdit` escriu el que es tecleja de manera que es
+llegeixi com aquest text: un asterisc teclejat és un asterisc a la pàgina, i
+una línia que comença amb `#` o `1.` continua sent un paràgraf. Una barra
+inversa va davant d'un caràcter només allà on el motor hi llegiria marcatge,
+i el resultat es torna a llegir per comprovar-lo.
 
 <table>
   <thead>
     <tr>
-      <th>Opció</th>
-      <th>Què fa</th>
+      <th>Teclejat</th>
+      <th>Escrit</th>
+      <th>Per què</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>markdown</code>, <code>config</code>, <code>resources</code></td>
-      <td>El capítol, el seu disseny i les seves imatges i taules</td>
+      <td><code>*b*</code> dins d'una línia</td>
+      <td><code>{'\\*b\\*'}</code></td>
+      <td>Seria cursiva</td>
     </tr>
     <tr>
-      <td><code>fonts</code></td>
-      <td>Les opcions de <code>prepareFonts</code>, amb el resolutor que respon els fitxers de cada cara. L'editor els carrega per a la pàgina, els envia al worker i torna a preguntar quan es tecleja un caràcter que cap text anterior no tenia (el seu fitxer pot ser un altre rang de la família).</td>
+      <td><code>[a](b)</code></td>
+      <td><code>{'\\[a\\](b)'}</code></td>
+      <td>Seria un enllaç; un claudàtor escapat no obre res</td>
     </tr>
     <tr>
-      <td><code>viewer</code></td>
-      <td>Opcions per al visor: zoom, etiquetes, capes, <code>spread</code>, <code>composition</code></td>
+      <td><code># x</code>, <code>- x</code>, <code>&gt; x</code> on comença un paràgraf</td>
+      <td><code>{'\\# x'}</code>, <code>{'\\- x'}</code>, <code>{'\\> x'}</code></td>
+      <td>Seria un encapçalament, un element de llista, una cita</td>
     </tr>
     <tr>
-      <td><code>worker</code></td>
-      <td>Un worker de maquetació que el sistema ja té en marxa; per defecte l'editor n'engega un i l'atura</td>
+      <td><code>1. x</code> on comença un paràgraf</td>
+      <td><code>{'1\\. x'}</code></td>
+      <td>Seria un element numerat</td>
     </tr>
     <tr>
-      <td><code>layout</code></td>
-      <td><code>(content, config) =&gt; document</code>, o una promesa d'un document: la maquetació pròpia del sistema en lloc d'un worker</td>
+      <td><code>:index[x]</code></td>
+      <td><code>{'\\:index\\[x\\]'}</code></td>
+      <td>Uns dos punts davant d'una lletra obririen una directiva en línia</td>
     </tr>
     <tr>
-      <td><code>ahead</code></td>
-      <td><code>false</code> fa que cada tecla esperi la seva maquetació. Per defecte, una tecla que deixa el paràgraf amb les mateixes línies es maqueta al fil principal de la pàgina web i es mostra de seguida, i la maquetació que el worker fa del mateix text la confirma.</td>
+      <td><code>![x](y)</code></td>
+      <td><code>{'!\\[x\\](y)'}</code></td>
+      <td>Seria una imatge</td>
     </tr>
     <tr>
-      <td><code>onEdit</code></td>
-      <td>Sent cada edició abans que s'apliqui; <code>preventDefault()</code> la rebutja</td>
-    </tr>
-    <tr>
-      <td><code>historyGroupMs</code>, <code>historyLimit</code></td>
-      <td>Quant ha de durar una pausa perquè una tirada d'escriptura es tanqui com un sol pas de desfer, i quants passos es conserven</td>
+      <td>Una barra inversa al final d'un paràgraf</td>
+      <td><code>{'end\\\\\\'}</code> quan el segueix un paràgraf</td>
+      <td>La parella és la barra inversa, i la tercera diu que no és cap salt</td>
     </tr>
   </tbody>
 </table>
 
-El control de l'editor: `viewer` (el visor mateix, per a les marques, les
-capes i el zoom), `markdown`, `selection`, `canUndo`, `canRedo`,
-`apply(edit)` per als botons del mateix sistema, `undo()`, `redo()`,
-`setMarkdown(markdown, options?)`, `setConfig(config, resources?)`,
-`settled()` (una promesa que es compleix quan les pàgines han atrapat el
-text), `destroy()`, i els esdeveniments `change` (`markdown`, `selection`,
-`inputType`, `map`), `layout` i `error`.
+Les barres inverses del costat del cursor es tornen a escriure quan canvia
+el que les segueix: una lletra teclejada després de `end\\\` deixa `end\a`,
+i una supressió que porta un signe fins a una barra inversa la duplica.
+`escapeText(text)` escriu així un tros d'una línia i `escapeLine(text)` un
+paràgraf sencer, per a un sistema que munta el Markdown ell mateix. Les
+regles que llegeix el motor són a [Format del
+document](/ca/docs/document-format#normes-de-redacció); els escapaments de
+claudàtors, dels dos punts de les directives, del signe d'imatge i de la
+barra inversa es llegeixen a partir de postext 1.106.
 
-```js
-bold.addEventListener('click', () => {
-  editor.apply({ inputType: 'formatBold' }); // la selecció, com ⌘B o Ctrl+B
-  editor.viewer.element.focus();
-});
-```
+### Els xips i les paraules d'un banc
 
-El text és sempre de l'editor i les pàgines el segueixen, una edició o dues
-endarrere mentre hi ha una maquetació en camí; una tirada d'escriptura és un
-sol pas de desfer. Una còpia feta d'una pàgina i enganxada de nou conserva
-els seus signes, perquè porta el seu Markdown.
+Entre les lletres d'un xip (`:chip[…]`) i d'una paraula del banc d'un
+exercici (`::bank[…]`), el text entra als claudàtors pel cursor i en surt
+lletra a lletra.
 
-A React, `<PageEditor>` és a `postext-viewer/editor/react`, separat de
-`postext-viewer/react`, perquè un sistema que només fa servir
-`<PostextViewer>` no carregui cap worker de maquetació:
+- Una lletra teclejada, enganxada o composta entra pel cursor, escapada com
+  en un paràgraf (també un claudàtor de tancament). Un text enganxat de
+  diverses línies hi entra com una sola línia, amb un espai per cada final
+  de línia.
+- El text teclejat damunt de lletres seleccionades n'ocupa el lloc en un sol
+  canvi, de manera que un xip amb totes les lletres seleccionades conserva
+  la seva caixa i el seu estil.
+- La vora de la caixa d'un xip no és un caràcter. Un Retrocés just després
+  de la caixa s'endú l'última lletra del xip, i un a la primera lletra
+  s'endú el que hi ha abans de la caixa; Supr fa el mateix en l'altre
+  sentit. Un xip se'n va amb la seva última lletra, i amb ell els seus
+  claudàtors i atributs.
+- Les paraules d'un banc van separades. Una supressió on comença una
+  paraula no s'endú res; una paraula se'n va amb la seva última lletra,
+  juntament amb la barra que té al costat. Una barra teclejada en un banc és
+  una barra: la paraula es converteix en dues.
+- `formatBold` i `formatItalic` sobre una selecció dins d'un xip no fan res,
+  i sobre una que travessa la caixa s'apliquen a tot el xip.
 
-```jsx
-import { PageEditor } from 'postext-viewer/editor/react';
+### Límits
 
-<PageEditor markdown={initial} config={config} fonts={fonts}
-  onChange={({ markdown }) => save(markdown)} style={{ height: '80vh' }} />
-```
+- Un Retrocés no treu una imatge, una taula o una fórmula que hi hagi entre
+  dos paràgrafs. Un sistema treu el bloc amb els seus propis controls.
+- Una barra inversa just abans d'un final de línia tou dins d'un paràgraf és
+  un salt forçat. En un títol, un peu o una cel·la, `\\` és el salt sigui on
+  sigui, de manera que allà no es pot escriure com a text una barra inversa
+  davant d'un signe.
+- Els formats que no són negreta ni cursiva els escriu el sistema, amb les
+  seves pròpies edicions del Markdown.
+
+## L'editor de pàgines
+
+`createPageEditor`, de `postext-viewer/editor`, i `<PageEditor>`, de
+`postext-viewer/editor/react`, fan el bucle d'aquesta pàgina per a un
+sistema que desa Markdown: un visor amb `editable`, un worker de
+maquetació, `applyEdit`, un historial de desfer i les tecles maquetades per
+endavant. Les seves opcions, esdeveniments i mètodes, el desat i els temps
+mesurats són a [L'editor de pàgines](/ca/docs/integration-page-editor).
 
 ## El que queda en mans del sistema
 
@@ -473,8 +884,9 @@ posa la mecànica i no desa cap registre.
   pàgines només té el Markdown que li ha donat el sistema i en comunica cada
   canvi.
 - **Qui pot editar, i què.** Aquí no hi ha rols. Un sistema rebutja una
-  edició amb `preventDefault()` (a `onEdit` o a l'`edit` del visor), i
-  desactiva l'escriptura per a un lector amb `setOptions({ editable: false })`.
+  edició amb `preventDefault()` (a l'`onEdit` de l'editor de pàgines o a
+  l'`edit` del visor), i desactiva l'escriptura per a un lector amb
+  `setOptions({ editable: false })`.
 - **Desfer.** `historyUndo` i `historyRedo` són edicions com les altres.
   L'editor de pàgines les respon amb el seu propi historial; un sistema amb
   un model propi les respon amb l'historial d'aquest model.
@@ -515,119 +927,6 @@ cursors dels altres autors segueixen el text amb `mapOffset` i una
 [capa del sistema](/ca/docs/integration-viewer#capes-del-sistema) els
 dibuixa amb `caretRect`.
 
-## Temps
-
-Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
-(`packages/postext-viewer/e2e`).
-
-<table>
-  <thead>
-    <tr>
-      <th>Què</th>
-      <th>Temps</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>setDocument</code> en un capítol de 27 pàgines amb una pàgina canviada, sense comptar la pintura</td>
-      <td>0,7 ms</td>
-    </tr>
-    <tr>
-      <td>Pintar la pàgina canviada</td>
-      <td>1,1 ms</td>
-    </tr>
-    <tr>
-      <td>Comparar 27 pàgines senceres, per a un sistema que genera documents sencers</td>
-      <td>3,0 ms</td>
-    </tr>
-    <tr>
-      <td>Maquetació al worker després d'una tecla, en un capítol de 5 pàgines i 11.000 caràcters</td>
-      <td>20 ms</td>
-    </tr>
-    <tr>
-      <td>El mateix en un capítol de 7 pàgines</td>
-      <td>de 19 a 32 ms</td>
-    </tr>
-    <tr>
-      <td>El mateix en un capítol de 39 pàgines</td>
-      <td>de 83 a 110 ms</td>
-    </tr>
-    <tr>
-      <td>L'editor de pàgines, des de Retorn al mig d'un paràgraf fins al fotograma que mostra els dos paràgrafs, i des del Retrocés que els torna a unir, en un capítol de 4 pàgines</td>
-      <td>6,7 ms i 6,0 ms de mediana</td>
-    </tr>
-    <tr>
-      <td>Les mateixes dues tecles en un capítol de 27 pàgines</td>
-      <td>25,1 ms i 23,8 ms de mediana</td>
-    </tr>
-    <tr>
-      <td>Les mateixes dues tecles en un capítol de 6 pàgines amb una caixa a tota l’amplada de les columnes</td>
-      <td>11,2 ms i 10,5 ms de mediana</td>
-    </tr>
-    <tr>
-      <td>Les mateixes dues tecles al capítol de 4 pàgines, en una pàgina web que demana un fotograma a cada refresc de la pantalla</td>
-      <td>28,0 ms i 24,0 ms de mediana</td>
-    </tr>
-    <tr>
-      <td>L'editor de pàgines, des d'una tecla fins al fotograma que en mostra la lletra, en un capítol de 27 pàgines: les tecles maquetades per endavant (194 de 200)</td>
-      <td>8,3 ms de mediana, 15,9 ms al percentil 95</td>
-    </tr>
-    <tr>
-      <td>El mateix per a les tecles que han esperat el worker (6 de 200)</td>
-      <td>32,4 ms de mediana, 59,8 ms al percentil 95</td>
-    </tr>
-    <tr>
-      <td>El mateix per a totes les tecles amb <code>ahead: false</code></td>
-      <td>22,5 ms de mediana, 37,9 ms al percentil 95</td>
-    </tr>
-    <tr>
-      <td>L'editor de pàgines, des d'una tecla fins al fotograma que en mostra la lletra, en un reportatge de cinc pàgines compostes (totes les tecles esperen el worker)</td>
-      <td>27,9 ms de mediana, 41,6 ms al percentil 95</td>
-    </tr>
-  </tbody>
-</table>
-
-Les quatre últimes files són 200 caràcters teclejats a quinze per segon amb
-esdeveniments de tecla reals, en una pantalla de 60 Hz: no se'n va perdre
-cap, i cap fotograma no va mostrar el cursor lluny de l'última lletra
-teclejada.
-
-Un sistema que aplica les edicions ell mateix té una maquetació del capítol
-entre una tecla i la seva lletra: un o dos fotogrames a 60 Hz en un
-capítol de llargada corrent, més en un de molt llarg. L'editor de pàgines
-escurça aquest temps per a les tecles que deixen el paràgraf amb les
-mateixes línies, que són la majoria. Maqueta el paràgraf al fil principal de
-la pàgina web amb `createLayoutAhead`, de `postext`, en pinta la zona i
-deixa que la maquetació del worker ho confirmi. Una tecla que afegeix o treu
-una línia, Retorn i un encapçalament esperen el worker. Un paràgraf que el
-motor ha compost amb una línia més o una de menys per igualar la seva
-columna es maqueta per endavant amb aquesta línia, i espera el worker quan
-deixa de tenir-la. En tots dos casos, maqueta el capítol que
-s'està escrivint i no el llibre sencer, i passa un `tapesKey` a les crides
-de `build` del worker perquè cadascuna comenci a partir de l'anterior.
-
-Retorn i la tecla que uneix dos paràgrafs esperen sempre el worker, i quant
-de temps depèn del que faci a més la pàgina web. Després d'una tecla, Chrome
-reté la resposta d'un worker fins que s'acaba el fotograma següent quan la
-pàgina demana un fotograma a cada refresc de la pantalla, com fan un bucle
-de `requestAnimationFrame` o una animació CSS en marxa. La maquetació es
-pinta llavors un fotograma més tard: 28 ms davant de 7 ms a la taula. Deixa
-quieta la pàgina mentre algú escriu. Per això el cursor del visor parpelleja
-amb un temporitzador, i porta la classe `pv-off` mentre no es dibuixa.
-
-Escriure al DOM de la mateixa pàgina web a l'esdeveniment `change` costa
-també part d'un fotograma: amb un comptador de paraules escrit allà, les
-dues tecles es pinten en 13,9 ms i 13,2 ms al capítol de 4 pàgines. Escrit a
-l'esdeveniment `layout`, que arriba amb les pàgines, el comptador es pinta
-al fotograma d'aquestes i les tecles triguen el mateix que en una pàgina
-quieta.
-
-Després de Retorn o de la tecla que uneix, el worker maqueta un capítol
-llarg des de la pàgina anterior a la tecla fins a la primera pàgina que surt
-com estava, i pren les següents de la maquetació anterior. Al capítol de 27 pàgines les dues tecles es pinten en 21,3
-ms a un cinquè del capítol, en 31,8 ms a la meitat i en 22,5 ms a quatre
-cinquens.
-
 ## Navegadors
 
 <table>
@@ -663,12 +962,12 @@ amb què l'element no té res a fer. El visor els comunica a partir de les
 tecles, de manera que un sistema sent la mateixa llista d'edicions als tres
 navegadors.
 
-`inputSurface: 'element'` demana l'element a tot arreu. Chrome 158 s'ha
-comprovat pels dos camins amb tecles, tecles mortes, un IME japonès i el
-porta-retalls. Firefox 158 s'ha comprovat amb punter i tecles: col·locar el
-cursor, escriure, Retorn, Retrocés i les fletxes. L'ordre dels esdeveniments
-de Safari el cobreixen les proves d'ordenació del paquet, i Safari mateix no
-s'ha posat a prova.
+`inputSurface: 'element'` demana l'element a tot arreu (`'auto'` és el
+valor per defecte). Chrome 158 s'ha comprovat pels dos camins amb tecles,
+tecles mortes, un IME japonès i el porta-retalls. Firefox 158 s'ha comprovat
+amb punter i tecles: col·locar el cursor, escriure, Retorn, Retrocés i les
+fletxes. L'ordre dels esdeveniments de Safari el cobreixen les proves
+d'ordenació del paquet, i Safari mateix no s'ha posat a prova.
 
 ## Al Receptari
 

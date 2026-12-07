@@ -3,18 +3,24 @@
 export const metadata = {
   title: 'Integració: el visor de pàgines',
   sidebarTitle: 'Visor de pàgines',
-  description: "postext-viewer: un visor incrustable que mostra les pàgines, comunica les seleccions i les pulsacions com a rangs i posicions del Markdown, pinta marques d'anotació, dona al sistema capes damunt de cada pàgina i converteix entre coordenades de pàgina i de pantalla; amb un component de React",
+  description: "Una guia de postext-viewer: createViewer en una pàgina del sistema, com donar-li mida a la maquetació del sistema, la finestra pintada i la seva memòria, les opcions i els esdeveniments principals, maquetacions noves amb setDocument, pàgines encarades, una selecció que controla el sistema, capes del sistema, teclat i lectors de pantalla, estils, el component de React i altres frameworks",
   lang: 'ca',
-  lastUpdated: '2026-12-06',
-  readingTime: '12 min',
-  order: 60,
+  lastUpdated: '2026-12-07',
+  readingTime: '13 min',
+  order: 62,
   parent: 'integration',
   plainSummary: "Aquesta pàgina és per a desenvolupadors. Presenta un visor ja fet que posa les pàgines d'un llibre dins d'una pàgina web amb una sola crida. Es pot desplaçar, ampliar i seleccionar paraules, i el sistema sap quines paraules del text s'han triat. El sistema pot dibuixar les seves marques a les pàgines i posar-hi a sobre els seus propis botons. El visor també funciona amb el teclat i amb lectors de pantalla.",
 };
 
 # El visor de pàgines
 
-**`postext-viewer` mostra les pàgines i parla en rangs del Markdown: què s'ha seleccionat, què s'ha premut, on va una marca.**
+**`postext-viewer` mostra les pàgines d'un document maquetat i ho comunica tot en rangs del Markdown: què s'ha seleccionat, què s'ha premut, on va una marca.**
+
+Aquesta pàgina és la guia: com posar el visor en una pàgina del sistema i com
+funcionen les seves parts. La [Referència del
+visor](/ca/docs/integration-viewer-reference) llista cada opció, esdeveniment,
+mètode i tipus. Per començar des d'un projecte buit, segueix l'[Inici
+ràpid](/ca/docs/integration-quick-start).
 
 ```sh
 npm install postext postext-viewer
@@ -28,355 +34,210 @@ const doc = buildDocument({ markdown }, config);
 const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
 
 viewer.on('select', ({ range, text }) => {
-  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+  if (range) console.log(range, text); // { start: 36, end: 49 } 'hives at dawn'
 });
 ```
 
-El visor ocupa tot el contenidor: dona una alçada al contenidor. Mostra les
-pàgines en una columna amb desplaçament i les pinta amb `renderPageToCanvas`
-a la mida a què es veuen, multiplicada per la densitat de píxels de la
-pantalla. Només es pinten les pàgines visibles i dues a cada costat
-(`overscan`); les més allunyades alliberen la memòria, de manera que un
-llibre de 600 pàgines ocupa en canvas el que unes poques pàgines.
+`createViewer(container, options)` afegeix un element al contenidor i retorna
+de seguida el control del visor. Les primeres pàgines es pinten al fotograma
+d'animació següent, de manera que els gestors que s'afegeixen just després
+de la crida reben el primer `render`, el primer `zoomchange` i el primer
+`pagechange`.
 
-Igual que amb `renderPage`, carrega les fonts i registra les imatges que fa
-servir el document abans que el visor pinti (`document.fonts.load`,
-`registerResourceImage`).
+El visor pinta amb el `renderPageToCanvas` de `postext`. Com per a qualsevol
+pintura, carrega les fonts i registra les imatges que fa servir el document
+abans que el visor pinti (`document.fonts.load`, `registerResourceImage`, o
+`loadBundleFonts` i `registerBundleImages` per a un paquet). Una imatge o una
+font que arriba més tard es pinta amb `viewer.repaint()`. [Carregar
+llibres](/ca/docs/integration-books#fonts-i-imatges) tracta aquest pas.
+
+El visor no guarda cap registre. Les marques que pinta, la selecció que
+mostra i el text a partir del qual es va maquetar els dona el sistema, i el
+sistema decideix què vol dir una selecció o una pulsació.
 
 <CodePenExample name="viewer-basics" title="Postext · un visor de pàgines incrustable" description="Selecciona text a les pàgines, afegeix-hi un ressaltat o una nota i fes-ne una llista, amb postext-viewer." height={640} />
 
+## Mida i lloc
+
+El visor ocupa tot el contenidor. El seu element (`.postext-viewer`) té
+`width: 100%` i `height: 100%`, i les pàgines es desplacen a dins, de manera
+que el contenidor necessita una alçada que li doni la maquetació del
+sistema. Un contenidor l'alçada del qual només depèn del contingut no té cap
+alçada, i el visor no mostra res.
+
+Tres disposicions habituals:
+
+```css
+/* Una àrea fixa de la pàgina */
+#pages { height: 80vh; }
+
+/* Una barra d'eines a sobre de les pàgines, i les pàgines ocupant la resta de la finestra */
+.proofs { display: flex; flex-direction: column; height: 100vh; }
+.proofs > .toolbar { flex: none; }
+.proofs > #pages { flex: 1; min-height: 0; }
+
+/* Un panell lateral al costat de les pàgines en una graella */
+.desk { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+.desk > #pages { min-height: 0; }
+```
+
+`min-height: 0` és important en una columna flex i en una graella: sense
+aquesta declaració l'element creix fins al seu contingut i el desplaçament
+propi del visor no comença mai.
+
+El visor vigila la mida de la seva caixa. Amb `zoom: 'fit-width'` (el valor
+per defecte) o `'fit-page'`, les pàgines la segueixen quan la caixa canvia de
+mida: el zoom canvia, es dispara `zoomchange` amb `source: 'resize'`, i el
+text de dalt de la vista s'hi queda. Un zoom numèric manté les pàgines a la
+seva mida, i les pàgines més amples que la caixa es desplacen de costat.
+`'fit-width'` ajusta la pàgina més ampla, menys el `gap` (16 px CSS per
+defecte) de cada costat; `'fit-page'` ajusta, a més, la pàgina més alta
+sencera.
+
+Les pàgines es desplacen dins del visor, no dins de la pàgina del sistema:
+`viewer.scrollElement` és l'element que es desplaça. El seu desplaçament no
+passa a la pàgina del sistema quan arriba als extrems
+(`overscroll-behavior: contain`). L'esdeveniment `scroll` i `scrollPosition`
+diuen on és la vista (vegeu [la
+referència](/ca/docs/integration-viewer-reference#mètodes-i-propietats)).
+
+Dona al visor un contenidor propi: el visor afegeix el seu element després
+del que contingui el contenidor. `viewer.destroy()` treu l'element i allibera
+tots els canvas; un sistema que treu el contenidor de la seva pàgina la crida
+abans.
+
+## La finestra pintada
+
+Un llibre llarg ocuparia més memòria de la que un navegador dona a una
+pestanya si es pintessin totes les pàgines. El visor només pinta les pàgines
+properes a la vista: les visibles i `overscan` pàgines (2 per defecte) a cada
+costat. Una pàgina que surt d'aquesta finestra retorna els seus canvas i el
+que les capes del sistema hi havien muntat. Un llibre de 600 pàgines costa la
+mateixa memòria de canvas que un capítol de 6 pàgines.
+
+Cada pàgina pintada té dos canvas de la mida a què es mostra, multiplicada
+per la densitat de píxels de la pantalla: la pintura, i les marques amb la
+selecció i les capes `paint` del sistema. Un canvas costa 4 bytes per píxel
+de dispositiu. Una pàgina mostrada a 800 px CSS d'amplada i 1.130 px CSS
+d'alçada en una pantalla amb una densitat de píxels de 2 té dos canvas de
+1.600 × 2.260 px de dispositiu, uns 14,5 MB cadascun. Amb dues pàgines
+visibles i `overscan: 2`, es pinten sis pàgines: uns 170 MB. Ampliar-ho
+augmenta amb el quadrat del zoom.
+
+Per gastar-ne menys:
+
+- `overscan: 1` o `0` pinta menys pàgines més enllà de la vista. Llavors les
+  pàgines que entren a la vista es pinten quan hi arriben, cosa que un
+  desplaçament ràpid pot veure com una pàgina en blanc durant un fotograma.
+- `zoom: 'fit-width'` en una caixa estreta manté petits els canvas; un
+  sistema que ofereix un zoom alt pot reduir `maxZoom` (8 per defecte).
+- `setOptions({ overscan })` canvia la finestra en un visor en marxa.
+
+L'ordre de pintat segueix el que veu la persona. A cada fotograma es pinten
+primer les pàgines visibles (abans que elles, la pàgina on acaba la
+selecció) i després les de més enllà de la vista mentre durin uns 8 ms del
+fotograma; la resta espera als fotogrames següents. Després d'un zoom, les
+pàgines visibles es pinten de seguida a la mida nova, i les altres als
+fotogrames següents. A les mesures del repositori (Chrome 158, Apple M4) una
+pàgina canviada d'un capítol de 27 pàgines es va pintar en 1,1 ms; els
+[temps](/ca/docs/integration-page-editor#temps) llisten la resta.
+
 ## Opcions
 
-<table>
-  <thead>
-    <tr>
-      <th>Opció</th>
-      <th>Per defecte</th>
-      <th>Què fa</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>document</code></td>
-      <td></td>
-      <td>El document maquetat.</td>
-    </tr>
-    <tr>
-      <td><code>markdown</code></td>
-      <td></td>
-      <td>El Markdown a partir del qual es va maquetar: cal per a les paraules amb doble clic, el text seleccionat i la còpia.</td>
-    </tr>
-    <tr>
-      <td><code>annotations</code></td>
-      <td><code>[]</code></td>
-      <td>Marques de <code>postext/annotate</code>.</td>
-    </tr>
-    <tr>
-      <td><code>zoom</code></td>
-      <td><code>'fit-width'</code></td>
-      <td>Un número (px CSS per px de pàgina), <code>'fit-width'</code> o <code>'fit-page'</code>.</td>
-    </tr>
-    <tr>
-      <td><code>minZoom</code>, <code>maxZoom</code></td>
-      <td>0.1, 8</td>
-      <td>Límits d'un zoom numèric.</td>
-    </tr>
-    <tr>
-      <td><code>gap</code></td>
-      <td>16</td>
-      <td>Px CSS entre les pàgines i al seu voltant.</td>
-    </tr>
-    <tr>
-      <td><code>trim</code></td>
-      <td><code>false</code></td>
-      <td>Mostra les pàgines tallades, sense sang ni marques de tall. Les coordenades continuen sent les del full.</td>
-    </tr>
-    <tr>
-      <td><code>spread</code></td>
-      <td><code>'none'</code></td>
-      <td><code>'facing'</code> mostra les dobles pàgines del llibre, dues pàgines l'una al costat de l'altra (vegeu <a href="#pàgines-encarades">Pàgines encarades</a>).</td>
-    </tr>
-    <tr>
-      <td><code>selectable</code></td>
-      <td><code>true</code></td>
-      <td>Si arrossegar selecciona text.</td>
-    </tr>
-    <tr>
-      <td><code>caret</code></td>
-      <td><code>false</code></td>
-      <td>Un cursor a la pàgina, que es mou amb un clic i amb les tecles dels camps de text de la plataforma (vegeu <a href="/ca/docs/integration-editing#el-cursor-i-les-seves-tecles">Editar a la pàgina</a>).</td>
-    </tr>
-    <tr>
-      <td><code>editable</code>, <code>composition</code>, <code>inputSurface</code></td>
-      <td><code>false</code>, <code>'steps'</code>, <code>'auto'</code></td>
-      <td>Les pàgines reben text, comunicat com a esdeveniments <code>edit</code> (vegeu <a href="/ca/docs/integration-editing">Editar a la pàgina</a>).</td>
-    </tr>
-    <tr>
-      <td><code>controlledSelection</code></td>
-      <td><code>false</code></td>
-      <td>La selecció la té el sistema (vegeu <a href="#la-selecció-en-mans-del-sistema">més avall</a>).</td>
-    </tr>
-    <tr>
-      <td><code>clickDistance</code></td>
-      <td>4</td>
-      <td>Fins a quina distància, en px CSS, es pot deixar anar una pulsació del punt on s'ha fet perquè encara sigui un <code>click</code>.</td>
-    </tr>
-    <tr>
-      <td><code>overscan</code></td>
-      <td>2</td>
-      <td>Pàgines que es pinten més enllà de les visibles, a cada costat.</td>
-    </tr>
-    <tr>
-      <td><code>render</code></td>
-      <td></td>
-      <td>Opcions per a <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>…).</td>
-    </tr>
-    <tr>
-      <td><code>geometry</code></td>
-      <td></td>
-      <td><code>&#123; ownChapter &#125;</code> per a un capítol d'un llibre (vegeu <a href="/ca/docs/integration-geometry#capítols-i-llibres">El text a la pàgina</a>).</td>
-    </tr>
-    <tr>
-      <td><code>marks</code></td>
-      <td></td>
-      <td>Opcions per a <code>layoutAnnotations</code> (<code>fontFamily</code>, <code>noteSide</code>, <code>paper</code>…).</td>
-    </tr>
-    <tr>
-      <td><code>layers</code></td>
-      <td><code>[]</code></td>
-      <td>Capes del sistema, de baix a dalt.</td>
-    </tr>
-    <tr>
-      <td><code>labels</code></td>
-      <td>En anglès</td>
-      <td>El que el visor anuncia i anomena, en l'idioma del sistema.</td>
-    </tr>
-    <tr>
-      <td><code>copyText</code></td>
-      <td>el Markdown</td>
-      <td><code>(range, markdown) =&gt; string</code>: el que una còpia posa al porta-retalls.</td>
-    </tr>
-    <tr>
-      <td><code>paintPage</code></td>
-      <td><code>renderPageToCanvas</code></td>
-      <td><code>(page, doc, canvas, options)</code>: el pintor propi del sistema per a una pàgina.</td>
-    </tr>
-    <tr>
-      <td><code>pageAttributes</code></td>
-      <td></td>
-      <td><code>(page, index)</code> respon atributs per a l'element d'una pàgina (<code>class</code>, <code>data-…</code>), que es conserven d'un document a l'altre.</td>
-    </tr>
-    <tr>
-      <td><code>landmark</code>, <code>focusable</code></td>
-      <td><code>true</code></td>
-      <td>El visor és una regió amb nom i una parada de la tecla Tab. Fals per a un sistema que el posa dins d'una regió de referència o d'un ordre de focus propis.</td>
-    </tr>
-    <tr>
-      <td><code>zoomKeys</code>, <code>zoomWheel</code></td>
-      <td><code>true</code>, <code>false</code></td>
-      <td>Ctrl o ⌘ amb + i − canvien el zoom mentre el visor té el focus; Ctrl o ⌘ amb la roda, o un pessic, canvien el zoom al voltant del punter.</td>
-    </tr>
-    <tr>
-      <td><code>injectStyles</code>, <code>nonce</code></td>
-      <td><code>true</code></td>
-      <td>El visor afegeix el seu full d'estils en un element <code>&lt;style&gt;</code>, amb aquest nonce. Fals per a un sistema que carrega <code>postext-viewer/styles.css</code> pel seu compte.</td>
-    </tr>
-  </tbody>
-</table>
+`createViewer` rep un objecte d'opcions. Les que un sistema fixa més
+sovint:
 
-`viewer.setOptions(options)` en canvia la majoria en un visor en marxa i
-només torna a fer el que el canvi demana: `selectable`, `caret`, `editable`,
-`composition`, `controlledSelection`, `clickDistance`, `render`,
-`paintPage`, `labels`, `geometry`, `marks`, `trim`, `gap`, `overscan`,
-`copyText`, `minZoom`, `maxZoom`, `pageAttributes`, `landmark`, `focusable`,
-`zoomKeys`, `zoomWheel` i `spread`.
+- `document` i `markdown`: el document maquetat i el Markdown a partir del
+  qual es va maquetar. Sense el Markdown el visor continua mostrant les
+  pàgines, però un doble clic no selecciona cap paraula, els esdeveniments
+  porten un `text` buit, i una còpia no posa res al porta-retalls.
+- `annotations`: les marques que cal pintar, de `postext/annotate` (vegeu
+  [Marques d'anotació](/ca/docs/integration-marks)).
+- `zoom` (`'fit-width'`, `'fit-page'` o un número de px CSS per px de
+  pàgina), `minZoom` i `maxZoom` (0,1 i 8), `gap` (16) i `trim` (pàgines
+  mostrades sense sang ni marques de tall; les coordenades continuen sent les
+  del full).
+- `spread: 'facing'` per a les dobles pàgines del llibre (vegeu [Pàgines
+  encarades](#pàgines-encarades)).
+- `selectable` (true), `caret` (false), `controlledSelection` (false): què
+  fan amb la selecció un arrossegament, un clic i les tecles.
+- `editable`: les pàgines reben text, comunicat com a esdeveniments `edit`
+  (vegeu [Editar a la pàgina](/ca/docs/integration-editing)).
+- `layers`: les capes pròpies del sistema damunt de cada pàgina (vegeu
+  [Capes del sistema](#capes-del-sistema)).
+- `labels`: el que el visor anomena i anuncia, en l'idioma del sistema.
+- `render`, `marks` i `geometry`: opcions que es passen a
+  `renderPageToCanvas`, a `layoutAnnotations` i a les crides de geometria.
+  `geometry: { ownChapter }` és per a un capítol d'un llibre les pàgines del
+  qual porten text dels capítols del voltant (vegeu [Capítols d'un
+  llibre](/ca/docs/integration-books#capítols-dun-llibre)).
+- `injectStyles` i `nonce`: com arriba el full d'estils a la pàgina (vegeu
+  [Aspecte](#aspecte)).
+
+La majoria d'opcions canvien en un visor en marxa amb
+`viewer.setOptions(options)`, que només torna a fer el que el canvi demana:
+`render` i `paintPage` tornen a pintar les pàgines; `trim`, `gap`,
+`minZoom`, `maxZoom` i `spread` tornen a disposar les pàgines i conserven el
+lloc que és a la vista; `geometry` i `marks` tornen a col·locar les marques i
+la selecció. Una opció donada amb el valor que ja té no fa res, i `render`,
+`labels`, `geometry` i `marks` es comparen pel contingut, de manera que un
+sistema pot passar un objecte nou cada vegada. El document, el Markdown, les
+marques, el zoom i les capes tenen mètodes propis (`setDocument`,
+`setMarkdown`, `setAnnotations`, `setZoom`, `addLayer`). `inputSurface`,
+`injectStyles` i `nonce` es llegeixen una sola vegada, quan es crea el visor.
+
+La [referència](/ca/docs/integration-viewer-reference#opcions) dona cada
+opció amb el seu tipus, el seu valor per defecte i si l'admet `setOptions`.
 
 ## Esdeveniments
 
-`viewer.on(type, handler)` retorna una funció que treu el gestor.
+`viewer.on(type, handler)` afegeix un gestor i retorna una funció que el
+treu. Els esdeveniments que un sistema escolta més:
 
-<table>
-  <thead>
-    <tr>
-      <th>Esdeveniment</th>
-      <th>Quan</th>
-      <th>Porta</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>selectionchange</code></td>
-      <td>Ha canviat la selecció, també durant un arrossegament.</td>
-      <td><code>range</code> (o <code>null</code>), <code>text</code>, <code>rects</code></td>
-    </tr>
-    <tr>
-      <td><code>select</code></td>
-      <td>S'ha fet una selecció: s'ha deixat anar el punter, doble clic en una paraula, Maj + fletxa.</td>
-      <td>el mateix</td>
-    </tr>
-    <tr>
-      <td><code>caretchange</code></td>
-      <td>S'ha mogut el cursor: una pulsació, una tecla, <code>setCaret</code>, un document nou.</td>
-      <td><code>caret</code> (<code>anchor</code>, <code>focus</code>, <code>affinity</code>, o <code>null</code>), <code>source</code>, <code>rect</code></td>
-    </tr>
-    <tr>
-      <td><code>selectionrequest</code></td>
-      <td>La persona demana una altra selecció; encara no ha canviat res.</td>
-      <td><code>anchor</code>, <code>focus</code>, <code>affinity</code>, <code>range</code>, <code>text</code>, <code>source</code>, <code>final</code>, <code>preventDefault()</code></td>
-    </tr>
-    <tr>
-      <td><code>pointerdown</code>, <code>dblclick</code></td>
-      <td>Una pulsació i un doble clic, abans que el visor hi actuï.</td>
-      <td>el mateix que <code>click</code>, amb <code>clicks</code> i <code>preventDefault()</code>; un doble clic porta també el <code>range</code> de la paraula</td>
-    </tr>
-    <tr>
-      <td><code>click</code></td>
-      <td>Una pulsació en una pàgina, deixada anar dins de <code>clickDistance</code>.</td>
-      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (px de pàgina), <code>offset</code>, <code>nearestOffset</code> (per a un punt fora del text), <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (ids, primer la de sobre), <code>originalEvent</code></td>
-    </tr>
-    <tr>
-      <td><code>hover</code></td>
-      <td>El punter ha passat a un altre bloc o a altres marques.</td>
-      <td>el mateix que <code>click</code></td>
-    </tr>
-    <tr>
-      <td><code>annotationclick</code></td>
-      <td>S'ha premut una marca, amb el punter o amb el teclat.</td>
-      <td><code>id</code>, <code>annotation</code>, <code>pageIndex</code>, <code>originalEvent</code></td>
-    </tr>
-    <tr>
-      <td><code>pagechange</code></td>
-      <td>Ha canviat la pàgina més visible.</td>
-      <td><code>pageIndex</code></td>
-    </tr>
-    <tr>
-      <td><code>zoomchange</code></td>
-      <td>Ha canviat el zoom.</td>
-      <td><code>zoom</code>, <code>source</code> (<code>'keyboard'</code>, <code>'wheel'</code>, <code>'api'</code>, <code>'resize'</code>)</td>
-    </tr>
-    <tr>
-      <td><code>scroll</code></td>
-      <td>La vista s'ha desplaçat, per la causa que sigui.</td>
-      <td><code>scrollTop</code>, <code>scrollLeft</code>, <code>position</code>, <code>set</code> (cert quan respon a una assignació de <code>scrollPosition</code>)</td>
-    </tr>
-    <tr>
-      <td><code>render</code></td>
-      <td>S'ha pintat una pàgina.</td>
-      <td><code>pageIndex</code></td>
-    </tr>
-    <tr>
-      <td><code>documentchange</code></td>
-      <td>S'ha posat un document nou.</td>
-      <td><code>document</code>, i els índexs de pàgina <code>kept</code>, <code>repainted</code>, <code>added</code>, <code>removed</code></td>
-    </tr>
-    <tr>
-      <td><code>edit</code></td>
-      <td>La persona ha teclejat, esborrat, enganxat o demanat un format (<code>editable</code>).</td>
-      <td>vegeu <a href="/ca/docs/integration-editing#la-superfície-dentrada-i-lesdeveniment-edit">Editar a la pàgina</a></td>
-    </tr>
-    <tr>
-      <td><code>error</code></td>
-      <td>La pintura d'una pàgina o una capa ha llançat un error; les altres pàgines i capes continuen.</td>
-      <td><code>pageIndex</code>, <code>error</code>, <code>layer</code></td>
-    </tr>
-  </tbody>
-</table>
-
-Les primeres pàgines es pinten al fotograma següent a `createViewer`, de
-manera que els gestors que s'hi afegeixen just després reben el primer
-`render` i el primer `pagechange`.
+- `select`: s'ha fet una selecció (s'ha deixat anar el punter, doble clic en
+  una paraula, Maj amb una fletxa) o s'ha esborrat. Porta `range` (o
+  `null`), `text`, `rects` a les pàgines, `anchor` i `focus`, i `source`:
+  `'pointer'`, `'keyboard'`, o `'api'` quan l'ha causat el `setSelection` del
+  mateix sistema.
+- `selectionchange`: cada canvi de la selecció, també durant un
+  arrossegament.
+- `click` i `hover`: una pulsació deixada anar dins de `clickDistance` (4 px
+  CSS), i el punter que passa a un altre bloc o a altres marques. Tots dos
+  porten la pàgina, el punt en px de pàgina, l'`offset` del Markdown que hi
+  ha a sota, el `blockId`, els ids de les marques que hi ha a sota i
+  `nearestOffset` per a un punt fora del text.
+- `annotationclick`: s'ha premut una marca, amb el punter o amb Retorn o
+  Espai a la seva parada de teclat. Porta l'`id` de la marca i la marca.
+- `pagechange` i `zoomchange`: per al comptador de pàgines i el camp de zoom
+  d'una barra d'eines.
+- `documentchange`: què ha fet un `setDocument` a cada pàgina.
+- `error`: la pintura d'una pàgina o una capa ha llançat un error. La pàgina
+  queda en blanc, les altres pàgines i capes continuen, i `repaint(pageIndex)`
+  ho torna a provar.
 
 Una selecció convertida en comentari, tota la part del sistema:
 
 ```js
-viewer.on('select', async ({ range }) => {
-  if (!range) return;
-  const body = prompt('Comment');
+import { textAnchor } from 'postext/annotate';
+
+viewer.on('select', async ({ range, source }) => {
+  if (!range || source === 'api') return; // res seleccionat, o la crida del mateix sistema
+  const body = prompt('Comentari');
   if (!body) return;
   const anchor = textAnchor(markdown, range);
   const saved = await api.createComment({ chapter, anchor, body }); // l'API pròpia del sistema
   viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
   viewer.setSelection(null);
 });
-viewer.on('annotationclick', ({ id }) => openThread(id));
+viewer.on('annotationclick', ({ id }) => openThread(id)); // el panell propi del sistema
 ```
 
-## Mètodes
+`viewer.setSelection(null)` torna a disparar `select`, amb `range: null` i
+`source: 'api'`; la primera línia del gestor el deixa passar.
 
-<table>
-  <thead>
-    <tr>
-      <th>Mètode</th>
-      <th>Què fa</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>setDocument(doc, options?)</code></td>
-      <td>Mostra una maquetació nova i conserva les pàgines que no han canviat (vegeu <a href="#una-maquetació-nova">Una maquetació nova</a>). <code>setDocument(doc, markdown?)</code> funciona com abans.</td>
-    </tr>
-    <tr>
-      <td><code>setMarkdown(md)</code></td>
-      <td>Canvia el Markdown sense tornar a maquetar.</td>
-    </tr>
-    <tr>
-      <td><code>setAnnotations(list)</code>, <code>annotations</code></td>
-      <td>Substitueix les marques.</td>
-    </tr>
-    <tr>
-      <td><code>setSelection(range, options?)</code>, <code>selection</code></td>
-      <td>Selecciona un rang, o un <code>anchor</code> i un <code>focus</code>, des del codi; <code>null</code> esborra la selecció. <code>direction</code> diu quin extrem es mou, <code>silent</code> no emet cap esdeveniment.</td>
-    </tr>
-    <tr>
-      <td><code>setCaret(offset)</code>, <code>caret</code></td>
-      <td>Col·loca el cursor, o selecciona entre un <code>anchor</code> i un <code>focus</code>; <code>null</code> el treu.</td>
-    </tr>
-    <tr>
-      <td><code>setOptions(options)</code></td>
-      <td>Canvia opcions al visor en marxa.</td>
-    </tr>
-    <tr>
-      <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
-      <td>Amplia o redueix sense perdre el punt que és a la vista.</td>
-    </tr>
-    <tr>
-      <td><code>goToPage(i)</code>, <code>pageIndex</code></td>
-      <td>Es desplaça fins a una pàgina.</td>
-    </tr>
-    <tr>
-      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code>, <code>revealOffset(offset)</code></td>
-      <td>Es desplaça fins que un rang, una marca o un punt del text queden a la vista. Fals quan no són a cap pàgina. <code>&#123; block: 'nearest' &#125;</code> només es desplaça quan són fora de la vista; <code>'start'</code> i <code>'center'</code> diuen on queden.</td>
-    </tr>
-    <tr>
-      <td><code>scrollPosition</code>, <code>scrollElement</code></td>
-      <td>Fins on s'ha desplaçat la vista, com una pàgina i una fracció de la pàgina: es llegeix d'un visor i s'assigna a un altre, amb qualsevol zoom. I l'element que es desplaça.</td>
-    </tr>
-    <tr>
-      <td><code>repaint(pageIndex?)</code></td>
-      <td>Torna a pintar una pàgina, o totes les pintades: una imatge o una font que han arribat tard.</td>
-    </tr>
-    <tr>
-      <td><code>rangeRects(range)</code></td>
-      <td><code>rangeRects</code> sobre el document que es mostra.</td>
-    </tr>
-    <tr>
-      <td><code>pageToClient(page, x, y)</code>, <code>clientToPage(x, y)</code></td>
-      <td>De px de pàgina a px de la finestra i al revés, per col·locar finestres emergents.</td>
-    </tr>
-    <tr>
-      <td><code>pageElement(i)</code></td>
-      <td>L'element d'una pàgina.</td>
-    </tr>
-    <tr>
-      <td><code>addLayer(layer)</code>, <code>removeLayer(id)</code>, <code>refreshLayers()</code></td>
-      <td>Capes del sistema.</td>
-    </tr>
-    <tr>
-      <td><code>destroy()</code></td>
-      <td>Treu el visor i allibera els seus canvas.</td>
-    </tr>
-  </tbody>
-</table>
+La [referència](/ca/docs/integration-viewer-reference#esdeveniments) llista
+cada esdeveniment amb cada camp del que porta, i diu quins es poden rebutjar
+amb `preventDefault()`.
 
 ## Una maquetació nova
 
@@ -394,10 +255,11 @@ viewer.setDocument(doc, {
 
 Una pàgina que no ha canviat conserva la seva caixa, la seva pintura, les
 seves marques i el que les capes del sistema hi han muntat. Una pàgina que
-ha canviat es pinta en una memòria intermèdia i després ocupa el lloc de
-l'antiga, de manera que la pintura antiga es veu fins que la nova és a punt
-i cap fotograma no queda en blanc. El Markdown, la selecció i les marques que arriben amb el
-document s'apliquen en la mateixa passada i es pinten una sola vegada.
+ha canviat es pinta en un canvas propi i després ocupa el lloc de l'antiga,
+de manera que la pintura antiga es veu fins que la nova és a punt i cap
+fotograma no queda en blanc. El Markdown, la selecció i les marques que
+arriben amb el document s'apliquen en la mateixa passada i es pinten una
+sola vegada.
 
 El desplaçament es queda on era: el mateix punt de la mateixa pàgina sota el
 mateix píxel i, quan s'han afegit o tret pàgines per damunt de la vista, el
@@ -405,16 +267,20 @@ text que hi havia a dalt de tot. `reveal: 'caret'` desplaça llavors el mínim
 que cal per mostrar la línia del cursor; `'page'` va al capdamunt de la
 pàgina més visible, com feia el visor abans de la 0.3.
 
-Una crida de `build` al worker amb un `tapesKey` respon amb els mateixos
-objectes de pàgina per a les pàgines que una edició no ha tocat, i el visor
-les conserva sense mirar-hi a dins. Un sistema que genera documents sencers
-obté el mateix resultat amb una comparació de continguts (3 ms per a 27
-pàgines); `keep: 'same'` se salta aquesta comparació i `keep: 'none'` torna
-a pintar totes les pàgines. `documentchange` diu què se n'ha fet de cada
-pàgina. Un sistema que maqueta un paràgraf per endavant amb
-`createLayoutAhead` passa les àrees que aquest retorna com a `paint`: les
-pàgines que anomenen es repinten només en aquestes àrees, i les altres es
-queden com estan, sense comparació.
+Una construcció al worker amb un `tapesKey` respon amb els mateixos objectes
+de pàgina per a les pàgines que una edició no ha tocat, i el visor les
+conserva sense mirar-hi a dins (vegeu [Maquetació en un
+worker](/ca/docs/integration-books#maquetació-en-un-worker)). Un sistema que
+genera documents sencers obté el mateix resultat amb una comparació de
+continguts, 3,0 ms per a 27 pàgines en les mateixes mesures. `keep: 'same'`
+se salta aquesta comparació i `keep: 'none'` torna a pintar totes les
+pàgines. `documentchange` diu què se n'ha fet de cada pàgina. Un sistema que
+maqueta un paràgraf per endavant amb `createLayoutAhead` passa les àrees que
+aquest retorna com a `paint`: les pàgines que anomenen es repinten només en
+aquestes àrees, i les altres es queden com estan, sense comparació.
+
+La crida antiga, `setDocument(doc, markdown)`, continua funcionant. Amb el
+document que el visor ja mostra, torna a pintar totes les pàgines.
 
 ## Pàgines encarades
 
@@ -423,33 +289,41 @@ createViewer(el, { document: doc, markdown, spread: 'facing', zoom: 'fit-page' }
 ```
 
 `spread: 'facing'` mostra les dobles pàgines del llibre, les dues pàgines
-encarades l'una al costat de l'altra, sense espai al llom. La primera pàgina queda sola al
-seu costat, tal com s'enquaderna el llibre: en un llibre enquadernat per la
-dreta (àrab, japonès vertical) el recto és la pàgina esquerra. Un document
-que comença al mig d'un llibre (`pageIndexOffset`) aparella les pàgines com
-ho fa el llibre. `'fit-width'` i `'fit-page'` ajusten una doble pàgina, Re
-Pàg i Av Pàg avancen per dobles pàgines, i l'element de cada pàgina porta
-`data-side`. `viewer.setOptions({ spread })` ho canvia en un visor en marxa
-i conserva el lloc que era a la vista.
+encarades l'una al costat de l'altra, sense espai al llom. La primera pàgina
+queda sola al seu costat, tal com s'enquaderna el llibre: en un llibre
+enquadernat per la vora dreta (àrab, japonès vertical) el recto és la pàgina
+esquerra. Un document que comença al mig d'un llibre (`pageIndexOffset`)
+aparella les pàgines com ho fa el llibre, i una última pàgina sense parella
+queda sola. `'fit-width'` i `'fit-page'` ajusten una doble pàgina, Re Pàg i
+Av Pàg avancen per dobles pàgines, i l'element de cada pàgina porta
+`data-side` (`left` o `right`). Amb `trim` les pàgines tallades es toquen al
+llom; sense, s'hi toquen els fulls sencers. La selecció, el cursor,
+`goToPage`, les crides per mostrar i les coordenades funcionen per pàgina,
+com en una columna. `viewer.setOptions({ spread })` ho canvia en un visor en
+marxa i conserva el lloc que era a la vista.
 
 ## La selecció en mans del sistema
 
 Un sistema pot rebutjar el que demanen el punter i les tecles, o
-fer-se'n càrrec. Cada canvi de la selecció és primer un `selectionrequest`;
-`preventDefault()` el rebutja. Amb `controlledSelection: true` el visor no
-canvia mai la selecció pel seu compte, i el sistema respon cada petició:
+fer-se'n càrrec. Cada canvi de la selecció és primer un `selectionrequest`,
+amb l'`anchor`, el `focus` i el `range` demanats; `preventDefault()` el
+rebutja. Amb `controlledSelection: true` el visor no canvia mai la selecció
+pel seu compte, i el sistema respon cada petició:
 
 ```js
 const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
 viewer.on('selectionrequest', (e) => {
-  if (isLocked(e.focus)) return;      // no se selecciona res
+  if (isLocked(e.focus)) return;      // la regla pròpia del sistema: no se selecciona res
   viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
 });
 ```
 
 `pointerdown` i `dblclick` arriben abans que el visor actuï sobre una
-pulsació, i `preventDefault()` en aquests esdeveniments deixa la pulsació
-només per al sistema.
+pulsació. `preventDefault()` a `pointerdown` deixa la pulsació només per al
+sistema: el visor no comença cap selecció ni col·loca cap cursor. A
+`dblclick`, deixa la selecció com és en comptes de prendre la paraula.
+`setSelection(range, { silent: true })` torna a posar una selecció pròpia del
+sistema sense cap esdeveniment.
 
 ## Capes del sistema
 
@@ -457,12 +331,14 @@ Una capa dibuixa damunt de les pàgines el que és del sistema: xinxetes de
 comentaris, el cursor d'un col·laborador, les caixes d'una coincidència de la
 memòria de traducció.
 
-```js
+```jsx
+import { createRoot } from 'react-dom/client';
+
 viewer.addLayer({
   id: 'pins',
   // En un canvas en px de pàgina, damunt de les marques
   paint(ctx, { pageIndex, page }) {
-    for (const c of commentsOn(pageIndex)) {
+    for (const c of commentsOn(pageIndex)) { // les dades pròpies del sistema
       ctx.fillStyle = c.color;
       ctx.beginPath();
       ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
@@ -478,26 +354,29 @@ viewer.addLayer({
 });
 ```
 
-`mount` s'executa quan una pàgina entra a la finestra pintada, i el que
-retorna, quan en surt, de manera que un llibre llarg mai no té més que unes
-poques pàgines de DOM del sistema. `refreshLayers()` torna a pintar i a
-muntar les capes quan les dades del sistema han canviat.
+`mount` s'executa quan una pàgina entra a la finestra pintada, i la funció
+que retorna, quan en surt, de manera que un llibre llarg mai no té més que
+unes poques pàgines de DOM del sistema. `refreshLayers()` torna a pintar i a
+muntar les capes quan les dades del sistema han canviat. `addLayer` retorna
+una funció que treu la capa; una capa afegida amb l'`id` d'una altra la
+substitueix.
 
 Una capa amb una funció `update(element, info)` es munta una sola vegada per
 pàgina: allà on el visor la tornaria a muntar (una pàgina que ha canviat,
 marques noves, `refreshLayers()`, un zoom) crida `update` amb el mateix
 element, i el que la capa hi ha construït conserva l'estat i el focus del
 teclat. `space: 'screen'` dona un muntatge en què els px CSS són px de
-pantalla, per a marques de mida fixa. Una pulsació sobre el que ha muntat
-una capa és només de la capa, i el visor no hi comença cap selecció, tret
-que la capa digui `passPointer: true`.
+pantalla, per a marques de mida fixa; s'hi col·loquen les coses amb
+`info.zoom` i `info.inset`. Una pulsació sobre el que ha muntat una capa és
+només de la capa, i el visor no hi comença cap selecció, tret que la capa
+digui `passPointer: true`.
 
 ## Teclat i lectors de pantalla
 
 - El visor és una regió que pot rebre el focus, amb el nom que dona `labels.viewer`; cada pàgina es diu «Pàgina 3 de 41».
-- Re Pàg i Av Pàg van una pàgina enrere i endavant; Inici i Fi, a la primera i a l'última pàgina; Ctrl o ⌘ amb + i − canvien el zoom (`zoomKeys`).
+- Re Pàg i Av Pàg van una pàgina enrere i endavant (una doble pàgina amb pàgines encarades), Inici i Fi, a la primera i a l'última pàgina; Ctrl o ⌘ amb + i − amplien multiplicant per 1,25 i redueixen multiplicant per 0,8 (`zoomKeys`).
 - Amb `caret` o `editable` les tecles mouen el cursor com en un camp de text; vegeu [Editar a la pàgina](/ca/docs/integration-editing#el-cursor-i-les-seves-tecles).
-- Esc esborra la selecció; Maj + ← i → mouen el seu final un caràcter.
+- Esc redueix la selecció al seu focus; Maj + ← i → mouen el seu final un caràcter.
 - Cada marca és un botó damunt de les seves paraules, amb un nom com ara «Substitució: young bees», en l'ordre de tabulació; Retorn o Espai disparen `annotationclick`.
 - Una selecció s'anuncia en una regió viva («13 caràcters seleccionats»).
 
@@ -506,15 +385,25 @@ que la capa digui `passPointer: true`.
 ```js
 createViewer(el, {
   document: doc,
+  markdown,
   labels: {
-    viewer: 'Páginas del libro',
-    page: 'Página {n} de {count}',
-    selection: '{count} caracteres seleccionados',
-    selectionCleared: 'Selección borrada',
-    kinds: { replace: 'Sustitución', note: 'Nota' },
+    viewer: 'Pàgines del llibre',
+    page: 'Pàgina {n} de {count}',
+    selection: '{count} caràcters seleccionats',
+    selectionCleared: 'Selecció esborrada',
+    kinds: { replace: 'Substitució', note: 'Nota' },
   },
 });
 ```
+
+Un sistema que posa el visor dins d'una regió de referència pròpia fixa
+`landmark: false`, i un que té el seu propi ordre de focus fixa
+`focusable: false`: una pulsació continua donant el focus al visor, i les
+marques continuen sent parades de la tecla Tab. `zoomKeys: false` deixa
+Ctrl o ⌘ amb + i − al navegador; `zoomWheel: true` canvia el zoom al voltant
+del punter amb Ctrl o ⌘ i la roda, o amb un pessic en un trackpad.
+[Producció](/ca/docs/integration-production#accessibilitat) té una llista de
+comprovació per a tota la pàgina del sistema.
 
 ## Aspecte
 
@@ -556,20 +445,35 @@ personalitzades al contenidor o a qualsevol dels seus avantpassats:
   </tbody>
 </table>
 
+El full d'estils entra a la pàgina com un element `<style>` la primera vegada
+que s'hi crea un visor. Una pàgina la política de seguretat de contingut de
+la qual demana un nonce per als estils el passa com a `nonce`. Un sistema que
+carrega ell mateix els seus estils fixa `injectStyles: false` i importa
+`postext-viewer/styles.css`, o afegeix el mateix text a partir de
+l'exportació `viewerStyles`. Les classes i els atributs que el visor posa als
+seus elements (`pv-page`, `data-side`, `pv-off` en un cursor que no es
+dibuixa) es llisten a [Estils](/ca/docs/integration-viewer-reference#estils).
+
+`pageAttributes(page, index)` dona a l'element d'una pàgina classes i
+atributs del sistema, que es conserven d'un document a l'altre, per a una
+pàgina a la qual el sistema dona estil pel seu compte (una pàgina bloquejada
+per a revisió, una pàgina amb comentaris).
+
 ## React
 
 ```jsx
+import { useRef } from 'react';
 import { PostextViewer } from 'postext-viewer/react';
 
 function Proofs({ doc, markdown, marks, onComment }) {
-  const viewer = useRef(null);
+  const viewer = useRef(null); // el control del visor, amb tots els mètodes
   return (
     <PostextViewer
       ref={viewer}
       document={doc}
       markdown={markdown}
       annotations={marks}
-      onSelect={({ range }) => range && onComment(range)}
+      onSelect={({ range, source }) => range && source !== 'api' && onComment(range)}
       onAnnotationClick={({ id }) => openThread(id)}
       style={{ height: '80vh' }}
     />
@@ -577,16 +481,27 @@ function Proofs({ doc, markdown, marks, onComment }) {
 }
 ```
 
-Les props segueixen les opcions i els esdeveniments (`onSelect`,
-`onSelectionChange`, `onCaretChange`, `onSelectionRequest`, `onPointerDown`,
-`onDoubleClick`, `onClick`, `onHover`, `onAnnotationClick`, `onPageChange`,
-`onZoomChange`, `onScroll`, `onRender`, `onDocumentChange`, `onEdit`,
-`onError`). `document`, `markdown`, `annotations`, `zoom`, `layers`,
-`selection` i les opcions que admet `setOptions` s'apliquen al visor en
-marxa quan canvien; els gestors poden ser funcions noves a cada
-renderització. La ref és el control del visor, amb tots els mètodes
-d'abans. El component de l'editor de pàgines és `<PageEditor>`, de
-`postext-viewer/editor/react`.
+Les props segueixen les opcions i els esdeveniments (`onSelect` per a
+`select`, `onDoubleClick` per a `dblclick`, etc.). Una prop `document` nova
+es lliura al visor amb les props `markdown`, `annotations` i `selection` de
+la mateixa renderització, en un sol `setDocument`. Les altres opcions que
+admet `setOptions` s'apliquen quan canvien; també `zoom` i `layers`. Els
+gestors poden ser funcions noves a cada renderització. Mantén estables
+`paintPage` i la matriu `layers`: una funció nova torna a pintar les pàgines,
+i una matriu nova torna a muntar les capes. Les opcions que es llegeixen una
+sola vegada (`inputSurface`, `injectStyles`, `nonce`) són les de la primera
+renderització. El component de l'editor de pàgines és `<PageEditor>`, de
+`postext-viewer/editor/react` (vegeu [L'editor de
+pàgines](/ca/docs/integration-page-editor#react)).
+
+## Altres frameworks
+
+El visor és DOM pla, de manera que qualsevol framework el munta igual: crea'l
+al hook que s'executa quan el contenidor ja és a la pàgina, lliura-li
+documents i marques nous des de l'estat del framework, i crida `destroy()`
+al hook que s'executa en desmuntar-se. L'[Inici
+ràpid](/ca/docs/integration-quick-start#altres-frameworks) ho mostra per a
+Vue, Svelte i Angular.
 
 ## Sense el visor
 
@@ -594,4 +509,35 @@ Un sistema que ja mostra les pàgines a la seva manera (un canvas que ja
 pinta, imatges de pàgina, un llibre en 3D) no necessita el visor:
 [El text a la pàgina](/ca/docs/integration-geometry) i
 [Marques d'anotació](/ca/docs/integration-marks) donen la mateixa geometria i
-les mateixes marques com a crides.
+les mateixes marques com a crides, i [Aplicacions de lectura i altres
+visors](/ca/docs/integration-readers#en-un-visor-propi) les mostra en un visor
+propi de l'aplicació.
+
+## Al Receptari
+
+<table>
+  <thead>
+    <tr>
+      <th>Recepta</th>
+      <th>Mostra</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/ca/cookbook/book-in-a-page-viewer">Un llibre en un visor de pàgines: zoom i navegació</a></td>
+      <td>Una barra d'eines del sistema amb zoom i un comptador de pàgines alimentats per <code>zoomchange</code> i <code>pagechange</code>, etiquetes en dos idiomes</td>
+    </tr>
+    <tr>
+      <td><a href="/ca/cookbook/selection-as-markdown-range">Seleccionar a la pàgina i llegir el rang del Markdown</a></td>
+      <td>El que dona <code>select</code>, mostrat davant del fitxer Markdown</td>
+    </tr>
+    <tr>
+      <td><a href="/ca/cookbook/margin-notes-with-popovers">Notes al marge, amb una finestra col·locada des de la pàgina</a></td>
+      <td>Marques de nota i una fitxa col·locada amb <code>rangeRects</code> i <code>pageToClient</code></td>
+    </tr>
+    <tr>
+      <td><a href="/ca/cookbook/two-carets-on-one-page">Dos cursors en una mateixa pàgina</a></td>
+      <td>El cursor d'una altra persona que escriu, dibuixat per una capa del sistema</td>
+    </tr>
+  </tbody>
+</table>

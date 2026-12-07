@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Integrazione: il testo sulla pagina',
   sidebarTitle: 'Il testo sulla pagina',
-  description: 'rangeRects, caretRect, caretAt, wordAt, blockAt e wordRangeAt: dove viene disegnato un intervallo del Markdown sulle pagine impaginate, e quale offset, parola o blocco si trova sotto un punto, su pagine giustificate, da destra a sinistra, verticali e composte',
+  description: 'rangeRects, caretRect, caretAt, wordAt, blockAt e wordRangeAt: dove viene disegnato un intervallo del Markdown sulle pagine impaginate e quale offset, parola o blocco si trova sotto un punto, su pagine giustificate, da destra a sinistra, verticali e composte; le posizioni del cursore in lettere, chip, apici e pedici e nuvolette dei fumetti; i tipi TextRange, TextRect, CaretLine, CaretHit e BlockHit; i costi; e i pezzi di postext/geometry con cui un’applicazione ospite disegna il proprio cursore (moveCaret, caretNear, caretLineRange)',
   lang: 'it',
-  lastUpdated: '2026-12-04',
-  readingTime: '8 min',
-  order: 57,
+  lastUpdated: '2026-12-07',
+  readingTime: '20 min',
+  order: 59,
   parent: 'integration',
-  plainSummary: "Questa pagina è per gli sviluppatori. Mostra come trovare dove alcune parole del testo vengono disegnate su una pagina, sotto forma di rettangoli su cui si può disegnare. Mostra anche il percorso inverso: quale lettera o parola si trova sotto il punto in cui qualcuno ha cliccato. Entrambe le cose funzionano su pagine composte da destra a sinistra, in colonne verticali e in cornici ruotate. I numeri sono posizioni nel testo Markdown, quindi corrispondono a ciò che il sistema salva.",
+  plainSummary: "Questa pagina è per gli sviluppatori. Mostra come trovare dove alcune parole del testo vengono disegnate su una pagina, sotto forma di rettangoli su cui si può disegnare. Mostra anche il percorso inverso: quale lettera o parola si trova sotto il punto in cui qualcuno ha cliccato. Entrambe le cose funzionano su pagine composte da destra a sinistra, in colonne verticali e in cornici ruotate. I numeri sono posizioni nel testo Markdown, quindi corrispondono a ciò che il sistema salva. L’ultima parte mostra come un programma può disegnare e spostare sulle pagine un proprio cursore di testo.",
 };
 
 # Il testo sulla pagina
@@ -17,17 +17,23 @@ export const metadata = {
 **Da un intervallo del Markdown a rettangoli sulla pagina, e da un punto della pagina di nuovo al Markdown.**
 
 Queste chiamate leggono un documento impaginato (un `VDTDocument` prodotto da
-`buildDocument` o dal [worker di impaginazione](/it/docs/configuration-programmatic-usage))
-e collocano il testo con lo stesso codice con cui lo disegnano i renderer
+`buildDocument` o dal [worker di
+impaginazione](/it/docs/integration-books#limpaginazione-in-un-worker)) e
+collocano il testo con lo stesso codice con cui lo disegnano i renderer
 canvas, HTML e PDF: spazi giustificati, trattini aggiunti a fine riga, righe
 bidirezionali, pagine da destra a sinistra e verticali, capilettera, titoli
-delle fasce di apertura, cornici composte ruotate o scalate, nuvolette dei
-fumetti.
+che una fascia di apertura disegna, cornici composte ruotate o scalate,
+nuvolette dei fumetti. Non impaginano nulla e non cambiano nulla nel
+documento.
 
 Due unità le attraversano tutte:
 
 - Gli **offset** sono indici UTF-16 nel file Markdown del capitolo, front matter compreso, contati come li contano `sourceAt` e ogni `sourceStart` del VDT. Un intervallo è `{ start, end }`, con la fine esclusa.
 - Le **coordinate** sono px di pagina sul foglio, a partire dal suo angolo superiore sinistro (il foglio comprende l’abbondanza quando la pagina ha i segni di taglio). Moltiplicale per la scala a cui hai disegnato la pagina.
+
+Le sei chiamate di questa pagina sono nel punto d’ingresso principale
+(`import { rangeRects } from 'postext'`) e in `postext/geometry`, che
+aggiunge i [pezzi con cui sono costruite](#i-pezzi-sottostanti).
 
 ## Dove si trova un intervallo: `rangeRects`
 
@@ -39,13 +45,20 @@ const doc = buildDocument({ markdown }, config);
 
 const start = markdown.indexOf('the hives');
 const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
-// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+// [{ pageIndex: 0, blockId: 'block-1', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
 //    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
 ```
 
-Un intervallo dà un pezzo per ogni tratto di riga: un intervallo che va a
-capo su due righe dà due pezzi, uno che attraversa un salto di pagina dà due
-pezzi su due pagine. Ogni pezzo ha:
+Un intervallo dà un pezzo per ogni tratto di riga disegnato di seguito: un
+intervallo che va a capo su due righe dà due pezzi, uno che attraversa un
+salto di pagina dà due pezzi su due pagine. Su una riga che mescola le
+direzioni (un nome inglese in una frase araba) l’intervallo appare come i
+pezzi in cui sono disegnati i suoi caratteri, non come un’unica barra dal
+primo carattere all’ultimo. I pezzi arrivano in ordine di pagina e, dentro
+una pagina, nell’ordine del testo. Un intervallo rovesciato viene raddrizzato;
+un intervallo vuoto non dà pezzi.
+
+Ogni pezzo ha:
 
 <table>
   <thead>
@@ -61,7 +74,7 @@ pezzi su due pagine. Ogni pezzo ha:
     </tr>
     <tr>
       <td><code>blockId</code></td>
-      <td>Il blocco che lo contiene (un paragrafo, un titolo, il blocco di una cella di tabella, una nuvoletta).</td>
+      <td>Il blocco che lo contiene: un paragrafo, un titolo, una voce di elenco, una riga di codice, l’id di una nuvoletta per il lettering dei fumetti. Un titolo che una fascia di apertura disegna dà l’id del blocco il cui progetto grafico lo traccia, oppure <code>band&lt;n&gt;</code> (n è l’indice della pagina), che non indica nessun blocco di <code>doc.blocks</code>.</td>
     </tr>
     <tr>
       <td><code>rect</code></td>
@@ -69,15 +82,15 @@ pezzi su due pagine. Ogni pezzo ha:
     </tr>
     <tr>
       <td><code>quad</code></td>
-      <td>I suoi quattro angoli nell’ordine della riga (in alto a sinistra, in alto a destra, in basso a destra, in basso a sinistra secondo il verso della riga). Su una pagina verticale o in una cornice ruotata non è un rettangolo del foglio: disegna il poligono.</td>
+      <td>I suoi quattro angoli nell’ordine della riga (in alto a sinistra, in alto a destra, in basso a destra, in basso a sinistra secondo il verso della riga). Su una pagina verticale, in una cornice ruotata o in una nuvoletta inclinata non è un rettangolo del foglio: disegna il poligono.</td>
     </tr>
     <tr>
       <td><code>baseline</code></td>
-      <td>La linea di base sotto il pezzo, dall’inizio alla fine. Una sottolineatura la segue.</td>
+      <td>La linea di base sotto il pezzo, dal suo inizio alla sua fine nel riferimento della riga. Una sottolineatura la segue.</td>
     </tr>
     <tr>
       <td><code>upright</code></td>
-      <td>Presente quando <code>rect</code> coincide esattamente con il pezzo.</td>
+      <td>Presente (con valore <code>true</code>) quando <code>rect</code> coincide esattamente con il pezzo.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -103,58 +116,139 @@ for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
 
 <CodePenExample name="geometry-highlight" title="Postext · la parola sotto un clic" description="Clicca una parola su una pagina disegnata con renderPageToCanvas: wordAt ne dà l’intervallo nel Markdown e rangeRects la evidenzia." height={560} />
 
-Riquadri, figure e altri blocchi che non sono testo corrente non danno pezzi;
-un intervallo che li comprende dà i pezzi del testo intorno. Il testo
-nascosto sotto una fascia di apertura (il titolo che la fascia ripete) viene
-escluso, e i pezzi li dà il titolo della fascia.
+Che cosa dà pezzi e che cosa no:
+
+- Il testo corrente dà pezzi: paragrafi, titoli, voci di elenco, citazioni, note a piè di pagina, righe di codice, il testo dentro un riquadro o un esercizio. Il riquadro in sé non dà un pezzo proprio; i paragrafi che contiene danno i loro.
+- Un intervallo sul front matter, sul testo proprio di una risorsa (la didascalia di una figura, le celle di una tabella) o su un capitolo che il documento non impagina non dà pezzi. Un intervallo che comprende una figura o una formula dà i pezzi del testo intorno.
+- Un titolo che una fascia di apertura disegna conserva righe invisibili sotto la fascia. Quelle vengono escluse, e i pezzi li dà invece il titolo della fascia, nei caratteri che la fascia disegna.
+- Il lettering dei fumetti dà pezzi nel riferimento proprio della nuvoletta, ruotati e inclinati con essa.
+- Nell’[impaginazione per la modifica](/it/docs/integration-editing#ciò-che-si-digita-ha-un-posto-limpaginazione-per-la-modifica), gli spazi digitati oltre la fine di una riga danno un pezzo, e così una riga vuota su cui passa l’intervallo (larga uno spazio), come un editor mostra una riga vuota selezionata.
 
 ## Un cursore: `caretRect`
 
-`caretRect(doc, offset)` dà il segmento di un cursore posto al confine tra
-due caratteri: `{ pageIndex, blockId, from, to }`, dalla cima della riga di
-testo al suo piede, nel riferimento della riga. Su una pagina verticale il
-cursore è disteso di traverso sulla colonna. Restituisce `null` per un offset
-che non cade in nessun testo disegnato.
+```js
+import { caretRect } from 'postext';
+
+const line = caretRect(doc, 41);
+// { pageIndex: 0, blockId: 'block-1', from: { x, y }, to: { x, y } }
+ctx.beginPath();
+ctx.moveTo(line.from.x, line.from.y);
+ctx.lineTo(line.to.x, line.to.y);
+ctx.stroke();
+```
+
+`caretRect(doc, offset, options)` dà il segmento di un cursore posto al
+confine tra due caratteri, come `CaretLine`: `from` è la cima della riga di
+testo nel suo riferimento e `to` il suo piede. Su una pagina verticale il
+cursore è disteso di traverso sulla colonna; in una cornice ruotata è
+ruotato. Restituisce `null` quando le pagine non contengono testo del file in
+cui sta l’offset.
+
+Anche un offset dove non è disegnato nulla ottiene un cursore:
+
+- Un offset tra due blocchi (la riga vuota tra due paragrafi) va al blocco più vicino, a quello che lo precede in caso di parità.
+- Un offset dentro i segni con cui si scrive un riquadro (la riga che apre un esercizio o un riquadro, la freccia di una coppia da collegare, la barra di una banca di parole) va all’estremità più vicina del testo che lo precede o di quello che lo segue, dentro il riquadro. Non va mai a un testo fuori dal riquadro, per quanto vicino sia nel sorgente.
+- Un offset in un titolo che una fascia di apertura disegna va al titolo della fascia, nel carattere. Il numero e l’etichetta che il progetto grafico scrive accanto al titolo non hanno un cursore proprio.
+- Un offset nel copione di un fumetto sta al bordo iniziale del carattere disegnato per esso in una nuvoletta. Un offset del copione che non disegna nessuna lettera (il nome di chi parla, una riga `::panel`) va al lettering di quel fumetto più vicino, mai a un paragrafo accanto alla striscia.
+
+`options` accetta le [opzioni dei capitoli](#capitoli-e-libri) e `affinity`.
+
+### L’affinità a un a capo
+
+Un offset può stare in due posti. Dove una riga va a capo all’offset, la fine
+di una riga e l’inizio della successiva sono lo stesso offset; dove la
+direzione del testo si inverte (la fine di un tratto da sinistra a destra,
+l’inizio del tratto da destra a sinistra che lo segue), i due lati sono
+disegnati separati. L’`affinity` dice con quale lato resta il cursore:
+
+- `'upstream'`: con il carattere che precede l’offset (la fine della riga).
+- `'downstream'`: con il carattere che lo segue (l’inizio della riga successiva).
+
+Senza `affinity`, `caretRect` risponde con la fine della riga dove una riga
+va a capo all’offset, e con il carattere che segue l’offset dove la
+direzione si inverte. Dove un paragrafo prosegue nella colonna o nella pagina
+successiva, l’offset dopo l’ultimo carattere della colonna sta alla fine
+dell’ultima riga di quella colonna. `caretAt` risponde con il lato che è
+stato premuto, e `moveCaret` con il lato da cui proviene uno spostamento,
+così un’applicazione ospite che conserva l’`affinity` di ogni cursore lo
+disegna dove la persona lo ha messo:
+
+```js
+const hit = caretAt(doc, pageIndex, x, y);
+const line = caretRect(doc, hit.offset, { affinity: hit.affinity });
+```
 
 ## Che cosa c’è sotto un punto: `caretAt`, `wordAt`, `blockAt`
 
 ```js
+import { caretAt, wordAt, blockAt } from 'postext';
+
 canvas.addEventListener('click', (e) => {
   const r = canvas.getBoundingClientRect();
   const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
   const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
 
   const hit = caretAt(doc, 0, x, y);
-  // { offset: 57, pageIndex: 0, blockId: 'b2' }, oppure null fuori dal testo
+  // { offset: 54, pageIndex: 0, blockId: 'block-1', affinity: 'downstream' }, oppure null fuori dal testo
   const word = wordAt(doc, 0, x, y, markdown);
-  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  // { start: 51, end: 58, pageIndex: 0, blockId: 'block-1' }: "lifting"
   const block = blockAt(doc, 0, x, y);
-  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' }: l’intervallo intero del paragrafo
+  // { start: 14, end: 78, pageIndex: 0, blockId: 'block-1' }: l’intervallo intero del paragrafo
 });
 ```
 
-- `caretAt` dà il confine tra caratteri più vicino al punto, come un clic in un editor di testo. Cerca la riga più vicina del blocco più vicino, così anche un clic nello spazio tra due righe finisce su una delle due. Su una pagina composta vince la cornice disegnata sopra.
-- `wordAt` allarga quell’offset alla parola che lo circonda, con `Intl.Segmenter` nella lingua del documento (parole cinesi e giapponesi comprese), e lascia fuori i segni di enfasi Markdown ai bordi della parola. Riceve il Markdown, oppure una funzione `(chapter) => markdown` per il testo che una storia ha portato da un altro capitolo.
-- `blockAt` dà il blocco e il suo intervallo nel sorgente: un paragrafo da commentare per intero.
-- `wordRangeAt(markdown, offset, { locale })` fa il passaggio della parola sul solo Markdown, senza pagina.
+- `caretAt(doc, pageIndex, x, y, options)` dà il confine tra caratteri più vicino al punto, come un clic in un editor di testo, come `CaretHit`. Cerca la riga più vicina del blocco sotto il punto, così anche un clic nello spazio tra due righe finisce su una delle due. In un margine risponde `null`; su un’immagine o una tabella risponde con l’offset della direttiva che l’ha collocata, dove non si disegna nessun cursore. `caretNear` dà una posizione del cursore per qualunque punto (vedi [più sotto](#un-cursore-disegnato-dallapplicazione-ospite)). Su una pagina composta vince la cornice disegnata sopra. `affinity` è presente sul testo corrente; manca per il lettering dei fumetti e per un titolo che una fascia disegna.
+- `wordAt(doc, pageIndex, x, y, markdown, options)` allarga quell’offset alla parola che lo circonda, con `Intl.Segmenter` nella lingua del documento (`config.locale`, oppure `options.locale`), parole cinesi e giapponesi comprese. La parola resta dentro il blocco colpito, e i segni di enfasi Markdown ai suoi bordi (`**`, `_`) restano fuori. Riceve il Markdown, oppure una funzione `(chapter) => markdown` per il testo che una storia ha portato da un altro capitolo; risponde `null` tra due parole o quando la funzione dà `undefined`.
+- `blockAt(doc, pageIndex, x, y, options)` dà il blocco e il suo intero intervallo nel sorgente, come `BlockHit`: un paragrafo da commentare per intero. Un paragrafo diviso su più pagine risponde con il suo intervallo intero. Un punto sul lettering di un fumetto dà un intervallo vuoto all’offset.
+- `wordRangeAt(markdown, offset, { locale, within })` fa il passaggio della parola sul solo Markdown, senza pagina. Risponde con la parola che contiene l’offset o che finisce lì, altrimenti con quella che comincia lì, e `null` tra due parole. `within` tiene la parola dentro un intervallo (quello di un blocco).
+
+Un punto su un capolettera cade prima di esso, o dopo di esso sulla sua metà
+destra. Un punto su un segno appeso oltre la fine di una riga
+(`cjk.hangingPunctuation`), che sta fuori dal riquadro del suo blocco,
+risponde come un punto sulla riga: il cursore dopo il segno.
+
+## Posizioni del cursore
+
+Tutte le chiamate di questa pagina concordano su dove può stare un cursore.
+Un’applicazione ospite che disegna il proprio cursore o la propria selezione
+ottiene le stesse posizioni che usa il visualizzatore. In postext 1.112.0:
+
+- **Lettere di una parola.** Dentro una parola il cursore sta al bordo di ogni lettera, misurata nel carattere, nel corpo e nella spaziatura in cui la parola è disegnata, maiuscoletto compreso. `caretAt` sulla prima metà di una lettera risponde con l’offset che la precede, sulla seconda metà con quello che la segue. La crenatura tra due lettere viene tolta come la imposta il carattere. Il testo cinese e giapponese, le etichette dei riferimenti e un ambiente senza canvas distribuiscono la larghezza di un segmento in parti uguali tra i suoi caratteri.
+- **Caratteri che non stampano nulla.** Un trattino facoltativo o uno spazio a larghezza zero non occupa spazio: gli offset prima e dopo di esso stanno nello stesso punto. Il trattino che una divisione aggiunge a fine riga non è un carattere del sorgente.
+- **Chip.** Un chip (`:chip[…]`) accoglie il cursore tra le sue lettere, ognuna al bordo dove la pagina la disegna, nel carattere del chip. `caretAt` su una lettera risponde con l’offset di quella lettera dentro le parentesi; gli offset prima e dopo il chip stanno ai due lati del suo riquadro.
+- **Parole di una banca.** Una parola della banca di un esercizio è un chip senza un segno proprio attorno alle lettere: la posizione prima del suo riquadro è quella della sua prima lettera, e la posizione dopo è la fine della sua ultima lettera. C’è una sola posizione per bordo, non due.
+- **Esercizi.** Il testo che un esercizio compone (l’enunciato, le opzioni, i due lati di una coppia, gli elementi da ordinare o classificare, le parole della banca) ha una posizione del cursore a ogni carattere, nell’ordine in cui l’esercizio li stampa. Ciò che scrive l’impaginazione (il numero, le lettere delle opzioni, uno spazio da riempire) non ne ha. Ciò che un esercizio disegna a partire dalle sue parole (lo schema di un cruciverba, un’operazione in colonna) non è un posto per un cursore.
+- **Apici e pedici.** In un apice o in un pedice il cursore prende il riquadro dell’apice o del pedice, quindi `caretRect` risponde con un segmento alto quanto esso, alla sua altezza. Dove un pedice sta sotto un apice (`x~i~^2^`) i due cominciano nello stesso punto lungo la riga e ognuno ha le sue posizioni; `caretAt` li distingue dall’altezza del punto.
+- **Capilettera.** Il cursore accanto a un capolettera copre tutta l’iniziale.
+- **Titoli disegnati da un progetto grafico.** Un titolo in una fascia di apertura, nella pagina di una parte o nel progetto grafico proprio di un titolo accoglie il cursore sulla propria riga, nel carattere. In una scrittura che lega le lettere (arabo, siriaco) ogni lettera di un titolo del genere ha una propria posizione, misurata nella forma che la lettera assume dentro la parola.
+- **Note scritte dall’impaginazione.** La nota di un link stampato (`links.print: 'notes'`) e una citazione composta come nota prendono l’intervallo nel sorgente del paragrafo che le richiama, ma il loro testo non è nel sorgente. Un cursore del testo di quel paragrafo resta nel paragrafo; la nota risponde solo a un offset che nessun altro testo contiene.
+- **Nuvolette dei fumetti.** Su una pagina che contiene una striscia a fumetti, `caretAt` risponde con una nuvoletta solo per un punto sulla striscia: la nuvoletta sotto il punto, o il lettering della striscia più vicino. Ogni altro punto della pagina risponde con il testo che ha sotto. `moveCaret` non percorre il lettering dei fumetti.
+- **Tabelle e ruby.** Le celle di una tabella non sono testo del Markdown del capitolo e non hanno posizioni del cursore. Nemmeno le letture ruby ne hanno.
+
+La [pagina sulla modifica](/it/docs/integration-editing#il-cursore-e-i-suoi-tasti)
+mostra come il cursore del visualizzatore usa queste posizioni.
 
 ## Capitoli e libri
 
-Un [libro](/it/docs/sandbox-books-saving) viene impaginato un capitolo alla
-volta, e una pagina può contenere testo che una storia ha portato da un altro
-capitolo (`VDTBlock.sourceChapter`). Le opzioni dicono in quale Markdown sono
-contati gli offset:
+Un [libro](/it/docs/integration-books#i-capitoli-di-un-libro) viene impaginato
+un capitolo alla volta, e una pagina può contenere testo che una storia ha
+portato da un altro capitolo (`VDTBlock.sourceChapter`). Le opzioni dicono in
+quale Markdown sono contati gli offset:
 
 ```js
 rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
-caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3 } su testo arrivato da un altro capitolo
+caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3, … } su testo arrivato da un altro capitolo
 ```
 
-- `ownChapter` è la posizione del capitolo che `doc` impagina. Un `chapter` uguale a questa, o assente, indica il file del documento stesso.
-- `pages: { from, to }` limita la ricerca a una serie di pagine, per un documento cucito insieme da più capitoli.
+- `ownChapter` è la posizione nel libro del capitolo che `doc` impagina. Un `chapter` uguale a questa, o assente, indica il file del documento stesso.
+- `chapter` è la posizione del capitolo in cui stanno gli offset. Impostalo per raggiungere il testo arrivato da un altro capitolo.
+- `pages: { from, to }` limita la ricerca a una serie di pagine, `to` escluso, per un documento cucito insieme da più capitoli, in cui sono presenti gli offset di tutti i capitoli.
 
-`caretAt` e `wordAt` impostano `chapter` nella risposta quando il testo sotto
-il punto appartiene a un altro capitolo.
+`caretAt`, `wordAt` e `blockAt` impostano `chapter` nella risposta quando il
+testo sotto il punto appartiene a un altro capitolo; `affinity` allora manca.
+I titoli che una fascia disegna e il lettering dei fumetti si leggono solo
+per il file proprio del documento. `moveCaret` e `caretNear` saltano il testo
+arrivato da un altro capitolo.
 
 ## Modi di scrittura e cornici
 
@@ -164,14 +258,364 @@ una pagina verticale (`layout.writingMode: 'vertical-rl'`) un pezzo è un
 tratto di colonna: il suo quad va dall’alto in basso e la sua «cima» è il
 lato destro, così una sottolineatura lungo `quad[0]`–`quad[1]` è la linea
 laterale che usano il cinese e il giapponese. In una cornice composta ruotata
-di 30° il quad è ruotato di 30°.
+di 30° il quad è ruotato di 30°. Il segmento di un cursore sta di traverso
+sulla colonna in una pagina verticale ed è ruotato con una cornice ruotata.
+
+Le frecce seguono il foglio in `moveCaret`: su una pagina verticale `up` e
+`down` percorrono la riga e `left` e `right` cambiano riga; su una pagina da
+destra a sinistra `right` va verso l’inizio della riga.
+
+## Tipi
+
+Sono tutti esportati da `postext` e da `postext/geometry`, tranne
+`FramePoint`, che esporta solo `postext/geometry`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Campi</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>TextRange</code></td>
+      <td><code>start</code>, <code>end</code>: offset UTF-16 del Markdown di un capitolo, <code>end</code> escluso.</td>
+    </tr>
+    <tr>
+      <td><code>FramePoint</code></td>
+      <td><code>x</code>, <code>y</code> in px.</td>
+    </tr>
+    <tr>
+      <td><code>TextQuad</code></td>
+      <td>Quattro <code>FramePoint</code>: in alto a sinistra, in alto a destra, in basso a destra, in basso a sinistra di un pezzo secondo il verso della sua riga.</td>
+    </tr>
+    <tr>
+      <td><code>TextRect</code></td>
+      <td><code>pageIndex</code>, <code>blockId</code>, <code>rect</code> (un <code>BoundingBox</code>: <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code>), <code>quad</code>, <code>baseline</code> (due <code>FramePoint</code>), <code>upright?</code>, <code>fontSize</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CaretLine</code></td>
+      <td><code>pageIndex</code>, <code>blockId</code>, <code>from</code>, <code>to</code>: il segmento del cursore sul foglio, dalla cima della riga di testo al suo piede.</td>
+    </tr>
+    <tr>
+      <td><code>CaretAffinity</code></td>
+      <td><code>'upstream' | 'downstream'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CaretPosition</code></td>
+      <td><code>offset</code>, <code>affinity?</code>: un cursore nel Markdown.</td>
+    </tr>
+    <tr>
+      <td><code>CaretHit</code></td>
+      <td><code>offset</code>, <code>pageIndex</code>, <code>blockId</code>, <code>chapter?</code> (presente solo per testo arrivato da un altro capitolo), <code>affinity?</code>.</td>
+    </tr>
+    <tr>
+      <td><code>BlockHit</code></td>
+      <td><code>start</code>, <code>end</code>, <code>pageIndex</code>, <code>blockId</code>, <code>chapter?</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CaretMoved</code></td>
+      <td><code>offset</code>, <code>affinity</code>, <code>goal?</code>: dove uno spostamento ha lasciato il cursore.</td>
+    </tr>
+    <tr>
+      <td><code>CaretMove</code></td>
+      <td>Il nome di uno spostamento (vedi <a href="#spostare-un-cursore-movecaret">la tabella più sotto</a>).</td>
+    </tr>
+  </tbody>
+</table>
+
+I tipi delle opzioni, e quale chiamata accetta quale:
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Campi</th>
+      <th>Accettato da</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>TextGeometryOptions</code></td>
+      <td><code>chapter?</code>, <code>ownChapter?</code>, <code>pages?: &#123; from, to &#125;</code></td>
+      <td><code>rangeRects</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretRectOptions</code></td>
+      <td><code>TextGeometryOptions</code> e <code>affinity?</code></td>
+      <td><code>caretRect</code></td>
+    </tr>
+    <tr>
+      <td><code>&#123; ownChapter? &#125;</code></td>
+      <td><code>ownChapter?</code></td>
+      <td><code>caretAt</code>, <code>blockAt</code>; <code>wordAt</code> aggiunge <code>locale?</code></td>
+    </tr>
+    <tr>
+      <td><code>WordRangeOptions</code></td>
+      <td><code>locale?</code> (un tag BCP 47), <code>within?</code> (un <code>TextRange</code>)</td>
+      <td><code>wordRangeAt</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretMoveOptions</code></td>
+      <td><code>ownChapter?</code>, <code>pages?</code>, <code>goal?</code>, <code>locale?</code>, <code>wordStop?: 'end' | 'start'</code></td>
+      <td><code>moveCaret</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretNearOptions</code></td>
+      <td><code>ownChapter?</code>, <code>markdown?</code></td>
+      <td><code>caretNear</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretScope</code> e <code>markdown?</code></td>
+      <td><code>ownChapter?</code>, <code>pages?</code>, <code>markdown?</code></td>
+      <td><code>caretLineRange</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Costi
+
+Le chiamate leggono il documento; non lo impaginano mai di nuovo. Che cosa
+costano:
+
+- **La prima chiamata sul cursore in un documento** (`caretRect`, `caretAt`, `moveCaret`, `caretNear`, `caretLineRange`) costruisce un indice del testo che un cursore percorre: i blocchi in ordine di lettura e i tratti di ogni riga. Viene conservato per quell’oggetto documento e liberato con esso. Ogni chiamata successiva sullo stesso documento lo riusa. Una nuova impaginazione è un nuovo documento e costruisce il proprio indice alla prima chiamata.
+- **La collocazione di una riga** (dove viene disegnato ogni segmento) viene conservata per la riga tra le chiamate che la chiedono.
+- **Le lettere di una parola** si misurano con la misura del testo del canvas, nel carattere in cui la parola è disegnata. Ogni testo misurato viene conservato per carattere e lingua, così un libro che compone le stesse parole negli stessi caratteri le misura una volta sola. Carica i font prima della prima chiamata, come prima di disegnare: una larghezza misurata in un carattere di ripiego viene conservata come tutte le altre.
+- **`rangeRects`** legge ogni blocco del documento per ogni intervallo, qualunque sia la lunghezza dell’intervallo. Un’applicazione ospite che disegna centinaia di intervalli alla volta (i risultati di una ricerca) disegna quelli delle pagine visibili, e passa `pages` per un documento cucito insieme da più capitoli.
+- **`wordRangeAt`** segmenta 256 caratteri per lato attorno all’offset, non il file intero.
+
+In Node, Bun o Deno le chiamate girano senza browser. Le lettere di una
+parola si misurano dove è presente un `OffscreenCanvas` (vedi [Server e
+pipeline](/it/docs/integration-server#node)); senza di esso la larghezza di
+un segmento viene distribuita in parti uguali tra i suoi caratteri, quindi un
+cursore dentro una parola sta vicino alla sua lettera, non al suo bordo.
 
 ## I pezzi sottostanti
 
 `postext/geometry` esporta ciò con cui sono costruite queste chiamate, per
 un’applicazione ospite che disegna il proprio cursore o fa il proprio hit
-test: `placeLineSegments` (ogni segmento di una riga, dove viene disegnato),
-`sourceToPlainIndex` e `plainRangeInLine` (offset del Markdown rispetto al
-testo disegnato), `blockFrameMatrix` e `intoBlockSpace` (la matrice di una
-cornice composta), `bandLineBoxes` (il titolo di una fascia di apertura),
-`sourceHitAt`. L’anteprima canvas della Sandbox li usa a sua volta.
+test. Il visualizzatore e l’anteprima canvas della Sandbox sono costruiti su
+di essi.
+
+### Un cursore disegnato dall’applicazione ospite
+
+Tre chiamate danno un cursore che si sposta e si posa come quello del
+visualizzatore. Sono anche nel punto d’ingresso principale.
+
+- `moveCaret(doc, markdown, from, move, options)`: dove un tasto porta il cursore da `from` (una `CaretPosition`). Risponde con un `CaretMoved`. Un cursore che non ha dove andare (l’inizio del testo) viene restituito dove sta.
+- `caretNear(doc, pageIndex, x, y, options)`: il cursore per una pressione in qualunque punto di una pagina. Sul testo è `caretAt`; fuori dal testo (un margine, un’immagine, una tabella, sotto l’ultima riga di una colonna) è la posizione più vicina della riga più vicina di quella pagina. Risponde `null` su una pagina senza testo del file proprio del documento. Con `markdown`, un escape o un riferimento a carattere prima del cursore conta per intero nell’offset.
+- `caretLineRange(doc, at, options)`: la riga su cui sta il cursore, come un intervallo dal suo primo carattere all’ultimo. Con `markdown` aggiunge `text`, la riga come si legge senza i suoi segni: ciò che viene detto a un lettore di schermo quando il cursore cambia riga. `null` quando il cursore non è su nessuna riga.
+
+Una pagina disegnata una volta, con sopra un cursore spostato da una
+pressione e dai tasti freccia:
+
+```js
+import { buildDocument, renderPage, caretNear, caretRect, moveCaret } from 'postext';
+
+const doc = buildDocument({ markdown }, config);
+const page = doc.pages[0];
+const scale = 2;
+const image = renderPage(page, doc, { scale }); // disegnata una volta
+const canvas = document.querySelector('#page');
+canvas.width = image.width;
+canvas.height = image.height;
+canvas.style.width = `${page.width}px`;
+canvas.tabIndex = 0;
+
+let caret = { offset: 0, affinity: 'downstream' };
+let goal; // la posizione lungo la riga che una serie di tasti su e giù conserva
+
+function paint() {
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(image, 0, 0);
+  const line = caretRect(doc, caret.offset, { affinity: caret.affinity });
+  if (!line || line.pageIndex !== 0) return;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(line.from.x, line.from.y);
+  ctx.lineTo(line.to.x, line.to.y);
+  ctx.stroke();
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (page.width / r.width);
+  const y = (e.clientY - r.top) * (page.height / r.height);
+  const hit = caretNear(doc, 0, x, y, { markdown });
+  if (hit) caret = { offset: hit.offset, affinity: hit.affinity ?? 'downstream' };
+  goal = undefined;
+  paint();
+});
+
+const MOVES = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Home: 'lineStart', End: 'lineEnd' };
+canvas.addEventListener('keydown', (e) => {
+  const move = MOVES[e.key];
+  if (!move) return;
+  e.preventDefault();
+  const moved = moveCaret(doc, markdown, caret, move, { goal });
+  caret = { offset: moved.offset, affinity: moved.affinity };
+  goal = moved.goal; // presente dopo up, down e lineEnd; assente dopo qualunque altro spostamento
+  paint();
+});
+
+paint();
+```
+
+Il cursore si conserva come un offset e un’affinità, mai come un punto: dopo
+una nuova impaginazione lo stesso offset viene disegnato nella sua nuova
+posizione con `caretRect`. Un’applicazione ospite che modifica il testo porta
+l’offset attraverso la modifica con `mapOffset` (vedi [Ancore e
+modifiche](/it/docs/integration-anchors#scrivere-le-modifiche-applyedits)).
+La ricetta [due cursori su una pagina](/it/cookbook/two-carets-on-one-page)
+disegna in questo modo il cursore di un secondo autore, in un livello del
+visualizzatore.
+
+### Spostare un cursore: `moveCaret`
+
+Un cursore si sposta attraverso ciò che è disegnato. Il carattere successivo
+è il successivo come lo mostra la riga (un tratto da destra a sinistra si
+percorre verso sinistra). Uno spostamento di riga va alla riga sopra o sotto
+nella posizione obiettivo, proseguendo nella colonna, pagina o cornice
+successiva in ordine di lettura. Il Markdown che non disegna nulla (`**`,
+l’indirizzo di un link) non è mai una tappa, e il lato di un segno da cui
+proveniva il cursore viene conservato nell’offset restituito: dopo una parola
+in grassetto il cursore è dentro il grassetto quando l’ha attraversato, e
+fuori quando è tornato indietro dal testo che lo segue.
+
+<table>
+  <thead>
+    <tr>
+      <th>Spostamento</th>
+      <th>Va a</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>left</code>, <code>right</code>, <code>up</code>, <code>down</code></td>
+      <td>Come si vede sul foglio: un carattere lungo la riga o una riga di traverso, secondo ciò che il modo di scrittura della pagina fa della freccia.</td>
+    </tr>
+    <tr>
+      <td><code>wordLeft</code>, <code>wordRight</code>, <code>wordUp</code>, <code>wordDown</code></td>
+      <td>Come si vede sul foglio: una parola lungo la riga; di traverso, l’inizio o la fine del paragrafo.</td>
+    </tr>
+    <tr>
+      <td><code>next</code>, <code>previous</code></td>
+      <td>Un carattere nell’ordine del testo.</td>
+    </tr>
+    <tr>
+      <td><code>nextWord</code>, <code>previousWord</code></td>
+      <td>Una parola nell’ordine del testo, fino al paragrafo successivo quando in questo non resta nessuna parola.</td>
+    </tr>
+    <tr>
+      <td><code>lineStart</code>, <code>lineEnd</code></td>
+      <td>I bordi della riga come la spezza la pagina.</td>
+    </tr>
+    <tr>
+      <td><code>lineBefore</code>, <code>lineAfter</code></td>
+      <td>La riga precedente o successiva nell’ordine del testo, nella posizione obiettivo.</td>
+    </tr>
+    <tr>
+      <td><code>blockStart</code>, <code>blockEnd</code></td>
+      <td>L’inizio o la fine del paragrafo; da lì, quelli del paragrafo vicino.</td>
+    </tr>
+    <tr>
+      <td><code>textStart</code>, <code>textEnd</code></td>
+      <td>La prima o l’ultima posizione del testo sulle pagine.</td>
+    </tr>
+  </tbody>
+</table>
+
+- `goal` è una posizione lungo la riga in px dall’inizio della sua colonna. Restituisci il `goal` che ha dato lo spostamento precedente, così una serie di `up` e `down` conserva la sua posizione anche nella colonna successiva. Dopo `lineEnd` vale `Infinity`, che resta alle estremità delle righe.
+- `wordStop` dice dove si ferma uno spostamento di parola in avanti: alla fine della parola (`'end'`, il valore predefinito, come fa macOS) o all’inizio della successiva (`'start'`, come fa Windows).
+- `locale` è la lingua delle parole; se manca, quella del documento.
+- I tasti che il visualizzatore associa a questi spostamenti (Opzione o Ctrl per le parole, Comando o Home e Fine per i bordi) sono nella [pagina sulla modifica](/it/docs/integration-editing#il-cursore-e-i-suoi-tasti).
+
+### Gli altri pezzi
+
+<table>
+  <thead>
+    <tr>
+      <th>Export</th>
+      <th>Che cosa fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>caretBlocks(doc)</code></td>
+      <td>I blocchi il cui testo un cursore percorre, in ordine di lettura: i titoli che un progetto grafico disegna al posto del loro titolo, i pezzi di un paragrafo che un esercizio compone; non un titolo nascosto sotto una fascia, né un riquadro attorno ad altri blocchi.</td>
+    </tr>
+    <tr>
+      <td><code>caretRuns(doc, block, line)</code></td>
+      <td>I tratti di una riga in cui sta un cursore, nell’ordine del testo (<code>CaretRun</code>: <code>from</code>, <code>to</code> nel testo semplice del blocco, <code>reversed</code>, <code>marks</code> (gli offset semplici a cui un cursore si ferma), <code>left</code>, <code>right</code>, <code>x(plain)</code>, e <code>top</code>, <code>bottom</code> nel tratto di un capolettera o di un apice o pedice). Mai vuoto.</td>
+    </tr>
+    <tr>
+      <td><code>caretSpot(doc, offset, affinity?, scope?)</code>, <code>caretSpotNear(…)</code></td>
+      <td>La posizione (<code>CaretSpot</code>: blocco, riga, tratto, offset semplice) in cui sta un offset; <code>caretSpotNear</code> ripiega sul bordo più vicino del blocco più vicino.</td>
+    </tr>
+    <tr>
+      <td><code>spotCaret(doc, spot)</code>, <code>spotOffset(block, plain, affinity, markdown?)</code></td>
+      <td>Una posizione come <code>CaretLine</code> sul foglio; una posizione come offset del Markdown, secondo il lato con cui resta il cursore.</td>
+    </tr>
+    <tr>
+      <td><code>chipTextAt(block, offset)</code></td>
+      <td>Le parole del chip tra cui sta un offset, come sono scritte, con l’offset nel Markdown di ogni carattere (<code>&#123; text, map &#125;</code>), oppure <code>null</code>. Ciò che una superficie di input contiene mentre una persona scrive tra le lettere di un chip, così che un metodo di input indichi un intervallo di quelle parole.</td>
+    </tr>
+    <tr>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code></td>
+      <td>Ogni segmento di una riga dove viene disegnato (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, e <code>letters</code>, <code>printed</code>, <code>box</code> dove servono); la x di un offset in uno di essi.</td>
+    </tr>
+    <tr>
+      <td><code>sourceToPlainIndex(block, offset)</code>, <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>, <code>xForPlainInLine(…)</code></td>
+      <td>Offset del Markdown rispetto al testo disegnato (semplice) del blocco, e le estensioni in x che un intervallo semplice copre su una riga.</td>
+    </tr>
+    <tr>
+      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code></td>
+      <td>La x e il riquadro di un cursore su una riga, gli spazi che sporgono oltre la fine di una riga nell’impaginazione per la modifica, e l’ultimo offset semplice in cui un cursore può stare su una riga.</td>
+    </tr>
+    <tr>
+      <td><code>sourceHitAt(doc, pageIndex, x, y)</code>, <code>pixelToSourceOffset(…)</code></td>
+      <td>L’offset, il blocco e il capitolo sotto un punto dato nel riferimento di flusso della pagina (<code>SourceHit</code>: <code>offset</code>, <code>blockId?</code>, <code>chapter?</code>).</td>
+    </tr>
+    <tr>
+      <td><code>blockFrameMatrix(page, blockId)</code>, <code>intoBlockSpace</code>, <code>fromBlockSpace</code>, <code>blockPointShown</code></td>
+      <td>La matrice di una cornice composta (<code>FrameAffine</code>, null per un blocco che non sta in nessuna cornice), i punti verso di essa e da essa, e se un punto della cornice è disegnato (falso oltre il piede di una cornice che trabocca).</td>
+    </tr>
+    <tr>
+      <td><code>toBalloonFrame</code>, <code>fromBalloonFrame</code>, <code>balloonTextAt</code>, <code>balloonTextNearest</code>, <code>balloonTextDistance</code>, <code>balloonTextRangeRects</code></td>
+      <td>Il lettering dei fumetti: il riferimento proprio di una nuvoletta, l’offset sotto un punto o più vicino a esso, e i rettangoli che un intervallo copre nelle sue parole.</td>
+    </tr>
+    <tr>
+      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandLineBoxes</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
+      <td>Titoli che un progetto grafico disegna: quali testi di fascia contiene una pagina, i riquadri delle loro righe, e gli offset rispetto ai loro caratteri.</td>
+    </tr>
+    <tr>
+      <td><code>linkTargetAtPixel</code>, <code>findLinkLocation</code>, <code>refResourceIdAtPixel</code>, <code>pageTargetAtPixel</code>, <code>designImageFileIdAtPixel</code>, <code>findResourceLocation</code>, <code>resourceBlocksOnPage</code></td>
+      <td>Che cos’altro può colpire un punto: un link (<code>LinkTarget</code>: una risorsa, un’ancora, una nota a piè di pagina, una pagina o un URL) e dove porta, un riferimento, la pagina di una riga del sommario, un’immagine del progetto grafico, dove è stata collocata una risorsa.</td>
+    </tr>
+    <tr>
+      <td><code>documentShapingLanguage(doc)</code>, <code>measureInLanguage(lang, text, font)</code>, <code>isMirroredPage(doc, pageIndex)</code></td>
+      <td>La lingua in cui si misura il testo del documento, una misura in quella lingua (<code>null</code> senza canvas), e se una pagina è composta da destra a sinistra in un riferimento specchiato.</td>
+    </tr>
+  </tbody>
+</table>
+
+Questi pezzi lavorano in tre spazi. Il foglio è la pagina come viene
+disegnata. Il riferimento di flusso è il foglio ruotato in modo che le righe
+vadano da sinistra a destra e si susseguano verso il basso (`pageToFlow` e
+`flowToPage` di `postext` convertono; su una pagina diritta da sinistra a
+destra i due coincidono). Un blocco in una cornice composta ha un proprio
+spazio dentro il flusso (`intoBlockSpace`). Gli hit test accettano punti nel
+riferimento di flusso, tranne `designImageFileIdAtPixel`, che accetta un punto
+sul foglio. Le sei chiamate in cima a questa pagina fanno queste conversioni
+per te.
+
+## Nel Ricettario
+
+- [Selezionare sulla pagina, leggere l’intervallo e il testo del Markdown](/it/cookbook/selection-as-markdown-range) e [Cliccare sulla pagina per trovare il sorgente](/it/cookbook/click-to-markdown-source): intervalli e offset dal visualizzatore.
+- [Evidenziazioni da un elenco di intervalli](/it/cookbook/highlights-from-ranges) e [Risultati di ricerca disegnati sulle pagine](/it/cookbook/search-results-on-pages): molti intervalli disegnati insieme.
+- [Il tuo canvas: renderPage, rangeRects e caretAt](/it/cookbook/own-canvas-page-view): una vista delle pagine senza il visualizzatore.
+- [Due cursori su una pagina](/it/cookbook/two-carets-on-one-page): un secondo cursore disegnato dall’applicazione ospite con `caretRect`.

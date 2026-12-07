@@ -81,12 +81,18 @@ const DOC_PAGES: Record<string, string> = {
   "command-line": "Command-Line",
   webmcp: "WebMCP",
   integration: "Integration",
+  "integration-quick-start": "Integration-Quick-Start",
+  "integration-books": "Integration-Loading-Books",
   "integration-geometry": "Integration-Text-on-the-Page",
   "integration-anchors": "Integration-Anchors-and-Edits",
   "integration-marks": "Integration-Annotation-Marks",
   "integration-viewer": "Integration-Page-Viewer",
+  "integration-viewer-reference": "Integration-Viewer-Reference",
   "integration-readers": "Integration-Reading-Apps",
   "integration-editing": "Integration-Editing-on-the-Page",
+  "integration-page-editor": "Integration-Page-Editor",
+  "integration-server": "Integration-Server-and-Pipelines",
+  "integration-production": "Integration-Production",
 };
 
 /** The Configuration reference in reading order: the entry page, then the

@@ -3,13 +3,13 @@
 export const metadata = {
   title: "Integració: marques d'anotació",
   sidebarTitle: "Marques d'anotació",
-  description: "layoutAnnotations col·loca sobre les pàgines maquetades ressaltats, subratllats, paraules ratllades, substitucions entre línies, signes d'inserció, notes al marge i requadres; paintAnnotations, annotationsSvg i annotationAt els pinten i els localitzen sota un punt",
+  description: "layoutAnnotations col·loca sobre les pàgines maquetades ressaltats, subratllats, paraules ratllades, substitucions entre línies, signes d'inserció, notes al marge i requadres; paintAnnotations, annotationsSvg i annotationAt els pinten i els localitzen sota un punt; ANNOTATION_KINDS, les opcions de cada tipus i de la col·locació, MarkPrimitive i MarkCanvas, marques en pàgines de dreta a esquerra i verticals, ordre de pintat, detecció de clics i quan cal tornar a col·locar les marques",
   lang: 'ca',
-  lastUpdated: '2026-12-04',
-  readingTime: '8 min',
-  order: 59,
+  lastUpdated: '2026-12-07',
+  readingTime: '12 min',
+  order: 61,
   parent: 'integration',
-  plainSummary: "Aquesta pàgina és per a desenvolupadors. Mostra com dibuixar marques de correcció a les pàgines: ressaltats, subratllats, paraules ratllades, paraules noves escrites damunt de la línia, un senyal on entra text, notes al marge i requadres. Les marques segueixen les línies, també en pàgines de dreta a esquerra o en columnes verticals. Es poden dibuixar en un canvas o com una imatge SVG posada damunt de la imatge d'una pàgina. Un clic sobre una marca diu quina és.",
+  plainSummary: "Aquesta pàgina és per a desenvolupadors. Mostra com dibuixar marques de correcció a les pàgines: ressaltats, subratllats, paraules ratllades, paraules noves escrites damunt de la línia, un senyal on entra text, notes al marge i requadres. Les marques segueixen les línies, també en pàgines de dreta a esquerra o en columnes verticals. Es poden dibuixar en un canvas o com una imatge SVG posada damunt de la imatge d'una pàgina. Un clic sobre una marca diu quina és. Les marques s'han de tornar a col·locar cada vegada que canvien les pàgines.",
 };
 
 # Marques d'anotació
@@ -17,10 +17,11 @@ export const metadata = {
 **Set tipus de marca, col·locades en el marc del mateix text, pintades en un canvas o escrites com a SVG.**
 
 `layoutAnnotations` converteix les anotacions del sistema en primitives de
-dibuix sobre el full. Coneix les línies, de manera que un ratllat travessa
-les lletres a l'altura del centre, una substitució s'escriu a l'interlineat
-damunt de les paraules ratllades, i la bandera d'una nota se'n va al marge
-més proper amb una línia discontínua que la uneix a les seves paraules.
+dibuix sobre el full. Llegeix les línies del document maquetat, de manera
+que un ratllat travessa les lletres a l'altura del seu centre, una
+substitució s'escriu a l'interlineat damunt de les paraules ratllades, i la
+bandera d'una nota se'n va al marge més proper amb una línia discontínua que
+la uneix a les seves paraules.
 
 ```js
 import { layoutAnnotations, paintAnnotations } from 'postext/annotate';
@@ -32,6 +33,13 @@ const shapes = layoutAnnotations(doc, [
 ]);
 paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 ```
+
+Una marca no sap res de qui l'ha feta ni de què se n'ha fet. El sistema tria
+el tipus, el color i l'etiqueta a partir dels seus propis registres: un
+comentari es converteix en una `note`, una correcció acceptada en un
+`replace`, una dada per comprovar en un `highlight` del color del seu estat.
+Els rangs vénen d'[àncores](/ca/docs/integration-anchors) resoltes contra el
+text que es mostra.
 
 ## Els tipus
 
@@ -46,58 +54,198 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
   <tbody>
     <tr>
       <td><code>highlight</code></td>
-      <td>Un emplenament translúcid sobre cada tros del rang (35 %, <code>highlightOpacity</code>).</td>
-      <td><code>color</code></td>
+      <td>Un emplenament translúcid sobre cada tros del rang (opacitat 0,35, <code>highlightOpacity</code>).</td>
+      <td><code>range</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>underline</code></td>
       <td>Una línia sota la línia de base; en una pàgina vertical, una ratlla a la dreta de la columna.</td>
-      <td><code>color</code></td>
+      <td><code>range</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>strike</code></td>
       <td>Una línia que travessa les lletres pel centre.</td>
-      <td><code>color</code></td>
+      <td><code>range</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>replace</code></td>
-      <td>El ratllat, i <code>text</code> escrit damunt de les paraules ratllades sobre un fons del color del paper.</td>
-      <td><code>text</code>, <code>color</code></td>
+      <td>El ratllat, i <code>text</code> escrit damunt de les paraules ratllades sobre una etiqueta del color del paper.</td>
+      <td><code>range</code>, <code>text</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>insert</code></td>
       <td>Un signe d'inserció sota la línia a <code>range.start</code>, i <code>text</code> a sobre.</td>
-      <td><code>text</code>, <code>color</code></td>
+      <td><code>range.start</code>, <code>text</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>note</code></td>
-      <td>El rang acolorit, i una bandera al marge amb <code>label</code>, unida per una línia discontínua.</td>
-      <td><code>label</code>, <code>color</code></td>
+      <td>El rang acolorit (opacitat 0,18), i una bandera al marge amb <code>label</code>, unida al rang per una línia discontínua.</td>
+      <td><code>range</code>, <code>label</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>box</code></td>
       <td>Un contorn al voltant de cada tros.</td>
-      <td><code>color</code></td>
+      <td><code>range</code>, <code>color</code></td>
     </tr>
   </tbody>
 </table>
 
-Una anotació és `{ id, kind, range, text?, label?, color?, chapter? }`. L'`id`
-és del sistema, i el retorna `annotationAt`. Els colors per defecte
-(`DEFAULT_ANNOTATION_COLORS`) tenen cadascun un contrast de 3:1 com a mínim
-sobre paper blanc i sobre paper fosc (#1e1e1e). Un sistema que acoloreix les
-marques per autor o per estat passa `color`.
+`ANNOTATION_KINDS` llista els set noms, en aquest ordre, i `AnnotationKind`
+n'és el tipus. Un sistema que llegeix els tipus de la seva base de dades els
+comprova amb la llista abans de col·locar les marques.
 
-Com componen les marques el seu propi text:
+Una anotació (`Annotation`) té aquests camps:
 
-- El text de les substitucions i de les insercions pren la mida del text marcat (0,62 del seu cos) i es compon en `fontFamily` (per defecte `system-ui, sans-serif`). Dues substitucions a la mateixa línia se separen al llarg d'aquesta perquè no es muntin mai.
-- En una pàgina de dreta a esquerra el text es llegeix en el sentit correcte. En una pàgina vertical va dret, un caràcter darrere l'altre columna avall.
-- Les banderes de les notes s'apilen al llarg del marge sense muntar-se i sense sortir de la pàgina. Una etiqueta massa llarga per al marge es talla amb punts suspensius; l'etiqueta sencera es queda a l'anotació perquè el sistema la mostri en un altre lloc. `noteSide: 'start' | 'end'` tria el marge en lloc del més proper.
-- `measure(text, font)` substitueix el mesurament del canvas del navegador, per a Node o per a un sistema amb les seves pròpies mètriques de font. `paper` és el color de darrere de les etiquetes (blanc per defecte).
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Què és</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td>L'id del sistema, una cadena. <code>annotationAt</code> respon amb aquest id, i l'SVG l'escriu a la marca.</td>
+    </tr>
+    <tr>
+      <td><code>kind</code></td>
+      <td>Un dels <code>ANNOTATION_KINDS</code>.</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td>Un <code>TextRange</code> del Markdown del capítol. Un <code>insert</code> marca el punt <code>range.start</code> i ignora <code>range.end</code>.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>replace</code>: el text nou; <code>insert</code>: el text inserit. Sense aquest camp, un <code>replace</code> és un ratllat i un <code>insert</code>, només un signe d'inserció. Els altres tipus l'ignoren.</td>
+    </tr>
+    <tr>
+      <td><code>label</code></td>
+      <td><code>note</code>: una etiqueta curta a la bandera (un número, una inicial). Sense aquest camp, la bandera mostra el número de la nota entre les notes del seu marge en aquella pàgina, comptat des d'1 en l'ordre donat. Els altres tipus l'ignoren.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>Un color CSS. Si no hi és, el per defecte del tipus.</td>
+    </tr>
+    <tr>
+      <td><code>chapter</code></td>
+      <td>La posició dins del llibre del capítol on és el rang, per al text que una història ha portat d'un altre capítol (vegeu <a href="/ca/docs/integration-geometry#capítols-i-llibres">El text a la pàgina</a>).</td>
+    </tr>
+  </tbody>
+</table>
+
+Els colors per defecte (`DEFAULT_ANNOTATION_COLORS`) tenen cadascun un
+contrast de 3:1 com a mínim sobre paper blanc i sobre paper fosc (#1e1e1e):
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipus</th>
+      <th>Per defecte</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>highlight</code></td><td><code>#c08300</code></td></tr>
+    <tr><td><code>underline</code></td><td><code>#2f6fd6</code></td></tr>
+    <tr><td><code>strike</code></td><td><code>#d6322b</code></td></tr>
+    <tr><td><code>replace</code></td><td><code>#d6322b</code></td></tr>
+    <tr><td><code>insert</code></td><td><code>#1f8a4c</code></td></tr>
+    <tr><td><code>note</code></td><td><code>#8a55d6</code></td></tr>
+    <tr><td><code>box</code></td><td><code>#2f6fd6</code></td></tr>
+  </tbody>
+</table>
+
+Un sistema que acoloreix les marques per autor o per estat passa `color`, i
+comprova el contrast dels seus propis colors sobre el paper de les seves
+pàgines.
+
+### Com es dibuixa cada tipus
+
+Les mides surten del cos del text marcat, no de l'alçada de la línia, que
+creix amb l'interlineat.
+
+- **Ratllat**: pel centre de les minúscules, 0,27 em per sobre de la línia de base; en una pàgina vertical, pel centre de la columna, de dalt a baix. El seu gruix és el 7 % de l'alçada de la línia, com a mínim 1 px.
+- **Subratllat**: 0,13 em per sota de la línia de base, amb un gruix del 6 % de l'alçada de la línia, com a mínim 1 px. En una pàgina vertical és una ratlla a la dreta de la columna, a mig camí entre les lletres i la vora de la línia.
+- **Substitució**: el ratllat, i el text nou només a la primera pàgina del rang, centrat damunt del primer tros. El text es compon a 0,62 del cos del text marcat en `fontFamily`, sobre una etiqueta del color de `paper` (opacitat 0,94) amb un filet prim del color de la marca. L'etiqueta queda just per sobre de les lletres; l'interlineat poques vegades té prou espai per a ella, així que pot tapar el peu de la línia de sobre, i l'etiqueta el manté llegible.
+- **Inserció**: una falca al peu de la línia, amb la punta a la inserció, mesurada a partir del cos del text; amb `text`, una etiqueta damunt de la línia com en una substitució. El lloc del signe d'inserció és el que dona [`caretRect`](/ca/docs/integration-geometry#un-cursor-caretrect).
+- **Nota**: cada tros del rang acolorit, i a la primera pàgina del rang una bandera al marge. La bandera es compon en blanc sobre el color de la marca, amb pes 600, a 0,78 del cos del text més gran que marquen les notes d'aquell marge. La seva línia va de la bandera al principi del rang.
+- **Requadre**: un contorn al voltant de cada tros, amb un marge interior del 6 % de l'alçada de la línia.
+- **Ressaltat**: cada tros emplenat amb l'opacitat `highlightOpacity`.
+
+Les etiquetes de les substitucions i de les insercions d'una mateixa pàgina se
+separen al llarg de la seva línia, empenyent endavant les posteriors, perquè
+cap no en tapi una altra. Les banderes de les notes s'apilen al llarg del
+marge sense muntar-se i sense sortir de la pàgina: cadascuna es centra al seu
+marge (o s'arrambla a la vora de la pàgina, 2 px cap a dins, quan el marge és
+més estret que la bandera), es col·loca a l'altura del seu rang i s'empeny al
+llarg del marge més enllà de les banderes anteriors, i després cap enrere
+des del peu de la pàgina si cal. Una etiqueta massa llarga per a un marge
+lateral es talla amb punts suspensius, i se substitueix pel número de la nota
+quan no hi cap ni una lletra; l'etiqueta sencera es queda a l'anotació perquè
+el sistema la mostri en un altre lloc. Els marges són els de l'àrea de text de
+la pàgina.
+
+## Opcions de col·locació
+
+`layoutAnnotations(doc, annotations, options)` rep unes
+`AnnotationLayoutOptions`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Opció</th>
+      <th>Per defecte</th>
+      <th>Què fa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>'system-ui, sans-serif'</code></td>
+      <td>La família en què es compon el text propi de les marques (substitucions, insercions, banderes).</td>
+    </tr>
+    <tr>
+      <td><code>measure</code></td>
+      <td>El canvas del navegador, en l'idioma del document</td>
+      <td><code>(text, font) =&gt; number | null</code>: l'amplada d'un text en una font CSS, per a Node o per a un sistema amb les seves pròpies mètriques de font. <code>null</code>, o l'absència de canvas, dona una estimació de 0,55 em per caràcter.</td>
+    </tr>
+    <tr>
+      <td><code>noteSide</code></td>
+      <td><code>'nearest'</code></td>
+      <td>A quin marge va la bandera d'una nota: el més proper, o el marge <code>'start'</code> o <code>'end'</code> de la línia (esquerre i dret en una pàgina d'esquerra a dreta, dret i esquerre en una de dreta a esquerra, capçalera i peu en una de vertical).</td>
+    </tr>
+    <tr>
+      <td><code>highlightOpacity</code></td>
+      <td><code>0.35</code></td>
+      <td>L'opacitat d'un ressaltat. Les notes conserven el seu propi tint.</td>
+    </tr>
+    <tr>
+      <td><code>paper</code></td>
+      <td><code>'#ffffff'</code></td>
+      <td>El color de darrere de les etiquetes de les substitucions i de les insercions. Posa-hi el paper de la pàgina en una pàgina fosca o acolorida.</td>
+    </tr>
+    <tr>
+      <td><code>ownChapter</code></td>
+      <td>cap</td>
+      <td>La posició dins del llibre del capítol que maqueta <code>doc</code>.</td>
+    </tr>
+    <tr>
+      <td><code>pages</code></td>
+      <td>totes les pàgines</td>
+      <td><code>&#123; from, to &#125;</code>, amb <code>to</code> exclòs: només les marques d'aquestes pàgines, per a un document cosit a partir de diversos capítols.</td>
+    </tr>
+  </tbody>
+</table>
+
+El [visor](/ca/docs/integration-viewer) rep les mateixes opcions, sense
+`ownChapter` ni `pages`, com la seva opció `marks`, i pren `ownChapter` de la
+seva opció `geometry`.
 
 ## Les formes
 
-Cada anotació dona un `AnnotationShape` per cada pàgina a què arriba:
+Cada anotació dona un `AnnotationShape` per cada pàgina a què arriba, en
+l'ordre en què es van donar les anotacions:
 
 ```js
 {
@@ -108,16 +256,68 @@ Cada anotació dona un `AnnotationShape` per cada pàgina a què arriba:
 }
 ```
 
-Les primitives són en px de pàgina sobre el full. Un sistema les pot pintar
-amb el seu propi codi de dibuix (WebGL, un generador de PDF) o fer servir un
-dels dos pintors.
+Una marca el rang de la qual no és a les pàgines no dona cap forma: un rang
+del front matter, de les cel·les d'una taula, d'un capítol que el document no
+maqueta. Un sistema que llista els seus registres al costat de les pàgines
+compara els ids que ha donat amb els ids de les formes, i mostra els que
+falten com a «no és en aquestes pàgines».
+
+Les primitives (`MarkPrimitive`) són en px de pàgina sobre el full:
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipus</th>
+      <th>Camps</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>polygon</code></td>
+      <td><code>points</code> (<code>FramePoint[]</code>), <code>fill?</code>, <code>stroke?</code>, <code>lineWidth?</code>, <code>opacity?</code>, <code>dash?</code></td>
+    </tr>
+    <tr>
+      <td><code>line</code></td>
+      <td><code>from</code>, <code>to</code>, <code>stroke</code>, <code>lineWidth</code>, <code>dash?</code>, <code>opacity?</code></td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>at</code> (el punt de la línia de base on s'alinea el text), <code>text</code>, <code>font</code> (una abreviatura de font CSS), <code>fill</code>, <code>angle</code> (radiants, girat al voltant de <code>at</code>), <code>align</code> (<code>'left' | 'center' | 'right'</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+Un sistema les pot pintar amb el seu propi codi de dibuix (WebGL, un generador
+de PDF, una vista nativa) o fer servir un dels dos pintors.
 
 ### En un canvas: `paintAnnotations`
 
-`paintAnnotations(ctx, shapes, { pageIndex, scale })` pinta les formes d'una
-pàgina en un context 2D l'origen del qual és la cantonada superior esquerra
-de la pàgina. Pinta primer la pàgina (`renderPage`, `renderPageToCanvas`) i
-després les marques. El context queda com estava.
+`paintAnnotations(ctx, shapes, { pageIndex, scale })` pinta les formes en un
+context 2D l'origen del qual és la cantonada superior esquerra de la pàgina.
+Pinta primer la pàgina (`renderPage`, `renderPageToCanvas`) i després les
+marques. Tots dos renderitzadors deixen el context amb la transformació
+identitat, de manera que `scale` és l'escala a què es va pintar la pàgina:
+
+```js
+import { renderPageToCanvas } from 'postext';
+import { paintAnnotations } from 'postext/annotate';
+
+const scale = 2;
+renderPageToCanvas(doc.pages[3], doc, canvas, { scale });
+paintAnnotations(canvas.getContext('2d'), shapes, { pageIndex: 3, scale });
+```
+
+- `pageIndex` tria les formes d'una pàgina. Sense aquesta opció es pinten totes les formes, sigui quina sigui la seva pàgina: posa-la sempre que un canvas mostri una sola pàgina.
+- `scale` són px de dispositiu per px de pàgina. Per defecte, 1.
+- El context queda com estava (la seva transformació, l'alfa, la font i la configuració de línia).
+
+El context pot ser qualsevol cosa amb els mètodes i les propietats de
+`MarkCanvas`: `save`, `restore`, `beginPath`, `moveTo`, `lineTo`, `closePath`,
+`fill`, `stroke`, `fillText`, `translate`, `rotate`, `scale`, `setLineDash`, i
+`fillStyle`, `strokeStyle`, `lineWidth`, `globalAlpha`, `font`, `textAlign`,
+`lineCap`, `lineJoin`. Hi serveixen el `CanvasRenderingContext2D` d'un
+navegador, un `OffscreenCanvasRenderingContext2D` en un worker, un canvas de
+Node o un objecte del sistema que enregistri les crides.
 
 ### Com a SVG sobre una imatge: `annotationsSvg`
 
@@ -130,13 +330,27 @@ overlay.innerHTML = svg; // damunt d'un <img> de la pàgina, amb la mateixa caix
 
 <CodePenExample name="marks-svg" title="Postext · marques de correcció sobre la imatge d'una pàgina" description="Col·loca com a SVG marques de ressaltat, substitució, ratllat, inserció, subratllat i nota sobre la imatge d'una pàgina, i localitza la marca sota un clic." height={600} />
 
+`annotationsSvg(shapes, page, options)` rep les formes, la mida de la pàgina
+(`{ width, height }`; serveix un `VDTPage`) i unes `AnnotationsSvgOptions`,
+el camp únic de les quals és `pageIndex`: només les formes d'aquella pàgina.
 L'SVG té la mida de la pàgina i un `viewBox` en px de pàgina, de manera que
-s'escala amb la imatge que té a sota. Cada marca és un
-`<g data-annotation="c2" data-kind="replace">`, al qual es pot donar estil amb
-CSS i que els esdeveniments poden localitzar. Així es marquen les pàgines que
-el sistema ja té com a imatges: les de `postext images` a la línia d'ordres,
-una memòria cau de pàgines, un servidor que genera una pàgina per a un correu
-electrònic.
+s'escala amb la imatge que té a sota, i no té fons. Les coordenades
+s'arrodoneixen a dos decimals; els ids, els colors i els textos s'escapen.
+Cada marca és un `<g data-annotation="c2" data-kind="replace">`, al qual es
+pot donar estil amb CSS i que els esdeveniments poden localitzar:
+
+```css
+.page-overlay svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.page-overlay [data-annotation] { pointer-events: visiblePainted; cursor: pointer; }
+```
+
+El text de l'SVG es compon amb els atributs `font-size`, `font-family` i
+`font-weight`: la pàgina web que el mostra necessita tenir disponible
+`fontFamily`, com per a qualsevol text. Així es marquen les pàgines que un
+sistema ja té com a imatges: les de `postext images` a la línia d'ordres, una
+memòria cau de pàgines, un servidor que genera una pàgina per a un correu
+electrònic o un informe (vegeu [Servidor i cadenes de
+processament](/ca/docs/integration-server#imatges-de-pàgina-amb-marques)).
 
 ## Quina marca hi ha sota un punt: `annotationAt`
 
@@ -146,16 +360,146 @@ import { annotationAt } from 'postext/annotate';
 const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1']: primer la de sobre
 ```
 
-Cada marca es localitza per les seves zones sensibles: els trossos del rang,
-la seva línia amb uns quants px de marge, l'etiqueta, la bandera. Un punt
-sobre dues marques dona totes dues, en l'ordre en què es van pintar,
-començant per la de sobre.
+`x` i `y` són px de pàgina sobre el full de la pàgina `pageIndex` (els dona
+el `clientToPage` del visor). Cada marca es localitza per les seves zones
+sensibles:
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipus</th>
+      <th>Zones sensibles</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code>, <code>note</code></td>
+      <td>Els trossos del rang; també la bandera d'una nota (no la seva línia).</td>
+    </tr>
+    <tr>
+      <td><code>underline</code>, <code>strike</code>, <code>replace</code></td>
+      <td>Els trossos del rang, i la línia eixamplada fins a 3 px com a mínim a cada costat; també l'etiqueta d'una substitució.</td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>La falca, i l'etiqueta quan hi ha text.</td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>Tota l'àrea de dins de cada contorn.</td>
+    </tr>
+  </tbody>
+</table>
+
+Un punt sobre dues marques dona totes dues, primer la de sobre. Una marca
+surt una sola vegada, per moltes zones seves que continguin el punt. Un punt
+sobre les formes d'una altra pàgina no dona res: la crida només llegeix les
+formes el `pageIndex` de les quals és el donat.
+
+Els elements de l'SVG també poden rebre esdeveniments
+(`event.target.closest('[data-annotation]')`), però són tan prims com es
+dibuixen: un ratllat és una línia d'un o dos px de gruix. `annotationAt`
+troba un ratllat a qualsevol punt de les seves paraules i és la millor
+resposta per a un punter.
+
+## Ordre de pintat
+
+Les marques es pinten en l'ordre en què es donen les anotacions: una marca
+donada més tard es pinta damunt d'una de donada abans, i `annotationAt` la
+respon primer. Dins d'una marca, les seves primitives es pinten per ordre; la
+bandera i la línia d'una nota pertanyen a la forma de la nota, de manera que
+es pinten al lloc que la nota ocupa en l'ordre.
+
+- Dona primer els ressaltats i les notes (emplenaments) i al final els ratllats, les substitucions i les insercions (línies i etiquetes), perquè un emplenament no tapi mai una paraula ratllada ni una etiqueta.
+- Dona al final el registre en què treballa una persona, perquè quedi a sobre i sigui el primer id que respon `annotationAt`.
+- El visor pinta, damunt de la pàgina, primer la selecció, després les marques i després les [capes](/ca/docs/integration-viewer#capes-del-sistema) del sistema.
+
+## Pàgines de dreta a esquerra i verticals
+
+La crida no canvia: cada marca es col·loca en el marc propi del seu tros (el
+quadrilàter que dona [`rangeRects`](/ca/docs/integration-geometry#on-cau-un-rang-rangerects)),
+de manera que les mateixes anotacions donen les marques correctes a totes les
+pàgines.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipus</th>
+      <th>De dreta a esquerra</th>
+      <th>Vertical (<code>vertical-rl</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code>, <code>box</code>, tint de <code>note</code></td>
+      <td>Els trossos, tal com la línia parteix el rang; una línia de direccions barrejades dona un tros per tram.</td>
+      <td>Els trossos columnes avall.</td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>Sota la línia de base.</td>
+      <td>Una ratlla a la dreta de la columna.</td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>Pel centre de les lletres.</td>
+      <td>Pel centre de la columna, de dalt a baix.</td>
+    </tr>
+    <tr>
+      <td>Text de <code>replace</code> i d'<code>insert</code></td>
+      <td>Damunt de la línia, llegible en el sentit correcte, mai de cap per avall.</td>
+      <td>Dret, un caràcter sota l'altre, columna avall pel seu costat dret.</td>
+    </tr>
+    <tr>
+      <td>Bandera de <code>note</code></td>
+      <td>El marge lateral més proper; <code>noteSide: 'start'</code> és el dret.</td>
+      <td>El marge de capçalera o el de peu, el que sigui més a prop; <code>'start'</code> és la capçalera. Allà l'etiqueta no es talla.</td>
+    </tr>
+  </tbody>
+</table>
+
+En un marc compost girat un angle, les marques giren amb ell. La recepta
+[Marques en pàgines de dreta a esquerra i en
+vertical](/ca/cookbook/marks-on-rtl-and-vertical-pages) col·loca una mateixa
+llista de marques sobre una pàgina àrab i sobre una pàgina japonesa vertical.
 
 ## Mantenir les formes al dia
 
-Les formes pertanyen a una maquetació. Quan el document es torna a maquetar
-(un text nou, una altra mida de lletra), torna a col·locar les anotacions,
-després de resoldre'n les àncores contra el text nou (vegeu
-[Àncores i edicions](/ca/docs/integration-anchors)). El
-[visor](/ca/docs/integration-viewer) ho fa per tu a `setDocument` i
-`setAnnotations`.
+Les formes pertanyen a una maquetació i a una llista d'anotacions. Torna a
+col·locar les anotacions quan:
+
+- **El document es torna a maquetar**: un text nou, una altra configuració, una font que s'ha carregat després de la primera maquetació, una altra mida de pàgina. Un `VDTDocument` nou vol dir formes noves, encara que la pàgina que mires no hagi canviat.
+- **La llista canvia**: una marca afegida, treta, acolorida de nou o amb una etiqueta nova. Col·loca la llista sencera, no només la marca nova: les banderes d'un marge s'apilen juntes i les etiquetes d'una pàgina s'aparten les unes de les altres, de manera que una nota nova pot moure les altres.
+- **Les opcions canvien**: `fontFamily`, `noteSide`, `paper`, `highlightOpacity`, `measure`.
+- **La font de les marques es carrega** després d'una col·locació que en va mesurar les etiquetes amb una variant de substitució.
+
+No canvien amb el zoom, el desplaçament ni l'escala a què es pinta una
+pàgina: són en px de pàgina, i `scale` es dona en pintar.
+
+Després d'una revisió nova del text, l'ordre és: resoldre les àncores contra
+el Markdown nou (vegeu [Àncores i edicions](/ca/docs/integration-anchors)),
+maquetar el document i, després, col·locar les marques a partir dels rangs
+resolts. Una marca col·locada a partir d'un rang antic sobre una maquetació
+nova cau sobre les paraules equivocades. El
+[visor](/ca/docs/integration-viewer) torna a col·locar les marques a
+`setDocument` i a `setAnnotations`; necessita els rangs ja resolts.
+
+### Costos
+
+`layoutAnnotations` demana `rangeRects` per a cada marca (`caretRect` per a
+una inserció), de manera que el seu cost creix amb el nombre de marques i
+amb la mida del document (vegeu
+[Costos](/ca/docs/integration-geometry#costos)). Després compara cada
+etiqueta amb les etiquetes anteriors de la seva pàgina, i col·loca les
+banderes de cada marge. Pintar costa unes quantes crides de canvas per
+primitiva. Per a una llista llarga en un capítol llarg, conserva les formes
+fins que passi algun dels canvis de dalt, i col·loca les marques de les
+pàgines visibles quan la llista arribi a centenars.
+
+## Al Receptari
+
+- [Marques de correcció: ratllar, substituir i inserir](/ca/cookbook/proofreading-marks-on-pages)
+- [Notes al marge, amb una finestra col·locada des de la pàgina](/ca/cookbook/margin-notes-with-popovers)
+- [Marques com a SVG sobre imatges de pàgina, per a un informe](/ca/cookbook/marks-as-svg-over-pages)
+- [Marques en pàgines de dreta a esquerra i en vertical](/ca/cookbook/marks-on-rtl-and-vertical-pages)
+- [Ressaltats a partir d'una llista de rangs](/ca/cookbook/highlights-from-ranges)

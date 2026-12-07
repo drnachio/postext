@@ -1,0 +1,2065 @@
+{/* docs/integration-viewer-reference-ar.mdx */}
+
+export const metadata = {
+  title: 'التكامل: مرجع العارض',
+  sidebarTitle: 'مرجع العارض',
+  description: 'المرجع الكامل لـpostext-viewer 0.10.0: كل خيار من خيارات createViewer مع نوعه وقيمته الافتراضية وهل تغيّره setOptions، وكل حدث وما يحمله، وكل دالة وخاصية، وViewerLayer وLayerPageInfo، والتسميات مع DEFAULT_LABELS، وخصائص CSS المخصّصة وأصنافها، وخصائص React، ومحرّر الصفحة، وpostext-viewer/markdown، وcreateHistory، والأنواع المصدَّرة',
+  lang: 'ar',
+  lastUpdated: '2026-12-07',
+  readingTime: '28 دقيقة',
+  order: 63,
+  parent: 'integration',
+  plainSummary: "هذه الصفحة للمطوّرين. هي قائمة كاملة بما يقدّمه عارض الصفحات للبرنامج الذي يستعمله. يُذكر فيها كل إعداد، وكل رسالة يرسلها العارض، وكل أمر يقبله، مع ما يفعله. والدليل في الصفحة السابقة يشرح كيف تعمل الأجزاء معًا.",
+};
+
+# مرجع العارض
+
+**كل اسم عامّ في `postext-viewer` 0.10.0، الصادر مع `postext` 1.112.0: ما يأخذه، وما يجيب به، وقيمته الافتراضية، ومتى يسري.**
+
+يشرح [دليل عارض الصفحات](/ar/docs/integration-viewer) كيف تعمل الأجزاء
+معًا. الإزاحات والنطاقات في هذه الصفحة إزاحات UTF-16 في ملف Markdown الذي
+أُخرج منه المستند، مع احتساب المقدّمة (front matter)، كما يحسبها
+[النص على الصفحة](/ar/docs/integration-geometry). وpx الصفحة هي بكسلات
+الورقة، كما تعطيها `rangeRects`؛ وCSS px هي بكسلات صفحة النظام المضيف.
+
+للحزمة خمسة مداخل وورقة أنماط:
+
+<table>
+  <thead>
+    <tr>
+      <th>المدخل</th>
+      <th>ما يصدّره</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td><code>createViewer</code>، و<code>DEFAULT_LABELS</code>، و<code>viewerStyles</code>، وأنواع العارض</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/react</code></td>
+      <td><code>PostextViewer</code> (مكوّن)، و<code>PostextViewerProps</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td><code>createPageEditor</code>، و<code>createHistory</code>، و<code>groupOf</code>، وأنواع محرّر الصفحة وسجلّه</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor/react</code></td>
+      <td><code>PageEditor</code> (مكوّن)، و<code>PageEditorProps</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td><code>applyEdit</code>، و<code>escapeText</code>، و<code>escapeLine</code>، و<code>MarkdownEdit</code>، و<code>ApplyEditOptions</code>، و<code>AppliedEdit</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/styles.css</code></td>
+      <td>ورقة الأنماط، لنظام مضيف يضبط <code>injectStyles: false</code></td>
+    </tr>
+  </tbody>
+</table>
+
+يشغّل `postext-viewer/editor` عامل إخراج (`postext/worker`)؛ ولا تفعل
+المداخل الأخرى ذلك. ولا يحتاج `postext-viewer/markdown` إلى متصفح.
+
+## الخيارات
+
+```ts
+createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
+```
+
+يقول عمود «حيّ» كيف يتغيّر الخيار بعد إنشاء العارض: «نعم» لخيار تقبله
+`setOptions`، أو اسم الدالة التي تغيّره، أو «لا» لخيار يُقرأ مرة واحدة.
+تقارن `setOptions` بين `render` و`labels` و`geometry` و`marks` بالمحتوى،
+وبين الخيارات الأخرى بالهوية؛ والخيار المعطى بالقيمة التي له أصلًا لا يفعل
+شيئًا.
+
+<table>
+  <thead>
+    <tr>
+      <th>الخيار</th>
+      <th>النوع</th>
+      <th>الافتراضي</th>
+      <th>حيّ</th>
+      <th>ما يفعله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>مطلوب</td>
+      <td><code>setDocument</code></td>
+      <td>المستند المُخرَج: من <code>buildDocument</code>، أو نتيجة عامل.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>لا شيء</td>
+      <td><code>setMarkdown</code>، <code>setDocument</code></td>
+      <td>ملف Markdown الذي أُخرج منه المستند. يلزم لتحديد الكلمة بالنقر المزدوج، ولحقل <code>text</code> في الأحداث، وللنسخ، ولمؤشر الكتابة، وللتحرير.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td><code>[]</code></td>
+      <td><code>setAnnotations</code>، <code>setDocument</code></td>
+      <td>علامات من <code>postext/annotate</code>، تُرسم بالترتيب الذي أُعطيت به.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>ViewerZoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td><code>setZoom</code></td>
+      <td>CSS px لكل px صفحة، أو <code>'fit-width'</code> (أعرض صفحة، ناقص <code>gap</code> على كل جانب) أو <code>'fit-page'</code> (أطول صفحة كاملةً أيضًا). والتكبير الملائم يتبع حجم العارض.</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code></td>
+      <td><code>number</code></td>
+      <td><code>0.1</code></td>
+      <td>نعم</td>
+      <td>أدنى تكبير؛ وتتقيّد به التكبيرات الملائمة أيضًا.</td>
+    </tr>
+    <tr>
+      <td><code>maxZoom</code></td>
+      <td><code>number</code></td>
+      <td><code>8</code></td>
+      <td>نعم</td>
+      <td>أعلى تكبير.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>number</code></td>
+      <td><code>16</code></td>
+      <td>نعم</td>
+      <td>CSS px بين الصفحات وحولها.</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>نعم</td>
+      <td>يعرض كل صفحة مقصوصة، بلا نزف ولا منطقة معلومات (slug) ولا علامات قص. وتبقى الإحداثيات إحداثيات الورقة. وتغييره يعيد رسم كل الصفحات.</td>
+    </tr>
+    <tr>
+      <td><code>spread</code></td>
+      <td><code>'none' | 'facing'</code></td>
+      <td><code>'none'</code></td>
+      <td>نعم</td>
+      <td>عمود من الصفحات، أو الكتاب كما يُفتح: الصفحتان المتقابلتان جنبًا إلى جنب، والصفحة الأولى في جهتها بحسب تجليد الكتاب (<code>document.binding</code>) وحيث يبدأ المستند (<code>document.pageIndexOffset</code>).</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>نعم</td>
+      <td>هل يحدّد السحب النص. والقيمة false تعطّل <code>caret</code> و<code>editable</code> أيضًا. ويسري التغيير عند الضغطة أو المفتاح التالي.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>نعم</td>
+      <td>مؤشر كتابة على الصفحة، تضعه النقرة وتحرّكه المفاتيح كما في حقول النص في المنصّة؛ وتأخذ النقرة الثلاثية فقرة. يحتاج إلى <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>controlledSelection</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>نعم</td>
+      <td>التحديد بيد النظام المضيف: لا يغيّره العارض بنفسه أبدًا، وتصل كل حركة <code>selectionrequest</code> يجيب عنه النظام المضيف بـ<code>setSelection</code>.</td>
+    </tr>
+    <tr>
+      <td><code>editable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>نعم</td>
+      <td>تقبل الصفحات النص: يُرسم مؤشر كتابة، ويتلقّى سطح إدخال المفاتيح، ويُبلَّغ عمّا يفعله الشخص بأحداث <code>edit</code>. ولا يتغيّر أي نص حتى يعطي النظام المضيف المستند التالي.</td>
+    </tr>
+    <tr>
+      <td><code>composition</code></td>
+      <td><code>'steps' | 'commit'</code></td>
+      <td><code>'steps'</code></td>
+      <td>نعم</td>
+      <td>ما يسمعه النظام المضيف من IME أو المفتاح الميت أو قائمة علامات النبر. <code>'steps'</code>: كل حالة <code>edit</code> فيه <code>composing: true</code>، والنهاية حدث آخر فيه <code>composing: false</code>. <code>'commit'</code>: النهاية وحدها، تعديلًا واحدًا؛ ويرسم العارض في الأثناء النص المركَّب عند مؤشر الكتابة.</td>
+    </tr>
+    <tr>
+      <td><code>inputSurface</code></td>
+      <td><code>'auto' | 'element'</code></td>
+      <td><code>'auto'</code></td>
+      <td>لا (يُقرأ حين يُفعَّل <code>editable</code>)</td>
+      <td>ما يتلقّى النص: <code>EditContext</code> حيث يوفّره المتصفح (Chrome وEdge من 121)، وإلا فعنصر قابل للتحرير غير ظاهر. و<code>'element'</code> تستعمل العنصر دائمًا.</td>
+    </tr>
+    <tr>
+      <td><code>clickDistance</code></td>
+      <td><code>number</code></td>
+      <td><code>4</code></td>
+      <td>نعم</td>
+      <td>أقصى مسافة، بوحدة CSS px، بين موضع الضغطة وموضع إفلاتها لتبقى <code>click</code>.</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td><code>number</code></td>
+      <td><code>2</code></td>
+      <td>نعم</td>
+      <td>الصفحات التي تُرسم بعد الصفحات الظاهرة، على كل جانب. والصفحات الأبعد لا تحمل لوحة Canvas.</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td><code>Omit&lt;RenderPageOptions, 'scale' | 'trim'&gt;</code></td>
+      <td>لا شيء</td>
+      <td>نعم</td>
+      <td>يُمرَّر إلى <code>renderPageToCanvas</code> (<code>singleInk</code>، <code>printPreview</code>، <code>finishes</code>، <code>pageNegative</code>…). وتغييره يعيد رسم الصفحات.</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td><code>Pick&lt;TextGeometryOptions, 'ownChapter'&gt;</code></td>
+      <td>لا شيء</td>
+      <td>نعم</td>
+      <td><code>&#123; ownChapter &#125;</code>: موضع الفصل الذي يُخرجه هذا المستند في الكتاب، ليُميَّز النص الذي يحمله فصل آخر إلى صفحاته من نصه هو. وتغييره يعيد إخراج العلامات والتحديد.</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td><code>Omit&lt;AnnotationLayoutOptions, 'ownChapter' | 'pages'&gt;</code></td>
+      <td>لا شيء</td>
+      <td>نعم</td>
+      <td>يُمرَّر إلى <code>layoutAnnotations</code>: <code>fontFamily</code>، <code>measure</code>، <code>noteSide</code>، <code>highlightOpacity</code>، <code>paper</code>.</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>readonly ViewerLayer[]</code></td>
+      <td><code>[]</code></td>
+      <td><code>addLayer</code>، <code>removeLayer</code></td>
+      <td>طبقات النظام المضيف، من الأسفل إلى الأعلى (انظر <a href="#الطبقات">الطبقات</a>).</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td><code>Partial&lt;Omit&lt;ViewerLabels, 'kinds'&gt;&gt; &amp; &#123; kinds?: Partial&lt;Record&lt;AnnotationKind, string&gt;&gt; &#125;</code></td>
+      <td><code>DEFAULT_LABELS</code></td>
+      <td>نعم</td>
+      <td>ما يسمّيه العارض ويعلنه. يُدمج فوق القيم الافتراضية، و<code>kinds</code> كذلك (انظر <a href="#التسميات">التسميات</a>).</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td><code>(range: TextRange, markdown: string) =&gt; string</code></td>
+      <td>Markdown التحديد</td>
+      <td>نعم</td>
+      <td>ما يضعه النسخ في الحافظة بصيغة <code>text/plain</code>. ومع <code>editable</code> يكون الافتراضي النص كما يُقرأ، ويذهب Markdown بصيغة <code>text/markdown</code> أيضًا.</td>
+    </tr>
+    <tr>
+      <td><code>paintPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
+      <td><code>renderPageToCanvas</code></td>
+      <td>نعم</td>
+      <td>رسّام خاص بالنظام المضيف يرسم الصفحة. والدالة الجديدة تعيد رسم الصفحات.</td>
+    </tr>
+    <tr>
+      <td><code>pageAttributes</code></td>
+      <td><code>(page: VDTPage, index: number) =&gt; Record&lt;string, string | number | boolean | null | undefined&gt; | null | undefined</code></td>
+      <td>لا شيء</td>
+      <td>نعم</td>
+      <td>سمات لعنصر الصفحة، تُطلب من جديد عند كل مستند جديد؛ ولا يُكتب إلا ما اختلف. تضيف <code>class</code> أسماء أصناف. و<code>null</code> و<code>undefined</code> و<code>false</code> تُسقط السمة، و<code>true</code> تضبطها فارغة. وتُتجاهل سمات العارض نفسه (<code>data-page</code>، <code>data-cut</code>، <code>data-side</code>، <code>role</code>، <code>aria-label</code>، <code>style</code>).</td>
+    </tr>
+    <tr>
+      <td><code>landmark</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>نعم</td>
+      <td>عنصر العارض منطقة (<code>region</code>) اسمها من <code>labels.viewer</code>. والقيمة false تتركه بلا دور ولا اسم.</td>
+    </tr>
+    <tr>
+      <td><code>focusable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>نعم</td>
+      <td>العارض محطة لمفتاح Tab. والقيمة false تخرجه من ترتيب التنقّل؛ وتظلّ الضغطة تعطيه التركيز، وتبقى العلامات محطات.</td>
+    </tr>
+    <tr>
+      <td><code>zoomKeys</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>نعم</td>
+      <td>يكبّر Ctrl أو Cmd مع + أو = بمعامل 1.25، ويصغّر مع − بمعامل 0.8، ما دام التركيز على العارض.</td>
+    </tr>
+    <tr>
+      <td><code>zoomWheel</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>نعم</td>
+      <td>يكبّر Ctrl أو Cmd مع العجلة، أو القرص بإصبعين على لوحة اللمس، حول المؤشر.</td>
+    </tr>
+    <tr>
+      <td><code>injectStyles</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>لا</td>
+      <td>يضيف ورقة الأنماط إلى المستند في عنصر <code>&lt;style id="postext-viewer-style"&gt;</code>، مرة واحدة لكل مستند. والقيمة false لنظام مضيف يحمّل <code>postext-viewer/styles.css</code> أو <code>viewerStyles</code> بنفسه.</td>
+    </tr>
+    <tr>
+      <td><code>nonce</code></td>
+      <td><code>string</code></td>
+      <td>لا شيء</td>
+      <td>لا</td>
+      <td>قيمة <code>nonce</code> لعنصر <code>&lt;style&gt;</code> ذاك، لسياسة أمان محتوى (Content Security Policy) تطلبها.</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerLiveOptions` هو النوع الذي تأخذه `setOptions`: جزء من الخيارات
+الموسومة «نعم».
+
+لا يعيد التغيير عبر `setOptions` إلا ما يحتاجه: `trim` و`gap` و`minZoom`
+و`maxZoom` و`spread` تعيد ترتيب الصفحات وتُبقي الموضع الذي في أعلى العرض؛
+و`labels` و`pageAttributes` و`landmark` و`focusable` تعيد تسمية العناصر
+وإلباسها سماتها؛ ويسري `overscan` في الإطار التالي؛ وتسري
+`controlledSelection` و`clickDistance` و`copyText` و`composition`
+و`zoomKeys` و`zoomWheel` ابتداءً من الحركة التالية.
+
+### `SetDocumentOptions`
+
+الوسيط الثاني لـ`setDocument(document, options)`. يُطبَّق كل شيء في مرور
+واحد ويُرسم مرة واحدة.
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>النوع</th>
+      <th>إن غاب</th>
+      <th>ما يفعله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>يبقى Markdown كما هو</td>
+      <td>ملف Markdown الذي أُخرج منه المستند.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | CaretInput | null</code></td>
+      <td>تبقى إزاحاته، وتوضع من جديد على الصفحات الجديدة</td>
+      <td>التحديد في Markdown الجديد؛ و<code>null</code> تمسحه. يطلق <code>selectionchange</code> حين يختلف، ولا يطلق <code>select</code> أبدًا.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td>تبقى العلامات، وتُخرج من جديد</td>
+      <td>العلامات.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>CaretInput | number | null</code></td>
+      <td>تبقى إزاحاته</td>
+      <td>مؤشر الكتابة في Markdown الجديد؛ ويضبط التحديد أيضًا. و<code>null</code> تزيله. يطلق <code>caretchange</code> حين يختلف.</td>
+    </tr>
+    <tr>
+      <td><code>reveal</code></td>
+      <td><code>'keep' | 'page' | 'caret'</code></td>
+      <td><code>'keep'</code></td>
+      <td><code>'keep'</code>: النقطة نفسها من الصفحة نفسها تحت البكسل نفسه، أو النص الذي في أعلى العرض حين تُضاف صفحات قبله أو تُزال (ويحتاج ذلك إلى Markdown قبل التغيير وبعده). <code>'page'</code>: أعلى الصفحة الأكثر ظهورًا. <code>'caret'</code>: <code>'keep'</code>، ثم أقل تمرير يُظهر سطر مؤشر الكتابة.</td>
+    </tr>
+    <tr>
+      <td><code>keep</code></td>
+      <td><code>'equal' | 'same' | 'none'</code></td>
+      <td><code>'equal'</code></td>
+      <td>أيّ الصفحات تُبقى. <code>'equal'</code>: الكائن نفسه الذي كان للصفحة عند فهرسها، أو كائن يساويه في المحتوى ما عدا مواضعه في المصدر. <code>'same'</code>: الكائنات نفسها فقط. <code>'none'</code>: تُرسم كل صفحة من جديد.</td>
+    </tr>
+    <tr>
+      <td><code>paint</code></td>
+      <td><code>readonly LayoutAheadPaint[]</code></td>
+      <td>لا شيء</td>
+      <td>المناطق التي تغيّرت، كما تعطيها <code>createLayoutAhead</code> من <code>postext</code>: تُرسم الصفحات المسمّاة من جديد في تلك المناطق، وتبقى الأخرى كما هي من دون مقارنة. ولا يُستعمل مع <code>keep: 'none'</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+`setDocument(document, markdown?)` مع سلسلة نصية هي استدعاء الإصدار 0.2.
+وإذا أُعطيت المستند الذي يعرضه العارض أصلًا، رسمت كل صفحة من جديد.
+
+### `RevealOptions`
+
+تأخذها `goToPage` و`revealRange` و`revealAnnotation` و`revealOffset`.
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>النوع</th>
+      <th>ما يفعله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>behavior</code></td>
+      <td><code>ScrollBehavior</code></td>
+      <td><code>'auto'</code> (الافتراضي) أو <code>'smooth'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>block</code></td>
+      <td><code>'nearest' | 'start' | 'center'</code></td>
+      <td>أين يستقرّ الموضع على امتداد العرض نزولًا: <code>'nearest'</code> تمرّر بأقل قدر يُظهره، ولا تمرّر إطلاقًا إن كان ظاهرًا؛ و<code>'start'</code> في الأعلى؛ و<code>'center'</code> في الوسط. وإن غاب: على ثلث المسافة من الأعلى، ظاهرًا كان أم لا. وتتجاهله <code>goToPage</code> وتضع الصفحة في الأعلى.</td>
+    </tr>
+    <tr>
+      <td><code>inline</code></td>
+      <td><code>'nearest' | 'start' | 'center'</code></td>
+      <td>الأمر نفسه عرضًا، لصفحات أعرض من العرض. وإن غاب: لا تمرير أفقيًا.</td>
+    </tr>
+  </tbody>
+</table>
+
+## الأحداث
+
+```ts
+viewer.on<K extends keyof ViewerEvents>(type: K, handler: (event: ViewerEvents[K]) => void): () => void
+```
+
+تجيب `on` بدالة تزيل المعالج. تعمل المعالجات بالترتيب الذي أُضيفت به،
+بشكل متزامن. والحدث القابل للإلغاء فيه `preventDefault()`
+و`defaultPrevented` (`ViewerCancelable`): يتصرّف العارض بعد أن تعمل
+معالجاته، ما لم يرفض أحدها.
+
+<table>
+  <thead>
+    <tr>
+      <th>الحدث</th>
+      <th>متى</th>
+      <th>ما يحمله</th>
+      <th>قابل للإلغاء</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>تغيّر التحديد: أثناء السحب، أو بمفتاح، أو بـ<code>setSelection</code> أو <code>setCaret</code> أو <code>setDocument</code>.</td>
+      <td><code>ViewerSelectionEvent</code></td>
+      <td>لا</td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>اكتمل تحديد أو مُسح: أُفلت المؤشر، أو نُقرت كلمة نقرًا مزدوجًا، أو مفتاح، أو <code>setSelection</code> و<code>setCaret</code> من النظام المضيف (<code>source: 'api'</code>).</td>
+      <td><code>ViewerSelectionEvent</code></td>
+      <td>لا</td>
+    </tr>
+    <tr>
+      <td><code>caretchange</code></td>
+      <td>تغيّر الطرف الثابت أو الطرف المتحرّك أو الانحياز (affinity): ضغطة، أو مفتاح، أو <code>setCaret</code>، أو <code>setSelection</code>، أو مستند جديد.</td>
+      <td><code>ViewerCaretEvent</code></td>
+      <td>لا</td>
+    </tr>
+    <tr>
+      <td><code>selectionrequest</code></td>
+      <td>يطلب الشخص تحديدًا آخر، بالمؤشر أو بمفتاح؛ ولم يتغيّر شيء بعد.</td>
+      <td><code>ViewerSelectionRequest</code></td>
+      <td>نعم: يبقى التحديد كما هو</td>
+    </tr>
+    <tr>
+      <td><code>pointerdown</code></td>
+      <td>ضغطة على صفحة، بأي زرّ، قبل أن يتصرّف العارض بها.</td>
+      <td><code>ViewerPressEvent</code></td>
+      <td>نعم: لا يبدأ تحديد، ولا يوضع مؤشر كتابة، والنقرة التي تنهيها لا تمسح شيئًا</td>
+    </tr>
+    <tr>
+      <td><code>dblclick</code></td>
+      <td>نقرة مزدوجة على صفحة، قبل تحديد الكلمة. مع <code>caret</code> عند الضغطة الثانية، ومن دونه عند الإفلات الثاني.</td>
+      <td><code>ViewerDoubleClickEvent</code></td>
+      <td>نعم: لا تُحدَّد الكلمة</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>ضغطة على صفحة أُفلتت ضمن <code>clickDistance</code> من موضعها.</td>
+      <td><code>ViewerPointerEvent</code></td>
+      <td>لا</td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>انتقل المؤشر إلى صفحة أخرى، أو كتلة أخرى، أو علامات أخرى.</td>
+      <td><code>ViewerPointerEvent</code></td>
+      <td>لا</td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>ضُغطت علامة: نقرة على محطتها في ترتيب لوحة المفاتيح، أو Enter أو Space عليها.</td>
+      <td><code>&#123; id: string; annotation: Annotation; pageIndex: number; originalEvent: Event &#125;</code></td>
+      <td>لا</td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>تغيّرت الصفحة الأكثر ظهورًا؛ ومرة واحدة في الإطار الأول.</td>
+      <td><code>&#123; pageIndex: number &#125;</code></td>
+      <td>لا</td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>تغيّر التكبير؛ ومرة واحدة في الإطار الأول.</td>
+      <td><code>&#123; zoom: number; source: ViewerZoomSource &#125;</code></td>
+      <td>لا</td>
+    </tr>
+    <tr>
+      <td><code>scroll</code></td>
+      <td>مُرِّر العرض، بأي وسيلة.</td>
+      <td><code>ViewerScrollEvent</code></td>
+      <td>لا</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>رُسمت صفحة (لا حين يرمي رسمها خطأً).</td>
+      <td><code>&#123; pageIndex: number &#125;</code></td>
+      <td>لا</td>
+    </tr>
+    <tr>
+      <td><code>documentchange</code></td>
+      <td>ضُبط مستند جديد؛ ويُطلق بعد رسم الصفحات الظاهرة.</td>
+      <td><code>ViewerDocumentEvent</code></td>
+      <td>لا</td>
+    </tr>
+    <tr>
+      <td><code>edit</code></td>
+      <td>كتب الشخص أو حذف أو لصق أو قصّ أو ركّب، أو طلب تنسيقًا أو تراجعًا أو إعادة (<code>editable</code>).</td>
+      <td><code>ViewerEditEvent</code></td>
+      <td>نعم: رفضه النظام المضيف؛ فلا يمسّ القصُّ الحافظة، ويُنهى التركيب</td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>رمى رسمُ صفحة خطأً (وتُترك الصفحة فارغة)، أو رمى شيء من طبقةٍ خطأً على صفحة. وتواصل الصفحات والطبقات الأخرى عملها.</td>
+      <td><code>ViewerErrorEvent</code></td>
+      <td>لا</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerSelectionEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>النوع</th>
+      <th>معناه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>التحديد مرتَّبًا؛ و<code>null</code> حين لا يكون شيء محدَّدًا.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code></td>
+      <td>Markdown الذي في النطاق؛ فارغ من دون <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>rects</code></td>
+      <td><code>TextRect[]</code></td>
+      <td>قطع النطاق على الصفحات، كما تعطيها <code>rangeRects</code>.</td>
+    </tr>
+    <tr>
+      <td><code>anchor</code>، <code>focus</code></td>
+      <td><code>number | null</code></td>
+      <td>حيث بدأ التحديد، والطرف الذي يتحرّك. والإزاحة نفسها حين لا يكون شيء محدَّدًا ويمسك العارض موضعًا؛ و<code>null</code> حين لا يمسك أي موضع.</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>ViewerSource</code></td>
+      <td><code>'pointer'</code> أو <code>'keyboard'</code> أو <code>'api'</code> (استدعاءات النظام المضيف).</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code> (اختياري)</td>
+      <td>الصفحة التي تحت المؤشر، لتغيير أحدثه المؤشر فوق صفحة.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerSelectionRequest`
+
+قابل للإلغاء. في الوضع الافتراضي ترفض `preventDefault()` الطلب؛ ومع
+`controlledSelection` لا يتغيّر شيء في الحالتين، ويجيب النظام
+المضيف بـ`setSelection({ anchor, focus, affinity })`.
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>النوع</th>
+      <th>معناه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>anchor</code>، <code>focus</code></td>
+      <td><code>number | null</code></td>
+      <td>التحديد المطلوب؛ و<code>null</code> لعدم إمساك أي موضع إطلاقًا (نقرة خارج النص في عارض بلا مؤشر كتابة).</td>
+    </tr>
+    <tr>
+      <td><code>affinity</code></td>
+      <td><code>CaretAffinity</code></td>
+      <td>جانب الطرف المتحرّك الذي يبقى معه مؤشر الكتابة حيث يلتفّ السطر.</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>الطرفان مرتَّبين؛ و<code>null</code> حين يكونان في الموضع نفسه.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code></td>
+      <td>Markdown الذي في النطاق.</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>'pointer' | 'keyboard'</code></td>
+      <td>ما الذي طلب.</td>
+    </tr>
+    <tr>
+      <td><code>final</code></td>
+      <td><code>boolean</code></td>
+      <td>انتهت الحركة (أُفلت المؤشر، أو نُقرت كلمة نقرًا مزدوجًا، أو ضُغط مفتاح)؛ وfalse ما دام السحب جاريًا.</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code> (اختياري)</td>
+      <td>الصفحة التي تحت المؤشر.</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>Event</code> (اختياري)</td>
+      <td>حدث المتصفح.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerCaretEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>النوع</th>
+      <th>معناه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td><code>&#123; anchor, focus, affinity &#125;</code>؛ و<code>null</code> حين لا يمسك العارض أي موضع.</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>ViewerSource</code></td>
+      <td>ما الذي حرّكه.</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td><code>CaretLine | null</code></td>
+      <td>حيث يُرسم مؤشر الكتابة (<code>caretRect</code> عند طرفه المتحرّك)، بوحدة px الصفحة؛ و<code>null</code> حين لا يكون على أي صفحة.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerPointerEvent`
+
+ما يحمله `click` و`hover`، وأساس `pointerdown` و`dblclick`.
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>النوع</th>
+      <th>معناه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>الصفحة.</td>
+    </tr>
+    <tr>
+      <td><code>x</code>، <code>y</code></td>
+      <td><code>number</code></td>
+      <td>النقطة، بوحدة px الصفحة.</td>
+    </tr>
+    <tr>
+      <td><code>offset</code></td>
+      <td><code>number</code> (اختياري)</td>
+      <td>أقرب إزاحة في Markdown إلى النقطة، حين يكون هناك نص.</td>
+    </tr>
+    <tr>
+      <td><code>chapter</code></td>
+      <td><code>number</code> (اختياري)</td>
+      <td>الفصل الذي تُحسب فيه الإزاحة، على صفحة تحمل نصًا من فصل آخر.</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td><code>string</code> (اختياري)</td>
+      <td>الكتلة التي تحت النقطة.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>string[]</code></td>
+      <td>معرّفات العلامات التي تحت النقطة، العليا أولًا.</td>
+    </tr>
+    <tr>
+      <td><code>nearestOffset</code></td>
+      <td><code>number</code> (اختياري، للقراءة فقط)</td>
+      <td>أقرب موضع في النص إلى النقطة على صفحتها، ولنقطة خارج النص أيضًا (هامش، أو فراغ، أو صورة): حيث يقف مؤشر كتابة يوضع هناك (<code>caretNear</code>). ويُحسب حين يُقرأ.</td>
+    </tr>
+    <tr>
+      <td><code>nearestAffinity</code></td>
+      <td><code>CaretAffinity</code> (اختياري، للقراءة فقط)</td>
+      <td>جانب <code>nearestOffset</code> الذي تقع عليه النقطة، حيث يلتفّ السطر.</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>MouseEvent | PointerEvent</code></td>
+      <td>حدث المتصفح.</td>
+    </tr>
+  </tbody>
+</table>
+
+يضيف `ViewerPressEvent` (`pointerdown`) الحقل `clicks: number`: ‏1 للضغطة،
+و2 للثانية من نقرة مزدوجة، و3 للثالثة من نقرة ثلاثية، كلٌّ منها في غضون نصف
+ثانية و5 CSS px من سابقتها. ويضيف `ViewerDoubleClickEvent` (`dblclick`)
+الحقل `range: TextRange | null`، وهو الكلمة التي هناك حين يكون Markdown
+لدى العارض. وكلاهما قابل للإلغاء.
+
+### `ViewerDocumentEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>النوع</th>
+      <th>معناه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>المستند المعروض الآن.</td>
+    </tr>
+    <tr>
+      <td><code>kept</code></td>
+      <td><code>number[]</code></td>
+      <td>صفحات بقي صندوقها ورسمها وعلاماتها وما رُكّب عليها.</td>
+    </tr>
+    <tr>
+      <td><code>repainted</code></td>
+      <td><code>number[]</code></td>
+      <td>صفحات تغيّر محتواها. الظاهرة منها رُسمت داخل الاستدعاء، والأخرى القريبة من العرض في الإطارات التالية، كلٌّ منها مع <code>render</code>؛ والباقي حين يقترب.</td>
+    </tr>
+    <tr>
+      <td><code>added</code></td>
+      <td><code>number[]</code></td>
+      <td>صفحات تتجاوز عدد صفحات المستند السابق.</td>
+    </tr>
+    <tr>
+      <td><code>removed</code></td>
+      <td><code>number[]</code></td>
+      <td>فهارس صفحات من المستند السابق لا يبلغها هذا المستند.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerScrollEvent` و`ViewerErrorEvent` و`ViewerZoomSource`
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>النوع</th>
+      <th>معناه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>scrollTop</code>، <code>scrollLeft</code></td>
+      <td><code>number</code></td>
+      <td>مقدار تمرير <code>scrollElement</code>، بوحدة CSS px.</td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>ViewerScrollPosition</code></td>
+      <td><code>&#123; pageIndex, fraction &#125;</code>: الصفحة التي في أعلى العرض وإلى أيّ حدّ نزولًا فيها، كسرًا من ارتفاعها (أقل من 0 في الفراغ الذي فوقها). وهو نفسه بأي تكبير.</td>
+    </tr>
+    <tr>
+      <td><code>set</code></td>
+      <td><code>boolean</code></td>
+      <td>true حين يكون هذا التمرير جوابًا لضبط <code>scrollPosition</code>: والنظام المضيف الذي يُبقي عرضين متزامنين لا ينقل إلا ما سواه.</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code> (الخطأ)</td>
+      <td><code>number</code></td>
+      <td>الصفحة.</td>
+    </tr>
+    <tr>
+      <td><code>error</code> (الخطأ)</td>
+      <td><code>unknown</code></td>
+      <td>ما رُمي.</td>
+    </tr>
+    <tr>
+      <td><code>layer</code> (الخطأ)</td>
+      <td><code>string</code> (اختياري)</td>
+      <td>الطبقة التي رمت <code>paint</code> أو <code>mount</code> أو <code>update</code> أو دالة التنظيف فيها خطأً؛ ويغيب لرسم الصفحة نفسه، أو <code>pageAttributes</code>، أو دالة <code>labels.page</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerZoomSource` هو `'keyboard'` (مفاتيح التكبير)، أو `'wheel'`
+(`zoomWheel`)، أو `'api'` (`setZoom`، `setOptions`، مستند جديد تحت تكبير
+ملائم، الإطار الأول)، أو `'resize'` (تغيّر حجم صندوق العارض تحت تكبير
+ملائم).
+
+### `ViewerEditEvent`
+
+قابل للإلغاء. له الشكل الذي تأخذه `applyEdit`. ويشرح [التحرير على
+الصفحة](/ar/docs/integration-editing#سطح-الإدخال-والحدث-edit) كل نوع إدخال.
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>النوع</th>
+      <th>معناه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>inputType</code></td>
+      <td><code>string</code></td>
+      <td>الاسم في Input Events: ما تكتبه <a href="#postext-viewermarkdown"><code>applyEdit</code></a>، و<code>historyUndo</code>، و<code>historyRedo</code>، وأي شيء آخر يرسله المتصفح.</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange</code></td>
+      <td>ما يستبدله التعديل من Markdown: التحديد، أو الوحدة التي يأخذها الحذف ابتداءً من مؤشر الكتابة، أو ما وضعه التركيب حتى الآن. وما دام النظام المضيف متقدّمًا (<code>pending</code>) فنطاق الحذف هو مؤشر الكتابة وحده.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code> (اختياري)</td>
+      <td>النص المكتوب أو المركَّب؛ ويغيب في اللصق والإفلات.</td>
+    </tr>
+    <tr>
+      <td><code>dataTransfer</code></td>
+      <td><code>DataTransfer | null</code> (اختياري)</td>
+      <td>بيانات الحافظة أو السحب. اقرأها داخل المعالج: فالمتصفح يفرغها بعده.</td>
+    </tr>
+    <tr>
+      <td><code>composing</code></td>
+      <td><code>boolean</code></td>
+      <td>حالة من حالات تركيب، تحلّ محلّها الحالة التالية.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret</code></td>
+      <td>التحديد الذي حُسب منه النطاق: تحديد العارض، أو تحديد النظام المضيف نفسه ما دام متقدّمًا.</td>
+    </tr>
+    <tr>
+      <td><code>pending</code></td>
+      <td><code>boolean</code></td>
+      <td>نص النظام المضيف متقدّم على الصفحات (<code>setPendingSelection</code>).</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>Event</code> (اختياري)</td>
+      <td>حدث المتصفح.</td>
+    </tr>
+  </tbody>
+</table>
+
+## الدوال والخصائص
+
+تجيب `createViewer` بكائن `PostextViewer`.
+
+<table>
+  <thead>
+    <tr>
+      <th>الخاصية</th>
+      <th>النوع</th>
+      <th>معناها</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>element</code></td>
+      <td><code>HTMLElement</code></td>
+      <td>عنصر العارض (<code>.postext-viewer</code>) داخل الحاوية.</td>
+    </tr>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>المستند المعروض.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string | undefined</code></td>
+      <td>Markdown الذي يحمله العارض.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td>العلامات التي يحملها العارض.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>number</code></td>
+      <td>CSS px لكل px صفحة، وقد حُسب التكبير الملائم.</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>الصفحة الأكثر ظهورًا؛ ومن صفحتين متقابلتين، الأولى.</td>
+    </tr>
+    <tr>
+      <td><code>spread</code></td>
+      <td><code>'none' | 'facing'</code></td>
+      <td>كيف تُعرض الصفحات.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>التحديد مرتَّبًا؛ ويعطي <code>caret</code> اتجاهه.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>الطرف الثابت والطرف المتحرّك والانحياز؛ و<code>null</code> إلى أن تضعه ضغطة أو مفتاح أو النظام المضيف.</td>
+    </tr>
+    <tr>
+      <td><code>editable</code></td>
+      <td><code>boolean</code></td>
+      <td>هل تقبل الصفحات النص الآن.</td>
+    </tr>
+    <tr>
+      <td><code>scrollElement</code></td>
+      <td><code>HTMLElement</code></td>
+      <td>العنصر الذي يُمرَّر.</td>
+    </tr>
+    <tr>
+      <td><code>scrollPosition</code></td>
+      <td><code>ViewerScrollPosition</code> (قراءة وكتابة)</td>
+      <td>مقدار تمرير العرض، صفحةً وكسرًا منها. اضبطه ليمرّر العرض فورًا؛ ولا يحدث شيء إن كان العرض هناك أصلًا. اقرأه من عارض واضبطه على عارض آخر للمستند نفسه، بأي تكبير، فيُظهر الاثنان الموضع نفسه.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>الدالة</th>
+      <th>تجيب بـ</th>
+      <th>ما تفعله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(document, options?: SetDocumentOptions)</code></td>
+      <td><code>void</code></td>
+      <td>تعرض إخراجًا جديدًا، مع إبقاء الصفحات التي لم تتغيّر؛ انظر <a href="#setdocumentoptions"><code>SetDocumentOptions</code></a>.</td>
+    </tr>
+    <tr>
+      <td><code>setDocument(document, markdown?: string)</code></td>
+      <td><code>void</code></td>
+      <td>استدعاء الإصدار 0.2؛ والمستند نفسه يعيد رسم كل صفحة.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown: string | undefined)</code></td>
+      <td><code>void</code></td>
+      <td>تغيّر Markdown بلا إخراج جديد.</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(annotations: readonly Annotation[])</code></td>
+      <td><code>void</code></td>
+      <td>تستبدل كل العلامات. وتُصنع من جديد علامات الصفحات القريبة من العرض وما رُكّب عليها.</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom: ViewerZoom)</code></td>
+      <td><code>void</code></td>
+      <td>تكبّر مع إبقاء الموضع الذي في أعلى العرض. وتتقيّد بـ<code>minZoom</code> و<code>maxZoom</code>.</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(pageIndex: number, options?: RevealOptions)</code></td>
+      <td><code>void</code></td>
+      <td>تمرّر صفحة إلى الأعلى، وفوقها <code>gap</code>. والفهرس الخارج عن المدى يذهب إلى الصفحة الأولى أو الأخيرة.</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range: TextRange, options?: RevealOptions)</code></td>
+      <td><code>boolean</code></td>
+      <td>تمرّر حتى يظهر السطر الأول من النطاق؛ وfalse حين لا يكون على أي صفحة.</td>
+    </tr>
+    <tr>
+      <td><code>revealAnnotation(id: string, options?: RevealOptions)</code></td>
+      <td><code>boolean</code></td>
+      <td>تمرّر حتى تظهر علامة؛ وfalse حين لا تكون على أي صفحة.</td>
+    </tr>
+    <tr>
+      <td><code>revealOffset(offset: number, options?: RevealOptions &amp; &#123; affinity?: CaretAffinity &#125;)</code></td>
+      <td><code>boolean</code></td>
+      <td>تمرّر حتى يظهر السطر الذي يقف عليه مؤشر كتابة عند <code>offset</code> (أقرب سطر لإزاحة خارج النص)؛ وfalse حين لا تحمل أي صفحة نصًا.</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range: TextRange | CaretInput | null, options?: &#123; direction?: 'forward' | 'backward'; silent?: boolean; reveal?: boolean &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>تحدّد نطاقًا، أو طرفًا ثابتًا وطرفًا متحرّكًا؛ و<code>null</code> تمسح التحديد ويبقى مؤشر الكتابة عند طرفه المتحرّك. <code>direction</code>: أيّ طرفي النطاق هو المتحرّك (<code>'forward'</code> افتراضيًا). <code>silent</code>: لا حدث، ولا إعلان. <code>reveal</code>: تمرّر بأقل قدر يُظهر الطرف المتحرّك. وتحمل الأحداث <code>source: 'api'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setCaret(caret: CaretInput | number | null, options?: &#123; reveal?: boolean; silent?: boolean &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>تضع مؤشر الكتابة، أو تحدّد بين طرف ثابت وطرف متحرّك؛ و<code>null</code> تزيله. وتمرّر بأقل قدر يُظهره ما لم تكن <code>reveal</code> بقيمة false.</td>
+    </tr>
+    <tr>
+      <td><code>setPendingSelection(selection: TextRange | CaretInput | null)</code></td>
+      <td><code>void</code></td>
+      <td>طبّق النظام المضيف تعديلًا وإخراجه في الطريق: إلى أن يأتي <code>setDocument</code> التالي (أو <code>null</code> هنا)، يُبلَّغ عن التعديلات قياسًا إلى هذا التحديد، وتنتظر المفاتيح التي تحرّك مؤشر الكتابة الصفحات.</td>
+    </tr>
+    <tr>
+      <td><code>setOptions(options: ViewerLiveOptions)</code></td>
+      <td><code>void</code></td>
+      <td>تغيّر الخيارات الموسومة «نعم» في <a href="#الخيارات">الخيارات</a>.</td>
+    </tr>
+    <tr>
+      <td><code>repaint(pageIndex?: number)</code></td>
+      <td><code>void</code></td>
+      <td>ترسم من جديد صفحة من نافذة الرسم، أو النافذة كلها: لصورة أو خط وصل، أو لـ<code>paintPage</code> تغيّرت نتيجتها.</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer: ViewerLayer)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>تضيف طبقة في الأعلى، وتستبدل طبقة لها <code>id</code> نفسه؛ وتجيب بدالة تزيلها.</td>
+    </tr>
+    <tr>
+      <td><code>removeLayer(id: string)</code></td>
+      <td><code>void</code></td>
+      <td>تزيل طبقة؛ ويبقى ما ركّبته الطبقات الأخرى.</td>
+    </tr>
+    <tr>
+      <td><code>refreshLayers()</code></td>
+      <td><code>void</code></td>
+      <td>تغيّرت بيانات النظام المضيف: ترسم الطبقات من جديد على صفحات النافذة، وتستدعي <code>update</code> على ما ركّبته (والطبقات التي لا <code>update</code> لها تُركَّب من جديد).</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range: TextRange)</code></td>
+      <td><code>TextRect[]</code></td>
+      <td><code>rangeRects</code> من <code>postext</code> على المستند المعروض، مع <code>geometry</code> العارض.</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(pageIndex: number, x: number, y: number)</code></td>
+      <td><code>&#123; x, y &#125; | null</code></td>
+      <td>نقطة من صفحة (px الصفحة) بوحدة px منفذ العرض، بحسب التكبير والتمرير الحاليين؛ و<code>null</code> لصفحة غير موجودة.</td>
+    </tr>
+    <tr>
+      <td><code>clientToPage(clientX: number, clientY: number)</code></td>
+      <td><code>&#123; pageIndex, x, y &#125; | null</code></td>
+      <td>نقطة من منفذ العرض على صفحة، بوحدة px الصفحة؛ و<code>null</code> خارج الصفحات.</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(pageIndex: number)</code></td>
+      <td><code>HTMLElement | null</code></td>
+      <td>صندوق الصفحة (<code>.pv-page</code>)، لوضع أشياء بجانبه.</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>تضيف معالج حدث؛ وتجيب بما يزيله.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td><code>void</code></td>
+      <td>تزيل عنصر العارض، وتحرّر كل لوحات Canvas، وتشغّل دوال التنظيف في الطبقات، وتسقط كل المعالجات.</td>
+    </tr>
+  </tbody>
+</table>
+
+## الطبقات
+
+`ViewerLayer` هي رسم النظام المضيف نفسه أو DOM الخاص به فوق كل صفحة من
+نافذة الرسم.
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>النوع</th>
+      <th>معناه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>اسم الطبقة؛ والطبقة التي تُضاف بمعرّف طبقة أخرى تستبدلها.</td>
+    </tr>
+    <tr>
+      <td><code>paint</code></td>
+      <td><code>(ctx: CanvasRenderingContext2D, info: LayerPageInfo) =&gt; void</code> (اختياري)</td>
+      <td>يرسم على لوحة Canvas الخاصة بالعلامات، بوحدة px الصفحة، فوق التحديد والعلامات. ويُحفظ السياق قبله ويُستعاد بعده.</td>
+    </tr>
+    <tr>
+      <td><code>mount</code></td>
+      <td><code>(element: HTMLElement, info: LayerPageInfo) =&gt; void | (() =&gt; void)</code> (اختياري)</td>
+      <td>يبني DOM في عنصر موضوع فوق الصفحة. والدالة التي يجيب بها تعمل حين تخرج الصفحة من نافذة الرسم، أو حين تُزال الطبقة.</td>
+    </tr>
+    <tr>
+      <td><code>update</code></td>
+      <td><code>(element: HTMLElement, info: LayerPageInfo) =&gt; void</code> (اختياري)</td>
+      <td>معه تُركَّب الطبقة مرة واحدة لكل صفحة: الصفحة التي تغيّرت، والعلامات أو Markdown الجديد، و<code>refreshLayers</code>، والتكبير، كلها تستدعيه بالعنصر نفسه.</td>
+    </tr>
+    <tr>
+      <td><code>space</code></td>
+      <td><code>'page' | 'screen'</code> (اختياري)</td>
+      <td><code>'page'</code> (الافتراضي): CSS px في التركيب هي px الصفحة، والتركيب يتحجّم مع التكبير. <code>'screen'</code>: التركيب هو صندوق الصفحة كما يُعرض، ولا يتحجّم شيء.</td>
+    </tr>
+    <tr>
+      <td><code>passPointer</code></td>
+      <td><code>boolean</code> (اختياري)</td>
+      <td>false (الافتراضي): الضغطة أو النقرة أو النقرة المزدوجة أو الحركة فوق ما ركّبته الطبقة هي للطبقة، ولا يتصرّف العارض بأيٍّ منها. وtrue تسلّمها إلى العارض أيضًا.</td>
+    </tr>
+  </tbody>
+</table>
+
+متى تعمل كل دالة، بحسب ما حدث:
+
+<table>
+  <thead>
+    <tr>
+      <th>ما حدث</th>
+      <th>طبقة لها <code>update</code></th>
+      <th>طبقة بلا <code>update</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>دخلت صفحة نافذة الرسم</td>
+      <td><code>mount</code></td>
+      <td><code>mount</code></td>
+    </tr>
+    <tr>
+      <td>خرجت منها صفحة، أو أُزيلت الطبقة</td>
+      <td>دالة التنظيف</td>
+      <td>دالة التنظيف</td>
+    </tr>
+    <tr>
+      <td>غيّرت <code>setDocument</code> الصفحة</td>
+      <td><code>update</code></td>
+      <td>دالة التنظيف، ثم <code>mount</code> في عنصر جديد</td>
+    </tr>
+    <tr>
+      <td>أبقت <code>setDocument</code> الصفحة</td>
+      <td>لا شيء، أو <code>update</code> حين تتحرّك علاماتها</td>
+      <td>لا شيء</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations</code>، <code>setMarkdown</code>، <code>refreshLayers</code></td>
+      <td><code>update</code></td>
+      <td>دالة التنظيف، ثم <code>mount</code></td>
+    </tr>
+    <tr>
+      <td>تغيّر التكبير</td>
+      <td><code>update</code></td>
+      <td>لا شيء</td>
+    </tr>
+    <tr>
+      <td>أُضيفت طبقة أخرى أو أُزيلت</td>
+      <td>لا شيء</td>
+      <td>لا شيء</td>
+    </tr>
+  </tbody>
+</table>
+
+تعمل `paint` في كل مرة تُرسم فيها لوحة Canvas الخاصة بعلامات الصفحة: مع
+الصفحة، وبعد تغيّر التحديد أو العلامات عليها، وعند `refreshLayers`.
+
+العنصر الذي تُركَّب فيه الطبقة يحمل `data-layer` بمعرّف الطبقة، والصنفين
+`pv-host` (و`pv-screen` مع `space: 'screen'`)، والخاصية المخصّصة
+`--pv-zoom`، محدَّثةً دائمًا. وهو ابن لصندوق الصفحة، فوق محطات العلامات.
+والعنصر نفسه يترك المؤشر يمرّ (`pointer-events: none`)؛ وأبناؤه يتلقّونه،
+بقاعدة لا خصوصية لها (specificity)، فتسري `pointer-events: none` التي يضعها
+النظام المضيف عليهم. ويمكن لما فيه أن يتجاوز حافة الصفحة.
+
+### `LayerPageInfo`
+
+<table>
+  <thead>
+    <tr>
+      <th>الحقل</th>
+      <th>النوع</th>
+      <th>معناه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>الصفحة.</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>VDTPage</code></td>
+      <td>إخراج الصفحة، و<code>width</code> و<code>height</code> بوحدة px الصفحة.</td>
+    </tr>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>المستند المعروض.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>number</code></td>
+      <td>CSS px لكل px صفحة.</td>
+    </tr>
+    <tr>
+      <td><code>inset</code></td>
+      <td><code>number</code></td>
+      <td>px الصفحة المقصوصة من كل جانب مع <code>trim</code>، وإلا فـ0. ونقطة الورقة (x, y) تقع عند ((x − inset) × zoom, (y − inset) × zoom) من زاوية صندوق الصفحة.</td>
+    </tr>
+    <tr>
+      <td><code>revision</code></td>
+      <td><code>number</code></td>
+      <td>يزداد حين يغيّر إخراج جديد الصفحة؛ ويثبت ما دامت الصفحة مُبقاة. والطبقة التي تخزّن ما رسمته تجعله مفتاحًا لما خزّنته.</td>
+    </tr>
+  </tbody>
+</table>
+
+## التسميات
+
+يحمل `ViewerLabels` ما يسمّيه العارض ويعلنه. تُملأ المواضع `{name}`؛
+والموضع الذي لا تستعمله التسمية يُتجاهل.
+
+<table>
+  <thead>
+    <tr>
+      <th>المفتاح</th>
+      <th>المواضع</th>
+      <th><code>DEFAULT_LABELS</code></th>
+      <th>ما يُستعمل له</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td></td>
+      <td>Document pages</td>
+      <td>الاسم الذي تقرؤه التقنيات المساعدة للعارض (مع <code>landmark</code>).</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>&#123;n&#125;</code>، <code>&#123;count&#125;</code>، <code>&#123;label&#125;</code></td>
+      <td>Page &#123;n&#125; of &#123;count&#125;</td>
+      <td>اسم كل صفحة للتقنيات المساعدة: موضعها، وعدد الصفحات، والرقم المطبوع عليها (<code>page.pageLabel</code>: «iv»، «12»). أو دالة <code>(page, index, count) =&gt; string</code>.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>&#123;count&#125;</code>، <code>&#123;text&#125;</code></td>
+      <td>&#123;count&#125; characters selected</td>
+      <td>يُعلن حين يُحدَّد نص؛ و<code>&#123;count&#125;</code> طول النطاق بوحدات UTF-16.</td>
+    </tr>
+    <tr>
+      <td><code>selectionCleared</code></td>
+      <td></td>
+      <td>Selection cleared</td>
+      <td>يُعلن حين يُمسح التحديد.</td>
+    </tr>
+    <tr>
+      <td><code>annotation</code></td>
+      <td><code>&#123;kind&#125;</code>، <code>&#123;text&#125;</code></td>
+      <td>&#123;kind&#125;: &#123;text&#125;</td>
+      <td>محطة العلامة في ترتيب لوحة المفاتيح. و<code>&#123;text&#125;</code> هو <code>label</code> العلامة، وإلا فـ<code>text</code> الخاص بها، وإلا فـMarkdown الذي تغطّيه.</td>
+    </tr>
+    <tr>
+      <td><code>caretLine</code></td>
+      <td><code>&#123;text&#125;</code></td>
+      <td>&#123;text&#125;</td>
+      <td>يُعلن حين ينتقل مؤشر الكتابة إلى سطر آخر: السطر كما يُقرأ.</td>
+    </tr>
+    <tr>
+      <td><code>input</code></td>
+      <td></td>
+      <td>Page text</td>
+      <td>اسم السطح الذي يتلقّى النص (<code>editable</code>).</td>
+    </tr>
+    <tr>
+      <td><code>kinds.highlight</code></td>
+      <td></td>
+      <td>Highlight</td>
+      <td>اسم النوع، في <code>&#123;kind&#125;</code> من <code>annotation</code>.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.underline</code></td>
+      <td></td>
+      <td>Underline</td>
+      <td>كذلك.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.strike</code></td>
+      <td></td>
+      <td>Deletion</td>
+      <td>كذلك.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.replace</code></td>
+      <td></td>
+      <td>Replacement</td>
+      <td>كذلك.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.insert</code></td>
+      <td></td>
+      <td>Insertion</td>
+      <td>كذلك.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.note</code></td>
+      <td></td>
+      <td>Note</td>
+      <td>كذلك.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.box</code></td>
+      <td></td>
+      <td>Box</td>
+      <td>كذلك.</td>
+    </tr>
+  </tbody>
+</table>
+
+`DEFAULT_LABELS` مصدَّر، لنظام مضيف يبني تسمياته انطلاقًا منه. ودالة
+`labels.page` التي ترمي خطأً يُبلَّغ عنها بـ`error`، وتحتفظ الصفحة باسمها
+القديم.
+
+## الأنماط
+
+تُضاف ورقة الأنماط مرة واحدة لكل مستند (`injectStyles`)، وهي أيضًا الملف
+`postext-viewer/styles.css` والسلسلة النصية `viewerStyles`. اضبط الخصائص
+المخصّصة على `.postext-viewer` أو على أي عنصر سلف له.
+
+<table>
+  <thead>
+    <tr>
+      <th>الخاصية المخصّصة</th>
+      <th>الافتراضي</th>
+      <th>ما تلوّنه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+      <td>المساحة حول الصفحات.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+      <td>ما خلف كل صفحة، وما خلف النص الجاري تركيبه.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td><code>0 1px 3px rgb(0 0 0/.18),0 4px 14px rgb(0 0 0/.1)</code></td>
+      <td>ظل كل صفحة.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214/.3)</code></td>
+      <td>التحديد. وتُقرأ حين تُرسم العلامات.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-caret</code></td>
+      <td><code>#111</code></td>
+      <td>مؤشر الكتابة، والخط الذي تحت التركيب.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-caret-width</code></td>
+      <td><code>2px</code></td>
+      <td>عرض مؤشر الكتابة.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+      <td>حلقة التركيز حول العارض وحول محطات العلامات.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-zoom</code></td>
+      <td>يضبطها العارض</td>
+      <td>على تركيب كل طبقة: التكبير الحالي، للقراءة لا للضبط.</td>
+    </tr>
+  </tbody>
+</table>
+
+العناصر وأصنافها وسماتها:
+
+<table>
+  <thead>
+    <tr>
+      <th>المحدِّد</th>
+      <th>ما هو</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>.postext-viewer</code></td>
+      <td>عنصر العارض (<code>viewer.element</code>)، و<code>role="region"</code> مع <code>landmark</code>. يحمل <code>.pv-focused</code> ما دام التركيز عليه، و<code>.pv-composing</code> ما دام تركيب مرسومًا عند مؤشر الكتابة.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-scroll</code></td>
+      <td>العنصر الذي يُمرَّر (<code>scrollElement</code>).</td>
+    </tr>
+    <tr>
+      <td><code>.pv-track</code></td>
+      <td>المساحة الممرَّرة التي تحمل الصفحات.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-page</code></td>
+      <td>صندوق الصفحة، و<code>role="img"</code>، واسمه من <code>labels.page</code>. سماته: <code>data-page</code> (فهرسها)، و<code>data-side</code> (<code>left</code> أو <code>right</code> مع الصفحات المتقابلة)، و<code>data-cut</code> (<code>holes</code> أو <code>outline</code> أو كلاهما، على صفحة مقطوعة بالقالب، ولا صندوق خلفها)، وما تضيفه <code>pageAttributes</code>.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-page &gt; canvas</code></td>
+      <td>لوحة الرسم ولوحة العلامات، مع <code>aria-hidden</code>.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-overlay</code></td>
+      <td>DOM فوق الصفحة، بوحدة px الصفحة، يحمل محطات العلامات.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-mark</code></td>
+      <td>محطة العلامة في ترتيب لوحة المفاتيح: زرّ <code>button</code> سمته <code>data-annotation</code> مضبوطة على معرّف العلامة.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-host</code>، <code>.pv-screen</code></td>
+      <td>تركيب طبقة، داخل صندوق الصفحة، مع <code>data-layer</code>؛ و<code>.pv-screen</code> مع <code>space: 'screen'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-caret</code></td>
+      <td>مؤشر الكتابة. <code>.pv-off</code> ما دام الوميض يخفيه (كل 530 ms، بعد نصف ثانية من السكون؛ وأبدًا مع تقليل الحركة)، و<code>.pv-blink</code> ما دام يومض، و<code>.pv-caret-range</code> (مخفي) ما دام نص محدَّدًا. ويختفي ما دام التركيز ليس على العارض.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-input</code></td>
+      <td>سطح الإدخال (<code>editable</code>)، غير ظاهر، عند مؤشر الكتابة.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-composition</code></td>
+      <td>النص المركَّب المرسوم عند مؤشر الكتابة (<code>composition: 'commit'</code>).</td>
+    </tr>
+    <tr>
+      <td><code>.pv-live</code></td>
+      <td>المنطقة الحيّة التي تعلن التحديد وسطر مؤشر الكتابة.</td>
+    </tr>
+  </tbody>
+</table>
+
+## خصائص React
+
+يصدّر `postext-viewer/react` المكوّن `PostextViewer`، ومرجعه (ref) هو مقبض
+العارض (`PostextViewer` من المدخل الرئيسي). خصائصه، `PostextViewerProps`، هي
+كل خيارات `ViewerOptions`، ومعها:
+
+<table>
+  <thead>
+    <tr>
+      <th>الخاصية</th>
+      <th>النوع</th>
+      <th>كيف تُطبَّق</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>المستند الجديد يذهب إلى <code>setDocument</code> مع <code>markdown</code> و<code>annotations</code> و<code>selection</code> من العرض نفسه.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td><code>setMarkdown</code> حين يختلف عمّا لدى العارض.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td><code>setAnnotations</code> حين تكون مصفوفة أخرى.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>ViewerZoom</code></td>
+      <td><code>setZoom</code> حين يتغيّر.</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>readonly ViewerLayer[]</code></td>
+      <td>تُضاف؛ والمصفوفة الأخرى تزيلها وتضيف الجديدة.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | CaretInput | null</code></td>
+      <td><code>setSelection</code> حين يختلف عمّا لدى العارض؛ بلا أحداث تحت <code>controlledSelection</code>.</td>
+    </tr>
+    <tr>
+      <td><code>className</code>، <code>style</code></td>
+      <td><code>string</code>، <code>CSSProperties</code></td>
+      <td>على عنصر <code>div</code> الحاوي، وله <code>position: relative</code>. أعطه ارتفاعًا.</td>
+    </tr>
+  </tbody>
+</table>
+
+الخيارات التي تقبلها `setOptions` تمرّ عبرها في كل عرض، وتُقارَن كما تقارنها؛
+فأعطِ `paintPage` دالة ثابتة. والخيارات التي تُقرأ مرة واحدة
+(`inputSurface`، `injectStyles`، `nonce`) هي خيارات العرض الأول. ويمكن أن
+تكون المعالجات دوال جديدة في كل عرض.
+
+<table>
+  <thead>
+    <tr>
+      <th>الخاصية</th>
+      <th>الحدث</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>onSelectionChange</code></td><td><code>selectionchange</code></td></tr>
+    <tr><td><code>onSelect</code></td><td><code>select</code></td></tr>
+    <tr><td><code>onCaretChange</code></td><td><code>caretchange</code></td></tr>
+    <tr><td><code>onSelectionRequest</code></td><td><code>selectionrequest</code></td></tr>
+    <tr><td><code>onPointerDown</code></td><td><code>pointerdown</code></td></tr>
+    <tr><td><code>onDoubleClick</code></td><td><code>dblclick</code></td></tr>
+    <tr><td><code>onClick</code></td><td><code>click</code></td></tr>
+    <tr><td><code>onHover</code></td><td><code>hover</code></td></tr>
+    <tr><td><code>onAnnotationClick</code></td><td><code>annotationclick</code></td></tr>
+    <tr><td><code>onPageChange</code></td><td><code>pagechange</code></td></tr>
+    <tr><td><code>onZoomChange</code></td><td><code>zoomchange</code></td></tr>
+    <tr><td><code>onScroll</code></td><td><code>scroll</code></td></tr>
+    <tr><td><code>onRender</code></td><td><code>render</code></td></tr>
+    <tr><td><code>onDocumentChange</code></td><td><code>documentchange</code></td></tr>
+    <tr><td><code>onEdit</code></td><td><code>edit</code></td></tr>
+    <tr><td><code>onError</code></td><td><code>error</code></td></tr>
+  </tbody>
+</table>
+
+ينشئ المكوّن العارض بعد عرضه الأول، فيكون المرجع `null` إلى ذلك الحين،
+ويدمّره حين يُزال المكوّن.
+
+## محرّر الصفحة
+
+```ts
+createPageEditor(container: HTMLElement, options: PageEditorOptions): Promise<PageEditor>
+```
+
+من `postext-viewer/editor`. يتحقّق الوعد حين تُجهَّز الخطوط ويُعرض الإخراج
+الأول؛ ويُرفض حين يفشل أحدهما، فيُوقَف عندئذ العامل الخاص بالمحرّر. والدليل
+هو [محرّر الصفحة](/ar/docs/integration-page-editor).
+
+### `PageEditorOptions`
+
+<table>
+  <thead>
+    <tr>
+      <th>الخيار</th>
+      <th>النوع</th>
+      <th>الافتراضي</th>
+      <th>ما يفعله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>مطلوب</td>
+      <td>Markdown الفصل.</td>
+    </tr>
+    <tr>
+      <td><code>config</code></td>
+      <td><code>PostextConfig</code></td>
+      <td>مطلوب</td>
+      <td>كيف يُصفّ. وتحميل خطوطه على النظام المضيف.</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td><code>Resource[]</code></td>
+      <td>لا شيء</td>
+      <td>موارد الفصل.</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td><code>PrepareFontsOptions</code></td>
+      <td>لا شيء</td>
+      <td>ما تأخذه <code>prepareFonts</code> من <code>postext</code> (دالة <code>resolve</code> لملفات الخطوط، ومزيد من <code>faces</code>). تُجهَّز قبل الإخراج الأول، وبعد <code>setConfig</code>، وحين يُكتب حرف لم يرد في أي نص قبله. ولا يُستعمل مع <code>layout</code>.</td>
+    </tr>
+    <tr>
+      <td><code>worker</code></td>
+      <td><code>LayoutWorkerHandle</code></td>
+      <td>عامل خاص به</td>
+      <td>عامل إخراج يشغّله النظام المضيف أصلًا (<code>createLayoutWorker</code> من <code>postext/worker</code>). ويبني المحرّر بـ<code>tapesKey</code> خاص به.</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td><code>(content: PostextContent, config: PostextConfig) =&gt; Promise&lt;VDTDocument&gt; | VDTDocument</code></td>
+      <td>لا شيء</td>
+      <td>إخراج النظام المضيف نفسه، بدل العامل. والمحتوى الذي يتلقّاه يطلب إخراج التحرير (<code>editing: true</code>).</td>
+    </tr>
+    <tr>
+      <td><code>ahead</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>المفتاح الذي يترك فقرته على السطور نفسها يُخرَج في خيط الصفحة ويُعرض فورًا (<code>createLayoutAhead</code>)، ثم يؤكّده الإخراج. والقيمة false: كل مفتاح ينتظر إخراجه.</td>
+    </tr>
+    <tr>
+      <td><code>viewer</code></td>
+      <td><code>Omit&lt;ViewerOptions, 'document' | 'markdown' | 'editable' | 'controlledSelection'&gt;</code></td>
+      <td>لا شيء</td>
+      <td>خيارات العارض الأخرى.</td>
+    </tr>
+    <tr>
+      <td><code>syntax</code></td>
+      <td><code>'text' | 'markdown'</code></td>
+      <td><code>'text'</code></td>
+      <td>كيف يُقرأ النص المكتوب والملصوق (<code>applyEdit</code>).</td>
+    </tr>
+    <tr>
+      <td><code>parse</code></td>
+      <td><code>Omit&lt;ParseOptions, 'editing'&gt;</code></td>
+      <td>لا شيء</td>
+      <td>كيف يقرأ الإخراج Markdown، حيث يختلف عن الافتراضي.</td>
+    </tr>
+    <tr>
+      <td><code>onEdit</code></td>
+      <td><code>(event: ViewerEditEvent) =&gt; void</code></td>
+      <td>لا شيء</td>
+      <td>يسمع كل تعديل قبل تطبيقه؛ ويرفضه <code>preventDefault()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>historyGroupMs</code></td>
+      <td><code>number</code></td>
+      <td><code>1000</code></td>
+      <td>تبقى الكتابة والحذف خطوة تراجع واحدة ما دام لا يمرّ بين تعديلين أكثر من هذا، بوحدة ms.</td>
+    </tr>
+    <tr>
+      <td><code>historyLimit</code></td>
+      <td><code>number</code></td>
+      <td><code>500</code></td>
+      <td>عدد خطوات التراجع المحفوظة.</td>
+    </tr>
+  </tbody>
+</table>
+
+### مقبض `PageEditor`
+
+<table>
+  <thead>
+    <tr>
+      <th>العضو</th>
+      <th>النوع أو الجواب</th>
+      <th>ما هو أو ما يفعله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td><code>PostextViewer</code></td>
+      <td>العارض الذي فيه الصفحات: تكبيره وطبقاته وأحداثه.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>النص كما هو الآن، وقد يسبق الصفحات بتعديل.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>التحديد في <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>، <code>canRedo</code></td>
+      <td><code>boolean</code></td>
+      <td>هل توجد خطوة للتراجع أو للإعادة.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown, options?: &#123; selection?: CaretInput | number | null; history?: 'reset' | 'keep' &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>تستبدل النص. ويبدأ السجلّ من جديد، ما لم تسجّل <code>history: 'keep'</code> التغيير خطوةً.</td>
+    </tr>
+    <tr>
+      <td><code>setConfig(config, resources?)</code></td>
+      <td><code>void</code></td>
+      <td>تصفّ النص نفسه من جديد بتصميم آخر أو موارد أخرى.</td>
+    </tr>
+    <tr>
+      <td><code>apply(edit)</code></td>
+      <td><code>boolean</code></td>
+      <td>تطبّق تعديلًا كأن الشخص أجراه (زرّ العريض في شريط أدوات: <code>&#123; inputType: 'formatBold' &#125;</code>)؛ ومن دون <code>range</code>، على التحديد. وfalse حين لا يغيّر شيئًا.</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code>، <code>redo()</code></td>
+      <td><code>boolean</code></td>
+      <td>خطوة إلى الخلف أو إلى الأمام؛ وfalse حين لا توجد خطوة.</td>
+    </tr>
+    <tr>
+      <td><code>settled()</code></td>
+      <td><code>Promise&lt;void&gt;</code></td>
+      <td>يتحقّق حين تعرض الصفحات النص كما هو الآن.</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>تضيف معالجًا لأحد أحداث <code>PageEditorEvents</code>.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td><code>void</code></td>
+      <td>تدمّر العارض، والعامل حين يكون عامل المحرّر نفسه.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `PageEditorEvents` و`PageEditorChange`
+
+<table>
+  <thead>
+    <tr>
+      <th>الحدث</th>
+      <th>متى</th>
+      <th>ما يحمله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>change</code></td>
+      <td>تغيّر النص: تعديل، أو تراجع أو إعادة، أو <code>setMarkdown</code>. ويُطلق قبل إخراجه.</td>
+      <td><code>PageEditorChange</code></td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td>تعرض الصفحات النص: بعد كل إخراج يلحق به. اكتب في DOM صفحة النظام المضيف هنا، لا عند <code>change</code>.</td>
+      <td><code>&#123; document: VDTDocument; markdown: string &#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>فشل إخراج؛ ويبقى النص، ويُخرجه التعديل التالي من جديد.</td>
+      <td><code>&#123; error: unknown &#125;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>حقل <code>PageEditorChange</code></th>
+      <th>النوع</th>
+      <th>معناه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>النص بعد التغيير.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>التحديد بعده.</td>
+    </tr>
+    <tr>
+      <td><code>inputType</code></td>
+      <td><code>string</code></td>
+      <td>ما غيّره: اسم نوع الإدخال، أو <code>historyUndo</code>، أو <code>historyRedo</code>، أو <code>set</code> لـ<code>setMarkdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>map</code></td>
+      <td><code>OffsetMap</code></td>
+      <td>أين ذهبت إزاحات النص السابق، لـ<code>mapOffset</code> من <code>postext/annotate</code>: التعليقات، والمراسي، ومؤشرات الكتابة الأخرى.</td>
+    </tr>
+  </tbody>
+</table>
+
+### المكوّن `<PageEditor>`
+
+يصدّر `postext-viewer/editor/react` المكوّن `PageEditor`، ومرجعه هو مقبض
+`PageEditor` (و`null` إلى أن يُعرض الإخراج الأول). خصائصه، `PageEditorProps`،
+هي كل خيارات `PageEditorOptions`، ومعها:
+
+<table>
+  <thead>
+    <tr>
+      <th>الخاصية</th>
+      <th>النوع</th>
+      <th>معناها</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>className</code>، <code>style</code></td>
+      <td><code>string</code>، <code>CSSProperties</code></td>
+      <td>على عنصر <code>div</code> الحاوي، وله <code>position: relative</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onChange</code></td>
+      <td><code>(change: PageEditorChange) =&gt; void</code></td>
+      <td>الحدث <code>change</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onLayout</code></td>
+      <td><code>(event: &#123; document, markdown &#125;) =&gt; void</code></td>
+      <td>الحدث <code>layout</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onError</code></td>
+      <td><code>(event: &#123; error: unknown &#125;) =&gt; void</code></td>
+      <td>الحدث <code>error</code>، وفشل إنشاء المحرّر.</td>
+    </tr>
+    <tr>
+      <td><code>onReady</code></td>
+      <td><code>(editor: PageEditor) =&gt; void</code></td>
+      <td>أُنشئ المحرّر وأُخرجت صفحاته الأولى.</td>
+    </tr>
+  </tbody>
+</table>
+
+الخاصية `markdown` التي تختلف عن نص المحرّر تستبدله (ويبدأ السجلّ من جديد)؛
+فأبقِ الخاصية متوافقة معه انطلاقًا من `onChange`. و`config` أو `resources`
+الجديدة تذهب إلى `setConfig`. وتُقرأ الخيارات الأخرى مرة واحدة، حين يُنشأ
+المحرّر.
+
+## postext-viewer/markdown
+
+```ts
+applyEdit(markdown: string, edit: MarkdownEdit, options?: ApplyEditOptions): AppliedEdit | null
+escapeText(text: string): string
+escapeLine(text: string): string
+```
+
+تكتب `applyEdit` تعديلًا في Markdown فصل، كما يفهمه معالج النصوص. وتجيب
+بـ`null` حين لا يغيّر التعديل شيئًا: Backspace في أول النص، أو إدخال ليس
+تغييرًا في النص، مثل `historyUndo`. وهي دالة خالصة لا تحتاج إلى متصفح.
+وتكتب `escapeText` نصًا بصيغة Markdown تُقرأ ذلك النص نفسه داخل سطر؛ وتكتب
+`escapeLine` سطرًا فقرةً قائمة بذاتها، مع تهريب العلامة التي يبدأ بها أيضًا.
+وفي [التحرير على
+الصفحة](/ar/docs/integration-editing#التعديلات-في-markdown-applyedit) أمثلة.
+
+<table>
+  <thead>
+    <tr>
+      <th>نوع الإدخال</th>
+      <th>ما تفعله <code>applyEdit</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>insertText</code>، <code>insertReplacementText</code>، <code>insertFromPaste</code>، <code>insertFromDrop</code>، <code>insertFromYank</code>، <code>insertCompositionText</code>، <code>insertFromComposition</code></td>
+      <td>تستبدل النطاق بالنص، مهرَّبًا حيث كان Markdown سيقرأ صياغة (ما لم يكن <code>syntax: 'markdown'</code>). وكل نهاية سطر في نص ملصوق تُعامَل كضغطة Enter.</td>
+    </tr>
+    <tr>
+      <td><code>insertParagraph</code></td>
+      <td>تقسم الفقرة اثنتين؛ وفي قائمة تفتح البند التالي، والبند الفارغ يخرج من القائمة؛ ويحتفظ العنوان بما قبل مؤشر الكتابة؛ والفقرة الفارغة التي تنهي صندوقًا تخرج منه.</td>
+    </tr>
+    <tr>
+      <td><code>insertLineBreak</code></td>
+      <td>فاصل سطر يبقى داخل الكتلة.</td>
+    </tr>
+    <tr>
+      <td><code>deleteContentBackward</code>، <code>deleteContentForward</code>، <code>deleteWordBackward</code>، <code>deleteWordForward</code>، <code>deleteSoftLineBackward</code>، <code>deleteSoftLineForward</code>، <code>deleteHardLineBackward</code>، <code>deleteHardLineForward</code>، <code>deleteContent</code>، <code>deleteByCut</code>، <code>deleteByDrag</code></td>
+      <td>تزيل النطاق، وتبقى العلامات حوله مغلقة، وتضمّ ما بقي من كتلته الأخيرة إلى كتلته الأولى. والنطاق الذي هو مؤشر الكتابة وحده يأخذ الوحدة التي يسمّيها نوع الإدخال. وBackspace الذي لا يأخذ نصًا يحوّل بند القائمة أو العنوان أو الاقتباس إلى فقرة، ثم يضمّها إلى الكتلة التي قبلها.</td>
+    </tr>
+    <tr>
+      <td><code>formatBold</code>، <code>formatItalic</code></td>
+      <td>تضع العلامة على النطاق، أو تنزعها حين يحملها النطاق كله.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>النوع والحقل</th>
+      <th>النوع</th>
+      <th>معناه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>MarkdownEdit.inputType</code></td>
+      <td><code>string</code></td>
+      <td>اسم نوع الإدخال، كما أعلاه.</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.range</code></td>
+      <td><code>TextRange</code></td>
+      <td>ما يستبدله التعديل من Markdown.</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.text</code></td>
+      <td><code>string</code> (اختياري)</td>
+      <td>النص المكتوب أو المركَّب أو الملصوق.</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.dataTransfer</code></td>
+      <td><code>Pick&lt;DataTransfer, 'getData'&gt; | null</code> (اختياري)</td>
+      <td>يُقرأ منه <code>text/plain</code> حين يغيب <code>text</code>.</td>
+    </tr>
+    <tr>
+      <td><code>ApplyEditOptions.syntax</code></td>
+      <td><code>'text' | 'markdown'</code></td>
+      <td><code>'text'</code> (الافتراضي): يُهرَّب النص المكتوب ليُقرأ كما كُتب. <code>'markdown'</code>: يُكتب كما يأتي.</td>
+    </tr>
+    <tr>
+      <td><code>ApplyEditOptions.parse</code></td>
+      <td><code>Omit&lt;ParseOptions, 'editing'&gt;</code></td>
+      <td>كيف يقرأ إخراج النظام المضيف Markdown (<code>fences</code>، <code>indentedCode</code>، <code>scores</code>، <code>plusUnderline</code>).</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.markdown</code></td>
+      <td><code>string</code></td>
+      <td>Markdown بعد التعديل.</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.selection</code></td>
+      <td><code>&#123; anchor: number; focus: number; affinity: CaretAffinity &#125;</code></td>
+      <td>حيث يقف مؤشر الكتابة بعده، كما يأخذه <code>caret</code> في <code>setDocument</code>.</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.edits</code></td>
+      <td><code>TextEdit[]</code></td>
+      <td>التغيير في هيئة استبدالات في Markdown السابق، بالترتيب.</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.map</code></td>
+      <td><code>OffsetMap</code></td>
+      <td>أين ذهبت إزاحات Markdown السابق، لـ<code>mapOffset</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+## السجلّ
+
+```ts
+createHistory(options?: { groupMs?: number; limit?: number }): History
+groupOf(inputType: string): string | null
+```
+
+يصدّر `postext-viewer/editor` السجلّ الذي يستعمله محرّر الصفحة، لنظام مضيف
+يطبّق التعديلات بنفسه ويريد التراجع نفسه. وهو خالص: النظام المضيف يمرّر
+الوقت.
+
+```js
+import { applyEdit } from 'postext-viewer/markdown';
+import { createHistory } from 'postext-viewer/editor';
+
+const history = createHistory({ groupMs: 1000, limit: 500 });
+
+viewer.on('edit', (e) => {
+  if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
+    const state = e.inputType === 'historyUndo' ? history.undo() : history.redo();
+    if (state) show(state.markdown, state.selection); // إعادة الإخراج الخاصة بالنظام المضيف
+    return;
+  }
+  const done = applyEdit(markdown, e);
+  if (!done) return;
+  history.push({ markdown, selection: viewer.caret }, { markdown: done.markdown, selection: done.selection }, e.inputType, performance.now());
+  show(done.markdown, done.selection);
+});
+viewer.on('caretchange', ({ source }) => { if (source !== 'api') history.seal(); });
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>العضو</th>
+      <th>النوع أو الجواب</th>
+      <th>ما يفعله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>push(before, after, inputType, now)</code></td>
+      <td><code>void</code></td>
+      <td>يسجّل تغييرًا من <code>HistoryState</code> إلى أخرى. و<code>now</code> زمن بوحدة ms.</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code></td>
+      <td><code>HistoryState | null</code></td>
+      <td>الحالة التي يُرجع إليها؛ و<code>null</code> حين لا توجد.</td>
+    </tr>
+    <tr>
+      <td><code>redo()</code></td>
+      <td><code>HistoryState | null</code></td>
+      <td>الحالة التي تركها التراجع؛ و<code>null</code> حين لم يُتراجع عن شيء.</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>، <code>canRedo</code></td>
+      <td><code>boolean</code></td>
+      <td>هل توجد خطوة.</td>
+    </tr>
+    <tr>
+      <td><code>seal()</code></td>
+      <td><code>void</code></td>
+      <td>يبدأ التغيير التالي خطوة خاصة به: حُرّك مؤشر الكتابة، أو ضُبط النص من الخارج.</td>
+    </tr>
+    <tr>
+      <td><code>clear()</code></td>
+      <td><code>void</code></td>
+      <td>ينسى كل الخطوات.</td>
+    </tr>
+  </tbody>
+</table>
+
+`HistoryState` هو `{ markdown: string; selection: ViewerCaret | null }`.
+
+تسمّي `groupOf` نوع الخطوة التي ينضمّ إليها نوع الإدخال: `insertText` هو
+`'type'`، و`insertCompositionText` و`insertFromComposition` هما
+`'compose'`، و`deleteContentBackward` هو `'back'`، و`deleteContentForward`
+هو `'forward'`، وأي نوع إدخال آخر هو `null`، أي خطوة قائمة بذاتها. وينضمّ
+التغيير إلى الخطوة الأخيرة حين يكون للاثنين النوع نفسه، ويبدأ من النص ومؤشر
+الكتابة اللذين تركتهما الخطوة الأخيرة، ولم يُتراجع عن شيء منذئذ، ولم يمرّ
+منذ التغيير الأخير أكثر من `groupMs` (1000). وينضمّ التركيب مهما طال،
+وتنهي `insertFromComposition` خطوته. والتركيب الذي ينتهي على النص الذي بدأ
+منه لا يترك خطوة. والتراجع يُغلق الخطوة التي رجع عبرها. وبعد `limit` (500،
+وعلى الأقل 1) خطوة تذهب الأقدم.
+
+## الأنواع
+
+كل نوع مصدَّر، بحسب المدخل («الرئيسي» هو `postext-viewer`). والأنواع الآتية
+من `postext` (`TextRange`، `TextRect`، `CaretLine`، `CaretAffinity`،
+`VDTDocument`، `VDTPage`، `RenderPageOptions`، `TextGeometryOptions`،
+`LayoutAheadPaint`، `PostextConfig`، `PostextContent`، `Resource`،
+`ParseOptions`، `PrepareFontsOptions`) ومن `postext/annotate` (`Annotation`،
+`AnnotationKind`، `AnnotationLayoutOptions`، `OffsetMap`، `TextEdit`) موصوفة
+في [النص على الصفحة](/ar/docs/integration-geometry) و[المراسي
+والتعديلات](/ar/docs/integration-anchors) و[علامات
+التعليق](/ar/docs/integration-marks)؛ ويأتي `LayoutWorkerHandle` من
+`postext/worker`.
+
+<table>
+  <thead>
+    <tr>
+      <th>النوع</th>
+      <th>المدخل</th>
+      <th>ما هو</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>PostextViewer</code></td><td>الرئيسي</td><td>مقبض العارض.</td></tr>
+    <tr><td><code>ViewerOptions</code>، <code>ViewerLiveOptions</code>، <code>ViewerEditOptions</code></td><td>الرئيسي</td><td>ما تأخذه <code>createViewer</code> و<code>setOptions</code>؛ وخيارات التحرير.</td></tr>
+    <tr><td><code>ViewerEditing</code></td><td>الرئيسي</td><td><code>editable</code> و<code>setPendingSelection</code> في المقبض.</td></tr>
+    <tr><td><code>ViewerZoom</code></td><td>الرئيسي</td><td><code>number | 'fit-width' | 'fit-page'</code>.</td></tr>
+    <tr><td><code>ViewerLayer</code>، <code>LayerPageInfo</code></td><td>الرئيسي</td><td>طبقة النظام المضيف وما يُقال لها.</td></tr>
+    <tr><td><code>ViewerLabels</code></td><td>الرئيسي</td><td>التسميات، وكل مفاتيحها حاضرة.</td></tr>
+    <tr><td><code>ViewerEvents</code>، <code>ViewerEditEvents</code></td><td>الرئيسي</td><td>أسماء الأحداث وما يحمله كل منها.</td></tr>
+    <tr><td><code>ViewerPointerEvent</code>، <code>ViewerPressEvent</code>، <code>ViewerDoubleClickEvent</code></td><td>الرئيسي</td><td>ما تحمله أحداث المؤشر.</td></tr>
+    <tr><td><code>ViewerCancelable</code></td><td>الرئيسي</td><td><code>preventDefault()</code> و<code>defaultPrevented</code>.</td></tr>
+    <tr><td><code>ViewerSelectionEvent</code>، <code>ViewerSelectionRequest</code></td><td>الرئيسي</td><td>ما تحمله أحداث التحديد.</td></tr>
+    <tr><td><code>ViewerSource</code></td><td>الرئيسي</td><td><code>'pointer' | 'keyboard' | 'api'</code>.</td></tr>
+    <tr><td><code>ViewerCaret</code></td><td>الرئيسي</td><td><code>&#123; anchor: number; focus: number; affinity: CaretAffinity &#125;</code>.</td></tr>
+    <tr><td><code>CaretInput</code></td><td>الرئيسي</td><td><code>&#123; anchor?: number; focus: number; affinity?: CaretAffinity &#125;</code>: الطرف الثابت هو الطرف المتحرّك حين يغيب، والانحياز <code>'downstream'</code>.</td></tr>
+    <tr><td><code>ViewerCaretEvent</code></td><td>الرئيسي</td><td>ما يحمله <code>caretchange</code>.</td></tr>
+    <tr><td><code>ViewerDocumentEvent</code>، <code>SetDocumentOptions</code></td><td>الرئيسي</td><td>إخراج جديد وما فعله.</td></tr>
+    <tr><td><code>RevealOptions</code></td><td>الرئيسي</td><td>كيف تمرّر دوال الإظهار.</td></tr>
+    <tr><td><code>ViewerScrollPosition</code>، <code>ViewerScrollEvent</code></td><td>الرئيسي</td><td>أين العرض.</td></tr>
+    <tr><td><code>ViewerZoomSource</code></td><td>الرئيسي</td><td><code>'keyboard' | 'wheel' | 'api' | 'resize'</code>.</td></tr>
+    <tr><td><code>ViewerErrorEvent</code></td><td>الرئيسي</td><td>ما يحمله <code>error</code>.</td></tr>
+    <tr><td><code>ViewerEditEvent</code></td><td>الرئيسي</td><td>ما يحمله <code>edit</code>.</td></tr>
+    <tr><td><code>PostextViewerProps</code></td><td><code>/react</code></td><td>خصائص المكوّن.</td></tr>
+    <tr><td><code>PageEditor</code>، <code>PageEditorOptions</code>، <code>PageEditorChange</code>، <code>PageEditorEvents</code></td><td><code>/editor</code></td><td>محرّر الصفحة.</td></tr>
+    <tr><td><code>History</code>، <code>HistoryState</code></td><td><code>/editor</code></td><td>السجلّ.</td></tr>
+    <tr><td><code>PageEditorProps</code></td><td><code>/editor/react</code></td><td>خصائص المكوّن.</td></tr>
+    <tr><td><code>MarkdownEdit</code>، <code>ApplyEditOptions</code>، <code>AppliedEdit</code></td><td><code>/markdown</code></td><td>ما تأخذه <code>applyEdit</code> وما تجيب به.</td></tr>
+  </tbody>
+</table>

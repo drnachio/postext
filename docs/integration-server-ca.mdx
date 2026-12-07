@@ -1,0 +1,441 @@
+{/* docs/integration-server-ca.mdx */}
+
+export const metadata = {
+  title: 'Integració: servidor i cadenes de processament',
+  sidebarTitle: 'Servidor i cadenes de processament',
+  description: "Postext fora del navegador: maquetar capítols a Node amb @napi-rs/canvas, imatges de pàgina amb les marques del sistema pintades a sobre o superposades amb annotationsSvg, un PDF de comentaris, exportacions a PDF, EPUB, Word i InDesign des dels paquets npm, la línia d'ordres postext amb --json i els seus embolcalls de Python i Rust, postext check i info en una cadena de processament, paquets amb els seus registres de paginació, i unir parts",
+  lang: 'ca',
+  lastUpdated: '2026-12-07',
+  readingTime: '18 min',
+  order: 67,
+  parent: 'integration',
+  plainSummary: "Aquesta pàgina és per a desenvolupadors que fan els fitxers d'un llibre en un servidor en lloc de fer-los en una pàgina web. Mostra com maquetar un capítol al servidor i desar imatges de les seves pàgines, amb les correccions i les notes del sistema de continguts dibuixades a sobre. Mostra com fer el PDF, el llibre electrònic, el fitxer de Word i el d'InDesign a partir del mateix llibre. Explica el programa postext, que fa el mateix des d'un terminal o un script, i com es pot aturar una compilació quan el llibre té un problema.",
+};
+
+# Servidor i cadenes de processament
+
+**El motor funciona a Node igual que en un navegador. Una cadena de processament de continguts maqueta capítols, pinta imatges de pàgina amb les seves pròpies marques, escriu els fitxers d'impremta i de llibre electrònic, i atura una compilació quan `postext check` troba un problema.**
+
+Hi ha dues maneres de fer funcionar Postext fora d'un navegador:
+
+- **Les biblioteques a Node.** `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` i `postext-idml` funcionen a Node (i a Bun i Deno) un cop el motor té un canvas amb què mesurar el text. Un script del sistema llegeix els seus propis registres, maqueta els capítols i escriu el que necessita: imatges de pàgina amb marques, un PDF, un informe.
+- **La línia d'ordres `postext`.** Un executable per sistema, amb el motor, els generadors, el pintor de pàgines i les fonts per defecte a dins. Llegeix un paquet `.postext`, una carpeta de llibre o Markdown solt, escriu PDF, HTML, EPUB, imatges de pàgina, Word i IDML, revisa un llibre i respon en JSON. Els paquets de Python i Rust fan funcionar el mateix executable.
+
+<table>
+  <thead>
+    <tr>
+      <th>La cadena necessita</th>
+      <th>Fes servir</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Imatges de pàgina amb les marques del sistema, un informe de proves, un PDF de comentaris</td>
+      <td>Node: <a href="#imatges-de-pàgina-amb-marques">Imatges de pàgina amb marques</a></td>
+    </tr>
+    <tr>
+      <td>El PDF, l'EPUB, el fitxer de Word o l'IDML del llibre, a partir d'un paquet o d'una carpeta</td>
+      <td>La línia d'ordres (<code>postext build</code>), o els paquets npm a Node quan el sistema té el llibre en registres propis</td>
+    </tr>
+    <tr>
+      <td>Una compilació que falla quan el llibre té un problema</td>
+      <td><code>postext check --strict --json</code></td>
+    </tr>
+    <tr>
+      <td>Un servei en Python o en Rust</td>
+      <td><code>pip install postext</code>, <code>cargo add postext</code>: la línia d'ordres des del codi</td>
+    </tr>
+    <tr>
+      <td>Capítols fets per separat, units en un sol llibre</td>
+      <td><code>postext join</code>, o <code>joinBundleFiles</code> de <code>postext/bundle</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Totes dues maneres maqueten un llibre com ho fan el [Sandbox](/ca/sandbox) i el [visor de pàgines](/ca/docs/integration-viewer), de manera que un rang del Markdown desat pel sistema assenyala les mateixes paraules a totes les sortides. Com es maqueta un llibre al navegador s'explica a [Carregar llibres](/ca/docs/integration-books).
+
+## Node
+
+```sh
+npm install postext postext-pdf @napi-rs/canvas
+```
+
+El motor mesura el text en un `OffscreenCanvas`. Node no en té cap, així que cal donar-n'hi un abans de la primera crida de `build`. `@napi-rs/canvas` és Skia, el pintor que fa servir la línia d'ordres (la versió 1.0.13 a postext 1.112.0):
+
+```js
+import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
+
+globalThis.OffscreenCanvas = class {
+  constructor(width, height) {
+    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
+  }
+};
+globalThis.Path2D ??= Path2D;
+globalThis.DOMMatrix ??= DOMMatrix;
+globalThis.ImageData ??= ImageData;
+```
+
+El motor crea el seu context de mesura la primera vegada que mesura, de manera que aquestes línies només s'han d'executar abans del primer `buildDocument`, no abans de les importacions.
+
+**Fonts.** Skia mesura amb les cares que té registrades. Registra cada cara amb què el llibre compon text, amb el nom de família que fa servir la configuració, amb `GlobalFonts.register(bytes, family)` o `GlobalFonts.registerFromPath(path, family)`:
+
+- Skia llegeix TrueType i OpenType. Descodifica abans una cara WOFF2 amb el `decompressWoff2` de `postext-pdf`.
+- `@napi-rs/canvas` també carrega les fonts instal·lades a la màquina, tret que la variable d'entorn `DISABLE_SYSTEM_FONTS_LOAD` estigui definida quan s'importa. La línia d'ordres la defineix, perquè un llibre es parteixi igual a qualsevol màquina. Defineix-la tu també (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`), i una família que l'script ha oblidat apareixerà com una font de reserva en lloc d'una font que per casualitat està instal·lada en un servidor.
+- Skia pren el pes i la inclinació d'una cara del mateix fitxer, mentre que un navegador els pren de la regla `@font-face`. Un fitxer amb uns indicadors que no coincideixen amb la cara que representa es registra com una altra cara. La línia d'ordres escriu una còpia corregida d'aquest fitxer; un script ha de donar el fitxer correcte.
+- Skia només llegeix un pes en l'abreviatura `font` quan és una centena exacta. Una configuració que fixa un pes com 450 o 550 es mesura malament en un script de Node sense més; la línia d'ordres reescriu aquests pesos abans que Skia els vegi.
+- Un [estil de xifres](/ca/docs/configuration-fonts-colors-viewers#estils-de-xifres) compon el seu text en una família de funcionalitats (`EB Garamond@onum`). Skia no aplica cap funcionalitat OpenType: registra una còpia de la cara feta amb `freezeFontFeatures(bytes, features)` amb el nom de la família de funcionalitats.
+
+**Imatges.** El renderitzador de canvas pinta una imatge a partir de la imatge registrada per al seu `fileId`. Descodifica cada fitxer amb el `loadImage` de `@napi-rs/canvas` i registra'l amb `registerResourceImage(fileId, image, { vector })`. Una imatge sense res registrat es pinta com un marcador de posició i es comunica com a `missingImage` a `onWarning`. Per a un llibre imprès en una sola tinta, `diagramInkHex(config)` (a `postext/bundle`) retorna la tinta, o `null` quan la configuració no ho demana; torna a acolorir el codi de cada SVG amb `applySingleInkToSvg(svgText, ink)` abans de descodificar-lo, com fa la línia d'ordres. El renderitzador d'SVG de Skia no és el d'un navegador, i la línia d'ordres evita algunes de les seves diferències: per a un llibre amb moltes figures SVG, compara una pàgina amb `postext image` abans de confiar en un script.
+
+**El que necessita un navegador.** `renderPage` crea el seu canvas amb `document.createElement`; a Node, passa un canvas de Skia a `renderPageToCanvas`. `loadBundleFonts` i `registerBundleImages` carreguen al conjunt de fonts de la pàgina i descodifiquen amb els descodificadors d'imatge del navegador; a Node, registra les `fonts` i les imatges del paquet a Skia com s'ha explicat. `prepareFonts` no fa res on no hi ha conjunt de fonts, i dona totes les cares per carregades. El worker de maquetació és per a una pàgina que ha de continuar responent: un servidor crida `buildDocument` directament.
+
+**Un capítol o el llibre sencer.** `buildDocument({ markdown, resources }, config)` maqueta un capítol tot sol: les seves pàgines es numeren des de l'1 i els seus comptadors comencen a zero. `buildBundle(bundle)` maqueta els capítols en ordre, cadascun continuant l'anterior (números de pàgina, comptadors d'encapçalaments i de figures, paritat de pàgina), i retorna un document per capítol. Fes servir el segon quan les imatges han de mostrar els folis del llibre imprès. L'opció `--chapters` de la línia d'ordres maqueta els capítols tot sols, com fa `buildDocument`.
+
+## Imatges de pàgina amb marques
+
+Un informe de proves, un correu de revisió i un PDF de comentaris comencen tots igual: les pàgines del capítol com a imatges, i les marques del sistema a sobre. Les marques són registres del sistema. Postext les col·loca damunt de les línies i les pinta; no sap qui les ha fet ni què se n'ha fet (vegeu [Marques d'anotació](/ca/docs/integration-marks)).
+
+Aquest script llegeix un paquet `.postext` i un fitxer JSON amb les marques del sistema, cadascuna desada amb una [àncora de text](/ca/docs/integration-anchors), i escriu un PNG per pàgina del primer capítol amb les marques pintades a sobre:
+
+```js
+// marked-pages.mjs
+// DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
+import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
+import { decompressWoff2 } from 'postext-pdf';
+
+const [bookPath, marksPath, outDir] = process.argv.slice(2);
+
+// 1. Un canvas per al motor, abans del primer build.
+globalThis.OffscreenCanvas = class {
+  constructor(width, height) {
+    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
+  }
+};
+globalThis.Path2D ??= Path2D;
+globalThis.DOMMatrix ??= DOMMatrix;
+globalThis.ImageData ??= ImageData;
+
+// 2. El llibre, les seves cares i les seves imatges.
+const bundle = await openBundle(await readFile(bookPath));
+for (const face of bundle.fonts) {
+  const bytes = new Uint8Array(face.bytes);
+  const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;
+  GlobalFonts.register(Buffer.from(sfnt), face.family);
+}
+GlobalFonts.registerFromPath('fonts/OpenSans-Regular.ttf', 'Open Sans'); // el text de les mateixes marques
+for (const r of bundle.resources) {
+  const fileId = r.kind === 'bitmap' ? r.bitmap?.fileId : r.kind === 'svg' ? r.svg?.fileId : undefined;
+  const bytes = fileId ? bundle.files.get(fileId) : undefined;
+  if (bytes) registerResourceImage(fileId, await loadImage(Buffer.from(bytes)), { vector: r.kind === 'svg' });
+}
+
+// 3. Un capítol, maquetat tot sol.
+const chapter = bundle.chapters[0];
+const doc = buildDocument({ markdown: chapter.markdown, resources: bundle.resources }, bundle.config);
+
+// 4. Les marques del sistema, retrobades en el text d'avui.
+const stored = JSON.parse(await readFile(marksPath, 'utf8')); // [{ id, kind, anchor, text?, label? }]
+const marks = [];
+for (const m of stored) {
+  const found = resolveAnchor(chapter.markdown, m.anchor);
+  if (found.status !== 'exact' && found.status !== 'moved') continue; // ambigua o òrfena: llista-la a part
+  marks.push({ id: m.id, kind: m.kind, range: { start: found.start, end: found.end }, text: m.text, label: m.label });
+}
+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Open Sans' });
+
+// 5. Un PNG per pàgina a 150 ppp, amb les marques pintades damunt de la pàgina.
+const scale = 150 / (doc.config.page.dpi || 300);
+await mkdir(outDir, { recursive: true });
+for (const page of doc.pages) {
+  const canvas = createCanvas(1, 1);
+  renderPageToCanvas(page, doc, canvas, { scale, onWarning: (w) => console.warn(`${w.kind}: ${w.fileId}`) });
+  paintAnnotations(canvas.getContext('2d'), shapes, { pageIndex: page.index, scale });
+  await writeFile(`${outDir}/page-${page.index + 1}.png`, await canvas.encode('png'));
+}
+```
+
+- `renderPageToCanvas` dona al canvas la mida de la pàgina multiplicada per `scale`. `scale` són píxels del mapa de bits per píxel de pàgina, i un píxel de pàgina és un punt a la resolució `page.dpi` de la configuració (300 per defecte), de manera que `150 / dpi` dona una imatge de 150 ppp.
+- `paintAnnotations` pinta en un context l'origen del qual és la cantonada superior esquerra de la pàgina, en px de pàgina multiplicats per `scale`, i deixa el context com l'ha trobat. Pinta primer la pàgina i després les marques.
+- Les etiquetes de les marques (una substitució, una inserció, la bandera d'una nota) es componen en `fontFamily`, `system-ui, sans-serif` per defecte. Amb les fonts del sistema desactivades, registra també aquesta família, o les etiquetes no tindran glifs.
+- L'script maqueta el capítol tal com el van veure els editors del sistema. El rang d'una marca compta en el fitxer Markdown del capítol, front matter inclòs, així que passa el fitxer tal com està desat.
+
+### Marques com a SVG sobre imatges
+
+Quan les pàgines ja existeixen com a imatges (de `postext images`, d'una memòria cau de pàgines, del pas anterior sense les marques), `annotationsSvg` escriu les marques d'una pàgina com un SVG per superposar-lo a la seva imatge. L'SVG té la mida de la pàgina en px de pàgina i un `viewBox`, de manera que s'escala amb la imatge que té a sota:
+
+```js
+import { annotationsSvg } from 'postext/annotate';
+
+let html = '';
+for (const page of doc.pages) {
+  const svg = annotationsSvg(shapes, page, { pageIndex: page.index });
+  html += `<figure style="position:relative;margin:0 0 24px">
+    <img src="page-${page.index + 1}.png" alt="Pàgina ${page.index + 1}" style="display:block;width:100%">
+    <div class="marks" style="position:absolute;inset:0">${svg}</div>
+  </figure>`;
+}
+// El full d'estils propi del sistema: .marks svg { width: 100%; height: 100%; }
+```
+
+Cada marca és un `<g data-annotation="…" data-kind="…">`, de manera que l'informe pot enllaçar una llista de comentaris amb les seves marques, i el CSS els pot donar estil. El text d'una substitució o d'una nota s'escapa a l'SVG. Les imatges han de sortir de la mateixa maquetació que les formes: un capítol maquetat tot sol (`buildDocument`, `postext images --chapters`) o dins del seu llibre (`buildBundle`, `postext images` sobre el llibre sencer). Molts clients de correu no mostren SVG en línia; per a un correu, envia el PNG amb les marques pintades, com a l'script. La recepta del Receptari [Marques com a SVG sobre imatges de pàgina, per a un informe](/ca/cookbook/marks-as-svg-over-pages) construeix un informe així.
+
+### Un PDF de comentaris
+
+`postext-pdf` escriu el llibre i no dibuixa cap marca d'anotació. Un PDF de comentaris són les imatges de pàgina marcades, una per pàgina del PDF, ajuntades amb la biblioteca de PDF que el sistema ja fa servir. Amb `pdf-lib`:
+
+```js
+import { readFile, writeFile } from 'node:fs/promises';
+import { PDFDocument } from 'pdf-lib';
+
+const pdf = await PDFDocument.create();
+const dpi = doc.config.page.dpi || 300;
+for (const page of doc.pages) {
+  const image = await pdf.embedPng(await readFile(`out/page-${page.index + 1}.png`));
+  const width = (page.width * 72) / dpi; // de px de pàgina a punts PDF
+  const height = (page.height * 72) / dpi;
+  pdf.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
+}
+await writeFile('comments.pdf', await pdf.save());
+```
+
+Les pàgines són imatges, de manera que el PDF no té text per cercar ni seleccionar. Per a una llista dels comentaris amb les seves paraules, escriu-la després de les pàgines a partir dels registres del sistema, o imprimeix l'informe HTML d'abans amb un navegador sense interfície.
+
+## Exportacions
+
+Tots els generadors prenen els documents maquetats, un per capítol, de manera que els fitxers d'un llibre surten d'una sola maquetació.
+
+<table>
+  <thead>
+    <tr>
+      <th>Sortida</th>
+      <th>A Node</th>
+      <th>Línia d'ordres</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PDF</td>
+      <td><code>renderToPdf(docs, &#123; fontProvider, resourceBytes &#125;)</code>, de <code>postext-pdf</code></td>
+      <td><code>postext pdf</code></td>
+    </tr>
+    <tr>
+      <td>EPUB 3</td>
+      <td><code>renderToEpub(docs, &#123; layout, metadata, fonts, resourceBytes &#125;)</code>, de <code>postext-epub</code></td>
+      <td><code>postext epub</code></td>
+    </tr>
+    <tr>
+      <td>Word</td>
+      <td><code>semanticDocx</code>, <code>facsimileDocx</code>, de <code>postext/word</code></td>
+      <td><code>postext docx</code></td>
+    </tr>
+    <tr>
+      <td>InDesign (IDML)</td>
+      <td><code>idmlDocument(&#123; docs, resourceBytes &#125;)</code>, de <code>postext-idml</code></td>
+      <td><code>postext idml</code></td>
+    </tr>
+    <tr>
+      <td>Pàgines HTML</td>
+      <td><code>renderToHtml</code>, de <code>postext</code></td>
+      <td><code>postext html</code></td>
+    </tr>
+    <tr>
+      <td>Imatges de pàgina</td>
+      <td><code>renderPageToCanvas</code> sobre un canvas de Skia</td>
+      <td><code>postext image</code>, <code>postext images</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Un PDF i un EPUB d'un paquet, a Node, després del canvas i les fonts de l'apartat [Node](#node):
+
+```js
+import { readFile, writeFile } from 'node:fs/promises';
+import { buildBundle, bundleFontProvider, bundlePreviewBytes, bundleResourceBytes, openBundle } from 'postext';
+import { decompressWoff2, renderToPdf } from 'postext-pdf';
+import { renderToEpub } from 'postext-epub';
+
+const bundle = await openBundle(await readFile('book.postext'));
+const docs = buildBundle(bundle); // un document per capítol, numerats com un llibre
+
+const pdf = await renderToPdf(docs, {
+  fontProvider: bundleFontProvider(bundle, {
+    decodeWoff2: decompressWoff2,
+    // Una família que el paquet no porta: els fitxers propis del sistema.
+    fallback: async (family, weight, style) => new Uint8Array(await readFile(fontFileOf(family, weight, style))),
+  }),
+  resourceBytes: bundleResourceBytes(bundle),
+  previewBytes: bundlePreviewBytes(bundle),
+});
+await writeFile('book.pdf', pdf);
+
+const epub = await renderToEpub(docs, {
+  layout: 'reflowable',
+  metadata: { title: bundle.name, language: bundle.locale },
+  fonts: bundle.fonts.map((f) => ({ family: f.family, weight: f.weight, style: f.style, bytes: new Uint8Array(f.bytes), format: f.format })),
+  resourceBytes: (fileId) => {
+    const bytes = bundle.files.get(fileId);
+    return bytes ? { bytes, mediaType: '' } : undefined;
+  },
+});
+await writeFile('book.epub', epub);
+```
+
+- `fontFileOf` representa la cerca pròpia del sistema d'un fitxer de font. Els valors per defecte de la configuració esmenten famílies que el paquet pot no portar (Open Sans per a alguns encapçalaments i etiquetes); sense un `fallback` per a aquestes, `renderToPdf` s'atura amb `failed to load font(s)` i diu el nom de les cares.
+- Dona al generador de PDF els bytes de les fonts com un `Uint8Array` propi. Un `Buffer` de Node tal com surt de `readFile` va fer fallar el subconjuntador de fonts amb `Index out of range` quan es va comprovar aquesta pàgina; `new Uint8Array(buffer)` en fa una còpia.
+- Les opcions de cada generador són a [Sortida PDF](/ca/docs/configuration-pdf-output), [Llibres EPUB](/ca/docs/configuration-html-folio-epub#llibres-epub-postext-epub), [Documents de Word](/ca/docs/configuration-programmatic-usage#documents-de-word-postextword) i [Paquets d'InDesign](/ca/docs/configuration-programmatic-usage#paquets-dindesign-postext-idml).
+
+**Un paquet a partir dels registres del sistema.** Un sistema que té un Markdown per capítol, una configuració i les seves imatges en una base de dades escriu un `.postext` amb `createBundle({ name, locale, chapters, config, resources, files, mtime })` (vegeu [Crear un paquet](/ca/docs/configuration-bundles#crear-un-paquet)). Amb un `mtime` fix, com ara `new Date(1980, 0, 1)`, la mateixa entrada dona els mateixos bytes, de manera que una cadena de processament pot calcular el resum del fitxer i saltar-se una compilació quan no ha canviat res. `postext pack` dona la mateixa garantia per a una carpeta o per a Markdown solt. `createBundle` i `openBundle` no necessiten el DOM.
+
+## La línia d'ordres
+
+La línia d'ordres és el camí més curt d'un llibre als seus fitxers quan el llibre és un paquet, una carpeta o uns quants fitxers Markdown. Instal·la-la des d'[Homebrew, Scoop o la GitHub Release](/ca/docs/command-line#com-obtenir-lo), o executa-la amb `npx postext-cli`. La seva versió és la de postext: `postext-cli` 1.112.0 porta a dins el motor 1.112.0.
+
+```sh
+# Un llibre sencer, diverses sortides d'una sola maquetació
+postext build book.postext --pdf out/book.pdf --epub out/book.epub --images out/pages --pages 1-4
+
+# Markdown solt de l'exportació del sistema: els capítols en l'ordre donat
+postext pdf 01-intro.md 02-method.md --config design.json --resources pictures/ --fonts fonts/ --name "Quadern de camp" -o notes.pdf
+
+# Un paràmetre canviat per a aquesta execució
+postext pdf book.postext --set page.dpi=150 -o screen.pdf
+```
+
+Totes les ordres admeten `--json`. Imprimeix un objecte JSON a la sortida estàndard quan l'ordre acaba, i tots els missatges van a la sortida d'error estàndard:
+
+```json
+{
+  "ok": true,
+  "command": "check",
+  "version": "1.112.0",
+  "book": { "name": "The Lantern", "id": "the-lantern", "locale": "en", "chapters": 2 },
+  "pages": 2,
+  "contrast": { "level": "AA", "issues": 0, "accepted": 0 },
+  "reflow": [],
+  "check": { "errors": 0, "warnings": 0, "passed": true },
+  "outputs": [],
+  "warnings": [],
+  "timings": { "canvas": 36, "load": 112, "read": 4.4, "fonts": 67.4, "layout": 85.7, "contrast": 0.9, "total": 275 },
+  "exitCode": 0
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Camp</th>
+      <th>Conté</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ok</code>, <code>exitCode</code></td><td>Si l'ordre ha acabat amb el codi 0, i el codi.</td></tr>
+    <tr><td><code>outputs</code></td><td>Un <code>&#123; kind, path, bytes, pages &#125;</code> per fitxer escrit.</td></tr>
+    <tr><td><code>warnings</code></td><td>Un <code>&#123; kind, severity, message, at, page, data &#125;</code> per problema. <code>severity</code> és <code>error</code>, <code>warning</code> o <code>info</code>; <code>at</code> és el fitxer i la línia del capítol (<code>chapters/02-night.md:14</code>); <code>page</code> és la pàgina tal com s'imprimeix.</td></tr>
+    <tr><td><code>timings</code></td><td>Mil·lisegons per pas.</td></tr>
+    <tr><td><code>error</code></td><td>El missatge, quan l'ordre ha fallat.</td></tr>
+    <tr><td><code>check</code>, <code>contrast</code>, <code>preflight</code>, <code>reflow</code></td><td>Només a <code>check</code>: els recomptes i si el llibre ha passat, i els resultats de cada comprovació.</td></tr>
+    <tr><td><code>chapters</code>, <code>resources</code>, <code>fonts</code></td><td>Només a <code>info</code>: els capítols (títol, fitxer, paraules i, amb <code>--pages</code>, pàgines), els recursos per tipus, i cada família tipogràfica amb la seva procedència.</td></tr>
+  </tbody>
+</table>
+
+Els codis de sortida són `0` fet, `1` error, `2` ús incorrecte (una opció desconeguda, una entrada que falta) i `3` quan `check` ha trobat errors, o avisos amb `--strict`. L'informe s'imprimeix sigui quin sigui el codi. L'ordre no espera mai cap entrada. Des de Node:
+
+```js
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const run = promisify(execFile);
+
+/** Executa una ordre de postext i retorna el seu informe JSON, sigui quin sigui el codi de sortida. */
+async function postext(...args) {
+  try {
+    const { stdout } = await run('postext', [...args, '--json'], { maxBuffer: 64 * 1024 * 1024 });
+    return JSON.parse(stdout);
+  } catch (error) {
+    if (typeof error.stdout === 'string' && error.stdout.trim().startsWith('{')) return JSON.parse(error.stdout);
+    throw error; // l'executable no s'ha executat
+  }
+}
+
+const report = await postext('build', 'book.postext', '--pdf', 'out/book.pdf');
+```
+
+**Python i Rust.** `pip install postext` i `cargo add postext` baixen l'executable de la mateixa versió el primer cop que es fan servir i l'executen amb `--json`. Cada ordre és una funció (Python) o un constructor (Rust), i l'informe torna com un objecte:
+
+```python
+import postext
+
+report = postext.check("book.postext", strict=True, raise_on_problems=False)
+if not report.passed:
+    for w in report.warnings:
+        print(w.severity, w.kind, w.at, w.message)
+    raise SystemExit(1)
+postext.build("book.postext", pdf="out/book.pdf", epub="out/book.epub")
+```
+
+```rust
+fn main() -> postext::Result<()> {
+    let check = postext::check("book.postext").strict(true).allow_problems().run()?;
+    if !check.passed {
+        for w in &check.warnings {
+            eprintln!("{} {} {:?} {}", w.severity, w.kind, w.at, w.message);
+        }
+        std::process::exit(1);
+    }
+    postext::build("book.postext").pdf("out/book.pdf").epub("out/book.epub").run()?;
+    Ok(())
+}
+```
+
+`POSTEXT_BIN` indica un executable que ja és a la màquina, i no es baixa res. Totes les opcions es llisten a [Línia d'ordres › Python](/ca/docs/command-line#python) i [Línia d'ordres › Rust](/ca/docs/command-line#rust).
+
+**Fonts en una màquina de compilació.** Una família que el llibre no porta es busca a les carpetes de `--font-dir`, després a l'executable (EB Garamond i Open Sans), després a la memòria cau de baixades i després a Google Fonts o Fontsource. La línia d'ordres no fa servir mai les fonts instal·lades a la màquina. Per a compilacions que surtin iguals cada vegada, inclou les cares al paquet o en una carpeta indicada amb `--font-dir`, i passa `--offline`. Per conservar les baixades d'una compilació a l'altra, desa a la memòria cau la carpeta que indica `--cache-dir` (`~/.cache/postext` per defecte). Una família que no es troba enlloc es compon en EB Garamond amb el seu propi nom i es comunica com a `missingFont` (vegeu [Línia d'ordres › Fonts](/ca/docs/command-line#fonts)).
+
+## Comprovacions en una cadena de processament
+
+`postext check` maqueta el llibre i informa del mateix que mostra el tauler Revisió del Sandbox: Markdown que no es tanca, recursos, directives i estils desconeguts, requadres que la maquetació ha hagut de forçar, fonts que falten (`missingFont`, `fontFallback`), caràcters per als quals una cara no té glif (`glyphFallback`), paràmetres que el motor ha hagut de substituir, text que es llegeix malament sobre el seu fons (`contrast.*`) i, en un llibre preparat per a impremta o amb `--preflight`, el preflight d'impremta (`preflight.*`). Cada problema indica el fitxer del capítol, la línia i la pàgina.
+
+```sh
+postext check book.postext --strict --json > check.json   # codi de sortida 3 amb qualsevol avís
+postext info book.postext --pages --json > info.json      # capítols, paraules, pàgines, recursos, fonts
+```
+
+Un pas que fa fallar la compilació quan hi ha un problema i després exporta, a GitHub Actions:
+
+```yaml
+- name: Check the book
+  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+- name: Export
+  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+- uses: actions/upload-artifact@v4
+  if: always()
+  with:
+    name: book
+    path: |
+      out/
+      check.json
+```
+
+El primer pas acaba amb el codi 3 quan la comprovació falla, i la feina s'atura allà. El JSON queda perquè el sistema el llegeixi: un comentari en una pull request, una llista al sistema de continguts amb un enllaç a cada capítol i línia. Sense `--strict` només els errors fan fallar el pas, i els avisos es llisten. Un avís que el llibre accepta expressament (un parell de colors, un text del disseny) s'accepta a la configuració del llibre, com fan `contrast.allow` i `checks.contentInConfig.allow`, i no es deixa fora de la cadena de processament.
+
+Altres comprovacions que una cadena pot fer amb les mateixes eines:
+
+- **Recomptes de pàgines.** `info --pages --json` dona les pàgines de cada capítol. Una cadena que desa els recomptes pot assenyalar una correcció que ha mogut el llibre una pàgina.
+- **Canvis visuals.** `postext images book.postext --pages 1-10 --dpi 72 -o pages/` abans i després d'un canvi, comparat amb qualsevol eina de diferències d'imatges. Una pàgina s'anomena tal com s'imprimeix (`12`, `iv`) o per la seva posició (`#1`).
+- **Un capítol cada vegada.** `--chapters 3` maqueta un sol capítol, numerat des de la seva pròpia primera pàgina: ràpid per comprovar el capítol que s'acaba de corregir, no per als folis del llibre.
+
+### Paquets, paginació i parts
+
+Un paquet exportat pel Sandbox porta la paginació del llibre com a `layouts.json` (`layouts.<locale>.json` per a cada edició d'un llibre en diverses llengües): el nombre de pàgines i la numeració de cada capítol, segellats amb la versió del motor, la configuració i els recursos amb què es va maquetar. El Sandbox obre un llibre així ja paginat i només torna a maquetar el que els segells ja no garanteixen. `openBundle` no fa cas del fitxer. La línia d'ordres el llegeix com els recomptes de pàgines a partir dels quals va començar cada capítol, que és el que necessita `--threads auto`: només maqueta un llibre en diversos fils quan té aquests registres, 8 capítols o més i 4.000.000 de caràcters o més. En una màquina de quatre nuclis, un llibre de 2,6 milions de caràcters en 2.030 pàgines es va maquetar una desena part més lent en diversos fils, i un de 7,4 milions de caràcters en 2.700 pàgines, una quarta part més ràpid (#1611). Les pàgines són les mateixes amb qualsevol nombre de fils. Una cadena que reescriu un paquet hi conserva `layouts.json`; `postext join` conserva les altres edicions, les cobertes i les maquetacions desades d'un paquet tal com eren.
+
+Un llibre fet per parts (capítols convertits o corregits per separat, cadascun exportat com el seu propi `.postext`) es torna a unir amb `postext join`:
+
+```sh
+postext join book.postext part.postext --dry-run --json   # el pla, no s'escriu res
+postext join book.postext part.postext                    # cada capítol substitueix o s'uneix al seu número
+```
+
+Cada capítol de la part conserva el número que li dona la maquetació i substitueix el capítol del llibre que té aquest número, o s'afegeix al seu lloc. Els recursos amb identificadors que topen es reanomenen als capítols que arriben (`--rename OLD=NEW` en tria el nom), i només s'afegeixen les famílies tipogràfiques que el llibre no té. Una opció que no encaixa atura l'ordre i no escriu res. A Node, `inspectBundleJoin`, `joinBundleFiles` i `planPartJoin` de `postext/bundle` donen el mateix pla i el mateix resultat per a un sistema que té els llibres en registres propis (vegeu [Unir una part del llibre](/ca/docs/configuration-bundles#unir-una-part-del-llibre)).

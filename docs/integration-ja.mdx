@@ -3,59 +3,151 @@
 export const metadata = {
   title: '連携：コンテンツシステムの中のPostext',
   sidebarTitle: '連携',
-  description: '組まれたページを表示するコンテンツ管理・編集・校閲のシステムや読書アプリにPostextが提供するもの（テキストのジオメトリ、改稿後も保たれるアンカー、注釈のマーク、埋め込み用のページビューアー）と、ホストに任せるもの',
+  description: 'Postextの上にシステムを作る開発者のためのガイド。組まれたページを表示するコンテンツ管理・編集・校閲のシステムや読書アプリが対象。モデル（正であるMarkdown、UTF-16の範囲、レイアウト、ページ、ジオメトリ、マーク）、すべてのパッケージとエントリー（postext、postext/geometry、postext/annotate、postext/worker、postext/bundle、postext-viewerとそのエントリー）、ホストに残るもの、目的別の読む順序、レシピ集の開発者向けレシピ',
   lang: 'ja',
-  lastUpdated: '2026-12-06',
-  readingTime: '7分',
+  lastUpdated: '2026-12-07',
+  readingTime: '8分',
   order: 56,
-  plainSummary: "このページは、著者が原稿を書き、編集者が直すツールのような、コンテンツシステムを作る開発者のためのものです。本の実際のページを自分のツールの中に表示するために、Postextが何を提供するかを説明します。読む人がページ上の言葉を選ぶと、ツールはそれが原稿のどの言葉かを知ることができます。ツールはページの上にハイライト、取り消し線、メモを描けます。誰が何を変えてよいか、メモをどう扱うかは、ツールの側で決めることです。",
+  plainSummary: "この章は、Postextを使ってツールを作る開発者のためのものです。著者が本を書き、編集者が直すシステムを作る人もいれば、本を読んでメモを付けるアプリを作る人もいます。このページでは、部品どうしがどう組み合わさり、どの部品が何をするかを説明します。誰がテキストを変えてよいかのように、Postextがツールの側に任せることも説明します。最後に、作るものの種類ごとに読むページを挙げます。",
 };
 
 # 連携
 
 **コンテンツシステムが本の実際のページを表示し、人がその言葉を指し示し、システムが独自のマークを描きます。ページの処理はPostextが受け持ち、作業の流れはシステムが持ちます。**
 
-コンテンツ管理システムで本を書き、直しているチームは、ページを印刷されるとおりに見たいと考えます。37ページの一文を選んでコメントを付け、語を消して行間に直しを書き込み、著者が段落を書き直したあとでもそのコメントを見つけたいのです。どの手順でも、テキストの一部が組まれたページのどこにあるかを知る必要があり、それを計算するのがPostextです。
+この章は、Postextの上にシステムを作る開発者のためのものです。読み終えれば、ホストは保管している本を組み、そのページを表示し、人がページの上で行ったことをテキストの範囲に変え、マークを描き、改訂をまたいでそれを保ち、ページの上で人に書かせることができます。Postextのソースコードを読む必要はありません。
 
-同じ問いは、出版のもう一方の側からも出てきます。読書アプリ、電子書籍リーダー、学習プラットフォームは完成した本を見せ、読者が一節にハイライトを付け、余白にメモを書き、次の版でもそれを見つけられるようにします。[読書アプリとそのほかのビューアー](/ja/docs/integration-readers)では、蛍光ペンと読者のノートという二つを通して作り、アプリが自分で描くビューアーに同じマークを表示する方法も示します。
+## 2種類のホスト
 
-連携APIは、本の原稿であるMarkdownを基準にして四つの問いに答えます。
+**コンテンツ管理・編集・校閲のシステム。** コンテンツ管理システムで本を書き、直しているチームは、ページを印刷されるとおりに見たいと考えます。37ページの一文を選んでコメントを付け、語を消して行間に直しを書き込み、著者が段落を書き直したあとでもそのコメントを見つけたいのです。翻訳や校閲のツールも同じことを求めます。どの手順でも、テキストの一部が組まれたページのどこにあるかを知る必要があり、それを計算するのがPostextです。
+
+**読書アプリとビューアー。** 読書アプリ、電子書籍リーダー、学習プラットフォーム、図書館のオンラインリーダーは完成した本を見せます。読者は一節にハイライトを付け、余白にメモを書き、次の版でもそれを見つけます。ページを自分で描くアプリもあります。独自のcanvasに描いたり、3Dで描いたり、画像として描いたりします。呼び出しは同じです。連携APIのどこにも、誰がページを見ているかを知る部分はありません。
+
+どちらのホストも同じパッケージを使います。この章のページでは、どちらも「ホスト」と呼びます。
+
+## モデル
+
+**Markdownが正です**。本は、章ごとに1つのMarkdownファイル、設定（本のデザイン）、リソース（図と表）、フォントからなります。それを保管するのはホストです。Postextが返すもの、つまりページ、選択、マーク、編集は、どれもそのMarkdownを基準にして表されます。
+
+**範囲は章のファイル内のオフセットです**。範囲は`{ start, end }`で、組んだときの章のMarkdown文字列におけるUTF-16のコード単位で数え、front matterも含み、endは含みません。`markdown.slice(start, end)`が範囲のテキストです。ある章の範囲は別の章では意味を持たないので、ホストは保存するすべての範囲の隣に章を保存します。
+
+作業は四つの段階に分かれ、それぞれに呼び出しがあります。
 
 <table>
   <thead>
     <tr>
-      <th>問い</th>
-      <th>答え</th>
-      <th>説明</th>
+      <th>段階</th>
+      <th>入力</th>
+      <th>出力</th>
+      <th>呼び出し</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>テキストのこの範囲は、ページのどこにあるか</td>
-      <td>行の断片ごとに1つの回転した矩形。どのページでも、どの組み方向でも使える</td>
-      <td><a href="/ja/docs/integration-geometry">ページ上のテキスト</a></td>
+      <td>レイアウト</td>
+      <td>Markdownと設定</td>
+      <td><code>VDTDocument</code>：すべてのページ、そこに載るすべての行、各行のもとになったオフセット</td>
+      <td><code>buildDocument</code>、<code>createLayoutWorker().build</code>、<code>buildBundle</code></td>
     </tr>
     <tr>
-      <td>この点の下にあるのは、テキストのどのオフセット、どの語、どのブロックか</td>
-      <td><code>caretAt</code>、<code>wordAt</code>、<code>blockAt</code></td>
-      <td><a href="/ja/docs/integration-geometry">ページ上のテキスト</a></td>
+      <td>ページ</td>
+      <td>文書</td>
+      <td>ピクセル：ページごとのcanvas、画像、PDF</td>
+      <td><code>createViewer</code>、<code>renderPageToCanvas</code>、<code>renderPage</code></td>
     </tr>
     <tr>
-      <td>著者が手を入れたあと、コメントのテキストは今どこにあるか</td>
-      <td>前後の文脈を持つアンカー。exact、moved、ambiguous、orphanedのいずれかに解決される。編集を書き込むと、ほかのアンカーも一緒に動く</td>
-      <td><a href="/ja/docs/integration-anchors">アンカーと編集</a></td>
+      <td>ジオメトリ</td>
+      <td>範囲、またはページ上の点</td>
+      <td>範囲が覆う矩形、または点の下にあるオフセット、語、ブロック</td>
+      <td><code>rangeRects</code>、<code>caretRect</code>、<code>caretAt</code>、<code>wordAt</code>、<code>blockAt</code>、<code>wordRangeAt</code></td>
     </tr>
     <tr>
-      <td>ハイライト、取り消し線、置換、メモはどう描くか</td>
-      <td>テキスト自身の座標系に配置されたマーク。canvasに描くかSVGとして書き出し、点の下にあるものを探せる</td>
-      <td><a href="/ja/docs/integration-marks">注釈のマーク</a></td>
+      <td>マーク</td>
+      <td>種類（ハイライト、取り消し線、メモ…）を持つ範囲</td>
+      <td>テキスト自身の座標系に置いた図形。描くか、SVGとして書き出す</td>
+      <td><code>setAnnotations</code>、<code>layoutAnnotations</code>、<code>paintAnnotations</code>、<code>annotationsSvg</code></td>
     </tr>
   </tbody>
 </table>
 
-[ページビューアー](/ja/docs/integration-viewer)（`postext-viewer`）はこの四つをまとめたものです。スクロールする縦の列にページを並べ、選択と押下をMarkdownの範囲とオフセットで知らせ、マークを描き、ホストが使えるレイヤーを各ページの上に用意します。
+テキストが変わっても範囲を正しく保つ呼び出しが、さらに二つあります。**アンカー**（`textAnchor`）は、範囲をその言葉と前後の文脈と一緒に保存したものです。`resolveAnchor`は、後の版のテキストでそれを見つけるか、見つからないと答えます。**編集**は、範囲とそれを置き換えるテキストです。ビューアーは人が打ったものを編集として知らせ、`applyEdit`はそれを1つMarkdownに書き込みます。`applyEdits`はホスト自身の変更を書き込み、ほかのすべてのアンカーを一緒に動かします。
 
-同じビューアーがテキストも受け取ります。[ページ上での編集](/ja/docs/integration-editing)では、人がページをクリックして、ワープロのようにそこに書きます。ビューアーはキャレットを描き、キーボード、IME、クリップボードを受け取り、各編集をMarkdownの範囲として知らせます。Markdownを持つホストは、呼び出し1回でページエディターを丸ごと手に入れます。
+## パッケージ
+
+`postext`と`postext-viewer`は一緒にリリースされます。この章は`postext` 1.112.0と`postext-viewer` 0.10.0について説明します。どちらもnpmとJSR（`@postext/postext`、`@postext/viewer`）にあります。[インストール](/ja/docs/integration-quick-start#インストール)を参照してください。
+
+```sh
+npm install postext postext-viewer
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>エントリー</th>
+      <th>用途</th>
+      <th>主な名前</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext</code></td>
+      <td>章や本を組む、ページを描く、フォントと画像を読み込む、ホストに必要なジオメトリの呼び出し</td>
+      <td><code>buildDocument</code>、<code>buildDocumentWithFonts</code>、<code>prepareFonts</code>、<code>registerResourceImage</code>、<code>renderPageToCanvas</code>、<code>rangeRects</code>、<code>caretAt</code>、<code>wordAt</code>、<code>blockAt</code>、<code>wordRangeAt</code>、<code>sourceAt</code>、<code>continuationAfter</code>、<code>openBundle</code>、<code>buildBundle</code>、<code>createLayoutAhead</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/geometry</code></td>
+      <td>ジオメトリの呼び出しと、それを組み立てている部品（行の配置、枠の行列、キャレットの移動）。キャレットや選択を自分で描くホスト向け</td>
+      <td><code>rangeRects</code>、<code>caretRect</code>、<code>moveCaret</code>、<code>blockFrameMatrix</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/annotate</code></td>
+      <td>アンカー、編集、マーク。ブラウザー、ワーカー、Nodeで動く純粋関数</td>
+      <td><code>textAnchor</code>、<code>resolveAnchor</code>、<code>applyEdits</code>、<code>mapOffset</code>、<code>layoutAnnotations</code>、<code>paintAnnotations</code>、<code>annotationsSvg</code>、<code>annotationAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/worker</code></td>
+      <td>Web Workerでのレイアウト。章を組む間もページが固まらない</td>
+      <td><code>createLayoutWorker</code>。そのハンドルの<code>build</code>、<code>prepareFonts</code>、<code>registerFonts</code>、<code>warm</code>、<code>dispose</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/bundle</code></td>
+      <td><code>.postext</code>ファイルと保存した設定。<code>postext</code>のバンドルの呼び出しに、低レベルのコーデックと規則のバージョンが加わる</td>
+      <td><code>openBundle</code>、<code>createBundle</code>、<code>buildBundle</code>、<code>layOutChapter</code>、<code>CONFIG_VERSION</code>、<code>migrateConfig</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td>ページビューアー。スクロールする列にページを並べ、選択と押下をMarkdownの範囲で知らせ、マーク、ホストのレイヤー、キャレット、テキスト入力を扱う</td>
+      <td><code>createViewer</code>、<code>DEFAULT_LABELS</code>、<code>viewerStyles</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/react</code></td>
+      <td>Reactコンポーネントとしてのビューアー</td>
+      <td><code>&lt;PostextViewer&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td>ページでの編集を、Markdownの構文をエスケープしてMarkdownに書き込む。純粋関数で、ブラウザーは要らない</td>
+      <td><code>applyEdit</code>、<code>escapeText</code>、<code>escapeLine</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td>Markdownを持つホストのためのページエディター。ビューアー、レイアウトワーカー、<code>applyEdit</code>、元に戻す履歴を1回の呼び出しで</td>
+      <td><code>createPageEditor</code>、<code>createHistory</code>、<code>groupOf</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor/react</code></td>
+      <td>Reactコンポーネントとしてのページエディター。<code>postext-viewer/react</code>とは別なので、ビューアーだけを使うホストはレイアウトワーカーを読み込まない</td>
+      <td><code>&lt;PageEditor&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/styles.css</code></td>
+      <td>ビューアーのスタイルシートのファイル。コンテンツセキュリティポリシーがビューアーの加える<code>&lt;style&gt;</code>要素を拒むページ向け（npmのみ）</td>
+      <td><code>injectStyles: false</code>と一緒に読み込む</td>
+    </tr>
+  </tbody>
+</table>
+
+どれもブラウザーで動きます。`postext`、`postext/geometry`、`postext/annotate`、`postext/bundle`、`postext-viewer/markdown`は、レイアウトに使う`OffscreenCanvas`（`@napi-rs/canvas`など）があれば、Node、Bun、Denoでも動きます。サーバーでマーク入りのページ画像やコメントのPDFを書き出せます（[サーバーとパイプライン](/ja/docs/integration-server)を参照）。
 
 ## ホストに残るもの
 
@@ -66,58 +158,81 @@ Postextは、人、役割、状態、判断というものを知りません。�
 - **範囲**：Markdownの一部（`{ start, end }`。章のファイル内のUTF-16オフセットで、front matterも数える）。
 - **アンカー**：範囲に、それが覆っていたテキストと前後の文脈を加えたもの。レコードと一緒に保存する。
 - **注釈**：範囲とマークの種類（`highlight`、`underline`、`strike`、`replace`、`insert`、`note`、`box`）。任意で色、ラベル、テキストを持つ。
+- **編集**：範囲と、それを置き換えるテキスト。
 
-それ以外のこと（スレッド、著者、通知、提案を受け入れてMarkdownに書き込むこと）は、すべてホストのコードです。`applyEdits`はMarkdownを書き換えてほかのアンカーを動かしますが、それを呼ぶかどうかを決めるのはホストです。
+それ以外のこと（スレッド、著者、通知、提案を受け入れてMarkdownに書き込むこと、保存、権限）は、すべてホストのコードです。`applyEdits`はMarkdownを書き換えてほかのアンカーを動かしますが、それを呼ぶかどうかを決めるのはホストです。ビューアーは自分からは何も拒みません。テキストの一部をロックするホストは、ビューアーが知らせる選択と編集を拒みます（`preventDefault()`）。
 
-## パッケージ
+## どこから始めるか
+
+それぞれの道筋に、読む順でページを挙げます。
+
+**CMSで本のページを表示し、選択とマークを扱う。**
+1. [クイックスタート](/ja/docs/integration-quick-start)：ビューアーに1章を表示し、選択をハイライトにして保存する。
+2. [本の読み込み](/ja/docs/integration-books)：ホストの保管場所から組まれた章へ。フォントと画像、ワーカー、保存するもの。
+3. [ページビューアー](/ja/docs/integration-viewer)。続いて、すべてのオプション、イベント、メソッドを載せた[ビューアーリファレンス](/ja/docs/integration-viewer-reference)。
+4. [注釈のマーク](/ja/docs/integration-marks)：マークの種類と見た目。
+
+**テキストが変わってもコメントの位置を保つ。**
+1. [アンカーと編集](/ja/docs/integration-anchors)。テーブルを設計する前に読む。保存するのはオフセットそのものではなく、アンカー。
+2. [本の読み込み](/ja/docs/integration-books#保存するもの)：アンカーが数える章のテキスト。
+
+**ホストがすでに表示しているページに描く**（コマンドラインが書き出したページ画像、HTMLレンダラー、独自のcanvas）。
+1. [ページ上のテキスト](/ja/docs/integration-geometry)：範囲がどこにあるか、点の下に何があるか。
+2. [注釈のマーク](/ja/docs/integration-marks)：canvasに描くマーク、画像に重ねるSVGのマーク。
+
+**読書アプリを作る。**
+1. [クイックスタート](/ja/docs/integration-quick-start)。
+2. [読書アプリとそのほかのビューアー](/ja/docs/integration-readers)：蛍光ペン、読者のノート、アプリが自分で描くビューアーに表示する同じマーク。
+
+**ページの上で人に書かせる。**
+1. [ページ上での編集](/ja/docs/integration-editing)：キャレット、キー、入力面、`edit`イベント、`applyEdit`。Markdown以外のモデルを持つホストの場合も。
+2. [ページエディター](/ja/docs/integration-page-editor)：Markdownを持つホストのために、一連の流れを1回の呼び出しで。元に戻す、保存、1回のキー入力にかかる計測時間。
+
+**サーバーやコンテンツのパイプラインでPostextを動かす。**
+1. [サーバーとパイプライン](/ja/docs/integration-server)：Node、マーク入りのページ画像、PDF、EPUB、Word、InDesignへの書き出し、コマンドライン、チェック。
+
+**本番環境に出す。**
+1. [本番運用](/ja/docs/integration-production)：性能とメモリーの目安、セキュリティ、アクセシビリティ、言語、バージョン、テスト、トラブルシューティング。
+
+## レシピ集では
+
+[レシピ集](/ja/cookbook)には開発者向けの部があり、各手順を小さな実行可能な例で示しています。例にはそれぞれCodePenがあります。
 
 <table>
   <thead>
     <tr>
-      <th>エントリー</th>
-      <th>用途</th>
+      <th>作業</th>
+      <th>レシピ</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>postext</code></td>
-      <td><code>rangeRects</code>、<code>caretRect</code>、<code>caretAt</code>、<code>wordAt</code>、<code>blockAt</code>、<code>wordRangeAt</code>。<code>buildDocument</code>、<code>renderPage</code>、<code>sourceAt</code>と並ぶ</td>
+      <td>ページを表示する</td>
+      <td><a href="/ja/cookbook/book-in-a-page-viewer">ページビューアーで見る本</a>、<a href="/ja/cookbook/own-canvas-page-view">ビューアーを使わない自前のcanvas</a></td>
     </tr>
     <tr>
-      <td><code>postext/geometry</code></td>
-      <td>上と同じもの。加えて、それを組み立てている部品（行の配置、帯の見出し、枠の変換行列）。キャレットを自分で描くホスト向け</td>
+      <td>人が指したものを読む</td>
+      <td><a href="/ja/cookbook/selection-as-markdown-range">Markdownの範囲としての選択</a>、<a href="/ja/cookbook/click-to-markdown-source">クリックから原稿の位置へ</a></td>
     </tr>
     <tr>
-      <td><code>postext/annotate</code></td>
-      <td><code>textAnchor</code>、<code>resolveAnchor</code>、<code>applyEdits</code>、<code>mapOffset</code>、<code>layoutAnnotations</code>、<code>paintAnnotations</code>、<code>annotationsSvg</code>、<code>annotationAt</code></td>
+      <td>マークを描く</td>
+      <td><a href="/ja/cookbook/highlights-from-ranges">範囲のリストからハイライトを描く</a>、<a href="/ja/cookbook/proofreading-marks-on-pages">校正記号</a>、<a href="/ja/cookbook/margin-notes-with-popovers">ポップオーバー付きの余白のメモ</a>、<a href="/ja/cookbook/search-results-on-pages">ページ上の検索結果</a>、<a href="/ja/cookbook/marks-on-rtl-and-vertical-pages">右から左のページと縦組みのページに同じマーク</a></td>
     </tr>
     <tr>
-      <td><code>postext-viewer</code></td>
-      <td>埋め込み用のビューアー<code>createViewer</code>。<code>postext-viewer/react</code>の<code>&lt;PostextViewer&gt;</code></td>
+      <td>ビューアーを使わずにマークを描く</td>
+      <td><a href="/ja/cookbook/marks-as-svg-over-pages">報告書のために、ページ画像に重ねるSVGのマーク</a></td>
     </tr>
     <tr>
-      <td><code>postext-viewer/markdown</code></td>
-      <td><code>applyEdit</code>、<code>escapeText</code>、<code>escapeLine</code>。ページでの編集をMarkdownに書き込む</td>
+      <td>改訂をまたいでマークを保つ</td>
+      <td><a href="/ja/cookbook/anchors-through-a-revision">改稿をまたぐアンカー</a>、<a href="/ja/cookbook/applying-accepted-edits">承認した変更を反映し、ほかのメモも一緒に移す</a></td>
     </tr>
     <tr>
-      <td><code>postext-viewer/editor</code></td>
-      <td>ページエディター<code>createPageEditor</code>。<code>postext-viewer/editor/react</code>の<code>&lt;PageEditor&gt;</code></td>
+      <td>読書アプリ</td>
+      <td><a href="/ja/cookbook/reader-highlighter">読者のための蛍光ペン</a>、<a href="/ja/cookbook/reader-notebook">読者のノート</a></td>
+    </tr>
+    <tr>
+      <td>ページの上に書く</td>
+      <td><a href="/ja/cookbook/writing-on-the-page">呼び出し1回のページエディター</a>、<a href="/ja/cookbook/edits-into-your-own-model">ページでの編集を自分のモデルへ</a>、<a href="/ja/cookbook/two-carets-on-one-page">1ページに二つのキャレット</a></td>
     </tr>
   </tbody>
 </table>
-
-```sh
-npm install postext postext-viewer
-```
-
-どれもブラウザーで動きます。`postext/geometry`と`postext/annotate`は、Nodeで組んだ文書（`@napi-rs/canvas`のような`OffscreenCanvas`を使う）に対してNodeでも動きます。メールやコメントのPDFのために、マーク入りのページ画像をサーバーで書き出す用途です。
-
-## どこから始めるか
-
-- ページを表示して選択に応じるなら、[ビューアー](/ja/docs/integration-viewer)から始めます。呼び出し1回とイベントいくつかで済む、いちばんの近道です。
-- システムがすでに表示しているページ（[コマンドライン](/ja/docs/command-line)が書き出したPNGファイル、HTMLレンダラー、独自のcanvas）に描くなら、[ページ上のテキスト](/ja/docs/integration-geometry)と[注釈のマーク](/ja/docs/integration-marks)を使います。画像に重ねるSVGが得られます。
-- テキストが変わってもコメントの位置を保つなら、テーブルを設計する前に[アンカーと編集](/ja/docs/integration-anchors)を読んでください。保存するのはオフセットそのものではなく、アンカーです。
-- 人がページの上で書けるようにするなら、[ページ上での編集](/ja/docs/integration-editing)を読んでください。Markdownを持つホストにはページエディターが、独自のモデルを持つホストには編集のイベントがあります。
-- 読書アプリやビューアーで読者が本にハイライトやメモを付けられるようにするなら、[読書アプリとそのほかのビューアー](/ja/docs/integration-readers)の二つの実例をたどってください。
-
-[レシピ集](/ja/cookbook)には開発者向けの部があり、各手順を小さな実行可能な例で示しています。例にはそれぞれCodePenがあります。

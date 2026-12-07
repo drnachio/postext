@@ -1,0 +1,472 @@
+{/* docs/integration-production-ja.mdx */}
+
+export const metadata = {
+  title: '連携：本番運用',
+  sidebarTitle: '本番運用',
+  description: 'ホストがPostextを公開する前に必要なこと：描画、レイアウト、キー入力の計測値、描いたページと画像キャッシュのメモリー、コンテンツセキュリティポリシー（nonce、worker-src blob:、wasm-unsafe-eval）、信頼できないMarkdownにできることとできないこと、アクセシビリティのチェックリスト、ラベル、右から左のページと縦組みのページ、configVersionとmigrateConfigを伴うnpmとJSRでのリリース、Chromeで動かすテスト、トラブルシューティングの表',
+  lang: 'ja',
+  lastUpdated: '2026-12-07',
+  readingTime: '23分',
+  order: 68,
+  parent: 'integration',
+  plainSummary: "このページは、Postextを実際の利用者に届ける前に開発者が確かめるためのチェックリストです。ページを表示したり変えたりするのにかかる時間の計測値と、ページがどれだけメモリーを使うかを示します。Webサイトに必要なセキュリティの決まりと、見知らぬ人が書いた文書がコードを実行できない理由を説明します。キーボードやスクリーンリーダーを使う人のためにページビューアーがすることと、サイトが加えなければならないことを並べます。最後に、新しいバージョンの出方、Postextを使うサイトのテストの仕方、ページがおかしく見えるときの対処を説明します。",
+};
+
+# 本番運用
+
+**Postextを公開するホストは、レイアウトにかかる時間、描いたページが持つメモリー、ページのコンテンツセキュリティポリシー、キーボードやスクリーンリーダーで読む人々、そして後で受け取るリリースについて計画を立てなければなりません。このページはそれぞれの数値と決まり、そして問題とその原因の表を示します。**
+
+数値はリポジトリ自身の計測から取ったもので、それぞれどこで計測したかを書いてあります。ホストのページ、フォント、マシンでは別の数値になるので、ホスト自身の本を同じ検査で測ってください（[テスト](#テスト)を参照）。
+
+## パフォーマンス
+
+ホストの使い心地を決めるのは三つのコストです。レイアウト（Markdownからページへ）、描画（ページからピクセルへ）、そして人がページに書いている間の、キーを押してからその文字を表示するフレームまでの時間です。
+
+<table>
+  <thead>
+    <tr>
+      <th>対象</th>
+      <th>計測値</th>
+      <th>計測した場所</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ビューアーで、変わったページ1ページを描く</td>
+      <td>1.1 ms</td>
+      <td>Chrome 158、Apple M4、ビューアーの検査（<code>packages/postext-viewer/e2e</code>）、27ページの章</td>
+    </tr>
+    <tr>
+      <td>27ページの章で1ページが変わったときの<code>setDocument</code>。描画は除く</td>
+      <td>0.7 ms（2 msを超えると検査が失敗する）</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>27ページ全体の比較。文書を丸ごと組み立てるホストの場合</td>
+      <td>3.0 ms</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>キー入力のあとのワーカーでのレイアウト。5ページ、7ページ、39ページの章</td>
+      <td>20 ms、19〜32 ms、83〜110 ms</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>ページエディターで、キーを押してからその文字を表示するフレームまで。27ページの章、先に組んだキー（200回のうち194回）</td>
+      <td>中央値8.3 ms、95パーセンタイル15.9 ms</td>
+      <td>同上。60 Hzの画面で毎秒15文字の速さで200文字</td>
+    </tr>
+    <tr>
+      <td>同じことを、ワーカーを待ったキーで（200回のうち6回）</td>
+      <td>中央値32.4 ms、95パーセンタイル59.8 ms</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>同じことを<code>ahead: false</code>で</td>
+      <td>中央値22.5 ms、95パーセンタイル37.9 ms</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>テンプレートページ5ページでのページエディター。どのキーもワーカーを待つ</td>
+      <td>中央値27.9 ms、95パーセンタイル41.6 ms</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>ページエディターで、Enterと段落をもう一度つなぐキー。4ページと27ページの章</td>
+      <td>6.7 msと6.0 ms、25.1 msと23.8 ms（中央値）</td>
+      <td>同上</td>
+    </tr>
+    <tr>
+      <td>段落がとる行の予測。ワーカーより先に組む</td>
+      <td>Bunで中央値0.8〜3.5 ms。Chromeで領域の描画を含めて中央値3.1 ms、27ページ</td>
+      <td>ショーケースの本、issue #1792</td>
+    </tr>
+    <tr>
+      <td>設定を、前に解決したものと比べる（ビルドごとに<code>JSON.stringify</code>を1回）</td>
+      <td>55 KBで0.1 ms、240 KBで1.5 ms</td>
+      <td><a href="/ja/docs/configuration-programmatic-usage#1つのページで共有されるグローバルな状態">1つのページで共有されるグローバルな状態</a></td>
+    </tr>
+    <tr>
+      <td>WebAssemblyの改行器とTypeScriptの改行器の比較</td>
+      <td>本全体でおよそ15 %速い</td>
+      <td><a href="/ja/docs/configuration-programmatic-usage#改行器webassembly">改行器</a></td>
+    </tr>
+    <tr>
+      <td>コマンドライン</td>
+      <td>起動は100分の数秒。挿絵入りの140ページの小説でおよそ10秒</td>
+      <td><a href="/ja/docs/command-line">コマンドライン</a></td>
+    </tr>
+  </tbody>
+</table>
+
+ページエディターの表の全体は、計測に使った章とあわせて[ページエディター › 計測値](/ja/docs/integration-page-editor#計測値)にあります。`packages/postext-viewer`で`node e2e/keys.mjs`を実行するとキー入力の計測をやり直せます。`layout-timing`ワークフローは、リポジトリのすべてのプルリクエストでそれを実行します。
+
+これらの数値がホストにとって意味すること：
+
+- **人が作業している間は、本ではなく章を組む**。レイアウトの時間は組むものの長さとともに伸びます。5ページで20 ms、39ページで83〜110 msです。本の各章は、その本の`continuation`と`outline`を付けて組みます（[本の章](/ja/docs/integration-books#本の章)を参照）。編集用のビルドで`outline`を省くと、キーを押すたびに章の目次のためのパスが1回加わります。ガイドの8ページの章で、3回に対して4回でした（#1813）。
+- **ワーカーで組む**。ページのスレッドで100 msかかるレイアウトは、人の目に見えるフレームの欠落になります。`createLayoutWorker`はページの応答を保ち、`tapesKey`は各ビルドを前回のビルドから始めさせます（[ワーカーでのレイアウト](/ja/docs/integration-books#ワーカーでのレイアウト)を参照）。
+- **人が書いている間はページを動かさない**。画面の更新のたびにフレームを要求するページ（`requestAnimationFrame`のループ、動いているCSSアニメーション）では、Chromeが次のフレームまでワーカーの応答を保留します。Enterは、動かないページの6.7 msに対して28.0 msかかりました。ビューアーのキャレットがタイマーで点滅するのはこのためです。CSSアニメーションでは、同じEnterが9.6 msに対して28.2 msかかりました（#1803）。
+- **ホストのDOMへの書き込みは、`change`ではなく`layout`で行う**。ページエディターの`change`イベントの中でのホスト自身のDOMへの書き込みは、#1824の計測で中央値5〜10 ms、95パーセンタイル7〜18 msかかりました。`layout`の中で書けば、ページのフレームで描かれます。
+- **設定のオブジェクトを使い続ける**。ビルドは設定をそのテキストと比べるので、その場で変えた設定はもう一度解決されます。ビルドのたびにオブジェクトを作り直すホストは、毎回その解決のコストを払います。
+- **改行器を許可する**。`'wasm-unsafe-eval'`を含まないコンテンツセキュリティポリシーでは、すべての段落がTypeScriptの改行器に回ります。ページは同じですが、レイアウトは遅くなります。
+
+## メモリー
+
+**描いたページ**。ビューアーは、見えているページと、その前後それぞれ`overscan`ページ（既定は2）を描きます。描いたページはそれぞれ、表示する大きさに画面のピクセル比を掛けた大きさのcanvasを2枚持ちます。1枚はページ用、もう1枚はマーク、選択、ホストの`paint`レイヤー用です。canvasはデバイスピクセルあたり4バイトを使います。
+
+```text
+page canvas  = (shown width × pixel ratio) × (shown height × pixel ratio) × 4 bytes
+marks canvas = the same size
+painted pages = pages in view + 2 × overscan
+```
+
+ピクセル比2の画面に800×1,130 CSS pxで表示したページは、1,600×2,260デバイスpxのcanvasを2枚持ち、それぞれおよそ14.5 MBです。2ページが見えていて`overscan: 2`なら6ページを描くので、およそ170 MBです。コストは倍率の2乗で増えます。描画の範囲を出たページはcanvasを返し（0×0にされます）、ホストのレイヤーがそこにマウントしたものも一緒に返します。新しいレイアウトは、変わったページを予備のcanvasに描いてから差し替えるので、ページを描き直す間はcanvasが一時的に1枚多くなります。本の長さは関係ありません。ビューアーの中の600ページの本は、6ページの章と同じだけのcanvasのメモリーを持ちます。描画の範囲については[ページビューアー](/ja/docs/integration-viewer)を参照してください。
+
+使う量を減らすには：
+
+- `overscan: 1`または`0`。スクロールして見えてきたページはそのときに描かれ、速いスクロールでは1フレームの間、白く見えることがあります。`setOptions({ overscan })`で、動いているビューアーでも変えられます。
+- `maxZoom`を下げる（既定は8）。倍率8のページは、倍率1のときの64倍のcanvasになります。
+- ブラウザーは、1枚のcanvasの大きさと、タブのcanvasのメモリーを制限しています。その上限はブラウザーや端末によって違います。ホストが提供するいちばん高い倍率を、対応するいちばん小さな端末で試してください。
+
+**画像**。canvasの描画エンジンは、描いた画像の縮小コピーを、およそ256 MBのキャッシュに保ちます。このキャッシュは、そのJavaScriptのレルムのすべてのページとビューアーで共有されます。縮小コピー1つはキャッシュの4分の1までしか使えず、一辺が8,192デバイスpxを超える画像はコピーを作らずに描かれます。デコードした画像そのものは、ホストが手放すまで登録されたままです。ホストが本を閉じるとき、1枚なら`unregisterResourceImage(fileId)`、すべてなら`clearResourceImages()`を呼びます。`bundleImageUrl`はオブジェクトURLを作るので、ホストはその`revoke()`で解放します。
+
+**ワーカー**。レイアウトワーカーは、最後に組んだ8つの文書を`cacheKey`ごとに保ち、もう一度開いた章にはレイアウトのコストがかかりません。フォントが変わるとこれらは空になります。テープは、最後の`tapesKey`の1組だけを保ちます。24ページ未満の章はテープなしで組まれます。そこではテープを記録するコストのほうが、それで省ける時間より大きいからです。`dispose()`はワーカーを終わらせ、そのすべてを解放します。
+
+**Nodeでの長い本**。`buildBundle`は、ライターが終わるまですべての章の文書を保ちます。小さなサーバーで長い本を扱うときは、コマンドラインを使うか、出力が許すところでは1章ずつ書き出します（ページ画像、章ごとの検査）。
+
+## セキュリティ
+
+### ビューアーがページに加えるもの
+
+ビューアーは、最初のビューアーを作るときに、文書に`<style id="postext-viewer-style">`要素を一つ加えます。コンテナの外に加えるものはそれだけです。ページはcanvasとして書き、ページとマークの名前は属性とテキスト（`textContent`、`setAttribute`）として書きます。文字列からHTMLを書くことはありません。インラインのスタイルを拒むポリシーのページには、二つの方法があります。
+
+- `nonce`：ビューアーは、ポリシーのnonceを自分の`<style>`要素に書きます。
+- `injectStyles: false`にして、スタイルシートをファイル（`postext-viewer/styles.css`、npmのみ）として読み込むか、エクスポートされた`viewerStyles`をホスト自身のスタイルシートに入れます。
+
+どちらのオプションも、ビューアーを作るときに読まれます。
+
+### 信頼できないMarkdown
+
+信頼できない人が書いたMarkdownを表示するホストは、エンジンの次の決まりに頼れます。
+
+- **HTMLはない**。Markdownの中のHTMLは解釈されません。章の中の`<script>`や`<img onerror>`は、文字どおりのテキストとしてページに組まれます（[文書形式 › 対応していない記法](/ja/docs/document-format#対応していない記法)を参照）。`renderToHtml`は、書き出すテキストをエスケープします。
+- **アドレスから画像を取らない**。Markdownの画像の記法（感嘆符、角括弧の中の代替テキスト、アドレス）は取り除かれます。画像はホストが渡すリソースで、そのidで呼び出され、知らないidは警告として報告されます。エンジンは、章の中で読んだアドレスを取りに行くことはありません。
+- **リンクは安全なスキームだけ**。リンクが残るのは、行き先が`http:`、`https:`、`mailto:`、`tel:`、`ftp:`のURLか、相対URLのときです。`javascript:`を含むほかのスキームでは、リンクのテキストだけがリンクなしで組まれます。PDFがリンクにするのは絶対URLだけで、HTMLの出力は`rel="noopener noreferrer"`を加えます。ビューアーはリンクを開きません。リンクを扱いたいホストは`linkTargetAtPixel`でそれを見つけ、どうするかを決めます。
+- **バンドルは内側にとどまる**。`openBundle`は、パスがバンドルの外に出るファイルを拒みます。
+
+それでも信頼できないMarkdownにできるのは、時間とメモリーを使わせることです。とても長い章は組むのに時間がかかり、楽譜のある章はレイアウトワーカーに音楽エンジン（およそ12 MBのWebAssembly）を読み込ませます。見知らぬ人が書くものを組むホストは、ワーカーで組み、長くかかりすぎるビルドを取り消し（`build`の`signal`）、受け付ける長さを制限し、大きさについて独自の検査をすべきです。
+
+設定も入力です。設定はフォントファミリーと画像のidを指定しますが、エンジンはどちらも読み込みません。フォントと画像は、ホストが渡すものです。それでも、利用者から設定を受け付けるホストは、許すつもりのものと照らして確かめるべきです。
+
+### コンテンツセキュリティポリシー
+
+<table>
+  <thead>
+    <tr>
+      <th>ディレクティブ</th>
+      <th>必要になるもの</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>style-src 'nonce-…'</code></td>
+      <td><code>nonce</code>オプションを付けたビューアーの<code>&lt;style&gt;</code>要素。または<code>injectStyles: false</code>と、ファイルとしてのスタイルシート。</td>
+    </tr>
+    <tr>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>改行器（WebAssembly、パッケージの中の30 KB、リクエストなし）。これがないとTypeScriptの改行器が同じ改行で答えます。PDFライターのテキストシェーパー（HarfBuzz）と音楽エンジンもWebAssemblyです。</td>
+    </tr>
+    <tr>
+      <td><code>worker-src blob:</code></td>
+      <td>esm.shやほかのオリジンから起動するレイアウトワーカー。<code>createLayoutWorker</code>は、ワーカーをインポートする1行のモジュールを<code>blob:</code> URLに置き、それを通して起動します。ホスト自身のオリジンから配信するワーカーには<code>worker-src 'self'</code>が要ります。</td>
+    </tr>
+    <tr>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>esm.shからインポートするモジュール。ページでもワーカーでも。</td>
+    </tr>
+    <tr>
+      <td><code>img-src blob:</code></td>
+      <td>SVGの画像。これは<code>&lt;img&gt;</code>の中でオブジェクトURL（オブジェクトURLがないところでは<code>data:</code> URL）を通してデコードされます。そして<code>bundleImageUrl</code>が作るURL。</td>
+    </tr>
+    <tr>
+      <td><code>connect-src</code></td>
+      <td>ブラウザーでPDFを作るときだけ。<code>harfbuzz.wasm</code>はモジュールの隣から、CDNがモジュールを移したときはjsDelivrとesm.shから取得されます。CMYKやPDF/Xのファイルは、ホストが<code>outputProfile</code>か<code>profileBaseUrl</code>を渡さないかぎり、出力プロファイルをjsDelivrから取得します。</td>
+    </tr>
+    <tr>
+      <td><code>font-src</code></td>
+      <td>ホストがフォントファイルを配信する場所。</td>
+    </tr>
+  </tbody>
+</table>
+
+すべてを自分で配信し、ワーカーを自分のオリジンから読み込むホストのためのポリシーです。
+
+```text
+Content-Security-Policy:
+  default-src 'self';
+  script-src 'self' 'wasm-unsafe-eval';
+  worker-src 'self' blob:;
+  style-src 'self' 'nonce-R4nd0m';
+  img-src 'self' blob:;
+  font-src 'self';
+  connect-src 'self'
+```
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const viewer = createViewer(document.getElementById('pages'), {
+  document: doc,
+  markdown,
+  nonce: 'R4nd0m', // サーバーがヘッダーに入れたのと同じ値。応答ごとに新しくする
+});
+```
+
+この一覧はコードから作りました。ワーカーの`blob:`モジュール、WebAssemblyのモジュール、SVGの画像のオブジェクトURLです。拒まれたリクエストはブラウザーのコンソールに報告されるので、ホストは対応するブラウザーで、コンソールを開いてポリシーを確かめてください。
+
+## アクセシビリティ
+
+ページは、canvasに描いたテキストの絵です。ビューアーはページに名前を付け、キーボードで使えるようにしますが、ページのテキストをスクリーンリーダーには公開しません。スクリーンリーダーで読む人々に提供するホストは、別の方法でテキストを渡します。
+
+<table>
+  <thead>
+    <tr>
+      <th>ビューアーがすること</th>
+      <th>ホストが加えること</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>コンテナは<code>labels.viewer</code>（「Document pages」）という名前の領域で、Tabキーが止まる場所です。<code>landmark: false</code>はロールと名前を外し、<code>focusable: false</code>はタブ順から外します。</td>
+      <td>その領域の見出しか名前。ホストに独自のランドマークがあれば、ビューアーをその中に置く（そのときは<code>landmark: false</code>）。</td>
+    </tr>
+    <tr>
+      <td>各ページは「Page 3 of 41」（<code>labels.page</code>）という名前の画像です。canvasは支援技術から隠されています。</td>
+      <td>ページのテキスト。HTMLにした章、アクセシブルなPDF、EPUBを、ビューアーの横にリンクする。<code>pageAttributes</code>で各ページに属性を加えられます。たとえば、そのページのホスト側のテキストを指す<code>aria-describedby</code>です。</td>
+    </tr>
+    <tr>
+      <td>各マークは、その言葉の上の<code>&lt;button&gt;</code>で、「Replacement: young bees」（<code>labels.annotation</code>）という名前を持ち、タブ順に入ります。EnterかSpaceで<code>annotationclick</code>が発生します。</td>
+      <td>マークを押した先にあるもの：ホストのコメント、ダイアログ、ページなしで読めるマークの一覧。</td>
+    </tr>
+    <tr>
+      <td>ライブリージョンが選択を読み上げ（「13 characters selected」「Selection cleared」）、キャレットがあるときはキャレットの行のテキストを読み上げます。</td>
+      <td>ホストがしたことの読み上げ：マークを保存した、編集を拒んだ。</td>
+    </tr>
+    <tr>
+      <td>Page Up、Page Down、Home、Endでページを移動します。Ctrlまたは⌘と+、−で拡大縮小します。Escapeと、Shiftと矢印キーで選択を変えます。キャレットはテキスト欄と同じように動きます。</td>
+      <td>ポインターを使わずにマークを付ける方法：現在の選択に対して働くボタン。</td>
+    </tr>
+    <tr>
+      <td>ビューアーと各マークに、<code>--pv-focus</code>の色で3 pxの、目に見えるフォーカスリング。</td>
+      <td>ホストの背景に対して十分なコントラストを持つ<code>--pv-focus</code>の色。</td>
+    </tr>
+    <tr>
+      <td><code>prefers-reduced-motion</code>では、なめらかなスクロールとキャレットの点滅をしません。</td>
+      <td>ホスト自身のアニメーションでも同じ配慮。</td>
+    </tr>
+    <tr>
+      <td>編集用の入力面の名前は「Page text」（<code>labels.input</code>）です。</td>
+      <td>支援技術を使ってページに書く人のための説明と、別の方法としてのふつうのテキスト欄。</td>
+    </tr>
+  </tbody>
+</table>
+
+キーとラベルは[ページビューアー › キーボードとスクリーンリーダー](/ja/docs/integration-viewer#キーボードとスクリーンリーダー)で説明しており、各ラベルとその英語のテキストは[ビューアーのリファレンス › ラベル](/ja/docs/integration-viewer-reference#ラベル)にあります。
+
+公開前のチェックリスト：
+
+- すべてのマークにTabで届き、Enterで開けること。
+- Shiftと矢印キーでテキストを選び、スクリーンリーダーで文字数が読み上げられること。
+- ブラウザーを200 %に拡大し、ビューアーの周りのホストのコントロールが収まっていること。
+- ホストがリンクしたものを通して、ページなしで章のテキストを読めること。
+- ホストが提供する各言語でラベルを確かめること。
+- マークの色をページに対して確かめること。`postext/annotate`の既定の色（`DEFAULT_ANNOTATION_COLORS`）は、どれも白と#1e1e1eに対して3:1以上のコントラストがあります。独自の色を設定するホストは確かめてください。
+
+`postext-pdf`が書き出すPDFは、設定で切らないかぎり、PDF/UA-1向けのタグが付いています（`renderToPdf`の`accessible`、設定の`pdfGeneration.accessible`、コマンドラインの`--accessible`と`--no-accessible`）。ビューアーの横に置けるテキスト版です。
+
+## 言語と書字方向
+
+**ラベル**。ビューアーが読み上げる言葉はすべて`labels`から来て、既定は英語です（`DEFAULT_LABELS`）。作るときに、または後で`setOptions({ labels })`で、ホストの言語を渡します。`page`は`{n}`、`{count}`、`{label}`（ページに印刷された番号）を受け取るか、ページの関数にできます。ビューアーは`lang`属性も`dir`属性も設定しません。スクリーンリーダーが正しい声で読むように、コンテナかその祖先に、ラベルの言語の`lang`を付けてください。
+
+**右から左**。オフセットはMarkdownの中の位置で、Markdownはテキストを読む順に持っているので、マーク、アンカー、編集は、アラビア語やヘブライ語のページでも同じ呼び出しです。右から左の行では、マークは右から配置されます。キャレットがあるとき、矢印キーは画面上の行に従います。右から左の行でも、右矢印は右へ進みます。
+
+**縦組みのページ**。縦の行で組んだページ（`layout.writingMode: 'vertical-rl'`）では、マークは列に沿って配置され、上下の矢印キーはキャレットを列に沿って動かします。ページそのものは縦に並んだままで、スクロールも縦です。
+
+**綴じ側**。`spread: 'facing'`では、ビューアーは本の綴じ方どおりにページを対にします。右の辺で綴じる本（アラビア語や日本語の縦組みのように、`document.binding`が`'right'`）は、各見開きの左に奇数ページを置き、左綴じの本とは逆になります。章の最初のページは、その番号が示す側に置かれます（`document.pageIndexOffset`）。
+
+本を右から左や縦組みにする設定と、ホストが言語ごとに保つものは、[本の読み込み › 言語と書字方向](/ja/docs/integration-books#言語と書字方向)にあります。レシピ集の[右から左のページと縦組みのページに同じ印](/ja/cookbook/marks-on-rtl-and-vertical-pages)は、アラビア語のページと縦組みの日本語のページに同じマークを描いています。
+
+## バージョン
+
+**すべてを一度にリリースする**。パッケージは、リポジトリの`main`ブランチから一緒にリリースされます。リリースのたびに、すべてのライブラリーが同じ段階だけ上がります。`postext`、`postext-pdf`、`postext-epub`、`postext-folio`、`postext-citeproc`、`postext-scorm`、`postext-idml`、`postext-viewer`です。マージしたプルリクエストがそう示せばマイナーかメジャー、そうでなければパッチです。コマンドライン（`postext-cli`）、Pythonのパッケージ、Rustのクレートは`postext`のバージョンを取ります。2026年12月7日のリリースは、postext 1.112.0とpostext-viewer 0.10.0でした。各バージョンのGitHub Releaseにはコマンドラインの実行ファイルが付いています。変更履歴のファイルはなく、何が変わったかは、リリースのコミットからリンクされたプルリクエストとissueが示します。
+
+<table>
+  <thead>
+    <tr>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>postext</code></td><td><code>@postext/postext</code></td></tr>
+    <tr><td><code>postext-viewer</code></td><td><code>@postext/viewer</code></td></tr>
+    <tr><td><code>postext-pdf</code></td><td><code>@postext/pdf</code></td></tr>
+    <tr><td><code>postext-epub</code></td><td><code>@postext/epub</code></td></tr>
+    <tr><td><code>postext-folio</code></td><td><code>@postext/folio</code></td></tr>
+    <tr><td><code>postext-citeproc</code></td><td><code>@postext/citeproc</code></td></tr>
+    <tr><td><code>postext-scorm</code></td><td><code>@postext/scorm</code></td></tr>
+    <tr><td><code>postext-idml</code></td><td><code>@postext/idml</code></td></tr>
+    <tr><td><code>postext-cli</code></td><td>（npmのみ。ほかにHomebrew、Scoop、PyPIの<code>postext</code>、crates.ioの<code>postext</code>）</td></tr>
+  </tbody>
+</table>
+
+**バージョン番号が示すこと**。
+
+- `postext`は1.xです。マイナーリリースは機能を加え、パッチは直します。設定もピン留めもないレイアウトの修正は、どのリリースでも、以前に組んだ本の行を動かすことがあります。
+- `postext-viewer`は1.0未満です。マイナーリリース（0.10から0.11）で既定値が変わることがあります。0.3で、`setDocument`が表示をどこに保つかが変わったようにです。
+- ビューアーは、ピア依存関係として、自分が一緒にビルドされたエンジンのリリースか、それより後の1.xを求めます。postext-viewer 0.10.0は`postext` `^1.112.0`を求めます。React（18以降）は`postext-viewer/react`のための任意のピア依存関係です。
+
+両方のパッケージを正確なバージョンに固定し、CDNでは`?deps=postext@1.112.0`でビューアーが使うエンジンのコピーを固定して、ページがエンジンを一つだけ読み込むようにします（[クイックスタート › インストール](/ja/docs/integration-quick-start#インストール)を参照）。新しいリリースは意図して取り込みます。保存してある本を古いバージョンと新しいバージョンで組み、ページ数と各見出しの位置を比べます。`postext info book.postext --pages --json`は、コマンドラインからバンドルのページを返します。
+
+**バージョンをまたぐ設定**。`CONFIG_VERSION`（postext 1.112.0では22）は、設定がどの規則に向けて書かれているかを示します。リリースで設定の意味が変わると番号が上がり、`postext/bundle`の`migrateConfig(config, configVersion, { content })`が、古い設定に以前の結果を保つ値を書き込みます。番号を設定と一緒に保存し、番号が変わったら一度だけ移行し、結果を新しい番号で保存します。値を掛け算するピン留めもあるので、2回移行した設定は2回変わってしまいます。バンドルについては`openBundle`がこれを行います。詳しくは[本の読み込み › エンジンの更新](/ja/docs/integration-books#エンジンの更新)にあります。
+
+## テスト
+
+ビューアーは、リポジトリでChromeを使ってテストされています（`packages/postext-viewer/e2e`、そのパッケージで`pnpm e2e`）。ホストも同じ方法で自分の連携をテストできます。取り入れる価値のある考え方です。
+
+- **本物のブラウザー、固定した画面**。Viteが小さなページを配信し、Puppeteerがインストール済みのChromeをヘッドレスで動かします。ビューポートは900×760、ピクセル比は2です（`--force-device-scale-factor=2`）。ピクセル比2なら、比が1では隠れる誤りが見つかります。
+- **すべてのイベントの記録**。各テストページは、ビューアー、Markdown、すべてのイベントの記録を`window.e2e`に保ちます。テストは最初の`render`イベントを待ち、操作し、記録を読みます。`select`イベントの`text`、`pagechange`イベントの`pageIndex`などです。
+- **オフセットから点を得る**。テストはピクセルを推測しません。テキストの一部がどこにあるかをビューアーに問い（`viewer.rangeRects(range)`）、それを画面上の点に変え（`viewer.pageToClient`）、そこにマウスを動かします。
+- **人が聞くもの**。検査は、ページとマークの名前（`aria-label`）と、ライブリージョンのテキスト（`.pv-live`）を読みます。
+- **権限なしのクリップボード**。`copy`は、独自の`DataTransfer`を持つ`ClipboardEvent`を発行し、ビューアーがそこに入れたものを読んで確かめます。
+- **空白のフレームがない**。ある検査は、10回の新しいレイアウトの間、DevToolsプロトコルのスクリーンキャストで画面を記録し、白いページが写ったフレームが一つでもあれば失敗します。
+- **テストとしての計測値**。`setDocument`のコストは2 msを超えると失敗する検査で、キー入力の計測はすべてのプルリクエストで実行されます。
+
+4語を選ぶドラッグと、ビューアーがそれについて伝えること：
+
+```js
+import assert from 'node:assert/strict';
+import puppeteer from 'puppeteer-core';
+
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME, // インストール済みのChrome
+  headless: true,
+  args: ['--force-device-scale-factor=2'],
+});
+const page = await browser.newPage();
+await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+await page.goto('http://localhost:5173/reader.html'); // ホスト自身のテストページ
+// テストページは window.e2e = { viewer, log: [], at(text) } を設定し、すべてのイベントを log に入れる。
+await page.waitForFunction(() => window.e2e?.log.some((l) => l.type === 'render'));
+
+/** テキストの始まりまたは終わりにある、画面上の点。 */
+const pointOf = (text, side) => page.evaluate((t, s) => {
+  const { viewer, at } = window.e2e;
+  const r = viewer.rangeRects(at(t))[0]; // at()：ホストの補助関数。テキストのMarkdownでの範囲
+  const x = s === 'start' ? r.rect.x + 0.5 : r.rect.x + r.rect.width - 0.5;
+  return viewer.pageToClient(r.pageIndex, x, r.rect.y + r.rect.height / 2);
+}, text, side);
+
+const a = await pointOf('hives at dawn', 'start');
+const b = await pointOf('hives at dawn', 'end');
+await page.mouse.move(a.x, a.y);
+await page.mouse.down();
+await page.mouse.move(b.x, b.y, { steps: 8 });
+await page.mouse.up();
+
+const select = await page.evaluate(() => window.e2e.log.find((l) => l.type === 'select')?.event);
+assert.equal(select?.text, 'hives at dawn');
+assert.match(await page.$eval('.pv-live', (e) => e.textContent), /13 characters selected/);
+await browser.close();
+```
+
+ビューアーのほかに、ホストは自分のものをテストします。改訂の前に保存したアンカーが改訂の後でも見つかること（`resolveAnchor`が`exact`か`moved`を返す）、マークが編集についていくこと、パイプラインの検査が壊れた章で失敗すること（[パイプラインでの検査](/ja/docs/integration-server#パイプラインでの検査)を参照）です。
+
+## トラブルシューティング
+
+<table>
+  <thead>
+    <tr>
+      <th>症状</th>
+      <th>原因</th>
+      <th>対処</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ビューアーに何も表示されず、エラーも出ない。</td>
+      <td>コンテナに高さがない。ビューアーはコンテナいっぱいに広がり（<code>height: 100%</code>）、自分の高さを持たないコンテナの高さは0 pxです。</td>
+      <td>コンテナに高さを与えるか、高さを与えるflexやgridの親の中に置く。</td>
+    </tr>
+    <tr>
+      <td>1ページだけ白いまま。</td>
+      <td>その描画が例外を投げた（たとえば<code>paintPage</code>やホストのレイヤー）。ビューアーはそのページを白いままにし、<code>pageIndex</code>、<code>error</code>、レイヤーなら<code>layer</code>を付けて<code>error</code>を発生させます。</td>
+      <td><code>error</code>を聞き、原因を直し、<code>viewer.repaint(pageIndex)</code>を呼ぶ。</td>
+    </tr>
+    <tr>
+      <td>テキストのフォントが違う。または、正しいフォントが出たあとで行の改行がおかしくなる。</td>
+      <td>レイアウトの前にフォントが読み込まれておらず、テキストが代替フォントで測られた。ワーカーでは、ワーカーはページのフォントを共有しません。コンソールに<code>"…" is not available inside the layout worker</code>と出て、ビルドの統計に<code>missingFonts</code>が載ります。</td>
+      <td>最初のレイアウトの前に<code>prepareFonts</code>（または<code>loadBundleFonts</code>）を待つ。<code>registerFonts</code>で書体をワーカーに送る。組み直す。描画のあとに届いたフォントには<code>viewer.repaint()</code>が要る。</td>
+    </tr>
+    <tr>
+      <td>画像があるはずの場所に灰色の箱。</td>
+      <td>画像の<code>fileId</code>に登録された画像がない。描画エンジンはプレースホルダーを描き、<code>onWarning</code>に<code>missingImage</code>を報告します。</td>
+      <td>描く前に<code>registerResourceImage</code>か<code>registerBundleImages</code>を呼ぶ。ビューアーでは<code>render: &#123; onWarning &#125;</code>でどれかがわかる。そのあと<code>viewer.repaint()</code>。</td>
+    </tr>
+    <tr>
+      <td>マークや選択が数文字ずれる。</td>
+      <td>ホストが別のテキストでオフセットを数えている。フロントマターを除いて、改行コードを変えたあとで、バイトで、またはコードポイントで。オフセットは、保存されているとおりの章のファイル（フロントマターを含む）の中のUTF-16の位置で、絵文字は2と数えます。</td>
+      <td>章のテキストを組んだときのまま保ち、JavaScriptの文字列のインデックスで数える。マークを付けたテキストをアンカーと一緒に保存する（<a href="/ja/docs/integration-anchors">アンカーと編集</a>を参照）。</td>
+    </tr>
+    <tr>
+      <td>Windowsの改行コードの章で、リスト、コードブロック、囲みがなくなる。</td>
+      <td>postext 1.104.1より前は、CRLFの改行コードのMarkdownが、LFのMarkdownと同じようには解析されなかった（#1785）。</td>
+      <td>更新する。1.104.1からはCRLFはLFとして読まれます。それでも各<code>\r</code>はオフセットに数えられます。</td>
+    </tr>
+    <tr>
+      <td>編集のあと、マークが違う言葉に移る。</td>
+      <td><code>annotations</code>なしの<code>setDocument</code>は、マークを古いオフセットのまま保ち、それがいまは別のテキストを指している。</td>
+      <td>各マークを<code>mapOffset(change.map, offset)</code>で編集の前後に運び（ページエディターの<code>change</code>も<code>applyEdits</code>も<code>map</code>を返します）、新しい文書と一緒に新しいマークを渡す。</td>
+    </tr>
+    <tr>
+      <td>ホストが画像やリソースを変えたのに、ページが変わらない。</td>
+      <td>ワーカーのビルドに前と同じ<code>resourcesKey</code>を渡したので、ワーカーは持っていたリソースを使い続けた。</td>
+      <td>リソースが変わるたびに<code>resourcesKey</code>を変えるか、省く。</td>
+    </tr>
+    <tr>
+      <td>テキストや設定を変えたのに、ページに古いレイアウトが表示される。</td>
+      <td>章のテキストや設定とともに変わらない<code>cacheKey</code>。ワーカーは、キャッシュにあるキーのビルドには、前に組んだ文書で答えます。</td>
+      <td>レイアウトが読むすべて（テキスト、設定、リソース、continuation）から<code>cacheKey</code>を作るか、省く。<code>tapesKey</code>は別物で、章を指し、その編集の間は同じままです。</td>
+    </tr>
+    <tr>
+      <td>エンジンをCDNから読み込むと、レイアウトワーカーが起動しない。</td>
+      <td>ブラウザーは、ページ自身のオリジンからしかワーカーを起動しない。esm.shからは、クライアントが<code>blob:</code>モジュールを通して起動します。ポリシーが<code>worker-src</code>で<code>blob:</code>を拒んでいるか、別のCDNがCORSヘッダーを送っていない。</td>
+      <td><code>worker-src blob:</code>を加える。別のCDNからは、<code>createLayoutWorker</code>に<code>url</code>を渡してCORS付きで配信するか、ホストのオリジンからワーカーを配信する（<a href="/ja/docs/configuration-programmatic-usage#cdnからワーカーを読み込む">CDNからワーカーを読み込む</a>を参照）。</td>
+    </tr>
+    <tr>
+      <td>コードは登録しているのに、ホストが登録した画像がプレースホルダーとして描かれる。</td>
+      <td>エンジンのコピーが二つ読み込まれている（<code>?deps=</code>なしのCDN、または別の名前を加えるJSRのインストール）。画像とキャッシュはコピーごとに保たれます。</td>
+      <td>コピーを一つだけ読み込む。esm.shでは<code>?deps=postext@…</code>で固定するか、npmのパッケージをインストールする（<a href="/ja/docs/integration-quick-start#インストール">クイックスタート › インストール</a>を参照）。</td>
+    </tr>
+    <tr>
+      <td>ビューアーにスタイルがなく、コンソールにスタイルが拒まれたと報告される。</td>
+      <td>ページのポリシーがインラインのスタイルを拒んでいる。</td>
+      <td><code>nonce</code>を渡すか、<code>injectStyles: false</code>にしてスタイルシートをファイルとして読み込む。</td>
+    </tr>
+    <tr>
+      <td>ダブルクリック、コピー、キャレットが何もしない。</td>
+      <td>ビューアーに<code>markdown</code>を渡していない。</td>
+      <td>文書と一緒に<code>markdown</code>を渡し、テキストが変わったときは<code>setDocument</code>のたびに渡す。</td>
+    </tr>
+    <tr>
+      <td>Nodeで<code>document is not defined</code>。</td>
+      <td><code>renderPage</code>、<code>loadBundleFonts</code>、<code>registerBundleImages</code>はブラウザーのDOMを使う。</td>
+      <td>Skiaのcanvasに<code>renderPageToCanvas</code>を使い、フォントと画像をSkiaに登録する（<a href="/ja/docs/integration-server#node">サーバーとパイプライン › Node</a>を参照）。</td>
+    </tr>
+    <tr>
+      <td>Nodeで<code>renderToPdf</code>が<code>failed to load font(s)</code>で失敗する。</td>
+      <td>設定が、バンドルの持っていないファミリーを指定している。</td>
+      <td>書体のバイト列を<code>Uint8Array</code>で返す<code>fallback</code>を<code>bundleFontProvider</code>に渡す。</td>
+    </tr>
+  </tbody>
+</table>

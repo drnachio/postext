@@ -1,0 +1,768 @@
+{/* docs/integration-books-ar.mdx */}
+
+export const metadata = {
+  title: 'التكامل: تحميل الكتب',
+  sidebarTitle: 'تحميل الكتب',
+  description: 'من تخزين النظام المضيف إلى مستند مُخرَج وبالعكس: Markdown والإعدادات، وحزم .postext (openBundle وloadBundleFonts وregisterBundleImages وbuildBundle وlayOutChapter)، والخطوط والصور، وفصول الكتاب (continuation وoutline وpageIndexOffset وownChapter)، والإخراج في عامل (createLayoutWorker، والتقدّم، والإحصاءات، والإلغاء، وtapesKey)، والذاكرات المؤقتة، وما يُحفظ، وترقيات المحرّك (configVersion وmigrateConfig)، واللغات',
+  lang: 'ar',
+  lastUpdated: '2026-12-07',
+  readingTime: '24 دقيقة',
+  order: 58,
+  parent: 'integration',
+  plainSummary: "هذه الصفحة للمطوّرين. تشرح كيف يحوّل نظامٌ يحفظ الكتب في قاعدة بياناته تلك الكتب إلى صفحات. وتتناول نص كل فصل، وإعدادات التصميم، والخطوط، والصور. وتبيّن كيف تتتابع فصول الكتاب بأرقام صفحاتها وفهرس محتوياتها. وتبيّن كيف يجري العمل في الخلفية فتبقى الشاشة سريعة بينما يكتب الناس. وتقول ما يجب حفظه، وكيف تحتفظ الكتب القديمة بمظهرها بعد تحديث Postext.",
+};
+
+# تحميل الكتب
+
+**يحفظ النظام المضيف الكتاب ملفات Markdown وإعدادات وصورًا وخطوطًا. ويحوّلها Postext إلى مستندات مُخرَجة، مستند لكل فصل، ويُخرج الفصل من جديد كلما تغيّر نصه.**
+
+تبدأ كل صفحة أخرى من هذا الفصل من مستند مُخرَج: الـ`VDTDocument` الذي تعيده
+`buildDocument`. وهذه الصفحة هي الطريق إليه من تخزين النظام المضيف، والطريق
+إلى إبقاء ذلك المستند محدَّثًا بينما يعمل الناس على الكتاب.
+
+<table>
+  <thead>
+    <tr>
+      <th>ما يحفظه النظام المضيف</th>
+      <th>إلى أين يذهب</th>
+      <th>القسم</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ملف Markdown لكل فصل، وإعدادات الكتاب</td>
+      <td><code>buildDocument(&#123; markdown, resources &#125;, config)</code></td>
+      <td><a href="#markdown-والإعدادات">Markdown والإعدادات</a></td>
+    </tr>
+    <tr>
+      <td>ملف <code>.postext</code></td>
+      <td><code>openBundle</code>، ثم <code>buildBundle</code></td>
+      <td><a href="#الحزم">الحزم</a></td>
+    </tr>
+    <tr>
+      <td>ملفات الخطوط والصور</td>
+      <td><code>prepareFonts</code>، <code>registerResourceImage</code></td>
+      <td><a href="#الخطوط-والصور">الخطوط والصور</a></td>
+    </tr>
+    <tr>
+      <td>كتاب من فصول كثيرة</td>
+      <td><code>buildBundle</code>، أو فصل واحد مع <code>continuation</code> و<code>outline</code> الخاصين به</td>
+      <td><a href="#فصول-الكتاب">فصول الكتاب</a></td>
+    </tr>
+    <tr>
+      <td>فصل يكتبه الناس</td>
+      <td><code>createLayoutWorker().build(…, &#123; tapesKey &#125;)</code></td>
+      <td><a href="#الإخراج-في-عامل">الإخراج في عامل</a></td>
+    </tr>
+  </tbody>
+</table>
+
+تصف [الاستخدام البرمجي](/ar/docs/configuration-programmatic-usage)
+و[الحزم](/ar/docs/configuration-bundles) كل استدعاء وصفًا كاملًا. وتضعها هذه
+الصفحة بالترتيب الذي يستعملها به النظام المضيف.
+
+## Markdown والإعدادات
+
+يُخرَج المستند من قيمتين: المحتوى والإعدادات.
+
+```js
+import { buildDocument } from 'postext';
+
+const doc = buildDocument(
+  { markdown, resources },          // المحتوى: فصل واحد
+  config,                           // الإعدادات: تصميم الكتاب
+);
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>حقل المحتوى</th>
+      <th>ما يحمله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td>نص الفصل، مع front matter. وكل إزاحة يبلّغ عنها المحرّك والعارض تُعدّ في هذه السلسلة.</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td>الأشكال والجداول التي يضمّنها النص (<code>::resource&#123;id="…"&#125;</code>) أو يحيل إليها (<code>:ref&#123;id="…"&#125;</code>). تسمّي الصورة ملفها بـ<code>bitmap.fileId</code> أو <code>svg.fileId</code> وتعطي حجمها بالبكسل.</td>
+    </tr>
+    <tr>
+      <td><code>metadata</code></td>
+      <td>العنوان والمؤلف وسائرها، للترويسات ولملف PDF. ويغلب عليها front matter الخاص بالفصل.</td>
+    </tr>
+    <tr>
+      <td><code>continuation</code></td>
+      <td>ما تركته الفصول التي قبل هذا الفصل: الصفحات، وترقيم الصفحات، وعدّادات العناوين والموارد. انظر <a href="#فصول-الكتاب">فصول الكتاب</a>.</td>
+    </tr>
+    <tr>
+      <td><code>outline</code></td>
+      <td>عناوين الكتاب وعلامات فهرسه مع صفحاتها، لفصل يطبع فهرس المحتويات أو فهرسًا.</td>
+    </tr>
+    <tr>
+      <td><code>editing</code></td>
+      <td><code>true</code> لفصل يكتب فيه الناس على الصفحة: لكل مسافة موقف خاص بها لمؤشر الكتابة، والفقرة الفارغة كتلة. والنص الخالي من هذه يُخرَج كما يُخرَج من دون الخيار. انظر <a href="/ar/docs/integration-editing#لكل-ما-يُكتب-مكان-إخراج-التحرير">إخراج التحرير</a>.</td>
+    </tr>
+  </tbody>
+</table>
+
+الإعدادات كائن `PostextConfig`: أي جزء منه، مع القيم الافتراضية للمحرّك فيما
+بقي. يحفظ النظام المضيف الكائن كما كتبه محرّر التصميم لديه أو Sandbox، ويمرّره
+إلى كل إخراج للكتاب. وتصف صفحات [الإعدادات](/ar/docs/configuration) كل حقل.
+
+تعمل `buildDocument` على الخيط الذي يستدعيها وتعود حين يُخرَج الفصل. ولا تتوقف
+عند إحالة خاطئة أو نمط مجهول: تضع بديلًا وتسجّله في `doc.contentWarnings`،
+ولكل مدخل `kind`، ولأنواع المحتوى نطاق Markdown (`sourceStart`، `sourceEnd`)
+والصفحة. والخط الذي لم تستطع مجموعة الخطوط أن تعطيه مدخلٌ من نوع
+`fontFallback`. ويعرض النظام المضيف هذه إلى جانب النص، كما تفعل فحوص Sandbox.
+والأنواع مذكورة تحت [التحذيرات في المستند](/ar/docs/configuration-programmatic-usage#التحذيرات-في-المستند).
+
+**الإزاحات.** كل نطاق في هذه الصفحات يعدّ وحدات ترميز UTF-16 في سلسلة
+`markdown` كما مُرِّرت: يُحتسب front matter، ويُحتسب `\r` قبل فاصل السطر، ويُحتسب
+الحرف الواقع خارج المستوى متعدّد اللغات الأساسي (رمز تعبيري، أو حرف صيني نادر)
+وحدتين. احفظ النص كما أُخرج تمامًا. فالنظام المضيف الذي يغيّر نهايات الأسطر أو
+تطبيع Unicode عند الحفظ ينقل كل إزاحة بعد التغيير؛ افعل ذلك مرة واحدة، عند
+الاستيراد، قبل إنشاء أي مرساة.
+
+## الحزم
+
+ملف `.postext` كتاب كامل في ملف zip واحد: بيان `preset.json`، وملف Markdown لكل
+فصل، والصور، وملفات الخطوط. يقرؤه ويكتبه Sandbox وسطر الأوامر ومهارة الوكيل.
+ويستطيع النظام المضيف أن يحفظ الملف كما هو، أو أن يفتحه مرة واحدة ويحفظ أجزاءه
+في جداوله.
+
+```js
+import { openBundle, loadBundleFonts, registerBundleImages, buildBundle } from 'postext';
+
+const bundle = await openBundle(await file.arrayBuffer(), { locale: 'en' });
+await loadBundleFonts(bundle);      // خطوطها، إلى document.fonts وسجلّ الخطوط
+await registerBundleImages(bundle); // صورها، مفكوكة الترميز للرسم على Canvas
+
+const docs = buildBundle(bundle);   // VDTDocument لكل فصل، بترتيب الكتاب
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>حقل في نتيجة <code>openBundle</code></th>
+      <th>ما يحمله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>chapters</code></td>
+      <td><code>&#123; title, file, markdown &#125;</code> لكل فصل، بترتيب الكتاب. وإزاحات كل فصل تُعدّ في <code>markdown</code> الخاص به.</td>
+    </tr>
+    <tr>
+      <td><code>config</code></td>
+      <td>الإعدادات، جاهزة لـ<code>buildDocument</code>، مع تطبيق لغة الطبعة، و<code>customFonts</code> تسمّي ملفات الخطوط التي في الحزمة. والبيان الذي كتبه محرّك أقدم يُقرأ عبر <code>migrateConfig</code> (انظر <a href="#ترقيات-المحرّك">ترقيات المحرّك</a>).</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td>الموارد، مع تعليقات الأشكال باللغة المقروءة.</td>
+    </tr>
+    <tr>
+      <td><code>files</code></td>
+      <td>كل ملف في الأرشيف بحسب مساره. و<code>fileId</code> الخاص بالمورد هو ذلك المسار، فيعطي <code>bundle.files.get(fileId)</code> البايتات.</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td>مدخل لكل خط: <code>&#123; family, weight, style, format, file, bytes &#125;</code>.</td>
+    </tr>
+    <tr>
+      <td><code>locale</code>، <code>locales</code></td>
+      <td>اللغة المقروءة، وكل لغة يحملها الكتاب.</td>
+    </tr>
+    <tr>
+      <td><code>start</code></td>
+      <td>حيث يبدأ الكتاب حين يكون جزءًا من كتاب أطول (الصفحة 58، الفصل 4). وتُخرج <code>buildBundle</code> الفصل الأول من هناك.</td>
+    </tr>
+    <tr>
+      <td><code>warnings</code></td>
+      <td>ما تعذّرت قراءته: ملف خط لا يحويه الأرشيف، أو قالب طباعة مفقود.</td>
+    </tr>
+  </tbody>
+</table>
+
+ترمي `openBundle` خطأً حين لا تكون البايتات ملف zip، أو حين لا يوجد
+`preset.json` صالح، أو حين يكون فصل أو صورة يسمّيها البيان مفقودًا.
+
+تكتب `createBundle({ name, chapters, config, resources, files })` الملف من سجلات
+النظام المضيف نفسه، للتصدير أو للتسليم إلى Sandbox أو إلى سطر الأوامر. و`bytes`
+فيها هي ملف `.postext`.
+
+`layOutChapter(job, context)` هي الخطوة التي تخطوها `buildBundle` لكل فصل، لنظام
+مضيف يوزّع الفصول على عمّال خاصين به (`buildBundleParallel`). وفي
+[الحزم](/ar/docs/configuration-bundles) كل حقل، والكتب بعدة لغات، وحزم التصميم،
+والترميز منخفض المستوى.
+
+## الخطوط والصور
+
+### خطوط الإخراج
+
+يقيس الإخراج كل كلمة بالخطوط الموجودة في مجموعة الخطوط حين يعمل. والخط غير
+المحمَّل يُقاس على أنه خط بديل، فتنكسر السطور لذلك الخط. ثم تُظهر الصفحة التي
+تُرسم لاحقًا بالخط الحقيقي نصًا يتجاوز عرض السطر أو يقصر عنه. حمّل كل خط قبل
+الإخراج الأول.
+
+تحمّل `prepareFonts(content, config, options)` الخطوط التي تطلبها الإعدادات
+ونصها: المتن، والعناوين، والقوائم، والإطارات، والجداول، والترويسات وسائرها، بكل
+وزن وميل تستعمله الإعدادات، للحروف التي يحويها النص. والخط الذي تعلنه الصفحة
+(قاعدة `@font-face`، أو `FontFace` أُضيف من قبل) يُحمَّل عبر مجموعة الخطوط. أما
+الخط الذي لا تعلنه الصفحة فيُطلب من `resolve`، التي تجيب بالملفات:
+
+```js
+import { prepareFonts, buildDocument } from 'postext';
+
+// مخزن الخطوط الخاص بالنظام المضيف: عنوان URL (أو بايتات) لخط، أو null.
+async function resolve(family, weight, style) {
+  return `/fonts/${family.replaceAll(' ', '')}-${weight}-${style}.woff2`;
+}
+
+const report = await prepareFonts({ markdown, resources }, config, { resolve });
+// report.loaded, report.missing, report.synthesized: { family, weight, style }[]
+const doc = buildDocument({ markdown, resources }, config);
+```
+
+ويمكن أن تجيب `resolve(family, weight, style, { text, codePoints })` بعدة ملفات
+أيضًا (شرائح `unicode-range` من خط). والعائلة المقدَّمة شرائح، مثل العائلات
+الصينية واليابانية والعربية في Google Fonts وFontsource، لا تجلب إلا الشرائح
+التي يحتاجها النص. وتجهّز `buildDocumentWithFonts(content, config, { resolve })`
+الخطوط، وتُخرج، وتحمّل أي خط تبيّن أن الصفحات تحتاجه، ثم تُخرج من جديد.
+وعقد دالة الحلّ، والتقرير، وأنماط الأرقام في
+[تحميل الخطوط قبل الإخراج](/ar/docs/configuration-programmatic-usage#تحميل-الخطوط-قبل-الإخراج).
+
+الحزمة تحمل خطوطها. وتضيفها `loadBundleFonts(bundle)` إلى `document.fonts` وإلى
+سجلّ الخطوط في المحرّك. أما العائلة التي تسمّيها الحزمة ولا تحملها (عائلة
+تنتظرها من Google Fonts) فعلى النظام المضيف أن يحمّلها بنفسه، بـ`prepareFonts`.
+
+الخطوط التي تصل لاحقًا (شريحة لحرف كُتب للتوّ، أو وزن تبيّن أن الصفحات
+تستعمله) يراها الإخراج التالي. وتخبر `onFontsChanged` النظام المضيف حين يحدث
+ذلك، ليُخرج الفصل من جديد:
+
+```js
+import { onFontsChanged } from 'postext';
+
+const off = onFontsChanged((families) => relayout()); // دالة النظام المضيف نفسه
+```
+
+### الخطوط في عامل الإخراج
+
+للعامل مجموعة خطوط خاصة به. تحوي الخطوط المرسلة إليه والخطوط المثبّتة في
+النظام، ولا شيء من خطوط الويب الخاصة بالصفحة. والنص بعائلة لا يملكها العامل
+يُقاس بخط بديل: يطبع عميل العامل تحذيرًا واحدًا في وحدة التحكم لكل عائلة،
+وتذكرها إحصاءات البناء في `missingFonts`.
+
+تشغّل `worker.prepareFonts(content, config, options)` الدالة `prepareFonts` على
+الصفحة وترسل إلى العامل ملفات كل خط وجدته في سجلّ الخطوط: ملفات دالة الحلّ،
+وخطوط الحزمة، وقواعد `@font-face` الخاصة بالصفحة حيث تستطيع الصفحة قراءة
+ملفاتها. والنظام المضيف الذي في يده البايتات يرسلها بنفسه:
+
+```js
+await worker.registerFonts([
+  { family: 'EB Garamond', weight: 400, style: 'normal', buffer: regularBytes },
+  { family: 'EB Garamond', weight: 400, style: 'italic', buffer: italicBytes },
+]);
+```
+
+تنقل `registerFonts` كل `buffer`: تصير نسخة النظام المضيف فارغة بعد ذلك، فأرسل
+نسخة من البايتات التي يحتفظ بها. والعائلة التي تتغيّر ملفاتها تحت الاسم نفسه
+تُسقَط أولًا بـ`unregisterFonts([family])`.
+
+### الصور
+
+يقرأ الإخراج حجم الصورة من موردها: `bitmap.width` و`bitmap.height` بالبكسل، أو
+حجم SVG. ولا يحتاج إلى أي صورة. أما الرسم فيحتاج إلى الصورة مفكوكة الترميز،
+مسجّلةً تحت `fileId` الخاص بالمورد قبل أن تُرسم الصفحة:
+
+```js
+import { registerResourceImage, registerSvgImage } from 'postext';
+
+// صورة نقطية.
+const blob = await (await fetch(`/media/${fileId}`)).blob();
+registerResourceImage(fileId, await createImageBitmap(blob));
+
+// SVG: شيفرته، مع تضمين الخطوط التي يسمّيها نصه.
+await registerSvgImage('map.svg', svgText);
+```
+
+الصورة غير المسجّلة تُرسم مربّعًا رماديًا مكتوبًا عليه «Image» أو «SVG»، وتُرسم
+بقية الصفحة كالمعتاد. وتسجّل `registerBundleImages(bundle)` كل صور الحزمة. وتُحفظ
+الصور لكل نسخة من وحدة المحرّك، في الصفحة التي تُرسم فيها: لا يحتاج إليها عامل
+الإخراج. والصورة التي تصل بعد أن رسم العارض صفحتها تحتاج إلى `viewer.repaint()`.
+
+## فصول الكتاب
+
+يُخرَج الكتاب فصلًا بعد فصل. وكل فصل يكمل ما قبله: تقع صفحته الأولى في الجهة
+التي تتركها الصفحات التي قبله، وتستمرّ أرقام صفحاته، ويكون أول عنوان `#` فيه
+رقم الفصل التالي، ويستمرّ ترقيم أشكاله. والفصل الذي يطبع فهرس المحتويات
+(`:::toc`) أو فهرسًا (`:::index`) يحتاج إلى صفحات كل الفصول.
+
+### الكتاب كله
+
+تفعل `buildBundle` كل هذا لأي كائن فيه `chapters` و`config` و`resources`، لا
+لحزمة مفتوحة وحدها:
+
+```js
+import { buildBundle, createBundleLayoutCache } from 'postext';
+
+const layoutCache = createBundleLayoutCache(); // يُحتفظ بها طوال بقاء الكتاب على الشاشة
+
+const docs = buildBundle(
+  { chapters: rows.map((row) => ({ markdown: row.markdown })), config, resources },
+  { layoutCache, onChapter: (index, doc) => progress(index) },
+);
+```
+
+- **البيانات الوصفية للكتاب.** front matter الخاص بالفصل الأول هو للكتاب: يصل `title` و`author` فيه إلى ترويسات كل فصل وإلى `doc.metadata`. ولا تُقرأ كتلة front matter في أول فصل لاحق، وتبقى حروفها محتسبة في إزاحات ذلك الفصل.
+- **فهرس المحتويات والفهرس.** يُخرَج الكتاب من جديد، حتى ثلاث مرات، ما دامت أرقام الصفحات التي يطبعها فهرس المحتويات تتحرّك.
+- **ما تغيّر وحده.** مع `layoutCache` تُسلَّم إلى كل بناء، يؤخذ الفصل الذي لم تتغيّر مدخلاته من البناء السابق. ويقول `layoutCache.stats.laidOut[i]` أي الفصول أُخرجت. ولا ترى الذاكرة المؤقتة الخطوط: أنشئ واحدة جديدة حين تتغيّر الخطوط.
+- **خيط واحد.** تعمل `buildBundle` على الخيط الذي يستدعيها. استدعها حيث لا يضرّ انشغال الصفحة (استيراد، أو تصدير، أو خادم)، أو في عامل خاص بالنظام المضيف. وتعطي `buildBundleParallel(book, { layOutChapters })` المستندات نفسها من منفِّذ يُخرج عدة فصول في وقت واحد، على عدد العمّال الذي يشغّله النظام المضيف.
+
+كل مستند يعرف موقعه: `doc.pageIndexOffset` هو عدد الصفحات التي قبله في الكتاب،
+و`pageLabel` لكل صفحة هو الرقم المطبوع عليها.
+
+### فصل واحد في العارض
+
+يعرض العارض مستندًا واحدًا. للفصل `i`:
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const viewer = createViewer(el, {
+  document: docs[i],
+  markdown: rows[i].markdown,
+  geometry: { ownChapter: i },          // موضع الفصل في الكتاب
+  spread: 'facing',                     // يقرن الصفحات بحسب pageIndexOffset، كما يُجلَّد الكتاب
+  labels: { page: 'Page {label}' },     // رقم الصفحة المطبوع، لا العدّ من 1
+});
+```
+
+التحديد والضغطات والعلامات تُعدّ في Markdown ذلك الفصل. وقد تحمل صفحة من كتاب
+مركّب نصًا جلبه مجرى من فصل آخر؛ وهناك يعطي `click` في العارض و`caretAt` الحقل
+`chapter` إلى جانب الإزاحة، ويخبر `ownChapter` المحرّك أي رقم يعني ملف المستند
+نفسه (انظر [النص على الصفحة](/ar/docs/integration-geometry)). ويحفظ النظام
+المضيف الفصل إلى جانب كل مرساة، لأن إزاحات المرساة لا تعني شيئًا في ملف فصل آخر.
+
+### فصل واحد بمفرده
+
+بينما يعمل شخص على فصل واحد، يُخرج النظام المضيف ذلك الفصل وحده، في عامل،
+مرات كثيرة. ويعطي الفصل ما كان الكتاب المحيط به سيعطيه: `continuation`
+و`outline` الكتاب. وكلاهما يُقرأ من إخراج للكتاب كله:
+
+```js
+import { continuationAfter, contentOutline, outlineFromDoc } from 'postext';
+
+/** ما يحتاجه الفصل `i` من بقية كتابه، مقروءًا من `docs`
+ *  (مستند مُخرَج لكل فصل، من buildBundle). */
+function chapterContext(chapters, docs, config, resources, i) {
+  let counters;                // العدّادات في نهاية الفصول حتى الآن
+  let inherited;               // التي يبدأ منها الفصل `i`
+  const outline = [];
+  chapters.forEach(({ markdown }, k) => {
+    if (k === i) inherited = counters;
+    outline.push(...outlineFromDoc(docs[k], contentOutline({ markdown, resources }, config, counters).outline));
+    counters = continuationAfter({ markdown, resources }, config, counters);
+  });
+  const before = docs[i - 1];
+  const last = before?.pages.at(-1);
+  const continuation = before && {
+    ...inherited,
+    pageIndexOffset: (before.pageIndexOffset ?? 0) + before.pages.length,
+    pageNumbering: { startAt: last.pageNumberValue + 1, format: last.pageNumberFormat },
+  };
+  return { continuation, outline, metadata: docs[0].metadata };
+}
+```
+
+- تقرأ `continuationAfter(content, config, before)` العدّادات من النص وحده، من غير إخراج: العناوين، والأشكال والجداول، والحواشي المرقّمة عبر الكتاب، و`:::part` المفتوح. اربطها فصلًا بعد فصل.
+- نصف الصفحات (`pageIndexOffset`، `pageNumbering`) يأتي من الصفحات السابقة. والتعديل الذي يغيّر عدد صفحات فصل ينقل الجهة التي يبدأ عليها كل فصل لاحق، فيُخرج النظام المضيف الكتاب من جديد (مع `layoutCache` الخاصة به، فلا يُخرج إلا ما تحرّك) حين تتغيّر الصفحة الأخيرة من فصل.
+- مرّر `outline` إلى كل فصل يُخرَج بمفرده، لا إلى الفصل الذي يطبع فهرس المحتويات وحده. فالفصل الذي يخلو منه يستنتج مخطّطًا خاصًا به ويُخرج نفسه من جديد حتى تستقرّ أرقام صفحاته؛ وفي بناء التحرير يعني ذلك مرورًا إضافيًا عند كل مفتاح.
+- الكتاب الذي يطبع عدد صفحاته الكلي (`{bookTotalPages}`) يمرّر أيضًا `bookPageCount` في continuation.
+
+تغطّي الدالة كتابًا لا تقفز مجاريه بين ملفات الفصول. أما الكتاب الذي فيه قفزات
+كهذه (صفحات مركّبة يستمرّ نصها في فصل لاحق) فيُخرَج بـ`buildBundle`، التي تسلّم
+المجاري من فصل إلى فصل.
+
+## الإخراج في عامل
+
+يستغرق إخراج فصل لأول مرة عُشر ثانية أو أكثر، وإخراج كتاب كامل ثوانيَ. وعلى
+الخيط الرئيسي للصفحة يحجب هذا الوقت الكتابة والتمرير والرسم. ويشغّل
+`postext/worker` الإخراج نفسه في Web Worker:
+
+```js
+import { createLayoutWorker } from 'postext/worker';
+
+const worker = createLayoutWorker();
+await worker.prepareFonts({ markdown, resources }, config, { resolve });
+
+const doc = await worker.build({ markdown, resources }, config);
+```
+
+تأخذ `build(content, config, options)` ما تأخذه `buildDocument` وتُحلّ بالمستند
+نفسه. ويحتفظ العامل بذاكرة قياس مؤقتة طوال حياته، فلا يقيس البناء الثاني لنص
+تغيّرت فيه فقرة واحدة إلا تلك الفقرة.
+
+<table>
+  <thead>
+    <tr>
+      <th>خيار <code>build</code></th>
+      <th>ما يفعله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>signal</code></td>
+      <td><code>AbortSignal</code>. إلغاؤه يرفض البناء بـ<code>AbortError</code>؛ يوقفه العامل عند الكتلة التالية، أو يُسقطه إن لم يكن قد بدأ.</td>
+    </tr>
+    <tr>
+      <td><code>onProgress</code></td>
+      <td>تُستدعى مرة كل 80 ms على الأكثر مع <code>&#123; pass, blocks, totalBlocks, pages &#125;</code>: مرور الوضع، والكتل الموضوعة من مجموعها، والصفحات المفتوحة.</td>
+    </tr>
+    <tr>
+      <td><code>onStats</code></td>
+      <td>تُستدعى قبل أن يُحلّ البناء مع <code>&#123; passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? &#125;</code>.</td>
+    </tr>
+    <tr>
+      <td><code>resourcesKey</code></td>
+      <td>اسم لقائمة الموارد. عمليات البناء تحت المفتاح نفسه ترسل القائمة مرة واحدة؛ ويحتفظ بها العامل. غيّر المفتاح حين تتغيّر القائمة.</td>
+    </tr>
+    <tr>
+      <td><code>cacheKey</code></td>
+      <td>بصمة لكل ما يعتمد عليه المستند. يحتفظ العامل بآخر ثمانية مستندات بحسب المفتاح ويجيب منها عن الطلب المكرّر.</td>
+    </tr>
+    <tr>
+      <td><code>tapesKey</code></td>
+      <td>اسم المستند الذي يُحرَّر (معرّف فصل). انظر <a href="#فصل-يتغيّر">فصل يتغيّر</a>.</td>
+    </tr>
+  </tbody>
+</table>
+
+تعبر الإعدادات إلى العامل مرة واحدة. يقارن العميل `config` في كل بناء بآخر
+إعدادات أرسلها، بنصّها في JSON، وحين يجدها نفسها يرسل رقمًا مكانها؛ ويُخرج العامل
+بالكائن الذي يحتفظ به. لذلك يُرى `config` المعدَّل في مكانه ويُرسل من جديد. أما
+`config` الذي لا يمكن كتابته JSON (فيه دورة) فيُرسل مع كل بناء.
+
+### عمليات البناء بالترتيب
+
+يُخرج العامل عملية بناء واحدة في كل مرة، بالترتيب الذي طُلبت به. والبناء الجديد
+لا يوقف بناءً أقدم. والمعاينة التي لا تريد إلا النص الأخير تلغي البناء الذي
+قبله:
+
+```js
+let pending = null;
+
+async function relayout(markdown) {
+  pending?.abort();
+  pending = new AbortController();
+  try {
+    const doc = await worker.build({ markdown, resources }, config, { signal: pending.signal, resourcesKey });
+    viewer.setDocument(doc, { markdown });
+  } catch (error) {
+    if (error.name !== 'AbortError') throw error;
+  }
+}
+```
+
+يُنهي `worker.dispose()` العامل ويرفض كل بناء ما زال معلّقًا بـ`AbortError`.
+استدعِه حين يزول العرض الذي يملك العامل.
+
+### فصل يتغيّر
+
+يسمّي `tapesKey` الفصل الذي يُحرَّر. يحتفظ العامل بما سجّله آخر بناء تحت ذلك
+الاسم، أي نقاط الاستئناف لكل مرور وضع، ويُخرج النص التالي من الصفحة التي تسبق
+التعديل. ثم لا يرسل إلا الصفحات التي تغيّرت (`stats.pagesSent`)، ويعطي العميل
+النظام المضيف كائنات الصفحات نفسها كما كانت للصفحات الأخرى. وتحتفظ
+`viewer.setDocument` بتلك الصفحات ورسمها وطبقات النظام المضيف من غير مقارنتها.
+
+```js
+const doc = await worker.build(
+  { markdown, resources, editing: true, continuation, outline, metadata },
+  config,
+  { tapesKey: chapterId, resourcesKey },
+);
+viewer.setDocument(doc, { markdown, caret });
+```
+
+- اسم واحد في كل مرة. البناء تحت اسم آخر يبدأ ذلك الفصل من جديد، ويُسقط ما كان العامل يحتفظ به للفصل الأول.
+- الفصل الأقل من 24 صفحة يُخرَج كاملًا في كل بناء، تحت اسم أو من دونه: تحت هذا الحجم يكلّف تسجيل نقاط الاستئناف أكثر مما يوفّر.
+- المستند المبني تحت اسم لا يُحفظ في ذاكرة المستندات المؤقتة.
+- الصفحات المحفوظة من البناء السابق هي الكائنات نفسها، وقد نُقلت إزاحاتها في مكانها إلى النص الجديد. لذلك فالمستند الذي أعاده بناء سابق تحت الاسم ليس سجلًا لنصه هو: احفظ Markdown إلى جانبه، أو لا تحتفظ إلا بأحدث مستند.
+- الخيار موسوم تجريبيًا في الأنواع: قد يتغيّر اسمه وشكله في إصدار فرعي.
+
+يقود محرّر الصفحة (`createPageEditor` من `postext-viewer/editor`) العامل على
+هذا النحو، وهو النموذج لنظام مضيف يكتب حلقته بنفسه:
+
+- يشغّل عاملًا خاصًا به، أو يأخذ عامل النظام المضيف (`worker`)، ويبني كل حالة من حالات النص تحت اسم واحد، مع `editing: true`، و`resourcesKey` يتغيّر حين تأتي `setConfig` بقائمة موارد جديدة، والإعدادات مرسلة مرة واحدة.
+- يجهّز الخطوط في العامل قبل الإخراج الأول، وبعد تصميم جديد، ومرة أخرى حين يُكتب حرف لم يكن في أي نص قبله: فقد يكون خطه في شريحة أخرى من العائلة. ولا يبدأ أي إخراج والخطوط في طريقها.
+- يُبقي بناءً واحدًا قيد التنفيذ. وحين يصل ويكون النص قد تقدّم، يطلب النص كما هو الآن. ولا تُلغى عمليات البناء: المفتاح المكتوب أثناء بناء يُخرجه البناء الذي يليه.
+- يستبدل خياره `layout` بالعامل دالةً من النظام المضيف، `(content, config) => document`. والنظام المضيف الذي يقع فصله في كتاب يضيف هناك سياق الفصل:
+
+```js
+import { createPageEditor } from 'postext-viewer/editor';
+
+const { continuation, outline, metadata } = chapterContext(chapters, docs, config, resources, i);
+const editor = await createPageEditor(el, {
+  markdown: chapters[i].markdown,
+  config,
+  resources,
+  layout: (content, settings) => worker.build(
+    { ...content, continuation, outline, metadata },
+    settings,
+    { tapesKey: chapterIds[i], resourcesKey },
+  ),
+  viewer: { geometry: { ownChapter: i } },
+});
+```
+
+مع `layout` لا يحمّل المحرّر الخطوط: يجهّزها النظام المضيف في عامله أولًا. وفي
+[محرّر الصفحة](/ar/docs/integration-page-editor) البقية: السجلّ، والإخراج المسبق
+قبل العامل على خيط الصفحة نفسه، والحفظ، والأزمنة المقيسة لضغطة مفتاح.
+
+### من CDN
+
+مع أداة تجميع (Vite أو webpack أو Next.js) لا تحتاج `createLayoutWorker()` إلى
+أي خيار: تُخرج أداة التجميع العامل ملفًّا من ملفات التطبيق. وحين تُحمَّل من
+esm.sh، تشغّل العامل المطابق من الإصدار نفسه عبر وحدة من سطر واحد في عنوان
+`blob:`. وأي خادم آخر يُسمّى بـ`createLayoutWorker({ url })`، ويجب أن يسمح
+بالطلبات عبر الأصول. انظر
+[تحميل العامل من CDN](/ar/docs/configuration-programmatic-usage#تحميل-العامل-من-cdn).
+
+## الذاكرات المؤقتة
+
+<table>
+  <thead>
+    <tr>
+      <th>الذاكرة المؤقتة</th>
+      <th>أين</th>
+      <th>ما تحفظه</th>
+      <th>متى تُسقَط</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>القياسات</td>
+      <td>العامل، واحدة طوال حياته؛ وعلى الخيط الرئيسي، <code>createMeasurementCache()</code> التي يمرّرها النظام المضيف إلى <code>buildDocument</code> أو <code>buildBundle</code></td>
+      <td>كل فقرة قيست، بحسب نصها وخطوطها وعرضها وخيارات كسر سطورها</td>
+      <td>لكل عائلة، حين تتغيّر خطوط تلك العائلة</td>
+    </tr>
+    <tr>
+      <td>المستندات</td>
+      <td>العامل</td>
+      <td>آخر ثمانية مستندات، بحسب <code>cacheKey</code></td>
+      <td>حين يتغيّر أي خط</td>
+    </tr>
+    <tr>
+      <td>نقاط الاستئناف</td>
+      <td>العامل</td>
+      <td>نقاط فصل واحد، بحسب <code>tapesKey</code></td>
+      <td>عند بناء تحت اسم آخر</td>
+    </tr>
+    <tr>
+      <td>فصول الكتاب</td>
+      <td><code>createBundleLayoutCache()</code> الخاصة بالنظام المضيف</td>
+      <td>مستند كل فصل، بحسب مدخلاته</td>
+      <td>لا تُسقَط من تلقاء نفسها: أنشئ واحدة جديدة حين تتغيّر الخطوط</td>
+    </tr>
+    <tr>
+      <td>الصفحات على الشاشة</td>
+      <td>العارض</td>
+      <td>رسم كل صفحة ظاهرة</td>
+      <td>حين تخرج الصفحة من نافذة الرسم أو تتغيّر</td>
+    </tr>
+  </tbody>
+</table>
+
+تُخرج `worker.warm(content, config, { cacheKey })` مستندًا إلى ذاكرة العامل المؤقتة
+من غير أن تعيده، لفصل قد يفتحه الشخص بعد ذلك. ويجيب `build` التالي بذلك المفتاح
+فورًا. والخيار `editing` جزء من المفتاح الذي يستعمله العامل؛ فلا حاجة إلى أن
+يضعه النظام المضيف في مفتاحه.
+
+صنع `cacheKey` شأن النظام المضيف، ممّا يقرؤه الإخراج: Markdown، والإعدادات،
+والموارد، وcontinuation وoutline، وإصدار المحرّك. تكتب `stableStringify(value)`
+من `postext` نص JSON مع ترتيب مفاتيح كل كائن، فالمحتويات المتساوية تعطي نصًا
+متساويًا، وتحوّله `hashStringWide(text)` إلى قيمتَي تجزئة بطول 32 بت مع الطول،
+وهو مفتاح لا يخلط بين نصّين طويلين:
+
+```js
+import { hashStringWide, stableStringify } from 'postext';
+import postextPackage from 'postext/package.json' with { type: 'json' };
+
+const ENGINE = postextPackage.version; // '1.112.0'
+const cacheKey = hashStringWide(stableStringify([ENGINE, markdown, config, resourcesKey, continuation, outline]));
+```
+
+## ما يُحفظ
+
+ما يحفظه النظام المضيف لكتاب، ولماذا:
+
+<table>
+  <thead>
+    <tr>
+      <th>السجل</th>
+      <th>لماذا</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>نص Markdown لكل فصل، بترتيب الكتاب</td>
+      <td>المراسي والعلامات والتعديلات تُعدّ في نص فصل واحد. والكتاب المحفوظ نصًا واحدًا كان سينقل كل إزاحة في كل فصل بعد التعديل.</td>
+    </tr>
+    <tr>
+      <td>الإعدادات، مع <code>configVersion</code></td>
+      <td>تقول الإعدادات كيف يُنضَّد الكتاب؛ ويقول الإصدار تحت أي قواعد كُتبت، فيقرؤها محرّك لاحق كما قُصد بها (انظر <a href="#ترقيات-المحرّك">ترقيات المحرّك</a>).</td>
+    </tr>
+    <tr>
+      <td>الموارد، وملفاتها بحسب <code>fileId</code></td>
+      <td>سجل المورد يحمل تعليق الشكل، أو الجدول، أو حجم الصورة؛ والملف هو ما يُرسم. و<code>fileId</code> هو الصلة بينهما.</td>
+    </tr>
+    <tr>
+      <td>ملفات الخطوط، أو مكان الحصول عليها</td>
+      <td>لا تكون الصفحات صحيحة إلا بالخطوط التي أُخرجت بها.</td>
+    </tr>
+    <tr>
+      <td>إصدار المحرّك الذي أُخرجت به الصفحات</td>
+      <td>لمعرفة متى تصير الصفحات المحفوظة وأعداد الصفحات وصور الصفحات بالية.</td>
+    </tr>
+    <tr>
+      <td>لكل فصل، عدد صفحاته ورقم صفحته الأخيرة، مع أختام</td>
+      <td>يُفتح الكتاب وفصوله في أماكنها من قبل، ولا يُخرَج إلا الفصل الذي على الشاشة.</td>
+    </tr>
+  </tbody>
+</table>
+
+مخطّط بلغة SQL؛ ويصلح أي مخزن يحفظ الحقول نفسها:
+
+```sql
+create table books (
+  id              text primary key,
+  config          json not null,      -- PostextConfig، كما كتبه محرّر التصميم لدى النظام المضيف
+  config_version  integer not null,   -- CONFIG_VERSION حين كُتب config (22 في postext 1.112.0)
+  locale          text not null
+);
+
+create table chapters (
+  id        text primary key,
+  book_id   text not null references books(id),
+  position  integer not null,         -- ترتيب الكتاب، من 0: قيمة ownChapter في العارض
+  markdown  text not null             -- ما أُخرج، بايتًا ببايت
+);
+
+create table resources (
+  id       text not null,             -- المعرّف الذي يسمّيه Markdown
+  book_id  text not null references books(id),
+  record   json not null,             -- Resource: kind، caption، bitmap { fileId, width, height }…
+  primary key (book_id, id)
+);
+
+create table files (
+  book_id  text not null references books(id),
+  file_id  text not null,             -- fileId الخاص بمورد، أو بخط
+  bytes    blob not null,
+  primary key (book_id, file_id)
+);
+
+-- ما أعطاه إخراج كل فصل، صالح ما دامت أختامه مطابقة.
+create table chapter_pages (
+  chapter_id        text primary key references chapters(id),
+  engine            text not null,     -- إصدار postext
+  inputs            text not null,     -- hashStringWide(stableStringify(...)) لما يُخرَج منه الفصل
+  page_count        integer not null,
+  last_page_number  integer not null,
+  last_page_format  text not null
+);
+```
+
+سجلات الصفحات ملك للنظام المضيف؛ ولا صيغة لها لدى المحرّك. والسجل الذي تطابق
+أختامه يعطي الفصل التالي `pageIndexOffset` و`pageNumbering` من غير إخراج. ويحفظ
+Sandbox السجلات نفسها، ويكتبها في ملفات `.postext` التي يصدّرها باسم
+`layouts.json`، الذي تتجاهله `openBundle`. ويتناول
+[الخادم وخطوط المعالجة](/ar/docs/integration-server) ذلك الملف.
+
+مراسي التعليقات والتظليلات تذهب في جداول خاصة بها، مع معرّف الفصل إلى جانب كل
+منها: انظر [المراسي والتعديلات](/ar/docs/integration-anchors).
+
+## ترقيات المحرّك
+
+الكتاب الذي أُخرج واعتُمد يجب أن يحتفظ بصفحاته حين يأخذ النظام المضيف إصدارًا
+جديدًا من Postext. للمحرّك ثلاث وسائل إلى ذلك، وللنظام المضيف وسيلة واحدة.
+
+**القواعد مرقّمة.** يسمّي `CONFIG_VERSION` (22 في postext 1.112.0) القواعد التي
+كُتبت لها الإعدادات. وحين يغيّر إصدارٌ معنى إعداد، أو ما يفعله المحرّك حيث لا
+يُعطى إعداد، يرتفع الرقم، وتكتب `migrateConfig` في الإعدادات الأقدم القيمةَ التي
+تُبقي النتيجة القديمة: تثبيتًا (pin). احفظ الرقم مع الإعدادات، واقرأ الإعدادات
+عبر `migrateConfig`:
+
+```js
+import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';
+
+const book = await db.getBook(bookId);          // استدعاء النظام المضيف نفسه
+const chapters = await db.getChapters(bookId);  // استدعاء النظام المضيف نفسه
+let config = book.config;
+if (book.config_version !== CONFIG_VERSION) {
+  config = migrateConfig(config, book.config_version, { content: chapters.map((c) => c.markdown) });
+  await db.saveConfig(bookId, config, CONFIG_VERSION); // مرة واحدة: لا تُرحِّل الإعدادات نفسها مرتين أبدًا
+}
+```
+
+`content` هو Markdown الكتاب. فمعظم التثبيتات لا تُعطى إلا حيث يحوي النص ما
+تتعلّق به (رياضيات، أو شكل داخل السطر، أو عنوان)، وهذا يُبقي الإعدادات المحفوظة
+قصيرة. ومن دونه يُعطى كل تثبيت يطلبه الإصدار. رحّل مرة واحدة واحفظ النتيجة تحت
+الرقم الجديد: فبعض التثبيتات يضرب قيمة، والإعدادات المرحَّلة مرتين ستتغيّر مرتين.
+وتفعل `openBundle` ذلك لبيان الحزمة. والتثبيتات، واحد لكل تغيير في القواعد،
+مذكورة تحت [الحزم التي كتبها postext 1.4 أو ما قبله](/ar/docs/configuration-bundles#الحزم-التي-كتبها-postext-14-أو-ما-قبله).
+
+**الأدوات الجديدة معطّلة.** السلوك الجديد الذي قد يحرّك سطورًا في كتاب أُخرج
+من قبل يأتي في هيئة إعداد معطّل افتراضيًا، مثل `shrinkListSpacing` في
+[موازنة الأعمدة](/ar/docs/configuration-page-flow). ويأخذه الكتاب حين يفعّله
+مصمّمه.
+
+**الإصلاحات قد تحرّك صفحة مع ذلك.** إصلاح الإخراج الذي لا إعداد له ولا تثبيت
+يسري على كل كتاب.
+
+**النظام المضيف يثبّت الإصدار.** سمِّ الإصدارات الدقيقة في تبعيات النظام
+المضيف، من غير مدى، والإصدار نفسه على CDN:
+
+```json
+{
+  "dependencies": {
+    "postext": "1.112.0",
+    "postext-viewer": "0.10.0"
+  }
+}
+```
+
+تصدر `postext` و`postext-viewer` معًا، ويطلب العارض إصدار المحرّك الذي بُني معه،
+أو إصدارًا لاحقًا من 1.x، تبعيةً نظيرة له (`postext-viewer` 0.10.0 مع `postext`
+1.112.0). قبل أخذ إصدار جديد، أخرج الكتب المحفوظة بالإصدار القديم والجديد
+وقارن، فصلًا فصلًا، أعداد الصفحات والصفحة التي يقع عليها كل عنوان. ويعطي
+`postext info book.postext --pages --json` صفحات حزمة من سطر الأوامر (انظر
+[الخادم وخطوط المعالجة](/ar/docs/integration-server)). احفظ إصدار المحرّك إلى
+جانب سجلات الصفحات وصور الصفحات، وعامِل سجلات الإصدارات الأخرى على أنها بالية.
+
+## اللغات واتجاهات الكتابة
+
+تحمل الإعدادات اللغة: يضبط `locale` (`'en-us'`، `'ar'`، `'ja'`) تقسيم الكلمات
+بالواصلة، والتسميات المدمجة للأشكال والجداول، واللغة التي يُشكَّل بها النص،
+والاتجاه. ويجعل `direction: 'auto'`، وهو الافتراضي، الكتاب بالعربية أو العبرية
+أو الفارسية أو الأردية من اليمين إلى اليسار؛ ويجعل `layout.writingMode: 'vertical-rl'`
+الكتاب الصيني أو الياباني بأسطر عمودية. انظر
+[اتجاه النص](/ar/docs/configuration-language#اتجاه-النص)
+و[الكتابة العمودية](/ar/docs/configuration-page-layout#الكتابة-العمودية).
+
+لا يتغيّر شيء للنظام المضيف. فالإزاحات مواضع في Markdown، الذي يحفظ النص
+بترتيب القراءة أيًّا كان الاتجاه، فالمرساة والعلامة والتعديل هي الاستدعاءات
+نفسها على صفحة من اليمين إلى اليسار وعلى صفحة عمودية. ويحوّل المحرّك والعارض
+الإزاحات إلى الأشكال الصحيحة: قطع مُدارة على الصفحة العمودية، وقطع تجري من
+اليمين على السطر العربي. والكتاب المجلّد من حافته اليمنى (العربي، والياباني
+العمودي) يقرن صفحاته في الاتجاه الآخر مع `spread: 'facing'`.
+
+- **الخطوط.** العائلة المقدَّمة شرائح `unicode-range` تجلب الشرائح التي يحتاجها النص عبر `prepareFonts`. وللصفحة العمودية، تحمّل `loadVerticalAlternates(family, faces)` الأشكال العمودية لعلامات الترقيم في الخط، حيث يطبّقها المتصفح على نص Canvas.
+- **الطبعات.** الحزمة بعدة لغات تُفتح بلغة واحدة بـ`openBundle(bytes, { locale })`. ولكل لغة فصولها الخاصة، فيحفظ النظام المضيف نص فصل، ومراسيه، لكل لغة.
+- **كلمات العارض.** يسمّي العارض صفحاته ويعلن التحديدات بالإنجليزية ما لم يقل `labels` غير ذلك؛ والمفاتيح مذكورة في [مرجع العارض](/ar/docs/integration-viewer-reference#التسميات).
+
+يرسم دليل الوصفات العلامات نفسها على صفحة عربية وعلى صفحة يابانية عمودية:
+[العلامات نفسها على صفحات من اليمين إلى اليسار وصفحات عمودية](/ar/cookbook/marks-on-rtl-and-vertical-pages).

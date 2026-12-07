@@ -3,41 +3,54 @@
 export const metadata = {
   title: 'Integration: editing on the page',
   sidebarTitle: 'Editing on the page',
-  description: 'Writing on the laid-out page with postext-viewer: the editing layout, a caret and its keys, an input surface for the keyboard, IMEs and the clipboard, edits reported as ranges of the Markdown, applyEdit, and a page editor for hosts that keep Markdown',
+  description: 'Writing on the laid-out page with postext-viewer: the editing layout (PostextContent.editing) and the spaces it keeps, the caret and its keys, where the caret stands, the input surface and the edit event, compositions, the clipboard, setPendingSelection, applyEdit with its escapes, chips and word banks, a host model of its own, and what each browser does',
   lang: 'en',
-  lastUpdated: '2026-12-06',
-  readingTime: '12 min',
-  order: 62,
+  lastUpdated: '2026-12-07',
+  readingTime: '24 min',
+  order: 65,
   parent: 'integration',
-  plainSummary: "This page is for developers. It explains how people can write straight on the pages of a book shown inside another program, as they would in a word processor. They click on a page, a blinking line shows where they are, and what they type appears there. The program that shows the pages keeps the text and decides who may change it. The page also says how fast this works and what each web browser does differently.",
+  plainSummary: "This page is for developers. It explains how people can write straight on the pages of a book shown inside another program, as they would in a word processor. They click on a page, a blinking line shows where they are, and what they type appears there. The viewer tells the program what the person did, and the program changes its own copy of the text. The page also says how spaces, accents and the clipboard are handled and what each web browser does differently.",
 };
 
 # Editing on the page
 
-**A person clicks into a page of the book and writes there. The viewer takes the keys and says what was meant as an edit of the Markdown; the host keeps the text.**
+**A person clicks into a page of the book and writes there. The viewer takes the keys and says what was meant as an edit of the Markdown; the host changes its text and gives the viewer the next layout.**
 
 ```sh
 npm install postext postext-viewer
 ```
 
 ```js
-import { createPageEditor } from 'postext-viewer/editor';
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+import { applyEdit } from 'postext-viewer/markdown';
 
-const editor = await createPageEditor(document.getElementById('pages'), {
+let markdown = chapter; // the host's own text
+const layOut = (md) => buildDocument({ markdown: md, editing: true }, config);
+
+const viewer = createViewer(document.getElementById('pages'), {
+  document: layOut(markdown),
   markdown,
-  config,
-  fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
+  editable: true,
 });
 
-editor.on('change', ({ markdown }) => save(markdown)); // the host's own storage
+viewer.on('edit', (e) => {
+  const done = applyEdit(markdown, e);
+  if (!done) return; // nothing to change, or an undo the host answers itself
+  markdown = done.markdown;
+  viewer.setDocument(layOut(markdown), { markdown, caret: done.selection, reveal: 'caret' });
+});
 ```
 
-That is a whole editor for a host whose document is Markdown: a caret where
-the person clicks, the arrow keys, typing, Enter, Backspace, accents and
-IMEs, the clipboard, bold and italic, undo and redo, with the layout done on
-a worker.
+That loop is the whole mechanism: the viewer reports an edit as a range of
+the Markdown, `applyEdit` writes it into the text, and the next layout goes
+back to the viewer with the caret where the edit left it. The viewer never
+changes the text itself.
 
-<CodePenExample name="page-editor" title="Postext · writing on the page" description="Click on a page and write: a page editor over a chapter's Markdown, with postext-viewer." height={640} />
+A host that keeps its document as Markdown and wants the loop done for it,
+with a layout worker, an undo history and the keys laid out ahead, takes
+[the page editor](/en/docs/integration-page-editor). This page describes the
+pieces under it.
 
 ## Three ways in
 
@@ -54,13 +67,13 @@ A host takes as much as its own model allows.
   <tbody>
     <tr>
       <td>Markdown, and wants an editor</td>
-      <td><a href="#the-page-editor"><code>createPageEditor</code></a></td>
+      <td><a href="/en/docs/integration-page-editor"><code>createPageEditor</code></a> or <code>&lt;PageEditor&gt;</code></td>
       <td>Saving, and what it shows round the pages</td>
     </tr>
     <tr>
       <td>Markdown, with a loop of its own (its worker, its history)</td>
       <td>The viewer with <code>editable</code>, and <a href="#edits-into-markdown-applyedit"><code>applyEdit</code></a></td>
-      <td>The layout after each edit and the undo history</td>
+      <td>The layout after each edit and the undo history (<a href="/en/docs/integration-page-editor#history"><code>createHistory</code></a> is there for it)</td>
     </tr>
     <tr>
       <td>A tree, rows of a database, a shared document</td>
@@ -69,6 +82,8 @@ A host takes as much as its own model allows.
     </tr>
   </tbody>
 </table>
+
+The three use the same layout of the text, described next.
 
 ## What is typed has a place: the editing layout
 
@@ -82,40 +97,195 @@ const doc = buildDocument({ markdown, editing: true }, config);
 const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
 ```
 
-With `editing: true` trailing and repeated spaces take room, an empty
-paragraph is a line the caret can stand on, and so is the line after a
-forced break at a paragraph's end. Every geometry call answers for them
-(`caretRect`, `caretAt`, `rangeRects`). Nothing else moves: the same text
-without those spaces lays out as it prints, and the output for print, PDF
-and EPUB is built without the option.
+`editing` is a field of the content (`PostextContent.editing`), beside
+`markdown`. The built document says it was on (`doc.editing === true`). The
+worker keeps the two layouts of a text under two keys, so a host does not
+add the option to its own `cacheKey`, and the option may change between two
+builds under the same `tapesKey`.
 
-The spaces a paragraph, a heading or a list item opens with are kept too,
-one caret stop for each character of the Markdown: a space typed where a
-paragraph begins, or in an empty paragraph, moves the text and the caret by
-a space. Print reads those spaces as indentation and drops them. A space
-that has to print there is written as a no-break space (U+00A0): only the
-space and the tab are indentation, and every other space is text wherever
-it stands, with the option and without it. An ideographic space (U+3000)
-where a paragraph begins goes as the space does: shown in the editing
-layout, dropped in print. (Up to postext 1.107 the editing layout dropped
-the spaces a block opens with, and a no-break space at either end of a
-block was dropped with the option and without it.)
+With `editing: true`:
 
-So are the spaces typed where the line after a forced break begins: after a
-backslash that ends a line, the ones the next line begins with; after `\\`,
-the ones past the first, which ends the break as it does in print. Print
-reads them all as part of the break. (Up to postext 1.108 the editing layout
-dropped them too.)
+- Every space of a paragraph, a heading, a list item and a quotation keeps
+  its offset and its width. A run of spaces inside a line takes the room of
+  each space.
+- The spaces after the last character of a line (at the paragraph's end,
+  before a forced break, where the text wraps) hang past the measure. The
+  line is broken and justified as if they were not there, so a space typed
+  at the end of a paragraph moves none of its lines. `VDTLine.hangingSpaces`
+  says how many hang and how far.
+- An empty paragraph is a line the caret can stand on, and so is the line
+  after a forced break at a paragraph's end.
+- `caretRect`, `caretAt`, `rangeRects` and `blockAt` answer for all of them.
 
-In Markdown an empty paragraph is two more line feeds: `One\n\n\n\nTwo` is
-One, an empty paragraph and Two, and a text that ends in `\n\n` ends in an
-empty paragraph. Table cells are a resource's text and take no caret.
+Nothing else moves. A text without those spaces and empty paragraphs lays
+out exactly as it prints, and the output for print, PDF and EPUB is built
+without the option.
+
+### Empty paragraphs
+
+Paragraphs are joined by one blank line (two line feeds), and what lies
+between two joins may be empty. Enter at the end of a paragraph writes two
+line feeds, and the offset between the two joins is the empty paragraph's.
+
+<table>
+  <thead>
+    <tr>
+      <th>Markdown</th>
+      <th>Blocks with <code>editing</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>{'One\\n\\nTwo'}</code></td>
+      <td>One, Two</td>
+    </tr>
+    <tr>
+      <td><code>{'One\\n\\n\\n\\nTwo'}</code></td>
+      <td>One, an empty paragraph, Two</td>
+    </tr>
+    <tr>
+      <td><code>{'One\\n\\n\\n\\n\\n\\nTwo'}</code></td>
+      <td>One, two empty paragraphs, Two</td>
+    </tr>
+    <tr>
+      <td><code>{'One\\n\\n'}</code> at the end of the text</td>
+      <td>One, an empty paragraph</td>
+    </tr>
+    <tr>
+      <td>An empty text</td>
+      <td>One empty paragraph</td>
+    </tr>
+  </tbody>
+</table>
+
+A list item with no text (`- ` and nothing after it) is laid out with its
+marker and an empty line. Blank lines between items stay item separators: a
+list holds no empty paragraphs. A quotation line with no text (`>`) is an
+empty line of the quotation.
+
+### Spaces where a block begins
+
+The spaces a paragraph, a heading, a list item or a quotation opens with
+are kept too, one caret stop for each character of the Markdown. A space
+typed where a paragraph begins, or in an empty paragraph, moves the text and
+the caret by a space. The spaces are set as a run of their own, each as wide
+as a space of the block's face, so the caret after the last one stands
+before the first letter. In a right-to-left paragraph the run stands on the
+right.
+
+Print reads those spaces as indentation and drops them. Only the space, the
+tab and the ideographic space (U+3000) are indentation; every other space is
+text wherever it stands, with the option and without it.
+
+<table>
+  <thead>
+    <tr>
+      <th>Source</th>
+      <th>Print</th>
+      <th>With <code>editing</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A paragraph written <code>␠two</code></td>
+      <td><code>two</code></td>
+      <td><code>␠two</code>, the space with its own offset</td>
+    </tr>
+    <tr>
+      <td>A paragraph of three spaces between two others</td>
+      <td>Nothing</td>
+      <td>A paragraph of three spaces</td>
+    </tr>
+    <tr>
+      <td><code>#␠␠Title</code>, <code>-␠␠item</code>, <code>&gt;␠␠quoted</code></td>
+      <td><code>Title</code>, <code>item</code>, <code>quoted</code></td>
+      <td><code>␠Title</code>, <code>␠item</code>, <code>␠quoted</code> (the marker takes one space)</td>
+    </tr>
+    <tr>
+      <td>A no-break space (U+00A0), an em space (U+2003), a thin space (U+2009) where a block begins or ends</td>
+      <td>Printed</td>
+      <td>Printed</td>
+    </tr>
+    <tr>
+      <td>An ideographic space (U+3000) where a paragraph begins</td>
+      <td>Dropped: the design's paragraph indent sets it</td>
+      <td>Typed text, with its width and its stop</td>
+    </tr>
+  </tbody>
+</table>
+
+So a space typed where a paragraph begins is written as an ordinary space,
+and a space that has to print there is written as a no-break space. A tab
+among the opening spaces ends the indentation: what stands up to the last
+tab is indentation, and the spaces after it are typed text. (Up to postext
+1.107 the editing layout dropped the spaces a block opens with, and a
+no-break space at either end of a block was dropped with the option and
+without it.)
+
+### Spaces after a forced break
+
+The spaces typed where the line after a forced break begins are typed text
+too, each with its offset, its width and its caret stop. Print reads them as
+part of the break.
+
+<table>
+  <thead>
+    <tr>
+      <th>Source</th>
+      <th>Read with <code>editing</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A paragraph <code>{'a\\'}</code>, then a line <code>␠b</code></td>
+      <td><code>a</code>, the break, a space, <code>b</code></td>
+    </tr>
+    <tr>
+      <td><code>{'a\\\\␠␠b'}</code>, also in a heading or a list item</td>
+      <td><code>a</code>, the break, one space, <code>b</code></td>
+    </tr>
+    <tr>
+      <td><code>{'a\\\\␠b'}</code></td>
+      <td><code>a</code>, the break, <code>b</code>, as in print</td>
+    </tr>
+  </tbody>
+</table>
+
+After a backslash that ends a line, every space the next line begins with
+is text. After `\\` the first space ends the break, as it does in print, and
+only the spaces past it are text. So a text with no space typed after its
+breaks lays out the same with the option and without it. A line between two
+breaks that holds only spaces shows them one by one. (Up to postext 1.108
+the editing layout dropped these spaces.)
+
+### Titles a design paints
+
+A title a design paints (the band a chapter opens with, a part's page, a
+heading drawn in its own design) keeps the spaces typed where it begins and
+after its forced break, each with its place, in horizontal and vertical
+text. A justified design text keeps them at their natural width, so only
+the word spaces stretch. A Chinese or Japanese title set by the CJK composer
+keeps them as well. Under a dropped capital they stay out.
+
+### What the option leaves out
+
+- Table cells. A table is a resource, not text of the chapter's Markdown,
+  and the caret does not stand inside its cells.
+- A whole book laid out as one document in more than one chapter style
+  (`PostextContent.chapters`) is laid out without the option. Lay out the
+  chapter being written on its own.
 
 ## The caret and its keys
 
 `caret: true` draws a caret on the pages of any viewer; `editable: true`
-includes it. A click places it, a drag selects from it, a double click takes
-a word and a triple click a paragraph.
+includes it. Both need `markdown` and have no effect with
+`selectable: false`. A click places the caret, Shift + click and a drag
+extend the selection from it, a double click takes a word and a triple
+click a paragraph; a drag after either goes on by words or by paragraphs.
+
+The arrows mean what they point at on the sheet. On a page set right to
+left, ← goes on in the text; on a vertical page, ↑ and ↓ walk along the
+line and ← and → change line.
 
 <table>
   <thead>
@@ -127,85 +297,123 @@ a word and a triple click a paragraph.
   <tbody>
     <tr>
       <td>← → ↑ ↓</td>
-      <td>A character or a line, as the eye sees them: across columns and pages, in right-to-left and vertical text too. A run of ↑ and ↓ keeps its column.</td>
+      <td>A character along the line or a line across it, as the eye sees them: across columns and pages, in right-to-left and vertical text too. A run of ↑ and ↓ keeps its place along the line. With a selection, an arrow along the line goes to the selection's end on its side.</td>
     </tr>
     <tr>
-      <td>Option (macOS) or Ctrl + ← →, ↑ ↓</td>
-      <td>A word; a paragraph</td>
+      <td>Option (macOS) or Ctrl (Windows, Linux) with ← →</td>
+      <td>A word. Forwards it stops at the end of the word on macOS and at the start of the next word elsewhere, as each system does.</td>
     </tr>
     <tr>
-      <td>⌘ + ← → (macOS), Home, End</td>
+      <td>Option or Ctrl with ↑ ↓</td>
+      <td>The start or the end of the paragraph; pressed again there, of the paragraph before or after</td>
+    </tr>
+    <tr>
+      <td>⌘ with ← → (macOS), Home, End</td>
       <td>The edges of the line as the page breaks it</td>
     </tr>
     <tr>
+      <td>⌘ with ↑ ↓ (macOS), Ctrl with Home or End (Windows, Linux)</td>
+      <td>The start or the end of the text</td>
+    </tr>
+    <tr>
       <td>Page Up, Page Down</td>
-      <td>A view</td>
+      <td>A view; an opening with facing pages</td>
     </tr>
     <tr>
       <td>Shift with any of them</td>
       <td>Extends the selection</td>
     </tr>
     <tr>
-      <td>Select all; Escape</td>
-      <td>The whole text; the selection collapses to the caret</td>
+      <td>⌘ A or Ctrl A</td>
+      <td>The whole text</td>
+    </tr>
+    <tr>
+      <td>Escape</td>
+      <td>The selection collapses to its focus</td>
     </tr>
   </tbody>
 </table>
 
-`viewer.caret` is `{ anchor, focus, affinity }`, offsets in the Markdown;
-`setCaret(offset)` places it from code and `caretchange` reports each move.
+The first key that moves the caret, before any click, puts it at the first
+place of the page in view. The keys the system keeps (Ctrl with an arrow on
+macOS, Alt or the Windows key elsewhere) are left to it.
+
+`viewer.caret` is `{ anchor, focus, affinity }`, offsets in the Markdown.
 `affinity` says which line the caret stays with where a line wraps at its
-offset. The viewer scrolls by the least that keeps the caret's line in view.
-`--pv-caret` and `--pv-caret-width` set its look.
+offset (`'upstream'` the end of the line, `'downstream'` the start of the
+next). `setCaret(offset)` or `setCaret({ anchor, focus })` places it from
+code, and `caretchange` reports each move with `caret`, `source` and `rect`
+(where the caret is drawn, as `caretRect` answers it). The viewer scrolls
+by the least that keeps the caret's line in view. When the caret comes to
+another line, a screen reader hears that line (`labels.caretLine`).
 
-Inside a word of the running text the caret stands at the edge of each letter,
-measured in the face, the size and the tracking the word is painted in:
-`caretAt` on the first half of a letter answers the offset before it, on its
-second half the one after. A soft hyphen or a zero-width space that prints
-nothing takes no room: the offsets before it and after it stand at the same
-place. In a superscript or a subscript the caret takes the box of the script,
-so the line `caretRect` answers is as tall as the script and stands at its
-height. Where a subscript is set under a superscript (`x~i~^2^`) the two begin
-at the same place along the line and each has its own stops: `caretAt` tells
-them by the height of the point. A mark hung past the end of a line
-(`cjk.hangingPunctuation`) stands outside its block's box, and a point on it
-answers as a point on the line does.
+The caret is drawn only while the viewer has the focus and nothing is
+selected. It blinks by a timer, not by a CSS animation, and carries the
+class `pv-off` while it is not drawn; a person who asked for less motion
+sees it steady. `--pv-caret` and `--pv-caret-width` set its look.
 
-A title a design paints (the band a chapter opens with, a part's page, a
-heading drawn in its own design) takes the caret on its own line, at the
-character, and the keys walk it like a paragraph. The number and the label the
-design writes beside it have no caret stop. In a script that joins its letters
-(Arabic, Syriac) each letter of such a title has a place of its own, measured
-in the form the letter takes inside its word, and the letters a face sets as
-one glyph share its width.
+### Where the caret stands
 
-The text an exercise sets takes the caret in the same way: its statement,
-its options, the two sides of a pair to join, the items to order or to sort
-and the words of its bank have a caret stop at every character, in the order
-the exercise prints them. What the layout writes (the number, the letters of
-the options, a blank) has none, and what an exercise draws from its words
-(the grid of a crossword, an operation set in columns) is no place for a
-caret. A chip takes the caret among its letters: `caretAt` on a letter
-answers the offset of that letter, inside the brackets of the chip, and the
-offsets before the chip and after it stand at the two sides of its box.
+Every offset of the Markdown has a caret, and walking the offsets in order
+never moves it back along a line. Offsets inside syntax that paints nothing
+(`**`, a link's address) share the place of the nearest painted character.
+These rules hold in print and in the editing layout:
 
-Each letter of a chip has its place where the page paints it: the text before
-it is measured in the chip's face, with the tracking and the capitals of its
-paragraph. An offset inside the marks a box is written with (the line that
-opens an exercise, the arrow of a pair, the bar of a bank) has no character on
-the page, and `caretRect` answers the nearer of the end of the text before it
-and the start of the text after it, inside the box. Without an `affinity`,
-`caretRect` answers the place of one of the two sides of the offset: where a
-paragraph goes on in the next column or page, the offset after the last
-character of the column stands at the end of that column's last line. A mark
-that prints nothing (`:index{…}`) at the start or at the end of a paragraph is
-part of the paragraph, whose block begins at the mark: its offsets stand at
-the start of the paragraph's first line, or at the end of its last.
+- **Inside a word** the caret stands at the edge of each letter, measured in
+  the face, the size, the tracking and the capitals the word is painted in.
+  `caretAt` on the first half of a letter answers the offset before it, on
+  its second half the one after. A soft hyphen or a zero-width space that
+  prints nothing takes no room: the offsets before and after it share a
+  place.
+- **In a superscript or a subscript** the caret takes the box of the
+  script, so the line `caretRect` answers is as tall as the script and
+  stands at its height. Where a subscript is set under a superscript
+  (`x~i~^2^`) the two begin at the same place along the line and each has
+  its own stops: `caretAt` tells them by the height of the point.
+- **Without an `affinity`**, `caretRect` answers one of the two sides of
+  the offset: the `'downstream'` place everywhere but where a line wraps,
+  and there the end of the line. Where a paragraph goes on in the next
+  column or page, the offset after the last character of the column stands
+  at the end of that column's last line.
+- **A title a design paints** takes the caret on its own line, at the
+  character, and the keys walk it like a paragraph. The number and the
+  label the design writes beside it have no stop. In a script that joins
+  its letters (Arabic, Syriac) each letter has a place of its own, measured
+  in the form it takes inside its word, and the letters a face sets as one
+  glyph share its width.
+- **A chip** (`:chip[…]`) takes the caret among its letters, each at the
+  edge the page paints. The offsets before the chip and after it stand at
+  the two sides of its box. A chip set right to left reads from its right.
+- **An exercise** has a caret stop at every character a person wrote: its
+  statement, its options, the two sides of a pair to join, the items to
+  order or to sort and the words of its bank, in the order the exercise
+  prints them. What the layout writes (the number, the letters of the
+  options, a blank) has no stop, and what an exercise draws from its words
+  (the grid of a crossword or a word search, an operation set in columns)
+  is no place for a caret. The caret before the first letter of a word in a
+  bank stands at that letter, inside the box.
+- **An offset inside the marks a box is written with** (the line that opens
+  an exercise, the arrow of a pair, the bar of a bank, a closing `:::`) has
+  no character on the page. `caretRect` answers the nearer of the end of
+  the text before it and the start of the text after it, inside the box.
+- **A mark that prints nothing** (`:index{…}`) at the start or at the end of
+  a paragraph is part of the paragraph: its offsets stand at the start of
+  the paragraph's first line, or at the end of its last.
+- **A note the layout writes** (a link printed as a note) never takes the
+  caret of an offset of the paragraph that calls it.
+- **A mark hung past the end of a line** (`cjk.hangingPunctuation`) stands
+  outside its block's box, and a point on it answers the caret after it.
+- **On a page that holds a comic strip**, `caretAt` answers a balloon only
+  for a point on the strip: the balloon under the point, or the lettering
+  of the strip nearest it. Every other point of the page answers the text
+  under it, and the caret of an offset of a balloon's words stands in the
+  balloon.
 
-On a page that holds a comic strip, `caretAt` answers a balloon only for a
-point on the strip: the balloon under the point, or the lettering of the strip
-nearest it. Every other point of the page answers the text under it, and the
-caret of an offset of a balloon's words stands in the balloon.
+These are the answers of the engine's geometry, which the viewer draws. A
+host that draws its own caret reads the same answers
+([Text on the page](/en/docs/integration-geometry)).
+
+### A host that agrees to every move
 
 A host that must agree to every move (a locked chapter, a selection shared
 with others) listens to `selectionrequest`, or sets `controlledSelection`
@@ -223,10 +431,17 @@ viewer.on('edit', (e) => {
 ```
 
 With `editable` the viewer holds the keyboard's focus in an input surface it
-keeps at the caret, so the IME's window, the accent menu and the
-dictation bubble open where the person is writing. The surface holds the text
-of the caret's paragraph as it reads, which is what an IME reconverts from, a
-keyboard predicts from and a screen reader speaks; `labels.input` names it.
+keeps at the caret, so the IME's window, the accent menu and the dictation
+bubble open where the person is writing. The surface holds the text of the
+caret's paragraph as it reads, which is what an IME reconverts from, a
+keyboard predicts from and a screen reader speaks. Among the letters of a
+chip it holds the chip's words. `labels.input` names it (default
+`'Page text'`). Focusing the viewer's element (`viewer.element.focus()`)
+gives the focus to the surface.
+
+`editable` changes on a live viewer: `setOptions({ editable: false })` turns
+writing off and leaves the pages as they are. `viewer.editable` says
+whether the pages take text now.
 
 The viewer changes nothing of the text. It says what the person did, and
 the pages change when the host hands over the next document.
@@ -241,77 +456,213 @@ the pages change when the host hands over the next document.
   <tbody>
     <tr>
       <td><code>inputType</code></td>
-      <td>The name the Input Events specification gives the edit: <code>insertText</code>, <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> and their <code>Forward</code> twins, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code></td>
+      <td>The name the Input Events specification gives the edit: <code>insertText</code>, <code>insertReplacementText</code> (a spelling correction), <code>insertParagraph</code>, <code>insertLineBreak</code>, <code>insertFromPaste</code>, <code>insertFromDrop</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code>, <code>deleteContentBackward</code>, <code>deleteWordBackward</code>, <code>deleteSoftLineBackward</code> and their <code>Forward</code> twins, <code>deleteByCut</code>, <code>formatBold</code>, <code>formatItalic</code>, <code>historyUndo</code>, <code>historyRedo</code>, and whatever else the browser sends</td>
     </tr>
     <tr>
       <td><code>range</code></td>
-      <td>The Markdown the edit replaces: the selection, or from the caret the unit a delete takes (a character, a word, the line as the page breaks it)</td>
+      <td>The Markdown the edit replaces: the selection; from the caret, the unit a delete takes (a character, a word, the line as the page breaks it); or the text a composition has put so far</td>
     </tr>
     <tr>
       <td><code>text</code></td>
-      <td>The text typed or composed</td>
+      <td>The text typed or composed. Absent where the edit brings none, and for a paste or a drop.</td>
     </tr>
     <tr>
       <td><code>dataTransfer</code></td>
-      <td>The clipboard's data, for a paste. Read it inside the listener.</td>
+      <td>The clipboard's or the drag's data, for a paste or a drop. Read it inside the listener: the browser empties it afterwards.</td>
     </tr>
     <tr>
       <td><code>composing</code></td>
-      <td>A composition is under way and this is a state of it</td>
+      <td>A composition is under way and this is a state of it, to be replaced by the next</td>
     </tr>
     <tr>
       <td><code>selection</code>, <code>pending</code></td>
-      <td>The selection the range was worked out from, and whether it was the host's own (see below)</td>
+      <td>The selection the range was worked out from, and whether it was the host's own (see <a href="#a-layout-slower-than-a-key">A layout slower than a key</a>)</td>
     </tr>
     <tr>
-      <td><code>preventDefault()</code></td>
+      <td><code>originalEvent</code></td>
+      <td>The browser's event, where there is one</td>
+    </tr>
+    <tr>
+      <td><code>preventDefault()</code>, <code>defaultPrevented</code></td>
       <td>The host refuses the edit: a cut then leaves the clipboard alone and a composition is ended</td>
     </tr>
   </tbody>
 </table>
 
-**Compositions.** An IME, a dead key and the accent menu compose text in
-steps. With `composition: 'steps'` (the default) each state arrives as an
-`edit` with `composing: true`: the first replaces the selection, each later
-one replaces what the one before put, and the last is
-`insertFromComposition`. The page then shows the composed text laid out
-where it will stand, underlined. With `composition: 'commit'` only the end
-is told, as one edit, and meanwhile the viewer draws the composed text at
-the caret itself. A host that shares its text with other writers takes
-`'commit'`, so that a half-composed word never reaches them.
+The event has the shape `applyEdit` takes, so a host passes it on as it is.
 
-**The clipboard.** A copy and a cut write the selection as it reads
-(`text/plain`) and as Markdown (`text/markdown`). A cut is told first as
-`deleteByCut`. A paste arrives with the clipboard's `dataTransfer`.
+### The keys that edit
 
-**A layout slower than a key.** A host whose layout runs on a worker has
-applied the edit to its text before the pages show it. It tells the viewer
-so with `setPendingSelection(selection)`, the selection in its own text.
-Until the next `setDocument`, edits are told against that selection with
-`pending: true`, a collapsed delete carries the caret alone (the unit is not
-known from pages that are behind, and `applyEdit` takes it from the text),
-and the keys that move the caret wait for the pages they move on. Keys typed
-in a burst keep their order this way.
+<table>
+  <thead>
+    <tr>
+      <th>Keys</th>
+      <th><code>inputType</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Enter; Shift + Enter</td>
+      <td><code>insertParagraph</code>; <code>insertLineBreak</code></td>
+    </tr>
+    <tr>
+      <td>Backspace; Delete</td>
+      <td><code>deleteContentBackward</code>; <code>deleteContentForward</code></td>
+    </tr>
+    <tr>
+      <td>Option (macOS) or Ctrl (Windows, Linux) with Backspace or Delete</td>
+      <td><code>deleteWordBackward</code>, <code>deleteWordForward</code></td>
+    </tr>
+    <tr>
+      <td>⌘ with Backspace or Delete (macOS)</td>
+      <td><code>deleteSoftLineBackward</code>, <code>deleteSoftLineForward</code></td>
+    </tr>
+    <tr>
+      <td>⌘ B, ⌘ I (macOS); Ctrl B, Ctrl I</td>
+      <td><code>formatBold</code>, <code>formatItalic</code></td>
+    </tr>
+    <tr>
+      <td>⌘ Z, Shift ⌘ Z (macOS); Ctrl Z, Shift Ctrl Z or Ctrl Y</td>
+      <td><code>historyUndo</code>, <code>historyRedo</code></td>
+    </tr>
+  </tbody>
+</table>
+
+No browser sends an input event for each of bold, italic, undo and redo,
+nor for an Enter or a Backspace the element has nothing to act on. The
+viewer tells those from the keys, so a host hears the same list of edits in
+every browser.
+
+### Compositions
+
+An IME, a dead key and the accent menu compose text in steps. With
+`composition: 'steps'` (the default) each state arrives as an `edit` with
+`composing: true`: the first replaces the selection, each later one
+replaces what the one before put, and the last is `insertFromComposition`
+with `composing: false`. The page shows the composed text laid out where it
+will stand, underlined. With `composition: 'commit'` only the end is told,
+as one edit, and meanwhile the viewer draws the composed text at the caret
+itself (the element `.pv-composition`). A host that shares its text with
+other writers takes `'commit'`, so that a half-composed word never reaches
+them. `composition` changes on a live viewer.
+
+### The clipboard
+
+A copy and a cut write the selection as it reads (`text/plain`) and as
+Markdown (`text/markdown`). The viewer's `copyText` option replaces the
+plain text. A cut is told first as `deleteByCut`; a host that refuses it
+leaves the clipboard as it was. A paste arrives as `insertFromPaste` with
+the clipboard's `dataTransfer`. Text copied from a page of Postext carries
+its Markdown, so a host can paste that with its marks:
+
+```js
+viewer.on('edit', (e) => {
+  const copied = e.inputType === 'insertFromPaste' ? e.dataTransfer?.getData('text/markdown') : '';
+  const done = copied
+    ? applyEdit(markdown, { inputType: e.inputType, range: e.range, text: copied }, { syntax: 'markdown' })
+    : applyEdit(markdown, e);
+  // … as in the first sample
+});
+```
+
+### A layout slower than a key
+
+A host whose layout runs on a worker has applied the edit to its text
+before the pages show it. It tells the viewer so with
+`setPendingSelection(selection)`, the selection in its own text. Until the
+next `setDocument` (or `setPendingSelection(null)`):
+
+- edits are told against that selection, with `pending: true`;
+- a collapsed delete carries the caret alone, since the unit is not known
+  from pages that are behind, and `applyEdit` takes the unit from the text;
+- the keys that move the caret wait for the pages they move on.
+
+Keys typed in a burst keep their order this way.
+
+```js
+import { createLayoutWorker } from 'postext/worker';
+import { createViewer } from 'postext-viewer';
+import { applyEdit } from 'postext-viewer/markdown';
+
+const worker = createLayoutWorker();
+const layOut = (md) => worker.build({ markdown: md, editing: true }, config, { tapesKey: 'chapter-3' });
+
+let markdown = chapter; // the host's own text
+const viewer = createViewer(el, { document: await layOut(markdown), markdown, editable: true });
+
+let asked = 0;
+viewer.on('edit', async (e) => {
+  const done = applyEdit(markdown, e);
+  if (!done) return;
+  markdown = done.markdown;
+  viewer.setPendingSelection(done.selection); // the host's text is ahead of the pages
+  const mine = ++asked;
+  const doc = await layOut(markdown);
+  if (mine !== asked) return; // a later edit has its own layout on the way
+  viewer.setDocument(doc, { markdown, caret: done.selection, reveal: 'caret' });
+});
+```
+
+A host whose layout answers within the same task (`buildDocument` on the
+page) has no use for `setPendingSelection`. The `tapesKey` lets the worker
+start each build from the one before; see
+[Loading books](/en/docs/integration-books#layout-in-a-worker). How a new
+document replaces the pages without a blank frame is in
+[the page viewer](/en/docs/integration-viewer#a-new-layout).
 
 ## Edits into Markdown: `applyEdit`
 
 ```js
 import { applyEdit } from 'postext-viewer/markdown';
 
-viewer.on('edit', (e) => {
-  const done = applyEdit(markdown, e);
-  if (!done) return; // nothing to change
-  markdown = done.markdown;
-  const doc = buildDocument({ markdown, editing: true }, config);
-  viewer.setDocument(doc, { markdown, caret: done.selection, reveal: 'caret' });
-});
+const done = applyEdit(markdown, edit, options);
+// done: { markdown, selection, edits, map }, or null
 ```
 
 `applyEdit(markdown, edit, options?)` writes an edit into Markdown as a word
-processor would and answers `{ markdown, selection, edits, map }`, or null
-when the edit changes nothing. `edits` are the replacements made, and `map`
-carries any other offset of the old text into the new one with `mapOffset`
-([Anchors and edits](/en/docs/integration-anchors)).
+processor would. It is a pure function on strings and needs no viewer and
+no browser. It answers:
+
+- `markdown`, the text after the edit;
+- `selection`, `{ anchor, focus, affinity }`, where the caret stands
+  afterwards, as `setDocument`'s `caret` takes it;
+- `edits`, the change as replacements of the text before it, in order;
+- `map`, which carries any other offset of the old text into the new one
+  with `mapOffset` of `postext/annotate`
+  ([Anchors and edits](/en/docs/integration-anchors)).
+
+It answers null when the edit changes nothing: a Backspace at the start of
+the text, an input that is no change of the text (`historyUndo`,
+`historyRedo`).
+
+`edit` is `{ inputType, range, text?, dataTransfer? }`, the shape of the
+viewer's event. A host's own button sends the same:
+`applyEdit(markdown, { inputType: 'formatBold', range: { start: 40, end: 52 } })`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>syntax</code></td>
+      <td><code>'text'</code> (the default): typed and pasted text is the characters it is made of, escaped wherever Markdown would read them as syntax. <code>'markdown'</code>: written into the file as it comes, for writers who type the syntax themselves.</td>
+    </tr>
+    <tr>
+      <td><code>parse</code></td>
+      <td>How the host's layout reads the Markdown where it differs from the defaults (<code>fences</code>, <code>indentedCode</code>, <code>scores</code>, <code>plusUnderline</code>). The editing layout is always assumed.</td>
+    </tr>
+  </tbody>
+</table>
+
+`applyEdit` reads the text with the engine's own parser and checks each
+result by reading it back, so the blocks after an edit are the ones a
+person expects.
+
+### Enter and the line break
 
 <table>
   <thead>
@@ -323,7 +674,7 @@ carries any other offset of the old text into the new one with `mapOffset`
   <tbody>
     <tr>
       <td>A paragraph</td>
-      <td>Cuts it in two</td>
+      <td>Cuts it in two; at its end, opens an empty paragraph</td>
     </tr>
     <tr>
       <td>A heading</td>
@@ -331,7 +682,7 @@ carries any other offset of the old text into the new one with `mapOffset`
     </tr>
     <tr>
       <td>A list item</td>
-      <td>Opens the next item; an empty item leaves the list</td>
+      <td>Opens the next item, numbered; an empty item leaves the list</td>
     </tr>
     <tr>
       <td>A quotation</td>
@@ -345,104 +696,152 @@ carries any other offset of the old text into the new one with `mapOffset`
       <td>A code listing</td>
       <td>Adds a line</td>
     </tr>
+    <tr>
+      <td>Among the letters of a chip</td>
+      <td>Opens a paragraph after the chip</td>
+    </tr>
+    <tr>
+      <td>In a word of an exercise's bank</td>
+      <td>Nothing</td>
+    </tr>
   </tbody>
 </table>
 
-Typed text is escaped, so an asterisk typed is an asterisk on the page and a
-line that begins with `#` or `1.` stays a paragraph (`escapeText` and
-`escapeLine` do it for a host's own insertions). A Backspace at the start of
-a paragraph joins it to the one before. `formatBold` and `formatItalic` wrap
-the selection in their marks, or take them off a selection that has them. A
-paste is plain text unless `{ syntax: 'markdown' }` says the text is
-Markdown.
+Spaces that would open the new block after Enter go, as indentation would.
+Enter at the first letter of a paragraph that opens with an index mark puts
+the empty paragraph before the mark.
 
-Among the letters of a chip (`:chip[…]`), and of a word of an exercise's bank
-(`::bank[…]`), text goes into the brackets and comes out of them letter by
-letter. The edge of a chip's box is no character: a Backspace right after the
-box takes the chip's last letter, one at its first letter takes what stands
-before the box, and a chip goes with its last letter. The words of a bank
-stand apart: a Backspace where a word begins takes nothing, and a word goes
-with its last letter, the bar beside it too.
+Shift + Enter (`insertLineBreak`) is a break that stays in the block: a
+backslash at the line's end in a paragraph or a quotation, two backslashes
+and a space in a heading or a list item (which are one line of the file),
+a line in a listing. The caret stands after them, so the next Space is the
+first character of the new line.
 
-A limit to know of: a Backspace does not remove a picture, a table or a
-formula that stands between two paragraphs.
+### Deleting
 
-## The page editor
+A delete takes its range away, leaves the marks around it closed, and joins
+what is left of its last block to its first. A range that is the caret
+alone (a host's text ahead of the pages) takes the unit the input names from
+the text: a character as a person counts them, a word with the spaces
+between it and the caret, or as far as a break or the block's edge.
 
-`createPageEditor(element, options)` resolves to the editor once the first
-layout is on the page.
+At the start of a block, a Backspace that takes no text first turns a list
+item, a heading or a quotation into a paragraph, then joins the paragraph to
+the text block before it. Delete at the end of a block joins the next one.
+Enter and then Backspace at the end of the last paragraph of a box leave
+the closing fence under the text.
+
+### Formats and pasted text
+
+`formatBold` and `formatItalic` put the mark on the range, or take it off
+when all of the range has it. A paste is plain text unless
+`{ syntax: 'markdown' }` says the text is Markdown; each line end of a
+pasted text is an Enter, and a long text pasted between two paragraphs goes
+in as paragraphs.
+
+### Escapes
+
+With `syntax: 'text'`, `applyEdit` writes what is typed so that it reads as
+that text: an asterisk typed is an asterisk on the page, and a line that
+begins with `#` or `1.` stays a paragraph. A backslash goes before a
+character only where the engine would read markup there, and the result is
+read back to check it.
 
 <table>
   <thead>
     <tr>
-      <th>Option</th>
-      <th>What it does</th>
+      <th>Typed</th>
+      <th>Written</th>
+      <th>Why</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>markdown</code>, <code>config</code>, <code>resources</code></td>
-      <td>The chapter, its design and its pictures and tables</td>
+      <td><code>*b*</code> in a line</td>
+      <td><code>{'\\*b\\*'}</code></td>
+      <td>Would be italics</td>
     </tr>
     <tr>
-      <td><code>fonts</code></td>
-      <td>The options of <code>prepareFonts</code>, with the resolver that answers each face's files. The editor loads them for the page, sends them to the worker, and asks again when a character is typed that no text before had (its file may be another range of the family).</td>
+      <td><code>[a](b)</code></td>
+      <td><code>{'\\[a\\](b)'}</code></td>
+      <td>Would be a link; an escaped bracket opens nothing</td>
     </tr>
     <tr>
-      <td><code>viewer</code></td>
-      <td>Options for the viewer: zoom, labels, layers, <code>spread</code>, <code>composition</code></td>
+      <td><code># x</code>, <code>- x</code>, <code>&gt; x</code> where a paragraph begins</td>
+      <td><code>{'\\# x'}</code>, <code>{'\\- x'}</code>, <code>{'\\> x'}</code></td>
+      <td>Would be a heading, a list item, a quotation</td>
     </tr>
     <tr>
-      <td><code>worker</code></td>
-      <td>A layout worker the host already runs; by default the editor starts one and ends it</td>
+      <td><code>1. x</code> where a paragraph begins</td>
+      <td><code>{'1\\. x'}</code></td>
+      <td>Would be a numbered item</td>
     </tr>
     <tr>
-      <td><code>layout</code></td>
-      <td><code>(content, config) =&gt; document</code>, or a promise of one: the host's own layout in place of a worker</td>
+      <td><code>:index[x]</code></td>
+      <td><code>{'\\:index\\[x\\]'}</code></td>
+      <td>A colon before a letter would open an inline directive</td>
     </tr>
     <tr>
-      <td><code>ahead</code></td>
-      <td><code>false</code> makes every key wait for its layout. By default a key that leaves its paragraph on the same lines is laid out on the page's own thread and shown at once, and the worker's layout of the same text confirms it.</td>
+      <td><code>![x](y)</code></td>
+      <td><code>{'!\\[x\\](y)'}</code></td>
+      <td>Would be a picture</td>
     </tr>
     <tr>
-      <td><code>onEdit</code></td>
-      <td>Hears each edit before it is applied; <code>preventDefault()</code> refuses it</td>
-    </tr>
-    <tr>
-      <td><code>historyGroupMs</code>, <code>historyLimit</code></td>
-      <td>How long a pause ends a run of typing as one step of undo, and how many steps are kept</td>
+      <td>A backslash at the end of a paragraph</td>
+      <td><code>{'end\\\\\\'}</code> when a paragraph follows</td>
+      <td>The pair is the backslash, and the third says it is no break</td>
     </tr>
   </tbody>
 </table>
 
-The editor's handle: `viewer` (the viewer itself, for marks, layers and
-zoom), `markdown`, `selection`, `canUndo`, `canRedo`, `apply(edit)` for the
-host's own buttons, `undo()`, `redo()`, `setMarkdown(markdown, options?)`,
-`setConfig(config, resources?)`, `settled()` (a promise for the pages having
-caught up with the text), `destroy()`, and the events `change`
-(`markdown`, `selection`, `inputType`, `map`), `layout` and `error`.
+The backslashes beside the caret are written again when what follows them
+changes: a letter typed after `end\\\` leaves `end\a`, and a delete that
+brings a mark up to a backslash doubles it. `escapeText(text)` writes a
+piece of a line this way and `escapeLine(text)` a paragraph of its own, for
+a host that puts Markdown together itself. The rules the engine reads are
+in [Document format](/en/docs/document-format#authoring-conventions); the
+escapes of brackets, the directive colon, the image mark and the backslash
+are read from postext 1.106.
 
-```js
-bold.addEventListener('click', () => {
-  editor.apply({ inputType: 'formatBold' }); // the selection, as ⌘B or Ctrl+B
-  editor.viewer.element.focus();
-});
-```
+### Chips and the words of a bank
 
-The text is always the editor's and the pages follow it, an edit or two
-behind while a layout is on its way; a run of typing is one step of undo.
-A copy from a page pasted back keeps its marks, since it carries its Markdown.
+Among the letters of a chip (`:chip[…]`) and of a word of an exercise's
+bank (`::bank[…]`), text goes into the brackets at the caret and comes out
+of them letter by letter.
 
-In React, `<PageEditor>` lives in `postext-viewer/editor/react`, apart from
-`postext-viewer/react`, so that a host of `<PostextViewer>` alone loads no
-layout worker:
+- A letter typed, pasted or composed goes in at the caret, escaped as in a
+  paragraph (a closing bracket too). A pasted text of several lines goes in
+  as one line, each line end a space.
+- Text typed over letters selected takes their place in one change, so a
+  chip whose letters are all selected keeps its box and its style.
+- The edge of a chip's box is no character. A Backspace right after the
+  box takes the chip's last letter, and one at its first letter takes what
+  stands before the box; Delete the same the other way. A chip goes with
+  its last letter, its brackets and attributes too.
+- The words of a bank stand apart. A delete where a word begins takes
+  nothing; a word goes with its last letter, and the bar beside it too. A
+  bar typed in a bank is a bar: the word becomes two.
+- `formatBold` and `formatItalic` on a selection inside a chip do nothing,
+  and on one that crosses the box they take the whole chip.
 
-```jsx
-import { PageEditor } from 'postext-viewer/editor/react';
+### Limits
 
-<PageEditor markdown={initial} config={config} fonts={fonts}
-  onChange={({ markdown }) => save(markdown)} style={{ height: '80vh' }} />
-```
+- A Backspace does not remove a picture, a table or a formula that stands
+  between two paragraphs. A host removes the block from its own controls.
+- A backslash right before a soft line end inside a paragraph is a hard
+  break. In a title, a caption or a cell `\\` is the break wherever it
+  stands, so a backslash before a mark cannot be written as text there.
+- Formats other than bold and italic are the host's to write, with its own
+  edits of the Markdown.
+
+## The page editor
+
+`createPageEditor` of `postext-viewer/editor` and `<PageEditor>` of
+`postext-viewer/editor/react` run the loop of this page for a host that
+keeps Markdown: a viewer with `editable`, a layout worker, `applyEdit`, an
+undo history and the keys laid out ahead. Their options, events and
+methods, saving and the measured timings are on
+[The page editor](/en/docs/integration-page-editor).
 
 ## What stays in the host
 
@@ -452,8 +851,9 @@ the mechanics and keeps no records.
 - **The document.** The viewer never changes the text. Even the page editor
   only holds the Markdown the host gave it and reports each change.
 - **Who may edit, and what.** There are no roles here. A host refuses an
-  edit with `preventDefault()` (in `onEdit` or on the viewer's `edit`), and
-  turns writing off for a reader with `setOptions({ editable: false })`.
+  edit with `preventDefault()` (in the page editor's `onEdit` or on the
+  viewer's `edit`), and turns writing off for a reader with
+  `setOptions({ editable: false })`.
 - **Undo.** `historyUndo` and `historyRedo` are edits like the others. The
   page editor answers them from its own history; a host with a model of its
   own answers them from that model's history.
@@ -491,116 +891,6 @@ so the other writers' carets follow with `mapOffset` and a
 [host layer](/en/docs/integration-viewer#host-layers) draws them with
 `caretRect`.
 
-## Timings
-
-Measured in Chrome 158 on an Apple M4, with the checks of the repository
-(`packages/postext-viewer/e2e`).
-
-<table>
-  <thead>
-    <tr>
-      <th>What</th>
-      <th>Time</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>setDocument</code> on a 27-page chapter with one page changed, without the painting</td>
-      <td>0.7 ms</td>
-    </tr>
-    <tr>
-      <td>Painting the changed page</td>
-      <td>1.1 ms</td>
-    </tr>
-    <tr>
-      <td>Comparing 27 whole pages, for a host that builds whole documents</td>
-      <td>3.0 ms</td>
-    </tr>
-    <tr>
-      <td>Layout on the worker after a key, a 5-page chapter of 11,000 characters</td>
-      <td>20 ms</td>
-    </tr>
-    <tr>
-      <td>The same on a 7-page chapter</td>
-      <td>19 to 32 ms</td>
-    </tr>
-    <tr>
-      <td>The same on a 39-page chapter</td>
-      <td>83 to 110 ms</td>
-    </tr>
-    <tr>
-      <td>The page editor, from Enter in the middle of a paragraph to the frame that shows the two paragraphs, and from the Backspace that joins them again, on a 4-page chapter</td>
-      <td>6.7 ms and 6.0 ms at the median</td>
-    </tr>
-    <tr>
-      <td>The same two keys on a 27-page chapter</td>
-      <td>25.1 ms and 23.8 ms at the median</td>
-    </tr>
-    <tr>
-      <td>The same two keys on a 6-page chapter with a box across its columns</td>
-      <td>11.2 ms and 10.5 ms at the median</td>
-    </tr>
-    <tr>
-      <td>The same two keys on the 4-page chapter, in a web page that asks for a frame on every refresh of the screen</td>
-      <td>28.0 ms and 24.0 ms at the median</td>
-    </tr>
-    <tr>
-      <td>The page editor, from a key to the frame that shows its letter, on a 27-page chapter: the keys laid out ahead (194 of 200)</td>
-      <td>8.3 ms at the median, 15.9 ms at the 95th percentile</td>
-    </tr>
-    <tr>
-      <td>The same for the keys that waited for the worker (6 of 200)</td>
-      <td>32.4 ms at the median, 59.8 ms at the 95th percentile</td>
-    </tr>
-    <tr>
-      <td>The same for every key with <code>ahead: false</code></td>
-      <td>22.5 ms at the median, 37.9 ms at the 95th percentile</td>
-    </tr>
-    <tr>
-      <td>The page editor, from a key to the frame that shows its letter, on a feature of five composed pages (every key waits for the worker)</td>
-      <td>27.9 ms at the median, 41.6 ms at the 95th percentile</td>
-    </tr>
-  </tbody>
-</table>
-
-The last four rows are 200 characters typed at fifteen a second with real
-key events, on a 60 Hz screen: none was lost, and no frame showed the caret
-away from the last letter typed.
-
-A host that applies the edits itself has one layout of the chapter between
-a key and its letter: one or two frames at 60 Hz on a chapter of ordinary
-length, more on a very long one. The page editor shortens that for the keys
-that leave their paragraph on the same lines, which are most of them. It
-lays the paragraph out on the page's thread with `createLayoutAhead` of
-`postext`, paints its area, and lets the worker's layout confirm it. A key
-that adds or takes a line, Enter and a heading wait for the worker. A
-paragraph the engine set a line longer or shorter to level its column is
-laid out ahead with that line, and waits for the worker once it no longer
-holds it. In either case, lay out the chapter being written and not the
-whole book, and give the worker's builds a `tapesKey` so that it starts
-each one from the last.
-
-Enter and the key that joins two paragraphs always wait for the worker, and
-what else the web page does decides for how long. After a key, Chrome holds
-a worker's answer until the next frame is done when the page asks for a
-frame on every refresh of the screen, as a `requestAnimationFrame` loop or a
-running CSS animation does. The layout is then painted a frame later: 28 ms
-against 7 ms in the table. Keep the page still while a person types. The
-viewer's caret blinks by a timer for that reason, and carries the class
-`pv-off` while it is not drawn.
-
-A write to the web page's own DOM in the `change` event costs part of a
-frame too: with a word count written there, the two keys are painted in 13.9
-ms and 13.2 ms on the 4-page chapter. Written in the `layout` event, which
-comes with the pages, the count is painted in their frame and the keys take
-what they take on a still page.
-
-After Enter or the key that joins, the worker lays a long chapter out from
-the page before the key to the first page that comes out as it was, and
-takes the pages after it from the layout before. On the 27-page chapter the
-two keys are painted in 21.3 ms a fifth of the way in, in 31.8 ms halfway
-and in 22.5 ms four fifths of the way in.
-
 ## Browsers
 
 <table>
@@ -635,11 +925,12 @@ for an Enter or a Backspace the element has nothing to act on. The viewer
 tells those from the keys, so a host hears the same list of edits in the
 three browsers.
 
-`inputSurface: 'element'` asks for the element everywhere. Chrome 158 was checked on both
-paths with keys, dead keys, a Japanese IME and the clipboard. Firefox 158
-was checked with a pointer and keys: placing the caret, typing, Enter,
-Backspace and the arrows. Safari's order of events is covered by the
-package's tests of the sorting, and Safari itself was not driven.
+`inputSurface: 'element'` asks for the element everywhere (`'auto'` is the
+default). Chrome 158 was checked on both paths with keys, dead keys, a
+Japanese IME and the clipboard. Firefox 158 was checked with a pointer and
+keys: placing the caret, typing, Enter, Backspace and the arrows. Safari's
+order of events is covered by the package's tests of the sorting, and
+Safari itself was not driven.
 
 ## In the Cookbook
 

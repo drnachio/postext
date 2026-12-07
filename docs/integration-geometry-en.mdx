@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Integration: text on the page',
   sidebarTitle: 'Text on the page',
-  description: 'rangeRects, caretRect, caretAt, wordAt, blockAt and wordRangeAt: where a range of the Markdown is painted on the laid-out pages, and which offset, word or block lies under a point, on justified, right-to-left, vertical and composed pages',
+  description: 'rangeRects, caretRect, caretAt, wordAt, blockAt and wordRangeAt: where a range of the Markdown is painted on the laid-out pages and which offset, word or block lies under a point, on justified, right-to-left, vertical and composed pages; the caret places of letters, chips, scripts and comic balloons; the types TextRange, TextRect, CaretLine, CaretHit and BlockHit; costs; and the pieces of postext/geometry a host uses to paint its own caret (moveCaret, caretNear, caretLineRange)',
   lang: 'en',
-  lastUpdated: '2026-12-04',
-  readingTime: '8 min',
-  order: 57,
+  lastUpdated: '2026-12-07',
+  readingTime: '20 min',
+  order: 59,
   parent: 'integration',
-  plainSummary: "This page is for developers. It shows how to find where some words of the text are drawn on a page, as boxes you can paint over. It also shows the other way round: which letter or word is under the point someone clicked. Both work on pages set right to left, in vertical columns and in turned frames. The numbers are positions in the Markdown text, so they match what the system stores.",
+  plainSummary: "This page is for developers. It shows how to find where some words of the text are drawn on a page, as boxes you can paint over. It also shows the other way round: which letter or word is under the point someone clicked. Both work on pages set right to left, in vertical columns and in turned frames. The numbers are positions in the Markdown text, so they match what the system stores. The last part shows how a program can draw and move its own text cursor on the pages.",
 };
 
 # Text on the page
@@ -17,16 +17,21 @@ export const metadata = {
 **From a range of the Markdown to boxes on the page, and from a point on the page back to the Markdown.**
 
 These calls read a laid-out document (a `VDTDocument` from `buildDocument`
-or from the [layout worker](/en/docs/configuration-programmatic-usage)) and
-place text with the same code the canvas, HTML and PDF renderers paint it
-with: justified spaces, hyphens added at line ends, bidirectional lines,
-right-to-left and vertical pages, drop caps, opener band titles, composed
-frames turned or scaled, comic balloons.
+or from the [layout worker](/en/docs/integration-books#layout-in-a-worker))
+and place text with the same code the canvas, HTML and PDF renderers paint
+it with: justified spaces, hyphens added at line ends, bidirectional lines,
+right-to-left and vertical pages, drop caps, titles an opener band paints,
+composed frames turned or scaled, comic balloons. They lay nothing out and
+change nothing in the document.
 
 Two units run through all of them:
 
 - **Offsets** are UTF-16 indices into the chapter's Markdown file, front matter counted, as `sourceAt` and every `sourceStart` of the VDT count them. A range is `{ start, end }`, end excluded.
 - **Coordinates** are page px on the sheet, from its top-left corner (the sheet includes the bleed when the page has cut lines). Multiply by the scale you painted the page at.
+
+The six calls of this page are on the main entry (`import { rangeRects } from 'postext'`)
+and on `postext/geometry`, which adds the
+[pieces they are built from](#the-pieces-underneath).
 
 ## Where a range lies: `rangeRects`
 
@@ -38,13 +43,19 @@ const doc = buildDocument({ markdown }, config);
 
 const start = markdown.indexOf('the hives');
 const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
-// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+// [{ pageIndex: 0, blockId: 'block-1', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
 //    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
 ```
 
-A range gives one piece per run of a line: a range that breaks across two
-lines gives two pieces, across a page break two pieces on two pages. Each
-piece has:
+A range gives one piece per run of a line painted side by side: a range that
+breaks across two lines gives two pieces, across a page break two pieces on
+two pages. On a line that mixes directions (an English name in an Arabic
+sentence) the range shows as the pieces its characters are painted in, not
+as one bar from its first character to its last. The pieces come in page
+order and, within a page, in the order of the text. A reversed range is put
+the right way round; an empty range gives no pieces.
+
+Each piece has:
 
 <table>
   <thead>
@@ -60,7 +71,7 @@ piece has:
     </tr>
     <tr>
       <td><code>blockId</code></td>
-      <td>The block it is in (a paragraph, a heading, a table cell's block, a balloon).</td>
+      <td>The block it is in: a paragraph, a heading, a list item, a line of code, a balloon's id for comic lettering. A title an opener band paints gives the id of the block whose design draws it, or <code>band&lt;n&gt;</code> (n is the page index), which names no block of <code>doc.blocks</code>.</td>
     </tr>
     <tr>
       <td><code>rect</code></td>
@@ -68,15 +79,15 @@ piece has:
     </tr>
     <tr>
       <td><code>quad</code></td>
-      <td>Its four corners in the line's own order (top-left, top-right, bottom-right, bottom-left as the line runs). On a vertical page or in a turned frame it is not a rectangle of the sheet: draw the polygon.</td>
+      <td>Its four corners in the line's own order (top-left, top-right, bottom-right, bottom-left as the line runs). On a vertical page, in a turned frame or in a leaned balloon it is not a rectangle of the sheet: draw the polygon.</td>
     </tr>
     <tr>
       <td><code>baseline</code></td>
-      <td>The baseline under the piece, from its start to its end. An underline follows it.</td>
+      <td>The baseline under the piece, from its start to its end in the line's frame. An underline follows it.</td>
     </tr>
     <tr>
       <td><code>upright</code></td>
-      <td>Set when <code>rect</code> is the piece exactly.</td>
+      <td>Set (to <code>true</code>) when <code>rect</code> is the piece exactly.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -102,57 +113,135 @@ for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
 
 <CodePenExample name="geometry-highlight" title="Postext · the word under a click" description="Click a word on a page painted with renderPageToCanvas: wordAt gives its Markdown range and rangeRects highlights it." height={560} />
 
-Callouts, figures and other blocks that are not running text give no pieces;
-a range that covers them gives the pieces of the text around them. Text
-hidden under an opener band (the heading the band repeats) is left out, and
-the band's title gives the pieces instead.
+What gives pieces and what does not:
+
+- Running text gives pieces: paragraphs, headings, list items, quotations, footnotes, code lines, the text inside a callout or an exercise. The box of a callout gives no piece of its own; the paragraphs in it give theirs.
+- A range over front matter, over a resource's own text (a figure's caption, a table's cells) or over a chapter the document does not lay out gives no pieces. A range that covers a figure or a formula gives the pieces of the text around it.
+- A heading an opener band paints keeps invisible lines under the band. Those are left out, and the band's title gives the pieces instead, at the characters the band paints.
+- Comic lettering gives pieces in the balloon's own frame, turned and leaned with it.
+- In the [editing layout](/en/docs/integration-editing#what-is-typed-has-a-place-the-editing-layout), the spaces typed past the end of a line give a piece, and so does an empty line the range runs over (one space wide), as an editor shows a selected empty line.
 
 ## A caret: `caretRect`
 
-`caretRect(doc, offset)` gives the line of a caret at a character boundary:
-`{ pageIndex, blockId, from, to }`, from the top of the text line to its
-foot, in the line's frame. On a vertical page the caret lies across the
-column. It returns `null` for an offset that falls in no painted text.
+```js
+import { caretRect } from 'postext';
+
+const line = caretRect(doc, 41);
+// { pageIndex: 0, blockId: 'block-1', from: { x, y }, to: { x, y } }
+ctx.beginPath();
+ctx.moveTo(line.from.x, line.from.y);
+ctx.lineTo(line.to.x, line.to.y);
+ctx.stroke();
+```
+
+`caretRect(doc, offset, options)` gives the line of a caret at a character
+boundary, as a `CaretLine`: `from` is the top of the text line in its own
+frame and `to` its foot. On a vertical page the caret lies across the
+column; in a turned frame it is turned. It returns `null` when the pages
+hold no text of the file the offset is in.
+
+An offset where nothing is painted still gets a caret:
+
+- An offset between two blocks (the blank line between two paragraphs) goes to the nearer block, the one before it on a tie.
+- An offset inside the marks a box is written with (the line that opens an exercise or a callout, the arrow of a pair to join, the bar of a word bank) goes to the nearer end of the text before it or the text after it, inside the box. It never goes to text outside the box, however near that text is in the source.
+- An offset in a heading an opener band paints goes to the band's title, at the character. The number and the label the design writes beside the title have no caret of their own.
+- An offset in the script of a comic stands at the start edge of the character painted for it in a balloon. An offset of the script that paints no letter (a speaker's name, a `::panel` line) goes to the lettering of that comic nearest it, never to a paragraph beside the strip.
+
+`options` takes the [chapter options](#chapters-and-books) and `affinity`.
+
+### Affinity at a wrap
+
+One offset can stand at two places. Where a line wraps at the offset, the
+end of one line and the start of the next are the same offset; where the
+direction of the text turns (the end of a left-to-right run, the start of
+the right-to-left run after it), the two sides are painted apart. The
+`affinity` says which side the caret stays with:
+
+- `'upstream'`: with the character before the offset (the end of the line).
+- `'downstream'`: with the character after it (the start of the next line).
+
+Without `affinity`, `caretRect` answers the end of the line where a line
+wraps at the offset, and the character after the offset where the direction
+turns. Where a paragraph goes on in the next column or page, the offset
+after the last character of the column stands at the end of that column's
+last line. `caretAt` answers the side that was pressed, and `moveCaret` the
+side a move came from, so a host that keeps the `affinity` of each caret
+draws it where the person put it:
+
+```js
+const hit = caretAt(doc, pageIndex, x, y);
+const line = caretRect(doc, hit.offset, { affinity: hit.affinity });
+```
 
 ## What is under a point: `caretAt`, `wordAt`, `blockAt`
 
 ```js
+import { caretAt, wordAt, blockAt } from 'postext';
+
 canvas.addEventListener('click', (e) => {
   const r = canvas.getBoundingClientRect();
   const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
   const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
 
   const hit = caretAt(doc, 0, x, y);
-  // { offset: 57, pageIndex: 0, blockId: 'b2' }, or null off the text
+  // { offset: 54, pageIndex: 0, blockId: 'block-1', affinity: 'downstream' }, or null off the text
   const word = wordAt(doc, 0, x, y, markdown);
-  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  // { start: 51, end: 58, pageIndex: 0, blockId: 'block-1' }: "lifting"
   const block = blockAt(doc, 0, x, y);
-  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' }: the paragraph's whole range
+  // { start: 14, end: 78, pageIndex: 0, blockId: 'block-1' }: the paragraph's whole range
 });
 ```
 
-- `caretAt` gives the character boundary nearest the point, like a click in a text editor. It finds the nearest line of the nearest block, so a click in the gutter between two lines still lands on one of them. On a composed page the frame painted on top wins.
-- `wordAt` widens that offset to the word around it, with `Intl.Segmenter` in the document's language (Chinese and Japanese words included), and leaves out Markdown emphasis marks at the word's edges. It takes the Markdown, or a function `(chapter) => markdown` for text a story carried in from another chapter.
-- `blockAt` gives the block and its source range: a paragraph to comment on as a whole.
-- `wordRangeAt(markdown, offset, { locale })` does the word step on the Markdown alone, without a page.
+- `caretAt(doc, pageIndex, x, y, options)` gives the character boundary nearest the point, like a click in a text editor, as a `CaretHit`. It finds the nearest line of the block under the point, so a click in the gap between two lines still lands on one of them. In a margin it answers `null`; on a picture or a table it answers the offset of the directive that placed it, where no caret is drawn. `caretNear` gives a caret place for any point (see [below](#a-caret-the-host-paints)). On a composed page the frame painted on top wins. `affinity` is set on running text; it is absent for comic lettering and for a title a band paints.
+- `wordAt(doc, pageIndex, x, y, markdown, options)` widens that offset to the word around it, with `Intl.Segmenter` in the document's language (`config.locale`, or `options.locale`), Chinese and Japanese words included. The word stays inside the block hit, and Markdown emphasis marks at its edges (`**`, `_`) are left out. It takes the Markdown, or a function `(chapter) => markdown` for text a story carried in from another chapter; it answers `null` between words or when the function gives `undefined`.
+- `blockAt(doc, pageIndex, x, y, options)` gives the block and its whole source range, as a `BlockHit`: a paragraph to comment on as a whole. A paragraph split over pages answers with its whole range. A point on comic lettering gives an empty range at the offset.
+- `wordRangeAt(markdown, offset, { locale, within })` does the word step on the Markdown alone, without a page. It answers the word that holds the offset or ends at it, else the one that starts at it, and `null` between words. `within` keeps the word inside a range (a block's).
+
+A point on a drop cap lands before it, or after it on its right half. A
+point on a mark hung past the end of a line (`cjk.hangingPunctuation`), which
+stands outside its block's box, answers as a point on the line does: the
+caret after the mark.
+
+## Caret places
+
+Every call of this page agrees on where a caret can stand. A host that draws
+its own caret or selection gets the places the viewer uses. In postext 1.112.0:
+
+- **Letters of a word.** Inside a word the caret stands at the edge of each letter, measured in the face, the size and the tracking the word is painted in, small capitals included. `caretAt` on the first half of a letter answers the offset before it, on its second half the one after. Kerning between two letters is taken off as the face sets it. Chinese and Japanese text, the labels of references and an environment without a canvas share a segment's width evenly over its characters.
+- **Characters that print nothing.** A soft hyphen or a zero-width space takes no room: the offsets before it and after it stand at the same place. The hyphen a break adds at a line's end is no character of the source.
+- **Chips.** A chip (`:chip[…]`) takes the caret among its letters, each at the edge where the page paints it, in the chip's face. `caretAt` on a letter answers the offset of that letter inside the brackets; the offsets before the chip and after it stand at the two sides of its box.
+- **Words of a bank.** A word of an exercise's bank is a chip with no mark of its own around its letters: the place before its box is its first letter's, and the place after it its last letter's end. There is one stop at each edge, not two.
+- **Exercises.** The text an exercise sets (its statement, its options, the two sides of a pair, the items to order or sort, the words of its bank) has a caret stop at every character, in the order the exercise prints them. What the layout writes (the number, the letters of the options, a blank) has none. What an exercise draws from its words (the grid of a crossword, an operation set in columns) is no place for a caret.
+- **Scripts.** In a superscript or a subscript the caret takes the box of the script, so `caretRect` answers a line as tall as the script, at its height. Where a subscript is set under a superscript (`x~i~^2^`) the two begin at the same place along the line and each has its own stops; `caretAt` tells them apart by the height of the point.
+- **Drop caps.** The caret beside a drop cap spans the initial.
+- **Titles a design paints.** A title in an opener band, on a part's page or in a heading's own design takes the caret on its own line, at the character. In a script that joins its letters (Arabic, Syriac) each letter of such a title has a place of its own, measured in the form the letter takes inside its word.
+- **Notes the layout writes.** The note of a printed link (`links.print: 'notes'`) and a citation set as a note take the source range of the paragraph that calls them, but their text is not in the source. A caret of that paragraph's text stays in the paragraph; the note answers only an offset no other text holds.
+- **Comic balloons.** On a page that holds a comic strip, `caretAt` answers a balloon only for a point on the strip: the balloon under the point, or the lettering of the strip nearest it. Every other point of the page answers the text under it. `moveCaret` does not walk comic lettering.
+- **Tables and ruby.** The cells of a table are not text of the chapter's Markdown and have no caret place. Ruby readings have none either.
+
+The [editing page](/en/docs/integration-editing#the-caret-and-its-keys)
+shows how the viewer's caret uses these places.
 
 ## Chapters and books
 
-A [book](/en/docs/sandbox-books-saving) is laid out one chapter at a time,
-and a page can carry text that a story brought in from another chapter
-(`VDTBlock.sourceChapter`). The options say which Markdown the offsets count
-in:
+A [book](/en/docs/integration-books#chapters-of-a-book) is laid out one
+chapter at a time, and a page can carry text that a story brought in from
+another chapter (`VDTBlock.sourceChapter`). The options say which Markdown
+the offsets count in:
 
 ```js
 rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
-caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3 } on carried text
+caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3, … } on carried text
 ```
 
-- `ownChapter` is the position of the chapter `doc` lays out. A `chapter` equal to it, or none, means the document's own file.
-- `pages: { from, to }` limits the search to a run of pages, for a document stitched from several chapters.
+- `ownChapter` is the position in the book of the chapter `doc` lays out. A `chapter` equal to it, or none, means the document's own file.
+- `chapter` is the position of the chapter the offsets are in. Set it to reach carried text.
+- `pages: { from, to }` limits the search to a run of pages, `to` excluded, for a document stitched from several chapters, where every chapter's offsets are present.
 
-`caretAt` and `wordAt` set `chapter` in their answer when the text under the
-point belongs to another chapter.
+`caretAt`, `wordAt` and `blockAt` set `chapter` in their answer when the text
+under the point belongs to another chapter; `affinity` is then absent.
+Titles a band paints and comic lettering are read only for the document's
+own file. `moveCaret` and `caretNear` pass over carried text.
 
 ## Writing modes and frames
 
@@ -161,14 +250,357 @@ right to left, so `quad[0]` is the right end of the piece. On a vertical
 page (`layout.writingMode: 'vertical-rl'`) a piece is a column segment: its
 quad runs top to bottom and its "top" is its right side, so an underline
 along `quad[0]`–`quad[1]` is the sideline Chinese and Japanese use. In a
-composed frame turned by 30° the quad is turned by 30°.
+composed frame turned by 30° the quad is turned by 30°. A caret line lies
+across the column on a vertical page and is turned with a turned frame.
+
+Arrows follow the sheet in `moveCaret`: on a vertical page `up` and `down`
+walk along the line and `left` and `right` change line; on a right-to-left
+page `right` goes towards the start of the line.
+
+## Types
+
+All of these are exported from `postext` and from `postext/geometry`, except
+`FramePoint`, which only `postext/geometry` exports.
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Fields</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>TextRange</code></td>
+      <td><code>start</code>, <code>end</code>: UTF-16 offsets of a chapter's Markdown, <code>end</code> excluded.</td>
+    </tr>
+    <tr>
+      <td><code>FramePoint</code></td>
+      <td><code>x</code>, <code>y</code> in px.</td>
+    </tr>
+    <tr>
+      <td><code>TextQuad</code></td>
+      <td>Four <code>FramePoint</code>s: top-left, top-right, bottom-right, bottom-left of a piece as its line runs.</td>
+    </tr>
+    <tr>
+      <td><code>TextRect</code></td>
+      <td><code>pageIndex</code>, <code>blockId</code>, <code>rect</code> (a <code>BoundingBox</code>: <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code>), <code>quad</code>, <code>baseline</code> (two <code>FramePoint</code>s), <code>upright?</code>, <code>fontSize</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CaretLine</code></td>
+      <td><code>pageIndex</code>, <code>blockId</code>, <code>from</code>, <code>to</code>: the caret's line on the sheet, top of the text line to its foot.</td>
+    </tr>
+    <tr>
+      <td><code>CaretAffinity</code></td>
+      <td><code>'upstream' | 'downstream'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CaretPosition</code></td>
+      <td><code>offset</code>, <code>affinity?</code>: a caret in the Markdown.</td>
+    </tr>
+    <tr>
+      <td><code>CaretHit</code></td>
+      <td><code>offset</code>, <code>pageIndex</code>, <code>blockId</code>, <code>chapter?</code> (set only for carried text), <code>affinity?</code>.</td>
+    </tr>
+    <tr>
+      <td><code>BlockHit</code></td>
+      <td><code>start</code>, <code>end</code>, <code>pageIndex</code>, <code>blockId</code>, <code>chapter?</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CaretMoved</code></td>
+      <td><code>offset</code>, <code>affinity</code>, <code>goal?</code>: where a move left the caret.</td>
+    </tr>
+    <tr>
+      <td><code>CaretMove</code></td>
+      <td>The name of a move (see <a href="#moving-a-caret-movecaret">the table below</a>).</td>
+    </tr>
+  </tbody>
+</table>
+
+The options types, and which call takes which:
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Fields</th>
+      <th>Taken by</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>TextGeometryOptions</code></td>
+      <td><code>chapter?</code>, <code>ownChapter?</code>, <code>pages?: &#123; from, to &#125;</code></td>
+      <td><code>rangeRects</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretRectOptions</code></td>
+      <td><code>TextGeometryOptions</code> and <code>affinity?</code></td>
+      <td><code>caretRect</code></td>
+    </tr>
+    <tr>
+      <td><code>&#123; ownChapter? &#125;</code></td>
+      <td><code>ownChapter?</code></td>
+      <td><code>caretAt</code>, <code>blockAt</code>; <code>wordAt</code> adds <code>locale?</code></td>
+    </tr>
+    <tr>
+      <td><code>WordRangeOptions</code></td>
+      <td><code>locale?</code> (a BCP 47 tag), <code>within?</code> (a <code>TextRange</code>)</td>
+      <td><code>wordRangeAt</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretMoveOptions</code></td>
+      <td><code>ownChapter?</code>, <code>pages?</code>, <code>goal?</code>, <code>locale?</code>, <code>wordStop?: 'end' | 'start'</code></td>
+      <td><code>moveCaret</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretNearOptions</code></td>
+      <td><code>ownChapter?</code>, <code>markdown?</code></td>
+      <td><code>caretNear</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretScope</code> and <code>markdown?</code></td>
+      <td><code>ownChapter?</code>, <code>pages?</code>, <code>markdown?</code></td>
+      <td><code>caretLineRange</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Costs
+
+The calls read the document; they never lay it out again. What they cost:
+
+- **The first caret call on a document** (`caretRect`, `caretAt`, `moveCaret`, `caretNear`, `caretLineRange`) builds an index of the text a caret walks: the blocks in reading order and the runs of each line. It is kept for that document object and released with it. Every later call on the same document reuses it. A new layout is a new document and builds its own index on its first call.
+- **The placement of a line** (where each segment is painted) is kept for the line between the calls that ask for it.
+- **Letters of a word** are measured with the canvas text measure, in the face the word is painted in. Each text measured is kept by face and language, so a book that sets the same words in the same faces measures each one once. Load the fonts before the first call, as before painting: a width measured in a fallback face is kept like any other.
+- **`rangeRects`** reads every block of the document for each range, whatever the range's length. A host that draws hundreds of ranges at once (the hits of a search) draws those on the pages in view, and passes `pages` for a document stitched from several chapters.
+- **`wordRangeAt`** segments 256 characters on each side of the offset, not the whole file.
+
+In Node, Bun or Deno the calls run without a browser. The letters of a word
+are measured where an `OffscreenCanvas` is present (see
+[Server and pipelines](/en/docs/integration-server#node)); without one a
+segment's width is shared evenly over its characters, so a caret inside a
+word is close to its letter, not at its edge.
 
 ## The pieces underneath
 
 `postext/geometry` exports what these calls are built from, for a host that
-draws its own caret or hit-tests its own way: `placeLineSegments` (each
-segment of a line where it is painted), `sourceToPlainIndex` and
-`plainRangeInLine` (Markdown offsets against the painted text),
-`blockFrameMatrix` and `intoBlockSpace` (a composed frame's matrix),
-`bandLineBoxes` (an opener band's title), `sourceHitAt`. The Sandbox's own
-canvas preview uses them.
+draws its own caret or hit-tests its own way. The viewer and the Sandbox's
+canvas preview are built on them.
+
+### A caret the host paints
+
+Three calls give a caret that moves and lands like the viewer's. They are on
+the main entry too.
+
+- `moveCaret(doc, markdown, from, move, options)`: where a key takes the caret `from` (a `CaretPosition`). It answers a `CaretMoved`. A caret with nowhere to go (the start of the text) is answered where it stands.
+- `caretNear(doc, pageIndex, x, y, options)`: the caret for a press anywhere on a page. On the text it is `caretAt`; off it (a margin, a picture, a table, under the last line of a column) it is the nearest place of the nearest line of that page. It answers `null` on a page without text of the document's own file. With `markdown`, an escape or a character reference before the caret counts whole in the offset.
+- `caretLineRange(doc, at, options)`: the line the caret stands on, as a range from its first character to its last. With `markdown` it adds `text`, the line as it reads with its marks left out: what a screen reader is told when the caret changes line. `null` when the caret is on no line.
+
+A page painted once, with a caret drawn over it, moved by a press and by the
+arrow keys:
+
+```js
+import { buildDocument, renderPage, caretNear, caretRect, moveCaret } from 'postext';
+
+const doc = buildDocument({ markdown }, config);
+const page = doc.pages[0];
+const scale = 2;
+const image = renderPage(page, doc, { scale }); // painted once
+const canvas = document.querySelector('#page');
+canvas.width = image.width;
+canvas.height = image.height;
+canvas.style.width = `${page.width}px`;
+canvas.tabIndex = 0;
+
+let caret = { offset: 0, affinity: 'downstream' };
+let goal; // the position across the line a run of up and down keeps
+
+function paint() {
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(image, 0, 0);
+  const line = caretRect(doc, caret.offset, { affinity: caret.affinity });
+  if (!line || line.pageIndex !== 0) return;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(line.from.x, line.from.y);
+  ctx.lineTo(line.to.x, line.to.y);
+  ctx.stroke();
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (page.width / r.width);
+  const y = (e.clientY - r.top) * (page.height / r.height);
+  const hit = caretNear(doc, 0, x, y, { markdown });
+  if (hit) caret = { offset: hit.offset, affinity: hit.affinity ?? 'downstream' };
+  goal = undefined;
+  paint();
+});
+
+const MOVES = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Home: 'lineStart', End: 'lineEnd' };
+canvas.addEventListener('keydown', (e) => {
+  const move = MOVES[e.key];
+  if (!move) return;
+  e.preventDefault();
+  const moved = moveCaret(doc, markdown, caret, move, { goal });
+  caret = { offset: moved.offset, affinity: moved.affinity };
+  goal = moved.goal; // set after up, down and lineEnd; absent after any other move
+  paint();
+});
+
+paint();
+```
+
+The caret is kept as an offset and an affinity, never as a point: after a
+new layout the same offset is drawn at its new place with `caretRect`. A
+host that edits the text carries the offset through the edit with
+`mapOffset` (see [Anchors and edits](/en/docs/integration-anchors#writing-changes-applyedits)).
+The [two carets on one page](/en/cookbook/two-carets-on-one-page) recipe
+draws a second writer's caret this way, in a layer of the viewer.
+
+### Moving a caret: `moveCaret`
+
+A caret moves through what is painted. The next character is the next one as
+the line shows it (a right-to-left run walks leftwards). A line move goes to
+the line above or below at the goal position, on into the next column, page
+or frame in reading order. Markdown that paints nothing (`**`, a link's
+address) is never a stop, and the side of a mark the caret came from is kept
+in the offset answered: after a bold word the caret is inside the bold when
+it walked through it, and outside when it came back from the text after it.
+
+<table>
+  <thead>
+    <tr>
+      <th>Move</th>
+      <th>Goes to</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>left</code>, <code>right</code>, <code>up</code>, <code>down</code></td>
+      <td>As seen on the sheet: a character along the line or a line across it, whichever the page's writing mode makes of the arrow.</td>
+    </tr>
+    <tr>
+      <td><code>wordLeft</code>, <code>wordRight</code>, <code>wordUp</code>, <code>wordDown</code></td>
+      <td>As seen on the sheet: a word along the line; across it, the start or the end of the paragraph.</td>
+    </tr>
+    <tr>
+      <td><code>next</code>, <code>previous</code></td>
+      <td>A character in the order of the text.</td>
+    </tr>
+    <tr>
+      <td><code>nextWord</code>, <code>previousWord</code></td>
+      <td>A word in the order of the text, into the next paragraph when this one has no word left.</td>
+    </tr>
+    <tr>
+      <td><code>lineStart</code>, <code>lineEnd</code></td>
+      <td>The edges of the line as the page breaks it.</td>
+    </tr>
+    <tr>
+      <td><code>lineBefore</code>, <code>lineAfter</code></td>
+      <td>The line before or after in the order of the text, at the goal position.</td>
+    </tr>
+    <tr>
+      <td><code>blockStart</code>, <code>blockEnd</code></td>
+      <td>The start or the end of the paragraph; from there, the neighbour's.</td>
+    </tr>
+    <tr>
+      <td><code>textStart</code>, <code>textEnd</code></td>
+      <td>The first or the last place of the text on the pages.</td>
+    </tr>
+  </tbody>
+</table>
+
+- `goal` is a position across the line in px from the start of its column. Hand back the `goal` the move before answered, so that a run of `up` and `down` keeps its position into the next column. After `lineEnd` it is `Infinity`, which keeps to the ends of the lines.
+- `wordStop` says where a word move forwards stops: `'end'` of the word (the default, as macOS does) or `'start'` of the next one (as Windows does).
+- `locale` is the language of the words; absent, the document's.
+- The keys the viewer maps to these moves (Option or Ctrl for words, Command or Home and End for edges) are in the [editing page](/en/docs/integration-editing#the-caret-and-its-keys).
+
+### The other pieces
+
+<table>
+  <thead>
+    <tr>
+      <th>Export</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>caretBlocks(doc)</code></td>
+      <td>The blocks whose text a caret walks, in reading order: titles a design paints in their heading's place, the pieces of a paragraph an exercise composes; not a heading hidden under a band, nor a box round other blocks.</td>
+    </tr>
+    <tr>
+      <td><code>caretRuns(doc, block, line)</code></td>
+      <td>The runs of a line a caret stands in, in the order of the text (<code>CaretRun</code>: <code>from</code>, <code>to</code> in the block's plain text, <code>reversed</code>, <code>marks</code> (the plain offsets a caret stops at), <code>left</code>, <code>right</code>, <code>x(plain)</code>, and <code>top</code>, <code>bottom</code> on a drop cap's or a script's run). Never empty.</td>
+    </tr>
+    <tr>
+      <td><code>caretSpot(doc, offset, affinity?, scope?)</code>, <code>caretSpotNear(…)</code></td>
+      <td>The place (<code>CaretSpot</code>: block, line, run, plain offset) an offset stands at; <code>caretSpotNear</code> falls back to the nearer edge of the nearest block.</td>
+    </tr>
+    <tr>
+      <td><code>spotCaret(doc, spot)</code>, <code>spotOffset(block, plain, affinity, markdown?)</code></td>
+      <td>A place as a <code>CaretLine</code> on the sheet; a place as a Markdown offset, by the side the caret stays with.</td>
+    </tr>
+    <tr>
+      <td><code>chipTextAt(block, offset)</code></td>
+      <td>The words of the chip an offset stands among, as written, with the Markdown offset of each character (<code>&#123; text, map &#125;</code>), or <code>null</code>. What an input surface holds while a person writes among a chip's letters, so that an input method names a range of those words.</td>
+    </tr>
+    <tr>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code></td>
+      <td>Each segment of a line where it is painted (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, and <code>letters</code>, <code>printed</code>, <code>box</code> where they apply); the x of an offset in one.</td>
+    </tr>
+    <tr>
+      <td><code>sourceToPlainIndex(block, offset)</code>, <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>, <code>xForPlainInLine(…)</code></td>
+      <td>Markdown offsets against the block's painted (plain) text, and the x extents a plain range covers on a line.</td>
+    </tr>
+    <tr>
+      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code></td>
+      <td>A caret's x and box on a line, the spaces that hang past a line's end in the editing layout, and the last plain offset a caret may stand at on a line.</td>
+    </tr>
+    <tr>
+      <td><code>sourceHitAt(doc, pageIndex, x, y)</code>, <code>pixelToSourceOffset(…)</code></td>
+      <td>The offset, block and chapter under a point given in the page's flow frame (<code>SourceHit</code>: <code>offset</code>, <code>blockId?</code>, <code>chapter?</code>).</td>
+    </tr>
+    <tr>
+      <td><code>blockFrameMatrix(page, blockId)</code>, <code>intoBlockSpace</code>, <code>fromBlockSpace</code>, <code>blockPointShown</code></td>
+      <td>A composed frame's matrix (<code>FrameAffine</code>, null for a block in no frame), points into and out of it, and whether a point of the frame is painted (false past the foot of an overflowing frame).</td>
+    </tr>
+    <tr>
+      <td><code>toBalloonFrame</code>, <code>fromBalloonFrame</code>, <code>balloonTextAt</code>, <code>balloonTextNearest</code>, <code>balloonTextDistance</code>, <code>balloonTextRangeRects</code></td>
+      <td>Comic lettering: a balloon's own frame, the offset under or nearest a point, and the rectangles a range covers in its words.</td>
+    </tr>
+    <tr>
+      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandLineBoxes</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
+      <td>Titles a design paints: which band texts a page holds, their line boxes, and offsets against their characters.</td>
+    </tr>
+    <tr>
+      <td><code>linkTargetAtPixel</code>, <code>findLinkLocation</code>, <code>refResourceIdAtPixel</code>, <code>pageTargetAtPixel</code>, <code>designImageFileIdAtPixel</code>, <code>findResourceLocation</code>, <code>resourceBlocksOnPage</code></td>
+      <td>What else a point may hit: a link (<code>LinkTarget</code>: a resource, an anchor, a footnote, a page or a URL) and where it lands, a reference, a contents row's page, a design picture, where a resource was placed.</td>
+    </tr>
+    <tr>
+      <td><code>documentShapingLanguage(doc)</code>, <code>measureInLanguage(lang, text, font)</code>, <code>isMirroredPage(doc, pageIndex)</code></td>
+      <td>The language the document's text is measured in, a measure in that language (<code>null</code> without a canvas), and whether a page is set right to left in a mirrored frame.</td>
+    </tr>
+  </tbody>
+</table>
+
+These pieces work in three spaces. The sheet is the page as painted. The
+flow frame is the sheet turned so that lines run left to right and follow
+each other downwards (`pageToFlow` and `flowToPage` of `postext` convert;
+on an upright left-to-right page the two are the same). A block in a
+composed frame has its own space inside the flow (`intoBlockSpace`). The
+hit tests take flow-frame points, except `designImageFileIdAtPixel`, which
+takes a point on the sheet. The six calls at the top of this page do these
+conversions for you.
+
+## In the Cookbook
+
+- [Select on the page, read the Markdown range and text](/en/cookbook/selection-as-markdown-range) and [Click on the page to find the source](/en/cookbook/click-to-markdown-source): ranges and offsets from the viewer.
+- [Highlights from a list of ranges](/en/cookbook/highlights-from-ranges) and [Search results drawn on the pages](/en/cookbook/search-results-on-pages): many ranges drawn at once.
+- [Your own canvas: renderPage, rangeRects and caretAt](/en/cookbook/own-canvas-page-view): a page view without the viewer.
+- [Two carets on one page](/en/cookbook/two-carets-on-one-page): a second caret drawn by the host with `caretRect`.

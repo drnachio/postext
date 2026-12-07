@@ -3,13 +3,13 @@
 export const metadata = {
   title: '集成：阅读应用和其他查看器',
   sidebarTitle: '阅读应用',
-  description: '在阅读应用、电子书阅读器或学习平台中使用集成API：按整词选取、换了版本也保留颜色的荧光笔，读者写在页边的附注和笔记本，以及在自己的查看器中显示同样的标记',
+  description: '在阅读应用、电子书阅读器或学习平台中使用集成API：供阅读显示的页面，按整词选取、换了版本也保留颜色的荧光笔，读者写在页边的附注和笔记本，读者读到的位置，以及在自己的查看器中显示同样的标记',
   lang: 'zh',
-  lastUpdated: '2026-12-04',
-  readingTime: '7分钟',
-  order: 61,
+  lastUpdated: '2026-12-07',
+  readingTime: '8分钟',
+  order: 64,
   parent: 'integration',
-  plainSummary: "本页写给开发阅读应用的人，在这类应用里，人们阅读一本书。它说明读者怎样用颜色标出段落，并在旁边写下附注。这些标记保存在读者自己的设备上，出了修订版以后仍能找到原来的文字。同样的工具既能用在现成的查看器里，也能用在应用自己绘制的查看器里。",
+  plainSummary: "本页写给开发阅读应用的人，在这类应用里，人们阅读一本书。它说明读者怎样用颜色标出段落，并在旁边写下附注。这些标记保存在读者自己的设备上，出了修订版以后仍能找到原来的文字。应用还能在读者上次停下的地方打开这本书。同样的工具既能用在现成的查看器里，也能用在应用自己绘制的查看器里。",
 };
 
 # 阅读应用和其他查看器
@@ -26,6 +26,10 @@ export const metadata = {
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <td>像书印出来那样阅读页面，一次一页或两页</td>
+      <td>查看器的<code>trim</code>、<code>spread: 'facing'</code>和<code>zoom: 'fit-page'</code></td>
+    </tr>
     <tr>
       <td>选中一段文字，即使拖得不准，也得到完整的词</td>
       <td>查看器的<code>select</code>事件，<code>wordRangeAt</code></td>
@@ -50,10 +54,36 @@ export const metadata = {
       <td>从标记列表跳到对应的段落</td>
       <td><code>revealAnnotation</code></td>
     </tr>
+    <tr>
+      <td>在上次停下的地方打开这本书</td>
+      <td><code>scrollPosition</code>，或者一个锚点加<code>revealOffset</code></td>
+    </tr>
   </tbody>
 </table>
 
-下面两个例子是排版食谱中两份食谱的核心，每份都有一个可运行的CodePen：[读者的荧光笔](/zh/cookbook/reader-highlighter)和[读者的笔记本](/zh/cookbook/reader-notebook)。
+下面的例子假定查看器里已经显示着排好的一章，就像[快速上手](/zh/docs/integration-quick-start)中那样。怎样把一本书从应用的存储一路带到这一步，见[加载图书](/zh/docs/integration-books)：一个`.postext`文件包，或者Markdown和设置，书的字体和图片，以及一次一章。这里用到的每个选项和事件都在[查看器参考](/zh/docs/integration-viewer-reference)中。
+
+荧光笔和笔记本是排版食谱中两份食谱的核心，每份都有一个可运行的CodePen：[读者的荧光笔](/zh/cookbook/reader-highlighter)和[读者的笔记本](/zh/cookbook/reader-notebook)。
+
+## 供阅读的页面
+
+读者不需要裁切线，而在宽屏上，书按跨页读起来最好。查看器的三个选项就能做到：
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const wide = matchMedia('(min-width: 900px)').matches;
+const view = createViewer(element, {
+  document: doc,
+  markdown,
+  trim: true,                           // 页面不带出血和裁切线
+  spread: wide ? 'facing' : 'none',     // 宽屏上按书的跨页显示
+  zoom: wide ? 'fit-page' : 'fit-width',
+  labels: appLabels,                    // 应用的语言：读屏软件读出的名称
+});
+```
+
+设了`trim`，坐标仍按纸面计算，所以范围、标记和锚点都和不设时一样。对页显示时，Page Up和Page Down按跨页翻动，第一页单独放在书装订的那一侧。屏幕宽度变化时，调用`view.setOptions({ spread })`和`view.setZoom(zoom)`：缩放有它自己的调用。怎样在应用的布局里给查看器留出位置，见[页面查看器指南](/zh/docs/integration-viewer#尺寸与位置)。
 
 ## 荧光笔
 
@@ -61,7 +91,6 @@ export const metadata = {
 
 ```js
 import { buildDocument, wordRangeAt } from 'postext';
-import { textAnchor, resolveAnchor } from 'postext/annotate';
 import { createViewer } from 'postext-viewer';
 
 const PENS = { yellow: '#f2c230', green: '#5cb85c', blue: '#4a90d9', pink: '#e26a9a' };
@@ -79,10 +108,9 @@ const snap = ({ start, end }) => {
     end: b && b.start < end && end < b.end ? b.end : end };
 };
 
-view.on('select', ({ range }) => {
-  if (!range || range.end <= range.start) return closeBar();
-  const same = pending?.range?.start === range.start && pending?.range?.end === range.end;
-  if (same) return; // setSelection 传回来的、已对齐到词的范围
+view.on('select', ({ range, source }) => {
+  if (source === 'api') return; // 应用自己调用的 setSelection 传回来了
+  if (!range) return closeBar(); // 应用自己的工具条
   pending = { range: snap(range) };
   view.setSelection(pending.range);
   openBar(pending.range);
@@ -106,8 +134,8 @@ function pick(pen) {
 有三个细节要注意：
 
 - **保存前先对齐到词**。查看器像浏览器一样逐个字符选取。`wordRangeAt`只依据Markdown工作，遵循该语言的分词规则（包括中文和日文），所以保存的范围不会从一个词的中间开始。
-- **忽略回声**。`setSelection`会用对齐后的范围再次触发`select`。没有这个检查，处理函数会没完没了地弹出工具条。
-- **颜色由应用决定**。`highlight`标记接受任何CSS颜色，在文字上铺一层半透明色（35 %），字迹依然清晰可读。标记是应用自己的数据：查看器不保存标记列表，每次调用`setAnnotations`都会替换整组标记。
+- **忽略回声**。`setSelection`会用对齐后的范围、带着`source: 'api'`再次触发`select`。没有这个检查，处理函数会没完没了地对齐、弹出工具条。同样的检查也放过了`pick`里的`setSelection(null)`。
+- **颜色由应用决定**。`highlight`标记接受任何CSS颜色，在文字上铺一层半透明色（默认35 %，用`marks: { highlightOpacity }`修改），字迹依然清晰可读。标记是应用自己的数据：查看器不保存标记列表，每次调用`setAnnotations`都会替换整组标记。
 
 ### 文字上方的工具条
 
@@ -118,15 +146,14 @@ function placeBar(range) {
   const first = view.rangeRects(range)[0];
   const at = first && view.pageToClient(first.pageIndex,
     first.rect.x + first.rect.width / 2, first.rect.y);
-  if (!at) return closeBar(); // 这段文字不在任何可见的页面上
+  if (!at) return closeBar(); // 这段文字不在任何页面上
   Object.assign(bar.style, { left: `${at.x}px`, top: `${at.y - 10}px` });
 }
 view.on('zoomchange', () => pending && placeBar(currentRange()));
-view.element.addEventListener('scroll', () => pending && placeBar(currentRange()),
-  { capture: true, passive: true });
+view.on('scroll', () => pending && placeBar(currentRange()));
 ```
 
-给工具条加上`position: fixed`和`translate(-50%, -100%)`，它就居中停在段落第一行的上方，读者滚动或缩放时也会跟着走。
+给工具条加上`position: fixed`和`translate(-50%, -100%)`，它就居中停在段落第一行的上方，读者滚动或缩放时也会跟着走。要让工具条不超出查看器的框，可以在`at.y`落到`view.element.getBoundingClientRect()`之外时把它藏起来。
 
 ## 页边附注
 
@@ -135,7 +162,7 @@ view.element.addEventListener('scroll', () => pending && placeBar(currentRange()
 ```js
 const view = createViewer(element, {
   document: doc, markdown, zoom: 'fit-width',
-  marks: { noteSide: 'end' }, // 所有旗标都放在外侧页边
+  marks: { noteSide: 'end' }, // 所有旗标都放在末端页边
 });
 
 function render() {
@@ -143,16 +170,16 @@ function render() {
   view.setAnnotations(notes.map(({ id, range }, i) => ({
     id, kind: 'note', range, label: String(i + 1), color: '#0f766e',
   })));
-  renderNotebook(notes);
+  renderNotebook(notes); // 应用自己的列表
 }
 
-view.on('select', ({ range }) => {
-  if (range && range.end > range.start) openCard({ range, mode: 'write' });
+view.on('select', ({ range, source }) => {
+  if (range && source !== 'api') openCard({ range, mode: 'write' }); // 应用自己的卡片
 });
 view.on('annotationclick', ({ id }) => openCard({ id, mode: 'read' }));
 ```
 
-`note`标记给文字着色，并在离它那一行最近的页边画一个旗标，用虚线引线连到文字；`noteSide: 'end'`把所有旗标都放到末端页边（在从左到右排的书里是右侧页边）。同一高度的旗标沿页边向下排开，互不重叠。在书本身的设计里就要给它们留出页边空间：外侧页边只有20 mm的页面，旗标没有地方放。
+`note`标记给文字着色，并在离它那一行最近的页边画一个旗标，用虚线引线连到文字；`noteSide: 'end'`把所有旗标都放到这一行的末端页边（在从左到右排的书里是右侧页边），`'start'`则放到另一侧。同一高度的旗标沿页边向下排开，互不重叠。在书本身的设计里就要给它们留出页边空间：外侧页边很窄的页面，旗标没有地方放。旗标的标签用`marks.fontFamily`排（默认`system-ui, sans-serif`）。
 
 卡片的放法和荧光笔的工具条一样，只是放在范围最后一个片段的下方，而不是第一个片段的上方：
 
@@ -161,13 +188,20 @@ const last = view.rangeRects(range).at(-1);
 const at = view.pageToClient(last.pageIndex, last.rect.x, last.rect.y + last.rect.height);
 ```
 
-笔记本的每一条都是一个按钮，调用`view.revealAnnotation(id)`并打开卡片：不管附注的文字在哪一页，查看器都会把它滚动到视野里。条目的页码来自`view.rangeRects(range)[0].pageIndex`。
+笔记本的每一条都是一个按钮，调用`view.revealAnnotation(id, { block: 'center' })`并打开卡片：不管附注的文字在哪一页，查看器都会把它滚动到视图中间。条目旁边印的页码是这一页自己的页码标签，在前置部分可能是罗马数字：
+
+```js
+const { pageIndex } = view.rangeRects(note.range)[0];
+const printed = doc.pages[pageIndex].pageLabel; // "iv"、"37"
+```
 
 ## 让标记留下来
 
 读者的标记比做标记时的那个版本活得更久。出版社改了一个错字，加了一条脚注，重写了一段，改动之后的每个偏移量都会移动。所以要保存锚点，不要只存范围：
 
 ```js
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+
 const save = (marks) => localStorage.setItem(key, JSON.stringify(
   marks.map(({ id, pen, range }) => ({ id, pen, anchor: textAnchor(markdown, range) }))));
 
@@ -180,14 +214,49 @@ const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) =
 });
 ```
 
-`textAnchor`记下范围、它覆盖的文字和两侧的一些上下文。`resolveAnchor`在应用现有的文本中寻找它们：
+`textAnchor`记下范围、它覆盖的文字，以及两侧各最多32个字符的文字。`resolveAnchor`在应用现有的文本中寻找它们：
 
-- **`exact`**：同一位置，同样的文字。这是最常见的情况。
-- **`moved`**：凭上下文在别处找到了这些文字。把锚点重新保存一遍，下次查找就从新位置开始。
-- **`ambiguous`**：这些文字出现了不止一次，上下文也无法确定是哪一处。把候选位置列出来让读者挑选，或者先把这个标记放在一边。
-- **`orphaned`**：文字已经不在了。不要悄悄丢掉读者的附注；把它连同它所指的文字另外列出来（“新版删去了这一段”）。
+- **exact**：同一位置，同样的文字。这是最常见的情况。
+- **moved**：凭上下文在别处找到了这些文字。把锚点重新保存一遍，下次查找就从新位置开始。
+- **ambiguous**：这些文字出现了不止一次，上下文也无法确定是哪一处。返回结果列出`candidates`：把它们显示出来让读者挑选，或者先把这个标记放在一边。
+- **orphaned**：文字已经不在了。不要悄悄丢掉读者的附注；把它连同它所指的文字（`anchor.text`）另外列出来：“新版删去了这一段”。
 
-锚点是普通的JSON，所以同样的记录可以存到应用的服务器上，让它们跟着读者从手机到平板。用书和章节文件作键；版本不必放进键里，因为锚点在任何版本中都能找到自己的文字。
+锚点是普通的JSON，所以同样的记录可以存到应用的服务器上，让它们跟着读者从手机到平板。用书和章节文件作键；版本不必放进键里，因为锚点在任何版本中都能找到自己的文字。详情见[锚点与修改](/zh/docs/integration-anchors)；在各章之外还要保存什么，见[加载图书](/zh/docs/integration-books#要存什么)。
+
+## 读者读到哪里
+
+在同一个版本之内，查看器的`scrollPosition`就够了：一个页面索引和这一页上的一个比例，在任何缩放和屏幕尺寸下都一样。
+
+```js
+view.on('pagechange', () => {
+  localStorage.setItem(placeKey, JSON.stringify(view.scrollPosition));
+});
+
+const saved = JSON.parse(localStorage.getItem(placeKey) ?? 'null');
+if (saved) view.scrollPosition = saved; // { pageIndex, fraction }
+```
+
+`scrollPosition`在`createViewer`之后就可以设置：页面在这个调用之内已经放好。换了版本，页面索引就不再指向同样的文字了。这时改为保存视图顶部那段文字的锚点，在新版本中把它显示出来：
+
+```js
+import { caretNear } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+
+function readingPlace() {
+  const { pageIndex, fraction } = view.scrollPosition;
+  const page = view.document.pages[pageIndex];
+  const hit = caretNear(view.document, pageIndex, page.width / 2,
+    Math.max(0, fraction) * page.height, { markdown });
+  return hit && textAnchor(markdown, { start: hit.offset, end: hit.offset });
+}
+
+const found = resolveAnchor(markdown, savedPlace);
+if (found.status === 'exact' || found.status === 'moved') {
+  view.revealOffset(found.start, { block: 'start' });
+}
+```
+
+`caretNear`给出离一个点最近的文字位置，点在页边或图片上时也一样；空的锚点只凭上下文就能重新找到。
 
 ## 在自己的查看器中
 
@@ -199,6 +268,7 @@ const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) =
 import { layoutAnnotations, annotationsSvg, annotationAt } from 'postext/annotate';
 
 const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Inter' });
+// 一页的标记，写成与页面同尺寸的SVG；每个标记是一个 <g data-annotation="id">
 overlay.innerHTML = annotationsSvg(shapes, doc.pages[i], { pageIndex: i });
 ```
 
@@ -212,13 +282,17 @@ pageImage.addEventListener('pointerup', (e) => {
   const x = (e.clientX - r.left) * (doc.pages[i].width / r.width);
   const y = (e.clientY - r.top) * (doc.pages[i].height / r.height);
   const [id] = annotationAt(shapes, i, x, y); // 最上面的标记，如果有的话
-  if (id) return openMark(id);
-  const hit = caretAt(doc, i, x, y); // 否则取指针下的字符边界
-  if (hit) extendSelection(hit.offset);
+  if (id) return openMark(id);                 // 应用自己的卡片
+  const hit = caretAt(doc, i, x, y);           // 否则取指针下的字符边界
+  if (hit) extendSelection(hit.offset);        // 应用自己的选区
 });
 ```
 
-由两个`caretAt`偏移量构成的选区，用`wordRangeAt`对齐到词，再像其他范围一样根据`rangeRects`绘制。[页面上的文字](/zh/docs/integration-geometry)详细说明了旋转的框和竖排页面的情况，排版食谱中的[自己的Canvas](/zh/cookbook/own-canvas-page-view)就是这样做出选区和插入符的。
+这种换算假定图像显示的是整张纸面，`renderPage`和命令行生成的页面图像都是这样。由两个`caretAt`偏移量构成的选区，用`wordRangeAt`对齐到词，再像其他范围一样根据`rangeRects`绘制。[页面上的文字](/zh/docs/integration-geometry)详细说明了旋转的框和竖排页面的情况，排版食谱中的[自己的Canvas](/zh/cookbook/own-canvas-page-view)就是这样做出选区和插入符的。[服务器与流水线](/zh/docs/integration-server#带标记的页面图像)在浏览器之外生成同样带标记的页面图像。
+
+## 发布之前
+
+阅读应用要在许多设备上打开许多本书。要检查哪些事，见[投入生产](/zh/docs/integration-production)：手机上绘制窗口占用的内存（[内存](/zh/docs/integration-production#内存)），书目中每种语言的标签和书写方向（[语言与书写方向](/zh/docs/integration-production#语言与书写方向)），以及页面显示为空白或标记落到了错误文字上时该怎么办（[故障排除](/zh/docs/integration-production#故障排除)）。
 
 ## 排版食谱中的示例
 
@@ -231,20 +305,28 @@ pageImage.addEventListener('pointerup', (e) => {
   </thead>
   <tbody>
     <tr>
-      <td><a href="/zh/cookbook/reader-highlighter">读者的荧光笔</a></td>
+      <td><a href="/zh/cookbook/reader-highlighter">读者的荧光笔：一段文字，一种颜色</a></td>
       <td>选区上方的四种颜色，按整词对齐，锚点存在<code>localStorage</code>中，页面旁边的列表</td>
     </tr>
     <tr>
-      <td><a href="/zh/cookbook/reader-notebook">读者的笔记本</a></td>
+      <td><a href="/zh/cookbook/reader-notebook">读者的笔记本：给选中的文字写笔记</a></td>
       <td>给选区写附注，页边的旗标，按页面坐标放置的卡片，一个笔记本</td>
     </tr>
     <tr>
-      <td><a href="/zh/cookbook/margin-notes-with-popovers">页边批注，以及弹出框</a></td>
+      <td><a href="/zh/cookbook/book-in-a-page-viewer">页面查看器里的书：缩放与翻页</a></td>
+      <td>应用自己的工具栏，带缩放按钮和页码计数</td>
+    </tr>
+    <tr>
+      <td><a href="/zh/cookbook/margin-notes-with-popovers">页边批注，以及按页面坐标放置的弹出框</a></td>
       <td>旗标和文字下方的弹出框，用于来自别处的附注</td>
     </tr>
     <tr>
       <td><a href="/zh/cookbook/search-results-on-pages">把搜索结果画在排好的页面上</a></td>
       <td>每个匹配都着色，当前匹配加框，上一个和下一个</td>
+    </tr>
+    <tr>
+      <td><a href="/zh/cookbook/marks-on-rtl-and-vertical-pages">从右到左和竖排页面上的同一套标记</a></td>
+      <td>阿拉伯文页面和日文竖排页面上的同一套标记</td>
     </tr>
     <tr>
       <td><a href="/zh/cookbook/marks-as-svg-over-pages">页面图片上的 SVG 批注，用于报告</a></td>

@@ -1,0 +1,441 @@
+{/* docs/integration-server-el.mdx */}
+
+export const metadata = {
+  title: 'Ενσωμάτωση: διακομιστής και ροές παραγωγής',
+  sidebarTitle: 'Διακομιστής και ροές παραγωγής',
+  description: 'Το Postext έξω από τον browser: σελιδοποίηση κεφαλαίων στο Node με το @napi-rs/canvas, εικόνες σελίδων με τις σημάνσεις του φιλοξενούντα ζωγραφισμένες πάνω τους ή απλωμένες από πάνω ως annotationsSvg, ένα PDF με σχόλια, εξαγωγές σε PDF, EPUB, Word και InDesign από τα πακέτα, η γραμμή εντολών postext με --json και οι περιτυλίξεις της για Python και Rust, τα postext check και info σε μια ροή παραγωγής, πακέτα με τις εγγραφές σελιδοποίησής τους, και συνένωση μερών',
+  lang: 'el',
+  lastUpdated: '2026-12-07',
+  readingTime: '18 min',
+  order: 67,
+  parent: 'integration',
+  plainSummary: "Αυτή η σελίδα απευθύνεται σε προγραμματιστές που φτιάχνουν αρχεία βιβλίων σε έναν διακομιστή αντί για μια ιστοσελίδα. Δείχνει πώς σελιδοποιείτε ένα κεφάλαιο στον διακομιστή και αποθηκεύετε εικόνες των σελίδων του, με τις διορθώσεις και τις σημειώσεις του συστήματος περιεχομένου σχεδιασμένες πάνω τους. Δείχνει πώς φτιάχνετε το PDF, το ηλεκτρονικό βιβλίο, το αρχείο Word και το αρχείο InDesign από το ίδιο βιβλίο. Εξηγεί το πρόγραμμα postext, που κάνει το ίδιο από ένα τερματικό ή ένα σενάριο, και πώς μια κατασκευή μπορεί να σταματήσει όταν το βιβλίο έχει πρόβλημα.",
+};
+
+# Διακομιστής και ροές παραγωγής
+
+**Η μηχανή τρέχει στο Node όπως τρέχει σε έναν browser. Μια ροή παραγωγής περιεχομένου σελιδοποιεί κεφάλαια, ζωγραφίζει εικόνες σελίδων με τις δικές της σημάνσεις, γράφει τα αρχεία για τύπωμα και για e-book, και σταματά μια κατασκευή όταν το `postext check` βρει πρόβλημα.**
+
+Υπάρχουν δύο τρόποι να τρέξει το Postext έξω από έναν browser:
+
+- **Οι βιβλιοθήκες στο Node.** Τα `postext`, `postext/annotate`, `postext-pdf`, `postext-epub`, `postext/word` και `postext-idml` τρέχουν στο Node (και στο Bun και στο Deno) μόλις η μηχανή έχει έναν καμβά για να μετρά το κείμενο. Ένα σενάριο του φιλοξενούντα διαβάζει τις δικές του εγγραφές, σελιδοποιεί τα κεφάλαια και γράφει ό,τι χρειάζεται: εικόνες σελίδων με σημάνσεις, ένα PDF, μια αναφορά.
+- **Η γραμμή εντολών `postext`.** Ένα εκτελέσιμο ανά σύστημα, με τη μηχανή, τους συγγραφείς αρχείων, τον ζωγράφο σελίδων και τις προεπιλεγμένες γραμματοσειρές μέσα του. Διαβάζει ένα πακέτο `.postext`, έναν φάκελο βιβλίου ή σκόρπιο Markdown, γράφει PDF, HTML, EPUB, εικόνες σελίδων, Word και IDML, ελέγχει ένα βιβλίο και απαντά σε JSON. Τα πακέτα για Python και Rust χειρίζονται το ίδιο εκτελέσιμο.
+
+<table>
+  <thead>
+    <tr>
+      <th>Η ροή παραγωγής χρειάζεται</th>
+      <th>Χρησιμοποιήστε</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Εικόνες σελίδων με τις σημάνσεις του φιλοξενούντα, μια αναφορά δοκιμίων, ένα PDF με σχόλια</td>
+      <td>Node: <a href="#εικόνες-σελίδων-με-σημάνσεις">Εικόνες σελίδων με σημάνσεις</a></td>
+    </tr>
+    <tr>
+      <td>Το αρχείο PDF, EPUB, Word ή IDML του βιβλίου, από ένα πακέτο ή έναν φάκελο</td>
+      <td>Τη γραμμή εντολών (<code>postext build</code>), ή τα πακέτα στο Node όταν ο φιλοξενών κρατά το βιβλίο σε δικές του εγγραφές</td>
+    </tr>
+    <tr>
+      <td>Μια κατασκευή που αποτυγχάνει όταν το βιβλίο έχει πρόβλημα</td>
+      <td><code>postext check --strict --json</code></td>
+    </tr>
+    <tr>
+      <td>Μια υπηρεσία σε Python ή Rust</td>
+      <td><code>pip install postext</code>, <code>cargo add postext</code>: η γραμμή εντολών από κώδικα</td>
+    </tr>
+    <tr>
+      <td>Κεφάλαια φτιαγμένα χωριστά, ενωμένα σε ένα βιβλίο</td>
+      <td><code>postext join</code>, ή <code>joinBundleFiles</code> από το <code>postext/bundle</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Και οι δύο τρόποι σελιδοποιούν ένα βιβλίο όπως το [Sandbox](/el/sandbox) και το [πρόγραμμα προβολής σελίδων](/el/docs/integration-viewer), έτσι ένα εύρος του Markdown που αποθηκεύει ο φιλοξενών δείχνει τις ίδιες λέξεις σε κάθε έξοδο. Η σελιδοποίηση ενός βιβλίου στον browser περιγράφεται στη [Φόρτωση βιβλίων](/el/docs/integration-books).
+
+## Node
+
+```sh
+npm install postext postext-pdf @napi-rs/canvas
+```
+
+Η μηχανή μετρά το κείμενο σε ένα `OffscreenCanvas`. Το Node δεν έχει, έτσι δώστε του ένα πριν από την πρώτη κατασκευή. Το `@napi-rs/canvas` είναι το Skia, ο ζωγράφος που χρησιμοποιεί η γραμμή εντολών (έκδοση 1.0.13 στο postext 1.112.0):
+
+```js
+import { createCanvas, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
+
+globalThis.OffscreenCanvas = class {
+  constructor(width, height) {
+    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
+  }
+};
+globalThis.Path2D ??= Path2D;
+globalThis.DOMMatrix ??= DOMMatrix;
+globalThis.ImageData ??= ImageData;
+```
+
+Η μηχανή φτιάχνει το context μέτρησής της την πρώτη φορά που μετρά, έτσι αυτές οι γραμμές χρειάζεται να τρέξουν μόνο πριν από το πρώτο `buildDocument`, όχι πριν από τα imports.
+
+**Γραμματοσειρές.** Το Skia μετρά με τα σχέδια γραμματοσειράς που έχουν καταχωριστεί σε αυτό. Καταχωρίστε κάθε σχέδιο στο οποίο το βιβλίο στοιχειοθετεί κείμενο, με το όνομα οικογένειας που χρησιμοποιεί η διαμόρφωση, με το `GlobalFonts.register(bytes, family)` ή το `GlobalFonts.registerFromPath(path, family)`:
+
+- Το Skia διαβάζει TrueType και OpenType. Αποκωδικοποιήστε πρώτα ένα σχέδιο WOFF2 με το `decompressWoff2` του `postext-pdf`.
+- Το `@napi-rs/canvas` φορτώνει επίσης τις γραμματοσειρές που είναι εγκατεστημένες στο μηχάνημα, εκτός αν η μεταβλητή περιβάλλοντος `DISABLE_SYSTEM_FONTS_LOAD` είναι ορισμένη όταν γίνεται το import του. Η γραμμή εντολών την ορίζει, ώστε ένα βιβλίο να αλλάζει γραμμές με τον ίδιο τρόπο σε κάθε μηχάνημα. Ορίστε την κι εσείς (`DISABLE_SYSTEM_FONTS_LOAD=1 node script.mjs`), και μια οικογένεια που ξέχασε το σενάριο εμφανίζεται ως εφεδρική αντί για μια γραμματοσειρά που τυχαίνει να είναι εγκατεστημένη σε έναν διακομιστή.
+- Το Skia παίρνει το βάρος και την κλίση ενός σχεδίου από το ίδιο το αρχείο, ενώ ένας browser τα παίρνει από τον κανόνα `@font-face`. Ένα αρχείο του οποίου οι σημαίες διαφωνούν με το σχέδιο που αντιπροσωπεύει καταχωρίζεται ως άλλο σχέδιο. Η γραμμή εντολών γράφει ένα διορθωμένο αντίγραφο ενός τέτοιου αρχείου· ένα σενάριο δίνει το σωστό αρχείο.
+- Το Skia διαβάζει ένα βάρος σε μια συντομογραφία font μόνο όταν είναι ακέραια εκατοντάδα. Μια διαμόρφωση που ορίζει βάρος όπως 450 ή 550 μετριέται λάθος σε ένα απλό σενάριο Node· η γραμμή εντολών ξαναγράφει αυτά τα βάρη πριν τα δει το Skia.
+- Ένα [στιλ ψηφίων](/el/docs/configuration-fonts-colors-viewers#στιλ-ψηφίων) στοιχειοθετεί το κείμενό του σε μια οικογένεια χαρακτηριστικών (`EB Garamond@onum`). Το Skia δεν εφαρμόζει χαρακτηριστικά OpenType: καταχωρίστε ένα αντίγραφο του σχεδίου φτιαγμένο με το `freezeFontFeatures(bytes, features)` με το όνομα της οικογένειας χαρακτηριστικών.
+
+**Εικόνες.** Ο αποδότης καμβά ζωγραφίζει μια εικόνα από την εικόνα που έχει καταχωριστεί για το `fileId` της. Αποκωδικοποιήστε κάθε αρχείο με το `loadImage` του `@napi-rs/canvas` και καταχωρίστε το με το `registerResourceImage(fileId, image, { vector })`. Μια εικόνα χωρίς τίποτα καταχωρισμένο ζωγραφίζεται ως σύμβολο θέσης και αναφέρεται ως `missingImage` στο `onWarning`. Για ένα βιβλίο τυπωμένο σε ένα μελάνι, το `diagramInkHex(config)` (στο `postext/bundle`) επιστρέφει το μελάνι, ή `null` όταν η διαμόρφωση δεν το ζητά· ξαναχρωματίστε τη σήμανση κάθε SVG με το `applySingleInkToSvg(svgText, ink)` πριν την αποκωδικοποιήσετε, όπως κάνει η γραμμή εντολών. Ο αποδότης SVG του Skia δεν είναι αυτός ενός browser, και η γραμμή εντολών παρακάμπτει μερικές από τις διαφορές του: για ένα βιβλίο με πολλά σχήματα SVG, συγκρίνετε μια σελίδα με το `postext image` πριν βασιστείτε σε ένα σενάριο.
+
+**Τι χρειάζεται browser.** Το `renderPage` φτιάχνει τον καμβά του με το `document.createElement`· στο Node, περάστε έναν καμβά Skia στο `renderPageToCanvas`. Τα `loadBundleFonts` και `registerBundleImages` φορτώνουν στο σύνολο γραμματοσειρών της σελίδας και αποκωδικοποιούν με τους αποκωδικοποιητές εικόνων του browser· στο Node, καταχωρίστε τα `fonts` και τις εικόνες του πακέτου στο Skia όπως παραπάνω. Το `prepareFonts` δεν κάνει τίποτα όπου δεν υπάρχει σύνολο γραμματοσειρών, και αναφέρει κάθε σχέδιο ως φορτωμένο. Ο worker σελιδοποίησης είναι για μια σελίδα που πρέπει να μένει αποκρίσιμη: ένας διακομιστής καλεί απευθείας το `buildDocument`.
+
+**Ένα κεφάλαιο ή ολόκληρο το βιβλίο.** Το `buildDocument({ markdown, resources }, config)` σελιδοποιεί ένα κεφάλαιο μόνο του: οι σελίδες του αριθμούνται από το 1 και οι μετρητές του ξεκινούν από το μηδέν. Το `buildBundle(bundle)` σελιδοποιεί τα κεφάλαια με τη σειρά, το καθένα συνεχίζοντας το προηγούμενο (αριθμοί σελίδων, μετρητές επικεφαλίδων και σχημάτων, μονές και ζυγές σελίδες), και επιστρέφει ένα έγγραφο ανά κεφάλαιο. Χρησιμοποιήστε το δεύτερο όταν οι εικόνες πρέπει να δείχνουν τους αριθμούς σελίδων που έχει το τυπωμένο βιβλίο. Το `--chapters` της γραμμής εντολών σελιδοποιεί τα κεφάλαια χωριστά, όπως το `buildDocument`.
+
+## Εικόνες σελίδων με σημάνσεις
+
+Μια αναφορά δοκιμίων, ένα e-mail αναθεώρησης και ένα PDF με σχόλια αρχίζουν όλα με τον ίδιο τρόπο: οι σελίδες του κεφαλαίου ως εικόνες, και οι σημάνσεις του φιλοξενούντα πάνω τους. Οι σημάνσεις είναι εγγραφές του φιλοξενούντα. Το Postext τις τοποθετεί πάνω στις γραμμές και τις ζωγραφίζει· δεν ξέρει ποιος τις έκανε ή τι απέγιναν (δείτε [Σημάνσεις σχολιασμού](/el/docs/integration-marks)).
+
+Αυτό το σενάριο διαβάζει ένα πακέτο `.postext` και ένα αρχείο JSON με τις σημάνσεις του φιλοξενούντα, την καθεμιά αποθηκευμένη με μια [άγκυρα κειμένου](/el/docs/integration-anchors), και γράφει ένα PNG ανά σελίδα του πρώτου κεφαλαίου με τις σημάνσεις ζωγραφισμένες πάνω του:
+
+```js
+// marked-pages.mjs
+// DISABLE_SYSTEM_FONTS_LOAD=1 node marked-pages.mjs book.postext marks.json out
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createCanvas, DOMMatrix, GlobalFonts, ImageData, loadImage, Path2D } from '@napi-rs/canvas';
+import { buildDocument, openBundle, registerResourceImage, renderPageToCanvas } from 'postext';
+import { layoutAnnotations, paintAnnotations, resolveAnchor } from 'postext/annotate';
+import { decompressWoff2 } from 'postext-pdf';
+
+const [bookPath, marksPath, outDir] = process.argv.slice(2);
+
+// 1. Ένας καμβάς για τη μηχανή, πριν από την πρώτη κατασκευή.
+globalThis.OffscreenCanvas = class {
+  constructor(width, height) {
+    return createCanvas(Math.max(1, Math.ceil(width)), Math.max(1, Math.ceil(height)));
+  }
+};
+globalThis.Path2D ??= Path2D;
+globalThis.DOMMatrix ??= DOMMatrix;
+globalThis.ImageData ??= ImageData;
+
+// 2. Το βιβλίο, τα σχέδια γραμματοσειράς του και οι εικόνες του.
+const bundle = await openBundle(await readFile(bookPath));
+for (const face of bundle.fonts) {
+  const bytes = new Uint8Array(face.bytes);
+  const sfnt = face.format === 'woff2' ? await decompressWoff2(bytes) : bytes;
+  GlobalFonts.register(Buffer.from(sfnt), face.family);
+}
+GlobalFonts.registerFromPath('fonts/OpenSans-Regular.ttf', 'Open Sans'); // το κείμενο των ίδιων των σημάνσεων
+for (const r of bundle.resources) {
+  const fileId = r.kind === 'bitmap' ? r.bitmap?.fileId : r.kind === 'svg' ? r.svg?.fileId : undefined;
+  const bytes = fileId ? bundle.files.get(fileId) : undefined;
+  if (bytes) registerResourceImage(fileId, await loadImage(Buffer.from(bytes)), { vector: r.kind === 'svg' });
+}
+
+// 3. Ένα κεφάλαιο, σελιδοποιημένο μόνο του.
+const chapter = bundle.chapters[0];
+const doc = buildDocument({ markdown: chapter.markdown, resources: bundle.resources }, bundle.config);
+
+// 4. Οι σημάνσεις του φιλοξενούντα, που ξαναβρίσκονται στο σημερινό κείμενο.
+const stored = JSON.parse(await readFile(marksPath, 'utf8')); // [{ id, kind, anchor, text?, label? }]
+const marks = [];
+for (const m of stored) {
+  const found = resolveAnchor(chapter.markdown, m.anchor);
+  if (found.status !== 'exact' && found.status !== 'moved') continue; // ambiguous ή orphaned: παραθέστε τη χωριστά
+  marks.push({ id: m.id, kind: m.kind, range: { start: found.start, end: found.end }, text: m.text, label: m.label });
+}
+const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Open Sans' });
+
+// 5. Ένα PNG ανά σελίδα στα 150 dpi, με τις σημάνσεις ζωγραφισμένες πάνω από τη σελίδα.
+const scale = 150 / (doc.config.page.dpi || 300);
+await mkdir(outDir, { recursive: true });
+for (const page of doc.pages) {
+  const canvas = createCanvas(1, 1);
+  renderPageToCanvas(page, doc, canvas, { scale, onWarning: (w) => console.warn(`${w.kind}: ${w.fileId}`) });
+  paintAnnotations(canvas.getContext('2d'), shapes, { pageIndex: page.index, scale });
+  await writeFile(`${outDir}/page-${page.index + 1}.png`, await canvas.encode('png'));
+}
+```
+
+- Το `renderPageToCanvas` δίνει στον καμβά το μέγεθος της σελίδας επί `scale`. Το `scale` είναι pixel bitmap ανά pixel σελίδας, και ένα pixel σελίδας είναι μία κουκκίδα στο `page.dpi` της διαμόρφωσης (300 από προεπιλογή), έτσι το `150 / dpi` δίνει εικόνα 150 dpi.
+- Το `paintAnnotations` ζωγραφίζει σε ένα context του οποίου η αρχή είναι η πάνω αριστερή γωνία της σελίδας, σε px σελίδας επί `scale`, και αφήνει το context όπως το βρήκε. Ζωγραφίστε πρώτα τη σελίδα, μετά τις σημάνσεις.
+- Οι ετικέτες των σημάνσεων (μια αντικατάσταση, μια προσθήκη, η σημαία μιας σημείωσης) στοιχειοθετούνται στο `fontFamily`, από προεπιλογή `system-ui, sans-serif`. Με τις γραμματοσειρές του συστήματος απενεργοποιημένες, καταχωρίστε κι αυτή την οικογένεια, αλλιώς οι ετικέτες δεν έχουν γλύφους.
+- Το σενάριο σελιδοποιεί το κεφάλαιο όπως το είδαν οι επιμελητές του φιλοξενούντα. Το εύρος μιας σήμανσης μετριέται μέσα στο αρχείο Markdown του κεφαλαίου, μαζί με τα μεταδεδομένα, έτσι περάστε το αρχείο όπως είναι αποθηκευμένο.
+
+### Σημάνσεις ως SVG πάνω από εικόνες
+
+Όταν οι σελίδες υπάρχουν ήδη ως εικόνες (από το `postext images`, από μια κρυφή μνήμη σελίδων, από το παραπάνω βήμα χωρίς τις σημάνσεις), το `annotationsSvg` γράφει τις σημάνσεις μιας σελίδας ως SVG που απλώνεται πάνω από την εικόνα της. Το SVG έχει το μέγεθος της σελίδας σε px σελίδας και ένα `viewBox`, έτσι κλιμακώνεται μαζί με την εικόνα από κάτω του:
+
+```js
+import { annotationsSvg } from 'postext/annotate';
+
+let html = '';
+for (const page of doc.pages) {
+  const svg = annotationsSvg(shapes, page, { pageIndex: page.index });
+  html += `<figure style="position:relative;margin:0 0 24px">
+    <img src="page-${page.index + 1}.png" alt="Σελίδα ${page.index + 1}" style="display:block;width:100%">
+    <div class="marks" style="position:absolute;inset:0">${svg}</div>
+  </figure>`;
+}
+// Το φύλλο στυλ του ίδιου του φιλοξενούντα: .marks svg { width: 100%; height: 100%; }
+```
+
+Κάθε σήμανση είναι ένα `<g data-annotation="…" data-kind="…">`, έτσι η αναφορά μπορεί να συνδέει μια λίστα σχολίων με τις σημάνσεις τους, και η CSS μπορεί να τους δίνει στυλ. Το κείμενο μιας αντικατάστασης ή μιας σημείωσης περνά από διαφυγή μέσα στο SVG. Οι εικόνες πρέπει να προέρχονται από την ίδια σελιδοποίηση με τα σχήματα: ένα κεφάλαιο σελιδοποιημένο μόνο του (`buildDocument`, `postext images --chapters`) ή μέσα στο βιβλίο του (`buildBundle`, `postext images` σε ολόκληρο το βιβλίο). Πολλά προγράμματα αλληλογραφίας δεν δείχνουν ενσωματωμένο SVG· για ένα e-mail, στείλτε το PNG με τις σημάνσεις ζωγραφισμένες μέσα, όπως στο σενάριο. Η συνταγή του Συνταγολογίου [Σημάνσεις σε SVG πάνω σε εικόνες σελίδων, για μια αναφορά](/el/cookbook/marks-as-svg-over-pages) χτίζει μια τέτοια αναφορά.
+
+### Ένα PDF με σχόλια
+
+Το `postext-pdf` γράφει το βιβλίο και δεν σχεδιάζει σημάνσεις σχολιασμού. Ένα PDF με σχόλια είναι οι εικόνες σελίδων με τις σημάνσεις, μία ανά σελίδα PDF, συναρμολογημένες με τη βιβλιοθήκη PDF που ήδη χρησιμοποιεί ο φιλοξενών. Με το `pdf-lib`:
+
+```js
+import { readFile, writeFile } from 'node:fs/promises';
+import { PDFDocument } from 'pdf-lib';
+
+const pdf = await PDFDocument.create();
+const dpi = doc.config.page.dpi || 300;
+for (const page of doc.pages) {
+  const image = await pdf.embedPng(await readFile(`out/page-${page.index + 1}.png`));
+  const width = (page.width * 72) / dpi; // από px σελίδας σε στιγμές PDF
+  const height = (page.height * 72) / dpi;
+  pdf.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
+}
+await writeFile('comments.pdf', await pdf.save());
+```
+
+Οι σελίδες είναι εικόνες, έτσι το PDF δεν έχει κείμενο για αναζήτηση ή επιλογή. Για μια λίστα των σχολίων με τις λέξεις τους, γράψτε την μετά τις σελίδες από τις εγγραφές του φιλοξενούντα, ή τυπώστε την παραπάνω αναφορά HTML με έναν browser χωρίς γραφικό περιβάλλον.
+
+## Εξαγωγές
+
+Κάθε συγγραφέας αρχείων δέχεται τα σελιδοποιημένα έγγραφα, ένα ανά κεφάλαιο, έτσι τα αρχεία ενός βιβλίου φτιάχνονται από μία σελιδοποίηση.
+
+<table>
+  <thead>
+    <tr>
+      <th>Έξοδος</th>
+      <th>Στο Node</th>
+      <th>Γραμμή εντολών</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PDF</td>
+      <td><code>renderToPdf(docs, &#123; fontProvider, resourceBytes &#125;)</code> του <code>postext-pdf</code></td>
+      <td><code>postext pdf</code></td>
+    </tr>
+    <tr>
+      <td>EPUB 3</td>
+      <td><code>renderToEpub(docs, &#123; layout, metadata, fonts, resourceBytes &#125;)</code> του <code>postext-epub</code></td>
+      <td><code>postext epub</code></td>
+    </tr>
+    <tr>
+      <td>Word</td>
+      <td><code>semanticDocx</code>, <code>facsimileDocx</code> του <code>postext/word</code></td>
+      <td><code>postext docx</code></td>
+    </tr>
+    <tr>
+      <td>InDesign (IDML)</td>
+      <td><code>idmlDocument(&#123; docs, resourceBytes &#125;)</code> του <code>postext-idml</code></td>
+      <td><code>postext idml</code></td>
+    </tr>
+    <tr>
+      <td>Σελίδες HTML</td>
+      <td><code>renderToHtml</code> του <code>postext</code></td>
+      <td><code>postext html</code></td>
+    </tr>
+    <tr>
+      <td>Εικόνες σελίδων</td>
+      <td><code>renderPageToCanvas</code> σε καμβά Skia</td>
+      <td><code>postext image</code>, <code>postext images</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Ένα PDF και ένα EPUB ενός πακέτου, στο Node, μετά τον καμβά και τις γραμματοσειρές της ενότητας [Node](#node):
+
+```js
+import { readFile, writeFile } from 'node:fs/promises';
+import { buildBundle, bundleFontProvider, bundlePreviewBytes, bundleResourceBytes, openBundle } from 'postext';
+import { decompressWoff2, renderToPdf } from 'postext-pdf';
+import { renderToEpub } from 'postext-epub';
+
+const bundle = await openBundle(await readFile('book.postext'));
+const docs = buildBundle(bundle); // ένα έγγραφο ανά κεφάλαιο, αριθμημένο ως βιβλίο
+
+const pdf = await renderToPdf(docs, {
+  fontProvider: bundleFontProvider(bundle, {
+    decodeWoff2: decompressWoff2,
+    // Μια οικογένεια που δεν φέρει το πακέτο: τα αρχεία του ίδιου του φιλοξενούντα.
+    fallback: async (family, weight, style) => new Uint8Array(await readFile(fontFileOf(family, weight, style))),
+  }),
+  resourceBytes: bundleResourceBytes(bundle),
+  previewBytes: bundlePreviewBytes(bundle),
+});
+await writeFile('book.pdf', pdf);
+
+const epub = await renderToEpub(docs, {
+  layout: 'reflowable',
+  metadata: { title: bundle.name, language: bundle.locale },
+  fonts: bundle.fonts.map((f) => ({ family: f.family, weight: f.weight, style: f.style, bytes: new Uint8Array(f.bytes), format: f.format })),
+  resourceBytes: (fileId) => {
+    const bytes = bundle.files.get(fileId);
+    return bytes ? { bytes, mediaType: '' } : undefined;
+  },
+});
+await writeFile('book.epub', epub);
+```
+
+- Το `fontFileOf` αντιπροσωπεύει την αναζήτηση αρχείου γραμματοσειράς του ίδιου του φιλοξενούντα. Οι προεπιλογές της διαμόρφωσης ονομάζουν οικογένειες που μπορεί να μη φέρει το πακέτο (Open Sans για ορισμένες επικεφαλίδες και ετικέτες)· χωρίς `fallback` γι’ αυτές, το `renderToPdf` σταματά με `failed to load font(s)` και ονομάζει τα σχέδια.
+- Δώστε στον συγγραφέα PDF τα bytes των γραμματοσειρών ως δικό τους `Uint8Array`. Ένα `Buffer` του Node απευθείας από το `readFile` έκανε τον υποσυνολιστή γραμματοσειρών να αποτύχει με `Index out of range` όταν ελέγχθηκε αυτή η σελίδα· το `new Uint8Array(buffer)` το αντιγράφει.
+- Οι επιλογές κάθε συγγραφέα αρχείων βρίσκονται στα [Αρχεία PDF](/el/docs/configuration-pdf-output), [Βιβλία EPUB](/el/docs/configuration-html-folio-epub#βιβλία-epub-postext-epub), [Έγγραφα Word](/el/docs/configuration-programmatic-usage#έγγραφα-word-postextword) και [Πακέτα InDesign](/el/docs/configuration-programmatic-usage#πακέτα-indesign-postext-idml).
+
+**Ένα πακέτο από τις εγγραφές του φιλοξενούντα.** Ένας φιλοξενών που κρατά σε μια βάση δεδομένων ένα Markdown ανά κεφάλαιο, μια διαμόρφωση και τις εικόνες της γράφει ένα `.postext` με το `createBundle({ name, locale, chapters, config, resources, files, mtime })` (δείτε [Δημιουργία πακέτου](/el/docs/configuration-bundles#δημιουργία-πακέτου)). Με σταθερό `mtime`, όπως `new Date(1980, 0, 1)`, η ίδια είσοδος δίνει τα ίδια bytes, έτσι μια ροή παραγωγής μπορεί να πάρει το hash του αρχείου και να παραλείψει μια κατασκευή όταν τίποτα δεν άλλαξε. Το `postext pack` δίνει την ίδια εγγύηση για έναν φάκελο ή σκόρπιο Markdown. Τα `createBundle` και `openBundle` δεν χρειάζονται DOM.
+
+## Η γραμμή εντολών
+
+Η γραμμή εντολών είναι ο συντομότερος δρόμος από ένα βιβλίο στα αρχεία του όταν το βιβλίο είναι πακέτο, φάκελος ή λίγα αρχεία Markdown. Εγκαταστήστε την από το [Homebrew, το Scoop ή το GitHub Release](/el/docs/command-line#απόκτηση), ή τρέξτε την με `npx postext-cli`. Η έκδοσή της είναι του postext: το `postext-cli` 1.112.0 έχει μέσα τη μηχανή 1.112.0.
+
+```sh
+# Ένα ολόκληρο βιβλίο, πολλές έξοδοι από μία σελιδοποίηση
+postext build book.postext --pdf out/book.pdf --epub out/book.epub --images out/pages --pages 1-4
+
+# Σκόρπιο Markdown από την εξαγωγή του φιλοξενούντα: κεφάλαια με τη σειρά που δίνονται
+postext pdf 01-intro.md 02-method.md --config design.json --resources pictures/ --fonts fonts/ --name "Field notes" -o notes.pdf
+
+# Μία ρύθμιση αλλαγμένη για αυτή την εκτέλεση
+postext pdf book.postext --set page.dpi=150 -o screen.pdf
+```
+
+Κάθε εντολή δέχεται το `--json`. Τυπώνει ένα αντικείμενο JSON στην τυπική έξοδο όταν τελειώνει η εντολή, και κάθε μήνυμα πηγαίνει στο τυπικό σφάλμα:
+
+```json
+{
+  "ok": true,
+  "command": "check",
+  "version": "1.112.0",
+  "book": { "name": "The Lantern", "id": "the-lantern", "locale": "en", "chapters": 2 },
+  "pages": 2,
+  "contrast": { "level": "AA", "issues": 0, "accepted": 0 },
+  "reflow": [],
+  "check": { "errors": 0, "warnings": 0, "passed": true },
+  "outputs": [],
+  "warnings": [],
+  "timings": { "canvas": 36, "load": 112, "read": 4.4, "fonts": 67.4, "layout": 85.7, "contrast": 0.9, "total": 275 },
+  "exitCode": 0
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Πεδίο</th>
+      <th>Περιέχει</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ok</code>, <code>exitCode</code></td><td>Αν η εντολή τελείωσε με κωδικό 0, και τον κωδικό.</td></tr>
+    <tr><td><code>outputs</code></td><td>Ένα <code>&#123; kind, path, bytes, pages &#125;</code> ανά αρχείο που γράφτηκε.</td></tr>
+    <tr><td><code>warnings</code></td><td>Ένα <code>&#123; kind, severity, message, at, page, data &#125;</code> ανά πρόβλημα. Το <code>severity</code> είναι <code>error</code>, <code>warning</code> ή <code>info</code>· το <code>at</code> είναι το αρχείο και η γραμμή του κεφαλαίου (<code>chapters/02-night.md:14</code>)· το <code>page</code> είναι η σελίδα όπως τυπώνεται.</td></tr>
+    <tr><td><code>timings</code></td><td>Χιλιοστά του δευτερολέπτου ανά βήμα.</td></tr>
+    <tr><td><code>error</code></td><td>Το μήνυμα, όταν η εντολή απέτυχε.</td></tr>
+    <tr><td><code>check</code>, <code>contrast</code>, <code>preflight</code>, <code>reflow</code></td><td>Μόνο στο <code>check</code>: τα πλήθη και αν το βιβλίο πέρασε, και τα αποτελέσματα κάθε ελέγχου.</td></tr>
+    <tr><td><code>chapters</code>, <code>resources</code>, <code>fonts</code></td><td>Μόνο στο <code>info</code>: τα κεφάλαια (τίτλος, αρχείο, λέξεις, και σελίδες με <code>--pages</code>), οι πόροι ανά είδος, και κάθε οικογένεια γραμματοσειρών με την προέλευσή της.</td></tr>
+  </tbody>
+</table>
+
+Οι κωδικοί εξόδου είναι `0` ολοκληρώθηκε, `1` απέτυχε, `2` λάθος χρήση (μια άγνωστη επιλογή, μια είσοδος που λείπει) και `3` όταν το `check` βρήκε σφάλματα, ή προειδοποιήσεις με `--strict`. Η αναφορά τυπώνεται όποιος κι αν είναι ο κωδικός. Η εντολή δεν περιμένει ποτέ είσοδο. Από το Node:
+
+```js
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const run = promisify(execFile);
+
+/** Τρέχει μια εντολή postext και επιστρέφει την αναφορά JSON της, όποιος κι αν είναι ο κωδικός εξόδου. */
+async function postext(...args) {
+  try {
+    const { stdout } = await run('postext', [...args, '--json'], { maxBuffer: 64 * 1024 * 1024 });
+    return JSON.parse(stdout);
+  } catch (error) {
+    if (typeof error.stdout === 'string' && error.stdout.trim().startsWith('{')) return JSON.parse(error.stdout);
+    throw error; // το εκτελέσιμο δεν έτρεξε
+  }
+}
+
+const report = await postext('build', 'book.postext', '--pdf', 'out/book.pdf');
+```
+
+**Python και Rust.** Τα `pip install postext` και `cargo add postext` κατεβάζουν το εκτελέσιμο της ίδιας έκδοσης στην πρώτη χρήση και το τρέχουν με `--json`. Κάθε εντολή είναι μια συνάρτηση (Python) ή ένας builder (Rust), και η αναφορά επιστρέφει ως αντικείμενο:
+
+```python
+import postext
+
+report = postext.check("book.postext", strict=True, raise_on_problems=False)
+if not report.passed:
+    for w in report.warnings:
+        print(w.severity, w.kind, w.at, w.message)
+    raise SystemExit(1)
+postext.build("book.postext", pdf="out/book.pdf", epub="out/book.epub")
+```
+
+```rust
+fn main() -> postext::Result<()> {
+    let check = postext::check("book.postext").strict(true).allow_problems().run()?;
+    if !check.passed {
+        for w in &check.warnings {
+            eprintln!("{} {} {:?} {}", w.severity, w.kind, w.at, w.message);
+        }
+        std::process::exit(1);
+    }
+    postext::build("book.postext").pdf("out/book.pdf").epub("out/book.epub").run()?;
+    Ok(())
+}
+```
+
+Το `POSTEXT_BIN` ονομάζει ένα εκτελέσιμο που υπάρχει ήδη στο μηχάνημα, και δεν κατεβαίνει τίποτα. Κάθε επιλογή παρατίθεται στις ενότητες [Γραμμή εντολών › Python](/el/docs/command-line#python) και [Γραμμή εντολών › Rust](/el/docs/command-line#rust).
+
+**Γραμματοσειρές σε ένα μηχάνημα κατασκευής.** Μια οικογένεια που δεν φέρει το βιβλίο αναζητείται στους φακέλους του `--font-dir`, μετά μέσα στο εκτελέσιμο (EB Garamond και Open Sans), μετά στην κρυφή μνήμη λήψεων, μετά στο Google Fonts ή στο Fontsource. Η γραμμή εντολών δεν χρησιμοποιεί ποτέ τις γραμματοσειρές που είναι εγκατεστημένες στο μηχάνημα. Για κατασκευές που βγαίνουν ίδιες κάθε φορά, βάλτε τα σχέδια μέσα στο πακέτο ή σε έναν φάκελο που δίνεται με `--font-dir`, και περάστε `--offline`. Για να κρατάτε τις λήψεις από κατασκευή σε κατασκευή, κρατήστε στην κρυφή μνήμη τον φάκελο που ονομάζει το `--cache-dir` (`~/.cache/postext` από προεπιλογή). Μια οικογένεια που δεν βρέθηκε πουθενά στοιχειοθετείται σε EB Garamond με το δικό της όνομα και αναφέρεται ως `missingFont` (δείτε [Γραμμή εντολών › Γραμματοσειρές](/el/docs/command-line#γραμματοσειρές)).
+
+## Έλεγχοι σε μια ροή παραγωγής
+
+Το `postext check` σελιδοποιεί το βιβλίο και αναφέρει ό,τι δείχνει ο πίνακας Ελέγχων του Sandbox: Markdown που δεν κλείνει, άγνωστους πόρους, οδηγίες και στιλ, πλαίσια που η σελιδοποίηση αναγκάστηκε να βάλει με το ζόρι, γραμματοσειρές που λείπουν (`missingFont`, `fontFallback`), χαρακτήρες για τους οποίους ένα σχέδιο δεν έχει γλύφο (`glyphFallback`), ρυθμίσεις που η μηχανή αναγκάστηκε να αντικαταστήσει, κείμενο που διαβάζεται δύσκολα πάνω στο φόντο του (`contrast.*`), και, για ένα βιβλίο ρυθμισμένο για τύπωμα ή με `--preflight`, τον προέλεγχο εκτύπωσης (`preflight.*`). Κάθε πρόβλημα ονομάζει το αρχείο του κεφαλαίου, τη γραμμή και τη σελίδα.
+
+```sh
+postext check book.postext --strict --json > check.json   # κωδικός εξόδου 3 σε κάθε προειδοποίηση
+postext info book.postext --pages --json > info.json      # κεφάλαια, λέξεις, σελίδες, πόροι, γραμματοσειρές
+```
+
+Ένα βήμα που κάνει την κατασκευή να αποτύχει σε πρόβλημα, και μετά εξάγει, στο GitHub Actions:
+
+```yaml
+- name: Check the book
+  run: npx --yes postext-cli@1.112.0 check book.postext --strict --offline --font-dir fonts --json > check.json
+- name: Export
+  run: npx --yes postext-cli@1.112.0 build book.postext --pdf out/book.pdf --epub out/book.epub --offline --font-dir fonts --json > build.json
+- uses: actions/upload-artifact@v4
+  if: always()
+  with:
+    name: book
+    path: |
+      out/
+      check.json
+```
+
+Το πρώτο βήμα τελειώνει με κωδικό 3 όταν ο έλεγχος αποτυγχάνει, και η εργασία σταματά εκεί. Το JSON μένει για να το διαβάσει ο φιλοξενών: ένα σχόλιο σε pull request, μια λίστα στο σύστημα περιεχομένου με σύνδεσμο προς κάθε κεφάλαιο και γραμμή. Χωρίς `--strict` μόνο τα σφάλματα κάνουν το βήμα να αποτύχει, και οι προειδοποιήσεις παρατίθενται. Μια προειδοποίηση που το βιβλίο δέχεται σκόπιμα (ένα ζεύγος χρωμάτων, ένα κείμενο στον σχεδιασμό) γίνεται αποδεκτή στη διαμόρφωση του βιβλίου, όπως κάνουν τα `contrast.allow` και `checks.contentInConfig.allow`, και δεν αφήνεται έξω από τη ροή παραγωγής.
+
+Άλλοι έλεγχοι που μπορεί να κάνει μια ροή παραγωγής με τα ίδια εργαλεία:
+
+- **Πλήθη σελίδων.** Το `info --pages --json` δίνει τις σελίδες κάθε κεφαλαίου. Μια ροή παραγωγής που αποθηκεύει τα πλήθη μπορεί να επισημάνει μια διόρθωση που μετακίνησε το βιβλίο κατά μία σελίδα.
+- **Οπτικές αλλαγές.** Το `postext images book.postext --pages 1-10 --dpi 72 -o pages/` πριν και μετά από μια αλλαγή, συγκριμένο με οποιοδήποτε εργαλείο σύγκρισης εικόνων. Μια σελίδα ονομάζεται όπως τυπώνεται (`12`, `iv`) ή κατά θέση (`#1`).
+- **Ένα κεφάλαιο κάθε φορά.** Το `--chapters 3` σελιδοποιεί ένα κεφάλαιο, αριθμημένο από τη δική του πρώτη σελίδα: γρήγορο για έλεγχο του κεφαλαίου που μόλις διορθώθηκε, όχι για τους αριθμούς σελίδων του βιβλίου.
+
+### Πακέτα, σελιδοποίηση και μέρη
+
+Ένα πακέτο που εξάγει το Sandbox φέρει τη σελιδοποίηση του βιβλίου ως `layouts.json` (`layouts.<locale>.json` για κάθε έκδοση ενός βιβλίου σε πολλές γλώσσες): το πλήθος σελίδων και την αρίθμηση κάθε κεφαλαίου, σφραγισμένα με την έκδοση της μηχανής, τη διαμόρφωση και τους πόρους με τους οποίους σελιδοποιήθηκε. Το Sandbox ανοίγει ένα τέτοιο βιβλίο ήδη σελιδοποιημένο και σελιδοποιεί ξανά μόνο ό,τι οι σφραγίδες δεν εγγυώνται πια. Το `openBundle` αγνοεί το αρχείο. Η γραμμή εντολών το διαβάζει ως τα πλήθη σελίδων από τα οποία ξεκίνησε κάθε κεφάλαιο, που τα χρειάζεται το `--threads auto`: σελιδοποιεί ένα βιβλίο σε πολλά νήματα μόνο όταν έχει αυτές τις εγγραφές, 8 κεφάλαια ή περισσότερα και 4.000.000 χαρακτήρες ή περισσότερους. Σε έναν runner τεσσάρων πυρήνων, ένα βιβλίο 2,6 εκατομμυρίων χαρακτήρων σε 2.030 σελίδες σελιδοποιήθηκε κατά ένα δέκατο πιο αργά σε πολλά νήματα, και ένα 7,4 εκατομμυρίων χαρακτήρων σε 2.700 σελίδες κατά ένα τέταρτο πιο γρήγορα (#1611). Οι σελίδες είναι ίδιες με οποιονδήποτε αριθμό νημάτων. Μια ροή παραγωγής που ξαναγράφει ένα πακέτο κρατά μέσα του το `layouts.json`· το `postext join` κρατά τις άλλες εκδόσεις, τα εξώφυλλα και τις αποθηκευμένες σελιδοποιήσεις ενός πακέτου όπως ήταν.
+
+Ένα βιβλίο φτιαγμένο σε μέρη (κεφάλαια που μετατράπηκαν ή διορθώθηκαν χωριστά, το καθένα εξαγμένο ως δικό του `.postext`) ενώνεται ξανά με το `postext join`:
+
+```sh
+postext join book.postext part.postext --dry-run --json   # το σχέδιο, χωρίς να γραφτεί τίποτα
+postext join book.postext part.postext                    # κάθε κεφάλαιο αντικαθιστά ή μπαίνει στον αριθμό του
+```
+
+Κάθε κεφάλαιο του μέρους κρατά τον αριθμό που του δίνει η σελιδοποίηση και αντικαθιστά το κεφάλαιο του βιβλίου με αυτόν τον αριθμό, ή προστίθεται στη θέση του. Οι πόροι των οποίων τα id συγκρούονται μετονομάζονται στα κεφάλαια που έρχονται μαζί (το `--rename OLD=NEW` διαλέγει το όνομα), και προστίθενται μόνο οι οικογένειες γραμματοσειρών που λείπουν από το βιβλίο. Μια επιλογή που δεν ταιριάζει σταματά την εντολή και δεν γράφεται τίποτα. Στο Node, τα `inspectBundleJoin`, `joinBundleFiles` και `planPartJoin` του `postext/bundle` δίνουν το ίδιο σχέδιο και το ίδιο αποτέλεσμα για φιλοξενούντα που κρατά τα βιβλία σε δικές του εγγραφές (δείτε [Συνένωση μέρους ενός βιβλίου](/el/docs/configuration-bundles#συνένωση-μέρους-ενός-βιβλίου)).

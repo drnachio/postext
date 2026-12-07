@@ -3,18 +3,24 @@
 export const metadata = {
   title: 'Integration: der Seitenbetrachter',
   sidebarTitle: 'Seitenbetrachter',
-  description: 'postext-viewer: ein einbettbarer Betrachter, der die Seiten zeigt, Auswahlen und Klicks als Bereiche und Offsets im Markdown meldet, Anmerkungszeichen malt, dem Host Ebenen über jeder Seite gibt und zwischen Seiten- und Bildschirmkoordinaten umrechnet; mit einer React-Komponente',
+  description: 'Ein Leitfaden zu postext-viewer: createViewer in einer Seite des Hosts, seine Größe im Layout des Hosts, der gemalte Bereich und sein Speicher, die wichtigsten Optionen und Ereignisse, neue Layouts mit setDocument, Doppelseiten, eine Auswahl in der Hand des Hosts, Ebenen des Hosts, Tastatur und Screenreader, Stile, die React-Komponente und andere Frameworks',
   lang: 'de',
-  lastUpdated: '2026-12-06',
-  readingTime: '12 min',
-  order: 60,
+  lastUpdated: '2026-12-07',
+  readingTime: '13 min',
+  order: 62,
   parent: 'integration',
   plainSummary: "Diese Seite richtet sich an Entwickler. Sie stellt einen fertigen Betrachter vor, der die Seiten eines Buchs mit einem einzigen Aufruf in eine Webseite bringt. Man kann blättern, zoomen und Wörter markieren, und das System erfährt, welche Wörter des Textes gewählt wurden. Das System kann seine Zeichen auf die Seiten malen und eigene Schaltflächen darüberlegen. Der Betrachter lässt sich auch mit der Tastatur und mit Screenreadern bedienen.",
 };
 
 # Der Seitenbetrachter
 
-**`postext-viewer` zeigt die Seiten und spricht in Markdown-Bereichen: was ausgewählt wurde, was angeklickt wurde, wohin ein Zeichen gehört.**
+**`postext-viewer` zeigt die Seiten eines gesetzten Dokuments und meldet alles in Markdown-Bereichen: was ausgewählt wurde, was angeklickt wurde, wohin ein Zeichen gehört.**
+
+Diese Seite ist der Leitfaden: wie der Betrachter in eine Seite des Hosts
+kommt und wie seine Teile arbeiten. Die [Referenz des
+Betrachters](/de/docs/integration-viewer-reference) listet jede Option, jedes
+Ereignis, jede Methode und jeden Typ auf. Um mit einem leeren Projekt zu
+beginnen, folgen Sie dem [Schnellstart](/de/docs/integration-quick-start).
 
 ```sh
 npm install postext postext-viewer
@@ -28,271 +34,200 @@ const doc = buildDocument({ markdown }, config);
 const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
 
 viewer.on('select', ({ range, text }) => {
-  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+  if (range) console.log(range, text); // { start: 36, end: 49 } 'hives at dawn'
 });
 ```
 
-Der Betrachter füllt seinen Container: Geben Sie dem Container eine Höhe. Er
-zeigt die Seiten in einer scrollenden Spalte und malt sie mit
-`renderPageToCanvas` in der Größe, in der sie angezeigt werden, mal dem
-Pixelverhältnis des Bildschirms. Nur die sichtbaren Seiten und zwei auf
-jeder Seite davon werden gemalt (`overscan`); weiter entfernte Seiten geben
-ihren Speicher zurück, sodass ein Buch mit 600 Seiten nur ein paar Seiten
-Canvas kostet.
+`createViewer(container, options)` fügt dem Container ein Element hinzu und
+gibt sofort das Handle des Betrachters zurück. Die ersten Seiten werden im
+nächsten Animationsframe gemalt, sodass Handler, die gleich nach dem Aufruf
+hinzugefügt werden, das erste `render`, `zoomchange` und `pagechange`
+mitbekommen.
 
-Wie bei `renderPage` laden Sie die Schriften und registrieren die Bilder, die
-das Dokument verwendet, bevor der Betrachter malt (`document.fonts.load`,
-`registerResourceImage`).
+Der Betrachter malt mit `renderPageToCanvas` aus `postext`. Wie bei jedem
+Malen laden Sie die Schriften und registrieren die Bilder, die das Dokument
+verwendet, bevor der Betrachter malt (`document.fonts.load`,
+`registerResourceImage`, oder `loadBundleFonts` und `registerBundleImages`
+für ein Bundle). Ein Bild oder eine Schrift, die später ankommt, wird mit
+`viewer.repaint()` gemalt. [Bücher
+laden](/de/docs/integration-books#schriften-und-bilder) behandelt diesen
+Schritt.
+
+Der Betrachter führt keine Datensätze. Die Zeichen, die er malt, die Auswahl,
+die er zeigt, und der Text, aus dem gesetzt wurde, kommen vom Host, und der
+Host entscheidet, was eine Auswahl oder ein Klick bedeutet.
 
 <CodePenExample name="viewer-basics" title="Postext · ein einbettbarer Seitenbetrachter" description="Text auf den Seiten auswählen, eine Hervorhebung oder Notiz hinzufügen und sie auflisten, mit postext-viewer." height={640} />
 
+## Größe und Platz
+
+Der Betrachter füllt seinen Container. Sein Element (`.postext-viewer`) hat
+`width: 100%` und `height: 100%`, und die Seiten scrollen darin, also braucht
+der Container eine Höhe aus dem Layout des Hosts. Ein Container, dessen Höhe
+nur aus seinem Inhalt kommt, hat gar keine Höhe, und der Betrachter zeigt
+nichts.
+
+Drei übliche Layouts:
+
+```css
+/* Ein fester Bereich der Seite */
+#pages { height: 80vh; }
+
+/* Eine Werkzeugleiste über den Seiten, die Seiten nehmen den Rest des Fensters */
+.proofs { display: flex; flex-direction: column; height: 100vh; }
+.proofs > .toolbar { flex: none; }
+.proofs > #pages { flex: 1; min-height: 0; }
+
+/* Eine Seitenleiste neben den Seiten in einem Grid */
+.desk { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+.desk > #pages { min-height: 0; }
+```
+
+`min-height: 0` ist in einer Flex-Spalte und in einem Grid wichtig: Ohne es
+wächst das Element mit seinem Inhalt, und das eigene Scrollen des Betrachters
+beginnt nie.
+
+Der Betrachter beobachtet die Größe seines Kastens. Mit `zoom: 'fit-width'`
+(der Standard) oder `'fit-page'` folgen die Seiten, wenn der Kasten seine
+Größe ändert: Der Zoom ändert sich, `zoomchange` feuert mit
+`source: 'resize'`, und der Text oben in der Ansicht bleibt dort. Ein
+numerischer Zoom behält die Seiten in ihrer Größe, und Seiten, die breiter
+sind als der Kasten, scrollen quer. `'fit-width'` passt die breiteste Seite
+ein, abzüglich des `gap` (standardmäßig 16 CSS-px) auf jeder Seite;
+`'fit-page'` passt außerdem die ganze höchste Seite ein.
+
+Die Seiten scrollen im Betrachter, nicht in der Seite des Hosts:
+`viewer.scrollElement` ist das Element, das scrollt. Sein Scrollen geht an
+seinen Enden nicht auf die Seite des Hosts über
+(`overscroll-behavior: contain`). Das Ereignis `scroll` und
+`scrollPosition` sagen, wo die Ansicht steht (siehe [die
+Referenz](/de/docs/integration-viewer-reference#methoden-und-eigenschaften)).
+
+Geben Sie dem Betrachter einen eigenen Container: Der Betrachter fügt sein
+Element hinter allem ein, was der Container enthält. `viewer.destroy()`
+entfernt das Element und gibt jedes Canvas frei; ein Host, der den Container
+aus seiner Seite entfernt, ruft es vorher auf.
+
+## Der gemalte Bereich
+
+Ein langes Buch bräuchte mehr Speicher, als ein Browser einem Tab gibt, wenn
+jede Seite gemalt würde. Der Betrachter malt nur die Seiten in der Nähe der
+Ansicht: die sichtbaren und `overscan` Seiten (standardmäßig 2) auf jeder
+Seite davon. Eine Seite, die diesen Bereich verlässt, gibt ihre
+Canvas-Elemente zurück und das, was die Ebenen des Hosts auf ihr montiert
+haben. Ein Buch mit 600 Seiten kostet so viel Canvas-Speicher wie ein
+Kapitel mit 6 Seiten.
+
+Jede gemalte Seite hält zwei Canvas-Elemente in der Größe, in der sie
+angezeigt wird, mal dem Pixelverhältnis des Bildschirms: das Bild der Seite
+und die Zeichen mit der Auswahl und den `paint`-Ebenen des Hosts. Ein Canvas
+kostet 4 Bytes pro Gerätepixel. Eine Seite, die 800 CSS-px breit und
+1.130 CSS-px hoch auf einem Bildschirm mit dem Pixelverhältnis 2 angezeigt
+wird, hat zwei Canvas-Elemente von 1.600 × 2.260 Geräte-px, je etwa
+14,5 MB. Mit zwei sichtbaren Seiten und `overscan: 2` sind sechs Seiten
+gemalt: etwa 170 MB. Hineinzoomen erhöht das mit dem Quadrat des Zooms.
+
+Um weniger zu verbrauchen:
+
+- `overscan: 1` oder `0` malt weniger Seiten über die Ansicht hinaus. Seiten,
+  die ins Bild gescrollt werden, werden dann gemalt, wenn sie ankommen, was
+  bei schnellem Scrollen einen Frame lang als leere Seite erscheinen kann.
+- `zoom: 'fit-width'` in einem schmalen Kasten hält die Canvas-Elemente
+  klein; ein Host, der einen hohen Zoom anbietet, kann `maxZoom` senken
+  (standardmäßig 8).
+- `setOptions({ overscan })` ändert den Bereich an einem laufenden
+  Betrachter.
+
+Die Reihenfolge des Malens folgt dem, was die Person sieht. In jedem Frame
+werden zuerst die sichtbaren Seiten gemalt (die Seite, auf der die Auswahl
+endet, vor ihnen), dann die Seiten außerhalb der Ansicht, solange etwa 8 ms
+des Frames reichen; der Rest wartet auf die nächsten Frames. Nach einem Zoom
+werden die sichtbaren Seiten sofort in der neuen Größe gemalt, die anderen in
+den nächsten Frames. In den Messungen des Repositorys (Chrome 158, Apple M4)
+wurde eine geänderte Seite eines Kapitels mit 27 Seiten in 1,1 ms gemalt; die
+[Zeiten](/de/docs/integration-page-editor#zeiten) führen die übrigen auf.
+
 ## Optionen
 
-<table>
-  <thead>
-    <tr>
-      <th>Option</th>
-      <th>Standard</th>
-      <th>Was sie tut</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>document</code></td>
-      <td></td>
-      <td>Das gesetzte Dokument.</td>
-    </tr>
-    <tr>
-      <td><code>markdown</code></td>
-      <td></td>
-      <td>Das Markdown, aus dem es gesetzt wurde: nötig für Wörter per Doppelklick, den ausgewählten Text und das Kopieren.</td>
-    </tr>
-    <tr>
-      <td><code>annotations</code></td>
-      <td><code>[]</code></td>
-      <td>Zeichen aus <code>postext/annotate</code>.</td>
-    </tr>
-    <tr>
-      <td><code>zoom</code></td>
-      <td><code>'fit-width'</code></td>
-      <td>Eine Zahl (CSS-px pro Seiten-px), <code>'fit-width'</code> oder <code>'fit-page'</code>.</td>
-    </tr>
-    <tr>
-      <td><code>minZoom</code>, <code>maxZoom</code></td>
-      <td>0.1, 8</td>
-      <td>Grenzen eines numerischen Zooms.</td>
-    </tr>
-    <tr>
-      <td><code>gap</code></td>
-      <td>16</td>
-      <td>CSS-px zwischen den Seiten und um sie herum.</td>
-    </tr>
-    <tr>
-      <td><code>trim</code></td>
-      <td><code>false</code></td>
-      <td>Zeigt die Seiten beschnitten, ohne Anschnitt und Schnittmarken. Die Koordinaten bleiben die des Blatts.</td>
-    </tr>
-    <tr>
-      <td><code>spread</code></td>
-      <td><code>'none'</code></td>
-      <td><code>'facing'</code> zeigt die Doppelseiten des Buchs, zwei Seiten nebeneinander (siehe <a href="#doppelseiten">Doppelseiten</a>).</td>
-    </tr>
-    <tr>
-      <td><code>selectable</code></td>
-      <td><code>true</code></td>
-      <td>Ob ein Ziehen Text auswählt.</td>
-    </tr>
-    <tr>
-      <td><code>caret</code></td>
-      <td><code>false</code></td>
-      <td>Ein Cursor auf der Seite, bewegt durch einen Klick und durch die Tasten, die in den Textfeldern der Plattform gelten (siehe <a href="/de/docs/integration-editing#der-cursor-und-seine-tasten">Bearbeiten auf der Seite</a>).</td>
-    </tr>
-    <tr>
-      <td><code>editable</code>, <code>composition</code>, <code>inputSurface</code></td>
-      <td><code>false</code>, <code>'steps'</code>, <code>'auto'</code></td>
-      <td>Die Seiten nehmen Text an, gemeldet als <code>edit</code>-Ereignisse (siehe <a href="/de/docs/integration-editing">Bearbeiten auf der Seite</a>).</td>
-    </tr>
-    <tr>
-      <td><code>controlledSelection</code></td>
-      <td><code>false</code></td>
-      <td>Der Host hält die Auswahl (siehe <a href="#die-auswahl-in-der-hand-des-hosts">unten</a>).</td>
-    </tr>
-    <tr>
-      <td><code>clickDistance</code></td>
-      <td>4</td>
-      <td>Wie weit, in CSS-px, ein Druck von seinem Ausgangspunkt entfernt losgelassen werden darf und noch ein <code>click</code> ist.</td>
-    </tr>
-    <tr>
-      <td><code>overscan</code></td>
-      <td>2</td>
-      <td>Seiten, die über die sichtbaren hinaus gemalt werden, auf jeder Seite.</td>
-    </tr>
-    <tr>
-      <td><code>render</code></td>
-      <td></td>
-      <td>Optionen für <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>…).</td>
-    </tr>
-    <tr>
-      <td><code>geometry</code></td>
-      <td></td>
-      <td><code>&#123; ownChapter &#125;</code> für ein Kapitel eines Buchs (siehe <a href="/de/docs/integration-geometry#kapitel-und-bücher">Text auf der Seite</a>).</td>
-    </tr>
-    <tr>
-      <td><code>marks</code></td>
-      <td></td>
-      <td>Optionen für <code>layoutAnnotations</code> (<code>fontFamily</code>, <code>noteSide</code>, <code>paper</code>…).</td>
-    </tr>
-    <tr>
-      <td><code>layers</code></td>
-      <td><code>[]</code></td>
-      <td>Ebenen des Hosts, von unten nach oben.</td>
-    </tr>
-    <tr>
-      <td><code>labels</code></td>
-      <td>Englisch</td>
-      <td>Was der Betrachter ansagt und benennt, in der Sprache des Hosts.</td>
-    </tr>
-    <tr>
-      <td><code>copyText</code></td>
-      <td>das Markdown</td>
-      <td><code>(range, markdown) =&gt; string</code>: was beim Kopieren in die Zwischenablage kommt.</td>
-    </tr>
-    <tr>
-      <td><code>paintPage</code></td>
-      <td><code>renderPageToCanvas</code></td>
-      <td><code>(page, doc, canvas, options)</code>: die eigene Malroutine des Hosts für eine Seite.</td>
-    </tr>
-    <tr>
-      <td><code>pageAttributes</code></td>
-      <td></td>
-      <td><code>(page, index)</code> liefert Attribute für das Element einer Seite (<code>class</code>, <code>data-…</code>), die über Dokumente hinweg erhalten bleiben.</td>
-    </tr>
-    <tr>
-      <td><code>landmark</code>, <code>focusable</code></td>
-      <td><code>true</code></td>
-      <td>Der Betrachter ist ein benannter Bereich und ein Halt der Tab-Taste. False für einen Host, der ihn in eine eigene Landmarke oder eine eigene Fokusreihenfolge setzt.</td>
-    </tr>
-    <tr>
-      <td><code>zoomKeys</code>, <code>zoomWheel</code></td>
-      <td><code>true</code>, <code>false</code></td>
-      <td>Strg oder ⌘ mit + und − zoomen, solange der Betrachter den Fokus hat; Strg oder ⌘ mit dem Mausrad oder eine Zweifingergeste zoomen um den Zeiger.</td>
-    </tr>
-    <tr>
-      <td><code>injectStyles</code>, <code>nonce</code></td>
-      <td><code>true</code></td>
-      <td>Der Betrachter fügt sein Stylesheet in einem <code>&lt;style&gt;</code>-Element hinzu, mit dieser Nonce. False für einen Host, der <code>postext-viewer/styles.css</code> selbst lädt.</td>
-    </tr>
-  </tbody>
-</table>
+`createViewer` nimmt ein Optionsobjekt. Die, die ein Host am häufigsten
+setzt:
 
-`viewer.setOptions(options)` ändert die meisten davon an einem laufenden
-Betrachter und wiederholt nur, was die Änderung verlangt: `selectable`,
-`caret`, `editable`, `composition`, `controlledSelection`, `clickDistance`,
-`render`, `paintPage`, `labels`, `geometry`, `marks`, `trim`, `gap`,
-`overscan`, `copyText`, `minZoom`, `maxZoom`, `pageAttributes`, `landmark`,
-`focusable`, `zoomKeys`, `zoomWheel` und `spread`.
+- `document` und `markdown`: das gesetzte Dokument und das Markdown, aus dem
+  es gesetzt wurde. Ohne das Markdown zeigt der Betrachter die Seiten
+  trotzdem, aber ein Doppelklick wählt kein Wort aus, Ereignisse tragen einen
+  leeren `text`, und ein Kopieren legt nichts in die Zwischenablage.
+- `annotations`: die zu malenden Zeichen, aus `postext/annotate` (siehe
+  [Anmerkungszeichen](/de/docs/integration-marks)).
+- `zoom` (`'fit-width'`, `'fit-page'` oder eine Zahl von CSS-px pro
+  Seiten-px), `minZoom` und `maxZoom` (0,1 und 8), `gap` (16) und `trim`
+  (Seiten ohne Anschnitt und Schnittmarken gezeigt; die Koordinaten bleiben
+  die des Blatts).
+- `spread: 'facing'` für die Doppelseiten des Buchs (siehe [Doppelseiten](#doppelseiten)).
+- `selectable` (true), `caret` (false), `controlledSelection` (false): was
+  ein Ziehen, ein Klick und die Tasten mit der Auswahl tun.
+- `editable`: Die Seiten nehmen Text an, gemeldet als `edit`-Ereignisse
+  (siehe [Bearbeiten auf der Seite](/de/docs/integration-editing)).
+- `layers`: die eigenen Ebenen des Hosts über jeder Seite (siehe [Ebenen des
+  Hosts](#ebenen-des-hosts)).
+- `labels`: was der Betrachter benennt und ansagt, in der Sprache des Hosts.
+- `render`, `marks` und `geometry`: Optionen, die an `renderPageToCanvas`,
+  `layoutAnnotations` und die Geometrieaufrufe gehen. `geometry: { ownChapter }`
+  ist für ein Kapitel eines Buchs, dessen Seiten Text der Kapitel um es herum
+  tragen (siehe [Kapitel eines Buchs](/de/docs/integration-books#kapitel-eines-buchs)).
+- `injectStyles` und `nonce`: wie das Stylesheet in die Seite kommt (siehe
+  [Aussehen](#aussehen)).
+
+Die meisten Optionen ändern sich an einem laufenden Betrachter mit
+`viewer.setOptions(options)`, das nur wiederholt, was die Änderung verlangt:
+`render` und `paintPage` malen die Seiten neu, `trim`, `gap`, `minZoom`,
+`maxZoom` und `spread` ordnen die Seiten neu an und behalten die sichtbare
+Stelle, `geometry` und `marks` ordnen die Zeichen und die Auswahl neu an. Eine
+Option, die mit dem Wert übergeben wird, den sie schon hat, tut nichts, und
+`render`, `labels`, `geometry` und `marks` werden nach Inhalt verglichen,
+sodass ein Host jedes Mal ein neues Objekt übergeben darf. Das Dokument, das
+Markdown, die Zeichen, der Zoom und die Ebenen haben eigene Methoden
+(`setDocument`, `setMarkdown`, `setAnnotations`, `setZoom`, `addLayer`).
+`inputSurface`, `injectStyles` und `nonce` werden einmal gelesen, wenn der
+Betrachter erzeugt wird.
+
+Die [Referenz](/de/docs/integration-viewer-reference#optionen) gibt jede
+Option mit ihrem Typ, ihrem Standard und der Angabe, ob `setOptions` sie
+annimmt.
 
 ## Ereignisse
 
-`viewer.on(type, handler)` gibt eine Funktion zurück, die den Handler wieder
-entfernt.
+`viewer.on(type, handler)` fügt einen Handler hinzu und gibt eine Funktion
+zurück, die ihn wieder entfernt. Die Ereignisse, auf die ein Host am
+häufigsten hört:
 
-<table>
-  <thead>
-    <tr>
-      <th>Ereignis</th>
-      <th>Wann</th>
-      <th>Enthält</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>selectionchange</code></td>
-      <td>Die Auswahl hat sich geändert, auch während des Ziehens.</td>
-      <td><code>range</code> (oder <code>null</code>), <code>text</code>, <code>rects</code></td>
-    </tr>
-    <tr>
-      <td><code>select</code></td>
-      <td>Eine Auswahl wurde getroffen: Zeiger losgelassen, Wort doppelt angeklickt, Umschalt + Pfeiltaste.</td>
-      <td>dasselbe</td>
-    </tr>
-    <tr>
-      <td><code>caretchange</code></td>
-      <td>Der Cursor hat sich bewegt: ein Druck, eine Taste, <code>setCaret</code>, ein neues Dokument.</td>
-      <td><code>caret</code> (<code>anchor</code>, <code>focus</code>, <code>affinity</code> oder <code>null</code>), <code>source</code>, <code>rect</code></td>
-    </tr>
-    <tr>
-      <td><code>selectionrequest</code></td>
-      <td>Die Person verlangt eine andere Auswahl; noch hat sich nichts geändert.</td>
-      <td><code>anchor</code>, <code>focus</code>, <code>affinity</code>, <code>range</code>, <code>text</code>, <code>source</code>, <code>final</code>, <code>preventDefault()</code></td>
-    </tr>
-    <tr>
-      <td><code>pointerdown</code>, <code>dblclick</code></td>
-      <td>Ein Druck und ein Doppelklick, bevor der Betrachter darauf reagiert.</td>
-      <td>dasselbe wie <code>click</code>, mit <code>clicks</code> und <code>preventDefault()</code>; ein Doppelklick hat außerdem den <code>range</code> des Worts</td>
-    </tr>
-    <tr>
-      <td><code>click</code></td>
-      <td>Ein Druck auf eine Seite, innerhalb von <code>clickDistance</code> losgelassen.</td>
-      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (Seiten-px), <code>offset</code>, <code>nearestOffset</code> (für einen Punkt neben dem Text), <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (IDs, das oberste zuerst), <code>originalEvent</code></td>
-    </tr>
-    <tr>
-      <td><code>hover</code></td>
-      <td>Der Zeiger ist auf einen anderen Block oder andere Zeichen gewechselt.</td>
-      <td>dasselbe wie <code>click</code></td>
-    </tr>
-    <tr>
-      <td><code>annotationclick</code></td>
-      <td>Ein Zeichen wurde betätigt, mit dem Zeiger oder der Tastatur.</td>
-      <td><code>id</code>, <code>annotation</code>, <code>pageIndex</code>, <code>originalEvent</code></td>
-    </tr>
-    <tr>
-      <td><code>pagechange</code></td>
-      <td>Die am meisten sichtbare Seite hat gewechselt.</td>
-      <td><code>pageIndex</code></td>
-    </tr>
-    <tr>
-      <td><code>zoomchange</code></td>
-      <td>Der Zoom hat sich geändert.</td>
-      <td><code>zoom</code>, <code>source</code> (<code>'keyboard'</code>, <code>'wheel'</code>, <code>'api'</code>, <code>'resize'</code>)</td>
-    </tr>
-    <tr>
-      <td><code>scroll</code></td>
-      <td>Die Ansicht wurde gescrollt, wodurch auch immer.</td>
-      <td><code>scrollTop</code>, <code>scrollLeft</code>, <code>position</code>, <code>set</code> (true, wenn es auf ein gesetztes <code>scrollPosition</code> antwortet)</td>
-    </tr>
-    <tr>
-      <td><code>render</code></td>
-      <td>Eine Seite wurde gemalt.</td>
-      <td><code>pageIndex</code></td>
-    </tr>
-    <tr>
-      <td><code>documentchange</code></td>
-      <td>Ein neues Dokument wurde gesetzt.</td>
-      <td><code>document</code> und die Seitenindizes <code>kept</code>, <code>repainted</code>, <code>added</code>, <code>removed</code></td>
-    </tr>
-    <tr>
-      <td><code>edit</code></td>
-      <td>Die Person hat getippt, gelöscht, eingefügt oder ein Format verlangt (<code>editable</code>).</td>
-      <td>siehe <a href="/de/docs/integration-editing#die-eingabefläche-und-das-ereignis-edit">Bearbeiten auf der Seite</a></td>
-    </tr>
-    <tr>
-      <td><code>error</code></td>
-      <td>Das Malen einer Seite oder eine Ebene hat einen Fehler geworfen; die anderen Seiten und Ebenen laufen weiter.</td>
-      <td><code>pageIndex</code>, <code>error</code>, <code>layer</code></td>
-    </tr>
-  </tbody>
-</table>
-
-Die ersten Seiten werden im Frame nach `createViewer` gemalt, sodass
-Handler, die gleich danach hinzugefügt werden, das erste `render` und das
-erste `pagechange` mitbekommen.
+- `select`: Eine Auswahl wurde getroffen (Zeiger losgelassen, Wort doppelt
+  angeklickt, Umschalt mit einer Pfeiltaste) oder aufgehoben. Es trägt
+  `range` (oder `null`), `text`, `rects` auf den Seiten, `anchor` und `focus`
+  sowie `source`: `'pointer'`, `'keyboard'` oder `'api'`, wenn der eigene
+  `setSelection`-Aufruf des Hosts es ausgelöst hat.
+- `selectionchange`: jede Änderung der Auswahl, auch während des Ziehens.
+- `click` und `hover`: ein Druck, innerhalb von `clickDistance` (4 CSS-px)
+  losgelassen, und der Zeiger, der auf einen anderen Block oder andere Zeichen
+  wechselt. Beide tragen die Seite, den Punkt in Seiten-px, den
+  Markdown-`offset` darunter, die `blockId`, die IDs der Zeichen darunter und
+  `nearestOffset` für einen Punkt neben dem Text.
+- `annotationclick`: Ein Zeichen wurde betätigt, mit dem Zeiger oder mit
+  Eingabe oder Leertaste auf seinem Tastaturhalt. Es trägt die `id` des
+  Zeichens und das Zeichen.
+- `pagechange` und `zoomchange`: für den Seitenzähler und das Zoomfeld einer
+  Werkzeugleiste.
+- `documentchange`: was ein `setDocument` mit jeder Seite getan hat.
+- `error`: Das Malen einer Seite oder eine Ebene hat einen Fehler geworfen.
+  Die Seite bleibt leer, die anderen Seiten und Ebenen laufen weiter, und
+  `repaint(pageIndex)` versucht es erneut.
 
 Eine Auswahl, die zum Kommentar wird, die ganze Seite des Hosts:
 
 ```js
-viewer.on('select', async ({ range }) => {
-  if (!range) return;
+import { textAnchor } from 'postext/annotate';
+
+viewer.on('select', async ({ range, source }) => {
+  if (!range || source === 'api') return; // nichts ausgewählt, oder der eigene Aufruf des Hosts
   const body = prompt('Comment');
   if (!body) return;
   const anchor = textAnchor(markdown, range);
@@ -300,85 +235,15 @@ viewer.on('select', async ({ range }) => {
   viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
   viewer.setSelection(null);
 });
-viewer.on('annotationclick', ({ id }) => openThread(id));
+viewer.on('annotationclick', ({ id }) => openThread(id)); // das eigene Panel des Hosts
 ```
 
-## Methoden
+`viewer.setSelection(null)` löst `select` erneut aus, mit `range: null` und
+`source: 'api'`; die erste Zeile des Handlers lässt es passieren.
 
-<table>
-  <thead>
-    <tr>
-      <th>Methode</th>
-      <th>Was sie tut</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>setDocument(doc, options?)</code></td>
-      <td>Zeigt ein neues Layout und behält die Seiten, die sich nicht geändert haben (siehe <a href="#ein-neues-layout">Ein neues Layout</a>). <code>setDocument(doc, markdown?)</code> funktioniert wie bisher.</td>
-    </tr>
-    <tr>
-      <td><code>setMarkdown(md)</code></td>
-      <td>Ändert das Markdown ohne neues Layout.</td>
-    </tr>
-    <tr>
-      <td><code>setAnnotations(list)</code>, <code>annotations</code></td>
-      <td>Ersetzt die Zeichen.</td>
-    </tr>
-    <tr>
-      <td><code>setSelection(range, options?)</code>, <code>selection</code></td>
-      <td>Wählt per Code einen Bereich aus, oder zwischen einem <code>anchor</code> und einem <code>focus</code>; <code>null</code> hebt die Auswahl auf. <code>direction</code> sagt, welches Ende sich bewegt, <code>silent</code> löst kein Ereignis aus.</td>
-    </tr>
-    <tr>
-      <td><code>setCaret(offset)</code>, <code>caret</code></td>
-      <td>Setzt den Cursor oder wählt zwischen einem <code>anchor</code> und einem <code>focus</code> aus; <code>null</code> nimmt ihn weg.</td>
-    </tr>
-    <tr>
-      <td><code>setOptions(options)</code></td>
-      <td>Ändert Optionen am laufenden Betrachter.</td>
-    </tr>
-    <tr>
-      <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
-      <td>Zoomt und behält die sichtbare Stelle im Blick.</td>
-    </tr>
-    <tr>
-      <td><code>goToPage(i)</code>, <code>pageIndex</code></td>
-      <td>Scrollt zu einer Seite.</td>
-    </tr>
-    <tr>
-      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code>, <code>revealOffset(offset)</code></td>
-      <td>Scrollt einen Bereich, ein Zeichen oder eine Stelle des Textes ins Bild. False, wenn es auf keiner Seite liegt. <code>&#123; block: 'nearest' &#125;</code> scrollt nur, wenn die Stelle außerhalb des Bilds liegt; <code>'start'</code> und <code>'center'</code> sagen, wo sie steht.</td>
-    </tr>
-    <tr>
-      <td><code>scrollPosition</code>, <code>scrollElement</code></td>
-      <td>Wie weit die Ansicht gescrollt ist, als Seite und Bruchteil davon: an einem Betrachter lesen und an einem anderen setzen, bei jedem Zoom. Und das Element, das scrollt.</td>
-    </tr>
-    <tr>
-      <td><code>repaint(pageIndex?)</code></td>
-      <td>Malt eine Seite oder alle gemalten Seiten neu: ein Bild oder eine Schrift, die spät angekommen ist.</td>
-    </tr>
-    <tr>
-      <td><code>rangeRects(range)</code></td>
-      <td><code>rangeRects</code> auf dem angezeigten Dokument.</td>
-    </tr>
-    <tr>
-      <td><code>pageToClient(page, x, y)</code>, <code>clientToPage(x, y)</code></td>
-      <td>Seiten-px in Viewport-px und zurück, um Popover zu platzieren.</td>
-    </tr>
-    <tr>
-      <td><code>pageElement(i)</code></td>
-      <td>Das Element einer Seite.</td>
-    </tr>
-    <tr>
-      <td><code>addLayer(layer)</code>, <code>removeLayer(id)</code>, <code>refreshLayers()</code></td>
-      <td>Ebenen des Hosts.</td>
-    </tr>
-    <tr>
-      <td><code>destroy()</code></td>
-      <td>Entfernt den Betrachter und gibt seine Canvas-Elemente frei.</td>
-    </tr>
-  </tbody>
-</table>
+Die [Referenz](/de/docs/integration-viewer-reference#ereignisse) listet jedes
+Ereignis mit jedem Feld seiner Nutzdaten auf und sagt, welche sich mit
+`preventDefault()` ablehnen lassen.
 
 ## Ein neues Layout
 
@@ -394,12 +259,12 @@ viewer.setDocument(doc, {
 });
 ```
 
-Eine Seite, die sich nicht geändert hat, behält ihr Element, ihr Bild, ihre
+Eine Seite, die sich nicht geändert hat, behält ihren Kasten, ihr Bild, ihre
 Zeichen und das, was die Ebenen des Hosts auf ihr montiert haben. Eine
-geänderte Seite wird in einen Puffer gemalt und dann ausgetauscht: Das alte
-Bild bleibt zu sehen, bis das neue fertig ist, und kein Frame ist leer. Das
-Markdown, die Auswahl und die Zeichen, die mit dem Dokument übergeben werden,
-werden im selben Durchgang angewendet und einmal gemalt.
+geänderte Seite wird auf ein eigenes Canvas gemalt und dann ausgetauscht,
+sodass das alte Bild zu sehen bleibt, bis das neue fertig ist, und kein Frame
+leer ist. Das Markdown, die Auswahl und die Zeichen, die mit dem Dokument
+übergeben werden, werden im selben Durchgang angewendet und einmal gemalt.
 
 Die Scrollposition bleibt, wo sie war: derselbe Punkt derselben Seite unter
 demselben Pixel, und wenn oberhalb der Ansicht Seiten hinzugekommen oder
@@ -410,14 +275,19 @@ geht an den Anfang der am meisten sichtbaren Seite, wie es der Betrachter vor
 
 Ein Build des Workers mit einem `tapesKey` antwortet für die Seiten, die eine
 Änderung nicht berührt hat, mit denselben Seitenobjekten, und der Betrachter
-behält sie, ohne hineinzusehen. Ein Host, der ganze Dokumente baut, bekommt
-dasselbe Ergebnis aus einem Vergleich der Inhalte (3 ms für 27 Seiten);
-`keep: 'same'` überspringt diesen Vergleich, und `keep: 'none'` malt jede
-Seite neu. `documentchange` sagt, was aus jeder Seite geworden ist. Ein
-Host, der einen Absatz mit `createLayoutAhead` vorab setzt, übergibt die
-Bereiche, die er davon bekommt, als `paint`: Die Seiten, die sie nennen,
-werden nur in diesen Bereichen neu gemalt, und die anderen bleiben ohne
-Vergleich stehen.
+behält sie, ohne hineinzusehen (siehe [Layout in einem
+Worker](/de/docs/integration-books#layout-in-einem-worker)). Ein Host, der
+ganze Dokumente baut, bekommt dasselbe Ergebnis aus einem Vergleich der
+Inhalte, 3,0 ms für 27 Seiten in denselben Zeiten. `keep: 'same'`
+überspringt diesen Vergleich, und `keep: 'none'` malt jede Seite neu.
+`documentchange` sagt, was aus jeder Seite geworden ist. Ein Host, der einen
+Absatz mit `createLayoutAhead` vorab setzt, übergibt die Bereiche, die er
+davon bekommt, als `paint`: Die Seiten, die sie nennen, werden nur in diesen
+Bereichen neu gemalt, und die anderen bleiben ohne Vergleich stehen.
+
+Der ältere Aufruf, `setDocument(doc, markdown)`, funktioniert weiterhin.
+Bekommt er das Dokument, das der Betrachter bereits zeigt, malt er jede Seite
+neu.
 
 ## Doppelseiten
 
@@ -430,30 +300,37 @@ gegenüberliegenden Seiten nebeneinander und ohne Abstand am Bund. Die erste
 Seite steht allein auf der Hälfte, auf die die Bindung des Buchs sie legt: In
 einem rechts gebundenen Buch (Arabisch, vertikales Japanisch) ist die
 Recto-Seite die linke. Ein Dokument, das mitten in einem Buch beginnt
-(`pageIndexOffset`), paart seine Seiten wie das Buch. `'fit-width'` und
-`'fit-page'` passen eine Doppelseite ein, Bild auf und Bild ab gehen in
-Doppelseiten, und das Element jeder Seite trägt `data-side`.
-`viewer.setOptions({ spread })` ändert es an einem laufenden Betrachter und
-behält die sichtbare Stelle.
+(`pageIndexOffset`), paart seine Seiten wie das Buch, und eine letzte Seite
+ohne Partnerin steht allein. `'fit-width'` und `'fit-page'` passen eine
+Doppelseite ein, Bild auf und Bild ab gehen in Doppelseiten, und das Element
+jeder Seite trägt `data-side` (`left` oder `right`). Mit `trim` treffen sich
+die beschnittenen Seiten am Bund, ohne es die ganzen Blätter. Die Auswahl,
+der Cursor, `goToPage`, die Aufrufe zum Einblenden und die Koordinaten
+arbeiten seitenweise, wie in einer Spalte. `viewer.setOptions({ spread })`
+ändert es an einem laufenden Betrachter und behält die sichtbare Stelle.
 
 ## Die Auswahl in der Hand des Hosts
 
 Ein Host darf ablehnen oder selbst übernehmen, was Zeiger und Tasten
-verlangen. Jede Änderung der Auswahl ist zuerst ein `selectionrequest`;
-`preventDefault()` lehnt sie ab. Mit `controlledSelection: true` ändert der
-Betrachter die Auswahl nie selbst, und der Host beantwortet jede Anfrage:
+verlangen. Jede Änderung der Auswahl ist zuerst ein `selectionrequest`, mit
+dem verlangten `anchor`, `focus` und `range`; `preventDefault()` lehnt sie
+ab. Mit `controlledSelection: true` ändert der Betrachter die Auswahl nie
+selbst, und der Host beantwortet jede Anfrage:
 
 ```js
 const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
 viewer.on('selectionrequest', (e) => {
-  if (isLocked(e.focus)) return;      // nichts wird ausgewählt
+  if (isLocked(e.focus)) return;      // die eigene Regel des Hosts: nichts wird ausgewählt
   viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
 });
 ```
 
 `pointerdown` und `dblclick` kommen an, bevor der Betrachter auf einen Druck
-reagiert, und `preventDefault()` darauf macht den Druck allein zur Sache des
-Hosts.
+reagiert. `preventDefault()` auf `pointerdown` macht den Druck allein zur
+Sache des Hosts: Der Betrachter beginnt keine Auswahl und setzt keinen
+Cursor. Auf `dblclick` lässt es die Auswahl, wie sie ist, statt das Wort zu
+nehmen. `setSelection(range, { silent: true })` stellt eine eigene Auswahl
+des Hosts ohne Ereignis wieder her.
 
 ## Ebenen des Hosts
 
@@ -461,12 +338,14 @@ Eine Ebene zeichnet über die Seiten, was dem Host gehört: Stecknadeln für
 Kommentare, den Cursor eines Mitarbeiters, die Kästchen eines Treffers aus
 dem Translation Memory.
 
-```js
+```jsx
+import { createRoot } from 'react-dom/client';
+
 viewer.addLayer({
   id: 'pins',
   // Auf einem Canvas in Seiten-px, über den Zeichen
   paint(ctx, { pageIndex, page }) {
-    for (const c of commentsOn(pageIndex)) {
+    for (const c of commentsOn(pageIndex)) { // die eigenen Daten des Hosts
       ctx.fillStyle = c.color;
       ctx.beginPath();
       ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
@@ -482,26 +361,29 @@ viewer.addLayer({
 });
 ```
 
-`mount` läuft, wenn eine Seite in den gemalten Bereich kommt, und sein
-Rückgabewert, wenn sie ihn verlässt, sodass ein langes Buch nie mehr als ein
-paar Seiten DOM des Hosts hat. `refreshLayers()` malt und montiert die Ebenen
-neu, nachdem sich die Daten des Hosts geändert haben.
+`mount` läuft, wenn eine Seite in den gemalten Bereich kommt, und die
+Funktion, die es zurückgibt, läuft, wenn die Seite ihn verlässt, sodass ein
+langes Buch nie mehr als ein paar Seiten DOM des Hosts hat. `refreshLayers()`
+malt und montiert die Ebenen neu, nachdem sich die Daten des Hosts geändert
+haben. `addLayer` gibt eine Funktion zurück, die die Ebene entfernt; eine
+Ebene, die mit der `id` einer anderen hinzugefügt wird, ersetzt diese.
 
 Eine Ebene mit einer Funktion `update(element, info)` wird einmal pro Seite
 montiert: Wo der Betrachter sie neu montieren würde (eine geänderte Seite,
 neue Zeichen, `refreshLayers()`, ein Zoom), ruft er `update` mit demselben
 Element auf, und was die Ebene dort gebaut hat, behält seinen Zustand und den
 Tastaturfokus. `space: 'screen'` liefert ein Element, dessen CSS-px
-Bildschirm-px sind, für Zeichen fester Größe. Ein Druck auf das, was eine
-Ebene montiert hat, gehört der Ebene, und der Betrachter beginnt von dort
-keine Auswahl, es sei denn, die Ebene sagt `passPointer: true`.
+Bildschirm-px sind, für Zeichen fester Größe; platzieren Sie Dinge darin mit
+`info.zoom` und `info.inset`. Ein Druck auf das, was eine Ebene montiert hat,
+gehört der Ebene, und der Betrachter beginnt von dort keine Auswahl, es sei
+denn, die Ebene sagt `passPointer: true`.
 
 ## Tastatur und Screenreader
 
 - Der Betrachter ist ein fokussierbarer Bereich mit dem Namen aus `labels.viewer`; jede Seite heißt „Seite 3 von 41“.
-- Bild auf und Bild ab gehen eine Seite zurück und vor, Pos1 und Ende zur ersten und letzten Seite; Strg oder ⌘ mit + und − zoomen (`zoomKeys`).
+- Bild auf und Bild ab gehen eine Seite zurück und vor (mit Doppelseiten eine Doppelseite), Pos1 und Ende zur ersten und letzten Seite; Strg oder ⌘ mit + und − zoomen um den Faktor 1,25 hinein und um 0,8 heraus (`zoomKeys`).
 - Mit `caret` oder `editable` bewegen die Tasten den Cursor wie in einem Textfeld; siehe [Bearbeiten auf der Seite](/de/docs/integration-editing#der-cursor-und-seine-tasten).
-- Escape hebt die Auswahl auf; Umschalt + ← und → verschieben ihr Ende um ein Zeichen.
+- Escape lässt die Auswahl auf ihren Fokus zusammenfallen; Umschalt + ← und → verschieben ihr Ende um ein Zeichen.
 - Jedes Zeichen ist eine Schaltfläche über seinen Wörtern, mit einem Namen wie „Ersetzung: young bees“, in der Tab-Reihenfolge; Eingabe oder Leertaste lösen `annotationclick` aus.
 - Eine Auswahl wird in einer Live-Region angesagt („13 Zeichen ausgewählt“).
 
@@ -510,6 +392,7 @@ keine Auswahl, es sei denn, die Ebene sagt `passPointer: true`.
 ```js
 createViewer(el, {
   document: doc,
+  markdown,
   labels: {
     viewer: 'Páginas del libro',
     page: 'Página {n} de {count}',
@@ -519,6 +402,15 @@ createViewer(el, {
   },
 });
 ```
+
+Ein Host, der den Betrachter in eine eigene Landmarke setzt, setzt
+`landmark: false`, und einer mit eigener Fokusreihenfolge `focusable: false`:
+Ein Druck gibt dem Betrachter trotzdem den Fokus, und die Zeichen bleiben
+Halte der Tab-Taste. `zoomKeys: false` überlässt Strg oder ⌘ mit + und − dem
+Browser; `zoomWheel: true` zoomt mit Strg oder ⌘ und dem Mausrad oder mit
+einer Zweifingergeste auf dem Trackpad um den Zeiger.
+[Produktion](/de/docs/integration-production#barrierefreiheit) enthält eine
+Checkliste für die ganze Seite des Hosts.
 
 ## Aussehen
 
@@ -560,20 +452,35 @@ Custom Properties auf den Container oder einen seiner Vorfahren:
   </tbody>
 </table>
 
+Das Stylesheet kommt als `<style>`-Element in die Seite, wenn dort zum ersten
+Mal ein Betrachter erzeugt wird. Eine Seite, deren Content Security Policy
+eine Nonce für Stile verlangt, übergibt sie als `nonce`. Ein Host, der seine
+Stile selbst lädt, setzt `injectStyles: false` und importiert
+`postext-viewer/styles.css` oder fügt denselben Text aus dem Export
+`viewerStyles` hinzu. Die Klassen und Attribute, die der Betrachter an seine
+Elemente setzt (`pv-page`, `data-side`, `pv-off` an einem nicht gezeichneten
+Cursor), stehen unter [Stile](/de/docs/integration-viewer-reference#stile).
+
+`pageAttributes(page, index)` gibt dem Element einer Seite Klassen und
+Attribute des Hosts, die über Dokumente hinweg erhalten bleiben, für eine
+Seite, die der Host selbst gestaltet (eine zur Prüfung gesperrte Seite, eine
+Seite mit Kommentaren).
+
 ## React
 
 ```jsx
+import { useRef } from 'react';
 import { PostextViewer } from 'postext-viewer/react';
 
 function Proofs({ doc, markdown, marks, onComment }) {
-  const viewer = useRef(null);
+  const viewer = useRef(null); // das Handle des Betrachters, mit jeder Methode
   return (
     <PostextViewer
       ref={viewer}
       document={doc}
       markdown={markdown}
       annotations={marks}
-      onSelect={({ range }) => range && onComment(range)}
+      onSelect={({ range, source }) => range && source !== 'api' && onComment(range)}
       onAnnotationClick={({ id }) => openThread(id)}
       style={{ height: '80vh' }}
     />
@@ -581,16 +488,27 @@ function Proofs({ doc, markdown, marks, onComment }) {
 }
 ```
 
-Die Props folgen den Optionen und Ereignissen (`onSelect`,
-`onSelectionChange`, `onCaretChange`, `onSelectionRequest`, `onPointerDown`,
-`onDoubleClick`, `onClick`, `onHover`, `onAnnotationClick`, `onPageChange`,
-`onZoomChange`, `onScroll`, `onRender`, `onDocumentChange`, `onEdit`,
-`onError`). `document`, `markdown`, `annotations`, `zoom`, `layers`,
-`selection` und die Optionen, die `setOptions` annimmt, werden auf den
-laufenden Betrachter angewendet, wenn sie sich ändern; Handler dürfen bei
-jedem Render neue Funktionen sein. Die Ref ist das Handle des Betrachters,
-mit allen Methoden von oben. Die Komponente des Seiteneditors ist
-`<PageEditor>` aus `postext-viewer/editor/react`.
+Die Props folgen den Optionen und Ereignissen (`onSelect` für `select`,
+`onDoubleClick` für `dblclick` und so weiter). Ein neues Prop `document` geht
+zusammen mit den Props `markdown`, `annotations` und `selection` desselben
+Renders in einem einzigen `setDocument` an den Betrachter. Die anderen
+Optionen, die `setOptions` annimmt, werden angewendet, wenn sie sich ändern;
+`zoom` und `layers` ebenso. Handler dürfen bei jedem Render neue Funktionen
+sein. Halten Sie `paintPage` und das Array `layers` stabil: Eine neue
+Funktion malt die Seiten neu, und ein neues Array montiert die Ebenen neu.
+Die einmal gelesenen Optionen (`inputSurface`, `injectStyles`, `nonce`) sind
+die des ersten Renders. Die Komponente des Seiteneditors ist `<PageEditor>`
+aus `postext-viewer/editor/react` (siehe [Der
+Seiteneditor](/de/docs/integration-page-editor#react)).
+
+## Andere Frameworks
+
+Der Betrachter ist reines DOM, also montiert ihn jedes Framework auf dieselbe
+Weise: Erzeugen Sie ihn in dem Hook, der läuft, sobald der Container in der
+Seite steht, reichen Sie ihm neue Dokumente und Zeichen aus dem Zustand des
+Frameworks, und rufen Sie `destroy()` in dem Hook auf, der beim Abbauen
+läuft. Der [Schnellstart](/de/docs/integration-quick-start#andere-frameworks)
+zeigt es für Vue, Svelte und Angular.
 
 ## Ohne den Betrachter
 
@@ -598,4 +516,35 @@ Ein Host mit eigener Seitenanzeige (ein Canvas, das er bereits malt,
 Seitenbilder, ein 3D-Buch) braucht den Betrachter nicht:
 [Text auf der Seite](/de/docs/integration-geometry) und
 [Anmerkungszeichen](/de/docs/integration-marks) liefern dieselbe Geometrie
-und dieselben Zeichen als Aufrufe.
+und dieselben Zeichen als Aufrufe, und [Lese-Apps und andere
+Betrachter](/de/docs/integration-readers#in-einem-eigenen-betrachter) zeigt
+sie in einem eigenen Betrachter der App.
+
+## In den Rezepten
+
+<table>
+  <thead>
+    <tr>
+      <th>Rezept</th>
+      <th>Zeigt</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/de/cookbook/book-in-a-page-viewer">Ein Buch in einem Seitenbetrachter: Seiten, Zoom, Navigation</a></td>
+      <td>Eine Werkzeugleiste des Hosts mit Zoom und einem Seitenzähler, gespeist von <code>zoomchange</code> und <code>pagechange</code>, Beschriftungen in zwei Sprachen</td>
+    </tr>
+    <tr>
+      <td><a href="/de/cookbook/selection-as-markdown-range">Auf der Seite auswählen, Markdown-Bereich und Text lesen</a></td>
+      <td>Was <code>select</code> liefert, gezeigt neben der Markdown-Datei</td>
+    </tr>
+    <tr>
+      <td><a href="/de/cookbook/margin-notes-with-popovers">Notizen am Rand, mit einem Popover aus Seitenkoordinaten</a></td>
+      <td>Notizzeichen und eine Karte, platziert mit <code>rangeRects</code> und <code>pageToClient</code></td>
+    </tr>
+    <tr>
+      <td><a href="/de/cookbook/two-carets-on-one-page">Zwei Cursor auf einer Seite</a></td>
+      <td>Der Cursor einer anderen schreibenden Person, gezeichnet von einer Ebene des Hosts</td>
+    </tr>
+  </tbody>
+</table>
