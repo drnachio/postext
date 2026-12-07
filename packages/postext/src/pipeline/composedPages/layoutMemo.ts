@@ -136,8 +136,18 @@ function copyData(value: unknown, seen: Map<object, object>): unknown {
  * terms, #1609), and they are most of what a layout holds (about four in
  * five objects on a composed magazine page). A caller may still put
  * another segment in the list. Under the test setup they are frozen, so a
- * write to one throws there.
+ * write to one throws there. A segment that holds objects of its own is
+ * copied as before.
  */
+/** Whether `value` holds nothing but numbers, strings and the like. */
+function flat(value: object): boolean {
+  for (const key in value) {
+    const member = (value as Record<string, unknown>)[key];
+    if (member !== null && typeof member === 'object') return false;
+  }
+  return true;
+}
+
 function shareSegments(value: unknown, seen: Map<object, object>): unknown {
   if (!Array.isArray(value)) return copyData(value, seen);
   const known = seen.get(value);
@@ -156,6 +166,14 @@ function shareSegments(value: unknown, seen: Map<object, object>): unknown {
     const copied = seen.get(seg);
     if (copied) {
       out[i] = copied;
+      continue;
+    }
+    // One that holds objects of its own (a chip, with the places in the
+    // source of its letters) is copied: shared, those would stand in two
+    // places of the document, which a pass taken up again from its tape
+    // gives back as two objects.
+    if (!flat(seg)) {
+      out[i] = copyData(seg, seen);
       continue;
     }
     seen.set(seg, seg);
