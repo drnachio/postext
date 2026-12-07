@@ -10,7 +10,7 @@
  * that layout (#1792): the paragraph is laid out here (`createLayoutAhead`)
  * and shown in the key's own task, and the layout that follows confirms it.
  */
-import { createLayoutAhead, type LayoutAhead, type PostextConfig, type PostextContent, type Resource, type VDTDocument } from 'postext';
+import { createLayoutAhead, type LayoutAhead, type LayoutAheadPaint, type PostextConfig, type PostextContent, type Resource, type VDTDocument } from 'postext';
 import { applyEdits, mapOffset, type OffsetMap } from 'postext/annotate';
 import { createLayoutWorker, type LayoutWorkerHandle } from 'postext/worker';
 import { createViewer } from '../viewer.js';
@@ -123,16 +123,46 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
   };
 
   /** Show a laid-out state. `sure`: a layout gave it (not one laid out ahead). */
-  function show(doc: VDTDocument, markdown: string, caret: ViewerCaret | null, taken: number, sure = true): void {
+  function show(doc: VDTDocument, markdown: string, caret: ViewerCaret | null, taken: number, sure = true, paint?: readonly LayoutAheadPaint[]): void {
     ahead.splice(0, taken);
     shown = markdown;
     const still = shown !== text;
     own = true;
-    viewer.setDocument(doc, { markdown, caret, reveal: still ? 'keep' : 'caret' });
+    viewer.setDocument(doc, { markdown, caret, reveal: still ? 'keep' : 'caret', ...(paint ? { paint } : {}) });
     // Still behind: the next edits go on being told against the text.
     viewer.setPendingSelection(still ? selection : null);
     own = false;
-    if (!still && sure) emit('layout', { document: doc, markdown });
+    if (!still && sure) {
+      emit('layout', { document: doc, markdown });
+      ready();
+    }
+  }
+
+  /** A handle of the turn `ready` waits for, or 0. */
+  let readying = 0;
+  /**
+   * The caret's paragraph, laid out here while nothing else is asked of
+   * the page (#1824): the first key at a place then costs what the keys
+   * after it do (the paragraph as it was is laid out already), and the
+   * first key of all does not wait for the engine's code to be compiled on
+   * this thread, which no layout had run on. Asked for where the person put
+   * the caret and after each layout; a paragraph readied already costs a
+   * few comparisons.
+   */
+  function ready(): void {
+    if (options.ahead === false || readying || destroyed) return;
+    const run = (): void => {
+      readying = 0;
+      if (destroyed || !selection || selection.anchor !== selection.focus || shown !== text || stale || preparing || guessed || flight) return;
+      try {
+        forecast ??= createLayoutAhead({ content: { ...(resources ? { resources } : {}), editing: true }, config });
+        forecast.edit(viewer.document, text, { start: selection.focus, end: selection.focus, text: '' });
+      } catch {
+        // The first key there is laid out as it was before this.
+      }
+    };
+    const view = container.ownerDocument.defaultView;
+    readying = view?.requestIdleCallback ? view.requestIdleCallback(run, { timeout: 500 }) : (setTimeout(run, 30) as unknown as number);
   }
 
   function request(): void {
@@ -204,6 +234,18 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
       });
   }
 
+  /** The edit being applied was laid out ahead and shown. */
+  let laidAhead = false;
+
+  /** Whether `e` is of the kind that is laid out ahead where its paragraph
+   *  keeps its lines: text put in or taken out inside one line of the
+   *  source, on pages that show the text. */
+  function mayLayAhead(e: ViewerEditEvent): boolean {
+    if (options.ahead === false || shown !== text || stale || preparing || destroyed) return false;
+    if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak' || e.dataTransfer || e.text?.includes('\n')) return false;
+    return !text.slice(e.range.start, e.range.end).includes('\n');
+  }
+
   /** The edit that made `before` the text, laid out here when it leaves
    *  its paragraph on the same lines (#1792): the pages show the text at
    *  once, and the layout asked for next confirms them. */
@@ -219,8 +261,9 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
       const result = forecast.edit(viewer.document, before, { start: head, end: before.length - tail, text: text.slice(head, text.length - tail) });
       if (!result.document) return;
       guessed = true;
+      laidAhead = true;
       shownTurn = turn;
-      show(result.document, text, selection, ahead.length, false);
+      show(result.document, text, selection, ahead.length, false, result.paint);
     } catch {
       // The layout on its way shows the text.
     }
@@ -279,14 +322,30 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
     if (e.defaultPrevented) return;
     if (e.inputType === 'historyUndo') step(history.undo(), 'historyUndo');
     else if (e.inputType === 'historyRedo') step(history.redo(), 'historyRedo');
-    else apply(e, e.composing);
+    else {
+      // The frame that shows the letter is asked for before the letter is
+      // laid out (#1824). A frame the screen begins while this task runs is
+      // then held for it and paints the letter as the task ends; asked for
+      // at the end, as the pages are given the letter, it is the frame
+      // after that one, 16.7 ms later. Not for a key that waits for its
+      // layout whatever its paragraph does (Enter, a join, pages behind the
+      // text): a frame on its way holds the worker's answer back (#1803).
+      const view = mayLayAhead(e) ? container.ownerDocument.defaultView : null;
+      const frame = view ? view.requestAnimationFrame(() => undefined) : 0;
+      laidAhead = false;
+      apply(e, e.composing);
+      if (view && !laidAhead) view.cancelAnimationFrame(frame);
+    }
   });
   const offCaret = viewer.on('caretchange', (e) => {
     if (own) return;
     // Placed on the pages, which may be behind the text.
     selection = e.caret ? carry(e.caret, ahead) : null;
     history.seal();
-    if (shown === text) return;
+    if (shown === text) {
+      ready();
+      return;
+    }
     moved = e.caret;
     own = true;
     viewer.setPendingSelection(selection);

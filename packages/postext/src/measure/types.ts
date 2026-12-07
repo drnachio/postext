@@ -258,15 +258,15 @@ export interface MeasureBlockOptions {
    *  instead of the block's width, until the next entry. A paragraph that
    *  runs on into a column of another width (a one-and-a-half layout with
    *  text in both columns) is broken again this way, with the lines it
-   *  already placed kept by `keepBreaks`. Every breaker honours it. Such a
-   *  measurement is never cached. */
+   *  already placed kept by `keepBreaks`. Every breaker honours it. The steps
+   *  are part of the measurement's cache key. */
   restWidths?: readonly LineWidthStep[];
   /** Lines set short on either side (#627, see {@link LineInsetStep}): the
    *  lines of a paragraph beside a picture that text wraps round. A line
    *  starts past its start inset (its indent after it) and breaks to its
    *  measure less both insets; `VDTLine.bbox.x` and `VDTLine.measure`
-   *  carry them. Every breaker honours it. Such a measurement is never
-   *  cached. */
+   *  carry them. Every breaker honours it. The steps are part of the
+   *  measurement's cache key. */
   lineInsets?: readonly LineInsetStep[];
   /** Knuth-Plass looseness: re-break the paragraph with this many lines more
    *  (column balancing's "run a paragraph long" lever) or fewer — negative —

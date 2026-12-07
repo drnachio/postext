@@ -413,7 +413,10 @@ mantiene senza guardarci dentro. Un’applicazione ospite che costruisce
 documenti interi ottiene lo stesso risultato da un confronto dei contenuti
 (3 ms per 27 pagine); `keep: 'same'` salta quel confronto e `keep: 'none'`
 disegna di nuovo tutte le pagine. `documentchange` dice che ne è stato di
-ogni pagina.
+ogni pagina. Un’applicazione ospite che impagina un paragrafo in anticipo
+con `createLayoutAhead` passa le aree che ne riceve come `paint`: le pagine
+che indicano vengono ridisegnate solo in quelle aree, e le altre restano
+come sono, senza confronto.
 
 ## Pagine affiancate
 

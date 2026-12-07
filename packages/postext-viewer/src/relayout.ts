@@ -2,7 +2,7 @@
  * A new layout in the viewer (#1789): which pages stand, where the view
  * stays, and everything of the new state painted in one pass.
  */
-import { caretAt, caretRect, rangeRects, type TextRange, type TextRect, type VDTDocument } from 'postext';
+import { caretAt, caretRect, rangeRects, type BoundingBox, type TextRange, type TextRect, type VDTDocument } from 'postext';
 import { layoutAnnotations, type AnnotationShape } from 'postext/annotate';
 import type { ViewerState } from './state.js';
 import type { SetDocumentOptions, ViewerDocumentEvent } from './types.js';
@@ -148,11 +148,18 @@ export function applyDocument(s: ViewerState, next: VDTDocument, options: SetDoc
   const kept: number[] = [];
   const repainted: number[] = [];
   let alike: boolean | undefined;
+  // The host says where the document differs (`paint`): the pages it does
+  // not name stand, and none is compared.
+  let areas: Map<number, BoundingBox[]> | null = null;
+  if (options.paint && keep !== 'none' && had === count) {
+    areas = new Map();
+    for (const { pageIndex, box } of options.paint) areas.set(pageIndex, [...(areas.get(pageIndex) ?? []), box]);
+  }
   for (let i = 0; i < Math.min(had, count); i++) {
     const a = before.doc.pages[i]!;
     const b = next.pages[i]!;
     const v = s.views[i]!;
-    const stands = keep !== 'none' && (a === b || (keep === 'equal' && pagesAlike(a, b) && (alike ??= documentsAlike(before.doc, next))));
+    const stands = keep !== 'none' && (a === b || (areas ? !areas.has(i) : keep === 'equal' && pagesAlike(a, b) && (alike ??= documentsAlike(before.doc, next))));
     if (stands) {
       kept.push(i);
       // Its painting is this page's too.
@@ -162,6 +169,11 @@ export function applyDocument(s: ViewerState, next: VDTDocument, options: SetDoc
       v.revision++;
       // The same page asked to be painted again: its painting is stale.
       if (a === b && v.painted === a) v.painted = null;
+      // A painting of the page before is made over in the areas that
+      // changed; one still of a page before that, in those it waited for
+      // as well. Any other change paints the page whole.
+      const named = a !== b ? areas?.get(i) : undefined;
+      v.areas = named && v.painted === a ? named : named && v.areas ? [...v.areas, ...named] : null;
     }
   }
   const added = Array.from({ length: Math.max(0, count - had) }, (_, k) => had + k);

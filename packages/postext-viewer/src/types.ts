@@ -1,7 +1,7 @@
 /**
  * The viewer's options, events and handle (#1764).
  */
-import type { CaretAffinity, CaretLine, RenderPageOptions, TextGeometryOptions, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
+import type { CaretAffinity, CaretLine, LayoutAheadPaint, RenderPageOptions, TextGeometryOptions, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
 import type { Annotation, AnnotationKind, AnnotationLayoutOptions } from 'postext/annotate';
 import type { ViewerEditEvents, ViewerEditing, ViewerEditOptions } from './edit/types.js';
 
@@ -373,6 +373,14 @@ export interface SetDocumentOptions {
    * outside the document (a registered picture, a font that arrived).
    */
   keep?: 'equal' | 'same' | 'none';
+  /**
+   * The areas that changed, for a document that differs from the one shown
+   * in them alone (and in its places in the source): what `createLayoutAhead`
+   * gives with a paragraph laid out ahead. The pages it names are painted
+   * over in those areas, on the painting they have; the others stand, and
+   * none is compared. Not with `keep: 'none'`.
+   */
+  paint?: readonly LayoutAheadPaint[];
 }
 
 /** What a `setDocument` did with the pages, by page index. */

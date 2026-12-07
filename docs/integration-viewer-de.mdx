@@ -413,7 +413,11 @@ Ein Build des Workers mit einem `tapesKey` antwortet für die Seiten, die eine
 behält sie, ohne hineinzusehen. Ein Host, der ganze Dokumente baut, bekommt
 dasselbe Ergebnis aus einem Vergleich der Inhalte (3 ms für 27 Seiten);
 `keep: 'same'` überspringt diesen Vergleich, und `keep: 'none'` malt jede
-Seite neu. `documentchange` sagt, was aus jeder Seite geworden ist.
+Seite neu. `documentchange` sagt, was aus jeder Seite geworden ist. Ein
+Host, der einen Absatz mit `createLayoutAhead` vorab setzt, übergibt die
+Bereiche, die er davon bekommt, als `paint`: Die Seiten, die sie nennen,
+werden nur in diesen Bereichen neu gemalt, und die anderen bleiben ohne
+Vergleich stehen.
 
 ## Doppelseiten
 

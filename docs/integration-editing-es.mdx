@@ -571,21 +571,25 @@ Medidos en Chrome 158 en un Apple M4, con las comprobaciones del repositorio
       <td>28,0 ms y 24,0 ms de mediana</td>
     </tr>
     <tr>
-      <td>El editor de páginas, de una tecla al fotograma que muestra su letra, en un capítulo de 27 páginas: las teclas maquetadas por adelantado (197 de 200)</td>
-      <td>8,3 ms de mediana, 19,6 ms en el percentil 95</td>
+      <td>El editor de páginas, de una tecla al fotograma que muestra su letra, en un capítulo de 27 páginas: las teclas maquetadas por adelantado (194 de 200)</td>
+      <td>8,3 ms de mediana, 15,9 ms en el percentil 95</td>
     </tr>
     <tr>
-      <td>Lo mismo para las teclas que esperaron al worker (3 de 200)</td>
-      <td>44,3 ms de mediana, 50,5 ms en el percentil 95</td>
+      <td>Lo mismo para las teclas que esperaron al worker (6 de 200)</td>
+      <td>32,4 ms de mediana, 59,8 ms en el percentil 95</td>
     </tr>
     <tr>
       <td>Lo mismo para todas las teclas con <code>ahead: false</code></td>
       <td>22,5 ms de mediana, 37,9 ms en el percentil 95</td>
     </tr>
+    <tr>
+      <td>El editor de páginas, de una tecla al fotograma que muestra su letra, en un reportaje de cinco páginas compuestas (todas las teclas esperan al worker)</td>
+      <td>27,9 ms de mediana, 41,6 ms en el percentil 95</td>
+    </tr>
   </tbody>
 </table>
 
-Las tres últimas filas son 200 caracteres tecleados a quince por segundo con
+Las cuatro últimas filas son 200 caracteres tecleados a quince por segundo con
 eventos de teclado reales, en una pantalla de 60 Hz: no se perdió ninguno, y
 ningún fotograma mostró el cursor lejos de la última letra tecleada.
 

@@ -411,6 +411,10 @@ conserva sin mirar dentro. Un sistema que construye documentos enteros
 obtiene el mismo resultado con una comparación de contenidos (3 ms para 27
 páginas); `keep: 'same'` se salta esa comparación y `keep: 'none'` vuelve a
 pintar todas las páginas. `documentchange` dice qué ha sido de cada página.
+Un sistema que maqueta un párrafo por adelantado con `createLayoutAhead`
+pasa las áreas que este devuelve como `paint`: las páginas que nombran se
+repintan solo en esas áreas, y las demás se quedan como están, sin
+comparación.
 
 ## Páginas enfrentadas
 

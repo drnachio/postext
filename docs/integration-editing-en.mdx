@@ -545,21 +545,25 @@ Measured in Chrome 158 on an Apple M4, with the checks of the repository
       <td>28.0 ms and 24.0 ms at the median</td>
     </tr>
     <tr>
-      <td>The page editor, from a key to the frame that shows its letter, on a 27-page chapter: the keys laid out ahead (197 of 200)</td>
-      <td>8.3 ms at the median, 19.6 ms at the 95th percentile</td>
+      <td>The page editor, from a key to the frame that shows its letter, on a 27-page chapter: the keys laid out ahead (194 of 200)</td>
+      <td>8.3 ms at the median, 15.9 ms at the 95th percentile</td>
     </tr>
     <tr>
-      <td>The same for the keys that waited for the worker (3 of 200)</td>
-      <td>44.3 ms at the median, 50.5 ms at the 95th percentile</td>
+      <td>The same for the keys that waited for the worker (6 of 200)</td>
+      <td>32.4 ms at the median, 59.8 ms at the 95th percentile</td>
     </tr>
     <tr>
       <td>The same for every key with <code>ahead: false</code></td>
       <td>22.5 ms at the median, 37.9 ms at the 95th percentile</td>
     </tr>
+    <tr>
+      <td>The page editor, from a key to the frame that shows its letter, on a feature of five composed pages (every key waits for the worker)</td>
+      <td>27.9 ms at the median, 41.6 ms at the 95th percentile</td>
+    </tr>
   </tbody>
 </table>
 
-The last three rows are 200 characters typed at fifteen a second with real
+The last four rows are 200 characters typed at fifteen a second with real
 key events, on a 60 Hz screen: none was lost, and no frame showed the caret
 away from the last letter typed.
 

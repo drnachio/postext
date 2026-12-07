@@ -578,21 +578,25 @@ Misurati in Chrome 158 su un Apple M4, con le verifiche del repository
       <td>28,0 ms e 24,0 ms di mediana</td>
     </tr>
     <tr>
-      <td>L’editor di pagina, da un tasto al frame che ne mostra la lettera, su un capitolo di 27 pagine: i tasti impaginati in anticipo (197 su 200)</td>
-      <td>8,3 ms di mediana, 19,6 ms al 95º percentile</td>
+      <td>L’editor di pagina, da un tasto al frame che ne mostra la lettera, su un capitolo di 27 pagine: i tasti impaginati in anticipo (194 su 200)</td>
+      <td>8,3 ms di mediana, 15,9 ms al 95º percentile</td>
     </tr>
     <tr>
-      <td>Lo stesso per i tasti che hanno aspettato il worker (3 su 200)</td>
-      <td>44,3 ms di mediana, 50,5 ms al 95º percentile</td>
+      <td>Lo stesso per i tasti che hanno aspettato il worker (6 su 200)</td>
+      <td>32,4 ms di mediana, 59,8 ms al 95º percentile</td>
     </tr>
     <tr>
       <td>Lo stesso per tutti i tasti con <code>ahead: false</code></td>
       <td>22,5 ms di mediana, 37,9 ms al 95º percentile</td>
     </tr>
+    <tr>
+      <td>L’editor di pagina, da un tasto al frame che ne mostra la lettera, su un servizio di cinque pagine composte (tutti i tasti aspettano il worker)</td>
+      <td>27,9 ms di mediana, 41,6 ms al 95º percentile</td>
+    </tr>
   </tbody>
 </table>
 
-Le ultime tre righe sono 200 caratteri digitati al ritmo di quindici al
+Le ultime quattro righe sono 200 caratteri digitati al ritmo di quindici al
 secondo con veri eventi di tastiera, su uno schermo a 60 Hz: nessuno è
 andato perso, e nessun frame ha mostrato il cursore lontano dall’ultima
 lettera digitata.
