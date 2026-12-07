@@ -2,7 +2,7 @@
 // of the whole chapter against one that starts from the tapes of the build
 // before, at places through the chapter.
 import { buildDocument, createLayoutAhead, createLayoutTapes, createMeasurementCache, type LayoutTapes, type VDTDocument } from 'postext';
-import { config, markdown, query, resources } from './keysBook.js';
+import { config, markdown, query, resources } from '../keysBook.js';
 
 const content = { resources, editing: true };
 const cache = createMeasurementCache();

@@ -1,7 +1,7 @@
 // Whole builds of Enter and the join on the page's thread (#1847), in
 // headless Chrome, on one chapter: `aheadWhole.html` opens it as
 // `keysBook.ts` does (`book`, `chapter`, `locale` in the query).
-//   node e2e/aheadWhole.mjs '<query>' [profile]
+//   node e2e/bench/aheadWhole.mjs '<query>' [profile]
 // Query modes: none, a whole build against one with tapes (`createLayoutTapes`)
 // after Enter and the join at a place on each page; `ahead=1`,
 // `createLayoutAhead().edit` timed for each and the keys within the 14 ms
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer-core';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(here, '../../..');
+const root = path.resolve(here, '../../../..');
 const q = process.argv[2] || 'book=bundles/postext-guide.postext&chapter=4&locale=en';
 const server = await createServer({ root: here, logLevel: 'error', define: { __PRESETS__: JSON.stringify(path.join(root, 'apps/web/public/presets')) }, server: { port: 0, fs: { allow: [root] } } });
 await server.listen();
