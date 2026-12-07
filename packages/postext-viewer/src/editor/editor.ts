@@ -237,13 +237,12 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
   /** The edit being applied was laid out ahead and shown. */
   let laidAhead = false;
 
-  /** Whether `e` is of the kind that is laid out ahead where its paragraph
-   *  keeps its lines: text put in or taken out inside one line of the
-   *  source, on pages that show the text. */
+  /** Whether `e` is of the kind that may be laid out ahead, on pages that
+   *  show the text: a key typed or taken back, Enter and the key that joins
+   *  two paragraphs included (#1843); not what is pasted or dropped. */
   function mayLayAhead(e: ViewerEditEvent): boolean {
     if (options.ahead === false || shown !== text || stale || preparing || destroyed) return false;
-    if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak' || e.dataTransfer || e.text?.includes('\n')) return false;
-    return !text.slice(e.range.start, e.range.end).includes('\n');
+    return !e.dataTransfer;
   }
 
   /** The edit that made `before` the text, laid out here when it leaves
@@ -328,8 +327,9 @@ export async function createPageEditor(container: HTMLElement, options: PageEdit
       // then held for it and paints the letter as the task ends; asked for
       // at the end, as the pages are given the letter, it is the frame
       // after that one, 16.7 ms later. Not for a key that waits for its
-      // layout whatever its paragraph does (Enter, a join, pages behind the
-      // text): a frame on its way holds the worker's answer back (#1803).
+      // layout whatever its paragraph does (a paste, pages behind the
+      // text): a frame on its way holds the worker's answer back (#1803);
+      // and cancelled when the key was not laid out ahead.
       const view = mayLayAhead(e) ? container.ownerDocument.defaultView : null;
       const frame = view ? view.requestAnimationFrame(() => undefined) : 0;
       laidAhead = false;
