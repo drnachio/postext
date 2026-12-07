@@ -496,9 +496,9 @@ capitolo viene costruito intero nel thread della pagina, come lo costruirà
 il worker, quando quella build sta in un budget di tempo (14 ms per
 impostazione predefinita, così la build e il suo disegno cadono nel frame
 del tasto). Ogni build intera viene cronometrata, le prime mentre la pagina
-è inattiva, e la successiva si fa solo quando la parte lenta delle ultime
-(il tempo per pagina, moltiplicato per le pagine del capitolo) sta nel
-budget. Un tasto la cui build non ci starebbe, e che la sua colonna non può
+è inattiva, e la successiva si fa solo quando la mediana delle ultime (il
+tempo per pagina, moltiplicato per le pagine del capitolo) sta nel budget.
+Un tasto la cui build non ci starebbe, e che la sua colonna non può
 accogliere, viene rifiutato prima di impaginare qualsiasi cosa, e aspetta il
 worker come farebbe senza la previsione. Vengono ridisegnate solo le pagine
 che differiscono da quelle mostrate, così l’impaginazione dello stesso testo
@@ -629,7 +629,12 @@ impaginato da `markdown` e una sua modifica, e restituisce
 `{ document, markdown, paint }` oppure `{ document: null, refused }`, con
 `whole: true` quando il capitolo è stato costruito intero. Il documento
 restituito condivide ogni pagina, blocco e riga che la modifica non ha
-spostato.
+spostato. `ahead.declines(document, markdown, edit)` restituisce il motivo
+per cui la modifica verrebbe rifiutata quando basta il documento a dirlo,
+senza impaginare nulla, oppure `undefined`: un’applicazione ospite che
+chiede un frame prima dell’impaginazione di un tasto non ne chiede nessuno
+per un tasto che aspetta la build, perché un frame in arrivo trattiene la
+risposta del worker.
 
 ## Salvataggio
 
@@ -771,12 +776,16 @@ Misurati in Chrome 158 su un Apple M4, con le verifiche del repository
       <td>28,0 ms e 24,0 ms di mediana</td>
     </tr>
     <tr>
-      <td>L’editor di pagina, Invio e il Backspace che riunisce i due paragrafi, impaginati in anticipo, sul capitolo di 7 pagine (60 per ciascuno, in cinque punti), dal tasto alle pagine disegnate</td>
-      <td>13,2 ms e 14,3 ms di mediana, 21,3 ms e 19,9 ms al 95º percentile (15,2 e 16,2, 28,8 e 26,6 quando aspettano il worker)</td>
+      <td>L’editor di pagina, Invio e il Backspace che riunisce i due paragrafi, impaginati in anticipo con il budget predefinito, sul capitolo di 7 pagine (60 per ciascuno in cinque punti, di cui 58 e 57 impaginati in anticipo), dal tasto alle pagine disegnate</td>
+      <td>21,9 ms e 24,0 ms di mediana, 38,8 ms e 34,1 ms al 95º percentile (28,4 e 28,7, 41,7 e 35,1 quando ciascuno aspetta il worker)</td>
     </tr>
     <tr>
-      <td>Gli stessi due tasti su un servizio di cinque pagine composte</td>
-      <td>21,6 ms e 21,6 ms di mediana (33,1 e 33,9 quando aspettano il worker)</td>
+      <td>Gli stessi due tasti su un capitolo di 4 pagine della guida impaginato su pagine composte (27 e 33 su 40 impaginati in anticipo)</td>
+      <td>23,6 ms e 22,3 ms di mediana (30,8 e 28,5 quando ciascuno aspetta il worker)</td>
+    </tr>
+    <tr>
+      <td>Gli stessi due tasti su un servizio di cinque pagine composte, la cui build intera supera il budget: ciascuno aspetta il worker</td>
+      <td>36,9 ms e 40,1 ms di mediana (38,2 e 38,0 senza previsione)</td>
     </tr>
     <tr>
       <td>L’editor di pagina, da un tasto al frame che ne mostra la lettera, su un capitolo di 27 pagine: i tasti impaginati in anticipo (194 su 200)</td>

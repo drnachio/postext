@@ -491,9 +491,9 @@ pàgina següent, o en tornarien, el capítol es maqueta sencer al fil de la
 pàgina, com ho farà el worker, quan aquest `build` cap en un pressupost de
 temps (14 ms per defecte, perquè el `build` i el pintat caiguin al fotograma
 de la tecla). Cada `build` sencer es cronometra, els primers mentre la
-pàgina està desocupada, i el següent només es fa quan la part lenta dels
-últims (el temps per pàgina, multiplicat per les pàgines del capítol) cap en
-el pressupost. Una tecla el `build` de la qual no hi cabria, i que la seva
+pàgina està desocupada, i el següent només es fa quan la mediana dels últims
+(el temps per pàgina, multiplicat per les pàgines del capítol) cap en el
+pressupost. Una tecla el `build` de la qual no hi cabria, i que la seva
 columna no pot encabir, es rebutja abans de maquetar res, i espera el worker
 com ho faria sense la previsió. Només es tornen a pintar les pàgines que
 difereixen de les que es mostren, així que la maquetació del mateix text al
@@ -622,7 +622,11 @@ maquetat a partir de `markdown` i una edició d'aquest text, i respon
 `{ document, markdown, paint }` o `{ document: null, refused }`, amb
 `whole: true` quan el capítol s'ha maquetat sencer. El document que respon
 comparteix totes les pàgines, els blocs i les línies que l'edició no ha
-mogut.
+mogut. `ahead.declines(document, markdown, edit)` respon la raó per la qual
+es rebutjaria l'edició quan el document tot sol ja la diu, sense maquetar
+res, o `undefined`: un sistema que demana un fotograma abans de la
+maquetació d'una tecla no en demana cap per a una tecla que espera el
+`build`, perquè un fotograma en camí reté la resposta del worker.
 
 ## Desar
 
@@ -760,12 +764,16 @@ Mesurats amb Chrome 158 en un Apple M4, amb les comprovacions del repositori
       <td>28,0 ms i 24,0 ms de mediana</td>
     </tr>
     <tr>
-      <td>L'editor de pàgines, Retorn i el Retrocés que torna a unir els dos paràgrafs, maquetats per endavant, al capítol de 7 pàgines (60 de cada, en cinc llocs), des de la tecla fins a les pàgines pintades</td>
-      <td>13,2 ms i 14,3 ms de mediana, 21,3 ms i 19,9 ms al percentil 95 (15,2 i 16,2, 28,8 i 26,6 quan esperen el worker)</td>
+      <td>L'editor de pàgines, Retorn i el Retrocés que torna a unir els dos paràgrafs, maquetats per endavant amb el pressupost per defecte, al capítol de 7 pàgines (60 de cada en cinc llocs, 58 i 57 d'ells maquetats per endavant), des de la tecla fins a les pàgines pintades</td>
+      <td>21,9 ms i 24,0 ms de mediana, 38,8 ms i 34,1 ms al percentil 95 (28,4 i 28,7, 41,7 i 35,1 quan totes esperen el worker)</td>
     </tr>
     <tr>
-      <td>Les mateixes dues tecles en un reportatge de cinc pàgines compostes</td>
-      <td>21,6 ms i 21,6 ms de mediana (33,1 i 33,9 quan esperen el worker)</td>
+      <td>Les mateixes dues tecles en un capítol de 4 pàgines de la guia maquetat en pàgines compostes (27 i 33 de 40 maquetades per endavant)</td>
+      <td>23,6 ms i 22,3 ms de mediana (30,8 i 28,5 quan totes esperen el worker)</td>
+    </tr>
+    <tr>
+      <td>Les mateixes dues tecles en un reportatge de cinc pàgines compostes, el <code>build</code> sencer del qual triga més que el pressupost: totes esperen el worker</td>
+      <td>36,9 ms i 40,1 ms de mediana (38,2 i 38,0 sense previsió)</td>
     </tr>
     <tr>
       <td>L'editor de pàgines, des d'una tecla fins al fotograma que en mostra la lletra, en un capítol de 27 pàgines: les tecles maquetades per endavant (194 de 200)</td>

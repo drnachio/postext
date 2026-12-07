@@ -482,7 +482,7 @@ or page, or come back from it, the chapter is built whole on the page's
 thread, as the worker will build it, when that build fits a budget of time
 (14 ms by default, so that the build and its painting fall in the frame of
 the key). Each whole build is timed, the first ones while the page is idle,
-and the next is made only when the slow end of the last few (the time per
+and the next is made only when the median of the last few (the time per
 page, times the chapter's pages) fits the budget. A key whose build would not
 fit, and that its column cannot take, is refused before anything is laid out,
 and waits for the worker as it would without the forecast. Only the pages
@@ -609,6 +609,11 @@ laid out from `markdown` and an edit of it, and answers
 `{ document, markdown, paint }` or `{ document: null, refused }`, with
 `whole: true` when the chapter was built whole. The
 document answered shares every page, block and line the edit did not move.
+`ahead.declines(document, markdown, edit)` answers the reason the edit
+would be refused when the document alone tells it, without laying anything
+out, or `undefined`: a host that asks for a frame before a key's layout asks
+for none for a key that waits for the build, since a frame on its way holds
+the worker's answer back.
 
 ## Saving
 
@@ -744,12 +749,16 @@ Measured in Chrome 158 on an Apple M4, with the checks of the repository
       <td>28.0 ms and 24.0 ms at the median</td>
     </tr>
     <tr>
-      <td>The page editor, Enter and the Backspace that joins the two paragraphs again laid out ahead, on the 7-page chapter (60 of each, at five places), from the key to the pages painted</td>
-      <td>13.2 ms and 14.3 ms at the median, 21.3 ms and 19.9 ms at the 95th percentile (15.2 and 16.2, 28.8 and 26.6 when they wait for the worker)</td>
+      <td>The page editor, Enter and the Backspace that joins the two paragraphs again laid out ahead with the default budget, on the 7-page chapter (60 of each at five places, 58 and 57 of them laid out ahead), from the key to the pages painted</td>
+      <td>21.9 ms and 24.0 ms at the median, 38.8 ms and 34.1 ms at the 95th percentile (28.4 and 28.7, 41.7 and 35.1 when every one waits for the worker)</td>
     </tr>
     <tr>
-      <td>The same two keys on a feature of five composed pages</td>
-      <td>21.6 ms and 21.6 ms at the median (33.1 and 33.9 when they wait for the worker)</td>
+      <td>The same two keys on a 4-page chapter of the guide set on composed pages (27 and 33 of 40 laid out ahead)</td>
+      <td>23.6 ms and 22.3 ms at the median (30.8 and 28.5 when every one waits for the worker)</td>
+    </tr>
+    <tr>
+      <td>The same two keys on a feature of five composed pages, whose whole build takes longer than the budget: every one waits for the worker</td>
+      <td>36.9 ms and 40.1 ms at the median (38.2 and 38.0 without a forecast)</td>
     </tr>
     <tr>
       <td>The page editor, from a key to the frame that shows its letter, on a 27-page chapter: the keys laid out ahead (194 of 200)</td>

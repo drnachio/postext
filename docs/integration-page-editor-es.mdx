@@ -489,7 +489,7 @@ compila entero en el hilo de la página, como lo compilará el worker, cuando
 esa compilación cabe en un presupuesto de tiempo (14 ms por defecto, para
 que la compilación y su pintado caigan en el fotograma de la tecla). Cada
 compilación entera se cronometra, las primeras mientras la página está
-ociosa, y la siguiente solo se hace cuando la parte lenta de las últimas (el
+ociosa, y la siguiente solo se hace cuando la mediana de las últimas (el
 tiempo por página, multiplicado por las páginas del capítulo) cabe en el
 presupuesto. Una tecla cuya compilación no cabría, y que su columna no puede
 asumir, se rechaza antes de maquetar nada, y espera al worker como lo haría
@@ -621,7 +621,11 @@ maquetado a partir de `markdown` y una edición de este, y devuelve
 `{ document, markdown, paint }` o `{ document: null, refused }`, con
 `whole: true` cuando el capítulo se compiló entero. El documento que
 devuelve comparte todas las páginas, bloques y líneas que la edición no ha
-movido.
+movido. `ahead.declines(document, markdown, edit)` devuelve la razón por la
+que se rechazaría la edición cuando el documento basta para saberla, sin
+maquetar nada, o `undefined`: un sistema que pide un fotograma antes de la
+maquetación de una tecla no pide ninguno para una tecla que espera a la
+compilación, porque un fotograma en camino retiene la respuesta del worker.
 
 ## Guardar
 
@@ -760,12 +764,16 @@ Medidos en Chrome 158 en un Apple M4, con las comprobaciones del repositorio
       <td>28,0 ms y 24,0 ms de mediana</td>
     </tr>
     <tr>
-      <td>El editor de páginas, Intro y el Retroceso que vuelve a unir los dos párrafos, maquetados por adelantado, en el capítulo de 7 páginas (60 de cada uno, en cinco lugares), de la tecla a las páginas pintadas</td>
-      <td>13,2 ms y 14,3 ms de mediana, 21,3 ms y 19,9 ms en el percentil 95 (15,2 y 16,2, 28,8 y 26,6 cuando esperan al worker)</td>
+      <td>El editor de páginas, Intro y el Retroceso que vuelve a unir los dos párrafos, maquetados por adelantado con el presupuesto por defecto, en el capítulo de 7 páginas (60 de cada uno en cinco lugares, 58 y 57 de ellos maquetados por adelantado), de la tecla a las páginas pintadas</td>
+      <td>21,9 ms y 24,0 ms de mediana, 38,8 ms y 34,1 ms en el percentil 95 (28,4 y 28,7, 41,7 y 35,1 cuando todas esperan al worker)</td>
     </tr>
     <tr>
-      <td>Las mismas dos teclas en un reportaje de cinco páginas compuestas</td>
-      <td>21,6 ms y 21,6 ms de mediana (33,1 y 33,9 cuando esperan al worker)</td>
+      <td>Las mismas dos teclas en un capítulo de 4 páginas de la guía maquetado en páginas compuestas (27 y 33 de 40 maquetadas por adelantado)</td>
+      <td>23,6 ms y 22,3 ms de mediana (30,8 y 28,5 cuando todas esperan al worker)</td>
+    </tr>
+    <tr>
+      <td>Las mismas dos teclas en un reportaje de cinco páginas compuestas, cuya compilación entera tarda más que el presupuesto: todas esperan al worker</td>
+      <td>36,9 ms y 40,1 ms de mediana (38,2 y 38,0 sin previsión)</td>
     </tr>
     <tr>
       <td>El editor de páginas, de una tecla al fotograma que muestra su letra, en un capítulo de 27 páginas: las teclas maquetadas por adelantado (194 de 200)</td>
