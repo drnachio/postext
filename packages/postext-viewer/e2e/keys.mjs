@@ -159,7 +159,7 @@ async function breaksOn({ book, chapter, locale }, everyTick) {
     if (ks.length === 0) return;
     const built = ks.filter((k) => k.workerMs !== undefined);
     const within = ks.filter((k) => k.screen <= 2 * interval + 0.5).length;
-    console.log(`    ${label}: key to the pages painted ${line(ks.map((k) => k.painted))}; on the screen ${line(ks.map((k) => k.screen))}, ${within} of ${ks.length} within two frames; the build ${line(built.map((k) => k.workerMs))} in ${line(built.map((k) => k.passes)).replace(/ ms$/, '')} passes, ${(built.reduce((a, k) => a + (k.pagesSent ?? k.pages), 0) / Math.max(1, built.length)).toFixed(1)} of ${pages} pages crossing, with the page ${line(built.map((k) => k.back))} after the key`);
+    console.log(`    ${label}: ${ks.filter((k) => k.early).length} of ${ks.length} shown ahead of their layout; key to the pages painted ${line(ks.map((k) => k.painted))}; on the screen ${line(ks.map((k) => k.screen))}, ${within} of ${ks.length} within two frames; the build ${line(built.map((k) => k.workerMs))} in ${line(built.map((k) => k.passes)).replace(/ ms$/, '')} passes, ${(built.reduce((a, k) => a + (k.pagesSent ?? k.pages), 0) / Math.max(1, built.length)).toFixed(1)} of ${pages} pages crossing, with the page ${line(built.map((k) => k.back))} after the key`);
   };
   console.log(`  ${book}, ${chapter}, ${pages} pages: Enter and the key that joins again, ${breaks} of each at a place${everyTick ? ', on a page that asks for a frame every tick' : ''}${writes ? `, on a page that writes to its DOM on \`${writes}\`` : ''} (a frame is ${ms(interval)} ms):`);
   for (const t of taken) {

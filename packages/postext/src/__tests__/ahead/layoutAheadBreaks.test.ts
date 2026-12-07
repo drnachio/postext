@@ -126,3 +126,17 @@ describe('Enter in a numbered list', () => {
     expectBuilt(result.document!, build(markdown.slice(0, at) + edit.text + markdown.slice(at), config, true));
   });
 });
+
+describe('a line break in a paragraph (Shift+Enter)', () => {
+  it('gives the document the build gives', () => {
+    const { a, long, b, config } = JUSTIFIED;
+    const markdown = `${a}\n\n${long}\n\n${long}\n\n${b}`;
+    const doc = build(markdown, config, true);
+    const ahead = createLayoutAhead({ content: { editing: true }, config, wholePages: 0 });
+    const at = markdown.indexOf(long) + 40;
+    const edit = { start: at, end: at, text: '\\\n' };
+    const result = ahead.edit(doc, markdown, edit);
+    expect(result.refused).toBeUndefined();
+    expectBuilt(result.document!, build(markdown.slice(0, at) + edit.text + markdown.slice(at), config, true));
+  });
+});
