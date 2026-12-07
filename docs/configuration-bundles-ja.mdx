@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '.postextバンドル',
   description: 'コードから.postextファイルを開き、組み、描画し、作成する方法。多言語のバンドル、古いバージョンが書き出したファイル、低レベルのAPI',
   lang: 'ja',
-  lastUpdated: '2026-11-27',
+  lastUpdated: '2026-12-07',
   readingTime: '29分',
   order: 24,
   parent: 'configuration',
@@ -261,7 +261,7 @@ const { bytes, manifest, warnings } = await createBundle({
 - `.woff`のフェイス（PDFバックエンドが埋め込めないため）
 - `redistributable: false`が付いたファミリー（`fallback`を指定している場合、その`fonts`項目は、その名前だけでファイルなしのまま残ります。postext 1.42以降）
 
-ブラウザーでは、`bytes`をダウンロードリンクに渡します：`URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`。Nodeでは`fs.writeFile`で書き込みます。`createBundle`と`openBundle`にDOMは不要です。配布物のモジュールパスには拡張子がないので、バンドラーを使わない素のNodeではresolveフックが必要です。リポジトリーの`docs/examples/open-bundle/build-sample.mjs`に、数行で書いた例があります。
+ブラウザーでは、`bytes`をダウンロードリンクに渡します：`URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`。Nodeでは`fs.writeFile`で書き込みます。`createBundle`と`openBundle`にDOMは不要です。素のNodeは、バンドラーもresolveフックも使わずに配布物をそのままインポートできます（postext 1.52以降、モジュールパスは`.js`で終わります）。リポジトリーの`docs/examples/open-bundle/build-sample.mjs`は、この方法でバンドルを作ります。
 
 ### 多言語のバンドル
 

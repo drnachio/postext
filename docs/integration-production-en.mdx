@@ -1,0 +1,472 @@
+{/* docs/integration-production-en.mdx */}
+
+export const metadata = {
+  title: 'Integration: production',
+  sidebarTitle: 'Production',
+  description: 'What a host needs before it ships Postext: measured timings for painting, layout and keys, memory of the painted pages and of the picture cache, a content security policy (nonce, worker-src blob:, wasm-unsafe-eval), what untrusted Markdown can and cannot do, an accessibility checklist, labels, right-to-left and vertical pages, releases on npm and JSR with configVersion and migrateConfig, Chrome-driven tests and a troubleshooting table',
+  lang: 'en',
+  lastUpdated: '2026-12-07',
+  readingTime: '23 min',
+  order: 68,
+  parent: 'integration',
+  plainSummary: "This page is a checklist for developers before they put Postext in front of real users. It gives the times measured for showing and changing pages, and how much memory the pages take. It explains which security rules a web site needs and why a document written by a stranger cannot run code. It lists what the page viewer does for people who use a keyboard or a screen reader, and what the site must add. It ends with how new versions come out, how to test a site that uses Postext, and what to do when pages look wrong.",
+};
+
+# Production
+
+**A host that ships Postext has to plan for the time a layout takes, the memory painted pages hold, the page's content security policy, the people who read with a keyboard or a screen reader, and the releases it takes later. This page gives the numbers and the rules for each, and a table of problems with their causes.**
+
+The numbers come from the repository's own measures. Each one says where it was measured. A host's pages, fonts and machines will give other numbers, so measure the host's own books with the same checks (see [Testing](#testing)).
+
+## Performance
+
+Three costs decide how a host feels: the layout (Markdown to pages), the painting (pages to pixels) and, while a person writes on the page, the time from a key to the frame that shows its letter.
+
+<table>
+  <thead>
+    <tr>
+      <th>What</th>
+      <th>Measured</th>
+      <th>Where</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Painting one changed page in the viewer</td>
+      <td>1.1 ms</td>
+      <td>Chrome 158, Apple M4, the viewer's checks (<code>packages/postext-viewer/e2e</code>), a 27-page chapter</td>
+    </tr>
+    <tr>
+      <td><code>setDocument</code> with one page changed in a 27-page chapter, without the painting</td>
+      <td>0.7 ms (the checks fail above 2 ms)</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <td>Comparing 27 whole pages, for a host that builds whole documents</td>
+      <td>3.0 ms</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <td>Layout in the worker after a key, chapters of 5, 7 and 39 pages</td>
+      <td>20 ms; 19 to 32 ms; 83 to 110 ms</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <td>Page editor, a key to the frame that shows its letter, 27-page chapter, keys laid out ahead (194 of 200)</td>
+      <td>8.3 ms median, 15.9 ms at the 95th percentile</td>
+      <td>Same, 200 characters at fifteen a second on a 60 Hz screen</td>
+    </tr>
+    <tr>
+      <td>The same, keys that waited for the worker (6 of 200)</td>
+      <td>32.4 ms median, 59.8 ms at the 95th percentile</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <td>The same with <code>ahead: false</code></td>
+      <td>22.5 ms median, 37.9 ms at the 95th percentile</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <td>Page editor on five composed pages, where every key waits for the worker</td>
+      <td>27.9 ms median, 41.6 ms at the 95th percentile</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <td>Page editor, Enter and the key that joins the paragraphs again, 4-page and 27-page chapters</td>
+      <td>6.7 and 6.0 ms; 25.1 and 23.8 ms (medians)</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <td>The forecast of the lines a paragraph will take, laid out ahead of the worker</td>
+      <td>0.8 to 3.5 ms median in Bun; 3.1 ms median in Chrome with the painting of the area, 27 pages</td>
+      <td>The showcase books, issue #1792</td>
+    </tr>
+    <tr>
+      <td>Comparing a configuration with the one resolved before (one <code>JSON.stringify</code> per build)</td>
+      <td>0.1 ms for 55 KB; 1.5 ms for 240 KB</td>
+      <td><a href="/en/docs/configuration-programmatic-usage#global-state-shared-in-one-page">Global state shared in one page</a></td>
+    </tr>
+    <tr>
+      <td>The WebAssembly line breaker against the TypeScript one</td>
+      <td>A whole book about 15 % faster</td>
+      <td><a href="/en/docs/configuration-programmatic-usage#the-line-breaker-webassembly">The line breaker</a></td>
+    </tr>
+    <tr>
+      <td>The command line</td>
+      <td>Starts in a few hundredths of a second; a 140-page illustrated novel, about 10 s</td>
+      <td><a href="/en/docs/command-line">Command line</a></td>
+    </tr>
+  </tbody>
+</table>
+
+The full table of the page editor, with the chapters it was measured on, is in [The page editor › Timings](/en/docs/integration-page-editor#timings). `node e2e/keys.mjs` in `packages/postext-viewer` runs the key measures again, and the `layout-timing` workflow runs them on every pull request of the repository.
+
+What these numbers mean for a host:
+
+- **Lay out the chapter, not the book, while a person works.** Layout time grows with the length of what is laid out: 20 ms for 5 pages, 83 to 110 ms for 39. Each chapter of a book is laid out with the `continuation` and `outline` of the book (see [Chapters of a book](/en/docs/integration-books#chapters-of-a-book)). Leaving the `outline` out of an editing build costs a pass for the chapter's contents on every key: 4 passes against 3 on an eight-page chapter of the guide (#1813).
+- **Lay out in a worker.** A layout of 100 ms on the page's thread is a frame the person sees drop. `createLayoutWorker` keeps the page responsive, and a `tapesKey` lets each build start from the one before (see [Layout in a worker](/en/docs/integration-books#layout-in-a-worker)).
+- **Keep the page still while a person types.** A page that asks for a frame on every refresh of the screen (a `requestAnimationFrame` loop, a running CSS animation) makes Chrome hold the worker's answer until the next frame: Enter, waiting for the worker, took 28.0 ms against 6.7 ms on a still page. The viewer's caret blinks with a timer for this reason; with a CSS animation the same Enter took 28.2 ms against 9.6 ms (#1803).
+- **Write to the host's DOM on `layout`, not on `change`.** A host's own DOM write in the page editor's `change` event cost 5 to 10 ms at the median and 7 to 18 ms at the 95th percentile in the measures of #1824; written in `layout`, it is painted in the frame of the pages.
+- **Keep the configuration object.** A build compares the configuration with its text, so a configuration changed in place is resolved again. A host that rebuilds the object for every build pays the resolution every time.
+- **Allow the line breaker.** A content security policy without `'wasm-unsafe-eval'` sends every paragraph to the TypeScript breaker. The pages are the same; the layout is slower.
+
+## Memory
+
+**Painted pages.** The viewer paints the pages in view and `overscan` pages on each side (2 by default). Each painted page holds two canvases the size it is shown at, times the screen's pixel ratio: one for the page, one for the marks, the selection and the host's `paint` layers. A canvas costs 4 bytes per device pixel:
+
+```text
+page canvas  = (shown width × pixel ratio) × (shown height × pixel ratio) × 4 bytes
+marks canvas = the same size
+painted pages = pages in view + 2 × overscan
+```
+
+A page shown 800 by 1,130 CSS px on a screen with a pixel ratio of 2 has two canvases of 1,600 by 2,260 device px, about 14.5 MB each. Two pages in view with `overscan: 2` paint six pages: about 170 MB. The cost grows with the square of the zoom. A page that leaves the painted window gives its canvases back (they are set to 0 by 0), with whatever the host's layers mounted on it. A new layout paints each changed page on a spare canvas and swaps it in, so while a page is painted again it briefly holds one more canvas. The length of the book does not count: a 600-page book in the viewer holds as much canvas memory as a 6-page chapter. See [The page viewer](/en/docs/integration-viewer) for the painting window.
+
+To spend less:
+
+- `overscan: 1` or `0`. A page scrolled into view is then painted when it arrives, and a fast scroll can show it blank for a frame. `setOptions({ overscan })` changes it on a live viewer.
+- A lower `maxZoom` (8 by default). At zoom 8 a page is 64 times the canvas it is at zoom 1.
+- Browsers limit the size of one canvas and the canvas memory of a tab, and the limits differ between browsers and devices. Test the highest zoom the host offers on the smallest device it supports.
+
+**Pictures.** The canvas painter keeps scaled copies of the pictures it draws in a cache of about 256 MB, shared by every page and viewer of the JavaScript realm. One scaled copy may take at most a quarter of the cache, and a picture over 8,192 device px on a side is drawn without a copy. The decoded pictures themselves stay registered until the host lets them go: `unregisterResourceImage(fileId)` for one, `clearResourceImages()` for all, when the host closes a book. `bundleImageUrl` makes object URLs, which the host frees with its `revoke()`.
+
+**The worker.** The layout worker keeps the last 8 documents built, by `cacheKey`, so that a chapter opened again costs no layout; a change of fonts empties them. It keeps one set of tapes, for the last `tapesKey`. A chapter of fewer than 24 pages is laid out without tapes, since recording them costs more than it saves there. `dispose()` ends the worker and frees all of it.
+
+**Long books in Node.** `buildBundle` keeps every chapter's document until the writers are done. For a long book on a small server, run the command line, or write one chapter at a time where the output allows it (page images, a check per chapter).
+
+## Security
+
+### What the viewer adds to the page
+
+The viewer adds one `<style id="postext-viewer-style">` element to the document, the first time a viewer is made, and nothing else outside its container. It writes the pages as canvases and the names of pages and marks as attributes and text (`textContent`, `setAttribute`); it never writes HTML from a string. A page whose policy refuses inline styles has two ways:
+
+- `nonce`: the viewer writes the policy's nonce on its `<style>` element.
+- `injectStyles: false`, with the stylesheet loaded as a file (`postext-viewer/styles.css`, on npm only) or the export `viewerStyles` put into the host's own stylesheet.
+
+Both options are read when the viewer is made.
+
+### Untrusted Markdown
+
+A host that shows Markdown written by people it does not trust can rely on these rules of the engine:
+
+- **No HTML.** HTML in Markdown is not interpreted. A `<script>` or an `<img onerror>` in a chapter is set as literal text on the page (see [Document format › What is NOT supported](/en/docs/document-format#what-is-not-supported)). `renderToHtml` escapes the text it writes.
+- **No pictures from addresses.** Markdown image syntax (an exclamation mark, the alternative text in brackets and an address) is removed. A picture is a resource the host supplies, called by its id, and an unknown id is reported as a warning. The engine fetches no address it reads in a chapter.
+- **Links with safe schemes only.** A link is kept when its target is an `http:`, `https:`, `mailto:`, `tel:` or `ftp:` URL, or a relative one. Any other scheme, `javascript:` among them, sets the link's text with no link. The PDF links absolute URLs only, and the HTML output adds `rel="noopener noreferrer"`. The viewer opens no links: a host that wants them finds them with `linkTargetAtPixel` and decides what to do.
+- **Bundles stay inside.** `openBundle` refuses a file whose path leaves the bundle.
+
+What untrusted Markdown can still do is cost time and memory. A very long chapter takes long to lay out, and a chapter with a music score makes the layout worker load the music engine, about 12 MB of WebAssembly. A host that lays out what strangers write should do it in a worker, cancel a build that runs too long (the `signal` of `build`), limit the length it accepts, and run its own checks of size.
+
+The settings are input too. They name font families and picture ids, and the engine loads neither: fonts and pictures are what the host gives it. A host that accepts settings from users should still check them against what it intends to allow.
+
+### A content security policy
+
+<table>
+  <thead>
+    <tr>
+      <th>Directive</th>
+      <th>Needed for</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>style-src 'nonce-…'</code></td>
+      <td>The viewer's <code>&lt;style&gt;</code> element, with the <code>nonce</code> option; or <code>injectStyles: false</code> and the stylesheet as a file.</td>
+    </tr>
+    <tr>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>The line breaker (WebAssembly, 30 KB inside the package; no request). Without it the TypeScript breaker answers, with the same breaks. The PDF writer's text shaper (HarfBuzz) and the music engine are WebAssembly too.</td>
+    </tr>
+    <tr>
+      <td><code>worker-src blob:</code></td>
+      <td>A layout worker started from esm.sh or another origin: <code>createLayoutWorker</code> starts it through a one-line module in a <code>blob:</code> URL that imports the worker. A worker served from the host's own origin needs <code>worker-src 'self'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>Modules imported from esm.sh, in the page and in the worker.</td>
+    </tr>
+    <tr>
+      <td><code>img-src blob:</code></td>
+      <td>SVG pictures, which are decoded through object URLs in an <code>&lt;img&gt;</code> (a <code>data:</code> URL where object URLs are missing), and the URLs <code>bundleImageUrl</code> makes.</td>
+    </tr>
+    <tr>
+      <td><code>connect-src</code></td>
+      <td>Only for a PDF made in the browser: <code>harfbuzz.wasm</code> comes from beside the module, or from jsDelivr and esm.sh when a CDN moved the module; a CMYK or PDF/X file fetches its output profile from jsDelivr unless the host passes <code>outputProfile</code> or <code>profileBaseUrl</code>.</td>
+    </tr>
+    <tr>
+      <td><code>font-src</code></td>
+      <td>Wherever the host serves its font files from.</td>
+    </tr>
+  </tbody>
+</table>
+
+A policy for a host that serves everything itself and loads the worker from its own origin:
+
+```text
+Content-Security-Policy:
+  default-src 'self';
+  script-src 'self' 'wasm-unsafe-eval';
+  worker-src 'self' blob:;
+  style-src 'self' 'nonce-R4nd0m';
+  img-src 'self' blob:;
+  font-src 'self';
+  connect-src 'self'
+```
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const viewer = createViewer(document.getElementById('pages'), {
+  document: doc,
+  markdown,
+  nonce: 'R4nd0m', // the same value the server put in the header, new for every response
+});
+```
+
+This list was put together from the code: the worker's `blob:` module, the WebAssembly modules, the object URLs of SVG pictures. A host should check its policy in the browsers it supports with the browser's console open, as a refused request is reported there.
+
+## Accessibility
+
+The pages are pictures of text painted on canvases. The viewer names them and makes them usable with a keyboard; it does not expose the text of a page to a screen reader. A host that serves people who read with one gives the text another way.
+
+<table>
+  <thead>
+    <tr>
+      <th>The viewer does</th>
+      <th>The host adds</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>The container is a region named by <code>labels.viewer</code> ("Document pages"), and a stop of the Tab key. <code>landmark: false</code> drops the role and the name; <code>focusable: false</code> takes it out of the tab order.</td>
+      <td>A heading or a name for the area, and the viewer in the host's own landmark when there is one (then <code>landmark: false</code>).</td>
+    </tr>
+    <tr>
+      <td>Each page is an image named "Page 3 of 41" (<code>labels.page</code>). The canvases are hidden from assistive technology.</td>
+      <td>The text of the pages: the chapter as HTML, the accessible PDF or the EPUB, linked beside the viewer. <code>pageAttributes</code> can add attributes to each page, such as <code>aria-describedby</code> pointing at the host's text of that page.</td>
+    </tr>
+    <tr>
+      <td>Each mark is a <code>&lt;button&gt;</code> over its words, named "Replacement: young bees" (<code>labels.annotation</code>), in the tab order; Enter or Space fires <code>annotationclick</code>.</td>
+      <td>What a mark leads to: the host's comment, a dialog, a list of marks that can be read without the pages.</td>
+    </tr>
+    <tr>
+      <td>A live region announces the selection ("13 characters selected", "Selection cleared") and, with a caret, the text of the caret's line.</td>
+      <td>Announcements of what the host does: a mark saved, an edit refused.</td>
+    </tr>
+    <tr>
+      <td>Page Up, Page Down, Home and End move between pages; Ctrl or ⌘ with + and − zoom; Escape and Shift with the arrow keys change the selection; the caret moves as in a text field.</td>
+      <td>A way to make a mark without a pointer: a button that acts on the current selection.</td>
+    </tr>
+    <tr>
+      <td>A visible focus ring, 3 px in <code>--pv-focus</code>, on the viewer and on each mark.</td>
+      <td>A <code>--pv-focus</code> colour with enough contrast against the host's background.</td>
+    </tr>
+    <tr>
+      <td>With <code>prefers-reduced-motion</code>, no smooth scroll and no caret blink.</td>
+      <td>The same care in the host's own animations.</td>
+    </tr>
+    <tr>
+      <td>The editing surface is named "Page text" (<code>labels.input</code>).</td>
+      <td>Instructions for people who write on the page with assistive technology, and a plain text field as another way.</td>
+    </tr>
+  </tbody>
+</table>
+
+The keys and the labels are described in [The page viewer › Keyboard and screen readers](/en/docs/integration-viewer#keyboard-and-screen-readers), and every label with its English text in [Viewer reference › Labels](/en/docs/integration-viewer-reference#labels).
+
+A checklist before release:
+
+- Reach every mark with Tab, and open it with Enter.
+- Select text with Shift and the arrow keys, and hear the count in a screen reader.
+- Zoom the browser to 200 % and check that the host's controls around the viewer still fit.
+- Read the chapter's text without the pages, through what the host links.
+- Check the labels in each language the host offers.
+- Check the colours of the marks against the page. The default colours of `postext/annotate` (`DEFAULT_ANNOTATION_COLORS`) each have a contrast of at least 3:1 on white and on #1e1e1e; a host that sets its own should check them.
+
+The PDF written by `postext-pdf` is tagged for PDF/UA-1 unless the settings turn it off (`accessible` of `renderToPdf`, `pdfGeneration.accessible` in the settings, `--accessible` and `--no-accessible` on the command line). It is a text version to offer beside the viewer.
+
+## Languages and writing directions
+
+**Labels.** Every word the viewer announces comes from `labels`, in English by default (`DEFAULT_LABELS`). Pass the host's language at creation, or later with `setOptions({ labels })`. `page` takes `{n}`, `{count}` and `{label}` (the page's printed number), or a function of the page. The viewer sets no `lang` or `dir` attribute: put `lang` on the container, or on an ancestor, in the language of the labels, so that a screen reader reads them with the right voice.
+
+**Right to left.** The offsets are positions in the Markdown, which keeps the text in reading order, so marks, anchors and edits are the same calls on an Arabic or Hebrew page. The marks are laid out from the right on a right-to-left line. With a caret, the arrow keys follow the line on the screen: the right arrow goes to the right on a right-to-left line too.
+
+**Vertical pages.** On a page set in vertical lines (`layout.writingMode: 'vertical-rl'`) the marks are laid out along the columns, and the up and down arrows move the caret along the column. The pages themselves still stand one below the other, and the scroll is vertical.
+
+**Binding side.** With `spread: 'facing'` the viewer pairs the pages as the book is bound: a book bound on its right edge (`document.binding` is `'right'`, as in Arabic or vertical Japanese) puts its odd pages on the left of each opening, the other way from a book bound on the left. The first page of a chapter stands on the side its number gives (`document.pageIndexOffset`).
+
+The settings that make a book right to left or vertical, and what the host keeps per language, are in [Loading books › Languages and writing directions](/en/docs/integration-books#languages-and-writing-directions). The Cookbook draws the same marks on an Arabic page and on a vertical Japanese page in [The same marks on right-to-left and vertical pages](/en/cookbook/marks-on-rtl-and-vertical-pages).
+
+## Versions
+
+**One release for all.** The packages are released together from the repository's `main` branch. Each release raises every library by the same step: `postext`, `postext-pdf`, `postext-epub`, `postext-folio`, `postext-citeproc`, `postext-scorm`, `postext-idml` and `postext-viewer`. The step is minor or major when the merged pull request says so, and a patch otherwise. The command line (`postext-cli`), the Python package and the Rust crate take the version of `postext`. The release of 7 December 2026 was postext 1.112.0 with postext-viewer 0.10.0. The GitHub Release of each version carries the command-line executables; there is no changelog file, and the pull requests and issues linked from the release commit say what changed.
+
+<table>
+  <thead>
+    <tr>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>postext</code></td><td><code>@postext/postext</code></td></tr>
+    <tr><td><code>postext-viewer</code></td><td><code>@postext/viewer</code></td></tr>
+    <tr><td><code>postext-pdf</code></td><td><code>@postext/pdf</code></td></tr>
+    <tr><td><code>postext-epub</code></td><td><code>@postext/epub</code></td></tr>
+    <tr><td><code>postext-folio</code></td><td><code>@postext/folio</code></td></tr>
+    <tr><td><code>postext-citeproc</code></td><td><code>@postext/citeproc</code></td></tr>
+    <tr><td><code>postext-scorm</code></td><td><code>@postext/scorm</code></td></tr>
+    <tr><td><code>postext-idml</code></td><td><code>@postext/idml</code></td></tr>
+    <tr><td><code>postext-cli</code></td><td>(npm only; also Homebrew, Scoop, PyPI <code>postext</code>, crates.io <code>postext</code>)</td></tr>
+  </tbody>
+</table>
+
+**What a version number says.**
+
+- `postext` is at 1.x. A minor release adds; a patch fixes. A fix to the layout can move lines in a book laid out before, in any release, when it has no setting and no pin.
+- `postext-viewer` is below 1.0. A minor release (0.10 to 0.11) may change a default, as 0.3 did for where `setDocument` keeps the view.
+- The viewer asks for the engine release it was built with, or a later 1.x, as its peer dependency: postext-viewer 0.10.0 asks for `postext` `^1.112.0`. React (18 or later) is an optional peer, for `postext-viewer/react`.
+
+Pin both packages to exact versions, and on a CDN pin the viewer's copy of the engine with `?deps=postext@1.112.0`, so that the page loads one copy of the engine (see [Quick start › Install](/en/docs/integration-quick-start#install)). Take a new release on purpose: lay the stored books out with the old version and the new, and compare the page counts and where each heading lands. `postext info book.postext --pages --json` gives a bundle's pages from the command line.
+
+**Settings across versions.** `CONFIG_VERSION` (22 in postext 1.112.0) names the rules a configuration is written for. When a release changes what a setting means, the number goes up, and `migrateConfig(config, configVersion, { content })` of `postext/bundle` writes into the older settings the values that keep the old result. Store the number with the settings, migrate once when it changes, and store the result under the new number: some pins multiply a value, so settings migrated twice would change twice. `openBundle` does it for a bundle. The details are in [Loading books › Engine upgrades](/en/docs/integration-books#engine-upgrades).
+
+## Testing
+
+The viewer is tested in Chrome by the repository (`packages/postext-viewer/e2e`, `pnpm e2e` in that package). A host can test its integration the same way. The ideas worth taking:
+
+- **A real browser, a fixed screen.** Vite serves small pages, and Puppeteer drives the installed Chrome headless, with a viewport of 900 by 760 and a pixel ratio of 2 (`--force-device-scale-factor=2`). A pixel ratio of 2 finds the mistakes that a ratio of 1 hides.
+- **A log of every event.** Each test page keeps the viewer, the Markdown and a log of every event on `window.e2e`. A test waits for the first `render` event, acts, and reads the log: the `select` event's `text`, the `pagechange` event's `pageIndex`.
+- **Points from offsets.** A test does not guess pixels. It asks the viewer where a piece of text is (`viewer.rangeRects(range)`) and turns that into a point of the screen (`viewer.pageToClient`), then moves the mouse there.
+- **What a person hears.** The checks read the names of pages and marks (`aria-label`) and the text of the live region (`.pv-live`).
+- **The clipboard without permissions.** A `copy` is checked by dispatching a `ClipboardEvent` with a `DataTransfer` of its own and reading what the viewer put in it.
+- **No blank frame.** A check records the screen with the DevTools protocol's screencast across ten new layouts and fails if any frame shows a blank page.
+- **Timings as tests.** The cost of `setDocument` is a check that fails above 2 ms, and the key measures run on every pull request.
+
+A drag that selects four words, and what the viewer reports:
+
+```js
+import assert from 'node:assert/strict';
+import puppeteer from 'puppeteer-core';
+
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME, // the installed Chrome
+  headless: true,
+  args: ['--force-device-scale-factor=2'],
+});
+const page = await browser.newPage();
+await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+await page.goto('http://localhost:5173/reader.html'); // the host's own test page
+// The test page sets window.e2e = { viewer, log: [], at(text) } and pushes every event into log.
+await page.waitForFunction(() => window.e2e?.log.some((l) => l.type === 'render'));
+
+/** The point of the screen at the start or the end of a text. */
+const pointOf = (text, side) => page.evaluate((t, s) => {
+  const { viewer, at } = window.e2e;
+  const r = viewer.rangeRects(at(t))[0]; // at(): the host's helper, the Markdown range of a text
+  const x = s === 'start' ? r.rect.x + 0.5 : r.rect.x + r.rect.width - 0.5;
+  return viewer.pageToClient(r.pageIndex, x, r.rect.y + r.rect.height / 2);
+}, text, side);
+
+const a = await pointOf('hives at dawn', 'start');
+const b = await pointOf('hives at dawn', 'end');
+await page.mouse.move(a.x, a.y);
+await page.mouse.down();
+await page.mouse.move(b.x, b.y, { steps: 8 });
+await page.mouse.up();
+
+const select = await page.evaluate(() => window.e2e.log.find((l) => l.type === 'select')?.event);
+assert.equal(select?.text, 'hives at dawn');
+assert.match(await page.$eval('.pv-live', (e) => e.textContent), /13 characters selected/);
+await browser.close();
+```
+
+Beyond the viewer, a host tests what is its own: that an anchor stored before a revision is found after it (`resolveAnchor` returns `exact` or `moved`), that its marks follow an edit, and that its checks in a pipeline fail on a broken chapter (see [Checks in a pipeline](/en/docs/integration-server#checks-in-a-pipeline)).
+
+## Troubleshooting
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>Cause</th>
+      <th>Fix</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>The viewer shows nothing, with no error.</td>
+      <td>The container has no height. The viewer fills its container (<code>height: 100%</code>), and a container with no height of its own is 0 px tall.</td>
+      <td>Give the container a height, or place it in a flex or grid parent that gives it one.</td>
+    </tr>
+    <tr>
+      <td>One page stays blank.</td>
+      <td>Its painting threw (a <code>paintPage</code> or a host layer, for example). The viewer leaves the page blank and fires <code>error</code> with <code>pageIndex</code>, <code>error</code> and, for a layer, <code>layer</code>.</td>
+      <td>Listen to <code>error</code>, fix the cause, and call <code>viewer.repaint(pageIndex)</code>.</td>
+    </tr>
+    <tr>
+      <td>Text in the wrong font, or lines that break oddly once the right font shows.</td>
+      <td>The fonts were not loaded before the layout, so the text was measured in a fallback. In a worker: the worker does not share the page's fonts; the console shows <code>"…" is not available inside the layout worker</code> and the build's stats list <code>missingFonts</code>.</td>
+      <td>Await <code>prepareFonts</code> (or <code>loadBundleFonts</code>) before the first layout; send the faces to the worker with <code>registerFonts</code>; lay out again. Fonts that arrive after the painting need <code>viewer.repaint()</code>.</td>
+    </tr>
+    <tr>
+      <td>Grey boxes where pictures should be.</td>
+      <td>No image is registered for the picture's <code>fileId</code>. The painter draws a placeholder and reports <code>missingImage</code> to <code>onWarning</code>.</td>
+      <td><code>registerResourceImage</code> or <code>registerBundleImages</code> before painting; in the viewer, <code>render: &#123; onWarning &#125;</code> shows which. Then <code>viewer.repaint()</code>.</td>
+    </tr>
+    <tr>
+      <td>Marks or selections a few characters off.</td>
+      <td>The host counts offsets in another text: without the front matter, after a change of line endings, in bytes, or in code points. Offsets are UTF-16 positions in the chapter's file as it is stored, front matter included; an emoji counts 2.</td>
+      <td>Keep the chapter's text exactly as laid out, and count with JavaScript string indices. Store the text a mark was made on with its anchor (see <a href="/en/docs/integration-anchors">Anchors and edits</a>).</td>
+    </tr>
+    <tr>
+      <td>A chapter with Windows line endings loses its lists, code blocks and boxes.</td>
+      <td>Before postext 1.104.1, Markdown with CRLF line endings was not parsed the same way as the same Markdown with LF line endings (#1785).</td>
+      <td>Update. Since 1.104.1 CRLF is read as LF; each <code>\r</code> still counts in the offsets.</td>
+    </tr>
+    <tr>
+      <td>Marks move to the wrong words after an edit.</td>
+      <td><code>setDocument</code> without <code>annotations</code> keeps the marks at their old offsets, which now point at other text.</td>
+      <td>Move each mark through the edit with <code>mapOffset(change.map, offset)</code> (the page editor's <code>change</code> and <code>applyEdits</code> both return a <code>map</code>) and pass the new marks with the new document.</td>
+    </tr>
+    <tr>
+      <td>The pages do not change after the host changed the pictures or resources.</td>
+      <td>The worker build was given the same <code>resourcesKey</code> as before, so the worker kept the resources it had.</td>
+      <td>Change <code>resourcesKey</code> whenever the resources change, or leave it out.</td>
+    </tr>
+    <tr>
+      <td>Pages still show an old layout after the text or the settings changed.</td>
+      <td>A <code>cacheKey</code> that does not change with the chapter's text and settings: the worker answers a build with a key it holds from its cache, with the document built before.</td>
+      <td>Build <code>cacheKey</code> from everything the layout reads (the text, the settings, the resources, the continuation), or leave it out. <code>tapesKey</code> is different: it names the chapter and stays the same across its edits.</td>
+    </tr>
+    <tr>
+      <td>The layout worker does not start when the engine comes from a CDN.</td>
+      <td>A browser starts a worker only from the page's own origin. From esm.sh the client starts it through a <code>blob:</code> module; the policy refuses <code>blob:</code> in <code>worker-src</code>, or another CDN does not send CORS headers.</td>
+      <td>Add <code>worker-src blob:</code>; from another CDN, pass <code>url</code> to <code>createLayoutWorker</code> and serve it with CORS, or serve the worker from the host's origin (see <a href="/en/docs/configuration-programmatic-usage#loading-the-worker-from-a-cdn">Loading the worker from a CDN</a>).</td>
+    </tr>
+    <tr>
+      <td>Pictures registered by the host are painted as placeholders, though the code registers them.</td>
+      <td>Two copies of the engine are loaded (a CDN without <code>?deps=</code>, or a JSR install that adds a second name). Pictures and caches are kept per copy.</td>
+      <td>Load one copy: pin <code>?deps=postext@…</code> on esm.sh, or install the npm packages (see <a href="/en/docs/integration-quick-start#install">Quick start › Install</a>).</td>
+    </tr>
+    <tr>
+      <td>The viewer has no style, and the console reports a refused style.</td>
+      <td>The page's policy refuses inline styles.</td>
+      <td>Pass <code>nonce</code>, or <code>injectStyles: false</code> with the stylesheet as a file.</td>
+    </tr>
+    <tr>
+      <td>Double click, copy and the caret do nothing.</td>
+      <td>The viewer was given no <code>markdown</code>.</td>
+      <td>Pass <code>markdown</code> with the document, and with each <code>setDocument</code> when the text changes.</td>
+    </tr>
+    <tr>
+      <td>In Node: <code>document is not defined</code>.</td>
+      <td><code>renderPage</code>, <code>loadBundleFonts</code> and <code>registerBundleImages</code> use the browser's DOM.</td>
+      <td>Use <code>renderPageToCanvas</code> on a Skia canvas, and register fonts and pictures with Skia (see <a href="/en/docs/integration-server#node">Server and pipelines › Node</a>).</td>
+    </tr>
+    <tr>
+      <td>In Node: <code>renderToPdf</code> fails with <code>failed to load font(s)</code>.</td>
+      <td>The settings name a family the bundle does not carry.</td>
+      <td>Pass a <code>fallback</code> to <code>bundleFontProvider</code> that returns the face's bytes as a <code>Uint8Array</code>.</td>
+    </tr>
+  </tbody>
+</table>

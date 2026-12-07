@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '以编程方式使用',
   description: '用代码调用Postext：buildDocument及其报告的警告、默认值、字体、缓存，以及Web Worker',
   lang: 'zh',
-  lastUpdated: '2026-11-10',
+  lastUpdated: '2026-12-07',
   readingTime: '22分钟',
   order: 21,
   parent: 'configuration',
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## 以编程方式使用
 
-> <strong>推荐做法：使用Web Worker。</strong>在浏览器中，请通过 `postext/worker` 的 `createLayoutWorker()` 排版，而不要在主线程上调用 `buildDocument`。worker 在排版期间保持页面可响应，在两次重排之间保留文字测量缓存，并在新的排版开始时取消正在进行的排版，因此一次按键不会等待旧文本的排版。具体做法见[在Web Worker中运行排版](#在web-worker中运行排版)。本节其余内容（直接调用 `buildDocument`、解析函数、剥离函数、缓存）依然适用：worker 接受相同的输入，返回相同的输出。只有一次性导出、服务器端渲染（Node）或测试才在主线程上调用 `buildDocument`。
+> <strong>推荐做法：使用Web Worker。</strong>在浏览器中，请通过 `postext/worker` 的 `createLayoutWorker()` 排版，而不要在主线程上调用 `buildDocument`。worker 在排版期间保持页面可响应，在两次重排之间保留文字测量缓存，并按顺序运行排版，中止了 `signal` 的排版就会停下，因此一次按键不必等待旧文本的排版。具体做法见[在Web Worker中运行排版](#在web-worker中运行排版)。本节其余内容（直接调用 `buildDocument`、解析函数、剥离函数、缓存）依然适用：worker 接受相同的输入，返回相同的输出。只有一次性导出、服务器端渲染（Node）或测试才在主线程上调用 `buildDocument`。
 
 ### 安装
 
@@ -803,8 +803,6 @@ const { bytes: book } = await createBundle(importBundleInput(result));
 
 **这是在浏览器中使用Postext的推荐方式**。只要你构建的是交互式的东西，比如实时预览、编辑器、随尺寸变化的查看器或沙盒式的练习场，就应通过`postext/worker`导出的`createLayoutWorker()`运行流水线。界面代码不要在主线程上直接调用`buildDocument`。
 
-在主线程上调用`buildDocument`，会在调用它的线程上运行完整的流水线：解析、测量、放置，以及版面需要的每一次重跑放置遍。一次性导出这样做没有问题。交互式界面却不该占用这个线程：一次150 ms的排版会阻塞输入事件，按键排队，滚动卡顿。工作线程把这些时间全部移到后台线程。
-
 Postext提供一个专用的Web Worker入口`postext/worker`，把流水线移出主线程。我们预计大多数集成都会走这条路：沙盒的Canvas、HTML和PDF视口通过同一个`useLayoutWorker` hook（`packages/postext-sandbox/src/worker/useLayoutWorker.ts`）共享同一个`createLayoutWorker()`句柄，并且只保留最新的一次构建（“后到者胜出”）：新的按键会在进行中的构建完成之前就把它中止。
 
 概括起来，标准集成是：
@@ -833,11 +831,11 @@ Postext提供一个专用的Web Worker入口`postext/worker`，把流水线移�
 - **`createLayoutWorker(opts?): LayoutWorkerHandle`**：创建一个专用工作线程（或包装你通过`opts.worker`传入的工作线程，或从`opts.url`启动工作线程入口），返回一个带类型的句柄。见[从CDN加载工作线程](#从cdn加载工作线程)。
 - **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**：把字体字节送入工作线程。缓冲区会被转移，如果之后需要重新发送，请在主线程上保留一份新的副本。
 - **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**：丢弃工作线程中这些字体族的字体，这样下一次为某个字体族调用`registerFonts`时，新字体才会生效，而不是与工作线程已有的字体相匹配。
-- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**：运行流水线。`options`是`{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`。中止`signal`会取消进行中的构建。放置推进时调用`onProgress({ pass, blocks, totalBlocks, pages })`；`onStats({ passes, totalMs, cached?, missingFonts? })`接收完成的构建各遍的耗时。`resourcesKey`是`content.resources`的指纹：同一键下的构建只发送一次资源列表。`cacheKey`是整次构建的指纹：工作线程已有其键的构建，直接从它最近的几个文档中作答。`tapesKey`指明正在编辑的章，该章从它的上一次构建出发排版（见[重新排版](/zh/docs/architecture#重新排版)）。
+- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**：运行流水线。`options`是`{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`。构建按顺序一次运行一个；中止`signal`会停止该构建，或把它从队列中移除。放置推进时调用`onProgress({ pass, blocks, totalBlocks, pages })`；`onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })`接收完成的构建各遍的耗时，以及带`tapesKey`的构建沿用了什么（`tapes`）、补丁带来了多少页（`pagesSent`）。`resourcesKey`是`content.resources`的指纹：同一键下的构建只发送一次资源列表。`cacheKey`是整次构建的指纹：工作线程已有其键的构建，直接从它最近的几个文档中作答。`tapesKey`指明正在编辑的章，该章从它的上一次构建出发排版（见[重新排版](/zh/docs/architecture#重新排版)）。
 - **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`**：构建到工作线程的文档缓存中，不把文档发回，用于读者接下来可能打开的章节；之后带同一`cacheKey`的`build`直接从缓存作答。
 - **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`**：先在页面上执行`prepareFonts`，再把找到的字体发送给工作线程；见[从CDN加载工作线程](#从cdn加载工作线程)。
 - **`LayoutWorkerHandle.dispose(): void`**：终止工作线程，并以`AbortError`拒绝所有待完成的构建。
-- **`FontPayload`**：`{ family, weight, style, unicodeRange?, buffer: ArrayBuffer }`。`weight`是CSS字重字符串（`'700'`、`'bold'`）；`registerFonts`也接受数字形式（`700`）。调用`registerFonts`时，`buffer`会被转移给工作线程。
+- **`FontPayload`**：`{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`。`weight`是CSS字重字符串（`'700'`、`'bold'`）；`registerFonts`也接受数字形式（`700`）。调用`registerFonts`时，`buffer`会被转移给工作线程。`featureSettings`标记带特性字体族的字体（见“数字样式”），由`prepareFonts`设置。
 - **`BuildCancelledError`**（从`postext`重新导出）：`options.shouldCancel`返回`true`时`buildDocument`在内部抛出的错误。通常你在主线程上看不到它：工作线程协议在它到达你的代码之前就把它转换成了`AbortError`。
 
 包还发布了指向编译后工作线程脚本的`postext/worker/entry`路径。`createLayoutWorker()`会自动解析这个URL；只有当你的打包工具要求手写`new Worker(new URL(...), { type: 'module' })`调用，或者你自己提供入口文件（`opts.url`）时，才需要显式引用它。

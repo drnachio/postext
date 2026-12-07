@@ -1,0 +1,472 @@
+{/* docs/integration-production-it.mdx */}
+
+export const metadata = {
+  title: 'Integrazione: produzione',
+  sidebarTitle: 'Produzione',
+  description: 'Che cosa serve a un’applicazione ospite prima di mettere in produzione Postext: tempi misurati per il disegno, l’impaginazione e i tasti, la memoria delle pagine disegnate e della cache delle immagini, una content security policy (nonce, worker-src blob:, wasm-unsafe-eval), che cosa può e non può fare un Markdown non affidabile, una lista di controllo per l’accessibilità, etichette, pagine da destra a sinistra e verticali, rilasci su npm e JSR con configVersion e migrateConfig, test pilotati in Chrome e una tabella di risoluzione dei problemi',
+  lang: 'it',
+  lastUpdated: '2026-12-07',
+  readingTime: '23 min',
+  order: 68,
+  parent: 'integration',
+  plainSummary: "Questa pagina è una lista di controllo per gli sviluppatori prima di mettere Postext davanti a utenti veri. Dà i tempi misurati per mostrare e cambiare le pagine, e quanta memoria occupano le pagine. Spiega quali regole di sicurezza servono a un sito web e perché un documento scritto da uno sconosciuto non può eseguire codice. Elenca che cosa fa il visualizzatore di pagine per chi usa una tastiera o un lettore di schermo, e che cosa deve aggiungere il sito. Chiude con come escono le nuove versioni, come provare un sito che usa Postext e che cosa fare quando le pagine hanno un aspetto sbagliato.",
+};
+
+# Produzione
+
+**Un’applicazione ospite che mette in produzione Postext deve tenere conto del tempo che richiede un’impaginazione, della memoria occupata dalle pagine disegnate, della content security policy della pagina, delle persone che leggono con una tastiera o un lettore di schermo e dei rilasci che adotterà in seguito. Questa pagina dà i numeri e le regole per ciascuna cosa, e una tabella di problemi con le loro cause.**
+
+I numeri vengono dalle misure del repository stesso. Ognuno dice dove è stato misurato. Le pagine, i font e le macchine di un’applicazione ospite daranno altri numeri, quindi misura i libri dell’applicazione ospite con le stesse verifiche (vedi [Test](#test)).
+
+## Prestazioni
+
+Tre costi decidono come si percepisce un’applicazione ospite: l’impaginazione (dal Markdown alle pagine), il disegno (dalle pagine ai pixel) e, mentre una persona scrive sulla pagina, il tempo che va da un tasto al frame che ne mostra la lettera.
+
+<table>
+  <thead>
+    <tr>
+      <th>Che cosa</th>
+      <th>Misurato</th>
+      <th>Dove</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Disegnare una pagina cambiata nel visualizzatore</td>
+      <td>1,1 ms</td>
+      <td>Chrome 158, Apple M4, le verifiche del visualizzatore (<code>packages/postext-viewer/e2e</code>), un capitolo di 27 pagine</td>
+    </tr>
+    <tr>
+      <td><code>setDocument</code> con una pagina cambiata in un capitolo di 27 pagine, senza il disegno</td>
+      <td>0,7 ms (le verifiche falliscono sopra i 2 ms)</td>
+      <td>Come sopra</td>
+    </tr>
+    <tr>
+      <td>Confrontare 27 pagine intere, per un’applicazione ospite che costruisce documenti interi</td>
+      <td>3,0 ms</td>
+      <td>Come sopra</td>
+    </tr>
+    <tr>
+      <td>L’impaginazione nel worker dopo un tasto, capitoli di 5, 7 e 39 pagine</td>
+      <td>20 ms; da 19 a 32 ms; da 83 a 110 ms</td>
+      <td>Come sopra</td>
+    </tr>
+    <tr>
+      <td>L’editor di pagina, da un tasto al frame che ne mostra la lettera, capitolo di 27 pagine, tasti impaginati in anticipo (194 su 200)</td>
+      <td>8,3 ms di mediana, 15,9 ms al 95º percentile</td>
+      <td>Come sopra, 200 caratteri a quindici al secondo su uno schermo a 60 Hz</td>
+    </tr>
+    <tr>
+      <td>Lo stesso, tasti che hanno aspettato il worker (6 su 200)</td>
+      <td>32,4 ms di mediana, 59,8 ms al 95º percentile</td>
+      <td>Come sopra</td>
+    </tr>
+    <tr>
+      <td>Lo stesso con <code>ahead: false</code></td>
+      <td>22,5 ms di mediana, 37,9 ms al 95º percentile</td>
+      <td>Come sopra</td>
+    </tr>
+    <tr>
+      <td>L’editor di pagina su cinque pagine composte, dove ogni tasto aspetta il worker</td>
+      <td>27,9 ms di mediana, 41,6 ms al 95º percentile</td>
+      <td>Come sopra</td>
+    </tr>
+    <tr>
+      <td>L’editor di pagina, Invio e il tasto che riunisce i paragrafi, capitoli di 4 e di 27 pagine</td>
+      <td>6,7 e 6,0 ms; 25,1 e 23,8 ms (mediane)</td>
+      <td>Come sopra</td>
+    </tr>
+    <tr>
+      <td>La previsione delle righe che occuperà un paragrafo, impaginata prima del worker</td>
+      <td>Da 0,8 a 3,5 ms di mediana in Bun; 3,1 ms di mediana in Chrome con il disegno dell’area, 27 pagine</td>
+      <td>I libri della vetrina, issue #1792</td>
+    </tr>
+    <tr>
+      <td>Confrontare una configurazione con quella risolta prima (un <code>JSON.stringify</code> per build)</td>
+      <td>0,1 ms per 55 KB; 1,5 ms per 240 KB</td>
+      <td><a href="/it/docs/configuration-programmatic-usage#stato-globale-condiviso-in-una-pagina">Stato globale condiviso in una pagina</a></td>
+    </tr>
+    <tr>
+      <td>Il motore di divisione in righe in WebAssembly rispetto a quello in TypeScript</td>
+      <td>Un libro intero circa il 15 % più veloce</td>
+      <td><a href="/it/docs/configuration-programmatic-usage#il-motore-di-divisione-in-righe-webassembly">Il motore di divisione in righe</a></td>
+    </tr>
+    <tr>
+      <td>La riga di comando</td>
+      <td>Si avvia in pochi centesimi di secondo; un romanzo illustrato di 140 pagine, circa 10 s</td>
+      <td><a href="/it/docs/command-line">Riga di comando</a></td>
+    </tr>
+  </tbody>
+</table>
+
+La tabella completa dell’editor di pagina, con i capitoli su cui è stata misurata, è in [L’editor di pagina › Tempi](/it/docs/integration-page-editor#tempi). `node e2e/keys.mjs` in `packages/postext-viewer` ripete le misure dei tasti, e il workflow `layout-timing` le esegue su ogni pull request del repository.
+
+Che cosa significano questi numeri per un’applicazione ospite:
+
+- **Impagina il capitolo, non il libro, mentre una persona lavora.** Il tempo di impaginazione cresce con la lunghezza di ciò che si impagina: 20 ms per 5 pagine, da 83 a 110 ms per 39. Ogni capitolo di un libro si impagina con la `continuation` e l’`outline` del libro (vedi [I capitoli di un libro](/it/docs/integration-books#i-capitoli-di-un-libro)). Lasciare fuori l’`outline` da una build di modifica costa a ogni tasto un passaggio per il sommario del capitolo: 4 passaggi contro 3 su un capitolo di otto pagine della guida (#1813).
+- **Impagina in un worker.** Un’impaginazione di 100 ms nel thread della pagina è un frame che la persona vede saltare. `createLayoutWorker` mantiene reattiva la pagina, e un `tapesKey` permette a ogni build di partire dalla precedente (vedi [L’impaginazione in un worker](/it/docs/integration-books#limpaginazione-in-un-worker)).
+- **Tieni ferma la pagina mentre una persona scrive.** Una pagina che chiede un frame a ogni aggiornamento dello schermo (un ciclo di `requestAnimationFrame`, un’animazione CSS in corso) fa sì che Chrome trattenga la risposta del worker fino al frame successivo: Invio, in attesa del worker, ha richiesto 28,0 ms contro 6,7 ms su una pagina ferma. Per questo il cursore del visualizzatore lampeggia con un timer; con un’animazione CSS lo stesso Invio ha richiesto 28,2 ms contro 9,6 ms (#1803).
+- **Scrivi nel DOM dell’applicazione ospite su `layout`, non su `change`.** Una scrittura nel DOM dell’applicazione ospite durante l’evento `change` dell’editor di pagina è costata da 5 a 10 ms di mediana e da 7 a 18 ms al 95º percentile nelle misure di #1824; scritta in `layout`, viene disegnata nel frame delle pagine.
+- **Conserva l’oggetto di configurazione.** Una build confronta la configurazione con il suo testo, quindi una configurazione modificata sul posto viene risolta di nuovo. Un’applicazione ospite che ricostruisce l’oggetto a ogni build paga ogni volta la risoluzione.
+- **Lascia funzionare il motore di divisione in righe.** Una content security policy senza `'wasm-unsafe-eval'` manda ogni paragrafo al motore in TypeScript. Le pagine sono le stesse; l’impaginazione è più lenta.
+
+## Memoria
+
+**Pagine disegnate.** Il visualizzatore disegna le pagine visibili e `overscan` pagine per lato (2 per impostazione predefinita). Ogni pagina disegnata tiene due canvas della dimensione a cui è mostrata, moltiplicata per il rapporto di pixel dello schermo: uno per la pagina, uno per i segni, la selezione e i livelli `paint` dell’applicazione ospite. Un canvas costa 4 byte per pixel del dispositivo:
+
+```text
+canvas della pagina = (larghezza mostrata × rapporto di pixel) × (altezza mostrata × rapporto di pixel) × 4 byte
+canvas dei segni    = la stessa dimensione
+pagine disegnate    = pagine visibili + 2 × overscan
+```
+
+Una pagina mostrata a 800 per 1.130 px CSS su uno schermo con un rapporto di pixel di 2 ha due canvas di 1.600 per 2.260 px del dispositivo, circa 14,5 MB ciascuno. Due pagine visibili con `overscan: 2` disegnano sei pagine: circa 170 MB. Il costo cresce con il quadrato dello zoom. Una pagina che esce dalla finestra disegnata restituisce i suoi canvas (portati a 0 per 0), insieme a qualunque livello dell’applicazione ospite montato su di essa. Una nuova impaginazione disegna ogni pagina cambiata su un canvas di riserva e lo scambia, quindi mentre una pagina viene ridisegnata tiene per un attimo un canvas in più. La lunghezza del libro non conta: un libro di 600 pagine nel visualizzatore tiene tanta memoria di canvas quanto un capitolo di 6 pagine. Vedi [Il visualizzatore di pagine](/it/docs/integration-viewer) per la finestra di disegno.
+
+Per spendere meno:
+
+- `overscan: 1` o `0`. Una pagina che entra nella vista viene allora disegnata quando arriva, e uno scorrimento veloce può mostrarla vuota per un frame. `setOptions({ overscan })` lo cambia su un visualizzatore attivo.
+- Un `maxZoom` più basso (8 per impostazione predefinita). A zoom 8 una pagina occupa 64 volte il canvas che ha a zoom 1.
+- I browser limitano la dimensione di un singolo canvas e la memoria di canvas di una scheda, e i limiti cambiano tra browser e dispositivi. Prova lo zoom più alto che l’applicazione ospite offre sul dispositivo più piccolo che supporta.
+
+**Immagini.** Il disegnatore canvas tiene copie scalate delle immagini che disegna in una cache di circa 256 MB, condivisa da tutte le pagine e da tutti i visualizzatori del realm JavaScript. Una copia scalata può occupare al massimo un quarto della cache, e un’immagine di oltre 8.192 px del dispositivo per lato viene disegnata senza copia. Le immagini decodificate restano registrate finché l’applicazione ospite non le lascia andare: `unregisterResourceImage(fileId)` per una, `clearResourceImages()` per tutte, quando l’applicazione ospite chiude un libro. `bundleImageUrl` crea URL di oggetti, che l’applicazione ospite libera con il loro `revoke()`.
+
+**Il worker.** Il worker di impaginazione tiene gli ultimi 8 documenti costruiti, per `cacheKey`, così un capitolo riaperto non costa nessuna impaginazione; un cambio di font li svuota. Tiene un solo insieme di nastri, per l’ultimo `tapesKey`. Un capitolo di meno di 24 pagine si impagina senza nastri, perché lì registrarli costa più di quanto fa risparmiare. `dispose()` chiude il worker e libera tutto.
+
+**Libri lunghi in Node.** `buildBundle` tiene il documento di ogni capitolo finché i generatori non hanno finito. Per un libro lungo su un server piccolo, usa la riga di comando, oppure scrivi un capitolo alla volta dove l’output lo permette (immagini di pagina, una verifica per capitolo).
+
+## Sicurezza
+
+### Che cosa aggiunge il visualizzatore alla pagina
+
+Il visualizzatore aggiunge al documento un elemento `<style id="postext-viewer-style">`, la prima volta che si crea un visualizzatore, e nient’altro fuori dal suo contenitore. Scrive le pagine come canvas e i nomi delle pagine e dei segni come attributi e testo (`textContent`, `setAttribute`); non scrive mai HTML da una stringa. Una pagina la cui policy rifiuta gli stili in linea ha due strade:
+
+- `nonce`: il visualizzatore scrive il nonce della policy sul suo elemento `<style>`.
+- `injectStyles: false`, con il foglio di stile caricato come file (`postext-viewer/styles.css`, solo su npm) o l’export `viewerStyles` inserito nel foglio di stile dell’applicazione ospite.
+
+Entrambe le opzioni vengono lette quando si crea il visualizzatore.
+
+### Markdown non affidabile
+
+Un’applicazione ospite che mostra Markdown scritto da persone di cui non si fida può contare su queste regole del motore:
+
+- **Niente HTML.** L’HTML nel Markdown non viene interpretato. Uno `<script>` o un `<img onerror>` in un capitolo viene composto come testo letterale sulla pagina (vedi [Formato del documento › Che cosa NON è supportato](/it/docs/document-format#che-cosa-non-è-supportato)). `renderToHtml` sottopone a escape il testo che scrive.
+- **Niente immagini da indirizzi.** La sintassi delle immagini del Markdown (un punto esclamativo, il testo alternativo tra parentesi quadre e un indirizzo) viene rimossa. Un’immagine è una risorsa che fornisce l’applicazione ospite, richiamata con il suo id, e un id sconosciuto viene segnalato come avviso. Il motore non scarica nessun indirizzo che legge in un capitolo.
+- **Solo collegamenti con schemi sicuri.** Un collegamento viene mantenuto quando la sua destinazione è un URL `http:`, `https:`, `mailto:`, `tel:` o `ftp:`, oppure un URL relativo. Con qualsiasi altro schema, `javascript:` compreso, il testo del collegamento viene composto senza collegamento. Il PDF collega solo URL assoluti, e l’output HTML aggiunge `rel="noopener noreferrer"`. Il visualizzatore non apre collegamenti: un’applicazione ospite che li vuole li trova con `linkTargetAtPixel` e decide che cosa farne.
+- **I pacchetti restano chiusi.** `openBundle` rifiuta un file il cui percorso esce dal pacchetto.
+
+Ciò che un Markdown non affidabile può ancora fare è costare tempo e memoria. Un capitolo molto lungo richiede molto tempo per l’impaginazione, e un capitolo con una partitura musicale fa caricare al worker di impaginazione il motore musicale, circa 12 MB di WebAssembly. Un’applicazione ospite che impagina ciò che scrivono degli sconosciuti dovrebbe farlo in un worker, annullare una build che dura troppo (il `signal` di `build`), limitare la lunghezza che accetta ed eseguire le proprie verifiche sulle dimensioni.
+
+Anche le impostazioni sono input. Nominano famiglie di font e id di immagini, e il motore non carica né gli uni né le altre: font e immagini sono ciò che gli dà l’applicazione ospite. Un’applicazione ospite che accetta impostazioni dagli utenti dovrebbe comunque confrontarle con ciò che intende permettere.
+
+### Una content security policy
+
+<table>
+  <thead>
+    <tr>
+      <th>Direttiva</th>
+      <th>Serve per</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>style-src 'nonce-…'</code></td>
+      <td>L’elemento <code>&lt;style&gt;</code> del visualizzatore, con l’opzione <code>nonce</code>; oppure <code>injectStyles: false</code> e il foglio di stile come file.</td>
+    </tr>
+    <tr>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>Il motore di divisione in righe (WebAssembly, 30 KB dentro il pacchetto; nessuna richiesta). Senza, risponde il motore in TypeScript, con gli stessi a capo. Anche il motore di shaping del testo del generatore PDF (HarfBuzz) e il motore musicale sono WebAssembly.</td>
+    </tr>
+    <tr>
+      <td><code>worker-src blob:</code></td>
+      <td>Un worker di impaginazione avviato da esm.sh o da un’altra origine: <code>createLayoutWorker</code> lo avvia tramite un modulo di una riga in un URL <code>blob:</code> che importa il worker. Un worker servito dall’origine dell’applicazione ospite ha bisogno di <code>worker-src 'self'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>I moduli importati da esm.sh, nella pagina e nel worker.</td>
+    </tr>
+    <tr>
+      <td><code>img-src blob:</code></td>
+      <td>Le immagini SVG, che vengono decodificate tramite URL di oggetti in un <code>&lt;img&gt;</code> (un URL <code>data:</code> dove mancano gli URL di oggetti), e gli URL che crea <code>bundleImageUrl</code>.</td>
+    </tr>
+    <tr>
+      <td><code>connect-src</code></td>
+      <td>Solo per un PDF fatto nel browser: <code>harfbuzz.wasm</code> arriva da accanto al modulo, oppure da jsDelivr ed esm.sh quando una CDN ha spostato il modulo; un file CMYK o PDF/X scarica il suo profilo di output da jsDelivr a meno che l’applicazione ospite passi <code>outputProfile</code> o <code>profileBaseUrl</code>.</td>
+    </tr>
+    <tr>
+      <td><code>font-src</code></td>
+      <td>Ovunque l’applicazione ospite serva i suoi file di font.</td>
+    </tr>
+  </tbody>
+</table>
+
+Una policy per un’applicazione ospite che serve tutto da sé e carica il worker dalla propria origine:
+
+```text
+Content-Security-Policy:
+  default-src 'self';
+  script-src 'self' 'wasm-unsafe-eval';
+  worker-src 'self' blob:;
+  style-src 'self' 'nonce-R4nd0m';
+  img-src 'self' blob:;
+  font-src 'self';
+  connect-src 'self'
+```
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const viewer = createViewer(document.getElementById('pages'), {
+  document: doc,
+  markdown,
+  nonce: 'R4nd0m', // lo stesso valore che il server ha messo nell’intestazione, nuovo per ogni risposta
+});
+```
+
+Questo elenco è stato ricavato dal codice: il modulo `blob:` del worker, i moduli WebAssembly, gli URL di oggetti delle immagini SVG. Un’applicazione ospite dovrebbe verificare la propria policy nei browser che supporta con la console del browser aperta, perché è lì che viene segnalata una richiesta rifiutata.
+
+## Accessibilità
+
+Le pagine sono immagini di testo disegnate su canvas. Il visualizzatore dà loro un nome e le rende utilizzabili con una tastiera; non espone il testo di una pagina a un lettore di schermo. Un’applicazione ospite che serve persone che leggono con un lettore di schermo dà il testo in un altro modo.
+
+<table>
+  <thead>
+    <tr>
+      <th>Il visualizzatore fa</th>
+      <th>L’applicazione ospite aggiunge</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Il contenitore è una regione con il nome dato da <code>labels.viewer</code> («Document pages») e una fermata del tasto Tab. <code>landmark: false</code> toglie il ruolo e il nome; <code>focusable: false</code> lo toglie dall’ordine di tabulazione.</td>
+      <td>Un titolo o un nome per l’area, e il visualizzatore nel landmark dell’applicazione ospite quando ce n’è uno (allora <code>landmark: false</code>).</td>
+    </tr>
+    <tr>
+      <td>Ogni pagina è un’immagine con un nome come «Page 3 of 41» (<code>labels.page</code>). I canvas sono nascosti alle tecnologie assistive.</td>
+      <td>Il testo delle pagine: il capitolo in HTML, il PDF accessibile o l’EPUB, collegati accanto al visualizzatore. <code>pageAttributes</code> può aggiungere attributi a ogni pagina, come un <code>aria-describedby</code> che punta al testo di quella pagina nell’applicazione ospite.</td>
+    </tr>
+    <tr>
+      <td>Ogni segno è un <code>&lt;button&gt;</code> sopra le sue parole, con un nome come «Replacement: young bees» (<code>labels.annotation</code>), nell’ordine di tabulazione; Invio o Spazio attivano <code>annotationclick</code>.</td>
+      <td>Ciò a cui porta un segno: il commento dell’applicazione ospite, una finestra di dialogo, un elenco di segni che si può leggere senza le pagine.</td>
+    </tr>
+    <tr>
+      <td>Una regione live annuncia la selezione («13 characters selected», «Selection cleared») e, con un cursore, il testo della riga del cursore.</td>
+      <td>Gli annunci di ciò che fa l’applicazione ospite: un segno salvato, una modifica rifiutata.</td>
+    </tr>
+    <tr>
+      <td>Pag su, Pag giù, Home e Fine spostano tra le pagine; Ctrl o ⌘ con + e − cambiano lo zoom; Esc e Maiusc con i tasti freccia cambiano la selezione; il cursore si muove come in un campo di testo.</td>
+      <td>Un modo di fare un segno senza puntatore: un pulsante che agisce sulla selezione corrente.</td>
+    </tr>
+    <tr>
+      <td>Un anello di focus visibile, di 3 px in <code>--pv-focus</code>, sul visualizzatore e su ogni segno.</td>
+      <td>Un colore <code>--pv-focus</code> con abbastanza contrasto sullo sfondo dell’applicazione ospite.</td>
+    </tr>
+    <tr>
+      <td>Con <code>prefers-reduced-motion</code>, nessuno scorrimento morbido e nessun lampeggio del cursore.</td>
+      <td>La stessa cura nelle animazioni proprie dell’applicazione ospite.</td>
+    </tr>
+    <tr>
+      <td>La superficie di modifica si chiama «Page text» (<code>labels.input</code>).</td>
+      <td>Istruzioni per chi scrive sulla pagina con una tecnologia assistiva, e un semplice campo di testo come alternativa.</td>
+    </tr>
+  </tbody>
+</table>
+
+I tasti e le etichette sono descritti in [Il visualizzatore di pagine › Tastiera e lettori di schermo](/it/docs/integration-viewer#tastiera-e-lettori-di-schermo), e ogni etichetta con il suo testo inglese in [Riferimento del visualizzatore › Etichette](/it/docs/integration-viewer-reference#etichette).
+
+Una lista di controllo prima del rilascio:
+
+- Raggiungi ogni segno con Tab e aprilo con Invio.
+- Seleziona del testo con Maiusc e i tasti freccia, e ascolta il conteggio in un lettore di schermo.
+- Porta lo zoom del browser al 200 % e controlla che i controlli dell’applicazione ospite attorno al visualizzatore ci stiano ancora.
+- Leggi il testo del capitolo senza le pagine, attraverso ciò che collega l’applicazione ospite.
+- Controlla le etichette in ogni lingua che l’applicazione ospite offre.
+- Controlla i colori dei segni rispetto alla pagina. I colori predefiniti di `postext/annotate` (`DEFAULT_ANNOTATION_COLORS`) hanno ciascuno un contrasto di almeno 3:1 sul bianco e su #1e1e1e; un’applicazione ospite che imposta i propri dovrebbe verificarli.
+
+Il PDF scritto da `postext-pdf` è taggato per PDF/UA-1 a meno che le impostazioni non lo disattivino (`accessible` di `renderToPdf`, `pdfGeneration.accessible` nelle impostazioni, `--accessible` e `--no-accessible` nella riga di comando). È una versione testuale da offrire accanto al visualizzatore.
+
+## Lingue e direzioni di scrittura
+
+**Etichette.** Ogni parola che il visualizzatore annuncia viene da `labels`, in inglese per impostazione predefinita (`DEFAULT_LABELS`). Passa la lingua dell’applicazione ospite alla creazione, o più tardi con `setOptions({ labels })`. `page` accetta `{n}`, `{count}` e `{label}` (il numero stampato della pagina), oppure una funzione della pagina. Il visualizzatore non imposta nessun attributo `lang` o `dir`: metti `lang` sul contenitore, o su un antenato, nella lingua delle etichette, perché un lettore di schermo le legga con la voce giusta.
+
+**Da destra a sinistra.** Gli offset sono posizioni nel Markdown, che tiene il testo in ordine di lettura, quindi segni, ancore e modifiche sono le stesse chiamate su una pagina araba o ebraica. Su una riga da destra a sinistra i segni si dispongono a partire da destra. Con un cursore, i tasti freccia seguono la riga sullo schermo: la freccia destra va verso destra anche su una riga da destra a sinistra.
+
+**Pagine verticali.** Su una pagina composta in righe verticali (`layout.writingMode: 'vertical-rl'`) i segni si dispongono lungo le colonne, e le frecce su e giù muovono il cursore lungo la colonna. Le pagine stesse restano una sotto l’altra, e lo scorrimento è verticale.
+
+**Lato di rilegatura.** Con `spread: 'facing'` il visualizzatore accoppia le pagine come è rilegato il libro: un libro rilegato sul margine destro (`document.binding` è `'right'`, come in arabo o in giapponese verticale) mette le pagine dispari a sinistra di ogni apertura, al contrario di un libro rilegato a sinistra. La prima pagina di un capitolo sta dal lato che le dà il suo numero (`document.pageIndexOffset`).
+
+Le impostazioni che rendono un libro da destra a sinistra o verticale, e ciò che l’applicazione ospite tiene per ogni lingua, sono in [Caricare i libri › Lingue e direzioni di scrittura](/it/docs/integration-books#lingue-e-direzioni-di-scrittura). Il Ricettario disegna gli stessi segni su una pagina araba e su una pagina giapponese verticale in [Gli stessi segni su pagine da destra a sinistra e verticali](/it/cookbook/marks-on-rtl-and-vertical-pages).
+
+## Versioni
+
+**Un solo rilascio per tutti.** I pacchetti vengono rilasciati insieme dal ramo `main` del repository. Ogni rilascio fa salire ogni libreria dello stesso passo: `postext`, `postext-pdf`, `postext-epub`, `postext-folio`, `postext-citeproc`, `postext-scorm`, `postext-idml` e `postext-viewer`. Il passo è minor o major quando lo dice la pull request unita, e patch altrimenti. La riga di comando (`postext-cli`), il pacchetto Python e il crate Rust prendono la versione di `postext`. Il rilascio del 7 dicembre 2026 è stato postext 1.112.0 con postext-viewer 0.10.0. La GitHub Release di ogni versione porta gli eseguibili della riga di comando; non c’è un file di changelog, e le pull request e le issue collegate dal commit di rilascio dicono che cosa è cambiato.
+
+<table>
+  <thead>
+    <tr>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>postext</code></td><td><code>@postext/postext</code></td></tr>
+    <tr><td><code>postext-viewer</code></td><td><code>@postext/viewer</code></td></tr>
+    <tr><td><code>postext-pdf</code></td><td><code>@postext/pdf</code></td></tr>
+    <tr><td><code>postext-epub</code></td><td><code>@postext/epub</code></td></tr>
+    <tr><td><code>postext-folio</code></td><td><code>@postext/folio</code></td></tr>
+    <tr><td><code>postext-citeproc</code></td><td><code>@postext/citeproc</code></td></tr>
+    <tr><td><code>postext-scorm</code></td><td><code>@postext/scorm</code></td></tr>
+    <tr><td><code>postext-idml</code></td><td><code>@postext/idml</code></td></tr>
+    <tr><td><code>postext-cli</code></td><td>(solo npm; anche Homebrew, Scoop, PyPI <code>postext</code>, crates.io <code>postext</code>)</td></tr>
+  </tbody>
+</table>
+
+**Che cosa dice un numero di versione.**
+
+- `postext` è alla 1.x. Un rilascio minor aggiunge; una patch corregge. Una correzione all’impaginazione può spostare righe in un libro impaginato prima, in qualsiasi rilascio, quando non ha un’impostazione né un blocco.
+- `postext-viewer` è sotto la 1.0. Un rilascio minor (da 0.10 a 0.11) può cambiare un valore predefinito, come ha fatto la 0.3 per il punto in cui `setDocument` mantiene la vista.
+- Il visualizzatore chiede come dipendenza peer il rilascio del motore con cui è stato costruito, o una 1.x successiva: postext-viewer 0.10.0 chiede `postext` `^1.112.0`. React (18 o successivo) è una peer opzionale, per `postext-viewer/react`.
+
+Fissa entrambi i pacchetti a versioni esatte e, su una CDN, fissa la copia del motore del visualizzatore con `?deps=postext@1.112.0`, così la pagina carica una sola copia del motore (vedi [Avvio rapido › Installazione](/it/docs/integration-quick-start#installazione)). Adotta un nuovo rilascio di proposito: impagina i libri salvati con la versione vecchia e con quella nuova, e confronta il numero di pagine e dove cade ogni titolo. `postext info book.postext --pages --json` dà le pagine di un pacchetto dalla riga di comando.
+
+**Le impostazioni tra le versioni.** `CONFIG_VERSION` (22 in postext 1.112.0) indica le regole per cui è scritta una configurazione. Quando un rilascio cambia il significato di un’impostazione, il numero sale, e `migrateConfig(config, configVersion, { content })` di `postext/bundle` scrive nelle impostazioni più vecchie i valori che mantengono il risultato di prima. Salva il numero con le impostazioni, migra una volta quando cambia e salva il risultato con il nuovo numero: alcuni blocchi moltiplicano un valore, quindi impostazioni migrate due volte cambierebbero due volte. `openBundle` lo fa per un pacchetto. I dettagli sono in [Caricare i libri › Aggiornamenti del motore](/it/docs/integration-books#aggiornamenti-del-motore).
+
+## Test
+
+Il visualizzatore è provato in Chrome dal repository (`packages/postext-viewer/e2e`, `pnpm e2e` in quel pacchetto). Un’applicazione ospite può provare la sua integrazione allo stesso modo. Le idee che vale la pena riprendere:
+
+- **Un browser vero, uno schermo fisso.** Vite serve piccole pagine, e Puppeteer pilota in modalità headless il Chrome installato, con un viewport di 900 per 760 e un rapporto di pixel di 2 (`--force-device-scale-factor=2`). Un rapporto di pixel di 2 trova gli errori che un rapporto di 1 nasconde.
+- **Un registro di ogni evento.** Ogni pagina di test tiene il visualizzatore, il Markdown e un registro di ogni evento su `window.e2e`. Un test aspetta il primo evento `render`, agisce e legge il registro: il `text` dell’evento `select`, il `pageIndex` dell’evento `pagechange`.
+- **Punti dagli offset.** Un test non indovina i pixel. Chiede al visualizzatore dove si trova un pezzo di testo (`viewer.rangeRects(range)`) e lo trasforma in un punto dello schermo (`viewer.pageToClient`), poi ci porta il mouse.
+- **Ciò che sente una persona.** Le verifiche leggono i nomi delle pagine e dei segni (`aria-label`) e il testo della regione live (`.pv-live`).
+- **Gli appunti senza permessi.** Un `copy` si verifica inviando un `ClipboardEvent` con un `DataTransfer` proprio e leggendo ciò che il visualizzatore ci ha messo.
+- **Nessun frame vuoto.** Una verifica registra lo schermo con lo screencast del protocollo DevTools durante dieci nuove impaginazioni e fallisce se un frame mostra una pagina vuota.
+- **I tempi come test.** Il costo di `setDocument` è una verifica che fallisce sopra i 2 ms, e le misure dei tasti girano su ogni pull request.
+
+Un trascinamento che seleziona quattro parole, e ciò che riporta il visualizzatore:
+
+```js
+import assert from 'node:assert/strict';
+import puppeteer from 'puppeteer-core';
+
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME, // il Chrome installato
+  headless: true,
+  args: ['--force-device-scale-factor=2'],
+});
+const page = await browser.newPage();
+await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+await page.goto('http://localhost:5173/reader.html'); // la pagina di test dell’applicazione ospite
+// La pagina di test imposta window.e2e = { viewer, log: [], at(text) } e mette ogni evento in log.
+await page.waitForFunction(() => window.e2e?.log.some((l) => l.type === 'render'));
+
+/** Il punto dello schermo all’inizio o alla fine di un testo. */
+const pointOf = (text, side) => page.evaluate((t, s) => {
+  const { viewer, at } = window.e2e;
+  const r = viewer.rangeRects(at(t))[0]; // at(): l’helper dell’applicazione ospite, l’intervallo del Markdown di un testo
+  const x = s === 'start' ? r.rect.x + 0.5 : r.rect.x + r.rect.width - 0.5;
+  return viewer.pageToClient(r.pageIndex, x, r.rect.y + r.rect.height / 2);
+}, text, side);
+
+const a = await pointOf('hives at dawn', 'start');
+const b = await pointOf('hives at dawn', 'end');
+await page.mouse.move(a.x, a.y);
+await page.mouse.down();
+await page.mouse.move(b.x, b.y, { steps: 8 });
+await page.mouse.up();
+
+const select = await page.evaluate(() => window.e2e.log.find((l) => l.type === 'select')?.event);
+assert.equal(select?.text, 'hives at dawn');
+assert.match(await page.$eval('.pv-live', (e) => e.textContent), /13 characters selected/);
+await browser.close();
+```
+
+Oltre al visualizzatore, un’applicazione ospite prova ciò che è suo: che un’ancora salvata prima di una revisione si ritrovi dopo (`resolveAnchor` restituisce `exact` o `moved`), che i suoi segni seguano una modifica e che le sue verifiche in una pipeline falliscano su un capitolo rotto (vedi [Verifiche in una pipeline](/it/docs/integration-server#verifiche-in-una-pipeline)).
+
+## Risoluzione dei problemi
+
+<table>
+  <thead>
+    <tr>
+      <th>Sintomo</th>
+      <th>Causa</th>
+      <th>Rimedio</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Il visualizzatore non mostra nulla, senza errori.</td>
+      <td>Il contenitore non ha altezza. Il visualizzatore riempie il suo contenitore (<code>height: 100%</code>), e un contenitore senza un’altezza propria è alto 0 px.</td>
+      <td>Dai un’altezza al contenitore, oppure mettilo in un genitore flex o grid che gliene dia una.</td>
+    </tr>
+    <tr>
+      <td>Una pagina resta vuota.</td>
+      <td>Il suo disegno ha lanciato un’eccezione (un <code>paintPage</code> o un livello dell’applicazione ospite, per esempio). Il visualizzatore lascia la pagina vuota e lancia <code>error</code> con <code>pageIndex</code>, <code>error</code> e, per un livello, <code>layer</code>.</td>
+      <td>Ascolta <code>error</code>, correggi la causa e chiama <code>viewer.repaint(pageIndex)</code>.</td>
+    </tr>
+    <tr>
+      <td>Testo nel font sbagliato, o righe che vanno a capo in modo strano quando compare il font giusto.</td>
+      <td>I font non erano caricati prima dell’impaginazione, quindi il testo è stato misurato in un font di ripiego. In un worker: il worker non condivide i font della pagina; la console mostra <code>"…" is not available inside the layout worker</code> e le statistiche della build elencano <code>missingFonts</code>.</td>
+      <td>Attendi <code>prepareFonts</code> (o <code>loadBundleFonts</code>) prima della prima impaginazione; manda i font al worker con <code>registerFonts</code>; impagina di nuovo. I font che arrivano dopo il disegno richiedono <code>viewer.repaint()</code>.</td>
+    </tr>
+    <tr>
+      <td>Riquadri grigi dove dovrebbero esserci immagini.</td>
+      <td>Non è registrata nessuna immagine per il <code>fileId</code> dell’immagine. Il disegnatore traccia un segnaposto e segnala <code>missingImage</code> a <code>onWarning</code>.</td>
+      <td><code>registerResourceImage</code> o <code>registerBundleImages</code> prima del disegno; nel visualizzatore, <code>render: &#123; onWarning &#125;</code> mostra quali. Poi <code>viewer.repaint()</code>.</td>
+    </tr>
+    <tr>
+      <td>Segni o selezioni spostati di qualche carattere.</td>
+      <td>L’applicazione ospite conta gli offset in un altro testo: senza il front matter, dopo un cambio dei fine riga, in byte o in code point. Gli offset sono posizioni UTF-16 nel file del capitolo così come è salvato, front matter compreso; un’emoji conta 2.</td>
+      <td>Tieni il testo del capitolo esattamente come è stato impaginato, e conta con gli indici delle stringhe JavaScript. Salva il testo su cui è stato fatto un segno insieme alla sua ancora (vedi <a href="/it/docs/integration-anchors">Ancore e modifiche</a>).</td>
+    </tr>
+    <tr>
+      <td>Un capitolo con fine riga di Windows perde i suoi elenchi, blocchi di codice e riquadri.</td>
+      <td>Prima di postext 1.104.1, il Markdown con fine riga CRLF non veniva analizzato come il Markdown con LF (#1785).</td>
+      <td>Aggiorna. Dalla 1.104.1 CRLF si legge come LF; ogni <code>\r</code> conta comunque negli offset.</td>
+    </tr>
+    <tr>
+      <td>I segni passano alle parole sbagliate dopo una modifica.</td>
+      <td><code>setDocument</code> senza <code>annotations</code> lascia i segni ai loro vecchi offset, che ora puntano ad altro testo.</td>
+      <td>Sposta ogni segno attraverso la modifica con <code>mapOffset(change.map, offset)</code> (il <code>change</code> dell’editor di pagina e <code>applyEdits</code> restituiscono entrambi una <code>map</code>) e passa i nuovi segni con il nuovo documento.</td>
+    </tr>
+    <tr>
+      <td>Le pagine non cambiano dopo che l’applicazione ospite ha cambiato le immagini o le risorse.</td>
+      <td>La build del worker ha ricevuto lo stesso <code>resourcesKey</code> di prima, quindi il worker ha tenuto le risorse che aveva.</td>
+      <td>Cambia <code>resourcesKey</code> ogni volta che cambiano le risorse, oppure omettilo.</td>
+    </tr>
+    <tr>
+      <td>Le pagine mostrano ancora una vecchia impaginazione dopo che il testo o le impostazioni sono cambiati.</td>
+      <td>Un <code>cacheKey</code> che non cambia con il testo e le impostazioni del capitolo: il worker risponde a una build con una chiave che ha in cache con il documento costruito prima.</td>
+      <td>Costruisci <code>cacheKey</code> da tutto ciò che legge l’impaginazione (il testo, le impostazioni, le risorse, la continuazione), oppure omettilo. <code>tapesKey</code> è diverso: indica il capitolo e resta lo stesso attraverso le sue modifiche.</td>
+    </tr>
+    <tr>
+      <td>Il worker di impaginazione non parte quando il motore arriva da una CDN.</td>
+      <td>Un browser avvia un worker solo dall’origine della pagina stessa. Da esm.sh il client lo avvia tramite un modulo <code>blob:</code>; la policy rifiuta <code>blob:</code> in <code>worker-src</code>, oppure un’altra CDN non invia gli header CORS.</td>
+      <td>Aggiungi <code>worker-src blob:</code>; da un’altra CDN, passa <code>url</code> a <code>createLayoutWorker</code> e servilo con CORS, oppure servi il worker dall’origine dell’applicazione ospite (vedi <a href="/it/docs/configuration-programmatic-usage#caricare-il-worker-da-una-cdn">Caricare il worker da una CDN</a>).</td>
+    </tr>
+    <tr>
+      <td>Le immagini registrate dall’applicazione ospite vengono disegnate come segnaposto, anche se il codice le registra.</td>
+      <td>Sono caricate due copie del motore (una CDN senza <code>?deps=</code>, o un’installazione da JSR che aggiunge un secondo nome). Immagini e cache sono tenute per copia.</td>
+      <td>Carica una sola copia: fissa <code>?deps=postext@…</code> su esm.sh, oppure installa i pacchetti npm (vedi <a href="/it/docs/integration-quick-start#installazione">Avvio rapido › Installazione</a>).</td>
+    </tr>
+    <tr>
+      <td>Il visualizzatore non ha stile, e la console segnala uno stile rifiutato.</td>
+      <td>La policy della pagina rifiuta gli stili in linea.</td>
+      <td>Passa <code>nonce</code>, oppure <code>injectStyles: false</code> con il foglio di stile come file.</td>
+    </tr>
+    <tr>
+      <td>Il doppio clic, la copia e il cursore non fanno nulla.</td>
+      <td>Il visualizzatore non ha ricevuto <code>markdown</code>.</td>
+      <td>Passa <code>markdown</code> con il documento, e con ogni <code>setDocument</code> quando il testo cambia.</td>
+    </tr>
+    <tr>
+      <td>In Node: <code>document is not defined</code>.</td>
+      <td><code>renderPage</code>, <code>loadBundleFonts</code> e <code>registerBundleImages</code> usano il DOM del browser.</td>
+      <td>Usa <code>renderPageToCanvas</code> su un canvas Skia, e registra font e immagini presso Skia (vedi <a href="/it/docs/integration-server#node">Server e pipeline › Node</a>).</td>
+    </tr>
+    <tr>
+      <td>In Node: <code>renderToPdf</code> fallisce con <code>failed to load font(s)</code>.</td>
+      <td>Le impostazioni nominano una famiglia che il pacchetto non porta.</td>
+      <td>Passa a <code>bundleFontProvider</code> un <code>fallback</code> che restituisca i byte del font come un <code>Uint8Array</code>.</td>
+    </tr>
+  </tbody>
+</table>

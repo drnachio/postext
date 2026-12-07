@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Integració: aplicacions de lectura i altres visors',
   sidebarTitle: 'Aplicacions de lectura',
-  description: "L'API d'integració en una aplicació de lectura, un lector electrònic o una plataforma d'estudi: un subratllador que s'ajusta a les paraules i conserva els colors d'una edició a l'altra, notes del lector al marge amb un quadern, i les mateixes marques en un visor propi",
+  description: "L'API d'integració en una aplicació de lectura, un lector electrònic o una plataforma d'estudi: pàgines mostrades per llegir, un subratllador que s'ajusta a les paraules i conserva els colors d'una edició a l'altra, notes del lector al marge amb un quadern, el lloc on el lector s'havia aturat, i les mateixes marques en un visor propi",
   lang: 'ca',
-  lastUpdated: '2026-12-04',
-  readingTime: '9 min',
-  order: 61,
+  lastUpdated: '2026-12-07',
+  readingTime: '8 min',
+  order: 64,
   parent: 'integration',
-  plainSummary: "Aquesta pàgina és per a desenvolupadors que fan una aplicació on la gent llegeix un llibre. Mostra com els lectors poden marcar passatges amb colors i escriure-hi notes al costat. Les marques es desen al dispositiu del lector i continuen trobant les seves paraules quan surt una edició corregida. Les mateixes eines serveixen en el visor ja fet i en un visor que l'aplicació dibuixa pel seu compte.",
+  plainSummary: "Aquesta pàgina és per a desenvolupadors que fan una aplicació on la gent llegeix un llibre. Mostra com els lectors poden marcar passatges amb colors i escriure-hi notes al costat. Les marques es desen al dispositiu del lector i continuen trobant les seves paraules quan surt una edició corregida. L'aplicació també pot obrir el llibre allà on el lector s'havia aturat. Les mateixes eines serveixen en el visor ja fet i en un visor que l'aplicació dibuixa pel seu compte.",
 };
 
 # Aplicacions de lectura i altres visors
@@ -34,6 +34,10 @@ Postext fa la mateixa feina de pàgines.
   </thead>
   <tbody>
     <tr>
+      <td>Llegir les pàgines tal com les imprimeix el llibre, d'una en una o de dues en dues</td>
+      <td>Les opcions <code>trim</code>, <code>spread: 'facing'</code> i <code>zoom: 'fit-page'</code> del visor</td>
+    </tr>
+    <tr>
       <td>Seleccionar un passatge i obtenir paraules senceres encara que hagi arrossegat sense cura</td>
       <td>L'esdeveniment <code>select</code> del visor, <code>wordRangeAt</code></td>
     </tr>
@@ -57,13 +61,53 @@ Postext fa la mateixa feina de pàgines.
       <td>Anar a un passatge des d'una llista de marques</td>
       <td><code>revealAnnotation</code></td>
     </tr>
+    <tr>
+      <td>Obrir el llibre allà on s'havia aturat</td>
+      <td><code>scrollPosition</code>, o una àncora i <code>revealOffset</code></td>
+    </tr>
   </tbody>
 </table>
 
-Els dos exemples que segueixen són el nucli de dues receptes del Receptari,
+Els exemples que segueixen parteixen d'un visor sobre un capítol maquetat,
+com a l'[Inici ràpid](/ca/docs/integration-quick-start). [Carregar
+llibres](/ca/docs/integration-books) explica com es porta un llibre des de
+l'emmagatzematge de l'aplicació fins a aquest punt: un paquet `.postext` o
+Markdown i ajustos, les seves fonts i imatges, i un capítol cada vegada.
+Totes les opcions i tots els esdeveniments que s'hi fan servir són a la
+[Referència del visor](/ca/docs/integration-viewer-reference).
+
+El subratllador i el quadern són el nucli de dues receptes del Receptari,
 cadascuna amb el seu pen executable: [un subratllador per al
 lector](/ca/cookbook/reader-highlighter) i [un quadern del
 lector](/ca/cookbook/reader-notebook).
+
+## Pàgines per llegir
+
+Un lector no vol marques de tall, i un llibre es llegeix millor per dobles
+pàgines en una pantalla ampla. Tres opcions del visor ho fan:
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const wide = matchMedia('(min-width: 900px)').matches;
+const view = createViewer(element, {
+  document: doc,
+  markdown,
+  trim: true,                           // pàgines sense sang ni marques de tall
+  spread: wide ? 'facing' : 'none',     // les dobles pàgines del llibre en una pantalla ampla
+  zoom: wide ? 'fit-page' : 'fit-width',
+  labels: appLabels,                    // l'idioma de l'aplicació: noms que llegeixen els lectors de pantalla
+});
+```
+
+Amb `trim` les coordenades continuen sent les del full, de manera que els
+rangs, les marques i les àncores són els mateixos que sense l'opció. Amb
+pàgines encarades, Re Pàg i Av Pàg avancen per dobles pàgines, i la primera
+pàgina queda sola al costat per on s'enquaderna el llibre. Quan canvia
+l'amplada de la pantalla, crida `view.setOptions({ spread })` i
+`view.setZoom(zoom)`: el zoom té una crida pròpia. La [guia del visor de
+pàgines](/ca/docs/integration-viewer#mida-i-lloc) mostra com donar al visor
+el seu lloc dins de la composició de l'aplicació.
 
 ## Un subratllador
 
@@ -73,7 +117,6 @@ torna a mostrar la barra per canviar el color o treure'l.
 
 ```js
 import { buildDocument, wordRangeAt } from 'postext';
-import { textAnchor, resolveAnchor } from 'postext/annotate';
 import { createViewer } from 'postext-viewer';
 
 const PENS = { yellow: '#f2c230', green: '#5cb85c', blue: '#4a90d9', pink: '#e26a9a' };
@@ -91,10 +134,9 @@ const snap = ({ start, end }) => {
     end: b && b.start < end && end < b.end ? b.end : end };
 };
 
-view.on('select', ({ range }) => {
-  if (!range || range.end <= range.start) return closeBar();
-  const same = pending?.range?.start === range.start && pending?.range?.end === range.end;
-  if (same) return; // el rang ajustat que torna de setSelection
+view.on('select', ({ range, source }) => {
+  if (source === 'api') return; // el setSelection de la mateixa aplicació, que torna
+  if (!range) return closeBar(); // la barra de la mateixa aplicació
   pending = { range: snap(range) };
   view.setSelection(pending.range);
   openBar(pending.range);
@@ -121,13 +163,16 @@ Hi ha tres detalls que importen:
   un navegador. `wordRangeAt` treballa només amb el Markdown i segueix les
   regles de paraula de la llengua (xinès i japonès inclosos), de manera que
   el rang desat mai no comença a mitja paraula.
-- **Ignorar l'eco.** `setSelection` torna a llançar `select` amb el rang
-  ajustat. Sense la comprovació, el gestor oferiria la barra sense fi.
+- **Ignorar l'eco.** `setSelection` torna a llançar `select`, amb el rang
+  ajustat i `source: 'api'`. Sense la comprovació, el gestor ajustaria el
+  rang i oferiria la barra sense fi. La mateixa comprovació deixa passar el
+  `setSelection(null)` de `pick`.
 - **Els colors són de l'aplicació.** Una marca `highlight` admet qualsevol
-  color CSS i el posa com a farciment translúcid (35 %) damunt de les
-  paraules, de manera que la tinta continua llegible. Les marques són dades
-  de la mateixa aplicació: el visor no en guarda cap llista, i cada
-  `setAnnotations` substitueix el conjunt sencer.
+  color CSS i el posa com a farciment translúcid damunt de les paraules
+  (35 % per defecte; `marks: { highlightOpacity }` el canvia), de manera que
+  la tinta continua llegible. Les marques són dades de la mateixa aplicació:
+  el visor no en guarda cap llista, i cada `setAnnotations` substitueix el
+  conjunt sencer.
 
 ### La barra damunt de les paraules
 
@@ -141,17 +186,17 @@ function placeBar(range) {
   const first = view.rangeRects(range)[0];
   const at = first && view.pageToClient(first.pageIndex,
     first.rect.x + first.rect.width / 2, first.rect.y);
-  if (!at) return closeBar(); // el passatge no és a cap pàgina visible
+  if (!at) return closeBar(); // el passatge no és a cap pàgina
   Object.assign(bar.style, { left: `${at.x}px`, top: `${at.y - 10}px` });
 }
 view.on('zoomchange', () => pending && placeBar(currentRange()));
-view.element.addEventListener('scroll', () => pending && placeBar(currentRange()),
-  { capture: true, passive: true });
+view.on('scroll', () => pending && placeBar(currentRange()));
 ```
 
 Amb `position: fixed` i `translate(-50%, -100%)` a la barra, queda centrada
 damunt de la primera línia del passatge i la segueix quan el lector es
-desplaça o amplia.
+desplaça o amplia. Una barra que s'ha de quedar dins de la caixa del visor
+es pot amagar quan `at.y` cau fora de `view.element.getBoundingClientRect()`.
 
 ## Notes al marge
 
@@ -163,7 +208,7 @@ al costat de les pàgines llista totes les notes en ordre de lectura.
 ```js
 const view = createViewer(element, {
   document: doc, markdown, zoom: 'fit-width',
-  marks: { noteSide: 'end' }, // totes les banderes al marge exterior
+  marks: { noteSide: 'end' }, // totes les banderes al marge final
 });
 
 function render() {
@@ -171,22 +216,23 @@ function render() {
   view.setAnnotations(notes.map(({ id, range }, i) => ({
     id, kind: 'note', range, label: String(i + 1), color: '#0f766e',
   })));
-  renderNotebook(notes);
+  renderNotebook(notes); // la llista de la mateixa aplicació
 }
 
-view.on('select', ({ range }) => {
-  if (range && range.end > range.start) openCard({ range, mode: 'write' });
+view.on('select', ({ range, source }) => {
+  if (range && source !== 'api') openCard({ range, mode: 'write' }); // la fitxa de la mateixa aplicació
 });
 view.on('annotationclick', ({ id }) => openCard({ id, mode: 'read' }));
 ```
 
 Una marca `note` tenyeix les paraules i dibuixa una bandera al marge més
 proper a la seva línia, unida a les paraules per una guia discontínua;
-`noteSide: 'end'` envia totes les banderes al marge final (el dret en un
-llibre d'esquerra a dreta). Les banderes a la mateixa altura s'apilen marge
-avall sense encavalcar-se. Deixa-hi lloc al marge en el disseny del mateix
-llibre: una pàgina amb un marge exterior de 20 mm no té on posar una
-bandera.
+`noteSide: 'end'` envia totes les banderes al marge final de la línia (el
+dret en un llibre d'esquerra a dreta), i `'start'`, a l'altre. Les banderes
+a la mateixa altura s'apilen marge avall sense encavalcar-se. Deixa-hi lloc
+al marge en el disseny del mateix llibre: una pàgina amb un marge exterior
+estret no té on posar una bandera. L'etiqueta de la bandera es compon en
+`marks.fontFamily` (`system-ui, sans-serif` per defecte).
 
 La fitxa es col·loca com la barra del subratllador, sota l'últim tros del
 rang en lloc de damunt del primer:
@@ -196,10 +242,17 @@ const last = view.rangeRects(range).at(-1);
 const at = view.pageToClient(last.pageIndex, last.rect.x, last.rect.y + last.rect.height);
 ```
 
-Cada entrada del quadern és un botó que crida `view.revealAnnotation(id)` i
-obre la fitxa: el visor desplaça la vista fins a les paraules de la nota,
-siguin a la pàgina que siguin. El número de pàgina de l'entrada surt de
-`view.rangeRects(range)[0].pageIndex`.
+Cada entrada del quadern és un botó que crida
+`view.revealAnnotation(id, { block: 'center' })` i obre la fitxa: el visor
+desplaça les paraules de la nota fins al mig de la vista, siguin a la
+pàgina que siguin. El número de pàgina que s'imprimeix al costat de
+l'entrada és l'etiqueta de la mateixa pàgina, que pot ser un número romà a
+les pàgines preliminars:
+
+```js
+const { pageIndex } = view.rangeRects(note.range)[0];
+const printed = doc.pages[pageIndex].pageLabel; // "iv", "37"
+```
 
 ## Conservar les marques
 
@@ -209,6 +262,8 @@ paràgraf, i totes les posicions posteriors al canvi es desplacen. Desa una
 àncora, no el rang sol:
 
 ```js
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+
 const save = (marks) => localStorage.setItem(key, JSON.stringify(
   marks.map(({ id, pen, range }) => ({ id, pen, anchor: textAnchor(markdown, range) }))));
 
@@ -221,24 +276,70 @@ const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) =
 });
 ```
 
-`textAnchor` guarda el rang, les paraules que cobria i una mica de text a
-cada costat. `resolveAnchor` les busca en el text que l'aplicació té ara:
+`textAnchor` guarda el rang, les paraules que cobria i fins a 32 caràcters
+de text a cada costat. `resolveAnchor` les busca en el text que l'aplicació
+té ara:
 
 - **exact**: mateix lloc, mateixes paraules. El cas habitual.
 - **moved**: les paraules apareixen en un altre lloc, gràcies al seu
   context. Torna a desar l'àncora perquè la cerca següent parteixi del lloc
   nou.
 - **ambiguous**: les paraules apareixen més d'un cop i el context no decideix
-  quin. Mostra els candidats i deixa triar el lector, o aparta la marca.
+  quin. La resposta llista els `candidates`: mostra'ls i deixa triar el
+  lector, o aparta la marca.
 - **orphaned**: les paraules ja no hi són. No llencis la nota del lector
   sense dir res; llista-la a part amb les paraules a què es referia
-  («aquest passatge es va eliminar a la nova edició»).
+  (`anchor.text`): «aquest passatge es va eliminar a la nova edició».
 
 L'àncora és JSON pla, així que els mateixos registres poden anar al servidor
 de l'aplicació per acompanyar el lector del telèfon a la tauleta.
 Identifica'ls pel llibre i el fitxer del capítol; l'edició no ha de formar
 part de la clau, perquè l'àncora troba les seves paraules en qualsevol
-edició.
+edició. [Àncores i edicions](/ca/docs/integration-anchors) en dona els
+detalls, i [Carregar llibres](/ca/docs/integration-books#què-cal-desar), què
+més cal guardar al costat dels capítols.
+
+## On s'havia aturat el lector
+
+Dins d'una mateixa edició n'hi ha prou amb l'`scrollPosition` del visor: un
+índex de pàgina i una fracció d'aquesta pàgina, la mateixa amb qualsevol
+zoom i qualsevol mida de pantalla.
+
+```js
+view.on('pagechange', () => {
+  localStorage.setItem(placeKey, JSON.stringify(view.scrollPosition));
+});
+
+const saved = JSON.parse(localStorage.getItem(placeKey) ?? 'null');
+if (saved) view.scrollPosition = saved; // { pageIndex, fraction }
+```
+
+`scrollPosition` es pot assignar just després de `createViewer`: les pàgines
+es col·loquen dins de la mateixa crida. D'una edició a l'altra, l'índex de
+pàgina ja no apunta al mateix text. Llavors desa una àncora del text que hi
+ha a dalt de la vista, i mostra-la a l'edició nova:
+
+```js
+import { caretNear } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+
+function readingPlace() {
+  const { pageIndex, fraction } = view.scrollPosition;
+  const page = view.document.pages[pageIndex];
+  const hit = caretNear(view.document, pageIndex, page.width / 2,
+    Math.max(0, fraction) * page.height, { markdown });
+  return hit && textAnchor(markdown, { start: hit.offset, end: hit.offset });
+}
+
+const found = resolveAnchor(markdown, savedPlace);
+if (found.status === 'exact' || found.status === 'moved') {
+  view.revealOffset(found.start, { block: 'start' });
+}
+```
+
+`caretNear` respon amb la posició del text més propera a un punt, també
+quan el punt és en un marge o damunt d'una imatge; una àncora buida es torna
+a trobar només pel seu context.
 
 ## En un visor propi
 
@@ -256,6 +357,7 @@ mida de la pàgina per superposar-lo a una imatge.
 import { layoutAnnotations, annotationsSvg, annotationAt } from 'postext/annotate';
 
 const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Inter' });
+// Les marques d'una pàgina, com un SVG de la mida de la pàgina; cada marca és un <g data-annotation="id">
 overlay.innerHTML = annotationsSvg(shapes, doc.pages[i], { pageIndex: i });
 ```
 
@@ -270,18 +372,34 @@ pageImage.addEventListener('pointerup', (e) => {
   const x = (e.clientX - r.left) * (doc.pages[i].width / r.width);
   const y = (e.clientY - r.top) * (doc.pages[i].height / r.height);
   const [id] = annotationAt(shapes, i, x, y); // la marca de dalt, si n'hi ha
-  if (id) return openMark(id);
-  const hit = caretAt(doc, i, x, y); // si no, el límit entre caràcters sota el punter
-  if (hit) extendSelection(hit.offset);
+  if (id) return openMark(id);                 // la fitxa de la mateixa aplicació
+  const hit = caretAt(doc, i, x, y);           // si no, el límit entre caràcters sota el punter
+  if (hit) extendSelection(hit.offset);        // la selecció de la mateixa aplicació
 });
 ```
 
-Una selecció feta amb dues posicions de `caretAt` s'ajusta amb `wordRangeAt`
-i es pinta a partir de `rangeRects` com qualsevol altre rang. [El text a la
+La conversió suposa que la imatge mostra el full sencer, com fan
+`renderPage` i les imatges de pàgina de la línia d'ordres. Una selecció
+feta amb dues posicions de `caretAt` s'ajusta amb `wordRangeAt` i es pinta
+a partir de `rangeRects` com qualsevol altre rang. [El text a la
 pàgina](/ca/docs/integration-geometry) dona els detalls per a marcs girats i
 pàgines verticals, i la recepta del Receptari [El teu propi
 canvas](/ca/cookbook/own-canvas-page-view) construeix així una selecció i un
-cursor.
+cursor. [Servidor i cadenes de
+processament](/ca/docs/integration-server#imatges-de-pàgina-amb-marques) fa
+les mateixes imatges de pàgina amb les seves marques fora del navegador.
+
+## Abans de publicar
+
+Una aplicació de lectura obre molts llibres en molts dispositius.
+[Producció](/ca/docs/integration-production) explica què cal comprovar: la
+memòria de la finestra pintada en un telèfon
+([Memòria](/ca/docs/integration-production#memòria)), les etiquetes i les
+direccions d'escriptura de cada llengua del catàleg ([Llengües i direccions
+d'escriptura](/ca/docs/integration-production#llengües-i-direccions-descriptura)),
+i què fer quan una pàgina surt en blanc o una marca cau damunt de paraules
+equivocades ([Resolució de
+problemes](/ca/docs/integration-production#resolució-de-problemes)).
 
 ## Al Receptari
 
@@ -302,12 +420,20 @@ cursor.
       <td>Notes escrites sobre una selecció, banderes al marge, una fitxa col·locada des de coordenades de pàgina, un quadern</td>
     </tr>
     <tr>
+      <td><a href="/ca/cookbook/book-in-a-page-viewer">Un llibre en un visor de pàgines: zoom i navegació</a></td>
+      <td>La barra d'eines de la mateixa aplicació, amb botons de zoom i un comptador de pàgines</td>
+    </tr>
+    <tr>
       <td><a href="/ca/cookbook/margin-notes-with-popovers">Notes al marge, amb una finestra col·locada des de la pàgina</a></td>
       <td>Banderes i una finestra sota les paraules, per a notes que arriben d'una altra banda</td>
     </tr>
     <tr>
       <td><a href="/ca/cookbook/search-results-on-pages">Resultats de cerca dibuixats sobre les pàgines</a></td>
       <td>Cada coincidència tenyida, l'actual enquadrada, següent i anterior</td>
+    </tr>
+    <tr>
+      <td><a href="/ca/cookbook/marks-on-rtl-and-vertical-pages">Marques en pàgines de dreta a esquerra i en vertical</a></td>
+      <td>Les mateixes marques en pàgines àrabs i en pàgines japoneses verticals</td>
     </tr>
     <tr>
       <td><a href="/ca/cookbook/marks-as-svg-over-pages">Marques com a SVG sobre imatges de pàgina, per a un informe</a></td>

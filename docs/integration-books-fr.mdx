@@ -1,0 +1,837 @@
+{/* docs/integration-books-fr.mdx */}
+
+export const metadata = {
+  title: 'Intégration : charger des livres',
+  sidebarTitle: 'Charger des livres',
+  description: 'Du stockage de l’hôte à un document mis en page, et retour : Markdown et réglages, paquets .postext (openBundle, loadBundleFonts, registerBundleImages, buildBundle, layOutChapter), polices et images, les chapitres d’un livre (continuation, outline, pageIndexOffset, ownChapter), la mise en page dans un worker (createLayoutWorker, progression, statistiques, annulation, tapesKey), les caches, ce qu’il faut enregistrer, les mises à jour du moteur (configVersion, migrateConfig) et les langues',
+  lang: 'fr',
+  lastUpdated: '2026-12-07',
+  readingTime: '24 min',
+  order: 58,
+  parent: 'integration',
+  plainSummary: "Cette page s’adresse aux développeurs. Elle explique comment un système qui garde des livres dans sa propre base de données en fait des pages. Elle traite du texte de chaque chapitre, des réglages de la maquette, des polices et des images. Elle montre comment les chapitres d’un livre se suivent, avec leurs numéros de page et leur table des matières. Elle montre comment faire le travail en arrière-plan pour que l’écran reste rapide pendant qu’on tape. Elle dit quoi enregistrer, et comment garder l’aspect des anciens livres après une mise à jour de Postext.",
+};
+
+# Charger des livres
+
+**Un hôte garde un livre sous forme de fichiers Markdown, de réglages, d’images et de polices. Postext en fait des documents mis en page, un par chapitre, et remet un chapitre en page chaque fois que son texte change.**
+
+Toutes les autres pages de ce chapitre partent d’un document mis en page :
+le `VDTDocument` que renvoie `buildDocument`. Cette page est le chemin qui y
+mène depuis le stockage de l’hôte, et la façon de garder ce document à jour
+pendant qu’on travaille sur le livre.
+
+<table>
+  <thead>
+    <tr>
+      <th>L’hôte garde</th>
+      <th>Cela va vers</th>
+      <th>Section</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Un fichier Markdown par chapitre, et les réglages du livre</td>
+      <td><code>buildDocument(&#123; markdown, resources &#125;, config)</code></td>
+      <td><a href="#markdown-et-réglages">Markdown et réglages</a></td>
+    </tr>
+    <tr>
+      <td>Un fichier <code>.postext</code></td>
+      <td><code>openBundle</code>, puis <code>buildBundle</code></td>
+      <td><a href="#paquets-postext">Paquets .postext</a></td>
+    </tr>
+    <tr>
+      <td>Des fichiers de polices et des images</td>
+      <td><code>prepareFonts</code>, <code>registerResourceImage</code></td>
+      <td><a href="#polices-et-images">Polices et images</a></td>
+    </tr>
+    <tr>
+      <td>Un livre de nombreux chapitres</td>
+      <td><code>buildBundle</code>, ou un chapitre avec sa <code>continuation</code> et son <code>outline</code></td>
+      <td><a href="#chapitres-dun-livre">Chapitres d’un livre</a></td>
+    </tr>
+    <tr>
+      <td>Un chapitre que des gens sont en train d’écrire</td>
+      <td><code>createLayoutWorker().build(…, &#123; tapesKey &#125;)</code></td>
+      <td><a href="#la-mise-en-page-dans-un-worker">La mise en page dans un worker</a></td>
+    </tr>
+  </tbody>
+</table>
+
+[Utilisation programmatique](/fr/docs/configuration-programmatic-usage) et
+[Paquets .postext](/fr/docs/configuration-bundles) décrivent chaque appel en
+entier. Cette page les met dans l’ordre où un hôte les utilise.
+
+## Markdown et réglages
+
+Un document est mis en page à partir de deux valeurs : le contenu et les
+réglages.
+
+```js
+import { buildDocument } from 'postext';
+
+const doc = buildDocument(
+  { markdown, resources },          // le contenu : un chapitre
+  config,                           // les réglages : la maquette du livre
+);
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Champ du contenu</th>
+      <th>Ce qu’il contient</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td>Le texte du chapitre, en-tête YAML compris. Toutes les positions que signalent le moteur et la visionneuse comptent dans cette chaîne.</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td>Les figures et les tableaux que le texte incorpore (<code>::resource&#123;id="…"&#125;</code>) ou cite (<code>:ref&#123;id="…"&#125;</code>). Une image nomme son fichier par <code>bitmap.fileId</code> ou <code>svg.fileId</code> et donne sa taille en pixels.</td>
+    </tr>
+    <tr>
+      <td><code>metadata</code></td>
+      <td>Titre, auteur et le reste, pour les titres courants et le PDF. L’en-tête YAML du chapitre l’emporte sur lui.</td>
+    </tr>
+    <tr>
+      <td><code>continuation</code></td>
+      <td>Ce que les chapitres précédents ont laissé : pages, numérotation des pages, compteurs de titres et de ressources. Voir <a href="#chapitres-dun-livre">Chapitres d’un livre</a>.</td>
+    </tr>
+    <tr>
+      <td><code>outline</code></td>
+      <td>Les titres du livre et ses marques d’index avec leurs pages, pour un chapitre qui imprime la table des matières ou un index.</td>
+    </tr>
+    <tr>
+      <td><code>editing</code></td>
+      <td><code>true</code> pour un chapitre dans lequel on écrit sur la page : chaque espace a son propre arrêt du curseur et un paragraphe vide est un bloc. Un texte sans eux est mis en page comme sans l’option. Voir <a href="/fr/docs/integration-editing#ce-qui-est-tapé-a-une-place-la-mise-en-page-dédition">la mise en page d’édition</a>.</td>
+    </tr>
+  </tbody>
+</table>
+
+Les réglages sont un `PostextConfig` : n’importe quelle partie de celui-ci,
+avec les valeurs par défaut du moteur pour le reste. L’hôte enregistre
+l’objet tel que son éditeur de maquette ou le Sandbox l’a écrit, et le passe
+à chaque mise en page du livre. Les pages de
+[Configuration](/fr/docs/configuration) décrivent chaque champ.
+
+`buildDocument` s’exécute sur le fil qui l’appelle et rend la main quand le
+chapitre est mis en page. Il ne s’arrête pas sur une référence fausse ou un
+style inconnu : il met une valeur de repli et la consigne dans
+`doc.contentWarnings`, chaque entrée avec un `kind` et, pour les types liés
+au contenu, la plage du Markdown (`sourceStart`, `sourceEnd`) et la page.
+Une fonte que l’ensemble de polices n’a pas pu fournir est une entrée
+`fontFallback`. Un hôte les affiche à côté du texte, comme le font les
+vérifications du Sandbox. Les types sont listés sous
+[Avertissements dans le document](/fr/docs/configuration-programmatic-usage#avertissements-dans-le-document).
+
+**Les positions.** Toutes les plages de ces pages comptent des unités de
+code UTF-16 dans la chaîne `markdown` telle qu’elle a été passée : l’en-tête
+YAML compte, un `\r` avant un saut de ligne compte, et un caractère hors du
+plan multilingue de base (un emoji, un caractère chinois rare) compte pour
+deux. Enregistrez le texte exactement tel qu’il a été mis en page. Un hôte
+qui change les fins de ligne ou la normalisation Unicode à l’enregistrement
+déplace toutes les positions situées après le changement ; faites-le une
+fois, à l’import, avant de créer la moindre ancre.
+
+## Paquets `.postext`
+
+Un fichier `.postext` est un livre entier dans un seul zip : un manifeste
+`preset.json`, un fichier Markdown par chapitre, les images et les fichiers
+de polices. Le Sandbox, la ligne de commande et le skill d’agent le lisent
+et l’écrivent. Un hôte peut garder le fichier tel quel, ou l’ouvrir une fois
+et ranger ses parties dans ses propres tables.
+
+```js
+import { openBundle, loadBundleFonts, registerBundleImages, buildBundle } from 'postext';
+
+const bundle = await openBundle(await file.arrayBuffer(), { locale: 'en' });
+await loadBundleFonts(bundle);      // ses fontes, dans document.fonts et dans le registre des polices
+await registerBundleImages(bundle); // ses images, décodées pour le canvas
+
+const docs = buildBundle(bundle);   // un VDTDocument par chapitre, dans l’ordre du livre
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Champ du résultat de <code>openBundle</code></th>
+      <th>Ce qu’il contient</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>chapters</code></td>
+      <td><code>&#123; title, file, markdown &#125;</code> par chapitre, dans l’ordre du livre. Les positions de chaque chapitre comptent dans son <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>config</code></td>
+      <td>Les réglages, prêts pour <code>buildDocument</code>, avec la langue de l’édition appliquée et <code>customFonts</code> qui nomme les fichiers de polices propres au paquet. Un manifeste écrit par un moteur plus ancien est lu à travers <code>migrateConfig</code> (voir <a href="#mises-à-jour-du-moteur">Mises à jour du moteur</a>).</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td>Les ressources, avec les légendes de la langue lue.</td>
+    </tr>
+    <tr>
+      <td><code>files</code></td>
+      <td>Chaque fichier du zip par son chemin. Le <code>fileId</code> d’une ressource est ce chemin, si bien que <code>bundle.files.get(fileId)</code> donne les octets.</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td>Une entrée par fonte : <code>&#123; family, weight, style, format, file, bytes &#125;</code>.</td>
+    </tr>
+    <tr>
+      <td><code>locale</code>, <code>locales</code></td>
+      <td>La langue lue, et toutes les langues que porte le livre.</td>
+    </tr>
+    <tr>
+      <td><code>start</code></td>
+      <td>Où commence le livre quand il fait partie d’un livre plus long (page 58, chapitre 4). <code>buildBundle</code> met en page le premier chapitre à partir de là.</td>
+    </tr>
+    <tr>
+      <td><code>warnings</code></td>
+      <td>Ce qui n’a pas pu être lu : un fichier de police que le zip ne contient pas, un original d’impression manquant.</td>
+    </tr>
+  </tbody>
+</table>
+
+`openBundle` lève une exception quand les octets ne sont pas un zip, quand
+il n’y a pas de `preset.json` valide, ou quand un chapitre ou une image que
+nomme le manifeste manque.
+
+`createBundle({ name, chapters, config, resources, files })` écrit le
+fichier à partir des enregistrements propres de l’hôte, pour un export ou
+pour une remise au Sandbox ou à la ligne de commande. Ses `bytes` sont le
+fichier `.postext`.
+
+`layOutChapter(job, context)` est l’étape que franchit `buildBundle` pour
+chaque chapitre, pour un hôte qui répartit les chapitres sur des workers à
+lui (`buildBundleParallel`). [Paquets .postext](/fr/docs/configuration-bundles)
+donne chaque champ, les livres en plusieurs langues, les paquets de maquette
+et le codec de bas niveau.
+
+## Polices et images
+
+### Polices pour la mise en page
+
+La mise en page mesure chaque mot avec les fontes dont dispose l’ensemble de
+polices au moment où elle s’exécute. Une fonte qui n’est pas chargée est
+mesurée comme une police de secours, et les lignes sont coupées pour cette
+police. Une page peinte plus tard avec la vraie fonte montre alors un texte
+qui dépasse la justification ou s’arrête avant. Chargez toutes les fontes
+avant la première mise en page.
+
+`prepareFonts(content, config, options)` charge les fontes que demandent une
+configuration et son texte : texte courant, titres, listes, encadrés,
+tableaux, titres courants et le reste, dans chaque graisse et chaque
+inclinaison qu’utilisent les réglages, pour les caractères que contient le
+texte. Une fonte que la page déclare (une règle `@font-face`, une `FontFace`
+déjà ajoutée) est chargée à travers l’ensemble de polices. Une fonte que la
+page ne déclare pas est demandée à `resolve`, qui répond avec les fichiers :
+
+```js
+import { prepareFonts, buildDocument } from 'postext';
+
+// Le magasin de polices propre à l’hôte : une URL (ou des octets) pour une fonte, ou null.
+async function resolve(family, weight, style) {
+  return `/fonts/${family.replaceAll(' ', '')}-${weight}-${style}.woff2`;
+}
+
+const report = await prepareFonts({ markdown, resources }, config, { resolve });
+// report.loaded, report.missing, report.synthesized : { family, weight, style }[]
+const doc = buildDocument({ markdown, resources }, config);
+```
+
+`resolve(family, weight, style, { text, codePoints })` peut aussi répondre
+plusieurs fichiers (les tranches `unicode-range` d’une fonte). Une famille
+servie en tranches, comme les familles chinoises, japonaises et arabes de
+Google Fonts et de Fontsource, n’apporte que les tranches dont le texte a
+besoin. `buildDocumentWithFonts(content, config, { resolve })` prépare les
+fontes, met en page, charge toute fonte dont les pages se sont révélées
+avoir besoin, et remet en page. Le contrat du résolveur, le rapport et les
+styles de chiffres se trouvent dans
+[Charger les polices avant la mise en page](/fr/docs/configuration-programmatic-usage#charger-les-polices-avant-la-mise-en-page).
+
+Un paquet porte ses fontes. `loadBundleFonts(bundle)` les ajoute à
+`document.fonts` et au registre des polices du moteur. Une famille que le
+paquet nomme sans la porter (une qu’il attend de Google Fonts) doit encore
+être chargée par l’hôte, avec `prepareFonts`.
+
+Les fontes qui arrivent plus tard (une tranche pour un caractère qu’on vient
+de taper, une graisse que les pages se sont révélées utiliser) sont vues par
+la mise en page suivante. `onFontsChanged` prévient l’hôte quand cela se
+produit, pour qu’il puisse remettre le chapitre en page :
+
+```js
+import { onFontsChanged } from 'postext';
+
+const off = onFontsChanged((families) => relayout()); // la fonction propre de l’hôte
+```
+
+### Polices dans un worker de mise en page
+
+Un worker a son propre ensemble de polices. Il contient les fontes qu’on lui
+envoie et les polices installées sur le système, et aucune des polices web
+de la page. Un texte dans une famille que le worker n’a pas est mesuré avec
+une police de secours : le client du worker affiche un avertissement dans la
+console par famille, et les statistiques de la construction la listent dans
+`missingFonts`.
+
+`worker.prepareFonts(content, config, options)` exécute `prepareFonts` sur
+la page et envoie au worker les fichiers de chaque fonte trouvée dans le
+registre des polices : les fichiers du résolveur, les fontes d’un paquet, et
+les règles `@font-face` de la page là où la page peut lire leurs fichiers.
+Un hôte qui a les octets sous la main les envoie lui-même :
+
+```js
+await worker.registerFonts([
+  { family: 'EB Garamond', weight: 400, style: 'normal', buffer: regularBytes },
+  { family: 'EB Garamond', weight: 400, style: 'italic', buffer: italicBytes },
+]);
+```
+
+`registerFonts` transfère chaque `buffer` : la copie de l’hôte est vide
+ensuite ; envoyez donc une copie des octets qu’il garde. Une famille dont
+les fichiers changent sous le même nom est d’abord retirée avec
+`unregisterFonts([family])`.
+
+### Images
+
+La mise en page lit la taille d’une image dans sa ressource :
+`bitmap.width` et `bitmap.height` en pixels, ou ceux du SVG. Elle n’a besoin
+d’aucune image. La peinture a besoin de l’image décodée, enregistrée sous le
+`fileId` de la ressource avant que la page ne soit peinte :
+
+```js
+import { registerResourceImage, registerSvgImage } from 'postext';
+
+// Un bitmap.
+const blob = await (await fetch(`/media/${fileId}`)).blob();
+registerResourceImage(fileId, await createImageBitmap(blob));
+
+// Un SVG : son balisage, avec les fontes que nomme son texte incorporées.
+await registerSvgImage('map.svg', svgText);
+```
+
+Une image qui n’est pas enregistrée est peinte comme une boîte grise marquée
+« Image » ou « SVG », et le reste de la page comme d’habitude.
+`registerBundleImages(bundle)` enregistre toutes les images d’un paquet. Les
+images sont gardées par copie du module du moteur, sur la page où elles sont
+peintes : un worker de mise en page n’en a pas besoin. Une image qui arrive
+après que la visionneuse a peint sa page demande `viewer.repaint()`.
+
+## Chapitres d’un livre
+
+Un livre est mis en page un chapitre à la fois. Chaque chapitre fait suite
+au précédent : sa première page tombe du côté que laissent les pages qui le
+précèdent, ses numéros de page continuent, son premier titre `#` porte le
+numéro de chapitre suivant, et la numérotation de ses figures continue. Un
+chapitre qui imprime la table des matières (`:::toc`) ou un index
+(`:::index`) a besoin des pages de tous les chapitres.
+
+### Le livre entier
+
+`buildBundle` fait tout cela pour n’importe quel objet qui a `chapters`,
+`config` et `resources`, pas seulement pour un paquet ouvert :
+
+```js
+import { buildBundle, createBundleLayoutCache } from 'postext';
+
+const layoutCache = createBundleLayoutCache(); // gardé tant que le livre est à l’écran
+
+const docs = buildBundle(
+  { chapters: rows.map((row) => ({ markdown: row.markdown })), config, resources },
+  { layoutCache, onChapter: (index, doc) => progress(index) },
+);
+```
+
+- **Les métadonnées du livre.** L’en-tête YAML du premier chapitre est celui du livre : son `title` et son `author` atteignent les titres courants de chaque chapitre et `doc.metadata`. Un bloc d’en-tête YAML en haut d’un chapitre ultérieur n’est pas lu, et ses caractères comptent quand même dans les positions de ce chapitre.
+- **La table des matières et l’index.** Le livre est remis en page, jusqu’à trois fois, tant que les numéros de page qu’imprime la table des matières bougent encore.
+- **Seulement ce qui a changé.** Avec un `layoutCache` passé à chaque construction, un chapitre dont les entrées n’ont pas changé est repris de la construction précédente. `layoutCache.stats.laidOut[i]` dit quels chapitres ont été mis en page. Le cache ne voit pas les polices : créez-en un nouveau quand les fontes changent.
+- **Un fil.** `buildBundle` s’exécute sur le fil qui l’appelle. Appelez-le là où une page occupée ne gêne pas (un import, un export, un serveur), ou dans un worker de l’hôte. `buildBundleParallel(book, { layOutChapters })` donne les mêmes documents à partir d’un exécuteur qui met plusieurs chapitres en page à la fois, sur autant de workers que l’hôte en lance.
+
+Chaque document sait où il se trouve : `doc.pageIndexOffset` est le nombre
+de pages qui le précèdent dans le livre, et le `pageLabel` de chaque page
+est le numéro qui y est imprimé.
+
+### Un chapitre dans la visionneuse
+
+La visionneuse affiche un document. Pour le chapitre `i` :
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const viewer = createViewer(el, {
+  document: docs[i],
+  markdown: rows[i].markdown,
+  geometry: { ownChapter: i },          // la position du chapitre dans le livre
+  spread: 'facing',                     // apparie les pages selon pageIndexOffset, comme le livre est relié
+  labels: { page: 'Page {label}' },     // le numéro de page imprimé, pas le compte depuis 1
+});
+```
+
+La sélection, les appuis et les marques comptent dans le Markdown de ce
+chapitre. Une page d’un livre composé peut contenir du texte qu’un récit a
+apporté d’un autre chapitre ; là, le `click` de la visionneuse et `caretAt`
+donnent un `chapter` à côté de la position, et `ownChapter` dit au moteur
+quel numéro désigne le fichier propre au document (voir
+[Le texte sur la page](/fr/docs/integration-geometry)). Un hôte enregistre
+le chapitre à côté de chaque ancre, puisque les positions d’une ancre ne
+veulent rien dire dans le fichier d’un autre chapitre.
+
+### Un chapitre seul
+
+Pendant qu’une personne travaille sur un chapitre, l’hôte met ce chapitre
+en page seul, dans un worker, de nombreuses fois. Il donne au chapitre ce
+que lui donnerait le livre autour : une `continuation` et l’`outline` du
+livre. Les deux se lisent dans une mise en page du livre entier :
+
+```js
+import { continuationAfter, contentOutline, outlineFromDoc } from 'postext';
+
+/** Ce dont le chapitre `i` a besoin du reste de son livre, lu dans `docs`
+ *  (un document mis en page par chapitre, issu de buildBundle). */
+function chapterContext(chapters, docs, config, resources, i) {
+  let counters;                // les compteurs à la fin des chapitres déjà vus
+  let inherited;               // ceux dont part le chapitre `i`
+  const outline = [];
+  chapters.forEach(({ markdown }, k) => {
+    if (k === i) inherited = counters;
+    outline.push(...outlineFromDoc(docs[k], contentOutline({ markdown, resources }, config, counters).outline));
+    counters = continuationAfter({ markdown, resources }, config, counters);
+  });
+  const before = docs[i - 1];
+  const last = before?.pages.at(-1);
+  const continuation = before && {
+    ...inherited,
+    pageIndexOffset: (before.pageIndexOffset ?? 0) + before.pages.length,
+    pageNumbering: { startAt: last.pageNumberValue + 1, format: last.pageNumberFormat },
+  };
+  return { continuation, outline, metadata: docs[0].metadata };
+}
+```
+
+- `continuationAfter(content, config, before)` lit les compteurs dans le seul texte, sans mise en page : titres, figures et tableaux, notes de bas de page numérotées sur tout le livre, la `:::part` ouverte. Enchaînez-le chapitre après chapitre.
+- La moitié qui concerne les pages (`pageIndexOffset`, `pageNumbering`) vient des pages précédentes. Une modification qui change le nombre de pages d’un chapitre déplace le côté où commence chaque chapitre suivant ; l’hôte remet donc le livre en page (avec son `layoutCache`, seulement ce qui a bougé) quand la dernière page d’un chapitre change.
+- Passez `outline` à chaque chapitre mis en page seul, pas seulement à celui qui imprime la table des matières. Un chapitre qui n’en a pas dérive une outline à lui et se remet en page jusqu’à ce que ses numéros de page se stabilisent ; dans une construction d’édition, c’est une passe de plus à chaque touche.
+- Un livre qui imprime son nombre total de pages (`{bookTotalPages}`) passe aussi `bookPageCount` dans la continuation.
+
+La fonction couvre un livre dont les récits ne sautent pas d’un fichier de
+chapitre à l’autre. Un livre avec de tels sauts (des pages composées dont le
+texte continue dans un chapitre ultérieur) est mis en page avec
+`buildBundle`, qui transmet les récits.
+
+## La mise en page dans un worker
+
+Un chapitre mis en page pour la première fois prend un dixième de seconde
+ou plus, et un livre entier des secondes. Sur le fil principal de la page,
+ce temps bloque la frappe, le défilement et la peinture. `postext/worker`
+exécute la même mise en page dans un Web Worker :
+
+```js
+import { createLayoutWorker } from 'postext/worker';
+
+const worker = createLayoutWorker();
+await worker.prepareFonts({ markdown, resources }, config, { resolve });
+
+const doc = await worker.build({ markdown, resources }, config);
+```
+
+`build(content, config, options)` prend ce que prend `buildDocument` et se
+résout avec le même document. Le worker garde un cache de mesures pendant
+toute sa vie : une seconde construction d’un texte dont un paragraphe a
+changé ne mesure que ce paragraphe.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option de <code>build</code></th>
+      <th>Ce qu’elle fait</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>signal</code></td>
+      <td>Un <code>AbortSignal</code>. L’annuler rejette la construction avec une <code>AbortError</code> ; le worker l’arrête au bloc suivant, ou l’abandonne si elle n’a pas commencé.</td>
+    </tr>
+    <tr>
+      <td><code>onProgress</code></td>
+      <td>Appelée au plus toutes les 80 ms avec <code>&#123; pass, blocks, totalBlocks, pages &#125;</code> : la passe de placement, les blocs placés sur le total, les pages ouvertes.</td>
+    </tr>
+    <tr>
+      <td><code>onStats</code></td>
+      <td>Appelée avant que la construction ne se résolve, avec <code>&#123; passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? &#125;</code>.</td>
+    </tr>
+    <tr>
+      <td><code>resourcesKey</code></td>
+      <td>Un nom pour la liste des ressources. Les constructions sous la même clé envoient la liste une seule fois ; le worker la garde. Changez la clé quand la liste change.</td>
+    </tr>
+    <tr>
+      <td><code>cacheKey</code></td>
+      <td>Une empreinte de tout ce dont dépend le document. Le worker garde ses huit derniers documents par clé et répond à une répétition à partir d’eux.</td>
+    </tr>
+    <tr>
+      <td><code>tapesKey</code></td>
+      <td>Le nom du document en cours de modification (l’identifiant d’un chapitre). Voir <a href="#un-chapitre-qui-change">Un chapitre qui change</a>.</td>
+    </tr>
+  </tbody>
+</table>
+
+Les réglages passent au worker une seule fois. Le client compare le
+`config` de chaque construction au dernier qu’il a envoyé, par son texte
+JSON, et quand il lit le même, il envoie un nombre à sa place ; le worker
+met en page avec l’objet qu’il détient. Un `config` modifié sur place est
+donc vu et envoyé de nouveau. Un `config` qui ne peut pas s’écrire en JSON
+(un qui contient un cycle) est envoyé avec chaque construction.
+
+### Des constructions dans l’ordre
+
+Le worker met en page une construction à la fois, dans l’ordre où elles ont
+été demandées. Une nouvelle construction n’arrête pas une plus ancienne. Un
+aperçu qui ne veut que le dernier texte annule la construction précédente :
+
+```js
+let pending = null;
+
+async function relayout(markdown) {
+  pending?.abort();
+  pending = new AbortController();
+  try {
+    const doc = await worker.build({ markdown, resources }, config, { signal: pending.signal, resourcesKey });
+    viewer.setDocument(doc, { markdown });
+  } catch (error) {
+    if (error.name !== 'AbortError') throw error;
+  }
+}
+```
+
+`worker.dispose()` arrête le worker et rejette toute construction encore en
+attente avec une `AbortError`. Appelez-le quand la vue qui possède le worker
+disparaît.
+
+### Un chapitre qui change
+
+`tapesKey` nomme le chapitre en cours de modification. Le worker garde ce
+qu’a consigné la dernière construction sous ce nom, les points de reprise
+de chaque passe de placement, et met le texte suivant en page à partir de
+la page qui précède la modification. Il n’envoie ensuite que les pages qui
+ont changé (`stats.pagesSent`), et le client donne à l’hôte les mêmes objets
+de page qu’avant pour les autres. `viewer.setDocument` garde ces pages, leur
+peinture et les calques de l’hôte sans les comparer.
+
+```js
+const doc = await worker.build(
+  { markdown, resources, editing: true, continuation, outline, metadata },
+  config,
+  { tapesKey: chapterId, resourcesKey },
+);
+viewer.setDocument(doc, { markdown, caret });
+```
+
+- Un nom à la fois. Une construction sous un autre nom recommence ce chapitre de zéro, et abandonne ce que le worker gardait pour le premier.
+- Un chapitre de moins de 24 pages est mis en page en entier à chaque construction, avec ou sans nom : en dessous de cette taille, consigner les points de reprise coûte plus que ce qu’il fait gagner.
+- Un document construit sous un nom n’est pas gardé dans le cache de documents.
+- Les pages gardées de la construction précédente sont les mêmes objets, avec leurs positions déplacées sur place vers le nouveau texte. Un document qu’une construction antérieure sous ce nom a renvoyé n’est donc pas un relevé de son propre texte : gardez le Markdown à côté de lui, ou ne gardez que le dernier document.
+- L’option est marquée expérimentale dans les types : son nom et sa forme peuvent encore changer dans une version mineure.
+
+L’éditeur de pages (`createPageEditor` de `postext-viewer/editor`) pilote le
+worker de cette façon, et sert de modèle à un hôte qui écrit sa propre
+boucle :
+
+- Il lance un worker à lui, ou prend celui de l’hôte (`worker`), et construit chaque état du texte sous un seul nom, avec `editing: true`, une `resourcesKey` qui change quand `setConfig` apporte une nouvelle liste de ressources, et les réglages envoyés une seule fois.
+- Il prépare les polices sur le worker avant la première mise en page, après une nouvelle maquette, et de nouveau quand on tape un caractère qu’aucun texte précédent n’avait : sa fonte peut se trouver dans une autre tranche de la famille. Aucune mise en page ne commence tant que des polices sont en route.
+- Il garde une seule construction en cours. Quand elle arrive et que le texte a changé entre-temps, il demande le texte tel qu’il est maintenant. Les constructions ne sont pas annulées : une touche tapée pendant une construction est mise en page par la construction suivante.
+- Son option `layout` remplace le worker par une fonction de l’hôte, `(content, config) => document`. Un hôte dont le chapitre se trouve dans un livre y ajoute le contexte du chapitre :
+
+```js
+import { createPageEditor } from 'postext-viewer/editor';
+
+const { continuation, outline, metadata } = chapterContext(chapters, docs, config, resources, i);
+const editor = await createPageEditor(el, {
+  markdown: chapters[i].markdown,
+  config,
+  resources,
+  layout: (content, settings) => worker.build(
+    { ...content, continuation, outline, metadata },
+    settings,
+    { tapesKey: chapterIds[i], resourcesKey },
+  ),
+  viewer: { geometry: { ownChapter: i } },
+});
+```
+
+Avec `layout`, l’éditeur ne charge pas de polices : l’hôte les prépare
+d’abord sur son worker. [L’éditeur de pages](/fr/docs/integration-page-editor)
+donne le reste : l’historique, la mise en page par anticipation sur le fil
+propre de la page, en avance sur le worker, l’enregistrement, et les temps
+mesurés d’une touche.
+
+### Depuis un CDN
+
+Avec un bundler (Vite, webpack, Next.js), `createLayoutWorker()` n’a besoin
+d’aucune option : le bundler émet le worker comme un fichier de
+l’application. Chargé depuis esm.sh, il lance le worker correspondant, de
+la même version, par un module d’une ligne dans une URL `blob:`. Tout autre
+serveur se nomme avec `createLayoutWorker({ url })`, et doit autoriser les
+requêtes d’autres origines. Voir
+[Charger le worker depuis un CDN](/fr/docs/configuration-programmatic-usage#charger-le-worker-depuis-un-cdn).
+
+## Caches
+
+<table>
+  <thead>
+    <tr>
+      <th>Cache</th>
+      <th>Où</th>
+      <th>Garde</th>
+      <th>Vidé</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Mesures</td>
+      <td>Le worker, un pour toute sa vie ; sur le fil principal, le <code>createMeasurementCache()</code> que l’hôte passe à <code>buildDocument</code> ou à <code>buildBundle</code></td>
+      <td>Chaque paragraphe mesuré, par son texte, ses polices, sa largeur et ses options de coupure des lignes</td>
+      <td>Par famille, quand les fontes de cette famille changent</td>
+    </tr>
+    <tr>
+      <td>Documents</td>
+      <td>Le worker</td>
+      <td>Les huit derniers documents, par <code>cacheKey</code></td>
+      <td>Quand une fonte quelconque change</td>
+    </tr>
+    <tr>
+      <td>Points de reprise</td>
+      <td>Le worker</td>
+      <td>Ceux d’un chapitre, par <code>tapesKey</code></td>
+      <td>À une construction sous un autre nom</td>
+    </tr>
+    <tr>
+      <td>Chapitres d’un livre</td>
+      <td>Le <code>createBundleLayoutCache()</code> de l’hôte</td>
+      <td>Le document de chaque chapitre, par ses entrées</td>
+      <td>Jamais de lui-même : créez-en un nouveau quand les fontes changent</td>
+    </tr>
+    <tr>
+      <td>Pages à l’écran</td>
+      <td>La visionneuse</td>
+      <td>La peinture de chaque page visible</td>
+      <td>Quand la page quitte la fenêtre peinte ou change</td>
+    </tr>
+  </tbody>
+</table>
+
+`worker.warm(content, config, { cacheKey })` met un document en page dans
+le cache du worker sans le renvoyer, pour un chapitre que la personne
+ouvrira peut-être ensuite. Le `build` suivant avec cette clé répond aussitôt.
+L’option `editing` fait partie de la clé qu’utilise le worker ; l’hôte n’a
+pas à la mettre dans la sienne.
+
+C’est à l’hôte de construire une `cacheKey`, à partir de ce que lit la mise
+en page : le Markdown, les réglages, les ressources, la continuation et
+l’outline, et la version du moteur. `stableStringify(value)` de `postext`
+écrit du JSON avec les clés de chaque objet triées, si bien que des contenus
+égaux donnent un texte égal, et `hashStringWide(text)` le hache en deux
+hachages de 32 bits et la longueur, une clé qui ne confond pas deux longs
+textes :
+
+```js
+import { hashStringWide, stableStringify } from 'postext';
+import postextPackage from 'postext/package.json' with { type: 'json' };
+
+const ENGINE = postextPackage.version; // '1.112.0'
+const cacheKey = hashStringWide(stableStringify([ENGINE, markdown, config, resourcesKey, continuation, outline]));
+```
+
+## Ce qu’il faut enregistrer
+
+Ce qu’un hôte garde pour un livre, et pourquoi :
+
+<table>
+  <thead>
+    <tr>
+      <th>Enregistrement</th>
+      <th>Pourquoi</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Un texte Markdown par chapitre, dans l’ordre du livre</td>
+      <td>Ancres, marques et modifications comptent dans le texte d’un chapitre. Un livre enregistré comme un seul texte déplacerait toutes les positions de tous les chapitres suivants après une modification.</td>
+    </tr>
+    <tr>
+      <td>Les réglages, avec <code>configVersion</code></td>
+      <td>Les réglages disent comment le livre est composé ; la version dit sous quelles règles ils ont été écrits, pour qu’un moteur ultérieur les lise comme ils étaient entendus (voir <a href="#mises-à-jour-du-moteur">Mises à jour du moteur</a>).</td>
+    </tr>
+    <tr>
+      <td>Les ressources, et leurs fichiers par <code>fileId</code></td>
+      <td>Un enregistrement de ressource contient la légende, le tableau ou la taille de l’image ; le fichier est peint. Le <code>fileId</code> fait le lien entre eux.</td>
+    </tr>
+    <tr>
+      <td>Les fichiers de polices, ou l’endroit où les obtenir</td>
+      <td>Les pages ne sont justes qu’avec les fontes avec lesquelles elles ont été mises en page.</td>
+    </tr>
+    <tr>
+      <td>La version du moteur avec laquelle les pages ont été mises en page</td>
+      <td>Pour savoir quand des pages enregistrées, des nombres de pages et des images de pages sont périmés.</td>
+    </tr>
+    <tr>
+      <td>Par chapitre, son nombre de pages et le numéro de sa dernière page, avec des tampons</td>
+      <td>Un livre s’ouvre avec ses chapitres déjà en place, et ne met en page que le chapitre à l’écran.</td>
+    </tr>
+  </tbody>
+</table>
+
+Un schéma, en SQL ; n’importe quel stockage qui garde les mêmes champs
+convient :
+
+```sql
+create table books (
+  id              text primary key,
+  config          json not null,      -- PostextConfig, tel que l’a écrit l’éditeur de maquette de l’hôte
+  config_version  integer not null,   -- CONFIG_VERSION quand config a été écrit (22 dans postext 1.112.0)
+  locale          text not null
+);
+
+create table chapters (
+  id        text primary key,
+  book_id   text not null references books(id),
+  position  integer not null,         -- ordre du livre, depuis 0 : l’`ownChapter` de la visionneuse
+  markdown  text not null             -- octet pour octet ce qui a été mis en page
+);
+
+create table resources (
+  id       text not null,             -- l’identifiant que nomme le Markdown
+  book_id  text not null references books(id),
+  record   json not null,             -- Resource : kind, caption, bitmap { fileId, width, height }…
+  primary key (book_id, id)
+);
+
+create table files (
+  book_id  text not null references books(id),
+  file_id  text not null,             -- le fileId d’une ressource, ou d’une police
+  bytes    blob not null,
+  primary key (book_id, file_id)
+);
+
+-- Ce qu’a donné une mise en page de chaque chapitre, valable tant que ses tampons correspondent.
+create table chapter_pages (
+  chapter_id        text primary key references chapters(id),
+  engine            text not null,     -- la version de postext
+  inputs            text not null,     -- hashStringWide(stableStringify(...)) de ce à partir de quoi le chapitre est mis en page
+  page_count        integer not null,
+  last_page_number  integer not null,
+  last_page_format  text not null
+);
+```
+
+Les enregistrements de pages appartiennent à l’hôte ; le moteur n’a pas de
+format pour eux. Un enregistrement dont les tampons correspondent donne au
+chapitre suivant son `pageIndexOffset` et son `pageNumbering` sans mise en
+page. Le Sandbox garde les mêmes enregistrements, et les écrit dans les
+fichiers `.postext` qu’il exporte sous le nom `layouts.json`, que
+`openBundle` ignore. [Serveur et chaînes de traitement](/fr/docs/integration-server)
+traite ce fichier.
+
+Les ancres des commentaires et des surlignages vont dans des tables à elles,
+avec l’identifiant du chapitre à côté de chacune : voir
+[Ancres et modifications](/fr/docs/integration-anchors).
+
+## Mises à jour du moteur
+
+Un livre mis en page et validé doit garder ses pages quand l’hôte adopte une
+nouvelle version de Postext. Le moteur a trois moyens pour cela, et l’hôte
+un.
+
+**Les règles sont numérotées.** `CONFIG_VERSION` (22 dans postext 1.112.0)
+nomme les règles pour lesquelles une configuration est écrite. Quand une
+version change ce que signifie un réglage, ou ce que fait le moteur là où
+aucun réglage n’est donné, le numéro augmente, et `migrateConfig` écrit dans
+une configuration plus ancienne la valeur qui garde l’ancien résultat : une
+épingle. Enregistrez le numéro avec les réglages, et lisez les réglages à
+travers `migrateConfig` :
+
+```js
+import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';
+
+const book = await db.getBook(bookId);          // l’appel propre de l’hôte
+const chapters = await db.getChapters(bookId);  // l’appel propre de l’hôte
+let config = book.config;
+if (book.config_version !== CONFIG_VERSION) {
+  config = migrateConfig(config, book.config_version, { content: chapters.map((c) => c.markdown) });
+  await db.saveConfig(bookId, config, CONFIG_VERSION); // une fois : ne migrez jamais deux fois les mêmes réglages
+}
+```
+
+`content` est le Markdown du livre. La plupart des épingles ne sont posées
+que là où le texte contient ce qu’elles concernent (des mathématiques, une
+figure en ligne, un titre), ce qui garde les réglages enregistrés courts.
+Sans lui, chaque épingle que demande la version est posée. Migrez une fois
+et enregistrez le résultat sous le nouveau numéro : certaines épingles
+multiplient une valeur, et une configuration migrée deux fois changerait
+deux fois. `openBundle` le fait pour le manifeste d’un paquet. Les épingles,
+une par changement de règles, sont listées sous
+[Paquets écrits par postext 1.4 ou antérieur](/fr/docs/configuration-bundles#paquets-écrits-par-postext-14-ou-antérieur).
+
+**Les nouveaux leviers sont désactivés.** Un nouveau comportement qui
+déplacerait des lignes dans un livre mis en page auparavant arrive sous
+forme d’un réglage désactivé par défaut, comme `shrinkListSpacing` de
+l’[équilibrage des colonnes](/fr/docs/configuration-page-flow). Un livre
+l’adopte quand son maquettiste l’active.
+
+**Les corrections peuvent encore déplacer une page.** Une correction de la
+mise en page qui n’a ni réglage ni épingle s’applique à tous les livres.
+
+**L’hôte fixe la version.** Nommez les versions exactes dans les dépendances
+de l’hôte, sans intervalle, et la même version sur un CDN :
+
+```json
+{
+  "dependencies": {
+    "postext": "1.112.0",
+    "postext-viewer": "0.10.0"
+  }
+}
+```
+
+`postext` et `postext-viewer` sortent ensemble, et la visionneuse demande
+comme dépendance pair la version du moteur avec laquelle elle a été
+construite, ou une 1.x ultérieure (`postext-viewer` 0.10.0 avec `postext`
+1.112.0). Avant d’en adopter une nouvelle, mettez en page les livres
+enregistrés avec l’ancienne version et la nouvelle et comparez, chapitre par
+chapitre, les nombres de pages et la page où tombe chaque titre. `postext
+info book.postext --pages --json` donne les pages d’un paquet depuis la
+ligne de commande (voir [Serveur et chaînes de traitement](/fr/docs/integration-server)).
+Enregistrez la version du moteur à côté des enregistrements de pages et des
+images de pages, et traitez comme périmés les enregistrements d’une autre
+version.
+
+## Langues et sens d’écriture
+
+Les réglages portent la langue : `locale` (`'en-us'`, `'ar'`, `'ja'`) règle
+la césure, les libellés intégrés des figures et des tableaux, la langue
+dans laquelle le texte est façonné, et le sens. `direction: 'auto'`, la
+valeur par défaut, compose de droite à gauche un livre en arabe, en hébreu,
+en persan ou en ourdou ; `layout.writingMode: 'vertical-rl'` compose un
+livre chinois ou japonais en lignes verticales. Voir
+[Sens du texte](/fr/docs/configuration-language#sens-du-texte) et
+[Écriture verticale](/fr/docs/configuration-page-layout#écriture-verticale).
+
+Rien ne change pour l’hôte. Les positions sont des positions dans le
+Markdown, qui garde le texte dans l’ordre de lecture quel que soit le sens ;
+une ancre, une marque et une modification sont donc les mêmes appels sur
+une page de droite à gauche et sur une page verticale. Le moteur et la
+visionneuse transforment les positions en formes justes : des morceaux
+tournés sur une page verticale, des morceaux qui partent de la droite sur
+une ligne arabe. Un livre relié sur son bord droit (arabe, japonais
+vertical) apparie ses pages dans l’autre sens avec `spread: 'facing'`.
+
+- **Polices.** Une famille servie en tranches `unicode-range` apporte par `prepareFonts` les tranches dont le texte a besoin. Pour une page verticale, `loadVerticalAlternates(family, faces)` charge les formes verticales de la ponctuation de la police, là où le navigateur les applique au texte d’un canvas.
+- **Éditions.** Un paquet en plusieurs langues s’ouvre dans l’une d’elles avec `openBundle(bytes, { locale })`. Chaque langue a ses propres chapitres ; l’hôte garde donc un texte de chapitre, et ses ancres, par langue.
+- **Les mots de la visionneuse.** La visionneuse nomme ses pages et annonce les sélections en anglais, sauf si ses `labels` disent autre chose ; les clés sont listées dans la [Référence de la visionneuse](/fr/docs/integration-viewer-reference#étiquettes).
+
+Les Recettes dessinent les mêmes marques sur une page arabe et sur une page
+japonaise verticale :
+[les mêmes marques sur des pages de droite à gauche et verticales](/fr/cookbook/marks-on-rtl-and-vertical-pages).

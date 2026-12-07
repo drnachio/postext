@@ -1,0 +1,546 @@
+{/* docs/integration-quick-start-it.mdx */}
+
+export const metadata = {
+  title: 'Integrazione: avvio rapido',
+  sidebarTitle: 'Avvio rapido',
+  description: 'Da un progetto vuoto a pagine impaginate in postext-viewer: installare da npm, JSR o esm.sh, caricare font e immagini prima di disegnare, trasformare una selezione in un’evidenziazione, salvarla come ancora con textAnchor e ritrovarla con resolveAnchor, in JavaScript semplice, React e altri framework, con gli stili e una content security policy',
+  lang: 'it',
+  lastUpdated: '2026-12-07',
+  readingTime: '13 min',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "Questa pagina è per gli sviluppatori. Costruisce da zero un piccolo esempio. Un capitolo viene impaginato e mostrato in una pagina web. Una persona seleziona alcune parole e preme un pulsante, e le parole ricevono un segno colorato. L’esempio salva il segno, così ritrova le sue parole anche dopo che il testo è stato corretto. Finisce con lo stesso esempio in React e in altri framework web.",
+};
+
+# Avvio rapido
+
+**Un capitolo in Markdown, impaginato e mostrato come pagine, con un’evidenziazione che una persona fa sulla pagina e che l’applicazione ospite conserva nel proprio database.**
+
+L’esempio di questa pagina fa quattro cose, in quest’ordine: impagina un
+capitolo, mostra le pagine in `postext-viewer`, trasforma una selezione in
+un’evidenziazione e salva l’evidenziazione in modo che ritrovi le sue parole
+in una versione successiva del testo. Ogni nome che usa è in `postext`
+1.112.0 e `postext-viewer` 0.10.0.
+
+## Installazione
+
+I due pacchetti sono su npm e su JSR, con lo stesso codice e gli stessi
+numeri di versione. `postext` impagina il testo e risponde a domande sulle
+pagine; `postext-viewer` mostra le pagine e riporta ciò che una persona fa su
+di esse. Il visualizzatore indica `postext` come dipendenza peer, quindi
+installali entrambi.
+
+```sh
+npm install postext postext-viewer
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Pacchetto</th>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Il motore</td>
+      <td><code>postext</code></td>
+      <td><code>@postext/postext</code></td>
+    </tr>
+    <tr>
+      <td>Il visualizzatore</td>
+      <td><code>postext-viewer</code></td>
+      <td><code>@postext/viewer</code></td>
+    </tr>
+  </tbody>
+</table>
+
+```sh
+deno add jsr:@postext/postext jsr:@postext/viewer   # Deno
+pnpm add jsr:@postext/postext jsr:@postext/viewer   # pnpm 10.9 o successivo
+```
+
+Da JSR si importano i nomi di JSR: `postext/annotate` diventa
+`@postext/postext/annotate`, `postext-viewer/react` diventa
+`@postext/viewer/react`. Gli esempi di queste pagine usano i nomi di npm. Il
+file del foglio di stile `postext-viewer/styles.css` è solo su npm; il
+visualizzatore aggiunge da sé gli stessi stili (vedi [Stili e una content
+security policy](#stili-e-una-content-security-policy)).
+
+Il motore tiene un po’ di stato per ogni copia del modulo: le immagini
+registrate per il disegno, i font che ha visto, le sue cache di misura.
+L’applicazione ospite e il visualizzatore devono usare la stessa copia.
+`npx jsr add` e `bunx jsr add` installano `@postext/postext` sotto un secondo
+nome (`@jsr/postext__postext`), che è quello che il visualizzatore importa, e
+così le copie diventano due. Con npm e Bun, installa i pacchetti di npm; Deno
+e pnpm installano una sola copia da JSR.
+
+Senza un bundler, importa i moduli da esm.sh. Fissa entrambe le versioni, e
+fissa con `?deps=` la copia del motore usata dal visualizzatore alla stessa
+versione, così la pagina carica una sola copia:
+
+```js
+import { buildDocument } from 'https://esm.sh/postext@1.112.0';
+import { textAnchor, resolveAnchor } from 'https://esm.sh/postext@1.112.0/annotate';
+import { createViewer } from 'https://esm.sh/postext-viewer@0.10.0?deps=postext@1.112.0';
+```
+
+## Mostrare le pagine
+
+La pagina ha bisogno di un contenitore con un’altezza e dei font che il
+progetto grafico nomina. Questo esempio compone il corpo del testo in EB
+Garamond e lascia i titoli nella famiglia predefinita del motore per i
+titoli, Open Sans; entrambe vengono da Google Fonts.
+
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@600;700&display=swap">
+
+<div id="pages" style="height: 80vh"></div>
+<button id="highlight" disabled>Evidenzia</button>
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+
+const config = {
+  page: { width: { value: 120, unit: 'mm' }, height: { value: 170, unit: 'mm' } },
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 11, unit: 'pt' }, lineHeight: { value: 15, unit: 'pt' } },
+};
+
+// Postext misura il testo con i font che il browser ha caricato.
+await Promise.all([
+  document.fonts.load('16px "EB Garamond"'),
+  document.fonts.load('italic 16px "EB Garamond"'),
+  document.fonts.load('bold 16px "Open Sans"'),
+]);
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+```
+
+`buildDocument` impagina il testo e restituisce il documento: le sue pagine,
+ogni riga che contengono e, per ogni riga, gli offset del Markdown da cui
+viene. `createViewer` mostra le pagine in una colonna che scorre, adattate
+alla larghezza del contenitore (`zoom: 'fit-width'`). Disegna solo le pagine
+visibili e due per lato, così un libro lungo costa qualche pagina di canvas.
+
+Passa al visualizzatore `markdown` oltre al documento. Il visualizzatore ci
+legge il testo selezionato, ci trova la parola sotto un doppio clic e lo
+mette negli appunti quando la persona copia.
+
+### Font e immagini prima di disegnare
+
+L’impaginazione misura ogni parola con i caratteri che il browser ha caricato
+nel momento in cui viene eseguita. Un carattere che si sta ancora caricando
+viene misurato come un font di ripiego, e le pagine spezzano le righe per
+quel font. Carica prima i caratteri.
+
+L’esempio qui sopra nomina ogni carattere con `document.fonts.load`, come
+fanno i pen di queste pagine. `prepareFonts({ markdown }, config)` di
+`postext` fa lo stesso per ogni carattere che le impostazioni e il testo
+richiedono (corpo, titoli, elenchi, testatine, in ogni peso e inclinazione),
+e `buildDocumentWithFonts(content, config, options)` prepara i caratteri,
+impagina il testo e lo impagina di nuovo se le pagine hanno finito per usare
+un carattere che non c’era:
+
+```js
+import { buildDocumentWithFonts } from 'postext';
+
+const doc = await buildDocumentWithFonts({ markdown }, config);
+```
+
+Le immagini vengono disegnate a partire da immagini che l’applicazione
+ospite registra sotto il `fileId` che le sue risorse nominano.
+L’impaginazione legge la dimensione di un’immagine dalla sua risorsa e non
+ha bisogno dell’immagine; il disegno sì, e senza di essa disegna al suo
+posto un riquadro grigio con la scritta «Image». Registra ogni immagine prima
+che il visualizzatore disegni:
+
+```js
+import { registerResourceImage } from 'postext';
+
+const bytes = await (await fetch('/media/hive.jpg')).blob();
+registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // il bitmap.fileId della risorsa
+```
+
+Un’immagine o un carattere che arriva dopo che le pagine sono state disegnate
+richiede `viewer.repaint()`. Un carattere che arriva dopo l’impaginazione
+richiede una nuova impaginazione e `viewer.setDocument(doc, { markdown })`.
+[Caricare i libri](/it/docs/integration-books#font-e-immagini) racconta tutta
+la storia: file di font che la pagina non dichiara, bundle che portano con sé
+i propri font e le proprie immagini, e font in un worker di impaginazione.
+
+<CodePenExample name="viewer-basics" title="Postext · un visualizzatore di pagine da incorporare" description="Seleziona del testo sulle pagine, aggiungi un’evidenziazione o una nota ed elencale, con postext-viewer." height={640} />
+
+## Da una selezione a un segno
+
+Il visualizzatore riporta la selezione come un intervallo del Markdown,
+`{ start, end }`. Gli offset contano unità di codice UTF-16 nella stringa da
+cui il documento è stato impaginato, front matter compreso. Un intervallo
+letto dal visualizzatore si può ritagliare dal Markdown con
+`markdown.slice(start, end)`.
+
+```js
+let selected = null;
+const button = document.getElementById('highlight');
+
+viewer.on('selectionchange', ({ range, text }) => {
+  selected = range; // null quando non c’è nulla di selezionato
+  button.disabled = !range;
+});
+
+let marks = [];
+
+button.addEventListener('click', () => {
+  if (!selected) return;
+  marks = [...marks, { id: crypto.randomUUID(), kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+`selectionchange` scatta mentre la persona trascina, e ancora una volta
+quando la selezione viene tolta. `select` scatta una volta sola, quando si
+fa una selezione: il puntatore viene rilasciato, si fa doppio clic su una
+parola, Maiusc e una freccia ne spostano la fine. Un’applicazione ospite che
+apre un modulo per ogni selezione ascolta `select`.
+
+Un segno è `{ id, kind, range }`, con un `color` facoltativo, un `label` (il
+testo nella bandierina di una nota) o un `text` (le parole nuove di un
+`replace` o di un `insert`). I tipi sono `highlight`, `underline`, `strike`,
+`replace`, `insert`, `note` e `box`. `setAnnotations` sostituisce l’intero
+elenco. L’`id` è dell’applicazione ospite: il visualizzatore lo restituisce
+quando la persona preme il segno.
+
+```js
+viewer.on('annotationclick', ({ id }) => {
+  openRecord(id); // il codice proprio dell’applicazione ospite
+});
+```
+
+Ogni segno è anche un pulsante nell’ordine di tabulazione della tastiera,
+con un nome fatto del suo tipo e delle sue parole, e anche Invio o Spazio su
+di esso attivano `annotationclick`.
+
+## Conservare il segno
+
+Un intervallo è giusto solo per il testo da cui è stato letto. Quando
+l’autore cambia una frase che lo precede, i suoi offset puntano ad altre
+parole. Salva invece un’ancora: l’intervallo, le parole che copriva e fino a
+32 caratteri su ciascun lato.
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+button.addEventListener('click', async () => {
+  if (!selected) return;
+  const anchor = textAnchor(markdown, selected);
+  // { start, end, text: 'hives at dawn', before: '…', after: '…' }
+  const saved = await api.saveHighlight({ chapterId, anchor }); // l’API propria dell’applicazione ospite
+  marks = [...marks, { id: saved.id, kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+Quando il capitolo viene riaperto, magari in una versione successiva, ogni
+ancora viene cercata nel Markdown così com’è adesso:
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const records = await api.listHighlights(chapterId); // l’API propria dell’applicazione ospite
+const lost = [];
+marks = [];
+for (const record of records) {
+  const found = resolveAnchor(markdown, record.anchor);
+  if (found.status === 'exact' || found.status === 'moved') {
+    marks.push({ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } });
+  } else {
+    lost.push({ record, found }); // 'ambiguous' (con candidates) o 'orphaned'
+  }
+}
+viewer.setAnnotations(marks);
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Stato</th>
+      <th>Significa</th>
+      <th>L’applicazione ospite</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>Le parole sono dov’erano.</td>
+      <td>Mostra il segno.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>Le parole sono altrove, nell’unico punto in cui si adattano al loro contesto.</td>
+      <td>Mostra il segno, e può salvare i nuovi offset.</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>Le parole si adattano a più punti e il contesto non basta a distinguerli. <code>candidates</code> li elenca.</td>
+      <td>Chiede alla persona, o mostra il record senza segno.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>Le parole non sono più nel testo.</td>
+      <td>Mostra il record senza segno.</td>
+    </tr>
+  </tbody>
+</table>
+
+Un libro ha un file Markdown per capitolo, e gli offset contano in uno di
+essi, quindi l’applicazione ospite salva il capitolo accanto a ogni ancora.
+Quando è l’applicazione ospite stessa a cambiare il testo, `applyEdits`
+scrive la modifica e sposta insieme a essa ogni altra ancora. [Ancore e
+modifiche](/it/docs/integration-anchors) tratta entrambe le cose, con uno
+schema di archiviazione.
+
+## React
+
+`postext-viewer/react` offre il visualizzatore come componente. Le sue props
+sono le opzioni del visualizzatore, e i suoi eventi sono props che si
+chiamano `onSelect`, `onSelectionChange`, `onAnnotationClick` e così via.
+`document`, `markdown`, `annotations` e `selection` vengono applicati al
+visualizzatore già attivo quando cambiano; i gestori possono essere funzioni
+nuove a ogni render.
+
+```jsx
+import { useEffect, useState } from 'react';
+import { buildDocumentWithFonts } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+import { PostextViewer } from 'postext-viewer/react';
+
+function marksFrom(markdown, records) {
+  return records.flatMap((record) => {
+    const found = resolveAnchor(markdown, record.anchor);
+    return found.status === 'exact' || found.status === 'moved'
+      ? [{ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } }]
+      : [];
+  });
+}
+
+export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
+  const [doc, setDoc] = useState(null);
+  const [range, setRange] = useState(null);
+  const [marks, setMarks] = useState([]);
+
+  // Prima i font, poi l’impaginazione. Un testo più recente rende vecchio il risultato precedente.
+  useEffect(() => {
+    let current = true;
+    buildDocumentWithFonts({ markdown }, config).then((next) => {
+      if (current) setDoc(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [markdown, config]);
+
+  useEffect(() => setMarks(marksFrom(markdown, records)), [markdown, records]);
+
+  async function highlight() {
+    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // l’API propria dell’applicazione ospite
+    setMarks((list) => [...list, { id: saved.id, kind: 'highlight', range }]);
+    setRange(null);
+  }
+
+  if (!doc) return <p>Impaginazione in corso…</p>;
+  return (
+    <>
+      <button disabled={!range} onClick={highlight}>Evidenzia</button>
+      <PostextViewer
+        document={doc}
+        markdown={markdown}
+        annotations={marks}
+        selection={range}
+        onSelectionChange={(e) => setRange(e.range)}
+        style={{ height: '80vh' }}
+      />
+    </>
+  );
+}
+```
+
+Il componente crea il visualizzatore una volta, quando viene montato, e lo
+distrugge quando viene smontato. Tieni `config` come lo stesso oggetto tra un
+render e l’altro (una costante, uno stato, un `useMemo`): un oggetto nuovo a
+ogni render impagina di nuovo il capitolo. Una `ref` sul componente è il
+visualizzatore stesso, con tutti i metodi del risultato di `createViewer`
+(`goToPage`, `revealAnnotation`, `pageToClient`…).
+
+`buildDocumentWithFonts` gira sul thread principale della pagina. Per un
+capitolo lungo, o per uno che cambia mentre una persona digita, impaginalo
+in un worker (vedi [L’impaginazione in un
+worker](/it/docs/integration-books#limpaginazione-in-un-worker)).
+
+## Altri framework
+
+Il visualizzatore è JavaScript semplice e ha bisogno solo di un elemento. In
+Vue, Svelte, Angular o qualunque altro framework, crealo nell’hook che viene
+eseguito quando l’elemento è nel documento, passagli i cambiamenti con i suoi
+metodi e distruggilo nell’hook che viene eseguito quando il componente se ne
+va. `viewer.destroy()` rimuove i suoi elementi, i suoi listener e i suoi
+canvas.
+
+```vue
+<script setup>
+import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
+import { buildDocumentWithFonts } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const props = defineProps({ markdown: String, config: Object, marks: Array });
+const emit = defineEmits(['select']);
+const pages = useTemplateRef('pages');
+// Una variabile semplice: il visualizzatore non è stato reattivo.
+let viewer = null;
+
+onMounted(async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  if (!pages.value) return; // smontato mentre girava l’impaginazione
+  viewer = createViewer(pages.value, { document: doc, markdown: props.markdown, annotations: props.marks });
+  viewer.on('select', ({ range }) => emit('select', range));
+});
+
+watch(() => props.marks, (marks) => viewer?.setAnnotations(marks));
+watch(() => [props.markdown, props.config], async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  viewer?.setDocument(doc, { markdown: props.markdown });
+});
+
+onBeforeUnmount(() => {
+  viewer?.destroy();
+  viewer = null;
+});
+</script>
+
+<template>
+  <div ref="pages" style="height: 80vh"></div>
+</template>
+```
+
+Gli stessi tre passaggi, framework per framework:
+
+<table>
+  <thead>
+    <tr>
+      <th>Framework</th>
+      <th>Crea il visualizzatore in</th>
+      <th>Distruggilo in</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Vue 3</td>
+      <td><code>onMounted</code></td>
+      <td><code>onBeforeUnmount</code></td>
+    </tr>
+    <tr>
+      <td>Svelte</td>
+      <td><code>onMount</code></td>
+      <td>la funzione che <code>onMount</code> restituisce</td>
+    </tr>
+    <tr>
+      <td>Angular</td>
+      <td><code>ngAfterViewInit</code></td>
+      <td><code>ngOnDestroy</code></td>
+    </tr>
+    <tr>
+      <td>Web component</td>
+      <td><code>connectedCallback</code></td>
+      <td><code>disconnectedCallback</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Tieni il visualizzatore fuori dallo stato reattivo del framework. Il
+visualizzatore comunica i suoi cambiamenti con i suoi eventi, non con le sue
+proprietà, quindi un proxy attorno a esso non guadagna nulla.
+
+## Stili e una content security policy
+
+Il visualizzatore aggiunge al documento un piccolo foglio di stile, in un
+elemento `<style>`, la prima volta che si crea un visualizzatore. L’aspetto
+si imposta con proprietà personalizzate sul contenitore o su un suo antenato:
+
+```css
+#pages {
+  --pv-background: #ecebe6;      /* dietro le pagine */
+  --pv-selection: rgb(47 111 214 / .3);
+  --pv-focus: #2f6fd6;           /* l’anello di focus del visualizzatore e di ogni segno */
+}
+```
+
+L’elenco completo di proprietà e classi è nel [Riferimento del
+visualizzatore](/it/docs/integration-viewer-reference#stili).
+
+Una pagina la cui content security policy rifiuta gli stili inline ha due
+strade:
+
+- dare al visualizzatore il nonce della policy: `createViewer(el, { document: doc, markdown, nonce })`, e l’elemento `<style>` lo porta;
+- oppure caricare il foglio di stile come file e dire al visualizzatore di non aggiungerlo: `import 'postext-viewer/styles.css'` (o un `<link>` che vi punta), con `injectStyles: false`. Lo stesso testo è l’export `viewerStyles`, per un’applicazione ospite che scrive il proprio foglio di stile.
+
+Il resto della policy segue ciò che la pagina carica:
+
+<table>
+  <thead>
+    <tr>
+      <th>Che cosa</th>
+      <th>Direttiva</th>
+      <th>Perché</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Moduli da esm.sh</td>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>Il motore e il visualizzatore vengono importati da lì.</td>
+    </tr>
+    <tr>
+      <td>Un worker di impaginazione avviato da esm.sh o da un’altra origine</td>
+      <td><code>worker-src blob:</code></td>
+      <td><code>createLayoutWorker</code> avvia un worker su un’altra origine tramite un modulo di una riga, in un URL <code>blob:</code>, che lo importa.</td>
+    </tr>
+    <tr>
+      <td>Lo spezzatore di righe</td>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>I paragrafi vengono spezzati da un modulo WebAssembly. Senza di esso risponde lo spezzatore in TypeScript, con le stesse interruzioni.</td>
+    </tr>
+    <tr>
+      <td>Font web</td>
+      <td><code>font-src</code>, <code>style-src</code></td>
+      <td>I file dei font, e il foglio di stile che li dichiara, da dovunque l’applicazione ospite li serva.</td>
+    </tr>
+  </tbody>
+</table>
+
+Le pagine vengono disegnate su elementi canvas; nessun testo del Markdown
+viene mai scritto nella pagina come HTML.
+
+## Prossimi passi
+
+- Per impaginare un libro intero, tenerlo impaginato mentre le persone scrivono ed eseguire l’impaginazione fuori dal thread principale della pagina: [Caricare i libri](/it/docs/integration-books).
+- Per leggere dove si trova un intervallo su una pagina, o che cosa c’è sotto un punto, senza il visualizzatore: [Il testo sulla pagina](/it/docs/integration-geometry).
+- Per progettare le tabelle che conservano i commenti e scrivere nel testo le modifiche accettate: [Ancore e modifiche](/it/docs/integration-anchors).
+- Per ogni tipo di segno, su canvas o in SVG: [Segni di annotazione](/it/docs/integration-marks).
+- Per lo zoom del visualizzatore, le pagine affiancate, i livelli dell’applicazione ospite, la tastiera e le etichette: [Il visualizzatore di pagine](/it/docs/integration-viewer), e ogni opzione ed evento nel [Riferimento del visualizzatore](/it/docs/integration-viewer-reference).
+- Per l’evidenziatore e il quaderno di un’app di lettura: [App di lettura e altri visualizzatori](/it/docs/integration-readers).
+- Per far scrivere le persone sulle pagine: [Modifica sulla pagina](/it/docs/integration-editing) e [L’editor di pagina](/it/docs/integration-page-editor).
+- Per immagini delle pagine, PDF e controlli su un server: [Server e pipeline](/it/docs/integration-server).
+- Prima di andare online: [Produzione](/it/docs/integration-production).
+
+Il Ricettario ha una versione eseguibile di ogni passaggio, ciascuna con il
+suo CodePen: [un libro in un visualizzatore di
+pagine](/it/cookbook/book-in-a-page-viewer), [una selezione letta come
+intervallo del Markdown](/it/cookbook/selection-as-markdown-range) ed
+[evidenziazioni da un elenco di
+intervalli](/it/cookbook/highlights-from-ranges).

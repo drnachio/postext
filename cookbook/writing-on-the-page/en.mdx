@@ -22,7 +22,7 @@ The page is a book's, with an opener and running heads, because the reason to wr
 
 ### 2 · Make the editor and listen to it
 
-The code is [the short answer](#the-short-answer) above. `createPageEditor` loads the faces through the resolver in `fonts`, lays the chapter out on a layout worker and shows it in a viewer that takes text. From then on the Markdown is the editor's: each edit is written into it, the worker lays it out again and the page shows the result with the caret where the edit left it. The host hears `change` after every edit, with the whole text. Here it counts the words; a CMS would save.
+The code is [the short answer](#the-short-answer) above. `createPageEditor` loads the faces through the resolver in `fonts`, lays the chapter out on a layout worker and shows it in a viewer that takes text. From then on the Markdown is the editor's: each edit is written into it, the worker lays it out again and the page shows the result with the caret where the edit left it. The host hears `change` after every edit, with the whole text. A CMS would save it there. What the host writes to its own page waits for `layout`, when the pages show the text: here the word count and the undo and redo buttons. A write on `change` would cost the pages part of a frame.
 
 ### 3 · Give the toolbar the names the keys use
 

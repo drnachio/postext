@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Integrazione: ancore e modifiche',
   sidebarTitle: 'Ancore e modifiche',
-  description: 'textAnchor e resolveAnchor tengono un commento sulle sue parole mentre il Markdown viene riscritto (esatto, spostato, ambiguo, orfano); applyEdits e mapOffset scrivono le correzioni nel Markdown e si portano dietro le altre ancore',
+  description: 'textAnchor e resolveAnchor tengono un commento sulle sue parole mentre il Markdown viene riscritto (exact, moved, ambiguous, orphaned); applyEdits e mapOffset scrivono le correzioni nel Markdown e si portano dietro le altre ancore; i tipi TextAnchor, AnchorResolution, TextEdit, OffsetMap ed EditResult, uno schema di archiviazione per l’applicazione ospite, e il criterio per le revisioni che l’applicazione ospite non ha fatto e per i capitoli di un libro',
   lang: 'it',
-  lastUpdated: '2026-12-04',
-  readingTime: '7 min',
-  order: 58,
+  lastUpdated: '2026-12-07',
+  readingTime: '11 min',
+  order: 60,
   parent: 'integration',
-  plainSummary: "Questa pagina è per gli sviluppatori. Un commento indica alcune parole, ma l’autore continua a cambiare il testo, e le parole si spostano. La pagina mostra come salvare un commento con le parole che copre e qualche parola su ciascun lato. Più tardi il sistema ritrova quelle parole, oppure dice chiaramente che non ci riesce. Mostra anche come scrivere le correzioni nel testo in modo che gli altri commenti restino al loro posto.",
+  plainSummary: "Questa pagina è per gli sviluppatori. Un commento indica alcune parole, ma l’autore continua a cambiare il testo, e le parole si spostano. La pagina mostra come salvare un commento con le parole che copre e qualche parola su ciascun lato. Più tardi il sistema ritrova quelle parole, oppure dice chiaramente che non ci riesce. Mostra anche come scrivere le correzioni nel testo in modo che gli altri commenti restino al loro posto, e come impostare le tabelle che conservano tutto questo in un database.",
 };
 
 # Ancore e modifiche
@@ -19,22 +19,36 @@ export const metadata = {
 Un offset vale solo per il testo da cui è stato preso. Se l’autore aggiunge
 una frase all’inizio del capitolo, tutti i commenti più in basso puntano 80
 caratteri troppo presto. Un sistema editoriale deve portare i propri commenti
-attraverso ogni revisione, e due chiamate di `postext/annotate` se ne
-occupano.
+attraverso ogni revisione, e `postext/annotate` gli dà le chiamate per farlo.
+
+Sono puro lavoro sulle stringhe: niente impaginazione, niente pagina e niente
+DOM. Un browser, un worker e un server eseguono la stessa ricerca sullo
+stesso testo e trovano lo stesso posto, quindi l’applicazione ospite può
+risolvere le ancore dove le conserva. Gli offset sono indici UTF-16 nel file
+Markdown del capitolo, front matter compreso, contati come li contano
+[`rangeRects`](/it/docs/integration-geometry) e la selezione del
+visualizzatore.
+
+```js
+import { textAnchor, resolveAnchor, applyEdits, mapOffset } from 'postext/annotate';
+```
 
 ## Creare un’ancora: `textAnchor`
 
 ```js
 import { textAnchor } from 'postext/annotate';
 
-const range = { start: 52, end: 61 }; // da una selezione nel visualizzatore
+const range = { start: 32, end: 41 }; // da una selezione nel visualizzatore
 const anchor = textAnchor(markdown, range);
-// { start: 52, end: 61, text: 'the hives', before: '…The keeper walked ', after: ' at dawn, lifting each…' }
+// { start: 32, end: 41, text: 'the hives',
+//   before: '# The apiary\n\nThe keeper walked ', after: ' at dawn, lifting each lid with ' }
 ```
 
 L’ancora conserva l’intervallo, il testo che copriva e fino a 32 caratteri su
-ciascun lato (`{ context: 64 }` per averne di più). È JSON semplice: salvala
-così com’è nella riga del commento. Un contesto non spezza mai una coppia
+ciascun lato (`DEFAULT_ANCHOR_CONTEXT`; `{ context: 64 }` per averne di più,
+`0` per non averne). È JSON semplice: salvala così com’è nella riga del
+commento. Un intervallo rovesciato viene raddrizzato, e gli offset oltre la
+fine del file vengono tagliati lì. Un contesto non spezza mai una coppia
 surrogata, quindi le emoji e i caratteri fuori dal piano multilingue di base
 arrivano intatti dopo un passaggio in un database.
 
@@ -48,27 +62,39 @@ import { resolveAnchor } from 'postext/annotate';
 
 const found = resolveAnchor(newMarkdown, anchor);
 switch (found.status) {
-  case 'exact':     /* same place, same text, same context */ break;
-  case 'moved':     /* found.start, found.end: the one place it fits */ break;
-  case 'ambiguous': /* found.candidates: several places, ask a person */ break;
-  case 'orphaned':  /* its text is gone */ break;
+  case 'exact':     /* found.start, found.end: gli stessi offset, con lo stesso testo */ break;
+  case 'moved':     /* found.start, found.end: l’unico posto in cui si adatta */ break;
+  case 'ambiguous': /* found.candidates: più posti, chiedi a una persona */ break;
+  case 'orphaned':  /* il suo testo non c’è più */ break;
 }
 ```
 
 La ricerca va dal criterio più stretto al più largo e si ferma al primo
-passaggio che dà una risposta:
+passaggio che trova il testo:
 
 1. Sul posto: il testo e tutto il suo contesto sono ancora agli offset salvati. `exact`.
-2. Il testo con tutto il suo contesto, in qualunque punto del file. Un solo posto: `moved`.
-3. Lo stesso con un contesto più corto, dimezzato ogni volta fino a 4 caratteri per lato (`minContext`). Un solo posto: `moved`.
-4. Il testo da solo. Un solo posto: `moved`.
+2. Il testo con tutto il suo contesto, in qualunque punto del file.
+3. Lo stesso con un contesto più corto, dimezzato ogni volta finché resta di almeno `minContext` caratteri per lato (4 per impostazione predefinita): con 32 caratteri, 16, 8 e 4.
+4. Il testo da solo (non per un punto di inserimento).
 
-A ogni passaggio, due o più posti danno `ambiguous` con i candidati, e la
-ricerca si ferma lì. `resolveAnchor` non tira mai a indovinare tra due posti
-che vanno bene allo stesso modo: un commento su «the queen» in un capitolo
-dove «the queen» compare sei volte resta ambiguo finché il contesto non li
-distingue. Quando il testo non c’è più da nessuna parte, la risposta è
-`orphaned`.
+Nei passaggi da 2 a 4, un solo posto dà `exact` quando sta agli offset
+salvati e `moved` quando sta altrove. Quindi `exact` significa gli stessi
+offset e lo stesso testo; il contesto attorno può essere cambiato (una parola
+cambiata qualche carattere dopo l’intervallo). Due o più posti danno
+`ambiguous` con i candidati, e la ricerca si ferma lì. `resolveAnchor` non
+tira mai a indovinare tra due posti che vanno bene allo stesso modo: un
+commento su «the queen» in un capitolo dove «the queen» compare sei volte
+resta ambiguo finché il contesto non li distingue. Quando nessun passaggio
+trova il testo, la risposta è `orphaned`.
+
+`moved` non dice quale passaggio ha trovato il posto. Un’ancora trovata solo
+dal suo testo, senza nulla del suo contesto, è `moved` come una trovata con
+tutto il contesto. Un’applicazione ospite che vuole solo corrispondenze
+strette confronta da sé il testo attorno al nuovo intervallo con
+`anchor.before` e `anchor.after`, e chiede a una persona di controllare
+quando ne resta troppo poco. Un `minContext` più alto ferma prima i passaggi
+con contesto più corto; il passaggio con il solo testo si tenta comunque per
+ogni ancora che ha un testo.
 
 Che cosa fare con ogni risposta lo sceglie l’applicazione ospite. Le scelte
 più comuni:
@@ -83,7 +109,7 @@ più comuni:
   <tbody>
     <tr>
       <td><code>exact</code></td>
-      <td>Mostra il commento.</td>
+      <td>Mostra il commento, e salva <code>textAnchor(newMarkdown, found)</code> quando il contesto è cambiato.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
@@ -91,14 +117,18 @@ più comuni:
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td>Lo mette tra quelli «da ricollocare», con i candidati evidenziati.</td>
+      <td>Lo mette tra quelli «da ricollocare», con i candidati evidenziati, e conserva la vecchia ancora finché una persona non ne sceglie uno.</td>
     </tr>
     <tr>
       <td><code>orphaned</code></td>
-      <td>Lo tiene nella discussione, segnato come staccato dal testo.</td>
+      <td>Lo tiene nella discussione, segnato come staccato dal testo, con le parole su cui era stato fatto (<code>anchor.text</code>).</td>
     </tr>
   </tbody>
 </table>
+
+La ricetta [ancore attraverso una
+revisione](/it/cookbook/anchors-through-a-revision) mostra le quattro
+risposte su due stesure di uno stesso capitolo.
 
 ## Scrivere le modifiche: `applyEdits`
 
@@ -115,13 +145,16 @@ const edits = [
 ];
 const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
 // anchors[i] = { anchor, touched }: storedAnchors[i] con offset, testo e contesto
-// come sono in `next`; touched quando una modifica è caduta al suo interno
+// come sono in `next`; touched quando una modifica ha cambiato il suo testo
 ```
 
-- Le modifiche si danno in offset del testo precedente a tutte le modifiche; il loro ordine non conta. Modifiche che si sovrappongono lanciano un `RangeError`: due correzioni sovrapposte richiedono che una persona scelga.
+- Le modifiche si danno in offset del testo precedente a tutte le modifiche; il loro ordine non conta. Due inserimenti nello stesso punto entrano nell’ordine dato.
+- Modifiche che si sovrappongono lanciano un `RangeError`, e così una modifica fuori dal file. Due correzioni sovrapposte richiedono che una persona scelga, oppure vanno applicate una dopo l’altra (con gli offset della seconda portati attraverso la prima con `mapOffset`).
 - Un’ancora che sta prima o dopo tutte le modifiche conserva le sue parole e si sposta della lunghezza che le modifiche hanno aggiunto o tolto.
-- Un’ancora in cui cade una modifica è `touched`: da quel momento copre tutto il tratto cambiato, e il suo `text` è ciò che ci si trova adesso. L’applicazione ospite decide se il commento vale ancora.
-- Un inserimento esattamente sul bordo di un’ancora resta fuori dall’ancora.
+- Un’ancora il cui testo viene cambiato da una modifica è `touched`: da quel momento copre tutto il tratto cambiato, e il suo `text` è ciò che ci si trova adesso. L’applicazione ospite decide se il commento vale ancora.
+- Un inserimento esattamente sul bordo di un’ancora resta fuori dall’ancora. Un punto di inserimento resta prima del testo inserito lì.
+- Le ancore portate avanti conservano la lunghezza di contesto che avevano (il più lungo dei due lati), rifatta sul nuovo testo.
+- `anchors` si può omettere; la risposta contiene allora un elenco vuoto.
 
 `map` converte qualsiasi altro offset del vecchio testo in quello del nuovo:
 
@@ -131,22 +164,263 @@ mapOffset(map, 200);           // dove si trova ora l’offset 200
 mapOffset(map, 140, 'before'); // in un punto di inserimento: prima del testo inserito
 ```
 
+- In un punto di inserimento, `'after'` (il valore predefinito) mette l’offset dopo il testo inserito e `'before'` prima.
+- Un offset dentro un tratto sostituito, compreso il suo primo carattere, va alla fine della sostituzione (`'after'`) o al suo inizio (`'before'`). Un offset alla fine di un tratto sostituito va alla fine della sostituzione.
+
 Usala per la selezione del visualizzatore, per il punto a cui è arrivato un
-lettore o per offset conservati fuori dalle ancore.
+lettore, per un cursore disegnato dall’applicazione ospite o per offset
+conservati fuori dalle ancore. Una `map` vale solo per il testo da cui è
+stata fatta: porta un offset attraverso una map per revisione, in ordine.
+
+## Tipi
+
+Sono tutti esportati da `postext/annotate`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Nome</th>
+      <th>Che cos’è</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>AnchorRange</code></td>
+      <td><code>&#123; start, end &#125;</code>: un intervallo di un file Markdown, <code>end</code> escluso.</td>
+    </tr>
+    <tr>
+      <td><code>TextAnchor</code></td>
+      <td><code>AnchorRange</code> e <code>text</code> (il Markdown nell’intervallo quando l’ancora è stata creata), <code>before</code> e <code>after</code> (fino a <code>context</code> caratteri per lato).</td>
+    </tr>
+    <tr>
+      <td><code>TextAnchorOptions</code></td>
+      <td><code>context?</code>: i caratteri conservati per lato. Predefinito <code>DEFAULT_ANCHOR_CONTEXT</code>.</td>
+    </tr>
+    <tr>
+      <td><code>DEFAULT_ANCHOR_CONTEXT</code></td>
+      <td>Il numero <code>32</code>.</td>
+    </tr>
+    <tr>
+      <td><code>AnchorResolution</code></td>
+      <td><code>&#123; status: 'exact', start, end &#125;</code>, <code>&#123; status: 'moved', start, end &#125;</code>, <code>&#123; status: 'ambiguous', candidates: AnchorRange[] &#125;</code> o <code>&#123; status: 'orphaned' &#125;</code>. Uno switch su <code>status</code> lo restringe in TypeScript.</td>
+    </tr>
+    <tr>
+      <td><code>ResolveAnchorOptions</code></td>
+      <td><code>minContext?</code>: il contesto più corto, per lato, che si tenta prima del testo da solo. Predefinito 4.</td>
+    </tr>
+    <tr>
+      <td><code>TextEdit</code></td>
+      <td><code>AnchorRange</code> e <code>text</code>: sostituisce <code>[start, end)</code> con <code>text</code>. Un inserimento quando <code>start === end</code>, una cancellazione quando <code>text</code> è vuoto.</td>
+    </tr>
+    <tr>
+      <td><code>OffsetMap</code></td>
+      <td><code>&#123; steps &#125;</code>: le modifiche applicate, nell’ordine del testo, ognuna <code>&#123; start, oldLength, newLength &#125;</code>. JSON semplice: un’applicazione ospite può salvarla accanto alla revisione a cui porta.</td>
+    </tr>
+    <tr>
+      <td><code>OffsetBias</code></td>
+      <td><code>'before' | 'after'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CarriedAnchor</code></td>
+      <td><code>&#123; anchor: TextAnchor, touched: boolean &#125;</code>.</td>
+    </tr>
+    <tr>
+      <td><code>EditResult</code></td>
+      <td><code>&#123; markdown, map: OffsetMap, anchors: CarriedAnchor[] &#125;</code>, con le ancore nell’ordine dato.</td>
+    </tr>
+  </tbody>
+</table>
+
+Le firme:
+
+```ts
+textAnchor(markdown: string, range: AnchorRange, options?: TextAnchorOptions): TextAnchor
+resolveAnchor(markdown: string, anchor: TextAnchor, options?: ResolveAnchorOptions): AnchorResolution
+applyEdits(markdown: string, edits: readonly TextEdit[], anchors?: readonly TextAnchor[]): EditResult
+mapOffset(map: OffsetMap, offset: number, bias?: OffsetBias): number
+```
+
+## Costi
+
+- `textAnchor` copia l’intervallo e il suo contesto: l’ancora è lunga quanto il testo più fino al doppio del contesto.
+- `resolveAnchor` controlla per primo il posto salvato, il che costa qualche confronto breve. Quando il testo si è spostato, ogni passaggio è una passata di `indexOf` sul file, e così i passaggi successivi: con i 32 caratteri predefiniti, al massimo cinque passate (32, 16, 8 e 4 caratteri di contesto, poi il testo da solo). Conta al massimo 64 posti, quindi `candidates` contiene al massimo 64 intervalli.
+- `applyEdits` costruisce il nuovo testo in una passata e porta ogni ancora attraverso le modifiche.
+- `mapOffset` percorre le modifiche della map fino all’offset.
+
+## Salvare le ancore
+
+L’applicazione ospite tiene i propri record (un commento, una correzione, la
+nota di un lettore) e salva l’ancora accanto a ognuno, con la revisione del
+capitolo su cui è stata creata. Uno schema per un database relazionale, con
+il testo del capitolo conservato per revisione:
+
+```sql
+create table chapter_revision (
+  id          uuid primary key,
+  chapter_id  uuid not null references chapter(id),
+  parent_id   uuid references chapter_revision(id),  -- la revisione da cui è stata fatta
+  markdown    text not null,                         -- esattamente come è stato passato a Postext
+  edit_map    jsonb,                                 -- OffsetMap da parent_id, quando l’ha fatta l’applicazione ospite
+  made_by     text not null,                         -- 'host' (applyEdits) o 'outside' (un’importazione, un merge)
+  created_at  timestamptz not null default now()
+);
+
+create table chapter (
+  id          uuid primary key,
+  book_id     uuid not null,
+  position    int not null,                          -- il suo posto nel libro, per ownChapter
+  current_id  uuid references chapter_revision(id)
+);
+
+create table comment_anchor (
+  comment_id  uuid primary key references comment(id), -- il record proprio dell’applicazione ospite
+  chapter_id  uuid not null references chapter(id),
+  revision_id uuid not null references chapter_revision(id), -- l’ancora vale su questa
+  anchor      jsonb not null,      -- TextAnchor: { start, end, text, before, after }
+  state       text not null default 'placed', -- placed | touched | ambiguous | detached
+  candidates  jsonb                -- AnchorRange[] finché è ambigua
+);
+create index on comment_anchor (chapter_id, revision_id);
+```
+
+Gli stessi campi vanno bene in un archivio di documenti: un documento per
+record con `chapterId`, `revisionId`, `anchor`, `state` e `candidates`.
+
+- Salva il Markdown esattamente come è stato impaginato e ancorato. Un’applicazione ospite che tra le due cose cambia i fine riga (da CRLF a LF), rifila il file o ne toglie il front matter sposta ogni offset.
+- `revision_id` dice in quale testo contano gli offset salvati. Un’ancora il cui `revision_id` è la revisione corrente del capitolo si disegna così com’è, senza ricerca.
+- Conserva `anchor.text`: quando un’ancora è staccata, è tutto ciò che resta delle parole su cui era stato fatto il commento.
+- Gli offset sono unità UTF-16. Un server in un linguaggio che conta i code point (Python) o i byte (Rust, Go) non ci ritaglia il Markdown salvato; risolve le ancore con Postext (Node, Bun, Deno), oppure converte.
+
+Che cosa fa l’applicazione ospite con ogni stato:
+
+<table>
+  <thead>
+    <tr>
+      <th>Stato</th>
+      <th>Impostato quando</th>
+      <th>Poi</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>placed</code></td>
+      <td><code>exact</code> o <code>moved</code>, o un’ancora che <code>applyEdits</code> ha portato avanti senza toccarla</td>
+      <td>Salva <code>textAnchor(markdown, found)</code> e la revisione corrente. Disegnala.</td>
+    </tr>
+    <tr>
+      <td><code>touched</code></td>
+      <td><code>applyEdits</code> ha risposto <code>touched: true</code></td>
+      <td>Salva l’ancora portata avanti e la nuova revisione. Disegnala, e mostra il record come «il testo è cambiato sotto di esso» finché una persona non lo tiene o lo chiude.</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td><code>ambiguous</code></td>
+      <td>Conserva la vecchia ancora e la sua vecchia revisione; salva <code>candidates</code>. Quando una persona ne sceglie uno, salva <code>textAnchor(markdown, picked)</code> e la revisione corrente.</td>
+    </tr>
+    <tr>
+      <td><code>detached</code></td>
+      <td><code>orphaned</code></td>
+      <td>Conserva la vecchia ancora e la sua vecchia revisione. Mostra il record accanto al testo con <code>anchor.text</code>. Una persona può ricollocarlo con una nuova selezione.</td>
+    </tr>
+  </tbody>
+</table>
+
+Conservare la vecchia ancora per i record `ambiguous` e `detached` è
+importante: una revisione successiva può riportare le parole (un
+annullamento, un merge annullato), e il contesto salvato le ritrova lì.
+
+Una correzione che l’applicazione ospite accetta, scritta insieme alle altre
+ancore in una sola transazione:
+
+```js
+import { applyEdits } from 'postext/annotate';
+
+async function acceptCorrection(chapterId, correction) {
+  const chapter = await db.chapters.get(chapterId);              // l’API propria dell’applicazione ospite
+  const current = await db.revisions.get(chapter.currentId);
+  const rows = await db.anchors.list({ chapterId, revisionId: current.id });
+
+  const { markdown, map, anchors } = applyEdits(
+    current.markdown,
+    [{ start: correction.start, end: correction.end, text: correction.text }],
+    rows.map((row) => row.anchor),
+  );
+
+  await db.transaction(async (tx) => {
+    const revision = await tx.revisions.insert({
+      chapterId, parentId: current.id, markdown, editMap: map, madeBy: 'host',
+    });
+    await tx.chapters.update(chapterId, { currentId: revision.id });
+    for (const [i, row] of rows.entries()) {
+      await tx.anchors.update(row.commentId, {
+        revisionId: revision.id,
+        anchor: anchors[i].anchor,
+        state: anchors[i].touched ? 'touched' : row.state,
+      });
+    }
+  });
+  return markdown; // impaginalo di nuovo, poi disponi di nuovo i segni
+}
+```
+
+Solo le ancore sulla revisione corrente passano per `applyEdits`. Le ancore
+rimaste su revisioni più vecchie (quelle ambigue o staccate) conservano il
+loro vecchio testo e vengono risolte di nuovo la prossima volta che si
+mostrano.
+
+La ricetta [applicare le modifiche
+accettate](/it/cookbook/applying-accepted-edits) scrive le correzioni in
+questo modo.
 
 ## Revisioni che l’applicazione ospite non ha fatto
 
 `applyEdits` serve per le modifiche che scrive l’applicazione ospite. Quando
 il Markdown è cambiato altrove (l’editor di un autore, un merge di Git,
-un’importazione), non c’è un elenco di modifiche: chiama `resolveAnchor` su
-ogni ancora salvata con il nuovo testo. Ogni ancora costa qualche passata di
-`indexOf` sul file.
+un’importazione, uno strumento di traduzione), non c’è un elenco di
+modifiche: chiama `resolveAnchor` su ogni ancora salvata con il nuovo testo.
+
+```js
+import { resolveAnchor, textAnchor } from 'postext/annotate';
+
+function reanchor(markdown, revisionId, rows) {
+  return rows.map((row) => {
+    if (row.revisionId === revisionId) return row;            // già su questo testo
+    const found = resolveAnchor(markdown, row.anchor);
+    switch (found.status) {
+      case 'exact':
+      case 'moved':
+        return { ...row, revisionId, anchor: textAnchor(markdown, found), state: 'placed', candidates: null };
+      case 'ambiguous':
+        return { ...row, state: 'ambiguous', candidates: found.candidates };
+      case 'orphaned':
+        return { ...row, state: 'detached', candidates: null };
+    }
+  });
+}
+```
+
+Un criterio per queste revisioni:
+
+- **Quando risolvere.** A ogni nuova revisione per un capitolo con poche ancore; all’apertura del capitolo per uno con molte, il che lascia intatte le righe delle vecchie revisioni finché qualcuno non guarda. In entrambi i casi, una riga dice in quale revisione contano i suoi offset.
+- **Da quale testo.** Risolvi direttamente sul testo corrente, a partire dalle parole e dal contesto salvati nell’ancora. Un’ancora indietro di più revisioni si risolve in un solo passo; non ha bisogno delle revisioni intermedie.
+- **Storie miste.** Quando alcune revisioni sono state fatte dall’applicazione ospite (con una `edit_map`) e altre no, un offset conservato fuori da un’ancora (il punto a cui è arrivato un lettore) può passare in ordine per le map delle revisioni dell’applicazione ospite con `mapOffset`; alla prima revisione fatta altrove diventa una ricerca e ha bisogno di un’ancora. Un’applicazione ospite che può incontrare revisioni esterne salva ancore, non semplici offset, per tutto ciò che deve ritrovare.
+- **Una revisione che cambia molto** (un capitolo riscritto, tradotto o riordinato) lascia molte ancore `orphaned` o `ambiguous`. Mostrale come un elenco perché una persona le ricollochi; non spostarle da codice al candidato più vicino.
+- **Non scartare mai un record staccato.** Il commento è dell’applicazione ospite; l’ancora dice solo dove si disegna.
 
 ## Tra un capitolo e l’altro
 
 Le ancore contano nel Markdown di un solo capitolo. Un’applicazione ospite
 che tiene i commenti di un libro intero salva il capitolo accanto a ogni
-ancora e la risolve nel file di quel capitolo. Quando il visualizzatore
-mostra un capitolo che contiene testo di un altro, il `chapter` di `caretAt`
-e quello della selezione dicono in quale file sono gli offset (vedi
-[Il testo sulla pagina](/it/docs/integration-geometry#capitoli-e-libri)).
+ancora e la risolve nel file di quel capitolo.
+
+- **Indica i capitoli per id, non per posizione.** Le chiamate di geometria e il visualizzatore accettano `chapter` e `ownChapter` come posizioni nel libro (vedi [Il testo sulla pagina](/it/docs/integration-geometry#capitoli-e-libri)). Salva con l’ancora l’id del capitolo dell’applicazione ospite e trasformalo in una posizione quando il libro viene impaginato, così un capitolo spostato all’interno del libro conserva i suoi commenti.
+- **Testo arrivato da un altro capitolo.** Quando il visualizzatore mostra un capitolo che contiene testo di un altro, il `chapter` di `caretAt` e quello della selezione dicono in quale file sono gli offset. Un’ancora creata lì si salva con l’id di quel capitolo, non con quello del capitolo sullo schermo.
+- **Testo spostato in un altro capitolo.** Postext cerca in un file alla volta: un paragrafo tagliato dal capitolo 3 e incollato nel capitolo 5 lascia le sue ancore `orphaned` nel capitolo 3. Un’applicazione ospite che vuole ritrovarle può chiamare `resolveAnchor` sugli altri capitoli del libro e, quando esattamente uno dà `exact` o `moved`, proporre lo spostamento a una persona.
+- **Capitoli divisi o uniti.** Tratta ogni nuovo file come una revisione a sé: risolvi le ancore dei vecchi capitoli su ciascuno dei nuovi, e tieni come staccate le righe che nessuno di essi colloca.
+
+## Nel Ricettario
+
+- [Ancore attraverso una revisione: spostate, ambigue, orfane](/it/cookbook/anchors-through-a-revision)
+- [Applicare le modifiche accettate e portarsi dietro le altre note](/it/cookbook/applying-accepted-edits)
+- [Due cursori su una pagina](/it/cookbook/two-carets-on-one-page): un cursore portato attraverso ogni modifica con `mapOffset`.
+- [Le modifiche della pagina nel tuo modello](/it/cookbook/edits-into-your-own-model)

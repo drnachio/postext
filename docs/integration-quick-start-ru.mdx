@@ -1,0 +1,541 @@
+{/* docs/integration-quick-start-ru.mdx */}
+
+export const metadata = {
+  title: 'Интеграция: быстрый старт',
+  sidebarTitle: 'Быстрый старт',
+  description: 'От пустого проекта до свёрстанных страниц в postext-viewer: установка из npm, JSR или esm.sh, загрузка шрифтов и изображений до рисования, превращение выделения в выделение цветом, сохранение его как якоря с textAnchor и поиск его снова с resolveAnchor, на чистом JavaScript, в React и в других фреймворках, со стилями и политикой безопасности контента',
+  lang: 'ru',
+  lastUpdated: '2026-12-07',
+  readingTime: '13 мин',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "Эта страница для разработчиков. Она с нуля собирает один небольшой пример. Глава верстается в страницы и показывается на веб-странице. Человек выделяет несколько слов и нажимает кнопку, и слова получают цветную пометку. Пример сохраняет пометку так, что она находит свои слова и после исправления текста. В конце тот же пример показан в React и в других веб-фреймворках.",
+};
+
+# Быстрый старт
+
+**Одна глава в Markdown, свёрстанная и показанная в виде страниц, с выделением цветом, которое человек делает на странице, а хост-система хранит в собственной базе данных.**
+
+Пример на этой странице делает четыре вещи по порядку: верстает главу,
+показывает страницы в `postext-viewer`, превращает выделение в выделение
+цветом и сохраняет его так, чтобы оно снова нашло свои слова в более поздней
+версии текста. Все имена, которыми он пользуется, есть в `postext` 1.112.0 и
+`postext-viewer` 0.10.0.
+
+## Установка
+
+Оба пакета есть в npm и в JSR, с одним и тем же кодом и одинаковыми номерами
+версий. `postext` верстает текст и отвечает на вопросы о страницах;
+`postext-viewer` показывает страницы и сообщает, что человек на них делает.
+Просмотрщик указывает `postext` как peer-зависимость, поэтому установите оба.
+
+```sh
+npm install postext postext-viewer
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Пакет</th>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Движок</td>
+      <td><code>postext</code></td>
+      <td><code>@postext/postext</code></td>
+    </tr>
+    <tr>
+      <td>Просмотрщик</td>
+      <td><code>postext-viewer</code></td>
+      <td><code>@postext/viewer</code></td>
+    </tr>
+  </tbody>
+</table>
+
+```sh
+deno add jsr:@postext/postext jsr:@postext/viewer   # Deno
+pnpm add jsr:@postext/postext jsr:@postext/viewer   # pnpm 10.9 или новее
+```
+
+Из JSR модули импортируются под именами JSR: `postext/annotate` становится
+`@postext/postext/annotate`, `postext-viewer/react` становится
+`@postext/viewer/react`. Примеры на этих страницах используют имена npm.
+Файл таблицы стилей `postext-viewer/styles.css` есть только в npm; те же
+стили просмотрщик добавляет сам (см. [Стили и политика безопасности
+контента](#стили-и-политика-безопасности-контента)).
+
+Движок хранит часть состояния в каждой копии модуля: изображения,
+зарегистрированные для рисования, шрифты, которые он уже видел, свои кэши
+измерений. Хост-система и просмотрщик должны пользоваться одной и той же
+копией. `npx jsr add` и `bunx jsr add` устанавливают `@postext/postext` под
+вторым именем (`@jsr/postext__postext`), которое импортирует просмотрщик, и
+копий получается две. С npm и Bun устанавливайте пакеты npm; Deno и pnpm
+устанавливают из JSR одну копию.
+
+Без сборщика импортируйте модули с esm.sh. Закрепите обе версии и
+закрепите через `?deps=` ту же версию движка для просмотрщика, чтобы страница
+загружала одну копию:
+
+```js
+import { buildDocument } from 'https://esm.sh/postext@1.112.0';
+import { textAnchor, resolveAnchor } from 'https://esm.sh/postext@1.112.0/annotate';
+import { createViewer } from 'https://esm.sh/postext-viewer@0.10.0?deps=postext@1.112.0';
+```
+
+## Показать страницы
+
+Странице нужен контейнер с высотой и шрифты, которые называет дизайн. Этот
+пример набирает основной текст гарнитурой EB Garamond, а заголовки оставляет
+в гарнитуре заголовков движка по умолчанию, Open Sans; обе берутся из
+Google Fonts.
+
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@600;700&display=swap">
+
+<div id="pages" style="height: 80vh"></div>
+<button id="highlight" disabled>Highlight</button>
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+
+const config = {
+  page: { width: { value: 120, unit: 'mm' }, height: { value: 170, unit: 'mm' } },
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 11, unit: 'pt' }, lineHeight: { value: 15, unit: 'pt' } },
+};
+
+// Postext измеряет текст шрифтами, которые загрузил браузер.
+await Promise.all([
+  document.fonts.load('16px "EB Garamond"'),
+  document.fonts.load('italic 16px "EB Garamond"'),
+  document.fonts.load('bold 16px "Open Sans"'),
+]);
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+```
+
+`buildDocument` верстает текст и возвращает документ: его страницы, каждую
+строку на них и для каждой строки смещения Markdown, из которого она
+получилась. `createViewer` показывает страницы в прокручиваемой колонке,
+вписанные в ширину контейнера (`zoom: 'fit-width'`). Он рисует только
+видимые страницы и по две с каждой стороны, поэтому длинная книга занимает
+canvas всего на несколько страниц.
+
+Передайте просмотрщику не только документ, но и `markdown`. Из него
+просмотрщик берёт выделенный текст, в нём находит слово под двойным щелчком,
+и его же кладёт в буфер обмена, когда человек копирует.
+
+### Шрифты и изображения до рисования
+
+Вёрстка измеряет каждое слово теми начертаниями, которые браузер загрузил к
+моменту её запуска. Начертание, которое ещё загружается, измеряется как
+запасной шрифт, и страницы разбивают строки под этот шрифт. Сначала
+загрузите начертания.
+
+Пример выше называет каждое начертание через `document.fonts.load`, как это
+делают примеры CodePen на этих страницах. `prepareFonts({ markdown }, config)`
+из `postext` делает то же для всех начертаний, которых требуют настройки и
+текст (основной текст, заголовки, списки, колонтитулы, в каждой насыщенности
+и каждом наклоне), а `buildDocumentWithFonts(content, config, options)`
+готовит начертания, верстает текст и верстает его ещё раз, если оказалось,
+что страницы используют начертание, которого не было:
+
+```js
+import { buildDocumentWithFonts } from 'postext';
+
+const doc = await buildDocumentWithFonts({ markdown }, config);
+```
+
+Изображения рисуются из картинок, которые хост-система регистрирует под
+`fileId`, названным в её ресурсах. Вёрстка берёт размер изображения из его
+ресурса, и сама картинка ей не нужна; она нужна для рисования, и без неё на
+её месте рисуется серый прямоугольник с надписью «Image». Зарегистрируйте
+каждое изображение до того, как просмотрщик начнёт рисовать:
+
+```js
+import { registerResourceImage } from 'postext';
+
+const bytes = await (await fetch('/media/hive.jpg')).blob();
+registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // bitmap.fileId ресурса
+```
+
+Изображению или начертанию, которое пришло после того, как страницы были
+нарисованы, нужен `viewer.repaint()`. Начертанию, которое пришло после
+вёрстки, нужна новая вёрстка и `viewer.setDocument(doc, { markdown })`.
+На странице [Загрузка книг](/ru/docs/integration-books#шрифты-и-изображения)
+всё это разобрано целиком: файлы шрифтов, которые страница не объявляет,
+пакеты .postext со своими шрифтами и изображениями и шрифты в воркере
+вёрстки.
+
+<CodePenExample name="viewer-basics" title="Postext · встраиваемый просмотрщик страниц" description="Выделите текст на страницах, добавьте выделение цветом или заметку и выведите их список с помощью postext-viewer." height={640} />
+
+## От выделения к пометке
+
+Просмотрщик сообщает о выделении как о диапазоне Markdown, `{ start, end }`.
+Смещения считают единицы кода UTF-16 в строке, из которой был свёрстан
+документ, с учётом front matter. Диапазон, полученный от просмотрщика, можно
+вырезать из Markdown через `markdown.slice(start, end)`.
+
+```js
+let selected = null;
+const button = document.getElementById('highlight');
+
+viewer.on('selectionchange', ({ range, text }) => {
+  selected = range; // null, когда ничего не выделено
+  button.disabled = !range;
+});
+
+let marks = [];
+
+button.addEventListener('click', () => {
+  if (!selected) return;
+  marks = [...marks, { id: crypto.randomUUID(), kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+`selectionchange` срабатывает, пока человек тянет указатель, и ещё раз, когда
+выделение снимается. `select` срабатывает один раз, когда выделение сделано:
+указатель отпущен, слово выделено двойным щелчком, Shift со стрелкой сдвинули
+его конец. Хост-система, которая открывает форму для каждого выделения,
+слушает `select`.
+
+Пометка — это `{ id, kind, range }` с необязательными `color`, `label` (текст
+во флажке заметки) или `text` (новые слова для `replace` или `insert`). Виды
+пометок: `highlight`, `underline`, `strike`, `replace`, `insert`, `note` и
+`box`. `setAnnotations` заменяет весь список. `id` принадлежит хост-системе:
+просмотрщик возвращает его, когда человек нажимает на пометку.
+
+```js
+viewer.on('annotationclick', ({ id }) => {
+  openRecord(id); // собственный код хост-системы
+});
+```
+
+Каждая пометка — это ещё и кнопка в порядке перехода по Tab, названная по
+своему виду и своим словам, и Enter или пробел на ней тоже вызывают
+`annotationclick`.
+
+## Сохранить пометку
+
+Диапазон верен только для того текста, из которого он получен. Когда автор
+меняет предложение перед ним, его смещения указывают на другие слова. Вместо
+диапазона храните якорь: диапазон, слова, которые он покрывал, и до 32
+символов с каждой стороны.
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+button.addEventListener('click', async () => {
+  if (!selected) return;
+  const anchor = textAnchor(markdown, selected);
+  // { start, end, text: 'hives at dawn', before: '…', after: '…' }
+  const saved = await api.saveHighlight({ chapterId, anchor }); // собственный API хост-системы
+  marks = [...marks, { id: saved.id, kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+Когда глава открывается снова, возможно, уже в более поздней версии, каждый
+якорь ищется в Markdown в его нынешнем виде:
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const records = await api.listHighlights(chapterId); // собственный API хост-системы
+const lost = [];
+marks = [];
+for (const record of records) {
+  const found = resolveAnchor(markdown, record.anchor);
+  if (found.status === 'exact' || found.status === 'moved') {
+    marks.push({ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } });
+  } else {
+    lost.push({ record, found }); // 'ambiguous' (с кандидатами) или 'orphaned'
+  }
+}
+viewer.setAnnotations(marks);
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Состояние</th>
+      <th>Что значит</th>
+      <th>Хост-система</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>Слова там же, где были.</td>
+      <td>Показывает пометку.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>Слова в другом месте, в единственном, где они совпадают вместе со своим контекстом.</td>
+      <td>Показывает пометку и может сохранить новые смещения.</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>Слова подходят к нескольким местам, и контекст не позволяет их различить. Их перечисляет <code>candidates</code>.</td>
+      <td>Спрашивает человека или показывает запись без пометки.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>Слов в тексте больше нет.</td>
+      <td>Показывает запись без пометки.</td>
+    </tr>
+  </tbody>
+</table>
+
+В книге по одному файлу Markdown на главу, и смещения считаются в одном из
+них, поэтому хост-система хранит главу рядом с каждым якорем. Когда
+хост-система сама меняет текст, `applyEdits` записывает изменение и сдвигает
+вместе с ним все остальные якоря. На странице [Якоря и
+правки](/ru/docs/integration-anchors) есть и то и другое, а также схема
+хранения.
+
+## React
+
+В `postext-viewer/react` просмотрщик есть в виде компонента. Его свойства —
+это параметры просмотрщика, а его события — свойства с именами `onSelect`,
+`onSelectionChange`, `onAnnotationClick` и так далее. `document`,
+`markdown`, `annotations` и `selection` применяются к работающему
+просмотрщику, когда меняются; обработчики могут быть новыми функциями при
+каждом рендере.
+
+```jsx
+import { useEffect, useState } from 'react';
+import { buildDocumentWithFonts } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+import { PostextViewer } from 'postext-viewer/react';
+
+function marksFrom(markdown, records) {
+  return records.flatMap((record) => {
+    const found = resolveAnchor(markdown, record.anchor);
+    return found.status === 'exact' || found.status === 'moved'
+      ? [{ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } }]
+      : [];
+  });
+}
+
+export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
+  const [doc, setDoc] = useState(null);
+  const [range, setRange] = useState(null);
+  const [marks, setMarks] = useState([]);
+
+  // Сначала шрифты, потом вёрстка. Более новый текст делает прежний результат устаревшим.
+  useEffect(() => {
+    let current = true;
+    buildDocumentWithFonts({ markdown }, config).then((next) => {
+      if (current) setDoc(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [markdown, config]);
+
+  useEffect(() => setMarks(marksFrom(markdown, records)), [markdown, records]);
+
+  async function highlight() {
+    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // собственный API хост-системы
+    setMarks((list) => [...list, { id: saved.id, kind: 'highlight', range }]);
+    setRange(null);
+  }
+
+  if (!doc) return <p>Laying out the pages…</p>;
+  return (
+    <>
+      <button disabled={!range} onClick={highlight}>Highlight</button>
+      <PostextViewer
+        document={doc}
+        markdown={markdown}
+        annotations={marks}
+        selection={range}
+        onSelectionChange={(e) => setRange(e.range)}
+        style={{ height: '80vh' }}
+      />
+    </>
+  );
+}
+```
+
+Компонент создаёт просмотрщик один раз, при монтировании, и уничтожает его
+при размонтировании. Держите `config` одним и тем же объектом между
+рендерами (константа, состояние, `useMemo`): новый объект при каждом рендере
+заново верстает главу. `ref` на компоненте — это сам просмотрщик со всеми
+методами результата `createViewer` (`goToPage`, `revealAnnotation`,
+`pageToClient`…).
+
+`buildDocumentWithFonts` работает в главном потоке страницы. Длинную главу
+или главу, которая меняется, пока человек печатает, верстайте в воркере (см.
+[Вёрстка в воркере](/ru/docs/integration-books#вёрстка-в-воркере)).
+
+## Другие фреймворки
+
+Просмотрщик написан на чистом JavaScript, и ему нужен только элемент. Во Vue,
+Svelte, Angular или любом другом фреймворке создавайте его в хуке, который
+срабатывает, когда элемент уже в документе, передавайте ему изменения через
+его методы и уничтожайте его в хуке, который срабатывает, когда компонент
+исчезает. `viewer.destroy()` удаляет его элементы, обработчики событий и
+canvas.
+
+```vue
+<script setup>
+import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
+import { buildDocumentWithFonts } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const props = defineProps({ markdown: String, config: Object, marks: Array });
+const emit = defineEmits(['select']);
+const pages = useTemplateRef('pages');
+// Обычная переменная: просмотрщик не реактивное состояние.
+let viewer = null;
+
+onMounted(async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  if (!pages.value) return; // компонент размонтирован, пока шла вёрстка
+  viewer = createViewer(pages.value, { document: doc, markdown: props.markdown, annotations: props.marks });
+  viewer.on('select', ({ range }) => emit('select', range));
+});
+
+watch(() => props.marks, (marks) => viewer?.setAnnotations(marks));
+watch(() => [props.markdown, props.config], async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  viewer?.setDocument(doc, { markdown: props.markdown });
+});
+
+onBeforeUnmount(() => {
+  viewer?.destroy();
+  viewer = null;
+});
+</script>
+
+<template>
+  <div ref="pages" style="height: 80vh"></div>
+</template>
+```
+
+Те же три шага по фреймворкам:
+
+<table>
+  <thead>
+    <tr>
+      <th>Фреймворк</th>
+      <th>Где создать просмотрщик</th>
+      <th>Где уничтожить</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Vue 3</td>
+      <td><code>onMounted</code></td>
+      <td><code>onBeforeUnmount</code></td>
+    </tr>
+    <tr>
+      <td>Svelte</td>
+      <td><code>onMount</code></td>
+      <td>функция, которую возвращает <code>onMount</code></td>
+    </tr>
+    <tr>
+      <td>Angular</td>
+      <td><code>ngAfterViewInit</code></td>
+      <td><code>ngOnDestroy</code></td>
+    </tr>
+    <tr>
+      <td>Веб-компонент</td>
+      <td><code>connectedCallback</code></td>
+      <td><code>disconnectedCallback</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Не кладите просмотрщик в реактивное состояние фреймворка. Просмотрщик
+сообщает о своих изменениях через события, а не через свойства, поэтому
+прокси вокруг него ничего не даёт.
+
+## Стили и политика безопасности контента
+
+Когда просмотрщик создаётся впервые, он добавляет в документ одну небольшую
+таблицу стилей в элементе `<style>`. Внешний вид задаётся
+пользовательскими свойствами на контейнере или любом его предке:
+
+```css
+#pages {
+  --pv-background: #ecebe6;      /* фон за страницами */
+  --pv-selection: rgb(47 111 214 / .3);
+  --pv-focus: #2f6fd6;           /* рамка фокуса просмотрщика и каждой пометки */
+}
+```
+
+Полный список свойств и классов есть в [Справочнике
+просмотрщика](/ru/docs/integration-viewer-reference#стили).
+
+У страницы, чья политика безопасности контента не допускает встроенные
+стили, два пути:
+
+- передать просмотрщику nonce политики: `createViewer(el, { document: doc, markdown, nonce })`, и элемент `<style>` получит его;
+- или загрузить таблицу стилей как файл и сказать просмотрщику не добавлять её: `import 'postext-viewer/styles.css'` (или `<link>` на неё) вместе с `injectStyles: false`. Тот же текст доступен как экспорт `viewerStyles` для хост-системы, которая пишет собственную таблицу стилей.
+
+Остальная политика зависит от того, что загружает страница:
+
+<table>
+  <thead>
+    <tr>
+      <th>Что</th>
+      <th>Директива</th>
+      <th>Зачем</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Модули с esm.sh</td>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>Оттуда импортируются движок и просмотрщик.</td>
+    </tr>
+    <tr>
+      <td>Воркер вёрстки, запущенный с esm.sh или другого источника</td>
+      <td><code>worker-src blob:</code></td>
+      <td><code>createLayoutWorker</code> запускает воркер с другого источника через однострочный модуль по адресу <code>blob:</code>, который его импортирует.</td>
+    </tr>
+    <tr>
+      <td>Разбивка на строки</td>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>Абзацы разбивает на строки модуль WebAssembly. Без него отвечает разбивка на TypeScript, с теми же переносами.</td>
+    </tr>
+    <tr>
+      <td>Веб-шрифты</td>
+      <td><code>font-src</code>, <code>style-src</code></td>
+      <td>Файлы шрифтов и таблица стилей, которая их объявляет, оттуда, откуда их отдаёт хост-система.</td>
+    </tr>
+  </tbody>
+</table>
+
+Страницы рисуются на элементах canvas; ни один фрагмент текста Markdown
+никогда не попадает на страницу в виде HTML.
+
+## Что дальше
+
+- Чтобы сверстать целую книгу, держать её свёрстанной, пока люди пишут, и вынести вёрстку из главного потока страницы: [Загрузка книг](/ru/docs/integration-books).
+- Чтобы узнать без просмотрщика, где на странице лежит диапазон или что находится под точкой: [Текст на странице](/ru/docs/integration-geometry).
+- Чтобы спроектировать таблицы, которые хранят комментарии, и вносить принятые изменения в текст: [Якоря и правки](/ru/docs/integration-anchors).
+- Все виды пометок, на canvas или в SVG: [Пометки](/ru/docs/integration-marks).
+- Масштаб просмотрщика, развороты, слои хост-системы, клавиатура и подписи: [Просмотрщик страниц](/ru/docs/integration-viewer), а каждый параметр и каждое событие — в [Справочнике просмотрщика](/ru/docs/integration-viewer-reference).
+- Маркер и тетрадь читателя для приложения для чтения: [Приложения для чтения и другие просмотрщики](/ru/docs/integration-readers).
+- Чтобы люди могли писать на страницах: [Редактирование на странице](/ru/docs/integration-editing) и [Редактор страниц](/ru/docs/integration-page-editor).
+- Изображения страниц, PDF и проверки на сервере: [Сервер и конвейеры](/ru/docs/integration-server).
+- Перед запуском в работу: [Продакшен](/ru/docs/integration-production).
+
+В «Рецептах» у каждого шага есть работающая версия со своим CodePen:
+[книга в просмотрщике страниц](/ru/cookbook/book-in-a-page-viewer),
+[выделение, прочитанное как диапазон Markdown](/ru/cookbook/selection-as-markdown-range)
+и [выделение цветом по списку диапазонов](/ru/cookbook/highlights-from-ranges).

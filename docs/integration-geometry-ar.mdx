@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'التكامل: النص على الصفحة',
   sidebarTitle: 'النص على الصفحة',
-  description: 'rangeRects وcaretRect وcaretAt وwordAt وblockAt وwordRangeAt: أين يُرسم نطاق من Markdown على الصفحات المُخرَجة، وأي إزاحة أو كلمة أو كتلة تقع تحت نقطة، على الصفحات المضبوطة والمكتوبة من اليمين إلى اليسار والعمودية والمركّبة',
+  description: 'rangeRects وcaretRect وcaretAt وwordAt وblockAt وwordRangeAt: أين يُرسم نطاق من Markdown على الصفحات المُخرَجة، وأي إزاحة أو كلمة أو كتلة تقع تحت نقطة، على الصفحات المضبوطة والمكتوبة من اليمين إلى اليسار والعمودية والمركّبة؛ ومواضع مؤشر الكتابة في الحروف والرقاقات والكتابة العلوية والسفلية وفقاعات القصص المصوّرة؛ والأنواع TextRange وTextRect وCaretLine وCaretHit وBlockHit؛ والتكاليف؛ وقطع postext/geometry التي يستعملها النظام المضيف ليرسم مؤشر كتابته بنفسه (moveCaret وcaretNear وcaretLineRange)',
   lang: 'ar',
-  lastUpdated: '2026-12-04',
-  readingTime: '8 دقائق',
-  order: 57,
+  lastUpdated: '2026-12-07',
+  readingTime: '20 دقيقة',
+  order: 59,
   parent: 'integration',
-  plainSummary: "هذه الصفحة للمطوّرين. تبيّن كيف تعرف أين رُسمت كلمات معيّنة من النص على الصفحة، في هيئة مربّعات يمكنك أن ترسم فوقها. وتبيّن العكس أيضًا: أيّ حرف أو أيّ كلمة تقع حيث نقر أحدهم. ويعمل الأمران على الصفحات المكتوبة من اليمين إلى اليسار، وفي الأعمدة العمودية، وفي الإطارات المُدارة. والأرقام مواضع في نص Markdown، فتطابق ما يحفظه النظام.",
+  plainSummary: "هذه الصفحة للمطوّرين. تبيّن كيف تعرف أين رُسمت كلمات معيّنة من النص على الصفحة، في هيئة مربّعات يمكنك أن ترسم فوقها. وتبيّن العكس أيضًا: أيّ حرف أو أيّ كلمة تقع حيث نقر أحدهم. ويعمل الأمران على الصفحات المكتوبة من اليمين إلى اليسار، وفي الأعمدة العمودية، وفي الإطارات المُدارة. والأرقام مواضع في نص Markdown، فتطابق ما يحفظه النظام. ويبيّن الجزء الأخير كيف يرسم برنامجٌ مؤشر كتابته على الصفحات ويحرّكه بنفسه.",
 };
 
 # النص على الصفحة
@@ -17,17 +17,21 @@ export const metadata = {
 **من نطاق في Markdown إلى مربّعات على الصفحة، ومن نقطة على الصفحة رجوعًا إلى Markdown.**
 
 تقرأ هذه الدوال مستندًا مُخرَجًا (`VDTDocument` من `buildDocument` أو من
-[عامل الإخراج](/ar/docs/configuration-programmatic-usage)) وتضع النص بالشيفرة
+[عامل الإخراج](/ar/docs/integration-books#الإخراج-في-عامل)) وتضع النص بالشيفرة
 نفسها التي ترسمه بها عارضات Canvas وHTML وPDF: المسافات المضبوطة، والواصلات
 المضافة في أواخر السطور، والسطور ثنائية الاتجاه، والصفحات المكتوبة من اليمين
-إلى اليسار والعمودية، والحروف الاستهلالية، وعناوين أشرطة صفحات الافتتاح،
-وإطارات الصفحات المركّبة المُدارة أو المُحجَّمة، وفقاعات الكلام في القصص
-المصوّرة.
+إلى اليسار والعمودية، والحروف الاستهلالية، والعناوين التي يرسمها شريط صفحة
+الافتتاح، وإطارات الصفحات المركّبة المُدارة أو المُحجَّمة، وفقاعات الكلام في
+القصص المصوّرة. ولا تُخرج شيئًا ولا تغيّر شيئًا في المستند.
 
 وحدتان تسريان في كل هذه الدوال:
 
 - **الإزاحات** فهارس UTF-16 في ملف Markdown الخاص بالفصل، مع احتساب front matter، كما يعدّها `sourceAt` وكل `sourceStart` في VDT. والنطاق هو `{ start, end }`، والنهاية غير داخلة فيه.
 - **الإحداثيات** بوحدة px الصفحة على الورقة، من زاويتها العليا اليسرى (تشمل الورقة النزف حين تكون للصفحة علامات قص). اضربها في المقياس الذي رسمت به الصفحة.
+
+الدوال الست في هذه الصفحة موجودة في المدخل الرئيسي (`import { rangeRects } from 'postext'`)
+وفي `postext/geometry`، الذي يضيف إليها
+[القطع التي بُنيت منها](#القطع-التي-تحتها).
 
 ## أين يقع النطاق: `rangeRects`
 
@@ -39,12 +43,18 @@ const doc = buildDocument({ markdown }, config);
 
 const start = markdown.indexOf('the hives');
 const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
-// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+// [{ pageIndex: 0, blockId: 'block-1', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
 //    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
 ```
 
-يعطي النطاق قطعة واحدة لكل مقطع من السطر: النطاق الذي ينكسر على سطرين يعطي
-قطعتين، وعبر فاصل صفحة يعطي قطعتين على صفحتين. ولكل قطعة:
+يعطي النطاق قطعة واحدة لكل مقطع من السطر يُرسم متّصلًا: النطاق الذي ينكسر على
+سطرين يعطي قطعتين، وعبر فاصل صفحة يعطي قطعتين على صفحتين. وعلى السطر الذي يمزج
+الاتجاهين (اسم إنجليزي في جملة عربية) يظهر النطاق في هيئة القطع التي تُرسم فيها
+حروفه، لا في هيئة شريط واحد من أول حرف فيه إلى آخر حرف. وتأتي القطع بترتيب
+الصفحات، وداخل الصفحة بترتيب النص. والنطاق المعكوس يُصحَّح اتجاهه؛ والنطاق
+الفارغ لا يعطي أي قطعة.
+
+ولكل قطعة:
 
 <table>
   <thead>
@@ -60,7 +70,7 @@ const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length 
     </tr>
     <tr>
       <td><code>blockId</code></td>
-      <td>الكتلة التي هي فيها (فقرة، أو عنوان، أو كتلة خلية جدول، أو فقاعة كلام).</td>
+      <td>الكتلة التي هي فيها: فقرة، أو عنوان، أو بند قائمة، أو سطر شيفرة، أو معرّف فقاعة في نص قصة مصوّرة. والعنوان الذي يرسمه شريط صفحة الافتتاح يعطي معرّف الكتلة التي يرسمه تصميمها، أو <code>band&lt;n&gt;</code> (n هو فهرس الصفحة)، وهو لا يسمّي أي كتلة في <code>doc.blocks</code>.</td>
     </tr>
     <tr>
       <td><code>rect</code></td>
@@ -68,15 +78,15 @@ const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length 
     </tr>
     <tr>
       <td><code>quad</code></td>
-      <td>زواياها الأربع بترتيب السطر نفسه (أعلى البداية، أعلى النهاية، أسفل النهاية، أسفل البداية كما يجري السطر). على صفحة عمودية أو في إطار مُدار لا تكون مستطيلًا من الورقة: ارسم المضلّع.</td>
+      <td>زواياها الأربع بترتيب السطر نفسه (أعلى اليسار، أعلى اليمين، أسفل اليمين، أسفل اليسار كما يجري السطر). على صفحة عمودية، أو في إطار مُدار، أو في فقاعة مائلة لا تكون مستطيلًا من الورقة: ارسم المضلّع.</td>
     </tr>
     <tr>
       <td><code>baseline</code></td>
-      <td>خط الأساس تحت القطعة، من بدايتها إلى نهايتها. ويتبعه التسطير.</td>
+      <td>خط الأساس تحت القطعة، من بدايتها إلى نهايتها في إطار السطر. ويتبعه التسطير.</td>
     </tr>
     <tr>
       <td><code>upright</code></td>
-      <td>يُضبط حين تكون <code>rect</code> هي القطعة بالضبط.</td>
+      <td>يُضبط (على <code>true</code>) حين تكون <code>rect</code> هي القطعة بالضبط.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -102,55 +112,131 @@ for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
 
 <CodePenExample name="geometry-highlight" title="Postext · الكلمة تحت النقرة" description="انقر كلمة على صفحة مرسومة بالدالة renderPageToCanvas: تعطي wordAt نطاقها في Markdown، وتظلّلها rangeRects." height={560} />
 
-لا تعطي الإطارات والأشكال وسائر الكتل التي ليست نصًا جاريًا أي قطع؛ والنطاق
-الذي يشملها يعطي قطع النص المحيط بها. ويُستبعد النص المخفي تحت شريط صفحة
-الافتتاح (العنوان الذي يكرّره الشريط)، ويعطي عنوان الشريط القطع بدلًا منه.
+ما يعطي قطعًا وما لا يعطي:
+
+- النص الجاري يعطي قطعًا: الفقرات، والعناوين، وبنود القوائم، والاقتباسات، والحواشي، وسطور الشيفرة، والنص داخل إطار أو تمرين. والإطار نفسه لا يعطي قطعة خاصة به؛ والفقرات التي فيه تعطي قطعها.
+- النطاق الواقع على front matter، أو على نص خاص بمورد (تعليق شكل، أو خلايا جدول)، أو على فصل لا يُخرجه المستند لا يعطي أي قطع. والنطاق الذي يشمل شكلًا أو صيغة يعطي قطع النص المحيط به.
+- العنوان الذي يرسمه شريط صفحة الافتتاح يُبقي سطورًا غير مرئية تحت الشريط. تُستبعد تلك، ويعطي عنوان الشريط القطع بدلًا منها، عند الحروف التي يرسمها الشريط.
+- نص القصص المصوّرة يعطي قطعًا في إطار الفقاعة نفسها، مُدارةً ومائلةً معها.
+- في [إخراج التحرير](/ar/docs/integration-editing#لكل-ما-يُكتب-مكان-إخراج-التحرير)، تعطي المسافات المكتوبة بعد نهاية سطر قطعة، وكذلك السطر الفارغ الذي يمرّ عليه النطاق (بعرض مسافة واحدة)، كما يُظهر المحرّر سطرًا فارغًا محدَّدًا.
 
 ## مؤشر الكتابة: `caretRect`
 
-تعطي `caretRect(doc, offset)` خط مؤشر الكتابة عند حدّ بين حرفين:
-`{ pageIndex, blockId, from, to }`، من أعلى سطر النص إلى أسفله، في إطار
-السطر. على الصفحة العمودية يقع المؤشر عرضيًا عبر العمود. وتعيد `null`
-لإزاحة لا تقع في أي نص مرسوم.
+```js
+import { caretRect } from 'postext';
+
+const line = caretRect(doc, 41);
+// { pageIndex: 0, blockId: 'block-1', from: { x, y }, to: { x, y } }
+ctx.beginPath();
+ctx.moveTo(line.from.x, line.from.y);
+ctx.lineTo(line.to.x, line.to.y);
+ctx.stroke();
+```
+
+تعطي `caretRect(doc, offset, options)` خط مؤشر الكتابة عند حدّ بين حرفين، في
+هيئة `CaretLine`: `from` أعلى سطر النص في إطاره و`to` أسفله. على الصفحة العمودية
+يقع المؤشر عرضيًا عبر العمود؛ وفي الإطار المُدار يكون مُدارًا. وتعيد `null` حين
+لا تحمل الصفحات أي نص من الملف الذي تقع فيه الإزاحة.
+
+والإزاحة التي لا يُرسم عندها شيء تأخذ مؤشر كتابة مع ذلك:
+
+- الإزاحة بين كتلتين (السطر الفارغ بين فقرتين) تذهب إلى الكتلة الأقرب، وإلى التي قبلها عند التساوي.
+- الإزاحة داخل العلامات التي يُكتب بها إطار (السطر الذي يفتح تمرينًا أو إطارًا، أو سهم زوج يُوصل، أو شريط بنك كلمات) تذهب إلى الطرف الأقرب من النص الذي قبلها أو النص الذي بعدها، داخل الإطار. ولا تذهب أبدًا إلى نص خارج الإطار، مهما قرب ذلك النص في المصدر.
+- الإزاحة في عنوان يرسمه شريط صفحة الافتتاح تذهب إلى عنوان الشريط، عند الحرف. والرقم والتسمية اللذان يكتبهما التصميم بجانب العنوان لا مؤشر كتابة خاصًا بهما.
+- الإزاحة في نص قصة مصوّرة تقف عند حافة البداية للحرف المرسوم لها في فقاعة. والإزاحة من النص التي لا ترسم أي حرف (اسم متكلّم، أو سطر `::panel`) تذهب إلى أقرب نص مرسوم من تلك القصة، ولا تذهب أبدًا إلى فقرة بجانب الشريط المصوّر.
+
+تأخذ `options` [خيارات الفصل](#الفصول-والكتب) و`affinity`.
+
+### الانحياز عند التفاف السطر
+
+يمكن أن تقف إزاحة واحدة في مكانين. فحيث يلتفّ السطر عند الإزاحة، نهاية سطر
+وبداية السطر التالي هما الإزاحة نفسها؛ وحيث ينعطف اتجاه النص (نهاية مقطع من
+اليسار إلى اليمين، وبداية المقطع من اليمين إلى اليسار الذي يليه)، يُرسم الجانبان
+متباعدين. ويقول `affinity` مع أي جانب يبقى مؤشر الكتابة:
+
+- `'upstream'`: مع الحرف الذي قبل الإزاحة (نهاية السطر).
+- `'downstream'`: مع الحرف الذي بعدها (بداية السطر التالي).
+
+من دون `affinity`، تجيب `caretRect` بنهاية السطر حيث يلتفّ السطر عند الإزاحة،
+وبالحرف الذي بعد الإزاحة حيث ينعطف الاتجاه. وحيث تستمرّ فقرة في العمود أو
+الصفحة التالية، تقف الإزاحة التي بعد آخر حرف في العمود عند نهاية آخر سطر في ذلك
+العمود. وتجيب `caretAt` بالجانب الذي ضُغط عليه، و`moveCaret` بالجانب الذي جاءت
+منه الحركة، فالنظام المضيف الذي يحتفظ بـ`affinity` كل مؤشر كتابة يرسمه حيث وضعه
+الشخص:
+
+```js
+const hit = caretAt(doc, pageIndex, x, y);
+const line = caretRect(doc, hit.offset, { affinity: hit.affinity });
+```
 
 ## ما الذي تحت النقطة: `caretAt` و`wordAt` و`blockAt`
 
 ```js
+import { caretAt, wordAt, blockAt } from 'postext';
+
 canvas.addEventListener('click', (e) => {
   const r = canvas.getBoundingClientRect();
   const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
   const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
 
   const hit = caretAt(doc, 0, x, y);
-  // { offset: 57, pageIndex: 0, blockId: 'b2' }، أو null خارج النص
+  // { offset: 54, pageIndex: 0, blockId: 'block-1', affinity: 'downstream' }، أو null خارج النص
   const word = wordAt(doc, 0, x, y, markdown);
-  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  // { start: 51, end: 58, pageIndex: 0, blockId: 'block-1' }: "lifting"
   const block = blockAt(doc, 0, x, y);
-  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' }: نطاق الفقرة كلها
+  // { start: 14, end: 78, pageIndex: 0, blockId: 'block-1' }: نطاق الفقرة كلها
 });
 ```
 
-- تعطي `caretAt` أقرب حدّ بين حرفين إلى النقطة، مثل النقر في محرّر نصوص. تبحث عن أقرب سطر في أقرب كتلة، فالنقرة في الفراغ بين سطرين تقع مع ذلك على أحدهما. وعلى الصفحة المركّبة يغلب الإطار المرسوم في الأعلى.
-- توسّع `wordAt` تلك الإزاحة إلى الكلمة المحيطة بها، بواسطة `Intl.Segmenter` بلغة المستند (ومنها كلمات الصينية واليابانية)، وتستبعد علامات التوكيد في Markdown عند طرفَي الكلمة. وتأخذ Markdown، أو دالة `(chapter) => markdown` للنص الذي جلبه مجرى من فصل آخر.
-- تعطي `blockAt` الكتلة ونطاقها في المصدر: فقرة يُعلَّق عليها كاملة.
-- تؤدي `wordRangeAt(markdown, offset, { locale })` خطوة الكلمة على Markdown وحده، بلا صفحة.
+- تعطي `caretAt(doc, pageIndex, x, y, options)` أقرب حدّ بين حرفين إلى النقطة، مثل النقر في محرّر نصوص، في هيئة `CaretHit`. تبحث عن أقرب سطر في الكتلة التي تحت النقطة، فالنقرة في الفراغ بين سطرين تقع مع ذلك على أحدهما. وفي الهامش تجيب بـ`null`؛ وعلى صورة أو جدول تجيب بإزاحة التوجيه الذي وضعه، حيث لا يُرسم أي مؤشر كتابة. وتعطي `caretNear` موضعًا لمؤشر الكتابة لأي نقطة (انظر [أدناه](#مؤشر-كتابة-يرسمه-النظام-المضيف)). وعلى الصفحة المركّبة يغلب الإطار المرسوم في الأعلى. ويُضبط `affinity` على النص الجاري؛ ويغيب في نص القصص المصوّرة وفي العنوان الذي يرسمه شريط.
+- توسّع `wordAt(doc, pageIndex, x, y, markdown, options)` تلك الإزاحة إلى الكلمة المحيطة بها، بواسطة `Intl.Segmenter` بلغة المستند (`config.locale`، أو `options.locale`)، ومنها كلمات الصينية واليابانية. وتبقى الكلمة داخل الكتلة المصابة، وتُستبعد علامات التوكيد في Markdown عند طرفَيها (`**`، `_`). وتأخذ Markdown، أو دالة `(chapter) => markdown` للنص الذي جلبه مجرى من فصل آخر؛ وتجيب بـ`null` بين الكلمات أو حين تعطي الدالة `undefined`.
+- تعطي `blockAt(doc, pageIndex, x, y, options)` الكتلة ونطاقها الكامل في المصدر، في هيئة `BlockHit`: فقرة يُعلَّق عليها كاملة. والفقرة المقسومة على صفحات تجيب بنطاقها كله. والنقطة على نص قصة مصوّرة تعطي نطاقًا فارغًا عند الإزاحة.
+- تؤدي `wordRangeAt(markdown, offset, { locale, within })` خطوة الكلمة على Markdown وحده، بلا صفحة. تجيب بالكلمة التي تحوي الإزاحة أو تنتهي عندها، وإلا فبالتي تبدأ عندها، وبـ`null` بين الكلمات. ويُبقي `within` الكلمة داخل نطاق (نطاق كتلة).
+
+النقطة على حرف استهلالي تقع قبله، أو بعده على نصفه الأيمن. والنقطة على علامة
+معلّقة بعد نهاية السطر (`cjk.hangingPunctuation`)، وهي تقف خارج صندوق كتلتها،
+تجيب كما تجيب نقطة على السطر: مؤشر الكتابة بعد العلامة.
+
+## مواضع مؤشر الكتابة
+
+تتّفق كل دوال هذه الصفحة على المواضع التي يمكن أن يقف فيها مؤشر الكتابة.
+والنظام المضيف الذي يرسم مؤشر كتابته أو تحديده بنفسه يحصل على المواضع التي
+يستعملها العارض. في postext 1.112.0:
+
+- **حروف الكلمة.** داخل الكلمة يقف مؤشر الكتابة عند حافة كل حرف، مقيسةً بالخط والحجم والتباعد اللذين تُرسم بهما الكلمة، ومنها الحروف الكبيرة الصغيرة. و`caretAt` على النصف الأول من حرف تجيب بالإزاحة التي قبله، وعلى نصفه الثاني بالتي بعده. ويُطرح تقارب الحرفين (kerning) كما يضبطه الخط. أما النص الصيني والياباني، وتسميات الإحالات، والبيئة التي لا Canvas فيها، فتقسم عرض المقطع على حروفه بالتساوي.
+- **الحروف التي لا تطبع شيئًا.** الواصلة الاختيارية أو المسافة صفرية العرض لا تشغل حيّزًا: الإزاحتان اللتان قبلها وبعدها تقفان في المكان نفسه. والواصلة التي يضيفها الكسر في نهاية السطر ليست حرفًا من المصدر.
+- **الرقاقات.** الرقاقة (`:chip[…]`) تأخذ مؤشر الكتابة بين حروفها، كلٌّ عند الحافة التي ترسمه فيها الصفحة، بخط الرقاقة. و`caretAt` على حرف تجيب بإزاحة ذلك الحرف داخل القوسين؛ والإزاحتان اللتان قبل الرقاقة وبعدها تقفان على جانبَي صندوقها.
+- **كلمات البنك.** كلمة من بنك كلمات تمرين رقاقةٌ ليس حول حروفها علامة خاصة بها: الموضع الذي قبل صندوقها هو موضع أول حرف فيها، والموضع الذي بعده هو نهاية آخر حرف فيها. فعند كل حافة موقف واحد، لا موقفان.
+- **التمارين.** النص الذي يضعه التمرين (نصّ السؤال، وخياراته، وطرفا الزوج، والبنود التي تُرتَّب أو تُصنَّف، وكلمات بنكه) فيه موقف لمؤشر الكتابة عند كل حرف، بالترتيب الذي يطبعها به التمرين. وما يكتبه الإخراج (الرقم، وحروف الخيارات، والفراغ) لا موقف فيه. وما يرسمه التمرين من كلماته (شبكة الكلمات المتقاطعة، أو عملية حسابية منضّدة في أعمدة) ليس موضعًا لمؤشر الكتابة.
+- **الكتابة العلوية والسفلية.** في الكتابة العلوية أو السفلية يأخذ مؤشر الكتابة صندوقها، فتجيب `caretRect` بخط بطول الكتابة، عند ارتفاعها. وحيث تُنضَّد كتابة سفلية تحت كتابة علوية (`x~i~^2^`) تبدآن عند الموضع نفسه على طول السطر، ولكل منهما مواقفها؛ وتميّز `caretAt` بينهما بارتفاع النقطة.
+- **الحروف الاستهلالية.** مؤشر الكتابة بجانب الحرف الاستهلالي يمتدّ بطول الحرف.
+- **العناوين التي يرسمها تصميم.** العنوان في شريط صفحة الافتتاح، أو في صفحة جزء، أو في التصميم الخاص بعنوان، يأخذ مؤشر الكتابة على سطره الخاص، عند الحرف. وفي الكتابة التي تصل حروفها (العربية، والسريانية) لكل حرف من هذا العنوان موضع خاص به، مقيس بالشكل الذي يأخذه الحرف داخل كلمته.
+- **الحواشي التي يكتبها الإخراج.** حاشية الرابط المطبوع (`links.print: 'notes'`) والاستشهاد المنضّد حاشيةً يأخذان نطاق المصدر للفقرة التي تستدعيهما، لكن نصهما ليس في المصدر. ومؤشر الكتابة في نص تلك الفقرة يبقى في الفقرة؛ ولا تجيب الحاشية إلا عن إزاحة لا يحملها أي نص آخر.
+- **فقاعات القصص المصوّرة.** على الصفحة التي تحمل شريطًا مصوّرًا، لا تجيب `caretAt` بفقاعة إلا لنقطة على الشريط: الفقاعة التي تحت النقطة، أو أقرب نص مرسوم في الشريط إليها. وكل نقطة أخرى من الصفحة تجيب بالنص الذي تحتها. ولا تمشي `moveCaret` في نص القصص المصوّرة.
+- **الجداول والروبي.** خلايا الجدول ليست نصًا من Markdown الفصل ولا موضع فيها لمؤشر الكتابة. ولا موضع كذلك في قراءات الروبي.
+
+تبيّن [صفحة التحرير](/ar/docs/integration-editing#مؤشر-الكتابة-ومفاتيحه)
+كيف يستعمل مؤشر كتابة العارض هذه المواضع.
 
 ## الفصول والكتب
 
-يُخرَج [الكتاب](/ar/docs/sandbox-books-saving) فصلًا بعد فصل، وقد تحمل الصفحة
-نصًا جلبه مجرى من فصل آخر (`VDTBlock.sourceChapter`). وتحدّد الخيارات أيّ
+يُخرَج [الكتاب](/ar/docs/integration-books#فصول-الكتاب) فصلًا بعد فصل، وقد تحمل
+الصفحة نصًا جلبه مجرى من فصل آخر (`VDTBlock.sourceChapter`). وتحدّد الخيارات أيّ
 Markdown تُعدّ فيه الإزاحات:
 
 ```js
 rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
-caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3 } على نص جاء من فصل آخر
+caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3, … } على نص جاء من فصل آخر
 ```
 
-- `ownChapter` هو موضع الفصل الذي يُخرجه `doc`. و`chapter` المساوي له، أو غيابه، يعني ملف المستند نفسه.
-- `pages: { from, to }` يحصر البحث في سلسلة من الصفحات، لمستند مخيط من عدة فصول.
+- `ownChapter` هو موضع الفصل الذي يُخرجه `doc` في الكتاب. و`chapter` المساوي له، أو غيابه، يعني ملف المستند نفسه.
+- `chapter` هو موضع الفصل الذي تقع فيه الإزاحات. اضبطه لتصل إلى النص المجلوب.
+- `pages: { from, to }` يحصر البحث في سلسلة من الصفحات، و`to` غير داخل فيها، لمستند مخيط من عدة فصول، حيث تحضر إزاحات كل فصل.
 
-تضع `caretAt` و`wordAt` الحقل `chapter` في جوابهما حين يكون النص تحت النقطة
-من فصل آخر.
+تضع `caretAt` و`wordAt` و`blockAt` الحقل `chapter` في جوابها حين يكون النص تحت
+النقطة من فصل آخر؛ ويغيب `affinity` عندئذ. والعناوين التي يرسمها شريط ونص القصص
+المصوّرة لا تُقرأ إلا لملف المستند نفسه. وتتخطّى `moveCaret` و`caretNear` النص
+المجلوب.
 
 ## اتجاهات الكتابة والإطارات
 
@@ -159,13 +245,354 @@ caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3 } عل�
 الصفحة العمودية (`layout.writingMode: 'vertical-rl'`) تكون القطعة جزءًا من
 عمود: يجري رباعيها من الأعلى إلى الأسفل، و«أعلاها» جانبها الأيمن، فالتسطير
 على طول `quad[0]`–`quad[1]` هو الخط الجانبي الذي تستعمله الصينية واليابانية.
-وفي إطار صفحة مركّبة مُدار بزاوية 30° يكون الرباعي مُدارًا بزاوية 30°.
+وفي إطار صفحة مركّبة مُدار بزاوية 30° يكون الرباعي مُدارًا بزاوية 30°. ويقع خط
+مؤشر الكتابة عرضيًا عبر العمود على الصفحة العمودية، ويُدار مع الإطار المُدار.
+
+تتبع الأسهم الورقة في `moveCaret`: على الصفحة العمودية يمشي `up` و`down` على طول
+السطر ويغيّر `left` و`right` السطر؛ وعلى الصفحة المكتوبة من اليمين إلى اليسار
+يذهب `right` نحو بداية السطر.
+
+## الأنواع
+
+كلها مُصدَّرة من `postext` ومن `postext/geometry`، ما عدا `FramePoint`، الذي لا
+يصدّره إلا `postext/geometry`.
+
+<table>
+  <thead>
+    <tr>
+      <th>النوع</th>
+      <th>الحقول</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>TextRange</code></td>
+      <td><code>start</code>، <code>end</code>: إزاحات UTF-16 في Markdown فصل، و<code>end</code> غير داخلة.</td>
+    </tr>
+    <tr>
+      <td><code>FramePoint</code></td>
+      <td><code>x</code>، <code>y</code> بالـpx.</td>
+    </tr>
+    <tr>
+      <td><code>TextQuad</code></td>
+      <td>أربع نقاط <code>FramePoint</code>: أعلى اليسار، وأعلى اليمين، وأسفل اليمين، وأسفل اليسار لقطعة كما يجري سطرها.</td>
+    </tr>
+    <tr>
+      <td><code>TextRect</code></td>
+      <td><code>pageIndex</code>، <code>blockId</code>، <code>rect</code> (<code>BoundingBox</code>: <code>x</code>، <code>y</code>، <code>width</code>، <code>height</code>)، <code>quad</code>، <code>baseline</code> (نقطتا <code>FramePoint</code>)، <code>upright?</code>، <code>fontSize</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CaretLine</code></td>
+      <td><code>pageIndex</code>، <code>blockId</code>، <code>from</code>، <code>to</code>: خط مؤشر الكتابة على الورقة، من أعلى سطر النص إلى أسفله.</td>
+    </tr>
+    <tr>
+      <td><code>CaretAffinity</code></td>
+      <td><code>'upstream' | 'downstream'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CaretPosition</code></td>
+      <td><code>offset</code>، <code>affinity?</code>: مؤشر كتابة في Markdown.</td>
+    </tr>
+    <tr>
+      <td><code>CaretHit</code></td>
+      <td><code>offset</code>، <code>pageIndex</code>، <code>blockId</code>، <code>chapter?</code> (لا يُضبط إلا للنص المجلوب)، <code>affinity?</code>.</td>
+    </tr>
+    <tr>
+      <td><code>BlockHit</code></td>
+      <td><code>start</code>، <code>end</code>، <code>pageIndex</code>، <code>blockId</code>، <code>chapter?</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CaretMoved</code></td>
+      <td><code>offset</code>، <code>affinity</code>، <code>goal?</code>: حيث تركت الحركةُ مؤشر الكتابة.</td>
+    </tr>
+    <tr>
+      <td><code>CaretMove</code></td>
+      <td>اسم حركة (انظر <a href="#تحريك-مؤشر-الكتابة-movecaret">الجدول أدناه</a>).</td>
+    </tr>
+  </tbody>
+</table>
+
+أنواع الخيارات، وأي استدعاء يأخذ أيّها:
+
+<table>
+  <thead>
+    <tr>
+      <th>النوع</th>
+      <th>الحقول</th>
+      <th>يأخذه</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>TextGeometryOptions</code></td>
+      <td><code>chapter?</code>، <code>ownChapter?</code>، <code>pages?: &#123; from, to &#125;</code></td>
+      <td><code>rangeRects</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretRectOptions</code></td>
+      <td><code>TextGeometryOptions</code> و<code>affinity?</code></td>
+      <td><code>caretRect</code></td>
+    </tr>
+    <tr>
+      <td><code>&#123; ownChapter? &#125;</code></td>
+      <td><code>ownChapter?</code></td>
+      <td><code>caretAt</code>، <code>blockAt</code>؛ وتضيف <code>wordAt</code> الحقل <code>locale?</code></td>
+    </tr>
+    <tr>
+      <td><code>WordRangeOptions</code></td>
+      <td><code>locale?</code> (وسم BCP 47)، <code>within?</code> (<code>TextRange</code>)</td>
+      <td><code>wordRangeAt</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretMoveOptions</code></td>
+      <td><code>ownChapter?</code>، <code>pages?</code>، <code>goal?</code>، <code>locale?</code>، <code>wordStop?: 'end' | 'start'</code></td>
+      <td><code>moveCaret</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretNearOptions</code></td>
+      <td><code>ownChapter?</code>، <code>markdown?</code></td>
+      <td><code>caretNear</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretScope</code> و<code>markdown?</code></td>
+      <td><code>ownChapter?</code>، <code>pages?</code>، <code>markdown?</code></td>
+      <td><code>caretLineRange</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## التكاليف
+
+تقرأ الاستدعاءات المستند؛ ولا تُخرجه من جديد أبدًا. وهذه تكلفتها:
+
+- **أول استدعاء لمؤشر الكتابة على مستند** (`caretRect`، `caretAt`، `moveCaret`، `caretNear`، `caretLineRange`) يبني فهرسًا للنص الذي يمشي فيه مؤشر الكتابة: الكتل بترتيب القراءة ومقاطع كل سطر. ويُحتفظ به لذلك الكائن من المستند ويُحرَّر معه. وكل استدعاء لاحق على المستند نفسه يعيد استعماله. والإخراج الجديد مستند جديد يبني فهرسه الخاص عند أول استدعاء عليه.
+- **وضع السطر** (أين يُرسم كل مقطع) يُحتفظ به للسطر بين الاستدعاءات التي تطلبه.
+- **حروف الكلمة** تُقاس بمقياس النص في Canvas، بالخط الذي تُرسم به الكلمة. ويُحتفظ بكل نص مقيس بحسب الخط واللغة، فالكتاب الذي ينضّد الكلمات نفسها بالخطوط نفسها يقيس كلًّا منها مرة واحدة. حمّل الخطوط قبل أول استدعاء، كما قبل الرسم: فالعرض المقيس بخط بديل يُحتفظ به كأي عرض آخر.
+- **`rangeRects`** تقرأ كل كتلة في المستند لكل نطاق، أيًّا كان طول النطاق. والنظام المضيف الذي يرسم مئات النطاقات في وقت واحد (نتائج بحث) يرسم ما يقع منها على الصفحات الظاهرة، ويمرّر `pages` لمستند مخيط من عدة فصول.
+- **`wordRangeAt`** تقطّع 256 حرفًا على كل جانب من الإزاحة، لا الملف كله.
+
+في Node أو Bun أو Deno تعمل الاستدعاءات من غير متصفح. وتُقاس حروف الكلمة حيث
+يوجد `OffscreenCanvas` (انظر
+[الخادم وخطوط المعالجة](/ar/docs/integration-server#node))؛ ومن دونه يُقسم عرض
+المقطع على حروفه بالتساوي، فيكون مؤشر الكتابة داخل الكلمة قريبًا من حرفه، لا عند
+حافته.
 
 ## القطع التي تحتها
 
-يصدّر `postext/geometry` ما بُنيت منه هذه الدوال، لنظام مضيف يرسم مؤشر
-الكتابة بنفسه أو يختبر الإصابة بطريقته: `placeLineSegments` (كل مقطع من
-السطر حيث يُرسم)، و`sourceToPlainIndex` و`plainRangeInLine` (إزاحات Markdown
-مقابل النص المرسوم)، و`blockFrameMatrix` و`intoBlockSpace` (مصفوفة إطار
-الصفحة المركّبة)، و`bandLineBoxes` (عنوان شريط صفحة الافتتاح)، و`sourceHitAt`.
-وتستعملها معاينة Canvas في Sandbox نفسه.
+يصدّر `postext/geometry` ما بُنيت منه هذه الدوال، لنظام مضيف يرسم مؤشر الكتابة
+بنفسه أو يختبر الإصابة بطريقته. وعليها بُني العارض ومعاينة Canvas في Sandbox.
+
+### مؤشر كتابة يرسمه النظام المضيف
+
+ثلاثة استدعاءات تعطي مؤشر كتابة يتحرّك ويستقرّ كمؤشر العارض. وهي في المدخل
+الرئيسي أيضًا.
+
+- `moveCaret(doc, markdown, from, move, options)`: إلى أين يأخذ مفتاحٌ مؤشرَ الكتابة من `from` (`CaretPosition`). تجيب بـ`CaretMoved`. ومؤشر الكتابة الذي لا مكان له يذهب إليه (بداية النص) يُجاب به حيث يقف.
+- `caretNear(doc, pageIndex, x, y, options)`: مؤشر الكتابة لضغطة في أي مكان من الصفحة. على النص هي `caretAt`؛ وخارجه (هامش، أو صورة، أو جدول، أو تحت آخر سطر في عمود) هي أقرب موضع في أقرب سطر من تلك الصفحة. وتجيب بـ`null` على صفحة لا نص فيها من ملف المستند نفسه. ومع `markdown`، يُحتسب التهريب أو مرجع الحرف الذي قبل مؤشر الكتابة كاملًا في الإزاحة.
+- `caretLineRange(doc, at, options)`: السطر الذي يقف عليه مؤشر الكتابة، في هيئة نطاق من أول حرف فيه إلى آخر حرف. ومع `markdown` تضيف `text`، أي السطر كما يُقرأ بعد استبعاد علاماته: ما يُقال لقارئ الشاشة حين ينتقل مؤشر الكتابة إلى سطر آخر. و`null` حين لا يكون مؤشر الكتابة على أي سطر.
+
+صفحة تُرسم مرة واحدة، وفوقها مؤشر كتابة تحرّكه الضغطة ومفاتيح الأسهم:
+
+```js
+import { buildDocument, renderPage, caretNear, caretRect, moveCaret } from 'postext';
+
+const doc = buildDocument({ markdown }, config);
+const page = doc.pages[0];
+const scale = 2;
+const image = renderPage(page, doc, { scale }); // تُرسم مرة واحدة
+const canvas = document.querySelector('#page');
+canvas.width = image.width;
+canvas.height = image.height;
+canvas.style.width = `${page.width}px`;
+canvas.tabIndex = 0;
+
+let caret = { offset: 0, affinity: 'downstream' };
+let goal; // الموضع عبر السطر الذي تحفظه سلسلة من مفاتيح الأعلى والأسفل
+
+function paint() {
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(image, 0, 0);
+  const line = caretRect(doc, caret.offset, { affinity: caret.affinity });
+  if (!line || line.pageIndex !== 0) return;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(line.from.x, line.from.y);
+  ctx.lineTo(line.to.x, line.to.y);
+  ctx.stroke();
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (page.width / r.width);
+  const y = (e.clientY - r.top) * (page.height / r.height);
+  const hit = caretNear(doc, 0, x, y, { markdown });
+  if (hit) caret = { offset: hit.offset, affinity: hit.affinity ?? 'downstream' };
+  goal = undefined;
+  paint();
+});
+
+const MOVES = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Home: 'lineStart', End: 'lineEnd' };
+canvas.addEventListener('keydown', (e) => {
+  const move = MOVES[e.key];
+  if (!move) return;
+  e.preventDefault();
+  const moved = moveCaret(doc, markdown, caret, move, { goal });
+  caret = { offset: moved.offset, affinity: moved.affinity };
+  goal = moved.goal; // يُضبط بعد up وdown وlineEnd؛ ويغيب بعد أي حركة أخرى
+  paint();
+});
+
+paint();
+```
+
+يُحفظ مؤشر الكتابة إزاحةً وانحيازًا، لا نقطةً أبدًا: بعد إخراج جديد تُرسم
+الإزاحة نفسها في مكانها الجديد بـ`caretRect`. والنظام المضيف الذي يحرّر النص
+يحمل الإزاحة عبر التعديل بـ`mapOffset` (انظر
+[المراسي والتعديلات](/ar/docs/integration-anchors#كتابة-التغييرات-applyedits)).
+وترسم وصفة [مؤشرا كتابة على صفحة واحدة](/ar/cookbook/two-carets-on-one-page)
+مؤشر كتابة لكاتب ثانٍ بهذه الطريقة، في طبقة من طبقات العارض.
+
+### تحريك مؤشر الكتابة: `moveCaret`
+
+يتحرّك مؤشر الكتابة عبر ما هو مرسوم. فالحرف التالي هو التالي كما يُظهره السطر
+(المقطع المكتوب من اليمين إلى اليسار يُمشى فيه نحو اليسار). والحركة بين السطور
+تذهب إلى السطر الذي فوق أو تحت عند موضع الهدف، ومنه إلى العمود أو الصفحة أو
+الإطار التالي بترتيب القراءة. وMarkdown الذي لا يرسم شيئًا (`**`، أو عنوان
+رابط) ليس موقفًا أبدًا، ويُحفظ في الإزاحة المُجاب بها الجانبُ الذي جاء منه مؤشر
+الكتابة من العلامة: بعد كلمة عريضة يكون مؤشر الكتابة داخل العريض حين مشى عبره،
+وخارجه حين عاد إليه من النص الذي بعده.
+
+<table>
+  <thead>
+    <tr>
+      <th>الحركة</th>
+      <th>تذهب إلى</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>left</code>، <code>right</code>، <code>up</code>، <code>down</code></td>
+      <td>كما يُرى على الورقة: حرف على طول السطر أو سطر عبره، بحسب ما يجعله اتجاه الكتابة في الصفحة من السهم.</td>
+    </tr>
+    <tr>
+      <td><code>wordLeft</code>، <code>wordRight</code>، <code>wordUp</code>، <code>wordDown</code></td>
+      <td>كما يُرى على الورقة: كلمة على طول السطر؛ وعبره، بداية الفقرة أو نهايتها.</td>
+    </tr>
+    <tr>
+      <td><code>next</code>، <code>previous</code></td>
+      <td>حرف بترتيب النص.</td>
+    </tr>
+    <tr>
+      <td><code>nextWord</code>، <code>previousWord</code></td>
+      <td>كلمة بترتيب النص، وإلى الفقرة التالية حين لا يبقى في هذه الفقرة كلمة.</td>
+    </tr>
+    <tr>
+      <td><code>lineStart</code>، <code>lineEnd</code></td>
+      <td>طرفا السطر كما تكسره الصفحة.</td>
+    </tr>
+    <tr>
+      <td><code>lineBefore</code>، <code>lineAfter</code></td>
+      <td>السطر الذي قبل أو بعد بترتيب النص، عند موضع الهدف.</td>
+    </tr>
+    <tr>
+      <td><code>blockStart</code>، <code>blockEnd</code></td>
+      <td>بداية الفقرة أو نهايتها؛ ومن هناك، بداية الفقرة المجاورة أو نهايتها.</td>
+    </tr>
+    <tr>
+      <td><code>textStart</code>، <code>textEnd</code></td>
+      <td>أول موضع أو آخر موضع للنص على الصفحات.</td>
+    </tr>
+  </tbody>
+</table>
+
+- `goal` موضع عبر السطر بالـpx من بداية عموده. أعِد `goal` الذي أجابت به الحركة السابقة، حتى تحفظ سلسلة من `up` و`down` موضعها إلى العمود التالي. وبعد `lineEnd` تكون قيمته `Infinity`، التي تلتزم أطراف السطور.
+- يقول `wordStop` أين تتوقف حركة الكلمة إلى الأمام: عند `'end'` الكلمة (الافتراضي، كما يفعل macOS) أو عند `'start'` الكلمة التالية (كما يفعل Windows).
+- `locale` لغة الكلمات؛ وإن غاب، فلغة المستند.
+- المفاتيح التي يربطها العارض بهذه الحركات (Option أو Ctrl للكلمات، وCommand أو Home وEnd للأطراف) في [صفحة التحرير](/ar/docs/integration-editing#مؤشر-الكتابة-ومفاتيحه).
+
+### القطع الأخرى
+
+<table>
+  <thead>
+    <tr>
+      <th>المُصدَّر</th>
+      <th>ما يفعله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>caretBlocks(doc)</code></td>
+      <td>الكتل التي يمشي مؤشر الكتابة في نصها، بترتيب القراءة: العناوين التي يرسمها تصميم في مكان عنوانها، وقطع الفقرة التي يركّبها تمرين؛ لا العنوان المخفي تحت شريط، ولا إطار يحيط بكتل أخرى.</td>
+    </tr>
+    <tr>
+      <td><code>caretRuns(doc, block, line)</code></td>
+      <td>مقاطع السطر التي يقف فيها مؤشر الكتابة، بترتيب النص (<code>CaretRun</code>: <code>from</code>، <code>to</code> في النص المجرّد للكتلة، <code>reversed</code>، <code>marks</code> (الإزاحات المجرّدة التي يتوقف عندها مؤشر الكتابة)، <code>left</code>، <code>right</code>، <code>x(plain)</code>، و<code>top</code>، <code>bottom</code> في مقطع حرف استهلالي أو كتابة علوية أو سفلية). ولا تكون فارغة أبدًا.</td>
+    </tr>
+    <tr>
+      <td><code>caretSpot(doc, offset, affinity?, scope?)</code>، <code>caretSpotNear(…)</code></td>
+      <td>الموضع (<code>CaretSpot</code>: الكتلة، والسطر، والمقطع، والإزاحة المجرّدة) الذي تقف عنده إزاحة؛ وترجع <code>caretSpotNear</code> إلى الطرف الأقرب من أقرب كتلة.</td>
+    </tr>
+    <tr>
+      <td><code>spotCaret(doc, spot)</code>، <code>spotOffset(block, plain, affinity, markdown?)</code></td>
+      <td>موضع في هيئة <code>CaretLine</code> على الورقة؛ وموضع في هيئة إزاحة في Markdown، بحسب الجانب الذي يبقى معه مؤشر الكتابة.</td>
+    </tr>
+    <tr>
+      <td><code>chipTextAt(block, offset)</code></td>
+      <td>كلمات الرقاقة التي تقف بينها إزاحة، كما كُتبت، مع إزاحة Markdown لكل حرف (<code>&#123; text, map &#125;</code>)، أو <code>null</code>. وهو ما يحمله سطح الإدخال بينما يكتب شخص بين حروف رقاقة، حتى يسمّي محرّر أسلوب الإدخال نطاقًا من تلك الكلمات.</td>
+    </tr>
+    <tr>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>، <code>xInPlaced(p, within)</code></td>
+      <td>كل مقطع من السطر حيث يُرسم (<code>PlacedSegment</code>: <code>seg</code>، <code>x</code>، <code>width</code>، <code>plainStart</code>، <code>plainLen</code>، <code>reversed</code>، و<code>letters</code>، <code>printed</code>، <code>box</code> حيث تنطبق)؛ وموضع x لإزاحة داخل أحدها.</td>
+    </tr>
+    <tr>
+      <td><code>sourceToPlainIndex(block, offset)</code>، <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>، <code>xForPlainInLine(…)</code></td>
+      <td>إزاحات Markdown مقابل النص المرسوم (المجرّد) للكتلة، وامتدادات x التي يغطّيها نطاق مجرّد على سطر.</td>
+    </tr>
+    <tr>
+      <td><code>caretXInLine(…)</code>، <code>caretPlaceInLine(…)</code>، <code>lineHang(…)</code>، <code>lineCaretEnd(line)</code></td>
+      <td>موضع x لمؤشر الكتابة وصندوقه على سطر، والمسافات المعلّقة بعد نهاية السطر في إخراج التحرير، وآخر إزاحة مجرّدة يمكن أن يقف عندها مؤشر الكتابة على سطر.</td>
+    </tr>
+    <tr>
+      <td><code>sourceHitAt(doc, pageIndex, x, y)</code>، <code>pixelToSourceOffset(…)</code></td>
+      <td>الإزاحة والكتلة والفصل تحت نقطة معطاة في إطار التدفق للصفحة (<code>SourceHit</code>: <code>offset</code>، <code>blockId?</code>، <code>chapter?</code>).</td>
+    </tr>
+    <tr>
+      <td><code>blockFrameMatrix(page, blockId)</code>، <code>intoBlockSpace</code>، <code>fromBlockSpace</code>، <code>blockPointShown</code></td>
+      <td>مصفوفة إطار الصفحة المركّبة (<code>FrameAffine</code>، و null لكتلة ليست في أي إطار)، والنقاط إليها ومنها، وهل نقطة من الإطار مرسومة (false بعد أسفل إطار يفيض محتواه).</td>
+    </tr>
+    <tr>
+      <td><code>toBalloonFrame</code>، <code>fromBalloonFrame</code>، <code>balloonTextAt</code>، <code>balloonTextNearest</code>، <code>balloonTextDistance</code>، <code>balloonTextRangeRects</code></td>
+      <td>نص القصص المصوّرة: إطار الفقاعة نفسها، والإزاحة تحت نقطة أو أقرب إزاحة إليها، والمستطيلات التي يغطّيها نطاق في كلماتها.</td>
+    </tr>
+    <tr>
+      <td><code>bandTitleBlocks</code>، <code>bandCaretTitles</code>، <code>bandLineBoxes</code>، <code>bandPrefixX</code>، <code>bandCharAtX</code>، <code>bandSourceToPlain</code>، <code>bandPlainToSource</code>، <code>isHiddenUnderBand</code></td>
+      <td>العناوين التي يرسمها تصميم: أي نصوص الأشرطة تحملها الصفحة، وصناديق سطورها، والإزاحات مقابل حروفها.</td>
+    </tr>
+    <tr>
+      <td><code>linkTargetAtPixel</code>، <code>findLinkLocation</code>، <code>refResourceIdAtPixel</code>، <code>pageTargetAtPixel</code>، <code>designImageFileIdAtPixel</code>، <code>findResourceLocation</code>، <code>resourceBlocksOnPage</code></td>
+      <td>ما قد تصيبه النقطة غير ذلك: رابط (<code>LinkTarget</code>: مورد، أو مرساة، أو حاشية، أو صفحة، أو URL) وأين ينتهي، وإحالة، وصفحة صف في فهرس المحتويات، وصورة تصميم، وأين وُضع مورد.</td>
+    </tr>
+    <tr>
+      <td><code>documentShapingLanguage(doc)</code>، <code>measureInLanguage(lang, text, font)</code>، <code>isMirroredPage(doc, pageIndex)</code></td>
+      <td>اللغة التي يُقاس بها نص المستند، وقياس بتلك اللغة (<code>null</code> من دون Canvas)، وهل الصفحة منضّدة من اليمين إلى اليسار في إطار معكوس.</td>
+    </tr>
+  </tbody>
+</table>
+
+تعمل هذه القطع في ثلاثة فضاءات. الورقة هي الصفحة كما تُرسم. وإطار التدفق هو
+الورقة مُدارةً حتى تجري السطور من اليسار إلى اليمين ويتتابع بعضها تحت بعض
+(تحوّل بينهما `pageToFlow` و`flowToPage` من `postext`؛ وعلى الصفحة غير المُدارة
+المكتوبة من اليسار إلى اليمين يكون الاثنان شيئًا واحدًا). وللكتلة في إطار صفحة
+مركّبة فضاؤها الخاص داخل التدفق (`intoBlockSpace`). وتأخذ اختبارات الإصابة نقاطًا
+في إطار التدفق، ما عدا `designImageFileIdAtPixel`، التي تأخذ نقطة على الورقة.
+والدوال الست في أعلى هذه الصفحة تجري هذه التحويلات عنك.
+
+## في دليل الوصفات
+
+- [حدِّد على الصفحة واقرأ نطاق Markdown ونصّه](/ar/cookbook/selection-as-markdown-range) و[انقر على الصفحة لتجد موضعها في النص الأصلي](/ar/cookbook/click-to-markdown-source): نطاقات وإزاحات من العارض.
+- [تظليل انطلاقًا من قائمة نطاقات](/ar/cookbook/highlights-from-ranges) و[نتائج البحث مرسومة على الصفحات](/ar/cookbook/search-results-on-pages): نطاقات كثيرة مرسومة في وقت واحد.
+- [Canvas خاص بك: renderPage وrangeRects وcaretAt](/ar/cookbook/own-canvas-page-view): عرض صفحات من دون العارض.
+- [مؤشرا كتابة على صفحة واحدة](/ar/cookbook/two-carets-on-one-page): مؤشر كتابة ثانٍ يرسمه النظام المضيف بـ`caretRect`.

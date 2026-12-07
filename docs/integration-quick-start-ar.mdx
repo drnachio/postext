@@ -1,0 +1,513 @@
+{/* docs/integration-quick-start-ar.mdx */}
+
+export const metadata = {
+  title: 'التكامل: البدء السريع',
+  sidebarTitle: 'البدء السريع',
+  description: 'من مشروع فارغ إلى صفحات مُخرَجة في postext-viewer: التثبيت من npm أو JSR أو esm.sh، وتحميل الخطوط والصور قبل الرسم، وتحويل تحديد إلى تظليل، وحفظه مرساةً بـtextAnchor والعثور عليه من جديد بـresolveAnchor، بلغة JavaScript المجرّدة وفي React وأطر العمل الأخرى، مع الأنماط وسياسة أمان المحتوى',
+  lang: 'ar',
+  lastUpdated: '2026-12-07',
+  readingTime: '13 دقيقة',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "هذه الصفحة للمطوّرين. تبني مثالًا صغيرًا واحدًا من البداية. يُخرَج فصل في صفحات ويُعرض داخل صفحة ويب. يحدّد شخص بضع كلمات ويضغط زرًا، فتأخذ الكلمات علامة ملوّنة. ويحفظ المثال العلامة حتى تجد كلماتها بعد تصحيح النص. وينتهي بالمثال نفسه في React وفي أطر عمل أخرى للويب.",
+};
+
+# البدء السريع
+
+**فصل واحد من Markdown، مُخرَج ومعروض في صفحات، مع تظليل يضعه شخص على الصفحة ويحفظه النظام المضيف في قاعدة بياناته.**
+
+يفعل المثال في هذه الصفحة أربعة أشياء بالترتيب: يُخرج فصلًا، ويعرض الصفحات
+في `postext-viewer`، ويحوّل تحديدًا إلى تظليل، ويحفظ التظليل حتى يجد كلماته
+من جديد في نسخة لاحقة من النص. وكل اسم يستعمله موجود في `postext` 1.112.0
+و`postext-viewer` 0.10.0.
+
+## التثبيت
+
+الحزمتان على npm وعلى JSR، بالشيفرة نفسها وأرقام الإصدارات نفسها. تُخرج
+`postext` النص وتجيب عن الأسئلة الخاصة بالصفحات؛ ويعرض `postext-viewer`
+الصفحات ويبلّغ عمّا يفعله الشخص عليها. ويذكر العارض `postext` تبعيةً نظيرة
+(peer dependency)، فثبّت الاثنتين.
+
+```sh
+npm install postext postext-viewer
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>الحزمة</th>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>المحرّك</td>
+      <td><code>postext</code></td>
+      <td><code>@postext/postext</code></td>
+    </tr>
+    <tr>
+      <td>العارض</td>
+      <td><code>postext-viewer</code></td>
+      <td><code>@postext/viewer</code></td>
+    </tr>
+  </tbody>
+</table>
+
+```sh
+deno add jsr:@postext/postext jsr:@postext/viewer   # Deno
+pnpm add jsr:@postext/postext jsr:@postext/viewer   # pnpm 10.9 أو أحدث
+```
+
+من JSR تكون أسماء الاستيراد أسماء JSR: يصير `postext/annotate`
+`@postext/postext/annotate`، ويصير `postext-viewer/react` `@postext/viewer/react`.
+وتستعمل الأمثلة في هذه الصفحات أسماء npm. وملف ورقة الأنماط
+`postext-viewer/styles.css` موجود على npm وحده؛ والعارض يضيف الأنماط نفسها
+بنفسه (انظر [الأنماط وسياسة أمان المحتوى](#الأنماط-وسياسة-أمان-المحتوى)).
+
+يحتفظ المحرّك ببعض الحالة لكل نسخة من الوحدة: الصور المسجّلة للرسم، والخطوط
+التي رآها، وذاكرات القياس المؤقتة. فيجب أن يستعمل النظام المضيف والعارض النسخة
+نفسها. يثبّت `npx jsr add` و`bunx jsr add` الحزمة `@postext/postext` تحت اسم
+ثانٍ (`@jsr/postext__postext`) يستورده العارض، فتنشأ نسختان. مع npm وBun ثبّت
+حزم npm؛ أما Deno وpnpm فيثبّتان من JSR نسخة واحدة.
+
+من غير أداة تجميع (bundler)، استورد الوحدات من esm.sh. ثبّت الإصدارين، وثبّت
+نسخة المحرّك التي يستعملها العارض على الإصدار نفسه بـ`?deps=`، حتى تحمّل الصفحة
+نسخة واحدة:
+
+```js
+import { buildDocument } from 'https://esm.sh/postext@1.112.0';
+import { textAnchor, resolveAnchor } from 'https://esm.sh/postext@1.112.0/annotate';
+import { createViewer } from 'https://esm.sh/postext-viewer@0.10.0?deps=postext@1.112.0';
+```
+
+## عرض الصفحات
+
+تحتاج الصفحة إلى حاوية لها ارتفاع، وإلى الخطوط التي يسمّيها التصميم. يجمع هذا
+المثال المتن بخط EB Garamond، ويترك العناوين بعائلة العناوين الافتراضية في
+المحرّك، Open Sans؛ وكلاهما من Google Fonts.
+
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@600;700&display=swap">
+
+<div id="pages" style="height: 80vh"></div>
+<button id="highlight" disabled>تظليل</button>
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+
+const config = {
+  page: { width: { value: 120, unit: 'mm' }, height: { value: 170, unit: 'mm' } },
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 11, unit: 'pt' }, lineHeight: { value: 15, unit: 'pt' } },
+};
+
+// يقيس Postext النص بالخطوط التي حمّلها المتصفح.
+await Promise.all([
+  document.fonts.load('16px "EB Garamond"'),
+  document.fonts.load('italic 16px "EB Garamond"'),
+  document.fonts.load('bold 16px "Open Sans"'),
+]);
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+```
+
+تُخرج `buildDocument` النص وتعيد المستند: صفحاته، وكل سطر عليها، ولكل سطر
+إزاحات Markdown التي جاء منها. وتعرض `createViewer` الصفحات في عمود قابل
+للتمرير، ملائمةً عرض الحاوية (`zoom: 'fit-width'`). ولا ترسم إلا الصفحات
+الظاهرة وصفحتين على كل جانب، فلا يكلّف كتاب طويل إلا بضع صفحات من Canvas.
+
+مرّر `markdown` إلى العارض مع المستند. يقرأ العارض منه النص المحدَّد، ويجد فيه
+الكلمة تحت النقرة المزدوجة، ويضعه في الحافظة حين ينسخ الشخص.
+
+### الخطوط والصور قبل الرسم
+
+يقيس الإخراج كل كلمة بالخطوط التي حمّلها المتصفح حين يعمل. والخط الذي ما زال
+يُحمَّل يُقاس على أنه خط بديل، فتكسر الصفحات سطورها لذلك الخط. حمّل الخطوط
+أولًا.
+
+يسمّي المثال أعلاه كل خط بـ`document.fonts.load`، كما تفعل أمثلة CodePen في
+هذه الصفحات. وتفعل `prepareFonts({ markdown }, config)` من `postext` الشيء
+نفسه لكل خط تطلبه الإعدادات والنص (المتن، والعناوين، والقوائم، والترويسات، بكل
+وزن وميل)، وتجهّز `buildDocumentWithFonts(content, config, options)` الخطوط،
+وتُخرج النص، ثم تُخرجه من جديد إذا تبيّن أن الصفحات استعملت خطًا لم يكن موجودًا:
+
+```js
+import { buildDocumentWithFonts } from 'postext';
+
+const doc = await buildDocumentWithFonts({ markdown }, config);
+```
+
+تُرسم الصور من صور يسجّلها النظام المضيف تحت `fileId` الذي تسمّيه موارده.
+يقرأ الإخراج حجم الصورة من موردها ولا يحتاج إلى الصورة نفسها؛ أما الرسم فيحتاج
+إليها، ومن دونها يرسم مكانها مربّعًا رماديًا مكتوبًا عليه «Image». سجّل كل
+صورة قبل أن يرسم العارض:
+
+```js
+import { registerResourceImage } from 'postext';
+
+const bytes = await (await fetch('/media/hive.jpg')).blob();
+registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // bitmap.fileId الخاص بالمورد
+```
+
+الصورة أو الخط الذي يصل بعد رسم الصفحات يحتاج إلى `viewer.repaint()`. والخط
+الذي يصل بعد الإخراج يحتاج إلى إخراج جديد و`viewer.setDocument(doc, { markdown })`.
+وفي [تحميل الكتب](/ar/docs/integration-books#الخطوط-والصور) القصة كاملة: ملفات
+الخطوط التي لا تعلنها الصفحة، والحزم التي تحمل خطوطها وصورها، والخطوط في عامل
+الإخراج.
+
+<CodePenExample name="viewer-basics" title="Postext · عارض صفحات قابل للتضمين" description="حدّد نصًا على الصفحات، وأضف تظليلًا أو ملاحظة، واعرض قائمتها، باستعمال postext-viewer." height={640} />
+
+## من التحديد إلى العلامة
+
+يبلّغ العارض عن التحديد بنطاق من Markdown، `{ start, end }`. تعدّ الإزاحات
+وحدات ترميز UTF-16 في السلسلة التي أُخرج منها المستند، مع احتساب front matter.
+والنطاق المقروء من العارض يمكن قطعه من Markdown بـ`markdown.slice(start, end)`.
+
+```js
+let selected = null;
+const button = document.getElementById('highlight');
+
+viewer.on('selectionchange', ({ range, text }) => {
+  selected = range; // null حين لا يكون شيء محدَّدًا
+  button.disabled = !range;
+});
+
+let marks = [];
+
+button.addEventListener('click', () => {
+  if (!selected) return;
+  marks = [...marks, { id: crypto.randomUUID(), kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+يُطلق `selectionchange` أثناء سحب الشخص، ومرة أخرى حين يُمسح التحديد. ويُطلق
+`select` مرة واحدة، حين يكتمل تحديد: يُفلت المؤشر، أو تُنقر كلمة نقرًا مزدوجًا،
+أو يحرّك Shift مع مفتاح سهم طرفه. والنظام المضيف الذي يفتح نموذجًا لكل تحديد
+يستمع إلى `select`.
+
+العلامة هي `{ id, kind, range }`، مع `color` اختياري، أو `label` (النص في علَم
+الملاحظة)، أو `text` (الكلمات الجديدة في `replace` أو `insert`). والأنواع هي
+`highlight` و`underline` و`strike` و`replace` و`insert` و`note` و`box`.
+وتستبدل `setAnnotations` القائمة كلها. و`id` ملك للنظام المضيف: يعيده العارض
+حين يضغط الشخص على العلامة.
+
+```js
+viewer.on('annotationclick', ({ id }) => {
+  openRecord(id); // شيفرة النظام المضيف نفسه
+});
+```
+
+وكل علامة هي أيضًا زرّ ضمن ترتيب التنقّل بالمفتاح Tab، مسمّى بنوعها وكلماتها،
+ويطلق Enter أو Space عليها `annotationclick` كذلك.
+
+## الاحتفاظ بالعلامة
+
+لا يصلح النطاق إلا للنص الذي قُرئ منه. فإذا غيّر المؤلف جملة قبله، أشارت
+إزاحاته إلى كلمات أخرى. احفظ مرساة بدلًا منه: النطاق، والكلمات التي كان
+يغطّيها، وما يصل إلى 32 حرفًا على كل جانب.
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+button.addEventListener('click', async () => {
+  if (!selected) return;
+  const anchor = textAnchor(markdown, selected);
+  // { start, end, text: 'hives at dawn', before: '…', after: '…' }
+  const saved = await api.saveHighlight({ chapterId, anchor }); // واجهة النظام المضيف البرمجية الخاصة
+  marks = [...marks, { id: saved.id, kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+حين يُفتح الفصل من جديد، وقد يكون في نسخة لاحقة، يُبحث عن كل مرساة في
+Markdown كما هو الآن:
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const records = await api.listHighlights(chapterId); // واجهة النظام المضيف البرمجية الخاصة
+const lost = [];
+marks = [];
+for (const record of records) {
+  const found = resolveAnchor(markdown, record.anchor);
+  if (found.status === 'exact' || found.status === 'moved') {
+    marks.push({ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } });
+  } else {
+    lost.push({ record, found }); // 'ambiguous' (مع candidates) أو 'orphaned'
+  }
+}
+viewer.setAnnotations(marks);
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>الحالة</th>
+      <th>معناها</th>
+      <th>النظام المضيف</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>الكلمات حيث كانت.</td>
+      <td>يعرض العلامة.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>الكلمات في موضع آخر، في المكان الوحيد الذي تناسبه مع سياقها.</td>
+      <td>يعرض العلامة، وله أن يحفظ الإزاحات الجديدة.</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>تناسب الكلمات عدة أماكن ولا يميّز السياق بينها. وتسردها <code>candidates</code>.</td>
+      <td>يسأل الشخص، أو يعرض السجل بلا علامة.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>لم تعد الكلمات في النص.</td>
+      <td>يعرض السجل بلا علامة.</td>
+    </tr>
+  </tbody>
+</table>
+
+للكتاب ملف Markdown لكل فصل، والإزاحات تُعدّ في واحد منها، فيحفظ النظام المضيف
+الفصل إلى جانب كل مرساة. وحين يغيّر النظام المضيف النص بنفسه، تكتب `applyEdits`
+التغيير وتنقل معه كل مرساة أخرى. وفي [المراسي والتعديلات](/ar/docs/integration-anchors)
+الأمران كلاهما، ومخطّط للتخزين.
+
+## React
+
+في `postext-viewer/react` العارض في هيئة مكوّن. خصائصه (props) هي خيارات العارض،
+وأحداثه خصائص اسمها `onSelect` و`onSelectionChange` و`onAnnotationClick` وهكذا.
+وتُطبَّق `document` و`markdown` و`annotations` و`selection` على العارض الحيّ
+حين تتغيّر؛ ويمكن أن تكون المعالجات دوال جديدة في كل عرض.
+
+```jsx
+import { useEffect, useState } from 'react';
+import { buildDocumentWithFonts } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+import { PostextViewer } from 'postext-viewer/react';
+
+function marksFrom(markdown, records) {
+  return records.flatMap((record) => {
+    const found = resolveAnchor(markdown, record.anchor);
+    return found.status === 'exact' || found.status === 'moved'
+      ? [{ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } }]
+      : [];
+  });
+}
+
+export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
+  const [doc, setDoc] = useState(null);
+  const [range, setRange] = useState(null);
+  const [marks, setMarks] = useState([]);
+
+  // الخطوط أولًا، ثم الإخراج. والنص الأحدث يجعل النتيجة الأقدم بالية.
+  useEffect(() => {
+    let current = true;
+    buildDocumentWithFonts({ markdown }, config).then((next) => {
+      if (current) setDoc(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [markdown, config]);
+
+  useEffect(() => setMarks(marksFrom(markdown, records)), [markdown, records]);
+
+  async function highlight() {
+    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // واجهة النظام المضيف البرمجية الخاصة
+    setMarks((list) => [...list, { id: saved.id, kind: 'highlight', range }]);
+    setRange(null);
+  }
+
+  if (!doc) return <p>جارٍ إخراج الصفحات…</p>;
+  return (
+    <>
+      <button disabled={!range} onClick={highlight}>تظليل</button>
+      <PostextViewer
+        document={doc}
+        markdown={markdown}
+        annotations={marks}
+        selection={range}
+        onSelectionChange={(e) => setRange(e.range)}
+        style={{ height: '80vh' }}
+      />
+    </>
+  );
+}
+```
+
+ينشئ المكوّن العارض مرة واحدة، حين يُركَّب، ويدمّره حين يُفكّ تركيبه. أبقِ
+`config` الكائن نفسه بين العروض (ثابتًا، أو حالة، أو `useMemo`): فالكائن الجديد
+في كل عرض يُخرج الفصل من جديد. والمرجع `ref` على المكوّن هو العارض نفسه، وفيه
+كل دوال ما تعيده `createViewer` (`goToPage`، `revealAnnotation`،
+`pageToClient`…).
+
+تعمل `buildDocumentWithFonts` على الخيط الرئيسي للصفحة. وللفصل الطويل، أو
+الفصل الذي يتغيّر بينما يكتب شخص، أخرجه في عامل (انظر
+[الإخراج في عامل](/ar/docs/integration-books#الإخراج-في-عامل)).
+
+## أطر العمل الأخرى
+
+العارض JavaScript مجرّد ولا يحتاج إلا إلى عنصر. في Vue أو Svelte أو Angular أو
+أي إطار عمل آخر، أنشئه في الخطّاف الذي يعمل بعد أن يصير العنصر في المستند،
+ومرّر إليه التغييرات عبر دوالّه، ودمّره في الخطّاف الذي يعمل حين يزول المكوّن.
+يزيل `viewer.destroy()` عناصره ومستمعيه ولوحات Canvas الخاصة به.
+
+```vue
+<script setup>
+import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
+import { buildDocumentWithFonts } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const props = defineProps({ markdown: String, config: Object, marks: Array });
+const emit = defineEmits(['select']);
+const pages = useTemplateRef('pages');
+// متغيّر عادي: العارض ليس حالة تفاعلية.
+let viewer = null;
+
+onMounted(async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  if (!pages.value) return; // فُكّ التركيب أثناء الإخراج
+  viewer = createViewer(pages.value, { document: doc, markdown: props.markdown, annotations: props.marks });
+  viewer.on('select', ({ range }) => emit('select', range));
+});
+
+watch(() => props.marks, (marks) => viewer?.setAnnotations(marks));
+watch(() => [props.markdown, props.config], async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  viewer?.setDocument(doc, { markdown: props.markdown });
+});
+
+onBeforeUnmount(() => {
+  viewer?.destroy();
+  viewer = null;
+});
+</script>
+
+<template>
+  <div ref="pages" style="height: 80vh"></div>
+</template>
+```
+
+الخطوات الثلاث نفسها، بحسب إطار العمل:
+
+<table>
+  <thead>
+    <tr>
+      <th>إطار العمل</th>
+      <th>أنشئ العارض في</th>
+      <th>دمّره في</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Vue 3</td>
+      <td><code>onMounted</code></td>
+      <td><code>onBeforeUnmount</code></td>
+    </tr>
+    <tr>
+      <td>Svelte</td>
+      <td><code>onMount</code></td>
+      <td>الدالة التي تعيدها <code>onMount</code></td>
+    </tr>
+    <tr>
+      <td>Angular</td>
+      <td><code>ngAfterViewInit</code></td>
+      <td><code>ngOnDestroy</code></td>
+    </tr>
+    <tr>
+      <td>مكوّن ويب</td>
+      <td><code>connectedCallback</code></td>
+      <td><code>disconnectedCallback</code></td>
+    </tr>
+  </tbody>
+</table>
+
+أبقِ العارض خارج الحالة التفاعلية لإطار العمل. فالعارض يبلّغ عن تغييراته عبر
+أحداثه لا عبر خصائصه، فلا يكسب وكيل (proxy) حوله شيئًا.
+
+## الأنماط وسياسة أمان المحتوى
+
+يضيف العارض ورقة أنماط صغيرة واحدة إلى المستند، في عنصر `<style>`، أول مرة
+يُنشأ فيها عارض. ويُضبط المظهر بخصائص مخصّصة على الحاوية أو على أي عنصر سلف
+لها:
+
+```css
+#pages {
+  --pv-background: #ecebe6;      /* خلف الصفحات */
+  --pv-selection: rgb(47 111 214 / .3);
+  --pv-focus: #2f6fd6;           /* حلقة التركيز للعارض ولكل علامة */
+}
+```
+
+القائمة الكاملة للخصائص والأصناف في [مرجع العارض](/ar/docs/integration-viewer-reference#الأنماط).
+
+للصفحة التي ترفض سياسة أمان المحتوى فيها الأنماط المضمّنة طريقان:
+
+- أعطِ العارض الـnonce الخاص بالسياسة: `createViewer(el, { document: doc, markdown, nonce })`، فيحمله عنصر `<style>`؛
+- أو حمّل ورقة الأنماط ملفًّا وقل للعارض ألا يضيفها: `import 'postext-viewer/styles.css'` (أو `<link>` إليها)، مع `injectStyles: false`. والنص نفسه هو المُصدَّر `viewerStyles`، لنظام مضيف يكتب ورقة أنماطه بنفسه.
+
+وبقية السياسة تتبع ما تحمّله الصفحة:
+
+<table>
+  <thead>
+    <tr>
+      <th>ماذا</th>
+      <th>التوجيه</th>
+      <th>لماذا</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>وحدات من esm.sh</td>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>يُستورد المحرّك والعارض من هناك.</td>
+    </tr>
+    <tr>
+      <td>عامل إخراج يُشغَّل من esm.sh أو من أصل آخر</td>
+      <td><code>worker-src blob:</code></td>
+      <td>تشغّل <code>createLayoutWorker</code> عاملًا على أصل آخر عبر وحدة من سطر واحد في عنوان <code>blob:</code> تستورده.</td>
+    </tr>
+    <tr>
+      <td>مقسِّم الأسطر</td>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>تُكسر الفقرات بوحدة WebAssembly. ومن دونه يجيب المقسِّم المكتوب بـTypeScript، بالكسرات نفسها.</td>
+    </tr>
+    <tr>
+      <td>خطوط الويب</td>
+      <td><code>font-src</code>، <code>style-src</code></td>
+      <td>ملفات الخطوط، وورقة الأنماط التي تعلنها، من حيثما يقدّمها النظام المضيف.</td>
+    </tr>
+  </tbody>
+</table>
+
+تُرسم الصفحات على عناصر Canvas؛ ولا يُكتب أي نص من Markdown في الصفحة بصيغة
+HTML أبدًا.
+
+## الخطوات التالية
+
+- لإخراج كتاب كامل، وإبقائه مُخرَجًا بينما يكتب الناس، وتشغيل الإخراج بعيدًا عن الخيط الرئيسي للصفحة: [تحميل الكتب](/ar/docs/integration-books).
+- لمعرفة أين يقع نطاق على الصفحة، أو ما الذي تحت نقطة، من دون العارض: [النص على الصفحة](/ar/docs/integration-geometry).
+- لتصميم الجداول التي تحفظ التعليقات ولكتابة التغييرات المقبولة في النص: [المراسي والتعديلات](/ar/docs/integration-anchors).
+- لكل نوع من العلامات، على Canvas أو بصيغة SVG: [علامات التعليق](/ar/docs/integration-marks).
+- لتكبير العارض، والصفحات المتقابلة، وطبقات النظام المضيف، ولوحة المفاتيح، والتسميات: [عارض الصفحات](/ar/docs/integration-viewer)، وكل خيار وحدث في [مرجع العارض](/ar/docs/integration-viewer-reference).
+- لقلم التظليل ودفتر القارئ في تطبيق قراءة: [تطبيقات القراءة والعارضات الأخرى](/ar/docs/integration-readers).
+- لإتاحة الكتابة على الصفحات: [التحرير على الصفحة](/ar/docs/integration-editing) و[محرّر الصفحة](/ar/docs/integration-page-editor).
+- لصور الصفحات وملفات PDF والفحوص على خادم: [الخادم وخطوط المعالجة](/ar/docs/integration-server).
+- قبل الإطلاق: [الإنتاج](/ar/docs/integration-production).
+
+في دليل الوصفات نسخة قابلة للتشغيل من كل خطوة، لكل منها CodePen خاص بها:
+[كتاب في عارض صفحات](/ar/cookbook/book-in-a-page-viewer)،
+و[تحديد يُقرأ نطاقًا من Markdown](/ar/cookbook/selection-as-markdown-range)،
+و[تظليل انطلاقًا من قائمة نطاقات](/ar/cookbook/highlights-from-ranges).

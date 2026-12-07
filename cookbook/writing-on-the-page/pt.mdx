@@ -22,7 +22,7 @@ A página é a de um livro, com abertura e cabeços, porque o motivo para escrev
 
 ### 2 · Crie o editor e escute-o
 
-O código é [a resposta curta](#a-resposta-curta) acima. `createPageEditor` carrega as faces pelo resolvedor em `fonts`, diagrama o capítulo em um worker de diagramação e o mostra em um visualizador que recebe texto. A partir daí o Markdown é do editor: cada edição é escrita nele, o worker o diagrama de novo e a página mostra o resultado com o cursor onde a edição o deixou. O site ouve `change` depois de cada edição, com o texto inteiro. Aqui ele conta as palavras; um CMS salvaria.
+O código é [a resposta curta](#a-resposta-curta) acima. `createPageEditor` carrega as faces pelo resolvedor em `fonts`, diagrama o capítulo em um worker de diagramação e o mostra em um visualizador que recebe texto. A partir daí o Markdown é do editor: cada edição é escrita nele, o worker o diagrama de novo e a página mostra o resultado com o cursor onde a edição o deixou. O site ouve `change` depois de cada edição, com o texto inteiro. Ali um CMS o salvaria. O que o site escreve na própria página espera por `layout`, quando as páginas mostram o texto: aqui, a contagem de palavras e os botões de desfazer e refazer. Escrever em `change` custaria às páginas parte de um quadro.
 
 ### 3 · Dê à barra os nomes que as teclas usam
 

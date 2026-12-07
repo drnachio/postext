@@ -7,22 +7,8 @@
 // fetched from Fontsource), an SVG figure and a table.
 
 import { writeFile } from 'node:fs/promises';
-import { registerHooks } from 'node:module';
-
-// The dists use extensionless relative imports (bundler resolution): retry
-// them with `.js` / `/index.js` under Node.
-registerHooks({
-  resolve(specifier, context, next) {
-    try { return next(specifier, context); } catch (err) {
-      if (!specifier.startsWith('.')) throw err;
-      for (const suffix of ['.js', '/index.js']) {
-        try { return next(specifier + suffix, context); } catch { /* next */ }
-      }
-      throw err;
-    }
-  },
-});
-const { createBundle } = await import('../../../packages/postext/dist/bundle/index.js');
+// The dists use `.js` relative specifiers: plain Node imports them, no hook.
+import { createBundle } from '../../../packages/postext/dist/bundle/index.js';
 
 const fontUrl = (weight, style) =>
   `https://cdn.jsdelivr.net/npm/@fontsource/eb-garamond@5/files/eb-garamond-latin-${weight}-${style}.woff2`;

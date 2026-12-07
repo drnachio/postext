@@ -1,0 +1,2084 @@
+{/* docs/integration-viewer-reference-ru.mdx */}
+
+export const metadata = {
+  title: 'Интеграция: справочник по просмотрщику',
+  sidebarTitle: 'Справочник по просмотрщику',
+  description: 'Полный справочник по postext-viewer 0.10.0: каждый параметр createViewer с его типом, значением по умолчанию и тем, меняет ли его setOptions, каждое событие и его содержимое, каждый метод и свойство, ViewerLayer и LayerPageInfo, подписи с DEFAULT_LABELS, пользовательские свойства и классы CSS, свойства React, редактор страниц, postext-viewer/markdown, createHistory и экспортируемые типы',
+  lang: 'ru',
+  lastUpdated: '2026-12-07',
+  readingTime: '28 мин',
+  order: 63,
+  parent: 'integration',
+  plainSummary: "Эта страница для разработчиков. Это полный список того, что просмотрщик страниц предлагает программе, которая им пользуется. Каждая настройка, каждое сообщение, которое посылает просмотрщик, и каждая команда, которую он принимает, перечислены вместе с тем, что они делают. Как эти части работают вместе, объясняет руководство на предыдущей странице.",
+};
+
+# Справочник по просмотрщику
+
+**Каждое публичное имя `postext-viewer` 0.10.0, выпущенного вместе с `postext` 1.112.0: что оно принимает, что возвращает, его значение по умолчанию и когда оно действует.**
+
+[Руководство по просмотрщику страниц](/ru/docs/integration-viewer) объясняет,
+как части работают вместе. Смещения и диапазоны на этой странице — это
+смещения UTF-16 в файле Markdown, из которого свёрстан документ, с учётом
+front matter, так же как их считает раздел
+[Текст на странице](/ru/docs/integration-geometry). Пиксели страницы — это
+пиксели листа, в которых их даёт `rangeRects`; CSS px — пиксели страницы
+хост-системы.
+
+У пакета пять точек входа и таблица стилей:
+
+<table>
+  <thead>
+    <tr>
+      <th>Точка входа</th>
+      <th>Экспортирует</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td><code>createViewer</code>, <code>DEFAULT_LABELS</code>, <code>viewerStyles</code> и типы просмотрщика</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/react</code></td>
+      <td><code>PostextViewer</code> (компонент), <code>PostextViewerProps</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td><code>createPageEditor</code>, <code>createHistory</code>, <code>groupOf</code> и типы редактора страниц и его истории</td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor/react</code></td>
+      <td><code>PageEditor</code> (компонент), <code>PageEditorProps</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td><code>applyEdit</code>, <code>escapeText</code>, <code>escapeLine</code>, <code>MarkdownEdit</code>, <code>ApplyEditOptions</code>, <code>AppliedEdit</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/styles.css</code></td>
+      <td>Таблица стилей для хост-системы, которая задаёт <code>injectStyles: false</code></td>
+    </tr>
+  </tbody>
+</table>
+
+`postext-viewer/editor` запускает воркер вёрстки (`postext/worker`);
+остальные точки входа — нет. `postext-viewer/markdown` браузер не нужен.
+
+## Параметры
+
+```ts
+createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
+```
+
+Столбец «Меняется» говорит, как параметр меняется после создания
+просмотрщика: «да» — для параметра, который принимает `setOptions`, имя
+метода, который его меняет, или «нет» — для параметра, который читается
+один раз. `setOptions` сравнивает `render`, `labels`, `geometry` и `marks`
+по содержимому, а остальные — по идентичности; параметр, переданный с тем
+же значением, которое у него уже есть, ничего не делает.
+
+<table>
+  <thead>
+    <tr>
+      <th>Параметр</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Меняется</th>
+      <th>Что делает</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>обязателен</td>
+      <td><code>setDocument</code></td>
+      <td>Свёрстанный документ: <code>buildDocument</code> или результат воркера.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>нет</td>
+      <td><code>setMarkdown</code>, <code>setDocument</code></td>
+      <td>Markdown, из которого свёрстан документ. Нужен для слова по двойному щелчку, <code>text</code> событий, копирования, курсора и редактирования.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td><code>[]</code></td>
+      <td><code>setAnnotations</code>, <code>setDocument</code></td>
+      <td>Пометки из <code>postext/annotate</code>, рисуются в заданном порядке.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>ViewerZoom</code></td>
+      <td><code>'fit-width'</code></td>
+      <td><code>setZoom</code></td>
+      <td>CSS px на пиксель страницы, или <code>'fit-width'</code> (самая широкая страница, за вычетом <code>gap</code> с каждой стороны), или <code>'fit-page'</code> (вдобавок самая высокая страница целиком). Подогнанный масштаб следует за размером просмотрщика.</td>
+    </tr>
+    <tr>
+      <td><code>minZoom</code></td>
+      <td><code>number</code></td>
+      <td><code>0.1</code></td>
+      <td>да</td>
+      <td>Наименьший масштаб; подогнанные масштабы тоже его соблюдают.</td>
+    </tr>
+    <tr>
+      <td><code>maxZoom</code></td>
+      <td><code>number</code></td>
+      <td><code>8</code></td>
+      <td>да</td>
+      <td>Наибольший масштаб.</td>
+    </tr>
+    <tr>
+      <td><code>gap</code></td>
+      <td><code>number</code></td>
+      <td><code>16</code></td>
+      <td>да</td>
+      <td>CSS px между страницами и вокруг них.</td>
+    </tr>
+    <tr>
+      <td><code>trim</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>да</td>
+      <td>Показывать каждую страницу обрезанной, без вылетов, служебного поля и меток обреза. Координаты остаются координатами листа. Изменение перерисовывает все страницы.</td>
+    </tr>
+    <tr>
+      <td><code>spread</code></td>
+      <td><code>'none' | 'facing'</code></td>
+      <td><code>'none'</code></td>
+      <td>да</td>
+      <td>Колонка страниц или развороты книги: страницы разворота рядом, первая страница на своей стороне в зависимости от переплёта книги (<code>document.binding</code>) и от того, с какой страницы начинается документ (<code>document.pageIndexOffset</code>).</td>
+    </tr>
+    <tr>
+      <td><code>selectable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>да</td>
+      <td>Выделяет ли перетаскивание текст. False отключает и <code>caret</code>, и <code>editable</code>. Действует со следующего нажатия или клавиши.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>да</td>
+      <td>Курсор на странице, который ставится щелчком и двигается клавишами, как в текстовых полях платформы; тройной щелчок берёт абзац. Нужен <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>controlledSelection</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>да</td>
+      <td>Выделение в руках хост-системы: просмотрщик никогда не меняет его сам, а каждый жест приходит как <code>selectionrequest</code>, на который хост-система отвечает через <code>setSelection</code>.</td>
+    </tr>
+    <tr>
+      <td><code>editable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>да</td>
+      <td>Страницы принимают текст: рисуется курсор, клавиши принимает поверхность ввода, а о том, что делает человек, сообщают события <code>edit</code>. Текст не меняется, пока хост-система не передаст следующий документ.</td>
+    </tr>
+    <tr>
+      <td><code>composition</code></td>
+      <td><code>'steps' | 'commit'</code></td>
+      <td><code>'steps'</code></td>
+      <td>да</td>
+      <td>Что хост-система узнаёт о методе ввода, мёртвой клавише или меню диакритических знаков. <code>'steps'</code>: каждое состояние — это <code>edit</code> с <code>composing: true</code>, а конец — ещё одно с <code>composing: false</code>. <code>'commit'</code>: только конец, одной правкой; тем временем просмотрщик сам рисует составляемый текст у курсора.</td>
+    </tr>
+    <tr>
+      <td><code>inputSurface</code></td>
+      <td><code>'auto' | 'element'</code></td>
+      <td><code>'auto'</code></td>
+      <td>нет (читается, когда включается <code>editable</code>)</td>
+      <td>Что принимает текст: <code>EditContext</code>, если он есть в браузере (Chrome и Edge с версии 121), иначе невидимый редактируемый элемент. <code>'element'</code> всегда берёт элемент.</td>
+    </tr>
+    <tr>
+      <td><code>clickDistance</code></td>
+      <td><code>number</code></td>
+      <td><code>4</code></td>
+      <td>да</td>
+      <td>На каком расстоянии в CSS px от места нажатия можно отпустить кнопку, чтобы это всё ещё был <code>click</code>.</td>
+    </tr>
+    <tr>
+      <td><code>overscan</code></td>
+      <td><code>number</code></td>
+      <td><code>2</code></td>
+      <td>да</td>
+      <td>Сколько страниц рисуется за пределами видимых, с каждой стороны. Страницы дальше не держат canvas.</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td><code>Omit&lt;RenderPageOptions, 'scale' | 'trim'&gt;</code></td>
+      <td>нет</td>
+      <td>да</td>
+      <td>Передаётся в <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>, <code>pageNegative</code>…). Изменение перерисовывает страницы.</td>
+    </tr>
+    <tr>
+      <td><code>geometry</code></td>
+      <td><code>Pick&lt;TextGeometryOptions, 'ownChapter'&gt;</code></td>
+      <td>нет</td>
+      <td>да</td>
+      <td><code>&#123; ownChapter &#125;</code>: позиция в книге той главы, которую верстает этот документ, чтобы текст, который другая глава переносит на её страницы, отличался от её собственного. Изменение заново раскладывает пометки и выделение.</td>
+    </tr>
+    <tr>
+      <td><code>marks</code></td>
+      <td><code>Omit&lt;AnnotationLayoutOptions, 'ownChapter' | 'pages'&gt;</code></td>
+      <td>нет</td>
+      <td>да</td>
+      <td>Передаётся в <code>layoutAnnotations</code>: <code>fontFamily</code>, <code>measure</code>, <code>noteSide</code>, <code>highlightOpacity</code>, <code>paper</code>.</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>readonly ViewerLayer[]</code></td>
+      <td><code>[]</code></td>
+      <td><code>addLayer</code>, <code>removeLayer</code></td>
+      <td>Слои хост-системы, снизу вверх (см. <a href="#слои">Слои</a>).</td>
+    </tr>
+    <tr>
+      <td><code>labels</code></td>
+      <td><code>Partial&lt;Omit&lt;ViewerLabels, 'kinds'&gt;&gt; &amp; &#123; kinds?: Partial&lt;Record&lt;AnnotationKind, string&gt;&gt; &#125;</code></td>
+      <td><code>DEFAULT_LABELS</code></td>
+      <td>да</td>
+      <td>Что просмотрщик называет и объявляет. Накладывается поверх значений по умолчанию, <code>kinds</code> тоже (см. <a href="#подписи">Подписи</a>).</td>
+    </tr>
+    <tr>
+      <td><code>copyText</code></td>
+      <td><code>(range: TextRange, markdown: string) =&gt; string</code></td>
+      <td>Markdown выделения</td>
+      <td>да</td>
+      <td>Что копирование кладёт в буфер обмена как <code>text/plain</code>. С <code>editable</code> по умолчанию это текст в том виде, в каком он читается, а Markdown вдобавок уходит как <code>text/markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>paintPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
+      <td><code>renderPageToCanvas</code></td>
+      <td>да</td>
+      <td>Собственная функция рисования страницы у хост-системы. Новая функция перерисовывает страницы.</td>
+    </tr>
+    <tr>
+      <td><code>pageAttributes</code></td>
+      <td><code>(page: VDTPage, index: number) =&gt; Record&lt;string, string | number | boolean | null | undefined&gt; | null | undefined</code></td>
+      <td>нет</td>
+      <td>да</td>
+      <td>Атрибуты элемента страницы, запрашиваются снова при каждом новом документе; записывается только то, что отличается. <code>class</code> добавляет имена классов. <code>null</code>, <code>undefined</code> и <code>false</code> не ставят атрибут, <code>true</code> ставит его пустым. Собственные атрибуты просмотрщика (<code>data-page</code>, <code>data-cut</code>, <code>data-side</code>, <code>role</code>, <code>aria-label</code>, <code>style</code>) игнорируются.</td>
+    </tr>
+    <tr>
+      <td><code>landmark</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>да</td>
+      <td>Элемент просмотрщика — <code>region</code> с именем из <code>labels.viewer</code>. False оставляет его без роли и имени.</td>
+    </tr>
+    <tr>
+      <td><code>focusable</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>да</td>
+      <td>Просмотрщик — остановка клавиши Tab. False убирает его из порядка табуляции; нажатие по-прежнему даёт ему фокус, а пометки остаются остановками.</td>
+    </tr>
+    <tr>
+      <td><code>zoomKeys</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>да</td>
+      <td>Ctrl или Cmd с + или = увеличивают масштаб в 1,25 раза, с − уменьшают в 0,8, пока фокус у просмотрщика.</td>
+    </tr>
+    <tr>
+      <td><code>zoomWheel</code></td>
+      <td><code>boolean</code></td>
+      <td><code>false</code></td>
+      <td>да</td>
+      <td>Ctrl или Cmd с колесом мыши или сведение пальцев на трекпаде меняют масштаб вокруг указателя.</td>
+    </tr>
+    <tr>
+      <td><code>injectStyles</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>нет</td>
+      <td>Добавить таблицу стилей в документ как <code>&lt;style id="postext-viewer-style"&gt;</code>, один раз на документ. False — для хост-системы, которая сама загружает <code>postext-viewer/styles.css</code> или <code>viewerStyles</code>.</td>
+    </tr>
+    <tr>
+      <td><code>nonce</code></td>
+      <td><code>string</code></td>
+      <td>нет</td>
+      <td>нет</td>
+      <td><code>nonce</code> этого элемента <code>&lt;style&gt;</code>, для политики безопасности контента, которая его требует.</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerLiveOptions` — тип, который принимает `setOptions`: частичный набор
+параметров, отмеченных «да».
+
+Изменение через `setOptions` заново делает только то, что нужно: `trim`,
+`gap`, `minZoom`, `maxZoom` и `spread` заново раскладывают страницы и
+сохраняют место в верхней части вида; `labels`, `pageAttributes`,
+`landmark` и `focusable` заново называют и оформляют элементы; `overscan`
+действует со следующего кадра; `controlledSelection`, `clickDistance`,
+`copyText`, `composition`, `zoomKeys` и `zoomWheel` — со следующего жеста.
+
+### `SetDocumentOptions`
+
+Второй аргумент `setDocument(document, options)`. Всё применяется за один
+проход и рисуется один раз.
+
+<table>
+  <thead>
+    <tr>
+      <th>Поле</th>
+      <th>Тип</th>
+      <th>Если не задано</th>
+      <th>Что делает</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>Markdown остаётся прежним</td>
+      <td>Markdown, из которого свёрстан документ.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | CaretInput | null</code></td>
+      <td>его смещения остаются и заново размещаются на новых страницах</td>
+      <td>Выделение в новом Markdown; <code>null</code> его снимает. Вызывает <code>selectionchange</code>, если оно отличается, и никогда <code>select</code>.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td>пометки остаются и раскладываются заново</td>
+      <td>Пометки.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>CaretInput | number | null</code></td>
+      <td>его смещения остаются</td>
+      <td>Курсор в новом Markdown; он задаёт и выделение. <code>null</code> убирает его. Вызывает <code>caretchange</code>, если он отличается.</td>
+    </tr>
+    <tr>
+      <td><code>reveal</code></td>
+      <td><code>'keep' | 'page' | 'caret'</code></td>
+      <td><code>'keep'</code></td>
+      <td><code>'keep'</code>: та же точка той же страницы под тем же пикселем или текст в верхней части вида, если перед ним добавились или убрались страницы (для этого нужен Markdown до и после). <code>'page'</code>: верх страницы, которая видна больше других. <code>'caret'</code>: <code>'keep'</code>, а затем наименьшая прокрутка, при которой видна строка курсора.</td>
+    </tr>
+    <tr>
+      <td><code>keep</code></td>
+      <td><code>'equal' | 'same' | 'none'</code></td>
+      <td><code>'equal'</code></td>
+      <td>Какие страницы сохраняются. <code>'equal'</code>: тот же объект, что и страница с тем же индексом раньше, или равный ей по содержимому, если не считать её мест в исходном тексте. <code>'same'</code>: только те же объекты. <code>'none'</code>: все страницы перерисовываются.</td>
+    </tr>
+    <tr>
+      <td><code>paint</code></td>
+      <td><code>readonly LayoutAheadPaint[]</code></td>
+      <td>нет</td>
+      <td>Изменившиеся области в том виде, в каком их даёт <code>createLayoutAhead</code> из <code>postext</code>: названные страницы перерисовываются в этих областях, остальные остаются без сравнения. Не вместе с <code>keep: 'none'</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+`setDocument(document, markdown?)` со строкой — это вызов из версии 0.2.
+Если передать документ, который просмотрщик уже показывает, он
+перерисовывает все страницы.
+
+### `RevealOptions`
+
+Принимают `goToPage`, `revealRange`, `revealAnnotation` и `revealOffset`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Поле</th>
+      <th>Тип</th>
+      <th>Что делает</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>behavior</code></td>
+      <td><code>ScrollBehavior</code></td>
+      <td><code>'auto'</code> (по умолчанию) или <code>'smooth'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>block</code></td>
+      <td><code>'nearest' | 'start' | 'center'</code></td>
+      <td>Где по вертикали вида оказывается место: <code>'nearest'</code> прокручивает минимально, чтобы его показать, и не прокручивает вовсе, если оно видно; <code>'start'</code> — вверху; <code>'center'</code> — посередине. Если не задано: на трети высоты сверху, видно оно или нет. <code>goToPage</code> это поле игнорирует и ставит страницу вверх.</td>
+    </tr>
+    <tr>
+      <td><code>inline</code></td>
+      <td><code>'nearest' | 'start' | 'center'</code></td>
+      <td>То же поперёк вида, для страниц шире него. Если не задано: прокрутки поперёк нет.</td>
+    </tr>
+  </tbody>
+</table>
+
+## События
+
+```ts
+viewer.on<K extends keyof ViewerEvents>(type: K, handler: (event: ViewerEvents[K]) => void): () => void
+```
+
+`on` возвращает функцию, которая снимает обработчик. Обработчики
+выполняются синхронно, в том порядке, в каком добавлены. У отменяемого
+события есть `preventDefault()` и `defaultPrevented` (`ViewerCancelable`):
+просмотрщик действует после того, как выполнились его обработчики, если ни
+один не отказал.
+
+<table>
+  <thead>
+    <tr>
+      <th>Событие</th>
+      <th>Когда</th>
+      <th>Содержимое</th>
+      <th>Отменяемое</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>selectionchange</code></td>
+      <td>Выделение изменилось: во время перетаскивания, клавишей, через <code>setSelection</code>, <code>setCaret</code> или <code>setDocument</code>.</td>
+      <td><code>ViewerSelectionEvent</code></td>
+      <td>нет</td>
+    </tr>
+    <tr>
+      <td><code>select</code></td>
+      <td>Выделение сделано или снято: указатель отпущен, слово выделено двойным щелчком, нажата клавиша или хост-система вызвала <code>setSelection</code> и <code>setCaret</code> (<code>source: 'api'</code>).</td>
+      <td><code>ViewerSelectionEvent</code></td>
+      <td>нет</td>
+    </tr>
+    <tr>
+      <td><code>caretchange</code></td>
+      <td>Изменились якорь, фокус или привязка: нажатие, клавиша, <code>setCaret</code>, <code>setSelection</code>, новый документ.</td>
+      <td><code>ViewerCaretEvent</code></td>
+      <td>нет</td>
+    </tr>
+    <tr>
+      <td><code>selectionrequest</code></td>
+      <td>Человек просит другое выделение указателем или клавишей; пока ничего не изменилось.</td>
+      <td><code>ViewerSelectionRequest</code></td>
+      <td>да: выделение остаётся как есть</td>
+    </tr>
+    <tr>
+      <td><code>pointerdown</code></td>
+      <td>Нажатие любой кнопки на странице, до того, как просмотрщик на него отреагирует.</td>
+      <td><code>ViewerPressEvent</code></td>
+      <td>да: выделение не начинается, курсор не ставится, щелчок, которым оно кончается, ничего не снимает</td>
+    </tr>
+    <tr>
+      <td><code>dblclick</code></td>
+      <td>Двойной щелчок на странице, до того, как выделено слово. С <code>caret</code> — на втором нажатии, без него — на втором отпускании.</td>
+      <td><code>ViewerDoubleClickEvent</code></td>
+      <td>да: слово не выделяется</td>
+    </tr>
+    <tr>
+      <td><code>click</code></td>
+      <td>Нажатие на странице, отпущенное в пределах <code>clickDistance</code> от места нажатия.</td>
+      <td><code>ViewerPointerEvent</code></td>
+      <td>нет</td>
+    </tr>
+    <tr>
+      <td><code>hover</code></td>
+      <td>Указатель перешёл на другую страницу, другой блок или другие пометки.</td>
+      <td><code>ViewerPointerEvent</code></td>
+      <td>нет</td>
+    </tr>
+    <tr>
+      <td><code>annotationclick</code></td>
+      <td>Нажата пометка: щелчок по её остановке для клавиатуры или Enter или пробел на ней.</td>
+      <td><code>&#123; id: string; annotation: Annotation; pageIndex: number; originalEvent: Event &#125;</code></td>
+      <td>нет</td>
+    </tr>
+    <tr>
+      <td><code>pagechange</code></td>
+      <td>Сменилась страница, которая видна больше других; один раз на первом кадре.</td>
+      <td><code>&#123; pageIndex: number &#125;</code></td>
+      <td>нет</td>
+    </tr>
+    <tr>
+      <td><code>zoomchange</code></td>
+      <td>Изменился масштаб; один раз на первом кадре.</td>
+      <td><code>&#123; zoom: number; source: ViewerZoomSource &#125;</code></td>
+      <td>нет</td>
+    </tr>
+    <tr>
+      <td><code>scroll</code></td>
+      <td>Вид прокручен, чем угодно.</td>
+      <td><code>ViewerScrollEvent</code></td>
+      <td>нет</td>
+    </tr>
+    <tr>
+      <td><code>render</code></td>
+      <td>Страница нарисована (но не тогда, когда её рисование выбросило исключение).</td>
+      <td><code>&#123; pageIndex: number &#125;</code></td>
+      <td>нет</td>
+    </tr>
+    <tr>
+      <td><code>documentchange</code></td>
+      <td>Задан новый документ; вызывается после того, как нарисованы видимые страницы.</td>
+      <td><code>ViewerDocumentEvent</code></td>
+      <td>нет</td>
+    </tr>
+    <tr>
+      <td><code>edit</code></td>
+      <td>Человек набрал, удалил, вставил, вырезал, составил текст или попросил формат, отмену или возврат (<code>editable</code>).</td>
+      <td><code>ViewerEditEvent</code></td>
+      <td>да: хост-система отклонила правку; вырезание не трогает буфер обмена, а составление завершается</td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>Рисование страницы выбросило исключение (страница остаётся пустой) или что-то из слоя выбросило исключение на странице. Остальные страницы и слои продолжают работать.</td>
+      <td><code>ViewerErrorEvent</code></td>
+      <td>нет</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerSelectionEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>Поле</th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>Выделение по порядку; <code>null</code>, если ничего не выделено.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code></td>
+      <td>Markdown в диапазоне; пусто без <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>rects</code></td>
+      <td><code>TextRect[]</code></td>
+      <td>Куски диапазона на страницах, в том виде, в каком их даёт <code>rangeRects</code>.</td>
+    </tr>
+    <tr>
+      <td><code>anchor</code>, <code>focus</code></td>
+      <td><code>number | null</code></td>
+      <td>Где выделение началось и конец, который движется. Одно и то же смещение, если ничего не выделено и у просмотрщика есть позиция; <code>null</code>, если позиции нет.</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>ViewerSource</code></td>
+      <td><code>'pointer'</code>, <code>'keyboard'</code> или <code>'api'</code> (вызовы хост-системы).</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code> (необязательно)</td>
+      <td>Страница под указателем, для изменения, которое указатель сделал над страницей.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerSelectionRequest`
+
+Отменяемое. В обычном режиме `preventDefault()` отклоняет запрос; с
+`controlledSelection` ничего не меняется в любом случае, а хост-система
+отвечает через `setSelection({ anchor, focus, affinity })`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Поле</th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>anchor</code>, <code>focus</code></td>
+      <td><code>number | null</code></td>
+      <td>Запрошенное выделение; <code>null</code> — не держать никакой позиции (щелчок вне текста в просмотрщике без курсора).</td>
+    </tr>
+    <tr>
+      <td><code>affinity</code></td>
+      <td><code>CaretAffinity</code></td>
+      <td>Сторона фокуса, на которой остаётся курсор там, где строка переносится.</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>Оба конца по порядку; <code>null</code>, если это одно место.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code></td>
+      <td>Markdown в диапазоне.</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>'pointer' | 'keyboard'</code></td>
+      <td>Что запросило.</td>
+    </tr>
+    <tr>
+      <td><code>final</code></td>
+      <td><code>boolean</code></td>
+      <td>Жест закончился (указатель отпущен, слово выделено двойным щелчком, клавиша нажата); false, пока продолжается перетаскивание.</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code> (необязательно)</td>
+      <td>Страница под указателем.</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>Event</code> (необязательно)</td>
+      <td>Событие браузера.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerCaretEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>Поле</th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td><code>&#123; anchor, focus, affinity &#125;</code>; <code>null</code>, если у просмотрщика нет позиции.</td>
+    </tr>
+    <tr>
+      <td><code>source</code></td>
+      <td><code>ViewerSource</code></td>
+      <td>Что его сдвинуло.</td>
+    </tr>
+    <tr>
+      <td><code>rect</code></td>
+      <td><code>CaretLine | null</code></td>
+      <td>Где нарисован курсор (<code>caretRect</code> в его фокусе), в пикселях страницы; <code>null</code>, если он не на странице.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerPointerEvent`
+
+Содержимое `click` и `hover` и основа `pointerdown` и `dblclick`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Поле</th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>Страница.</td>
+    </tr>
+    <tr>
+      <td><code>x</code>, <code>y</code></td>
+      <td><code>number</code></td>
+      <td>Точка в пикселях страницы.</td>
+    </tr>
+    <tr>
+      <td><code>offset</code></td>
+      <td><code>number</code> (необязательно)</td>
+      <td>Смещение Markdown, ближайшее к точке, если там есть текст.</td>
+    </tr>
+    <tr>
+      <td><code>chapter</code></td>
+      <td><code>number</code> (необязательно)</td>
+      <td>Глава, в которой отсчитывается смещение, на странице, которая несёт текст другой главы.</td>
+    </tr>
+    <tr>
+      <td><code>blockId</code></td>
+      <td><code>string</code> (необязательно)</td>
+      <td>Блок под точкой.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>string[]</code></td>
+      <td>Идентификаторы пометок под точкой, верхняя первой.</td>
+    </tr>
+    <tr>
+      <td><code>nearestOffset</code></td>
+      <td><code>number</code> (необязательно, только для чтения)</td>
+      <td>Место в тексте, ближайшее к точке на её странице, в том числе для точки вне текста (поле, промежуток, рисунок): где стоял бы поставленный туда курсор (<code>caretNear</code>). Вычисляется при чтении.</td>
+    </tr>
+    <tr>
+      <td><code>nearestAffinity</code></td>
+      <td><code>CaretAffinity</code> (необязательно, только для чтения)</td>
+      <td>На какой стороне <code>nearestOffset</code> лежит точка там, где строка переносится.</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>MouseEvent | PointerEvent</code></td>
+      <td>Событие браузера.</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerPressEvent` (`pointerdown`) добавляет `clicks: number`: 1 для
+нажатия, 2 для второго нажатия двойного щелчка, 3 для третьего нажатия
+тройного щелчка, каждое в пределах полсекунды и 5 CSS px от предыдущего.
+`ViewerDoubleClickEvent` (`dblclick`) добавляет `range: TextRange | null` —
+слово в этом месте, если у просмотрщика есть Markdown. Оба отменяемые.
+
+### `ViewerDocumentEvent`
+
+<table>
+  <thead>
+    <tr>
+      <th>Поле</th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>Документ, который показан сейчас.</td>
+    </tr>
+    <tr>
+      <td><code>kept</code></td>
+      <td><code>number[]</code></td>
+      <td>Страницы, у которых остались рамка, рисунок, пометки и смонтированное.</td>
+    </tr>
+    <tr>
+      <td><code>repainted</code></td>
+      <td><code>number[]</code></td>
+      <td>Страницы, содержимое которых изменилось. Видимые нарисованы внутри вызова, остальные рядом с видом — в следующих кадрах, каждая с <code>render</code>; прочие — когда к ним приблизятся.</td>
+    </tr>
+    <tr>
+      <td><code>added</code></td>
+      <td><code>number[]</code></td>
+      <td>Страницы сверх числа страниц прежнего документа.</td>
+    </tr>
+    <tr>
+      <td><code>removed</code></td>
+      <td><code>number[]</code></td>
+      <td>Индексы страниц прежнего документа, до которых этот не доходит.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `ViewerScrollEvent`, `ViewerErrorEvent` и `ViewerZoomSource`
+
+<table>
+  <thead>
+    <tr>
+      <th>Поле</th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>scrollTop</code>, <code>scrollLeft</code></td>
+      <td><code>number</code></td>
+      <td>Прокрутка <code>scrollElement</code>, в CSS px.</td>
+    </tr>
+    <tr>
+      <td><code>position</code></td>
+      <td><code>ViewerScrollPosition</code></td>
+      <td><code>&#123; pageIndex, fraction &#125;</code>: страница вверху вида и насколько вниз по ней, как доля её высоты (меньше 0 в промежутке над ней). Одинаково при любом масштабе.</td>
+    </tr>
+    <tr>
+      <td><code>set</code></td>
+      <td><code>boolean</code></td>
+      <td>True, если эта прокрутка — ответ на установку <code>scrollPosition</code>: хост-система, которая держит два вида вместе, передаёт дальше только остальные.</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code> (error)</td>
+      <td><code>number</code></td>
+      <td>Страница.</td>
+    </tr>
+    <tr>
+      <td><code>error</code> (error)</td>
+      <td><code>unknown</code></td>
+      <td>Что было выброшено.</td>
+    </tr>
+    <tr>
+      <td><code>layer</code> (error)</td>
+      <td><code>string</code> (необязательно)</td>
+      <td>Слой, у которого исключение выбросили <code>paint</code>, <code>mount</code>, <code>update</code> или очистка; отсутствует для собственного рисования страницы, <code>pageAttributes</code> или функции <code>labels.page</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+`ViewerZoomSource` — это `'keyboard'` (клавиши масштаба), `'wheel'`
+(`zoomWheel`), `'api'` (`setZoom`, `setOptions`, новый документ при
+подогнанном масштабе, первый кадр) или `'resize'` (рамка просмотрщика
+изменила размер при подогнанном масштабе).
+
+### `ViewerEditEvent`
+
+Отменяемое. У него та форма, которую принимает `applyEdit`. Каждый ввод
+объясняет раздел [Редактирование на
+странице](/ru/docs/integration-editing#поверхность-ввода-и-событие-edit).
+
+<table>
+  <thead>
+    <tr>
+      <th>Поле</th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>inputType</code></td>
+      <td><code>string</code></td>
+      <td>Имя из Input Events: те, что записывает <a href="#postext-viewermarkdown"><code>applyEdit</code></a>, <code>historyUndo</code>, <code>historyRedo</code> и всё остальное, что присылает браузер.</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td><code>TextRange</code></td>
+      <td>Markdown, который заменяет правка: выделение, единица, которую удаление забирает от курсора, или то, что составление поставило к этому моменту. Пока хост-система опережает страницы (<code>pending</code>), диапазон удаления — только курсор.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>string</code> (необязательно)</td>
+      <td>Набранный или составленный текст; отсутствует при вставке и перетаскивании.</td>
+    </tr>
+    <tr>
+      <td><code>dataTransfer</code></td>
+      <td><code>DataTransfer | null</code> (необязательно)</td>
+      <td>Данные буфера обмена или перетаскивания. Читайте их внутри обработчика: потом браузер их очищает.</td>
+    </tr>
+    <tr>
+      <td><code>composing</code></td>
+      <td><code>boolean</code></td>
+      <td>Состояние составления текста, которое заменит следующее.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret</code></td>
+      <td>Выделение, по которому вычислен диапазон: выделение просмотрщика или, пока хост-система опережает страницы, её собственное.</td>
+    </tr>
+    <tr>
+      <td><code>pending</code></td>
+      <td><code>boolean</code></td>
+      <td>Текст хост-системы опережает страницы (<code>setPendingSelection</code>).</td>
+    </tr>
+    <tr>
+      <td><code>originalEvent</code></td>
+      <td><code>Event</code> (необязательно)</td>
+      <td>Событие браузера.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Методы и свойства
+
+`createViewer` возвращает `PostextViewer`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>element</code></td>
+      <td><code>HTMLElement</code></td>
+      <td>Элемент просмотрщика (<code>.postext-viewer</code>) внутри контейнера.</td>
+    </tr>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>Показанный документ.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string | undefined</code></td>
+      <td>Markdown, который держит просмотрщик.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td>Пометки, которые держит просмотрщик.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>number</code></td>
+      <td>CSS px на пиксель страницы; подогнанный масштаб здесь уже вычислен.</td>
+    </tr>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>Страница, которая видна больше других; из двух страниц разворота — первая.</td>
+    </tr>
+    <tr>
+      <td><code>spread</code></td>
+      <td><code>'none' | 'facing'</code></td>
+      <td>Как стоят страницы.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | null</code></td>
+      <td>Выделение по порядку; его направление даёт <code>caret</code>.</td>
+    </tr>
+    <tr>
+      <td><code>caret</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>Якорь, фокус и привязка; <code>null</code>, пока нажатие, клавиша или хост-система не поставят курсор.</td>
+    </tr>
+    <tr>
+      <td><code>editable</code></td>
+      <td><code>boolean</code></td>
+      <td>Принимают ли страницы текст сейчас.</td>
+    </tr>
+    <tr>
+      <td><code>scrollElement</code></td>
+      <td><code>HTMLElement</code></td>
+      <td>Элемент, который прокручивается.</td>
+    </tr>
+    <tr>
+      <td><code>scrollPosition</code></td>
+      <td><code>ViewerScrollPosition</code> (чтение и запись)</td>
+      <td>Насколько прокручен вид, как страница и доля этой страницы. Задайте, чтобы прокрутить сразу; если вид уже там, ничего не происходит. Если прочитать его у одного просмотрщика и задать другому с тем же документом, оба покажут одно и то же место при любом масштабе.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Метод</th>
+      <th>Возвращает</th>
+      <th>Что делает</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument(document, options?: SetDocumentOptions)</code></td>
+      <td><code>void</code></td>
+      <td>Показывает новую вёрстку, сохраняя страницы, которые не изменились; см. <a href="#setdocumentoptions"><code>SetDocumentOptions</code></a>.</td>
+    </tr>
+    <tr>
+      <td><code>setDocument(document, markdown?: string)</code></td>
+      <td><code>void</code></td>
+      <td>Вызов из версии 0.2; тот же документ перерисовывает все страницы.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown: string | undefined)</code></td>
+      <td><code>void</code></td>
+      <td>Меняет Markdown без новой вёрстки.</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations(annotations: readonly Annotation[])</code></td>
+      <td><code>void</code></td>
+      <td>Заменяет все пометки. Пометки и смонтированное на страницах рядом с видом создаются заново.</td>
+    </tr>
+    <tr>
+      <td><code>setZoom(zoom: ViewerZoom)</code></td>
+      <td><code>void</code></td>
+      <td>Меняет масштаб, сохраняя место в верхней части вида. Ограничен <code>minZoom</code> и <code>maxZoom</code>.</td>
+    </tr>
+    <tr>
+      <td><code>goToPage(pageIndex: number, options?: RevealOptions)</code></td>
+      <td><code>void</code></td>
+      <td>Прокручивает страницу наверх, с <code>gap</code> над ней. Индекс вне диапазона ведёт к первой или последней странице.</td>
+    </tr>
+    <tr>
+      <td><code>revealRange(range: TextRange, options?: RevealOptions)</code></td>
+      <td><code>boolean</code></td>
+      <td>Прокручивает первую строку диапазона в поле зрения; false, если она не на странице.</td>
+    </tr>
+    <tr>
+      <td><code>revealAnnotation(id: string, options?: RevealOptions)</code></td>
+      <td><code>boolean</code></td>
+      <td>Прокручивает пометку в поле зрения; false, если она не на странице.</td>
+    </tr>
+    <tr>
+      <td><code>revealOffset(offset: number, options?: RevealOptions &amp; &#123; affinity?: CaretAffinity &#125;)</code></td>
+      <td><code>boolean</code></td>
+      <td>Прокручивает в поле зрения строку, на которой стоял бы курсор в <code>offset</code> (ближайшую строку для смещения вне текста); false, если ни на одной странице нет текста.</td>
+    </tr>
+    <tr>
+      <td><code>setSelection(range: TextRange | CaretInput | null, options?: &#123; direction?: 'forward' | 'backward'; silent?: boolean; reveal?: boolean &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>Выделяет диапазон или участок между якорем и фокусом; <code>null</code> снимает выделение, а курсор остаётся в его фокусе. <code>direction</code>: какой конец диапазона служит фокусом (по умолчанию <code>'forward'</code>). <code>silent</code>: без событий и без объявлений. <code>reveal</code>: минимальная прокрутка, при которой виден фокус. У событий <code>source: 'api'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setCaret(caret: CaretInput | number | null, options?: &#123; reveal?: boolean; silent?: boolean &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>Ставит курсор или выделяет участок между якорем и фокусом; <code>null</code> убирает курсор. Прокручивает минимально, чтобы его показать, если <code>reveal</code> не false.</td>
+    </tr>
+    <tr>
+      <td><code>setPendingSelection(selection: TextRange | CaretInput | null)</code></td>
+      <td><code>void</code></td>
+      <td>Хост-система применила правку, и её вёрстка в пути: до следующего <code>setDocument</code> (или <code>null</code> здесь) правки сообщаются относительно этого выделения, а клавиши, которые двигают курсор, ждут страниц.</td>
+    </tr>
+    <tr>
+      <td><code>setOptions(options: ViewerLiveOptions)</code></td>
+      <td><code>void</code></td>
+      <td>Меняет параметры, отмеченные «да» в разделе <a href="#параметры">Параметры</a>.</td>
+    </tr>
+    <tr>
+      <td><code>repaint(pageIndex?: number)</code></td>
+      <td><code>void</code></td>
+      <td>Перерисовывает страницу рисуемого окна или всё окно: пришёл рисунок или шрифт, изменился результат <code>paintPage</code>.</td>
+    </tr>
+    <tr>
+      <td><code>addLayer(layer: ViewerLayer)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>Добавляет слой сверху, заменяя слой с тем же <code>id</code>; возвращает функцию, которая его убирает.</td>
+    </tr>
+    <tr>
+      <td><code>removeLayer(id: string)</code></td>
+      <td><code>void</code></td>
+      <td>Убирает слой; смонтированное другими слоями остаётся.</td>
+    </tr>
+    <tr>
+      <td><code>refreshLayers()</code></td>
+      <td><code>void</code></td>
+      <td>Данные хост-системы изменились: слои заново рисуются на страницах окна, а для их смонтированного вызывается <code>update</code> (слои без него монтируются заново).</td>
+    </tr>
+    <tr>
+      <td><code>rangeRects(range: TextRange)</code></td>
+      <td><code>TextRect[]</code></td>
+      <td><code>rangeRects</code> из <code>postext</code> на показанном документе, с <code>geometry</code> просмотрщика.</td>
+    </tr>
+    <tr>
+      <td><code>pageToClient(pageIndex: number, x: number, y: number)</code></td>
+      <td><code>&#123; x, y &#125; | null</code></td>
+      <td>Точка страницы (в пикселях страницы) в пикселях области просмотра при текущих масштабе и прокрутке; <code>null</code> для страницы, которой нет.</td>
+    </tr>
+    <tr>
+      <td><code>clientToPage(clientX: number, clientY: number)</code></td>
+      <td><code>&#123; pageIndex, x, y &#125; | null</code></td>
+      <td>Точка области просмотра на странице, в пикселях страницы; <code>null</code> вне страниц.</td>
+    </tr>
+    <tr>
+      <td><code>pageElement(pageIndex: number)</code></td>
+      <td><code>HTMLElement | null</code></td>
+      <td>Рамка страницы (<code>.pv-page</code>), чтобы размещать что-то рядом с ней.</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>Добавляет обработчик события; возвращает функцию, которая его снимает.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td><code>void</code></td>
+      <td>Убирает элемент просмотрщика, освобождает все canvas, выполняет очистку слоёв и снимает все обработчики.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Слои
+
+`ViewerLayer` — собственный рисунок или DOM хост-системы поверх каждой
+страницы рисуемого окна.
+
+<table>
+  <thead>
+    <tr>
+      <th>Поле</th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td><code>string</code></td>
+      <td>Имя слоя; слой, добавленный с идентификатором другого, заменяет его.</td>
+    </tr>
+    <tr>
+      <td><code>paint</code></td>
+      <td><code>(ctx: CanvasRenderingContext2D, info: LayerPageInfo) =&gt; void</code> (необязательно)</td>
+      <td>Рисует на canvas пометок, в пикселях страницы, поверх выделения и пометок. Контекст сохраняется до вызова и восстанавливается после.</td>
+    </tr>
+    <tr>
+      <td><code>mount</code></td>
+      <td><code>(element: HTMLElement, info: LayerPageInfo) =&gt; void | (() =&gt; void)</code> (необязательно)</td>
+      <td>Строит DOM в элементе, наложенном на страницу. Функция, которую она возвращает, выполняется, когда страница уходит из рисуемого окна или слой убирается.</td>
+    </tr>
+    <tr>
+      <td><code>update</code></td>
+      <td><code>(element: HTMLElement, info: LayerPageInfo) =&gt; void</code> (необязательно)</td>
+      <td>С ним слой монтируется на страницу один раз: изменённая страница, новые пометки или Markdown, <code>refreshLayers</code> и изменение масштаба вызывают его с тем же элементом.</td>
+    </tr>
+    <tr>
+      <td><code>space</code></td>
+      <td><code>'page' | 'screen'</code> (необязательно)</td>
+      <td><code>'page'</code> (по умолчанию): CSS px внутри смонтированного — это пиксель страницы, и смонтированное масштабируется вместе с видом. <code>'screen'</code>: смонтированное — это рамка страницы в том виде, в каком она показана, ничего не масштабируется.</td>
+    </tr>
+    <tr>
+      <td><code>passPointer</code></td>
+      <td><code>boolean</code> (необязательно)</td>
+      <td>False (по умолчанию): нажатие, щелчок, двойной щелчок или движение над тем, что смонтировал слой, принадлежат слою, и просмотрщик ни на что из этого не реагирует. True передаёт их и просмотрщику.</td>
+    </tr>
+  </tbody>
+</table>
+
+Когда выполняется каждая функция, в зависимости от того, что произошло:
+
+<table>
+  <thead>
+    <tr>
+      <th>Что произошло</th>
+      <th>Слой с <code>update</code></th>
+      <th>Слой без <code>update</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Страница входит в рисуемое окно</td>
+      <td><code>mount</code></td>
+      <td><code>mount</code></td>
+    </tr>
+    <tr>
+      <td>Страница выходит из него или слой убирается</td>
+      <td>очистка</td>
+      <td>очистка</td>
+    </tr>
+    <tr>
+      <td><code>setDocument</code> изменил страницу</td>
+      <td><code>update</code></td>
+      <td>очистка, затем <code>mount</code> в новом элементе</td>
+    </tr>
+    <tr>
+      <td><code>setDocument</code> сохранил страницу</td>
+      <td>ничего или <code>update</code>, если её пометки сдвинулись</td>
+      <td>ничего</td>
+    </tr>
+    <tr>
+      <td><code>setAnnotations</code>, <code>setMarkdown</code>, <code>refreshLayers</code></td>
+      <td><code>update</code></td>
+      <td>очистка, затем <code>mount</code></td>
+    </tr>
+    <tr>
+      <td>Изменился масштаб</td>
+      <td><code>update</code></td>
+      <td>ничего</td>
+    </tr>
+    <tr>
+      <td>Добавлен или убран другой слой</td>
+      <td>ничего</td>
+      <td>ничего</td>
+    </tr>
+  </tbody>
+</table>
+
+`paint` выполняется каждый раз, когда рисуется canvas пометок страницы:
+вместе со страницей, после изменения выделения или пометок на ней и при
+`refreshLayers`.
+
+Элемент, в котором монтируется слой, несёт `data-layer` с идентификатором
+слоя, классы `pv-host` (и `pv-screen` для `space: 'screen'`) и
+пользовательское свойство `--pv-zoom`, которое поддерживается в актуальном
+состоянии. Это дочерний элемент рамки страницы, над остановками пометок.
+Сам элемент пропускает указатель (`pointer-events: none`); его дочерние
+элементы принимают указатель по правилу с нулевой специфичностью, поэтому
+собственный `pointer-events: none` хост-системы на них действует. То, что в
+нём лежит, может выходить за край страницы.
+
+### `LayerPageInfo`
+
+<table>
+  <thead>
+    <tr>
+      <th>Поле</th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>pageIndex</code></td>
+      <td><code>number</code></td>
+      <td>Страница.</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>VDTPage</code></td>
+      <td>Вёрстка страницы, <code>width</code> и <code>height</code> в пикселях страницы.</td>
+    </tr>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>Показанный документ.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>number</code></td>
+      <td>CSS px на пиксель страницы.</td>
+    </tr>
+    <tr>
+      <td><code>inset</code></td>
+      <td><code>number</code></td>
+      <td>Пиксели страницы, срезанные с каждой стороны при <code>trim</code>, иначе 0. Точка листа (x, y) стоит в ((x − inset) × zoom, (y − inset) × zoom) от угла рамки страницы.</td>
+    </tr>
+    <tr>
+      <td><code>revision</code></td>
+      <td><code>number</code></td>
+      <td>Растёт, когда новая вёрстка изменила страницу; не меняется, пока страница сохраняется. Слой, который кеширует нарисованное, использует его как ключ.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Подписи
+
+`ViewerLabels` содержит то, что просмотрщик называет и объявляет. Места
+`{name}` заполняются; место, которого подпись не использует,
+игнорируется.
+
+<table>
+  <thead>
+    <tr>
+      <th>Ключ</th>
+      <th>Места</th>
+      <th><code>DEFAULT_LABELS</code></th>
+      <th>Для чего</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td></td>
+      <td>Document pages</td>
+      <td>Доступное имя просмотрщика (с <code>landmark</code>).</td>
+    </tr>
+    <tr>
+      <td><code>page</code></td>
+      <td><code>&#123;n&#125;</code>, <code>&#123;count&#125;</code>, <code>&#123;label&#125;</code></td>
+      <td>Page &#123;n&#125; of &#123;count&#125;</td>
+      <td>Доступное имя каждой страницы: её позиция, число страниц, напечатанная на ней подпись (<code>page.pageLabel</code>: "iv", "12"). Или функция <code>(page, index, count) =&gt; string</code>.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>&#123;count&#125;</code>, <code>&#123;text&#125;</code></td>
+      <td>&#123;count&#125; characters selected</td>
+      <td>Объявляется, когда выделен текст; <code>&#123;count&#125;</code> — длина диапазона в единицах UTF-16.</td>
+    </tr>
+    <tr>
+      <td><code>selectionCleared</code></td>
+      <td></td>
+      <td>Selection cleared</td>
+      <td>Объявляется, когда выделение снято.</td>
+    </tr>
+    <tr>
+      <td><code>annotation</code></td>
+      <td><code>&#123;kind&#125;</code>, <code>&#123;text&#125;</code></td>
+      <td>&#123;kind&#125;: &#123;text&#125;</td>
+      <td>Остановка пометки для клавиатуры. <code>&#123;text&#125;</code> — это <code>label</code> пометки, иначе её <code>text</code>, иначе Markdown, который она покрывает.</td>
+    </tr>
+    <tr>
+      <td><code>caretLine</code></td>
+      <td><code>&#123;text&#125;</code></td>
+      <td>&#123;text&#125;</td>
+      <td>Объявляется, когда курсор переходит на другую строку: строка в том виде, в каком она читается.</td>
+    </tr>
+    <tr>
+      <td><code>input</code></td>
+      <td></td>
+      <td>Page text</td>
+      <td>Имя поверхности, которая принимает текст (<code>editable</code>).</td>
+    </tr>
+    <tr>
+      <td><code>kinds.highlight</code></td>
+      <td></td>
+      <td>Highlight</td>
+      <td>Имя вида пометки в <code>&#123;kind&#125;</code> подписи <code>annotation</code>.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.underline</code></td>
+      <td></td>
+      <td>Underline</td>
+      <td>То же.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.strike</code></td>
+      <td></td>
+      <td>Deletion</td>
+      <td>То же.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.replace</code></td>
+      <td></td>
+      <td>Replacement</td>
+      <td>То же.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.insert</code></td>
+      <td></td>
+      <td>Insertion</td>
+      <td>То же.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.note</code></td>
+      <td></td>
+      <td>Note</td>
+      <td>То же.</td>
+    </tr>
+    <tr>
+      <td><code>kinds.box</code></td>
+      <td></td>
+      <td>Box</td>
+      <td>То же.</td>
+    </tr>
+  </tbody>
+</table>
+
+`DEFAULT_LABELS` экспортируется для хост-системы, которая строит на его
+основе свои подписи. Функция `labels.page`, которая выбрасывает
+исключение, сообщается как `error`, а страница сохраняет прежнее имя.
+
+## Стили
+
+Таблица стилей добавляется один раз на документ (`injectStyles`), а также
+доступна как файл `postext-viewer/styles.css` и строка `viewerStyles`.
+Задавайте пользовательские свойства на `.postext-viewer` или на любом
+предке.
+
+<table>
+  <thead>
+    <tr>
+      <th>Пользовательское свойство</th>
+      <th>По умолчанию</th>
+      <th>Что окрашивает</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--pv-background</code></td>
+      <td><code>#e8e6e1</code></td>
+      <td>Область вокруг страниц.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-background</code></td>
+      <td><code>#fff</code></td>
+      <td>Фон под каждой страницей и под составляемым текстом.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-page-shadow</code></td>
+      <td><code>0 1px 3px rgb(0 0 0/.18),0 4px 14px rgb(0 0 0/.1)</code></td>
+      <td>Тень каждой страницы.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-selection</code></td>
+      <td><code>rgb(47 111 214/.3)</code></td>
+      <td>Выделение. Читается, когда рисуются пометки.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-caret</code></td>
+      <td><code>#111</code></td>
+      <td>Курсор и линия под составляемым текстом.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-caret-width</code></td>
+      <td><code>2px</code></td>
+      <td>Ширина курсора.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-focus</code></td>
+      <td><code>#2f6fd6</code></td>
+      <td>Рамка фокуса просмотрщика и остановок пометок.</td>
+    </tr>
+    <tr>
+      <td><code>--pv-zoom</code></td>
+      <td>задаёт просмотрщик</td>
+      <td>На смонтированном каждого слоя: текущий масштаб, чтобы его читать, а не задавать.</td>
+    </tr>
+  </tbody>
+</table>
+
+Элементы, их классы и атрибуты:
+
+<table>
+  <thead>
+    <tr>
+      <th>Селектор</th>
+      <th>Что это</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>.postext-viewer</code></td>
+      <td>Элемент просмотрщика (<code>viewer.element</code>), <code>role="region"</code> с <code>landmark</code>. Несёт <code>.pv-focused</code>, пока у него фокус, и <code>.pv-composing</code>, пока у курсора рисуется составляемый текст.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-scroll</code></td>
+      <td>Элемент, который прокручивается (<code>scrollElement</code>).</td>
+    </tr>
+    <tr>
+      <td><code>.pv-track</code></td>
+      <td>Прокручиваемая область, в которой лежат страницы.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-page</code></td>
+      <td>Рамка страницы, <code>role="img"</code>, с именем из <code>labels.page</code>. Атрибуты: <code>data-page</code> (её индекс), <code>data-side</code> (<code>left</code> или <code>right</code> при разворотах), <code>data-cut</code> (<code>holes</code>, <code>outline</code> или оба, на странице с вырубкой, под которой нет рамки), а также то, что добавляет <code>pageAttributes</code>.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-page &gt; canvas</code></td>
+      <td>Canvas рисунка страницы и canvas пометок, <code>aria-hidden</code>.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-overlay</code></td>
+      <td>DOM поверх страницы, в пикселях страницы, в котором лежат остановки пометок.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-mark</code></td>
+      <td>Остановка пометки для клавиатуры: <code>button</code> с <code>data-annotation</code>, равным идентификатору пометки.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-host</code>, <code>.pv-screen</code></td>
+      <td>Смонтированное слоя в рамке страницы, с <code>data-layer</code>; <code>.pv-screen</code> для <code>space: 'screen'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-caret</code></td>
+      <td>Курсор. <code>.pv-off</code>, пока мигание его прячет (каждые 530 мс, после полсекунды неподвижности; никогда при уменьшенном движении), <code>.pv-blink</code>, пока он мигает, <code>.pv-caret-range</code> (скрыт), пока выделен текст. Скрыт, пока у просмотрщика нет фокуса.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-input</code></td>
+      <td>Поверхность ввода (<code>editable</code>), невидимая, у курсора.</td>
+    </tr>
+    <tr>
+      <td><code>.pv-composition</code></td>
+      <td>Составляемый текст, нарисованный у курсора (<code>composition: 'commit'</code>).</td>
+    </tr>
+    <tr>
+      <td><code>.pv-live</code></td>
+      <td>Живая область, которая объявляет выделение и строку курсора.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Свойства React
+
+`postext-viewer/react` экспортирует `PostextViewer` — компонент, ref
+которого даёт дескриптор просмотрщика (`PostextViewer` из основной точки
+входа). Его свойства, `PostextViewerProps`, — это все параметры
+`ViewerOptions`, а также:
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>Как применяется</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>document</code></td>
+      <td><code>VDTDocument</code></td>
+      <td>Новый уходит в <code>setDocument</code> вместе с <code>markdown</code>, <code>annotations</code> и <code>selection</code> того же рендера.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td><code>setMarkdown</code>, если отличается от Markdown просмотрщика.</td>
+    </tr>
+    <tr>
+      <td><code>annotations</code></td>
+      <td><code>readonly Annotation[]</code></td>
+      <td><code>setAnnotations</code>, если это другой массив.</td>
+    </tr>
+    <tr>
+      <td><code>zoom</code></td>
+      <td><code>ViewerZoom</code></td>
+      <td><code>setZoom</code>, если меняется.</td>
+    </tr>
+    <tr>
+      <td><code>layers</code></td>
+      <td><code>readonly ViewerLayer[]</code></td>
+      <td>Добавляются; другой массив убирает их и добавляет новые.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>TextRange | CaretInput | null</code></td>
+      <td><code>setSelection</code>, если отличается от выделения просмотрщика; без событий при <code>controlledSelection</code>.</td>
+    </tr>
+    <tr>
+      <td><code>className</code>, <code>style</code></td>
+      <td><code>string</code>, <code>CSSProperties</code></td>
+      <td>На <code>div</code> контейнера, у которого <code>position: relative</code>. Задайте ему высоту.</td>
+    </tr>
+  </tbody>
+</table>
+
+Параметры, которые принимает `setOptions`, проходят через него на каждом
+рендере и сравниваются так же, как он их сравнивает; передавайте в
+`paintPage` стабильную функцию. Параметры, которые читаются один раз
+(`inputSurface`, `injectStyles`, `nonce`), берутся из первого рендера.
+Обработчики на каждом рендере могут быть новыми функциями.
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Событие</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>onSelectionChange</code></td><td><code>selectionchange</code></td></tr>
+    <tr><td><code>onSelect</code></td><td><code>select</code></td></tr>
+    <tr><td><code>onCaretChange</code></td><td><code>caretchange</code></td></tr>
+    <tr><td><code>onSelectionRequest</code></td><td><code>selectionrequest</code></td></tr>
+    <tr><td><code>onPointerDown</code></td><td><code>pointerdown</code></td></tr>
+    <tr><td><code>onDoubleClick</code></td><td><code>dblclick</code></td></tr>
+    <tr><td><code>onClick</code></td><td><code>click</code></td></tr>
+    <tr><td><code>onHover</code></td><td><code>hover</code></td></tr>
+    <tr><td><code>onAnnotationClick</code></td><td><code>annotationclick</code></td></tr>
+    <tr><td><code>onPageChange</code></td><td><code>pagechange</code></td></tr>
+    <tr><td><code>onZoomChange</code></td><td><code>zoomchange</code></td></tr>
+    <tr><td><code>onScroll</code></td><td><code>scroll</code></td></tr>
+    <tr><td><code>onRender</code></td><td><code>render</code></td></tr>
+    <tr><td><code>onDocumentChange</code></td><td><code>documentchange</code></td></tr>
+    <tr><td><code>onEdit</code></td><td><code>edit</code></td></tr>
+    <tr><td><code>onError</code></td><td><code>error</code></td></tr>
+  </tbody>
+</table>
+
+Компонент создаёт просмотрщик после первого рендера, поэтому до этого ref
+равен `null`, и уничтожает его при размонтировании.
+
+## Редактор страниц
+
+```ts
+createPageEditor(container: HTMLElement, options: PageEditorOptions): Promise<PageEditor>
+```
+
+`postext-viewer/editor`. Промис выполняется, когда шрифты подготовлены и
+первая вёрстка показана; он отклоняется, если не удалось одно или другое,
+и тогда собственный воркер редактора останавливается. Руководство — на
+странице [Редактор страниц](/ru/docs/integration-page-editor).
+
+### `PageEditorOptions`
+
+<table>
+  <thead>
+    <tr>
+      <th>Параметр</th>
+      <th>Тип</th>
+      <th>По умолчанию</th>
+      <th>Что делает</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>обязателен</td>
+      <td>Markdown главы.</td>
+    </tr>
+    <tr>
+      <td><code>config</code></td>
+      <td><code>PostextConfig</code></td>
+      <td>обязателен</td>
+      <td>Как она набирается. Её шрифты загружает хост-система.</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td><code>Resource[]</code></td>
+      <td>нет</td>
+      <td>Ресурсы главы.</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td><code>PrepareFontsOptions</code></td>
+      <td>нет</td>
+      <td>То, что принимает <code>prepareFonts</code> из <code>postext</code> (функция <code>resolve</code> для файлов шрифтов, дополнительные <code>faces</code>). Готовятся перед первой вёрсткой, после <code>setConfig</code> и когда набран символ, которого раньше в тексте не было. С <code>layout</code> не используется.</td>
+    </tr>
+    <tr>
+      <td><code>worker</code></td>
+      <td><code>LayoutWorkerHandle</code></td>
+      <td>собственный воркер</td>
+      <td>Воркер вёрстки, который у хост-системы уже работает (<code>createLayoutWorker</code> из <code>postext/worker</code>). Редактор собирает с собственным <code>tapesKey</code>.</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td><code>(content: PostextContent, config: PostextConfig) =&gt; Promise&lt;VDTDocument&gt; | VDTDocument</code></td>
+      <td>нет</td>
+      <td>Собственная вёрстка хост-системы вместо воркера. Содержимое, которое она получает, требует вёрстки для редактирования (<code>editing: true</code>).</td>
+    </tr>
+    <tr>
+      <td><code>ahead</code></td>
+      <td><code>boolean</code></td>
+      <td><code>true</code></td>
+      <td>Клавиша, после которой абзац остаётся на тех же строках, верстается в потоке страницы и показывается сразу (<code>createLayoutAhead</code>), а затем подтверждается вёрсткой. False: каждая клавиша ждёт своей вёрстки.</td>
+    </tr>
+    <tr>
+      <td><code>viewer</code></td>
+      <td><code>Omit&lt;ViewerOptions, 'document' | 'markdown' | 'editable' | 'controlledSelection'&gt;</code></td>
+      <td>нет</td>
+      <td>Остальные параметры просмотрщика.</td>
+    </tr>
+    <tr>
+      <td><code>syntax</code></td>
+      <td><code>'text' | 'markdown'</code></td>
+      <td><code>'text'</code></td>
+      <td>Как читается набранный и вставленный текст (<code>applyEdit</code>).</td>
+    </tr>
+    <tr>
+      <td><code>parse</code></td>
+      <td><code>Omit&lt;ParseOptions, 'editing'&gt;</code></td>
+      <td>нет</td>
+      <td>Как вёрстка читает Markdown там, где это отличается от значений по умолчанию.</td>
+    </tr>
+    <tr>
+      <td><code>onEdit</code></td>
+      <td><code>(event: ViewerEditEvent) =&gt; void</code></td>
+      <td>нет</td>
+      <td>Получает каждую правку до того, как она применена; <code>preventDefault()</code> её отклоняет.</td>
+    </tr>
+    <tr>
+      <td><code>historyGroupMs</code></td>
+      <td><code>number</code></td>
+      <td><code>1000</code></td>
+      <td>Набор и удаление остаются одним шагом отмены, пока между двумя правками проходит не больше этого времени, в мс.</td>
+    </tr>
+    <tr>
+      <td><code>historyLimit</code></td>
+      <td><code>number</code></td>
+      <td><code>500</code></td>
+      <td>Сколько шагов отмены хранится.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Дескриптор `PageEditor`
+
+<table>
+  <thead>
+    <tr>
+      <th>Член</th>
+      <th>Тип или возвращаемое значение</th>
+      <th>Что это или что делает</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td><code>PostextViewer</code></td>
+      <td>Просмотрщик, в котором показаны страницы: его масштаб, слои и события.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>Текст в его нынешнем виде, который может опережать страницы на одну правку.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>Выделение в <code>markdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>, <code>canRedo</code></td>
+      <td><code>boolean</code></td>
+      <td>Есть ли шаг, который можно отменить или вернуть.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown, options?: &#123; selection?: CaretInput | number | null; history?: 'reset' | 'keep' &#125;)</code></td>
+      <td><code>void</code></td>
+      <td>Заменяет текст. История начинается заново, если только <code>history: 'keep'</code> не записывает изменение как шаг.</td>
+    </tr>
+    <tr>
+      <td><code>setConfig(config, resources?)</code></td>
+      <td><code>void</code></td>
+      <td>Набирает тот же текст заново с другим дизайном или другими ресурсами.</td>
+    </tr>
+    <tr>
+      <td><code>apply(edit)</code></td>
+      <td><code>boolean</code></td>
+      <td>Применяет правку так, будто её сделал человек (полужирный с панели инструментов: <code>&#123; inputType: 'formatBold' &#125;</code>); без <code>range</code> — к выделению. False, если она ничего не меняет.</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code>, <code>redo()</code></td>
+      <td><code>boolean</code></td>
+      <td>Шаг назад или вперёд; false, если шага нет.</td>
+    </tr>
+    <tr>
+      <td><code>settled()</code></td>
+      <td><code>Promise&lt;void&gt;</code></td>
+      <td>Выполняется, когда страницы показывают текст в его нынешнем виде.</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td><code>() =&gt; void</code></td>
+      <td>Добавляет обработчик <code>PageEditorEvents</code>.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td><code>void</code></td>
+      <td>Уничтожает просмотрщик, а также воркер, если он собственный воркер редактора.</td>
+    </tr>
+  </tbody>
+</table>
+
+### `PageEditorEvents` и `PageEditorChange`
+
+<table>
+  <thead>
+    <tr>
+      <th>Событие</th>
+      <th>Когда</th>
+      <th>Содержимое</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>change</code></td>
+      <td>Текст изменился: правка, отмена или возврат, <code>setMarkdown</code>. Вызывается до его вёрстки.</td>
+      <td><code>PageEditorChange</code></td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td>Страницы показывают текст: после каждой вёрстки, которая его догнала. Пишите в собственный DOM страницы хост-системы здесь, а не в <code>change</code>.</td>
+      <td><code>&#123; document: VDTDocument; markdown: string &#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td>Вёрстка не удалась; текст сохраняется, и следующая правка верстает заново.</td>
+      <td><code>&#123; error: unknown &#125;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Поле <code>PageEditorChange</code></th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td><code>string</code></td>
+      <td>Текст после изменения.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td><code>ViewerCaret | null</code></td>
+      <td>Выделение после него.</td>
+    </tr>
+    <tr>
+      <td><code>inputType</code></td>
+      <td><code>string</code></td>
+      <td>Что его изменило: имя ввода, <code>historyUndo</code>, <code>historyRedo</code> или <code>set</code> для <code>setMarkdown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>map</code></td>
+      <td><code>OffsetMap</code></td>
+      <td>Куда перешли смещения прежнего текста, для <code>mapOffset</code> из <code>postext/annotate</code>: пометки, якоря, другие курсоры.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Компонент `<PageEditor>`
+
+`postext-viewer/editor/react` экспортирует `PageEditor`, ref которого —
+дескриптор `PageEditor` (`null`, пока не показана первая вёрстка). Его
+свойства, `PageEditorProps`, — это все параметры `PageEditorOptions`, а
+также:
+
+<table>
+  <thead>
+    <tr>
+      <th>Свойство</th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>className</code>, <code>style</code></td>
+      <td><code>string</code>, <code>CSSProperties</code></td>
+      <td>На <code>div</code> контейнера, у которого <code>position: relative</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onChange</code></td>
+      <td><code>(change: PageEditorChange) =&gt; void</code></td>
+      <td>Событие <code>change</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onLayout</code></td>
+      <td><code>(event: &#123; document, markdown &#125;) =&gt; void</code></td>
+      <td>Событие <code>layout</code>.</td>
+    </tr>
+    <tr>
+      <td><code>onError</code></td>
+      <td><code>(event: &#123; error: unknown &#125;) =&gt; void</code></td>
+      <td>Событие <code>error</code> и сбой при создании редактора.</td>
+    </tr>
+    <tr>
+      <td><code>onReady</code></td>
+      <td><code>(editor: PageEditor) =&gt; void</code></td>
+      <td>Редактор создан, и его первые страницы свёрстаны.</td>
+    </tr>
+  </tbody>
+</table>
+
+Свойство `markdown`, которое отличается от текста редактора, заменяет его
+(история начинается заново); держите свойство в согласии с текстом через
+`onChange`. Новый `config` или `resources` уходит в `setConfig`. Остальные
+параметры читаются один раз, при создании редактора.
+
+## postext-viewer/markdown
+
+```ts
+applyEdit(markdown: string, edit: MarkdownEdit, options?: ApplyEditOptions): AppliedEdit | null
+escapeText(text: string): string
+escapeLine(text: string): string
+```
+
+`applyEdit` записывает правку в Markdown главы так, как её понял бы
+текстовый процессор. Он возвращает `null`, если правка ничего не меняет:
+Backspace в начале текста или ввод, который не меняет текст, например
+`historyUndo`. Это чистая функция, и браузер ей не нужен. `escapeText`
+записывает текст как Markdown, который читается именно этим текстом внутри
+строки; `escapeLine` записывает строку как отдельный абзац, экранируя и
+открывающий маркер. Примеры приведены в разделе [Редактирование на
+странице](/ru/docs/integration-editing#правки-в-markdown-applyedit).
+
+<table>
+  <thead>
+    <tr>
+      <th>Ввод</th>
+      <th>Что делает <code>applyEdit</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>insertText</code>, <code>insertReplacementText</code>, <code>insertFromPaste</code>, <code>insertFromDrop</code>, <code>insertFromYank</code>, <code>insertCompositionText</code>, <code>insertFromComposition</code></td>
+      <td>Заменяет диапазон текстом, экранированным там, где Markdown прочитал бы разметку (если не задано <code>syntax: 'markdown'</code>). Каждый конец строки вставленного текста — это Enter.</td>
+    </tr>
+    <tr>
+      <td><code>insertParagraph</code></td>
+      <td>Делит абзац на два; в списке открывает следующий пункт, а пустой пункт выходит из списка; заголовок сохраняет то, что стоит до курсора; пустой абзац в конце врезки выходит из неё.</td>
+    </tr>
+    <tr>
+      <td><code>insertLineBreak</code></td>
+      <td>Разрыв, который остаётся внутри блока.</td>
+    </tr>
+    <tr>
+      <td><code>deleteContentBackward</code>, <code>deleteContentForward</code>, <code>deleteWordBackward</code>, <code>deleteWordForward</code>, <code>deleteSoftLineBackward</code>, <code>deleteSoftLineForward</code>, <code>deleteHardLineBackward</code>, <code>deleteHardLineForward</code>, <code>deleteContent</code>, <code>deleteByCut</code>, <code>deleteByDrag</code></td>
+      <td>Убирает диапазон, оставляя разметку закрытой, и присоединяет то, что осталось от его последнего блока, к первому. Диапазон, который состоит из одного курсора, берёт единицу, которую называет ввод. Backspace, который не забирает текста, превращает пункт списка, заголовок или цитату в абзац, а затем присоединяет его к блоку перед ним.</td>
+    </tr>
+    <tr>
+      <td><code>formatBold</code>, <code>formatItalic</code></td>
+      <td>Ставит разметку на диапазон или снимает её, если она есть на всём диапазоне.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Тип и поле</th>
+      <th>Тип</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>MarkdownEdit.inputType</code></td>
+      <td><code>string</code></td>
+      <td>Имя ввода, как выше.</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.range</code></td>
+      <td><code>TextRange</code></td>
+      <td>Markdown, который заменяет правка.</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.text</code></td>
+      <td><code>string</code> (необязательно)</td>
+      <td>Набранный, составленный или вставленный текст.</td>
+    </tr>
+    <tr>
+      <td><code>MarkdownEdit.dataTransfer</code></td>
+      <td><code>Pick&lt;DataTransfer, 'getData'&gt; | null</code> (необязательно)</td>
+      <td>Из него читается <code>text/plain</code>, если <code>text</code> нет.</td>
+    </tr>
+    <tr>
+      <td><code>ApplyEditOptions.syntax</code></td>
+      <td><code>'text' | 'markdown'</code></td>
+      <td><code>'text'</code> (по умолчанию): набранный текст экранируется, чтобы читаться так, как набран. <code>'markdown'</code>: записывается как есть.</td>
+    </tr>
+    <tr>
+      <td><code>ApplyEditOptions.parse</code></td>
+      <td><code>Omit&lt;ParseOptions, 'editing'&gt;</code></td>
+      <td>Как вёрстка хост-системы читает Markdown (<code>fences</code>, <code>indentedCode</code>, <code>scores</code>, <code>plusUnderline</code>).</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.markdown</code></td>
+      <td><code>string</code></td>
+      <td>Markdown после правки.</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.selection</code></td>
+      <td><code>&#123; anchor: number; focus: number; affinity: CaretAffinity &#125;</code></td>
+      <td>Где после правки стоит курсор, в том виде, в каком его принимает <code>caret</code> метода <code>setDocument</code>.</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.edits</code></td>
+      <td><code>TextEdit[]</code></td>
+      <td>Изменение в виде замен в Markdown до правки, по порядку.</td>
+    </tr>
+    <tr>
+      <td><code>AppliedEdit.map</code></td>
+      <td><code>OffsetMap</code></td>
+      <td>Куда перешли смещения Markdown до правки, для <code>mapOffset</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+## История
+
+```ts
+createHistory(options?: { groupMs?: number; limit?: number }): History
+groupOf(inputType: string): string | null
+```
+
+`postext-viewer/editor` экспортирует историю, которой пользуется редактор
+страниц, для хост-системы, которая сама применяет правки и хочет такую же
+отмену. Она чистая: время передаёт хост-система.
+
+```js
+import { applyEdit } from 'postext-viewer/markdown';
+import { createHistory } from 'postext-viewer/editor';
+
+const history = createHistory({ groupMs: 1000, limit: 500 });
+
+viewer.on('edit', (e) => {
+  if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
+    const state = e.inputType === 'historyUndo' ? history.undo() : history.redo();
+    if (state) show(state.markdown, state.selection); // собственная перевёрстка хост-системы
+    return;
+  }
+  const done = applyEdit(markdown, e);
+  if (!done) return;
+  history.push({ markdown, selection: viewer.caret }, { markdown: done.markdown, selection: done.selection }, e.inputType, performance.now());
+  show(done.markdown, done.selection);
+});
+viewer.on('caretchange', ({ source }) => { if (source !== 'api') history.seal(); });
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Член</th>
+      <th>Тип или возвращаемое значение</th>
+      <th>Что делает</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>push(before, after, inputType, now)</code></td>
+      <td><code>void</code></td>
+      <td>Записывает изменение из одного <code>HistoryState</code> в другое. <code>now</code> — время в мс.</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code></td>
+      <td><code>HistoryState | null</code></td>
+      <td>Состояние, к которому нужно вернуться; <code>null</code>, если его нет.</td>
+    </tr>
+    <tr>
+      <td><code>redo()</code></td>
+      <td><code>HistoryState | null</code></td>
+      <td>Состояние, которое оставила отмена; <code>null</code>, если ничего не отменялось.</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>, <code>canRedo</code></td>
+      <td><code>boolean</code></td>
+      <td>Есть ли шаг.</td>
+    </tr>
+    <tr>
+      <td><code>seal()</code></td>
+      <td><code>void</code></td>
+      <td>Следующее изменение начинает отдельный шаг: курсор сдвинут, текст задан извне.</td>
+    </tr>
+    <tr>
+      <td><code>clear()</code></td>
+      <td><code>void</code></td>
+      <td>Забывает все шаги.</td>
+    </tr>
+  </tbody>
+</table>
+
+`HistoryState` — это `{ markdown: string; selection: ViewerCaret | null }`.
+
+`groupOf` называет вид шага, к которому присоединяется ввод: `insertText` —
+`'type'`, `insertCompositionText` и `insertFromComposition` — `'compose'`,
+`deleteContentBackward` — `'back'`, `deleteContentForward` — `'forward'`, а
+любой другой ввод — `null`, отдельный шаг. Изменение присоединяется к
+последнему шагу, если у обоих один и тот же вид, оно начинается с того
+текста и того курсора, которые оставил последний шаг, с тех пор ничего не
+отменялось и с последнего изменения прошло не больше `groupMs` (1000).
+Составление текста присоединяется, сколько бы оно ни длилось, а
+`insertFromComposition` завершает свой шаг. Составление, которое
+заканчивается тем же текстом, с которого началось, шага не оставляет.
+Отмена закрывает шаг, через который она вернулась. Сверх `limit` (500, не
+меньше 1) шагов самые старые уходят.
+
+## Типы
+
+Каждый экспортируемый тип по точкам входа («основная» — это
+`postext-viewer`). Типы из `postext` (`TextRange`, `TextRect`, `CaretLine`,
+`CaretAffinity`, `VDTDocument`, `VDTPage`, `RenderPageOptions`,
+`TextGeometryOptions`, `LayoutAheadPaint`, `PostextConfig`,
+`PostextContent`, `Resource`, `ParseOptions`, `PrepareFontsOptions`) и из
+`postext/annotate` (`Annotation`, `AnnotationKind`,
+`AnnotationLayoutOptions`, `OffsetMap`, `TextEdit`) описаны в разделах
+[Текст на странице](/ru/docs/integration-geometry), [Якоря и
+правки](/ru/docs/integration-anchors) и
+[Пометки](/ru/docs/integration-marks); `LayoutWorkerHandle` берётся из
+`postext/worker`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Тип</th>
+      <th>Точка входа</th>
+      <th>Что это</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>PostextViewer</code></td><td>основная</td><td>Дескриптор просмотрщика.</td></tr>
+    <tr><td><code>ViewerOptions</code>, <code>ViewerLiveOptions</code>, <code>ViewerEditOptions</code></td><td>основная</td><td>Что принимают <code>createViewer</code> и <code>setOptions</code>; параметры редактирования.</td></tr>
+    <tr><td><code>ViewerEditing</code></td><td>основная</td><td><code>editable</code> и <code>setPendingSelection</code> дескриптора.</td></tr>
+    <tr><td><code>ViewerZoom</code></td><td>основная</td><td><code>number | 'fit-width' | 'fit-page'</code>.</td></tr>
+    <tr><td><code>ViewerLayer</code>, <code>LayerPageInfo</code></td><td>основная</td><td>Слой хост-системы и то, что ему сообщается.</td></tr>
+    <tr><td><code>ViewerLabels</code></td><td>основная</td><td>Подписи, все ключи на месте.</td></tr>
+    <tr><td><code>ViewerEvents</code>, <code>ViewerEditEvents</code></td><td>основная</td><td>Соответствие имён событий их содержимому.</td></tr>
+    <tr><td><code>ViewerPointerEvent</code>, <code>ViewerPressEvent</code>, <code>ViewerDoubleClickEvent</code></td><td>основная</td><td>Содержимое событий указателя.</td></tr>
+    <tr><td><code>ViewerCancelable</code></td><td>основная</td><td><code>preventDefault()</code> и <code>defaultPrevented</code>.</td></tr>
+    <tr><td><code>ViewerSelectionEvent</code>, <code>ViewerSelectionRequest</code></td><td>основная</td><td>Содержимое событий выделения.</td></tr>
+    <tr><td><code>ViewerSource</code></td><td>основная</td><td><code>'pointer' | 'keyboard' | 'api'</code>.</td></tr>
+    <tr><td><code>ViewerCaret</code></td><td>основная</td><td><code>&#123; anchor: number; focus: number; affinity: CaretAffinity &#125;</code>.</td></tr>
+    <tr><td><code>CaretInput</code></td><td>основная</td><td><code>&#123; anchor?: number; focus: number; affinity?: CaretAffinity &#125;</code>: если якоря нет, им служит фокус, а привязка — <code>'downstream'</code>.</td></tr>
+    <tr><td><code>ViewerCaretEvent</code></td><td>основная</td><td>Содержимое <code>caretchange</code>.</td></tr>
+    <tr><td><code>ViewerDocumentEvent</code>, <code>SetDocumentOptions</code></td><td>основная</td><td>Новая вёрстка и что она сделала.</td></tr>
+    <tr><td><code>RevealOptions</code></td><td>основная</td><td>Как прокручивают вызовы показа.</td></tr>
+    <tr><td><code>ViewerScrollPosition</code>, <code>ViewerScrollEvent</code></td><td>основная</td><td>Где находится вид.</td></tr>
+    <tr><td><code>ViewerZoomSource</code></td><td>основная</td><td><code>'keyboard' | 'wheel' | 'api' | 'resize'</code>.</td></tr>
+    <tr><td><code>ViewerErrorEvent</code></td><td>основная</td><td>Содержимое <code>error</code>.</td></tr>
+    <tr><td><code>ViewerEditEvent</code></td><td>основная</td><td>Содержимое <code>edit</code>.</td></tr>
+    <tr><td><code>PostextViewerProps</code></td><td><code>/react</code></td><td>Свойства компонента.</td></tr>
+    <tr><td><code>PageEditor</code>, <code>PageEditorOptions</code>, <code>PageEditorChange</code>, <code>PageEditorEvents</code></td><td><code>/editor</code></td><td>Редактор страниц.</td></tr>
+    <tr><td><code>History</code>, <code>HistoryState</code></td><td><code>/editor</code></td><td>История.</td></tr>
+    <tr><td><code>PageEditorProps</code></td><td><code>/editor/react</code></td><td>Свойства компонента.</td></tr>
+    <tr><td><code>MarkdownEdit</code>, <code>ApplyEditOptions</code>, <code>AppliedEdit</code></td><td><code>/markdown</code></td><td>Что принимает и возвращает <code>applyEdit</code>.</td></tr>
+  </tbody>
+</table>

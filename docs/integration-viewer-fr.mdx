@@ -3,18 +3,24 @@
 export const metadata = {
   title: 'Intégration : la visionneuse de pages',
   sidebarTitle: 'Visionneuse de pages',
-  description: 'postext-viewer : une visionneuse à intégrer qui affiche les pages, signale les sélections et les clics sous forme de plages et de positions du Markdown, peint les marques d’annotation, donne à l’hôte des calques au-dessus de chaque page et convertit entre coordonnées de page et d’écran ; avec un composant React',
+  description: 'Un guide de postext-viewer : createViewer dans une page hôte, sa taille dans la mise en page de l’hôte, la fenêtre de peinture et sa mémoire, les principales options et les principaux événements, les nouvelles mises en page avec setDocument, les pages en vis-à-vis, une sélection que l’hôte contrôle, les calques de l’hôte, le clavier et les lecteurs d’écran, les styles, le composant React et les autres frameworks',
   lang: 'fr',
-  lastUpdated: '2026-12-06',
-  readingTime: '12 min',
-  order: 60,
+  lastUpdated: '2026-12-07',
+  readingTime: '13 min',
+  order: 62,
   parent: 'integration',
   plainSummary: "Cette page s’adresse aux développeurs. Elle présente une visionneuse toute prête qui place les pages d’un livre dans une page web en un seul appel. On peut faire défiler, zoomer et sélectionner des mots, et le système sait quels mots du texte ont été choisis. Le système peut dessiner ses marques sur les pages et poser ses propres boutons par-dessus. La visionneuse fonctionne aussi au clavier et avec les lecteurs d’écran.",
 };
 
 # La visionneuse de pages
 
-**`postext-viewer` affiche les pages et parle en plages du Markdown : ce qui a été sélectionné, ce qui a été cliqué, où va une marque.**
+**`postext-viewer` affiche les pages d’un document mis en page et dit tout en plages du Markdown : ce qui a été sélectionné, ce sur quoi on a appuyé, où va une marque.**
+
+Cette page est le guide : comment placer la visionneuse dans une page hôte
+et comment fonctionnent ses parties. La
+[Référence de la visionneuse](/fr/docs/integration-viewer-reference) liste
+chaque option, événement, méthode et type. Pour partir d’un projet vide,
+suivez le [Démarrage rapide](/fr/docs/integration-quick-start).
 
 ```sh
 npm install postext postext-viewer
@@ -28,356 +34,219 @@ const doc = buildDocument({ markdown }, config);
 const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
 
 viewer.on('select', ({ range, text }) => {
-  console.log(range, text); // { start: 52, end: 65 } 'hives at dawn'
+  if (range) console.log(range, text); // { start: 36, end: 49 } 'hives at dawn'
 });
 ```
 
-La visionneuse remplit son conteneur : donnez une hauteur au conteneur. Elle
-affiche les pages dans une colonne qui défile et les peint avec
-`renderPageToCanvas` à la taille où elles sont affichées, multipliée par le
-rapport de pixels de l’écran. Seules les pages visibles et deux de chaque côté
-sont peintes (`overscan`) ; les pages plus éloignées rendent leur mémoire, si
-bien qu’un livre de 600 pages ne coûte que quelques pages de canvas.
+`createViewer(container, options)` ajoute un élément au conteneur et répond
+aussitôt le handle de la visionneuse. Les premières pages sont peintes à
+l’image d’animation suivante, si bien que les gestionnaires ajoutés juste
+après l’appel reçoivent le premier `render`, le premier `zoomchange` et le
+premier `pagechange`.
 
-Comme pour `renderPage`, chargez les polices et enregistrez les images
-qu’utilise le document avant que la visionneuse ne peigne
-(`document.fonts.load`, `registerResourceImage`).
+La visionneuse peint avec `renderPageToCanvas` de `postext`. Comme pour
+toute peinture, chargez les polices et enregistrez les images qu’utilise le
+document avant que la visionneuse ne peigne (`document.fonts.load`,
+`registerResourceImage`, ou `loadBundleFonts` et `registerBundleImages` pour
+un paquet `.postext`). Une image ou une police qui arrive plus tard est
+peinte avec `viewer.repaint()`. [Charger des
+livres](/fr/docs/integration-books#polices-et-images) traite cette étape.
+
+La visionneuse ne garde aucun enregistrement. Les marques qu’elle peint, la
+sélection qu’elle montre et le texte à partir duquel le document a été mis
+en page sont donnés par l’hôte, et c’est l’hôte qui décide de ce que veut
+dire une sélection ou un appui.
 
 <CodePenExample name="viewer-basics" title="Postext · une visionneuse de pages à intégrer" description="Sélectionnez du texte sur les pages, ajoutez un surlignage ou une note, et listez-les, avec postext-viewer." height={640} />
 
+## Taille et place
+
+La visionneuse remplit son conteneur. Son élément (`.postext-viewer`) a
+`width: 100%` et `height: 100%`, et les pages défilent à l’intérieur ; le
+conteneur a donc besoin d’une hauteur venue de la mise en page de l’hôte. Un
+conteneur dont la hauteur ne vient que de son contenu n’a aucune hauteur,
+et la visionneuse ne montre rien.
+
+Trois mises en page courantes :
+
+```css
+/* Une zone fixe de la page */
+#pages { height: 80vh; }
+
+/* Une barre d’outils au-dessus des pages, les pages prenant le reste de la fenêtre */
+.proofs { display: flex; flex-direction: column; height: 100vh; }
+.proofs > .toolbar { flex: none; }
+.proofs > #pages { flex: 1; min-height: 0; }
+
+/* Un panneau latéral à côté des pages dans une grille */
+.desk { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+.desk > #pages { min-height: 0; }
+```
+
+`min-height: 0` compte dans une colonne flex et dans une grille : sans lui,
+l’élément grandit jusqu’à son contenu et le défilement propre de la
+visionneuse ne commence jamais.
+
+La visionneuse surveille la taille de sa boîte. Avec `zoom: 'fit-width'`
+(par défaut) ou `'fit-page'`, les pages suivent quand la boîte change de
+taille : le zoom change, `zoomchange` se déclenche avec `source: 'resize'`,
+et le texte en haut de la vue y reste. Un zoom numérique garde les pages à
+leur taille, et les pages plus larges que la boîte défilent en largeur.
+`'fit-width'` ajuste la page la plus large, moins le `gap` (16 px CSS par
+défaut) de chaque côté ; `'fit-page'` ajuste en plus toute la page la plus
+haute.
+
+Les pages défilent à l’intérieur de la visionneuse, pas la page hôte :
+`viewer.scrollElement` est l’élément qui défile. Son défilement ne passe pas
+à la page hôte quand il arrive à ses extrémités
+(`overscroll-behavior: contain`). L’événement `scroll` et `scrollPosition`
+disent où en est la vue (voir [la
+référence](/fr/docs/integration-viewer-reference#méthodes-et-propriétés)).
+
+Donnez à la visionneuse un conteneur à elle : la visionneuse ajoute son
+élément après tout ce que contient le conteneur. `viewer.destroy()` retire
+l’élément et libère tous les canvas ; un hôte qui retire le conteneur de sa
+page l’appelle d’abord.
+
+## La fenêtre de peinture
+
+Un long livre prendrait plus de mémoire qu’un navigateur n’en donne à un
+onglet si toutes les pages étaient peintes. La visionneuse ne peint que les
+pages proches de la vue : celles qui sont visibles, et `overscan` pages (2
+par défaut) de chaque côté. Une page qui quitte cette fenêtre rend ses
+canvas et ce que les calques de l’hôte y ont monté. Un livre de 600 pages
+coûte la même mémoire de canvas qu’un chapitre de 6 pages.
+
+Chaque page peinte détient deux canvas de la taille à laquelle elle est
+affichée, multipliée par le rapport de pixels de l’écran : la peinture, et
+les marques avec la sélection et les calques `paint` de l’hôte. Un canvas
+coûte 4 octets par pixel de l’appareil. Une page affichée sur 800 px CSS de
+large et 1 130 px CSS de haut sur un écran dont le rapport de pixels est 2 a
+deux canvas de 1 600 × 2 260 px de l’appareil, environ 14,5 Mo chacun. Avec
+deux pages visibles et `overscan: 2`, six pages sont peintes : environ
+170 Mo. Zoomer augmente ce chiffre avec le carré du zoom.
+
+Pour dépenser moins :
+
+- `overscan: 1` ou `0` peint moins de pages au-delà de la vue. Les pages
+  qui entrent dans la vue en défilant sont alors peintes à leur arrivée, ce
+  qu’un défilement rapide peut voir comme une page blanche pendant une
+  image.
+- `zoom: 'fit-width'` dans une boîte étroite garde les canvas petits ; un
+  hôte qui propose un zoom élevé peut baisser `maxZoom` (8 par défaut).
+- `setOptions({ overscan })` change la fenêtre sur une visionneuse en place.
+
+L’ordre de peinture suit ce que voit la personne. À chaque image, les pages
+visibles sont peintes en premier (la page où finit la sélection avant
+elles), puis les pages au-delà de la vue tant que durent environ 8 ms de
+l’image ; les autres attendent les images suivantes. Après un zoom, les
+pages visibles sont peintes aussitôt à la nouvelle taille, les autres aux
+images suivantes. Dans les mesures du dépôt (Chrome 158, Apple M4), une page
+modifiée d’un chapitre de 27 pages a été peinte en 1,1 ms ; les
+[temps mesurés](/fr/docs/integration-page-editor#temps-mesurés) donnent les
+autres.
+
 ## Options
 
-<table>
-  <thead>
-    <tr>
-      <th>Option</th>
-      <th>Par défaut</th>
-      <th>Ce qu’elle fait</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>document</code></td>
-      <td></td>
-      <td>Le document mis en page.</td>
-    </tr>
-    <tr>
-      <td><code>markdown</code></td>
-      <td></td>
-      <td>Le Markdown à partir duquel il a été mis en page : nécessaire pour les mots au double clic, le texte sélectionné et la copie.</td>
-    </tr>
-    <tr>
-      <td><code>annotations</code></td>
-      <td><code>[]</code></td>
-      <td>Les marques de <code>postext/annotate</code>.</td>
-    </tr>
-    <tr>
-      <td><code>zoom</code></td>
-      <td><code>'fit-width'</code></td>
-      <td>Un nombre (px CSS par px de page), <code>'fit-width'</code> ou <code>'fit-page'</code>.</td>
-    </tr>
-    <tr>
-      <td><code>minZoom</code>, <code>maxZoom</code></td>
-      <td>0.1, 8</td>
-      <td>Les bornes d’un zoom numérique.</td>
-    </tr>
-    <tr>
-      <td><code>gap</code></td>
-      <td>16</td>
-      <td>Px CSS entre les pages et autour d’elles.</td>
-    </tr>
-    <tr>
-      <td><code>trim</code></td>
-      <td><code>false</code></td>
-      <td>Affiche les pages rognées, sans fond perdu ni traits de coupe. Les coordonnées restent celles de la feuille.</td>
-    </tr>
-    <tr>
-      <td><code>spread</code></td>
-      <td><code>'none'</code></td>
-      <td><code>'facing'</code> affiche les doubles pages du livre, deux pages côte à côte (voir <a href="#pages-en-vis-à-vis">Pages en vis-à-vis</a>).</td>
-    </tr>
-    <tr>
-      <td><code>selectable</code></td>
-      <td><code>true</code></td>
-      <td>Si un glissé sélectionne du texte.</td>
-    </tr>
-    <tr>
-      <td><code>caret</code></td>
-      <td><code>false</code></td>
-      <td>Un curseur sur la page, déplacé par un clic et par les touches des champs de texte de la plateforme (voir <a href="/fr/docs/integration-editing#le-curseur-et-ses-touches">L’édition sur la page</a>).</td>
-    </tr>
-    <tr>
-      <td><code>editable</code>, <code>composition</code>, <code>inputSurface</code></td>
-      <td><code>false</code>, <code>'steps'</code>, <code>'auto'</code></td>
-      <td>Les pages reçoivent du texte, signalé par des événements <code>edit</code> (voir <a href="/fr/docs/integration-editing">L’édition sur la page</a>).</td>
-    </tr>
-    <tr>
-      <td><code>controlledSelection</code></td>
-      <td><code>false</code></td>
-      <td>L’hôte tient la sélection (voir <a href="#la-sélection-aux-mains-de-lhôte">plus bas</a>).</td>
-    </tr>
-    <tr>
-      <td><code>clickDistance</code></td>
-      <td>4</td>
-      <td>À quelle distance, en px CSS, un appui peut être relâché de l’endroit où il a été fait tout en restant un <code>click</code>.</td>
-    </tr>
-    <tr>
-      <td><code>overscan</code></td>
-      <td>2</td>
-      <td>Pages peintes au-delà de celles qui sont visibles, de chaque côté.</td>
-    </tr>
-    <tr>
-      <td><code>render</code></td>
-      <td></td>
-      <td>Options de <code>renderPageToCanvas</code> (<code>singleInk</code>, <code>printPreview</code>, <code>finishes</code>…).</td>
-    </tr>
-    <tr>
-      <td><code>geometry</code></td>
-      <td></td>
-      <td><code>&#123; ownChapter &#125;</code> pour un chapitre de livre (voir <a href="/fr/docs/integration-geometry#chapitres-et-livres">Le texte sur la page</a>).</td>
-    </tr>
-    <tr>
-      <td><code>marks</code></td>
-      <td></td>
-      <td>Options de <code>layoutAnnotations</code> (<code>fontFamily</code>, <code>noteSide</code>, <code>paper</code>…).</td>
-    </tr>
-    <tr>
-      <td><code>layers</code></td>
-      <td><code>[]</code></td>
-      <td>Calques de l’hôte, du dessous vers le dessus.</td>
-    </tr>
-    <tr>
-      <td><code>labels</code></td>
-      <td>anglais</td>
-      <td>Ce que la visionneuse annonce et nomme, dans la langue de l’hôte.</td>
-    </tr>
-    <tr>
-      <td><code>copyText</code></td>
-      <td>le Markdown</td>
-      <td><code>(range, markdown) =&gt; string</code> : ce qu’une copie met dans le presse-papiers.</td>
-    </tr>
-    <tr>
-      <td><code>paintPage</code></td>
-      <td><code>renderPageToCanvas</code></td>
-      <td><code>(page, doc, canvas, options)</code> : le peintre de page propre à l’hôte.</td>
-    </tr>
-    <tr>
-      <td><code>pageAttributes</code></td>
-      <td></td>
-      <td><code>(page, index)</code> renvoie les attributs de l’élément d’une page (<code>class</code>, <code>data-…</code>), conservés d’un document à l’autre.</td>
-    </tr>
-    <tr>
-      <td><code>landmark</code>, <code>focusable</code></td>
-      <td><code>true</code></td>
-      <td>La visionneuse est une région nommée et un arrêt de la touche Tab. Faux pour un hôte qui la place dans une région ou dans un ordre de focus à lui.</td>
-    </tr>
-    <tr>
-      <td><code>zoomKeys</code>, <code>zoomWheel</code></td>
-      <td><code>true</code>, <code>false</code></td>
-      <td>Ctrl ou ⌘ avec + et − zooment quand la visionneuse a le focus ; Ctrl ou ⌘ avec la molette, ou un pincement, zooment autour du pointeur.</td>
-    </tr>
-    <tr>
-      <td><code>injectStyles</code>, <code>nonce</code></td>
-      <td><code>true</code></td>
-      <td>La visionneuse ajoute sa feuille de style dans un élément <code>&lt;style&gt;</code>, avec ce nonce. Faux pour un hôte qui charge lui-même <code>postext-viewer/styles.css</code>.</td>
-    </tr>
-  </tbody>
-</table>
+`createViewer` prend un objet d’options. Celles qu’un hôte règle le plus
+souvent :
 
-`viewer.setOptions(options)` change la plupart d’entre elles sur une
-visionneuse en place et ne refait que ce que le changement demande :
-`selectable`, `caret`, `editable`, `composition`, `controlledSelection`,
-`clickDistance`, `render`, `paintPage`, `labels`, `geometry`, `marks`,
-`trim`, `gap`, `overscan`, `copyText`, `minZoom`, `maxZoom`,
-`pageAttributes`, `landmark`, `focusable`, `zoomKeys`, `zoomWheel` et
-`spread`.
+- `document` et `markdown` : le document mis en page et le Markdown à
+  partir duquel il a été mis en page. Sans le Markdown, la visionneuse
+  montre quand même les pages, mais un double clic ne sélectionne aucun mot,
+  les événements portent un `text` vide, et une copie ne met rien dans le
+  presse-papiers.
+- `annotations` : les marques à peindre, de `postext/annotate` (voir
+  [Marques d’annotation](/fr/docs/integration-marks)).
+- `zoom` (`'fit-width'`, `'fit-page'` ou un nombre de px CSS par px de
+  page), `minZoom` et `maxZoom` (0,1 et 8), `gap` (16) et `trim` (pages
+  affichées sans fond perdu ni traits de coupe ; les coordonnées restent
+  celles de la feuille).
+- `spread: 'facing'` pour les doubles pages du livre (voir [Pages en
+  vis-à-vis](#pages-en-vis-à-vis)).
+- `selectable` (vrai), `caret` (faux), `controlledSelection` (faux) : ce
+  que font de la sélection un glissé, un clic et les touches.
+- `editable` : les pages reçoivent du texte, signalé par des événements
+  `edit` (voir [L’édition sur la page](/fr/docs/integration-editing)).
+- `layers` : les calques propres de l’hôte au-dessus de chaque page (voir
+  [Calques de l’hôte](#calques-de-lhôte)).
+- `labels` : ce que la visionneuse nomme et annonce, dans la langue de
+  l’hôte.
+- `render`, `marks` et `geometry` : des options passées à
+  `renderPageToCanvas`, à `layoutAnnotations` et aux appels de géométrie.
+  `geometry: { ownChapter }` sert à un chapitre de livre dont les pages
+  portent du texte des chapitres qui l’entourent (voir [Chapitres d’un
+  livre](/fr/docs/integration-books#chapitres-dun-livre)).
+- `injectStyles` et `nonce` : la façon dont la feuille de style entre dans
+  la page (voir [Apparence](#apparence)).
+
+La plupart des options changent sur une visionneuse en place avec
+`viewer.setOptions(options)`, qui ne refait que ce que le changement
+demande : `render` et `paintPage` repeignent les pages, `trim`, `gap`,
+`minZoom`, `maxZoom` et `spread` redisposent les pages et gardent visible
+l’endroit affiché, `geometry` et `marks` replacent les marques et la
+sélection. Une option donnée avec la valeur qu’elle a déjà ne fait rien, et
+`render`, `labels`, `geometry` et `marks` sont comparées par leur contenu ;
+un hôte peut donc passer un nouvel objet à chaque fois. Le document, le
+Markdown, les marques, le zoom et les calques ont leurs propres méthodes
+(`setDocument`, `setMarkdown`, `setAnnotations`, `setZoom`, `addLayer`).
+`inputSurface`, `injectStyles` et `nonce` sont lues une seule fois, à la
+création de la visionneuse.
+
+La [référence](/fr/docs/integration-viewer-reference#options) donne chaque
+option avec son type, sa valeur par défaut et si `setOptions` la prend.
 
 ## Événements
 
-`viewer.on(type, handler)` renvoie une fonction qui retire le gestionnaire.
+`viewer.on(type, handler)` ajoute un gestionnaire et répond une fonction qui
+le retire. Les événements qu’un hôte écoute le plus :
 
-<table>
-  <thead>
-    <tr>
-      <th>Événement</th>
-      <th>Quand</th>
-      <th>Contient</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>selectionchange</code></td>
-      <td>La sélection a changé, y compris pendant un glissé.</td>
-      <td><code>range</code> (ou <code>null</code>), <code>text</code>, <code>rects</code></td>
-    </tr>
-    <tr>
-      <td><code>select</code></td>
-      <td>Une sélection a été faite : pointeur relâché, mot double-cliqué, Maj + flèche.</td>
-      <td>la même chose</td>
-    </tr>
-    <tr>
-      <td><code>caretchange</code></td>
-      <td>Le curseur s’est déplacé : un appui, une touche, <code>setCaret</code>, un nouveau document.</td>
-      <td><code>caret</code> (<code>anchor</code>, <code>focus</code>, <code>affinity</code>, ou <code>null</code>), <code>source</code>, <code>rect</code></td>
-    </tr>
-    <tr>
-      <td><code>selectionrequest</code></td>
-      <td>La personne demande une autre sélection ; rien n’a encore changé.</td>
-      <td><code>anchor</code>, <code>focus</code>, <code>affinity</code>, <code>range</code>, <code>text</code>, <code>source</code>, <code>final</code>, <code>preventDefault()</code></td>
-    </tr>
-    <tr>
-      <td><code>pointerdown</code>, <code>dblclick</code></td>
-      <td>Un appui et un double clic, avant que la visionneuse n’y réagisse.</td>
-      <td>la même chose que <code>click</code>, avec <code>clicks</code> et <code>preventDefault()</code> ; un double clic a aussi la <code>range</code> du mot</td>
-    </tr>
-    <tr>
-      <td><code>click</code></td>
-      <td>Un appui sur une page, relâché à moins de <code>clickDistance</code>.</td>
-      <td><code>pageIndex</code>, <code>x</code>, <code>y</code> (px de page), <code>offset</code>, <code>nearestOffset</code> (pour un point hors du texte), <code>chapter</code>, <code>blockId</code>, <code>annotations</code> (identifiants, celle du dessus d’abord), <code>originalEvent</code></td>
-    </tr>
-    <tr>
-      <td><code>hover</code></td>
-      <td>Le pointeur est passé sur un autre bloc ou sur d’autres marques.</td>
-      <td>la même chose que <code>click</code></td>
-    </tr>
-    <tr>
-      <td><code>annotationclick</code></td>
-      <td>Une marque a été activée, au pointeur ou au clavier.</td>
-      <td><code>id</code>, <code>annotation</code>, <code>pageIndex</code>, <code>originalEvent</code></td>
-    </tr>
-    <tr>
-      <td><code>pagechange</code></td>
-      <td>La page la plus visible a changé.</td>
-      <td><code>pageIndex</code></td>
-    </tr>
-    <tr>
-      <td><code>zoomchange</code></td>
-      <td>Le zoom a changé.</td>
-      <td><code>zoom</code>, <code>source</code> (<code>'keyboard'</code>, <code>'wheel'</code>, <code>'api'</code>, <code>'resize'</code>)</td>
-    </tr>
-    <tr>
-      <td><code>scroll</code></td>
-      <td>La vue a défilé, quelle qu’en soit la cause.</td>
-      <td><code>scrollTop</code>, <code>scrollLeft</code>, <code>position</code>, <code>set</code> (vrai quand il répond à une affectation de <code>scrollPosition</code>)</td>
-    </tr>
-    <tr>
-      <td><code>render</code></td>
-      <td>Une page a été peinte.</td>
-      <td><code>pageIndex</code></td>
-    </tr>
-    <tr>
-      <td><code>documentchange</code></td>
-      <td>La visionneuse a reçu un nouveau document.</td>
-      <td><code>document</code>, et les index de pages <code>kept</code>, <code>repainted</code>, <code>added</code>, <code>removed</code></td>
-    </tr>
-    <tr>
-      <td><code>edit</code></td>
-      <td>La personne a tapé, supprimé, collé ou demandé un format (<code>editable</code>).</td>
-      <td>voir <a href="/fr/docs/integration-editing#la-surface-de-saisie-et-lévénement-edit">L’édition sur la page</a></td>
-    </tr>
-    <tr>
-      <td><code>error</code></td>
-      <td>La peinture d’une page ou un calque a levé une exception ; les autres pages et calques continuent.</td>
-      <td><code>pageIndex</code>, <code>error</code>, <code>layer</code></td>
-    </tr>
-  </tbody>
-</table>
-
-Les premières pages sont peintes à l’image qui suit `createViewer`, si bien
-que les gestionnaires ajoutés juste après reçoivent le premier `render` et le
-premier `pagechange`.
+- `select` : une sélection a été faite (le pointeur relâché, un mot
+  double-cliqué, Maj avec une flèche) ou effacée. Il porte `range` (ou
+  `null`), `text`, `rects` sur les pages, `anchor` et `focus`, et `source` :
+  `'pointer'`, `'keyboard'`, ou `'api'` quand c’est le `setSelection` de
+  l’hôte qui l’a provoqué.
+- `selectionchange` : chaque changement de la sélection, pendant un glissé
+  aussi.
+- `click` et `hover` : un appui relâché à moins de `clickDistance` (4 px
+  CSS), et le pointeur qui passe sur un autre bloc ou sur d’autres marques.
+  Les deux portent la page, le point en px de page, l’`offset` du Markdown
+  sous lui, le `blockId`, les identifiants des marques sous lui et
+  `nearestOffset` pour un point hors du texte.
+- `annotationclick` : on a appuyé sur une marque, au pointeur ou avec
+  Entrée ou Espace sur son arrêt clavier. Il porte l’`id` de la marque et la
+  marque.
+- `pagechange` et `zoomchange` : pour le compteur de pages et le champ de
+  zoom d’une barre d’outils.
+- `documentchange` : ce qu’un `setDocument` a fait de chaque page.
+- `error` : la peinture d’une page ou un calque a levé une exception. La
+  page reste blanche, les autres pages et calques continuent, et
+  `repaint(pageIndex)` réessaie.
 
 Une sélection transformée en commentaire, tout le côté hôte :
 
 ```js
-viewer.on('select', async ({ range }) => {
-  if (!range) return;
-  const body = prompt('Comment');
+import { textAnchor } from 'postext/annotate';
+
+viewer.on('select', async ({ range, source }) => {
+  if (!range || source === 'api') return; // rien de sélectionné, ou l’appel propre de l’hôte
+  const body = prompt('Commentaire');
   if (!body) return;
   const anchor = textAnchor(markdown, range);
   const saved = await api.createComment({ chapter, anchor, body }); // l’API propre de l’hôte
   viewer.setAnnotations([...viewer.annotations, { id: saved.id, kind: 'note', range, label: String(saved.number) }]);
   viewer.setSelection(null);
 });
-viewer.on('annotationclick', ({ id }) => openThread(id));
+viewer.on('annotationclick', ({ id }) => openThread(id)); // le panneau propre de l’hôte
 ```
 
-## Méthodes
+`viewer.setSelection(null)` déclenche de nouveau `select`, avec
+`range: null` et `source: 'api'` ; la première ligne du gestionnaire le
+laisse passer.
 
-<table>
-  <thead>
-    <tr>
-      <th>Méthode</th>
-      <th>Ce qu’elle fait</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>setDocument(doc, options?)</code></td>
-      <td>Affiche une nouvelle mise en page en gardant les pages qui n’ont pas changé (voir <a href="#une-nouvelle-mise-en-page">Une nouvelle mise en page</a>). <code>setDocument(doc, markdown?)</code> fonctionne comme avant.</td>
-    </tr>
-    <tr>
-      <td><code>setMarkdown(md)</code></td>
-      <td>Change le Markdown sans nouvelle mise en page.</td>
-    </tr>
-    <tr>
-      <td><code>setAnnotations(list)</code>, <code>annotations</code></td>
-      <td>Remplace les marques.</td>
-    </tr>
-    <tr>
-      <td><code>setSelection(range, options?)</code>, <code>selection</code></td>
-      <td>Sélectionne depuis le code une plage, ou un point d’ancrage et un focus ; <code>null</code> efface la sélection. <code>direction</code> dit quelle extrémité bouge, <code>silent</code> n’émet aucun événement.</td>
-    </tr>
-    <tr>
-      <td><code>setCaret(offset)</code>, <code>caret</code></td>
-      <td>Place le curseur, ou sélectionne entre un point d’ancrage et un focus ; <code>null</code> le retire.</td>
-    </tr>
-    <tr>
-      <td><code>setOptions(options)</code></td>
-      <td>Change des options sur la visionneuse en place.</td>
-    </tr>
-    <tr>
-      <td><code>setZoom(zoom)</code>, <code>zoom</code></td>
-      <td>Zoome en gardant visible l’endroit affiché.</td>
-    </tr>
-    <tr>
-      <td><code>goToPage(i)</code>, <code>pageIndex</code></td>
-      <td>Fait défiler jusqu’à une page.</td>
-    </tr>
-    <tr>
-      <td><code>revealRange(range)</code>, <code>revealAnnotation(id)</code>, <code>revealOffset(offset)</code></td>
-      <td>Fait défiler une plage, une marque ou un endroit du texte jusqu’à ce qu’il soit visible. Faux quand il n’est sur aucune page. <code>&#123; block: 'nearest' &#125;</code> ne fait défiler que s’il est hors de vue ; <code>'start'</code> et <code>'center'</code> disent où il se place.</td>
-    </tr>
-    <tr>
-      <td><code>scrollPosition</code>, <code>scrollElement</code></td>
-      <td>Jusqu’où la vue a défilé, sous forme d’une page et d’une fraction de celle-ci : lisez-la sur une visionneuse et affectez-la à une autre, à n’importe quel zoom. Et l’élément qui défile.</td>
-    </tr>
-    <tr>
-      <td><code>repaint(pageIndex?)</code></td>
-      <td>Peint de nouveau une page, ou toutes les pages peintes : une image ou une police arrivée en retard.</td>
-    </tr>
-    <tr>
-      <td><code>rangeRects(range)</code></td>
-      <td><code>rangeRects</code> sur le document affiché.</td>
-    </tr>
-    <tr>
-      <td><code>pageToClient(page, x, y)</code>, <code>clientToPage(x, y)</code></td>
-      <td>Des px de page aux px de la fenêtre et retour, pour placer des fenêtres contextuelles.</td>
-    </tr>
-    <tr>
-      <td><code>pageElement(i)</code></td>
-      <td>L’élément d’une page.</td>
-    </tr>
-    <tr>
-      <td><code>addLayer(layer)</code>, <code>removeLayer(id)</code>, <code>refreshLayers()</code></td>
-      <td>Calques de l’hôte.</td>
-    </tr>
-    <tr>
-      <td><code>destroy()</code></td>
-      <td>Retire la visionneuse et libère ses canvas.</td>
-    </tr>
-  </tbody>
-</table>
+La [référence](/fr/docs/integration-viewer-reference#événements) liste
+chaque événement avec chaque champ de son contenu et dit lesquels peuvent
+être refusés avec `preventDefault()`.
 
 ## Une nouvelle mise en page
 
@@ -395,28 +264,34 @@ viewer.setDocument(doc, {
 ```
 
 Une page qui n’a pas changé garde sa boîte, sa peinture, ses marques et ce
-que les calques de l’hôte y ont monté. Une page qui a changé est peinte dans
-un tampon puis échangée : l’ancienne peinture reste affichée jusqu’à ce que
-la nouvelle soit prête, et aucune image n’est blanche. Le Markdown, la
-sélection et les marques donnés avec le document sont appliqués dans la même
-passe et peints une seule fois.
+que les calques de l’hôte y ont monté. Une page qui a changé est peinte sur
+un canvas à elle puis échangée : l’ancienne peinture reste affichée jusqu’à
+ce que la nouvelle soit prête, et aucune image n’est blanche. Le Markdown,
+la sélection et les marques donnés avec le document sont appliqués dans la
+même passe et peints une seule fois.
 
 Le défilement reste où il était : le même point de la même page sous le même
 pixel et, quand des pages ont été ajoutées ou retirées au-dessus de la vue,
 le texte qui se trouvait en haut de celle-ci. `reveal: 'caret'` fait ensuite
-défiler juste assez pour montrer la ligne du curseur ; `'page'` va en haut de la
-page la plus visible, comme le faisait la visionneuse avant la version 0.3.
+défiler juste assez pour montrer la ligne du curseur ; `'page'` va en haut
+de la page la plus visible, comme le faisait la visionneuse avant la
+version 0.3.
 
-Une construction du worker avec un `tapesKey` répond avec les mêmes objets de
-page pour les pages qu’une modification n’a pas touchées, et la visionneuse
-les garde sans regarder dedans. Un hôte qui construit des documents entiers
-obtient le même résultat par une comparaison des contenus (3 ms pour
-27 pages) ; `keep: 'same'` saute cette comparaison et `keep: 'none'` repeint
-toutes les pages. `documentchange` dit ce qu’est devenue chaque page. Un
-hôte qui met un paragraphe en page par anticipation avec `createLayoutAhead`
-passe les zones qu’il renvoie dans `paint` : les pages qu’elles désignent
-sont repeintes dans ces seules zones, et les autres restent telles quelles,
-sans comparaison.
+Une construction du worker avec un `tapesKey` répond avec les mêmes objets
+de page pour les pages qu’une modification n’a pas touchées, et la
+visionneuse les garde sans regarder dedans (voir [La mise en page dans un
+worker](/fr/docs/integration-books#la-mise-en-page-dans-un-worker)). Un
+hôte qui construit des documents entiers obtient le même résultat par une
+comparaison des contenus, 3,0 ms pour 27 pages dans les mêmes mesures.
+`keep: 'same'` saute cette comparaison et `keep: 'none'` repeint toutes les
+pages. `documentchange` dit ce qu’est devenue chaque page. Un hôte qui met
+un paragraphe en page par anticipation avec `createLayoutAhead` passe les
+zones qu’il renvoie dans `paint` : les pages qu’elles désignent sont
+repeintes dans ces seules zones, et les autres restent telles quelles, sans
+comparaison.
+
+L’ancien appel, `setDocument(doc, markdown)`, fonctionne toujours. Avec le
+document que la visionneuse affiche déjà, il repeint toutes les pages.
 
 ## Pages en vis-à-vis
 
@@ -427,44 +302,56 @@ createViewer(el, { document: doc, markdown, spread: 'facing', zoom: 'fit-page' }
 `spread: 'facing'` affiche les doubles pages du livre, les deux pages en
 vis-à-vis côte à côte, sans espace à la reliure. La première page se tient
 seule, du côté que lui donne la reliure : dans un livre relié sur le bord
-droit (arabe, japonais vertical), le recto est la page de gauche. Un document
-qui commence au milieu d’un livre (`pageIndexOffset`) apparie ses pages comme
-le fait le livre. `'fit-width'` et `'fit-page'` s’ajustent à une double page,
-Page précédente et Page suivante vont de double page en double page, et
-l’élément de chaque page porte `data-side`. `viewer.setOptions({ spread })`
-le change sur une visionneuse en place, en gardant visible l’endroit affiché.
+droit (arabe, japonais vertical), le recto est la page de gauche. Un
+document qui commence au milieu d’un livre (`pageIndexOffset`) apparie ses
+pages comme le fait le livre, et une dernière page sans partenaire se tient
+seule. `'fit-width'` et `'fit-page'` s’ajustent à une double page, Page
+précédente et Page suivante vont de double page en double page, et
+l’élément de chaque page porte `data-side` (`left` ou `right`). Avec `trim`,
+les pages rognées se rejoignent à la reliure ; sans lui, ce sont les
+feuilles entières. La sélection, le curseur, `goToPage`, les appels qui
+font apparaître un endroit et les coordonnées fonctionnent par page, comme
+dans une colonne. `viewer.setOptions({ spread })` le change sur une
+visionneuse en place, en gardant visible l’endroit affiché.
 
 ## La sélection aux mains de l’hôte
 
 Un hôte peut refuser ce que demandent le pointeur et les touches, ou en
 décider lui-même. Chaque changement de la sélection est d’abord une
-`selectionrequest` ; `preventDefault()` le refuse. Avec
-`controlledSelection: true`, la visionneuse ne change jamais la sélection
-elle-même, et l’hôte répond à chaque demande :
+`selectionrequest`, avec l’`anchor`, le `focus` et la `range` demandés ;
+`preventDefault()` le refuse. Avec `controlledSelection: true`, la
+visionneuse ne change jamais la sélection elle-même, et l’hôte répond à
+chaque demande :
 
 ```js
 const viewer = createViewer(el, { document: doc, markdown, controlledSelection: true });
 viewer.on('selectionrequest', (e) => {
-  if (isLocked(e.focus)) return;      // rien n’est sélectionné
+  if (isLocked(e.focus)) return;      // la règle propre de l’hôte : rien n’est sélectionné
   viewer.setSelection({ anchor: e.anchor, focus: e.focus, affinity: e.affinity });
 });
 ```
 
 `pointerdown` et `dblclick` arrivent avant que la visionneuse ne réagisse à
-un appui, et `preventDefault()` sur eux réserve l’appui à l’hôte seul.
+un appui. `preventDefault()` sur `pointerdown` réserve l’appui à l’hôte
+seul : la visionneuse ne commence aucune sélection et ne place aucun
+curseur. Sur `dblclick`, il laisse la sélection telle qu’elle est au lieu de
+prendre le mot. `setSelection(range, { silent: true })` remet une sélection
+propre à l’hôte sans événement.
 
 ## Calques de l’hôte
 
-Un calque dessine sur les pages ce qui appartient à l’hôte : les épingles des
-commentaires, le curseur d’un collaborateur, les boîtes d’une correspondance
-de mémoire de traduction.
+Un calque dessine sur les pages ce qui appartient à l’hôte : les épingles
+des commentaires, le curseur d’un collaborateur, les boîtes d’une
+correspondance de mémoire de traduction.
 
-```js
+```jsx
+import { createRoot } from 'react-dom/client';
+
 viewer.addLayer({
   id: 'pins',
   // Sur un canvas en px de page, au-dessus des marques
   paint(ctx, { pageIndex, page }) {
-    for (const c of commentsOn(pageIndex)) {
+    for (const c of commentsOn(pageIndex)) { // les données propres de l’hôte
       ctx.fillStyle = c.color;
       ctx.beginPath();
       ctx.arc(page.width - 24, c.y, 7, 0, Math.PI * 2);
@@ -480,26 +367,29 @@ viewer.addLayer({
 });
 ```
 
-`mount` s’exécute quand une page entre dans la fenêtre peinte, et sa valeur
-de retour quand elle en sort, si bien qu’un long livre n’a jamais plus de
-quelques pages de DOM de l’hôte. `refreshLayers()` peint et monte de nouveau
-les calques après un changement des données de l’hôte.
+`mount` s’exécute quand une page entre dans la fenêtre de peinture, et la
+fonction qu’il renvoie quand la page en sort, si bien qu’un long livre n’a
+jamais plus de quelques pages de DOM de l’hôte. `refreshLayers()` peint et
+monte de nouveau les calques après un changement des données de l’hôte.
+`addLayer` répond une fonction qui retire le calque ; un calque ajouté avec
+l’`id` d’un autre le remplace.
 
-Un calque qui a une fonction `update(element, info)` est monté une seule fois
-par page : là où la visionneuse le monterait de nouveau (une page qui a
-changé, de nouvelles marques, `refreshLayers()`, un zoom), elle appelle
+Un calque qui a une fonction `update(element, info)` est monté une seule
+fois par page : là où la visionneuse le monterait de nouveau (une page qui
+a changé, de nouvelles marques, `refreshLayers()`, un zoom), elle appelle
 `update` avec le même élément, et ce que le calque y a construit garde son
 état et le focus du clavier. `space: 'screen'` donne un montage dont les px
-CSS sont des px d’écran, pour des marques de taille fixe. Un appui sur ce
-qu’un calque a monté appartient au calque, et la visionneuse n’en tire aucune
-sélection, sauf si le calque déclare `passPointer: true`.
+CSS sont des px d’écran, pour des marques de taille fixe ; on y place les
+choses avec `info.zoom` et `info.inset`. Un appui sur ce qu’un calque a
+monté appartient au calque, et la visionneuse n’en tire aucune sélection,
+sauf si le calque déclare `passPointer: true`.
 
 ## Clavier et lecteurs d’écran
 
 - La visionneuse est une région qui peut recevoir le focus, nommée par `labels.viewer` ; chaque page est nommée « Page 3 sur 41 ».
-- Page précédente et Page suivante reculent et avancent d’une page, Début et Fin vont à la première et à la dernière page ; Ctrl ou ⌘ avec + et − zooment (`zoomKeys`).
+- Page précédente et Page suivante reculent et avancent d’une page (d’une double page avec les pages en vis-à-vis), Début et Fin vont à la première et à la dernière page ; Ctrl ou ⌘ avec + et − zooment par 1,25 et dézooment par 0,8 (`zoomKeys`).
 - Avec `caret` ou `editable`, les touches déplacent le curseur comme dans un champ de texte ; voir [L’édition sur la page](/fr/docs/integration-editing#le-curseur-et-ses-touches).
-- Échap efface la sélection ; Maj + ← et → déplacent sa fin d’un caractère.
+- Échap réduit la sélection à son focus ; Maj + ← et → déplacent sa fin d’un caractère.
 - Chaque marque est un bouton posé sur ses mots, avec un nom comme « Remplacement : young bees », dans l’ordre de tabulation ; Entrée ou Espace déclenche `annotationclick`.
 - Une sélection est annoncée dans une région live (« 13 caractères sélectionnés »).
 
@@ -508,6 +398,7 @@ sélection, sauf si le calque déclare `passPointer: true`.
 ```js
 createViewer(el, {
   document: doc,
+  markdown,
   labels: {
     viewer: 'Páginas del libro',
     page: 'Página {n} de {count}',
@@ -517,6 +408,15 @@ createViewer(el, {
   },
 });
 ```
+
+Un hôte qui place la visionneuse dans une région de repère à lui règle
+`landmark: false`, et un hôte qui a son propre ordre de focus règle
+`focusable: false` : un appui donne quand même le focus à la visionneuse, et
+les marques restent des arrêts de la touche Tab. `zoomKeys: false` laisse
+Ctrl ou ⌘ avec + et − au navigateur ; `zoomWheel: true` zoome autour du
+pointeur avec Ctrl ou ⌘ et la molette, ou un pincement sur un pavé tactile.
+[Production](/fr/docs/integration-production#accessibilité) donne une liste
+de vérifications pour toute la page hôte.
 
 ## Apparence
 
@@ -558,20 +458,35 @@ personnalisées sur le conteneur ou sur l’un de ses ancêtres :
   </tbody>
 </table>
 
+La feuille de style entre dans la page sous forme d’élément `<style>` la
+première fois qu’une visionneuse y est créée. Une page dont la politique de
+sécurité du contenu demande un nonce pour les styles le passe dans `nonce`.
+Un hôte qui charge lui-même ses styles règle `injectStyles: false` et
+importe `postext-viewer/styles.css`, ou ajoute le même texte depuis l’export
+`viewerStyles`. Les classes et les attributs que la visionneuse pose sur ses
+éléments (`pv-page`, `data-side`, `pv-off` sur un curseur non dessiné) sont
+listés sous [Styles](/fr/docs/integration-viewer-reference#styles).
+
+`pageAttributes(page, index)` donne à l’élément d’une page des classes et
+des attributs de l’hôte, conservés d’un document à l’autre, pour une page
+que l’hôte stylise à sa façon (une page verrouillée pour relecture, une page
+avec des commentaires).
+
 ## React
 
 ```jsx
+import { useRef } from 'react';
 import { PostextViewer } from 'postext-viewer/react';
 
 function Proofs({ doc, markdown, marks, onComment }) {
-  const viewer = useRef(null);
+  const viewer = useRef(null); // le handle de la visionneuse, avec toutes ses méthodes
   return (
     <PostextViewer
       ref={viewer}
       document={doc}
       markdown={markdown}
       annotations={marks}
-      onSelect={({ range }) => range && onComment(range)}
+      onSelect={({ range, source }) => range && source !== 'api' && onComment(range)}
       onAnnotationClick={({ id }) => openThread(id)}
       style={{ height: '80vh' }}
     />
@@ -579,16 +494,27 @@ function Proofs({ doc, markdown, marks, onComment }) {
 }
 ```
 
-Les props suivent les options et les événements (`onSelect`,
-`onSelectionChange`, `onCaretChange`, `onSelectionRequest`, `onPointerDown`,
-`onDoubleClick`, `onClick`, `onHover`, `onAnnotationClick`, `onPageChange`,
-`onZoomChange`, `onScroll`, `onRender`, `onDocumentChange`, `onEdit`,
-`onError`). `document`, `markdown`, `annotations`, `zoom`, `layers`,
-`selection` et les options que prend `setOptions` sont appliqués à la
-visionneuse en place quand ils changent ; les gestionnaires peuvent être de
-nouvelles fonctions à chaque rendu. La ref est le handle de la visionneuse,
-avec toutes les méthodes ci-dessus. Le composant de l’éditeur de pages est
-`<PageEditor>`, de `postext-viewer/editor/react`.
+Les props suivent les options et les événements (`onSelect` pour `select`,
+`onDoubleClick` pour `dblclick`, et ainsi de suite). Une nouvelle prop
+`document` est remise à la visionneuse avec les props `markdown`,
+`annotations` et `selection` du même rendu, en un seul `setDocument`. Les
+autres options que prend `setOptions` sont appliquées quand elles changent ;
+`zoom` et `layers` aussi. Les gestionnaires peuvent être de nouvelles
+fonctions à chaque rendu. Gardez `paintPage` et le tableau `layers`
+stables : une nouvelle fonction repeint les pages, et un nouveau tableau
+remonte les calques. Les options lues une seule fois (`inputSurface`,
+`injectStyles`, `nonce`) sont celles du premier rendu. Le composant de
+l’éditeur de pages est `<PageEditor>`, de `postext-viewer/editor/react`
+(voir [L’éditeur de pages](/fr/docs/integration-page-editor#react)).
+
+## Autres frameworks
+
+La visionneuse est du DOM simple ; tout framework la monte donc de la même
+façon : créez-la dans le hook qui s’exécute une fois le conteneur dans la
+page, transmettez-lui les nouveaux documents et les nouvelles marques depuis
+l’état du framework, et appelez `destroy()` dans le hook qui s’exécute au
+démontage. Le [Démarrage rapide](/fr/docs/integration-quick-start#autres-frameworks)
+le montre pour Vue, Svelte et Angular.
 
 ## Sans la visionneuse
 
@@ -596,4 +522,35 @@ Un hôte qui a son propre affichage de pages (un canvas qu’il peint déjà, de
 images de pages, un livre en 3D) n’a pas besoin de la visionneuse :
 [Le texte sur la page](/fr/docs/integration-geometry) et
 [Marques d’annotation](/fr/docs/integration-marks) donnent la même géométrie
-et les mêmes marques sous forme d’appels.
+et les mêmes marques sous forme d’appels, et [Applications de lecture et
+autres visionneuses](/fr/docs/integration-readers#dans-une-visionneuse-maison)
+les montre dans une visionneuse propre à l’application.
+
+## Dans les Recettes
+
+<table>
+  <thead>
+    <tr>
+      <th>Recette</th>
+      <th>Montre</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/fr/cookbook/book-in-a-page-viewer">Un livre dans une visionneuse de pages : pages, zoom, navigation</a></td>
+      <td>Une barre d’outils de l’hôte avec un zoom et un compteur de pages alimentés par <code>zoomchange</code> et <code>pagechange</code>, des libellés en deux langues</td>
+    </tr>
+    <tr>
+      <td><a href="/fr/cookbook/selection-as-markdown-range">Sélectionner sur la page, lire la plage et le texte du Markdown</a></td>
+      <td>Ce que donne <code>select</code>, montré face au fichier Markdown</td>
+    </tr>
+    <tr>
+      <td><a href="/fr/cookbook/margin-notes-with-popovers">Notes en marge, avec une fenêtre contextuelle à partir des coordonnées de page</a></td>
+      <td>Des marques de note et une carte placée avec <code>rangeRects</code> et <code>pageToClient</code></td>
+    </tr>
+    <tr>
+      <td><a href="/fr/cookbook/two-carets-on-one-page">Deux curseurs sur une page</a></td>
+      <td>Le curseur d’un autre rédacteur dessiné par un calque de l’hôte</td>
+    </tr>
+  </tbody>
+</table>

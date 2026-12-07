@@ -1,0 +1,881 @@
+{/* docs/integration-page-editor-de.mdx */}
+
+export const metadata = {
+  title: 'Integration: der Seiteneditor',
+  sidebarTitle: 'Seiteneditor',
+  description: 'Der Seiteneditor von postext-viewer für Hosts, die Markdown führen: createPageEditor mit seinen Optionen, Ereignissen und Methoden, die React-Komponente PageEditor, der Verlauf zum Rückgängigmachen (createHistory, groupOf), im Voraus gesetzte Tasten (createLayoutAhead, ahead, die Malbereiche von setDocument), Speichern bei change und Schreiben in die Seite bei layout, Kapitel eines Buchs und gemessene Zeiten',
+  lang: 'de',
+  lastUpdated: '2026-12-07',
+  readingTime: '17 min',
+  order: 66,
+  parent: 'integration',
+  plainSummary: "Diese Seite richtet sich an Entwickler. Sie beschreibt einen fertigen Editor, mit dem Menschen auf den Seiten eines Buchs schreiben können, das in einem anderen Programm gezeigt wird. Das Programm gibt ihm den Text eines Kapitels und seine Gestaltung und bekommt nach jeder Taste den neuen Text zurück, um ihn dort zu speichern, wo es seine Dokumente aufbewahrt. Der Editor macht Änderungen auch rückgängig und stellt sie wieder her, und er zeigt die meisten Buchstaben auf der Seite vor dem nächsten Bild des Bildschirms. Am Ende stehen gemessene Zeiten für jede Art von Taste.",
+};
+
+# Der Seiteneditor
+
+**`createPageEditor` macht aus einem Seitenbetrachter einen Editor für das Markdown eines Kapitels: Eine Person schreibt auf der Seite, der Editor setzt den Text nach jeder Taste neu und sagt dem Host, was aus dem Text geworden ist.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { createPageEditor } from 'postext-viewer/editor';
+
+const editor = await createPageEditor(document.getElementById('pages'), {
+  markdown,
+  config,
+  fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
+});
+
+editor.on('change', ({ markdown }) => store.keep(markdown)); // der eigene Speicher des Hosts
+```
+
+Das ist ein ganzer Editor für einen Host, dessen Dokument Markdown ist: ein
+Cursor dort, wo geklickt wird, die Pfeiltasten, Tippen, Eingabetaste,
+Rücktaste, Akzente und IMEs, die Zwischenablage, Fett und Kursiv,
+Rückgängig und Wiederholen; das Layout erledigt ein Worker. Darunter liegen
+die Teile von [Bearbeiten auf der Seite](/de/docs/integration-editing): ein
+Betrachter mit `editable`, `applyEdit`, ein Verlauf und
+`createLayoutAhead` aus `postext`.
+
+<CodePenExample name="page-editor" title="Postext · Schreiben auf der Seite" description="Auf eine Seite klicken und schreiben: ein Seiteneditor über dem Markdown eines Kapitels, mit postext-viewer." height={640} />
+
+## Einen Editor erzeugen
+
+`createPageEditor(element, options)` gibt ein Promise auf den Editor
+zurück. In dieser Zeit lädt er die Schriften auf der Seite und in seinem
+Worker (es sei denn, `layout` ist angegeben), setzt das Kapitel mit dem
+Bearbeitungslayout (`editing: true`) und erzeugt in `element` einen
+Betrachter mit `editable`. Das Promise wird abgelehnt, wenn die Schriften
+oder das erste Layout fehlschlagen, und ein Worker, den der Editor
+gestartet hat, wird dann beendet.
+
+Der Betrachter füllt seinen Container, also braucht der Container eine
+eigene Höhe (eine feste, eine Spur eines Flex- oder Grid-Layouts). Die
+Stile des Betrachters kommen wie bei jedem Betrachter
+([Der Seitenbetrachter](/de/docs/integration-viewer#aussehen)).
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Standard</th>
+      <th>Was sie tut</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td>Pflicht</td>
+      <td>Das Markdown des Kapitels.</td>
+    </tr>
+    <tr>
+      <td><code>config</code></td>
+      <td>Pflicht</td>
+      <td>Die Gestaltung des Kapitels.</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td>Keiner</td>
+      <td>Seine Bilder und Tabellen, wie bei <code>buildDocument</code>.</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td>Keiner</td>
+      <td>Die Optionen von <code>prepareFonts</code> aus <code>postext</code>: ein <code>resolve</code>, das die Dateien der Schriftschnitte nennt, die nichts auf der Seite deklariert, weitere <code>faces</code> zum Laden. Der Editor lädt sie auf der Seite und schickt sie an seinen Worker, vor dem ersten Layout und nach <code>setConfig</code>, und erneut, wenn ein Zeichen getippt wird, das in keinem Text zuvor vorkam (sein Schnitt kann in einer anderen Datei der Familie liegen). Wird mit <code>layout</code> nicht verwendet.</td>
+    </tr>
+    <tr>
+      <td><code>worker</code></td>
+      <td>Der Editor startet einen</td>
+      <td>Ein Layout-Worker, den der Host bereits betreibt (<code>createLayoutWorker</code> aus <code>postext/worker</code>). Den eigenen Worker des Editors beendet <code>destroy()</code>; der des Hosts läuft weiter.</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td>Keiner</td>
+      <td><code>(content, config) =&gt; document</code> oder ein Promise darauf: das eigene Layout des Hosts anstelle eines Workers. <code>content</code> ist <code>&#123; markdown, resources, editing: true &#125;</code>. Ein Dokument, das sofort zurückkommt, wird sofort gezeigt.</td>
+    </tr>
+    <tr>
+      <td><code>ahead</code></td>
+      <td><code>true</code></td>
+      <td><code>false</code> lässt jede Taste auf ihr Layout warten. Siehe <a href="#layout-im-voraus">Layout im Voraus</a>.</td>
+    </tr>
+    <tr>
+      <td><code>viewer</code></td>
+      <td>Keiner</td>
+      <td>Die Optionen des Betrachters (Zoom, Beschriftungen, Ebenen, <code>spread</code>, <code>composition</code>, <code>inputSurface</code>…), ohne <code>document</code>, <code>markdown</code>, <code>editable</code> und <code>controlledSelection</code>, die dem Editor gehören.</td>
+    </tr>
+    <tr>
+      <td><code>syntax</code></td>
+      <td><code>'text'</code></td>
+      <td>Wie <code>applyEdit</code> getippten und eingefügten Text liest: als Text, maskiert, wo Markdown Syntax lesen würde, oder als Markdown (<code>'markdown'</code>).</td>
+    </tr>
+    <tr>
+      <td><code>parse</code></td>
+      <td>Keiner</td>
+      <td>Wie das Layout das Markdown liest, wo es von den Standardwerten abweicht (<code>parse</code> von <code>applyEdit</code>).</td>
+    </tr>
+    <tr>
+      <td><code>onEdit</code></td>
+      <td>Keiner</td>
+      <td>Hört jede Änderung, Rückgängig und Wiederholen eingeschlossen, bevor sie angewendet wird; <code>preventDefault()</code> darauf lehnt sie ab, und der Text bleibt, wie er ist.</td>
+    </tr>
+    <tr>
+      <td><code>historyGroupMs</code></td>
+      <td>1000</td>
+      <td>Die längste Pause in ms, über die eine Folge von Tippen oder Löschen in einem Schritt des Rückgängigmachens bleibt. Siehe <a href="#verlauf">Verlauf</a>.</td>
+    </tr>
+    <tr>
+      <td><code>historyLimit</code></td>
+      <td>500</td>
+      <td>Die Schritte des Rückgängigmachens, die behalten werden; die ältesten gehen zuerst.</td>
+    </tr>
+  </tbody>
+</table>
+
+Das Handle des Editors:
+
+<table>
+  <thead>
+    <tr>
+      <th>Mitglied</th>
+      <th>Was es ist</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td>Der Betrachter, in dem die Seiten stehen: sein Zoom, seine Ebenen, seine Zeichen, seine Ereignisse. Sein eigenes <code>caret</code> steht in dem Text, den seine Seiten zeigen, der eine Änderung zurück sein kann.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td>Der Text, wie er jetzt ist.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td>Die Auswahl in <code>markdown</code>, <code>&#123; anchor, focus, affinity &#125;</code>; null, bis die Person oder der Host einen Cursor setzt.</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>, <code>canRedo</code></td>
+      <td>Ob es einen Schritt zum Rückgängigmachen oder Wiederholen gibt.</td>
+    </tr>
+    <tr>
+      <td><code>apply(edit)</code></td>
+      <td>Wendet eine Änderung an, als hätte die Person sie vorgenommen: <code>&#123; inputType, range?, text?, dataTransfer? &#125;</code>. Ohne <code>range</code> die Auswahl. False, wenn sie nichts ändert oder es weder Bereich noch Auswahl gibt.</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code>, <code>redo()</code></td>
+      <td>Ein Schritt des Verlaufs; false, wenn es keinen gibt.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown, options?)</code></td>
+      <td>Ersetzt den Text (ein Laden, eine Änderung von außen). <code>selection</code>: der Cursor im neuen Text; fehlt sie, wird der aktuelle Cursor über die Änderung getragen. <code>history</code>: <code>'reset'</code> (der Standard) beginnt den Verlauf neu, <code>'keep'</code> zeichnet die Änderung als Schritt des Rückgängigmachens auf.</td>
+    </tr>
+    <tr>
+      <td><code>setConfig(config, resources?)</code></td>
+      <td>Setzt denselben Text mit einer anderen Gestaltung, und mit anderen Ressourcen, wenn sie angegeben sind. Die Schriften, die die neue Gestaltung verlangt, werden zuerst geladen. Der Verlauf bleibt.</td>
+    </tr>
+    <tr>
+      <td><code>settled()</code></td>
+      <td>Ein Promise, das erfüllt wird, sobald die Seiten den Text zeigen, wie er jetzt ist. Es wird auch erfüllt, wenn ein Layout fehlschlägt und wenn der Editor zerstört wird.</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td>Hört auf <code>change</code>, <code>layout</code> oder <code>error</code>; gibt die Funktion zurück, die das Zuhören beendet.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>Entfernt den Betrachter, beendet den eigenen Worker des Editors, verwirft die Listener und erfüllt, was auf <code>settled()</code> wartet.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Ereignis</th>
+      <th>Felder</th>
+      <th>Wann</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>change</code></td>
+      <td><code>markdown</code>, <code>selection</code>, <code>inputType</code>, <code>map</code></td>
+      <td>Der Text hat sich geändert: eine Änderung, ein Rückgängig oder Wiederholen (<code>historyUndo</code>, <code>historyRedo</code>), oder <code>setMarkdown</code> (<code>inputType: 'set'</code>). In der Task der Taste selbst, vor ihrem Layout.</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td><code>document</code>, <code>markdown</code></td>
+      <td>Ein Layout hat den Text eingeholt, und die Seiten zeigen ihn.</td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td><code>error</code></td>
+      <td>Ein Layout oder das Laden von Schriften ist fehlgeschlagen. Der Text bleibt erhalten, und die nächste Änderung setzt ihn neu.</td>
+    </tr>
+  </tbody>
+</table>
+
+Die vollständigen Typen (`PageEditorOptions`, `PageEditorEvents`,
+`PageEditorChange`) stehen in der [Referenz des
+Betrachters](/de/docs/integration-viewer-reference#der-seiteneditor).
+
+Der Text gehört immer dem Editor, und die Seiten folgen ihm, eine oder zwei
+Änderungen zurück, solange ein Layout unterwegs ist. Ein Cursor, den die
+Person auf Seiten setzt, die hinterherhinken, wird in den Text getragen,
+wie er jetzt ist.
+
+### Eine Werkzeugleiste und ein Cursor per Code
+
+Eine Schaltfläche des Hosts ist eine Änderung mit dem Namen, den eine Taste
+schicken würde. Danach geht der Fokus zurück auf die Seite, damit die
+nächste Taste wieder Text ist:
+
+```js
+bold.addEventListener('click', () => {
+  editor.apply({ inputType: 'formatBold' }); // die Auswahl, wie ⌘B oder Strg+B
+  editor.viewer.element.focus();
+});
+
+// Ein Wort, eingefügt an einem Offset, den der Host gewählt hat
+editor.apply({ inputType: 'insertText', range: { start: 120, end: 120 }, text: 'apiary' });
+
+// Der Cursor, per Code gesetzt, auf Seiten, die den Text zeigen
+editor.viewer.setCaret(120);
+```
+
+Was von einer Seite kopiert und wieder eingefügt wird, behält seine
+Auszeichnungen, weil es sein Markdown mitbringt (`text/markdown`): Der
+Editor fügt das als Markdown ein und jeden anderen Text als reinen Text.
+
+### Änderungen ablehnen
+
+`onEdit` hört jede Änderung zuerst. Ein Host, der einen Teil des Kapitels
+gesperrt hält, lehnt ab, was ihn berührt:
+
+```js
+const editor = await createPageEditor(el, {
+  markdown,
+  config,
+  onEdit(e) {
+    if (locked.some((r) => e.range.start < r.end && e.range.end > r.start)) e.preventDefault();
+  },
+});
+```
+
+`locked` ist die eigene Liste von Bereichen des Hosts. Sie bewegt sich mit
+dem Text: Tragen Sie jeden Bereich durch jedes `change` mit
+`mapOffset(map, offset)` aus `postext/annotate`.
+
+### Ein Worker oder ein Layout des Hosts
+
+```js
+import { buildDocument } from 'postext';
+import { createLayoutWorker } from 'postext/worker';
+
+// Der Worker des Hosts, geteilt mit seinen anderen Ansichten des Buchs
+const worker = createLayoutWorker();
+const editor = await createPageEditor(el, { markdown, config, fonts, worker });
+
+// Oder ein Layout auf der Seite, für einen kurzen Text
+const small = await createPageEditor(el, {
+  markdown,
+  config,
+  layout: (content, config) => buildDocument(content, config),
+});
+```
+
+Mit `worker` baut der Editor mit einem eigenen `tapesKey`, sodass jeder
+Build vom vorigen aus beginnt. Mit `layout` lädt der Host die Schriften vor
+dem ersten Layout selbst, und ein Layout auf der Seite hält den Thread der
+Seite so lange, wie es dauert.
+
+### Andere Frameworks
+
+`createPageEditor` ist asynchron, also kann eine Komponente entfernt
+werden, bevor das Promise erfüllt ist. Erzeugen Sie den Editor in dem Hook,
+der läuft, sobald das Element in der Seite steht, und zerstören Sie ihn
+beim Verlassen, je nachdem, was zuerst kommt:
+
+```js
+let editor = null;
+let gone = false;
+
+// beim Mount (onMounted in Vue, onMount in Svelte, ngAfterViewInit in Angular)
+createPageEditor(el, { markdown, config, fonts }).then((made) => {
+  if (gone) made.destroy();
+  else editor = made;
+});
+
+// beim Unmount (onBeforeUnmount, onDestroy, ngOnDestroy)
+gone = true;
+editor?.destroy();
+```
+
+## React
+
+`<PageEditor>` liegt in `postext-viewer/editor/react`, getrennt von
+`postext-viewer/react`, damit ein Host, der nur `<PostextViewer>`
+verwendet, keinen Layout-Worker lädt:
+
+```jsx
+import { useRef, useState } from 'react';
+import { PageEditor } from 'postext-viewer/editor/react';
+
+function Chapter({ initial, config, fonts, onSave }) {
+  const text = useRef(initial);
+  const [words, setWords] = useState(0);
+  return (
+    <>
+      <PageEditor
+        markdown={initial}
+        config={config}
+        fonts={fonts}
+        onChange={({ markdown }) => { text.current = markdown; onSave(markdown); }}
+        onLayout={() => setWords(count(text.current))}
+        style={{ height: '80vh' }}
+      />
+      <p>{words} Wörter</p>
+    </>
+  );
+}
+```
+
+`count` und `onSave` sind die eigenen des Hosts.
+
+Die Props sind die Optionen von `createPageEditor`, mit `className`,
+`style`, `onChange`, `onLayout`, `onError` und `onReady(editor)` (der
+Editor ist erzeugt, und seine ersten Seiten sind gesetzt). Eine `ref`
+liefert das Handle des Editors, null, bis er bereit ist. Das Element der
+Komponente hat `position: relative` und braucht eine Höhe.
+
+- Der Editor wird einmal erzeugt, mit den Props des ersten Renders. Spätere
+  Änderungen an `fonts`, `worker`, `layout`, `viewer`, `onEdit` und den
+  anderen Optionen werden nicht gelesen. `onChange`, `onLayout` und
+  `onError` werden bei jedem Ereignis gelesen, dürfen also bei jedem Render
+  neue Funktionen sein.
+- Ein Prop `markdown`, das sich vom Text des Editors unterscheidet, ersetzt
+  ihn, mit `setMarkdown` und einem neuen Verlauf. Übergeben Sie den Text
+  des Kapitels, wenn er geladen wird, nicht den Text jeder Änderung: Ein
+  Prop, das aus `onChange` gespeist wird, gleicht dem Text des Editors und
+  bewirkt nichts, aber jeder Render, den es auslöst, kostet die Taste einen
+  Frame (siehe [Speichern](#speichern)).
+- Ein neues Objekt `config` oder `resources` ruft `setConfig` auf. Halten
+  Sie sie im State oder in einem Memo, damit nicht jeder Render ein neues
+  Objekt liefert.
+- Schreiben Sie, was die Seite zeigt (eine Wortzahl, ein Gespeichert-Zeichen),
+  aus `onLayout`, wie oben, nicht aus `onChange`.
+
+## Verlauf
+
+Der Editor führt seinen eigenen Verlauf des Textes. ⌘Z und Strg+Z,
+Umschalt ⌘Z, Umschalt Strg+Z und Strg+Y sowie die Methoden `undo()` und
+`redo()` durchlaufen ihn. Jeder Schritt hält den Text und die Auswahl davor
+und danach, sodass ein Rückgängig den Cursor dorthin zurücksetzt, wo er war.
+
+Änderungen, die eine Person in einem Zug vornimmt, sind ein Schritt.
+`groupOf(inputType)` sagt, welcher Art von Schritt sich eine Eingabe
+anschließt:
+
+<table>
+  <thead>
+    <tr>
+      <th><code>inputType</code></th>
+      <th>Gruppe</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>insertText</code></td>
+      <td><code>'type'</code></td>
+    </tr>
+    <tr>
+      <td><code>insertCompositionText</code>, <code>insertFromComposition</code></td>
+      <td><code>'compose'</code></td>
+    </tr>
+    <tr>
+      <td><code>deleteContentBackward</code></td>
+      <td><code>'back'</code></td>
+    </tr>
+    <tr>
+      <td><code>deleteContentForward</code></td>
+      <td><code>'forward'</code></td>
+    </tr>
+    <tr>
+      <td>Jede andere: Eingabetaste, ein Zeilenumbruch, ein Einfügen, ein Ausschneiden, ein gelöschtes Wort oder eine gelöschte Zeile, Fett, Kursiv, <code>'set'</code></td>
+      <td><code>null</code>: ein eigener Schritt</td>
+    </tr>
+  </tbody>
+</table>
+
+Eine Änderung schließt sich dem Schritt davor an, wenn all das gilt:
+
+- beide gehören derselben Gruppe an, und die Gruppe ist nicht `null`;
+- seit diesem Schritt wurde nichts rückgängig gemacht;
+- die Änderung geht von dem Text und dem Cursor aus, die der Schritt
+  hinterlassen hat;
+- seit der letzten Änderung des Schritts sind nicht mehr als
+  `historyGroupMs` (standardmäßig 1000 ms) vergangen. Eine Komposition ist
+  ein Schritt, wie lange sie auch dauert.
+
+Ein ohne Pause getipptes Wort ist also ein Schritt, eine Folge von
+Rücktasten ein weiterer, und Tippen nach einer Rücktaste beginnt einen
+dritten. Eine Komposition beendet ihren Schritt, wenn sie übernommen wird,
+und eine Komposition, die bis auf den Text zurückgenommen wird, von dem sie
+ausging, hinterlässt keinen Schritt. Das Bewegen des Cursors, ein
+Rückgängig und ein von außen gesetzter Text schließen den Schritt, sodass
+die nächste Änderung einen neuen beginnt.
+
+`setMarkdown(next)` beginnt den Verlauf neu. `setMarkdown(next, { history:
+'keep' })` zeichnet die Änderung als einen Schritt auf; so geht ein Host
+mit der Änderung einer anderen schreibenden Person um, über die hinweg man
+rückgängig machen können soll.
+
+### Ein Verlauf für die eigene Schleife eines Hosts
+
+`createHistory` und `groupOf` werden für einen Host exportiert, der die
+Schleife von [Bearbeiten auf der Seite](/de/docs/integration-editing) selbst
+ausführt:
+
+```js
+import { createHistory } from 'postext-viewer/editor';
+import { applyEdit } from 'postext-viewer/markdown';
+
+const history = createHistory({ groupMs: 1000, limit: 500 });
+let text = markdown;
+
+viewer.on('edit', (e) => {
+  let next = null;
+  if (e.inputType === 'historyUndo') next = history.undo();
+  else if (e.inputType === 'historyRedo') next = history.redo();
+  else {
+    const done = applyEdit(text, e);
+    if (!done) return;
+    next = { markdown: done.markdown, selection: done.selection };
+    history.push({ markdown: text, selection: e.selection }, next, e.composing ? 'insertCompositionText' : e.inputType, Date.now());
+  }
+  if (!next) return;
+  text = next.markdown;
+  viewer.setDocument(layOut(text), { markdown: text, caret: next.selection, reveal: 'caret' });
+});
+
+// Die Person hat den Cursor bewegt: Die nächste Änderung ist ein eigener Schritt.
+viewer.on('caretchange', ({ source }) => {
+  if (source !== 'api') history.seal();
+});
+```
+
+`push(before, after, inputType, now)` zeichnet eine Änderung auf; `undo()`
+und `redo()` geben den Zustand zurück, der wiederhergestellt werden soll,
+`{ markdown, selection }`, oder null; `seal()` schließt den letzten
+Schritt; `clear()` leert den Verlauf. Beide Funktionen sind rein und
+brauchen keinen Browser.
+
+## Layout im Voraus
+
+Ein Layout eines ganzen Kapitels nach jeder Taste dauert außer bei einem
+kurzen Kapitel länger als ein Frame. Die meisten Tasten verschieben keine
+Zeile: Ein Buchstabe, der innerhalb eines Absatzes getippt oder gelöscht
+wird, lässt ihm ebenso viele Zeilen, ebenso hoch. Für diese setzt der
+Editor den Absatz allein im Thread der Seite und zeigt ihn innerhalb der
+Task der Taste. Das Layout des Workers für denselben Text folgt und
+bestätigt es, und ein Layout eines Textes, der älter ist als das, was die
+Seiten zeigen, wird nicht gezeigt.
+
+Das ist `createLayoutAhead` aus `postext`. Nichts wird geschätzt: Die
+Vorhersage setzt einen Ausschnitt des Markdowns (den Absatz, die Zäune, in
+denen er steht, und den Block davor) mit dem Build selbst und antwortet
+nur, wenn der Ausschnitt vor der Änderung genau die Zeilen des Dokuments
+ergibt und der Ausschnitt danach ebenso viele Zeilen, ebenso hoch. In den
+Prüfungen an den Schaubüchern, dem Leitfaden und den zusammengesetzten
+Rezepten des Kochbuchs wich keine Vorhersage vom Build ab.
+
+Die Eingabetaste, ein Zeilenumbruch und die Taste, die zwei Absätze
+verbindet (die Rücktaste am Anfang des einen, Entf am Ende des vorigen),
+werden ebenfalls im Voraus gesetzt. Wo die Absätze, die sie berühren, ganz
+in einer Spalte stehen, die noch Platz für das Folgende hat, werden diese
+Absätze neu gesetzt, und der Rest der Spalte rückt nach unten oder nach
+oben. Wo Zeilen in die nächste Spalte oder Seite wandern oder von dort
+zurückkommen würden, wird das Kapitel ganz im Thread der Seite gebaut, so
+wie der Worker es bauen wird, wenn dieser Build in ein Zeitbudget passt (14
+ms als Vorgabe, damit der Build und sein Malen in den Frame der Taste
+fallen). Jeder ganze Build wird gemessen, die ersten, während die Seite
+ruht, und der nächste wird nur gemacht, wenn der Median der letzten paar
+(die Zeit pro Seite mal die Seiten des Kapitels) in das Budget passt. Eine
+Taste, deren Build nicht hineinpassen würde und die ihre Spalte nicht
+aufnehmen kann, wird abgelehnt, bevor irgendetwas gesetzt wird, und wartet
+auf den Worker, wie sie es ohne die Vorhersage täte. Nur die Seiten, die von
+den gezeigten abweichen, werden neu gemalt, sodass das Layout des Workers
+für denselben Text nichts malt. Ein Einfügen oder ein Ablegen wird auf
+dieselbe Weise im Voraus gesetzt.
+
+Eine Taste wartet auf den Worker:
+
+- solange die Seiten dem Text hinterherhinken, eine neue Gestaltung gesetzt
+  wird oder Schriften geladen werden (ein Zeichen, das kein Text zuvor
+  hatte);
+- wenn die Vorhersage sie ablehnt, aus einem dieser Gründe.
+
+<table>
+  <thead>
+    <tr>
+      <th><code>refused</code></th>
+      <th>Die Änderung</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>'edit'</code></td>
+      <td>Liegt im Front Matter oder enthält einen Wagenrücklauf</td>
+    </tr>
+    <tr>
+      <td><code>'paragraph'</code></td>
+      <td>Liegt nicht innerhalb eines Absatzes, Listenpunkts oder Zitats des Flusses des Dokuments</td>
+    </tr>
+    <tr>
+      <td><code>'lever'</code></td>
+      <td>Liegt in einem Absatz, der eine Zeile länger oder kürzer gesetzt wurde, um seine Spalte auszugleichen, und dieser Absatz kommt für sich gesetzt nicht so heraus, wie das Dokument ihn hat, oder gewinnt oder verliert die Zeile nach der Änderung nicht mehr; oder sie liegt in einem anderen Absatz und ändert, ob dieser Absatz die Zeile aufnehmen kann, die seine Spalte von ihm verlangen darf. Der Build kann einen Hebel verschieben, also wartet die Taste auf ihn</td>
+    </tr>
+    <tr>
+      <td><code>'alone'</code></td>
+      <td>Liegt in einem Absatz, der nicht für sich so herauskommt, wie das Dokument ihn hat: Er umfließt ein Bild, er steht in einem Rahmen einer zusammengesetzten Seite, sein Text hängt vom Rest des Kapitels ab</td>
+    </tr>
+    <tr>
+      <td><code>'structure'</code></td>
+      <td>Nach der Änderung ist der Text nicht mehr dieser eine Absatz (ein an seinem Anfang getipptes Zeichen, etwa <code>#</code> oder <code>-</code>), oder die Eingabetaste oder ein Verbinden steht in einer Liste, deren folgende Punkte neu nummeriert werden</td>
+    </tr>
+    <tr>
+      <td><code>'lines'</code></td>
+      <td>Gibt dem Absatz mehr oder weniger Zeilen oder Zeilen einer anderen Höhe</td>
+    </tr>
+    <tr>
+      <td><code>'column'</code></td>
+      <td>Ändert, wie eine Zeile endet, die eine Spalte beschließt, oder verschiebt den Aufruf einer Anmerkung in eine andere Spalte</td>
+    </tr>
+    <tr>
+      <td><code>'pages'</code></td>
+      <td>Ist die Eingabetaste oder ein Verbinden, das Zeilen in eine andere Spalte oder Seite schiebt oder welche von dort zurückholt oder das auf einer Seite mit einem Gleitobjekt, einer Anmerkung oder Nummern am Rand steht, wenn kein ganzer Build gemacht wird (<code>budget: 0</code>)</td>
+    </tr>
+    <tr>
+      <td><code>'budget'</code></td>
+      <td>Ist die Eingabetaste oder ein Verbinden, das seine Spalte nicht aufnehmen kann, in einem Kapitel, von dem nicht bekannt ist, ob sein ganzer Build in das Budget passt: Es wurde noch keiner gemessen, oder die letzten paar dauern, mal die Seiten des Kapitels, länger</td>
+    </tr>
+  </tbody>
+</table>
+
+Die Eingabetaste und ein Verbinden, die ihre Spalte nicht aufnehmen kann,
+werden mit dem ganzen Kapitel gebaut, wenn dieser Build in das Budget passt;
+ihr Grund ist also `'budget'`, wenn er nicht passt, und der der Spalte nur,
+wenn kein ganzer Build gemacht wird.
+
+Comic-Lettering und Tabellenzellen werden ebenfalls nicht im Voraus
+gesetzt.
+
+Solange die Seite ruht, bereitet der Editor auch den Absatz des Cursors vor
+(`ahead.edit` mit einer Änderung, die nichts ändert, dort, wo die Person
+den Cursor gesetzt hat, und nach jedem Layout), sodass die erste Taste dort
+kostet, was die Tasten danach kosten. Er fordert den Frame, der den
+Buchstaben einer Taste zeigen wird, an, bevor er den Buchstaben setzt,
+damit ein Frame, den der Bildschirm inzwischen beginnt, ihn malt.
+
+`ahead: false` schaltet all das ab: Jede Taste wartet auf ihr Layout.
+
+### Nur malen, was sich geändert hat
+
+Eine Vorhersage antwortet mit dem Dokument, mit den neuen Zeilen des
+Absatzes und den Bereichen der Seiten, die sich geändert haben
+(`paint: [{ pageIndex, box }]`, in Seitenkoordinaten). `setDocument` nimmt
+sie an: Die genannten Seiten werden in diesen Bereichen übermalt, auf dem
+Bild, das sie haben, und keine Seite wird verglichen. Eine Seite, die nach
+Bereich gemalt wird, ist Pixel für Pixel die ganz gemalte Seite.
+
+Ein Host mit eigener Schleife verwendet dieselben Teile:
+
+```js
+import { createLayoutAhead } from 'postext';
+
+const ahead = createLayoutAhead({ content: { editing: true }, config }); // der Inhalt des Builds, ohne sein Markdown
+let shown = markdown; // der Text, den die Seiten zeigen
+
+viewer.on('edit', async (e) => {
+  const before = markdown;
+  const done = applyEdit(markdown, e);
+  if (!done) return;
+  markdown = done.markdown;
+  if (shown === before && done.edits.length === 1) {
+    const [{ start, end, text }] = done.edits;
+    const guess = ahead.edit(viewer.document, before, { start, end, text });
+    if (guess.document) {
+      shown = markdown;
+      viewer.setDocument(guess.document, { markdown, caret: done.selection, paint: guess.paint });
+    }
+  }
+  if (shown !== markdown) viewer.setPendingSelection(done.selection);
+  const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
+  if (markdown !== done.markdown) return; // eine spätere Änderung hat ihr eigenes Layout unterwegs
+  shown = markdown;
+  viewer.setDocument(doc, { markdown, caret: done.selection }); // der Build bestätigt die Vorhersage oder zeigt die Änderung
+});
+```
+
+`createLayoutAhead({ content, config, cache, budget })` nimmt den Inhalt,
+den der Build bekommt, ohne sein Markdown (die Ressourcen, die Fortsetzung,
+das Bearbeitungslayout), und die Gestaltung; erzeugen Sie eine neue, wenn
+sich eines davon ändert. `budget` ist die Zeit in Millisekunden, die die
+Eingabetaste und ein Verbinden für einen Build des ganzen Kapitels im Thread
+der Seite aufwenden dürfen (14 als Vorgabe; 0 nie). Senken Sie den Wert auf
+einem langsamen Gerät oder dort, wo die Webseite im Frame einer Taste andere
+Arbeit hat. Die ersten ganzen Builds werden gemessen, wenn eine Änderung,
+die nichts ändert, den Absatz des Cursors vorbereitet; rufen Sie sie also
+auf, während die Seite ruht.
+`ahead.edit(document, markdown, { start, end, text })` nimmt das aus
+`markdown` gesetzte Dokument und eine Änderung daran und antwortet mit
+`{ document, markdown, paint }` oder `{ document: null, refused }`, mit
+`whole: true`, wenn das Kapitel ganz gebaut wurde. Das zurückgegebene
+Dokument teilt jede Seite, jeden Block und jede Zeile, die die Änderung
+nicht verschoben hat. `ahead.declines(document, markdown, edit)` antwortet
+mit dem Grund, aus dem die Änderung abgelehnt würde, wenn das Dokument
+allein ihn verrät, ohne etwas zu setzen, oder mit `undefined`: Ein Host, der
+vor dem Layout einer Taste einen Frame anfordert, fordert für eine Taste,
+die auf den Build wartet, keinen an, denn ein Frame, der unterwegs ist, hält
+die Antwort des Workers zurück.
+
+## Speichern
+
+Der Editor hält den Text und meldet jede Änderung; ihn zu speichern ist
+Sache des Hosts.
+
+- `change` kommt in der Task der Taste selbst, vor dem Layout, mit dem
+  neuen `markdown`, der `selection`, dem `inputType` und der `map` von den
+  alten Offsets zu den neuen. Hier wird der Text aufbewahrt, und hier
+  trägt der Host seine eigenen Offsets (Kommentare, Zeichen, andere Cursor)
+  mit `mapOffset` mit.
+- `layout` kommt, wenn ein Layout den Text eingeholt hat und die Seiten ihn
+  zeigen. Eine im Voraus gesetzte Taste steht schon davor auf den Seiten;
+  ihr `layout` kommt mit dem Layout des Workers, das sie bestätigt. Hier
+  schreibt der Host, was er auf seine eigene Seite schreibt.
+
+```js
+import { mapOffset } from 'postext/annotate';
+
+let timer = 0;
+editor.on('change', ({ markdown, map }) => {
+  comments.forEach((c) => { c.start = mapOffset(map, c.start); c.end = mapOffset(map, c.end); }); // die Datensätze des Hosts
+  clearTimeout(timer);
+  timer = setTimeout(() => api.saveChapter(chapterId, markdown), 800); // die eigene API des Hosts
+});
+
+editor.on('layout', ({ markdown }) => {
+  status.textContent = `${count(markdown)} Wörter`; // mit den Seiten geschrieben, in ihrem Frame
+});
+```
+
+Ein Schreiben in das eigene DOM des Hosts bei `change` kostet einen Teil
+eines Frames: Das Schreiben fordert vom Browser einen Frame an, und der
+Frame, der die Seiten malt, wartet dann auf den nächsten Takt des
+Bildschirms. In einem 4-seitigen Kapitel, mit einem Wortzähler, der bei
+`change` geschrieben wird, werden die Eingabetaste und die Rücktaste, die
+verbindet, im Median in 13,9 ms und 13,2 ms gemalt, gegenüber 6,7 ms und
+6,0 ms auf einer Seite, die ruhig bleibt ([Zeiten](#zeiten)). Bei `layout`
+geschrieben, kostet der Zähler nichts. Das gilt für alles, was der Host bei
+`change` aktualisiert: einen Zähler, ein Zeichen für nicht gespeicherten
+Text, den State eines Frameworks, der rendert. Bewahren Sie den Text bei
+`change` auf und zeichnen Sie bei `layout`.
+
+`editor.markdown` ist der Text zu jedem Zeitpunkt; ein Host, der beim
+Verlassen der Seite speichert, liest ihn dort. `settled()` wartet auf die
+Seiten, für einen Host, der ein Bild von ihnen macht oder exportiert, was
+sie zeigen.
+
+Für einen Speicher, der Zeichen über Anker statt über Offsets führt, siehe
+[Anker und Änderungen](/de/docs/integration-anchors).
+
+## Kapitel eines Buchs
+
+Ein Editor hält ein Kapitel. Ein Buch ist beim Host ein Markdown pro
+Kapitel ([Bücher laden](/de/docs/integration-books#kapitel-eines-buchs)),
+und der Editor zeigt das Kapitel, an dem geschrieben wird:
+
+- Um ein anderes Kapitel zu öffnen, `setMarkdown(next)` (der Verlauf
+  beginnt neu) und `setConfig`, wenn das Kapitel eine andere Gestaltung
+  hat; oder `destroy()` auf dem Editor und einen neuen erzeugen.
+- Setzen Sie das Kapitel und nicht das ganze Buch. Die Zeit, die eine Taste
+  braucht, wächst mit der Länge des Kapitels (siehe [Zeiten](#zeiten)).
+- Ein Kapitel, das innerhalb seines Buchs gesetzt wird, setzt die
+  Nummerierung der Kapitel davor fort und listet das Inhaltsverzeichnis des
+  Buchs. Der eigene Worker des Editors setzt nur das Markdown. Für den Rest
+  geben Sie ein `layout` an, das ihn zum Inhalt hinzufügt:
+
+```js
+import { createLayoutWorker } from 'postext/worker';
+
+const worker = createLayoutWorker();
+await worker.prepareFonts({ markdown, editing: true }, config, fonts); // mit layout lädt der Host die Schriften
+
+const editor = await createPageEditor(el, {
+  markdown,
+  config,
+  layout: (content, config) => worker.build({ ...content, continuation, outline }, config, { tapesKey: chapterId }),
+});
+```
+
+`continuation` kommt aus den Kapiteln davor (`continuationAfter` aus
+`postext`, verkettet), und `outline` ist die des Buchs. Übergeben Sie die
+`outline`: Ohne sie leitet der Build das Inhaltsverzeichnis aus dem Kapitel
+selbst ab und zahlt dafür bei jeder Taste einen Durchgang (4 Durchgänge
+gegenüber 3 in einem achtseitigen Kapitel des Leitfadens).
+
+## Zeiten
+
+Gemessen in Chrome 158 auf einem Apple M4, mit den Prüfungen des Repositorys
+(`packages/postext-viewer/e2e`).
+
+<table>
+  <thead>
+    <tr>
+      <th>Was</th>
+      <th>Zeit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument</code> bei einem Kapitel mit 27 Seiten, von denen sich eine geändert hat, ohne das Malen</td>
+      <td>0,7 ms</td>
+    </tr>
+    <tr>
+      <td>Die geänderte Seite malen</td>
+      <td>1,1 ms</td>
+    </tr>
+    <tr>
+      <td>27 ganze Seiten vergleichen, für einen Host, der ganze Dokumente baut</td>
+      <td>3,0 ms</td>
+    </tr>
+    <tr>
+      <td>Layout auf dem Worker nach einer Taste, ein Kapitel mit 5 Seiten und 11.000 Zeichen</td>
+      <td>20 ms</td>
+    </tr>
+    <tr>
+      <td>Dasselbe bei einem Kapitel mit 7 Seiten</td>
+      <td>19 bis 32 ms</td>
+    </tr>
+    <tr>
+      <td>Dasselbe bei einem Kapitel mit 39 Seiten</td>
+      <td>83 bis 110 ms</td>
+    </tr>
+    <tr>
+      <td>Der Seiteneditor, von der Eingabetaste mitten in einem Absatz bis zu dem Frame, der die beiden Absätze zeigt, und von der Rücktaste, die sie wieder verbindet, in einem Kapitel mit 4 Seiten, wenn beide auf den Worker warten</td>
+      <td>6,7 ms und 6,0 ms im Median</td>
+    </tr>
+    <tr>
+      <td>Dieselben zwei Tasten in einem Kapitel mit 27 Seiten</td>
+      <td>25,1 ms und 23,8 ms im Median</td>
+    </tr>
+    <tr>
+      <td>Dieselben zwei Tasten in einem Kapitel mit 6 Seiten und einem Kasten über alle Spalten</td>
+      <td>11,2 ms und 10,5 ms im Median</td>
+    </tr>
+    <tr>
+      <td>Dieselben zwei Tasten im Kapitel mit 4 Seiten, auf einer Webseite, die bei jeder Bildwiederholung einen Frame anfordert</td>
+      <td>28,0 ms und 24,0 ms im Median</td>
+    </tr>
+    <tr>
+      <td>Der Seiteneditor, die Eingabetaste und die Rücktaste, die die beiden Absätze wieder verbindet, mit dem vorgegebenen Budget im Voraus gesetzt, im Kapitel mit 7 Seiten (je 60 an fünf Stellen, davon 58 und 57 im Voraus gesetzt), von der Taste bis zu den gemalten Seiten</td>
+      <td>21,9 ms und 24,0 ms im Median, 38,8 ms und 34,1 ms im 95. Perzentil (28,4 und 28,7, 41,7 und 35,1, wenn jede auf den Worker wartet)</td>
+    </tr>
+    <tr>
+      <td>Dieselben zwei Tasten in einem Kapitel des Leitfadens mit 4 Seiten, auf zusammengesetzten Seiten gesetzt (27 und 33 von 40 im Voraus gesetzt)</td>
+      <td>23,6 ms und 22,3 ms im Median (30,8 und 28,5, wenn jede auf den Worker wartet)</td>
+    </tr>
+    <tr>
+      <td>Dieselben zwei Tasten in einem Beitrag aus fünf zusammengesetzten Seiten, dessen ganzer Build das Budget überschreitet: Jede wartet auf den Worker</td>
+      <td>36,9 ms und 40,1 ms im Median (38,2 und 38,0 ohne Vorhersage)</td>
+    </tr>
+    <tr>
+      <td>Der Seiteneditor, von einer Taste bis zu dem Frame, der ihren Buchstaben zeigt, in einem Kapitel mit 27 Seiten: die im Voraus gesetzten Tasten (194 von 200)</td>
+      <td>8,3 ms im Median, 15,9 ms im 95. Perzentil</td>
+    </tr>
+    <tr>
+      <td>Dasselbe für die Tasten, die auf den Worker gewartet haben (6 von 200)</td>
+      <td>32,4 ms im Median, 59,8 ms im 95. Perzentil</td>
+    </tr>
+    <tr>
+      <td>Dasselbe für jede Taste mit <code>ahead: false</code></td>
+      <td>22,5 ms im Median, 37,9 ms im 95. Perzentil</td>
+    </tr>
+    <tr>
+      <td>Der Seiteneditor, von einer Taste bis zu dem Frame, der ihren Buchstaben zeigt, in einem Beitrag aus fünf zusammengesetzten Seiten (jede Taste wartet auf den Worker)</td>
+      <td>27,9 ms im Median, 41,6 ms im 95. Perzentil</td>
+    </tr>
+  </tbody>
+</table>
+
+Die letzten vier Zeilen sind 200 Zeichen, mit fünfzehn pro Sekunde und
+echten Tastenereignissen getippt, auf einem Bildschirm mit 60 Hz: Keines
+ging verloren, und kein Frame zeigte den Cursor abseits des zuletzt
+getippten Buchstabens.
+
+Die Kapitel sind Kapitel der Schaubücher und des Leitfadens: Das Kapitel
+mit 27 Seiten ist eines des englischen *Dream of the Red Chamber*, die
+Kapitel mit 4 und 6 Seiten stammen aus der spanischen Ausgabe von
+*Señales 2020*, das Kapitel mit 5 Seiten ist das erste des Leitfadens und
+das mit 7 Seiten sein Kapitel über das Setzen der Zeile (das Kapitel mit 39
+Seiten ist dieser Text fünfmal hintereinander). Die zusammengesetzten
+Seiten sind der Zeitschriftenbeitrag des Kochbuchs, durch Rahmen geführt.
+`node e2e/keys.mjs` in `packages/postext-viewer` wiederholt die Messungen
+der Tasten.
+
+Ein Host, der die Änderungen selbst anwendet, hat zwischen einer Taste und
+ihrem Buchstaben ein Layout des Kapitels: ein oder zwei Frames bei 60 Hz in
+einem Kapitel gewöhnlicher Länge, mehr in einem sehr langen. Der
+Seiteneditor verkürzt das für die Tasten, die ihren Absatz auf denselben
+Zeilen lassen, und das sind die meisten. Er setzt den Absatz mit
+`createLayoutAhead` aus `postext` im Thread der Seite, malt dessen Bereich,
+und das Layout des Workers bestätigt es. Eine Taste, die eine Zeile
+hinzufügt oder wegnimmt, und eine Taste in einer Überschrift warten auf den
+Worker. Ein Absatz, den die Engine eine Zeile länger oder kürzer gesetzt
+hat, um seine Spalte auszugleichen, wird mit dieser Zeile im Voraus gesetzt
+und wartet auf den Worker, sobald er sie nicht mehr hält. Setzen Sie in
+beiden Fällen das Kapitel, an dem geschrieben wird, und nicht das ganze
+Buch, und geben Sie den Builds des Workers einen `tapesKey`, damit er jeden
+vom vorigen aus beginnt.
+
+Die Eingabetaste und die Taste, die zwei Absätze verbindet, werden in ihrer
+Spalte im Voraus gesetzt oder durch einen Build des ganzen Kapitels im
+Thread der Seite, wenn dieser Build in das Budget passt. Dieser Build dauert
+etwa so lange wie der des Workers und spart den Weg zum Worker und zurück.
+In einem Kapitel, dessen Build länger dauert, warten sie auf den Worker.
+
+Wartet eine Taste auf den Worker, hängt die Dauer davon ab, was die Webseite
+sonst noch tut. Nach einer Taste hält Chrome die Antwort eines Workers
+zurück, bis der nächste Frame fertig ist, wenn die Seite bei jeder
+Bildwiederholung einen Frame anfordert, wie es eine Schleife mit
+`requestAnimationFrame` oder eine laufende CSS-Animation tut. Das Layout
+wird dann einen Frame später gemalt: 28 ms gegenüber 7 ms in der Tabelle.
+Halten Sie die Seite ruhig, während jemand schreibt. Deshalb blinkt der
+Cursor des Betrachters über einen Timer und trägt die Klasse `pv-off`,
+solange er nicht gezeichnet wird.
+
+Auch ein Schreiben in das eigene DOM der Webseite im Ereignis `change`
+kostet einen Teil eines Frames: Mit einem Wortzähler, der dort geschrieben
+wird, werden die beiden Tasten im 4-seitigen Kapitel in 13,9 ms und
+13,2 ms gemalt. Im Ereignis `layout` geschrieben, das mit den Seiten kommt,
+wird der Zähler in deren Frame gemalt, und die Tasten brauchen so lange wie
+auf einer ruhigen Seite.
+
+Nach der Eingabetaste oder der Taste, die verbindet, in einem langen Kapitel
+setzt der Worker dieses von der Seite vor der Taste bis zur ersten Seite,
+die so herauskommt, wie sie war, und übernimmt die folgenden aus dem Layout
+davor. Im Kapitel mit 27 Seiten sind die beiden Tasten nach einem Fünftel
+des Kapitels in 21,3 ms gemalt, in der Mitte in 31,8 ms und nach vier
+Fünfteln in 22,5 ms.
+
+Womit eine ganze Anwendung bei diesen Zahlen rechnen sollte, steht unter
+[Produktion](/de/docs/integration-production#leistung).
+
+## In den Rezepten
+
+- [Schreiben auf der Seite](/de/cookbook/writing-on-the-page): ein Seiteneditor mit der Werkzeugleiste eines Hosts.
+- [Zwei Cursor auf einer Seite](/de/cookbook/two-carets-on-one-page): der Cursor einer Mitautorin, durch jede Änderung getragen, mit `setMarkdown(next, { history: 'keep' })`.
+- [Änderungen der Seite ins eigene Modell übernehmen](/de/cookbook/edits-into-your-own-model): die Änderungen des Betrachters, angewendet auf ein Modell des Hosts, ohne den Seiteneditor.

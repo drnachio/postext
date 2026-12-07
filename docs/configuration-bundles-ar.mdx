@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'حزم .postext',
   description: 'فتح ملفات .postext وإخراجها ورسمها وإنشاؤها من الشيفرة، والحزم الثنائية اللغة، وملفات الإصدارات القديمة، والواجهة البرمجية منخفضة المستوى',
   lang: 'ar',
-  lastUpdated: '2026-11-27',
+  lastUpdated: '2026-12-07',
   readingTime: '27 دقيقة',
   order: 24,
   parent: 'configuration',
@@ -261,7 +261,7 @@ const { bytes, manifest, warnings } = await createBundle({
 - شكل `.woff` (لا يستطيع مُخرِج PDF تضمينه)
 - عائلة معلَّمة بـ`redistributable: false` (وإذا ذكرت `fallback` بقي مدخلها في `fonts` بهذا الاسم من دون ملفات؛ منذ postext 1.42)
 
-في المتصفح، سلّم `bytes` إلى رابط تنزيل: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. وفي Node، اكتبها بـ`fs.writeFile`. لا يحتاج `createBundle` ولا `openBundle` إلى DOM. تستخدم ملفات التوزيع (dists) مسارات وحدات بلا امتداد، لذا تحتاج تحت Node المجرّد، دون أداة تجميع (bundler)، إلى خطاف حلّ (resolve hook). ويعرض الملف `docs/examples/open-bundle/build-sample.mjs` في المستودع خطافًا كهذا في بضعة أسطر.
+في المتصفح، سلّم `bytes` إلى رابط تنزيل: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. وفي Node، اكتبها بـ`fs.writeFile`. لا يحتاج `createBundle` ولا `openBundle` إلى DOM. يستورد Node المجرّد ملفات التوزيع (dists) كما هي، دون أداة تجميع (bundler) ولا خطاف حلّ (resolve hook)، إذ تنتهي مسارات وحداتها بـ`.js` منذ postext 1.52. ويبني الملف `docs/examples/open-bundle/build-sample.mjs` في المستودع حزمةً بهذه الطريقة.
 
 ### الحزم الثنائية اللغة
 

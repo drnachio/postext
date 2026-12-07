@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Paquets .postext',
   description: "Com s'obren, es maqueten, es renderitzen i es creen fitxers .postext des del codi; com funcionen els paquets bilingües; com es llegeixen els fitxers de versions anteriors, i l'API de baix nivell",
   lang: 'ca',
-  lastUpdated: '2026-11-27',
+  lastUpdated: '2026-12-07',
   readingTime: '30 min',
   order: 24,
   parent: 'configuration',
@@ -260,7 +260,7 @@ Retorna els `bytes` del fitxer, el `manifest` escrit com a `preset.json`, tots e
 - una variant `.woff` (el backend PDF no la pot incrustar)
 - una família marcada `redistributable: false` (si indica un `fallback`, la seva entrada de `fonts` es queda, amb aquest nom i sense fitxers; des de postext 1.42)
 
-Al navegador, passa `bytes` a un enllaç de baixada: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. A Node, escriu-los amb `fs.writeFile`. `createBundle` i `openBundle` no necessiten DOM. Les distribucions compilades fan servir rutes de mòdul sense extensió, de manera que amb Node sol, sense empaquetador, necessiten un *hook* de resolució. El fitxer `docs/examples/open-bundle/build-sample.mjs` del repositori en mostra un en poques línies.
+Al navegador, passa `bytes` a un enllaç de baixada: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. A Node, escriu-los amb `fs.writeFile`. `createBundle` i `openBundle` no necessiten DOM. Node sol importa les distribucions compilades tal com són, sense empaquetador ni *hook* de resolució (les seves rutes de mòdul acaben en `.js` des de postext 1.52). El fitxer `docs/examples/open-bundle/build-sample.mjs` del repositori crea un bundle així.
 
 ### Paquets bilingües
 

@@ -1,0 +1,443 @@
+{/* docs/integration-quick-start-zh.mdx */}
+
+export const metadata = {
+  title: '集成：快速上手',
+  sidebarTitle: '快速上手',
+  description: '从一个空项目到postext-viewer中排好的页面：从npm、JSR或esm.sh安装，绘制之前加载字体和图片，把选区变成高亮，用textAnchor把它存成锚点并用resolveAnchor再次找到它；分别用纯JavaScript、React和其他框架实现，并说明样式和内容安全策略',
+  lang: 'zh',
+  lastUpdated: '2026-12-07',
+  readingTime: '13分钟',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "本页写给开发者。它从头搭起一个小例子。一章文字排成页面，显示在网页里。有人选中几个词，按下按钮，这几个词就加上一道彩色标记。例子把标记保存下来，文字改过之后仍能找到它的那几个词。最后用React和其他网页框架把同一个例子再写一遍。",
+};
+
+# 快速上手
+
+**一章Markdown排成页面显示出来，有人在页面上加一道高亮，宿主系统把它存进自己的数据库。**
+
+本页的例子依次做四件事：排出一章，在`postext-viewer`中显示页面，把选区变成高亮，并保存这道高亮，让它在后来的文字版本中再次找到自己的词。它用到的每个名称都在`postext` 1.112.0和`postext-viewer` 0.10.0中。
+
+## 安装
+
+两个包都在npm和JSR上，代码和版本号都相同。`postext`排版文字并回答关于页面的问题；`postext-viewer`显示页面并报告人在上面做了什么。查看器把`postext`列为peer依赖，所以两个都要安装。
+
+```sh
+npm install postext postext-viewer
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>包</th>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>排版引擎</td>
+      <td><code>postext</code></td>
+      <td><code>@postext/postext</code></td>
+    </tr>
+    <tr>
+      <td>查看器</td>
+      <td><code>postext-viewer</code></td>
+      <td><code>@postext/viewer</code></td>
+    </tr>
+  </tbody>
+</table>
+
+```sh
+deno add jsr:@postext/postext jsr:@postext/viewer   # Deno
+pnpm add jsr:@postext/postext jsr:@postext/viewer   # pnpm 10.9及以上
+```
+
+从JSR安装时，导入名就是JSR上的名称：`postext/annotate`变为`@postext/postext/annotate`，`postext-viewer/react`变为`@postext/viewer/react`。这些页面中的示例使用npm上的名称。样式表文件`postext-viewer/styles.css`只在npm上提供；查看器会自己添加同样的样式（见[样式与内容安全策略](#样式与内容安全策略)）。
+
+引擎在模块的每一份副本中各自保存一些状态：注册用于绘制的图片、见过的字体、测量缓存。宿主系统和查看器必须使用同一份副本。`npx jsr add`和`bunx jsr add`会以第二个名称（`@jsr/postext__postext`）安装`@postext/postext`，而查看器导入的是这个名称，于是就有了两份副本。用npm和Bun时，请安装npm上的包；Deno和pnpm从JSR只安装一份副本。
+
+不用打包工具时，从esm.sh导入模块。固定两个版本，并用`?deps=`把查看器所用的引擎也固定到同一个版本，这样页面只加载一份副本：
+
+```js
+import { buildDocument } from 'https://esm.sh/postext@1.112.0';
+import { textAnchor, resolveAnchor } from 'https://esm.sh/postext@1.112.0/annotate';
+import { createViewer } from 'https://esm.sh/postext-viewer@0.10.0?deps=postext@1.112.0';
+```
+
+## 显示页面
+
+页面需要一个有高度的容器，以及设计中指定的字体。这个例子的正文用EB Garamond，标题保留引擎默认的标题字体Open Sans；两者都来自Google Fonts。
+
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@600;700&display=swap">
+
+<div id="pages" style="height: 80vh"></div>
+<button id="highlight" disabled>高亮</button>
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+
+const config = {
+  page: { width: { value: 120, unit: 'mm' }, height: { value: 170, unit: 'mm' } },
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 11, unit: 'pt' }, lineHeight: { value: 15, unit: 'pt' } },
+};
+
+// Postext用浏览器已经加载的字体测量文字。
+await Promise.all([
+  document.fonts.load('16px "EB Garamond"'),
+  document.fonts.load('italic 16px "EB Garamond"'),
+  document.fonts.load('bold 16px "Open Sans"'),
+]);
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+```
+
+`buildDocument`排版文字并返回文档：它的页面、页上的每一行，以及每一行来自Markdown的哪些偏移量。`createViewer`在一个滚动的纵列里显示页面，宽度适应容器（`zoom: 'fit-width'`）。它只绘制可见的页面和两侧各两页，所以一本长书也只占几页的canvas。
+
+除了文档，还要把`markdown`交给查看器。查看器从中读出选中的文字，在其中找出双击处的词，并在复制时把它放进剪贴板。
+
+### 绘制之前的字体和图片
+
+排版用运行时浏览器已经加载的字体测量每个词。还在加载中的字体会按后备字体测量，页面就按这种后备字体断行。请先加载字体。
+
+上面的例子用`document.fonts.load`逐一指定字体，这些页面中的CodePen也是这样做的。`postext`中的`prepareFonts({ markdown }, config)`对设置和文字要求的每种字体都做同样的事（正文、标题、列表、书眉，每种字重和倾斜），`buildDocumentWithFonts(content, config, options)`则准备好字体，排版文字，如果排出的页面用到了尚未加载的字体，就再排一遍：
+
+```js
+import { buildDocumentWithFonts } from 'postext';
+
+const doc = await buildDocumentWithFonts({ markdown }, config);
+```
+
+图片是用宿主系统按资源所指的`fileId`注册的图像绘制的。排版从资源中读出图片的尺寸，不需要图像；绘制则需要，没有图像时就在原处画一个标着“Image”的灰框。请在查看器绘制之前注册每张图片：
+
+```js
+import { registerResourceImage } from 'postext';
+
+const bytes = await (await fetch('/media/hive.jpg')).blob();
+registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // 资源的bitmap.fileId
+```
+
+页面绘制之后才到的图片或字体，需要调用`viewer.repaint()`。排版之后才到的字体，需要重新排版并调用`viewer.setDocument(doc, { markdown })`。[加载图书](/zh/docs/integration-books#字体与图片)把这件事完整讲了一遍：页面没有声明的字体文件、自带字体和图片的文件包，以及排版worker中的字体。
+
+<CodePenExample name="viewer-basics" title="Postext · 可嵌入的页面查看器" description="用postext-viewer在页面上选中文字，添加高亮或附注，并列出它们。" height={640} />
+
+## 从选区到标记
+
+查看器把选区报告为Markdown中的一个范围`{ start, end }`。偏移量按排出这份文档的字符串计算UTF-16码元，计入front matter。从查看器读出的范围可以用`markdown.slice(start, end)`从Markdown中截取出来。
+
+```js
+let selected = null;
+const button = document.getElementById('highlight');
+
+viewer.on('selectionchange', ({ range, text }) => {
+  selected = range; // 什么都没选中时为null
+  button.disabled = !range;
+});
+
+let marks = [];
+
+button.addEventListener('click', () => {
+  if (!selected) return;
+  marks = [...marks, { id: crypto.randomUUID(), kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+`selectionchange`在拖动过程中不断触发，选区清除时再触发一次。`select`在完成一次选择时触发一次：松开指针、双击一个词、用Shift加方向键移动选区的终点。为每个选区打开一张表单的宿主系统监听`select`。
+
+标记写作`{ id, kind, range }`，可选`color`、`label`（附注小旗上的文字）或`text`（`replace`或`insert`的新文字）。种类有`highlight`、`underline`、`strike`、`replace`、`insert`、`note`和`box`。`setAnnotations`替换整个列表。`id`由宿主系统自己定：有人按下这个标记时，查看器把它交回来。
+
+```js
+viewer.on('annotationclick', ({ id }) => {
+  openRecord(id); // 宿主系统自己的代码
+});
+```
+
+每个标记也是Tab键顺序中的一个按钮，以它的种类和它的文字命名，在它上面按Enter或空格同样触发`annotationclick`。
+
+## 保存标记
+
+范围只对读出它的那份文字有效。作者改了它前面的一句话，它的偏移量就指向别的词了。请改存锚点：范围、它覆盖的词，以及两侧各最多32个字符。
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+button.addEventListener('click', async () => {
+  if (!selected) return;
+  const anchor = textAnchor(markdown, selected);
+  // { start, end, text: 'hives at dawn', before: '…', after: '…' }
+  const saved = await api.saveHighlight({ chapterId, anchor }); // 宿主系统自己的API
+  marks = [...marks, { id: saved.id, kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+再次打开这一章时（可能已经是后来的版本），在当前的Markdown中查找每个锚点：
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const records = await api.listHighlights(chapterId); // 宿主系统自己的API
+const lost = [];
+marks = [];
+for (const record of records) {
+  const found = resolveAnchor(markdown, record.anchor);
+  if (found.status === 'exact' || found.status === 'moved') {
+    marks.push({ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } });
+  } else {
+    lost.push({ record, found }); // 'ambiguous'（附candidates）或'orphaned'
+  }
+}
+viewer.setAnnotations(marks);
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>状态</th>
+      <th>含义</th>
+      <th>宿主系统</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>文字还在原处。</td>
+      <td>显示标记。</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>文字到了别处，在唯一一个与上下文相符的位置。</td>
+      <td>显示标记，也可以存下新的偏移量。</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>文字在几个位置都相符，上下文无法区分它们。<code>candidates</code>列出这些位置。</td>
+      <td>询问用户，或者显示记录但不画标记。</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>文字已经不在了。</td>
+      <td>显示记录但不画标记。</td>
+    </tr>
+  </tbody>
+</table>
+
+一本书每章一个Markdown文件，偏移量按其中一个文件计算，所以宿主系统在每个锚点旁边存下章节。宿主系统自己修改文字时，`applyEdits`写入修改，并连带移动其他每个锚点。[锚点与修改](/zh/docs/integration-anchors)讲了这两件事，还给出一个存储结构。
+
+## React
+
+`postext-viewer/react`以组件的形式提供查看器。它的属性就是查看器的选项，事件则是名为`onSelect`、`onSelectionChange`、`onAnnotationClick`等的属性。`document`、`markdown`、`annotations`和`selection`变化时会应用到正在运行的查看器上；处理函数在每次渲染时都可以是新的函数。
+
+```jsx
+import { useEffect, useState } from 'react';
+import { buildDocumentWithFonts } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+import { PostextViewer } from 'postext-viewer/react';
+
+function marksFrom(markdown, records) {
+  return records.flatMap((record) => {
+    const found = resolveAnchor(markdown, record.anchor);
+    return found.status === 'exact' || found.status === 'moved'
+      ? [{ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } }]
+      : [];
+  });
+}
+
+export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
+  const [doc, setDoc] = useState(null);
+  const [range, setRange] = useState(null);
+  const [marks, setMarks] = useState([]);
+
+  // 先加载字体，再排版。新的文字使旧的结果作废。
+  useEffect(() => {
+    let current = true;
+    buildDocumentWithFonts({ markdown }, config).then((next) => {
+      if (current) setDoc(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [markdown, config]);
+
+  useEffect(() => setMarks(marksFrom(markdown, records)), [markdown, records]);
+
+  async function highlight() {
+    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // 宿主系统自己的API
+    setMarks((list) => [...list, { id: saved.id, kind: 'highlight', range }]);
+    setRange(null);
+  }
+
+  if (!doc) return <p>正在排版页面…</p>;
+  return (
+    <>
+      <button disabled={!range} onClick={highlight}>高亮</button>
+      <PostextViewer
+        document={doc}
+        markdown={markdown}
+        annotations={marks}
+        selection={range}
+        onSelectionChange={(e) => setRange(e.range)}
+        style={{ height: '80vh' }}
+      />
+    </>
+  );
+}
+```
+
+组件在挂载时创建一次查看器，在卸载时销毁它。让`config`在两次渲染之间保持为同一个对象（常量、state或`useMemo`）：每次渲染给一个新对象，就会把这一章重新排一遍。组件上的`ref`就是查看器本身，带有`createViewer`返回值的每个方法（`goToPage`、`revealAnnotation`、`pageToClient`…）。
+
+`buildDocumentWithFonts`在页面的主线程上运行。章节很长，或者随着人打字不断变化时，请在worker中排版（见[在worker中排版](/zh/docs/integration-books#在worker中排版)）。
+
+## 其他框架
+
+查看器是纯JavaScript，只需要一个元素。在Vue、Svelte、Angular或任何其他框架中，在元素进入文档之后运行的那个钩子里创建它，通过它的方法把变化传给它，并在组件消失时运行的那个钩子里销毁它。`viewer.destroy()`移除它的元素、监听器和canvas。
+
+```vue
+<script setup>
+import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
+import { buildDocumentWithFonts } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const props = defineProps({ markdown: String, config: Object, marks: Array });
+const emit = defineEmits(['select']);
+const pages = useTemplateRef('pages');
+// 普通变量：查看器不是响应式状态。
+let viewer = null;
+
+onMounted(async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  if (!pages.value) return; // 排版期间组件已卸载
+  viewer = createViewer(pages.value, { document: doc, markdown: props.markdown, annotations: props.marks });
+  viewer.on('select', ({ range }) => emit('select', range));
+});
+
+watch(() => props.marks, (marks) => viewer?.setAnnotations(marks));
+watch(() => [props.markdown, props.config], async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  viewer?.setDocument(doc, { markdown: props.markdown });
+});
+
+onBeforeUnmount(() => {
+  viewer?.destroy();
+  viewer = null;
+});
+</script>
+
+<template>
+  <div ref="pages" style="height: 80vh"></div>
+</template>
+```
+
+同样的三步，按框架列出：
+
+<table>
+  <thead>
+    <tr>
+      <th>框架</th>
+      <th>在这里创建查看器</th>
+      <th>在这里销毁它</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Vue 3</td>
+      <td><code>onMounted</code></td>
+      <td><code>onBeforeUnmount</code></td>
+    </tr>
+    <tr>
+      <td>Svelte</td>
+      <td><code>onMount</code></td>
+      <td><code>onMount</code>返回的函数</td>
+    </tr>
+    <tr>
+      <td>Angular</td>
+      <td><code>ngAfterViewInit</code></td>
+      <td><code>ngOnDestroy</code></td>
+    </tr>
+    <tr>
+      <td>Web组件</td>
+      <td><code>connectedCallback</code></td>
+      <td><code>disconnectedCallback</code></td>
+    </tr>
+  </tbody>
+</table>
+
+不要把查看器放进框架的响应式状态。查看器通过事件而不是属性报告变化，所以给它套一层代理毫无用处。
+
+## 样式与内容安全策略
+
+第一次创建查看器时，它在文档里添加一个小样式表，放在一个`<style>`元素中。外观通过容器或任意祖先元素上的自定义属性设置：
+
+```css
+#pages {
+  --pv-background: #ecebe6;      /* 页面后面 */
+  --pv-selection: rgb(47 111 214 / .3);
+  --pv-focus: #2f6fd6;           /* 查看器和每个标记的焦点环 */
+}
+```
+
+属性和类的完整列表见[查看器参考](/zh/docs/integration-viewer-reference#样式)。
+
+内容安全策略拒绝内联样式的页面有两种做法：
+
+- 把策略的nonce交给查看器：`createViewer(el, { document: doc, markdown, nonce })`，`<style>`元素就会带上它；
+- 或者以文件形式加载样式表，并告诉查看器不要添加它：`import 'postext-viewer/styles.css'`（或用`<link>`引用它），同时设`injectStyles: false`。同样的文字也作为导出项`viewerStyles`提供，供自己写样式表的宿主系统使用。
+
+策略的其余部分取决于页面加载了什么：
+
+<table>
+  <thead>
+    <tr>
+      <th>内容</th>
+      <th>指令</th>
+      <th>原因</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>来自esm.sh的模块</td>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>引擎和查看器从那里导入。</td>
+    </tr>
+    <tr>
+      <td>从esm.sh或其他源启动的排版worker</td>
+      <td><code>worker-src blob:</code></td>
+      <td><code>createLayoutWorker</code>通过一个放在<code>blob:</code> URL里、只有一行的模块导入另一个源上的worker并启动它。</td>
+    </tr>
+    <tr>
+      <td>断行器</td>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>段落由一个WebAssembly模块断行。没有这条指令时由TypeScript断行器来做，断行结果相同。</td>
+    </tr>
+    <tr>
+      <td>网页字体</td>
+      <td><code>font-src</code>、<code>style-src</code></td>
+      <td>字体文件，以及声明它们的样式表，来自宿主系统提供它们的地方。</td>
+    </tr>
+  </tbody>
+</table>
+
+页面画在canvas元素上；Markdown中的文字从不以HTML的形式写进页面。
+
+## 下一步
+
+- 排出整本书、在人写作时保持排好的状态、让排版离开页面的主线程：[加载图书](/zh/docs/integration-books)。
+- 不用查看器，读出一个范围在页面上的位置，或一个点下面是什么：[页面上的文字](/zh/docs/integration-geometry)。
+- 设计保存评论的数据表，并把接受的修改写进文字：[锚点与修改](/zh/docs/integration-anchors)。
+- 每种标记，画在canvas上或输出为SVG：[批注标记](/zh/docs/integration-marks)。
+- 查看器的缩放、对页、宿主系统的图层、键盘和标签：[页面查看器](/zh/docs/integration-viewer)，每个选项和事件见[查看器参考](/zh/docs/integration-viewer-reference)。
+- 阅读应用的荧光笔和笔记本：[阅读应用和其他查看器](/zh/docs/integration-readers)。
+- 让人在页面上写字：[在页面上编辑](/zh/docs/integration-editing)和[页面编辑器](/zh/docs/integration-page-editor)。
+- 在服务器上生成页面图像、PDF和做检查：[服务器与流水线](/zh/docs/integration-server)。
+- 上线之前：[生产环境](/zh/docs/integration-production)。
+
+排版食谱为每一步都准备了可运行的版本，每个都有自己的CodePen：[页面查看器中的一本书](/zh/cookbook/book-in-a-page-viewer)、[把选区读成Markdown范围](/zh/cookbook/selection-as-markdown-range)和[从一组范围画出高亮](/zh/cookbook/highlights-from-ranges)。

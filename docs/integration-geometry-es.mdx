@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Integración: el texto en la página',
   sidebarTitle: 'El texto en la página',
-  description: 'rangeRects, caretRect, caretAt, wordAt, blockAt y wordRangeAt: dónde se pinta un rango del Markdown en las páginas maquetadas, y qué posición, palabra o bloque hay bajo un punto, en páginas justificadas, de derecha a izquierda, verticales y compuestas',
+  description: 'rangeRects, caretRect, caretAt, wordAt, blockAt y wordRangeAt: dónde se pinta un rango del Markdown en las páginas maquetadas y qué posición, palabra o bloque hay bajo un punto, en páginas justificadas, de derecha a izquierda, verticales y compuestas; los lugares del cursor en letras, chips, índices y bocadillos de cómic; los tipos TextRange, TextRect, CaretLine, CaretHit y BlockHit; los costes; y las piezas de postext/geometry con las que un sistema pinta su propio cursor (moveCaret, caretNear, caretLineRange)',
   lang: 'es',
-  lastUpdated: '2026-12-04',
-  readingTime: '8 min',
-  order: 57,
+  lastUpdated: '2026-12-07',
+  readingTime: '20 min',
+  order: 59,
   parent: 'integration',
-  plainSummary: "Esta página es para desarrolladores. Muestra cómo averiguar dónde se dibujan en una página unas palabras del texto, en forma de cajas sobre las que se puede pintar. También muestra el camino contrario: qué letra o qué palabra hay bajo el punto donde alguien ha hecho clic. Las dos cosas funcionan en páginas de derecha a izquierda, en columnas verticales y en marcos girados. Los números son posiciones en el texto Markdown, así que coinciden con lo que guarda el sistema.",
+  plainSummary: "Esta página es para desarrolladores. Muestra cómo averiguar dónde se dibujan en una página unas palabras del texto, en forma de cajas sobre las que se puede pintar. También muestra el camino contrario: qué letra o qué palabra hay bajo el punto donde alguien ha hecho clic. Las dos cosas funcionan en páginas de derecha a izquierda, en columnas verticales y en marcos girados. Los números son posiciones en el texto Markdown, así que coinciden con lo que guarda el sistema. La última parte muestra cómo un programa puede dibujar y mover su propio cursor de texto en las páginas.",
 };
 
 # El texto en la página
@@ -17,17 +17,22 @@ export const metadata = {
 **De un rango del Markdown a cajas en la página, y de un punto de la página de vuelta al Markdown.**
 
 Estas llamadas leen un documento maquetado (un `VDTDocument` de `buildDocument`
-o del [worker de maquetación](/es/docs/configuration-programmatic-usage)) y
-colocan el texto con el mismo código con el que lo pintan los renderizadores
-de canvas, HTML y PDF: espacios justificados, guiones añadidos a final de
-línea, líneas bidireccionales, páginas de derecha a izquierda y verticales,
-capitulares, títulos de bandas de apertura, marcos compuestos girados o
-escalados, bocadillos de cómic.
+o del [worker de maquetación](/es/docs/integration-books#maquetación-en-un-worker))
+y colocan el texto con el mismo código con el que lo pintan los
+renderizadores de canvas, HTML y PDF: espacios justificados, guiones
+añadidos a final de línea, líneas bidireccionales, páginas de derecha a
+izquierda y verticales, capitulares, títulos que pinta una banda de
+apertura, marcos compuestos girados o escalados, bocadillos de cómic. No
+maquetan nada ni cambian nada del documento.
 
 Dos unidades las recorren todas:
 
 - Las **posiciones** son índices UTF-16 en el archivo Markdown del capítulo, contando el frontmatter, igual que las cuentan `sourceAt` y cada `sourceStart` del VDT. Un rango es `{ start, end }`, con el final excluido.
 - Las **coordenadas** son px de página en el pliego, desde su esquina superior izquierda (el pliego incluye el sangrado cuando la página lleva marcas de corte). Multiplícalas por la escala a la que pintaste la página.
+
+Las seis llamadas de esta página están en la entrada principal
+(`import { rangeRects } from 'postext'`) y en `postext/geometry`, que añade
+las [piezas con las que se construyen](#las-piezas-de-debajo).
 
 ## Dónde cae un rango: `rangeRects`
 
@@ -39,13 +44,20 @@ const doc = buildDocument({ markdown }, config);
 
 const start = markdown.indexOf('the hives');
 const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
-// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+// [{ pageIndex: 0, blockId: 'block-1', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
 //    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
 ```
 
-Un rango da un trozo por cada tramo de línea: un rango que se parte entre dos
-líneas da dos trozos, y uno que cruza un salto de página, dos trozos en dos
-páginas. Cada trozo tiene:
+Un rango da un trozo por cada tramo de línea pintado de corrido: un rango
+que se parte entre dos líneas da dos trozos, y uno que cruza un salto de
+página, dos trozos en dos páginas. En una línea que mezcla direcciones (un
+nombre inglés en una frase árabe), el rango aparece como los trozos en los
+que se pintan sus caracteres, no como una sola barra desde su primer
+carácter hasta el último. Los trozos llegan en el orden de las páginas y,
+dentro de una página, en el orden del texto. Un rango invertido se pone del
+derecho; un rango vacío no da ningún trozo.
+
+Cada trozo tiene:
 
 <table>
   <thead>
@@ -61,7 +73,7 @@ páginas. Cada trozo tiene:
     </tr>
     <tr>
       <td><code>blockId</code></td>
-      <td>El bloque en el que está (un párrafo, un título, el bloque de una celda de tabla, un bocadillo).</td>
+      <td>El bloque en el que está: un párrafo, un encabezado, un elemento de lista, una línea de código, el id de un bocadillo en la rotulación de un cómic. Un título que pinta una banda de apertura da el id del bloque cuyo diseño lo dibuja, o <code>band&lt;n&gt;</code> (n es el índice de la página), que no nombra ningún bloque de <code>doc.blocks</code>.</td>
     </tr>
     <tr>
       <td><code>rect</code></td>
@@ -69,15 +81,15 @@ páginas. Cada trozo tiene:
     </tr>
     <tr>
       <td><code>quad</code></td>
-      <td>Sus cuatro esquinas en el orden de la propia línea (arriba a la izquierda, arriba a la derecha, abajo a la derecha, abajo a la izquierda según avanza la línea). En una página vertical o en un marco girado no es un rectángulo del pliego: dibuja el polígono.</td>
+      <td>Sus cuatro esquinas en el orden de la propia línea (arriba a la izquierda, arriba a la derecha, abajo a la derecha, abajo a la izquierda según avanza la línea). En una página vertical, en un marco girado o en un bocadillo inclinado no es un rectángulo del pliego: dibuja el polígono.</td>
     </tr>
     <tr>
       <td><code>baseline</code></td>
-      <td>La línea de base bajo el trozo, de su inicio a su final. Un subrayado la sigue.</td>
+      <td>La línea de base bajo el trozo, de su inicio a su final en el marco de la línea. Un subrayado la sigue.</td>
     </tr>
     <tr>
       <td><code>upright</code></td>
-      <td>Activo cuando <code>rect</code> coincide exactamente con el trozo.</td>
+      <td>Activo (a <code>true</code>) cuando <code>rect</code> coincide exactamente con el trozo.</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -103,58 +115,140 @@ for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
 
 <CodePenExample name="geometry-highlight" title="Postext · la palabra bajo un clic" description="Haz clic en una palabra de una página pintada con renderPageToCanvas: wordAt da su rango en el Markdown y rangeRects la resalta." height={560} />
 
-Los recuadros, las figuras y los demás bloques que no son texto corrido no
-dan trozos; un rango que los abarca da los trozos del texto que los rodea. El
-texto oculto bajo una banda de apertura (el título que repite la banda) se
-deja fuera, y los trozos los da el título de la banda.
+Qué da trozos y qué no:
+
+- El texto corrido da trozos: párrafos, encabezados, elementos de lista, citas, notas al pie, líneas de código, el texto dentro de un recuadro o de un ejercicio. La caja de un recuadro no da ningún trozo propio; los párrafos que contiene dan los suyos.
+- Un rango sobre el frontmatter, sobre el texto propio de un recurso (el pie de una figura, las celdas de una tabla) o sobre un capítulo que el documento no maqueta no da trozos. Un rango que abarca una figura o una fórmula da los trozos del texto que la rodea.
+- Un encabezado que pinta una banda de apertura conserva líneas invisibles bajo la banda. Esas se dejan fuera, y los trozos los da el título de la banda, en los caracteres que pinta la banda.
+- La rotulación de un cómic da trozos en el marco propio del bocadillo, girados e inclinados con él.
+- En la [maquetación de edición](/es/docs/integration-editing#lo-que-se-teclea-ocupa-un-sitio-la-maquetación-de-edición), los espacios tecleados más allá del final de una línea dan un trozo, y también una línea vacía que el rango atraviesa (de un espacio de ancho), igual que un editor muestra una línea vacía seleccionada.
 
 ## Un cursor: `caretRect`
 
-`caretRect(doc, offset)` da la línea de un cursor en el límite entre dos
-caracteres: `{ pageIndex, blockId, from, to }`, desde lo alto de la línea de
-texto hasta su pie, en el marco de la línea. En una página vertical el cursor
-cruza la columna. Devuelve `null` para una posición que no cae en ningún
-texto pintado.
+```js
+import { caretRect } from 'postext';
+
+const line = caretRect(doc, 41);
+// { pageIndex: 0, blockId: 'block-1', from: { x, y }, to: { x, y } }
+ctx.beginPath();
+ctx.moveTo(line.from.x, line.from.y);
+ctx.lineTo(line.to.x, line.to.y);
+ctx.stroke();
+```
+
+`caretRect(doc, offset, options)` da la línea de un cursor en el límite
+entre dos caracteres, como una `CaretLine`: `from` es lo alto de la línea de
+texto en su propio marco y `to`, su pie. En una página vertical el cursor
+cruza la columna; en un marco girado está girado. Devuelve `null` cuando las
+páginas no contienen texto del archivo en el que está la posición.
+
+Una posición donde no se pinta nada también tiene cursor:
+
+- Una posición entre dos bloques (la línea en blanco entre dos párrafos) va al bloque más cercano, al anterior en caso de empate.
+- Una posición dentro de las marcas con las que se escribe una caja (la línea que abre un ejercicio o un recuadro, la flecha de un par que hay que unir, la barra de un banco de palabras) va al extremo más cercano del texto anterior o del texto posterior, dentro de la caja. Nunca va a texto de fuera de la caja, por cerca que esté ese texto en el original.
+- Una posición en un encabezado que pinta una banda de apertura va al título de la banda, en el carácter. El número y la etiqueta que el diseño escribe junto al título no tienen cursor propio.
+- Una posición en el guion de un cómic se sitúa en el borde inicial del carácter pintado para ella en un bocadillo. Una posición del guion que no pinta ninguna letra (el nombre de quien habla, una línea `::panel`) va a la rotulación de ese cómic más cercana a ella, nunca a un párrafo junto a la tira.
+
+`options` admite las [opciones de capítulo](#capítulos-y-libros) y
+`affinity`.
+
+### Afinidad en un corte de línea
+
+Una posición puede estar en dos sitios. Donde una línea se corta en la
+posición, el final de una línea y el principio de la siguiente son la misma
+posición; donde gira la dirección del texto (el final de un tramo de
+izquierda a derecha, el principio del tramo de derecha a izquierda que le
+sigue), los dos lados se pintan separados. La `affinity` dice con qué lado
+se queda el cursor:
+
+- `'upstream'`: con el carácter anterior a la posición (el final de la línea).
+- `'downstream'`: con el carácter posterior (el principio de la línea siguiente).
+
+Sin `affinity`, `caretRect` responde con el final de la línea donde una
+línea se corta en la posición, y con el carácter posterior a la posición
+donde gira la dirección. Donde un párrafo sigue en la columna o la página
+siguiente, la posición posterior al último carácter de la columna se sitúa
+al final de la última línea de esa columna. `caretAt` responde con el lado
+que se pulsó, y `moveCaret` con el lado del que vino un movimiento, así que
+un sistema que conserva la `affinity` de cada cursor lo dibuja donde lo puso
+la persona:
+
+```js
+const hit = caretAt(doc, pageIndex, x, y);
+const line = caretRect(doc, hit.offset, { affinity: hit.affinity });
+```
 
 ## Qué hay bajo un punto: `caretAt`, `wordAt`, `blockAt`
 
 ```js
+import { caretAt, wordAt, blockAt } from 'postext';
+
 canvas.addEventListener('click', (e) => {
   const r = canvas.getBoundingClientRect();
   const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
   const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
 
   const hit = caretAt(doc, 0, x, y);
-  // { offset: 57, pageIndex: 0, blockId: 'b2' }, o null fuera del texto
+  // { offset: 54, pageIndex: 0, blockId: 'block-1', affinity: 'downstream' }, o null fuera del texto
   const word = wordAt(doc, 0, x, y, markdown);
-  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  // { start: 51, end: 58, pageIndex: 0, blockId: 'block-1' }: "lifting"
   const block = blockAt(doc, 0, x, y);
-  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' }: el rango entero del párrafo
+  // { start: 14, end: 78, pageIndex: 0, blockId: 'block-1' }: el rango entero del párrafo
 });
 ```
 
-- `caretAt` da el límite entre caracteres más cercano al punto, como un clic en un editor de texto. Busca la línea más cercana del bloque más cercano, de modo que un clic en el blanco entre dos líneas cae igualmente en una de ellas. En una página compuesta gana el marco pintado encima.
-- `wordAt` amplía esa posición a la palabra que la rodea, con `Intl.Segmenter` en el idioma del documento (palabras chinas y japonesas incluidas), y deja fuera las marcas de énfasis del Markdown en los bordes de la palabra. Recibe el Markdown, o una función `(chapter) => markdown` para el texto que una historia trae de otro capítulo.
-- `blockAt` da el bloque y su rango en el original: un párrafo para comentarlo entero.
-- `wordRangeAt(markdown, offset, { locale })` hace el paso de la palabra solo sobre el Markdown, sin página.
+- `caretAt(doc, pageIndex, x, y, options)` da el límite entre caracteres más cercano al punto, como un clic en un editor de texto, como un `CaretHit`. Busca la línea más cercana del bloque bajo el punto, de modo que un clic en el blanco entre dos líneas cae igualmente en una de ellas. En un margen responde `null`; sobre una imagen o una tabla responde con la posición de la directiva que la colocó, donde no se dibuja ningún cursor. `caretNear` da un lugar de cursor para cualquier punto (consulta [más abajo](#un-cursor-que-pinta-el-sistema)). En una página compuesta gana el marco pintado encima. `affinity` se pone en el texto corrido; falta en la rotulación de un cómic y en un título que pinta una banda.
+- `wordAt(doc, pageIndex, x, y, markdown, options)` amplía esa posición a la palabra que la rodea, con `Intl.Segmenter` en el idioma del documento (`config.locale`, u `options.locale`), palabras chinas y japonesas incluidas. La palabra se queda dentro del bloque alcanzado, y las marcas de énfasis del Markdown en sus bordes (`**`, `_`) se dejan fuera. Recibe el Markdown, o una función `(chapter) => markdown` para el texto que una historia trae de otro capítulo; responde `null` entre palabras o cuando la función da `undefined`.
+- `blockAt(doc, pageIndex, x, y, options)` da el bloque y su rango entero en el original, como un `BlockHit`: un párrafo para comentarlo entero. Un párrafo partido entre páginas responde con su rango entero. Un punto sobre la rotulación de un cómic da un rango vacío en la posición.
+- `wordRangeAt(markdown, offset, { locale, within })` hace el paso de la palabra solo sobre el Markdown, sin página. Responde con la palabra que contiene la posición o termina en ella; si no, con la que empieza en ella, y `null` entre palabras. `within` mantiene la palabra dentro de un rango (el de un bloque).
+
+Un punto sobre una capitular cae antes de ella, o después si está en su
+mitad derecha. Un punto sobre un signo colgado más allá del final de una
+línea (`cjk.hangingPunctuation`), que queda fuera de la caja de su bloque,
+responde como un punto sobre la línea: el cursor después del signo.
+
+## Lugares del cursor
+
+Todas las llamadas de esta página coinciden en dónde puede situarse un
+cursor. Un sistema que dibuja su propio cursor o su propia selección obtiene
+los lugares que usa el visor. En postext 1.112.0:
+
+- **Letras de una palabra.** Dentro de una palabra, el cursor se sitúa en el borde de cada letra, medido en la cara, el cuerpo y el espaciado con que se pinta la palabra, versalitas incluidas. `caretAt` sobre la primera mitad de una letra responde con la posición anterior a ella, y sobre su segunda mitad, con la posterior. El kerning entre dos letras se descuenta tal como lo pone la cara. El texto chino y japonés, las etiquetas de las referencias y un entorno sin canvas reparten el ancho de un segmento a partes iguales entre sus caracteres.
+- **Caracteres que no imprimen nada.** Un guion condicional o un espacio de ancho cero no ocupa sitio: las posiciones anterior y posterior a él están en el mismo lugar. El guion que añade un corte al final de una línea no es ningún carácter del original.
+- **Chips.** Un chip (`:chip[…]`) admite el cursor entre sus letras, cada una en el borde donde la pinta la página, en la cara del chip. `caretAt` sobre una letra responde con la posición de esa letra dentro de los corchetes; las posiciones anterior y posterior al chip están a los dos lados de su caja.
+- **Palabras de un banco.** Una palabra del banco de un ejercicio es un chip sin marca propia alrededor de sus letras: el lugar anterior a su caja es el de su primera letra, y el posterior, el final de su última letra. Hay una parada en cada borde, no dos.
+- **Ejercicios.** El texto que compone un ejercicio (su enunciado, sus opciones, los dos lados de un par, los elementos que hay que ordenar o clasificar, las palabras de su banco) tiene una parada del cursor en cada carácter, en el orden en que los imprime el ejercicio. Lo que escribe la maquetación (el número, las letras de las opciones, un hueco) no tiene ninguna. Lo que un ejercicio dibuja a partir de sus palabras (la cuadrícula de un crucigrama, una operación dispuesta en columnas) no es lugar para un cursor.
+- **Índices.** En un superíndice o un subíndice, el cursor toma la caja del índice, así que `caretRect` responde con una línea tan alta como el índice, a su altura. Donde un subíndice se compone bajo un superíndice (`x~i~^2^`), los dos empiezan en el mismo punto de la línea y cada uno tiene sus propias paradas; `caretAt` los distingue por la altura del punto.
+- **Capitulares.** El cursor junto a una capitular abarca toda la inicial.
+- **Títulos que pinta un diseño.** Un título en una banda de apertura, en la página de una parte o en el diseño propio de un encabezado admite el cursor en su propia línea, en el carácter. En una escritura que une sus letras (árabe, siríaco), cada letra de ese título tiene su propio lugar, medido en la forma que toma la letra dentro de su palabra.
+- **Notas que escribe la maquetación.** La nota de un enlace impreso (`links.print: 'notes'`) y una cita compuesta como nota toman el rango en el original del párrafo que las llama, pero su texto no está en el original. Un cursor del texto de ese párrafo se queda en el párrafo; la nota solo responde a una posición que no tiene ningún otro texto.
+- **Bocadillos de cómic.** En una página que contiene una tira de cómic, `caretAt` responde con un bocadillo solo para un punto sobre la tira: el bocadillo bajo el punto, o la rotulación de la tira más cercana a él. Cualquier otro punto de la página responde con el texto que hay debajo. `moveCaret` no recorre la rotulación de los cómics.
+- **Tablas y ruby.** Las celdas de una tabla no son texto del Markdown del capítulo y no tienen lugar para el cursor. Las lecturas ruby tampoco lo tienen.
+
+La [página de edición](/es/docs/integration-editing#el-cursor-y-sus-teclas)
+muestra cómo usa estos lugares el cursor del visor.
 
 ## Capítulos y libros
 
-Un [libro](/es/docs/sandbox-books-saving) se maqueta capítulo a capítulo, y
-una página puede llevar texto que una historia ha traído de otro capítulo
-(`VDTBlock.sourceChapter`). Las opciones dicen en qué Markdown se cuentan las
-posiciones:
+Un [libro](/es/docs/integration-books#capítulos-de-un-libro) se maqueta
+capítulo a capítulo, y una página puede llevar texto que una historia ha
+traído de otro capítulo (`VDTBlock.sourceChapter`). Las opciones dicen en
+qué Markdown se cuentan las posiciones:
 
 ```js
 rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
-caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3 } sobre texto traído
+caretAt(doc, page, x, y, { ownChapter: 2 }); // → { offset, chapter: 3, … } sobre texto traído
 ```
 
-- `ownChapter` es la posición del capítulo que maqueta `doc`. Un `chapter` igual a ella, o ninguno, significa el archivo del propio documento.
-- `pages: { from, to }` limita la búsqueda a una serie de páginas, para un documento cosido a partir de varios capítulos.
+- `ownChapter` es la posición en el libro del capítulo que maqueta `doc`. Un `chapter` igual a ella, o ninguno, significa el archivo del propio documento.
+- `chapter` es la posición del capítulo en el que están las posiciones. Ponlo para llegar al texto traído.
+- `pages: { from, to }` limita la búsqueda a una serie de páginas, sin incluir `to`, para un documento cosido a partir de varios capítulos, donde están presentes las posiciones de todos los capítulos.
 
-`caretAt` y `wordAt` ponen `chapter` en su respuesta cuando el texto bajo el
-punto pertenece a otro capítulo.
+`caretAt`, `wordAt` y `blockAt` ponen `chapter` en su respuesta cuando el
+texto bajo el punto pertenece a otro capítulo; entonces falta `affinity`.
+Los títulos que pinta una banda y la rotulación de los cómics solo se leen
+para el archivo del propio documento. `moveCaret` y `caretNear` pasan por
+encima del texto traído.
 
 ## Modos de escritura y marcos
 
@@ -164,14 +258,364 @@ En una página vertical (`layout.writingMode: 'vertical-rl'`) un trozo es un
 segmento de columna: su cuadrilátero va de arriba abajo y su «lado de arriba»
 es el derecho, de modo que un subrayado a lo largo de `quad[0]`–`quad[1]` es
 la raya lateral que usan el chino y el japonés. En un marco compuesto girado
-30°, el cuadrilátero está girado 30°.
+30°, el cuadrilátero está girado 30°. La línea de un cursor cruza la columna
+en una página vertical y gira con un marco girado.
+
+Las flechas siguen el pliego en `moveCaret`: en una página vertical, `up` y
+`down` recorren la línea y `left` y `right` cambian de línea; en una página
+de derecha a izquierda, `right` va hacia el principio de la línea.
+
+## Tipos
+
+Todos se exportan desde `postext` y desde `postext/geometry`, salvo
+`FramePoint`, que solo exporta `postext/geometry`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Campos</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>TextRange</code></td>
+      <td><code>start</code>, <code>end</code>: posiciones UTF-16 del Markdown de un capítulo, con <code>end</code> excluido.</td>
+    </tr>
+    <tr>
+      <td><code>FramePoint</code></td>
+      <td><code>x</code>, <code>y</code> en px.</td>
+    </tr>
+    <tr>
+      <td><code>TextQuad</code></td>
+      <td>Cuatro <code>FramePoint</code>: arriba a la izquierda, arriba a la derecha, abajo a la derecha y abajo a la izquierda de un trozo según avanza su línea.</td>
+    </tr>
+    <tr>
+      <td><code>TextRect</code></td>
+      <td><code>pageIndex</code>, <code>blockId</code>, <code>rect</code> (un <code>BoundingBox</code>: <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code>), <code>quad</code>, <code>baseline</code> (dos <code>FramePoint</code>), <code>upright?</code>, <code>fontSize</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CaretLine</code></td>
+      <td><code>pageIndex</code>, <code>blockId</code>, <code>from</code>, <code>to</code>: la línea del cursor en el pliego, desde lo alto de la línea de texto hasta su pie.</td>
+    </tr>
+    <tr>
+      <td><code>CaretAffinity</code></td>
+      <td><code>'upstream' | 'downstream'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CaretPosition</code></td>
+      <td><code>offset</code>, <code>affinity?</code>: un cursor en el Markdown.</td>
+    </tr>
+    <tr>
+      <td><code>CaretHit</code></td>
+      <td><code>offset</code>, <code>pageIndex</code>, <code>blockId</code>, <code>chapter?</code> (solo para texto traído), <code>affinity?</code>.</td>
+    </tr>
+    <tr>
+      <td><code>BlockHit</code></td>
+      <td><code>start</code>, <code>end</code>, <code>pageIndex</code>, <code>blockId</code>, <code>chapter?</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CaretMoved</code></td>
+      <td><code>offset</code>, <code>affinity</code>, <code>goal?</code>: dónde dejó el cursor un movimiento.</td>
+    </tr>
+    <tr>
+      <td><code>CaretMove</code></td>
+      <td>El nombre de un movimiento (consulta <a href="#mover-un-cursor-movecaret">la tabla de más abajo</a>).</td>
+    </tr>
+  </tbody>
+</table>
+
+Los tipos de opciones, y qué llamada recibe cada uno:
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Campos</th>
+      <th>Lo recibe</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>TextGeometryOptions</code></td>
+      <td><code>chapter?</code>, <code>ownChapter?</code>, <code>pages?: &#123; from, to &#125;</code></td>
+      <td><code>rangeRects</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretRectOptions</code></td>
+      <td><code>TextGeometryOptions</code> y <code>affinity?</code></td>
+      <td><code>caretRect</code></td>
+    </tr>
+    <tr>
+      <td><code>&#123; ownChapter? &#125;</code></td>
+      <td><code>ownChapter?</code></td>
+      <td><code>caretAt</code>, <code>blockAt</code>; <code>wordAt</code> añade <code>locale?</code></td>
+    </tr>
+    <tr>
+      <td><code>WordRangeOptions</code></td>
+      <td><code>locale?</code> (una etiqueta BCP 47), <code>within?</code> (un <code>TextRange</code>)</td>
+      <td><code>wordRangeAt</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretMoveOptions</code></td>
+      <td><code>ownChapter?</code>, <code>pages?</code>, <code>goal?</code>, <code>locale?</code>, <code>wordStop?: 'end' | 'start'</code></td>
+      <td><code>moveCaret</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretNearOptions</code></td>
+      <td><code>ownChapter?</code>, <code>markdown?</code></td>
+      <td><code>caretNear</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretScope</code> y <code>markdown?</code></td>
+      <td><code>ownChapter?</code>, <code>pages?</code>, <code>markdown?</code></td>
+      <td><code>caretLineRange</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Costes
+
+Las llamadas leen el documento; nunca lo vuelven a maquetar. Lo que cuestan:
+
+- **La primera llamada de cursor sobre un documento** (`caretRect`, `caretAt`, `moveCaret`, `caretNear`, `caretLineRange`) construye un índice del texto que recorre un cursor: los bloques en orden de lectura y los tramos de cada línea. Se conserva para ese objeto documento y se libera con él. Todas las llamadas posteriores sobre el mismo documento lo reutilizan. Una maquetación nueva es un documento nuevo y construye su propio índice en su primera llamada.
+- **La colocación de una línea** (dónde se pinta cada segmento) se conserva para la línea entre las llamadas que la piden.
+- **Las letras de una palabra** se miden con la medida de texto del canvas, en la cara con que se pinta la palabra. Cada texto medido se conserva por cara e idioma, así que un libro que compone las mismas palabras en las mismas caras mide cada una una sola vez. Carga las fuentes antes de la primera llamada, igual que antes de pintar: un ancho medido en una cara de reserva se conserva como cualquier otro.
+- **`rangeRects`** lee todos los bloques del documento para cada rango, sea cual sea su longitud. Un sistema que dibuja cientos de rangos a la vez (los resultados de una búsqueda) dibuja los de las páginas visibles, y pasa `pages` en un documento cosido a partir de varios capítulos.
+- **`wordRangeAt`** segmenta 256 caracteres a cada lado de la posición, no el archivo entero.
+
+En Node, Bun o Deno las llamadas funcionan sin navegador. Las letras de una
+palabra se miden donde hay un `OffscreenCanvas` (consulta
+[Servidor y flujos de producción](/es/docs/integration-server#node)); sin él,
+el ancho de un segmento se reparte a partes iguales entre sus caracteres,
+así que un cursor dentro de una palabra queda cerca de su letra, no en su
+borde.
 
 ## Las piezas de debajo
 
 `postext/geometry` exporta las piezas con las que se construyen estas
 llamadas, para un sistema que dibuja su propio cursor o detecta los clics a
-su manera: `placeLineSegments` (cada segmento de una línea donde se pinta),
-`sourceToPlainIndex` y `plainRangeInLine` (posiciones del Markdown frente al
-texto pintado), `blockFrameMatrix` e `intoBlockSpace` (la matriz de un marco
-compuesto), `bandLineBoxes` (el título de una banda de apertura),
-`sourceHitAt`. La vista previa en canvas del propio Sandbox las usa.
+su manera. El visor y la vista previa en canvas del Sandbox están
+construidos sobre ellas.
+
+### Un cursor que pinta el sistema
+
+Tres llamadas dan un cursor que se mueve y se coloca como el del visor.
+También están en la entrada principal.
+
+- `moveCaret(doc, markdown, from, move, options)`: adónde lleva una tecla el cursor desde `from` (una `CaretPosition`). Responde con un `CaretMoved`. Un cursor que no tiene adónde ir (el principio del texto) se devuelve donde está.
+- `caretNear(doc, pageIndex, x, y, options)`: el cursor para una pulsación en cualquier punto de una página. Sobre el texto es `caretAt`; fuera de él (un margen, una imagen, una tabla, bajo la última línea de una columna) es el lugar más cercano de la línea más cercana de esa página. Responde `null` en una página sin texto del archivo del propio documento. Con `markdown`, un escape o una referencia de carácter antes del cursor cuenta entero en la posición.
+- `caretLineRange(doc, at, options)`: la línea en la que está el cursor, como un rango desde su primer carácter hasta el último. Con `markdown` añade `text`, la línea tal como se lee sin sus marcas: lo que se dice a un lector de pantalla cuando el cursor cambia de línea. `null` cuando el cursor no está en ninguna línea.
+
+Una página pintada una vez, con un cursor dibujado encima, movido por una
+pulsación y por las flechas:
+
+```js
+import { buildDocument, renderPage, caretNear, caretRect, moveCaret } from 'postext';
+
+const doc = buildDocument({ markdown }, config);
+const page = doc.pages[0];
+const scale = 2;
+const image = renderPage(page, doc, { scale }); // pintada una vez
+const canvas = document.querySelector('#page');
+canvas.width = image.width;
+canvas.height = image.height;
+canvas.style.width = `${page.width}px`;
+canvas.tabIndex = 0;
+
+let caret = { offset: 0, affinity: 'downstream' };
+let goal; // la posición a lo ancho de la línea que conserva una serie de flechas arriba y abajo
+
+function paint() {
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(image, 0, 0);
+  const line = caretRect(doc, caret.offset, { affinity: caret.affinity });
+  if (!line || line.pageIndex !== 0) return;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(line.from.x, line.from.y);
+  ctx.lineTo(line.to.x, line.to.y);
+  ctx.stroke();
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (page.width / r.width);
+  const y = (e.clientY - r.top) * (page.height / r.height);
+  const hit = caretNear(doc, 0, x, y, { markdown });
+  if (hit) caret = { offset: hit.offset, affinity: hit.affinity ?? 'downstream' };
+  goal = undefined;
+  paint();
+});
+
+const MOVES = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Home: 'lineStart', End: 'lineEnd' };
+canvas.addEventListener('keydown', (e) => {
+  const move = MOVES[e.key];
+  if (!move) return;
+  e.preventDefault();
+  const moved = moveCaret(doc, markdown, caret, move, { goal });
+  caret = { offset: moved.offset, affinity: moved.affinity };
+  goal = moved.goal; // se pone tras up, down y lineEnd; falta tras cualquier otro movimiento
+  paint();
+});
+
+paint();
+```
+
+El cursor se guarda como una posición y una afinidad, nunca como un punto:
+tras una maquetación nueva, la misma posición se dibuja en su nuevo lugar
+con `caretRect`. Un sistema que edita el texto lleva la posición a través de
+la edición con `mapOffset` (consulta
+[Anclas y ediciones](/es/docs/integration-anchors#escribir-cambios-applyedits)).
+La receta [dos cursores en una página](/es/cookbook/two-carets-on-one-page)
+dibuja así el cursor de una segunda persona que escribe, en una capa del
+visor.
+
+### Mover un cursor: `moveCaret`
+
+Un cursor se mueve por lo que está pintado. El carácter siguiente es el
+siguiente tal como lo muestra la línea (un tramo de derecha a izquierda
+avanza hacia la izquierda). Un movimiento de línea va a la línea de arriba o
+de abajo en la posición objetivo, y sigue a la columna, la página o el marco
+siguientes en orden de lectura. El Markdown que no pinta nada (`**`, la
+dirección de un enlace) nunca es una parada, y la posición que se devuelve
+conserva el lado de una marca del que vino el cursor: tras una palabra en
+negrita, el cursor queda dentro de la negrita cuando la ha recorrido, y
+fuera cuando vuelve desde el texto que la sigue.
+
+<table>
+  <thead>
+    <tr>
+      <th>Movimiento</th>
+      <th>Va a</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>left</code>, <code>right</code>, <code>up</code>, <code>down</code></td>
+      <td>Tal como se ve en el pliego: un carácter a lo largo de la línea o una línea a lo ancho, según lo que el modo de escritura de la página haga de la flecha.</td>
+    </tr>
+    <tr>
+      <td><code>wordLeft</code>, <code>wordRight</code>, <code>wordUp</code>, <code>wordDown</code></td>
+      <td>Tal como se ve en el pliego: una palabra a lo largo de la línea; a lo ancho, el principio o el final del párrafo.</td>
+    </tr>
+    <tr>
+      <td><code>next</code>, <code>previous</code></td>
+      <td>Un carácter en el orden del texto.</td>
+    </tr>
+    <tr>
+      <td><code>nextWord</code>, <code>previousWord</code></td>
+      <td>Una palabra en el orden del texto, y al párrafo siguiente cuando a este no le quedan palabras.</td>
+    </tr>
+    <tr>
+      <td><code>lineStart</code>, <code>lineEnd</code></td>
+      <td>Los extremos de la línea tal como la corta la página.</td>
+    </tr>
+    <tr>
+      <td><code>lineBefore</code>, <code>lineAfter</code></td>
+      <td>La línea anterior o posterior en el orden del texto, en la posición objetivo.</td>
+    </tr>
+    <tr>
+      <td><code>blockStart</code>, <code>blockEnd</code></td>
+      <td>El principio o el final del párrafo; desde ahí, los del vecino.</td>
+    </tr>
+    <tr>
+      <td><code>textStart</code>, <code>textEnd</code></td>
+      <td>El primer o el último lugar del texto en las páginas.</td>
+    </tr>
+  </tbody>
+</table>
+
+- `goal` es una posición a lo ancho de la línea, en px desde el principio de su columna. Devuelve el `goal` que respondió el movimiento anterior, para que una serie de `up` y `down` conserve su posición al pasar a la columna siguiente. Tras `lineEnd` vale `Infinity`, que se mantiene en los finales de las líneas.
+- `wordStop` dice dónde se detiene un movimiento de palabra hacia delante: al final (`'end'`) de la palabra (por defecto, como hace macOS) o al principio (`'start'`) de la siguiente (como hace Windows).
+- `locale` es el idioma de las palabras; si falta, el del documento.
+- Las teclas que el visor asigna a estos movimientos (Opción o Ctrl para las palabras, Comando o Inicio y Fin para los extremos) están en la [página de edición](/es/docs/integration-editing#el-cursor-y-sus-teclas).
+
+### Las demás piezas
+
+<table>
+  <thead>
+    <tr>
+      <th>Exportación</th>
+      <th>Qué hace</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>caretBlocks(doc)</code></td>
+      <td>Los bloques cuyo texto recorre un cursor, en orden de lectura: los títulos que pinta un diseño en el lugar de su encabezado, los trozos de un párrafo que compone un ejercicio; no un encabezado oculto bajo una banda, ni una caja alrededor de otros bloques.</td>
+    </tr>
+    <tr>
+      <td><code>caretRuns(doc, block, line)</code></td>
+      <td>Los tramos de una línea en los que se sitúa un cursor, en el orden del texto (<code>CaretRun</code>: <code>from</code>, <code>to</code> en el texto plano del bloque, <code>reversed</code>, <code>marks</code> (las posiciones planas en las que se detiene un cursor), <code>left</code>, <code>right</code>, <code>x(plain)</code>, y <code>top</code>, <code>bottom</code> en el tramo de una capitular o de un índice). Nunca está vacío.</td>
+    </tr>
+    <tr>
+      <td><code>caretSpot(doc, offset, affinity?, scope?)</code>, <code>caretSpotNear(…)</code></td>
+      <td>El lugar (<code>CaretSpot</code>: bloque, línea, tramo, posición plana) en el que se sitúa una posición; <code>caretSpotNear</code> recurre al borde más cercano del bloque más cercano.</td>
+    </tr>
+    <tr>
+      <td><code>spotCaret(doc, spot)</code>, <code>spotOffset(block, plain, affinity, markdown?)</code></td>
+      <td>Un lugar como una <code>CaretLine</code> en el pliego; un lugar como una posición del Markdown, según el lado con el que se queda el cursor.</td>
+    </tr>
+    <tr>
+      <td><code>chipTextAt(block, offset)</code></td>
+      <td>Las palabras del chip entre las que está una posición, tal como se escribieron, con la posición en el Markdown de cada carácter (<code>&#123; text, map &#125;</code>), o <code>null</code>. Lo que contiene una superficie de entrada mientras una persona escribe entre las letras de un chip, para que un método de entrada nombre un rango de esas palabras.</td>
+    </tr>
+    <tr>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code></td>
+      <td>Cada segmento de una línea donde se pinta (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, y <code>letters</code>, <code>printed</code>, <code>box</code> donde corresponda); la x de una posición dentro de uno.</td>
+    </tr>
+    <tr>
+      <td><code>sourceToPlainIndex(block, offset)</code>, <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>, <code>xForPlainInLine(…)</code></td>
+      <td>Posiciones del Markdown frente al texto pintado (plano) del bloque, y los tramos en x que cubre un rango plano en una línea.</td>
+    </tr>
+    <tr>
+      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code></td>
+      <td>La x y la caja de un cursor en una línea, los espacios que cuelgan más allá del final de una línea en la maquetación de edición, y la última posición plana en la que puede situarse un cursor en una línea.</td>
+    </tr>
+    <tr>
+      <td><code>sourceHitAt(doc, pageIndex, x, y)</code>, <code>pixelToSourceOffset(…)</code></td>
+      <td>La posición, el bloque y el capítulo bajo un punto dado en el marco de flujo de la página (<code>SourceHit</code>: <code>offset</code>, <code>blockId?</code>, <code>chapter?</code>).</td>
+    </tr>
+    <tr>
+      <td><code>blockFrameMatrix(page, blockId)</code>, <code>intoBlockSpace</code>, <code>fromBlockSpace</code>, <code>blockPointShown</code></td>
+      <td>La matriz de un marco compuesto (<code>FrameAffine</code>, null para un bloque que no está en ningún marco), los puntos hacia dentro y hacia fuera de ella, y si un punto del marco se pinta (false más allá del pie de un marco desbordado).</td>
+    </tr>
+    <tr>
+      <td><code>toBalloonFrame</code>, <code>fromBalloonFrame</code>, <code>balloonTextAt</code>, <code>balloonTextNearest</code>, <code>balloonTextDistance</code>, <code>balloonTextRangeRects</code></td>
+      <td>La rotulación de los cómics: el marco propio de un bocadillo, la posición bajo un punto o la más cercana a él, y los rectángulos que cubre un rango en sus palabras.</td>
+    </tr>
+    <tr>
+      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandLineBoxes</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
+      <td>Los títulos que pinta un diseño: qué textos de banda contiene una página, sus cajas de línea y las posiciones frente a sus caracteres.</td>
+    </tr>
+    <tr>
+      <td><code>linkTargetAtPixel</code>, <code>findLinkLocation</code>, <code>refResourceIdAtPixel</code>, <code>pageTargetAtPixel</code>, <code>designImageFileIdAtPixel</code>, <code>findResourceLocation</code>, <code>resourceBlocksOnPage</code></td>
+      <td>Qué más puede alcanzar un punto: un enlace (<code>LinkTarget</code>: un recurso, un ancla, una nota al pie, una página o una URL) y adónde lleva, una referencia, la página de una fila del índice, una imagen del diseño, dónde se colocó un recurso.</td>
+    </tr>
+    <tr>
+      <td><code>documentShapingLanguage(doc)</code>, <code>measureInLanguage(lang, text, font)</code>, <code>isMirroredPage(doc, pageIndex)</code></td>
+      <td>El idioma en el que se mide el texto del documento, una medida en ese idioma (<code>null</code> sin canvas), y si una página se compone de derecha a izquierda en un marco reflejado.</td>
+    </tr>
+  </tbody>
+</table>
+
+Estas piezas trabajan en tres espacios. El pliego es la página tal como se
+pinta. El marco de flujo es el pliego girado de modo que las líneas van de
+izquierda a derecha y se suceden hacia abajo (`pageToFlow` y `flowToPage`
+de `postext` convierten entre ellos; en una página sin girar, de izquierda a
+derecha los dos coinciden). Un bloque de un marco compuesto tiene su propio
+espacio dentro del flujo (`intoBlockSpace`). Las detecciones de puntos
+reciben puntos del marco de flujo, salvo `designImageFileIdAtPixel`, que
+recibe un punto del pliego. Las seis llamadas del principio de esta página
+hacen estas conversiones por ti.
+
+## En el Recetario
+
+- [Seleccionar en la página y leer el rango y el texto del Markdown](/es/cookbook/selection-as-markdown-range) y [Hacer clic en la página para encontrar el original](/es/cookbook/click-to-markdown-source): rangos y posiciones desde el visor.
+- [Resaltados a partir de una lista de rangos](/es/cookbook/highlights-from-ranges) y [Resultados de búsqueda dibujados en las páginas](/es/cookbook/search-results-on-pages): muchos rangos dibujados a la vez.
+- [Tu propio canvas: renderPage, rangeRects y caretAt](/es/cookbook/own-canvas-page-view): una vista de página sin el visor.
+- [Dos cursores en una página](/es/cookbook/two-carets-on-one-page): un segundo cursor dibujado por el sistema con `caretRect`.

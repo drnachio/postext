@@ -1,0 +1,546 @@
+{/* docs/integration-quick-start-fr.mdx */}
+
+export const metadata = {
+  title: 'Intégration : démarrage rapide',
+  sidebarTitle: 'Démarrage rapide',
+  description: 'D’un projet vide à des pages mises en page dans postext-viewer : installer depuis npm, JSR ou esm.sh, charger polices et images avant de peindre, transformer une sélection en surlignage, l’enregistrer comme ancre avec textAnchor et la retrouver avec resolveAnchor, en JavaScript simple, en React et dans d’autres frameworks, avec les styles et une politique de sécurité du contenu',
+  lang: 'fr',
+  lastUpdated: '2026-12-07',
+  readingTime: '13 min',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "Cette page s’adresse aux développeurs. Elle construit un petit exemple depuis le début. Un chapitre est mis en page et affiché dans une page web. Une personne sélectionne quelques mots et appuie sur un bouton, et les mots reçoivent une marque de couleur. L’exemple enregistre la marque pour qu’elle retrouve encore ses mots après la correction du texte. Il finit par le même exemple en React et dans d’autres frameworks web.",
+};
+
+# Démarrage rapide
+
+**Un chapitre de Markdown, mis en page et affiché sous forme de pages, avec un surlignage qu’une personne fait sur la page et que l’hôte garde dans sa propre base de données.**
+
+L’exemple de cette page fait quatre choses, dans l’ordre : il met un
+chapitre en page, affiche les pages dans `postext-viewer`, transforme une
+sélection en surlignage, et enregistre le surlignage pour qu’il retrouve ses
+mots dans une version ultérieure du texte. Tous les noms qu’il utilise se
+trouvent dans `postext` 1.112.0 et `postext-viewer` 0.10.0.
+
+## Installer
+
+Les deux paquets sont sur npm et sur JSR, avec le même code et les mêmes
+numéros de version. `postext` met le texte en page et répond aux questions
+sur les pages ; `postext-viewer` affiche les pages et signale ce qu’une
+personne y fait. La visionneuse déclare `postext` comme dépendance pair
+(peer dependency) : installez donc les deux.
+
+```sh
+npm install postext postext-viewer
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Paquet</th>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Le moteur</td>
+      <td><code>postext</code></td>
+      <td><code>@postext/postext</code></td>
+    </tr>
+    <tr>
+      <td>La visionneuse</td>
+      <td><code>postext-viewer</code></td>
+      <td><code>@postext/viewer</code></td>
+    </tr>
+  </tbody>
+</table>
+
+```sh
+deno add jsr:@postext/postext jsr:@postext/viewer   # Deno
+pnpm add jsr:@postext/postext jsr:@postext/viewer   # pnpm 10.9 ou ultérieur
+```
+
+Depuis JSR, les noms d’import sont les noms JSR : `postext/annotate` devient
+`@postext/postext/annotate`, `postext-viewer/react` devient
+`@postext/viewer/react`. Les exemples de ces pages utilisent les noms npm.
+Le fichier de feuille de style `postext-viewer/styles.css` n’existe que sur
+npm ; la visionneuse ajoute elle-même les mêmes styles (voir
+[Styles et politique de sécurité du contenu](#styles-et-politique-de-sécurité-du-contenu)).
+
+Le moteur garde un état par copie du module : les images enregistrées pour
+la peinture, les polices qu’il a vues, ses caches de mesures. L’hôte et la
+visionneuse doivent utiliser la même copie. `npx jsr add` et `bunx jsr add`
+installent `@postext/postext` sous un second nom (`@jsr/postext__postext`),
+que la visionneuse importe, et cela donne deux copies. Avec npm et Bun,
+installez les paquets npm ; Deno et pnpm installent une seule copie depuis
+JSR.
+
+Sans bundler, importez les modules depuis esm.sh. Fixez les deux versions,
+et fixez avec `?deps=` la copie du moteur qu’utilise la visionneuse sur la
+même version, pour que la page ne charge qu’une copie :
+
+```js
+import { buildDocument } from 'https://esm.sh/postext@1.112.0';
+import { textAnchor, resolveAnchor } from 'https://esm.sh/postext@1.112.0/annotate';
+import { createViewer } from 'https://esm.sh/postext-viewer@0.10.0?deps=postext@1.112.0';
+```
+
+## Afficher les pages
+
+La page a besoin d’un conteneur qui a une hauteur, et des polices que nomme
+la maquette. Cet exemple compose le texte courant en EB Garamond et laisse
+les titres dans la famille de titres par défaut du moteur, Open Sans ; les
+deux viennent de Google Fonts.
+
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@600;700&display=swap">
+
+<div id="pages" style="height: 80vh"></div>
+<button id="highlight" disabled>Surligner</button>
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+
+const config = {
+  page: { width: { value: 120, unit: 'mm' }, height: { value: 170, unit: 'mm' } },
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 11, unit: 'pt' }, lineHeight: { value: 15, unit: 'pt' } },
+};
+
+// Postext mesure le texte avec les polices que le navigateur a chargées.
+await Promise.all([
+  document.fonts.load('16px "EB Garamond"'),
+  document.fonts.load('italic 16px "EB Garamond"'),
+  document.fonts.load('bold 16px "Open Sans"'),
+]);
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+```
+
+`buildDocument` met le texte en page et renvoie le document : ses pages,
+chaque ligne qu’elles portent et, pour chaque ligne, les positions du
+Markdown d’où elle vient. `createViewer` affiche les pages dans une colonne
+qui défile, ajustées à la largeur du conteneur (`zoom: 'fit-width'`). Elle
+ne peint que les pages visibles et deux de chaque côté, si bien qu’un long
+livre ne coûte que quelques pages de canvas.
+
+Passez `markdown` à la visionneuse en plus du document. La visionneuse y lit
+le texte sélectionné, y trouve le mot sous un double clic, et le met dans le
+presse-papiers quand la personne copie.
+
+### Polices et images avant de peindre
+
+La mise en page mesure chaque mot avec les fontes que le navigateur a
+chargées au moment où elle s’exécute. Une fonte encore en cours de
+chargement est mesurée comme une police de secours, et les pages coupent
+leurs lignes pour cette police. Chargez d’abord les fontes.
+
+L’exemple ci-dessus nomme chaque fonte avec `document.fonts.load`, comme le
+font les pens de ces pages. `prepareFonts({ markdown }, config)` de
+`postext` fait de même pour chaque fonte que demandent les réglages et le
+texte (texte courant, titres, listes, titres courants, dans chaque graisse
+et chaque inclinaison), et `buildDocumentWithFonts(content, config,
+options)` prépare les fontes, met le texte en page, et le remet en page si
+les pages se sont révélées utiliser une fonte qui n’était pas là :
+
+```js
+import { buildDocumentWithFonts } from 'postext';
+
+const doc = await buildDocumentWithFonts({ markdown }, config);
+```
+
+Les images sont peintes à partir d’images que l’hôte enregistre sous le
+`fileId` que nomment ses ressources. La mise en page lit la taille d’une
+image dans sa ressource et n’a besoin d’aucune image ; la peinture en a
+besoin et, sans elle, peint à sa place une boîte grise marquée « Image ».
+Enregistrez chaque image avant que la visionneuse ne peigne :
+
+```js
+import { registerResourceImage } from 'postext';
+
+const bytes = await (await fetch('/media/hive.jpg')).blob();
+registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // le bitmap.fileId de la ressource
+```
+
+Une image ou une fonte qui arrive après que les pages ont été peintes
+demande `viewer.repaint()`. Une fonte qui arrive après la mise en page
+demande une nouvelle mise en page et `viewer.setDocument(doc, { markdown })`.
+[Charger des livres](/fr/docs/integration-books#polices-et-images) raconte
+toute l’histoire : les fichiers de polices que la page ne déclare pas, les
+paquets `.postext` qui portent leurs propres polices et images, et les
+polices dans un worker de mise en page.
+
+<CodePenExample name="viewer-basics" title="Postext · une visionneuse de pages à intégrer" description="Sélectionnez du texte sur les pages, ajoutez un surlignage ou une note, et listez-les, avec postext-viewer." height={640} />
+
+## D’une sélection à une marque
+
+La visionneuse signale la sélection sous forme de plage du Markdown,
+`{ start, end }`. Les positions comptent des unités de code UTF-16 dans la
+chaîne à partir de laquelle le document a été mis en page, en-tête YAML
+compris. Une plage lue dans la visionneuse se découpe dans le Markdown avec
+`markdown.slice(start, end)`.
+
+```js
+let selected = null;
+const button = document.getElementById('highlight');
+
+viewer.on('selectionchange', ({ range, text }) => {
+  selected = range; // null quand rien n’est sélectionné
+  button.disabled = !range;
+});
+
+let marks = [];
+
+button.addEventListener('click', () => {
+  if (!selected) return;
+  marks = [...marks, { id: crypto.randomUUID(), kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+`selectionchange` se déclenche pendant que la personne fait glisser, et une
+fois de plus quand la sélection est effacée. `select` se déclenche une seule
+fois, quand une sélection est faite : le pointeur est relâché, un mot est
+double-cliqué, Maj et une flèche déplacent sa fin. Un hôte qui ouvre un
+formulaire pour chaque sélection écoute `select`.
+
+Une marque est `{ id, kind, range }`, avec en option `color`, `label` (le
+texte du fanion d’une note) ou `text` (les nouveaux mots d’un `replace` ou
+d’un `insert`). Les types sont `highlight`, `underline`, `strike`,
+`replace`, `insert`, `note` et `box`. `setAnnotations` remplace toute la
+liste. L’`id` appartient à l’hôte : la visionneuse le rend quand la personne
+appuie sur la marque.
+
+```js
+viewer.on('annotationclick', ({ id }) => {
+  openRecord(id); // le code propre de l’hôte
+});
+```
+
+Chaque marque est aussi un bouton dans l’ordre de tabulation du clavier,
+nommé d’après son type et ses mots, et Entrée ou Espace sur elle déclenche
+aussi `annotationclick`.
+
+## Garder la marque
+
+Une plage n’est juste que pour le texte dont elle a été lue. Quand l’auteur
+change une phrase qui la précède, ses positions désignent d’autres mots.
+Enregistrez plutôt une ancre : la plage, les mots qu’elle couvrait et
+jusqu’à 32 caractères de chaque côté.
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+button.addEventListener('click', async () => {
+  if (!selected) return;
+  const anchor = textAnchor(markdown, selected);
+  // { start, end, text: 'hives at dawn', before: '…', after: '…' }
+  const saved = await api.saveHighlight({ chapterId, anchor }); // l’API propre de l’hôte
+  marks = [...marks, { id: saved.id, kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+Quand le chapitre est rouvert, peut-être dans une version ultérieure, chaque
+ancre est cherchée dans le Markdown tel qu’il est maintenant :
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const records = await api.listHighlights(chapterId); // l’API propre de l’hôte
+const lost = [];
+marks = [];
+for (const record of records) {
+  const found = resolveAnchor(markdown, record.anchor);
+  if (found.status === 'exact' || found.status === 'moved') {
+    marks.push({ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } });
+  } else {
+    lost.push({ record, found }); // 'ambiguous' (avec candidates) ou 'orphaned'
+  }
+}
+viewer.setAnnotations(marks);
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Statut</th>
+      <th>Signifie</th>
+      <th>L’hôte</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>Les mots sont là où ils étaient.</td>
+      <td>Affiche la marque.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>Les mots sont ailleurs, au seul endroit où ils vont avec leur contexte.</td>
+      <td>Affiche la marque, et peut enregistrer les nouvelles positions.</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>Les mots vont à plusieurs endroits et le contexte ne permet pas de les départager. <code>candidates</code> les liste.</td>
+      <td>Demande à la personne, ou affiche l’enregistrement sans marque.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>Les mots ne sont plus dans le texte.</td>
+      <td>Affiche l’enregistrement sans marque.</td>
+    </tr>
+  </tbody>
+</table>
+
+Un livre a un fichier Markdown par chapitre, et les positions comptent dans
+l’un d’eux ; l’hôte enregistre donc le chapitre à côté de chaque ancre.
+Quand l’hôte change lui-même le texte, `applyEdits` écrit le changement et
+déplace toutes les autres ancres avec lui.
+[Ancres et modifications](/fr/docs/integration-anchors) traite les deux, avec
+un schéma de stockage.
+
+## React
+
+`postext-viewer/react` propose la visionneuse sous forme de composant. Ses
+props sont les options de la visionneuse, et ses événements sont des props
+nommées `onSelect`, `onSelectionChange`, `onAnnotationClick` et ainsi de
+suite. `document`, `markdown`, `annotations` et `selection` sont appliqués à
+la visionneuse en place quand ils changent ; les gestionnaires peuvent être
+de nouvelles fonctions à chaque rendu.
+
+```jsx
+import { useEffect, useState } from 'react';
+import { buildDocumentWithFonts } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+import { PostextViewer } from 'postext-viewer/react';
+
+function marksFrom(markdown, records) {
+  return records.flatMap((record) => {
+    const found = resolveAnchor(markdown, record.anchor);
+    return found.status === 'exact' || found.status === 'moved'
+      ? [{ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } }]
+      : [];
+  });
+}
+
+export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
+  const [doc, setDoc] = useState(null);
+  const [range, setRange] = useState(null);
+  const [marks, setMarks] = useState([]);
+
+  // Les polices d’abord, puis la mise en page. Un texte plus récent rend périmé le résultat précédent.
+  useEffect(() => {
+    let current = true;
+    buildDocumentWithFonts({ markdown }, config).then((next) => {
+      if (current) setDoc(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [markdown, config]);
+
+  useEffect(() => setMarks(marksFrom(markdown, records)), [markdown, records]);
+
+  async function highlight() {
+    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // l’API propre de l’hôte
+    setMarks((list) => [...list, { id: saved.id, kind: 'highlight', range }]);
+    setRange(null);
+  }
+
+  if (!doc) return <p>Mise en page en cours…</p>;
+  return (
+    <>
+      <button disabled={!range} onClick={highlight}>Surligner</button>
+      <PostextViewer
+        document={doc}
+        markdown={markdown}
+        annotations={marks}
+        selection={range}
+        onSelectionChange={(e) => setRange(e.range)}
+        style={{ height: '80vh' }}
+      />
+    </>
+  );
+}
+```
+
+Le composant crée la visionneuse une seule fois, au montage, et la détruit
+au démontage. Gardez `config` comme le même objet d’un rendu à l’autre (une
+constante, un état, un `useMemo`) : un nouvel objet à chaque rendu remet le
+chapitre en page. Une `ref` sur le composant est la visionneuse elle-même,
+avec toutes les méthodes du résultat de `createViewer` (`goToPage`,
+`revealAnnotation`, `pageToClient`…).
+
+`buildDocumentWithFonts` s’exécute sur le fil principal de la page. Pour un
+long chapitre, ou pour un chapitre qui change pendant qu’une personne tape,
+mettez-le en page dans un worker (voir
+[La mise en page dans un worker](/fr/docs/integration-books#la-mise-en-page-dans-un-worker)).
+
+## Autres frameworks
+
+La visionneuse est du JavaScript simple et n’a besoin que d’un élément.
+Dans Vue, Svelte, Angular ou tout autre framework, créez-la dans le hook qui
+s’exécute une fois l’élément dans le document, transmettez-lui les
+changements par ses méthodes, et détruisez-la dans le hook qui s’exécute
+quand le composant disparaît. `viewer.destroy()` retire ses éléments, ses
+écouteurs et ses canvas.
+
+```vue
+<script setup>
+import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
+import { buildDocumentWithFonts } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const props = defineProps({ markdown: String, config: Object, marks: Array });
+const emit = defineEmits(['select']);
+const pages = useTemplateRef('pages');
+// Une simple variable : la visionneuse n’est pas un état réactif.
+let viewer = null;
+
+onMounted(async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  if (!pages.value) return; // démonté pendant la mise en page
+  viewer = createViewer(pages.value, { document: doc, markdown: props.markdown, annotations: props.marks });
+  viewer.on('select', ({ range }) => emit('select', range));
+});
+
+watch(() => props.marks, (marks) => viewer?.setAnnotations(marks));
+watch(() => [props.markdown, props.config], async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  viewer?.setDocument(doc, { markdown: props.markdown });
+});
+
+onBeforeUnmount(() => {
+  viewer?.destroy();
+  viewer = null;
+});
+</script>
+
+<template>
+  <div ref="pages" style="height: 80vh"></div>
+</template>
+```
+
+Les trois mêmes étapes, framework par framework :
+
+<table>
+  <thead>
+    <tr>
+      <th>Framework</th>
+      <th>Créer la visionneuse dans</th>
+      <th>La détruire dans</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Vue 3</td>
+      <td><code>onMounted</code></td>
+      <td><code>onBeforeUnmount</code></td>
+    </tr>
+    <tr>
+      <td>Svelte</td>
+      <td><code>onMount</code></td>
+      <td>la fonction que renvoie <code>onMount</code></td>
+    </tr>
+    <tr>
+      <td>Angular</td>
+      <td><code>ngAfterViewInit</code></td>
+      <td><code>ngOnDestroy</code></td>
+    </tr>
+    <tr>
+      <td>Composant web</td>
+      <td><code>connectedCallback</code></td>
+      <td><code>disconnectedCallback</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Gardez la visionneuse hors de l’état réactif du framework. La visionneuse
+signale ses changements par ses événements, pas par ses propriétés : un
+proxy autour d’elle n’apporte rien.
+
+## Styles et politique de sécurité du contenu
+
+La visionneuse ajoute au document une petite feuille de style, dans un
+élément `<style>`, la première fois qu’une visionneuse est créée.
+L’apparence se règle avec des propriétés personnalisées sur le conteneur ou
+sur l’un de ses ancêtres :
+
+```css
+#pages {
+  --pv-background: #ecebe6;      /* derrière les pages */
+  --pv-selection: rgb(47 111 214 / .3);
+  --pv-focus: #2f6fd6;           /* l’anneau de focus de la visionneuse et de chaque marque */
+}
+```
+
+La liste complète des propriétés et des classes se trouve dans la
+[Référence de la visionneuse](/fr/docs/integration-viewer-reference#styles).
+
+Une page dont la politique de sécurité du contenu refuse les styles en ligne
+a deux solutions :
+
+- donner à la visionneuse le nonce de la politique : `createViewer(el, { document: doc, markdown, nonce })`, et l’élément `<style>` le porte ;
+- ou charger la feuille de style comme fichier et dire à la visionneuse de ne pas l’ajouter : `import 'postext-viewer/styles.css'` (ou un `<link>` vers elle), avec `injectStyles: false`. Le même texte est l’export `viewerStyles`, pour un hôte qui écrit sa propre feuille de style.
+
+Le reste de la politique suit ce que la page charge :
+
+<table>
+  <thead>
+    <tr>
+      <th>Quoi</th>
+      <th>Directive</th>
+      <th>Pourquoi</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Des modules depuis esm.sh</td>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>Le moteur et la visionneuse sont importés de là.</td>
+    </tr>
+    <tr>
+      <td>Un worker de mise en page lancé depuis esm.sh ou une autre origine</td>
+      <td><code>worker-src blob:</code></td>
+      <td><code>createLayoutWorker</code> lance un worker d’une autre origine par un module d’une ligne, dans une URL <code>blob:</code>, qui l’importe.</td>
+    </tr>
+    <tr>
+      <td>Le module de coupure des lignes</td>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>Les paragraphes sont coupés par un module WebAssembly. Sans lui, c’est le module TypeScript qui répond, avec les mêmes coupures.</td>
+    </tr>
+    <tr>
+      <td>Polices web</td>
+      <td><code>font-src</code>, <code>style-src</code></td>
+      <td>Les fichiers de polices, et la feuille de style qui les déclare, depuis l’endroit où l’hôte les sert.</td>
+    </tr>
+  </tbody>
+</table>
+
+Les pages sont peintes sur des éléments canvas ; aucun texte du Markdown
+n’est jamais écrit dans la page sous forme de HTML.
+
+## Étapes suivantes
+
+- Pour mettre en page un livre entier, le garder mis en page pendant qu’on écrit, et faire tourner la mise en page hors du fil principal de la page : [Charger des livres](/fr/docs/integration-books).
+- Pour savoir où se trouve une plage sur une page, ou ce qui se trouve sous un point, sans la visionneuse : [Le texte sur la page](/fr/docs/integration-geometry).
+- Pour concevoir les tables qui gardent les commentaires et écrire les changements acceptés dans le texte : [Ancres et modifications](/fr/docs/integration-anchors).
+- Pour chaque type de marque, sur canvas ou en SVG : [Marques d’annotation](/fr/docs/integration-marks).
+- Pour le zoom de la visionneuse, les pages en vis-à-vis, les calques de l’hôte, le clavier et les libellés : [La visionneuse de pages](/fr/docs/integration-viewer), et chaque option et chaque événement dans la [Référence de la visionneuse](/fr/docs/integration-viewer-reference).
+- Pour le surligneur et le carnet d’une application de lecture : [Applications de lecture et autres visionneuses](/fr/docs/integration-readers).
+- Pour laisser écrire sur les pages : [L’édition sur la page](/fr/docs/integration-editing) et [L’éditeur de pages](/fr/docs/integration-page-editor).
+- Pour des images de pages, des PDF et des vérifications sur un serveur : [Serveur et chaînes de traitement](/fr/docs/integration-server).
+- Avant la mise en ligne : [Production](/fr/docs/integration-production).
+
+Les Recettes ont une version exécutable de chaque étape, chacune avec son
+CodePen : [un livre dans une visionneuse de pages](/fr/cookbook/book-in-a-page-viewer),
+[une sélection lue comme plage du Markdown](/fr/cookbook/selection-as-markdown-range)
+et [des surlignages à partir d’une liste de plages](/fr/cookbook/highlights-from-ranges).

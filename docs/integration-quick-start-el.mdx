@@ -1,0 +1,558 @@
+{/* docs/integration-quick-start-el.mdx */}
+
+export const metadata = {
+  title: 'Ενσωμάτωση: γρήγορο ξεκίνημα',
+  sidebarTitle: 'Γρήγορο ξεκίνημα',
+  description: 'Από ένα άδειο έργο σε σελιδοποιημένες σελίδες στο postext-viewer: εγκατάσταση από npm, JSR ή esm.sh, φόρτωση γραμματοσειρών και εικόνων πριν από το ζωγράφισμα, μια επιλογή που γίνεται επισήμανση, αποθήκευσή της ως άγκυρας με το textAnchor και εντοπισμός της ξανά με το resolveAnchor, σε σκέτη JavaScript, σε React και σε άλλα frameworks, με τα στυλ και μια πολιτική ασφάλειας περιεχομένου',
+  lang: 'el',
+  lastUpdated: '2026-12-07',
+  readingTime: '13 min',
+  order: 57,
+  parent: 'integration',
+  plainSummary: "Αυτή η σελίδα απευθύνεται σε προγραμματιστές. Χτίζει ένα μικρό παράδειγμα από την αρχή. Ένα κεφάλαιο σελιδοποιείται και οι σελίδες του εμφανίζονται μέσα σε μια ιστοσελίδα. Ένας άνθρωπος επιλέγει κάποιες λέξεις και πατά ένα κουμπί, και οι λέξεις παίρνουν μια χρωματιστή σήμανση. Το παράδειγμα αποθηκεύει τη σήμανση ώστε να βρίσκει τις λέξεις της και αφού διορθωθεί το κείμενο. Τελειώνει με το ίδιο παράδειγμα σε React και σε άλλα frameworks για τον ιστό.",
+};
+
+# Γρήγορο ξεκίνημα
+
+**Ένα κεφάλαιο Markdown, σελιδοποιημένο και εμφανισμένο ως σελίδες, με μια επισήμανση που κάνει ένας άνθρωπος πάνω στη σελίδα και που ο φιλοξενών κρατά στη δική του βάση δεδομένων.**
+
+Το παράδειγμα αυτής της σελίδας κάνει τέσσερα πράγματα, με αυτή τη σειρά:
+σελιδοποιεί ένα κεφάλαιο, δείχνει τις σελίδες στο `postext-viewer`,
+μετατρέπει μια επιλογή σε επισήμανση και αποθηκεύει την επισήμανση ώστε να
+ξαναβρίσκει τις λέξεις της σε μια μεταγενέστερη εκδοχή του κειμένου. Κάθε
+όνομα που χρησιμοποιεί υπάρχει στο `postext` 1.112.0 και στο
+`postext-viewer` 0.10.0.
+
+## Εγκατάσταση
+
+Τα δύο πακέτα βρίσκονται στο npm και στο JSR, με τον ίδιο κώδικα και τους
+ίδιους αριθμούς έκδοσης. Το `postext` σελιδοποιεί το κείμενο και απαντά σε
+ερωτήματα για τις σελίδες· το `postext-viewer` δείχνει τις σελίδες και
+αναφέρει τι κάνει ένας άνθρωπος πάνω τους. Το πρόγραμμα προβολής έχει το
+`postext` ως ομότιμη εξάρτηση (peer dependency), γι' αυτό εγκαταστήστε και τα
+δύο.
+
+```sh
+npm install postext postext-viewer
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Πακέτο</th>
+      <th>npm</th>
+      <th>JSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Η μηχανή</td>
+      <td><code>postext</code></td>
+      <td><code>@postext/postext</code></td>
+    </tr>
+    <tr>
+      <td>Το πρόγραμμα προβολής</td>
+      <td><code>postext-viewer</code></td>
+      <td><code>@postext/viewer</code></td>
+    </tr>
+  </tbody>
+</table>
+
+```sh
+deno add jsr:@postext/postext jsr:@postext/viewer   # Deno
+pnpm add jsr:@postext/postext jsr:@postext/viewer   # pnpm 10.9 ή νεότερο
+```
+
+Από το JSR τα ονόματα εισαγωγής είναι τα ονόματα του JSR: το
+`postext/annotate` γίνεται `@postext/postext/annotate`, το
+`postext-viewer/react` γίνεται `@postext/viewer/react`. Τα παραδείγματα
+αυτών των σελίδων χρησιμοποιούν τα ονόματα του npm. Το αρχείο φύλλου στυλ
+`postext-viewer/styles.css` υπάρχει μόνο στο npm· το πρόγραμμα προβολής
+προσθέτει μόνο του τα ίδια στυλ (δείτε [Στυλ και πολιτική ασφάλειας
+περιεχομένου](#στυλ-και-πολιτική-ασφάλειας-περιεχομένου)).
+
+Η μηχανή κρατά κάποια κατάσταση ανά αντίγραφο του module: τις εικόνες που
+έχουν καταχωριστεί για ζωγράφισμα, τις γραμματοσειρές που έχει δει, τις
+κρυφές μνήμες μετρήσεών της. Ο φιλοξενών και το πρόγραμμα προβολής πρέπει να
+χρησιμοποιούν το ίδιο αντίγραφο. Τα `npx jsr add` και `bunx jsr add`
+εγκαθιστούν το `@postext/postext` και με δεύτερο όνομα
+(`@jsr/postext__postext`), που εισάγει το πρόγραμμα προβολής, και έτσι
+προκύπτουν δύο αντίγραφα. Με npm και Bun εγκαταστήστε τα πακέτα του npm· τα
+Deno και pnpm εγκαθιστούν ένα αντίγραφο από το JSR.
+
+Χωρίς bundler, εισαγάγετε τα modules από το esm.sh. Καρφιτσώστε και τις δύο
+εκδόσεις, και καρφιτσώστε στην ίδια έκδοση και το αντίγραφο της μηχανής που
+χρησιμοποιεί το πρόγραμμα προβολής με το `?deps=`, ώστε η σελίδα να φορτώνει
+ένα μόνο αντίγραφο:
+
+```js
+import { buildDocument } from 'https://esm.sh/postext@1.112.0';
+import { textAnchor, resolveAnchor } from 'https://esm.sh/postext@1.112.0/annotate';
+import { createViewer } from 'https://esm.sh/postext-viewer@0.10.0?deps=postext@1.112.0';
+```
+
+## Εμφάνιση των σελίδων
+
+Η σελίδα χρειάζεται έναν περιέκτη με ύψος και τις γραμματοσειρές που
+ονομάζει η σχεδίαση. Αυτό το παράδειγμα στοιχειοθετεί το κυρίως κείμενο σε EB
+Garamond και αφήνει τις επικεφαλίδες στην προεπιλεγμένη οικογένεια
+επικεφαλίδων της μηχανής, την Open Sans· και οι δύο έρχονται από το Google
+Fonts.
+
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@600;700&display=swap">
+
+<div id="pages" style="height: 80vh"></div>
+<button id="highlight" disabled>Επισήμανση</button>
+```
+
+```js
+import { buildDocument } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const markdown = '# The apiary\n\nThe keeper walked the hives at dawn, lifting each lid with care.';
+
+const config = {
+  page: { width: { value: 120, unit: 'mm' }, height: { value: 170, unit: 'mm' } },
+  bodyText: { fontFamily: 'EB Garamond', fontSize: { value: 11, unit: 'pt' }, lineHeight: { value: 15, unit: 'pt' } },
+};
+
+// Το Postext μετρά το κείμενο με τις γραμματοσειρές που έχει φορτώσει ο browser.
+await Promise.all([
+  document.fonts.load('16px "EB Garamond"'),
+  document.fonts.load('italic 16px "EB Garamond"'),
+  document.fonts.load('bold 16px "Open Sans"'),
+]);
+
+const doc = buildDocument({ markdown }, config);
+const viewer = createViewer(document.getElementById('pages'), { document: doc, markdown });
+```
+
+Το `buildDocument` σελιδοποιεί το κείμενο και επιστρέφει το έγγραφο: τις
+σελίδες του, κάθε γραμμή τους και, για κάθε γραμμή, τις μετατοπίσεις του
+Markdown από τις οποίες προήλθε. Το `createViewer` δείχνει τις σελίδες σε μια
+στήλη με κύλιση, προσαρμοσμένες στο πλάτος του περιέκτη (`zoom: 'fit-width'`).
+Ζωγραφίζει μόνο τις ορατές σελίδες και δύο από κάθε πλευρά, έτσι ένα μεγάλο
+βιβλίο κοστίζει καμβά για λίγες μόνο σελίδες.
+
+Δώστε στο πρόγραμμα προβολής το `markdown` μαζί με το έγγραφο. Από εκεί
+διαβάζει το επιλεγμένο κείμενο, εκεί βρίσκει τη λέξη κάτω από ένα διπλό κλικ,
+και αυτό βάζει στο πρόχειρο όταν ο άνθρωπος κάνει αντιγραφή.
+
+### Γραμματοσειρές και εικόνες πριν από το ζωγράφισμα
+
+Η σελιδοποίηση μετρά κάθε λέξη με τις γραμματοσειρές που έχει φορτώσει ο
+browser τη στιγμή που τρέχει. Μια γραμματοσειρά που φορτώνεται ακόμη μετριέται
+ως εφεδρική, και οι σελίδες σπάνε τις γραμμές τους για εκείνη την εφεδρική.
+Φορτώστε πρώτα τις γραμματοσειρές.
+
+Το παραπάνω παράδειγμα ονομάζει κάθε γραμματοσειρά με το
+`document.fonts.load`, όπως κάνουν τα CodePen αυτών των σελίδων. Το
+`prepareFonts({ markdown }, config)` του `postext` κάνει το ίδιο για κάθε
+γραμματοσειρά που ζητούν οι ρυθμίσεις και το κείμενο (κυρίως κείμενο,
+επικεφαλίδες, λίστες, τρέχουσες κεφαλίδες, σε κάθε βάρος και κλίση), και το
+`buildDocumentWithFonts(content, config, options)` προετοιμάζει τις
+γραμματοσειρές, σελιδοποιεί το κείμενο και το σελιδοποιεί ξανά αν οι σελίδες
+αποδείχτηκε ότι χρησιμοποιούν μια γραμματοσειρά που δεν υπήρχε:
+
+```js
+import { buildDocumentWithFonts } from 'postext';
+
+const doc = await buildDocumentWithFonts({ markdown }, config);
+```
+
+Οι εικόνες ζωγραφίζονται από εικόνες που ο φιλοξενών καταχωρίζει με το
+`fileId` που ονομάζουν οι πόροι του. Η σελιδοποίηση διαβάζει το μέγεθος μιας
+εικόνας από τον πόρο της και δεν χρειάζεται την εικόνα· το ζωγράφισμα τη
+χρειάζεται, και χωρίς αυτήν ζωγραφίζει στη θέση της ένα γκρίζο κουτί με την
+ένδειξη «Image». Καταχωρίστε κάθε εικόνα πριν ζωγραφίσει το πρόγραμμα
+προβολής:
+
+```js
+import { registerResourceImage } from 'postext';
+
+const bytes = await (await fetch('/media/hive.jpg')).blob();
+registerResourceImage('hive.jpg', await createImageBitmap(bytes)); // το bitmap.fileId του πόρου
+```
+
+Μια εικόνα ή μια γραμματοσειρά που φτάνει αφού ζωγραφίστηκαν οι σελίδες
+χρειάζεται `viewer.repaint()`. Μια γραμματοσειρά που φτάνει μετά τη
+σελιδοποίηση χρειάζεται νέα σελιδοποίηση και
+`viewer.setDocument(doc, { markdown })`. Η [Φόρτωση
+βιβλίων](/el/docs/integration-books#γραμματοσειρές-και-εικόνες) έχει όλη την
+ιστορία: αρχεία γραμματοσειρών που η σελίδα δεν δηλώνει, πακέτα που φέρνουν
+τις δικές τους γραμματοσειρές και εικόνες, και γραμματοσειρές σε worker
+σελιδοποίησης.
+
+<CodePenExample name="viewer-basics" title="Postext · ένα ενσωματώσιμο πρόγραμμα προβολής σελίδων" description="Επιλέξτε κείμενο στις σελίδες, προσθέστε μια επισήμανση ή μια σημείωση και δείτε τη λίστα τους, με το postext-viewer." height={640} />
+
+## Από μια επιλογή σε μια σήμανση
+
+Το πρόγραμμα προβολής αναφέρει την επιλογή ως εύρος του Markdown,
+`{ start, end }`. Οι μετατοπίσεις μετρούν μονάδες κώδικα UTF-16 στη
+συμβολοσειρά από την οποία σελιδοποιήθηκε το έγγραφο, μαζί με το front
+matter. Ένα εύρος που διαβάστηκε από το πρόγραμμα προβολής μπορεί να κοπεί από
+το Markdown με το `markdown.slice(start, end)`.
+
+```js
+let selected = null;
+const button = document.getElementById('highlight');
+
+viewer.on('selectionchange', ({ range, text }) => {
+  selected = range; // null όταν δεν έχει επιλεγεί τίποτα
+  button.disabled = !range;
+});
+
+let marks = [];
+
+button.addEventListener('click', () => {
+  if (!selected) return;
+  marks = [...marks, { id: crypto.randomUUID(), kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+Το `selectionchange` εκπέμπεται όσο ο άνθρωπος σέρνει τον δείκτη, και μία
+ακόμη φορά όταν καθαρίζεται η επιλογή. Το `select` εκπέμπεται μία φορά, όταν
+γίνεται μια επιλογή: αφήνεται ο δείκτης, γίνεται διπλό κλικ σε μια λέξη, το
+Shift με ένα βέλος μετακινεί το άκρο της. Ένας φιλοξενών που ανοίγει μια
+φόρμα για κάθε επιλογή ακούει το `select`.
+
+Μια σήμανση είναι `{ id, kind, range }`, με προαιρετικά `color`, `label` (το
+κείμενο στη σημαία μιας σημείωσης) ή `text` (οι νέες λέξεις ενός `replace` ή
+ενός `insert`). Τα είδη είναι `highlight`, `underline`, `strike`, `replace`,
+`insert`, `note` και `box`. Το `setAnnotations` αντικαθιστά ολόκληρη τη
+λίστα. Το `id` ανήκει στον φιλοξενούντα: το πρόγραμμα προβολής το επιστρέφει
+όταν ο άνθρωπος πατά τη σήμανση.
+
+```js
+viewer.on('annotationclick', ({ id }) => {
+  openRecord(id); // ο κώδικας του ίδιου του φιλοξενούντα
+});
+```
+
+Κάθε σήμανση είναι επίσης κουμπί στη σειρά του πλήκτρου Tab, με όνομα από το
+είδος της και τις λέξεις της, και τα Enter ή Space πάνω της προκαλούν κι αυτά
+`annotationclick`.
+
+## Να μείνει η σήμανση
+
+Ένα εύρος ισχύει μόνο για το κείμενο από το οποίο διαβάστηκε. Όταν ο
+συγγραφέας αλλάξει μια πρόταση πριν από αυτό, οι μετατοπίσεις του δείχνουν
+άλλες λέξεις. Αποθηκεύστε στη θέση του μια άγκυρα: το εύρος, τις λέξεις που
+κάλυπτε και έως 32 χαρακτήρες από κάθε πλευρά.
+
+```js
+import { textAnchor } from 'postext/annotate';
+
+button.addEventListener('click', async () => {
+  if (!selected) return;
+  const anchor = textAnchor(markdown, selected);
+  // { start, end, text: 'hives at dawn', before: '…', after: '…' }
+  const saved = await api.saveHighlight({ chapterId, anchor }); // το API του ίδιου του φιλοξενούντα
+  marks = [...marks, { id: saved.id, kind: 'highlight', range: selected }];
+  viewer.setAnnotations(marks);
+  viewer.setSelection(null);
+});
+```
+
+Όταν το κεφάλαιο ανοίξει ξανά, ίσως σε μεταγενέστερη εκδοχή, κάθε άγκυρα
+αναζητείται στο Markdown όπως είναι τώρα:
+
+```js
+import { resolveAnchor } from 'postext/annotate';
+
+const records = await api.listHighlights(chapterId); // το API του ίδιου του φιλοξενούντα
+const lost = [];
+marks = [];
+for (const record of records) {
+  const found = resolveAnchor(markdown, record.anchor);
+  if (found.status === 'exact' || found.status === 'moved') {
+    marks.push({ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } });
+  } else {
+    lost.push({ record, found }); // 'ambiguous' (με υποψήφιες θέσεις) ή 'orphaned'
+  }
+}
+viewer.setAnnotations(marks);
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Κατάσταση</th>
+      <th>Σημαίνει</th>
+      <th>Ο φιλοξενών</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exact</code></td>
+      <td>Οι λέξεις είναι εκεί που ήταν.</td>
+      <td>Δείχνει τη σήμανση.</td>
+    </tr>
+    <tr>
+      <td><code>moved</code></td>
+      <td>Οι λέξεις είναι αλλού, στη μία θέση όπου ταιριάζουν με τα συμφραζόμενά τους.</td>
+      <td>Δείχνει τη σήμανση και μπορεί να αποθηκεύσει τις νέες μετατοπίσεις.</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td>Οι λέξεις ταιριάζουν σε πολλές θέσεις και τα συμφραζόμενα δεν τις ξεχωρίζουν. Το <code>candidates</code> τις απαριθμεί.</td>
+      <td>Ρωτά τον άνθρωπο, ή δείχνει την εγγραφή χωρίς σήμανση.</td>
+    </tr>
+    <tr>
+      <td><code>orphaned</code></td>
+      <td>Οι λέξεις δεν υπάρχουν πια στο κείμενο.</td>
+      <td>Δείχνει την εγγραφή χωρίς σήμανση.</td>
+    </tr>
+  </tbody>
+</table>
+
+Ένα βιβλίο έχει ένα αρχείο Markdown ανά κεφάλαιο, και οι μετατοπίσεις
+μετρούν σε ένα από αυτά, γι' αυτό ο φιλοξενών αποθηκεύει το κεφάλαιο δίπλα σε
+κάθε άγκυρα. Όταν το κείμενο το αλλάζει ο ίδιος ο φιλοξενών, το `applyEdits`
+γράφει την αλλαγή και μετακινεί μαζί της κάθε άλλη άγκυρα. Οι [Άγκυρες και
+αλλαγές](/el/docs/integration-anchors) έχουν και τα δύο, και ένα σχήμα
+αποθήκευσης.
+
+## React
+
+Το `postext-viewer/react` έχει το πρόγραμμα προβολής ως στοιχείο. Τα props
+του είναι οι επιλογές του προγράμματος προβολής, και τα συμβάντα του είναι
+props με ονόματα `onSelect`, `onSelectionChange`, `onAnnotationClick` κ.ο.κ.
+Τα `document`, `markdown`, `annotations` και `selection` εφαρμόζονται στο
+ενεργό πρόγραμμα προβολής όταν αλλάζουν· οι χειριστές μπορούν να είναι νέες
+συναρτήσεις σε κάθε απόδοση.
+
+```jsx
+import { useEffect, useState } from 'react';
+import { buildDocumentWithFonts } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+import { PostextViewer } from 'postext-viewer/react';
+
+function marksFrom(markdown, records) {
+  return records.flatMap((record) => {
+    const found = resolveAnchor(markdown, record.anchor);
+    return found.status === 'exact' || found.status === 'moved'
+      ? [{ id: record.id, kind: 'highlight', range: { start: found.start, end: found.end } }]
+      : [];
+  });
+}
+
+export function ChapterPages({ chapterId, markdown, config, records, onSave }) {
+  const [doc, setDoc] = useState(null);
+  const [range, setRange] = useState(null);
+  const [marks, setMarks] = useState([]);
+
+  // Πρώτα οι γραμματοσειρές, μετά η σελιδοποίηση. Ένα νεότερο κείμενο κάνει άκυρο το παλαιότερο αποτέλεσμα.
+  useEffect(() => {
+    let current = true;
+    buildDocumentWithFonts({ markdown }, config).then((next) => {
+      if (current) setDoc(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [markdown, config]);
+
+  useEffect(() => setMarks(marksFrom(markdown, records)), [markdown, records]);
+
+  async function highlight() {
+    const saved = await onSave({ chapterId, anchor: textAnchor(markdown, range) }); // το API του ίδιου του φιλοξενούντα
+    setMarks((list) => [...list, { id: saved.id, kind: 'highlight', range }]);
+    setRange(null);
+  }
+
+  if (!doc) return <p>Σελιδοποίηση των σελίδων…</p>;
+  return (
+    <>
+      <button disabled={!range} onClick={highlight}>Επισήμανση</button>
+      <PostextViewer
+        document={doc}
+        markdown={markdown}
+        annotations={marks}
+        selection={range}
+        onSelectionChange={(e) => setRange(e.range)}
+        style={{ height: '80vh' }}
+      />
+    </>
+  );
+}
+```
+
+Το στοιχείο φτιάχνει το πρόγραμμα προβολής μία φορά, όταν προσαρτάται, και
+το καταστρέφει όταν αποπροσαρτάται. Κρατήστε το `config` ως το ίδιο
+αντικείμενο από απόδοση σε απόδοση (μια σταθερά, μια κατάσταση, ένα
+`useMemo`): ένα νέο αντικείμενο σε κάθε απόδοση σελιδοποιεί ξανά το κεφάλαιο.
+Ένα `ref` στο στοιχείο είναι το ίδιο το πρόγραμμα προβολής, με κάθε μέθοδο
+του αποτελέσματος του `createViewer` (`goToPage`, `revealAnnotation`,
+`pageToClient`…).
+
+Το `buildDocumentWithFonts` τρέχει στο κύριο νήμα της σελίδας. Για ένα μεγάλο
+κεφάλαιο, ή για ένα κεφάλαιο που αλλάζει όσο πληκτρολογεί ένας άνθρωπος,
+σελιδοποιήστε το σε worker (δείτε [Σελιδοποίηση σε
+worker](/el/docs/integration-books#σελιδοποίηση-σε-worker)).
+
+## Άλλα frameworks
+
+Το πρόγραμμα προβολής είναι σκέτη JavaScript και χρειάζεται μόνο ένα
+στοιχείο. Σε Vue, Svelte, Angular ή οποιοδήποτε άλλο framework, φτιάξτε το στο
+hook που τρέχει μόλις το στοιχείο μπει στο έγγραφο, περάστε του τις αλλαγές
+μέσα από τις μεθόδους του, και καταστρέψτε το στο hook που τρέχει όταν
+φεύγει το στοιχείο του framework. Το `viewer.destroy()` αφαιρεί τα στοιχεία
+του, τους ακροατές του και τους καμβάδες του.
+
+```vue
+<script setup>
+import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
+import { buildDocumentWithFonts } from 'postext';
+import { createViewer } from 'postext-viewer';
+
+const props = defineProps({ markdown: String, config: Object, marks: Array });
+const emit = defineEmits(['select']);
+const pages = useTemplateRef('pages');
+// Μια απλή μεταβλητή: το πρόγραμμα προβολής δεν είναι αντιδραστική κατάσταση.
+let viewer = null;
+
+onMounted(async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  if (!pages.value) return; // αποπροσαρτήθηκε όσο έτρεχε η σελιδοποίηση
+  viewer = createViewer(pages.value, { document: doc, markdown: props.markdown, annotations: props.marks });
+  viewer.on('select', ({ range }) => emit('select', range));
+});
+
+watch(() => props.marks, (marks) => viewer?.setAnnotations(marks));
+watch(() => [props.markdown, props.config], async () => {
+  const doc = await buildDocumentWithFonts({ markdown: props.markdown }, props.config);
+  viewer?.setDocument(doc, { markdown: props.markdown });
+});
+
+onBeforeUnmount(() => {
+  viewer?.destroy();
+  viewer = null;
+});
+</script>
+
+<template>
+  <div ref="pages" style="height: 80vh"></div>
+</template>
+```
+
+Τα ίδια τρία βήματα, ανά framework:
+
+<table>
+  <thead>
+    <tr>
+      <th>Framework</th>
+      <th>Το πρόγραμμα προβολής φτιάχνεται στο</th>
+      <th>Καταστρέφεται στο</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Vue 3</td>
+      <td><code>onMounted</code></td>
+      <td><code>onBeforeUnmount</code></td>
+    </tr>
+    <tr>
+      <td>Svelte</td>
+      <td><code>onMount</code></td>
+      <td>τη συνάρτηση που επιστρέφει το <code>onMount</code></td>
+    </tr>
+    <tr>
+      <td>Angular</td>
+      <td><code>ngAfterViewInit</code></td>
+      <td><code>ngOnDestroy</code></td>
+    </tr>
+    <tr>
+      <td>Web component</td>
+      <td><code>connectedCallback</code></td>
+      <td><code>disconnectedCallback</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Κρατήστε το πρόγραμμα προβολής έξω από την αντιδραστική κατάσταση του
+framework. Το πρόγραμμα προβολής αναφέρει τις αλλαγές του μέσα από τα
+συμβάντα του, όχι μέσα από τις ιδιότητές του, έτσι ένας proxy γύρω του δεν
+κερδίζει τίποτα.
+
+## Στυλ και πολιτική ασφάλειας περιεχομένου
+
+Το πρόγραμμα προβολής προσθέτει ένα μικρό φύλλο στυλ στο έγγραφο, σε ένα
+στοιχείο `<style>`, την πρώτη φορά που φτιάχνεται ένα πρόγραμμα προβολής. Η
+εμφάνιση ορίζεται με προσαρμοσμένες ιδιότητες στον περιέκτη ή σε
+οποιονδήποτε πρόγονό του:
+
+```css
+#pages {
+  --pv-background: #ecebe6;      /* πίσω από τις σελίδες */
+  --pv-selection: rgb(47 111 214 / .3);
+  --pv-focus: #2f6fd6;           /* το δαχτυλίδι εστίασης του προγράμματος προβολής και κάθε σήμανσης */
+}
+```
+
+Ο πλήρης κατάλογος ιδιοτήτων και κλάσεων βρίσκεται στην [Αναφορά του
+προγράμματος προβολής](/el/docs/integration-viewer-reference#στυλ).
+
+Μια σελίδα της οποίας η πολιτική ασφάλειας περιεχομένου απορρίπτει τα
+ενσωματωμένα στυλ έχει δύο δρόμους:
+
+- δώστε στο πρόγραμμα προβολής το nonce της πολιτικής: `createViewer(el, { document: doc, markdown, nonce })`, και το στοιχείο `<style>` το φέρει·
+- ή φορτώστε το φύλλο στυλ ως αρχείο και πείτε στο πρόγραμμα προβολής να μην το προσθέσει: `import 'postext-viewer/styles.css'` (ή ένα `<link>` προς αυτό), με `injectStyles: false`. Το ίδιο κείμενο είναι η εξαγωγή `viewerStyles`, για φιλοξενούντα που γράφει δικό του φύλλο στυλ.
+
+Η υπόλοιπη πολιτική ακολουθεί ό,τι φορτώνει η σελίδα:
+
+<table>
+  <thead>
+    <tr>
+      <th>Τι</th>
+      <th>Οδηγία</th>
+      <th>Γιατί</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Modules από το esm.sh</td>
+      <td><code>script-src https://esm.sh</code></td>
+      <td>Από εκεί εισάγονται η μηχανή και το πρόγραμμα προβολής.</td>
+    </tr>
+    <tr>
+      <td>Ένας worker σελιδοποίησης που ξεκινά από το esm.sh ή από άλλη προέλευση</td>
+      <td><code>worker-src blob:</code></td>
+      <td>Το <code>createLayoutWorker</code> ξεκινά έναν worker σε άλλη προέλευση μέσα από ένα module μιας γραμμής σε διεύθυνση <code>blob:</code> που τον εισάγει.</td>
+    </tr>
+    <tr>
+      <td>Ο αλγόριθμος αλλαγής γραμμών</td>
+      <td><code>script-src 'wasm-unsafe-eval'</code></td>
+      <td>Οι παράγραφοι σπάνε σε γραμμές από ένα module WebAssembly. Χωρίς αυτό απαντά ο αλγόριθμος σε TypeScript, με τις ίδιες αλλαγές γραμμής.</td>
+    </tr>
+    <tr>
+      <td>Γραμματοσειρές ιστού</td>
+      <td><code>font-src</code>, <code>style-src</code></td>
+      <td>Τα αρχεία γραμματοσειρών, και το φύλλο στυλ που τα δηλώνει, από όπου τα σερβίρει ο φιλοξενών.</td>
+    </tr>
+  </tbody>
+</table>
+
+Οι σελίδες ζωγραφίζονται σε στοιχεία canvas· κανένα κείμενο του Markdown δεν
+γράφεται ποτέ στη σελίδα ως HTML.
+
+## Επόμενα βήματα
+
+- Για να σελιδοποιήσετε ένα ολόκληρο βιβλίο, να το κρατάτε σελιδοποιημένο όσο γράφουν οι άνθρωποι και να τρέχει η σελιδοποίηση έξω από το κύριο νήμα της σελίδας: [Φόρτωση βιβλίων](/el/docs/integration-books).
+- Για να διαβάσετε πού βρίσκεται ένα εύρος σε μια σελίδα, ή τι βρίσκεται κάτω από ένα σημείο, χωρίς το πρόγραμμα προβολής: [Το κείμενο στη σελίδα](/el/docs/integration-geometry).
+- Για να σχεδιάσετε τους πίνακες που κρατούν τα σχόλια και να γράφετε τις αποδεκτές αλλαγές στο κείμενο: [Άγκυρες και αλλαγές](/el/docs/integration-anchors).
+- Για κάθε είδος σήμανσης, σε καμβά ή ως SVG: [Σημάνσεις σχολιασμού](/el/docs/integration-marks).
+- Για το ζουμ του προγράμματος προβολής, τις αντικριστές σελίδες, τα επίπεδα του φιλοξενούντα, το πληκτρολόγιο και τις ετικέτες: [Το πρόγραμμα προβολής σελίδων](/el/docs/integration-viewer), και κάθε επιλογή και συμβάν στην [Αναφορά του προγράμματος προβολής](/el/docs/integration-viewer-reference).
+- Για τον μαρκαδόρο και το τετράδιο μιας εφαρμογής ανάγνωσης: [Εφαρμογές ανάγνωσης και άλλα προγράμματα προβολής](/el/docs/integration-readers).
+- Για να γράφουν οι άνθρωποι πάνω στις σελίδες: [Επεξεργασία πάνω στη σελίδα](/el/docs/integration-editing) και [Ο επεξεργαστής σελίδων](/el/docs/integration-page-editor).
+- Για εικόνες σελίδων, PDF και ελέγχους σε διακομιστή: [Διακομιστής και ροές επεξεργασίας](/el/docs/integration-server).
+- Πριν βγείτε στην παραγωγή: [Παραγωγή](/el/docs/integration-production).
+
+Το Συνταγολόγιο έχει μια εκδοχή που τρέχει για κάθε βήμα, την καθεμία με το
+δικό της CodePen:
+[ένα βιβλίο σε πρόγραμμα προβολής σελίδων](/el/cookbook/book-in-a-page-viewer),
+[μια επιλογή που διαβάζεται ως εύρος του Markdown](/el/cookbook/selection-as-markdown-range)
+και [επισημάνσεις από μια λίστα ευρών](/el/cookbook/highlights-from-ranges).

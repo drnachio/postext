@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Arquitectura',
   description: 'Arquitectura técnica del motor de composición tipográfica Postext: sus conceptos, el árbol del documento, el ritmo vertical, los backends y el rendimiento',
   lang: 'es',
-  lastUpdated: '2026-11-16',
+  lastUpdated: '2026-12-07',
   readingTime: '29 min',
   order: 2,
   plainSummary: "Esta página explica cómo funciona Postext por dentro, y está escrita para programadores. Primero, Postext mide cada palabra sin dibujar nada en pantalla, y por eso es muy rápido. Después calcula dónde va cada línea, cada imagen y cada columna, y guarda ese plan en memoria. Al final dibuja las páginas terminadas como página web, como imagen en un canvas o como archivo PDF. Si cambias una palabra, vuelve a componer las páginas y aprovecha las medidas de los párrafos que no han cambiado. La página siguiente explica, paso a paso, cómo se colocan las líneas y las imágenes.",
@@ -576,11 +576,7 @@ Piensa a qué se enfrenta el motor: miles de bloques de texto repartidos en cien
 7. **Builds fuera del hilo principal.** El punto de entrada `postext/worker` ejecuta el pipeline
    completo dentro de un Web Worker dedicado. El hilo principal publica `{ content, config }` y un
    `AbortSignal`; el worker registra las fuentes (transferidas como `ArrayBuffer`s), ejecuta las
-   pasadas de colocación y publica de vuelta el `VDTDocument` terminado. Una nueva llamada a
-   `build()` cancela cooperativamente la anterior: el worker ejecuta `buildDocumentAsync`, que
-   consulta un hook de cancelación una vez por bloque y entre pasadas y lanza
-   `BuildCancelledError`, de modo que un usuario escribiendo en un editor
-   nunca espera por una composición ya obsoleta. El worker también mantiene su propia caché persistente
+   pasadas de colocación y publica de vuelta el `VDTDocument` terminado. Las compilaciones se ejecutan de una en una, en el orden en que se piden. Abortar la señal de una la detiene de forma cooperativa (el worker ejecuta `buildDocumentAsync`, que consulta un hook de cancelación una vez por bloque y entre pasadas y lanza `BuildCancelledError`), o la saca de la cola si aún no ha empezado. Un editor aborta la compilación del texto anterior cuando llega una pulsación, así que quien escribe nunca espera por una composición ya obsoleta. El worker también mantiene su propia caché persistente
    de medición y una caché de rasterización de matemáticas con clave por contenido, de modo que los
    objetos `MathRender` copiados con structured clone sobreviven a las reconstrucciones sin volver a rasterizarse.
 

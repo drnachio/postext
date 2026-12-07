@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'التكامل: المراسي والتعديلات',
   sidebarTitle: 'المراسي والتعديلات',
-  description: 'تُبقي textAnchor وresolveAnchor التعليق على كلماته بينما يُعاد كتابة Markdown (exact، moved، ambiguous، orphaned)؛ وتكتب applyEdits وmapOffset التصحيحات في Markdown وتحمل معها بقية المراسي',
+  description: 'تُبقي textAnchor وresolveAnchor التعليق على كلماته بينما يُعاد كتابة Markdown (exact، moved، ambiguous، orphaned)؛ وتكتب applyEdits وmapOffset التصحيحات في Markdown وتحمل معها بقية المراسي؛ والأنواع TextAnchor وAnchorResolution وTextEdit وOffsetMap وEditResult، ومخطّط تخزين للنظام المضيف، والسياسة المتّبعة مع المراجعات التي لم يُجرها النظام المضيف ومع فصول الكتاب',
   lang: 'ar',
-  lastUpdated: '2026-12-04',
-  readingTime: '7 دقائق',
-  order: 58,
+  lastUpdated: '2026-12-07',
+  readingTime: '11 دقيقة',
+  order: 60,
   parent: 'integration',
-  plainSummary: "هذه الصفحة للمطوّرين. يشير التعليق إلى بضع كلمات، لكن المؤلف يغيّر النص باستمرار فتتحرّك الكلمات. تبيّن الصفحة كيف تحفظ التعليق مع الكلمات التي يغطّيها وبضع كلمات على كل جانب. وبعد ذلك يجد النظام تلك الكلمات من جديد، أو يقول بوضوح إنه لا يستطيع. وتبيّن أيضًا كيف تكتب التصحيحات في النص فتبقى التعليقات الأخرى في أماكنها.",
+  plainSummary: "هذه الصفحة للمطوّرين. يشير التعليق إلى بضع كلمات، لكن المؤلف يغيّر النص باستمرار فتتحرّك الكلمات. تبيّن الصفحة كيف تحفظ التعليق مع الكلمات التي يغطّيها وبضع كلمات على كل جانب. وبعد ذلك يجد النظام تلك الكلمات من جديد، أو يقول بوضوح إنه لا يستطيع. وتبيّن أيضًا كيف تكتب التصحيحات في النص فتبقى التعليقات الأخرى في أماكنها، وكيف تُرتَّب الجداول التي تحفظ ذلك كله في قاعدة بيانات.",
 };
 
 # المراسي والتعديلات
@@ -18,24 +18,36 @@ export const metadata = {
 
 لا تصلح الإزاحة إلا للنص الذي أُخذت منه. فإذا أضاف المؤلف جملة في أول
 الفصل، صار كل تعليق بعدها يشير إلى موضع يسبق موضعه الصحيح بثمانين حرفًا.
-على نظام المحتوى أن يحمل تعليقاته عبر كل مراجعة، وتتولّى ذلك دالتان في
-`postext/annotate`.
+على نظام المحتوى أن يحمل تعليقاته عبر كل مراجعة، ويعطيه `postext/annotate`
+الاستدعاءات التي تفعل ذلك.
+
+وهي عمل خالص على السلاسل النصية: لا إخراج، ولا صفحة، ولا DOM. فالمتصفح والعامل
+والخادم يجرون البحث نفسه على النص نفسه ويجدون المكان نفسه، فيستطيع النظام المضيف
+أن يحلّ المراسي حيث يحفظها. والإزاحات فهارس UTF-16 في ملف Markdown الخاص
+بالفصل، مع احتساب front matter، كما يعدّها
+[`rangeRects`](/ar/docs/integration-geometry) وتحديد العارض.
+
+```js
+import { textAnchor, resolveAnchor, applyEdits, mapOffset } from 'postext/annotate';
+```
 
 ## إنشاء مرساة: `textAnchor`
 
 ```js
 import { textAnchor } from 'postext/annotate';
 
-const range = { start: 52, end: 61 }; // من تحديد في العارض
+const range = { start: 32, end: 41 }; // من تحديد في العارض
 const anchor = textAnchor(markdown, range);
-// { start: 52, end: 61, text: 'the hives', before: '…The keeper walked ', after: ' at dawn, lifting each…' }
+// { start: 32, end: 41, text: 'the hives',
+//   before: '# The apiary\n\nThe keeper walked ', after: ' at dawn, lifting each lid with ' }
 ```
 
 تحفظ المرساة النطاق، والنص الذي كان يغطّيه، وما يصل إلى 32 حرفًا على كل
-جانب (`{ context: 64 }` لأكثر من ذلك). وهي JSON عادي: احفظها في سطر
-التعليق كما هي. لا يقسم السياق أبدًا زوجًا بديلًا (surrogate pair)، فتمرّ
-الرموز التعبيرية والحروف الواقعة خارج المستوى متعدّد اللغات الأساسي عبر
-قاعدة البيانات وتعود سليمة.
+جانب (`DEFAULT_ANCHOR_CONTEXT`؛ و`{ context: 64 }` لأكثر من ذلك، و`0` لغير
+سياق). وهي JSON عادي: احفظها في سطر التعليق كما هي. والنطاق المعكوس يُصحَّح
+اتجاهه، والإزاحات التي تتجاوز نهاية الملف تُقصَّر إليها. لا يقسم السياق أبدًا
+زوجًا بديلًا (surrogate pair)، فتمرّ الرموز التعبيرية والحروف الواقعة خارج
+المستوى متعدّد اللغات الأساسي عبر قاعدة البيانات وتعود سليمة.
 
 نقطة الإدراج مرساة فيها `start === end` و`text` فارغ: يُعثر عليها بسياقها
 وحده.
@@ -47,25 +59,34 @@ import { resolveAnchor } from 'postext/annotate';
 
 const found = resolveAnchor(newMarkdown, anchor);
 switch (found.status) {
-  case 'exact':     /* المكان نفسه والنص نفسه والسياق نفسه */ break;
+  case 'exact':     /* found.start وfound.end: الإزاحات نفسها، بالنص نفسه */ break;
   case 'moved':     /* found.start وfound.end: المكان الوحيد الذي يناسبها */ break;
   case 'ambiguous': /* found.candidates: عدة أماكن، اسأل إنسانًا */ break;
   case 'orphaned':  /* اختفى نصها */ break;
 }
 ```
 
-يمضي البحث من الصارم إلى المتساهل، ويتوقف عند أول خطوة تعطي جوابًا:
+يمضي البحث من الصارم إلى المتساهل، ويتوقف عند أول خطوة تجد النص:
 
 1. في المكان نفسه: النص وسياقه كاملًا ما زالا عند الإزاحات المحفوظة. `exact`.
-2. النص مع سياقه كاملًا، في أي موضع من الملف. مكان واحد: `moved`.
-3. الأمر نفسه بسياق أقصر، يُنصَّف في كل مرة حتى 4 أحرف على كل جانب (`minContext`). مكان واحد: `moved`.
-4. النص وحده. مكان واحد: `moved`.
+2. النص مع سياقه كاملًا، في أي موضع من الملف.
+3. الأمر نفسه بسياق أقصر، يُنصَّف في كل مرة ما دام لا يقلّ عن `minContext` حرفًا على كل جانب (الافتراضي 4): مع 32 حرفًا، 16 ثم 8 ثم 4.
+4. النص وحده (لا لنقطة الإدراج).
 
-في أي خطوة، يعطي مكانان أو أكثر `ambiguous` مع الأماكن المرشّحة، ويتوقف
-البحث هناك. لا تخمّن `resolveAnchor` أبدًا بين مكانين يناسبان بالقدر نفسه:
-التعليق على «the queen» في فصل تتكرر فيه «the queen» ست مرات يبقى ملتبسًا
-إلى أن يميّز السياق بينها. وحين لا يوجد النص في أي مكان، يكون الجواب
-`orphaned`.
+في الخطوات من 2 إلى 4، يعطي المكان الواحد `exact` حين يكون عند الإزاحات المحفوظة
+و`moved` حين يكون في موضع آخر. فـ`exact` تعني الإزاحات نفسها والنص نفسه؛ وقد
+يكون السياق المحيط بها قد تغيّر (كلمة تغيّرت بعد النطاق ببضعة حروف). ويعطي
+مكانان أو أكثر `ambiguous` مع الأماكن المرشّحة، ويتوقف البحث هناك. لا تخمّن
+`resolveAnchor` أبدًا بين مكانين يناسبان بالقدر نفسه: التعليق على «the queen» في
+فصل تتكرر فيه «the queen» ست مرات يبقى ملتبسًا إلى أن يميّز السياق بينها. وحين
+لا تجد أي خطوة النص، يكون الجواب `orphaned`.
+
+لا تقول `moved` أيّ خطوة وجدت المكان. فالمرساة التي وُجدت بنصها وحده، من غير
+شيء من سياقها، هي `moved` مثل التي وُجدت بسياقها كله. والنظام المضيف الذي لا
+يريد إلا المطابقات القريبة يقارن بنفسه النص المحيط بالنطاق الجديد بـ`anchor.before`
+و`anchor.after`، ويطلب من شخص أن ينظر حين لا يبقى منه إلا القليل. وتوقف
+`minContext` الأعلى خطوات السياق الأقصر في وقت أبكر؛ وتبقى خطوة النص وحده تُجرَّب
+لكل مرساة لها نص.
 
 ما يُفعل بكل جواب يختاره النظام المضيف. ومن الخيارات الشائعة:
 
@@ -79,7 +100,7 @@ switch (found.status) {
   <tbody>
     <tr>
       <td><code>exact</code></td>
-      <td>يعرض التعليق.</td>
+      <td>يعرض التعليق، ويحفظ <code>textAnchor(newMarkdown, found)</code> حين يكون السياق قد تغيّر.</td>
     </tr>
     <tr>
       <td><code>moved</code></td>
@@ -87,14 +108,17 @@ switch (found.status) {
     </tr>
     <tr>
       <td><code>ambiguous</code></td>
-      <td>يدرجه في قائمة «يحتاج إلى مكان» مع تظليل الأماكن المرشّحة.</td>
+      <td>يدرجه في قائمة «يحتاج إلى مكان» مع تظليل الأماكن المرشّحة، ويُبقي المرساة القديمة إلى أن يختار شخص أحدها.</td>
     </tr>
     <tr>
       <td><code>orphaned</code></td>
-      <td>يبقيه في سلسلة النقاش، موسومًا بأنه انفصل عن النص.</td>
+      <td>يبقيه في سلسلة النقاش، موسومًا بأنه انفصل عن النص، مع الكلمات التي أُنشئ عليها (<code>anchor.text</code>).</td>
     </tr>
   </tbody>
 </table>
+
+تعرض وصفة [مراسٍ عبر مراجعة](/ar/cookbook/anchors-through-a-revision) الأجوبة
+الأربعة على مسوّدتين لفصل واحد.
 
 ## كتابة التغييرات: `applyEdits`
 
@@ -110,13 +134,16 @@ const edits = [
 ];
 const { markdown: next, map, anchors } = applyEdits(markdown, edits, storedAnchors);
 // anchors[i] = { anchor, touched }: المرساة storedAnchors[i] بإزاحاتها ونصها وسياقها
-// كما هي في `next`؛ وtouched حين يقع تعديل داخلها
+// كما هي في `next`؛ وtouched حين يغيّر تعديلٌ نصها نفسه
 ```
 
-- تُعطى التعديلات بإزاحات النص قبل أي منها؛ ولا يهمّ ترتيبها. والتعديلات المتداخلة ترمي `RangeError`: الاختيار بين تصحيحين متداخلين يحتاج إلى إنسان.
+- تُعطى التعديلات بإزاحات النص قبل أي منها؛ ولا يهمّ ترتيبها. والإدراجان عند نقطة واحدة يدخلان بالترتيب المعطى.
+- التعديلات المتداخلة ترمي `RangeError`، وكذلك التعديل الواقع خارج الملف. والتصحيحان المتداخلان يحتاجان إلى إنسان يختار بينهما، أو يجب أن يُطبَّقا واحدًا بعد الآخر (مع حمل إزاحات الثاني عبر الأول بـ`mapOffset`).
 - المرساة الواقعة قبل كل التعديلات أو بعدها تحتفظ بكلماتها وتنتقل بمقدار الطول الذي أضافته التعديلات أو حذفته.
-- المرساة التي يقع داخلها تعديل تصبح `touched`: تغطّي عندئذ الامتداد المتغيّر كله، و`text` فيها هو ما يوجد هناك الآن. والنظام المضيف يقرّر هل ما زال التعليق ينطبق.
-- الإدراج عند حافة المرساة بالضبط يبقى خارجها.
+- المرساة التي يغيّر تعديلٌ نصها نفسه تصبح `touched`: تغطّي عندئذ الامتداد المتغيّر كله، و`text` فيها هو ما يوجد هناك الآن. والنظام المضيف يقرّر هل ما زال التعليق ينطبق.
+- الإدراج عند حافة المرساة بالضبط يبقى خارجها. ونقطة الإدراج تبقى قبل النص المُدرَج عندها.
+- المراسي المحمولة تحتفظ بطول السياق الذي كان لها (الأطول من جانبيها)، مُعادًا بناؤه على النص الجديد.
+- يمكن إغفال `anchors`؛ ويحمل الجواب عندئذ قائمة فارغة.
 
 تحوّل `map` أي إزاحة أخرى من النص القديم إلى الإزاحة الجديدة:
 
@@ -126,19 +153,255 @@ mapOffset(map, 200);           // أين صارت الإزاحة 200
 mapOffset(map, 140, 'before'); // عند نقطة إدراج: قبل النص المُدرَج
 ```
 
-استعملها لتحديد العارض، أو لموضع توقّف القارئ، أو لإزاحات محفوظة خارج
-المراسي.
+- عند نقطة إدراج، تضع `'after'` (الافتراضي) الإزاحة بعد النص المُدرَج وتضعها `'before'` قبله.
+- الإزاحة داخل امتداد مُستبدَل، ومنها أول حرف فيه، تذهب إلى نهاية البديل (`'after'`) أو بدايته (`'before'`). والإزاحة عند نهاية امتداد مُستبدَل تذهب إلى نهاية البديل.
+
+استعملها لتحديد العارض، أو لموضع توقّف القارئ، أو لمؤشر كتابة يرسمه النظام
+المضيف، أو لإزاحات محفوظة خارج المراسي. ولا تصلح `map` إلا للنص الذي صُنعت منه:
+احمل الإزاحة عبر خريطة واحدة لكل مراجعة، بالترتيب.
+
+## الأنواع
+
+كلها مُصدَّرة من `postext/annotate`.
+
+<table>
+  <thead>
+    <tr>
+      <th>الاسم</th>
+      <th>ما هو</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>AnchorRange</code></td>
+      <td><code>&#123; start, end &#125;</code>: نطاق من ملف Markdown، و<code>end</code> غير داخلة.</td>
+    </tr>
+    <tr>
+      <td><code>TextAnchor</code></td>
+      <td><code>AnchorRange</code> و<code>text</code> (نص Markdown في النطاق حين أُنشئت المرساة)، و<code>before</code> و<code>after</code> (حتى <code>context</code> حرفًا على كل جانب).</td>
+    </tr>
+    <tr>
+      <td><code>TextAnchorOptions</code></td>
+      <td><code>context?</code>: الحروف المحفوظة على كل جانب. الافتراضي <code>DEFAULT_ANCHOR_CONTEXT</code>.</td>
+    </tr>
+    <tr>
+      <td><code>DEFAULT_ANCHOR_CONTEXT</code></td>
+      <td>العدد <code>32</code>.</td>
+    </tr>
+    <tr>
+      <td><code>AnchorResolution</code></td>
+      <td><code>&#123; status: 'exact', start, end &#125;</code>، أو <code>&#123; status: 'moved', start, end &#125;</code>، أو <code>&#123; status: 'ambiguous', candidates: AnchorRange[] &#125;</code>، أو <code>&#123; status: 'orphaned' &#125;</code>. وتضيّقه عبارة switch على <code>status</code> في TypeScript.</td>
+    </tr>
+    <tr>
+      <td><code>ResolveAnchorOptions</code></td>
+      <td><code>minContext?</code>: أقصر سياق، لكل جانب، يُجرَّب قبل النص وحده. الافتراضي 4.</td>
+    </tr>
+    <tr>
+      <td><code>TextEdit</code></td>
+      <td><code>AnchorRange</code> و<code>text</code>: استبدل <code>[start, end)</code> بـ<code>text</code>. وهو إدراج حين <code>start === end</code>، وحذف حين يكون <code>text</code> فارغًا.</td>
+    </tr>
+    <tr>
+      <td><code>OffsetMap</code></td>
+      <td><code>&#123; steps &#125;</code>: التعديلات المطبّقة، بترتيب النص، كلٌّ منها <code>&#123; start, oldLength, newLength &#125;</code>. وهو JSON عادي: يستطيع النظام المضيف أن يحفظه إلى جانب المراجعة التي يؤدّي إليها.</td>
+    </tr>
+    <tr>
+      <td><code>OffsetBias</code></td>
+      <td><code>'before' | 'after'</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CarriedAnchor</code></td>
+      <td><code>&#123; anchor: TextAnchor, touched: boolean &#125;</code>.</td>
+    </tr>
+    <tr>
+      <td><code>EditResult</code></td>
+      <td><code>&#123; markdown, map: OffsetMap, anchors: CarriedAnchor[] &#125;</code>، والمراسي بالترتيب المعطى.</td>
+    </tr>
+  </tbody>
+</table>
+
+التواقيع:
+
+```ts
+textAnchor(markdown: string, range: AnchorRange, options?: TextAnchorOptions): TextAnchor
+resolveAnchor(markdown: string, anchor: TextAnchor, options?: ResolveAnchorOptions): AnchorResolution
+applyEdits(markdown: string, edits: readonly TextEdit[], anchors?: readonly TextAnchor[]): EditResult
+mapOffset(map: OffsetMap, offset: number, bias?: OffsetBias): number
+```
+
+## التكاليف
+
+- تنسخ `textAnchor` النطاق وسياقه: المرساة بطول النص مضافًا إليه حتى ضعف السياق.
+- تفحص `resolveAnchor` المكان المحفوظ أولًا، وهذا يكلّف بضع مقارنات قصيرة. وحين يكون النص قد تحرّك، فكل خطوة مرور واحد بـ`indexOf` على الملف والخطوات التي بعدها: مع الافتراضي 32 حرفًا، خمسة مرورات على الأكثر (سياق من 32 و16 و8 و4 حروف، ثم النص وحده). ولا تعدّ أكثر من 64 مكانًا، فلا تحمل `candidates` أكثر من 64 نطاقًا.
+- تبني `applyEdits` النص الجديد في مرور واحد وتحمل كل مرساة عبر التعديلات.
+- تمشي `mapOffset` في تعديلات الخريطة حتى الإزاحة.
+
+## حفظ المراسي
+
+يحتفظ النظام المضيف بسجلاته الخاصة (تعليق، أو تصحيح، أو ملاحظة قارئ) ويحفظ
+المرساة إلى جانب كل منها، مع مراجعة الفصل التي أُنشئت عليها. وهذا مخطّط لقاعدة
+بيانات علائقية، يُحفظ فيه نص الفصل بحسب المراجعة:
+
+```sql
+create table chapter_revision (
+  id          uuid primary key,
+  chapter_id  uuid not null references chapter(id),
+  parent_id   uuid references chapter_revision(id),  -- المراجعة التي صُنعت منها
+  markdown    text not null,                         -- تمامًا كما مُرِّر إلى Postext
+  edit_map    jsonb,                                 -- OffsetMap من parent_id، حين يصنعها النظام المضيف
+  made_by     text not null,                         -- 'host' (applyEdits) أو 'outside' (استيراد، دمج)
+  created_at  timestamptz not null default now()
+);
+
+create table chapter (
+  id          uuid primary key,
+  book_id     uuid not null,
+  position    int not null,                          -- مكانه في الكتاب، لـownChapter
+  current_id  uuid references chapter_revision(id)
+);
+
+create table comment_anchor (
+  comment_id  uuid primary key references comment(id), -- سجل النظام المضيف نفسه
+  chapter_id  uuid not null references chapter(id),
+  revision_id uuid not null references chapter_revision(id), -- المرساة صالحة على هذه المراجعة
+  anchor      jsonb not null,      -- TextAnchor: { start, end, text, before, after }
+  state       text not null default 'placed', -- placed | touched | ambiguous | detached
+  candidates  jsonb                -- AnchorRange[] ما دامت ملتبسة
+);
+create index on comment_anchor (chapter_id, revision_id);
+```
+
+والحقول نفسها تناسب مخزن مستندات: مستند لكل سجل فيه `chapterId` و`revisionId`
+و`anchor` و`state` و`candidates`.
+
+- احفظ Markdown تمامًا كما أُخرج ورُبطت به المراسي. فالنظام المضيف الذي يغيّر نهايات الأسطر (من CRLF إلى LF)، أو يقصّ الملف، أو يحذف front matter بين الأمرين ينقل كل إزاحة.
+- يقول `revision_id` في أي نص تُعدّ الإزاحات المحفوظة. والمرساة التي يكون `revision_id` فيها هو المراجعة الحالية للفصل تُرسم كما هي، من غير بحث.
+- احتفظ بـ`anchor.text`: حين تنفصل المرساة، يكون كل ما بقي من الكلمات التي أُنشئ عليها التعليق.
+- الإزاحات وحدات UTF-16. والخادم بلغة تعدّ نقاط الترميز (Python) أو البايتات (Rust، Go) لا يقطع بها Markdown المحفوظ؛ بل يحلّ المراسي بـPostext (في Node أو Bun أو Deno)، أو يحوّلها.
+
+ما يفعله النظام المضيف بكل حالة:
+
+<table>
+  <thead>
+    <tr>
+      <th>الحالة</th>
+      <th>تُضبط حين</th>
+      <th>ثم</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>placed</code></td>
+      <td><code>exact</code> أو <code>moved</code>، أو مرساة حملتها <code>applyEdits</code> من غير أن تمسّها</td>
+      <td>احفظ <code>textAnchor(markdown, found)</code> والمراجعة الحالية. وارسمها.</td>
+    </tr>
+    <tr>
+      <td><code>touched</code></td>
+      <td>أجابت <code>applyEdits</code> بـ<code>touched: true</code></td>
+      <td>احفظ المرساة المحمولة والمراجعة الجديدة. ارسمها، واعرض السجل على أنه «تغيّر النص تحته» إلى أن يُبقيه شخص أو يغلقه.</td>
+    </tr>
+    <tr>
+      <td><code>ambiguous</code></td>
+      <td><code>ambiguous</code></td>
+      <td>أبقِ المرساة القديمة ومراجعتها القديمة؛ واحفظ <code>candidates</code>. وحين يختار شخص أحدها، احفظ <code>textAnchor(markdown, picked)</code> والمراجعة الحالية.</td>
+    </tr>
+    <tr>
+      <td><code>detached</code></td>
+      <td><code>orphaned</code></td>
+      <td>أبقِ المرساة القديمة ومراجعتها القديمة. واعرض السجل بجانب النص مع <code>anchor.text</code>. ولشخص أن يضعه من جديد بتحديد جديد.</td>
+    </tr>
+  </tbody>
+</table>
+
+إبقاء المرساة القديمة للسجلات `ambiguous` و`detached` مهمّ: فقد تعيد مراجعة لاحقة
+الكلمات (تراجع، أو دمج أُلغي)، ويجدها السياق المحفوظ هناك.
+
+تصحيح يقبله النظام المضيف، يُكتب مع مراسيه الأخرى في معاملة واحدة:
+
+```js
+import { applyEdits } from 'postext/annotate';
+
+async function acceptCorrection(chapterId, correction) {
+  const chapter = await db.chapters.get(chapterId);              // واجهة النظام المضيف البرمجية الخاصة
+  const current = await db.revisions.get(chapter.currentId);
+  const rows = await db.anchors.list({ chapterId, revisionId: current.id });
+
+  const { markdown, map, anchors } = applyEdits(
+    current.markdown,
+    [{ start: correction.start, end: correction.end, text: correction.text }],
+    rows.map((row) => row.anchor),
+  );
+
+  await db.transaction(async (tx) => {
+    const revision = await tx.revisions.insert({
+      chapterId, parentId: current.id, markdown, editMap: map, madeBy: 'host',
+    });
+    await tx.chapters.update(chapterId, { currentId: revision.id });
+    for (const [i, row] of rows.entries()) {
+      await tx.anchors.update(row.commentId, {
+        revisionId: revision.id,
+        anchor: anchors[i].anchor,
+        state: anchors[i].touched ? 'touched' : row.state,
+      });
+    }
+  });
+  return markdown; // أخرجه من جديد، ثم ضع العلامات من جديد
+}
+```
+
+لا تمرّ عبر `applyEdits` إلا المراسي التي على المراجعة الحالية. والمراسي المتروكة
+على مراجعات أقدم (الملتبسة أو المنفصلة) تحتفظ بنصها القديم وتُحلّ من جديد حين
+تُعرض في المرة التالية.
+
+تكتب وصفة [تطبيق التعديلات المقبولة](/ar/cookbook/applying-accepted-edits)
+التصحيحات بهذه الطريقة.
 
 ## مراجعات لم يُجرها النظام المضيف
 
 `applyEdits` للتغييرات التي يكتبها النظام المضيف. أما حين يتغيّر Markdown في
-مكان آخر (محرّر المؤلف، أو دمج في Git، أو استيراد)، فلا توجد قائمة تعديلات:
-استدعِ `resolveAnchor` لكل مرساة محفوظة على النص الجديد. تكلّف كل مرساة بضعة
-مرورات بـ`indexOf` على الملف.
+مكان آخر (محرّر المؤلف، أو دمج في Git، أو استيراد، أو أداة ترجمة)، فلا توجد
+قائمة تعديلات: استدعِ `resolveAnchor` لكل مرساة محفوظة على النص الجديد.
+
+```js
+import { resolveAnchor, textAnchor } from 'postext/annotate';
+
+function reanchor(markdown, revisionId, rows) {
+  return rows.map((row) => {
+    if (row.revisionId === revisionId) return row;            // على هذا النص أصلًا
+    const found = resolveAnchor(markdown, row.anchor);
+    switch (found.status) {
+      case 'exact':
+      case 'moved':
+        return { ...row, revisionId, anchor: textAnchor(markdown, found), state: 'placed', candidates: null };
+      case 'ambiguous':
+        return { ...row, state: 'ambiguous', candidates: found.candidates };
+      case 'orphaned':
+        return { ...row, state: 'detached', candidates: null };
+    }
+  });
+}
+```
+
+سياسة لهذه المراجعات:
+
+- **متى تُحَلّ.** عند كل مراجعة جديدة لفصل فيه مراسٍ قليلة؛ وعند فتح الفصل لفصل فيه مراسٍ كثيرة، وهذا يترك صفوف المراجعات القديمة كما هي إلى أن ينظر فيها أحد. وفي الحالتين يقول كل صف في أي مراجعة تُعدّ إزاحاته.
+- **من أي نص.** حُلَّ على النص الحالي مباشرة، من كلمات المرساة وسياقها المحفوظين. والمرساة المتأخرة بعدة مراجعات تُحَلّ في خطوة واحدة؛ ولا تحتاج إلى المراجعات التي بينها.
+- **التواريخ المختلطة.** حين تكون بعض المراجعات من النظام المضيف (مع `edit_map`) وبعضها ليس منه، يمكن أن تمرّ الإزاحة المحفوظة خارج مرساة (موضع توقّف القارئ) عبر خرائط مراجعات النظام المضيف بالترتيب بـ`mapOffset`؛ وعند أول مراجعة جاءت من الخارج، تصير بحثًا وتحتاج إلى مرساة. والنظام المضيف الذي قد يصادف مراجعات من الخارج يحفظ مراسيَ، لا إزاحات مجرّدة، لكل ما يجب أن يجده من جديد.
+- **المراجعة التي تغيّر كثيرًا** (فصل أُعيدت كتابته أو تُرجم أو أُعيد ترتيبه) تترك مراسيَ كثيرة `orphaned` أو `ambiguous`. اعرضها قائمةً ليضعها شخص من جديد؛ ولا تنقلها بالشيفرة إلى أقرب مكان مرشّح.
+- **لا تُسقط أبدًا سجلًا منفصلًا.** التعليق ملك للنظام المضيف؛ والمرساة لا تقول إلا أين يُرسم.
 
 ## عبر الفصول
 
 تُعدّ المراسي في Markdown فصل واحد. والنظام المضيف الذي يحفظ تعليقات كتاب
-كامل يحفظ الفصل إلى جانب كل مرساة ويحلّها على ملف ذلك الفصل. وحين يعرض
-العارض فصلًا يحمل نصًا من فصل آخر، يقول `chapter` في `caretAt` وفي التحديد
-في أي ملف تقع الإزاحات (انظر [النص على الصفحة](/ar/docs/integration-geometry#الفصول-والكتب)).
+كامل يحفظ الفصل إلى جانب كل مرساة ويحلّها على ملف ذلك الفصل.
+
+- **سمِّ الفصول بمعرّفاتها، لا بمواضعها.** تأخذ الاستدعاءات الهندسية والعارض `chapter` و`ownChapter` مواضعَ في الكتاب (انظر [النص على الصفحة](/ar/docs/integration-geometry#الفصول-والكتب)). احفظ معرّف الفصل لدى النظام المضيف مع المرساة وحوّله إلى موضع حين يُخرَج الكتاب، حتى يحتفظ الفصل المنقول داخل الكتاب بتعليقاته.
+- **النص المجلوب.** حين يعرض العارض فصلًا يحمل نصًا من فصل آخر، يقول `chapter` في `caretAt` وفي التحديد في أي ملف تقع الإزاحات. والمرساة المنشأة هناك تُحفظ مع معرّف ذلك الفصل، لا مع الفصل المعروض على الشاشة.
+- **النص المنقول إلى فصل آخر.** يبحث Postext في ملف واحد في كل مرة: الفقرة المقصوصة من الفصل 3 والملصوقة في الفصل 5 تترك مراسيها `orphaned` في الفصل 3. والنظام المضيف الذي يريد أن يجدها يستطيع أن يستدعي `resolveAnchor` على فصول الكتاب الأخرى، وحين يعطي فصل واحد بالضبط `exact` أو `moved`، يعرض النقل على شخص.
+- **الفصول المقسومة أو المدموجة.** عامل كل ملف جديد على أنه مراجعة قائمة بذاتها: حُلَّ مراسي الفصول القديمة على كل فصل جديد، وأبقِ الصفوف التي لا يضعها أي منها منفصلةً.
+
+## في دليل الوصفات
+
+- [مراسٍ عبر مراجعة: موجودة أو منقولة أو ملتبسة أو يتيمة](/ar/cookbook/anchors-through-a-revision)
+- [تطبيق التعديلات المقبولة ونقل الملاحظات الأخرى معها](/ar/cookbook/applying-accepted-edits)
+- [مؤشرا كتابة على صفحة واحدة](/ar/cookbook/two-carets-on-one-page): مؤشر كتابة محمول عبر كل تغيير بـ`mapOffset`.
+- [تعديلات الصفحة في نموذجك الخاص](/ar/cookbook/edits-into-your-own-model)

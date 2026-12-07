@@ -823,5 +823,81 @@
     "it": {
       "configuration-east-asian": "spazio-tra-han-e-latino>spazio-tra-cinese-e-latino"
     }
+  },
+  "integration-editing": {
+    "en": {
+      "integration-page-editor": "timings"
+    },
+    "es": {
+      "integration-page-editor": "tiempos"
+    },
+    "ca": {
+      "integration-page-editor": "temps"
+    },
+    "zh": {
+      "integration-page-editor": "耗时"
+    },
+    "ja": {
+      "integration-page-editor": "計測値"
+    },
+    "ar": {
+      "integration-page-editor": "الأزمنة"
+    },
+    "pt": {
+      "integration-page-editor": "tempos"
+    },
+    "fr": {
+      "integration-page-editor": "temps-mesurés"
+    },
+    "de": {
+      "integration-page-editor": "zeiten"
+    },
+    "it": {
+      "integration-page-editor": "tempi"
+    },
+    "el": {
+      "integration-page-editor": "χρόνοι"
+    },
+    "ru": {
+      "integration-page-editor": "замеры-времени"
+    }
+  },
+  "integration-viewer": {
+    "en": {
+      "integration-viewer-reference": "methods>methods-and-properties"
+    },
+    "es": {
+      "integration-viewer-reference": "métodos>métodos-y-propiedades"
+    },
+    "ca": {
+      "integration-viewer-reference": "mètodes>mètodes-i-propietats"
+    },
+    "zh": {
+      "integration-viewer-reference": "方法>方法和属性"
+    },
+    "ja": {
+      "integration-viewer-reference": "メソッド>メソッドとプロパティ"
+    },
+    "ar": {
+      "integration-viewer-reference": "الدوال>الدوال-والخصائص"
+    },
+    "pt": {
+      "integration-viewer-reference": "métodos>métodos-e-propriedades"
+    },
+    "fr": {
+      "integration-viewer-reference": "méthodes>méthodes-et-propriétés"
+    },
+    "de": {
+      "integration-viewer-reference": "methoden>methoden-und-eigenschaften"
+    },
+    "it": {
+      "integration-viewer-reference": "metodi>metodi-e-proprietà"
+    },
+    "el": {
+      "integration-viewer-reference": "μέθοδοι>μέθοδοι-και-ιδιότητες"
+    },
+    "ru": {
+      "integration-viewer-reference": "методы>методы-и-свойства"
+    }
   }
 }

@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Integration: Anmerkungszeichen',
   sidebarTitle: 'Anmerkungszeichen',
-  description: 'layoutAnnotations legt Hervorhebungen, Unterstreichungen, gestrichene Wörter, Ersetzungen zwischen den Zeilen, Einfügezeichen, Randnotizen und Rahmen über die gesetzten Seiten; paintAnnotations, annotationsSvg und annotationAt malen sie und finden sie unter einem Punkt',
+  description: 'layoutAnnotations legt Hervorhebungen, Unterstreichungen, gestrichene Wörter, Ersetzungen zwischen den Zeilen, Einfügezeichen, Randnotizen und Rahmen über die gesetzten Seiten; paintAnnotations, annotationsSvg und annotationAt malen sie und finden sie unter einem Punkt; ANNOTATION_KINDS, die Optionen jeder Art und des Layouts, MarkPrimitive und MarkCanvas, Zeichen auf Seiten von rechts nach links und vertikalen Seiten, Reihenfolge beim Malen, Trefferprüfung und wann Zeichen neu angeordnet werden',
   lang: 'de',
-  lastUpdated: '2026-12-04',
-  readingTime: '8 min',
-  order: 59,
+  lastUpdated: '2026-12-07',
+  readingTime: '12 min',
+  order: 61,
   parent: 'integration',
-  plainSummary: "Diese Seite richtet sich an Entwickler. Sie zeigt, wie man Korrekturzeichen auf die Seiten zeichnet: Hervorhebungen, Unterstreichungen, durchgestrichene Wörter, neue Wörter über der Zeile, ein Zeichen dort, wo Text eingefügt werden soll, Notizen am Rand und Rahmen. Die Zeichen folgen den Zeilen, auch auf Seiten, die von rechts nach links oder in senkrechten Spalten gesetzt sind. Man kann sie auf ein Canvas zeichnen oder als SVG-Bild über das Bild einer Seite legen. Ein Klick auf ein Zeichen verrät, welches es ist.",
+  plainSummary: "Diese Seite richtet sich an Entwickler. Sie zeigt, wie man Korrekturzeichen auf die Seiten zeichnet: Hervorhebungen, Unterstreichungen, durchgestrichene Wörter, neue Wörter über der Zeile, ein Zeichen dort, wo Text eingefügt werden soll, Notizen am Rand und Rahmen. Die Zeichen folgen den Zeilen, auch auf Seiten, die von rechts nach links oder in senkrechten Spalten gesetzt sind. Man kann sie auf ein Canvas zeichnen oder als SVG-Bild über das Bild einer Seite legen. Ein Klick auf ein Zeichen verrät, welches es ist. Die Zeichen müssen jedes Mal neu platziert werden, wenn sich die Seiten ändern.",
 };
 
 # Anmerkungszeichen
@@ -17,11 +17,11 @@ export const metadata = {
 **Sieben Zeichenarten, im eigenen Bezugssystem des Textes angeordnet, auf ein Canvas gemalt oder als SVG geschrieben.**
 
 `layoutAnnotations` verwandelt die Anmerkungen des Hosts in
-Zeichenprimitive auf dem Blatt. Die Funktion kennt die Zeilen: Eine
-Streichung kreuzt die Buchstaben auf halber Höhe, eine Ersetzung steht im
-Zeilenzwischenraum über den gestrichenen Wörtern, und das Fähnchen einer
-Notiz wandert an den nächstgelegenen Rand, mit einer gestrichelten Linie zu
-seinen Wörtern.
+Zeichenprimitive auf dem Blatt. Die Funktion liest die Zeilen des gesetzten
+Dokuments, sodass eine Streichung die Buchstaben auf halber Höhe kreuzt, eine
+Ersetzung im Zeilenzwischenraum über den gestrichenen Wörtern steht und das
+Fähnchen einer Notiz an den nächstgelegenen Rand wandert, mit einer
+gestrichelten Linie zu seinen Wörtern.
 
 ```js
 import { layoutAnnotations, paintAnnotations } from 'postext/annotate';
@@ -33,6 +33,14 @@ const shapes = layoutAnnotations(doc, [
 ]);
 paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 ```
+
+Ein Zeichen weiß nichts davon, wer es angelegt hat oder was aus ihm geworden
+ist. Der Host wählt die Art, die Farbe und die Beschriftung aus seinen
+eigenen Datensätzen: Ein Kommentar wird zur `note`, eine angenommene
+Korrektur zum `replace`, eine zu prüfende Tatsache zum `highlight` in der
+Farbe ihres Status. Die Bereiche kommen aus
+[Ankern](/de/docs/integration-anchors), die gegen den gezeigten Text
+aufgelöst wurden.
 
 ## Die Zeichenarten
 
@@ -47,78 +55,270 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
   <tbody>
     <tr>
       <td><code>highlight</code></td>
-      <td>Eine durchscheinende Fläche über jedem Stück des Bereichs (35 %, <code>highlightOpacity</code>).</td>
-      <td><code>color</code></td>
+      <td>Eine durchscheinende Fläche über jedem Stück des Bereichs (Deckkraft 0,35, <code>highlightOpacity</code>).</td>
+      <td><code>range</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>underline</code></td>
       <td>Eine Linie unter der Grundlinie; auf einer vertikalen Seite eine Seitenlinie rechts der Spalte.</td>
-      <td><code>color</code></td>
+      <td><code>range</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>strike</code></td>
       <td>Eine Linie durch die Mitte der Buchstaben.</td>
-      <td><code>color</code></td>
+      <td><code>range</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>replace</code></td>
-      <td>Die Streichung, und <code>text</code> über den gestrichenen Wörtern auf einem papierfarbenen Hintergrund.</td>
-      <td><code>text</code>, <code>color</code></td>
+      <td>Die Streichung, und <code>text</code> über den gestrichenen Wörtern auf einem papierfarbenen Schild.</td>
+      <td><code>range</code>, <code>text</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>insert</code></td>
       <td>Ein Einfügezeichen unter der Zeile bei <code>range.start</code>, und <code>text</code> darüber.</td>
-      <td><code>text</code>, <code>color</code></td>
+      <td><code>range.start</code>, <code>text</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>note</code></td>
-      <td>Der Bereich getönt, und ein Fähnchen am Rand mit <code>label</code>, verbunden durch eine gestrichelte Linie.</td>
-      <td><code>label</code>, <code>color</code></td>
+      <td>Der Bereich getönt (Deckkraft 0,18), und ein Fähnchen am Rand mit <code>label</code>, mit dem Bereich durch eine gestrichelte Linie verbunden.</td>
+      <td><code>range</code>, <code>label</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>box</code></td>
       <td>Ein Umriss um jedes Stück.</td>
-      <td><code>color</code></td>
+      <td><code>range</code>, <code>color</code></td>
     </tr>
   </tbody>
 </table>
 
-Eine Anmerkung ist `{ id, kind, range, text?, label?, color?, chapter? }`.
-Die `id` gehört dem Host und kommt von `annotationAt` zurück. Die
-Standardfarben (`DEFAULT_ANNOTATION_COLORS`) erreichen jeweils mindestens
-3:1 gegen weißes Papier und gegen dunkles Papier (#1e1e1e). Ein Host, der
-Zeichen nach Autor oder Status färbt, übergibt `color`.
+`ANNOTATION_KINDS` listet die sieben Namen in dieser Reihenfolge auf, und
+`AnnotationKind` ist ihr Typ. Ein Host, der Zeichenarten aus seiner
+Datenbank liest, prüft sie gegen die Liste, bevor er Zeichen anordnet.
 
-Wie die Zeichen ihren eigenen Text setzen:
+Eine Anmerkung (`Annotation`) hat diese Felder:
 
-- Ersetzungs- und Einfügetext richtet seine Größe nach dem markierten Text (0,62 seines Gevierts) und wird in `fontFamily` gesetzt (Standard `system-ui, sans-serif`). Zwei Ersetzungen auf einer Zeile werden entlang der Zeile auseinandergeschoben, sodass sie sich nie überlappen.
-- Auf einer Seite von rechts nach links liest sich der Text richtig herum. Auf einer vertikalen Seite steht er aufrecht, ein Zeichen nach dem anderen die Spalte hinunter.
-- Notizfähnchen stapeln sich am Rand, ohne sich zu überlappen, und bleiben auf der Seite. Eine Beschriftung, die für den Rand zu lang ist, wird mit Auslassungspunkten gekürzt; die vollständige Beschriftung bleibt an der Anmerkung, damit der Host sie anderswo zeigen kann. `noteSide: 'start' | 'end'` wählt den Rand, statt den nächstgelegenen zu nehmen.
-- `measure(text, font)` ersetzt die Canvas-Messung des Browsers, für Node oder einen Host mit eigenen Schriftmetriken. `paper` ist die Farbe hinter Beschriftungen (Standard Weiß).
+<table>
+  <thead>
+    <tr>
+      <th>Feld</th>
+      <th>Was es ist</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td>Die ID des Hosts, ein String. <code>annotationAt</code> antwortet damit, und das SVG schreibt sie an das Zeichen.</td>
+    </tr>
+    <tr>
+      <td><code>kind</code></td>
+      <td>Einer der Namen aus <code>ANNOTATION_KINDS</code>.</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td>Ein <code>TextRange</code> des Markdowns des Kapitels. Ein <code>insert</code> markiert den Punkt <code>range.start</code> und ignoriert <code>range.end</code>.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>replace</code>: der neue Text; <code>insert</code>: der eingefügte Text. Ohne ihn ist ein <code>replace</code> eine Streichung und ein <code>insert</code> ein Einfügezeichen allein. Andere Arten ignorieren ihn.</td>
+    </tr>
+    <tr>
+      <td><code>label</code></td>
+      <td><code>note</code>: eine kurze Beschriftung in ihrem Fähnchen (eine Zahl, ein Initial). Ohne sie zeigt das Fähnchen die Nummer der Notiz unter den Notizen ihres Randes auf dieser Seite, ab 1 gezählt in der angegebenen Reihenfolge. Andere Arten ignorieren sie.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>Eine CSS-Farbe. Fehlt sie: der Standard der Art.</td>
+    </tr>
+    <tr>
+      <td><code>chapter</code></td>
+      <td>Die Position des Kapitels im Buch, in dem der Bereich liegt, für Text, den ein Textfluss aus einem anderen Kapitel mitgebracht hat (siehe <a href="/de/docs/integration-geometry#kapitel-und-bücher">Text auf der Seite</a>).</td>
+    </tr>
+  </tbody>
+</table>
+
+Die Standardfarben (`DEFAULT_ANNOTATION_COLORS`) erreichen jeweils mindestens
+3:1 gegen weißes Papier und gegen dunkles Papier (#1e1e1e):
+
+<table>
+  <thead>
+    <tr>
+      <th>Art</th>
+      <th>Standard</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>highlight</code></td><td><code>#c08300</code></td></tr>
+    <tr><td><code>underline</code></td><td><code>#2f6fd6</code></td></tr>
+    <tr><td><code>strike</code></td><td><code>#d6322b</code></td></tr>
+    <tr><td><code>replace</code></td><td><code>#d6322b</code></td></tr>
+    <tr><td><code>insert</code></td><td><code>#1f8a4c</code></td></tr>
+    <tr><td><code>note</code></td><td><code>#8a55d6</code></td></tr>
+    <tr><td><code>box</code></td><td><code>#2f6fd6</code></td></tr>
+  </tbody>
+</table>
+
+Ein Host, der Zeichen nach Autor oder Status färbt, übergibt `color` und
+prüft den Kontrast seiner eigenen Farben gegen das Papier seiner Seiten.
+
+### Wie jede Art gezeichnet wird
+
+Die Größen richten sich nach dem Geviert des markierten Textes, nicht nach
+der Höhe der Zeile, die mit dem Durchschuss wächst.
+
+- **Streichung**: durch die Mitte der Kleinbuchstaben, 0,27 em über der Grundlinie; auf einer vertikalen Seite die Mitte der Spalte hinunter. Ihre Stärke beträgt 7 % der Zeilenhöhe, mindestens 1 px.
+- **Unterstreichung**: 0,13 em unter der Grundlinie, 6 % der Zeilenhöhe stark, mindestens 1 px. Auf einer vertikalen Seite ist sie eine Seitenlinie rechts der Spalte, auf halbem Weg zwischen den Buchstaben und dem Rand der Zeile.
+- **Ersetzung**: die Streichung, und der neue Text nur auf der ersten Seite des Bereichs, zentriert über dem ersten Stück. Der Text wird in 0,62 des Gevierts des markierten Textes in `fontFamily` gesetzt, auf einem Schild in der Farbe `paper` (Deckkraft 0,94) mit einer feinen Linie in der Farbe des Zeichens. Das Schild steht knapp über den Buchstaben; der Zeilenzwischenraum reicht selten dafür aus, sodass es den Fuß der Zeile darüber verdecken kann, und das Schild hält diese lesbar.
+- **Einfügung**: ein Keil am Fuß der Zeile, mit seiner Spitze an der Einfügestelle, bemessen nach dem Geviert des Textes; mit `text` ein Schild über der Zeile wie bei einer Ersetzung. Der Platz des Einfügezeichens ist der, den [`caretRect`](/de/docs/integration-geometry#ein-cursor-caretrect) liefert.
+- **Notiz**: jedes Stück des Bereichs getönt, und auf der ersten Seite des Bereichs ein Fähnchen am Rand. Das Fähnchen wird in Weiß auf der Farbe des Zeichens gesetzt, Stärke 600, in 0,78 des Gevierts des größten Textes, den die Notizen dieses Randes markieren. Seine Linie geht vom Fähnchen zum Anfang des Bereichs.
+- **Rahmen**: ein Umriss um jedes Stück, mit einem Innenabstand von 6 % der Zeilenhöhe.
+- **Hervorhebung**: jedes Stück mit `highlightOpacity` gefüllt.
+
+Schilder von Ersetzungen und Einfügungen auf einer Seite werden entlang ihrer
+Zeile auseinandergeschoben, die späteren nach vorn, sodass keines ein
+anderes verdeckt. Notizfähnchen stapeln sich am Rand, ohne sich zu
+überlappen, und bleiben auf der Seite: Jedes wird in seinem Rand zentriert
+(oder an den Rand der Seite gesetzt, 2 px nach innen, wenn der Rand schmaler
+ist als das Fähnchen), auf die Höhe seines Bereichs gestellt und am Rand
+entlang an den Fähnchen davor vorbeigeschoben, falls nötig dann vom Fuß der
+Seite zurück. Eine Beschriftung, die für einen seitlichen Rand zu lang ist,
+wird mit Auslassungspunkten gekürzt und durch die Nummer der Notiz ersetzt,
+wenn nicht einmal ein Buchstabe passt; die vollständige Beschriftung bleibt an
+der Anmerkung, damit der Host sie anderswo zeigen kann. Die Ränder sind die
+des Satzspiegels der Seite.
+
+## Layout-Optionen
+
+`layoutAnnotations(doc, annotations, options)` nimmt eine
+`AnnotationLayoutOptions`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Standard</th>
+      <th>Was sie tut</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>'system-ui, sans-serif'</code></td>
+      <td>Die Familie, in der der eigene Text der Zeichen (Ersetzungen, Einfügungen, Fähnchen) gesetzt wird.</td>
+    </tr>
+    <tr>
+      <td><code>measure</code></td>
+      <td>Das Canvas des Browsers, in der Sprache des Dokuments</td>
+      <td><code>(text, font) =&gt; number | null</code>: die Breite eines Textes in einer CSS-Schrift, für Node oder einen Host mit eigenen Schriftmetriken. <code>null</code> oder kein Canvas ergibt eine Schätzung von 0,55 em pro Zeichen.</td>
+    </tr>
+    <tr>
+      <td><code>noteSide</code></td>
+      <td><code>'nearest'</code></td>
+      <td>An welchen Rand das Fähnchen einer Notiz kommt: den näheren oder den Rand am Anfang (<code>'start'</code>) oder am Ende (<code>'end'</code>) der Zeile (links und rechts auf einer Seite von links nach rechts, rechts und links auf einer Seite von rechts nach links, Kopf und Fuß auf einer vertikalen).</td>
+    </tr>
+    <tr>
+      <td><code>highlightOpacity</code></td>
+      <td><code>0.35</code></td>
+      <td>Die Deckkraft einer Hervorhebung. Notizen behalten ihre eigene Tönung.</td>
+    </tr>
+    <tr>
+      <td><code>paper</code></td>
+      <td><code>'#ffffff'</code></td>
+      <td>Die Farbe hinter den Schildern von Ersetzungen und Einfügungen. Setzen Sie sie auf einer dunklen oder getönten Seite auf das Papier der Seite.</td>
+    </tr>
+    <tr>
+      <td><code>ownChapter</code></td>
+      <td>keiner</td>
+      <td>Die Position des Kapitels im Buch, das <code>doc</code> setzt.</td>
+    </tr>
+    <tr>
+      <td><code>pages</code></td>
+      <td>jede Seite</td>
+      <td><code>&#123; from, to &#125;</code>, <code>to</code> ausgeschlossen: nur Zeichen auf diesen Seiten, für ein Dokument, das aus mehreren Kapiteln zusammengefügt ist.</td>
+    </tr>
+  </tbody>
+</table>
+
+Der [Betrachter](/de/docs/integration-viewer) nimmt dieselben Optionen, ohne
+`ownChapter` und `pages`, als seine Option `marks` und setzt `ownChapter` aus
+seiner Option `geometry`.
 
 ## Die Formen
 
-Jede Anmerkung ergibt eine `AnnotationShape` pro Seite, die sie erreicht:
+Jede Anmerkung ergibt eine `AnnotationShape` pro Seite, die sie erreicht, in
+der Reihenfolge, in der die Anmerkungen übergeben wurden:
 
 ```js
 {
   id: 'c2', kind: 'replace', pageIndex: 0, color: '#d6322b',
-  primitives: [ /* polygon | line | text, in painting order */ ],
-  hitAreas:   [ /* polygons on the sheet */ ],
+  primitives: [ /* polygon | line | text, in der Reihenfolge des Malens */ ],
+  hitAreas:   [ /* Polygone auf dem Blatt */ ],
   bounds:     { x, y, width, height },
 }
 ```
 
-Die Primitive sind in Seiten-px auf dem Blatt angegeben. Ein Host kann sie
-mit eigenem Zeichencode malen (WebGL, ein PDF-Writer) oder einen der beiden
-Maler verwenden.
+Ein Zeichen, dessen Bereich nicht auf den Seiten liegt, ergibt keine Form:
+ein Bereich des Frontmatters, der Zellen einer Tabelle, eines Kapitels, das
+das Dokument nicht setzt. Ein Host, der seine Datensätze neben den Seiten
+auflistet, vergleicht die IDs, die er übergeben hat, mit den IDs der Formen
+und zeigt die fehlenden als „nicht auf diesen Seiten“.
+
+Die Primitive (`MarkPrimitive`) sind in Seiten-px auf dem Blatt angegeben:
+
+<table>
+  <thead>
+    <tr>
+      <th>Typ</th>
+      <th>Felder</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>polygon</code></td>
+      <td><code>points</code> (<code>FramePoint[]</code>), <code>fill?</code>, <code>stroke?</code>, <code>lineWidth?</code>, <code>opacity?</code>, <code>dash?</code></td>
+    </tr>
+    <tr>
+      <td><code>line</code></td>
+      <td><code>from</code>, <code>to</code>, <code>stroke</code>, <code>lineWidth</code>, <code>dash?</code>, <code>opacity?</code></td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>at</code> (der Grundlinienpunkt, an dem der Text ausgerichtet ist), <code>text</code>, <code>font</code> (eine CSS-Kurzschreibweise für die Schrift), <code>fill</code>, <code>angle</code> (Bogenmaß, um <code>at</code> gedreht), <code>align</code> (<code>'left' | 'center' | 'right'</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+Ein Host kann sie mit eigenem Zeichencode malen (WebGL, ein PDF-Writer, eine
+native Ansicht) oder einen der beiden Maler verwenden.
 
 ### Auf einem Canvas: `paintAnnotations`
 
-`paintAnnotations(ctx, shapes, { pageIndex, scale })` malt die Formen einer
-Seite auf einen 2D-Kontext, dessen Ursprung die linke obere Ecke der Seite
-ist. Malen Sie zuerst die Seite (`renderPage`, `renderPageToCanvas`), dann
-die Zeichen. Der Kontext bleibt so, wie er vorgefunden wurde.
+`paintAnnotations(ctx, shapes, { pageIndex, scale })` malt Formen auf einen
+2D-Kontext, dessen Ursprung die linke obere Ecke der Seite ist. Malen Sie
+zuerst die Seite (`renderPage`, `renderPageToCanvas`), dann die Zeichen.
+Beide Renderer hinterlassen den Kontext mit der Identitätstransformation,
+sodass `scale` der Maßstab ist, in dem die Seite gemalt wurde:
+
+```js
+import { renderPageToCanvas } from 'postext';
+import { paintAnnotations } from 'postext/annotate';
+
+const scale = 2;
+renderPageToCanvas(doc.pages[3], doc, canvas, { scale });
+paintAnnotations(canvas.getContext('2d'), shapes, { pageIndex: 3, scale });
+```
+
+- `pageIndex` wählt die Formen einer Seite. Ohne es wird jede Form gemalt, gleich zu welcher Seite sie gehört: Setzen Sie es immer, wenn ein Canvas eine einzelne Seite zeigt.
+- `scale` sind Geräte-px pro Seiten-px. Standard 1.
+- Der Kontext bleibt so, wie er vorgefunden wurde (seine Transformation, Deckkraft, Schrift und Linieneinstellungen).
+
+Der Kontext kann alles sein, was die Methoden und Eigenschaften von
+`MarkCanvas` hat: `save`, `restore`, `beginPath`, `moveTo`, `lineTo`,
+`closePath`, `fill`, `stroke`, `fillText`, `translate`, `rotate`, `scale`,
+`setLineDash` sowie `fillStyle`, `strokeStyle`, `lineWidth`, `globalAlpha`,
+`font`, `textAlign`, `lineCap`, `lineJoin`. Ein `CanvasRenderingContext2D`
+des Browsers, ein `OffscreenCanvasRenderingContext2D` in einem Worker, ein
+Canvas in Node oder ein Objekt des Hosts, das die Aufrufe aufzeichnet, kommen
+alle in Frage.
 
 ### Als SVG über einem Bild: `annotationsSvg`
 
@@ -131,12 +331,26 @@ overlay.innerHTML = svg; // über einem <img> der Seite, gleiche Box
 
 <CodePenExample name="marks-svg" title="Postext · Korrekturzeichen über einem Seitenbild" description="Hervorhebung, Ersetzung, Streichung, Einfügung, Unterstreichung und Notiz als SVG über ein Seitenbild legen und das Zeichen unter einem Klick finden." height={600} />
 
-Das SVG hat die Größe der Seite und eine `viewBox` in Seiten-px, skaliert
-also mit dem Bild darunter. Jedes Zeichen ist ein
-`<g data-annotation="c2" data-kind="replace">`, das sich mit CSS gestalten
-und von Ereignissen finden lässt. So markieren Sie Seiten, die das System
-bereits als Bilder hat: `postext images` aus der Kommandozeile, ein
-Seiten-Cache, ein Server, der eine Seite für eine E-Mail rendert.
+`annotationsSvg(shapes, page, options)` nimmt die Formen, die Größe der Seite
+(`{ width, height }`, eine `VDTPage` genügt) und `AnnotationsSvgOptions`,
+deren einziges Feld `pageIndex` ist: nur die Formen dieser Seite. Das SVG hat
+die Größe der Seite und eine `viewBox` in Seiten-px, skaliert also mit dem
+Bild darunter, und keinen Hintergrund. Koordinaten werden auf zwei
+Nachkommastellen gerundet; IDs, Farben und Texte werden maskiert. Jedes
+Zeichen ist ein `<g data-annotation="c2" data-kind="replace">`, das sich mit
+CSS gestalten und von Ereignissen finden lässt:
+
+```css
+.page-overlay svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.page-overlay [data-annotation] { pointer-events: visiblePainted; cursor: pointer; }
+```
+
+Text im SVG wird mit den Attributen `font-size`, `font-family` und
+`font-weight` gesetzt: Die Seite, die es zeigt, braucht `fontFamily`, wie für
+jeden Text. So markieren Sie Seiten, die das System bereits als Bilder hat:
+`postext images` aus der Kommandozeile, ein Seiten-Cache, ein Server, der
+eine Seite für eine E-Mail oder einen Bericht rendert (siehe [Server und
+Pipelines](/de/docs/integration-server#seitenbilder-mit-zeichen)).
 
 ## Welches Zeichen unter einem Punkt liegt: `annotationAt`
 
@@ -146,16 +360,151 @@ import { annotationAt } from 'postext/annotate';
 const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1']: das oberste zuerst
 ```
 
-Jedes Zeichen wird über seine Trefferflächen gefunden: die Stücke seines
-Bereichs, seine Linie mit ein paar px Spielraum, seine Beschriftung, sein
-Fähnchen. Ein Punkt über zwei Zeichen liefert beide, in der Reihenfolge, in
-der sie gemalt wurden, das oberste zuerst.
+`x` und `y` sind Seiten-px auf dem Blatt der Seite `pageIndex` (`clientToPage`
+des Betrachters liefert sie). Jedes Zeichen wird über seine Trefferflächen
+gefunden:
+
+<table>
+  <thead>
+    <tr>
+      <th>Art</th>
+      <th>Trefferflächen</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code>, <code>note</code></td>
+      <td>Die Stücke des Bereichs; bei einer Notiz auch ihr Fähnchen (nicht ihre Linie).</td>
+    </tr>
+    <tr>
+      <td><code>underline</code>, <code>strike</code>, <code>replace</code></td>
+      <td>Die Stücke des Bereichs und die Linie, auf mindestens 3 px auf jeder Seite verbreitert; bei einer Ersetzung auch ihr Schild.</td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>Der Keil, und das Schild, wenn es Text gibt.</td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>Die ganze Fläche innerhalb jedes Umrisses.</td>
+    </tr>
+  </tbody>
+</table>
+
+Ein Punkt über zwei Zeichen liefert beide, das oberste zuerst. Ein Zeichen
+erscheint einmal, in wie vielen seiner Flächen der Punkt auch liegt. Ein
+Punkt auf den Formen einer anderen Seite liefert nichts: Der Aufruf liest nur
+die Formen, deren `pageIndex` der angegebene ist.
+
+Die eigenen Elemente des SVG können ebenfalls Ereignisse empfangen
+(`event.target.closest('[data-annotation]')`), aber sie sind so dünn, wie
+sie gezeichnet sind: Eine Streichung ist eine Linie von ein oder zwei px
+Stärke. `annotationAt` findet eine Streichung überall auf ihren Wörtern und
+ist für einen Zeiger die bessere Antwort.
+
+## Reihenfolge beim Malen
+
+Zeichen werden in der Reihenfolge gemalt, in der die Anmerkungen übergeben
+werden: Ein später übergebenes Zeichen wird über ein früher übergebenes
+gemalt, und `annotationAt` nennt es zuerst. Innerhalb eines Zeichens werden
+seine Primitive der Reihe nach gemalt; Fähnchen und Linie einer Notiz gehören
+zur Form der Notiz und werden daher an der Stelle der Notiz in der
+Reihenfolge gemalt.
+
+- Übergeben Sie Hervorhebungen und Notizen (Flächen) zuerst und Streichungen, Ersetzungen und Einfügungen (Linien und Schilder) zuletzt, damit eine Fläche nie ein gestrichenes Wort oder ein Schild verdeckt.
+- Übergeben Sie den Datensatz, an dem jemand gerade arbeitet, zuletzt, damit er obenauf liegt und die erste ID ist, die `annotationAt` nennt.
+- Der Betrachter malt über die Seite zuerst die Auswahl, dann die Zeichen, dann die [Ebenen](/de/docs/integration-viewer#ebenen-des-hosts) des Hosts.
+
+## Seiten von rechts nach links und vertikale Seiten
+
+Am Aufruf ändert sich nichts: Jedes Zeichen wird im eigenen Bezugssystem
+seines Stücks angeordnet (dem Quad, das
+[`rangeRects`](/de/docs/integration-geometry#wo-ein-bereich-liegt-rangerects)
+liefert), sodass dieselben Anmerkungen auf jeder Seite die richtigen Zeichen
+ergeben.
+
+<table>
+  <thead>
+    <tr>
+      <th>Art</th>
+      <th>Von rechts nach links</th>
+      <th>Vertikal (<code>vertical-rl</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code>, <code>box</code>, Tönung von <code>note</code></td>
+      <td>Die Stücke, wie die Zeile den Bereich umbricht; eine Zeile mit gemischten Richtungen ergibt ein Stück pro Abschnitt.</td>
+      <td>Die Stücke die Spalten hinunter.</td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>Unter der Grundlinie.</td>
+      <td>Eine Seitenlinie rechts der Spalte.</td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>Durch die Mitte der Buchstaben.</td>
+      <td>Die Mitte der Spalte hinunter.</td>
+    </tr>
+    <tr>
+      <td>Text von <code>replace</code>, <code>insert</code></td>
+      <td>Über der Zeile, richtig herum lesbar, nie auf dem Kopf.</td>
+      <td>Aufrecht, ein Zeichen unter dem anderen, die Spalte hinunter an ihrer rechten Seite.</td>
+    </tr>
+    <tr>
+      <td>Fähnchen von <code>note</code></td>
+      <td>Der nähere seitliche Rand; <code>noteSide: 'start'</code> ist der rechte.</td>
+      <td>Der Kopf- oder der Fußrand, je nachdem, welcher näher ist; <code>'start'</code> ist der Kopf. Eine Beschriftung wird dort nicht gekürzt.</td>
+    </tr>
+  </tbody>
+</table>
+
+In einem Rahmen einer zusammengesetzten Seite, der um einen Winkel gedreht
+ist, werden die Zeichen mitgedreht. Das Rezept [dieselben Zeichen auf Seiten
+von rechts nach links und vertikal](/de/cookbook/marks-on-rtl-and-vertical-pages)
+legt eine Liste von Zeichen über eine arabische Seite und eine vertikale
+japanische Seite.
 
 ## Formen aktuell halten
 
-Formen gehören zu einem bestimmten Layout. Wird das Dokument neu gesetzt (ein
-neuer Text, eine andere Schriftgröße), ordnen Sie die Anmerkungen neu an,
-nachdem Sie ihre Anker gegen den neuen Text aufgelöst haben (siehe
-[Anker und Änderungen](/de/docs/integration-anchors)). Der
-[Betrachter](/de/docs/integration-viewer) erledigt das für Sie bei
-`setDocument` und `setAnnotations`.
+Formen gehören zu einem Layout und einer Liste von Anmerkungen. Ordnen Sie
+die Anmerkungen neu an, wenn:
+
+- **das Dokument neu gesetzt wird**: ein neuer Text, andere Einstellungen, eine Schrift, die nach dem ersten Layout geladen wurde, eine andere Seitengröße. Ein neues `VDTDocument` bedeutet neue Formen, auch wenn sich die Seite, die Sie ansehen, nicht geändert hat.
+- **sich die Liste ändert**: ein Zeichen hinzugefügt, entfernt, umgefärbt oder neu beschriftet. Ordnen Sie die ganze Liste an, nicht nur das neue Zeichen: Die Fähnchen eines Randes stapeln sich gemeinsam, und die Schilder einer Seite schieben einander auseinander, sodass eine neue Notiz die anderen verschieben kann.
+- **sich die Optionen ändern**: `fontFamily`, `noteSide`, `paper`, `highlightOpacity`, `measure`.
+- **die Schrift der Zeichen lädt**, nach einem Layout, das ihre Beschriftungen in einer Ersatzschrift gemessen hat.
+
+Sie ändern sich nicht mit Zoom, Scrollen oder dem Maßstab, in dem eine Seite
+gemalt wird: Sie sind in Seiten-px angegeben, und `scale` wird beim Malen
+übergeben.
+
+Nach einer neuen Überarbeitung des Textes ist die Reihenfolge: die Anker
+gegen das neue Markdown auflösen (siehe [Anker und
+Änderungen](/de/docs/integration-anchors)), das Dokument setzen, dann die
+Zeichen aus den aufgelösten Bereichen anordnen. Ein Zeichen, das aus einem
+alten Bereich auf einem neuen Layout angeordnet wird, landet auf den falschen
+Wörtern. Der [Betrachter](/de/docs/integration-viewer) ordnet die Zeichen bei
+`setDocument` und `setAnnotations` neu an; er braucht die Bereiche bereits
+aufgelöst.
+
+### Kosten
+
+`layoutAnnotations` fragt für jedes Zeichen `rangeRects` (`caretRect` für
+eine Einfügung), sodass seine Kosten mit der Zahl der Zeichen und mit der
+Größe des Dokuments wachsen (siehe
+[Kosten](/de/docs/integration-geometry#kosten)). Danach vergleicht es jedes
+Schild mit den früheren Schildern seiner Seite und platziert die Fähnchen
+jedes Randes. Das Malen kostet ein paar Canvas-Aufrufe pro Primitiv. Bei
+einer langen Liste in einem langen Kapitel behalten Sie die Formen, bis eine
+der Änderungen oben eintritt, und ordnen die Zeichen der sichtbaren Seiten
+an, wenn die Liste in die Hunderte geht.
+
+## In den Rezepten
+
+- [Korrekturzeichen: Streichung, Ersetzung und Einfügung](/de/cookbook/proofreading-marks-on-pages)
+- [Notizen am Rand, mit einem Popover aus Seitenkoordinaten](/de/cookbook/margin-notes-with-popovers)
+- [Zeichen als SVG über Seitenbildern, für einen Bericht](/de/cookbook/marks-as-svg-over-pages)
+- [Dieselben Zeichen auf Seiten von rechts nach links und vertikal](/de/cookbook/marks-on-rtl-and-vertical-pages)
+- [Hervorhebungen aus einer Liste von Bereichen](/de/cookbook/highlights-from-ranges)

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Architecture',
   description: 'Architecture technique du moteur de mise en page Postext : ses concepts, l’arbre de document, le rythme vertical, les moteurs de rendu et les performances',
   lang: 'fr',
-  lastUpdated: '2026-11-16',
+  lastUpdated: '2026-12-07',
   readingTime: '31 min',
   order: 2,
   plainSummary: "Cette page explique le fonctionnement interne de Postext ; elle s’adresse aux programmeurs. D’abord, Postext mesure chaque mot sans rien dessiner à l’écran, ce qui le rend très rapide. Ensuite, il calcule l’emplacement de chaque ligne, de chaque image et de chaque colonne, et garde ce plan en mémoire. Enfin, il dessine les pages terminées sous forme de page web, d’image canvas ou de fichier PDF. Quand vous modifiez un mot, il refait la mise en page et réutilise les mesures des paragraphes qui n’ont pas changé. La page suivante explique, étape par étape, comment les lignes et les images sont placées.",
@@ -575,10 +575,7 @@ Voyez à quoi le moteur doit faire face : des milliers de blocs de texte sur de
 7. **Des constructions hors du thread principal.** Le point d’entrée `postext/worker` exécute toute la
    chaîne dans un Web Worker dédié. Le thread principal envoie `{ content, config }` et un
    `AbortSignal` ; le worker enregistre les polices (transférées sous forme d’`ArrayBuffer`), exécute
-   les passes de placement et renvoie le `VDTDocument` achevé. Un appel `build()` plus récent annule le
-   précédent de manière coopérative : le worker exécute `buildDocumentAsync`, qui interroge un point
-   d’annulation une fois par bloc et entre les passes, et lève `BuildCancelledError` : un
-   utilisateur qui tape dans un éditeur n’attend donc jamais une mise en page dépassée. Le worker tient aussi
+   les passes de placement et renvoie le `VDTDocument` achevé. Les constructions s’exécutent une à une, dans l’ordre où elles sont demandées. Interrompre le signal d’une construction l’arrête de manière coopérative (le worker exécute `buildDocumentAsync`, qui interroge un point d’annulation une fois par bloc et entre les passes, et lève `BuildCancelledError`), ou la retire de la file si elle n’a pas commencé. Un éditeur interrompt la construction du texte précédent quand une touche arrive : un utilisateur qui tape n’attend donc jamais une mise en page dépassée. Le worker tient aussi
    son propre cache de mesure persistant et un cache de rastérisation des formules indexé par contenu,
    pour que les objets `MathRender` copiés par clonage structuré survivent d’une reconstruction à
    l’autre sans être rastérisés à nouveau.

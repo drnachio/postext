@@ -171,6 +171,26 @@ describe('cached measurement', () => {
     expect(hit).toEqual(uncached);
   });
 
+  it('a looseness of 0 is the measure with none, and is kept as one (#1842)', () => {
+    // Column balancing asks for a paragraph's own optimum with a looseness
+    // of 0, after the paragraph was measured with none: every breaker
+    // reads the two alike, and the second comes back from the cache.
+    for (const [measure, cached] of [
+      [(o: MeasureBlockOptions) => measureBlock(RUNT, '12px serif', 300, 14, o), (o: MeasureBlockOptions, c: ReturnType<typeof createMeasurementCache>) => cachedMeasureBlock(RUNT, '12px serif', 300, 14, o, c)],
+      [(o: MeasureBlockOptions) => measureRichBlock(spans, ...FONTS, 300, 14, o), (o: MeasureBlockOptions, c: ReturnType<typeof createMeasurementCache>) => cachedMeasureRichBlock(spans, ...FONTS, 300, 14, o, c)],
+    ] as const) {
+      expect(measure({ ...OPTIONS, looseness: 0 })).toEqual(measure(OPTIONS));
+      const cache = createMeasurementCache();
+      const none = cached(OPTIONS, cache);
+      const entries = cache._blocks.size;
+      expect(cached({ ...OPTIONS, looseness: 0 }, cache)).toEqual(none);
+      expect(cache._blocks.size).toBe(entries);
+      // A line more is another measure.
+      cached({ ...OPTIONS, looseness: 1 }, cache);
+      expect(cache._blocks.size).toBe(entries + 1);
+    }
+  });
+
   it('a hit is a copy: changing it leaves the cached entry alone', () => {
     const cache = createMeasurementCache();
     const first = cachedMeasureBlock(RUNT, '12px serif', 300, 14, OPTIONS, cache);

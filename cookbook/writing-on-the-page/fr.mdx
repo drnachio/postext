@@ -22,7 +22,7 @@ La page est celle d'un livre, avec une ouverture et des titres courants, car on 
 
 ### 2 · Créer l'éditeur et l'écouter
 
-Le code est [la réponse courte](#la-réponse-courte) plus haut. `createPageEditor` charge les fontes par le résolveur de `fonts`, met le chapitre en page dans un worker de mise en page et l'affiche dans une visionneuse qui reçoit du texte. Dès lors, le Markdown appartient à l'éditeur : chaque modification y est écrite, le worker le remet en page et la page montre le résultat, avec le curseur là où la modification l'a laissé. L'hôte reçoit `change` après chaque modification, avec le texte entier. Ici, il compte les mots ; un CMS enregistrerait.
+Le code est [la réponse courte](#la-réponse-courte) plus haut. `createPageEditor` charge les fontes par le résolveur de `fonts`, met le chapitre en page dans un worker de mise en page et l'affiche dans une visionneuse qui reçoit du texte. Dès lors, le Markdown appartient à l'éditeur : chaque modification y est écrite, le worker le remet en page et la page montre le résultat, avec le curseur là où la modification l'a laissé. L'hôte reçoit `change` après chaque modification, avec le texte entier. Un CMS l'enregistrerait là. Ce que l'hôte écrit dans sa propre page attend `layout`, quand les pages montrent le texte : ici, le nombre de mots et les boutons annuler et rétablir. Une écriture sur `change` coûterait aux pages une partie d'une image.
 
 ### 3 · Donner à la barre d'outils les noms qu'envoient les touches
 

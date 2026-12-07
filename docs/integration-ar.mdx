@@ -3,76 +3,181 @@
 export const metadata = {
   title: 'التكامل: Postext داخل نظام لإدارة المحتوى',
   sidebarTitle: 'التكامل',
-  description: 'ما يقدّمه Postext لنظام إدارة محتوى أو تحرير أو مراجعة، أو لتطبيق قراءة، يعرض الصفحات المُخرَجة: هندسة النص، ومراسٍ تصمد أمام المراجعات، وعلامات التعليق، وعارض صفحات قابل للتضمين، وما يتركه للنظام المضيف',
+  description: 'دليل المطوّرين الذين يبنون على Postext: أنظمة المحتوى والتحرير والمراجعة، وتطبيقات القراءة التي تعرض الصفحات المُخرَجة. النموذج (Markdown هو المرجع، ونطاقات UTF-16، والإخراج، والصفحات، والهندسة، والعلامات)، وكل حزمة وكل مدخل (postext وpostext/geometry وpostext/annotate وpostext/worker وpostext/bundle وpostext-viewer ومداخله)، وما يبقى للنظام المضيف، ومسارات القراءة بحسب الهدف، ووصفات المطوّرين في دليل الوصفات',
   lang: 'ar',
-  lastUpdated: '2026-12-06',
-  readingTime: '7 دقائق',
+  lastUpdated: '2026-12-07',
+  readingTime: '8 دقائق',
   order: 56,
-  plainSummary: "هذه الصفحة للمطوّرين الذين يبنون أنظمة للمحتوى، مثل أداة يكتب فيها المؤلفون ويصحّح فيها المحرّرون. تشرح ما يقدّمه لهم Postext ليعرضوا صفحات الكتاب الحقيقية داخل أداتهم. يحدّد القارئ كلمات على الصفحة، فتعرف الأداة أيّ كلمات النص هي. وتستطيع الأداة أن ترسم على الصفحات تظليلًا وكلمات مشطوبة وملاحظات. أما من يحقّ له تغيير ماذا، وما يحدث للملاحظة بعد ذلك، فشأن الأداة نفسها.",
+  plainSummary: "هذا الفصل للمطوّرين الذين يبنون أدوات على Postext. بعضهم يبني نظامًا يكتب فيه المؤلفون كتابًا ويصحّحه المحرّرون. وبعضهم يبني تطبيقًا يقرأ فيه الناس كتابًا ويدوّنون ملاحظاتهم. تشرح هذه الصفحة كيف تتكامل الأجزاء وما يفعله كل جزء. وتذكر ما يتركه Postext للأداة نفسها، مثل من يحقّ له تغيير النص. وتنتهي بالصفحات التي تُقرأ لكل نوع من العمل.",
 };
 
 # التكامل
 
 **يعرض نظام المحتوى صفحات الكتاب الحقيقية، ويتيح للناس الإشارة إلى كلماتها، ويرسم عليها علاماته الخاصة. يتولّى Postext عمل الصفحات، ويبقى سير العمل للنظام.**
 
-يريد فريق يكتب الكتب ويصحّحها في نظام لإدارة المحتوى أن يرى الصفحات كما
-ستُطبع: أن يحدّد جملة في الصفحة 37، ويعلّق عليها، ويشطب كلمة ويكتب التصحيح
-بين السطور، ثم يجد ذلك التعليق من جديد بعد أن يعيد المؤلف كتابة الفقرة.
-تحتاج كل خطوة من هذه الخطوات إلى معرفة موضع قطعة من النص على صفحة مُخرَجة،
-وهذا بالضبط ما يحسبه Postext.
+هذا الفصل للمطوّرين الذين يبنون على Postext. بعد قراءته يستطيع النظام المضيف
+أن يُخرج الكتب التي يحفظها، ويعرض صفحاتها، ويحوّل ما يفعله الناس على الصفحة
+إلى نطاقات من النص، ويرسم العلامات، ويحافظ عليها عبر المراجعات، ويتيح للناس
+الكتابة على الصفحات، من غير أن يقرأ الشيفرة المصدرية لـPostext.
 
-والأسئلة نفسها تأتي من الطرف الآخر للنشر. فتطبيق القراءة أو قارئ الكتب
-الإلكترونية أو المنصّة الدراسية يعرض الكتاب المكتمل، ويتيح لقرّائه تظليل
-المقاطع وكتابة الملاحظات في الهامش والعثور عليها من جديد في الطبعة التالية.
-وتعرض صفحة [تطبيقات القراءة والعارضات الأخرى](/ar/docs/integration-readers)
-الحالتين كاملتين، قلم تظليل ودفتر القارئ، وتبيّن العلامات نفسها في عارض
-يرسمه التطبيق بنفسه.
+## نوعان من الأنظمة المضيفة
 
-تجيب واجهة التكامل البرمجية عن أربعة أسئلة بلغة Markdown الذي كُتب به
-الكتاب:
+**أنظمة المحتوى والتحرير والمراجعة.** يكتب فريق الكتب ويصحّحها في نظام لإدارة
+المحتوى. يريد أن يرى الصفحات كما ستُطبع: أن يحدّد جملة في الصفحة 37، ويعلّق
+عليها، ويشطب كلمة ويكتب التصحيح بين السطور، ثم يجد ذلك التعليق من جديد بعد
+أن يعيد المؤلف كتابة الفقرة. وأداة الترجمة أو المراجعة تطرح الأسئلة نفسها.
+تحتاج كل خطوة إلى معرفة موضع قطعة من النص على صفحة مُخرَجة، وهذا ما يحسبه
+Postext.
+
+**تطبيقات القراءة والعارضات.** يعرض تطبيق القراءة أو قارئ الكتب الإلكترونية
+أو المنصّة الدراسية أو القارئ الإلكتروني لمكتبة الكتابَ المكتمل. يظلّل قرّاؤه
+المقاطع، ويكتبون الملاحظات في الهامش، ويجدونها من جديد في الطبعة التالية.
+وبعض التطبيقات يرسم الصفحات بنفسه، على Canvas خاص به، أو بثلاثة أبعاد، أو
+صورًا. والاستدعاءات هي نفسها: لا شيء في واجهة التكامل البرمجية يعرف من ينظر
+إلى الصفحات.
+
+يستعمل النوعان الحزم نفسها. وتسمّي صفحات هذا الفصل أيًّا منهما «النظام
+المضيف».
+
+## النموذج
+
+**ملف Markdown هو المرجع.** الكتاب ملف Markdown لكل فصل، وإعدادات (تصميمه)،
+وموارد (أشكال وجداول)، وخطوط. والنظام المضيف يحفظها. وكل ما يعيده Postext،
+صفحةً كان أو تحديدًا أو علامة أو تعديلًا، يُعبَّر عنه بلغة ذلك الملف.
+
+**النطاقات إزاحات في ملف الفصل.** النطاق هو `{ start, end }`: وحدات ترميز
+UTF-16 في سلسلة Markdown الخاصة بالفصل كما أُخرجت، مع احتساب front matter،
+والنهاية غير داخلة فيه. و`markdown.slice(start, end)` هو نص النطاق. ونطاق فصل
+لا يعني شيئًا في فصل آخر، فيحفظ النظام المضيف الفصل إلى جانب كل نطاق يحتفظ به.
+
+يجري العمل في أربع خطوات، لكل منها استدعاءاتها:
 
 <table>
   <thead>
     <tr>
-      <th>السؤال</th>
-      <th>الجواب</th>
-      <th>أين</th>
+      <th>الخطوة</th>
+      <th>من</th>
+      <th>إلى</th>
+      <th>الاستدعاءات</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>أين يقع هذا النطاق من النص على الصفحات؟</td>
-      <td>مستطيلات مُدارة، واحد لكل قطعة من السطر، على أي صفحة وفي أي اتجاه للكتابة</td>
-      <td><a href="/ar/docs/integration-geometry">النص على الصفحة</a></td>
+      <td>الإخراج</td>
+      <td>Markdown والإعدادات</td>
+      <td><code>VDTDocument</code>: كل صفحة، وكل سطر عليها، والإزاحات التي جاء منها كل سطر</td>
+      <td><code>buildDocument</code>، <code>createLayoutWorker().build</code>، <code>buildBundle</code></td>
     </tr>
     <tr>
-      <td>أي إزاحة من النص، وأي كلمة، وأي كتلة تقع تحت هذه النقطة؟</td>
-      <td><code>caretAt</code>، <code>wordAt</code>، <code>blockAt</code></td>
-      <td><a href="/ar/docs/integration-geometry">النص على الصفحة</a></td>
+      <td>الصفحات</td>
+      <td>المستند</td>
+      <td>بكسلات: Canvas لكل صفحة، أو صورة، أو PDF</td>
+      <td><code>createViewer</code>، <code>renderPageToCanvas</code>، <code>renderPage</code></td>
     </tr>
     <tr>
-      <td>أين نص التعليق الآن بعد أن عدّله المؤلف؟</td>
-      <td>مراسٍ مع سياقها، يُعثر عليها مطابقةً أو منقولةً أو ملتبسةً أو يتيمة؛ وتعديلات تحمل معها بقية المراسي</td>
-      <td><a href="/ar/docs/integration-anchors">المراسي والتعديلات</a></td>
+      <td>الهندسة</td>
+      <td>نطاق، أو نقطة على صفحة</td>
+      <td>المستطيلات التي يغطّيها النطاق، أو الإزاحة والكلمة والكتلة تحت النقطة</td>
+      <td><code>rangeRects</code>، <code>caretRect</code>، <code>caretAt</code>، <code>wordAt</code>، <code>blockAt</code>، <code>wordRangeAt</code></td>
     </tr>
     <tr>
-      <td>كيف أرسم تظليلًا أو شطبًا أو استبدالًا أو ملاحظة؟</td>
-      <td>علامات موضوعة في إطار النص نفسه، تُرسم على Canvas أو تُكتب SVG، ويُعثر عليها تحت نقطة</td>
-      <td><a href="/ar/docs/integration-marks">علامات التعليق</a></td>
+      <td>العلامات</td>
+      <td>نطاقات لكل منها نوع (تظليل، شطب، ملاحظة…)</td>
+      <td>أشكال في إطار النص نفسه، تُرسم أو تُكتب SVG</td>
+      <td><code>setAnnotations</code>، <code>layoutAnnotations</code>، <code>paintAnnotations</code>، <code>annotationsSvg</code></td>
     </tr>
   </tbody>
 </table>
 
-يجمع [عارض الصفحات](/ar/docs/integration-viewer) (`postext-viewer`)
-الأربعة معًا: يعرض الصفحات في عمود قابل للتمرير، ويبلّغ عن التحديدات
-والنقرات بنطاقات Markdown وإزاحاته، ويرسم العلامات، ويمنح النظام المضيف
-طبقات خاصة به فوق كل صفحة.
+واستدعاءان آخران يُبقيان النطاقات صحيحة بينما يتغيّر النص. **المرساة**
+(`textAnchor`) نطاق محفوظ مع كلماته وشيء من سياقه؛ وتجده `resolveAnchor` في
+نسخة لاحقة من النص، أو تقول إنها لا تستطيع. و**التعديل** نطاق مع النص الذي
+يحلّ محلّه: يبلّغ العارض عمّا يكتبه الشخص في هيئة تعديلات، وتكتب `applyEdit`
+تعديلًا واحدًا في Markdown، وتكتب `applyEdits` تغييرات النظام المضيف نفسه
+وتحمل معها كل مرساة أخرى.
 
-والعارض نفسه يقبل النص. مع [التحرير على الصفحة](/ar/docs/integration-editing)
-ينقر شخص داخل صفحة ويكتب فيها، كما في معالج نصوص: يرسم العارض مؤشر الكتابة،
-ويتلقّى لوحة المفاتيح ومحرّر أسلوب الإدخال (IME) والحافظة، ويبلّغ عن كل
-تعديل بنطاق من Markdown. والنظام المضيف الذي يحفظ Markdown يحصل على محرّر
-صفحة كامل باستدعاء واحد.
+## الحزم
+
+تصدر `postext` و`postext-viewer` معًا. يوثّق هذا الفصل `postext` 1.112.0
+و`postext-viewer` 0.10.0. والحزمتان على npm وعلى JSR (`@postext/postext`،
+`@postext/viewer`)؛ انظر [التثبيت](/ar/docs/integration-quick-start#التثبيت).
+
+```sh
+npm install postext postext-viewer
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>المدخل</th>
+      <th>لأي غرض</th>
+      <th>الأسماء الرئيسية</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>postext</code></td>
+      <td>إخراج فصل أو كتاب، ورسم الصفحات، وتحميل الخطوط والصور، والاستدعاءات الهندسية التي يحتاجها النظام المضيف</td>
+      <td><code>buildDocument</code>، <code>buildDocumentWithFonts</code>، <code>prepareFonts</code>، <code>registerResourceImage</code>، <code>renderPageToCanvas</code>، <code>rangeRects</code>، <code>caretAt</code>، <code>wordAt</code>، <code>blockAt</code>، <code>wordRangeAt</code>، <code>sourceAt</code>، <code>continuationAfter</code>، <code>openBundle</code>، <code>buildBundle</code>، <code>createLayoutAhead</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/geometry</code></td>
+      <td>الاستدعاءات الهندسية والقطع التي بُنيت منها (وضع السطور، ومصفوفات الإطارات، وتحريك مؤشر الكتابة)، لنظام مضيف يرسم مؤشر الكتابة أو التحديد بنفسه</td>
+      <td><code>rangeRects</code>، <code>caretRect</code>، <code>moveCaret</code>، <code>blockFrameMatrix</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/annotate</code></td>
+      <td>المراسي والتعديلات والعلامات: دوال خالصة تعمل في المتصفح أو في عامل أو في Node</td>
+      <td><code>textAnchor</code>، <code>resolveAnchor</code>، <code>applyEdits</code>، <code>mapOffset</code>، <code>layoutAnnotations</code>، <code>paintAnnotations</code>، <code>annotationsSvg</code>، <code>annotationAt</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/worker</code></td>
+      <td>الإخراج في Web Worker، فتبقى الصفحة متاحة بينما يُخرَج فصل</td>
+      <td><code>createLayoutWorker</code>؛ ومن مقبضه <code>build</code>، <code>prepareFonts</code>، <code>registerFonts</code>، <code>warm</code>، <code>dispose</code></td>
+    </tr>
+    <tr>
+      <td><code>postext/bundle</code></td>
+      <td>ملفات <code>.postext</code> والإعدادات المحفوظة: استدعاءات الحزم في <code>postext</code>، ومعها الترميز منخفض المستوى وأرقام إصدارات القواعد</td>
+      <td><code>openBundle</code>، <code>createBundle</code>، <code>buildBundle</code>، <code>layOutChapter</code>، <code>CONFIG_VERSION</code>، <code>migrateConfig</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer</code></td>
+      <td>عارض الصفحات: صفحات في عمود قابل للتمرير، وتحديدات وضغطات في هيئة نطاقات Markdown، وعلامات، وطبقات للنظام المضيف، ومؤشر كتابة وإدخال نص</td>
+      <td><code>createViewer</code>، <code>DEFAULT_LABELS</code>، <code>viewerStyles</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/react</code></td>
+      <td>العارض في هيئة مكوّن React</td>
+      <td><code>&lt;PostextViewer&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/markdown</code></td>
+      <td>تعديل على الصفحة يُكتب في Markdown، مع تهريب صياغة Markdown؛ دوال خالصة لا تحتاج إلى متصفح</td>
+      <td><code>applyEdit</code>، <code>escapeText</code>، <code>escapeLine</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor</code></td>
+      <td>محرّر الصفحة لنظام مضيف يحفظ Markdown: عارض، وعامل إخراج، و<code>applyEdit</code>، وسجلّ للتراجع، في استدعاء واحد</td>
+      <td><code>createPageEditor</code>، <code>createHistory</code>، <code>groupOf</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/editor/react</code></td>
+      <td>محرّر الصفحة في هيئة مكوّن React، منفصلًا عن <code>postext-viewer/react</code> حتى لا يحمّل نظام مضيف يستعمل العارض وحده أي عامل إخراج</td>
+      <td><code>&lt;PageEditor&gt;</code></td>
+    </tr>
+    <tr>
+      <td><code>postext-viewer/styles.css</code></td>
+      <td>ورقة أنماط العارض ملفًّا، لصفحة ترفض سياسة أمان المحتوى فيها عنصر <code>&lt;style&gt;</code> الذي يضيفه العارض (على npm وحده)</td>
+      <td>تُحمَّل مع <code>injectStyles: false</code></td>
+    </tr>
+  </tbody>
+</table>
+
+يعمل كل ذلك في المتصفح. وتعمل `postext` و`postext/geometry`
+و`postext/annotate` و`postext/bundle` و`postext-viewer/markdown` أيضًا في Node
+وBun وDeno، مع `OffscreenCanvas` مثل `@napi-rs/canvas` للإخراج، فيستطيع خادم
+أن يكتب صور الصفحات مع علاماتها أو ملف PDF بالتعليقات (انظر
+[الخادم وخطوط المعالجة](/ar/docs/integration-server)).
 
 ## ما يبقى للنظام المضيف
 
@@ -86,65 +191,87 @@ export const metadata = {
 
 - **نطاق** من Markdown (`{ start, end }`، إزاحات UTF-16 في ملف الفصل، مع احتساب front matter)؛
 - **مرساة**، وهي النطاق مع النص الذي كان يغطّيه وشيء من السياق على كل جانب، تُحفظ إلى جانب السجل؛
-- **تعليق**، وهو نطاق مع نوع من العلامات (`highlight`، `underline`، `strike`، `replace`، `insert`، `note`، `box`)، ولون أو تسمية أو نص اختياري.
+- **تعليق**، وهو نطاق مع نوع من العلامات (`highlight`، `underline`، `strike`، `replace`، `insert`، `note`، `box`)، ولون أو تسمية أو نص اختياري؛
+- **تعديل**، وهو نطاق مع النص الذي يحلّ محلّه.
 
 كل ما سوى ذلك (سلاسل النقاش، والمؤلفون، والإشعارات، وقبول اقتراح وكتابته
-في Markdown) هو شيفرة النظام المضيف. يكتب `applyEdits` ملف Markdown وينقل
-بقية المراسي، لكن قرار استدعائه يعود إلى النظام المضيف.
+في Markdown، والحفظ، والصلاحيات) هو شيفرة النظام المضيف. يكتب `applyEdits`
+ملف Markdown وينقل بقية المراسي، لكن قرار استدعائه يعود إلى النظام المضيف.
+والعارض لا يرفض شيئًا من تلقاء نفسه: النظام المضيف الذي يقفل جزءًا من النص
+يرفض التحديدات والتعديلات التي يبلّغ عنها العارض (`preventDefault()`).
 
-## الحزم
+## من أين تبدأ
+
+يذكر كل مسار الصفحات بالترتيب الذي تُقرأ به.
+
+**عرض صفحات كتاب في نظام لإدارة المحتوى، مع التحديدات والعلامات.**
+1. [البدء السريع](/ar/docs/integration-quick-start): فصل واحد في العارض، وتحديد يصير تظليلًا ويُحفظ.
+2. [تحميل الكتب](/ar/docs/integration-books): من تخزين النظام المضيف إلى فصول مُخرَجة، والخطوط والصور، والعامل، وما يُحفظ.
+3. [عارض الصفحات](/ar/docs/integration-viewer)، ثم [مرجع العارض](/ar/docs/integration-viewer-reference) لكل خيار وحدث ودالة.
+4. [علامات التعليق](/ar/docs/integration-marks) لأنواع العلامات ومظهرها.
+
+**إبقاء التعليقات في مكانها بينما يتغيّر النص.**
+1. [المراسي والتعديلات](/ar/docs/integration-anchors)، قبل تصميم الجداول: احفظ المراسي، لا الإزاحات المجرّدة.
+2. [تحميل الكتب](/ar/docs/integration-books#ما-يُحفظ) لنصوص الفصول التي تُعدّ فيها المراسي.
+
+**الرسم على صفحات يعرضها النظام المضيف أصلًا** (صور الصفحات من سطر الأوامر، أو عارض HTML، أو Canvas خاص به).
+1. [النص على الصفحة](/ar/docs/integration-geometry): أين يقع النطاق، وما الذي تحت النقطة.
+2. [علامات التعليق](/ar/docs/integration-marks): العلامات على Canvas أو بصيغة SVG فوق صورة.
+
+**بناء تطبيق قراءة.**
+1. [البدء السريع](/ar/docs/integration-quick-start).
+2. [تطبيقات القراءة والعارضات الأخرى](/ar/docs/integration-readers): قلم تظليل، ودفتر القارئ، والعلامات نفسها في عارض يرسمه التطبيق بنفسه.
+
+**إتاحة الكتابة على الصفحات.**
+1. [التحرير على الصفحة](/ar/docs/integration-editing): مؤشر الكتابة، والمفاتيح، وسطح الإدخال، وأحداث `edit`، و`applyEdit`؛ ونظام مضيف نموذجه ليس Markdown.
+2. [محرّر الصفحة](/ar/docs/integration-page-editor): الحلقة كلها في استدعاء واحد لنظام مضيف يحفظ Markdown، مع التراجع والحفظ والأزمنة المقيسة لضغطة مفتاح.
+
+**تشغيل Postext على خادم أو في خط معالجة للمحتوى.**
+1. [الخادم وخطوط المعالجة](/ar/docs/integration-server): Node، وصور الصفحات مع علاماتها، وPDF، وتصدير EPUB وWord وInDesign، وسطر الأوامر، والفحوص.
+
+**الانتقال إلى الإنتاج.**
+1. [الإنتاج](/ar/docs/integration-production): ميزانيات الأداء والذاكرة، والأمان، وإمكانية الوصول، واللغات، والإصدارات، والاختبار، واستكشاف الأخطاء وإصلاحها.
+
+## في دليل الوصفات
+
+في [دليل الوصفات](/ar/cookbook) جزء للمطوّرين: أمثلة صغيرة قابلة للتشغيل لكل
+خطوة، ولكل منها CodePen خاص به.
 
 <table>
   <thead>
     <tr>
-      <th>المدخل</th>
-      <th>لأي غرض</th>
+      <th>المهمة</th>
+      <th>الوصفات</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>postext</code></td>
-      <td><code>rangeRects</code>، <code>caretRect</code>، <code>caretAt</code>، <code>wordAt</code>، <code>blockAt</code>، <code>wordRangeAt</code>، إلى جانب <code>buildDocument</code> و<code>renderPage</code> و<code>sourceAt</code></td>
+      <td>عرض الصفحات</td>
+      <td><a href="/ar/cookbook/book-in-a-page-viewer">كتاب في عارض صفحات</a>؛ <a href="/ar/cookbook/own-canvas-page-view">Canvas خاص بك، من دون العارض</a></td>
     </tr>
     <tr>
-      <td><code>postext/geometry</code></td>
-      <td>الدوال نفسها، ومعها القطع التي بُنيت منها (وضع السطور، وعناوين أشرطة صفحات الافتتاح، ومصفوفات الإطارات)، لنظام مضيف يرسم مؤشر الكتابة بنفسه</td>
+      <td>قراءة ما يشير إليه الناس</td>
+      <td><a href="/ar/cookbook/selection-as-markdown-range">تحديد في هيئة نطاق Markdown</a>؛ <a href="/ar/cookbook/click-to-markdown-source">نقرة تعود إلى النص الأصلي</a></td>
     </tr>
     <tr>
-      <td><code>postext/annotate</code></td>
-      <td><code>textAnchor</code>، <code>resolveAnchor</code>، <code>applyEdits</code>، <code>mapOffset</code>، <code>layoutAnnotations</code>، <code>paintAnnotations</code>، <code>annotationsSvg</code>، <code>annotationAt</code></td>
+      <td>رسم العلامات</td>
+      <td><a href="/ar/cookbook/highlights-from-ranges">تظليل انطلاقًا من قائمة نطاقات</a>؛ <a href="/ar/cookbook/proofreading-marks-on-pages">علامات التصحيح</a>؛ <a href="/ar/cookbook/margin-notes-with-popovers">ملاحظات في الهامش مع نافذة منبثقة</a>؛ <a href="/ar/cookbook/search-results-on-pages">نتائج البحث على الصفحات</a>؛ <a href="/ar/cookbook/marks-on-rtl-and-vertical-pages">العلامات نفسها على صفحات من اليمين إلى اليسار وصفحات عمودية</a></td>
     </tr>
     <tr>
-      <td><code>postext-viewer</code></td>
-      <td><code>createViewer</code>، العارض القابل للتضمين؛ و<code>&lt;PostextViewer&gt;</code> من <code>postext-viewer/react</code></td>
+      <td>علامات من دون العارض</td>
+      <td><a href="/ar/cookbook/marks-as-svg-over-pages">علامات بصيغة SVG فوق صور الصفحات، لتقرير</a></td>
     </tr>
     <tr>
-      <td><code>postext-viewer/markdown</code></td>
-      <td><code>applyEdit</code>، <code>escapeText</code>، <code>escapeLine</code>: تعديل على الصفحة يُكتب في Markdown</td>
+      <td>إبقاء العلامات عبر المراجعات</td>
+      <td><a href="/ar/cookbook/anchors-through-a-revision">مراسٍ عبر مراجعة</a>؛ <a href="/ar/cookbook/applying-accepted-edits">تطبيق التعديلات المقبولة ونقل الملاحظات الأخرى معها</a></td>
     </tr>
     <tr>
-      <td><code>postext-viewer/editor</code></td>
-      <td><code>createPageEditor</code>، محرّر الصفحة؛ و<code>&lt;PageEditor&gt;</code> من <code>postext-viewer/editor/react</code></td>
+      <td>تطبيقات القراءة</td>
+      <td><a href="/ar/cookbook/reader-highlighter">قلم تظليل للقارئ</a>؛ <a href="/ar/cookbook/reader-notebook">دفتر القارئ</a></td>
+    </tr>
+    <tr>
+      <td>الكتابة على الصفحة</td>
+      <td><a href="/ar/cookbook/writing-on-the-page">محرّر صفحة باستدعاء واحد</a>؛ <a href="/ar/cookbook/edits-into-your-own-model">تعديلات في نموذجك الخاص</a>؛ <a href="/ar/cookbook/two-carets-on-one-page">مؤشرا كتابة على صفحة واحدة</a></td>
     </tr>
   </tbody>
 </table>
-
-```sh
-npm install postext postext-viewer
-```
-
-تعمل كلها في المتصفح. ويعمل `postext/geometry` و`postext/annotate` أيضًا
-في Node على مستند أُخرج هناك (مع `OffscreenCanvas` مثل `@napi-rs/canvas`)،
-لخادم يكتب صور الصفحات مع علاماتها لرسالة بريد إلكتروني أو لملف PDF
-بالتعليقات.
-
-## من أين تبدأ
-
-- لتعرض الصفحات وتستجيب للتحديدات، ابدأ بـ[العارض](/ar/docs/integration-viewer). إنه أقصر طريق: استدعاء واحد وبضعة أحداث.
-- لترسم على صفحات يعرضها نظامك أصلًا (ملفات PNG من [سطر الأوامر](/ar/docs/command-line)، أو عارض HTML، أو Canvas خاص بك)، استعمل [النص على الصفحة](/ar/docs/integration-geometry) و[علامات التعليق](/ar/docs/integration-marks)، وهما يعطيان SVG يوضع فوق صورة.
-- لتبقى التعليقات في مكانها بينما يتغيّر النص، اقرأ [المراسي والتعديلات](/ar/docs/integration-anchors) قبل أن تصمّم جداولك: احفظ المراسي، لا الإزاحات المجرّدة.
-- لتتيح للناس الكتابة على الصفحات، اقرأ [التحرير على الصفحة](/ar/docs/integration-editing): محرّر صفحة لنظام مضيف يحفظ Markdown، وأحداث تعديل لنظام مضيف له نموذجه الخاص.
-- لتتيح للقرّاء تظليل كتاب والتعليق عليه في تطبيق القراءة أو العارض الخاص بك، اتبع المثالين الكاملين في [تطبيقات القراءة والعارضات الأخرى](/ar/docs/integration-readers).
-
-في [دليل الوصفات](/ar/cookbook) جزء للمطوّرين فيه أمثلة صغيرة قابلة للتشغيل
-لكل خطوة، ولكل منها CodePen خاص به.

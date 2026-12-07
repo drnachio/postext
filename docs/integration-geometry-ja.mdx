@@ -3,25 +3,27 @@
 export const metadata = {
   title: '連携：ページ上のテキスト',
   sidebarTitle: 'ページ上のテキスト',
-  description: 'rangeRects、caretRect、caretAt、wordAt、blockAt、wordRangeAt。Markdownの範囲が組まれたページのどこに描かれるか、点の下にあるのはどのオフセット、語、ブロックか。両端揃え、右から左、縦組み、テンプレートページのどれでも使える',
+  description: 'rangeRects、caretRect、caretAt、wordAt、blockAt、wordRangeAt。Markdownの範囲が組まれたページのどこに描かれるか、点の下にあるのはどのオフセット、語、ブロックか。両端揃え、右から左、縦組み、テンプレートページのどれでも使える。文字、チップ、上付きと下付き、マンガの吹き出しでのキャレットの位置、TextRange、TextRect、CaretLine、CaretHit、BlockHitの型、コスト、ホストが自分のキャレットを描くためのpostext/geometryの部品（moveCaret、caretNear、caretLineRange）',
   lang: 'ja',
-  lastUpdated: '2026-12-04',
-  readingTime: '9分',
-  order: 57,
+  lastUpdated: '2026-12-07',
+  readingTime: '20分',
+  order: 59,
   parent: 'integration',
-  plainSummary: "このページは開発者向けです。テキストのいくつかの言葉がページのどこに描かれているかを、上から色を塗れる四角形として求める方法を示します。逆に、人がクリックした点の下にどの文字や語があるかを求める方法も示します。どちらも、右から左に組んだページ、縦組みの段、回転した枠で使えます。数値はMarkdownのテキスト内の位置なので、システムが保存している値とそのまま対応します。",
+  plainSummary: "このページは開発者向けです。テキストのいくつかの言葉がページのどこに描かれているかを、上から色を塗れる四角形として求める方法を示します。逆に、人がクリックした点の下にどの文字や語があるかを求める方法も示します。どちらも、右から左に組んだページ、縦組みの段、回転した枠で使えます。数値はMarkdownのテキスト内の位置なので、システムが保存している値とそのまま対応します。最後の部分では、プログラムが自分のテキストカーソルをページの上に描いて動かす方法を示します。",
 };
 
 # ページ上のテキスト
 
 **Markdownの範囲からページ上の四角形へ、ページ上の点からMarkdownへ。**
 
-これらの呼び出しは、組まれた文書（`buildDocument`または[レイアウトワーカー](/ja/docs/configuration-programmatic-usage)が返す`VDTDocument`）を読み、canvas、HTML、PDFのレンダラーが文字を描くのと同じコードでテキストの位置を求めます。両端揃えの空白、行末に加わるハイフン、双方向の行、右から左の組みと縦組みのページ、ドロップキャップ、章扉の帯の見出し、回転や拡大縮小をしたテンプレートページの枠、マンガの吹き出しにも対応します。
+これらの呼び出しは、組まれた文書（`buildDocument`または[レイアウトワーカー](/ja/docs/integration-books#ワーカーでのレイアウト)が返す`VDTDocument`）を読み、canvas、HTML、PDFのレンダラーが文字を描くのと同じコードでテキストの位置を求めます。両端揃えの空白、行末に加わるハイフン、双方向の行、右から左の組みと縦組みのページ、ドロップキャップ、章扉の帯が描く見出し、回転や拡大縮小をしたテンプレートページの枠、マンガの吹き出しにも対応します。何かを組むことも、文書を変えることもありません。
 
 どの呼び出しにも、二つの単位が共通しています。
 
 - **オフセット**は、章のMarkdownファイル内のUTF-16のインデックスで、front matterも数えます。`sourceAt`やVDTの各`sourceStart`と同じ数え方です。範囲は`{ start, end }`で、endは含みません。
 - **座標**は用紙上のページpxで、用紙の左上の角から測ります（ページにトンボがあるときは、用紙に裁ち落としが含まれます）。ページを描いたときの倍率を掛けて使います。
+
+このページの六つの呼び出しは、メインのエントリー（`import { rangeRects } from 'postext'`）と`postext/geometry`にあります。`postext/geometry`には、それらを[組み立てている部品](#下にある部品)も加わります。
 
 ## 範囲の位置：`rangeRects`
 
@@ -33,11 +35,13 @@ const doc = buildDocument({ markdown }, config);
 
 const start = markdown.indexOf('the hives');
 const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length });
-// [{ pageIndex: 0, blockId: 'b2', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
+// [{ pageIndex: 0, blockId: 'block-1', rect: { x, y, width, height }, quad: [p0, p1, p2, p3],
 //    baseline: [left, right], upright: true, fontSize: 13.3 }, …]
 ```
 
-範囲は、行の中のひと続きの文字ごとに1つの断片を返します。2行にまたがる範囲なら断片は2つ、改ページをまたぐなら2つのページに1つずつです。断片はそれぞれ次のものを持ちます。
+範囲は、行の中で横に並んで描かれるひと続きごとに1つの断片を返します。2行にまたがる範囲なら断片は2つ、改ページをまたぐなら2つのページに1つずつです。方向が混ざる行（アラビア語の文の中の英語の名前）では、範囲は最初の文字から最後の文字までの1本の帯ではなく、その文字が描かれている断片として表れます。断片はページ順に、ページの中ではテキストの順に並びます。逆向きの範囲は正しい向きに直され、空の範囲は断片を返しません。
+
+断片はそれぞれ次のものを持ちます。
 
 <table>
   <thead>
@@ -53,7 +57,7 @@ const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length 
     </tr>
     <tr>
       <td><code>blockId</code></td>
-      <td>断片のあるブロック（段落、見出し、表のセル内のブロック、吹き出し）。</td>
+      <td>断片のあるブロック。段落、見出し、リストの項目、コードの行、マンガの写植なら吹き出しのid。章扉の帯が描く見出しでは、それを描くデザインのブロックのid、または<code>band&lt;n&gt;</code>（nはページのインデックス）で、後者は<code>doc.blocks</code>のどのブロックも指さない。</td>
     </tr>
     <tr>
       <td><code>rect</code></td>
@@ -61,15 +65,15 @@ const pieces = rangeRects(doc, { start, end: start + 'the hives at dawn'.length 
     </tr>
     <tr>
       <td><code>quad</code></td>
-      <td>断片の4つの角を、行の向きに沿った順（行の進む向きで見て左上、右上、右下、左下）に並べたもの。縦組みのページや回転した枠では用紙上の矩形にならないので、この多角形を描きます。</td>
+      <td>断片の4つの角を、行の向きに沿った順（行の進む向きで見て左上、右上、右下、左下）に並べたもの。縦組みのページ、回転した枠、傾いた吹き出しでは用紙上の矩形にならないので、この多角形を描きます。</td>
     </tr>
     <tr>
       <td><code>baseline</code></td>
-      <td>断片の下のベースライン。断片の始まりから終わりまで。下線はこれに沿って引きます。</td>
+      <td>断片の下のベースライン。行の座標系で、断片の始まりから終わりまで。下線はこれに沿って引きます。</td>
     </tr>
     <tr>
       <td><code>upright</code></td>
-      <td><code>rect</code>が断片とぴったり一致するときに立ちます。</td>
+      <td><code>rect</code>が断片とぴったり一致するときに（<code>true</code>で）立ちます。</td>
     </tr>
     <tr>
       <td><code>fontSize</code></td>
@@ -95,52 +99,434 @@ for (const piece of pieces.filter((p) => p.pageIndex === 0)) {
 
 <CodePenExample name="geometry-highlight" title="Postext · クリックした位置の語" description="renderPageToCanvasで描いたページの語をクリックすると、wordAtがそのMarkdownの範囲を返し、rangeRectsがそれをハイライトします。" height={560} />
 
-囲み、図など、本文の流れに属さないブロックは断片を返しません。それらを覆う範囲では、周りのテキストの断片だけが返ります。章扉の帯の下に隠れるテキスト（帯が繰り返して表示する見出し）は除かれ、代わりに帯の見出しが断片を返します。
+断片を返すものと返さないものは次のとおりです。
+
+- 本文の流れのテキストは断片を返します。段落、見出し、リストの項目、引用、脚注、コードの行、囲みや練習問題の中のテキストです。囲みの箱そのものは断片を返さず、その中の段落がそれぞれの断片を返します。
+- front matter、リソース自身のテキスト（図のキャプション、表のセル）、文書が組んでいない章にかかる範囲は、断片を返しません。図や数式を覆う範囲は、その周りのテキストの断片を返します。
+- 章扉の帯が描く見出しは、帯の下に見えない行を残しています。その行は除かれ、代わりに帯の見出しが、帯が描く文字の位置で断片を返します。
+- マンガの写植は、吹き出し自身の座標系で、吹き出しと一緒に回転し傾いた断片を返します。
+- [編集用のレイアウト](/ja/docs/integration-editing#打ったものには場所がある編集用のレイアウト)では、行末を越えて打った空白も断片を返し、範囲が通る空の行も（空白1つ分の幅で）断片を返します。エディターが選択された空の行を表示するのと同じです。
 
 ## キャレット：`caretRect`
 
-`caretRect(doc, offset)`は、文字の境界に置いたキャレットの線を返します。形は`{ pageIndex, blockId, from, to }`で、テキスト行の上端から下端まで、行の座標系で表します。縦組みのページでは、キャレットは段を横切る向きになります。描かれたテキストのどこにも当たらないオフセットには`null`を返します。
+```js
+import { caretRect } from 'postext';
+
+const line = caretRect(doc, 41);
+// { pageIndex: 0, blockId: 'block-1', from: { x, y }, to: { x, y } }
+ctx.beginPath();
+ctx.moveTo(line.from.x, line.from.y);
+ctx.lineTo(line.to.x, line.to.y);
+ctx.stroke();
+```
+
+`caretRect(doc, offset, options)`は、文字の境界に置いたキャレットの線を`CaretLine`として返します。`from`は行の座標系でのテキスト行の上端、`to`はその下端です。縦組みのページでは、キャレットは段を横切る向きになり、回転した枠では回転します。オフセットのあるファイルのテキストがページに一つもないときは`null`を返します。
+
+何も描かれていないオフセットにもキャレットは置かれます。
+
+- 2つのブロックの間のオフセット（2つの段落の間の空行）は、近いほうのブロックへ行きます。同じ距離なら前のブロックです。
+- 箱を書くための記号の中のオフセット（練習問題や囲みを開く行、結び付ける組の矢印、語群の縦線）は、箱の中で、その前のテキストか後ろのテキストの近いほうの端へ行きます。原稿上でどれほど近くても、箱の外のテキストへは行きません。
+- 章扉の帯が描く見出しの中のオフセットは、帯の見出しの、その文字の位置へ行きます。デザインが見出しの横に書く番号やラベルは、自分のキャレットを持ちません。
+- マンガの原稿の中のオフセットは、吹き出しの中でそれに対して描かれた文字の始まりの辺に立ちます。文字を描かない原稿のオフセット（話し手の名前、`::panel`の行）は、そのマンガの写植のうちいちばん近いものへ行き、コマの横の段落へは決して行きません。
+
+`options`は、[章のオプション](#章と本)と`affinity`を受け取ります。
+
+### 折り返し位置でのアフィニティ
+
+一つのオフセットが二つの場所に立つことがあります。オフセットの位置で行が折り返すと、ある行の終わりと次の行の始まりは同じオフセットです。テキストの方向が変わる位置（左から右のひと続きの終わりと、その後ろの右から左のひと続きの始まり）では、二つの側が離れて描かれます。`affinity`は、キャレットがどちらの側に付くかを示します。
+
+- `'upstream'`：オフセットの前の文字の側（行の終わり）。
+- `'downstream'`：オフセットの後ろの文字の側（次の行の始まり）。
+
+`affinity`がなければ、`caretRect`は、オフセットで行が折り返すときは行の終わりを、方向が変わるときはオフセットの後ろの文字を答えます。段落が次の段やページに続くとき、段の最後の文字の後ろのオフセットは、その段の最後の行の終わりに立ちます。`caretAt`は押された側を、`moveCaret`は移動してきた側を答えるので、各キャレットの`affinity`を保持するホストは、人が置いた場所にキャレットを描けます。
+
+```js
+const hit = caretAt(doc, pageIndex, x, y);
+const line = caretRect(doc, hit.offset, { affinity: hit.affinity });
+```
 
 ## 点の下にあるもの：`caretAt`、`wordAt`、`blockAt`
 
 ```js
+import { caretAt, wordAt, blockAt } from 'postext';
+
 canvas.addEventListener('click', (e) => {
   const r = canvas.getBoundingClientRect();
   const x = (e.clientX - r.left) * (doc.pages[0].width / r.width);
   const y = (e.clientY - r.top) * (doc.pages[0].height / r.height);
 
   const hit = caretAt(doc, 0, x, y);
-  // { offset: 57, pageIndex: 0, blockId: 'b2' }。テキストの外ならnull
+  // { offset: 54, pageIndex: 0, blockId: 'block-1', affinity: 'downstream' }。テキストの外ならnull
   const word = wordAt(doc, 0, x, y, markdown);
-  // { start: 52, end: 59, pageIndex: 0, blockId: 'b2' }
+  // { start: 51, end: 58, pageIndex: 0, blockId: 'block-1' }：「lifting」
   const block = blockAt(doc, 0, x, y);
-  // { start: 14, end: 83, pageIndex: 0, blockId: 'b2' }：段落全体の範囲
+  // { start: 14, end: 78, pageIndex: 0, blockId: 'block-1' }：段落全体の範囲
 });
 ```
 
-- `caretAt`は、テキストエディターでクリックしたときのように、点にいちばん近い文字の境界を返します。いちばん近いブロックのいちばん近い行を探すので、2行の間の空きをクリックしても、どちらかの行に当たります。テンプレートページでは、上に描かれた枠が優先されます。
-- `wordAt`は、そのオフセットを前後の語まで広げます。文書の言語で`Intl.Segmenter`を使い（中国語と日本語の語も含む）、語の両端にあるMarkdownの強調記号は除きます。Markdownを渡すか、別の章から流し込まれたテキストのために関数`(chapter) => markdown`を渡します。
-- `blockAt`は、ブロックとその原稿上の範囲を返します。段落全体にコメントを付けるときに使います。
-- `wordRangeAt(markdown, offset, { locale })`は、ページを使わず、Markdownだけで語を求める処理を行います。
+- `caretAt(doc, pageIndex, x, y, options)`は、テキストエディターでクリックしたときのように、点にいちばん近い文字の境界を`CaretHit`として返します。点の下にあるブロックのいちばん近い行を探すので、2行の間の空きをクリックしても、どちらかの行に当たります。余白では`null`を返します。画像や表の上では、それを置いたディレクティブのオフセットを返し、そこにはキャレットは描かれません。どんな点にもキャレットの位置を返すのは`caretNear`です（[下](#ホストが描くキャレット)を参照）。テンプレートページでは、上に描かれた枠が優先されます。`affinity`は本文の流れのテキストで設定され、マンガの写植と帯が描く見出しでは付きません。
+- `wordAt(doc, pageIndex, x, y, markdown, options)`は、そのオフセットを前後の語まで広げます。文書の言語（`config.locale`、または`options.locale`）で`Intl.Segmenter`を使い、中国語と日本語の語も扱います。語は当たったブロックの中にとどまり、語の両端にあるMarkdownの強調記号（`**`、`_`）は除きます。Markdownを渡すか、流れによって別の章から運ばれてきたテキストのために関数`(chapter) => markdown`を渡します。語と語の間や、関数が`undefined`を返したときは`null`を返します。
+- `blockAt(doc, pageIndex, x, y, options)`は、ブロックとその原稿上の範囲全体を`BlockHit`として返します。段落全体にコメントを付けるときに使います。ページをまたいで分かれた段落でも、範囲全体を返します。マンガの写植の上の点では、そのオフセットでの空の範囲を返します。
+- `wordRangeAt(markdown, offset, { locale, within })`は、ページを使わず、Markdownだけで語を求める処理を行います。オフセットを含む語かオフセットで終わる語を返し、なければオフセットで始まる語を返し、語と語の間では`null`を返します。`within`は語を範囲（ブロックの範囲など）の中に収めます。
+
+ドロップキャップの上の点は、その前に当たり、右半分ならその後ろに当たります。行末の外にぶら下げた約物（`cjk.hangingPunctuation`）はブロックの箱の外にありますが、その上の点は行の上の点と同じように、約物の後ろのキャレットを返します。
+
+## キャレットの位置
+
+このページのどの呼び出しも、キャレットがどこに立てるかについて同じ答えを返します。キャレットや選択を自分で描くホストは、ビューアーと同じ位置を使えます。postext 1.112.0では次のとおりです。
+
+- **語の文字**。語の中では、キャレットは各文字の辺に立ちます。その語を描くフェイス、大きさ、字間で測り、スモールキャップも含みます。文字の前半で`caretAt`を呼ぶとその前のオフセットを、後半なら後ろのオフセットを返します。2つの文字の間のカーニングは、フェイスが組むとおりに差し引きます。中国語と日本語のテキスト、参照のラベル、canvasのない環境では、ひと続きの幅をその文字に均等に割り振ります。
+- **何も印刷しない文字**。ソフトハイフンやゼロ幅スペースは場所を取りません。その前のオフセットと後ろのオフセットは同じ場所に立ちます。改行で行末に加わるハイフンは、原稿の文字ではありません。
+- **チップ**。チップ（`:chip[…]`）の中では、キャレットはその文字の間に、ページが描く辺の位置で、チップのフェイスで立ちます。文字の上で`caretAt`を呼ぶと、角かっこの中のその文字のオフセットを返します。チップの前と後ろのオフセットは、その箱の両側に立ちます。
+- **語群の語**。練習問題の語群の語は、文字の周りに独自の記号を持たないチップです。その箱の前の位置は最初の文字の位置、後ろの位置は最後の文字の終わりです。辺ごとに止まる位置は1つで、2つではありません。
+- **練習問題**。練習問題が組むテキスト（問題文、選択肢、組の両側、並べ替えや分類の項目、語群の語）は、練習問題が印刷する順に、すべての文字にキャレットの止まる位置があります。レイアウトが書くもの（番号、選択肢の文字、空欄）にはありません。練習問題がその言葉から描くもの（クロスワードの升目、筆算の式）は、キャレットの置き場所ではありません。
+- **上付きと下付き**。上付きや下付きの中では、キャレットはその箱に合わせるので、`caretRect`はその文字の高さの位置に、その文字と同じ高さの線を返します。上付きの下に下付きが組まれるところ（`x~i~^2^`）では、二つは行に沿って同じ位置から始まり、それぞれが自分の止まる位置を持ちます。`caretAt`は点の高さでそれを見分けます。
+- **ドロップキャップ**。ドロップキャップの横のキャレットは、その頭文字の高さ全体にわたります。
+- **デザインが描く見出し**。章扉の帯、部扉のページ、見出し自身のデザインの中の見出しは、それ自身の行で、その文字の位置にキャレットを受けます。文字をつなげて書く文字体系（アラビア文字、シリア文字）では、そうした見出しの各文字がそれぞれの位置を持ち、語の中でその文字がとる形で測ります。
+- **レイアウトが書く注**。印刷したリンクの注（`links.print: 'notes'`）や注として組んだ引用は、それを呼ぶ段落の原稿範囲を持ちますが、そのテキストは原稿にはありません。その段落のテキストのキャレットは段落の中にとどまり、注が答えるのは、ほかのどのテキストも持たないオフセットだけです。
+- **マンガの吹き出し**。マンガのコマを含むページでは、`caretAt`が吹き出しを返すのはコマの上の点に対してだけです。点の下の吹き出しか、点にいちばん近いそのコマの写植です。ページのほかの点では、その下のテキストを返します。`moveCaret`はマンガの写植の中を進みません。
+- **表とルビ**。表のセルは章のMarkdownのテキストではなく、キャレットの位置を持ちません。ルビの読みもキャレットの位置を持ちません。
+
+ビューアーのキャレットがこれらの位置をどう使うかは、[編集のページ](/ja/docs/integration-editing#キャレットとキー操作)にあります。
 
 ## 章と本
 
-[本](/ja/docs/sandbox-books-saving)は1章ずつ組まれ、ページには、流れによって別の章から運ばれてきたテキストが載ることがあります（`VDTBlock.sourceChapter`）。オプションで、オフセットをどのMarkdownで数えるかを指定します。
+[本](/ja/docs/integration-books#本の章)は1章ずつ組まれ、ページには、流れによって別の章から運ばれてきたテキストが載ることがあります（`VDTBlock.sourceChapter`）。オプションで、オフセットをどのMarkdownで数えるかを指定します。
 
 ```js
 rangeRects(doc, range, { chapter: 3, ownChapter: 2 });
-caretAt(doc, page, x, y, { ownChapter: 2 }); // 運ばれてきたテキストの上では → { offset, chapter: 3 }
+caretAt(doc, page, x, y, { ownChapter: 2 }); // 運ばれてきたテキストの上では → { offset, chapter: 3, … }
 ```
 
-- `ownChapter`は、`doc`が組んでいる章の位置です。`chapter`がこれと同じか指定がなければ、文書自身のファイルを指します。
-- `pages: { from, to }`は、探す範囲を連続したページに限ります。いくつかの章をつなげた文書で使います。
+- `ownChapter`は、`doc`が組んでいる章の本の中での位置です。`chapter`がこれと同じか指定がなければ、文書自身のファイルを指します。
+- `chapter`は、オフセットが属する章の位置です。運ばれてきたテキストに届くには、これを指定します。
+- `pages: { from, to }`は、探す範囲を連続したページに限ります（`to`は含まない）。すべての章のオフセットが存在する、いくつかの章をつなげた文書で使います。
 
-点の下のテキストが別の章のものであれば、`caretAt`と`wordAt`は答えに`chapter`を入れます。
+点の下のテキストが別の章のものであれば、`caretAt`、`wordAt`、`blockAt`は答えに`chapter`を入れます。そのとき`affinity`は付きません。帯が描く見出しとマンガの写植は、文書自身のファイルについてだけ読みます。`moveCaret`と`caretNear`は、運ばれてきたテキストを飛ばします。
 
 ## 組み方向と枠
 
-呼び出し方は何も変わりません。右から左のページでは、quadが右から左に並ぶので、`quad[0]`は断片の右端です。縦組みのページ（`layout.writingMode: 'vertical-rl'`）では、断片は段の一部です。quadは上から下に並び、その「上」は右側なので、`quad[0]`–`quad[1]`に沿って引いた下線は、中国語と日本語で使う傍線になります。30°回転したテンプレートページの枠では、quadも30°回転します。
+呼び出し方は何も変わりません。右から左のページでは、quadが右から左に並ぶので、`quad[0]`は断片の右端です。縦組みのページ（`layout.writingMode: 'vertical-rl'`）では、断片は段の一部です。quadは上から下に並び、その「上」は右側なので、`quad[0]`–`quad[1]`に沿って引いた下線は、中国語と日本語で使う傍線になります。30°回転したテンプレートページの枠では、quadも30°回転します。キャレットの線は、縦組みのページでは段を横切り、回転した枠では一緒に回転します。
+
+`moveCaret`の矢印は用紙に従います。縦組みのページでは`up`と`down`が行に沿って進み、`left`と`right`が行を移ります。右から左のページでは、`right`は行の始まりの方へ進みます。
+
+## 型
+
+これらはすべて`postext`と`postext/geometry`からエクスポートされます。ただし`FramePoint`は`postext/geometry`だけがエクスポートします。
+
+<table>
+  <thead>
+    <tr>
+      <th>型</th>
+      <th>フィールド</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>TextRange</code></td>
+      <td><code>start</code>、<code>end</code>：章のMarkdownのUTF-16オフセット。<code>end</code>は含まない。</td>
+    </tr>
+    <tr>
+      <td><code>FramePoint</code></td>
+      <td>pxで表した<code>x</code>、<code>y</code>。</td>
+    </tr>
+    <tr>
+      <td><code>TextQuad</code></td>
+      <td>4つの<code>FramePoint</code>。行の進む向きで見た断片の左上、右上、右下、左下。</td>
+    </tr>
+    <tr>
+      <td><code>TextRect</code></td>
+      <td><code>pageIndex</code>、<code>blockId</code>、<code>rect</code>（<code>BoundingBox</code>：<code>x</code>、<code>y</code>、<code>width</code>、<code>height</code>）、<code>quad</code>、<code>baseline</code>（2つの<code>FramePoint</code>）、<code>upright?</code>、<code>fontSize</code>。</td>
+    </tr>
+    <tr>
+      <td><code>CaretLine</code></td>
+      <td><code>pageIndex</code>、<code>blockId</code>、<code>from</code>、<code>to</code>：用紙上のキャレットの線。テキスト行の上端から下端まで。</td>
+    </tr>
+    <tr>
+      <td><code>CaretAffinity</code></td>
+      <td><code>'upstream' | 'downstream'</code>。</td>
+    </tr>
+    <tr>
+      <td><code>CaretPosition</code></td>
+      <td><code>offset</code>、<code>affinity?</code>：Markdownの中のキャレット。</td>
+    </tr>
+    <tr>
+      <td><code>CaretHit</code></td>
+      <td><code>offset</code>、<code>pageIndex</code>、<code>blockId</code>、<code>chapter?</code>（運ばれてきたテキストのときだけ設定される）、<code>affinity?</code>。</td>
+    </tr>
+    <tr>
+      <td><code>BlockHit</code></td>
+      <td><code>start</code>、<code>end</code>、<code>pageIndex</code>、<code>blockId</code>、<code>chapter?</code>。</td>
+    </tr>
+    <tr>
+      <td><code>CaretMoved</code></td>
+      <td><code>offset</code>、<code>affinity</code>、<code>goal?</code>：移動のあとキャレットがある場所。</td>
+    </tr>
+    <tr>
+      <td><code>CaretMove</code></td>
+      <td>移動の名前（<a href="#キャレットを動かすmovecaret">下の表</a>を参照）。</td>
+    </tr>
+  </tbody>
+</table>
+
+オプションの型と、それを受け取る呼び出しです。
+
+<table>
+  <thead>
+    <tr>
+      <th>型</th>
+      <th>フィールド</th>
+      <th>受け取る呼び出し</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>TextGeometryOptions</code></td>
+      <td><code>chapter?</code>、<code>ownChapter?</code>、<code>pages?: &#123; from, to &#125;</code></td>
+      <td><code>rangeRects</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretRectOptions</code></td>
+      <td><code>TextGeometryOptions</code>と<code>affinity?</code></td>
+      <td><code>caretRect</code></td>
+    </tr>
+    <tr>
+      <td><code>&#123; ownChapter? &#125;</code></td>
+      <td><code>ownChapter?</code></td>
+      <td><code>caretAt</code>、<code>blockAt</code>。<code>wordAt</code>は<code>locale?</code>が加わる</td>
+    </tr>
+    <tr>
+      <td><code>WordRangeOptions</code></td>
+      <td><code>locale?</code>（BCP 47のタグ）、<code>within?</code>（<code>TextRange</code>）</td>
+      <td><code>wordRangeAt</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretMoveOptions</code></td>
+      <td><code>ownChapter?</code>、<code>pages?</code>、<code>goal?</code>、<code>locale?</code>、<code>wordStop?: 'end' | 'start'</code></td>
+      <td><code>moveCaret</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretNearOptions</code></td>
+      <td><code>ownChapter?</code>、<code>markdown?</code></td>
+      <td><code>caretNear</code></td>
+    </tr>
+    <tr>
+      <td><code>CaretScope</code>と<code>markdown?</code></td>
+      <td><code>ownChapter?</code>、<code>pages?</code>、<code>markdown?</code></td>
+      <td><code>caretLineRange</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## コスト
+
+これらの呼び出しは文書を読むだけで、組み直すことはありません。かかる手間は次のとおりです。
+
+- **文書に対する最初のキャレットの呼び出し**（`caretRect`、`caretAt`、`moveCaret`、`caretNear`、`caretLineRange`）は、キャレットが進むテキストの索引を作ります。読む順のブロックと、各行のひと続きです。索引はその文書オブジェクトに対して保持され、文書と一緒に解放されます。同じ文書に対するそれ以降の呼び出しは、それを使い回します。新しいレイアウトは新しい文書なので、最初の呼び出しで自分の索引を作ります。
+- **行の配置**（各セグメントが描かれる位置）は、それを求める呼び出しの間、その行について保持されます。
+- **語の文字**は、その語を描くフェイスで、canvasのテキスト計測を使って測ります。計測したテキストはフェイスと言語ごとに保持されるので、同じ言葉を同じフェイスで組む本では、それぞれを1回だけ測ります。描画の前と同じく、最初の呼び出しの前にフォントを読み込んでください。代替フェイスで測った幅も、ほかの幅と同じように保持されてしまいます。
+- **`rangeRects`** は、範囲の長さにかかわらず、範囲ごとに文書のすべてのブロックを読みます。何百もの範囲を一度に描くホスト（検索の結果）は、表示中のページにあるものを描き、いくつかの章をつなげた文書では`pages`を渡します。
+- **`wordRangeAt`** は、ファイル全体ではなく、オフセットの前後256文字ずつを分割します。
+
+Node、Bun、Denoでは、これらの呼び出しはブラウザーなしで動きます。語の文字は`OffscreenCanvas`があれば測ります（[サーバーとパイプライン](/ja/docs/integration-server#node)を参照）。なければひと続きの幅をその文字に均等に割り振るので、語の中のキャレットは文字の近くに立ちますが、文字の辺にはなりません。
 
 ## 下にある部品
 
-`postext/geometry`は、これらの呼び出しを組み立てている部品も書き出しています。キャレットを自分で描いたり、独自の方法で当たり判定をしたりするホスト向けです。`placeLineSegments`（行の各セグメントが描かれる位置）、`sourceToPlainIndex`と`plainRangeInLine`（Markdownのオフセットと描かれたテキストの対応）、`blockFrameMatrix`と`intoBlockSpace`（テンプレートページの枠の行列）、`bandLineBoxes`（章扉の帯の見出し）、`sourceHitAt`です。Sandbox自身のcanvasプレビューもこれらを使っています。
+`postext/geometry`は、これらの呼び出しを組み立てている部品もエクスポートしています。キャレットを自分で描いたり、独自の方法で当たり判定をしたりするホスト向けです。ビューアーとSandboxのcanvasプレビューも、これらの上に作られています。
+
+### ホストが描くキャレット
+
+三つの呼び出しで、ビューアーのキャレットと同じように動き、同じ場所に止まるキャレットが得られます。これらはメインのエントリーにもあります。
+
+- `moveCaret(doc, markdown, from, move, options)`：キーが`from`（`CaretPosition`）にあるキャレットをどこへ運ぶか。`CaretMoved`を返します。行き場のないキャレット（テキストの始まり）は、今いる場所を返します。
+- `caretNear(doc, pageIndex, x, y, options)`：ページのどこを押しても、それに対するキャレット。テキストの上では`caretAt`と同じです。テキストの外（余白、画像、表、段の最後の行の下）では、そのページのいちばん近い行のいちばん近い位置です。文書自身のファイルのテキストがないページでは`null`を返します。`markdown`を渡すと、キャレットの前にあるエスケープや文字参照は、オフセットの中で丸ごと数えられます。
+- `caretLineRange(doc, at, options)`：キャレットが立っている行を、最初の文字から最後の文字までの範囲として返します。`markdown`を渡すと`text`が加わります。記号を除いて読んだときの行で、キャレットが行を移ったときにスクリーンリーダーに伝える内容です。キャレットがどの行にもないときは`null`です。
+
+一度だけ描いたページの上にキャレットを描き、押下と矢印キーで動かす例です。
+
+```js
+import { buildDocument, renderPage, caretNear, caretRect, moveCaret } from 'postext';
+
+const doc = buildDocument({ markdown }, config);
+const page = doc.pages[0];
+const scale = 2;
+const image = renderPage(page, doc, { scale }); // 1回だけ描く
+const canvas = document.querySelector('#page');
+canvas.width = image.width;
+canvas.height = image.height;
+canvas.style.width = `${page.width}px`;
+canvas.tabIndex = 0;
+
+let caret = { offset: 0, affinity: 'downstream' };
+let goal; // 上下のキーを続けて押す間、保たれる行内の位置
+
+function paint() {
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(image, 0, 0);
+  const line = caretRect(doc, caret.offset, { affinity: caret.affinity });
+  if (!line || line.pageIndex !== 0) return;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(line.from.x, line.from.y);
+  ctx.lineTo(line.to.x, line.to.y);
+  ctx.stroke();
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (page.width / r.width);
+  const y = (e.clientY - r.top) * (page.height / r.height);
+  const hit = caretNear(doc, 0, x, y, { markdown });
+  if (hit) caret = { offset: hit.offset, affinity: hit.affinity ?? 'downstream' };
+  goal = undefined;
+  paint();
+});
+
+const MOVES = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Home: 'lineStart', End: 'lineEnd' };
+canvas.addEventListener('keydown', (e) => {
+  const move = MOVES[e.key];
+  if (!move) return;
+  e.preventDefault();
+  const moved = moveCaret(doc, markdown, caret, move, { goal });
+  caret = { offset: moved.offset, affinity: moved.affinity };
+  goal = moved.goal; // up、down、lineEndのあとに設定され、ほかの移動のあとは付かない
+  paint();
+});
+
+paint();
+```
+
+キャレットは点としてではなく、オフセットとアフィニティとして保持します。新しいレイアウトのあとは、同じオフセットを`caretRect`で新しい場所に描きます。テキストを編集するホストは、`mapOffset`でオフセットを編集の向こうへ運びます（[アンカーと編集](/ja/docs/integration-anchors#変更を書き込むapplyedits)を参照）。レシピ[1ページに二つのキャレット](/ja/cookbook/two-carets-on-one-page)は、この方法で2人目の書き手のキャレットを、ビューアーのレイヤーに描いています。
+
+### キャレットを動かす：`moveCaret`
+
+キャレットは描かれたものの中を動きます。次の文字とは、行に表示されているとおりの次の文字です（右から左のひと続きでは左へ進みます）。行の移動は、上または下の行のgoalの位置へ行き、読む順に次の段、ページ、枠へと続きます。何も描かないMarkdown（`**`、リンクのアドレス）で止まることはありません。返されるオフセットには、キャレットが記号のどちら側から来たかが保たれます。太字の語のあと、太字の中を進んできたキャレットは太字の内側に、後ろのテキストから戻ってきたキャレットは外側にあります。
+
+<table>
+  <thead>
+    <tr>
+      <th>移動</th>
+      <th>行き先</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>left</code>、<code>right</code>、<code>up</code>、<code>down</code></td>
+      <td>用紙の上で見た向き。ページの組み方向によって、行に沿って1文字か、行を横切って1行。</td>
+    </tr>
+    <tr>
+      <td><code>wordLeft</code>、<code>wordRight</code>、<code>wordUp</code>、<code>wordDown</code></td>
+      <td>用紙の上で見た向き。行に沿っては1語、行を横切っては段落の始まりか終わり。</td>
+    </tr>
+    <tr>
+      <td><code>next</code>、<code>previous</code></td>
+      <td>テキストの順で1文字。</td>
+    </tr>
+    <tr>
+      <td><code>nextWord</code>、<code>previousWord</code></td>
+      <td>テキストの順で1語。その段落に語が残っていなければ次の段落へ。</td>
+    </tr>
+    <tr>
+      <td><code>lineStart</code>、<code>lineEnd</code></td>
+      <td>ページが改行したとおりの行の両端。</td>
+    </tr>
+    <tr>
+      <td><code>lineBefore</code>、<code>lineAfter</code></td>
+      <td>テキストの順で前または後ろの行の、goalの位置。</td>
+    </tr>
+    <tr>
+      <td><code>blockStart</code>、<code>blockEnd</code></td>
+      <td>段落の始まりか終わり。そこからは隣の段落のもの。</td>
+    </tr>
+    <tr>
+      <td><code>textStart</code>、<code>textEnd</code></td>
+      <td>ページ上のテキストの最初か最後の位置。</td>
+    </tr>
+  </tbody>
+</table>
+
+- `goal`は、段の始まりからpxで測った、行を横切る方向の位置です。前の移動が返した`goal`を渡し返すと、`up`と`down`を続けたときに次の段でも位置が保たれます。`lineEnd`のあとは`Infinity`で、行の終わりに付いていきます。
+- `wordStop`は、前に向かう語の移動がどこで止まるかを示します。語の`'end'`（既定値。macOSと同じ）か、次の語の`'start'`（Windowsと同じ）です。
+- `locale`は語の言語です。指定しなければ文書の言語です。
+- ビューアーがこれらの移動に割り当てるキー（語にはOptionまたはCtrl、両端にはCommandまたはHomeとEnd）は、[編集のページ](/ja/docs/integration-editing#キャレットとキー操作)にあります。
+
+### そのほかの部品
+
+<table>
+  <thead>
+    <tr>
+      <th>エクスポート</th>
+      <th>働き</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>caretBlocks(doc)</code></td>
+      <td>キャレットがテキストを進むブロックを、読む順に返す。デザインが見出しの位置に描く見出し、練習問題が組み立てる段落の部分を含み、帯の下に隠れた見出しや、ほかのブロックを囲む箱は含まない。</td>
+    </tr>
+    <tr>
+      <td><code>caretRuns(doc, block, line)</code></td>
+      <td>キャレットが立つ行のひと続きを、テキストの順に返す（<code>CaretRun</code>：ブロックのプレーンテキストでの<code>from</code>、<code>to</code>、<code>reversed</code>、<code>marks</code>（キャレットが止まるプレーンのオフセット）、<code>left</code>、<code>right</code>、<code>x(plain)</code>、ドロップキャップや上付き・下付きのひと続きでは<code>top</code>、<code>bottom</code>）。空になることはない。</td>
+    </tr>
+    <tr>
+      <td><code>caretSpot(doc, offset, affinity?, scope?)</code>、<code>caretSpotNear(…)</code></td>
+      <td>オフセットが立つ場所（<code>CaretSpot</code>：ブロック、行、ひと続き、プレーンのオフセット）。<code>caretSpotNear</code>は、いちばん近いブロックの近いほうの端に代える。</td>
+    </tr>
+    <tr>
+      <td><code>spotCaret(doc, spot)</code>、<code>spotOffset(block, plain, affinity, markdown?)</code></td>
+      <td>場所を用紙上の<code>CaretLine</code>として、また場所を、キャレットが付く側に応じてMarkdownのオフセットとして返す。</td>
+    </tr>
+    <tr>
+      <td><code>chipTextAt(block, offset)</code></td>
+      <td>オフセットがその中にあるチップの言葉を、書かれたとおりに、各文字のMarkdownのオフセットとともに返す（<code>&#123; text, map &#125;</code>）。なければ<code>null</code>。人がチップの文字の間で書いている間に入力面が持つもので、入力メソッドがそれらの言葉の範囲を指せるようにする。</td>
+    </tr>
+    <tr>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>、<code>xInPlaced(p, within)</code></td>
+      <td>行の各セグメントが描かれる位置（<code>PlacedSegment</code>：<code>seg</code>、<code>x</code>、<code>width</code>、<code>plainStart</code>、<code>plainLen</code>、<code>reversed</code>、該当する場合は<code>letters</code>、<code>printed</code>、<code>box</code>）と、その中のオフセットのx。</td>
+    </tr>
+    <tr>
+      <td><code>sourceToPlainIndex(block, offset)</code>、<code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>、<code>xForPlainInLine(…)</code></td>
+      <td>Markdownのオフセットとブロックの描かれた（プレーンな）テキストの対応、プレーンの範囲が行の上で覆うxの範囲。</td>
+    </tr>
+    <tr>
+      <td><code>caretXInLine(…)</code>、<code>caretPlaceInLine(…)</code>、<code>lineHang(…)</code>、<code>lineCaretEnd(line)</code></td>
+      <td>行の上のキャレットのxと箱、編集用のレイアウトで行末の外にぶら下がる空白、行の上でキャレットが立てる最後のプレーンのオフセット。</td>
+    </tr>
+    <tr>
+      <td><code>sourceHitAt(doc, pageIndex, x, y)</code>、<code>pixelToSourceOffset(…)</code></td>
+      <td>ページの流れの座標系で与えた点の下にあるオフセット、ブロック、章（<code>SourceHit</code>：<code>offset</code>、<code>blockId?</code>、<code>chapter?</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>blockFrameMatrix(page, blockId)</code>、<code>intoBlockSpace</code>、<code>fromBlockSpace</code>、<code>blockPointShown</code></td>
+      <td>テンプレートページの枠の行列（<code>FrameAffine</code>。枠に入っていないブロックではnull）、点をその中へ、その外へ移す変換、枠の点が描かれるかどうか（あふれた枠の下端より先ではfalse）。</td>
+    </tr>
+    <tr>
+      <td><code>toBalloonFrame</code>、<code>fromBalloonFrame</code>、<code>balloonTextAt</code>、<code>balloonTextNearest</code>、<code>balloonTextDistance</code>、<code>balloonTextRangeRects</code></td>
+      <td>マンガの写植。吹き出し自身の座標系、点の下またはいちばん近いオフセット、範囲がその言葉の中で覆う矩形。</td>
+    </tr>
+    <tr>
+      <td><code>bandTitleBlocks</code>、<code>bandCaretTitles</code>、<code>bandLineBoxes</code>、<code>bandPrefixX</code>、<code>bandCharAtX</code>、<code>bandSourceToPlain</code>、<code>bandPlainToSource</code>、<code>isHiddenUnderBand</code></td>
+      <td>デザインが描く見出し。ページがどの帯のテキストを持つか、その行の箱、その文字とオフセットの対応。</td>
+    </tr>
+    <tr>
+      <td><code>linkTargetAtPixel</code>、<code>findLinkLocation</code>、<code>refResourceIdAtPixel</code>、<code>pageTargetAtPixel</code>、<code>designImageFileIdAtPixel</code>、<code>findResourceLocation</code>、<code>resourceBlocksOnPage</code></td>
+      <td>点が当たりうるほかのもの。リンク（<code>LinkTarget</code>：リソース、アンカー、脚注、ページ、URL）とその行き先、参照、目次の行のページ、デザインの画像、リソースが置かれた場所。</td>
+    </tr>
+    <tr>
+      <td><code>documentShapingLanguage(doc)</code>、<code>measureInLanguage(lang, text, font)</code>、<code>isMirroredPage(doc, pageIndex)</code></td>
+      <td>文書のテキストを計測する言語、その言語での計測（canvasがなければ<code>null</code>）、ページが反転した枠で右から左に組まれているかどうか。</td>
+    </tr>
+  </tbody>
+</table>
+
+これらの部品は三つの空間で動きます。用紙は、描かれたとおりのページです。流れの座標系は、行が左から右へ進み、上から下へと続くように用紙を回したものです（`postext`の`pageToFlow`と`flowToPage`が変換します。正立した左から右のページでは両者は同じです）。テンプレートページの枠の中のブロックは、流れの中に自分の空間を持ちます（`intoBlockSpace`）。当たり判定は流れの座標系の点を受け取ります。ただし`designImageFileIdAtPixel`は用紙上の点を受け取ります。このページの冒頭の六つの呼び出しは、これらの変換を代わりに行います。
+
+## レシピ集では
+
+- [ページ上で選択し、Markdownの範囲とテキストを読む](/ja/cookbook/selection-as-markdown-range)と[ページをクリックして原稿の位置を探す](/ja/cookbook/click-to-markdown-source)：ビューアーから得る範囲とオフセット。
+- [範囲のリストからハイライトを描く](/ja/cookbook/highlights-from-ranges)と[検索結果を組版したページの上に描く](/ja/cookbook/search-results-on-pages)：多くの範囲を一度に描く。
+- [自前のcanvas：renderPage、rangeRects、caretAt](/ja/cookbook/own-canvas-page-view)：ビューアーを使わないページ表示。
+- [1ページに二つのキャレット](/ja/cookbook/two-carets-on-one-page)：ホストが`caretRect`で描く2つ目のキャレット。

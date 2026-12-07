@@ -3,7 +3,16 @@
 // space, Backspace), each laid out ahead (`createLayoutAhead`) and then
 // built, and the two documents are compared.
 //
-//   bun scripts/check-ahead.ts [--editing] [--levers] [--chapters 8] [--places 12] [--locale L] <book>...
+//   bun scripts/check-ahead.ts [--editing] [--levers] [--chapters 8] [--places 12] [--budget ms] [--locale L] <book>...
+//
+// At each place the letters are followed by Enter and the Backspace that
+// joins the two paragraphs again (#1843), counted apart: laid out in their
+// column, or by a build of the whole chapter when it fits the budget
+// (`--budget`, the engine's own by default; a large one checks every whole
+// build). Before each of the two the caret's paragraph is readied, as the
+// page editor does when it is idle after a layout.
+// `AHEAD_DUMP=<folder>` writes there the text and the key of each forecast
+// that differs from the build, to lay it out again alone.
 //
 // `--levers`: the keys go only into paragraphs column balancing set a line
 // longer or shorter (#1824), which are laid out ahead with that lever.
@@ -43,6 +52,7 @@ const leversOnly = args.includes('--levers');
 if (leversOnly) args.splice(args.indexOf('--levers'), 1);
 const chaptersWanted = flag('--chapters', 8);
 const places = flag('--places', 12);
+const budget = flag('--budget', NaN);
 const localeAt = args.indexOf('--locale');
 const locale = localeAt < 0 ? undefined : args.splice(localeAt, 2)[1];
 const verbose = args.includes('--verbose');
@@ -92,7 +102,13 @@ function* keysAt(place: number, cjk: boolean): Generator<{ start: number; end: n
     yield { start: at - 1, end: at, text: '' };
     at -= 1;
   }
+  // Enter, and the Backspace that joins the two paragraphs again (#1843).
+  yield { start: at, end: at, text: '\n\n' };
+  yield { start: at, end: at + 2, text: '' };
 }
+
+/** Enter or the join: an edit that puts a line feed in or takes one out. */
+const breaks = (markdown: string, edit: { start: number; end: number; text: string }): boolean => edit.text.includes('\n') || markdown.slice(edit.start, edit.end).includes('\n');
 
 const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
 const p95 = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(xs.length * 0.95))] ?? 0;
@@ -109,6 +125,14 @@ async function checkBook(path: string): Promise<boolean> {
 
   let keys = 0;
   let ahead = 0;
+  /** Enter and the joins: pressed, laid out ahead, refused by reason. */
+  let breakKeys = 0;
+  let breaksAhead = 0;
+  const breaksRefused = new Map<LayoutAheadRefusal, number>();
+  const breakMs: number[] = [];
+  /** Those laid out by a build of the whole chapter (`budget`). */
+  let breaksWhole = 0;
+  const wholeMs: number[] = [];
   let wrong = 0;
   const refused = new Map<LayoutAheadRefusal, { n: number; missed: number }>();
   const firstMs: number[] = [];
@@ -121,7 +145,7 @@ async function checkBook(path: string): Promise<boolean> {
   const content = { resources: book.resources, ...(editing ? { editing: true } : {}) };
   for (const at of chapters) {
     const cache = createMeasurementCache();
-    const forecast = createLayoutAhead({ content, config: book.config });
+    const forecast = createLayoutAhead({ content, config: book.config, ...(Number.isNaN(budget) ? {} : { budget }) });
     let markdown = book.chapters[at]!.markdown;
     let doc = buildDocument({ ...content, markdown }, book.config, cache);
     let seq = 1;
@@ -157,9 +181,18 @@ async function checkBook(path: string): Promise<boolean> {
       let last: VDTDocument | undefined;
       for (const edit of keysAt(place, cjk)) {
         keys++;
+        const broke = breaks(markdown, edit);
+        // Idle after the layout before: the caret's paragraph readied.
+        if (broke) forecast.edit(doc, markdown, { start: edit.start, end: edit.start, text: '' });
         const t0 = performance.now();
         const next = forecast.edit(doc, markdown, edit);
-        (k++ === 0 ? firstMs : nextMs).push(performance.now() - t0);
+        (broke ? (next.whole ? wholeMs : breakMs) : k++ === 0 ? firstMs : nextMs).push(performance.now() - t0);
+        if (broke) {
+          breakKeys++;
+          if (next.whole) breaksWhole++;
+          if (next.document) breaksAhead++;
+          else breaksRefused.set(next.refused, (breaksRefused.get(next.refused) ?? 0) + 1);
+        }
         const after = markdown.slice(0, edit.start) + edit.text + markdown.slice(edit.end);
         const built = buildDocument({ ...content, markdown: after }, book.config, cache);
         const t1 = performance.now();
@@ -183,6 +216,7 @@ async function checkBook(path: string): Promise<boolean> {
           right = d === undefined;
           if (d) {
             wrong++;
+            if (process.env.AHEAD_DUMP) (await import('node:fs')).writeFileSync(`${process.env.AHEAD_DUMP}/${book.name.replace(/\W+/g, '_')}-${at}-${edit.start}.json`, JSON.stringify({ path, chapter: at, markdown, edit, chained: doc !== built }));
             if (wrongs.length < 6) wrongs.push(`chapter ${at + 1}, at ${edit.start} ${JSON.stringify(markdown.slice(edit.start - 20, edit.start))}+${JSON.stringify(edit.text)}: ${d.slice(0, 200)}`);
           }
         } else {
@@ -206,6 +240,7 @@ async function checkBook(path: string): Promise<boolean> {
   const still = [...refused.values()].reduce((a, b) => a + b.missed, 0);
   process.stdout.write(`${book.name}: ${keys} keys in ${chapters.length} chapters; ${ahead} laid out ahead (${share(ahead, keys)}; ${share(ahead, ahead + still)} of those the build left on the same lines), ${wrong} of them differ from the build (${share(wrong, ahead)}); refused: ${why || 'none'}; a forecast takes ${median(firstMs).toFixed(1)} ms (p95 ${p95(firstMs).toFixed(1)}) at a new place, ${median(nextMs).toFixed(1)} ms (p95 ${p95(nextMs).toFixed(1)}) on the keys after\n`);
   process.stdout.write(`  sent as it differs from the build before: ${pagesSent} pages of ${pagesBuilt} crossed (${share(pagesSent, pagesBuilt)}), ${patched} put together differing; telling the pages apart takes ${median(patchMs).toFixed(1)} ms (p95 ${p95(patchMs).toFixed(1)})\n`);
+  process.stdout.write(`  Enter and the join: ${breaksAhead} of ${breakKeys} laid out ahead (${share(breaksAhead, breakKeys)}), ${breaksAhead - breaksWhole} in their column and ${breaksWhole} by a build of the whole chapter (${median(wholeMs).toFixed(1)} ms, p95 ${p95(wholeMs).toFixed(1)}); refused: ${[...breaksRefused].sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n} ${r}`).join(', ') || 'none'}; a forecast in the column or a refusal takes ${median(breakMs).toFixed(1)} ms (p95 ${p95(breakMs).toFixed(1)})\n`);
   for (const line of wrongs) process.stdout.write(`  differs: ${line}\n`);
   return wrong > ahead * 0.01 || patched > 0;
 }

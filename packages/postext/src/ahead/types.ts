@@ -14,8 +14,7 @@ export interface SourceEdit {
 
 /** Why an edit was not laid out ahead (`LayoutAheadResult.refused`):
  *
- *  - `edit`: not a change inside one line of text (it holds a line feed, or
- *    it is in the front matter);
+ *  - `edit`: it is in the front matter, or holds a carriage return;
  *  - `paragraph`: it is not inside one paragraph, list item or quotation of
  *    the document's flow;
  *  - `lever`: the paragraph was set a line longer or shorter to level a
@@ -27,11 +26,24 @@ export interface SourceEdit {
  *    document has it (it wraps a picture, it stands in a frame, its text
  *    depends on the rest of the chapter);
  *  - `structure`: after the edit the text is no longer that one paragraph
- *    (a marker typed at its start);
+ *    (a marker typed at its start), or Enter or a join is in a list (the
+ *    items after it are numbered again);
  *  - `lines`: its lines are not as many, or as tall, as they were;
  *  - `column`: a line that ends a column would change how it ends, or a
- *    note's call would move to another column. */
-export type LayoutAheadRefusal = 'edit' | 'paragraph' | 'lever' | 'alone' | 'structure' | 'lines' | 'column';
+ *    note's call would move to another column;
+ *  - `pages`: Enter or a join (#1843) would move lines into another column
+ *    or page, or bring some back from one, or its page holds what reads
+ *    where the lines of the column stand (a float, a note, a number in
+ *    the margin); and no whole build is made (`budget` 0, or a book in
+ *    several chapter styles);
+ *  - `budget`: Enter or a join that its column cannot take, in a chapter
+ *    whose whole build is not known to fit `budget` (none was timed yet,
+ *    or the last few, times the chapter's pages, overrun it).
+ *
+ *  Enter and a join that are refused in their column are laid out by a
+ *  build of the whole chapter when that build fits `budget`: the reason
+ *  given is then `budget`, or the column's when no whole build is made. */
+export type LayoutAheadRefusal = 'edit' | 'paragraph' | 'lever' | 'alone' | 'structure' | 'lines' | 'column' | 'pages' | 'budget';
 
 export interface LayoutAheadOptions {
   /** What the document is laid out from, apart from its Markdown: the
@@ -41,6 +53,20 @@ export interface LayoutAheadOptions {
   config?: PostextConfig;
   /** The measurements kept between edits. One is made when absent. */
   cache?: MeasurementCache;
+  /**
+   * The milliseconds Enter or a join (#1843) may spend building the whole
+   * chapter here when it changes more than its column: the build of the
+   * text after the key on this thread, as the worker will build it. Each
+   * such build is timed, and the next is made only when the slow end of
+   * the last few (the time per page, times the chapter's pages) fits; the
+   * first are timed when the host readies the caret's paragraph while idle
+   * (an edit that changes nothing). A key whose build would not fit, and
+   * that its column cannot take, is refused before anything is laid out
+   * and waits for the worker (`budget`). Default 14, a build and its
+   * painting within the frame of the key; lower it where the page's thread
+   * is slow or has other work in the frame. 0: never.
+   */
+  budget?: number;
 }
 
 /** An area of a page to paint again, in page coordinates. */
@@ -61,16 +87,25 @@ export type LayoutAheadResult =
       markdown: string;
       /** What changed on the pages. */
       paint: LayoutAheadPaint[];
+      /** Enter or a join laid out by a build of the whole chapter on this
+       *  thread (`budget`), not in its column alone. */
+      whole?: true;
       refused?: undefined;
     }
-  | { document: null; refused: LayoutAheadRefusal; markdown?: undefined; paint?: undefined };
+  | { document: null; refused: LayoutAheadRefusal; markdown?: undefined; paint?: undefined; whole?: undefined };
 
 export interface LayoutAhead {
   /**
    * `document`, laid out from `markdown`, after `edit`: when the edit is
    * inside one paragraph that keeps its lines' count and height, the
-   * document with that paragraph's new lines. Nothing is guessed: any
-   * other edit is refused, and the host waits for the build.
+   * document with that paragraph's new lines. Enter and the key that joins
+   * two paragraphs (an edit that puts a line feed in or takes one out,
+   * #1843) give the document with the paragraphs they touch laid out again
+   * and what follows in their column moved, when the column still holds it
+   * all; else, when the build fits `budget`, the document built whole
+   * here (`whole`), painted where its pages differ from those of
+   * `document`. Nothing is guessed: any other edit is refused, and the
+   * host waits for the build.
    *
    * A forecast, not the layout: the build of the same text is what the
    * page shows in the end.
@@ -78,7 +113,16 @@ export interface LayoutAhead {
    * An edit that changes nothing (`start` equal to `end`, no text) gives
    * `document` back, and readies the paragraph at `start` for the keys to
    * come: called where the caret was put, when the host is idle, it makes
-   * the first key there as quick as the ones after it.
+   * the first key there as quick as the ones after it, and times a whole
+   * build of the chapter for Enter and the join (`budget`).
    */
   edit(document: VDTDocument, markdown: string, edit: SourceEdit): LayoutAheadResult;
+  /**
+   * Why `edit` would be refused, when the document alone tells it, without
+   * laying anything out; `undefined` when `edit` may be laid out ahead. For
+   * a host that asks for a frame before a key's layout: a key that waits
+   * for the build need not ask for one, which would hold the build's
+   * answer back until that frame is done.
+   */
+  declines(document: VDTDocument, markdown: string, edit: SourceEdit): LayoutAheadRefusal | undefined;
 }

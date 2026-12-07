@@ -188,9 +188,9 @@ describe('what is not laid out ahead', () => {
   const ahead = () => createLayoutAhead({ content: { editing: true }, config: JUSTIFIED.config });
   const paragraph = markdown.indexOf(JUSTIFIED.long);
 
-  it('an edit with a line feed, or in the front matter', () => {
-    expect(ahead().edit(doc, markdown, { start: paragraph + 9, end: paragraph + 9, text: '\n' }).refused).toBe('edit');
-    expect(ahead().edit(doc, markdown, { start: paragraph - 2, end: paragraph + 2, text: '' }).refused).toBe('edit');
+  it('an edit with a carriage return, or in the front matter', () => {
+    // A line feed is Enter or a join (#1843, `layoutAheadBreaks.test.ts`).
+    expect(ahead().edit(doc, markdown, { start: paragraph + 9, end: paragraph + 9, text: '\r\n' }).refused).toBe('edit');
     expect(ahead().edit(doc, markdown, { start: 8, end: 8, text: 'x' }).refused).toBe('edit');
   });
 

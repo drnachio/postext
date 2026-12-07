@@ -1,0 +1,633 @@
+{/* docs/integration-books-zh.mdx */}
+
+export const metadata = {
+  title: '集成：加载图书',
+  sidebarTitle: '加载图书',
+  description: '从宿主系统的存储到排好的文档，再回到存储：Markdown和设置，.postext文件包（openBundle、loadBundleFonts、registerBundleImages、buildBundle、layOutChapter），字体和图片，书的各章（continuation、outline、pageIndexOffset、ownChapter），在worker中排版（createLayoutWorker、进度、统计、取消、tapesKey），缓存，要存什么，引擎升级（configVersion、migrateConfig），以及语言',
+  lang: 'zh',
+  lastUpdated: '2026-12-07',
+  readingTime: '24分钟',
+  order: 58,
+  parent: 'integration',
+  plainSummary: "本页写给开发者。它说明把书存在自己数据库里的系统，怎样把书变成页面。内容包括每章的文字、设计设置、字体和图片。它说明书的各章怎样前后相接，页码和目录怎样延续。它说明怎样把这些工作放到后台去做，让人打字时屏幕依然流畅。它还说明要保存什么，以及Postext更新之后怎样让旧书保持原样。",
+};
+
+# 加载图书
+
+**宿主系统把一本书存成Markdown文件、设置、图片和字体。Postext把它们变成排好的文档，每章一份，并在一章的文字每次变化时重新排它。**
+
+本章的其他各页都从一份排好的文档出发：`buildDocument`返回的`VDTDocument`。本页说明怎样从宿主系统的存储得到这份文档，以及在人编写这本书时怎样让它保持最新。
+
+<table>
+  <thead>
+    <tr>
+      <th>宿主系统保存的</th>
+      <th>交给</th>
+      <th>小节</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>每章一个Markdown文件，以及书的设置</td>
+      <td><code>buildDocument(&#123; markdown, resources &#125;, config)</code></td>
+      <td><a href="#markdown与设置">Markdown与设置</a></td>
+    </tr>
+    <tr>
+      <td>一个<code>.postext</code>文件</td>
+      <td><code>openBundle</code>，然后<code>buildBundle</code></td>
+      <td><a href="#文件包">文件包</a></td>
+    </tr>
+    <tr>
+      <td>字体文件和图片</td>
+      <td><code>prepareFonts</code>、<code>registerResourceImage</code></td>
+      <td><a href="#字体与图片">字体与图片</a></td>
+    </tr>
+    <tr>
+      <td>有很多章的书</td>
+      <td><code>buildBundle</code>，或者一章加上它的<code>continuation</code>和<code>outline</code></td>
+      <td><a href="#书的各章">书的各章</a></td>
+    </tr>
+    <tr>
+      <td>有人正在写的一章</td>
+      <td><code>createLayoutWorker().build(…, &#123; tapesKey &#125;)</code></td>
+      <td><a href="#在worker中排版">在worker中排版</a></td>
+    </tr>
+  </tbody>
+</table>
+
+[以编程方式使用](/zh/docs/configuration-programmatic-usage)和[文件包](/zh/docs/configuration-bundles)完整说明了每个调用。本页按宿主系统使用它们的顺序把它们串起来。
+
+## Markdown与设置
+
+一份文档由两个值排出来：内容和设置。
+
+```js
+import { buildDocument } from 'postext';
+
+const doc = buildDocument(
+  { markdown, resources },          // 内容：一章
+  config,                           // 设置：书的设计
+);
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>内容的字段</th>
+      <th>内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td>这一章的文字，包括front matter。引擎和查看器报告的每个偏移量都按这个字符串计算。</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td>文字中嵌入（<code>::resource&#123;id="…"&#125;</code>）或引用（<code>:ref&#123;id="…"&#125;</code>）的插图和表格。图片用<code>bitmap.fileId</code>或<code>svg.fileId</code>指明它的文件，并给出以像素计的尺寸。</td>
+    </tr>
+    <tr>
+      <td><code>metadata</code></td>
+      <td>书名、作者等，用于书眉和PDF。这一章自己的front matter优先于它。</td>
+    </tr>
+    <tr>
+      <td><code>continuation</code></td>
+      <td>前面各章留下的东西：页面、页码、标题和资源的计数器。见<a href="#书的各章">书的各章</a>。</td>
+    </tr>
+    <tr>
+      <td><code>outline</code></td>
+      <td>全书的标题和索引标记及其页码，供印出目录或索引的那一章使用。</td>
+    </tr>
+    <tr>
+      <td><code>editing</code></td>
+      <td>人在页面上写字的章节设为<code>true</code>：每个空格都有自己的光标停靠点，空段落也是一个块。不含这些内容的文字，排出来和不设这个选项时一样。见<a href="/zh/docs/integration-editing#打出的字都有位置编辑用排版">编辑用排版</a>。</td>
+    </tr>
+  </tbody>
+</table>
+
+设置是一个`PostextConfig`：可以只给其中任何一部分，其余部分取引擎的默认值。宿主系统按它的设计编辑器或沙盒写出的样子保存这个对象，并在这本书的每次排版中传入。[配置](/zh/docs/configuration)各页说明了每个字段。
+
+`buildDocument`在调用它的线程上运行，排完这一章才返回。遇到错误的引用或未知的样式，它不会停下：它设一个后备值，并记在`doc.contentWarnings`里，每一条都有一个`kind`，属于内容的种类还带有Markdown中的范围（`sourceStart`、`sourceEnd`）和页码。字体集给不出的字体记为一条`fontFallback`。宿主系统把这些警告显示在文字旁边，就像沙盒的检查那样。各种类见[文档中的警告](/zh/docs/configuration-programmatic-usage#文档中的警告)。
+
+**偏移量**。这些页面中的每个范围，都按传入时的`markdown`字符串计算UTF-16码元：front matter计算在内，换行之前的`\r`计算在内，基本多文种平面以外的字符（emoji、生僻汉字）算两个。请把文字按排版时的原样保存。宿主系统保存时如果改动了行尾或Unicode规范化，改动之后的每个偏移量都会移动；这种处理要在导入时一次做完，在生成任何锚点之前。
+
+## 文件包
+
+`.postext`文件是装在一个zip里的整本书：一个`preset.json`清单、每章一个Markdown文件、图片和字体文件。沙盒、命令行和智能体技能都读写这种文件。宿主系统可以原样保存这个文件，也可以打开一次，把其中各部分存进自己的数据表。
+
+```js
+import { openBundle, loadBundleFonts, registerBundleImages, buildBundle } from 'postext';
+
+const bundle = await openBundle(await file.arrayBuffer(), { locale: 'en' });
+await loadBundleFonts(bundle);      // 它的字体，加入document.fonts和字体注册表
+await registerBundleImages(bundle); // 它的图片，解码后供canvas使用
+
+const docs = buildBundle(bundle);   // 每章一个VDTDocument，按书中顺序
+```
+
+<table>
+  <thead>
+    <tr>
+      <th><code>openBundle</code>返回结果的字段</th>
+      <th>内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>chapters</code></td>
+      <td>每章一个<code>&#123; title, file, markdown &#125;</code>，按书中顺序。每章的偏移量按它的<code>markdown</code>计算。</td>
+    </tr>
+    <tr>
+      <td><code>config</code></td>
+      <td>设置，可直接交给<code>buildDocument</code>，已应用所选版本的语言，<code>customFonts</code>指向文件包自带的字体文件。旧版引擎写出的清单经由<code>migrateConfig</code>读取（见<a href="#引擎升级">引擎升级</a>）。</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td>资源，带有所读语言的图注。</td>
+    </tr>
+    <tr>
+      <td><code>files</code></td>
+      <td>zip中的每个文件，按路径索引。资源的<code>fileId</code>就是这个路径，所以<code>bundle.files.get(fileId)</code>给出它的字节。</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td>每种字体一条：<code>&#123; family, weight, style, format, file, bytes &#125;</code>。</td>
+    </tr>
+    <tr>
+      <td><code>locale</code>、<code>locales</code></td>
+      <td>所读的语言，以及这本书包含的每种语言。</td>
+    </tr>
+    <tr>
+      <td><code>start</code></td>
+      <td>这本书作为一本更长的书的一部分时，从哪里开始（第58页，第4章）。<code>buildBundle</code>从那里开始排第一章。</td>
+    </tr>
+    <tr>
+      <td><code>warnings</code></td>
+      <td>没能读出的东西：zip中没有的字体文件、缺少的印刷母版。</td>
+    </tr>
+  </tbody>
+</table>
+
+字节不是zip、没有有效的`preset.json`，或者清单中列出的某一章或某张图片不存在时，`openBundle`抛出错误。
+
+`createBundle({ name, chapters, config, resources, files })`根据宿主系统自己的记录写出文件，用于导出或交给沙盒、命令行。它的`bytes`就是`.postext`文件。
+
+`layOutChapter(job, context)`是`buildBundle`对每一章所做的那一步，供把各章分给自己的多个worker的宿主系统使用（`buildBundleParallel`）。[文件包](/zh/docs/configuration-bundles)给出了每个字段、多语言的书、设计文件包和底层编解码器。
+
+## 字体与图片
+
+### 排版用的字体
+
+排版用运行时字体集中已有的字体测量每个词。没有加载的字体会按后备字体测量，各行就按这种后备字体断开。之后用真正的字体绘制页面时，文字就会超出版心宽度，或者够不到版心的边。请在第一次排版之前加载所有字体。
+
+`prepareFonts(content, config, options)`加载一份配置及其文字所要求的字体：正文、标题、列表、框、表格、书眉等，覆盖设置用到的每种字重和倾斜，以及文字中出现的字符。页面声明过的字体（`@font-face`规则、已经添加的`FontFace`）通过字体集加载。页面没有声明的字体则交给`resolve`，由它给出文件：
+
+```js
+import { prepareFonts, buildDocument } from 'postext';
+
+// 宿主系统自己的字体库：给出某种字体的URL（或字节），或者null。
+async function resolve(family, weight, style) {
+  return `/fonts/${family.replaceAll(' ', '')}-${weight}-${style}.woff2`;
+}
+
+const report = await prepareFonts({ markdown, resources }, config, { resolve });
+// report.loaded、report.missing、report.synthesized: { family, weight, style }[]
+const doc = buildDocument({ markdown, resources }, config);
+```
+
+`resolve(family, weight, style, { text, codePoints })`也可以给出多个文件（一种字体的各个`unicode-range`分片）。按分片提供的字体族，例如Google Fonts和Fontsource上的中文、日文和阿拉伯文字体族，只带来文字需要的那些分片。`buildDocumentWithFonts(content, config, { resolve })`准备字体、排版、加载排出的页面实际需要的字体，然后再排一遍。解析函数的约定、报告和数字样式见[排版前加载字体](/zh/docs/configuration-programmatic-usage#排版前加载字体)。
+
+文件包自带字体。`loadBundleFonts(bundle)`把它们加入`document.fonts`和引擎的字体注册表。文件包提到但没有带上的字体族（指望从Google Fonts获取的那些），仍要由宿主系统用`prepareFonts`加载。
+
+后来才到的字体（为刚打出的字符取来的分片、排出的页面实际用到的字重）由下一次排版看到。`onFontsChanged`在这种时候通知宿主系统，以便它重新排这一章：
+
+```js
+import { onFontsChanged } from 'postext';
+
+const off = onFontsChanged((families) => relayout()); // 宿主系统自己的函数
+```
+
+### 排版worker中的字体
+
+worker有自己的字体集。其中有发给它的字体和系统中安装的字体，而没有页面的任何网页字体。worker没有的字体族中的文字按后备字体测量：worker的客户端为每个字体族在控制台打印一条警告，构建的统计信息把它列在`missingFonts`中。
+
+`worker.prepareFonts(content, config, options)`在页面上运行`prepareFonts`，并把它在字体注册表中找到的每种字体的文件发给worker：解析函数给出的文件、文件包的字体，以及页面能读到其文件的那些`@font-face`规则。手头有字节的宿主系统自己发送：
+
+```js
+await worker.registerFonts([
+  { family: 'EB Garamond', weight: 400, style: 'normal', buffer: regularBytes },
+  { family: 'EB Garamond', weight: 400, style: 'italic', buffer: italicBytes },
+]);
+```
+
+`registerFonts`会转移每个`buffer`：之后宿主系统手里的那份是空的，所以要保留的字节请发送一份副本。同一名称下文件发生变化的字体族，先用`unregisterFonts([family])`移除。
+
+### 图片
+
+排版从资源中读出图片的尺寸：以像素计的`bitmap.width`和`bitmap.height`，或者SVG的尺寸。它不需要图像。绘制需要解码后的图像，在绘制页面之前以资源的`fileId`注册：
+
+```js
+import { registerResourceImage, registerSvgImage } from 'postext';
+
+// 位图。
+const blob = await (await fetch(`/media/${fileId}`)).blob();
+registerResourceImage(fileId, await createImageBitmap(blob));
+
+// SVG：它的标记，其中文字所用的字体已嵌入。
+await registerSvgImage('map.svg', svgText);
+```
+
+没有注册的图片画成一个标着“Image”或“SVG”的灰框，页面的其余部分照常绘制。`registerBundleImages(bundle)`注册一个文件包中的每张图片。图像按引擎模块的每份副本保存，放在绘制它们的页面上：排版worker不需要它们。查看器绘制完页面之后才到的图片，需要调用`viewer.repaint()`。
+
+## 书的各章
+
+一本书一次排一章。每一章接着前一章往下排：它的第一页落在前面各页留下的那一侧，页码延续下去，它的第一个`#`标题是下一个章号，插图也继续编号。印出目录（`:::toc`）或索引（`:::index`）的那一章需要每一章的页面。
+
+### 整本书
+
+`buildBundle`为任何带有`chapters`、`config`和`resources`的对象做这一切，不限于打开的文件包：
+
+```js
+import { buildBundle, createBundleLayoutCache } from 'postext';
+
+const layoutCache = createBundleLayoutCache(); // 在这本书显示期间一直保留
+
+const docs = buildBundle(
+  { chapters: rows.map((row) => ({ markdown: row.markdown })), config, resources },
+  { layoutCache, onChapter: (index, doc) => progress(index) },
+);
+```
+
+- **书的元数据**。第一章的front matter就是这本书的：它的`title`和`author`进入每一章的书眉和`doc.metadata`。后面某一章开头的front matter块不会被读取，但其中的字符仍计入那一章的偏移量。
+- **目录和索引**。只要目录印出的页码还在变，这本书就会再排一遍，最多三次。
+- **只排变化的部分**。每次构建都交给同一个`layoutCache`时，输入没有变化的章节直接取自上一次构建。`layoutCache.stats.laidOut[i]`说明哪些章节重新排过。这个缓存看不到字体：字体变化时请新建一个。
+- **线程**。`buildBundle`在调用它的线程上运行。请在页面忙一些也无妨的地方调用它（导入、导出、服务器），或者在宿主系统自己的worker里调用。`buildBundleParallel(book, { layOutChapters })`借助一个同时排几章的执行器给出同样的文档，宿主系统启动多少个worker，就用多少个。
+
+每份文档都知道自己的位置：`doc.pageIndexOffset`是书中排在它前面的页数，每一页的`pageLabel`是印在上面的页码。
+
+### 查看器中的一章
+
+查看器显示一份文档。对第`i`章：
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const viewer = createViewer(el, {
+  document: docs[i],
+  markdown: rows[i].markdown,
+  geometry: { ownChapter: i },          // 这一章在书中的位置
+  spread: 'facing',                     // 按pageIndexOffset配对页面，与书的装订方式一致
+  labels: { page: '第{label}页' },      // 印出的页码，而不是从1开始的计数
+});
+```
+
+选区、点按和标记都按这一章的Markdown计算。排成模板页的书中，一页上可能有一个文字流从另一章带过来的文字；在那里，查看器的`click`和`caretAt`在偏移量旁边给出`chapter`，而`ownChapter`告诉引擎哪个编号表示文档自己的文件（见[页面上的文字](/zh/docs/integration-geometry)）。锚点的偏移量放到另一章的文件里毫无意义，所以宿主系统在每个锚点旁边存下章节。
+
+### 单独排一章
+
+有人在编写某一章时，宿主系统单独排这一章，在worker中，一次又一次。它给这一章提供周围的书本来会提供的东西：一个`continuation`和全书的`outline`。两者都从整本书的一次排版中读出：
+
+```js
+import { continuationAfter, contentOutline, outlineFromDoc } from 'postext';
+
+/** 第`i`章需要从书的其余部分得到的东西，从`docs`中读出
+ *  （每章一份排好的文档，来自buildBundle）。 */
+function chapterContext(chapters, docs, config, resources, i) {
+  let counters;                // 到目前为止各章结束时的计数器
+  let inherited;               // 第`i`章开始时的计数器
+  const outline = [];
+  chapters.forEach(({ markdown }, k) => {
+    if (k === i) inherited = counters;
+    outline.push(...outlineFromDoc(docs[k], contentOutline({ markdown, resources }, config, counters).outline));
+    counters = continuationAfter({ markdown, resources }, config, counters);
+  });
+  const before = docs[i - 1];
+  const last = before?.pages.at(-1);
+  const continuation = before && {
+    ...inherited,
+    pageIndexOffset: (before.pageIndexOffset ?? 0) + before.pages.length,
+    pageNumbering: { startAt: last.pageNumberValue + 1, format: last.pageNumberFormat },
+  };
+  return { continuation, outline, metadata: docs[0].metadata };
+}
+```
+
+- `continuationAfter(content, config, before)`只从文字中读出计数器，不需要排版：标题、插图和表格、全书连续编号的脚注、尚未结束的`:::part`。一章一章地把它串起来。
+- 页面那一半（`pageIndexOffset`、`pageNumbering`）来自前面的页面。一次修改改变了某一章的页数，后面每一章从哪一侧开始也就跟着变，所以某一章的最后一页变化时，宿主系统要把整本书再排一遍（有`layoutCache`时，只排变动的部分）。
+- 把`outline`传给每一个单独排的章节，而不只是印出目录的那一章。没有它的章节会自己推导一份大纲，并反复重排，直到页码稳定下来；在编辑构建中，这意味着每次按键都多排一趟。
+- 印出全书总页数（`{bookTotalPages}`）的书，还要在continuation中传入`bookPageCount`。
+
+这个函数适用于文字流不在章节文件之间跳转的书。有这种跳转的书（模板页上的文字在后面的某一章中接续）用`buildBundle`排版，由它把文字流传递下去。
+
+## 在worker中排版
+
+一章第一次排版要十分之一秒或更久，整本书要几秒。在页面的主线程上，这段时间会卡住打字、滚动和绘制。`postext/worker`在Web Worker中运行同样的排版：
+
+```js
+import { createLayoutWorker } from 'postext/worker';
+
+const worker = createLayoutWorker();
+await worker.prepareFonts({ markdown, resources }, config, { resolve });
+
+const doc = await worker.build({ markdown, resources }, config);
+```
+
+`build(content, config, options)`接受`buildDocument`所接受的参数，并解析为同样的文档。worker在整个生命周期内保留一份测量缓存，所以对只改了一个段落的文字再构建一次时，只测量那个段落。
+
+<table>
+  <thead>
+    <tr>
+      <th><code>build</code>的选项</th>
+      <th>作用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>signal</code></td>
+      <td>一个<code>AbortSignal</code>。中止它会以<code>AbortError</code>拒绝这次构建；worker在下一个块处停下，如果还没开始就直接丢弃。</td>
+    </tr>
+    <tr>
+      <td><code>onProgress</code></td>
+      <td>最多每80 ms调用一次，参数为<code>&#123; pass, blocks, totalBlocks, pages &#125;</code>：第几趟摆放、已摆放的块数和总块数、已开的页数。</td>
+    </tr>
+    <tr>
+      <td><code>onStats</code></td>
+      <td>在构建解析之前调用，参数为<code>&#123; passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? &#125;</code>。</td>
+    </tr>
+    <tr>
+      <td><code>resourcesKey</code></td>
+      <td>资源列表的名称。同一个键下的构建只发送一次列表；worker保留它。列表变化时请换一个键。</td>
+    </tr>
+    <tr>
+      <td><code>cacheKey</code></td>
+      <td>文档所依赖的一切内容的指纹。worker按键保留最近的八份文档，遇到重复的请求就从中直接作答。</td>
+    </tr>
+    <tr>
+      <td><code>tapesKey</code></td>
+      <td>正在编辑的文档的名称（一章的id）。见<a href="#不断变化的一章">不断变化的一章</a>。</td>
+    </tr>
+  </tbody>
+</table>
+
+设置只送到worker一次。客户端把每次构建的`config`与上一次发送的那份按JSON文本比较，读出来相同时就发送一个编号代替它；worker用它保存的那个对象排版。因此，就地修改过的`config`会被察觉并重新发送。无法写成JSON的`config`（带有循环引用的）每次构建都会发送。
+
+### 按顺序构建
+
+worker一次排一个构建，按请求的顺序进行。新的构建不会让旧的停下。只需要最新文字的预览，要中止它之前的那次构建：
+
+```js
+let pending = null;
+
+async function relayout(markdown) {
+  pending?.abort();
+  pending = new AbortController();
+  try {
+    const doc = await worker.build({ markdown, resources }, config, { signal: pending.signal, resourcesKey });
+    viewer.setDocument(doc, { markdown });
+  } catch (error) {
+    if (error.name !== 'AbortError') throw error;
+  }
+}
+```
+
+`worker.dispose()`结束worker，并以`AbortError`拒绝仍在等待的每个构建。拥有这个worker的视图消失时调用它。
+
+### 不断变化的一章
+
+`tapesKey`为正在编辑的那一章命名。worker保留这个名称下上一次构建记录的东西，即每一趟摆放的检查点，并从修改之前的那一页开始排下一份文字。然后它只发送有变化的页面（`stats.pagesSent`），客户端把其他页面以和之前相同的页面对象交给宿主系统。`viewer.setDocument`不经比较就保留这些页面、它们画好的画面和宿主系统的图层。
+
+```js
+const doc = await worker.build(
+  { markdown, resources, editing: true, continuation, outline, metadata },
+  config,
+  { tapesKey: chapterId, resourcesKey },
+);
+viewer.setDocument(doc, { markdown, caret });
+```
+
+- 一次一个名称。换一个名称构建，会从头开始排那一章，并丢掉worker为前一章保存的东西。
+- 少于24页的章节，不论有没有名称，每次构建都整章重排：在这个篇幅以下，记录检查点的花费比省下的还多。
+- 在名称下构建的文档不放进文档缓存。
+- 从上一次构建保留下来的页面是同样的对象，它们的偏移量就地移到新文字上。因此，这个名称下较早一次构建返回的文档并不是它自己那份文字的记录：请把Markdown和它保存在一起，或者只保留最新的文档。
+- 这个选项在类型中标为实验性：它的名称和形式在次版本中仍可能改变。
+
+页面编辑器（`postext-viewer/editor`中的`createPageEditor`）就是这样驱动worker的，可以作为自己编写循环的宿主系统的范例：
+
+- 它启动一个自己的worker，或者使用宿主系统的（`worker`），在同一个名称下构建文字的每个状态，设`editing: true`，`resourcesKey`在`setConfig`带来新的资源列表时改变，设置只发送一次。
+- 它在第一次排版之前、换了新设计之后，以及打出一个之前的文字里从未出现过的字符时，在worker上准备字体：这个字符的字形可能在字体族的另一个分片里。字体还在路上时，不开始任何排版。
+- 它同时只让一个构建在进行。构建返回时，如果文字已经又变了，它就请求按当前的文字再构建一次。构建不会被中止：构建期间打出的字由下一次构建排出。
+- 它的`layout`选项用宿主系统的一个函数`(content, config) => document`代替worker。章节位于一本书中的宿主系统在这里加上这一章的上下文：
+
+```js
+import { createPageEditor } from 'postext-viewer/editor';
+
+const { continuation, outline, metadata } = chapterContext(chapters, docs, config, resources, i);
+const editor = await createPageEditor(el, {
+  markdown: chapters[i].markdown,
+  config,
+  resources,
+  layout: (content, settings) => worker.build(
+    { ...content, continuation, outline, metadata },
+    settings,
+    { tapesKey: chapterIds[i], resourcesKey },
+  ),
+  viewer: { geometry: { ownChapter: i } },
+});
+```
+
+设了`layout`，编辑器就不加载字体：宿主系统要先在自己的worker上准备好它们。其余内容见[页面编辑器](/zh/docs/integration-page-editor)：历史、在页面自己的线程上先于worker排版、保存，以及一次按键的实测耗时。
+
+### 从CDN加载
+
+使用打包工具（Vite、webpack、Next.js）时，`createLayoutWorker()`不需要任何选项：打包工具把worker输出为应用的一个文件。从esm.sh加载时，它通过一个放在`blob:` URL里、只有一行的模块，启动同一版本的配套worker。其他任何服务器用`createLayoutWorker({ url })`指定，并且必须允许跨源请求。见[从CDN加载工作线程](/zh/docs/configuration-programmatic-usage#从cdn加载工作线程)。
+
+## 缓存
+
+<table>
+  <thead>
+    <tr>
+      <th>缓存</th>
+      <th>位置</th>
+      <th>保存</th>
+      <th>丢弃</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>测量</td>
+      <td>worker，整个生命周期一份；在主线程上，是宿主系统传给<code>buildDocument</code>或<code>buildBundle</code>的<code>createMeasurementCache()</code></td>
+      <td>测量过的每个段落，按它的文字、字体、宽度和断行选项</td>
+      <td>按字体族：该字体族的字体变化时</td>
+    </tr>
+    <tr>
+      <td>文档</td>
+      <td>worker</td>
+      <td>最近的八份文档，按<code>cacheKey</code></td>
+      <td>任何字体变化时</td>
+    </tr>
+    <tr>
+      <td>检查点</td>
+      <td>worker</td>
+      <td>一章的检查点，按<code>tapesKey</code></td>
+      <td>以另一个名称构建时</td>
+    </tr>
+    <tr>
+      <td>书的各章</td>
+      <td>宿主系统的<code>createBundleLayoutCache()</code></td>
+      <td>每一章的文档，按它的输入</td>
+      <td>从不自动丢弃：字体变化时请新建一个</td>
+    </tr>
+    <tr>
+      <td>屏幕上的页面</td>
+      <td>查看器</td>
+      <td>可见的每一页画好的画面</td>
+      <td>页面离开绘制窗口或发生变化时</td>
+    </tr>
+  </tbody>
+</table>
+
+`worker.warm(content, config, { cacheKey })`把一份文档排进worker的缓存而不发回来，用于这个人接下来可能打开的那一章。下一次带这个键的`build`立即作答。`editing`选项是worker所用的键的一部分；宿主系统不必把它放进自己的键。
+
+`cacheKey`由宿主系统根据排版读取的内容生成：Markdown、设置、资源、continuation和outline，以及引擎版本。`postext`中的`stableStringify(value)`写出JSON时把每个对象的键排好序，所以相同的内容得到相同的文字；`hashStringWide(text)`把它哈希为两个32位哈希值加上长度，这样的键不会把两份长文字混为一谈：
+
+```js
+import { hashStringWide, stableStringify } from 'postext';
+import postextPackage from 'postext/package.json' with { type: 'json' };
+
+const ENGINE = postextPackage.version; // '1.112.0'
+const cacheKey = hashStringWide(stableStringify([ENGINE, markdown, config, resourcesKey, continuation, outline]));
+```
+
+## 要存什么
+
+宿主系统为一本书保存什么，以及原因：
+
+<table>
+  <thead>
+    <tr>
+      <th>记录</th>
+      <th>原因</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>每章一份Markdown文字，按书中顺序</td>
+      <td>锚点、标记和修改都按一章的文字计算。把整本书存成一份文字，一次修改就会移动其后每一章的每个偏移量。</td>
+    </tr>
+    <tr>
+      <td>设置，连同<code>configVersion</code></td>
+      <td>设置说明这本书怎样排；版本说明它们是按哪套规则写的，这样后来的引擎能按原意读取它们（见<a href="#引擎升级">引擎升级</a>）。</td>
+    </tr>
+    <tr>
+      <td>资源，以及按<code>fileId</code>保存的文件</td>
+      <td>资源记录保存图注、表格或图片的尺寸；绘制的是文件。<code>fileId</code>把两者联系起来。</td>
+    </tr>
+    <tr>
+      <td>字体文件，或者获取它们的地方</td>
+      <td>页面只有用排版时的字体才正确。</td>
+    </tr>
+    <tr>
+      <td>排出这些页面的引擎版本</td>
+      <td>用来判断保存的页面、页数和页面图像什么时候过时了。</td>
+    </tr>
+    <tr>
+      <td>每一章的页数和最后一页的页码，带有戳记</td>
+      <td>打开一本书时各章已经就位，只需排屏幕上的那一章。</td>
+    </tr>
+  </tbody>
+</table>
+
+一个用SQL写的存储结构；任何保存同样字段的存储都可以：
+
+```sql
+create table books (
+  id              text primary key,
+  config          json not null,      -- PostextConfig，按宿主系统的设计编辑器写出的样子
+  config_version  integer not null,   -- 写入config时的CONFIG_VERSION（postext 1.112.0中为22）
+  locale          text not null
+);
+
+create table chapters (
+  id        text primary key,
+  book_id   text not null references books(id),
+  position  integer not null,         -- 书中顺序，从0开始：查看器的`ownChapter`
+  markdown  text not null             -- 与排版时的文字逐字节相同
+);
+
+create table resources (
+  id       text not null,             -- Markdown中引用的id
+  book_id  text not null references books(id),
+  record   json not null,             -- Resource：kind、caption、bitmap { fileId, width, height }…
+  primary key (book_id, id)
+);
+
+create table files (
+  book_id  text not null references books(id),
+  file_id  text not null,             -- 资源的fileId，或字体的
+  bytes    blob not null,
+  primary key (book_id, file_id)
+);
+
+-- 每一章排版的结果，戳记相符时有效。
+create table chapter_pages (
+  chapter_id        text primary key references chapters(id),
+  engine            text not null,     -- postext的版本
+  inputs            text not null,     -- 这一章排版所依据内容的hashStringWide(stableStringify(...))
+  page_count        integer not null,
+  last_page_number  integer not null,
+  last_page_format  text not null
+);
+```
+
+页面记录是宿主系统自己的；引擎没有为它们规定格式。戳记相符的记录不用排版就能给下一章提供`pageIndexOffset`和`pageNumbering`。沙盒保存同样的记录，并在它导出的`.postext`文件中写成`layouts.json`，`openBundle`会忽略这个文件。[服务器与流水线](/zh/docs/integration-server)介绍了这个文件。
+
+评论和高亮的锚点放在各自的数据表里，每个锚点旁边都存有章节的id：见[锚点与修改](/zh/docs/integration-anchors)。
+
+## 引擎升级
+
+一本已经排好并通过审定的书，在宿主系统换用Postext的新版本时必须保持页面不变。为此引擎有三种手段，宿主系统有一种。
+
+**规则有编号**。`CONFIG_VERSION`（postext 1.112.0中为22）标明一份配置是按哪套规则写的。某个版本改变了一项设置的含义，或者改变了不给设置时引擎的做法，这个编号就会增加，而`migrateConfig`会在较旧的配置里写入保持旧结果的那个值：一个固定值。请把编号和设置保存在一起，并通过`migrateConfig`读取设置：
+
+```js
+import { CONFIG_VERSION, migrateConfig } from 'postext/bundle';
+
+const book = await db.getBook(bookId);          // 宿主系统自己的调用
+const chapters = await db.getChapters(bookId);  // 宿主系统自己的调用
+let config = book.config;
+if (book.config_version !== CONFIG_VERSION) {
+  config = migrateConfig(config, book.config_version, { content: chapters.map((c) => c.markdown) });
+  await db.saveConfig(bookId, config, CONFIG_VERSION); // 只做一次：同一份设置绝不迁移两次
+}
+```
+
+`content`是这本书的Markdown。大多数固定值只在文字中有相关内容时（数学公式、行内插图、标题）才写入，这样保存的设置可以保持简短。不给它时，这个版本要求的每个固定值都会写入。只迁移一次，并以新的编号保存结果：有些固定值是把某个值乘上一个系数，迁移两次的配置就会被改两次。`openBundle`为文件包的清单做这件事。每次规则变化对应一个固定值，它们都列在[postext 1.4及更早版本写出的文件包](/zh/docs/configuration-bundles#postext-14及更早版本写出的文件包)中。
+
+**新的调节手段默认关闭**。会让以前排好的书中的行发生移动的新行为，以默认关闭的设置形式出现，例如[分栏平衡](/zh/docs/configuration-page-flow)中的`shrinkListSpacing`。一本书在它的设计者打开这个设置时才采用它。
+
+**修正仍可能让页面移动**。没有设置也没有固定值的排版修正，适用于每一本书。
+
+**宿主系统固定版本**。在宿主系统的依赖中写明确切的版本，不用范围，CDN上也用同一个版本：
+
+```json
+{
+  "dependencies": {
+    "postext": "1.112.0",
+    "postext-viewer": "0.10.0"
+  }
+}
+```
+
+`postext`和`postext-viewer`一起发布，查看器把构建它时所用的引擎版本或之后的1.x版本作为peer依赖（`postext-viewer` 0.10.0对应`postext` 1.112.0）。换用新版本之前，用旧版本和新版本分别排出保存的书，逐章比较页数和每个标题落在哪一页。`postext info book.postext --pages --json`从命令行给出一个文件包的页面（见[服务器与流水线](/zh/docs/integration-server)）。把引擎版本保存在页面记录和页面图像旁边，并把其他版本的记录视为过时。
+
+## 语言与书写方向
+
+设置中带有语言：`locale`（`'en-us'`、`'ar'`、`'ja'`）决定断词、插图和表格的内置标签、文字整形所用的语言，以及书写方向。默认的`direction: 'auto'`把阿拉伯文、希伯来文、波斯文或乌尔都文的书从右向左排；`layout.writingMode: 'vertical-rl'`把中文或日文的书排成竖行。见[文本方向](/zh/docs/configuration-language#文本方向)和[竖排](/zh/docs/configuration-page-layout#竖排)。
+
+对宿主系统来说什么都不变。偏移量是Markdown中的位置，而Markdown不论书写方向如何都按阅读顺序保存文字，所以在从右向左的页面和竖排页面上，锚点、标记和修改都是同样的调用。引擎和查看器把偏移量变成正确的形状：竖排页面上旋转的片段，阿拉伯文行中从右边开始的片段。在右侧装订的书（阿拉伯文、日文竖排）在`spread: 'facing'`中以相反的方式配对页面。
+
+- **字体**。按`unicode-range`分片提供的字体族，通过`prepareFonts`带来文字需要的分片。对于竖排页面，`loadVerticalAlternates(family, faces)`加载字体中标点的竖排字形，前提是浏览器会把它们用于canvas文字。
+- **版本**。多语言的文件包用`openBundle(bytes, { locale })`以其中一种语言打开。每种语言都有自己的章节，所以宿主系统按语言分别保存章节文字及其锚点。
+- **查看器的用语**。除非`labels`另有规定，查看器用英文为页面命名并朗读选区；各个键列在[查看器参考](/zh/docs/integration-viewer-reference#标签)中。
+
+排版食谱在阿拉伯文页面和日文竖排页面上画出同样的标记：[从右向左和竖排页面上的同样标记](/zh/cookbook/marks-on-rtl-and-vertical-pages)。

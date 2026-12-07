@@ -3,20 +3,20 @@
 export const metadata = {
   title: '連携：注釈のマーク',
   sidebarTitle: '注釈のマーク',
-  description: 'layoutAnnotationsは、ハイライト、下線、取り消し線、行間に書く置換、挿入記号、余白のメモ、囲み線を組まれたページの上に配置する。paintAnnotations、annotationsSvg、annotationAtはそれを描き、点の下にあるマークを探す',
+  description: 'layoutAnnotationsは、ハイライト、下線、取り消し線、行間に書く置換、挿入記号、余白のメモ、囲み線を組まれたページの上に配置する。paintAnnotations、annotationsSvg、annotationAtはそれを描き、点の下にあるマークを探す。ANNOTATION_KINDS、種類ごとのオプションとレイアウトのオプション、MarkPrimitiveとMarkCanvas、右から左のページと縦組みのページのマーク、描く順序、当たり判定、マークを配置し直すとき',
   lang: 'ja',
-  lastUpdated: '2026-12-04',
-  readingTime: '9分',
-  order: 59,
+  lastUpdated: '2026-12-07',
+  readingTime: '12分',
+  order: 61,
   parent: 'integration',
-  plainSummary: "このページは開発者向けです。ページの上に校正の記号を描く方法を示します。ハイライト、下線、取り消し線、行の上に書き込む新しい言葉、文字を入れる位置の印、余白のメモ、囲み線です。マークは行に沿って描かれ、右から左に組んだページや縦組みの段でも同じです。canvasに描くことも、ページ画像に重ねるSVGの図として書き出すこともできます。マークをクリックすると、それがどのマークかがわかります。",
+  plainSummary: "このページは開発者向けです。ハイライト、下線、取り消し線、行の上に書き込む新しい言葉、文字を入れる位置の印、余白のメモ、囲み線といった校正の記号をページの上に描く方法を示します。マークは行に沿って描かれ、右から左に組んだページや縦組みの段でも同じです。canvasに描くことも、ページ画像に重ねるSVGの図として書き出すこともできます。マークをクリックすると、それがどのマークかがわかります。ページが変わるたびに、マークは置き直す必要があります。",
 };
 
 # 注釈のマーク
 
 **7種類のマークを、テキスト自身の座標系に配置し、canvasに描くかSVGとして書き出します。**
 
-`layoutAnnotations`は、ホストの注釈を用紙上の描画プリミティブに変えます。行のことを知っているので、取り消し線は文字の中ほどの高さで文字を横切り、置換のテキストは消した語の上の行間に書かれ、メモの旗はいちばん近い余白に置かれて、破線の引き出し線でその言葉と結ばれます。
+`layoutAnnotations`は、ホストの注釈を用紙上の描画プリミティブに変えます。組まれた文書の行を読むので、取り消し線は文字の中ほどの高さで文字を横切り、置換のテキストは消した語の上の行間に書かれ、メモの旗はいちばん近い余白に置かれて、破線の引き出し線でその言葉と結ばれます。
 
 ```js
 import { layoutAnnotations, paintAnnotations } from 'postext/annotate';
@@ -28,6 +28,8 @@ const shapes = layoutAnnotations(doc, [
 ]);
 paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 ```
+
+マークは、誰が作ったのか、その後どうなったのかを何も知りません。種類、色、ラベルは、ホストが自分のレコードから選びます。コメントは`note`に、受け入れた修正は`replace`に、確認の必要な事実は状態の色の`highlight`になります。範囲は、表示しているテキストに対して解決した[アンカー](/ja/docs/integration-anchors)から得ます。
 
 ## マークの種類
 
@@ -42,54 +44,177 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
   <tbody>
     <tr>
       <td><code>highlight</code></td>
-      <td>範囲の各断片に半透明の塗り（35 %、<code>highlightOpacity</code>）。</td>
-      <td><code>color</code></td>
+      <td>範囲の各断片に半透明の塗り（不透明度0.35、<code>highlightOpacity</code>）。</td>
+      <td><code>range</code>、<code>color</code></td>
     </tr>
     <tr>
       <td><code>underline</code></td>
       <td>ベースラインの下の線。縦組みのページでは段の右側の傍線。</td>
-      <td><code>color</code></td>
+      <td><code>range</code>、<code>color</code></td>
     </tr>
     <tr>
       <td><code>strike</code></td>
       <td>文字の中ほどを通る線。</td>
-      <td><code>color</code></td>
+      <td><code>range</code>、<code>color</code></td>
     </tr>
     <tr>
       <td><code>replace</code></td>
-      <td>取り消し線と、消した語の上に紙の色の下地を敷いて書いた<code>text</code>。</td>
-      <td><code>text</code>、<code>color</code></td>
+      <td>取り消し線と、消した語の上に紙の色のラベルを敷いて書いた<code>text</code>。</td>
+      <td><code>range</code>、<code>text</code>、<code>color</code></td>
     </tr>
     <tr>
       <td><code>insert</code></td>
       <td><code>range.start</code>の位置で行の下に置く挿入記号と、その上の<code>text</code>。</td>
-      <td><code>text</code>、<code>color</code></td>
+      <td><code>range.start</code>、<code>text</code>、<code>color</code></td>
     </tr>
     <tr>
       <td><code>note</code></td>
-      <td>範囲に薄く色を付け、余白に<code>label</code>入りの旗を置いて破線の引き出し線で結ぶ。</td>
-      <td><code>label</code>、<code>color</code></td>
+      <td>範囲に薄く色を付け（不透明度0.18）、余白に<code>label</code>入りの旗を置いて破線の引き出し線で範囲と結ぶ。</td>
+      <td><code>range</code>、<code>label</code>、<code>color</code></td>
     </tr>
     <tr>
       <td><code>box</code></td>
       <td>各断片を囲む線。</td>
-      <td><code>color</code></td>
+      <td><code>range</code>、<code>color</code></td>
     </tr>
   </tbody>
 </table>
 
-注釈は`{ id, kind, range, text?, label?, color?, chapter? }`です。`id`はホストのもので、`annotationAt`からそのまま返ってきます。既定の色（`DEFAULT_ANNOTATION_COLORS`）は、どれも白い紙と暗い紙（#1e1e1e）の両方に対して3:1以上のコントラストがあります。著者や状態でマークの色を分けるホストは、`color`を渡します。
+`ANNOTATION_KINDS`はこの七つの名前をこの順に挙げたもので、`AnnotationKind`がその型です。種類をデータベースから読むホストは、マークを配置する前にこのリストと照らし合わせます。
 
-マークが独自のテキストを組む方法は次のとおりです。
+注釈（`Annotation`）は次のフィールドを持ちます。
 
-- 置換と挿入のテキストの大きさは、マークの付いたテキストから決まり（そのemの0.62）、書体は`fontFamily`（既定は`system-ui, sans-serif`）です。同じ行にある二つの置換は、重ならないように行に沿って押し離されます。
-- 右から左のページでは、テキストは正しい向きで読めます。縦組みのページでは、テキストは正立し、1文字ずつ段を下っていきます。
-- メモの旗は、重ならないように余白に沿って積まれ、ページからはみ出しません。余白に収まらない長いラベルは省略記号で切り詰めます。ラベル全体は注釈に残っているので、ホストはほかの場所で表示できます。`noteSide: 'start' | 'end'`を指定すると、いちばん近い余白ではなく、指定した側の余白を使います。
-- `measure(text, font)`は、ブラウザーのcanvasによる計測の代わりになります。Nodeや、独自のフォントメトリクスを持つホスト向けです。`paper`はラベルの背後の色です（既定は白）。
+<table>
+  <thead>
+    <tr>
+      <th>フィールド</th>
+      <th>内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td>ホストのid。文字列。<code>annotationAt</code>はこれを返し、SVGはこれをマークに書き込む。</td>
+    </tr>
+    <tr>
+      <td><code>kind</code></td>
+      <td><code>ANNOTATION_KINDS</code>のいずれか。</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td>章のMarkdownの<code>TextRange</code>。<code>insert</code>は点<code>range.start</code>に印を付け、<code>range.end</code>は無視する。</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>replace</code>では新しいテキスト、<code>insert</code>では挿入するテキスト。ないときは、<code>replace</code>は取り消し線だけ、<code>insert</code>は挿入記号だけになる。ほかの種類は無視する。</td>
+    </tr>
+    <tr>
+      <td><code>label</code></td>
+      <td><code>note</code>の旗に入れる短いラベル（番号、イニシャル）。ないときは、そのページのその余白にあるメモの中での番号を、与えた順に1から数えて旗に表示する。ほかの種類は無視する。</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>CSSの色。ないときはその種類の既定の色。</td>
+    </tr>
+    <tr>
+      <td><code>chapter</code></td>
+      <td>範囲が属する章の本の中での位置。流れによって別の章から運ばれてきたテキストのため（<a href="/ja/docs/integration-geometry#章と本">ページ上のテキスト</a>を参照）。</td>
+    </tr>
+  </tbody>
+</table>
+
+既定の色（`DEFAULT_ANNOTATION_COLORS`）は、どれも白い紙と暗い紙（#1e1e1e）の両方に対して3:1以上のコントラストがあります。
+
+<table>
+  <thead>
+    <tr>
+      <th>種類</th>
+      <th>既定値</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>highlight</code></td><td><code>#c08300</code></td></tr>
+    <tr><td><code>underline</code></td><td><code>#2f6fd6</code></td></tr>
+    <tr><td><code>strike</code></td><td><code>#d6322b</code></td></tr>
+    <tr><td><code>replace</code></td><td><code>#d6322b</code></td></tr>
+    <tr><td><code>insert</code></td><td><code>#1f8a4c</code></td></tr>
+    <tr><td><code>note</code></td><td><code>#8a55d6</code></td></tr>
+    <tr><td><code>box</code></td><td><code>#2f6fd6</code></td></tr>
+  </tbody>
+</table>
+
+著者や状態でマークの色を分けるホストは`color`を渡し、自分の色がページの紙に対して十分なコントラストを持つかを確かめます。
+
+### 種類ごとの描き方
+
+大きさは、行送りとともに大きくなる行の高さではなく、マークの付いたテキストのemから決まります。
+
+- **取り消し線**：小文字の中ほど、ベースラインから0.27 em上を通ります。縦組みのページでは段の中央を下ります。太さは行の高さの7 %で、最低1 pxです。
+- **下線**：ベースラインから0.13 em下で、太さは行の高さの6 %、最低1 pxです。縦組みのページでは段の右側の傍線で、文字と行の端の中間に引きます。
+- **置換**：取り消し線と、範囲の最初のページにだけ、最初の断片の上の中央に新しいテキストを書きます。テキストはマークの付いたテキストのemの0.62倍の大きさで、`fontFamily`で組み、`paper`の色（不透明度0.94）のラベルの上に、マークの色の細い罫で囲んで置きます。ラベルは文字のすぐ上に立ちます。行間にそれだけの空きがあることはまれなので、上の行の下端を覆うことがあり、ラベルがそこを読めるように保ちます。
+- **挿入**：行の下端に、先端を挿入位置に向けたくさび形を、テキストのemから決めた大きさで描きます。`text`があれば、置換と同じように行の上にラベルを置きます。挿入記号の位置は[`caretRect`](/ja/docs/integration-geometry#キャレットcaretrect)が返す位置です。
+- **メモ**：範囲の各断片に色を付け、範囲の最初のページでは余白に旗を置きます。旗はマークの色の上に白で、ウェイト600、その余白のメモが印を付けたテキストのうち最大のもののemの0.78倍で組みます。引き出し線は旗から範囲の始まりへ引きます。
+- **囲み線**：各断片を、行の高さの6 %の余白を取って囲みます。
+- **ハイライト**：各断片を`highlightOpacity`で塗ります。
+
+同じページにある置換と挿入のラベルは、重ならないように行に沿って押し離され、後のものが前へ送られます。メモの旗は、重ならないように余白に沿って積まれ、ページからはみ出しません。各旗は余白の中央に置かれ（余白が旗より狭ければ、ページの端から2 px内側に寄せられ）、範囲と同じ高さに置かれてから、前の旗を越えるまで余白に沿って押され、必要ならページの下端から押し戻されます。横の余白に収まらない長いラベルは省略記号で切り詰め、1文字も収まらなければメモの番号に置き換えます。ラベル全体は注釈に残っているので、ホストはほかの場所で表示できます。余白とは、ページの版面の余白のことです。
+
+## レイアウトのオプション
+
+`layoutAnnotations(doc, annotations, options)`は`AnnotationLayoutOptions`を受け取ります。
+
+<table>
+  <thead>
+    <tr>
+      <th>オプション</th>
+      <th>既定値</th>
+      <th>働き</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>'system-ui, sans-serif'</code></td>
+      <td>マーク自身のテキスト（置換、挿入、旗）を組むファミリー。</td>
+    </tr>
+    <tr>
+      <td><code>measure</code></td>
+      <td>ブラウザーのcanvas。文書の言語で</td>
+      <td><code>(text, font) =&gt; number | null</code>：CSSのフォントでのテキストの幅。Nodeや、独自のフォントメトリクスを持つホスト向け。<code>null</code>やcanvasがないときは、1文字0.55 emと見積もる。</td>
+    </tr>
+    <tr>
+      <td><code>noteSide</code></td>
+      <td><code>'nearest'</code></td>
+      <td>メモの旗をどの余白に置くか。近いほうか、行の<code>'start'</code>または<code>'end'</code>の側の余白（左から右のページでは左と右、右から左のページでは右と左、縦組みのページでは天と地）。</td>
+    </tr>
+    <tr>
+      <td><code>highlightOpacity</code></td>
+      <td><code>0.35</code></td>
+      <td>ハイライトの不透明度。メモは独自の色合いを保つ。</td>
+    </tr>
+    <tr>
+      <td><code>paper</code></td>
+      <td><code>'#ffffff'</code></td>
+      <td>置換と挿入のラベルの背後の色。暗いページや色の付いたページでは、ページの紙の色にする。</td>
+    </tr>
+    <tr>
+      <td><code>ownChapter</code></td>
+      <td>なし</td>
+      <td><code>doc</code>が組んでいる章の本の中での位置。</td>
+    </tr>
+    <tr>
+      <td><code>pages</code></td>
+      <td>すべてのページ</td>
+      <td><code>&#123; from, to &#125;</code>（<code>to</code>は含まない）：これらのページにあるマークだけ。いくつかの章をつなげた文書のため。</td>
+    </tr>
+  </tbody>
+</table>
+
+[ビューアー](/ja/docs/integration-viewer)は、`ownChapter`と`pages`を除いた同じオプションを`marks`オプションとして受け取り、`ownChapter`は自分の`geometry`オプションから設定します。
 
 ## 図形
 
-各注釈は、それがかかるページごとに1つの`AnnotationShape`を返します。
+各注釈は、それがかかるページごとに1つの`AnnotationShape`を、注釈を与えた順に返します。
 
 ```js
 {
@@ -100,11 +225,53 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 }
 ```
 
-プリミティブは用紙上のページpxで表されます。ホストは独自の描画コード（WebGL、PDFライター）で描くことも、二つの描画関数のどちらかを使うこともできます。
+範囲がページにないマークは図形を返しません。front matterの範囲、表のセルの範囲、文書が組んでいない章の範囲です。ページの横にレコードを一覧にするホストは、渡したidと図形のidを比べ、足りないものを「このページにはない」として表示します。
+
+プリミティブ（`MarkPrimitive`）は用紙上のページpxで表されます。
+
+<table>
+  <thead>
+    <tr>
+      <th>型</th>
+      <th>フィールド</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>polygon</code></td>
+      <td><code>points</code>（<code>FramePoint[]</code>）、<code>fill?</code>、<code>stroke?</code>、<code>lineWidth?</code>、<code>opacity?</code>、<code>dash?</code></td>
+    </tr>
+    <tr>
+      <td><code>line</code></td>
+      <td><code>from</code>、<code>to</code>、<code>stroke</code>、<code>lineWidth</code>、<code>dash?</code>、<code>opacity?</code></td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>at</code>（テキストをそろえるベースライン上の点）、<code>text</code>、<code>font</code>（CSSのfontの一括指定）、<code>fill</code>、<code>angle</code>（ラジアン。<code>at</code>を中心に回転）、<code>align</code>（<code>'left' | 'center' | 'right'</code>）</td>
+    </tr>
+  </tbody>
+</table>
+
+ホストは独自の描画コード（WebGL、PDFライター、ネイティブのビュー）で描くことも、二つの描画関数のどちらかを使うこともできます。
 
 ### canvasに描く：`paintAnnotations`
 
-`paintAnnotations(ctx, shapes, { pageIndex, scale })`は、1ページ分の図形を、原点がページの左上の角にある2Dコンテキストに描きます。先にページを描き（`renderPage`、`renderPageToCanvas`）、そのあとでマークを描きます。コンテキストは呼び出す前の状態に戻ります。
+`paintAnnotations(ctx, shapes, { pageIndex, scale })`は、図形を、原点がページの左上の角にある2Dコンテキストに描きます。先にページを描き（`renderPage`、`renderPageToCanvas`）、そのあとでマークを描きます。どちらのレンダラーもコンテキストを恒等変換のまま残すので、`scale`はページを描いたときの倍率です。
+
+```js
+import { renderPageToCanvas } from 'postext';
+import { paintAnnotations } from 'postext/annotate';
+
+const scale = 2;
+renderPageToCanvas(doc.pages[3], doc, canvas, { scale });
+paintAnnotations(canvas.getContext('2d'), shapes, { pageIndex: 3, scale });
+```
+
+- `pageIndex`は1ページ分の図形を選びます。指定しなければ、どのページのものかにかかわらず、すべての図形を描きます。canvasが1ページを表示するときは必ず指定してください。
+- `scale`は、ページpxあたりのデバイスpxです。既定は1です。
+- コンテキストは呼び出す前の状態（変換、アルファ、フォント、線の設定）に戻ります。
+
+コンテキストは、`MarkCanvas`のメソッドとプロパティを持つものなら何でもかまいません。`save`、`restore`、`beginPath`、`moveTo`、`lineTo`、`closePath`、`fill`、`stroke`、`fillText`、`translate`、`rotate`、`scale`、`setLineDash`と、`fillStyle`、`strokeStyle`、`lineWidth`、`globalAlpha`、`font`、`textAlign`、`lineCap`、`lineJoin`です。ブラウザーの`CanvasRenderingContext2D`、ワーカーの`OffscreenCanvasRenderingContext2D`、Nodeのcanvas、呼び出しを記録するホスト独自のオブジェクトのどれでも使えます。
 
 ### 画像に重ねるSVG：`annotationsSvg`
 
@@ -117,7 +284,14 @@ overlay.innerHTML = svg; // ページの<img>の上に、同じ大きさで
 
 <CodePenExample name="marks-svg" title="Postext · ページ画像に重ねる校正記号" description="ハイライト、置換、取り消し線、挿入、下線、メモのマークをSVGとしてページ画像に重ね、クリックした位置のマークを探します。" height={600} />
 
-SVGはページと同じ大きさで、`viewBox`はページpxなので、下の画像と一緒に拡大縮小します。各マークは`<g data-annotation="c2" data-kind="replace">`で、CSSでスタイルを付けられ、イベントからも見つけられます。システムがすでにページを画像として持っているとき（コマンドラインの`postext images`、ページのキャッシュ、メール用にページを描くサーバー）は、この方法でマークを付けます。
+`annotationsSvg(shapes, page, options)`は、図形、ページの大きさ（`{ width, height }`。`VDTPage`でもよい）、`AnnotationsSvgOptions`を受け取ります。`AnnotationsSvgOptions`のフィールドは`pageIndex`の一つだけで、そのページの図形だけを書き出します。SVGはページと同じ大きさで、`viewBox`はページpxなので、下の画像と一緒に拡大縮小し、背景はありません。座標は小数点以下2桁に丸め、id、色、テキストはエスケープします。各マークは`<g data-annotation="c2" data-kind="replace">`で、CSSでスタイルを付けられ、イベントからも見つけられます。
+
+```css
+.page-overlay svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.page-overlay [data-annotation] { pointer-events: visiblePainted; cursor: pointer; }
+```
+
+SVGの中のテキストは`font-size`、`font-family`、`font-weight`属性で組まれます。ほかのテキストと同じく、それを表示するページでは`fontFamily`が使えなければなりません。システムがすでにページを画像として持っているとき（コマンドラインの`postext images`、ページのキャッシュ、メールや報告書のためにページを描くサーバー）は、この方法でマークを付けます（[サーバーとパイプライン](/ja/docs/integration-server#マーク付きのページ画像)を参照）。
 
 ## 点の下のマーク：`annotationAt`
 
@@ -127,8 +301,111 @@ import { annotationAt } from 'postext/annotate';
 const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1']：上にあるものが先
 ```
 
-マークは当たり判定の領域で見つけます。範囲の各断片、数pxの余裕を持たせた線、ラベル、旗です。二つのマークに重なる点では両方を返し、描いた順に、上にあるものから並べます。
+`x`と`y`は、ページ`pageIndex`の用紙上のページpxです（ビューアーの`clientToPage`がこれを返します）。各マークは当たり判定の領域で見つけます。
+
+<table>
+  <thead>
+    <tr>
+      <th>種類</th>
+      <th>当たり判定の領域</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code>、<code>note</code></td>
+      <td>範囲の断片。メモでは旗も（引き出し線は含まない）。</td>
+    </tr>
+    <tr>
+      <td><code>underline</code>、<code>strike</code>、<code>replace</code></td>
+      <td>範囲の断片と、両側に最低3 pxまで広げた線。置換ではラベルも。</td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>くさび形と、テキストがあればラベル。</td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>各囲み線の内側全体。</td>
+    </tr>
+  </tbody>
+</table>
+
+二つのマークに重なる点では両方を返し、上にあるものを先にします。点がいくつの領域に入っていても、マークは1回だけ返ります。ほかのページの図形の上の点は何も返しません。この呼び出しは、`pageIndex`が与えたページと同じ図形だけを読むからです。
+
+SVG自身の要素もイベントを受け取れます（`event.target.closest('[data-annotation]')`）が、描かれたとおりの細さしかありません。取り消し線は幅1、2 pxの線です。`annotationAt`は取り消し線をその言葉のどこでも見つけるので、ポインターにはこちらのほうが適しています。
+
+## 描く順序
+
+マークは注釈を与えた順に描かれます。後に与えたマークは前に与えたマークの上に描かれ、`annotationAt`はそれを先に返します。1つのマークの中では、プリミティブを順に描きます。メモの旗と引き出し線はメモの図形に属するので、順序の中でメモの位置に描かれます。
+
+- ハイライトとメモ（塗り）を先に、取り消し線、置換、挿入（線とラベル）を後に与えてください。そうすれば、塗りが消した語やラベルを覆うことはありません。
+- 人が作業しているレコードを最後に与えてください。それがいちばん上になり、`annotationAt`が最初に返すidになります。
+- ビューアーはページの上に、まず選択、次にマーク、最後にホストの[レイヤー](/ja/docs/integration-viewer#ホストのレイヤー)を描きます。
+
+## 右から左のページと縦組みのページ
+
+呼び出し方は何も変わりません。各マークはその断片自身の座標系（[`rangeRects`](/ja/docs/integration-geometry#範囲の位置rangerects)が返すquad）で配置されるので、同じ注釈がどのページでも正しいマークになります。
+
+<table>
+  <thead>
+    <tr>
+      <th>種類</th>
+      <th>右から左</th>
+      <th>縦組み（<code>vertical-rl</code>）</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code>、<code>box</code>、<code>note</code>の色付け</td>
+      <td>行が範囲を分けるとおりの断片。方向が混ざる行では、ひと続きごとに1つの断片。</td>
+      <td>段を下る断片。</td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>ベースラインの下。</td>
+      <td>段の右側の傍線。</td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>文字の中ほどを通る。</td>
+      <td>段の中央を下る。</td>
+    </tr>
+    <tr>
+      <td><code>replace</code>、<code>insert</code>のテキスト</td>
+      <td>行の上。正しい向きで読め、逆さになることはない。</td>
+      <td>正立し、1文字ずつ下へ並べ、段の右側を下る。</td>
+    </tr>
+    <tr>
+      <td><code>note</code>の旗</td>
+      <td>近いほうの横の余白。<code>noteSide: 'start'</code>は右の余白。</td>
+      <td>天か地の余白の近いほう。<code>'start'</code>は天。ラベルはそこでは切り詰めない。</td>
+    </tr>
+  </tbody>
+</table>
+
+ある角度だけ回転したテンプレートページの枠では、マークも一緒に回転します。レシピ[右から左のページと縦組みのページに同じマーク](/ja/cookbook/marks-on-rtl-and-vertical-pages)は、1つのマークのリストを、アラビア語のページと日本語の縦組みのページに重ねています。
 
 ## 図形を最新に保つ
 
-図形は一度のレイアウトに属します。文書を組み直したとき（テキストが変わった、文字の大きさを変えた）は、まず新しいテキストに対して注釈のアンカーを解決し、そのあとで注釈を配置し直します（[アンカーと編集](/ja/docs/integration-anchors)を参照）。[ビューアー](/ja/docs/integration-viewer)は、`setDocument`と`setAnnotations`でこれを代わりに行います。
+図形は、一度のレイアウトと1つの注釈のリストに属します。次のときは注釈を配置し直します。
+
+- **文書を組み直したとき**：新しいテキスト、ほかの設定、最初のレイアウトのあとに読み込まれたフォント、別のページの大きさ。新しい`VDTDocument`には新しい図形が要ります。見ているページが変わっていなくても同じです。
+- **リストが変わったとき**：マークの追加、削除、色やラベルの変更。新しいマークだけでなく、リスト全体を配置してください。1つの余白の旗は一緒に積まれ、1ページのラベルは互いに押し合うので、メモを1つ足すとほかのメモが動くことがあります。
+- **オプションが変わったとき**：`fontFamily`、`noteSide`、`paper`、`highlightOpacity`、`measure`。
+- **マークのフォントが読み込まれたとき**。ラベルを代替フェイスで測ったレイアウトのあとで読み込まれた場合です。
+
+拡大縮小、スクロール、ページを描く倍率では変わりません。図形はページpxで表され、`scale`は描くときに与えるからです。
+
+テキストの新しい改訂のあとの順序は次のとおりです。新しいMarkdownに対してアンカーを解決し（[アンカーと編集](/ja/docs/integration-anchors)を参照）、文書を組み、解決した範囲からマークを配置します。新しいレイアウトの上に古い範囲からマークを配置すると、違う言葉に付いてしまいます。[ビューアー](/ja/docs/integration-viewer)は`setDocument`と`setAnnotations`でマークを配置し直しますが、範囲はすでに解決されている必要があります。
+
+### コスト
+
+`layoutAnnotations`はマークごとに`rangeRects`を呼ぶ（挿入では`caretRect`）ので、手間はマークの数と文書の大きさとともに増えます（[コスト](/ja/docs/integration-geometry#コスト)を参照）。そのうえで、各ラベルを同じページの前のラベルと比べ、各余白の旗を配置します。描画は、プリミティブごとにcanvasの呼び出しを数回行う程度です。長い章の長いリストでは、上に挙げた変化のどれかが起きるまで図形を保持し、リストが数百に達するときは表示中のページのマークだけを配置してください。
+
+## レシピ集では
+
+- [校正記号：削除・置換・挿入](/ja/cookbook/proofreading-marks-on-pages)
+- [余白のメモと、ページ座標から置くポップオーバー](/ja/cookbook/margin-notes-with-popovers)
+- [ページ画像に重ねるSVGの注釈：報告書のために](/ja/cookbook/marks-as-svg-over-pages)
+- [右から左のページと縦組みのページに同じ印](/ja/cookbook/marks-on-rtl-and-vertical-pages)
+- [範囲のリストからハイライトを描く](/ja/cookbook/highlights-from-ranges)

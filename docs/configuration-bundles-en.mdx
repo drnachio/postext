@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '.postext bundles',
   description: 'How to open, lay out, render and create .postext files from code; bilingual bundles; files written by older versions; and the low-level API',
   lang: 'en',
-  lastUpdated: '2026-11-27',
+  lastUpdated: '2026-12-07',
   readingTime: '27 min',
   order: 24,
   parent: 'configuration',
@@ -261,7 +261,7 @@ It returns the archive's `bytes`, the `manifest` written as `preset.json`, every
 - a `.woff` face (the PDF backend cannot embed one)
 - a family marked `redistributable: false` (when it names a `fallback`, its `fonts` entry stays, with that name and no files; since postext 1.42)
 
-In the browser, hand `bytes` to a download link: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. In Node, write them with `fs.writeFile`. `createBundle` and `openBundle` do not need a DOM. The dists use extensionless module paths, so under plain Node, without a bundler, they need a resolve hook. The repository's `docs/examples/open-bundle/build-sample.mjs` shows one in a few lines.
+In the browser, hand `bytes` to a download link: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. In Node, write them with `fs.writeFile`. `createBundle` and `openBundle` do not need a DOM. Plain Node imports the dists as they are, without a bundler or a resolve hook (their module paths end in `.js` since postext 1.52). The repository's `docs/examples/open-bundle/build-sample.mjs` builds a bundle that way.
 
 ### Bilingual bundles
 

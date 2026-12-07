@@ -113,13 +113,15 @@ kitStatus(t({ en: 'The Patient Sentence · click on the page and write',
 
 const $ = (id) => document.getElementById(id);
 const count = (md) => (md.replace(/^---[\s\S]*?\n---/, '').match(/[\p{L}\p{N}]+/gu) ?? []).length;
-// The host hears what the text became after each edit: save it, count it, send it on.
+// The host hears the text after each edit (`change`: save it, send it on) and writes to
+// its own page when the pages show it (`layout`): a write on `change` would cost the
+// pages part of a frame.
 const show = () => {
   $('count').textContent = labels.words(count(editor.markdown));
   $('undo').disabled = !editor.canUndo;
   $('redo').disabled = !editor.canRedo;
 };
-editor.on('change', show);
+editor.on('layout', show);
 show();
 
 // A button is an edit like the ones the keys send, with the names the keys use.

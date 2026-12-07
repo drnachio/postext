@@ -1,0 +1,841 @@
+{/* docs/integration-page-editor-en.mdx */}
+
+export const metadata = {
+  title: 'Integration: the page editor',
+  sidebarTitle: 'Page editor',
+  description: 'The page editor of postext-viewer for hosts that keep Markdown: createPageEditor with its options, events and methods, the PageEditor React component, the undo history (createHistory, groupOf), keys laid out ahead (createLayoutAhead, ahead, the paint areas of setDocument), saving on change and writing to the page on layout, chapters of a book, and measured timings',
+  lang: 'en',
+  lastUpdated: '2026-12-07',
+  readingTime: '17 min',
+  order: 66,
+  parent: 'integration',
+  plainSummary: "This page is for developers. It describes a ready-made editor that lets people write on the pages of a book inside another program. The program gives it the text of a chapter and its design, and gets the new text back after every key, to save it where it keeps its documents. The editor also undoes and redoes changes, and shows most letters on the page before the next frame of the screen. The page ends with measured times for each kind of key.",
+};
+
+# The page editor
+
+**`createPageEditor` turns a page viewer into an editor for a chapter's Markdown: a person writes on the page, the editor lays the text out again after each key and tells the host what the text became.**
+
+```sh
+npm install postext postext-viewer
+```
+
+```js
+import { createPageEditor } from 'postext-viewer/editor';
+
+const editor = await createPageEditor(document.getElementById('pages'), {
+  markdown,
+  config,
+  fonts: { resolve: (family, weight, style) => fontFileUrl(family, weight, style) },
+});
+
+editor.on('change', ({ markdown }) => store.keep(markdown)); // the host's own storage
+```
+
+That is a whole editor for a host whose document is Markdown: a caret where
+the person clicks, the arrow keys, typing, Enter, Backspace, accents and
+IMEs, the clipboard, bold and italic, undo and redo, with the layout done on
+a worker. Under it are the pieces of
+[Editing on the page](/en/docs/integration-editing): a viewer with
+`editable`, `applyEdit`, a history, and `createLayoutAhead` of `postext`.
+
+<CodePenExample name="page-editor" title="Postext · writing on the page" description="Click on a page and write: a page editor over a chapter's Markdown, with postext-viewer." height={640} />
+
+## Creating an editor
+
+`createPageEditor(element, options)` returns a promise of the editor. In
+that time it loads the fonts on the page and on its worker (unless `layout`
+is given), lays the chapter out with the editing layout (`editing: true`),
+and makes a viewer with `editable` inside `element`. The promise rejects
+when the fonts or the first layout fail, and a worker the editor started is
+ended then.
+
+The viewer fills its container, so the container needs a height of its own
+(a fixed one, a flex or grid track). The viewer's styles come as they do for
+any viewer ([The page viewer](/en/docs/integration-viewer#look)).
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Default</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>markdown</code></td>
+      <td>Required</td>
+      <td>The chapter's Markdown.</td>
+    </tr>
+    <tr>
+      <td><code>config</code></td>
+      <td>Required</td>
+      <td>The chapter's design.</td>
+    </tr>
+    <tr>
+      <td><code>resources</code></td>
+      <td>None</td>
+      <td>Its pictures and tables, as for <code>buildDocument</code>.</td>
+    </tr>
+    <tr>
+      <td><code>fonts</code></td>
+      <td>None</td>
+      <td>The options of <code>prepareFonts</code> of <code>postext</code>: a <code>resolve</code> that answers the files of the faces nothing on the page declares, more <code>faces</code> to load. The editor loads them on the page and sends them to its worker before the first layout and after <code>setConfig</code>, and again when a character is typed that no text before had (its face may be in another file of the family). Not used with <code>layout</code>.</td>
+    </tr>
+    <tr>
+      <td><code>worker</code></td>
+      <td>The editor starts one</td>
+      <td>A layout worker the host already runs (<code>createLayoutWorker</code> of <code>postext/worker</code>). The editor's own worker is ended by <code>destroy()</code>; the host's is left running.</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td>None</td>
+      <td><code>(content, config) =&gt; document</code>, or a promise of one: the host's own layout in place of a worker. <code>content</code> is <code>&#123; markdown, resources, editing: true &#125;</code>. A document answered at once is shown at once.</td>
+    </tr>
+    <tr>
+      <td><code>ahead</code></td>
+      <td><code>true</code></td>
+      <td><code>false</code> makes every key wait for its layout. See <a href="#layout-ahead">Layout ahead</a>.</td>
+    </tr>
+    <tr>
+      <td><code>viewer</code></td>
+      <td>None</td>
+      <td>The viewer's options (zoom, labels, layers, <code>spread</code>, <code>composition</code>, <code>inputSurface</code>…), without <code>document</code>, <code>markdown</code>, <code>editable</code> and <code>controlledSelection</code>, which are the editor's.</td>
+    </tr>
+    <tr>
+      <td><code>syntax</code></td>
+      <td><code>'text'</code></td>
+      <td>How typed and pasted text is read by <code>applyEdit</code>: as text, escaped where Markdown would read syntax, or as Markdown (<code>'markdown'</code>).</td>
+    </tr>
+    <tr>
+      <td><code>parse</code></td>
+      <td>None</td>
+      <td>How the layout reads the Markdown where it differs from the defaults (<code>applyEdit</code>'s <code>parse</code>).</td>
+    </tr>
+    <tr>
+      <td><code>onEdit</code></td>
+      <td>None</td>
+      <td>Hears each edit, undo and redo included, before it is applied; <code>preventDefault()</code> on it refuses it and the text stays as it is.</td>
+    </tr>
+    <tr>
+      <td><code>historyGroupMs</code></td>
+      <td>1000</td>
+      <td>The longest pause, in ms, that a run of typing or deleting goes on in one step of undo. See <a href="#history">History</a>.</td>
+    </tr>
+    <tr>
+      <td><code>historyLimit</code></td>
+      <td>500</td>
+      <td>The steps of undo kept; the oldest go first.</td>
+    </tr>
+  </tbody>
+</table>
+
+The editor's handle:
+
+<table>
+  <thead>
+    <tr>
+      <th>Member</th>
+      <th>What it is</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>viewer</code></td>
+      <td>The viewer the pages are in: its zoom, its layers, its marks, its events. Its own <code>caret</code> is in the text its pages show, which may be an edit behind.</td>
+    </tr>
+    <tr>
+      <td><code>markdown</code></td>
+      <td>The text as it is now.</td>
+    </tr>
+    <tr>
+      <td><code>selection</code></td>
+      <td>The selection in <code>markdown</code>, <code>&#123; anchor, focus, affinity &#125;</code>; null until the person or the host places a caret.</td>
+    </tr>
+    <tr>
+      <td><code>canUndo</code>, <code>canRedo</code></td>
+      <td>Whether there is a step to undo or to redo.</td>
+    </tr>
+    <tr>
+      <td><code>apply(edit)</code></td>
+      <td>Applies an edit as if the person had made it: <code>&#123; inputType, range?, text?, dataTransfer? &#125;</code>. Without a <code>range</code>, the selection. False when it changes nothing, or when there is no range and no selection.</td>
+    </tr>
+    <tr>
+      <td><code>undo()</code>, <code>redo()</code></td>
+      <td>A step of the history; false when there is none.</td>
+    </tr>
+    <tr>
+      <td><code>setMarkdown(markdown, options?)</code></td>
+      <td>Replaces the text (a load, a change from outside). <code>selection</code>: the caret in the new text; absent, the current caret is carried across the change. <code>history</code>: <code>'reset'</code> (the default) starts the history again, <code>'keep'</code> records the change as a step of undo.</td>
+    </tr>
+    <tr>
+      <td><code>setConfig(config, resources?)</code></td>
+      <td>Lays the same text out with another design, and other resources when given. The fonts the new design asks for are loaded first. The history stays.</td>
+    </tr>
+    <tr>
+      <td><code>settled()</code></td>
+      <td>A promise that resolves once the pages show the text as it is now. It also resolves when a layout fails and when the editor is destroyed.</td>
+    </tr>
+    <tr>
+      <td><code>on(type, handler)</code></td>
+      <td>Listens to <code>change</code>, <code>layout</code> or <code>error</code>; returns the function that stops listening.</td>
+    </tr>
+    <tr>
+      <td><code>destroy()</code></td>
+      <td>Removes the viewer, ends the editor's own worker, drops the listeners and resolves what waits on <code>settled()</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>Fields</th>
+      <th>When</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>change</code></td>
+      <td><code>markdown</code>, <code>selection</code>, <code>inputType</code>, <code>map</code></td>
+      <td>The text changed: an edit, an undo or a redo (<code>historyUndo</code>, <code>historyRedo</code>), or <code>setMarkdown</code> (<code>inputType: 'set'</code>). In the key's own task, before its layout.</td>
+    </tr>
+    <tr>
+      <td><code>layout</code></td>
+      <td><code>document</code>, <code>markdown</code></td>
+      <td>A layout caught up with the text and the pages show it.</td>
+    </tr>
+    <tr>
+      <td><code>error</code></td>
+      <td><code>error</code></td>
+      <td>A layout or the loading of fonts failed. The text is kept, and the next edit lays it out again.</td>
+    </tr>
+  </tbody>
+</table>
+
+The full types (`PageEditorOptions`, `PageEditorEvents`, `PageEditorChange`)
+are in the [Viewer reference](/en/docs/integration-viewer-reference#the-page-editor).
+
+The text is always the editor's and the pages follow it, an edit or two
+behind while a layout is on its way. A caret the person places on pages
+that are behind is carried into the text as it is now.
+
+### A toolbar and a caret from code
+
+A host's button is an edit with the name a key would send. After it, the
+focus goes back to the page so that the next key is text again:
+
+```js
+bold.addEventListener('click', () => {
+  editor.apply({ inputType: 'formatBold' }); // the selection, as ⌘B or Ctrl+B
+  editor.viewer.element.focus();
+});
+
+// A word inserted at an offset the host chose
+editor.apply({ inputType: 'insertText', range: { start: 120, end: 120 }, text: 'apiary' });
+
+// The caret placed from code, on pages that show the text
+editor.viewer.setCaret(120);
+```
+
+A copy from a page pasted back keeps its marks, since it carries its
+Markdown (`text/markdown`): the editor pastes that as Markdown and any other
+text as plain text.
+
+### Refusing edits
+
+`onEdit` hears each edit first. A host that keeps a part of the chapter
+locked refuses what touches it:
+
+```js
+const editor = await createPageEditor(el, {
+  markdown,
+  config,
+  onEdit(e) {
+    if (locked.some((r) => e.range.start < r.end && e.range.end > r.start)) e.preventDefault();
+  },
+});
+```
+
+`locked` is the host's own list of ranges. It moves with the text: carry
+each range through every `change` with `mapOffset(map, offset)` of
+`postext/annotate`.
+
+### A worker or a layout of the host's
+
+```js
+import { buildDocument } from 'postext';
+import { createLayoutWorker } from 'postext/worker';
+
+// The host's worker, shared with its other views of the book
+const worker = createLayoutWorker();
+const editor = await createPageEditor(el, { markdown, config, fonts, worker });
+
+// Or a layout on the page, for a short text
+const small = await createPageEditor(el, {
+  markdown,
+  config,
+  layout: (content, config) => buildDocument(content, config),
+});
+```
+
+With `worker`, the editor builds with a `tapesKey` of its own, so each
+build starts from the one before. With `layout`, the fonts are the host's
+to load before the first layout, and a layout on the page holds the page's
+thread for as long as it takes.
+
+### Other frameworks
+
+`createPageEditor` is asynchronous, so a component may be removed before the
+promise resolves. Make the editor in the hook that runs once the element is
+in the page, and destroy it on the way out, whichever comes first:
+
+```js
+let editor = null;
+let gone = false;
+
+// on mount (Vue's onMounted, Svelte's onMount, Angular's ngAfterViewInit)
+createPageEditor(el, { markdown, config, fonts }).then((made) => {
+  if (gone) made.destroy();
+  else editor = made;
+});
+
+// on unmount (onBeforeUnmount, onDestroy, ngOnDestroy)
+gone = true;
+editor?.destroy();
+```
+
+## React
+
+`<PageEditor>` lives in `postext-viewer/editor/react`, apart from
+`postext-viewer/react`, so that a host of `<PostextViewer>` alone loads no
+layout worker:
+
+```jsx
+import { useRef, useState } from 'react';
+import { PageEditor } from 'postext-viewer/editor/react';
+
+function Chapter({ initial, config, fonts, onSave }) {
+  const text = useRef(initial);
+  const [words, setWords] = useState(0);
+  return (
+    <>
+      <PageEditor
+        markdown={initial}
+        config={config}
+        fonts={fonts}
+        onChange={({ markdown }) => { text.current = markdown; onSave(markdown); }}
+        onLayout={() => setWords(count(text.current))}
+        style={{ height: '80vh' }}
+      />
+      <p>{words} words</p>
+    </>
+  );
+}
+```
+
+`count` and `onSave` are the host's own.
+
+The props are the options of `createPageEditor`, with `className`, `style`,
+`onChange`, `onLayout`, `onError` and `onReady(editor)` (the editor is made
+and its first pages are laid out). A `ref` gives the editor's handle, null
+until it is ready. The component's element has `position: relative` and
+needs a height.
+
+- The editor is made once, with the props of the first render. Later
+  changes to `fonts`, `worker`, `layout`, `viewer`, `onEdit` and the other
+  options are not read. `onChange`, `onLayout` and `onError` are read at
+  each event, so they may be new functions on every render.
+- A `markdown` prop that differs from the editor's text replaces it, with
+  `setMarkdown` and a new history. Pass the chapter's text when it is loaded,
+  not the text of each change: a prop fed from `onChange` equals the
+  editor's text and does nothing, but every render it causes costs the key
+  a frame (see [Saving](#saving)).
+- A new `config` or `resources` object calls `setConfig`. Keep them in state
+  or in a memo, so that each render does not give a new object.
+- Write what the page shows (a word count, a saved mark) from `onLayout`, as
+  above, not from `onChange`.
+
+## History
+
+The editor keeps its own history of the text. ⌘Z and Ctrl+Z, Shift ⌘Z,
+Shift Ctrl+Z and Ctrl+Y, and the methods `undo()` and `redo()` walk it.
+Each step holds the text and the selection before and after it, so an undo
+puts the caret back where it was.
+
+Edits a person makes in one go are one step. `groupOf(inputType)` says what
+kind of step an input joins:
+
+<table>
+  <thead>
+    <tr>
+      <th><code>inputType</code></th>
+      <th>Group</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>insertText</code></td>
+      <td><code>'type'</code></td>
+    </tr>
+    <tr>
+      <td><code>insertCompositionText</code>, <code>insertFromComposition</code></td>
+      <td><code>'compose'</code></td>
+    </tr>
+    <tr>
+      <td><code>deleteContentBackward</code></td>
+      <td><code>'back'</code></td>
+    </tr>
+    <tr>
+      <td><code>deleteContentForward</code></td>
+      <td><code>'forward'</code></td>
+    </tr>
+    <tr>
+      <td>Any other: Enter, a line break, a paste, a cut, a word or a line deleted, bold, italic, <code>'set'</code></td>
+      <td><code>null</code>: a step of its own</td>
+    </tr>
+  </tbody>
+</table>
+
+An edit joins the step before it when all of these hold:
+
+- both are of the same group, and the group is not `null`;
+- nothing was undone since that step;
+- the edit starts from the text and the caret the step left;
+- no more than `historyGroupMs` (default 1000 ms) passed since the last
+  edit of the step. A composition is one step however long it takes.
+
+So a word typed without a pause is one step, a run of Backspaces is another,
+and typing after a Backspace starts a third. A composition ends its step
+when it is committed, and a composition cancelled back to the text it
+started from leaves no step. Moving the caret, an undo and a text set from
+outside close the step, so the next edit starts a new one.
+
+`setMarkdown(next)` starts the history again. `setMarkdown(next, { history:
+'keep' })` records the change as one step, which is what a host does with
+an edit of another writer that a person should be able to undo past.
+
+### A history for a host's own loop
+
+`createHistory` and `groupOf` are exported for a host that runs the loop of
+[Editing on the page](/en/docs/integration-editing) itself:
+
+```js
+import { createHistory } from 'postext-viewer/editor';
+import { applyEdit } from 'postext-viewer/markdown';
+
+const history = createHistory({ groupMs: 1000, limit: 500 });
+let text = markdown;
+
+viewer.on('edit', (e) => {
+  let next = null;
+  if (e.inputType === 'historyUndo') next = history.undo();
+  else if (e.inputType === 'historyRedo') next = history.redo();
+  else {
+    const done = applyEdit(text, e);
+    if (!done) return;
+    next = { markdown: done.markdown, selection: done.selection };
+    history.push({ markdown: text, selection: e.selection }, next, e.composing ? 'insertCompositionText' : e.inputType, Date.now());
+  }
+  if (!next) return;
+  text = next.markdown;
+  viewer.setDocument(layOut(text), { markdown: text, caret: next.selection, reveal: 'caret' });
+});
+
+// The person moved the caret: the next edit is a step of its own.
+viewer.on('caretchange', ({ source }) => {
+  if (source !== 'api') history.seal();
+});
+```
+
+`push(before, after, inputType, now)` records a change; `undo()` and
+`redo()` answer the state to put back, `{ markdown, selection }`, or null;
+`seal()` closes the last step; `clear()` empties the history. Both functions
+are pure and need no browser.
+
+## Layout ahead
+
+A layout of a whole chapter after each key takes longer than a frame on
+any but a short chapter. Most keys do not move a line: a letter typed or
+deleted inside a paragraph leaves it with as many lines, as tall. For those,
+the editor lays out the paragraph alone on the page's own thread and shows
+it within the key's task. The worker's layout of the same text follows and
+confirms it, and a layout of a text older than what the pages show is not
+shown.
+
+This is `createLayoutAhead` of `postext`. Nothing is guessed: the forecast
+lays out a slice of the Markdown (the paragraph, the fences it stands in and
+the block before it) through the build itself, and answers only when the
+slice before the edit gives the document's lines exactly and the slice
+after it gives as many lines, as tall. In the checks on the showcase
+books, the guide and the Cookbook's composed recipes, no forecast differed
+from the build.
+
+Enter, a line break and the key that joins two paragraphs (Backspace at the
+start of one, Delete at the end of the one before) are laid out ahead too.
+Where the paragraphs they touch stand whole in one column that still has
+room for what follows them, those paragraphs are laid out again and the rest
+of the column moves down or up. Where lines would cross into the next column
+or page, or come back from it, the chapter is built whole on the page's
+thread, as the worker will build it, when that build fits a budget of time
+(14 ms by default, so that the build and its painting fall in the frame of
+the key). Each whole build is timed, the first ones while the page is idle,
+and the next is made only when the median of the last few (the time per
+page, times the chapter's pages) fits the budget. A key whose build would not
+fit, and that its column cannot take, is refused before anything is laid out,
+and waits for the worker as it would without the forecast. Only the pages
+that differ from those shown are painted again, so the worker's layout of the
+same text paints nothing.
+A paste or a drop is laid out ahead the same way.
+
+A key waits for the worker:
+
+- while the pages are behind the text, a new design is being laid out, or
+  fonts are being loaded (a character no text before had);
+- when the forecast refuses it, for one of these reasons.
+
+<table>
+  <thead>
+    <tr>
+      <th><code>refused</code></th>
+      <th>The edit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>'edit'</code></td>
+      <td>Is in the front matter, or holds a carriage return</td>
+    </tr>
+    <tr>
+      <td><code>'paragraph'</code></td>
+      <td>Is not inside one paragraph, list item or quotation of the document's flow</td>
+    </tr>
+    <tr>
+      <td><code>'lever'</code></td>
+      <td>Is in a paragraph set a line longer or shorter to level its column, and that paragraph laid out alone does not come out as the document has it, or no longer gains or loses the line after the edit; or it is in another paragraph and changes whether that paragraph can take the line its column may ask of it. The build may move a lever, so the key waits for it</td>
+    </tr>
+    <tr>
+      <td><code>'alone'</code></td>
+      <td>Is in a paragraph that does not come out alone as the document has it: it wraps a picture, it stands in a frame of a composed page, its text depends on the rest of the chapter</td>
+    </tr>
+    <tr>
+      <td><code>'structure'</code></td>
+      <td>After the edit the text is no longer that one paragraph (a marker typed at its start, such as <code>#</code> or <code>-</code>), or Enter or a join is in a list, whose items after it are numbered again</td>
+    </tr>
+    <tr>
+      <td><code>'lines'</code></td>
+      <td>Gives the paragraph more or fewer lines, or lines of another height</td>
+    </tr>
+    <tr>
+      <td><code>'column'</code></td>
+      <td>Changes how a line that ends a column ends, or moves a note's call to another column</td>
+    </tr>
+    <tr>
+      <td><code>'pages'</code></td>
+      <td>Is Enter or a join that moves lines into another column or page, or brings some back from one, or that stands on a page with a float, a note or numbers in the margin, when no whole build is made (<code>budget: 0</code>)</td>
+    </tr>
+    <tr>
+      <td><code>'budget'</code></td>
+      <td>Is Enter or a join that its column cannot take, in a chapter whose whole build is not known to fit the budget: none has been timed yet, or the last few, times the chapter's pages, take longer</td>
+    </tr>
+  </tbody>
+</table>
+
+Enter and a join that their column cannot take are built whole when that
+build fits the budget, so their reason is `'budget'` when it does not, and
+the column's only when no whole build is made.
+
+Comic lettering and table cells are not laid out ahead either.
+
+While the page is idle the editor also readies the caret's paragraph
+when the person puts the caret in it and again after each layout: it
+calls `ahead.edit` there with an edit that changes nothing, so that the
+first key there costs what the keys after it cost. It asks for the frame that will show a key's letter
+before it lays the letter out, so that a frame the screen begins meanwhile
+paints it.
+
+`ahead: false` turns all of this off: every key waits for its layout.
+
+### Painting only what changed
+
+A forecast answers the document with the paragraph's new lines and the
+areas of the pages that changed (`paint: [{ pageIndex, box }]`, in page
+coordinates). `setDocument` takes them: the pages named are painted over in
+those areas, on the painting they have, and no page is compared. A page
+painted by area is, pixel by pixel, the page painted whole.
+
+A host with its own loop uses the same pieces:
+
+```js
+import { createLayoutAhead } from 'postext';
+
+const ahead = createLayoutAhead({ content: { editing: true }, config }); // the build's content, without its Markdown
+let shown = markdown; // the text the pages show
+
+viewer.on('edit', async (e) => {
+  const before = markdown;
+  const done = applyEdit(markdown, e);
+  if (!done) return;
+  markdown = done.markdown;
+  if (shown === before && done.edits.length === 1) {
+    const [{ start, end, text }] = done.edits;
+    const guess = ahead.edit(viewer.document, before, { start, end, text });
+    if (guess.document) {
+      shown = markdown;
+      viewer.setDocument(guess.document, { markdown, caret: done.selection, paint: guess.paint });
+    }
+  }
+  if (shown !== markdown) viewer.setPendingSelection(done.selection);
+  const doc = await worker.build({ markdown, editing: true }, config, { tapesKey: 'chapter-3' });
+  if (markdown !== done.markdown) return; // a later edit has its own layout on the way
+  shown = markdown;
+  viewer.setDocument(doc, { markdown, caret: done.selection }); // the build confirms the forecast, or shows the edit
+});
+```
+
+`createLayoutAhead({ content, config, cache, budget })` takes the content the build
+is given apart from its Markdown (the resources, the continuation, the
+editing layout) and the design; make a new one when either changes.
+`budget` is the time, in milliseconds, that Enter and a join may spend
+building the whole chapter on the page's thread (14 by default; 0 never
+does). Lower it on a slow device, or where the web page has other work in
+the frame of a key. The first whole builds are timed when an edit that
+changes nothing readies the caret's paragraph, so make that call while the
+page is idle.
+`ahead.edit(document, markdown, { start, end, text })` takes the document
+laid out from `markdown` and an edit of it, and answers
+`{ document, markdown, paint }` or `{ document: null, refused }`, with
+`whole: true` when the chapter was built whole. The
+document answered shares every page, block and line the edit did not move.
+`ahead.declines(document, markdown, edit)` answers the reason the edit
+would be refused when the document alone tells it, without laying anything
+out, or `undefined`: a host that asks for a frame before a key's layout asks
+for none for a key that waits for the build, since a frame on its way holds
+the worker's answer back.
+
+## Saving
+
+The editor holds the text and tells each change; storing it is the host's.
+
+- `change` comes in the key's own task, before the layout, with the new
+  `markdown`, the `selection`, the `inputType` and the `map` of the old
+  offsets to the new. It is the place to keep the text and to carry the
+  host's own offsets (comments, marks, other carets) with `mapOffset`.
+- `layout` comes when a layout has caught up with the text and the pages
+  show it. A key laid out ahead is on the pages before it; its `layout`
+  comes with the worker's layout that confirms it. It is the place for what
+  the host writes to its own page.
+
+```js
+import { mapOffset } from 'postext/annotate';
+
+let timer = 0;
+editor.on('change', ({ markdown, map }) => {
+  comments.forEach((c) => { c.start = mapOffset(map, c.start); c.end = mapOffset(map, c.end); }); // the host's records
+  clearTimeout(timer);
+  timer = setTimeout(() => api.saveChapter(chapterId, markdown), 800); // the host's own API
+});
+
+editor.on('layout', ({ markdown }) => {
+  status.textContent = `${count(markdown)} words`; // written with the pages, in their frame
+});
+```
+
+A write to the host's own DOM in `change` costs part of a frame: the write
+asks the browser for a frame, and the frame that paints the pages then
+waits for the screen's next tick. On a 4-page chapter, with a word count
+written in `change`, Enter and the Backspace that joins are painted in 13.9
+ms and 13.2 ms at the median, against 6.7 ms and 6.0 ms on a page that
+stays still ([Timings](#timings)). Written in `layout`, the count costs
+nothing. This holds for anything the host updates on `change`: a count, a
+mark for text not saved, a framework's state that renders. Keep the text in
+`change` and draw in `layout`.
+
+`editor.markdown` is the text at any moment, so a host that saves on leaving
+the page reads it there. `settled()` waits for the pages, for a host that
+takes a picture of them or exports what they show.
+
+For a store that keeps marks by anchors rather than offsets, see
+[Anchors and edits](/en/docs/integration-anchors).
+
+## Chapters of a book
+
+An editor holds one chapter. A book in the host is one Markdown per chapter
+([Loading books](/en/docs/integration-books#chapters-of-a-book)), and the
+editor shows the chapter being written:
+
+- To open another chapter, `setMarkdown(next)` (the history starts again)
+  and `setConfig` when the chapter has another design; or `destroy()` the
+  editor and make a new one.
+- Lay out the chapter and not the whole book. The time a key takes grows
+  with the chapter's length (see [Timings](#timings)).
+- A chapter laid out inside its book continues the numbering of the
+  chapters before it and lists the book's contents. The editor's own
+  worker lays out the Markdown alone. For the rest, give a `layout` that adds
+  it to the content:
+
+```js
+import { createLayoutWorker } from 'postext/worker';
+
+const worker = createLayoutWorker();
+await worker.prepareFonts({ markdown, editing: true }, config, fonts); // with layout, the fonts are the host's
+
+const editor = await createPageEditor(el, {
+  markdown,
+  config,
+  layout: (content, config) => worker.build({ ...content, continuation, outline }, config, { tapesKey: chapterId }),
+});
+```
+
+`continuation` comes from the chapters before (`continuationAfter` of
+`postext`, chained) and `outline` is the book's. Pass the `outline`: without
+it the build derives the contents from the chapter itself and pays a round
+for it on every key (4 passes against 3 on an eight-page chapter of the
+guide).
+
+## Timings
+
+Measured in Chrome 158 on an Apple M4, with the checks of the repository
+(`packages/postext-viewer/e2e`).
+
+<table>
+  <thead>
+    <tr>
+      <th>What</th>
+      <th>Time</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setDocument</code> on a 27-page chapter with one page changed, without the painting</td>
+      <td>0.7 ms</td>
+    </tr>
+    <tr>
+      <td>Painting the changed page</td>
+      <td>1.1 ms</td>
+    </tr>
+    <tr>
+      <td>Comparing 27 whole pages, for a host that builds whole documents</td>
+      <td>3.0 ms</td>
+    </tr>
+    <tr>
+      <td>Layout on the worker after a key, a 5-page chapter of 11,000 characters</td>
+      <td>20 ms</td>
+    </tr>
+    <tr>
+      <td>The same on a 7-page chapter</td>
+      <td>19 to 32 ms</td>
+    </tr>
+    <tr>
+      <td>The same on a 39-page chapter</td>
+      <td>83 to 110 ms</td>
+    </tr>
+    <tr>
+      <td>The page editor, from Enter in the middle of a paragraph to the frame that shows the two paragraphs, and from the Backspace that joins them again, on a 4-page chapter, when both wait for the worker</td>
+      <td>6.7 ms and 6.0 ms at the median</td>
+    </tr>
+    <tr>
+      <td>The same two keys on a 27-page chapter</td>
+      <td>25.1 ms and 23.8 ms at the median</td>
+    </tr>
+    <tr>
+      <td>The same two keys on a 6-page chapter with a box across its columns</td>
+      <td>11.2 ms and 10.5 ms at the median</td>
+    </tr>
+    <tr>
+      <td>The same two keys on the 4-page chapter, in a web page that asks for a frame on every refresh of the screen</td>
+      <td>28.0 ms and 24.0 ms at the median</td>
+    </tr>
+    <tr>
+      <td>The page editor, Enter and the Backspace that joins the two paragraphs again laid out ahead with the default budget, on the 7-page chapter (60 of each at five places, 58 and 57 of them laid out ahead), from the key to the pages painted</td>
+      <td>21.9 ms and 24.0 ms at the median, 38.8 ms and 34.1 ms at the 95th percentile (28.4 and 28.7, 41.7 and 35.1 when every one waits for the worker)</td>
+    </tr>
+    <tr>
+      <td>The same two keys on a 4-page chapter of the guide set on composed pages (27 and 33 of 40 laid out ahead)</td>
+      <td>23.6 ms and 22.3 ms at the median (30.8 and 28.5 when every one waits for the worker)</td>
+    </tr>
+    <tr>
+      <td>The same two keys on a feature of five composed pages, whose whole build takes longer than the budget: every one waits for the worker</td>
+      <td>36.9 ms and 40.1 ms at the median (38.2 and 38.0 without a forecast)</td>
+    </tr>
+    <tr>
+      <td>The page editor, from a key to the frame that shows its letter, on a 27-page chapter: the keys laid out ahead (194 of 200)</td>
+      <td>8.3 ms at the median, 15.9 ms at the 95th percentile</td>
+    </tr>
+    <tr>
+      <td>The same for the keys that waited for the worker (6 of 200)</td>
+      <td>32.4 ms at the median, 59.8 ms at the 95th percentile</td>
+    </tr>
+    <tr>
+      <td>The same for every key with <code>ahead: false</code></td>
+      <td>22.5 ms at the median, 37.9 ms at the 95th percentile</td>
+    </tr>
+    <tr>
+      <td>The page editor, from a key to the frame that shows its letter, on a feature of five composed pages (every key waits for the worker)</td>
+      <td>27.9 ms at the median, 41.6 ms at the 95th percentile</td>
+    </tr>
+  </tbody>
+</table>
+
+The last four rows are 200 characters typed at fifteen a second with real
+key events, on a 60 Hz screen: none was lost, and no frame showed the caret
+away from the last letter typed.
+
+The chapters are chapters of the showcase books and of the guide: the
+27-page chapter is one of the English *Dream of the Red Chamber*, the 4-page
+and the 6-page chapters are of the Spanish edition of *Señales 2020*, the 5-page chapter is the
+guide's first and the 7-page chapter is its chapter on setting the line (the
+39-page chapter is that text five times over). The composed pages are the
+Cookbook's magazine feature threaded through frames. `node e2e/keys.mjs` in
+`packages/postext-viewer` runs the key measures again.
+
+A host that applies the edits itself has one layout of the chapter between
+a key and its letter: one or two frames at 60 Hz on a chapter of ordinary
+length, more on a very long one. The page editor shortens that for the keys
+that leave their paragraph on the same lines, which are most of them. It
+lays the paragraph out on the page's thread with `createLayoutAhead` of
+`postext`, paints its area, and lets the worker's layout confirm it. A key
+that adds or takes a line, and a key in a heading, wait for the worker. A
+paragraph the engine set a line longer or shorter to level its column is
+laid out ahead with that line, and waits for the worker once it no longer
+holds it. In either case, lay out the chapter being written and not the
+whole book, and give the worker's builds a `tapesKey` so that it starts
+each one from the last.
+
+Enter and the key that joins two paragraphs are laid out ahead in their
+column, or by a build of the whole chapter on the page's thread when that
+build fits the budget. That build takes about what the worker's takes and
+saves the trip to the worker and back. On a chapter whose build takes longer
+they wait for the worker.
+
+A key that waits for the worker waits as long as what else the web page
+does lets it. After a key, Chrome holds
+a worker's answer until the next frame is done when the page asks for a
+frame on every refresh of the screen, as a `requestAnimationFrame` loop or a
+running CSS animation does. The layout is then painted a frame later: 28 ms
+against 7 ms in the table. Keep the page still while a person types. The
+viewer's caret blinks by a timer for that reason, and carries the class
+`pv-off` while it is not drawn.
+
+A write to the web page's own DOM in the `change` event costs part of a
+frame too: with a word count written there, the two keys are painted in 13.9
+ms and 13.2 ms on the 4-page chapter. Written in the `layout` event, which
+comes with the pages, the count is painted in their frame and the keys take
+what they take on a still page.
+
+After Enter or the key that joins on a long chapter, the worker lays it out from
+the page before the key to the first page that comes out as it was, and
+takes the pages after it from the layout before. On the 27-page chapter the
+two keys are painted in 21.3 ms a fifth of the way in, in 31.8 ms halfway
+and in 22.5 ms four fifths of the way in.
+
+What a whole application should budget for, with these figures, is in
+[Production](/en/docs/integration-production#performance).
+
+## In the Cookbook
+
+- [Writing on the page](/en/cookbook/writing-on-the-page): a page editor with a host's toolbar.
+- [Two carets on one page](/en/cookbook/two-carets-on-one-page): another writer's caret carried through every edit, with `setMarkdown(next, { history: 'keep' })`.
+- [Edits of the page into your own model](/en/cookbook/edits-into-your-own-model): the viewer's edits applied to a model of the host's, without the page editor.

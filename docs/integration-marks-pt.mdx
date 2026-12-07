@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Integração: marcas de anotação',
   sidebarTitle: 'Marcas de anotação',
-  description: 'layoutAnnotations dispõe sobre as páginas diagramadas realces, sublinhados, palavras tachadas, substituições entre as linhas, sinais de inserção, notas na margem e caixas; paintAnnotations, annotationsSvg e annotationAt pintam essas marcas e as localizam sob um ponto',
+  description: 'layoutAnnotations dispõe sobre as páginas diagramadas realces, sublinhados, palavras tachadas, substituições entre as linhas, sinais de inserção, notas na margem e caixas; paintAnnotations, annotationsSvg e annotationAt pintam essas marcas e as localizam sob um ponto; ANNOTATION_KINDS, as opções de cada tipo e da disposição, MarkPrimitive e MarkCanvas, marcas em páginas da direita para a esquerda e verticais, ordem de pintura, detecção de cliques e quando dispor as marcas de novo',
   lang: 'pt',
-  lastUpdated: '2026-12-04',
-  readingTime: '8 min',
-  order: 59,
+  lastUpdated: '2026-12-07',
+  readingTime: '12 min',
+  order: 61,
   parent: 'integration',
-  plainSummary: "Esta página é para desenvolvedores. Ela mostra como desenhar marcas de revisão nas páginas: realces, sublinhados, palavras riscadas, palavras novas escritas acima da linha, um sinal onde entra texto, notas na margem e caixas. As marcas acompanham as linhas, inclusive em páginas da direita para a esquerda ou em colunas verticais. Elas podem ser desenhadas em um canvas ou como uma imagem SVG posta sobre a imagem de uma página. Um clique em uma marca diz qual é.",
+  plainSummary: "Esta página é para desenvolvedores. Ela mostra como desenhar marcas de revisão nas páginas: realces, sublinhados, palavras riscadas, palavras novas escritas acima da linha, um sinal onde entra texto, notas na margem e caixas. As marcas acompanham as linhas, inclusive em páginas da direita para a esquerda ou em colunas verticais. Elas podem ser desenhadas em um canvas ou como uma imagem SVG posta sobre a imagem de uma página. Um clique em uma marca diz qual é. As marcas precisam ser posicionadas de novo cada vez que as páginas mudam.",
 };
 
 # Marcas de anotação
@@ -17,10 +17,11 @@ export const metadata = {
 **Sete tipos de marca, dispostas no próprio sistema de referência do texto, pintadas em um canvas ou escritas como SVG.**
 
 `layoutAnnotations` transforma as anotações do sistema em primitivas de
-desenho sobre a folha. Ela conhece as linhas, então um tachado atravessa as
-letras na altura do meio delas, uma substituição é escrita na entrelinha
-acima das palavras tachadas e a bandeira de uma nota vai para a margem mais
-próxima, com uma linha tracejada que a liga às suas palavras.
+desenho sobre a folha. Ela lê as linhas do documento diagramado, então um
+tachado atravessa as letras na altura do meio delas, uma substituição é
+escrita na entrelinha acima das palavras tachadas e a bandeira de uma nota
+vai para a margem mais próxima, com uma linha tracejada que a liga às suas
+palavras.
 
 ```js
 import { layoutAnnotations, paintAnnotations } from 'postext/annotate';
@@ -32,6 +33,13 @@ const shapes = layoutAnnotations(doc, [
 ]);
 paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
 ```
+
+Uma marca não sabe nada de quem a fez nem do que aconteceu com ela. O
+sistema escolhe o tipo, a cor e o rótulo a partir dos próprios registros: um
+comentário vira uma `note`, uma correção aceita um `replace`, um dado a
+verificar um `highlight` na cor do seu estado. Os intervalos vêm de
+[âncoras](/pt/docs/integration-anchors) resolvidas contra o texto que está
+sendo mostrado.
 
 ## Os tipos
 
@@ -46,58 +54,196 @@ paintAnnotations(ctx, shapes, { pageIndex: 0, scale: 2 });
   <tbody>
     <tr>
       <td><code>highlight</code></td>
-      <td>Um preenchimento translúcido sobre cada pedaço do intervalo (35 %, <code>highlightOpacity</code>).</td>
-      <td><code>color</code></td>
+      <td>Um preenchimento translúcido sobre cada pedaço do intervalo (opacidade 0,35, <code>highlightOpacity</code>).</td>
+      <td><code>range</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>underline</code></td>
       <td>Uma linha sob a linha de base; em uma página vertical, um traço à direita da coluna.</td>
-      <td><code>color</code></td>
+      <td><code>range</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>strike</code></td>
       <td>Uma linha que atravessa as letras pelo meio.</td>
-      <td><code>color</code></td>
+      <td><code>range</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>replace</code></td>
-      <td>O tachado, e <code>text</code> escrito sobre as palavras tachadas em um fundo da cor do papel.</td>
-      <td><code>text</code>, <code>color</code></td>
+      <td>O tachado, e <code>text</code> escrito sobre as palavras tachadas em uma etiqueta da cor do papel.</td>
+      <td><code>range</code>, <code>text</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>insert</code></td>
       <td>Um sinal de inserção sob a linha em <code>range.start</code>, e <code>text</code> acima dele.</td>
-      <td><code>text</code>, <code>color</code></td>
+      <td><code>range.start</code>, <code>text</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>note</code></td>
-      <td>O intervalo tingido, e uma bandeira na margem com <code>label</code>, ligada por uma linha tracejada.</td>
-      <td><code>label</code>, <code>color</code></td>
+      <td>O intervalo tingido (opacidade 0,18), e uma bandeira na margem com <code>label</code>, ligada ao intervalo por uma linha tracejada.</td>
+      <td><code>range</code>, <code>label</code>, <code>color</code></td>
     </tr>
     <tr>
       <td><code>box</code></td>
       <td>Um contorno em volta de cada pedaço.</td>
-      <td><code>color</code></td>
+      <td><code>range</code>, <code>color</code></td>
     </tr>
   </tbody>
 </table>
 
-Uma anotação é `{ id, kind, range, text?, label?, color?, chapter? }`. O `id`
-é do sistema e volta em `annotationAt`. As cores padrão
-(`DEFAULT_ANNOTATION_COLORS`) têm, cada uma, contraste de pelo menos 3:1
-sobre papel branco e sobre papel escuro (#1e1e1e). Um sistema que colore as
-marcas por autor ou por status passa `color`.
+`ANNOTATION_KINDS` lista os sete nomes, nesta ordem, e `AnnotationKind` é o
+tipo deles. Um sistema que lê os tipos do seu banco de dados os confere com a
+lista antes de dispor as marcas.
 
-Como as marcas compõem o próprio texto:
+Uma anotação (`Annotation`) tem estes campos:
 
-- O texto das substituições e das inserções tem o tamanho calculado a partir do texto marcado (0,62 do seu corpo) e é composto em `fontFamily` (padrão `system-ui, sans-serif`). Duas substituições na mesma linha são afastadas ao longo dela para nunca se sobreporem.
-- Em uma página da direita para a esquerda, o texto é lido no sentido certo. Em uma página vertical, ele fica em pé, um caractere de cada vez, coluna abaixo.
-- As bandeiras das notas se empilham ao longo da margem sem se sobrepor e sem sair da página. Um rótulo longo demais para a margem é cortado com reticências; o rótulo completo continua na anotação para o sistema mostrar em outro lugar. `noteSide: 'start' | 'end'` escolhe a margem em vez da mais próxima.
-- `measure(text, font)` substitui a medição do canvas do navegador, para o Node ou para um sistema com as próprias métricas de fonte. `paper` é a cor atrás dos rótulos (branco por padrão).
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>O que é</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td>O id do sistema, uma string. <code>annotationAt</code> responde com ele, e o SVG o escreve na marca.</td>
+    </tr>
+    <tr>
+      <td><code>kind</code></td>
+      <td>Um de <code>ANNOTATION_KINDS</code>.</td>
+    </tr>
+    <tr>
+      <td><code>range</code></td>
+      <td>Um <code>TextRange</code> do Markdown do capítulo. Um <code>insert</code> marca o ponto <code>range.start</code> e ignora <code>range.end</code>.</td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>replace</code>: o texto novo; <code>insert</code>: o texto inserido. Sem ele, um <code>replace</code> é um tachado e um <code>insert</code>, só um sinal de inserção. Os outros tipos o ignoram.</td>
+    </tr>
+    <tr>
+      <td><code>label</code></td>
+      <td><code>note</code>: um rótulo curto na sua bandeira (um número, uma inicial). Sem ele, a bandeira mostra o número da nota entre as notas da sua margem nessa página, contado a partir de 1 na ordem dada. Os outros tipos o ignoram.</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td>Uma cor CSS. Ausente: a padrão do tipo.</td>
+    </tr>
+    <tr>
+      <td><code>chapter</code></td>
+      <td>A posição no livro do capítulo em que o intervalo está, para o texto que uma matéria trouxe de outro capítulo (veja <a href="/pt/docs/integration-geometry#capítulos-e-livros">O texto na página</a>).</td>
+    </tr>
+  </tbody>
+</table>
+
+As cores padrão (`DEFAULT_ANNOTATION_COLORS`) têm, cada uma, contraste de pelo
+menos 3:1 sobre papel branco e sobre papel escuro (#1e1e1e):
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Padrão</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>highlight</code></td><td><code>#c08300</code></td></tr>
+    <tr><td><code>underline</code></td><td><code>#2f6fd6</code></td></tr>
+    <tr><td><code>strike</code></td><td><code>#d6322b</code></td></tr>
+    <tr><td><code>replace</code></td><td><code>#d6322b</code></td></tr>
+    <tr><td><code>insert</code></td><td><code>#1f8a4c</code></td></tr>
+    <tr><td><code>note</code></td><td><code>#8a55d6</code></td></tr>
+    <tr><td><code>box</code></td><td><code>#2f6fd6</code></td></tr>
+  </tbody>
+</table>
+
+Um sistema que colore as marcas por autor ou por estado passa `color`, e
+confere o contraste das próprias cores com o papel das suas páginas.
+
+### Como cada tipo é desenhado
+
+Os tamanhos vêm do corpo do texto marcado, não da altura da linha, que cresce
+com a entrelinha.
+
+- **Tachado**: pelo meio das letras minúsculas, 0,27 em acima da linha de base; em uma página vertical, pelo meio da coluna, de cima para baixo. A espessura é 7 % da altura da linha, no mínimo 1 px.
+- **Sublinhado**: 0,13 em abaixo da linha de base, com espessura de 6 % da altura da linha, no mínimo 1 px. Em uma página vertical, é um traço lateral à direita da coluna, a meio caminho entre as letras e a borda da linha.
+- **Substituição**: o tachado, e o texto novo só na primeira página do intervalo, centralizado sobre o primeiro pedaço. O texto é composto a 0,62 do corpo do texto marcado em `fontFamily`, em uma etiqueta da cor `paper` (opacidade 0,94) com um fio fino na cor da marca. A etiqueta fica logo acima das letras; a entrelinha raramente tem espaço suficiente para ela, então ela pode cobrir o pé da linha de cima, e a etiqueta mantém essa parte legível.
+- **Inserção**: uma cunha no pé da linha, com a ponta na inserção, dimensionada a partir do corpo do texto; com `text`, uma etiqueta sobre a linha, como em uma substituição. O lugar do sinal é o que [`caretRect`](/pt/docs/integration-geometry#um-cursor-caretrect) dá.
+- **Nota**: cada pedaço do intervalo tingido e, na primeira página do intervalo, uma bandeira na margem. A bandeira é composta em branco sobre a cor da marca, peso 600, a 0,78 do corpo do maior texto que as notas dessa margem marcam. A linha tracejada vai da bandeira ao começo do intervalo.
+- **Caixa**: um contorno em volta de cada pedaço, com uma folga de 6 % da altura da linha.
+- **Realce**: cada pedaço preenchido com `highlightOpacity`.
+
+As etiquetas das substituições e das inserções de uma mesma página são
+afastadas ao longo da linha, as posteriores para a frente, para que nenhuma
+cubra outra. As bandeiras das notas se empilham ao longo da margem sem se
+sobrepor e sem sair da página: cada uma fica centralizada na sua margem (ou
+encostada na borda da página, 2 px para dentro, quando a margem é mais
+estreita que a bandeira), na altura do seu intervalo, e é empurrada ao longo
+da margem para depois das bandeiras anteriores, e de volta a partir do pé da
+página se preciso. Um rótulo longo demais para uma margem lateral é cortado
+com reticências, e substituído pelo número da nota quando nem uma letra
+cabe; o rótulo completo continua na anotação para o sistema mostrar em outro
+lugar. As margens são as da área de texto da página.
+
+## Opções de disposição
+
+`layoutAnnotations(doc, annotations, options)` recebe um
+`AnnotationLayoutOptions`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Opção</th>
+      <th>Padrão</th>
+      <th>O que faz</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>fontFamily</code></td>
+      <td><code>'system-ui, sans-serif'</code></td>
+      <td>A família em que o texto próprio das marcas (substituições, inserções, bandeiras) é composto.</td>
+    </tr>
+    <tr>
+      <td><code>measure</code></td>
+      <td>O canvas do navegador, no idioma do documento</td>
+      <td><code>(text, font) =&gt; number | null</code>: a largura de um texto em uma fonte CSS, para o Node ou para um sistema com as próprias métricas de fonte. <code>null</code>, ou nenhum canvas, dá uma estimativa de 0,55 em por caractere.</td>
+    </tr>
+    <tr>
+      <td><code>noteSide</code></td>
+      <td><code>'nearest'</code></td>
+      <td>Para que margem vai a bandeira de uma nota: a mais próxima, ou a margem <code>'start'</code> ou <code>'end'</code> da linha (esquerda e direita em uma página da esquerda para a direita, direita e esquerda em uma página da direita para a esquerda, cabeça e pé em uma vertical).</td>
+    </tr>
+    <tr>
+      <td><code>highlightOpacity</code></td>
+      <td><code>0.35</code></td>
+      <td>A opacidade de um realce. As notas mantêm o seu próprio tom.</td>
+    </tr>
+    <tr>
+      <td><code>paper</code></td>
+      <td><code>'#ffffff'</code></td>
+      <td>A cor atrás das etiquetas das substituições e das inserções. Defina-a como o papel da página em uma página escura ou tingida.</td>
+    </tr>
+    <tr>
+      <td><code>ownChapter</code></td>
+      <td>nenhum</td>
+      <td>A posição no livro do capítulo que <code>doc</code> diagrama.</td>
+    </tr>
+    <tr>
+      <td><code>pages</code></td>
+      <td>todas as páginas</td>
+      <td><code>&#123; from, to &#125;</code>, com <code>to</code> excluído: só as marcas dessas páginas, para um documento costurado a partir de vários capítulos.</td>
+    </tr>
+  </tbody>
+</table>
+
+O [visualizador](/pt/docs/integration-viewer) recebe as mesmas opções, sem
+`ownChapter` e `pages`, na sua opção `marks`, e define `ownChapter` a partir
+da sua opção `geometry`.
 
 ## As formas
 
-Cada anotação dá um `AnnotationShape` por página que alcança:
+Cada anotação dá um `AnnotationShape` por página que alcança, na ordem em que
+as anotações foram dadas:
 
 ```js
 {
@@ -108,16 +254,68 @@ Cada anotação dá um `AnnotationShape` por página que alcança:
 }
 ```
 
-As primitivas estão em px de página na folha. Um sistema pode pintá-las com o
-próprio código de desenho (WebGL, um gerador de PDF) ou usar um dos dois
-pintores.
+Uma marca cujo intervalo não está nas páginas não dá forma: um intervalo do
+front matter, das células de uma tabela, de um capítulo que o documento não
+diagrama. Um sistema que lista os seus registros ao lado das páginas compara
+os ids que deu com os ids das formas e mostra os que faltam como "fora destas
+páginas".
+
+As primitivas (`MarkPrimitive`) estão em px de página na folha:
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Campos</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>polygon</code></td>
+      <td><code>points</code> (<code>FramePoint[]</code>), <code>fill?</code>, <code>stroke?</code>, <code>lineWidth?</code>, <code>opacity?</code>, <code>dash?</code></td>
+    </tr>
+    <tr>
+      <td><code>line</code></td>
+      <td><code>from</code>, <code>to</code>, <code>stroke</code>, <code>lineWidth</code>, <code>dash?</code>, <code>opacity?</code></td>
+    </tr>
+    <tr>
+      <td><code>text</code></td>
+      <td><code>at</code> (o ponto da linha de base em que o texto se alinha), <code>text</code>, <code>font</code> (uma abreviação CSS de fonte), <code>fill</code>, <code>angle</code> (radianos, girado em torno de <code>at</code>), <code>align</code> (<code>'left' | 'center' | 'right'</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+Um sistema pode pintá-las com o próprio código de desenho (WebGL, um gerador
+de PDF, uma vista nativa) ou usar um dos dois pintores.
 
 ### Em um canvas: `paintAnnotations`
 
-`paintAnnotations(ctx, shapes, { pageIndex, scale })` pinta as formas de uma
-página em um contexto 2D cuja origem é o canto superior esquerdo da página.
-Pinte primeiro a página (`renderPage`, `renderPageToCanvas`) e depois as
-marcas. O contexto fica como estava.
+`paintAnnotations(ctx, shapes, { pageIndex, scale })` pinta as formas em um
+contexto 2D cuja origem é o canto superior esquerdo da página. Pinte primeiro
+a página (`renderPage`, `renderPageToCanvas`) e depois as marcas. Os dois
+renderizadores deixam o contexto na transformação identidade, então `scale` é
+a escala em que a página foi pintada:
+
+```js
+import { renderPageToCanvas } from 'postext';
+import { paintAnnotations } from 'postext/annotate';
+
+const scale = 2;
+renderPageToCanvas(doc.pages[3], doc, canvas, { scale });
+paintAnnotations(canvas.getContext('2d'), shapes, { pageIndex: 3, scale });
+```
+
+- `pageIndex` escolhe as formas de uma página. Sem ele, todas as formas são pintadas, seja qual for a página a que pertencem: defina-o sempre que um canvas mostrar uma página.
+- `scale` é px de dispositivo por px de página. Padrão 1.
+- O contexto fica como estava (a sua transformação, alfa, fonte e ajustes de linha).
+
+O contexto pode ser qualquer coisa com os métodos e as propriedades de
+`MarkCanvas`: `save`, `restore`, `beginPath`, `moveTo`, `lineTo`,
+`closePath`, `fill`, `stroke`, `fillText`, `translate`, `rotate`, `scale`,
+`setLineDash`, e `fillStyle`, `strokeStyle`, `lineWidth`, `globalAlpha`,
+`font`, `textAlign`, `lineCap`, `lineJoin`. O `CanvasRenderingContext2D` de
+um navegador, um `OffscreenCanvasRenderingContext2D` em um worker, um canvas
+do Node ou um objeto do sistema que registra as chamadas, todos servem.
 
 ### Como SVG sobre uma imagem: `annotationsSvg`
 
@@ -130,12 +328,26 @@ overlay.innerHTML = svg; // sobre um <img> da página, com a mesma caixa
 
 <CodePenExample name="marks-svg" title="Postext · marcas de revisão sobre a imagem de uma página" description="Disponha como SVG marcas de realce, substituição, tachado, inserção, sublinhado e nota sobre a imagem de uma página, e localize a marca sob um clique." height={600} />
 
-O SVG tem o tamanho da página e um `viewBox` em px de página, então acompanha
-a escala da imagem embaixo dele. Cada marca é um
+`annotationsSvg(shapes, page, options)` recebe as formas, o tamanho da página
+(`{ width, height }`; um `VDTPage` serve) e `AnnotationsSvgOptions`, cujo
+único campo é `pageIndex`: só as formas dessa página. O SVG tem o tamanho da
+página e um `viewBox` em px de página, então acompanha a escala da imagem
+embaixo dele, e não tem fundo. As coordenadas são arredondadas para duas
+casas decimais; ids, cores e textos são escapados. Cada marca é um
 `<g data-annotation="c2" data-kind="replace">`, que o CSS pode estilizar e os
-eventos podem localizar. É assim que se marcam páginas que o sistema já tem
-como imagens: as de `postext images` na linha de comando, um cache de
-páginas, um servidor que renderiza uma página para um e-mail.
+eventos podem localizar:
+
+```css
+.page-overlay svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.page-overlay [data-annotation] { pointer-events: visiblePainted; cursor: pointer; }
+```
+
+O texto no SVG é composto com os atributos `font-size`, `font-family` e
+`font-weight`: a página que o mostra precisa ter `fontFamily` disponível, como
+para qualquer texto. É assim que se marcam páginas que um sistema já tem como
+imagens: as de `postext images` na linha de comando, um cache de páginas, um
+servidor que renderiza uma página para um e-mail ou um relatório (veja
+[Servidor e pipelines](/pt/docs/integration-server#imagens-de-página-com-marcas)).
 
 ## Que marca está sob um ponto: `annotationAt`
 
@@ -145,15 +357,143 @@ import { annotationAt } from 'postext/annotate';
 const ids = annotationAt(shapes, pageIndex, x, y); // ['c3', 'c1']: primeiro a de cima
 ```
 
-Cada marca é localizada pelas suas áreas sensíveis: os pedaços do intervalo,
-a sua linha com alguns px de folga, o rótulo, a bandeira. Um ponto sobre duas
-marcas dá as duas, na ordem em que foram pintadas, começando pela de cima.
+`x` e `y` são px de página na folha da página `pageIndex` (o `clientToPage`
+do visualizador os dá). Cada marca é localizada pelas suas áreas sensíveis:
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Áreas sensíveis</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code>, <code>note</code></td>
+      <td>Os pedaços do intervalo; também a bandeira de uma nota (não a sua linha tracejada).</td>
+    </tr>
+    <tr>
+      <td><code>underline</code>, <code>strike</code>, <code>replace</code></td>
+      <td>Os pedaços do intervalo, e a linha alargada para pelo menos 3 px de cada lado; também a etiqueta de uma substituição.</td>
+    </tr>
+    <tr>
+      <td><code>insert</code></td>
+      <td>A cunha, e a etiqueta quando há texto.</td>
+    </tr>
+    <tr>
+      <td><code>box</code></td>
+      <td>Toda a área dentro de cada contorno.</td>
+    </tr>
+  </tbody>
+</table>
+
+Um ponto sobre duas marcas dá as duas, começando pela de cima. Uma marca
+aparece uma vez, em quantas áreas dela o ponto estiver. Um ponto sobre as
+formas de outra página não dá nada: a chamada só lê as formas cujo
+`pageIndex` é o dado.
+
+Os próprios elementos do SVG também podem receber eventos
+(`event.target.closest('[data-annotation]')`), mas são tão finos quanto são
+desenhados: um tachado é uma linha de um ou dois px de largura.
+`annotationAt` encontra um tachado em qualquer ponto das suas palavras e é a
+melhor resposta para um ponteiro.
+
+## Ordem de pintura
+
+As marcas são pintadas na ordem em que as anotações são dadas: uma marca dada
+depois é pintada sobre uma dada antes, e `annotationAt` a responde primeiro.
+Dentro de uma marca, as primitivas são pintadas em ordem; a bandeira e a
+linha tracejada de uma nota pertencem à forma da nota, então são pintadas no
+lugar da nota na ordem.
+
+- Dê primeiro os realces e as notas (preenchimentos) e por último os tachados, as substituições e as inserções (linhas e etiquetas), para que um preenchimento nunca cubra uma palavra tachada ou uma etiqueta.
+- Dê por último o registro em que uma pessoa está trabalhando, para que ele fique por cima e seja o primeiro id que `annotationAt` responde.
+- O visualizador pinta, sobre a página, primeiro a seleção, depois as marcas, depois as [camadas](/pt/docs/integration-viewer#camadas-do-sistema) do sistema.
+
+## Páginas da direita para a esquerda e verticais
+
+Nada muda na chamada: cada marca é disposta no sistema de referência do seu
+pedaço (o quadrilátero que [`rangeRects`](/pt/docs/integration-geometry#onde-fica-um-intervalo-rangerects)
+dá), então as mesmas anotações dão as marcas certas em todas as páginas.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo</th>
+      <th>Da direita para a esquerda</th>
+      <th>Vertical (<code>vertical-rl</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>highlight</code>, <code>box</code>, tom da <code>note</code></td>
+      <td>Os pedaços, como a linha quebra o intervalo; uma linha com direções misturadas dá um pedaço por trecho.</td>
+      <td>Os pedaços ao longo das colunas.</td>
+    </tr>
+    <tr>
+      <td><code>underline</code></td>
+      <td>Sob a linha de base.</td>
+      <td>Um traço lateral à direita da coluna.</td>
+    </tr>
+    <tr>
+      <td><code>strike</code></td>
+      <td>Pelo meio das letras.</td>
+      <td>Pelo meio da coluna, de cima para baixo.</td>
+    </tr>
+    <tr>
+      <td>Texto de <code>replace</code> e <code>insert</code></td>
+      <td>Sobre a linha, lido no sentido certo, nunca de cabeça para baixo.</td>
+      <td>Em pé, um caractere debaixo do outro, coluna abaixo, do lado direito dela.</td>
+    </tr>
+    <tr>
+      <td>Bandeira da <code>note</code></td>
+      <td>A margem lateral mais próxima; <code>noteSide: 'start'</code> é a direita.</td>
+      <td>A margem de cabeça ou de pé, a que estiver mais perto; <code>'start'</code> é a de cabeça. Ali um rótulo não é cortado.</td>
+    </tr>
+  </tbody>
+</table>
+
+Em um bloco composto girado em um ângulo, as marcas giram com ele. A receita
+[Mesmas marcas em páginas da direita à esquerda e verticais](/pt/cookbook/marks-on-rtl-and-vertical-pages)
+dispõe uma lista de marcas sobre uma página árabe e uma página japonesa
+vertical.
 
 ## Manter as formas em dia
 
-As formas pertencem a uma diagramação. Quando o documento é diagramado de
-novo (um texto novo, outro tamanho de letra), disponha as anotações de novo,
-depois de resolver as âncoras delas contra o texto novo (veja
-[Âncoras e edições](/pt/docs/integration-anchors)). O
-[visualizador](/pt/docs/integration-viewer) faz isso por você em
-`setDocument` e `setAnnotations`.
+As formas pertencem a uma diagramação e a uma lista de anotações. Disponha as
+anotações de novo quando:
+
+- **O documento é diagramado de novo**: um texto novo, outros ajustes, uma fonte que carregou depois da primeira diagramação, outro tamanho de página. Um `VDTDocument` novo significa formas novas, mesmo quando a página que você olha não mudou.
+- **A lista muda**: uma marca acrescentada, removida, com outra cor ou outro rótulo. Disponha a lista inteira, não só a marca nova: as bandeiras de uma margem se empilham juntas e as etiquetas de uma página se afastam umas das outras, então uma nota nova pode mover as outras.
+- **As opções mudam**: `fontFamily`, `noteSide`, `paper`, `highlightOpacity`, `measure`.
+- **A fonte das marcas carrega** depois de uma disposição que mediu os rótulos em uma face substituta.
+
+Elas não mudam com o zoom, a rolagem ou a escala em que uma página é
+pintada: estão em px de página, e `scale` é dado na pintura.
+
+Depois de uma nova revisão do texto, a ordem é: resolver as âncoras contra o
+Markdown novo (veja [Âncoras e edições](/pt/docs/integration-anchors)),
+diagramar o documento e então dispor as marcas a partir dos intervalos
+resolvidos. Uma marca disposta a partir de um intervalo antigo sobre uma
+diagramação nova cai nas palavras erradas. O
+[visualizador](/pt/docs/integration-viewer) dispõe as marcas de novo em
+`setDocument` e `setAnnotations`; ele precisa dos intervalos já resolvidos.
+
+### Custos
+
+`layoutAnnotations` pede `rangeRects` para cada marca (`caretRect` para uma
+inserção), então o seu custo cresce com o número de marcas e com o tamanho do
+documento (veja [Custos](/pt/docs/integration-geometry#custos)). Depois ela
+compara cada etiqueta com as etiquetas anteriores da sua página e posiciona
+as bandeiras de cada margem. A pintura custa algumas chamadas de canvas por
+primitiva. Para uma lista longa sobre um capítulo longo, guarde as formas até
+que uma das mudanças acima aconteça, e disponha as marcas das páginas
+visíveis quando a lista chegar às centenas.
+
+## Nas Receitas
+
+- [Marcas de revisão: riscar, substituir e inserir](/pt/cookbook/proofreading-marks-on-pages)
+- [Notas na margem, com um popover posto a partir da página](/pt/cookbook/margin-notes-with-popovers)
+- [Marcas em SVG sobre imagens de página, para um relatório](/pt/cookbook/marks-as-svg-over-pages)
+- [Mesmas marcas em páginas da direita à esquerda e verticais](/pt/cookbook/marks-on-rtl-and-vertical-pages)
+- [Destaques a partir de uma lista de intervalos](/pt/cookbook/highlights-from-ranges)

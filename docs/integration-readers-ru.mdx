@@ -3,13 +3,13 @@
 export const metadata = {
   title: 'Интеграция: приложения для чтения и другие просмотрщики',
   sidebarTitle: 'Приложения для чтения',
-  description: 'API интеграции в приложении для чтения, электронной читалке или учебной платформе: маркер, который захватывает слова целиком и сохраняет свои цвета от издания к изданию, заметки читателя на полях с тетрадью и те же пометки в собственном просмотрщике',
+  description: 'API интеграции в приложении для чтения, электронной читалке или учебной платформе: страницы, показанные для чтения, маркер, который захватывает слова целиком и сохраняет свои цвета от издания к изданию, заметки читателя на полях с тетрадью, место, где читатель остановился, и те же пометки в собственном просмотрщике',
   lang: 'ru',
-  lastUpdated: '2026-12-04',
-  readingTime: '9 мин',
-  order: 61,
+  lastUpdated: '2026-12-07',
+  readingTime: '8 мин',
+  order: 64,
   parent: 'integration',
-  plainSummary: "Эта страница для разработчиков приложений, в которых люди читают книгу. Она показывает, как читатель может выделять отрывки цветом и писать рядом с ними заметки. Пометки хранятся на устройстве читателя и находят свои слова, когда выходит исправленное издание. Те же инструменты работают и в готовом просмотрщике, и в просмотрщике, который приложение рисует само.",
+  plainSummary: "Эта страница для разработчиков приложений, в которых люди читают книгу. Она показывает, как читатель может выделять отрывки цветом и писать рядом с ними заметки. Пометки хранятся на устройстве читателя и находят свои слова, когда выходит исправленное издание. Приложение может и открыть книгу там, где читатель остановился. Те же инструменты работают и в готовом просмотрщике, и в просмотрщике, который приложение рисует само.",
 };
 
 # Приложения для чтения и другие просмотрщики
@@ -32,6 +32,10 @@ export const metadata = {
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <td>Читать страницы такими, какими их печатает книга, по одной или по две</td>
+      <td><code>trim</code>, <code>spread: 'facing'</code> и <code>zoom: 'fit-page'</code> просмотрщика</td>
+    </tr>
     <tr>
       <td>Выделить отрывок и получить слова целиком, даже если провёл мышью небрежно</td>
       <td>Событие <code>select</code> просмотрщика, <code>wordRangeAt</code></td>
@@ -56,12 +60,52 @@ export const metadata = {
       <td>Найти отрывок по списку пометок</td>
       <td><code>revealAnnotation</code></td>
     </tr>
+    <tr>
+      <td>Открыть книгу там, где остановился</td>
+      <td><code>scrollPosition</code> или якорь и <code>revealOffset</code></td>
+    </tr>
   </tbody>
 </table>
 
-Два примера ниже — основа двух «Рецептов», у каждого из которых есть
+Примеры ниже предполагают просмотрщик со свёрстанной главой, как в разделе
+[Быстрый старт](/ru/docs/integration-quick-start). Раздел [Загрузка
+книг](/ru/docs/integration-books) описывает, как довести книгу из хранилища
+приложения до этого места: пакет `.postext` или Markdown и настройки, его
+шрифты и рисунки, по одной главе за раз. Каждый параметр и каждое событие,
+которые здесь используются, есть в [Справочнике по
+просмотрщику](/ru/docs/integration-viewer-reference).
+
+Маркер и тетрадь — основа двух «Рецептов», у каждого из которых есть
 работающий CodePen: [маркер для читателя](/ru/cookbook/reader-highlighter)
 и [тетрадь читателя](/ru/cookbook/reader-notebook).
+
+## Страницы для чтения
+
+Читателю не нужны метки обреза, а книгу на широком экране лучше читать
+разворотами. Это делают три параметра просмотрщика:
+
+```js
+import { createViewer } from 'postext-viewer';
+
+const wide = matchMedia('(min-width: 900px)').matches;
+const view = createViewer(element, {
+  document: doc,
+  markdown,
+  trim: true,                           // страницы без вылетов и меток обреза
+  spread: wide ? 'facing' : 'none',     // развороты книги на широком экране
+  zoom: wide ? 'fit-page' : 'fit-width',
+  labels: appLabels,                    // язык приложения: имена, которые читают программы экранного доступа
+});
+```
+
+С `trim` координаты остаются координатами листа, поэтому диапазоны, пометки
+и якоря те же, что и без него. С разворотами Page Up и Page Down
+перелистывают по разворотам, а первая страница стоит одна на той стороне,
+с которой книга переплетена. Когда меняется ширина экрана, вызовите
+`view.setOptions({ spread })` и `view.setZoom(zoom)`: у масштаба свой
+вызов. В разделе [Просмотрщик
+страниц](/ru/docs/integration-viewer#размер-и-место) показано, как отвести
+просмотрщику место в макете приложения.
 
 ## Маркер
 
@@ -71,7 +115,6 @@ export const metadata = {
 
 ```js
 import { buildDocument, wordRangeAt } from 'postext';
-import { textAnchor, resolveAnchor } from 'postext/annotate';
 import { createViewer } from 'postext-viewer';
 
 const PENS = { yellow: '#f2c230', green: '#5cb85c', blue: '#4a90d9', pink: '#e26a9a' };
@@ -89,10 +132,9 @@ const snap = ({ start, end }) => {
     end: b && b.start < end && end < b.end ? b.end : end };
 };
 
-view.on('select', ({ range }) => {
-  if (!range || range.end <= range.start) return closeBar();
-  const same = pending?.range?.start === range.start && pending?.range?.end === range.end;
-  if (same) return; // выровненный диапазон, вернувшийся из setSelection
+view.on('select', ({ range, source }) => {
+  if (source === 'api') return; // собственный setSelection приложения вернулся обратно
+  if (!range) return closeBar(); // собственная панель приложения
   pending = { range: snap(range) };
   view.setSelection(pending.range);
   openBar(pending.range);
@@ -120,12 +162,14 @@ function pick(pen) {
   языка (включая китайский и японский), поэтому сохранённый диапазон никогда
   не начинается посреди слова.
 - **Не отвечайте на эхо.** `setSelection` снова вызывает `select` с
-  выровненным диапазоном. Без проверки обработчик предлагал бы панель
-  бесконечно.
+  выровненным диапазоном и `source: 'api'`. Без проверки обработчик
+  выравнивал бы диапазон и предлагал панель бесконечно. Та же проверка
+  пропускает `setSelection(null)` в `pick`.
 - **Цвета принадлежат приложению.** Пометка `highlight` принимает любой цвет
-  CSS и кладёт его полупрозрачной заливкой (35 %) поверх слов, так что текст
-  остаётся читаемым. Пометки — собственные данные приложения: просмотрщик не
-  хранит их список, и каждый вызов `setAnnotations` заменяет весь набор.
+  CSS и кладёт его полупрозрачной заливкой поверх слов (по умолчанию 35 %,
+  меняется через `marks: { highlightOpacity }`), так что текст остаётся
+  читаемым. Пометки — собственные данные приложения: просмотрщик не хранит
+  их список, и каждый вызов `setAnnotations` заменяет весь набор.
 
 ### Панель над словами
 
@@ -139,17 +183,18 @@ function placeBar(range) {
   const first = view.rangeRects(range)[0];
   const at = first && view.pageToClient(first.pageIndex,
     first.rect.x + first.rect.width / 2, first.rect.y);
-  if (!at) return closeBar(); // отрывок не лежит ни на одной видимой странице
+  if (!at) return closeBar(); // отрывок не лежит ни на одной странице
   Object.assign(bar.style, { left: `${at.x}px`, top: `${at.y - 10}px` });
 }
 view.on('zoomchange', () => pending && placeBar(currentRange()));
-view.element.addEventListener('scroll', () => pending && placeBar(currentRange()),
-  { capture: true, passive: true });
+view.on('scroll', () => pending && placeBar(currentRange()));
 ```
 
 С `position: fixed` и `translate(-50%, -100%)` панель стоит по центру над
 первой строкой отрывка и следует за ней, когда читатель прокручивает или
-меняет масштаб.
+меняет масштаб. Панель, которая должна оставаться внутри рамки
+просмотрщика, может прятаться, когда `at.y` выходит за пределы
+`view.element.getBoundingClientRect()`.
 
 ## Заметки на полях
 
@@ -161,7 +206,7 @@ view.element.addEventListener('scroll', () => pending && placeBar(currentRange()
 ```js
 const view = createViewer(element, {
   document: doc, markdown, zoom: 'fit-width',
-  marks: { noteSide: 'end' }, // все флажки на внешнем поле
+  marks: { noteSide: 'end' }, // все флажки на конечном поле
 });
 
 function render() {
@@ -169,21 +214,23 @@ function render() {
   view.setAnnotations(notes.map(({ id, range }, i) => ({
     id, kind: 'note', range, label: String(i + 1), color: '#0f766e',
   })));
-  renderNotebook(notes);
+  renderNotebook(notes); // собственный список приложения
 }
 
-view.on('select', ({ range }) => {
-  if (range && range.end > range.start) openCard({ range, mode: 'write' });
+view.on('select', ({ range, source }) => {
+  if (range && source !== 'api') openCard({ range, mode: 'write' }); // собственная карточка приложения
 });
 view.on('annotationclick', ({ id }) => openCard({ id, mode: 'read' }));
 ```
 
 Пометка `note` подкрашивает слова и рисует флажок на поле, ближайшем к её
 строке, соединённый со словами пунктирной выносной линией; `noteSide: 'end'`
-отправляет все флажки на конечное поле (правое в книге, которая читается
-слева направо). Флажки на одной высоте выстраиваются вниз по полю без
-перекрытий. Оставьте им место на поле в самом дизайне книги: странице с
-внешним полем 20 мм некуда поставить флажок.
+отправляет все флажки на конечное поле строки (правое в книге, которая
+читается слева направо), а `'start'` — на другое. Флажки на одной высоте
+выстраиваются вниз по полю без перекрытий. Оставьте им место на поле в
+самом дизайне книги: странице с узким внешним полем некуда поставить
+флажок. Подпись флажка набирается шрифтом `marks.fontFamily` (по умолчанию
+`system-ui, sans-serif`).
 
 Карточка размещается так же, как панель маркера, только под последним куском
 диапазона, а не над первым:
@@ -193,10 +240,16 @@ const last = view.rangeRects(range).at(-1);
 const at = view.pageToClient(last.pageIndex, last.rect.x, last.rect.y + last.rect.height);
 ```
 
-Каждая запись тетради — кнопка, которая вызывает `view.revealAnnotation(id)`
-и открывает карточку: просмотрщик прокручивает к словам заметки, на какой бы
-странице они ни были. Номер страницы для записи берётся из
-`view.rangeRects(range)[0].pageIndex`.
+Каждая запись тетради — кнопка, которая вызывает
+`view.revealAnnotation(id, { block: 'center' })` и открывает карточку:
+просмотрщик прокручивает слова заметки к середине вида, на какой бы
+странице они ни были. Номер страницы рядом с записью — собственная подпись
+страницы, которая во вступительной части может быть римской цифрой:
+
+```js
+const { pageIndex } = view.rangeRects(note.range)[0];
+const printed = doc.pages[pageIndex].pageLabel; // "iv", "37"
+```
 
 ## Как сохранить пометки
 
@@ -205,6 +258,8 @@ const at = view.pageToClient(last.pageIndex, last.rect.x, last.rect.y + last.rec
 смещения после правки сдвигаются. Храните якорь, а не голый диапазон:
 
 ```js
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+
 const save = (marks) => localStorage.setItem(key, JSON.stringify(
   marks.map(({ id, pen, range }) => ({ id, pen, anchor: textAnchor(markdown, range) }))));
 
@@ -217,24 +272,69 @@ const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) =
 });
 ```
 
-`textAnchor` запоминает диапазон, слова, которые он покрывал, и немного
-текста с каждой стороны. `resolveAnchor` ищет их в тексте, который есть у
-приложения сейчас:
+`textAnchor` запоминает диапазон, слова, которые он покрывал, и до 32
+символов текста с каждой стороны. `resolveAnchor` ищет их в тексте, который
+есть у приложения сейчас:
 
-- **`exact`**: то же место, те же слова. Обычный случай.
-- **`moved`**: слова найдены в другом месте по их контексту. Сохраните якорь
+- **exact**: то же место, те же слова. Обычный случай.
+- **moved**: слова найдены в другом месте по их контексту. Сохраните якорь
   заново, чтобы следующий поиск начинался с нового места.
-- **`ambiguous`**: слова встречаются больше одного раза, и контекст не
-  решает, какое из вхождений нужное. Покажите кандидатов и дайте читателю
-  выбрать или отложите пометку в сторону.
-- **`orphaned`**: слов больше нет. Не удаляйте заметку читателя молча;
-  покажите её отдельно вместе со словами, к которым она относилась («этот
-  отрывок убран в новом издании»).
+- **ambiguous**: слова встречаются больше одного раза, и контекст не
+  решает, какое из вхождений нужное. Ответ перечисляет `candidates`:
+  покажите их и дайте читателю выбрать или отложите пометку в сторону.
+- **orphaned**: слов больше нет. Не удаляйте заметку читателя молча;
+  покажите её отдельно вместе со словами, к которым она относилась
+  (`anchor.text`): «этот отрывок убран в новом издании».
 
 Якорь — обычный JSON, поэтому те же записи можно отправить на сервер
 приложения, чтобы они переходили за читателем с телефона на планшет.
 Ключом служат книга и файл главы; издание в ключ входить не должно, потому
-что якорь находит свои слова в любом издании.
+что якорь находит свои слова в любом издании. Подробности — в разделе
+[Якоря и правки](/ru/docs/integration-anchors), а что ещё хранить рядом с
+главами — в разделе [Загрузка
+книг](/ru/docs/integration-books#что-хранить).
+
+## Где читатель остановился
+
+В пределах одного издания достаточно `scrollPosition` просмотрщика: индекс
+страницы и доля этой страницы, одни и те же при любом масштабе и размере
+экрана.
+
+```js
+view.on('pagechange', () => {
+  localStorage.setItem(placeKey, JSON.stringify(view.scrollPosition));
+});
+
+const saved = JSON.parse(localStorage.getItem(placeKey) ?? 'null');
+if (saved) view.scrollPosition = saved; // { pageIndex, fraction }
+```
+
+`scrollPosition` можно задать сразу после `createViewer`: страницы
+размещаются внутри этого вызова. В другом издании индекс страницы уже не
+указывает на тот же текст. Тогда храните якорь текста в верхней части
+вида и показывайте его в новом издании:
+
+```js
+import { caretNear } from 'postext';
+import { textAnchor, resolveAnchor } from 'postext/annotate';
+
+function readingPlace() {
+  const { pageIndex, fraction } = view.scrollPosition;
+  const page = view.document.pages[pageIndex];
+  const hit = caretNear(view.document, pageIndex, page.width / 2,
+    Math.max(0, fraction) * page.height, { markdown });
+  return hit && textAnchor(markdown, { start: hit.offset, end: hit.offset });
+}
+
+const found = resolveAnchor(markdown, savedPlace);
+if (found.status === 'exact' || found.status === 'moved') {
+  view.revealOffset(found.start, { block: 'start' });
+}
+```
+
+`caretNear` отвечает местом в тексте, ближайшим к точке, даже если точка
+лежит на поле или на рисунке; пустой якорь находится снова по одному
+контексту.
 
 ## В собственном просмотрщике
 
@@ -252,6 +352,7 @@ const load = () => (JSON.parse(localStorage.getItem(key) ?? '[]')).flatMap((m) =
 import { layoutAnnotations, annotationsSvg, annotationAt } from 'postext/annotate';
 
 const shapes = layoutAnnotations(doc, marks, { fontFamily: 'Inter' });
+// Пометки одной страницы как SVG размером со страницу; каждая пометка — <g data-annotation="id">
 overlay.innerHTML = annotationsSvg(shapes, doc.pages[i], { pageIndex: i });
 ```
 
@@ -266,18 +367,34 @@ pageImage.addEventListener('pointerup', (e) => {
   const x = (e.clientX - r.left) * (doc.pages[i].width / r.width);
   const y = (e.clientY - r.top) * (doc.pages[i].height / r.height);
   const [id] = annotationAt(shapes, i, x, y); // верхняя пометка, если она есть
-  if (id) return openMark(id);
-  const hit = caretAt(doc, i, x, y); // иначе граница символа под указателем
-  if (hit) extendSelection(hit.offset);
+  if (id) return openMark(id);                 // собственная карточка приложения
+  const hit = caretAt(doc, i, x, y);           // иначе граница символа под указателем
+  if (hit) extendSelection(hit.offset);        // собственное выделение приложения
 });
 ```
 
-Выделение из двух смещений `caretAt` выравнивается через `wordRangeAt` и
-рисуется по `rangeRects`, как любой другой диапазон. В разделе [Текст на
+Такой перевод предполагает, что изображение показывает весь лист, как
+изображения страниц от `renderPage` и командной строки. Выделение из двух
+смещений `caretAt` выравнивается через `wordRangeAt` и рисуется по
+`rangeRects`, как любой другой диапазон. В разделе [Текст на
 странице](/ru/docs/integration-geometry) есть подробности о повёрнутых
 рамках и вертикальных страницах, а рецепт
 [Свой canvas](/ru/cookbook/own-canvas-page-view) строит так выделение и
-каретку.
+курсор. Раздел [Сервер и
+конвейеры](/ru/docs/integration-server#изображения-страниц-с-пометками)
+делает те же изображения страниц с пометками вне браузера.
+
+## Перед выпуском
+
+Приложение для чтения открывает много книг на многих устройствах. В разделе
+[Продакшен](/ru/docs/integration-production) сказано, что проверить: память
+рисуемого окна на телефоне ([Память](/ru/docs/integration-production#память)),
+подписи и направления письма для каждого языка каталога ([Языки и
+направления
+письма](/ru/docs/integration-production#языки-и-направления-письма)) и что
+делать, если страница показывается пустой или пометка ложится не на те
+слова ([Устранение
+неполадок](/ru/docs/integration-production#устранение-неполадок)).
 
 ## В «Рецептах»
 
@@ -290,20 +407,28 @@ pageImage.addEventListener('pointerup', (e) => {
   </thead>
   <tbody>
     <tr>
-      <td><a href="/ru/cookbook/reader-highlighter">Маркер для читателя</a></td>
+      <td><a href="/ru/cookbook/reader-highlighter">Маркер для читателя: отрывок и цвет</a></td>
       <td>Четыре цвета над выделением, выравнивание по словам, якоря в <code>localStorage</code>, список рядом со страницами</td>
     </tr>
     <tr>
-      <td><a href="/ru/cookbook/reader-notebook">Тетрадь читателя</a></td>
+      <td><a href="/ru/cookbook/reader-notebook">Тетрадь читателя: заметки к выделенным словам</a></td>
       <td>Заметки к выделению, флажки на полях, карточка, размещённая по координатам страницы, тетрадь</td>
     </tr>
     <tr>
-      <td><a href="/ru/cookbook/margin-notes-with-popovers">Заметки на полях и всплывающее окно</a></td>
+      <td><a href="/ru/cookbook/book-in-a-page-viewer">Книга в просмотрщике страниц: масштаб и переход</a></td>
+      <td>Собственная панель инструментов приложения с кнопками масштаба и счётчиком страниц</td>
+    </tr>
+    <tr>
+      <td><a href="/ru/cookbook/margin-notes-with-popovers">Заметки на полях и всплывающее окно по координатам</a></td>
       <td>Флажки и всплывающее окно под словами, для заметок, пришедших извне</td>
     </tr>
     <tr>
       <td><a href="/ru/cookbook/search-results-on-pages">Результаты поиска на свёрстанных страницах</a></td>
       <td>Каждое совпадение подкрашено, текущее в рамке, следующее и предыдущее</td>
+    </tr>
+    <tr>
+      <td><a href="/ru/cookbook/marks-on-rtl-and-vertical-pages">Те же пометки на страницах справа налево и вертикальных</a></td>
+      <td>Те же пометки на арабских и вертикальных японских страницах</td>
     </tr>
     <tr>
       <td><a href="/ru/cookbook/marks-as-svg-over-pages">Пометки в SVG поверх изображений страниц, для отчёта</a></td>
