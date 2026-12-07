@@ -5,7 +5,8 @@
 // the frame after the key is done, and the letter is painted a frame late.
 //   keysEditor.html?book=…&chapter=…&locale=…[&ahead=0][&lever=1][&where=start]
 // `where=start`: the keys go into the first paragraph of the chapter that
-// can take them, not into one of its middle page.
+// can take them, not into one of its middle page; `where=0.2`: into one of
+// the page a fifth of the way into the chapter.
 // `ahead=0`: every key waits for its layout (the editor's `ahead: false`).
 // `lever=1`: the keys go into a paragraph column balancing set a line
 // longer or shorter (#1824), and each key tells whether its paragraph was
@@ -27,7 +28,9 @@ const lever = query.get('lever') === '1';
 /** A place inside a paragraph of four lines or more that no column cuts,
  *  on the page nearest the middle of the chapter that has one. */
 function writtenOn(doc: VDTDocument): number {
-  const middle = query.get('where') === 'start' ? 0 : Math.floor(doc.pages.length / 2);
+  const where = query.get('where');
+  const share = Number(where);
+  const middle = where === 'start' ? 0 : Math.floor(doc.pages.length * (where && share >= 0 && share <= 1 ? share : 0.5));
   const order = doc.pages.map((_, i) => i).sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle));
   for (const pageIndex of order) {
     for (const block of wholeParagraphs(doc, pageIndex)) {

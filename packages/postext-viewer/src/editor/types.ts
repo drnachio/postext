@@ -39,10 +39,11 @@ export interface PageEditorOptions {
   /** False: every key waits for its layout. By default a key that leaves
    *  its paragraph on the same lines is laid out on the page's thread and
    *  shown at once (`createLayoutAhead` of `postext`), and the layout that
-   *  follows confirms it; so are Enter and the key that joins two
-   *  paragraphs, in their column or by a build of the whole chapter on
-   *  the page's thread when that build fits 14 ms (#1843). Any other key
-   *  is shown by that layout. */
+   *  follows confirms it. Enter, the key that joins two paragraphs (#1843)
+   *  and a key that adds or removes a line of its paragraph (#1846) are
+   *  laid out ahead too, in their column or by a build of the whole
+   *  chapter on the page's thread when that build fits 14 ms. Any other
+   *  key is shown by that layout. */
   ahead?: boolean;
   /** The viewer's options, but the document, the Markdown and `editable`,
    *  which are the editor's. */

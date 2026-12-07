@@ -10,7 +10,8 @@
 // book:file:locale` names one chapter for both, `--lever` has the page
 // editor type into a paragraph column balancing set a line longer or
 // shorter and tells those keys apart (#1824), `--start` has it type into
-// the chapter's first paragraph, `--composed` runs the documents of
+// the chapter's first paragraph and `--at 0.2` into one of the page a fifth
+// of the way in, `--composed` runs the documents of
 // composed pages in place of the chapters (a `book` that ends in
 // `.postext` is a bundle under the site's `public`, its `file` the
 // chapter's number from 0), `--writes change` has the page of the breaks
@@ -49,6 +50,9 @@ const breaksOnly = process.argv.includes('--breaks-only');
 const lettersOnly = process.argv.includes('--letters-only');
 const lever = process.argv.includes('--lever');
 const atStart = process.argv.includes('--start');
+/** `--at 0.2`: the letters go into a paragraph of the page that far into the chapter. */
+const lettersAt = process.argv.includes('--at') ? process.argv[process.argv.indexOf('--at') + 1] : '';
+const lettersWhere = atStart ? '&where=start' : lettersAt ? `&where=${lettersAt}` : '';
 const composed = process.argv.includes('--composed');
 const rest = arg('--rest', 0);
 const profileTo = process.argv.includes('--profile') ? process.argv[process.argv.indexOf('--profile') + 1] : '';
@@ -183,7 +187,7 @@ try {
       page.on('pageerror', (e) => { failed = true; console.log('page error:', e.message); });
       if (process.env.KEYS_DEBUG) { page.on('console', (m) => console.log('console:', m.text().slice(0, 400))); page.on('requestfailed', (r) => console.log('request failed:', r.url())); page.on('response', (r) => { if (r.status() >= 400) console.log('response', r.status(), r.url()); }); }
       await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
-      await page.goto(`${url}keys.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${compare ? '&compare=1' : ''}`, { waitUntil: 'networkidle0' });
+      await page.goto(`${url}keys.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${compare ? '&compare=1' : ''}${lettersWhere}`, { waitUntil: 'networkidle0' });
       await page.waitForFunction(() => window.ready === true, { timeout: Number(process.env.KEYS_READY_MS ?? 120_000) });
       return page;
     };
@@ -233,7 +237,7 @@ try {
       const edited = await browser.newPage();
       edited.on('pageerror', (e) => { failed = true; console.log('page error:', e.message); });
       await edited.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
-      await edited.goto(`${url}keysEditor.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${aheadOn ? '' : '&ahead=0'}${lever ? '&lever=1' : ''}${atStart ? '&where=start' : ''}`, { waitUntil: 'networkidle0' });
+      await edited.goto(`${url}keysEditor.html?book=${book}&chapter=${encodeURIComponent(chapter)}&locale=${locale}${aheadOn ? '' : '&ahead=0'}${lever ? '&lever=1' : ''}${lettersWhere}`, { waitUntil: 'networkidle0' });
       await edited.waitForFunction(() => window.ready === true, { timeout: 120_000 });
       const at = await edited.evaluate(() => window.keysEditor.target());
       await edited.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));

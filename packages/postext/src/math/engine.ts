@@ -61,6 +61,11 @@ export async function initMathEngine(): Promise<void> {
   return initPromise;
 }
 
+let unsetFormulas = 0;
+/** How many times a layout on this thread has set formulas as placeholder
+ *  boxes for want of the engine: a build that moved it set some (#1846). */
+export const formulasUnset = (): number => unsetFormulas;
+
 /**
  * Called when the layout sets a formula with no engine running, so it gets a
  * grey placeholder box. Warns once, and only when nobody asked for the
@@ -68,6 +73,7 @@ export async function initMathEngine(): Promise<void> {
  * `initMathEngine` in flight and expects the placeholders.
  */
 export function noteMathWithoutEngine(): void {
+  if (handle === null) unsetFormulas++;
   if (handle !== null || initPromise !== null || warnedWithoutEngine) return;
   warnedWithoutEngine = true;
   console.warn(

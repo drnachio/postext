@@ -26,18 +26,22 @@
 // did before (`linesAsked`): the key that lets it take the line, or no
 // longer take it, is the key on which the build moves a lever.
 //
-// Anything else waits for the build, which is the layout in every case.
+// A letter its paragraph cannot take in place (it adds or removes a line,
+// a lever may move, a column would end otherwise) is laid out by a build
+// of the whole chapter on this thread, as Enter and the join are, when
+// that build fits the budget (#1846, `whole.ts`). Anything else waits for
+// the build, which is the layout in every case.
 import type { LayoutContinuation, PostextConfig, PostextContent } from '../types.js';
-import type { BoundingBox, VDTBlock, VDTDocument, VDTLine, VDTPage } from '../vdt.js';
+import type { BoundingBox, VDTBlock, VDTDocument, VDTLine } from '../vdt.js';
 import { flowRectToPage } from '../vdt.js';
 import { buildDocument, continuationAfter } from '../pipeline/index.js';
 import { withLooseParagraphs, withLooseProbe } from '../pipeline/build/passHelpers.js';
-import { collectColumnGaps } from '../pipeline/columns/columnBalancing/columnGaps.js';
 import { createMeasurementCache, type MeasurementCache } from '../measure/index.js';
 import { extractFrontmatter } from '../parse/frontmatter.js';
 import { parseMarkdown } from '../parse/index.js';
 import { alike, near } from './alike.js';
 import { withPlacesMoved } from './places.js';
+import { NO_LINES, linesAsked, sameLever, type Lever } from './levers.js';
 import { layOutBreak, mayStayInColumn, type BreakDeps } from './breaks.js';
 import { BUDGET, WholeBuild } from './whole.js';
 import type { LayoutAhead, LayoutAheadOptions, LayoutAheadPaint, LayoutAheadRefusal, LayoutAheadResult, SourceEdit } from './types.js';
@@ -83,84 +87,7 @@ interface Alone {
   took: ReadonlyMap<number, boolean>;
 }
 
-/** The line a balancing lever gave a paragraph or took from it
- *  (`VDTBalancing.extraLines`), and whether it took it with no tracking. */
-interface Lever {
-  lines: number;
-  untracked: boolean;
-}
-
-/** The lever of `part`'s paragraph and of `other`'s is the same one. */
-const sameLever = (part: VDTBlock, other: VDTBlock): boolean =>
-  part.balancing?.extraLines === other.balancing?.extraLines && near(part.balancing?.tracking ?? 0, other.balancing?.tracking ?? 0);
-
 export const refuse = (refused: LayoutAheadRefusal): LayoutAheadResult => ({ document: null, refused });
-
-/**
- * The lines the build may ask of `part`, a paragraph no lever was used on
- * (#1824): one more (1), and one fewer (-1) with `fillShortColumns`; none
- * where no lever asks.
- *
- * Column balancing offers a line to the paragraphs that stand whole in a
- * column that ends short, and keeps it on the first that takes it
- * (`proposeBalanceLines`, `measureLooseParagraph`). All it reads of a
- * paragraph is how many lines it has, as it is and with the line asked of
- * it. A key that leaves it on its lines changes the first of those for no
- * pass; where the second is the same too, every pass of the build decides
- * as it did, and the levers stay where they were. Where it is not (the
- * paragraph can take the line now, or no longer can), the build may bring
- * the lever here or take it elsewhere, which a paragraph laid out alone
- * does not tell: the caller asks both and waits for the build when they
- * differ.
- *
- * A column was offered levers if it ends short with this paragraph among
- * those it offers the line to (`collectColumnGaps`), or if a lever was
- * used on its page or on a page before it: what closed the column's gap
- * may be a line an earlier column passed on. A box moved down into the
- * room under its foot where it closes a column (`trailingCallout`) is not
- * one: it passes no line on, and a column whose box takes its room offers
- * its paragraphs no line (`takeBoxRoom` comes before them in either
- * `closingBox` order). Nor is one in a column after the paragraph's on
- * its page, where the columns share nothing but the page (no float, no
- * band cut level, no box across them): a later column passes no line
- * back. #1842: a box closing the chapter's last page had every paragraph
- * of the chapter asked, on every key, and a heading set lower in the
- * column beside, every paragraph of the column before it.
- */
-function linesAsked(document: VDTDocument, part: VDTBlock): readonly number[] {
-  const balancing = document.config?.headings?.balancing;
-  if (!balancing?.enabled || !balancing.looseParagraphs || !document.config.bodyText?.optimalLineBreaking) return NO_LINES;
-  if (part.type !== 'paragraph' || part.containerId !== undefined || part.lines.length < 2) return NO_LINES;
-  if (!document.pages[part.pageIndex]?.columns[part.columnIndex]?.blocks.includes(part)) return NO_LINES;
-  const asked = balancing.fillShortColumns ? LONGER_OR_SHORTER : LONGER;
-  for (let p = 0; p <= part.pageIndex; p++) {
-    const page = document.pages[p]!;
-    const last = p === part.pageIndex && columnsApart(page) ? part.columnIndex : Infinity;
-    if (page.floats?.some(levelled) || page.columns.some((c, i) => i <= last && c.blocks.some(levelled))) return asked;
-  }
-  const gap = collectColumnGaps(document, NO_PAGES).find((g) => g.pageIndex === part.pageIndex && g.columnIndex === part.columnIndex);
-  return gap !== undefined && gap.gapLines > 0 && gap.candidates.some((c) => c.kind === 'looseParagraph' && c.contentIndex === part.contentIndex) ? asked : NO_LINES;
-}
-
-/** Whether a lever used on `b` may have closed a column's gap (see
- *  {@link linesAsked}): any but a box moved down where it closes its
- *  column. */
-function levelled(b: VDTBlock): boolean {
-  const levers = b.balancing?.levers;
-  return levers !== undefined && !(levers.length > 0 && levers.every((lever) => lever === 'trailingCallout'));
-}
-
-/** Whether the text columns of `page` share nothing but the page: no
- *  float over them, no band cut level, no column but a text column. What
- *  is set in one of them then decides nothing of a column before it. */
-function columnsApart(page: VDTPage): boolean {
-  return !page.floats?.length && page.columns.every((c) => (c.kind ?? 'text') === 'text' && c.band === undefined && !c.bandCapped && !c.trailingCap);
-}
-
-const NO_PAGES: ReadonlySet<number> = new Set();
-const NO_LINES: readonly number[] = [];
-const LONGER: readonly number[] = [1];
-const LONGER_OR_SHORTER: readonly number[] = [1, -1];
 
 /** The blocks of the paragraph that begins with `doc.blocks[i]`: itself
  *  and, when a column or a page cuts it, its continuations, which carry
@@ -192,6 +119,40 @@ function paragraphAt(doc: VDTDocument, start: number, end: number): Paragraph | 
 }
 
 export const CONTINUED = /-cont-\d+$/;
+
+/** A letter's paragraph by the document alone: the lever it is laid out
+ *  alone with, or why it cannot be (`refused`). */
+type Standing =
+  | { paragraph: Paragraph; lever?: Lever; refused?: LayoutAheadRefusal }
+  | { paragraph?: undefined; lever?: undefined; refused: LayoutAheadRefusal };
+
+/** The paragraph the text from `start` to `end` lies in, with the lever it
+ *  is laid out alone with; and why, by the document alone, it cannot be
+ *  laid out alone, when it cannot. */
+function standingOf(document: VDTDocument, start: number, end: number): Standing {
+  const paragraph = paragraphAt(document, start, end);
+  if (!paragraph) return { refused: 'paragraph' };
+  const { parts } = paragraph;
+  // A paragraph a lever set a line longer or shorter stands whole in its
+  // column: laid out alone with the same lever.
+  const levered = parts[0]!.balancing;
+  const lever: Lever | undefined = levered?.extraLines ? { lines: levered.extraLines, untracked: levered.extraLines < 0 && !levered.tracking } : undefined;
+  if (lever && parts.length > 1) return { paragraph, refused: 'lever' };
+  for (const part of parts) {
+    if (!lever && (part.balancing?.extraLines || part.balancing?.tracking)) return { paragraph, refused: 'lever' };
+    // In a column of its page, or in a box set outside the columns.
+    const page = document.pages[part.pageIndex];
+    if (part.turn || !page || !(page.columns[part.columnIndex]?.blocks.includes(part) || page.floats?.includes(part))) return { paragraph, refused: 'paragraph' };
+    // On a composed page (#1824): the page keeps a key of what it was laid
+    // out from (`composed.layoutKey`), its text among it, and may hold the
+    // paragraph a second time (the copy a facing frame shows). A slice
+    // gives neither, so what it gave differed from the build on every key;
+    // and where the frame sets the paragraph round what it holds, building
+    // the slice to learn it was 4 ms of every key.
+    if (page.composed) return { paragraph, refused: 'alone' };
+  }
+  return lever ? { paragraph, lever } : { paragraph };
+}
 
 /** The most text taken before a paragraph for what it decides of it (a
  *  box, the items of its list): more than this and the paragraph is laid
@@ -377,8 +338,42 @@ class Ahead implements LayoutAhead {
     // cannot take by what the document shows: it waits for the worker as
     // soon as it would without a forecast.
     const breaks = text.includes('\n') || markdown.slice(start, end).includes('\n');
-    if (breaks && this.whole && !this.whole.fits(document.pages.length) && !mayStayInColumn(document, markdown, edit)) return 'budget';
-    return undefined;
+    if (breaks) return this.whole && !this.whole.fits(document.pages.length, markdown) && !mayStayInColumn(document, markdown, edit) ? 'budget' : undefined;
+    // A letter whose paragraph the document shows cannot be laid out alone
+    // (#1846): a lever is on it, or it stands where no slice reaches. One
+    // for a lever goes to the whole build, when that fits.
+    if (start === end && text === '') return undefined;
+    const { refused } = this.standing(document, start, end);
+    if (refused !== 'lever' || !this.whole) return refused;
+    return this.whole.fits(document.pages.length, markdown) ? undefined : 'budget';
+  }
+
+  /** The last paragraph `standing` read, by the document and the edit's
+   *  range: `declines` and `edit` ask it of the same key. */
+  private stood: { document: VDTDocument; start: number; end: number; answer: Standing } | undefined;
+
+  /** {@link standingOf}, read once per key. */
+  private standing(document: VDTDocument, start: number, end: number): Standing {
+    const kept = this.stood;
+    if (kept && kept.document === document && kept.start === start && kept.end === end) return kept.answer;
+    const answer = standingOf(document, start, end);
+    this.stood = { document, start, end, answer };
+    return answer;
+  }
+
+  /** A letter its paragraph cannot take in place (`lines`, `lever`,
+   *  `column`), laid out by the whole build when that fits the budget, as
+   *  Enter and the join are (#1846): `budget` when it does not. The
+   *  paragraph path comes first, and a letter that keeps its lines never
+   *  gets here. */
+  private wholeFor(document: VDTDocument, markdown: string, edit: SourceEdit, paragraph: Paragraph, refused: LayoutAheadRefusal): LayoutAheadResult {
+    if (!this.whole || (edit.start === edit.end && edit.text === '')) return refuse(refused);
+    const built = this.whole.layOut(document, markdown, edit);
+    if (typeof built === 'string') return refuse(built);
+    // The keys after this one fall in the same paragraph, in this text: its
+    // slice begins where it did.
+    if (this.slice?.start === paragraph.start && this.slice.markdown === markdown) this.slice.markdown = built.markdown;
+    return { ...built, whole: true };
   }
 
   edit(document: VDTDocument, markdown: string, edit: SourceEdit): LayoutAheadResult {
@@ -397,27 +392,13 @@ class Ahead implements LayoutAhead {
     // Where the caret was put, while the host is idle: what a whole build
     // takes is measured, so that the first Enter knows whether it fits.
     if (start === end && text === '') this.whole?.ready(document, markdown);
-    const paragraph = paragraphAt(document, start, end);
-    if (!paragraph) return refuse('paragraph');
+    const stood = this.standing(document, start, end);
+    if (!stood.paragraph) return refuse(stood.refused);
+    const { paragraph, lever } = stood;
+    // What its paragraph cannot take in place, the whole build may.
+    const fallBack = (refused: LayoutAheadRefusal): LayoutAheadResult => this.wholeFor(document, markdown, edit, paragraph, refused);
+    if (stood.refused) return stood.refused === 'lever' ? fallBack('lever') : refuse(stood.refused);
     const { parts } = paragraph;
-    // A paragraph a lever set a line longer or shorter stands whole in
-    // its column: laid out alone with the same lever.
-    const levered = parts[0]!.balancing;
-    const lever: Lever | undefined = levered?.extraLines ? { lines: levered.extraLines, untracked: levered.extraLines < 0 && !levered.tracking } : undefined;
-    if (lever && parts.length > 1) return refuse('lever');
-    for (const part of parts) {
-      if (!lever && (part.balancing?.extraLines || part.balancing?.tracking)) return refuse('lever');
-      // In a column of its page, or in a box set outside the columns.
-      const page = document.pages[part.pageIndex];
-      if (part.turn || !page || !(page.columns[part.columnIndex]?.blocks.includes(part) || page.floats?.includes(part))) return refuse('paragraph');
-      // On a composed page (#1824): the page keeps a key of what it was
-      // laid out from (`composed.layoutKey`), its text among it, and may
-      // hold the paragraph a second time (the copy a facing frame shows).
-      // A slice gives neither, so what it gave differed from the build on
-      // every key; and where the frame sets the paragraph round what it
-      // holds, building the slice to learn it was 4 ms of every key.
-      if (page.composed) return refuse('alone');
-    }
     const slice = this.sliceFor(markdown, body, paragraph);
     if (!slice) return refuse('alone');
     const { from } = slice;
@@ -430,7 +411,7 @@ class Ahead implements LayoutAhead {
     // The paragraph as it was, alone: the lines the document has.
     const was = this.alone(markdown, head, from, paragraph.start, paragraph.end, slice.carried, lever, asked);
     if (!was) return refuse('alone');
-    if (lever && !sameLever(was.first, parts[0]!)) return refuse('lever');
+    if (lever && !sameLever(was.first, parts[0]!)) return fallBack('lever');
     const old = parts.flatMap((part) => part.lines.map((line) => ({ line, x: part.bbox.x })));
     // (A paragraph whose page takes its measure from the styled heading
     // that opens its section, a colophon or a page of credits, comes out
@@ -454,19 +435,19 @@ class Ahead implements LayoutAhead {
     const now = this.alone(after, head, from, paragraph.start, paragraph.end + delta, slice.carried, lever, asked);
     if (!now || now.before !== was.before || !alike(now.first, was.first, PLACE_OR_TEXT)) return refuse('structure');
     // The lever no longer gains its line.
-    if (lever && now.first.balancing?.extraLines !== lever.lines) return refuse('lever');
-    if (now.lines.length !== old.length) return refuse('lines');
+    if (lever && now.first.balancing?.extraLines !== lever.lines) return fallBack('lever');
+    if (now.lines.length !== old.length) return fallBack('lines');
     // Where the build may ask a line of the paragraph, it takes it after
     // the edit as it did before, or not as it did not.
     // (With no answer, the probe did not reach the paragraph: the key waits.)
-    if (asked.some((lines) => !was.took.has(lines) || was.took.get(lines) !== now.took.get(lines))) return refuse('lever');
+    if (asked.some((lines) => !was.took.has(lines) || was.took.get(lines) !== now.took.get(lines))) return fallBack('lever');
     // The new lines, at the places of the old ones.
     const moved = now.lines.map(({ line }) => withPlacesMoved(line, 0, shift, new Map()));
     const lines: VDTLine[] = [];
     for (let i = 0; i < old.length; i++) {
       const a = now.lines[i]!;
       const b = old[i]!;
-      if (!near(a.line.bbox.height, b.line.bbox.height) || !near(a.line.baseline - a.line.bbox.y, b.line.baseline - b.line.bbox.y)) return refuse('lines');
+      if (!near(a.line.bbox.height, b.line.bbox.height) || !near(a.line.baseline - a.line.bbox.y, b.line.baseline - b.line.bbox.y)) return fallBack('lines');
       lines.push({ ...moved[i]!, bbox: { x: b.x + (a.line.bbox.x - a.x), y: b.line.bbox.y, width: a.line.bbox.width, height: b.line.bbox.height }, baseline: b.line.baseline });
     }
     const sourceMap = now.first.sourceMap ? now.first.sourceMap.map((n) => n + shift) : undefined;
@@ -479,8 +460,8 @@ class Ahead implements LayoutAhead {
       at += part.lines.length;
       // The line a column ends on ends as it did, and the notes called in
       // the column are the same ones.
-      if (p < parts.length - 1 && own[own.length - 1]!.hyphenated !== part.lines[part.lines.length - 1]!.hyphenated) return refuse('column');
-      if (parts.length > 1 && notesOf(own) !== notesOf(part.lines)) return refuse('column');
+      if (p < parts.length - 1 && own[own.length - 1]!.hyphenated !== part.lines[part.lines.length - 1]!.hyphenated) return fallBack('column');
+      if (parts.length > 1 && notesOf(own) !== notesOf(part.lines)) return fallBack('column');
       const next: VDTBlock = { ...part, lines: own, sourceStart: own[0]!.sourceStart, sourceEnd: own[own.length - 1]!.sourceEnd, ...(sourceMap ? { sourceMap } : {}) };
       // The tracking that gains the line now.
       if (lever) next.balancing = { ...part.balancing!, tracking: now.first.balancing!.tracking };

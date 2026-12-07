@@ -37,9 +37,11 @@ let shown = { doc: await build(text), md: text };
 const ahead = createLayoutAhead({ content: { resources, editing: true }, config });
 
 /** A paragraph of four lines or more that no column cuts, on the page
- *  nearest the middle of the chapter that has one: where the keys go. */
+ *  nearest the middle of the chapter that has one (or nearest the share
+ *  of its pages `?where=0.2` names): where the keys go. */
 function writtenOn(doc: VDTDocument): { pageIndex: number; offset: number } {
-  const middle = Math.floor(doc.pages.length / 2);
+  const share = Number(query.get('where'));
+  const middle = Math.floor(doc.pages.length * (share >= 0 && share <= 1 && query.get('where') ? share : 0.5));
   const order = doc.pages.map((_, i) => i).sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle));
   for (const pageIndex of order) {
     for (const block of wholeParagraphs(doc, pageIndex)) {
@@ -74,6 +76,20 @@ paintWhole(shown.doc);
 /** Where the keys go: the place chosen when the page opened, which the
  *  keys typed so far in each run leave where it is (they go after it). */
 const place = (): number => written.offset;
+
+/** Where the caret stands after the last key. */
+let caret = written.offset;
+
+/** The caret's paragraph readied while nothing else is asked of the page,
+ *  as the page editor does after each layout (#1824): it also times the
+ *  whole build that keys their paragraph cannot take go to (#1843, #1846). */
+function ready(): void {
+  const run = () => {
+    if (!busy && shown.md === text) ahead.edit(shown.doc, text, { start: caret, end: caret, text: '' });
+  };
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 500 });
+  else setTimeout(run, 30);
+}
 
 interface Key { aheadMs: number; paintMs: number; toPaintMs: number; toFrameMs: number; refused?: string }
 const keys: Key[] = [];
@@ -140,12 +156,14 @@ async function pump(): Promise<void> {
   } finally {
     busy = false;
   }
+  ready();
 }
 
 /** A key: `removed` characters before `at` taken out, `typed` put in. */
 function press(at: number, typed: string, removed = 0): void {
   const t0 = performance.now();
   const edit = { start: at - removed, end: at, text: typed };
+  caret = edit.start + typed.length;
   const key: Key = { aheadMs: 0, paintMs: 0, toPaintMs: 0, toFrameMs: 0 };
   keys.push(key);
   const result = shown.md === text ? ahead.edit(shown.doc, text, edit) : undefined;
@@ -179,6 +197,12 @@ const SENTENCE = 'the keeper of the light went down to the quay before the tide 
 /** Type `count` characters at `perSecond`, then say what each key cost. */
 async function type(count: number, perSecond: number) {
   await idle();
+  // The hand goes to the keys: the caret's paragraph readied, and the
+  // whole build timed, while the page is idle.
+  for (let i = 0; i < 3; i++) {
+    ahead.edit(shown.doc, text, { start: place(), end: place(), text: '' });
+    await frame();
+  }
   keys.length = 0;
   builds.length = 0;
   const from = place();
