@@ -16,7 +16,8 @@
  * is fixed only within the run.
  *
  * A caller that goes on to move the result (the frame's commit shifts it
- * to the page) gets a private deep copy; a caller that only reads it (the
+ * to the page) gets a private deep copy, the segments of its lines shared
+ * (nothing writes to a laid-out segment); a caller that only reads it (the
  * splitting probes) gets the stored one. The copy keeps what the layout
  * keeps by identity (the designed headings of boxes, the end indent of a
  * block) and a layout that holds anything the copy cannot reproduce (a
@@ -119,10 +120,47 @@ function copyData(value: unknown, seen: Map<object, object>): unknown {
   const out: Record<string, unknown> = proto === null ? Object.create(null) : {};
   seen.set(value, out);
   const src = value as Record<string, unknown>;
-  for (const key in src) out[key] = copyData(src[key], seen);
+  const line = 'segments' in src && 'bbox' in src;
+  for (const key in src) out[key] = line && key === 'segments' ? shareSegments(src[key], seen) : copyData(src[key], seen);
   if ('lines' in src && 'bbox' in src) {
     copyBlockEndIndent(value as VDTBlock, out as unknown as VDTBlock);
     copyDesignedBoxHeading(value as VDTBlock, out as unknown as VDTBlock);
+  }
+  return out;
+}
+
+/**
+ * A line's list of segments, copied, the segments in it shared (#1847):
+ * nothing writes to a segment once its line is laid out (the measurement
+ * cache shares its own segments with every copy it hands out on the same
+ * terms, #1609), and they are most of what a layout holds (about four in
+ * five objects on a composed magazine page). A caller may still put
+ * another segment in the list. Under the test setup they are frozen, so a
+ * write to one throws there.
+ */
+function shareSegments(value: unknown, seen: Map<object, object>): unknown {
+  if (!Array.isArray(value)) return copyData(value, seen);
+  const known = seen.get(value);
+  if (known) return known;
+  const out: unknown[] = new Array(value.length);
+  seen.set(value, out);
+  const freeze = (globalThis as { __postextFreezeMeasured?: boolean }).__postextFreezeMeasured === true;
+  for (let i = 0; i < value.length; i++) {
+    const seg: unknown = value[i];
+    if (seg === null || typeof seg !== 'object') {
+      out[i] = seg;
+      continue;
+    }
+    // A segment something else in the layout refers to stays the one
+    // object there too.
+    const copied = seen.get(seg);
+    if (copied) {
+      out[i] = copied;
+      continue;
+    }
+    seen.set(seg, seg);
+    if (freeze) Object.freeze(seg);
+    out[i] = seg;
   }
   return out;
 }
