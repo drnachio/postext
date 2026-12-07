@@ -6,7 +6,7 @@ export const metadata = {
   description: 'El editor de páginas de postext-viewer para los sistemas que guardan Markdown: createPageEditor con sus opciones, eventos y métodos, el componente PageEditor de React, el historial de deshacer (createHistory, groupOf), las teclas maquetadas por adelantado (createLayoutAhead, ahead, las áreas de pintado de setDocument), guardar en change y escribir en la página en layout, los capítulos de un libro y los tiempos medidos',
   lang: 'es',
   lastUpdated: '2026-12-07',
-  readingTime: '17 min',
+  readingTime: '18 min',
   order: 66,
   parent: 'integration',
   plainSummary: "Esta página es para desarrolladores. Describe un editor ya hecho con el que se escribe en las páginas de un libro dentro de otro programa. El programa le da el texto de un capítulo y su diseño, y recibe el texto nuevo después de cada tecla para guardarlo donde guarda sus documentos. El editor también deshace y rehace los cambios, y muestra la mayoría de las letras en la página antes del siguiente fotograma de la pantalla. La página termina con los tiempos medidos para cada tipo de tecla.",
@@ -498,6 +498,19 @@ que se muestran, así que la maquetación del mismo texto en el worker no
 pinta nada. Un pegado o un soltar se maquetan por adelantado de la misma
 manera.
 
+Una letra que su párrafo no puede asumir en su sitio va a la misma
+compilación entera, con el mismo presupuesto: la que añade o quita una línea
+(una palabra pasa a la línea siguiente, o vuelve), la que está en un párrafo
+cuya columna una palanca de equilibrado puede igualar de otra manera, y la
+que haría terminar de otra forma la última línea de una columna. Siempre se
+prueba antes el párrafo, así que una letra que conserva sus líneas cuesta lo
+que costaba. Una compilación entera compone el texto como lo hace el worker,
+o no se hace: el worker arranca el motor de fórmulas y el grabador de música
+antes de un capítulo que los necesita, y la previsión los arranca en el hilo
+de la página la primera vez que una compilación ahí compondría una fórmula o
+una partitura sin ellos. Hasta que funcionan, una tecla que necesita una
+compilación entera espera al worker.
+
 Una tecla espera al worker:
 
 - mientras las páginas van por detrás del texto, se maqueta un diseño nuevo o
@@ -522,7 +535,7 @@ Una tecla espera al worker:
     </tr>
     <tr>
       <td><code>'lever'</code></td>
-      <td>Está en un párrafo compuesto con una línea más o una menos para igualar su columna, y ese párrafo, maquetado solo, no sale como lo tiene el documento, o tras la edición ya no gana o pierde la línea; o está en otro párrafo y cambia si ese párrafo puede tomar la línea que su columna puede pedirle. La compilación puede mover una palanca de equilibrado, así que la tecla la espera</td>
+      <td>Está en un párrafo compuesto con una línea más o una menos para igualar su columna, y ese párrafo, maquetado solo, no sale como lo tiene el documento, o tras la edición ya no gana o pierde la línea; o está en otro párrafo y cambia si ese párrafo puede tomar la línea que su columna puede pedirle. La compilación puede mover una palanca de equilibrado. Solo se da cuando no se hace ninguna compilación entera (<code>budget: 0</code>)</td>
     </tr>
     <tr>
       <td><code>'alone'</code></td>
@@ -534,11 +547,11 @@ Una tecla espera al worker:
     </tr>
     <tr>
       <td><code>'lines'</code></td>
-      <td>Da al párrafo más o menos líneas, o líneas de otra altura</td>
+      <td>Da al párrafo más o menos líneas, o líneas de otra altura, cuando no se hace ninguna compilación entera</td>
     </tr>
     <tr>
       <td><code>'column'</code></td>
-      <td>Cambia cómo termina una línea que cierra una columna, o lleva la llamada de una nota a otra columna</td>
+      <td>Cambia cómo termina una línea que cierra una columna, o lleva la llamada de una nota a otra columna, cuando no se hace ninguna compilación entera</td>
     </tr>
     <tr>
       <td><code>'pages'</code></td>
@@ -546,15 +559,16 @@ Una tecla espera al worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>Es Intro o una unión que su columna no puede asumir, en un capítulo del que no se sabe si su compilación entera cabe en el presupuesto: aún no se ha cronometrado ninguna, o las últimas, multiplicadas por las páginas del capítulo, tardan más</td>
+      <td>Es Intro o una unión que su columna no puede asumir, o una letra que su párrafo no puede asumir, en un capítulo del que no se sabe si su compilación entera cabe en el presupuesto (aún no se ha cronometrado ninguna, o las últimas, multiplicadas por las páginas del capítulo, tardan más), o cuyas fórmulas o partituras aún no puede componer el hilo de la página</td>
     </tr>
   </tbody>
 </table>
 
-Intro y una unión que su columna no puede asumir se compilan enteros cuando
-esa compilación cabe en el presupuesto, así que su razón es `'budget'`
-cuando no cabe, y la de la columna solo cuando no se hace ninguna
-compilación entera.
+Intro y una unión que su columna no puede asumir, y una letra que su
+párrafo no puede asumir, se compilan enteros cuando esa compilación cabe en
+el presupuesto, así que su razón es `'budget'` cuando no cabe, y la de la
+columna o la del párrafo solo cuando no se hace ninguna compilación
+entera.
 
 La rotulación de los cómics y las celdas de las tablas tampoco se maquetan
 por adelantado.
@@ -609,9 +623,10 @@ viewer.on('edit', async (e) => {
 `createLayoutAhead({ content, config, cache, budget })` recibe el contenido
 que se da a la compilación salvo su Markdown (los recursos, la continuación,
 la maquetación de edición) y el diseño; crea uno nuevo cuando cambia
-cualquiera de los dos. `budget` es el tiempo, en milisegundos, que Intro y
-una unión pueden dedicar a compilar el capítulo entero en el hilo de la
-página (14 por defecto; con 0, nunca). Bájalo en un dispositivo lento, o
+cualquiera de los dos. `budget` es el tiempo, en milisegundos, que Intro,
+una unión y una letra que cambia las líneas de su párrafo pueden dedicar a
+compilar el capítulo entero en el hilo de la página (14 por defecto; con 0,
+nunca). Bájalo en un dispositivo lento, o
 donde la página web tenga otro trabajo en el fotograma de una tecla. Las
 primeras compilaciones enteras se cronometran cuando una edición que no
 cambia nada prepara el párrafo del cursor, así que haz esa llamada mientras
@@ -776,6 +791,14 @@ Medidos en Chrome 158 en un Apple M4, con las comprobaciones del repositorio
       <td>36,9 ms y 40,1 ms de mediana (38,2 y 38,0 sin previsión)</td>
     </tr>
     <tr>
+      <td>El editor de páginas, de una tecla a las páginas pintadas, 60 caracteres tecleados en un párrafo a mitad del capítulo de 7 páginas y en otro a una quinta parte de su comienzo, con las teclas que añaden o quitan una línea maquetadas por una compilación entera (59 y 58 de 60 maquetadas por adelantado; 58 y 57 cuando esas teclas esperaban al worker)</td>
+      <td>5,4 ms y 7,2 ms de mediana, 15,4 ms y 18,4 ms en el percentil 95 (5,9 y 6,9, 16,3 y 29,9 cuando esas teclas esperaban)</td>
+    </tr>
+    <tr>
+      <td>Lo mismo en un capítulo de 3 páginas de la guía maquetado en páginas compuestas (60 de 60 maquetadas por adelantado en los dos lugares; 57 cuando esas teclas esperaban)</td>
+      <td>7,2 ms y 6,0 ms de mediana, 19,9 ms y 18,5 ms en el percentil 95 (7,2 y 7,6, 21,0 y 20,6 cuando esas teclas esperaban)</td>
+    </tr>
+    <tr>
       <td>El editor de páginas, de una tecla al fotograma que muestra su letra, en un capítulo de 27 páginas: las teclas maquetadas por adelantado (194 de 200)</td>
       <td>8,3 ms de mediana, 15,9 ms en el percentil 95</td>
     </tr>
@@ -801,11 +824,11 @@ ningún fotograma mostró el cursor lejos de la última letra tecleada.
 Los capítulos son capítulos de los libros de muestra y de la guía: el de 27
 páginas es uno del *Sueño en el pabellón rojo* en inglés, los de 4 y 6
 páginas son de la edición española de *Señales 2020*, el de 5 páginas es el
-primero de la guía y el de 7 páginas es su capítulo sobre la composición de
-la línea (el de 39 páginas es ese texto cinco veces seguidas). Las páginas
-compuestas son el reportaje de revista del Recetario repartido en marcos.
-`node e2e/keys.mjs` en `packages/postext-viewer` vuelve a tomar las medidas
-de las teclas.
+primero de la guía, el de 7 páginas es su capítulo sobre la composición de la
+línea y el de 3 páginas su capítulo sobre las páginas compuestas (el de 39
+páginas es ese texto cinco veces seguidas). Las páginas compuestas son el
+reportaje de revista del Recetario repartido en marcos. `node e2e/keys.mjs`
+en `packages/postext-viewer` vuelve a tomar las medidas de las teclas.
 
 Un sistema que aplica las ediciones él mismo tiene una maquetación del
 capítulo entre una tecla y su letra: uno o dos fotogramas a 60 Hz en un
@@ -813,10 +836,13 @@ capítulo de longitud corriente, más en uno muy largo. El editor de páginas
 acorta ese tiempo para las teclas que dejan su párrafo en las mismas líneas,
 que son la mayoría. Maqueta el párrafo en el hilo de la página con
 `createLayoutAhead`, de `postext`, pinta su zona y deja que la maquetación
-del worker lo confirme. Una tecla que añade o quita una línea, y una tecla
-en un encabezado, esperan al worker. Un párrafo que el motor compuso con una
-línea más o una menos para igualar su columna se maqueta por adelantado con
-esa línea, y espera al worker cuando deja de tenerla. En los dos casos,
+del worker lo confirme. Un párrafo que el motor compuso con una línea más o
+una menos para igualar su columna se maqueta por adelantado con esa línea.
+Una tecla que añade o quita una línea, o a la que una columna igualada puede
+responder de otra manera, se maqueta con una compilación del capítulo entero
+en el hilo de la página cuando esa compilación cabe en el presupuesto, como
+Intro y la unión; una tecla en un encabezado espera al worker. En los dos
+casos,
 maqueta el capítulo que se está escribiendo y no el libro entero, y da a las
 compilaciones del worker un `tapesKey` para que cada una parta de la
 anterior.

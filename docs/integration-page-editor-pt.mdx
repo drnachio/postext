@@ -6,7 +6,7 @@ export const metadata = {
   description: 'O editor de páginas do postext-viewer para sistemas que guardam Markdown: createPageEditor com suas opções, eventos e métodos, o componente React PageEditor, o histórico de desfazer (createHistory, groupOf), teclas diagramadas de antemão (createLayoutAhead, ahead, as áreas de pintura de setDocument), salvar em change e escrever na página em layout, capítulos de um livro e tempos medidos',
   lang: 'pt',
   lastUpdated: '2026-12-07',
-  readingTime: '17 min',
+  readingTime: '18 min',
   order: 66,
   parent: 'integration',
   plainSummary: "Esta página é para desenvolvedores. Ela descreve um editor pronto que deixa as pessoas escreverem nas páginas de um livro dentro de outro programa. O programa entrega a ele o texto de um capítulo e o seu design, e recebe o texto novo depois de cada tecla, para guardá-lo onde guarda os seus documentos. O editor também desfaz e refaz mudanças, e mostra a maioria das letras na página antes do quadro seguinte da tela. A página termina com tempos medidos para cada tipo de tecla.",
@@ -495,6 +495,19 @@ mostradas são pintadas de novo, então a diagramação do mesmo texto no worker
 não pinta nada. Uma colagem ou um arraste solto são diagramados de antemão
 do mesmo jeito.
 
+Uma letra que o seu parágrafo não comporta no lugar vai para a mesma
+construção inteira, com o mesmo orçamento: a que acrescenta ou tira uma
+linha (uma palavra passa para a linha seguinte, ou volta), a que está em um
+parágrafo cuja coluna uma alavanca de equilíbrio pode igualar de outro
+jeito, e a que faria a última linha de uma coluna terminar de outro jeito. O
+parágrafo é sempre tentado primeiro, então uma letra que mantém as suas
+linhas custa o que custava antes. Uma construção inteira compõe o texto como
+o worker compõe, ou não é feita: o worker inicializa o motor de fórmulas e o
+gravador de música antes de um capítulo que precisa deles, e a previsão os
+inicializa na thread da página na primeira vez que uma construção ali
+comporia uma fórmula ou uma partitura sem eles. Até que estejam rodando, uma
+tecla que precisa de uma construção inteira espera pelo worker.
+
 Uma tecla espera pelo worker:
 
 - enquanto as páginas estão atrás do texto, um design novo está sendo
@@ -520,7 +533,7 @@ Uma tecla espera pelo worker:
     </tr>
     <tr>
       <td><code>'lever'</code></td>
-      <td>Está em um parágrafo composto com uma linha a mais ou a menos para igualar a sua coluna, e esse parágrafo, diagramado sozinho, não sai como o documento o tem, ou deixa de ganhar ou de perder a linha depois da edição; ou está em outro parágrafo e muda se esse parágrafo pode receber a linha que a sua coluna pode lhe pedir. A construção pode mover uma alavanca, então a tecla espera por ela</td>
+      <td>Está em um parágrafo composto com uma linha a mais ou a menos para igualar a sua coluna, e esse parágrafo, diagramado sozinho, não sai como o documento o tem, ou deixa de ganhar ou de perder a linha depois da edição; ou está em outro parágrafo e muda se esse parágrafo pode receber a linha que a sua coluna pode lhe pedir. A construção pode mover uma alavanca. Só é dado quando nenhuma construção inteira é feita (<code>budget: 0</code>)</td>
     </tr>
     <tr>
       <td><code>'alone'</code></td>
@@ -532,11 +545,11 @@ Uma tecla espera pelo worker:
     </tr>
     <tr>
       <td><code>'lines'</code></td>
-      <td>Dá ao parágrafo mais ou menos linhas, ou linhas de outra altura</td>
+      <td>Dá ao parágrafo mais ou menos linhas, ou linhas de outra altura, quando nenhuma construção inteira é feita</td>
     </tr>
     <tr>
       <td><code>'column'</code></td>
-      <td>Muda como termina uma linha que fecha uma coluna, ou leva a chamada de uma nota para outra coluna</td>
+      <td>Muda como termina uma linha que fecha uma coluna, ou leva a chamada de uma nota para outra coluna, quando nenhuma construção inteira é feita</td>
     </tr>
     <tr>
       <td><code>'pages'</code></td>
@@ -544,15 +557,16 @@ Uma tecla espera pelo worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>É Enter ou uma junção que a sua coluna não comporta, em um capítulo do qual não se sabe se a construção inteira cabe no orçamento: nenhuma foi cronometrada ainda, ou as últimas, multiplicadas pelas páginas do capítulo, levam mais tempo</td>
+      <td>É Enter ou uma junção que a sua coluna não comporta, ou uma letra que o seu parágrafo não comporta, em um capítulo do qual não se sabe se a construção inteira cabe no orçamento (nenhuma foi cronometrada ainda, ou as últimas, multiplicadas pelas páginas do capítulo, levam mais tempo), ou cujas fórmulas ou partituras a thread da página ainda não consegue compor</td>
     </tr>
   </tbody>
 </table>
 
-Enter e uma junção que a coluna deles não comporta são construídos com o
-capítulo inteiro quando essa construção cabe no orçamento, então o motivo
-deles é `'budget'` quando ela não cabe, e o da coluna só quando nenhuma
-construção inteira é feita.
+Enter e uma junção que a coluna deles não comporta, e uma letra que o seu
+parágrafo não comporta, são construídos com o capítulo inteiro quando essa
+construção cabe no orçamento, então o motivo deles é `'budget'` quando ela
+não cabe, e o da coluna ou o do parágrafo só quando nenhuma construção
+inteira é feita.
 
 O letreiramento de quadrinhos e as células de tabela também não são
 diagramados de antemão.
@@ -606,9 +620,9 @@ viewer.on('edit', async (e) => {
 `createLayoutAhead({ content, config, cache, budget })` recebe o conteúdo
 dado à construção, fora o seu Markdown (os recursos, a continuação, a
 diagramação para edição), e o design; crie um novo quando qualquer um dos
-dois mudar. `budget` é o tempo, em milissegundos, que Enter e uma junção
-podem gastar construindo o capítulo inteiro na thread da página (14 por
-padrão; com 0, nunca). Diminua-o em um dispositivo lento, ou onde a página
+dois mudar. `budget` é o tempo, em milissegundos, que Enter, uma junção e
+uma letra que muda as linhas do seu parágrafo podem gastar construindo o
+capítulo inteiro na thread da página (14 por padrão; com 0, nunca). Diminua-o em um dispositivo lento, ou onde a página
 web tem outro trabalho no quadro de uma tecla. As primeiras construções
 inteiras são cronometradas quando uma edição que não muda nada prepara o
 parágrafo do cursor, então faça essa chamada enquanto a página está parada.
@@ -769,6 +783,14 @@ Medidos no Chrome 158 em um Apple M4, com as verificações do repositório
       <td>36,9 ms e 40,1 ms na mediana (38,2 e 38,0 sem previsão)</td>
     </tr>
     <tr>
+      <td>O editor de páginas, de uma tecla até as páginas pintadas, 60 caracteres digitados em um parágrafo no meio do capítulo de 7 páginas e em outro a um quinto do começo, com as teclas que acrescentam ou tiram uma linha diagramadas por uma construção inteira (59 e 58 de 60 diagramadas de antemão; 58 e 57 quando essas teclas esperavam pelo worker)</td>
+      <td>5,4 ms e 7,2 ms na mediana, 15,4 ms e 18,4 ms no percentil 95 (5,9 e 6,9, 16,3 e 29,9 quando essas teclas esperavam)</td>
+    </tr>
+    <tr>
+      <td>O mesmo em um capítulo de 3 páginas do guia diagramado em páginas compostas (60 de 60 diagramadas de antemão nos dois lugares; 57 quando essas teclas esperavam)</td>
+      <td>7,2 ms e 6,0 ms na mediana, 19,9 ms e 18,5 ms no percentil 95 (7,2 e 7,6, 21,0 e 20,6 quando essas teclas esperavam)</td>
+    </tr>
+    <tr>
       <td>O editor de páginas, de uma tecla até o quadro que mostra a letra dela, em um capítulo de 27 páginas: as teclas diagramadas de antemão (194 de 200)</td>
       <td>8,3 ms na mediana, 15,9 ms no percentil 95</td>
     </tr>
@@ -794,22 +816,25 @@ e nenhum quadro mostrou o cursor longe da última letra digitada.
 Os capítulos são dos livros de demonstração e do guia: o capítulo de 27
 páginas é um do *Dream of the Red Chamber* em inglês, os capítulos de 4 e
 de 6 páginas são da edição espanhola de *Señales 2020*, o capítulo de 5
-páginas é o primeiro do guia e o de 7 páginas é o seu capítulo sobre a
-composição da linha (o capítulo de 39 páginas é esse texto cinco vezes). As
-páginas compostas são a reportagem de revista das Receitas, encadeada por
-molduras. `node e2e/keys.mjs` em `packages/postext-viewer` roda de novo as
-medições das teclas.
+páginas é o primeiro do guia, o de 7 páginas é o seu capítulo sobre a
+composição da linha e o de 3 páginas o seu capítulo sobre as páginas
+compostas (o capítulo de 39 páginas é esse texto cinco vezes). As páginas
+compostas são a reportagem de revista das Receitas, encadeada por molduras.
+`node e2e/keys.mjs` em `packages/postext-viewer` roda de novo as medições das
+teclas.
 
 Um sistema que aplica ele mesmo as edições tem uma diagramação do capítulo
 entre uma tecla e a letra dela: um ou dois quadros a 60 Hz em um capítulo de
 tamanho comum, mais em um muito longo. O editor de páginas encurta isso para
 as teclas que deixam o parágrafo nas mesmas linhas, que são a maioria. Ele
 diagrama o parágrafo na thread da página com `createLayoutAhead`, do
-`postext`, pinta a área dele e deixa a diagramação do worker confirmar. Uma
-tecla que acrescenta ou tira uma linha, e uma tecla em um título, esperam
-pelo worker. Um parágrafo que o motor compôs com uma linha a mais ou a menos
-para igualar a sua coluna é diagramado com antecedência com essa linha, e
-espera pelo worker quando deixa de tê-la. Nos dois casos, diagrame o
+`postext`, pinta a área dele e deixa a diagramação do worker confirmar. Um
+parágrafo que o motor compôs com uma linha a mais ou a menos para igualar a
+sua coluna é diagramado com antecedência com essa linha. Uma tecla que
+acrescenta ou tira uma linha, ou a que uma coluna igualada pode responder de
+outro jeito, é diagramada por uma construção do capítulo inteiro na thread
+da página quando essa construção cabe no orçamento, como Enter e a junção;
+uma tecla em um título espera pelo worker. Nos dois casos, diagrame o
 capítulo que está sendo escrito e não o livro inteiro, e dê às diagramações
 do worker um `tapesKey`, para que cada uma parta da anterior.
 

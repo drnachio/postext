@@ -6,7 +6,7 @@ export const metadata = {
   description: 'The page editor of postext-viewer for hosts that keep Markdown: createPageEditor with its options, events and methods, the PageEditor React component, the undo history (createHistory, groupOf), keys laid out ahead (createLayoutAhead, ahead, the paint areas of setDocument), saving on change and writing to the page on layout, chapters of a book, and measured timings',
   lang: 'en',
   lastUpdated: '2026-12-07',
-  readingTime: '17 min',
+  readingTime: '18 min',
   order: 66,
   parent: 'integration',
   plainSummary: "This page is for developers. It describes a ready-made editor that lets people write on the pages of a book inside another program. The program gives it the text of a chapter and its design, and gets the new text back after every key, to save it where it keeps its documents. The editor also undoes and redoes changes, and shows most letters on the page before the next frame of the screen. The page ends with measured times for each kind of key.",
@@ -490,6 +490,18 @@ that differ from those shown are painted again, so the worker's layout of the
 same text paints nothing.
 A paste or a drop is laid out ahead the same way.
 
+A letter that its paragraph cannot take in place goes to the same whole
+build, under the same budget: one that adds or removes a line (a word wraps
+to the next line, or comes back), one in a paragraph whose column a
+balancing lever may level otherwise, and one that would end a column's last
+line differently. The paragraph is always tried first, so a letter that
+keeps its lines costs what it cost before. A whole build sets the text as
+the worker does, or is not made: the worker starts the maths engine and the
+music engraver before a chapter that needs them, and the forecast starts
+them on the page's thread the first time a build there would set a formula
+or a score without them. Until they run, a key that needs a whole build
+waits for the worker.
+
 A key waits for the worker:
 
 - while the pages are behind the text, a new design is being laid out, or
@@ -514,7 +526,7 @@ A key waits for the worker:
     </tr>
     <tr>
       <td><code>'lever'</code></td>
-      <td>Is in a paragraph set a line longer or shorter to level its column, and that paragraph laid out alone does not come out as the document has it, or no longer gains or loses the line after the edit; or it is in another paragraph and changes whether that paragraph can take the line its column may ask of it. The build may move a lever, so the key waits for it</td>
+      <td>Is in a paragraph set a line longer or shorter to level its column, and that paragraph laid out alone does not come out as the document has it, or no longer gains or loses the line after the edit; or it is in another paragraph and changes whether that paragraph can take the line its column may ask of it. The build may move a lever. Given only when no whole build is made (<code>budget: 0</code>)</td>
     </tr>
     <tr>
       <td><code>'alone'</code></td>
@@ -526,11 +538,11 @@ A key waits for the worker:
     </tr>
     <tr>
       <td><code>'lines'</code></td>
-      <td>Gives the paragraph more or fewer lines, or lines of another height</td>
+      <td>Gives the paragraph more or fewer lines, or lines of another height, when no whole build is made</td>
     </tr>
     <tr>
       <td><code>'column'</code></td>
-      <td>Changes how a line that ends a column ends, or moves a note's call to another column</td>
+      <td>Changes how a line that ends a column ends, or moves a note's call to another column, when no whole build is made</td>
     </tr>
     <tr>
       <td><code>'pages'</code></td>
@@ -538,14 +550,15 @@ A key waits for the worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>Is Enter or a join that its column cannot take, in a chapter whose whole build is not known to fit the budget: none has been timed yet, or the last few, times the chapter's pages, take longer</td>
+      <td>Is Enter or a join that its column cannot take, or a letter that its paragraph cannot take, in a chapter whose whole build is not known to fit the budget (none has been timed yet, or the last few, times the chapter's pages, take longer), or whose formulas or scores the page's thread cannot set yet</td>
     </tr>
   </tbody>
 </table>
 
-Enter and a join that their column cannot take are built whole when that
-build fits the budget, so their reason is `'budget'` when it does not, and
-the column's only when no whole build is made.
+Enter and a join that their column cannot take, and a letter that its
+paragraph cannot take, are built whole when that build fits the budget, so
+their reason is `'budget'` when it does not, and the column's or the
+paragraph's only when no whole build is made.
 
 Comic lettering and table cells are not laid out ahead either.
 
@@ -598,9 +611,9 @@ viewer.on('edit', async (e) => {
 `createLayoutAhead({ content, config, cache, budget })` takes the content the build
 is given apart from its Markdown (the resources, the continuation, the
 editing layout) and the design; make a new one when either changes.
-`budget` is the time, in milliseconds, that Enter and a join may spend
-building the whole chapter on the page's thread (14 by default; 0 never
-does). Lower it on a slow device, or where the web page has other work in
+`budget` is the time, in milliseconds, that Enter, a join and a letter that
+changes its paragraph's lines may spend building the whole chapter on the
+page's thread (14 by default; 0 never does). Lower it on a slow device, or where the web page has other work in
 the frame of a key. The first whole builds are timed when an edit that
 changes nothing readies the caret's paragraph, so make that call while the
 page is idle.
@@ -761,6 +774,14 @@ Measured in Chrome 158 on an Apple M4, with the checks of the repository
       <td>36.9 ms and 40.1 ms at the median (38.2 and 38.0 without a forecast)</td>
     </tr>
     <tr>
+      <td>The page editor, from a key to the pages painted, 60 characters typed into a paragraph halfway through the 7-page chapter and a fifth of the way in, the keys that add or take away a line laid out by a whole build (59 and 58 of 60 laid out ahead; 58 and 57 when those keys waited for the worker)</td>
+      <td>5.4 ms and 7.2 ms at the median, 15.4 ms and 18.4 ms at the 95th percentile (5.9 and 6.9, 16.3 and 29.9 when those keys waited)</td>
+    </tr>
+    <tr>
+      <td>The same on a 3-page chapter of the guide set on composed pages (60 of 60 laid out ahead at both places; 57 when those keys waited)</td>
+      <td>7.2 ms and 6.0 ms at the median, 19.9 ms and 18.5 ms at the 95th percentile (7.2 and 7.6, 21.0 and 20.6 when those keys waited)</td>
+    </tr>
+    <tr>
       <td>The page editor, from a key to the frame that shows its letter, on a 27-page chapter: the keys laid out ahead (194 of 200)</td>
       <td>8.3 ms at the median, 15.9 ms at the 95th percentile</td>
     </tr>
@@ -786,7 +807,8 @@ away from the last letter typed.
 The chapters are chapters of the showcase books and of the guide: the
 27-page chapter is one of the English *Dream of the Red Chamber*, the 4-page
 and the 6-page chapters are of the Spanish edition of *Señales 2020*, the 5-page chapter is the
-guide's first and the 7-page chapter is its chapter on setting the line (the
+guide's first, the 7-page chapter is its chapter on setting the line and the
+3-page chapter its chapter on composed pages (the
 39-page chapter is that text five times over). The composed pages are the
 Cookbook's magazine feature threaded through frames. `node e2e/keys.mjs` in
 `packages/postext-viewer` runs the key measures again.
@@ -796,13 +818,14 @@ a key and its letter: one or two frames at 60 Hz on a chapter of ordinary
 length, more on a very long one. The page editor shortens that for the keys
 that leave their paragraph on the same lines, which are most of them. It
 lays the paragraph out on the page's thread with `createLayoutAhead` of
-`postext`, paints its area, and lets the worker's layout confirm it. A key
-that adds or takes a line, and a key in a heading, wait for the worker. A
+`postext`, paints its area, and lets the worker's layout confirm it. A
 paragraph the engine set a line longer or shorter to level its column is
-laid out ahead with that line, and waits for the worker once it no longer
-holds it. In either case, lay out the chapter being written and not the
-whole book, and give the worker's builds a `tapesKey` so that it starts
-each one from the last.
+laid out ahead with that line. A key that adds or takes a line, or that a
+levelled column may answer otherwise, is laid out by a build of the whole
+chapter on the page's thread when that build fits the budget, as Enter and
+the join are; a key in a heading waits for the worker. In either case, lay
+out the chapter being written and not the whole book, and give the worker's
+builds a `tapesKey` so that it starts each one from the last.
 
 Enter and the key that joins two paragraphs are laid out ahead in their
 column, or by a build of the whole chapter on the page's thread when that

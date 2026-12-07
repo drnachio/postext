@@ -6,7 +6,7 @@ export const metadata = {
   description: 'L’editor di pagina di postext-viewer per le applicazioni ospiti che tengono Markdown: createPageEditor con le sue opzioni, i suoi eventi e i suoi metodi, il componente React PageEditor, la cronologia di annullamento (createHistory, groupOf), i tasti impaginati in anticipo (createLayoutAhead, ahead, le aree da ridisegnare di setDocument), il salvataggio su change e la scrittura nella pagina su layout, i capitoli di un libro e i tempi misurati',
   lang: 'it',
   lastUpdated: '2026-12-07',
-  readingTime: '17 min',
+  readingTime: '18 min',
   order: 66,
   parent: 'integration',
   plainSummary: "Questa pagina è per gli sviluppatori. Descrive un editor già pronto che permette di scrivere sulle pagine di un libro dentro un altro programma. Il programma gli dà il testo di un capitolo e il suo progetto grafico, e dopo ogni tasto riceve il testo nuovo, per salvarlo dove tiene i suoi documenti. L’editor sa anche annullare e ripetere le modifiche, e mostra la maggior parte delle lettere sulla pagina prima del frame successivo dello schermo. La pagina finisce con i tempi misurati per ogni tipo di tasto.",
@@ -505,6 +505,19 @@ che differiscono da quelle mostrate, così l’impaginazione dello stesso testo
 nel worker non disegna nulla. Un incolla o un rilascio vengono impaginati in
 anticipo allo stesso modo.
 
+Una lettera che il suo paragrafo non può accogliere sul posto va alla stessa
+build intera, con lo stesso budget: quella che aggiunge o toglie una riga
+(una parola va a capo nella riga successiva, o ne torna), quella in un
+paragrafo la cui colonna una leva di bilanciamento può pareggiare in altro
+modo, e quella che farebbe finire diversamente l’ultima riga di una colonna.
+Il paragrafo si prova sempre per primo, così una lettera che mantiene le sue
+righe costa quanto costava prima. Una build intera compone il testo come fa
+il worker, oppure non si fa: il worker avvia il motore matematico e
+l’incisore musicale prima di un capitolo che ne ha bisogno, e la previsione
+li avvia nel thread della pagina la prima volta che una build lì
+comporrebbe una formula o una partitura senza di loro. Finché non sono
+avviati, un tasto che richiede una build intera aspetta il worker.
+
 Un tasto aspetta il worker:
 
 - mentre le pagine sono indietro rispetto al testo, si sta impaginando un
@@ -530,7 +543,7 @@ Un tasto aspetta il worker:
     </tr>
     <tr>
       <td><code>'lever'</code></td>
-      <td>Sta in un paragrafo composto con una riga in più o in meno per pareggiare la sua colonna, e quel paragrafo impaginato da solo non esce come lo ha il documento, oppure dopo la modifica non guadagna o non perde più la riga; oppure sta in un altro paragrafo e cambia la possibilità che quel paragrafo prenda la riga che la sua colonna può chiedergli. La build può muovere una leva, quindi il tasto la aspetta</td>
+      <td>Sta in un paragrafo composto con una riga in più o in meno per pareggiare la sua colonna, e quel paragrafo impaginato da solo non esce come lo ha il documento, oppure dopo la modifica non guadagna o non perde più la riga; oppure sta in un altro paragrafo e cambia la possibilità che quel paragrafo prenda la riga che la sua colonna può chiedergli. La build può muovere una leva. Si dà solo quando non si fa nessuna build intera (<code>budget: 0</code>)</td>
     </tr>
     <tr>
       <td><code>'alone'</code></td>
@@ -542,11 +555,11 @@ Un tasto aspetta il worker:
     </tr>
     <tr>
       <td><code>'lines'</code></td>
-      <td>Dà al paragrafo più o meno righe, o righe di un’altra altezza</td>
+      <td>Dà al paragrafo più o meno righe, o righe di un’altra altezza, quando non si fa nessuna build intera</td>
     </tr>
     <tr>
       <td><code>'column'</code></td>
-      <td>Cambia come finisce una riga che chiude una colonna, o sposta il richiamo di una nota in un’altra colonna</td>
+      <td>Cambia come finisce una riga che chiude una colonna, o sposta il richiamo di una nota in un’altra colonna, quando non si fa nessuna build intera</td>
     </tr>
     <tr>
       <td><code>'pages'</code></td>
@@ -554,15 +567,16 @@ Un tasto aspetta il worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>È Invio o un’unione che la sua colonna non può accogliere, in un capitolo di cui non si sa se la build intera sta nel budget: non ne è stata ancora cronometrata nessuna, oppure le ultime, moltiplicate per le pagine del capitolo, richiedono di più</td>
+      <td>È Invio o un’unione che la sua colonna non può accogliere, o una lettera che il suo paragrafo non può accogliere, in un capitolo di cui non si sa se la build intera sta nel budget (non ne è stata ancora cronometrata nessuna, oppure le ultime, moltiplicate per le pagine del capitolo, richiedono di più), o le cui formule o partiture il thread della pagina non può ancora comporre</td>
     </tr>
   </tbody>
 </table>
 
-Invio e un’unione che la loro colonna non può accogliere vengono costruiti
-con il capitolo intero quando quella build sta nel budget, quindi il loro
-motivo è `'budget'` quando non ci sta, e quello della colonna solo quando
-non si fa nessuna build intera.
+Invio e un’unione che la loro colonna non può accogliere, e una lettera che
+il suo paragrafo non può accogliere, vengono costruiti con il capitolo
+intero quando quella build sta nel budget, quindi il loro motivo è
+`'budget'` quando non ci sta, e quello della colonna o del paragrafo solo
+quando non si fa nessuna build intera.
 
 Nemmeno il lettering dei fumetti e le celle delle tabelle vengono impaginati
 in anticipo.
@@ -618,8 +632,8 @@ viewer.on('edit', async (e) => {
 che riceve la build a parte il suo Markdown (le risorse, la continuazione,
 l’impaginazione per la modifica) e il progetto grafico; creane una nuova
 quando l’uno o l’altro cambiano. `budget` è il tempo, in millisecondi, che
-Invio e un’unione possono spendere per costruire il capitolo intero nel
-thread della pagina (14 per impostazione predefinita; con 0, mai). Abbassalo
+Invio, un’unione e una lettera che cambia le righe del suo paragrafo possono
+spendere per costruire il capitolo intero nel thread della pagina (14 per impostazione predefinita; con 0, mai). Abbassalo
 su un dispositivo lento, o dove la pagina web ha altro lavoro nel frame di
 un tasto. Le prime build intere vengono cronometrate quando una modifica che
 non cambia nulla prepara il paragrafo del cursore, quindi fai questa
@@ -788,6 +802,14 @@ Misurati in Chrome 158 su un Apple M4, con le verifiche del repository
       <td>36,9 ms e 40,1 ms di mediana (38,2 e 38,0 senza previsione)</td>
     </tr>
     <tr>
+      <td>L’editor di pagina, da un tasto alle pagine disegnate, 60 caratteri digitati in un paragrafo a metà del capitolo di 7 pagine e in un altro a un quinto dall’inizio, con i tasti che aggiungono o tolgono una riga impaginati da una build intera (59 e 58 su 60 impaginati in anticipo; 58 e 57 quando quei tasti aspettavano il worker)</td>
+      <td>5,4 ms e 7,2 ms di mediana, 15,4 ms e 18,4 ms al 95º percentile (5,9 e 6,9, 16,3 e 29,9 quando quei tasti aspettavano)</td>
+    </tr>
+    <tr>
+      <td>Lo stesso su un capitolo di 3 pagine della guida impaginato su pagine composte (60 su 60 impaginati in anticipo in entrambi i punti; 57 quando quei tasti aspettavano)</td>
+      <td>7,2 ms e 6,0 ms di mediana, 19,9 ms e 18,5 ms al 95º percentile (7,2 e 7,6, 21,0 e 20,6 quando quei tasti aspettavano)</td>
+    </tr>
+    <tr>
       <td>L’editor di pagina, da un tasto al frame che ne mostra la lettera, su un capitolo di 27 pagine: i tasti impaginati in anticipo (194 su 200)</td>
       <td>8,3 ms di mediana, 15,9 ms al 95º percentile</td>
     </tr>
@@ -814,11 +836,12 @@ lettera digitata.
 I capitoli sono capitoli dei libri della vetrina e della guida: il capitolo
 di 27 pagine è uno dell’edizione inglese del *Sogno della camera rossa*, i
 capitoli di 4 e di 6 pagine sono dell’edizione spagnola di *Señales 2020*,
-il capitolo di 5 pagine è il primo della guida e quello di 7 pagine è il suo
-capitolo sulla composizione della riga (il capitolo di 39 pagine è quel
-testo ripetuto cinque volte). Le pagine composte sono il servizio di rivista
-del Ricettario distribuito tra le cornici. `node e2e/keys.mjs` in
-`packages/postext-viewer` ripete le misure dei tasti.
+il capitolo di 5 pagine è il primo della guida, quello di 7 pagine è il suo
+capitolo sulla composizione della riga e quello di 3 pagine il suo capitolo
+sulle pagine composte (il capitolo di 39 pagine è quel testo ripetuto cinque
+volte). Le pagine composte sono il servizio di rivista del Ricettario
+distribuito tra le cornici. `node e2e/keys.mjs` in `packages/postext-viewer`
+ripete le misure dei tasti.
 
 Un’applicazione ospite che applica da sé le modifiche ha un’impaginazione
 del capitolo tra un tasto e la sua lettera: uno o due frame a 60 Hz su un
@@ -826,11 +849,13 @@ capitolo di lunghezza normale, di più su uno molto lungo. L’editor di pagina
 accorcia questo tempo per i tasti che lasciano il paragrafo sulle stesse
 righe, che sono la maggior parte. Impagina il paragrafo nel thread della
 pagina con `createLayoutAhead` di `postext`, ne disegna l’area e lascia che
-l’impaginazione del worker lo confermi. Un tasto che aggiunge o toglie una
-riga, e un tasto in un titolo, aspettano il worker. Un paragrafo che il
-motore ha composto con una riga in più o in meno per pareggiare la sua
-colonna viene impaginato in anticipo con quella riga, e aspetta il worker
-quando non la tiene più. In entrambi i casi, impagina il capitolo che si sta
+l’impaginazione del worker lo confermi. Un paragrafo che il motore ha
+composto con una riga in più o in meno per pareggiare la sua colonna viene
+impaginato in anticipo con quella riga. Un tasto che aggiunge o toglie una
+riga, o a cui una colonna pareggiata può rispondere in altro modo, viene
+impaginato con una build del capitolo intero nel thread della pagina quando
+quella build sta nel budget, come Invio e l’unione; un tasto in un titolo
+aspetta il worker. In entrambi i casi, impagina il capitolo che si sta
 scrivendo e non il libro intero, e dai alle build del worker una `tapesKey`,
 così ognuna parte dalla precedente.
 

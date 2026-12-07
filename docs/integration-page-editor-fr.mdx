@@ -6,7 +6,7 @@ export const metadata = {
   description: 'L’éditeur de pages de postext-viewer pour les hôtes qui gardent du Markdown : createPageEditor avec ses options, ses événements et ses méthodes, le composant React PageEditor, l’historique d’annulation (createHistory, groupOf), les touches mises en page par anticipation (createLayoutAhead, ahead, les zones à peindre de setDocument), l’enregistrement sur change et l’écriture dans la page sur layout, les chapitres d’un livre, et des temps mesurés',
   lang: 'fr',
   lastUpdated: '2026-12-07',
-  readingTime: '17 min',
+  readingTime: '18 min',
   order: 66,
   parent: 'integration',
   plainSummary: "Cette page s’adresse aux développeurs. Elle décrit un éditeur tout prêt qui permet d’écrire sur les pages d’un livre à l’intérieur d’un autre programme. Le programme lui donne le texte d’un chapitre et sa maquette, et reçoit le nouveau texte après chaque touche, pour l’enregistrer là où il garde ses documents. L’éditeur annule et rétablit aussi les changements, et montre la plupart des lettres sur la page avant l’image suivante de l’écran. La page se termine par les temps mesurés pour chaque sorte de touche.",
@@ -509,6 +509,20 @@ repeintes, si bien que la mise en page du même texte par le worker ne peint
 rien. Un collage ou un dépôt est mis en page par anticipation de la même
 façon.
 
+Une lettre que son paragraphe ne peut pas absorber sur place passe par la
+même construction entière, avec le même budget : celle qui ajoute ou retire
+une ligne (un mot passe à la ligne suivante, ou en revient), celle qui se
+trouve dans un paragraphe dont un levier d’équilibrage peut égaliser la
+colonne autrement, et celle qui changerait la fin de la dernière ligne d’une
+colonne. Le paragraphe est toujours essayé d’abord, si bien qu’une lettre qui
+garde ses lignes coûte ce qu’elle coûtait avant. Une construction entière
+compose le texte comme le worker, ou n’est pas faite : le worker démarre le
+moteur mathématique et le graveur de musique avant un chapitre qui en a
+besoin, et la prévision les démarre sur le fil de la page la première fois
+qu’une construction y composerait une formule ou une partition sans eux.
+Tant qu’ils ne tournent pas, une touche qui demande une construction entière
+attend le worker.
+
 Une touche attend le worker :
 
 - pendant que les pages sont en retard sur le texte, qu’une nouvelle maquette
@@ -534,7 +548,7 @@ Une touche attend le worker :
     </tr>
     <tr>
       <td><code>'lever'</code></td>
-      <td>Est dans un paragraphe composé avec une ligne de plus ou de moins pour égaliser sa colonne, et ce paragraphe, mis en page seul, ne sort pas tel que le document l’a, ou ne gagne ou ne perd plus la ligne après la modification ; ou elle est dans un autre paragraphe et change la possibilité pour ce paragraphe de prendre la ligne que sa colonne peut lui demander. La construction peut déplacer un levier : la touche l’attend donc</td>
+      <td>Est dans un paragraphe composé avec une ligne de plus ou de moins pour égaliser sa colonne, et ce paragraphe, mis en page seul, ne sort pas tel que le document l’a, ou ne gagne ou ne perd plus la ligne après la modification ; ou elle est dans un autre paragraphe et change la possibilité pour ce paragraphe de prendre la ligne que sa colonne peut lui demander. La construction peut déplacer un levier. Donnée seulement quand aucune construction entière n’est faite (<code>budget: 0</code>)</td>
     </tr>
     <tr>
       <td><code>'alone'</code></td>
@@ -546,11 +560,11 @@ Une touche attend le worker :
     </tr>
     <tr>
       <td><code>'lines'</code></td>
-      <td>Donne au paragraphe plus ou moins de lignes, ou des lignes d’une autre hauteur</td>
+      <td>Donne au paragraphe plus ou moins de lignes, ou des lignes d’une autre hauteur, quand aucune construction entière n’est faite</td>
     </tr>
     <tr>
       <td><code>'column'</code></td>
-      <td>Change la façon dont se termine une ligne qui finit une colonne, ou déplace l’appel d’une note dans une autre colonne</td>
+      <td>Change la façon dont se termine une ligne qui finit une colonne, ou déplace l’appel d’une note dans une autre colonne, quand aucune construction entière n’est faite</td>
     </tr>
     <tr>
       <td><code>'pages'</code></td>
@@ -558,15 +572,16 @@ Une touche attend le worker :
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>Est Entrée ou une jonction que sa colonne ne peut pas absorber, dans un chapitre dont on ne sait pas si la construction entière tient dans le budget : aucune n’a encore été chronométrée, ou les dernières, multipliées par les pages du chapitre, prennent plus longtemps</td>
+      <td>Est Entrée ou une jonction que sa colonne ne peut pas absorber, ou une lettre que son paragraphe ne peut pas absorber, dans un chapitre dont on ne sait pas si la construction entière tient dans le budget (aucune n’a encore été chronométrée, ou les dernières, multipliées par les pages du chapitre, prennent plus longtemps), ou dont le fil de la page ne peut pas encore composer les formules ou les partitions</td>
     </tr>
   </tbody>
 </table>
 
-Entrée et une jonction que leur colonne ne peut pas absorber sont
-construites avec le chapitre entier quand cette construction tient dans le
-budget, si bien que leur raison est `'budget'` quand elle n’y tient pas, et
-celle de la colonne seulement quand aucune construction entière n’est faite.
+Entrée et une jonction que leur colonne ne peut pas absorber, et une lettre
+que son paragraphe ne peut pas absorber, sont construites avec le chapitre
+entier quand cette construction tient dans le budget, si bien que leur
+raison est `'budget'` quand elle n’y tient pas, et celle de la colonne ou du
+paragraphe seulement quand aucune construction entière n’est faite.
 
 Le lettrage des bandes dessinées et les cellules des tableaux ne sont pas non
 plus mis en page par anticipation.
@@ -622,8 +637,9 @@ viewer.on('edit', async (e) => {
 reçoit la construction, à part son Markdown (les ressources, la
 continuation, la mise en page d’édition), et la maquette ; créez-en un
 nouveau quand l’un ou l’autre change. `budget` est le temps, en
-millisecondes, qu’Entrée et une jonction peuvent passer à construire le
-chapitre entier sur le fil de la page (14 par défaut ; 0 jamais). Baissez-le
+millisecondes, qu’Entrée, une jonction et une lettre qui change les lignes
+de son paragraphe peuvent passer à construire le chapitre entier sur le fil
+de la page (14 par défaut ; 0 jamais). Baissez-le
 sur un appareil lent, ou là où la page web a d’autres tâches dans l’image
 d’une touche. Les premières constructions entières sont chronométrées quand
 une modification qui ne change rien prépare le paragraphe du curseur, donc
@@ -790,6 +806,14 @@ dépôt (`packages/postext-viewer/e2e`).
       <td>36,9 ms et 40,1 ms en médiane (38,2 et 38,0 sans prévision)</td>
     </tr>
     <tr>
+      <td>L’éditeur de pages, d’une touche aux pages peintes, 60 caractères tapés dans un paragraphe au milieu du chapitre de 7 pages et dans un autre au cinquième du chapitre, les touches qui ajoutent ou retirent une ligne étant mises en page par une construction entière (59 et 58 sur 60 mises en page par anticipation ; 58 et 57 quand ces touches attendaient le worker)</td>
+      <td>5,4 ms et 7,2 ms en médiane, 15,4 ms et 18,4 ms au 95e centile (5,9 et 6,9, 16,3 et 29,9 quand ces touches attendaient)</td>
+    </tr>
+    <tr>
+      <td>La même chose sur un chapitre de 3 pages du guide monté sur des pages composées (60 sur 60 mises en page par anticipation aux deux endroits ; 57 quand ces touches attendaient)</td>
+      <td>7,2 ms et 6,0 ms en médiane, 19,9 ms et 18,5 ms au 95e centile (7,2 et 7,6, 21,0 et 20,6 quand ces touches attendaient)</td>
+    </tr>
+    <tr>
       <td>L’éditeur de pages, d’une touche à l’image qui montre sa lettre, sur un chapitre de 27 pages : les touches mises en page par anticipation (194 sur 200)</td>
       <td>8,3 ms en médiane, 15,9 ms au 95e centile</td>
     </tr>
@@ -816,12 +840,12 @@ dernière lettre tapée.
 Les chapitres sont des chapitres des livres vitrines et du guide : le
 chapitre de 27 pages est l’un de l’édition anglaise du *Rêve dans le
 pavillon rouge*, les chapitres de 4 et de 6 pages sont de l’édition
-espagnole de *Señales 2020*, le chapitre de 5 pages est le premier du guide
-et le chapitre de 7 pages est son chapitre sur la composition de la ligne
-(le chapitre de 39 pages est ce texte répété cinq fois). Les pages composées
-sont le reportage de magazine des Recettes, enchaîné à travers des cadres.
-`node e2e/keys.mjs` dans `packages/postext-viewer` refait les mesures des
-touches.
+espagnole de *Señales 2020*, le chapitre de 5 pages est le premier du guide,
+le chapitre de 7 pages son chapitre sur la composition de la ligne et le
+chapitre de 3 pages son chapitre sur les pages composées (le chapitre de 39
+pages est ce texte répété cinq fois). Les pages composées sont le reportage
+de magazine des Recettes, enchaîné à travers des cadres. `node e2e/keys.mjs`
+dans `packages/postext-viewer` refait les mesures des touches.
 
 Un hôte qui applique lui-même les modifications a une mise en page du
 chapitre entre une touche et sa lettre : une ou deux images à 60 Hz sur un
@@ -830,11 +854,13 @@ L’éditeur de pages raccourcit ce délai pour les touches qui laissent leur
 paragraphe sur les mêmes lignes, c’est-à-dire la plupart. Il met le
 paragraphe en page sur le fil de la page avec `createLayoutAhead` de
 `postext`, peint sa zone, et laisse la mise en page du worker le confirmer.
-Une touche qui ajoute ou retire une ligne, et une touche dans un titre,
-attendent le worker. Un paragraphe que le moteur a composé avec une ligne de
-plus ou de moins pour égaliser sa colonne est mis en page à l’avance avec
-cette ligne, et attend le worker dès qu’il ne la garde plus. Dans les deux
-cas, mettez en page le chapitre en cours d’écriture et non le livre entier,
+Un paragraphe que le moteur a composé avec une ligne de plus ou de moins
+pour égaliser sa colonne est mis en page à l’avance avec cette ligne. Une
+touche qui ajoute ou retire une ligne, ou à laquelle une colonne égalisée
+peut répondre autrement, est mise en page par une construction du chapitre
+entier sur le fil de la page quand cette construction tient dans le budget,
+comme Entrée et la jonction ; une touche dans un titre attend le worker. Dans
+les deux cas, mettez en page le chapitre en cours d’écriture et non le livre entier,
 et donnez un `tapesKey` aux constructions du worker pour qu’il reparte
 chaque fois de la précédente.
 
