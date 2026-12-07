@@ -42,7 +42,7 @@ import type { MeasurementCache } from '../measure/index.js';
 import { alike, near } from './alike.js';
 import { withPlacesMoved } from './places.js';
 import { CONTINUED, PLACE_OF_BLOCK, TEXT, partsFrom, refuse, sameSet, type Paragraph, type Slice } from './layoutAhead.js';
-import type { LayoutAheadResult, SourceEdit } from './types.js';
+import type { LayoutAheadRefusal, LayoutAheadResult, SourceEdit } from './types.js';
 
 /** What the layout ahead of a letter lends this one. */
 export interface BreakDeps {
@@ -164,6 +164,77 @@ function columnBox(page: VDTPage, column: VDTPage['columns'][number], top: numbe
   return flowRectToPage(page, { x: x - pad, y: top - pad, width: width + 2 * pad, height: bottom - top + 2 * pad });
 }
 
+/** The blocks an edit that makes or takes a paragraph touches, standing
+ *  whole one after the other in one column of the flow, and where. */
+interface Touched {
+  run: VDTBlock[];
+  page: VDTPage;
+  column: VDTPage['columns'][number];
+  /** The run's place among the column's blocks. */
+  at: number;
+}
+
+/** What `edit` touches, or why it is not laid out in its column: read
+ *  from the document alone, nothing laid out. */
+function touched(document: VDTDocument, edit: SourceEdit): Touched | LayoutAheadRefusal {
+  const i1 = holding(document, edit.start);
+  const i2 = holding(document, edit.end);
+  if (i1 === undefined || i2 === undefined || i2 < i1) return 'paragraph';
+  const run = document.blocks.slice(i1, i2 + 1);
+  const first = run[0]!;
+  const page = document.pages[first.pageIndex];
+  if (!page || page.composed || page.comic) return 'paragraph';
+  const column = page.columns[first.columnIndex];
+  if (!column || (column.kind !== undefined && column.kind !== 'text')) return 'paragraph';
+  const at = column.blocks.indexOf(first);
+  if (at < 0) return 'paragraph';
+  for (let k = 0; k < run.length; k++) {
+    const block = run[k]!;
+    // Whole, in the column, one after the other.
+    if (!TEXT.has(block.type) || block.turn || block.containerId !== undefined || CONTINUED.test(block.id) || partsFrom(document, i1 + k).length !== 1) return 'paragraph';
+    if (column.blocks[at + k] !== block || block.contentIndex !== first.contentIndex! + k) return 'paragraph';
+    if (block.balancing?.extraLines || block.balancing?.tracking) return 'lever';
+  }
+  // Nothing on the page reads where a line of the column stands.
+  if (page.floats?.length || page.marginNotes.length || page.footnoteAreas?.length || page.lineNumbers || page.lineNumberMarks?.length || column.band !== undefined) return 'pages';
+  const after = column.blocks.slice(at + run.length);
+  if (after.some((b) => !MOVES.has(b.type) || b.containerId !== undefined || b.turn)) return 'pages';
+  // At the head of a column, the run may come out cut so as to begin in
+  // the column before (a paragraph that grew past what keeps it whole).
+  if (at === 0 && document.blocks.indexOf(first) > 0) return 'pages';
+  return { run, page, column, at };
+}
+
+/** Whether anything is laid out after the column of `block`. */
+function laterThan(document: VDTDocument, page: VDTPage, block: VDTBlock): boolean {
+  for (let c = block.columnIndex + 1; c < page.columns.length; c++) if (page.columns[c]!.blocks.length > 0) return true;
+  for (let p = block.pageIndex + 1; p < document.pages.length; p++) {
+    const other = document.pages[p]!;
+    if (other.columns.some((c) => c.blocks.length > 0) || other.floats?.length) return true;
+  }
+  return false;
+}
+
+/**
+ * Whether `edit` may be laid out in its column, read from the document
+ * without laying anything out: what it touches stands whole in one column,
+ * Enter finds room there for a line more, and a join leaves nothing after
+ * the column to come back. A key that may not is not worth the slices
+ * `layOutBreak` lays out when no whole build follows it.
+ */
+export function mayStayInColumn(document: VDTDocument, markdown: string, edit: SourceEdit): boolean {
+  const found = touched(document, edit);
+  if (typeof found === 'string') return false;
+  const { run, page, column } = found;
+  const adds = edit.text.includes('\n');
+  const takes = markdown.slice(edit.start, edit.end).includes('\n');
+  if (adds && !takes) {
+    const line = run[0]!.lines[0];
+    return line !== undefined && column.availableHeight + 1e-6 >= line.bbox.height;
+  }
+  return !(takes && !adds && laterThan(document, page, run[0]!));
+}
+
 /**
  * `document`, laid out from `markdown`, after `edit`, an edit that makes a
  * paragraph or takes one (it puts a line feed in or takes one out), when
@@ -171,29 +242,11 @@ function columnBox(page: VDTPage, column: VDTPage['columns'][number], top: numbe
  */
 export function layOutBreak(deps: BreakDeps, document: VDTDocument, markdown: string, body: number, edit: SourceEdit): LayoutAheadResult {
   const { start, end, text } = edit;
-  const i1 = holding(document, start);
-  const i2 = holding(document, end);
-  if (i1 === undefined || i2 === undefined || i2 < i1) return refuse('paragraph');
-  const run = document.blocks.slice(i1, i2 + 1);
+  const found = touched(document, edit);
+  if (typeof found === 'string') return refuse(found);
+  const { run, page, column, at } = found;
   const first = run[0]!;
   const last = run[run.length - 1]!;
-  const page = document.pages[first.pageIndex];
-  if (!page || page.composed || page.comic) return refuse('paragraph');
-  const column = page.columns[first.columnIndex];
-  if (!column || (column.kind !== undefined && column.kind !== 'text')) return refuse('paragraph');
-  const at = column.blocks.indexOf(first);
-  if (at < 0) return refuse('paragraph');
-  for (let k = 0; k < run.length; k++) {
-    const block = run[k]!;
-    // Whole, in the column, one after the other.
-    if (!TEXT.has(block.type) || block.turn || block.containerId !== undefined || CONTINUED.test(block.id) || partsFrom(document, i1 + k).length !== 1) return refuse('paragraph');
-    if (column.blocks[at + k] !== block || block.contentIndex !== first.contentIndex! + k) return refuse('paragraph');
-    if (block.balancing?.extraLines || block.balancing?.tracking) return refuse('lever');
-  }
-  // Nothing on the page reads where a line of the column stands.
-  if (page.floats?.length || page.marginNotes.length || page.footnoteAreas?.length || page.lineNumbers || page.lineNumberMarks?.length || column.band !== undefined) return refuse('pages');
-  const after = column.blocks.slice(at + run.length);
-  if (after.some((b) => !MOVES.has(b.type) || b.containerId !== undefined || b.turn)) return refuse('pages');
 
   const paragraph: Paragraph = { parts: [first], start: first.sourceStart!, end: last.sourceEnd! };
   const slice = deps.sliceFor(markdown, body, paragraph);
@@ -236,18 +289,7 @@ export function layOutBreak(deps: BreakDeps, document: VDTDocument, markdown: st
 
   // The column still holds it all, and breaks where it did.
   if (dy > column.availableHeight + 1e-6) return refuse('pages');
-  const later = (): boolean => {
-    for (let c = first.columnIndex + 1; c < page.columns.length; c++) if (page.columns[c]!.blocks.length > 0) return true;
-    for (let p = first.pageIndex + 1; p < document.pages.length; p++) {
-      const other = document.pages[p]!;
-      if (other.columns.some((c) => c.blocks.length > 0) || other.floats?.length) return true;
-    }
-    return false;
-  };
-  if (dy < -1e-6 && later()) return refuse('pages');
-  // At the head of a column, the run may now be cut so as to begin in the
-  // column before (a paragraph that grew past what keeps it whole).
-  if (at === 0 && document.blocks.indexOf(first) > 0) return refuse('pages');
+  if (dy < -1e-6 && laterThan(document, page, first)) return refuse('pages');
 
   // The blocks of now, numbered as the build numbers them.
   const firstId = idNumber(first.id);
@@ -272,7 +314,7 @@ export function layOutBreak(deps: BreakDeps, document: VDTDocument, markdown: st
   const GONE = {};
   memo.set(first, made[0]);
   for (let k = 1; k < run.length; k++) memo.set(run[k]!, GONE);
-  for (const block of after) memo.set(block, withPlacesMoved(shifted(block, 0, dy), end, delta, new Map()));
+  for (const block of column.blocks.slice(at + run.length)) memo.set(block, withPlacesMoved(shifted(block, 0, dy), end, delta, new Map()));
   const moved = withPlacesMoved(document, end, delta, memo);
   const splice = (list: VDTBlock[]): VDTBlock[] => list.flatMap((b) => (b === made[0] ? made : b === (GONE as VDTBlock) ? [] : [b]));
   const kept = new Map<object, unknown>();

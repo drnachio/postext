@@ -38,7 +38,7 @@ export interface SourceEdit {
  *    several chapter styles);
  *  - `budget`: Enter or a join that its column cannot take, in a chapter
  *    whose whole build is not known to fit `budget` (none was timed yet,
- *    or the last one, times the chapter's pages, overruns it).
+ *    or the last few, times the chapter's pages, overrun it).
  *
  *  Enter and a join that are refused in their column are laid out by a
  *  build of the whole chapter when that build fits `budget`: the reason
@@ -57,11 +57,14 @@ export interface LayoutAheadOptions {
    * The milliseconds Enter or a join (#1843) may spend building the whole
    * chapter here when it changes more than its column: the build of the
    * text after the key on this thread, as the worker will build it. Each
-   * such build is timed, and the next is made only when the time per page
-   * it took, times the chapter's pages, fits; the first is timed when the
-   * host readies the caret's paragraph while idle (an edit that changes
-   * nothing). A key whose build would not fit waits for the worker
-   * (`budget`). 0: never. Default 8.
+   * such build is timed, and the next is made only when the slow end of
+   * the last few (the time per page, times the chapter's pages) fits; the
+   * first are timed when the host readies the caret's paragraph while idle
+   * (an edit that changes nothing). A key whose build would not fit, and
+   * that its column cannot take, is refused before anything is laid out
+   * and waits for the worker (`budget`). Default 14, a build and its
+   * painting within the frame of the key; lower it where the page's thread
+   * is slow or has other work in the frame. 0: never.
    */
   budget?: number;
 }

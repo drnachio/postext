@@ -38,7 +38,7 @@ import { extractFrontmatter } from '../parse/frontmatter.js';
 import { parseMarkdown } from '../parse/index.js';
 import { alike, near } from './alike.js';
 import { withPlacesMoved } from './places.js';
-import { layOutBreak, type BreakDeps } from './breaks.js';
+import { layOutBreak, mayStayInColumn, type BreakDeps } from './breaks.js';
 import { BUDGET, WholeBuild } from './whole.js';
 import type { LayoutAhead, LayoutAheadOptions, LayoutAheadPaint, LayoutAheadRefusal, LayoutAheadResult, SourceEdit } from './types.js';
 
@@ -378,6 +378,10 @@ class Ahead implements LayoutAhead {
     // Enter, and the key that joins two paragraphs (#1843): in its column,
     // or else the whole chapter when its build fits the budget.
     if (breaks) {
+      // A key whose whole build would not fit, and that its column cannot
+      // take by what the document shows, is refused before anything is laid
+      // out: it waits for the worker as soon as it would without this.
+      if (this.whole && !this.whole.fits(document.pages.length) && !mayStayInColumn(document, markdown, edit)) return refuse('budget');
       const local = layOutBreak(this.breakDeps, document, markdown, body, edit);
       if (local.document || !this.whole) return local;
       const built = this.whole.layOut(document, markdown, edit);

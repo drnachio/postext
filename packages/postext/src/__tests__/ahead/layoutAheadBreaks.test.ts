@@ -3,6 +3,8 @@ import { createLayoutAhead } from '../../ahead/index.js';
 import type { LayoutAheadResult } from '../../ahead/index.js';
 import type { VDTDocument } from '../../vdt.js';
 import { SOURCE_KEYS } from '../../pipeline/build/passMade.js';
+import { mayStayInColumn } from '../../ahead/breaks.js';
+import { estimateOf } from '../../ahead/whole.js';
 import { installSizedStub } from '../vertical/stub.js';
 import { JUSTIFIED, SETTINGS, VERTICAL, build } from '../editing/kit.js';
 
@@ -236,5 +238,43 @@ describe('a line break in a paragraph (Shift+Enter)', () => {
     const result = ahead.edit(doc, markdown, edit);
     expect(result.refused).toBeUndefined();
     expectBuilt(result.document!, build(markdown.slice(0, at) + edit.text + markdown.slice(at), config, true));
+  });
+});
+
+describe('what a key costs before it waits for the worker', () => {
+  const { a, long, b, config } = JUSTIFIED;
+
+  it('reads from the document alone whether its column may take it', () => {
+    // A column with room: Enter may stay in it; the join of its last two
+    // paragraphs leaves nothing after it to come back.
+    const short = `${a}\n\n${long}\n\n${long}\n\n${b}`;
+    const roomy = build(short, config, true);
+    const at = short.indexOf(long) + 40;
+    expect(mayStayInColumn(roomy, short, { start: at, end: at, text: '\n\n' })).toBe(true);
+    const end = short.lastIndexOf(long) + long.length;
+    expect(mayStayInColumn(roomy, short, { start: end, end: end + 2, text: '' })).toBe(true);
+    // A full page with more after it: the join may bring lines back.
+    const long30 = [a, ...Array.from({ length: 30 }, () => long), b].join('\n\n');
+    const full = build(long30, config, true);
+    const first = long30.indexOf(long) + long.length;
+    expect(mayStayInColumn(full, long30, { start: first, end: first + 2, text: '' })).toBe(false);
+  });
+
+  it('is refused with budget, before any slice is laid out, when no whole build is timed and the column cannot take it', () => {
+    const long30 = [a, ...Array.from({ length: 30 }, () => long), b].join('\n\n');
+    const doc = build(long30, config, true);
+    const first = long30.indexOf(long) + long.length;
+    expect(createLayoutAhead({ content: { editing: true }, config }).edit(doc, long30, { start: first, end: first + 2, text: '' }).refused).toBe('budget');
+  });
+
+  it('takes the slow end of the last builds', () => {
+    expect(estimateOf([], 7)).toBeUndefined();
+    expect(estimateOf([2], 7)).toBe(14);
+    // One quick build among slow ones does not let a slow one through…
+    expect(estimateOf([3, 3, 3, 3, 1], 1)).toBe(3);
+    // …and one slow build among quick ones does not hold every key.
+    expect(estimateOf([1, 1, 1, 1, 4], 1)).toBe(1);
+    // Fewer than five: the slowest.
+    expect(estimateOf([1, 2, 4], 1)).toBe(4);
   });
 });
