@@ -39,6 +39,7 @@ import { parseMarkdown } from '../parse/index.js';
 import { alike, near } from './alike.js';
 import { withPlacesMoved } from './places.js';
 import { layOutBreak, type BreakDeps } from './breaks.js';
+import { BUDGET, WholeBuild } from './whole.js';
 import type { LayoutAhead, LayoutAheadOptions, LayoutAheadPaint, LayoutAheadRefusal, LayoutAheadResult, SourceEdit } from './types.js';
 
 export const TEXT: ReadonlySet<string> = new Set(['paragraph', 'listItem', 'blockquote']);
@@ -157,15 +158,6 @@ function columnsApart(page: VDTPage): boolean {
 }
 
 const NO_PAGES: ReadonlySet<number> = new Set();
-/** The first page that holds text at or after `at` (0 when none). */
-function editedPage(doc: VDTDocument, at: number): number {
-  let page = doc.pages.length;
-  for (const block of doc.blocks) if (block.sourceEnd !== undefined && block.sourceEnd >= at && block.pageIndex < page) page = block.pageIndex;
-  return page === doc.pages.length ? 0 : page;
-}
-
-/** `LayoutAheadOptions.wholePages` by default. */
-const WHOLE_PAGES = 12;
 const NO_LINES: readonly number[] = [];
 const LONGER: readonly number[] = [1];
 const LONGER_OR_SHORTER: readonly number[] = [1, -1];
@@ -285,17 +277,15 @@ class Ahead implements LayoutAhead {
   /** What Enter and the join are laid out with (`breaks.ts`). */
   private readonly breakDeps: BreakDeps;
 
-  /** What a whole build is given (`wholePages`): the content as the
-   *  worker has it, or nothing when no whole build is made. */
-  private readonly whole: { content: Omit<PostextContent, 'markdown'>; pages: number } | undefined;
-  /** A whole build has been made, and the measurements are warm. */
-  private warm = false;
+  /** The chapter built whole for Enter and the join (`budget`), or
+   *  nothing when no whole build is made. */
+  private readonly whole: WholeBuild | undefined;
 
   constructor(options: LayoutAheadOptions) {
     this.cache = options.cache ?? createMeasurementCache();
-    const pages = options.wholePages ?? WHOLE_PAGES;
+    const budget = options.budget ?? BUDGET;
     // A book in several chapter styles is not laid out as one chapter.
-    this.whole = pages > 0 && !(options.content as { chapters?: unknown } | undefined)?.chapters ? { content: { ...options.content }, pages } : undefined;
+    this.whole = budget > 0 && !(options.content as { chapters?: unknown } | undefined)?.chapters ? new WholeBuild({ ...options.content }, options.config, this.cache, budget) : undefined;
     // A paragraph alone is not a book in several chapter styles.
     const content = { ...options.content } as Omit<PostextContent, 'markdown'> & { chapters?: unknown };
     delete content.chapters;
@@ -308,24 +298,6 @@ class Ahead implements LayoutAhead {
     this.breakDeps = { content: this.content, config: this.config, cache: this.cache, front: () => this.front, sliceFor: (markdown, body, paragraph) => this.sliceFor(markdown, body, paragraph) };
   }
 
-  /** `document` after `edit`, built whole on this thread: for a short
-   *  chapter, what the worker will give. */
-  private wholly(document: VDTDocument, markdown: string, edit: SourceEdit): LayoutAheadResult | undefined {
-    if (!this.whole || document.pages.length > this.whole.pages) return undefined;
-    const after = markdown.slice(0, edit.start) + edit.text + markdown.slice(edit.end);
-    this.warm = true;
-    const built = buildDocument({ ...this.whole.content, markdown: after }, this.given, this.cache);
-    if (built.pages.length > this.whole.pages) return undefined;
-    // Its pages are other objects: those from the page of the edit on are
-    // painted again. The pages before it are the ones shown (a page an
-    // edit further on changes, a reference's page number, is painted by
-    // the worker's layout, which the viewer compares).
-    const from = editedPage(document, edit.start);
-    const paint = built.pages.flatMap((page, pageIndex) => (pageIndex < from ? [] : [{ pageIndex, box: { x: 0, y: 0, width: page.width, height: page.height } }]));
-    return { document: built, markdown: after, paint, whole: true };
-  }
-
-  /** Where the text after the front matter begins. */
   private bodyOf(markdown: string): number {
     if (this.body < 0 || !markdown.startsWith(this.front)) {
       this.body = extractFrontmatter(markdown).contentOffset;
@@ -404,17 +376,16 @@ class Ahead implements LayoutAhead {
     // A document of the other layout (`editing`) is not the one a slice gives.
     if (Boolean(document.editing) !== Boolean(this.content.editing)) return refuse('alone');
     // Enter, and the key that joins two paragraphs (#1843): in its column,
-    // or else the whole chapter when it is short.
+    // or else the whole chapter when its build fits the budget.
     if (breaks) {
       const local = layOutBreak(this.breakDeps, document, markdown, body, edit);
-      return local.document ? local : this.wholly(document, markdown, edit) ?? local;
+      if (local.document || !this.whole) return local;
+      const built = this.whole.layOut(document, markdown, edit);
+      return typeof built === 'string' ? refuse(built) : { ...built, whole: true };
     }
-    // Where the caret was put, while the host is idle: a short chapter is
-    // built once, so that the first Enter finds its measurements.
-    if (start === end && text === '' && !this.warm && this.whole && document.pages.length <= this.whole.pages) {
-      this.warm = true;
-      buildDocument({ ...this.whole.content, markdown }, this.given, this.cache);
-    }
+    // Where the caret was put, while the host is idle: what a whole build
+    // takes is measured, so that the first Enter knows whether it fits.
+    if (start === end && text === '') this.whole?.ready(document, markdown);
     const paragraph = paragraphAt(document, start, end);
     if (!paragraph) return refuse('paragraph');
     const { parts } = paragraph;

@@ -22,9 +22,10 @@
 // - column balancing has nothing to offer the column, before the edit or
 //   after it.
 //
-// Where the edit changes more than its column, a short chapter is built
-// whole on the page's thread (`LayoutAheadOptions.wholePages`, in
-// `layoutAhead.ts`): what the worker will give, a few milliseconds sooner.
+// Where the edit changes more than its column, the chapter is built whole
+// on the page's thread when that build fits the time a host gives it
+// (`LayoutAheadOptions.budget`, in `whole.ts`): what the worker will give,
+// sooner.
 //
 // Every block after the edit takes the number the build gives it (one more
 // after Enter, one fewer after a join), and every place in the source

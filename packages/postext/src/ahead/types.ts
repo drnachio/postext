@@ -34,12 +34,16 @@ export interface SourceEdit {
  *  - `pages`: Enter or a join (#1843) would move lines into another column
  *    or page, or bring some back from one, or its page holds what reads
  *    where the lines of the column stand (a float, a note, a number in
- *    the margin); and the chapter is longer than `wholePages`.
+ *    the margin); and no whole build is made (`budget` 0, or a book in
+ *    several chapter styles);
+ *  - `budget`: Enter or a join that its column cannot take, in a chapter
+ *    whose whole build is not known to fit `budget` (none was timed yet,
+ *    or the last one, times the chapter's pages, overruns it).
  *
  *  Enter and a join that are refused in their column are laid out by a
- *  build of the whole chapter when it has `wholePages` pages or fewer: the
- *  reason given is then the column's only when that build is not made. */
-export type LayoutAheadRefusal = 'edit' | 'paragraph' | 'lever' | 'alone' | 'structure' | 'lines' | 'column' | 'pages';
+ *  build of the whole chapter when that build fits `budget`: the reason
+ *  given is then `budget`, or the column's when no whole build is made. */
+export type LayoutAheadRefusal = 'edit' | 'paragraph' | 'lever' | 'alone' | 'structure' | 'lines' | 'column' | 'pages' | 'budget';
 
 export interface LayoutAheadOptions {
   /** What the document is laid out from, apart from its Markdown: the
@@ -50,13 +54,16 @@ export interface LayoutAheadOptions {
   /** The measurements kept between edits. One is made when absent. */
   cache?: MeasurementCache;
   /**
-   * The most pages of a document that Enter or a join (#1843) lays out
-   * whole, here, when it changes more than its column: the build of the
-   * text after the key on this thread, as the worker will build it. A
-   * chapter of a few pages takes a few milliseconds; a longer one waits for
-   * the worker (`pages`). 0: never. Default 12.
+   * The milliseconds Enter or a join (#1843) may spend building the whole
+   * chapter here when it changes more than its column: the build of the
+   * text after the key on this thread, as the worker will build it. Each
+   * such build is timed, and the next is made only when the time per page
+   * it took, times the chapter's pages, fits; the first is timed when the
+   * host readies the caret's paragraph while idle (an edit that changes
+   * nothing). A key whose build would not fit waits for the worker
+   * (`budget`). 0: never. Default 8.
    */
-  wholePages?: number;
+  budget?: number;
 }
 
 /** An area of a page to paint again, in page coordinates. */
@@ -78,7 +85,7 @@ export type LayoutAheadResult =
       /** What changed on the pages. */
       paint: LayoutAheadPaint[];
       /** Enter or a join laid out by a build of the whole chapter on this
-       *  thread (`wholePages`), not in its column alone. */
+       *  thread (`budget`), not in its column alone. */
       whole?: true;
       refused?: undefined;
     }
@@ -92,9 +99,10 @@ export interface LayoutAhead {
    * two paragraphs (an edit that puts a line feed in or takes one out,
    * #1843) give the document with the paragraphs they touch laid out again
    * and what follows in their column moved, when the column still holds it
-   * all; else, in a chapter of `wholePages` pages or fewer, the document
-   * built whole here (`whole`). Nothing is guessed: any other edit is
-   * refused, and the host waits for the build.
+   * all; else, when the build fits `budget`, the document built whole
+   * here (`whole`), painted where its pages differ from those of
+   * `document`. Nothing is guessed: any other edit is refused, and the
+   * host waits for the build.
    *
    * A forecast, not the layout: the build of the same text is what the
    * page shows in the end.
@@ -102,7 +110,8 @@ export interface LayoutAhead {
    * An edit that changes nothing (`start` equal to `end`, no text) gives
    * `document` back, and readies the paragraph at `start` for the keys to
    * come: called where the caret was put, when the host is idle, it makes
-   * the first key there as quick as the ones after it.
+   * the first key there as quick as the ones after it, and times a whole
+   * build of the chapter for Enter and the join (`budget`).
    */
   edit(document: VDTDocument, markdown: string, edit: SourceEdit): LayoutAheadResult;
 }

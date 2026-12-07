@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createLayoutAhead } from '../../ahead/index.js';
+import type { LayoutAheadResult } from '../../ahead/index.js';
 import type { VDTDocument } from '../../vdt.js';
+import { SOURCE_KEYS } from '../../pipeline/build/passMade.js';
 import { installSizedStub } from '../vertical/stub.js';
 import { JUSTIFIED, SETTINGS, VERTICAL, build } from '../editing/kit.js';
 
@@ -26,6 +28,30 @@ function difference(a: unknown, b: unknown, at = ''): string | undefined {
 function expectBuilt(doc: VDTDocument, built: VDTDocument): void {
   expect(difference(doc.pages, built.pages, 'pages') ?? difference(doc.blocks, built.blocks, 'blocks')).toBeUndefined();
 }
+
+/** What no painter reads: places in the source, and the numbers and
+ *  names of blocks, which Enter and a join move by one after the edit. */
+const UNPAINTED = new Set([...SOURCE_KEYS, 'id', 'childIds', 'resourceId', 'containerId', 'calloutPath', 'blockId', 'contentIndex']);
+
+/** A page with what no painter reads left out. */
+function painted(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(painted);
+  if (typeof value !== 'object' || value === null) return value;
+  return Object.fromEntries(Object.entries(value).filter(([key]) => !UNPAINTED.has(key)).map(([key, v]) => [key, painted(v)]));
+}
+
+/** The pages a forecast does not paint are those that paint as before. */
+function expectPaintedWhereChanged(before: VDTDocument, result: LayoutAheadResult): void {
+  const named = new Set(result.paint!.map((p) => p.pageIndex));
+  result.document!.pages.forEach((page, i) => {
+    if (named.has(i)) return;
+    expect(before.pages[i]).toBeDefined();
+    expect(difference(painted(page), painted(before.pages[i]), `pages[${i}]`)).toBeUndefined();
+  });
+}
+
+/** Room enough for any whole build of these chapters. */
+const ROOMY = 1e6;
 
 describe('Enter in the middle of a paragraph', () => {
   for (const setting of SETTINGS) {
@@ -70,33 +96,103 @@ describe('Enter where the lines after it cross into the next page', () => {
   const at = markdown.indexOf(long) + 40;
   const edit = { start: at, end: at, text: '\n\n' };
   const after = `${markdown.slice(0, at)}\n\n${markdown.slice(at)}`;
+  const caret = { start: at, end: at, text: '' };
 
   it('is refused in its column, and waits for the worker when no whole build is allowed', () => {
     const doc = build(markdown, config, true);
     expect(doc.pages.length).toBeGreaterThan(1);
-    const result = createLayoutAhead({ content: { editing: true }, config, wholePages: 0 }).edit(doc, markdown, edit);
+    const result = createLayoutAhead({ content: { editing: true }, config, budget: 0 }).edit(doc, markdown, edit);
     expect(result.refused).toBe('pages');
   });
 
-  it('is laid out by a build of the whole chapter when it is short, as the build gives it', () => {
+  it('waits for the worker until a whole build has been timed', () => {
     const doc = build(markdown, config, true);
-    const ahead = createLayoutAhead({ content: { editing: true }, config });
-    // Where the caret was put: the chapter is built once, nothing changes.
-    expect(ahead.edit(doc, markdown, { start: at, end: at, text: '' }).document).toBe(doc);
+    expect(createLayoutAhead({ content: { editing: true }, config, budget: ROOMY }).edit(doc, markdown, edit).refused).toBe('budget');
+  });
+
+  it('waits for the worker when the whole build overruns the budget', () => {
+    const doc = build(markdown, config, true);
+    const ahead = createLayoutAhead({ content: { editing: true }, config, budget: 1e-9 });
+    ahead.edit(doc, markdown, caret);
+    expect(ahead.edit(doc, markdown, edit).refused).toBe('budget');
+  });
+
+  it('is laid out by a build of the whole chapter when it fits the budget, as the build gives it', () => {
+    const doc = build(markdown, config, true);
+    const ahead = createLayoutAhead({ content: { editing: true }, config, budget: ROOMY });
+    // Where the caret was put: a whole build is timed, nothing changes.
+    expect(ahead.edit(doc, markdown, caret).document).toBe(doc);
     const result = ahead.edit(doc, markdown, edit);
     expect(result.whole).toBe(true);
     expectBuilt(result.document!, build(after, config, true));
-    // The pages from the edit's on are painted again.
-    expect(result.paint!.map((p) => p.pageIndex)).toEqual(result.document!.pages.map((_, i) => i));
-    // The join that undoes it.
+    // The pages from the edit's on change, and are painted again; the
+    // others are not.
+    expect(result.paint!.length).toBeGreaterThan(0);
+    expectPaintedWhereChanged(doc, result);
+    // The Backspace that joins them again.
     const joined = ahead.edit(result.document!, after, { start: at, end: at + 2, text: '' });
+    expect(joined.whole).toBe(true);
     expectBuilt(joined.document!, doc);
+    expectPaintedWhereChanged(result.document!, joined);
   });
 
-  it('waits for the worker past the pages it lays out whole', () => {
+  it('takes a letter typed after it on the letter path, without a whole build', () => {
     const doc = build(markdown, config, true);
-    const result = createLayoutAhead({ content: { editing: true }, config, wholePages: 1 }).edit(doc, markdown, edit);
-    expect(result.refused).toBe('pages');
+    const ahead = createLayoutAhead({ content: { editing: true }, config, budget: ROOMY });
+    ahead.edit(doc, markdown, caret);
+    const entered = ahead.edit(doc, markdown, edit);
+    expect(entered.whole).toBe(true);
+    // The caret after Enter, readied, then a letter at the start of the new
+    // paragraph's last word.
+    ahead.edit(entered.document!, after, { start: at + 2, end: at + 2, text: '' });
+    const word = after.indexOf('flow.', at + 2);
+    const typed = ahead.edit(entered.document!, after, { start: word, end: word, text: 'x' });
+    expect(typed.refused).toBeUndefined();
+    expect(typed.whole).toBeUndefined();
+    expectBuilt(typed.document!, build(`${after.slice(0, word)}x${after.slice(word)}`, config, true));
+  });
+
+  it('gives what the build gives for Delete at the end of a paragraph, and Shift+Enter', () => {
+    const doc = build(markdown, config, true);
+    const ahead = createLayoutAhead({ content: { editing: true }, config, budget: ROOMY });
+    ahead.edit(doc, markdown, caret);
+    // Delete at the end of the first long paragraph takes the two line
+    // feeds after it.
+    const end = markdown.indexOf(long) + long.length;
+    const deleted = ahead.edit(doc, markdown, { start: end, end: end + 2, text: '' });
+    expect(deleted.refused).toBeUndefined();
+    expectBuilt(deleted.document!, build(markdown.slice(0, end) + markdown.slice(end + 2), config, true));
+    expectPaintedWhereChanged(doc, deleted);
+    const broken = ahead.edit(doc, markdown, { start: at, end: at, text: '\\\n' });
+    expect(broken.refused).toBeUndefined();
+    expectBuilt(broken.document!, build(`${markdown.slice(0, at)}\\\n${markdown.slice(at)}`, config, true));
+    expectPaintedWhereChanged(doc, broken);
+  });
+});
+
+describe('Enter where a line crosses into the next column', () => {
+  const { a, long, b } = JUSTIFIED;
+  const config = { ...JUSTIFIED.config, layout: { columns: 2 } } as typeof JUSTIFIED.config;
+  const markdown = [a, ...Array.from({ length: 6 }, () => long), b].join('\n\n');
+  const at = markdown.indexOf(long) + 40;
+  const after = `${markdown.slice(0, at)}\n\n${markdown.slice(at)}`;
+
+  it('gives what the build gives, and the joins after it too', () => {
+    const doc = build(markdown, config, true);
+    expect(doc.pages.length).toBe(1);
+    expect(doc.pages[0]!.columns.length).toBe(2);
+    expect(doc.pages[0]!.columns[1]!.blocks.length).toBeGreaterThan(0);
+    const ahead = createLayoutAhead({ content: { editing: true }, config, budget: ROOMY });
+    ahead.edit(doc, markdown, { start: at, end: at, text: '' });
+    const entered = ahead.edit(doc, markdown, { start: at, end: at, text: '\n\n' });
+    expect(entered.refused).toBeUndefined();
+    const built = build(after, config, true);
+    expectBuilt(entered.document!, built);
+    // A line moved from the first column into the second.
+    expect(built.pages[0]!.columns[1]!.blocks[0]!.sourceStart).not.toBe(doc.pages[0]!.columns[1]!.blocks[0]!.sourceStart! + 2);
+    const joined = ahead.edit(entered.document!, after, { start: at, end: at + 2, text: '' });
+    expect(joined.refused).toBeUndefined();
+    expectBuilt(joined.document!, doc);
   });
 });
 
@@ -120,8 +216,10 @@ describe('Enter in a numbered list', () => {
     const doc = build(markdown, config, true);
     const at = markdown.indexOf('item 3') - 6;
     const edit = { start: at, end: at, text: '\n10. ' };
-    expect(createLayoutAhead({ content: { editing: true }, config, wholePages: 0 }).edit(doc, markdown, edit).document).toBeNull();
-    const result = createLayoutAhead({ content: { editing: true }, config }).edit(doc, markdown, edit);
+    expect(createLayoutAhead({ content: { editing: true }, config, budget: 0 }).edit(doc, markdown, edit).document).toBeNull();
+    const ahead = createLayoutAhead({ content: { editing: true }, config, budget: ROOMY });
+    ahead.edit(doc, markdown, { start: at, end: at, text: '' });
+    const result = ahead.edit(doc, markdown, edit);
     expect(result.whole).toBe(true);
     expectBuilt(result.document!, build(markdown.slice(0, at) + edit.text + markdown.slice(at), config, true));
   });
@@ -132,7 +230,7 @@ describe('a line break in a paragraph (Shift+Enter)', () => {
     const { a, long, b, config } = JUSTIFIED;
     const markdown = `${a}\n\n${long}\n\n${long}\n\n${b}`;
     const doc = build(markdown, config, true);
-    const ahead = createLayoutAhead({ content: { editing: true }, config, wholePages: 0 });
+    const ahead = createLayoutAhead({ content: { editing: true }, config, budget: 0 });
     const at = markdown.indexOf(long) + 40;
     const edit = { start: at, end: at, text: '\\\n' };
     const result = ahead.edit(doc, markdown, edit);
