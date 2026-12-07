@@ -17,7 +17,7 @@ import { type BlockMeasureContext, type MeasureContentBlockOptions, measureConte
 import type { ResolvedHeadingStyleConfig } from '../../../../types/structure/headingStyles.js';
 import type { ResolvedHeadingLevelConfig, Resource, ResourceType } from '../../../../types.js';
 import { type InlineAside, MIN_INLINE_FIGURE_SCALE } from '../../passTypes.js';
-import { measureLooseParagraph, headingSetsOwnBand } from '../../passHelpers.js';
+import { measureLooseParagraph, headingSetsOwnBand, looseProbeOf } from '../../passHelpers.js';
 
 /** What createBlockMeasure takes from around the loop. */
 export interface BlockMeasureDeps {
@@ -189,6 +189,17 @@ export function createBlockMeasure(deps: BlockMeasureDeps) {
     blockTurn.measuredBlock = tryLoose
       ? measureLooseParagraph(rawBlock, blockTurn.blockIdx, col.bbox.width, blockMeasureCtx, styleOverride, looseLines, trackingLadder, looseOutcome, looseOffGrid, balanceUntracked?.has(blockTurn.blockIdx))
       : measureContentBlock(rawBlock, blockTurn.blockIdx, measureWidth, blockMeasureCtx, { styleOverride, ...upright, ...figureDelta });
+    // A paragraph laid out ahead asks here whether it would take the line
+    // a lever may ask of it (#1842), as the build with the lever would
+    // measure it, and is set as it is.
+    const probe = tryLoose ? undefined : looseProbeOf(rawBlock, blockMeasureCtx.bodyOffset);
+    if (probe && blockTurn.measuredBlock) {
+      for (const lines of probe.lines) {
+        const outcome = new Map<number, number | null>();
+        measureLooseParagraph(rawBlock, blockTurn.blockIdx, col.bbox.width, blockMeasureCtx, styleOverride, lines, trackingLadder, outcome);
+        probe.took.set(lines, typeof outcome.get(blockTurn.blockIdx) === 'number');
+      }
+    }
     // A resource set in the text with `captionSide` (#729): its caption and
     // note go to the band's side column when that is free beside it, and
     // the block is as tall as the body alone. Decided again in every

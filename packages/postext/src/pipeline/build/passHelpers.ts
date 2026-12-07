@@ -34,6 +34,45 @@ export function withLooseParagraphs<T>(seed: Pick<PassHints, 'balanceLooseness' 
   }
 }
 
+/**
+ * A paragraph asked, in a build that sets it as it is, whether it would
+ * take the lines a balancing lever may ask of it (#1842): `lines` holds
+ * the asks (1, a line more; -1, a line fewer), `took` gets the answer to
+ * each, as {@link measureLooseParagraph} gives it where the paragraph is
+ * measured for its column. The paragraph is the one whose text begins at
+ * `at` in the Markdown (where its `VDTBlock.sourceStart` is); it is set
+ * as it would be without the probe.
+ */
+export interface LooseProbe {
+  at: number;
+  lines: readonly number[];
+  took: Map<number, boolean>;
+}
+
+let looseProbe: LooseProbe | undefined;
+
+/**
+ * Run `run` with `probe` asked of its paragraph in the builds it makes.
+ * What a paragraph laid out ahead (`ahead/layoutAhead.ts`) needs to know
+ * of a lever its column may move: building it again with the lever cost
+ * a whole layout of the slice for each ask, on every key (#1842).
+ */
+export function withLooseProbe<T>(probe: LooseProbe, run: () => T): T {
+  const was = looseProbe;
+  looseProbe = probe;
+  try {
+    return run();
+  } finally {
+    looseProbe = was;
+  }
+}
+
+/** The probe of {@link withLooseProbe} when it asks of `raw`, whose
+ *  offsets count from `bodyOffset`. */
+export function looseProbeOf(raw: ContentBlock, bodyOffset: number): LooseProbe | undefined {
+  return looseProbe !== undefined && raw.type === 'paragraph' && raw.sourceStart + bodyOffset === looseProbe.at ? looseProbe : undefined;
+}
+
 /** `hints` with the paragraphs of {@link withLooseParagraphs}. */
 export function seededHints(hints: PassHints | undefined): PassHints | undefined {
   if (!looseSeed) return hints;
