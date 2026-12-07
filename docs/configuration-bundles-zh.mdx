@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '.postext文件包',
   description: '怎样用代码打开、排版、渲染和创建.postext文件，怎样制作双语文件包，旧版本写出的文件怎样读取，以及底层API',
   lang: 'zh',
-  lastUpdated: '2026-11-27',
+  lastUpdated: '2026-12-07',
   readingTime: '20分钟',
   order: 24,
   parent: 'configuration',
@@ -261,7 +261,7 @@ const { bytes, manifest, warnings } = await createBundle({
 - `.woff`字面（PDF后端无法嵌入）
 - 标记为`redistributable: false`的字体族（写了`fallback`时，它的`fonts`条目保留，带着这个名称而不带文件；自postext 1.42起）
 
-在浏览器中，把`bytes`交给下载链接：`URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`。在Node中，用`fs.writeFile`写出。`createBundle`和`openBundle`不需要DOM。发布包中的模块路径不带扩展名，所以在不用打包工具的纯Node环境下需要一个解析钩子。仓库中的`docs/examples/open-bundle/build-sample.mjs`用几行代码展示了一个。
+在浏览器中，把`bytes`交给下载链接：`URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`。在Node中，用`fs.writeFile`写出。`createBundle`和`openBundle`不需要DOM。纯Node环境可以直接导入发布包，不需要打包工具，也不需要解析钩子（自postext 1.52起，模块路径都以`.js`结尾）。仓库中的`docs/examples/open-bundle/build-sample.mjs`就是这样生成bundle的。
 
 ### 双语文件包
 

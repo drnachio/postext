@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Arquitectura',
   description: "Com és per dins el motor de composició tipogràfica Postext: els conceptes bàsics, l'arbre del document, el ritme vertical, els backends i el rendiment",
   lang: 'ca',
-  lastUpdated: '2026-11-16',
+  lastUpdated: '2026-12-07',
   readingTime: '30 min',
   order: 2,
   plainSummary: "Aquesta pàgina explica com funciona Postext per dins, i està escrita per a programadors. Primer, Postext mesura cada paraula sense dibuixar res a la pantalla, i per això és molt ràpid. Després calcula on va cada línia, cada imatge i cada columna, i desa aquest pla a la memòria. Al final dibuixa les pàgines acabades en forma de pàgina web, d'imatge en un canvas o de fitxer PDF. Si canvies una paraula, torna a compondre les pàgines i aprofita les mesures dels paràgrafs que no han canviat. La pàgina següent explica, pas a pas, com es col·loquen les línies i les imatges.",
@@ -576,10 +576,7 @@ Pensa en el que ha de fer el motor: milers de blocs de text repartits en centena
 7. **Composicions fora del fil principal.** El punt d'entrada `postext/worker` executa tot el pipeline
    dins d'un Web Worker propi. El fil principal envia `{ content, config }` i un
    `AbortSignal`; el worker registra les fonts (transferides com a `ArrayBuffer`), executa les passades
-   de col·locació i retorna el `VDTDocument` acabat. Una nova crida a `build()`
-   cancel·la l'anterior de manera cooperativa: el worker executa `buildDocumentAsync`, que consulta un hook
-   de cancel·lació una vegada per bloc i entre passades i llança `BuildCancelledError`, de manera que un usuari que escriu en un editor
-   no ha d'esperar mai una composició obsoleta. El worker també manté la seva pròpia memòria cau persistent
+   de col·locació i retorna el `VDTDocument` acabat. Les construccions s'executen d'una en una, en l'ordre en què es demanen. Avortar el senyal d'una l'atura de manera cooperativa (el worker executa `buildDocumentAsync`, que consulta un hook de cancel·lació una vegada per bloc i entre passades i llança `BuildCancelledError`), o la treu de la cua si encara no ha començat. Un editor avorta la construcció del text anterior quan arriba una pulsació, de manera que qui escriu no ha d'esperar mai una composició obsoleta. El worker també manté la seva pròpia memòria cau persistent
    de mesura i una memòria cau de rasterització de fórmules indexada pel contingut, de manera que els
    objectes `MathRender` clonats estructuralment es conserven d'una composició a l'altra sense tornar-se a rasteritzar.
 

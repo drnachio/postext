@@ -22,7 +22,7 @@ Die Seite ist die eines Buchs, mit Eröffnung und Kolumnentiteln, denn hier schr
 
 ### 2 · Den Editor anlegen und ihm zuhören
 
-Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `createPageEditor` lädt die Schriftschnitte über den Resolver in `fonts`, setzt das Kapitel auf einem Layout-Worker und zeigt es in einem Betrachter, der Text annimmt. Von da an gehört das Markdown dem Editor: Jede Änderung wird hineingeschrieben, der Worker setzt es neu, und die Seite zeigt das Ergebnis mit dem Cursor dort, wo die Änderung ihn gelassen hat. Die Website hört nach jeder Änderung `change`, mit dem ganzen Text. Hier zählt sie die Wörter; ein CMS würde speichern.
+Der Code steht in [der kurzen Antwort](#die-kurze-antwort) oben. `createPageEditor` lädt die Schriftschnitte über den Resolver in `fonts`, setzt das Kapitel auf einem Layout-Worker und zeigt es in einem Betrachter, der Text annimmt. Von da an gehört das Markdown dem Editor: Jede Änderung wird hineingeschrieben, der Worker setzt es neu, und die Seite zeigt das Ergebnis mit dem Cursor dort, wo die Änderung ihn gelassen hat. Die Website hört nach jeder Änderung `change`, mit dem ganzen Text. Ein CMS würde ihn dort speichern. Was die Website in ihre eigene Seite schreibt, wartet auf `layout`, wenn die Seiten den Text zeigen: hier die Wortzahl und die Schaltflächen für Rückgängig und Wiederholen. Ein Schreiben bei `change` kostete die Seiten einen Teil eines Frames.
 
 ### 3 · Der Leiste die Namen geben, die die Tasten verwenden
 

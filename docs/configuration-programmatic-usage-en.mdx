@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Programmatic usage',
   description: 'Calling Postext from code: buildDocument and its warnings, defaults, fonts, caches and the Web Worker',
   lang: 'en',
-  lastUpdated: '2026-11-10',
+  lastUpdated: '2026-12-07',
   readingTime: '28 min',
   order: 21,
   parent: 'configuration',
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## Programmatic Usage
 
-> **Recommended path: use the Web Worker.** In a browser, drive the layout through `createLayoutWorker()` from `postext/worker` rather than calling `buildDocument` on the main thread. The worker keeps the page responsive during a build, keeps text measurements cached between rebuilds, and cancels a build in flight when a newer one starts, so a keystroke never waits for the layout of older text. The recipe is in [Running layout in a Web Worker](#running-layout-in-a-web-worker). The rest of this section (direct `buildDocument`, resolvers, strippers, caches) still applies: the worker takes the same inputs and returns the same outputs. Call `buildDocument` on the main thread only for one-off exports, server-side rendering (Node) or tests.
+> **Recommended path: use the Web Worker.** In a browser, drive the layout through `createLayoutWorker()` from `postext/worker` rather than calling `buildDocument` on the main thread. The worker keeps the page responsive during a build, keeps text measurements cached between rebuilds, and runs builds in order, stopping one whose `signal` you abort, so a keystroke need not wait for the layout of older text. The recipe is in [Running layout in a Web Worker](#running-layout-in-a-web-worker). The rest of this section (direct `buildDocument`, resolvers, strippers, caches) still applies: the worker takes the same inputs and returns the same outputs. Call `buildDocument` on the main thread only for one-off exports, server-side rendering (Node) or tests.
 
 ### Installing
 
@@ -803,8 +803,6 @@ const { bytes: book } = await createBundle(importBundleInput(result));
 
 **This is the recommended way to use Postext in the browser.** If you are building anything interactive — a live preview, an editor, a resize-aware viewer, or a sandbox-style playground — drive the pipeline through `createLayoutWorker()` from `postext/worker`. Do not call `buildDocument` directly on the main thread for UI code.
 
-Calling `buildDocument` on the main thread runs the full pipeline — parse, measure, place, and every re-run of the placement pass the layout needs — on whichever thread invoked it. For a one-shot export that is fine. For an interactive UI it is the wrong thread: a 150 ms layout blocks input events, keystrokes queue up, and scroll stutters. The worker moves every one of those milliseconds to a background thread.
-
 Postext ships a dedicated Web Worker entry point — `postext/worker` — that takes the pipeline off the main thread. It is the path we expect the majority of integrations to use: the sandbox's Canvas, HTML and PDF viewports all share the same `createLayoutWorker()` handle through a single `useLayoutWorker` hook (`packages/postext-sandbox/src/worker/useLayoutWorker.ts`) and drive it with last-wins cancellation — a new keystroke aborts the in-flight build before it even finishes.
 
 At a glance, the canonical integration is:
@@ -833,11 +831,11 @@ The worker client lives at the `postext/worker` subpath and is a handful of name
 - **`createLayoutWorker(opts?): LayoutWorkerHandle`** — spawns a dedicated worker (or wraps one you pass in via `opts.worker`, or starts the worker entry at `opts.url`) and returns a typed handle. See [Loading the worker from a CDN](#loading-the-worker-from-a-cdn).
 - **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`** — ship font bytes into the worker. Buffers are transferred, so keep a fresh copy on the main thread if you need to re-send later.
 - **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`** — drop the worker's faces of those families, so that the next `registerFonts` for a family takes effect instead of being matched against the face it already holds.
-- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`** — run the pipeline. `options` is `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. Aborting `signal` cancels the in-flight build. `onProgress({ pass, blocks, totalBlocks, pages })` is called as the placement advances; `onStats({ passes, totalMs, cached?, missingFonts? })` receives the finished build's pass timings. `resourcesKey` fingerprints `content.resources`: builds under one key send the list once. `cacheKey` is a fingerprint of the whole build: a build whose key the worker holds is answered from its last few documents. `tapesKey` names the chapter being edited, laid out from its build before ([Laying Out Again](/en/docs/architecture#laying-out-again)).
+- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`** — run the pipeline. `options` is `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. Builds run one at a time, in order; aborting `signal` stops the build, or takes it out of the queue. `onProgress({ pass, blocks, totalBlocks, pages })` is called as the placement advances; `onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` receives the finished build's pass timings, with what a `tapesKey` build kept (`tapes`) and the pages a patch carried (`pagesSent`). `resourcesKey` fingerprints `content.resources`: builds under one key send the list once. `cacheKey` is a fingerprint of the whole build: a build whose key the worker holds is answered from its last few documents. `tapesKey` names the chapter being edited, laid out from its build before ([Laying Out Again](/en/docs/architecture#laying-out-again)).
 - **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`** — build into the worker's document cache without sending the document back, for a chapter the reader may open next; the next `build` with that `cacheKey` is answered from the cache.
 - **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`** — `prepareFonts` on the page, then the faces it found sent to the worker; see [Loading the worker from a CDN](#loading-the-worker-from-a-cdn).
 - **`LayoutWorkerHandle.dispose(): void`** — terminate the worker and reject any pending builds with `AbortError`.
-- **`FontPayload`** — `{ family, weight, style, unicodeRange?, buffer: ArrayBuffer }`. `weight` is a CSS weight string (`'700'`, `'bold'`); `registerFonts` also takes it as a number (`700`). The `buffer` is transferred to the worker when you call `registerFonts`.
+- **`FontPayload`** — `{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`. `weight` is a CSS weight string (`'700'`, `'bold'`); `registerFonts` also takes it as a number (`700`). The `buffer` is transferred to the worker when you call `registerFonts`. `featureSettings` marks a feature family's face (see Figure styles); `prepareFonts` sets it.
 - **`BuildCancelledError`** (re-exported from `postext`) — what `buildDocument` throws internally when `options.shouldCancel` returns `true`. You do not usually see this on the main thread: the worker protocol converts it to an `AbortError` before it reaches your code.
 
 The package also publishes a `postext/worker/entry` path pointing at the compiled worker script. `createLayoutWorker()` resolves this URL automatically; you only need to reference it explicitly when your bundler requires a hand-constructed `new Worker(new URL(...), { type: 'module' })` call, or when you serve the entry yourself (`opts.url`).

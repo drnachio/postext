@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '.postext-Pakete',
   description: 'Wie Sie .postext-Dateien aus Code öffnen, setzen, rendern und erstellen; außerdem zweisprachige Pakete, Dateien älterer Versionen und die API der unteren Ebene',
   lang: 'de',
-  lastUpdated: '2026-11-27',
+  lastUpdated: '2026-12-07',
   readingTime: '27 min',
   order: 24,
   parent: 'configuration',
@@ -261,7 +261,7 @@ Die Funktion gibt die `bytes` des Archivs zurück, das als `preset.json` geschri
 - ein Schnitt `.woff` (das PDF-Backend kann ihn nicht einbetten)
 - eine Familie mit der Markierung `redistributable: false` (gibt sie einen `fallback` an, bleibt ihr `fonts`-Eintrag mit diesem Namen und ohne Dateien erhalten; seit postext 1.42)
 
-Übergeben Sie `bytes` im Browser an einen Download-Link: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. In Node schreiben Sie sie mit `fs.writeFile`. `createBundle` und `openBundle` brauchen kein DOM. Die Distributionen verwenden Modulpfade ohne Dateiendung, deshalb brauchen sie unter reinem Node, ohne Bundler, einen Resolve-Hook. `docs/examples/open-bundle/build-sample.mjs` im Repository zeigt einen in wenigen Zeilen.
+Übergeben Sie `bytes` im Browser an einen Download-Link: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. In Node schreiben Sie sie mit `fs.writeFile`. `createBundle` und `openBundle` brauchen kein DOM. Reines Node importiert die Distributionen so, wie sie sind, ohne Bundler und ohne Resolve-Hook (ihre Modulpfade enden seit postext 1.52 auf `.js`). `docs/examples/open-bundle/build-sample.mjs` im Repository erzeugt so ein Bundle.
 
 ### Zweisprachige Pakete
 

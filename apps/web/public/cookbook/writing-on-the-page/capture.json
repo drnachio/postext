@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
   "slug": "writing-on-the-page",
-  "sourceHash": "855f5431139f327bfe7d2121efb0385116db78856971d84459e2d99575cadac9",
+  "sourceHash": "f693e244a98f0f72f5ee9dcd07286b2e791f78b9f2148ac391104f8c89df0071",
   "engine": {
-    "postext": "1.106.0",
+    "postext": "1.112.0",
     "source": "npm"
   },
   "chrome": "158.0.8127.108",
-  "capturedAt": "2026-12-06T02:23:42.889Z",
+  "capturedAt": "2026-12-07T10:57:36.223Z",
   "variants": {
     "en": {
       "hash8": "f435a409",
       "vdtHash": "8303b5420752e1b08264a15b5d41139f3d06feff",
       "timings": {
-        "importMs": 8613,
-        "fontsMs": 0,
-        "buildMs": 401,
-        "totalMs": 9627,
+        "importMs": 1175,
+        "fontsMs": 1,
+        "buildMs": 370,
+        "totalMs": 2194,
         "builds": 1
       },
       "specimen": {
@@ -37,7 +37,7 @@
           "Source Serif 4"
         ],
         "pages": 2,
-        "ownLines": 153
+        "ownLines": 155
       },
       "pages": [
         {
@@ -268,10 +268,10 @@
       "hash8": "f6066250",
       "vdtHash": "fbd86855fb6d61450d8ab51ea58772ac7b830435",
       "timings": {
-        "importMs": 8611,
-        "fontsMs": 1,
-        "buildMs": 401,
-        "totalMs": 9611,
+        "importMs": 1177,
+        "fontsMs": 0,
+        "buildMs": 367,
+        "totalMs": 2196,
         "builds": 1
       },
       "specimen": {
@@ -292,7 +292,7 @@
           "Source Serif 4"
         ],
         "pages": 2,
-        "ownLines": 153
+        "ownLines": 155
       },
       "pages": [
         {

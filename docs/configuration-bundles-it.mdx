@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Pacchetti .postext',
   description: 'Come aprire, impaginare, disegnare e creare file .postext dal codice; i pacchetti bilingui; i file scritti dalle versioni precedenti; l’API di basso livello',
   lang: 'it',
-  lastUpdated: '2026-11-27',
+  lastUpdated: '2026-12-07',
   readingTime: '29 min',
   order: 24,
   parent: 'configuration',
@@ -261,7 +261,7 @@ Restituisce i `bytes` dell’archivio, il `manifest` scritto come `preset.json`,
 - un font `.woff` (il backend PDF non può incorporarlo)
 - una famiglia marcata `redistributable: false` (se indica un `fallback`, la sua voce `fonts` resta, con quel nome e senza file; da postext 1.42)
 
-Nel browser, passa `bytes` a un link di download: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. In Node, scrivili con `fs.writeFile`. `createBundle` e `openBundle` non hanno bisogno di un DOM. I file della distribuzione usano percorsi di modulo senza estensione, quindi in Node puro, senza bundler, serve un hook di risoluzione. Il file `docs/examples/open-bundle/build-sample.mjs` del repository ne mostra uno in poche righe.
+Nel browser, passa `bytes` a un link di download: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. In Node, scrivili con `fs.writeFile`. `createBundle` e `openBundle` non hanno bisogno di un DOM. Node puro importa i file della distribuzione così come sono, senza bundler né hook di risoluzione (i loro percorsi di modulo finiscono in `.js` da postext 1.52). Il file `docs/examples/open-bundle/build-sample.mjs` del repository crea un bundle in questo modo.
 
 ### Pacchetti bilingui
 

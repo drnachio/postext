@@ -15,7 +15,7 @@ import { writeFile } from 'node:fs/promises';
 import { registerHooks } from 'node:module';
 
 // The sources name their relative imports `.js` (the file is `.ts`), some
-// still leave the extension out, as some dists do: retry them as `.ts`, with
+// still leave the extension out: retry them as `.ts`, with
 // a file extension or `/index`.
 registerHooks({
   resolve(specifier, context, next) {

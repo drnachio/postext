@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Πακέτα .postext',
   description: 'Πώς ανοίγετε, σελιδοποιείτε, αποδίδετε και δημιουργείτε αρχεία .postext από κώδικα· δίγλωσσα πακέτα· αρχεία γραμμένα από παλαιότερες εκδόσεις· και το API χαμηλού επιπέδου',
   lang: 'el',
-  lastUpdated: '2026-11-27',
+  lastUpdated: '2026-12-07',
   readingTime: '27 min',
   order: 24,
   parent: 'configuration',
@@ -261,7 +261,7 @@ const { bytes, manifest, warnings } = await createBundle({
 - μια τεχνοτροπία `.woff` (το σκέλος PDF δεν μπορεί να την ενσωματώσει)
 - μια οικογένεια σημειωμένη `redistributable: false` (όταν ονομάζει `fallback`, η εγγραφή της στο `fonts` μένει, με αυτό το όνομα και χωρίς αρχεία· από το postext 1.42)
 
-Στον φυλλομετρητή, δώστε τα `bytes` σε έναν σύνδεσμο λήψης: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. Στο Node, γράψτε τα με το `fs.writeFile`. Τα `createBundle` και `openBundle` δεν χρειάζονται DOM. Οι διανομές χρησιμοποιούν διαδρομές μονάδων χωρίς επέκταση, οπότε στο σκέτο Node, χωρίς bundler, χρειάζονται ένα hook επίλυσης. Το `docs/examples/open-bundle/build-sample.mjs` του αποθετηρίου δείχνει ένα σε λίγες γραμμές.
+Στον φυλλομετρητή, δώστε τα `bytes` σε έναν σύνδεσμο λήψης: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. Στο Node, γράψτε τα με το `fs.writeFile`. Τα `createBundle` και `openBundle` δεν χρειάζονται DOM. Το σκέτο Node εισάγει τις διανομές όπως είναι, χωρίς bundler και χωρίς hook επίλυσης (οι διαδρομές μονάδων τους τελειώνουν σε `.js` από το postext 1.52). Το `docs/examples/open-bundle/build-sample.mjs` του αποθετηρίου φτιάχνει ένα bundle με αυτόν τον τρόπο.
 
 ### Δίγλωσσα πακέτα
 

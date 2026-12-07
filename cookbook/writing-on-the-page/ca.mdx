@@ -22,7 +22,7 @@ La pàgina és la d'un llibre, amb obertura i capçaleres, perquè aquí s'escri
 
 ### 2 · Crea l'editor i escolta'l
 
-El codi és [la resposta curta](#la-resposta-curta) de més amunt. `createPageEditor` carrega les cares amb el resolutor de `fonts`, maqueta el capítol en un worker de maquetació i el mostra en un visor que rep text. A partir d'aquí el Markdown és de l'editor: cada edició s'hi escriu, el worker el torna a maquetar i la pàgina mostra el resultat amb el cursor allà on l'ha deixat l'edició. El lloc sent `change` després de cada edició, amb el text sencer. Aquí compta les paraules; un CMS el desaria.
+El codi és [la resposta curta](#la-resposta-curta) de més amunt. `createPageEditor` carrega les cares amb el resolutor de `fonts`, maqueta el capítol en un worker de maquetació i el mostra en un visor que rep text. A partir d'aquí el Markdown és de l'editor: cada edició s'hi escriu, el worker el torna a maquetar i la pàgina mostra el resultat amb el cursor allà on l'ha deixat l'edició. El lloc sent `change` després de cada edició, amb el text sencer. Allà un CMS el desaria. El que el lloc escriu a la seva pròpia pàgina espera `layout`, quan les pàgines ja mostren el text: aquí, el recompte de paraules i els botons de desfer i refer. Escriure a `change` costaria a les pàgines part d'un fotograma.
 
 ### 3 · Dona a la barra els noms que fan servir les tecles
 

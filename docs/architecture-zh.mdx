@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '架构',
   description: 'Postext排版引擎的技术架构：核心概念、文档树、垂直韵律、后端与性能',
   lang: 'zh',
-  lastUpdated: '2026-11-16',
+  lastUpdated: '2026-12-07',
   readingTime: '20分钟',
   order: 2,
   plainSummary: "本页讲解Postext的内部工作原理，面向程序员。首先，Postext在不往屏幕上画任何东西的情况下测量每个词，所以速度很快。然后它算出每一行、每张图和每一栏的位置，并把这份排版方案保存在内存里。最后，它把排好的页面输出为网页、Canvas图像或PDF文件。你改动一个词时，它会把各页重新排一遍，并沿用未改动段落的测量结果。下一页一步步说明各行和各张图是怎样放上去的。",
@@ -544,7 +544,7 @@ renderToScorm(docs, options): Promise<Uint8Array>;
 
 6. **热路径上的断行**。Knuth-Plass的活动节点处理为速度而重写：节点退出时就地压缩活动集合，候选节点按（行，适配等级）去重，每个键只保留缺陷值最低的节点。算法结果完全相同：断点组合不变，只是计算得更快。同一个断行算法也用Rust写了一份（`rust/crates/linebreak`），编译成WebAssembly并内嵌在包中：它以相同的顺序做相同的运算，速度快两到三倍，只要模块已编译完成就由它作答。在页面主线程上，模块在后台编译；在此之前，或在缺少WebAssembly、WebAssembly被拒绝的环境中，由TypeScript版本作答。`initLineBreaker()`可以提前开始编译；`useWasmLineBreaker(false)`让所有段落都用TypeScript版本断行。
 
-7. **在主线程之外构建。**`postext/worker`入口在专用的Web Worker中运行整个流水线。主线程发送`{ content, config }`和一个`AbortSignal`；工作线程注册字体（以`ArrayBuffer`转移），运行放置遍，再发回完成的`VDTDocument`。新的`build()`调用会以协作方式取消上一次调用：工作线程运行`buildDocumentAsync`，它在每个块处和各遍之间查询取消钩子，并抛出`BuildCancelledError`，因此在编辑器中打字的用户从不需要等待一个已被取代的排版。工作线程还维护自己的持久测量缓存和一个以内容为键的数学公式光栅缓存，使经过结构化克隆的`MathRender`对象在多次重新构建之间保留下来，无需重新光栅化。
+7. **在主线程之外构建。**`postext/worker`入口在专用的Web Worker中运行整个流水线。主线程发送`{ content, config }`和一个`AbortSignal`；工作线程注册字体（以`ArrayBuffer`转移），运行放置遍，再发回完成的`VDTDocument`。构建按请求的顺序一次运行一个。中止某次构建的信号会以协作方式停止它（工作线程运行`buildDocumentAsync`，它在每个块处和各遍之间查询取消钩子，并抛出`BuildCancelledError`），尚未开始的构建则从队列中移除。编辑器在按键到来时中止旧文本的构建，因此打字的用户从不需要等待一个已被取代的排版。工作线程还维护自己的持久测量缓存和一个以内容为键的数学公式光栅缓存，使经过结构化克隆的`MathRender`对象在多次重新构建之间保留下来，无需重新光栅化。
 
 8. **双重访问的VDT**。树结构（`pages > columns > blocks`）为按页或按栏进行的工作提供层级访问（各栏齐底测量每一栏底部的空隙）。一个并行的扁平`blocks[]`数组可以直接访问每一个块，不论它位于何处（注释编号轮从中读出每条注释印出的标记）。两种视图引用相同的块对象（没有重复，只是遍历同一份数据的两种方式）。
 

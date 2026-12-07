@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'プログラムからの利用',
   description: 'コードからPostextを呼び出す方法。buildDocumentとその警告、既定値、フォント、キャッシュ、そしてWeb Worker',
   lang: 'ja',
-  lastUpdated: '2026-11-10',
+  lastUpdated: '2026-12-07',
   readingTime: '32分',
   order: 21,
   parent: 'configuration',
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## プログラムからの利用
 
-> **推奨する方法：Web Workerを使う**。ブラウザでは、メインスレッドで `buildDocument` を呼ぶのではなく、`postext/worker` の `createLayoutWorker()` を通してレイアウトします。ワーカーはレイアウト中もページの応答を保ち、再レイアウトの間も文字の計測をキャッシュし、新しいレイアウトが始まると実行中のものを取り消すので、キー入力が古いテキストのレイアウトを待つことはありません。手順は[Web Workerでレイアウトを実行する](#web-workerでレイアウトを実行する)にあります。この節の残り（`buildDocument` の直接呼び出し、リゾルバー、ストリッパー、キャッシュ）もそのまま使えます。ワーカーは同じ入力を受け取り、同じ出力を返します。メインスレッドで `buildDocument` を呼ぶのは、一回限りの書き出し、サーバー側のレンダリング（Node）、テストの場合だけにしてください。
+> **推奨する方法：Web Workerを使う**。ブラウザでは、メインスレッドで `buildDocument` を呼ぶのではなく、`postext/worker` の `createLayoutWorker()` を通してレイアウトします。ワーカーはレイアウト中もページの応答を保ち、再レイアウトの間も文字の計測をキャッシュし、レイアウトを順番に実行し、`signal` を中止したものは止めるので、キー入力が古いテキストのレイアウトを待つ必要はありません。手順は[Web Workerでレイアウトを実行する](#web-workerでレイアウトを実行する)にあります。この節の残り（`buildDocument` の直接呼び出し、リゾルバー、ストリッパー、キャッシュ）もそのまま使えます。ワーカーは同じ入力を受け取り、同じ出力を返します。メインスレッドで `buildDocument` を呼ぶのは、一回限りの書き出し、サーバー側のレンダリング（Node）、テストの場合だけにしてください。
 
 ### インストール
 
@@ -803,8 +803,6 @@ const { bytes: book } = await createBundle(importBundleInput(result));
 
 **ブラウザーでPostextを使うときは、この方法を推奨します**。ライブプレビュー、エディター、サイズ変更に追従するビューアー、Sandboxのような試用環境など、対話的なものを作るなら、`postext/worker`の`createLayoutWorker()`を通してパイプラインを動かしてください。UIのコードでは、メインスレッドで`buildDocument`を直接呼ばないでください。
 
-メインスレッドで`buildDocument`を呼ぶと、パイプライン全体（解析、計測、配置、そしてレイアウトに必要な配置のパスの再実行のすべて）が、呼び出したスレッドで実行されます。1回きりの書き出しならそれで問題ありません。対話的なUIにとっては不適切なスレッドです。150ミリ秒のレイアウトが入力イベントをふさぎ、キー入力が溜まり、スクロールが引っかかります。ワーカーは、その時間をすべてバックグラウンドのスレッドに移します。
-
 Postextには専用のWeb Workerのエントリーポイント`postext/worker`があり、パイプラインをメインスレッドから外します。大半の統合で使われることを想定している方法です。SandboxのCanvas、HTML、PDFのビューポートは、1つの`useLayoutWorker`フック（`packages/postext-sandbox/src/worker/useLayoutWorker.ts`）を通して同じ`createLayoutWorker()`のハンドルを共有し、「最後の要求が勝つ」キャンセルで動かしています。新しいキー入力は、実行中のビルドを終わる前に中止します。
 
 標準的な統合の概要は次のとおりです。
@@ -833,11 +831,11 @@ Postextには専用のWeb Workerのエントリーポイント`postext/worker`�
 - **`createLayoutWorker(opts?): LayoutWorkerHandle`**：専用のワーカーを起動し（`opts.worker`で渡したワーカーを包むか、`opts.url`のワーカーエントリーを起動することもできます）、型付きのハンドルを返します。[CDNからワーカーを読み込む](#cdnからワーカーを読み込む)を参照してください。
 - **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**：フォントのバイト列をワーカーに送ります。バッファーは転送されるので、後で送り直す必要があるなら、メインスレッドに新しいコピーを残しておいてください。
 - **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**：それらのファミリーについてワーカーが持っているフェイスを捨てます。これで、次にそのファミリーを`registerFonts`したとき、すでに持っているフェイスと照合されずに、送ったフェイスが使われます。
-- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**：パイプラインを実行します。`options`は`{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`です。`signal`を中止すると、実行中のビルドがキャンセルされます。`onProgress({ pass, blocks, totalBlocks, pages })`は配置が進むたびに呼ばれ、`onStats({ passes, totalMs, cached?, missingFonts? })`は終わったビルドのパスごとの所要時間を受け取ります。`resourcesKey`は`content.resources`のフィンガープリントです。同じキーのビルドでは、リストは1回だけ送られます。`cacheKey`はビルド全体のフィンガープリントです。ワーカーが手元に持つキーのビルドには、直近のいくつかの文書から答えます。`tapesKey`は編集中の章を指定し、その章は前回のビルドをもとにレイアウトされます（[レイアウトのやり直し](/ja/docs/architecture#レイアウトのやり直し)）。
+- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**：パイプラインを実行します。`options`は`{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`です。ビルドは順番に1つずつ実行されます。`signal`を中止すると、ビルドは止まるか、キューから外されます。`onProgress({ pass, blocks, totalBlocks, pages })`は配置が進むたびに呼ばれ、`onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })`は終わったビルドのパスごとの所要時間を受け取り、`tapesKey`付きのビルドが保ったもの（`tapes`）と、パッチが運んだページ数（`pagesSent`）も受け取ります。`resourcesKey`は`content.resources`のフィンガープリントです。同じキーのビルドでは、リストは1回だけ送られます。`cacheKey`はビルド全体のフィンガープリントです。ワーカーが手元に持つキーのビルドには、直近のいくつかの文書から答えます。`tapesKey`は編集中の章を指定し、その章は前回のビルドをもとにレイアウトされます（[レイアウトのやり直し](/ja/docs/architecture#レイアウトのやり直し)）。
 - **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`**：文書を送り返さずに、ワーカーの文書キャッシュへビルドしておきます。読者が次に開きそうな章に使います。その`cacheKey`での次の`build`には、キャッシュから答えます。
 - **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`**：ページで`prepareFonts`を実行し、見つかったフェイスをワーカーに送ります。[CDNからワーカーを読み込む](#cdnからワーカーを読み込む)を参照してください。
 - **`LayoutWorkerHandle.dispose(): void`**：ワーカーを終了し、保留中のビルドを`AbortError`で拒否します。
-- **`FontPayload`**：`{ family, weight, style, unicodeRange?, buffer: ArrayBuffer }`。`weight`はCSSのウェイトの文字列（`'700'`、`'bold'`）です。`registerFonts`は数値（`700`）も受け付けます。`buffer`は、`registerFonts`を呼んだときにワーカーへ転送されます。
+- **`FontPayload`**：`{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`。`weight`はCSSのウェイトの文字列（`'700'`、`'bold'`）です。`registerFonts`は数値（`700`）も受け付けます。`buffer`は、`registerFonts`を呼んだときにワーカーへ転送されます。`featureSettings`は機能付きファミリーのフェイスを示します（「数字のスタイル」を参照）。`prepareFonts`が設定します。
 - **`BuildCancelledError`**（`postext`からも再公開）：`options.shouldCancel`が`true`を返したときに`buildDocument`が内部で投げるものです。メインスレッドでは通常目にしません。ワーカーのプロトコルが、コードに届く前に`AbortError`に変換するからです。
 
 パッケージは、コンパイル済みのワーカースクリプトを指す`postext/worker/entry`パスも公開しています。`createLayoutWorker()`はこのURLを自動で解決します。明示的に参照する必要があるのは、バンドラーが手で組み立てた`new Worker(new URL(...), { type: 'module' })`呼び出しを要求する場合か、エントリーを自分で配信する場合（`opts.url`）だけです。

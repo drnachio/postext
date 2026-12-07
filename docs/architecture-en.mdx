@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Architecture',
   description: 'Technical architecture of the Postext layout engine: its concepts, the document tree, rhythm, backends and performance',
   lang: 'en',
-  lastUpdated: '2026-11-16',
+  lastUpdated: '2026-12-07',
   readingTime: '26 min',
   order: 2,
   plainSummary: "This page explains how Postext works inside, and it is written for programmers. First, Postext measures every word without drawing anything on screen, which makes it very fast. Then it works out where every line, picture and column goes, and keeps that plan in memory. Last, it draws the finished pages as a web page, a canvas image or a PDF file. When you change a word, it lays the pages out again and reuses the measurements of the paragraphs that did not change. The next page explains, step by step, how the lines and pictures are placed.",
@@ -572,10 +572,7 @@ Consider what the engine is up against: thousands of text blocks across hundreds
 7. **Off-main-thread builds.** The `postext/worker` entry point runs the entire pipeline
    inside a dedicated Web Worker. The main thread posts `{ content, config }` and an
    `AbortSignal`; the worker registers fonts (transferred as `ArrayBuffer`s), runs the
-   placement passes, and posts back the finished `VDTDocument`. A newer `build()` call
-   cancels the previous one cooperatively — the worker runs `buildDocumentAsync`, which polls a
-   cancellation hook once per block and between passes and throws `BuildCancelledError`, so a user typing into an editor
-   never waits on a superseded layout. The worker also maintains its own persistent
+   placement passes, and posts back the finished `VDTDocument`. Builds run one at a time, in the order they are asked for. Aborting a build's signal stops it cooperatively (the worker runs `buildDocumentAsync`, which polls a cancellation hook once per block and between passes and throws `BuildCancelledError`), or takes it out of the queue if it has not started. An editor aborts the build of older text when a key comes, so a user typing never waits on a superseded layout. The worker also maintains its own persistent
    measurement cache and a content-keyed math raster cache so that structured-cloned
    `MathRender` objects survive across rebuilds without re-rasterising.
 

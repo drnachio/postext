@@ -33,8 +33,15 @@ const editor = await createPageEditor(document.getElementById('pages'), {
 });
 
 // What the host does with the text is its own: save it, count it, send it on.
+// It keeps the text on `change`, after every edit, and writes to its own page
+// on `layout`, when the pages show the text: a write on `change` would cost the
+// pages part of a frame.
 const status = document.getElementById('status');
+let text = markdown;
 editor.on('change', ({ markdown }) => {
-  const words = markdown.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+  text = markdown; // a CMS would save it here
+});
+editor.on('layout', () => {
+  const words = text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
   status.textContent = `${words} words. Undo: ${editor.canUndo ? 'Ctrl or ⌘ + Z' : 'nothing yet'}.`;
 });

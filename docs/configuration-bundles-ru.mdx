@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Пакеты .postext',
   description: 'Как открывать, верстать, отрисовывать и создавать файлы .postext из кода; двуязычные пакеты; файлы, записанные старыми версиями; низкоуровневый API',
   lang: 'ru',
-  lastUpdated: '2026-11-27',
+  lastUpdated: '2026-12-07',
   readingTime: '27 мин',
   order: 24,
   parent: 'configuration',
@@ -330,7 +330,7 @@ const { bytes, manifest, warnings } = await createBundle({
 - начертание `.woff` (средство вывода PDF не может его встроить)
 - гарнитура с отметкой `redistributable: false` (если она называет `fallback`, её запись в `fonts` остаётся с этим именем и без файлов; начиная с postext 1.42)
 
-В браузере передайте `bytes` ссылке для скачивания: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. В Node запишите их через `fs.writeFile`. `createBundle` и `openBundle` не нужен DOM. В сборках пути модулей записаны без расширений, поэтому в чистом Node, без сборщика, им нужен хук разрешения имён. В репозитории есть пример на несколько строк: `docs/examples/open-bundle/build-sample.mjs`.
+В браузере передайте `bytes` ссылке для скачивания: `URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))`. В Node запишите их через `fs.writeFile`. `createBundle` и `openBundle` не нужен DOM. Чистый Node импортирует сборки как есть, без сборщика и без хука разрешения имён (пути модулей в них оканчиваются на `.js` начиная с postext 1.52). Так собирает бандл `docs/examples/open-bundle/build-sample.mjs` из репозитория.
 
 ### Двуязычные пакеты
 

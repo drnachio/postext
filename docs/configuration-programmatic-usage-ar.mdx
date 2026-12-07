@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'الاستخدام البرمجي',
   description: 'استعمال Postext من الشيفرة: buildDocument وتحذيراته، والقيم الافتراضية، والخطوط، والذاكرات المؤقتة، وWeb Worker',
   lang: 'ar',
-  lastUpdated: '2026-11-10',
+  lastUpdated: '2026-12-07',
   readingTime: '31 دقيقة',
   order: 21,
   parent: 'configuration',
@@ -17,7 +17,7 @@ export const metadata = {
 
 ## الاستخدام البرمجي
 
-> **المسار الموصى به: استخدم عامل الويب (Web Worker).** في المتصفح، شغّل الإخراج عبر `createLayoutWorker()` من `postext/worker` بدل استدعاء `buildDocument` في الخيط الرئيسي. يُبقي العامل الصفحة مستجيبة أثناء الإخراج، ويحتفظ بقياسات النص بين إعادة إخراج وأخرى، ويلغي الإخراج الجاري حين يبدأ إخراج أحدث، فلا تنتظر ضغطة مفتاح إخراج نص أقدم. الطريقة في [تشغيل الإخراج في Web Worker](#تشغيل-الإخراج-في-web-worker). وبقية هذا القسم (`buildDocument` مباشرةً، والمحلِّلات، ودوال التجريد، والذاكرات المؤقتة) تبقى صالحة: يأخذ العامل المدخلات نفسها ويعيد المخرجات نفسها. لا تستدعِ `buildDocument` في الخيط الرئيسي إلا للتصدير لمرة واحدة، أو للعرض على الخادم (Node)، أو للاختبارات.
+> **المسار الموصى به: استخدم عامل الويب (Web Worker).** في المتصفح، شغّل الإخراج عبر `createLayoutWorker()` من `postext/worker` بدل استدعاء `buildDocument` في الخيط الرئيسي. يُبقي العامل الصفحة مستجيبة أثناء الإخراج، ويحتفظ بقياسات النص بين إعادة إخراج وأخرى، وينفّذ عمليات الإخراج بالترتيب، ويوقف ما تلغي `signal` الخاصة به، فلا تضطر ضغطة مفتاح إلى انتظار إخراج نص أقدم. الطريقة في [تشغيل الإخراج في Web Worker](#تشغيل-الإخراج-في-web-worker). وبقية هذا القسم (`buildDocument` مباشرةً، والمحلِّلات، ودوال التجريد، والذاكرات المؤقتة) تبقى صالحة: يأخذ العامل المدخلات نفسها ويعيد المخرجات نفسها. لا تستدعِ `buildDocument` في الخيط الرئيسي إلا للتصدير لمرة واحدة، أو للعرض على الخادم (Node)، أو للاختبارات.
 
 ### التثبيت
 
@@ -803,8 +803,6 @@ const { bytes: book } = await createBundle(importBundleInput(result));
 
 **هذه هي الطريقة الموصى بها لاستخدام Postext في المتصفح.** إذا كنت تبني أي شيء تفاعلي، كمعاينة حيّة أو محرّر أو عارض يستجيب لتغيّر المقاس أو ساحة تجريب على غرار Sandbox، فشغّل خطّ المعالجة عبر `createLayoutWorker()` من `postext/worker`. لا تستدعِ `buildDocument` مباشرة على الخيط الرئيسي في شيفرة واجهة المستخدم.
 
-استدعاء `buildDocument` على الخيط الرئيسي يُشغّل خطّ المعالجة كاملًا، من تحليل وقياس وتوزيع وكل إعادة تشغيل لتمريرة التوزيع يحتاج إليها الإخراج، على الخيط الذي استدعاه أيًّا كان. وهذا مقبول للتصدير الذي يجري مرة واحدة. أما في واجهة تفاعلية فهو الخيط الخطأ: فإخراج يستغرق 150 ms يحجب أحداث الإدخال، فتتراكم ضغطات المفاتيح ويتقطّع التمرير. والعامل ينقل كل واحدة من تلك الأجزاء من الثانية إلى خيط في الخلفية.
-
 يأتي Postext بنقطة دخول مخصّصة لعامل الويب هي `postext/worker`، تُخرج خطّ المعالجة من الخيط الرئيسي. وهي المسار الذي نتوقع أن تستخدمه غالبية عمليات التكامل: فمساحات عرض Canvas وHTML وPDF في Sandbox تتشارك جميعها مقبض `createLayoutWorker()` نفسه عبر خطّاف `useLayoutWorker` واحد (`packages/postext-sandbox/src/worker/useLayoutWorker.ts`) وتشغّله بإلغاء «الأحدث يفوز»، فتُلغي ضغطة المفتاح الجديدة البناء الجاري قبل أن ينتهي.
 
 باختصار، التكامل المعتمد هو:
@@ -833,11 +831,11 @@ const { bytes: book } = await createBundle(importBundleInput(result));
 - **`createLayoutWorker(opts?): LayoutWorkerHandle`**: ينشئ عاملًا مخصّصًا (أو يغلّف عاملًا تمرّره عبر `opts.worker`، أو يشغّل مدخل العامل الموجود في `opts.url`) ويُعيد مقبضًا محدّد الأنواع. انظر [تحميل العامل من CDN](#تحميل-العامل-من-cdn).
 - **`LayoutWorkerHandle.registerFonts(faces: FontPayload[]): Promise<void>`**: يرسل بايتات الخطوط إلى العامل. تُنقل المخازن (buffers)، فاحتفظ بنسخة جديدة على الخيط الرئيسي إن احتجت إلى إعادة إرسالها لاحقًا.
 - **`LayoutWorkerHandle.unregisterFonts(families: string[]): Promise<void>`**: يحذف من العامل أشكال خطوط تلك العائلات، فيسري `registerFonts` التالي لعائلة منها بدل أن يُطابَق بالشكل الذي يحمله العامل من قبل.
-- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**: يشغّل خطّ المعالجة. و`options` هو `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. وإلغاء `signal` يُلغي البناء الجاري. ويُستدعى `onProgress({ pass, blocks, totalBlocks, pages })` كلما تقدّم وضع الكتل؛ ويتلقى `onStats({ passes, totalMs, cached?, missingFonts? })` توقيتات مراحل البناء المكتمل. و`resourcesKey` بصمة لـ`content.resources`: فعمليات البناء بالمفتاح نفسه ترسل القائمة مرة واحدة. و`cacheKey` بصمة للبناء كله: فالبناء الذي يحمل مفتاحًا عند العامل يُجاب من آخر بضعة مستندات لديه. و`tapesKey` يسمّي الفصل الجاري تحريره، ويُخرَج انطلاقًا من بنائه السابق ([الإخراج من جديد](/ar/docs/architecture#الإخراج-من-جديد)).
+- **`LayoutWorkerHandle.build(content, config?, options?): Promise<VDTDocument>`**: يشغّل خطّ المعالجة. و`options` هو `{ signal?, onProgress?, onStats?, resourcesKey?, cacheKey?, tapesKey? }`. وتجري عمليات البناء واحدةً تلو الأخرى بالترتيب؛ وإلغاء `signal` يوقف البناء أو يُخرجه من الطابور. ويُستدعى `onProgress({ pass, blocks, totalBlocks, pages })` كلما تقدّم وضع الكتل؛ ويتلقى `onStats({ passes, totalMs, cached?, missingFonts?, tapes?, pagesSent? })` توقيتات مراحل البناء المكتمل، ومعها ما احتفظ به بناءٌ بـ`tapesKey` (`tapes`) والصفحات التي حملتها رقعة (`pagesSent`). و`resourcesKey` بصمة لـ`content.resources`: فعمليات البناء بالمفتاح نفسه ترسل القائمة مرة واحدة. و`cacheKey` بصمة للبناء كله: فالبناء الذي يحمل مفتاحًا عند العامل يُجاب من آخر بضعة مستندات لديه. و`tapesKey` يسمّي الفصل الجاري تحريره، ويُخرَج انطلاقًا من بنائه السابق ([الإخراج من جديد](/ar/docs/architecture#الإخراج-من-جديد)).
 - **`LayoutWorkerHandle.warm(content, config, { cacheKey, … }): Promise<void>`**: يبني في ذاكرة المستندات المؤقتة في العامل دون أن يعيد المستند، لفصل قد يفتحه القارئ بعد ذلك؛ ويُجاب `build` التالي بذلك `cacheKey` من الذاكرة المؤقتة.
 - **`LayoutWorkerHandle.prepareFonts(content, config?, options?)`**: يشغّل `prepareFonts` في الصفحة، ثم يرسل إلى العامل أشكال الخطوط التي وجدها؛ انظر [تحميل العامل من CDN](#تحميل-العامل-من-cdn).
 - **`LayoutWorkerHandle.dispose(): void`**: يُنهي العامل ويرفض أي عمليات بناء معلّقة بـ`AbortError`.
-- **`FontPayload`**: `{ family, weight, style, unicodeRange?, buffer: ArrayBuffer }`. `weight` سلسلة وزن CSS (`'700'`، `'bold'`)؛ وتقبله `registerFonts` أيضًا رقمًا (`700`). ويُنقل `buffer` إلى العامل حين تستدعي `registerFonts`.
+- **`FontPayload`**: `{ family, weight, style, unicodeRange?, featureSettings?, buffer: ArrayBuffer }`. `weight` سلسلة وزن CSS (`'700'`، `'bold'`)؛ وتقبله `registerFonts` أيضًا رقمًا (`700`). ويُنقل `buffer` إلى العامل حين تستدعي `registerFonts`. ويميّز `featureSettings` شكلَ خطٍّ من عائلة بميزات (انظر أنماط الأرقام)؛ وتضبطه `prepareFonts`.
 - **`BuildCancelledError`** (يُعاد تصديره من `postext`): ما ترميه `buildDocument` داخليًا حين تُعيد `options.shouldCancel` القيمة `true`. لا تراه عادة على الخيط الرئيسي: فبروتوكول العامل يحوّله إلى `AbortError` قبل أن يصل إلى شيفرتك.
 
 وتنشر الحزمة أيضًا مسار `postext/worker/entry` الذي يشير إلى سكربت العامل المُصرَّف. وتحلّ `createLayoutWorker()` عنوان URL هذا تلقائيًا؛ ولا تحتاج إلى الإشارة إليه صراحة إلا حين تتطلب أداة التجميع لديك استدعاء `new Worker(new URL(...), { type: 'module' })` مكتوبًا يدويًا، أو حين تقدّم المدخل بنفسك (`opts.url`).

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Architektur',
   description: 'Technische Architektur der Layout-Engine Postext: Grundbegriffe, Dokumentbaum, vertikaler Rhythmus, Backends und Leistung',
   lang: 'de',
-  lastUpdated: '2026-11-16',
+  lastUpdated: '2026-12-07',
   readingTime: '26 min',
   order: 2,
   plainSummary: "Diese Seite erklärt, wie Postext im Inneren arbeitet, und richtet sich an Programmiererinnen und Programmierer. Zuerst misst Postext jedes Wort, ohne etwas auf dem Bildschirm zu zeichnen, und ist dadurch sehr schnell. Dann berechnet es, wohin jede Zeile, jedes Bild und jede Spalte gehört, und behält diesen Plan im Speicher. Zuletzt zeichnet es die fertigen Seiten als Webseite, als Canvas-Bild oder als PDF-Datei. Wenn Sie ein Wort ändern, setzt es die Seiten neu und verwendet die Messungen der Absätze wieder, die sich nicht geändert haben. Die nächste Seite erklärt Schritt für Schritt, wie Zeilen und Bilder platziert werden.",
@@ -571,10 +571,7 @@ Bedenken Sie, womit es die Engine zu tun hat: Tausende von Textblöcken auf Hund
 7. **Builds außerhalb des Hauptthreads.** Der Einstiegspunkt `postext/worker` führt die gesamte Pipeline
    in einem eigenen Web Worker aus. Der Hauptthread sendet `{ content, config }` und ein
    `AbortSignal`; der Worker registriert die Schriften (übertragen als `ArrayBuffer`s), führt die
-   Platzierungsdurchläufe aus und sendet das fertige `VDTDocument` zurück. Ein neuerer Aufruf von `build()`
-   bricht den vorigen kooperativ ab – der Worker führt `buildDocumentAsync` aus, das einmal je Block und zwischen
-   den Durchläufen einen Abbruch-Hook abfragt und `BuildCancelledError` wirft, sodass jemand, der in einen Editor tippt,
-   nie auf ein überholtes Layout wartet. Der Worker hält außerdem seinen eigenen dauerhaften
+   Platzierungsdurchläufe aus und sendet das fertige `VDTDocument` zurück. Builds laufen nacheinander, in der Reihenfolge der Aufrufe. Ein Abbruch des Signals hält einen Build kooperativ an (der Worker führt `buildDocumentAsync` aus, das einmal je Block und zwischen den Durchläufen einen Abbruch-Hook abfragt und `BuildCancelledError` wirft) oder nimmt ihn aus der Warteschlange, wenn er noch nicht begonnen hat. Ein Editor bricht den Build des älteren Textes ab, sobald eine Taste kommt, sodass jemand, der tippt, nie auf ein überholtes Layout wartet. Der Worker hält außerdem seinen eigenen dauerhaften
    Messcache und einen nach Inhalt geschlüsselten Raster-Cache für Formeln, sodass per Structured Clone übertragene
    Objekte `MathRender` Neuaufbauten überdauern, ohne neu gerastert zu werden.
 

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Architettura',
   description: 'Architettura tecnica del motore di impaginazione Postext: i concetti, l’albero del documento, il ritmo verticale, i backend e le prestazioni',
   lang: 'it',
-  lastUpdated: '2026-11-16',
+  lastUpdated: '2026-12-07',
   readingTime: '29 min',
   order: 2,
   plainSummary: "Questa pagina spiega come funziona Postext al suo interno ed è scritta per chi programma. Per prima cosa Postext misura ogni parola senza disegnare nulla sullo schermo, e per questo è molto veloce. Poi calcola dove va ogni riga, ogni immagine e ogni colonna, e tiene questo piano in memoria. Infine disegna le pagine finite come pagina web, come immagine su canvas o come file PDF. Quando cambi una parola, reimpagina le pagine e riusa le misure dei paragrafi che non sono cambiati. La pagina successiva spiega, passo per passo, come vengono collocate le righe e le immagini.",
@@ -573,10 +573,7 @@ Pensa a che cosa deve affrontare il motore: migliaia di blocchi di testo su cent
 7. **Build fuori dal thread principale.** Il punto d’ingresso `postext/worker` esegue l’intera pipeline
    dentro un Web Worker dedicato. Il thread principale invia `{ content, config }` e un
    `AbortSignal`; il worker registra i font (trasferiti come `ArrayBuffer`), esegue le passate di
-   collocazione e restituisce il `VDTDocument` finito. Una chiamata `build()` più recente annulla
-   la precedente in modo cooperativo: il worker esegue `buildDocumentAsync`, che interroga un
-   hook di annullamento una volta per blocco e tra una passata e l’altra e lancia `BuildCancelledError`, così chi scrive in un editor
-   non aspetta mai un’impaginazione superata. Il worker mantiene anche una propria cache di
+   collocazione e restituisce il `VDTDocument` finito. Le generazioni girano una alla volta, nell’ordine in cui sono chieste. Annullare il segnale di una generazione la ferma in modo cooperativo (il worker esegue `buildDocumentAsync`, che interroga un hook di annullamento una volta per blocco e tra una passata e l’altra e lancia `BuildCancelledError`), o la toglie dalla coda se non è ancora partita. Un editor annulla la generazione del testo precedente quando arriva un tasto, così chi scrive non aspetta mai un’impaginazione superata. Il worker mantiene anche una propria cache di
    misurazione persistente e una cache dei raster matematici con chiave sul contenuto, così gli oggetti
    `MathRender` clonati con structured clone sopravvivono da una ricostruzione all’altra senza essere rasterizzati di nuovo.
 

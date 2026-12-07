@@ -22,7 +22,7 @@ La pagina è quella di un libro, con un'apertura e le testatine, perché qui si 
 
 ### 2 · Crea l'editor e ascoltalo
 
-Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `createPageEditor` carica i font attraverso il resolver di `fonts`, impagina il capitolo in un worker di impaginazione e lo mostra in un visualizzatore che accetta testo. Da quel momento il Markdown è dell'editor: ogni modifica vi viene scritta, il worker lo impagina di nuovo e la pagina mostra il risultato con il cursore dove la modifica l'ha lasciato. Il sito riceve `change` dopo ogni modifica, con tutto il testo. Qui conta le parole; un CMS salverebbe.
+Il codice è [la risposta breve](#la-risposta-breve) qui sopra. `createPageEditor` carica i font attraverso il resolver di `fonts`, impagina il capitolo in un worker di impaginazione e lo mostra in un visualizzatore che accetta testo. Da quel momento il Markdown è dell'editor: ogni modifica vi viene scritta, il worker lo impagina di nuovo e la pagina mostra il risultato con il cursore dove la modifica l'ha lasciato. Il sito riceve `change` dopo ogni modifica, con tutto il testo. Lì un CMS lo salverebbe. Ciò che il sito scrive nella propria pagina aspetta `layout`, quando le pagine mostrano il testo: qui il conteggio delle parole e i pulsanti annulla e ripeti. Una scrittura su `change` costerebbe alle pagine parte di un fotogramma.
 
 ### 3 · Dai alla barra i nomi che usano i tasti
 
