@@ -8,6 +8,7 @@
 import type { ContentBlock, InlineSpan } from '../parse/index.js';
 import { sliceSpan } from '../parse/links.js';
 import { keepsTyped } from '../parse/editing.js';
+import { BREAK_PLACEHOLDER } from '../parse/inlineFormatting.js';
 
 /** A block's inline content: `text` is the spans joined, `sourceMap` one
  *  offset per character of it. */
@@ -19,27 +20,47 @@ export interface Run {
    *  typed (`ContentBlock.editing`, #1860): a block set from it keeps it
    *  too. */
   typed?: true;
+  /** Where the line a forced break that ends the run opens stands in the
+   *  source (#1867): the end of the block it was read from. */
+  breakEnd?: number;
 }
 
 export const EMPTY_RUN: Run = { text: '', spans: [], sourceMap: [] };
 
-export function runOf(block: Pick<ContentBlock, 'text' | 'spans' | 'sourceMap' | 'editing'>): Run {
-  return { text: block.text, spans: block.spans, sourceMap: block.sourceMap, ...(block.editing ? { typed: true as const } : {}) };
+export function runOf(block: Pick<ContentBlock, 'text' | 'spans' | 'sourceMap'> & Partial<Pick<ContentBlock, 'editing' | 'sourceEnd'>>): Run {
+  const run: Run = { text: block.text, spans: block.spans, sourceMap: block.sourceMap, ...(block.editing ? { typed: true as const } : {}) };
+  if (block.editing && endsInBreak(block.text)) run.breakEnd = block.sourceEnd;
+  return run;
+}
+
+/** Whether `text` ends in a forced break, and the spaces typed after it. */
+function endsInBreak(text: string): boolean {
+  let end = text.length;
+  while (end > 0 && text.charCodeAt(end - 1) === 0x20) end--;
+  return end > 0 && text[end - 1] === BREAK_PLACEHOLDER;
+}
+
+/** The characters a piece cut from an item leaves at the item's end, when
+ *  they are white space only the editing layout keeps: spaces and forced
+ *  breaks (#1860, #1867). */
+function isTypedTail(code: number): boolean {
+  return code === 0x20 || code === 0x2028;
 }
 
 /** `run` with the spaces typed at the end of `block`, the item it is cut
  *  from, in the editing layout (#1860). */
-export function typedRun(run: Run, block: Pick<ContentBlock, 'text' | 'spans' | 'sourceMap' | 'editing'>): Run {
+export function typedRun(run: Run, block: Pick<ContentBlock, 'text' | 'spans' | 'sourceMap' | 'editing' | 'sourceEnd'>): Run {
   return joinRuns(run, typedEnd(block));
 }
 
-/** The spaces typed at the end of `block` in the editing layout (#1860),
- *  which a piece cut from it and trimmed (an option, the right side of a
- *  pair) leaves out: set after that piece, they have their place there. */
-export function typedEnd(block: Pick<ContentBlock, 'text' | 'spans' | 'sourceMap' | 'editing'>): Run {
+/** The spaces and forced breaks typed at the end of `block` in the
+ *  editing layout (#1860, #1867), which a piece cut from it and trimmed
+ *  (an option, the right side of a pair) leaves out: set after that
+ *  piece, they have their place there, and a break its line. */
+export function typedEnd(block: Pick<ContentBlock, 'text' | 'spans' | 'sourceMap' | 'editing' | 'sourceEnd'>): Run {
   if (!block.editing) return EMPTY_RUN;
   let end = block.text.length;
-  while (end > 0 && block.text.charCodeAt(end - 1) === 0x20) end--;
+  while (end > 0 && isTypedTail(block.text.charCodeAt(end - 1))) end--;
   return end === block.text.length || end === 0 ? EMPTY_RUN : sliceRun(runOf(block), end);
 }
 
@@ -58,7 +79,10 @@ export function sliceRun(run: Run, start: number, end: number = run.text.length)
     const to = Math.min(end, b) - a;
     spans.push(from === 0 && to === s.text.length ? s : sliceSpan(s, from, to));
   }
-  return { text: run.text.slice(start, end), spans, sourceMap: run.sourceMap.slice(start, end), ...(run.typed ? { typed: true as const } : {}) };
+  return {
+    text: run.text.slice(start, end), spans, sourceMap: run.sourceMap.slice(start, end), ...(run.typed ? { typed: true as const } : {}),
+    ...(run.breakEnd !== undefined && end === run.text.length ? { breakEnd: run.breakEnd } : {}),
+  };
 }
 
 /** The runs one after another. */
@@ -69,6 +93,9 @@ export function joinRuns(...runs: Run[]): Run {
     out.spans.push(...r.spans);
     out.sourceMap.push(...r.sourceMap);
     if (r.typed) out.typed = true;
+    // The run that ends the text says where its final break opens a line.
+    if (r.breakEnd !== undefined) out.breakEnd = r.breakEnd;
+    else if (r.text !== '') delete out.breakEnd;
   }
   return out;
 }
@@ -147,5 +174,6 @@ export function blockOfRun(type: ContentBlock['type'], run: Run, fields: Partial
   const end = run.sourceMap.length > 0 ? Math.max(...run.sourceMap) + 1 : (fields.sourceEnd ?? start);
   // What a person typed in the editing layout has its place (#1860).
   const typed = run.typed && run.text !== '' && keepsTyped(run.text) ? { editing: true as const } : {};
-  return { type, text: run.text, spans: run.spans, sourceMap: run.sourceMap, sourceStart: start, sourceEnd: end, ...typed, ...fields };
+  const opened = typed.editing && run.breakEnd !== undefined && endsInBreak(run.text) ? { breakEnd: run.breakEnd } : {};
+  return { type, text: run.text, spans: run.spans, sourceMap: run.sourceMap, sourceStart: start, sourceEnd: end, ...typed, ...opened, ...fields };
 }

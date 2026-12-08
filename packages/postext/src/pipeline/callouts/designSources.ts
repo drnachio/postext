@@ -23,7 +23,7 @@ export function stampDesignSources(frame: VDTBlock, open: ContentBlock | undefin
     if (!source || source.sourceMap.length <= prefix || source.sourceMap.length !== source.text.length) continue;
     const map = source.sourceMap.map((o) => o + bodyOffset);
     block.sourceStart = map[prefix]!;
-    block.sourceEnd = map[map.length - 1]! + 1;
+    block.sourceEnd = source.sourceEnd !== undefined ? source.sourceEnd + bodyOffset : map[map.length - 1]! + 1;
     block.sourceText = source.text;
     block.sourceMap = map;
     if (prefix > 0) block.sourcePrefixLen = prefix;

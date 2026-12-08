@@ -93,11 +93,12 @@ describe('a title with spaces typed where it begins and after its forced break, 
     });
   }
 
-  it('the case of the issue: the heading\'s own lines are broken in the run of spaces', () => {
+  it('the case of the issue: the title is read back whole from the heading\'s own lines', () => {
     const doc = build(`#    甄士隱 \\\\    賈雨村\n\nText.`, designed(horizontal(VERTICAL.config), 'column'));
+    // Under editing the heading's own lines part at its forced break, as
+    // the title's rows do (#1867), each with the spaces typed where it begins.
     const own = ownLines(doc);
-    expect(own.map((l) => l.text)).toEqual(['   甄士隱', '賈雨村']);
-    expect(own[0]!.hangingSpaces?.count).toBe(3);
+    expect(own.map((l) => l.text)).toEqual(['   甄士隱', '   賈雨村']);
     expect(titleOf(doc).sourceText).toBe('   甄士隱\n   賈雨村');
   });
 

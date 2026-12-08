@@ -116,6 +116,25 @@ export function stretchEnd(block: VDTBlock, i: number): number | undefined {
   return block.sourceMap![i - 1]! + (last ? last.offsets[last.offsets.length - 1]! : 1);
 }
 
+/** Whether `line` is the line a forced break that ends a stretch of a
+ *  person's words opens (`ContentBlock.breakEnd`): it starts at plain `to`
+ *  and the layout placed it past the break, whose offset is `brk` (empty
+ *  at the end of the text, holding what the layout writes after it, as
+ *  a statement's marks, elsewhere). The caller makes sure no stretch
+ *  starts there. */
+function isOpenedLine(line: VDTLine, to: number, brk: number): boolean {
+  return line.plainStart === to && line.sourceStart !== undefined && line.sourceStart > brk;
+}
+
+/** The one place at plain `at` in a line's runs, where a line a forced
+ *  break opens starts. */
+function placeAt(runs: readonly CaretRun[], at: number): CaretRun[] {
+  const run = runs.find((r) => r.from <= at && at <= r.to);
+  if (!run) return [];
+  const x = run.x(at);
+  return [{ ...run, from: at, to: at, marks: [at], left: x, right: x }];
+}
+
 /** The runs of a line within `[from, to]` of the block's plain text. */
 function clip(runs: readonly CaretRun[], from: number, to: number): CaretRun[] {
   const out: CaretRun[] = [];
@@ -148,13 +167,32 @@ export function writtenPieces(block: VDTBlock, runsOf: (line: VDTLine) => CaretR
   const prefix = block.plainPrefixLen ?? 0;
   const chips = blockChips(block);
   const out: WrittenPiece[] = [];
+  const starts = new Set(walked(block).map(([a]) => a));
   for (const [a, b] of walked(block)) {
     const from = prefix + a;
     const to = prefix + b;
     const runs = new Map<VDTLine, CaretRun[]>();
     const lines: VDTLine[] = [];
+    let opened: VDTLine | undefined;
     for (const line of block.lines) {
       if (line.plainStart === undefined || line.plainEnd === undefined || line.plainEnd < from || line.plainStart > to) continue;
+      // The line a forced break that ends the stretch opens (#1867): the
+      // piece's last line, its start the place past the break.
+      if (!opened && !starts.has(b) && isOpenedLine(line, to, map[b - 1]!)) {
+        opened = line;
+        if (line.plainEnd === to) {
+          LINE.set(line, line);
+          runs.set(line, runsOf(line));
+          lines.push(line);
+        } else {
+          const own: VDTLine = { ...line, plainEnd: to };
+          delete own.hangingSpaces;
+          LINE.set(own, line);
+          runs.set(own, placeAt(runsOf(line), to));
+          lines.push(own);
+        }
+        continue;
+      }
       const held = clip(runsOf(line), from, to);
       if (held.length === 0) continue;
       const own: VDTLine = { ...line, plainStart: Math.max(line.plainStart, from), plainEnd: Math.min(line.plainEnd, to) };
@@ -166,11 +204,12 @@ export function writtenPieces(block: VDTBlock, runsOf: (line: VDTLine) => CaretR
     if (lines.length === 0) continue;
     // A chip that ends the piece: the range reaches past its last letter.
     const last = chips.get(to - 1);
+    const end = map[b - 1]! + (last ? last.offsets[last.offsets.length - 1]! : 1);
     const piece: VDTBlock = {
       ...block,
       lines,
       sourceStart: map[a]!,
-      sourceEnd: map[b - 1]! + (last ? last.offsets[last.offsets.length - 1]! : 1),
+      sourceEnd: opened ? Math.max(end, opened.plainEnd === to ? opened.sourceEnd ?? end : opened.sourceStart!) : end,
       sourceMap: map.slice(a, b),
       plainPrefixLen: from,
     };

@@ -12,8 +12,9 @@
 const MADE = Symbol('made by the build before');
 
 /** Where a block or a line stands in the source: an edit moves these, for
- *  everything after it, by its length. */
-export const SOURCE_KEYS: ReadonlySet<string> = new Set(['sourceStart', 'sourceEnd', 'sourceMap', 'attrSources', 'titleSourceStart', 'titleSourceEnd']);
+ *  everything after it, by its length. `breakEnd`: a composed paragraph's
+ *  place past a final forced break (`ContentBlock.breakEnd`, #1867). */
+export const SOURCE_KEYS: ReadonlySet<string> = new Set(['sourceStart', 'sourceEnd', 'sourceMap', 'attrSources', 'titleSourceStart', 'titleSourceEnd', 'breakEnd']);
 
 /** Whether `value` (a page, a block, a line) stands as the build before
  *  made it: every step after the placing leaves it alone. */
