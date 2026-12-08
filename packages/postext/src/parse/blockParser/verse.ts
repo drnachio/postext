@@ -290,6 +290,19 @@ export function createVerseParsing(deps: VerseParsingDeps) {
           sourceMap.push(...r.sourceMap);
         }
         if (text.trim() === '') continue;
+        // The editing layout (#1860): the spaces typed at the line's end
+        // are its text, each with its place; they end the line, which its
+        // line feed breaks, and are no forced break and no markup.
+        if (editing) {
+          let typed = bodyEnd;
+          while (raw.charCodeAt(typed) === 0x20) typed++;
+          if (typed > bodyEnd) {
+            const spaces = ' '.repeat(typed - bodyEnd);
+            text += spaces;
+            spans.push({ text: spaces, bold: false, italic: false });
+            for (let c = bodyEnd; c < typed; c++) sourceMap.push(lineStart + c);
+          }
+        }
         if (st.text !== '') {
           st.text += '\n';
           st.spans.push({ text: '\n', bold: false, italic: false });
@@ -318,6 +331,7 @@ export function createVerseParsing(deps: VerseParsingDeps) {
         sourceStart: index === 0 ? lineOffsets[start]! : lineOffsets[st.from]!,
         sourceEnd: last && closed ? lineEndOffset(end) : lineEndOffset(st.to),
         sourceMap: st.sourceMap,
+        ...(editing && / \n| $/.test(st.text) ? { editing: true as const } : {}),
       };
     });
     return { blocks, next };

@@ -16,7 +16,8 @@ export interface SourceEdit {
  *
  *  - `edit`: it is in the front matter, or holds a carriage return;
  *  - `paragraph`: it is not inside one paragraph, list item or quotation of
- *    the document's flow, nor inside a heading the whole build lays out;
+ *    the document's flow, nor inside a heading or an exercise the whole
+ *    build lays out;
  *  - `lever`: the paragraph was set a line longer or shorter to level a
  *    column, and laid out alone with that lever it does not come out as
  *    the document has it, or no longer gains or loses the line after the
@@ -38,7 +39,7 @@ export interface SourceEdit {
  *    several chapter styles);
  *  - `budget`: Enter or a join that its column cannot take, a letter its
  *    paragraph cannot take in place (#1846), or a letter in a heading
- *    (#1856), in a chapter whose whole build
+ *    (#1856) or an exercise (#1860), in a chapter whose whole build
  *    is not known to fit `budget` (none was timed yet, or the last few,
  *    times the chapter's pages, overrun it), or would not set the text as
  *    the worker does yet (a formula or a score, before the engine that
@@ -46,7 +47,8 @@ export interface SourceEdit {
  *
  *  Enter and a join that are refused in their column, a letter refused in
  *  its paragraph for `lines`, `lever` or `column`, and a letter in a
- *  heading (its title's typed spaces included, #1856) are laid out by a
+ *  heading (its title's typed spaces included, #1856) or in an exercise
+ *  (its statement, options, pairs and bank, #1860) are laid out by a
  *  build of the whole chapter when that build fits `budget`: the reason
  *  given is then `budget`, or the column's or the paragraph's when no
  *  whole build is made. */
@@ -64,7 +66,7 @@ export interface LayoutAheadOptions {
    * The milliseconds Enter or a join (#1843) may spend building the whole
    * chapter here when it changes more than its column, and a letter when
    * it changes more than its paragraph's lines (#1846) or is typed in a
-   * heading (#1856): the build of the
+   * heading (#1856) or an exercise (#1860): the build of the
    * text after the key on this thread, as the worker will build it. Each
    * such build is timed, and the next is made only when the median of the
    * last few (the time per page, times the chapter's pages) fits; the
@@ -72,7 +74,8 @@ export interface LayoutAheadOptions {
    * (an edit that changes nothing). Enter or a join whose build would not
    * fit, and that its column cannot take, is refused before anything is
    * laid out and waits for the worker (`budget`); so is a letter in a
-   * paragraph the document shows a lever on, a letter in a heading, and
+   * paragraph the document shows a lever on, a letter in a heading or an
+   * exercise, and
    * any other letter once its paragraph has refused it. The maths engine and the music engraver
    * are started on this thread when the chapter needs them, as the worker
    * starts them, and no whole build is made until they run. A letter its

@@ -120,6 +120,11 @@ Con `editing: true`:
   separador el único espacio que va justo antes de su `{`. Los espacios que
   hay delante de ese se teclearon al final del título y son del título, así
   que cuelgan como en un encabezado sin atributos. Al imprimir se descartan.
+- Un espacio tecleado al final de una nota al pie, de un verso (`:::verse`),
+  del enunciado o de una opción de un ejercicio, de una pareja que unir o de
+  la última palabra de un banco de palabras también cuelga, y el cursor se
+  sitúa tras él. Un banco coloca sus palabras en un orden propio, así que
+  sus espacios cuelgan al final de su línea. Al imprimir se descartan.
 - Un párrafo vacío es una línea en la que puede estar el cursor, y también
   lo es la línea que sigue a un salto forzado al final de un párrafo.
 - `caretRect`, `caretAt`, `rangeRects` y `blockAt` responden por todos

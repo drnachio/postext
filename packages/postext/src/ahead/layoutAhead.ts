@@ -121,11 +121,12 @@ function paragraphAt(doc: VDTDocument, start: number, end: number): Paragraph | 
 export const CONTINUED = /-cont-\d+$/;
 
 /** A letter's paragraph by the document alone: the lever it is laid out
- *  alone with, or why it cannot be (`refused`). `heading`: the letter is
- *  in a heading, which the whole build lays out (#1856). */
+ *  alone with, or why it cannot be (`refused`). `wholeOnly`: the letter
+ *  is in a heading (#1856) or an exercise (#1860), which the whole build
+ *  lays out. */
 type Standing =
-  | { paragraph: Paragraph; lever?: Lever; refused?: LayoutAheadRefusal; heading?: undefined }
-  | { paragraph?: undefined; lever?: undefined; refused: LayoutAheadRefusal; heading?: true };
+  | { paragraph: Paragraph; lever?: Lever; refused?: LayoutAheadRefusal; wholeOnly?: undefined }
+  | { paragraph?: undefined; lever?: undefined; refused: LayoutAheadRefusal; wholeOnly?: true };
 
 /** Whether the text from `start` to `end` lies in a heading of `doc`, the
  *  spaces typed at its end included (#1805, #1856). */
@@ -133,12 +134,21 @@ function inHeading(doc: VDTDocument, start: number, end: number): boolean {
   return doc.blocks.some((b) => b.type === 'heading' && b.sourceStart !== undefined && b.sourceEnd !== undefined && b.sourceStart <= start && end <= b.sourceEnd);
 }
 
+/** Whether the text from `start` to `end` lies in an exercise of `doc`
+ *  (#1860): the engine sets its statement, options, pairs and bank in
+ *  paragraphs of its own making, which no slice of the source gives. */
+function inExercise(doc: VDTDocument, start: number, end: number): boolean {
+  const ids = doc.exercises?.map((e) => e.id);
+  if (!ids || ids.length === 0) return false;
+  return doc.blocks.some((b) => b.type === 'callout' && b.containerId !== undefined && ids.includes(b.containerId) && b.sourceStart !== undefined && b.sourceEnd !== undefined && b.sourceStart <= start && end <= b.sourceEnd);
+}
+
 /** The paragraph the text from `start` to `end` lies in, with the lever it
  *  is laid out alone with; and why, by the document alone, it cannot be
  *  laid out alone, when it cannot. */
 function standingOf(document: VDTDocument, start: number, end: number): Standing {
   const paragraph = paragraphAt(document, start, end);
-  if (!paragraph) return inHeading(document, start, end) ? { refused: 'paragraph', heading: true } : { refused: 'paragraph' };
+  if (!paragraph) return inHeading(document, start, end) || inExercise(document, start, end) ? { refused: 'paragraph', wholeOnly: true } : { refused: 'paragraph' };
   const { parts } = paragraph;
   // A paragraph a lever set a line longer or shorter stands whole in its
   // column: laid out alone with the same lever.
@@ -348,11 +358,12 @@ class Ahead implements LayoutAhead {
     if (breaks) return this.whole && !this.whole.fits(document.pages.length, markdown) && !mayStayInColumn(document, markdown, edit) ? 'budget' : undefined;
     // A letter whose paragraph the document shows cannot be laid out alone
     // (#1846): a lever is on it, or it stands where no slice reaches. One
-    // for a lever, or in a heading (#1856), goes to the whole build, when
+    // for a lever, or in a heading (#1856) or an exercise (#1860), goes to
+    // the whole build, when
     // that fits.
     if (start === end && text === '') return undefined;
-    const { refused, heading } = this.standing(document, start, end);
-    if ((refused !== 'lever' && !heading) || !this.whole) return refused;
+    const { refused, wholeOnly } = this.standing(document, start, end);
+    if ((refused !== 'lever' && !wholeOnly) || !this.whole) return refused;
     return this.whole.fits(document.pages.length, markdown) ? undefined : 'budget';
   }
 
@@ -401,8 +412,9 @@ class Ahead implements LayoutAhead {
     // takes is measured, so that the first Enter knows whether it fits.
     if (start === end && text === '') this.whole?.ready(document, markdown);
     const stood = this.standing(document, start, end);
-    // A letter in a heading: the whole build, when that fits (#1856).
-    if (!stood.paragraph) return stood.heading ? this.wholeFor(document, markdown, edit, undefined, stood.refused) : refuse(stood.refused);
+    // A letter in a heading (#1856) or an exercise (#1860): the whole
+    // build, when that fits.
+    if (!stood.paragraph) return stood.wholeOnly ? this.wholeFor(document, markdown, edit, undefined, stood.refused) : refuse(stood.refused);
     const { paragraph, lever } = stood;
     // What its paragraph cannot take in place, the whole build may.
     const fallBack = (refused: LayoutAheadRefusal): LayoutAheadResult => this.wholeFor(document, markdown, edit, paragraph, refused);

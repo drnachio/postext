@@ -339,11 +339,12 @@ export function settleEditingLines(measured: MeasuredBlock, opening = 0, font = 
 
 /** How many characters after a line of a flagged block are not the next
  *  line's (`stampSourceRanges`): the spaces that follow it and the forced
- *  break after them, or undefined where the text goes on without either. */
+ *  break after them, or the line feed that ends a line of verse (#1860),
+ *  or undefined where the text goes on without either. */
 export function editingSeparator(plain: string, lineEnd: number): number | undefined {
   let i = lineEnd;
   while (plain.charCodeAt(i) === SPACE) i++;
-  if (plain[i] === BREAK_PLACEHOLDER) i++;
+  if (plain[i] === BREAK_PLACEHOLDER || plain[i] === '\n') i++;
   return i > lineEnd ? i - lineEnd : undefined;
 }
 
