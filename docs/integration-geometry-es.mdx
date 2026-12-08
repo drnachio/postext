@@ -168,10 +168,13 @@ Sin `affinity`, `caretRect` responde con el final de la línea donde una
 línea se corta en la posición, y con el carácter posterior a la posición
 donde gira la dirección. Donde un párrafo sigue en la columna o la página
 siguiente, la posición posterior al último carácter de la columna se sitúa
-al final de la última línea de esa columna. `caretAt` responde con el lado
-que se pulsó, y `moveCaret` con el lado del que vino un movimiento, así que
-un sistema que conserva la `affinity` de cada cursor lo dibuja donde lo puso
-la persona:
+al final de la última línea de esa columna. Una línea que termina en un
+salto forzado o en el salto de línea de un verso no se corta: la posición
+posterior al salto se sitúa al principio de la línea siguiente, en la
+columna o la página siguiente, sea cual sea la `affinity`. `caretAt`
+responde con el lado que se pulsó, y `moveCaret` con el lado del que vino un
+movimiento, así que un sistema que conserva la `affinity` de cada cursor lo
+dibuja donde lo puso la persona:
 
 ```js
 const hit = caretAt(doc, pageIndex, x, y);

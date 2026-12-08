@@ -165,10 +165,13 @@ separados. A `affinity` diz de que lado o cursor fica:
 Sem `affinity`, `caretRect` responde com o fim da linha onde uma linha quebra
 na posição, e com o caractere depois da posição onde a direção vira. Onde um
 parágrafo continua na coluna ou na página seguinte, a posição depois do
-último caractere da coluna fica no fim da última linha dessa coluna.
-`caretAt` responde com o lado em que se clicou, e `moveCaret` com o lado de
-onde veio um movimento, então um sistema que guarda a `affinity` de cada
-cursor o desenha onde a pessoa o pôs:
+último caractere da coluna fica no fim da última linha dessa coluna. Uma
+linha que termina em uma quebra forçada ou na quebra de linha de um verso não
+quebra: a posição depois da quebra fica no começo da linha seguinte, na
+coluna ou na página seguinte, qualquer que seja a `affinity`. `caretAt`
+responde com o lado em que se clicou, e `moveCaret` com o lado de onde veio
+um movimento, então um sistema que guarda a `affinity` de cada cursor o
+desenha onde a pessoa o pôs:
 
 ```js
 const hit = caretAt(doc, pageIndex, x, y);
