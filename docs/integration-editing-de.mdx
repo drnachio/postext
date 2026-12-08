@@ -130,7 +130,9 @@ Mit `editing: true`:
   Reihenfolge, daher hängen seine Leerzeichen am Ende seiner Zeile. Der Druck
   lässt sie weg.
 - Ein leerer Absatz ist eine Zeile, auf der der Cursor stehen kann, und
-  ebenso die Zeile nach einem erzwungenen Umbruch am Absatzende.
+  ebenso die Zeile nach einem erzwungenen Umbruch am Absatzende. Ein leerer
+  Teil einer Übung (ein Absatz ihrer Aufgabenstellung, eine Option, ein Paar,
+  ein Wort ihres Wortkastens) hat ebenfalls einen Platz und einen Cursor.
 - `caretRect`, `caretAt`, `rangeRects` und `blockAt` antworten für alle.
 
 Sonst verschiebt sich nichts. Ein Text ohne diese Leerzeichen und leeren
@@ -179,6 +181,43 @@ Ein Listenpunkt ohne Text (`- ` und nichts danach) wird mit seinem
 Aufzählungszeichen und einer leeren Zeile gesetzt. Leerzeilen zwischen
 Punkten bleiben Trenner der Punkte: Eine Liste enthält keine leeren Absätze.
 Eine Zitatzeile ohne Text (`>`) ist eine leere Zeile des Zitats.
+
+### Leere Teile einer Übung
+
+Die Eingabetaste in einer Übung lässt einen leeren Teil zurück, in den die
+nächsten Wörter getippt werden. Mit `editing: true` wird jeder an seinem Platz
+gesetzt, und sein Offset (wo seine Wörter hinkommen) hat einen eigenen Cursor,
+auf einer späteren Zeile oder einem späteren Chip als das Ende des Teils
+davor:
+
+- **Ein Absatz der Aufgabenstellung.** Ein leerer Absatz nach der
+  Aufgabenstellung (2N + 1 Leerzeilen, wie im Fließtext) ist eine Zeile der
+  Aufgabenstellung, im Absatzstil der Aufgabenstellung.
+- **Eine Option** ohne Text (`- [ ] `) behält ihre Zeile, und ihr Cursor steht
+  dort, wo ihr Text beginnt, nach ihrem Kästchen und ihrem Buchstaben. Ebenso
+  eine leere Aussage einer Richtig-oder-falsch-Übung und ein leeres zu
+  ordnendes Element.
+- **Ein zu verbindendes Paar.** Ein Element ohne Text zwischen den Paaren
+  (`- `) ist ein leeres Paar, an seinem Platz zwischen ihnen gesetzt,
+  gezeichnet oder in Zeilen; sein Cursor steht dort, wo der Text seiner linken
+  Seite beginnt. Ein Element noch ohne Pfeil (`- PDF`) ist ein Paar, dessen
+  rechte Seite leer ist, sodass die dort getippten Wörter bleiben, wo sie
+  sind. Eine Seite ohne Wörter (`- -> `, `- PDF ->`, `- -> The printer`)
+  behält ihren Platz in ihrer Spalte, mit ihrem Cursor dort, wo ihre Wörter
+  beginnen. Ein Paar, dessen linke Seite leer ist, behält auch seine Zeile,
+  die der Druck keinem gibt: Dort ist seine rechte Seite ein Distraktor.
+- **Ein Wort des Wortkastens**, in dem nichts geschrieben ist
+  (`::bank[margin |  | column]`, `::bank[margin | column | ]`), ist ein leerer
+  Chip nach dem Wort, das davor geschrieben ist, oder der erste Chip, wenn
+  davor kein Wort geschrieben ist, mit seinem Cursor darin. Sein Offset liegt
+  nach dem Leerzeichen, das dem Strich davor folgt, oder direkt nach diesem
+  Strich, wenn ihm kein Leerzeichen folgt.
+
+Der Druck bleibt, wie er war, und gibt keinem von ihnen einen Platz: Ein
+leeres Wort eines Wortkastens und ein Element ohne Text zwischen den Paaren
+werden weggelassen. Eine Taste, die einen von ihnen schreibt oder entfernt,
+wird durch einen Build des ganzen Kapitels gesetzt, wie jede Taste in einer
+Übung.
 
 ### Leerzeichen am Anfang eines Blocks
 
@@ -440,7 +479,8 @@ im Druck und im Bearbeitungslayout:
   zeichnet (das Gitter eines Kreuzworträtsels oder eines Suchrätsels, eine
   in Spalten gesetzte Rechnung), ist kein Ort für einen Cursor. Der Cursor
   vor dem ersten Buchstaben eines Worts in einem Wortkasten steht an diesem
-  Buchstaben, innerhalb des Kastens.
+  Buchstaben, innerhalb des Kastens. Ein leerer Teil hat einen Halt, dort, wo
+  seine Wörter beginnen.
 - **Ein Offset innerhalb der Zeichen, mit denen ein Kasten geschrieben
   wird** (die Zeile, die eine Übung öffnet, der Pfeil eines Paars, der
   Strich eines Wortkastens, ein schließendes `:::`), hat kein Zeichen auf

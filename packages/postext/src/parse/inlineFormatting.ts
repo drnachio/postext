@@ -1,6 +1,6 @@
 export { REF_PLACEHOLDER, extractInlineRefs, injectRefSpans } from './inlineFormatting/crossRefs.js';
 export type { RefMeta } from './inlineFormatting/crossRefs.js';
-export { SWATCH_PLACEHOLDER, CHIP_PLACEHOLDER, withoutChips, FOOTNOTE_PLACEHOLDER, extractInlineFootnotes, injectFootnoteSpans, swatchShapeFromAttrs, extractInlineSwatches, TAB_PLACEHOLDER, extractInlineTabs, injectTabSpans, extractInlineChips, injectChipSpans, injectSwatchSpans } from './inlineFormatting/inlineDirectives.js';
+export { SWATCH_PLACEHOLDER, CHIP_PLACEHOLDER, PLACE_CHIP_STYLE, withoutChips, FOOTNOTE_PLACEHOLDER, extractInlineFootnotes, injectFootnoteSpans, swatchShapeFromAttrs, extractInlineSwatches, TAB_PLACEHOLDER, extractInlineTabs, injectTabSpans, extractInlineChips, injectChipSpans, injectSwatchSpans } from './inlineFormatting/inlineDirectives.js';
 export type { FootnoteMarkerMeta, SwatchMeta, TabMeta, ChipMeta } from './inlineFormatting/inlineDirectives.js';
 export { BREAK_PLACEHOLDER, TITLE_BREAK_RE, SNIPPET_BREAK_RE, replaceTitleBreaks, directiveAttrRanges, titleBreakIndices, isCjkWideChar, charBefore, charFrom, suffixJoiner, joinsWide, flattenTitleBreaks, plainTitleBreak, plainTitleBreaks, flattenTitleBreakSpans, applyTitleBreaks, replaceSnippetBreaks, replaceBodyBreaks, BODY_BREAK_MARK, bodyBreakSpans } from './inlineFormatting/breaks.js';
 export { readEscapes } from './inlineFormatting/escapes.js';

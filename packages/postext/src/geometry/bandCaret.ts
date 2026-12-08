@@ -8,7 +8,7 @@
  * line at a time move through it as through a paragraph.
  */
 import type { VDTBlock, VDTDocument, VDTLine } from '../vdt.js';
-import { bandLineBoxes, bandLineEnd, bandPrefixX, bandTitleOwner, type BandCaretTitle } from './bandTitle.js';
+import { bandLineBoxes, bandLineEnd, bandPrefixX, bandTitleOwner, isEmptyPlace, type BandCaretTitle } from './bandTitle.js';
 import { documentShapingLanguage } from './measureLanguage.js';
 import type { CaretRun } from './caretText.js';
 
@@ -35,12 +35,14 @@ export interface WalkedTitle {
  * heading's title: one line per line the design set, its places measured
  * as the band's caret measures them ({@link bandPrefixX}). What the design
  * prints before and after the title (a number, a point) is no place for a
- * caret. Null when the title has no character to stand at.
+ * caret. Null when the title has no character to stand at, unless it is
+ * an empty text of the editing layout, whose one place it holds (#1863).
  */
 export function walkedTitle(doc: VDTDocument, drawn: BandCaretTitle): WalkedTitle | null {
-  const { title, heading, pageIndex } = drawn;
+  const { title } = drawn;
   const map = title.sourceMap;
-  if (!map || map.length === 0 || title.sourceStart === undefined || title.sourceEnd === undefined) return null;
+  if (!map || title.sourceStart === undefined || title.sourceEnd === undefined) return null;
+  if (map.length === 0) return isEmptyPlace(title) ? emptyTitle(doc, drawn) : null;
   const prefix = Math.min(map.length, Math.max(0, title.sourcePrefixLen ?? 0));
   // What the design prints after the title is mapped to the title's end.
   let end = map.length;
@@ -75,7 +77,31 @@ export function walkedTitle(doc: VDTDocument, drawn: BandCaretTitle): WalkedTitl
     lines.push(line);
   }
   if (lines.length === 0) return null;
-  const block: VDTBlock = {
+  return { block: walkedBlock(drawn, lines, map.slice(prefix, end), prefix), runs };
+}
+
+/** An empty text a design draws (#1863): one line, one place, where the
+ *  line the design set for it stands (the start of its text, by its
+ *  alignment). */
+function emptyTitle(doc: VDTDocument, drawn: BandCaretTitle): WalkedTitle | null {
+  const box = bandLineBoxes(drawn.title, documentShapingLanguage(doc))[0];
+  if (!box) return null;
+  const line: VDTLine = {
+    text: '',
+    bbox: { x: box.x, y: box.y, width: 0, height: box.height },
+    baseline: box.y + box.height * 0.8,
+    hyphenated: false,
+    plainStart: 0,
+    plainEnd: 0,
+  };
+  const runs = new Map<VDTLine, CaretRun[]>([[line, [{ from: 0, to: 0, reversed: false, marks: [0], x: () => box.x, left: box.x, right: box.x, place: true }]]]);
+  return { block: walkedBlock(drawn, [line], [], 0), runs };
+}
+
+/** The walked block of a title, of `lines`. */
+function walkedBlock(drawn: BandCaretTitle, lines: VDTLine[], sourceMap: number[], prefix: number): VDTBlock {
+  const { title, heading, pageIndex } = drawn;
+  return {
     id: bandTitleOwner(title) ?? `band${pageIndex}`,
     type: heading || drawn.part ? 'heading' : 'paragraph',
     bbox: { ...title.bbox },
@@ -87,10 +113,9 @@ export function walkedTitle(doc: VDTDocument, drawn: BandCaretTitle): WalkedTitl
     fontString: title.fontString,
     sourceStart: drawn.start,
     sourceEnd: drawn.end,
-    sourceMap: map.slice(prefix, end),
+    sourceMap,
     ...(prefix > 0 ? { plainPrefixLen: prefix } : {}),
     ...(heading?.headingLevel !== undefined ? { headingLevel: heading.headingLevel } : {}),
     ...(heading?.sourceChapter !== undefined ? { sourceChapter: heading.sourceChapter } : {}),
   } as VDTBlock;
-  return { block, runs };
 }
