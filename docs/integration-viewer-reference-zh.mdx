@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '查看器参考',
   description: 'postext-viewer 0.10.0的完整参考：createViewer的每个选项及其类型、默认值和setOptions能否修改它，每个事件及其载荷，每个方法和属性，ViewerLayer和LayerPageInfo，标签和DEFAULT_LABELS，CSS自定义属性和类名，React属性，页面编辑器，postext-viewer/markdown，createHistory以及导出的类型',
   lang: 'zh',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '28分钟',
   order: 63,
   parent: 'integration',
@@ -242,7 +242,14 @@ createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
       <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
       <td><code>renderPageToCanvas</code></td>
       <td>是</td>
-      <td>宿主系统自己的页面绘制函数。换一个新函数会重新绘制页面。</td>
+      <td>宿主系统自己的页面绘制函数。换一个新函数会重新绘制页面。它绘制的页面每次变化都整页重绘，任何移动都不会从它复制，也不会复制到它上面（见<code>paintsPage</code>）。</td>
+    </tr>
+    <tr>
+      <td><code>paintsPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument) =&gt; boolean</code></td>
+      <td>所有页面</td>
+      <td>是</td>
+      <td><code>paintPage</code>绘制哪些页面：宿主自己绘制的页面回答<code>true</code>，交给查看器的页面回答<code>false</code>，查看器像没有宿主绘制函数时一样绘制它（按键之后按区域和移动绘制）。每次绘制页面时都会询问；没有<code>paintPage</code>时不询问。换一个新函数会重新绘制页面。</td>
     </tr>
     <tr>
       <td><code>pageAttributes</code></td>
@@ -1789,7 +1796,7 @@ escapeLine(text: string): string
     </tr>
     <tr>
       <td><code>insertParagraph</code></td>
-      <td>把一个段落一分为二；在列表中开出下一项，空的列表项则退出列表；标题保留光标之前的部分；框末尾的空段落退出这个框。</td>
+      <td>把一个段落一分为二；在列表中开出下一项，空的列表项则退出列表；标题保留光标之前的部分；框末尾的空段落退出这个框。在诗里写一行诗；在最后的空行上第二次按Enter开始下一节，第三次离开这首诗。</td>
     </tr>
     <tr>
       <td><code>insertLineBreak</code></td>

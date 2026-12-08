@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Diretivas',
   description: 'As diretivas iniciadas por ::: (contêineres, colunas, papel, quebras de página, numeração, espaço, verso, sumário e índice remissivo, quebras de linha) e a marcação das páginas de quadrinhos',
   lang: 'pt',
-  lastUpdated: '2026-10-20',
+  lastUpdated: '2026-12-08',
   readingTime: '38 min',
   order: 27,
   parent: 'document-format',
@@ -538,6 +538,7 @@ Nossas várzeas têm mais flores,
 - **Estrofes.** O espaço entre duas estrofes é uma linha da entrelinha do poema; `stanzaSpace=0.5` o reduz a meia linha, e um comprimento (`stanzaSpace=6pt`) o fixa exato. Na grade de linhas de base resulta em linhas inteiras. Colunas e páginas quebram primeiro entre estrofes; dentro de uma estrofe, pelas regras de viúvas e órfãs, que então contam as linhas da estrofe. `keepStanzas=N` mantém inteira toda estrofe de N linhas ou menos: um haicai leva `keepStanzas=3` e um tanka `keepStanzas=5`.
 - **Posição.** O poema é centralizado na medida pelo verso mais longo, com todos os versos alinhados ao início do poema (`align=center`, o habitual para um poema citado em prosa); `align=start` o alinha ao início da medida, o padrão em texto vertical. O parágrafo que apresenta o poema mantém a última linha junto aos primeiros versos.
 - **Versos escalonados.** Um verso escrito `+ …` começa onde terminou o de cima, um espaço adiante, como o verso partilhado entre dois personagens no teatro em verso. Escreva `\+` para um verso que começa com um sinal de mais.
+- **Linhas vazias.** Uma linha que só tem uma barra invertida (`\`) é uma linha vazia da sua estrofe: ocupa o lugar de uma linha, não recebe número de linha e, na [diagramação de edição](/pt/docs/integration-editing#linhas-vazias-de-um-poema), tem cursor. Uma única barra invertida no fim de um verso o encerra e não é impressa (até o postext 1.114 era); duas ou mais são texto. Uma linha em branco continua encerrando uma estrofe.
 - **Cesuras.** Com `keepSpaces` na linha de abertura, uma série de dois ou mais espaços dentro de um verso mantém a largura; sem ele, os espaços se reduzem a um como em qualquer parágrafo.
 - **Tipo e direção.** `style` nomeia um estilo de parágrafo, que dá a família, o corpo, a entrelinha, o `indent` e o espaço acima e abaixo do poema. `dir` e `lang` definem a direção e o idioma dele: um poema latino em um livro árabe (`dir=ltr`) é recuado a partir do próprio lado de início. Em texto vertical cada verso é uma coluna, recuada a partir do topo.
 

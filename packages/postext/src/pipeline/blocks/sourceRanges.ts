@@ -41,7 +41,9 @@ export function stampSourceRanges(
   source?: string,
 ): { prefixLen: number; absoluteSourceMap: number[] } {
   const blockSrcStart = rawBlock.sourceStart + bodyOffset;
-  const blockSrcEnd = rawBlock.sourceEnd + bodyOffset;
+  // Past the text: the block's end, or where the line a final forced
+  // break opens stands in a paragraph the layout composed (#1867).
+  const blockSrcEnd = (rawBlock.breakEnd ?? rawBlock.sourceEnd) + bodyOffset;
   const srcMap = rawBlock.sourceMap;
   const prefixLen = contentBlock.text.length - rawBlock.text.length;
 

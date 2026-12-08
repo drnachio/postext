@@ -315,7 +315,7 @@ export function createBands(deps: BandsDeps) {
       const title = defaultOpenerTitle(measured.measured.lines, pref, rawBlock.titleBreaks, rawBlock.text.length, level.numberSeparator);
       const design = measureHeadingDesign(
         level,
-        { titleText: title.titleText, ...markedTitleFields(title, resolved.chipStyles), formattedNumber: pref, attrs: rawBlock.attrs },
+        { titleText: title.titleText, ...markedTitleFields(title, resolved.chipStyles), ...(doc.editing ? { editing: true as const } : {}), formattedNumber: pref, attrs: rawBlock.attrs },
         width, resolved.page.dpi, doc.metadata, cursor.pageIndex, designFramesOn(page), undefined, resourceById,
       );
       height = Math.max(height, design.height, design.textFloor);

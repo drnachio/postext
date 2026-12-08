@@ -12,7 +12,7 @@ import { getCjkComposition } from '../../measure/cjk/cjkPunctuation.js';
 import { plainDesignText } from '../richText.js';
 import { layoutVerticalTextElement, layoutLeaderTextElement, layoutRuleElement, layoutPathElement, layoutImageElement, layoutBoxElement } from './elements.js';
 import { type AnchorResult, type AnchorReference, anchorTargetId, sizeTargetIds, topoSort, frameFor, ELEMENT_TO_ELEMENT_EDGES, resolveElementAnchor, resolveContainerAnchor, resolveFixedSize, dimPx } from './geometry.js';
-import { type ResolvedPrimitive, type DesignFrames, type LayoutIssue, type ResolvedPathPrimitive, type LayoutContext, type DesignSlotLayout, pageMatchesParity, pageMatchesRole, applyPaletteOverrides } from './primitives.js';
+import { type ResolvedPrimitive, type ResolvedTextPrimitive, type DesignFrames, type LayoutIssue, type ResolvedPathPrimitive, type LayoutContext, type DesignSlotLayout, pageMatchesParity, pageMatchesRole, applyPaletteOverrides } from './primitives.js';
 import { mirroredTextSeams, typedRowSpaces } from './text.js';
 import { layoutTextElement } from './textElement.js';
 import { toCapitals } from '../../pipeline/text/greekCaps.js';
@@ -356,14 +356,21 @@ export function layoutDesignSlot(
       const leader = context.placeholders.leader;
       const leadered = content.includes(LEADER_MARK) && leader && !turned && getMeasureWritingMode() !== 'vertical-rl';
       const text = leadered ? content : content.split(LEADER_MARK).join('');
-      const prims = turned
-        ? layoutVerticalTextElement(el, text, pin, fillRef, context.dpi, useElementEdge, textSeams.get(el.id), chipStyles, typedRows.get(el.id))
+      const layOut = (e: typeof el): ResolvedTextPrimitive[] => (turned
+        ? layoutVerticalTextElement(e, text, pin, fillRef, context.dpi, useElementEdge, textSeams.get(e.id), chipStyles, typedRows.get(e.id))
         : leadered
-          ? layoutLeaderTextElement(el, text, leader, pin, fillRef, context.dpi, useElementEdge, context)
-          : layoutTextElement(el, text, pin, fillRef, context.dpi, useElementEdge, textFrame, textSeams.get(el.id), typedRows.get(el.id));
+          ? layoutLeaderTextElement(e, text, leader, pin, fillRef, context.dpi, useElementEdge, context)
+          : layoutTextElement(e, text, pin, fillRef, context.dpi, useElementEdge, textFrame, textSeams.get(e.id), typedRows.get(e.id)));
+      // The editing layout sets the whole of a heading's title (#1864),
+      // wrapped in the element's width, where print cuts it to one line:
+      // each of its characters keeps a line and a caret, and the band the
+      // design is measured into grows with it. What print cuts is still
+      // reported.
+      const whole = context.placeholders.heading?.editing === true && el.overflow !== 'wrap' && !leadered && el.content.includes('{titleText}');
+      const prims = layOut(whole ? { ...el, overflow: 'wrap' } : el);
       resolvedGeo.set(el.id, prims[0]!);
       primsByElement.set(given, prims);
-      const truncated = prims[0]!.truncated;
+      const truncated = whole ? layOut(el)[0]!.truncated : prims[0]!.truncated;
       if (truncated) {
         const text = content.split(LEADER_MARK).join('');
         issues.push({ kind: 'textTruncated', elementId: el.id, mode: truncated, text: el.inlineMarks ? plainDesignText(text, chipStyles !== undefined) : text });

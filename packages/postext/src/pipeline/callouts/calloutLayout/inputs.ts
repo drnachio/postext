@@ -12,6 +12,7 @@ import { parseLengthText } from '../../../defaults/text/tabStops.js';
 import type { GalleyItem } from '../../columns/columnsGroup.js';
 import type { CalloutLineWidth, GroupPos } from '../../columns/cutTypes.js';
 import type { BoxExclusion } from './geometry.js';
+import type { BreakTrace, LineInsetStep } from '../../../measure/types.js';
 import { passSideTable } from '../../build/passTape.js';
 
 // ---------------------------------------------------------------------------
@@ -68,6 +69,10 @@ export interface CalloutLayoutInput {
    *  from `lineFrom` on for this `width`, so no text is lost or repeated
    *  at the cut. Without it the child is measured at `width` alone. */
   lineWidths?: readonly CalloutLineWidth[];
+  /** The first child's lines up to `lineFrom` as an earlier fragment set
+   *  them short beside a frame that pushes the text (`CalloutCut.breaks`
+   *  and `insets`, #1873): the child is broken again after them. */
+  lineBreaks?: { breaks: BreakTrace; insets: readonly LineInsetStep[] };
   /** The box lands on a verso of mirrored margins: an `'outer'` corner icon
    *  hangs on the left corner there. */
   mirrored?: boolean;
@@ -232,10 +237,18 @@ export interface NestedCalloutLayout {
   endIdx?: number;
 }
 
+/** The breaks of a child set short beside a frame that pushes the text,
+ *  or opened after lines an earlier fragment set so, and the insets of its
+ *  lines (`CalloutCut.breaks`, #1873): what a cut inside it carries. */
+export interface KeptLines {
+  breaks: BreakTrace;
+  insets: readonly LineInsetStep[];
+}
+
 /** A direct item of a laid-out box: a child block, or a nested box (whose
  *  frame and blocks also sit in the flat `children`). */
 export type CalloutUnit =
-  | { kind: 'block'; block: VDTBlock }
+  | { kind: 'block'; block: VDTBlock; kept?: KeptLines }
   | { kind: 'box'; box: NestedCalloutLayout };
 
 export interface CalloutLayoutResult {

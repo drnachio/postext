@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'ページビューアー',
   description: 'postext-viewerのガイド。ホストのページでのcreateViewer、ホストのレイアウトの中での大きさ、描画の範囲とそのメモリー、主なオプションとイベント、setDocumentによる新しいレイアウト、見開き、ホストが握る選択、ホストのレイヤー、キーボードとスクリーンリーダー、スタイル、Reactコンポーネントとほかのフレームワーク',
   lang: 'ja',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '13分',
   order: 62,
   parent: 'integration',
@@ -99,7 +99,7 @@ viewer.on('select', ({ range, text }) => {
 - `render`、`marks`、`geometry`：`renderPageToCanvas`、`layoutAnnotations`、ジオメトリの呼び出しに渡すオプション。`geometry: { ownChapter }`は、ページに周りの章のテキストが載る、本の中の章のためのものです（[本の章](/ja/docs/integration-books#本の章)を参照）。
 - `injectStyles`と`nonce`：スタイルシートをページにどう入れるか（[見た目](#見た目)を参照）。
 
-ほとんどのオプションは、動いているビューアーで`viewer.setOptions(options)`によって変えられ、変更に必要なことだけをやり直します。`render`と`paintPage`はページを描き直し、`trim`、`gap`、`minZoom`、`maxZoom`、`spread`は見えている位置を保ったままページを並べ直し、`geometry`と`marks`はマークと選択を配置し直します。すでに持っている値と同じ値を与えたオプションは何もしません。`render`、`labels`、`geometry`、`marks`は内容で比べるので、ホストは毎回新しいオブジェクトを渡してもかまいません。文書、Markdown、マーク、倍率、レイヤーには専用のメソッドがあります（`setDocument`、`setMarkdown`、`setAnnotations`、`setZoom`、`addLayer`）。`inputSurface`、`injectStyles`、`nonce`は、ビューアーを作るときに1回だけ読まれます。
+ほとんどのオプションは、動いているビューアーで`viewer.setOptions(options)`によって変えられ、変更に必要なことだけをやり直します。`render`、`paintPage`、`paintsPage`はページを描き直し、`trim`、`gap`、`minZoom`、`maxZoom`、`spread`は見えている位置を保ったままページを並べ直し、`geometry`と`marks`はマークと選択を配置し直します。すでに持っている値と同じ値を与えたオプションは何もしません。`render`、`labels`、`geometry`、`marks`は内容で比べるので、ホストは毎回新しいオブジェクトを渡してもかまいません。文書、Markdown、マーク、倍率、レイヤーには専用のメソッドがあります（`setDocument`、`setMarkdown`、`setAnnotations`、`setZoom`、`addLayer`）。`inputSurface`、`injectStyles`、`nonce`は、ビューアーを作るときに1回だけ読まれます。
 
 すべてのオプションを、型、既定値、`setOptions`で変えられるかどうかとともに挙げたものは[リファレンス](/ja/docs/integration-viewer-reference#オプション)にあります。
 

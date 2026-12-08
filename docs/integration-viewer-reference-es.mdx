@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Referencia del visor',
   description: 'La referencia completa de postext-viewer 0.10.0: cada opción de createViewer con su tipo, su valor por defecto y si setOptions la cambia, cada evento y lo que lleva, cada método y propiedad, ViewerLayer y LayerPageInfo, las etiquetas con DEFAULT_LABELS, las propiedades personalizadas y las clases CSS, las props de React, el editor de páginas, postext-viewer/markdown, createHistory y los tipos exportados',
   lang: 'es',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '28 min',
   order: 63,
   parent: 'integration',
@@ -253,7 +253,14 @@ identidad; una opción que se da con el valor que ya tiene no hace nada.
       <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
       <td><code>renderPageToCanvas</code></td>
       <td>sí</td>
-      <td>La función con la que el propio sistema pinta una página. Una función nueva vuelve a pintar las páginas.</td>
+      <td>La función con la que el propio sistema pinta una página. Una función nueva vuelve a pintar las páginas. Una página que pinta se pinta entera cada vez que cambia, y ningún movimiento copia de ella ni sobre ella (véase <code>paintsPage</code>).</td>
+    </tr>
+    <tr>
+      <td><code>paintsPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument) =&gt; boolean</code></td>
+      <td>todas las páginas</td>
+      <td>sí</td>
+      <td>Qué páginas pinta <code>paintPage</code>: <code>true</code> para una página que el sistema pinta por sí mismo, <code>false</code> para una que deja al visor, que la pinta como si no hubiera pintor del sistema (tras una tecla, por áreas y movimientos). Se pregunta cada vez que se pinta una página, y nunca sin <code>paintPage</code>. Una función nueva vuelve a pintar las páginas.</td>
     </tr>
     <tr>
       <td><code>pageAttributes</code></td>
@@ -1865,7 +1872,7 @@ da ejemplos.
     </tr>
     <tr>
       <td><code>insertParagraph</code></td>
-      <td>Parte un párrafo en dos; en una lista abre el elemento siguiente, y un elemento vacío sale de la lista; un encabezado se queda con lo que hay antes del cursor; un párrafo vacío que termina un recuadro sale de él.</td>
+      <td>Parte un párrafo en dos; en una lista abre el elemento siguiente, y un elemento vacío sale de la lista; un encabezado se queda con lo que hay antes del cursor; un párrafo vacío que termina un recuadro sale de él. En un poema escribe una línea del poema; un segundo Intro en una última línea vacía abre la estrofa siguiente, y un tercero sale del poema.</td>
     </tr>
     <tr>
       <td><code>insertLineBreak</code></td>

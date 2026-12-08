@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'ビューアーのリファレンス',
   description: 'postext-viewer 0.10.0の完全なリファレンス：createViewerの各オプションとその型、既定値、setOptionsで変えられるかどうか、各イベントとそのペイロード、各メソッドとプロパティ、ViewerLayerとLayerPageInfo、DEFAULT_LABELSを含むラベル、CSSカスタムプロパティとクラス、Reactのprops、ページエディター、postext-viewer/markdown、createHistory、エクスポートされる型',
   lang: 'ja',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '28分',
   order: 63,
   parent: 'integration',
@@ -242,7 +242,14 @@ createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
       <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
       <td><code>renderPageToCanvas</code></td>
       <td>可</td>
-      <td>ページを描く、ホスト独自の関数。新しい関数を渡すとページを描き直します。</td>
+      <td>ページを描く、ホスト独自の関数。新しい関数を渡すとページを描き直します。この関数が描くページは、変わるたびにページ全体を描き直し、移動がそのページからも、そのページへもコピーすることはありません（<code>paintsPage</code>を参照）。</td>
+    </tr>
+    <tr>
+      <td><code>paintsPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument) =&gt; boolean</code></td>
+      <td>すべてのページ</td>
+      <td>可</td>
+      <td><code>paintPage</code>がどのページを描くか。ホストが自分で描くページには<code>true</code>、ビューアーに任せるページには<code>false</code>を返します。任されたページは、ホストの描画関数がないときと同じように描かれます（キーのあとは領域と移動で）。ページを描くたびに尋ねられ、<code>paintPage</code>がなければ尋ねられません。新しい関数を渡すとページを描き直します。</td>
     </tr>
     <tr>
       <td><code>pageAttributes</code></td>
@@ -1788,7 +1795,7 @@ escapeLine(text: string): string
     </tr>
     <tr>
       <td><code>insertParagraph</code></td>
-      <td>段落を二つに分ける。リストでは次の項目を開き、空の項目ではリストを抜ける。見出しはキャレットより前を残す。囲みを終える空の段落はそこから抜ける。</td>
+      <td>段落を二つに分ける。リストでは次の項目を開き、空の項目ではリストを抜ける。見出しはキャレットより前を残す。囲みを終える空の段落はそこから抜ける。詩の中では詩の行を書く。連の最後の空の行での2回目のEnterは次の連を始め、3回目は詩を抜ける。</td>
     </tr>
     <tr>
       <td><code>insertLineBreak</code></td>

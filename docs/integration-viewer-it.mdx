@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Visualizzatore di pagine',
   description: 'Una guida a postext-viewer: createViewer in una pagina dell’applicazione ospite, le sue dimensioni nel layout dell’applicazione ospite, la finestra di disegno e la sua memoria, le opzioni e gli eventi principali, nuove impaginazioni con setDocument, pagine affiancate, una selezione controllata dall’applicazione ospite, livelli dell’applicazione ospite, tastiera e lettori di schermo, stili, il componente React e altri framework',
   lang: 'it',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '13 min',
   order: 62,
   parent: 'integration',
@@ -182,7 +182,7 @@ un’applicazione ospite imposta più spesso:
 
 La maggior parte delle opzioni cambia su un visualizzatore già attivo con
 `viewer.setOptions(options)`, che rifà solo ciò che il cambiamento richiede:
-`render` e `paintPage` disegnano di nuovo le pagine, `trim`, `gap`,
+`render`, `paintPage` e `paintsPage` disegnano di nuovo le pagine, `trim`, `gap`,
 `minZoom`, `maxZoom` e `spread` dispongono di nuovo le pagine e tengono in
 vista il punto mostrato, `geometry` e `marks` dispongono di nuovo i segni e
 la selezione. Un’opzione data con il valore che ha già non fa nulla, e

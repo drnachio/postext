@@ -28,7 +28,7 @@
 import { buildDocument } from '../pipeline/index.js';
 import { formulasUnset, initMathEngine, isMathReady } from '../math/engine.js';
 import { contentHasScore, initMusicEngine, isMusicReady } from '../music/index.js';
-import { SOURCE_KEYS } from '../pipeline/build/passMade.js';
+import { BODY_SOURCE_KEYS, SOURCE_KEYS } from '../pipeline/build/passMade.js';
 import type { PostextConfig, PostextContent } from '../types.js';
 import type { VDTDocument, VDTPage } from '../vdt.js';
 import type { MeasurementCache } from '../measure/index.js';
@@ -91,9 +91,10 @@ function met(a: object, b: object, pairs: Pairs): boolean {
   return false;
 }
 
-/** Whether two values paint the same: equal but for places in the source,
- *  numbers within `NEAR`. An object of another kind than a plain one (a
- *  bitmap, a path) is the same only when it is the same object. */
+/** Whether two values paint the same: equal but for places in the source
+ *  (those in the body too, #1871), numbers within `NEAR`. An object of
+ *  another kind than a plain one (a bitmap, a path) is the same only when
+ *  it is the same object. */
 function same(a: unknown, b: unknown, pairs: Pairs): boolean {
   if (a === b) return true;
   if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) {
@@ -114,11 +115,11 @@ function same(a: unknown, b: unknown, pairs: Pairs): boolean {
   const y = b as Record<string, unknown>;
   let count = 0;
   for (const key in x) {
-    if (SOURCE_KEYS.has(key) || x[key] === undefined) continue;
+    if (SOURCE_KEYS.has(key) || BODY_SOURCE_KEYS.has(key) || x[key] === undefined) continue;
     count++;
     if (!same(x[key], y[key], pairs)) return false;
   }
-  for (const key in y) if (!SOURCE_KEYS.has(key) && y[key] !== undefined) count--;
+  for (const key in y) if (!SOURCE_KEYS.has(key) && !BODY_SOURCE_KEYS.has(key) && y[key] !== undefined) count--;
   return count === 0;
 }
 

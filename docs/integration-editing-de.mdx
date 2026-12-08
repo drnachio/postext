@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Bearbeiten auf der Seite',
   description: 'Schreiben auf der gesetzten Seite mit postext-viewer: das Bearbeitungslayout (PostextContent.editing) und die Leerzeichen, die es behält, der Cursor und seine Tasten, wo der Cursor steht, die Eingabefläche und das Ereignis edit, Kompositionen, die Zwischenablage, setPendingSelection, applyEdit mit seinen Maskierungen, Chips und Wortkästen, ein eigenes Modell des Hosts und was jeder Browser tut',
   lang: 'de',
-  lastUpdated: '2026-12-07',
-  readingTime: '24 min',
+  lastUpdated: '2026-12-08',
+  readingTime: '27 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Diese Seite richtet sich an Entwickler. Sie erklärt, wie Menschen direkt auf den Seiten eines Buchs schreiben können, das in einem anderen Programm gezeigt wird, so wie in einer Textverarbeitung. Sie klicken auf eine Seite, ein blinkender Strich zeigt, wo sie sind, und was sie tippen, erscheint dort. Der Betrachter sagt dem Programm, was die Person getan hat, und das Programm ändert seine eigene Kopie des Textes. Die Seite sagt auch, wie Leerzeichen, Akzente und die Zwischenablage behandelt werden und was jeder Webbrowser anders macht.",
@@ -130,7 +130,10 @@ Mit `editing: true`:
   Reihenfolge, daher hängen seine Leerzeichen am Ende seiner Zeile. Der Druck
   lässt sie weg.
 - Ein leerer Absatz ist eine Zeile, auf der der Cursor stehen kann, und
-  ebenso die Zeile nach einem erzwungenen Umbruch am Absatzende.
+  ebenso die Zeile nach einem erzwungenen Umbruch am Absatzende und eine
+  leere Zeile eines Gedichts. Ein leerer Teil einer Übung (ein Absatz ihrer
+  Aufgabenstellung, eine Option, ein Paar, ein Wort ihres Wortkastens) hat
+  ebenfalls einen Platz und einen Cursor.
 - `caretRect`, `caretAt`, `rangeRects` und `blockAt` antworten für alle.
 
 Sonst verschiebt sich nichts. Ein Text ohne diese Leerzeichen und leeren
@@ -179,6 +182,43 @@ Ein Listenpunkt ohne Text (`- ` und nichts danach) wird mit seinem
 Aufzählungszeichen und einer leeren Zeile gesetzt. Leerzeilen zwischen
 Punkten bleiben Trenner der Punkte: Eine Liste enthält keine leeren Absätze.
 Eine Zitatzeile ohne Text (`>`) ist eine leere Zeile des Zitats.
+
+### Leere Teile einer Übung
+
+Die Eingabetaste in einer Übung lässt einen leeren Teil zurück, in den die
+nächsten Wörter getippt werden. Mit `editing: true` wird jeder an seinem Platz
+gesetzt, und sein Offset (wo seine Wörter hinkommen) hat einen eigenen Cursor,
+auf einer späteren Zeile oder einem späteren Chip als das Ende des Teils
+davor:
+
+- **Ein Absatz der Aufgabenstellung.** Ein leerer Absatz nach der
+  Aufgabenstellung (2N + 1 Leerzeilen, wie im Fließtext) ist eine Zeile der
+  Aufgabenstellung, im Absatzstil der Aufgabenstellung.
+- **Eine Option** ohne Text (`- [ ] `) behält ihre Zeile, und ihr Cursor steht
+  dort, wo ihr Text beginnt, nach ihrem Kästchen und ihrem Buchstaben. Ebenso
+  eine leere Aussage einer Richtig-oder-falsch-Übung und ein leeres zu
+  ordnendes Element.
+- **Ein zu verbindendes Paar.** Ein Element ohne Text zwischen den Paaren
+  (`- `) ist ein leeres Paar, an seinem Platz zwischen ihnen gesetzt,
+  gezeichnet oder in Zeilen; sein Cursor steht dort, wo der Text seiner linken
+  Seite beginnt. Ein Element noch ohne Pfeil (`- PDF`) ist ein Paar, dessen
+  rechte Seite leer ist, sodass die dort getippten Wörter bleiben, wo sie
+  sind. Eine Seite ohne Wörter (`- -> `, `- PDF ->`, `- -> The printer`)
+  behält ihren Platz in ihrer Spalte, mit ihrem Cursor dort, wo ihre Wörter
+  beginnen. Ein Paar, dessen linke Seite leer ist, behält auch seine Zeile,
+  die der Druck keinem gibt: Dort ist seine rechte Seite ein Distraktor.
+- **Ein Wort des Wortkastens**, in dem nichts geschrieben ist
+  (`::bank[margin |  | column]`, `::bank[margin | column | ]`), ist ein leerer
+  Chip nach dem Wort, das davor geschrieben ist, oder der erste Chip, wenn
+  davor kein Wort geschrieben ist, mit seinem Cursor darin. Sein Offset liegt
+  nach dem Leerzeichen, das dem Strich davor folgt, oder direkt nach diesem
+  Strich, wenn ihm kein Leerzeichen folgt.
+
+Der Druck bleibt, wie er war, und gibt keinem von ihnen einen Platz: Ein
+leeres Wort eines Wortkastens und ein Element ohne Text zwischen den Paaren
+werden weggelassen. Eine Taste, die einen von ihnen schreibt oder entfernt,
+wird durch einen Build des ganzen Kapitels gesetzt, wie jede Taste in einer
+Übung.
 
 ### Leerzeichen am Anfang eines Blocks
 
@@ -280,6 +320,119 @@ wird also mit der Option und ohne sie gleich gesetzt. Eine Zeile zwischen
 zwei Umbrüchen, die nur Leerzeichen enthält, zeigt sie einzeln. (Bis
 postext 1.108 verwarf das Bearbeitungslayout diese Leerzeichen.)
 
+### Zeilen, die ein erzwungener Umbruch öffnet
+
+Mit der Option hat jeder erzwungene Umbruch seine Zeile: in einem Absatz,
+einem Zitat, einem Listenpunkt, einer im Text gesetzten Überschrift, einem
+Titel, den ein Design zeichnet (das Band, mit dem ein Kapitel beginnt,
+eingeschlossen), und in einer Übung in ihrer Aufgabenstellung, ihren
+Optionen, ihren Richtig-oder-falsch-Aussagen und beiden Seiten eines Paars
+zum Verbinden. Mitten im Text beginnen die Wörter nach dem Umbruch die
+nächste Zeile. Am Ende öffnet der Umbruch eine leere Zeile, und der Cursor
+nach ihm steht dort. Was das Layout nach dem Text schreibt (die Kästchen
+einer Aussage, die nächsten Optionen einer Reihe), geht mit ihm in diese
+Zeile.
+
+- Eine im Text gesetzte Überschrift bricht ihre Zeile bei `\\`. Im Druck
+  steht dort ein Leerzeichen.
+- Ein Verweis, ein Fußnotenzeichen oder ein Zitatnachweis, der den Text vor
+  einem Umbruch beendet, lässt den Umbruch hinter sich.
+- Vor einem Umbruch getippte Leerzeichen hängen über die Zeile hinaus, wie
+  am Ende eines Absatzes, sodass die Zeile nicht an ihnen umbricht. In einem
+  Paar, das ein Kasten zeichnet, gehen sie mit dem Umbruch, wie in einem
+  Titel.
+- Die Wörter einer Übung, die sie in eine eigene Reihenfolge oder in ein
+  Raster setzt (vertauschte Teile, zu suchende Wörter, die Lösungen eines
+  Kreuzworträtsels), haben keine Zeile für einen Umbruch, ebenso wenig
+  Verse, die jede Zeile so setzen, wie sie geschrieben ist.
+
+### Leere Zeilen eines Gedichts
+
+Ein Gedicht, das Vers für Vers gesetzt wird (`:::verse`), liest jede Zeile
+als Vers und eine Leerzeile als Ende einer Strophe. Eine leere Zeile eines
+Gedichts hat darum eine eigene Form: einen Backslash allein auf seiner
+Zeile. Ein einzelner Backslash am Ende eines Verses beendet ihn, wie ein
+erzwungener Umbruch eine Zeile eines Absatzes beendet, und wird nicht
+gedruckt: `Eins\` ist der Vers `Eins`.
+
+```md
+:::verse
+\
+The hour I first believed
+\
+And grace my fears relieved
+
+\
+:::
+```
+
+Dieses Gedicht hat zwei Strophen: eine leere Zeile, einen Vers, eine leere
+Zeile und einen Vers; danach eine Strophe aus einer einzigen leeren Zeile.
+
+- Die leere Zeile ist eine Zeile ihrer Strophe ohne Text. Sie behält den
+  Einzug, der vor ihrem Backslash steht, `+ \` ist eine leere gestufte
+  Zeile, und sie bekommt keine Zeilennummer.
+- Ihr Cursor steht an ihrem Backslash. Nach dem Text eines Verses, der auf
+  einen Backslash endet, steht der Cursor an diesem Backslash; was dort
+  getippt wird, ergibt `x\`, den Vers `x`.
+- Eine Strophe, deren letzter Vers auf einen Backslash endet, endet an
+  diesem Backslash.
+- Zwei oder mehr Backslashes am Ende eines Verses sind Text, und eine
+  Leerzeile oder eine Zeile aus Leerzeichen beendet eine Strophe, wie
+  bisher.
+- Der Text liest sich mit `editing` und ohne gleich: Auch der Druck setzt
+  die leere Zeile.
+
+Ein Host schreibt die Eingabetaste in einem Gedicht (und Umschalt +
+Eingabe, im Vers dieselbe Taste) als Zeilenumbruch am Cursor. Vor den
+Umbruch kommt ein Backslash, wenn auf der Zeile vor dem Cursor kein Text
+steht, und nach ihm einer, wenn auf der Zeile nach dem Cursor gar nichts
+steht, nicht einmal ein Backslash, der sie beendet. Der Cursor steht danach
+hinter dem Zeilenumbruch.
+
+<table>
+  <thead>
+    <tr>
+      <th>Wo der Cursor steht</th>
+      <th>Was der Host schreibt</th>
+      <th>Die Zeilen danach</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Am Ende von <code>One</code></td>
+      <td>Einen Zeilenumbruch und <code>{'\\'}</code></td>
+      <td><code>One</code>, dann eine leere Zeile mit dem Cursor</td>
+    </tr>
+    <tr>
+      <td>Am Ende von <code>{'One\\'}</code>, vor seinem Backslash</td>
+      <td>Einen Zeilenumbruch</td>
+      <td><code>One</code>, dann eine leere Zeile mit dem Cursor</td>
+    </tr>
+    <tr>
+      <td>Am Anfang von <code>Two</code></td>
+      <td><code>{'\\'}</code> und einen Zeilenumbruch</td>
+      <td>Eine leere Zeile, dann <code>Two</code> mit dem Cursor</td>
+    </tr>
+    <tr>
+      <td>Auf einer leeren Zeile, vor ihrem Backslash</td>
+      <td><code>{'\\'}</code> und einen Zeilenumbruch</td>
+      <td>Zwei leere Zeilen, der Cursor auf der zweiten</td>
+    </tr>
+    <tr>
+      <td>Innerhalb eines Verses</td>
+      <td>Einen Zeilenumbruch</td>
+      <td>Den Vers in zwei Teilen</td>
+    </tr>
+  </tbody>
+</table>
+
+Die Rücktaste am Anfang einer Zeile löscht den Zeilenumbruch davor und,
+wenn die Zeile darüber auf einen Backslash endet, auch diesen Backslash.
+Eine neue Strophe aus einer leeren Zeile ist eine Leerzeile und `\` nach
+dem letzten Vers der Strophe. (Bis postext 1.114 wurde ein Backslash am Ende
+eines Verses gedruckt, und ein Gedicht hatte keine leere Zeile.)
+
 ### Titel, die ein Design zeichnet
 
 Ein Titel, den ein Design zeichnet (das Band, mit dem ein Kapitel beginnt,
@@ -290,6 +443,19 @@ Text. Ein ausgeschlossener Text eines Designs behält sie in ihrer
 natürlichen Breite, sodass nur die Wortabstände gedehnt werden. Ein
 chinesischer oder japanischer Titel, den der CJK-Setzer setzt, behält sie
 ebenfalls. Unter einer Initiale bleiben sie draußen.
+
+Ein Titel, der für sein Band zu lang ist, wie ihn die Rücktaste am Anfang
+des ersten Absatzes eines Kapitels hinterlässt, wird ganz gesetzt, in der
+Größe, die das Design ihm gibt: jede seiner Zeilen, mit einem Cursor auf
+seiner Zeile an jeder Stelle. Das Band wächst mit dem Titel; ein Titel, der
+höher ist als die Seite, läuft über ihren Fuß hinaus. Ein Text eines
+Designs, dessen `overflow` den Titel im Druck auf eine Zeile kürzt
+(`'ellipsis-end'`, `'clip'`), bricht ihn beim Bearbeiten in seiner Breite
+um, und die Kürzung wird weiter gemeldet (`designTextTruncated`). Ein
+Verweis (`:ref{…}`) oder ein Fußnotenzeichen im Titel ist eine einzige
+Stelle: Der Cursor steht vor seiner Beschriftung oder dahinter. Der Druck
+setzt den Titel wie bisher. (Bis postext 1.114 verlor ein Titel mit einem
+Verweis seine Cursor, die alle am Rand des Bands standen.)
 
 ### Was die Option auslässt
 
@@ -427,7 +593,8 @@ im Druck und im Bearbeitungslayout:
   zeichnet (das Gitter eines Kreuzworträtsels oder eines Suchrätsels, eine
   in Spalten gesetzte Rechnung), ist kein Ort für einen Cursor. Der Cursor
   vor dem ersten Buchstaben eines Worts in einem Wortkasten steht an diesem
-  Buchstaben, innerhalb des Kastens.
+  Buchstaben, innerhalb des Kastens. Ein leerer Teil hat einen Halt, dort, wo
+  seine Wörter beginnen.
 - **Ein Offset innerhalb der Zeichen, mit denen ein Kasten geschrieben
   wird** (die Zeile, die eine Übung öffnet, der Pfeil eines Paars, der
   Strich eines Wortkastens, ein schließendes `:::`), hat kein Zeichen auf
@@ -768,6 +935,33 @@ einem Zitat, zwei umgekehrte Schrägstriche und ein Leerzeichen in einer
 Überschrift oder einem Listenpunkt (die eine Zeile der Datei sind), eine
 Zeile in einem Listing. Der Cursor steht danach, sodass das nächste
 Leerzeichen das erste Zeichen der neuen Zeile ist.
+
+### Eingabetaste in einem Gedicht
+
+In einem Gedicht, das Zeile für Zeile gesetzt wird (`:::verse`), schreibt
+`applyEdit` die Tasten so, wie es [Leere Zeilen eines
+Gedichts](#leere-zeilen-eines-gedichts) beschreibt:
+
+- Die Eingabetaste schreibt einen Zeilenumbruch am Cursor, mit einem
+  Backslash davor am Anfang einer Zeile oder auf einer leeren Zeile und
+  danach am Ende einer Zeile. Am Anfang einer Zeile kommt die neue leere
+  Zeile vor Einzug und Stufe der Zeile, die diese behält. In einer Zeile
+  fallen die Leerzeichen nach dem Cursor weg.
+- Eine zweite Eingabetaste auf der leeren letzten Zeile einer Strophe
+  setzt eine Leerzeile davor: Die leere Zeile beginnt die nächste Strophe.
+- Eine dritte auf der leeren Zeile, die allein die letzte Strophe des
+  Gedichts bildet, nimmt diese Strophe weg und öffnet einen leeren Absatz
+  nach dem Gedicht. Ist sie die einzige Zeile des Gedichts, tritt ein
+  leerer Absatz an seine Stelle.
+- Umschalt + Eingabetaste schreibt nur die Zeile, auch auf einer leeren
+  letzten Zeile.
+- Die Rücktaste am Anfang einer Zeile nimmt den Zeilenumbruch, mit dem
+  Backslash, der die Zeile davor beendete, und mit Einzug und Stufe der
+  Zeile; auf einer leeren Zeile nimmt sie die Zeile. Am Anfang einer
+  Strophe nimmt sie die Leerzeile und fügt die Strophe an die vorige,
+  deren Zeilen bleiben, wie sie sind. Entf am Ende einer Strophe fügt die
+  nächste an. Keine der beiden Tasten geht über die Zäune des Gedichts
+  hinaus.
 
 ### Löschen
 

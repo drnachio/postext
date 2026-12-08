@@ -105,10 +105,47 @@ export function createChildMeasure(deps: ChildMeasureDeps) {
     }
     return prev && prev.measured.lines.length > lineFrom ? prev : undefined;
   };
+  /** The first child of a continuation whose lines up to `lineFrom` an
+   *  earlier fragment set short beside a frame that pushes the text
+   *  (`lineBreaks`, #1873): measured with those breaks and insets, and from
+   *  `lineFrom` on for this box. `undefined` when the box has none, or when
+   *  the measure does not keep them (then it is measured as before). */
+  const measureFirstChildKept = (
+    raw: ContentBlock,
+    blockIdx: number,
+    k: number,
+    width: number,
+    styleOverride: MeasureContentBlockOptions['styleOverride'],
+  ) => {
+    const kept = input.lineBreaks;
+    const lineFrom = input.lineFrom ?? 0;
+    if (!kept || lineFrom <= 0 || kept.breaks.at.length !== lineFrom || !isFirstRealOf(k)) return undefined;
+    const steps = (input.lineWidths ?? []).map((h) => ({ fromLine: h.fromLine, columnWidth: childWidthAt(h.width, width) }));
+    const base = steps[0]?.columnWidth ?? width;
+    const last = steps[steps.length - 1];
+    const rest = [...steps.slice(1), ...(last && Math.abs(last.columnWidth - width) > 0.5 ? [{ fromLine: lineFrom, columnWidth: width }] : [])];
+    let perBlock = acrossWidthsMemo.get(input.resolved);
+    if (!perBlock) acrossWidthsMemo.set(input.resolved, (perBlock = new WeakMap()));
+    let memo = perBlock.get(raw);
+    if (!memo) perBlock.set(raw, (memo = new Map()));
+    const key = `${measureLanguageKey()}${input.resolved.calloutStyles.indexOf(style)}|${blockIdx}|kept|${base}|${JSON.stringify(rest)}|${JSON.stringify(kept)}`;
+    if (memo.has(key)) return memo.get(key) ?? undefined;
+    const m = measureContentBlock(raw, blockIdx, base, derivedCtx, {
+      styleOverride,
+      keepBreaks: kept.breaks,
+      ...(kept.insets.length > 0 ? { lineInsets: kept.insets } : {}),
+      ...(rest.length > 0 ? { restColumnWidths: rest } : {}),
+      looseness: 0,
+    }) ?? undefined;
+    const got = m?.measured.breaks;
+    const ok = m && got && got.path === kept.breaks.path && kept.breaks.at.every((b, i) => got.at[i] === b) && m.measured.lines.length > lineFrom;
+    memo.set(key, ok ? m : undefined);
+    return ok ? m : undefined;
+  };
   /** A comic strip the box lays out (see `stripBlock`). */
   const isStripChild = (raw: ContentBlock): boolean =>
     input.stripBlock !== undefined && raw.type === 'directive' && raw.directiveName === 'strip' && raw.comic !== undefined;
   return {
-    measureFirstChildAcrossWidths, measureAcrossSteps, isStripChild
+    measureFirstChildAcrossWidths, measureFirstChildKept, measureAcrossSteps, isStripChild
   };
 }

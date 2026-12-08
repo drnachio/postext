@@ -3,7 +3,7 @@
 // Part of layoutCallout (layoutCallout.ts), split out of it in #1276.
 import type { ContentBlock } from '../../../parse/index.js';
 import { type VDTBlock, createBoundingBox, createVDTBlock } from '../../../vdt.js';
-import { type CalloutUnit, designedBoxHeadings, type CalloutLayoutInput } from './inputs.js';
+import { type CalloutUnit, designedBoxHeadings, type CalloutLayoutInput, type KeptLines } from './inputs.js';
 import { shiftLineX, getMeasureDirection, getMeasureArabicNumbers } from '../../../measure/rtl/bidiLines.js';
 import type { CalloutLineWidth } from '../../columns/cutTypes.js';
 import { containerStyle, paragraphStyleIdOf, type ParagraphContainer } from '../paragraphContainers.js';
@@ -42,6 +42,7 @@ export interface ChildPlaceDeps {
   isFirstRealOf: (k: number) => boolean;
   isLastRealOf: (k: number) => boolean;
   measureFirstChildAcrossWidths: (raw: ContentBlock, blockIdx: number, k: number, width: number, styleOverride: MeasureContentBlockOptions["styleOverride"]) => MeasuredContentBlock | undefined;
+  measureFirstChildKept: (raw: ContentBlock, blockIdx: number, k: number, width: number, styleOverride: MeasureContentBlockOptions["styleOverride"]) => MeasuredContentBlock | undefined;
   measureAcrossSteps: (raw: ContentBlock, blockIdx: number, styleOverride: MeasureContentBlockOptions["styleOverride"], lineFrom: number, steps: readonly { fromLine: number; columnWidth: number; }[]) => MeasuredContentBlock | undefined;
   isStripChild: (raw: ContentBlock) => boolean;
 }
@@ -50,7 +51,7 @@ export function createChildPlace(deps: ChildPlaceDeps) {
   const {
     input, style, childStartIdx, ctx, containerId, children, derivedCtx, bodyStyle, restyleContainer,
     innerTop, exclusions, highlights, nestPath, resourceGapPx, resourceGapBelow, isFirstRealOf,
-    isLastRealOf, measureFirstChildAcrossWidths, measureAcrossSteps, isStripChild
+    isLastRealOf, measureFirstChildAcrossWidths, measureFirstChildKept, measureAcrossSteps, isStripChild
   } = deps;
   /** Lay out a comic strip child at `width` from `x`: an atomic block with
    *  the gap of an inline resource around it, as in running text. */
@@ -113,7 +114,13 @@ export function createChildPlace(deps: ChildPlaceDeps) {
         ...(Math.abs(groupWidths[groupWidths.length - 1]!.width - width) > 0.5 ? [{ fromLine: lineCut.from, columnWidth: width }] : []),
       ])
       : undefined;
-    let measuredBlock = acrossGroup
+    const keptMeasure = acrossGroup || lineCut ? undefined : measureFirstChildKept(raw, blockIdx, k, width, styleOverride);
+    // The breaks a cut inside this child carries (#1873): of lines set
+    // short beside a frame that pushes the text, or kept from those.
+    let kept: KeptLines | undefined = keptMeasure?.measured.breaks && input.lineBreaks
+      ? { breaks: keptMeasure.measured.breaks, insets: input.lineBreaks.insets }
+      : undefined;
+    let measuredBlock = acrossGroup ?? keptMeasure
       ?? (lineCut ? undefined : measureFirstChildAcrossWidths(raw, blockIdx, k, width, styleOverride))
       ?? (input.uprightMaxLength !== undefined && raw.type === 'resourceBlock'
         // A turned frame's picture takes room across the page along the
@@ -195,6 +202,7 @@ export function createChildPlace(deps: ChildPlaceDeps) {
       if (lineInsets.length > 0) {
         const again = measureContentBlock(raw, blockIdx, width, derivedCtx, { styleOverride, lineInsets });
         if (again) ({ measured, prefixLen, absoluteSourceMap, letterSpacingPx, runtTracking } = again);
+        if (again?.measured.breaks) kept = { breaks: again.measured.breaks, insets: lineInsets };
       }
     }
 
@@ -375,7 +383,7 @@ export function createChildPlace(deps: ChildPlaceDeps) {
     }
 
     into.push(blk);
-    unitsInto.push({ kind: 'block', block: blk });
+    unitsInto.push({ kind: 'block', block: blk, ...(kept && isTextRun ? { kept } : {}) });
     st.cursorY += height;
     if (!hiddenHeading) {
       st.prevMarginBottom = marginBottomPx;

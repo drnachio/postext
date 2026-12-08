@@ -141,7 +141,11 @@ export function createFenceLines(deps: FenceLinesDeps) {
         for (const panel of comic.source.panels) {
           if (!panel.text || panel.text.end <= panel.text.start) continue;
           const body = parseBlocks(comicTextSource(markdown, panel.text.start, panel.text.end), options);
-          blocks.push(...body.blocks);
+          // The source before the body is blanked to keep its offsets; in
+          // the editing layout its blank lines would read as empty
+          // paragraphs (#1865), which are not the panel's.
+          const start = panel.text.start;
+          for (const b of body.blocks) if (b.sourceStart >= start) blocks.push(b);
           issues.push(...body.issues);
         }
         // Past the closing fence line.

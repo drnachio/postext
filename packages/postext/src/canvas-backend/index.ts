@@ -20,9 +20,11 @@ import { renderComicBalloons, renderComicPage, renderComicPanels } from './comic
 import { renderComicTextFrames, renderComposedDecoration, renderComposedFrames } from './composed.js';
 import { comicHoldsText, comicPaintsUnderText, composedFrameBlockIds, paintsOverFrames } from '../composed/paint.js';
 import { pageComics } from '../comics/transform.js';
-import { proofPixels, type PrintPreview } from '../color/softProof.js';
+import type { PrintPreview } from '../color/softProof.js';
+import { paintPrintPreview } from '../color/printPreviewPaint.js';
 import { resetContextState, restoreContext, saveContext, setNewState } from './contextState.js';
 import { bitmapArea, outsideBand, paintsByArea } from './region/area.js';
+import { paintApart } from './region/apart.js';
 import { resetWordSpacing } from './contextText.js';
 import { paperPaint, screenFinishPaints } from './finish/paint.js';
 import { paintFinishPreview, type FinishPreviewMode } from './finish/preview.js';
@@ -101,15 +103,19 @@ export interface RenderPageOptions {
   /** Paint this area of the page alone (#1792), in page coordinates, on a
    *  canvas that holds the page as painted before with the same `scale`
    *  and `trim`: the bitmap keeps its size and what is outside the area,
-   *  widened to whole bitmap pixels. For a change that stays in a few
-   *  lines (a paragraph being written), a fraction of the page's painting.
-   *  Everything of the page that reaches into the area is painted, so the
-   *  pixels are those of a whole painting. The page is painted whole when
-   *  the canvas is not of the page's size, with a print preview, a finish
-   *  preview (`'sheen'`, `'map'`), a negative, or on a die-cut page. */
+   *  widened to whole bitmap pixels: what a host drew over the page
+   *  outside the area stays. The pixels are those of a whole painting
+   *  (see `regions`). The page is painted whole when the canvas is not of
+   *  the page's size, with a print preview, a finish preview (`'sheen'`,
+   *  `'map'`), a negative, or on a die-cut page. */
   region?: BoundingBox;
   /** Several areas painted as `region` paints one, in one painting
-   *  (#1848): the clip is their union. With `region`, both are painted. */
+   *  (#1848). With `region`, both are painted. Where a scratch canvas can
+   *  be made, the page is painted whole on it, with no clip, and the areas
+   *  copied from it (#1870): their pixels are those of a whole painting at
+   *  every scale, fractional ones included. Where none can be made, the
+   *  areas are painted in place under a clip, with the text near them
+   *  alone, a shade off at a few pixels. */
   regions?: readonly BoundingBox[];
 }
 
@@ -171,7 +177,16 @@ function paintPage(
   const fy = height / (page.height - 2 * inset);
   const areas = byArea ? asked.map((r) => bitmapArea(r, inset, fx, fy, width, height)).filter((a) => a.width > 0 && a.height > 0) : undefined;
   const area = areas !== undefined;
-  if (!area) {
+  // In page coordinates: what is left out of the painting is left by the
+  // areas as cleared, whole pixels wider than the areas asked.
+  const inPage = (a: BoundingBox): BoundingBox => ({ x: a.x / fx + inset, y: a.y / fy + inset, width: a.width / fx, height: a.height / fy });
+  if (areas) {
+    if (areas.length === 0) return;
+    // The page painted whole on a canvas of its own, and the areas copied
+    // by whole pixels (#1870). Whole: a line left out far from the areas
+    // changes how Chrome draws what follows it, a shade at a time.
+    if (paintApart(canvas, areas, (ctx) => paintOn(ctx, canvas, page, doc, options, undefined, scale))) return;
+  } else {
     canvas.width = width;
     canvas.height = height;
   }
@@ -179,7 +194,6 @@ function paintPage(
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   if (areas) {
-    if (areas.length === 0) return;
     saveContext(ctx);
     setNewState(ctx);
     ctx.beginPath();
@@ -188,6 +202,25 @@ function paintPage(
     // As a canvas just given its size: nothing of the painting before.
     for (const a of areas) ctx.clearRect(a.x, a.y, a.width, a.height);
   }
+  try {
+    paintOn(ctx, canvas, page, doc, options, areas?.map(inPage), scale);
+  } finally {
+    if (area) restoreContext(ctx);
+  }
+}
+
+/** The page painted on `ctx` at the size of `canvas`, in its language and
+ *  left to right, with a finish preview over it; the context given back
+ *  as it came. */
+function paintOn(
+  ctx: CanvasRenderingContext2D,
+  canvas: HTMLCanvasElement,
+  page: VDTPage,
+  doc: VDTDocument,
+  options: RenderPageOptions | undefined,
+  cleared: readonly BoundingBox[] | undefined,
+  scale: number,
+): void {
   // Text is painted from where the layout measured it, left to right. A
   // canvas inside a right-to-left container inherits `rtl`, which would
   // set a line's 'start' at its right end and reorder mixed runs: the page
@@ -201,9 +234,6 @@ function paintPage(
   // for every painter, only on a document that has one.
   const endFinishes = screenFinishPaints(ctx, doc);
   try {
-    // What is left out of the painting is left by the areas as cleared:
-    // whole pixels, wider than the areas asked.
-    const cleared = areas?.map((a) => ({ x: a.x / fx + inset, y: a.y / fy + inset, width: a.width / fx, height: a.height / fy }));
     paintContext(ctx, canvas, page, doc, options, cleared);
     const finishes = options?.finishes;
     if (finishes === 'sheen' || finishes === 'map') paintFinishPreview(ctx, canvas, page, doc, finishes, scale, options?.trim === true);
@@ -218,7 +248,6 @@ function paintPage(
     // next (annotation marks with their own `scale`) is not scaled twice.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (language !== undefined && (ctx as CanvasRenderingContext2D & { lang: string }).lang !== language) (ctx as CanvasRenderingContext2D & { lang: string }).lang = language;
-    if (area) restoreContext(ctx);
   }
 }
 
@@ -492,71 +521,6 @@ function paintContext(
 
   if (inset === 0) renderCutLines(ctx, page, doc);
 }
-
-/** The soft proof over the painted page, then its screen guides. */
-function paintPrintPreview(
-  ctx: CanvasRenderingContext2D,
-  canvas: HTMLCanvasElement,
-  page: VDTPage,
-  doc: VDTDocument,
-  preview: PrintPreview,
-  pxPerPagePx: number,
-  inset: number,
-): void {
-  const w = canvas.width;
-  const h = canvas.height;
-  let image: ImageData;
-  try {
-    image = ctx.getImageData(0, 0, w, h);
-  } catch {
-    // A tainted canvas (a cross-origin picture) cannot be read back.
-    return;
-  }
-  proofPixels(image.data, w, h, preview, pxPerPagePx);
-  ctx.putImageData(image, 0, 0);
-
-  const guides = preview.guides;
-  const marks = preview.marksFor?.(page.index) ?? [];
-  if (!guides && marks.length === 0) return;
-  saveContext(ctx);
-  const line = 1 / pxPerPagePx;
-  ctx.lineWidth = line;
-  if (guides) {
-    const trim = doc.trimOffset;
-    const bleed = trim > 0 ? dimensionToPx(doc.config.page.cutLines.bleed, doc.config.page.dpi) : 0;
-    const box = (d: number) => [trim + d, trim + d, page.width - 2 * (trim + d), page.height - 2 * (trim + d)] as const;
-    ctx.setLineDash([]);
-    ctx.strokeStyle = PREVIEW_TRIM_COLOR;
-    if (trim > inset) ctx.strokeRect(...box(0));
-    if (bleed > 0 && inset === 0) {
-      ctx.strokeStyle = PREVIEW_BLEED_COLOR;
-      ctx.strokeRect(...box(-bleed));
-    }
-    if (guides.safeZonePx > 0) {
-      ctx.strokeStyle = PREVIEW_SAFE_COLOR;
-      ctx.setLineDash([4 * line, 3 * line]);
-      ctx.strokeRect(...box(guides.safeZonePx));
-    }
-  }
-  if (marks.length > 0) {
-    ctx.setLineDash([]);
-    ctx.lineWidth = 2 * line;
-    ctx.strokeStyle = PREVIEW_MARK_COLOR;
-    ctx.fillStyle = PREVIEW_MARK_FILL;
-    for (const m of marks) {
-      ctx.fillRect(m.x, m.y, m.width, m.height);
-      ctx.strokeRect(m.x, m.y, m.width, m.height);
-    }
-  }
-  restoreContext(ctx);
-}
-
-/** Screen-only colours of the print preview's guides. */
-const PREVIEW_TRIM_COLOR = '#00a3d9';
-const PREVIEW_BLEED_COLOR = '#d9008f';
-const PREVIEW_SAFE_COLOR = '#2fa84f';
-const PREVIEW_MARK_COLOR = '#e5484d';
-const PREVIEW_MARK_FILL = 'rgba(229, 72, 77, 0.12)';
 
 /** Paint one page on a new canvas. */
 export function renderPage(page: VDTPage, doc: VDTDocument, options?: RenderPageOptions): HTMLCanvasElement {

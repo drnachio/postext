@@ -26,14 +26,14 @@ const now = () => (typeof performance === 'object' ? performance.now() : Date.no
 const SPARE = 3;
 
 /** The paintings of `before` the moves of `paint` may copy from: those
- *  that show their page at the scale painted now, made whole. Null when
- *  nothing moves. */
+ *  the viewer made (not the host's, #1854) that show their page at the
+ *  scale painted now, made whole. Null when nothing moves. */
 export function paintingsBefore(s: ViewerState, before: VDTDocument, paint: readonly LayoutAheadPaint[] | undefined): Map<number, HTMLCanvasElement> | null {
-  if (!paint?.some((p) => p.from) || s.options.paintPage) return null;
+  if (!paint?.some((p) => p.from)) return null;
   const scale = s.zoom * dpr();
   const out = new Map<number, HTMLCanvasElement>();
   s.views.forEach((v, i) => {
-    if (v.paint && v.painted && v.painted === before.pages[i] && !v.refine && !v.areas && Math.abs(v.paintedAt - scale) < 1e-6) out.set(i, v.paint);
+    if (v.paint && v.painted && !v.byHost && v.painted === before.pages[i] && !v.refine && !v.areas && Math.abs(v.paintedAt - scale) < 1e-6) out.set(i, v.paint);
   });
   if (!out.size) return null;
   s.sources = new Set(paint.flatMap((p) => (p.from && out.has(p.from.pageIndex) ? [p.from.pageIndex] : [])));
@@ -125,7 +125,7 @@ export function refinePages(s: ViewerState, budget: number): boolean {
     const regions = v.refine;
     v.refine = null;
     // Painted whole, or made over, since: nothing left to do.
-    if (!page || !v.paint || v.painted !== page || v.areas || Math.abs(v.paintedAt - scale) >= 1e-6) continue;
+    if (!page || !v.paint || v.byHost || v.painted !== page || v.areas || Math.abs(v.paintedAt - scale) >= 1e-6) continue;
     try {
       renderPageToCanvas(page, s.doc, v.paint, { ...s.options.render, scale, trim: !!s.options.trim, regions });
     } catch (error) {

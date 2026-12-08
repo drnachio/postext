@@ -1,0 +1,105 @@
+/**
+ * The empty parts of an exercise in the editing layout (#1863).
+ *
+ * Enter inside an exercise leaves a part with no words: a paragraph of the
+ * statement, an option, a pair or a side of one, a word of the bank. Print
+ * gives such a part no place. The editing layout sets each where its words
+ * will be typed, as a run with no letters mapped to that offset: an empty
+ * run with a `place` in a text a box draws, a chip of no width elsewhere.
+ */
+import type { ContentBlock } from '../parse/index.js';
+import { PLACE_CHIP_STYLE } from '../parse/inlineFormatting.js';
+import { EMPTY_RUN, chipRun, emptyAt, itemPlace, runOf, sliceRun, trimRun, typedEnd, typedRun, type Run } from './text.js';
+
+/** The place of an empty part in a paragraph: a chip of no width and no
+ *  words, mapped to where its words are typed, that a caret stands at. */
+export function placeRun(at: number): Run {
+  return chipRun(PLACE_CHIP_STYLE, EMPTY_RUN, at, { sourceOffsets: [] });
+}
+
+/** The words of an option, a statement or an item to order: the text of
+ *  `block` with the spaces typed after it (#1860), or, in the editing
+ *  layout, `place` of where its words go when it has none. */
+export function itemRun(text: Run, block: ContentBlock, editing: boolean, place: (at: number) => Run): Run {
+  const run = typedRun(text, block);
+  return run.text === '' && editing ? place(itemPlace(block)) : run;
+}
+
+/** A side of a pair as it is set: in the editing layout, the place of its
+ *  words when it has none. `drawn`: set in a box's design, which takes the
+ *  empty run with its place; elsewhere `place` sets it. */
+export function sideRun(run: Run, drawn: boolean, editing: boolean, place: (at: number) => Run): Run {
+  if (run.text !== '' || run.place === undefined || !editing) return run;
+  return drawn ? emptyAt(run.place) : place(run.place);
+}
+
+/** An empty word of a bank: where its words are typed, and the index of
+ *  the word of a `::bank` line written before it (-1: none). */
+export interface EmptyWord {
+  after: number;
+  at: number;
+}
+
+/**
+ * The words of the `::bank` lines `banks`, pushed onto `words`. In the
+ * editing layout a word with nothing written (`margin |  | column`) is an
+ * empty word, after the word written before it. `typed`: the spaces typed
+ * after each line's last word (#1860), which an empty last word holds
+ * instead. `at`: the exercise's offset, for a bank with no character.
+ */
+export function readBankLines(blocks: readonly ContentBlock[], banks: readonly number[], words: Run[], editing: boolean, at: number): { empty: EmptyWord[]; typed: Run[] } {
+  const empty: EmptyWord[] = [];
+  const typed: Run[] = [];
+  let before = -1;
+  for (const k of banks) {
+    const b = blocks[k]!;
+    if (!b.text.trim()) {
+      typed.push(typedEnd(b));
+      continue;
+    }
+    const run = runOf(b);
+    let last = 0;
+    let emptyLast = false;
+    for (let j = 0; j <= run.text.length; j++) {
+      if (j < run.text.length && run.text[j] !== '|') continue;
+      const w = trimRun(sliceRun(run, last, j));
+      if (w.text) before = words.push(w) - 1;
+      else if (editing) empty.push({ after: before, at: emptyWordAt(run, last, j, at) });
+      emptyLast = !w.text;
+      last = j + 1;
+    }
+    if (!(editing && emptyLast)) typed.push(typedEnd(b));
+  }
+  return { empty, typed };
+}
+
+/** Where the words of an empty word of a bank are typed: after the space
+ *  that follows the bar before it (`margin | ` + the word), or right after
+ *  the bar. `[from, to)`: what the bank's `run` holds between the two bars,
+ *  or between a bar and an end. */
+function emptyWordAt(run: Run, from: number, to: number, at: number): number {
+  const map = run.sourceMap;
+  if (from < to) return map[from]! + (run.text[from] === ' ' ? 1 : 0);
+  // Nothing between them: at the bar after, or just past the last
+  // character before the bank's end.
+  return map[from] ?? (map.length > 0 ? map[map.length - 1]! + 1 : at);
+}
+
+/** The chips of a bank in `order`, each empty word after the word written
+ *  before it (the ones after none first), `separator` between them. */
+export function bankChips(order: readonly number[], empty: readonly EmptyWord[], chipOf: (k: number) => Run, emptyChip: (at: number) => Run, separator: () => Run): Run[] {
+  const parts: Run[] = [];
+  const chip = (run: Run): void => {
+    if (parts.length > 0) parts.push(separator());
+    parts.push(run);
+  };
+  const emptyAfter = (k: number): void => {
+    for (const e of empty) if (e.after === k) chip(emptyChip(e.at));
+  };
+  emptyAfter(-1);
+  for (const k of order) {
+    chip(chipOf(k));
+    emptyAfter(k);
+  }
+  return parts;
+}

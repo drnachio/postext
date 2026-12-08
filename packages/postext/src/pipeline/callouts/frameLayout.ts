@@ -31,6 +31,8 @@ import {
 } from './calloutLayout.js';
 import { fillGalley, galleyBreaks } from '../columns/columnsGroup.js';
 import type { CalloutCut } from '../columns/cutTypes.js';
+import type { KeptLines } from './calloutLayout/inputs.js';
+import { insetsBefore } from '../floats/textWrap.js';
 export type { CalloutCut } from '../columns/cutTypes.js';
 
 /** What a frame of a composed page (#855) adds to a box's layout: its exact
@@ -81,6 +83,14 @@ export const cutWidths = (from: CalloutCut, width: number): readonly CalloutLine
   return Math.abs(last.width - width) <= 0.5 ? before : [...before, { fromLine: from.line, width }];
 };
 export const CUT_START: CalloutCut = { child: 0, line: 0 };
+
+/** What a cut after line `line` of a child keeps of the lines before it
+ *  (`CalloutCut.breaks`, #1873): nothing when none of them was set short
+ *  beside a frame that pushes the text. */
+const keptTo = (kept: KeptLines | undefined, line: number): Pick<CalloutCut, 'breaks' | 'insets'> => {
+  if (!kept || kept.breaks.at.length < line) return {};
+  return { breaks: { path: kept.breaks.path, at: kept.breaks.at.slice(0, line) }, insets: insetsBefore(kept.insets, line) };
+};
 
 export interface CalloutLayouter {
   /** Content blocks between the fence markers. */
@@ -179,6 +189,7 @@ export const makeCalloutLayouter = (
       paragraphContainers: pass.paragraphContainers,
       ...(from.line > 0 && !from.group ? { lineFrom: from.line } : {}),
       ...(from.line > 0 && !from.group && from.widths ? { lineWidths: from.widths } : {}),
+      ...(from.line > 0 && !from.group && from.breaks ? { lineBreaks: { breaks: from.breaks, insets: from.insets ?? [] } } : {}),
       ...(to.line > 0 && !to.group ? { lineTo: to.line } : {}),
       ...(from.group ? { groupFrom: inSlice(from.group.pos) } : {}),
       ...(to.group ? { groupTo: inSlice(to.group.pos) } : {}),
@@ -446,7 +457,7 @@ export const splitCalloutFragment = (
             const line = c.lines[l - 1]!;
             if (bothHold(linesBefore + l, blocksBefore, false)) {
               candidates.push({
-                cut: { child: k, line: lineBase + l, widths: k === from.child ? cutWidths(from, width) : [{ fromLine: 0, width }] },
+                cut: { child: k, line: lineBase + l, widths: k === from.child ? cutWidths(from, width) : [{ fromLine: 0, width }], ...keptTo(u.kept, lineBase + l) },
                 bottom: line.bbox.y + line.bbox.height + below,
                 ...(c.lines[l]?.codeLine?.continued ? { soft: true as const } : {}),
                 ...(l < sink ? { capSplit: true as const } : {}),

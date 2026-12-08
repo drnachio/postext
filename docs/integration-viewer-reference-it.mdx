@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Riferimento del visualizzatore',
   description: 'Il riferimento completo di postext-viewer 0.10.0: ogni opzione di createViewer con il suo tipo, il suo valore predefinito e se setOptions la cambia, ogni evento e il suo contenuto, ogni metodo e proprietà, ViewerLayer e LayerPageInfo, le etichette con DEFAULT_LABELS, le proprietà personalizzate e le classi CSS, le props di React, l’editor di pagina, postext-viewer/markdown, createHistory e i tipi esportati',
   lang: 'it',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '28 min',
   order: 63,
   parent: 'integration',
@@ -254,7 +254,14 @@ per identità; un’opzione data con il valore che ha già non fa nulla.
       <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
       <td><code>renderPageToCanvas</code></td>
       <td>sì</td>
-      <td>La funzione con cui l’applicazione ospite disegna da sé una pagina. Una funzione nuova ridisegna le pagine.</td>
+      <td>La funzione con cui l’applicazione ospite disegna da sé una pagina. Una funzione nuova ridisegna le pagine. Una pagina che disegna viene disegnata per intero a ogni cambiamento, e nessuno spostamento copia da essa né su di essa (vedi <code>paintsPage</code>).</td>
+    </tr>
+    <tr>
+      <td><code>paintsPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument) =&gt; boolean</code></td>
+      <td>tutte le pagine</td>
+      <td>sì</td>
+      <td>Quali pagine disegna <code>paintPage</code>: <code>true</code> per una pagina che l’ospite disegna da sé, <code>false</code> per una che lascia al visualizzatore, che la disegna come senza una funzione dell’ospite (dopo un tasto, per aree e spostamenti). Viene chiesto ogni volta che si disegna una pagina, e mai senza <code>paintPage</code>. Una funzione nuova ridisegna le pagine.</td>
     </tr>
     <tr>
       <td><code>pageAttributes</code></td>
@@ -1870,7 +1877,7 @@ degli esempi.
     </tr>
     <tr>
       <td><code>insertParagraph</code></td>
-      <td>Divide un paragrafo in due; in un elenco apre la voce successiva, e una voce vuota esce dall’elenco; un titolo tiene ciò che sta prima del cursore; un paragrafo vuoto che chiude un riquadro ne esce.</td>
+      <td>Divide un paragrafo in due; in un elenco apre la voce successiva, e una voce vuota esce dall’elenco; un titolo tiene ciò che sta prima del cursore; un paragrafo vuoto che chiude un riquadro ne esce. In una poesia scrive una riga della poesia; un secondo Invio su un’ultima riga vuota apre la strofa successiva, e un terzo esce dalla poesia.</td>
     </tr>
     <tr>
       <td><code>insertLineBreak</code></td>

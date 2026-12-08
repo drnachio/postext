@@ -10,6 +10,7 @@ import { labelAt, labelReads, oneLine, sameLabel } from './label.js';
 import { atTextStart, leaveBox, toParagraph } from './shape.js';
 import { markerAt, settle, type Ctx, type Proposal, type Step, type Want } from './settle.js';
 import { escapeText, writeText } from './escape.js';
+import { isStanza, verseEnter } from './verse.js';
 
 export { escapeText };
 
@@ -167,7 +168,8 @@ const atBlock = (index: number) => (after: Read) => (after.blocks[index] ? { off
  * leaves the list; a heading keeps what is before the caret and a
  * paragraph takes the rest; a quotation is cut into two quotations, and
  * an empty one becomes a paragraph; an empty paragraph that ends a box
- * leaves the box; a listing gets a line.
+ * leaves the box; a listing gets a line; a poem's stanza gets a line of
+ * verse (`verse.ts`).
  */
 export function insertParagraph(markdown: string, offset: number, ctx: Ctx): Step | null {
   const r = read(markdown, ctx.parse);
@@ -179,6 +181,7 @@ export function insertParagraph(markdown: string, offset: number, ctx: Ctx): Ste
     return settle(markdown, [{ edits: [insertion(at, '\n\n')], caret: { at, bias: 'after', affinity: 'downstream' } }], null, ctx);
   }
   if (b.type === 'code') return codeLine(markdown, b, offset, ctx);
+  if (isStanza(b)) return verseEnter(r, index, offset, ctx);
   const m = inlineOf(markdown, b);
   const n = m.start.length;
   const count = r.blocks.length + 1;
@@ -239,7 +242,7 @@ export function insertParagraph(markdown: string, offset: number, ctx: Ctx): Ste
  * A line break that stays in the block (Shift + Enter): a backslash at
  * the line's end in a paragraph or a quotation, two backslashes and a
  * space in a heading or a list item (which are one line of the file), a
- * line in a listing.
+ * line in a listing, a line of verse in a poem.
  */
 export function insertLineBreak(markdown: string, offset: number, ctx: Ctx): Step | null {
   const r = read(markdown, ctx.parse);
@@ -248,6 +251,7 @@ export function insertLineBreak(markdown: string, offset: number, ctx: Ctx): Ste
   const b = r.blocks[index];
   if (!b) return null;
   if (b.type === 'code') return codeLine(markdown, b, offset, ctx);
+  if (isStanza(b)) return verseEnter(r, index, offset, ctx, true);
   const m = inlineOf(markdown, b);
   const { at } = typingPlace(m, offset);
   // After two backslashes a space ends the break: what follows it, a

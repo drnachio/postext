@@ -11,6 +11,7 @@ import { inlineOf, mergeEdits, removeText, type Inline } from './inline.js';
 import { atTextIndex, dropEmpty, toParagraph } from './shape.js';
 import { settle, type Ctx, type Proposal, type Step, type Want } from './settle.js';
 import { writeText } from './escape.js';
+import { verseRemove } from './verse.js';
 
 /** Which way a delete goes: it decides what a delete that takes no text
  *  does. `'range'`: a selection replaced or cut. */
@@ -127,9 +128,12 @@ function closeUnderText(r: Read, index: number, ctx: Ctx): Step | null {
  * Backspace where a block's text starts. A list item, a heading or a
  * quotation first becomes a paragraph; a paragraph joins the text block
  * before it; an empty paragraph after something that is not text (a
- * picture, the end of a box) goes away.
+ * picture, the end of a box) goes away. In a poem a stanza joins the one
+ * before, and nothing joins across the poem's fences (`verse.ts`).
  */
 function atStart(r: Read, index: number, ctx: Ctx): Step | null {
+  const verse = verseRemove(r, index, 0, true, ctx);
+  if (verse !== undefined) return verse;
   const b = r.blocks[index]!;
   if (b.type === 'listItem' || b.type === 'heading' || b.type === 'blockquote') return toParagraph(r, index, ctx);
   if (b.type !== 'paragraph') return null;
@@ -142,6 +146,8 @@ function atStart(r: Read, index: number, ctx: Ctx): Step | null {
 /** Delete where a block's text ends: the text block after it joins it. */
 function atEnd(r: Read, index: number, ctx: Ctx): Step | null {
   const a = r.blocks[index]!;
+  const verse = verseRemove(r, index, a.text.length, false, ctx);
+  if (verse !== undefined) return verse;
   const next = r.blocks[index + 1];
   if (!isText(a) || !isText(next)) return null;
   return removeAcross(r, index, a.text.length, index + 1, 0, ctx, true);
@@ -203,6 +209,11 @@ export function remove(markdown: string, range: TextRange, mode: RemoveMode, ctx
   const j = plainIndex(b, range.end);
   if (A === B) {
     if (j > i) return removeWithin(r, A, inlineOf(markdown, a), i, j, ctx);
+    // A line's end in a poem (#1872).
+    if (collapsed && unit === 'character' && mode !== 'range' && i > 0 && i < a.text.length) {
+      const verse = verseRemove(r, A, i, mode === 'backward', ctx);
+      if (verse !== undefined) return verse;
+    }
     if (mode === 'backward' && i === 0) return atStart(r, A, ctx);
     if (mode === 'forward' && i >= a.text.length) return atEnd(r, A, ctx);
     if (!collapsed || !unit || mode === 'range') return null;
@@ -212,5 +223,9 @@ export function remove(markdown: string, range: TextRange, mode: RemoveMode, ctx
   }
   const boundary = i >= a.text.length && j === 0 && !r.blocks.slice(A + 1, B).some(isWritable);
   if (boundary && mode === 'backward') return atStart(r, B, ctx);
+  if (boundary && mode === 'forward') {
+    const verse = verseRemove(r, A, a.text.length, false, ctx);
+    if (verse !== undefined) return verse;
+  }
   return removeAcross(r, A, i, B, j, ctx, boundary);
 }

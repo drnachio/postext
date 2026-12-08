@@ -55,6 +55,9 @@ export interface VerseLineInfo {
   /** The line was written `+ …`: a stepped line (a line of dramatic verse
    *  shared between speakers), set to start where the line above ended. */
   stepped?: true;
+  /** The line is empty (#1868): written as a backslash alone (`\`), it
+   *  holds no text and keeps a line of the stanza, and takes no number. */
+  empty?: true;
 }
 
 /** A code listing (#624): the lines between a ```` ``` ```` or `~~~`

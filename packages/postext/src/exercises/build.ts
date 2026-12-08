@@ -71,13 +71,15 @@ export function needsExerciseExpansion(blocks: readonly ContentBlock[]): boolean
 }
 
 /** Expand the exercises of `blocks` for a page of `resolved`, `measurePx`
- *  the width of the flow's first column. */
+ *  the width of the flow's first column; `editing`: laid out for editing
+ *  (#1863). */
 export function expandDocumentExercises(
   blocks: readonly ContentBlock[],
   resolved: ResolvedConfig,
   measurePx: number,
   continuation: LayoutContinuation | undefined,
   outline?: readonly OutlineEntry[],
+  editing?: boolean,
 ): ExerciseExpansion {
   const locale = resolvedLocale(resolved);
   const dpi = resolved.page.dpi;
@@ -88,6 +90,7 @@ export function expandDocumentExercises(
     ...(locale ? { locale } : {}),
     ...(resolved.numerals ? { digits: resolved.numerals } : {}),
     ...(outline ? { outline } : {}),
+    ...(editing ? { editing: true } : {}),
     ...(continuation?.headings ? { headings: continuation.headings } : {}),
     counters: exerciseCountersOf(continuation),
     bodySizePt: toPt(bodyPx),

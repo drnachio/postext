@@ -4,7 +4,7 @@
 // CHROME names the browser; else the installed Google Chrome. FRAMES
 // names a folder for the frames seen across a relayout (#1789), STILLS
 // one for stills of the caret (#1790). ONLY=caret runs one set of checks
-// (reader, relayout, caret, select, live, place, facing, edit, moves).
+// (reader, relayout, caret, select, live, place, facing, edit, moves, host).
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createServer } from 'vite';
@@ -18,6 +18,7 @@ import { placeChecks } from './place.mjs';
 import { facingChecks } from './facing.mjs';
 import { editChecks } from './edit.mjs';
 import { movesChecks } from './moves/moves.mjs';
+import { hostChecks } from './moves/host.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CHROME = process.env.CHROME
@@ -40,11 +41,12 @@ const harness = {
   shot: process.argv[2],
   frames: process.env.FRAMES,
   stills: process.env.STILLS,
-  /** Open a page of this folder and wait for its first painting. */
-  async open(file) {
+  /** Open a page of this folder and wait for its first painting; at a
+   *  device pixel ratio of 2 unless `dpr` names another. */
+  async open(file, { dpr = 2 } = {}) {
     const page = await browser.newPage();
     page.on('pageerror', (e) => console.log('page error:', e.message));
-    await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+    await page.setViewport({ width: 900, height: 760, deviceScaleFactor: dpr });
     await page.goto(url + file, { waitUntil: 'networkidle0' });
     await page.waitForFunction(() => window.e2e?.log.some((l) => l.type === 'render'), { timeout: 120_000 });
     return page;
@@ -70,6 +72,7 @@ try {
   if (!only || only === 'facing') await facingChecks(harness);
   if (!only || only === 'edit') await editChecks(harness);
   if (!only || only === 'moves') await movesChecks(harness);
+  if (!only || only === 'host') await hostChecks(harness);
 } finally {
   await browser.close();
   await server.close();

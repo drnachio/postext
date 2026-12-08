@@ -187,8 +187,10 @@ export function resolveBlockKind(
         };
       }
       // Forced title breaks render as spaces in the column; opener designs
-      // re-insert them from `titleBreaks` (see flattenTitleBreaks).
-      if (contentBlock.titleBreaks && contentBlock.titleBreaks.length > 0) {
+      // re-insert them from `titleBreaks` (see flattenTitleBreaks). The
+      // editing layout sets the line each opens, as a paragraph does
+      // (#1867): a person who types one on the page sees where it goes.
+      if (contentBlock.titleBreaks && contentBlock.titleBreaks.length > 0 && !rawBlock.editing) {
         contentBlock = {
           ...contentBlock,
           text: flattenTitleBreaks(contentBlock.text),

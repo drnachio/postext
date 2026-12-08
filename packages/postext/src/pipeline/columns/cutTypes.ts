@@ -2,6 +2,7 @@
  * Where a box's fragment starts or ends, as plain types (#943): the
  * document types name them, so they live apart from the layouters.
  */
+import type { BreakTrace, LineInsetStep } from '../../measure/types.js';
 
 /** A box width the first child of a continuation was counted at (see
  *  `CalloutLayoutInput.lineWidths`). */
@@ -34,6 +35,13 @@ export interface CalloutCut {
    *  `CalloutLayoutInput.lineWidths`). A box that goes on in a column of
    *  another width breaks the child again from them. */
   widths?: readonly CalloutLineWidth[];
+  /** For a cut inside a child some of whose lines were set short beside a
+   *  frame that pushes the text (#855, #883): the breaks of its lines up
+   *  to `line`, and the insets those lines were set with. A box that goes
+   *  on elsewhere breaks the rest of the child after them, so no text is
+   *  lost or repeated at the cut (#1873). */
+  breaks?: BreakTrace;
+  insets?: readonly LineInsetStep[];
   /** A cut inside the `:::columns` group whose opening marker is at
    *  position `open` (#634): where each of its streams stands (one for a
    *  snake group). `child` is then the earliest of them, `line` 0. */

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'مرجع العارض',
   description: 'المرجع الكامل لـpostext-viewer 0.10.0: كل خيار من خيارات createViewer مع نوعه وقيمته الافتراضية وهل تغيّره setOptions، وكل حدث وما يحمله، وكل دالة وخاصية، وViewerLayer وLayerPageInfo، والتسميات مع DEFAULT_LABELS، وخصائص CSS المخصّصة وأصنافها، وخصائص React، ومحرّر الصفحة، وpostext-viewer/markdown، وcreateHistory، والأنواع المصدَّرة',
   lang: 'ar',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '28 دقيقة',
   order: 63,
   parent: 'integration',
@@ -251,7 +251,14 @@ createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
       <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
       <td><code>renderPageToCanvas</code></td>
       <td>نعم</td>
-      <td>رسّام خاص بالنظام المضيف يرسم الصفحة. والدالة الجديدة تعيد رسم الصفحات.</td>
+      <td>رسّام خاص بالنظام المضيف يرسم الصفحة. والدالة الجديدة تعيد رسم الصفحات. والصفحة التي يرسمها تُرسم كاملة عند كل تغيّر، ولا تنسخ أي إزاحة منها ولا إليها (انظر <code>paintsPage</code>).</td>
+    </tr>
+    <tr>
+      <td><code>paintsPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument) =&gt; boolean</code></td>
+      <td>كل الصفحات</td>
+      <td>نعم</td>
+      <td>أي الصفحات يرسمها <code>paintPage</code>: <code>true</code> لصفحة يرسمها النظام المضيف بنفسه، و<code>false</code> لصفحة يتركها للعارض، فيرسمها كما لو لم يكن للنظام المضيف رسّام (بعد ضغطة مفتاح، بالمناطق والإزاحات). تُسأل كلما رُسمت صفحة، ولا تُسأل أبدًا من دون <code>paintPage</code>. والدالة الجديدة تعيد رسم الصفحات.</td>
     </tr>
     <tr>
       <td><code>pageAttributes</code></td>
@@ -1849,7 +1856,7 @@ escapeLine(text: string): string
     </tr>
     <tr>
       <td><code>insertParagraph</code></td>
-      <td>تقسم الفقرة اثنتين؛ وفي قائمة تفتح البند التالي، والبند الفارغ يخرج من القائمة؛ ويحتفظ العنوان بما قبل مؤشر الكتابة؛ والفقرة الفارغة التي تنهي صندوقًا تخرج منه.</td>
+      <td>تقسم الفقرة اثنتين؛ وفي قائمة تفتح البند التالي، والبند الفارغ يخرج من القائمة؛ ويحتفظ العنوان بما قبل مؤشر الكتابة؛ والفقرة الفارغة التي تنهي صندوقًا تخرج منه. وفي قصيدة تكتب سطرًا من القصيدة؛ وEnter ثانٍ على سطر فارغ أخير يفتح المقطع التالي، والثالث يخرج من القصيدة.</td>
     </tr>
     <tr>
       <td><code>insertLineBreak</code></td>

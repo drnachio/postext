@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Referenz des Betrachters',
   description: 'Die vollständige Referenz von postext-viewer 0.10.0: jede Option von createViewer mit Typ, Standard und ob setOptions sie ändert, jedes Ereignis und seine Nutzdaten, jede Methode und Eigenschaft, ViewerLayer und LayerPageInfo, labels mit DEFAULT_LABELS, CSS-Custom-Properties und Klassen, React-Props, der Seiteneditor, postext-viewer/markdown, createHistory und die exportierten Typen',
   lang: 'de',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '28 min',
   order: 63,
   parent: 'integration',
@@ -254,7 +254,14 @@ bisherigen Wert übergeben wird, bewirkt nichts.
       <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
       <td><code>renderPageToCanvas</code></td>
       <td>ja</td>
-      <td>Die eigene Malroutine des Hosts für eine Seite. Eine neue Funktion malt die Seiten neu.</td>
+      <td>Die eigene Malroutine des Hosts für eine Seite. Eine neue Funktion malt die Seiten neu. Eine Seite, die sie malt, wird bei jeder Änderung ganz gemalt, und keine Verschiebung kopiert von ihr oder auf sie (siehe <code>paintsPage</code>).</td>
+    </tr>
+    <tr>
+      <td><code>paintsPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument) =&gt; boolean</code></td>
+      <td>alle Seiten</td>
+      <td>ja</td>
+      <td>Welche Seiten <code>paintPage</code> malt: <code>true</code> für eine Seite, die der Host selbst malt, <code>false</code> für eine, die er dem Viewer überlässt; der malt sie wie ohne Malroutine des Hosts (nach einer Taste nach Bereichen und Verschiebungen). Wird bei jedem Malen einer Seite gefragt, und nie ohne <code>paintPage</code>. Eine neue Funktion malt die Seiten neu.</td>
     </tr>
     <tr>
       <td><code>pageAttributes</code></td>
@@ -1868,7 +1875,7 @@ Beispiele.
     </tr>
     <tr>
       <td><code>insertParagraph</code></td>
-      <td>Teilt einen Absatz in zwei; öffnet in einer Liste den nächsten Eintrag, und ein leerer Eintrag verlässt die Liste; eine Überschrift behält, was vor dem Cursor steht; ein leerer Absatz, der einen Kasten beendet, verlässt ihn.</td>
+      <td>Teilt einen Absatz in zwei; öffnet in einer Liste den nächsten Eintrag, und ein leerer Eintrag verlässt die Liste; eine Überschrift behält, was vor dem Cursor steht; ein leerer Absatz, der einen Kasten beendet, verlässt ihn. In einem Gedicht schreibt sie eine Zeile des Gedichts; eine zweite Eingabetaste auf einer leeren letzten Zeile beginnt die nächste Strophe, eine dritte verlässt das Gedicht.</td>
     </tr>
     <tr>
       <td><code>insertLineBreak</code></td>

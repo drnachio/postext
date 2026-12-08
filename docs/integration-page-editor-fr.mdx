@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Éditeur de pages',
   description: 'L’éditeur de pages de postext-viewer pour les hôtes qui gardent du Markdown : createPageEditor avec ses options, ses événements et ses méthodes, le composant React PageEditor, l’historique d’annulation (createHistory, groupOf), les touches mises en page par anticipation (createLayoutAhead, ahead, les zones à peindre de setDocument), l’enregistrement sur change et l’écriture dans la page sur layout, les chapitres d’un livre, et des temps mesurés',
   lang: 'fr',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '18 min',
   order: 66,
   parent: 'integration',
@@ -622,6 +622,22 @@ l’édition ; la fonction rend dans `again` ce qu’il faut repeindre ensuite,
 peinture avec `renderPageToCanvas` et `regions` : les zones copiées à une
 fraction de pixel près, avec les zones voisines. Un peintre qui ne
 copie pas peint une zone avec `from` comme n’importe quelle autre.
+
+Un hôte qui peint lui-même quelques pages, comme une page découpée dont les
+trous montrent des pages d’autres chapitres, garde cela sur les autres :
+`paintPage` peint les pages pour lesquelles `paintsPage(page, doc)` répond
+`true`, et la visionneuse peint le reste comme sans peintre de l’hôte, par
+zones et déplacements. Une page que peint l’hôte est peinte entière, et
+aucun déplacement ne copie depuis elle ni sur elle. Sans `paintsPage`,
+l’hôte peint toutes les pages, chacune entière.
+
+```js
+createViewer(element, {
+  document,
+  paintPage: paintWithOtherChapters,
+  paintsPage: (page) => !!page.dieCut?.holes.length,
+});
+```
 
 Un hôte qui a sa propre boucle utilise les mêmes pièces :
 

@@ -17,7 +17,7 @@ import { linkSegments } from '../../measure/links.js';
 import { kashidaMeasureOptions } from '../../measure/rtl/kashida.js';
 import { measureVerse } from '../text/verse.js';
 import { lineEdgeBreaking } from '../text/lineEdgeRules.js';
-import { versesLineByLine, measureVerseLines, verseLinesSettings } from '../text/verseLines.js';
+import { versesLineByLine, measureVerseLines, verseLinesSettings, stampVerseLineEnds } from '../text/verseLines.js';
 import { composesAsCjk } from '../../measure/cjk/cjkCompose.js';
 import { measuringVertically } from '../../measure/vertical.js';
 import { shiftResourceBlockX } from '../resources/resourceLayout.js';
@@ -294,8 +294,8 @@ function measureContentBlockIn(
     if (lineXShift > 0) for (const line of measured.lines) shiftLineX(line, lineXShift);
     const linked = { ...measured, lines: linkSegments(measured.lines, contentBlock.spans) };
     const { prefixLen, absoluteSourceMap } = stampSourceRanges(linked, rawBlock, contentBlock, bodyOffset, ctx.source);
-    // Spaces typed at a line's end hang after it (#1860).
-    if (rawBlock.editing) stampHangingSpaces(linked.lines, contentBlock.text, rawBlock, bodyOffset, style.fontString, 0);
+    // Spaces typed at a line's end hang (#1860); an empty line stands at its backslash (#1868).
+    stampVerseLineEnds(linked.lines, contentBlock.text, rawBlock, bodyOffset, style.fontString, prefixLen);
     return { kind, contentBlock, measured: linked, prefixLen, absoluteSourceMap };
   }
 

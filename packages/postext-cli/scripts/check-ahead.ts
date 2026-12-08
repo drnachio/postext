@@ -3,7 +3,7 @@
 // space, Backspace), each laid out ahead (`createLayoutAhead`) and then
 // built, and the two documents are compared.
 //
-//   bun scripts/check-ahead.ts [--editing] [--levers] [--chapters 8] [--places 12] [--budget ms] [--locale L] <book>...
+//   bun scripts/check-ahead.ts [--editing] [--levers] [--verse] [--chapters 8] [--places 12] [--budget ms] [--locale L] <book>...
 //
 // At each place the letters are followed by Enter and the Backspace that
 // joins the two paragraphs again (#1843), counted apart: laid out in their
@@ -20,6 +20,22 @@
 //
 // `--levers`: the keys go only into paragraphs column balancing set a line
 // longer or shorter (#1824), which are laid out ahead with that lever.
+//
+// `--verse`: the keys go into the lines of the poems set line by line
+// (#1868), at the end of one line and at the start of the next in turn:
+// Enter as a host writes it in verse (`\n\` after a line, `\` and a line
+// feed before one), which leaves an empty line, two letters typed on that
+// line, taken back, and the join that takes the empty line away again.
+//
+// With `--editing`, after the join, a forced break (`\` and a line feed,
+// as Shift+Enter writes it) goes in at the place and at the end of its
+// line, each taken back again (#1867), counted with Enter and the joins.
+//
+// With `--editing`, every chapter whose title an opener band paints also
+// takes the keys that make the title long and short again (#1864, see
+// `titleJoins.ts`): Backspace at the start of its first paragraph and
+// Enter at the join, laid out ahead and compared with the build, and a
+// caret on a line of the band at every offset of the joined title.
 //
 // Prints, per book: the keys laid out ahead, how many of those differ from
 // the build (a forecast that was wrong: the page is painted twice), the
@@ -38,6 +54,7 @@ import { Options } from '../src/args';
 import { layOut } from '../src/layout';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
+import { checkTitleJoins } from './titleJoins';
 
 process.env.DISABLE_SYSTEM_FONTS_LOAD = '1';
 await import('../src/env');
@@ -59,6 +76,8 @@ const places = flag('--places', 12);
 const budget = flag('--budget', NaN);
 const localeAt = args.indexOf('--locale');
 const locale = localeAt < 0 ? undefined : args.splice(localeAt, 2)[1];
+const verseOnly = args.includes('--verse');
+if (verseOnly) args.splice(args.indexOf('--verse'), 1);
 const verbose = args.includes('--verbose');
 if (verbose) args.splice(args.indexOf('--verbose'), 1);
 const books = args;
@@ -95,8 +114,10 @@ function difference(a: unknown, b: unknown, at = ''): string | undefined {
 const shapeOf = (doc: VDTDocument): string => doc.blocks.map((b) => `${b.type}:${b.pageIndex}:${b.columnIndex}:${b.lines.length}:${Math.round(b.bbox.y)}:${Math.round(b.bbox.height)}`).join('|');
 
 /** The keys typed at one place: three letters, a space (a comma where
- *  the script has no spaces), a letter, then two of them taken back. */
-function* keysAt(place: number, cjk: boolean): Generator<{ start: number; end: number; text: string }> {
+ *  the script has no spaces), a letter, then two of them taken back.
+ *  Under `--editing`, after Enter and the join, Shift+Enter there and at
+ *  `lineEnd` (the end of the place's line), each taken back (#1867). */
+function* keysAt(place: number, cjk: boolean, lineEnd: number): Generator<{ start: number; end: number; text: string }> {
   let at = place;
   for (const text of cjk ? ['\u7684', '\u4e86', '\u5728', '\uff0c', '\u662f'] : ['x', 'y', 'z', ' ', 'q']) {
     yield { start: at, end: at, text };
@@ -109,6 +130,52 @@ function* keysAt(place: number, cjk: boolean): Generator<{ start: number; end: n
   // Enter, and the Backspace that joins the two paragraphs again (#1843).
   yield { start: at, end: at, text: '\n\n' };
   yield { start: at, end: at + 2, text: '' };
+  if (!editing) return;
+  // A forced break as a host writes it in a paragraph: `\` and a line feed.
+  for (const brk of [at, lineEnd + (at - place)]) {
+    yield { start: brk, end: brk, text: '\\\n' };
+    yield { start: brk, end: brk + 2, text: '' };
+  }
+}
+
+/** The keys typed at a line of verse (#1868): Enter, which leaves an
+ *  empty line written `\` (after the line, or before it `atStart`), two
+ *  letters typed on that empty line, taken back, and the join. */
+function* verseKeysAt(place: number, atStart: boolean): Generator<{ start: number; end: number; text: string }> {
+  yield { start: place, end: place, text: atStart ? '\\\n' : '\n\\' };
+  // The empty line's caret: before its backslash.
+  let at = atStart ? place : place + 1;
+  for (const text of ['x', 'y']) {
+    yield { start: at, end: at, text };
+    at += 1;
+  }
+  for (let k = 0; k < 2; k++) {
+    yield { start: at - 1, end: at, text: '' };
+    at -= 1;
+  }
+  yield { start: place, end: place + 2, text: '' };
+}
+
+/** The places of the lines of verse of a chapter (#1868): the end of a
+ *  line, and the start of the line after it, of every poem set line by
+ *  line; a line that ends in a backslash is left out. */
+function versePlaces(lines: readonly string[]): { at: number; atStart: boolean }[] {
+  const out: { at: number; atStart: boolean }[] = [];
+  let offset = 0;
+  let poem = false;
+  let after = false;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!poem && /^:::verse\b/.test(trimmed) && !/layout\s*=\s*"?bayt/.test(trimmed)) poem = true;
+    else if (poem && /^:::\s*$/.test(trimmed)) poem = false;
+    else if (poem && trimmed !== '' && !trimmed.includes('||') && !trimmed.endsWith('\\')) {
+      const lead = line.length - line.trimStart().length;
+      out.push(after ? { at: offset + lead, atStart: true } : { at: offset + line.trimEnd().length, atStart: false });
+      after = !after;
+    }
+    offset += line.length + 1;
+  }
+  return out;
 }
 
 /** Enter or the join: an edit that puts a line feed in or takes one out. */
@@ -162,15 +229,22 @@ async function checkBook(path: string): Promise<boolean> {
     // A script written without spaces: the keys are its own characters.
     const cjk = (markdown.match(/[\u3400-\u9fff\u3040-\u30ff]/g)?.length ?? 0) > markdown.length / 4;
     const starts: number[] = [];
+    const ends = new Map<number, number>();
     let offset = 0;
     const body = lines[0] === '---' ? lines.indexOf('---', 1) + 1 : 0;
     lines.forEach((line, i) => {
       if (i >= body && PARAGRAPH_LINE.test(line) && line.length > (cjk ? 12 : 40)) {
         const space = cjk ? Math.floor(line.length / 2) : line.indexOf(' ', Math.floor(line.length / 2));
-        if (space > 0 && (!cjk || /^[\u3400-\u9fff\u3040-\u30ff]{2}$/.test(line.slice(space - 1, space + 1)))) starts.push(offset + space);
+        if (space > 0 && (!cjk || /^[\u3400-\u9fff\u3040-\u30ff]{2}$/.test(line.slice(space - 1, space + 1)))) {
+          starts.push(offset + space);
+          ends.set(offset + space, offset + line.trimEnd().length);
+        }
       }
       offset += line.length + 1;
     });
+    const verse = verseOnly ? versePlaces(lines) : [];
+    const atStart = new Set(verse.filter((v) => v.atStart).map((v) => v.at));
+    if (verseOnly) starts.splice(0, starts.length, ...verse.map((v) => v.at));
     const wanted = leversOnly
       ? starts.filter((place) => doc.blocks.some((b) => Boolean(b.balancing?.extraLines) && b.sourceStart !== undefined && b.sourceStart <= place && place <= (b.sourceEnd ?? -1)))
       : starts;
@@ -186,7 +260,7 @@ async function checkBook(path: string): Promise<boolean> {
       const chained = n % 2 === 1;
       let k = 0;
       let last: VDTDocument | undefined;
-      for (const edit of keysAt(place, cjk)) {
+      for (const edit of verseOnly ? verseKeysAt(place, atStart.has(place)) : keysAt(place, cjk, ends.get(place) ?? place)) {
         keys++;
         const broke = breaks(markdown, edit);
         // Idle after the layout before: the caret's paragraph readied.
@@ -252,7 +326,16 @@ async function checkBook(path: string): Promise<boolean> {
   process.stdout.write(`  sent as it differs from the build before: ${pagesSent} pages of ${pagesBuilt} crossed (${share(pagesSent, pagesBuilt)}), ${patched} put together differing; telling the pages apart takes ${median(patchMs).toFixed(1)} ms (p95 ${p95(patchMs).toFixed(1)})\n`);
   process.stdout.write(`  Enter and the join: ${breaksAhead} of ${breakKeys} laid out ahead (${share(breaksAhead, breakKeys)}), ${breaksAhead - breaksWhole} in their column and ${breaksWhole} by a build of the whole chapter (${median(wholeMs).toFixed(1)} ms, p95 ${p95(wholeMs).toFixed(1)}); refused: ${[...breaksRefused].sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n} ${r}`).join(', ') || 'none'}; a forecast in the column or a refusal takes ${median(breakMs).toFixed(1)} ms (p95 ${p95(breakMs).toFixed(1)})\n`);
   for (const line of wrongs) process.stdout.write(`  differs: ${line}\n`);
-  return wrong > ahead * 0.01 || patched > 0;
+  // A title an opener band paints, made long by a join and short again
+  // (#1864): in every chapter that has one.
+  let titlesFailed = false;
+  if (editing) {
+    const titles = checkTitleJoins(book.chapters.map((c, i) => (whole.docs[i]!.pages.length > 0 ? c.markdown : '')), content, book.config, difference);
+    process.stdout.write(`  titles joined to their first paragraph: ${titles.chapters} chapters with a band, ${titles.keys} keys, ${titles.ahead} laid out ahead, ${titles.differ.length} differ from the build; ${titles.carets.length} offsets of a joined title without a caret on its line\n`);
+    for (const line of [...titles.differ.slice(0, 6), ...titles.carets.filter(Boolean)]) process.stdout.write(`  title: ${line}\n`);
+    titlesFailed = titles.differ.length > 0 || titles.carets.length > 0;
+  }
+  return wrong > ahead * 0.01 || patched > 0 || titlesFailed;
 }
 
 let failed = false;

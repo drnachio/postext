@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Edição na página',
   description: 'Escrever na página diagramada com o postext-viewer: a diagramação para edição (PostextContent.editing) e os espaços que ela mantém, o cursor e suas teclas, onde o cursor fica, a superfície de entrada e o evento edit, as composições, a área de transferência, setPendingSelection, applyEdit com seus escapes, chips e bancos de palavras, um modelo próprio do sistema e o que cada navegador faz',
   lang: 'pt',
-  lastUpdated: '2026-12-07',
-  readingTime: '24 min',
+  lastUpdated: '2026-12-08',
+  readingTime: '27 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Esta página é para desenvolvedores. Ela explica como as pessoas podem escrever direto nas páginas de um livro mostrado dentro de outro programa, como fariam em um processador de texto. Elas clicam em uma página, uma linha que pisca mostra onde estão, e o que digitam aparece ali. O visualizador diz ao programa o que a pessoa fez, e o programa altera a sua própria cópia do texto. A página também diz como são tratados os espaços, os acentos e a área de transferência, e o que cada navegador faz de diferente.",
@@ -127,7 +127,10 @@ Com `editing: true`:
   os seus espaços ficam pendentes no fim da linha dele. A impressão os
   descarta.
 - Um parágrafo vazio é uma linha em que o cursor pode parar, e o mesmo vale
-  para a linha depois de uma quebra forçada no fim de um parágrafo.
+  para a linha depois de uma quebra forçada no fim de um parágrafo e para uma
+  linha vazia de um poema. Uma parte vazia de um exercício (um parágrafo do
+  enunciado, uma opção, um par, uma palavra do banco) também tem um lugar e
+  um cursor.
 - `caretRect`, `caretAt`, `rangeRects` e `blockAt` respondem por todos eles.
 
 Nada mais se move. Um texto sem esses espaços e parágrafos vazios é
@@ -176,6 +179,39 @@ Um item de lista sem texto (`- ` e nada depois) é diagramado com o seu
 marcador e uma linha vazia. As linhas em branco entre itens continuam
 separando itens: uma lista não contém parágrafos vazios. Uma linha de
 citação sem texto (`>`) é uma linha vazia da citação.
+
+### Partes vazias de um exercício
+
+Enter dentro de um exercício deixa uma parte vazia onde as próximas palavras
+são digitadas. Com `editing: true` cada uma é diagramada no seu lugar, e a
+posição dela (onde vão as palavras) tem um cursor próprio, em uma linha ou um
+chip posterior ao fim da parte anterior:
+
+- **Um parágrafo do enunciado.** Um parágrafo vazio depois do enunciado (2N +
+  1 linhas em branco, como no texto corrido) é uma linha do enunciado, no
+  estilo de parágrafo do enunciado.
+- **Uma opção** sem texto (`- [ ] `) mantém a sua linha, e o cursor dela fica
+  onde o texto começa, depois da caixa e da letra. O mesmo vale para um
+  enunciado vazio de um exercício de verdadeiro ou falso e para um item vazio
+  a ordenar.
+- **Um par a ligar.** Um item sem texto entre os pares (`- `) é um par vazio,
+  diagramado no seu lugar entre eles, desenhado ou em linhas; o cursor dele
+  fica onde começa o texto do lado esquerdo. Um item ainda sem seta (`- PDF`)
+  é um par cujo lado direito está vazio, então as palavras digitadas ali ficam
+  onde estão. Um lado sem palavras (`- -> `, `- PDF ->`, `- -> The printer`)
+  mantém o seu lugar na coluna, com o cursor onde as palavras dele começam. Um
+  par cujo lado esquerdo está vazio também mantém a sua linha, que a impressão
+  não dá a ninguém: lá o lado direito é um distrator.
+- **Uma palavra do banco** sem nada escrito (`::bank[margin |  | column]`,
+  `::bank[margin | column | ]`) é um chip vazio depois da palavra escrita
+  antes dela, ou o primeiro chip quando nenhuma palavra foi escrita antes, com
+  o cursor dentro. A posição dela fica depois do espaço que segue a barra
+  anterior, ou logo depois dessa barra quando nenhum espaço a segue.
+
+A impressão fica como antes e não dá lugar a nenhuma delas: uma palavra vazia
+de um banco e um item sem texto entre os pares são deixados de fora. Uma tecla
+que escreve ou remove uma delas é diagramada por uma construção do capítulo
+inteiro, como qualquer tecla em um exercício.
 
 ### Espaços onde um bloco começa
 
@@ -273,6 +309,114 @@ diagramado da mesma forma com a opção e sem ela. Uma linha entre duas
 quebras que só contém espaços os mostra um a um. (Até o postext 1.108, a
 diagramação para edição descartava esses espaços.)
 
+### Linhas que uma quebra forçada abre
+
+Com a opção, toda quebra forçada tem sua linha: em um parágrafo, uma
+citação, um item de lista, um título composto no texto, um título que um
+design pinta (incluída a faixa com que um capítulo abre) e, em um
+exercício, seu enunciado, suas opções, suas afirmações de verdadeiro ou
+falso e os dois lados de um par a ligar. No meio de um texto, as palavras
+depois da quebra começam a linha seguinte. No fim, a quebra abre uma linha
+vazia, e o cursor depois dela fica ali. O que a diagramação escreve depois
+do texto (as caixas de uma afirmação, as opções seguintes de uma fileira)
+passa com ela para essa linha.
+
+- Um título composto no texto parte sua linha em `\\`. Na impressão, fica
+  ali um espaço.
+- Uma referência, uma chamada de nota ou uma citação que fecha o texto
+  antes de uma quebra deixa a quebra depois dela.
+- Os espaços digitados antes de uma quebra ficam pendurados fora da linha,
+  como no fim de um parágrafo, de modo que a linha não se parte neles. Em um
+  par que um quadro desenha, eles vão com a quebra, como em um título.
+- As palavras de um exercício que as põe em uma ordem própria ou em uma
+  grade (pedaços embaralhados, palavras a procurar, as respostas de uma
+  cruzadinha) não têm linha para uma quebra, nem o verso, que compõe cada
+  linha como está escrita.
+
+### Linhas vazias de um poema
+
+Um poema composto verso a verso (`:::verse`) lê cada linha como um verso e
+uma linha em branco como o fim de uma estrofe, então uma linha vazia de um
+poema tem uma forma própria: uma barra invertida sozinha na sua linha. Uma
+única barra invertida no fim de um verso o encerra, como uma quebra forçada
+encerra uma linha de um parágrafo, e não é impressa: `Um\` é o verso `Um`.
+
+```md
+:::verse
+\
+The hour I first believed
+\
+And grace my fears relieved
+
+\
+:::
+```
+
+Esse poema tem duas estrofes: uma linha vazia, um verso, uma linha vazia e
+um verso; depois, uma estrofe de uma só linha vazia.
+
+- A linha vazia é uma linha da sua estrofe sem texto. Mantém o recuo escrito
+  antes da sua barra invertida, `+ \` é uma linha escalonada vazia, e ela
+  não recebe número de linha.
+- O seu cursor fica na sua barra invertida. Depois do texto de um verso que
+  termina em barra invertida, o cursor fica nessa barra, então o que se
+  digita ali dá `x\`, o verso `x`.
+- Uma estrofe cujo último verso termina em barra invertida termina nessa
+  barra.
+- Duas ou mais barras invertidas no fim de um verso são texto, e uma linha
+  em branco ou uma linha de espaços encerra uma estrofe, como antes.
+- O texto é lido do mesmo jeito com `editing` e sem a opção: a impressão
+  também compõe a linha vazia.
+
+Um sistema anfitrião escreve Enter num poema (e Shift + Enter, a mesma
+tecla em verso) como uma quebra de linha no cursor. Vai uma barra invertida
+antes da quebra quando não há texto antes do cursor na sua linha, e outra
+depois quando não há nada depois do cursor na sua linha, nem mesmo uma barra
+invertida que a encerre. O cursor fica depois da quebra de linha.
+
+<table>
+  <thead>
+    <tr>
+      <th>Onde está o cursor</th>
+      <th>O que o anfitrião escreve</th>
+      <th>As linhas que resultam</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>No fim de <code>One</code></td>
+      <td>Uma quebra de linha e <code>{'\\'}</code></td>
+      <td><code>One</code> e uma linha vazia com o cursor</td>
+    </tr>
+    <tr>
+      <td>No fim de <code>{'One\\'}</code>, antes da sua barra</td>
+      <td>Uma quebra de linha</td>
+      <td><code>One</code> e uma linha vazia com o cursor</td>
+    </tr>
+    <tr>
+      <td>No início de <code>Two</code></td>
+      <td><code>{'\\'}</code> e uma quebra de linha</td>
+      <td>Uma linha vazia e <code>Two</code> com o cursor</td>
+    </tr>
+    <tr>
+      <td>Numa linha vazia, antes da sua barra</td>
+      <td><code>{'\\'}</code> e uma quebra de linha</td>
+      <td>Duas linhas vazias, o cursor na segunda</td>
+    </tr>
+    <tr>
+      <td>Dentro de um verso</td>
+      <td>Uma quebra de linha</td>
+      <td>O verso partido em dois</td>
+    </tr>
+  </tbody>
+</table>
+
+Backspace no início de uma linha apaga a quebra de linha antes dela e,
+quando a linha de cima termina em barra invertida, também essa barra. Uma
+estrofe nova de uma só linha vazia é uma linha em branco e `\` depois do
+último verso da estrofe. (Até o postext 1.114, a barra invertida que
+encerrava um verso era impressa, e um poema não tinha linhas vazias.)
+
 ### Títulos que um design pinta
 
 Um título pintado por um design (a faixa com que um capítulo abre, a página
@@ -282,6 +426,19 @@ com o seu lugar, em texto horizontal e vertical. Um texto de design
 justificado os mantém na sua largura natural, de modo que só os espaços
 entre palavras se esticam. Um título em chinês ou japonês composto pelo
 compositor CJK também os mantém. Sob uma capitular, eles ficam de fora.
+
+Um título longo demais para a sua faixa, como o que o Backspace deixa no
+início do primeiro parágrafo de um capítulo, é composto inteiro, no tamanho
+que o design lhe dá: todas as suas linhas, com um cursor na sua linha em
+cada posição. A faixa cresce com o título; um título mais alto que a página
+continua além do seu pé. Um texto de design cujo `overflow` corta o título
+em uma linha na impressão (`'ellipsis-end'`, `'clip'`) o distribui em linhas
+na sua largura durante a edição, e o corte continua sendo avisado
+(`designTextTruncated`). Uma referência (`:ref{…}`) ou uma chamada de nota
+no título é um só lugar: o cursor fica antes do seu rótulo ou depois. A
+impressão compõe o título como antes. (Até o postext 1.114, um título com
+uma referência perdia os seus cursores, que ficavam todos na borda da
+faixa.)
 
 ### O que a opção deixa de fora
 
@@ -415,7 +572,8 @@ diagramação para edição:
   exercício desenha a partir das suas palavras (a grade de palavras cruzadas
   ou de um caça-palavras, uma operação armada em colunas) não é lugar para
   um cursor. O cursor antes da primeira letra de uma palavra de um banco
-  fica nessa letra, dentro da caixa.
+  fica nessa letra, dentro da caixa. Uma parte vazia tem uma parada, onde as
+  palavras dela começam.
 - **Uma posição dentro das marcas com que uma caixa é escrita** (a linha que
   abre um exercício, a seta de um par, a barra de um banco, um `:::` de
   fechamento) não tem caractere na página. `caretRect` responde com o mais
@@ -746,6 +904,29 @@ barra invertida no fim da linha em um parágrafo ou em uma citação, duas
 barras invertidas e um espaço em um título ou em um item de lista (que são
 uma só linha do arquivo), uma linha em um bloco de código. O cursor fica
 depois delas, então o próximo Espaço é o primeiro caractere da linha nova.
+
+### Enter em um poema
+
+Em um poema composto verso a verso (`:::verse`), `applyEdit` escreve as
+teclas como diz [Linhas vazias de um poema](#linhas-vazias-de-um-poema):
+
+- Enter escreve uma quebra de linha no cursor, com uma barra invertida
+  antes dela no começo de uma linha ou em uma linha vazia, e depois dela no
+  fim de uma linha. No começo de uma linha, a nova linha vazia vai antes do
+  recuo e do degrau da linha, que ela mantém. Dentro de uma linha, os
+  espaços depois do cursor somem.
+- Um segundo Enter, na última linha vazia de uma estrofe, põe uma linha em
+  branco antes dela: a linha vazia abre a estrofe seguinte.
+- Um terceiro, na linha vazia que sozinha forma a última estrofe do poema,
+  tira essa estrofe e abre um parágrafo vazio depois do poema. Quando é a
+  única linha do poema, um parágrafo vazio fica no lugar dele.
+- Shift + Enter só escreve a linha, também em uma última linha vazia.
+- Backspace no começo de uma linha tira a quebra de linha, com a barra
+  invertida que terminava a linha anterior e com o recuo e o degrau da
+  linha; em uma linha vazia, tira a linha. No começo de uma estrofe, tira
+  a linha em branco e junta a estrofe à anterior, com as linhas como estão.
+  Delete no fim de uma estrofe junta a seguinte. Nenhum dos dois passa das
+  cercas do poema.
 
 ### Exclusões
 

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Directives',
   description: 'Les directives ::: pour les conteneurs, les colonnes, le papier, les sauts de page, la numérotation, l’espace, les vers, la table des matières et l’index, les sauts de ligne, et le balisage des planches de bande dessinée',
   lang: 'fr',
-  lastUpdated: '2026-10-20',
+  lastUpdated: '2026-12-08',
   readingTime: '39 min',
   order: 27,
   parent: 'document-format',
@@ -532,6 +532,7 @@ To stop without a farmhouse near
 - **Strophes.** L’espace entre deux strophes vaut une ligne de l’interlignage du poème ; `stanzaSpace=0.5` le réduit à une demi-ligne, et une longueur (`stanzaSpace=6pt`) le fixe exactement. Sur la grille de ligne de base, il se compte en lignes entières de la grille. Les colonnes et les pages se coupent d’abord entre les strophes ; à l’intérieur d’une strophe, elles se coupent selon les règles des orphelines et des veuves, qui comptent alors les vers de la strophe. `keepStanzas=N` garde entière toute strophe de N vers ou moins : un haïku prend `keepStanzas=3`, un tanka `keepStanzas=5`.
 - **Placement.** Le poème est centré dans la justification sur son vers le plus long, tous les vers alignés sur le début du poème (`align=center`, le réglage habituel pour un poème cité dans de la prose) ; `align=start` l’aligne sur le début de la justification, ce qui est le réglage par défaut en texte vertical. Le paragraphe qui introduit le poème garde sa dernière ligne avec les premiers vers.
 - **Vers en escalier.** Un vers écrit `+ …` commence là où s’arrêtait le vers du dessus, une espace entre mots plus loin, comme un vers de théâtre partagé entre deux personnages. Écrivez `\+` pour un vers qui commence par un signe plus.
+- **Lignes vides.** Une ligne qui ne porte qu’une barre oblique inverse (`\`) est une ligne vide de sa strophe : elle garde la place d’une ligne, ne prend pas de numéro de ligne et, dans la [mise en page d’édition](/fr/docs/integration-editing#lignes-vides-dun-poème), reçoit un curseur. Une seule barre oblique inverse en fin de vers le termine et ne s’imprime pas (jusqu’à postext 1.114, elle s’imprimait) ; deux ou plus sont du texte. Une ligne blanche termine toujours une strophe.
 - **Césures.** Avec `keepSpaces` sur le délimiteur, une suite de deux espaces ou plus à l’intérieur d’un vers garde sa largeur ; sans lui, les espaces se réduisent comme dans n’importe quel paragraphe.
 - **Caractère et sens d’écriture.** `style` désigne un style de paragraphe, qui donne le caractère, le corps, l’interlignage, `indent`, et l’espace au-dessus et au-dessous du poème. `dir` et `lang` règlent son sens d’écriture et sa langue : un poème latin dans un livre arabe (`dir=ltr`) est mis en retrait depuis son propre côté de début. En texte vertical, chaque vers est une colonne, en retrait depuis la tête.
 

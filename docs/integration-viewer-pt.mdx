@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Visualizador de páginas',
   description: 'Um guia do postext-viewer: createViewer em uma página do sistema, o seu tamanho no layout do sistema, a janela de pintura e a memória dela, as principais opções e eventos, novas diagramações com setDocument, páginas duplas, uma seleção que o sistema controla, camadas do sistema, teclado e leitores de tela, estilos, o componente React e outros frameworks',
   lang: 'pt',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '13 min',
   order: 62,
   parent: 'integration',
@@ -170,8 +170,8 @@ frequência:
   [Aparência](#aparência)).
 
 A maioria das opções muda em um visualizador em funcionamento com
-`viewer.setOptions(options)`, que refaz só o que a mudança exige: `render` e
-`paintPage` pintam as páginas de novo, `trim`, `gap`, `minZoom`, `maxZoom` e
+`viewer.setOptions(options)`, que refaz só o que a mudança exige: `render`,
+`paintPage` e `paintsPage` pintam as páginas de novo, `trim`, `gap`, `minZoom`, `maxZoom` e
 `spread` dispõem as páginas de novo e mantêm o lugar que está à vista,
 `geometry` e `marks` dispõem de novo as marcas e a seleção. Uma opção dada
 com o valor que já tem não faz nada, e `render`, `labels`, `geometry` e
