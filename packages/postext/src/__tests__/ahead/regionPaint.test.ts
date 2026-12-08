@@ -109,6 +109,43 @@ describe('a page painted over an area of its bitmap', () => {
     expect(texts(calls)).toBeLessThan((whole / lines.length) * 7);
   });
 
+  it('paints the page whole on a scratch canvas of its document, unclipped, and copies the areas by whole pixels (#1870)', () => {
+    const scratch = recordingCanvas();
+    const { canvas, calls } = recordingCanvas();
+    (canvas as unknown as { ownerDocument: unknown }).ownerDocument = { createElement: () => scratch.canvas };
+    renderPageToCanvas(page, doc, canvas, { scale: 1.5 });
+    const whole = texts(calls);
+    calls.length = 0;
+    const lines = page.columns[0]!.blocks.flatMap((b) => b.lines);
+    const strip = (k: number) => ({ x: page.columns[0]!.bbox.x, y: lines[k]!.bbox.y, width: page.columns[0]!.bbox.width, height: lines[k]!.bbox.height });
+    renderPageToCanvas(page, doc, canvas, { scale: 1.5, regions: [strip(2), strip(lines.length - 3)] });
+    // On the scratch canvas: cleared whole, with no clip of its own (the
+    // page's painters clip what they clip in a whole painting too), and
+    // the page painted whole.
+    const painted = scratch.calls.map(([name]) => name);
+    const firstClear = painted.indexOf('clearRect');
+    expect(painted.slice(0, firstClear)).not.toContain('clip');
+    expect(scratch.calls[firstClear]).toEqual(['clearRect', [0, 0, canvas.width, canvas.height]]);
+    expect(texts(scratch.calls)).toBe(whole);
+    expect(painted.filter((n) => n === 'save').length).toBe(painted.filter((n) => n === 'restore').length);
+    // On the page's canvas: nothing painted, each area taken out and
+    // copied from the same pixels, unsmoothed.
+    expect(texts(calls)).toBe(0);
+    const copies = calls.filter(([name]) => name === 'drawImage');
+    expect(copies).toHaveLength(2);
+    const cleared = calls.filter(([name]) => name === 'clearRect');
+    copies.forEach(([, args], i) => {
+      const [source, sx, sy, sw, sh, dx, dy, dw, dh] = args as [unknown, ...number[]];
+      expect(source).toBe(scratch.canvas);
+      expect([dx, dy, dw, dh]).toEqual([sx, sy, sw, sh]);
+      for (const n of [sx!, sy!, sw!, sh!]) expect(Number.isInteger(n)).toBe(true);
+      expect(cleared[i]![1]).toEqual([sx, sy, sw, sh]);
+    });
+    expect(calls.at(-1)![0]).toBe('restore');
+    // Of the size of the page's bitmap.
+    expect([scratch.canvas.width, scratch.canvas.height]).toEqual([canvas.width, canvas.height]);
+  });
+
   it('paints nothing for an area outside the page', () => {
     const { canvas, calls } = recordingCanvas();
     renderPageToCanvas(page, doc, canvas, { scale: 1 });
