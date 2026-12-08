@@ -54,6 +54,7 @@ const EFFECTS: Record<LiveKey, (keyof OptionEffects)[]> = {
   maxZoom: ['layout'],
   render: ['pages'],
   paintPage: ['pages'],
+  paintsPage: ['pages'],
   overscan: ['window'],
   pageAttributes: ['labels'],
   landmark: ['labels'],
