@@ -514,7 +514,9 @@ même construction entière, avec le même budget : celle qui ajoute ou retire
 une ligne (un mot passe à la ligne suivante, ou en revient), celle qui se
 trouve dans un paragraphe dont un levier d’équilibrage peut égaliser la
 colonne autrement, et celle qui changerait la fin de la dernière ligne d’une
-colonne. Le paragraphe est toujours essayé d’abord, si bien qu’une lettre qui
+colonne. Il en va de même d’une lettre tapée dans un titre, y compris une
+espace à la fin de son texte. Le paragraphe est toujours essayé d’abord, si
+bien qu’une lettre qui
 garde ses lignes coûte ce qu’elle coûtait avant. Une construction entière
 compose le texte comme le worker, ou n’est pas faite : le worker démarre le
 moteur mathématique et le graveur de musique avant un chapitre qui en a
@@ -544,7 +546,7 @@ Une touche attend le worker :
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
-      <td>N’est pas à l’intérieur d’un paragraphe, d’un élément de liste ou d’une citation du flux du document</td>
+      <td>N’est pas à l’intérieur d’un paragraphe, d’un élément de liste ou d’une citation du flux du document, ou se trouve dans un titre quand aucune construction entière n’est faite (<code>budget: 0</code>)</td>
     </tr>
     <tr>
       <td><code>'lever'</code></td>
@@ -572,16 +574,17 @@ Une touche attend le worker :
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>Est Entrée ou une jonction que sa colonne ne peut pas absorber, ou une lettre que son paragraphe ne peut pas absorber, dans un chapitre dont on ne sait pas si la construction entière tient dans le budget (aucune n’a encore été chronométrée, ou les dernières, multipliées par les pages du chapitre, prennent plus longtemps), ou dont le fil de la page ne peut pas encore composer les formules ou les partitions</td>
+      <td>Est Entrée ou une jonction que sa colonne ne peut pas absorber, une lettre que son paragraphe ne peut pas absorber, ou une lettre dans un titre, dans un chapitre dont on ne sait pas si la construction entière tient dans le budget (aucune n’a encore été chronométrée, ou les dernières, multipliées par les pages du chapitre, prennent plus longtemps), ou dont le fil de la page ne peut pas encore composer les formules ou les partitions</td>
     </tr>
   </tbody>
 </table>
 
-Entrée et une jonction que leur colonne ne peut pas absorber, et une lettre
-que son paragraphe ne peut pas absorber, sont construites avec le chapitre
-entier quand cette construction tient dans le budget, si bien que leur
-raison est `'budget'` quand elle n’y tient pas, et celle de la colonne ou du
-paragraphe seulement quand aucune construction entière n’est faite.
+Entrée et une jonction que leur colonne ne peut pas absorber, une lettre que
+son paragraphe ne peut pas absorber et une lettre dans un titre sont
+construites avec le chapitre entier quand cette construction tient dans le
+budget, si bien que leur raison est `'budget'` quand elle n’y tient pas, et
+celle de la colonne ou du paragraphe seulement quand aucune construction
+entière n’est faite.
 
 Le lettrage des bandes dessinées et les cellules des tableaux ne sont pas non
 plus mis en page par anticipation.
@@ -652,9 +655,9 @@ viewer.on('edit', async (e) => {
 reçoit la construction, à part son Markdown (les ressources, la
 continuation, la mise en page d’édition), et la maquette ; créez-en un
 nouveau quand l’un ou l’autre change. `budget` est le temps, en
-millisecondes, qu’Entrée, une jonction et une lettre qui change les lignes
-de son paragraphe peuvent passer à construire le chapitre entier sur le fil
-de la page (14 par défaut ; 0 jamais). Baissez-le
+millisecondes, qu’Entrée, une jonction, une lettre qui change les lignes
+de son paragraphe et une lettre dans un titre peuvent passer à construire
+le chapitre entier sur le fil de la page (14 par défaut ; 0 jamais). Baissez-le
 sur un appareil lent, ou là où la page web a d’autres tâches dans l’image
 d’une touche. Les premières constructions entières sont chronométrées quand
 une modification qui ne change rien prépare le paragraphe du curseur, donc
@@ -872,9 +875,9 @@ paragraphe en page sur le fil de la page avec `createLayoutAhead` de
 Un paragraphe que le moteur a composé avec une ligne de plus ou de moins
 pour égaliser sa colonne est mis en page à l’avance avec cette ligne. Une
 touche qui ajoute ou retire une ligne, ou à laquelle une colonne égalisée
-peut répondre autrement, est mise en page par une construction du chapitre
-entier sur le fil de la page quand cette construction tient dans le budget,
-comme Entrée et la jonction ; une touche dans un titre attend le worker. Dans
+peut répondre autrement, et une touche dans un titre sont mises en page par
+une construction du chapitre entier sur le fil de la page quand cette
+construction tient dans le budget, comme Entrée et la jonction. Dans
 les deux cas, mettez en page le chapitre en cours d’écriture et non le livre entier,
 et donnez un `tapesKey` aux constructions du worker pour qu’il reparte
 chaque fois de la précédente.

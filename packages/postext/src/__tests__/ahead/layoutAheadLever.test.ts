@@ -185,12 +185,17 @@ describe('declines', () => {
     expect(JSON.stringify(result.document!.pages)).toBe(JSON.stringify(buildDocument({ markdown: `${MARKDOWN.slice(0, at)}x${MARKDOWN.slice(at)}` }, config, createMeasurementCache()).pages));
   });
 
-  it('declines nothing a letter that may keep its lines, and a letter in a heading for its paragraph', () => {
+  it('declines nothing a letter that may keep its lines, and a letter in a heading only until a whole build is timed (#1856)', () => {
     const ahead = createLayoutAhead({ config, budget: ROOMY });
     const plain = doc.blocks.find((b) => b.type === 'paragraph' && !b.balancing)!;
     expect(ahead.declines(doc, MARKDOWN, { start: plain.sourceStart! + 9, end: plain.sourceStart! + 9, text: 'x' })).toBeUndefined();
     const titled = `# Hives\n\n${MARKDOWN}`;
-    expect(ahead.declines(buildDocument({ markdown: titled }, config, createMeasurementCache()), titled, { start: 3, end: 3, text: 'x' })).toBe('paragraph');
+    const titledDoc = buildDocument({ markdown: titled }, config, createMeasurementCache());
+    const fresh = createLayoutAhead({ config, budget: ROOMY });
+    expect(fresh.declines(titledDoc, titled, { start: 3, end: 3, text: 'x' })).toBe('budget');
+    fresh.edit(titledDoc, titled, { start: 3, end: 3, text: '' });
+    expect(fresh.declines(titledDoc, titled, { start: 3, end: 3, text: 'x' })).toBeUndefined();
+    expect(createLayoutAhead({ config, budget: 0 }).declines(titledDoc, titled, { start: 3, end: 3, text: 'x' })).toBe('paragraph');
   });
 });
 

@@ -82,7 +82,12 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
             sourceEnd: attrsAbsStart + (slotToken.valueEnd ?? slotToken.end),
           });
         }
-        headingRawContent = headingRawContent.slice(0, attrsMatch.index);
+        // In the editing layout the block takes one space before its `{`
+        // as the separator; the spaces before that one were typed at the
+        // title's end and are the title's (#1856), as in a heading without
+        // attributes.
+        const separator = attrsMatch[0].indexOf('{');
+        headingRawContent = headingRawContent.slice(0, attrsMatch.index + (editing && separator > 1 ? separator - 1 : 0));
         srcEnd = contentAbsStart + headingRawContent.length;
       }
       // `\\` marks a forced line break in the title (see BREAK_PLACEHOLDER).

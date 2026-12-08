@@ -504,8 +504,10 @@ Una lletra que el seu paràgraf no pot encabir al seu lloc va al mateix
 `build` sencer, amb el mateix pressupost: la que afegeix o treu una línia
 (una paraula passa a la línia següent, o en torna), la que és en un paràgraf
 la columna del qual un recurs d'equilibrat pot igualar d'una altra manera, i
-la que faria acabar d'una altra manera l'última línia d'una columna. Sempre
-es prova primer el paràgraf, així que una lletra que conserva les seves
+la que faria acabar d'una altra manera l'última línia d'una columna. També
+hi va una lletra teclejada en un encapçalament, inclòs un espai al final del
+seu títol. Sempre es prova primer el paràgraf, així que una lletra que
+conserva les seves
 línies costa el que costava. Un `build` sencer compon el text com ho fa el
 worker, o no es fa: el worker arrenca el motor de fórmules i el gravador de
 música abans d'un capítol que els necessita, i la previsió els arrenca al fil
@@ -533,7 +535,7 @@ Una tecla espera el worker:
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
-      <td>No és dins d'un sol paràgraf, element de llista o cita del flux del document</td>
+      <td>No és dins d'un sol paràgraf, element de llista o cita del flux del document, o és en un encapçalament quan no es fa cap <code>build</code> sencer (<code>budget: 0</code>)</td>
     </tr>
     <tr>
       <td><code>'lever'</code></td>
@@ -561,16 +563,16 @@ Una tecla espera el worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>És Retorn o una unió que la seva columna no pot encabir, o una lletra que el seu paràgraf no pot encabir, en un capítol del qual no se sap si el <code>build</code> sencer cap en el pressupost (encara no se n'ha cronometrat cap, o els últims, multiplicats per les pàgines del capítol, triguen més), o les fórmules o partitures del qual el fil de la pàgina encara no pot compondre</td>
+      <td>És Retorn o una unió que la seva columna no pot encabir, una lletra que el seu paràgraf no pot encabir, o una lletra en un encapçalament, en un capítol del qual no se sap si el <code>build</code> sencer cap en el pressupost (encara no se n'ha cronometrat cap, o els últims, multiplicats per les pàgines del capítol, triguen més), o les fórmules o partitures del qual el fil de la pàgina encara no pot compondre</td>
     </tr>
   </tbody>
 </table>
 
-Retorn i una unió que la seva columna no pot encabir, i una lletra que el
-seu paràgraf no pot encabir, es maqueten amb el capítol sencer quan aquest
-`build` cap en el pressupost, així que la seva raó és `'budget'` quan no hi
-cap, i la de la columna o la del paràgraf només quan no es fa cap `build`
-sencer.
+Retorn i una unió que la seva columna no pot encabir, una lletra que el seu
+paràgraf no pot encabir i una lletra en un encapçalament es maqueten amb el
+capítol sencer quan aquest `build` cap en el pressupost, així que la seva
+raó és `'budget'` quan no hi cap, i la de la columna o la del paràgraf
+només quan no es fa cap `build` sencer.
 
 La retolació dels còmics i les cel·les de les taules tampoc no es maqueten
 per endavant.
@@ -640,9 +642,10 @@ viewer.on('edit', async (e) => {
 `createLayoutAhead({ content, config, cache, budget })` pren el contingut
 que rep el `build` a banda del Markdown (els recursos, la continuació, la
 maquetació d'edició) i el disseny; crea'n un de nou quan canvia qualsevol
-dels dos. `budget` és el temps, en mil·lisegons, que Retorn, una unió i una
-lletra que canvia les línies del seu paràgraf poden dedicar a fer el `build`
-del capítol sencer al fil de la pàgina (14 per defecte; amb 0, mai). Abaixa'l en un dispositiu lent, o on la pàgina web
+dels dos. `budget` és el temps, en mil·lisegons, que Retorn, una unió, una
+lletra que canvia les línies del seu paràgraf i una lletra en un
+encapçalament poden dedicar a fer el `build` del capítol sencer al fil de la
+pàgina (14 per defecte; amb 0, mai). Abaixa'l en un dispositiu lent, o on la pàgina web
 tingui altra feina al fotograma d'una tecla. Els primers `build` sencers es
 cronometren quan una edició que no canvia res prepara el paràgraf del
 cursor, així que fes aquesta crida mentre la pàgina està desocupada.
@@ -855,10 +858,10 @@ línies, que són la majoria. Maqueta el paràgraf al fil de la pàgina amb el
 del worker ho confirmi. Un paràgraf que el motor ha compost amb una línia
 més o una de menys per igualar la seva columna es maqueta per endavant amb
 aquesta línia. Una tecla que afegeix o treu una línia, o a la qual una
-columna igualada pot respondre d'una altra manera, es maqueta amb un `build`
-del capítol sencer al fil de la pàgina quan aquest `build` cap en el
-pressupost, com Retorn i la unió; una tecla en un encapçalament espera el
-worker. En tots dos casos, maqueta el capítol que s'està escrivint i no el llibre
+columna igualada pot respondre d'una altra manera, i una tecla en un
+encapçalament es maqueten amb un `build` del capítol sencer al fil de la
+pàgina quan aquest `build` cap en el pressupost, com Retorn i la unió. En
+tots dos casos, maqueta el capítol que s'està escrivint i no el llibre
 sencer, i passa un `tapesKey` a les crides de `build` del worker perquè
 cadascuna comenci a partir de l'anterior.
 

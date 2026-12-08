@@ -116,6 +116,10 @@ Com `editing: true`:
   então um espaço digitado no fim de um parágrafo não move nenhuma das
   linhas dele. `VDTLine.hangingSpaces` diz quantos ficam pendentes e até
   onde.
+- O bloco de atributos de um título (`# Title {lead="…"}`) usa como
+  separador o único espaço logo antes da sua `{`. Os espaços antes desse
+  foram digitados no fim do título e pertencem ao título, então ficam
+  pendentes como em um título sem atributos. A impressão os descarta.
 - Um parágrafo vazio é uma linha em que o cursor pode parar, e o mesmo vale
   para a linha depois de uma quebra forçada no fim de um parágrafo.
 - `caretRect`, `caretAt`, `rangeRects` e `blockAt` respondem por todos eles.
