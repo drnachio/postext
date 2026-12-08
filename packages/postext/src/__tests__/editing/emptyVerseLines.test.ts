@@ -90,12 +90,16 @@ describe('the text the parser reads (#1868)', () => {
         const at = emptyAt(POEM);
         expect(at).toHaveLength(5);
         // The line feed after an empty line maps to its backslash, where
-        // its caret stands; a stanza that ends in one ends there.
+        // its caret stands; a stanza that ends in one has its text end
+        // there (`breakEnd`), its range at its last line's end, or at the
+        // closing fence's in the last stanza (#1875).
         expect(blocks[0]!.sourceMap[0]).toBe(at[0]);
         expect(blocks[0]!.sourceMap[blocks[0]!.text.indexOf('\n\n') + 1]).toBe(at[1]);
         expect(blocks[1]!.sourceMap[blocks[1]!.text.length - 1]).toBe(at[2]);
-        expect(blocks[1]!.sourceEnd).toBe(at[3]);
-        expect(blocks[2]!.sourceEnd).toBe(at[4]);
+        expect(blocks[1]!.breakEnd).toBe(at[3]);
+        expect(blocks[1]!.sourceEnd).toBe(at[3]! + 1);
+        expect(blocks[2]!.breakEnd).toBe(at[4]);
+        expect(blocks[2]!.sourceEnd).toBe(POEM.indexOf('\n\nAfter.'));
         expect(blocks.map((b) => b.editing === true)).toEqual([editing, editing, editing]);
       });
 
@@ -104,7 +108,8 @@ describe('the text the parser reads (#1868)', () => {
         const [b] = stanzas(md, editing);
         expect(b!.text).toBe(editing ? 'One\nTwo  ' : 'One\nTwo');
         expect(b!.sourceMap[3]).toBe(md.indexOf('\\'));
-        expect(b!.sourceEnd).toBe(md.lastIndexOf('\\'));
+        expect(b!.breakEnd).toBe(md.lastIndexOf('\\'));
+        expect(b!.sourceEnd).toBe(md.length - 1);
         expect(b!.verse!.stanza!.lines.some((l) => l.empty)).toBe(false);
       });
 
@@ -147,10 +152,13 @@ describe('an empty line of verse laid out (#1868)', () => {
         it('gives each one caret, at its backslash, which a point on the line gives back', () => {
           const empties = lines.filter((l) => l.text === '');
           const carets = new Set<string>();
-          emptyAt(POEM).forEach((at, k) => {
+          emptyAt(POEM).forEach((at, k, all) => {
             const line = empties[k]!;
             expect(line.sourceStart).toBe(at);
-            expect(line.sourceEnd).toBe(at);
+            // A stanza's last line runs on to the end of its range: past
+            // its backslash, and to the closing fence in the poem's last
+            // stanza (#1875).
+            expect(line.sourceEnd).toBe(k === all.length - 1 ? POEM.indexOf('\n\nAfter.') : k === 3 ? at + 1 : at);
             const caret = caretRect(doc, at)!;
             expect(caret).not.toBeNull();
             const hit = caretAt(doc, caret.pageIndex, (caret.from.x + caret.to.x) / 2, (caret.from.y + caret.to.y) / 2);

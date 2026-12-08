@@ -52,12 +52,13 @@ function verseLine(md: string, at: number): VerseLine {
 
 const isEmpty = (md: string, line: VerseLine) => line.backslash && md.slice(line.text, line.stop).trim() === '';
 
-/** A place on the last line of stanza `b`. Its end is no such place
- *  when the last line ends with no backslash: the last stanza of a poem
- *  ends with the poem's closing fence. */
+/** A place on the last line of stanza `b`. Its range's end is no such
+ *  place: the last stanza of a poem ends with the poem's closing fence
+ *  (#1875). An empty last line stands where its text ends, at its
+ *  backslash (`breakEnd`). */
 function lastLineAt(b: ContentBlock): number {
   const n = b.text.length;
-  return n === 0 || b.text[n - 1] === '\n' ? b.sourceEnd : b.sourceMap[n - 1]!;
+  return n === 0 || b.text[n - 1] === '\n' ? b.breakEnd ?? b.sourceEnd : b.sourceMap[n - 1]!;
 }
 
 /** The line of stanza `b` that the caret at `offset` stands on. */
@@ -200,7 +201,7 @@ function joinStanzas(r: Read, index: number, backward: boolean, ctx: Ctx): Step 
   const a = r.blocks[index]!;
   const b = r.blocks[index + 1]!;
   const from = lineEnd(md, lastLineAt(a));
-  const first = verseLine(md, b.sourceMap[0] ?? b.sourceEnd);
+  const first = verseLine(md, b.sourceMap[0] ?? b.breakEnd ?? b.sourceEnd);
   const caret: Proposal['caret'] = backward ? { at: first.text, bias: 'after', affinity: 'downstream' } : { at: verseLine(md, lastLineAt(a)).stop, bias: 'before', affinity: 'upstream' };
   const want: Want = { count: r.blocks.length - 1, blocks: [{ index, type: 'paragraph', text: `${a.text}\n${b.text}` }] };
   return settle(md, [{ edits: [{ start: from, end: first.start, text: '\n' }], caret }], want, ctx);
