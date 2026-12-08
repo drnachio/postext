@@ -318,6 +318,19 @@ justificado os mantém na sua largura natural, de modo que só os espaços
 entre palavras se esticam. Um título em chinês ou japonês composto pelo
 compositor CJK também os mantém. Sob uma capitular, eles ficam de fora.
 
+Um título longo demais para a sua faixa, como o que o Backspace deixa no
+início do primeiro parágrafo de um capítulo, é composto inteiro, no tamanho
+que o design lhe dá: todas as suas linhas, com um cursor na sua linha em
+cada posição. A faixa cresce com o título; um título mais alto que a página
+continua além do seu pé. Um texto de design cujo `overflow` corta o título
+em uma linha na impressão (`'ellipsis-end'`, `'clip'`) o distribui em linhas
+na sua largura durante a edição, e o corte continua sendo avisado
+(`designTextTruncated`). Uma referência (`:ref{…}`) ou uma chamada de nota
+no título é um só lugar: o cursor fica antes do seu rótulo ou depois. A
+impressão compõe o título como antes. (Até o postext 1.114, um título com
+uma referência perdia os seus cursores, que ficavam todos na borda da
+faixa.)
+
 ### O que a opção deixa de fora
 
 - As células de tabela. Uma tabela é um recurso, não texto do Markdown do

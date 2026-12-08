@@ -65,7 +65,11 @@ export function walkedTitle(doc: VDTDocument, drawn: BandCaretTitle): WalkedTitl
     };
     const x = (plain: number): number => bandPrefixX(box, Math.max(from, Math.min(to, plain)) - box.plainStart);
     const lettersEnd = Math.max(from, Math.min(to, box.plainStart + box.text.length));
-    const marks = stops(box.text.slice(from - box.plainStart, lettersEnd - box.plainStart)).map((m) => from + m);
+    // A label a reference prints ("Fig. 1.1") maps each of its characters
+    // where the reference is written (#1864): the caret stands before it
+    // or after it, never among them.
+    const marks = stops(box.text.slice(from - box.plainStart, lettersEnd - box.plainStart)).map((m) => from + m)
+      .filter((m) => m === from || m <= prefix || m >= end || map[m] !== map[m - 1]);
     for (let k = lettersEnd + 1; k <= to; k++) marks.push(k);
     const a = x(from);
     const b = x(to);
