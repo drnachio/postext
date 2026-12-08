@@ -119,6 +119,10 @@ Mit `editing: true`:
   sie nicht da, sodass ein am Absatzende getipptes Leerzeichen keine seiner
   Zeilen verschiebt. `VDTLine.hangingSpaces` sagt, wie viele hängen und wie
   weit.
+- Der Attributblock einer Überschrift (`# Title {lead="…"}`) nimmt das eine
+  Leerzeichen direkt vor seiner `{` als Trennzeichen. Die Leerzeichen vor
+  diesem wurden am Ende des Titels getippt und gehören zum Titel, also hängen
+  sie wie in einer Überschrift ohne Attribute. Der Druck lässt sie weg.
 - Ein leerer Absatz ist eine Zeile, auf der der Cursor stehen kann, und
   ebenso die Zeile nach einem erzwungenen Umbruch am Absatzende.
 - `caretRect`, `caretAt`, `rangeRects` und `blockAt` antworten für alle.

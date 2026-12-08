@@ -494,7 +494,8 @@ A letter that its paragraph cannot take in place goes to the same whole
 build, under the same budget: one that adds or removes a line (a word wraps
 to the next line, or comes back), one in a paragraph whose column a
 balancing lever may level otherwise, and one that would end a column's last
-line differently. The paragraph is always tried first, so a letter that
+line differently. So does a letter typed in a heading, a space at the end of
+its title included. The paragraph is always tried first, so a letter that
 keeps its lines costs what it cost before. A whole build sets the text as
 the worker does, or is not made: the worker starts the maths engine and the
 music engraver before a chapter that needs them, and the forecast starts
@@ -522,7 +523,7 @@ A key waits for the worker:
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
-      <td>Is not inside one paragraph, list item or quotation of the document's flow</td>
+      <td>Is not inside one paragraph, list item or quotation of the document's flow, or is in a heading when no whole build is made (<code>budget: 0</code>)</td>
     </tr>
     <tr>
       <td><code>'lever'</code></td>
@@ -550,13 +551,14 @@ A key waits for the worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>Is Enter or a join that its column cannot take, or a letter that its paragraph cannot take, in a chapter whose whole build is not known to fit the budget (none has been timed yet, or the last few, times the chapter's pages, take longer), or whose formulas or scores the page's thread cannot set yet</td>
+      <td>Is Enter or a join that its column cannot take, a letter that its paragraph cannot take, or a letter in a heading, in a chapter whose whole build is not known to fit the budget (none has been timed yet, or the last few, times the chapter's pages, take longer), or whose formulas or scores the page's thread cannot set yet</td>
     </tr>
   </tbody>
 </table>
 
-Enter and a join that their column cannot take, and a letter that its
-paragraph cannot take, are built whole when that build fits the budget, so
+Enter and a join that their column cannot take, a letter that its
+paragraph cannot take and a letter in a heading are built whole when that
+build fits the budget, so
 their reason is `'budget'` when it does not, and the column's or the
 paragraph's only when no whole build is made.
 
@@ -625,8 +627,8 @@ viewer.on('edit', async (e) => {
 `createLayoutAhead({ content, config, cache, budget })` takes the content the build
 is given apart from its Markdown (the resources, the continuation, the
 editing layout) and the design; make a new one when either changes.
-`budget` is the time, in milliseconds, that Enter, a join and a letter that
-changes its paragraph's lines may spend building the whole chapter on the
+`budget` is the time, in milliseconds, that Enter, a join, a letter that
+changes its paragraph's lines and a letter in a heading may spend building the whole chapter on the
 page's thread (14 by default; 0 never does). Lower it on a slow device, or where the web page has other work in
 the frame of a key. The first whole builds are timed when an edit that
 changes nothing readies the caret's paragraph, so make that call while the
@@ -835,9 +837,9 @@ lays the paragraph out on the page's thread with `createLayoutAhead` of
 `postext`, paints its area, and lets the worker's layout confirm it. A
 paragraph the engine set a line longer or shorter to level its column is
 laid out ahead with that line. A key that adds or takes a line, or that a
-levelled column may answer otherwise, is laid out by a build of the whole
-chapter on the page's thread when that build fits the budget, as Enter and
-the join are; a key in a heading waits for the worker. In either case, lay
+levelled column may answer otherwise, and a key in a heading, are laid out
+by a build of the whole chapter on the page's thread when that build fits
+the budget, as Enter and the join are. In either case, lay
 out the chapter being written and not the whole book, and give the worker's
 builds a `tapesKey` so that it starts each one from the last.
 

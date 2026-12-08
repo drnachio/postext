@@ -113,6 +113,10 @@ With `editing: true`:
   line is broken and justified as if they were not there, so a space typed
   at the end of a paragraph moves none of its lines. `VDTLine.hangingSpaces`
   says how many hang and how far.
+- A heading's attribute block (`# Title {lead="…"}`) takes the one space
+  before its `{` as its separator. The spaces before that one were typed at
+  the end of the title and are the title's, so they hang as in a heading
+  without attributes. Print drops them.
 - An empty paragraph is a line the caret can stand on, and so is the line
   after a forced break at a paragraph's end.
 - `caretRect`, `caretAt`, `rangeRects` and `blockAt` answer for all of them.

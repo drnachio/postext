@@ -502,8 +502,10 @@ Una letra que su párrafo no puede asumir en su sitio va a la misma
 compilación entera, con el mismo presupuesto: la que añade o quita una línea
 (una palabra pasa a la línea siguiente, o vuelve), la que está en un párrafo
 cuya columna una palanca de equilibrado puede igualar de otra manera, y la
-que haría terminar de otra forma la última línea de una columna. Siempre se
-prueba antes el párrafo, así que una letra que conserva sus líneas cuesta lo
+que haría terminar de otra forma la última línea de una columna. También va
+a ella una letra tecleada en un encabezado, incluido un espacio al final de
+su título. Siempre se prueba antes el párrafo, así que una letra que
+conserva sus líneas cuesta lo
 que costaba. Una compilación entera compone el texto como lo hace el worker,
 o no se hace: el worker arranca el motor de fórmulas y el grabador de música
 antes de un capítulo que los necesita, y la previsión los arranca en el hilo
@@ -531,7 +533,7 @@ Una tecla espera al worker:
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
-      <td>No está dentro de un solo párrafo, elemento de lista o cita del flujo del documento</td>
+      <td>No está dentro de un solo párrafo, elemento de lista o cita del flujo del documento, o está en un encabezado cuando no se hace ninguna compilación entera (<code>budget: 0</code>)</td>
     </tr>
     <tr>
       <td><code>'lever'</code></td>
@@ -559,16 +561,16 @@ Una tecla espera al worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>Es Intro o una unión que su columna no puede asumir, o una letra que su párrafo no puede asumir, en un capítulo del que no se sabe si su compilación entera cabe en el presupuesto (aún no se ha cronometrado ninguna, o las últimas, multiplicadas por las páginas del capítulo, tardan más), o cuyas fórmulas o partituras aún no puede componer el hilo de la página</td>
+      <td>Es Intro o una unión que su columna no puede asumir, una letra que su párrafo no puede asumir, o una letra en un encabezado, en un capítulo del que no se sabe si su compilación entera cabe en el presupuesto (aún no se ha cronometrado ninguna, o las últimas, multiplicadas por las páginas del capítulo, tardan más), o cuyas fórmulas o partituras aún no puede componer el hilo de la página</td>
     </tr>
   </tbody>
 </table>
 
-Intro y una unión que su columna no puede asumir, y una letra que su
-párrafo no puede asumir, se compilan enteros cuando esa compilación cabe en
-el presupuesto, así que su razón es `'budget'` cuando no cabe, y la de la
-columna o la del párrafo solo cuando no se hace ninguna compilación
-entera.
+Intro y una unión que su columna no puede asumir, una letra que su párrafo
+no puede asumir y una letra en un encabezado se compilan enteros cuando esa
+compilación cabe en el presupuesto, así que su razón es `'budget'` cuando no
+cabe, y la de la columna o la del párrafo solo cuando no se hace ninguna
+compilación entera.
 
 La rotulación de los cómics y las celdas de las tablas tampoco se maquetan
 por adelantado.
@@ -639,8 +641,9 @@ viewer.on('edit', async (e) => {
 que se da a la compilación salvo su Markdown (los recursos, la continuación,
 la maquetación de edición) y el diseño; crea uno nuevo cuando cambia
 cualquiera de los dos. `budget` es el tiempo, en milisegundos, que Intro,
-una unión y una letra que cambia las líneas de su párrafo pueden dedicar a
-compilar el capítulo entero en el hilo de la página (14 por defecto; con 0,
+una unión, una letra que cambia las líneas de su párrafo y una letra en un
+encabezado pueden dedicar a compilar el capítulo entero en el hilo de la
+página (14 por defecto; con 0,
 nunca). Bájalo en un dispositivo lento, o
 donde la página web tenga otro trabajo en el fotograma de una tecla. Las
 primeras compilaciones enteras se cronometran cuando una edición que no
@@ -854,9 +857,9 @@ que son la mayoría. Maqueta el párrafo en el hilo de la página con
 del worker lo confirme. Un párrafo que el motor compuso con una línea más o
 una menos para igualar su columna se maqueta por adelantado con esa línea.
 Una tecla que añade o quita una línea, o a la que una columna igualada puede
-responder de otra manera, se maqueta con una compilación del capítulo entero
-en el hilo de la página cuando esa compilación cabe en el presupuesto, como
-Intro y la unión; una tecla en un encabezado espera al worker. En los dos
+responder de otra manera, y una tecla en un encabezado se maquetan con una
+compilación del capítulo entero en el hilo de la página cuando esa
+compilación cabe en el presupuesto, como Intro y la unión. En los dos
 casos,
 maqueta el capítulo que se está escribiendo y no el libro entero, y da a las
 compilaciones del worker un `tapesKey` para que cada una parta de la

@@ -116,6 +116,10 @@ Con `editing: true`:
   allá de la medida. La línea se parte y se justifica como si no estuvieran,
   así que un espacio tecleado al final de un párrafo no mueve ninguna de sus
   líneas. `VDTLine.hangingSpaces` dice cuántos cuelgan y hasta dónde.
+- El bloque de atributos de un encabezado (`# Title {lead="…"}`) toma como
+  separador el único espacio que va justo antes de su `{`. Los espacios que
+  hay delante de ese se teclearon al final del título y son del título, así
+  que cuelgan como en un encabezado sin atributos. Al imprimir se descartan.
 - Un párrafo vacío es una línea en la que puede estar el cursor, y también
   lo es la línea que sigue a un salto forzado al final de un párrafo.
 - `caretRect`, `caretAt`, `rangeRects` y `blockAt` responden por todos

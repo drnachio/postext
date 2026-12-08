@@ -116,6 +116,11 @@ Avec `editing: true` :
   elles n’étaient pas là, si bien qu’une espace tapée en fin de paragraphe ne
   déplace aucune de ses lignes. `VDTLine.hangingSpaces` dit combien débordent
   et de combien.
+- Le bloc d’attributs d’un titre (`# Title {lead="…"}`) prend pour
+  séparateur la seule espace placée juste avant son `{`. Les espaces tapées
+  avant celle-là l’ont été à la fin du titre et appartiennent au titre, si
+  bien qu’elles débordent comme dans un titre sans attributs. L’impression
+  les supprime.
 - Un paragraphe vide est une ligne où le curseur peut se poser, de même que
   la ligne qui suit un saut de ligne forcé en fin de paragraphe.
 - `caretRect`, `caretAt`, `rangeRects` et `blockAt` en tiennent tous compte.

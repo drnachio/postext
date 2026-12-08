@@ -116,6 +116,11 @@ Amb `editing: true`:
   fossin, de manera que un espai teclejat al final d'un paràgraf no mou cap
   de les seves línies. `VDTLine.hangingSpaces` diu quants en pengen i fins
   on.
+- El bloc d'atributs d'un encapçalament (`# Title {lead="…"}`) pren com a
+  separador l'únic espai que hi ha just abans de la `{`. Els espais que hi
+  ha davant d'aquest es van teclejar al final del títol i són del títol, de
+  manera que pengen com en un encapçalament sense atributs. En imprimir es
+  descarten.
 - Un paràgraf buit és una línia on el cursor es pot posar, i també ho és la
   línia que segueix un salt forçat al final d'un paràgraf.
 - `caretRect`, `caretAt`, `rangeRects` i `blockAt` en donen compte.

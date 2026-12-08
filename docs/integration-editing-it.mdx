@@ -117,6 +117,10 @@ Con `editing: true`:
   fossero, così uno spazio digitato alla fine di un paragrafo non sposta
   nessuna delle sue righe. `VDTLine.hangingSpaces` dice quanti sporgono e di
   quanto.
+- Il blocco di attributi di un titolo (`# Title {lead="…"}`) prende come
+  separatore l’unico spazio subito prima della sua `{`. Gli spazi prima di
+  quello sono stati digitati alla fine del titolo e appartengono al titolo,
+  quindi sporgono come in un titolo senza attributi. La stampa li elimina.
 - Un paragrafo vuoto è una riga su cui il cursore può stare, e lo è anche la
   riga dopo un’interruzione forzata alla fine di un paragrafo.
 - `caretRect`, `caretAt`, `rangeRects` e `blockAt` rispondono per tutti
