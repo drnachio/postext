@@ -7,7 +7,7 @@
 
 import type { ContentBlock } from '../parse/index.js';
 import { EXERCISE_KINDS, type ExerciseCategory, type ExerciseEntry, type ExerciseIssue, type ExerciseKind, type ExerciseModel, type ExerciseOperation, type ExerciseQuestion } from './types.js';
-import { runOf, sliceRun, splitRun, trimRun, type Run } from './text.js';
+import { emptyAt, itemPlace, runOf, sliceRun, splitRun, trimRun, type Run } from './text.js';
 
 /** Whether the blocks hold an exercise. */
 export function hasExercises(blocks: readonly ContentBlock[]): boolean {
@@ -145,9 +145,16 @@ export function readOperation(text: string, block: number): ExerciseOperation | 
   };
 }
 
+/** How the exercises are read. */
+export interface ReadExercisesOptions {
+  /** Read for the editing layout (#1863): an item among the pairs to join
+   *  with no arrow yet is a pair being written, its right side empty. */
+  editing?: boolean;
+}
+
 /** Read every exercise of `blocks`, in order. A `:::solution` or `:::hint`
  *  outside an exercise, and an exercise inside another, are reported. */
-export function readExercises(blocks: readonly ContentBlock[]): { exercises: ExerciseModel[]; issues: ExerciseIssue[] } {
+export function readExercises(blocks: readonly ContentBlock[], options: ReadExercisesOptions = {}): { exercises: ExerciseModel[]; issues: ExerciseIssue[] } {
   const exercises: ExerciseModel[] = [];
   const issues: ExerciseIssue[] = [];
   for (let i = 0; i < blocks.length; i++) {
@@ -159,13 +166,13 @@ export function readExercises(blocks: readonly ContentBlock[]): { exercises: Exe
     }
     if (b.containerName !== 'exercise') continue;
     const end = containerEndOf(blocks, i);
-    exercises.push(readExercise(blocks, i, end, exercises.length, issues));
+    exercises.push(readExercise(blocks, i, end, exercises.length, issues, options.editing === true));
     i = end;
   }
   return { exercises, issues };
 }
 
-function readExercise(blocks: readonly ContentBlock[], start: number, end: number, ordinal: number, issues: ExerciseIssue[]): ExerciseModel {
+function readExercise(blocks: readonly ContentBlock[], start: number, end: number, ordinal: number, issues: ExerciseIssue[], editing: boolean): ExerciseModel {
   const open = blocks[start]!;
   const attrs = open.containerAttrs ?? {};
   const id = open.containerId!;
@@ -226,7 +233,7 @@ function readExercise(blocks: readonly ContentBlock[], start: number, end: numbe
     questions: [], pairs: [], sequence: [], sentences: [], categories: [], entries: [], operations: [],
     sourceStart: open.sourceStart, sourceEnd: blocks[end]!.sourceEnd,
   };
-  readItems(blocks, model, issues);
+  readItems(blocks, model, issues, editing);
   if (gradedWithoutAnswer(model)) {
     issues.push({ kind: 'exerciseNoAnswer', exercise: id, sourceStart: open.sourceStart, sourceEnd: open.sourceEnd });
   }
@@ -250,11 +257,15 @@ function gradedWithoutAnswer(m: ExerciseModel): boolean {
   }
 }
 
+/** The right side of an empty pair (#1863): no place of the source holds
+ *  its words. */
+const EMPTY_SIDE: Run = { text: '', spans: [], sourceMap: [] };
+
 /** The text of a list item after its marker (the parser keeps only the
  *  item's own text). */
 const itemRun = (b: ContentBlock): Run => trimRun(runOf(b));
 
-function readItems(blocks: readonly ContentBlock[], m: ExerciseModel, issues: ExerciseIssue[]): void {
+function readItems(blocks: readonly ContentBlock[], m: ExerciseModel, issues: ExerciseIssue[], editing: boolean): void {
   const select = m.attrs.select?.trim().toLowerCase();
   const unread = (k: number): void => {
     const b = blocks[k]!;
@@ -305,8 +316,28 @@ function readItems(blocks: readonly ContentBlock[], m: ExerciseModel, issues: Ex
         if (!isListItem(b)) continue;
         const run = itemRun(b);
         const at = PAIR_RE.exec(run.text);
-        if (!at) { unread(k); continue; }
-        m.pairs.push({ block: k, left: trimRun(sliceRun(run, 0, at.index)), right: trimRun(sliceRun(run, at.index + at[0].length)) });
+        if (!at) {
+          // In the editing layout (#1863) an item with no arrow yet is a
+          // pair being written, in its place among the others: one with no
+          // text is an empty pair, whose words are typed where its text
+          // starts.
+          if (editing) {
+            m.pairs.push({ block: k, left: run.text === '' ? emptyAt(itemPlace(b)) : run, right: EMPTY_SIDE });
+            m.items.add(k);
+          } else unread(k);
+          continue;
+        }
+        // A side with no words keeps the place they are typed at (#1863):
+        // the left one where the item's text starts, the right one past
+        // the arrow.
+        const left = trimRun(sliceRun(run, 0, at.index));
+        const after = at.index + at[0].length;
+        const right = trimRun(sliceRun(run, after));
+        m.pairs.push({
+          block: k,
+          left: left.text === '' ? emptyAt(run.sourceMap[0] ?? itemPlace(b)) : left,
+          right: right.text === '' && run.sourceMap.length > 0 ? emptyAt(run.sourceMap[after] ?? run.sourceMap[run.sourceMap.length - 1]! + 1) : right,
+        });
         m.items.add(k);
       }
       return;

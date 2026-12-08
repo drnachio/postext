@@ -522,7 +522,7 @@ export function collectContentWarnings(
 
   // Exercises (#1225): what their fences and items say that the engine
   // cannot read.
-  if (needsExerciseExpansion(blocks)) out.push(...exerciseContentWarnings(blocks, config).map((w) => ({ ...w, sourceStart: w.sourceStart + offset, sourceEnd: w.sourceEnd + offset })));
+  if (needsExerciseExpansion(blocks)) out.push(...exerciseContentWarnings(blocks, config, editing === true).map((w) => ({ ...w, sourceStart: w.sourceStart + offset, sourceEnd: w.sourceEnd + offset })));
   // Citations (#268): keys no reference defines, data that cannot be read.
   const metadata = fm.metadata as Record<string, unknown>;
   if (needsCitationContext(blocks, metadata)) {
