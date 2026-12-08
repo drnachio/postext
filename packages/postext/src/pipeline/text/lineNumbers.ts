@@ -190,9 +190,10 @@ function blockCounting(
 }
 
 /** Whether a line of a poem takes a number: a line of verse, not a
- *  turnover or the second line of a staggered bayt. */
+ *  turnover, an empty line (#1868) or the second line of a staggered
+ *  bayt. */
 function isLineOfVerse(line: VDTLine): boolean {
-  if (line.verseLine) return !line.verseLine.turnover;
+  if (line.verseLine) return !line.verseLine.turnover && !line.verseLine.empty;
   if (line.verse) return line.verse.part !== 'ajuz';
   return false;
 }
@@ -475,7 +476,7 @@ export function lastVerseLineNumber(
     // A poem in a box is counted only when its style opts in.
     const styleId = b.verse.attrs.style?.trim();
     if (!styleCounts(resolved, styleId, insideBox === 0)) return;
-    const lines = b.verse.stanza ? b.verse.stanza.lines.length : b.text.split('\n').filter((l) => l.trim().length > 0).length;
+    const lines = b.verse.stanza ? b.verse.stanza.lines.filter((l) => !l.empty).length : b.text.split('\n').filter((l) => l.trim().length > 0).length;
     for (let k = 0; k < lines; k++) counter.next(1);
   });
   return counter.value;

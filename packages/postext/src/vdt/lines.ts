@@ -370,8 +370,10 @@ export interface VDTLine {
    *  word spaces were tightened so it stays on one line: their width as a
    *  share of their natural width (never under `bodyText.minWordSpacing`).
    *  The widths of the line's segments are final (the block is set flush
-   *  left): renderers paint them as they are. Absent on any other line. */
-  verseLine?: { stanza: number; line: number; turnover: boolean; indent?: number; stepped?: true; stanzaEnd?: true; spaceRatio?: number };
+   *  left): renderers paint them as they are. `empty` marks an empty line
+   *  (`\` alone, #1868): no text, one segment without width, no number.
+   *  Absent on any other line. */
+  verseLine?: { stanza: number; line: number; turnover: boolean; indent?: number; stepped?: true; stanzaEnd?: true; spaceRatio?: number; empty?: true };
   /** A line of a code listing (#624, a `code` block): `line` is the source
    *  line it sets (0-based in the listing), `number` its printed number
    *  when the listing is numbered (never on a continuation), `continued`

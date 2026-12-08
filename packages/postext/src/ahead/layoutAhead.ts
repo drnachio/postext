@@ -469,6 +469,8 @@ class Ahead implements LayoutAhead {
       const a = now.lines[i]!;
       const b = old[i]!;
       if (!near(a.line.bbox.height, b.line.bbox.height) || !near(a.line.baseline - a.line.bbox.y, b.line.baseline - b.line.bbox.y)) return fallBack('lines');
+      // A line of verse filled or emptied (#1868) numbers the lines after it anew.
+      if (document.config?.lineNumbers?.enabled && !a.line.verseLine?.empty !== !b.line.verseLine?.empty) return fallBack('lines');
       lines.push({ ...moved[i]!, bbox: { x: b.x + (a.line.bbox.x - a.x), y: b.line.bbox.y, width: a.line.bbox.width, height: b.line.bbox.height }, baseline: b.line.baseline });
     }
     const sourceMap = now.first.sourceMap ? now.first.sourceMap.map((n) => n + shift) : undefined;
