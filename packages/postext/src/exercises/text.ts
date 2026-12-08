@@ -7,6 +7,7 @@
 
 import type { ContentBlock, InlineSpan } from '../parse/index.js';
 import { sliceSpan } from '../parse/links.js';
+import { keepsTyped } from '../parse/editing.js';
 
 /** A block's inline content: `text` is the spans joined, `sourceMap` one
  *  offset per character of it. */
@@ -14,12 +15,32 @@ export interface Run {
   text: string;
   spans: InlineSpan[];
   sourceMap: number[];
+  /** Read from a block of the editing layout that keeps what a person
+   *  typed (`ContentBlock.editing`, #1860): a block set from it keeps it
+   *  too. */
+  typed?: true;
 }
 
 export const EMPTY_RUN: Run = { text: '', spans: [], sourceMap: [] };
 
-export function runOf(block: Pick<ContentBlock, 'text' | 'spans' | 'sourceMap'>): Run {
-  return { text: block.text, spans: block.spans, sourceMap: block.sourceMap };
+export function runOf(block: Pick<ContentBlock, 'text' | 'spans' | 'sourceMap' | 'editing'>): Run {
+  return { text: block.text, spans: block.spans, sourceMap: block.sourceMap, ...(block.editing ? { typed: true as const } : {}) };
+}
+
+/** `run` with the spaces typed at the end of `block`, the item it is cut
+ *  from, in the editing layout (#1860). */
+export function typedRun(run: Run, block: Pick<ContentBlock, 'text' | 'spans' | 'sourceMap' | 'editing'>): Run {
+  return joinRuns(run, typedEnd(block));
+}
+
+/** The spaces typed at the end of `block` in the editing layout (#1860),
+ *  which a piece cut from it and trimmed (an option, the right side of a
+ *  pair) leaves out: set after that piece, they have their place there. */
+export function typedEnd(block: Pick<ContentBlock, 'text' | 'spans' | 'sourceMap' | 'editing'>): Run {
+  if (!block.editing) return EMPTY_RUN;
+  let end = block.text.length;
+  while (end > 0 && block.text.charCodeAt(end - 1) === 0x20) end--;
+  return end === block.text.length || end === 0 ? EMPTY_RUN : sliceRun(runOf(block), end);
 }
 
 /** `[start, end)` of a run. */
@@ -37,7 +58,7 @@ export function sliceRun(run: Run, start: number, end: number = run.text.length)
     const to = Math.min(end, b) - a;
     spans.push(from === 0 && to === s.text.length ? s : sliceSpan(s, from, to));
   }
-  return { text: run.text.slice(start, end), spans, sourceMap: run.sourceMap.slice(start, end) };
+  return { text: run.text.slice(start, end), spans, sourceMap: run.sourceMap.slice(start, end), ...(run.typed ? { typed: true as const } : {}) };
 }
 
 /** The runs one after another. */
@@ -47,6 +68,7 @@ export function joinRuns(...runs: Run[]): Run {
     out.text += r.text;
     out.spans.push(...r.spans);
     out.sourceMap.push(...r.sourceMap);
+    if (r.typed) out.typed = true;
   }
   return out;
 }
@@ -123,5 +145,7 @@ export function wordRun(word: string, item: Pick<ContentBlock, 'text' | 'spans' 
 export function blockOfRun(type: ContentBlock['type'], run: Run, fields: Partial<ContentBlock> = {}): ContentBlock {
   const start = run.sourceMap.length > 0 ? Math.min(...run.sourceMap) : (fields.sourceStart ?? 0);
   const end = run.sourceMap.length > 0 ? Math.max(...run.sourceMap) + 1 : (fields.sourceEnd ?? start);
-  return { type, text: run.text, spans: run.spans, sourceMap: run.sourceMap, sourceStart: start, sourceEnd: end, ...fields };
+  // What a person typed in the editing layout has its place (#1860).
+  const typed = run.typed && run.text !== '' && keepsTyped(run.text) ? { editing: true as const } : {};
+  return { type, text: run.text, spans: run.spans, sourceMap: run.sourceMap, sourceStart: start, sourceEnd: end, ...typed, ...fields };
 }

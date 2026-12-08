@@ -9,6 +9,7 @@ import type { SourceRange } from '../../composed/types.js';
 import type { ComposedModuleFence } from '../types/blockInfo.js';
 import { PAGE_FENCE_RE, attrSourcesOf, LONG_CLOSE_RE, CONTAINER_CLOSE_RE, DIRECTIVE_RE, parseBlocks, comicTextSource, BANK_LINE_RE, KNOWN_CONTAINERS, slotOf, KNOWN_DIRECTIVES } from '../blockParser.js';
 import { parseDirectiveAttrs } from '../attrs.js';
+import { keepsSpaces } from '../editing.js';
 import { parseComicFence } from '../../comics/page.js';
 
 /** What createFenceLines takes from around the loop. */
@@ -24,7 +25,7 @@ export interface FenceLinesDeps {
   inExerciseText: () => boolean;
   containerStack: { id: number; name: ContainerName; sourceStart: number; sourceEnd: number; colons?: number; slot?: string; module?: string; }[];
   parseVerse: (start: number, attrsRaw: string) => { blocks: ContentBlock[]; next: number; };
-  inlineRun: (raw: string, srcStart: number, srcEnd: number, hardBreaks?: boolean, report?: boolean, icons?: boolean) => { text: string; spans: ContentBlock["spans"]; sourceMap: number[]; };
+  inlineRun: (raw: string, srcStart: number, srcEnd: number, hardBreaks?: boolean, report?: boolean, icons?: boolean, keep?: boolean) => { text: string; spans: ContentBlock["spans"]; sourceMap: number[]; };
   openPageAt: () => number;
   popContainer: (srcStart: number, srcEnd: number, unclosed: boolean) => void;
   oneLineDirectiveBefore: (at: number) => DirectiveName | undefined;
@@ -197,7 +198,9 @@ export function createFenceLines(deps: FenceLinesDeps) {
       const srcEnd = lineEndOffset(parse.i);
       const words = bankMatch[1] ?? '';
       const wordsAt = srcStart + line.indexOf('::bank') + 7;
-      const run = words ? inlineRun(words, wordsAt, wordsAt + words.length, false, false) : { text: '', spans: [], sourceMap: [] };
+      // The editing layout keeps the spaces typed at its words' ends (#1860).
+      const editing = options?.editing === true;
+      const run = words ? inlineRun(words, wordsAt, wordsAt + words.length, false, false, false, editing) : { text: '', spans: [], sourceMap: [] };
       blocks.push({
         type: 'directive',
         text: run.text,
@@ -207,6 +210,7 @@ export function createFenceLines(deps: FenceLinesDeps) {
         sourceStart: srcStart,
         sourceEnd: srcEnd,
         sourceMap: run.sourceMap,
+        ...(editing && run.text !== '' && keepsSpaces(run.text) ? { editing: true as const } : {}),
       });
       parse.i++;
       return 'continue';

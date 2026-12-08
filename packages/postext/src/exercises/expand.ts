@@ -15,7 +15,7 @@ import { pickExerciseStyle, solutionsOf } from '../defaults/boxes/exercises.js';
 import { counterStyleOf, formatCounter } from '../numerals/numbering.js';
 import { readExercises, containerEndOf } from './model.js';
 import type { ExerciseIssue, ExerciseModel } from './types.js';
-import { EMPTY_RUN, chipSource, joinRuns, plain, repeatedRun, runOf, sliceRun, textRun, trimRun, wordRun, blockOfRun, type Run } from './text.js';
+import { EMPTY_RUN, chipSource, joinRuns, plain, repeatedRun, runOf, sliceRun, textRun, trimRun, typedEnd, typedRun, wordRun, blockOfRun, type Run } from './text.js';
 import { exerciseBoxStyles, exerciseChipStyles, exerciseParagraphStyles, exerciseStyleIds, shapedNumberBand, type ExerciseStyleIds } from './styles.js';
 import { areaElements, drawnBox, type AreaKind } from './designs.js';
 import { seededRandom, shuffledOrder } from './shuffle.js';
@@ -818,7 +818,7 @@ class Emitter {
   }
 
   /** The word bank: the blanks' answers and the distractors of `::bank`
-   *  lines, in a box. */
+   *  lines, in a box, ended by the spaces typed after them (#1860). */
   private bank(): ContentBlock[] {
     const words: Run[] = this.ex.kind === 'sort'
       ? this.ex.categories.flatMap((c) => c.items)
@@ -855,7 +855,7 @@ class Emitter {
     if (parts.length === 0) return [];
     const boxId = this.style.bank.box && this.ctx.boxIds.has(this.style.bank.box) ? this.style.bank.box : this.ids.bankBox;
     const g = this.open('callout', { type: boxId });
-    return [g.start, ...this.paragraphs(this.ids.text, [joinRuns(...parts)]), g.end];
+    return [g.start, ...this.paragraphs(this.ids.text, [joinRuns(...parts, ...this.ex.banks.map((k) => typedEnd(this.blocks[k]!)))]), g.end];
   }
 
   // --- Choice and true/false ---------------------------------------------------
@@ -890,7 +890,7 @@ class Emitter {
         parts.push(o.marker === 'none' ? chipRun(shown && opt.correct ? this.ids.choiceRing : this.ids.choice, labelRun, at, slot) : labelRun);
       }
       if (parts.length > 0) parts.push(inRows ? textRun('\u00A0', at) : tabRun(at));
-      parts.push(this.optionText(opt.block));
+      parts.push(typedRun(this.optionText(opt.block), this.blocks[opt.block]!));
       return joinRuns(...parts);
     });
     const rightLabels = order.flatMap((k, pos) => (q.options[k]!.correct ? [this.bareLabel(pos) || plain(this.optionText(q.options[k]!.block))] : []));
@@ -951,8 +951,8 @@ class Emitter {
       // Before the statement (`place: 'start'`, a Brazilian `( ) frase`),
       // else flush with the line's end.
       const parts: Run[] = this.style.trueFalse.place === 'start'
-        ? [textRun(this.item(k + 1), at), tabRun(at), ...marks, textRun(SPACE, at), this.optionText(opt.block)]
-        : [textRun(this.item(k + 1), at), tabRun(at), this.optionText(opt.block), tabRun(at), ...marks];
+        ? [textRun(this.item(k + 1), at), tabRun(at), ...marks, textRun(SPACE, at), typedRun(this.optionText(opt.block), this.blocks[opt.block]!)]
+        : [textRun(this.item(k + 1), at), tabRun(at), typedRun(this.optionText(opt.block), this.blocks[opt.block]!), tabRun(at), ...marks];
       runs.push(joinRuns(...parts));
       this.key.push(textRun(`${this.num(k + 1)} ${opt.correct ? t : f}`, this.at));
     });
@@ -981,7 +981,7 @@ class Emitter {
     if (this.style.match.look === 'dots') {
       return this.drawnGrid(gridBox({
         kind: 'match', id: `${this.ids.frame}-match-${this.ex.ordinal}`, style: this.style,
-        left: lefts.map((p) => this.gapsOf(p.left)), right: order.map((k) => this.gapsOf(rights[k]!)),
+        left: lefts.map((p) => this.gapsOf(p.left)), right: order.map((k) => typedRun(this.gapsOf(rights[k]!), this.blocks[pairs[k]!.block]!)),
         links: this.teacher ? lefts.map((p) => posOf.get(pairs.indexOf(p))!) : this.example && lefts[0] ? [posOf.get(pairs.indexOf(lefts[0]))!] : undefined,
         bodySizePt: this.ctx.bodySizePt, lineHeightPt: this.ctx.lineHeightPt, measurePt: this.measure, labels: order.map((_, pos) => this.label(pos)),
         ...(this.style.grid.fontFamily ?? this.ctx.bodyFont ? { font: this.style.grid.fontFamily ?? this.ctx.bodyFont } : {}),
@@ -1001,7 +1001,7 @@ class Emitter {
       }
       parts.push(tabRun(this.at));
       const k = order[i];
-      if (k !== undefined) parts.push(textRun(`${this.label(i) || this.num(i + 1)} `, this.at), this.gapsOf(rights[k]!));
+      if (k !== undefined) parts.push(textRun(`${this.label(i) || this.num(i + 1)} `, this.at), typedRun(this.gapsOf(rights[k]!), this.blocks[pairs[k]!.block]!));
       runs.push(joinRuns(...parts));
     }
     return this.paragraphs(this.ids.pairs, runs);
@@ -1019,7 +1019,7 @@ class Emitter {
           ...(this.answered(k === 0) ? {} : { blank: true as const, blankLabel: this.book.words.blank }), ...this.hit(slot, k === 0),
         }),
         tabRun(at),
-        this.optionText(seq[k]!),
+        typedRun(this.optionText(seq[k]!), this.blocks[seq[k]!]!),
       );
     });
     this.key.push(textRun(order.map((k) => this.num(k + 1)).join(this.sep), this.at));
