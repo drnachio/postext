@@ -15,6 +15,13 @@ const MADE = Symbol('made by the build before');
  *  everything after it, by its length. */
 export const SOURCE_KEYS: ReadonlySet<string> = new Set(['sourceStart', 'sourceEnd', 'sourceMap', 'attrSources', 'titleSourceStart', 'titleSourceEnd']);
 
+/** Places in the chapter's body, front matter left out, that a block
+ *  names (#1871): where the heading a contents entry lists starts
+ *  (`tocEntry.headingSource`). An edit moves them by the body's offsets,
+ *  and only when the document makes its contents from its own headings
+ *  (`ahead/places.ts`). No painter reads them. */
+export const BODY_SOURCE_KEYS: ReadonlySet<string> = new Set(['headingSource']);
+
 /** Whether `value` (a page, a block, a line) stands as the build before
  *  made it: every step after the placing leaves it alone. */
 export function standsAsMade(value: object): boolean {
