@@ -3,7 +3,7 @@
 // numbers its checkpoints name the objects of a setup by.
 import { SOURCE_KEYS } from './passMade.js';
 import { ALL_OF_IT, HintGroupRead, groupHint, type SetupNames } from './passTape.js';
-import { blockAfter, idAfter, leverAfter, type Renumber } from './passRenumber.js';
+import { blockAfter, idAfter, leverAfter, leverBlock, type Renumber } from './passRenumber.js';
 
 /** What a pass leaves of its setup for the next build's comparison. */
 export interface PassSetup {
@@ -30,9 +30,36 @@ const CAP_HEADING = '__capHeading';
  *  anchor is attached to (`IndexMark.anchor`), the ranges of inline code
  *  (`ContentBlock.inlineCode`), the lines of a listing
  *  (`CodeBlockInfo.lineStarts`), the text of a figure's label
- *  (`FigureLabel.textStart`), the value of a block's `slot` and the
- *  heading a box's dropped capital follows (`__capHeading`). */
-const PLACE_KEYS: ReadonlySet<string> = new Set([...SOURCE_KEYS, 'anchor', 'inlineCode', 'lineStarts', 'textStart', 'textEnd', 'slot', CAP_HEADING]);
+ *  (`FigureLabel.textStart`), the value of a block's `slot`, the
+ *  heading a box's dropped capital follows (`__capHeading`), and the
+ *  parts of a comic page or strip as written (#1866: `ComicPageSource`,
+ *  its panels' `::panel` lines and its script lines' keys and
+ *  attributes). */
+const PLACE_KEYS: ReadonlySet<string> = new Set([
+  ...SOURCE_KEYS, 'anchor', 'inlineCode', 'lineStarts', 'textStart', 'textEnd', 'slot', CAP_HEADING,
+  'attrsStart', 'attrsEnd', 'lineStart', 'lineEnd', 'keyStart', 'keyEnd',
+]);
+
+/** Members that hold a source range (`ComicSourceRange`, #1866), or a
+ *  list of them: the body of a text panel (`ComicPanelSource.text`) and
+ *  the text written before a comic's first panel (`stray`). Only a range
+ *  under them holds places: `text` is the text of a block too. */
+const RANGE_KEYS: ReadonlySet<string> = new Set(['text', 'stray']);
+
+/** Members that hold a helper made from the members beside it, compared
+ *  through them (#1866): the story a block stands in of a composed page or
+ *  a comic's text panels (`PlannedComposedPage.storyAt`, over `stories`). */
+const HELPER_KEYS: ReadonlySet<string> = new Set(['storyAt']);
+
+/** Whether `value` is a source range: a start and an end, nothing more. */
+function isRange(value: Record<string, unknown>): boolean {
+  let keys = 0;
+  for (const name in value) {
+    if ((name !== 'start' && name !== 'end') || typeof value[name] !== 'number') return false;
+    keys++;
+  }
+  return keys === 2;
+}
 
 /** The place in the source `value` holds under `key`, if any. */
 function placeOf(value: unknown, key: string): number | undefined {
@@ -172,6 +199,7 @@ function sameByBlock(before: unknown[] | Map<unknown, unknown>, other: unknown[]
  *  places in the source after the edit moved by its length. Pairs the
  *  objects it finds equal. `key`: the member name they stand under. */
 function same(before: unknown, now: unknown, key: string, p: Pairing): boolean {
+  if (typeof before === 'function' && typeof now === 'function' && HELPER_KEYS.has(key)) return true;
   if (typeof before !== 'object' || before === null) {
     if (p.shift !== 0 && typeof before === 'number' && BLOCK_KEYS.has(key)) return sameBlock(before, now, p);
     if (Object.is(before, now)) return true;
@@ -245,9 +273,11 @@ function same(before: unknown, now: unknown, key: string, p: Pairing): boolean {
   const a = before as Record<string, unknown>;
   const b = other as Record<string, unknown>;
   // Under a member that holds places in the source (`attrSources`: each
-  // attribute's start and end) every number is one.
-  const places = PLACE_KEYS.has(key);
-  for (const name in a) if (!same(a[name], b[name], places ? key : name, p)) return false;
+  // attribute's start and end) every number is one; so are the two of a
+  // comic's source range.
+  const places = PLACE_KEYS.has(key) || (RANGE_KEYS.has(key) && isRange(a));
+  const under = places && !PLACE_KEYS.has(key) ? 'sourceStart' : key;
+  for (const name in a) if (!same(a[name], b[name], places ? under : name, p)) return false;
   for (const name in b) if (!(name in a) && b[name] !== undefined) return false;
   return true;
 }
@@ -468,10 +498,15 @@ export function sameHintReads(before: PassSetup, hints: Record<string, unknown>,
     if (a.has(asked) !== b.has(key)) return false;
     return !(a instanceof Map && b instanceof Map) || (moved ? sameHintValue(a.get(asked), b.get(key), member, r) : same(a.get(asked), b.get(key), member, strict));
   };
-  // The reads a checkpoint to start from may stand on.
-  const later = (key: unknown): boolean => typeof key === 'number' && !(Number.isInteger(key) && key >= 0 && key < p.cut);
-  const holdsLater = (collection: Map<unknown, unknown> | Set<unknown> | undefined): boolean => {
-    if (collection) for (const key of collection.keys()) if (later(key)) return true;
+  // The reads a checkpoint to start from may stand on: those of a block
+  // before the edit, a lever of a part of one included (#1866).
+  const later = (member: string, key: unknown): boolean => {
+    if (typeof key !== 'number') return false;
+    const block = HINTS_BY_LEVER.has(member) ? leverBlock(key) : Number.isInteger(key) && key >= 0 ? key : undefined;
+    return block === undefined || block >= p.cut;
+  };
+  const holdsLater = (member: string, collection: Map<unknown, unknown> | Set<unknown> | undefined): boolean => {
+    if (collection) for (const key of collection.keys()) if (later(member, key)) return true;
     return false;
   };
   const stands = (i: number): boolean => {
@@ -479,10 +514,10 @@ export function sameHintReads(before: PassSetup, hints: Record<string, unknown>,
     const [member, asked] = before.hintReads[i]!;
     const a = old[member] as Map<unknown, unknown> | Set<unknown> | undefined;
     const b = hints[member] as Map<unknown, unknown> | Set<unknown> | undefined;
-    if (asked === ALL_OF_IT || a === undefined || b === undefined) return !holdsLater(a) && !holdsLater(b);
-    if (later(asked)) return false;
+    if (asked === ALL_OF_IT || a === undefined || b === undefined) return !holdsLater(member, a) && !holdsLater(member, b);
+    if (later(member, asked)) return false;
     if (asked instanceof HintGroupRead) {
-      if (later(Number(asked.group.split(':', 1)[0]))) return false;
+      if (later('', Number(asked.group.split(':', 1)[0]))) return false;
       const was = groupHint(member, a as Map<unknown, unknown>).get(asked.group) ?? [];
       const now = groupHint(member, b as Map<unknown, unknown>).get(asked.group) ?? [];
       return was.length === now.length && was.every(([k, v], n) => Object.is(k, now[n]![0]) && same(v, now[n]![1], member, strict));

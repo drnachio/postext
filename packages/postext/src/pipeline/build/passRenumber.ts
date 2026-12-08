@@ -49,6 +49,17 @@ export function leverAfter(key: number, r: Renumber): number | undefined {
   return block === undefined ? undefined : -(block * 1024 + part);
 }
 
+/** The block a balancing lever's key names (see {@link leverAfter}):
+ *  undefined for the lever of a floated picture, which names none (#1866:
+ *  the part of a paragraph that resumes under a float band is keyed by
+ *  its block and the part). */
+export function leverBlock(key: number): number | undefined {
+  if (!Number.isInteger(key)) return undefined;
+  if (key >= 0) return key;
+  if (key <= -(2 ** 42)) return undefined;
+  return (-key - (-key % 1024)) / 1024;
+}
+
 /** The name of a block a pass made, and of what it made from it
  *  (`block-12`, `block-12-c3`, `block-12-cont-1`). */
 const BLOCK_ID = /^block-(\d+)((?:-[A-Za-z0-9]+)*)$/;
