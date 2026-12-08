@@ -56,7 +56,16 @@ export function besideEachOther(blocks: readonly VDTBlock[], box: object): void 
  *  and maps some of its characters elsewhere. */
 function isComposed(block: VDTBlock): boolean {
   const at = block.sourceStart;
-  return at !== undefined && at === block.sourceEnd && !!block.sourceMap && block.sourceMap.some((o) => o !== at);
+  return at !== undefined && at === block.sourceEnd && !!block.sourceMap && block.sourceMap.some((o) => o !== at) && !opensOnly(block);
+}
+
+/** Whether `block` is the piece of a paragraph split over pages that
+ *  holds only the empty line its final forced break opens (#1867): its
+ *  range is that line's place, as a composed paragraph's is its anchor,
+ *  but no character of its map is on it. */
+function opensOnly(block: VDTBlock): boolean {
+  const end = (block.plainPrefixLen ?? 0) + block.sourceMap!.length;
+  return block.lines.every((l) => l.plainStart === end && l.plainEnd === end);
 }
 
 /**

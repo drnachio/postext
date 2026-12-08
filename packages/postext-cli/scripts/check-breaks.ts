@@ -79,6 +79,11 @@ interface Typed {
   start: number;
   end: number;
   first: number;
+  /** The block ends in a character set whole from other text (a
+   *  citation, a reference): `before` is where that text starts. */
+  atom?: true;
+  /** Its last two characters are typed text, side by side. */
+  pair?: true;
 }
 
 type Block = ReturnType<typeof E.parseMarkdown>[number];
@@ -119,7 +124,8 @@ function places(markdown: string, from: number): Typed[] {
     const { text, sourceMap: map } = block;
     if (!map || map.length !== text.length || text.length < 2 || map[0]! < from || text.includes('\u2028')) continue;
     const last = text.length - 1;
-    const base = { kind: block.type, text: breakText(block), start: block.sourceStart, end: block.sourceEnd, first: map[0]! };
+    const pair = own(markdown, block, text.length - 1) && own(markdown, block, text.length - 2) && map[text.length - 2] === map[text.length - 1]! - 1;
+    const base = { kind: block.type, text: breakText(block), start: block.sourceStart, end: block.sourceEnd, first: map[0]!, ...(pair ? { pair: true as const } : {}) };
     // After the last character, outside the marks that close it; after a
     // note call, a citation or an index mark that ends the block, at its
     // line's end (before a heading's attributes).
@@ -139,7 +145,7 @@ function places(markdown: string, from: number): Typed[] {
       // A heading's attributes, not those of a mark that ends it (`:index{…}`).
       if (attrs && !/:[\w-]+$/.test(markdown.slice(lastAt + 1, lastAt + 1 + attrs.index))) end = lastAt + 1 + attrs.index;
     }
-    out.push({ ...base, at: end, where: 'end', before: lastAt });
+    out.push({ ...base, at: end, where: 'end', before: lastAt, ...(own(markdown, block, last) ? {} : { atom: true }) });
     // The middle: before the word nearest it, or its middle character.
     const mid = Math.floor(text.length / 2);
     const spaced = SPACED.test(text);
@@ -224,7 +230,9 @@ function fault(doc: VDTDocument, t: Typed, down: 1 | -1): string | undefined {
   if (!prior) return 'no caret before the character before the break';
   // The spaces before `\\` in a heading go with the break: the caret
   // before it may stand where the space's does.
-  if (!sameLine(prior, atBreak)) return 'the caret before the break is not on the line of the character before it';
+  // A citation set whole may wrap: the break then ends a later line.
+  const wrapped = t.atom && prior.block === atBreak.block && laterLine(prior, atBreak, down);
+  if (!sameLine(prior, atBreak) && !wrapped) return 'the caret before the break is not on the line of the character before it';
   const opened = stopOf(doc, after);
   if (!opened) return 'no caret after the break';
   if (opened.page < atBreak.page) return 'the caret after the break goes back a page';
@@ -241,14 +249,18 @@ function fault(doc: VDTDocument, t: Typed, down: 1 | -1): string | undefined {
 
 /** Whether the caret has no place of its own among the characters of
  *  `t`'s block, in `doc` as written: its first and last stand at one spot
- *  (a heading only a page's design prints, as a rights page's), or in a
- *  block that prints nothing (a hidden heading). */
+ *  (a heading only a page's design prints, as a rights page's; one whose
+ *  number replaces its words), or in a block that prints nothing (a
+ *  hidden heading). */
 function unplaced(doc: VDTDocument, t: Typed): boolean {
   if (t.before <= t.first) return false;
   const a = stopOf(doc, t.first);
   const b = stopOf(doc, t.before);
   if (a && doc.blocks.find((x) => x.id === a.block)?.hidden) return true;
-  return !a || !b || (a.page === b.page && a.block === b.block && Math.abs(a.along - b.along) < 0.01 && Math.abs(a.across - b.across) < 0.01);
+  const one = (x: Stop | undefined, y: Stop | undefined) => !x || !y || (x.page === y.page && x.block === y.block && Math.abs(x.along - y.along) < 0.01 && Math.abs(x.across - y.across) < 0.01);
+  // Its first and last characters, or its last two typed ones (a heading
+  // whose number replaces its words), stand at one spot.
+  return one(a, b) || (!!t.pair && t.where === 'end' && one(stopOf(doc, t.before - 1), b));
 }
 
 /** The ranges of the headings a design prints in other words. */

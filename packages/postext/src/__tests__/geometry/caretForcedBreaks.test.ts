@@ -7,6 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { buildDocument } from '../../pipeline/index.js';
 import { createMeasurementCache } from '../../measure/index.js';
 import { caretRect } from '../../geometry/index.js';
+import { caretPieces } from '../../geometry/caretText.js';
 import type { DesignElement, PostextConfig, VDTDocument } from '../../index.js';
 
 class StubCtx {
@@ -157,5 +158,33 @@ describe('a forced break in the text of an exercise (#1867)', () => {
     const before = spot(build(t.markdown, plain, false), MATCH.indexOf('A learning'));
     const after = spot(build(t.markdown, plain, false), t.at + 3);
     expect(sameRow(before, after)).toBe(true);
+  });
+});
+
+describe('a forced break whose line goes to the next page (#1867)', () => {
+  const loose: PostextConfig = { ...plain, bodyText: { ...plain.bodyText, avoidWidows: false, avoidOrphans: false } };
+  it('keeps the caret before it on its page and puts the one after it on the opened line', () => {
+    // Paragraphs or list items until the last one closes a page: the
+    // line its break opens starts the next page, a piece of its own.
+    for (const [sep, brk] of [['\n\n', '\\\n'], ['\n- ', '\\\\ ']] as const) {
+    let checked = false;
+    for (let n = 10; n < 80 && !checked; n++) {
+      const lines = Array.from({ length: n }, (_, k) => `Line ${k + 1}.`);
+      const markdown = `${sep === '\n- ' ? '- ' : ''}${lines.join(sep)}\n`;
+      const t = typed(markdown, `Line ${n}.`, brk);
+      const doc = build(t.markdown, loose);
+      if (!doc.blocks.some((b) => b.id.includes('-cont-'))) continue;
+      checked = true;
+      // The piece is no paragraph an exercise composed (whose range is
+      // its anchor, as this one's is the opened line's place).
+      for (const piece of doc.blocks.filter((b) => b.id.includes('-cont-'))) expect(caretPieces(doc, piece)).toBeUndefined();
+      const prior = spot(doc, t.at - 1);
+      const ending = spot(doc, t.at);
+      expect(sameRow(prior, ending), 'the caret before the break ends its row').toBe(true);
+      const opened = spot(doc, t.at + brk.length);
+      expect(opened.page).toBe(ending.page + 1);
+    }
+    expect(checked, 'a break whose line starts a page').toBe(true);
+    }
   });
 });
