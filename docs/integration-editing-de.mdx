@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Bearbeiten auf der Seite',
   description: 'Schreiben auf der gesetzten Seite mit postext-viewer: das Bearbeitungslayout (PostextContent.editing) und die Leerzeichen, die es behält, der Cursor und seine Tasten, wo der Cursor steht, die Eingabefläche und das Ereignis edit, Kompositionen, die Zwischenablage, setPendingSelection, applyEdit mit seinen Maskierungen, Chips und Wortkästen, ein eigenes Modell des Hosts und was jeder Browser tut',
   lang: 'de',
-  lastUpdated: '2026-12-08',
+  lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
@@ -375,8 +375,13 @@ Zeile und einen Vers; danach eine Strophe aus einer einzigen leeren Zeile.
 - Ihr Cursor steht an ihrem Backslash. Nach dem Text eines Verses, der auf
   einen Backslash endet, steht der Cursor an diesem Backslash; was dort
   getippt wird, ergibt `x\`, den Vers `x`.
-- Eine Strophe, deren letzter Vers auf einen Backslash endet, endet an
-  diesem Backslash.
+- Eine Strophe, deren letzter Vers auf einen Backslash endet, hat das Ende
+  ihres Texts an diesem Backslash (`breakEnd` des Blocks). Ihr Bereich
+  umfasst weiter alle ihre Verse: über den Backslash hinaus und in der
+  letzten Strophe eines Gedichts bis zum Ende des schließenden `:::`, wie bei
+  einer Strophe, deren letzter Vers auf Text endet. Bis postext 1.114.5
+  endete eine solche Strophe am Backslash, und eine leere letzte Zeile und
+  die schließende Zeile lagen außerhalb jedes Blocks.
 - Zwei oder mehr Backslashes am Ende eines Verses sind Text, und eine
   Leerzeile oder eine Zeile aus Leerzeichen beendet eine Strophe, wie
   bisher.
