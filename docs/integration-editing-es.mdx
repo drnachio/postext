@@ -274,6 +274,30 @@ y sin ella. Una línea entre dos saltos que solo contiene espacios los
 muestra uno a uno. (Hasta postext 1.108 la maquetación de edición descartaba
 estos espacios.)
 
+### Líneas que abre un salto forzado
+
+Con la opción, todo salto forzado tiene su línea: en un párrafo, una cita,
+un elemento de lista, un encabezado compuesto en el texto, un título que
+pinta un diseño (incluida la banda con la que abre un capítulo) y, en un
+ejercicio, su enunciado, sus opciones, sus afirmaciones de verdadero o falso
+y los dos lados de una pareja que unir. En medio de un texto, las palabras
+que siguen al salto empiezan la línea siguiente. Al final, el salto abre una
+línea vacía y el cursor que va tras él queda en ella. Lo que la maquetación
+escribe tras el texto (las casillas de una afirmación, las opciones
+siguientes de una fila) pasa con él a esa línea.
+
+- Un encabezado compuesto en el texto parte su línea en `\\`. En imprenta
+  queda ahí un espacio.
+- Una referencia, una llamada de nota o una cita bibliográfica que cierra el
+  texto antes de un salto deja el salto detrás.
+- Los espacios tecleados antes de un salto cuelgan fuera de la línea, como
+  al final de un párrafo, así que la línea no se parte en ellos. En una
+  pareja que dibuja un recuadro van con el salto, como en un título.
+- Las palabras de un ejercicio que las pone en un orden propio o en una
+  cuadrícula (piezas desordenadas, palabras que buscar, las respuestas de un
+  crucigrama) no tienen línea para un salto, ni tampoco el verso, que compone
+  cada línea tal como se escribe.
+
 ### Títulos que pinta un diseño
 
 Un título que pinta un diseño (la banda con la que abre un capítulo, la
