@@ -3,7 +3,7 @@
 // space, Backspace), each laid out ahead (`createLayoutAhead`) and then
 // built, and the two documents are compared.
 //
-//   bun scripts/check-ahead.ts [--editing] [--levers] [--chapters 8] [--places 12] [--budget ms] [--locale L] <book>...
+//   bun scripts/check-ahead.ts [--editing] [--levers] [--verse] [--chapters 8] [--places 12] [--budget ms] [--locale L] <book>...
 //
 // At each place the letters are followed by Enter and the Backspace that
 // joins the two paragraphs again (#1843), counted apart: laid out in their
@@ -20,6 +20,12 @@
 //
 // `--levers`: the keys go only into paragraphs column balancing set a line
 // longer or shorter (#1824), which are laid out ahead with that lever.
+//
+// `--verse`: the keys go into the lines of the poems set line by line
+// (#1868), at the end of one line and at the start of the next in turn:
+// Enter as a host writes it in verse (`\n\` after a line, `\` and a line
+// feed before one), which leaves an empty line, two letters typed on that
+// line, taken back, and the join that takes the empty line away again.
 //
 // With `--editing`, every chapter whose title an opener band paints also
 // takes the keys that make the title long and short again (#1864, see
@@ -66,6 +72,8 @@ const places = flag('--places', 12);
 const budget = flag('--budget', NaN);
 const localeAt = args.indexOf('--locale');
 const locale = localeAt < 0 ? undefined : args.splice(localeAt, 2)[1];
+const verseOnly = args.includes('--verse');
+if (verseOnly) args.splice(args.indexOf('--verse'), 1);
 const verbose = args.includes('--verbose');
 if (verbose) args.splice(args.indexOf('--verbose'), 1);
 const books = args;
@@ -116,6 +124,46 @@ function* keysAt(place: number, cjk: boolean): Generator<{ start: number; end: n
   // Enter, and the Backspace that joins the two paragraphs again (#1843).
   yield { start: at, end: at, text: '\n\n' };
   yield { start: at, end: at + 2, text: '' };
+}
+
+/** The keys typed at a line of verse (#1868): Enter, which leaves an
+ *  empty line written `\` (after the line, or before it `atStart`), two
+ *  letters typed on that empty line, taken back, and the join. */
+function* verseKeysAt(place: number, atStart: boolean): Generator<{ start: number; end: number; text: string }> {
+  yield { start: place, end: place, text: atStart ? '\\\n' : '\n\\' };
+  // The empty line's caret: before its backslash.
+  let at = atStart ? place : place + 1;
+  for (const text of ['x', 'y']) {
+    yield { start: at, end: at, text };
+    at += 1;
+  }
+  for (let k = 0; k < 2; k++) {
+    yield { start: at - 1, end: at, text: '' };
+    at -= 1;
+  }
+  yield { start: place, end: place + 2, text: '' };
+}
+
+/** The places of the lines of verse of a chapter (#1868): the end of a
+ *  line, and the start of the line after it, of every poem set line by
+ *  line; a line that ends in a backslash is left out. */
+function versePlaces(lines: readonly string[]): { at: number; atStart: boolean }[] {
+  const out: { at: number; atStart: boolean }[] = [];
+  let offset = 0;
+  let poem = false;
+  let after = false;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!poem && /^:::verse\b/.test(trimmed) && !/layout\s*=\s*"?bayt/.test(trimmed)) poem = true;
+    else if (poem && /^:::\s*$/.test(trimmed)) poem = false;
+    else if (poem && trimmed !== '' && !trimmed.includes('||') && !trimmed.endsWith('\\')) {
+      const lead = line.length - line.trimStart().length;
+      out.push(after ? { at: offset + lead, atStart: true } : { at: offset + line.trimEnd().length, atStart: false });
+      after = !after;
+    }
+    offset += line.length + 1;
+  }
+  return out;
 }
 
 /** Enter or the join: an edit that puts a line feed in or takes one out. */
@@ -178,6 +226,9 @@ async function checkBook(path: string): Promise<boolean> {
       }
       offset += line.length + 1;
     });
+    const verse = verseOnly ? versePlaces(lines) : [];
+    const atStart = new Set(verse.filter((v) => v.atStart).map((v) => v.at));
+    if (verseOnly) starts.splice(0, starts.length, ...verse.map((v) => v.at));
     const wanted = leversOnly
       ? starts.filter((place) => doc.blocks.some((b) => Boolean(b.balancing?.extraLines) && b.sourceStart !== undefined && b.sourceStart <= place && place <= (b.sourceEnd ?? -1)))
       : starts;
@@ -193,7 +244,7 @@ async function checkBook(path: string): Promise<boolean> {
       const chained = n % 2 === 1;
       let k = 0;
       let last: VDTDocument | undefined;
-      for (const edit of keysAt(place, cjk)) {
+      for (const edit of verseOnly ? verseKeysAt(place, atStart.has(place)) : keysAt(place, cjk)) {
         keys++;
         const broke = breaks(markdown, edit);
         // Idle after the layout before: the caret's paragraph readied.

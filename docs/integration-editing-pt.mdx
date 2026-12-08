@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Edição na página',
   description: 'Escrever na página diagramada com o postext-viewer: a diagramação para edição (PostextContent.editing) e os espaços que ela mantém, o cursor e suas teclas, onde o cursor fica, a superfície de entrada e o evento edit, as composições, a área de transferência, setPendingSelection, applyEdit com seus escapes, chips e bancos de palavras, um modelo próprio do sistema e o que cada navegador faz',
   lang: 'pt',
-  lastUpdated: '2026-12-07',
-  readingTime: '24 min',
+  lastUpdated: '2026-12-08',
+  readingTime: '26 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Esta página é para desenvolvedores. Ela explica como as pessoas podem escrever direto nas páginas de um livro mostrado dentro de outro programa, como fariam em um processador de texto. Elas clicam em uma página, uma linha que pisca mostra onde estão, e o que digitam aparece ali. O visualizador diz ao programa o que a pessoa fez, e o programa altera a sua própria cópia do texto. A página também diz como são tratados os espaços, os acentos e a área de transferência, e o que cada navegador faz de diferente.",
@@ -127,9 +127,10 @@ Com `editing: true`:
   os seus espaços ficam pendentes no fim da linha dele. A impressão os
   descarta.
 - Um parágrafo vazio é uma linha em que o cursor pode parar, e o mesmo vale
-  para a linha depois de uma quebra forçada no fim de um parágrafo. Uma parte
-  vazia de um exercício (um parágrafo do enunciado, uma opção, um par, uma
-  palavra do banco) também tem um lugar e um cursor.
+  para a linha depois de uma quebra forçada no fim de um parágrafo e para uma
+  linha vazia de um poema. Uma parte vazia de um exercício (um parágrafo do
+  enunciado, uma opção, um par, uma palavra do banco) também tem um lugar e
+  um cursor.
 - `caretRect`, `caretAt`, `rangeRects` e `blockAt` respondem por todos eles.
 
 Nada mais se move. Um texto sem esses espaços e parágrafos vazios é
@@ -307,6 +308,90 @@ texto. Assim, um texto sem nenhum espaço digitado depois das suas quebras é
 diagramado da mesma forma com a opção e sem ela. Uma linha entre duas
 quebras que só contém espaços os mostra um a um. (Até o postext 1.108, a
 diagramação para edição descartava esses espaços.)
+
+### Linhas vazias de um poema
+
+Um poema composto verso a verso (`:::verse`) lê cada linha como um verso e
+uma linha em branco como o fim de uma estrofe, então uma linha vazia de um
+poema tem uma forma própria: uma barra invertida sozinha na sua linha. Uma
+única barra invertida no fim de um verso o encerra, como uma quebra forçada
+encerra uma linha de um parágrafo, e não é impressa: `Um\` é o verso `Um`.
+
+```md
+:::verse
+\
+The hour I first believed
+\
+And grace my fears relieved
+
+\
+:::
+```
+
+Esse poema tem duas estrofes: uma linha vazia, um verso, uma linha vazia e
+um verso; depois, uma estrofe de uma só linha vazia.
+
+- A linha vazia é uma linha da sua estrofe sem texto. Mantém o recuo escrito
+  antes da sua barra invertida, `+ \` é uma linha escalonada vazia, e ela
+  não recebe número de linha.
+- O seu cursor fica na sua barra invertida. Depois do texto de um verso que
+  termina em barra invertida, o cursor fica nessa barra, então o que se
+  digita ali dá `x\`, o verso `x`.
+- Uma estrofe cujo último verso termina em barra invertida termina nessa
+  barra.
+- Duas ou mais barras invertidas no fim de um verso são texto, e uma linha
+  em branco ou uma linha de espaços encerra uma estrofe, como antes.
+- O texto é lido do mesmo jeito com `editing` e sem a opção: a impressão
+  também compõe a linha vazia.
+
+Um sistema anfitrião escreve Enter num poema (e Shift + Enter, a mesma
+tecla em verso) como uma quebra de linha no cursor. Vai uma barra invertida
+antes da quebra quando não há texto antes do cursor na sua linha, e outra
+depois quando não há nada depois do cursor na sua linha, nem mesmo uma barra
+invertida que a encerre. O cursor fica depois da quebra de linha.
+
+<table>
+  <thead>
+    <tr>
+      <th>Onde está o cursor</th>
+      <th>O que o anfitrião escreve</th>
+      <th>As linhas que resultam</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>No fim de <code>One</code></td>
+      <td>Uma quebra de linha e <code>{'\\'}</code></td>
+      <td><code>One</code> e uma linha vazia com o cursor</td>
+    </tr>
+    <tr>
+      <td>No fim de <code>{'One\\'}</code>, antes da sua barra</td>
+      <td>Uma quebra de linha</td>
+      <td><code>One</code> e uma linha vazia com o cursor</td>
+    </tr>
+    <tr>
+      <td>No início de <code>Two</code></td>
+      <td><code>{'\\'}</code> e uma quebra de linha</td>
+      <td>Uma linha vazia e <code>Two</code> com o cursor</td>
+    </tr>
+    <tr>
+      <td>Numa linha vazia, antes da sua barra</td>
+      <td><code>{'\\'}</code> e uma quebra de linha</td>
+      <td>Duas linhas vazias, o cursor na segunda</td>
+    </tr>
+    <tr>
+      <td>Dentro de um verso</td>
+      <td>Uma quebra de linha</td>
+      <td>O verso partido em dois</td>
+    </tr>
+  </tbody>
+</table>
+
+Backspace no início de uma linha apaga a quebra de linha antes dela e,
+quando a linha de cima termina em barra invertida, também essa barra. Uma
+estrofe nova de uma só linha vazia é uma linha em branco e `\` depois do
+último verso da estrofe. (Até o postext 1.114, a barra invertida que
+encerrava um verso era impressa, e um poema não tinha linhas vazias.)
 
 ### Títulos que um design pinta
 

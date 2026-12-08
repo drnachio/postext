@@ -41,6 +41,14 @@ function closesWithBackslash(raw: string): boolean {
   return n >= 3 && (n & 1) === 1;
 }
 
+/** Where the single backslash that ends line `raw` stands (#1868), at or
+ *  after `from` (where its text starts): -1 when it ends in none, or in
+ *  two or more, which are text. */
+function endingBackslash(raw: string, from: number): number {
+  const at = raw.trimEnd().length - 1;
+  return at >= from && raw.charCodeAt(at) === 0x5c && raw.charCodeAt(at - 1) !== 0x5c ? at : -1;
+}
+
 export function createVerseParsing(deps: VerseParsingDeps) {
   const {
     markdown, issues, rawLines, lineOffsets, lineEndOffset, inExerciseText, parse, inline, editing
@@ -215,6 +223,14 @@ export function createVerseParsing(deps: VerseParsingDeps) {
    * `keepSpaces` on the fence, a run of two or more spaces inside a line (a
    * caesura) is kept as a fixed space of its width. The first stanza opens
    * on the fence line, the last closes on the closing fence.
+   *
+   * A single backslash that ends a line (#1868) ends it, as a forced break
+   * ends a line of a paragraph, and is not printed; a line that holds only
+   * that backslash is an empty line of the stanza (`VerseLineInfo.empty`),
+   * a line without text and with its place: the backslash's. The line
+   * feed after a line so ended maps to its backslash, where the caret
+   * after the line's text stands, and a stanza whose last line is so
+   * ended ends there. Two or more backslashes are text, as ever.
    */
   const parseVerseLines = (start: number, end: number, attrs: DirectiveAttrs, auto: boolean): { blocks: ContentBlock[]; next: number } => {
     const closed = end < rawLines.length;
@@ -232,10 +248,13 @@ export function createVerseParsing(deps: VerseParsingDeps) {
       }
     }
     if (run.length > 0) groups.push(run);
-    interface Stanza { text: string; spans: ContentBlock['spans']; sourceMap: number[]; lines: VerseLineInfo[]; from: number; to: number }
+    interface Stanza { text: string; spans: ContentBlock['spans']; sourceMap: number[]; lines: VerseLineInfo[]; from: number; to: number; end?: number }
     const stanzas: Stanza[] = [];
     for (const rows of groups) {
       const st: Stanza = { text: '', spans: [], sourceMap: [], lines: [], from: rows[0]!, to: rows[0]! };
+      /** Where the backslash that ends the line before stands (#1868), or
+       *  -1: its line feed ends it. */
+      let lineEnd = -1;
       for (const k of rows) {
         const raw = rawLines[k]!;
         const lineStart = lineOffsets[k]!;
@@ -256,7 +275,9 @@ export function createVerseParsing(deps: VerseParsingDeps) {
           p++;
           while (raw[p] === ' ' || raw[p] === '\t') p++;
         }
-        const bodyEnd = raw.trimEnd().length;
+        // A single backslash that ends the line ends it (#1868).
+        const ended = endingBackslash(raw, p);
+        const bodyEnd = ended >= 0 ? Math.max(p, raw.slice(0, ended).trimEnd().length) : raw.trimEnd().length;
         // The line's pieces of text, and the caesura gaps between them.
         const pieces: { from: number; to: number; gap: boolean }[] = [];
         if (keepSpaces) {
@@ -289,11 +310,19 @@ export function createVerseParsing(deps: VerseParsingDeps) {
           spans.push(...r.spans);
           sourceMap.push(...r.sourceMap);
         }
-        if (text.trim() === '') continue;
-        // The editing layout (#1860): the spaces typed at the line's end
-        // are its text, each with its place; they end the line, which its
-        // line feed breaks, and are no forced break and no markup.
-        if (editing) {
+        // A line without text is no line, unless a backslash ends it: an
+        // empty line (#1868).
+        const empty = text.trim() === '';
+        if (empty && ended < 0) continue;
+        if (empty) {
+          text = '';
+          spans.length = 0;
+          sourceMap.length = 0;
+        } else if (editing) {
+          // The editing layout (#1860): the spaces typed at the line's end
+          // are its text, each with its place; they end the line, which its
+          // line feed (or its backslash, #1868) breaks, and are no forced
+          // break and no markup.
           let typed = bodyEnd;
           while (raw.charCodeAt(typed) === 0x20) typed++;
           if (typed > bodyEnd) {
@@ -303,16 +332,18 @@ export function createVerseParsing(deps: VerseParsingDeps) {
             for (let c = bodyEnd; c < typed; c++) sourceMap.push(lineStart + c);
           }
         }
-        if (st.text !== '') {
+        if (st.lines.length > 0) {
           st.text += '\n';
           st.spans.push({ text: '\n', bold: false, italic: false });
-          st.sourceMap.push(lineStart - 1);
+          st.sourceMap.push(lineEnd >= 0 ? lineEnd : lineStart - 1);
         }
         st.text += text;
         st.spans.push(...spans);
         st.sourceMap.push(...sourceMap);
-        st.lines.push({ indent, ...(stepped ? { stepped: true as const } : {}) });
+        st.lines.push({ indent, ...(stepped ? { stepped: true as const } : {}), ...(empty ? { empty: true as const } : {}) });
         st.to = k;
+        lineEnd = ended >= 0 ? lineStart + ended : -1;
+        st.end = ended >= 0 ? lineEnd : undefined;
       }
       if (st.lines.length > 0) stanzas.push(st);
     }
@@ -329,9 +360,9 @@ export function createVerseParsing(deps: VerseParsingDeps) {
         spans: st.spans,
         verse: { attrs, stanza },
         sourceStart: index === 0 ? lineOffsets[start]! : lineOffsets[st.from]!,
-        sourceEnd: last && closed ? lineEndOffset(end) : lineEndOffset(st.to),
+        sourceEnd: st.end ?? (last && closed ? lineEndOffset(end) : lineEndOffset(st.to)),
         sourceMap: st.sourceMap,
-        ...(editing && / \n| $/.test(st.text) ? { editing: true as const } : {}),
+        ...(editing && (/ \n| $/.test(st.text) || st.lines.some((l) => l.empty)) ? { editing: true as const } : {}),
       };
     });
     return { blocks, next };

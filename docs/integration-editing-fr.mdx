@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Édition sur la page',
   description: 'Écrire sur la page mise en page avec postext-viewer : la mise en page d’édition (PostextContent.editing) et les espaces qu’elle garde, le curseur et ses touches, l’endroit où se tient le curseur, la surface de saisie et l’événement edit, les compositions, le presse-papiers, setPendingSelection, applyEdit et ses échappements, les puces et les banques de mots, un modèle propre à l’hôte, et ce que fait chaque navigateur',
   lang: 'fr',
-  lastUpdated: '2026-12-07',
-  readingTime: '24 min',
+  lastUpdated: '2026-12-08',
+  readingTime: '26 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Cette page s’adresse aux développeurs. Elle explique comment on peut écrire directement sur les pages d’un livre affiché dans un autre programme, comme dans un traitement de texte. On clique sur une page, un trait clignotant montre où l’on se trouve, et ce que l’on tape apparaît à cet endroit. La visionneuse dit au programme ce que la personne a fait, et le programme change sa propre copie du texte. La page explique aussi comment sont traités les espaces, les accents et le presse-papiers, et ce que chaque navigateur web fait différemment.",
@@ -128,9 +128,10 @@ Avec `editing: true` :
   propre, si bien que ses espaces débordent à la fin de sa ligne.
   L’impression les supprime.
 - Un paragraphe vide est une ligne où le curseur peut se poser, de même que
-  la ligne qui suit un saut de ligne forcé en fin de paragraphe. Une partie
-  vide d’un exercice (un paragraphe de son énoncé, une option, une paire, un
-  mot de sa banque) a aussi une place et un curseur.
+  la ligne qui suit un saut de ligne forcé en fin de paragraphe et une ligne
+  vide d’un poème. Une partie vide d’un exercice (un paragraphe de son
+  énoncé, une option, une paire, un mot de sa banque) a aussi une place et un
+  curseur.
 - `caretRect`, `caretAt`, `rangeRects` et `blockAt` en tiennent tous compte.
 
 Rien d’autre ne bouge. Un texte sans ces espaces ni ces paragraphes vides se
@@ -312,6 +313,93 @@ la suivent sont du texte. Un texte sans espace tapée après ses sauts se met
 donc en page de la même façon avec l’option et sans elle. Une ligne entre
 deux sauts qui ne contient que des espaces les montre une par une. (Jusqu’à
 postext 1.108, la mise en page d’édition supprimait ces espaces.)
+
+### Lignes vides d’un poème
+
+Un poème composé vers à vers (`:::verse`) lit chaque ligne comme un vers et
+une ligne blanche comme la fin d’une strophe : une ligne vide d’un poème a
+donc une forme à elle, une barre oblique inverse seule sur sa ligne. Une
+seule barre oblique inverse en fin de vers le termine, comme un saut de ligne
+forcé termine une ligne de paragraphe, et ne s’imprime pas : `Un\` est le
+vers `Un`.
+
+```md
+:::verse
+\
+The hour I first believed
+\
+And grace my fears relieved
+
+\
+:::
+```
+
+Ce poème a deux strophes : une ligne vide, un vers, une ligne vide et un
+vers ; puis une strophe d’une seule ligne vide.
+
+- La ligne vide est une ligne de sa strophe, sans texte. Elle garde le
+  retrait écrit avant sa barre oblique inverse, `+ \` est une ligne en
+  escalier vide, et elle ne prend pas de numéro de ligne.
+- Son curseur se tient à sa barre oblique inverse. Après le texte d’un vers
+  qui finit par une barre oblique inverse, le curseur se tient à cette
+  barre : ce qu’on y tape donne `x\`, le vers `x`.
+- Une strophe dont le dernier vers finit par une barre oblique inverse finit
+  à cette barre.
+- Deux barres obliques inverses ou plus en fin de vers sont du texte, et une
+  ligne blanche ou une ligne d’espaces termine une strophe, comme avant.
+- Le texte se lit de la même façon avec `editing` et sans : l’impression
+  compose aussi la ligne vide.
+
+Un système hôte écrit Entrée dans un poème (et Maj + Entrée, la même touche
+en vers) comme un saut de ligne au curseur. Une barre oblique inverse se
+place avant le saut quand aucun texte ne précède le curseur sur sa ligne, et
+une autre après quand rien du tout ne suit le curseur sur sa ligne, pas même
+une barre oblique inverse qui la termine. Le curseur se place après le saut
+de ligne.
+
+<table>
+  <thead>
+    <tr>
+      <th>Où est le curseur</th>
+      <th>Ce qu’écrit l’hôte</th>
+      <th>Les lignes qui en résultent</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>À la fin de <code>One</code></td>
+      <td>Un saut de ligne et <code>{'\\'}</code></td>
+      <td><code>One</code>, puis une ligne vide avec le curseur</td>
+    </tr>
+    <tr>
+      <td>À la fin de <code>{'One\\'}</code>, avant sa barre</td>
+      <td>Un saut de ligne</td>
+      <td><code>One</code>, puis une ligne vide avec le curseur</td>
+    </tr>
+    <tr>
+      <td>Au début de <code>Two</code></td>
+      <td><code>{'\\'}</code> et un saut de ligne</td>
+      <td>Une ligne vide, puis <code>Two</code> avec le curseur</td>
+    </tr>
+    <tr>
+      <td>Sur une ligne vide, avant sa barre</td>
+      <td><code>{'\\'}</code> et un saut de ligne</td>
+      <td>Deux lignes vides, le curseur sur la seconde</td>
+    </tr>
+    <tr>
+      <td>À l’intérieur d’un vers</td>
+      <td>Un saut de ligne</td>
+      <td>Le vers coupé en deux</td>
+    </tr>
+  </tbody>
+</table>
+
+Retour arrière au début d’une ligne efface le saut de ligne qui la précède
+et, quand la ligne du dessus finit par une barre oblique inverse, cette
+barre aussi. Une nouvelle strophe d’une seule ligne vide est une ligne
+blanche et `\` après le dernier vers de la strophe. (Jusqu’à postext 1.114,
+la barre oblique inverse qui terminait un vers s’imprimait, et un poème
+n’avait pas de ligne vide.)
 
 ### Titres peints par un design
 

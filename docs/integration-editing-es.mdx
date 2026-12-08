@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Editar en la página',
   description: 'Escribir sobre la página maquetada con postext-viewer: la maquetación de edición (PostextContent.editing) y los espacios que conserva, el cursor y sus teclas, dónde queda el cursor, la superficie de entrada y el evento edit, las composiciones, el portapapeles, setPendingSelection, applyEdit con sus escapes, los chips y los bancos de palabras, un modelo propio del sistema y lo que hace cada navegador',
   lang: 'es',
-  lastUpdated: '2026-12-07',
-  readingTime: '24 min',
+  lastUpdated: '2026-12-08',
+  readingTime: '26 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Esta página es para desarrolladores. Explica cómo se puede escribir directamente en las páginas de un libro que se muestran dentro de otro programa, igual que en un procesador de textos. La persona hace clic en una página, una línea que parpadea le indica dónde está y lo que teclea aparece ahí. El visor le dice al programa lo que ha hecho la persona, y el programa cambia su propia copia del texto. La página también explica cómo se tratan los espacios, los acentos y el portapapeles, y qué hace distinto cada navegador.",
@@ -126,9 +126,10 @@ Con `editing: true`:
   sitúa tras él. Un banco coloca sus palabras en un orden propio, así que
   sus espacios cuelgan al final de su línea. Al imprimir se descartan.
 - Un párrafo vacío es una línea en la que puede estar el cursor, y también
-  lo es la línea que sigue a un salto forzado al final de un párrafo. Una
-  parte vacía de un ejercicio (un párrafo de su enunciado, una opción, una
-  pareja, una palabra de su banco) también tiene un lugar y un cursor.
+  lo son la línea que sigue a un salto forzado al final de un párrafo y una
+  línea vacía de un poema. Una parte vacía de un ejercicio (un párrafo de su
+  enunciado, una opción, una pareja, una palabra de su banco) también tiene
+  un lugar y un cursor.
 - `caretRect`, `caretAt`, `rangeRects` y `blockAt` responden por todos
   ellos.
 
@@ -309,6 +310,92 @@ texto sin espacios tecleados tras sus saltos se maqueta igual con la opción
 y sin ella. Una línea entre dos saltos que solo contiene espacios los
 muestra uno a uno. (Hasta postext 1.108 la maquetación de edición descartaba
 estos espacios.)
+
+### Líneas vacías de un poema
+
+Un poema compuesto verso a verso (`:::verse`) lee cada línea como un verso y
+una línea en blanco como el final de una estrofa, así que una línea vacía de
+un poema tiene una forma propia: una barra invertida sola en su línea. Una
+sola barra invertida al final de un verso lo termina, como un salto forzado
+termina una línea de un párrafo, y no se imprime: `Uno\` es el verso `Uno`.
+
+```md
+:::verse
+\
+The hour I first believed
+\
+And grace my fears relieved
+
+\
+:::
+```
+
+Ese poema tiene dos estrofas: una línea vacía, un verso, una línea vacía y
+un verso; después, una estrofa de una sola línea vacía.
+
+- La línea vacía es una línea de su estrofa sin texto. Conserva la sangría
+  escrita antes de su barra invertida, `+ \` es una línea escalonada vacía,
+  y no lleva número de línea.
+- Su cursor está en su barra invertida. Tras el texto de un verso que acaba
+  en una barra invertida, el cursor está en esa barra, así que lo que se
+  teclea allí da `x\`, el verso `x`.
+- Una estrofa cuyo último verso acaba en una barra invertida termina en esa
+  barra.
+- Dos o más barras invertidas al final de un verso son texto, y una línea en
+  blanco o una línea de espacios termina una estrofa, como antes.
+- El texto se lee igual con `editing` que sin la opción: la impresión también
+  compone la línea vacía.
+
+Un sistema anfitrión escribe Intro en un poema (y Mayús + Intro, la misma
+tecla en verso) como un salto de línea en el cursor. Va una barra invertida
+antes del salto cuando no hay texto antes del cursor en su línea, y otra
+después cuando no hay nada en absoluto tras el cursor en su línea, ni
+siquiera una barra invertida que la termine. El cursor queda tras el salto
+de línea.
+
+<table>
+  <thead>
+    <tr>
+      <th>Dónde está el cursor</th>
+      <th>Lo que escribe el anfitrión</th>
+      <th>Las líneas que quedan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Al final de <code>One</code></td>
+      <td>Un salto de línea y <code>{'\\'}</code></td>
+      <td><code>One</code> y una línea vacía con el cursor</td>
+    </tr>
+    <tr>
+      <td>Al final de <code>{'One\\'}</code>, antes de su barra</td>
+      <td>Un salto de línea</td>
+      <td><code>One</code> y una línea vacía con el cursor</td>
+    </tr>
+    <tr>
+      <td>Al principio de <code>Two</code></td>
+      <td><code>{'\\'}</code> y un salto de línea</td>
+      <td>Una línea vacía y <code>Two</code> con el cursor</td>
+    </tr>
+    <tr>
+      <td>En una línea vacía, antes de su barra</td>
+      <td><code>{'\\'}</code> y un salto de línea</td>
+      <td>Dos líneas vacías, el cursor en la segunda</td>
+    </tr>
+    <tr>
+      <td>Dentro de un verso</td>
+      <td>Un salto de línea</td>
+      <td>El verso partido en dos</td>
+    </tr>
+  </tbody>
+</table>
+
+Retroceso al principio de una línea borra el salto de línea que la precede
+y, cuando la línea de arriba acaba en una barra invertida, también esa
+barra. Una estrofa nueva de una sola línea vacía es una línea en blanco y
+`\` tras el último verso de la estrofa. (Hasta postext 1.114, la barra
+invertida que terminaba un verso se imprimía, y un poema no tenía líneas
+vacías).
 
 ### Títulos que pinta un diseño
 
