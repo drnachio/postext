@@ -276,6 +276,18 @@ text. A justified design text keeps them at their natural width, so only
 the word spaces stretch. A Chinese or Japanese title set by the CJK composer
 keeps them as well. Under a dropped capital they stay out.
 
+A title too long for its band, as Backspace at the start of a chapter's
+first paragraph makes it, is set whole, at the size the design gives it:
+every line of it, and a caret on its line at every offset. The band grows
+with the title; a title taller than the page runs on past the page's foot. A
+design text whose `overflow` cuts the title to one line in print
+(`'ellipsis-end'`, `'clip'`) wraps it in its width while editing, and the
+cut is still reported (`designTextTruncated`). A reference (`:ref{…}`) or a
+note's call in the title is one place: the caret stands before its label or
+after it. Print sets the title as before. (Up to postext 1.114 a title that
+held a reference lost its carets, and each of them stood on the band's
+edge.)
+
 ### What the option leaves out
 
 - Table cells. A table is a resource, not text of the chapter's Markdown,

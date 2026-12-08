@@ -287,6 +287,19 @@ largeur naturelle, si bien que seules les espaces entre les mots s’étirent.
 Un titre chinois ou japonais composé par le compositeur CJK les garde aussi.
 Sous une lettrine, elles restent à l’écart.
 
+Un titre trop long pour son bandeau, comme celui que laisse Retour arrière
+au début du premier paragraphe d’un chapitre, est composé en entier, à la
+taille que lui donne le design : toutes ses lignes, avec un curseur sur sa
+ligne à chaque position. Le bandeau grandit avec le titre ; un titre plus
+haut que la page se poursuit au-delà de son pied. Un texte de design dont
+l’`overflow` coupe le titre à une ligne à l’impression (`'ellipsis-end'`,
+`'clip'`) le répartit en lignes à sa largeur pendant l’édition, et la coupe
+reste signalée (`designTextTruncated`). Une référence (`:ref{…}`) ou un
+appel de note du titre est une seule place : le curseur se tient avant son
+libellé ou après. L’impression compose le titre comme avant. (Jusqu’à
+postext 1.114, un titre qui contenait une référence perdait ses curseurs,
+qui se tenaient tous au bord du bandeau.)
+
 ### Ce que l’option laisse de côté
 
 - Les cellules des tableaux. Un tableau est une ressource, pas du texte du

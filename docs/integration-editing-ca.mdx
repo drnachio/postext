@@ -284,6 +284,19 @@ manté a la seva amplada natural, de manera que només s'estiren els espais
 entre paraules. Un títol xinès o japonès compost pel compositor CJK també
 els conserva. Sota una caplletra queden fora.
 
+Un títol massa llarg per a la seva banda, com el que deixa Retrocés al
+principi del primer paràgraf d'un capítol, es compon sencer, a la mida que
+li dona el disseny: totes les seves línies, amb un cursor a la seva línia a
+cada posició. La banda creix amb el títol; un títol més alt que la pàgina
+continua més enllà del seu peu. Un text de disseny amb un `overflow` que
+talla el títol a una línia en la impressió (`'ellipsis-end'`, `'clip'`) el
+reparteix en línies a la seva amplada mentre s'edita, i el tall es continua
+avisant (`designTextTruncated`). Una referència (`:ref{…}`) o una crida de
+nota del títol és un sol lloc: el cursor queda abans de la seva etiqueta o
+després. La impressió compon el títol com abans. (Fins a postext 1.114, un
+títol amb una referència perdia els cursors, i tots quedaven a la vora de la
+banda.)
+
 ### El que l'opció deixa fora
 
 - Les cel·les d'una taula. Una taula és un recurs, no text del Markdown del

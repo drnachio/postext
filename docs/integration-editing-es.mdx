@@ -284,6 +284,19 @@ mantiene con su anchura natural, así que solo se estiran los espacios entre
 palabras. Un título chino o japonés compuesto por el compositor CJK también
 los conserva. Bajo una letra capitular quedan fuera.
 
+Un título demasiado largo para su banda, como el que deja Retroceso al
+principio del primer párrafo de un capítulo, se compone entero, al tamaño
+que le da el diseño: todas sus líneas, con un cursor en su línea en cada
+posición. La banda crece con el título; un título más alto que la página
+sigue más allá de su pie. Un texto de diseño cuyo `overflow` corta el título
+a una línea en la impresión (`'ellipsis-end'`, `'clip'`) lo reparte en
+líneas a su anchura mientras se edita, y el corte se sigue avisando
+(`designTextTruncated`). Una referencia (`:ref{…}`) o una llamada de nota
+del título es un solo sitio: el cursor queda antes de su etiqueta o después.
+La impresión compone el título como antes. (Hasta postext 1.114, un título
+con una referencia perdía sus cursores, y todos quedaban en el borde de la
+banda.)
+
 ### Lo que la opción deja fuera
 
 - Las celdas de las tablas. Una tabla es un recurso, no texto del Markdown

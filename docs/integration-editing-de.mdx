@@ -291,6 +291,19 @@ natürlichen Breite, sodass nur die Wortabstände gedehnt werden. Ein
 chinesischer oder japanischer Titel, den der CJK-Setzer setzt, behält sie
 ebenfalls. Unter einer Initiale bleiben sie draußen.
 
+Ein Titel, der für sein Band zu lang ist, wie ihn die Rücktaste am Anfang
+des ersten Absatzes eines Kapitels hinterlässt, wird ganz gesetzt, in der
+Größe, die das Design ihm gibt: jede seiner Zeilen, mit einem Cursor auf
+seiner Zeile an jeder Stelle. Das Band wächst mit dem Titel; ein Titel, der
+höher ist als die Seite, läuft über ihren Fuß hinaus. Ein Text eines
+Designs, dessen `overflow` den Titel im Druck auf eine Zeile kürzt
+(`'ellipsis-end'`, `'clip'`), bricht ihn beim Bearbeiten in seiner Breite
+um, und die Kürzung wird weiter gemeldet (`designTextTruncated`). Ein
+Verweis (`:ref{…}`) oder ein Fußnotenzeichen im Titel ist eine einzige
+Stelle: Der Cursor steht vor seiner Beschriftung oder dahinter. Der Druck
+setzt den Titel wie bisher. (Bis postext 1.114 verlor ein Titel mit einem
+Verweis seine Cursor, die alle am Rand des Bands standen.)
+
 ### Was die Option auslässt
 
 - Tabellenzellen. Eine Tabelle ist eine Ressource, kein Text des Markdowns

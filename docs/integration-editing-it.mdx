@@ -285,6 +285,19 @@ design giustificato li tiene alla loro larghezza naturale, così si allargano
 solo gli spazi tra le parole. Un titolo cinese o giapponese composto dal
 compositore CJK li conserva anch’esso. Sotto un capolettera restano fuori.
 
+Un titolo troppo lungo per la sua fascia, come quello che lascia Backspace
+all’inizio del primo paragrafo di un capitolo, viene composto intero, alla
+dimensione che gli dà il design: tutte le sue righe, con un cursore sulla
+sua riga in ogni posizione. La fascia cresce con il titolo; un titolo più
+alto della pagina prosegue oltre il suo piede. Un testo di design il cui
+`overflow` taglia il titolo a una riga in stampa (`'ellipsis-end'`,
+`'clip'`) lo distribuisce in righe alla sua larghezza durante la modifica, e
+il taglio viene ancora segnalato (`designTextTruncated`). Un riferimento
+(`:ref{…}`) o un richiamo di nota nel titolo è un solo posto: il cursore sta
+prima della sua etichetta o dopo. La stampa compone il titolo come prima.
+(Fino a postext 1.114 un titolo con un riferimento perdeva i suoi cursori,
+che stavano tutti sul bordo della fascia.)
+
 ### Che cosa lascia fuori l’opzione
 
 - Le celle di una tabella. Una tabella è una risorsa, non testo del Markdown
