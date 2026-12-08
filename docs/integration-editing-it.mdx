@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Modifica sulla pagina',
   description: 'Scrivere sulla pagina impaginata con postext-viewer: l’impaginazione per la modifica (PostextContent.editing) e gli spazi che conserva, il cursore e i suoi tasti, dove sta il cursore, la superficie di input e l’evento edit, le composizioni, gli appunti, setPendingSelection, applyEdit con i suoi escape, i chip e le banche di parole, un modello proprio dell’applicazione ospite, e che cosa fa ogni browser',
   lang: 'it',
-  lastUpdated: '2026-12-07',
-  readingTime: '24 min',
+  lastUpdated: '2026-12-08',
+  readingTime: '26 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Questa pagina è per gli sviluppatori. Spiega come le persone possono scrivere direttamente sulle pagine di un libro mostrato dentro un altro programma, come farebbero in un programma di videoscrittura. Fanno clic su una pagina, una linea che lampeggia mostra dove si trovano e ciò che digitano compare lì. Il visualizzatore dice al programma che cosa ha fatto la persona, e il programma cambia la propria copia del testo. La pagina dice anche come si trattano gli spazi, gli accenti e gli appunti, e che cosa fa di diverso ogni browser.",
@@ -127,8 +127,9 @@ Con `editing: true`:
   e il cursore si ferma dopo di esso. Una banca dispone le sue parole in un
   ordine tutto suo, quindi i suoi spazi sporgono alla fine della sua riga. La
   stampa li elimina.
-- Un paragrafo vuoto è una riga su cui il cursore può stare, e lo è anche la
-  riga dopo un’interruzione forzata alla fine di un paragrafo.
+- Un paragrafo vuoto è una riga su cui il cursore può stare, e lo sono anche
+  la riga dopo un’interruzione forzata alla fine di un paragrafo e una riga
+  vuota di una poesia.
 - `caretRect`, `caretAt`, `rangeRects` e `blockAt` rispondono per tutti
   questi casi.
 
@@ -274,6 +275,92 @@ Così un testo senza spazi digitati dopo le sue interruzioni si impagina allo
 stesso modo con l’opzione e senza. Una riga tra due interruzioni che
 contiene solo spazi li mostra uno per uno. (Fino a postext 1.108
 l’impaginazione per la modifica scartava questi spazi.)
+
+### Righe vuote di una poesia
+
+Una poesia composta verso per verso (`:::verse`) legge ogni riga come un
+verso e una riga bianca come la fine di una strofa, perciò una riga vuota di
+una poesia ha una forma sua: una barra rovesciata da sola sulla sua riga.
+Una sola barra rovesciata alla fine di un verso lo chiude, come
+un’interruzione forzata chiude una riga di un paragrafo, e non si stampa:
+`Uno\` è il verso `Uno`.
+
+```md
+:::verse
+\
+The hour I first believed
+\
+And grace my fears relieved
+
+\
+:::
+```
+
+Quella poesia ha due strofe: una riga vuota, un verso, una riga vuota e un
+verso; poi una strofa di una sola riga vuota.
+
+- La riga vuota è una riga della sua strofa senza testo. Conserva il rientro
+  scritto prima della sua barra rovesciata, `+ \` è una riga a gradino
+  vuota, e non prende numero di riga.
+- Il suo cursore sta sulla sua barra rovesciata. Dopo il testo di un verso
+  che finisce con una barra rovesciata il cursore sta su quella barra, così
+  quel che vi si digita dà `x\`, il verso `x`.
+- Una strofa il cui ultimo verso finisce con una barra rovesciata finisce su
+  quella barra.
+- Due o più barre rovesciate alla fine di un verso sono testo, e una riga
+  bianca o una riga di spazi chiude una strofa, come prima.
+- Il testo si legge allo stesso modo con `editing` e senza: la stampa
+  compone anche la riga vuota.
+
+Un sistema ospite scrive Invio in una poesia (e Maiusc + Invio, lo stesso
+tasto nei versi) come un a capo nel punto del cursore. Una barra rovesciata
+va prima dell’a capo quando nessun testo sta prima del cursore sulla sua
+riga, e un’altra dopo quando dopo il cursore, sulla sua riga, non c’è niente
+del tutto, nemmeno una barra rovesciata che la chiuda. Il cursore va dopo
+l’a capo.
+
+<table>
+  <thead>
+    <tr>
+      <th>Dove sta il cursore</th>
+      <th>Che cosa scrive l’ospite</th>
+      <th>Le righe che ne risultano</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Alla fine di <code>One</code></td>
+      <td>Un a capo e <code>{'\\'}</code></td>
+      <td><code>One</code>, poi una riga vuota con il cursore</td>
+    </tr>
+    <tr>
+      <td>Alla fine di <code>{'One\\'}</code>, prima della sua barra</td>
+      <td>Un a capo</td>
+      <td><code>One</code>, poi una riga vuota con il cursore</td>
+    </tr>
+    <tr>
+      <td>All’inizio di <code>Two</code></td>
+      <td><code>{'\\'}</code> e un a capo</td>
+      <td>Una riga vuota, poi <code>Two</code> con il cursore</td>
+    </tr>
+    <tr>
+      <td>Su una riga vuota, prima della sua barra</td>
+      <td><code>{'\\'}</code> e un a capo</td>
+      <td>Due righe vuote, il cursore sulla seconda</td>
+    </tr>
+    <tr>
+      <td>Dentro un verso</td>
+      <td>Un a capo</td>
+      <td>Il verso diviso in due</td>
+    </tr>
+  </tbody>
+</table>
+
+Backspace all’inizio di una riga cancella l’a capo che la precede e, quando
+la riga sopra finisce con una barra rovesciata, anche quella barra. Una
+nuova strofa di una sola riga vuota è una riga bianca e `\` dopo l’ultimo
+verso della strofa. (Fino a postext 1.114 la barra rovesciata che chiudeva
+un verso veniva stampata, e una poesia non aveva righe vuote.)
 
 ### Titoli dipinti da un design
 

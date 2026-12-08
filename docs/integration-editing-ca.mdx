@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Editar a la pàgina',
   description: "Escriure a la pàgina maquetada amb postext-viewer: la maquetació d'edició (PostextContent.editing) i els espais que conserva, el cursor i les seves tecles, on queda el cursor, la superfície d'entrada i l'esdeveniment edit, les composicions, el porta-retalls, setPendingSelection, applyEdit amb els seus escapaments, els xips i els bancs de paraules, un model propi del sistema, i què fa cada navegador",
   lang: 'ca',
-  lastUpdated: '2026-12-07',
-  readingTime: '24 min',
+  lastUpdated: '2026-12-08',
+  readingTime: '26 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Aquesta pàgina és per a desenvolupadors. Explica com es pot escriure directament a les pàgines d'un llibre que es mostra dins d'un altre programa, com en un processador de textos. La persona fa clic en una pàgina, una ratlla que parpelleja li indica on és, i el que tecleja apareix allà. El visor diu al programa què ha fet la persona, i el programa canvia la seva pròpia còpia del text. La pàgina també explica com es tracten els espais, els accents i el porta-retalls, i què fa diferent cada navegador.",
@@ -127,8 +127,9 @@ Amb `editing: true`:
   després d'ell. Un banc col·loca les paraules en un ordre propi, de manera
   que els seus espais pengen al final de la seva línia. En imprimir es
   descarten.
-- Un paràgraf buit és una línia on el cursor es pot posar, i també ho és la
-  línia que segueix un salt forçat al final d'un paràgraf.
+- Un paràgraf buit és una línia on el cursor es pot posar, i també ho són la
+  línia que segueix un salt forçat al final d'un paràgraf i una línia buida
+  d'un poema.
 - `caretRect`, `caretAt`, `rangeRects` i `blockAt` en donen compte.
 
 No es mou res més. Un text sense aquests espais ni paràgrafs buits es
@@ -273,6 +274,91 @@ un text sense cap espai teclejat després dels seus salts es maqueta igual
 amb l'opció i sense. Una línia entre dos salts que només conté espais els
 mostra un per un. (Fins a postext 1.108 la maquetació d'edició descartava
 aquests espais.)
+
+### Línies buides d'un poema
+
+Un poema compost vers a vers (`:::verse`) llegeix cada línia com un vers i
+una línia en blanc com el final d'una estrofa, de manera que una línia buida
+d'un poema té una forma pròpia: una barra inversa sola a la seva línia. Una
+sola barra inversa al final d'un vers el tanca, com un salt forçat tanca una
+línia d'un paràgraf, i no s'imprimeix: `U\` és el vers `U`.
+
+```md
+:::verse
+\
+The hour I first believed
+\
+And grace my fears relieved
+
+\
+:::
+```
+
+Aquest poema té dues estrofes: una línia buida, un vers, una línia buida i
+un vers; després, una estrofa d'una sola línia buida.
+
+- La línia buida és una línia de la seva estrofa sense text. Conserva el
+  sagnat escrit abans de la barra inversa, `+ \` és una línia esglaonada
+  buida, i no porta número de línia.
+- El seu cursor és a la barra inversa. Després del text d'un vers que acaba
+  en una barra inversa, el cursor és en aquesta barra, de manera que el que
+  s'hi tecleja dona `x\`, el vers `x`.
+- Una estrofa l'últim vers de la qual acaba en una barra inversa acaba en
+  aquesta barra.
+- Dues barres inverses o més al final d'un vers són text, i una línia en
+  blanc o una línia d'espais tanca una estrofa, com abans.
+- El text es llegeix igual amb `editing` que sense l'opció: la impressió
+  també compon la línia buida.
+
+Un sistema amfitrió escriu Retorn en un poema (i Maj + Retorn, la mateixa
+tecla en vers) com un salt de línia al cursor. Hi va una barra inversa abans
+del salt quan no hi ha text abans del cursor a la seva línia, i una altra
+després quan no hi ha res de res després del cursor a la seva línia, ni tan
+sols una barra inversa que la tanqui. El cursor queda després del salt de
+línia.
+
+<table>
+  <thead>
+    <tr>
+      <th>On és el cursor</th>
+      <th>El que escriu l'amfitrió</th>
+      <th>Les línies que en resulten</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Al final de <code>One</code></td>
+      <td>Un salt de línia i <code>{'\\'}</code></td>
+      <td><code>One</code> i una línia buida amb el cursor</td>
+    </tr>
+    <tr>
+      <td>Al final de <code>{'One\\'}</code>, abans de la barra</td>
+      <td>Un salt de línia</td>
+      <td><code>One</code> i una línia buida amb el cursor</td>
+    </tr>
+    <tr>
+      <td>Al començament de <code>Two</code></td>
+      <td><code>{'\\'}</code> i un salt de línia</td>
+      <td>Una línia buida i <code>Two</code> amb el cursor</td>
+    </tr>
+    <tr>
+      <td>En una línia buida, abans de la barra</td>
+      <td><code>{'\\'}</code> i un salt de línia</td>
+      <td>Dues línies buides, el cursor a la segona</td>
+    </tr>
+    <tr>
+      <td>Dins d'un vers</td>
+      <td>Un salt de línia</td>
+      <td>El vers partit en dos</td>
+    </tr>
+  </tbody>
+</table>
+
+Retrocés al començament d'una línia esborra el salt de línia que la precedeix
+i, quan la línia de dalt acaba en una barra inversa, també aquesta barra. Una
+estrofa nova d'una sola línia buida és una línia en blanc i `\` després de
+l'últim vers de l'estrofa. (Fins a postext 1.114, la barra inversa que
+tancava un vers s'imprimia, i un poema no tenia línies buides.)
 
 ### Títols que pinta un disseny
 

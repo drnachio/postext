@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Directivas',
   description: 'Las directivas que empiezan con ::: (contenedores, columnas, papel, saltos de página, numeración, espacio, verso, índice e índice analítico, saltos de línea) y las marcas de las páginas de cómic.',
   lang: 'es',
-  lastUpdated: '2026-10-20',
+  lastUpdated: '2026-12-08',
   readingTime: '38 min',
   order: 27,
   parent: 'document-format',
@@ -538,6 +538,7 @@ doncellas del su rocino.
 - **Estrofas.** El espacio entre dos estrofas es una línea del interlineado del poema; `stanzaSpace=0.5` lo reduce a media línea, y una longitud (`stanzaSpace=6pt`) lo fija exactamente. Sobre la rejilla base, resulta en líneas enteras de la rejilla. Las columnas y las páginas se cortan preferentemente entre estrofas; dentro de una estrofa, según las reglas de viudas y huérfanas, que entonces cuentan las líneas de la estrofa. `keepStanzas=N` mantiene entera cualquier estrofa de N líneas o menos: un haiku lleva `keepStanzas=3`, y una tanka, `keepStanzas=5`.
 - **Posición.** El poema se centra en la medida tomando como referencia su verso más largo, con todos los versos alineados al principio del poema (`align=center`, lo habitual para un poema citado en un texto en prosa); `align=start` lo alinea con el principio de la medida, que es el valor por defecto en el texto vertical. El párrafo que presenta el poema mantiene su última línea junto a los primeros versos.
 - **Versos escalonados.** Un verso escrito como `+ …` empieza donde terminó el de arriba, un espacio más allá, como el verso que se reparten dos personajes en el teatro en verso. Escribe `\+` para un verso que empieza con un signo más.
+- **Líneas vacías.** Una línea que solo tiene una barra invertida (`\`) es una línea vacía de su estrofa: ocupa el sitio de una línea, no lleva número de línea y, en la [maquetación de edición](/es/docs/integration-editing#líneas-vacías-de-un-poema), tiene cursor. Una sola barra invertida al final de un verso lo termina y no se imprime (hasta postext 1.114 se imprimía); dos o más son texto. Una línea en blanco sigue terminando una estrofa.
 - **Cesuras.** Con `keepSpaces` en la apertura, una serie de dos o más espacios dentro de un verso conserva su anchura; sin él, los espacios se reducen a uno como en cualquier párrafo.
 - **Tipo de letra y dirección.** `style` indica un estilo de párrafo, que da la familia, el cuerpo, el interlineado, la `indent` y el espacio encima y debajo del poema. `dir` y `lang` fijan su dirección y su idioma: un poema en alfabeto latino dentro de un libro árabe (`dir=ltr`) se sangra desde su propio lado de inicio. En el texto vertical, cada verso es una columna, sangrada desde la cabeza.
 

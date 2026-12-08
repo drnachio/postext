@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Editing on the page',
   description: 'Writing on the laid-out page with postext-viewer: the editing layout (PostextContent.editing) and the spaces it keeps, the caret and its keys, where the caret stands, the input surface and the edit event, compositions, the clipboard, setPendingSelection, applyEdit with its escapes, chips and word banks, a host model of its own, and what each browser does',
   lang: 'en',
-  lastUpdated: '2026-12-07',
-  readingTime: '24 min',
+  lastUpdated: '2026-12-08',
+  readingTime: '26 min',
   order: 65,
   parent: 'integration',
   plainSummary: "This page is for developers. It explains how people can write straight on the pages of a book shown inside another program, as they would in a word processor. They click on a page, a blinking line shows where they are, and what they type appears there. The viewer tells the program what the person did, and the program changes its own copy of the text. The page also says how spaces, accents and the clipboard are handled and what each web browser does differently.",
@@ -122,8 +122,8 @@ With `editing: true`:
   word bank hangs too, and a caret stands after it. A bank sets its words
   in an order of its own, so its spaces hang at the end of its line. Print
   drops them.
-- An empty paragraph is a line the caret can stand on, and so is the line
-  after a forced break at a paragraph's end.
+- An empty paragraph is a line the caret can stand on, and so are the line
+  after a forced break at a paragraph's end and an empty line of verse.
 - `caretRect`, `caretAt`, `rangeRects` and `blockAt` answer for all of them.
 
 Nothing else moves. A text without those spaces and empty paragraphs lays
@@ -266,6 +266,89 @@ only the spaces past it are text. So a text with no space typed after its
 breaks lays out the same with the option and without it. A line between two
 breaks that holds only spaces shows them one by one. (Up to postext 1.108
 the editing layout dropped these spaces.)
+
+### Empty lines of verse
+
+A poem set line by line (`:::verse`) reads every line as a line of verse and
+a blank line as the end of a stanza, so an empty line of verse has a form of
+its own: a backslash alone on its line. A single backslash that ends a line
+of verse ends it, as a forced break ends a line of a paragraph, and is not
+printed: `One\` is the line `One`.
+
+```md
+:::verse
+\
+The hour I first believed
+\
+And grace my fears relieved
+
+\
+:::
+```
+
+That poem has two stanzas: an empty line, a line, an empty line and a line;
+then a stanza of one empty line.
+
+- The empty line is a line of its stanza with no text. It keeps the indent
+  written before its backslash, `+ \` is an empty stepped line, and it
+  takes no line number.
+- Its caret stands at its backslash. After the text of a line that ends in a
+  backslash the caret stands at that backslash, so text typed there gives
+  `x\`, the line `x`.
+- A stanza whose last line ends in a backslash ends at that backslash.
+- Two or more backslashes at a line's end are text, and a blank line or a
+  line of spaces ends a stanza, as before.
+- The text reads the same with `editing` and without it: print sets the
+  empty line too.
+
+A host writes Enter in a poem (and Shift + Enter, the same key in verse) as
+a line feed at the caret. A backslash goes before the line feed when no text
+stands before the caret on its line, and after it when nothing at all stands
+after the caret on its line, not even a backslash that ends it. The caret
+goes after the line feed.
+
+<table>
+  <thead>
+    <tr>
+      <th>Where the caret is</th>
+      <th>What the host writes</th>
+      <th>The lines after it</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>At the end of <code>One</code></td>
+      <td>A line feed and <code>{'\\'}</code></td>
+      <td><code>One</code>, an empty line with the caret</td>
+    </tr>
+    <tr>
+      <td>At the end of <code>{'One\\'}</code>, before its backslash</td>
+      <td>A line feed</td>
+      <td><code>One</code>, an empty line with the caret</td>
+    </tr>
+    <tr>
+      <td>At the start of <code>Two</code></td>
+      <td><code>{'\\'}</code> and a line feed</td>
+      <td>An empty line, <code>Two</code> with the caret</td>
+    </tr>
+    <tr>
+      <td>On an empty line, before its backslash</td>
+      <td><code>{'\\'}</code> and a line feed</td>
+      <td>Two empty lines, the caret on the second</td>
+    </tr>
+    <tr>
+      <td>Inside a line</td>
+      <td>A line feed</td>
+      <td>The line in two</td>
+    </tr>
+  </tbody>
+</table>
+
+Backspace at the start of a line deletes the line feed before it and, when
+the line above ends in a backslash, that backslash too. A new stanza of one
+empty line is a blank line and `\` after the stanza's last line. (Up to
+postext 1.114 a backslash that ended a line of verse was printed, and a poem
+had no empty line.)
 
 ### Titles a design paints
 
