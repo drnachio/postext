@@ -123,7 +123,9 @@ With `editing: true`:
   in an order of its own, so its spaces hang at the end of its line. Print
   drops them.
 - An empty paragraph is a line the caret can stand on, and so is the line
-  after a forced break at a paragraph's end.
+  after a forced break at a paragraph's end. An empty part of an exercise
+  (a paragraph of its statement, an option, a pair, a word of its bank) has
+  a place and a caret too.
 - `caretRect`, `caretAt`, `rangeRects` and `blockAt` answer for all of them.
 
 Nothing else moves. A text without those spaces and empty paragraphs lays
@@ -171,6 +173,38 @@ A list item with no text (`- ` and nothing after it) is laid out with its
 marker and an empty line. Blank lines between items stay item separators: a
 list holds no empty paragraphs. A quotation line with no text (`>`) is an
 empty line of the quotation.
+
+### Empty parts of an exercise
+
+Enter inside an exercise leaves an empty part where the next words are
+typed. With `editing: true` each one is set in its place, and its offset
+(where its words go) has a caret of its own, on a later line or chip than
+the end of the part before it:
+
+- **A paragraph of the statement.** An empty paragraph after the statement
+  (2N + 1 blank lines, as in running text) is a line of the statement, in
+  the statement's paragraph style.
+- **An option** with no text (`- [ ] `) keeps its line, and its caret
+  stands where its text starts, after its box and its letter. So does an
+  empty statement of a true or false exercise and an empty item to order.
+- **A pair to join.** An item with no text among the pairs (`- `) is an
+  empty pair, set in its place among them, drawn or in rows; its caret
+  stands where its left side's text starts. An item with no arrow yet
+  (`- PDF`) is a pair whose right side is empty, so the words typed there
+  stay where they are. A side with no words (`- -> `, `- PDF ->`,
+  `- -> The printer`) keeps its place in its column, with its caret where
+  its words start. A pair whose left side is empty keeps its row too, which
+  print gives to none: there its right side is a distractor.
+- **A word of the bank** with nothing written (`::bank[margin |  | column]`,
+  `::bank[margin | column | ]`) is an empty chip after the word written
+  before it, or the first chip when no word is written before it, with its
+  caret inside. Its offset is past the space after the bar before it, or
+  right after that bar when no space follows it.
+
+Print is as before and gives none of them a place: an empty word of a bank
+and an item with no text among the pairs are left out. A key that writes or
+removes one of them is laid out by a build of the whole chapter, as any key
+in an exercise is.
 
 ### Spaces where a block begins
 
@@ -400,7 +434,8 @@ These rules hold in print and in the editing layout:
   options, a blank) has no stop, and what an exercise draws from its words
   (the grid of a crossword or a word search, an operation set in columns)
   is no place for a caret. The caret before the first letter of a word in a
-  bank stands at that letter, inside the box.
+  bank stands at that letter, inside the box. An empty part has one stop,
+  where its words start.
 - **An offset inside the marks a box is written with** (the line that opens
   an exercise, the arrow of a pair, the bar of a bank, a closing `:::`) has
   no character on the page. `caretRect` answers the nearer of the end of

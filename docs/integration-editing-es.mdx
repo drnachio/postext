@@ -126,7 +126,9 @@ Con `editing: true`:
   sitúa tras él. Un banco coloca sus palabras en un orden propio, así que
   sus espacios cuelgan al final de su línea. Al imprimir se descartan.
 - Un párrafo vacío es una línea en la que puede estar el cursor, y también
-  lo es la línea que sigue a un salto forzado al final de un párrafo.
+  lo es la línea que sigue a un salto forzado al final de un párrafo. Una
+  parte vacía de un ejercicio (un párrafo de su enunciado, una opción, una
+  pareja, una palabra de su banco) también tiene un lugar y un cursor.
 - `caretRect`, `caretAt`, `rangeRects` y `blockAt` responden por todos
   ellos.
 
@@ -176,6 +178,40 @@ Un elemento de lista sin texto (`- ` y nada detrás) se maqueta con su
 marcador y una línea vacía. Las líneas en blanco entre elementos siguen
 siendo separadores de elementos: una lista no contiene párrafos vacíos. Una
 línea de cita sin texto (`>`) es una línea vacía de la cita.
+
+### Partes vacías de un ejercicio
+
+Intro dentro de un ejercicio deja una parte vacía donde se teclean las
+palabras siguientes. Con `editing: true` cada una se maqueta en su lugar, y su
+posición (donde van sus palabras) tiene un cursor propio, en una línea o un
+chip posterior al final de la parte anterior:
+
+- **Un párrafo del enunciado.** Un párrafo vacío tras el enunciado (2N + 1
+  líneas en blanco, como en el texto corrido) es una línea del enunciado, con
+  el estilo de párrafo del enunciado.
+- **Una opción** sin texto (`- [ ] `) conserva su línea, y su cursor queda
+  donde empieza su texto, tras su casilla y su letra. Lo mismo vale para un
+  enunciado vacío de un ejercicio de verdadero o falso y para un elemento
+  vacío que ordenar.
+- **Una pareja que unir.** Un elemento sin texto entre las parejas (`- `) es
+  una pareja vacía, maquetada en su lugar entre ellas, dibujada o en filas; su
+  cursor queda donde empieza el texto de su lado izquierdo. Un elemento aún
+  sin flecha (`- PDF`) es una pareja cuyo lado derecho está vacío, así que las
+  palabras tecleadas ahí se quedan donde están. Un lado sin palabras (`- -> `,
+  `- PDF ->`, `- -> The printer`) conserva su lugar en su columna, con su
+  cursor donde empiezan sus palabras. Una pareja cuyo lado izquierdo está
+  vacío conserva también su fila, que la impresión no da a nadie: allí su lado
+  derecho es un distractor.
+- **Una palabra del banco** sin nada escrito (`::bank[margin |  | column]`,
+  `::bank[margin | column | ]`) es un chip vacío tras la palabra escrita antes
+  que ella, o el primer chip cuando no hay ninguna palabra escrita antes, con
+  su cursor dentro. Su posición está tras el espacio que sigue a la barra
+  anterior, o justo después de esa barra cuando no la sigue ningún espacio.
+
+La impresión queda como antes y no da lugar a ninguna de ellas: una palabra
+vacía de un banco y un elemento sin texto entre las parejas se omiten. Una
+tecla que escribe o quita una de ellas se maqueta con una compilación del
+capítulo entero, como cualquier tecla en un ejercicio.
 
 ### Espacios donde empieza un bloque
 
@@ -415,7 +451,8 @@ imprenta y en la maquetación de edición:
   que un ejercicio dibuja a partir de sus palabras (la cuadrícula de un
   crucigrama o de una sopa de letras, una operación puesta en columnas) no
   es lugar para un cursor. El cursor anterior a la primera letra de una
-  palabra de un banco queda en esa letra, dentro de la caja.
+  palabra de un banco queda en esa letra, dentro de la caja. Una parte vacía
+  tiene una parada, donde empiezan sus palabras.
 - **Una posición dentro de las marcas con que se escribe una caja** (la
   línea que abre un ejercicio, la flecha de una pareja, la barra de un
   banco, un `:::` de cierre) no tiene carácter en la página. `caretRect`
