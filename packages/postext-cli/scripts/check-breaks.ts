@@ -39,6 +39,7 @@
 
 import type { VDTDocument } from 'postext';
 import { Options } from '../src/args';
+import { prepareEngines } from '../src/layout';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
 
@@ -300,6 +301,8 @@ async function checkBook(path: string): Promise<boolean> {
   const opts = new Options(locale ? { locale } : {});
   const reporter = new Reporter('quiet', true);
   const { book } = await openBook({ command: 'check', inputs: [path], opts, reporter });
+  // The maths, music and citation engines the text needs, as a build loads them.
+  await prepareEngines(book.chapters.map((c) => c.markdown), book, reporter);
   const down: 1 | -1 = book.config.layout?.writingMode === 'vertical-rl' ? -1 : 1;
   const totals = { end: tally(), middle: tally() };
   let told = 0;
