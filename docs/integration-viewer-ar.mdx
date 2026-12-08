@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'عارض الصفحات',
   description: 'دليل postext-viewer: createViewer في صفحة النظام المضيف، وتحديد حجمه في تخطيط النظام المضيف، ونافذة الرسم وذاكرتها، والخيارات والأحداث الرئيسية، والإخراج الجديد بـsetDocument، والصفحات المتقابلة، والتحديد بيد النظام المضيف، وطبقات النظام المضيف، ولوحة المفاتيح وقارئات الشاشة، والأنماط، ومكوّن React وأطر العمل الأخرى',
   lang: 'ar',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '13 دقيقة',
   order: 62,
   parent: 'integration',
@@ -150,7 +150,7 @@ Canvas ما يكلّفه فصل من 6 صفحات.
   [المظهر](#المظهر)).
 
 معظم الخيارات تتغيّر على عارض حيّ بـ`viewer.setOptions(options)`، التي لا تعيد إلا
-ما يحتاجه التغيير: `render` و`paintPage` يعيدان رسم الصفحات، و`trim` و`gap`
+ما يحتاجه التغيير: `render` و`paintPage` و`paintsPage` تعيد رسم الصفحات، و`trim` و`gap`
 و`minZoom` و`maxZoom` و`spread` تعيد ترتيب الصفحات وتُبقي الموضع الظاهر،
 و`geometry` و`marks` يعيدان وضع العلامات والتحديد. والخيار المعطى بالقيمة التي
 له أصلًا لا يفعل شيئًا، و`render` و`labels` و`geometry` و`marks` تُقارَن

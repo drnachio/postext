@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '页面查看器',
   description: 'postext-viewer使用指南：在宿主页面中调用createViewer，在宿主系统的布局中确定它的尺寸，绘制窗口及其内存，主要的选项和事件，用setDocument显示新的排版结果，对页，由宿主系统掌管的选区，宿主系统的图层，键盘与读屏软件，样式，React组件和其他框架',
   lang: 'zh',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '13分钟',
   order: 62,
   parent: 'integration',
@@ -99,7 +99,7 @@ viewer.on('select', ({ range, text }) => {
 - `render`、`marks`和`geometry`：传给`renderPageToCanvas`、`layoutAnnotations`和几何调用的选项。`geometry: { ownChapter }`用于书中某一章，这一章的页面上有前后各章的文字（见[书的各章](/zh/docs/integration-books#书的各章)）。
 - `injectStyles`和`nonce`：样式表怎样进入页面（见[外观](#外观)）。
 
-大多数选项可以用`viewer.setOptions(options)`在正在运行的查看器上修改，它只重做这次修改需要的部分：`render`和`paintPage`重新绘制页面，`trim`、`gap`、`minZoom`、`maxZoom`和`spread`重新排布页面并保持眼前的位置，`geometry`和`marks`重新排布标记和选区。给出的值与现有值相同的选项不起作用；`render`、`labels`、`geometry`和`marks`按内容比较，所以宿主系统每次都可以传入新对象。文档、Markdown、标记、缩放和图层有各自的方法（`setDocument`、`setMarkdown`、`setAnnotations`、`setZoom`、`addLayer`）。`inputSurface`、`injectStyles`和`nonce`只在创建查看器时读取一次。
+大多数选项可以用`viewer.setOptions(options)`在正在运行的查看器上修改，它只重做这次修改需要的部分：`render`、`paintPage`和`paintsPage`重新绘制页面，`trim`、`gap`、`minZoom`、`maxZoom`和`spread`重新排布页面并保持眼前的位置，`geometry`和`marks`重新排布标记和选区。给出的值与现有值相同的选项不起作用；`render`、`labels`、`geometry`和`marks`按内容比较，所以宿主系统每次都可以传入新对象。文档、Markdown、标记、缩放和图层有各自的方法（`setDocument`、`setMarkdown`、`setAnnotations`、`setZoom`、`addLayer`）。`inputSurface`、`injectStyles`和`nonce`只在创建查看器时读取一次。
 
 [参考](/zh/docs/integration-viewer-reference#选项)给出了每个选项的类型、默认值，以及`setOptions`是否接受它。
 

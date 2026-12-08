@@ -49,6 +49,7 @@ describe('setOptions', () => {
       maxZoom: only('layout'),
       render: only('pages'),
       paintPage: only('pages'),
+      paintsPage: only('pages'),
       overscan: only('window'),
       pageAttributes: only('labels'),
       landmark: only('labels'),

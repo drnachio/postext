@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Référence de la visionneuse',
   description: 'La référence complète de postext-viewer 0.10.0 : chaque option de createViewer avec son type, sa valeur par défaut et si setOptions la change, chaque événement et son contenu, chaque méthode et propriété, ViewerLayer et LayerPageInfo, les étiquettes avec DEFAULT_LABELS, les propriétés personnalisées et les classes CSS, les props React, l’éditeur de pages, postext-viewer/markdown, createHistory et les types exportés',
   lang: 'fr',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '28 min',
   order: 63,
   parent: 'integration',
@@ -255,7 +255,14 @@ qu’elle a déjà ne fait rien.
       <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
       <td><code>renderPageToCanvas</code></td>
       <td>oui</td>
-      <td>Le peintre de page propre à l’hôte. Une nouvelle fonction repeint les pages.</td>
+      <td>Le peintre de page propre à l’hôte. Une nouvelle fonction repeint les pages. Une page qu’il peint est peinte entière à chaque changement, et aucun déplacement ne copie depuis elle ni sur elle (voir <code>paintsPage</code>).</td>
+    </tr>
+    <tr>
+      <td><code>paintsPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument) =&gt; boolean</code></td>
+      <td>toutes les pages</td>
+      <td>oui</td>
+      <td>Quelles pages <code>paintPage</code> peint : <code>true</code> pour une page que l’hôte peint lui-même, <code>false</code> pour une page qu’il laisse à la visionneuse, qui la peint comme sans peintre de l’hôte (après une touche, par zones et déplacements). Demandé chaque fois qu’une page est peinte, et jamais sans <code>paintPage</code>. Une nouvelle fonction repeint les pages.</td>
     </tr>
     <tr>
       <td><code>pageAttributes</code></td>

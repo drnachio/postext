@@ -25,6 +25,9 @@ export interface PageView {
   /** Areas copied by whole pixels from a place a fraction of a pixel off
    *  (#1848), painted again once the frame of the key is on the screen. */
   refine: BoundingBox[] | null;
+  /** The painting is the host's (`paintPage`, #1854): never made over by
+   *  areas, and no move copies from it. */
+  byHost: boolean;
   /** Counts the contents this box has shown (`LayerPageInfo.revision`). */
   revision: number;
   /** The box as last written to the element's style. */

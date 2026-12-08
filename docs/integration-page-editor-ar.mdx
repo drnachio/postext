@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'محرّر الصفحة',
   description: 'محرّر الصفحة في postext-viewer للأنظمة المضيفة التي تحفظ Markdown: createPageEditor بخياراته وأحداثه ودواله، ومكوّن React المسمّى PageEditor، وسجلّ التراجع (createHistory، groupOf)، والمفاتيح المُخرَجة مسبقًا (createLayoutAhead، ahead، مناطق الرسم في setDocument)، والحفظ عند change والكتابة في الصفحة عند layout، وفصول الكتاب، وأزمنة مقيسة',
   lang: 'ar',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '18 دقيقة',
   order: 66,
   parent: 'integration',
@@ -576,6 +576,21 @@ viewer.on('caretchange', ({ source }) => {
 `renderPageToCanvas` و`regions`: المناطق المنسوخة بانزياح جزء من بكسل، مع
 المناطق المجاورة لها. والرسّام الذي لا ينسخ يرسم المنطقة التي
 تحمل `from` كأي منطقة أخرى.
+
+والنظام المضيف الذي يرسم بعض الصفحات بنفسه، كصفحة مقطوعة بالقالب تُظهر
+ثقوبها صفحاتٍ من فصول أخرى، يحتفظ بهذا في الصفحات الأخرى: يرسم `paintPage`
+الصفحات التي يجيب عنها `paintsPage(page, doc)` بـ`true`، ويرسم العارض الباقي
+كما لو لم يكن للنظام المضيف رسّام، بالمناطق والإزاحات. والصفحة التي يرسمها
+النظام المضيف تُرسم كاملة، ولا تنسخ أي إزاحة منها ولا إليها. ومن دون
+`paintsPage` يرسم النظام المضيف كل الصفحات، كلًّا منها كاملة.
+
+```js
+createViewer(element, {
+  document,
+  paintPage: paintWithOtherChapters,
+  paintsPage: (page) => !!page.dieCut?.holes.length,
+});
+```
 
 والنظام المضيف صاحب دورة العمل الخاصة يستعمل القطع نفسها:
 

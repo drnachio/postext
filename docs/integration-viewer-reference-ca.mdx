@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Referència del visor',
   description: "La referència completa de postext-viewer 0.10.0: cada opció de createViewer amb el seu tipus, el valor per defecte i si setOptions la canvia, cada esdeveniment i el que porta, cada mètode i propietat, ViewerLayer i LayerPageInfo, les etiquetes amb DEFAULT_LABELS, les propietats personalitzades i les classes CSS, les props de React, l'editor de pàgines, postext-viewer/markdown, createHistory i els tipus exportats",
   lang: 'ca',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '28 min',
   order: 63,
   parent: 'integration',
@@ -253,7 +253,14 @@ una opció que es dona amb el valor que ja té no fa res.
       <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
       <td><code>renderPageToCanvas</code></td>
       <td>sí</td>
-      <td>El pintor propi del sistema per a una pàgina. Una funció nova torna a pintar les pàgines.</td>
+      <td>El pintor propi del sistema per a una pàgina. Una funció nova torna a pintar les pàgines. Una pàgina que pinta es pinta sencera cada vegada que canvia, i cap moviment no copia d'ella ni sobre ella (vegeu <code>paintsPage</code>).</td>
+    </tr>
+    <tr>
+      <td><code>paintsPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument) =&gt; boolean</code></td>
+      <td>totes les pàgines</td>
+      <td>sí</td>
+      <td>Quines pàgines pinta <code>paintPage</code>: <code>true</code> per a una pàgina que el sistema pinta pel seu compte, <code>false</code> per a una que deixa al visor, que la pinta com si no hi hagués pintor del sistema (després d'una tecla, per àrees i moviments). Es pregunta cada vegada que es pinta una pàgina, i mai sense <code>paintPage</code>. Una funció nova torna a pintar les pàgines.</td>
     </tr>
     <tr>
       <td><code>pageAttributes</code></td>
