@@ -136,7 +136,7 @@ export function createHeadingLines(deps: HeadingLinesDeps) {
         ...(attrSources ? { attrSources } : {}),
         ...(titleBreaks.length > 0 ? { titleBreaks } : {}),
         ...(headingSlot ? { slot: headingSlot } : {}),
-        ...(editing && (keepsSpaces(mapping.text) || mapping.text.includes(`${BREAK_PLACEHOLDER} `)) ? { editing: true as const } : {}),
+        ...(editing && (keepsSpaces(mapping.text) || mapping.text.includes(BREAK_PLACEHOLDER)) ? { editing: true as const } : {}),
         sourceStart: srcStart,
         sourceEnd: srcEnd,
         sourceMap: mapping.sourceMap,

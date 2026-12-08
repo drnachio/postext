@@ -313,6 +313,31 @@ stesso modo con l’opzione e senza. Una riga tra due interruzioni che
 contiene solo spazi li mostra uno per uno. (Fino a postext 1.108
 l’impaginazione per la modifica scartava questi spazi.)
 
+### Righe che apre un’interruzione forzata
+
+Con l’opzione, ogni interruzione forzata ha la sua riga: in un paragrafo,
+una citazione, una voce di elenco, un titolo composto nel testo, un titolo
+dipinto da un design (compresa la fascia con cui si apre un capitolo) e, in
+un esercizio, la sua consegna, le sue opzioni, le sue affermazioni vero o
+falso e i due lati di una coppia da collegare. In mezzo a un testo, le
+parole dopo l’interruzione cominciano la riga seguente. Alla fine,
+l’interruzione apre una riga vuota e il cursore che la segue sta lì. Ciò che
+l’impaginazione scrive dopo il testo (le caselle di un’affermazione, le
+opzioni seguenti di una fila) passa con essa su quella riga.
+
+- Un titolo composto nel testo spezza la sua riga a `\\`. In stampa lì
+  resta uno spazio.
+- Un riferimento, un richiamo di nota o una citazione che chiude il testo
+  prima di un’interruzione lascia l’interruzione dopo di sé.
+- Gli spazi digitati prima di un’interruzione sporgono oltre la riga, come
+  alla fine di un paragrafo, così la riga non va a capo su di essi. In una
+  coppia disegnata da un riquadro vanno con l’interruzione, come in un
+  titolo.
+- Le parole di un esercizio che le mette in un ordine suo o in una griglia
+  (pezzi mescolati, parole da cercare, le soluzioni di un cruciverba) non
+  hanno una riga per un’interruzione, né ce l’ha il verso, che compone ogni
+  riga così come è scritta.
+
 ### Righe vuote di una poesia
 
 Una poesia composta verso per verso (`:::verse`) legge ogni riga come un

@@ -27,6 +27,10 @@
 // feed before one), which leaves an empty line, two letters typed on that
 // line, taken back, and the join that takes the empty line away again.
 //
+// With `--editing`, after the join, a forced break (`\` and a line feed,
+// as Shift+Enter writes it) goes in at the place and at the end of its
+// line, each taken back again (#1867), counted with Enter and the joins.
+//
 // With `--editing`, every chapter whose title an opener band paints also
 // takes the keys that make the title long and short again (#1864, see
 // `titleJoins.ts`): Backspace at the start of its first paragraph and
@@ -110,8 +114,10 @@ function difference(a: unknown, b: unknown, at = ''): string | undefined {
 const shapeOf = (doc: VDTDocument): string => doc.blocks.map((b) => `${b.type}:${b.pageIndex}:${b.columnIndex}:${b.lines.length}:${Math.round(b.bbox.y)}:${Math.round(b.bbox.height)}`).join('|');
 
 /** The keys typed at one place: three letters, a space (a comma where
- *  the script has no spaces), a letter, then two of them taken back. */
-function* keysAt(place: number, cjk: boolean): Generator<{ start: number; end: number; text: string }> {
+ *  the script has no spaces), a letter, then two of them taken back.
+ *  Under `--editing`, after Enter and the join, Shift+Enter there and at
+ *  `lineEnd` (the end of the place's line), each taken back (#1867). */
+function* keysAt(place: number, cjk: boolean, lineEnd: number): Generator<{ start: number; end: number; text: string }> {
   let at = place;
   for (const text of cjk ? ['\u7684', '\u4e86', '\u5728', '\uff0c', '\u662f'] : ['x', 'y', 'z', ' ', 'q']) {
     yield { start: at, end: at, text };
@@ -124,6 +130,12 @@ function* keysAt(place: number, cjk: boolean): Generator<{ start: number; end: n
   // Enter, and the Backspace that joins the two paragraphs again (#1843).
   yield { start: at, end: at, text: '\n\n' };
   yield { start: at, end: at + 2, text: '' };
+  if (!editing) return;
+  // A forced break as a host writes it in a paragraph: `\` and a line feed.
+  for (const brk of [at, lineEnd + (at - place)]) {
+    yield { start: brk, end: brk, text: '\\\n' };
+    yield { start: brk, end: brk + 2, text: '' };
+  }
 }
 
 /** The keys typed at a line of verse (#1868): Enter, which leaves an
@@ -217,12 +229,16 @@ async function checkBook(path: string): Promise<boolean> {
     // A script written without spaces: the keys are its own characters.
     const cjk = (markdown.match(/[\u3400-\u9fff\u3040-\u30ff]/g)?.length ?? 0) > markdown.length / 4;
     const starts: number[] = [];
+    const ends = new Map<number, number>();
     let offset = 0;
     const body = lines[0] === '---' ? lines.indexOf('---', 1) + 1 : 0;
     lines.forEach((line, i) => {
       if (i >= body && PARAGRAPH_LINE.test(line) && line.length > (cjk ? 12 : 40)) {
         const space = cjk ? Math.floor(line.length / 2) : line.indexOf(' ', Math.floor(line.length / 2));
-        if (space > 0 && (!cjk || /^[\u3400-\u9fff\u3040-\u30ff]{2}$/.test(line.slice(space - 1, space + 1)))) starts.push(offset + space);
+        if (space > 0 && (!cjk || /^[\u3400-\u9fff\u3040-\u30ff]{2}$/.test(line.slice(space - 1, space + 1)))) {
+          starts.push(offset + space);
+          ends.set(offset + space, offset + line.trimEnd().length);
+        }
       }
       offset += line.length + 1;
     });
@@ -244,7 +260,7 @@ async function checkBook(path: string): Promise<boolean> {
       const chained = n % 2 === 1;
       let k = 0;
       let last: VDTDocument | undefined;
-      for (const edit of verseOnly ? verseKeysAt(place, atStart.has(place)) : keysAt(place, cjk)) {
+      for (const edit of verseOnly ? verseKeysAt(place, atStart.has(place)) : keysAt(place, cjk, ends.get(place) ?? place)) {
         keys++;
         const broke = breaks(markdown, edit);
         // Idle after the layout before: the caret's paragraph readied.

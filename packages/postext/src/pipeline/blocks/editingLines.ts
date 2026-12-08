@@ -107,31 +107,50 @@ export function withEmptyLineFills(block: ContentBlock): ContentBlock {
   const starts = emptyLineStarts(block.text);
   if (starts.length === 0) return block;
   const fill: InlineSpan = { text: FILL, bold: false, italic: false, inserted: true };
+  // Each placeholder after a break is named by the break's rank: the
+  // spans are walked by their own text, and one set whole (a reference, a
+  // citation) holds other characters than the block's text does at its
+  // place, so an offset of the text would drift inside them (#1867).
+  const afterBreak = new Set<number>();
+  let leading = false;
+  for (const at of starts) {
+    if (at === 0) leading = true;
+    else afterBreak.add(breaksBefore(block.text, at));
+  }
   const spans: InlineSpan[] = [];
-  let next = 0;
-  let offset = 0;
+  let rank = 0;
+  let placed = 0;
   for (const span of block.spans) {
     if (span.inserted) {
       spans.push(span);
       continue;
     }
-    const end = offset + span.text.length;
-    let from = 0;
-    // A placeholder at a span's end goes before the span after it, or
-    // after the text's last.
-    while (next < starts.length && starts[next]! < end) {
-      const cut = starts[next]! - offset;
-      if (cut > from) spans.push(sliceSpan(span, from, cut));
+    if (leading) {
       spans.push(fill);
-      from = cut;
-      next++;
+      leading = false;
+      placed++;
     }
-    if (from > 0) spans.push(sliceSpan(span, from, span.text.length));
-    else if (span.text.length > 0) spans.push(span);
-    offset = end;
+    let from = 0;
+    for (let k = span.text.indexOf(BREAK_PLACEHOLDER); k !== -1; k = span.text.indexOf(BREAK_PLACEHOLDER, k + 1)) {
+      if (!afterBreak.has(++rank)) continue;
+      spans.push(sliceSpan(span, from, k + 1), fill);
+      from = k + 1;
+      placed++;
+    }
+    if (from > 0) {
+      if (from < span.text.length) spans.push(sliceSpan(span, from, span.text.length));
+    } else if (span.text.length > 0) spans.push(span);
   }
-  while (next++ < starts.length) spans.push(fill);
+  // A placeholder no span's text took goes after the text's last.
+  while (placed++ < starts.length) spans.push(fill);
   return { ...block, spans };
+}
+
+/** How many forced breaks `text` holds before `at`. */
+function breaksBefore(text: string, at: number): number {
+  let n = 0;
+  for (let i = text.indexOf(BREAK_PLACEHOLDER); i !== -1 && i < at; i = text.indexOf(BREAK_PLACEHOLDER, i + 1)) n++;
+  return n;
 }
 
 /** `block` with the `count` spaces its text opens with, and the `broken`
@@ -196,7 +215,63 @@ export function editingMeasure(block: ContentBlock): { block: ContentBlock; form
     const spans = withoutEndSpaces(opened.spans, text.length - end);
     if (spans) return { block: { ...opened, text: opened.text.slice(0, end), spans }, formatted: false, opening, broken };
   }
-  return { block: withEmptyLineFills(opened), formatted: true, opening, broken };
+  return { block: withEmptyLineFills(withoutSpacesBeforeBreaks(opened)), formatted: true, opening, broken };
+}
+
+/** The spaces right before a forced break, in `text`: the indices. */
+function spacesBeforeBreaks(text: string): Set<number> {
+  const gone = new Set<number>();
+  for (let i = text.indexOf(BREAK_PLACEHOLDER); i !== -1; i = text.indexOf(BREAK_PLACEHOLDER, i + 1)) {
+    for (let k = i - 1; k >= 0 && text.charCodeAt(k) === SPACE; k--) gone.add(k);
+  }
+  return gone;
+}
+
+/** `span` without the characters at `gone` (indices of its text), its
+ *  links moved with the text. */
+function withoutChars(span: InlineSpan, gone: ReadonlySet<number>): InlineSpan {
+  const before = (at: number): number => {
+    let n = 0;
+    for (const k of gone) if (k < at) n++;
+    return n;
+  };
+  const text = [...span.text].filter((_, k) => !gone.has(k)).join('');
+  const part: InlineSpan = { ...span, text };
+  if (span.links) part.links = span.links.map((l) => ({ ...l, start: l.start - before(l.start), end: l.end - before(l.end) }));
+  return part;
+}
+
+/**
+ * `block` without the spaces typed right before each forced break (#1867):
+ * the break takes them, and they hang past the end of the line it ends
+ * (`stampHangingSpaces`, read from the block's own text). Measured with
+ * them, a line that the spaces make too wide breaks at the space instead,
+ * and the forced break then opens a line with nothing on it. The lines'
+ * places are read against the block's own text, which keeps them. The
+ * spans are walked by their own text (a reference holds other
+ * characters than the block's text does at its place), from the last: a
+ * span may end in the spaces before a break the next one opens with.
+ */
+export function withoutSpacesBeforeBreaks(block: ContentBlock): ContentBlock {
+  const gone = spacesBeforeBreaks(block.text);
+  if (gone.size === 0) return block;
+  const text = [...block.text].filter((_, k) => !gone.has(k)).join('');
+  const sourceMap = block.sourceMap.length === block.text.length ? block.sourceMap.filter((_, k) => !gone.has(k)) : block.sourceMap;
+  const spans = [...block.spans];
+  let taking = false;
+  for (let s = spans.length - 1; s >= 0; s--) {
+    const span = spans[s]!;
+    if (span.inserted) continue;
+    const drop = new Set<number>();
+    for (let k = span.text.length - 1; k >= 0; k--) {
+      const c = span.text.charCodeAt(k);
+      if (span.text[k] === BREAK_PLACEHOLDER) taking = true;
+      else if (taking && c === SPACE) drop.add(k);
+      else taking = false;
+    }
+    if (drop.size > 0) spans[s] = withoutChars(span, drop);
+  }
+  return { ...block, text, sourceMap, spans: spans.filter((span) => span.text.length > 0 || span.inserted) };
 }
 
 /** `spans` without the `count` spaces that end their text, or undefined
@@ -367,7 +442,7 @@ export function stampHangingSpaces(lines: readonly VDTLine[], plain: string, raw
   const prefix = plain.length - raw.text.length;
   const toSource = (p: number): number => {
     const idx = p - prefix;
-    if (idx >= raw.sourceMap.length) return raw.sourceEnd + bodyOffset;
+    if (idx >= raw.sourceMap.length) return (raw.breakEnd ?? raw.sourceEnd) + bodyOffset;
     return (idx <= 0 ? raw.sourceStart : raw.sourceMap[idx]!) + bodyOffset;
   };
   for (let li = 0; li < lines.length; li++) {

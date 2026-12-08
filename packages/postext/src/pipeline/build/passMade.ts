@@ -12,8 +12,9 @@
 const MADE = Symbol('made by the build before');
 
 /** Where a block or a line stands in the source: an edit moves these, for
- *  everything after it, by its length. */
-export const SOURCE_KEYS: ReadonlySet<string> = new Set(['sourceStart', 'sourceEnd', 'sourceMap', 'attrSources', 'titleSourceStart', 'titleSourceEnd']);
+ *  everything after it, by its length. `breakEnd`: a composed paragraph's
+ *  place past a final forced break (`ContentBlock.breakEnd`, #1867). */
+export const SOURCE_KEYS: ReadonlySet<string> = new Set(['sourceStart', 'sourceEnd', 'sourceMap', 'attrSources', 'titleSourceStart', 'titleSourceEnd', 'breakEnd']);
 
 /** Places in the chapter's body, front matter left out, that a block
  *  names (#1871): where the heading a contents entry lists starts

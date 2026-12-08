@@ -314,6 +314,30 @@ donc en page de la même façon avec l’option et sans elle. Une ligne entre
 deux sauts qui ne contient que des espaces les montre une par une. (Jusqu’à
 postext 1.108, la mise en page d’édition supprimait ces espaces.)
 
+### Lignes qu’ouvre un saut de ligne forcé
+
+Avec l’option, chaque saut de ligne forcé a sa ligne : dans un paragraphe,
+une citation, un élément de liste, un titre composé dans le texte, un titre
+peint par un design (le bandeau qui ouvre un chapitre compris) et, dans un
+exercice, son énoncé, ses options, ses affirmations vrai ou faux et les deux
+côtés d’une paire à relier. Au milieu d’un texte, les mots qui suivent le
+saut commencent la ligne suivante. À la fin, le saut ouvre une ligne vide,
+et le curseur qui le suit s’y tient. Ce que la mise en page écrit après le
+texte (les cases d’une affirmation, les options suivantes d’une rangée)
+passe avec lui sur cette ligne.
+
+- Un titre composé dans le texte coupe sa ligne à `\\`. À l’impression, il
+  y reste une espace.
+- Une référence, un appel de note ou une citation qui termine le texte avant
+  un saut laisse le saut après elle.
+- Les espaces tapées avant un saut débordent de la ligne, comme à la fin
+  d’un paragraphe, si bien que la ligne n’est pas coupée sur elles. Dans une
+  paire qu’un cadre dessine, elles vont avec le saut, comme dans un titre.
+- Les mots d’un exercice qui les place dans un ordre à lui ou dans une
+  grille (morceaux mélangés, mots à chercher, réponses de mots croisés)
+  n’ont pas de ligne pour un saut, pas plus que les vers, qui composent
+  chaque ligne telle qu’elle est écrite.
+
 ### Lignes vides d’un poème
 
 Un poème composé vers à vers (`:::verse`) lit chaque ligne comme un vers et

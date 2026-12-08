@@ -37,6 +37,9 @@ export interface GridBoxInput {
   rtl?: boolean;
   /** The text's font family, for the letters drawn. */
   font?: string;
+  /** The editing layout (`PostextContent.editing`): a forced break in a
+   *  text drawn starts a row of its own (#1867). */
+  editing?: boolean;
   /** The words of the document language (a crossword's clue headings),
    *  and what separates two entries of a list (`, `, `، `, `、`). */
   words?: { across: string; down: string; comma?: string };

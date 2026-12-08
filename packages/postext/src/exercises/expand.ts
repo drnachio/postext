@@ -57,8 +57,7 @@ export interface ExpandContext {
   /** The book's outline, whose `exercise` entries a
    *  `:::solutions{scope="book"}` prints (#1229). */
   outline?: readonly OutlineEntry[];
-  /** Laid out for editing (`PostextContent.editing`): an empty part of an
-   *  exercise keeps a place and a caret (#1863). */
+  /** Laid out for editing: an empty exercise part keeps a caret (#1863), a forced break its line (#1867). */
   editing?: boolean;
 }
 
@@ -912,7 +911,7 @@ class Emitter {
       const per = Math.max(1, Math.min(6, Number.isFinite(asked) && asked > 0 ? asked : o.columns ?? items.length));
       const rows: Run[] = [];
       for (let k = 0; k < items.length; k += per) {
-        rows.push(joinRuns(...items.slice(k, k + per).flatMap((r, j) => (j > 0 ? [tabRun(this.at), r] : [r]))));
+        rows.push(joinRuns(...items.slice(k, k + per).flatMap((r, j, row) => (j > 0 ? [tabRun(row[j - 1]!.breakEnd ?? this.at), r] : [r])))); // past a final break, on the line it opens (#1867)
       }
       blocks.push(...this.paragraphs(`${this.ids.row}-${Math.min(6, per)}`, rows));
     } else {
@@ -926,7 +925,8 @@ class Emitter {
     const runs: Run[] = [];
     this.ex.questions.forEach((q, k) => {
       const opt = q.options[0]!;
-      const at = this.blocks[opt.block]!.sourceStart;
+      const [start, words] = [this.blocks[opt.block]!.sourceStart, this.itemText(opt.block)];
+      const at = this.style.trueFalse.place === 'start' ? start : words.breakEnd ?? start; // marks past a final break: on the line it opens (#1867)
       const slot = `tf${k + 1}`;
       this.slots.push({ key: slot, kind: 'truefalse', correct: [opt.correct ? 1 : 2] });
       const marks: Run[] = [];
@@ -946,8 +946,8 @@ class Emitter {
       // Before the statement (`place: 'start'`, a Brazilian `( ) frase`),
       // else flush with the line's end.
       const parts: Run[] = this.style.trueFalse.place === 'start'
-        ? [textRun(this.item(k + 1), at), tabRun(at), ...marks, textRun(SPACE, at), this.itemText(opt.block)]
-        : [textRun(this.item(k + 1), at), tabRun(at), this.itemText(opt.block), tabRun(at), ...marks];
+        ? [textRun(this.item(k + 1), at), tabRun(at), ...marks, textRun(SPACE, at), words]
+        : [textRun(this.item(k + 1), start), tabRun(start), words, tabRun(at), ...marks];
       runs.push(joinRuns(...parts));
       this.key.push(textRun(`${this.num(k + 1)} ${opt.correct ? t : f}`, this.at));
     });
@@ -988,7 +988,7 @@ class Emitter {
         left: lefts.map((p) => this.sideText(this.gapsOf(p.left), true)), right: order.map((k) => right(k, true)),
         links: this.teacher ? lefts.map((p) => posOf.get(pairs.indexOf(p))!) : this.example && lefts[0] ? [posOf.get(pairs.indexOf(lefts[0]))!] : undefined,
         bodySizePt: this.ctx.bodySizePt, lineHeightPt: this.ctx.lineHeightPt, measurePt: this.measure, labels: order.map((_, pos) => this.label(pos)),
-        ...(this.style.grid.fontFamily ?? this.ctx.bodyFont ? { font: this.style.grid.fontFamily ?? this.ctx.bodyFont } : {}),
+        ...(this.style.grid.fontFamily ?? this.ctx.bodyFont ? { font: this.style.grid.fontFamily ?? this.ctx.bodyFont } : {}), ...(this.ctx.editing ? { editing: true } : {}),
       }));
     }
     const rows = Math.max(lefts.length, order.length);

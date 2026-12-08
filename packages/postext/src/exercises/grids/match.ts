@@ -6,16 +6,43 @@ import type { GridBoxInput, GridBox } from '../grids.js';
 import { r } from './common.js';
 import { plain, type Run } from '../text.js';
 import type { DesignSource } from '../../parse/types.js';
+import { BREAK_PLACEHOLDER } from '../../parse/inlineFormatting.js';
 
 /** A circle path (two arcs) of radius `rad` at (x, y). */
 const circle = (x: number, y: number, rad: number): string => `M${r(x - rad)} ${r(y)}A${r(rad)} ${r(rad)} 0 1 0 ${r(x + rad)} ${r(y)}A${r(rad)} ${r(rad)} 0 1 0 ${r(x - rad)} ${r(y)}Z`;
+
+/**
+ * The text of `run` as a drawing sets it. In the editing layout a forced
+ * break starts a row of its own (#1867), and takes the spaces typed before
+ * it, as it does in a title; a drawing in print sets the text on as it
+ * did. `sourceMap` keeps the place of each character drawn.
+ */
+function drawnText(run: Run, editing: boolean | undefined): { text: string; sourceMap: number[] } {
+  const text = plain(run);
+  if (!editing || !text.includes(BREAK_PLACEHOLDER) || text.length !== run.sourceMap.length) return { text, sourceMap: run.sourceMap };
+  let out = '';
+  const sourceMap: number[] = [];
+  for (let k = 0; k < text.length; k++) {
+    if (text[k] === ' ') {
+      let n = k;
+      while (text[n] === ' ') n++;
+      if (text[n] === BREAK_PLACEHOLDER) {
+        k = n - 1;
+        continue;
+      }
+    }
+    out += text[k] === BREAK_PLACEHOLDER ? '\n' : text[k];
+    sourceMap.push(run.sourceMap[k]!);
+  }
+  return { text: out, sourceMap };
+}
 
 // --- Match ---------------------------------------------------------------------
 
 export function matchBox(input: GridBoxInput): GridBox {
   const { style } = input;
-  const left = (input.left ?? []).map(plain);
-  const right = (input.right ?? []).map(plain);
+  const left = (input.left ?? []).map((run) => drawnText(run, input.editing).text);
+  const right = (input.right ?? []).map((run) => drawnText(run, input.editing).text);
   // Where the words of each side are written: a caret stands among them.
   const sources: Record<string, DesignSource> = {};
   const written = (id: string, run: Run | undefined, text: string, prefix: number): void => {
@@ -25,8 +52,13 @@ export function matchBox(input: GridBoxInput): GridBox {
       sources[id] = { text: '', sourceMap: [], place: run.place };
       return;
     }
-    if (!run || run.text !== text.slice(prefix) || run.sourceMap.length !== run.text.length || run.text === '') return;
-    sources[id] = { text, sourceMap: [...new Array<number>(prefix).fill(run.sourceMap[0]!), ...run.sourceMap], ...(prefix > 0 ? { prefix } : {}) };
+    if (!run || run.sourceMap.length !== run.text.length || run.text === '') return;
+    const drawn = drawnText(run, input.editing);
+    if (drawn.text !== text.slice(prefix)) return;
+    sources[id] = {
+      text, sourceMap: [...new Array<number>(prefix).fill(drawn.sourceMap[0] ?? run.sourceMap[0]!), ...drawn.sourceMap], ...(prefix > 0 ? { prefix } : {}),
+      ...(input.editing && run.breakEnd !== undefined && text.endsWith('\n') ? { sourceEnd: run.breakEnd } : {}),
+    };
   };
   const size = input.bodySizePt;
   const w = input.measurePt;
@@ -36,7 +68,7 @@ export function matchBox(input: GridBoxInput): GridBox {
   const rows = Math.max(left.length, right.length);
   // Lines a text takes in its column, estimated from its length.
   const perLine = Math.max(8, Math.floor(colW / (size * 0.5)));
-  const linesOf = (t: string | undefined): number => Math.max(1, Math.ceil((t?.length ?? 0) / perLine));
+  const linesOf = (t: string | undefined): number => (t ?? '').split('\n').reduce((n, row) => n + Math.max(1, Math.ceil(row.length / perLine)), 0);
   const rowLines = Array.from({ length: rows }, (_, i) => Math.min(3, Math.max(linesOf(left[i]), linesOf(right[i]))));
   const pad = size * 0.45;
   const rowH = rowLines.map((n) => n * input.lineHeightPt + pad);
