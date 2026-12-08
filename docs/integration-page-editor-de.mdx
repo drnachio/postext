@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Seiteneditor',
   description: 'Der Seiteneditor von postext-viewer für Hosts, die Markdown führen: createPageEditor mit seinen Optionen, Ereignissen und Methoden, die React-Komponente PageEditor, der Verlauf zum Rückgängigmachen (createHistory, groupOf), im Voraus gesetzte Tasten (createLayoutAhead, ahead, die Malbereiche von setDocument), Speichern bei change und Schreiben in die Seite bei layout, Kapitel eines Buchs und gemessene Zeiten',
   lang: 'de',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '18 min',
   order: 66,
   parent: 'integration',
@@ -625,6 +625,22 @@ mit `renderPageToCanvas` und `regions` neu zu malen ist: die Bereiche, die um
 einen Bruchteil eines Pixels versetzt kopiert wurden, mit den Bereichen
 daneben. Ein Maler, der nicht kopiert, malt einen Bereich mit
 `from` wie jeden anderen.
+
+Ein Host, der einige Seiten selbst malt, etwa eine gestanzte Seite, deren
+Löcher Seiten anderer Kapitel zeigen, behält das auf den übrigen:
+`paintPage` malt die Seiten, für die `paintsPage(page, doc)` `true`
+antwortet, und der Viewer malt den Rest wie ohne Malroutine des Hosts, nach
+Bereichen und Verschiebungen. Eine Seite, die der Host malt, wird ganz
+gemalt, und keine Verschiebung kopiert von ihr oder auf sie. Ohne
+`paintsPage` malt der Host alle Seiten, jede ganz.
+
+```js
+createViewer(element, {
+  document,
+  paintPage: paintWithOtherChapters,
+  paintsPage: (page) => !!page.dieCut?.holes.length,
+});
+```
 
 Ein Host mit eigener Schleife verwendet dieselben Teile:
 

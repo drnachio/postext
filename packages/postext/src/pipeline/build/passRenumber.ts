@@ -59,6 +59,20 @@ const BLOCK_ID = /^block-(\d+)((?:-[A-Za-z0-9]+)*)$/;
  *  (`callout:12:340.00`). */
 const FLOAT_NAME = /^(callout|comic):(\d+)(?![^:])/;
 
+/** The name of the block a comic strip is set as: the number of its
+ *  content block (`comic-strip-12`, `floats/strips.ts`), as a fresh build
+ *  of the text gives it (#1850). */
+const STRIP_NAME = /^comic-strip-(\d+)$/;
+
+/** `text` when it names no strip; else the strip's name now, or nothing
+ *  for a strip the edit changed. */
+function stripIdAfter(text: string, r: Renumber): string | undefined {
+  const found = STRIP_NAME.exec(text);
+  if (!found) return text;
+  const block = blockAfter(Number(found[1]), r);
+  return block === undefined ? undefined : `comic-strip-${block}`;
+}
+
 /** `text` when it names no block a pass made; else that block's name now. */
 function blockIdAfter(text: string, r: Renumber): string | undefined {
   const found = BLOCK_ID.exec(text);
@@ -71,13 +85,14 @@ function blockIdAfter(text: string, r: Renumber): string | undefined {
 
 /** `text` when it names no block; else the name that block has now. For
  *  a text that stands where only a block or a float is named: a made
- *  page's `id`, `childIds` and `resourceId`, the key of a hint. */
+ *  page's `id`, `childIds` and `resourceId`, the key of a hint. A comic
+ *  strip's block is named by its content block. */
 export function idAfter(text: string, r: Renumber): string | undefined {
   const c = text.charCodeAt(0);
   if (c === 98 && text.charCodeAt(5) === 45) return blockIdAfter(text, r);
   if (c !== 99) return text;
   const found = FLOAT_NAME.exec(text);
-  if (!found) return text;
+  if (!found) return stripIdAfter(text, r);
   const block = blockAfter(Number(found[2]), r);
   return block === undefined ? undefined : `${found[1]}:${block}${text.slice(found[0].length)}`;
 }
@@ -228,7 +243,12 @@ export class Renumbering {
     if (c !== 99) return value;
     if (FLOAT_NAMED.has(key)) return idAfter(value, this.r);
     const found = FLOAT_NAME.exec(value);
-    if (!found || Number(found[2]) < this.r.cut) return value;
+    if (!found) {
+      const strip = stripIdAfter(value, this.r);
+      if (strip === undefined) this.unknown = key;
+      return strip;
+    }
+    if (Number(found[2]) < this.r.cut) return value;
     this.unknown = key;
     return undefined;
   }

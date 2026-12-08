@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Справочник по просмотрщику',
   description: 'Полный справочник по postext-viewer 0.10.0: каждый параметр createViewer с его типом, значением по умолчанию и тем, меняет ли его setOptions, каждое событие и его содержимое, каждый метод и свойство, ViewerLayer и LayerPageInfo, подписи с DEFAULT_LABELS, пользовательские свойства и классы CSS, свойства React, редактор страниц, postext-viewer/markdown, createHistory и экспортируемые типы',
   lang: 'ru',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '28 мин',
   order: 63,
   parent: 'integration',
@@ -254,7 +254,14 @@ createViewer(container: HTMLElement, options: ViewerOptions): PostextViewer
       <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
       <td><code>renderPageToCanvas</code></td>
       <td>да</td>
-      <td>Собственная функция рисования страницы у хост-системы. Новая функция перерисовывает страницы.</td>
+      <td>Собственная функция рисования страницы у хост-системы. Новая функция перерисовывает страницы. Страница, которую она рисует, рисуется целиком при каждом изменении, и ни один сдвиг не копирует с неё и на неё (см. <code>paintsPage</code>).</td>
+    </tr>
+    <tr>
+      <td><code>paintsPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument) =&gt; boolean</code></td>
+      <td>все страницы</td>
+      <td>да</td>
+      <td>Какие страницы рисует <code>paintPage</code>: <code>true</code> для страницы, которую хост-система рисует сама, <code>false</code> для страницы, которую она оставляет просмотрщику; он рисует её так же, как без функции хост-системы (после клавиши — по областям и сдвигам). Спрашивается каждый раз, когда рисуется страница, и никогда без <code>paintPage</code>. Новая функция перерисовывает страницы.</td>
     </tr>
     <tr>
       <td><code>pageAttributes</code></td>

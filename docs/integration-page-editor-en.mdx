@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Page editor',
   description: 'The page editor of postext-viewer for hosts that keep Markdown: createPageEditor with its options, events and methods, the PageEditor React component, the undo history (createHistory, groupOf), keys laid out ahead (createLayoutAhead, ahead, the paint areas of setDocument), saving on change and writing to the page on layout, chapters of a book, and measured timings',
   lang: 'en',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '18 min',
   order: 66,
   parent: 'integration',
@@ -595,6 +595,21 @@ edit; it answers in `again` what to paint again later, in one painting
 with `renderPageToCanvas` and `regions`: the areas copied a fraction of a
 pixel off, with the areas beside them. A painter that does not copy paints
 an area with `from` as any other.
+
+A host that paints some pages itself, such as a die-cut page whose holes
+show pages of other chapters, keeps this on the others: `paintPage` paints
+the pages `paintsPage(page, doc)` answers `true` for, and the viewer paints
+the rest as with no painter of the host's, by areas and moves. A page the
+host paints is painted whole, and no move copies from it or onto it. Without
+`paintsPage` the host paints every page, each one whole.
+
+```js
+createViewer(element, {
+  document,
+  paintPage: paintWithOtherChapters,
+  paintsPage: (page) => !!page.dieCut?.holes.length,
+});
+```
 
 A host with its own loop uses the same pieces:
 

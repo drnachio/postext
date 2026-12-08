@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Visor de pàgines',
   description: "Una guia de postext-viewer: createViewer en una pàgina del sistema, com donar-li mida a la maquetació del sistema, la finestra pintada i la seva memòria, les opcions i els esdeveniments principals, maquetacions noves amb setDocument, pàgines encarades, una selecció que controla el sistema, capes del sistema, teclat i lectors de pantalla, estils, el component de React i altres frameworks",
   lang: 'ca',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '13 min',
   order: 62,
   parent: 'integration',
@@ -176,7 +176,7 @@ sovint:
 
 La majoria d'opcions canvien en un visor en marxa amb
 `viewer.setOptions(options)`, que només torna a fer el que el canvi demana:
-`render` i `paintPage` tornen a pintar les pàgines; `trim`, `gap`,
+`render`, `paintPage` i `paintsPage` tornen a pintar les pàgines; `trim`, `gap`,
 `minZoom`, `maxZoom` i `spread` tornen a disposar les pàgines i conserven el
 lloc que és a la vista; `geometry` i `marks` tornen a col·locar les marques i
 la selecció. Una opció donada amb el valor que ja té no fa res, i `render`,

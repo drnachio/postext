@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Page viewer',
   description: 'A guide to postext-viewer: createViewer in a host page, sizing it in the host layout, the painting window and its memory, the main options and events, new layouts with setDocument, facing pages, a selection the host controls, host layers, keyboard and screen readers, styles, the React component and other frameworks',
   lang: 'en',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '13 min',
   order: 62,
   parent: 'integration',
@@ -163,7 +163,7 @@ list the others.
   [Look](#look)).
 
 Most options change on a live viewer with `viewer.setOptions(options)`,
-which does again only what the change needs: `render` and `paintPage`
+which does again only what the change needs: `render`, `paintPage` and `paintsPage`
 paint the pages again, `trim`, `gap`, `minZoom`, `maxZoom` and `spread`
 lay the pages out again and keep the place in view, `geometry` and `marks`
 lay the marks and the selection out again. An option given with the value
