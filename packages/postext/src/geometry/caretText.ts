@@ -13,7 +13,7 @@ import { bandCaretTitles, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand, mi
 import { walkedTitle } from './bandCaret.js';
 import { boxAround } from './caretBox.js';
 import { besideEachOther, pieceOrigin, rowGroup, stretchEnd, writtenPieces } from './caretPieces.js';
-import { blockChips, chipPlain, chipStopAt, chipStopFor, chipStops } from './chipText.js';
+import { blockChips, chipPlain, chipStopAt, chipStopFor, chipStops, isEmptyChip } from './chipText.js';
 import { blockFrameMatrix, fromBlockSpace, intoBlockSpace, type FramePoint } from './frameSpace.js';
 import { isMirroredPage, placeLineSegments, xInPlaced } from './placement.js';
 import { documentShapingLanguage } from './measureLanguage.js';
@@ -61,6 +61,8 @@ export interface CaretRun {
    *  the initial, or the script's own box, not the line. */
   top?: number;
   bottom?: number;
+  /** The run of an empty chip (#1863): one place, `from` and `to` alike. */
+  place?: true;
 }
 
 /** A caret place: a plain offset of a block on one of its lines. */
@@ -225,6 +227,12 @@ export function caretRuns(doc: VDTDocument, block: VDTBlock, line: VDTLine): Car
       // A chip's letters, between the place before its box and the one
       // after it (#1811).
       const chip = p.seg.kind === 'chip' && p.seg.chip && p.plainLen === 1 ? chipStops(p.seg.chip, mirrored, documentShapingLanguage(doc)) : null;
+      if (chip && isEmptyChip(chip)) {
+        // An empty chip (#1863): one place, where its words begin.
+        const x = p.x + chip.xs[0]!;
+        all.push({ from, to: from, reversed: false, marks: [from], x: () => x, left: p.x, right: p.x + p.width, place: true });
+        continue;
+      }
       if (chip) {
         // A word of a bank is a chip with no mark of its own around its
         // letters: the place before its box is its first letter's and the
@@ -262,7 +270,7 @@ export function caretRuns(doc: VDTDocument, block: VDTBlock, line: VDTLine): Car
   // A numbering the layout put before the text is no place for a caret.
   let runs = all
     .map((r) => (r.from >= prefix ? r : { ...r, from: Math.max(r.from, prefix), marks: r.marks.filter((m) => m >= prefix) }))
-    .filter((r) => r.marks.length >= 2);
+    .filter((r) => r.marks.length >= 2 || (r.place && r.marks.length === 1));
   if (runs.length === 0) {
     const at = Math.max(start, Math.min(prefix, end));
     runs = [runOf(at, at, mirrored, [at], () => xForPlainInLine(block, line, at - start, mirrored))];

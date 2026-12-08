@@ -27,6 +27,12 @@
 // feed before one), which leaves an empty line, two letters typed on that
 // line, taken back, and the join that takes the empty line away again.
 //
+// With `--editing`, every chapter whose title an opener band paints also
+// takes the keys that make the title long and short again (#1864, see
+// `titleJoins.ts`): Backspace at the start of its first paragraph and
+// Enter at the join, laid out ahead and compared with the build, and a
+// caret on a line of the band at every offset of the joined title.
+//
 // Prints, per book: the keys laid out ahead, how many of those differ from
 // the build (a forecast that was wrong: the page is painted twice), the
 // keys refused by reason, with those the build then set on the same lines
@@ -44,6 +50,7 @@ import { Options } from '../src/args';
 import { layOut } from '../src/layout';
 import { Reporter } from '../src/log';
 import { openBook } from '../src/session';
+import { checkTitleJoins } from './titleJoins';
 
 process.env.DISABLE_SYSTEM_FONTS_LOAD = '1';
 await import('../src/env');
@@ -303,7 +310,16 @@ async function checkBook(path: string): Promise<boolean> {
   process.stdout.write(`  sent as it differs from the build before: ${pagesSent} pages of ${pagesBuilt} crossed (${share(pagesSent, pagesBuilt)}), ${patched} put together differing; telling the pages apart takes ${median(patchMs).toFixed(1)} ms (p95 ${p95(patchMs).toFixed(1)})\n`);
   process.stdout.write(`  Enter and the join: ${breaksAhead} of ${breakKeys} laid out ahead (${share(breaksAhead, breakKeys)}), ${breaksAhead - breaksWhole} in their column and ${breaksWhole} by a build of the whole chapter (${median(wholeMs).toFixed(1)} ms, p95 ${p95(wholeMs).toFixed(1)}); refused: ${[...breaksRefused].sort((a, b) => b[1] - a[1]).map(([r, n]) => `${n} ${r}`).join(', ') || 'none'}; a forecast in the column or a refusal takes ${median(breakMs).toFixed(1)} ms (p95 ${p95(breakMs).toFixed(1)})\n`);
   for (const line of wrongs) process.stdout.write(`  differs: ${line}\n`);
-  return wrong > ahead * 0.01 || patched > 0;
+  // A title an opener band paints, made long by a join and short again
+  // (#1864): in every chapter that has one.
+  let titlesFailed = false;
+  if (editing) {
+    const titles = checkTitleJoins(book.chapters.map((c, i) => (whole.docs[i]!.pages.length > 0 ? c.markdown : '')), content, book.config, difference);
+    process.stdout.write(`  titles joined to their first paragraph: ${titles.chapters} chapters with a band, ${titles.keys} keys, ${titles.ahead} laid out ahead, ${titles.differ.length} differ from the build; ${titles.carets.length} offsets of a joined title without a caret on its line\n`);
+    for (const line of [...titles.differ.slice(0, 6), ...titles.carets.filter(Boolean)]) process.stdout.write(`  title: ${line}\n`);
+    titlesFailed = titles.differ.length > 0 || titles.carets.length > 0;
+  }
+  return wrong > ahead * 0.01 || patched > 0 || titlesFailed;
 }
 
 let failed = false;

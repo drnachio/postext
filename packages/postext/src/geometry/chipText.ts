@@ -33,7 +33,9 @@ const graphemes = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.
 /**
  * The stops of `chip`, null when its text is no place for a caret: a chip
  * that does not read as written (no `sourceOffsets`), a blank, which
- * prints nothing, an empty one. `mirrored`: the chip stands on a page set
+ * prints nothing. An empty chip that reads as written (`sourceOffsets`
+ * empty: a word of a bank with nothing written yet, the place of an empty
+ * part of an exercise, #1863) has one stop, inside its box. `mirrored`: the chip stands on a page set
  * right to left in a mirrored frame, where a run that reads from right to
  * left goes with the frame's x and one that reads from left to right
  * against it. `lang`: the language the document's text is measured in
@@ -59,7 +61,7 @@ export function chipStops(chip: VDTChip, mirrored = false, lang?: string): ChipS
 function writtenIn(chip: VDTChip): { text: string; source: number[] } | null {
   const source = chip.sourceOffsets;
   const text = chip.runs.map((r) => r.text).join('');
-  if (!source || chip.blank || text.length === 0 || source.length !== text.length) return null;
+  if (!source || chip.blank || source.length !== text.length) return null;
   for (let i = 1; i < source.length; i++) if (source[i]! <= source[i - 1]!) return null;
   return { text, source };
 }
@@ -79,11 +81,20 @@ export function chipOffsets(chip: VDTChip): ChipOffsets | null {
   const written = writtenIn(chip);
   if (!written) return null;
   const { text, source } = written;
+  if (text.length === 0) return { offsets: [0] };
   return { offsets: [...letterStarts(text).map((i) => source[i]!), source[source.length - 1]! + 1] };
+}
+
+/** Whether a chip's stops are the one of an empty chip (#1863): a place
+ *  with no letters, before and after its box alike. */
+export function isEmptyChip(stops: ChipOffsets): boolean {
+  return stops.offsets.length === 1;
 }
 
 function stopsOf(chip: VDTChip, written: { text: string; source: number[] }, mirrored: boolean, lang: string | undefined): ChipStops {
   const { text, source } = written;
+  // An empty chip: one stop, where its words begin (the middle of its box).
+  if (text.length === 0) return { offsets: [0], xs: [chip.marginLeft + chip.borderWidth + chip.paddingX] };
   // Each run from where the painter sets it: after the box's margin, border
   // and padding, in the order the runs are painted.
   const left: number[] = [];

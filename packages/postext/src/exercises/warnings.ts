@@ -15,8 +15,10 @@ import { gridBox } from './grids.js';
 
 type Located<T> = T & { sourceStart: number; sourceEnd: number };
 
-export function exerciseContentWarnings(blocks: readonly ContentBlock[], config: PostextConfig | undefined): Located<ContentWarning>[] {
-  const { exercises, issues } = readExercises(blocks);
+export function exerciseContentWarnings(blocks: readonly ContentBlock[], config: PostextConfig | undefined, editing = false): Located<ContentWarning>[] {
+  // In the editing layout an item being written among the pairs is read
+  // as a pair (#1863), not as one the exercise cannot read.
+  const { exercises, issues } = readExercises(blocks, { editing });
   const out: Located<ContentWarning>[] = [];
   const at = (i: { sourceStart: number; sourceEnd: number }) => ({ sourceStart: i.sourceStart, sourceEnd: i.sourceEnd });
   for (const i of issues) {

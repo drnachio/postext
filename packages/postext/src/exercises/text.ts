@@ -8,6 +8,7 @@
 import type { ContentBlock, InlineSpan } from '../parse/index.js';
 import { sliceSpan } from '../parse/links.js';
 import { keepsTyped } from '../parse/editing.js';
+import { CHIP_PLACEHOLDER } from '../parse/inlineFormatting.js';
 
 /** A block's inline content: `text` is the spans joined, `sourceMap` one
  *  offset per character of it. */
@@ -19,9 +20,25 @@ export interface Run {
    *  typed (`ContentBlock.editing`, #1860): a block set from it keeps it
    *  too. */
   typed?: true;
+  /** An empty run's place in the source, in the editing layout (#1863):
+   *  where the words of an empty part of an exercise (a paragraph of its
+   *  statement, a side of a pair) are typed. A part set from it keeps a
+   *  caret there. */
+  place?: number;
 }
 
 export const EMPTY_RUN: Run = { text: '', spans: [], sourceMap: [] };
+
+/** An empty run whose words are typed at `place` (#1863). */
+export function emptyAt(place: number): Run {
+  return { ...EMPTY_RUN, spans: [], sourceMap: [], place };
+}
+
+/** Where the words of an empty list item are typed (#1863): its first
+ *  typed space, else just past its marker. */
+export function itemPlace(block: Pick<ContentBlock, 'sourceMap' | 'sourceEnd'>): number {
+  return block.sourceMap[0] ?? block.sourceEnd;
+}
 
 export function runOf(block: Pick<ContentBlock, 'text' | 'spans' | 'sourceMap' | 'editing'>): Run {
   return { text: block.text, spans: block.spans, sourceMap: block.sourceMap, ...(block.editing ? { typed: true as const } : {}) };
@@ -148,4 +165,14 @@ export function blockOfRun(type: ContentBlock['type'], run: Run, fields: Partial
   // What a person typed in the editing layout has its place (#1860).
   const typed = run.typed && run.text !== '' && keepsTyped(run.text) ? { editing: true as const } : {};
   return { type, text: run.text, spans: run.spans, sourceMap: run.sourceMap, sourceStart: start, sourceEnd: end, ...typed, ...fields };
+}
+
+/** A chip span holding `run`. */
+export function chipSpan(style: string, run: Run, extra: Partial<NonNullable<InlineSpan['chip']>> = {}): InlineSpan {
+  return { text: CHIP_PLACEHOLDER, bold: false, italic: false, chip: { style, spans: run.spans.length > 0 ? run.spans : [{ text: run.text, bold: false, italic: false }], ...extra } };
+}
+
+/** A run of one chip, mapped to `at`. */
+export function chipRun(style: string, run: Run, at: number, extra: Partial<NonNullable<InlineSpan['chip']>> = {}): Run {
+  return { text: CHIP_PLACEHOLDER, spans: [chipSpan(style, run, { ...chipSource(run, at), ...extra })], sourceMap: [at] };
 }

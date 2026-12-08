@@ -32,6 +32,9 @@ export function createPageSetup(deps: PageSetupDeps) {
 
   // Create document
   const doc = createVDTDocument(setup.resolved, baselineGrid);
+  // The editing layout (#1788) from the first pass: a design that prints a
+  // heading's title sets the whole of it (#1864).
+  if (content.editing) doc.editing = true;
   // A chapter laid out after the pages before it: shift parity and carry the
   // counters over (see `PostextContent.continuation`).
   const continuation = content.continuation;

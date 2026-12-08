@@ -148,6 +148,9 @@ function inExercise(doc: VDTDocument, start: number, end: number): boolean {
  *  laid out alone, when it cannot. */
 function standingOf(document: VDTDocument, start: number, end: number): Standing {
   const paragraph = paragraphAt(document, start, end);
+  // An empty paragraph of an exercise (#1863): the letter typed in it
+  // makes a paragraph the exercise sets, which the whole build lays out.
+  if (paragraph && paragraph.start === paragraph.end && inExercise(document, start, end)) return { refused: 'paragraph', wholeOnly: true };
   if (!paragraph) return inHeading(document, start, end) || inExercise(document, start, end) ? { refused: 'paragraph', wholeOnly: true } : { refused: 'paragraph' };
   const { parts } = paragraph;
   // A paragraph a lever set a line longer or shorter stands whole in its

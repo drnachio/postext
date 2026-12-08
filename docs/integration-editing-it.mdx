@@ -129,7 +129,9 @@ Con `editing: true`:
   stampa li elimina.
 - Un paragrafo vuoto è una riga su cui il cursore può stare, e lo sono anche
   la riga dopo un’interruzione forzata alla fine di un paragrafo e una riga
-  vuota di una poesia.
+  vuota di una poesia. Una parte vuota di un esercizio (un paragrafo della
+  sua consegna, un’opzione, una coppia, una parola della sua banca) ha
+  anch’essa un posto e un cursore.
 - `caretRect`, `caretAt`, `rangeRects` e `blockAt` rispondono per tutti
   questi casi.
 
@@ -178,6 +180,41 @@ Una voce di elenco senza testo (`- ` e nient’altro dopo) viene impaginata con
 il suo marcatore e una riga vuota. Le righe vuote tra le voci restano
 separatori di voci: un elenco non contiene paragrafi vuoti. Una riga di
 citazione senza testo (`>`) è una riga vuota della citazione.
+
+### Parti vuote di un esercizio
+
+Invio dentro un esercizio lascia una parte vuota dove si digitano le parole
+seguenti. Con `editing: true` ognuna è impaginata al suo posto, e il suo
+offset (dove vanno le sue parole) ha un cursore suo, su una riga o un chip
+successivo alla fine della parte che la precede:
+
+- **Un paragrafo della consegna.** Un paragrafo vuoto dopo la consegna (2N + 1
+  righe vuote, come nel testo corrente) è una riga della consegna, nello stile
+  di paragrafo della consegna.
+- **Un’opzione** senza testo (`- [ ] `) conserva la sua riga, e il suo cursore
+  sta dove comincia il suo testo, dopo la casella e la lettera. Lo stesso vale
+  per un’affermazione vuota di un esercizio vero o falso e per un elemento
+  vuoto da ordinare.
+- **Una coppia da collegare.** Un elemento senza testo tra le coppie (`- `) è
+  una coppia vuota, impaginata al suo posto tra le altre, disegnata o in
+  righe; il suo cursore sta dove comincia il testo del lato sinistro. Un
+  elemento ancora senza freccia (`- PDF`) è una coppia il cui lato destro è
+  vuoto, così le parole digitate lì restano dove sono. Un lato senza parole
+  (`- -> `, `- PDF ->`, `- -> The printer`) conserva il suo posto nella
+  colonna, con il cursore dove cominciano le sue parole. Una coppia il cui
+  lato sinistro è vuoto conserva anche la sua riga, che la stampa non dà a
+  nessuna: lì il lato destro è un distrattore.
+- **Una parola della banca** senza nulla di scritto
+  (`::bank[margin |  | column]`, `::bank[margin | column | ]`) è un chip vuoto
+  dopo la parola scritta prima di essa, o il primo chip quando prima non è
+  scritta nessuna parola, con il cursore dentro. Il suo offset sta dopo lo
+  spazio che segue la barra precedente, o subito dopo quella barra quando non
+  la segue nessuno spazio.
+
+La stampa resta com’era e non dà posto a nessuna di esse: una parola vuota di
+una banca e un elemento senza testo tra le coppie vengono tralasciati. Un
+tasto che ne scrive o ne toglie una viene impaginato con una build del
+capitolo intero, come ogni tasto in un esercizio.
 
 ### Spazi dove comincia un blocco
 
@@ -372,6 +409,19 @@ design giustificato li tiene alla loro larghezza naturale, così si allargano
 solo gli spazi tra le parole. Un titolo cinese o giapponese composto dal
 compositore CJK li conserva anch’esso. Sotto un capolettera restano fuori.
 
+Un titolo troppo lungo per la sua fascia, come quello che lascia Backspace
+all’inizio del primo paragrafo di un capitolo, viene composto intero, alla
+dimensione che gli dà il design: tutte le sue righe, con un cursore sulla
+sua riga in ogni posizione. La fascia cresce con il titolo; un titolo più
+alto della pagina prosegue oltre il suo piede. Un testo di design il cui
+`overflow` taglia il titolo a una riga in stampa (`'ellipsis-end'`,
+`'clip'`) lo distribuisce in righe alla sua larghezza durante la modifica, e
+il taglio viene ancora segnalato (`designTextTruncated`). Un riferimento
+(`:ref{…}`) o un richiamo di nota nel titolo è un solo posto: il cursore sta
+prima della sua etichetta o dopo. La stampa compone il titolo come prima.
+(Fino a postext 1.114 un titolo con un riferimento perdeva i suoi cursori,
+che stavano tutti sul bordo della fascia.)
+
 ### Che cosa lascia fuori l’opzione
 
 - Le celle di una tabella. Una tabella è una risorsa, non testo del Markdown
@@ -504,7 +554,7 @@ nell’impaginazione per la modifica:
   sue parole (la griglia di un cruciverba o di un crucipuzzle, un’operazione
   messa in colonna) non è un posto per un cursore. Il cursore prima della
   prima lettera di una parola di una banca sta a quella lettera, dentro il
-  riquadro.
+  riquadro. Una parte vuota ha una fermata, dove cominciano le sue parole.
 - **Un offset dentro i segni con cui è scritto un riquadro** (la riga che
   apre un esercizio, la freccia di una coppia, la barra di una banca, un
   `:::` di chiusura) non ha un carattere sulla pagina. `caretRect` risponde
