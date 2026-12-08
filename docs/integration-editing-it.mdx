@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Scrivere sulla pagina impaginata con postext-viewer: l’impaginazione per la modifica (PostextContent.editing) e gli spazi che conserva, il cursore e i suoi tasti, dove sta il cursore, la superficie di input e l’evento edit, le composizioni, gli appunti, setPendingSelection, applyEdit con i suoi escape, i chip e le banche di parole, un modello proprio dell’applicazione ospite, e che cosa fa ogni browser',
   lang: 'it',
   lastUpdated: '2026-12-08',
-  readingTime: '26 min',
+  readingTime: '27 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Questa pagina è per gli sviluppatori. Spiega come le persone possono scrivere direttamente sulle pagine di un libro mostrato dentro un altro programma, come farebbero in un programma di videoscrittura. Fanno clic su una pagina, una linea che lampeggia mostra dove si trovano e ciò che digitano compare lì. Il visualizzatore dice al programma che cosa ha fatto la persona, e il programma cambia la propria copia del testo. La pagina dice anche come si trattano gli spazi, gli accenti e gli appunti, e che cosa fa di diverso ogni browser.",
@@ -919,6 +919,29 @@ citazione, due barre rovesciate e uno spazio in un titolo o in una voce di
 elenco (che sono una sola riga del file), una riga in un listato. Il cursore
 sta dopo di esse, così lo Spazio successivo è il primo carattere della nuova
 riga.
+
+### Invio in una poesia
+
+In una poesia composta riga per riga (`:::verse`), `applyEdit` scrive i
+tasti come dice [Righe vuote di una poesia](#righe-vuote-di-una-poesia):
+
+- Invio scrive un a capo al cursore, con una barra rovesciata prima
+  all’inizio di una riga o su una riga vuota, e dopo alla fine di una
+  riga. All’inizio di una riga, la nuova riga vuota va prima del rientro e
+  del gradino della riga, che questa conserva. Dentro una riga, gli spazi
+  dopo il cursore spariscono.
+- Un secondo Invio, sull’ultima riga vuota di una strofa, mette una riga
+  bianca prima di essa: la riga vuota apre la strofa successiva.
+- Un terzo, sulla riga vuota che da sola forma l’ultima strofa della
+  poesia, toglie quella strofa e apre un paragrafo vuoto dopo la poesia. Se
+  è l’unica riga della poesia, un paragrafo vuoto ne prende il posto.
+- Maiusc + Invio scrive solo la riga, anche su un’ultima riga vuota.
+- Backspace all’inizio di una riga toglie l’a capo, con la barra rovesciata
+  che chiudeva la riga precedente e con il rientro e il gradino della
+  riga; su una riga vuota toglie la riga. All’inizio di una strofa toglie
+  la riga bianca e unisce la strofa a quella precedente, con le righe così
+  come sono. Canc alla fine di una strofa unisce quella successiva. Nessuno
+  dei due va oltre le righe `:::` della poesia.
 
 ### Cancellare
 

@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Escribir sobre la página maquetada con postext-viewer: la maquetación de edición (PostextContent.editing) y los espacios que conserva, el cursor y sus teclas, dónde queda el cursor, la superficie de entrada y el evento edit, las composiciones, el portapapeles, setPendingSelection, applyEdit con sus escapes, los chips y los bancos de palabras, un modelo propio del sistema y lo que hace cada navegador',
   lang: 'es',
   lastUpdated: '2026-12-08',
-  readingTime: '26 min',
+  readingTime: '27 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Esta página es para desarrolladores. Explica cómo se puede escribir directamente en las páginas de un libro que se muestran dentro de otro programa, igual que en un procesador de textos. La persona hace clic en una página, una línea que parpadea le indica dónde está y lo que teclea aparece ahí. El visor le dice al programa lo que ha hecho la persona, y el programa cambia su propia copia del texto. La página también explica cómo se tratan los espacios, los acentos y el portapapeles, y qué hace distinto cada navegador.",
@@ -911,6 +911,29 @@ barra invertida al final de la línea en un párrafo o una cita, dos barras
 invertidas y un espacio en un encabezado o un elemento de lista (que son una
 sola línea del archivo), una línea en un listado. El cursor queda detrás, así
 que el siguiente Espacio es el primer carácter de la línea nueva.
+
+### Intro en un poema
+
+En un poema compuesto verso a verso (`:::verse`), `applyEdit` escribe las
+teclas como dice [Líneas vacías de un poema](#líneas-vacías-de-un-poema):
+
+- Intro escribe un salto de línea en el cursor, con una barra invertida
+  antes al principio de una línea o en una línea vacía, y después al final
+  de una línea. Al principio de una línea, la nueva línea vacía va antes de
+  la sangría y del escalón de la línea, que esta conserva. Dentro de una
+  línea, los espacios que siguen al cursor desaparecen.
+- Un segundo Intro, en la última línea vacía de una estrofa, pone una línea
+  en blanco antes de ella: la línea vacía abre la estrofa siguiente.
+- Un tercero, en la línea vacía que forma ella sola la última estrofa del
+  poema, quita esa estrofa y abre un párrafo vacío después del poema. Si es
+  la única línea del poema, un párrafo vacío ocupa su lugar.
+- Mayús + Intro solo escribe la línea, también en una última línea vacía.
+- Retroceso al principio de una línea borra el salto de línea, con la barra
+  invertida que terminaba la línea anterior y con la sangría y el escalón
+  de la línea; en una línea vacía borra la línea. Al principio de una
+  estrofa borra la línea en blanco y une la estrofa a la anterior, con sus
+  líneas tal como están. Supr al final de una estrofa une la siguiente.
+  Ninguno de los dos pasa las vallas del poema.
 
 ### Borrar
 
