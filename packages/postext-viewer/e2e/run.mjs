@@ -41,11 +41,12 @@ const harness = {
   shot: process.argv[2],
   frames: process.env.FRAMES,
   stills: process.env.STILLS,
-  /** Open a page of this folder and wait for its first painting. */
-  async open(file) {
+  /** Open a page of this folder and wait for its first painting; at a
+   *  device pixel ratio of 2 unless `dpr` names another. */
+  async open(file, { dpr = 2 } = {}) {
     const page = await browser.newPage();
     page.on('pageerror', (e) => console.log('page error:', e.message));
-    await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+    await page.setViewport({ width: 900, height: 760, deviceScaleFactor: dpr });
     await page.goto(url + file, { waitUntil: 'networkidle0' });
     await page.waitForFunction(() => window.e2e?.log.some((l) => l.type === 'render'), { timeout: 120_000 });
     return page;
