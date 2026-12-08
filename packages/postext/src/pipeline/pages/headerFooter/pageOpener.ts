@@ -75,6 +75,7 @@ export function createPageOpener(deps: PageOpenerDeps) {
           heading: {
             titleText: opener.title.titleText,
             ...markedTitleFields(opener.title, resolved.chipStyles),
+            ...(doc.editing ? { editing: true as const } : {}),
             formattedNumber: opener.numberPrefix,
             numericValue: opener.block.headingNumber,
             locale,
@@ -154,6 +155,7 @@ export function createPageOpener(deps: PageOpenerDeps) {
         heading: {
           titleText: title,
           ...markedTitleFields(read, resolved.chipStyles),
+          ...(doc.editing ? { editing: true as const } : {}),
           formattedNumber: pref,
           numericValue: block.headingNumber,
           locale,

@@ -43,6 +43,12 @@ export interface HeadingPlaceholderInfo {
    *  person typed (#1805, #1809): a design text sets them where the CJK
    *  composer would drop them (#1822). Never set on a printed page. */
   typedSpaces?: true;
+  /** The title is laid out in the editing layout (`PostextContent.editing`,
+   *  #1864): a design text that prints it (`{titleText}`) sets the whole
+   *  of it, its lines wrapped in the element's width, whatever its
+   *  `overflow` cuts in print; the cut is still reported
+   *  (`designTextTruncated`). Never set on a printed page. */
+  editing?: true;
   /** Formatted number per the level's `numberingTemplate`, or empty string. */
   formattedNumber: string;
   /** Raw numeric counter for the heading level, if available. */

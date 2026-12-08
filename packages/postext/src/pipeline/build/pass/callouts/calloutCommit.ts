@@ -127,7 +127,7 @@ export function createCalloutCommit(deps: CalloutCommitDeps) {
     const lvl = headingLevels.forBlock(raw);
     if (!lvl?.advancedDesign.enabled) return undefined;
     const title = defaultOpenerTitle(lines, pref, raw.titleBreaks, raw.text.length, lvl.numberSeparator);
-    const info: HeadingPlaceholderInfo = { titleText: title.titleText, ...markedTitleFields(title, resolved.chipStyles), formattedNumber: pref, numericValue: headingNumber, locale: resolvedLocale(resolved), ...(resolved.numerals ? { numerals: resolved.numerals } : {}), chapterNumber: chapterNumberByBlock[blockIdx] ?? '', attrs: raw.attrs };
+    const info: HeadingPlaceholderInfo = { titleText: title.titleText, ...markedTitleFields(title, resolved.chipStyles), ...(doc.editing ? { editing: true as const } : {}), formattedNumber: pref, numericValue: headingNumber, locale: resolvedLocale(resolved), ...(resolved.numerals ? { numerals: resolved.numerals } : {}), chapterNumber: chapterNumberByBlock[blockIdx] ?? '', attrs: raw.attrs };
     const design = measureHeadingDesign(lvl, info, width, resolved.page.dpi, doc.metadata, cursor.pageIndex, undefined, undefined, resourceById);
     return Math.max(design.height, design.textFloor);
   };

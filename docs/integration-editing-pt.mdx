@@ -127,7 +127,9 @@ Com `editing: true`:
   os seus espaços ficam pendentes no fim da linha dele. A impressão os
   descarta.
 - Um parágrafo vazio é uma linha em que o cursor pode parar, e o mesmo vale
-  para a linha depois de uma quebra forçada no fim de um parágrafo.
+  para a linha depois de uma quebra forçada no fim de um parágrafo. Uma parte
+  vazia de um exercício (um parágrafo do enunciado, uma opção, um par, uma
+  palavra do banco) também tem um lugar e um cursor.
 - `caretRect`, `caretAt`, `rangeRects` e `blockAt` respondem por todos eles.
 
 Nada mais se move. Um texto sem esses espaços e parágrafos vazios é
@@ -176,6 +178,39 @@ Um item de lista sem texto (`- ` e nada depois) é diagramado com o seu
 marcador e uma linha vazia. As linhas em branco entre itens continuam
 separando itens: uma lista não contém parágrafos vazios. Uma linha de
 citação sem texto (`>`) é uma linha vazia da citação.
+
+### Partes vazias de um exercício
+
+Enter dentro de um exercício deixa uma parte vazia onde as próximas palavras
+são digitadas. Com `editing: true` cada uma é diagramada no seu lugar, e a
+posição dela (onde vão as palavras) tem um cursor próprio, em uma linha ou um
+chip posterior ao fim da parte anterior:
+
+- **Um parágrafo do enunciado.** Um parágrafo vazio depois do enunciado (2N +
+  1 linhas em branco, como no texto corrido) é uma linha do enunciado, no
+  estilo de parágrafo do enunciado.
+- **Uma opção** sem texto (`- [ ] `) mantém a sua linha, e o cursor dela fica
+  onde o texto começa, depois da caixa e da letra. O mesmo vale para um
+  enunciado vazio de um exercício de verdadeiro ou falso e para um item vazio
+  a ordenar.
+- **Um par a ligar.** Um item sem texto entre os pares (`- `) é um par vazio,
+  diagramado no seu lugar entre eles, desenhado ou em linhas; o cursor dele
+  fica onde começa o texto do lado esquerdo. Um item ainda sem seta (`- PDF`)
+  é um par cujo lado direito está vazio, então as palavras digitadas ali ficam
+  onde estão. Um lado sem palavras (`- -> `, `- PDF ->`, `- -> The printer`)
+  mantém o seu lugar na coluna, com o cursor onde as palavras dele começam. Um
+  par cujo lado esquerdo está vazio também mantém a sua linha, que a impressão
+  não dá a ninguém: lá o lado direito é um distrator.
+- **Uma palavra do banco** sem nada escrito (`::bank[margin |  | column]`,
+  `::bank[margin | column | ]`) é um chip vazio depois da palavra escrita
+  antes dela, ou o primeiro chip quando nenhuma palavra foi escrita antes, com
+  o cursor dentro. A posição dela fica depois do espaço que segue a barra
+  anterior, ou logo depois dessa barra quando nenhum espaço a segue.
+
+A impressão fica como antes e não dá lugar a nenhuma delas: uma palavra vazia
+de um banco e um item sem texto entre os pares são deixados de fora. Uma tecla
+que escreve ou remove uma delas é diagramada por uma construção do capítulo
+inteiro, como qualquer tecla em um exercício.
 
 ### Espaços onde um bloco começa
 
@@ -282,6 +317,19 @@ com o seu lugar, em texto horizontal e vertical. Um texto de design
 justificado os mantém na sua largura natural, de modo que só os espaços
 entre palavras se esticam. Um título em chinês ou japonês composto pelo
 compositor CJK também os mantém. Sob uma capitular, eles ficam de fora.
+
+Um título longo demais para a sua faixa, como o que o Backspace deixa no
+início do primeiro parágrafo de um capítulo, é composto inteiro, no tamanho
+que o design lhe dá: todas as suas linhas, com um cursor na sua linha em
+cada posição. A faixa cresce com o título; um título mais alto que a página
+continua além do seu pé. Um texto de design cujo `overflow` corta o título
+em uma linha na impressão (`'ellipsis-end'`, `'clip'`) o distribui em linhas
+na sua largura durante a edição, e o corte continua sendo avisado
+(`designTextTruncated`). Uma referência (`:ref{…}`) ou uma chamada de nota
+no título é um só lugar: o cursor fica antes do seu rótulo ou depois. A
+impressão compõe o título como antes. (Até o postext 1.114, um título com
+uma referência perdia os seus cursores, que ficavam todos na borda da
+faixa.)
 
 ### O que a opção deixa de fora
 
@@ -415,7 +463,8 @@ diagramação para edição:
   exercício desenha a partir das suas palavras (a grade de palavras cruzadas
   ou de um caça-palavras, uma operação armada em colunas) não é lugar para
   um cursor. O cursor antes da primeira letra de uma palavra de um banco
-  fica nessa letra, dentro da caixa.
+  fica nessa letra, dentro da caixa. Uma parte vazia tem uma parada, onde as
+  palavras dela começam.
 - **Uma posição dentro das marcas com que uma caixa é escrita** (a linha que
   abre um exercício, a seta de um par, a barra de um banco, um `:::` de
   fechamento) não tem caractere na página. `caretRect` responde com o mais

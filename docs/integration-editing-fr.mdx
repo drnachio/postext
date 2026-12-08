@@ -128,7 +128,9 @@ Avec `editing: true` :
   propre, si bien que ses espaces débordent à la fin de sa ligne.
   L’impression les supprime.
 - Un paragraphe vide est une ligne où le curseur peut se poser, de même que
-  la ligne qui suit un saut de ligne forcé en fin de paragraphe.
+  la ligne qui suit un saut de ligne forcé en fin de paragraphe. Une partie
+  vide d’un exercice (un paragraphe de son énoncé, une option, une paire, un
+  mot de sa banque) a aussi une place et un curseur.
 - `caretRect`, `caretAt`, `rangeRects` et `blockAt` en tiennent tous compte.
 
 Rien d’autre ne bouge. Un texte sans ces espaces ni ces paragraphes vides se
@@ -177,6 +179,40 @@ Un élément de liste sans texte (`- ` et rien après) est mis en page avec sa
 puce et une ligne vide. Les lignes blanches entre les éléments restent des
 séparateurs d’éléments : une liste ne contient pas de paragraphes vides. Une
 ligne de citation sans texte (`>`) est une ligne vide de la citation.
+
+### Parties vides d’un exercice
+
+Entrée dans un exercice laisse une partie vide où les mots suivants sont
+tapés. Avec `editing: true`, chacune est mise en page à sa place, et sa
+position (là où vont ses mots) a un curseur à elle, sur une ligne ou une puce
+plus loin que la fin de la partie qui la précède :
+
+- **Un paragraphe de l’énoncé.** Un paragraphe vide après l’énoncé (2N + 1
+  lignes blanches, comme dans le texte courant) est une ligne de l’énoncé,
+  dans le style de paragraphe de l’énoncé.
+- **Une option** sans texte (`- [ ] `) garde sa ligne, et son curseur se tient
+  là où son texte commence, après sa case et sa lettre. Il en va de même pour
+  un énoncé vide d’un exercice vrai ou faux et pour un élément vide à
+  ordonner.
+- **Une paire à relier.** Un élément sans texte parmi les paires (`- `) est
+  une paire vide, mise en page à sa place parmi elles, dessinée ou en
+  rangées ; son curseur se tient là où commence le texte de son côté gauche.
+  Un élément encore sans flèche (`- PDF`) est une paire dont le côté droit est
+  vide, si bien que les mots tapés là restent où ils sont. Un côté sans mots
+  (`- -> `, `- PDF ->`, `- -> The printer`) garde sa place dans sa colonne,
+  avec son curseur là où ses mots commencent. Une paire dont le côté gauche
+  est vide garde aussi sa rangée, que l’impression ne donne à aucune : son
+  côté droit y est un distracteur.
+- **Un mot de la banque** sans rien d’écrit (`::bank[margin |  | column]`,
+  `::bank[margin | column | ]`) est une puce vide après le mot écrit avant
+  lui, ou la première puce quand aucun mot n’est écrit avant lui, avec son
+  curseur à l’intérieur. Sa position se trouve après l’espace qui suit la
+  barre d’avant, ou juste après cette barre quand aucune espace ne la suit.
+
+L’impression reste la même et ne donne de place à aucune d’elles : un mot vide
+d’une banque et un élément sans texte parmi les paires sont laissés de côté.
+Une touche qui en écrit ou en retire une est mise en page par une construction
+du chapitre entier, comme toute touche dans un exercice.
 
 ### Espaces au début d’un bloc
 
@@ -286,6 +322,19 @@ horizontal comme vertical. Un texte de design justifié les garde à leur
 largeur naturelle, si bien que seules les espaces entre les mots s’étirent.
 Un titre chinois ou japonais composé par le compositeur CJK les garde aussi.
 Sous une lettrine, elles restent à l’écart.
+
+Un titre trop long pour son bandeau, comme celui que laisse Retour arrière
+au début du premier paragraphe d’un chapitre, est composé en entier, à la
+taille que lui donne le design : toutes ses lignes, avec un curseur sur sa
+ligne à chaque position. Le bandeau grandit avec le titre ; un titre plus
+haut que la page se poursuit au-delà de son pied. Un texte de design dont
+l’`overflow` coupe le titre à une ligne à l’impression (`'ellipsis-end'`,
+`'clip'`) le répartit en lignes à sa largeur pendant l’édition, et la coupe
+reste signalée (`designTextTruncated`). Une référence (`:ref{…}`) ou un
+appel de note du titre est une seule place : le curseur se tient avant son
+libellé ou après. L’impression compose le titre comme avant. (Jusqu’à
+postext 1.114, un titre qui contenait une référence perdait ses curseurs,
+qui se tenaient tous au bord du bandeau.)
 
 ### Ce que l’option laisse de côté
 
@@ -420,7 +469,8 @@ comme dans la mise en page d’édition :
   dessine à partir de ses mots (la grille de mots croisés ou de mots mêlés,
   une opération posée en colonnes) n’est pas un endroit pour un curseur. Le
   curseur placé avant la première lettre d’un mot d’une banque se tient à
-  cette lettre, à l’intérieur de la boîte.
+  cette lettre, à l’intérieur de la boîte. Une partie vide a un arrêt, là où
+  ses mots commencent.
 - **Une position à l’intérieur des marques avec lesquelles une boîte est
   écrite** (la ligne qui ouvre un exercice, la flèche d’une paire, la barre
   d’une banque, un `:::` de fermeture) n’a pas de caractère sur la page.

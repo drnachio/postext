@@ -68,9 +68,17 @@ export function bandTitleOwner(title: VDTDesignTextBlock): string | undefined {
 
 /** Whether a band text mirrors the characters of its source: it carries
  *  a map of them. A text the design writes over a range (a chapter's
- *  number, a label above the title) has none (#1810). */
+ *  number, a label above the title) has none (#1810). An empty text of
+ *  the editing layout mirrors the place its words are typed at (#1863). */
 export function mirrorsSource(title: VDTDesignTextBlock): boolean {
-  return title.sourceMap !== undefined && title.sourceMap.length > 0;
+  return title.sourceMap !== undefined && (title.sourceMap.length > 0 || isEmptyPlace(title));
+}
+
+/** Whether a band text is an empty text of the editing layout (#1863): no
+ *  character, and the one place its words are typed at (a side of a pair
+ *  to join drawn in a box, with none yet). */
+export function isEmptyPlace(title: VDTDesignTextBlock): boolean {
+  return title.sourceText === '' && title.sourceMap?.length === 0 && title.sourceStart !== undefined && title.sourceStart === title.sourceEnd;
 }
 
 /** A band text a caret and a selection are drawn on. */
