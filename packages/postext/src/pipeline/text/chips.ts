@@ -12,6 +12,7 @@
  */
 
 import type { ChipBox, InlineSpan, CharStyleLook, InlineLink } from '../../parse/index.js';
+import { PLACE_CHIP_STYLE } from '../../parse/inlineFormatting.js';
 import type { ResolvedChipStyleConfig, ResolvedCharacterStyleConfig } from '../../types.js';
 import type { ResolvedConfig } from '../../vdt.js';
 import { pickChipStyle } from '../../defaults/text/chipStyles.js';
@@ -146,6 +147,12 @@ export function resolveChipBox(style: ResolvedChipStyleConfig, dpi: number, base
   };
 }
 
+/** The box of a chip that marks a place (`PLACE_CHIP_STYLE`): as tall as
+ *  the text, no wider than nothing. */
+function placeBox(fontSizePx: number): ChipBox {
+  return { styleId: PLACE_CHIP_STYLE, fontSizePx, bold: false, italic: false, borderWidthPx: 0, borderRadiusPx: 0, paddingXPx: 0, paddingYPx: 0, gapPx: 0 };
+}
+
 /** The px size of a CSS font shorthand (`16px` when it has none). */
 export function fontSizePxOf(fontString: string): number {
   // A match starts only where a number starts (the lookbehind), so a long
@@ -164,6 +171,8 @@ export function resolveChipSpans(spans: InlineSpan[], ctx: ChipContext, baseFont
     if (!span.chip) return span;
     // Inline code set as a chip (#624) carries its own box.
     if (span.chip.box && span.chip.style === INLINE_CODE_CHIP_STYLE) return span;
+    // A place for a caret (#1863): no box, nothing beside it.
+    if (span.chip.style === PLACE_CHIP_STYLE) return { ...span, chip: { ...span.chip, box: placeBox(baseFontSizePx) } };
     const style = pickChipStyle(ctx.styles, span.chip.style);
     if (!style) return span;
     return { ...span, chip: { ...span.chip, box: resolveChipBox(style, ctx.dpi, baseFontSizePx) } };

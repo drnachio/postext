@@ -123,7 +123,7 @@ function clip(runs: readonly CaretRun[], from: number, to: number): CaretRun[] {
     const a = Math.max(run.from, from);
     const b = Math.min(run.to, to);
     const marks = run.marks.filter((m) => m >= a && m <= b);
-    if (b < a || marks.length < 2) continue;
+    if (b < a || marks.length < (run.place ? 1 : 2)) continue;
     const xa = run.x(a);
     const xb = run.x(b);
     out.push({ ...run, from: a, to: b, marks, left: Math.min(xa, xb), right: Math.max(xa, xb) });
