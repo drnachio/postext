@@ -155,6 +155,9 @@ export interface DesignSource {
   /** Where the row a forced break that ends the text opens stands, past
    *  the break (#1867); the text's end otherwise. */
   sourceEnd?: number;
+  /** An empty text's place in the source, in the editing layout (#1863):
+   *  where its words are typed (a side of a pair to join with none yet). */
+  place?: number;
 }
 
 export interface ContentBlock {

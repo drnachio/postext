@@ -128,7 +128,9 @@ Amb `editing: true`:
   que els seus espais pengen al final de la seva línia. En imprimir es
   descarten.
 - Un paràgraf buit és una línia on el cursor es pot posar, i també ho és la
-  línia que segueix un salt forçat al final d'un paràgraf.
+  línia que segueix un salt forçat al final d'un paràgraf. Una part buida d'un
+  exercici (un paràgraf de l'enunciat, una opció, una parella, una paraula del
+  banc) també té un lloc i un cursor.
 - `caretRect`, `caretAt`, `rangeRects` i `blockAt` en donen compte.
 
 No es mou res més. Un text sense aquests espais ni paràgrafs buits es
@@ -177,6 +179,40 @@ Un element de llista sense text (`- ` i res més) es maqueta amb el seu
 marcador i una línia buida. Les línies en blanc entre elements continuen
 separant elements: una llista no conté paràgrafs buits. Una línia de cita
 sense text (`>`) és una línia buida de la cita.
+
+### Parts buides d'un exercici
+
+Retorn dins d'un exercici deixa una part buida on es teclegen les paraules
+següents. Amb `editing: true` cadascuna es maqueta al seu lloc, i la seva
+posició (on van les seves paraules) té un cursor propi, en una línia o un xip
+posterior al final de la part anterior:
+
+- **Un paràgraf de l'enunciat.** Un paràgraf buit després de l'enunciat (2N +
+  1 línies en blanc, com en el text corregut) és una línia de l'enunciat, amb
+  l'estil de paràgraf de l'enunciat.
+- **Una opció** sense text (`- [ ] `) conserva la seva línia, i el seu cursor
+  queda on comença el seu text, després de la casella i la lletra. El mateix
+  val per a un enunciat buit d'un exercici de vertader o fals i per a un
+  element buit per ordenar.
+- **Una parella per unir.** Un element sense text entre les parelles (`- `) és
+  una parella buida, maquetada al seu lloc entre les altres, dibuixada o en
+  files; el seu cursor queda on comença el text del costat esquerre. Un
+  element encara sense fletxa (`- PDF`) és una parella amb el costat dret
+  buit, de manera que les paraules teclejades allà es queden on són. Un costat
+  sense paraules (`- -> `, `- PDF ->`, `- -> The printer`) conserva el seu
+  lloc a la columna, amb el cursor on comencen les seves paraules. Una parella
+  amb el costat esquerre buit també conserva la seva fila, que la impressió no
+  dona a ningú: allà el costat dret és un distractor.
+- **Una paraula del banc** sense res escrit (`::bank[margin |  | column]`,
+  `::bank[margin | column | ]`) és un xip buit després de la paraula escrita
+  abans, o el primer xip quan abans no hi ha cap paraula escrita, amb el
+  cursor a dins. La seva posició és després de l'espai que segueix la barra
+  anterior, o just després d'aquesta barra quan no la segueix cap espai.
+
+La impressió queda com abans i no dona lloc a cap d'aquestes parts: una
+paraula buida d'un banc i un element sense text entre les parelles s'ometen.
+Una tecla que n'escriu o en treu una es maqueta amb un `build` del capítol
+sencer, com qualsevol tecla en un exercici.
 
 ### Espais on comença un bloc
 
@@ -307,6 +343,19 @@ seu lloc, en text horitzontal i vertical. Un text de disseny justificat els
 manté a la seva amplada natural, de manera que només s'estiren els espais
 entre paraules. Un títol xinès o japonès compost pel compositor CJK també
 els conserva. Sota una caplletra queden fora.
+
+Un títol massa llarg per a la seva banda, com el que deixa Retrocés al
+principi del primer paràgraf d'un capítol, es compon sencer, a la mida que
+li dona el disseny: totes les seves línies, amb un cursor a la seva línia a
+cada posició. La banda creix amb el títol; un títol més alt que la pàgina
+continua més enllà del seu peu. Un text de disseny amb un `overflow` que
+talla el títol a una línia en la impressió (`'ellipsis-end'`, `'clip'`) el
+reparteix en línies a la seva amplada mentre s'edita, i el tall es continua
+avisant (`designTextTruncated`). Una referència (`:ref{…}`) o una crida de
+nota del títol és un sol lloc: el cursor queda abans de la seva etiqueta o
+després. La impressió compon el títol com abans. (Fins a postext 1.114, un
+títol amb una referència perdia els cursors, i tots quedaven a la vora de la
+banda.)
 
 ### El que l'opció deixa fora
 
@@ -441,6 +490,7 @@ maquetació d'edició:
   d'uns mots encreuats o d'una sopa de lletres, una operació posada en
   columnes) no és lloc per a un cursor. El cursor davant de la primera
   lletra d'una paraula d'un banc queda en aquesta lletra, dins de la caixa.
+  Una part buida té una parada, on comencen les seves paraules.
 - **Una posició dins de les marques amb què s'escriu una caixa** (la línia
   que obre un exercici, la fletxa d'una parella, la barra d'un banc, un
   `:::` de tancament) no té caràcter a la pàgina. `caretRect` respon amb el

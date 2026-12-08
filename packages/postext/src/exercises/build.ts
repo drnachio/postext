@@ -71,7 +71,8 @@ export function needsExerciseExpansion(blocks: readonly ContentBlock[]): boolean
 }
 
 /** Expand the exercises of `blocks` for a page of `resolved`, `measurePx`
- *  the width of the flow's first column. */
+ *  the width of the flow's first column; `editing`: laid out for editing
+ *  (#1863). */
 export function expandDocumentExercises(
   blocks: readonly ContentBlock[],
   resolved: ResolvedConfig,

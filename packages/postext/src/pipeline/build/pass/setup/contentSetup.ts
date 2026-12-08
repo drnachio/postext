@@ -100,7 +100,7 @@ export function createContentSetup(deps: ContentSetupDeps) {
       computeColumnBboxes(pageMetrics.contentArea, setup.resolved)[0]?.width ?? pageMetrics.contentArea.width,
       continuation,
       content.outline,
-      content.editing,
+      content.editing === true,
     )
     : undefined;
   if (exerciseExpansion) {

@@ -7,15 +7,16 @@
  * a record of what it asks and answers for the digital outputs (#1230).
  */
 
-import type { ContentBlock, DirectiveAttrs, ExerciseGap, InlineIcon, InlineSpan } from '../parse/index.js';
-import { CHIP_PLACEHOLDER, SWATCH_PLACEHOLDER } from '../parse/inlineFormatting.js';
+import type { ContentBlock, DirectiveAttrs, ExerciseGap, InlineIcon } from '../parse/index.js';
+import { SWATCH_PLACEHOLDER } from '../parse/inlineFormatting.js';
 import type { CalloutStyleConfig, ChipStyleConfig, DigitSystem, HeadingCounters, OutlineEntry, ParagraphStyleConfig } from '../types.js';
 import type { ExerciseSettings, ResolvedExerciseStyle, ResolvedExercisesConfig } from '../defaults/boxes/exercises.js';
 import { pickExerciseStyle, solutionsOf } from '../defaults/boxes/exercises.js';
 import { counterStyleOf, formatCounter } from '../numerals/numbering.js';
 import { readExercises, containerEndOf } from './model.js';
 import type { ExerciseIssue, ExerciseModel } from './types.js';
-import { EMPTY_RUN, chipSource, joinRuns, plain, repeatedRun, runOf, sliceRun, textRun, trimRun, typedEnd, typedRun, wordRun, blockOfRun, type Run } from './text.js';
+import { EMPTY_RUN, chipRun, emptyAt, joinRuns, plain, repeatedRun, runOf, sliceRun, textRun, trimRun, typedRun, wordRun, blockOfRun, type Run } from './text.js';
+import { bankChips, itemRun, placeRun, readBankLines, sideRun } from './editingParts.js';
 import { exerciseBoxStyles, exerciseChipStyles, exerciseParagraphStyles, exerciseStyleIds, shapedNumberBand, type ExerciseStyleIds } from './styles.js';
 import { areaElements, drawnBox, type AreaKind } from './designs.js';
 import { seededRandom, shuffledOrder } from './shuffle.js';
@@ -56,7 +57,7 @@ export interface ExpandContext {
   /** The book's outline, whose `exercise` entries a
    *  `:::solutions{scope="book"}` prints (#1229). */
   outline?: readonly OutlineEntry[];
-  /** The editing layout: a drawing's texts start a row at each forced break (#1867). */
+  /** Laid out for editing: an empty exercise part keeps a caret (#1863), a forced break its line (#1867). */
   editing?: boolean;
 }
 
@@ -78,16 +79,6 @@ const SPACE = ' ';
 /** Where a `::bank` line stands among an exercise's body, until the bank
  *  (which holds the answers the body sets) is made. */
 const BANK_SLOT: ContentBlock = { type: 'directive', text: '', spans: [], sourceMap: [], sourceStart: 0, sourceEnd: 0, directiveName: 'bank' };
-
-/** A chip span holding `run`. */
-function chipSpan(style: string, run: Run, extra: Partial<NonNullable<InlineSpan['chip']>> = {}): InlineSpan {
-  return { text: CHIP_PLACEHOLDER, bold: false, italic: false, chip: { style, spans: run.spans.length > 0 ? run.spans : [{ text: run.text, bold: false, italic: false }], ...extra } };
-}
-
-/** A run of one chip, mapped to `at`. */
-function chipRun(style: string, run: Run, at: number, extra: Partial<NonNullable<InlineSpan['chip']>> = {}): Run {
-  return { text: CHIP_PLACEHOLDER, spans: [chipSpan(style, run, { ...chipSource(run, at), ...extra })], sourceMap: [at] };
-}
 
 /** A tab to the paragraph style's next stop: a tab span holds `'\t'` once
  *  mapped, as the parser leaves it. */
@@ -144,7 +135,7 @@ export function numberExercises(blocks: readonly ContentBlock[], exercises: Exer
  * a `:::solutions` line becomes the solutions the book prints there.
  */
 export function expandExercises(blocks: readonly ContentBlock[], ctx: ExpandContext): ExerciseExpansion {
-  const { exercises, issues } = readExercises(blocks);
+  const { exercises, issues } = readExercises(blocks, { editing: ctx.editing === true });
   const book = ctx.settings.exercises;
   const out: ExerciseExpansion = { blocks: [], wrapped: false, boxes: [], paragraphStyles: [], chipStyles: [], records: [], issues, counters: { ...(ctx.counters ?? {}) } };
   const hasSolutionsLine = blocks.some((b) => b.type === 'directive' && b.directiveName === 'solutions');
@@ -367,7 +358,19 @@ class Emitter {
   private paragraphs(style: string, runs: Run[]): ContentBlock[] {
     if (runs.length === 0) return [];
     const g = this.open('paragraphs', { style });
-    return [g.start, ...runs.map((r) => blockOfRun('paragraph', r, { sourceStart: this.at, sourceEnd: this.at })), g.end];
+    return [g.start, ...runs.map((r) => (r.text === '' && r.place !== undefined
+      // An empty paragraph of the editing layout (#1863): its own place.
+      ? blockOfRun('paragraph', r, { sourceStart: r.place, sourceEnd: r.place, editing: true })
+      : blockOfRun('paragraph', r, { sourceStart: this.at, sourceEnd: this.at }))), g.end];
+  }
+
+  /** An item's words, or its place (#1863); a side of a pair likewise. */
+  private itemText(block: number): Run {
+    return itemRun(this.optionText(block), this.blocks[block]!, this.ctx.editing === true, placeRun);
+  }
+
+  private sideText(run: Run, drawn: boolean): Run {
+    return sideRun(run, drawn, this.ctx.editing === true, placeRun);
   }
 
   /** A drawn box (an area, a grid) as blocks. */
@@ -538,7 +541,11 @@ class Emitter {
     } else if (leadRun.text) {
       runs.push(leadRun);
     }
-    for (const k of rest) runs.push(styled(this.gapsOf(runOf(this.blocks[k]!))));
+    for (const k of rest) {
+      const b = this.blocks[k]!;
+      // An empty paragraph of the editing layout (#1863) keeps its place.
+      runs.push(b.text === '' && b.editing && this.ctx.editing ? emptyAt(b.sourceStart) : styled(this.gapsOf(runOf(b))));
+    }
     return this.paragraphs(this.ids.instruction, runs);
   }
 
@@ -820,25 +827,14 @@ class Emitter {
   }
 
   /** The word bank: the blanks' answers and the distractors of `::bank`
-   *  lines, in a box, ended by the spaces typed after them (#1860). */
+   *  lines, in a box, ended by the spaces typed after them (#1860). In the
+   *  editing layout a word with nothing written (`margin |  | column`) is
+   *  an empty chip after the word written before it, or first (#1863). */
   private bank(): ContentBlock[] {
     const words: Run[] = this.ex.kind === 'sort'
       ? this.ex.categories.flatMap((c) => c.items)
       : [...this.bankWords.filter((w) => w.text !== '')];
-    for (const k of this.ex.banks) {
-      const b = this.blocks[k]!;
-      if (b.text.trim()) {
-        const run = runOf(b);
-        let last = 0;
-        for (let j = 0; j <= run.text.length; j++) {
-          if (j === run.text.length || run.text[j] === '|') {
-            const w = trimRun(sliceRun(run, last, j));
-            if (w.text) words.push(w);
-            last = j + 1;
-          }
-        }
-      }
-    }
+    const { empty, typed } = readBankLines(this.blocks, this.ex.banks, words, this.ctx.editing === true, this.at);
     // The answers of a gaps exercise are known only once the body is set.
     if (words.length === 0 && this.ex.kind !== 'sort') {
       for (const g of this.ex.gaps) if (!g.gap.choice && !(this.example && g.n === 1)) words.push(textRun(g.gap.texts[g.gap.correct[0] ?? 0] ?? '', this.at));
@@ -848,16 +844,12 @@ class Emitter {
       : this.style.bank.order === 'alpha'
         ? words.map((_, k) => k).sort((a, b) => words[a]!.text.localeCompare(words[b]!.text, this.ctx.locale))
         : shuffledOrder(words.length, seededRandom(this.book.seed, this.ex.ordinal, 'bank'));
-    const parts: Run[] = [];
-    order.forEach((k, j) => {
-      if (j > 0) parts.push(textRun(this.style.bank.separator, this.at));
-      const slot = this.ex.kind === 'sort' ? { exercise: { ex: this.ex.id, slot: `s${k + 1}` } } : {};
-      parts.push(chipRun(this.ids.word, words[k]!, words[k]!.sourceMap[0] ?? this.at, slot));
-    });
+    const parts = bankChips(order, empty, (k) => chipRun(this.ids.word, words[k]!, words[k]!.sourceMap[0] ?? this.at, this.ex.kind === 'sort' ? { exercise: { ex: this.ex.id, slot: `s${k + 1}` } } : {}),
+      (at) => chipRun(this.ids.word, EMPTY_RUN, at, { sourceOffsets: [] }), () => textRun(this.style.bank.separator, this.at));
     if (parts.length === 0) return [];
     const boxId = this.style.bank.box && this.ctx.boxIds.has(this.style.bank.box) ? this.style.bank.box : this.ids.bankBox;
     const g = this.open('callout', { type: boxId });
-    return [g.start, ...this.paragraphs(this.ids.text, [joinRuns(...parts, ...this.ex.banks.map((k) => typedEnd(this.blocks[k]!)))]), g.end];
+    return [g.start, ...this.paragraphs(this.ids.text, [joinRuns(...parts, ...typed)]), g.end];
   }
 
   // --- Choice and true/false ---------------------------------------------------
@@ -892,7 +884,7 @@ class Emitter {
         parts.push(o.marker === 'none' ? chipRun(shown && opt.correct ? this.ids.choiceRing : this.ids.choice, labelRun, at, slot) : labelRun);
       }
       if (parts.length > 0) parts.push(inRows ? textRun('\u00A0', at) : tabRun(at));
-      parts.push(typedRun(this.optionText(opt.block), this.blocks[opt.block]!));
+      parts.push(this.itemText(opt.block));
       return joinRuns(...parts);
     });
     const rightLabels = order.flatMap((k, pos) => (q.options[k]!.correct ? [this.bareLabel(pos) || plain(this.optionText(q.options[k]!.block))] : []));
@@ -933,8 +925,7 @@ class Emitter {
     const runs: Run[] = [];
     this.ex.questions.forEach((q, k) => {
       const opt = q.options[0]!;
-      const start = this.blocks[opt.block]!.sourceStart;
-      const words = typedRun(this.optionText(opt.block), this.blocks[opt.block]!);
+      const [start, words] = [this.blocks[opt.block]!.sourceStart, this.itemText(opt.block)];
       const at = this.style.trueFalse.place === 'start' ? start : words.breakEnd ?? start; // marks past a final break: on the line it opens (#1867)
       const slot = `tf${k + 1}`;
       this.slots.push({ key: slot, kind: 'truefalse', correct: [opt.correct ? 1 : 2] });
@@ -967,8 +958,17 @@ class Emitter {
 
   private match(): ContentBlock[] {
     const pairs = this.ex.pairs;
-    const lefts = pairs.filter((p) => p.left.text !== '');
+    // A pair with no left words is a distractor of the right column; in
+    // the editing layout it keeps its row, where those words are typed
+    // (#1863).
+    const lefts = pairs.filter((p) => p.left.text !== '' || (this.ctx.editing && p.left.place !== undefined));
     const rights = pairs.map((p) => p.right);
+    // A right side as it is set: the spaces typed after it (#1860), or the
+    // place of its words (#1863).
+    const right = (k: number, drawn: boolean): Run => {
+      const typed = typedRun(this.gapsOf(rights[k]!), this.blocks[pairs[k]!.block]!);
+      return typed.text === '' ? this.sideText(rights[k]!, drawn) : typed;
+    };
     const order = this.ex.attrs.shuffle === 'false' ? rights.map((_, k) => k) : shuffledOrder(rights.length, seededRandom(this.book.seed, this.ex.ordinal, 'match'));
     // Position of each pair's right item in the printed column.
     const posOf = new Map<number, number>();
@@ -985,7 +985,7 @@ class Emitter {
     if (this.style.match.look === 'dots') {
       return this.drawnGrid(gridBox({
         kind: 'match', id: `${this.ids.frame}-match-${this.ex.ordinal}`, style: this.style,
-        left: lefts.map((p) => this.gapsOf(p.left)), right: order.map((k) => typedRun(this.gapsOf(rights[k]!), this.blocks[pairs[k]!.block]!)),
+        left: lefts.map((p) => this.sideText(this.gapsOf(p.left), true)), right: order.map((k) => right(k, true)),
         links: this.teacher ? lefts.map((p) => posOf.get(pairs.indexOf(p))!) : this.example && lefts[0] ? [posOf.get(pairs.indexOf(lefts[0]))!] : undefined,
         bodySizePt: this.ctx.bodySizePt, lineHeightPt: this.ctx.lineHeightPt, measurePt: this.measure, labels: order.map((_, pos) => this.label(pos)),
         ...(this.style.grid.fontFamily ?? this.ctx.bodyFont ? { font: this.style.grid.fontFamily ?? this.ctx.bodyFont } : {}), ...(this.ctx.editing ? { editing: true } : {}),
@@ -998,14 +998,14 @@ class Emitter {
       const p = lefts[i];
       if (p) {
         const pos = posOf.get(pairs.indexOf(p))!;
-        parts.push(textRun(`${this.item(i + 1)} `, this.at), this.gapsOf(p.left), textRun(' ', this.at));
+        parts.push(textRun(`${this.item(i + 1)} `, this.at), this.sideText(this.gapsOf(p.left), false), textRun(' ', this.at));
         parts.push(chipRun(this.answered(i === 0) ? this.ids.blankAnswer : this.ids.blank, textRun(this.bareLabel(pos) || this.num(pos + 1), this.at), this.at, {
           widthText: '\u2003\u2003', ...(this.answered(i === 0) ? {} : { blank: true as const, blankLabel: this.book.words.blank }), ...this.hit(`p${i + 1}`, i === 0),
         }));
       }
       parts.push(tabRun(this.at));
       const k = order[i];
-      if (k !== undefined) parts.push(textRun(`${this.label(i) || this.num(i + 1)} `, this.at), typedRun(this.gapsOf(rights[k]!), this.blocks[pairs[k]!.block]!));
+      if (k !== undefined) parts.push(textRun(`${this.label(i) || this.num(i + 1)} `, this.at), right(k, false));
       runs.push(joinRuns(...parts));
     }
     return this.paragraphs(this.ids.pairs, runs);
@@ -1023,7 +1023,7 @@ class Emitter {
           ...(this.answered(k === 0) ? {} : { blank: true as const, blankLabel: this.book.words.blank }), ...this.hit(slot, k === 0),
         }),
         tabRun(at),
-        typedRun(this.optionText(seq[k]!), this.blocks[seq[k]!]!),
+        this.itemText(seq[k]!),
       );
     });
     this.key.push(textRun(order.map((k) => this.num(k + 1)).join(this.sep), this.at));

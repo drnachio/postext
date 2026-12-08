@@ -46,6 +46,12 @@ export function matchBox(input: GridBoxInput): GridBox {
   // Where the words of each side are written: a caret stands among them.
   const sources: Record<string, DesignSource> = {};
   const written = (id: string, run: Run | undefined, text: string, prefix: number): void => {
+    // An empty side in the editing layout: the place its words are typed
+    // at (#1863).
+    if (run && run.text === '' && run.place !== undefined && text === '') {
+      sources[id] = { text: '', sourceMap: [], place: run.place };
+      return;
+    }
     if (!run || run.sourceMap.length !== run.text.length || run.text === '') return;
     const drawn = drawnText(run, input.editing);
     if (drawn.text !== text.slice(prefix)) return;

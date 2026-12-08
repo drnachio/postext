@@ -22,6 +22,12 @@ export const SWATCH_PLACEHOLDER = '⁤';
  *  painted from it (they live in the span's `chip.spans`). */
 export const CHIP_PLACEHOLDER = '\uE1A0';
 
+/** The style of a chip that marks a place (#1863): an empty part of an
+ *  exercise in the editing layout (an option, a side of a pair with no
+ *  words yet), where a caret stands. No style of the config: the chip has
+ *  no box, no words and no width. */
+export const PLACE_CHIP_STYLE = '__postext-place';
+
 /** `text` without its chip placeholders, each with the space before it
  *  (a chip at the start takes the space after it): a heading's title as
  *  its contents entry, running heads and bookmarks read it (#1100). */
