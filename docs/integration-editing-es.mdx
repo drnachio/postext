@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Editar en la página',
   description: 'Escribir sobre la página maquetada con postext-viewer: la maquetación de edición (PostextContent.editing) y los espacios que conserva, el cursor y sus teclas, dónde queda el cursor, la superficie de entrada y el evento edit, las composiciones, el portapapeles, setPendingSelection, applyEdit con sus escapes, los chips y los bancos de palabras, un modelo propio del sistema y lo que hace cada navegador',
   lang: 'es',
-  lastUpdated: '2026-12-08',
+  lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
@@ -369,8 +369,12 @@ un verso; después, una estrofa de una sola línea vacía.
 - Su cursor está en su barra invertida. Tras el texto de un verso que acaba
   en una barra invertida, el cursor está en esa barra, así que lo que se
   teclea allí da `x\`, el verso `x`.
-- Una estrofa cuyo último verso acaba en una barra invertida termina en esa
-  barra.
+- Una estrofa cuyo último verso acaba en una barra invertida tiene el final
+  de su texto en esa barra (`breakEnd` del bloque). Su rango sigue abarcando
+  todos sus versos: pasa la barra y, en la última estrofa de un poema, llega
+  al final del `:::` de cierre, como el de una estrofa cuyo último verso
+  acaba en texto. Hasta postext 1.114.5 esa estrofa terminaba en la barra, y
+  una línea vacía final y la línea de cierre quedaban fuera de todo bloque.
 - Dos o más barras invertidas al final de un verso son texto, y una línea en
   blanco o una línea de espacios termina una estrofa, como antes.
 - El texto se lee igual con `editing` que sin la opción: la impresión también

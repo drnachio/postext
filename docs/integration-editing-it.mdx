@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Modifica sulla pagina',
   description: 'Scrivere sulla pagina impaginata con postext-viewer: l’impaginazione per la modifica (PostextContent.editing) e gli spazi che conserva, il cursore e i suoi tasti, dove sta il cursore, la superficie di input e l’evento edit, le composizioni, gli appunti, setPendingSelection, applyEdit con i suoi escape, i chip e le banche di parole, un modello proprio dell’applicazione ospite, e che cosa fa ogni browser',
   lang: 'it',
-  lastUpdated: '2026-12-08',
+  lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
@@ -373,8 +373,13 @@ verso; poi una strofa di una sola riga vuota.
 - Il suo cursore sta sulla sua barra rovesciata. Dopo il testo di un verso
   che finisce con una barra rovesciata il cursore sta su quella barra, così
   quel che vi si digita dà `x\`, il verso `x`.
-- Una strofa il cui ultimo verso finisce con una barra rovesciata finisce su
-  quella barra.
+- Una strofa il cui ultimo verso finisce con una barra rovesciata ha la fine
+  del suo testo su quella barra (`breakEnd` del blocco). Il suo intervallo
+  comprende sempre tutti i suoi versi: oltrepassa la barra e, nell'ultima
+  strofa di una poesia, arriva alla fine del `:::` di chiusura, come quello
+  di una strofa il cui ultimo verso finisce con del testo. Fino a postext
+  1.114.5 una strofa così finiva sulla barra, e una riga vuota finale e la
+  riga di chiusura restavano fuori da ogni blocco.
 - Due o più barre rovesciate alla fine di un verso sono testo, e una riga
   bianca o una riga di spazi chiude una strofa, come prima.
 - Il testo si legge allo stesso modo con `editing` e senza: la stampa
