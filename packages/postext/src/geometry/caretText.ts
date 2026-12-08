@@ -322,11 +322,22 @@ export function plainSpanX(doc: VDTDocument, block: VDTBlock, line: VDTLine, fro
   return { x1: Math.min(a, b), x2: Math.max(a, b) };
 }
 
+/** Where the first line of `block` starts in its text: past the start of
+ *  the text in a part that goes on from the column or page before. */
+function firstPlain(block: VDTBlock): number {
+  for (const line of block.lines) if (line.plainStart !== undefined) return line.plainStart;
+  return 0;
+}
+
 /** The plain offset of a block a Markdown offset inside its range names:
  *  between two whole ones among the letters of a chip. */
 export function plainOf(block: VDTBlock, offset: number): number {
   const prefix = block.plainPrefixLen ?? 0;
-  if (offset <= block.sourceStart!) return prefix;
+  if (offset < block.sourceStart!) return prefix;
+  // A part of a paragraph that goes on from the column before starts
+  // where its first line does (#1861): a line a forced break or a verse's
+  // line feed ends a column before, not the paragraph's first character.
+  if (offset === block.sourceStart! && !(firstPlain(block) > prefix)) return prefix;
   const plain = sourceToPlainIndex(block, offset) ?? prefix;
   // Past a chip's own offset, among its letters: the stop of the offset.
   const chips = blockChips(pieceOrigin(block) ?? block);

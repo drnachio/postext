@@ -164,9 +164,12 @@ Without `affinity`, `caretRect` answers the end of the line where a line
 wraps at the offset, and the character after the offset where the direction
 turns. Where a paragraph goes on in the next column or page, the offset
 after the last character of the column stands at the end of that column's
-last line. `caretAt` answers the side that was pressed, and `moveCaret` the
-side a move came from, so a host that keeps the `affinity` of each caret
-draws it where the person put it:
+last line. A line that a forced break or the line feed of a verse ends does
+not wrap: the offset after the break stands at the start of the next line,
+in the next column or on the next page, whatever the `affinity`. `caretAt`
+answers the side that was pressed, and `moveCaret` the side a move came
+from, so a host that keeps the `affinity` of each caret draws it where the
+person put it:
 
 ```js
 const hit = caretAt(doc, pageIndex, x, y);
