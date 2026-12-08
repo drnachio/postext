@@ -344,7 +344,7 @@ export function layoutCallout(input: CalloutLayoutInput): CalloutLayoutResult {
   const childWidthAt = (boxWidth: number, width: number): number => Math.max(1, width - (input.width - boxWidth));
 
   const {
-    measureFirstChildAcrossWidths, measureAcrossSteps, isStripChild
+    measureFirstChildAcrossWidths, measureFirstChildKept, measureAcrossSteps, isStripChild
   } = createChildMeasure({
     input, style, derivedCtx, isFirstRealOf, childWidthAt
   });
@@ -354,7 +354,7 @@ export function layoutCallout(input: CalloutLayoutInput): CalloutLayoutResult {
   } = createChildPlace({
     input, style, childStartIdx, ctx, containerId, children, derivedCtx, bodyStyle, restyleContainer,
     innerTop, exclusions, highlights, nestPath, resourceGapPx, resourceGapBelow, isFirstRealOf,
-    isLastRealOf, measureFirstChildAcrossWidths, measureAcrossSteps, isStripChild
+    isLastRealOf, measureFirstChildAcrossWidths, measureFirstChildKept, measureAcrossSteps, isStripChild
   });
 
   const {
