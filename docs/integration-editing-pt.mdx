@@ -194,14 +194,17 @@ chip posterior ao fim da parte anterior:
   onde o texto começa, depois da caixa e da letra. O mesmo vale para um
   enunciado vazio de um exercício de verdadeiro ou falso e para um item vazio
   a ordenar.
-- **Um par a ligar.** Um item sem texto entre os pares (`- `) é um par vazio,
-  diagramado no seu lugar entre eles, desenhado ou em linhas; o cursor dele
-  fica onde começa o texto do lado esquerdo. Um item ainda sem seta (`- PDF`)
-  é um par cujo lado direito está vazio, então as palavras digitadas ali ficam
-  onde estão. Um lado sem palavras (`- -> `, `- PDF ->`, `- -> The printer`)
-  mantém o seu lugar na coluna, com o cursor onde as palavras dele começam. Um
-  par cujo lado esquerdo está vazio também mantém a sua linha, que a impressão
-  não dá a ninguém: lá o lado direito é um distrator.
+- **Um par a ligar.** Um item ainda sem seta, vazio (`- `) ou com palavras
+  (`- PDF`), é um par sendo escrito, e as palavras dele são o seu lado
+  esquerdo. Ele é diagramado numa linha própria depois de todas as linhas dos
+  pares, desenhados ou em linhas, e o cursor dele fica onde as palavras
+  começam. A coluna da direita é embaralhada, então o lado direito do par
+  anterior pode estar em qualquer linha: a linha nova fica abaixo de todas, e
+  a coluna mantém a sua ordem até que a seta seja digitada. Um lado sem
+  palavras (`- -> `, `- PDF ->`, `- -> The printer`) mantém o seu lugar na
+  coluna, com o cursor onde as palavras dele começam. Um par cujo lado
+  esquerdo está vazio também mantém a sua linha, que a impressão não dá a
+  ninguém: lá o lado direito é um distrator.
 - **Uma palavra do banco** sem nada escrito (`::bank[margin |  | column]`,
   `::bank[margin | column | ]`) é um chip vazio depois da palavra escrita
   antes dela, ou o primeiro chip quando nenhuma palavra foi escrita antes, com
@@ -328,6 +331,10 @@ passa com ela para essa linha.
 - Os espaços digitados antes de uma quebra ficam pendurados fora da linha,
   como no fim de um parágrafo, de modo que a linha não se parte neles. Em um
   par que um quadro desenha, eles vão com a quebra, como em um título.
+- Nos pares compostos em linhas de texto (`match.look: 'letters'`, numa página
+  horizontal), as palavras depois de uma quebra num lado direito começam a
+  linha seguinte na coluna da direita. Uma quebra no fim do lado abre a sua
+  linha vazia no início da linha do par.
 - As palavras de um exercício que as põe em uma ordem própria ou em uma
   grade (pedaços embaralhados, palavras a procurar, as respostas de uma
   cruzadinha) não têm linha para uma quebra, nem o verso, que compõe cada

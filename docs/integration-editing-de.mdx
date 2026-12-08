@@ -198,15 +198,18 @@ davor:
   dort, wo ihr Text beginnt, nach ihrem Kästchen und ihrem Buchstaben. Ebenso
   eine leere Aussage einer Richtig-oder-falsch-Übung und ein leeres zu
   ordnendes Element.
-- **Ein zu verbindendes Paar.** Ein Element ohne Text zwischen den Paaren
-  (`- `) ist ein leeres Paar, an seinem Platz zwischen ihnen gesetzt,
-  gezeichnet oder in Zeilen; sein Cursor steht dort, wo der Text seiner linken
-  Seite beginnt. Ein Element noch ohne Pfeil (`- PDF`) ist ein Paar, dessen
-  rechte Seite leer ist, sodass die dort getippten Wörter bleiben, wo sie
-  sind. Eine Seite ohne Wörter (`- -> `, `- PDF ->`, `- -> The printer`)
-  behält ihren Platz in ihrer Spalte, mit ihrem Cursor dort, wo ihre Wörter
-  beginnen. Ein Paar, dessen linke Seite leer ist, behält auch seine Zeile,
-  die der Druck keinem gibt: Dort ist seine rechte Seite ein Distraktor.
+- **Ein zu verbindendes Paar.** Ein Element noch ohne Pfeil, leer (`- `) oder
+  mit Wörtern (`- PDF`), ist ein Paar, das gerade geschrieben wird, und seine
+  Wörter sind seine linke Seite. Es wird in einer eigenen Zeile nach allen
+  Zeilen der Paare gesetzt, gezeichnet oder in Zeilen, und sein Cursor steht
+  dort, wo seine Wörter beginnen. Die rechte Spalte ist gemischt, sodass die
+  rechte Seite des Paars davor in jeder Zeile stehen kann: Die neue Zeile
+  steht unter allen, und die Spalte behält ihre Reihenfolge, bis der Pfeil
+  getippt wird. Eine Seite ohne Wörter (`- -> `, `- PDF ->`,
+  `- -> The printer`) behält ihren Platz in ihrer Spalte, mit ihrem Cursor
+  dort, wo ihre Wörter beginnen. Ein Paar, dessen linke Seite leer ist, behält
+  auch seine Zeile, die der Druck keinem gibt: Dort ist seine rechte Seite ein
+  Distraktor.
 - **Ein Wort des Wortkastens**, in dem nichts geschrieben ist
   (`::bank[margin |  | column]`, `::bank[margin | column | ]`), ist ein leerer
   Chip nach dem Wort, das davor geschrieben ist, oder der erste Chip, wenn
@@ -341,6 +344,10 @@ Zeile.
   am Ende eines Absatzes, sodass die Zeile nicht an ihnen umbricht. In einem
   Paar, das ein Kasten zeichnet, gehen sie mit dem Umbruch, wie in einem
   Titel.
+- In Paaren, die in Textzeilen gesetzt sind (`match.look: 'letters'`, auf
+  einer waagerechten Seite), beginnen die Wörter nach einem Umbruch in einer
+  rechten Seite die nächste Zeile in der rechten Spalte. Ein Umbruch an ihrem
+  Ende öffnet seine leere Zeile am Anfang der Paarzeile.
 - Die Wörter einer Übung, die sie in eine eigene Reihenfolge oder in ein
   Raster setzt (vertauschte Teile, zu suchende Wörter, die Lösungen eines
   Kreuzworträtsels), haben keine Zeile für einen Umbruch, ebenso wenig

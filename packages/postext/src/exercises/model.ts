@@ -322,7 +322,7 @@ function readItems(blocks: readonly ContentBlock[], m: ExerciseModel, issues: Ex
           // text is an empty pair, whose words are typed where its text
           // starts.
           if (editing) {
-            m.pairs.push({ block: k, left: run.text === '' ? emptyAt(itemPlace(b)) : run, right: EMPTY_SIDE });
+            m.pairs.push({ block: k, left: run.text === '' ? emptyAt(itemPlace(b)) : run, right: EMPTY_SIDE, open: true });
             m.items.add(k);
           } else unread(k);
           continue;

@@ -195,15 +195,18 @@ plus loin que la fin de la partie qui la précède :
   là où son texte commence, après sa case et sa lettre. Il en va de même pour
   un énoncé vide d’un exercice vrai ou faux et pour un élément vide à
   ordonner.
-- **Une paire à relier.** Un élément sans texte parmi les paires (`- `) est
-  une paire vide, mise en page à sa place parmi elles, dessinée ou en
-  rangées ; son curseur se tient là où commence le texte de son côté gauche.
-  Un élément encore sans flèche (`- PDF`) est une paire dont le côté droit est
-  vide, si bien que les mots tapés là restent où ils sont. Un côté sans mots
-  (`- -> `, `- PDF ->`, `- -> The printer`) garde sa place dans sa colonne,
-  avec son curseur là où ses mots commencent. Une paire dont le côté gauche
-  est vide garde aussi sa rangée, que l’impression ne donne à aucune : son
-  côté droit y est un distracteur.
+- **Une paire à relier.** Un élément encore sans flèche, vide (`- `) ou avec
+  des mots (`- PDF`), est une paire en cours d’écriture, et ses mots sont son
+  côté gauche. Il est mis en page sur une rangée à lui après toutes les
+  rangées des paires, dessinées ou en rangées, et son curseur se tient là où
+  ses mots commencent. La colonne de droite est mélangée, si bien que le côté
+  droit de la paire précédente peut se trouver sur n’importe quelle rangée :
+  la nouvelle rangée est sous toutes, et la colonne garde son ordre jusqu’à ce
+  que la flèche soit tapée. Un côté sans mots (`- -> `, `- PDF ->`,
+  `- -> The printer`) garde sa place dans sa colonne, avec son curseur là où
+  ses mots commencent. Une paire dont le côté gauche est vide garde aussi sa
+  rangée, que l’impression ne donne à aucune : son côté droit y est un
+  distracteur.
 - **Un mot de la banque** sans rien d’écrit (`::bank[margin |  | column]`,
   `::bank[margin | column | ]`) est une puce vide après le mot écrit avant
   lui, ou la première puce quand aucun mot n’est écrit avant lui, avec son
@@ -333,6 +336,10 @@ passe avec lui sur cette ligne.
 - Les espaces tapées avant un saut débordent de la ligne, comme à la fin
   d’un paragraphe, si bien que la ligne n’est pas coupée sur elles. Dans une
   paire qu’un cadre dessine, elles vont avec le saut, comme dans un titre.
+- Dans les paires composées en rangées de texte (`match.look: 'letters'`, sur
+  une page horizontale), les mots qui suivent un saut dans un côté droit
+  commencent la ligne suivante dans la colonne de droite. Un saut à la fin du
+  côté ouvre sa ligne vide au début de la rangée.
 - Les mots d’un exercice qui les place dans un ordre à lui ou dans une
   grille (morceaux mélangés, mots à chercher, réponses de mots croisés)
   n’ont pas de ligne pour un saut, pas plus que les vers, qui composent

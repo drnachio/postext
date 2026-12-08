@@ -178,13 +178,14 @@ describe.each(Object.keys(MODES) as (keyof typeof MODES)[])('an empty part of an
 });
 
 describe('the parts an exercise reads in the editing layout (#1863)', () => {
-  it('reads an item with no text among the pairs as an empty pair in its place', () => {
+  it('reads an item with no text among the pairs as an empty pair, on a row after every row', () => {
     const { markdown } = written(CASES.pairInRows!);
     const doc = buildWith(markdown, horizontal);
     const rows = doc.blocks.filter((b) => b.paragraphStyleId?.endsWith('-pairs'));
-    // The empty left side: its place (a chip with no box), then the blank.
+    // The empty left side: its place (a chip with no box), on a row of
+    // its own after every row (#1877), with no blank before the arrow.
     const chip = CHIP_PLACEHOLDER;
-    expect(rows.map((b) => b.lines.map((l) => l.text.split('\t')[0])).flat()).toEqual([`1. PDF ${chip}`, `2. ${chip} ${chip}`, `3. EPUB ${chip}`]);
+    expect(rows.map((b) => b.lines.map((l) => l.text.split('\t')[0])).flat()).toEqual([`1. PDF ${chip}`, `2. EPUB ${chip}`, `3. ${chip}`]);
     expect(doc.blocks.some((b) => b.type === 'listItem')).toBe(false);
     // In print, as ever: the item with no text is left out.
     const print = buildWith(markdown, horizontal, false).blocks.filter((b) => b.paragraphStyleId?.endsWith('-pairs'));
