@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Writing on the laid-out page with postext-viewer: the editing layout (PostextContent.editing) and the spaces it keeps, the caret and its keys, where the caret stands, the input surface and the edit event, compositions, the clipboard, setPendingSelection, applyEdit with its escapes, chips and word banks, a host model of its own, and what each browser does',
   lang: 'en',
   lastUpdated: '2026-12-08',
-  readingTime: '26 min',
+  readingTime: '27 min',
   order: 65,
   parent: 'integration',
   plainSummary: "This page is for developers. It explains how people can write straight on the pages of a book shown inside another program, as they would in a word processor. They click on a page, a blinking line shows where they are, and what they type appears there. The viewer tells the program what the person did, and the program changes its own copy of the text. The page also says how spaces, accents and the clipboard are handled and what each web browser does differently.",
@@ -855,6 +855,29 @@ backslash at the line's end in a paragraph or a quotation, two backslashes
 and a space in a heading or a list item (which are one line of the file),
 a line in a listing. The caret stands after them, so the next Space is the
 first character of the new line.
+
+### Enter in a poem
+
+In a poem set line by line (`:::verse`), `applyEdit` writes the keys as
+[Empty lines of verse](#empty-lines-of-verse) says:
+
+- Enter writes a line feed at the caret, with a backslash before it at the
+  start of a line or on an empty line, and after it at the end of a line.
+  At the start of a line the new empty line goes before the line's indent
+  and step, which the line keeps. Inside a line the spaces after the caret
+  go.
+- A second Enter, on the empty last line of a stanza, puts a blank line
+  before it: the empty line opens the next stanza.
+- A third, on the empty line that alone makes the poem's last stanza, takes
+  that stanza away and opens an empty paragraph after the poem. When it is
+  the poem's only line, an empty paragraph takes the poem's place.
+- Shift + Enter only writes the line, on an empty last line too.
+- Backspace at the start of a line takes the line feed, with the backslash
+  that ended the line before and the line's indent and step; on an empty
+  line it takes the line. At the start of a stanza it takes the blank line
+  and joins the stanza to the one before, its lines kept as they are.
+  Delete at a stanza's end joins the next one. Neither goes past the poem's
+  fences.
 
 ### Deleting
 

@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Schreiben auf der gesetzten Seite mit postext-viewer: das Bearbeitungslayout (PostextContent.editing) und die Leerzeichen, die es behält, der Cursor und seine Tasten, wo der Cursor steht, die Eingabefläche und das Ereignis edit, Kompositionen, die Zwischenablage, setPendingSelection, applyEdit mit seinen Maskierungen, Chips und Wortkästen, ein eigenes Modell des Hosts und was jeder Browser tut',
   lang: 'de',
   lastUpdated: '2026-12-08',
-  readingTime: '26 min',
+  readingTime: '27 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Diese Seite richtet sich an Entwickler. Sie erklärt, wie Menschen direkt auf den Seiten eines Buchs schreiben können, das in einem anderen Programm gezeigt wird, so wie in einer Textverarbeitung. Sie klicken auf eine Seite, ein blinkender Strich zeigt, wo sie sind, und was sie tippen, erscheint dort. Der Betrachter sagt dem Programm, was die Person getan hat, und das Programm ändert seine eigene Kopie des Textes. Die Seite sagt auch, wie Leerzeichen, Akzente und die Zwischenablage behandelt werden und was jeder Webbrowser anders macht.",
@@ -909,6 +909,33 @@ einem Zitat, zwei umgekehrte Schrägstriche und ein Leerzeichen in einer
 Überschrift oder einem Listenpunkt (die eine Zeile der Datei sind), eine
 Zeile in einem Listing. Der Cursor steht danach, sodass das nächste
 Leerzeichen das erste Zeichen der neuen Zeile ist.
+
+### Eingabetaste in einem Gedicht
+
+In einem Gedicht, das Zeile für Zeile gesetzt wird (`:::verse`), schreibt
+`applyEdit` die Tasten so, wie es [Leere Zeilen eines
+Gedichts](#leere-zeilen-eines-gedichts) beschreibt:
+
+- Die Eingabetaste schreibt einen Zeilenumbruch am Cursor, mit einem
+  Backslash davor am Anfang einer Zeile oder auf einer leeren Zeile und
+  danach am Ende einer Zeile. Am Anfang einer Zeile kommt die neue leere
+  Zeile vor Einzug und Stufe der Zeile, die diese behält. In einer Zeile
+  fallen die Leerzeichen nach dem Cursor weg.
+- Eine zweite Eingabetaste auf der leeren letzten Zeile einer Strophe
+  setzt eine Leerzeile davor: Die leere Zeile beginnt die nächste Strophe.
+- Eine dritte auf der leeren Zeile, die allein die letzte Strophe des
+  Gedichts bildet, nimmt diese Strophe weg und öffnet einen leeren Absatz
+  nach dem Gedicht. Ist sie die einzige Zeile des Gedichts, tritt ein
+  leerer Absatz an seine Stelle.
+- Umschalt + Eingabetaste schreibt nur die Zeile, auch auf einer leeren
+  letzten Zeile.
+- Die Rücktaste am Anfang einer Zeile nimmt den Zeilenumbruch, mit dem
+  Backslash, der die Zeile davor beendete, und mit Einzug und Stufe der
+  Zeile; auf einer leeren Zeile nimmt sie die Zeile. Am Anfang einer
+  Strophe nimmt sie die Leerzeile und fügt die Strophe an die vorige,
+  deren Zeilen bleiben, wie sie sind. Entf am Ende einer Strophe fügt die
+  nächste an. Keine der beiden Tasten geht über die Zäune des Gedichts
+  hinaus.
 
 ### Löschen
 
