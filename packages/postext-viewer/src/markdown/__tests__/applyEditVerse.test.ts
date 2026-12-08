@@ -85,7 +85,7 @@ describe('Backspace and Delete in a poem', () => {
     for (const before of [':::verse\nOne|\nTwo\n:::', ':::verse\nOne\n|Two\n:::', ':::verse\nOne\n|\\\nTwo\n:::', ':::verse\nOne\nTwo\n|\\\n\nThree\n:::']) {
       const entered = edit(before, 'insertParagraph')!;
       const back = edit(entered, 'deleteContentBackward')!;
-      expect(back.replace('|', ''), before).toBe(before.replace('|', ''));
+      expect(back.replaceAll('|', ''), before).toBe(before.replaceAll('|', ''));
     }
   });
 });
