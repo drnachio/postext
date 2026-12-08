@@ -30,7 +30,7 @@ function textStages(text: string, ctx: Ctx): Stage[] {
     // Only between two paragraphs: elsewhere each line is typed.
     const r = read(md, ctx.parse);
     const b = r.blocks[blockAt(r, at, 'start')];
-    if (b?.type !== 'paragraph' || r.blocks[r.blocks.indexOf(b) - 1]?.type !== 'paragraph') return null;
+    if (b?.type !== 'paragraph' || b.verse || r.blocks[r.blocks.indexOf(b) - 1]?.type !== 'paragraph') return null;
     return settle(md, [{ edits: [{ start: b.sourceStart, end: b.sourceStart, text: middle }], caret: { at, bias: 'after', affinity: 'downstream' } }], null, ctx);
   };
   const slow: Stage[] = lines.slice(1, -1).flatMap((line) => [...type(line), enter]);
