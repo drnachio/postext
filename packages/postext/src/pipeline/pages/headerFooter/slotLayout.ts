@@ -11,6 +11,7 @@ import { type DesignPlaceholderContext, resolveDesignText } from '../../../desig
 import { plainDesignText } from '../../../design/richText.js';
 import { primitiveToBlock } from './primitives.js';
 import { toCapitals } from '../../text/greekCaps.js';
+import { plainSpans } from '../../../geometry/segmentText.js';
 
 /** Optional page-level inputs for `layoutSlotToVdt`. */
 export interface SlotLayoutExtras {
@@ -326,7 +327,7 @@ export function asFurniture(slot: VDTDesignSlot | undefined): VDTDesignSlot | un
 /** The source of a heading block's title text: its per-character map when
  *  the block has one, else its whole range. */
 export function headingTitleSource(block: VDTBlock, titleText: string): SlotLayoutExtras['titleSource'] {
-  const map = block.sourceMap;
+  const map = block.sourceMap && block.sourceMap.length > 0 ? withLabelsPrinted(block, block.sourceMap) : undefined;
   if (map && map.length > 0) {
     // The spaces typed at the title's end in the editing layout are the
     // title's (#1856) and hang past its last line, which the title is read
@@ -338,6 +339,44 @@ export function headingTitleSource(block: VDTBlock, titleText: string): SlotLayo
   }
   if (block.sourceStart !== undefined && block.sourceEnd !== undefined) return { start: block.sourceStart, end: block.sourceEnd };
   return undefined;
+}
+
+/**
+ * A heading's map as long as the title its lines print (#1864). A
+ * reference (`:ref{…}`) and a note's call are one character of the plain
+ * text the map follows, which the line prints as a label of several
+ * ("Fig. 1.1"): each character of the label maps where the reference is
+ * written, so the title keeps its map and a caret stands before the label
+ * or after it, as in the text. The map itself when the lines print no
+ * label.
+ */
+function withLabelsPrinted(block: VDTBlock, map: readonly number[]): number[] {
+  const prefix = block.plainPrefixLen ?? 0;
+  /** The characters each label prints, by its index in the map. */
+  const labels = new Map<number, number>();
+  for (const line of block.lines) {
+    const segs = line.segments;
+    if (!segs || line.plainStart === undefined) continue;
+    const spans = plainSpans(line);
+    let last = -1;
+    segs.forEach((seg, i) => {
+      // The later runs of one label painted in pieces (small capitals).
+      if (seg.refContinues) {
+        if (last >= 0) labels.set(last, labels.get(last)! + seg.text.length);
+        return;
+      }
+      last = -1;
+      if (seg.refResourceId === undefined && seg.footnoteId === undefined) return;
+      last = line.plainStart! + spans[i]!.start - prefix;
+      labels.set(last, seg.text.length);
+    });
+  }
+  if (labels.size === 0) return map as number[];
+  const out: number[] = [];
+  map.forEach((at, i) => {
+    for (let k = labels.get(i) ?? 1; k > 0; k--) out.push(at);
+  });
+  return out;
 }
 
 export function headingLineSource(block: VDTBlock): { start: number; end: number } | undefined {

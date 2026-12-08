@@ -102,7 +102,7 @@ export function createLineKeeps(deps: LineKeepsDeps) {
         // columns); in-column headings use just the column width.
         const pageArea = doc.pages[cursor.pageIndex]!.contentArea;
         const measureWidth = lvl.span === 'page' ? pageArea.width : curCol.bbox.width;
-        const info: HeadingPlaceholderInfo = { titleText: openerTitle.titleText, ...markedTitleFields(openerTitle, resolved.chipStyles), formattedNumber: pref, numericValue: headingNumber, locale: resolvedLocale(resolved), ...(resolved.numerals ? { numerals: resolved.numerals } : {}), chapterNumber: chapterNumberByBlock[blockTurn.blockIdx] ?? '', attrs: rawBlock.attrs };
+        const info: HeadingPlaceholderInfo = { titleText: openerTitle.titleText, ...markedTitleFields(openerTitle, resolved.chipStyles), ...(doc.editing ? { editing: true as const } : {}), formattedNumber: pref, numericValue: headingNumber, locale: resolvedLocale(resolved), ...(resolved.numerals ? { numerals: resolved.numerals } : {}), chapterNumber: chapterNumberByBlock[blockTurn.blockIdx] ?? '', attrs: rawBlock.attrs };
         const design = measureHeadingDesign(
           lvl,
           info,
