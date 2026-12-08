@@ -39,7 +39,7 @@ import { idAfter, type Renumber } from '../pipeline/build/passRenumber.js';
 import { SOURCE_KEYS } from '../pipeline/build/passMade.js';
 import type { MeasurementCache } from '../measure/index.js';
 import { alike, near } from './alike.js';
-import { withPlacesMoved } from './places.js';
+import { withDocumentPlacesMoved, withPlacesMoved } from './places.js';
 import { pagesAreas } from './moves.js';
 import { CONTINUED, PLACE_OF_BLOCK, TEXT, partsFrom, refuse, sameSet, type Paragraph, type Slice } from './layoutAhead.js';
 import type { LayoutAheadRefusal, LayoutAheadResult, SourceEdit } from './types.js';
@@ -307,7 +307,7 @@ export function layOutBreak(deps: BreakDeps, document: VDTDocument, markdown: st
   memo.set(first, made[0]);
   for (let k = 1; k < run.length; k++) memo.set(run[k]!, GONE);
   for (const block of column.blocks.slice(at + run.length)) memo.set(block, withPlacesMoved(shifted(block, 0, dy), end, delta, new Map()));
-  const moved = withPlacesMoved(document, end, delta, memo);
+  const moved = withDocumentPlacesMoved(document, end, delta, memo, body, !deps.content.outline);
   const splice = (list: VDTBlock[]): VDTBlock[] => list.flatMap((b) => (b === made[0] ? made : b === (GONE as VDTBlock) ? [] : [b]));
   const kept = new Map<object, unknown>();
   for (const block of made) kept.set(block, block);
