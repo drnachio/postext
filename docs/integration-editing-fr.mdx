@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Écrire sur la page mise en page avec postext-viewer : la mise en page d’édition (PostextContent.editing) et les espaces qu’elle garde, le curseur et ses touches, l’endroit où se tient le curseur, la surface de saisie et l’événement edit, les compositions, le presse-papiers, setPendingSelection, applyEdit et ses échappements, les puces et les banques de mots, un modèle propre à l’hôte, et ce que fait chaque navigateur',
   lang: 'fr',
   lastUpdated: '2026-12-08',
-  readingTime: '26 min',
+  readingTime: '27 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Cette page s’adresse aux développeurs. Elle explique comment on peut écrire directement sur les pages d’un livre affiché dans un autre programme, comme dans un traitement de texte. On clique sur une page, un trait clignotant montre où l’on se trouve, et ce que l’on tape apparaît à cet endroit. La visionneuse dit au programme ce que la personne a fait, et le programme change sa propre copie du texte. La page explique aussi comment sont traités les espaces, les accents et le presse-papiers, et ce que chaque navigateur web fait différemment.",
@@ -313,6 +313,30 @@ la suivent sont du texte. Un texte sans espace tapée après ses sauts se met
 donc en page de la même façon avec l’option et sans elle. Une ligne entre
 deux sauts qui ne contient que des espaces les montre une par une. (Jusqu’à
 postext 1.108, la mise en page d’édition supprimait ces espaces.)
+
+### Lignes qu’ouvre un saut de ligne forcé
+
+Avec l’option, chaque saut de ligne forcé a sa ligne : dans un paragraphe,
+une citation, un élément de liste, un titre composé dans le texte, un titre
+peint par un design (le bandeau qui ouvre un chapitre compris) et, dans un
+exercice, son énoncé, ses options, ses affirmations vrai ou faux et les deux
+côtés d’une paire à relier. Au milieu d’un texte, les mots qui suivent le
+saut commencent la ligne suivante. À la fin, le saut ouvre une ligne vide,
+et le curseur qui le suit s’y tient. Ce que la mise en page écrit après le
+texte (les cases d’une affirmation, les options suivantes d’une rangée)
+passe avec lui sur cette ligne.
+
+- Un titre composé dans le texte coupe sa ligne à `\\`. À l’impression, il
+  y reste une espace.
+- Une référence, un appel de note ou une citation qui termine le texte avant
+  un saut laisse le saut après elle.
+- Les espaces tapées avant un saut débordent de la ligne, comme à la fin
+  d’un paragraphe, si bien que la ligne n’est pas coupée sur elles. Dans une
+  paire qu’un cadre dessine, elles vont avec le saut, comme dans un titre.
+- Les mots d’un exercice qui les place dans un ordre à lui ou dans une
+  grille (morceaux mélangés, mots à chercher, réponses de mots croisés)
+  n’ont pas de ligne pour un saut, pas plus que les vers, qui composent
+  chaque ligne telle qu’elle est écrite.
 
 ### Lignes vides d’un poème
 
@@ -898,6 +922,31 @@ deux barres obliques inverses et une espace dans un titre ou un élément de
 liste (qui tiennent sur une seule ligne du fichier), une ligne dans un bloc
 de code. Le curseur se tient après eux, si bien que l’Espace suivante est le
 premier caractère de la nouvelle ligne.
+
+### Entrée dans un poème
+
+Dans un poème composé ligne à ligne (`:::verse`), `applyEdit` écrit les
+touches comme le dit [Lignes vides d’un poème](#lignes-vides-dun-poème) :
+
+- Entrée écrit un saut de ligne au curseur, avec une barre oblique inverse
+  avant lui au début d’une ligne ou sur une ligne vide, et après lui à la
+  fin d’une ligne. Au début d’une ligne, la nouvelle ligne vide se place
+  avant le retrait et l’escalier de la ligne, que celle-ci garde. À
+  l’intérieur d’une ligne, les espaces qui suivent le curseur disparaissent.
+- Une deuxième Entrée, sur la dernière ligne vide d’une strophe, met une
+  ligne blanche devant elle : la ligne vide ouvre la strophe suivante.
+- Une troisième, sur la ligne vide qui forme à elle seule la dernière
+  strophe du poème, retire cette strophe et ouvre un paragraphe vide après
+  le poème. Quand c’est la seule ligne du poème, un paragraphe vide prend
+  sa place.
+- Maj + Entrée écrit seulement la ligne, sur une dernière ligne vide aussi.
+- Retour arrière au début d’une ligne retire le saut de ligne, avec la
+  barre oblique inverse qui terminait la ligne précédente et avec le
+  retrait et l’escalier de la ligne ; sur une ligne vide, il retire la
+  ligne. Au début d’une strophe, il retire la ligne blanche et joint la
+  strophe à la précédente, ses lignes gardées telles quelles. Suppr à la
+  fin d’une strophe joint la suivante. Aucun des deux ne franchit les
+  clôtures du poème.
 
 ### Supprimer
 

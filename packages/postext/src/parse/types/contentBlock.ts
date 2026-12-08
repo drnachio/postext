@@ -152,6 +152,9 @@ export interface DesignSource {
   text: string;
   sourceMap: number[];
   prefix?: number;
+  /** Where the row a forced break that ends the text opens stands, past
+   *  the break (#1867); the text's end otherwise. */
+  sourceEnd?: number;
   /** An empty text's place in the source, in the editing layout (#1863):
    *  where its words are typed (a side of a pair to join with none yet). */
   place?: number;
@@ -167,6 +170,12 @@ export interface ContentBlock {
    *  text at all (an empty paragraph, list item or quotation). The layout
    *  gives each of these its place: see `pipeline/blocks/editingLines.ts`. */
   editing?: true;
+  /** A paragraph the layout composes (an exercise's statement, option or
+   *  pair) whose text ends in a forced break of the editing layout: where
+   *  in the source the line that break opens stands, past the break
+   *  (#1867). The block's own range names the exercise, so the empty line
+   *  takes its place from here. */
+  breakEnd?: number;
   level?: number; // heading level 1-6
   /** For `heading` blocks: attributes parsed from a trailing
    *  `{key="value" other=bare}` on the heading line (e.g.

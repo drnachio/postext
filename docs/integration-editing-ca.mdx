@@ -6,7 +6,7 @@ export const metadata = {
   description: "Escriure a la pàgina maquetada amb postext-viewer: la maquetació d'edició (PostextContent.editing) i els espais que conserva, el cursor i les seves tecles, on queda el cursor, la superfície d'entrada i l'esdeveniment edit, les composicions, el porta-retalls, setPendingSelection, applyEdit amb els seus escapaments, els xips i els bancs de paraules, un model propi del sistema, i què fa cada navegador",
   lang: 'ca',
   lastUpdated: '2026-12-08',
-  readingTime: '26 min',
+  readingTime: '27 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Aquesta pàgina és per a desenvolupadors. Explica com es pot escriure directament a les pàgines d'un llibre que es mostra dins d'un altre programa, com en un processador de textos. La persona fa clic en una pàgina, una ratlla que parpelleja li indica on és, i el que tecleja apareix allà. El visor diu al programa què ha fet la persona, i el programa canvia la seva pròpia còpia del text. La pàgina també explica com es tracten els espais, els accents i el porta-retalls, i què fa diferent cada navegador.",
@@ -309,6 +309,30 @@ un text sense cap espai teclejat després dels seus salts es maqueta igual
 amb l'opció i sense. Una línia entre dos salts que només conté espais els
 mostra un per un. (Fins a postext 1.108 la maquetació d'edició descartava
 aquests espais.)
+
+### Línies que obre un salt forçat
+
+Amb l'opció, tot salt forçat té la seva línia: en un paràgraf, una cita, un
+element de llista, un encapçalament compost en el text, un títol que pinta
+un disseny (inclosa la banda amb què obre un capítol) i, en un exercici, el
+seu enunciat, les seves opcions, les seves afirmacions de cert o fals i els
+dos costats d'una parella per unir. Enmig d'un text, les paraules que
+segueixen el salt comencen la línia següent. Al final, el salt obre una
+línia buida i el cursor que va després d'ell hi queda. El que la maquetació
+escriu després del text (les caselles d'una afirmació, les opcions següents
+d'una fila) hi passa amb ell.
+
+- Un encapçalament compost en el text parteix la seva línia a `\\`. En
+  impremta hi queda un espai.
+- Una referència, una crida de nota o una cita bibliogràfica que tanca el
+  text abans d'un salt deixa el salt al darrere.
+- Els espais teclejats abans d'un salt pengen fora de la línia, com al final
+  d'un paràgraf, de manera que la línia no s'hi parteix. En una parella que
+  dibuixa un requadre van amb el salt, com en un títol.
+- Les paraules d'un exercici que les posa en un ordre propi o en una
+  quadrícula (peces desordenades, paraules per buscar, les respostes d'uns
+  mots encreuats) no tenen línia per a un salt, ni tampoc el vers, que
+  compon cada línia tal com s'escriu.
 
 ### Línies buides d'un poema
 
@@ -887,6 +911,29 @@ inverses i un espai en un encapçalament o un element de llista (que són una
 sola línia del fitxer), una línia en un llistat. El cursor queda després
 d'aquests signes, de manera que el següent Espai és el primer caràcter de la
 línia nova.
+
+### Retorn en un poema
+
+En un poema compost vers a vers (`:::verse`), `applyEdit` escriu les tecles
+com diu [Línies buides d'un poema](#línies-buides-dun-poema):
+
+- Retorn escriu un salt de línia al cursor, amb una barra inversa abans al
+  començament d'una línia o en una línia buida, i després al final d'una
+  línia. Al començament d'una línia, la nova línia buida va abans del
+  sagnat i de l'esglaó de la línia, que aquesta conserva. Dins d'una línia,
+  els espais que segueixen el cursor desapareixen.
+- Un segon Retorn, a l'última línia buida d'una estrofa, hi posa una línia
+  en blanc al davant: la línia buida obre l'estrofa següent.
+- Un tercer, a la línia buida que fa tota sola l'última estrofa del poema,
+  treu aquesta estrofa i obre un paràgraf buit després del poema. Si és
+  l'única línia del poema, un paràgraf buit n'ocupa el lloc.
+- Maj + Retorn només escriu la línia, també en una última línia buida.
+- Retrocés al començament d'una línia esborra el salt de línia, amb la
+  barra inversa que acabava la línia anterior i amb el sagnat i l'esglaó de
+  la línia; en una línia buida esborra la línia. Al començament d'una
+  estrofa esborra la línia en blanc i uneix l'estrofa amb l'anterior, amb
+  les línies tal com són. Supr al final d'una estrofa hi uneix la següent.
+  Cap dels dos no passa les tanques del poema.
 
 ### Esborrar
 

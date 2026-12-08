@@ -40,7 +40,7 @@ import { createMeasurementCache, type MeasurementCache } from '../measure/index.
 import { extractFrontmatter } from '../parse/frontmatter.js';
 import { parseMarkdown } from '../parse/index.js';
 import { alike, near } from './alike.js';
-import { withPlacesMoved } from './places.js';
+import { withDocumentPlacesMoved, withPlacesMoved } from './places.js';
 import { NO_LINES, linesAsked, sameLever, type Lever } from './levers.js';
 import { layOutBreak, mayStayInColumn, type BreakDeps } from './breaks.js';
 import { BUDGET, WholeBuild } from './whole.js';
@@ -504,7 +504,7 @@ class Ahead implements LayoutAhead {
     // The resolved configuration names no place in the source: kept as it
     // is, without a walk through it on every key (#1842).
     if (document.config) memo.set(document.config, document.config);
-    return { document: withPlacesMoved(document, end, delta, memo), markdown: after, paint };
+    return { document: withDocumentPlacesMoved(document, end, delta, memo, body, !this.content.outline), markdown: after, paint };
   }
 }
 

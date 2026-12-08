@@ -6,7 +6,7 @@ export const metadata = {
   description: 'Escrever na página diagramada com o postext-viewer: a diagramação para edição (PostextContent.editing) e os espaços que ela mantém, o cursor e suas teclas, onde o cursor fica, a superfície de entrada e o evento edit, as composições, a área de transferência, setPendingSelection, applyEdit com seus escapes, chips e bancos de palavras, um modelo próprio do sistema e o que cada navegador faz',
   lang: 'pt',
   lastUpdated: '2026-12-08',
-  readingTime: '26 min',
+  readingTime: '27 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Esta página é para desenvolvedores. Ela explica como as pessoas podem escrever direto nas páginas de um livro mostrado dentro de outro programa, como fariam em um processador de texto. Elas clicam em uma página, uma linha que pisca mostra onde estão, e o que digitam aparece ali. O visualizador diz ao programa o que a pessoa fez, e o programa altera a sua própria cópia do texto. A página também diz como são tratados os espaços, os acentos e a área de transferência, e o que cada navegador faz de diferente.",
@@ -308,6 +308,30 @@ texto. Assim, um texto sem nenhum espaço digitado depois das suas quebras é
 diagramado da mesma forma com a opção e sem ela. Uma linha entre duas
 quebras que só contém espaços os mostra um a um. (Até o postext 1.108, a
 diagramação para edição descartava esses espaços.)
+
+### Linhas que uma quebra forçada abre
+
+Com a opção, toda quebra forçada tem sua linha: em um parágrafo, uma
+citação, um item de lista, um título composto no texto, um título que um
+design pinta (incluída a faixa com que um capítulo abre) e, em um
+exercício, seu enunciado, suas opções, suas afirmações de verdadeiro ou
+falso e os dois lados de um par a ligar. No meio de um texto, as palavras
+depois da quebra começam a linha seguinte. No fim, a quebra abre uma linha
+vazia, e o cursor depois dela fica ali. O que a diagramação escreve depois
+do texto (as caixas de uma afirmação, as opções seguintes de uma fileira)
+passa com ela para essa linha.
+
+- Um título composto no texto parte sua linha em `\\`. Na impressão, fica
+  ali um espaço.
+- Uma referência, uma chamada de nota ou uma citação que fecha o texto
+  antes de uma quebra deixa a quebra depois dela.
+- Os espaços digitados antes de uma quebra ficam pendurados fora da linha,
+  como no fim de um parágrafo, de modo que a linha não se parte neles. Em um
+  par que um quadro desenha, eles vão com a quebra, como em um título.
+- As palavras de um exercício que as põe em uma ordem própria ou em uma
+  grade (pedaços embaralhados, palavras a procurar, as respostas de uma
+  cruzadinha) não têm linha para uma quebra, nem o verso, que compõe cada
+  linha como está escrita.
 
 ### Linhas vazias de um poema
 
@@ -880,6 +904,29 @@ barra invertida no fim da linha em um parágrafo ou em uma citação, duas
 barras invertidas e um espaço em um título ou em um item de lista (que são
 uma só linha do arquivo), uma linha em um bloco de código. O cursor fica
 depois delas, então o próximo Espaço é o primeiro caractere da linha nova.
+
+### Enter em um poema
+
+Em um poema composto verso a verso (`:::verse`), `applyEdit` escreve as
+teclas como diz [Linhas vazias de um poema](#linhas-vazias-de-um-poema):
+
+- Enter escreve uma quebra de linha no cursor, com uma barra invertida
+  antes dela no começo de uma linha ou em uma linha vazia, e depois dela no
+  fim de uma linha. No começo de uma linha, a nova linha vazia vai antes do
+  recuo e do degrau da linha, que ela mantém. Dentro de uma linha, os
+  espaços depois do cursor somem.
+- Um segundo Enter, na última linha vazia de uma estrofe, põe uma linha em
+  branco antes dela: a linha vazia abre a estrofe seguinte.
+- Um terceiro, na linha vazia que sozinha forma a última estrofe do poema,
+  tira essa estrofe e abre um parágrafo vazio depois do poema. Quando é a
+  única linha do poema, um parágrafo vazio fica no lugar dele.
+- Shift + Enter só escreve a linha, também em uma última linha vazia.
+- Backspace no começo de uma linha tira a quebra de linha, com a barra
+  invertida que terminava a linha anterior e com o recuo e o degrau da
+  linha; em uma linha vazia, tira a linha. No começo de uma estrofe, tira
+  a linha em branco e junta a estrofe à anterior, com as linhas como estão.
+  Delete no fim de uma estrofe junta a seguinte. Nenhum dos dois passa das
+  cercas do poema.
 
 ### Exclusões
 
