@@ -6,7 +6,7 @@ import { getSvgTextIndex } from '../../../controls/media/svgTextIndex.js';
 import { svgSourceOffsetToCaret, svgSourceRangeToBoxes, type SvgCharBox } from '../../../controls/media/svgSource.js';
 import { SVG_NS } from './dom.js';
 import { caretPlaceInLine, lineEndSpaceAdvance, spaceWidth, plainRangeInLine, sourceToPlainIndex } from './geometry.js';
-import { bandCaretTitles, bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
+import { bandCaretTitles, bandLineBoxes, bandLineEnd, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
 import { blockFrameMatrix, type FrameAffine } from '../../composed/frameHit.js';
 import { glyphMarks } from './glyphMarks.js';
 import { stackMarks } from './stackMarks.js';
@@ -373,12 +373,13 @@ function drawOverlayMarks(
   if (bandCaretBlock) {
     const boxes = bandLineBoxes(bandCaretBlock, bandLang);
     const plainCaret = bandSourceToPlain(bandCaretBlock, head);
-    const box = boxes.find((b) => plainCaret >= b.plainStart && plainCaret <= b.plainStart + b.text.length)
+    const box = boxes.find((b) => plainCaret >= b.plainStart && plainCaret <= bandLineEnd(b))
       ?? boxes[boxes.length - 1];
     if (box) {
       let x = bandPrefixX(box, plainCaret - box.plainStart);
-      // Past the spaces typed at the title's end, which the layout drops (#1717).
-      const titleSpaces = selection.spacesBefore ?? 0;
+      // Past the spaces typed at the title's end, which the layout drops
+      // (#1717); the editing layout keeps them, hung after the line (#1858).
+      const titleSpaces = box.hang ? 0 : selection.spacesBefore ?? 0;
       if (titleSpaces > 0 && box === boxes[boxes.length - 1] && plainCaret >= box.plainStart + box.text.length && head >= bandCaretBlock.sourceEnd!) x += titleSpaces * spaceWidth(box.font, box.height * 0.2);
       cursorRect.setAttribute('x', String(x - 1.5));
       cursorRect.setAttribute('y', String(box.y));
@@ -446,10 +447,10 @@ function drawOverlayMarks(
     const titleMatrix = matrixOf(bandTitleOwner(title));
     for (const box of bandLineBoxes(title, bandLang)) {
       const lineStart = box.plainStart;
-      const lineEnd = box.plainStart + box.text.length;
+      const lineEnd = bandLineEnd(box);
       const lo = Math.max(plainFrom, lineStart);
       const hi = Math.min(plainTo, lineEnd);
-      if (hi > lo && box.text.length > 0) {
+      if (hi > lo) {
         const x1 = bandPrefixX(box, lo - lineStart);
         const x2 = bandPrefixX(box, hi - lineStart);
         const rect = document.createElementNS(SVG_NS, 'rect');

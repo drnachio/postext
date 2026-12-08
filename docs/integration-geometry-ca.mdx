@@ -218,7 +218,7 @@ llocs que fa servir el visor. A postext 1.112.0:
 - **Exercicis.** El text que compon un exercici (l'enunciat, les opcions, els dos costats d'una parella, els elements per ordenar o classificar, les paraules del banc) té una parada del cursor a cada caràcter, en l'ordre en què l'exercici els imprimeix. El que escriu la maquetació (el número, les lletres de les opcions, un buit) no en té. El que un exercici dibuixa a partir de les seves paraules (la graella d'uns mots encreuats, una operació en columnes) no és lloc per a un cursor.
 - **Índexs.** En un superíndex o un subíndex el cursor pren la caixa de l'índex, de manera que `caretRect` respon una línia tan alta com l'índex, a la seva altura. On un subíndex es compon sota un superíndex (`x~i~^2^`) tots dos comencen al mateix lloc de la línia i cadascun té les seves parades; `caretAt` els distingeix per l'altura del punt.
 - **Caplletres.** El cursor al costat d'una caplletra fa tota l'alçada de la inicial.
-- **Títols que pinta un disseny.** Un títol en una banda d'obertura, a la pàgina d'una part o en el disseny propi d'un encapçalament rep el cursor a la seva pròpia línia, al caràcter. En una escriptura que lliga les lletres (àrab, siríac) cada lletra d'aquests títols té un lloc propi, mesurat en la forma que pren la lletra dins de la seva paraula.
+- **Títols que pinta un disseny.** Un títol en una banda d'obertura, a la pàgina d'una part o en el disseny propi d'un encapçalament rep el cursor a la seva pròpia línia, al caràcter. En una escriptura que lliga les lletres (àrab, siríac) cada lletra d'aquests títols té un lloc propi, mesurat en la forma que pren la lletra dins de la seva paraula. En la maquetació d'edició, els espais escrits al final d'aquests títols pengen després de la seva última línia, com en el text corregut: el cursor se situa després de cadascun.
 - **Notes que escriu la maquetació.** La nota d'un enllaç imprès (`links.print: 'notes'`) i una cita composta com a nota prenen el rang original del paràgraf que les crida, però el seu text no és a l'original. Un cursor del text d'aquell paràgraf es queda al paràgraf; la nota només respon a una posició que no té cap altre text.
 - **Bafarades de còmic.** En una pàgina que conté una tira de còmic, `caretAt` respon una bafarada només per a un punt de la tira: la bafarada que hi ha sota el punt, o la retolació de la tira més propera. Qualsevol altre punt de la pàgina respon el text que hi ha a sota. `moveCaret` no recorre la retolació dels còmics.
 - **Taules i rubí.** Les cel·les d'una taula no són text del Markdown del capítol i no tenen lloc de cursor. Les lectures rubí tampoc no en tenen.
@@ -586,7 +586,7 @@ després.
       <td>Retolació de còmics: el marc propi d'una bafarada, la posició sota un punt o la més propera, i els rectangles que cobreix un rang en les seves paraules.</td>
     </tr>
     <tr>
-      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandLineBoxes</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
+      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
       <td>Títols que pinta un disseny: quins textos de banda conté una pàgina, les caixes de les seves línies i les posicions davant dels seus caràcters.</td>
     </tr>
     <tr>

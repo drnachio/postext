@@ -18,7 +18,7 @@ export { findResourceLocation, segmentInResourceLines, segmentInBlockLine, place
 export type { ResourceLocation, PlacedSegment } from './placement.js';
 export { designImageFileIdAtPixel, refResourceIdAtPixel, linkTargetAtPixel, findLinkLocation, pageTargetAtPixel } from './hitTest.js';
 export type { LinkTarget } from './hitTest.js';
-export { bandTitleBlocks, bandTitleOwner, bandCaretTitles, mirrorsSource, isHiddenUnderBand, bandLineBoxes, bandPrefixX, bandCharAtX, bandPlainToSource, bandSourceToPlain } from './bandTitle.js';
+export { bandTitleBlocks, bandTitleOwner, bandCaretTitles, mirrorsSource, isHiddenUnderBand, bandLineBoxes, bandLineEnd, bandPrefixX, bandCharAtX, bandPlainToSource, bandSourceToPlain } from './bandTitle.js';
 export type { BandLineBox, BandCaretTitle } from './bandTitle.js';
 export { findCaretBlockIdx, findCarriedCaretBlockIdx } from './caret.js';
 export { moveCaret, caretNear, caretLineRange } from './caretMove.js';

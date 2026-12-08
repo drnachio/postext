@@ -22,7 +22,7 @@ import { pageComics } from '../comics/index.js';
 import { boxAround } from './caretBox.js';
 import { affinityAt, caretBlocks, caretPieces, caretSpot, isWrittenNote, sidedCaretRect, spotCaret, writtenSpot, type CaretAffinity, plainOf, plainSpanX } from './caretText.js';
 import { pieceOrigin } from './caretPieces.js';
-import { bandCaretTitles, bandLineBoxes, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
+import { bandCaretTitles, bandLineBoxes, bandLineEnd, bandPrefixX, bandSourceToPlain, bandTitleBlocks, bandTitleOwner, isHiddenUnderBand } from './bandTitle.js';
 import { balloonTextAt, balloonTextDistance, balloonTextNearest, balloonTextRangeRects } from './balloonText.js';
 import { blockFrameMatrix, fromBalloonFrame, fromBlockSpace, type FramePoint } from './frameSpace.js';
 import { documentShapingLanguage } from './measureLanguage.js';
@@ -181,8 +181,8 @@ function bandRects(doc: VDTDocument, pageIndex: number, titles: VDTDesignTextBlo
     const map = blockToSheet(page, owner);
     for (const box of bandLineBoxes(title, lang)) {
       const lo = Math.max(from, box.plainStart);
-      const hi = Math.min(to, box.plainStart + box.text.length);
-      if (hi <= lo || box.text.length === 0) continue;
+      const hi = Math.min(to, bandLineEnd(box));
+      if (hi <= lo || bandLineEnd(box) === box.plainStart) continue;
       const x1 = bandPrefixX(box, lo - box.plainStart);
       const x2 = bandPrefixX(box, hi - box.plainStart);
       // A band title's box spans its leading; the baseline sits at about
@@ -318,7 +318,7 @@ export function caretRect(doc: VDTDocument, offset: number, options?: CaretRectO
   const inBand = (pageIndex: number, title: VDTDesignTextBlock): CaretLine | null => {
     const boxes = bandLineBoxes(title, lang);
     const plain = bandSourceToPlain(title, offset);
-    const box = boxes.find((b) => plain >= b.plainStart && plain <= b.plainStart + b.text.length) ?? boxes[boxes.length - 1];
+    const box = boxes.find((b) => plain >= b.plainStart && plain <= bandLineEnd(b)) ?? boxes[boxes.length - 1];
     if (!box) return null;
     const owner = bandTitleOwner(title);
     const map = blockToSheet(doc.pages[pageIndex], owner);

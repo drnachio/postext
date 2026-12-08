@@ -8,7 +8,7 @@
  * line at a time move through it as through a paragraph.
  */
 import type { VDTBlock, VDTDocument, VDTLine } from '../vdt.js';
-import { bandLineBoxes, bandPrefixX, bandTitleOwner, type BandCaretTitle } from './bandTitle.js';
+import { bandLineBoxes, bandLineEnd, bandPrefixX, bandTitleOwner, type BandCaretTitle } from './bandTitle.js';
 import { documentShapingLanguage } from './measureLanguage.js';
 import type { CaretRun } from './caretText.js';
 
@@ -49,7 +49,8 @@ export function walkedTitle(doc: VDTDocument, drawn: BandCaretTitle): WalkedTitl
   const lines: VDTLine[] = [];
   for (const box of bandLineBoxes(title, documentShapingLanguage(doc))) {
     const from = Math.max(prefix, Math.min(end, box.plainStart));
-    const to = Math.max(from, Math.min(end, box.plainStart + box.text.length));
+    // The spaces typed at the title's end hang after its last line (#1858).
+    const to = Math.max(from, Math.min(end, bandLineEnd(box)));
     // A line that holds only what the design prints is none of the title's.
     if (to === from && (box.plainStart + box.text.length <= prefix || box.plainStart >= end) && end > prefix) continue;
     const line: VDTLine = {
@@ -61,7 +62,9 @@ export function walkedTitle(doc: VDTDocument, drawn: BandCaretTitle): WalkedTitl
       plainEnd: to,
     };
     const x = (plain: number): number => bandPrefixX(box, Math.max(from, Math.min(to, plain)) - box.plainStart);
-    const marks = stops(box.text.slice(from - box.plainStart, to - box.plainStart)).map((m) => from + m);
+    const lettersEnd = Math.max(from, Math.min(to, box.plainStart + box.text.length));
+    const marks = stops(box.text.slice(from - box.plainStart, lettersEnd - box.plainStart)).map((m) => from + m);
+    for (let k = lettersEnd + 1; k <= to; k++) marks.push(k);
     const a = x(from);
     const b = x(to);
     runs.set(line, [{ from, to, reversed: false, marks, x, left: Math.min(a, b), right: Math.max(a, b) }]);

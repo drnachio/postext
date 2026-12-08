@@ -1,6 +1,7 @@
 import type { VDTBlock, VDTDesignTextBlock, VDTDocument } from '../vdt.js';
 import { prefixShares } from './bandPrefix.js';
 import { fontPx } from './fontPx.js';
+import { measureInLanguage } from './measureLanguage.js';
 
 /**
  * Geometry and source mapping for design-band text that mirrors document
@@ -21,6 +22,11 @@ export interface BandLineBox {
    *  in (`documentShapingLanguage`), which its characters are measured in
    *  here (#770). Absent: the host's. */
   lang?: string;
+  /** The spaces of the title after the last line's text, typed at its end
+   *  in the editing layout (#1856): no text the band prints, they hang
+   *  past the line, `advance` wide each, and a caret stands after each
+   *  (#1858). Set on the last line alone. */
+  hang?: { count: number; advance: number };
 }
 
 /** Design text blocks of a page that carry a source range: the opener
@@ -157,7 +163,7 @@ export function bandLineBoxes(block: VDTDesignTextBlock, lang?: string): BandLin
   const ascent = pitch * 0.8;
   const title = titleTextOf(block);
   let pos = 0;
-  return lines.map((l) => {
+  const boxes = lines.map((l): BandLineBox => {
     // Wrapping trims spaces and breaks at newlines: skip them, then find the
     // line's text at (or after) the cursor. A line that opens with spaces
     // of the title (the editing layout's, #1805, #1809) keeps them.
@@ -177,6 +183,26 @@ export function bandLineBoxes(block: VDTDesignTextBlock, lang?: string): BandLin
       ...(lang !== undefined ? { lang } : {}),
     };
   });
+  const last = boxes[boxes.length - 1];
+  const rest = last ? title.slice(last.plainStart + last.text.length) : '';
+  if (last && rest.length > 0 && /^ +$/.test(rest)) last.hang = { count: rest.length, advance: spaceAdvance(last, fontSizePx) };
+  return boxes;
+}
+
+/** How wide a space of `box`'s line is set: measured in its font and
+ *  language, scaled as its letters are ({@link prefixWidth}); a quarter of
+ *  the font's size where nothing measures. */
+function spaceAdvance(box: BandLineBox, fontSizePx: number): number {
+  const space = measureInLanguage(box.lang, ' ', box.font);
+  const whole = box.text.length > 0 ? measureInLanguage(box.lang, box.text, box.font) : null;
+  if (space === null || !(space > 0)) return fontSizePx * 0.25;
+  return whole !== null && whole > 0 && box.width > 0 ? space * (box.width / whole) : space;
+}
+
+/** The characters a caret stands after on `box`: its text and the spaces
+ *  that hang after it ({@link BandLineBox.hang}). */
+export function bandLineEnd(box: BandLineBox): number {
+  return box.plainStart + box.text.length + (box.hang?.count ?? 0);
 }
 
 /** Width of the first `chars` characters of a line, measured with its font
@@ -193,14 +219,16 @@ function prefixWidth(box: BandLineBox, chars: number): number {
 
 /** X coordinate of the caret placed before character `chars` of the line. */
 export function bandPrefixX(box: BandLineBox, chars: number): number {
-  return box.x + prefixWidth(box, chars);
+  const hung = Math.min(box.hang?.count ?? 0, chars - box.text.length);
+  return box.x + prefixWidth(box, chars) + (hung > 0 ? hung * box.hang!.advance : 0);
 }
 
 /** Character index (0..text.length) closest to an x coordinate on the line. */
 export function bandCharAtX(box: BandLineBox, x: number): number {
   const rel = x - box.x;
   if (rel <= 0) return 0;
-  if (rel >= box.width) return box.text.length;
+  // Past the line, over the spaces that hang after it: the nearest place.
+  if (rel >= box.width) return box.text.length + (box.hang ? Math.min(box.hang.count, Math.round((rel - box.width) / box.hang.advance)) : 0);
   // Smallest caret position whose following glyph's midpoint lies past x.
   let lo = 0;
   let hi = box.text.length;
