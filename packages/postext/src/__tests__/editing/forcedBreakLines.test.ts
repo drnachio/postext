@@ -113,6 +113,45 @@ describe('a forced break in the editing layout has its line (#1867)', () => {
   }
 });
 
+// #1876: the offset right after a reference or a note call that ends a
+// block, where a host types the break, keeps its caret on the line the
+// break ends, where it stands with no break.
+describe('the caret after an atom that ends a block, before a forced break (#1876)', () => {
+  /** Whether two carets share their line: a caret beside a superscript
+   *  is shorter, and does not start where the line's do. */
+  const sameRow = (a: Stop, b: Stop): boolean => {
+    const span = (s: Stop) => (Math.abs(s.caret.to.y - s.caret.from.y) >= Math.abs(s.caret.to.x - s.caret.from.x)
+      ? [Math.min(s.caret.from.y, s.caret.to.y), Math.max(s.caret.from.y, s.caret.to.y)]
+      : [Math.min(s.caret.from.x, s.caret.to.x), Math.max(s.caret.from.x, s.caret.to.x)]) as [number, number];
+    const [p, q] = [span(a), span(b)];
+    return a.caret.pageIndex === b.caret.pageIndex && a.caret.blockId === b.caret.blockId && Math.min(p[1], q[1]) - Math.max(p[0], q[0]) > 0;
+  };
+  for (const setting of SETTINGS) {
+    const { config } = setting;
+    /** `head` ends in the atom that starts at `start`; `typed` is the break. */
+    const expectKept = (head: string, start: number, typed: string, tail: string, resources: Resource[] = []) => {
+      const at = head.length;
+      const broken = build(`${head}${typed}${tail}`, config, true, resources);
+      const plain = build(`${head}${tail}`, config, true, resources);
+      const ending = stopAt(broken, at);
+      expect(sameRow(ending, stopAt(broken, start - 1)), 'on the line of the atom').toBe(true);
+      const kept = stopAt(plain, at);
+      expect(Math.abs(ending.at - kept.at), 'where it stands with no break').toBeLessThan(0.5);
+      if (setting.sign === 1 && setting.name !== 'vertical') expect(ending.at, 'past the atom').toBeGreaterThan(stopAt(broken, start).at);
+      expect(sameRow(stopAt(broken, at + typed.length), ending), 'the break opens a line').toBe(false);
+    };
+
+    it(`${setting.name}: a note call ends a paragraph`, () => {
+      expectKept(`${setting.a} ${setting.b}[^n]`, setting.a.length + 1 + setting.b.length, '\\\n', `\n\n${setting.b}\n\n[^n]: ${setting.a}`);
+    });
+
+    it(`${setting.name}: a reference ends a heading`, () => {
+      const head = `## ${setting.a} :ref{id="f1"}`;
+      expectKept(head, head.length - ':ref{id="f1"}'.length, '\\\\ ', `\n\n::resource{id="f1"}\n\n${setting.long}`, [figure]);
+    });
+  }
+});
+
 describe('the spaces before a forced break, as the measurers take a block (#1867)', () => {
   const BREAK = '\u2028';
 
