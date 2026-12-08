@@ -74,10 +74,10 @@ async function write(page, words, still) {
 /** A forced break entered before `words` (Shift+Enter), then a space
  *  where the new line begins (#1809): the space moves the caret along the
  *  line, a Backspace takes it alone and the next one takes the break.
- *  `broken`: what the break is written as. `column`: the text is a
- *  heading set in its column, where a forced break reads as a space, as
- *  it prints (a design sets it as a line of the title). */
-async function spaceAfterBreak(page, words, broken, still, column = false) {
+ *  `broken`: what the break is written as. `heading`: the text is a
+ *  heading set in its column, where print sets a space for the break and
+ *  the editing layout opens a line (#1867). */
+async function spaceAfterBreak(page, words, broken, still, heading = false) {
   const settled = async () => { await page.evaluate(() => window.e2e.editor.settled()); await frames(page); };
   const before = await page.evaluate(() => window.e2e.md);
   const start = before.indexOf(words);
@@ -102,8 +102,8 @@ async function spaceAfterBreak(page, words, broken, still, column = false) {
   same(await page.evaluate(() => window.e2e.md), cut, `a forced break before ${JSON.stringify(words)}`);
   const opened = await caret();
   assert.equal(opened.focus, start + broken.length);
-  if (column) assert.ok(sameLine(opened, clicked) && opened.x > clicked.x - 1.5, `the break reads as a space on the heading's line: the caret went from ${clicked.x} to ${opened.x}`);
-  else assert.ok(opened.top > clicked.top + 2, `the caret went down a line, from ${clicked.top} to ${opened.top}`);
+  // In a heading too: under editing its break opens a line (#1867).
+  assert.ok(opened.top > clicked.top + 2, `the caret went down a line, from ${clicked.top} to ${opened.top}`);
   // The space has a place: the caret goes along the line by its width,
   // and the word after it stands at the caret.
   await page.keyboard.press('Space');
@@ -138,7 +138,7 @@ async function spaceAfterBreak(page, words, broken, still, column = false) {
   same(await page.evaluate(() => window.e2e.md), before, `the break deleted before ${JSON.stringify(words)}`);
   // In a heading the space written before the break went with it: the
   // caret stands where the break was, before that space.
-  assert.equal((await caret()).focus, column && before[start - 1] === ' ' ? start - 1 : start);
+  assert.equal((await caret()).focus, heading && before[start - 1] === ' ' ? start - 1 : start);
 }
 
 /** Backspace right after a chip's box takes the chip's last letter, and
