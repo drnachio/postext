@@ -152,6 +152,11 @@ function withPrintedTitle(
   const at = el.content.indexOf('{titleText}');
   const map = src.sourceMap;
   if (at < 0 || src.text === undefined || !map || map.length !== src.text.length) return src;
+  // The spaces typed at the title's end (#1858) are no text the layout
+  // prints: they hang after it, and stay at the end of the text and its
+  // map only when nothing is printed after the title.
+  const bare = withoutTypedEnd(src.text);
+  const typed = src.text.slice(bare.length);
   // As the layout prints it: placeholders filled, marks dropped, the case
   // transformed.
   const upper = el.textTransform === 'uppercase';
@@ -161,18 +166,22 @@ function withPrintedTitle(
     return upper ? toCapitals(plain) : plain;
   };
   const text = print(el.content);
-  const title = upper ? toCapitals(src.text) : src.text;
-  if (text === title) return title === src.text ? src : { ...src, text };
+  const title = upper ? toCapitals(bare) : bare;
+  if (text === title) return title === bare ? src : { ...src, text: text + typed };
   const prefixLen = print(el.content.slice(0, at)).length;
-  if (title.length !== src.text.length || text.slice(prefixLen, prefixLen + title.length) !== title) return src;
+  if (title.length !== bare.length || text.slice(prefixLen, prefixLen + title.length) !== title) return src;
   const suffixLen = text.length - prefixLen - title.length;
+  const hang = suffixLen === 0 ? typed.length : 0;
   return {
     ...src,
-    text,
-    sourceMap: [...new Array<number>(prefixLen).fill(src.start), ...map, ...new Array<number>(suffixLen).fill(src.end)],
+    text: text + typed.slice(0, hang),
+    sourceMap: [...new Array<number>(prefixLen).fill(src.start), ...map.slice(0, bare.length + hang), ...new Array<number>(suffixLen).fill(src.end)],
     ...(prefixLen ? { prefixLen } : {}),
   };
 }
+
+/** `text` without the spaces at its end. */
+const withoutTypedEnd = (text: string): string => text.replace(/ +$/, '');
 
 /** A range plus a per-character map when the rendered value is exactly the
  *  source span (so the caret lands on the clicked glyph). */
@@ -239,7 +248,7 @@ export function layoutSlotToVdt(
       // written (no markers or escapes of its own); otherwise only the range
       // maps back.
       const keepMap = !el.inlineMarks || src.text === undefined
-        || plainDesignText(resolveDesignText(el.content, elPlaceholders, el.inlineMarks === true)).includes(src.text);
+        || plainDesignText(resolveDesignText(el.content, elPlaceholders, el.inlineMarks === true)).includes(withoutTypedEnd(src.text));
       const attr = ATTR_ELEMENT.exec(el.content)?.[1];
       const mapped = keepMap ? withPrintedTitle(el, src, elPlaceholders) : { start: src.start, end: src.end };
       sourceByElement.set(el.id, attr !== undefined && elExtras.attrSources?.[attr] ? { ...mapped, attr } : mapped);
@@ -318,7 +327,15 @@ export function asFurniture(slot: VDTDesignSlot | undefined): VDTDesignSlot | un
  *  the block has one, else its whole range. */
 export function headingTitleSource(block: VDTBlock, titleText: string): SlotLayoutExtras['titleSource'] {
   const map = block.sourceMap;
-  if (map && map.length > 0) return { start: map[0]!, end: map[map.length - 1]! + 1, text: titleText, sourceMap: map };
+  if (map && map.length > 0) {
+    // The spaces typed at the title's end in the editing layout are the
+    // title's (#1856) and hang past its last line, which the title is read
+    // from without them: they come back here, so that each keeps its
+    // character of the map and its caret in the band (#1858).
+    const hang = map.length - titleText.length;
+    const text = hang > 0 && block.lines[block.lines.length - 1]?.hangingSpaces?.count === hang ? titleText + ' '.repeat(hang) : titleText;
+    return { start: map[0]!, end: map[map.length - 1]! + 1, text, sourceMap: map };
+  }
   if (block.sourceStart !== undefined && block.sourceEnd !== undefined) return { start: block.sourceStart, end: block.sourceEnd };
   return undefined;
 }
