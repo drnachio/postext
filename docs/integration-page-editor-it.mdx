@@ -510,8 +510,9 @@ build intera, con lo stesso budget: quella che aggiunge o toglie una riga
 (una parola va a capo nella riga successiva, o ne torna), quella in un
 paragrafo la cui colonna una leva di bilanciamento può pareggiare in altro
 modo, e quella che farebbe finire diversamente l’ultima riga di una colonna.
-Ci va anche una lettera digitata in un titolo, compreso uno spazio alla fine
-del suo testo. Il paragrafo si prova sempre per primo, così una lettera che
+Ci vanno anche una lettera digitata in un titolo, compreso uno spazio alla
+fine del suo testo, e una digitata in un esercizio (la consegna, le opzioni,
+le coppie da collegare, la banca). Il paragrafo si prova sempre per primo, così una lettera che
 mantiene le sue
 righe costa quanto costava prima. Una build intera compone il testo come fa
 il worker, oppure non si fa: il worker avvia il motore matematico e
@@ -541,7 +542,7 @@ Un tasto aspetta il worker:
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
-      <td>Non sta dentro un solo paragrafo, una sola voce di elenco o una sola citazione del flusso del documento, o sta in un titolo quando non si fa nessuna build intera (<code>budget: 0</code>)</td>
+      <td>Non sta dentro un solo paragrafo, una sola voce di elenco o una sola citazione del flusso del documento, o sta in un titolo o in un esercizio quando non si fa nessuna build intera (<code>budget: 0</code>)</td>
     </tr>
     <tr>
       <td><code>'lever'</code></td>
@@ -569,13 +570,13 @@ Un tasto aspetta il worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>È Invio o un’unione che la sua colonna non può accogliere, una lettera che il suo paragrafo non può accogliere, o una lettera in un titolo, in un capitolo di cui non si sa se la build intera sta nel budget (non ne è stata ancora cronometrata nessuna, oppure le ultime, moltiplicate per le pagine del capitolo, richiedono di più), o le cui formule o partiture il thread della pagina non può ancora comporre</td>
+      <td>È Invio o un’unione che la sua colonna non può accogliere, una lettera che il suo paragrafo non può accogliere, o una lettera in un titolo o in un esercizio, in un capitolo di cui non si sa se la build intera sta nel budget (non ne è stata ancora cronometrata nessuna, oppure le ultime, moltiplicate per le pagine del capitolo, richiedono di più), o le cui formule o partiture il thread della pagina non può ancora comporre</td>
     </tr>
   </tbody>
 </table>
 
 Invio e un’unione che la loro colonna non può accogliere, una lettera che il
-suo paragrafo non può accogliere e una lettera in un titolo vengono
+suo paragrafo non può accogliere e una lettera in un titolo o in un esercizio vengono
 costruiti con il capitolo intero quando quella build sta nel budget, quindi
 il loro motivo è `'budget'` quando non ci sta, e quello della colonna o del
 paragrafo solo quando non si fa nessuna build intera.
@@ -650,7 +651,7 @@ che riceve la build a parte il suo Markdown (le risorse, la continuazione,
 l’impaginazione per la modifica) e il progetto grafico; creane una nuova
 quando l’uno o l’altro cambiano. `budget` è il tempo, in millisecondi, che
 Invio, un’unione, una lettera che cambia le righe del suo paragrafo e una
-lettera in un titolo possono spendere per costruire il capitolo intero nel
+lettera in un titolo o in un esercizio possono spendere per costruire il capitolo intero nel
 thread della pagina (14 per impostazione predefinita; con 0, mai). Abbassalo
 su un dispositivo lento, o dove la pagina web ha altro lavoro nel frame di
 un tasto. Le prime build intere vengono cronometrate quando una modifica che
@@ -871,7 +872,7 @@ l’impaginazione del worker lo confermi. Un paragrafo che il motore ha
 composto con una riga in più o in meno per pareggiare la sua colonna viene
 impaginato in anticipo con quella riga. Un tasto che aggiunge o toglie una
 riga, o a cui una colonna pareggiata può rispondere in altro modo, e un
-tasto in un titolo vengono impaginati con una build del capitolo intero nel
+tasto in un titolo o in un esercizio vengono impaginati con una build del capitolo intero nel
 thread della pagina quando quella build sta nel budget, come Invio e
 l’unione. In entrambi i casi, impagina il capitolo che si sta
 scrivendo e non il libro intero, e dai alle build del worker una `tapesKey`,

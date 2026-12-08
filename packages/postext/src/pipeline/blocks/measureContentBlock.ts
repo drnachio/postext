@@ -294,6 +294,8 @@ function measureContentBlockIn(
     if (lineXShift > 0) for (const line of measured.lines) shiftLineX(line, lineXShift);
     const linked = { ...measured, lines: linkSegments(measured.lines, contentBlock.spans) };
     const { prefixLen, absoluteSourceMap } = stampSourceRanges(linked, rawBlock, contentBlock, bodyOffset, ctx.source);
+    // Spaces typed at a line's end hang after it (#1860).
+    if (rawBlock.editing) stampHangingSpaces(linked.lines, contentBlock.text, rawBlock, bodyOffset, style.fontString, 0);
     return { kind, contentBlock, measured: linked, prefixLen, absoluteSourceMap };
   }
 

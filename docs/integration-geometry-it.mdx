@@ -168,10 +168,13 @@ Senza `affinity`, `caretRect` risponde con la fine della riga dove una riga
 va a capo all’offset, e con il carattere che segue l’offset dove la
 direzione si inverte. Dove un paragrafo prosegue nella colonna o nella pagina
 successiva, l’offset dopo l’ultimo carattere della colonna sta alla fine
-dell’ultima riga di quella colonna. `caretAt` risponde con il lato che è
-stato premuto, e `moveCaret` con il lato da cui proviene uno spostamento,
-così un’applicazione ospite che conserva l’`affinity` di ogni cursore lo
-disegna dove la persona lo ha messo:
+dell’ultima riga di quella colonna. Una riga chiusa da un’interruzione
+forzata o dal ritorno a capo di un verso non è un a capo automatico: l’offset
+dopo l’interruzione sta all’inizio della riga successiva, nella colonna o
+nella pagina successiva, qualunque sia l’`affinity`. `caretAt` risponde con
+il lato che è stato premuto, e `moveCaret` con il lato da cui proviene uno
+spostamento, così un’applicazione ospite che conserva l’`affinity` di ogni
+cursore lo disegna dove la persona lo ha messo:
 
 ```js
 const hit = caretAt(doc, pageIndex, x, y);

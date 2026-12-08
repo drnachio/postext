@@ -166,9 +166,12 @@ Sense `affinity`, `caretRect` respon el final de la línia on la línia es
 parteix a la posició, i el caràcter de després de la posició on gira la
 direcció. On un paràgraf continua a la columna o la pàgina següent, la
 posició de després de l'últim caràcter de la columna se situa al final de
-l'última línia d'aquella columna. `caretAt` respon el costat on s'ha fet
-clic, i `moveCaret`, el costat d'on venia un moviment, de manera que un
-sistema que conserva l'`affinity` de cada cursor el dibuixa on l'ha posat la
+l'última línia d'aquella columna. Una línia que acaba en un salt forçat o en
+el salt de línia d'un vers no es parteix: la posició de després del salt se
+situa al principi de la línia següent, a la columna o la pàgina següent,
+sigui quina sigui l'`affinity`. `caretAt` respon el costat on s'ha fet clic,
+i `moveCaret`, el costat d'on venia un moviment, de manera que un sistema
+que conserva l'`affinity` de cada cursor el dibuixa on l'ha posat la
 persona:
 
 ```js

@@ -516,8 +516,10 @@ an denselben ganzen Build, unter demselben Budget: einer, der eine Zeile
 hinzufügt oder wegnimmt (ein Wort rutscht in die nächste Zeile oder kommt
 zurück), einer in einem Absatz, dessen Spalte ein Ausgleichshebel anders
 ausgleichen kann, und einer, der die letzte Zeile einer Spalte anders enden
-ließe. Dorthin geht auch ein in einer Überschrift getippter Buchstabe, ein
-Leerzeichen am Ende ihres Titels eingeschlossen. Der Absatz wird immer
+ließe. Dorthin gehen auch ein in einer Überschrift getippter Buchstabe, ein
+Leerzeichen am Ende ihres Titels eingeschlossen, und einer, der in einer
+Übung getippt wird (ihre Aufgabenstellung, ihre Optionen, die zu
+verbindenden Paare, ihr Wortkasten). Der Absatz wird immer
 zuerst versucht, sodass ein Buchstabe, der
 seine Zeilen behält, so viel kostet wie bisher. Ein ganzer Build setzt den
 Text so, wie der Worker es tut, oder wird nicht gemacht: Der Worker startet
@@ -547,7 +549,7 @@ Eine Taste wartet auf den Worker:
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
-      <td>Liegt nicht innerhalb eines Absatzes, Listenpunkts oder Zitats des Flusses des Dokuments, oder liegt in einer Überschrift, wenn kein ganzer Build gemacht wird (<code>budget: 0</code>)</td>
+      <td>Liegt nicht innerhalb eines Absatzes, Listenpunkts oder Zitats des Flusses des Dokuments, oder liegt in einer Überschrift oder einer Übung, wenn kein ganzer Build gemacht wird (<code>budget: 0</code>)</td>
     </tr>
     <tr>
       <td><code>'lever'</code></td>
@@ -575,14 +577,14 @@ Eine Taste wartet auf den Worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>Ist die Eingabetaste oder ein Verbinden, das seine Spalte nicht aufnehmen kann, ein Buchstabe, den sein Absatz nicht aufnehmen kann, oder ein Buchstabe in einer Überschrift, in einem Kapitel, von dem nicht bekannt ist, ob sein ganzer Build in das Budget passt (es wurde noch keiner gemessen, oder die letzten paar dauern, mal die Seiten des Kapitels, länger), oder dessen Formeln oder Partituren der Thread der Seite noch nicht setzen kann</td>
+      <td>Ist die Eingabetaste oder ein Verbinden, das seine Spalte nicht aufnehmen kann, ein Buchstabe, den sein Absatz nicht aufnehmen kann, oder ein Buchstabe in einer Überschrift oder einer Übung, in einem Kapitel, von dem nicht bekannt ist, ob sein ganzer Build in das Budget passt (es wurde noch keiner gemessen, oder die letzten paar dauern, mal die Seiten des Kapitels, länger), oder dessen Formeln oder Partituren der Thread der Seite noch nicht setzen kann</td>
     </tr>
   </tbody>
 </table>
 
 Die Eingabetaste und ein Verbinden, die ihre Spalte nicht aufnehmen kann,
 ein Buchstabe, den sein Absatz nicht aufnehmen kann, und ein Buchstabe in
-einer Überschrift werden mit dem ganzen Kapitel gebaut, wenn dieser Build in
+einer Überschrift oder einer Übung werden mit dem ganzen Kapitel gebaut, wenn dieser Build in
 das Budget passt; ihr Grund ist also `'budget'`, wenn er nicht passt, und
 der der Spalte oder des Absatzes nur, wenn kein ganzer Build gemacht wird.
 
@@ -658,7 +660,7 @@ den der Build bekommt, ohne sein Markdown (die Ressourcen, die Fortsetzung,
 das Bearbeitungslayout), und die Gestaltung; erzeugen Sie eine neue, wenn
 sich eines davon ändert. `budget` ist die Zeit in Millisekunden, die die
 Eingabetaste, ein Verbinden, ein Buchstabe, der die Zeilen seines Absatzes
-ändert, und ein Buchstabe in einer Überschrift für einen Build des ganzen
+ändert, und ein Buchstabe in einer Überschrift oder einer Übung für einen Build des ganzen
 Kapitels im Thread der Seite aufwenden dürfen (14 als Vorgabe; 0 nie). Senken Sie den Wert auf
 einem langsamen Gerät oder dort, wo die Webseite im Frame einer Taste andere
 Arbeit hat. Die ersten ganzen Builds werden gemessen, wenn eine Änderung,
@@ -878,7 +880,7 @@ und das Layout des Workers bestätigt es. Ein Absatz, den die Engine eine
 Zeile länger oder kürzer gesetzt hat, um seine Spalte auszugleichen, wird
 mit dieser Zeile im Voraus gesetzt. Eine Taste, die eine Zeile hinzufügt
 oder wegnimmt oder auf die eine ausgeglichene Spalte anders antworten kann,
-und eine Taste in einer Überschrift werden durch einen Build des ganzen
+und eine Taste in einer Überschrift oder einer Übung werden durch einen Build des ganzen
 Kapitels im Thread der Seite gesetzt, wenn dieser Build in das Budget passt,
 wie die Eingabetaste und das Verbinden. Setzen Sie in
 beiden Fällen das Kapitel, an dem geschrieben wird, und nicht das ganze

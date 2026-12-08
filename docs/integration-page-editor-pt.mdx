@@ -500,8 +500,9 @@ construção inteira, com o mesmo orçamento: a que acrescenta ou tira uma
 linha (uma palavra passa para a linha seguinte, ou volta), a que está em um
 parágrafo cuja coluna uma alavanca de equilíbrio pode igualar de outro
 jeito, e a que faria a última linha de uma coluna terminar de outro jeito.
-Vai para ela também uma letra digitada em um título, incluindo um espaço no
-fim do texto dele. O parágrafo é sempre tentado primeiro, então uma letra
+Vão para ela também uma letra digitada em um título, incluindo um espaço no
+fim do texto dele, e uma digitada em um exercício (o enunciado, as opções,
+os pares a ligar, o banco). O parágrafo é sempre tentado primeiro, então uma letra
 que mantém as suas
 linhas custa o que custava antes. Uma construção inteira compõe o texto como
 o worker compõe, ou não é feita: o worker inicializa o motor de fórmulas e o
@@ -531,7 +532,7 @@ Uma tecla espera pelo worker:
     </tr>
     <tr>
       <td><code>'paragraph'</code></td>
-      <td>Não está dentro de um só parágrafo, item de lista ou citação do fluxo do documento, ou está em um título quando nenhuma construção inteira é feita (<code>budget: 0</code>)</td>
+      <td>Não está dentro de um só parágrafo, item de lista ou citação do fluxo do documento, ou está em um título ou em um exercício quando nenhuma construção inteira é feita (<code>budget: 0</code>)</td>
     </tr>
     <tr>
       <td><code>'lever'</code></td>
@@ -559,13 +560,13 @@ Uma tecla espera pelo worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>É Enter ou uma junção que a sua coluna não comporta, uma letra que o seu parágrafo não comporta, ou uma letra em um título, em um capítulo do qual não se sabe se a construção inteira cabe no orçamento (nenhuma foi cronometrada ainda, ou as últimas, multiplicadas pelas páginas do capítulo, levam mais tempo), ou cujas fórmulas ou partituras a thread da página ainda não consegue compor</td>
+      <td>É Enter ou uma junção que a sua coluna não comporta, uma letra que o seu parágrafo não comporta, ou uma letra em um título ou em um exercício, em um capítulo do qual não se sabe se a construção inteira cabe no orçamento (nenhuma foi cronometrada ainda, ou as últimas, multiplicadas pelas páginas do capítulo, levam mais tempo), ou cujas fórmulas ou partituras a thread da página ainda não consegue compor</td>
     </tr>
   </tbody>
 </table>
 
 Enter e uma junção que a coluna deles não comporta, uma letra que o seu
-parágrafo não comporta e uma letra em um título são construídos com o
+parágrafo não comporta e uma letra em um título ou em um exercício são construídos com o
 capítulo inteiro quando essa construção cabe no orçamento, então o motivo
 deles é `'budget'` quando ela não cabe, e o da coluna ou o do parágrafo só
 quando nenhuma construção inteira é feita.
@@ -638,7 +639,7 @@ viewer.on('edit', async (e) => {
 dado à construção, fora o seu Markdown (os recursos, a continuação, a
 diagramação para edição), e o design; crie um novo quando qualquer um dos
 dois mudar. `budget` é o tempo, em milissegundos, que Enter, uma junção, uma
-letra que muda as linhas do seu parágrafo e uma letra em um título podem
+letra que muda as linhas do seu parágrafo e uma letra em um título ou em um exercício podem
 gastar construindo o capítulo inteiro na thread da página (14 por padrão; com 0, nunca). Diminua-o em um dispositivo lento, ou onde a página
 web tem outro trabalho no quadro de uma tecla. As primeiras construções
 inteiras são cronometradas quando uma edição que não muda nada prepara o
@@ -849,7 +850,7 @@ diagrama o parágrafo na thread da página com `createLayoutAhead`, do
 parágrafo que o motor compôs com uma linha a mais ou a menos para igualar a
 sua coluna é diagramado com antecedência com essa linha. Uma tecla que
 acrescenta ou tira uma linha, ou a que uma coluna igualada pode responder de
-outro jeito, e uma tecla em um título são diagramadas por uma construção do
+outro jeito, e uma tecla em um título ou em um exercício são diagramadas por uma construção do
 capítulo inteiro na thread da página quando essa construção cabe no
 orçamento, como Enter e a junção. Nos dois casos, diagrame o
 capítulo que está sendo escrito e não o livro inteiro, e dê às diagramações

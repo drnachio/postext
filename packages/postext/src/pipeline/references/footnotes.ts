@@ -319,6 +319,8 @@ export function noteContentBlock(
     ...(def?.direction ? { direction: def.direction } : {}),
     // A link note's QR code (#1302) goes with it.
     ...(def?.linkQr !== undefined ? { linkQr: def.linkQr } : {}),
+    // The spaces typed in it in the editing layout (#1860) have their place.
+    ...(def?.editing ? { editing: true as const } : {}),
   };
 }
 

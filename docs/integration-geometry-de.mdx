@@ -169,10 +169,13 @@ Ohne `affinity` antwortet `caretRect` mit dem Ende der Zeile, wo eine Zeile
 an dem Offset umbricht, und mit dem Zeichen nach dem Offset, wo die Richtung
 wechselt. Wo ein Absatz in der nächsten Spalte oder auf der nächsten Seite
 weitergeht, steht der Offset nach dem letzten Zeichen der Spalte am Ende
-ihrer letzten Zeile. `caretAt` antwortet mit der Seite, auf die gedrückt
-wurde, und `moveCaret` mit der Seite, von der eine Bewegung kam, sodass ein
-Host, der die `affinity` jedes Cursors behält, ihn dort zeichnet, wo die
-Person ihn hingesetzt hat:
+ihrer letzten Zeile. Eine Zeile, die ein erzwungener Umbruch oder der
+Zeilenvorschub eines Verses beendet, bricht nicht automatisch um: Der Offset
+nach dem Umbruch steht am Anfang der nächsten Zeile, in der nächsten Spalte
+oder auf der nächsten Seite, unabhängig von der `affinity`. `caretAt`
+antwortet mit der Seite, auf die gedrückt wurde, und `moveCaret` mit der
+Seite, von der eine Bewegung kam, sodass ein Host, der die `affinity` jedes
+Cursors behält, ihn dort zeichnet, wo die Person ihn hingesetzt hat:
 
 ```js
 const hit = caretAt(doc, pageIndex, x, y);
