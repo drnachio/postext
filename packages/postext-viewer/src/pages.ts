@@ -15,6 +15,7 @@ import { cutOf, dressChanges, fill, pageName, readDress } from './labels.js';
 import { guarded, layerInfo, placeMounts, releaseMounts, syncMounts, type MountReason } from './mounts.js';
 import { layoutTrack, openingPlaces, pagesInView, resolveZoom, shownSizes } from './layout.js';
 import { giveUp, paintMoved } from './moves.js';
+import { hostPaints, paintsByAreas } from './host.js';
 
 const dpr = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
 const now = () => (typeof performance === 'object' ? performance.now() : Date.now());
@@ -72,7 +73,7 @@ export function syncPageBoxes(s: ViewerState): void {
     element.dataset.page = String(i);
     element.setAttribute('role', 'img');
     s.track.appendChild(element);
-    s.views.push({ element, paint: null, marks: null, overlay: null, paintedAt: 0, painted: null, areas: null, refine: null, revision: 0, placed: null, mounted: new Map(), name: null, cut: null, side: null, dress: { attributes: new Map(), classes: [] } });
+    s.views.push({ element, paint: null, marks: null, overlay: null, paintedAt: 0, painted: null, areas: null, refine: null, byHost: false, revision: 0, placed: null, mounted: new Map(), name: null, cut: null, side: null, dress: { attributes: new Map(), classes: [] } });
   }
 }
 
@@ -172,6 +173,7 @@ export function releasePage(v: PageView): void {
   v.painted = null;
   v.areas = null;
   v.refine = null;
+  v.byHost = false;
   v.element.replaceChildren();
 }
 
@@ -209,11 +211,13 @@ export function paintPage(s: ViewerState, i: number): boolean {
   const scale = s.zoom * dpr();
   // The page differs from the one painted in a few areas (a paragraph laid
   // out ahead of its build, #1824): painted over in them, on the painting
-  // it has. One whose painting is missing, of another size or made by the
-  // host's own painter is painted whole, as is one this fails on.
+  // it has. One whose painting is missing, of another size, made by the
+  // host's own painter or to be made by it (#1854) is painted whole, as is
+  // one this fails on.
   const areas = v.areas;
   v.areas = null;
-  if (areas && v.paint && v.painted && !s.options.paintPage && Math.abs(v.paintedAt - scale) < 1e-6) {
+  const byHost = hostPaints(s.options, page, s.doc, (error) => s.emit('error', { pageIndex: i, error }));
+  if (areas && v.paint && v.painted && paintsByAreas(v.byHost, byHost) && Math.abs(v.paintedAt - scale) < 1e-6) {
     try {
       // With moves (#1848), copied from the paintings before; false:
       // painted whole.
@@ -233,7 +237,7 @@ export function paintPage(s: ViewerState, i: number): boolean {
       // Painted whole below, to a canvas of its own.
     }
   }
-  const paint = s.options.paintPage ?? renderPageToCanvas;
+  const paint = byHost ? s.options.paintPage! : renderPageToCanvas;
   let buffer = s.root.ownerDocument.createElement('canvas');
   buffer.setAttribute('aria-hidden', 'true');
   let failed = false;
@@ -255,6 +259,7 @@ export function paintPage(s: ViewerState, i: number): boolean {
   v.paint = buffer;
   v.paintedAt = scale;
   v.refine = null;
+  v.byHost = byHost;
   if (v.painted !== page) {
     // Another page in this box: its size, its stops and the host's own
     // DOM are the new page's.

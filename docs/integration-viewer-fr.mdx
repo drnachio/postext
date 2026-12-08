@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Visionneuse de pages',
   description: 'Un guide de postext-viewer : createViewer dans une page hôte, sa taille dans la mise en page de l’hôte, la fenêtre de peinture et sa mémoire, les principales options et les principaux événements, les nouvelles mises en page avec setDocument, les pages en vis-à-vis, une sélection que l’hôte contrôle, les calques de l’hôte, le clavier et les lecteurs d’écran, les styles, le composant React et les autres frameworks',
   lang: 'fr',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '13 min',
   order: 62,
   parent: 'integration',
@@ -182,7 +182,7 @@ souvent :
 
 La plupart des options changent sur une visionneuse en place avec
 `viewer.setOptions(options)`, qui ne refait que ce que le changement
-demande : `render` et `paintPage` repeignent les pages, `trim`, `gap`,
+demande : `render`, `paintPage` et `paintsPage` repeignent les pages, `trim`, `gap`,
 `minZoom`, `maxZoom` et `spread` redisposent les pages et gardent visible
 l’endroit affiché, `geometry` et `marks` replacent les marques et la
 sélection. Une option donnée avec la valeur qu’elle a déjà ne fait rien, et

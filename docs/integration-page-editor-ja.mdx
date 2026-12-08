@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'ページエディター',
   description: 'Markdownを持つホストのためのpostext-viewerのページエディター：オプション、イベント、メソッドを備えたcreatePageEditor、ReactコンポーネントのPageEditor、取り消しの履歴（createHistory、groupOf）、先に組むキー（createLayoutAhead、ahead、setDocumentの描画領域）、changeでの保存とlayoutでのページへの書き込み、本の章、そして計測値',
   lang: 'ja',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '18分',
   order: 66,
   parent: 'integration',
@@ -474,6 +474,16 @@ Enter、改行、2つの段落をつなぐキー（段落の先頭でのBackspac
 予測は、段落の新しい行を入れた文書と、ページのうち変わった領域（`paint: [{ pageIndex, box }]`、ページ座標）を返します。`setDocument`はそれを受け取り、指定されたページを、いまの描画の上からその領域だけ描き直します。ページの比較は行いません。領域ごとに描いたページは、ピクセル単位で、ページ全体を描いたものと同じです。
 
 Enterや段落の結合のあとで変わるものの大半は、移動しただけの行です（段の中で下や上へ、あるいは別のページへ）。そうした行を含む領域には`from: { pageIndex, x, y }`が付き、その中身が前に描いた文書のどのページのどこにあったかを示します。ビューアはそのピクセルを前の描画からコピーし、残りを描きます。移動量がビットマップのピクセルの整数倍でないときは、コピーは半ピクセル以内のずれに収まり、その領域は次のフレームで描き直されます。ページを自分で描くホストは、`postext`の`paintPageAreas(page, document, canvas, areas, { scale, previous })`で同じことができます。`previous(i)`は編集前のページ`i`の描画を返します。この関数は、あとで描き直すものを`again`に返します。ピクセルの端数だけずれてコピーされた領域と、その隣の領域です。`renderPageToCanvas`と`regions`で、一度にまとめて描き直します。コピーしない描画処理は、`from`の付いた領域もほかの領域と同じように描きます。
+
+ホストが一部のページだけを自分で描く場合（たとえば、穴から他の章のページが見える型抜きのページ）でも、ほかのページは領域と移動による描画のままです。`paintPage`は`paintsPage(page, doc)`が`true`を返すページを描き、残りのページはホストの描画関数がないときと同じようにビューアが描きます。ホストが描くページは常にページ全体を描き、移動がそのページからコピーすることも、そのページへコピーすることもありません。`paintsPage`がなければ、ホストがすべてのページを、それぞれページ全体で描きます。
+
+```js
+createViewer(element, {
+  document,
+  paintPage: paintWithOtherChapters,
+  paintsPage: (page) => !!page.dieCut?.holes.length,
+});
+```
 
 独自のループを持つホストも同じ部品を使います。
 

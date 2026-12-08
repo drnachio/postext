@@ -1,9 +1,11 @@
 /**
  * The viewer's options, events and handle (#1764).
  */
-import type { CaretAffinity, CaretLine, LayoutAheadPaint, RenderPageOptions, TextGeometryOptions, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
+import type { CaretAffinity, LayoutAheadPaint, RenderPageOptions, TextGeometryOptions, TextRange, TextRect, VDTDocument, VDTPage } from 'postext';
 import type { Annotation, AnnotationKind, AnnotationLayoutOptions } from 'postext/annotate';
 import type { ViewerEditEvents, ViewerEditing, ViewerEditOptions } from './edit/types.js';
+import type { ViewerPointerEvent, ViewerPressEvent, ViewerDoubleClickEvent, ViewerSelectionEvent, ViewerSelectionRequest, ViewerCaret, CaretInput, ViewerCaretEvent } from './eventTypes.js';
+export type { ViewerPointerEvent, ViewerCancelable, ViewerPressEvent, ViewerDoubleClickEvent, ViewerSource, ViewerSelectionEvent, ViewerSelectionRequest, ViewerCaret, CaretInput, ViewerCaretEvent } from './eventTypes.js';
 
 /** How large the pages are shown: CSS px per page px, or fitted to the
  *  viewer's width or to a whole page in view. */
@@ -172,8 +174,22 @@ export interface ViewerOptions extends ViewerEditOptions {
   /** What a copy puts on the clipboard. Default: the Markdown of the
    *  selection. */
   copyText?: (range: TextRange, markdown: string) => string;
-  /** Paints a page; default `renderPageToCanvas`. */
+  /**
+   * Paints a page; default `renderPageToCanvas`. A page the host paints is
+   * painted whole each time it changes, and the lines a key moves are never
+   * copied from its painting or onto it. Without `paintsPage` the host
+   * paints every page.
+   */
   paintPage?: (page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) => void;
+  /**
+   * Which pages `paintPage` paints (#1854): true for a page the host paints
+   * itself, false for one it leaves to the viewer. The viewer paints those
+   * as with no host painter: after a key, only in the areas that changed,
+   * with the lines that only moved copied from the paintings before. Asked
+   * each time a page is painted, so the answer may change with the page.
+   * Without `paintPage` it is not asked.
+   */
+  paintsPage?: (page: VDTPage, doc: VDTDocument) => boolean;
   /**
    * Attributes for a page's element, which the viewer keeps on it across
    * documents: it asks again for every page at each new document and
@@ -205,131 +221,6 @@ export interface ViewerOptions extends ViewerEditOptions {
   /** The `nonce` of the `<style>` element the viewer adds, for a page
    *  whose style policy asks for one. Read when the viewer is made. */
   nonce?: string;
-}
-
-/** A point of a page under the pointer, and what is there. */
-export interface ViewerPointerEvent {
-  pageIndex: number;
-  /** Sheet px. */
-  x: number;
-  y: number;
-  /** The Markdown offset nearest the point, when there is text. */
-  offset?: number;
-  /** The chapter the offset counts in, on a carried page. */
-  chapter?: number;
-  blockId?: string;
-  /** Ids of the marks under the point, the top one first. */
-  annotations: string[];
-  /**
-   * The offset of the place in text nearest the point on its page, for a
-   * point off the text too (a margin, the gap between two paragraphs, a
-   * picture): where a caret put there would stand (`caretNear` of
-   * `postext`). Absent on a page without text of this document. Worked
-   * out when it is read.
-   */
-  readonly nearestOffset?: number;
-  /** The side of `nearestOffset` the point is on, where a line wraps. */
-  readonly nearestAffinity?: CaretAffinity;
-  originalEvent: MouseEvent | PointerEvent;
-}
-
-/** An event the viewer acts on after its listeners ran, unless one of
- *  them refused it. */
-export interface ViewerCancelable {
-  /** Keep the viewer from doing what it would do next. */
-  preventDefault(): void;
-  readonly defaultPrevented: boolean;
-}
-
-/**
- * A press on a page (`pointerdown`), before the viewer acts on it.
- * `preventDefault()` makes the press the host's alone: the viewer starts
- * no selection, places no caret, and the click that ends it clears
- * nothing.
- */
-export interface ViewerPressEvent extends ViewerPointerEvent, ViewerCancelable {
-  /** 1 for a press, 2 for the second of a double click, 3 for the third
-   *  of a triple click (within half a second and 5 CSS px of the last). */
-  clicks: number;
-}
-
-/** A double click, before the viewer selects the word.
- *  `preventDefault()` leaves the selection as it is. */
-export interface ViewerDoubleClickEvent extends ViewerPressEvent {
-  /** The word there, when the viewer has the Markdown and there is one. */
-  range: TextRange | null;
-}
-
-/** What changed a selection: the person's pointer, a key, or the host
- *  (`setSelection`, `setCaret`, `setDocument`). */
-export type ViewerSource = 'pointer' | 'keyboard' | 'api';
-
-export interface ViewerSelectionEvent {
-  /** Null when nothing is selected. */
-  range: TextRange | null;
-  /** The Markdown in the range, when the viewer has it. */
-  text: string;
-  rects: TextRect[];
-  /** Where the selection started and the end that moves: the range with
-   *  its direction. The same offset when nothing is selected and the
-   *  viewer holds a place (the last press, a caret); null when it holds
-   *  none. */
-  anchor: number | null;
-  focus: number | null;
-  source: ViewerSource;
-  /** The page under the pointer, for a change the pointer made over a
-   *  page. */
-  pageIndex?: number;
-}
-
-/**
- * What the person asks the selection to become (`selectionrequest`),
- * before anything changes. In the default mode `preventDefault()` refuses
- * it; with `controlledSelection` the viewer changes nothing either way and
- * the host answers with `setSelection({ anchor, focus, affinity })`.
- */
-export interface ViewerSelectionRequest extends ViewerCancelable {
-  /** Null when the request is to hold no place at all (a click off the
-   *  text in a viewer without a caret). */
-  anchor: number | null;
-  focus: number | null;
-  affinity: CaretAffinity;
-  /** The two in order; null when they are the same place. */
-  range: TextRange | null;
-  text: string;
-  source: 'pointer' | 'keyboard';
-  /** The gesture ended: the pointer was released, a word was double
-   *  clicked, a key was pressed. False while a drag goes on. */
-  final: boolean;
-  pageIndex?: number;
-  originalEvent?: Event;
-}
-
-/** A caret: where the selection started (`anchor`) and where it moves
- *  (`focus`), offsets in the Markdown; the same offset when nothing is
- *  selected. `affinity` is the side of the focus the caret stays with
- *  where a line wraps there (`CaretAffinity` of `postext`). */
-export interface ViewerCaret {
-  anchor: number;
-  focus: number;
-  affinity: CaretAffinity;
-}
-
-/** A caret as a host gives it: the anchor is the focus when absent, the
- *  affinity `'downstream'`. */
-export interface CaretInput {
-  anchor?: number;
-  focus: number;
-  affinity?: CaretAffinity;
-}
-
-export interface ViewerCaretEvent {
-  /** Null when the viewer holds no place. */
-  caret: ViewerCaret | null;
-  source: ViewerSource;
-  /** Where the caret is drawn (`caretRect` at its focus): a line across
-   *  the text line, in sheet px. Null when it is on no page. */
-  rect: CaretLine | null;
 }
 
 /**
@@ -401,7 +292,7 @@ export interface ViewerDocumentEvent {
 /** The options that can change on a live viewer (`setOptions`). */
 export type ViewerLiveOptions = Partial<Pick<ViewerOptions,
   'selectable' | 'caret' | 'controlledSelection' | 'clickDistance' | 'render' | 'labels' | 'geometry' | 'marks'
-  | 'trim' | 'gap' | 'overscan' | 'copyText' | 'paintPage' | 'minZoom' | 'maxZoom'
+  | 'trim' | 'gap' | 'overscan' | 'copyText' | 'paintPage' | 'paintsPage' | 'minZoom' | 'maxZoom'
   | 'pageAttributes' | 'landmark' | 'focusable' | 'zoomKeys' | 'zoomWheel' | 'spread' | 'editable' | 'composition'>>;
 
 /** A page's painting, or something of a layer's on a page, threw. */
@@ -566,12 +457,12 @@ export interface PostextViewer extends ViewerEditing {
   setCaret(caret: CaretInput | number | null, options?: { reveal?: boolean; silent?: boolean }): void;
   /**
    * Change options on the live viewer. Only what a change needs is done
-   * again: `render` and `paintPage` paint the pages again; `trim`, `gap`,
-   * `minZoom` and `maxZoom` lay the pages out again and keep the place in
-   * view; `geometry` and `marks` lay the marks and the selection out
-   * again; `labels` renames what is announced; `selectable` and `caret`
-   * take effect at the next press or key. An option given with the value
-   * it has does nothing.
+   * again: `render`, `paintPage` and `paintsPage` paint the pages again;
+   * `trim`, `gap`, `minZoom` and `maxZoom` lay the pages out again and keep
+   * the place in view; `geometry` and `marks` lay the marks and the
+   * selection out again; `labels` renames what is announced; `selectable`
+   * and `caret` take effect at the next press or key. An option given with
+   * the value it has does nothing.
    */
   setOptions(options: ViewerLiveOptions): void;
   /** Paint a page again, or every page of the painted window: for a

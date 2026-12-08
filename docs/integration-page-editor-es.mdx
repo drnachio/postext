@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Editor de páginas',
   description: 'El editor de páginas de postext-viewer para los sistemas que guardan Markdown: createPageEditor con sus opciones, eventos y métodos, el componente PageEditor de React, el historial de deshacer (createHistory, groupOf), las teclas maquetadas por adelantado (createLayoutAhead, ahead, las áreas de pintado de setDocument), guardar en change y escribir en la página en layout, los capítulos de un libro y los tiempos medidos',
   lang: 'es',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '18 min',
   order: 66,
   parent: 'integration',
@@ -608,6 +608,22 @@ edición; devuelve en `again` lo que hay que repintar después, en una sola pint
 `renderPageToCanvas` y `regions`: las áreas copiadas a una fracción de píxel,
 con las áreas de al lado. Un pintor que no copia pinta un
 área con `from` como cualquier otra.
+
+Un sistema que pinta algunas páginas por sí mismo, como una página
+troquelada cuyos huecos muestran páginas de otros capítulos, conserva esto
+en las demás: `paintPage` pinta las páginas para las que `paintsPage(page,
+doc)` responde `true`, y el visor pinta el resto como si no hubiera pintor
+del sistema, por áreas y movimientos. Una página que pinta el sistema se
+pinta entera, y ningún movimiento copia de ella ni sobre ella. Sin
+`paintsPage`, el sistema pinta todas las páginas, cada una entera.
+
+```js
+createViewer(element, {
+  document,
+  paintPage: paintWithOtherChapters,
+  paintsPage: (page) => !!page.dieCut?.holes.length,
+});
+```
 
 Un sistema con su propio bucle usa las mismas piezas:
 

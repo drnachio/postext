@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Editor di pagina',
   description: 'L’editor di pagina di postext-viewer per le applicazioni ospiti che tengono Markdown: createPageEditor con le sue opzioni, i suoi eventi e i suoi metodi, il componente React PageEditor, la cronologia di annullamento (createHistory, groupOf), i tasti impaginati in anticipo (createLayoutAhead, ahead, le aree da ridisegnare di setDocument), il salvataggio su change e la scrittura nella pagina su layout, i capitoli di un libro e i tempi misurati',
   lang: 'it',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '18 min',
   order: 66,
   parent: 'integration',
@@ -616,6 +616,23 @@ modifica; restituisce in `again` ciò che va ridisegnato poi, in un solo disegno
 `renderPageToCanvas` e `regions`: le aree copiate a una frazione di pixel,
 con le aree accanto. Un pittore che non copia disegna
 un’area con `from` come qualsiasi altra.
+
+Un’applicazione ospite che disegna da sé alcune pagine, come una pagina
+fustellata i cui fori mostrano pagine di altri capitoli, conserva tutto
+questo sulle altre: `paintPage` disegna le pagine per cui `paintsPage(page,
+doc)` risponde `true`, e il visualizzatore disegna il resto come senza una
+funzione dell’ospite, per aree e spostamenti. Una pagina che disegna
+l’ospite viene disegnata per intero, e nessuno spostamento copia da essa né
+su di essa. Senza `paintsPage`, l’ospite disegna tutte le pagine, ognuna per
+intero.
+
+```js
+createViewer(element, {
+  document,
+  paintPage: paintWithOtherChapters,
+  paintsPage: (page) => !!page.dieCut?.holes.length,
+});
+```
 
 Un’applicazione ospite con un ciclo proprio usa gli stessi pezzi:
 
