@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Referência do visualizador',
   description: 'A referência completa do postext-viewer 0.10.0: cada opção de createViewer com o seu tipo, o seu padrão e se setOptions a muda, cada evento e o que ele traz, cada método e propriedade, ViewerLayer e LayerPageInfo, os rótulos com DEFAULT_LABELS, as propriedades personalizadas e as classes CSS, as props do React, o editor de páginas, postext-viewer/markdown, createHistory e os tipos exportados',
   lang: 'pt',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '28 min',
   order: 63,
   parent: 'integration',
@@ -253,7 +253,14 @@ uma opção dada com o valor que já tem não faz nada.
       <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
       <td><code>renderPageToCanvas</code></td>
       <td>sim</td>
-      <td>O pintor de páginas do próprio sistema. Uma função nova pinta as páginas de novo.</td>
+      <td>O pintor de páginas do próprio sistema. Uma função nova pinta as páginas de novo. Uma página que ele pinta é pintada inteira a cada mudança, e nenhum movimento copia dela nem para ela (veja <code>paintsPage</code>).</td>
+    </tr>
+    <tr>
+      <td><code>paintsPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument) =&gt; boolean</code></td>
+      <td>todas as páginas</td>
+      <td>sim</td>
+      <td>Quais páginas <code>paintPage</code> pinta: <code>true</code> para uma página que o sistema pinta por conta própria, <code>false</code> para uma que deixa ao visualizador, que a pinta como se não houvesse pintor do sistema (depois de uma tecla, por áreas e movimentos). É perguntado cada vez que uma página é pintada, e nunca sem <code>paintPage</code>. Uma função nova pinta as páginas de novo.</td>
     </tr>
     <tr>
       <td><code>pageAttributes</code></td>

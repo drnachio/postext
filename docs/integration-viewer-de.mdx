@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Seitenbetrachter',
   description: 'Ein Leitfaden zu postext-viewer: createViewer in einer Seite des Hosts, seine Größe im Layout des Hosts, der gemalte Bereich und sein Speicher, die wichtigsten Optionen und Ereignisse, neue Layouts mit setDocument, Doppelseiten, eine Auswahl in der Hand des Hosts, Ebenen des Hosts, Tastatur und Screenreader, Stile, die React-Komponente und andere Frameworks',
   lang: 'de',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '13 min',
   order: 62,
   parent: 'integration',
@@ -179,7 +179,7 @@ setzt:
 
 Die meisten Optionen ändern sich an einem laufenden Betrachter mit
 `viewer.setOptions(options)`, das nur wiederholt, was die Änderung verlangt:
-`render` und `paintPage` malen die Seiten neu, `trim`, `gap`, `minZoom`,
+`render`, `paintPage` und `paintsPage` malen die Seiten neu, `trim`, `gap`, `minZoom`,
 `maxZoom` und `spread` ordnen die Seiten neu an und behalten die sichtbare
 Stelle, `geometry` und `marks` ordnen die Zeichen und die Auswahl neu an. Eine
 Option, die mit dem Wert übergeben wird, den sie schon hat, tut nichts, und

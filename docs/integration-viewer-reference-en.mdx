@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Viewer reference',
   description: 'The complete reference of postext-viewer 0.10.0: every option of createViewer with its type, default and whether setOptions changes it, every event and its payload, every method and property, ViewerLayer and LayerPageInfo, labels with DEFAULT_LABELS, CSS custom properties and classes, React props, the page editor, postext-viewer/markdown, createHistory and the exported types',
   lang: 'en',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-08',
   readingTime: '28 min',
   order: 63,
   parent: 'integration',
@@ -251,7 +251,14 @@ given with the value it has does nothing.
       <td><code>(page: VDTPage, doc: VDTDocument, canvas: HTMLCanvasElement, options: RenderPageOptions) =&gt; void</code></td>
       <td><code>renderPageToCanvas</code></td>
       <td>yes</td>
-      <td>The host's own painter for a page. A new function paints the pages again.</td>
+      <td>The host's own painter for a page. A new function paints the pages again. A page it paints is painted whole each time it changes, and no move copies from it or onto it (see <code>paintsPage</code>).</td>
+    </tr>
+    <tr>
+      <td><code>paintsPage</code></td>
+      <td><code>(page: VDTPage, doc: VDTDocument) =&gt; boolean</code></td>
+      <td>every page</td>
+      <td>yes</td>
+      <td>Which pages <code>paintPage</code> paints: <code>true</code> for a page the host paints itself, <code>false</code> for one it leaves to the viewer, which paints it as with no host painter (after a key, by areas and moves). Asked each time a page is painted, and never without <code>paintPage</code>. A new function paints the pages again.</td>
     </tr>
     <tr>
       <td><code>pageAttributes</code></td>
