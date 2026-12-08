@@ -194,15 +194,18 @@ posterior al final de la part anterior:
   queda on comença el seu text, després de la casella i la lletra. El mateix
   val per a un enunciat buit d'un exercici de vertader o fals i per a un
   element buit per ordenar.
-- **Una parella per unir.** Un element sense text entre les parelles (`- `) és
-  una parella buida, maquetada al seu lloc entre les altres, dibuixada o en
-  files; el seu cursor queda on comença el text del costat esquerre. Un
-  element encara sense fletxa (`- PDF`) és una parella amb el costat dret
-  buit, de manera que les paraules teclejades allà es queden on són. Un costat
-  sense paraules (`- -> `, `- PDF ->`, `- -> The printer`) conserva el seu
-  lloc a la columna, amb el cursor on comencen les seves paraules. Una parella
-  amb el costat esquerre buit també conserva la seva fila, que la impressió no
-  dona a ningú: allà el costat dret és un distractor.
+- **Una parella per unir.** Un element encara sense fletxa, buit (`- `) o amb
+  paraules (`- PDF`), és una parella que s'està escrivint, i les seves
+  paraules són el costat esquerre. Es maqueta en una fila pròpia després de
+  totes les files de les parelles, dibuixades o en files, i el seu cursor
+  queda on comencen les seves paraules. La columna dreta va barrejada, de
+  manera que el costat dret de la parella anterior pot estar a qualsevol fila:
+  la fila nova queda per sota de totes, i la columna conserva el seu ordre
+  fins que es tecleja la fletxa. Un costat sense paraules (`- -> `,
+  `- PDF ->`, `- -> The printer`) conserva el seu lloc a la columna, amb el
+  cursor on comencen les seves paraules. Una parella amb el costat esquerre
+  buit també conserva la seva fila, que la impressió no dona a ningú: allà el
+  costat dret és un distractor.
 - **Una paraula del banc** sense res escrit (`::bank[margin |  | column]`,
   `::bank[margin | column | ]`) és un xip buit després de la paraula escrita
   abans, o el primer xip quan abans no hi ha cap paraula escrita, amb el
@@ -329,6 +332,10 @@ d'una fila) hi passa amb ell.
 - Els espais teclejats abans d'un salt pengen fora de la línia, com al final
   d'un paràgraf, de manera que la línia no s'hi parteix. En una parella que
   dibuixa un requadre van amb el salt, com en un títol.
+- En les parelles compostes en files de text (`match.look: 'letters'`, en una
+  pàgina horitzontal), les paraules que segueixen un salt en un costat dret
+  comencen la línia següent a la columna dreta. Un salt al final del costat
+  obre la seva línia buida al principi de la fila.
 - Les paraules d'un exercici que les posa en un ordre propi o en una
   quadrícula (peces desordenades, paraules per buscar, les respostes d'uns
   mots encreuats) no tenen línia per a un salt, ni tampoc el vers, que

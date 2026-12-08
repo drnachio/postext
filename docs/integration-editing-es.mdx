@@ -194,15 +194,17 @@ chip posterior al final de la parte anterior:
   donde empieza su texto, tras su casilla y su letra. Lo mismo vale para un
   enunciado vacío de un ejercicio de verdadero o falso y para un elemento
   vacío que ordenar.
-- **Una pareja que unir.** Un elemento sin texto entre las parejas (`- `) es
-  una pareja vacía, maquetada en su lugar entre ellas, dibujada o en filas; su
-  cursor queda donde empieza el texto de su lado izquierdo. Un elemento aún
-  sin flecha (`- PDF`) es una pareja cuyo lado derecho está vacío, así que las
-  palabras tecleadas ahí se quedan donde están. Un lado sin palabras (`- -> `,
-  `- PDF ->`, `- -> The printer`) conserva su lugar en su columna, con su
-  cursor donde empiezan sus palabras. Una pareja cuyo lado izquierdo está
-  vacío conserva también su fila, que la impresión no da a nadie: allí su lado
-  derecho es un distractor.
+- **Una pareja que unir.** Un elemento aún sin flecha, vacío (`- `) o con
+  palabras (`- PDF`), es una pareja que se está escribiendo, y sus palabras
+  son su lado izquierdo. Se maqueta en una fila propia después de todas las
+  filas de las parejas, dibujadas o en filas, y su cursor queda donde empiezan
+  sus palabras. La columna derecha va barajada, así que el lado derecho de la
+  pareja anterior puede estar en cualquier fila: la fila nueva queda debajo de
+  todas, y la columna conserva su orden hasta que se teclea la flecha. Un lado
+  sin palabras (`- -> `, `- PDF ->`, `- -> The printer`) conserva su lugar en
+  su columna, con su cursor donde empiezan sus palabras. Una pareja cuyo lado
+  izquierdo está vacío conserva también su fila, que la impresión no da a
+  nadie: allí su lado derecho es un distractor.
 - **Una palabra del banco** sin nada escrito (`::bank[margin |  | column]`,
   `::bank[margin | column | ]`) es un chip vacío tras la palabra escrita antes
   que ella, o el primer chip cuando no hay ninguna palabra escrita antes, con
@@ -330,6 +332,10 @@ siguientes de una fila) pasa con él a esa línea.
 - Los espacios tecleados antes de un salto cuelgan fuera de la línea, como
   al final de un párrafo, así que la línea no se parte en ellos. En una
   pareja que dibuja un recuadro van con el salto, como en un título.
+- En las parejas compuestas en filas de texto (`match.look: 'letters'`, en una
+  página horizontal), las palabras que siguen a un salto en un lado derecho
+  empiezan la línea siguiente en la columna derecha. Un salto al final del
+  lado abre su línea vacía al principio de la fila.
 - Las palabras de un ejercicio que las pone en un orden propio o en una
   cuadrícula (piezas desordenadas, palabras que buscar, las respuestas de un
   crucigrama) no tienen línea para un salto, ni tampoco el verso, que compone
