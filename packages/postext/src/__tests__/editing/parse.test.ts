@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseMarkdown } from '../../parse/index.js';
 import type { ContentBlock } from '../../parse/index.js';
+import { wrapComicTextPanels } from '../../comics/textPanels.js';
 
 // #1788: how a text is read with `ParseOptions.editing`: every space kept,
 // empty paragraphs between paragraph joins, a forced break at a
@@ -162,5 +163,33 @@ describe('forced breaks', () => {
   it('reads one at the end of a list item and of a quotation', () => {
     expect(brief(typed('- c\\\n- d'))).toEqual([['listItem', `c${BREAK}`, 0, 5, true], ['listItem', 'd', 5, 8, false]]);
     expect(brief(typed('> q\\\n\nEnd'))).toEqual([['blockquote', `q${BREAK}`, 0, 5, true], ['paragraph', 'End', 6, 9, false]]);
+  });
+});
+
+describe('a comic text panel (#1865)', () => {
+  // The body of a `::panel{text}` is read from the source with what comes
+  // before it blanked; its blank lines are not empty paragraphs.
+  const strip = (body: string) => `One\n\nThe keeper walked.\n\n:::strip{split="* | *" aspect=2.5}\n::panel{text}\n${body}\n::panel\n:::\n\nThe keeper walked.\n`;
+
+  it('parses to the same blocks with the option', () => {
+    const markdown = strip('The strip says 1.');
+    expect(typed(markdown)).toEqual(parseMarkdown(markdown));
+  });
+
+  it('keeps the empty paragraphs typed in the body, and only those', () => {
+    const markdown = strip('First.\n\n\n\nSecond.');
+    const at = markdown.indexOf('First.');
+    expect(brief(typed(markdown)).slice(3)).toEqual([
+      ['paragraph', 'First.', at, at + 6, false],
+      ['paragraph', '', at + 8, at + 8, true],
+      ['paragraph', 'Second.', at + 10, at + 17, false],
+      ['paragraph', 'The keeper walked.', at + 31, at + 49, false],
+    ]);
+    expect(brief(parseMarkdown(markdown)).slice(3).map((b) => b[1])).toEqual(['First.', 'Second.', 'The keeper walked.']);
+  });
+
+  it('pours its body into the panel\'s frame', () => {
+    const blocks = wrapComicTextPanels(typed(strip('The strip says 1.')), true).blocks;
+    expect(blocks.map((b) => b.type)).toEqual(['paragraph', 'paragraph', 'directive', 'containerStart', 'paragraph', 'containerEnd', 'paragraph']);
   });
 });
