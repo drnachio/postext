@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Directives',
   description: 'Les directives que comencen amb ::: (contenidors, columnes, paper, salts de pàgina, numeració, espai, vers, índex general i índex analític, salts de línia) i el marcatge de les pàgines de còmic',
   lang: 'ca',
-  lastUpdated: '2026-10-20',
+  lastUpdated: '2026-12-08',
   readingTime: '38 min',
   order: 27,
   parent: 'document-format',
@@ -532,6 +532,7 @@ tot dorm sota l'om antic.
 - **Estrofes.** L'espai entre dues estrofes és una línia de l'interlineat del poema; `stanzaSpace=0.5` el deixa en mitja línia, i una longitud (`stanzaSpace=6pt`) el fixa exacte. A la retícula de base surt en línies senceres. Les columnes i les pàgines es tallen primer entre estrofes; dins d'una estrofa, segons les regles de vídues i òrfenes, que llavors compten les línies de l'estrofa. `keepStanzas=N` manté sencera tota estrofa de N línies o menys: un haiku porta `keepStanzas=3` i una tanka `keepStanzas=5`.
 - **Posició.** El poema es centra a la caixa sobre el seu vers més llarg, amb tots els versos alineats a l'inici del poema (`align=center`, l'habitual per a un poema citat en prosa); `align=start` l'alinea amb l'inici de la mesura, que és el valor per defecte en text vertical. El paràgraf que presenta el poema conserva la seva última línia amb els primers versos.
 - **Versos esglaonats.** Un vers escrit `+ …` comença on va acabar el de dalt, un espai més enllà, com el vers compartit entre dos personatges al teatre en vers. Escriu `\+` per a un vers que comença amb un signe més.
+- **Línies buides.** Una línia que només té una barra inversa (`\`) és una línia buida de la seva estrofa: ocupa el lloc d'una línia, no porta número de línia i, a la [maquetació d'edició](/ca/docs/integration-editing#línies-buides-dun-poema), té cursor. Una sola barra inversa al final d'un vers el tanca i no s'imprimeix (fins a postext 1.114 s'imprimia); dues o més són text. Una línia en blanc continua tancant una estrofa.
 - **Cesures.** Amb `keepSpaces` a la línia d'obertura, una sèrie de dos o més espais dins d'un vers conserva la seva amplada; sense, els espais es redueixen a un com en qualsevol paràgraf.
 - **Tipus i direcció.** `style` indica un estil de paràgraf, que dona la família, el cos, l'interlineat, la `indent` i l'espai damunt i davall del poema. `dir` i `lang` en fixen la direcció i l'idioma: un poema llatí en un llibre àrab (`dir=ltr`) es sagna des del seu propi costat d'inici. En text vertical cada vers és una columna, sagnada des del capdamunt.
 

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Direttive',
   description: 'Le direttive aperte da ::: (contenitori, colonne, cambi di carta, interruzioni di pagina, numerazione, spazio, versi, indice e indice analitico, a capo) e il markup delle tavole a fumetti',
   lang: 'it',
-  lastUpdated: '2026-10-20',
+  lastUpdated: '2026-12-08',
   readingTime: '37 min',
   order: 27,
   parent: 'document-format',
@@ -532,6 +532,7 @@ To stop without a farmhouse near
 - **Strofe.** Lo spazio tra due strofe è una riga dell’interlinea della poesia; `stanzaSpace=0.5` lo rende di mezza riga, e una lunghezza (`stanzaSpace=6pt`) lo fissa esattamente. Sulla griglia della linea di base risulta in righe intere della griglia. Colonne e pagine si interrompono prima tra le strofe; dentro una strofa si interrompono secondo le regole di orfane e vedove, che allora contano i versi della strofa. `keepStanzas=N` mantiene intera qualsiasi strofa di N versi o meno: un haiku prende `keepStanzas=3`, un tanka `keepStanzas=5`.
 - **Posizione.** La poesia viene centrata nella giustezza sul suo verso più lungo, con ogni verso a filo con l’inizio della poesia (`align=center`, l’impostazione abituale per una poesia citata in prosa); `align=start` la compone a filo con l’inizio della giustezza, il predefinito nel testo verticale. Il paragrafo che introduce la poesia tiene la sua ultima riga con i primi versi.
 - **Versi a gradino.** Un verso scritto `+ …` comincia dove è finito il verso sopra, uno spazio tra parole più in là, come un verso drammatico diviso tra due personaggi. Scrivi `\+` per un verso che comincia con un segno più.
+- **Righe vuote.** Una riga che contiene solo una barra rovesciata (`\`) è una riga vuota della sua strofa: tiene il posto di una riga, non prende numero di riga e, nell’[impaginazione per la modifica](/it/docs/integration-editing#righe-vuote-di-una-poesia), ha un cursore. Una sola barra rovesciata alla fine di un verso lo chiude e non si stampa (fino a postext 1.114 si stampava); due o più sono testo. Una riga bianca chiude ancora una strofa.
 - **Cesure.** Con `keepSpaces` sul delimitatore, una sequenza di due o più spazi dentro un verso mantiene la sua larghezza; senza, gli spazi si riducono come in qualsiasi paragrafo.
 - **Carattere e direzione.** `style` indica uno stile di paragrafo, che dà il carattere, il corpo, l’interlinea, `indent` e lo spazio sopra e sotto la poesia. `dir` e `lang` ne impostano la direzione e la lingua: una poesia latina in un libro arabo (`dir=ltr`) viene rientrata dal proprio lato iniziale. Nel testo verticale ogni verso è una colonna, rientrata dalla testa.
 

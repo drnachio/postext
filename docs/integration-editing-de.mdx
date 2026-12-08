@@ -5,8 +5,8 @@ export const metadata = {
   sidebarTitle: 'Bearbeiten auf der Seite',
   description: 'Schreiben auf der gesetzten Seite mit postext-viewer: das Bearbeitungslayout (PostextContent.editing) und die Leerzeichen, die es behält, der Cursor und seine Tasten, wo der Cursor steht, die Eingabefläche und das Ereignis edit, Kompositionen, die Zwischenablage, setPendingSelection, applyEdit mit seinen Maskierungen, Chips und Wortkästen, ein eigenes Modell des Hosts und was jeder Browser tut',
   lang: 'de',
-  lastUpdated: '2026-12-07',
-  readingTime: '24 min',
+  lastUpdated: '2026-12-08',
+  readingTime: '26 min',
   order: 65,
   parent: 'integration',
   plainSummary: "Diese Seite richtet sich an Entwickler. Sie erklärt, wie Menschen direkt auf den Seiten eines Buchs schreiben können, das in einem anderen Programm gezeigt wird, so wie in einer Textverarbeitung. Sie klicken auf eine Seite, ein blinkender Strich zeigt, wo sie sind, und was sie tippen, erscheint dort. Der Betrachter sagt dem Programm, was die Person getan hat, und das Programm ändert seine eigene Kopie des Textes. Die Seite sagt auch, wie Leerzeichen, Akzente und die Zwischenablage behandelt werden und was jeder Webbrowser anders macht.",
@@ -130,9 +130,10 @@ Mit `editing: true`:
   Reihenfolge, daher hängen seine Leerzeichen am Ende seiner Zeile. Der Druck
   lässt sie weg.
 - Ein leerer Absatz ist eine Zeile, auf der der Cursor stehen kann, und
-  ebenso die Zeile nach einem erzwungenen Umbruch am Absatzende. Ein leerer
-  Teil einer Übung (ein Absatz ihrer Aufgabenstellung, eine Option, ein Paar,
-  ein Wort ihres Wortkastens) hat ebenfalls einen Platz und einen Cursor.
+  ebenso die Zeile nach einem erzwungenen Umbruch am Absatzende und eine
+  leere Zeile eines Gedichts. Ein leerer Teil einer Übung (ein Absatz ihrer
+  Aufgabenstellung, eine Option, ein Paar, ein Wort ihres Wortkastens) hat
+  ebenfalls einen Platz und einen Cursor.
 - `caretRect`, `caretAt`, `rangeRects` und `blockAt` antworten für alle.
 
 Sonst verschiebt sich nichts. Ein Text ohne diese Leerzeichen und leeren
@@ -344,6 +345,93 @@ Zeile.
   Raster setzt (vertauschte Teile, zu suchende Wörter, die Lösungen eines
   Kreuzworträtsels), haben keine Zeile für einen Umbruch, ebenso wenig
   Verse, die jede Zeile so setzen, wie sie geschrieben ist.
+
+### Leere Zeilen eines Gedichts
+
+Ein Gedicht, das Vers für Vers gesetzt wird (`:::verse`), liest jede Zeile
+als Vers und eine Leerzeile als Ende einer Strophe. Eine leere Zeile eines
+Gedichts hat darum eine eigene Form: einen Backslash allein auf seiner
+Zeile. Ein einzelner Backslash am Ende eines Verses beendet ihn, wie ein
+erzwungener Umbruch eine Zeile eines Absatzes beendet, und wird nicht
+gedruckt: `Eins\` ist der Vers `Eins`.
+
+```md
+:::verse
+\
+The hour I first believed
+\
+And grace my fears relieved
+
+\
+:::
+```
+
+Dieses Gedicht hat zwei Strophen: eine leere Zeile, einen Vers, eine leere
+Zeile und einen Vers; danach eine Strophe aus einer einzigen leeren Zeile.
+
+- Die leere Zeile ist eine Zeile ihrer Strophe ohne Text. Sie behält den
+  Einzug, der vor ihrem Backslash steht, `+ \` ist eine leere gestufte
+  Zeile, und sie bekommt keine Zeilennummer.
+- Ihr Cursor steht an ihrem Backslash. Nach dem Text eines Verses, der auf
+  einen Backslash endet, steht der Cursor an diesem Backslash; was dort
+  getippt wird, ergibt `x\`, den Vers `x`.
+- Eine Strophe, deren letzter Vers auf einen Backslash endet, endet an
+  diesem Backslash.
+- Zwei oder mehr Backslashes am Ende eines Verses sind Text, und eine
+  Leerzeile oder eine Zeile aus Leerzeichen beendet eine Strophe, wie
+  bisher.
+- Der Text liest sich mit `editing` und ohne gleich: Auch der Druck setzt
+  die leere Zeile.
+
+Ein Host schreibt die Eingabetaste in einem Gedicht (und Umschalt +
+Eingabe, im Vers dieselbe Taste) als Zeilenumbruch am Cursor. Vor den
+Umbruch kommt ein Backslash, wenn auf der Zeile vor dem Cursor kein Text
+steht, und nach ihm einer, wenn auf der Zeile nach dem Cursor gar nichts
+steht, nicht einmal ein Backslash, der sie beendet. Der Cursor steht danach
+hinter dem Zeilenumbruch.
+
+<table>
+  <thead>
+    <tr>
+      <th>Wo der Cursor steht</th>
+      <th>Was der Host schreibt</th>
+      <th>Die Zeilen danach</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Am Ende von <code>One</code></td>
+      <td>Einen Zeilenumbruch und <code>{'\\'}</code></td>
+      <td><code>One</code>, dann eine leere Zeile mit dem Cursor</td>
+    </tr>
+    <tr>
+      <td>Am Ende von <code>{'One\\'}</code>, vor seinem Backslash</td>
+      <td>Einen Zeilenumbruch</td>
+      <td><code>One</code>, dann eine leere Zeile mit dem Cursor</td>
+    </tr>
+    <tr>
+      <td>Am Anfang von <code>Two</code></td>
+      <td><code>{'\\'}</code> und einen Zeilenumbruch</td>
+      <td>Eine leere Zeile, dann <code>Two</code> mit dem Cursor</td>
+    </tr>
+    <tr>
+      <td>Auf einer leeren Zeile, vor ihrem Backslash</td>
+      <td><code>{'\\'}</code> und einen Zeilenumbruch</td>
+      <td>Zwei leere Zeilen, der Cursor auf der zweiten</td>
+    </tr>
+    <tr>
+      <td>Innerhalb eines Verses</td>
+      <td>Einen Zeilenumbruch</td>
+      <td>Den Vers in zwei Teilen</td>
+    </tr>
+  </tbody>
+</table>
+
+Die Rücktaste am Anfang einer Zeile löscht den Zeilenumbruch davor und,
+wenn die Zeile darüber auf einen Backslash endet, auch diesen Backslash.
+Eine neue Strophe aus einer leeren Zeile ist eine Leerzeile und `\` nach
+dem letzten Vers der Strophe. (Bis postext 1.114 wurde ein Backslash am Ende
+eines Verses gedruckt, und ein Gedicht hatte keine leere Zeile.)
 
 ### Titel, die ein Design zeichnet
 

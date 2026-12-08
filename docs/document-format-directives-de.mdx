@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Direktiven',
   description: 'Die :::-Direktiven: Container, Spalten, Papier, Seitenumbrüche, Nummerierung, Abstand, Verse, Inhaltsverzeichnis und Register, Zeilenumbrüche und die Auszeichnung von Comicseiten',
   lang: 'de',
-  lastUpdated: '2026-10-20',
+  lastUpdated: '2026-12-08',
   readingTime: '34 min',
   order: 27,
   parent: 'document-format',
@@ -538,6 +538,7 @@ To stop without a farmhouse near
 - **Strophen.** Der Abstand zwischen zwei Strophen beträgt eine Zeile des Zeilenabstands des Gedichts; `stanzaSpace=0.5` macht daraus eine halbe Zeile, und eine Länge (`stanzaSpace=6pt`) legt ihn genau fest. Auf dem Grundlinienraster ergibt er ganze Rasterzeilen. Spalten und Seiten brechen bevorzugt zwischen Strophen um; innerhalb einer Strophe gelten die Regeln für Waisen und Witwen, die dann die Zeilen der Strophe zählen. `keepStanzas=N` hält jede Strophe mit N oder weniger Zeilen zusammen: ein Haiku nimmt `keepStanzas=3`, ein Tanka `keepStanzas=5`.
 - **Platzierung.** Das Gedicht wird anhand seiner längsten Zeile in der Satzbreite zentriert, jede Zeile bündig mit dem Anfang des Gedichts (`align=center`, die übliche Einstellung für ein in Prosa zitiertes Gedicht); `align=start` setzt es bündig mit dem Anfang der Satzbreite, der Standard in senkrechtem Text. Der Absatz, der das Gedicht einleitet, hält seine letzte Zeile mit den ersten Versen zusammen.
 - **Gestaffelte Zeilen.** Eine als `+ …` geschriebene Zeile beginnt dort, wo die Zeile darüber endete, einen Wortzwischenraum weiter, wie ein Vers im Drama, den sich zwei Sprecher teilen. Schreiben Sie `\+` für eine Zeile, die mit einem Pluszeichen beginnt.
+- **Leere Zeilen.** Eine Zeile, die nur einen Backslash (`\`) enthält, ist eine leere Zeile ihrer Strophe: Sie hält den Platz einer Zeile, bekommt keine Zeilennummer und im [Bearbeitungslayout](/de/docs/integration-editing#leere-zeilen-eines-gedichts) einen Cursor. Ein einzelner Backslash am Ende eines Verses beendet ihn und wird nicht gedruckt (bis postext 1.114 wurde er gedruckt); zwei oder mehr sind Text. Eine Leerzeile beendet weiterhin eine Strophe.
 - **Zäsuren.** Mit `keepSpaces` in der öffnenden Zeile behält eine Folge von zwei oder mehr Leerzeichen innerhalb einer Zeile ihre Breite; ohne das fallen Leerzeichen wie in jedem Absatz zusammen.
 - **Schrift und Richtung.** `style` gibt ein Absatzformat an, das Schriftart, Größe, Zeilenabstand, `indent` sowie den Abstand über und unter dem Gedicht bestimmt. `dir` und `lang` legen Richtung und Sprache fest: Ein lateinisches Gedicht in einem arabischen Buch (`dir=ltr`) wird von seiner eigenen Anfangsseite aus eingezogen. In senkrechtem Text ist jeder Vers eine Spalte, eingezogen vom Kopf aus.
 

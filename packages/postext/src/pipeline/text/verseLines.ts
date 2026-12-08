@@ -27,6 +27,11 @@
  *   `align="start"` (the default in vertical text, where the poem hangs
  *   from the head) sets it flush with the measure's start.
  *
+ * - An empty line (`\` alone, #1868) is a line of the stanza with no
+ *   text: one segment without text or width (as the editing layout's
+ *   empty lines, `pipeline/blocks/editingLines.ts`), where its indent or
+ *   its step puts its start. It takes no number.
+ *
  * The lines carry final segment widths and their own `bbox.x` (the block is
  * set flush left), in the flow frame, as the bayt layout's do
  * (`pipeline/text/verse.ts`): every renderer paints them as measured. A poem
@@ -49,6 +54,7 @@ import { dimensionToPx } from '../../units.js';
 import type { ResolvedVerseConfig } from '../../types.js';
 import type { BlockStyle } from '../styles.js';
 import { lengthAttr } from './verse.js';
+import { stampHangingSpaces } from '../blocks/editingLines.js';
 
 /** Measure a line of verse on one line. */
 const ONE_LINE = 1e7;
@@ -226,6 +232,14 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
     : measureRichBlock(spans, fonts.normal, fonts.bold, fonts.italic, fonts.boldItalic, width, lineHeight, options)).lines;
   const widthOf = (line: VDTLine | undefined): number => (line?.segments ?? []).reduce((s, seg) => s + seg.width, 0);
   const space = normalSpaceWidthFor(fonts.normal);
+  /** An empty line of verse (#1868): one segment without text or width. */
+  const emptyLine = (): VDTLine => ({
+    text: '',
+    bbox: createBoundingBox(0, 0, 0, lineHeight),
+    baseline: 0,
+    hyphenated: false,
+    segments: [{ kind: 'text', text: '', width: 0, inserted: true }],
+  });
 
   // How a line too wide for the measure is broken: at word spaces, the
   // turnovers in from its start (`hang`), or set behind the mark flush
@@ -255,7 +269,7 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
   // last turnover's end), or flush with the end side when it would not fit.
   // A line too wide by no more than its word spaces can give is set
   // tightened to the room left (`tight`), and its width is that room.
-  interface Row { spans: InlineSpan[]; line: VDTLine | undefined; width: number; indent: number; stanza: number; stepped: boolean; tight?: { segments: VDTLineSegment[]; ratio: number } }
+  interface Row { spans: InlineSpan[]; line: VDTLine | undefined; width: number; indent: number; stanza: number; stepped: boolean; empty: boolean; tight?: { segments: VDTLineSegment[]; ratio: number } }
   const rows: Row[] = [];
   let prevEnd = 0;
   for (const block of input.poem) {
@@ -263,7 +277,8 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
     if (!st) continue;
     stanzaRows(block.spans).forEach((spans, i) => {
       const info = st.lines[i] ?? { indent: 0 };
-      const line = measureSpans(spans, ONE_LINE, base)[0];
+      const empty = info.empty === true || spans.length === 0;
+      const line = empty ? emptyLine() : measureSpans(spans, ONE_LINE, base)[0];
       let width = widthOf(line);
       // An indent past half the measure would leave its turnovers no room.
       let indent = Math.min(info.indent * settings.indentStepPx, measure / 2);
@@ -272,7 +287,7 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
         ? tightenedSegments(line.segments ?? [], indent + width - measure, input.minWordSpacing)
         : undefined;
       if (tight) width = measure - indent;
-      rows.push({ spans, line, width, indent, stanza: st.index, stepped: info.stepped === true && i > 0, ...(tight ? { tight } : {}) });
+      rows.push({ spans, line, width, indent, stanza: st.index, stepped: info.stepped === true && i > 0, empty, ...(tight ? { tight } : {}) });
       prevEnd = indent + width <= measure + 0.01 ? indent + width : endOfTurnover(spans, indent);
     });
   }
@@ -306,7 +321,7 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
   };
   rows.forEach((row, i) => {
     if (row.stanza !== stanza.index) return;
-    const verseLine = (turnover: boolean) => ({ stanza: stanza.index, line: i, turnover, ...(!turnover && row.stepped ? { stepped: true as const } : {}), ...(!turnover && row.indent > 0 ? { indent: row.indent } : {}) });
+    const verseLine = (turnover: boolean) => ({ stanza: stanza.index, line: i, turnover, ...(!turnover && row.stepped ? { stepped: true as const } : {}), ...(!turnover && row.indent > 0 ? { indent: row.indent } : {}), ...(row.empty ? { empty: true as const } : {}) });
     if (row.tight && row.line) {
       push(row.line, row.tight.segments, x0 + row.indent, { ...verseLine(false), spaceRatio: row.tight.ratio });
       return;
@@ -344,4 +359,24 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
     if (!stanza.last) last.verseLine = { ...last.verseLine!, stanzaEnd: true };
   }
   return { lines, totalHeight: lines.length * lineHeight };
+}
+
+/**
+ * The places of a stanza's lines once their source ranges are stamped
+ * (`stampSourceRanges`): in the editing layout, the spaces typed at a
+ * line's end hang after it (#1860); an empty line (#1868), with or
+ * without the option, stands where its backslash does, which the line
+ * feed after it maps to, or the stanza's end when it is the last.
+ * `plain` is the text the lines' plain offsets index, `prefixLen`
+ * characters longer than `raw`'s.
+ */
+export function stampVerseLineEnds(lines: VDTLine[], plain: string, raw: ContentBlock, bodyOffset: number, font: string, prefixLen: number): void {
+  if (raw.editing) stampHangingSpaces(lines, plain, raw, bodyOffset, font, 0);
+  for (const line of lines) {
+    if (!line.verseLine?.empty || line.plainStart === undefined) continue;
+    const idx = line.plainStart - prefixLen;
+    const at = (idx >= 0 && idx < raw.sourceMap.length ? raw.sourceMap[idx]! : raw.sourceEnd) + bodyOffset;
+    line.sourceStart = at;
+    line.sourceEnd = at;
+  }
 }
