@@ -117,6 +117,11 @@ With `editing: true`:
   before its `{` as its separator. The spaces before that one were typed at
   the end of the title and are the title's, so they hang as in a heading
   without attributes. Print drops them.
+- A space typed at the end of a footnote, a line of verse (`:::verse`), an
+  exercise's statement or option, a pair to join or the last word of a
+  word bank hangs too, and a caret stands after it. A bank sets its words
+  in an order of its own, so its spaces hang at the end of its line. Print
+  drops them.
 - An empty paragraph is a line the caret can stand on, and so is the line
   after a forced break at a paragraph's end.
 - `caretRect`, `caretAt`, `rangeRects` and `blockAt` answer for all of them.
