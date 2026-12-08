@@ -8,8 +8,8 @@
  * run with a `place` in a text a box draws, a chip of no width elsewhere.
  */
 import type { ContentBlock } from '../parse/index.js';
-import { PLACE_CHIP_STYLE } from '../parse/inlineFormatting.js';
-import { EMPTY_RUN, chipRun, emptyAt, itemPlace, runOf, sliceRun, trimRun, typedEnd, typedRun, type Run } from './text.js';
+import { BREAK_PLACEHOLDER, PLACE_CHIP_STYLE } from '../parse/inlineFormatting.js';
+import { EMPTY_RUN, chipRun, emptyAt, itemPlace, joinRuns, runOf, sliceRun, trimRun, typedEnd, typedRun, type Run } from './text.js';
 
 /** The place of an empty part in a paragraph: a chip of no width and no
  *  words, mapped to where its words are typed, that a caret stands at. */
@@ -31,6 +31,30 @@ export function itemRun(text: Run, block: ContentBlock, editing: boolean, place:
 export function sideRun(run: Run, drawn: boolean, editing: boolean, place: (at: number) => Run): Run {
   if (run.text !== '' || run.place === undefined || !editing) return run;
   return drawn ? emptyAt(run.place) : place(run.place);
+}
+
+/** The left column of a match in the editing layout (#1877): `lefts` from
+ *  the first row, then the items with no arrow yet, `open`, each on a row
+ *  of its own after the `rows` of the two columns. */
+export function openRows(lefts: readonly Run[], rows: number, open: readonly Run[]): Run[] {
+  const column = [...lefts];
+  open.forEach((run, j) => (column[rows + j] = run));
+  return column;
+}
+
+/** A right side of a pair set in a row of text, in the editing layout
+ *  (#1877): the line a forced break in it opens starts at `tab`, the stop
+ *  of the right column, mapped to the break (a caret after the break
+ *  stands past it). A break at the side's end opens its empty line at the
+ *  row's start, as every final break does (#1867). */
+export function breaksInColumn(run: Run, tab: (at: number) => Run): Run {
+  const parts: Run[] = [];
+  let from = 0;
+  for (let i = run.text.indexOf(BREAK_PLACEHOLDER); i !== -1 && i + 1 < run.text.length; i = run.text.indexOf(BREAK_PLACEHOLDER, i + 1)) {
+    parts.push(sliceRun(run, from, i + 1), tab(run.sourceMap[i]!));
+    from = i + 1;
+  }
+  return parts.length === 0 ? run : joinRuns(...parts, sliceRun(run, from));
 }
 
 /** An empty word of a bank: where its words are typed, and the index of

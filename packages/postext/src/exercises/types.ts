@@ -47,6 +47,9 @@ export interface ExercisePair {
   block: number;
   left: Run;
   right: Run;
+  /** In the editing layout, an item with no arrow yet (#1877): a pair
+   *  being written, its words its left side. */
+  open?: true;
 }
 
 /** A category of a `sort` exercise (`- Mammals: dog, whale`). */

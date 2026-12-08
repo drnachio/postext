@@ -16,7 +16,7 @@ import { counterStyleOf, formatCounter } from '../numerals/numbering.js';
 import { readExercises, containerEndOf } from './model.js';
 import type { ExerciseIssue, ExerciseModel } from './types.js';
 import { EMPTY_RUN, chipRun, emptyAt, joinRuns, plain, repeatedRun, runOf, sliceRun, textRun, trimRun, typedRun, wordRun, blockOfRun, type Run } from './text.js';
-import { bankChips, itemRun, placeRun, readBankLines, sideRun } from './editingParts.js';
+import { bankChips, breaksInColumn, itemRun, openRows, placeRun, readBankLines, sideRun } from './editingParts.js';
 import { exerciseBoxStyles, exerciseChipStyles, exerciseParagraphStyles, exerciseStyleIds, shapedNumberBand, type ExerciseStyleIds } from './styles.js';
 import { areaElements, drawnBox, type AreaKind } from './designs.js';
 import { seededRandom, shuffledOrder } from './shuffle.js';
@@ -957,10 +957,10 @@ class Emitter {
   // --- Match, order, scramble, sort -------------------------------------------
 
   private match(): ContentBlock[] {
-    const pairs = this.ex.pairs;
-    // A pair with no left words is a distractor of the right column; in
-    // the editing layout it keeps its row, where those words are typed
-    // (#1863).
+    // An item with no arrow yet: a row of its own after every row (#1877).
+    const [pairs, open] = [this.ex.pairs.filter((p) => !p.open), this.ex.pairs.filter((p) => p.open)];
+    // A pair with no left words is a distractor of the right column; in the
+    // editing layout it keeps its row, where those words are typed (#1863).
     const lefts = pairs.filter((p) => p.left.text !== '' || (this.ctx.editing && p.left.place !== undefined));
     const rights = pairs.map((p) => p.right);
     // A right side as it is set: the spaces typed after it (#1860), or the
@@ -971,8 +971,7 @@ class Emitter {
     };
     const order = this.ex.attrs.shuffle === 'false' ? rights.map((_, k) => k) : shuffledOrder(rights.length, seededRandom(this.book.seed, this.ex.ordinal, 'match'));
     // Position of each pair's right item in the printed column.
-    const posOf = new Map<number, number>();
-    order.forEach((k, pos) => posOf.set(k, pos));
+    const posOf = new Map<number, number>(order.map((k, pos) => [k, pos]));
     lefts.forEach((p, i) => {
       const pos = posOf.get(pairs.indexOf(p))!;
       // Written as the right item's label (the letters look).
@@ -982,16 +981,16 @@ class Emitter {
         ? joinRuns(this.gapsOf(p.left), textRun(' \u2013 ', this.at), this.gapsOf(p.right))
         : textRun(`${this.num(i + 1)} ${this.bareLabel(pos) || this.num(pos + 1)}`, this.at));
     });
+    const rows = Math.max(lefts.length, order.length);
     if (this.style.match.look === 'dots') {
       return this.drawnGrid(gridBox({
         kind: 'match', id: `${this.ids.frame}-match-${this.ex.ordinal}`, style: this.style,
-        left: lefts.map((p) => this.sideText(this.gapsOf(p.left), true)), right: order.map((k) => right(k, true)),
+        left: openRows(lefts.map((p) => this.sideText(this.gapsOf(p.left), true)), rows, open.map((p) => this.sideText(this.gapsOf(p.left), true))), right: order.map((k) => right(k, true)),
         links: this.teacher ? lefts.map((p) => posOf.get(pairs.indexOf(p))!) : this.example && lefts[0] ? [posOf.get(pairs.indexOf(lefts[0]))!] : undefined,
         bodySizePt: this.ctx.bodySizePt, lineHeightPt: this.ctx.lineHeightPt, measurePt: this.measure, labels: order.map((_, pos) => this.label(pos)),
         ...(this.style.grid.fontFamily ?? this.ctx.bodyFont ? { font: this.style.grid.fontFamily ?? this.ctx.bodyFont } : {}), ...(this.ctx.editing ? { editing: true } : {}),
       }));
     }
-    const rows = Math.max(lefts.length, order.length);
     const runs: Run[] = [];
     for (let i = 0; i < rows; i++) {
       const parts: Run[] = [];
@@ -1005,9 +1004,10 @@ class Emitter {
       }
       parts.push(tabRun(this.at));
       const k = order[i];
-      if (k !== undefined) parts.push(textRun(`${this.label(i) || this.num(i + 1)} `, this.at), right(k, false));
+      if (k !== undefined) parts.push(textRun(`${this.label(i) || this.num(i + 1)} `, this.at), this.ctx.editing ? breaksInColumn(right(k, false), tabRun) : right(k, false));
       runs.push(joinRuns(...parts));
     }
+    open.forEach((p, j) => runs.push(joinRuns(textRun(`${this.item(lefts.length + j + 1)} `, this.at), this.sideText(this.gapsOf(p.left), false))));
     return this.paragraphs(this.ids.pairs, runs);
   }
 
