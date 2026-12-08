@@ -74,11 +74,12 @@ interface Typed {
    *  it (in the middle), in the text before the break was typed. */
   before: number;
   next?: number;
-  /** The block's own range, before the break was typed, and the offset
-   *  of its first character. */
+  /** The block's own range, before the break was typed, and the offsets
+   *  of its first and last characters. */
   start: number;
   end: number;
   first: number;
+  last: number;
   /** The block ends in a character set whole from other text (a
    *  citation, a reference): `before` is where that text starts. */
   atom?: true;
@@ -125,7 +126,7 @@ function places(markdown: string, from: number): Typed[] {
     if (!map || map.length !== text.length || text.length < 2 || map[0]! < from || text.includes('\u2028')) continue;
     const last = text.length - 1;
     const pair = own(markdown, block, text.length - 1) && own(markdown, block, text.length - 2) && map[text.length - 2] === map[text.length - 1]! - 1;
-    const base = { kind: block.type, text: breakText(block), start: block.sourceStart, end: block.sourceEnd, first: map[0]!, ...(pair ? { pair: true as const } : {}) };
+    const base = { kind: block.type, text: breakText(block), start: block.sourceStart, end: block.sourceEnd, first: map[0]!, last: map[text.length - 1]!, ...(pair ? { pair: true as const } : {}) };
     // After the last character, outside the marks that close it; after a
     // note call, a citation or an index mark that ends the block, at its
     // line's end (before a heading's attributes).
@@ -253,14 +254,20 @@ function fault(doc: VDTDocument, t: Typed, down: 1 | -1): string | undefined {
  *  number replaces its words), or in a block that prints nothing (a
  *  hidden heading). */
 function unplaced(doc: VDTDocument, t: Typed): boolean {
-  if (t.before <= t.first) return false;
+  if (t.last <= t.first) return false;
   const a = stopOf(doc, t.first);
-  const b = stopOf(doc, t.before);
+  const b = stopOf(doc, t.last);
   if (a && doc.blocks.find((x) => x.id === a.block)?.hidden) return true;
   const one = (x: Stop | undefined, y: Stop | undefined) => !x || !y || (x.page === y.page && x.block === y.block && Math.abs(x.along - y.along) < 0.01 && Math.abs(x.across - y.across) < 0.01);
   // Its first and last characters, or its last two typed ones (a heading
   // whose number replaces its words), stand at one spot.
-  return one(a, b) || (!!t.pair && t.where === 'end' && one(stopOf(doc, t.before - 1), b));
+  // Or neither stands in a block that holds it: the caret goes to the
+  // text nearest it (a composed paragraph's range is its anchor: not asked).
+  const home = (offset: number, at: Stop | undefined) => {
+    const block = at && doc.blocks.find((x) => x.id === at.block);
+    return !block || block.sourceStart === undefined || block.sourceEnd === undefined || block.sourceStart === block.sourceEnd || (block.sourceStart <= offset && offset <= block.sourceEnd);
+  };
+  return one(a, b) || (!!t.pair && one(stopOf(doc, t.last - 1), b)) || (!home(t.first, a) && !home(t.last, b));
 }
 
 /** The ranges of the headings a design prints in other words. */
