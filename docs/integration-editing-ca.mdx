@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Editar a la pàgina',
   description: "Escriure a la pàgina maquetada amb postext-viewer: la maquetació d'edició (PostextContent.editing) i els espais que conserva, el cursor i les seves tecles, on queda el cursor, la superfície d'entrada i l'esdeveniment edit, les composicions, el porta-retalls, setPendingSelection, applyEdit amb els seus escapaments, els xips i els bancs de paraules, un model propi del sistema, i què fa cada navegador",
   lang: 'ca',
-  lastUpdated: '2026-12-08',
+  lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
@@ -362,8 +362,13 @@ un vers; després, una estrofa d'una sola línia buida.
 - El seu cursor és a la barra inversa. Després del text d'un vers que acaba
   en una barra inversa, el cursor és en aquesta barra, de manera que el que
   s'hi tecleja dona `x\`, el vers `x`.
-- Una estrofa l'últim vers de la qual acaba en una barra inversa acaba en
-  aquesta barra.
+- Una estrofa l'últim vers de la qual acaba en una barra inversa té el
+  final del text en aquesta barra (`breakEnd` del bloc). El seu rang continua
+  abastant tots els versos: passa la barra i, en l'última estrofa d'un poema,
+  arriba al final del `:::` de tancament, com el d'una estrofa l'últim vers
+  de la qual acaba en text. Fins a postext 1.114.5 aquesta estrofa acabava en
+  la barra, i una línia buida final i la línia de tancament quedaven fora de
+  tot bloc.
 - Dues barres inverses o més al final d'un vers són text, i una línia en
   blanc o una línia d'espais tanca una estrofa, com abans.
 - El text es llegeix igual amb `editing` que sense l'opció: la impressió

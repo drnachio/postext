@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Editing on the page',
   description: 'Writing on the laid-out page with postext-viewer: the editing layout (PostextContent.editing) and the spaces it keeps, the caret and its keys, where the caret stands, the input surface and the edit event, compositions, the clipboard, setPendingSelection, applyEdit with its escapes, chips and word banks, a host model of its own, and what each browser does',
   lang: 'en',
-  lastUpdated: '2026-12-08',
+  lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
@@ -351,7 +351,12 @@ then a stanza of one empty line.
 - Its caret stands at its backslash. After the text of a line that ends in a
   backslash the caret stands at that backslash, so text typed there gives
   `x\`, the line `x`.
-- A stanza whose last line ends in a backslash ends at that backslash.
+- A stanza whose last line ends in a backslash has its text end at that
+  backslash (the block's `breakEnd`). Its range still holds all its lines:
+  past the backslash, and in a poem's last stanza up to the end of the
+  closing `:::`, as for a stanza whose last line ends in text. Up to
+  postext 1.114.5 such a stanza ended at the backslash, and an empty last
+  line and the closing fence fell outside every block.
 - Two or more backslashes at a line's end are text, and a blank line or a
   line of spaces ends a stanza, as before.
 - The text reads the same with `editing` and without it: print sets the

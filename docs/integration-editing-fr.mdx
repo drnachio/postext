@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Édition sur la page',
   description: 'Écrire sur la page mise en page avec postext-viewer : la mise en page d’édition (PostextContent.editing) et les espaces qu’elle garde, le curseur et ses touches, l’endroit où se tient le curseur, la surface de saisie et l’événement edit, les compositions, le presse-papiers, setPendingSelection, applyEdit et ses échappements, les puces et les banques de mots, un modèle propre à l’hôte, et ce que fait chaque navigateur',
   lang: 'fr',
-  lastUpdated: '2026-12-08',
+  lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
@@ -367,8 +367,13 @@ vers ; puis une strophe d’une seule ligne vide.
 - Son curseur se tient à sa barre oblique inverse. Après le texte d’un vers
   qui finit par une barre oblique inverse, le curseur se tient à cette
   barre : ce qu’on y tape donne `x\`, le vers `x`.
-- Une strophe dont le dernier vers finit par une barre oblique inverse finit
-  à cette barre.
+- Une strophe dont le dernier vers finit par une barre oblique inverse a la
+  fin de son texte à cette barre (`breakEnd` du bloc). Son étendue couvre
+  toujours tous ses vers : elle passe la barre et, dans la dernière strophe
+  d'un poème, va jusqu'à la fin du `:::` fermant, comme celle d'une strophe
+  dont le dernier vers finit par du texte. Jusqu'à postext 1.114.5 une telle
+  strophe finissait à la barre, et une ligne vide finale et la clôture
+  fermante restaient hors de tout bloc.
 - Deux barres obliques inverses ou plus en fin de vers sont du texte, et une
   ligne blanche ou une ligne d’espaces termine une strophe, comme avant.
 - Le texte se lit de la même façon avec `editing` et sans : l’impression
