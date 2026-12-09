@@ -283,7 +283,12 @@ la consola por familia, y las estadísticas de la maquetación la enumeran en
 la página y envía al worker los archivos de cada cara que encontró en el
 registro de fuentes: los archivos del resolutor, las caras de un paquete y
 las reglas `@font-face` de la propia página cuyos archivos pueda leer la
-página. Un sistema que tiene los bytes a mano los envía él mismo:
+página. Con cada familia que nombra la configuración van las otras caras
+suyas que tiene el registro (su cursiva y su negrita), aunque la
+configuración pida solo la redonda: una caja compuesta en una familia
+propia pone sus cursivas en la cursiva de esa familia, y no en una que el
+worker sacaría de la redonda. Para ellas no se descarga nada. Un sistema
+que tiene los bytes a mano los envía él mismo:
 
 ```js
 await worker.registerFonts([

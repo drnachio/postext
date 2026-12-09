@@ -269,8 +269,12 @@ stats list it in `missingFonts`.
 `worker.prepareFonts(content, config, options)` runs `prepareFonts` on the
 page and sends the worker the files of every face it found in the font
 registry: the resolver's files, a bundle's faces, and the page's own
-`@font-face` rules where the page can read their files. A host with the
-bytes at hand sends them itself:
+`@font-face` rules where the page can read their files. With each family
+the configuration names go its other cuts the registry holds (its italic and
+bold), even when the configuration asks only for the regular face: a box set
+in a family of its own sets its italics in the family's italic, not in one
+the worker would make from the upright. Nothing is fetched for them. A host
+with the bytes at hand sends them itself:
 
 ```js
 await worker.registerFonts([

@@ -283,7 +283,12 @@ console par famille, et les statistiques de la construction la listent dans
 la page et envoie au worker les fichiers de chaque fonte trouvée dans le
 registre des polices : les fichiers du résolveur, les fontes d’un paquet, et
 les règles `@font-face` de la page là où la page peut lire leurs fichiers.
-Un hôte qui a les octets sous la main les envoie lui-même :
+Avec chaque famille que nomme la configuration partent les autres fontes
+que le registre en contient (son italique et son gras), même quand la
+configuration ne demande que la fonte romaine : un encadré composé dans une
+famille à lui compose ses italiques dans l’italique de la famille, et non
+dans une italique que le worker tirerait du romain. Rien n’est téléchargé
+pour elles. Un hôte qui a les octets sous la main les envoie lui-même :
 
 ```js
 await worker.registerFonts([

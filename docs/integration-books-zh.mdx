@@ -211,7 +211,7 @@ const off = onFontsChanged((families) => relayout()); // 宿主系统自己的�
 
 worker有自己的字体集。其中有发给它的字体和系统中安装的字体，而没有页面的任何网页字体。worker没有的字体族中的文字按后备字体测量：worker的客户端为每个字体族在控制台打印一条警告，构建的统计信息把它列在`missingFonts`中。
 
-`worker.prepareFonts(content, config, options)`在页面上运行`prepareFonts`，并把它在字体注册表中找到的每种字体的文件发给worker：解析函数给出的文件、文件包的字体，以及页面能读到其文件的那些`@font-face`规则。手头有字节的宿主系统自己发送：
+`worker.prepareFonts(content, config, options)`在页面上运行`prepareFonts`，并把它在字体注册表中找到的每种字体的文件发给worker：解析函数给出的文件、文件包的字体，以及页面能读到其文件的那些`@font-face`规则。配置提到的每个字体族，都连带注册表中该字体族的其他字体（斜体和粗体），即使配置只要求常规字体：用自己的字体族排的框，其中的斜体用这个字体族的斜体，而不是worker把正体倾斜而成的斜体。这些字体不会另外去取。手头有字节的宿主系统自己发送：
 
 ```js
 await worker.registerFonts([

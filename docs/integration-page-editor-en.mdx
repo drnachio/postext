@@ -473,36 +473,58 @@ after it gives as many lines, as tall. In the checks on the showcase
 books, the guide and the Cookbook's composed recipes, no forecast differed
 from the build.
 
-Enter, a line break and the key that joins two paragraphs (Backspace at the
-start of one, Delete at the end of the one before) are laid out ahead too.
-Where the paragraphs they touch stand whole in one column that still has
-room for what follows them, those paragraphs are laid out again and the rest
-of the column moves down or up. Where lines would cross into the next column
-or page, or come back from it, the chapter is built whole on the page's
-thread, as the worker will build it, when that build fits a budget of time
-(14 ms by default, so that the build and its painting fall in the frame of
-the key). Each whole build is timed, the first ones while the page is idle,
-and the next is made only when the median of the last few (the time per
-page, times the chapter's pages) fits the budget. A key whose build would not
-fit, and that its column cannot take, is refused before anything is laid out,
-and waits for the worker as it would without the forecast. Only the pages
-that differ from those shown are painted again, so the worker's layout of the
-same text paints nothing.
-A paste or a drop is laid out ahead the same way.
+### What is laid out ahead
 
-A letter that its paragraph cannot take in place goes to the same whole
-build, under the same budget: one that adds or removes a line (a word wraps
-to the next line, or comes back), one in a paragraph whose column a
-balancing lever may level otherwise, and one that would end a column's last
-line differently. So does a letter typed in a heading, a space at the end of
-its title included, and one typed in an exercise (its statement, its
-options, the pairs to join, its bank). The paragraph is always tried first, so a letter that
-keeps its lines costs what it cost before. A whole build sets the text as
-the worker does, or is not made: the worker starts the maths engine and the
-music engraver before a chapter that needs them, and the forecast starts
-them on the page's thread the first time a build there would set a formula
-or a score without them. Until they run, a key that needs a whole build
-waits for the worker.
+- **A letter that keeps its paragraph's lines**, typed or deleted: the
+  paragraph is laid out again alone and painted over its area. A paragraph
+  the engine set a line longer or shorter to level its column is laid out
+  with that line.
+- **Enter, a line break and the key that joins two paragraphs** (Backspace
+  at the start of one, Delete at the end of the one before). Where the
+  paragraphs they touch stand whole in one column that still has room for
+  what follows them, those paragraphs are laid out again and the rest of
+  the column moves down or up.
+- **A paste or a drop**, the same way.
+- **What a paragraph or its column cannot take**: Enter or a join whose
+  lines would cross into the next column or page, or come back from it; a
+  letter that adds or removes a line (a word wraps to the next line, or
+  comes back), that stands in a paragraph a balancing lever may level
+  otherwise, or that would end a column's last line differently; any key
+  in a heading (a space at the end of its title included) or in an exercise
+  (its statement, its options, the pairs to join, its bank). These are laid
+  out by a build of the whole chapter on the page's thread, as the worker
+  will build it, when that build fits the time budget. The paragraph is
+  always tried first, so a letter that keeps its lines costs what it cost
+  before.
+
+A whole build sets the text as the worker does, or is not made. The worker
+starts the maths engine and the music engraver before a chapter that needs
+them; the forecast starts them on the page's thread the first time a build
+there would set a formula or a score without them, and until they run, a
+key that needs a whole build waits for the worker.
+
+### The time budget
+
+A whole build is made only when it fits a budget of time (14 ms by default,
+so that the build and its painting fall in the frame of the key). Each whole
+build is timed, the first ones while the page is idle, and the next is made
+only when the median of the last few (the time per page, times the
+chapter's pages) fits the budget. A key whose build would not fit is
+refused before anything is laid out, and waits for the worker as it would
+without the forecast.
+
+A build timed while the page is idle is also compared with the document the
+pages show. Where the page's thread does not set the text as the worker set
+it, no whole build is made, and those keys wait for the worker; the
+comparison is made again for each document shown and every two seconds
+while one stays.
+
+Only the pages that differ from those shown are painted again, so the
+worker's layout of the same text paints nothing. The build leaves out the
+checks that only make warnings (see
+[The document a forecast answers](#the-document-a-forecast-answers)).
+
+### When a key waits
 
 A key waits for the worker:
 
@@ -552,25 +574,25 @@ A key waits for the worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>Is Enter or a join that its column cannot take, a letter that its paragraph cannot take, or a letter in a heading or an exercise, in a chapter whose whole build is not known to fit the budget (none has been timed yet, or the last few, times the chapter's pages, take longer), or whose formulas or scores the page's thread cannot set yet</td>
+      <td>Is Enter or a join that its column cannot take, a letter that its paragraph cannot take, or a letter in a heading or an exercise, in a chapter whose whole build is not known to fit the budget (none has been timed yet, or the last few, times the chapter's pages, take longer), whose last build timed while idle did not set the text as the pages show it, or whose formulas or scores the page's thread cannot set yet</td>
     </tr>
   </tbody>
 </table>
 
-Enter and a join that their column cannot take, a letter that its
-paragraph cannot take and a letter in a heading or an exercise are built whole when that
-build fits the budget, so
-their reason is `'budget'` when it does not, and the column's or the
+The keys of the last row are built whole when that build fits the budget,
+so their reason is `'budget'` when it does not, and the column's or the
 paragraph's only when no whole build is made.
 
 Comic lettering and table cells are not laid out ahead either.
 
-While the page is idle the editor also readies the caret's paragraph
-when the person puts the caret in it and again after each layout: it
-calls `ahead.edit` there with an edit that changes nothing, so that the
-first key there costs what the keys after it cost. It asks for the frame that will show a key's letter
-before it lays the letter out, so that a frame the screen begins meanwhile
-paints it.
+### Before the first key
+
+While the page is idle the editor readies the caret's paragraph when the
+person puts the caret in it and again after each layout: it calls
+`ahead.edit` there with an edit that changes nothing, so that the first key
+there costs what the keys after it cost, and the first whole builds are
+timed. It asks for the frame that will show a key's letter before it lays
+the letter out, so that a frame the screen begins meanwhile paints it.
 
 `ahead: false` turns all of this off: every key waits for its layout.
 
@@ -580,7 +602,11 @@ A forecast answers the document with the paragraph's new lines and the
 areas of the pages that changed (`paint: [{ pageIndex, box }]`, in page
 coordinates). `setDocument` takes them: the pages named are painted over in
 those areas, on the painting they have, and no page is compared. A page
-painted by area is, pixel by pixel, the page painted whole.
+painted by area is, pixel by pixel, the page painted whole: the page is
+painted whole on a canvas of its own, of the bitmap's size, with no clip,
+and each area is copied from it by whole pixels. That canvas is made once
+per web page and kept. Where none can be made (no DOM and no
+`OffscreenCanvas`), the areas are painted in place, under a clip.
 
 After Enter or a join, most of what changes is lines that only moved: down
 or up their column, or onto another page. An area that holds such lines
@@ -611,7 +637,9 @@ createViewer(element, {
 });
 ```
 
-A host with its own loop uses the same pieces:
+### A host with its own loop
+
+A host that runs its own loop around the viewer uses the same pieces:
 
 ```js
 import { createLayoutAhead } from 'postext';
@@ -644,21 +672,41 @@ viewer.on('edit', async (e) => {
 is given apart from its Markdown (the resources, the continuation, the
 editing layout) and the design; make a new one when either changes.
 `budget` is the time, in milliseconds, that Enter, a join, a letter that
-changes its paragraph's lines and a letter in a heading or an exercise may spend building the whole chapter on the
-page's thread (14 by default; 0 never does). Lower it on a slow device, or where the web page has other work in
-the frame of a key. The first whole builds are timed when an edit that
+changes its paragraph's lines and a letter in a heading or an exercise may
+spend building the whole chapter on the page's thread (14 by default; 0
+never does). Lower it on a slow device, or where the web page has other work
+in the frame of a key. The first whole builds are timed when an edit that
 changes nothing readies the caret's paragraph, so make that call while the
 page is idle.
+
 `ahead.edit(document, markdown, { start, end, text })` takes the document
 laid out from `markdown` and an edit of it, and answers
 `{ document, markdown, paint }` or `{ document: null, refused }`, with
-`whole: true` when the chapter was built whole. The
-document answered shares every page, block and line the edit did not move.
+`whole: true` when the chapter was built whole.
+
 `ahead.declines(document, markdown, edit)` answers the reason the edit
 would be refused when the document alone tells it, without laying anything
 out, or `undefined`: a host that asks for a frame before a key's layout asks
 for none for a key that waits for the build, since a frame on its way holds
 the worker's answer back.
+
+### The document a forecast answers
+
+The document `ahead.edit` answers is for painting until the worker's
+layout of the same text arrives:
+
+- It shares every page, block and line the edit did not move. The
+  paragraph's blocks and their pages are new objects.
+- The places it names in the chapter's body move with the edit, as a build
+  of the new text names them: the anchors, the index marks and the heading
+  each contents entry lists (`tocEntry.headingSource`). Contents entries of
+  an `outline` the host gives, and what came from other chapters, stay as
+  given.
+- A whole build leaves out the checks that only make warnings (references
+  and markup named wrongly, lines and words that overrun, faces and
+  characters the fonts lack): its `contentWarnings` is empty. A host that
+  lists warnings reads them from the worker's document, in the page
+  editor's `layout` event.
 
 ## Saving
 
@@ -848,22 +896,17 @@ Cookbook's magazine feature threaded through frames. `node e2e/keys.mjs` in
 A host that applies the edits itself has one layout of the chapter between
 a key and its letter: one or two frames at 60 Hz on a chapter of ordinary
 length, more on a very long one. The page editor shortens that for the keys
-that leave their paragraph on the same lines, which are most of them. It
-lays the paragraph out on the page's thread with `createLayoutAhead` of
-`postext`, paints its area, and lets the worker's layout confirm it. A
-paragraph the engine set a line longer or shorter to level its column is
-laid out ahead with that line. A key that adds or takes a line, or that a
-levelled column may answer otherwise, and a key in a heading or an exercise, are laid out
-by a build of the whole chapter on the page's thread when that build fits
-the budget, as Enter and the join are. In either case, lay
-out the chapter being written and not the whole book, and give the worker's
-builds a `tapesKey` so that it starts each one from the last.
+it lays out ahead ([Layout ahead](#layout-ahead)); a whole build on the
+page's thread takes about what the worker's takes and saves the trip to the
+worker and back. Either way, lay out the chapter being written and not the
+whole book, and give the worker's builds a `tapesKey` so that it starts
+each one from the last.
 
-Enter and the key that joins two paragraphs are laid out ahead in their
-column, or by a build of the whole chapter on the page's thread when that
-build fits the budget. That build takes about what the worker's takes and
-saves the trip to the worker and back. On a chapter whose build takes longer
-they wait for the worker.
+After Enter or the key that joins on a long chapter, the worker lays it out from
+the page before the key to the first page that comes out as it was, and
+takes the pages after it from the layout before. On the 27-page chapter the
+two keys are painted in 21.3 ms a fifth of the way in, in 31.8 ms halfway
+and in 22.5 ms four fifths of the way in.
 
 A key that waits for the worker waits as long as what else the web page
 does lets it. After a key, Chrome holds
@@ -872,19 +915,8 @@ frame on every refresh of the screen, as a `requestAnimationFrame` loop or a
 running CSS animation does. The layout is then painted a frame later: 28 ms
 against 7 ms in the table. Keep the page still while a person types. The
 viewer's caret blinks by a timer for that reason, and carries the class
-`pv-off` while it is not drawn.
-
-A write to the web page's own DOM in the `change` event costs part of a
-frame too: with a word count written there, the two keys are painted in 13.9
-ms and 13.2 ms on the 4-page chapter. Written in the `layout` event, which
-comes with the pages, the count is painted in their frame and the keys take
-what they take on a still page.
-
-After Enter or the key that joins on a long chapter, the worker lays it out from
-the page before the key to the first page that comes out as it was, and
-takes the pages after it from the layout before. On the 27-page chapter the
-two keys are painted in 21.3 ms a fifth of the way in, in 31.8 ms halfway
-and in 22.5 ms four fifths of the way in.
+`pv-off` while it is not drawn. A write to the web page's own DOM in the
+`change` event costs part of a frame too ([Saving](#saving)).
 
 What a whole application should budget for, with these figures, is in
 [Production](/en/docs/integration-production#performance).

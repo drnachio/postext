@@ -492,41 +492,62 @@ ergibt und der Ausschnitt danach ebenso viele Zeilen, ebenso hoch. In den
 Prüfungen an den Schaubüchern, dem Leitfaden und den zusammengesetzten
 Rezepten des Kochbuchs wich keine Vorhersage vom Build ab.
 
-Die Eingabetaste, ein Zeilenumbruch und die Taste, die zwei Absätze
-verbindet (die Rücktaste am Anfang des einen, Entf am Ende des vorigen),
-werden ebenfalls im Voraus gesetzt. Wo die Absätze, die sie berühren, ganz
-in einer Spalte stehen, die noch Platz für das Folgende hat, werden diese
-Absätze neu gesetzt, und der Rest der Spalte rückt nach unten oder nach
-oben. Wo Zeilen in die nächste Spalte oder Seite wandern oder von dort
-zurückkommen würden, wird das Kapitel ganz im Thread der Seite gebaut, so
-wie der Worker es bauen wird, wenn dieser Build in ein Zeitbudget passt (14
-ms als Vorgabe, damit der Build und sein Malen in den Frame der Taste
-fallen). Jeder ganze Build wird gemessen, die ersten, während die Seite
-ruht, und der nächste wird nur gemacht, wenn der Median der letzten paar
-(die Zeit pro Seite mal die Seiten des Kapitels) in das Budget passt. Eine
-Taste, deren Build nicht hineinpassen würde und die ihre Spalte nicht
-aufnehmen kann, wird abgelehnt, bevor irgendetwas gesetzt wird, und wartet
-auf den Worker, wie sie es ohne die Vorhersage täte. Nur die Seiten, die von
-den gezeigten abweichen, werden neu gemalt, sodass das Layout des Workers
-für denselben Text nichts malt. Ein Einfügen oder ein Ablegen wird auf
-dieselbe Weise im Voraus gesetzt.
+### Was im Voraus gesetzt wird
 
-Ein Buchstabe, den sein Absatz nicht an Ort und Stelle aufnehmen kann, geht
-an denselben ganzen Build, unter demselben Budget: einer, der eine Zeile
-hinzufügt oder wegnimmt (ein Wort rutscht in die nächste Zeile oder kommt
-zurück), einer in einem Absatz, dessen Spalte ein Ausgleichshebel anders
-ausgleichen kann, und einer, der die letzte Zeile einer Spalte anders enden
-ließe. Dorthin gehen auch ein in einer Überschrift getippter Buchstabe, ein
-Leerzeichen am Ende ihres Titels eingeschlossen, und einer, der in einer
-Übung getippt wird (ihre Aufgabenstellung, ihre Optionen, die zu
-verbindenden Paare, ihr Wortkasten). Der Absatz wird immer
-zuerst versucht, sodass ein Buchstabe, der
-seine Zeilen behält, so viel kostet wie bisher. Ein ganzer Build setzt den
-Text so, wie der Worker es tut, oder wird nicht gemacht: Der Worker startet
-die Mathe-Engine und den Notenstecher vor einem Kapitel, das sie braucht,
-und die Vorhersage startet sie im Thread der Seite, wenn ein Build dort zum
-ersten Mal eine Formel oder eine Partitur ohne sie setzen würde. Bis sie
-laufen, wartet eine Taste, die einen ganzen Build braucht, auf den Worker.
+- **Ein Buchstabe, der die Zeilen seines Absatzes behält**, getippt oder
+  gelöscht: Der Absatz wird allein neu gesetzt und über seinem Bereich
+  gemalt. Ein Absatz, den die Engine eine Zeile länger oder kürzer gesetzt
+  hat, um seine Spalte auszugleichen, wird mit dieser Zeile gesetzt.
+- **Die Eingabetaste, ein Zeilenumbruch und die Taste, die zwei Absätze
+  verbindet** (die Rücktaste am Anfang des einen, Entf am Ende des
+  vorigen). Wo die Absätze, die sie berühren, ganz in einer Spalte stehen,
+  die noch Platz für das Folgende hat, werden diese Absätze neu gesetzt, und
+  der Rest der Spalte rückt nach unten oder nach oben.
+- **Ein Einfügen oder ein Ablegen**, auf dieselbe Weise.
+- **Was ein Absatz oder seine Spalte nicht aufnehmen kann**: die
+  Eingabetaste oder ein Verbinden, deren Zeilen in die nächste Spalte oder
+  Seite wandern oder von dort zurückkommen würden; ein Buchstabe, der eine
+  Zeile hinzufügt oder wegnimmt (ein Wort rutscht in die nächste Zeile oder
+  kommt zurück), der in einem Absatz steht, den ein Ausgleichshebel anders
+  ausgleichen kann, oder der die letzte Zeile einer Spalte anders enden
+  ließe; jede Taste in einer Überschrift (ein Leerzeichen am Ende ihres
+  Titels eingeschlossen) oder in einer Übung (ihre Aufgabenstellung, ihre
+  Optionen, die zu verbindenden Paare, ihr Wortkasten). Diese werden durch
+  einen Build des ganzen Kapitels im Thread der Seite gesetzt, so wie der
+  Worker es bauen wird, wenn dieser Build in das Zeitbudget passt. Der
+  Absatz wird immer zuerst versucht, sodass ein Buchstabe, der seine Zeilen
+  behält, so viel kostet wie bisher.
+
+Ein ganzer Build setzt den Text so, wie der Worker es tut, oder wird nicht
+gemacht. Der Worker startet die Mathe-Engine und den Notenstecher vor einem
+Kapitel, das sie braucht; die Vorhersage startet sie im Thread der Seite,
+wenn ein Build dort zum ersten Mal eine Formel oder eine Partitur ohne sie
+setzen würde, und bis sie laufen, wartet eine Taste, die einen ganzen Build
+braucht, auf den Worker.
+
+### Das Zeitbudget
+
+Ein ganzer Build wird nur gemacht, wenn er in ein Zeitbudget passt (14 ms
+als Vorgabe, damit der Build und sein Malen in den Frame der Taste fallen).
+Jeder ganze Build wird gemessen, die ersten, während die Seite ruht, und der
+nächste wird nur gemacht, wenn der Median der letzten paar (die Zeit pro
+Seite mal die Seiten des Kapitels) in das Budget passt. Eine Taste, deren
+Build nicht hineinpassen würde, wird abgelehnt, bevor irgendetwas gesetzt
+wird, und wartet auf den Worker, wie sie es ohne die Vorhersage täte.
+
+Ein Build, der gemessen wird, während die Seite ruht, wird auch mit dem
+Dokument verglichen, das die Seiten zeigen. Wo der Thread der Seite den Text
+nicht so setzt, wie der Worker ihn gesetzt hat, wird kein ganzer Build
+gemacht, und diese Tasten warten auf den Worker; der Vergleich wird für
+jedes gezeigte Dokument wiederholt und alle zwei Sekunden, solange eines
+stehen bleibt.
+
+Nur die Seiten, die von den gezeigten abweichen, werden neu gemalt, sodass
+das Layout des Workers für denselben Text nichts malt. Der Build lässt die
+Prüfungen weg, die nur Warnungen erzeugen (siehe
+[Das Dokument, das eine Vorhersage liefert](#das-dokument-das-eine-vorhersage-liefert)).
+
+### Wenn eine Taste wartet
 
 Eine Taste wartet auf den Worker:
 
@@ -577,26 +598,28 @@ Eine Taste wartet auf den Worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>Ist die Eingabetaste oder ein Verbinden, das seine Spalte nicht aufnehmen kann, ein Buchstabe, den sein Absatz nicht aufnehmen kann, oder ein Buchstabe in einer Überschrift oder einer Übung, in einem Kapitel, von dem nicht bekannt ist, ob sein ganzer Build in das Budget passt (es wurde noch keiner gemessen, oder die letzten paar dauern, mal die Seiten des Kapitels, länger), oder dessen Formeln oder Partituren der Thread der Seite noch nicht setzen kann</td>
+      <td>Ist die Eingabetaste oder ein Verbinden, das seine Spalte nicht aufnehmen kann, ein Buchstabe, den sein Absatz nicht aufnehmen kann, oder ein Buchstabe in einer Überschrift oder einer Übung, in einem Kapitel, von dem nicht bekannt ist, ob sein ganzer Build in das Budget passt (es wurde noch keiner gemessen, oder die letzten paar dauern, mal die Seiten des Kapitels, länger), dessen letzter Build, gemessen während die Seite ruhte, den Text nicht so gesetzt hat, wie die Seiten ihn zeigen, oder dessen Formeln oder Partituren der Thread der Seite noch nicht setzen kann</td>
     </tr>
   </tbody>
 </table>
 
-Die Eingabetaste und ein Verbinden, die ihre Spalte nicht aufnehmen kann,
-ein Buchstabe, den sein Absatz nicht aufnehmen kann, und ein Buchstabe in
-einer Überschrift oder einer Übung werden mit dem ganzen Kapitel gebaut, wenn dieser Build in
-das Budget passt; ihr Grund ist also `'budget'`, wenn er nicht passt, und
-der der Spalte oder des Absatzes nur, wenn kein ganzer Build gemacht wird.
+Die Tasten der letzten Zeile werden mit dem ganzen Kapitel gebaut, wenn
+dieser Build in das Budget passt; ihr Grund ist also `'budget'`, wenn er
+nicht passt, und der der Spalte oder des Absatzes nur, wenn kein ganzer
+Build gemacht wird.
 
 Comic-Lettering und Tabellenzellen werden ebenfalls nicht im Voraus
 gesetzt.
 
-Solange die Seite ruht, bereitet der Editor auch den Absatz des Cursors vor
-(`ahead.edit` mit einer Änderung, die nichts ändert, dort, wo die Person
-den Cursor gesetzt hat, und nach jedem Layout), sodass die erste Taste dort
-kostet, was die Tasten danach kosten. Er fordert den Frame, der den
-Buchstaben einer Taste zeigen wird, an, bevor er den Buchstaben setzt,
-damit ein Frame, den der Bildschirm inzwischen beginnt, ihn malt.
+### Vor der ersten Taste
+
+Solange die Seite ruht, bereitet der Editor den Absatz des Cursors vor, wenn
+die Person den Cursor hineinsetzt, und erneut nach jedem Layout: Er ruft
+dort `ahead.edit` mit einer Änderung auf, die nichts ändert, sodass die
+erste Taste dort kostet, was die Tasten danach kosten, und die ersten ganzen
+Builds gemessen werden. Er fordert den Frame, der den Buchstaben einer Taste
+zeigen wird, an, bevor er den Buchstaben setzt, damit ein Frame, den der
+Bildschirm inzwischen beginnt, ihn malt.
 
 `ahead: false` schaltet all das ab: Jede Taste wartet auf ihr Layout.
 
@@ -607,7 +630,12 @@ Absatzes und den Bereichen der Seiten, die sich geändert haben
 (`paint: [{ pageIndex, box }]`, in Seitenkoordinaten). `setDocument` nimmt
 sie an: Die genannten Seiten werden in diesen Bereichen übermalt, auf dem
 Bild, das sie haben, und keine Seite wird verglichen. Eine Seite, die nach
-Bereich gemalt wird, ist Pixel für Pixel die ganz gemalte Seite.
+Bereich gemalt wird, ist Pixel für Pixel die ganz gemalte Seite: Die Seite
+wird ganz auf ein eigenes Canvas in der Größe der Bitmap gemalt, ohne
+Beschneidung, und jeder Bereich wird daraus in ganzen Pixeln kopiert. Dieses
+Canvas wird einmal pro Webseite angelegt und behalten. Wo keines angelegt
+werden kann (ohne DOM und ohne `OffscreenCanvas`), werden die Bereiche an
+Ort und Stelle gemalt, auf den Bereich beschnitten.
 
 Nach Enter oder einem Zusammenfügen sind die meisten Änderungen Zeilen, die
 sich nur verschoben haben: in ihrer Spalte nach unten oder oben, oder auf
@@ -642,7 +670,10 @@ createViewer(element, {
 });
 ```
 
-Ein Host mit eigener Schleife verwendet dieselben Teile:
+### Ein Host mit eigener Schleife
+
+Ein Host, der seine eigene Schleife um den Viewer laufen lässt, verwendet
+dieselben Teile:
 
 ```js
 import { createLayoutAhead } from 'postext';
@@ -676,23 +707,43 @@ den der Build bekommt, ohne sein Markdown (die Ressourcen, die Fortsetzung,
 das Bearbeitungslayout), und die Gestaltung; erzeugen Sie eine neue, wenn
 sich eines davon ändert. `budget` ist die Zeit in Millisekunden, die die
 Eingabetaste, ein Verbinden, ein Buchstabe, der die Zeilen seines Absatzes
-ändert, und ein Buchstabe in einer Überschrift oder einer Übung für einen Build des ganzen
-Kapitels im Thread der Seite aufwenden dürfen (14 als Vorgabe; 0 nie). Senken Sie den Wert auf
-einem langsamen Gerät oder dort, wo die Webseite im Frame einer Taste andere
-Arbeit hat. Die ersten ganzen Builds werden gemessen, wenn eine Änderung,
-die nichts ändert, den Absatz des Cursors vorbereitet; rufen Sie sie also
-auf, während die Seite ruht.
+ändert, und ein Buchstabe in einer Überschrift oder einer Übung für einen
+Build des ganzen Kapitels im Thread der Seite aufwenden dürfen (14 als
+Vorgabe; 0 nie). Senken Sie den Wert auf einem langsamen Gerät oder dort, wo
+die Webseite im Frame einer Taste andere Arbeit hat. Die ersten ganzen
+Builds werden gemessen, wenn eine Änderung, die nichts ändert, den Absatz
+des Cursors vorbereitet; rufen Sie sie also auf, während die Seite ruht.
+
 `ahead.edit(document, markdown, { start, end, text })` nimmt das aus
 `markdown` gesetzte Dokument und eine Änderung daran und antwortet mit
 `{ document, markdown, paint }` oder `{ document: null, refused }`, mit
-`whole: true`, wenn das Kapitel ganz gebaut wurde. Das zurückgegebene
-Dokument teilt jede Seite, jeden Block und jede Zeile, die die Änderung
-nicht verschoben hat. `ahead.declines(document, markdown, edit)` antwortet
-mit dem Grund, aus dem die Änderung abgelehnt würde, wenn das Dokument
-allein ihn verrät, ohne etwas zu setzen, oder mit `undefined`: Ein Host, der
-vor dem Layout einer Taste einen Frame anfordert, fordert für eine Taste,
-die auf den Build wartet, keinen an, denn ein Frame, der unterwegs ist, hält
-die Antwort des Workers zurück.
+`whole: true`, wenn das Kapitel ganz gebaut wurde.
+
+`ahead.declines(document, markdown, edit)` antwortet mit dem Grund, aus dem
+die Änderung abgelehnt würde, wenn das Dokument allein ihn verrät, ohne
+etwas zu setzen, oder mit `undefined`: Ein Host, der vor dem Layout einer
+Taste einen Frame anfordert, fordert für eine Taste, die auf den Build
+wartet, keinen an, denn ein Frame, der unterwegs ist, hält die Antwort des
+Workers zurück.
+
+### Das Dokument, das eine Vorhersage liefert
+
+Das Dokument, das `ahead.edit` liefert, dient zum Malen, bis das Layout des
+Workers für denselben Text ankommt:
+
+- Es teilt jede Seite, jeden Block und jede Zeile, die die Änderung nicht
+  verschoben hat. Die Blöcke des Absatzes und ihre Seiten sind neue Objekte.
+- Die Stellen, die es im Fließtext des Kapitels nennt, gehen mit der
+  Änderung mit, so wie ein Build des neuen Textes sie nennt: die Anker, die
+  Registermarken und die Überschrift, die jeder Eintrag des
+  Inhaltsverzeichnisses aufführt (`tocEntry.headingSource`). Einträge eines
+  `outline`, das der Host übergibt, und was aus anderen Kapiteln kam,
+  bleiben, wie sie übergeben wurden.
+- Ein ganzer Build lässt die Prüfungen weg, die nur Warnungen erzeugen
+  (falsch benannte Verweise und Auszeichnungen, Zeilen und Wörter, die
+  überstehen, Schnitte und Zeichen, die den Schriften fehlen): Sein
+  `contentWarnings` ist leer. Ein Host, der Warnungen auflistet, liest sie
+  aus dem Dokument des Workers, im Ereignis `layout` des Seiteneditors.
 
 ## Speichern
 
@@ -889,25 +940,19 @@ in `packages/postext-viewer` wiederholt die Messungen der Tasten.
 Ein Host, der die Änderungen selbst anwendet, hat zwischen einer Taste und
 ihrem Buchstaben ein Layout des Kapitels: ein oder zwei Frames bei 60 Hz in
 einem Kapitel gewöhnlicher Länge, mehr in einem sehr langen. Der
-Seiteneditor verkürzt das für die Tasten, die ihren Absatz auf denselben
-Zeilen lassen, und das sind die meisten. Er setzt den Absatz mit
-`createLayoutAhead` aus `postext` im Thread der Seite, malt dessen Bereich,
-und das Layout des Workers bestätigt es. Ein Absatz, den die Engine eine
-Zeile länger oder kürzer gesetzt hat, um seine Spalte auszugleichen, wird
-mit dieser Zeile im Voraus gesetzt. Eine Taste, die eine Zeile hinzufügt
-oder wegnimmt oder auf die eine ausgeglichene Spalte anders antworten kann,
-und eine Taste in einer Überschrift oder einer Übung werden durch einen Build des ganzen
-Kapitels im Thread der Seite gesetzt, wenn dieser Build in das Budget passt,
-wie die Eingabetaste und das Verbinden. Setzen Sie in
-beiden Fällen das Kapitel, an dem geschrieben wird, und nicht das ganze
-Buch, und geben Sie den Builds des Workers einen `tapesKey`, damit er jeden
-vom vorigen aus beginnt.
+Seiteneditor verkürzt das für die Tasten, die er im Voraus setzt
+([Layout im Voraus](#layout-im-voraus)); ein ganzer Build im Thread der
+Seite dauert etwa so lange wie der des Workers und spart den Weg zum Worker
+und zurück. Setzen Sie in beiden Fällen das Kapitel, an dem geschrieben
+wird, und nicht das ganze Buch, und geben Sie den Builds des Workers einen
+`tapesKey`, damit er jeden vom vorigen aus beginnt.
 
-Die Eingabetaste und die Taste, die zwei Absätze verbindet, werden in ihrer
-Spalte im Voraus gesetzt oder durch einen Build des ganzen Kapitels im
-Thread der Seite, wenn dieser Build in das Budget passt. Dieser Build dauert
-etwa so lange wie der des Workers und spart den Weg zum Worker und zurück.
-In einem Kapitel, dessen Build länger dauert, warten sie auf den Worker.
+Nach der Eingabetaste oder der Taste, die verbindet, in einem langen Kapitel
+setzt der Worker dieses von der Seite vor der Taste bis zur ersten Seite,
+die so herauskommt, wie sie war, und übernimmt die folgenden aus dem Layout
+davor. Im Kapitel mit 27 Seiten sind die beiden Tasten nach einem Fünftel
+des Kapitels in 21,3 ms gemalt, in der Mitte in 31,8 ms und nach vier
+Fünfteln in 22,5 ms.
 
 Wartet eine Taste auf den Worker, hängt die Dauer davon ab, was die Webseite
 sonst noch tut. Nach einer Taste hält Chrome die Antwort eines Workers
@@ -917,21 +962,9 @@ Bildwiederholung einen Frame anfordert, wie es eine Schleife mit
 wird dann einen Frame später gemalt: 28 ms gegenüber 7 ms in der Tabelle.
 Halten Sie die Seite ruhig, während jemand schreibt. Deshalb blinkt der
 Cursor des Betrachters über einen Timer und trägt die Klasse `pv-off`,
-solange er nicht gezeichnet wird.
-
-Auch ein Schreiben in das eigene DOM der Webseite im Ereignis `change`
-kostet einen Teil eines Frames: Mit einem Wortzähler, der dort geschrieben
-wird, werden die beiden Tasten im 4-seitigen Kapitel in 13,9 ms und
-13,2 ms gemalt. Im Ereignis `layout` geschrieben, das mit den Seiten kommt,
-wird der Zähler in deren Frame gemalt, und die Tasten brauchen so lange wie
-auf einer ruhigen Seite.
-
-Nach der Eingabetaste oder der Taste, die verbindet, in einem langen Kapitel
-setzt der Worker dieses von der Seite vor der Taste bis zur ersten Seite,
-die so herauskommt, wie sie war, und übernimmt die folgenden aus dem Layout
-davor. Im Kapitel mit 27 Seiten sind die beiden Tasten nach einem Fünftel
-des Kapitels in 21,3 ms gemalt, in der Mitte in 31,8 ms und nach vier
-Fünfteln in 22,5 ms.
+solange er nicht gezeichnet wird. Auch ein Schreiben in das eigene DOM der
+Webseite im Ereignis `change` kostet einen Teil eines Frames
+([Speichern](#speichern)).
 
 Womit eine ganze Anwendung bei diesen Zahlen rechnen sollte, steht unter
 [Produktion](/de/docs/integration-production#leistung).

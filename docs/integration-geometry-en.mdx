@@ -543,27 +543,39 @@ it walked through it, and outside when it came back from the text after it.
     </tr>
     <tr>
       <td><code>caretSpot(doc, offset, affinity?, scope?)</code>, <code>caretSpotNear(…)</code></td>
-      <td>The place (<code>CaretSpot</code>: block, line, run, plain offset) an offset stands at; <code>caretSpotNear</code> falls back to the nearer edge of the nearest block.</td>
+      <td>The place (<code>CaretSpot</code>: <code>blockIndex</code> among <code>caretBlocks</code>, <code>lineIndex</code>, <code>block</code>, <code>line</code>, <code>runs</code>, <code>run</code>, <code>plain</code>) an offset stands at; <code>caretSpotNear</code> falls back to the nearer edge of the nearest block.</td>
     </tr>
     <tr>
       <td><code>spotCaret(doc, spot)</code>, <code>spotOffset(block, plain, affinity, markdown?)</code></td>
       <td>A place as a <code>CaretLine</code> on the sheet; a place as a Markdown offset, by the side the caret stays with.</td>
     </tr>
     <tr>
+      <td><code>findCaretBlockIdx(doc, offset, pages?)</code>, <code>findCarriedCaretBlockIdx(doc, offset, chapter, pageIndex)</code></td>
+      <td>The index in <code>doc.blocks</code> of the block that holds a caret: between two blocks (a blank line, text not laid out yet) the nearer one, and on a tie the one before, so that what is typed after a paragraph shows at its end. <code>pages</code> (<code>&#123; from, to &#125;</code>, <code>to</code> excluded) keeps the search to a chapter's pages on a stitched book; the second call finds the block of a story carried in from another chapter on one page (-1 when none holds it).</td>
+    </tr>
+    <tr>
       <td><code>chipTextAt(block, offset)</code></td>
       <td>The words of the chip an offset stands among, as written, with the Markdown offset of each character (<code>&#123; text, map &#125;</code>), or <code>null</code>. What an input surface holds while a person writes among a chip's letters, so that an input method names a range of those words.</td>
     </tr>
     <tr>
-      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code></td>
-      <td>Each segment of a line where it is painted (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, and <code>letters</code>, <code>printed</code>, <code>box</code> where they apply); the x of an offset in one.</td>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code>, <code>segmentInBlockLine(…)</code>, <code>segmentInResourceLines(…)</code></td>
+      <td>Each segment of a line where it is painted (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, and <code>letters</code>, <code>printed</code>, <code>box</code> where they apply); the x of an offset in one; the segment under an x of a body line, or of a caption's or a cell's lines.</td>
+    </tr>
+    <tr>
+      <td><code>segmentPlainLength(seg, dropTrailingHyphen, dropLeadingHyphen?)</code>, <code>addsHyphen(line)</code>, <code>opensWithRepeatedHyphen(line, i)</code>, <code>foldRefRuns(segs)</code></td>
+      <td>How many characters of the plain text a segment (<code>VDTSegment</code>) stands for: a reference or a note's call is one, whatever it prints, and a hyphen the break added, the hyphen a line repeats from the compound the line before broke at, and the tatweels of a kashida are none. <code>foldRefRuns</code> joins the runs one reference is painted in (a label in small capitals) into one segment.</td>
+    </tr>
+    <tr>
+      <td><code>segmentGraphemeStarts(seg)</code>, <code>xWithinSegment(seg, within, plainLen, rendered)</code>, <code>offsetWithinSegment(seg, dx, plainLen, rendered)</code>, <code>warichuOffset(seg, dx, dy)</code></td>
+      <td>Inside one segment: where its graphemes start (<code>null</code> when every UTF-16 unit is one and the segment is not tracked), the x of an offset and the offset nearest an x, grapheme by grapheme, and the offset a point gives in the two rows of a warichu note.</td>
     </tr>
     <tr>
       <td><code>sourceToPlainIndex(block, offset)</code>, <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>, <code>xForPlainInLine(…)</code></td>
       <td>Markdown offsets against the block's painted (plain) text, and the x extents a plain range covers on a line.</td>
     </tr>
     <tr>
-      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code></td>
-      <td>A caret's x and box on a line, the spaces that hang past a line's end in the editing layout, and the last plain offset a caret may stand at on a line.</td>
+      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code>, <code>lineEndSpaceAdvance(…)</code>, <code>spaceWidth(font, fallback)</code></td>
+      <td>A caret's x and box on a line (<code>CaretPlace</code>: <code>x</code> and the <code>CaretBox</code> <code>top</code>, <code>bottom</code>, in the block's frame; a superscript or a subscript has a box of its own), the spaces that hang past a line's end in the editing layout (<code>LineHang</code>: <code>x</code> where the first begins, the signed <code>step</code> of each, <code>count</code>), the last plain offset a caret may stand at on a line, the signed advance of one space at a line's end, and the advance of a space in a CSS font.</td>
     </tr>
     <tr>
       <td><code>sourceHitAt(doc, pageIndex, x, y)</code>, <code>pixelToSourceOffset(…)</code></td>
@@ -571,15 +583,15 @@ it walked through it, and outside when it came back from the text after it.
     </tr>
     <tr>
       <td><code>blockFrameMatrix(page, blockId)</code>, <code>intoBlockSpace</code>, <code>fromBlockSpace</code>, <code>blockPointShown</code></td>
-      <td>A composed frame's matrix (<code>FrameAffine</code>, null for a block in no frame), points into and out of it, and whether a point of the frame is painted (false past the foot of an overflowing frame).</td>
+      <td>They take a page or anything that carries one's composition (<code>ComposedPageLike</code>). A composed frame's matrix (<code>FrameAffine</code>, null for a block in no frame), points into and out of it, and whether a point of the frame is painted (false past the foot of an overflowing frame).</td>
     </tr>
     <tr>
       <td><code>toBalloonFrame</code>, <code>fromBalloonFrame</code>, <code>balloonTextAt</code>, <code>balloonTextNearest</code>, <code>balloonTextDistance</code>, <code>balloonTextRangeRects</code></td>
-      <td>Comic lettering: a balloon's own frame, the offset under or nearest a point, and the rectangles a range covers in its words.</td>
+      <td>Comic lettering: a balloon's own frame, the offset under or nearest a point, and the rectangles a range covers in its words (<code>BalloonTextRect</code>, in the balloon's frame). They take <code>BalloonTextOptions</code>: <code>measure</code> (a <code>TextMeasure</code>, <code>(text, font) =&gt; number | null</code>; by default <code>measureIn(lang)</code>, the browser's measure), <code>lang</code> (the document's <code>documentShapingLanguage</code>) and <code>slop</code> (room past a line's ends that still counts as its glyphs).</td>
     </tr>
     <tr>
-      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
-      <td>Titles a design paints: which band texts a page holds, their line boxes, and offsets against their characters.</td>
+      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandTitleOwner</code>, <code>mirrorsSource</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
+      <td>Titles a design paints: which band texts a page holds (<code>BandCaretTitle</code>), the block whose composed frame a text is painted in, whether a text mirrors the characters of its source (a chapter's number the design writes does not), their line boxes (<code>BandLineBox</code>), and offsets against their characters.</td>
     </tr>
     <tr>
       <td><code>linkTargetAtPixel</code>, <code>findLinkLocation</code>, <code>refResourceIdAtPixel</code>, <code>pageTargetAtPixel</code>, <code>designImageFileIdAtPixel</code>, <code>findResourceLocation</code>, <code>resourceBlocksOnPage</code></td>

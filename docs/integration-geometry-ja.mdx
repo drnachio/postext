@@ -473,27 +473,39 @@ paint();
     </tr>
     <tr>
       <td><code>caretSpot(doc, offset, affinity?, scope?)</code>、<code>caretSpotNear(…)</code></td>
-      <td>オフセットが立つ場所（<code>CaretSpot</code>：ブロック、行、ひと続き、プレーンのオフセット）。<code>caretSpotNear</code>は、いちばん近いブロックの近いほうの端に代える。</td>
+      <td>オフセットが立つ場所（<code>CaretSpot</code>：<code>caretBlocks</code>の中での<code>blockIndex</code>、<code>lineIndex</code>、<code>block</code>、<code>line</code>、<code>runs</code>、<code>run</code>、<code>plain</code>）。<code>caretSpotNear</code>は、いちばん近いブロックの近いほうの端に代える。</td>
     </tr>
     <tr>
       <td><code>spotCaret(doc, spot)</code>、<code>spotOffset(block, plain, affinity, markdown?)</code></td>
       <td>場所を用紙上の<code>CaretLine</code>として、また場所を、キャレットが付く側に応じてMarkdownのオフセットとして返す。</td>
     </tr>
     <tr>
+      <td><code>findCaretBlockIdx(doc, offset, pages?)</code>、<code>findCarriedCaretBlockIdx(doc, offset, chapter, pageIndex)</code></td>
+      <td>キャレットを持つブロックの、<code>doc.blocks</code>の中でのインデックス。2つのブロックの間（空行、まだ組まれていないテキスト）では近いほうのブロック、同じ近さなら前のブロックを返し、段落のあとに打ったものがその末尾に出るようにする。<code>pages</code>（<code>&#123; from, to &#125;</code>、<code>to</code>は含まない）は、いくつかの章をつなげた本で、探す範囲を1つの章のページに限る。2つめの関数は、流れによって別の章から1つのページへ運ばれてきたテキストのブロックを探す（どのブロックも持たなければ-1）。</td>
+    </tr>
+    <tr>
       <td><code>chipTextAt(block, offset)</code></td>
       <td>オフセットがその中にあるチップの言葉を、書かれたとおりに、各文字のMarkdownのオフセットとともに返す（<code>&#123; text, map &#125;</code>）。なければ<code>null</code>。人がチップの文字の間で書いている間に入力面が持つもので、入力メソッドがそれらの言葉の範囲を指せるようにする。</td>
     </tr>
     <tr>
-      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>、<code>xInPlaced(p, within)</code></td>
-      <td>行の各セグメントが描かれる位置（<code>PlacedSegment</code>：<code>seg</code>、<code>x</code>、<code>width</code>、<code>plainStart</code>、<code>plainLen</code>、<code>reversed</code>、該当する場合は<code>letters</code>、<code>printed</code>、<code>box</code>）と、その中のオフセットのx。</td>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>、<code>xInPlaced(p, within)</code>、<code>segmentInBlockLine(…)</code>、<code>segmentInResourceLines(…)</code></td>
+      <td>行の各セグメントが描かれる位置（<code>PlacedSegment</code>：<code>seg</code>、<code>x</code>、<code>width</code>、<code>plainStart</code>、<code>plainLen</code>、<code>reversed</code>、該当する場合は<code>letters</code>、<code>printed</code>、<code>box</code>）、その中のオフセットのx、本文の行の、またはキャプションやセルの行の、あるxの下にあるセグメント。</td>
+    </tr>
+    <tr>
+      <td><code>segmentPlainLength(seg, dropTrailingHyphen, dropLeadingHyphen?)</code>、<code>addsHyphen(line)</code>、<code>opensWithRepeatedHyphen(line, i)</code>、<code>foldRefRuns(segs)</code></td>
+      <td>セグメント（<code>VDTSegment</code>）がプレーンテキストの何文字に当たるか。参照や注の参照は、何を印字しても1文字。行分割で加わったハイフン、前の行が分割した複合語のハイフンを行が繰り返したもの、カシーダのタトウィールは0文字。<code>foldRefRuns</code>は、1つの参照を描く複数のひと続き（スモールキャピタルのラベル）を1つのセグメントにまとめる。</td>
+    </tr>
+    <tr>
+      <td><code>segmentGraphemeStarts(seg)</code>、<code>xWithinSegment(seg, within, plainLen, rendered)</code>、<code>offsetWithinSegment(seg, dx, plainLen, rendered)</code>、<code>warichuOffset(seg, dx, dy)</code></td>
+      <td>1つのセグメントの内側。書記素の始まる位置（UTF-16の単位がどれも1文字で、字間を空けていないセグメントでは<code>null</code>）、書記素ごとに求めるオフセットのxと、xにいちばん近いオフセット、割注の2行の中で点が指すオフセット。</td>
     </tr>
     <tr>
       <td><code>sourceToPlainIndex(block, offset)</code>、<code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>、<code>xForPlainInLine(…)</code></td>
       <td>Markdownのオフセットとブロックの描かれた（プレーンな）テキストの対応、プレーンの範囲が行の上で覆うxの範囲。</td>
     </tr>
     <tr>
-      <td><code>caretXInLine(…)</code>、<code>caretPlaceInLine(…)</code>、<code>lineHang(…)</code>、<code>lineCaretEnd(line)</code></td>
-      <td>行の上のキャレットのxと箱、編集用のレイアウトで行末の外にぶら下がる空白、行の上でキャレットが立てる最後のプレーンのオフセット。</td>
+      <td><code>caretXInLine(…)</code>、<code>caretPlaceInLine(…)</code>、<code>lineHang(…)</code>、<code>lineCaretEnd(line)</code>、<code>lineEndSpaceAdvance(…)</code>、<code>spaceWidth(font, fallback)</code></td>
+      <td>行の上のキャレットのxと箱（<code>CaretPlace</code>：<code>x</code>と、ブロックの座標系での<code>CaretBox</code>の<code>top</code>、<code>bottom</code>。上付きや下付きの文字は自分の箱を持つ）、編集用のレイアウトで行末の外にぶら下がる空白（<code>LineHang</code>：最初の空白が始まる<code>x</code>、空白1つごとの符号付きの<code>step</code>、<code>count</code>）、行の上でキャレットが立てる最後のプレーンのオフセット、行末の空白1つの符号付きの送り幅、CSSのフォントでの空白の送り幅。</td>
     </tr>
     <tr>
       <td><code>sourceHitAt(doc, pageIndex, x, y)</code>、<code>pixelToSourceOffset(…)</code></td>
@@ -501,15 +513,15 @@ paint();
     </tr>
     <tr>
       <td><code>blockFrameMatrix(page, blockId)</code>、<code>intoBlockSpace</code>、<code>fromBlockSpace</code>、<code>blockPointShown</code></td>
-      <td>テンプレートページの枠の行列（<code>FrameAffine</code>。枠に入っていないブロックではnull）、点をその中へ、その外へ移す変換、枠の点が描かれるかどうか（あふれた枠の下端より先ではfalse）。</td>
+      <td>ページ、またはページの組版を持つもの（<code>ComposedPageLike</code>）を受け取る。テンプレートページの枠の行列（<code>FrameAffine</code>。枠に入っていないブロックではnull）、点をその中へ、その外へ移す変換、枠の点が描かれるかどうか（あふれた枠の下端より先ではfalse）。</td>
     </tr>
     <tr>
       <td><code>toBalloonFrame</code>、<code>fromBalloonFrame</code>、<code>balloonTextAt</code>、<code>balloonTextNearest</code>、<code>balloonTextDistance</code>、<code>balloonTextRangeRects</code></td>
-      <td>マンガの写植。吹き出し自身の座標系、点の下またはいちばん近いオフセット、範囲がその言葉の中で覆う矩形。</td>
+      <td>マンガの写植。吹き出し自身の座標系、点の下またはいちばん近いオフセット、範囲がその言葉の中で覆う矩形（<code>BalloonTextRect</code>、吹き出しの座標系）。<code>BalloonTextOptions</code>を受け取る。<code>measure</code>（<code>TextMeasure</code>、<code>(text, font) =&gt; number | null</code>。既定は<code>measureIn(lang)</code>で、ブラウザーの計測）、<code>lang</code>（文書の<code>documentShapingLanguage</code>）、<code>slop</code>（行の両端の外でも、その字形に数える余裕）。</td>
     </tr>
     <tr>
-      <td><code>bandTitleBlocks</code>、<code>bandCaretTitles</code>、<code>bandLineBoxes</code>、<code>bandLineEnd</code>、<code>bandPrefixX</code>、<code>bandCharAtX</code>、<code>bandSourceToPlain</code>、<code>bandPlainToSource</code>、<code>isHiddenUnderBand</code></td>
-      <td>デザインが描く見出し。ページがどの帯のテキストを持つか、その行の箱、その文字とオフセットの対応。</td>
+      <td><code>bandTitleBlocks</code>、<code>bandCaretTitles</code>、<code>bandTitleOwner</code>、<code>mirrorsSource</code>、<code>bandLineBoxes</code>、<code>bandLineEnd</code>、<code>bandPrefixX</code>、<code>bandCharAtX</code>、<code>bandSourceToPlain</code>、<code>bandPlainToSource</code>、<code>isHiddenUnderBand</code></td>
+      <td>デザインが描く見出し。ページがどの帯のテキストを持つか（<code>BandCaretTitle</code>）、テキストを描くテンプレートページの枠を持つブロック、テキストが元の文字をそのまま映すかどうか（デザインが書く章の番号は映さない）、その行の箱（<code>BandLineBox</code>）、その文字とオフセットの対応。</td>
     </tr>
     <tr>
       <td><code>linkTargetAtPixel</code>、<code>findLinkLocation</code>、<code>refResourceIdAtPixel</code>、<code>pageTargetAtPixel</code>、<code>designImageFileIdAtPixel</code>、<code>findResourceLocation</code>、<code>resourceBlocksOnPage</code></td>

@@ -473,27 +473,39 @@ paint();
     </tr>
     <tr>
       <td><code>caretSpot(doc, offset, affinity?, scope?)</code>、<code>caretSpotNear(…)</code></td>
-      <td>一个偏移量所在的位置（<code>CaretSpot</code>：块、行、段、纯文本偏移量）；<code>caretSpotNear</code>找不到时退而取最近的块中较近的一端。</td>
+      <td>一个偏移量所在的位置（<code>CaretSpot</code>：在<code>caretBlocks</code>中的<code>blockIndex</code>、<code>lineIndex</code>、<code>block</code>、<code>line</code>、<code>runs</code>、<code>run</code>、<code>plain</code>）；<code>caretSpotNear</code>找不到时退而取最近的块中较近的一端。</td>
     </tr>
     <tr>
       <td><code>spotCaret(doc, spot)</code>、<code>spotOffset(block, plain, affinity, markdown?)</code></td>
       <td>把一个位置换成纸面上的<code>CaretLine</code>；把一个位置换成Markdown偏移量，按光标所归属的那一侧。</td>
     </tr>
     <tr>
+      <td><code>findCaretBlockIdx(doc, offset, pages?)</code>、<code>findCarriedCaretBlockIdx(doc, offset, chapter, pageIndex)</code></td>
+      <td>含有光标的块在<code>doc.blocks</code>中的序号：在两个块之间（空行、尚未排出的文字）取较近的那个，距离相同时取前一个，这样在一个段落之后打的字显示在它的末尾。<code>pages</code>（<code>&#123; from, to &#125;</code>，不含<code>to</code>）在由几章拼接而成的书上，把查找限制在一章的页面内；第二个函数查找文字流从另一章带到某一页上的文字所在的块（没有哪个块含有它时为-1）。</td>
+    </tr>
+    <tr>
       <td><code>chipTextAt(block, offset)</code></td>
       <td>偏移量所在的那个标签块中的文字，按原文的写法，附每个字符的Markdown偏移量（<code>&#123; text, map &#125;</code>），或者<code>null</code>。人在标签块的字母之间写字时，输入区里放的就是它，这样输入法能指出这些文字中的一个范围。</td>
     </tr>
     <tr>
-      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>、<code>xInPlaced(p, within)</code></td>
-      <td>一行中每一段的绘制位置（<code>PlacedSegment</code>：<code>seg</code>、<code>x</code>、<code>width</code>、<code>plainStart</code>、<code>plainLen</code>、<code>reversed</code>，适用时还有<code>letters</code>、<code>printed</code>、<code>box</code>）；某一段中一个偏移量的x。</td>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>、<code>xInPlaced(p, within)</code>、<code>segmentInBlockLine(…)</code>、<code>segmentInResourceLines(…)</code></td>
+      <td>一行中每一段的绘制位置（<code>PlacedSegment</code>：<code>seg</code>、<code>x</code>、<code>width</code>、<code>plainStart</code>、<code>plainLen</code>、<code>reversed</code>，适用时还有<code>letters</code>、<code>printed</code>、<code>box</code>）；某一段中一个偏移量的x；正文的一行中，或者图注、单元格的各行中，某个x下面的段。</td>
+    </tr>
+    <tr>
+      <td><code>segmentPlainLength(seg, dropTrailingHyphen, dropLeadingHyphen?)</code>、<code>addsHyphen(line)</code>、<code>opensWithRepeatedHyphen(line, i)</code>、<code>foldRefRuns(segs)</code></td>
+      <td>一段（<code>VDTSegment</code>）代表纯文本中的几个字符：一个引用或一个注释的引用标记算一个，不管它印出什么；断行时加上的连字符、一行重复上一行断开处那个复合词的连字符，以及卡希达的tatweel都不算。<code>foldRefRuns</code>把一个引用分成几段绘制的部分（例如小型大写的标签）合成一段。</td>
+    </tr>
+    <tr>
+      <td><code>segmentGraphemeStarts(seg)</code>、<code>xWithinSegment(seg, within, plainLen, rendered)</code>、<code>offsetWithinSegment(seg, dx, plainLen, rendered)</code>、<code>warichuOffset(seg, dx, dy)</code></td>
+      <td>在一段之内：各个字素从哪里开始（每个UTF-16单元都是一个字素、这一段又没有加字距时为<code>null</code>），逐个字素求一个偏移量的x和离一个x最近的偏移量，以及一个点在割注的两行中对应的偏移量。</td>
     </tr>
     <tr>
       <td><code>sourceToPlainIndex(block, offset)</code>、<code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>、<code>xForPlainInLine(…)</code></td>
       <td>Markdown偏移量与块中绘制出的（纯）文字之间的对应，以及一个纯文本范围在一行上覆盖的x区间。</td>
     </tr>
     <tr>
-      <td><code>caretXInLine(…)</code>、<code>caretPlaceInLine(…)</code>、<code>lineHang(…)</code>、<code>lineCaretEnd(line)</code></td>
-      <td>光标在一行上的x和外框，编辑用排版中悬挂在行末之外的空格，以及光标在一行上可以停靠的最后一个纯文本偏移量。</td>
+      <td><code>caretXInLine(…)</code>、<code>caretPlaceInLine(…)</code>、<code>lineHang(…)</code>、<code>lineCaretEnd(line)</code>、<code>lineEndSpaceAdvance(…)</code>、<code>spaceWidth(font, fallback)</code></td>
+      <td>光标在一行上的x和外框（<code>CaretPlace</code>：<code>x</code>，以及块坐标系中<code>CaretBox</code>的<code>top</code>、<code>bottom</code>；上标或下标有自己的外框），编辑用排版中悬挂在行末之外的空格（<code>LineHang</code>：第一个空格开始处的<code>x</code>、每个空格带符号的<code>step</code>、<code>count</code>），光标在一行上可以停靠的最后一个纯文本偏移量，行末一个空格带符号的前进宽度，以及一个空格在某个CSS字体中的前进宽度。</td>
     </tr>
     <tr>
       <td><code>sourceHitAt(doc, pageIndex, x, y)</code>、<code>pixelToSourceOffset(…)</code></td>
@@ -501,15 +513,15 @@ paint();
     </tr>
     <tr>
       <td><code>blockFrameMatrix(page, blockId)</code>、<code>intoBlockSpace</code>、<code>fromBlockSpace</code>、<code>blockPointShown</code></td>
-      <td>模板页框的矩阵（<code>FrameAffine</code>，不在任何框中的块为null），点在框内外坐标之间的换算，以及框中的一个点是否被绘制（溢出的框在底边之外为false）。</td>
+      <td>它们接受一个页面，或者任何带有页面组版信息的对象（<code>ComposedPageLike</code>）。模板页框的矩阵（<code>FrameAffine</code>，不在任何框中的块为null），点在框内外坐标之间的换算，以及框中的一个点是否被绘制（溢出的框在底边之外为false）。</td>
     </tr>
     <tr>
       <td><code>toBalloonFrame</code>、<code>fromBalloonFrame</code>、<code>balloonTextAt</code>、<code>balloonTextNearest</code>、<code>balloonTextDistance</code>、<code>balloonTextRangeRects</code></td>
-      <td>漫画文字：对白框自己的坐标系，一个点下面或离它最近的偏移量，以及一个范围在对白框文字中覆盖的矩形。</td>
+      <td>漫画文字：对白框自己的坐标系，一个点下面或离它最近的偏移量，以及一个范围在对白框文字中覆盖的矩形（<code>BalloonTextRect</code>，以对白框的坐标系表示）。它们接受<code>BalloonTextOptions</code>：<code>measure</code>（一个<code>TextMeasure</code>，<code>(text, font) =&gt; number | null</code>；默认为<code>measureIn(lang)</code>，即浏览器的测量）、<code>lang</code>（文档的<code>documentShapingLanguage</code>）和<code>slop</code>（行两端之外仍算作该行字形的余量）。</td>
     </tr>
     <tr>
-      <td><code>bandTitleBlocks</code>、<code>bandCaretTitles</code>、<code>bandLineBoxes</code>、<code>bandLineEnd</code>、<code>bandPrefixX</code>、<code>bandCharAtX</code>、<code>bandSourceToPlain</code>、<code>bandPlainToSource</code>、<code>isHiddenUnderBand</code></td>
-      <td>由设计画出的标题：一页上有哪些色带文字，它们的行框，以及偏移量与其字符之间的对应。</td>
+      <td><code>bandTitleBlocks</code>、<code>bandCaretTitles</code>、<code>bandTitleOwner</code>、<code>mirrorsSource</code>、<code>bandLineBoxes</code>、<code>bandLineEnd</code>、<code>bandPrefixX</code>、<code>bandCharAtX</code>、<code>bandSourceToPlain</code>、<code>bandPlainToSource</code>、<code>isHiddenUnderBand</code></td>
+      <td>由设计画出的标题：一页上有哪些色带文字（<code>BandCaretTitle</code>），文字绘制在哪个块的模板页框中，一段文字是否照搬其来源的字符（设计写出的章号就不是），它们的行框（<code>BandLineBox</code>），以及偏移量与其字符之间的对应。</td>
     </tr>
     <tr>
       <td><code>linkTargetAtPixel</code>、<code>findLinkLocation</code>、<code>refResourceIdAtPixel</code>、<code>pageTargetAtPixel</code>、<code>designImageFileIdAtPixel</code>、<code>findResourceLocation</code>、<code>resourceBlocksOnPage</code></td>

@@ -559,27 +559,39 @@ l’extérieur quand il revient du texte qui le suit.
     </tr>
     <tr>
       <td><code>caretSpot(doc, offset, affinity?, scope?)</code>, <code>caretSpotNear(…)</code></td>
-      <td>La place (<code>CaretSpot</code> : bloc, ligne, suite, position brute) où se tient une position ; <code>caretSpotNear</code> se rabat sur le bord le plus proche du bloc le plus proche.</td>
+      <td>La place (<code>CaretSpot</code> : <code>blockIndex</code> parmi les <code>caretBlocks</code>, <code>lineIndex</code>, <code>block</code>, <code>line</code>, <code>runs</code>, <code>run</code>, <code>plain</code>) où se tient une position ; <code>caretSpotNear</code> se rabat sur le bord le plus proche du bloc le plus proche.</td>
     </tr>
     <tr>
       <td><code>spotCaret(doc, spot)</code>, <code>spotOffset(block, plain, affinity, markdown?)</code></td>
       <td>Une place sous forme de <code>CaretLine</code> sur la feuille ; une place sous forme de position du Markdown, selon le côté où reste le curseur.</td>
     </tr>
     <tr>
+      <td><code>findCaretBlockIdx(doc, offset, pages?)</code>, <code>findCarriedCaretBlockIdx(doc, offset, chapter, pageIndex)</code></td>
+      <td>L’indice dans <code>doc.blocks</code> du bloc qui contient un curseur : entre deux blocs (une ligne vide, un texte pas encore mis en page), le plus proche, et à égalité celui d’avant, pour que ce qui est tapé après un paragraphe s’affiche à sa fin. <code>pages</code> (<code>&#123; from, to &#125;</code>, <code>to</code> exclu) limite la recherche aux pages d’un chapitre dans un livre assemblé ; le second appel trouve le bloc d’un texte venu d’un autre chapitre sur une page (-1 quand aucun ne le contient).</td>
+    </tr>
+    <tr>
       <td><code>chipTextAt(block, offset)</code></td>
       <td>Les mots de la pastille parmi lesquels se tient une position, tels qu’ils sont écrits, avec la position Markdown de chaque caractère (<code>&#123; text, map &#125;</code>), ou <code>null</code>. Ce que contient une surface de saisie pendant qu’une personne écrit parmi les lettres d’une pastille, pour qu’une méthode de saisie désigne une plage de ces mots.</td>
     </tr>
     <tr>
-      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code></td>
-      <td>Chaque segment d’une ligne là où il est peint (<code>PlacedSegment</code> : <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, et <code>letters</code>, <code>printed</code>, <code>box</code> là où ils s’appliquent) ; le x d’une position dans l’un d’eux.</td>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code>, <code>segmentInBlockLine(…)</code>, <code>segmentInResourceLines(…)</code></td>
+      <td>Chaque segment d’une ligne là où il est peint (<code>PlacedSegment</code> : <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, et <code>letters</code>, <code>printed</code>, <code>box</code> là où ils s’appliquent) ; le x d’une position dans l’un d’eux ; le segment sous un x d’une ligne du corps, ou des lignes d’une légende ou d’une cellule.</td>
+    </tr>
+    <tr>
+      <td><code>segmentPlainLength(seg, dropTrailingHyphen, dropLeadingHyphen?)</code>, <code>addsHyphen(line)</code>, <code>opensWithRepeatedHyphen(line, i)</code>, <code>foldRefRuns(segs)</code></td>
+      <td>Combien de caractères du texte brut représente un segment (<code>VDTSegment</code>) : un renvoi ou l’appel d’une note en vaut un, quoi qu’il imprime, et un trait d’union ajouté par la coupure, celui qu’une ligne répète du mot composé où la ligne précédente a été coupée, et les tatwils d’une kachida n’en valent aucun. <code>foldRefRuns</code> réunit en un seul segment les suites dans lesquelles est peint un même renvoi (une étiquette en petites capitales).</td>
+    </tr>
+    <tr>
+      <td><code>segmentGraphemeStarts(seg)</code>, <code>xWithinSegment(seg, within, plainLen, rendered)</code>, <code>offsetWithinSegment(seg, dx, plainLen, rendered)</code>, <code>warichuOffset(seg, dx, dy)</code></td>
+      <td>À l’intérieur d’un segment : où commencent ses graphèmes (<code>null</code> quand chaque unité UTF-16 en est un et que le segment n’est pas interlettré), le x d’une position et la position la plus proche d’un x, graphème par graphème, et la position que donne un point dans les deux rangées d’une note warichu.</td>
     </tr>
     <tr>
       <td><code>sourceToPlainIndex(block, offset)</code>, <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>, <code>xForPlainInLine(…)</code></td>
       <td>Les positions du Markdown face au texte peint (brut) du bloc, et l’étendue en x que couvre une plage brute sur une ligne.</td>
     </tr>
     <tr>
-      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code></td>
-      <td>Le x et la boîte d’un curseur sur une ligne, les espaces qui dépassent la fin d’une ligne dans la mise en page d’édition, et la dernière position brute où un curseur peut se tenir sur une ligne.</td>
+      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code>, <code>lineEndSpaceAdvance(…)</code>, <code>spaceWidth(font, fallback)</code></td>
+      <td>Le x et la boîte d’un curseur sur une ligne (<code>CaretPlace</code> : <code>x</code> et la <code>CaretBox</code> <code>top</code>, <code>bottom</code>, dans le repère du bloc ; un exposant ou un indice a sa propre boîte), les espaces qui dépassent la fin d’une ligne dans la mise en page d’édition (<code>LineHang</code> : <code>x</code> où commence la première, le <code>step</code> signé de chacune, <code>count</code>), la dernière position brute où un curseur peut se tenir sur une ligne, l’avance signée d’une espace en fin de ligne, et l’avance d’une espace dans une police CSS.</td>
     </tr>
     <tr>
       <td><code>sourceHitAt(doc, pageIndex, x, y)</code>, <code>pixelToSourceOffset(…)</code></td>
@@ -587,15 +599,15 @@ l’extérieur quand il revient du texte qui le suit.
     </tr>
     <tr>
       <td><code>blockFrameMatrix(page, blockId)</code>, <code>intoBlockSpace</code>, <code>fromBlockSpace</code>, <code>blockPointShown</code></td>
-      <td>La matrice d’un cadre composé (<code>FrameAffine</code>, null pour un bloc qui n’est dans aucun cadre), le passage des points dans ce repère et hors de lui, et si un point du cadre est peint (faux au-delà du pied d’un cadre qui déborde).</td>
+      <td>Elles prennent une page ou tout ce qui porte sa composition (<code>ComposedPageLike</code>). La matrice d’un cadre composé (<code>FrameAffine</code>, null pour un bloc qui n’est dans aucun cadre), le passage des points dans ce repère et hors de lui, et si un point du cadre est peint (faux au-delà du pied d’un cadre qui déborde).</td>
     </tr>
     <tr>
       <td><code>toBalloonFrame</code>, <code>fromBalloonFrame</code>, <code>balloonTextAt</code>, <code>balloonTextNearest</code>, <code>balloonTextDistance</code>, <code>balloonTextRangeRects</code></td>
-      <td>Lettrage de bande dessinée : le repère propre d’une bulle, la position sous un point ou la plus proche de lui, et les rectangles que couvre une plage dans ses mots.</td>
+      <td>Lettrage de bande dessinée : le repère propre d’une bulle, la position sous un point ou la plus proche de lui, et les rectangles que couvre une plage dans ses mots (<code>BalloonTextRect</code>, dans le repère de la bulle). Elles prennent des <code>BalloonTextOptions</code> : <code>measure</code> (une <code>TextMeasure</code>, <code>(text, font) =&gt; number | null</code> ; par défaut <code>measureIn(lang)</code>, la mesure du navigateur), <code>lang</code> (la <code>documentShapingLanguage</code> du document) et <code>slop</code> (la marge au-delà des extrémités d’une ligne qui compte encore comme ses glyphes).</td>
     </tr>
     <tr>
-      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
-      <td>Les titres que peint une maquette : quels textes de bande contient une page, leurs boîtes de ligne, et les positions face à leurs caractères.</td>
+      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandTitleOwner</code>, <code>mirrorsSource</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
+      <td>Les titres que peint une maquette : quels textes de bande contient une page (<code>BandCaretTitle</code>), le bloc dans le cadre composé duquel un texte est peint, si un texte reprend les caractères de sa source (le numéro de chapitre qu’écrit la maquette ne le fait pas), leurs boîtes de ligne (<code>BandLineBox</code>), et les positions face à leurs caractères.</td>
     </tr>
     <tr>
       <td><code>linkTargetAtPixel</code>, <code>findLinkLocation</code>, <code>refResourceIdAtPixel</code>, <code>pageTargetAtPixel</code>, <code>designImageFileIdAtPixel</code>, <code>findResourceLocation</code>, <code>resourceBlocksOnPage</code></td>
