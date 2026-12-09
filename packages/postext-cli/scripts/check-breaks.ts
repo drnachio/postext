@@ -13,14 +13,16 @@
 // middle (in text set without spaces, before its middle character).
 // Verse is left out, and the items of an exercise that sets them
 // rearranged or in a grid (scrambled pieces, words to find): their text
-// has no line of its own for a break.
+// has no line of its own for a break. In a pair to join (`- left ->
+// right`) breaks are also typed at its sides' edges (#1877): at the start
+// of the left side, at its end, and at the start of the right side.
 //
 // Each chapter is laid out twice with the option: once with a break at
 // the end of every block, once with one in the middle of every block.
 // `--alone` lays out a chapter once per break instead, and only that
 // break typed (slower; what a host does). For each break:
 // - the caret before it (the offset where it was typed) stands on the
-//   line of the character before it;
+//   line of the character before it (a break that opens a side has none);
 // - the caret after it (the offset after what was typed) stands on
 //   another line, later in the reading: the line the break opens; in
 //   the middle, the caret after the next character is on that line too,
@@ -70,7 +72,10 @@ interface Typed {
   at: number;
   text: string;
   kind: string;
-  where: 'end' | 'middle';
+  where: 'end' | 'middle' | 'edge';
+  /** The break opens a side of a pair: no character before it on its
+   *  line. */
+  opens?: true;
   /** The offset of the character before the break, and of the one after
    *  it (in the middle), in the text before the break was typed. */
   before: number;
@@ -115,11 +120,14 @@ function places(markdown: string, from: number): Typed[] {
   // rearranged or in a grid (scrambled pieces, words to find): no line
   // there for a break.
   const open: boolean[] = [];
+  let exercises = 0;
   for (const block of E.parseMarkdown(markdown, { editing: true })) {
     if (block.type === 'containerStart' && block.containerName && /^(toc|index|bibliography|code|math|verse|strip|page|frame)$/.test(block.containerName)) fence++;
     if (block.type === 'containerEnd' && block.containerName && /^(toc|index|bibliography|code|math|verse|strip|page|frame)$/.test(block.containerName)) fence = Math.max(0, fence - 1);
     if (block.type === 'containerStart') open.push(block.containerName === 'exercise' && REARRANGED.test(String(block.containerAttrs?.type ?? '')));
     if (block.type === 'containerEnd') open.pop();
+    if (block.type === 'containerStart' && block.containerName === 'exercise') exercises++;
+    if (block.type === 'containerEnd' && block.containerName === 'exercise') exercises = Math.max(0, exercises - 1);
     if (block.type === 'listItem' && open.includes(true)) continue;
     // Verse sets each of its lines as written: no break of this kind.
     if (fence > 0 || !TEXT.has(block.type) || block.verse) continue;
@@ -164,6 +172,17 @@ function places(markdown: string, from: number): Typed[] {
       }
     }
     if (pick !== undefined && map[pick + 1] === map[pick]! + 1) out.push({ ...base, at: map[pick]!, where: 'middle', before: map[pick - 1]!, next: map[pick]! });
+    // A pair to join: the edges of its sides, next to the arrow and at the
+    // item's start.
+    const arrow = exercises > 0 && block.type === 'listItem' ? /\s*(?:->|→|⟶)\s*/u.exec(text) : null;
+    if (arrow && arrow.index > 0 && arrow.index + arrow[0].length < last) {
+      const l = arrow.index - 1;
+      const r = arrow.index + arrow[0].length;
+      const runs = (k: number) => own(markdown, block, k) && own(markdown, block, k + 1) && map[k + 1] === map[k]! + 1;
+      if (runs(0)) out.push({ ...base, at: map[0]!, where: 'edge', opens: true, before: map[0]!, next: map[0]! });
+      if (own(markdown, block, l)) out.push({ ...base, at: map[l]! + 1, where: 'edge', before: map[l]! });
+      if (runs(r)) out.push({ ...base, at: map[r]!, where: 'edge', opens: true, before: map[r]!, next: map[r]! });
+    }
   }
   return out;
 }
@@ -230,6 +249,7 @@ function fault(doc: VDTDocument, t: Typed, down: 1 | -1): string | undefined {
   const prior = stopOf(doc, t.before, 'downstream');
   if (!atBreak) return 'no caret before the break';
   if (!prior) return 'no caret before the character before the break';
+  if (t.opens) return opensFault(doc, t, atBreak, down);
   // The spaces before `\\` in a heading go with the break: the caret
   // before it may stand where the space's does.
   // A citation set whole may wrap: the break then ends a later line.
@@ -246,6 +266,20 @@ function fault(doc: VDTDocument, t: Typed, down: 1 | -1): string | undefined {
     if (!sameLine(further, opened)) return 'the character after the break is not on the line the break opens';
     if (Math.abs(further.along - opened.along) < 0.01) return 'the caret after the break stands where the character after it does';
   }
+  return undefined;
+}
+
+/** What is wrong with a break `t` that opens a side of a pair, or
+ *  undefined: the line it opens holds the side's words, after the one the
+ *  caret before it stands on. */
+function opensFault(doc: VDTDocument, t: Typed, atBreak: Stop, down: 1 | -1): string | undefined {
+  const opened = stopOf(doc, t.at + t.text.length);
+  if (!opened) return 'no caret after the break';
+  if (sameLine(opened, atBreak)) return 'the caret after the break stays on the line the break ends';
+  if (!laterLine(atBreak, opened, down)) return 'the caret after the break goes to an earlier line';
+  const further = stopOf(doc, t.next! + 1);
+  if (!further) return 'no caret after the character after the break';
+  if (!sameLine(further, opened)) return 'the character after the break is not on the line the break opens';
   return undefined;
 }
 
@@ -304,7 +338,7 @@ async function checkBook(path: string): Promise<boolean> {
   // The maths, music and citation engines the text needs, as a build loads them.
   await prepareEngines(book.chapters.map((c) => c.markdown), book, reporter);
   const down: 1 | -1 = book.config.layout?.writingMode === 'vertical-rl' ? -1 : 1;
-  const totals = { end: tally(), middle: tally() };
+  const totals = { end: tally(), middle: tally(), edge: tally() };
   let told = 0;
   for (let at = 0; at < book.chapters.length; at++) {
     if (onlyChapter !== undefined && at + 1 !== onlyChapter) continue;
@@ -316,7 +350,7 @@ async function checkBook(path: string): Promise<boolean> {
     const all = places(markdown, from);
     const plain = build(markdown);
     const apart = otherWords(plain);
-    for (const where of ['end', 'middle'] as const) {
+    for (const where of ['end', 'middle', 'edge'] as const) {
       const wanted = all.filter((t) => t.where === where);
       const shown = wanted.filter((t) => !apart.some((r) => r.start <= t.at && t.at <= r.end));
       totals[where].apart += wanted.length - shown.length;
@@ -337,8 +371,8 @@ async function checkBook(path: string): Promise<boolean> {
       }
     }
   }
-  process.stdout.write(`${book.name}${locale ? ` (${locale})` : ''}: a break at the end of a block: ${show(totals.end)}; in the middle: ${show(totals.middle)}\n`);
-  return totals.end.failed + totals.middle.failed > 0;
+  process.stdout.write(`${book.name}${locale ? ` (${locale})` : ''}: a break at the end of a block: ${show(totals.end)}; in the middle: ${show(totals.middle)}; at a pair's side edges: ${show(totals.edge)}\n`);
+  return totals.end.failed + totals.middle.failed + totals.edge.failed > 0;
 }
 
 let failed = false;
