@@ -298,4 +298,10 @@ fn join_arguments() {
             && args.windows(2).any(|w| w == ["--rename", "fig-2-1=fig-5-2"])
     );
     assert!(args.iter().any(|a| a == "--dry-run") && !args.iter().any(|a| a == "--out"));
+    // More files, Markdown chapters among them, each one more argument.
+    let more = client.join("book", "part.postext").part("07-dusk.md").part("notes.md");
+    let args: Vec<String> = more.args().unwrap().iter().map(|a| a.to_string_lossy().into_owned()).collect();
+    for part in ["part.postext", "07-dusk.md", "notes.md"] {
+        assert!(args.iter().any(|a| a == part), "{args:?}");
+    }
 }

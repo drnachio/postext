@@ -381,8 +381,10 @@ options!(ImportIdml {
 
 options!(Join {
     /// What becomes of each chapter of the part, in its order:
-    /// `"replace,add:5,skip"` (default: replace the book's chapter with its
-    /// number, else add it).
+    /// `"replace,add:5,add@0,skip"` (`add@K`: a chapter with no number after
+    /// the book's chapter K, from 1, `add@0` first; `replace@K`: in place of
+    /// the book's K-th; default: what [`dry_run`](Command::<kind::Join>::dry_run)
+    /// reports).
     chapters: text "chapters";
     /// The edition of a book in several languages the chapters join.
     locale: text "locale";
@@ -391,6 +393,13 @@ options!(Join {
 });
 
 impl Command<'_, kind::Join> {
+    /// Another file whose chapters join the book (a `.postext`, a book
+    /// folder or a Markdown chapter, `.md`): the files are counted each on
+    /// its own, in the order of their names (repeats: one call per file).
+    pub fn part(self, path: impl AsRef<OsStr>) -> Self {
+        self.input(path)
+    }
+
     /// The id a clashing resource of the part takes instead of the one
     /// proposed (repeats: one call per resource).
     pub fn rename(self, from: impl Display, to: impl Display) -> Self {
@@ -551,9 +560,11 @@ impl Postext {
     }
 
     /// Join the chapters of `part` (a `.postext`, its path or bytes: a part
-    /// of the book made apart) to `book` (a folder or a `.postext`, whose
-    /// files are changed), each at its number: it replaces the book's
-    /// chapter with that number or is added at its place. The book is
+    /// of the book made apart; or a Markdown chapter's path, `.md`) to `book`
+    /// (a folder or a `.postext`, whose files are changed), each at its
+    /// number: it replaces the book's chapter with that number or is added
+    /// at its place; a chapter with no number goes where its file puts it.
+    /// [`part`](Command::<kind::Join>::part) adds more files. The book is
     /// edited in place unless [`out`](Command::out) names a new `.postext`
     /// or folder; [`dry_run`](Command::<kind::Join>::dry_run) only reports
     /// the plan.

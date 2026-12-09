@@ -241,6 +241,10 @@ def test_join_args_and_report(tmp_path: Path):
     client.join(tmp_path / "book.postext", b"PK\x03\x04", out=tmp_path / "joined.postext", chapters="skip,add")
     args = calls.calls[-1][1]
     assert args[1].endswith("part.postext") and calls.options() == {"--chapters": "skip,add", "--out": str(tmp_path / "joined.postext")}
+    # Several files, Markdown chapters among them, each counted on its own.
+    client.join(tmp_path / "book", [tmp_path / "part.postext", tmp_path / "07-dusk.md", b"PK\x03\x04"], chapters="add,add@0")
+    args = calls.calls[-1][1]
+    assert args[1:3] == [str(tmp_path / "part.postext"), str(tmp_path / "07-dusk.md")] and args[3].endswith("part-3.postext")
     r = postext.JoinReport.from_json(
         {
             "ok": True,

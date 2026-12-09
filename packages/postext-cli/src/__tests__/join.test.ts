@@ -1,4 +1,4 @@
-// `postext join <book> <part>` (#1727): a part of a book made apart joined
+// `postext join <book> <part>…` (#1727, #1923): a part of a book made apart joined
 // to it, run from the sources (or POSTEXT_BIN) on bundles written here.
 import { describe, expect, it } from 'bun:test';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -97,5 +97,40 @@ describe('postext join', () => {
     expect(readFileSync(join(dir, 'book', 'chapters', '02-dos.md'), 'utf8')).toBe('# Dos\n\nTexto.\n');
     expect(run(['join', 'book.postext', 'part.postext', '-o', 'joined.postext'], dir).code).toBe(0);
     expect(openBundleZip(new Uint8Array(readFileSync(join(dir, 'joined.postext')))).files.has('chapters/05-muneca-y-mano.md')).toBe(true);
+  }, 60_000);
+  it('reads @K for a chapter with no number', () => {
+    const proposed = [{ action: 'add' as const, number: 1, at: -1 }, { action: 'add' as const, number: 5 }];
+    expect(parseJoinChapters('add@2,add', [null, 5], proposed)).toEqual([{ action: 'add', number: 1, at: 1 }, { action: 'add', number: 5 }]);
+    expect(parseJoinChapters('add,skip', [null, 5], proposed)).toEqual([{ action: 'add', number: 1, at: -1 }, { action: 'skip', number: 5 }]);
+    expect(() => parseJoinChapters('add,add@1', [null, 5], proposed)).toThrow(/has a number/);
+  });
+
+  it('joins several files at once, Markdown chapters included, each in its place (#1923)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'postext-join-'));
+    await books(dir);
+    writeFileSync(join(dir, '00-dedicatoria.md'), 'A mis padres.\n');
+    writeFileSync(join(dir, '10-cadera.md'), '# Cadera\n\nTexto.\n');
+    writeFileSync(join(dir, 'epilogo.md'), 'Fin.\n');
+    const dry = run(['join', 'book.postext', 'part.postext', '10-cadera.md', '00-dedicatoria.md', 'epilogo.md', '--dry-run', '--json'], dir);
+    expect(dry.code).toBe(0);
+    const plan = JSON.parse(dry.stdout) as { join: { sources: string[]; choices: unknown[] } };
+    expect(plan.join.sources).toEqual(['00-dedicatoria.md', '10-cadera.md', 'epilogo.md', 'part.postext', 'part.postext']);
+    // The dedication first; the epilogue, with nothing to go by, at the end.
+    expect(plan.join.choices).toEqual([
+      { action: 'add', number: 1, at: -1 }, { action: 'add', number: 10 }, { action: 'add', number: 1, at: 2 },
+      { action: 'replace', number: 2 }, { action: 'add', number: 5 },
+    ]);
+    // The epilogue goes after "Uno" instead.
+    const r = run(['join', 'book.postext', 'part.postext', '10-cadera.md', '00-dedicatoria.md', 'epilogo.md', '--chapters', 'add,add,add@1,replace,add'], dir);
+    expect(r.code).toBe(0);
+    expect(r.stderr + r.stdout).toContain('added after "Uno"');
+    const zip = openBundleZip(new Uint8Array(readFileSync(join(dir, 'book.postext'))));
+    const manifest = JSON.parse(new TextDecoder().decode(zip.files.get('preset.json')!)) as { chapters: { title: string; file: string }[] };
+    expect(manifest.chapters.map((c) => c.file)).toEqual([
+      'chapters/00-dedicatoria.md', 'chapters/01-uno.md', 'chapters/01-epilogo.md', 'chapters/02-dos.md',
+      'chapters/05-muneca-y-mano.md', 'chapters/09-columna-lumbar.md', 'chapters/10-cadera.md',
+    ]);
+    // Chapter 10 by its place after 9: its heading needs no number.
+    expect(new TextDecoder().decode(zip.files.get('chapters/10-cadera.md')!)).toBe('# Cadera\n\nTexto.\n');
   }, 60_000);
 });

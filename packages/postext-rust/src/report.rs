@@ -416,8 +416,9 @@ detailed! {
     /// part's, the choices made, the resource clashes and any problems),
     /// then what was done.
     JoinReport {
-        /// What the command saw and chose (`book`, `part`, `choices`,
-        /// `replaces`, `clashes`, `problems`, `badNames`).
+        /// What the command saw and chose (`book`, `part`, `sources` (the
+        /// file of each chapter), `choices`, `replaces`, `clashes`,
+        /// `problems`, `badNames`).
         plan: Option<Map<String, Value>> = |r| object(r.get("join")),
         /// The chapters added (`title`, `file`, `number`).
         added: Vec<Map<String, Value>> = |r| objects(r.get("added")),
