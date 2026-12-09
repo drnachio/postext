@@ -452,7 +452,7 @@ const joined = await joinBundleFiles(book, part, { renames: { 'fig-1-1': 'fig-9-
 const bytes = zipBundle(Object.fromEntries(joined.files));
 ```
 
-`choices`（取り込む側の章ごとに1つの`{ action: 'add' | 'replace' | 'skip', number }`）と`renames`で提案を変え、`locale`で多言語の本の言語版を選びます。成り立たない指定や名前は例外を投げます。`inspectBundleJoin`は、それを先に`problems`と`badNames`として挙げます。本のマニフェストは書き直さずに編集するので、結合で触れない部分はバイト単位で元のままです。規則はSandboxと同じです。章は`chapterNumbers(chapters, config, start)`で、組版と同じように数えます。リソースの名前を変えるのは、本が自分のリソース（章、本のデザイン、別のリソースで使うもの）を使い続ける場合だけで、取り込むフォントファミリーは本にないものだけです。本を独自のレコードで保持するホストは、`planPartJoin(book, part, choices, renames)`から同じ計画をデータで受け取れます。手順、名前を変えたリソース、フォントが含まれ、ファイルには手を付けません。
+`choices`（取り込む側の章ごとに1つの`{ action: 'add' | 'replace' | 'skip', number }`）と`renames`で提案を変え、`locale`で多言語の本の言語版を選びます。成り立たない指定や名前は例外を投げます。`inspectBundleJoin`は、それを先に`problems`と`badNames`として挙げます。本のマニフェストは書き直さずに編集するので、結合で触れない部分はバイト単位で元のままです。規則はSandboxと同じです。章は`chapterNumbers(chapters, config, start)`で、組版と同じように数えます。リソースの名前を変えるのは、本が自分のリソース（章、本のデザイン、別のリソースで使うもの）を使い続ける場合だけで、取り込むフォントファミリーは本にないものだけです。本を独自のレコードで保持するホストは、`planPartJoin(book, part, choices, renames)`から同じ計画をデータで受け取れます。手順、名前を変えたリソース、フォントが含まれ、ファイルには手を付けません。番号のない章（表紙、序文、参考文献）は既定では取り込みません。Sandboxの**章を読み込む**が使う`proposeChoices(book, part, { placeUnnumbered: true })`は、そうした章を`at`で配置します。その位置にある番号のない本の章を置き換えるか、その章の後に入れます（`-1`：先頭）。本の最後の番号より後の番号を持つ新しい章は、後付けの前に入ります（postext 1.115以降）。複数のファイルから集めたパートは、各章の番号を`numbers`で、番号のない各章の位置を`places`で渡します。
 
 ### 低レベルAPI
 
