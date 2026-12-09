@@ -321,6 +321,10 @@ options of a row) goes to that line with it.
 - Spaces typed before a break hang past the line, as at a paragraph's end,
   so the line does not wrap at them. In a pair a box draws they go with the
   break, as in a title.
+- A break at the edge of a pair's side, next to the arrow or at the item's
+  start, stays with its side: one that opens a side leaves an empty line
+  before its words, and one that ends the left side an empty line after them,
+  each with its caret.
 - In pairs set in rows of text (`match.look: 'letters'`, on a horizontal
   page), the words after a break in a right side begin the next line at the
   right column. A break at the side's end opens its empty line at the row's

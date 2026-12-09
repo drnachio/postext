@@ -127,12 +127,13 @@ export function styledRun(run: Run, style: Partial<Pick<InlineSpan, 'bold' | 'it
   return { ...run, spans: run.spans.map((s) => ({ ...s, ...style })) };
 }
 
-/** The run with the white space at its ends taken off. */
-export function trimRun(run: Run): Run {
+/** The run with the white space at its ends taken off. `keep`: the ends
+ *  where a forced break stays, with what is past it (#1877). */
+export function trimRun(run: Run, keep: { start?: boolean; end?: boolean } = {}): Run {
   let a = 0;
   let b = run.text.length;
-  while (a < b && /\s/u.test(run.text[a]!)) a++;
-  while (b > a && /\s/u.test(run.text[b - 1]!)) b--;
+  while (a < b && /\s/u.test(run.text[a]!) && !(keep.start && run.text[a] === BREAK_PLACEHOLDER)) a++;
+  while (b > a && /\s/u.test(run.text[b - 1]!) && !(keep.end && run.text[b - 1] === BREAK_PLACEHOLDER)) b--;
   return a === 0 && b === run.text.length ? run : sliceRun(run, a, b);
 }
 

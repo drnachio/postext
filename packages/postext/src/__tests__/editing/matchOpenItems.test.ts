@@ -201,6 +201,83 @@ describe.each(Object.keys(MODES) as Mode[])('a new item of a matching list in a 
   });
 });
 
+// A forced break at a side's edge, next to the arrow or at the item's
+// start, opens its line too: before a side's words (an empty line, then
+// the words), or after them (the words, then an empty line), each with its
+// caret, as in a paragraph. The separator and the trimming of a side leave
+// the break with its side.
+describe.each(Object.keys(MODES) as Mode[])('a forced break at the edge of a pair\'s side in a %s book (#1877)', (mode) => {
+  const config = MODES[mode];
+  /** The item as written, with `\\ ` at the edge. */
+  const EDGES: Record<string, string> = {
+    rightStart: '- EPUB -> \\\\ An e-reader',
+    leftEnd: '- EPUB\\\\  -> An e-reader',
+    leftEndSpaced: '- EPUB \\\\ -> An e-reader',
+    leftStart: '- \\\\ EPUB -> An e-reader',
+  };
+
+  describe.each([['drawn', false], ['in rows', true]] as const)('%s', (_look, rows) => {
+    const base = exercise(rows);
+
+    describe.each(Object.entries(EDGES))('%s', (_name, item) => {
+      const markdown = base.replace('- EPUB -> An e-reader', item);
+      const at = markdown.indexOf('\\\\');
+      const after = at + 3;
+      const doc = buildWith(markdown, config);
+      const opts = { affinity: 'downstream' as const };
+
+      it('opens a line: the caret after the break stands on a later line than the caret before it', () => {
+        const before = caretRect(doc, at, opts);
+        const opened = caretRect(doc, after, opts);
+        expect(before).not.toBeNull();
+        expect(opened).not.toBeNull();
+        expect(below(before!, opened!, mode), `${JSON.stringify(before)} → ${JSON.stringify(opened)}`).toBe(true);
+      });
+
+      if (_name === 'rightStart' || _name === 'leftStart') {
+        it('sets the side\'s words on the line it opens, the caret before the break on the line before', () => {
+          // The first letter after the break, and the one after it.
+          const word = markdown.slice(after).search(/\S/) + after;
+          const first = caretRect(doc, word, opts)!;
+          const next = caretRect(doc, word + 1, opts)!;
+          expect(across(first, mode)).toBeCloseTo(across(next, mode), 6);
+          expect(below(caretRect(doc, at, opts)!, first, mode)).toBe(true);
+        });
+      } else {
+        it('keeps the side\'s last letter on the line the break ends', () => {
+          const last = caretRect(doc, markdown.indexOf('EPUB') + 3, opts)!;
+          expect(across(caretRect(doc, at, opts)!, mode)).toBeCloseTo(across(last, mode), 6);
+        });
+      }
+
+      it('is laid out ahead as the build lays it out', () => {
+        const plain = base;
+        const start = plain.indexOf('- EPUB -> An e-reader');
+        const ahead = createLayoutAhead({ content: { editing: true }, config, budget: 1e6 });
+        let text = plain;
+        let shown = buildWith(text, config);
+        ahead.edit(shown, text, { start, end: start, text: '' });
+        // The keys that write the item as it is here, and back.
+        const key = { start, end: start + '- EPUB -> An e-reader'.length, text: item };
+        for (const k of [key, { start, end: start + item.length, text: '- EPUB -> An e-reader' }]) {
+          const result = ahead.edit(shown, text, k);
+          expect(result.refused, JSON.stringify(k)).toBeUndefined();
+          text = result.markdown!;
+          shown = result.document!;
+          const built = buildWith(text, config);
+          expect(JSON.stringify(shown.pages), JSON.stringify(k)).toBe(JSON.stringify(built.pages));
+        }
+        expect(text).toBe(plain);
+      });
+
+      it('is printed as before: the break opens no line', () => {
+        const lines = (d: VDTDocument) => d.blocks.flatMap((b) => b.lines).length;
+        expect(lines(buildWith(markdown, config, false))).toBe(lines(buildWith(base, config, false)));
+      });
+    });
+  });
+});
+
 describe('the rows of a matching list in the editing layout (#1877)', () => {
   const rowsOf = (doc: VDTDocument): string[] => doc.blocks.filter((b) => b.paragraphStyleId?.endsWith('-pairs')).flatMap((b) => b.lines.map((l) => l.text));
 

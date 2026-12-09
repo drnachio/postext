@@ -997,7 +997,7 @@ class Emitter {
       const p = lefts[i];
       if (p) {
         const pos = posOf.get(pairs.indexOf(p))!;
-        parts.push(textRun(`${this.item(i + 1)} `, this.at), this.sideText(this.gapsOf(p.left), false), textRun(' ', this.at));
+        parts.push(textRun(`${this.item(i + 1)} `, this.at), this.sideText(this.gapsOf(p.left), false), textRun(' ', p.left.breakEnd ?? this.at));
         parts.push(chipRun(this.answered(i === 0) ? this.ids.blankAnswer : this.ids.blank, textRun(this.bareLabel(pos) || this.num(pos + 1), this.at), this.at, {
           widthText: '\u2003\u2003', ...(this.answered(i === 0) ? {} : { blank: true as const, blankLabel: this.book.words.blank }), ...this.hit(`p${i + 1}`, i === 0),
         }));
