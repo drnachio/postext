@@ -23,6 +23,11 @@ export interface PartChoice {
   /** The chapter's number in the book: where it is added, or which of the
    *  book's chapters it replaces. */
   number: number;
+  /** For a chapter with no number (a cover, a prologue, a bibliography),
+   *  which no number can place: the book's chapter it replaces, or the one
+   *  it is added after (-1: before the first), by position. Left out, such
+   *  a chapter is placed by `number` as before. */
+  at?: number;
 }
 
 /** One side of a join: the book, or the part joined to it. */
@@ -32,6 +37,14 @@ export interface JoinSide<R extends ResourceRefFields = Resource> {
   config: PostextConfig;
   /** The bundle's `start.headings`, for one that holds part of a longer book. */
   start?: Partial<HeadingCounters>;
+  /** Each chapter's number, for a part gathered from several files, each
+   *  counted on its own (null: no number). Left out, the chapters are
+   *  counted in a row from `start`. */
+  numbers?: readonly (number | null)[];
+  /** Where each chapter with no number goes, for a part gathered from
+   *  several files, each placed on its own (see {@link partPlaces}; null:
+   *  nothing to go by, at the end). Left out, the part's own order says. */
+  places?: readonly (PartPlace | null)[];
 }
 
 export interface PartChapterInfo {
@@ -54,15 +67,22 @@ export type PartProblem =
   | 'badNumber'
   /** A replace by a chapter with no numbered heading: the chapters after
    *  it would lose a number. */
-  | 'unnumbered';
+  | 'unnumbered'
+  /** Two chapters put in place of the same chapter of the book. */
+  | 'samePlace';
 
 /** The resource ids a join can give: the forms every reference reads bare
  *  (`:ref{#id}`, `art=id`). */
 const RESOURCE_ID_RE = /^[\p{L}\p{N}_][\p{L}\p{N}_.:-]*$/u;
 
+/** The numbers a side counts its chapters by (null: no number). */
+function sideNumbers(side: Pick<JoinSide<ResourceRefFields>, 'chapters' | 'config' | 'start' | 'numbers'>): (number | null)[] {
+  return side.numbers ? side.chapters.map((_, i) => side.numbers![i] ?? null) : chapterNumbers(side.chapters, side.config, side.start);
+}
+
 /** The numbers the book counts its chapters by (null: no number). */
-export function bookNumbers(book: Pick<JoinSide<ResourceRefFields>, 'chapters' | 'config' | 'start'>): (number | null)[] {
-  return chapterNumbers(book.chapters, book.config, book.start);
+export function bookNumbers(book: Pick<JoinSide<ResourceRefFields>, 'chapters' | 'config' | 'start' | 'numbers'>): (number | null)[] {
+  return sideNumbers(book);
 }
 
 /** The ids of the part's resources that `ids` bring with them: the ones
@@ -85,7 +105,7 @@ function withNamedResources<R extends ResourceRefFields>(ids: Iterable<string>, 
 
 /** The part's chapters, with their numbers and the resources they use. */
 export function partChapters<R extends ResourceRefFields>(part: JoinSide<R>): PartChapterInfo[] {
-  const numbers = chapterNumbers(part.chapters, part.config, part.start);
+  const numbers = sideNumbers(part);
   const ids = part.resources.map((r) => r.id);
   return part.chapters.map((c, index) => {
     const used = withNamedResources(resourcesNamedIn(c.markdown, ids), part.resources);
@@ -93,19 +113,99 @@ export function partChapters<R extends ResourceRefFields>(part: JoinSide<R>): Pa
   });
 }
 
+export interface ProposeOptions {
+  /** Place the chapters with no number too (`at`), instead of leaving them
+   *  out: in place of the book's unnumbered chapter of the same title, else
+   *  where their place in the part says (see {@link proposedPlace}). */
+  placeUnnumbered?: boolean;
+}
+
+/** A title compared loosely: case, accents and spacing aside. */
+function titleKey(title: string): string {
+  return title.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/** Where a chapter that belongs after chapter `n` goes among chapters
+ *  counted by `numbers`: before the first chapter whose file number is above
+ *  `n` (after chapter `n` and the unnumbered chapters that follow it, where
+ *  files named `NN-…` sort). Past the last numbered chapter it goes right
+ *  after it, before the back matter (a bibliography, an index). */
+function placeAfter(numbers: readonly (number | null)[], n: number): number {
+  const next = chapterFileNumbers(numbers).findIndex((f) => f > n);
+  if (next >= 0) return next;
+  for (let i = numbers.length - 1; i >= 0; i--) if (numbers[i] !== null) return i + 1;
+  return numbers.length;
+}
+
+/** Where in the part's book a chapter with no number belongs. */
+export interface PartPlace {
+  /** The number it goes after, or, with `before`, the one it opens. */
+  number: number;
+  before?: boolean;
+}
+
+/** The book's chapter a chapter with no number is added after (-1: before
+ *  the first): after chapter `place.number` (0: the front matter), or right
+ *  before it with `place.before`. With no place to go by, at the end. */
+export function proposedPlace(book: JoinSide<ResourceRefFields>, place: PartPlace | null): number {
+  if (place === null) return book.chapters.length - 1;
+  const numbers = bookNumbers(book);
+  const own = place.before ? numbers.indexOf(place.number) : -1;
+  return (own >= 0 ? own : place.before ? placeAfter(numbers, place.number - 1) : placeAfter(numbers, place.number)) - 1;
+}
+
+/** Where each chapter of the part with no number belongs: as `places`
+ *  says, else after the numbered chapter before it in the part (or the
+ *  part's `start`), else before the next numbered one. Null for a numbered
+ *  chapter, and when the part numbers nothing to go by. */
+export function partPlaces(part: JoinSide<ResourceRefFields>): (PartPlace | null)[] {
+  const numbers = sideNumbers(part);
+  if (part.places) return numbers.map((n, i) => (n === null ? part.places![i] ?? null : null));
+  let last: number | null = part.start?.h1 ?? null;
+  const out = numbers.map((n): PartPlace | null => {
+    if (n !== null) {
+      last = n;
+      return null;
+    }
+    return last === null ? null : { number: last };
+  });
+  // A chapter before the part's first numbered one opens it.
+  let next: number | null = null;
+  for (let i = out.length - 1; i >= 0; i--) {
+    if (numbers[i] !== null) next = numbers[i]!;
+    else if (out[i] === null && next !== null) out[i] = { number: next, before: true };
+  }
+  return out;
+}
+
 /** What is proposed for each chapter of the part: to take the place of the
  *  book's chapter with its number when the book has one, else to be added
- *  at its place. A chapter with no number is left out. */
-export function proposeChoices(book: JoinSide<ResourceRefFields>, part: JoinSide<ResourceRefFields>): PartChoice[] {
-  const numbers = new Set(bookNumbers(book).filter((n): n is number => n !== null));
-  return partChapters(part).map((c) => (c.number === null
-    ? { action: 'skip', number: 1 }
-    : { action: numbers.has(c.number) ? 'replace' : 'add', number: c.number }));
+ *  at its place. A chapter with no number is left out, unless
+ *  `placeUnnumbered` says to place it. */
+export function proposeChoices(book: JoinSide<ResourceRefFields>, part: JoinSide<ResourceRefFields>, options: ProposeOptions = {}): PartChoice[] {
+  const bookOwn = bookNumbers(book);
+  const numbers = new Set(bookOwn.filter((n): n is number => n !== null));
+  const places = options.placeUnnumbered ? partPlaces(part) : [];
+  const taken = new Set<number>();
+  return partChapters(part).map((c, i) => {
+    if (c.number !== null) return { action: numbers.has(c.number) ? 'replace' : 'add', number: c.number };
+    if (!options.placeUnnumbered) return { action: 'skip', number: 1 };
+    const key = titleKey(c.title);
+    const same = book.chapters.findIndex((b, k) => bookOwn[k] === null && !taken.has(k) && key !== '' && titleKey(b.title) === key);
+    const number = Math.max(1, places[i]?.number ?? 1);
+    if (same >= 0) {
+      taken.add(same);
+      return { action: 'replace', number, at: same };
+    }
+    return { action: 'add', number, at: proposedPlace(book, places[i] ?? null) };
+  });
 }
 
 /** The book's chapter a choice replaces (its position), or -1. */
 export function replacedChapter(book: JoinSide<ResourceRefFields>, choice: PartChoice): number {
-  return choice.action === 'replace' ? bookNumbers(book).indexOf(choice.number) : -1;
+  if (choice.action !== 'replace') return -1;
+  if (choice.at !== undefined) return choice.at;
+  return bookNumbers(book).indexOf(choice.number);
 }
 
 /** What is wrong with the choices (by the part's chapter, from 0), or an
@@ -113,11 +213,23 @@ export function replacedChapter(book: JoinSide<ResourceRefFields>, choice: PartC
 export function choiceProblems(book: JoinSide<ResourceRefFields>, part: JoinSide<ResourceRefFields>, choices: readonly PartChoice[]): { chapter: number; problem: PartProblem }[] {
   const problems: { chapter: number; problem: PartProblem }[] = [];
   const numbers = new Set(bookNumbers(book).filter((n): n is number => n !== null));
-  const own = chapterNumbers(part.chapters, part.config, part.start);
+  const own = sideNumbers(part);
+  const bookOwn = bookNumbers(book);
   const seen = new Set<number>();
+  const seenAt = new Set<number>();
   choices.forEach((c, i) => {
     if (c.action === 'skip') return;
     let problem: PartProblem | undefined;
+    if (own[i] === null && c.at !== undefined) {
+      // Placed by position: in place of an unnumbered chapter of the book, or after one.
+      const at = c.at;
+      if (!Number.isInteger(at) || at < (c.action === 'add' ? -1 : 0) || at >= book.chapters.length) problem = 'noSuchChapter';
+      else if (c.action === 'replace' && bookOwn[at] !== null) problem = 'unnumbered';
+      else if (c.action === 'replace' && seenAt.has(at)) problem = 'samePlace';
+      if (c.action === 'replace' && Number.isInteger(at)) seenAt.add(at);
+      if (problem) problems.push({ chapter: i, problem });
+      return;
+    }
     if (!Number.isInteger(c.number) || c.number < 1) problem = 'badNumber';
     else if (seen.has(c.number)) problem = 'sameNumber';
     else if (c.action === 'replace' && !numbers.has(c.number)) problem = 'noSuchChapter';
@@ -272,12 +384,19 @@ export function planPartJoin<R extends ResourceRefFields>(
 
   // The steps, in the order of the numbers: an added chapter goes before the
   // first chapter numbered above it (a chapter with no number counts as the
-  // one before it), counting those added already.
+  // one before it), or past the last numbered one before the back matter,
+  // counting those added already.
   const numbers = bookNumbers(book);
-  const order = choices.map((c, i) => ({ c, i })).filter(({ c }) => c.action !== 'skip').sort((a, b) => a.c.number - b.c.number);
+  const own = sideNumbers(part);
+  // The chapters placed by position (no number: see PartChoice.at) go once
+  // the numbered ones are in, in the part's order.
+  const placed = (c: PartChoice, i: number) => own[i] === null && c.at !== undefined;
+  const chosen = choices.map((c, i) => ({ c, i })).filter(({ c }) => c.action !== 'skip');
+  const order = chosen.filter(({ c, i }) => !placed(c, i)).sort((a, b) => a.c.number - b.c.number);
   // The book as it will be: each entry the number it is counted by (null:
-  // none) and, for a chapter of the part, which one.
-  const book2: { number: number | null; part?: number; orig?: number }[] = numbers.map((number, orig) => ({ number, orig }));
+  // none), for a chapter of the part which one, and for one placed after a
+  // chapter of the book, which.
+  const book2: { number: number | null; part?: number; orig?: number; after?: number }[] = numbers.map((number, orig) => ({ number, orig }));
   const steps: PartStep[] = [];
   for (const { c, i } of order) {
     const title = part.chapters[i]!.title;
@@ -286,11 +405,22 @@ export function planPartJoin<R extends ResourceRefFields>(
       book2[book2.findIndex((b) => b.orig === at)] = { number: c.number, part: i, orig: at };
       steps.push({ kind: 'replace', at, part: i, title, markdown: texts[i]!, number: c.number });
     } else {
-      const own = chapterNumbers([part.chapters[i]!], part.config)[0];
-      const fileNumbers = chapterFileNumbers(book2.map((b) => b.number));
-      let index = fileNumbers.findIndex((n) => n > c.number);
-      if (index < 0) index = book2.length;
-      book2.splice(index, 0, { number: own === null ? null : c.number, part: i });
+      const index = placeAfter(book2.map((b) => b.number), c.number);
+      book2.splice(index, 0, { number: own[i] === null ? null : c.number, part: i });
+      steps.push({ kind: 'add', index, part: i, title, markdown: texts[i]!, number: c.number });
+    }
+  }
+  for (const { c, i } of chosen.filter(({ c, i }) => placed(c, i))) {
+    const title = part.chapters[i]!.title;
+    const at = c.at!;
+    if (c.action === 'replace') {
+      book2[book2.findIndex((b) => b.orig === at)] = { number: null, part: i, orig: at };
+      steps.push({ kind: 'replace', at, part: i, title, markdown: texts[i]!, number: c.number });
+    } else {
+      // Right after its chapter, and after the part's chapters placed there before it.
+      let index = at < 0 ? 0 : book2.findIndex((b) => b.orig === at) + 1;
+      while (index < book2.length && book2[index]!.after === at) index++;
+      book2.splice(index, 0, { number: null, part: i, after: at });
       steps.push({ kind: 'add', index, part: i, title, markdown: texts[i]!, number: c.number });
     }
   }
@@ -304,18 +434,19 @@ export function planPartJoin<R extends ResourceRefFields>(
     counter = entry.number;
   }
   for (const step of steps) {
+    if (own[step.part] === null) continue;
     const needs = natural.get(step.part) !== step.number || hasStartAt(step.markdown, part.config);
     if (needs) step.markdown = withChapterNumber(step.markdown, step.number, part.config);
   }
 
   // The fonts: the part's families the book has no family of that name for.
-  const own = book.config.customFonts ?? [];
-  const missing = (part.config.customFonts ?? []).filter((f) => !own.some((o) => o.name.toLowerCase() === f.name.toLowerCase()));
+  const bookFonts = book.config.customFonts ?? [];
+  const missing = (part.config.customFonts ?? []).filter((f) => !bookFonts.some((o) => o.name.toLowerCase() === f.name.toLowerCase()));
   return {
     steps,
     resources,
     renamed,
-    ...(missing.length > 0 ? { customFonts: [...own, ...missing] } : {}),
+    ...(missing.length > 0 ? { customFonts: [...bookFonts, ...missing] } : {}),
     fontsAdded: missing.map((f) => f.name),
   };
 }

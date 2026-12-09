@@ -53,6 +53,7 @@ const PROBLEMS: Record<PartProblem, string> = {
   sameNumber: 'the number is taken (by the book or another chapter of the part): replace that chapter, or choose another number',
   badNumber: 'the number must be 1 or more',
   unnumbered: 'it has no numbered heading, so the chapters after the one it replaces would lose a number: add it instead',
+  samePlace: 'another chapter of the part takes the place of that chapter',
 };
 
 function printPlan(seen: BundleJoinInspection, info: (line: string) => void): void {

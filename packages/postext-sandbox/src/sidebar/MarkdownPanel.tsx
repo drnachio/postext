@@ -16,7 +16,7 @@ import { WordExportDialog } from '../word/WordExportDialog.js';
 import { IdmlExportDialog } from '../idml/IdmlExportDialog.js';
 import { WordEditsDialog, type WordEditsFile } from '../word/WordEditsDialog.js';
 import { isWordExport } from '../word/wordEdits.js';
-import { PartImportDialog, type PartImportFile } from '../presets/PartImportDialog.js';
+import { PART_IMPORT_ACCEPT, PartImportDialog, pickedFiles, type PartImportFile } from '../presets/PartImportDialog.js';
 
 interface MarkdownPanelProps {
   isDark?: boolean;
@@ -29,7 +29,7 @@ export function MarkdownPanel({ isDark }: MarkdownPanelProps) {
   const importRef = useRef<HTMLInputElement>(null);
   const wordRef = useRef<HTMLInputElement>(null);
   const partRef = useRef<HTMLInputElement>(null);
-  const [partFile, setPartFile] = useState<PartImportFile | null>(null);
+  const [partFiles, setPartFiles] = useState<PartImportFile[] | null>(null);
   const [wordFile, setWordFile] = useState<WordImportFile | null>(null);
   const [wordEdits, setWordEdits] = useState<WordEditsFile | null>(null);
   const [wordExportOpen, setWordExportOpen] = useState(false);
@@ -79,13 +79,13 @@ export function MarkdownPanel({ isDark }: MarkdownPanelProps) {
     }
   };
 
-  // Chapters of another .postext (a part of this book made apart) open the
-  // dialog that says where each one goes; nothing changes until its button.
+  // Chapters of other files (a .postext with a part of this book made apart,
+  // loose Markdown chapters) open the dialog that says where each one goes;
+  // nothing changes until its button.
   const handlePartImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const files = await pickedFiles(e.target.files);
     e.target.value = '';
-    if (!file) return;
-    setPartFile({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) });
+    if (files.length > 0) setPartFiles(files);
   };
 
   const exportName = () => {
@@ -157,7 +157,8 @@ export function MarkdownPanel({ isDark }: MarkdownPanelProps) {
             <input
               ref={partRef}
               type="file"
-              accept=".postext,application/zip"
+              accept={PART_IMPORT_ACCEPT}
+              multiple
               onChange={(e) => void handlePartImport(e)}
               className="hidden"
               aria-hidden="true"
@@ -185,7 +186,7 @@ export function MarkdownPanel({ isDark }: MarkdownPanelProps) {
       </div>
       <WordImportDialog file={wordFile} onClose={() => setWordFile(null)} />
       <WordEditsDialog file={wordEdits} onClose={() => setWordEdits(null)} />
-      <PartImportDialog file={partFile} onClose={() => setPartFile(null)} />
+      <PartImportDialog files={partFiles} onClose={() => setPartFiles(null)} />
       <WordExportDialog open={wordExportOpen} onClose={() => setWordExportOpen(false)} bookTitle={bookTitle} />
       <IdmlExportDialog open={idmlExportOpen} onClose={() => setIdmlExportOpen(false)} bookTitle={bookTitle} />
     </div>

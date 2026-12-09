@@ -1,6 +1,6 @@
 'use client';
 
-import { Copy, Download, Pencil, RotateCcw } from 'lucide-react';
+import { BookPlus, Copy, Download, Pencil, RotateCcw } from 'lucide-react';
 import { useRef, useState } from 'react';
 import {
   useBookContent,
@@ -15,6 +15,7 @@ import { AddChapterButton, ChapterList } from './chapters/ChapterList.js';
 import { presetLocales } from '../presets/locale.js';
 import { LocaleTag } from './LocaleTag.js';
 import { RowActionsMenu } from './RowActionsMenu.js';
+import { PART_IMPORT_ACCEPT, PartImportDialog, pickedFiles, type PartImportFile } from '../presets/PartImportDialog.js';
 
 /** The Chapters panel: the book on screen — its name and kind (your book,
  *  or a sample book in a language, edited or not) and the actions on it —
@@ -51,6 +52,16 @@ export function ChaptersPanel() {
     setRenaming(false);
     const next = draft.trim();
     if (commit && project && next && next !== project.name) void rename(project.id, next);
+  };
+
+  // Chapters from other files (.postext books, Markdown chapters), each put
+  // in its place: the dialog proposes where, and nothing changes until its button.
+  const importRef = useRef<HTMLInputElement>(null);
+  const [importFiles, setImportFiles] = useState<PartImportFile[] | null>(null);
+  const pickImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = await pickedFiles(e.target.files);
+    e.target.value = '';
+    if (files.length > 0) setImportFiles(files);
   };
 
   const makeCopy = () => {
@@ -119,6 +130,7 @@ export function ChaptersPanel() {
           {(askRestore) => (
             <>
               {project && <MenuItem icon={<Pencil size={13} />} disabled={renaming} onClick={startRename}>{labels.projectRename}</MenuItem>}
+              <MenuItem icon={<BookPlus size={13} />} onClick={() => importRef.current?.click()}>{labels.chapterImport}</MenuItem>
               <MenuItem icon={<Copy size={13} />} onClick={makeCopy}>{project ? labels.projectDuplicate : labels.presetDuplicate}</MenuItem>
               <MenuItem icon={<Download size={13} />} onClick={download}>{labels.projectExport}</MenuItem>
               {!project && edited && preset?.available !== false && (
@@ -132,6 +144,8 @@ export function ChaptersPanel() {
         </RowActionsMenu>
       </div>
       <ChapterList />
+      <input ref={importRef} type="file" accept={PART_IMPORT_ACCEPT} multiple onChange={(e) => void pickImport(e)} className="hidden" aria-hidden="true" tabIndex={-1} />
+      <PartImportDialog files={importFiles} onClose={() => setImportFiles(null)} />
     </div>
   );
 }

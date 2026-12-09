@@ -14,6 +14,7 @@ const PROBLEM_TEXT: Record<PartProblem, string> = {
   sameNumber: 'its number is taken (by the book or another chapter of the file): replace it, or choose another',
   badNumber: 'the number must be 1 or more',
   unnumbered: 'it has no numbered heading, so the chapters after the one it replaces would lose a number: add it instead',
+  samePlace: 'another chapter of the part takes the place of that chapter',
 };
 
 export function partTools(host: SandboxToolHost): WebMcpTool[] {
