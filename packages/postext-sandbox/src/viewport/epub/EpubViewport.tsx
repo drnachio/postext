@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import type { PostextConfig, Resource, VDTDocument } from 'postext';
-import { renderToEpub, type EpubLayout, type RenderToEpubOptions } from 'postext-epub';
+import { renderToEpub, type EpubLayout, type EpubWeightReport, type RenderToEpubOptions } from 'postext-epub';
 import { createEpubWorker, EpubWorkerError, type EpubWorkerHandle } from 'postext-epub/worker';
 import { useBookPlan, useSandboxSelector, useSandboxStateGetter } from '../../context/SandboxContext.js';
 import { layOutBookPrint } from '../../book/printChain.js';
@@ -69,6 +69,7 @@ export function EpubViewport() {
   const [progress, setProgress] = useState<EpubGenerationProgress | null>(null);
   const [dirty, setDirty] = useState(false);
   const [notices, setNotices] = useState<EpubNotice[]>([]);
+  const [report, setReport] = useState<EpubWeightReport | null>(null);
   const [position, setPosition] = useState<EpubReaderPosition | null>(null);
   const [fontScale, setFontScale] = useState(1);
   const readerRef = useRef<EpubReaderHandle | null>(null);
@@ -145,8 +146,10 @@ export function EpubViewport() {
       const { fonts, cover } = written;
       signal.throwIfAborted();
 
+      let weight: EpubWeightReport | null = null;
       const options: RenderToEpubOptions = {
         ...written,
+        onReport: (r) => { weight = r; },
         onProgress: (p) => setProgress({ phase: p.phase, done: p.done, total: p.total }),
         signal,
       };
@@ -175,6 +178,7 @@ export function EpubViewport() {
       total.end({ kb: Math.round(bytes.byteLength / 1024), chapters: docs.length });
       setGenerated({ bytes, layout: snapshotLayout, title: metadata.title });
       setNotices(found);
+      setReport(weight);
       renderedRef.current = snapshot;
       setDirty(false);
     } catch (err) {
@@ -184,6 +188,7 @@ export function EpubViewport() {
       setError(err instanceof Error ? err.message : String(err));
       setGenerated(null);
       setNotices([]);
+      setReport(null);
       failedRef.current = true;
     } finally {
       if (abortRef.current === controller) {
@@ -265,6 +270,19 @@ export function EpubViewport() {
       progress: generating ? progressFraction(progress).fraction : null,
       phase: generating ? progress?.phase ?? null : null,
       fileSize: generated?.bytes.byteLength ?? null,
+      weight: report && !generating
+        ? {
+            megabytes: Math.round(report.delivery.megabytes * 100) / 100,
+            pictures: report.byKind.image,
+            fonts: report.byKind.font,
+            savedBytes: report.images.savedBytes,
+            marketplace: report.delivery.marketplace,
+            currency: report.delivery.currency,
+            fee: report.delivery.fee,
+            royalties: report.delivery.rows.map((r) => ({ listPrice: r.listPrice, royalty: r.royalty })),
+            heaviest: report.heaviest.slice(0, 5).map((f) => ({ path: f.path, bytes: f.bytes })),
+          }
+        : null,
       ...(generated && position
         ? {
             position: position.position,
@@ -322,6 +340,7 @@ export function EpubViewport() {
         position={generated ? position : null}
         fontScale={fontScale}
         notices={notices}
+        report={generating || effectiveConfig.epubGeneration?.delivery?.report === false ? null : report}
         onRegenerate={regenerate}
         onTogglePin={shell.togglePin}
         onDownload={handleDownload}

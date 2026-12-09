@@ -26,7 +26,9 @@ const noticeKey = (n: EpubNotice): string =>
         : n.kind === 'svgFontUnavailable' ? `svgfont:${n.fileId}:${n.family}:${n.weight}:${n.style}`
           : n.kind === 'svgFontsTooLarge' ? `svgsize:${n.fileId}`
             : n.kind === 'fontStoodIn' ? `stood:${n.family}`
-              : `withheld:${n.family}`;
+              : n.kind === 'imagesNotOptimized' ? 'images'
+                : n.kind === 'epubWeight' ? 'weight'
+                  : `withheld:${n.family}`;
 
 /** The warnings of one generation, each said once; a family left out is
  *  not said again for each face it lacks. */
@@ -81,6 +83,10 @@ export async function epubWriterOptions(input: EpubWriteInput): Promise<{ option
       resourceBytes: epubResourceBytes(),
       svgFonts: epubSvgFonts(),
       ...(cover ? { cover } : {}),
+      // The live settings, not the laid-out documents' copy: the layout
+      // key leaves them out, so a cached layout may carry older ones.
+      ...(config.epubGeneration?.images ? { images: config.epubGeneration.images } : {}),
+      delivery: config.epubGeneration?.delivery ?? {},
       onWarning: note,
     },
   };

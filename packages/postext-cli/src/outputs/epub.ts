@@ -3,16 +3,17 @@
 // first chapter's front matter, as in the Sandbox.
 
 import { readFileSync } from 'node:fs';
-import { applySingleInkToSvg, fontNoteWarning, redistributableFaces, screenSvgColors } from 'postext';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { applySingleInkToSvg, fontNoteWarning, KDP_MARKETPLACES, redistributableFaces, screenSvgColors, type EpubDeliveryConfig, type EpubImagesConfig, type KdpMarketplace } from 'postext';
 import { diagramInkHex, mimeForFile } from 'postext/bundle';
-import { renderToEpub, type EpubCover, type EpubFontFile, type EpubWarning, type RenderToEpubOptions } from 'postext-epub';
+import { renderToEpub, type EpubCover, type EpubFontFile, type EpubImageEncoder, type EpubWarning, type EpubWeightReport, type RenderToEpubOptions } from 'postext-epub';
 import { epubMetadataOf } from '../../../postext-sandbox/src/epub/metadata';
-import { Options } from '../args';
+import { Options, UsageError } from '../args';
 import type { FontSet } from '../fonts';
 import type { Book } from '../input';
 import { byteLength, writeOut } from '../io';
 import type { Layout } from '../layout';
-import { Reporter } from '../log';
+import { formatBytes, Reporter, style } from '../log';
 import { encode } from './images';
 import { layOutCover, paintCover } from './printCover';
 
@@ -79,7 +80,82 @@ function epubWarningMessage(w: EpubWarning): string {
       return `"${w.family}" is not redistributable and was left out${w.fileId ? ` of picture ${w.fileId}` : ''}; readers fall back`;
     case 'unsupported':
       return w.detail;
+    case 'imagesNotOptimized':
+      return 'pictures were to be made lighter, but there is no picture encoder: they went in as they are';
+    case 'epubWeight':
+      return `the EPUB weighs ${w.megabytes.toFixed(2)} MB, over the ${w.limit} MB set in epubGeneration.delivery.warnAboveMb`;
   }
+}
+
+/** Pictures decoded, scaled and encoded on Skia, as the browser does on
+ *  a canvas (#1882). `auto` writes JPEG, or PNG when a pixel is not
+ *  opaque. */
+export const skiaImageEncoder: EpubImageEncoder = async (picture, request) => {
+  const image = await loadImage(Buffer.from(picture.bytes));
+  const long = Math.max(image.width, image.height);
+  const scale = request.maxLongSide > 0 && long > request.maxLongSide ? request.maxLongSide / long : 1;
+  const width = Math.max(1, Math.round(image.width * scale));
+  const height = Math.max(1, Math.round(image.height * scale));
+  const canvas = createCanvas(width, height);
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, width, height);
+  let to = request.to;
+  if (to === 'auto') {
+    const data = ctx.getImageData(0, 0, width, height).data;
+    let alpha = false;
+    for (let i = 3; i < data.length && !alpha; i += 4) alpha = data[i]! < 255;
+    to = alpha ? 'image/png' : 'image/jpeg';
+  }
+  const bytes = to === 'image/png' ? await canvas.encode('png') : to === 'image/webp' ? await canvas.encode('webp', request.quality) : await canvas.encode('jpeg', request.quality);
+  return { bytes: new Uint8Array(bytes), mediaType: to };
+};
+
+/** `epubGeneration.images` with the command line's flags over it. */
+export function epubImagesOf(book: Book, opts: Options): EpubImagesConfig | undefined {
+  const images: EpubImagesConfig = { ...book.config.epubGeneration?.images };
+  const optimize = opts.flag('optimize-images');
+  if (optimize !== undefined) images.optimize = optimize;
+  const side = opts.number('max-image-side');
+  if (side !== undefined) images.maxLongSide = side;
+  const quality = opts.number('image-quality');
+  if (quality !== undefined) images.quality = quality;
+  const webp = opts.flag('convert-webp');
+  if (webp !== undefined) images.convertWebp = webp;
+  return Object.keys(images).length > 0 ? images : undefined;
+}
+
+/** `epubGeneration.delivery` with `--marketplace` over it. */
+export function epubDeliveryOf(book: Book, opts: Options): EpubDeliveryConfig | undefined {
+  const delivery: EpubDeliveryConfig = { ...book.config.epubGeneration?.delivery };
+  const marketplace = opts.string('marketplace');
+  if (marketplace !== undefined) {
+    if (!(KDP_MARKETPLACES as string[]).includes(marketplace)) throw new UsageError(`--marketplace: "${marketplace}" is none of ${KDP_MARKETPLACES.join(', ')}`);
+    delivery.marketplace = marketplace as KdpMarketplace;
+  }
+  return Object.keys(delivery).length > 0 ? delivery : undefined;
+}
+
+const money = (v: number, currency: string): string => `${currency} ${v.toFixed(2)}`;
+
+/** The weight report as lines for the terminal. */
+export function weightReportLines(report: EpubWeightReport): string[] {
+  const d = report.delivery;
+  const lines = [
+    `${style.bold('EPUB weight')} ${formatBytes(report.totalBytes)} in ${report.fileCount} files` +
+      ` (pictures ${formatBytes(report.byKind.image)}, fonts ${formatBytes(report.byKind.font)}, text ${formatBytes(report.byKind.text + report.byKind.style)})`,
+  ];
+  if (report.images.changed > 0) {
+    lines.push(`  ${report.images.changed} pictures made lighter, ${formatBytes(report.images.savedBytes)} saved` +
+      (report.images.converted > 0 ? `, ${report.images.converted} written as JPEG/PNG` : ''));
+  }
+  lines.push(`  delivery on amazon.${d.marketplace}: ${d.megabytes.toFixed(2)} MB × ${money(d.ratePerMb, d.currency)}/MB = ${style.bold(money(d.fee, d.currency))} per sale`);
+  for (const row of d.rows) {
+    lines.push(`    at ${money(row.listPrice, d.currency)}: royalty ${money(row.royalty, d.currency)} (${money(row.royaltyWithoutFee - row.royalty, d.currency)} lost to delivery)`);
+  }
+  lines.push('  heaviest files:');
+  for (const f of report.heaviest) lines.push(`    ${formatBytes(f.bytes).padStart(9)}  ${f.path}`);
+  return lines;
 }
 
 export async function writeEpub(book: Book, layout: Layout, fonts: FontSet, opts: Options, reporter: Reporter, out: string): Promise<void> {
@@ -93,6 +169,9 @@ export async function writeEpub(book: Book, layout: Layout, fonts: FontSet, opts
   const svgOf = new Set(book.resources.filter((r) => r.kind === 'svg').map((r) => r.svg?.fileId));
   const metadata = epubMetadataOf(layout.docs[0]?.metadata ?? {}, book.config, { kind: 'preset', id: book.id, locale: book.locale, name: book.name }, book.locale);
   const cover = await coverOf(book, layout, fonts, opts, reporter);
+  const images = epubImagesOf(book, opts);
+  const delivery = epubDeliveryOf(book, opts);
+  let report: EpubWeightReport | undefined;
   const options: RenderToEpubOptions = {
     layout: layoutKind,
     metadata,
@@ -110,6 +189,10 @@ export async function writeEpub(book: Book, layout: Layout, fonts: FontSet, opts
       return { bytes, mediaType: mimeForFile(fileId) };
     },
     ...(cover ? { cover } : {}),
+    ...(images ? { images } : {}),
+    ...(delivery ? { delivery } : {}),
+    imageEncoder: skiaImageEncoder,
+    onReport: (r) => { report = r; },
     onWarning: (w) => reporter.warn({
       kind: `epub.${w.kind}`,
       severity: 'warning',
@@ -118,5 +201,6 @@ export async function writeEpub(book: Book, layout: Layout, fonts: FontSet, opts
   };
   const bytes = await reporter.time('epub', () => renderToEpub(layout.docs, options));
   await writeOut(out, bytes);
-  reporter.output({ kind: 'epub', path: out, bytes: byteLength(bytes), pages: layout.pageCount });
+  reporter.output({ kind: 'epub', path: out, bytes: byteLength(bytes), pages: layout.pageCount, ...(report ? { report } : {}) });
+  if (report && (delivery?.report ?? true)) for (const line of weightReportLines(report)) reporter.info(line);
 }

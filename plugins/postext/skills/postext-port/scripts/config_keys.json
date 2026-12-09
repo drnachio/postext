@@ -53,6 +53,7 @@
   "frameLooks",
   "composedViewerLeaf",
   "pdfGeneration",
+  "epubGeneration",
   "print",
   "contrast",
   "checks",

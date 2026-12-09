@@ -232,6 +232,7 @@ embaixo da outra (`--mode single`). As fontes marcadas com
 ```bash
 postext epub book.postext -o book.epub
 postext epub book.postext --layout reflowable --cover cover.jpg
+postext epub book.postext --layout reflowable --optimize-images --marketplace co.uk
 ```
 
 `--layout fixed` (o padrão) mantém cada página como no impresso, com texto
@@ -241,6 +242,8 @@ A capa é a imagem que `--cover` indica; sem ela, a capa da versão impressa do
 livro, quando o livro tem uma, e, se não, a miniatura. Os
 metadados do pacote EPUB (título, autores, idioma, identificador) vêm do front
 matter do primeiro capítulo, como no Sandbox. As fontes marcadas com `redistributable: false` não são copiadas; uma família que indica um `fallback` é incorporada com as faces dessa família aberta, mas com o nome original (desde o postext 1.43).
+
+`--optimize-images`, `--max-image-side`, `--image-quality` e `--convert-webp` substituem `epubGeneration.images` do livro em uma execução, e `--marketplace` a loja (desde o postext 1.115). Depois de gravar, o comando mostra o peso do arquivo, os arquivos mais pesados e a tarifa de entrega da KDP com o royalty que cada preço de venda deixa (veja [Imagens mais leves e tarifa de entrega](/pt/docs/configuration-html-folio-epub#imagens-mais-leves-e-tarifa-de-entrega)); com `--json`, o mesmo relatório vem em `report` da saída.
 
 ### cover
 

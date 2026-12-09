@@ -179,6 +179,9 @@ export function createEpubWorker(options?: CreateEpubWorkerOptions): EpubWorkerH
         case 'warning':
           pending.get(msg.id)?.options.onWarning?.(msg.warning);
           return;
+        case 'report':
+          pending.get(msg.id)?.options.onReport?.(msg.report);
+          return;
         case 'rendered':
           settle(msg.id)?.resolve(msg.bytes);
           return;
@@ -268,12 +271,13 @@ export function createEpubWorker(options?: CreateEpubWorkerOptions): EpubWorkerH
         const done = () => signal?.removeEventListener('abort', onAbort);
         entry.resolve = (bytes) => { done(); resolve(bytes); };
         entry.reject = (err) => { done(); reject(err); };
-        const { layout, metadata, fonts, cover } = renderOptions;
+        // `imageEncoder` stays here: the worker encodes on its own canvas.
+        const { layout, metadata, fonts, cover, images, delivery } = renderOptions;
         const message: EpubRequestMessage = {
           kind: 'render',
           id,
           docs,
-          settings: { layout, metadata, ...(fonts ? { fonts } : {}), ...(cover ? { cover } : {}), ...(svgSettings ? { svgFonts: svgSettings } : {}) },
+          settings: { layout, metadata, ...(fonts ? { fonts } : {}), ...(cover ? { cover } : {}), ...(images ? { images } : {}), ...(delivery ? { delivery } : {}), ...(svgSettings ? { svgFonts: svgSettings } : {}) },
           resourceBytes,
         };
         try {

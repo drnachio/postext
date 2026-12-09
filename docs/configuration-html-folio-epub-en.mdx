@@ -435,7 +435,7 @@ const bytes = await renderToEpub(docs, {
 
 A single document is a book of one chapter: `renderToEpub([doc], options)`.
 
-- **`renderToEpub(docs, options): Promise<Uint8Array>`** writes the file. `options` is `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView? }`.
+- **`renderToEpub(docs, options): Promise<Uint8Array>`** writes the file. `options` is `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`.
 - **`metadata`**: `title` and `language` (a BCP 47 tag) are required; `subtitle`, `creators`, `identifier`, `date`, `publisher`, `rights`, `description` and `modified` are optional. A bare ISBN becomes `urn:isbn:…`. Without an `identifier` the book gets a `urn:uuid:` derived from its title, creators and language, so a new version of the same book keeps its place in a reader's library. Pass `modified` too for byte-identical output.
 - **`fonts`**: the faces to embed, `{ family, weight, style, bytes, format, unicodeRange? }` with `format` one of `woff2`, `woff`, `ttf`, `otf`. Each face becomes a file and an `@font-face` rule; several files with their `unicodeRange` make one face (Google Fonts slices). A family, weight or style the pages use with no embedded face is reported as `missingFont`, and reading systems substitute their own. Embed only fonts whose licence allows it: a face with `redistributable: false` is never written into the file (the book may be set in it, but its file stays out, of SVG pictures too). A host may give the open family's faces under the licensed family's name instead (they are ordinary faces), which is what the Sandbox and `postext` do for a family that names a `fallback` (since postext 1.43).
 - **`resourceBytes(fileId)`**: the pictures the pages place, sync or async, as `{ bytes, mediaType }`; an empty `mediaType` is read from the bytes. Give bitmaps as stored and SVGs as their source, not the PDF print master (`svg.pdfFileId`). Each picture is stored once. A single-ink book (`diagramStyle.singleInk`) has its SVGs recoloured in the file. An SVG gets the faces its text names embedded in it, since a reading system shows it as an image that cannot see the book's fonts (see [Fonts in SVG text](/en/docs/configuration-resources#fonts-in-svg-text)): from `fonts` (the slices that hold its characters), then from **`svgFonts.provider`** for a family the book's text does not use. Families of faces marked `redistributable: false`, and those `svgFonts.withhold(family)` names, stay out and are reported once each as `fontWithheld`; a family with no face is reported as `svgFontUnavailable`, faces over `svgFonts.maxBytes` (2 MiB) as `svgFontsTooLarge`. `svgFonts.inline: false`, `diagramStyle.inlineFonts: false` and a resource's `svg.inlineFonts: false` keep the bytes as given. A picture with no bytes is reported as `missingImage` and left as an empty frame. `svgFonts.standIn(family)` (since postext 1.43) names an open family for one of them: `svgFonts.provider` is asked for that family's face of the same weight and slant, which goes into the picture under the withheld family's name; when it has none, the family stays out and is reported.
@@ -447,6 +447,37 @@ A single document is a book of one chapter: `renderToEpub([doc], options)`.
 Both renditions carry EPUB Accessibility 1.1 metadata (access modes, features such as the table of contents and print page numbers, hazards and a summary) and make no WCAG conformance claim by default. The full option list and the limitations are in the [package README](https://www.npmjs.com/package/postext-epub).
 
 The command line's `epub` and the Sandbox's EPUB export take the front of the book's print cover as the EPUB's cover when the book has a print version and no other cover picture is given (see [Print covers](/en/docs/print-covers#folio-and-epub)).
+
+### Lighter pictures and the delivery fee
+
+Since postext 1.115 the book's settings say how the EPUB carries its pictures, and the writer reports what the file weighs, under `epubGeneration`. Ebook stores charge by size: on Kindle Direct Publishing's 70% royalty option each sale pays a delivery fee per megabyte of the file (US$0.15 on amazon.com), so a single 4 MB photograph costs about US$0.60 a copy. The PDF is never affected.
+
+```jsonc
+"epubGeneration": {
+  "images": {
+    "optimize": true,      // scale down and re-encode (default false)
+    "maxLongSide": 2048,   // px on the longest side; 0 keeps the size
+    "quality": 82,         // JPEG quality, 1–100
+    "convertWebp": true    // WebP as JPEG, or PNG with transparency (default false)
+  },
+  "delivery": {
+    "report": true,                          // the weight report (default true)
+    "marketplace": "com",                    // com, ca, com.br, com.mx, co.uk, de, fr, es, it, nl, in, co.jp, com.au
+    "ratePerMb": 0.15,                       // your own rate, over the store's
+    "royaltyRate": 0.7,
+    "vatRate": 0,                            // VAT included in the list prices
+    "listPrices": [2.99, 4.99, 9.99, 12.99],
+    "warnAboveMb": 0,                        // warn above this weight; 0 never
+    "heaviest": 10                           // files the report lists
+  }
+}
+```
+
+- **`images.optimize`** scales every JPEG, PNG and WebP picture down to `maxLongSide` and encodes it again (JPEG at `quality`; a PNG stays PNG). A picture keeps its original bytes when the new ones would weigh more, and GIF and SVG pictures are left as they are. The cover never goes below 2560 px on its longest side, the size KDP asks for. **`images.convertWebp`** writes WebP pictures as JPEG, or as PNG when they have transparency, for stores and reading systems that take no WebP. Encoding needs a canvas: the browser's `OffscreenCanvas` by default, or the `imageEncoder` option (the command line passes Skia's). Without one the pictures go in as they are, with the warning `imagesNotOptimized`.
+- **`delivery`** sets the report `onReport` receives once the file is written: its total size, its files by stored size (the heaviest first), the bytes by kind (pictures, fonts, text), the pictures made lighter and the bytes saved, and the store's delivery fee with the royalty each list price leaves, `royaltyRate × (price − VAT − fee)`, the price taken to include `vatRate`. The rates per store come from KDP's Digital Book Pricing page: KDP rounds the size up to the kilobyte and charges at least 0.01 in the store's currency, and amazon.co.jp charges nothing from 10 MB. `ratePerMb` replaces the store's rate when it changes. The figure is an estimate, since the store measures the file it converts the EPUB to, which for most books is close to the EPUB's own size. Over `warnAboveMb` the writer raises `epubWeight`.
+- `epubWeightReport(bytes, delivery?)` in `postext-epub` reads the same report from any EPUB's bytes, and `estimateEpubDelivery(bytes, delivery?)` in `postext` computes the fee alone, with `KDP_DELIVERY_RATES` for the table of stores.
+
+In the Sandbox these settings are under **Export › EPUB**, and once the file is written the EPUB tab's toolbar shows the report behind its scales button. Layout ignores `epubGeneration`, so changing it never lays the book out again.
 
 ### Checking a file with EPUBCheck
 

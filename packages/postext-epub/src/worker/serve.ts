@@ -85,6 +85,7 @@ export function serveEpubRequests(port: EpubWorkerPort): void {
             resourceBytes: (fileId) => bytesById.get(fileId),
             onProgress: (progress) => post({ kind: 'progress', id: msg.id, progress }),
             onWarning: (warning) => post({ kind: 'warning', id: msg.id, warning }),
+            onReport: (report) => post({ kind: 'report', id: msg.id, report }),
             signal: controller.signal,
           });
           post({ kind: 'rendered', id: msg.id, bytes }, [bytes.buffer]);

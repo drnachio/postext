@@ -435,7 +435,7 @@ const bytes = await renderToEpub(docs, {
 
 المستند الواحد كتاب من فصل واحد: `renderToEpub([doc], options)`.
 
-- **`renderToEpub(docs, options): Promise<Uint8Array>`** تكتب الملف. و`options` هي `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView? }`.
+- **`renderToEpub(docs, options): Promise<Uint8Array>`** تكتب الملف. و`options` هي `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`.
 - **`metadata`**: الحقلان `title` و`language` (وسم BCP 47) مطلوبان؛ و`subtitle` و`creators` و`identifier` و`date` و`publisher` و`rights` و`description` و`modified` اختيارية. ويصبح رقم ISBN المجرّد `urn:isbn:…`. ودون `identifier` يحصل الكتاب على `urn:uuid:` مشتق من عنوانه ومؤلفيه ولغته، فتحتفظ النسخة الجديدة من الكتاب نفسه بمكانها في مكتبة القارئ. ومرّر `modified` أيضًا لتحصل على مخرجات متطابقة بايتًا ببايت.
 - **`fonts`**: أشكال الخطوط المراد تضمينها، `{ family, weight, style, bytes, format, unicodeRange? }` حيث `format` واحد من `woff2` و`woff` و`ttf` و`otf`. يصبح كل شكل خط ملفًا وقاعدة `@font-face`؛ وعدة ملفات لكل منها `unicodeRange` تشكّل شكلًا واحدًا (شرائح Google Fonts). والعائلة أو الوزن أو النمط الذي تستخدمه الصفحات دون شكل خط مضمَّن يظهر له التحذير `missingFont`، وتستبدل به أنظمة القراءة خطوطها الخاصة. ولا تضمّن إلا الخطوط التي تسمح تراخيصها بذلك: فشكل الخط الذي فيه `redistributable: false` لا يُكتب في الملف أبدًا (قد يُنضَّد به الكتاب، لكن ملفه يبقى خارجه، وخارج صور SVG أيضًا). ويمكن للمضيف أن يمرّر بدلًا من ذلك أشكال الخط المفتوح تحت اسم الخط المرخَّص (وهي أشكال عادية)، وهذا ما يفعله Sandbox و`postext` مع العائلة التي تحدّد `fallback` (منذ postext 1.43).
 - **`resourceBytes(fileId)`**: الصور التي تضعها الصفحات، متزامنةً أو غير متزامنة، في هيئة `{ bytes, mediaType }`؛ و`mediaType` الفارغ يُستنتج من البايتات. أعطِ الصور النقطية كما خُزّنت، وملفات SVG بمصدرها، لا بنسخة PDF الأصلية للطباعة (`svg.pdfFileId`). تُخزَّن كل صورة مرة واحدة. والكتاب أحادي الحبر (`diagramStyle.singleInk`) يُعاد تلوين ملفات SVG فيه داخل الملف. ويُضمَّن في كل SVG أشكال الخطوط التي يذكرها نصه، لأن نظام القراءة يعرضه صورةً لا ترى خطوط الكتاب (انظر [الخطوط في نصوص SVG](/ar/docs/configuration-resources#الخطوط-في-نصوص-svg)): من `fonts` (الشرائح التي تحوي حروفه)، ثم من **`svgFonts.provider`** للعائلة التي لا يستخدمها نص الكتاب. وتبقى خارج الملف عائلات أشكال الخطوط المعلَّمة بـ`redistributable: false` والعائلات التي تحدّدها `svgFonts.withhold(family)`، ويظهر لكل منها مرة واحدة التحذير `fontWithheld`؛ ويظهر التحذير `svgFontUnavailable` للعائلة التي ليس لها أي شكل، والتحذير `svgFontsTooLarge` لأشكال الخطوط التي تتجاوز `svgFonts.maxBytes` (2 MiB). ويُبقي `svgFonts.inline: false` و`diagramStyle.inlineFonts: false` و`svg.inlineFonts: false` الخاص بالمورد البايتاتِ كما أُعطيت. والصورة التي لا بايتات لها يظهر لها التحذير `missingImage` وتُترك إطارًا فارغًا. وتحدّد `svgFonts.standIn(family)` (منذ postext 1.43) عائلةً مفتوحة بديلة لواحدة منها: يُطلب من `svgFonts.provider` شكل هذه العائلة بالوزن والميل نفسيهما، فيدخل الصورة تحت اسم العائلة المحجوبة؛ فإن لم يكن لديه بقيت العائلة خارجها وظهر تحذير بشأنها.
@@ -447,6 +447,37 @@ const bytes = await renderToEpub(docs, {
 وتتضمّن نسختا العرض كلتاهما بيانات EPUB Accessibility 1.1 الوصفية (أنماط الوصول، والميزات مثل جدول المحتويات وأرقام الصفحات المطبوعة، والمخاطر، وملخصًا)، ولا تدّعيان افتراضيًا أي مطابقة لمعايير WCAG. والقائمة الكاملة للخيارات والقيود في [ملف README للحزمة](https://www.npmjs.com/package/postext-epub).
 
 يأخذ الأمر `epub` في سطر الأوامر وتصدير EPUB في Sandbox الغلافَ الأمامي من غلاف الطباعة غلافًا لملف EPUB حين تكون للكتاب نسخة مطبوعة ولا تُعطى صورة غلاف أخرى (انظر [أغلفة الطباعة](/ar/docs/print-covers#folio-وepub)).
+
+### صور أخف ورسم التسليم
+
+منذ postext 1.115 تحدد إعدادات الكتاب في `epubGeneration` كيف يحمل ملف EPUB صوره، ويُبلغ المولّد عن حجم الملف. تتقاضى متاجر الكتب الإلكترونية رسومًا بحسب الحجم: في خيار العائد 70 % في Kindle Direct Publishing تدفع كل عملية بيع رسم تسليم عن كل ميغابايت من الملف (0.15 دولار أمريكي في amazon.com)، فصورة واحدة بحجم 4 ميغابايت تكلّف نحو 0.60 دولار عن كل نسخة. لا يتغير PDF.
+
+```jsonc
+"epubGeneration": {
+  "images": {
+    "optimize": true,      // تصغير وإعادة ترميز (الافتراضي false)
+    "maxLongSide": 2048,   // بكسلات الضلع الأطول؛ 0 يحتفظ بالحجم
+    "quality": 82,         // جودة JPEG، من 1 إلى 100
+    "convertWebp": true    // WebP بصيغة JPEG، أو PNG مع الشفافية (الافتراضي false)
+  },
+  "delivery": {
+    "report": true,                          // تقرير الحجم (الافتراضي true)
+    "marketplace": "com",                    // com, ca, com.br, com.mx, co.uk, de, fr, es, it, nl, in, co.jp, com.au
+    "ratePerMb": 0.15,                       // رسم خاص بك بدل رسم المتجر
+    "royaltyRate": 0.7,
+    "vatRate": 0,                            // الضريبة المضمنة في أسعار البيع
+    "listPrices": [2.99, 4.99, 9.99, 12.99],
+    "warnAboveMb": 0,                        // التنبيه فوق هذا الحجم؛ 0 أبدًا
+    "heaviest": 10                           // عدد الملفات في التقرير
+  }
+}
+```
+
+- يصغّر **`images.optimize`** كل صورة JPEG وPNG وWebP إلى `maxLongSide` ويعيد ترميزها (JPEG بجودة `quality`، وتبقى PNG بصيغة PNG). تحتفظ الصورة ببياناتها الأصلية إذا كانت البيانات الجديدة أثقل، وتبقى صور GIF وSVG كما هي. لا يقل الضلع الأطول للغلاف أبدًا عن 2560 px، وهو الحجم الذي يطلبه KDP. ويكتب **`images.convertWebp`** صور WebP بصيغة JPEG، أو PNG إذا كانت فيها شفافية، للمتاجر والقارئات التي لا تقبل WebP. يحتاج الترميز إلى لوحة رسم: `OffscreenCanvas` في المتصفح افتراضيًا، أو الخيار `imageEncoder` (يمرّر سطر الأوامر مرمّز Skia). ومن دونها تدخل الصور كما هي مع التحذير `imagesNotOptimized`.
+- يضبط **`delivery`** التقرير الذي يتلقاه `onReport` بعد كتابة الملف: الحجم الكلي، والملفات بحسب حجمها المخزَّن (الأثقل أولًا)، والبايتات بحسب النوع (صور، خطوط، نص)، والصور التي خُفّفت والبايتات الموفَّرة، ورسم التسليم في المتجر مع العائد الذي يبقى عند كل سعر بيع، أي `royaltyRate × (السعر − الضريبة − الرسم)`، على أن السعر يشمل `vatRate`. أسعار المتاجر مأخوذة من صفحة Digital Book Pricing في KDP: يقرّب KDP الحجم إلى الكيلوبايت الأعلى ويتقاضى 0.01 على الأقل بعملة المتجر، ولا يتقاضى amazon.co.jp شيئًا من 10 ميغابايت فما فوق. يحل `ratePerMb` محل رسم المتجر عندما يتغير. الرقم تقدير، لأن المتجر يقيس الملف الذي يحوّل إليه ملف EPUB، وحجمه في أغلب الكتب قريب منه. وفوق `warnAboveMb` يصدر المولّد `epubWeight`.
+- تقرأ الدالة `epubWeightReport(bytes, delivery?)` في `postext-epub` التقرير نفسه من بايتات أي ملف EPUB، وتحسب `estimateEpubDelivery(bytes, delivery?)` في `postext` الرسم وحده، وجدول المتاجر هو `KDP_DELIVERY_RATES`.
+
+في Sandbox توجد هذه الإعدادات في **التصدير › EPUB**، وبعد كتابة الملف يعرض شريط تبويب EPUB التقرير خلف زر الميزان. لا يقرأ التنضيد `epubGeneration`، فتغييره لا يعيد تنضيد الكتاب أبدًا.
 
 ### فحص ملف باستخدام EPUBCheck
 

@@ -38,6 +38,7 @@ import { ResourceTypesSection } from './figures/ResourceTypesSection.js';
 import { HtmlViewerSection } from './output/HtmlViewerSection.js';
 import { CanvasViewerSection } from './output/CanvasViewerSection.js';
 import { PdfGenerationSection } from './output/PdfGenerationSection.js';
+import { EpubGenerationSection } from './output/EpubGenerationSection.js';
 import { PrintSection } from './output/PrintSection.js';
 import { ContrastSection } from './colors/ContrastSection.js';
 import { ChecksSection } from './advanced/ChecksSection.js';
@@ -115,6 +116,7 @@ export const SECTION_COMPONENTS: Record<SettingsSectionId, ComponentType> = {
   'folio': FolioSection,
   'cover': CoverDesignSection,
   'pdfGeneration': PdfGenerationSection,
+  'epubGeneration': EpubGenerationSection,
   'print': PrintSection,
   'contrast': ContrastSection,
   'checks': ChecksSection,

@@ -436,7 +436,7 @@ const bytes = await renderToEpub(docs, {
 
 Un document sol és un llibre d'un capítol: `renderToEpub([doc], options)`.
 
-- **`renderToEpub(docs, options): Promise<Uint8Array>`** escriu el fitxer. `options` és `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView? }`.
+- **`renderToEpub(docs, options): Promise<Uint8Array>`** escriu el fitxer. `options` és `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`.
 - **`metadata`**: `title` i `language` (una etiqueta BCP 47) són obligatoris; `subtitle`, `creators`, `identifier`, `date`, `publisher`, `rights`, `description` i `modified` són opcionals. Un ISBN sense prefix passa a `urn:isbn:…`. Sense `identifier`, el llibre rep un `urn:uuid:` derivat del títol, els autors i la llengua, de manera que una versió nova del mateix llibre conserva el lloc a la biblioteca del lector. Passa també `modified` per obtenir un fitxer idèntic byte a byte.
 - **`fonts`**: les variants que s'incrusten, `{ family, weight, style, bytes, format, unicodeRange? }`, amb `format` un de `woff2`, `woff`, `ttf`, `otf`. Cada variant es converteix en un fitxer i una regla `@font-face`; diversos fitxers amb el seu `unicodeRange` formen una sola variant (els trams de Google Fonts). Si les pàgines fan servir una família, un pes o un estil sense variant incrustada, se'n dona un avís `missingFont`, i els sistemes de lectura la substitueixen per una de pròpia. Incrusta només les fonts amb una llicència que ho permeti: una variant amb `redistributable: false` no s'escriu mai al fitxer (el llibre es pot compondre amb aquesta variant, però el fitxer de la font en queda fora, també de les imatges SVG). En lloc seu, una aplicació amfitriona pot donar les cares de la família oberta amb el nom de la família amb llicència (són cares corrents), que és el que fan el Sandbox i `postext` amb una família que indica un `fallback` (des de postext 1.43).
 - **`resourceBytes(fileId)`**: les imatges que col·loquen les pàgines, de manera síncrona o asíncrona, com a `{ bytes, mediaType }`; un `mediaType` buit es llegeix dels bytes. Dona els mapes de bits tal com estan desats i els SVG en codi font, no el màster PDF d'impremta (`svg.pdfFileId`). Cada imatge es desa una sola vegada. En un llibre a una tinta (`diagramStyle.singleInk`), els SVG es recoloren dins del fitxer. Cada SVG porta incrustades les variants que fa servir el seu text, perquè el sistema de lectura el mostra com una imatge que no veu les fonts del llibre (consulta [Fonts al text dels SVG](/ca/docs/configuration-resources#fonts-al-text-dels-svg)): primer les de `fonts` (els trams que contenen els caràcters de l'SVG) i després les de **`svgFonts.provider`**, per a les famílies que el text del llibre no fa servir. Les famílies amb variants marcades amb `redistributable: false`, i les que indiqui `svgFonts.withhold(family)`, en queden fora, i Postext en dona un avís `fontWithheld` per a cadascuna; una família sense variant genera un avís `svgFontUnavailable`, i les variants que superen `svgFonts.maxBytes` (2 MiB), un avís `svgFontsTooLarge`. `svgFonts.inline: false`, `diagramStyle.inlineFonts: false` i el `svg.inlineFonts: false` d'un recurs conserven els bytes tal com es donen. Una imatge sense bytes genera un avís `missingImage` i queda com un marc buit. `svgFonts.standIn(family)` (des de postext 1.43) indica una família oberta per substituir-ne una de retinguda: es demana a `svgFonts.provider` la cara d'aquella família amb el mateix pes i la mateixa inclinació, que entra a la imatge amb el nom de la família retinguda; si no la té, la família queda fora i se'n dona un avís.
@@ -448,6 +448,37 @@ Un document sol és un llibre d'un capítol: `renderToEpub([doc], options)`.
 Les dues maquetacions porten les metadades d'EPUB Accessibility 1.1 (modes d'accés, prestacions com l'índex i els números de pàgina impresos, riscos i un resum) i no declaren conformitat amb WCAG per defecte. La llista completa d'opcions i les limitacions són al [README del paquet](https://www.npmjs.com/package/postext-epub).
 
 L'`epub` de la línia d'ordres i l'exportació EPUB del Sandbox prenen com a coberta de l'EPUB la coberta del plec imprès quan el llibre té una versió impresa i no s'indica cap altra imatge de coberta (vegeu [Cobertes per a impremta](/ca/docs/print-covers#folio-i-epub)).
+
+### Imatges més lleugeres i tarifa de lliurament
+
+Des de postext 1.115, els paràmetres del llibre indiquen com porta l'EPUB les imatges, i el generador informa del que pesa el fitxer, a `epubGeneration`. Les botigues de llibres electrònics cobren per mida: amb la regalia del 70 % de Kindle Direct Publishing, cada venda paga una tarifa de lliurament per megabyte del fitxer (0,15 US$ a amazon.com), de manera que una sola fotografia de 4 MB costa uns 0,60 US$ per exemplar. El PDF no canvia.
+
+```jsonc
+"epubGeneration": {
+  "images": {
+    "optimize": true,      // reduir i tornar a codificar (per defecte false)
+    "maxLongSide": 2048,   // px al costat més gran; 0 conserva la mida
+    "quality": 82,         // qualitat JPEG, 1–100
+    "convertWebp": true    // WebP com a JPEG, o PNG si hi ha transparència (per defecte false)
+  },
+  "delivery": {
+    "report": true,                          // l'informe de pes (per defecte true)
+    "marketplace": "com",                    // com, ca, com.br, com.mx, co.uk, de, fr, es, it, nl, in, co.jp, com.au
+    "ratePerMb": 0.15,                       // una tarifa pròpia, en lloc de la de la botiga
+    "royaltyRate": 0.7,
+    "vatRate": 0,                            // IVA inclòs als preus de venda
+    "listPrices": [2.99, 4.99, 9.99, 12.99],
+    "warnAboveMb": 0,                        // avisar per sobre d’aquest pes; 0 mai
+    "heaviest": 10                           // fitxers que llista l'informe
+  }
+}
+```
+
+- **`images.optimize`** redueix cada imatge JPEG, PNG i WebP a `maxLongSide` i la torna a codificar (JPEG amb `quality`; un PNG continua sent PNG). Una imatge conserva els bytes originals si els nous pesen més, i les imatges GIF i SVG queden com són. La coberta mai no baixa de 2560 px al costat més gran, la mida que demana KDP. **`images.convertWebp`** escriu les imatges WebP com a JPEG, o com a PNG si tenen transparència, per a botigues i lectors que no accepten WebP. Codificar necessita un canvas: l'`OffscreenCanvas` del navegador per defecte, o l'opció `imageEncoder` (la línia d'ordres passa el de Skia). Sense, les imatges entren tal com són, amb l'avís `imagesNotOptimized`.
+- **`delivery`** configura l'informe que rep `onReport` quan el fitxer és escrit: la mida total, els fitxers per mida emmagatzemada (els més pesants primer), els bytes per tipus (imatges, fonts, text), les imatges alleugerides i els bytes estalviats, i la tarifa de lliurament de la botiga amb la regalia que deixa cada preu de venda, `royaltyRate × (preu − IVA − tarifa)`, entenent que el preu inclou `vatRate`. Les tarifes de cada botiga vénen de la pàgina Digital Book Pricing de KDP: KDP arrodoneix la mida al kilobyte per amunt i cobra com a mínim 0,01 en la moneda de la botiga, i amazon.co.jp no cobra res a partir de 10 MB. `ratePerMb` substitueix la tarifa de la botiga quan canviï. La xifra és una estimació, perquè la botiga mesura el fitxer al qual converteix l'EPUB, que en la majoria de llibres pesa gairebé el mateix. Per sobre de `warnAboveMb`, el generador emet `epubWeight`.
+- `epubWeightReport(bytes, delivery?)` de `postext-epub` llegeix el mateix informe dels bytes de qualsevol EPUB, i `estimateEpubDelivery(bytes, delivery?)` de `postext` calcula només la tarifa, amb `KDP_DELIVERY_RATES` com a taula de botigues.
+
+Al Sandbox aquests paràmetres són a **Exportació › EPUB** i, quan el fitxer és escrit, la barra de la pestanya EPUB mostra l'informe darrere el botó de balança. La maquetació no llegeix `epubGeneration`, de manera que canviar-lo mai no torna a maquetar el llibre.
 
 ### Comprovar un fitxer amb EPUBCheck
 

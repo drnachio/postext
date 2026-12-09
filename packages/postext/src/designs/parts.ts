@@ -83,7 +83,7 @@ export const DESIGN_PART_KEYS = {
   comics: ['comics'],
   running: ['header', 'footer'],
   parts: ['parts'],
-  output: ['print', 'pdfGeneration', 'htmlViewer', 'canvasViewer', 'page.cutLines'],
+  output: ['print', 'pdfGeneration', 'epubGeneration', 'htmlViewer', 'canvasViewer', 'page.cutLines'],
   folio: ['folio'],
   cover: ['cover'],
   advanced: ['page.baselineGrid'],

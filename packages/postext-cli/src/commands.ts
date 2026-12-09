@@ -65,6 +65,11 @@ export const HTML_OPTIONS: OptionSpec[] = [
 export const EPUB_OPTIONS: OptionSpec[] = [
   { name: 'layout', kind: 'string', arg: 'fixed|reflowable', help: 'Fixed pages as printed, or reflowable text (default fixed)' },
   { name: 'cover', kind: 'string', arg: 'FILE', help: 'Cover picture (default: the front of the print cover when the book has a print version, else the book\'s thumbnail)' },
+  { name: 'optimize-images', kind: 'boolean', help: 'Shrink and re-encode pictures for the EPUB (default: epubGeneration.images.optimize, else off)' },
+  { name: 'max-image-side', kind: 'number', arg: 'PX', help: 'Longest side a picture keeps when optimising, 0 keeps the size (default 2048)' },
+  { name: 'image-quality', kind: 'number', arg: '1-100', help: 'JPEG quality of optimised pictures (default 82)' },
+  { name: 'convert-webp', kind: 'boolean', help: 'Write WebP pictures as JPEG or PNG, for Kindle (default off)' },
+  { name: 'marketplace', kind: 'string', arg: 'com|co.uk|de|…', help: 'Kindle store whose delivery fee the weight report estimates (default com)' },
 ];
 
 export const IMAGE_OPTIONS: OptionSpec[] = [

@@ -20,6 +20,7 @@ import { stripDebugDefaults } from './output/debug.js';
 import { stripHtmlViewerDefaults } from './output/htmlViewer.js';
 import { stripCanvasViewerDefaults } from './output/canvasViewer.js';
 import { stripPdfGenerationDefaults } from './output/pdfGeneration.js';
+import { stripEpubGenerationDefaults } from './output/epubGeneration.js';
 import { stripPrintDefaults } from './output/print.js';
 import { stripContrastDefaults } from './output/contrast.js';
 import { stripChecksDefaults } from './output/checks.js';
@@ -78,6 +79,8 @@ export { DEFAULT_CANVAS_VIEWER_CONFIG, CANVAS_VIEWER_MAX_GAP, resolveCanvasViewe
 export { DEFAULT_HTML_VIEWER_CONFIG, resolveHtmlViewerConfig, stripHtmlViewerDefaults, mergeConfigOverrides, applyHtmlViewerOverrides } from './output/htmlViewer.js';
 export { mergeConfigLayers, diffConfigLayers, leastConfigOverride, commonConfig, overridePaths, sameConfig, REMOVE_ENTRY, type ConfigOverride } from './configLayers.js';
 export { DEFAULT_PDF_GENERATION_CONFIG, resolvePdfGenerationConfig, stripPdfGenerationDefaults } from './output/pdfGeneration.js';
+export { DEFAULT_EPUB_GENERATION_CONFIG, DEFAULT_EPUB_IMAGES_CONFIG, DEFAULT_EPUB_DELIVERY_CONFIG, KDP_DELIVERY_RATES, KDP_MARKETPLACES, resolveEpubGenerationConfig, resolveEpubImagesConfig, resolveEpubDeliveryConfig, stripEpubGenerationDefaults, estimateEpubDelivery } from './output/epubGeneration.js';
+export type { KdpDeliveryRate, EpubDeliveryEstimate, EpubRoyaltyRow } from './output/epubGeneration.js';
 export { DEFAULT_PRINT_CONFIG, DEFAULT_PRINT_BLACK_CONFIG, DEFAULT_PRINT_PREFLIGHT_CONFIG, DEFAULT_RICH_BLACK, resolvePrintConfig, resolvePrintBlackConfig, resolvePrintPreflightConfig, resolvePrintInks, resolvePrintPlates, resolvePrintImageColor, stripPrintDefaults, profileInkLimit, resolveInkFinish, resolvePrintDieLine, DEFAULT_PRINT_DIE_LINE } from './output/print.js';
 export { resolveDieCutsConfig, stripDieCutsDefaults } from './dieCuts.js';
 export { DEFAULT_CHECKS_CONFIG, DEFAULT_CONTENT_IN_CONFIG_CHECK, resolveChecksConfig, resolveContentInConfigCheck, stripChecksDefaults } from './output/checks.js';
@@ -273,6 +276,12 @@ export function stripConfigDefaults(config: PostextConfig): PostextConfig {
     result.pdfGeneration = strippedPdfGeneration;
   } else {
     delete result.pdfGeneration;
+  }
+  const strippedEpubGeneration = stripEpubGenerationDefaults(config.epubGeneration);
+  if (strippedEpubGeneration) {
+    result.epubGeneration = strippedEpubGeneration;
+  } else {
+    delete result.epubGeneration;
   }
   const strippedPrint = stripPrintDefaults(config.print);
   if (strippedPrint) {

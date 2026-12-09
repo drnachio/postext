@@ -177,9 +177,12 @@ postext html book.postext -o site/ --mode single
 ```bash
 postext epub book.postext -o book.epub
 postext epub book.postext --layout reflowable --cover cover.jpg
+postext epub book.postext --layout reflowable --optimize-images --marketplace co.uk
 ```
 
 Το `--layout fixed` (η προεπιλογή) κρατά κάθε σελίδα όπως τυπώνεται, με επιλέξιμο κείμενο· το `--layout reflowable` αφήνει το σύστημα ανάγνωσης να στοιχειοθετήσει ξανά το κείμενο για την οθόνη του (βλ. [Βιβλία EPUB](/el/docs/configuration-html-folio-epub#βιβλία-epub-postext-epub)). Το εξώφυλλο είναι η εικόνα που δίνει το `--cover`· χωρίς αυτό, η πρόσοψη του εξωφύλλου εκτύπωσης του βιβλίου όταν το βιβλίο έχει εκδοχή εκτύπωσης, και αλλιώς η μικρογραφία του. Τα μεταδεδομένα του πακέτου (τίτλος, συγγραφείς, γλώσσα, αναγνωριστικό) προέρχονται από τα προκαταρκτικά μεταδεδομένα του πρώτου κεφαλαίου, όπως στο Sandbox. Οι γραμματοσειρές με σήμανση `redistributable: false` δεν αντιγράφονται· μια οικογένεια που ορίζει ένα `fallback` ενσωματώνεται στις γραμματοσειρές εκείνης της ανοιχτής οικογένειας με το δικό της όνομα (από το postext 1.43).
+
+Τα `--optimize-images`, `--max-image-side`, `--image-quality` και `--convert-webp` αντικαθιστούν το `epubGeneration.images` του βιβλίου για μία εκτέλεση, και το `--marketplace` το κατάστημά του (από το postext 1.115). Μετά την εγγραφή, η εντολή δείχνει το βάρος του αρχείου, τα βαρύτερα αρχεία του και το τέλος παράδοσης του KDP με τα δικαιώματα που αφήνει κάθε τιμή πώλησης (βλ. [Ελαφρύτερες εικόνες και τέλος παράδοσης](/el/docs/configuration-html-folio-epub#ελαφρύτερες-εικόνες-και-τέλος-παράδοσης))· με `--json` η ίδια αναφορά είναι το `report` της εξόδου.
 
 ### cover
 

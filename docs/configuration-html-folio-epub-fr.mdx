@@ -435,7 +435,7 @@ const bytes = await renderToEpub(docs, {
 
 Un document seul est un livre d’un chapitre : `renderToEpub([doc], options)`.
 
-- **`renderToEpub(docs, options): Promise<Uint8Array>`** écrit le fichier. `options` vaut `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView? }`.
+- **`renderToEpub(docs, options): Promise<Uint8Array>`** écrit le fichier. `options` vaut `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`.
 - **`metadata`** : `title` et `language` (une étiquette BCP 47) sont obligatoires ; `subtitle`, `creators`, `identifier`, `date`, `publisher`, `rights`, `description` et `modified` sont facultatifs. Un ISBN seul devient `urn:isbn:…`. Sans `identifier`, le livre reçoit un `urn:uuid:` dérivé de son titre, de ses auteurs et de sa langue : une nouvelle version du même livre garde ainsi sa place dans la bibliothèque d’un lecteur. Passez aussi `modified` pour obtenir une sortie identique à l’octet près.
 - **`fonts`** : les fontes à incorporer, `{ family, weight, style, bytes, format, unicodeRange? }`, `format` valant `woff2`, `woff`, `ttf` ou `otf`. Chaque fonte devient un fichier et une règle `@font-face` ; plusieurs fichiers avec leur `unicodeRange` forment une seule fonte (les tranches de Google Fonts). Une famille, une graisse ou un style que les pages utilisent sans fonte incorporée est signalé par `missingFont`, et les systèmes de lecture y substituent les leurs. N’incorporez que des polices dont la licence le permet : une fonte marquée `redistributable: false` n’est jamais écrite dans le fichier (le livre peut être composé avec elle, mais son fichier reste dehors, y compris des images SVG). Un hôte peut fournir à la place les fontes de la famille libre sous le nom de la famille sous licence (ce sont des fontes ordinaires), ce que font le Sandbox et `postext` pour une famille qui indique un `fallback` (depuis postext 1.43).
 - **`resourceBytes(fileId)`** : les images que placent les pages, de façon synchrone ou asynchrone, sous la forme `{ bytes, mediaType }` ; un `mediaType` vide est déduit des octets. Fournissez les bitmaps tels qu’ils sont stockés et les SVG sous forme de source, pas l’original d’impression PDF (`svg.pdfFileId`). Chaque image est stockée une seule fois. Un livre à encre unique (`diagramStyle.singleInk`) voit ses SVG recolorés dans le fichier. Un SVG reçoit, incorporées en lui, les fontes qu’utilise son texte, puisqu’un système de lecture l’affiche comme une image qui ne voit pas les polices du livre (voir [Polices dans le texte SVG](/fr/docs/configuration-resources#polices-du-texte-svg)) : depuis `fonts` (les tranches qui contiennent ses caractères), puis depuis **`svgFonts.provider`** pour une famille que le texte du livre n’utilise pas. Les familles des fontes marquées `redistributable: false`, et celles que désigne `svgFonts.withhold(family)`, restent dehors et sont signalées une fois chacune par `fontWithheld` ; une famille sans fonte est signalée par `svgFontUnavailable`, des fontes au-delà de `svgFonts.maxBytes` (2 Mio) par `svgFontsTooLarge`. `svgFonts.inline: false`, `diagramStyle.inlineFonts: false` et le `svg.inlineFonts: false` d’une ressource gardent les octets tels quels. Une image sans octets est signalée par `missingImage` et laissée comme un cadre vide. `svgFonts.standIn(family)` (depuis postext 1.43) désigne une famille libre pour remplacer l’une d’elles : `svgFonts.provider` doit alors fournir la fonte de cette famille de même graisse et de même inclinaison, qui entre dans l’image sous le nom de la famille écartée ; s’il n’en a pas, la famille reste dehors et l’absence est signalée.
@@ -447,6 +447,37 @@ Un document seul est un livre d’un chapitre : `renderToEpub([doc], options)`.
 Les deux rendus contiennent les métadonnées EPUB Accessibility 1.1 (modes d’accès, fonctions comme la table des matières et les numéros de pages imprimées, risques et un résumé) et ne revendiquent par défaut aucune conformité WCAG. La liste complète des options et les limites se trouvent dans le [README du paquet](https://www.npmjs.com/package/postext-epub).
 
 L’`epub` de la ligne de commande et l’export EPUB du Sandbox prennent la première de couverture imprimée du livre comme couverture de l’EPUB quand le livre a une version imprimée et qu’aucune autre image de couverture n’est donnée (voir [Couvertures imprimées](/fr/docs/print-covers#folio-et-epub)).
+
+### Images allégées et frais de livraison
+
+Depuis postext 1.115, les réglages du livre disent comment l'EPUB porte ses images, et le générateur indique le poids du fichier, sous `epubGeneration`. Les boutiques de livres numériques font payer la taille : avec l'option de redevance à 70 % de Kindle Direct Publishing, chaque vente paie des frais de livraison par mégaoctet du fichier (0,15 $ US sur amazon.com), si bien qu'une seule photographie de 4 Mo coûte environ 0,60 $ US par exemplaire. Le PDF ne change pas.
+
+```jsonc
+"epubGeneration": {
+  "images": {
+    "optimize": true,      // réduire et réencoder (false par défaut)
+    "maxLongSide": 2048,   // px sur le plus grand côté ; 0 garde la taille
+    "quality": 82,         // qualité JPEG, 1–100
+    "convertWebp": true    // WebP en JPEG, ou PNG avec transparence (false par défaut)
+  },
+  "delivery": {
+    "report": true,                          // le rapport de poids (true par défaut)
+    "marketplace": "com",                    // com, ca, com.br, com.mx, co.uk, de, fr, es, it, nl, in, co.jp, com.au
+    "ratePerMb": 0.15,                       // un tarif à vous, à la place de celui de la boutique
+    "royaltyRate": 0.7,
+    "vatRate": 0,                            // TVA comprise dans les prix de vente
+    "listPrices": [2.99, 4.99, 9.99, 12.99],
+    "warnAboveMb": 0,                        // avertir au-delà de ce poids ; 0 jamais
+    "heaviest": 10                           // fichiers listés par le rapport
+  }
+}
+```
+
+- **`images.optimize`** réduit chaque image JPEG, PNG et WebP à `maxLongSide` et la réencode (JPEG à `quality` ; un PNG reste PNG). Une image garde ses octets d'origine si les nouveaux pèsent plus, et les images GIF et SVG restent telles quelles. La couverture ne descend jamais sous 2560 px sur son plus grand côté, la taille que demande KDP. **`images.convertWebp`** écrit les images WebP en JPEG, ou en PNG si elles ont de la transparence, pour les boutiques et liseuses qui n'acceptent pas le WebP. L'encodage demande un canvas : l'`OffscreenCanvas` du navigateur par défaut, ou l'option `imageEncoder` (la ligne de commande passe celui de Skia). Sans lui, les images entrent telles quelles, avec l'avertissement `imagesNotOptimized`.
+- **`delivery`** règle le rapport que reçoit `onReport` une fois le fichier écrit : sa taille totale, ses fichiers par taille stockée (les plus lourds d'abord), les octets par type (images, polices, texte), les images allégées et les octets gagnés, et les frais de livraison de la boutique avec la redevance que laisse chaque prix de vente, `royaltyRate × (prix − TVA − frais)`, le prix étant supposé inclure `vatRate`. Les tarifs par boutique viennent de la page Digital Book Pricing de KDP : KDP arrondit la taille au kilo-octet supérieur et facture au moins 0,01 dans la devise de la boutique, et amazon.co.jp ne facture rien à partir de 10 Mo. `ratePerMb` remplace le tarif de la boutique quand il change. Le chiffre est une estimation, car la boutique mesure le fichier en lequel elle convertit l'EPUB, de taille proche pour la plupart des livres. Au-delà de `warnAboveMb`, le générateur émet `epubWeight`.
+- `epubWeightReport(bytes, delivery?)` de `postext-epub` lit le même rapport dans les octets de n'importe quel EPUB, et `estimateEpubDelivery(bytes, delivery?)` de `postext` calcule les frais seuls, avec `KDP_DELIVERY_RATES` pour la table des boutiques.
+
+Dans le Sandbox, ces réglages sont sous **Export › EPUB** et, une fois le fichier écrit, la barre de l'onglet EPUB montre le rapport derrière son bouton balance. La mise en page ne lit pas `epubGeneration` : le modifier ne remet jamais le livre en page.
 
 ### Vérifier un fichier avec EPUBCheck
 

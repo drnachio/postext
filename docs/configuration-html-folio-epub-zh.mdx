@@ -435,7 +435,7 @@ const bytes = await renderToEpub(docs, {
 
 单个文档就是只有一章的书：`renderToEpub([doc], options)`。
 
-- <strong>`renderToEpub(docs, options): Promise<Uint8Array>`</strong>写出文件。`options`为`{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView? }`。
+- <strong>`renderToEpub(docs, options): Promise<Uint8Array>`</strong>写出文件。`options`为`{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`。
 - **`metadata`**：`title`和`language`（BCP 47语言标签）必填；`subtitle`、`creators`、`identifier`、`date`、`publisher`、`rights`、`description`和`modified`可选。不带前缀的ISBN会写成`urn:isbn:…`。没有`identifier`时，书会得到一个由书名、作者和语言派生的`urn:uuid:`，这样同一本书的新版本在读者书库中保持原位。再传入`modified`即可得到逐字节相同的输出。
 - **`fonts`**：要嵌入的字面（字体文件），`{ family, weight, style, bytes, format, unicodeRange? }`，`format`为`woff2`、`woff`、`ttf`、`otf`之一。每个字面成为一个文件和一条`@font-face`规则；带各自`unicodeRange`的多个文件合成一个字面（Google Fonts的分片）。页面用到却没有嵌入字面的字体族、字重或样式会以`missingFont`报告，阅读系统会改用自己的字体。只嵌入许可证允许嵌入的字体：`redistributable: false`的字面绝不写入文件（书可以用它排版，但它的文件不会放进去，SVG图片中也不会）。宿主也可以改为以授权字体的名称提供开放字体的字面（它们是普通字面），沙盒和`postext`对指定了`fallback`的字体就是这样做的（自postext 1.43起）。
 - **`resourceBytes(fileId)`**：页面放置的图片，同步或异步返回`{ bytes, mediaType }`；`mediaType`为空时从字节判断类型。位图按存储时的样子给出，SVG给出源代码，而不是PDF印刷母版（`svg.pdfFileId`）。每张图片只存一次。单色书（`diagramStyle.singleInk`）的SVG会在文件中重新着色。SVG会嵌入其文字指定的字面，因为阅读系统把它作为图像显示，而图像看不到书的字体（见[SVG文字中的字体](/zh/docs/configuration-resources#svg文字中的字体)）：先取自`fonts`（包含其字符的分片），书的正文没有用到的字体族再取自<strong>`svgFonts.provider`</strong>。标记为`redistributable: false`的字面所属的字体族，以及`svgFonts.withhold(family)`指定的字体族，不放进SVG，每个以`fontWithheld`报告一次；没有字面的字体族以`svgFontUnavailable`报告，超出`svgFonts.maxBytes`（2 MiB）的字面以`svgFontsTooLarge`报告。`svgFonts.inline: false`、`diagramStyle.inlineFonts: false`和资源的`svg.inlineFonts: false`都让字节保持原样。没有字节的图片以`missingImage`报告，原处留下空框。`svgFonts.standIn(family)`（自postext 1.43起）为其中一种字体指定一个开放字体：向`svgFonts.provider`索取这种开放字体中字重和倾斜方式都相同的字面，以被保留字体的名称放进图片；如果取不到，被保留的字体仍不收入，并给出报告。
@@ -447,6 +447,37 @@ const bytes = await renderToEpub(docs, {
 两种版式都带有EPUB Accessibility 1.1元数据（访问模式、目录和印刷页码等功能、危险性和摘要），默认不声明符合WCAG。完整的选项列表和局限见[软件包的README](https://www.npmjs.com/package/postext-epub)。
 
 命令行的`epub`和沙盒的EPUB导出，在书有印刷版本且没有给出其他封面图片时，用书的印刷封面的封面部分作为EPUB的封面（见[印刷封面](/zh/docs/print-covers#folio与epub)）。
+
+### 减轻图片与传输费
+
+从 postext 1.115 起，书的设置在 `epubGeneration` 中规定 EPUB 如何携带图片，生成器也会报告文件的体积。电子书商店按体积收费：在 Kindle Direct Publishing 的 70% 版税选项下，每次销售都要按文件的 MB 数支付传输费（amazon.com 为每 MB 0.15 美元），一张 4 MB 的照片每卖出一本就要约 0.60 美元。PDF 不受影响。
+
+```jsonc
+"epubGeneration": {
+  "images": {
+    "optimize": true,      // 缩小并重新编码（默认 false）
+    "maxLongSide": 2048,   // 长边像素；0 保留尺寸
+    "quality": 82,         // JPEG 质量，1–100
+    "convertWebp": true    // WebP 转为 JPEG，有透明时转为 PNG（默认 false）
+  },
+  "delivery": {
+    "report": true,                          // 体积报告（默认 true）
+    "marketplace": "com",                    // com, ca, com.br, com.mx, co.uk, de, fr, es, it, nl, in, co.jp, com.au
+    "ratePerMb": 0.15,                       // 自定费率，取代商店费率
+    "royaltyRate": 0.7,
+    "vatRate": 0,                            // 定价中包含的增值税
+    "listPrices": [2.99, 4.99, 9.99, 12.99],
+    "warnAboveMb": 0,                        // 超过此体积时提醒；0 不提醒
+    "heaviest": 10                           // 报告列出的文件数
+  }
+}
+```
+
+- **`images.optimize`** 把每张 JPEG、PNG 和 WebP 图片缩小到 `maxLongSide` 并重新编码（JPEG 按 `quality`；PNG 仍为 PNG）。新数据更大时，图片保留原始字节；GIF 和 SVG 图片保持原样。封面的长边始终不小于 2560 px，这是 KDP 要求的尺寸。**`images.convertWebp`** 把 WebP 图片写为 JPEG，有透明部分时写为 PNG，供不接受 WebP 的商店和阅读器使用。编码需要画布：默认使用浏览器的 `OffscreenCanvas`，或者通过 `imageEncoder` 选项提供（命令行传入 Skia 的编码器）。没有编码器时，图片原样放入，并给出警告 `imagesNotOptimized`。
+- **`delivery`** 设定文件写成后 `onReport` 收到的报告：总体积、按压缩后体积排列的文件（最大的在前）、按类别统计的字节（图片、字体、文字）、减轻的图片和节省的字节，以及商店的传输费和每个定价留下的版税，即 `royaltyRate ×（定价 − 增值税 − 传输费）`，其中定价视为包含 `vatRate`。各商店的费率取自 KDP 的 Digital Book Pricing 页面：KDP 把体积向上取整到 KB，至少收取商店币种的 0.01，amazon.co.jp 对 10 MB 及以上的文件不收费。费率变动时可用 `ratePerMb` 取代商店费率。该数字是估算，因为商店计量的是它把 EPUB 转换后的文件，多数书的体积与 EPUB 相近。超过 `warnAboveMb` 时，生成器给出 `epubWeight`。
+- `postext-epub` 的 `epubWeightReport(bytes, delivery?)` 可从任意 EPUB 的字节读出同样的报告，`postext` 的 `estimateEpubDelivery(bytes, delivery?)` 只计算传输费，商店费率表为 `KDP_DELIVERY_RATES`。
+
+在 Sandbox 中，这些设置位于 **导出 › EPUB**；文件写成后，EPUB 标签页工具栏上的天平按钮会显示报告。排版不读取 `epubGeneration`，修改它不会重新排版全书。
 
 ### 用EPUBCheck检查文件
 

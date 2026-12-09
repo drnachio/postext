@@ -228,6 +228,7 @@ kopiert. Gibt die Familie einen `fallback` an, werden stattdessen die Schnitte d
 ```bash
 postext epub book.postext -o book.epub
 postext epub book.postext --layout reflowable --cover cover.jpg
+postext epub book.postext --layout reflowable --optimize-images --marketplace co.uk
 ```
 
 `--layout fixed` (Standard) behält jede Seite wie gedruckt, mit markierbarem
@@ -237,6 +238,8 @@ Cover ist das Bild, das `--cover` angibt; ohne diese Option die Vorderseite des
 Druckumschlags, wenn das Buch eine Druckausgabe hat, sonst sein Vorschaubild. Die
 Metadaten des Pakets (Titel, Autoren, Sprache, Kennung) kommen aus dem Frontmatter
 des ersten Kapitels, wie in der Sandbox. Schriften mit `redistributable: false` werden nicht kopiert; eine Familie, die einen `fallback` angibt, wird mit den Schnitten dieser freien Familie unter ihrem eigenen Namen eingebettet (seit postext 1.43).
+
+`--optimize-images`, `--max-image-side`, `--image-quality` und `--convert-webp` ersetzen `epubGeneration.images` des Buches für einen Lauf, `--marketplace` seinen Shop (seit postext 1.115). Nach dem Schreiben zeigt der Befehl das Gewicht der Datei, ihre schwersten Dateien und die KDP-Auslieferungsgebühr mit der Tantieme je Listenpreis (siehe [Leichtere Bilder und die Auslieferungsgebühr](/de/docs/configuration-html-folio-epub#leichtere-bilder-und-die-auslieferungsgebühr)); mit `--json` steht derselbe Bericht unter `report` der Ausgabe.
 
 ### cover
 

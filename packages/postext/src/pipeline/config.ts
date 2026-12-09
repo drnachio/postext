@@ -38,6 +38,7 @@ import {
   resolveCitationsConfig,
   resolveCjkConfig,
   resolvePdfGenerationConfig,
+  resolveEpubGenerationConfig,
   resolvePrintConfig,
   resolveContrastConfig,
   resolveChecksConfig,
@@ -238,6 +239,8 @@ function resolveAllConfigUncached(givenConfig?: PostextConfig): ResolvedConfig {
       : {}),
     // Not used by layout: carried in the VDT for the PDF backend.
     ...(config?.pdfGeneration ? { pdfGeneration: resolvePdfGenerationConfig(config.pdfGeneration) } : {}),
+    // Not used by layout: carried for postext-epub (#1882).
+    ...(config?.epubGeneration ? { epubGeneration: resolveEpubGenerationConfig(config.epubGeneration) } : {}),
     // Print production (PDF/X, profile, black, preflight): postext-pdf and
     // the preflight read it, layout does not.
     ...(config?.print ? { print: resolvePrintConfig(config.print) } : {}),

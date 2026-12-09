@@ -14,6 +14,7 @@ import type { ExerciseStyleConfig, ExercisesConfig } from './boxes/exercises.js'
 import type { FolioConfig } from './output/folio.js';
 import type { ProductionConfig } from './output/production.js';
 import type { CoverConfig } from './output/cover.js';
+import type { EpubGenerationConfig } from './output/epub.js';
 import type { CustomFontFamily } from './text/fonts.js';
 import type { FootnotesConfig } from './structure/footnotes.js';
 import type { LinksConfig } from './structure/links.js';
@@ -234,6 +235,11 @@ export interface PostextConfig {
   composedViewerLeaf?: ComposedViewerLeafConfig;
 
   pdfGeneration?: PdfGenerationConfig;
+
+  /** How postext-epub writes the file (#1882): pictures made lighter for
+   *  the EPUB, and the report of its weight with the store's delivery fee.
+   *  Layout ignores it. */
+  epubGeneration?: EpubGenerationConfig;
 
   /** Print production: PDF/X, output profile, black, preflight. */
   print?: PrintConfig;

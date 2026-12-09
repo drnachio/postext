@@ -4,7 +4,7 @@
 // the finished file comes back transferred.
 
 import type { VDTDocument } from 'postext';
-import type { EpubProgress, EpubWarning, RenderToEpubOptions } from '../types.js';
+import type { EpubProgress, EpubWarning, EpubWeightReport, RenderToEpubOptions } from '../types.js';
 
 /** A picture's bytes and media type, as `EpubResourceBytes` answers. */
 export interface EpubResourcePayload {
@@ -13,7 +13,7 @@ export interface EpubResourcePayload {
 }
 
 /** The render options that travel to the worker as data. */
-export type EpubRenderSettings = Pick<RenderToEpubOptions, 'layout' | 'metadata' | 'fonts' | 'cover'> & {
+export type EpubRenderSettings = Pick<RenderToEpubOptions, 'layout' | 'metadata' | 'fonts' | 'cover' | 'images' | 'delivery'> & {
   /** The data part of `svgFonts` (#630): a provider or `withhold` stays
    *  on the host, which inlines those SVGs itself before it posts. */
   svgFonts?: { inline?: boolean; maxBytes?: number };
@@ -35,5 +35,6 @@ export type EpubRequestMessage =
 export type EpubResponseMessage =
   | { kind: 'progress'; id: number; progress: EpubProgress }
   | { kind: 'warning'; id: number; warning: EpubWarning }
+  | { kind: 'report'; id: number; report: EpubWeightReport }
   | { kind: 'rendered'; id: number; bytes: Uint8Array }
   | { kind: 'error'; id: number; message: string; stack?: string; aborted?: boolean };

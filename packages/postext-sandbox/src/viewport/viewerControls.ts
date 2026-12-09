@@ -107,6 +107,18 @@ export interface ViewerStatus extends ViewerSettings {
   pageNumber?: number;
   /** PDF and EPUB: size of the file on screen, in bytes. */
   fileSize?: number | null;
+  /** EPUB: the file's weight and the store's delivery fee (#1882). */
+  weight?: {
+    megabytes: number;
+    pictures: number;
+    fonts: number;
+    savedBytes: number;
+    marketplace: string;
+    currency: string;
+    fee: number;
+    royalties: { listPrice: number; royalty: number }[];
+    heaviest: { path: string; bytes: number }[];
+  } | null;
   /** EPUB: the document on screen in the reading order (1-based). */
   position?: number;
   positionCount?: number;

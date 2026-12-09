@@ -12,7 +12,7 @@
 // renders), so numbering, footnotes, citations, cross-references, the TOC and
 // the index arrive resolved.
 
-import type { SvgFontProvider, VDTDocument } from 'postext';
+import type { EpubDeliveryConfig, EpubDeliveryEstimate, EpubImagesConfig, SvgFontProvider, VDTDocument } from 'postext';
 
 /** The two values of the EPUB 3 `rendition:layout` property, as the
  *  industry names them: a fixed layout (`pre-paginated`, FXL) reproduces
@@ -138,7 +138,65 @@ export type EpubWarning =
   | { kind: 'svgFontsTooLarge'; fileId: string; bytes: number; maxBytes: number }
   /** A family an SVG picture names was left out of it because it is not
    *  redistributable: readers fall back. Once per family. */
-  | { kind: 'fontWithheld'; family: string; fileId?: string };
+  | { kind: 'fontWithheld'; family: string; fileId?: string }
+  /** Pictures were to be made lighter (`epubGeneration.images`) but the
+   *  host has no picture encoder: they went in as they are (#1882). */
+  | { kind: 'imagesNotOptimized'; count: number }
+  /** The file weighs more than `epubGeneration.delivery.warnAboveMb`. */
+  | { kind: 'epubWeight'; megabytes: number; limit: number };
+
+/** What a picture encoder is asked (#1882): the longest side to scale down
+ *  to (`0` keeps the size), the JPEG quality (1–100), and the format to
+ *  write: the given one, or `'auto'` (JPEG, PNG when the picture has
+ *  transparency). */
+export interface EpubImageEncodeRequest {
+  maxLongSide: number;
+  quality: number;
+  to: 'image/jpeg' | 'image/png' | 'image/webp' | 'auto';
+}
+
+/** Decodes a raster picture, scales it and encodes it as asked; undefined
+ *  when it cannot. A browser page or worker has one built in
+ *  (`canvasImageEncoder`); other hosts pass their own (the CLI's Skia). */
+export type EpubImageEncoder = (
+  picture: { bytes: Uint8Array; mediaType: string },
+  request: EpubImageEncodeRequest,
+) => Promise<{ bytes: Uint8Array; mediaType: string } | undefined>;
+
+/** What a file of the EPUB archive is. */
+export type EpubFileKind = 'image' | 'font' | 'text' | 'style' | 'script' | 'video' | 'other';
+
+/** One file of the archive. */
+export interface EpubWeightEntry {
+  path: string;
+  /** Bytes as stored in the archive (compressed). */
+  bytes: number;
+  /** Bytes once unpacked. */
+  size: number;
+  kind: EpubFileKind;
+}
+
+/** The weight of a written EPUB and what it costs to deliver (#1882). */
+export interface EpubWeightReport {
+  totalBytes: number;
+  fileCount: number;
+  /** The heaviest files, the heaviest first (`delivery.heaviest` of them). */
+  heaviest: EpubWeightEntry[];
+  /** Stored bytes by kind of file. */
+  byKind: Record<EpubFileKind, number>;
+  /** The pictures made lighter for the EPUB (`epubGeneration.images`). */
+  images: {
+    changed: number;
+    /** Of them, written in another format (WebP as JPEG or PNG). */
+    converted: number;
+    savedBytes: number;
+    changes: { fileId: string; before: number; after: number; fromType: string; toType: string }[];
+  };
+  /** The store's delivery fee and the royalty left at each list price. */
+  delivery: EpubDeliveryEstimate;
+  /** Over `delivery.warnAboveMb`. */
+  overLimit: boolean;
+}
 
 /** Options of `renderToEpub`: the layout, metadata, fonts, image bytes, cover
  *  and progress. */
@@ -167,6 +225,17 @@ export interface RenderToEpubOptions {
    *  (Kindle Previewer / KDP). Default false; the region-based navigation
    *  every reading system may use is written either way. */
   kindlePanelView?: boolean;
+  /** How pictures go into the file (#1882); over the first document's
+   *  `epubGeneration.images`. */
+  images?: EpubImagesConfig;
+  /** The delivery-fee settings of the weight report; over the first
+   *  document's `epubGeneration.delivery`. */
+  delivery?: EpubDeliveryConfig;
+  /** Scales and re-encodes pictures when `images` asks for it. Defaults to
+   *  `canvasImageEncoder` where the realm has `OffscreenCanvas`. */
+  imageEncoder?: EpubImageEncoder;
+  /** The file's weight report, once it is written. */
+  onReport?: (report: EpubWeightReport) => void;
 }
 
 /** The input both renditions read. */

@@ -119,6 +119,7 @@ export function sectionHasOverrides(config: PostextConfig, section: SettingsSect
     case 'folio':
     case 'cover':
     case 'pdfGeneration':
+    case 'epubGeneration':
     case 'exercises': {
       const entry = SETTINGS_SECTIONS.find((s) => s.id === section) as SettingsSectionEntry;
       return entry.configKeys.some((k) => hasKeys(config[k]));

@@ -80,6 +80,7 @@ export type SettingsSectionId =
   | 'folio'
   | 'cover'
   | 'pdfGeneration'
+  | 'epubGeneration'
   | 'print'
   | 'debug'
   | 'warnings'
@@ -219,6 +220,8 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionEntry[] = [
   // (see `sectionHasOverrides`).
   { id: 'print', group: 'output', labelKey: 'printSection', configKeys: ['print', 'page'] },
   { id: 'pdfGeneration', group: 'output', labelKey: 'pdfGenerationSection', configKeys: ['pdfGeneration'] },
+  // Pictures made lighter for the EPUB and its weight report (#1882).
+  { id: 'epubGeneration', group: 'output', labelKey: 'epubGenerationSection', configKeys: ['epubGeneration'] },
   { id: 'htmlViewer', group: 'output', labelKey: 'htmlViewer', configKeys: ['htmlViewer'] },
   // The space between the pages in the Canvas (#1002).
   { id: 'canvasViewer', group: 'output', labelKey: 'canvasViewerSection', configKeys: ['canvasViewer'] },

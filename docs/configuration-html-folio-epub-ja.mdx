@@ -435,7 +435,7 @@ const bytes = await renderToEpub(docs, {
 
 単独の文書は、1章だけの本として渡します（`renderToEpub([doc], options)`）。
 
-- **`renderToEpub(docs, options): Promise<Uint8Array>`**：ファイルを書き出します。`options`は`{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView? }`です。
+- **`renderToEpub(docs, options): Promise<Uint8Array>`**：ファイルを書き出します。`options`は`{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`です。
 - **`metadata`**：`title`と`language`（BCP 47タグ）は必須で、`subtitle`、`creators`、`identifier`、`date`、`publisher`、`rights`、`description`、`modified`は省略できます。ISBNだけを書くと`urn:isbn:…`になります。`identifier`がなければ、本にはタイトル、著者、言語から導いた`urn:uuid:`が付くので、同じ本の新しい版も読者のライブラリーで同じ位置を保ちます。バイト単位で同一の出力を得るには、`modified`も渡してください。
 - **`fonts`**：埋め込むフェイス。`{ family, weight, style, bytes, format, unicodeRange? }`の形で、`format`は`woff2`、`woff`、`ttf`、`otf`のいずれかです。各フェイスは1つのファイルと1つの`@font-face`規則になり、`unicodeRange`を指定した複数のファイルで1つのフェイスを構成することもできます（Google Fontsのスライス）。ページが使うファミリー、ウェイト、スタイルに埋め込みフェイスがない場合は`missingFont`として報告され、リーディングシステムが独自のフォントで代替します。ライセンスが許すフォントだけを埋め込んでください。`redistributable: false`のフェイスがファイルに書き込まれることはありません（本をそのフェイスで組むことはできますが、ファイル自体は入らず、SVGの画像にも入りません）。ホストは代わりに、ライセンス付きのフォントの名前でオープンフォントのフェイスを渡すこともできます（通常のフェイスです）。Sandboxと`postext`は、`fallback`を指定したフォントに対してそうしています（postext 1.43以降）。
 - **`resourceBytes(fileId)`**：ページが配置する画像を、同期または非同期で`{ bytes, mediaType }`として返します。`mediaType`が空ならバイト列から判別します。ビットマップは格納されたまま、SVGはソースのまま渡し、PDFの印刷用マスター（`svg.pdfFileId`）は渡さないでください。各画像は1回だけ格納されます。単色インクの本（`diagramStyle.singleInk`）では、ファイル内のSVGが色替えされます。リーディングシステムはSVGを本のフォントが見えない画像として表示するので、SVGには文字が指定するフェイスが埋め込まれます（[SVGの文字のフォント](/ja/docs/configuration-resources#svgの文字のフォント)を参照）。まず`fonts`から（その文字を収めるスライス）、本文で使われていないファミリーは次に<strong>`svgFonts.provider`</strong>から取ります。`redistributable: false`と指定されたフェイスのファミリーと、`svgFonts.withhold(family)`が指定するファミリーは入れず、それぞれ1回ずつ`fontWithheld`として報告します。フェイスのないファミリーは`svgFontUnavailable`、`svgFonts.maxBytes`（2 MiB）を超えるフェイスは`svgFontsTooLarge`として報告されます。`svgFonts.inline: false`、`diagramStyle.inlineFonts: false`、リソースの`svg.inlineFonts: false`のいずれかを指定すると、バイト列は渡されたままになります。バイト列のない画像は`missingImage`として報告され、空の枠として残ります。`svgFonts.standIn(family)`（postext 1.43以降）は、除外したフォントにオープンフォントを割り当てます。そのオープンフォントの同じウェイト・傾きのフェイスを`svgFonts.provider`に求め、返ったフェイスが、除外したフォントの名前で画像に入ります。得られなければそのフォントは含まれず、報告されます。
@@ -447,6 +447,37 @@ const bytes = await renderToEpub(docs, {
 どちらのレンディションも、EPUB Accessibility 1.1のメタデータ（アクセスモード、目次や印刷ページ番号などの機能、ハザード、概要）を含み、既定ではWCAGへの準拠を主張しません。オプションの一覧と制限事項は[パッケージのREADME](https://www.npmjs.com/package/postext-epub)にあります。
 
 コマンドラインの`epub`とSandboxのEPUB書き出しは、本に印刷版があってほかの表紙画像が指定されていなければ、本の印刷用の表紙の表1をEPUBの表紙にします（[印刷用の表紙](/ja/docs/print-covers#folioとepub)を参照）。
+
+### 画像の軽量化と配信費
+
+postext 1.115 から、本の設定の `epubGeneration` で EPUB に画像をどう入れるかを決められ、書き出し時にファイルの容量が報告されます。電子書籍ストアはサイズに応じて費用を取ります。Kindle Direct Publishing の 70% ロイヤリティでは、販売ごとにファイルの MB 数に応じた配信費がかかり（amazon.com で 1 MB あたり 0.15 米ドル）、4 MB の写真 1 枚で 1 冊あたり約 0.60 米ドルになります。PDF は変わりません。
+
+```jsonc
+"epubGeneration": {
+  "images": {
+    "optimize": true,      // 縮小して再エンコード（既定 false）
+    "maxLongSide": 2048,   // 長辺のピクセル数。0 はサイズを保つ
+    "quality": 82,         // JPEG 品質、1〜100
+    "convertWebp": true    // WebP を JPEG に、透明があれば PNG に（既定 false）
+  },
+  "delivery": {
+    "report": true,                          // 容量レポート（既定 true）
+    "marketplace": "com",                    // com, ca, com.br, com.mx, co.uk, de, fr, es, it, nl, in, co.jp, com.au
+    "ratePerMb": 0.15,                       // ストアの料率に代わる独自の料率
+    "royaltyRate": 0.7,
+    "vatRate": 0,                            // 販売価格に含まれる付加価値税
+    "listPrices": [2.99, 4.99, 9.99, 12.99],
+    "warnAboveMb": 0,                        // この容量を超えたら警告。0 は警告しない
+    "heaviest": 10                           // レポートに並べるファイル数
+  }
+}
+```
+
+- **`images.optimize`** は JPEG、PNG、WebP の画像をすべて `maxLongSide` まで縮小して再エンコードします（JPEG は `quality` で、PNG は PNG のまま）。新しいデータの方が重くなる画像は元のバイトのままで、GIF と SVG の画像はそのままです。表紙は長辺 2560 px（KDP が求めるサイズ）より小さくしません。**`images.convertWebp`** は WebP 画像を JPEG で、透明部分があれば PNG で書き出します。WebP を受け付けないストアやリーダー向けです。エンコードにはキャンバスが必要です。既定ではブラウザーの `OffscreenCanvas`、またはオプション `imageEncoder` を使います（コマンドラインは Skia のものを渡します）。ない場合、画像は元のまま入り、警告 `imagesNotOptimized` が出ます。
+- **`delivery`** は、ファイルを書き出したあと `onReport` が受け取るレポートを設定します。総容量、格納サイズ順のファイル（重いものから）、種類別のバイト数（画像、フォント、テキスト）、軽くした画像と削減したバイト数、そしてストアの配信費と各販売価格に残るロイヤリティ `royaltyRate ×（価格 − 付加価値税 − 配信費）` です。価格は `vatRate` を含むものとします。ストアごとの料率は KDP の Digital Book Pricing ページによります。KDP はサイズを KB 単位で切り上げ、ストアの通貨で最低 0.01 を差し引きます。amazon.co.jp は 10 MB 以上では差し引きません。料率が変わったときは `ratePerMb` で置き換えます。この数字は見積もりです。ストアは EPUB を変換したファイルで容量を測り、多くの本ではほぼ同じ大きさになります。`warnAboveMb` を超えると `epubWeight` が出ます。
+- `postext-epub` の `epubWeightReport(bytes, delivery?)` は任意の EPUB のバイトから同じレポートを読み、`postext` の `estimateEpubDelivery(bytes, delivery?)` は配信費だけを計算します。ストアの一覧は `KDP_DELIVERY_RATES` です。
+
+Sandbox ではこれらの設定は **書き出し › EPUB** にあり、ファイルを書き出すと EPUB タブのツールバーの天秤ボタンからレポートを開けます。組版は `epubGeneration` を読まないため、変更しても本は組み直されません。
 
 ### EPUBCheckでファイルを検査する
 
