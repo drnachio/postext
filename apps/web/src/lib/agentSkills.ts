@@ -7,8 +7,13 @@ import path from "path";
  * `skills` CLI reads: `index.json` lists each skill with its files, and every
  * file is served at `<name>/<file>` next to it. `npx skills add
  * https://postext.dev` installs from there.
+ *
+ * The route is prerendered whole (`force-static`, no dynamic params), so no
+ * server function reads these files at run time: the file system calls carry
+ * `turbopackIgnore`, or the tracer, unable to narrow a path passed in, would
+ * pull the whole project into the route's function.
  */
-export const SKILLS_DIR = path.join(process.cwd(), "../../plugins/postext/skills");
+export const SKILLS_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), "../../plugins/postext/skills");
 
 export interface AgentSkillEntry {
   name: string;
@@ -18,10 +23,10 @@ export interface AgentSkillEntry {
 
 function listFiles(dir: string, prefix = ""): string[] {
   const out: string[] = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+  for (const entry of fs.readdirSync(/*turbopackIgnore: true*/ dir, { withFileTypes: true })) {
     if (entry.name.startsWith(".") || entry.name === "__pycache__") continue;
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) out.push(...listFiles(path.join(dir, entry.name), rel));
+    if (entry.isDirectory()) out.push(...listFiles(path.join(/*turbopackIgnore: true*/ dir, entry.name), rel));
     else if (entry.isFile()) out.push(rel);
   }
   return out.sort();
@@ -50,15 +55,15 @@ export function skillFrontmatter(source: string): { name: string; description: s
 }
 
 export function agentSkills(dir = SKILLS_DIR): AgentSkillEntry[] {
-  if (!fs.existsSync(dir)) return [];
+  if (!fs.existsSync(/*turbopackIgnore: true*/ dir)) return [];
   const skills: AgentSkillEntry[] = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+  for (const entry of fs.readdirSync(/*turbopackIgnore: true*/ dir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
-    const skillMd = path.join(dir, entry.name, "SKILL.md");
-    if (!fs.existsSync(skillMd)) continue;
-    const meta = skillFrontmatter(fs.readFileSync(skillMd, "utf-8"));
+    const skillMd = path.join(/*turbopackIgnore: true*/ dir, entry.name, "SKILL.md");
+    if (!fs.existsSync(/*turbopackIgnore: true*/ skillMd)) continue;
+    const meta = skillFrontmatter(fs.readFileSync(/*turbopackIgnore: true*/ skillMd, "utf-8"));
     if (!meta || meta.name !== entry.name) continue;
-    skills.push({ ...meta, files: listFiles(path.join(dir, entry.name)) });
+    skills.push({ ...meta, files: listFiles(path.join(/*turbopackIgnore: true*/ dir, entry.name)) });
   }
   return skills.sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -96,7 +101,7 @@ export function agentSkillResponse(segments: string[], dir = SKILLS_DIR): Respon
   if (!skill || !skill.files.includes(file)) {
     return new Response("Not found\n", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
-  const body = fs.readFileSync(path.join(dir, name, ...rest));
+  const body = fs.readFileSync(path.join(/*turbopackIgnore: true*/ dir, name, ...rest));
   const type = CONTENT_TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream";
   return new Response(body, { headers: { ...headers, "Content-Type": type } });
 }
