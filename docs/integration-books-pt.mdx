@@ -279,7 +279,12 @@ família, e as estatísticas da compilação a listam em `missingFonts`.
 e envia ao worker os arquivos de cada face que encontrou no registro de
 fontes: os arquivos do resolvedor, as faces de um pacote e as regras
 `@font-face` da própria página quando a página consegue ler os arquivos
-delas. Um sistema que tem os bytes à mão os envia ele mesmo:
+delas. Com cada família que a configuração nomeia vão as outras variantes
+dela que o registro guarda (o itálico e o negrito), mesmo quando a
+configuração pede só a face regular: uma caixa composta em uma família
+própria compõe os seus itálicos no itálico da família, e não em um que o
+worker faria a partir do redondo. Nada é baixado para elas. Um sistema que
+tem os bytes à mão os envia ele mesmo:
 
 ```js
 await worker.registerFonts([

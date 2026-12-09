@@ -563,27 +563,39 @@ paint();
     </tr>
     <tr>
       <td><code>caretSpot(doc, offset, affinity?, scope?)</code>, <code>caretSpotNear(…)</code></td>
-      <td>Η θέση (<code>CaretSpot</code>: μπλοκ, γραμμή, τμήμα, απλή μετατόπιση) στην οποία στέκεται μια μετατόπιση· το <code>caretSpotNear</code> καταφεύγει στην πλησιέστερη άκρη του πλησιέστερου μπλοκ.</td>
+      <td>Η θέση (<code>CaretSpot</code>: <code>blockIndex</code> ανάμεσα στα <code>caretBlocks</code>, <code>lineIndex</code>, <code>block</code>, <code>line</code>, <code>runs</code>, <code>run</code>, <code>plain</code>) στην οποία στέκεται μια μετατόπιση· το <code>caretSpotNear</code> καταφεύγει στην πλησιέστερη άκρη του πλησιέστερου μπλοκ.</td>
     </tr>
     <tr>
       <td><code>spotCaret(doc, spot)</code>, <code>spotOffset(block, plain, affinity, markdown?)</code></td>
       <td>Μια θέση ως <code>CaretLine</code> στο φύλλο· μια θέση ως μετατόπιση του Markdown, ανάλογα με την πλευρά με την οποία μένει ο δρομέας.</td>
     </tr>
     <tr>
+      <td><code>findCaretBlockIdx(doc, offset, pages?)</code>, <code>findCarriedCaretBlockIdx(doc, offset, chapter, pageIndex)</code></td>
+      <td>Ο δείκτης στο <code>doc.blocks</code> του μπλοκ που κρατά έναν δρομέα: ανάμεσα σε δύο μπλοκ (μια κενή γραμμή, κείμενο που δεν έχει σελιδοποιηθεί ακόμη) το πλησιέστερο, και σε ισοπαλία το προηγούμενο, ώστε ό,τι πληκτρολογείται μετά από μια παράγραφο να φαίνεται στο τέλος της. Το <code>pages</code> (<code>&#123; from, to &#125;</code>, χωρίς το <code>to</code>) περιορίζει την αναζήτηση στις σελίδες ενός κεφαλαίου σε βιβλίο ραμμένο από πολλά κεφάλαια· η δεύτερη κλήση βρίσκει, σε μία σελίδα, το μπλοκ ενός κειμένου που έρχεται από άλλο κεφάλαιο (-1 όταν δεν το κρατά κανένα).</td>
+    </tr>
+    <tr>
       <td><code>chipTextAt(block, offset)</code></td>
       <td>Οι λέξεις του chip ανάμεσα στις οποίες στέκεται μια μετατόπιση, όπως είναι γραμμένες, με τη μετατόπιση του Markdown για κάθε χαρακτήρα (<code>&#123; text, map &#125;</code>), ή <code>null</code>. Ό,τι κρατά μια επιφάνεια εισαγωγής όσο ένας άνθρωπος γράφει ανάμεσα στα γράμματα ενός chip, ώστε μια μέθοδος εισαγωγής να ονομάζει ένα εύρος εκείνων των λέξεων.</td>
     </tr>
     <tr>
-      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code></td>
-      <td>Κάθε τμήμα μιας γραμμής εκεί όπου ζωγραφίζεται (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, και <code>letters</code>, <code>printed</code>, <code>box</code> όπου ισχύουν)· το x μιας μετατόπισης μέσα σε ένα από αυτά.</td>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code>, <code>segmentInBlockLine(…)</code>, <code>segmentInResourceLines(…)</code></td>
+      <td>Κάθε τμήμα μιας γραμμής εκεί όπου ζωγραφίζεται (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, και <code>letters</code>, <code>printed</code>, <code>box</code> όπου ισχύουν)· το x μιας μετατόπισης μέσα σε ένα από αυτά· το τμήμα κάτω από ένα x σε μια γραμμή του κυρίως κειμένου, ή στις γραμμές μιας λεζάντας ή ενός κελιού.</td>
+    </tr>
+    <tr>
+      <td><code>segmentPlainLength(seg, dropTrailingHyphen, dropLeadingHyphen?)</code>, <code>addsHyphen(line)</code>, <code>opensWithRepeatedHyphen(line, i)</code>, <code>foldRefRuns(segs)</code></td>
+      <td>Πόσους χαρακτήρες του απλού κειμένου αντιπροσωπεύει ένα τμήμα (<code>VDTSegment</code>): μια παραπομπή ή η κλήση μιας σημείωσης μετρά για έναν, ό,τι κι αν τυπώνει, ενώ το ενωτικό που πρόσθεσε η αλλαγή γραμμής, το ενωτικό που επαναλαμβάνει μια γραμμή από τη σύνθετη λέξη όπου έσπασε η προηγούμενη και τα tatweel μιας kashida δεν μετρούν. Το <code>foldRefRuns</code> ενώνει σε ένα τμήμα τα κομμάτια στα οποία ζωγραφίζεται μία παραπομπή (μια ετικέτα σε μικρά κεφαλαία).</td>
+    </tr>
+    <tr>
+      <td><code>segmentGraphemeStarts(seg)</code>, <code>xWithinSegment(seg, within, plainLen, rendered)</code>, <code>offsetWithinSegment(seg, dx, plainLen, rendered)</code>, <code>warichuOffset(seg, dx, dy)</code></td>
+      <td>Μέσα σε ένα τμήμα: πού αρχίζουν τα γραφήματά του (<code>null</code> όταν κάθε μονάδα UTF-16 είναι ένα γράφημα και το τμήμα δεν έχει απόσταση γραμμάτων), το x μιας μετατόπισης και η μετατόπιση που βρίσκεται πλησιέστερα σε ένα x, γράφημα προς γράφημα, και η μετατόπιση που δίνει ένα σημείο στις δύο σειρές μιας σημείωσης warichu.</td>
     </tr>
     <tr>
       <td><code>sourceToPlainIndex(block, offset)</code>, <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>, <code>xForPlainInLine(…)</code></td>
       <td>Μετατοπίσεις του Markdown απέναντι στο ζωγραφισμένο (απλό) κείμενο του μπλοκ, και η έκταση στο x που καλύπτει ένα απλό εύρος σε μια γραμμή.</td>
     </tr>
     <tr>
-      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code></td>
-      <td>Το x και το κουτί ενός δρομέα σε μια γραμμή, τα διαστήματα που κρέμονται πέρα από το τέλος μιας γραμμής στη σελιδοποίηση για επεξεργασία, και η τελευταία απλή μετατόπιση στην οποία μπορεί να σταθεί ένας δρομέας σε μια γραμμή.</td>
+      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code>, <code>lineEndSpaceAdvance(…)</code>, <code>spaceWidth(font, fallback)</code></td>
+      <td>Το x και το κουτί ενός δρομέα σε μια γραμμή (<code>CaretPlace</code>: το <code>x</code> και τα <code>top</code>, <code>bottom</code> του <code>CaretBox</code>, στο σύστημα του μπλοκ· ένας εκθέτης ή ένας δείκτης έχει δικό του κουτί), τα διαστήματα που κρέμονται πέρα από το τέλος μιας γραμμής στη σελιδοποίηση για επεξεργασία (<code>LineHang</code>: το <code>x</code> όπου αρχίζει το πρώτο, το προσημασμένο <code>step</code> του καθενός, <code>count</code>), η τελευταία απλή μετατόπιση στην οποία μπορεί να σταθεί ένας δρομέας σε μια γραμμή, η προσημασμένη προώθηση ενός διαστήματος στο τέλος μιας γραμμής, και η προώθηση ενός διαστήματος σε μια γραμματοσειρά CSS.</td>
     </tr>
     <tr>
       <td><code>sourceHitAt(doc, pageIndex, x, y)</code>, <code>pixelToSourceOffset(…)</code></td>
@@ -591,15 +603,15 @@ paint();
     </tr>
     <tr>
       <td><code>blockFrameMatrix(page, blockId)</code>, <code>intoBlockSpace</code>, <code>fromBlockSpace</code>, <code>blockPointShown</code></td>
-      <td>Ο πίνακας μετασχηματισμού ενός πλαισίου στοιχειοθετημένης σελίδας (<code>FrameAffine</code>, null για μπλοκ εκτός πλαισίου), σημεία προς και από αυτό, και αν ένα σημείο του πλαισίου ζωγραφίζεται (false πέρα από τη βάση ενός πλαισίου που ξεχειλίζει).</td>
+      <td>Δέχονται μια σελίδα ή οτιδήποτε φέρει τη σύνθεση μιας σελίδας (<code>ComposedPageLike</code>). Ο πίνακας μετασχηματισμού ενός πλαισίου στοιχειοθετημένης σελίδας (<code>FrameAffine</code>, null για μπλοκ εκτός πλαισίου), σημεία προς και από αυτό, και αν ένα σημείο του πλαισίου ζωγραφίζεται (false πέρα από τη βάση ενός πλαισίου που ξεχειλίζει).</td>
     </tr>
     <tr>
       <td><code>toBalloonFrame</code>, <code>fromBalloonFrame</code>, <code>balloonTextAt</code>, <code>balloonTextNearest</code>, <code>balloonTextDistance</code>, <code>balloonTextRangeRects</code></td>
-      <td>Τα γράμματα των κόμικ: το δικό σύστημα συντεταγμένων ενός συννεφακιού, η μετατόπιση κάτω από ένα σημείο ή η πλησιέστερη σε αυτό, και τα ορθογώνια που καλύπτει ένα εύρος στις λέξεις του.</td>
+      <td>Τα γράμματα των κόμικ: το δικό σύστημα συντεταγμένων ενός συννεφακιού, η μετατόπιση κάτω από ένα σημείο ή η πλησιέστερη σε αυτό, και τα ορθογώνια που καλύπτει ένα εύρος στις λέξεις του (<code>BalloonTextRect</code>, στο σύστημα του συννεφακιού). Δέχονται <code>BalloonTextOptions</code>: <code>measure</code> (ένα <code>TextMeasure</code>, <code>(text, font) =&gt; number | null</code>· από προεπιλογή <code>measureIn(lang)</code>, η μέτρηση του προγράμματος περιήγησης), <code>lang</code> (το <code>documentShapingLanguage</code> του εγγράφου) και <code>slop</code> (περιθώριο πέρα από τα άκρα μιας γραμμής που μετρά ακόμη ως γλύφοι της).</td>
     </tr>
     <tr>
-      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
-      <td>Τίτλοι που ζωγραφίζει μια σχεδίαση: ποια κείμενα ταινιών έχει μια σελίδα, τα κουτιά των γραμμών τους, και μετατοπίσεις απέναντι στους χαρακτήρες τους.</td>
+      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandTitleOwner</code>, <code>mirrorsSource</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
+      <td>Τίτλοι που ζωγραφίζει μια σχεδίαση: ποια κείμενα ταινιών έχει μια σελίδα (<code>BandCaretTitle</code>), το μπλοκ στου οποίου το πλαίσιο στοιχειοθετημένης σελίδας ζωγραφίζεται ένα κείμενο, αν ένα κείμενο αντιγράφει τους χαρακτήρες της πηγής του (ο αριθμός κεφαλαίου που γράφει η σχεδίαση όχι), τα κουτιά των γραμμών τους (<code>BandLineBox</code>), και μετατοπίσεις απέναντι στους χαρακτήρες τους.</td>
     </tr>
     <tr>
       <td><code>linkTargetAtPixel</code>, <code>findLinkLocation</code>, <code>refResourceIdAtPixel</code>, <code>pageTargetAtPixel</code>, <code>designImageFileIdAtPixel</code>, <code>findResourceLocation</code>, <code>resourceBlocksOnPage</code></td>

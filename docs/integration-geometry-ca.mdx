@@ -554,27 +554,39 @@ després.
     </tr>
     <tr>
       <td><code>caretSpot(doc, offset, affinity?, scope?)</code>, <code>caretSpotNear(…)</code></td>
-      <td>El lloc (<code>CaretSpot</code>: bloc, línia, tram, posició plana) on se situa una posició; <code>caretSpotNear</code> recorre a la vora més propera del bloc més proper.</td>
+      <td>El lloc (<code>CaretSpot</code>: <code>blockIndex</code> entre els <code>caretBlocks</code>, <code>lineIndex</code>, <code>block</code>, <code>line</code>, <code>runs</code>, <code>run</code>, <code>plain</code>) on se situa una posició; <code>caretSpotNear</code> recorre a la vora més propera del bloc més proper.</td>
     </tr>
     <tr>
       <td><code>spotCaret(doc, spot)</code>, <code>spotOffset(block, plain, affinity, markdown?)</code></td>
       <td>Un lloc com una <code>CaretLine</code> al full; un lloc com una posició del Markdown, segons el costat on es queda el cursor.</td>
     </tr>
     <tr>
+      <td><code>findCaretBlockIdx(doc, offset, pages?)</code>, <code>findCarriedCaretBlockIdx(doc, offset, chapter, pageIndex)</code></td>
+      <td>L'índex a <code>doc.blocks</code> del bloc que conté un cursor: entre dos blocs (una línia en blanc, text encara no maquetat), el més proper, i si empaten, l'anterior, perquè el que es tecleja després d'un paràgraf es vegi al seu final. <code>pages</code> (<code>&#123; from, to &#125;</code>, <code>to</code> exclòs) limita la cerca a les pàgines d'un capítol en un llibre cosit; la segona crida troba el bloc d'una història que arriba d'un altre capítol a una pàgina (-1 quan cap no el conté).</td>
+    </tr>
+    <tr>
       <td><code>chipTextAt(block, offset)</code></td>
       <td>Les paraules del xip entre les quals és una posició, tal com estan escrites, amb la posició al Markdown de cada caràcter (<code>&#123; text, map &#125;</code>), o <code>null</code>. El que conté una superfície d'entrada mentre una persona escriu entre les lletres d'un xip, perquè un mètode d'entrada anomeni un rang d'aquestes paraules.</td>
     </tr>
     <tr>
-      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code></td>
-      <td>Cada segment d'una línia allà on es pinta (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, i <code>letters</code>, <code>printed</code>, <code>box</code> quan escau); la x d'una posició dins d'un segment.</td>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code>, <code>segmentInBlockLine(…)</code>, <code>segmentInResourceLines(…)</code></td>
+      <td>Cada segment d'una línia allà on es pinta (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, i <code>letters</code>, <code>printed</code>, <code>box</code> quan escau); la x d'una posició dins d'un segment; el segment que hi ha sota una x d'una línia del cos, o de les línies d'un peu o d'una cel·la.</td>
+    </tr>
+    <tr>
+      <td><code>segmentPlainLength(seg, dropTrailingHyphen, dropLeadingHyphen?)</code>, <code>addsHyphen(line)</code>, <code>opensWithRepeatedHyphen(line, i)</code>, <code>foldRefRuns(segs)</code></td>
+      <td>Quants caràcters del text pla representa un segment (<code>VDTSegment</code>): una referència o la crida d'una nota compten com un, imprimeixin el que imprimeixin, i un guionet que ha afegit el tall, el guionet que una línia repeteix del compost per on es va tallar l'anterior i els tatweels d'una caixida no en compten cap. <code>foldRefRuns</code> uneix en un sol segment els trams en què es pinta una referència (una etiqueta en versaletes).</td>
+    </tr>
+    <tr>
+      <td><code>segmentGraphemeStarts(seg)</code>, <code>xWithinSegment(seg, within, plainLen, rendered)</code>, <code>offsetWithinSegment(seg, dx, plainLen, rendered)</code>, <code>warichuOffset(seg, dx, dy)</code></td>
+      <td>Dins d'un segment: on comencen els seus grafemes (<code>null</code> quan cada unitat UTF-16 és un grafema i el segment no porta interlletratge), la x d'una posició i la posició més propera a una x, grafema a grafema, i la posició que dona un punt a les dues files d'una nota warichu.</td>
     </tr>
     <tr>
       <td><code>sourceToPlainIndex(block, offset)</code>, <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>, <code>xForPlainInLine(…)</code></td>
       <td>Posicions del Markdown davant del text pintat (pla) del bloc, i les extensions en x que cobreix un rang pla en una línia.</td>
     </tr>
     <tr>
-      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code></td>
-      <td>La x i la caixa d'un cursor en una línia, els espais que pengen més enllà del final d'una línia a la maquetació d'edició, i l'última posició plana on pot estar un cursor en una línia.</td>
+      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code>, <code>lineEndSpaceAdvance(…)</code>, <code>spaceWidth(font, fallback)</code></td>
+      <td>La x i la caixa d'un cursor en una línia (<code>CaretPlace</code>: <code>x</code> i la <code>CaretBox</code> <code>top</code>, <code>bottom</code>, en el marc del bloc; un superíndex o un subíndex té caixa pròpia), els espais que pengen més enllà del final d'una línia a la maquetació d'edició (<code>LineHang</code>: la <code>x</code> on comença el primer, el <code>step</code> amb signe de cadascun, <code>count</code>), l'última posició plana on pot estar un cursor en una línia, l'avanç amb signe d'un espai al final d'una línia, i l'avanç d'un espai en una font CSS.</td>
     </tr>
     <tr>
       <td><code>sourceHitAt(doc, pageIndex, x, y)</code>, <code>pixelToSourceOffset(…)</code></td>
@@ -582,15 +594,15 @@ després.
     </tr>
     <tr>
       <td><code>blockFrameMatrix(page, blockId)</code>, <code>intoBlockSpace</code>, <code>fromBlockSpace</code>, <code>blockPointShown</code></td>
-      <td>La matriu d'un marc compost (<code>FrameAffine</code>, null per a un bloc que no és en cap marc), punts cap a dins i cap a fora del marc, i si un punt del marc es pinta (fals més enllà del peu d'un marc que desborda).</td>
+      <td>Prenen una pàgina o qualsevol cosa que en porti la composició (<code>ComposedPageLike</code>). La matriu d'un marc compost (<code>FrameAffine</code>, null per a un bloc que no és en cap marc), punts cap a dins i cap a fora del marc, i si un punt del marc es pinta (fals més enllà del peu d'un marc que desborda).</td>
     </tr>
     <tr>
       <td><code>toBalloonFrame</code>, <code>fromBalloonFrame</code>, <code>balloonTextAt</code>, <code>balloonTextNearest</code>, <code>balloonTextDistance</code>, <code>balloonTextRangeRects</code></td>
-      <td>Retolació de còmics: el marc propi d'una bafarada, la posició sota un punt o la més propera, i els rectangles que cobreix un rang en les seves paraules.</td>
+      <td>Retolació de còmics: el marc propi d'una bafarada, la posició sota un punt o la més propera, i els rectangles que cobreix un rang en les seves paraules (<code>BalloonTextRect</code>, en el marc de la bafarada). Prenen <code>BalloonTextOptions</code>: <code>measure</code> (una <code>TextMeasure</code>, <code>(text, font) =&gt; number | null</code>; per defecte <code>measureIn(lang)</code>, la mesura del navegador), <code>lang</code> (el <code>documentShapingLanguage</code> del document) i <code>slop</code> (el marge més enllà dels extrems d'una línia que encara compta com els seus glifs).</td>
     </tr>
     <tr>
-      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
-      <td>Títols que pinta un disseny: quins textos de banda conté una pàgina, les caixes de les seves línies i les posicions davant dels seus caràcters.</td>
+      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandTitleOwner</code>, <code>mirrorsSource</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
+      <td>Títols que pinta un disseny: quins textos de banda conté una pàgina (<code>BandCaretTitle</code>), el bloc en el marc compost del qual es pinta un text, si un text reprodueix els caràcters del seu Markdown (el número d'un capítol que escriu el disseny no ho fa), les caixes de les seves línies (<code>BandLineBox</code>) i les posicions davant dels seus caràcters.</td>
     </tr>
     <tr>
       <td><code>linkTargetAtPixel</code>, <code>findLinkLocation</code>, <code>refResourceIdAtPixel</code>, <code>pageTargetAtPixel</code>, <code>designImageFileIdAtPixel</code>, <code>findResourceLocation</code>, <code>resourceBlocksOnPage</code></td>
