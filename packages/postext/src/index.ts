@@ -149,8 +149,7 @@ export type {
 export { DEFAULT_PRINT_CONFIG, DEFAULT_PRINT_BLACK_CONFIG, DEFAULT_PRINT_PREFLIGHT_CONFIG, DEFAULT_RICH_BLACK, resolvePrintConfig, resolvePrintBlackConfig, resolvePrintPreflightConfig, resolvePrintInks, resolvePrintPlates, resolvePrintImageColor, stripPrintDefaults, profileInkLimit, resolveInkFinish, resolvePrintDieLine, DEFAULT_PRINT_DIE_LINE, resolveDieCutsConfig, stripDieCutsDefaults } from './defaults/index.js';
 export { DEFAULT_CHECKS_CONFIG, DEFAULT_CONTENT_IN_CONFIG_CHECK, resolveChecksConfig, resolveContentInConfigCheck, stripChecksDefaults } from './defaults/index.js';
 export { DEFAULT_CONTRAST_CONFIG, DEFAULT_CONTRAST_REVERSED_TEXT_CONFIG, CONTRAST_LEVELS, CONTRAST_MODES, resolveContrastConfig, resolveContrastReversedTextConfig, stripContrastDefaults } from './defaults/index.js';
-export type { FolioPaperStock } from './defaults/index.js';
-export type { KdpDeliveryRate, EpubDeliveryEstimate, EpubRoyaltyRow } from './defaults/index.js';
+export type { FolioPaperStock, KdpDeliveryRate, EpubDeliveryEstimate, EpubRoyaltyRow } from './defaults/index.js';
 export { resolvePlaceholders, computeChapterTitles, computeChapterTitlesAtTop, computeChapterNumbers, computeChapterNumbersAtTop, collectPlaceholderNames, isKnownPlaceholder, isMetadataPlaceholder, computeChapterAttrs, computePartValues, blockLinesText, plainTitleText } from './pipeline/pages/placeholders.js';
 export type { PlaceholderContext, PlaceholderResult, PlaceholderResolveOptions, ChapterTitlePageInfo, PartPageInfo, PageMarks, BlockLinesTextOptions } from './pipeline/pages/placeholders.js';
 export { resolveDesignPlaceholders, allowedPlaceholdersFor, isAllowedPlaceholder, configUsesPlaceholder } from './design/placeholders.js';
@@ -472,8 +471,7 @@ export type {
   FootnoteSeparatorConfig,
   PdfColorSpace,
   PdfGenerationConfig, PdfFormsConfig, PdfFormFieldFont,
-  ResolvedPdfGenerationConfig,
-  EpubGenerationConfig, EpubImagesConfig, EpubDeliveryConfig, KdpMarketplace, ResolvedEpubGenerationConfig,
+  ResolvedPdfGenerationConfig, EpubGenerationConfig, EpubImagesConfig, EpubDeliveryConfig, KdpMarketplace, ResolvedEpubGenerationConfig,
   PdfXStandard,
   PrintRenderingIntent,
   CmykPercent, SpotColor, ResolvedSpotColor, InkFinish, InkFinishKind, InkSheen, PrintDieLineConfig, ResolvedPrintDieLineConfig,
