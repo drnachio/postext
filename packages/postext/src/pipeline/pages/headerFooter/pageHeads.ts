@@ -123,7 +123,15 @@ export function createPageHeads(deps: PageHeadsDeps) {
     // Part-divider page: the opener design covers the full trim box and is
     // purely decorative (the body column already comes from `parts.margins`).
     if (pageTurn.page.partInfo) {
-      const { number, title } = pageTurn.page.partInfo;
+      const { number, title: planned, titleSourceStart, titleSourceEnd } = pageTurn.page.partInfo;
+      // The spaces typed at the end of the title in the editing layout
+      // (#1889): the title's source holds them, not the text the band
+      // prints, and they hang after its last line with a caret after each,
+      // as at the end of a heading (#1858).
+      const typedSpaces = doc.editing && titleSourceStart !== undefined && titleSourceEnd !== undefined
+        ? Math.max(0, titleSourceEnd - titleSourceStart - planned.length)
+        : 0;
+      const typedTitle = planned + ' '.repeat(typedSpaces);
       const slot = resolved.parts.design.elements.length > 0
         ? resolved.parts.design
         : synthesiseDefaultPartSlot(resolved, pageTurn.page, frames.page, number.length > 0);
@@ -143,7 +151,8 @@ export function createPageHeads(deps: PageHeadsDeps) {
         partPaletteByPageIndex,
         tintPaper: doc.config.page.backgroundColor?.hex,
         heading: {
-          titleText: replaceTitleBreaks(title, '\n'),
+          titleText: replaceTitleBreaks(planned, '\n'),
+          ...(doc.editing ? { editing: true as const } : {}),
           formattedNumber: number,
           numericValue: parsePartNumber(number),
           locale,
@@ -154,7 +163,7 @@ export function createPageHeads(deps: PageHeadsDeps) {
         ? {
             start: pageTurn.page.partInfo.titleSourceStart,
             end: pageTurn.page.partInfo.titleSourceEnd,
-            ...partTitleSourceMap(title, pageTurn.page.partInfo.titleSourceStart),
+            ...partTitleSourceMap(typedTitle, pageTurn.page.partInfo.titleSourceStart),
           }
         : undefined;
       pageTurn.page.openerBand = layoutSlotToVdt(
