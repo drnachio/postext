@@ -248,7 +248,10 @@ export function layoutCallout(input: CalloutLayoutInput): CalloutLayoutResult {
       }),
       clip: false,
       ...(titleTrackingPx !== 0 ? { letterSpacingPx: titleTrackingPx } : {}),
-      ...(repeatedTitle ? { artifact: true } : {}),
+      // A title the fence writes (`title="…"`) is text of the source: the
+      // frame's stamp gives it the attribute's place (#1888). A repeat is
+      // furniture.
+      ...(repeatedTitle ? { artifact: true } : attrs.title !== undefined ? { attr: 'title', sourceText: titleText } : {}),
     }, titleTrackingPx);
     cursorY += titleHeight;
   }

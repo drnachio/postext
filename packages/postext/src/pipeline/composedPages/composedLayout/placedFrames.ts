@@ -131,7 +131,9 @@ function stampFrameAttrText(
     const start = src.sourceStart + bodyOffset;
     const end = src.sourceEnd + bodyOffset;
     for (const b of box.designOverlay.blocks) {
-      if (b.kind !== 'text' || b.attr !== undefined) continue;
+      // The box marks the title it prints from the fence (#1888); a text
+      // stamped already is another attribute's.
+      if (b.kind !== 'text' || b.sourceStart !== undefined || (b.attr !== undefined && b.attr !== name)) continue;
       const shown = b.lines.map((l) => l.text).join(' ');
       if (shown.trim() !== value.trim() && shown.trim().toLocaleLowerCase() !== value.trim().toLocaleLowerCase()) continue;
       b.sourceStart = start;
