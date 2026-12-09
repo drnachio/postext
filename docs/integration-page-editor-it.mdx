@@ -525,6 +525,7 @@ impostazione predefinita, così la build e il suo disegno cadono nel frame
 del tasto). Ogni build intera viene cronometrata, le prime mentre la pagina
 è inattiva, e la successiva si fa solo quando la mediana delle ultime (il
 tempo per pagina, moltiplicato per le pagine del capitolo) sta nel budget.
+Le build fatte prima che il motore matematico o l’incisore musicale girassero nel thread della pagina, e quella che ne ha avviato uno, non vengono cronometrate: i tempi ripartono da capo quando il motore gira. Un capitolo le cui build hanno superato il budget viene cronometrato di nuovo ogni tanto mentre la pagina è inattiva, tanto più di rado quanto più lo ha superato, perché le prime build di una pagina, quelle lente, non decidano per sempre.
 Un tasto la cui build non ci starebbe viene rifiutato prima di impaginare
 qualsiasi cosa, e aspetta il worker come farebbe senza la previsione.
 

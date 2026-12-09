@@ -521,6 +521,7 @@ defecte, perquè el `build` i el pintat caiguin al fotograma de la tecla).
 Cada `build` sencer es cronometra, els primers mentre la pàgina està
 desocupada, i el següent només es fa quan la mediana dels últims (el temps
 per pàgina, multiplicat per les pàgines del capítol) cap en el pressupost.
+No es cronometren els `build` fets abans que el motor de fórmules o el gravador de música funcionessin al fil de la pàgina, ni el que en va engegar un: els temps tornen a començar quan el motor funciona. Un capítol els `build` del qual van passar del pressupost es torna a cronometrar de tant en tant mentre la pàgina està desocupada, tant més de tard en tard com més se'n va passar, perquè els primers `build` d'una pàgina, els lents, no decideixin per sempre.
 Una tecla el `build` de la qual no hi cabria es rebutja abans de maquetar
 res, i espera el worker com ho faria sense la previsió.
 
