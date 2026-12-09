@@ -8,6 +8,7 @@
 import type { ContentBlock } from '../parse/index.js';
 import { EXERCISE_KINDS, type ExerciseCategory, type ExerciseEntry, type ExerciseIssue, type ExerciseKind, type ExerciseModel, type ExerciseOperation, type ExerciseQuestion } from './types.js';
 import { emptyAt, itemPlace, runOf, sliceRun, splitRun, trimRun, type Run } from './text.js';
+import { BREAK_PLACEHOLDER } from '../parse/inlineFormatting.js';
 
 /** Whether the blocks hold an exercise. */
 export function hasExercises(blocks: readonly ContentBlock[]): boolean {
@@ -26,6 +27,9 @@ export function containerEndOf(blocks: readonly ContentBlock[], start: number): 
 
 /** The pair separator of a `match` item: ` -> `, `→`, `⟶`. */
 export const PAIR_RE = /\s*(?:->|→|⟶)\s*/;
+/** The pair separator in the editing layout (#1877): the white space
+ *  round the arrow, but a forced break, which stays with its side. */
+const EDITING_PAIR_RE = /[^\S\u2028]*(?:->|→|⟶)[^\S\u2028]*/;
 /** What separates the items of a `sort` category. */
 const CATEGORY_ITEM_RE = /\s*[,;、，；،؛]\s*/;
 /** The colon after a category or a crossword word. */
@@ -314,15 +318,17 @@ function readItems(blocks: readonly ContentBlock[], m: ExerciseModel, issues: Ex
       for (const k of m.body) {
         const b = blocks[k]!;
         if (!isListItem(b)) continue;
-        const run = itemRun(b);
-        const at = PAIR_RE.exec(run.text);
+        // In the editing layout a forced break at a side's edge keeps its
+        // line (#1877).
+        const run = editing ? trimRun(runOf(b), { start: true }) : itemRun(b);
+        const at = (editing ? EDITING_PAIR_RE : PAIR_RE).exec(run.text);
         if (!at) {
           // In the editing layout (#1863) an item with no arrow yet is a
           // pair being written, in its place among the others: one with no
           // text is an empty pair, whose words are typed where its text
           // starts.
           if (editing) {
-            m.pairs.push({ block: k, left: run.text === '' ? emptyAt(itemPlace(b)) : run, right: EMPTY_SIDE });
+            m.pairs.push({ block: k, left: run.text === '' ? emptyAt(itemPlace(b)) : run, right: EMPTY_SIDE, open: true });
             m.items.add(k);
           } else unread(k);
           continue;
@@ -330,9 +336,12 @@ function readItems(blocks: readonly ContentBlock[], m: ExerciseModel, issues: Ex
         // A side with no words keeps the place they are typed at (#1863):
         // the left one where the item's text starts, the right one past
         // the arrow.
-        const left = trimRun(sliceRun(run, 0, at.index));
+        const left = trimRun(sliceRun(run, 0, at.index), { start: editing, end: editing });
         const after = at.index + at[0].length;
-        const right = trimRun(sliceRun(run, after));
+        const right = trimRun(sliceRun(run, after), { start: editing });
+        // A break that ends the left side opens a line, its caret where the
+        // arrow is written.
+        if (editing && left.text.endsWith(BREAK_PLACEHOLDER)) left.breakEnd = run.sourceMap[at.index];
         m.pairs.push({
           block: k,
           left: left.text === '' ? emptyAt(run.sourceMap[0] ?? itemPlace(b)) : left,

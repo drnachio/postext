@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Modifica sulla pagina',
   description: 'Scrivere sulla pagina impaginata con postext-viewer: l’impaginazione per la modifica (PostextContent.editing) e gli spazi che conserva, il cursore e i suoi tasti, dove sta il cursore, la superficie di input e l’evento edit, le composizioni, gli appunti, setPendingSelection, applyEdit con i suoi escape, i chip e le banche di parole, un modello proprio dell’applicazione ospite, e che cosa fa ogni browser',
   lang: 'it',
-  lastUpdated: '2026-12-08',
+  lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
@@ -195,15 +195,17 @@ successivo alla fine della parte che la precede:
   sta dove comincia il suo testo, dopo la casella e la lettera. Lo stesso vale
   per un’affermazione vuota di un esercizio vero o falso e per un elemento
   vuoto da ordinare.
-- **Una coppia da collegare.** Un elemento senza testo tra le coppie (`- `) è
-  una coppia vuota, impaginata al suo posto tra le altre, disegnata o in
-  righe; il suo cursore sta dove comincia il testo del lato sinistro. Un
-  elemento ancora senza freccia (`- PDF`) è una coppia il cui lato destro è
-  vuoto, così le parole digitate lì restano dove sono. Un lato senza parole
-  (`- -> `, `- PDF ->`, `- -> The printer`) conserva il suo posto nella
-  colonna, con il cursore dove cominciano le sue parole. Una coppia il cui
-  lato sinistro è vuoto conserva anche la sua riga, che la stampa non dà a
-  nessuna: lì il lato destro è un distrattore.
+- **Una coppia da collegare.** Un elemento ancora senza freccia, vuoto (`- `)
+  o con parole (`- PDF`), è una coppia che si sta scrivendo, e le sue parole
+  sono il suo lato sinistro. È impaginato su una riga tutta sua dopo tutte le
+  righe delle coppie, disegnate o in righe, e il suo cursore sta dove
+  cominciano le sue parole. La colonna di destra è mescolata, così il lato
+  destro della coppia precedente può stare su qualsiasi riga: la nuova riga
+  sta sotto tutte, e la colonna conserva il suo ordine finché non si digita la
+  freccia. Un lato senza parole (`- -> `, `- PDF ->`, `- -> The printer`)
+  conserva il suo posto nella colonna, con il cursore dove cominciano le sue
+  parole. Una coppia il cui lato sinistro è vuoto conserva anche la sua riga,
+  che la stampa non dà a nessuna: lì il lato destro è un distrattore.
 - **Una parola della banca** senza nulla di scritto
   (`::bank[margin |  | column]`, `::bank[margin | column | ]`) è un chip vuoto
   dopo la parola scritta prima di essa, o il primo chip quando prima non è
@@ -333,6 +335,14 @@ opzioni seguenti di una fila) passa con essa su quella riga.
   alla fine di un paragrafo, così la riga non va a capo su di essi. In una
   coppia disegnata da un riquadro vanno con l’interruzione, come in un
   titolo.
+- Un’interruzione sul bordo di un lato di una coppia, accanto alla freccia o
+  all’inizio dell’elemento, resta con il suo lato: quella che apre un lato
+  lascia una riga vuota prima delle sue parole, e quella che chiude il lato
+  sinistro una riga vuota dopo di esse, ognuna con il suo cursore.
+- Nelle coppie composte in righe di testo (`match.look: 'letters'`, su una
+  pagina orizzontale), le parole dopo un’interruzione in un lato destro
+  cominciano la riga successiva nella colonna di destra. Un’interruzione alla
+  fine del lato apre la sua riga vuota all’inizio della riga della coppia.
 - Le parole di un esercizio che le mette in un ordine suo o in una griglia
   (pezzi mescolati, parole da cercare, le soluzioni di un cruciverba) non
   hanno una riga per un’interruzione, né ce l’ha il verso, che compone ogni
@@ -367,8 +377,13 @@ verso; poi una strofa di una sola riga vuota.
 - Il suo cursore sta sulla sua barra rovesciata. Dopo il testo di un verso
   che finisce con una barra rovesciata il cursore sta su quella barra, così
   quel che vi si digita dà `x\`, il verso `x`.
-- Una strofa il cui ultimo verso finisce con una barra rovesciata finisce su
-  quella barra.
+- Una strofa il cui ultimo verso finisce con una barra rovesciata ha la fine
+  del suo testo su quella barra (`breakEnd` del blocco). Il suo intervallo
+  comprende sempre tutti i suoi versi: oltrepassa la barra e, nell'ultima
+  strofa di una poesia, arriva alla fine del `:::` di chiusura, come quello
+  di una strofa il cui ultimo verso finisce con del testo. Fino a postext
+  1.114.5 una strofa così finiva sulla barra, e una riga vuota finale e la
+  riga di chiusura restavano fuori da ogni blocco.
 - Due o più barre rovesciate alla fine di un verso sono testo, e una riga
   bianca o una riga di spazi chiude una strofa, come prima.
 - Il testo si legge allo stesso modo con `editing` e senza: la stampa

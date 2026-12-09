@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Bearbeiten auf der Seite',
   description: 'Schreiben auf der gesetzten Seite mit postext-viewer: das Bearbeitungslayout (PostextContent.editing) und die Leerzeichen, die es behält, der Cursor und seine Tasten, wo der Cursor steht, die Eingabefläche und das Ereignis edit, Kompositionen, die Zwischenablage, setPendingSelection, applyEdit mit seinen Maskierungen, Chips und Wortkästen, ein eigenes Modell des Hosts und was jeder Browser tut',
   lang: 'de',
-  lastUpdated: '2026-12-08',
+  lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
@@ -198,15 +198,18 @@ davor:
   dort, wo ihr Text beginnt, nach ihrem Kästchen und ihrem Buchstaben. Ebenso
   eine leere Aussage einer Richtig-oder-falsch-Übung und ein leeres zu
   ordnendes Element.
-- **Ein zu verbindendes Paar.** Ein Element ohne Text zwischen den Paaren
-  (`- `) ist ein leeres Paar, an seinem Platz zwischen ihnen gesetzt,
-  gezeichnet oder in Zeilen; sein Cursor steht dort, wo der Text seiner linken
-  Seite beginnt. Ein Element noch ohne Pfeil (`- PDF`) ist ein Paar, dessen
-  rechte Seite leer ist, sodass die dort getippten Wörter bleiben, wo sie
-  sind. Eine Seite ohne Wörter (`- -> `, `- PDF ->`, `- -> The printer`)
-  behält ihren Platz in ihrer Spalte, mit ihrem Cursor dort, wo ihre Wörter
-  beginnen. Ein Paar, dessen linke Seite leer ist, behält auch seine Zeile,
-  die der Druck keinem gibt: Dort ist seine rechte Seite ein Distraktor.
+- **Ein zu verbindendes Paar.** Ein Element noch ohne Pfeil, leer (`- `) oder
+  mit Wörtern (`- PDF`), ist ein Paar, das gerade geschrieben wird, und seine
+  Wörter sind seine linke Seite. Es wird in einer eigenen Zeile nach allen
+  Zeilen der Paare gesetzt, gezeichnet oder in Zeilen, und sein Cursor steht
+  dort, wo seine Wörter beginnen. Die rechte Spalte ist gemischt, sodass die
+  rechte Seite des Paars davor in jeder Zeile stehen kann: Die neue Zeile
+  steht unter allen, und die Spalte behält ihre Reihenfolge, bis der Pfeil
+  getippt wird. Eine Seite ohne Wörter (`- -> `, `- PDF ->`,
+  `- -> The printer`) behält ihren Platz in ihrer Spalte, mit ihrem Cursor
+  dort, wo ihre Wörter beginnen. Ein Paar, dessen linke Seite leer ist, behält
+  auch seine Zeile, die der Druck keinem gibt: Dort ist seine rechte Seite ein
+  Distraktor.
 - **Ein Wort des Wortkastens**, in dem nichts geschrieben ist
   (`::bank[margin |  | column]`, `::bank[margin | column | ]`), ist ein leerer
   Chip nach dem Wort, das davor geschrieben ist, oder der erste Chip, wenn
@@ -341,6 +344,14 @@ Zeile.
   am Ende eines Absatzes, sodass die Zeile nicht an ihnen umbricht. In einem
   Paar, das ein Kasten zeichnet, gehen sie mit dem Umbruch, wie in einem
   Titel.
+- Ein Umbruch am Rand einer Seite eines Paars, neben dem Pfeil oder am Anfang
+  des Elements, bleibt bei seiner Seite: Einer, der eine Seite öffnet, lässt
+  vor ihren Wörtern eine leere Zeile, und einer, der die linke Seite beendet,
+  eine leere Zeile nach ihnen, jede mit ihrem Cursor.
+- In Paaren, die in Textzeilen gesetzt sind (`match.look: 'letters'`, auf
+  einer waagerechten Seite), beginnen die Wörter nach einem Umbruch in einer
+  rechten Seite die nächste Zeile in der rechten Spalte. Ein Umbruch an ihrem
+  Ende öffnet seine leere Zeile am Anfang der Paarzeile.
 - Die Wörter einer Übung, die sie in eine eigene Reihenfolge oder in ein
   Raster setzt (vertauschte Teile, zu suchende Wörter, die Lösungen eines
   Kreuzworträtsels), haben keine Zeile für einen Umbruch, ebenso wenig
@@ -375,8 +386,13 @@ Zeile und einen Vers; danach eine Strophe aus einer einzigen leeren Zeile.
 - Ihr Cursor steht an ihrem Backslash. Nach dem Text eines Verses, der auf
   einen Backslash endet, steht der Cursor an diesem Backslash; was dort
   getippt wird, ergibt `x\`, den Vers `x`.
-- Eine Strophe, deren letzter Vers auf einen Backslash endet, endet an
-  diesem Backslash.
+- Eine Strophe, deren letzter Vers auf einen Backslash endet, hat das Ende
+  ihres Texts an diesem Backslash (`breakEnd` des Blocks). Ihr Bereich
+  umfasst weiter alle ihre Verse: über den Backslash hinaus und in der
+  letzten Strophe eines Gedichts bis zum Ende des schließenden `:::`, wie bei
+  einer Strophe, deren letzter Vers auf Text endet. Bis postext 1.114.5
+  endete eine solche Strophe am Backslash, und eine leere letzte Zeile und
+  die schließende Zeile lagen außerhalb jedes Blocks.
 - Zwei oder mehr Backslashes am Ende eines Verses sind Text, und eine
   Leerzeile oder eine Zeile aus Leerzeichen beendet eine Strophe, wie
   bisher.

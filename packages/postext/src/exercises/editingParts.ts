@@ -8,8 +8,8 @@
  * run with a `place` in a text a box draws, a chip of no width elsewhere.
  */
 import type { ContentBlock } from '../parse/index.js';
-import { PLACE_CHIP_STYLE } from '../parse/inlineFormatting.js';
-import { EMPTY_RUN, chipRun, emptyAt, itemPlace, runOf, sliceRun, trimRun, typedEnd, typedRun, type Run } from './text.js';
+import { BREAK_PLACEHOLDER, PLACE_CHIP_STYLE } from '../parse/inlineFormatting.js';
+import { EMPTY_RUN, chipRun, emptyAt, itemPlace, joinRuns, runOf, sliceRun, trimRun, typedEnd, typedRun, type Run } from './text.js';
 
 /** The place of an empty part in a paragraph: a chip of no width and no
  *  words, mapped to where its words are typed, that a caret stands at. */
@@ -29,8 +29,50 @@ export function itemRun(text: Run, block: ContentBlock, editing: boolean, place:
  *  words when it has none. `drawn`: set in a box's design, which takes the
  *  empty run with its place; elsewhere `place` sets it. */
 export function sideRun(run: Run, drawn: boolean, editing: boolean, place: (at: number) => Run): Run {
+  if (editing && !drawn) return opened(run, place);
   if (run.text !== '' || run.place === undefined || !editing) return run;
   return drawn ? emptyAt(run.place) : place(run.place);
+}
+
+/** A side set in a row of text in the editing layout: the place of its
+ *  words when it has none, and before a forced break that opens it the
+ *  place of the break (#1877). The row's line ends there, after what the
+ *  engine sets before the side, and the caret before the break stands on
+ *  it. */
+function opened(run: Run, place: (at: number) => Run): Run {
+  if (run.text === '' && run.place !== undefined) return place(run.place);
+  if (!run.text.startsWith(BREAK_PLACEHOLDER)) return run;
+  // The place takes the break's offset and the break the next one, of its
+  // second backslash: a caret walks characters with offsets of their own.
+  const at = run.sourceMap[0]!;
+  return joinRuns(place(at), { ...sliceRun(run, 0, 1), sourceMap: [at + 1] }, sliceRun(run, 1));
+}
+
+/** The left column of a match in the editing layout (#1877): `lefts` from
+ *  the first row, then the items with no arrow yet, `open`, each on a row
+ *  of its own after the `rows` of the two columns. */
+export function openRows(lefts: readonly Run[], rows: number, open: readonly Run[]): Run[] {
+  const column = [...lefts];
+  open.forEach((run, j) => (column[rows + j] = run));
+  return column;
+}
+
+/** A right side of a pair set in a row of text, in the editing layout
+ *  (#1877): the line a forced break in it opens starts at `tab`, the stop
+ *  of the right column, mapped to the character after the break's (a
+ *  caret walks characters with offsets of their own). A break that opens
+ *  the side leaves its place on the row's line first. A break at the
+ *  side's end opens its empty line at the row's start, as every final
+ *  break does (#1867). */
+export function breaksInColumn(run: Run, tab: (at: number) => Run): Run {
+  run = opened(run, placeRun);
+  const parts: Run[] = [];
+  let from = 0;
+  for (let i = run.text.indexOf(BREAK_PLACEHOLDER); i !== -1 && i + 1 < run.text.length; i = run.text.indexOf(BREAK_PLACEHOLDER, i + 1)) {
+    parts.push(sliceRun(run, from, i + 1), tab(run.sourceMap[i]! + 1));
+    from = i + 1;
+  }
+  return parts.length === 0 ? run : joinRuns(...parts, sliceRun(run, from));
 }
 
 /** An empty word of a bank: where its words are typed, and the index of

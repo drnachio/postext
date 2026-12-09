@@ -348,6 +348,10 @@ export function sourceHitAt(
   }
 
   const plainCharIndex = hitLine.plainStart + inLineOffset;
+  // An empty line of verse (#1868) answers its place, its backslash: the
+  // last line of a poem's last stanza runs on to the closing fence, past
+  // the block's text (#1875).
+  if (hitLine.verseLine?.empty && hitLine.sourceStart !== undefined) return hitOf(hitLine.sourceStart, hitBlock);
 
   // 4. Map plain-char back to source offset via the block's sourceMap.
   const prefixLen = hitBlock.plainPrefixLen ?? 0;

@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Editing on the page',
   description: 'Writing on the laid-out page with postext-viewer: the editing layout (PostextContent.editing) and the spaces it keeps, the caret and its keys, where the caret stands, the input surface and the edit event, compositions, the clipboard, setPendingSelection, applyEdit with its escapes, chips and word banks, a host model of its own, and what each browser does',
   lang: 'en',
-  lastUpdated: '2026-12-08',
+  lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
@@ -187,14 +187,16 @@ the end of the part before it:
 - **An option** with no text (`- [ ] `) keeps its line, and its caret
   stands where its text starts, after its box and its letter. So does an
   empty statement of a true or false exercise and an empty item to order.
-- **A pair to join.** An item with no text among the pairs (`- `) is an
-  empty pair, set in its place among them, drawn or in rows; its caret
-  stands where its left side's text starts. An item with no arrow yet
-  (`- PDF`) is a pair whose right side is empty, so the words typed there
-  stay where they are. A side with no words (`- -> `, `- PDF ->`,
-  `- -> The printer`) keeps its place in its column, with its caret where
-  its words start. A pair whose left side is empty keeps its row too, which
-  print gives to none: there its right side is a distractor.
+- **A pair to join.** An item with no arrow yet, empty (`- `) or with words
+  (`- PDF`), is a pair being written, and its words are its left side. It is
+  set on a row of its own after every row of the pairs, drawn or in rows, and
+  its caret stands where its words start. The right column is shuffled, so the
+  right side of the pair before it can stand on any row: the new row is below
+  them all, and the column keeps its order until the arrow is typed. A side
+  with no words (`- -> `, `- PDF ->`, `- -> The printer`) keeps its place in
+  its column, with its caret where its words start. A pair whose left side is
+  empty keeps its row too, which print gives to none: there its right side is
+  a distractor.
 - **A word of the bank** with nothing written (`::bank[margin |  | column]`,
   `::bank[margin | column | ]`) is an empty chip after the word written
   before it, or the first chip when no word is written before it, with its
@@ -319,6 +321,14 @@ options of a row) goes to that line with it.
 - Spaces typed before a break hang past the line, as at a paragraph's end,
   so the line does not wrap at them. In a pair a box draws they go with the
   break, as in a title.
+- A break at the edge of a pair's side, next to the arrow or at the item's
+  start, stays with its side: one that opens a side leaves an empty line
+  before its words, and one that ends the left side an empty line after them,
+  each with its caret.
+- In pairs set in rows of text (`match.look: 'letters'`, on a horizontal
+  page), the words after a break in a right side begin the next line at the
+  right column. A break at the side's end opens its empty line at the row's
+  start.
 - The words of an exercise that sets them in an order of its own or in a
   grid (scrambled pieces, words to find, a crossword's answers) have no line
   for a break, and neither has verse, which sets each line as written.
@@ -351,7 +361,12 @@ then a stanza of one empty line.
 - Its caret stands at its backslash. After the text of a line that ends in a
   backslash the caret stands at that backslash, so text typed there gives
   `x\`, the line `x`.
-- A stanza whose last line ends in a backslash ends at that backslash.
+- A stanza whose last line ends in a backslash has its text end at that
+  backslash (the block's `breakEnd`). Its range still holds all its lines:
+  past the backslash, and in a poem's last stanza up to the end of the
+  closing `:::`, as for a stanza whose last line ends in text. Up to
+  postext 1.114.5 such a stanza ended at the backslash, and an empty last
+  line and the closing fence fell outside every block.
 - Two or more backslashes at a line's end are text, and a blank line or a
   line of spaces ends a stanza, as before.
 - The text reads the same with `editing` and without it: print sets the

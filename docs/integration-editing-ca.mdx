@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Editar a la pàgina',
   description: "Escriure a la pàgina maquetada amb postext-viewer: la maquetació d'edició (PostextContent.editing) i els espais que conserva, el cursor i les seves tecles, on queda el cursor, la superfície d'entrada i l'esdeveniment edit, les composicions, el porta-retalls, setPendingSelection, applyEdit amb els seus escapaments, els xips i els bancs de paraules, un model propi del sistema, i què fa cada navegador",
   lang: 'ca',
-  lastUpdated: '2026-12-08',
+  lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
@@ -194,15 +194,18 @@ posterior al final de la part anterior:
   queda on comença el seu text, després de la casella i la lletra. El mateix
   val per a un enunciat buit d'un exercici de vertader o fals i per a un
   element buit per ordenar.
-- **Una parella per unir.** Un element sense text entre les parelles (`- `) és
-  una parella buida, maquetada al seu lloc entre les altres, dibuixada o en
-  files; el seu cursor queda on comença el text del costat esquerre. Un
-  element encara sense fletxa (`- PDF`) és una parella amb el costat dret
-  buit, de manera que les paraules teclejades allà es queden on són. Un costat
-  sense paraules (`- -> `, `- PDF ->`, `- -> The printer`) conserva el seu
-  lloc a la columna, amb el cursor on comencen les seves paraules. Una parella
-  amb el costat esquerre buit també conserva la seva fila, que la impressió no
-  dona a ningú: allà el costat dret és un distractor.
+- **Una parella per unir.** Un element encara sense fletxa, buit (`- `) o amb
+  paraules (`- PDF`), és una parella que s'està escrivint, i les seves
+  paraules són el costat esquerre. Es maqueta en una fila pròpia després de
+  totes les files de les parelles, dibuixades o en files, i el seu cursor
+  queda on comencen les seves paraules. La columna dreta va barrejada, de
+  manera que el costat dret de la parella anterior pot estar a qualsevol fila:
+  la fila nova queda per sota de totes, i la columna conserva el seu ordre
+  fins que es tecleja la fletxa. Un costat sense paraules (`- -> `,
+  `- PDF ->`, `- -> The printer`) conserva el seu lloc a la columna, amb el
+  cursor on comencen les seves paraules. Una parella amb el costat esquerre
+  buit també conserva la seva fila, que la impressió no dona a ningú: allà el
+  costat dret és un distractor.
 - **Una paraula del banc** sense res escrit (`::bank[margin |  | column]`,
   `::bank[margin | column | ]`) és un xip buit després de la paraula escrita
   abans, o el primer xip quan abans no hi ha cap paraula escrita, amb el
@@ -329,6 +332,14 @@ d'una fila) hi passa amb ell.
 - Els espais teclejats abans d'un salt pengen fora de la línia, com al final
   d'un paràgraf, de manera que la línia no s'hi parteix. En una parella que
   dibuixa un requadre van amb el salt, com en un títol.
+- Un salt a la vora d'un costat d'una parella, al costat de la fletxa o al
+  principi de l'element, es queda amb el seu costat: el que obre un costat
+  deixa una línia buida abans de les seves paraules, i el que tanca el costat
+  esquerre, una línia buida després, cadascuna amb el seu cursor.
+- En les parelles compostes en files de text (`match.look: 'letters'`, en una
+  pàgina horitzontal), les paraules que segueixen un salt en un costat dret
+  comencen la línia següent a la columna dreta. Un salt al final del costat
+  obre la seva línia buida al principi de la fila.
 - Les paraules d'un exercici que les posa en un ordre propi o en una
   quadrícula (peces desordenades, paraules per buscar, les respostes d'uns
   mots encreuats) no tenen línia per a un salt, ni tampoc el vers, que
@@ -362,8 +373,13 @@ un vers; després, una estrofa d'una sola línia buida.
 - El seu cursor és a la barra inversa. Després del text d'un vers que acaba
   en una barra inversa, el cursor és en aquesta barra, de manera que el que
   s'hi tecleja dona `x\`, el vers `x`.
-- Una estrofa l'últim vers de la qual acaba en una barra inversa acaba en
-  aquesta barra.
+- Una estrofa l'últim vers de la qual acaba en una barra inversa té el
+  final del text en aquesta barra (`breakEnd` del bloc). El seu rang continua
+  abastant tots els versos: passa la barra i, en l'última estrofa d'un poema,
+  arriba al final del `:::` de tancament, com el d'una estrofa l'últim vers
+  de la qual acaba en text. Fins a postext 1.114.5 aquesta estrofa acabava en
+  la barra, i una línia buida final i la línia de tancament quedaven fora de
+  tot bloc.
 - Dues barres inverses o més al final d'un vers són text, i una línia en
   blanc o una línia d'espais tanca una estrofa, com abans.
 - El text es llegeix igual amb `editing` que sense l'opció: la impressió

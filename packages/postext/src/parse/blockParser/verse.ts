@@ -229,8 +229,10 @@ export function createVerseParsing(deps: VerseParsingDeps) {
    * that backslash is an empty line of the stanza (`VerseLineInfo.empty`),
    * a line without text and with its place: the backslash's. The line
    * feed after a line so ended maps to its backslash, where the caret
-   * after the line's text stands, and a stanza whose last line is so
-   * ended ends there. Two or more backslashes are text, as ever.
+   * after the line's text stands, and so does the end of the text of a
+   * stanza whose last line is so ended (`ContentBlock.breakEnd`): the
+   * stanza's range still holds its lines, and the last one's runs to the
+   * closing fence (#1875). Two or more backslashes are text, as ever.
    */
   const parseVerseLines = (start: number, end: number, attrs: DirectiveAttrs, auto: boolean): { blocks: ContentBlock[]; next: number } => {
     const closed = end < rawLines.length;
@@ -360,8 +362,9 @@ export function createVerseParsing(deps: VerseParsingDeps) {
         spans: st.spans,
         verse: { attrs, stanza },
         sourceStart: index === 0 ? lineOffsets[start]! : lineOffsets[st.from]!,
-        sourceEnd: st.end ?? (last && closed ? lineEndOffset(end) : lineEndOffset(st.to)),
+        sourceEnd: last && closed ? lineEndOffset(end) : lineEndOffset(st.to),
         sourceMap: st.sourceMap,
+        ...(st.end !== undefined ? { breakEnd: st.end } : {}),
         ...(editing && (/ \n| $/.test(st.text) || st.lines.some((l) => l.empty)) ? { editing: true as const } : {}),
       };
     });

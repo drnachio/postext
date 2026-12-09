@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Edição na página',
   description: 'Escrever na página diagramada com o postext-viewer: a diagramação para edição (PostextContent.editing) e os espaços que ela mantém, o cursor e suas teclas, onde o cursor fica, a superfície de entrada e o evento edit, as composições, a área de transferência, setPendingSelection, applyEdit com seus escapes, chips e bancos de palavras, um modelo próprio do sistema e o que cada navegador faz',
   lang: 'pt',
-  lastUpdated: '2026-12-08',
+  lastUpdated: '2026-12-09',
   readingTime: '27 min',
   order: 65,
   parent: 'integration',
@@ -194,14 +194,17 @@ chip posterior ao fim da parte anterior:
   onde o texto começa, depois da caixa e da letra. O mesmo vale para um
   enunciado vazio de um exercício de verdadeiro ou falso e para um item vazio
   a ordenar.
-- **Um par a ligar.** Um item sem texto entre os pares (`- `) é um par vazio,
-  diagramado no seu lugar entre eles, desenhado ou em linhas; o cursor dele
-  fica onde começa o texto do lado esquerdo. Um item ainda sem seta (`- PDF`)
-  é um par cujo lado direito está vazio, então as palavras digitadas ali ficam
-  onde estão. Um lado sem palavras (`- -> `, `- PDF ->`, `- -> The printer`)
-  mantém o seu lugar na coluna, com o cursor onde as palavras dele começam. Um
-  par cujo lado esquerdo está vazio também mantém a sua linha, que a impressão
-  não dá a ninguém: lá o lado direito é um distrator.
+- **Um par a ligar.** Um item ainda sem seta, vazio (`- `) ou com palavras
+  (`- PDF`), é um par sendo escrito, e as palavras dele são o seu lado
+  esquerdo. Ele é diagramado numa linha própria depois de todas as linhas dos
+  pares, desenhados ou em linhas, e o cursor dele fica onde as palavras
+  começam. A coluna da direita é embaralhada, então o lado direito do par
+  anterior pode estar em qualquer linha: a linha nova fica abaixo de todas, e
+  a coluna mantém a sua ordem até que a seta seja digitada. Um lado sem
+  palavras (`- -> `, `- PDF ->`, `- -> The printer`) mantém o seu lugar na
+  coluna, com o cursor onde as palavras dele começam. Um par cujo lado
+  esquerdo está vazio também mantém a sua linha, que a impressão não dá a
+  ninguém: lá o lado direito é um distrator.
 - **Uma palavra do banco** sem nada escrito (`::bank[margin |  | column]`,
   `::bank[margin | column | ]`) é um chip vazio depois da palavra escrita
   antes dela, ou o primeiro chip quando nenhuma palavra foi escrita antes, com
@@ -328,6 +331,14 @@ passa com ela para essa linha.
 - Os espaços digitados antes de uma quebra ficam pendurados fora da linha,
   como no fim de um parágrafo, de modo que a linha não se parte neles. Em um
   par que um quadro desenha, eles vão com a quebra, como em um título.
+- Uma quebra na borda de um lado de um par, junto à seta ou no início do item,
+  fica com o seu lado: a que abre um lado deixa uma linha vazia antes das
+  palavras dele, e a que fecha o lado esquerdo, uma linha vazia depois delas,
+  cada uma com o seu cursor.
+- Nos pares compostos em linhas de texto (`match.look: 'letters'`, numa página
+  horizontal), as palavras depois de uma quebra num lado direito começam a
+  linha seguinte na coluna da direita. Uma quebra no fim do lado abre a sua
+  linha vazia no início da linha do par.
 - As palavras de um exercício que as põe em uma ordem própria ou em uma
   grade (pedaços embaralhados, palavras a procurar, as respostas de uma
   cruzadinha) não têm linha para uma quebra, nem o verso, que compõe cada
@@ -361,8 +372,12 @@ um verso; depois, uma estrofe de uma só linha vazia.
 - O seu cursor fica na sua barra invertida. Depois do texto de um verso que
   termina em barra invertida, o cursor fica nessa barra, então o que se
   digita ali dá `x\`, o verso `x`.
-- Uma estrofe cujo último verso termina em barra invertida termina nessa
-  barra.
+- Uma estrofe cujo último verso termina em barra invertida tem o fim do
+  texto nessa barra (`breakEnd` do bloco). O seu intervalo continua a abranger
+  todos os versos: passa a barra e, na última estrofe de um poema, chega ao
+  fim do `:::` de fechamento, como o de uma estrofe cujo último verso termina
+  em texto. Até o postext 1.114.5 essa estrofe terminava na barra, e uma
+  linha vazia final e a linha de fechamento ficavam fora de qualquer bloco.
 - Duas ou mais barras invertidas no fim de um verso são texto, e uma linha
   em branco ou uma linha de espaços encerra uma estrofe, como antes.
 - O texto é lido do mesmo jeito com `editing` e sem a opção: a impressão

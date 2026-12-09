@@ -174,7 +174,10 @@ export interface ContentBlock {
    *  pair) whose text ends in a forced break of the editing layout: where
    *  in the source the line that break opens stands, past the break
    *  (#1867). The block's own range names the exercise, so the empty line
-   *  takes its place from here. */
+   *  takes its place from here. A stanza of a poem whose last line a
+   *  single backslash ends (#1868) holds that backslash's offset: where
+   *  its text ends, short of the end of its range, which reaches the end
+   *  of the line, or the closing fence's (#1875). */
   breakEnd?: number;
   level?: number; // heading level 1-6
   /** For `heading` blocks: attributes parsed from a trailing

@@ -366,7 +366,9 @@ export function measureVerseLines(input: VerseLinesInput): MeasuredBlock {
  * (`stampSourceRanges`): in the editing layout, the spaces typed at a
  * line's end hang after it (#1860); an empty line (#1868), with or
  * without the option, stands where its backslash does, which the line
- * feed after it maps to, or the stanza's end when it is the last.
+ * feed after it maps to, or where the stanza's text ends when it is the
+ * last (`ContentBlock.breakEnd`); the last line then runs to the end of
+ * the stanza's range (#1875).
  * `plain` is the text the lines' plain offsets index, `prefixLen`
  * characters longer than `raw`'s.
  */
@@ -375,8 +377,14 @@ export function stampVerseLineEnds(lines: VDTLine[], plain: string, raw: Content
   for (const line of lines) {
     if (!line.verseLine?.empty || line.plainStart === undefined) continue;
     const idx = line.plainStart - prefixLen;
-    const at = (idx >= 0 && idx < raw.sourceMap.length ? raw.sourceMap[idx]! : raw.sourceEnd) + bodyOffset;
+    const at = (idx >= 0 && idx < raw.sourceMap.length ? raw.sourceMap[idx]! : raw.breakEnd ?? raw.sourceEnd) + bodyOffset;
     line.sourceStart = at;
     line.sourceEnd = at;
   }
+  // The last line of a stanza whose text a backslash ends runs on to the
+  // end of the stanza's range, as a last line that ends in text does:
+  // past its backslash, and to the closing fence in the poem's last
+  // stanza (#1875). The block's range is its lines'.
+  const last = lines[lines.length - 1];
+  if (raw.breakEnd !== undefined && last?.sourceEnd !== undefined) last.sourceEnd = raw.sourceEnd + bodyOffset;
 }
