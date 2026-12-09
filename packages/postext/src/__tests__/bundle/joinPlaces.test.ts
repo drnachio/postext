@@ -82,6 +82,24 @@ describe('chapters with no number', () => {
     expect(plan.steps.map((s) => s.kind === 'add' && s.index)).toEqual([0, 1]);
   });
 
+  it('keep the order of the part among the chapters it adds at the same spot', () => {
+    const short: JoinSide = { chapters: [book.chapters[2]!, book.chapters[3]!, book.chapters[4]!], resources: [], config };
+    const tail: JoinSide = {
+      chapters: [{ title: 'Interludio', markdown: 'Pausa.\n' }, { title: 'Tres', markdown: '# Tres {startAt=3}\n' }, { title: 'Epílogo', markdown: 'Fin.\n' }, { title: 'Cuatro', markdown: '# Cuatro\n' }],
+      resources: [],
+      config,
+    };
+    const choices = proposeChoices(short, tail, { placeUnnumbered: true });
+    // Interludio follows chapter 2 in the part, Epílogo chapter 3: both are placed after Dos, the book's last.
+    expect(choices.map((c) => c.at)).toEqual([1, undefined, 1, undefined]);
+    const plan = planPartJoin(short, tail, choices);
+    const titles = short.chapters.map((c) => c.title);
+    for (const step of plan.steps) if (step.kind === 'add') titles.splice(step.index, 0, step.title);
+    expect(titles).toEqual(['Uno', 'Dos', 'Interludio', 'Tres', 'Epílogo', 'Cuatro', 'Bibliografía']);
+    // A placed chapter counts as the numbered one before it: the number its file is named after.
+    expect(plan.steps.map((s) => [s.title, s.number])).toEqual([['Tres', 3], ['Cuatro', 4], ['Interludio', 2], ['Epílogo', 3]]);
+  });
+
   it('cannot replace a numbered chapter, a chapter twice, or a place the book lacks', () => {
     const two: JoinSide = { chapters: [{ title: 'A', markdown: 'a\n' }, { title: 'B', markdown: 'b\n' }], resources: [], config };
     expect(choiceProblems(book, two, [{ action: 'replace', number: 1, at: 2 }, { action: 'skip', number: 1 }])).toEqual([{ chapter: 0, problem: 'unnumbered' }]);

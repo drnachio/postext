@@ -334,6 +334,9 @@ function hasStartAt(markdown: string, config?: PostextConfig): boolean {
   return numberedChapterHeading(chapterBody(markdown, config))?.attrs?.startAt !== undefined;
 }
 
+/** `number` is the chapter's number in the book; for a chapter with no
+ *  number placed by position (`PartChoice.at`), the number of the numbered
+ *  chapter before it (0: before the first), which its file is named after. */
 export type PartStep =
   /** The book's chapter at `at` (its position before the join) gets the
    *  part's text and title; it keeps its identity (id, history). */
@@ -394,9 +397,8 @@ export function planPartJoin<R extends ResourceRefFields>(
   const chosen = choices.map((c, i) => ({ c, i })).filter(({ c }) => c.action !== 'skip');
   const order = chosen.filter(({ c, i }) => !placed(c, i)).sort((a, b) => a.c.number - b.c.number);
   // The book as it will be: each entry the number it is counted by (null:
-  // none), for a chapter of the part which one, and for one placed after a
-  // chapter of the book, which.
-  const book2: { number: number | null; part?: number; orig?: number; after?: number }[] = numbers.map((number, orig) => ({ number, orig }));
+  // none) and, for a chapter of the part, which one.
+  const book2: { number: number | null; part?: number; orig?: number }[] = numbers.map((number, orig) => ({ number, orig }));
   const steps: PartStep[] = [];
   for (const { c, i } of order) {
     const title = part.chapters[i]!.title;
@@ -417,12 +419,20 @@ export function planPartJoin<R extends ResourceRefFields>(
       book2[book2.findIndex((b) => b.orig === at)] = { number: null, part: i, orig: at };
       steps.push({ kind: 'replace', at, part: i, title, markdown: texts[i]!, number: c.number });
     } else {
-      // Right after its chapter, and after the part's chapters placed there before it.
+      // Right after its chapter, in the part's order among the part's
+      // chapters added there too (a new chapter 3 then the epilogue that
+      // follows it in the part, both after the book's chapter 2).
       let index = at < 0 ? 0 : book2.findIndex((b) => b.orig === at) + 1;
-      while (index < book2.length && book2[index]!.after === at) index++;
-      book2.splice(index, 0, { number: null, part: i, after: at });
+      while (index < book2.length && book2[index]!.orig === undefined && book2[index]!.part! < i) index++;
+      book2.splice(index, 0, { number: null, part: i });
       steps.push({ kind: 'add', index, part: i, title, markdown: texts[i]!, number: c.number });
     }
+  }
+  // A chapter placed by position counts as the numbered chapter before it
+  // (0: before the first), the number its file is named after.
+  const fileNumbers = chapterFileNumbers(book2.map((b) => b.number));
+  for (const step of steps) {
+    if (placed(choices[step.part]!, step.part)) step.number = fileNumbers[book2.findIndex((b) => b.part === step.part)]!;
   }
   // Each heading brought in gets the number it goes to, when its place does
   // not give it that number already or it states one of its own.
