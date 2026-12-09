@@ -438,4 +438,4 @@ postext join book.postext part.postext --dry-run --json   # 計画だけで、�
 postext join book.postext part.postext                    # 各章がその番号の位置で置き換わる、または加わる
 ```
 
-分冊の各章はレイアウトが与える番号を保ち、本の同じ番号の章を置き換えるか、その位置に加えられます。idがぶつかるリソースは、一緒に来る章の中で名前を変えられ（`--rename OLD=NEW`で名前を選べます）、フォントファミリーは本にないものだけが加えられます。合わない選択があるとコマンドは止まり、何も書き出しません。Nodeでは、`postext/bundle`の`inspectBundleJoin`、`joinBundleFiles`、`planPartJoin`が、本を独自の記録で持つホストのために同じ計画と結果を返します（[本の一部を結合する](/ja/docs/configuration-bundles#本の一部を結合する)を参照）。
+分冊の各章はレイアウトが与える番号を保ち、本の同じ番号の章を置き換えるか、その位置に加えられます。idがぶつかるリソースは、一緒に来る章の中で名前を変えられ（`--rename OLD=NEW`で名前を選べます）、フォントファミリーは本にないものだけが加えられます。本の後には複数のファイルを並べられ、Markdownの章（`07-dusk.md`）も含められます。それぞれ別々に番号を数え、番号のない章はファイルの位置に入ります（postext 1.116以降）。合わない選択があるとコマンドは止まり、何も書き出しません。Nodeでは、`postext/bundle`の`inspectBundleJoin`、`joinBundleFiles`、`planPartJoin`が、本を独自の記録で持つホストのために同じ計画と結果を返します（[本の一部を結合する](/ja/docs/configuration-bundles#本の一部を結合する)を参照）。
