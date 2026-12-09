@@ -435,7 +435,7 @@ const bytes = await renderToEpub(docs, {
 
 Un singolo documento è un libro di un capitolo: `renderToEpub([doc], options)`.
 
-- **`renderToEpub(docs, options): Promise<Uint8Array>`** scrive il file. `options` è `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView? }`.
+- **`renderToEpub(docs, options): Promise<Uint8Array>`** scrive il file. `options` è `{ layout, metadata, fonts?, svgFonts?, resourceBytes?, cover?, onProgress?, onWarning?, signal?, kindlePanelView?, images?, delivery?, imageEncoder?, onReport? }`.
 - **`metadata`**: `title` e `language` (un tag BCP 47) sono obbligatori; `subtitle`, `creators`, `identifier`, `date`, `publisher`, `rights`, `description` e `modified` sono facoltativi. Un ISBN nudo diventa `urn:isbn:…`. Senza un `identifier` il libro riceve un `urn:uuid:` derivato dal titolo, dagli autori e dalla lingua, così una nuova versione dello stesso libro mantiene il suo posto nella biblioteca di chi legge. Passa anche `modified` per ottenere un output identico byte per byte.
 - **`fonts`**: i font da incorporare, `{ family, weight, style, bytes, format, unicodeRange? }` con `format` tra `woff2`, `woff`, `ttf`, `otf`. Ogni font diventa un file e una regola `@font-face`; più file con il loro `unicodeRange` formano un unico font (le porzioni di Google Fonts). Una famiglia, un peso o uno stile usati dalle pagine senza un font incorporato vengono segnalati come `missingFont`, e i sistemi di lettura li sostituiscono con i propri. Incorpora solo font la cui licenza lo consente: un font con `redistributable: false` non viene mai scritto nel file (il libro può essere composto con esso, ma il suo file resta fuori, anche dalle immagini SVG). Un’applicazione ospite può fornire invece gli stili della famiglia libera con il nome della famiglia con licenza (sono stili ordinari), ed è ciò che fanno la Sandbox e `postext` per una famiglia che indica un `fallback` (da postext 1.43).
 - **`resourceBytes(fileId)`**: le immagini che le pagine collocano, in modo sincrono o asincrono, come `{ bytes, mediaType }`; un `mediaType` vuoto viene ricavato dai byte. Fornisci le bitmap come sono conservate e gli SVG come sorgente, non il master di stampa PDF (`svg.pdfFileId`). Ogni immagine viene conservata una sola volta. In un libro a un solo inchiostro (`diagramStyle.singleInk`) gli SVG vengono ricolorati nel file. Un SVG riceve incorporati i font usati dal suo testo, perché un sistema di lettura lo mostra come un’immagine che non vede i font del libro (vedi [Font nel testo SVG](/it/docs/configuration-resources#font-nel-testo-svg)): da `fonts` (le porzioni che contengono i suoi caratteri), poi da **`svgFonts.provider`** per una famiglia che il testo del libro non usa. Le famiglie di font marcati `redistributable: false`, e quelle indicate da `svgFonts.withhold(family)`, restano fuori e vengono segnalate una volta ciascuna come `fontWithheld`; una famiglia senza font viene segnalata come `svgFontUnavailable`, i font oltre `svgFonts.maxBytes` (2 MiB) come `svgFontsTooLarge`. `svgFonts.inline: false`, `diagramStyle.inlineFonts: false` e il `svg.inlineFonts: false` di una risorsa conservano i byte così come sono forniti. Un’immagine senza byte viene segnalata come `missingImage` e lasciata come cornice vuota. `svgFonts.standIn(family)` (da postext 1.43) indica una famiglia libera da usare al posto di una di esse: a `svgFonts.provider` si chiede lo stile di quella famiglia con lo stesso peso e la stessa inclinazione, che entra nell’immagine con il nome della famiglia esclusa; se il provider non ce l’ha, la famiglia resta fuori e viene segnalata.
@@ -447,6 +447,37 @@ Un singolo documento è un libro di un capitolo: `renderToEpub([doc], options)`.
 Entrambe le rese contengono i metadati di EPUB Accessibility 1.1 (modalità di accesso, funzionalità come l’indice e i numeri delle pagine stampate, rischi e un riepilogo) e per impostazione predefinita non dichiarano alcuna conformità WCAG. L’elenco completo delle opzioni e i limiti si trovano nel [README del pacchetto](https://www.npmjs.com/package/postext-epub).
 
 L’`epub` della riga di comando e l’esportazione EPUB della Sandbox prendono la prima di copertina a stampa del libro come copertina dell’EPUB quando il libro ha una versione a stampa e non viene indicata nessun’altra immagine di copertina (vedi [Copertine per la stampa](/it/docs/print-covers#folio-ed-epub)).
+
+### Immagini più leggere e tariffa di consegna
+
+Da postext 1.115 le impostazioni del libro dicono come l'EPUB porta le immagini, e il generatore riporta quanto pesa il file, sotto `epubGeneration`. I negozi di ebook fanno pagare le dimensioni: con l'opzione di royalty al 70 % di Kindle Direct Publishing ogni vendita paga una tariffa di consegna per megabyte del file (0,15 US$ su amazon.com), quindi una sola fotografia da 4 MB costa circa 0,60 US$ a copia. Il PDF non cambia.
+
+```jsonc
+"epubGeneration": {
+  "images": {
+    "optimize": true,      // ridurre e ricodificare (predefinito false)
+    "maxLongSide": 2048,   // px sul lato maggiore; 0 mantiene la dimensione
+    "quality": 82,         // qualità JPEG, 1–100
+    "convertWebp": true    // WebP come JPEG, o PNG con trasparenza (predefinito false)
+  },
+  "delivery": {
+    "report": true,                          // il rapporto sul peso (predefinito true)
+    "marketplace": "com",                    // com, ca, com.br, com.mx, co.uk, de, fr, es, it, nl, in, co.jp, com.au
+    "ratePerMb": 0.15,                       // una tariffa propria, al posto di quella del negozio
+    "royaltyRate": 0.7,
+    "vatRate": 0,                            // IVA inclusa nei prezzi di vendita
+    "listPrices": [2.99, 4.99, 9.99, 12.99],
+    "warnAboveMb": 0,                        // avvisa oltre questo peso; 0 mai
+    "heaviest": 10                           // file elencati nel rapporto
+  }
+}
+```
+
+- **`images.optimize`** riduce ogni immagine JPEG, PNG e WebP a `maxLongSide` e la ricodifica (JPEG con `quality`; un PNG resta PNG). Un'immagine mantiene i byte originali se i nuovi pesano di più, e le immagini GIF e SVG restano come sono. La copertina non scende mai sotto i 2560 px sul lato maggiore, la dimensione che chiede KDP. **`images.convertWebp`** scrive le immagini WebP come JPEG, o come PNG se hanno trasparenza, per negozi e lettori che non accettano WebP. La codifica richiede un canvas: l'`OffscreenCanvas` del browser per impostazione predefinita, o l'opzione `imageEncoder` (la riga di comando passa quello di Skia). Senza, le immagini entrano così come sono, con l'avviso `imagesNotOptimized`.
+- **`delivery`** imposta il rapporto che `onReport` riceve a file scritto: la dimensione totale, i file per dimensione archiviata (prima i più pesanti), i byte per tipo (immagini, font, testo), le immagini alleggerite e i byte risparmiati, e la tariffa di consegna del negozio con la royalty che lascia ogni prezzo di vendita, `royaltyRate × (prezzo − IVA − tariffa)`, intendendo il prezzo comprensivo di `vatRate`. Le tariffe per negozio vengono dalla pagina Digital Book Pricing di KDP: KDP arrotonda la dimensione al kilobyte per eccesso e addebita almeno 0,01 nella valuta del negozio, e amazon.co.jp non addebita nulla da 10 MB in su. `ratePerMb` sostituisce la tariffa del negozio quando cambia. La cifra è una stima, perché il negozio misura il file in cui converte l'EPUB, che per la maggior parte dei libri pesa quasi lo stesso. Oltre `warnAboveMb` il generatore emette `epubWeight`.
+- `epubWeightReport(bytes, delivery?)` di `postext-epub` legge lo stesso rapporto dai byte di qualsiasi EPUB, e `estimateEpubDelivery(bytes, delivery?)` di `postext` calcola solo la tariffa, con `KDP_DELIVERY_RATES` come tabella dei negozi.
+
+Nel Sandbox queste impostazioni sono in **Esportazione › EPUB** e, a file scritto, la barra della scheda EPUB mostra il rapporto dietro il pulsante della bilancia. L'impaginazione ignora `epubGeneration`, quindi cambiarlo non reimpagina mai il libro.
 
 ### Verificare un file con EPUBCheck
 

@@ -385,8 +385,8 @@ def check_callout_extends(cfg: dict, where: str, rep: Report) -> None:
 
 BOOK_PAGE_KEYS = {"sizePreset", "width", "height", "dpi", "cutLines", "binding"}
 BOOK_WIDE_KEYS = {"locale", "direction", "numerals", "customFonts", "symbolFont", "resourceTypes", "print",
-                  "pdfGeneration", "htmlViewer", "canvasViewer", "folio", "debug", "checks", "contrast",
-                  "chapterStyles", "composedViewerLeaf"}
+                  "pdfGeneration", "epubGeneration", "htmlViewer", "canvasViewer", "folio", "production", "cover",
+                  "dieCuts", "debug", "checks", "contrast", "chapterStyles", "composedViewerLeaf"}
 
 
 def check_chapter_styles(cfg: dict, where: str, rep: Report) -> None:

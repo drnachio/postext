@@ -161,6 +161,7 @@ Conversion at `page.dpi` (default 300):
 | `canvasViewer` | `{ pageGap?, rowGap? }` | `24` / `24` | §21 Sandbox Canvas page spacing (≥ 1.43); `pageGap: 0` for art across the spine |
 | `composedViewerLeaf` | `{ width, height, margins? }` | — | host only (≥ 1.47): the Sandbox's HTML viewer lays composed pages on this print leaf, as `comics.viewerLeaf` does comic pages; **do not write in preset.json config** |
 | `pdfGeneration` | PdfGenerationConfig | §21 | outlines, tagging, colour space |
+| `epubGeneration` | EpubGenerationConfig | §21 | EPUB only (≥ 1.115): pictures made lighter (`images`), weight report and KDP delivery fee (`delivery`); layout ignores it |
 | `print` | PrintConfig | §21 | PDF/X standard, ICC output profile, black (K-only, overprint, rich black), preflight (≥ 1.22); ink finishes and the die line (≥ 1.84) |
 | `dieCuts` | DieCutsConfig | — | §19i die-cuts (≥ 1.84): die `shapes`, `pages` that take them, rounded `corners`, a shaped `outline` |
 | `contrast` | ContrastConfig | §21 | contrast check of text on its ground (≥ 1.28): `level` AA/AAA, `mode` auto/screen/print/both, `reversedText` sizes, `allow` accepted pairs (>= 1.52); layout ignores it |
@@ -2643,8 +2644,8 @@ A book can hold named designs, and a chapter is laid out with one of them over t
   next chapter. A chapter laid out alone reads its part's style from `continuation.part.style`.
 - What the whole book shares stays the book's whatever the style says: `page.sizePreset`/`width`/`height`/
   `dpi`/`cutLines`/`binding` (`BOOK_PAGE_KEYS`) and `locale`, `direction`, `numerals`, `customFonts`,
-  `symbolFont`, `resourceTypes`, `print`, `pdfGeneration`, `htmlViewer`, `canvasViewer`, `folio`, `debug`,
-  `checks`, `contrast`, `chapterStyles`, `composedViewerLeaf` (`BOOK_WIDE_KEYS`). A style that sets one raises
+  `symbolFont`, `resourceTypes`, `print`, `pdfGeneration`, `epubGeneration`, `htmlViewer`, `canvasViewer`, `folio`,
+  `production`, `cover`, `dieCuts`, `debug`, `checks`, `contrast`, `chapterStyles`, `composedViewerLeaf` (`BOOK_WIDE_KEYS`). A style that sets one raises
   the config warning `chapterStyleBookSetting` (path `chapterStyles[i].config.<key>`).
 - A `chapterStyle:` or part `style` naming an unknown id raises `chapterStyleUnknown`; the chapter is laid out
   with the book's settings.
@@ -3060,6 +3061,42 @@ Sandbox: the **Figures** field next to each style's typeface in the Design panel
 `pdfGeneration`: `{ outlines = true, forceColorSpace = false, colorSpace = 'cmyk'|'rgb'|'grayscale' ('cmyk'), accessible = true (tagged PDF/UA-1, lang = config.locale), baselineGrid = true (draw page.baselineGrid in the PDF) }`.
 `renderToPdf` takes each setting from its own options, else from the first document's `pdfGeneration`
 (`colorSpace` only while `forceColorSpace` is on), else the defaults (bookmarks, tagged, RGB).
+
+`epubGeneration` (postext ≥ 1.115; layout ignores it, out of the Sandbox's layout key; `renderToEpub` takes its own
+`images` / `delivery` options first, then the first document's): how the EPUB carries its pictures and the report
+of what the file weighs. The PDF is never affected.
+
+```jsonc
+"epubGeneration": {
+  "images": {
+    "optimize": false,       // scale JPEG/PNG/WebP down to maxLongSide and re-encode; kept when not lighter; GIF/SVG untouched
+    "maxLongSide": 2048,     // px; 0 = keep sizes, re-encode only. The cover never goes below 2560 px (KDP)
+    "quality": 82,           // JPEG 1–100 (PNG stays PNG)
+    "convertWebp": false     // WebP → JPEG (PNG when it has alpha) even without optimize: Kindle takes no WebP
+  },
+  "delivery": {
+    "report": true,          // Sandbox EPUB toolbar (scales button) and CLI print the report
+    "marketplace": "com",    // com ca com.br com.mx co.uk de fr es it nl in co.jp com.au (KDP_DELIVERY_RATES)
+    // "ratePerMb": 0.15,    // own rate in the store's currency, over the table's
+    "royaltyRate": 0.7,      // KDP charges delivery only on the 70 % option
+    "vatRate": 0,            // VAT included in list prices (EU stores: 0.19–0.21…)
+    "listPrices": [2.99, 4.99, 9.99, 12.99],
+    "warnAboveMb": 0,        // > 0: warning `epubWeight` above it
+    "heaviest": 10           // files listed, heaviest first
+  }
+}
+```
+
+The fee is `max(minimum, MB × rate)` with the size rounded up to the KB (amazon.com US$0.15/MB, co.uk £0.10,
+EUR stores €0.12, in ₹7, co.jp ¥1 and nothing from 10 MB), royalty `royaltyRate × (price/(1+vatRate) − fee)`.
+An estimate: the store measures the file it converts the EPUB to. Encoding needs a canvas (`OffscreenCanvas`, the
+CLI's Skia, or `renderToEpub({ imageEncoder })`); without one the pictures stay as they are (`imagesNotOptimized`).
+`onReport(report)` gets `{ totalBytes, fileCount, heaviest[{path, bytes, size, kind}], byKind, images{changed,
+converted, savedBytes, changes[]}, delivery{marketplace, currency, ratePerMb, megabytes, fee, rows[{listPrice,
+royalty, royaltyWithoutFee}]}, overLimit }`; `epubWeightReport(bytes, delivery?)` reads it from any EPUB and
+`estimateEpubDelivery(bytes, delivery?)` (in `postext`) computes the fee alone. For a book bound for Kindle with
+photographs, turn `optimize` on (2048 px, 82 suit a phone or tablet; keep 2560+ for full-page art) and
+`convertWebp` when the sources are WebP; read the report before delivering.
 `renderToPdf(docs, { date })` (postext-pdf ≥ 1.28.0; a `Date`, milliseconds or a date string) fixes
 the file's creation and modification dates (and a PDF/X file's XMP dates and document id): the same
 document and `date` give the same bytes, so a regenerated PDF with an unchanged layout does not show
@@ -3212,6 +3249,8 @@ the same options and lays the book out once for all of them
 ```bash
 postext epub my-book.postext -o my-book.epub                        # fixed layout: every page as printed (default)
 postext epub my-book.postext --layout reflowable --cover cover.jpg  # reflowable text; --cover JPEG/PNG/WebP/SVG
+postext epub my-book.postext --optimize-images --max-image-side 1600 --image-quality 80 --convert-webp --marketplace co.uk
+                                                                    # (≥ 1.115) over epubGeneration; prints weight + KDP fee
 postext html my-book.postext -o my-book.html                        # one self-contained file (pictures, fonts inside)
 postext html my-book.postext -o site/ --mode single                 # folder: index.html + assets/; pages one under another
                                                                     # (--mode multi, the default: side by side); --assets embed|folder
@@ -3228,6 +3267,11 @@ postext idml my-book -o book.idml --images link                     # (≥ 1.71)
   heads, designs and exact breaks are lost there. A composed page becomes its frames in Markdown order.
   Both carry a nav TOC, a page list with the printed labels, landmarks, an NCX and EPUB Accessibility 1.1
   metadata. Deliver the one the brief names, else ask. A designed book usually gets both.
+- **Weight and the store's fee** (≥ 1.115). Every `postext epub` prints the file's weight, its heaviest files and
+  the KDP delivery fee with the royalty left at each list price (`--json`: the output's `report`); the Sandbox shows
+  it behind the EPUB toolbar's scales button. Pictures go in as stored unless `epubGeneration.images.optimize` (or
+  `--optimize-images`) is on: a port from print sources often carries 300 ppi photographs that cost more per sale
+  than they show on a screen. Report the weight and the fee in the delivery notes.
 - **Metadata** comes from the first chapter's front matter: `title` (else the manifest name), `subtitle`,
   `author` or `authors` (a YAML list for several), `publishDate` or `date` (ISO year, month or day), `isbn`
   or `identifier` (a bare ISBN becomes `urn:isbn:…`; else a stable `urn:uuid:` per book), `publisher`,

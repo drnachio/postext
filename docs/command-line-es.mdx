@@ -230,6 +230,7 @@ con el nombre de la familia original (desde postext 1.43).
 ```bash
 postext epub book.postext -o book.epub
 postext epub book.postext --layout reflowable --cover cover.jpg
+postext epub book.postext --layout reflowable --optimize-images --marketplace co.uk
 ```
 
 `--layout fixed` (el valor predeterminado) conserva cada página tal como se imprime, con el texto
@@ -241,6 +242,8 @@ versión impresa, y si no, su miniatura. Los metadatos del paquete (título,
 autores, idioma, identificador) salen del frontmatter del primer capítulo, como en el Sandbox. Las
 fuentes marcadas con `redistributable: false` no se copian; una familia que indica un `fallback` se
 incrusta con las variantes de esa familia abierta, bajo su propio nombre (desde postext 1.43).
+
+`--optimize-images`, `--max-image-side`, `--image-quality` y `--convert-webp` sustituyen `epubGeneration.images` del libro en una ejecución, y `--marketplace` su tienda (desde postext 1.115). Tras escribir, la orden muestra el peso del archivo, sus archivos más pesados y la tarifa de entrega de KDP con la regalía que deja cada precio de venta (véase [Imágenes más ligeras y tarifa de entrega](/es/docs/configuration-html-folio-epub#imágenes-más-ligeras-y-tarifa-de-entrega)); con `--json`, el mismo informe va en `report` de la salida.
 
 ### cover
 

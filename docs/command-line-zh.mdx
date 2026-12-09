@@ -177,9 +177,12 @@ postext html book.postext -o site/ --mode single
 ```bash
 postext epub book.postext -o book.epub
 postext epub book.postext --layout reflowable --cover cover.jpg
+postext epub book.postext --layout reflowable --optimize-images --marketplace co.uk
 ```
 
 `--layout fixed`（默认）让每一页保持印刷时的样子，文字可以选取；`--layout reflowable`让阅读系统按自己的屏幕重排文字（见[EPUB电子书](/zh/docs/configuration-html-folio-epub#epub电子书postext-epub)）。封面是`--cover`给出的图片；没有给出时，书有印刷版本就用印刷封面的封面部分，否则用书的缩略图。EPUB包的元数据（书名、作者、语言、标识符）来自第一章的前置元数据，与沙盒中相同。标记为`redistributable: false`的字体不会复制进去；指定了`fallback`的字体族，以自己的名称嵌入那个开放字体族的字面（自postext 1.43起）。
+
+`--optimize-images`、`--max-image-side`、`--image-quality` 和 `--convert-webp` 在单次运行中取代书的 `epubGeneration.images`，`--marketplace` 取代其商店（postext 1.115 起）。写成后，命令会显示文件体积、最大的文件，以及 KDP 传输费和每个定价留下的版税（见[减轻图片与传输费](/zh/docs/configuration-html-folio-epub#减轻图片与传输费)）；使用 `--json` 时，同样的报告位于输出的 `report` 中。
 
 ### cover
 

@@ -44,6 +44,8 @@ export interface OutputRecord {
   pages?: number;
   /** The Word file's variant (`docx`). */
   variant?: string;
+  /** The EPUB's weight and delivery-fee report (#1882). */
+  report?: unknown;
 }
 
 export type LogLevel = 'quiet' | 'normal' | 'verbose';

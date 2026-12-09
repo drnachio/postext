@@ -22,6 +22,7 @@ import {
   resolveLineNumbersConfig,
   resolveLinksConfig,
   resolvePdfGenerationConfig,
+  resolveEpubGenerationConfig,
   resolvePrintConfig,
   resolveDieCutsConfig,
 } from 'postext';
@@ -55,6 +56,7 @@ export function resolveEffectiveConfig(config: PostextConfig, locale: string, re
     numerals: resolved.numerals ?? 'latn',
     colorPalette: resolved.colorPalette ?? cloneDefaultColorPalette(),
     pdfGeneration: resolved.pdfGeneration ?? resolvePdfGenerationConfig(config.pdfGeneration),
+    epubGeneration: resolved.epubGeneration ?? resolveEpubGenerationConfig(config.epubGeneration),
     print: resolved.print ?? resolvePrintConfig(config.print),
     contrast: resolved.contrast ?? resolveContrastConfig(config.contrast),
     checks: resolved.checks ?? resolveChecksConfig(config.checks),

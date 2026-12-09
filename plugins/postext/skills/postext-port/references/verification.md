@@ -47,7 +47,7 @@ Fix every ERROR. Common ones:
   `comics`, `lineNumbers`, `codeStyle`, tab stops and drop caps.
 - Nothing checks the keys inside `page`, `layout`, `bodyText`, `tableStyle(s)`, `captionStyle`, `diagramStyle`,
   `videoStyle`, `calloutStyles`, `chipStyles`, `markStyles`, `parts`, `toc`, `index`, the lists, `math`,
-  `footnotes`, `crossRefs`, `citations`, `cjk`, `header`, `footer`, `htmlViewer`, `pdfGeneration`, `print`,
+  `footnotes`, `crossRefs`, `citations`, `cjk`, `header`, `footer`, `htmlViewer`, `pdfGeneration`, `epubGeneration`, `print`,
   `contrast`, `debug`, `colorPalette` and `resourceTypes`: check the generator's keys against configuration.md by
   hand, and look at the page a changed key should move.
 Read every WARN:

@@ -236,6 +236,7 @@ nommées mais pas copiées. Quand la famille indique un `fallback`, ce sont les 
 ```bash
 postext epub book.postext -o book.epub
 postext epub book.postext --layout reflowable --cover cover.jpg
+postext epub book.postext --layout reflowable --optimize-images --marketplace co.uk
 ```
 
 `--layout fixed` (par défaut) garde chaque page comme à l’impression, avec un
@@ -245,6 +246,8 @@ couverture est l’image que donne `--cover` ; sans elle, la première de couv
 imprimée du livre quand il a une version imprimée, et sinon sa vignette. Les
 métadonnées du paquet EPUB (titre, auteurs, langue, identifiant) viennent du
 l’en-tête YAML du premier chapitre, comme dans le Sandbox. Les polices marquées `redistributable: false` ne sont pas copiées ; une famille qui indique un `fallback` est incorporée avec les fontes de cette famille libre, sous son propre nom (depuis postext 1.43).
+
+`--optimize-images`, `--max-image-side`, `--image-quality` et `--convert-webp` remplacent `epubGeneration.images` du livre le temps d'une exécution, et `--marketplace` sa boutique (depuis postext 1.115). Après l'écriture, la commande affiche le poids du fichier, ses fichiers les plus lourds et les frais de livraison KDP avec la redevance que laisse chaque prix de vente (voir [Images allégées et frais de livraison](/fr/docs/configuration-html-folio-epub#images-allégées-et-frais-de-livraison)) ; avec `--json`, le même rapport est le `report` de la sortie.
 
 ### cover
 

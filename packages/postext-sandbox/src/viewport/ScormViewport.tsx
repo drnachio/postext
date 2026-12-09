@@ -34,6 +34,8 @@ function noticeText(n: ScormWarning): string {
     case 'fontWithheld':
     case 'svgFontUnavailable': return n.family;
     case 'svgFontsTooLarge': return n.fileId;
+    case 'imagesNotOptimized': return String(n.count);
+    case 'epubWeight': return `${n.megabytes.toFixed(2)} MB`;
   }
 }
 

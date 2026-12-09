@@ -113,7 +113,8 @@ const TTF_AGENT =
 const FETCH_TIMEOUT_MS = 10_000;
 
 async function googleSubset(family: string, weight: Weight, text: string): Promise<ArrayBuffer> {
-  const url = `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}:wght@${weight}&text=${encodeURIComponent(text)}`;
+  const axis = SINGLE_WEIGHT.has(family) ? "" : `:wght@${weight}`;
+  const url = `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}${axis}&text=${encodeURIComponent(text)}`;
   const css = await fetch(url, { headers: { "User-Agent": TTF_AGENT }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!css.ok) throw new Error(`${family} ${weight}: HTTP ${css.status}`);
   const src = /src: url\((.+?)\) format\('(?:opentype|truetype)'\)/.exec(await css.text())?.[1];
@@ -165,18 +166,25 @@ export async function loadCjkOgFonts(texts: { display?: string; lead?: string; k
 
 // ─── Symbols ────────────────────────────────────────────────────────────────
 // Nor do they carry arrows, mathematical operators, geometric shapes or
-// dingbats (a proof's □, ∎, ✓): next/og's own fallback fetch answers some of
-// them with HTTP 400 and the glyph is left out. Noto Sans Symbols 2, cut to
-// the characters, draws them.
+// dingbats (a proof's □, ∎, ✓, a logic card's ∀, ∈): next/og's own fallback
+// fetch answers them with HTTP 400 and the glyph is left out. Two faces cut
+// to the card's characters draw them: Noto Sans Math has the arrows and the
+// whole operator block, Noto Sans Symbols 2 the dingbats and miscellaneous
+// symbols. Each is asked for every symbol of the card; Google Fonts keeps
+// those it has, and Satori takes each glyph from the face that holds it.
 
+export const SYMBOLS_MATH = "Noto Sans Math";
 export const SYMBOLS = "Noto Sans Symbols 2";
+/** Faces with a single weight: the CSS2 API answers HTTP 400 when one is
+ *  asked for with a weight axis (`:wght@400`), so they are asked for bare. */
+const SINGLE_WEIGHT = new Set([SYMBOLS_MATH, SYMBOLS]);
 const SYMBOL_CHAR = /[\u2190-\u23FF\u25A0-\u27BF\u2900-\u2BFF]/gu;
 
-/** The symbols cut a card's texts need (Noto Sans Symbols 2 has one
- *  weight), or none. */
+/** The symbol cuts a card's texts need (both faces have one weight), or
+ *  none. */
 export async function loadSymbolOgFonts(texts: (string | undefined)[]): Promise<OgFont[]> {
   const chars = [...new Set(texts.join("").match(SYMBOL_CHAR) ?? [])].sort().join("");
   if (!chars) return [];
-  const cut = await cjkCut(SYMBOLS, 400, chars);
-  return cut ? [cut] : [];
+  const cuts = await Promise.all([cjkCut(SYMBOLS_MATH, 400, chars), cjkCut(SYMBOLS, 400, chars)]);
+  return cuts.filter((cut): cut is OgFont => cut !== null);
 }
