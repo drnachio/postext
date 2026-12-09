@@ -516,7 +516,7 @@ ms por padrão, para que a construção e a sua pintura caiam no quadro da
 tecla). Cada construção inteira é cronometrada, as primeiras enquanto a
 página está parada, e a seguinte só é feita quando a mediana das últimas (o
 tempo por página, multiplicado pelas páginas do capítulo) cabe no
-orçamento. Uma tecla cuja construção não caberia é recusada antes de
+orçamento. As construções feitas antes de o motor de fórmulas ou o gravador de música funcionarem na thread da página, e a que iniciou um deles, não são cronometradas: os tempos recomeçam quando o motor funciona. Um capítulo cujas construções passaram do orçamento é cronometrado de novo de vez em quando enquanto a página está parada, tanto mais raramente quanto mais passou, para que as primeiras construções de uma página, as lentas, não decidam de vez. Uma tecla cuja construção não caberia é recusada antes de
 qualquer diagramação, e espera pelo worker como esperaria sem a previsão.
 
 Uma construção cronometrada enquanto a página está parada também é

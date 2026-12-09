@@ -509,7 +509,7 @@ A whole build is made only when it fits a budget of time (14 ms by default,
 so that the build and its painting fall in the frame of the key). Each whole
 build is timed, the first ones while the page is idle, and the next is made
 only when the median of the last few (the time per page, times the
-chapter's pages) fits the budget. A key whose build would not fit is
+chapter's pages) fits the budget. Builds made before the maths engine or the music engraver ran on the page's thread, and the build that started one, are not timed: the timings start over once the engine runs. A chapter whose builds overran the budget is timed again now and then while the page is idle, the more rarely the further it overran, so that the first, slow builds of a page do not decide for good. A key whose build would not fit is
 refused before anything is laid out, and waits for the worker as it would
 without the forecast.
 
