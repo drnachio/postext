@@ -503,7 +503,7 @@ wie der Worker es bauen wird, wenn dieser Build in ein Zeitbudget passt (14
 ms als Vorgabe, damit der Build und sein Malen in den Frame der Taste
 fallen). Jeder ganze Build wird gemessen, die ersten, während die Seite
 ruht, und der nächste wird nur gemacht, wenn der Median der letzten paar
-(die Zeit pro Seite mal die Seiten des Kapitels) in das Budget passt. Eine
+(die Zeit pro Seite mal die Seiten des Kapitels) in das Budget passt. Builds, die gemacht wurden, bevor die Mathe-Engine oder der Notenstecher im Thread der Seite liefen, und der Build, der eines davon gestartet hat, werden nicht gemessen: Die Zeiten beginnen von vorn, sobald die Engine läuft. Ein Kapitel, dessen Builds das Budget überschritten haben, wird von Zeit zu Zeit wieder gemessen, während die Seite ruht, umso seltener, je weiter es darüber lag, damit die ersten, langsamen Builds einer Seite nicht für immer entscheiden. Eine
 Taste, deren Build nicht hineinpassen würde und die ihre Spalte nicht
 aufnehmen kann, wird abgelehnt, bevor irgendetwas gesetzt wird, und wartet
 auf den Worker, wie sie es ohne die Vorhersage täte. Nur die Seiten, die von

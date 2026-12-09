@@ -501,7 +501,7 @@ temps (14 ms par défaut, pour que la construction et sa peinture tombent
 dans l’image de la touche). Chaque construction entière est chronométrée,
 les premières pendant que la page est inactive, et la suivante n’est faite
 que si la médiane des dernières (le temps par page, multiplié par les pages
-du chapitre) tient dans le budget. Une touche dont la construction ne
+du chapitre) tient dans le budget. Les constructions faites avant que le moteur mathématique ou le graveur de musique tournent sur le fil de la page, et celle qui en a démarré un, ne sont pas chronométrées : les temps repartent de zéro une fois le moteur en marche. Un chapitre dont les constructions ont dépassé le budget est chronométré de nouveau de temps en temps pendant que la page est inactive, d’autant plus rarement qu’il l’a dépassé de loin, pour que les premières constructions d’une page, les lentes, ne décident pas pour de bon. Une touche dont la construction ne
 tiendrait pas, et que sa colonne ne peut pas absorber, est refusée avant que
 rien ne soit mis en page, et attend le worker comme elle le ferait sans la
 prévision. Seules les pages qui diffèrent de celles affichées sont

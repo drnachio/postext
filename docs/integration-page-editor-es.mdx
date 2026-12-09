@@ -491,7 +491,7 @@ que la compilación y su pintado caigan en el fotograma de la tecla). Cada
 compilación entera se cronometra, las primeras mientras la página está
 ociosa, y la siguiente solo se hace cuando la mediana de las últimas (el
 tiempo por página, multiplicado por las páginas del capítulo) cabe en el
-presupuesto. Una tecla cuya compilación no cabría, y que su columna no puede
+presupuesto. No se cronometran las compilaciones hechas antes de que el motor de fórmulas o el grabador de música funcionaran en el hilo de la página, ni la que puso uno en marcha: los tiempos empiezan de nuevo cuando el motor funciona. Un capítulo cuyas compilaciones pasaron del presupuesto se vuelve a cronometrar de vez en cuando mientras la página está ociosa, tanto más de tarde en tarde cuanto más se pasó, para que las primeras compilaciones de una página, las lentas, no decidan para siempre. Una tecla cuya compilación no cabría, y que su columna no puede
 asumir, se rechaza antes de maquetar nada, y espera al worker como lo haría
 sin la previsión. Solo se vuelven a pintar las páginas que difieren de las
 que se muestran, así que la maquetación del mismo texto en el worker no
