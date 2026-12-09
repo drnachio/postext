@@ -438,7 +438,7 @@ const config = applyDesign(otherBook.config, opened.design);
 
 ### 并入书的一部分
 
-分开制作的书（单独转换或排版的章节，各自导出为一个`.postext`）可以用`joinBundleFiles`重新合并。`postext join`和沙盒的**从另一本书添加章节**背后都是这个函数（自postext 1.99起）：
+分开制作的书（单独转换或排版的章节，各自导出为一个`.postext`）可以用`joinBundleFiles`重新合并。`postext join`和沙盒的**导入章节**背后都是这个函数（自postext 1.99起）：
 
 ```ts
 import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle } from 'postext/bundle';
@@ -452,7 +452,7 @@ const joined = await joinBundleFiles(book, part, { renames: { 'fig-1-1': 'fig-9-
 const bytes = zipBundle(Object.fromEntries(joined.files));
 ```
 
-`choices`（并入部分每章一个`{ action: 'add' | 'replace' | 'skip', number }`）和`renames`可以更改建议，`locale`选择多语言图书的版本。行不通的选择或名称会抛出异常，`inspectBundleJoin`会事先以`problems`和`badNames`列出它们。书的清单是被编辑，而不是重新写出：合并没有触及的内容逐字节保持不变。规则与沙盒相同。章节用`chapterNumbers(chapters, config, start)`计数，与排版的计数方式一致。只有当书仍在使用自己的同名资源（在某章、书的设计或其他资源中）时，资源才会改名；字体只取本书缺少的字体族。用自己的记录保存图书的宿主，可以从`planPartJoin(book, part, choices, renames)`得到同样的计划数据：步骤、改名的资源和字体，不触动任何文件。没有编号的章节（封面、前言、参考文献）默认不导入；`proposeChoices(book, part, { placeUnnumbered: true })`（Sandbox 的**导入章节**使用它）用 `at` 放置这类章节：替换书中该位置的无编号章节，或放在它之后（`-1`：放在最前）。编号在书中最后一章之后的新章节放在后置页之前（postext 1.115 起）。由多个文件汇集的部分在 `numbers` 中给出每章的编号，在 `places` 中给出每个无编号章节的位置。
+`choices`（并入部分每章一个`{ action: 'add' | 'replace' | 'skip', number }`）和`renames`可以更改建议，`locale`选择多语言图书的版本。行不通的选择或名称会抛出异常，`inspectBundleJoin`会事先以`problems`和`badNames`列出它们。书的清单是被编辑，而不是重新写出：合并没有触及的内容逐字节保持不变。规则与沙盒相同。章节用`chapterNumbers(chapters, config, start)`计数，与排版的计数方式一致。只有当书仍在使用自己的同名资源（在某章、书的设计或其他资源中）时，资源才会改名；字体只取本书缺少的字体族。用自己的记录保存图书的宿主，可以从`planPartJoin(book, part, choices, renames)`得到同样的计划数据：步骤、改名的资源和字体，不触动任何文件。没有编号的章节（封面、前言、参考文献）默认不导入；`proposeChoices(book, part, { placeUnnumbered: true })`（Sandbox 的**导入章节**使用它）用 `at` 放置这类章节：替换书中该位置的无编号章节，或放在它之后（`-1`：放在最前）。编号在书中最后一章之后的新章节放在后置页之前（postext 1.116 起）。由多个文件汇集的部分在 `numbers` 中给出每章的编号，在 `places` 中给出每个无编号章节的位置。
 
 ### 底层API
 
