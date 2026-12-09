@@ -550,27 +550,39 @@ negrito quando passou por ele, e fora quando voltou do texto depois dele.
     </tr>
     <tr>
       <td><code>caretSpot(doc, offset, affinity?, scope?)</code>, <code>caretSpotNear(…)</code></td>
-      <td>O lugar (<code>CaretSpot</code>: bloco, linha, trecho, posição simples) em que uma posição fica; <code>caretSpotNear</code> recorre à borda mais próxima do bloco mais próximo.</td>
+      <td>O lugar (<code>CaretSpot</code>: <code>blockIndex</code> entre os <code>caretBlocks</code>, <code>lineIndex</code>, <code>block</code>, <code>line</code>, <code>runs</code>, <code>run</code>, <code>plain</code>) em que uma posição fica; <code>caretSpotNear</code> recorre à borda mais próxima do bloco mais próximo.</td>
     </tr>
     <tr>
       <td><code>spotCaret(doc, spot)</code>, <code>spotOffset(block, plain, affinity, markdown?)</code></td>
       <td>Um lugar como <code>CaretLine</code> na folha; um lugar como posição do Markdown, pelo lado em que o cursor fica.</td>
     </tr>
     <tr>
+      <td><code>findCaretBlockIdx(doc, offset, pages?)</code>, <code>findCarriedCaretBlockIdx(doc, offset, chapter, pageIndex)</code></td>
+      <td>O índice em <code>doc.blocks</code> do bloco que contém um cursor: entre dois blocos (uma linha em branco, texto ainda não diagramado) o mais próximo, e em caso de empate o anterior, para que o que se digita depois de um parágrafo apareça no fim dele. <code>pages</code> (<code>&#123; from, to &#125;</code>, <code>to</code> excluído) limita a busca às páginas de um capítulo em um livro costurado; a segunda chamada encontra o bloco de uma matéria trazida de outro capítulo em uma página (-1 quando nenhum a contém).</td>
+    </tr>
+    <tr>
       <td><code>chipTextAt(block, offset)</code></td>
       <td>As palavras do chip entre as quais uma posição está, como foram escritas, com a posição no Markdown de cada caractere (<code>&#123; text, map &#125;</code>), ou <code>null</code>. O que uma superfície de entrada contém enquanto uma pessoa escreve entre as letras de um chip, para que um método de entrada indique um intervalo dessas palavras.</td>
     </tr>
     <tr>
-      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code></td>
-      <td>Cada segmento de uma linha onde ele é pintado (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, e <code>letters</code>, <code>printed</code>, <code>box</code> quando se aplicam); o x de uma posição em um deles.</td>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code>, <code>segmentInBlockLine(…)</code>, <code>segmentInResourceLines(…)</code></td>
+      <td>Cada segmento de uma linha onde ele é pintado (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, e <code>letters</code>, <code>printed</code>, <code>box</code> quando se aplicam); o x de uma posição em um deles; o segmento sob um x de uma linha do corpo, ou das linhas de uma legenda ou de uma célula.</td>
+    </tr>
+    <tr>
+      <td><code>segmentPlainLength(seg, dropTrailingHyphen, dropLeadingHyphen?)</code>, <code>addsHyphen(line)</code>, <code>opensWithRepeatedHyphen(line, i)</code>, <code>foldRefRuns(segs)</code></td>
+      <td>Quantos caracteres do texto simples um segmento (<code>VDTSegment</code>) representa: uma referência ou a chamada de uma nota contam um, imprimam o que imprimirem, e o hífen que a quebra acrescentou, o hífen que uma linha repete do composto em que a linha anterior quebrou e os tatweels de uma kashida não contam nenhum. <code>foldRefRuns</code> junta num só segmento os trechos em que uma referência é pintada (um rótulo em versaletes).</td>
+    </tr>
+    <tr>
+      <td><code>segmentGraphemeStarts(seg)</code>, <code>xWithinSegment(seg, within, plainLen, rendered)</code>, <code>offsetWithinSegment(seg, dx, plainLen, rendered)</code>, <code>warichuOffset(seg, dx, dy)</code></td>
+      <td>Dentro de um segmento: onde começam os seus grafemas (<code>null</code> quando cada unidade UTF-16 é um grafema e o segmento não tem espaçamento entre letras), o x de uma posição e a posição mais próxima de um x, grafema a grafema, e a posição que um ponto dá nas duas fileiras de uma nota warichu.</td>
     </tr>
     <tr>
       <td><code>sourceToPlainIndex(block, offset)</code>, <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>, <code>xForPlainInLine(…)</code></td>
       <td>Posições do Markdown em relação ao texto pintado (simples) do bloco, e as extensões em x que um intervalo simples cobre em uma linha.</td>
     </tr>
     <tr>
-      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code></td>
-      <td>O x e a caixa de um cursor em uma linha, os espaços que ficam pendurados além do fim de uma linha na diagramação para edição, e a última posição simples em que um cursor pode ficar em uma linha.</td>
+      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code>, <code>lineEndSpaceAdvance(…)</code>, <code>spaceWidth(font, fallback)</code></td>
+      <td>O x e a caixa de um cursor em uma linha (<code>CaretPlace</code>: <code>x</code> e a <code>CaretBox</code> <code>top</code>, <code>bottom</code>, no sistema de referência do bloco; um sobrescrito ou um subscrito tem caixa própria), os espaços que ficam pendurados além do fim de uma linha na diagramação para edição (<code>LineHang</code>: <code>x</code> onde começa o primeiro, o <code>step</code> com sinal de cada um, <code>count</code>), a última posição simples em que um cursor pode ficar em uma linha, o avanço com sinal de um espaço no fim de uma linha, e o avanço de um espaço em uma fonte CSS.</td>
     </tr>
     <tr>
       <td><code>sourceHitAt(doc, pageIndex, x, y)</code>, <code>pixelToSourceOffset(…)</code></td>
@@ -578,15 +590,15 @@ negrito quando passou por ele, e fora quando voltou do texto depois dele.
     </tr>
     <tr>
       <td><code>blockFrameMatrix(page, blockId)</code>, <code>intoBlockSpace</code>, <code>fromBlockSpace</code>, <code>blockPointShown</code></td>
-      <td>A matriz de um bloco composto (<code>FrameAffine</code>, null para um bloco que não está em nenhum bloco composto), pontos para dentro e para fora dela, e se um ponto do bloco é pintado (falso além do pé de um bloco que transborda).</td>
+      <td>Recebem uma página ou qualquer coisa que traga a composição de uma (<code>ComposedPageLike</code>). A matriz de um bloco composto (<code>FrameAffine</code>, null para um bloco que não está em nenhum bloco composto), pontos para dentro e para fora dela, e se um ponto do bloco é pintado (falso além do pé de um bloco que transborda).</td>
     </tr>
     <tr>
       <td><code>toBalloonFrame</code>, <code>fromBalloonFrame</code>, <code>balloonTextAt</code>, <code>balloonTextNearest</code>, <code>balloonTextDistance</code>, <code>balloonTextRangeRects</code></td>
-      <td>Letreiramento de quadrinhos: o sistema de referência próprio de um balão, a posição sob um ponto ou mais próxima dele, e os retângulos que um intervalo cobre nas suas palavras.</td>
+      <td>Letreiramento de quadrinhos: o sistema de referência próprio de um balão, a posição sob um ponto ou mais próxima dele, e os retângulos que um intervalo cobre nas suas palavras (<code>BalloonTextRect</code>, no sistema de referência do balão). Recebem <code>BalloonTextOptions</code>: <code>measure</code> (uma <code>TextMeasure</code>, <code>(text, font) =&gt; number | null</code>; por padrão <code>measureIn(lang)</code>, a medida do navegador), <code>lang</code> (o <code>documentShapingLanguage</code> do documento) e <code>slop</code> (a folga além das pontas de uma linha que ainda conta como os seus glifos).</td>
     </tr>
     <tr>
-      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
-      <td>Títulos que um projeto gráfico pinta: que textos de faixa uma página tem, as caixas das suas linhas e as posições em relação aos seus caracteres.</td>
+      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandTitleOwner</code>, <code>mirrorsSource</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
+      <td>Títulos que um projeto gráfico pinta: que textos de faixa uma página tem (<code>BandCaretTitle</code>), o bloco em cuja moldura composta um texto é pintado, se um texto espelha os caracteres da sua origem (o número de um capítulo que o projeto gráfico escreve não espelha), as caixas das suas linhas (<code>BandLineBox</code>) e as posições em relação aos seus caracteres.</td>
     </tr>
     <tr>
       <td><code>linkTargetAtPixel</code>, <code>findLinkLocation</code>, <code>refResourceIdAtPixel</code>, <code>pageTargetAtPixel</code>, <code>designImageFileIdAtPixel</code>, <code>findResourceLocation</code>, <code>resourceBlocksOnPage</code></td>

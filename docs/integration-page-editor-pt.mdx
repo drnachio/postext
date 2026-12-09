@@ -477,39 +477,61 @@ o mesmo número de linhas, da mesma altura. Nas verificações sobre os livros
 de demonstração, o guia e as receitas de páginas compostas, nenhuma
 previsão diferiu da construção.
 
-Enter, uma quebra de linha e a tecla que junta dois parágrafos (Backspace no
-início de um, Delete no fim do anterior) também são diagramados de antemão.
-Onde os parágrafos que eles tocam estão inteiros em uma coluna que ainda tem
-espaço para o que vem depois deles, esses parágrafos são diagramados de novo
-e o resto da coluna desce ou sobe. Onde linhas passariam para a coluna ou a
-página seguinte, ou voltariam dela, o capítulo é construído inteiro na
-thread da página, como o worker vai construí-lo, quando essa construção cabe
-em um orçamento de tempo (14 ms por padrão, para que a construção e a sua
-pintura caiam no quadro da tecla). Cada construção inteira é cronometrada,
-as primeiras enquanto a página está parada, e a seguinte só é feita quando a
-mediana das últimas (o tempo por página, multiplicado pelas páginas do
-capítulo) cabe no orçamento. As construções feitas antes de o motor de fórmulas ou o gravador de música funcionarem na thread da página, e a que iniciou um deles, não são cronometradas: os tempos recomeçam quando o motor funciona. Um capítulo cujas construções passaram do orçamento é cronometrado de novo de vez em quando enquanto a página está parada, tanto mais raramente quanto mais passou, para que as primeiras construções de uma página, as lentas, não decidam de vez. Uma tecla cuja construção não caberia, e que a
-sua coluna não comporta, é recusada antes de qualquer diagramação, e espera
-pelo worker como esperaria sem a previsão. Só as páginas que diferem das
-mostradas são pintadas de novo, então a diagramação do mesmo texto no worker
-não pinta nada. Uma colagem ou um arraste solto são diagramados de antemão
-do mesmo jeito.
+### O que é diagramado de antemão
 
-Uma letra que o seu parágrafo não comporta no lugar vai para a mesma
-construção inteira, com o mesmo orçamento: a que acrescenta ou tira uma
-linha (uma palavra passa para a linha seguinte, ou volta), a que está em um
-parágrafo cuja coluna uma alavanca de equilíbrio pode igualar de outro
-jeito, e a que faria a última linha de uma coluna terminar de outro jeito.
-Vão para ela também uma letra digitada em um título, incluindo um espaço no
-fim do texto dele, e uma digitada em um exercício (o enunciado, as opções,
-os pares a ligar, o banco). O parágrafo é sempre tentado primeiro, então uma letra
-que mantém as suas
-linhas custa o que custava antes. Uma construção inteira compõe o texto como
-o worker compõe, ou não é feita: o worker inicializa o motor de fórmulas e o
-gravador de música antes de um capítulo que precisa deles, e a previsão os
-inicializa na thread da página na primeira vez que uma construção ali
-comporia uma fórmula ou uma partitura sem eles. Até que estejam rodando, uma
-tecla que precisa de uma construção inteira espera pelo worker.
+- **Uma letra que mantém as linhas do seu parágrafo**, digitada ou apagada:
+  o parágrafo é diagramado de novo sozinho e pintado sobre a sua área. Um
+  parágrafo que o motor compôs com uma linha a mais ou a menos para igualar
+  a sua coluna é diagramado com essa linha.
+- **Enter, uma quebra de linha e a tecla que junta dois parágrafos**
+  (Backspace no início de um, Delete no fim do anterior). Onde os parágrafos
+  que eles tocam estão inteiros em uma coluna que ainda tem espaço para o
+  que vem depois deles, esses parágrafos são diagramados de novo e o resto
+  da coluna desce ou sobe.
+- **Uma colagem ou um arraste solto**, do mesmo jeito.
+- **O que um parágrafo ou a sua coluna não comporta**: Enter ou uma junção
+  cujas linhas passariam para a coluna ou a página seguinte, ou voltariam
+  dela; uma letra que acrescenta ou tira uma linha (uma palavra passa para a
+  linha seguinte, ou volta), que está em um parágrafo que uma alavanca de
+  equilíbrio pode igualar de outro jeito, ou que faria a última linha de uma
+  coluna terminar de outro jeito; qualquer tecla em um título (incluindo um
+  espaço no fim do texto dele) ou em um exercício (o enunciado, as opções,
+  os pares a ligar, o banco). Essas são diagramadas por uma construção do
+  capítulo inteiro na thread da página, como o worker vai construí-lo,
+  quando essa construção cabe no orçamento de tempo. O parágrafo é sempre
+  tentado primeiro, então uma letra que mantém as suas linhas custa o que
+  custava antes.
+
+Uma construção inteira compõe o texto como o worker compõe, ou não é feita.
+O worker inicializa o motor de fórmulas e o gravador de música antes de um
+capítulo que precisa deles; a previsão os inicializa na thread da página na
+primeira vez que uma construção ali comporia uma fórmula ou uma partitura
+sem eles, e até que estejam rodando, uma tecla que precisa de uma
+construção inteira espera pelo worker.
+
+### O orçamento de tempo
+
+Uma construção inteira só é feita quando cabe em um orçamento de tempo (14
+ms por padrão, para que a construção e a sua pintura caiam no quadro da
+tecla). Cada construção inteira é cronometrada, as primeiras enquanto a
+página está parada, e a seguinte só é feita quando a mediana das últimas (o
+tempo por página, multiplicado pelas páginas do capítulo) cabe no
+orçamento. As construções feitas antes de o motor de fórmulas ou o gravador de música funcionarem na thread da página, e a que iniciou um deles, não são cronometradas: os tempos recomeçam quando o motor funciona. Um capítulo cujas construções passaram do orçamento é cronometrado de novo de vez em quando enquanto a página está parada, tanto mais raramente quanto mais passou, para que as primeiras construções de uma página, as lentas, não decidam de vez. Uma tecla cuja construção não caberia é recusada antes de
+qualquer diagramação, e espera pelo worker como esperaria sem a previsão.
+
+Uma construção cronometrada enquanto a página está parada também é
+comparada com o documento que as páginas mostram. Onde a thread da página
+não compõe o texto como o worker o compôs, nenhuma construção inteira é
+feita, e essas teclas esperam pelo worker; a comparação é feita de novo
+para cada documento mostrado e a cada dois segundos enquanto ele continua
+na tela.
+
+Só as páginas que diferem das mostradas são pintadas de novo, então a
+diagramação do mesmo texto no worker não pinta nada. A construção deixa de
+fora as verificações que só geram avisos (veja
+[O documento que uma previsão devolve](#o-documento-que-uma-previsão-devolve)).
+
+### Quando uma tecla espera
 
 Uma tecla espera pelo worker:
 
@@ -560,26 +582,28 @@ Uma tecla espera pelo worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>É Enter ou uma junção que a sua coluna não comporta, uma letra que o seu parágrafo não comporta, ou uma letra em um título ou em um exercício, em um capítulo do qual não se sabe se a construção inteira cabe no orçamento (nenhuma foi cronometrada ainda, ou as últimas, multiplicadas pelas páginas do capítulo, levam mais tempo), ou cujas fórmulas ou partituras a thread da página ainda não consegue compor</td>
+      <td>É Enter ou uma junção que a sua coluna não comporta, uma letra que o seu parágrafo não comporta, ou uma letra em um título ou em um exercício, em um capítulo do qual não se sabe se a construção inteira cabe no orçamento (nenhuma foi cronometrada ainda, ou as últimas, multiplicadas pelas páginas do capítulo, levam mais tempo), cuja última construção cronometrada com a página parada não compôs o texto como as páginas o mostram, ou cujas fórmulas ou partituras a thread da página ainda não consegue compor</td>
     </tr>
   </tbody>
 </table>
 
-Enter e uma junção que a coluna deles não comporta, uma letra que o seu
-parágrafo não comporta e uma letra em um título ou em um exercício são construídos com o
-capítulo inteiro quando essa construção cabe no orçamento, então o motivo
-deles é `'budget'` quando ela não cabe, e o da coluna ou o do parágrafo só
-quando nenhuma construção inteira é feita.
+As teclas da última linha são construídas com o capítulo inteiro quando
+essa construção cabe no orçamento, então o motivo delas é `'budget'` quando
+ela não cabe, e o da coluna ou o do parágrafo só quando nenhuma construção
+inteira é feita.
 
 O letreiramento de quadrinhos e as células de tabela também não são
 diagramados de antemão.
 
-Enquanto a página está parada, o editor também prepara o parágrafo do cursor
-(`ahead.edit` com uma edição que não muda nada, onde a pessoa pôs o cursor e
-depois de cada diagramação), para que a primeira tecla ali custe o que
-custam as teclas seguintes. Ele pede o quadro que vai mostrar a letra de uma
-tecla antes de diagramá-la, para que um quadro que a tela comece nesse meio
-tempo a pinte.
+### Antes da primeira tecla
+
+Enquanto a página está parada, o editor prepara o parágrafo do cursor
+quando a pessoa põe o cursor nele e de novo depois de cada diagramação:
+chama `ahead.edit` ali com uma edição que não muda nada, para que a
+primeira tecla ali custe o que custam as teclas seguintes, e as primeiras
+construções inteiras são cronometradas. Ele pede o quadro que vai mostrar a
+letra de uma tecla antes de diagramá-la, para que um quadro que a tela
+comece nesse meio tempo a pinte.
 
 `ahead: false` desliga tudo isso: cada tecla espera pela sua diagramação.
 
@@ -589,7 +613,12 @@ Uma previsão responde com o documento com as linhas novas do parágrafo e as
 áreas das páginas que mudaram (`paint: [{ pageIndex, box }]`, em coordenadas
 de página). `setDocument` as recebe: as páginas indicadas são repintadas
 nessas áreas, sobre a pintura que já têm, e nenhuma página é comparada. Uma
-página pintada por área é, pixel a pixel, a página pintada inteira.
+página pintada por área é, pixel a pixel, a página pintada inteira: a
+página é pintada inteira em um canvas próprio, do tamanho do bitmap, sem
+recorte, e cada área é copiada dele em pixels inteiros. Esse canvas é
+criado uma vez por página web e guardado. Onde não se pode criar nenhum
+(sem DOM e sem `OffscreenCanvas`), as áreas são pintadas no lugar, sob um
+recorte.
 
 Depois de Enter ou de uma junção, quase tudo o que muda são linhas que só
 se moveram: para baixo ou para cima na sua coluna, ou para outra página. Uma
@@ -622,7 +651,10 @@ createViewer(element, {
 });
 ```
 
-Um sistema com ciclo próprio usa as mesmas peças:
+### Um sistema com ciclo próprio
+
+Um sistema que roda o seu próprio ciclo em volta do visualizador usa as
+mesmas peças:
 
 ```js
 import { createLayoutAhead } from 'postext';
@@ -654,22 +686,43 @@ viewer.on('edit', async (e) => {
 `createLayoutAhead({ content, config, cache, budget })` recebe o conteúdo
 dado à construção, fora o seu Markdown (os recursos, a continuação, a
 diagramação para edição), e o design; crie um novo quando qualquer um dos
-dois mudar. `budget` é o tempo, em milissegundos, que Enter, uma junção, uma
-letra que muda as linhas do seu parágrafo e uma letra em um título ou em um exercício podem
-gastar construindo o capítulo inteiro na thread da página (14 por padrão; com 0, nunca). Diminua-o em um dispositivo lento, ou onde a página
-web tem outro trabalho no quadro de uma tecla. As primeiras construções
-inteiras são cronometradas quando uma edição que não muda nada prepara o
-parágrafo do cursor, então faça essa chamada enquanto a página está parada.
+dois mudar. `budget` é o tempo, em milissegundos, que Enter, uma junção,
+uma letra que muda as linhas do seu parágrafo e uma letra em um título ou
+em um exercício podem gastar construindo o capítulo inteiro na thread da
+página (14 por padrão; com 0, nunca). Diminua-o em um dispositivo lento, ou
+onde a página web tem outro trabalho no quadro de uma tecla. As primeiras
+construções inteiras são cronometradas quando uma edição que não muda nada
+prepara o parágrafo do cursor, então faça essa chamada enquanto a página
+está parada.
+
 `ahead.edit(document, markdown, { start, end, text })` recebe o documento
 diagramado a partir de `markdown` e uma edição dele, e responde
 `{ document, markdown, paint }` ou `{ document: null, refused }`, com
-`whole: true` quando o capítulo foi construído inteiro. O documento
-devolvido compartilha cada página, bloco e linha que a edição não moveu.
+`whole: true` quando o capítulo foi construído inteiro.
+
 `ahead.declines(document, markdown, edit)` responde o motivo pelo qual a
 edição seria recusada quando o documento sozinho o diz, sem diagramar nada,
 ou `undefined`: um sistema que pede um quadro antes da diagramação de uma
 tecla não pede nenhum para uma tecla que espera pela construção, porque um
 quadro a caminho segura a resposta do worker.
+
+### O documento que uma previsão devolve
+
+O documento que `ahead.edit` devolve serve para pintar até chegar a
+diagramação do mesmo texto no worker:
+
+- Ele compartilha cada página, bloco e linha que a edição não moveu. Os
+  blocos do parágrafo e as suas páginas são objetos novos.
+- Os lugares que ele indica no corpo do capítulo se movem com a edição,
+  como uma construção do texto novo os indica: as âncoras, as marcas de
+  índice e o título que cada entrada do sumário lista
+  (`tocEntry.headingSource`). As entradas do sumário de um `outline` que o
+  sistema fornece, e o que veio de outros capítulos, ficam como foram dados.
+- Uma construção inteira deixa de fora as verificações que só geram avisos
+  (referências e marcação com nomes errados, linhas e palavras que
+  transbordam, faces e caracteres que faltam nas fontes): o seu
+  `contentWarnings` fica vazio. Um sistema que lista avisos os lê do
+  documento do worker, no evento `layout` do editor de páginas.
 
 ## Salvar
 
@@ -860,23 +913,18 @@ teclas.
 Um sistema que aplica ele mesmo as edições tem uma diagramação do capítulo
 entre uma tecla e a letra dela: um ou dois quadros a 60 Hz em um capítulo de
 tamanho comum, mais em um muito longo. O editor de páginas encurta isso para
-as teclas que deixam o parágrafo nas mesmas linhas, que são a maioria. Ele
-diagrama o parágrafo na thread da página com `createLayoutAhead`, do
-`postext`, pinta a área dele e deixa a diagramação do worker confirmar. Um
-parágrafo que o motor compôs com uma linha a mais ou a menos para igualar a
-sua coluna é diagramado com antecedência com essa linha. Uma tecla que
-acrescenta ou tira uma linha, ou a que uma coluna igualada pode responder de
-outro jeito, e uma tecla em um título ou em um exercício são diagramadas por uma construção do
-capítulo inteiro na thread da página quando essa construção cabe no
-orçamento, como Enter e a junção. Nos dois casos, diagrame o
-capítulo que está sendo escrito e não o livro inteiro, e dê às diagramações
-do worker um `tapesKey`, para que cada uma parta da anterior.
+as teclas que diagrama de antemão
+([Diagramação antecipada](#diagramação-antecipada)); uma construção inteira
+na thread da página leva mais ou menos o que leva a do worker e poupa a ida
+até o worker e a volta. Nos dois casos, diagrame o capítulo que está sendo
+escrito e não o livro inteiro, e dê às diagramações do worker um
+`tapesKey`, para que cada uma parta da anterior.
 
-Enter e a tecla que junta dois parágrafos são diagramados de antemão na sua
-coluna, ou por uma construção do capítulo inteiro na thread da página quando
-essa construção cabe no orçamento. Essa construção leva mais ou menos o que
-leva a do worker e poupa a ida até o worker e a volta. Em um capítulo cuja
-construção leva mais tempo, eles esperam pelo worker.
+Depois de Enter ou da tecla que une em um capítulo longo, o worker o
+diagrama da página anterior à tecla até a primeira página que sai como
+estava, e toma as seguintes da diagramação anterior. No capítulo de 27
+páginas as duas teclas são pintadas em 21,3 ms a um quinto do capítulo, em
+31,8 ms na metade e em 22,5 ms a quatro quintos.
 
 Quanto tempo espera uma tecla que espera pelo worker depende do que mais a
 página web faz. Depois de uma tecla, o Chrome segura a resposta de um worker
@@ -885,19 +933,9 @@ atualização da tela, como fazem um laço de `requestAnimationFrame` ou uma
 animação CSS em andamento. A diagramação é então pintada um quadro mais
 tarde: 28 ms contra 7 ms na tabela. Deixe a página parada enquanto alguém
 digita. Por isso o cursor do visualizador pisca com um temporizador, e leva
-a classe `pv-off` enquanto não é desenhado.
-
-Escrever no DOM da própria página web no evento `change` também custa parte
-de um quadro: com um contador de palavras escrito ali, as duas teclas são
-pintadas em 13,9 ms e 13,2 ms no capítulo de 4 páginas. Escrito no evento
-`layout`, que chega com as páginas, o contador é pintado no quadro delas e
-as teclas levam o mesmo que em uma página parada.
-
-Depois de Enter ou da tecla que une em um capítulo longo, o worker o
-diagrama da página anterior à tecla até a primeira página que sai como
-estava, e toma as seguintes da diagramação anterior. No capítulo de 27
-páginas as duas teclas são pintadas em 21,3 ms a um quinto do capítulo, em
-31,8 ms na metade e em 22,5 ms a quatro quintos.
+a classe `pv-off` enquanto não é desenhado. Escrever no DOM da própria
+página web no evento `change` também custa parte de um quadro
+([Salvar](#salvar)).
 
 O que uma aplicação inteira deve prever, com esses números, está em
 [Produção](/pt/docs/integration-production#desempenho).

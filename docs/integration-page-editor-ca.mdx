@@ -482,39 +482,61 @@ dona les mateixes, igual d'altes. A les comprovacions sobre els llibres
 d'exposició, la guia i les receptes de pàgines compostes del Receptari, cap
 previsió no es va diferenciar del `build`.
 
-Retorn, un salt de línia i la tecla que uneix dos paràgrafs (Retrocés al
-començament d'un, Supr al final de l'anterior) també es maqueten per
-endavant. On els paràgrafs que toquen són sencers en una columna que encara
-té lloc per al que els segueix, aquests paràgrafs es tornen a maquetar i la
-resta de la columna baixa o puja. On les línies passarien a la columna o la
-pàgina següent, o en tornarien, el capítol es maqueta sencer al fil de la
-pàgina, com ho farà el worker, quan aquest `build` cap en un pressupost de
-temps (14 ms per defecte, perquè el `build` i el pintat caiguin al fotograma
-de la tecla). Cada `build` sencer es cronometra, els primers mentre la
-pàgina està desocupada, i el següent només es fa quan la mediana dels últims
-(el temps per pàgina, multiplicat per les pàgines del capítol) cap en el
-pressupost. No es cronometren els `build` fets abans que el motor de fórmules o el gravador de música funcionessin al fil de la pàgina, ni el que en va engegar un: els temps tornen a començar quan el motor funciona. Un capítol els `build` del qual van passar del pressupost es torna a cronometrar de tant en tant mentre la pàgina està desocupada, tant més de tard en tard com més se'n va passar, perquè els primers `build` d'una pàgina, els lents, no decideixin per sempre. Una tecla el `build` de la qual no hi cabria, i que la seva
-columna no pot encabir, es rebutja abans de maquetar res, i espera el worker
-com ho faria sense la previsió. Només es tornen a pintar les pàgines que
-difereixen de les que es mostren, així que la maquetació del mateix text al
-worker no pinta res. Una enganxada o una deixada es maqueten per endavant de
-la mateixa manera.
+### Què es maqueta per endavant
 
-Una lletra que el seu paràgraf no pot encabir al seu lloc va al mateix
-`build` sencer, amb el mateix pressupost: la que afegeix o treu una línia
-(una paraula passa a la línia següent, o en torna), la que és en un paràgraf
-la columna del qual un recurs d'equilibrat pot igualar d'una altra manera, i
-la que faria acabar d'una altra manera l'última línia d'una columna. També
-hi van una lletra teclejada en un encapçalament, inclòs un espai al final del
-seu títol, i una de teclejada en un exercici (l'enunciat, les opcions, les
-parelles per unir, el banc). Sempre es prova primer el paràgraf, així que una lletra que
-conserva les seves
-línies costa el que costava. Un `build` sencer compon el text com ho fa el
-worker, o no es fa: el worker arrenca el motor de fórmules i el gravador de
-música abans d'un capítol que els necessita, i la previsió els arrenca al fil
-de la pàgina la primera vegada que un `build` en aquest fil compondria una
-fórmula o una partitura sense ells. Fins que funcionen, una tecla que
-necessita un `build` sencer espera el worker.
+- **Una lletra que conserva les línies del seu paràgraf**, teclejada o
+  esborrada: el paràgraf es torna a maquetar tot sol i es pinta damunt de la
+  seva zona. Un paràgraf que el motor ha compost amb una línia més o una de
+  menys per igualar la seva columna es maqueta amb aquesta línia.
+- **Retorn, un salt de línia i la tecla que uneix dos paràgrafs** (Retrocés
+  al començament d'un, Supr al final de l'anterior). On els paràgrafs que
+  toquen són sencers en una columna que encara té lloc per al que els
+  segueix, aquests paràgrafs es tornen a maquetar i la resta de la columna
+  baixa o puja.
+- **Una enganxada o una deixada**, de la mateixa manera.
+- **El que un paràgraf o la seva columna no poden encabir**: Retorn o una
+  unió les línies de la qual passarien a la columna o la pàgina següent, o
+  en tornarien; una lletra que afegeix o treu una línia (una paraula passa a
+  la línia següent, o en torna), que és en un paràgraf que un recurs
+  d'equilibrat pot igualar d'una altra manera, o que faria acabar d'una
+  altra manera l'última línia d'una columna; qualsevol tecla en un
+  encapçalament (inclòs un espai al final del seu títol) o en un exercici
+  (l'enunciat, les opcions, les parelles per unir, el banc). Aquestes es
+  maqueten amb un `build` del capítol sencer al fil de la pàgina, com ho
+  farà el worker, quan aquest `build` cap en el pressupost de temps. Sempre
+  es prova primer el paràgraf, així que una lletra que conserva les seves
+  línies costa el que costava.
+
+Un `build` sencer compon el text com ho fa el worker, o no es fa. El worker
+arrenca el motor de fórmules i el gravador de música abans d'un capítol que
+els necessita; la previsió els arrenca al fil de la pàgina la primera
+vegada que un `build` en aquest fil compondria una fórmula o una partitura
+sense ells, i fins que funcionen, una tecla que necessita un `build` sencer
+espera el worker.
+
+### El pressupost de temps
+
+Un `build` sencer només es fa quan cap en un pressupost de temps (14 ms per
+defecte, perquè el `build` i el pintat caiguin al fotograma de la tecla).
+Cada `build` sencer es cronometra, els primers mentre la pàgina està
+desocupada, i el següent només es fa quan la mediana dels últims (el temps
+per pàgina, multiplicat per les pàgines del capítol) cap en el pressupost.
+No es cronometren els `build` fets abans que el motor de fórmules o el gravador de música funcionessin al fil de la pàgina, ni el que en va engegar un: els temps tornen a començar quan el motor funciona. Un capítol els `build` del qual van passar del pressupost es torna a cronometrar de tant en tant mentre la pàgina està desocupada, tant més de tard en tard com més se'n va passar, perquè els primers `build` d'una pàgina, els lents, no decideixin per sempre.
+Una tecla el `build` de la qual no hi cabria es rebutja abans de maquetar
+res, i espera el worker com ho faria sense la previsió.
+
+Un `build` cronometrat mentre la pàgina està desocupada també es compara
+amb el document que mostren les pàgines. On el fil de la pàgina no compon
+el text com el va compondre el worker, no es fa cap `build` sencer, i
+aquestes tecles esperen el worker; la comparació es torna a fer per a cada
+document que es mostra i cada dos segons mentre un continua a la vista.
+
+Només es tornen a pintar les pàgines que difereixen de les que es mostren,
+així que la maquetació del mateix text al worker no pinta res. El `build`
+deixa fora les comprovacions que només donen avisos (vegeu
+[El document que respon una previsió](#el-document-que-respon-una-previsió)).
+
+### Quan espera una tecla
 
 Una tecla espera el worker:
 
@@ -564,26 +586,28 @@ Una tecla espera el worker:
     </tr>
     <tr>
       <td><code>'budget'</code></td>
-      <td>És Retorn o una unió que la seva columna no pot encabir, una lletra que el seu paràgraf no pot encabir, o una lletra en un encapçalament o en un exercici, en un capítol del qual no se sap si el <code>build</code> sencer cap en el pressupost (encara no se n'ha cronometrat cap, o els últims, multiplicats per les pàgines del capítol, triguen més), o les fórmules o partitures del qual el fil de la pàgina encara no pot compondre</td>
+      <td>És Retorn o una unió que la seva columna no pot encabir, una lletra que el seu paràgraf no pot encabir, o una lletra en un encapçalament o en un exercici, en un capítol del qual no se sap si el <code>build</code> sencer cap en el pressupost (encara no se n'ha cronometrat cap, o els últims, multiplicats per les pàgines del capítol, triguen més), l'últim <code>build</code> cronometrat del qual amb la pàgina desocupada no va compondre el text com el mostren les pàgines, o les fórmules o partitures del qual el fil de la pàgina encara no pot compondre</td>
     </tr>
   </tbody>
 </table>
 
-Retorn i una unió que la seva columna no pot encabir, una lletra que el seu
-paràgraf no pot encabir i una lletra en un encapçalament o en un exercici es maqueten amb el
-capítol sencer quan aquest `build` cap en el pressupost, així que la seva
-raó és `'budget'` quan no hi cap, i la de la columna o la del paràgraf
-només quan no es fa cap `build` sencer.
+Les tecles de l'última fila es maqueten amb el capítol sencer quan aquest
+`build` cap en el pressupost, així que la seva raó és `'budget'` quan no hi
+cap, i la de la columna o la del paràgraf només quan no es fa cap `build`
+sencer.
 
 La retolació dels còmics i les cel·les de les taules tampoc no es maqueten
 per endavant.
 
-Mentre la pàgina està desocupada, l'editor també prepara el paràgraf del
-cursor (`ahead.edit` amb una edició que no canvia res, allà on la persona ha
-posat el cursor i després de cada maquetació), perquè la primera tecla que
-s'hi premi costi el mateix que les següents. Demana el fotograma que
-mostrarà la lletra d'una tecla abans de maquetar-la, perquè un fotograma que
-la pantalla comenci mentrestant la pinti.
+### Abans de la primera tecla
+
+Mentre la pàgina està desocupada, l'editor prepara el paràgraf del cursor
+quan la persona hi posa el cursor i de nou després de cada maquetació: hi
+crida `ahead.edit` amb una edició que no canvia res, perquè la primera
+tecla que s'hi premi costi el mateix que les següents, i es cronometren els
+primers `build` sencers. Demana el fotograma que mostrarà la lletra d'una
+tecla abans de maquetar-la, perquè un fotograma que la pantalla comenci
+mentrestant la pinti.
 
 `ahead: false` ho desactiva tot: cada tecla espera la seva maquetació.
 
@@ -594,9 +618,13 @@ Una previsió respon amb el document amb les línies noves del paràgraf i les
 coordenades de pàgina). `setDocument` les admet: les pàgines anomenades es
 repinten en aquestes àrees, damunt de la pintura que tenen, i no es compara
 cap pàgina. Una pàgina pintada per àrees és, píxel a píxel, la pàgina
-pintada sencera.
+pintada sencera: la pàgina es pinta sencera en un canvas propi, de la mida
+del mapa de bits, sense retall, i cada àrea se'n copia per píxels sencers.
+Aquest canvas es crea una vegada per pàgina web i es conserva. On no se'n
+pot crear cap (sense DOM ni `OffscreenCanvas`), les àrees es pinten al seu
+lloc, amb un retall.
 
-Després d'Enter o d'una unió, gairebé tot el que canvia són línies que
+Després de Retorn o d'una unió, gairebé tot el que canvia són línies que
 només s'han mogut: avall o amunt dins la seva columna, o a una altra pàgina.
 Una àrea que conté aquestes línies porta `from: { pageIndex, x, y }`, el lloc
 on era el que conté, en una pàgina del document pintat abans. El visor copia
@@ -627,7 +655,10 @@ createViewer(element, {
 });
 ```
 
-Un sistema amb un bucle propi fa servir les mateixes peces:
+### Un sistema amb un bucle propi
+
+Un sistema que fa anar el seu propi bucle al voltant del visor fa servir
+les mateixes peces:
 
 ```js
 import { createLayoutAhead } from 'postext';
@@ -661,21 +692,42 @@ que rep el `build` a banda del Markdown (els recursos, la continuació, la
 maquetació d'edició) i el disseny; crea'n un de nou quan canvia qualsevol
 dels dos. `budget` és el temps, en mil·lisegons, que Retorn, una unió, una
 lletra que canvia les línies del seu paràgraf i una lletra en un
-encapçalament o en un exercici poden dedicar a fer el `build` del capítol sencer al fil de la
-pàgina (14 per defecte; amb 0, mai). Abaixa'l en un dispositiu lent, o on la pàgina web
-tingui altra feina al fotograma d'una tecla. Els primers `build` sencers es
-cronometren quan una edició que no canvia res prepara el paràgraf del
-cursor, així que fes aquesta crida mentre la pàgina està desocupada.
+encapçalament o en un exercici poden dedicar a fer el `build` del capítol
+sencer al fil de la pàgina (14 per defecte; amb 0, mai). Abaixa'l en un
+dispositiu lent, o on la pàgina web tingui altra feina al fotograma d'una
+tecla. Els primers `build` sencers es cronometren quan una edició que no
+canvia res prepara el paràgraf del cursor, així que fes aquesta crida
+mentre la pàgina està desocupada.
+
 `ahead.edit(document, markdown, { start, end, text })` pren el document
 maquetat a partir de `markdown` i una edició d'aquest text, i respon
 `{ document, markdown, paint }` o `{ document: null, refused }`, amb
-`whole: true` quan el capítol s'ha maquetat sencer. El document que respon
-comparteix totes les pàgines, els blocs i les línies que l'edició no ha
-mogut. `ahead.declines(document, markdown, edit)` respon la raó per la qual
-es rebutjaria l'edició quan el document tot sol ja la diu, sense maquetar
-res, o `undefined`: un sistema que demana un fotograma abans de la
-maquetació d'una tecla no en demana cap per a una tecla que espera el
-`build`, perquè un fotograma en camí reté la resposta del worker.
+`whole: true` quan el capítol s'ha maquetat sencer.
+
+`ahead.declines(document, markdown, edit)` respon la raó per la qual es
+rebutjaria l'edició quan el document tot sol ja la diu, sense maquetar res,
+o `undefined`: un sistema que demana un fotograma abans de la maquetació
+d'una tecla no en demana cap per a una tecla que espera el `build`, perquè
+un fotograma en camí reté la resposta del worker.
+
+### El document que respon una previsió
+
+El document que respon `ahead.edit` serveix per pintar fins que arriba la
+maquetació que el worker fa del mateix text:
+
+- Comparteix totes les pàgines, els blocs i les línies que l'edició no ha
+  mogut. Els blocs del paràgraf i les seves pàgines són objectes nous.
+- Els llocs que anomena al cos del capítol es mouen amb l'edició, tal com
+  els anomena un `build` del text nou: les àncores, les marques d'índex i
+  l'encapçalament que cita cada entrada de l'índex general
+  (`tocEntry.headingSource`). Les entrades d'un `outline` que dona el
+  sistema, i el que ve d'altres capítols, es queden com s'han donat.
+- Un `build` sencer deixa fora les comprovacions que només donen avisos
+  (referències i marcatge amb noms equivocats, línies i paraules que
+  desborden, estils i caràcters que falten a les fonts): el seu
+  `contentWarnings` és buit. Un sistema que mostra els avisos els llegeix
+  del document del worker, a l'esdeveniment `layout` de l'editor de
+  pàgines.
 
 ## Desar
 
@@ -869,24 +921,18 @@ torna a fer les mesures de les tecles.
 Un sistema que aplica les edicions ell mateix té una maquetació del capítol
 entre una tecla i la seva lletra: un o dos fotogrames a 60 Hz en un capítol
 de llargada corrent, més en un de molt llarg. L'editor de pàgines escurça
-aquest temps per a les tecles que deixen el paràgraf amb les mateixes
-línies, que són la majoria. Maqueta el paràgraf al fil de la pàgina amb el
-`createLayoutAhead` de `postext`, en pinta la zona i deixa que la maquetació
-del worker ho confirmi. Un paràgraf que el motor ha compost amb una línia
-més o una de menys per igualar la seva columna es maqueta per endavant amb
-aquesta línia. Una tecla que afegeix o treu una línia, o a la qual una
-columna igualada pot respondre d'una altra manera, i una tecla en un
-encapçalament o en un exercici es maqueten amb un `build` del capítol sencer al fil de la
-pàgina quan aquest `build` cap en el pressupost, com Retorn i la unió. En
-tots dos casos, maqueta el capítol que s'està escrivint i no el llibre
-sencer, i passa un `tapesKey` a les crides de `build` del worker perquè
-cadascuna comenci a partir de l'anterior.
+aquest temps per a les tecles que maqueta per endavant
+([Maquetació per endavant](#maquetació-per-endavant)); un `build` sencer al
+fil de la pàgina triga més o menys el que triga el del worker i s'estalvia
+l'anada al worker i la tornada. En qualsevol cas, maqueta el capítol que
+s'està escrivint i no el llibre sencer, i passa un `tapesKey` a les crides
+de `build` del worker perquè cadascuna comenci a partir de l'anterior.
 
-Retorn i la tecla que uneix dos paràgrafs es maqueten per endavant a la seva
-columna, o amb un `build` del capítol sencer al fil de la pàgina quan aquest
-`build` cap en el pressupost. Aquest `build` triga més o menys el que triga
-el del worker i s'estalvia l'anada al worker i la tornada. En un capítol on
-el `build` triga més esperen el worker.
+Després de Retorn o de la tecla que uneix en un capítol llarg, el worker el
+maqueta des de la pàgina anterior a la tecla fins a la primera pàgina que
+surt com estava, i pren les següents de la maquetació anterior. Al capítol
+de 27 pàgines les dues tecles es pinten en 21,3 ms a un cinquè del capítol,
+en 31,8 ms a la meitat i en 22,5 ms a quatre cinquens.
 
 Quant de temps espera una tecla que espera el worker depèn del que faci a
 més la pàgina web. Després d'una tecla, Chrome reté la resposta d'un worker
@@ -895,20 +941,9 @@ cada refresc de la pantalla, com fan un bucle de `requestAnimationFrame` o
 una animació CSS en marxa. La maquetació es pinta llavors un fotograma més
 tard: 28 ms davant de 7 ms a la taula. Deixa quieta la pàgina mentre algú
 escriu. Per això el cursor del visor parpelleja amb un temporitzador, i
-porta la classe `pv-off` mentre no es dibuixa.
-
-Escriure al DOM de la mateixa pàgina web a l'esdeveniment `change` costa
-també part d'un fotograma: amb un comptador de paraules escrit allà, les
-dues tecles es pinten en 13,9 ms i 13,2 ms al capítol de 4 pàgines. Escrit a
-l'esdeveniment `layout`, que arriba amb les pàgines, el comptador es pinta
-al fotograma d'aquestes i les tecles triguen el mateix que en una pàgina
-quieta.
-
-Després de Retorn o de la tecla que uneix en un capítol llarg, el worker el
-maqueta des de la pàgina anterior a la tecla fins a la primera pàgina que
-surt com estava, i pren les següents de la maquetació anterior. Al capítol
-de 27 pàgines les dues tecles es pinten en 21,3 ms a un cinquè del capítol,
-en 31,8 ms a la meitat i en 22,5 ms a quatre cinquens.
+porta la classe `pv-off` mentre no es dibuixa. Escriure al DOM de la
+mateixa pàgina web a l'esdeveniment `change` costa també part d'un
+fotograma ([Desar](#desar)).
 
 El que ha de preveure una aplicació sencera, amb aquestes xifres, és a
 [Producció](/ca/docs/integration-production#rendiment).

@@ -283,8 +283,13 @@ sie in `missingFonts`.
 Seite aus und schickt dem Worker die Dateien jedes Schnitts, den es in der
 Schriftregistrierung gefunden hat: die Dateien des Resolvers, die Schnitte
 eines Bundles und die eigenen `@font-face`-Regeln der Seite, sofern die Seite
-deren Dateien lesen kann. Ein Host, der die Bytes zur Hand hat, schickt sie
-selbst:
+deren Dateien lesen kann. Mit jeder Familie, die die Konfiguration nennt,
+gehen ihre übrigen Schnitte mit, die die Registrierung enthält (ihre Kursive
+und ihr Fett), auch wenn die Konfiguration nur den normalen Schnitt
+verlangt: Ein Kasten, der in einer eigenen Familie gesetzt ist, setzt seine
+Kursiven in der Kursiven der Familie und nicht in einer, die der Worker aus
+der aufrechten ableiten würde. Für sie wird nichts geladen. Ein Host, der
+die Bytes zur Hand hat, schickt sie selbst:
 
 ```js
 await worker.registerFonts([

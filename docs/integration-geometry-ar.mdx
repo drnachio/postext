@@ -535,27 +535,39 @@ paint();
     </tr>
     <tr>
       <td><code>caretSpot(doc, offset, affinity?, scope?)</code>، <code>caretSpotNear(…)</code></td>
-      <td>الموضع (<code>CaretSpot</code>: الكتلة، والسطر، والمقطع، والإزاحة المجرّدة) الذي تقف عنده إزاحة؛ وترجع <code>caretSpotNear</code> إلى الطرف الأقرب من أقرب كتلة.</td>
+      <td>الموضع (<code>CaretSpot</code>: <code>blockIndex</code> بين <code>caretBlocks</code>، و<code>lineIndex</code>، و<code>block</code>، و<code>line</code>، و<code>runs</code>، و<code>run</code>، و<code>plain</code>) الذي تقف عنده إزاحة؛ وترجع <code>caretSpotNear</code> إلى الطرف الأقرب من أقرب كتلة.</td>
     </tr>
     <tr>
       <td><code>spotCaret(doc, spot)</code>، <code>spotOffset(block, plain, affinity, markdown?)</code></td>
       <td>موضع في هيئة <code>CaretLine</code> على الورقة؛ وموضع في هيئة إزاحة في Markdown، بحسب الجانب الذي يبقى معه مؤشر الكتابة.</td>
     </tr>
     <tr>
+      <td><code>findCaretBlockIdx(doc, offset, pages?)</code>، <code>findCarriedCaretBlockIdx(doc, offset, chapter, pageIndex)</code></td>
+      <td>موقع الكتلة التي تحمل مؤشر الكتابة في <code>doc.blocks</code>: بين كتلتين (سطر فارغ، أو نص لم يُخرَج بعد) الأقرب منهما، وعند التساوي التي قبلها، حتى يظهر ما يُكتب بعد فقرة في آخرها. وتحصر <code>pages</code> (<code>&#123; from, to &#125;</code>، دون <code>to</code>) البحث في صفحات فصل من كتاب موصول؛ ويجد الاستدعاء الثاني كتلة قصة محمولة من فصل آخر على صفحة واحدة (-1 حين لا تحمله أيّ كتلة).</td>
+    </tr>
+    <tr>
       <td><code>chipTextAt(block, offset)</code></td>
       <td>كلمات الرقاقة التي تقف بينها إزاحة، كما كُتبت، مع إزاحة Markdown لكل حرف (<code>&#123; text, map &#125;</code>)، أو <code>null</code>. وهو ما يحمله سطح الإدخال بينما يكتب شخص بين حروف رقاقة، حتى يسمّي محرّر أسلوب الإدخال نطاقًا من تلك الكلمات.</td>
     </tr>
     <tr>
-      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>، <code>xInPlaced(p, within)</code></td>
-      <td>كل مقطع من السطر حيث يُرسم (<code>PlacedSegment</code>: <code>seg</code>، <code>x</code>، <code>width</code>، <code>plainStart</code>، <code>plainLen</code>، <code>reversed</code>، و<code>letters</code>، <code>printed</code>، <code>box</code> حيث تنطبق)؛ وموضع x لإزاحة داخل أحدها.</td>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>، <code>xInPlaced(p, within)</code>، <code>segmentInBlockLine(…)</code>، <code>segmentInResourceLines(…)</code></td>
+      <td>كل مقطع من السطر حيث يُرسم (<code>PlacedSegment</code>: <code>seg</code>، <code>x</code>، <code>width</code>، <code>plainStart</code>، <code>plainLen</code>، <code>reversed</code>، و<code>letters</code>، <code>printed</code>، <code>box</code> حيث تنطبق)؛ وموضع x لإزاحة داخل أحدها؛ والمقطع الذي يقع تحت x من سطر في المتن، أو من أسطر تعليق أو خلية.</td>
+    </tr>
+    <tr>
+      <td><code>segmentPlainLength(seg, dropTrailingHyphen, dropLeadingHyphen?)</code>، <code>addsHyphen(line)</code>، <code>opensWithRepeatedHyphen(line, i)</code>، <code>foldRefRuns(segs)</code></td>
+      <td>عدد حروف النص المجرّد التي يمثّلها مقطع (<code>VDTSegment</code>): للإحالة أو لاستدعاء الحاشية حرف واحد، أيًّا كان ما يطبعه، ولا شيء للواصلة التي أضافها الكسر، ولا للواصلة التي يكرّرها سطر من الكلمة المركّبة التي انكسر عندها السطر الذي قبله، ولا لمدّات الكشيدة. وتجمع <code>foldRefRuns</code> المقاطع التي تُرسم فيها إحالة واحدة (تسمية بأحرف صغيرة كبيرة) في مقطع واحد.</td>
+    </tr>
+    <tr>
+      <td><code>segmentGraphemeStarts(seg)</code>، <code>xWithinSegment(seg, within, plainLen, rendered)</code>، <code>offsetWithinSegment(seg, dx, plainLen, rendered)</code>، <code>warichuOffset(seg, dx, dy)</code></td>
+      <td>داخل مقطع واحد: أين تبدأ وحداته الكتابية (<code>null</code> حين تكون كل وحدة UTF-16 وحدة كتابية ولا يكون في المقطع تباعد حروف)، وموضع x لإزاحة، والإزاحة الأقرب إلى x، وحدةً كتابية بعد وحدة، والإزاحة التي تعطيها نقطة في صفّي حاشية warichu.</td>
     </tr>
     <tr>
       <td><code>sourceToPlainIndex(block, offset)</code>، <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>، <code>xForPlainInLine(…)</code></td>
       <td>إزاحات Markdown مقابل النص المرسوم (المجرّد) للكتلة، وامتدادات x التي يغطّيها نطاق مجرّد على سطر.</td>
     </tr>
     <tr>
-      <td><code>caretXInLine(…)</code>، <code>caretPlaceInLine(…)</code>، <code>lineHang(…)</code>، <code>lineCaretEnd(line)</code></td>
-      <td>موضع x لمؤشر الكتابة وصندوقه على سطر، والمسافات المعلّقة بعد نهاية السطر في إخراج التحرير، وآخر إزاحة مجرّدة يمكن أن يقف عندها مؤشر الكتابة على سطر.</td>
+      <td><code>caretXInLine(…)</code>، <code>caretPlaceInLine(…)</code>، <code>lineHang(…)</code>، <code>lineCaretEnd(line)</code>، <code>lineEndSpaceAdvance(…)</code>، <code>spaceWidth(font, fallback)</code></td>
+      <td>موضع x لمؤشر الكتابة وصندوقه على سطر (<code>CaretPlace</code>: <code>x</code> و<code>top</code>، <code>bottom</code> من <code>CaretBox</code>، في إطار الكتلة؛ وللكتابة العلوية أو السفلية صندوق خاص بها)، والمسافات المعلّقة بعد نهاية السطر في إخراج التحرير (<code>LineHang</code>: <code>x</code> حيث تبدأ أولاها، و<code>step</code> كلٍّ منها بإشارته، و<code>count</code>)، وآخر إزاحة مجرّدة يمكن أن يقف عندها مؤشر الكتابة على سطر، وتقدّم مسافة واحدة في آخر السطر بإشارته، وتقدّم المسافة في خط CSS.</td>
     </tr>
     <tr>
       <td><code>sourceHitAt(doc, pageIndex, x, y)</code>، <code>pixelToSourceOffset(…)</code></td>
@@ -563,15 +575,15 @@ paint();
     </tr>
     <tr>
       <td><code>blockFrameMatrix(page, blockId)</code>، <code>intoBlockSpace</code>، <code>fromBlockSpace</code>، <code>blockPointShown</code></td>
-      <td>مصفوفة إطار الصفحة المركّبة (<code>FrameAffine</code>، و null لكتلة ليست في أي إطار)، والنقاط إليها ومنها، وهل نقطة من الإطار مرسومة (false بعد أسفل إطار يفيض محتواه).</td>
+      <td>تأخذ صفحة أو أيّ شيء يحمل تركيب صفحة (<code>ComposedPageLike</code>). مصفوفة إطار الصفحة المركّبة (<code>FrameAffine</code>، و null لكتلة ليست في أي إطار)، والنقاط إليها ومنها، وهل نقطة من الإطار مرسومة (false بعد أسفل إطار يفيض محتواه).</td>
     </tr>
     <tr>
       <td><code>toBalloonFrame</code>، <code>fromBalloonFrame</code>، <code>balloonTextAt</code>، <code>balloonTextNearest</code>، <code>balloonTextDistance</code>، <code>balloonTextRangeRects</code></td>
-      <td>نص القصص المصوّرة: إطار الفقاعة نفسها، والإزاحة تحت نقطة أو أقرب إزاحة إليها، والمستطيلات التي يغطّيها نطاق في كلماتها.</td>
+      <td>نص القصص المصوّرة: إطار الفقاعة نفسها، والإزاحة تحت نقطة أو أقرب إزاحة إليها، والمستطيلات التي يغطّيها نطاق في كلماتها (<code>BalloonTextRect</code>، في إطار الفقاعة). وتأخذ <code>BalloonTextOptions</code>: <code>measure</code> (دالة <code>TextMeasure</code>، <code>(text, font) =&gt; number | null</code>؛ وافتراضيًا <code>measureIn(lang)</code>، قياس المتصفح)، و<code>lang</code> (<code>documentShapingLanguage</code> للمستند)، و<code>slop</code> (مسافة بعد طرفي السطر تُحسب مع ذلك من حروفه).</td>
     </tr>
     <tr>
-      <td><code>bandTitleBlocks</code>، <code>bandCaretTitles</code>، <code>bandLineBoxes</code>، <code>bandLineEnd</code>، <code>bandPrefixX</code>، <code>bandCharAtX</code>، <code>bandSourceToPlain</code>، <code>bandPlainToSource</code>، <code>isHiddenUnderBand</code></td>
-      <td>العناوين التي يرسمها تصميم: أي نصوص الأشرطة تحملها الصفحة، وصناديق سطورها، والإزاحات مقابل حروفها.</td>
+      <td><code>bandTitleBlocks</code>، <code>bandCaretTitles</code>، <code>bandTitleOwner</code>، <code>mirrorsSource</code>، <code>bandLineBoxes</code>، <code>bandLineEnd</code>، <code>bandPrefixX</code>، <code>bandCharAtX</code>، <code>bandSourceToPlain</code>، <code>bandPlainToSource</code>، <code>isHiddenUnderBand</code></td>
+      <td>العناوين التي يرسمها تصميم: أي نصوص الأشرطة تحملها الصفحة (<code>BandCaretTitle</code>)، والكتلة التي يُرسم النص في إطارها المركّب، وهل يطابق النص حروف مصدره (رقم الفصل الذي يكتبه التصميم لا يطابقها)، وصناديق سطورها (<code>BandLineBox</code>)، والإزاحات مقابل حروفها.</td>
     </tr>
     <tr>
       <td><code>linkTargetAtPixel</code>، <code>findLinkLocation</code>، <code>refResourceIdAtPixel</code>، <code>pageTargetAtPixel</code>، <code>designImageFileIdAtPixel</code>، <code>findResourceLocation</code>، <code>resourceBlocksOnPage</code></td>

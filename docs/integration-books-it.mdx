@@ -283,6 +283,11 @@ famiglia, e le statistiche della build la elencano in `missingFonts`.
 pagina e invia al worker i file di ogni carattere che ha trovato nel registro
 dei font: i file del resolver, i caratteri di un pacchetto e le regole
 `@font-face` della pagina stessa, dove la pagina può leggerne i file.
+Con ogni famiglia che la configurazione nomina vanno le sue altre varianti
+che il registro contiene (il corsivo e il grassetto), anche quando la
+configurazione chiede solo il carattere normale: un riquadro composto in una
+famiglia sua compone i suoi corsivi nel corsivo della famiglia, e non in uno
+che il worker ricaverebbe dal tondo. Per queste non si scarica nulla.
 Un’applicazione ospite che ha i byte a portata di mano li invia da sé:
 
 ```js

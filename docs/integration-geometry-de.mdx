@@ -559,27 +559,39 @@ ist, und außerhalb, wenn er aus dem Text danach zurückkam.
     </tr>
     <tr>
       <td><code>caretSpot(doc, offset, affinity?, scope?)</code>, <code>caretSpotNear(…)</code></td>
-      <td>Der Platz (<code>CaretSpot</code>: Block, Zeile, Abschnitt, reiner Offset), an dem ein Offset steht; <code>caretSpotNear</code> weicht auf die nähere Kante des nächsten Blocks aus.</td>
+      <td>Der Platz (<code>CaretSpot</code>: <code>blockIndex</code> unter den <code>caretBlocks</code>, <code>lineIndex</code>, <code>block</code>, <code>line</code>, <code>runs</code>, <code>run</code>, <code>plain</code>), an dem ein Offset steht; <code>caretSpotNear</code> weicht auf die nähere Kante des nächsten Blocks aus.</td>
     </tr>
     <tr>
       <td><code>spotCaret(doc, spot)</code>, <code>spotOffset(block, plain, affinity, markdown?)</code></td>
       <td>Ein Platz als <code>CaretLine</code> auf dem Blatt; ein Platz als Markdown-Offset, nach der Seite, bei der der Cursor bleibt.</td>
     </tr>
     <tr>
+      <td><code>findCaretBlockIdx(doc, offset, pages?)</code>, <code>findCarriedCaretBlockIdx(doc, offset, chapter, pageIndex)</code></td>
+      <td>Der Index in <code>doc.blocks</code> des Blocks, der einen Cursor enthält: zwischen zwei Blöcken (eine Leerzeile, noch nicht gesetzter Text) der nähere, bei Gleichstand der vordere, damit das, was nach einem Absatz getippt wird, an dessen Ende erscheint. <code>pages</code> (<code>&#123; from, to &#125;</code>, <code>to</code> ausgeschlossen) beschränkt die Suche in einem zusammengefügten Buch auf die Seiten eines Kapitels; der zweite Aufruf findet auf einer Seite den Block eines Textes, der aus einem anderen Kapitel herüberläuft (-1, wenn keiner ihn enthält).</td>
+    </tr>
+    <tr>
       <td><code>chipTextAt(block, offset)</code></td>
       <td>Die Wörter des Chips, zwischen denen ein Offset steht, so wie sie geschrieben sind, mit dem Markdown-Offset jedes Zeichens (<code>&#123; text, map &#125;</code>), oder <code>null</code>. Das, was eine Eingabefläche enthält, während jemand zwischen den Buchstaben eines Chips schreibt, damit eine Eingabemethode einen Bereich dieser Wörter benennen kann.</td>
     </tr>
     <tr>
-      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code></td>
-      <td>Jedes Segment einer Zeile dort, wo es gemalt wird (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code> und, wo sie zutreffen, <code>letters</code>, <code>printed</code>, <code>box</code>); das x eines Offsets darin.</td>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code>, <code>segmentInBlockLine(…)</code>, <code>segmentInResourceLines(…)</code></td>
+      <td>Jedes Segment einer Zeile dort, wo es gemalt wird (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code> und, wo sie zutreffen, <code>letters</code>, <code>printed</code>, <code>box</code>); das x eines Offsets darin; das Segment unter einem x einer Zeile des Fließtexts oder der Zeilen einer Bildunterschrift oder einer Zelle.</td>
+    </tr>
+    <tr>
+      <td><code>segmentPlainLength(seg, dropTrailingHyphen, dropLeadingHyphen?)</code>, <code>addsHyphen(line)</code>, <code>opensWithRepeatedHyphen(line, i)</code>, <code>foldRefRuns(segs)</code></td>
+      <td>Für wie viele Zeichen des reinen Textes ein Segment (<code>VDTSegment</code>) steht: Ein Verweis oder der Aufruf einer Anmerkung zählt eins, was immer er druckt, und ein Trennstrich, den die Trennung hinzugefügt hat, der Bindestrich, den eine Zeile vom Kompositum wiederholt, an dem die Zeile davor getrennt wurde, und die Tatwils einer Kaschida zählen keins. <code>foldRefRuns</code> fügt die Abschnitte, in denen ein Verweis gemalt wird (eine Bezeichnung in Kapitälchen), zu einem Segment zusammen.</td>
+    </tr>
+    <tr>
+      <td><code>segmentGraphemeStarts(seg)</code>, <code>xWithinSegment(seg, within, plainLen, rendered)</code>, <code>offsetWithinSegment(seg, dx, plainLen, rendered)</code>, <code>warichuOffset(seg, dx, dy)</code></td>
+      <td>Innerhalb eines Segments: wo seine Grapheme beginnen (<code>null</code>, wenn jede UTF-16-Einheit eines ist und das Segment nicht gesperrt ist), das x eines Offsets und der Offset, der einem x am nächsten liegt, Graphem für Graphem, und der Offset, den ein Punkt in den zwei Reihen einer Warichu-Anmerkung ergibt.</td>
     </tr>
     <tr>
       <td><code>sourceToPlainIndex(block, offset)</code>, <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>, <code>xForPlainInLine(…)</code></td>
       <td>Markdown-Offsets gegenüber dem gemalten (reinen) Text des Blocks, und die x-Ausdehnung, die ein reiner Bereich auf einer Zeile abdeckt.</td>
     </tr>
     <tr>
-      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code></td>
-      <td>Das x und der Kasten eines Cursors auf einer Zeile, die Leerzeichen, die im Bearbeitungslayout über das Ende einer Zeile hinaus hängen, und der letzte reine Offset, an dem ein Cursor auf einer Zeile stehen darf.</td>
+      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code>, <code>lineEndSpaceAdvance(…)</code>, <code>spaceWidth(font, fallback)</code></td>
+      <td>Das x und der Kasten eines Cursors auf einer Zeile (<code>CaretPlace</code>: <code>x</code> und die <code>CaretBox</code> <code>top</code>, <code>bottom</code>, im Bezugssystem des Blocks; ein hoch- oder tiefgestellter Text hat einen eigenen Kasten), die Leerzeichen, die im Bearbeitungslayout über das Ende einer Zeile hinaus hängen (<code>LineHang</code>: <code>x</code>, wo das erste beginnt, der vorzeichenbehaftete <code>step</code> jedes einzelnen, <code>count</code>), der letzte reine Offset, an dem ein Cursor auf einer Zeile stehen darf, der vorzeichenbehaftete Vorschub eines Leerzeichens am Zeilenende und der Vorschub eines Leerzeichens in einer CSS-Schrift.</td>
     </tr>
     <tr>
       <td><code>sourceHitAt(doc, pageIndex, x, y)</code>, <code>pixelToSourceOffset(…)</code></td>
@@ -587,15 +599,15 @@ ist, und außerhalb, wenn er aus dem Text danach zurückkam.
     </tr>
     <tr>
       <td><code>blockFrameMatrix(page, blockId)</code>, <code>intoBlockSpace</code>, <code>fromBlockSpace</code>, <code>blockPointShown</code></td>
-      <td>Die Matrix eines Rahmens auf einer zusammengesetzten Seite (<code>FrameAffine</code>, null für einen Block in keinem Rahmen), Punkte hinein und heraus, und ob ein Punkt des Rahmens gemalt wird (false jenseits des Fußes eines überlaufenden Rahmens).</td>
+      <td>Sie nehmen eine Seite oder alles, was deren Komposition trägt (<code>ComposedPageLike</code>). Die Matrix eines Rahmens auf einer zusammengesetzten Seite (<code>FrameAffine</code>, null für einen Block in keinem Rahmen), Punkte hinein und heraus, und ob ein Punkt des Rahmens gemalt wird (false jenseits des Fußes eines überlaufenden Rahmens).</td>
     </tr>
     <tr>
       <td><code>toBalloonFrame</code>, <code>fromBalloonFrame</code>, <code>balloonTextAt</code>, <code>balloonTextNearest</code>, <code>balloonTextDistance</code>, <code>balloonTextRangeRects</code></td>
-      <td>Lettering von Comics: das eigene Bezugssystem einer Sprechblase, der Offset unter einem Punkt oder am nächsten dazu, und die Rechtecke, die ein Bereich in ihren Wörtern abdeckt.</td>
+      <td>Lettering von Comics: das eigene Bezugssystem einer Sprechblase, der Offset unter einem Punkt oder am nächsten dazu, und die Rechtecke, die ein Bereich in ihren Wörtern abdeckt (<code>BalloonTextRect</code>, im Bezugssystem der Sprechblase). Sie nehmen <code>BalloonTextOptions</code>: <code>measure</code> (eine <code>TextMeasure</code>, <code>(text, font) =&gt; number | null</code>; als Vorgabe <code>measureIn(lang)</code>, die Messung des Browsers), <code>lang</code> (die <code>documentShapingLanguage</code> des Dokuments) und <code>slop</code> (Spielraum über die Enden einer Zeile hinaus, der noch als ihre Glyphen zählt).</td>
     </tr>
     <tr>
-      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
-      <td>Titel, die ein Design malt: welche Bandtexte eine Seite enthält, ihre Zeilenkästen und Offsets gegenüber ihren Zeichen.</td>
+      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandTitleOwner</code>, <code>mirrorsSource</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
+      <td>Titel, die ein Design malt: welche Bandtexte eine Seite enthält (<code>BandCaretTitle</code>), der Block, in dessen Rahmen auf einer zusammengesetzten Seite ein Text gemalt wird, ob ein Text die Zeichen seiner Quelle wiedergibt (eine Kapitelnummer, die das Design schreibt, tut es nicht), ihre Zeilenkästen (<code>BandLineBox</code>) und Offsets gegenüber ihren Zeichen.</td>
     </tr>
     <tr>
       <td><code>linkTargetAtPixel</code>, <code>findLinkLocation</code>, <code>refResourceIdAtPixel</code>, <code>pageTargetAtPixel</code>, <code>designImageFileIdAtPixel</code>, <code>findResourceLocation</code>, <code>resourceBlocksOnPage</code></td>

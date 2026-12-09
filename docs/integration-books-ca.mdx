@@ -282,7 +282,12 @@ família, i les estadístiques de la construcció la llisten a `missingFonts`.
 pàgina web i envia al worker els fitxers de cada variant que ha trobat al
 registre de fonts: els fitxers del resolutor, les variants d'un paquet i les
 regles `@font-face` pròpies de la pàgina, quan la pàgina en pot llegir els
-fitxers. Un sistema que té els bytes a mà els envia ell mateix:
+fitxers. Amb cada família que anomena la configuració hi van les seves
+altres variants que té el registre (la cursiva i la negreta), encara que la
+configuració només demani la rodona: una caixa composta en una família
+pròpia posa les cursives en la cursiva d'aquesta família, i no en una que
+el worker trauria de la rodona. Per a aquestes variants no es baixa res. Un
+sistema que té els bytes a mà els envia ell mateix:
 
 ```js
 await worker.registerFonts([

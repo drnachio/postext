@@ -553,27 +553,39 @@ paint();
     </tr>
     <tr>
       <td><code>caretSpot(doc, offset, affinity?, scope?)</code>, <code>caretSpotNear(…)</code></td>
-      <td>Место (<code>CaretSpot</code>: блок, строка, отрезок, простое смещение), где стоит смещение; <code>caretSpotNear</code> в крайнем случае берёт ближайший край ближайшего блока.</td>
+      <td>Место (<code>CaretSpot</code>: <code>blockIndex</code> среди <code>caretBlocks</code>, <code>lineIndex</code>, <code>block</code>, <code>line</code>, <code>runs</code>, <code>run</code>, <code>plain</code>), где стоит смещение; <code>caretSpotNear</code> в крайнем случае берёт ближайший край ближайшего блока.</td>
     </tr>
     <tr>
       <td><code>spotCaret(doc, spot)</code>, <code>spotOffset(block, plain, affinity, markdown?)</code></td>
       <td>Место как <code>CaretLine</code> на листе; место как смещение Markdown, по той стороне, к которой привязан курсор.</td>
     </tr>
     <tr>
+      <td><code>findCaretBlockIdx(doc, offset, pages?)</code>, <code>findCarriedCaretBlockIdx(doc, offset, chapter, pageIndex)</code></td>
+      <td>Индекс в <code>doc.blocks</code> блока, в котором стоит курсор: между двумя блоками (пустая строка, ещё не свёрстанный текст) ближайший из них, а при равенстве предыдущий, чтобы набранное после абзаца появлялось в его конце. <code>pages</code> (<code>&#123; from, to &#125;</code>, <code>to</code> не включается) ограничивает поиск страницами одной главы в книге, сшитой из нескольких глав; второй вызов находит на одной странице блок материала, перенесённого из другой главы (-1, если ни один блок курсор не содержит).</td>
+    </tr>
+    <tr>
       <td><code>chipTextAt(block, offset)</code></td>
       <td>Слова чипа, среди которых стоит смещение, в том виде, в каком они записаны, со смещением Markdown каждого символа (<code>&#123; text, map &#125;</code>), или <code>null</code>. Это то, что держит поверхность ввода, пока человек пишет среди букв чипа, чтобы метод ввода называл диапазон этих слов.</td>
     </tr>
     <tr>
-      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code></td>
-      <td>Каждый отрезок строки там, где он нарисован (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, а также <code>letters</code>, <code>printed</code>, <code>box</code>, где они применимы); x смещения внутри отрезка.</td>
+      <td><code>placeLineSegments(block, line, mirrored, fold?, lang?)</code>, <code>xInPlaced(p, within)</code>, <code>segmentInBlockLine(…)</code>, <code>segmentInResourceLines(…)</code></td>
+      <td>Каждый отрезок строки там, где он нарисован (<code>PlacedSegment</code>: <code>seg</code>, <code>x</code>, <code>width</code>, <code>plainStart</code>, <code>plainLen</code>, <code>reversed</code>, а также <code>letters</code>, <code>printed</code>, <code>box</code>, где они применимы); x смещения внутри отрезка; отрезок под заданным x на строке основного текста или на строках подписи либо ячейки.</td>
+    </tr>
+    <tr>
+      <td><code>segmentPlainLength(seg, dropTrailingHyphen, dropLeadingHyphen?)</code>, <code>addsHyphen(line)</code>, <code>opensWithRepeatedHyphen(line, i)</code>, <code>foldRefRuns(segs)</code></td>
+      <td>Сколько символов простого текста представляет отрезок (<code>VDTSegment</code>): ссылка или знак сноски считается за один, что бы он ни печатал, а дефис, добавленный переносом, дефис, который строка повторяет от составного слова, на котором разорвалась предыдущая строка, и татвили кашиды не считаются вовсе. <code>foldRefRuns</code> соединяет в один отрезок части, которыми нарисована одна ссылка (подпись капителью).</td>
+    </tr>
+    <tr>
+      <td><code>segmentGraphemeStarts(seg)</code>, <code>xWithinSegment(seg, within, plainLen, rendered)</code>, <code>offsetWithinSegment(seg, dx, plainLen, rendered)</code>, <code>warichuOffset(seg, dx, dy)</code></td>
+      <td>Внутри одного отрезка: где начинаются его графемы (<code>null</code>, когда каждая единица UTF-16 составляет одну графему и у отрезка нет трекинга), x смещения и смещение, ближайшее к x, графема за графемой, и смещение, которое даёт точка в двух рядах примечания варитю.</td>
     </tr>
     <tr>
       <td><code>sourceToPlainIndex(block, offset)</code>, <code>plainRangeInLine(block, line, from, to, mirrored?, lang?)</code>, <code>xForPlainInLine(…)</code></td>
       <td>Смещения Markdown против нарисованного (простого) текста блока и протяжённость по x, которую простой диапазон занимает на строке.</td>
     </tr>
     <tr>
-      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code></td>
-      <td>x и рамка курсора на строке, пробелы, которые в вёрстке для редактирования выходят за конец строки, и последнее простое смещение, на котором курсор может стоять на строке.</td>
+      <td><code>caretXInLine(…)</code>, <code>caretPlaceInLine(…)</code>, <code>lineHang(…)</code>, <code>lineCaretEnd(line)</code>, <code>lineEndSpaceAdvance(…)</code>, <code>spaceWidth(font, fallback)</code></td>
+      <td>x и рамка курсора на строке (<code>CaretPlace</code>: <code>x</code> и <code>top</code>, <code>bottom</code> рамки <code>CaretBox</code> в системе координат блока; у верхнего или нижнего индекса своя рамка), пробелы, которые в вёрстке для редактирования выходят за конец строки (<code>LineHang</code>: <code>x</code>, где начинается первый, <code>step</code> каждого со знаком, <code>count</code>), последнее простое смещение, на котором курсор может стоять на строке, продвижение одного пробела в конце строки со знаком и продвижение пробела в шрифте CSS.</td>
     </tr>
     <tr>
       <td><code>sourceHitAt(doc, pageIndex, x, y)</code>, <code>pixelToSourceOffset(…)</code></td>
@@ -581,15 +593,15 @@ paint();
     </tr>
     <tr>
       <td><code>blockFrameMatrix(page, blockId)</code>, <code>intoBlockSpace</code>, <code>fromBlockSpace</code>, <code>blockPointShown</code></td>
-      <td>Матрица фрейма макетной страницы (<code>FrameAffine</code>, null для блока вне фрейма), перевод точек в неё и из неё и то, нарисована ли точка фрейма (false ниже нижнего края переполненного фрейма).</td>
+      <td>Принимают страницу или всё, что несёт её макет (<code>ComposedPageLike</code>). Матрица фрейма макетной страницы (<code>FrameAffine</code>, null для блока вне фрейма), перевод точек в неё и из неё и то, нарисована ли точка фрейма (false ниже нижнего края переполненного фрейма).</td>
     </tr>
     <tr>
       <td><code>toBalloonFrame</code>, <code>fromBalloonFrame</code>, <code>balloonTextAt</code>, <code>balloonTextNearest</code>, <code>balloonTextDistance</code>, <code>balloonTextRangeRects</code></td>
-      <td>Надписи комикса: собственная система координат облачка, смещение под точкой или ближайшее к ней и прямоугольники, которые диапазон занимает в его словах.</td>
+      <td>Надписи комикса: собственная система координат облачка, смещение под точкой или ближайшее к ней и прямоугольники, которые диапазон занимает в его словах (<code>BalloonTextRect</code>, в системе координат облачка). Принимают <code>BalloonTextOptions</code>: <code>measure</code> (<code>TextMeasure</code>, <code>(text, font) =&gt; number | null</code>; по умолчанию <code>measureIn(lang)</code>, измерение браузера), <code>lang</code> (<code>documentShapingLanguage</code> документа) и <code>slop</code> (запас за концами строки, который ещё считается её глифами).</td>
     </tr>
     <tr>
-      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
-      <td>Заголовки, которые рисует дизайн: какие тексты полос есть на странице, рамки их строк и смещения против их символов.</td>
+      <td><code>bandTitleBlocks</code>, <code>bandCaretTitles</code>, <code>bandTitleOwner</code>, <code>mirrorsSource</code>, <code>bandLineBoxes</code>, <code>bandLineEnd</code>, <code>bandPrefixX</code>, <code>bandCharAtX</code>, <code>bandSourceToPlain</code>, <code>bandPlainToSource</code>, <code>isHiddenUnderBand</code></td>
+      <td>Заголовки, которые рисует дизайн: какие тексты полос есть на странице (<code>BandCaretTitle</code>), блок, в макетном фрейме которого нарисован текст, повторяет ли текст символы своего исходника (номер главы, который пишет дизайн, не повторяет), рамки их строк (<code>BandLineBox</code>) и смещения против их символов.</td>
     </tr>
     <tr>
       <td><code>linkTargetAtPixel</code>, <code>findLinkLocation</code>, <code>refResourceIdAtPixel</code>, <code>pageTargetAtPixel</code>, <code>designImageFileIdAtPixel</code>, <code>findResourceLocation</code>, <code>resourceBlocksOnPage</code></td>
