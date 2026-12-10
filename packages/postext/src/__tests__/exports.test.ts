@@ -1245,6 +1245,7 @@ describe("package subpath exports", () => {
       "measureFromFontFile",
       "noteMeasuredFace",
       "scriptOf",
+      "setFontFileMeasureEnabled",
       "sourceBase",
       "textRuns",
       "useHarfBuzz",

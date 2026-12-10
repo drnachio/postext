@@ -128,12 +128,18 @@ export interface MeasuredFaceOptions {
  * Note a font file given for a face of `family`, so this measurer answers
  * for the same faces the host's context draws with. `weight`: a weight or
  * a variable face's range (`'100 900'`). A face given again with the same
- * weight, slant and slice takes the place of the one before.
+ * weight, slant and slice takes the place of the one before. False, and
+ * nothing noted, for a file that is not TrueType or OpenType (decode WOFF2
+ * with `decompressWoff2` first).
  */
-export function noteMeasuredFace(family: string, weight: number | string, style: string, bytes: Uint8Array, options: MeasuredFaceOptions = {}): void {
+export function noteMeasuredFace(family: string, weight: number | string, style: string, bytes: Uint8Array, options: MeasuredFaceOptions = {}): boolean {
+  const tables = fontTables(bytes);
+  // Only TrueType or OpenType: HarfBuzz reads a WOFF or WOFF2 file as an
+  // empty face, every glyph half an em wide, and the face would claim the
+  // family from the canvas. Such a file is left to the canvas.
+  if (!SFNT_VERSIONS.has(bytes.byteLength >= 4 ? new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0) : 0) || !tables.has('cmap') || !tables.has('hmtx')) return false;
   const key = family.toLowerCase();
   const list = faces.get(key) ?? [];
-  const tables = fontTables(bytes);
   const face: MeasuredFace = {
     weight: weightRange(weight),
     style: /italic|oblique/i.test(style) ? 'italic' : 'normal',
@@ -148,7 +154,11 @@ export function noteMeasuredFace(family: string, weight: number | string, style:
   list.push(face);
   faces.set(key, list);
   resolvedCache.clear();
+  return true;
 }
+
+// TrueType (1.0, 'true'), CFF ('OTTO') and collections ('ttcf').
+const SFNT_VERSIONS = new Set([0x00010000, 0x74727565, 0x4f54544f, 0x74746366]);
 
 /** Forget the faces of `families`, or every face. */
 export function forgetMeasuredFaces(families?: Iterable<string>): void {
@@ -450,6 +460,7 @@ function tryMeasure(state: ContextState, given: string): FontFileMetrics | strin
   // face's glyph for it (Amiri's is empty).
   const text = SEPARATORS.test(given) ? given.replace(SEPARATORS_ALL, ' ') : given;
   if (!harfBuzzSource) return 'harfbuzz';
+  if (!enabled) return 'off';
   const resolved = resolve(state);
   if (!resolved) return 'font';
   const rtl = state.direction === 'rtl';
@@ -491,6 +502,13 @@ export function useHarfBuzz(source: HarfBuzz | (() => HarfBuzz)): void {
 }
 
 let installed = false;
+let enabled = true;
+
+/** Measure from the font files (the default once installed), or leave
+ *  every measure to the host again. */
+export function setFontFileMeasureEnabled(on: boolean): void {
+  enabled = on;
+}
 
 /** Whether the font-file measurer is installed in this process. */
 export function fontFileMeasureInstalled(): boolean {
