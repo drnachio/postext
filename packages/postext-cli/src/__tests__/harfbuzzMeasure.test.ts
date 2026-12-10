@@ -9,9 +9,12 @@ import {
   installFontFileMeasure,
   measureFromFontFile,
   noteMeasuredFace,
-  useHarfBuzzBinary,
+  useHarfBuzz,
+  instantiateHarfBuzzSync,
   type ContextState,
-} from '../fonts/harfbuzzMeasure';
+} from 'postext/shaping';
+
+const hb = instantiateHarfBuzzSync(harfbuzzWasm() as Uint8Array<ArrayBuffer>);
 
 // #1942 (from #1937): the command line measures text from the font files
 // with HarfBuzz, so a book breaks the same on Linux, macOS and Windows.
@@ -52,7 +55,7 @@ function state(changes: Partial<ContextState> = {}): ContextState {
 }
 
 beforeEach(() => {
-  useHarfBuzzBinary(harfbuzzWasm);
+  useHarfBuzz(hb);
   noteMeasuredFace('EB Garamond', 400, 'normal', REGULAR);
   noteMeasuredFace('EB Garamond', 700, 'normal', BOLD);
   noteMeasuredFace('Amiri', 400, 'normal', AMIRI);
@@ -203,7 +206,7 @@ describe('every script, both directions (#1943)', () => {
       set font(v: string) { this.f = v; }
       measureText(text: string): { width: number } { return { width: text.length * 1000 }; }
     }
-    installFontFileMeasure(Context.prototype, harfbuzzWasm);
+    installFontFileMeasure(Context.prototype, hb);
     const ctx = new Context();
     expect(ctx.measureText('abc').width).toBe(3000);
     ctx.font = `${PX}px "EB Garamond"`;

@@ -5,7 +5,7 @@ import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { cssWeightOrder, type FontVariantUse, parseFontString, registerFontCoverage, featureFamilyParts, freezeFontFeatures } from 'postext';
 import { noteSvgFont } from '../svgImage';
 import type { Face } from '../fonts';
-import { noteMeasuredFace } from './harfbuzzMeasure';
+import { noteMeasuredFace } from 'postext/shaping';
 
 /**
  * The face of `faces` (one family's) that answers a weight and a style: of

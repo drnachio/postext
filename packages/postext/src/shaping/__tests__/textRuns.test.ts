@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'bun:test';
-import { textRuns, visualOrder, type TextRun } from '../fonts/textRuns';
+import { describe, expect, it } from 'vitest';
+import { textRuns, visualOrder, type TextRun } from '../textRuns.js';
 
 // #1943: a measured string in the runs a canvas shapes apart (words,
 // scripts, faces, bidi levels), and the order they are drawn in.

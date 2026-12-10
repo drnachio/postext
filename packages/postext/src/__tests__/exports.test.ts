@@ -1203,6 +1203,7 @@ describe("package subpath exports", () => {
       "./geometry",
       "./production",
       "./review",
+      "./shaping",
       "./word",
       "./writer",
       "./react",
@@ -1216,6 +1217,41 @@ describe("package subpath exports", () => {
       types: "./dist/writer/index.d.ts",
       default: "./dist/writer/index.js",
     });
+  });
+
+  // Shaping from the font files (#1944): the binding postext-pdf paints
+  // with and the measurer the CLI and the layout worker measure with.
+  it("exports from postext/shaping the binding, the decoder and the measurer", async () => {
+    const shaping = await import("../shaping/index.js");
+    expect(Object.keys(shaping).sort()).toEqual([
+      "DEFAULT_STATE",
+      "HARFBUZZ_VERSION",
+      "HB_CLASS_INVISIBLE",
+      "HB_CLASS_SPACE",
+      "HarfBuzz",
+      "INVISIBLE",
+      "canvasWords",
+      "decompressWoff2",
+      "fontFileMeasureInstalled",
+      "fontTables",
+      "forgetMeasuredFaces",
+      "hasMeasuredFaces",
+      "hheaMetrics",
+      "installFontFileMeasure",
+      "instantiateHarfBuzz",
+      "instantiateHarfBuzzSync",
+      "legacyPairKerning",
+      "loadHarfBuzz",
+      "measureFromFontFile",
+      "noteMeasuredFace",
+      "scriptOf",
+      "sourceBase",
+      "textRuns",
+      "useHarfBuzz",
+      "variationAxes",
+      "visualOrder",
+      "whyNotMeasured",
+    ]);
   });
 
   it("exports from postext/writer what a writer outside the engine needs", () => {
