@@ -105,6 +105,9 @@ export function ProjectsPanel() {
     else setIdmlPackage(pkg);
   };
   const [importError, setImportError] = useState<string | null>(null);
+  // What the reader set aside or repaired in the last book imported
+  // (#1931): a book that loses a figure says which.
+  const [importNotes, setImportNotes] = useState<string[]>([]);
   const [hiddenOpen, setHiddenOpen] = useState(false);
   const [pendingImport, setPendingImport] = useState<{ bytes: Uint8Array; fileName: string; locales: string[]; own: string } | null>(null);
   // The book a language is being added to (#989), with the languages it has.
@@ -128,7 +131,10 @@ export function ProjectsPanel() {
 
   const importBytes = async (bytes: Uint8Array, fileName: string, locale?: string) => {
     try {
-      await importBundleBytes(bytes, fileName, locale ? { locale } : {});
+      const notes: string[] = [];
+      setImportNotes([]);
+      await importBundleBytes(bytes, fileName, { ...(locale ? { locale } : {}), onWarning: (m) => notes.push(m) });
+      setImportNotes(notes);
       // A book that keeps its text in its styles (#874): offer to move it
       // (the dialog reads the book once it is on screen, and stays shut
       // when there is nothing to move).
@@ -296,6 +302,14 @@ export function ProjectsPanel() {
           <p className="mb-2 text-xs" style={{ color: 'var(--destructive)' }} role="alert">
             {importError}
           </p>
+        )}
+        {importNotes.length > 0 && (
+          <div role="status" className="mb-2 text-xs" style={{ color: 'var(--foreground)' }}>
+            <p>{labels.projectImportNotes}</p>
+            <ul className="mt-1 list-disc ps-4">
+              {importNotes.map((note) => <li key={note} dir="auto">{note}</li>)}
+            </ul>
+          </div>
         )}
         {pendingImport && (
           <div

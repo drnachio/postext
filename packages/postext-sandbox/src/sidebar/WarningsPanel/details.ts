@@ -12,6 +12,7 @@ import { frameOverflowDetail } from '../../warnings/frameOverflowText.js';
 import { frameCoveredDetail, frameOutsideDetail, repeatOverflowDetail } from '../../warnings/frameOverlapText.js';
 import { localNumber } from '../../viewport/composed/reflowText.js';
 import { pdfFontDetail } from './fontDetails.js';
+import { pictureDetail } from './pictureDetails.js';
 import { placePrefix } from './placeText.js';
 
 /** Where a design warning points: the slot (`header`, `part`, `H2`); for
@@ -397,11 +398,10 @@ export function detailFor(payload: WarningPayload, labels: SandboxLabels, locale
     case 'videoUrlInvalid':
       return `#${payload.resourceId} · ${payload.url || '""'} — ${labels.warningsVideoUrlInvalidDetail}`;
     case 'missingImage':
-      return `#${payload.resourceId} — ${labels.warningsMissingImageDetail}`;
     case 'svgFontUnavailable':
-      return `#${payload.resourceId} — ${labels.warningsSvgFontUnavailableDetail.replace('__face__', `${payload.family} ${payload.weight}${payload.style === 'italic' ? ' italic' : ''}`)}`;
     case 'svgFontsTooLarge':
-      return `#${payload.resourceId} — ${labels.warningsSvgFontsTooLargeDetail.replace('__size__', String(Math.round(payload.bytes / 1024)))}`;
+    case 'pictureOverResolved':
+      return pictureDetail(payload, labels, locale);
     case 'storageUnavailable':
       return labels.warningsStorageUnavailableDetail;
     case 'chapterFrontmatterIgnored':

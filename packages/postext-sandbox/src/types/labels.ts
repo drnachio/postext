@@ -660,6 +660,9 @@ export interface SandboxLabels {
   warningsDanglingTypeRefDetail: string;
   warningsBitmapTooSmallTitle: string;
   warningsBitmapTooSmallDetail: string;
+  warningsPictureOverResolvedTitle: string;
+  /** `__ppi__`, `__target__`, `__mp__`, `__needed__`. */
+  warningsPictureOverResolvedDetail: string;
   warningsUnknownTableStyleTitle: string;
   warningsUnknownTableStyleDetail: string;
   warningsRaggedTableGridTitle: string;
@@ -2587,6 +2590,8 @@ export interface SandboxLabels {
   projectBusy: string;
   projectImportError: string;
   projectImportInvalid: string;
+  /** Heads the notes a book was imported with (files left out, ids given twice, #1931). */
+  projectImportNotes: string;
   projectImportLocale: string;
   projectExportWarnings: string;
   projectMissingFile: string;

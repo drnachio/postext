@@ -115,6 +115,7 @@ export type WarningKind =
   | 'duplicateResourceId'
   | 'danglingTypeRef'
   | 'bitmapTooSmall'
+  | 'pictureOverResolved'
   | 'unknownTableStyle'
   | 'raggedTableGrid'
   | 'videoWithoutPoster'

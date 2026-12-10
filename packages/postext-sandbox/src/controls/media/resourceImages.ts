@@ -22,6 +22,7 @@ import { prepareSvgMarkup, registerResourceImage } from 'postext';
 import { svgSize } from 'postext/bundle';
 import { getBlob, type BlobRecord } from '../../storage/blobStore.js';
 import { dropSvgTextIndex, ensureSvgTextIndex } from './svgTextIndex.js';
+import { dropSvgPictures, ensureSvgPictures } from './svgPictures.js';
 import { sandboxSvgFontProvider, svgFontGeneration } from './svgFontProvider.js';
 
 /** Build the SVG text-glyph index for a blob (once per fileId) so the
@@ -29,10 +30,16 @@ import { sandboxSvgFontProvider, svgFontGeneration } from './svgFontProvider.js'
  *  the original markup — single-ink recolouring never moves text. */
 function indexSvgText(fileId: string, rec: BlobRecord): void {
   if (rec.contentType !== 'image/svg+xml') return;
+  const text = new TextDecoder().decode(rec.bytes);
   try {
-    ensureSvgTextIndex(fileId, new TextDecoder().decode(rec.bytes));
+    ensureSvgTextIndex(fileId, text);
   } catch {
     /* the figure stays clickable-less; editing still works from the panel */
+  }
+  try {
+    ensureSvgPictures(fileId, text);
+  } catch {
+    /* no survey: the over-resolution check passes the picture by */
   }
 }
 
@@ -256,6 +263,7 @@ export function invalidateResourceImage(fileId: string): void {
   setFlag(undecodable, fileId, false);
   setFontReport(fileId, []);
   dropSvgTextIndex(fileId);
+  dropSvgPictures(fileId);
   const entry = urls.get(fileId);
   if (entry) {
     URL.revokeObjectURL(entry.url);

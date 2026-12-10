@@ -146,6 +146,7 @@ export function iconFor(kind: WarningPayload['kind']) {
     case 'duplicateResourceId':
     case 'danglingTypeRef':
     case 'bitmapTooSmall':
+    case 'pictureOverResolved':
     case 'floatShrunk':
     case 'floatCropped':
     case 'pictureBelowPrintSize':

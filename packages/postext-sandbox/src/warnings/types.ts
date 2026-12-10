@@ -383,6 +383,12 @@ export type WarningPayload =
       renderedWidth: number;
       bitmapWidth: number;
     }
+  /** A picture set at over twice the press's resolution, carrying millions
+   *  of pixels print does not need (#1931): `ppi` where the document sets
+   *  it largest (the highest of the photos an SVG embeds), `target` the
+   *  preflight's minimum, and the megapixels it decodes against those
+   *  that would do at `target`. */
+  | { kind: 'pictureOverResolved'; resourceId: string; ppi: number; target: number; megapixels: number; neededMegapixels: number }
   /** A table resource's `table.styleId` names no table style; the table is
    *  set in the document's table style. */
   | { kind: 'unknownTableStyle'; resourceId: string; styleId: string }

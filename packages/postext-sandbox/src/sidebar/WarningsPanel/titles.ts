@@ -233,6 +233,8 @@ export function titleFor(payload: WarningPayload, labels: SandboxLabels): string
       return labels.warningsDanglingTypeRefTitle;
     case 'bitmapTooSmall':
       return labels.warningsBitmapTooSmallTitle;
+    case 'pictureOverResolved':
+      return labels.warningsPictureOverResolvedTitle;
     case 'floatShrunk':
       return labels.warningsFloatShrunkTitle;
     case 'pictureBelowPrintSize':
