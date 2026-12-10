@@ -6,10 +6,10 @@ import './nodeGlobals.js';
 import { layOutBundle, layOutState } from './layOutBundle.js';
 import type { LaidOutBundle, LayOutBundleOptions } from './layOutBundle.js';
 
-declare global {
-  interface Window {
-    __postextSandbox?: { layOutBundle: (bytes: Uint8Array, options: LayOutBundleOptions) => Promise<LaidOutBundle>; state: () => unknown };
-  }
+/** The hook the check calls, `window.__postextSandbox`. Typed here rather
+ *  than by widening the global `Window`, which JSR does not publish. */
+interface HeadlessWindow {
+  __postextSandbox?: { layOutBundle: (bytes: Uint8Array, options: LayOutBundleOptions) => Promise<LaidOutBundle>; state: () => unknown };
 }
 
-window.__postextSandbox = { layOutBundle, state: layOutState };
+(window as unknown as HeadlessWindow).__postextSandbox = { layOutBundle, state: layOutState };

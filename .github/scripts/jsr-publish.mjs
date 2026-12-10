@@ -97,9 +97,14 @@ function shipped(path) {
   return !['__tests__', '__bench__', '__fixtures__'].includes(name) && !name.endsWith('.map') && !name.includes('.test.') && !name.includes('.harness.');
 }
 
-/** Ready one file for JSR, in place. */
+/** Ready one file for JSR, in place. JSR refuses a package whose types
+ *  widen the global scope (`declare global`) only once the upload is on
+ *  the server, which a dry run does not reach: fail here instead. */
 function prepare(file) {
   if (!/\.(js|d\.ts)$/.test(file)) return;
+  if (file.endsWith('.d.ts') && /^\s*declare global\b/m.test(readFileSync(file, 'utf8'))) {
+    throw new Error(`${file}: \`declare global\` is not allowed on JSR; type the global locally instead`);
+  }
   let text = readFileSync(file, 'utf8').replace(/^\/\/\/ <reference lib="[^"]*" \/>\r?\n/m, '');
   text = text.replace(/^\/\/# sourceMappingURL=.*$/m, '');
   if (file.endsWith('.d.ts') && /^export \{\};\s*$/.test(text)) {
