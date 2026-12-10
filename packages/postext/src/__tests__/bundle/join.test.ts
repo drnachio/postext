@@ -200,4 +200,23 @@ describe('a part joined to a bundle', () => {
     expect(joined.written).toContain('preset.json');
     await expect(joinBundleFiles(bookFiles, partFiles, { choices: [{ action: 'add', number: 9 }, { action: 'skip', number: 1 }] })).rejects.toThrow(/sameNumber/);
   });
+
+  it('names the file of a chapter placed by position after the numbered chapter before it', async () => {
+    const bookFiles = filesOf(await createBundle({ name: 'Libro', locale: 'es', config, chapters: [...book.chapters], resources: [], files: {} }));
+    const partFiles = filesOf(await createBundle({
+      name: 'Parte', locale: 'es', config, resources: [], files: {},
+      chapters: [{ title: 'Dedicatoria', markdown: 'A mis padres.\n' }, { title: 'Tres', markdown: '# Tres {startAt=3}\n' }, { title: 'Interludio', markdown: 'Pausa.\n' }],
+    }));
+    // The dedication goes first, Tres after Dos, the interlude after Tres: it follows Tres in the part.
+    const joined = await joinBundleFiles(bookFiles, partFiles, { choices: [{ action: 'add', number: 1, at: -1 }, { action: 'add', number: 3 }, { action: 'add', number: 3, at: 1 }] });
+    expect(joined.added).toEqual([
+      { title: 'Tres', file: 'chapters/03-tres.md', number: 3 },
+      { title: 'Dedicatoria', file: 'chapters/00-dedicatoria.md', number: 0 },
+      { title: 'Interludio', file: 'chapters/03-interludio.md', number: 3 },
+    ]);
+    const manifest = JSON.parse(new TextDecoder().decode(joined.files.get('preset.json')!)) as { chapters: { file: string }[] };
+    expect(manifest.chapters.map((c) => c.file)).toEqual(['chapters/00-dedicatoria.md', 'chapters/01-uno.md', 'chapters/02-dos.md', 'chapters/03-tres.md', 'chapters/03-interludio.md', 'chapters/09-columna-lumbar.md']);
+    // The chapters with no number keep their text: no heading to number.
+    expect(new TextDecoder().decode(joined.files.get('chapters/00-dedicatoria.md')!)).toBe('A mis padres.\n');
+  });
 });

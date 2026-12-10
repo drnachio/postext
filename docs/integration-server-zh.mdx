@@ -438,4 +438,4 @@ postext join book.postext part.postext --dry-run --json   # 只给出计划，�
 postext join book.postext part.postext                    # 每一章按编号替换原章或并入
 ```
 
-分部里的每一章保留排版给它的编号，替换书中编号相同的那一章，或者加在它该在的位置。id冲突的资源会在随之而来的各章中改名（`--rename OLD=NEW`指定名称），只添加书里缺少的字体族。不合适的选择会让命令停下，什么也不写。在Node中，`postext/bundle`的`inspectBundleJoin`、`joinBundleFiles`和`planPartJoin`为把书保存在自己记录中的宿主系统给出同样的计划和结果（见[并入书的一部分](/zh/docs/configuration-bundles#并入书的一部分)）。
+分部里的每一章保留排版给它的编号，替换书中编号相同的那一章，或者加在它该在的位置。id冲突的资源会在随之而来的各章中改名（`--rename OLD=NEW`指定名称），只添加书里缺少的字体族。书后面可以跟多个文件，其中可以有Markdown章节（`07-dusk.md`），各自单独计数；没有编号的章节放在文件所指的位置（自postext 1.116起）。不合适的选择会让命令停下，什么也不写。在Node中，`postext/bundle`的`inspectBundleJoin`、`joinBundleFiles`和`planPartJoin`为把书保存在自己记录中的宿主系统给出同样的计划和结果（见[并入书的一部分](/zh/docs/configuration-bundles#并入书的一部分)）。

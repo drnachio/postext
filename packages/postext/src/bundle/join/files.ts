@@ -10,8 +10,9 @@ import { MANIFEST_FILE } from '../zip.js';
 import type { BundleChapterSpec, BundleFontFamilySpec, BundleManifestV2, BundleResourceSpec } from '../types.js';
 import type { CustomFontFamily } from '../../types.js';
 import { chapterNumbers } from './numbers.js';
+import { gatherParts, isMarkdownFileName, markdownFileText, type GatheredPart } from './gather.js';
 import {
-  bookNumbers, choiceProblems, partChapters, planPartJoin, proposeChoices, renameProblems, replacedChapter, resourceClashes,
+  bookNumbers, broughtResources, choiceProblems, partChapters, planPartJoin, proposeChoices, renameProblems, replacedChapter, resourceClashes,
   type JoinSide, type PartChapterInfo, type PartChoice, type PartProblem,
 } from './plan.js';
 
@@ -24,13 +25,24 @@ export interface JoinBundleOptions {
   choices?: readonly PartChoice[];
   /** For a clashing resource, the id it takes instead of the proposed one. */
   renames?: Readonly<Record<string, string>>;
+  /** Propose a place for the chapters with no number too (see
+   *  `proposeChoices`), instead of leaving them out. */
+  placeUnnumbered?: boolean;
 }
+
+/** One of several files whose chapters join the book: a `.postext` (its
+ *  files) or a Markdown chapter (its text or bytes). */
+export type BundleJoinPart =
+  | { name: string; files: ReadonlyMap<string, Uint8Array> }
+  | { name: string; markdown: string | Uint8Array };
 
 /** What a join would do, before it is done. */
 export interface BundleJoinInspection {
   locale: string;
   /** The part's chapters, with their numbers and resources. */
   part: PartChapterInfo[];
+  /** For a part of several files, the file each chapter comes from. */
+  sources?: string[];
   /** The book's chapters (of `locale`), with the numbers they are counted by. */
   book: { title: string; file: string; number: number | null }[];
   choices: PartChoice[];
@@ -90,16 +102,43 @@ async function readSide(files: ReadonlyMap<string, Uint8Array>, locale: string, 
   return { manifest, read, side, served };
 }
 
-/** What joining the part to the book would do, changing nothing. */
-export async function inspectBundleJoin(book: ReadonlyMap<string, Uint8Array>, part: ReadonlyMap<string, Uint8Array>, options: JoinBundleOptions = {}): Promise<BundleJoinInspection> {
+/** The part as the join reads it: one `.postext`, or several files
+ *  gathered (see `gatherParts`). `files[k]` are the files (and manifest) of
+ *  the part's k-th input, and `resourceSources` says whose each resource is. */
+async function readPart(part: ReadonlyMap<string, Uint8Array> | readonly BundleJoinPart[], locale: string, book: JoinSide<BundleResourceSpec>) {
+  if (!Array.isArray(part)) {
+    const files = part as ReadonlyMap<string, Uint8Array>;
+    const p = await readSide(files, locale, 'The part');
+    return { side: p.side, sources: undefined, files: [{ files, manifest: p.manifest as BundleManifestV2 | null }], resourceSources: p.side.resources.map(() => 0) };
+  }
+  const parts = part as readonly BundleJoinPart[];
+  if (parts.length === 0) throw new Error('Give at least one part to join');
+  const read = await Promise.all(parts.map((x) => ('files' in x ? readSide(x.files, locale, x.name) : null)));
+  const gathered: GatheredPart<BundleResourceSpec> = gatherParts(book, parts.map((x, i) => {
+    if ('files' in x) return { name: x.name, side: read[i]!.side };
+    if (!isMarkdownFileName(x.name)) throw new Error(`${x.name}: a Markdown chapter's name ends in .md or .markdown`);
+    return { name: x.name, markdown: typeof x.markdown === 'string' ? x.markdown : markdownFileText(x.markdown) };
+  }));
+  return {
+    side: gathered as JoinSide<BundleResourceSpec>,
+    sources: gathered.sources,
+    files: parts.map((x, i) => ('files' in x ? { files: x.files, manifest: read[i]!.manifest as BundleManifestV2 | null } : { files: new Map<string, Uint8Array>(), manifest: null })),
+    resourceSources: gathered.resourceSources,
+  };
+}
+
+/** What joining the part (one `.postext`'s files, or several files) to the
+ *  book would do, changing nothing. */
+export async function inspectBundleJoin(book: ReadonlyMap<string, Uint8Array>, part: ReadonlyMap<string, Uint8Array> | readonly BundleJoinPart[], options: JoinBundleOptions = {}): Promise<BundleJoinInspection> {
   const b = await readSide(book, options.locale ?? manifestOf(book, 'The book').locale ?? 'en', 'The book');
-  const p = await readSide(part, b.served, 'The part');
-  const choices = [...(options.choices ?? proposeChoices(b.side, p.side))];
+  const p = await readPart(part, b.served, b.side);
+  const choices = [...(options.choices ?? proposeChoices(b.side, p.side, { placeUnnumbered: options.placeUnnumbered ?? false }))];
   const specs = pickChapterSpecs(b.manifest, b.served);
   const numbers = bookNumbers(b.side);
   return {
     locale: b.served,
     part: partChapters(p.side),
+    ...(p.sources ? { sources: p.sources } : {}),
     book: specs.map((s, i) => ({ title: s.title, file: s.file, number: numbers[i] ?? null })),
     choices,
     replaces: choices.map((c) => replacedChapter(b.side, c)),
@@ -139,17 +178,18 @@ function pathsIn(value: unknown, files: ReadonlyMap<string, Uint8Array>, out = n
 }
 
 /**
- * Join the chosen chapters of `part` (a `.postext`'s files) to `book` (its
- * files): replaced chapters get the part's text in their own files, added
+ * Join the chosen chapters of `part` (a `.postext`'s files, or several
+ * files: `.postext` books and Markdown chapters, gathered as the Sandbox
+ * gathers them) to `book` (its files): replaced chapters get the part's text in their own files, added
  * ones a file named after their number in the edition's chapter list, the
  * resources they bring and their files go into the manifest (renamed where
  * they clash, with every reference), and the font families the book lacks
  * come with their files. Throws when the choices or new names do not fit.
  */
-export async function joinBundleFiles(book: ReadonlyMap<string, Uint8Array>, part: ReadonlyMap<string, Uint8Array>, options: JoinBundleOptions = {}): Promise<BundleJoinResult> {
+export async function joinBundleFiles(book: ReadonlyMap<string, Uint8Array>, part: ReadonlyMap<string, Uint8Array> | readonly BundleJoinPart[], options: JoinBundleOptions = {}): Promise<BundleJoinResult> {
   const b = await readSide(book, options.locale ?? manifestOf(book, 'The book').locale ?? 'en', 'The book');
-  const p = await readSide(part, b.served, 'The part');
-  const choices = options.choices ?? proposeChoices(b.side, p.side);
+  const p = await readPart(part, b.served, b.side);
+  const choices = options.choices ?? proposeChoices(b.side, p.side, { placeUnnumbered: options.placeUnnumbered ?? false });
   const plan = planPartJoin(b.side, p.side, choices, options.renames);
   const files = new Map(book);
   const written = new Set<string>();
@@ -189,11 +229,23 @@ export async function joinBundleFiles(book: ReadonlyMap<string, Uint8Array>, par
   } else manifest.chapters = specs;
 
   // The resources and their files: a file of the part goes where the book
-  // has none, or has the same bytes, else beside it under a new name.
-  const paths = new Map<string, string>();
-  for (const path of pathsIn(plan.resources, part)) paths.set(path, freePath(path, part.get(path)!, book, claimed));
-  for (const [from, to] of paths) write(to, part.get(from)!);
-  const brought = plan.resources.map((r) => remapPaths(r, paths));
+  // has none, or has the same bytes, else beside it under a new name. Each
+  // resource's files are those of the file of the part it came from.
+  const sourceOf = new Map(p.side.resources.map((r, i) => [r.id, p.resourceSources[i]!]));
+  const broughtFrom = broughtResources(p.side, choices);
+  const pathsBy = p.files.map(() => new Map<string, string>());
+  const brought = plan.resources.map((r, k) => {
+    const source = sourceOf.get(broughtFrom[k]!.id) ?? 0;
+    const own = p.files[source]!.files;
+    const paths = pathsBy[source]!;
+    for (const path of pathsIn(r, own)) {
+      if (paths.has(path)) continue;
+      const to = freePath(path, own.get(path)!, book, claimed);
+      paths.set(path, to);
+      write(to, own.get(path)!);
+    }
+    return remapPaths(r, paths);
+  });
   const ids = new Set(brought.map((r) => r.id));
   manifest.resources = [...(manifest.resources ?? []).filter((r) => !ids.has(r.id)), ...brought];
   // A resource the part's takes the place of leaves the book's wording of
@@ -207,12 +259,16 @@ export async function joinBundleFiles(book: ReadonlyMap<string, Uint8Array>, par
   // files, the others (a Google font, a system one) into the shared config.
   if (plan.fontsAdded.length > 0) {
     const wanted = new Set(plan.fontsAdded.map((n) => n.toLowerCase()));
-    const bundled: BundleFontFamilySpec[] = (p.manifest.fonts ?? []).filter((f) => wanted.has(f.name.toLowerCase()));
-    const fontPaths = new Map<string, string>();
-    for (const path of pathsIn(bundled, part)) fontPaths.set(path, freePath(path, part.get(path)!, book, claimed));
-    for (const [from, to] of fontPaths) write(to, part.get(from)!);
-    manifest.fonts = [...(manifest.fonts ?? []), ...bundled.map((f) => remapPaths(f, fontPaths))];
-    const named = new Set(bundled.map((f) => f.name.toLowerCase()));
+    // A family two files bring comes from the first that bundles it.
+    const named = new Set<string>();
+    for (const { files: own, manifest: m } of p.files) {
+      const bundled: BundleFontFamilySpec[] = (m?.fonts ?? []).filter((f) => wanted.has(f.name.toLowerCase()) && !named.has(f.name.toLowerCase()));
+      const fontPaths = new Map<string, string>();
+      for (const path of pathsIn(bundled, own)) fontPaths.set(path, freePath(path, own.get(path)!, book, claimed));
+      for (const [from, to] of fontPaths) write(to, own.get(from)!);
+      manifest.fonts = [...(manifest.fonts ?? []), ...bundled.map((f) => remapPaths(f, fontPaths))];
+      for (const f of bundled) named.add(f.name.toLowerCase());
+    }
     const others: CustomFontFamily[] = (plan.customFonts ?? []).filter((f) => wanted.has(f.name.toLowerCase()) && !named.has(f.name.toLowerCase()));
     if (others.length > 0) manifest.config = { ...manifest.config, customFonts: [...(manifest.config?.customFonts ?? []), ...others] };
   }

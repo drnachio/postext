@@ -437,7 +437,7 @@ Because the Sandbox, the agent skill and the `postext` package all read and writ
 
 ### Joining a part of a book
 
-A book made in parts (chapters converted or laid out apart, each exported as its own `.postext`) joins back with `joinBundleFiles`, the function behind `postext join` and the Sandbox's **Add chapters from another book** (since postext 1.99):
+A book made in parts (chapters converted or laid out apart, each exported as its own `.postext`) joins back with `joinBundleFiles`, the function behind `postext join` and the Sandbox's **Import chapters…** (since postext 1.99):
 
 ```ts
 import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle } from 'postext/bundle';
@@ -451,7 +451,7 @@ const joined = await joinBundleFiles(book, part, { renames: { 'fig-1-1': 'fig-9-
 const bytes = zipBundle(Object.fromEntries(joined.files));
 ```
 
-`choices` (one `{ action: 'add' | 'replace' | 'skip', number }` per chapter of the part) and `renames` change what is proposed, and `locale` picks the edition of a book in several languages. Choices or names that do not fit throw, and `inspectBundleJoin` lists them first as `problems` and `badNames`. The book's manifest is edited, not written again: everything the join does not touch stays byte for byte. The rules are the Sandbox's. Chapters are counted with `chapterNumbers(chapters, config, start)`, as the layout counts them. A resource is renamed only when the book keeps using its own (in a chapter, its design or another resource), and only the font families the book lacks are taken. A host that keeps books in records of its own gets the same plan as data from `planPartJoin(book, part, choices, renames)`: the steps, the renamed resources and the fonts, with no files touched.
+`choices` (one `{ action: 'add' | 'replace' | 'skip', number }` per chapter of the part) and `renames` change what is proposed, and `locale` picks the edition of a book in several languages. Choices or names that do not fit throw, and `inspectBundleJoin` lists them first as `problems` and `badNames`. The book's manifest is edited, not written again: everything the join does not touch stays byte for byte. The rules are the Sandbox's. Chapters are counted with `chapterNumbers(chapters, config, start)`, as the layout counts them. A resource is renamed only when the book keeps using its own (in a chapter, its design or another resource), and only the font families the book lacks are taken. A host that keeps books in records of its own gets the same plan as data from `planPartJoin(book, part, choices, renames)`: the steps, the renamed resources and the fonts, with no files touched. A chapter with no number (a cover, a prologue, a bibliography) is left out by default; `proposeChoices(book, part, { placeUnnumbered: true })`, which the Sandbox's **Import chapters…** and `postext join` use, places it with `at`: in place of the book's unnumbered chapter at that position, or after it (`-1`: first). A new chapter numbered past the book's last goes before the back matter (since postext 1.116). A part gathered from several files gives each chapter's number in `numbers` and the place of each unnumbered one in `places`. `inspectBundleJoin` and `joinBundleFiles` also take a list of parts, `{ name, files }` for a `.postext` and `{ name, markdown }` for a Markdown chapter, gathered by `gatherParts` as the Sandbox and `postext join` gather them, each resource with its own file's pictures (since postext 1.116); `placeUnnumbered: true` places their chapters with no number.
 
 ### Low-level API
 

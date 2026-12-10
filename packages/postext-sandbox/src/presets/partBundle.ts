@@ -47,9 +47,15 @@ export function openBook(state: SandboxState): JoinSide & { chapters: { id: stri
   };
 }
 
-/** A part read from a bundle as the join reads it. */
-export function partSide(part: LoadedPreset): JoinSide {
-  return { chapters: part.chapters, resources: part.resources, config: part.config, ...(part.start?.headings ? { start: part.start.headings } : {}) };
+/** A part read from a bundle, or gathered from several files each counted
+ *  on its own (presets/partFiles.ts), as the join reads it. */
+export function partSide(part: LoadedPreset & Pick<JoinSide, 'numbers' | 'places'>): JoinSide {
+  return {
+    chapters: part.chapters, resources: part.resources, config: part.config,
+    ...(part.start?.headings ? { start: part.start.headings } : {}),
+    ...(part.numbers ? { numbers: part.numbers } : {}),
+    ...(part.places ? { places: part.places } : {}),
+  };
 }
 
 /** Every string in `value`: the file ids a plan's records point at. */
@@ -73,7 +79,7 @@ export interface PartJoined {
  *  state; the dialog does not need to). */
 export async function joinPart(
   state: SandboxState,
-  part: LoadedPreset,
+  part: LoadedPreset & Pick<JoinSide, 'numbers' | 'places'>,
   choices: readonly PartChoice[],
   renames: Readonly<Record<string, string>>,
   dispatch: (action: SandboxAction) => void | Promise<void>,
