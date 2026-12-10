@@ -9,10 +9,11 @@
 // numbers, the same on every host, so the CLI sets a book the same
 // wherever it runs.
 //
-// Skia's context stays: it paints, and it still measures a run with a
-// character no face of its font list has (Skia falls back to the OS's
-// fonts, glyph by glyph) and settings this module does not read (letter
-// spacing not in px). Everything else is answered here, with the numbers
+// Skia's context stays: it paints, and it still measures settings this
+// module does not read (letter spacing not in px). A character no face of
+// the font list has is measured as the first face's `.notdef`, the glyph
+// the PDF draws for it (`missingGlyph`), not in the OS's fallback fonts
+// Skia would take, which differ from one OS to the next. Everything else is answered here, with the numbers
 // Skia gives on macOS, where its widths are the font's design advances:
 //
 //   width                 the advances, GPOS and legacy `kern` kerning
@@ -357,7 +358,7 @@ function tryMeasure(state: ContextState, given: string): FontFileMetrics | strin
   const shift = baselineShift(state.textBaseline, resolved);
   if (shift === undefined) return `baseline ${state.textBaseline}`;
   const { stack } = resolved;
-  const runs = textRuns(text, (cp) => stack.findIndex((face) => covers(face, cp)), rtl);
+  const runs = textRuns(text, (cp) => Math.max(0, stack.findIndex((face) => covers(face, cp))), rtl);
   if (typeof runs === 'string') return runs;
   let width = 0;
   for (const run of runs.runs) width += (shapeRun(resolved, text, runs, run, false).advance * resolved.px) / opened(stack[run.face]!).upem;

@@ -186,8 +186,12 @@ describe('every script, both directions (#1943)', () => {
     expect(low.actualBoundingBoxAscent).toBeCloseTo(base.actualBoundingBoxAscent + base.fontBoundingBoxDescent, 9);
   });
 
-  it('leaves to the canvas what no face of the list has', () => {
-    expect(measureFromFontFile(state(), '中文')).toBeUndefined();
+  it('measures a character no face of the list has as the first face\'s .notdef, as the PDF draws it', () => {
+    const notdef = (regular as unknown as { getGlyph(id: number): { advanceWidth: number } }).getGlyph(0).advanceWidth * PX / regular.unitsPerEm;
+    expect(measureFromFontFile(state(), '中文')!.width).toBeCloseTo(2 * notdef, 9);
+  });
+
+  it('leaves to the canvas a face or a setting it does not know', () => {
     expect(measureFromFontFile(state({ font: '14px "Unknown Face"' }), 'abc')).toBeUndefined();
     expect(measureFromFontFile(state({ letterSpacing: '0.1em' }), 'abc')).toBeUndefined();
   });
@@ -204,6 +208,7 @@ describe('every script, both directions (#1943)', () => {
     expect(ctx.measureText('abc').width).toBe(3000);
     ctx.font = `${PX}px "EB Garamond"`;
     expect(ctx.measureText('officers').width).toBeCloseTo(designWidth('officers'), 9);
+    ctx.font = '14px "Unknown Face"';
     expect(ctx.measureText('中文').width).toBe(2000);
   });
 });
