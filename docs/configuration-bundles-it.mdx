@@ -482,7 +482,7 @@ Poiché la Sandbox, la skill per agenti e la libreria `postext` leggono e scrivo
 
 ### Unire una parte del libro
 
-Quando i capitoli di un’opera vengono redatti, convertiti o impaginati separatamente come singoli `.postext`, puoi riunirli in un solo libro con `joinBundleFiles`, la funzione che alimenta `postext join` e **Aggiungi capitoli da un altro libro** nella Sandbox (da postext 1.99):
+Quando i capitoli di un’opera vengono redatti, convertiti o impaginati separatamente come singoli `.postext`, puoi riunirli in un solo libro con `joinBundleFiles`, la funzione che alimenta `postext join` e **Importa capitoli…** nella Sandbox (da postext 1.99):
 
 ```ts
 import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle } from 'postext/bundle';
@@ -498,7 +498,9 @@ const bytes = zipBundle(Object.fromEntries(joined.files));
 
 Passa `choices` (un `{ action: 'add' | 'replace' | 'skip', number }` per ciascun capitolo in ingresso) e `renames` per personalizzare il piano proposto, e `locale` per selezionare una specifica edizione in un libro multilingue. Scelte non valide o nomi in conflitto sollevano un’eccezione: chiama prima `inspectBundleJoin` per ispezionarli tramite `problems` e `badNames`.
 
-L’unione aggiorna il manifesto del libro sul posto anziché rigenerarlo da zero, lasciando intatte byte per byte tutte le sezioni non interessate. La numerazione dei capitoli segue `chapterNumbers(chapters, config, start)`, esattamente come in impaginazione. Una risorsa viene rinominata soltanto se il libro esistente continua a riferirsi a quell’id (in un capitolo, in uno slot grafico o in un’altra risorsa), e vengono copiate solo le famiglie di font assenti dal libro. Se la tua applicazione gestisce i libri fuori dai file ZIP, puoi calcolare lo stesso piano come struttura dati pura con `planPartJoin(book, part, choices, renames)`, senza toccare alcun file.
+L’unione aggiorna il manifesto del libro sul posto anziché rigenerarlo da zero, lasciando intatte byte per byte tutte le sezioni non interessate. La numerazione dei capitoli segue `chapterNumbers(chapters, config, start)`, esattamente come in impaginazione. Una risorsa viene rinominata soltanto se il libro esistente continua a riferirsi a quell’id (in un capitolo, nel progetto grafico o in un’altra risorsa), e vengono copiate solo le famiglie di font assenti dal libro. Se la tua applicazione gestisce i libri fuori dai file ZIP, puoi ottenere lo stesso piano come struttura dati pura con `planPartJoin(book, part, choices, renames)` — passaggi, risorse rinominate e font — senza toccare alcun file.
+
+Per impostazione predefinita, un capitolo senza numero (una copertina, una prefazione, una bibliografia) resta escluso; `proposeChoices(book, part, { placeUnnumbered: true })` — la stessa logica usata da **Importa capitoli…** nella Sandbox e da `postext join` — lo colloca tramite `at`, in sostituzione del capitolo non numerato in quella posizione oppure subito dopo di esso (`-1` lo mette per primo). Un nuovo capitolo con un numero superiore all’ultimo del libro viene inserito prima delle pagine finali (da postext 1.116). Una parte assemblata da più file fornisce il numero di ogni capitolo in `numbers` e la posizione di ogni capitolo non numerato in `places`. `inspectBundleJoin` e `joinBundleFiles` accettano inoltre un elenco di parti — `{ name, files }` per un `.postext` e `{ name, markdown }` per un capitolo Markdown — raccolte tramite `gatherParts` esattamente come fanno la Sandbox e `postext join`, con ogni risorsa abbinata alle immagini del proprio file (da postext 1.116); `placeUnnumbered: true` colloca anche i relativi capitoli non numerati.
 
 ### API di basso livello
 

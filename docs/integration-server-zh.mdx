@@ -440,4 +440,4 @@ postext join book.postext part.postext --dry-run --json   # 仅输出合并计�
 postext join book.postext part.postext                    # 按章节编号替换原章或插入对应位置
 ```
 
-分部文件中的每一章都会保留其排版确定的章节编号：如果主书中已有同编号章节则直接替换，若为新增章节则按编号插入对应位置。发生 ID 冲突的资源会在合入的章节中自动重命名（也可用 `--rename OLD=NEW` 手动指定新名称），字体则仅补充主书中缺少的字体族。如果合并选项存在冲突或不合法之处，命令会直接中止而不修改任何文件。对于在 Node 中直接管理图书记录的宿主系统，`postext/bundle` 提供的 `inspectBundleJoin`、`joinBundleFiles` 和 `planPartJoin` 暴露了完全相同的计划分析与合并能力（见[并入书的一部分](/zh/docs/configuration-bundles#并入书的一部分)）。
+分部文件中的每一章都会保留其排版确定的章节编号：如果主书中已有同编号章节则直接替换，若为新增章节则按编号插入对应位置。发生 ID 冲突的资源会在合入的章节中自动重命名（也可用 `--rename OLD=NEW` 手动指定新名称），字体则仅补充主书中缺少的字体族。主书路径之后可以一次传入多个待并入文件，其中既可以是 `.postext` 分部，也可以是独立的 Markdown 章节（如 `07-dusk.md`），各文件分别独立计数；没有编号的章节则会放到文件所指的位置（自 postext 1.116 起）。如果合并选项存在冲突或不合法之处，命令会直接中止而不修改任何文件。对于在 Node 中直接管理图书记录的宿主系统，`postext/bundle` 提供的 `inspectBundleJoin`、`joinBundleFiles` 和 `planPartJoin` 暴露了完全相同的计划分析与合并能力（见[并入书的一部分](/zh/docs/configuration-bundles#并入书的一部分)）。

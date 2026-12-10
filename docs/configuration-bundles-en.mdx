@@ -473,7 +473,7 @@ Because the Sandbox, the agent skill, and the `postext` package all speak the ex
 
 ### Joining a part of a book
 
-When chapters are authored, converted, or typeset separately as individual `.postext` files, `joinBundleFiles` merges a part back into the main book — the same engine behind `postext join` and the Sandbox's **Add chapters from another book** (since postext 1.99):
+When chapters are authored, converted, or typeset separately as individual `.postext` files, `joinBundleFiles` merges a part back into the main book — the same engine behind `postext join` and the Sandbox's **Import chapters…** (since postext 1.99):
 
 ```ts
 import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle } from 'postext/bundle';
@@ -489,7 +489,9 @@ const bytes = zipBundle(Object.fromEntries(joined.files));
 
 Pass `choices` (one `{ action: 'add' | 'replace' | 'skip', number }` per incoming chapter) and `renames` to customize the proposed merge, and `locale` to target a specific edition of a multilingual book. Invalid choices or colliding names throw an error; call `inspectBundleJoin` first to surface them via `problems` and `badNames`.
 
-Merging patches the book's manifest in place rather than regenerating it, leaving untouched sections byte-for-byte intact. Chapters are numbered with `chapterNumbers(chapters, config, start)` to match the layout engine. Resources are renamed only when the existing book still references the colliding ID (in a chapter, design slot, or another resource), and only font families missing from the book are copied over. Applications storing books outside ZIP files can compute the exact same merge plan as pure data with `planPartJoin(book, part, choices, renames)` without touching any files.
+Merging patches the book's manifest in place rather than regenerating it, leaving untouched sections byte-for-byte intact. Chapters are numbered with `chapterNumbers(chapters, config, start)` to match the layout engine. Resources are renamed only when the existing book still references the colliding ID (in a chapter, design slot, or another resource), and only font families missing from the book are copied over. Applications storing books outside ZIP files can compute the exact same merge plan — steps, renamed resources, and fonts — as pure data with `planPartJoin(book, part, choices, renames)` without touching any files.
+
+Unnumbered chapters (such as a cover, prologue, or bibliography) are skipped by default; `proposeChoices(book, part, { placeUnnumbered: true })` — used by the Sandbox's **Import chapters…** and `postext join` — places them via `at`, either replacing the book's unnumbered chapter at that position or inserting after it (`-1` puts it first). A new chapter numbered past the book's last chapter is inserted before the back matter (since postext 1.116). A part assembled from multiple files carries each chapter's number in `numbers` and each unnumbered chapter's target slot in `places`. Both `inspectBundleJoin` and `joinBundleFiles` also accept a list of parts — `{ name, files }` for a `.postext` bundle and `{ name, markdown }` for a Markdown chapter — gathered by `gatherParts` just as the Sandbox and `postext join` do, keeping each resource paired with its own file's images (since postext 1.116); pass `placeUnnumbered: true` to place their unnumbered chapters as well.
 
 ### Low-level API
 

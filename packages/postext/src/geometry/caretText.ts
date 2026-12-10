@@ -135,9 +135,13 @@ function indexOf(doc: VDTDocument): TextIndex {
     }
     const texts = block.type === 'callout' && block.designOverlay ? boxed.get(block.id)?.filter((t) => t.pageIndex === block.pageIndex) : undefined;
     if (texts && texts.length > 0) {
+      // The title the fence writes (`title="…"`) heads the box: walked
+      // before the texts its design draws and its first block (#1888).
+      const isTitle = (t: BandCaretTitle) => t.title.attr === 'title' && t.title.elementId === undefined;
+      texts.filter(isTitle).forEach(walk);
       const from = blocks.length;
-      texts.forEach(walk);
-      besideEachOther(blocks.slice(from), block);
+      texts.filter((t) => !isTitle(t)).forEach(walk);
+      if (blocks.length > from) besideEachOther(blocks.slice(from), block);
     }
     if (block.lines.length === 0 || block.type === 'callout' || block.designOverlay || block.hidden) continue;
     if (block.sourceStart === undefined || block.sourceEnd === undefined || !block.sourceMap) continue;

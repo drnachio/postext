@@ -463,7 +463,7 @@ Parce que le Sandbox, le skill d’agent et le paquet `postext` partagent exacte
 
 ### Joindre une partie du livre
 
-Lorsqu’un ouvrage est rédigé, converti ou composé par morceaux dans des fichiers `.postext` séparés, `joinBundleFiles` réunit une partie au livre principal — c’est le moteur qui anime `postext join` ainsi que **Ajouter des chapitres d'un autre livre** dans le Sandbox (depuis postext 1.99) :
+Lorsqu’un ouvrage est rédigé, converti ou composé par morceaux dans des fichiers `.postext` séparés, `joinBundleFiles` réunit une partie au livre principal — c’est le moteur qui anime `postext join` ainsi que **Importer des chapitres…** dans le Sandbox (depuis postext 1.99) :
 
 ```ts
 import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle } from 'postext/bundle';
@@ -479,7 +479,9 @@ const bytes = zipBundle(Object.fromEntries(joined.files));
 
 Passez `choices` (`{ action: 'add' | 'replace' | 'skip', number }` pour chaque chapitre entrant) et `renames` pour ajuster le plan de fusion proposé, ainsi que `locale` pour cibler une édition d’un livre multilingue. Des choix invalides ou des conflits de noms lèvent une exception ; appelez d’abord `inspectBundleJoin` pour les détecter via `problems` et `badNames`.
 
-La jonction modifie le manifeste du livre sur place plutôt que de le régénérer : tout ce qu’elle ne touche pas reste strictement identique octet pour octet. Les chapitres sont numérotés via `chapterNumbers(chapters, config, start)`, en parfaite cohérence avec le moteur de composition. Une ressource n’est renommée que si l’ouvrage existant continue d’utiliser cet identifiant (dans un chapitre, un emplacement de maquette ou une autre ressource), et seules les familles de polices absentes du livre sont copiées. Une application qui gère ses livres hors archive ZIP obtient le même plan sous forme de données pures via `planPartJoin(book, part, choices, renames)`, sans toucher aucun fichier.
+La jonction modifie le manifeste du livre sur place plutôt que de le régénérer : tout ce qu’elle ne touche pas reste strictement identique octet pour octet, selon les mêmes règles que le Sandbox. Les chapitres sont numérotés via `chapterNumbers(chapters, config, start)`, en parfaite cohérence avec le moteur de composition. Une ressource n’est renommée que si l’ouvrage existant continue d’utiliser cet identifiant (dans un chapitre, un emplacement de maquette ou une autre ressource), et seules les familles de polices absentes du livre sont copiées. Une application qui gère ses livres dans ses propres enregistrements obtient le même plan sous forme de données pures via `planPartJoin(book, part, choices, renames)` (étapes, ressources renommées et polices), sans toucher aucun fichier.
+
+Un chapitre sans numéro (couverture, préface, bibliographie) est laissé de côté par défaut ; `proposeChoices(book, part, { placeUnnumbered: true })` — qu’utilisent **Importer des chapitres…** dans le Sandbox et `postext join` — le place grâce à `at` : à la place du chapitre sans numéro du livre à cette position, ou juste après lui (`-1` le plaçant en premier). Un nouveau chapitre numéroté après le dernier du livre s’insère désormais avant les pages de fin (depuis postext 1.116). Une partie réunie à partir de plusieurs fichiers fournit le numéro de chaque chapitre dans `numbers` et la place de chaque chapitre sans numéro dans `places`. `inspectBundleJoin` et `joinBundleFiles` acceptent également une liste de parties — `{ name, files }` pour un `.postext` et `{ name, markdown }` pour un chapitre Markdown — assemblées par `gatherParts` exactement comme le font le Sandbox et `postext join`, chaque ressource conservant les images de son propre fichier (depuis postext 1.116) ; `placeUnnumbered: true` y place leurs chapitres sans numéro.
 
 ### API de bas niveau
 

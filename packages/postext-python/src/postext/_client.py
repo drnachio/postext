@@ -222,7 +222,7 @@ class Postext(DesignIdmlCommands):
     def join(
         self,
         book: PathLike,
-        part: BookInput,
+        part: Union[BookInput, Sequence[BookInput]],
         *,
         out: Optional[PathLike] = None,
         chapters: Union[str, Sequence[str], None] = None,
@@ -231,20 +231,28 @@ class Postext(DesignIdmlCommands):
         dry_run: Optional[bool] = None,
     ) -> JoinReport:
         """Join the chapters of ``part`` (a ``.postext``, its path or bytes:
-        a part of the book made apart) to ``book`` (a folder or a
-        ``.postext``), each at its number: it replaces the book's chapter
-        with that number or is added at its place. The book is edited in
+        a part of the book made apart; a Markdown chapter's path; or a list
+        of those, each counted on its own in the order of their names) to
+        ``book`` (a folder or a ``.postext``), each at its number: it
+        replaces the book's chapter with that number or is added at its
+        place, and a chapter with no number goes where its file puts it
+        (``00-….md`` first). The book is edited in
         place unless ``out`` names a new ``.postext`` or folder; ``dry_run``
         only reports the plan.
 
         ``chapters``: what becomes of each chapter of the part, in its
-        order, as ``"replace,add:5,skip"`` or a list of those entries.
+        order, as ``"replace,add:5,add@0,skip"`` or a list of those entries
+        (``add@K``: a chapter with no number after the book's chapter K,
+        from 1; ``replace@K``: in place of it).
         ``renames``: the id a clashing resource takes instead of the one
         proposed (``{"fig-1-1": "fig-9-1"}``). ``locale``: the edition of a
         book in several languages the chapters join.
         """
         with Temp() as temp:
-            args = [os.fspath(book), temp.file(part, "part.postext")]
+            parts = list(part) if isinstance(part, (list, tuple)) else [part]
+            if not parts:
+                raise ValueError("no part given")
+            args = [os.fspath(book)] + [temp.file(p, "part.postext" if i == 0 else f"part-{i + 1}.postext") for i, p in enumerate(parts)]
             if chapters is not None:
                 args += opt("chapters", chapters if isinstance(chapters, str) else ",".join(chapters))
             for old, new in (renames or {}).items():

@@ -493,7 +493,7 @@ Como el Sandbox, el skill para agentes y la biblioteca `postext` hablan exactame
 
 ### Unir una parte del libro
 
-Cuando produces un libro por entregas —por ejemplo, convirtiendo o editando capítulos por separado en sus propios archivos `.postext`—, puedes ensamblarlos de nuevo con `joinBundleFiles` (la misma función detrás de `postext join` y de **Añadir capítulos de otro libro** en el Sandbox, desde postext 1.99):
+Cuando produces un libro por entregas —por ejemplo, convirtiendo o maquetando capítulos por separado en sus propios archivos `.postext`—, puedes ensamblarlos de nuevo con `joinBundleFiles`, la misma función detrás de `postext join` y de **Importar capítulos…** en el Sandbox (desde postext 1.99):
 
 ```ts
 import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle } from 'postext/bundle';
@@ -509,7 +509,9 @@ const bytes = zipBundle(Object.fromEntries(joined.files));
 
 Con `choices` (una decisión `{ action: 'add' | 'replace' | 'skip', number }` por cada capítulo de la parte) y `renames` puedes ajustar el plan propuesto, y con `locale` elegir qué edición unir en un paquete multilingüe. Si alguna elección o nombre resulta inválido, la operación lanza una excepción —puedes detectarlos antes consultando `problems` y `badNames` en el resultado de `inspectBundleJoin`.
 
-La unión edita quirúrgicamente el manifiesto del libro sin reescribirlo entero, de modo que cualquier campo o archivo no afectado queda idéntico byte a byte, siguiendo las mismas reglas del Sandbox: la numeración se calcula con `chapterNumbers(chapters, config, start)` igual que en maquetación, un recurso solo se renombra si el libro sigue usando ese `id` (en algún capítulo, diseño o recurso) y solo se importan las familias tipográficas que aún falten en el libro. Si tu aplicación guarda los libros en base de datos en lugar de archivos ZIP, `planPartJoin(book, part, choices, renames)` devuelve ese mismo plan como datos puros (pasos, recursos renombrados y fuentes) sin tocar archivos.
+La unión edita quirúrgicamente el manifiesto del libro sin reescribirlo entero, de modo que cualquier campo o archivo no afectado queda idéntico byte a byte, siguiendo las mismas reglas del Sandbox: la numeración se calcula con `chapterNumbers(chapters, config, start)` igual que en maquetación, un recurso solo se renombra si el libro sigue usando ese `id` (en algún capítulo, diseño o recurso) y solo se importan las familias tipográficas que aún falten en el libro. Si tu aplicación guarda los libros en registros propios en lugar de archivos ZIP, `planPartJoin(book, part, choices, renames)` devuelve ese mismo plan como datos puros (pasos, recursos renombrados y fuentes) sin tocar archivos.
+
+Por omisión, los capítulos sin número (una portada, un prólogo o una bibliografía) se omiten; `proposeChoices(book, part, { placeUnnumbered: true })` —la misma opción que emplean **Importar capítulos…** en el Sandbox y `postext join`— los coloca mediante `at`, ya sea sustituyendo al capítulo sin número que ocupe esa posición en el libro o situándolo detrás de él (`-1` lo coloca en primer lugar). Además, desde postext 1.116, cualquier capítulo nuevo cuyo número sea posterior al último del libro se inserta antes de las páginas finales. Cuando una parte reúne varios archivos, indica el número de cada capítulo en `numbers` y la posición de cada capítulo sin número en `places`. Tanto `inspectBundleJoin` como `joinBundleFiles` aceptan también una lista de partes —`{ name, files }` para un `.postext` y `{ name, markdown }` para un capítulo en Markdown—, combinadas con `gatherParts` igual que en el Sandbox y `postext join`, conservando cada recurso junto con las imágenes de su propio archivo (desde postext 1.116); al pasar `placeUnnumbered: true`, también se colocan sus capítulos sin número.
 
 ### API de bajo nivel
 

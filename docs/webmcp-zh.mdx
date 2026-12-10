@@ -442,7 +442,7 @@ await browser.close();
 
 - **从书库面板直接导出项目**：向 `sandbox_export` 传入 `format`（`pdf`、`epub` 或 `html`）以及 `book: { "kind": "project", "id": "…", "language": "en" }`，即可像点击书库列表里的 **下载为 …** 一样，在后台独立排出指定项目的整本书并导出，而不会打断屏幕上正在编辑的书（屏幕上的书会先保存并保持原样）；不传 `book` 的 `html` 导出则针对当前屏幕项目。返回结果包含文件数据、页数、导出的语言以及警告列表；`epubLayout` 可选择 EPUB 的排版模式（postext 1.81 起支持）。
 - **导入 `.postext` 工程包**：使用 `sandbox_import_book`；加上 `inspect: true` 时仅探测文件内包含哪些语言版本，不执行导入。
-- **合并另一本 `.postext` 中的章节**：从单独制作的工程包合入章节时使用 `sandbox_import_chapters`。每章都会保留原排版设定的章号（`{startAt=N}`，若未设则承接上一编号章节递推）：遇到同编号章节则替换，否则插入到对应位置。先传 `inspect: true` 可只读预检，返回每章的处理建议以及冲突资源的重命名方案（可通过 `chapters` 和 `renames` 手动调整）；导入后沿用当前本书的版面设计。
+- **导入章节**：使用 `sandbox_import_chapters`，可通过 `files` 一次导入多个单独制作的 `.postext` 工程包和 Markdown 文件。每章都会保留原排版设定的章号（`{startAt=N}`，若未设则承接上一编号章节递推；标题未注明编号的 Markdown 文件会取文件名 `03-…` 中的编号）：遇到同编号章节则替换，否则插入到对应位置。没有编号的章节则按位置放置（`at` 指定其替换或紧随其后的书中章节，从 1 开始计数；`0` 表示置于最前）：若书中存在标题相同的无编号章节则替换，否则放到文件所指的位置（自 postext 1.116 起）。先传 `inspect: true` 可只读预检，返回每章的处理建议以及冲突资源的重命名方案（可通过 `chapters` 和 `renames` 手动调整）；导入后沿用当前本书的版面设计。
 - <strong>从 InDesign 文档成书</strong>：使用 `sandbox_import_idml`。先加上 `dryRun: true` 试运行，它不会创建任何项目，而是返回一份详细的 `.idml` 解析与导入报告：建议采用的排版方式及原因、评估结论、潜在问题、所需字体清单以及仍缺失的链接图片。正式导入时用 `layout` 选择 `pages` 或 `flow`，用 `links` 补全链接图片（按 `fileName` 自动匹配）。`file` 也支持直接传入压缩成 `.zip` 的 InDesign 打包文件，包里的链接图片与字体会自动收入书中（`linksFromPackage`、`fontsFromPackage`）；如果打包文件内含多个 `.idml` 文档，可通过 `document` 指定导入哪一个（试运行返回的 `documents` 会列出全部候选）。
 - **导入 Word 书稿**：使用 `sandbox_import_word`。建议先带 `dryRun: true` 跑一遍预检：它不会修改任何内容，只返回书稿质量报告、每种 Word 样式的默认映射去向，以及预期拆出的章节与资源清单。随后根据报告微调 `mapping` 映射关系，再正式导入：
 

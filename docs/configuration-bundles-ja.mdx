@@ -480,7 +480,7 @@ Sandbox、エージェントスキル、`postext` パッケージのいずれも
 
 ### 本の一部を結合する
 
-章ごとに別々の担当者が執筆・変換・組版を行い、それぞれ独立した `.postext` ファイルとして書き出している場合でも、`joinBundleFiles` を使えば 1 冊の本に統合できます。これは `postext join` コマンドおよび Sandbox の**別の本から章を追加**機能の基盤となっている API です（postext 1.99 以降）。
+章ごとに別々の担当者が執筆・変換・組版を行い、それぞれ独立した `.postext` ファイルとして書き出している場合でも、`joinBundleFiles` を使えば 1 冊の本に統合できます。これは `postext join` コマンドおよび Sandbox の**章を読み込む**機能の基盤となっている API です（postext 1.99 以降）。
 
 ```ts
 import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle } from 'postext/bundle';
@@ -496,7 +496,9 @@ const bytes = zipBundle(Object.fromEntries(joined.files));
 
 提案された結合計画をカスタマイズしたい場合は、`choices`（取り込む章ごとに `{ action: 'add' | 'replace' | 'skip', number }`）と `renames` を指定し、多言語の本では `locale` で対象の版を選びます。整合性の取れない指定や名前の衝突があると例外が投げられるため、事前に `inspectBundleJoin` を呼んで `problems` や `badNames` を確認しておくと安全です。
 
-結合処理はマニフェスト全体を再生成するのではなく元のマニフェストに差分パッチを当てるため、結合に関与しない部分はバイト単位でそのまま維持されます。章番号は組版エンジンと同じ `chapterNumbers(chapters, config, start)` の規則で数えられます。リソースのリネームが行われるのは、受け入れ側の本が衝突した ID を引き続き使用している場合（章・デザイン枠・別リソースからの参照）のみで、フォントファミリーも本にまだ含まれていないものだけがコピーされます。ZIP ではなく独自のデータベース等に本を保存しているアプリケーションでは、`planPartJoin(book, part, choices, renames)` を呼ぶことでファイルに触れずに同じ結合計画を純粋なデータとして受け取れます。
+結合処理はマニフェスト全体を再生成するのではなく元のマニフェストに差分パッチを当てるため、結合に関与しない部分はバイト単位でそのまま維持されます。章番号は組版エンジンと同じ `chapterNumbers(chapters, config, start)` の規則で数えられます。リソースのリネームが行われるのは、受け入れ側の本が衝突した ID を引き続き使用している場合（章・デザイン枠・別リソースからの参照）のみで、フォントファミリーも本にまだ含まれていないものだけがコピーされます。ZIP ではなく独自のデータベース等に本を保存しているアプリケーションでは、`planPartJoin(book, part, choices, renames)` を呼ぶことでファイルに触れずに同じ結合計画（手順、リネームされたリソース、追加フォントを含む）を純粋なデータとして受け取れます。
+
+番号のない章（表紙、序文、参考文献など）は既定では取り込まれませんが、Sandbox の**章を読み込む**や `postext join` が利用している `proposeChoices(book, part, { placeUnnumbered: true })` では、そうした章を `at` で配置します（その位置にある番号のない既存の章を置き換えるか、その章の後ろに挿入します。`-1` は先頭を表します）。また、本の最後の章番号より大きい番号を持つ新しい章は、後付けの前に挿入されます（postext 1.116 以降）。複数のファイルから集めたパートを扱う場合は、各章の番号を `numbers`、番号のない章の位置を `places` として渡します。`inspectBundleJoin` と `joinBundleFiles` はパートの配列も直接受け取ることができ、`.postext` には `{ name, files }`、Markdown の章には `{ name, markdown }` を渡して、Sandbox や `postext join` と同じく `gatherParts` で集約します（各リソースには元のファイルに含まれる画像がそのまま伴います。postext 1.116 以降）。ここでも `placeUnnumbered: true` を指定すれば、番号のない章も配置対象に含められます。
 
 ### 低レベルAPI
 

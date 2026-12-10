@@ -6360,6 +6360,13 @@ export interface SandboxLabels {
   partImportDesignKept: string;
   partImportApply: string;
   partImportDone: string;
+  chapterImport: string;
+  partImportFrom: string;
+  partImportAddAt: string;
+  partImportWhere: string;
+  partImportAtStart: string;
+  partImportAfter: string;
+  partImportSamePlace: string;
   wordEditsDone: string;
   wordEditsFailed: string;
   wordEditsReading: string;

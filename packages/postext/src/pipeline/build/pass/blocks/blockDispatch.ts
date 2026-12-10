@@ -224,8 +224,14 @@ export function createBlockDispatch(deps: BlockDispatchDeps) {
         const fenceStart = rawBlock.sourceStart + bodyOffset;
         const fenceText = markdownBody.slice(rawBlock.sourceStart, rawBlock.sourceEnd);
         const titleAttr = /\btitle\s*=\s*(["'])/.exec(fenceText);
-        const titleSourceStart = titleAttr ? fenceStart + titleAttr.index + titleAttr[0].length : fenceStart;
-        const titleSourceEnd = titleAttr ? titleSourceStart + plan.title.length : rawBlock.sourceEnd + bodyOffset;
+        // The plan trims the title: its first letter stands after the
+        // spaces that open the value, and in the editing layout the spaces
+        // typed at its end are the title's too, a place after each (#1889).
+        const typed = rawBlock.containerAttrs?.title ?? '';
+        const opening = plan.title ? typed.length - typed.trimStart().length : 0;
+        const closing = plan.title && doc.editing ? typed.length - typed.trimEnd().length : 0;
+        const titleSourceStart = titleAttr ? fenceStart + titleAttr.index + titleAttr[0].length + opening : fenceStart;
+        const titleSourceEnd = titleAttr ? titleSourceStart + plan.title.length + closing : rawBlock.sourceEnd + bodyOffset;
         createPartPage(doc.pages[cursor.pageIndex]!, pageMetrics, resolved, {
           number: plan.number,
           title: plan.title,

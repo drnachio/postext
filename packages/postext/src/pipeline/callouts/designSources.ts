@@ -15,6 +15,7 @@ import type { VDTBlock } from '../../vdt.js';
 /** Give the design texts of `frame` the places in the source the opening
  *  marker `open` of its box records for them, moved by `bodyOffset`. */
 export function stampDesignSources(frame: VDTBlock, open: ContentBlock | undefined, bodyOffset: number): void {
+  stampBoxTitle(frame, open, bodyOffset);
   const sources = open?.designSources;
   if (!sources || !frame.designOverlay) return;
   for (const block of frame.designOverlay.blocks) {
@@ -36,5 +37,27 @@ export function stampDesignSources(frame: VDTBlock, open: ContentBlock | undefin
     block.sourceText = source.text;
     block.sourceMap = map;
     if (prefix > 0) block.sourcePrefixLen = prefix;
+  }
+}
+
+/** Give the title a box prints from its fence (`title="…"`, the text the
+ *  layout marks `attr: 'title'`) the place of the attribute's value
+ *  (#1888), as a part opener's title has: its range, and a map of its
+ *  characters when it is printed as written (a letter for a letter, its
+ *  capitals included). An escape in the value leaves the range alone. */
+function stampBoxTitle(frame: VDTBlock, open: ContentBlock | undefined, bodyOffset: number): void {
+  const at = open?.containerAttrSources?.title;
+  const value = open?.containerAttrs?.title;
+  if (!at || value === undefined || !frame.designOverlay) return;
+  const title = frame.designOverlay.blocks.find((b) => b.kind === 'text' && b.attr === 'title' && b.elementId === undefined);
+  if (!title || title.kind !== 'text') return;
+  const start = at.sourceStart + bodyOffset;
+  const end = at.sourceEnd + bodyOffset;
+  title.sourceStart = start;
+  title.sourceEnd = end;
+  if (end - start === value.length && title.sourceText?.length === value.length) {
+    title.sourceMap = Array.from({ length: value.length }, (_, i) => start + i);
+  } else {
+    delete title.sourceMap;
   }
 }

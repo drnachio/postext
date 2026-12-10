@@ -136,7 +136,7 @@ postext image my-book.postext --page 1 -o cover.png
     <tr><td><code>import-docx</code></td><td>将导出的 Word 文档中的编辑校改合并回原书；若未指定原书，则将任意 Word 文稿转换为一本新书（文件夹或 <code>.postext</code> 文件）。</td></tr>
     <tr><td><code>import-idml</code></td><td>将 InDesign IDML 文档或压缩为 zip 的 InDesign 打包文件转换为一本新书（文件夹或 <code>.postext</code> 文件）。</td></tr>
     <tr><td><code>design</code></td><td>提取一本书的完整或部分版面设计，保存为不含正文内容的独立设计 <code>.postext</code> 文件。</td></tr>
-    <tr><td><code>join</code></td><td>将另一份 <code>.postext</code> 中的章节按章号合并到当前图书中。</td></tr>
+    <tr><td><code>join</code></td><td>将其他 <code>.postext</code> 文件中的章节以及 Markdown 文件合并到当前图书中，并放置到各自对应的位置。</td></tr>
     <tr><td><code>pack</code></td><td>将图书文件夹或零散 Markdown 打包为单个 <code>.postext</code> 文件。</td></tr>
     <tr><td><code>unpack</code></td><td>将 <code>.postext</code> 文件包解包为可编辑的项目文件夹。</td></tr>
     <tr><td><code>info</code></td><td>查看图书的章节列表、语言版本、资源与字体来源，配合 <code>--pages</code> 可统计页数。</td></tr>
@@ -330,15 +330,16 @@ postext unpack my-book.postext -o my-book/
 ```bash
 postext join book/ chapter-9.postext --dry-run
 postext join book.postext part.postext
+postext join book.postext 00-dedication.md 07-dusk.md bibliography.md
 postext join book.postext part.postext --chapters "replace,add:5,skip" --rename fig-1-1=fig-5-1
 postext join book/ part.postext -o joined.postext --json
 ```
 
-自 postext 1.99 起，`join` 可将另一份 `.postext` 文件中的章节按章号合并进现有图书——非常适合整合异地排版模块、合入校对后的新版单章，或拼装多人合著书稿。并入的每一章都沿用其排版章号（一级标题带有 `{startAt=N}` 时取 `N`，否则在前一编号章基础上加一；`numbered: false` 的标题样式不参与计数）。默认情况下，若目标书中已存在相同编号的章，则直接替换原文件；否则按编号顺序插入对应位置（例如 `chapters/05-wrist-and-hand.md`）。没有编号标题的章节将被略过。
+自 postext 1.99 起，`join` 可将其他 `.postext` 文件中的章节及 Markdown 文件合并进现有图书（多文件与 Markdown 支持自 postext 1.116 起）——非常适合整合异地排版模块、合入校对后的新版单章，或拼装多人合著书稿。并入的每一章都沿用其排版章号（一级标题带有 `{startAt=N}` 时取 `N`，否则在前一编号章基础上加一；`numbered: false` 的标题样式不参与计数）。默认情况下，若目标书中已存在相同编号的章，则直接替换原文件；否则按编号顺序插入对应位置（例如 `chapters/05-wrist-and-hand.md`）；若编号大于书中最后一章，则会紧接在最后一个编号章节之后、后置部分之前插入（自 postext 1.116 起；此前会放在全书末尾）。命令支持一次传入多个文件，按文件名顺序处理并各自独立计数：标题未写明编号的 Markdown 章节会取文件名中的编号（如 `07-dusk.md`），文件名中也无编号时则顺延接在书中最后一章之后。没有编号标题的章节（如封面、献词、参考文献）会替换书中标题相同的无编号章节；若无匹配章节，则放在文件所指的位置——紧跟前一个编号章节之后，`00-….md` 置于全书最前，若无任何线索则置于末尾（自 postext 1.116 起；此前会被略过）。
 
-通过 `--chapters` 可按顺序精确指定每章的操作：`add`、`add:N`、`replace`、`replace:N` 或 `skip`。建议先运行 `--dry-run` 预演现有章号、拟执行操作与资源重命名计划而不写入磁盘（配合 `--json` 可输出结构化数据）。如果指令存在冲突（如新增已占用的章号，或替换不存在的章），命令会安全报错退出，不修改任何文件。
+通过 `--chapters` 可按 `--dry-run` 列出的顺序精确指定每章的操作：`add`、`add:N`、`replace`、`replace:N` 或 `skip`。针对无编号章节，可用 `add@K` 将其插在书中第 `K` 章之后（从 1 开始计数，`add@0` 置于最前），用 `replace@K` 替换第 `K` 章（前提是该章同样无编号）。建议先运行 `--dry-run` 预演现有章号、拟执行操作与资源重命名计划而不写入磁盘（配合 `--json` 可输出结构化数据）。如果指令存在冲突（如新增已占用的章号，或替换不存在的章），命令会安全报错退出，不修改任何文件。
 
-章节引用的资源文件会随之一并合入。若与宿主书中仍在使用的资源重名（被其他章节、设计或资源引用），系统会自动重命名（默认加后缀如 `fig-1-1-2`，或用 `--rename OLD=NEW` 自定义），并同步更新并入章节及资源中的所有引用；同路径下的文件名冲突也会自动另取空闲文件名。合并后仍沿用宿主图书的设计，仅补充宿主缺失的字体族及字体文件。默认在原地修改（文件夹仅写入受影响的文件；`.postext` 则在保留其他语言版本、封面与分页缓存的同时重新写出），传入 `-o` 可输出到新路径（`.postext` 或文件夹），传入 `--locale` 可指定合入多语言图书的哪个版本。沙盒正文面板也提供相同的操作入口（见[从另一本书添加章节](/zh/docs/sandbox-books-saving#从另一本书添加章节)）。
+章节引用的资源文件会随之一并合入。若与宿主书中仍在使用的资源重名（被其他章节、设计或资源引用），系统会自动重命名（默认加后缀如 `fig-1-1-2`，或用 `--rename OLD=NEW` 自定义），并同步更新并入章节及资源中的所有引用；同路径下的文件名冲突也会自动另取空闲文件名。合并后仍沿用宿主图书的设计，仅补充宿主缺失的字体族及字体文件。默认在原地修改（文件夹仅写入受影响的文件；`.postext` 则在保留其他语言版本、封面与分页缓存的同时重新写出），传入 `-o` 可输出到新路径（`.postext` 或文件夹），传入 `--locale` 可指定合入多语言图书的哪个版本。沙盒中通过**章节**面板本书菜单里的**导入章节**也可完成相同操作（见[从另一本书添加章节](/zh/docs/sandbox-books-saving#从另一本书添加章节)）。
 
 ### info和check
 

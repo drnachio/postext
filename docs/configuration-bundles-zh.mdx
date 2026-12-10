@@ -473,7 +473,7 @@ const config = applyDesign(otherBook.config, opened.design);
 
 ### 并入书的一部分
 
-若一本书是分章制作、分批转换或各自导出为独立 `.postext` 文件的，自 postext 1.99 起可以通过 `joinBundleFiles` 将它们重新合并为完整书籍——这也是 `postext join` 命令与沙盒中**从另一本书添加章节**功能背后的实现函数：
+若一本书是分章制作、分批转换或各自导出为独立 `.postext` 文件的，自 postext 1.99 起可以通过 `joinBundleFiles` 将它们重新合并为完整书籍——这也是 `postext join` 命令与沙盒中**导入章节**功能背后的实现函数：
 
 ```ts
 import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle } from 'postext/bundle';
@@ -490,6 +490,8 @@ const bytes = zipBundle(Object.fromEntries(joined.files));
 如需调整合并方案，可通过 `choices`（为待并入部分的每章传入 `{ action: 'add' | 'replace' | 'skip', number }`）和 `renames` 修改默认建议，并用 `locale` 指定多语言书籍中的对应版本。若传入了不可行的操作或冲突名称，合并函数会抛出异常，`inspectBundleJoin` 也会事先在 `problems` 和 `badNames` 中将它们列出。合并过程采用增量编辑清单的方式，而非整份重写，因此未触及的文件内容会逐字节保持原样。
 
 合并规则与沙盒完全一致：章节序号按 `chapterNumbers(chapters, config, start)` 统计，与排版引擎保持同步；只有当原书仍在正文中、设计里或其他资源里使用同名 ID 时，新并入的资源才会改名；字体则只补充原书尚缺的字体族。如果宿主应用自行管理书籍存储记录，还可以直接调用 `planPartJoin(book, part, choices, renames)` 获取同一份合并计划（步骤、资源改名表与新增字体），而无需直接改动任何文件。
+
+默认情况下，没有编号的章节（如封面、前言、参考文献）不会被导入；调用 `proposeChoices(book, part, { placeUnnumbered: true })`（沙盒的**导入章节**与 `postext join` 底层均使用此调用）则会借助 `at` 为这类章节安排位置——替换书中该位置的无编号章节，或插入到其后（`-1` 表示置于全书最前）。自 postext 1.116 起，编号大于书中最后一章的新章节会插在后置部分之前。由多个文件汇集而成的部分会在 `numbers` 中标明每章编号，并在 `places` 中记录每个无编号章节的位置。此外，`inspectBundleJoin` 与 `joinBundleFiles` 也支持直接传入部分列表：`.postext` 项写作 `{ name, files }`，Markdown 章节项写作 `{ name, markdown }`，由 `gatherParts` 按沙盒与 `postext join` 的规则统一汇集，且每个资源都携带原文件中的图片（自 postext 1.116 起）；传入 `placeUnnumbered: true` 即可一并放置其中的无编号章节。
 
 ### 底层API
 

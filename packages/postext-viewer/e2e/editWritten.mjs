@@ -2,7 +2,8 @@
 // letters of a chip (#1812, #1811, #1818, #1825), in The Postext Guide: a click,
 // the arrows and a letter, each at its character. And a space typed where
 // the line after a forced break begins (#1809), and a click on a page
-// that holds a comic strip (#1817).
+// that holds a comic strip (#1817). And the arrows through a box's title
+// (#1888).
 import assert from 'node:assert/strict';
 
 const frames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -261,7 +262,46 @@ async function walksWord(page, word, before, still) {
   assert.equal((await caret()).focus, before, `Left at the start of ${JSON.stringify(word)} goes to the end of the word before it`);
 }
 
+/** The arrows walk the title a box prints from its fence (#1888): Left
+ *  from the box's first letter stands after the title's last one, each
+ *  letter of the title in turn, the end of the text before the box, and
+ *  Right takes the caret back the same way. */
+async function walksBoxTitle(page, title, still) {
+  const md = await page.evaluate(() => window.e2e.md);
+  const start = md.indexOf(`title="${title}"`) + 'title="'.length;
+  const end = start + title.length;
+  const body = md.indexOf('\n', end) + 1;
+  const caret = () => page.evaluate(() => {
+    const r = document.querySelector('.pv-caret').getBoundingClientRect();
+    return { x: r.left + r.width / 2, top: r.top, focus: window.e2e.viewer.caret?.focus };
+  });
+  const press = async (key) => { await page.keyboard.press(key); await frames(page); return caret(); };
+  await page.evaluate((at) => window.e2e.viewer.revealOffset(at, { block: 'center' }), body);
+  await frames(page);
+  const at = await page.evaluate((offset) => window.e2e.clientOf(offset), body);
+  await page.mouse.click(at.x, at.y);
+  await frames(page);
+  const first = await caret();
+  assert.equal(first.focus, body, 'a click at the first letter of the box');
+  let c = await press('ArrowLeft');
+  assert.equal(c.focus, end, 'Left from the box\'s first letter stands after its title');
+  assert.ok(c.top < first.top - 2, `the caret went up into the title: ${c.top}, the box text at ${first.top}`);
+  if (still) await page.screenshot({ path: still, clip: { x: c.x - 200, y: c.top - 30, width: 300, height: 90 } });
+  for (let k = end - 1; k >= start; k--) assert.equal((c = await press('ArrowLeft')).focus, k, `Left to letter ${k - start} of the title`);
+  const before = (c = await press('ArrowLeft')).focus;
+  assert.ok(before < md.lastIndexOf(':::callout', start), `Left from the title's first letter leaves the box: ${before}`);
+  assert.equal((await press('ArrowRight')).focus, start, 'Right from the text before the box stands at the title\'s first letter');
+  for (let k = start + 1; k <= end; k++) assert.equal((await press('ArrowRight')).focus, k, `Right to letter ${k - start} of the title`);
+  assert.equal((await press('ArrowRight')).focus, body, 'Right from the title\'s end stands before the box\'s first letter');
+  assert.equal((await press('ArrowRight')).focus, body + 1);
+}
+
 export async function writtenChecks({ open, step, stills }) {
+  await step('edit (guide): the arrows walk a box\'s title, from the text before the box into the title and on into the box\'s first line, and back', async () => {
+    const page = await open(`edit.html?doc=guide&holds=${encodeURIComponent('title="Two boxes, one block"')}`);
+    await walksBoxTitle(page, 'Two boxes, one block', stills && `${stills}/edit-guide-box-title.png`);
+    await page.close();
+  });
   await step('edit (guide): in the statement, an option and a side of a pair of an exercise, the caret stands at the click; the arrows walk the words and a letter goes in there, in a word of the bank too', async () => {
     const page = await open(`edit.html?doc=guide&holds=${encodeURIComponent(':::exercise{level=1}')}`);
     await write(page, 'Which of these does the configuration decide', stills && `${stills}/edit-guide-exercise-statement.png`);

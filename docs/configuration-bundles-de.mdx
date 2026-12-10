@@ -471,7 +471,7 @@ Da Sandbox, Agenten-Skill und das Paket `postext` exakt dasselbe `.postext`-Form
 
 ### Einen Teil des Buches anfügen
 
-Wenn Kapitel getrennt verfasst, konvertiert oder gesetzt und als eigene `.postext`-Pakete exportiert wurden, fügt `joinBundleFiles` einen Buchteil wieder nahtlos an das Hauptbuch an – dieselbe Engine hinter `postext join` und **Kapitel aus einem anderen Buch hinzufügen** in der Sandbox (seit postext 1.99):
+Wenn Kapitel getrennt verfasst, konvertiert oder gesetzt und als eigene `.postext`-Pakete exportiert wurden, fügt `joinBundleFiles` einen Buchteil wieder nahtlos an das Hauptbuch an – dieselbe Funktion hinter `postext join` und **Kapitel importieren…** in der Sandbox (seit postext 1.99):
 
 ```ts
 import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle } from 'postext/bundle';
@@ -487,7 +487,9 @@ const bytes = zipBundle(Object.fromEntries(joined.files));
 
 Mit `choices` (ein `{ action: 'add' | 'replace' | 'skip', number }` pro hinzukommendem Kapitel) und `renames` passen Sie den Vorschlag an, und `locale` adressiert eine bestimmte Ausgabe eines mehrsprachigen Buchs. Unpassende Entscheidungen oder Namenskonflikte werfen einen Fehler; `inspectBundleJoin` weist vorab über `problems` und `badNames` darauf hin.
 
-Beim Zusammenführen wird das Buchmanifest gezielt gepatcht statt neu generiert – unberührte Bereiche bleiben Byte für Byte identisch. Kapitel erhalten ihre Nummern exakt wie in der Engine über `chapterNumbers(chapters, config, start)`. Ressourcen werden nur dann umbenannt, wenn das bestehende Buch dieselbe ID noch verwendet (in einem Kapitel, in der Gestaltung oder in einer anderen Ressource), und nur fehlende Schriftfamilien werden übernommen. Hosts, die Bücher außerhalb von ZIP-Archiven in eigenen Datensätzen verwalten, berechnen denselben Zusammenführungsplan als reine Datenstruktur mit `planPartJoin(book, part, choices, renames)`, ohne eine einzige Datei anzufassen.
+Beim Zusammenführen wird das Buchmanifest gezielt gepatcht statt neu generiert – unberührte Bereiche bleiben Byte für Byte identisch. Es gelten dieselben Regeln wie in der Sandbox: Kapitel erhalten ihre Nummern exakt wie in der Engine über `chapterNumbers(chapters, config, start)`, Ressourcen werden nur umbenannt, wenn das bestehende Buch dieselbe ID noch verwendet (in einem Kapitel, im Design oder in einer anderen Ressource), und nur fehlende Schriftfamilien werden übernommen. Hosts, die Bücher außerhalb von ZIP-Archiven in eigenen Datensätzen verwalten, berechnen denselben Zusammenführungsplan – die Schritte, die umbenannten Ressourcen und die Schriften – als reine Datenstruktur mit `planPartJoin(book, part, choices, renames)`, ohne eine einzige Datei anzufassen.
+
+Unnummerierte Kapitel (etwa ein Umschlag, ein Vorwort oder ein Literaturverzeichnis) bleiben standardmäßig außen vor; `proposeChoices(book, part, { placeUnnumbered: true })`, wie es **Kapitel importieren…** in der Sandbox und `postext join` nutzen, ordnet sie über `at` ein – anstelle des unnummerierten Kapitels an dieser Position oder dahinter (`-1` stellt es an den Anfang). Ein neues Kapitel mit einer Nummer hinter dem letzten Kapitel des Buchs landet vor dem Anhang (seit postext 1.116). Ein aus mehreren Dateien gesammelter Teil trägt die Nummer jedes Kapitels in `numbers` und die Position jedes unnummerierten Kapitels in `places`. `inspectBundleJoin` und `joinBundleFiles` akzeptieren zudem eine Liste mehrerer Teile – `{ name, files }` für eine `.postext`-Datei und `{ name, markdown }` für ein Markdown-Kapitel –, gesammelt über `gatherParts` genau wie in der Sandbox und bei `postext join`, wobei jede Ressource die Bilder ihrer eigenen Datei mitbringt (seit postext 1.116); `placeUnnumbered: true` ordnet dabei auch deren unnummerierte Kapitel ein.
 
 ### API der unteren Ebene
 

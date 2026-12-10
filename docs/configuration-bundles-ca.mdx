@@ -479,7 +479,7 @@ Com que el Sandbox, l'skill per a agents i la biblioteca `postext` comparteixen 
 
 ### Unir una part del llibre
 
-Quan produeixes un llibre per parts —capítols convertits o maquetats per separat i exportats cadascun com el seu propi `.postext`—, els pots fusionar en un únic paquet amb `joinBundleFiles`, la mateixa funció que impulsa `postext join` i l'acció **Afegeix capítols d'un altre llibre** del Sandbox (des de postext 1.99):
+Quan produeixes un llibre per parts —capítols convertits o maquetats per separat i exportats cadascun com el seu propi `.postext`—, els pots fusionar en un únic paquet amb `joinBundleFiles`, la mateixa funció que impulsa `postext join` i l'acció **Importa capítols…** del Sandbox (des de postext 1.99):
 
 ```ts
 import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle } from 'postext/bundle';
@@ -496,6 +496,8 @@ const bytes = zipBundle(Object.fromEntries(joined.files));
 Pots personalitzar la fusió amb `choices` (un `{ action: 'add' | 'replace' | 'skip', number }` per a cada capítol de la part), `renames` (per resoldre col·lisions d'identificadors de recursos) i `locale` (per seleccionar l'edició en paquets multilingües). Les decisions o noms incoherents llancen una excepció; `inspectBundleJoin` permet detectar-los prèviament a `problems` i `badNames`.
 
 La unió edita el manifest del llibre en lloc de regenerar-lo des de zero: tot allò que no es toca es conserva intacte, byte a byte, seguint exactament les regles del Sandbox. Els capítols es numeren amb `chapterNumbers(chapters, config, start)` igual que a la maquetació; un recurs només es reanomena si el llibre continua usant aquell `id` (en un capítol, al disseny o en un altre recurs); i només s'importen les famílies tipogràfiques que falten al llibre. Si el teu amfitrió emmagatzema els llibres en registres propis en comptes de fitxers ZIP, `planPartJoin(book, part, choices, renames)` et calcula el mateix pla en memòria —passos, recursos reanomenats i fonts— sense tocar cap fitxer.
+
+Per defecte, els capítols sense número (una portada, un pròleg o una bibliografia) queden exclosos; `proposeChoices(book, part, { placeUnnumbered: true })` —que fan servir **Importa capítols…** al Sandbox i `postext join`— els col·loca mitjançant `at`, substituint el capítol sense número del llibre en aquella posició o inserint-los tot seguit (`-1` el situa el primer). Un capítol nou amb un número posterior a l'últim del llibre es col·loca abans de les pàgines finals (des de postext 1.116). Quan una part reuneix diversos fitxers, indica el número de cada capítol a `numbers` i la ubicació de cada capítol sense número a `places`. A més, tant `inspectBundleJoin` com `joinBundleFiles` accepten una llista de parts —`{ name, files }` per a un `.postext` i `{ name, markdown }` per a un capítol en Markdown— reunides amb `gatherParts` igual que al Sandbox i a `postext join`, mantenint cada recurs amb les imatges del seu propi fitxer (des de postext 1.116); passar-hi `placeUnnumbered: true` col·loca també els capítols sense número.
 
 ### API de baix nivell
 

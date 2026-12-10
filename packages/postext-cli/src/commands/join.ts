@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
-import { inspectBundleJoin, joinBundleFiles, openBundleZip, zipBundle, type BundleJoinInspection, type PartChoice, type PartProblem } from 'postext/bundle';
+import { basename, join } from 'node:path';
+import { inspectBundleJoin, isMarkdownFileName, joinBundleFiles, openBundleZip, zipBundle, type BundleJoinInspection, type BundleJoinPart, type PartChoice, type PartProblem } from 'postext/bundle';
 import { CliError, UsageError } from '../args';
 import type { CommandContext } from '../context';
 import { isProjectOnlyFile, readTree } from '../input';
@@ -24,16 +24,34 @@ function readBook(path: string, what: string): { files: Map<string, Uint8Array>;
   }
 }
 
-/** `--chapters "replace,add:5,skip"`: one entry per chapter of the part,
- *  in its order; a number after the action moves the chapter there. */
-export function parseJoinChapters(spec: string, own: readonly (number | null)[]): PartChoice[] {
+/** A part to join: a `.postext`, a book folder or a Markdown chapter. */
+function readPart(path: string): BundleJoinPart {
+  const name = basename(path);
+  if (isMarkdownFileName(path) && existsSync(path) && !statSync(path).isDirectory()) return { name, markdown: new Uint8Array(readFileSync(path)) };
+  return { name, files: readBook(path, 'part').files };
+}
+
+const CHOICES = 'add, add:N, replace, replace:N, add@K, replace@K or skip';
+
+/** `--chapters "replace,add:5,add@0,skip"`: one entry per chapter of the
+ *  part, in its order. A number after `:` moves a numbered chapter there;
+ *  `@K` places a chapter with no number by position: after the book's
+ *  chapter K (counted from 1; `add@0` first), or in place of it. Left
+ *  without either, a chapter with no number goes where `proposed` says. */
+export function parseJoinChapters(spec: string, own: readonly (number | null)[], proposed: readonly PartChoice[] = []): PartChoice[] {
   const entries = spec.split(',').map((s) => s.trim());
-  if (entries.length !== own.length) throw new UsageError(`--chapters needs one entry per chapter of the part (it has ${own.length}): add, add:N, replace, replace:N or skip`);
+  if (entries.length !== own.length) throw new UsageError(`--chapters needs one entry per chapter of the part (it has ${own.length}): ${CHOICES}`);
   return entries.map((entry, i) => {
-    const m = /^(add|replace|skip)(?::(\d+))?$/.exec(entry);
-    if (!m) throw new UsageError(`--chapters: "${entry}" is not add, add:N, replace, replace:N or skip`);
+    const m = /^(add|replace|skip)(?::(\d+)|@(\d+))?$/.exec(entry);
+    if (!m) throw new UsageError(`--chapters: "${entry}" is not ${CHOICES}`);
+    const action = m[1] as PartChoice['action'];
+    if (m[3] !== undefined) {
+      if (own[i] !== null) throw new UsageError(`--chapters: "${entry}": chapter ${i + 1} of the part has a number; place it with ${action}:N`);
+      return { action, number: proposed[i]?.number ?? 1, at: Number(m[3]) - 1 };
+    }
+    if (m[2] === undefined && own[i] === null && proposed[i]?.at !== undefined) return { action, number: proposed[i]!.number, at: proposed[i]!.at! };
     const number = m[2] !== undefined ? Number(m[2]) : own[i] ?? 0;
-    return { action: m[1] as PartChoice['action'], number };
+    return { action, number };
   });
 }
 
@@ -53,37 +71,43 @@ const PROBLEMS: Record<PartProblem, string> = {
   sameNumber: 'the number is taken (by the book or another chapter of the part): replace that chapter, or choose another number',
   badNumber: 'the number must be 1 or more',
   unnumbered: 'it has no numbered heading, so the chapters after the one it replaces would lose a number: add it instead',
+  samePlace: 'another chapter of the part takes the place of that chapter',
 };
 
 function printPlan(seen: BundleJoinInspection, info: (line: string) => void): void {
   info(style.bold('Book') + style.dim(` (${seen.locale})`));
   for (const c of seen.book) info(`  ${c.number === null ? style.dim(' –') : String(c.number).padStart(2)}  ${c.title}  ${style.dim(c.file)}`);
   info(style.bold('Part'));
+  const several = new Set(seen.sources ?? []).size > 1;
   seen.part.forEach((c, i) => {
     const choice = seen.choices[i]!;
     const at = seen.replaces[i]!;
+    const placed = c.number === null && choice.at !== undefined;
     const what = choice.action === 'skip' ? style.dim('left out')
-      : choice.action === 'replace' ? `replaces ${at >= 0 ? `"${seen.book[at]!.title}"` : `chapter ${choice.number}`}`
-        : `added as chapter ${choice.number}`;
-    info(`  ${c.number === null ? style.dim(' –') : String(c.number).padStart(2)}  ${c.title}: ${what}`);
+      : choice.action === 'replace' ? `replaces ${at >= 0 && at < seen.book.length ? `"${seen.book[at]!.title}"` : `chapter ${choice.number}`}`
+        : !placed ? `added as chapter ${choice.number}`
+          : choice.at! < 0 ? 'added first' : `added after "${seen.book[choice.at!]?.title ?? choice.at! + 1}"`;
+    info(`  ${c.number === null ? style.dim(' –') : String(c.number).padStart(2)}  ${c.title}: ${what}${several ? style.dim(`  ${seen.sources![i]}`) : ''}`);
   });
   for (const c of seen.clashes) info(`  ${style.yellow('rename')} ${c.id} → ${c.rename} ${style.dim('(the book keeps using its own)')}`);
 }
 
-/** `postext join <book> <part>`: the chapters of another book (a part of
- *  this one made apart) joined to it, each at its number (#1727). */
+/** `postext join <book> <part>…`: the chapters of other books (a part of
+ *  this one made apart) and Markdown chapters joined to it, each at its
+ *  number or, with none, in its place (#1727, #1923). */
 export default async function joinCommand(ctx: CommandContext): Promise<void> {
   const { opts, reporter, inputs } = ctx;
-  if (inputs.length !== 2) throw new UsageError('Give the book (folder or .postext) and the .postext whose chapters join it');
-  const [bookPath, partPath] = inputs as [string, string];
+  if (inputs.length < 2) throw new UsageError('Give the book (folder or .postext) and the files whose chapters join it (.postext books, book folders, Markdown chapters)');
+  const [bookPath, ...partPaths] = inputs as [string, ...string[]];
   const book = readBook(bookPath, 'book');
-  const part = readBook(partPath, 'part');
+  const part = partPaths.map(readPart);
   const locale = opts.string('locale');
   const renames = parseJoinRenames(opts.list('rename'));
-  const proposed = await inspectBundleJoin(book.files, part.files, { ...(locale ? { locale } : {}) });
+  const proposed = await inspectBundleJoin(book.files, part, { ...(locale ? { locale } : {}), placeUnnumbered: true });
   const spec = opts.string('chapters');
-  const choices = spec ? parseJoinChapters(spec, proposed.part.map((c) => c.number)) : proposed.choices;
-  const seen = await inspectBundleJoin(book.files, part.files, { ...(locale ? { locale } : {}), choices, renames });
+  const choices = spec ? parseJoinChapters(spec, proposed.part.map((c) => c.number), proposed.choices) : proposed.choices;
+  const seen = await inspectBundleJoin(book.files, part, { ...(locale ? { locale } : {}), choices, renames });
+  if (proposed.sources) seen.sources = proposed.sources;
   seen.clashes = seen.clashes.map((c) => ({ id: c.id, rename: renames[c.id] ?? c.rename }));
   reporter.data.join = seen;
   printPlan(seen, (line) => reporter.info(line));
@@ -98,7 +122,7 @@ export default async function joinCommand(ctx: CommandContext): Promise<void> {
     return;
   }
 
-  const joined = await joinBundleFiles(book.files, part.files, { ...(locale ? { locale } : {}), choices, renames });
+  const joined = await joinBundleFiles(book.files, part, { ...(locale ? { locale } : {}), choices, renames });
   reporter.data.added = joined.added;
   reporter.data.replaced = joined.replaced;
   reporter.data.resources = joined.resources;
