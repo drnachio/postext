@@ -23,7 +23,7 @@ on:
       - packages/postext-cli/src/**
       - packages/postext-cli/scripts/vdtHash.ts
       - packages/postext-cli/scripts/build-bin.ts
-      - packages/postext-pdf/src/harfbuzz.ts
+      - packages/postext/src/shaping/**
       - packages/postext/src/measure/**
       - pnpm-lock.yaml
   pull_request:
@@ -34,7 +34,7 @@ on:
       - packages/postext-cli/src/**
       - packages/postext-cli/scripts/vdtHash.ts
       - packages/postext-cli/scripts/build-bin.ts
-      - packages/postext-pdf/src/harfbuzz.ts
+      - packages/postext/src/shaping/**
       - packages/postext/src/measure/**
       - pnpm-lock.yaml
   workflow_dispatch:
