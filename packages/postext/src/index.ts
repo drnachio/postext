@@ -1,3 +1,4 @@
+export { POSTEXT_VERSION } from './version.js';
 export { createLayout } from './createLayout.js';
 export { registerCodeHighlighter, highlightCode, builtinCodeLanguage } from './code/highlight.js';
 export { fencedCodeLines } from './parse/codeFence.js';

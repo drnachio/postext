@@ -74,10 +74,6 @@ function importMap(pkg, dir) {
       for (const key of Object.keys(moduleExports(manifests[name]))) {
         imports[name + key.slice(1)] = at + key.slice(1);
       }
-      // JSR serves no package.json: a package that reads the engine's
-      // version from it gets a copy holding the version it is published
-      // against (written beside its deno.json).
-      if (name === 'postext') imports['postext/package.json'] = './postext-package.json';
     } else {
       // A specifier takes no `>=`, which is how the peers state their floor,
       // and JSR refuses `*`: the major version the repository tests with.
@@ -148,9 +144,6 @@ try {
     const bytes = prepareAll(to);
     console.log(`${jsrName}@${pkg.version}: ${(bytes / 1e6).toFixed(1)} MB`);
     if (bytes >= MAX_BYTES) throw new Error(`${jsrName} is past JSR's 20 MB: ask quotas@jsr.io for more`);
-    if (pkg.dependencies?.postext || pkg.peerDependencies?.postext) {
-      writeFileSync(join(to, 'postext-package.json'), JSON.stringify({ version: manifests.postext.version }) + '\n');
-    }
     writeFileSync(join(to, 'deno.json'), JSON.stringify({
       name: jsrName,
       version: pkg.version,
