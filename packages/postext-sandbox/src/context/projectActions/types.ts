@@ -62,8 +62,10 @@ export interface ProjectActions {
   importBundle: (file: File) => Promise<string>;
   /** Import a bundle's bytes as a new project and open it. `origin` marks
    *  a book opened from a host link (see `ProjectRecord.origin`); `locale`
-   *  picks the language of a bundle in several (the viewer's otherwise). */
-  importBundleBytes: (bytes: ArrayBuffer | Uint8Array, fileName: string, opts?: { origin?: string; locale?: string }) => Promise<string>;
+   *  picks the language of a bundle in several (the viewer's otherwise).
+   *  `onWarning` hears what the reader set aside or repaired (a file it
+   *  could not find, two resources under one id, #1931), once each. */
+  importBundleBytes: (bytes: ArrayBuffer | Uint8Array, fileName: string, opts?: { origin?: string; locale?: string; onWarning?: (message: string) => void }) => Promise<string>;
   /** Open another edition of a project that keeps several (#903), the one
    *  on screen going aside. Opens the project too when it is not the one
    *  on screen. */

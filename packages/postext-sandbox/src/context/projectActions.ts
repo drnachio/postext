@@ -251,6 +251,11 @@ export function createProjectActions(deps: ProjectActionDeps): ProjectActions {
       const s = deps.getState();
       const id = generateProjectId();
       const opened = openBundleZip(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
+      // Each edition is read on its own: a note they share is said once.
+      const said = new Set<string>();
+      const onWarning = opts.onWarning
+        ? (message: string) => { if (!said.has(message)) { said.add(message); opts.onWarning!(message); } }
+        : undefined;
       const manifestId = (opened.manifest as { id?: unknown } | null)?.id;
       const summaryId = typeof manifestId === 'string' ? manifestId : slugify(fileName) || 'project';
       const readEdition = (locale: string): Promise<LoadedPreset> => parseBundle(opened.manifest, opened.readFile, {
@@ -259,6 +264,7 @@ export function createProjectActions(deps: ProjectActionDeps): ProjectActions {
         ids: { blob: (f) => projectFileId(id, f), font: (f) => projectFontFileId(id, f) },
         chapterIds: generateChapterId,
         untitledChapter: (n) => deps.labels().chapterUntitled.replace('__n__', String(n)),
+        ...(onWarning ? { onWarning } : {}),
       });
       // The content locale picked on import (a bundle in several
       // languages), else the viewer's: a bundle in one language is read

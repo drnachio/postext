@@ -1,6 +1,8 @@
 import { type PostextConfig, type VDTDocument, type Resource, type SvgFontFaceReport, extractFrontmatter, type OutputTransform, resolveContrastConfig, contrastDocument, resolvePrintConfig, resolvePdfGenerationConfig, preflightDocument, authoredSpotColors, placedInkProblems, spotsThroughInkTable, type ResolvedSpotColor } from 'postext';
 import type { Warning, ContrastCheck, PreflightCheck, WarningPayload } from './types.js';
 import type { PdfFontCheck } from '../controls/fonts/pdfFontWarnings.js';
+import type { EmbeddedPicture } from '../controls/media/svgPictures.js';
+import { overResolvedPictureWarnings } from './compute/overResolved.js';
 import type { PreflightInputs } from '../print/preflightInputs.js';
 import { contrastMediaFor, documentContrastPairs } from '../contrast/contrastStore.js';
 import type { ComposedBook } from '../book/types.js';
@@ -29,6 +31,10 @@ export function computeWarnings(params: {
    *  id (see `svgFontIssues`). Surfaces `svgFontUnavailable` and
    *  `svgFontsTooLarge` (#630). */
   svgFontIssues?: ReadonlyMap<string, readonly SvgFontFaceReport[]>;
+  /** The photos each SVG picture embeds, by file id (see
+   *  `svgPictureSurveys`). With the bitmaps' own pixels, surfaces
+   *  `pictureOverResolved` (#1931). */
+  svgPictures?: ReadonlyMap<string, readonly EmbeddedPicture[]>;
   /** The composed book `markdown` came from. When given, every located
    *  warning also carries its chapter and chapter-local line/offsets. */
   book?: ComposedBook;
@@ -48,11 +54,14 @@ export function computeWarnings(params: {
    *  preflight runs. */
   preflight?: PreflightInputs;
 }): Warning[] {
-  const { markdown, config, doc, resources = [], storageUnavailable = false, unavailableImages, svgFontIssues, book, bookContent, chapterTitles, pdfFontChecks = [], pdfFontChecksStale = false, preflight } = params;
+  const { markdown, config, doc, resources = [], storageUnavailable = false, unavailableImages, svgFontIssues, svgPictures, book, bookContent, chapterTitles, pdfFontChecks = [], pdfFontChecksStale = false, preflight } = params;
   const warnings = computeDocumentWarnings({ markdown, config, doc, resources, storageUnavailable, unavailableImages, svgFontIssues, bookMetadata: book?.metadata, bookContent });
-  warnings.push(...pdfFontWarnings(pdfFontChecks, pdfFontChecksStale));
+  // A picture the previews could not read either is listed once.
+  const listed = new Set(warnings.map((w) => w.id));
+  warnings.push(...pdfFontWarnings(pdfFontChecks, pdfFontChecksStale).filter((w) => !listed.has(w.id)));
   if (preflight && doc) warnings.push(...collectPreflightWarnings(doc, config, resources, preflight));
   if (doc) warnings.push(...collectContrastWarnings(doc, config, preflight?.transform));
+  if (doc) warnings.push(...overResolvedPictureWarnings(doc, resolvePrintConfig(config.print).preflight.minImageResolution, svgPictures));
   if (!book) return warnings;
   return attributeToChapters(warnings, book, chapterTitles);
 }
@@ -190,12 +199,25 @@ export function collectPreflightWarnings(doc: VDTDocument, config: PostextConfig
 }
 
 /** The Checks-panel entries of the last PDF's font warnings, one per face
- *  and kind. They point at no place in the text. `stale`: the book has
- *  changed since that PDF, and each entry says so. */
+ *  and kind, and of the pictures it drew as placeholders, one per
+ *  resource (with the id the previews' own `missingImage` takes, so that
+ *  a picture both failed shows once). They point at no place in the text.
+ *  `stale`: the book has changed since that PDF, and each font entry says
+ *  so. */
 export function pdfFontWarnings(checks: readonly PdfFontCheck[], stale = false): Warning[] {
   const out: Warning[] = [];
   const seen = new Set<string>();
   for (const check of checks) {
+    if (check.kind === 'missingImage') {
+      // A callout icon or a design picture names no resource: its file
+      // stands in for it.
+      const resourceId = check.resourceId ?? check.fileId;
+      const id = `resource-missing-image-${resourceId}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push({ id, payload: { kind: 'missingImage', resourceId, fileId: check.fileId } });
+      continue;
+    }
     const id = `pdf-${check.kind}-${check.family}-${check.weight}-${check.style}`;
     if (seen.has(id)) continue;
     seen.add(id);

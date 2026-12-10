@@ -36,6 +36,7 @@ export function warningCategory(kind: WarningPayload['kind']): WarningCategory {
     case 'duplicateResourceId':
     case 'danglingTypeRef':
     case 'bitmapTooSmall':
+    case 'pictureOverResolved':
     case 'floatShrunk':
     case 'floatCropped':
     case 'floatPinMissed':

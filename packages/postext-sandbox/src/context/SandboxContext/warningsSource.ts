@@ -13,6 +13,7 @@ import { publishContrast } from '../../contrast/contrastStore.js';
 import { computeWarnings } from '../../warnings/compute.js';
 import { hasIndexedDB } from '../../storage/blobStore.js';
 import { unavailableResourceImages, svgFontIssues, onUnavailableResourceImagesChange, onSvgFontReportsChange } from '../../controls/media/resourceImages.js';
+import { onSvgPicturesChange, svgPictureSurveys } from '../../controls/media/svgPictures.js';
 import { createBookPlanner } from '../../book/pagination.js';
 import { planContent } from '../../book/jumps.js';
 import { WARNINGS_DEBOUNCE_MS } from './timings.js';
@@ -69,6 +70,7 @@ export function useWarningsSource(deps: UseWarningsSourceDeps) {
       storageUnavailable: !hasIndexedDB(),
       unavailableImages: unavailableResourceImages(),
       svgFontIssues: svgFontIssues(),
+      svgPictures: svgPictureSurveys(),
       book,
       // The book's outline and citations, as the chapter's build has them:
       // a reference into another chapter is not unknown (#1300).
@@ -139,11 +141,13 @@ export function useWarningsSource(deps: UseWarningsSourceDeps) {
     };
     const offImages = onUnavailableResourceImagesChange(refresh);
     const offSvgFonts = onSvgFontReportsChange(refresh);
+    const offSvgPictures = onSvgPicturesChange(refresh);
     const offPdf = onPdfFontChecksChange(refresh);
     const offPreflight = onPreflightInputsChange(refresh);
     return () => {
       offImages();
       offSvgFonts();
+      offSvgPictures();
       offPdf();
       offPreflight();
       clearTimeout(timer);

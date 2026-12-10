@@ -161,3 +161,33 @@ describe('pictures decoded in a worker (#1548)', () => {
     expect(registered).toEqual([]);
   });
 });
+
+describe('the order pictures decode in (#1933)', () => {
+  it('decodes the best-ranked first, asks the ranking afresh before each, and says when each lands', async () => {
+    const ids = ['a', 'b', 'c', 'd'];
+    for (const id of ids) blobs.set(id, { contentType: 'image/svg+xml', bytes: enc(RAW) });
+    // `d` is on screen from the start; `c` comes into view once one landed.
+    const wanted = new Set(['d']);
+    const landed: string[] = [];
+    let asked = 0;
+    await ensureResourceImages(ids.map((id) => resource(id, 'svg')), null, { inlineFonts: false }, {
+      ranking: () => {
+        asked++;
+        return (r) => (wanted.has(r.id) ? 0 : 1);
+      },
+      onImage: (r) => {
+        landed.push(r.id);
+        wanted.add('c');
+      },
+    });
+    expect(landed).toEqual(['d', 'c', 'a', 'b']);
+    expect(registered.map((r) => r.fileId)).toEqual(['d', 'c', 'a', 'b']);
+    expect(asked).toBe(4);
+  });
+
+  it('keeps the list order with no ranking', async () => {
+    for (const id of ['x', 'y']) blobs.set(id, { contentType: 'image/svg+xml', bytes: enc(RAW) });
+    await ensureResourceImages([resource('x', 'svg'), resource('y', 'svg')], null, { inlineFonts: false });
+    expect(registered.map((r) => r.fileId)).toEqual(['x', 'y']);
+  });
+});

@@ -1058,6 +1058,30 @@ describe('PDF font warnings (#196)', () => {
     ]);
     expect(pdf.every((w) => w.sourceStart === undefined)).toBe(true);
   });
+
+  // #1931: a whole book too heavy for the browser lost figures in its PDF,
+  // which reported them while the Sandbox dropped the report.
+  it('lists the pictures the last PDF drew as placeholders, once each and once with the previews', () => {
+    const photo = { id: 'photo', typeId: 'figure', kind: 'bitmap', bitmap: { fileId: 'file-photo', width: 10, height: 10 } } as Resource;
+    const pdfFontChecks = [
+      { kind: 'missingImage' as const, fileId: 'file-photo', resourceId: 'photo', pageIndex: 3 },
+      { kind: 'missingImage' as const, fileId: 'file-photo', resourceId: 'photo', pageIndex: 7, documentIndex: 1 },
+      { kind: 'missingImage' as const, fileId: 'file-icon', pageIndex: 2 },
+    ];
+    const md = 'Look :ref{id="photo"}.';
+    const missing = (w: ReturnType<typeof computeWarnings>) => w.filter((x) => x.payload.kind === 'missingImage');
+    const fromPdf = missing(computeWarnings({ markdown: md, config: {}, doc: null, resources: [photo], pdfFontChecks }));
+    expect(fromPdf.map((w) => w.payload)).toEqual([
+      { kind: 'missingImage', resourceId: 'photo', fileId: 'file-photo' },
+      { kind: 'missingImage', resourceId: 'file-icon', fileId: 'file-icon' },
+    ]);
+    expect(warningCategory('missingImage')).toBe('figures');
+    // The previews failed it too: their entry (which points at the
+    // reference) is the one listed.
+    const both = missing(computeWarnings({ markdown: md, config: {}, doc: null, resources: [photo], unavailableImages: new Set(['file-photo']), pdfFontChecks }));
+    expect(both.map((w) => w.id)).toEqual(['resource-missing-image-photo', 'resource-missing-image-file-icon']);
+    expect(md.slice(both[0]!.sourceStart, both[0]!.sourceEnd)).toBe(':ref{id="photo"}');
+  });
 });
 
 describe('comic page warnings (#570)', () => {

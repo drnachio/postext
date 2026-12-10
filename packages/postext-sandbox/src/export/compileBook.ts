@@ -163,7 +163,9 @@ export async function compileBook(request: CompileRequest, host: CompileHost): P
         onWarning,
         onProgress: (p) => { if (p.phase === 'pages') host.onProgress({ phase: 'documents', done: p.pages, total: p.totalPages }); },
       });
-      const warnings = fontChecks.map((w) => w.message.replace(/^postext-pdf: /, ''));
+      const warnings = fontChecks.map((w) => (w.kind === 'missingImage'
+        ? `picture ${w.resourceId ?? w.fileId} could not be read or embedded: the PDF shows a placeholder in its place`
+        : w.message.replace(/^postext-pdf: /, '')));
       return { ...base, bytes, fileName: `${compiledBaseName(title)}.pdf`, mime: 'application/pdf', warnings, fontChecks };
     }
 

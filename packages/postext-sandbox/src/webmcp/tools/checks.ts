@@ -9,6 +9,7 @@ import { composeBookMemo } from '../../book/compose.js';
 import { planContent } from '../../book/jumps.js';
 import { pdfFontChecksFor } from '../../controls/fonts/pdfFontWarnings.js';
 import { svgFontIssues, unavailableResourceImages } from '../../controls/media/resourceImages.js';
+import { svgPictureSurveys } from '../../controls/media/svgPictures.js';
 import { onPreflightInputsChange, preflightInputs, type PreflightInputs } from '../../print/preflightInputs.js';
 import { detailFor, titleFor } from '../../sidebar/WarningsPanel.js';
 import { hasIndexedDB } from '../../storage/blobStore.js';
@@ -97,6 +98,7 @@ export function checkTools(host: SandboxToolHost): WebMcpTool[] {
           storageUnavailable: !hasIndexedDB(),
           unavailableImages: unavailableResourceImages(),
           svgFontIssues: svgFontIssues(),
+          svgPictures: svgPictureSurveys(),
           book,
           ...(chapterPlan ? { bookContent: planContent(chapterPlan) } : {}),
           chapterTitles: new Map(state.chapters.map((c) => [c.id, c.title])),

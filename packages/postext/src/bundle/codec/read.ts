@@ -9,6 +9,7 @@ import type { TraceContourOptions } from '../../contour/index.js';
 import type { BundleIdScheme, BundleImageSize, BundleManifest, BundleChapter, BundleBlob, BundleFontFile, BundleStart, BundleFileReader, BundleResourceSpec } from '../types.js';
 import { traceBundleContours } from './plan.js';
 import { printRasterFormat } from '../../raster/index.js';
+import { uniqueResourceSpecs, uniqueResourceTypes } from './uniqueIds.js';
 
 /** The configuration a bundle's own `config` is laid over: the default
  *  colour palette plus the built-in resource types localised to `locale`
@@ -170,7 +171,7 @@ export async function readBundle(
   // alt texts merged by id, config keys replaced wholesale.
   const overrides = pickLocaleOverrides(manifest, locale);
   const wordingById = new Map((overrides?.resources ?? []).map((r) => [r.id, r]));
-  const localizedSpecs: BundleResourceSpec[] = (manifest.resources ?? []).map((spec) => {
+  const localizedSpecs: BundleResourceSpec[] = uniqueResourceSpecs((manifest.resources ?? []).map((spec) => {
     const wording = wordingById.get(spec.id);
     if (!wording) return spec;
     const merged: BundleResourceSpec = { ...spec, ...wording, id: spec.id };
@@ -184,7 +185,7 @@ export async function readBundle(
       if (wording.fileResolution === undefined) delete merged.fileResolution;
     }
     return merged;
-  });
+  }), onWarning);
 
   // The file's own resolution, when the pictures are laid out by it.
   const localeLayout = (overrides?.config as Partial<PostextConfig> | undefined)?.layout;
@@ -336,12 +337,16 @@ export async function readBundle(
   const baseConfig = migrateBundleConfig(readerBase, [manifest.config ?? {}, overrides?.config ?? {}], manifest.configVersion, migrateOptions);
   const customFonts = [...(manifest.config?.customFonts ?? []), ...families];
   let config = customFonts.length > 0 ? { ...baseConfig, customFonts } : baseConfig;
+  // Resource types given twice keep the first (#1931); the general layer
+  // below is read the same way, without saying it twice.
+  if (config.resourceTypes) config = { ...config, resourceTypes: uniqueResourceTypes(config.resourceTypes, onWarning) };
   // A book in several languages: its general settings, the shared layer
   // alone, read the same way (#1209).
   let sharedConfig: PostextConfig | undefined;
   if (manifest.localized && Object.keys(manifest.localized).length > 0) {
     const shared = overrides?.config ? migrateBundleConfig(readerBase, [manifest.config ?? {}], manifest.configVersion, migrateOptions) : baseConfig;
     sharedConfig = customFonts.length > 0 ? { ...shared, customFonts } : shared;
+    if (sharedConfig.resourceTypes) sharedConfig = { ...sharedConfig, resourceTypes: uniqueResourceTypes(sharedConfig.resourceTypes) };
   }
   // An uploaded output profile (`print.customProfile`), named by its path in
   // the bundle.
