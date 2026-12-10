@@ -3,14 +3,16 @@
 // its canvas what it has no file for.
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import { readFileSync } from 'node:fs';
+// @ts-expect-error -- a Node built-in: the package compiles without @types/node.
+import { readFileSync as readFile } from 'node:fs';
 import { forgetFontFiles, keepFontFiles, measureMode, measuredByCanvas, setMeasureMode } from '../../worker/fontFiles.js';
 import { hasMeasuredFaces, noteMeasuredFace } from '../../shaping/index.js';
 
+const readFileSync = readFile as (path: URL) => Uint8Array;
 const fontFile = (name: string) => new Uint8Array(readFileSync(new URL(`../../../../postext-cli/fonts/${name}`, import.meta.url)));
 const REGULAR = fontFile('EBGaramond-400.ttf');
 const OPEN_SANS = fontFile('OpenSans-400.ttf');
-const WASM = readFileSync(new URL('../../../node_modules/harfbuzzjs/dist/harfbuzz.wasm', import.meta.url));
+const WASM = new Uint8Array(readFileSync(new URL('../../../node_modules/harfbuzzjs/dist/harfbuzz.wasm', import.meta.url)));
 const HOST_WIDTH = -1;
 
 /** A worker's 2D context, as far as the measurer reads it: the host
@@ -40,7 +42,8 @@ let woff2: Uint8Array;
 
 beforeAll(async () => {
   (globalThis as { OffscreenCanvasRenderingContext2D?: unknown }).OffscreenCanvasRenderingContext2D = FakeContext;
-  const { compress } = await import('wawoff2');
+  // @ts-expect-error -- wawoff2 ships no types: compress(bytes) → bytes.
+  const { compress } = (await import('wawoff2')) as { compress: (bytes: Uint8Array) => Promise<Uint8Array> };
   woff2 = new Uint8Array(await compress(REGULAR));
 }, 30_000);
 
@@ -53,7 +56,7 @@ describe('the worker\'s font files', () => {
   });
 
   it('measures from the files once HarfBuzz is in, a WOFF2 file decoded', async () => {
-    const set = await setMeasureMode('harfbuzz', WASM.buffer.slice(WASM.byteOffset, WASM.byteOffset + WASM.byteLength));
+    const set = await setMeasureMode('harfbuzz', WASM.slice().buffer);
     expect(set).toEqual({ measure: 'harfbuzz' });
     await keepFontFiles([{ key: 'garamond-ttf', face: { family: 'Garamond Plain', weight: '400', style: 'normal', buffer: copy(REGULAR) } }]);
     const packed = widthOf('20px "Garamond Packed"', 'Hamlet, Prince of Denmark');
