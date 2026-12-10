@@ -7,6 +7,7 @@ import { useSandboxLabels } from '../../context/SandboxContext.js';
 import { useBlobObjectUrl } from './ResourcePreview.js';
 import { Button, EmptyState, HighlightedText, IconButton, ListRow, Menu, MenuItem, PanelBody, PanelHeader } from '../../ui/index.js';
 import { compileMatcher, normalizeText } from '../../sidebar/search/normalize.js';
+import { groupResources } from './groupResources.js';
 
 interface ThumbProps {
   resource: Resource;
@@ -109,7 +110,6 @@ interface ResourceListProps {
  *  resource-type name. Selecting a resource swaps this for the detail view. */
 export function ResourceList({ resources, types, selectedId, onSelect, onNew }: ResourceListProps) {
   const labels = useSandboxLabels();
-  const typeById = new Map(types.map((t) => [t.id, t]));
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const matcher = useMemo(() => compileMatcher(deferredQuery), [deferredQuery]);
@@ -118,17 +118,7 @@ export function ResourceList({ resources, types, selectedId, onSelect, onNew }: 
     ? resources.filter((r) => matcher.test(normalizeText(`${r.caption ?? ''} ${r.id}`)))
     : resources;
 
-  // Group resources by type name. Resources whose typeId is unknown fall into
-  // an "Untyped" group so they remain reachable.
-  const groups = new Map<string, { name: string; items: Resource[] }>();
-  for (const r of shown) {
-    const type = typeById.get(r.typeId);
-    const key = type ? type.id : '__untyped__';
-    const name = type ? type.name : labels.resourceUntyped;
-    const group = groups.get(key);
-    if (group) group.items.push(r);
-    else groups.set(key, { name, items: [r] });
-  }
+  const groups = groupResources(shown, types, labels.resourceUntyped);
 
   return (
     <div className="flex h-full flex-col">
@@ -168,8 +158,8 @@ export function ResourceList({ resources, types, selectedId, onSelect, onNew }: 
         ) : shown.length === 0 ? (
           <EmptyState icon={<Search size={28} />} title={labels.resourcesSearchNoResults.replace('__query__', deferredQuery)} />
         ) : (
-          [...groups.values()].map((group) => (
-            <section key={group.name} className="mb-3" aria-label={group.name}>
+          groups.map((group) => (
+            <section key={group.key}className="mb-3" aria-label={group.name}>
               <h3 className="mb-1 flex items-center gap-1.5 px-1 text-[0.72rem] font-semibold tracking-[0.12em] text-(--slate) pt-caps">
                 {group.name}
                 <span className="font-normal tabular-nums">{group.items.length}</span>
