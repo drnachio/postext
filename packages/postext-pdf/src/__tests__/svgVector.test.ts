@@ -9,6 +9,7 @@ import {
   parsePathData,
   svgToVectorDrawing,
   type VectorFontResolver,
+  type VectorImage,
   type VectorItem,
   type VectorShape,
   type VectorText,
@@ -165,7 +166,7 @@ describe('svgToVectorDrawing', () => {
     expect(svgToVectorDrawing(base('<text x="1" y="1">t</text>'))).toBeNull();
     expect(svgToVectorDrawing(base('<image href="a.png" width="1" height="1"/>'))).toBeNull();
     expect(svgToVectorDrawing(base('<defs><linearGradient id="g"/></defs><rect width="1" height="1" fill="url(#g)"/>'))).toBeNull();
-    expect(svgToVectorDrawing(base('<style>.a{fill:red}</style><rect class="a" width="1" height="1"/>'))).toBeNull();
+    expect(svgToVectorDrawing(base('<style>rect{fill:red}</style><rect width="1" height="1"/>'))).toBeNull();
     expect(svgToVectorDrawing(base('<rect width="1" height="1" mask="url(#m)"/>'))).toBeNull();
     expect(svgToVectorDrawing(base('<rect width="1" height="1" filter="url(#f)"/>'))).toBeNull();
     expect(svgToVectorDrawing(base('<svg viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'))).toBeNull();
@@ -470,6 +471,58 @@ describe('preloadResourceImages', () => {
     expect(svgToVectorDrawing(withRule, { fonts: resolver })).toBeNull();
     const facesOnly = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><style>@font-face{font-family:X;src:url(x.woff2)}</style><rect width="1" height="1"/></svg>';
     expect(svgToVectorDrawing(facesOnly, { fonts: resolver })).not.toBeNull();
+  });
+
+  // #1928: Illustrator's "style elements" export sets paints and clips with
+  // class rules in a `<style>` inside `<defs>`, which the walk skipped whole:
+  // the classes were lost and a clipped photo was painted over its neighbour.
+  describe('class style sheets', () => {
+    const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+    it('clips pictures through class rules in <defs>, as an Illustrator export does', () => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10">
+        <defs>
+          <style>.st0{fill:#1d1d1b;}.st2{fill:none;}.st3{clip-path:url(#clippath-1);}.st4{clip-path:url(#clippath);}</style>
+          <clipPath id="clippath"><rect class="st2" x="0" y="0" width="10" height="10"/></clipPath>
+          <clipPath id="clippath-1"><rect class="st2" x="10" y="0" width="10" height="10"/></clipPath>
+        </defs>
+        <g class="st4"><image width="1" height="1" transform="scale(20)" href="${PNG}"/></g>
+        <g class="st3"><image width="1" height="1" transform="translate(10 0) scale(10)" href="${PNG}"/></g>
+        <path class="st0" d="M0 0h1v1z"/>
+      </svg>`;
+      const d = svgToVectorDrawing(svg);
+      expect(d).not.toBeNull();
+      const images = d!.shapes.filter((s): s is VectorImage => s.kind === 'image');
+      expect(images).toHaveLength(2);
+      expect(images.map((i) => i.clips.length)).toEqual([1, 1]);
+      // Each picture keeps to its own half.
+      const xs = (i: VectorImage) => i.clips[0]!.segs.flatMap((s) => (s[0] === 'M' || s[0] === 'L' ? [s[1]] : []));
+      expect(Math.max(...xs(images[0]!))).toBe(10);
+      expect(Math.min(...xs(images[1]!))).toBe(10);
+      expect(asPath(d!.shapes.find((s) => s.kind === 'path')).fill?.hex).toBe('#1d1d1b');
+    });
+
+    it('ranks a rule above the attribute and below the style attribute, later rules winning', () => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
+        <style><![CDATA[ /* two rules */ .a, .b { fill: #ff0000 } .b { fill: #00ff00; stroke: #0000ff } ]]></style>
+        <rect class="a" fill="#111111" width="1" height="1"/>
+        <rect class="b a" width="1" height="1"/>
+        <rect class="b" style="fill:#222222" width="1" height="1"/>
+        <rect class="unknown" fill="#333333" width="1" height="1"/>
+      </svg>`;
+      const shapes = svgToVectorDrawing(svg)!.shapes.map(asPath);
+      expect(shapes.map((s) => s.fill?.hex)).toEqual(['#ff0000', '#00ff00', '#222222', '#333333']);
+      expect(shapes[1]!.stroke).toMatchObject({ hex: '#0000ff' });
+    });
+
+    it('bails out on a sheet outside the class subset, inside <defs> too', () => {
+      const base = (css: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><style>${css}</style></defs><rect class="a" width="1" height="1"/></svg>`;
+      expect(svgToVectorDrawing(base('rect{fill:red}'))).toBeNull();
+      expect(svgToVectorDrawing(base('.a rect{fill:red}'))).toBeNull();
+      expect(svgToVectorDrawing(base('@media print{.a{fill:red}}'))).toBeNull();
+      expect(svgToVectorDrawing(base('.a{mask:url(#m)}'))).toBeNull();
+      expect(svgToVectorDrawing(base('.a{fill:red}'))).not.toBeNull();
+    });
   });
 
   it('leaves unsupported SVG absent outside the browser (no raster fallback available)', async () => {

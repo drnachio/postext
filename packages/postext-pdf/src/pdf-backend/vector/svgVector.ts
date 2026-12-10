@@ -14,7 +14,9 @@
  * lists, solid `fill` / `stroke` paints (hex, `rgb()`, named colours,
  * `currentColor`), `fill-rule`, opacities, line caps / joins / miter limit,
  * dash patterns, `display` / `visibility`, the same properties inside a
- * `style` attribute, and — when the caller supplies a {@link VectorFontResolver}
+ * `style` attribute or in class rules of a style sheet (`.a, .b { … }`,
+ * any `<style>` in the document, `<defs>` included: see `svgVector/sheet.ts`),
+ * pictures (`image` with a PNG / JPEG data URI), and — when the caller supplies a {@link VectorFontResolver}
  * — `text` / `tspan` runs (`x`, `y`, single `dx` / `dy`, `font-family`,
  * `font-size`, `font-weight`, `font-style`, `text-anchor`, `direction`),
  * which are set as real, selectable text in the document's embedded fonts.
@@ -23,9 +25,9 @@
  * it out with (left to right unless the SVG says otherwise); with HarfBuzz
  * not loaded such text bails out to the raster embed.
  *
- * Anything else — images, gradients, patterns, masks, filters, markers,
- * symbols, nested `svg`, style sheets (other than `@font-face` rules alone,
- * which are skipped), `objectBoundingBox` clips, text on a
+ * Anything else — linked images, gradients, patterns, masks, filters, markers,
+ * symbols, nested `svg`, style sheets with other selectors (`@font-face`
+ * rules are skipped), `objectBoundingBox` clips, text on a
  * path or with per-glyph positioning, text in a font the resolver cannot
  * provide — makes {@link svgToVectorDrawing} return `null`, and the caller
  * falls back to a raster embed. Bailing out (rather than drawing an
@@ -44,6 +46,7 @@ import type { ResolvedSpotColor } from 'postext';
 import { IDENTITY, Unsupported } from './svgVector/geometry.js';
 import { parseLength, ROOT_STYLE } from './svgVector/style.js';
 import { indexIds, parseAspect, type Walker, walk } from './svgVector/walk.js';
+import { applyStyleSheets } from './svgVector/sheet.js';
 import { parseXml, localName, type XmlEl } from './svgVector/xml.js';
 
 export { parsePathData } from './svgVector/geometry.js';
@@ -191,6 +194,12 @@ export function svgToVectorDrawing(svgText: string, options: SvgToVectorOptions 
     if (!doc) return null;
     const root = doc.children.find((c) => localName(c.name).local === 'svg' && !localName(c.name).foreign);
     if (!root || doc.children.some((c) => localName(c.name).local !== 'svg')) return null;
+    try {
+      applyStyleSheets(root);
+    } catch (err) {
+      // A probe still wants the text underneath an unsupported sheet.
+      if (!(options.probe && err instanceof Unsupported)) throw err;
+    }
     const byId = new Map<string, XmlEl>();
     indexIds(root, byId);
 
