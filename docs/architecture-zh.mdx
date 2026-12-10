@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: '架构',
   description: '深入理解Postext排版引擎：核心概念、虚拟文档树、垂直韵律、渲染后端与性能优化',
   lang: 'zh',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-10',
   readingTime: '20分钟',
   order: 2,
   plainSummary: "本页面向开发者，拆解Postext排版引擎的内部机制。引擎先在内存中逐词测量文本，全程不触碰屏幕或DOM，因此速度极快。随后，它计算每一行、每一栏和每张插图的精确坐标，将整套版面保存为虚拟文档树。拿到这份版面数据后，后端再将其渲染为网页、Canvas图像、PDF或电子书。当你修改文稿时，引擎只需重新排布受影响的版面，并直接复用未改动段落的测量缓存。",

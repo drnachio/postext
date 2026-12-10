@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Architecture',
   description: 'Architecture interne du moteur typographique Postext : concepts fondamentaux, arbre de document virtuel, rythme vertical, moteurs de rendu et stratégie de performance',
   lang: 'fr',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-10',
   readingTime: '31 min',
   order: 2,
   plainSummary: "Cette page dévoile les rouages internes de Postext à l’intention des développeurs et des intégrateurs. Le moteur commence par mesurer chaque mot hors écran, sans solliciter le DOM du navigateur, ce qui lui assure une grande rapidité. Il calcule ensuite la position exacte de chaque ligne, colonne et illustration, puis consigne toute cette géométrie en mémoire avant de produire la sortie web, canvas, PDF ou EPUB. Lorsque vous retouchez un passage, il recalcule la mise en page en réutilisant les mesures déjà acquises pour tout ce qui n’a pas bougé. La page suivante détaille, étape par étape, le déroulement de ce placement.",

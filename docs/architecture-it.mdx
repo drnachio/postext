@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Architettura',
   description: 'Come funziona il motore di impaginazione Postext: l’albero virtuale del documento, il ritmo verticale, i backend di rendering e la strategia per le prestazioni',
   lang: 'it',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-10',
   readingTime: '29 min',
   order: 2,
   plainSummary: "Questa pagina ti porta dentro Postext per spiegarti come lavora il motore di impaginazione. Prima di disegnare un solo pixel sullo schermo, Postext misura ogni parola in memoria, ed è proprio questo a renderlo così rapido. Sulla base di quelle misure costruisce una mappa completa del documento, dove ogni riga, colonna, immagine e pagina ha già la propria posizione esatta. A quel punto entra in gioco il backend di rendering, che trasforma la mappa in un’anteprima su canvas, in una pagina HTML, in un PDF pronto per la stampa o in un e-book EPUB. Quando modifichi il testo, il motore reimpagina riutilizzando le misure dei paragrafi invariati; nella pagina successiva vedremo questa catena di lavoro passo dopo passo.",

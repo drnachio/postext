@@ -5,7 +5,7 @@ export const metadata = {
   sidebarTitle: 'Architecture',
   description: 'How the Postext layout engine works: the Virtual Document Tree, vertical rhythm, rendering backends, and performance strategy',
   lang: 'en',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-10',
   readingTime: '26 min',
   order: 2,
   plainSummary: "This page looks inside Postext to explain how the layout engine works. First, Postext measures every word in memory without drawing anything on screen, which keeps the process remarkably fast. Next, it builds a complete layout map that places every line, column, figure, and page before rendering a single pixel. Finally, a rendering backend turns that finished map into a web page, a canvas preview, a print-ready PDF, or an EPUB e-book. When you edit the text, Postext lays out the pages again while reusing measurements from unchanged paragraphs, and the next page walks through that pipeline step by step.",
